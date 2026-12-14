@@ -30,7 +30,7 @@ describe("translate: another channel inside a holder's view (row 53, holder.md#w
   });
 });
 
-describe("translate: an attitude or speech manner (rows 54 and 55, feelings.md#speaker-attitude, speech-manner.md#speech-manner)", () => {
+describe("translate: an attitude or speech manner (rows 54 and 55, feelings.md#speaker-attitude, tone-marks.md#speech-manner)", () => {
   it("on your claim: row 1, the attitude in the notes", async () => {
     for (const text of ["zazozon theguyom vowurol.", "thagebem zazozon vowurol."]) {
       const t = translate(logOf(text), { lexicon: tables });

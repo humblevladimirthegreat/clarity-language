@@ -387,7 +387,7 @@ English *know* is four rows, so check which one you mean: a fact (*know that*, `
 ### Condition, factor, requirement, motivation, satisfaction, truth {#reason-nouns}
 <!-- Agent summary: English reason and feeling nouns → mostly no noun: say the sentence, and a word on it does the noun's job. *condition* = `thohem` / `thebem` + `blarl`; *factor* = `thahur`; *requirement* = `hwuvol` (a rule) / `hwuvom` (a person) / `hwuvor` (an expectation); *motivation* = motive on a sake (`zuwen vowurol thawethom.`; someone else's takes a holder); *satisfaction* = `thodetham.`; *desire* = `thalom`; *mistake* = `gegugel gul` (not correct) or `thahul` (at fault); *assumption* = `theyur`; *experience* = `thevum`; *truth* = `thavewom`; *premise* = the noun `ebobemahul`. Pick the sake you mean (relatedness, competence, pleasure). The table has every row. -->
 
-**Needs:** [If](/causation#if) · [Only because](/because-and-iff#choosing-a-hinge) · [Fault](/fault#fault) · [Requirement](/permission-consent#requirement) · [Motive](/for-a-sake#sake-preference) · [Met](/sakes#time-horizon-endings-on-met) · [Thanks and sorry](/thanks-and-sorry#saying-thanks) · [Intention](/intention#plan-predict) · [Speech manner](/speech-manner#speech-manner) · [How you know](/evidentiality#evidentiality) · [Enough and too](/bars#sake-bars)
+**Needs:** [If](/causation#if) · [Only because](/because-and-iff#choosing-a-hinge) · [Fault](/fault#fault) · [Requirement](/permission-consent#requirement) · [Motive](/for-a-sake#sake-preference) · [Met](/sakes#time-horizon-endings-on-met) · [Thanks and sorry](/thanks-and-sorry#saying-thanks) · [Intention](/intention#plan-predict) · [Speech manner](/tone-marks#speech-manner) · [How you know](/evidentiality#evidentiality) · [Enough and too](/bars#sake-bars)
 
 English turns reasons and feelings into nouns (*condition*, *motivation*, *satisfaction*, *truth*). Ageben has no noun for most of them. You say the sentence the noun is about, and a word on that sentence takes the noun's place: a hinge for a condition, a sake word for a motive or a satisfaction, a demand word for a requirement, and the speech-manner word `thavewom` for *to tell the truth*.
 
@@ -429,7 +429,7 @@ Two rows are stance words, which English says as a noun: an *assumption* is NOTI
 ### Biased, wishful thinking, overconfident {#biased}
 <!-- Agent summary: *biased* → a motive on the thinking: `zuwen thomam vevemel thudathom.` = I may be biased; name the sake if known, else unspecified `uda`. Someone else: `zazozon vevemel thudathom blwuzor.`; `blwuzor` (themself) = the stake is the thinker's own, and with no `bl-` word the stake is yours. *wishful thinking* → a want on the thinking: `zuwen thalom vevemel darl zalazun vowurol.` *overconfident* → CLUES bar on trust: `zuwen theyom zol gegowom.`; *underconfident* = `zuol` in place of `zol`. `thavewom` = to be honest. The motive says why the view is held, not how sure you are → MAY for a guess. -->
 
-**Needs:** [Motive](/for-a-sake#sake-preference) · [Want](/want-and-decide#want) · [MAY](/knowing#may) · [Speech manner](/speech-manner#speech-manner) · [Every bar](/stance-bars#which-bar) · [Whose stake](/for-a-sake#whose-stake) · [Themself](/pronouns#themself)
+**Needs:** [Motive](/for-a-sake#sake-preference) · [Want](/want-and-decide#want) · [MAY](/knowing#may) · [Speech manner](/tone-marks#speech-manner) · [Every bar](/stance-bars#which-bar) · [Whose stake](/for-a-sake#whose-stake) · [Themself](/pronouns#themself)
 
 English *biased* says someone may hold a view because of what they want from it. In Ageben you say that outright: put a [motive](/for-a-sake#sake-preference) on the thinking, so the view is held *for a stake*. Name the sake when you know which one, or use the unspecified sake **`uda`**. *Wishful thinking* and *I'd like to believe* are a want on the thinking itself. *Overconfident* ranks your trust against what the clues warrant: a CLUES [bar](/stance-bars#which-bar) on *trust*.
 
@@ -441,7 +441,7 @@ English *biased* says someone may hold a view because of what they want from it.
 | *I'd like to believe* / *wishful thinking* | `zuwen thalom vevemel darl zalazun vowurol.` | I want to think that Alazun walks |
 | *overconfident* | `zuwen theyom zol gegowom.` | surer than the clues warrant |
 | *underconfident* | `zazozon theyom zuol gegowom.` | less sure than the clues warrant |
-| *to be honest*, before owning a bias | `thavewom` | [speech manner](/speech-manner#speech-manner) |
+| *to be honest*, before owning a bias | `thavewom` | [speech manner](/tone-marks#speech-manner) |
 
 In the *someone else* rows, `blwuzor` says whose stake it is. A motive word with no `bl-` word is about your own stake, so `zazozon vevemel thudathom.` would say Azozon's view serves a stake of yours. `blwuzor` is the *themself* pointer: it points back to Azozon, the one doing the thinking ([whose stake](/for-a-sake#whose-stake)).
 

@@ -105,8 +105,8 @@ A stance word says in words how you are speaking, where a tone mark only changes
 
 | Ageben | English | Stage |
 |--------|---------|-------|
-| [`thagebem`](/speech-manner#speech-manner) | *to be clear* / *to put it plainly* | I |
-| [`thavewom`](/speech-manner#speech-manner) | *frankly* / *honestly* | I |
+| [`thagebem`](/tone-marks#speech-manner) | *to be clear* / *to put it plainly* | I |
+| [`thavewom`](/tone-marks#speech-manner) | *frankly* / *honestly* | I |
 
 <PageBreak />
 

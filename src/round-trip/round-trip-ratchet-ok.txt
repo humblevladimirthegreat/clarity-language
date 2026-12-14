@@ -1992,9 +1992,6 @@ special-values.md eab9641f38 zogozelx grabawal vuzuvem.
 special-values.md f14a5a169a zazozon thevum blruwul vowurol.
 special-values.md f611bb640b yruwul. zazozon hruwul vehohel.
 special-values.md ffd11f6b17 zogozelx grawal vuzuvem.
-speech-manner.md 5db4880568 zazozon vowurol hagebem.
-speech-manner.md b1a4025b3e thavewom zalazun vezuvel.
-speech-manner.md d0386d9dc8 thagebem zazozon vowurol.
 speech-moves.md 15b7dabebb yel zazozon vabuvul dubogal.
 speech-moves.md 19a1cf5e9d yalazun yemel yol vowurol.
 speech-moves.md 1b924a0aa6 yul dubogal vabuvul.
@@ -2154,14 +2151,17 @@ tone-marks.md 2a8b7223b7 ! zazozon vowurol.
 tone-marks.md 3ed1b866d7 zazozon d[?azozon] vezuyol.
 tone-marks.md 446567588d ;;zalazun dodozel vayebel.
 tone-marks.md 48eb54dfda zazozon &&dodozel vayebel.
+tone-marks.md 5db4880568 zazozon vowurol hagebem.
 tone-marks.md 5df9485220 ! zazozon ?vowurol.
 tone-marks.md 603597b9c8 zazozon !!vowurol.
 tone-marks.md 7aace5e24e ;zalazun dodozel vayebel.
 tone-marks.md 951cb0637f %;zalazun vowurol.
 tone-marks.md 9660ac7236 ?! zalazun dodozel vayebel.
+tone-marks.md b1a4025b3e thavewom zalazun vezuvel.
 tone-marks.md ba28fcfd28 ?zazozon vowurol.
 tone-marks.md bb70ee9da5 %% zazozon vowurol.
 tone-marks.md c7f008af18 zazozon ?dodozel vayebel.
+tone-marks.md d0386d9dc8 thagebem zazozon vowurol.
 tone-marks.md d22309308b % zazozon vowurol.
 tone-marks.md e64275bf2c zazozon ??dodozel vayebel.
 tone-marks.md ee8501b406 zazozon &dodozel vayebel.

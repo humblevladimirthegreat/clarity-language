@@ -13,6 +13,8 @@ checkpoint:
     *neither kiss nor punch*) were dropped with the split. Recycle Beginner joins and negation, `rank-joins.md` invert
     **`ue`**
 movedFrom:
+  - from: /named-phrases.html
+    note: Named phrases merged into set-joins.md, after the set joins with one item or none.
   - from: /join-limits.html#named-phrase-n
     to: named-phrase-n
   - from: /join-limits.html#named-list
@@ -31,8 +33,6 @@ movedFrom:
     to: named-phrase-n
   - from: /named-phrases.html#named-list
     to: named-list
-  - from: /named-phrases.html
-    note: Named phrases merged into set-joins.md, after the set joins with one item or none.
   - from: /named-phrases.html#advanced-practice
     to: intermediate-practice
 ---

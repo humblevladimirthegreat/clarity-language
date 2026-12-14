@@ -195,7 +195,7 @@ export const STANDING: readonly StandingRow[] = [
   { name: "occasion.other", family: "occasion", key: "lexReading:restrictor", when: (f) => !restrictor("a", "l")(f) && !restrictor("ua", "l")(f), does: "scoped", anchors: ["restrictors.md#restrictors"], why: "Any other restrictor (`ham` as far as I know among them) limits the claim to some occasions." },
   // sake, attitude, call
   { name: "sake.clause", family: "sake", when: (f) => FRAME_KEYS[f.key]?.reach === "clause", does: "transparent", anchors: ["for-a-sake.md#whose-stake", "how-you-feel.md#feeling-word"], why: "A sake word on the clause is your own remark on what the act serves." },
-  { name: "attitude", family: "attitude", does: "transparent", anchors: ["tone-marks.md#showing-your-tone", "feelings.md#speaker-attitude", "speech-manner.md#speech-manner"], why: "A tone mark, speaker attitude or speech manner is your own, never part of the claim." },
+  { name: "attitude", family: "attitude", does: "transparent", anchors: ["tone-marks.md#showing-your-tone", "feelings.md#speaker-attitude", "tone-marks.md#speech-manner"], why: "A tone mark, speaker attitude or speech manner is your own, never part of the claim." },
   { name: "call", family: "call", does: "transparent", anchors: ["speech-moves.md#vocative"], why: "A call names who the turn is for and does not change what it claims." },
   // quote
   { name: "quote.telling", family: "quote", key: "unit:writingSpan", does: "transparent", anchors: ["spans.md#writing"], why: "A clause that quotes claims the telling; the quoted words stay the quoted speaker's." },

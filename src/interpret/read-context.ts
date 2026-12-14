@@ -65,7 +65,7 @@ export function wordKey(word: LexWord, closes?: number[]): string {
       if (family.xFamily === "ability" && pos === "w" && word.hostOverlay?.kind === "ability") return "overlay:ability:w";
       if (family.xFamily === "holder" || family.xFamily === "ability" || family.xFamily === "pointer") return `xFamily:${family.xFamily}`;
       // A numeric prefix (numeric-derivation.md) is a built content word; on `/th/` it is a stance word built on its root,
-      // as an ordinary root there is (speech-manner.md#speech-manner).
+      // as an ordinary root there is (tone-marks.md#speech-manner).
       if (family.xFamily === "numeric") return pos === "th" ? "slot:th" : "xFamily:numeric";
       break;
   }
@@ -309,7 +309,7 @@ export function fromScope(frame: ScopeFrame, tables: ClassifyTables | undefined)
   // A span with no term of its own (an opaque reaction `y<…>`, a loan word on a describing letter `h<…>`; spans.md#pos,
   // spans.md#y-spans) keeps its words on the frame.
   if (frame.word?.family.kind === "writingSpan") out.values["payload"] = frame.word.family.payload;
-  // A stance word built on an ordinary root (speech-manner.md#speech-manner, clause.md#stance-th): the root is the stance.
+  // A stance word built on an ordinary root (tone-marks.md#speech-manner, clause.md#stance-th): the root is the stance.
   if (frame.key === "slot:th" && frame.word?.family.kind === "content") out.values["root"] = frame.word.family.roots.join("");
   // One built with a numeric prefix (numeric-derivation.md) keeps how it was built, its stem as the root (builtValues).
   if (frame.key === "slot:th" && frame.word?.family.kind === "x") Object.assign(out.values, builtValues(frame.word), { root: stemOf(frame.word) });

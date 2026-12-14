@@ -77,7 +77,6 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | *french* | `avranzam` |
 | *find* | `vumewel` |
 | *presence* | `vuzuvem` |
-| *revelation* | `thavewom` |
 | *REPORTED* | `thebam` |
 
 #### English → Ageben {#intermediate-english-to-ageben}
@@ -726,19 +725,7 @@ A rank on `/h/` (**`ro`**) counts which time the event happens; **`ra`** would b
 **Rule:** [Number as adverb (by marker)](number-roles.md#number-as-adverb-by-marker)
 :::
 
-**33.** *Frankly, Azozon cooks.* `thavewom zazozon vuguyol.` or `zazozon vuguyol havewom.`
-
-::: details Show answer
-`thavewom zazozon vuguyol.`
-
-th-revelation | z-Azozon | v-cook
-
-*Frankly* is how you say the claim, a stance word; `/h/` would describe how Azozon cooks.
-
-**Rule:** [Speech manner](speech-manner.md#speech-manner)
-:::
-
-**34.** *There are enough cookies.* `zugedelx thudatham zoel gral vuzuvem.` or `zugedelx thudatham zol gral vuzuvem.`
+**33.** *There are enough cookies.* `zugedelx thudatham zoel gral vuzuvem.` or `zugedelx thudatham zol gral vuzuvem.`
 
 ::: details Show answer
 `zugedelx thudatham zoel gral vuzuvem.`
@@ -750,7 +737,7 @@ th-revelation | z-Azozon | v-cook
 **Rule:** [Enough and too](bars.md#sake-bars)
 :::
 
-**35.** *Azozon said, “Don't climb.”* `zazozon d[yul voguvol] vezuyol.` or `yul zazozon d[voguvol] vezuyol.`
+**34.** *Azozon said, “Don't climb.”* `zazozon d[yul voguvol] vezuyol.` or `yul zazozon d[voguvol] vezuyol.`
 
 ::: details Show answer
 `zazozon d[yul voguvol] vezuyol.`
@@ -762,7 +749,7 @@ The ban belongs to the quoted words, so `yul` goes inside the cite; in front, it
 **Rule:** [Act words in a quote](quote-contents.md#quote-acts)
 :::
 
-**36.** *Azozon climbs first, then Ahelan.* (a turn order) `zazozon zahelan zaol voguvol.` or `zazozon zahelan zol voguvol.`
+**35.** *Azozon climbs first, then Ahelan.* (a turn order) `zazozon zahelan zaol voguvol.` or `zazozon zahelan zol voguvol.`
 
 ::: details Show answer
 `zazozon zahelan zaol voguvol.`

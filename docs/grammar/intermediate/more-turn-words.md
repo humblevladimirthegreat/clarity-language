@@ -9,7 +9,7 @@ checkpoint:
     **`yel yul`**; commands to be ADJ (**`yol`** / **`yul`** + `/ɡ/`); describing a call or reaction (**`gl-`** before
     it)
   notes: >-
-    Speech manner is Intermediate on `speech-manner.md`. Soft/firm twins and **-r** acts are Beginner on
+    Speech manner is Intermediate on `tone-marks.md`. Soft/firm twins and **-r** acts are Beginner on
     `firm-soft.md`. Tone marks are Intermediate on `tone-marks.md`. Do not require numbers Intermediate readings
 movedFrom:
   - from: /speech-acts.html

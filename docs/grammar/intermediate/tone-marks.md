@@ -5,10 +5,15 @@ checkpoint:
   status: exists
   setting: a poetry slam
   introduces: >-
-    Tone marks (`!` / `?` / `%` / `&` / `;`, stacks, word vs sentence scope); emphasis and clefts (`&` vs plain order)
+    Tone marks (`!` / `?` / `%` / `&` / `;`, stacks, word vs sentence scope); emphasis and clefts (`&` vs plain order);
+    speech manner: stance **`thagebem`** *to be clear* / **`thavewom`** *frankly* vs `/h/` on the same root
   notes: >-
-    Doubled / stacked act words and speech manner are Intermediate on `more-turn-words.md`
+    Doubled / stacked act words are Intermediate on `more-turn-words.md`
 movedFrom:
+  - from: /speech-manner.html
+    note: Public URL after folding speech-manner.md into tone-marks.md.
+  - from: /speech-manner.html#intermediate-practice
+    to: intermediate-practice
   - from: /emphasis.html
     note: Public URL after folding emphasis.md into tone-marks.md.
   - from: /clause.html#advanced
@@ -21,24 +26,27 @@ movedFrom:
     to: emphasis-and-clefts
   - from: /tone-marks.html#tone-marks
     to: showing-your-tone
+  - from: /speech-manner.html#speech-manner
+    to: speech-manner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
-- cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
-- movedFrom entries (6): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- movedFrom entries (9): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #tone-marks-sitting: 1 grammar row cite (src/grammar/)
 - #showing-your-tone: 11 construction homes, 3 rejections, 1 interpreter class, 1 frame key, 1 pair-table rule, 5 boundary cells, 40 grammar row cites (src/grammar/)
 - #emphasis-and-clefts: 2 grammar row cites (src/grammar/)
+- #speech-manner: 1 grammar row cite (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- tone-marks.md
 -->
 
 # Tone marks {#tone-marks-sitting}
 
-In speech your voice shows how you feel; in writing, a mark in front of a word or a sentence shows that feeling without changing what the sentence does. To single out one word, as English does by stressing it or moving it, you mark that word only when you set it against others, because Ageben word order carries no emphasis.
+In speech your voice shows how you feel; in writing, a mark in front of a word or a sentence shows that feeling without changing what the sentence does. To single out one word, as English does by stressing it or moving it, you mark that word only when you set it against others, because Ageben word order carries no emphasis. When you want to say in words how you are speaking, as English *frankly* does, you use a stance word instead of a mark.
 
 ### Showing your tone with a mark {#showing-your-tone}
 <!-- Agent summary: tone mark = `!` strong feeling, `?` rising voice, open and not settled (unsure on a claim; in a question, how asking sounds), `%` joking, `&` contrast, `;` warm. Voice only: never changes the speech act (`yel` asks; `?` only raises the voice), and the sentence still ends in a period. Never required; adds nothing when the words already say the tone. Written before what it applies to. Attached to a word → that word, any word, act words too (`?zazozon vowurol.`); attached to a span → the whole span, by the same reach as a word: the span is one box, so a mark before its bracket covers the box (before the bracket = your tone; inside = the quoted speaker's: `zazozon d[?azozon] vezuyol.`); free-standing + space → the words after it, up to the period or the next free-standing mark (`? zazozon vowurol.`). An attached mark overrides the sentence's or span's mark for that word (`! zazozon ?vowurol.`); to mix tones on one word, stack them there. Stack = marks with no space, any order (`?!` = `!?`), each at most twice: doubled → stronger, two marks → mixed; `!!!` and marks separated by a space are rejected. `&` = the only way to single out a word. Speech: no added syllables; `?` raises the whole word's pitch and its vowel pitches keep their order; `!` louder, `;` soft, `&` stressed and slowed, `%` voice quality. -->
@@ -335,11 +343,52 @@ The English sentence *It's a cat that Azozon sees* can be either case, so it app
 
 Going the other way, an Ageben sentence in an unusual order (a line fitted to a tune, say) becomes a plain English sentence. <!-- lint: moved -->`dogozel zazozon vayebel.` has the cat first, and it's still *Azozon sees a cat.*
 
+### Saying your tone in words {#speech-manner}
+<!-- Agent summary: speech manner = a stance word (`/th/`) built on an ordinary root, saying in words how you are speaking: `thagebem` to be clear / to put it plainly (root *clarity*), `thavewom` frankly / honestly / to tell the truth (root *revelation*). A tone mark changes only your voice. Like any stance word it may sit anywhere in the sentence; the start is usual (`thagebem zazozon vowurol.` = `zazozon thagebem vowurol.`). `/th/` = your way of saying the claim, not the action; `/h/` on the same root = how the action itself is done: `thagebem zazozon vowurol.` = To be clear, Azozon walks vs `zazozon vowurol hagebem.` = Azozon walks clearly. -->
+
+English *frankly* and *to be clear* say in words how you are speaking. A tone mark cannot do that, because it changes only your voice. Instead, use a stance word (`/th/`, [clause](/clause#stance-th)) built on an ordinary root. A stance word says how you stand toward the whole claim, and the two in the table below say how you are speaking as you make that claim.
+
+<!-- cheat-sheet: talking -->
+| Ageben | English | Root |
+|--------|---------|------|
+| **`thagebem`** | *to be clear* / *to put it plainly* | clarity |
+| **`thavewom`** | *frankly* / *honestly* / *to tell the truth* | revelation |
+
+> `thagebem zazozon vowurol.`
+>
+> th-clarity | z-Azozon | v-walk
+>
+> "To be clear, Azozon walks."
+
+> `thavewom zalazun vezuvel.`
+>
+> th-revelation | z-Alazun | v-sleep
+>
+> "Honestly, Alazun is sleeping."
+
+Like any stance word, each one may go anywhere in the sentence, and the start is the usual place. `zazozon thagebem vowurol.` says the same as the first example.
+
+**Compare with:** the stance word describes your way of saying the claim, not the action. `/h/` on the same root (`hagebem`) would describe how the action itself is done. Here's the first example again with the root on `/h/`:
+
+> `zazozon vowurol hagebem.`
+>
+> z-Azozon | v-walk | h-clarity
+>
+> "Azozon walks clearly."
+
 ### Practice {#intermediate-practice}
 
 Short drills for Intermediate. Try each item before opening **Show answer**.
 
 **Setting:** a poetry slam
+
+**New words:**
+
+| English | Ageben | Cue |
+|---------|--------|-----|
+| *trumpet* | `adorol` | 🎺 |
+| *clarity* | `thagebem` | 👓 from *glasses*: seeing it plainly |
+| *revelation* | `thavewom` | 🔦 from *flashlight*: showing what was hidden |
 
 **Review:**
 
@@ -347,9 +396,12 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 |---------|--------|
 | *Azozon* | `azozon` |
 | *Alazun* | `alazun` |
-| *trumpet* | `adorol` |
 | *see* | `vayebel` |
 | *find* | `vumewel` |
+| *stop* | `vezohul` |
+| *run* | `veruvol` |
+| *page* | `obonol` |
+| *write* | `varuyol` |
 
 #### English → Ageben {#intermediate-english-to-ageben}
 
@@ -375,6 +427,30 @@ z-Alazun | &d-trumpet | v-see
 `zalazun vumewel ?dadorol.`
 
 z-Alazun | v-find | ?d-trumpet
+:::
+
+**4.** *To be clear, Azozon writes a page.*
+
+::: details Show answer
+`thagebem zazozon dobonol varuyol.`
+
+th-clarity | z-Azozon | d-page | v-write
+:::
+
+**5.** *Frankly, Alazun runs.*
+
+::: details Show answer
+`thavewom zalazun veruvol.`
+
+th-revelation | z-Alazun | v-run
+:::
+
+**6.** *Honestly, Azozon sees the trumpet.*
+
+::: details Show answer
+`thavewom zazozon dadorol vayebel.`
+
+th-revelation | z-Azozon | d-trumpet | v-see
 :::
 
 #### Ageben → English {#intermediate-ageben-to-english}
@@ -403,6 +479,30 @@ z-Azozon | v-see | ;d-trumpet
 *Alazun finds a trumpet?* (surprised and doubtful about the whole claim)
 :::
 
+**4.** `yem thavewom vayebel zalazun dadorol.`
+
+::: details Show answer
+y-soft-question | th-revelation | v-see | z-Alazun | d-trumpet
+
+*Honestly, does Alazun see the trumpet, I wonder?*
+:::
+
+**5.** `thagebem zalazun dobonol vayebel.`
+
+::: details Show answer
+th-clarity | z-Alazun | d-page | v-see
+
+*To put it plainly, Alazun sees the page.*
+:::
+
+**6.** `thagebem zazozon vezohul.`
+
+::: details Show answer
+th-clarity | z-Azozon | v-stop
+
+*To be clear, Azozon stops.*
+:::
+
 #### Pick one {#intermediate-pick-one}
 
 **1.** *Azozon sees the trumpet, I think.* (unsure about the trumpet) `zazozon vayebel ?dadorol.` or `yem zazozon dadorol vayebel.`
@@ -413,6 +513,16 @@ z-Azozon | v-see | ;d-trumpet
 z-Azozon | v-see | ?d-trumpet
 
 `?` only raises the voice; **`yem`** makes the whole turn a soft question.
+:::
+
+**2.** *Frankly, Alazun writes.* (how you are saying it) `thavewom zalazun varuyol.` or `zalazun varuyol havewom.`
+
+::: details Show answer
+`thavewom zalazun varuyol.`
+
+th-revelation | z-Alazun | v-write
+
+The stance word describes your way of saying the claim. On `/h/`, `havewom` would describe how Alazun writes.
 :::
 
 #### Fix it {#intermediate-fix-it}
