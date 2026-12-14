@@ -583,7 +583,7 @@ async function holdHeavySlot(root, baseEnv, sys, git, guard) {
         if (short) console.error(`${again} memory before a heavy run: ${memoryText(short)}`);
         else {
           const who = [
-            ...slots.flatMap((slot, i) => (taken[i] ? [describeHolder(slot, i, sys.now())] : [])),
+            ...slots.flatMap((slot, i) => (taken[i] ? [describeHolder(slot, i, sys.now(), sys)] : [])),
             ...ahead.map((t) => describeTicket(t, sys.now())),
           ];
           console.error(`${again} a heavy-build slot (${taken.filter(Boolean).length} of ${count} in use, ${dir}): ${who.join("; ")}`);
@@ -680,7 +680,7 @@ function clearHolder(file) {
 }
 
 /** `slot <i> held by <checkout> (<command>), running <time>`, from the slot's holder file, or `slot <i> held by an unknown run`. */
-function describeHolder(slot, i, now) {
+function describeHolder(slot, i, now, sys) {
   const unknown = `slot ${i} held by an unknown run`;
   let record;
   try {
@@ -689,12 +689,7 @@ function describeHolder(slot, i, now) {
     if (!(error instanceof SyntaxError) && !hasErrnoCode(error, "ENOENT")) throw error; // never written, or caught mid-write
     return unknown;
   }
-  try {
-    process.kill(record.pid, 0);
-  } catch (error) {
-    if (hasErrnoCode(error, "ESRCH")) return unknown; // a stale holder file: its process is gone
-    if (!hasErrnoCode(error, "EPERM")) throw error; // EPERM: alive, another user's
-  }
+  if (!pidAlive(record.pid, sys)) return unknown; // a stale holder file: its process is gone
   return `slot ${i} held by ${record.checkout} (${record.command}), running ${duration(now - Date.parse(record.started))}`;
 }
 
