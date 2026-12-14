@@ -58,23 +58,6 @@
     "by": "agent",
     "value": 1
   },
-  "sessionBuild": {
-    "claimed": "2026-12-14T16:29:20.869Z",
-    "landingBegun": {
-      "at": "2026-12-14T16:47:38.235Z",
-      "main": "f8109400bcabd19d1b7f12bda800c3f2e7d34f87",
-      "step": "merged",
-      "tip": "7162eebd0470058b29b389ceaf4f0da54965deee"
-    },
-    "reading": {
-      "resets_at": "2026-12-15T03:00:00.000Z",
-      "used": 95
-    },
-    "sessions": [
-      "651002b9-853e-4b8b-8c7c-2f0e833c781c"
-    ],
-    "worktree": ".claude/worktrees/simplify-feelings-sakes-grade-glosses"
-  },
   "skipRetro": false,
   "staged": {}
 }
