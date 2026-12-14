@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { getLookaheadPaths, type TokenType } from "chevrotain";
+import { Alternative, getLookaheadPaths, type IProduction, serializeProduction, type TokenType } from "chevrotain";
 
 import { sentenceGrammar } from "../sentence-parser.js";
 import { buildCallers, firstSet } from "./all-star-lookahead.js";
@@ -14,21 +14,38 @@ function names(alts: (TokenType | undefined)[][]): string {
   return alts.map((alt) => alt.map((t) => t?.name ?? "(end)").join(",")).join(" | ");
 }
 
-/** Each optional production in the sentence grammar, as (rule, kind, occurrence). */
+/** Each optional production in the sentence grammar, as (rule, kind, occurrence), with its body and what follows it. */
 const sites = rules.flatMap((rule) =>
-  [...ruleSites(rule).optionals.keys()].map((key) => {
+  [...ruleSites(rule).optionals].map(([key, { inside, after }]) => {
     const [, kind, occurrence] = /^([A-Za-z]+?)(\d+)$/.exec(key)!;
-    return { rule, kind: kind as OptionalKind, occurrence: Number(occurrence) };
+    return { rule, kind: kind as OptionalKind, occurrence: Number(occurrence), alternatives: [inside, after] };
   }),
 );
+
+/**
+ * Chevrotain's lookahead at a decision, as names, computed once for each distinct list of alternatives and shared by
+ * both comparisons. `getLookaheadPaths` reads an optional production as two alternatives (its body, then the rest of
+ * the rule) and an OR as its own, and gives either to one function of the alternatives alone; the grammar's 2,000-odd
+ * optional decisions have about 500 distinct lists, and computing them is nearly all of this file's time.
+ */
+const chevrotainNames = new Map<string, string>();
+function expectedNames(alternatives: IProduction[][], options: Parameters<typeof getLookaheadPaths>[0]): string {
+  const key = JSON.stringify(alternatives.map((definition) => serializeProduction(new Alternative({ definition }))));
+  let known = chevrotainNames.get(key);
+  if (known === undefined) {
+    known = names(getLookaheadPaths(options).map((alt) => alt.map((path) => path[0])));
+    chevrotainNames.set(key, known);
+  }
+  return known;
+}
 
 test("optional first tokens match chevrotain's getLookaheadPaths for every decision", () => {
   assert.ok(sites.length > 1000, `only ${sites.length} optional productions found`);
   const wrong: string[] = [];
-  for (const { rule, kind, occurrence } of sites) {
-    const expected = getLookaheadPaths({ maxLookahead: 1, occurrence, prodType: kind, rule }).map((alt) => alt.map((path) => path[0]));
-    const actual = optionalFirstTokens(rule, occurrence, kind);
-    if (names(actual) !== names(expected)) wrong.push(`${rule.name} ${kind}${occurrence}\n  chevrotain: ${names(expected)}\n  memoized:   ${names(actual)}`);
+  for (const { rule, kind, occurrence, alternatives } of sites) {
+    const expected = expectedNames(alternatives, { maxLookahead: 1, occurrence, prodType: kind, rule });
+    const actual = names(optionalFirstTokens(rule, occurrence, kind));
+    if (actual !== expected) wrong.push(`${rule.name} ${kind}${occurrence}\n  chevrotain: ${expected}\n  memoized:   ${actual}`);
   }
   assert.deepEqual(wrong.slice(0, 5), [], `${wrong.length} decisions differ`);
 });
@@ -37,10 +54,13 @@ test("alternation first tokens match chevrotain's getLookaheadPaths for every OR
   const wrong: string[] = [];
   let checked = 0;
   for (const rule of rules) {
-    for (const occurrence of ruleSites(rule).alternations.keys()) {
-      const expected = getLookaheadPaths({ maxLookahead: 1, occurrence, prodType: "Alternation", rule }).map((alt) => alt.map((path) => path[0]));
-      const actual = alternationFirstTokens(rule, occurrence);
-      if (names(actual) !== names(expected)) wrong.push(`${rule.name} Alternation${occurrence}\n  chevrotain: ${names(expected)}\n  memoized:   ${names(actual)}`);
+    for (const [occurrence, alternatives] of ruleSites(rule).alternations) {
+      const expected = expectedNames(
+        alternatives.map((alt) => alt.definition),
+        { maxLookahead: 1, occurrence, prodType: "Alternation", rule },
+      );
+      const actual = names(alternationFirstTokens(rule, occurrence));
+      if (actual !== expected) wrong.push(`${rule.name} Alternation${occurrence}\n  chevrotain: ${expected}\n  memoized:   ${actual}`);
       checked++;
     }
   }
