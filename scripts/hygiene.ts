@@ -1,6 +1,6 @@
-// The hygiene checks (docs/meta/hygiene.md): findings that block nothing, reported only when someone asks, so they are
-// fixed in bulk by the stories of the standing epic hygiene.md rather than in passing. No build, verify, test or hook
-// runs this script.
+// The hygiene checks (docs/meta/hygiene-checks.md): findings that block nothing, reported only when someone asks, so they are
+// fixed in bulk by the stories of a standing epic's refill rather than in passing. No build, verify, test or hook runs
+// this script.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -105,14 +105,14 @@ export function summaryLines(ran: readonly HygieneCheck[], findings: readonly Hy
 
 const cli = defineCli({
   summary: [
-    "Runs the hygiene checks, whose findings block nothing (docs/meta/hygiene.md), and prints a count per check with",
+    "Runs the hygiene checks, whose findings block nothing (docs/meta/hygiene-checks.md), and prints a count per check with",
     `its first few findings. Every finding goes to ${tmpRel("logs", "hygiene.txt")}, one \`check: file:line: message\` line each.`,
     "The checks:",
     ...CHECKS.map((c) => `  ${c.name.padEnd(13)} ${c.finds}`),
   ].join("\n"),
   flags: {
     check: { type: "string", value: "NAME", help: "run one check only" },
-    json: { type: "boolean", help: `also write the findings as JSON to ${tmpRel("logs", "hygiene.json")}, for a refill of hygiene.md` },
+    json: { type: "boolean", help: `also write the findings as JSON to ${tmpRel("logs", "hygiene.json")}, for a hygiene refill` },
   },
   exits: { 0: "always: a finding is never a failure", 2: ["a bad argument", "an unknown --check name"] },
 });

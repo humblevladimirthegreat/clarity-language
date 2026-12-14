@@ -1,0 +1,69 @@
+# Hygiene
+
+**Status:** READY, 2026-12-14.
+**Standing:** stories 4
+**Related:** [hygiene checks](../../meta/hygiene-checks.md), [code layout](../../meta/code-layout.md), [meta-docs.md](../../meta/meta-docs.md#the-rules), [backlog.md](../../meta/procedures/backlog.md)
+**Design authority:** none (code and notes only; output unchanged)
+
+## Charter
+<a id="charter"></a>
+
+Clear the findings of `npm run hygiene` in bulk. A hygiene finding blocks nothing, and no session fixes one in passing ([hygiene checks](../../meta/hygiene-checks.md#why)), so this epic's stories are where they are fixed. It covers the checks the command runs, and a check it gains from the first refill after that check lands:
+
+- **`source-size`:** split a file over the 1500-line ceiling at clean points.
+- **`soft-target`:** mark the sections of a file over the 800-line soft target with `// ── Title ──` banners, so `outline` and `deps` see its seams.
+- **`meta-content`:** reword or cut a sentence on a meta page that a content rule flags: a date, duration or count in prose, a tool's output in a code span, a run of words two pages share (one page keeps it and the other links to it).
+
+Output never changes: no parse, reading, realization, built page, generated file or script output differs before and after a story of this epic.
+
+## Kinds
+<a id="kinds"></a>
+
+A story is `auto` only when its kind's tier is `auto`, it meets its kind's rules, and it touches nothing on the always-review list.
+
+| Kind | Tier | Rules |
+|------|------|-------|
+| `split` | auto | `source-size` files, split per [code layout](../../meta/code-layout.md#splitting-a-file): groups from `npm run -s deps -- FILE`, moves by `npm run move-decl`; importers change only their import lines; about 3 files at most; output unchanged |
+| `banners` | auto | `soft-target` files: adds `// ── Title ──` comment lines above existing groups of declarations and changes no other line; about 12 files at most |
+| `meta-doc` | auto | `meta-content` findings on pages under `docs/meta/`, never `AGENTS.md` or a procedure step: a sentence reworded, cut, or replaced by a link to the page that keeps it, adding no rule; about 8 pages at most; `npm run lint:meta-docs` passes |
+| `other` | review | anything else: a finding a check gets wrong (an allowlist entry), a procedure step, the findings of a check with no row here |
+
+**Always review:** a change to any output, the runner's machinery (`scripts/run-queue.ts`, `scripts/lib/run-queue-*.ts`, `scripts/conduct.ts`, `scripts/lib/plan-paths.ts`, `scripts/optimize.ts`, `scripts/runner-ui.ts`, `scripts/runner-ui/`, `scripts/lib/runner-lock.ts`, `scripts/lib/runner-status.ts`, `scripts/lib/runner-launch.ts`), spending (models, efforts, workers, budgets), `data/`, `docs/grammar/`, a new dependency, and removing or weakening a check.
+
+A story's proof commands are its Definition of Done: its phase owner runs each before it reports `DONE`. A `split` story under `src/` runs `npm run engine-diff -- --save --reuse` before and `npm run engine-diff -- --diff` after, `npm run round-trip -- --check` and `npm test`.
+
+## Turned down
+<a id="turned-down"></a>
+
+## Refill
+<a id="refill"></a>
+
+Hygiene refill `{story}` runs `npm run hygiene` and turns its findings into at most **Standing:**'s `stories` stories of this epic. Every story costs the same overhead however many findings it holds (an audit or the user's review, a phase owner's start, a retro, a merge), so the refill writes few stories and fills each one.
+
+Terms are the backlog's (`docs/meta/procedures/backlog.md`, `docs/meta/procedures/standing-epics.md`): epic, story, **standing epic**, **refill**, **kind**, **audit** (`auto` or `review`). Procedure: `backlog#stories` and `backlog#commands-and-checks`.
+
+A finding the refill does not write stays where it is: the next refill's run of the command finds it again, so this epic keeps no list of findings left out.
+
+### The findings
+
+1. In the run worktree, run `npm run -s hygiene -- --json` and read `tmp/logs/hygiene.json`: each finding is a `check`, a `file`, a `line` and a `message`.
+2. Read `hygiene.md#kinds` and `hygiene.md#turned-down`, and the open stories of every epic (`npm run -s backlog -- graph`, then read the stories whose names suggest an overlap). Drop a finding an open story of this epic already quotes, and one a line under *Turned down* names. Note, for each finding left, the open stories of other epics that edit its file.
+3. For a `restated` finding, read both pages and pick the one that keeps the sentence: the page that owns the topic by `AGENTS.md`'s routing table.
+
+### The stories
+
+1. **Group** the findings by check, then by folder (`src/parse/`, `src/interpret/`, `scripts/lib/`, `docs/meta/procedures/`, and so on). A `source-size` finding is `split`, a `soft-target` finding `banners`, a `meta-content` finding `meta-doc`, and any other `other`. A group with a file on the always-review list is `review`, and so is an `other` group.
+2. **Fill each story** with one kind, up to that kind's limit in `## Kinds` for each phase of its `size`, and `size` at most 2. A story holds at least 5 findings, but a `split` story may hold one file. Two stories never edit the same file.
+3. **Rank** the stories best first: `source-size`, then `meta-content`, then `soft-target` from the largest file down. Write at most **Standing:**'s `stories`; the cap is a ceiling, not a target.
+4. **Write** each with `npm run backlog -- new <id> --epic hygiene.md --kind K --audit auto|review --areas A,B`, after checking the id is free in `docs/backlog/stories/` and `docs/backlog/done/`. The areas follow `backlog.md#areas`: a split names the area of its files (`engine` for `src/`, `tooling` for `scripts/`), and banners and meta-page wording are minor changes, so name the one area whose files the story edits. Add `--after` each open story of another epic that edits the same file, and `--cloud` when the [`cloud` field](../../meta/procedures/backlog.md#frontmatter-fields) allows. Never pass `--priority`: the auditor sets an `auto` story's. Write the body after the frontmatter: one sentence on what the story does; **Findings:** each finding as its line in `tmp/logs/hygiene.txt`, verbatim; **The change.** numbered steps a phase owner with no other context can work from, naming each file and the lines of each group or sentence today; **Files:**; and a `## Definition of Done` of proof commands as `- ` bullets: `npm run -s hygiene -- --check <check>` lists none of the story's files, the kind's proof commands from `## Kinds`, and `npm run verify -- --changed` once, last.
+5. Write `docs/plans/run-state/{story}/S.md` with two sections: `## Written`, a `### <story id>` per story with its findings quoted; and `## Left`, the count of findings left per check. Write `None.` under an empty section.
+6. Run `npm test -- scripts/backlog.test.ts`, then `npm run verify -- --changed`, and commit the stories and `S.md` as `{story} S: write N stories`.
+
+The refill fixes nothing itself: it writes stories and its run-state file, probes in `tmp/scratch/`, and deletes nothing it did not make. It never edits `AGENTS.md`, anything under `.claude/`, `data/`, `docs/grammar/`, `src/` or `scripts/`, `package.json`, or this epic, and never links to a file under `docs/backlog/` or `docs/plans/`: it names it by filename in backticks. No style pass, recall check or checkpoint work. The owner's final report ends with the line `refill: written N, auto N, findings per story N to N`, and names anything that needs the user (an `other` story worth a word).
+
+### Definition of Done
+
+- `docs/plans/run-state/{story}/S.md` quotes under *Written* every finding a story holds, counts the rest under *Left*, and is committed with the stories it names.
+- The refill wrote at most **Standing:**'s `stories` stories, each of one kind of `## Kinds`, none with `size` over 2, and no two of them naming the same file under **Files:**.
+- Every story the refill wrote has `priority: null`, an `audit` label its kind's tier allows, its findings quoted, and a `## Definition of Done` of proof commands; no `auto` story touches a file on the always-review list.
+- `npm test -- scripts/backlog.test.ts` and `npm run verify -- --changed` pass after the last edit.

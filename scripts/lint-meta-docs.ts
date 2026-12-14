@@ -4,7 +4,7 @@
  * The scanned pages are `loadMetaPages` (scripts/lib/meta-docs-pages.ts). A rule is one entry of {@link RULES}, in
  * one of four groups. A finding of the references, the shape or the tasks group fails the lint, and so does a content
  * finding on `AGENTS.md` or an agent definition ({@link failsBuild}); a content finding on any other page is a hygiene
- * finding, which this lint does not print and `npm run hygiene` reports (docs/meta/hygiene.md).
+ * finding, which this lint does not print and `npm run hygiene` reports (docs/meta/hygiene-checks.md).
  * Each finding prints as `file:line: rule: span`, which `npm run verify` and the build footer read as a path line. The
  * shape group reads two record files: the size records, which the lint's record mode writes, and the agent caps, which
  * no command writes. The tasks group reads the task size records, which the record mode writes too.
@@ -400,7 +400,7 @@ export function lint(options: LintOptions, ctx: LintContext, rules: readonly Met
     return { exitCode: 0, out: [...summary, named], err: [], report: findings.map(findingLine) };
   }
   const groupOf = new Map(rules.map((rule) => [rule.rule, rule.group]));
-  // A finding that does not fail is a hygiene finding: npm run hygiene reports it (docs/meta/hygiene.md).
+  // A finding that does not fail is a hygiene finding: npm run hygiene reports it (docs/meta/hygiene-checks.md).
   const failing = findings.filter((finding) => failsBuild(finding, groupOf.get(finding.rule)));
   if (failing.length) {
     // A finding of a rule outside the lists fails, with the references fix line.
