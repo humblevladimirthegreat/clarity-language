@@ -29667,5 +29667,77 @@
       "id": "follow-ups-refill-2026-12-14",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-14T18:40:10.331Z",
+    "by": "session",
+    "command": {
+      "id": "follow-ups-refill-2026-12-14",
+      "kind": "session-landing",
+      "step": "merged"
+    },
+    "seq": 1681,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-14",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:40:10.370Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T18:40:10.359Z",
+      "id": "follow-ups-refill-2026-12-14",
+      "kind": "session-landing-begun",
+      "main": "ae4effca9e425be67f6a99860455ff984afcb537",
+      "step": "pushed",
+      "tip": "8d53a28f89ee27c329c1a3fa596c99d153f3cdcc"
+    },
+    "seq": 1682,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-14",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:40:10.711Z",
+    "by": "session",
+    "command": {
+      "id": "follow-ups-refill-2026-12-14",
+      "kind": "session-landing",
+      "step": "pushed"
+    },
+    "seq": 1683,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-14",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:40:10.894Z",
+    "by": "session",
+    "command": {
+      "id": "follow-ups-refill-2026-12-14",
+      "kind": "session-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 1684,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-14",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:40:10.913Z",
+    "by": "session",
+    "command": {
+      "id": "follow-ups-refill-2026-12-14",
+      "kind": "session-ended"
+    },
+    "seq": 1685,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-14",
+      "kind": "story"
+    }
   }
 ]
