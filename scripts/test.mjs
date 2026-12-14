@@ -138,6 +138,24 @@ if (record || opts.times) {
   for (const stale of globSync(`${record ? "test" : "named"}-times-*.json`, { cwd: tmpPath("logs") })) rmSync(tmpPath("logs", stale), { force: true });
 }
 
+/**
+ * Adds the shard's wall seconds and load seconds (from its start to its first test, which with --test-isolation=none is
+ * importing every file of the shard) to its times log as `shard`, for `npm run test-times -- --shards`; returns the load.
+ */
+function recordShard(log, { start, wall, own }) {
+  let times;
+  try {
+    times = JSON.parse(readFileSync(log, "utf8"));
+  } catch (error) {
+    if (error?.code !== "ENOENT" && !(error instanceof SyntaxError)) throw error;
+    return undefined; // fallback: optional data: a shard that crashed leaves no complete log, and its failure is reported
+  }
+  const load = typeof times.firstTestAt === "number" ? Math.max(0, (times.firstTestAt - start) / 1000) : undefined;
+  times.shard = { wall: Math.round(wall * 10) / 10, load: load === undefined ? null : Math.round(load * 10) / 10, own };
+  writeFileSync(log, `${JSON.stringify(times)}\n`);
+  return load;
+}
+
 function runShard(index) {
   const start = Date.now();
   const reporters = record || opts.times
@@ -171,11 +189,13 @@ function runShard(index) {
     child.on("close", (code) => {
       if (finished) return;
       finished = true;
-      const secs = ((Date.now() - start) / 1000).toFixed(1);
+      const wall = (Date.now() - start) / 1000;
+      const load = record || opts.times ? recordShard(timesLog(index), { start, wall, own }) : undefined;
       // The shard's own summary is the last one: a child a test runs may print its own summary first.
       const count = (label) => [...out.matchAll(new RegExp(`ℹ ${label} (\\d+)`, "g"))].at(-1)?.[1] ?? "?";
       if (verbose || (raw && code !== 0)) process.stdout.write(out);
-      const status = `${code === 0 ? "✓" : "✗"} shard ${index}/${shards}: ${count("pass")}/${count("tests")} passed (${secs}s)`;
+      const loading = load === undefined ? "" : `, ${load.toFixed(1)}s loading`;
+      const status = `${code === 0 ? "✓" : "✗"} shard ${index}/${shards}: ${count("pass")}/${count("tests")} passed (${wall.toFixed(1)}s${loading})`;
       console.log(status);
       resolve({ code, out: `${out}${status}\n` });
     });
