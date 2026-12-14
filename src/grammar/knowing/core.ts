@@ -96,13 +96,13 @@ export const grammar = {
       decision: "D-10",
       message: "MEMORY takes only an earlier offset, LIVE none, and PLAN only a later one",
       cite: [
-        { anchor: "dated-channel.md#counting-from-now", quote: "Not every channel takes both signs:" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "One rule sets the sign: an offset may not go against the word's own time, and zero has no sign." },
         {
           anchor: "dated-channel.md#counting-from-now",
           quote: "`thevum` takes only a minus offset, and `thagom` takes only a plus offset:",
         },
         { anchor: "dated-channel.md#counting-from-now", quote: "A date is not counted from now, so it has no sign, and the sign rules above do not apply to it." },
-        { anchor: "dated-channel.md#now", quote: "Zero has no sign, so the one-way words take it too." },
+        { anchor: "dated-channel.md#now", quote: "Zero has no sign, so by the [time rule](#counting-from-now) it goes against no word's time: the channels that leave the time free take it, and so do MEMORY and PLAN." },
       ],
       accept: [
         "zazozon thevum blugorum grugel vowurol.",

@@ -211,7 +211,7 @@ The PATTERN row is how you say *unusually*: `zazozon vowurol uom thubom.` is *Az
 *Off schedule* goes against a plan: `uom thagom` ([contrary to a stance](#contrary-to-stance)). MAY does not follow `uom`: it is not something the event could go against.
 
 ### Whose plan or view (`uom` + holder) {#contrary-to-holder}
-<!-- Agent summary: a plan or a channel after `uom` is yours unless a holder word names someone else's. Someone else's plan = `uom` + holder word + plan: `zazozon vowurol uom theyomalazun thagom.` = Azozon walks, against Alazun's plan, as far as I can tell (vs `zazozon vowurol uom thagom.`, my plan). A holder on a channel after `uom` = whose view the event goes against: `zazozon vowurol uom thebamalazun.` = contrary to what I hear Alazun thinks. The holder covers only that pair; the event is still your claim. The hinge `thezem` *although* / *despite* goes against an expectation too, yours by default; a holder word right before `thezem` makes it someone else's: `zazozon vowurol theyomalazun thezem blerulal.` MAY right before `thezem` hedges only the expectation: `zazozon vowurol thomam thezem blerulal.` -->
+<!-- Agent summary: a plan or a channel after `uom` is yours unless a holder word names someone else's. Someone else's plan = `uom` + holder word + plan: `zazozon vowurol uom theyomalazun thagom.` = Azozon walks, against Alazun's plan, as far as I can tell (vs `zazozon vowurol uom thagom.`, my plan). A holder on a channel after `uom` = whose view the event goes against: `zazozon vowurol uom thebamalazun.` = contrary to what I hear Alazun thinks. The holder owns only that expectation and the event is still your claim, by the expectation-word rule of holder.md#what-the-holder-covers, which `thezem` follows too: `zazozon vowurol theyomalazun thezem blerulal.` makes the hinge's expectation Alazun's. MAY right before `thezem` hedges only the expectation: `zazozon vowurol thomam thezem blerulal.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #contrary-to-holder | rows 20502eebd20e | prose 80be8802ea77 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/residue/contrary.ts)
@@ -232,7 +232,7 @@ English *against their plan* names whose plan the event goes against. A plan or 
 
 Without the holder word, `zazozon vowurol uom thagom.` is *contrary to my plan*. The channel in the holder word says how you know Alazun's plan, and here CLUES gives *as far as I can tell*.
 
-A holder on a channel after `uom` names whose view the event goes against. The holder covers only that pair: the event is still your claim.
+A holder on a channel after `uom` names whose view the event goes against. Either way, `uom` and its stance name an expectation the event goes against, so a holder there [owns only that expectation](holder.md#what-the-holder-covers), as it does before `thezem`: the event is still your claim.
 
 > `zazozon vowurol uom thebamalazun.`
 >
@@ -240,15 +240,7 @@ A holder on a channel after `uom` names whose view the event goes against. The h
 >
 > "Azozon walks, contrary to what I hear Alazun thinks."
 
-The hinge `thezem` *although* / *despite* goes against an expectation too, and by default it is yours. To make it someone else's, put a holder word right before it:
-
-> `zazozon vowurol theyomalazun thezem blerulal.`
->
-> z-Azozon | v-walk | th-CLUES-Alazun | [th-although | bl-rain]
->
-> "Azozon walks despite the rain, which as far as I can tell Alazun expected to stop them."
-
-[MAY](/knowing#may) right before `thezem` hedges only the expectation in the same way. Azozon still walks and the rain is still a fact; only *the rain would stop them* is a guess.
+The hinge `thezem` *although* / *despite* goes against an expectation too, yours by default, and `zazozon vowurol theyomalazun thezem blerulal.` makes it Alazun's by the same rule. [MAY](/knowing#may) right before `thezem` hedges only the expectation in the same way. Azozon still walks and the rain is still a fact; only *the rain would stop them* is a guess.
 
 > `zazozon vowurol thomam thezem blerulal.`
 >

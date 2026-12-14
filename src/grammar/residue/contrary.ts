@@ -87,7 +87,7 @@ export const grammar = {
       cite: [
         { anchor: "contrary-to.md#contrary-to-holder", quote: "For someone else's plan, after `uom`, write the holder word, then the plan:" },
         { anchor: "contrary-to.md#contrary-to-holder", quote: "A plan or a channel after `uom` is yours, unless a [holder](holder.md#naming-a-holder) word names someone else's." },
-        { anchor: "contrary-to.md#contrary-to-holder", quote: "The holder covers only that pair: the event is still your claim." },
+        { anchor: "contrary-to.md#contrary-to-holder", quote: "Either way, `uom` and its stance name an expectation the event goes against, so a holder there [owns only that expectation](holder.md#what-the-holder-covers), as it does before `thezem`: the event is still your claim." },
       ],
       accept: ["zazozon vowurol uom theyomalazun thagom.", "zazozon vowurol uom thebamalazun."],
       reject: [],
