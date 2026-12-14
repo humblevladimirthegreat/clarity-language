@@ -46,23 +46,6 @@
     "by": "agent",
     "value": 3
   },
-  "sessionBuild": {
-    "claimed": "2026-12-14T17:38:06.517Z",
-    "landingBegun": {
-      "at": "2026-12-14T18:06:53.975Z",
-      "main": "841122cd38706f3137ee004e8519daea882bdfc1",
-      "step": "merged",
-      "tip": "7825bead2fb88fa79d93966c2dcacac618aeabe0"
-    },
-    "reading": {
-      "resets_at": "2026-12-15T03:00:00.000Z",
-      "used": 97
-    },
-    "sessions": [
-      "5cfd5a15-5379-4dab-a288-551490697270"
-    ],
-    "worktree": ".claude/worktrees/simplify-knowing-grammar-changes"
-  },
   "skipRetro": false,
   "staged": {}
 }

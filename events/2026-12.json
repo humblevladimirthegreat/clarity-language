@@ -29057,5 +29057,77 @@
       "id": "simplify-knowing-grammar-changes",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-14T18:09:23.797Z",
+    "by": "session",
+    "command": {
+      "id": "simplify-knowing-grammar-changes",
+      "kind": "session-landing",
+      "step": "merged"
+    },
+    "seq": 1645,
+    "subject": {
+      "id": "simplify-knowing-grammar-changes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:09:23.825Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T18:09:23.816Z",
+      "id": "simplify-knowing-grammar-changes",
+      "kind": "session-landing-begun",
+      "main": "c5a1814e1cf6ac40b0a63e6a794dec822e842296",
+      "step": "pushed",
+      "tip": "7825bead2fb88fa79d93966c2dcacac618aeabe0"
+    },
+    "seq": 1646,
+    "subject": {
+      "id": "simplify-knowing-grammar-changes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:09:24.124Z",
+    "by": "session",
+    "command": {
+      "id": "simplify-knowing-grammar-changes",
+      "kind": "session-landing",
+      "step": "pushed"
+    },
+    "seq": 1647,
+    "subject": {
+      "id": "simplify-knowing-grammar-changes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:09:24.306Z",
+    "by": "session",
+    "command": {
+      "id": "simplify-knowing-grammar-changes",
+      "kind": "session-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 1648,
+    "subject": {
+      "id": "simplify-knowing-grammar-changes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:09:24.325Z",
+    "by": "session",
+    "command": {
+      "id": "simplify-knowing-grammar-changes",
+      "kind": "session-ended"
+    },
+    "seq": 1649,
+    "subject": {
+      "id": "simplify-knowing-grammar-changes",
+      "kind": "story"
+    }
   }
 ]
