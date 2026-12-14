@@ -11,13 +11,16 @@
  *
  * One more row, `@suite<TAB>seconds`, is the suite record: a full run's total test-seconds, which the test cost check
  * holds each full run to (scripts/lib/test-cost.ts). Of two record rows the higher wins, so a union merge never lowers it.
+ * Two more, `@load-parser` and `@load-other`, are the seconds a shard spends loading each test file that imports the
+ * sentence parser and each that does not, from the last full run's shards ({@link measuredLoads}): the packer adds them
+ * to each file's weight, since with --test-isolation=none a shard imports every file before its first test.
  */
 
 import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-/** A file's weight when it has no row: about what importing a small test file and running it costs. */
-export const DEFAULT_SECONDS = 0.5;
+/** A file's test-seconds when it has no row: about what a small test file's tests take; its load is the load rows'. */
+export const DEFAULT_SECONDS = 0.1;
 /** A file gets a row once it takes this long. */
 export const LISTED_SECONDS = 2;
 /** A row is rewritten only when the new time differs from it by more than this share, so contended runs do not churn the file. */
@@ -27,17 +30,29 @@ export const TIMES_HEADER = [
   "# Seconds each slow test file takes, for packing the shards of `npm test` (scripts/lib/test-shards.ts).",
   "# Refresh with `npm run test-times -- --write` after a full `npm test`. Merges by union: keep both sides' rows.",
   "# The @suite row is the suite record, a full run's total test-seconds: --write only lowers it, --raise-record raises it.",
+  "# The @load rows are a shard's load seconds per test file that imports the sentence parser, and per other file.",
 ];
 
 /** The key of the suite record's row in test-times.tsv, which no test path can be. */
 export const SUITE_KEY = "@suite";
 
+/** A shard's load seconds per test file: for a file that imports the sentence parser, and for one that does not. */
+export type LoadSeconds = { parser: number; other: number };
+
+/** The keys of the load rows of test-times.tsv. */
+export const LOAD_KEYS = { parser: "@load-parser", other: "@load-other" } as const;
+
+/** No load rows: every file weighs only its test-seconds. */
+export const NO_LOADS: LoadSeconds = { parser: 0, other: 0 };
+
 /**
  * One shard of the last full run, as scripts/test.mjs recorded it in the shard's log: its log's name, its test files and
  * their test-seconds, its wall seconds, its load seconds (from its start to its first test; null when no test started),
- * and whether its files each ran in a process of their own and whether any imports the sentence parser.
+ * whether its files each ran in a process of their own and whether any imports the sentence parser, and the peak memory in
+ * MB of the process its reporter ran in (the shard's process; for an own-process shard, only the parent's), null when
+ * the log did not record it.
  */
-export type ShardTimes = { log: string; files: number; seconds: number; wall: number; load: number | null; own: boolean; parser: boolean };
+export type ShardTimes = { log: string; files: number; seconds: number; wall: number; load: number | null; own: boolean; parser: boolean; rssMb: number | null };
 
 /** The times of the last full run: seconds per test file, per test as `<file> :: <name>`, each shard's, and the logs that were not JSON. */
 export type RunTimes = { logs: number; files: Map<string, number>; tests: Map<string, number>; shards: ShardTimes[]; skipped: string[] };
@@ -51,7 +66,7 @@ export function readRunTimes(dir: string, pattern = "test-times-*.json"): RunTim
   const out: RunTimes = { logs: 0, files: new Map(), tests: new Map(), shards: [], skipped: [] };
   for (const log of globSync(pattern, { cwd: dir }).sort()) {
     out.logs++;
-    let times: { files?: unknown; tests?: Record<string, number>; shard?: { wall: number; load: number | null; own: boolean; parser?: boolean } } & Record<string, unknown>;
+    let times: { files?: unknown; tests?: Record<string, number>; shard?: { wall: number; load: number | null; own: boolean; parser?: boolean; rssMb?: number | null } } & Record<string, unknown>;
     try {
       times = JSON.parse(readFileSync(join(dir, log), "utf8"));
     } catch (error) {
@@ -67,7 +82,8 @@ export function readRunTimes(dir: string, pattern = "test-times-*.json"): RunTim
     // A log from before scripts/test.mjs recorded its shard has none.
     if (times.shard !== undefined) {
       const seconds = Object.values(files).reduce((sum, value) => sum + value, 0);
-      out.shards.push({ log, files: Object.keys(files).length, seconds, ...times.shard, parser: times.shard.parser ?? false });
+      // fallback: optional data: a log from before a field was recorded lacks it
+      out.shards.push({ log, files: Object.keys(files).length, seconds, ...times.shard, parser: times.shard.parser ?? false, rssMb: times.shard.rssMb ?? null });
     }
   }
   return out;
@@ -81,21 +97,25 @@ export function slowestTestLines(tests: ReadonlyMap<string, number>): string[] {
 
 /**
  * The lines `npm run test-times -- --shards` prints: each shard by its number, its files, whether any imports the
- * sentence parser (an own-process shard is marked `own`), its test-seconds, load seconds and wall seconds; then the
- * slowest wall and the load and wall summed over the shards.
+ * sentence parser (an own-process shard is marked `own`), its test-seconds, load seconds and wall seconds, and its peak
+ * memory in MB (an own-process shard's is its parent's alone, marked `*`); then the slowest wall, the load and wall summed
+ * over the shards, and the peak memory summed over the shared shards.
  */
 export function shardLines(shards: readonly ShardTimes[]): string[] {
   const number = (shard: ShardTimes) => Number(/(\d+)\.json$/.exec(shard.log)?.[1] ?? 0);
   const sorted = [...shards].sort((a, b) => number(a) - number(b));
   const secs = (value: number | null) => (value === null ? "-" : value.toFixed(1)).padStart(7);
-  const lines = ["shard  files  parser   test s   load s   wall s"];
+  const lines = ["shard  files  parser   test s   load s   wall s  peak MB"];
   for (const shard of sorted) {
     const kind = `${shard.parser ? "yes" : "no"}${shard.own ? " own" : ""}`;
-    lines.push(`${String(number(shard)).padStart(5)}  ${String(shard.files).padStart(5)}  ${kind.padEnd(7)} ${secs(shard.seconds)}  ${secs(shard.load)}  ${secs(shard.wall)}`);
+    const rss = `${shard.rssMb ?? "-"}${shard.own && shard.rssMb !== null ? "*" : ""}`;
+    lines.push(`${String(number(shard)).padStart(5)}  ${String(shard.files).padStart(5)}  ${kind.padEnd(7)} ${secs(shard.seconds)}  ${secs(shard.load)}  ${secs(shard.wall)}  ${rss.padStart(7)}`);
   }
   const sum = (pick: (shard: ShardTimes) => number) => sorted.reduce((total, shard) => total + pick(shard), 0).toFixed(1);
   const slowest = Math.max(...sorted.map((shard) => shard.wall)).toFixed(1);
-  lines.push(`slowest shard ${slowest} s wall; summed over the shards, ${sum((shard) => shard.load ?? 0)} s loading of ${sum((shard) => shard.wall)} s wall`);
+  const shared = sorted.filter((shard) => !shard.own && shard.rssMb !== null);
+  const memory = shared.length ? `; the shared shards peaked at ${shared.reduce((total, shard) => total + shard.rssMb!, 0)} MB together, at most` : "";
+  lines.push(`slowest shard ${slowest} s wall; summed over the shards, ${sum((shard) => shard.load ?? 0)} s loading of ${sum((shard) => shard.wall)} s wall${memory}`);
   return lines;
 }
 
@@ -148,18 +168,51 @@ function parseRows(text: string): Map<string, number> {
 /** The file rows of test-times.tsv: path → seconds. Of two rows for one path the slower wins. */
 export function parseTimes(text: string): Map<string, number> {
   const times = parseRows(text);
-  times.delete(SUITE_KEY);
+  for (const key of times.keys()) if (key.startsWith("@")) times.delete(key);
   return times;
+}
+
+/** The load rows of test-times.tsv; a missing one is 0, so a file weighs only its test-seconds. */
+export function parseLoads(text: string): LoadSeconds {
+  const rows = parseRows(text);
+  // fallback: optional data: a times file from before the load rows weighs no load
+  return { parser: rows.get(LOAD_KEYS.parser) ?? 0, other: rows.get(LOAD_KEYS.other) ?? 0 };
+}
+
+/**
+ * The load seconds per test file of the last full run, from its shared shards' records (an own-process shard loads each
+ * file in a process of its own, so it is left out): each kind's load summed over its shards, over its files. A kind with
+ * no shard of its own (a run that did not split) is undefined, as is a run with no shard records.
+ */
+export function measuredLoads(shards: readonly ShardTimes[]): Partial<LoadSeconds> {
+  const out: Partial<LoadSeconds> = {};
+  for (const kind of ["parser", "other"] as const) {
+    const own = shards.filter((shard) => !shard.own && shard.load !== null && shard.parser === (kind === "parser"));
+    const files = own.reduce((sum, shard) => sum + shard.files, 0);
+    if (files) out[kind] = Math.round((own.reduce((sum, shard) => sum + shard.load!, 0) / files) * 100) / 100;
+  }
+  return out;
+}
+
+/** The load rows after a run: a measured value replaces a row only when it moved by more than a third of it, as the file rows do. */
+export function updateLoads(recorded: LoadSeconds, measured: Partial<LoadSeconds>): LoadSeconds {
+  const next = { ...recorded };
+  for (const kind of ["parser", "other"] as const) {
+    const now = measured[kind];
+    if (now !== undefined && Math.abs(now - recorded[kind]) > recorded[kind] * CHANGE_SHARE) next[kind] = now;
+  }
+  return next;
 }
 
 /** The suite record of test-times.tsv, in test-seconds, or undefined when it has none. */
 export const parseSuiteRecord = (text: string): number | undefined => parseRows(text).get(SUITE_KEY);
 
-/** The text of test-times.tsv: the header, the suite `record` when there is one, then the file rows by path. */
-export function formatTimes(times: ReadonlyMap<string, number>, record?: number): string {
+/** The text of test-times.tsv: the header, the suite `record` when there is one, the load rows that are not 0, then the file rows by path. */
+export function formatTimes(times: ReadonlyMap<string, number>, record?: number, loads: LoadSeconds = NO_LOADS): string {
   const rows = [...times].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([path, seconds]) => `${path}\t${seconds}`);
   const suite = record === undefined ? [] : [`${SUITE_KEY}\t${record}`];
-  return `${[...TIMES_HEADER, ...suite, ...rows].join("\n")}\n`;
+  const load = (["parser", "other"] as const).filter((kind) => loads[kind] > 0).map((kind) => `${LOAD_KEYS[kind]}\t${loads[kind]}`);
+  return `${[...TIMES_HEADER, ...suite, ...load, ...rows].join("\n")}\n`;
 }
 
 /**
@@ -191,13 +244,22 @@ export function updateTimes(recorded: ReadonlyMap<string, number>, measured: Rea
 }
 
 /**
- * `files` split into at most `count` shards of about equal total time: slowest unit first, each to
- * the shard that is lightest so far. A unit is one file, or all the files `groups` maps to one group
- * name, which share a shard so that a per-process cache they all fill is built once. The same input
+ * `files` split into at most `count` shards of about equal total time: slowest unit first, each to the shard that is
+ * lightest so far. A file weighs its recorded test-seconds plus its `loadOf` seconds. A unit is one file, or all the
+ * files `groups` maps to one group name, which share a shard so that a per-process cache they all fill is built once.
+ * A unit whose first file is `kept` goes only to one of the first `keep` shards; any other to any shard. The same input
  * always gives the same shards; each shard's files keep the order they came in.
  */
-export function packShards(files: readonly string[], times: ReadonlyMap<string, number>, count: number, groups: ReadonlyMap<string, string> = new Map()): string[][] {
-  const weight = (file: string) => Math.max(times.get(file) ?? 0, DEFAULT_SECONDS);
+export function packShards(
+  files: readonly string[],
+  times: ReadonlyMap<string, number>,
+  count: number,
+  groups: ReadonlyMap<string, string> = new Map(),
+  loadOf: (file: string) => number = () => 0,
+  kept: (file: string) => boolean = () => false,
+  keep = count,
+): string[][] {
+  const weight = (file: string) => Math.max(times.get(file) ?? 0, DEFAULT_SECONDS) + loadOf(file);
   const order = new Map(files.map((file, index) => [file, index]));
   const byGroup = new Map<string, string[]>();
   const units: string[][] = [];
@@ -216,7 +278,8 @@ export function packShards(files: readonly string[], times: ReadonlyMap<string, 
   const bySlowest = [...units].sort((a, b) => load(b) - load(a) || order.get(a[0]!)! - order.get(b[0]!)!);
   const packed = Array.from({ length: shards }, () => ({ load: 0, files: [] as string[] }));
   for (const unit of bySlowest) {
-    const lightest = packed.reduce((best, shard) => (shard.load < best.load ? shard : best));
+    const allowed = kept(unit[0]!) ? packed.slice(0, Math.max(1, Math.min(keep, shards))) : packed;
+    const lightest = allowed.reduce((best, shard) => (shard.load < best.load ? shard : best));
     lightest.files.push(...unit);
     lightest.load += load(unit);
   }
@@ -274,18 +337,14 @@ export interface ShardPlan {
   parser: boolean;
 }
 
-/** The test-seconds of packShards' slowest shard. */
-const slowestShard = (shards: readonly string[][], times: ReadonlyMap<string, number>): number =>
-  Math.max(0, ...shards.map((shard) => shard.reduce((sum, file) => sum + Math.max(times.get(file) ?? 0, DEFAULT_SECONDS), 0)));
-
 /**
- * The shards of a run. The files not in `own` share `count` shards, packed by packShards, and those in `parser` (whose
- * imports reach the sentence parser, scripts/lib/test-imports.ts) are packed apart from the rest, so a shard with none
- * never loads or builds the parser: a shard group with one such file goes with them whole. Of the ways to split `count`
- * between the two, the one whose slowest shard is fastest wins, the fewer parser shards on a tie; with one shard, or
- * files of one kind only, nothing is split. The parser shards come first. Then, when any file is in `own`, one more
- * shard whose files each run in a process of their own. Never an empty shard, since `node --test` given no file runs
- * every test file it finds.
+ * The shards of a run. The files not in `own` share `count` shards, packed by packShards. Those in `parser` (whose
+ * imports reach the sentence parser, scripts/lib/test-imports.ts) go only to the first k shards, and the rest fill any
+ * shard, so the shards past k never load or build the parser: a shard group with one such file goes with them whole.
+ * Each file weighs its test-seconds plus its kind's `loads`. Of k from 1 to `count` − 1, the one whose slowest shard is
+ * fastest wins, the fewer parser shards on a tie; with one shard, or files of one kind only, nothing is kept apart. Then,
+ * when any file is in `own`, one more shard whose files each run in a process of their own. Never an empty shard, since
+ * `node --test` given no file runs every test file it finds.
  */
 export function planShards(
   files: readonly string[],
@@ -294,25 +353,24 @@ export function planShards(
   groups: ReadonlyMap<string, string>,
   own: ReadonlySet<string>,
   parser: ReadonlySet<string> = new Set(),
+  loads: LoadSeconds = NO_LOADS,
 ): ShardPlan[] {
   const shared = files.filter((file) => !own.has(file));
   const parserGroups = new Set(shared.filter((file) => parser.has(file) && groups.has(file)).map((file) => groups.get(file)));
   const builds = (file: string) => parser.has(file) || (groups.has(file) && parserGroups.has(groups.get(file)));
-  const withParser = shared.filter(builds);
-  const without = shared.filter((file) => !builds(file));
-  const shards = (list: string[][], kind: boolean) => list.map((part) => ({ files: part, own: false, parser: kind }));
-  let plan: ShardPlan[];
-  if (!withParser.length || !without.length || count < 2) {
-    plan = shared.length ? packShards(shared, times, count, groups).map((part) => ({ files: part, own: false, parser: part.some(builds) })) : [];
-  } else {
-    let best: { slowest: number; parts: [string[][], string[][]] } | undefined;
+  const loadOf = (file: string) => (builds(file) ? loads.parser : loads.other);
+  const weight = (part: string[]) => part.reduce((sum, file) => sum + Math.max(times.get(file) ?? 0, DEFAULT_SECONDS) + loadOf(file), 0);
+  const split = shared.some(builds) && !shared.every(builds) && count >= 2;
+  let best: string[][] = shared.length ? packShards(shared, times, count, groups, loadOf) : [];
+  if (split) {
+    let slowest = Infinity;
     for (let k = 1; k < count; k++) {
-      const parts: [string[][], string[][]] = [packShards(withParser, times, k, groups), packShards(without, times, count - k, groups)];
-      const slowest = Math.max(slowestShard(parts[0], times), slowestShard(parts[1], times));
-      if (best === undefined || slowest < best.slowest) best = { slowest, parts };
+      const parts = packShards(shared, times, count, groups, loadOf, builds, k);
+      const heaviest = Math.max(...parts.map(weight));
+      if (heaviest < slowest) [best, slowest] = [parts, heaviest];
     }
-    plan = [...shards(best!.parts[0], true), ...shards(best!.parts[1], false)];
   }
+  const plan = best.filter((part) => part.length).map((part) => ({ files: part, own: false, parser: part.some(builds) }));
   const owned = files.filter((file) => own.has(file));
   if (owned.length) plan.push({ files: owned, own: true, parser: owned.some((file) => parser.has(file)) });
   return plan;

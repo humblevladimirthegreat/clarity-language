@@ -9,8 +9,10 @@ import {
   addCompareRun,
   compareLines,
   formatTimes,
+  measuredLoads,
   ownsProcess,
   packShards,
+  parseLoads,
   parseSuiteRecord,
   parseTimes,
   planShards,
@@ -19,6 +21,7 @@ import {
   shardGroupOf,
   shardLines,
   slowestTestLines,
+  updateLoads,
   updateTimes,
   type CompareSide,
 } from "./test-shards.js";
@@ -91,18 +94,39 @@ describe("test shards", () => {
     const dir = mkdtempSync(join(tmpdir(), "test-shards-"));
     try {
       const log = (n: number, files: Record<string, number>, shard?: object) => writeFileSync(join(dir, `test-times-${n}.json`), JSON.stringify({ files, tests: {}, shard }));
-      log(10, { "own.test.ts": 2 }, { wall: 3, load: null, own: true, parser: false });
-      log(2, { "a.test.ts": 4, "b.test.ts": 6 }, { wall: 30.25, load: 12.5, own: false, parser: true });
+      log(10, { "own.test.ts": 2 }, { wall: 3, load: null, own: true, parser: false, rssMb: 90 });
+      log(2, { "a.test.ts": 4, "b.test.ts": 6 }, { wall: 30.25, load: 12.5, own: false, parser: true, rssMb: 2100 });
+      log(3, { "d.test.ts": 4 }, { wall: 9, load: 1.5, own: false, parser: false, rssMb: 600 });
       log(1, { "c.test.ts": 1 });
       assert.deepEqual(shardLines(readRunTimes(dir).shards), [
-        "shard  files  parser   test s   load s   wall s",
-        "    2      2  yes        10.0     12.5     30.3",
-        "   10      1  no own      2.0        -      3.0",
-        "slowest shard 30.3 s wall; summed over the shards, 12.5 s loading of 33.3 s wall",
+        "shard  files  parser   test s   load s   wall s  peak MB",
+        "    2      2  yes        10.0     12.5     30.3     2100",
+        "    3      1  no          4.0      1.5      9.0      600",
+        "   10      1  no own      2.0        -      3.0      90*",
+        "slowest shard 30.3 s wall; summed over the shards, 14.0 s loading of 42.3 s wall; the shared shards peaked at 2700 MB together, at most",
       ]);
+      // Per file, each kind's load over its shared shards; a row moves only on a change of more than half.
+      const measured = measuredLoads(readRunTimes(dir).shards);
+      assert.deepEqual(measured, { parser: 6.25, other: 1.5 });
+      assert.deepEqual(updateLoads({ parser: 5, other: 0 }, measured), { parser: 5, other: 1.5 });
+      assert.deepEqual(updateLoads({ parser: 2, other: 1.5 }, { parser: 6.25 }), { parser: 6.25, other: 1.5 });
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it("weighs each file's load by its kind, and fills a parser shard's room with files that do not import the parser", () => {
+    const times = new Map([["p1", 10], ["p2", 10], ["q1", 12], ["q2", 4], ["q3", 4]]);
+    const parser = new Set(["p1", "p2"]);
+    assert.deepEqual(planShards(["p1", "p2", "q1", "q2", "q3"], times, 3, new Map(), new Set(), parser, { parser: 2, other: 0 }), [
+      { files: ["p1", "q2"], own: false, parser: true },
+      { files: ["p2", "q3"], own: false, parser: true },
+      { files: ["q1"], own: false, parser: false },
+    ]);
+    const text = formatTimes(new Map([["a", 3]]), 90, { parser: 0.34, other: 0.08 });
+    assert.match(text, /\n@suite\t90\n@load-parser\t0\.34\n@load-other\t0\.08\na\t3\n$/);
+    assert.deepEqual([parseLoads(text), [...parseTimes(text)], parseSuiteRecord(text)], [{ parser: 0.34, other: 0.08 }, [["a", 3]], 90]);
+    assert.deepEqual(parseLoads("a\t3\n"), { parser: 0, other: 0 });
   });
 
   it("with no times it deals the files round; never more shards than files", () => {
@@ -116,7 +140,7 @@ describe("test shards", () => {
     const merged = "# header\nx.test.ts\t5\ny.test.ts\t9\n# header\nx.test.ts\t8\nz.test.ts\tsoon\n\n";
     assert.deepEqual([...parseTimes(merged)], [["x.test.ts", 8], ["y.test.ts", 9]]);
     const text = formatTimes(parseTimes(merged));
-    assert.match(text, /^(# .*\n){3}x\.test\.ts\t8\ny\.test\.ts\t9\n$/);
+    assert.match(text, /^(# .*\n){4}x\.test\.ts\t8\ny\.test\.ts\t9\n$/);
     assert.deepEqual(parseTimes(text), parseTimes(merged));
   });
 
@@ -125,7 +149,7 @@ describe("test shards", () => {
     assert.deepEqual([...parseTimes(merged)], [["x.test.ts", 5]]);
     assert.equal(parseSuiteRecord(merged), 460);
     assert.equal(parseSuiteRecord("x.test.ts\t5\n"), undefined);
-    assert.match(formatTimes(parseTimes(merged), 455), /^(# .*\n){3}@suite\t455\nx\.test\.ts\t5\n$/);
+    assert.match(formatTimes(parseTimes(merged), 455), /^(# .*\n){4}@suite\t455\nx\.test\.ts\t5\n$/);
   });
 
   it("updates a row only on a real change, lists a file once it is slow, and drops gone or fast files", () => {

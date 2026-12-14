@@ -28,6 +28,8 @@ import {
   addCompareRun,
   compareLines,
   formatTimes,
+  measuredLoads,
+  parseLoads,
   parseSuiteRecord,
   parseTimes,
   planShards,
@@ -35,6 +37,7 @@ import {
   readRunTimes,
   readShardGroups,
   shardLines,
+  updateLoads,
   updateTimes,
   type CompareSide,
 } from "./lib/test-shards.ts";
@@ -240,24 +243,28 @@ function main(): void {
   const recorded = parseTimes(text);
   const next = updateTimes(recorded, measured, (path) => known.has(path));
   const record = parseSuiteRecord(text);
+  const recordedLoads = parseLoads(text);
+  const nextLoads = updateLoads(recordedLoads, measuredLoads(run.shards));
+  const loadsMove = nextLoads.parser !== recordedLoads.parser || nextLoads.other !== recordedLoads.other;
   const total = Math.round(suiteSeconds(measured));
   const nextRecord = record === undefined || total < record || raise ? total : record;
 
   const changes = [...new Set([...recorded.keys(), ...next.keys()])].sort().filter((path) => recorded.get(path) !== next.get(path));
   for (const path of changes) console.log(`${path}: ${recorded.get(path) ?? "-"} → ${next.get(path) ?? "-"} s`);
   // How the shards would have balanced on the measured run, with the old rows and the new.
-  const loads = (times: Map<string, number>) =>
-    planShards(files, times, SHARDS, groups, own, parser)
+  const loads = (times: Map<string, number>, perFile: typeof recordedLoads) =>
+    planShards(files, times, SHARDS, groups, own, parser, perFile)
       .map((shard) => Math.round(shard.files.reduce((sum, file) => sum + (measured.get(file) ?? 0), 0)))
       .join(" / ");
   console.log(`${changes.length} row(s) ${write ? "changed" : "would change"}; ${next.size} listed of ${files.length} test files (${measured.size} measured)`);
-  console.log(`measured seconds per shard: ${loads(recorded)} now, ${loads(next)} with the new rows`);
+  console.log(`measured seconds per shard: ${loads(recorded, recordedLoads)} now, ${loads(next, nextLoads)} with the new rows`);
+  if (loadsMove) console.log(`load seconds per file: parser ${recordedLoads.parser} → ${nextLoads.parser}, other ${recordedLoads.other} → ${nextLoads.other} ${write ? "written" : "would be written"}`);
   const recordMoves = nextRecord !== record;
   if (recordMoves) console.log(`suite record: ${record ?? "-"} → ${nextRecord} s ${write ? "written" : "would be written"}`);
   else if (total > record!) console.log(`suite record: ${record} s kept, the run's ${total} s is higher: raise it with npm run test-times -- --raise-record`);
   else console.log(`suite record: ${record} s, the run's ${total} s`);
-  if (write && (changes.length || recordMoves)) writeFileSync(TIMES_FILE, formatTimes(next, nextRecord));
-  else if (!write && (changes.length || recordMoves)) console.log("write them with: npm run test-times -- --write");
+  if (write && (changes.length || recordMoves || loadsMove)) writeFileSync(TIMES_FILE, formatTimes(next, nextRecord, nextLoads));
+  else if (!write && (changes.length || recordMoves || loadsMove)) console.log("write them with: npm run test-times -- --write");
 }
 
 main();

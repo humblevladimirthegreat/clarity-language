@@ -28,7 +28,7 @@ import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { guardJob } from "./lib/mem-guard.mjs";
 import { TEST_PATTERNS, expandTestArgs } from "./lib/test-files.ts";
 import { readParserFiles } from "./lib/test-imports.ts";
-import { parseTimes, planShards, processPlanFlag, readOwnProcessFiles, readRunTimes, readShardGroups, slowestTestLines } from "./lib/test-shards.ts";
+import { NO_LOADS, parseLoads, parseTimes, planShards, processPlanFlag, readOwnProcessFiles, readRunTimes, readShardGroups, slowestTestLines } from "./lib/test-shards.ts";
 import { testCostReport } from "./lib/test-cost.ts";
 import { fullRunRefusal } from "./lib/wave-active.ts";
 import { sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
@@ -123,13 +123,16 @@ try {
   process.exit(2);
 }
 let times = new Map();
+let loads = NO_LOADS;
 try {
-  times = parseTimes(readFileSync(join(root, "scripts", "lib", "test-times.tsv"), "utf8"));
+  const text = readFileSync(join(root, "scripts", "lib", "test-times.tsv"), "utf8");
+  times = parseTimes(text);
+  loads = parseLoads(text);
 } catch (error) {
   if (error?.code !== "ENOENT") throw error;
   // fallback: optional data: no recorded times, so every file weighs the same
 }
-const plan = planShards(files, times, SHARDS, readShardGroups(files, root), readOwnProcessFiles(files, root), readParserFiles(files, root));
+const plan = planShards(files, times, SHARDS, readShardGroups(files, root), readOwnProcessFiles(files, root), readParserFiles(files, root), loads);
 const shards = plan.length;
 // A full run with the default reporter also records each file's seconds.
 const record = !named.length && !flags.length;
@@ -155,7 +158,8 @@ function recordShard(log, { start, wall, own, parser }) {
     return undefined; // fallback: optional data: a shard that crashed leaves no complete log, and its failure is reported
   }
   const load = typeof times.firstTestAt === "number" ? Math.max(0, (times.firstTestAt - start) / 1000) : undefined;
-  times.shard = { wall: Math.round(wall * 10) / 10, load: load === undefined ? null : Math.round(load * 10) / 10, own, parser };
+  const rssMb = typeof times.maxRssMb === "number" ? times.maxRssMb : null;
+  times.shard = { wall: Math.round(wall * 10) / 10, load: load === undefined ? null : Math.round(load * 10) / 10, own, parser, rssMb };
   writeFileSync(log, `${JSON.stringify(times)}\n`);
   return load;
 }
