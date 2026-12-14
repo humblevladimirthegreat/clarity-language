@@ -157,6 +157,9 @@ const parserFiles = cache ? parserFilesOf(cache.graph, runFiles) : readParserFil
 const plan = planShards(runFiles, times, SHARDS, readShardGroups(runFiles, root), readOwnProcessFiles(runFiles, root), parserFiles, loads);
 const shards = plan.length;
 const TIMES_REPORTER = join(root, "scripts", "lib", "test-times-reporter.mjs");
+// Preloaded into a test file's own process (runShard): its stdout, a pipe to the shard, written blocking. A stdout that
+// is a file has no handle and writes in sync already.
+const BLOCKING_STDOUT = "--import=data:text/javascript,process.stdout._handle?.setBlocking?.(true)";
 // --times logs apart from a full run's, which `npm run test-times` reads.
 const timesLog = (index) => tmpPath("logs", `${record ? "test" : "named"}-times-${index}.json`);
 if (record || opts.times) {
@@ -209,8 +212,11 @@ function runShard(index) {
   // --test-force-exit: the shard ends when its tests do, even when a test left a child or a handle open, so a
   // leaked process never keeps a build (and its heavy slot) waiting.
   // A shard of files that own a process runs each in its own, two at a time; a --test-concurrency flag still wins.
+  // Each file's process makes its stdout blocking: node's --test-force-exit exits it once its reporter has handed
+  // the last event to stdout, and a pipe's writes are async, so events still queued for a parent slow to read
+  // (one busy with two reporters) were lost, and the file passed with some of its tests never reported.
   const { files: shardFiles, own } = plan[index - 1];
-  const isolation = own ? ["--test-isolation=process", "--test-concurrency=2"] : ["--test-isolation=none"];
+  const isolation = own ? ["--test-isolation=process", "--test-concurrency=2", BLOCKING_STDOUT] : ["--test-isolation=none"];
   const shardArgs = ["--test", ...isolation, "--test-force-exit", ...reporters, ...flags, ...shardFiles];
   return new Promise((resolve) => {
     const child = spawn(tsx, shardArgs, {

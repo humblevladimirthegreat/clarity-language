@@ -2395,6 +2395,13 @@
     ],
     "tracked": true
   },
+  "scripts/lib/test-times-reporter.test.ts": {
+    "hash": "a0aeb006474c",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/token-report-closure.test.ts": {
     "hash": "f79988eb1197",
     "reads": [
