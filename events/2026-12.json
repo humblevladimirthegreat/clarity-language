@@ -31473,5 +31473,77 @@
       "id": "heavy-slot-first-come",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-14T21:17:41.509Z",
+    "by": "session",
+    "command": {
+      "id": "heavy-slot-first-come",
+      "kind": "session-landing",
+      "step": "merged"
+    },
+    "seq": 1790,
+    "subject": {
+      "id": "heavy-slot-first-come",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T21:17:41.529Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T21:17:41.525Z",
+      "id": "heavy-slot-first-come",
+      "kind": "session-landing-begun",
+      "main": "e17d2302c14eade7dce14453944ea29e1350aee4",
+      "step": "pushed",
+      "tip": "39b23eb5848dd893bd6f8e1d8565bce24dd22c2d"
+    },
+    "seq": 1791,
+    "subject": {
+      "id": "heavy-slot-first-come",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T21:17:41.830Z",
+    "by": "session",
+    "command": {
+      "id": "heavy-slot-first-come",
+      "kind": "session-landing",
+      "step": "pushed"
+    },
+    "seq": 1792,
+    "subject": {
+      "id": "heavy-slot-first-come",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T21:17:41.973Z",
+    "by": "session",
+    "command": {
+      "id": "heavy-slot-first-come",
+      "kind": "session-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 1793,
+    "subject": {
+      "id": "heavy-slot-first-come",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T21:17:41.982Z",
+    "by": "session",
+    "command": {
+      "id": "heavy-slot-first-come",
+      "kind": "session-ended"
+    },
+    "seq": 1794,
+    "subject": {
+      "id": "heavy-slot-first-come",
+      "kind": "story"
+    }
   }
 ]

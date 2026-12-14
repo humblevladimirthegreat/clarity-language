@@ -32,23 +32,6 @@
     "by": "ui",
     "value": 0
   },
-  "sessionBuild": {
-    "claimed": "2026-12-14T21:05:47.332Z",
-    "landingBegun": {
-      "at": "2026-12-14T21:17:37.320Z",
-      "main": "906f9a96c059775fb45fd3d11f2f6034968d4e86",
-      "step": "merged",
-      "tip": "39b23eb5848dd893bd6f8e1d8565bce24dd22c2d"
-    },
-    "reading": {
-      "resets_at": "2026-12-15T03:00:00.000Z",
-      "used": 99
-    },
-    "sessions": [
-      "28392d01-a2d7-4ab0-bd28-bf94a54139c9"
-    ],
-    "worktree": ".claude/worktrees/heavy-slot-first-come"
-  },
   "skipRetro": false,
   "staged": {}
 }
