@@ -247,7 +247,6 @@ describe("could not", () => {
 
 describe("compounds", () => {
   const root = (english: string) => lookupLexicon(data.lexicon, [english]).find((s) => s.tier === "root")!.form;
-  const listed = (slot: Slot) => slot.suggestions.filter((s): s is RootSuggestion => s.kind === "lexicon" && s.tier === "compound");
 
   it("shows the listed compound first when two words' roots are its parts", () => {
     const book = slots("She read a school book.").find((s) => s.text === "book")!;

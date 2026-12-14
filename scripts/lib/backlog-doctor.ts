@@ -64,9 +64,6 @@ export type DoctorDeps = {
   claims: Omit<ClaimReadOptions, "git">;
 };
 
-/** The steps of a story's end that come before its merge commit. */
-const BEFORE_MERGE: readonly JournalStep[] = JOURNAL_STEPS.slice(0, JOURNAL_STEPS.indexOf("merge"));
-
 /** The steps of a story's end that come after its merge commit, so a store that names one says main holds the merge. */
 const AFTER_MERGE: readonly JournalStep[] = JOURNAL_STEPS.slice(JOURNAL_STEPS.indexOf("merge") + 1);
 

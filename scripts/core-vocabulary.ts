@@ -29,7 +29,6 @@ import type { ClassifyTables } from "../src/parse/classify.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { dataPath, grammarFile, REPO_ROOT } from "../src/repo-paths.js";
 
-const grammarDir = join(REPO_ROOT, "docs", "grammar");
 const files = [
   { path: dataPath("lexicon-published.csv"), key: "root" },
   { path: dataPath("lexicon-compounds.csv"), key: "stem" },

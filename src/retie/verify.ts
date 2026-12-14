@@ -141,7 +141,6 @@ export function verifyRetiedSpans(
     const expected = before.shape.roots.map((root) => map.get(root) ?? root);
     const bad = expected.findIndex(
       (root, i) => {
-        const was = before.shape.roots[i]!;
         const now = after.shape.roots[i];
         return root !== now;
       },

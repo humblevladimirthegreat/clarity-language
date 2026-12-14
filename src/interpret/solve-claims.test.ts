@@ -11,7 +11,6 @@ import { follows } from "./solve-questions.js";
 import type { Reading } from "./types.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 
-const here = dirname(fileURLToPath(import.meta.url));
 const tables = loadDefaultTables();
 const q = (text: string): Reading => readText(text, tables)[0]!;
 const base: SolveOptions = { lexicon: tables };
