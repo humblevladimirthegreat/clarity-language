@@ -334,8 +334,6 @@ export const grammar = {
       status: "open",
       note: "`uom` before a speaker attitude other than hope: luck, worry, anger or a plain label's root (`tholezem`, `thewemum`, `thonumum`, `thodebem`). Hope names an outcome that was still open, which the event can go against; no natural reading has been settled for the others yet, so a later decision may admit one, such as worry (*against my fears*).",
       advice: "For *against my hopes* use `uom theguyom`.",
-      message: "the stance after uom says what the event goes against: a channel, PLAN, DECISION, WANT, a ban, a requirement, a refusal, or hope (theguyom)",
-      messageAt: "contrary-to.md#contrary-to-stance",
       accept: [],
       reject: ["zazozon vowurol uom tholezem.", "zazozon vowurol uom thewemum.", "zazozon vowurol uom thonumum.", "zazozon vowurol uom thodebem."],
     },
