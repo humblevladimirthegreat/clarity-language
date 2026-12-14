@@ -251,13 +251,18 @@ function main(): void {
 
   const changes = [...new Set([...recorded.keys(), ...next.keys()])].sort().filter((path) => recorded.get(path) !== next.get(path));
   for (const path of changes) console.log(`${path}: ${recorded.get(path) ?? "-"} → ${next.get(path) ?? "-"} s`);
-  // How the shards would have balanced on the measured run, with the old rows and the new.
-  const loads = (times: Map<string, number>, perFile: typeof recordedLoads) =>
+  // How the shards would have balanced on the measured run, with the old rows and the new: test-seconds alone, or (`load`)
+  // with each shared shard's files' load per kind added, the prediction to hold against the last full run's `--shards` wall seconds.
+  const loads = (times: Map<string, number>, perFile: typeof recordedLoads, load = false) =>
     planShards(files, times, SHARDS, groups, own, parser, perFile)
-      .map((shard) => Math.round(shard.files.reduce((sum, file) => sum + (measured.get(file) ?? 0), 0)))
+      .map((shard) => {
+        const seconds = shard.files.reduce((sum, file) => sum + (measured.get(file) ?? 0), 0);
+        return Math.round(seconds + (load && !shard.own ? shard.files.length * (shard.parser ? perFile.parser : perFile.other) : 0));
+      })
       .join(" / ");
   console.log(`${changes.length} row(s) ${write ? "changed" : "would change"}; ${next.size} listed of ${files.length} test files (${measured.size} measured)`);
   console.log(`measured seconds per shard: ${loads(recorded, recordedLoads)} now, ${loads(next, nextLoads)} with the new rows`);
+  console.log(`predicted seconds per shard: ${loads(recorded, recordedLoads, true)} now, ${loads(next, nextLoads, true)} with the new rows`);
   if (loadsMove) console.log(`load seconds per file: parser ${recordedLoads.parser} → ${nextLoads.parser}, other ${recordedLoads.other} → ${nextLoads.other} ${write ? "written" : "would be written"}`);
   const recordMoves = nextRecord !== record;
   if (recordMoves) console.log(`suite record: ${record ?? "-"} → ${nextRecord} s ${write ? "written" : "would be written"}`);

@@ -12,7 +12,7 @@ import { replay, replayAsync } from "../lib/git-replay.ts";
 import { edit, SCENES } from "../lib/git-scenes/procedure-at-edit.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { answer, callOf, runNames, stateFile } from "./procedure-at-edit.mjs";
+import { answer, callOf, runNames, stateFile, WARNINGS } from "./procedure-at-edit.mjs";
 
 // test-git: real: one wiring test spawns the hook, which asks this checkout's git for its root and tracked meta pages.
 const hook = join(dirname(fileURLToPath(import.meta.url)), "procedure-at-edit.mjs");
@@ -79,6 +79,14 @@ describe("procedure-at-edit", () => {
     assert.equal(outline, null, "a script no rule names gets nothing");
     assert.match(data.hookSpecificOutput.additionalContext, /^data-files: /);
     assert.match(grammar.hookSpecificOutput.additionalContext, /^grammar-markdown: /);
+  });
+
+  it("warns an edit of the test packer to predict its shards before a full run", () => {
+    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "test-shards");
+    assert.ok(warning.applies("scripts/lib/test-shards.ts"));
+    assert.ok(warning.applies("scripts/test.mjs"));
+    assert.ok(!warning.applies("scripts/test-times.ts"));
+    assert.match(warning.text, /predicted seconds per shard/);
   });
 
   it("in block mode denies the call once with the text as the reason, and the retry passes", async () => {

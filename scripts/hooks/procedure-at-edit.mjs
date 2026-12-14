@@ -126,6 +126,13 @@ export const WARNINGS = [
       "rather than a failure; split a file past it with `npm run deps` and `npm run move-decl`, never by hand (`docs/meta/code-layout.md#splitting-a-file`).",
   },
   {
+    id: "test-shards",
+    applies: (path) => path === "scripts/lib/test-shards.ts" || path === "scripts/test.mjs",
+    text:
+      "test-shards: after changing how the packer weighs or splits files, run `npm run -s test-times` (with `--dir` in a worktree) and compare its " +
+      "`predicted seconds per shard` with the last full run's `npm run -s test-times -- --shards` wall seconds before any full run.",
+  },
+  {
     id: "data-files",
     applies: (path) => path.startsWith("data/"),
     text:
