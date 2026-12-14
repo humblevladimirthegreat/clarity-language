@@ -77,7 +77,6 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | *french* | `avranzam` |
 | *find* | `vumewel` |
 | *presence* | `vuzuvem` |
-| *revelation* | `thavewom` |
 | *REPORTED* | `thebam` |
 
 #### English → Ageben {#intermediate-english-to-ageben}
