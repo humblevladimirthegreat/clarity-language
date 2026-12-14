@@ -250,6 +250,8 @@ export class QueueRun {
   }
   /** The stories under way, one per slot, in the order they were first taken up (`seq`). */
   readonly busy: Slot[] = [];
+  /** The stories in `busy` giving up their slot for a lowered `parallel` (`yieldOverParallel`), until the loop takes the slot out. */
+  readonly leaving = new Set<string>();
   /** The order each story was first taken up, by id (`seqOf`): its `takenUp` in milliseconds; a held story keeps its place. */
   readonly seqs = new Map<string, number>();
   /** The latest `takenUp` known, in milliseconds, so a new one comes after it (`nextTakenUp`); null until first needed. */
@@ -489,6 +491,7 @@ export class QueueRun {
       // Read while the ended story is still in its slot, so a `stopAfter` it carries fires whatever ended it.
       stopHold(this, null);
       this.busy.splice(this.busy.indexOf(slot), 1);
+      this.leaving.delete(slot.id);
       try {
         const ended = this.mode.exit(ok, error);
         if (ended !== null) return ended;
@@ -868,9 +871,17 @@ export class QueueRun {
    * hold, and no stop recorded. The slot is free for another story; `pick` takes this one up again once `by` merges.
    */
   async yieldSlot(id: string, by: string, next: string): Promise<never> {
+    return this.giveUpSlot(id, `run-queue: ${id} waits off its slot for ${by} to merge, then goes on with ${next}; the slot is free for another story`);
+  }
+
+  /**
+   * Ends story `id`'s slot with no stop recorded, logging `line`: its step is measured and written, and the slot is
+   * free. The story stays where its record has it, so `pick` takes it up again (`yieldSlot`, `yieldOverParallel`).
+   */
+  async giveUpSlot(id: string, line: string): Promise<never> {
     if (this.open.has(id)) this.spend(id);
     this.flush(id);
-    this.deps.log(`run-queue: ${id} waits off its slot for ${by} to merge, then goes on with ${next}; the slot is free for another story`);
+    this.deps.log(line);
     throw new SlotEnd("held");
   }
 

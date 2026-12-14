@@ -294,6 +294,36 @@ describe("run-queue parallel slots", () => {
     assert.deepEqual([...w.merges].sort(), ["one", "two"]);
   });
 
+  it("a lowered parallel takes a slot at its story's next phase, and that story goes on before a new one once a slot frees", async () => {
+    const w = parallelWorld(["one", "two", "three"]);
+    const releaseOne = w.gate("one", "1");
+    const releaseTwo = w.gate("two", "1");
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.started.includes("one:1") && w.started.includes("two:1"));
+    w.limits = limitsOf({ ceiling: 98 }, { parallel: 1 });
+    releaseTwo();
+    const line = "run-queue: two gives up its slot before phase 2: parallel is 1 and 2 stories are under way; it goes on before any new story once a slot frees";
+    await until(() => w.lines.includes(line));
+    assert.equal(w.story("two").status, "running", "two stays under way off its slot");
+    assert.equal(w.story("two").held, undefined, "no hold is recorded");
+    releaseOne();
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.deepEqual(w.merges, ["one", "two", "three"]);
+    assert.deepEqual(w.started, ["one:1", "two:1", "one:2", "two:2", "three:1", "three:2"]);
+  });
+
+  it("gives up only the slots over a lowered parallel when the stories reach their next phase together", async () => {
+    const w = parallelWorld(["one", "two", "three"], { settings: { parallel: 3 } });
+    const releases = ["one", "two", "three"].map((id) => w.gate(id, "1"));
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.started.length === 3);
+    w.limits = limitsOf({ ceiling: 98 }, { parallel: 1 });
+    releases.forEach((release) => release());
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.equal(w.lines.filter((l) => l.includes("gives up its slot before phase 2")).length, 2, w.lines.join("\n"));
+    assert.deepEqual([...w.merges].sort(), ["one", "three", "two"]);
+  });
+
   it("asks for no story again while parallel stays where it is, a slot left free for want of a ready one", async () => {
     const w = parallelWorld(["one"]);
     const release = w.gate("one", "1");

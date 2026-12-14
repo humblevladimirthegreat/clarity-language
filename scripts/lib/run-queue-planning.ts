@@ -174,6 +174,20 @@ export function hold(tr: QueueRun, id: string, by: string, paths: string[], why:
 }
 
 /**
+ * A lowered `parallel` at story `id`'s fresh phase `next` (`queues.md#slots`): while more slots run than it allows, the
+ * story gives up its slot. Slots already giving theirs up are not counted, so only as many go as `parallel` is below
+ * the slots busy, the first to reach a phase boundary. Nothing is recorded: the story stays under way off a slot, and
+ * the runner carries it on before any new story once a slot frees.
+ */
+export async function yieldOverParallel(tr: QueueRun, id: string, next: string): Promise<void> {
+  const { parallel } = tr.settings;
+  const staying = tr.busy.filter((s) => !tr.leaving.has(s.id)).length;
+  if (staying <= parallel) return;
+  tr.leaving.add(id);
+  return tr.giveUpSlot(id, `run-queue: ${id} gives up its slot before ${next}: parallel is ${parallel} and ${staying} stories are under way; it goes on before any new story once a slot frees`);
+}
+
+/**
  * A held story's wait (`queues.md#footprints`): while story `by` is under way (`QueueRun.waitsFor`), the story gives
  * up its slot (`QueueRun.yieldSlot`), and the runner takes it up again once `by` merges; at once when `by` is not under
  * way (done, or parked). When the hold lifts, the footprint is checked again against the stories still under way and

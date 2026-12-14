@@ -12,7 +12,7 @@ import { readOwnChanges, undeclaredAreaLines } from "./backlog-areas.ts";
 import { npmCiLog, syncCheckout } from "./node-modules-sync.ts";
 import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, epicFile, findEpic, type PhaseName, phaseName, planFile, PLANS_ACTIVE_DIR, runBranch, runStateDir, STORIES_DIR } from "./plan-paths.ts";
 import { type BranchChange, commitChanges } from "./run-queue-branch-files.ts";
-import { planText, queueRunSession, awaitHold, hold, holdOnFootprint, mergeSafe, phasesLeft } from "./run-queue-planning.ts";
+import { planText, queueRunSession, awaitHold, hold, holdOnFootprint, mergeSafe, phasesLeft, yieldOverParallel } from "./run-queue-planning.ts";
 import { z } from "zod";
 
 import { assertNever } from "../../src/assert.ts";
@@ -62,6 +62,8 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     const rest = story.life.rest;
     // A graceful stop lets a phase started before finish its rest: only a fresh phase waits.
     if (!rest) await tr.checkStop(id, `phase ${phase}`, true);
+    // A lowered `parallel` takes effect here: a slot over it gives its story up, to go on once a slot frees.
+    if (!rest) await yieldOverParallel(tr, id, `phase ${phase}`);
     // A story a hold holds waits here for the merge of the story it is held for; the rebase below then takes it in.
     if (!rest) await awaitHold(tr, id, `phase ${phase}`);
     await tr.mode.rebaseBeforePhase(tr, id, cwd, phase);
