@@ -11,8 +11,7 @@ const SENTENCE = "zazozon vowurol bezahol.";
 describe("parseExample", () => {
   it("reads a sentence the parser accepts", () => {
     const parsed = parseExample(SENTENCE, "sentence", tables);
-    assert.ok(parsed);
-    assert.ok(parsed.words.length > 0);
+    assert.ok(parsed!.words.length > 0);
   });
 
   it("gives null for a sentence the parser rejects", () => {

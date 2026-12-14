@@ -59,58 +59,39 @@ describe("parseMap", () => {
 });
 
 describe("spliceWord", () => {
-  it("swaps join series e and o on the original word", () => {
+  it("splices each slot the map names on the original word, and leaves a word whose slot it does not name", () => {
     const swap = maps("series=e:o,o:e");
-    assert.deepEqual(splice("zol", swap), { kind: "changed", raw: "zel" });
-    assert.deepEqual(splice("zel", swap), { kind: "changed", raw: "zol" });
-  });
-  it("splices stacked join series and a speech-act join", () => {
-    assert.deepEqual(splice("yael", "series=ae:ao"), { kind: "changed", raw: "yaol" });
-    assert.deepEqual(splice("yel", "series=e:o"), { kind: "changed", raw: "yol" });
-  });
-  it("splices a free hook form, not a join series", () => {
-    assert.deepEqual(splice("ol", "form=ol:el"), { kind: "changed", raw: "el" });
-    assert.deepEqual(splice("al", "series=a:o"), { kind: "same", raw: "al" });
-    assert.deepEqual(splice("zol", "form=ol:el"), { kind: "same", raw: "zol" });
-  });
-  it("splices say reach and answer as two slots", () => {
-    assert.deepEqual(splice("hwuvem", "answer=e:o"), { kind: "changed", raw: "hwuvom" });
-    assert.deepEqual(splice("hwuvam", maps("scope=u:a", "answer=a:e")), { kind: "changed", raw: "hwavem" });
-  });
-  it("splices role reach, pointer vowels, and ability stance", () => {
-    assert.deepEqual(splice("zwozeduyol", "scope=o:e"), { kind: "changed", raw: "zwezeduyol" });
     const pointer = maps("scope=a:u", "pointer=a:e,e:o,o:a");
-    assert.deepEqual(splice("dwahar", pointer), { kind: "changed", raw: "dwuher" });
-    assert.deepEqual(splice("vuzunoxel", "stance=e:o"), { kind: "changed", raw: "vuzunoxol" });
-  });
-  it("splices landmark facing pair reach", () => {
-    assert.deepEqual(splice("gazuhothel", "scope=e:o"), { kind: "changed", raw: "gazuhothol" });
-    assert.deepEqual(splice("gazuhothel", "stance=e:o"), { kind: "same", raw: "gazuhothel" });
-  });
-  it("splices speech number markers and leaves writing shorthand", () => {
-    const swap = maps("marker=re:ro,ro:re");
-    assert.deepEqual(splice("grodol", swap), { kind: "changed", raw: "gredol" });
-    assert.deepEqual(splice("g#2", swap), { kind: "same", raw: "g#2" });
-  });
-  it("splices a numeric-prefix marker and not the host root", () => {
-    assert.deepEqual(splice("zragexezuyol", "marker=ra:ru"), { kind: "changed", raw: "zrugexezuyol" });
-  });
-  it("splices a hook-prefix form's written vowels", () => {
-    assert.deepEqual(splice("guoxuvuvul", "form=uol:ual"), { kind: "changed", raw: "guaxuvuvul" });
-  });
-  it("splices a hooked-join hook form, not the join series", () => {
-    assert.deepEqual(splice("zexual", "form=el:ol"), { kind: "changed", raw: "zoxual" });
-    assert.deepEqual(splice("zexual", "series=ua:ue"), { kind: "changed", raw: "zexuel" });
-    assert.deepEqual(splice("zemxuam", "form=em:om"), { kind: "changed", raw: "zomxuam" });
-    assert.deepEqual(splice("doxar", "form=ol:el"), { kind: "changed", raw: "dexar" });
-  });
-  it("splices a feeling urge and leaves sake stance", () => {
-    assert.deepEqual(splice("wuwathuraer", "locus=ae:ao"), { kind: "changed", raw: "wuwathuraor" });
-    assert.deepEqual(splice("wuwathuraer", "stance=u:a"), { kind: "changed", raw: "wuwatharaer" });
-  });
-  it("leaves a sake whose stance is not in the map", () => {
     const sake = `g${CLOSED.ballot}thal`;
-    assert.deepEqual(splice(sake, "stance=e:o"), { kind: "same", raw: sake });
+    const markers = maps("marker=re:ro,ro:re");
+    const rows: [string, string | FieldMaps, "changed" | "same", string][] = [
+      ["zol", swap, "changed", "zel"],
+      ["zel", swap, "changed", "zol"],
+      ["yael", "series=ae:ao", "changed", "yaol"],
+      ["yel", "series=e:o", "changed", "yol"],
+      ["ol", "form=ol:el", "changed", "el"],
+      ["al", "series=a:o", "same", "al"],
+      ["zol", "form=ol:el", "same", "zol"],
+      ["hwuvem", "answer=e:o", "changed", "hwuvom"],
+      ["hwuvam", maps("scope=u:a", "answer=a:e"), "changed", "hwavem"],
+      ["zwozeduyol", "scope=o:e", "changed", "zwezeduyol"],
+      ["dwahar", pointer, "changed", "dwuher"],
+      ["vuzunoxel", "stance=e:o", "changed", "vuzunoxol"],
+      ["gazuhothel", "scope=e:o", "changed", "gazuhothol"],
+      ["gazuhothel", "stance=e:o", "same", "gazuhothel"],
+      ["grodol", markers, "changed", "gredol"],
+      ["g#2", markers, "same", "g#2"],
+      ["zragexezuyol", "marker=ra:ru", "changed", "zrugexezuyol"],
+      ["guoxuvuvul", "form=uol:ual", "changed", "guaxuvuvul"],
+      ["zexual", "form=el:ol", "changed", "zoxual"],
+      ["zexual", "series=ua:ue", "changed", "zexuel"],
+      ["zemxuam", "form=em:om", "changed", "zomxuam"],
+      ["doxar", "form=ol:el", "changed", "dexar"],
+      ["wuwathuraer", "locus=ae:ao", "changed", "wuwathuraor"],
+      ["wuwathuraer", "stance=u:a", "changed", "wuwatharaer"],
+      [sake, "stance=e:o", "same", sake],
+    ];
+    for (const [raw, spec, kind, out] of rows) assert.deepEqual(splice(raw, spec), { kind, raw: out }, raw);
   });
 });
 

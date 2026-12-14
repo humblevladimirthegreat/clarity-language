@@ -55,22 +55,20 @@ const DEMO = {
 } as const satisfies CliSpec;
 
 describe("defineCli help", () => {
-  for (const flag of ["--help", "-h"]) {
-    it(`${flag} prints the summary, each argument and flag with its help, and the exit codes, then exits 0`, () => {
-      const { out, err, code, result } = run(DEMO, ["--since", "2026-01-01", flag]);
-      assert.equal(code, 0);
-      assert.equal(result, undefined);
-      assert.equal(err, "");
-      assert.match(out, /^Demo: reads a log and sums it\.\n/);
-      assert.match(out, /usage: demo \[flags\] \[<file>\]/);
-      assert.match(out, /\[<file>\] +the log to read \(a path from where you ran npm\)/);
-      assert.match(out, /--since DATE +only samples at or after DATE/);
-      assert.match(out, /--history +print every sample, not the summary/);
-      assert.match(out, /--pack NAME +a pack to build \(one of a, b; may repeat\)/);
-      assert.match(out, /-h, --help +print this help/);
-      assert.match(out, /Exit codes:\n +0 +the summary printed\n +1 +no samples in the window\n +no main checkout\n +2 +a bad argument/);
-    });
-  }
+  it("--help prints the summary, each argument and flag with its help, and the exit codes, then exits 0, as -h does", () => {
+    const { out, err, code } = run(DEMO, ["--since", "2026-01-01", "--help"]);
+    assert.equal(run(DEMO, ["-h"]).out, out);
+    assert.equal(code, 0);
+    assert.equal(err, "");
+    assert.match(out, /^Demo: reads a log and sums it\.\n/);
+    assert.match(out, /usage: demo \[flags\] \[<file>\]/);
+    assert.match(out, /\[<file>\] +the log to read \(a path from where you ran npm\)/);
+    assert.match(out, /--since DATE +only samples at or after DATE/);
+    assert.match(out, /--history +print every sample, not the summary/);
+    assert.match(out, /--pack NAME +a pack to build \(one of a, b; may repeat\)/);
+    assert.match(out, /-h, --help +print this help/);
+    assert.match(out, /Exit codes:\n +0 +the summary printed\n +1 +no samples in the window\n +no main checkout\n +2 +a bad argument/);
+  });
 
   it("names the npm script when npm ran this file, and the file otherwise", () => {
     const npm = { npm_lifecycle_event: "demo-load", npm_lifecycle_script: "tsx scripts/demo.ts" };
@@ -132,15 +130,15 @@ describe("defineCli parse", () => {
     ["an extra argument", ["a.log", "b.log"], /^demo: unexpected argument "b.log" /],
     ["--help with a value but json", ["--help=yaml"], /^demo: --help takes no value but json/],
   ];
-  for (const [what, argv, message] of refusals) {
-    it(`refuses ${what} with one line on stderr and exit 2`, () => {
+  it("refuses each bad argument with one line on stderr and exit 2", () => {
+    for (const [what, argv, message] of refusals) {
       const { out, err, code } = run(DEMO, argv);
-      assert.equal(code, 2);
-      assert.equal(out, "");
-      assert.match(err, message);
-      assert.equal(err.trimEnd().split("\n").length, 1);
-    });
-  }
+      assert.equal(code, 2, what);
+      assert.equal(out, "", what);
+      assert.match(err, message, what);
+      assert.equal(err.trimEnd().split("\n").length, 1, what);
+    }
+  });
 
   it("refuses a missing required argument with one line on stderr and exit 2", () => {
     const { err, code } = run({ summary: "x", args: [{ name: "story", help: "the story" }] }, []);

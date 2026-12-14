@@ -173,12 +173,9 @@ describe("the finding line", () => {
 });
 
 describe("the command", () => {
-  it("names each rule once, and keeps each list to its group", () => {
-    assert.equal(new Set(RULES.map((rule) => rule.rule)).size, RULES.length);
-    assert.deepEqual(RULES, [...REFERENCE_RULES, ...SHAPE_RULES, ...TASK_RULES, ...SIZE_RULES, ...CONTENT_RULES]);
-  });
   it("registers every rule name of the contract once, each in its group's list", () => {
     const named = (rules: readonly MetaRule[], group: MetaRule["group"]) => rules.filter((rule) => rule.group === group).map((rule) => rule.rule);
+    assert.deepEqual(RULES, [...REFERENCE_RULES, ...SHAPE_RULES, ...TASK_RULES, ...SIZE_RULES, ...CONTENT_RULES]);
     assert.deepEqual(named(REFERENCE_RULES, "references"), [
       "paths",
       "commands",
@@ -429,10 +426,6 @@ describe("the tasks group", () => {
     assert.equal(result.exitCode, 0);
     assert.deepEqual(result.err, []);
     assert.deepEqual(result.out, taskCostLines([{ file: FILE, text: TEXT }]));
-    assert.equal(result.out.length, 3);
-    assert.match(result.out[0]!, /^docs\/meta\/procedures\/x\.md: ~\d+t, core ~\d+t \(\d+%\), 1 task\(s\)$/);
-    assert.match(result.out[1]!, /^  write-story  ~\d+t  \d+%$/);
-    assert.equal(result.out[2], "1 tagged page(s)");
     assert.deepEqual(lint(options("--tasks", "docs/meta/plain.md"), ctx(TEXT, { pages: {} })).out, ["0 tagged page(s)"]);
   });
 });

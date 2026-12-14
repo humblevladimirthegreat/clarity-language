@@ -67,13 +67,9 @@ describe("parseClosedWordsCsv", () => {
       { form: "eyen", english: "*one*, *people*", kind: "pronoun", anchor: "pronouns.md#generic-pronoun", cue: "🧑: a person" },
     ]);
   });
-  it("rejects an unknown kind", () => {
+  it("rejects an unknown kind, a wrong header and an anchor that is not page.md#id", () => {
     assert.throws(() => parseClosedWordsCsv(`${header}uwen,*I*,verb,pronouns.md#special-pronouns,x\n`), /unknown kind/);
-  });
-  it("rejects a wrong header", () => {
     assert.throws(() => parseClosedWordsCsv("form,english,anchor\nuwen,*I*,pronouns.md#x\n"), /header/);
-  });
-  it("rejects an anchor that is not page.md#id", () => {
     assert.throws(() => parseClosedWordsCsv(`${header}uwen,*I*,pronoun,pronouns.md,x\n`), /page\.md#id/);
   });
 });

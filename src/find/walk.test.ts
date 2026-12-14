@@ -44,14 +44,13 @@ describe("source and TSV spans", () => {
     const sentence = examples.find((e) => e.text.includes("zol"));
     assert.ok(sentence);
     const hits = sentence.words.flatMap((w, i) => (w.word.raw === "zol" ? [i] : []));
-    assert.ok(hits.length);
     const rewritten = rewriteExample(sentence, hits, parseMap("series=e:o,o:e"));
     assert.deepEqual(
       rewritten.replacements.map((r) => [r.from, r.to]),
       [["zol", "zel"]],
     );
     const out = rewritePlainSpans(source, [{ example: sentence, nextSource: rewritten.nextSource }], tables);
-    assert.equal(out.parseErrors.length, 0);
+    assert.deepEqual(out.parseErrors, []);
     assert.match(out.text, /zazozon zel vowurol\./);
     assert.equal(out.text.includes(sentence.source), false);
   });
@@ -67,30 +66,16 @@ describe("source and TSV spans", () => {
     assert.match(out.text, /zazozon zol vowurol\./);
   });
 
-  it("does not list a lone letter as a skip for a hook form map", () => {
-    const skip = skipWorthListing(
-      { text: "z", index: 0, cls: "word" },
-      [{ kind: "word", term: parseTerm("family=hook,form=ol") }],
-      parseMap("form=ol:el"),
-      tables,
-    );
-    assert.equal(skip, false);
-  });
-
-  it("lists an unparsed span that holds a mapped hook", () => {
-    const skip = skipWorthListing(
-      { text: "ol ???", index: 0, cls: "phrase" },
-      [{ kind: "word", term: parseTerm("family=hook,form=ol") }],
-      parseMap("form=ol:el"),
-      tables,
-    );
-    assert.equal(skip, true);
+  it("lists an unparsed span only when it holds a mapped hook, not a lone letter", () => {
+    const skip = (text: string, cls: "word" | "phrase") =>
+      skipWorthListing({ text, index: 0, cls }, [{ kind: "word", term: parseTerm("family=hook,form=ol") }], parseMap("form=ol:el"), tables);
+    assert.deepEqual([skip("z", "word"), skip("ol ???", "phrase")], [false, true]);
   });
 });
 
 describe("deliberately wrong files", () => {
-  for (const page of ["unassigned-reserved.md", "design-decisions.md"]) {
-    it(`marks every span of ${page} and leaves it as written`, () => {
+  it("marks every span of a deliberately wrong page and leaves it as written", () => {
+    for (const page of ["unassigned-reserved.md", "design-decisions.md"]) {
       const file = join(REPO_ROOT, "docs/meta", page);
       const text = "Rejected: `zazozon zol vowurol.`\n";
       const { examples } = collectFileSpans(file, text, tables);
@@ -105,8 +90,8 @@ describe("deliberately wrong files", () => {
       assert.deepEqual(rewritten.reviews, [{ raw: "zol", message: `deliberately wrong: ${page}` }]);
       const out = rewriteMarkdownSpans(text, [{ example: example!, nextSource: "zazozon zel vowurol." }], tables);
       assert.equal(out.text, text);
-    });
-  }
+    }
+  });
 
   it("marks a reject witness and a reservation row under src/grammar/ and leaves them as written", () => {
     const file = join(REPO_ROOT, "src/grammar/roles/core.ts");

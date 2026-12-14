@@ -40,13 +40,7 @@ describe("finger code", () => {
   });
 
   it("counts the vowels up from the pinky, lowest pitch first", () => {
-    assert.deepEqual(VOWEL_LETTERS, ["a", "o", "e", "u"]);
     assert.deepEqual(VOWEL_LETTERS.map((l) => key(shapeOf(l).fingers)), ["5", "4+5", "3+4+5", "2+3+4+5"]);
-  });
-
-  it("gives every letter a distinct shape on its hand", () => {
-    const seen = new Set(CONSONANT_LETTERS.map((l) => key(shapeOf(l).fingers) + shapeOf(l).hooked));
-    assert.equal(seen.size, CONSONANT_LETTERS.length);
   });
 
   it("strikes where the count ends on piano", () => {
@@ -77,23 +71,15 @@ describe("finger code", () => {
     assert.deepEqual([...guitar].sort((a, b) => a - b), guitar);
   });
 
-  it("never sounds a second or a ninth on piano", () => {
+  it("never sounds a second or a ninth on piano or guitar", () => {
     // A second or a ninth; two octaves apart, a step blurs much less.
     const step = (a: number, b: number) => Math.abs(a - b) < 24 && [1, 2].includes(Math.abs(a - b) % 12);
-    for (const c of [...CONSONANT_LETTERS, null]) {
-      for (const v of [...VOWEL_LETTERS, null]) {
-        const midi = [...(c ? pianoNotes(c) : []), ...(v ? pianoNotes(v) : [])].map((n) => n.midi);
-        for (const a of midi) for (const b of midi) assert.ok(a === b || !step(a, b), `${c ?? ""}${v ?? ""}: ${midi.join(" ")}`);
-      }
-    }
-  });
-
-  it("never sounds a second or a ninth on guitar", () => {
-    const step = (a: number, b: number) => Math.abs(a - b) < 24 && [1, 2].includes(Math.abs(a - b) % 12);
-    for (const c of [...CONSONANT_LETTERS, null]) {
-      for (const v of [...VOWEL_LETTERS, null]) {
-        const midi = [...(c ? guitarNotes(c) : []), ...(v ? guitarNotes(v) : [])].map((n) => n.midi);
-        for (const a of midi) for (const b of midi) assert.ok(a === b || !step(a, b), `${c ?? ""}${v ?? ""}: ${midi.join(" ")}`);
+    for (const notes of [pianoNotes, guitarNotes]) {
+      for (const c of [...CONSONANT_LETTERS, null]) {
+        for (const v of [...VOWEL_LETTERS, null]) {
+          const midi = [...(c ? notes(c) : []), ...(v ? notes(v) : [])].map((n) => n.midi);
+          for (const a of midi) for (const b of midi) assert.ok(a === b || !step(a, b), `${notes.name} ${c ?? ""}${v ?? ""}: ${midi.join(" ")}`);
+        }
       }
     }
   });

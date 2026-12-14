@@ -30,31 +30,19 @@ function glossOf(path: string, text: string, source: string): string | null {
 describe("freeGlossNear on a Markdown page", () => {
   const page = readFileSync(PAGE, "utf8");
 
-  it("takes the quoted line of a blockquote, past the morph line", () => {
-    assert.equal(glossOf(PAGE, page, "zazozon godozel."), '"Azozon is a dog."');
-  });
-
-  it("gives null for a blockquote with only a morph line", () => {
-    assert.equal(glossOf(PAGE, page, "zalazun vehohel."), null);
-  });
-
-  it("takes an inline gloss right after the code span", () => {
-    assert.equal(glossOf(PAGE, page, "zodozel vowurol."), "*A dog walks.*");
-    assert.equal(glossOf(PAGE, page, "zogozel veruvol."), "*a cat runs*");
-    assert.equal(glossOf(PAGE, page, "zalazun vowurol."), '"Alazun walks."');
-    assert.equal(glossOf(PAGE, page, "zazozon vezuvel."), "Azozon sleeps");
-  });
-
-  it("takes the table's English column, skipping the morph column", () => {
-    assert.equal(glossOf(PAGE, page, "zazozon vowurol."), "*Azozon walks* (plain)");
-  });
-
-  it("takes an English column left of the example when none is right of it", () => {
-    assert.equal(glossOf(PAGE, page, "zalazun vezuvel."), "*Alazun sleeps*");
-  });
-
-  it("gives null for an example with no gloss", () => {
-    assert.equal(glossOf(PAGE, page, "zogozel vehohel."), null);
+  it("takes a blockquote's quoted line, an inline gloss or a table's English column, and gives null where none is", () => {
+    const rows: [string, string | null][] = [
+      ["zazozon godozel.", '"Azozon is a dog."'],
+      ["zalazun vehohel.", null],
+      ["zodozel vowurol.", "*A dog walks.*"],
+      ["zogozel veruvol.", "*a cat runs*"],
+      ["zalazun vowurol.", '"Alazun walks."'],
+      ["zazozon vezuvel.", "Azozon sleeps"],
+      ["zazozon vowurol.", "*Azozon walks* (plain)"],
+      ["zalazun vezuvel.", "*Alazun sleeps*"],
+      ["zogozel vehohel.", null],
+    ];
+    for (const [source, gloss] of rows) assert.equal(glossOf(PAGE, page, source), gloss, source);
   });
 
   it("clips a long gloss", () => {
@@ -89,17 +77,14 @@ describe("freeGlossNear in source", () => {
     "",
   ].join("\n");
 
-  it("takes the english property beside the literal", () => {
-    assert.equal(glossOf("rows.ts", source, "zazozon vowurol."), "Azozon walks.");
-  });
-
-  it("gives null for a morph gloss property", () => {
-    assert.equal(glossOf("rows.ts", source, "zalazun vehohel."), null);
-  });
-
-  it("reads only the literal's own object", () => {
-    assert.equal(glossOf("rows.ts", source, "zodozel vowurol."), null);
-    assert.equal(glossOf("rows.ts", source, "zogozel veruvol."), null);
+  it("takes the english property of the literal's own object, never a morph gloss or a nested one", () => {
+    const rows: [string, string | null][] = [
+      ["zazozon vowurol.", "Azozon walks."],
+      ["zalazun vehohel.", null],
+      ["zodozel vowurol.", null],
+      ["zogozel veruvol.", null],
+    ];
+    for (const [ageben, gloss] of rows) assert.equal(glossOf("rows.ts", source, ageben), gloss, ageben);
   });
 
   it("gives null for a file type with no gloss shape", () => {

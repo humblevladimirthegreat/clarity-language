@@ -27,9 +27,10 @@ describe("collectEnglishEntries", () => {
 |--------|-----|---------|-----|
 | \`er …\` | back to the main line | *Anyway, …* | **e** ≈ order |
 `);
-    assert.equal(entries.length, 1);
-    assert.equal(entries[0]!.form, "er …");
-    assert.equal(entries[0]!.english, "back to the main line — *Anyway, …*");
+    assert.deepEqual(
+      entries.map((e) => [e.form, e.english]),
+      [["er …", "back to the main line — *Anyway, …*"]],
+    );
     assert.equal(searchEnglish(entries, "one").length, 0);
   });
 
@@ -111,8 +112,8 @@ describe("taught cues in docs/grammar", () => {
     { phrase: "late", page: "vague-amounts.md", slug: "vague-amounts", forms: ["thubom / zol / zuol / bral"] },
     { phrase: "last time", page: "stacked-markers.md", forms: ["gruodol", "g#-2", "h#-2"] },
   ];
-  for (const { phrase, page, slug, forms } of cases) {
-    it(`finds *${phrase}* first`, () => {
+  it("finds each taught phrase's section first", () => {
+    for (const { phrase, page, slug, forms } of cases) {
       const [top] = searchEnglish(all, phrase);
       assert.ok(top, `*${phrase}* has no entry`);
       assert.ok(top.page.endsWith(page) && (!slug || top.slug === slug), `*${phrase}* top section is ${top.page}#${top.slug}, not ${page}${slug ? `#${slug}` : ""}`);
@@ -120,8 +121,8 @@ describe("taught cues in docs/grammar", () => {
         top.hits.some((h) => forms.includes(h.entry.form)),
         `*${phrase}* lost its entry: ${top.hits.map((h) => h.entry.form).join(", ")}`,
       );
-    });
-  }
+    }
+  });
 });
 
 describe("collectRootEntries", () => {

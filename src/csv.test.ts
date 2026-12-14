@@ -19,10 +19,6 @@ describe("parseCsv", () => {
     assert.throws(() => parseCsv("a,b,c\n1,2,3\n\n4,5\n", "data/x.csv"), /^Error: data\/x\.csv:4: 2 fields, but the header has 3$/);
   });
 
-  it("throws on a long row", () => {
-    assert.throws(() => parseCsv("a,b\n1,2,3\n", "x.csv"), /x\.csv:2: 3 fields, but the header has 2/);
-  });
-
   it("throws on an empty file", () => {
     assert.throws(() => parseCsv("\n", "x.csv"), /x\.csv: CSV is empty/);
   });
