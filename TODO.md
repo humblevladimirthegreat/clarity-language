@@ -32,25 +32,16 @@ npm run release
 -stop at has strict option where it "stops now" when hitting time
 -epic auditor
 -remove start/resume from runner UI
--model selection and effort for planning
--create story UI
+-retire model selection and effort for planning in runner settings
 -investigate botched small-stories-skip-retro
--consider encouraging more sonnet use
 -clearer view on what optimize is doing
--view recently finished stories, have button to start retro
--consider haiku for large single file summarizing
--use a tool for code health refactoring
+-in runner ui: move effort, size, and priority columns to be as right justified as possible. Move the dropdown to second row left.
+-view past stories, can view retro/tips if there was one otherwise have button to start retro. stories that were done more than 20 stories ago are auto deleted
 -review tests that have been exempted from test timing rules
--do audit of locking logic
 -reconsider hook injecting run session id
--are there any follow-ups that should be merged into the existing follow-ups stories before we start it?
 -runner-ui restart button
--runner ui shows all settings options in "show more", move all checkboxes to that. remove redundant "today 22:00" after stop at. move live log to be collapsible under each running card slot in the left instead of having one section for all logs. stories have button for move which has dropdown for epic to move to (or lone). stories have buttons to set/unset fields like global and other story fields. all the buttons shown in stories row for epics should be a drop down menu on the same row, it only shows the button if it's enabled. Do you have any questions? If not proceed in a worktree
--downgrading parallel should take effect at the next phase boundary (unfinished story is held)
--show done stories
--test shard startup is 40s? See if we can reduce, otherwise drop sharding and verify locks if full test takes well under 5 minutes, or at least drop number of shards to lower level to reduce memory or allow two leases on lock. check how much memory and setup time scoped verify often uses
--move non-essential hygiene lints (e.g. file size) to a hygiene npm command that never runs automatically. A new standing epic is refilled by the results of the command. Suggest an existing plugin that provides high signal-to-noise hygiene lints for code smells especially DRY.
--add noUnusedLocals to tsconfig
+-urgent followups should be brought up sooner
+-make the dev tooling model-agnostic
 
 
 epic order (used later by):
