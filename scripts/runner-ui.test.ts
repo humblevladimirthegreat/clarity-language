@@ -578,7 +578,7 @@ describe("runner-ui server, on recorded git", () => {
     // The folder is no git repo and has no backup, so the doctor's one line is the backup's note.
     assert.deepEqual(status.doctor.filter((l) => l.check !== "backup"), []);
     assert.equal(reads.backlog.status, 200);
-    assert.deepEqual(JSON.parse(reads.backlog.text), { items: [], opportunities: [], next: [] });
+    assert.deepEqual(JSON.parse(reads.backlog.text), { items: [], opportunities: [], next: [], ownerEffort: "high" });
     assert.equal(reads.logs.status, 200);
     assert.deepEqual(logsBodySchema.parse(JSON.parse(reads.logs.text)), []);
     // No runner runs, so no slot has a live session.

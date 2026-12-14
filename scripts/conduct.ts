@@ -37,12 +37,10 @@ import { gateRel } from "./lib/phase-gate.js";
 import { planFile, PLANS_ACTIVE_DIR, STORIES_DIR, storyFile } from "./lib/plan-paths.js";
 import { endFields, startFields } from "./lib/run-line.js";
 import { DEFAULT_CONTEXT_THRESHOLD } from "./lib/run-queue-settings.js";
-import { reportOutcome } from "./lib/run-queue-state.js";
+import { EFFORTS, reportOutcome } from "./lib/run-queue-state.js";
 import { mainCheckoutRoot } from "./lib/token-report-story.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { checkoutAt } from "./lib/checkouts.ts";
-
-export const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
 
 /** The oldest `claude` whose Agent tool takes `effort` in a `-p` process (2.1.285 does not), so subagents run at the effort asked. */
 export const MIN_CLAUDE = "2.1.332";

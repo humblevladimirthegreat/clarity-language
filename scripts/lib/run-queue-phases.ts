@@ -80,7 +80,9 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     const s = tr.settings;
     const model = resolveModel(s.owner.model, s);
     tr.begin(id, cwd, phaseStep(phase), before);
-    const launch: PhaseLaunch = { rest, model, effort: s.owner.effort, fableOverride: s.fableOverride, contextThreshold: s.contextThreshold };
+    // A story's own `effort` wins over the `owner` setting's.
+    const effort = story.spec.effort ?? s.owner.effort;
+    const launch: PhaseLaunch = { rest, model, effort, fableOverride: s.fableOverride, contextThreshold: s.contextThreshold };
     // The owner's own session has no step: one a resumed phase left in the lock (a gate, a fix) goes.
     tr.deps.step(id, null);
     const run = await tr.deps.phase(cwd, id, phase, launch);

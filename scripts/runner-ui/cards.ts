@@ -198,13 +198,15 @@ function nextCards(status: RunnerStatus): HTMLElement[] {
 
 /**
  * The card of story `id`, which the runner starts in each of `cases`: `next` and its id, which opens it, titled with
- * those cases (`nextTitle`); its **Skip retro** and **Stop after** buttons and its marks; then its epic, its priority
- * and its size. None when the last backlog poll does not list the story.
+ * those cases (`nextTitle`); its **Skip retro** and **Stop after** buttons and its marks; then its epic, its priority,
+ * its effort (muted, the `owner` setting's, when it sets none) and its size. None when the last backlog poll does not
+ * list the story.
  */
 function nextCard(id: string, cases: readonly NextCase[]): HTMLElement | null {
-  const item = lastBacklog?.items.find((entry) => entry.stories.some((story) => story.id === id));
+  const backlog = lastBacklog;
+  const item = backlog?.items.find((entry) => entry.stories.some((story) => story.id === id));
   const story = item?.stories.find((entry) => entry.id === id);
-  if (!item || !story) return null;
+  if (!backlog || !item || !story) return null;
   const epic = item.kind === "epic" ? item.name : el("span", "muted", "lone story");
   const priority = story.priority ?? item.priority;
   const card = el("div", "slot next-up");
@@ -215,6 +217,7 @@ function nextCard(id: string, cases: readonly NextCase[]): HTMLElement | null {
     fields([
       ["epic", epic],
       ["priority", priority === null ? el("span", "muted", "none") : String(priority)],
+      ["effort", story.effort ?? el("span", "muted", backlog.ownerEffort)],
       ["size", story.size === null ? el("span", "muted", "none") : `~${story.size}`],
     ]),
   );

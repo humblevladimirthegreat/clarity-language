@@ -176,6 +176,7 @@ export const backlogStorySchema = z.object({
   id: z.string(),
   status: z.string(),
   priority: z.number().nullable(),
+  effort: z.string().nullable(),
   size: z.number().nullable(),
   phase: z.string().nullable(),
   rest: z.boolean(),
@@ -217,12 +218,14 @@ export type BacklogItemView = z.infer<typeof backlogItemSchema>;
 /**
  * `/api/backlog`: the open top-level items by priority, the ledger's open opportunities, and `next`, what the runner
  * starts when each story in a slot ends: `ends` null for a pick now, `id` null for a case that starts nothing
- * (`nextViews` in run-queue-status.ts).
+ * (`nextViews` in run-queue-status.ts), and `ownerEffort`, the `owner` setting's effort, which a story with no
+ * `effort` of its own runs at.
  */
 export const backlogBodySchema = z.object({
   items: z.array(backlogItemSchema),
   opportunities: z.array(z.string()),
   next: z.array(z.object({ ends: z.string().nullable(), id: z.string().nullable() })),
+  ownerEffort: z.string(),
 });
 export type BacklogView = z.infer<typeof backlogBodySchema>;
 
