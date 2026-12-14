@@ -10,7 +10,8 @@
     "language"
   ],
   "kind": "other",
-  "audit": "review"
+  "audit": "review",
+  "effort": "xhigh"
 }
 ---
 Fixes small faults across the language engine and its CLIs (the CLI helper and `find`, the reader, glosses, the round trip, the wizard, the solver, a grammar lint, the site theme), led by an urgent item: the English helper's recall check fails on `main`, which hides a real regression and blocks turning the check back on in runs.

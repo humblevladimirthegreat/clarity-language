@@ -11,7 +11,8 @@
     "workflow"
   ],
   "kind": "tooling",
-  "audit": "review"
+  "audit": "review",
+  "effort": "high"
 }
 ---
 Fixes the token report, the optimization ledger and run stats, led by an urgent item: for a queue run `optimization-ledger --triage` reads no session, so a retro takes *not exercised* as true for entries it never saw.

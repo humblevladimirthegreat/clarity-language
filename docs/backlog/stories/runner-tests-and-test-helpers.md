@@ -13,7 +13,8 @@
     "tooling"
   ],
   "kind": "tooling",
-  "audit": "review"
+  "audit": "review",
+  "effort": "high"
 }
 ---
 Fixes the run queue's worktree and two silent fallbacks, the runner tests' stub git, clock and scenes, and the shared test helpers (`commitFiles`, the scenes' `caught`, test records) the runner world records through.

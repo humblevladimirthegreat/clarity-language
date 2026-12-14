@@ -14,7 +14,8 @@
     "language"
   ],
   "kind": "tooling",
-  "audit": "review"
+  "audit": "review",
+  "effort": "medium"
 }
 ---
 Fixes the backlog store and its CLI, `move-decl` and `deps`, the doc-link and git tools, `lexicon-review`, `checkpoint-pack` and the meta-docs lint.

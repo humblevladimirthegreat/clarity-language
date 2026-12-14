@@ -12,7 +12,8 @@
     "workflow"
   ],
   "kind": "tooling",
-  "audit": "review"
+  "audit": "review",
+  "effort": "high"
 }
 ---
 Fixes the verify, snapshot, unit-worktree, heavy-lock and test-time tooling, led by an urgent item: `verify` says `PASS` when the build stops before its test job, which hides a failure.

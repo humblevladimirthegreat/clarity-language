@@ -11,7 +11,8 @@
     "workflow"
   ],
   "kind": "other",
-  "audit": "review"
+  "audit": "review",
+  "effort": "medium"
 }
 ---
 Makes grammar pages, procedure steps, the worker's wait rule and meta pages agree with what the language and the tools do.
