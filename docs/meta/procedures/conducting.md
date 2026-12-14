@@ -219,16 +219,16 @@ The user keeps what the audit cannot see or cannot undo. These stay **blocking**
 
 #### Ruling rules
 
-Every other blocking or review-later decision is settled by the phase owner and logged under one of these rules:
+Every other blocking or review-later decision is settled by the phase owner and logged under one of these rules. A ruling on what the language accepts or means lands on its grammar row, with the page and the engine changed to match ([settling a difference](../grammar-tables.md#settling)); the third column names the settling rule it applies.
 
 | Rule | The decision | How it is settled |
 |------|--------------|-------------------|
-| `page-wins` | The page states a rule, an engine differs, and following the page rejects a form the parser took. | The engine follows the page. |
-| `rule-covers` | The page is silent and a rule it teaches gives the form a reading. | The form is allowed and the page says so. |
-| `no-reading` | The page is silent and no taught rule gives the form a reading. | The form is rejected as *open* in [unassigned-reserved.md](../unassigned-reserved.md). It is *closed* only where an existing `design-decisions.md` entry already closes it. |
-| `loosen-page` | The page's own rule bans a form a learner would reach for and names no cost, or the page disagrees with what it teaches elsewhere. | The page changes. Always marked *flagged*. |
-| `precedent` | It sets a general rule for a family of constructions. | As recommended. Always marked *load-bearing*. |
-| `new-form`, `meaning`, `name`, `band` | The four review-later kinds: new learning, meanings, names, band. | As recommended. |
+| `page-wins` | A page sentence rules out a form the parser takes, and the form is not one a learner would reach for. | The form becomes a `reject` witness of the row that cites the sentence, and the engine rejects it ([settling](../grammar-tables.md#settling) rules 1, 3 and 4). |
+| `rule-covers` | The page is silent, or teaches a reading the engine leaves out, and a rule it teaches gives the form a reading. | The row states the reading (`reads` or `solve`, encoded as its same-meaning form is) with an `accept` witness, the engine gains it, and the page says so (rules 6 and 7). |
+| `no-reading` | The page is silent and no taught rule gives the form a reading. | A reservation row with status `open` and a reject witness, rendered into [unassigned-reserved.md](../unassigned-reserved.md). It is `closed` only where an existing `design-decisions.md` entry already closes it. |
+| `loosen-page` | The page's own rule bans a form a learner would reach for and names no cost, or the page disagrees with what it teaches elsewhere. | The row is `allowed` with the form as an `accept` witness, and the page changes (rules 1, 8 and 9). Always marked *flagged*. |
+| `precedent` | It sets a general rule for a family of constructions. | As recommended, stated on the family row (its fields or traits). Always marked *load-bearing*. |
+| `new-form`, `meaning`, `name`, `band` | The four review-later kinds: new learning, meanings, names, band. | As recommended; a `meaning` ruling follows settling rule 2. |
 
 The two [tie-break rules](#breaking-ties) change:
 
