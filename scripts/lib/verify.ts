@@ -21,8 +21,12 @@ export function maskRoot(text: string, root = REPO_ROOT): string {
   return text.split(`file://${root}`).join(ROOT_TOKEN).split(root).join(ROOT_TOKEN);
 }
 
-/** Labels whose status line closes a job in build.mjs output. test.mjs shard lines are not jobs. */
-const STATUS = /^([✓✗]) (.+?) \(\d+(?:\.\d+)?s\)$/;
+/**
+ * Labels whose status line closes a job in build.mjs output: `✓` or `✗ label (12.3s)`, or `↷ label (cached)` for a job
+ * the build job cache skipped, which passed with these inputs and so counts as passed with no keys. test.mjs shard
+ * lines are not jobs.
+ */
+const STATUS = /^(?:([✓✗]) (.+?) \(\d+(?:\.\d+)?s\)|(↷) (.+?) \(cached\))$/;
 const SHARD = /^shard \d+\/\d+:/;
 const NOISE = [/: \d+ checked, /, /morph gloss\(es\) compared to parser$/, /^> /, /^build (?:FAILED|ok) in /, /^failed: /];
 const PATH_LINE = /^(\S+?\.(?:md|ts|tsx|vue|csv|tsv|json|mjs|js))(?::\d+(?::\d+)?|\(\d+,\d+\))?:?(\s|$)/;
@@ -41,8 +45,9 @@ export function splitJobs(output: string): JobResult[] {
   for (const raw of stripAnsi(output).split("\n")) {
     const line = raw.replace(/\s+$/, "");
     const status = STATUS.exec(line);
-    if (status && !SHARD.test(status[2]!)) {
-      jobs.push({ label: status[2]!, ok: status[1] === "✓", lines: pending });
+    const label = status?.[2] ?? status?.[4];
+    if (label !== undefined && !SHARD.test(label)) {
+      jobs.push({ label, ok: status![1] !== "✗", lines: pending });
       pending = [];
       continue;
     }
@@ -279,17 +284,12 @@ export function compare(
   return { fresh, resolved, unchecked, generate, unbaselined };
 }
 
-/** The labels of the parallel jobs in `scripts/build.mjs`'s source (its `run("<label>", …)` calls). */
 /**
  * Whether a build never reached its jobs: it exited nonzero with no failed job line, as when it dies spawning a
  * tool before its test job. Such a run is a failure, never a key to save in or match against a baseline.
  */
 export function buildCrashed(code: number, jobs: readonly JobResult[]): boolean {
   return code !== 0 && !jobs.some((j) => !j.ok);
-}
-
-export function buildJobLabels(source: string): string[] {
-  return [...source.matchAll(/\brun\("([^"]+)"/g)].map((m) => m[1]!);
 }
 
 /** The line `verify --wait` prints for a baseline file's content (null when there is no file). */

@@ -70,9 +70,11 @@ describe("verify's command line", () => {
     refused([], /npm took --changed/, { npm_config_changed: "true" });
   });
 
-  it("runs a baseline's tests with no result cache, and a later full run's with it", () => {
+  it("runs a baseline's tests and build jobs with no result cache, and a later full run's with it", () => {
     assert.equal(buildEnv(false, true)["TEST_NO_CACHE"], "1");
+    assert.equal(buildEnv(false, true)["BUILD_NO_CACHE"], "1");
     assert.equal(buildEnv(false, false)["TEST_NO_CACHE"], undefined);
+    assert.equal(buildEnv(false, false)["BUILD_NO_CACHE"], undefined);
   });
 });
 

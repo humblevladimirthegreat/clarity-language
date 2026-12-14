@@ -1,9 +1,17 @@
 #!/usr/bin/env node
 // Full build: generate the word parser (only when word.peggy changed), typecheck,
 // pad exercise spoilers (rewrites docs, so it runs before anything reads them),
-// then run tests, doc lints, eslint and the VitePress build in parallel.
+// then run tests, doc lints, eslint and the VitePress build in parallel: the jobs of scripts/lib/build-jobs.ts.
 // Every job's output is buffered and saved to tmp/logs/build-last.log, in the order jobs finish,
 // each followed by its `✓` / `✗ label (12.3s)` line (`npm run verify` reads that log).
+// The build job cache (scripts/lib/build-job-cache.ts, docs/meta/testing.md#build-job-cache) skips a job whose inputs
+// are unchanged since it last passed: its key hashes the import closure of the job's entry, the files its record
+// (scripts/lib/build-job-reads.json, from `npm run build-job-reads -- --write`) saw it read, and what every job shares.
+// A skipped job prints `↷ label (cached)` where its `✓` line would be, in stdout and the log. A job with no key runs:
+// no record or a stale one, a blind import scan, a missing output, or a record that saw it read git, tmp/ or the
+// network, or start a process the record cannot follow; the log's `build cache:` lines say why. The jobs that
+// always run, and why, are in the job table. BUILD_NO_CACHE=1 runs every job and still saves the passes.
+// A job that reports several checks (`parts` in the table) is split into one status line per check.
 // stdout carries only the status lines, warnings, `build ok` / `build FAILED`, and on failure
 // a Failures footer: each failing job's issue lines with file:line, last. BUILD_VERBOSE=1 also
 // prints every job's full output. BUILD_OFFLINE=1 (set by .claude/cloud-setup-script.sh) builds the
@@ -11,12 +19,14 @@
 // One build at a time per orchestrator checkout and its unit worktrees: it runs under that checkout's
 // heavy lock (scripts/lib/heavy-lock.mjs), and SIGINT / SIGTERM stop its jobs too.
 import { spawn } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { buildFooter } from "./lib/build-output.ts";
+import { BUILD_JOBS, splitParts } from "./lib/build-jobs.ts";
+import { planJobs, saveResults } from "./lib/build-job-cache.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { guardJob } from "./lib/mem-guard.mjs";
 import { fullRunRefusal } from "./lib/wave-active.ts";
@@ -32,10 +42,18 @@ const cli = defineCli({
     "  BUILD_VERBOSE=1     also print every job's full output\n" +
     "  BUILD_SKIP_TEST=1   drop the test job (npm run verify -- --fast sets it)\n" +
     "  BUILD_OFFLINE=1     build the site without downloading the CMU dictionary when it is not cached\n" +
+    "  BUILD_NO_CACHE=1    run every job, skipping none whose inputs are unchanged since it last passed, and still save\n" +
+    "                      the passes (npm run verify -- --baseline sets it)\n" +
     "  TEST_SHARDS=N       test shard count (default 4)\n\n" +
     "stdout carries the status lines, warnings, build ok / build FAILED, and on failure a Failures footer, last: each\n" +
     "failing job's issue lines with file:line (the fix and the rule's docs/meta/ anchor where the check states them).\n" +
-    "Read it instead of rerunning. Full output: tmp/logs/build-last.log (npm run verify reads it).",
+    "Read it instead of rerunning. Full output: tmp/logs/build-last.log (npm run verify reads it).\n\n" +
+    "Build job cache: a job whose inputs are unchanged since it last passed is skipped, and prints `↷ <label> (cached)`.\n" +
+    "Its key hashes the import closure of the job's entry, the files its record says it reads, and what every job\n" +
+    "shares (package-lock.json, package.json, tsconfig.json, this script, the cache module, Node's version). Record a\n" +
+    "job's reads with npm run build-job-reads -- --write LABEL; a job with no current record always runs, as do the\n" +
+    "jobs the table in scripts/lib/build-jobs.ts says always run, and why. The log's `build cache:` lines name each job\n" +
+    "that ran with no key, and why. docs/meta/testing.md#build-job-cache has the rules.",
   exits: {
     0: "build ok: every job passed",
     1: ["a job failed", "asked for in a unit worktree"],
@@ -71,7 +89,17 @@ function printWarnings(label, out) {
   }
 }
 
-function run(label, cmd, args, env = {}) {
+/** Prints and logs one job's result: its warnings (or, verbose, its output), then its status line. */
+function report(label, code, out, secs) {
+  const status = `${code === 0 ? "✓" : "✗"} ${label} (${secs}s)`;
+  if (verbose) process.stdout.write(out);
+  else printWarnings(label, out);
+  console.log(status);
+  log.push(out, status);
+}
+
+/** Runs a command; with `parts`, reports each part of its output under its own label (scripts/lib/build-jobs.ts). */
+function run(label, cmd, args, env = {}, parts = undefined) {
   const start = Date.now();
   return new Promise((resolve) => {
     const child = spawn(cmd, args, {
@@ -86,12 +114,9 @@ function run(label, cmd, args, env = {}) {
     child.on("close", (code) => {
       children.delete(child);
       const secs = ((Date.now() - start) / 1000).toFixed(1);
-      const status = `${code === 0 ? "✓" : "✗"} ${label} (${secs}s)`;
-      if (verbose) process.stdout.write(out);
-      else printWarnings(label, out);
-      console.log(status);
-      log.push(out, status);
-      resolve({ label, code, out });
+      const results = parts ? splitParts(out, parts, code) : [{ label, code, out }];
+      for (const result of results) report(result.label, result.code, result.out, secs);
+      resolve(results);
     });
   });
 }
@@ -112,7 +137,7 @@ function finish(failed) {
 }
 
 async function step(label, cmd, args) {
-  const result = await run(label, cmd, args);
+  const [result] = await run(label, cmd, args);
   if (result.code !== 0) finish([result]);
 }
 
@@ -147,44 +172,41 @@ await step("pad spoiler blanks", bin("tsx"), ["scripts/pad-exercise-spoiler-blan
 
 mkdirSync(tmpPath("cache"), { recursive: true });
 
-const jobs = [
-  // Four test shards, packed by recorded file times (7.4-7.9 GB; about 80 s, the whole build about 100, where three shards or six
-  // are no faster): the heavy lock keeps scoped checks out while the build runs.
-  // BUILD_SKIP_TEST=1 drops the test job (npm run verify -- --fast).
-  ...(process.env.BUILD_SKIP_TEST ? [] : [run("test", "npm", ["test", "--silent"], { TEST_REPORT: "raw", TEST_SHARDS: process.env.TEST_SHARDS ?? "4" })]),
-  run("tsc vitepress", bin("vue-tsc"),["-p", "docs/grammar/.vitepress"]),
-  run("tsc runner-ui", bin("tsc"), ["-p", "scripts/runner-ui"]),
-  run("lint md balance", "node", ["scripts/lint-md-balance.mjs"]),
-  run("lint sidebar", bin("tsx"), ["scripts/lint-sidebar-pages.ts"]),
-  run("lint forward links", bin("tsx"), ["scripts/lint-forward-links.ts"]),
-  run("lint anchors", bin("tsx"), ["scripts/lint-anchors.ts"]),
-  run("lint meta docs", bin("tsx"), ["scripts/lint-meta-docs.ts"]),
-  run("lint unused results", bin("tsx"), ["scripts/lint-unused-results.ts"]),
-  run("lint fallbacks", bin("tsx"), ["scripts/lint-fallbacks.ts"]),
-  run("lint test hooks", bin("tsx"), ["scripts/lint-test-hooks.ts"]),
-  run("lint test children", bin("tsx"), ["scripts/lint-test-children.ts"]),
-  run("lint test git", bin("tsx"), ["scripts/lint-test-git.ts"]),
-  run("lint cli entries", bin("tsx"), ["scripts/lint-cli-entries.ts"]),
-  run("lint prose style", bin("tsx"), ["scripts/lint-prose-style.ts"]),
-  run("lint agent summaries", bin("tsx"), ["scripts/lint-agent-summaries.ts"]),
-  run("lint cheat sheets", bin("tsx"), ["scripts/lint-cheat-sheets.ts"]),
-  run("lint claritish editor", bin("tsx"), ["scripts/lint-claritish-editor.ts"]),
-  run("lint claritish keywords", bin("tsx"), ["scripts/lint-claritish-keywords.ts"]),
-  run("lint json format", bin("tsx"), ["scripts/format-json.ts", "--check"]),
-  run("realizer tables", bin("tsx"), ["scripts/realizer-tables.ts", "--check"]),
-  run("lint game", bin("tsx"), ["scripts/lint-game.ts"]),
-  run("cheat sheet blocks", bin("tsx"), ["scripts/cheat-sheet-blocks.ts"]),
-  run("page readers", bin("tsx"), ["scripts/page-readers.ts"]),
-  run("agent rules", bin("tsx"), ["scripts/agent-rules.ts"]),
-  // The grammar rows' witnesses and cites, their generated blocks on the pages (check mode: fails when stale), and the
-  // judged pages' absolutes (fails on a sentence with no verdict); first, the agent rulings ledger (fails on a
-  // malformed line or an unknown target).
-  run("grammar rows", bin("tsx"), ["scripts/grammar-rows.ts", "--rulings", "--check", "--render", "--prose"]),
-  // The generated blocks of unassigned-reserved.md from the reservation rows (check mode: fails when stale).
-  run("unassigned rows", bin("tsx"), ["scripts/unassigned-rows.ts", "--check"]),
-  run("lint ageben", bin("tsx"), ["scripts/lint-ageben-docs.ts"]),
-  run("eslint", bin("eslint"), ["--cache", "--cache-location", tmpRel("cache", "eslint"), "docs/grammar/.vitepress/components"]),
-  run("docs:publish", "npm", ["run", "-s", "docs:publish"]),
-  run("flashcards", "npm", ["run", "-s", "flashcards"]),
-];
-finish((await Promise.all(jobs)).filter((r) => r.code !== 0));
+// The job cache: a job whose key matches its last passing key is skipped. A plan that cannot be made (git failed) runs every job.
+const useCache = !process.env.BUILD_NO_CACHE;
+const plan = planJobs(root, useCache);
+if ("error" in plan) {
+  const line = `warning: build cache: off for this build, every job runs: ${plan.error}`;
+  log.push(line);
+  console.log(line);
+} else {
+  for (const [label, key] of plan.keys) if ("reason" in key) log.push(`build cache: ${label} runs: ${key.reason}`);
+}
+const skip = "error" in plan ? new Set() : plan.skip;
+const commandOf = (command) => (existsSync(bin(command)) ? bin(command) : command);
+const outcomes = new Map();
+
+/** Runs one job of the table, or reports it cached; records each outcome for the cache. */
+async function job(entry) {
+  const labels = entry.parts ?? [entry.label];
+  if (skip.has(entry.label)) {
+    for (const label of labels) {
+      const line = `↷ ${label} (cached)`;
+      console.log(line);
+      log.push(line);
+    }
+    outcomes.set(entry.label, "skipped");
+    return labels.map((label) => ({ label, code: 0, out: "" }));
+  }
+  // The test job's shard count follows TEST_SHARDS, so a build may set it.
+  const env = entry.label === "test" ? { ...entry.env, TEST_SHARDS: process.env.TEST_SHARDS ?? "4" } : entry.env;
+  const results = await run(entry.label, commandOf(entry.command), [...entry.args], env, entry.parts);
+  outcomes.set(entry.label, results.every((r) => r.code === 0) ? "passed" : "failed");
+  return results;
+}
+
+// BUILD_SKIP_TEST=1 drops the test job (npm run verify -- --fast).
+const jobs = BUILD_JOBS.filter((entry) => !(entry.label === "test" && process.env.BUILD_SKIP_TEST)).map(job);
+const results = (await Promise.all(jobs)).flat();
+if (!("error" in plan)) saveResults(root, plan, outcomes);
+finish(results.filter((r) => r.code !== 0));

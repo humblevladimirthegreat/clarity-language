@@ -1,5 +1,6 @@
 import { claritishLessons } from './reading-order.ts'
 import { claritishReleaseTag, loadClaritishPack } from '../../../../src/flashcards-claritish.ts'
+import { devOnly } from './dev-watch.ts'
 
 /** Where `publish-docs-extras.mjs` writes the pack, relative to the grammar site's base. */
 export const CLARITISH_APKG_PATH = '/flashcards/claritish.apkg'
@@ -30,7 +31,7 @@ declare const data: ClaritishFlashcardsData
 export { data }
 
 export default {
-  watch: ['../../claritish/*.md', '../../../../data/claritish-keywords.csv'],
+  watch: ['../../claritish/*.md', ...devOnly(['../../../../data/claritish-keywords.csv'])],
   load(): ClaritishFlashcardsData {
     const pack = loadClaritishPack(claritishLessons)
     return {

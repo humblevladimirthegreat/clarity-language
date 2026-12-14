@@ -31,7 +31,9 @@ import { readUnitBaseline } from "./lib/unit-baseline.ts";
 import { fullRunRefusal, waveActive } from "./lib/wave-active.ts";
 import { outsideReusable, ownCandidate, pickRecord, READER_JOBS, readerPaths, recordFullRun, reusedBaseline, reusedKeys, sharedCandidate, SINCE_REUSE_REL, unkeyedFailure, type PickedRecord, type SinceReuse } from "./lib/verify-reuse.ts";
 import { makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, SNAPSHOT_OF_ENV, type SnapshotNeeds } from "./lib/verify-snapshot.ts";
-import { baselineLine, buildCrashed, VERIFY_JOB_ENV, cleanTreeLine, buildJobLabels, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
+import { jobLabels } from "./lib/build-jobs.ts";
+import { NO_CACHE_ENV } from "./lib/build-job-cache.ts";
+import { baselineLine, buildCrashed, VERIFY_JOB_ENV, cleanTreeLine, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
 
 const BASELINE = tmpPath("state", "verify-baseline.json");
 const LAST_LOG = tmpPath("logs", "verify-last.log");
@@ -75,7 +77,8 @@ export const cli = defineCli({
       help:
         "save the current errors to tmp/state/verify-baseline.json, with `head` and `ran`, the jobs its build reached: it\n" +
         "names the ones it did not, and a later verify notes the new keys from those jobs, which may predate the change\n" +
-        "(it still fails on them). Its tests run every file, with no result cache (TEST_NO_CACHE=1)",
+        "(it still fails on them). Its tests run every file and its build every job, with no result cache (TEST_NO_CACHE=1,\n" +
+        "BUILD_NO_CACHE=1)",
     },
     reuse: {
       type: "boolean",
@@ -252,12 +255,12 @@ type Run = {
 };
 
 /**
- * The build's environment: --fast skips the tests, and a baseline runs every test file, so a key it saves never rests on
- * a pass the result cache carried over (docs/meta/testing.md#result-cache).
+ * The build's environment: --fast skips the tests, and a baseline runs every test file and every build job, so a key it
+ * saves never rests on a pass a cache carried over (docs/meta/testing.md#result-cache, #build-job-cache).
  */
 export function buildEnv(fast: boolean, baseline: boolean): Record<string, string> {
   if (fast) return { BUILD_SKIP_TEST: "1", BUILD_VERBOSE: "" };
-  return baseline ? { BUILD_VERBOSE: "", TEST_NO_CACHE: "1" } : { BUILD_VERBOSE: "" };
+  return baseline ? { BUILD_VERBOSE: "", TEST_NO_CACHE: "1", [NO_CACHE_ENV]: "1" } : { BUILD_VERBOSE: "" };
 }
 
 function run(fast: boolean, baseline: boolean): Run {
@@ -478,7 +481,7 @@ function reuseSince(since: string, allowGenerate: boolean): boolean {
   const read = readUnitBaseline(REPO_ROOT);
   const baseline: Baseline = read.text === null ? { saved: "none", fast: false, keys: [] } : (JSON.parse(read.text) as Baseline);
   // A full run ran every job of the build, and the cheat-sheet step before it.
-  const ran = new Set(["cheat-sheet-blocks --write", ...buildJobLabels(readFileSync(join(REPO_ROOT, "scripts", "build.mjs"), "utf8"))]);
+  const ran = new Set(["cheat-sheet-blocks --write", ...jobLabels()]);
   const fresh = compare(keys, baseline.keys, ran, allowGenerate ? generatePages() : undefined, baseline.ran ? new Set(baseline.ran) : undefined).fresh;
   const sha = pick.record.head.slice(0, 12);
   if (fresh.length) {
@@ -582,8 +585,7 @@ async function main(options: VerifyOptions): Promise<void> {
     const onGenerate = compare(keys, [], ran, generate).generate;
     const baseline: Baseline = { saved: new Date().toISOString(), fast: options.fast, keys, head: startState!.head, ran: [...ran] };
     writeJson(BASELINE, baseline);
-    const labels = buildJobLabels(readFileSync(join(REPO_ROOT, "scripts", "build.mjs"), "utf8"));
-    const missed = labels.filter((label) => !ran.has(label) && !(options.fast && label === "test"));
+    const missed = jobLabels().filter((label) => !ran.has(label) && !(options.fast && label === "test"));
     const missedNote = missed.length ? `; did not run: ${missed.join(", ")}` : "";
     console.log(`verify: BASELINE saved, ${keys.length} error key(s), ${onGenerate} on generate rows (${failedNote}${missedNote}; ${secs})`);
     console.log(`  ${tmpRel("state", "verify-baseline.json")}; full log ${LAST_LOG_REL}`);
