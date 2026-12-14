@@ -2390,3 +2390,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `edit scripts/lib/test-shards.ts` or `edit scripts/test.mjs`
 - **Status:** trial
 - **Runs:**
+
+### OPT-091 A leaf may edit every file on the paths it is to change
+
+- **Tier:** unattended
+- **Applied:** 2026-12-14, `8c9124197`, `tips-from_lean-tests-shard-load.md` #2
+- **Cause:** a leaf's brief listed import chains to cut but fenced off `src/parse/`, which most of them ran through; the leaf reported 6 cuts blocked and the session made them itself at about twice the leaf's context (about 250k weighted tokens)
+- **Change:** `.claude/agents/phase-owner.md` (*Hand off leaves*: a leaf's brief lets it edit every file on its paths, or the owner changes a fenced file before starting the leaf)
+- **Expected:** about 250k weighted tokens per run whose leaf cuts or changes a chain of files
+- **Watch:** owners and sessions that hand a leaf a chain of files to change: whether the brief lists every file on those paths, or the owner changes a fenced one first, and whether the leaf still reports work blocked behind a file its brief kept out
+- **Harm:** a leaf that edits files another cluster or leaf owns and conflicts at the merge, or an owner that grows its own context doing cuts before each leaf
+- **Probe:** `agent worker`
+- **Status:** trial
+- **Runs:**
