@@ -26622,5 +26622,77 @@
       "id": "simplify-speech-spans-fold-manner",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-14T16:27:30.316Z",
+    "by": "session",
+    "command": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "session-landing",
+      "step": "merged"
+    },
+    "seq": 1501,
+    "subject": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:27:30.354Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T16:27:30.344Z",
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "session-landing-begun",
+      "main": "4ea827a6f70bbc6b4fca5e820edfaf95d0581563",
+      "step": "pushed",
+      "tip": "e2121b992498d15438c052445f0720f1d4c4b1d6"
+    },
+    "seq": 1502,
+    "subject": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:27:30.670Z",
+    "by": "session",
+    "command": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "session-landing",
+      "step": "pushed"
+    },
+    "seq": 1503,
+    "subject": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:27:30.835Z",
+    "by": "session",
+    "command": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "session-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 1504,
+    "subject": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:27:30.851Z",
+    "by": "session",
+    "command": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "session-ended"
+    },
+    "seq": 1505,
+    "subject": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "story"
+    }
   }
 ]

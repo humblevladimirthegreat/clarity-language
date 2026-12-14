@@ -46,23 +46,6 @@
     "by": "agent",
     "value": 4
   },
-  "sessionBuild": {
-    "claimed": "2026-12-14T16:05:25.955Z",
-    "landingBegun": {
-      "at": "2026-12-14T16:25:00.556Z",
-      "main": "8ea3254c114932d44116aa26d9c9633adbfc50c9",
-      "step": "merged",
-      "tip": "e2121b992498d15438c052445f0720f1d4c4b1d6"
-    },
-    "reading": {
-      "resets_at": "2026-12-15T03:00:00.000Z",
-      "used": 95
-    },
-    "sessions": [
-      "b01e3e53-3d2b-412f-acc5-ef43a098e13a"
-    ],
-    "worktree": ".claude/worktrees/simplify-speech-spans-fold-manner"
-  },
   "skipRetro": false,
   "staged": {}
 }
