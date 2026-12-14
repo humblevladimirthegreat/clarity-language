@@ -36,7 +36,7 @@ export const grammar = {
         { anchor: "bars.md#bars", quote: "In Ageben you write the `/th/` stance word where the second name would go, right before the rank join (`zol` in *more than*). In that place the stance word is called the **bar**." },
         { anchor: "bars.md#bars", quote: "A join closes everything before it, so the bar is inside the comparison and says what you rank against. There it doesn't give your stance on the whole sentence." },
         { anchor: "bars.md#bars", quote: "`zol` puts Azozon above the bar. Of the other rank joins, `zuol` puts the ranked item below the bar, and `zoel` puts it at the bar." },
-        { anchor: "bars.md#channel-bars", quote: "Inside the fence, the holder covers only the bar: the ranking itself is still your claim." },
+        { anchor: "bars.md#bars", quote: "The owner covers only the bar, so the ranking is still your claim." },
       ],
       accept: [
         "zazozon thagom zol bral vavurol.",
@@ -119,8 +119,10 @@ export const grammar = {
       status: "allowed",
       message: "a bar is a stance that sets a value: a met sake, a channel, FORMER, NOTIONAL, PLAN, WANT, ability, permission, requirement, consent, or a speaker attitude",
       cite: [
-        { anchor: "bars.md#bars", quote: "A stance word in that place is the value that stance sets." },
-        { anchor: "bars.md#channel-bars", quote: "MAY gives no expected value to compare against, so it cannot be a bar." },
+        { anchor: "bars.md#bars", quote: "A stance that sets a value, in the second name's place right before `zol`, `zuol` or `zoel`, is the bar." },
+        { anchor: "bars.md#bars", quote: "A stance that sets no value can't be a bar." },
+        { anchor: "bars.md#bars", quote: "None of them fixes a level to rank against." },
+        { anchor: "bars.md#channel-bars", quote: "MAY sets [no value](#bars), so it is never a bar." },
       ],
       accept: [
         "zazozon thagom zol bral vavurol.",
@@ -170,7 +172,8 @@ export const grammar = {
       message: "a rank fence ranks one item against one bar; with a bar there is no second comparee, noun or bar",
       cite: [
         { anchor: "bars.md#bars", quote: "A bar fence ranks one item against one bar: with a bar, there is no second name and no second bar." },
-        { anchor: "bars.md#bars", quote: "A [holder](/holder#naming-a-holder) word right before a PLAN or WANT bar is not a second bar: it makes the bar that person's, and it covers only that pair, so the ranking is still your claim (`zazozon theyomalazun thagom zol bral vavurol.`, *Azozon arrives later than Alazun planned*)." },
+        { anchor: "bars.md#bars", quote: "A bar takes its owner the way its stance does on a clause." },
+        { anchor: "bars.md#bars", quote: "So a holder word right before a PLAN or WANT bar is not a second bar: it is that bar's owner" },
       ],
       accept: ["zazozon thagom zol bral vavurol.", "zazozon theyomalazun thagom zol bral vavurol.", "zazozon thagom zol bral vavurol thagom."],
       reject: [

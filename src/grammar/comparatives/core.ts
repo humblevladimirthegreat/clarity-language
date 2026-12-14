@@ -105,11 +105,6 @@ export const grammar = {
       },
       {
         anchor: "stance-bars.md#which-bar",
-        quote: "With `thubor` you have only a few cases to go by: *than the few cases so far*.",
-        why: "It gives the meaning of `thubor` as a bar; it states no rule on forms.",
-      },
-      {
-        anchor: "stance-bars.md#which-bar",
         quote: "On a sentence, `helam` says a usual pattern held, with no claim that it holds now",
         why: "It gives the meaning of FORMER on a sentence; it states no rule on forms.",
       },

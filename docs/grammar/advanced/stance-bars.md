@@ -21,7 +21,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #which-bar: 3 grammar row cites (src/grammar/)
+- #which-bar: 2 grammar row cites (src/grammar/)
 - #who-sets-the-bar: 5 grammar row cites (src/grammar/)
 - #limits-and-hopes: 4 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- stance-bars.md
@@ -32,11 +32,11 @@ Inbound links: npm run page-refs -- stance-bars.md
 English ranks a thing against many expectations (*than I remember*, *than they said*, *than I hoped*), and in Ageben the expectation you rank against, called the bar, can be any stance that sets a value. A `/b/` word on the bar names who sets it: the source, the person who demands or grants, or the people whose cases make the pattern. The ranked item can also be a whole kind, written as a universal fence before the bar. Ability, rules, and hopes can be the bar as well, which gives *as … as possible* and *more than can be done for now*.
 
 ### Which expectation is the bar {#which-bar}
-<!-- Agent summary: bar = a stance word in the second name's place before a rank join (`zol` / `zuol` / `zoel`), standing for the value that stance sets; any stance that sets a value can be one, with its own endings and meaning. Bars: met sake (`thudatham`, `thobatham`) what the sake needs; a channel (`thugem`, `thevum`, `thubom`, `theyom`, `thebam`, `thabem`) what that source led you to expect; FORMER `helam` how it used to be (also *increasingly*); NOTIONAL `theyum` the imagined case; PLAN `thagom`; WANT `thalol` / `thalom` / `thalor` the level wanted; ABIL `hodaxal`; requirement `hwuvol` / `hwuvom` / `hwuvor`; permission `hwuval` / `hwuvam` / `hwuvar`; consent `hwudam`; speaker attitude `theguyom`, `thewemum`. `zazozon thevum zol gelazem.` = bigger than I remember; after the comparison the same word is a stance on the claim: `zazozon zol gelazem thevum.` = the biggest, as I remember. The ending keeps its job: channel = evidence strength (`zazozon thubom zol guzemel.` = than usual; `zazozon thubol zol guzemel.` = than they reliably are; `thubor` = than the few cases so far); WANT = how long the wanting lasts, `thalom` when unsure. -->
+<!-- Agent summary: bar = a stance word in the second name's place before a rank join, standing for the value that stance sets; any stance that sets a value can be one, with its own endings and meaning. Bars: met sake (`thudatham`, `thobatham`) what the sake needs; a channel (`thugem`, `thevum`, `thubom`, `theyom`, `thebam`, `thabem`) what that source led you to expect; FORMER `helam` how it used to be (also *increasingly*); NOTIONAL `theyum` the imagined case; PLAN `thagom`; WANT `thalol` / `thalom` / `thalor` the level wanted; ABIL `hodaxal`; requirement `hwuvol` / `hwuvom` / `hwuvor`; permission `hwuval` / `hwuvam` / `hwuvar`; consent `hwudam`; speaker attitude `theguyom`, `thewemum`. `zazozon thevum zol gelazem.` = bigger than I remember; after the comparison the same word is a stance on the claim: `zazozon zol gelazem thevum.` = the biggest, as I remember. Bar rule and owner rule: bars.md#bars. The ending keeps its job: channel = evidence strength, each ending its trait (knowing.md#ending-traits): pinned `thubol` = than they reliably are (`zazozon thubol zol guzemel.`), open `thubom` = than usual (`zazozon thubom zol guzemel.`), displaced `thubor` = than the few cases so far; WANT = how long the wanting lasts, `thalom` when unsure. -->
 
-English ranks a thing against many kinds of expectation: *than I remember*, *than they said*, *as … as possible*, *than I hoped*. In Ageben the expectation is a [bar](/bars#bars): a stance word in the second name's place before a rank join (`zol`, `zuol`, `zoel`), standing for the value that stance sets.
+English ranks a thing against many kinds of expectation: *than I remember*, *than they said*, *as … as possible*, *than I hoped*. In Ageben the expectation is a [bar](/bars#bars), and the bar rule you learned there holds here too.
 
-You have three kinds already. A [plan bar](/bars#bars) ranks against what a plan set, a [channel bar](/bars#channel-bars) against what a source led you to expect, and a [sake bar](/bars#sake-bars) against what a sake needs. Any other stance that sets a value can be the bar too, and each keeps its own endings and meaning. The table lists them, so you can say which expectation you are ranking the thing against.
+You have three kinds already. A [plan bar](/bars#bars) ranks against what a plan set, a [channel bar](/bars#channel-bars) against what a source led you to expect, and a [sake bar](/bars#sake-bars) against what a sake needs. By that rule, any other stance that sets a value can be the bar too, with its own endings and meaning. The table lists them, so you can say which expectation you are ranking the thing against.
 
 <!-- cheat-sheet: comparing -->
 | Bar | Ranks against | English |
@@ -63,7 +63,7 @@ Start with a channel bar. In this sentence MEMORY stands right before `zol`, and
 >
 > "Azozon is bigger than I remember."
 
-Watch where the stance word is. After the comparison, the same word is a stance on the whole claim again, here how you know it. With one name ranked and no bar, the comparison is a superlative:
+Watch where the stance word is. After the comparison, the same word is a stance on the whole claim again, as for [any bar](/bars#bars): here how you know it. With one name ranked and no bar, the comparison is a superlative:
 
 > `zazozon zol gelazem thevum.`
 >
@@ -85,7 +85,13 @@ The other channels work the same way, each with its own expectation: `thugem` *t
 >
 > "Azozon is sleepier than I expected."
 
-The bar's ending keeps its own job. On a channel it is [evidence strength](/evidentiality#evidence-strength), how strong your evidence is. On a PATTERN bar, `thubom` is the usual level over a fair run of cases, and `thubol` is the level of a well-established pattern:
+The bar's ending keeps its own job. On a channel it is [evidence strength](/evidentiality#evidence-strength), and each ending keeps its [trait](/knowing#ending-traits) there too. On a PATTERN bar it says how long a trail of cases sets the level:
+
+| PATTERN bar | Trait | Ranks against | English |
+|-------------|-------|---------------|---------|
+| `thubol` | pinned | the level of a well-established pattern | *than they reliably are* |
+| `thubom` | open | the usual level over a fair run of cases | *than usual* |
+| `thubor` | displaced | the level of the few cases so far | *than the few cases so far* |
 
 > `zazozon thubom zol guzemel.`
 >
@@ -98,8 +104,6 @@ The bar's ending keeps its own job. On a channel it is [evidence strength](/evid
 > [z-Azozon | th-PATTERN.strong | z-rank/more | g-sleepy]
 >
 > "Azozon is sleepier than they reliably are."
-
-With `thubor` you have only a few cases to go by: *than the few cases so far*.
 
 FORMER and NOTIONAL are bars in the same way. On a sentence, `helam` says a usual pattern held, with no claim that it holds now, and `theyum` says the sentence describes an imagined scene. As bars they are how the thing used to be and the imagined case. *More than it used to be* is also how you say *increasingly*.
 
@@ -126,7 +130,7 @@ A WANT bar is the level wanted. Its ending still says how long the wanting lasts
 ### Who sets the bar {#who-sets-the-bar}
 <!-- Agent summary: the bar's `/b/` works as on the clause. REPORTED → the source (`zanal thebam blalazun zuol gagebem.` = than Alazun said). A say word over the act (`hwuvom`, `hwuvam`) → the person who demands or grants (`zohahal hwuvom blalazun zoel gabobem.` = as strong as Alazun demands; `zedudal hwuvam blalazun zol gral.` = more tea than Alazun allows). WANT takes no `/b/`: someone else's wants → a holder on the clause, and the whole comparison is then theirs (`zanal thalom zuol garolem theyomalazun.` = I gather Alazun finds the book lighter than they wanted); a holder word right before the WANT or PLAN bar covers only that pair, so the ranking stays yours (`zanal theyomalazun thalom zuol garolem.` = lighter than Alazun wanted, as far as I can tell). PATTERN → whose cases set the pattern, the population compared against (`zazozon thubom blwozeluyolx zol gozuyel.` = sings well for a learner); no `/b/` → the ranked item's own usual level, or the usual case in the situation (`zazozon thubom zol gozuyel.`). On a rank join an event root on `/ɡ/` = the scale, how well the act goes. An adjective after that `/b/` describes it and narrows the population (`zazozon thubom blwozeluyolx guzemel zol gozuyel.`). -->
 
-Some bars are set by someone: a source, a person who demands or grants, the people whose cases make the pattern. You name them with a `/b/` word after the bar, and that `/b/` works as it does on the clause.
+Some bars are set by someone: a source, a person who demands or grants, the people whose cases make the pattern. You name them with a `/b/` word after the bar, by the [owner rule](/bars#bars): that `/b/` works as it does on the clause.
 
 On REPORTED it is the source. The book above was *less clear than advertised*, with no source named. Add one:
 
