@@ -45,13 +45,9 @@ A story's proof commands are its Definition of Done: its phase owner runs each b
 <a id="left-out"></a>
 
 One line per candidate a refill's synthesizer left out for rank, not for scope: the refill's date, the story id the scout proposed, its kind, the change in one sentence, and the scout file that holds the evidence. That file is gone from the tree once its refill lands; read it with `git show "$(git log -1 --full-history --format=%h --diff-filter=D -- PATH)^:PATH"`. Each scout starts from the lines of its own kinds, and the synthesizer keeps the list ([Refill](#refill)).
-
-- 2026-12-08, `translate-row-methods-split`, `move`: move the five `Translator` methods that `src/interpret/solve-fns.ts` does not name to a new `src/interpret/translate-row-fills.ts` with `move-decl --method`, about 110 of `translate.ts`'s 1438 lines; evidence `docs/plans/run-state/optimization-refill-2026-12-08/S1.md`
-- 2026-12-08, `resolve-role-pointers-split`, `move`: move the *Role pointers* group of `src/parse/resolve.ts` (lines 403 to 708) to a new `src/parse/resolve-pointers.ts`, 1327 lines to about 1020; evidence `docs/plans/run-state/optimization-refill-2026-12-08/S1.md`
-- 2026-12-08, `read-units-split`, `move`: move the *Units* group of `src/interpret/read.ts` (lines 46 to 527) to a new `src/interpret/read-units.ts`, 1156 lines to about 675; evidence `docs/plans/run-state/optimization-refill-2026-12-08/S1.md`
-- 2026-12-08, `dead-exports-spec-checks`, `dead-code`: delete the unread `formChecks` and `solveChecks` arrays and the unused `LintHint` type, and drop `export` from `CARRY_ANCHOR` unless `read-units-split` runs in the same phase; evidence `docs/plans/run-state/optimization-refill-2026-12-08/S1.md`
-- 2026-12-08, `line-starts-index`, `lookup`: replace the two private copies of `lineIndexToCharIndex`, which split the whole page on every call, with one `lineOffsets(text)` built once per page beside `lineIndex` in `src/retie/tokens.ts`; evidence `docs/plans/run-state/optimization-refill-2026-12-08/S3.md`
-- 2026-12-08, `witness-parse-memo`, `lookup`: in `checkGrammarFiles`, parse each distinct witness text once (2,422 texts for 3,351 witnesses) through one map shared by `checkWitnesses`; evidence `docs/plans/run-state/optimization-refill-2026-12-08/S3.md`
+- 2026-12-14, `backlog-views-split`, `move`: move the read-only views of `scripts/backlog.ts` (`shownPhase`, `md`, and `p` through `mermaidLines`, 26 declarations) to a new `scripts/lib/backlog-views.ts` with `move-decl`, 1481 lines to about 1160; evidence `docs/plans/run-state/optimization-refill-2026-12-14/S1.md`
+- 2026-12-14, `rejection-row-id-key`, `lookup`: key the `CHECKED` memo of `rejectionRow` in `src/parse/enforce-rows.ts` by id alone with a shape check on a hit, dropping a template-string key built on each of 1.81M hits per uncached Ageben docs lint; evidence `docs/plans/run-state/optimization-refill-2026-12-14/S3.md`
+- 2026-12-14, `dead-exports-scripts-lib`, `dead-code`: delete the uncalled `sameLinks` (`scripts/lib/page-section.ts`), `storyStates` (`scripts/lib/runner-status.ts`) and `failedSteps` (`scripts/lib/token-report-parse.ts`); evidence `docs/plans/run-state/optimization-refill-2026-12-14/S1.md`
 
 ## Refill
 <a id="refill"></a>

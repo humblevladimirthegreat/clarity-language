@@ -116,7 +116,7 @@ Notified is none until the first notice.
 - **Fix size:** small to medium, `scripts/lib/heavy-lock.mjs` and its test: a waiter writes a ticket (pid and asked time) to `heavy-slots/` and takes a free slot only when no live waiter has an earlier ticket; it changes the shared lock every checkout uses, so it is for the user
 - **Source:** `tips-from_cli-spec-lint.md`
 - **Notified:** none
-- **Status:** open
+- **Status:** queued: heavy-slot-first-come
 
 ### leaf-sized-past-its-context
 
