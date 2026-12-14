@@ -31300,5 +31300,178 @@
       "id": "token-report-story-sessions",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-14T21:05:47.332Z",
+    "by": "session",
+    "command": {
+      "id": "heavy-slot-first-come",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-15T03:00:00.000Z",
+        "used": 99
+      },
+      "session": "28392d01-a2d7-4ab0-bd28-bf94a54139c9",
+      "worktree": ".claude/worktrees/heavy-slot-first-come"
+    },
+    "seq": 1780,
+    "subject": {
+      "id": "heavy-slot-first-come",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T21:17:37.222Z",
+    "by": "session",
+    "command": {
+      "id": "heavy-slot-first-come",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 99
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 99
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 2.0156259999999997
+      }
+    },
+    "seq": 1781,
+    "subject": {
+      "id": "heavy-slot-first-come",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T21:17:37.272Z",
+    "by": "session",
+    "command": {
+      "id": "heavy-slot-first-come",
+      "kind": "finishing"
+    },
+    "seq": 1782,
+    "subject": {
+      "id": "heavy-slot-first-come",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T21:17:37.303Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T21:17:37.290Z",
+      "id": "heavy-slot-first-come",
+      "kind": "step-begun",
+      "main": "906f9a96c059775fb45fd3d11f2f6034968d4e86",
+      "step": "rebase",
+      "tip": "39b23eb5848dd893bd6f8e1d8565bce24dd22c2d"
+    },
+    "seq": 1783,
+    "subject": {
+      "id": "heavy-slot-first-come",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T21:17:37.326Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T21:17:37.320Z",
+      "id": "heavy-slot-first-come",
+      "kind": "session-landing-begun",
+      "main": "906f9a96c059775fb45fd3d11f2f6034968d4e86",
+      "step": "merged",
+      "tip": "39b23eb5848dd893bd6f8e1d8565bce24dd22c2d"
+    },
+    "seq": 1784,
+    "subject": {
+      "id": "heavy-slot-first-come",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T21:17:37.352Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T21:17:37.344Z",
+      "id": "heavy-slot-first-come",
+      "kind": "step-begun",
+      "main": "906f9a96c059775fb45fd3d11f2f6034968d4e86",
+      "step": "rebase",
+      "tip": "39b23eb5848dd893bd6f8e1d8565bce24dd22c2d"
+    },
+    "seq": 1785,
+    "subject": {
+      "id": "heavy-slot-first-come",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T21:17:37.474Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T21:17:37.463Z",
+      "id": "heavy-slot-first-come",
+      "kind": "step-begun",
+      "main": "906f9a96c059775fb45fd3d11f2f6034968d4e86",
+      "step": "merge",
+      "tip": "33f0179dbac2da0815539698135fdb8e144d9791"
+    },
+    "seq": 1786,
+    "subject": {
+      "id": "heavy-slot-first-come",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T21:17:37.593Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T21:17:37.587Z",
+      "id": "heavy-slot-first-come",
+      "kind": "step-begun",
+      "main": "e17d2302c14eade7dce14453944ea29e1350aee4",
+      "step": "fold",
+      "tip": "33f0179dbac2da0815539698135fdb8e144d9791"
+    },
+    "seq": 1787,
+    "subject": {
+      "id": "heavy-slot-first-come",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T21:17:37.883Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T21:17:37.878Z",
+      "id": "heavy-slot-first-come",
+      "kind": "step-begun",
+      "main": "e17d2302c14eade7dce14453944ea29e1350aee4",
+      "step": "cleanup",
+      "tip": "33f0179dbac2da0815539698135fdb8e144d9791"
+    },
+    "seq": 1788,
+    "subject": {
+      "id": "heavy-slot-first-come",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T21:17:38.206Z",
+    "by": "session",
+    "command": {
+      "id": "heavy-slot-first-come",
+      "kind": "done"
+    },
+    "seq": 1789,
+    "subject": {
+      "id": "heavy-slot-first-come",
+      "kind": "story"
+    }
   }
 ]
