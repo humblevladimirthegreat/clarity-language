@@ -3,6 +3,7 @@
   "epic": "hygiene.md",
   "after": [],
   "related": [],
+  "effort": "high",
   "size": 2,
   "defer_until": null,
   "cloud": true,

@@ -7,6 +7,7 @@
     "lean-tests-trim-tooling"
   ],
   "related": [],
+  "effort": "high",
   "size": 2,
   "defer_until": null,
   "areas": [
