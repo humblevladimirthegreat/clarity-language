@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, describe, it } from "node:test";
 
-import { PageCache, treeKey } from "./page-cache.js";
+import { closureCode, PageCache, treeKey } from "./page-cache.js";
 
 describe("page cache", () => {
   const root = mkdtempSync(join(tmpdir(), "page-cache-"));
@@ -50,5 +50,37 @@ describe("page cache", () => {
     assert.equal(misses({ "s.md": "a", "t.md": "a" }, reading), 1);
     writeFileSync(join(root, "extra.txt"), "y");
     assert.equal(misses({ "s.md": "a", "t.md": "a" }, reading), 2);
+  });
+});
+
+describe("closureCode", () => {
+  const root = mkdtempSync(join(tmpdir(), "page-cache-code-"));
+  after(() => rmSync(root, { recursive: true, force: true }));
+  const write = (path: string, text: string) => {
+    mkdirSync(join(root, path, ".."), { recursive: true });
+    writeFileSync(join(root, path), text);
+  };
+  write("scripts/lint.ts", 'import { a } from "../src/a.ts";\n');
+  write("src/a.ts", 'export { b } from "./b.js";\nexport const a = 1;\n');
+  write("src/b.ts", "export const b = 2;\n");
+  write("src/other.ts", "export const other = 3;\n");
+  write("data/words.csv", "word\n");
+  const key = () => treeKey(root, closureCode(root, ["scripts/lint.ts"], ["data/words.csv"], ["src"]));
+
+  it("hashes the script's import closure and the data named, not the rest of src/", () => {
+    assert.deepEqual(closureCode(root, ["scripts/lint.ts"], ["data/words.csv"], ["src"]), ["scripts/lint.ts", "src/a.ts", "src/b.ts", "data/words.csv"]);
+    const before = key();
+    write("src/other.ts", "export const other = 4;\n");
+    assert.equal(key(), before, "a change the closure does not reach keeps the cache");
+    write("src/b.ts", "export const b = 5;\n");
+    assert.notEqual(key(), before, "a change the closure reaches empties it");
+    const now = key();
+    write("data/words.csv", "word\nmore\n");
+    assert.notEqual(key(), now, "a change to the data named empties it");
+  });
+
+  it("stands the fallback trees in for a closure the scan is blind to", () => {
+    write("scripts/blind.ts", "await import(`../src/${name}.ts`);\n");
+    assert.deepEqual(closureCode(root, ["scripts/blind.ts"], [], ["src"]), ["scripts/blind.ts", "src"]);
   });
 });

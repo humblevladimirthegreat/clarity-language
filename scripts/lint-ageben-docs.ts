@@ -114,7 +114,7 @@ import { listMarkdown } from "../src/markdown-files.js";
 import { REPO_ROOT, readData } from "../src/repo-paths.js";
 import { tmpPath } from "../src/tmp-paths.js";
 import type { ClassifyTables } from "../src/parse/classify.js";
-import { PageCache, treeKey } from "./lib/page-cache.js";
+import { closureCode, PageCache, treeKey } from "./lib/page-cache.js";
 import { defineCli } from "../src/define-cli.mjs";
 
 /**
@@ -354,8 +354,20 @@ function printDependencies(order: LearningOrder, uses: readonly ConstructionUse[
 
 const pageMarkdown = new Map<string, string>();
 
-/** The code and data lintPage's result depends on, besides the page: the page cache's code key hashes them. */
-const CACHE_CODE = ["src", "data", "docs/grammar/.vitepress/lib", "scripts/lint-ageben-docs.ts", "scripts/lib/page-cache.ts", "package-lock.json"];
+/**
+ * The data lintPage's result depends on that the lint reads before any page: the lexicon the parser's tables load, and
+ * the reading order. A file a page's computation reads is recorded by the page cache itself, as a dependency.
+ */
+const CACHE_DATA = ["data/lexicon-published.csv", "data/lexicon-compounds.csv", "data/lexicon-overlays.csv", "docs/grammar/.vitepress/lib/reading-order.json", "package-lock.json"];
+
+/**
+ * The code and data lintPage's result depends on, besides the page: the import closure of this script and
+ * {@link CACHE_DATA}, which the page cache's code key hashes. Where the import scan is blind, the trees the closure
+ * could reach stand in.
+ */
+function cacheCode(): string[] {
+  return closureCode(REPO_ROOT, ["scripts/lint-ageben-docs.ts"], CACHE_DATA, ["src", "data", "docs/grammar/.vitepress/lib"]);
+}
 
 const zeroCounts = () => ({
   count: 0,
@@ -524,7 +536,8 @@ function main(): void {
   const spanStats = emptySpanStats();
   const pages = new Map<string, PageSections>();
   const uses: ConstructionUse[] = [];
-  const pageCache = cache ? new PageCache<PageResult>(tmpPath("cache", "lint-ageben-pages.json"), REPO_ROOT, treeKey(REPO_ROOT, CACHE_CODE, [process.version]), CACHE_CODE) : undefined;
+  const code = cache ? cacheCode() : [];
+  const pageCache = cache ? new PageCache<PageResult>(tmpPath("cache", "lint-ageben-pages.json"), REPO_ROOT, treeKey(REPO_ROOT, code, [process.version]), code) : undefined;
 
   for (const file of files) {
     const source = blankEditorData(readFileSync(file, "utf8"));

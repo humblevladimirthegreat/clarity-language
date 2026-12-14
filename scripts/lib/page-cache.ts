@@ -11,6 +11,8 @@ import { syncBuiltinESMExports } from "node:module";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { scanGraph, scanImports } from "./test-imports.ts";
+
 const VERSION = 1;
 const MISSING = "missing";
 
@@ -49,6 +51,17 @@ export function treeKey(root: string, paths: readonly string[], extra: readonly 
   for (const path of paths) listFiles(join(root, path), files);
   for (const file of files) hash.update(`${relative(root, file)}\0${fileHash(file)}\0`);
   return hash.digest("hex");
+}
+
+/**
+ * The files a cache's code key should hash for a script: the import closure of `entries` (scripts/lib/test-imports.ts,
+ * `scanGraph`), each a path from `root`, then `extra`. When the scan is blind to part of the closure (an `import()` of a
+ * computed path, a specifier that names no file), `blindFallback` stands in for what it cannot see.
+ */
+export function closureCode(root: string, entries: readonly string[], extra: readonly string[], blindFallback: readonly string[]): string[] {
+  const graph = scanGraph(entries, (path) => scanImports(fs.readFileSync(join(root, path), "utf8")), (path) => fs.existsSync(join(root, path)));
+  const blind = [...graph.values()].some((node) => node.blind.length > 0);
+  return [...new Set([...[...graph.keys()].sort(), ...extra, ...(blind ? blindFallback : [])])];
 }
 
 type Stored<T> = { version: number; codeKey: string; deps: Record<string, string>; pages: Record<string, { key: string; value: T }> };
