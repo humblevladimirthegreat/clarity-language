@@ -7,7 +7,7 @@ import type { GrammarFile, TranslationRow } from "../grammar/types.js";
 import { SOLVE_FNS } from "./solve-fns.js";
 
 /** The translation table's rows, 1 to this. */
-const TABLE_ROWS = 62;
+const TABLE_ROWS = 63;
 
 /** Every `fn` a row's `solve` names, with the file and row that name it. */
 function fnNames(files: readonly GrammarFile[]): { file: string; row: string; fn: string }[] {
@@ -52,7 +52,7 @@ describe("solve-fns", () => {
     assert.deepEqual(notFns, []);
   });
 
-  it("gives the translation table's rows 1 to 62 with none missing, once a row carries a table", () => {
+  it("gives the translation table's rows 1 to 63 with none missing, once a row carries a table", () => {
     assert.deepEqual(tableGaps(GRAMMAR_FILES, TABLE_ROWS), { missing: [], outside: [] });
   });
 
