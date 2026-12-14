@@ -19,7 +19,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #mood-on-one-adjective: 29 overlay rows, 5 interpreter classes, 5 frame keys, 14 grammar row cites (src/grammar/)
+- #mood-on-one-adjective: 29 overlay rows, 5 interpreter classes, 5 frame keys, 15 grammar row cites (src/grammar/)
 - #advanced-pick-one: 1 grammar row cite (src/grammar/)
 - #advanced-what-changes: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- mood-on-one-adjective.md
