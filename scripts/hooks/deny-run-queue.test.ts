@@ -257,17 +257,6 @@ describe("deny-run-queue: session build's claims", () => {
     assert.equal(denied("npm run run-story -- bar --session --again"), STORY_REASON);
   });
 
-  it("allows a lone session-build call with RUN_STORY_SESSION set, and leaves a multi-segment own call unchanged", () => {
-    const lone = decision({ session_id: "session_me", tool_input: { command: "npm run run-story -- foo --session", description: "d" } }, claimOf);
-    assert.equal(lone.permissionDecision, "allow");
-    assert.deepEqual(lone.updatedInput, { command: `${SESSION_ENV}='session_me' npm run run-story -- foo --session`, description: "d" });
-    const quoted = decision({ session_id: "it's", tool_input: { command: "npm run run-story -- foo --session" } }, claimOf);
-    assert.equal(quoted.updatedInput.command, `${SESSION_ENV}='it'\\''s' npm run run-story -- foo --session`);
-    assert.equal(decision({ session_id: "session_me", tool_input: { command: "npm run run-story -- foo --land 2>&1 | tail -5" } }, () => ({ sessions: ["session_me"] })), null);
-    assert.equal(decision({ session_id: "session_me", tool_input: { command: "npm run run-story -- --status" } }, claimOf), null);
-    assert.equal(decision({ session_id: "session_me", tool_input: { command: "npm run run-story -- foo --cloud" } }, claimOf).permissionDecision, "deny");
-  });
-
   it("denies a first claim or --again that is not the whole command, or that sets RUN_STORY_SESSION itself", () => {
     const deny = (command: string) => decision({ session_id: "session_me", tool_input: { command } }, claimOf);
     for (const command of [

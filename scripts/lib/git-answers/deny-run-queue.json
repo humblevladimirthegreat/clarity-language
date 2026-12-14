@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "67a965891323f6d4",
+  "sceneHash": "f6c8ba83ee62cb86",
   "scenes": {
     "claim": {
       "tree": {
@@ -8,6 +8,28 @@
         "files": {}
       },
       "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git",
+          "tree": "e3b0c44298fc1c14"
+        },
         {
           "runner": "git",
           "cwd": "<root>",
@@ -60,6 +82,17 @@
         "files": {}
       },
       "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git",
+          "tree": "e3b0c44298fc1c14"
+        },
         {
           "runner": "git",
           "cwd": "<root>",

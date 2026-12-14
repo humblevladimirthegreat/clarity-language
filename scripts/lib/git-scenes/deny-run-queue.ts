@@ -1,4 +1,4 @@
-/** The git scenes of `scripts/hooks/deny-run-queue.mjs` (`git-scene.ts`): a story's claim, read from the backlog store in the clone's git common dir. */
+/** The git scenes of `scripts/hooks/deny-run-queue.mjs` and `inject-run-story-session.mjs` (`git-scene.ts`): a story's claim, read from the backlog store in the clone's git common dir. */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
@@ -12,10 +12,18 @@ import type { GitRun } from "../git-run.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { decision, storedClaim } from "../../hooks/deny-run-queue.mjs";
+// @ts-expect-error: a plain .mjs hook with no type declarations
+import { injection } from "../../hooks/inject-run-story-session.mjs";
 
-/** The hook's decision on `command` from `session` in `root`, reading claims through `git`. */
-const decide = (git: GitRun, root: string, command: string, session = "session_me") =>
-  decision({ session_id: session, cwd: root, tool_input: { command } }, (id: string) => storedClaim(root, id, git));
+/**
+ * The decision Claude Code acts on for `command` from `session` in `root`, reading claims through `git`: the guard's
+ * deny, else the session hook's allow with `RUN_STORY_SESSION` set, else null.
+ */
+const decide = (git: GitRun, root: string, command: string, session = "session_me") => {
+  const input = { session_id: session, cwd: root, tool_input: { command } };
+  const claimOf = (id: string) => storedClaim(root, id, git);
+  return decision(input, claimOf) ?? injection(input, claimOf);
+};
 
 /** The message `act` throws. */
 function thrown(act: () => unknown): string {

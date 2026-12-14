@@ -41,7 +41,7 @@ export type SessionBuildAction = "claim" | "again" | "footprint" | "stop" | "rel
 /** One `run-story <id> --session …` call: `force` the user's reason (claim and `--again` only), `paths` the footprint's. */
 export type SessionBuildArgs = { mode: "session"; id: string; action: SessionBuildAction; force: string | null; paths: string[] };
 
-/** The environment variable through which the run-queue hook hands `run-story --session` the calling session's id. */
+/** The environment variable through which the session hook (`scripts/hooks/inject-run-story-session.mjs`) hands `run-story --session` the calling session's id. */
 export const SESSION_ENV = "RUN_STORY_SESSION";
 
 /** What the claim's commands read and run outside the store, each replaceable in a test. */
@@ -70,7 +70,7 @@ export type SessionBuildDeps = {
 };
 
 /**
- * The calling session's id, from `RUN_STORY_SESSION`, which the run-queue hook sets on a claim run as a lone command;
+ * The calling session's id, from `RUN_STORY_SESSION`, which the session hook sets on a claim run as a lone command;
  * or why there is none: the variable is unset, or names no transcript (`<id>.jsonl`) in this repo's project folders
  * (`repoProjectDirs` of the main checkout `mainRoot`). Nothing else is read: a guess could name another session.
  */
@@ -78,7 +78,7 @@ export function sessionId(mainRoot: string, env: NodeJS.ProcessEnv = process.env
   const given = env[SESSION_ENV]?.trim();
   if (!given) {
     return {
-      why: `${SESSION_ENV} is unset: in a Claude Code session the run-queue hook sets it when the claim is the whole command (no cd, pipe or redirect); from a terminal, set it to the id of the session that builds the story`,
+      why: `${SESSION_ENV} is unset: in a Claude Code session the session hook (scripts/hooks/inject-run-story-session.mjs) sets it when the claim is the whole command (no cd, pipe or redirect); from a terminal, set it to the id of the session that builds the story`,
     };
   }
   const dirs = repoProjectDirs(mainRoot, projects);

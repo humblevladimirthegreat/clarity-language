@@ -22,10 +22,10 @@
  * or one naming the session; and `<id> --session` with `--footprint`, `--stop` or `--release`, and `<id> --land`, only
  * when the part names the session. Any other flag beside `--session` or `--land` keeps the call denied. An absent store
  * or record counts as no claim; a store that cannot be read or parsed blocks the call with the error (`failClosed`).
- * When such a call is the command's lone segment, the hook allows it with an `updatedInput` that runs it as `RUN_STORY_SESSION='<session_id>' <command>`, so `run-story` knows the
- * session. A first claim or `--again`, which record the session, is denied unless it is the whole command (no `cd`,
- * pipe, redirect or other command beside it) and sets no `RUN_STORY_SESSION` of its own, so the hook's value is the
- * only one a claim from a session can get; `run-story` refuses a claim with the variable unset.
+ * A first claim or `--again`, which record the session, is denied unless it is the whole command (no `cd`, pipe,
+ * redirect or other command beside it) and sets no `RUN_STORY_SESSION` of its own, so the value
+ * `inject-run-story-session.mjs` sets is the only one a claim from a session can get; `run-story` refuses a claim
+ * with the variable unset.
  *
  * The runner's UI is guarded the same way: starting it (`npm run runner-ui`, or `scripts/runner-ui.ts` run by `tsx`,
  * `node` or a runner) is denied, and so is any command whose text holds a URL to its write routes
@@ -44,8 +44,7 @@
  * runner's settings need no rule here: they live in the backlog's store, which refuses every settings command from a
  * Claude Code session (docs/meta/procedures/queues.md#the-settings).
  *
- * Prints a PreToolUse decision of "deny" on stdout, or "allow" with the `RUN_STORY_SESSION` rewrite above; prints
- * nothing (and the call goes on) otherwise. A crash blocks the call (`failClosed`).
+ * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the call goes on) otherwise. A crash blocks the call (`failClosed`).
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -279,15 +278,6 @@ export function runsStory(command, session = null, claimOf = () => null) {
   });
 }
 
-/** True when a shell command runs `run-story` with a session-build call (`storyCall`) in any segment. */
-const claimsStory = (command) =>
-  segments(command).some((words) => {
-    const at = scriptWordIndex(words, "run-story");
-    if (at < 0) return false;
-    const call = storyCall(words.slice(at + 1).map(unquote));
-    return call !== null && call !== "none";
-  });
-
 /** True when a shell command starts the runner's UI anywhere in it (a `--help` call passes). */
 export function startsUi(command) {
   return segments(command).some((words) => {
@@ -376,27 +366,13 @@ export function denial(input, claimOf = (id) => storedClaim(input?.cwd, id)) {
   return null;
 }
 
-/** The environment variable the allowed `run-story` call reads the calling session's id from. */
+/** The environment variable `run-story` reads the calling session's id from; `inject-run-story-session.mjs` sets it. */
 export const SESSION_ENV = "RUN_STORY_SESSION";
 
-/** `value` as one single-quoted shell word. */
-const shellQuote = (value) => `'${value.replace(/'/g, `'\\''`)}'`;
-
-/**
- * The hook's PreToolUse decision for a tool call, or null to print nothing: a deny with `denial`'s reason, or, for an
- * session-build `run-story` call (`storyCall`) that passes and is the command's lone segment, an allow whose
- * `updatedInput` runs the same command with `RUN_STORY_SESSION` set to the calling session's id. A claim in a command
- * of several segments never gets here (`claimNotAlone`); an `--land` or `--session --stop` there gets no decision.
- */
+/** The hook's PreToolUse decision for a tool call: a deny with `denial`'s reason, or null to print nothing. */
 export function decision(input, claimOf = (id) => storedClaim(input?.cwd, id)) {
   const reason = denial(input, claimOf);
-  if (reason) return { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason };
-  const tool = input?.tool_input ?? {};
-  const session = input?.session_id;
-  if (typeof tool.command !== "string" || typeof session !== "string" || session === "") return null;
-  if (segments(tool.command).filter((words) => words.length > 0).length !== 1 || !claimsStory(tool.command)) return null;
-  const command = `${SESSION_ENV}=${shellQuote(session)} ${tool.command.trimStart()}`;
-  return { hookEventName: "PreToolUse", permissionDecision: "allow", permissionDecisionReason: `run-story: ${SESSION_ENV} set to this session`, updatedInput: { ...tool, command } };
+  return reason ? { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } : null;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -404,7 +380,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const input = JSON.parse(readFileSync(0, "utf8"));
     const out = decision(input);
     if (out) {
-      if (out.permissionDecision === "deny") logFire("deny-run-queue", "deny", input);
+      logFire("deny-run-queue", "deny", input);
       process.stdout.write(JSON.stringify({ hookSpecificOutput: out }));
     }
   });
