@@ -11,7 +11,7 @@ import { pathToFileURL } from "node:url";
 import { defineCli } from "../src/define-cli.mjs";
 import { partLine } from "./lib/build-jobs.ts";
 import { readProject } from "./lib/deps.ts";
-import { fallbacks, fallbacksOutput, lintProgram, PROJECTS } from "./lint-fallbacks.ts";
+import { fallbacks, fallbacksOutput, JS_DIRS, lintProgram, PROJECTS } from "./lint-fallbacks.ts";
 import { unusedResults, unusedResultsOutput } from "./lint-unused-results.ts";
 
 const cli = defineCli({
@@ -26,13 +26,16 @@ const cli = defineCli({
 export const FALLBACKS_LABEL = "lint fallbacks";
 export const UNUSED_RESULTS_LABEL = "lint unused results";
 
-/** Both lints' output over one program of `root`/tsconfig.json, each closed by its part line, and the worse exit code. */
-export function typedLints(root: string): { lines: string[]; code: number } {
+/**
+ * Both lints' output over one program of `root`/tsconfig.json (the first of `projects`), each closed by its part line,
+ * and the worse exit code. `projects` and `jsDirs` are `lint fallbacks`' own.
+ */
+export function typedLints(root: string, projects: readonly string[] = PROJECTS, jsDirs: readonly string[] = JS_DIRS): { lines: string[]; code: number } {
   root = resolve(root);
-  const main = PROJECTS[0]!;
+  const main = projects[0]!;
   const program = lintProgram(readProject(resolve(root, main)));
   const parts = [
-    { label: FALLBACKS_LABEL, ...fallbacksOutput(fallbacks(root, PROJECTS, undefined, new Map([[main, program]]))) },
+    { label: FALLBACKS_LABEL, ...fallbacksOutput(fallbacks(root, [...projects], [...jsDirs], new Map([[main, program]]))) },
     { label: UNUSED_RESULTS_LABEL, ...unusedResultsOutput(unusedResults(root, program)) },
   ];
   return { lines: parts.flatMap((part) => [...part.lines, partLine(part.label, part.code)]), code: Math.max(...parts.map((part) => part.code)) };
