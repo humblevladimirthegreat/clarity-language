@@ -117,6 +117,25 @@ describe("each command", () => {
     );
   });
 
+  it("corrects a session named by mistake in place, with its spent entry's dollars, and refuses a session or entry it cannot find", () => {
+    const entry = { step: "phase 1" as const, id: "session-1", usd: 0.4 };
+    const from = of({ s: rec({ ...done, sessions: ["a", "wrong", "b"], spent: [entry, { step: "rebase", id: "session-2", usd: 0 }] }) });
+    const fixed = apply(from, { kind: "session-corrected", id: "s", from: "wrong", to: "right", spent: { id: "session-1", usd: 12 } }, "user");
+    assert.deepEqual(lifeOf(fixed, "s"), { ...done, sessions: ["a", "right", "b"], spent: [{ ...entry, usd: 12 }, { step: "rebase", id: "session-2", usd: 0 }] });
+    assert.deepEqual(
+      [
+        refusal(from, { kind: "session-corrected", id: "s", from: "none", to: "right" }),
+        refusal(from, { kind: "session-corrected", id: "s", from: "wrong", to: "a" }),
+        refusal(from, { kind: "session-corrected", id: "s", from: "wrong", to: "right", spent: { id: "session-9", usd: 1 } }),
+      ],
+      [
+        "story s: session-corrected refused: no session none to correct",
+        "story s: session-corrected refused: session a is named already",
+        "story s: session-corrected refused: no spent entry session-9",
+      ],
+    );
+  });
+
   it("records a refill's outcome on the day it is applied, holds a story and lifts the hold, stops a story and clears the stop, counting its stops, takes it up once, and sets and clears its `skipRetro`", () => {
     let at = apply(of({ s: rec(finishing) }), { kind: "refill-recorded", id: "s", written: 4, auto: 3 });
     assert.deepEqual(lifeOf(at, "s"), { ...finishing, refill: { at: "2026-12-07", written: 4, auto: 3 } });
@@ -390,6 +409,7 @@ const samples: Sample = (() => {
     "marked-done": { from: story(todo), command: { kind: "marked-done", id: "s", reason: "built by hand" }, by: "user" },
     "spend-recorded": { from: story(todo), command: { kind: "spend-recorded", id: "s", spent } },
     "session-added": { from: story(todo), command: { kind: "session-added", id: "s", session: "x" } },
+    "session-corrected": { from: story({ ...todo, sessions: ["x"] }), command: { kind: "session-corrected", id: "s", from: "x", to: "y" } },
     "refill-recorded": { from: story(running), command: { kind: "refill-recorded", id: "s", written: 1, auto: 0 } },
     held: { from: story(todo), command: { kind: "held", id: "s", for: "b", paths: [], why: "footprint" } },
     "hold-lifted": { from: story({ ...todo, held: { by: "b", paths: [], why: "overlaps", at: "2026-12-01" } }), command: { kind: "hold-lifted", id: "s" } },
@@ -441,6 +461,7 @@ const RUN_KINDS = [
   "marked-done",
   "spend-recorded",
   "session-added",
+  "session-corrected",
   "refill-recorded",
   "held",
   "hold-lifted",

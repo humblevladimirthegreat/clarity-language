@@ -576,7 +576,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-commands.test.ts": {
-    "hash": "0ec16178e13c",
+    "hash": "0b16d4090929",
     "reads": [
       "tsconfig.json"
     ],
@@ -1094,7 +1094,7 @@
     "tracked": true
   },
   "scripts/lib/ledger-probe.test.ts": {
-    "hash": "04f63634c9a7",
+    "hash": "4469f213908d",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -1862,7 +1862,7 @@
     "tracked": true
   },
   "scripts/lib/run-stats-backfill.test.ts": {
-    "hash": "7e93b7a5887d",
+    "hash": "1d0e609b4be1",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -2412,7 +2412,7 @@
     "tracked": true
   },
   "scripts/lib/token-report-clusters.test.ts": {
-    "hash": "fd9787199086",
+    "hash": "973b7a3eed75",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2430,7 +2430,7 @@
     "tracked": true
   },
   "scripts/lib/token-report-misses.test.ts": {
-    "hash": "8a7bd8054349",
+    "hash": "751097889c6f",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -2446,7 +2446,7 @@
     "tracked": true
   },
   "scripts/lib/token-report-retro.test.ts": {
-    "hash": "5e4b5abd957c",
+    "hash": "a66bc02b0b85",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2533,7 +2533,7 @@
     "tracked": true
   },
   "scripts/lib/token-report-session-cost.test.ts": {
-    "hash": "0a8d05ad8884",
+    "hash": "60dec8793ca1",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2543,7 +2543,7 @@
     "tracked": true
   },
   "scripts/lib/token-report-story.test.ts": {
-    "hash": "6568d8d1f3d0",
+    "hash": "d98726e19bc0",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2709,7 +2709,7 @@
     "tracked": true
   },
   "scripts/optimization-ledger.test.ts": {
-    "hash": "9c386ddd05af",
+    "hash": "3a143afa4677",
     "reads": [
       "docs/meta/optimization-ledger.md",
       "package.json",
@@ -2843,6 +2843,16 @@
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/git-answers/cli-run-queue.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/run-stats.test.ts": {
+    "hash": "07b3dbdca380",
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/run-stats.json",
       "tsconfig.json"
     ],
     "tracked": true

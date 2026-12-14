@@ -13,6 +13,7 @@
  */
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { parseStoryText } from "./lib/backlog.ts";
@@ -113,7 +114,7 @@ const BACKFILL_FIELDS = ["schema", "role", "phase", "phase_index", "story", "epi
 const SCHEMA_2_SINCE = "2026-12-08";
 
 /** The story's `epic` from its file under `docs/backlog/stories/` or `docs/backlog/done/` of `root`; undefined when neither holds it. */
-function storyEpic(root: string, story: string): string | null | undefined {
+export function storyEpic(root: string, story: string): string | null | undefined {
   for (const dir of ["stories", "done"]) {
     const file = join(root, "docs", "backlog", dir, `${story}.md`);
     if (!existsSync(file)) continue;
@@ -137,12 +138,7 @@ export function gitPlanPhases(root: string, story: string, git: GitRun = gitRaw)
   if (!hash) return undefined;
   const show = git(root, "show", `${hash}:docs/plans/ready/${story}.md`);
   if (!show.ok) return undefined;
-  let names: string[];
-  try {
-    names = planPhases(show.out).map((p) => p.name);
-  } catch (error) {
-    throw new Error(`${hash}:docs/plans/ready/${story}.md: ${(error as Error).message}`, { cause: error });
-  }
+  const names = planPhases(show.out).map((p) => p.name);
   return names.length ? names : undefined;
 }
 
@@ -212,4 +208,4 @@ function main(): void {
   else for (const line of format(stats)) console.log(line);
 }
 
-main();
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main();

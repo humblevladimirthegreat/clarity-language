@@ -130,6 +130,7 @@ describe("bashReadPaths and repoPath", () => {
     assert.deepEqual(bashSimpleCommands("cd /wt && cat 'docs/b.md' 2>&1 | head -5; git show HEAD:a.md > tmp/x"), [["cd", "/wt"], ["cat", "docs/b.md"], ["head", "-5"], ["git", "show", "HEAD:a.md"]]);
     assert.deepEqual(sedPrintPaths(["sed", "-n", "1,40p", "docs/a.md"]), ["docs/a.md"]);
     assert.deepEqual(sedPrintPaths(["sed", "-n", "-e", "5p", "-e", "9p", "docs/a.md"]), ["docs/a.md"]);
+    assert.deepEqual(sedPrintPaths(["sed", "-nE", "/^## (A|B)/p", "docs/a.md"]), ["docs/a.md"]);
     assert.deepEqual(sedPrintPaths(["sed", "-i", "-n", "5p", "docs/a.md"]), []);
     assert.deepEqual(sedPrintPaths(["cat", "-n", "docs/a.md"]), []);
   });
@@ -180,6 +181,24 @@ describe("storyEvidence", () => {
         edits: [{ path: "src/c.ts", agentType: "worker" }],
         reportLines: ["# Phase 1", "- **Outcome:** done"],
       });
+      // A run worktree's log beside main's: its own fire is read, and a fire both logs hold is kept once.
+      const worktree = join(root, "wt");
+      mkdirSync(join(worktree, "tmp", "state"), { recursive: true });
+      writeFileSync(
+        join(worktree, "tmp", "state", "hook-fires.jsonl"),
+        [
+          { t: "x", hook: "read-cap", kind: "nudge", session: "s1" },
+          { t: "y", hook: "lookup-chain", kind: "nudge", session: "s1" },
+        ]
+          .map((r) => JSON.stringify(r))
+          .join("\n"),
+      );
+      const logs = [join(root, "tmp", "state", "hook-fires.jsonl"), join(worktree, "tmp", "state", "hook-fires.jsonl")];
+      assert.deepEqual(storyEvidence(run, analyses, root, logs).hooks, [
+        { hook: "deny-prettier", agentType: "worker" },
+        { hook: "read-cap", agentType: "phase-owner" },
+        { hook: "lookup-chain", agentType: "phase-owner" },
+      ]);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

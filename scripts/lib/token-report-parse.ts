@@ -721,3 +721,18 @@ export function hookFires(file: string, prefixes: string[]): HookFire[] {
   if (!fs.existsSync(file)) return [];
   return readJsonl<HookFire>(file).filter((f) => typeof f.session === "string" && prefixes.some((p) => f.session.startsWith(p)));
 }
+
+/**
+ * The hook fires of `hookFires` from each log of `files` in turn, a later log's fire dropped when an earlier log holds
+ * one with its time, session and hook: a run worktree's log and the main checkout's hold the same lines once the fold
+ * has run. Fires within one log are all kept.
+ */
+export function hookFiresIn(files: string[], prefixes: string[]): HookFire[] {
+  const key = (f: HookFire): string => `${f.t ?? ""}|${f.session}|${f.hook}`;
+  const seen = new Set<string>();
+  return files.flatMap((file) => {
+    const fires = hookFires(file, prefixes).filter((f) => !seen.has(key(f)));
+    for (const f of fires) seen.add(key(f));
+    return fires;
+  });
+}

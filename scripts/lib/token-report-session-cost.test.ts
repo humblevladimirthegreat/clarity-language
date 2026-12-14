@@ -105,7 +105,7 @@ describe("sessionCosts", () => {
   const inter = transcript("inter", [use("a", HEREDOC, at("10:00:00")), result("a", at("10:00:30"))]);
   const sub = transcript("inter", [use("s", "git status", at("10:00:40"))], { sub: true, id: "sub1" });
   const runner = transcript("run", [use("b", 'git commit -m "phase 1: rows"', at("11:00:00")), result("b", at("11:00:15"))], { start: at("11:00:00") });
-  const lines = [{ proposal: "demo.md", story: "demo", role: "phase", phase: "P1", session: "run", start: at("11:00:00"), cost_usd: 3 }] as RunLine[];
+  const lines = [{ proposal: "demo.md", story: "demo", role: "phase", phase: "P1", session: "run", start: at("11:00:00"), cost_usd: 3 }] satisfies RunLine[];
   const costs = sessionCosts([runner, inter, sub], lines, main);
 
   it("prices a session no run line names from its transcripts, subagents included, and a runner session by its recorded dollars, with the commits each landed and a total", () => {

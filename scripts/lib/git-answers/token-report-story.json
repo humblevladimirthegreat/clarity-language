@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "a79efb8d530db8e6",
+  "sceneHash": "46648bcdcb2cd19a",
   "scenes": {
     "checkouts": {
       "tree": {
@@ -31,6 +31,28 @@
           ],
           "ok": true,
           "out": "<root>/.claude/worktrees/run",
+          "tree": "19f75fa12261a1f5"
+        }
+      ]
+    },
+    "worktrees": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "src/a.ts": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "list",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "worktree <root>\nHEAD 96c40ef2eae04814a6cb2f4f6ce84a3d27a097f7\nbranch refs/heads/main\n\nworktree <root>/.claude/worktrees/run\nHEAD 96c40ef2eae04814a6cb2f4f6ce84a3d27a097f7\nbranch refs/heads/run",
           "tree": "19f75fa12261a1f5"
         }
       ]

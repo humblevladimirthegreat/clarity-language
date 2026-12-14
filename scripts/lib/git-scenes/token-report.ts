@@ -179,8 +179,7 @@ export type Report = { status: number; stdout: string; stderr: string };
 export async function report(args: string[], cwd: string, env: Record<string, string>, runners: Pick<SceneRunners, "git" | "gitRaw" | "gitInput">): Promise<Report> {
   const out: string[] = [];
   const err: string[] = [];
-  const gits = { git: runners.git, gitRaw: runners.gitRaw, gitInput: runners.gitInput };
-  const status = await tokenReport(args, { cwd, env: { ...process.env, ...env }, out: (l) => out.push(`${l}\n`), err: (l) => err.push(`${l}\n`), ...gits });
+  const status = await tokenReport(args, { cwd, env: { ...process.env, ...env }, out: (l) => out.push(`${l}\n`), err: (l) => err.push(`${l}\n`), git: runners.git, gitRaw: runners.gitRaw, gitInput: runners.gitInput });
   return { status, stdout: out.join(""), stderr: err.join("") };
 }
 

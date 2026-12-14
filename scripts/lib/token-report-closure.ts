@@ -38,7 +38,7 @@ function sedLineRanges(words: string[]): [number, number][] | null {
 }
 
 /** The line count of a `head` (`-n N`, `-N`, `--lines=N`; 10 when none is given). */
-function headLines(words: string[]): number {
+export function headLines(words: string[]): number {
   for (const [i, w] of words.entries()) {
     if (w === "-n" && /^\d+$/.test(words[i + 1] ?? "")) return Number(words[i + 1]);
     const m = /^(?:-n?|--lines=)(\d+)$/.exec(w);

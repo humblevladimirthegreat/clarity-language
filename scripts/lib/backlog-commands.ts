@@ -33,7 +33,7 @@ import {
 import {
   addCost,
   addFinished,
-  addSession,
+  addSession, correctSession,
   addSpent,
   answerDecision,
   answeredIn,
@@ -118,6 +118,12 @@ export const commandSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("spend-recorded"), id, spent: stepCostSchema }),
   /** A claude session the story started, outside a phase. */
   z.strictObject({ kind: z.literal("session-added"), id, session: z.string() }),
+  /**
+   * A session the record names by mistake (`from`) replaced by the one that ran (`to`), and with `spent` that entry's
+   * `usd` set to `to`'s priced cost (`correctSession`): a correction sent by hand, as when a claim guessed the newest
+   * transcript.
+   */
+  z.strictObject({ kind: z.literal("session-corrected"), id, from: z.string().min(1), to: z.string().min(1), spent: z.strictObject({ id: z.string().min(1), usd: z.number() }).optional() }),
   /** A refill story's outcome: the stories it wrote, and how many of those it labelled `auto`. */
   z.strictObject({ kind: z.literal("refill-recorded"), id, written: z.number(), auto: z.number() }),
   /** An open story held for story `for` to merge, on `paths`. */
@@ -293,6 +299,7 @@ const OWNED_BY_SESSION: { readonly [K in Command["kind"]]: boolean } = {
   "marked-done": true,
   "spend-recorded": true,
   "session-added": true,
+  "session-corrected": true,
   "refill-recorded": true,
   held: true,
   "hold-lifted": true,
@@ -447,6 +454,8 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
       return life(c.id, (r) => addSpent(r, c.spent, ctx.by));
     case "session-added":
       return life(c.id, (r) => addSession(r, c.session));
+    case "session-corrected":
+      return life(c.id, (r) => correctSession(r, c.from, c.to, c.spent));
     case "refill-recorded":
       return life(c.id, (r) => setRefill(narrow(r, "running", "finishing"), { at: ctx.at.slice(0, 10), written: c.written, auto: c.auto }));
     case "held":
