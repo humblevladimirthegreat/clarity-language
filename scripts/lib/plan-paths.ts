@@ -18,7 +18,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Checkout } from "./checkouts.js";
 
-/** Ideas, including `ideas/optimization/` and `ideas/automated/`. */
+/** Ideas, including `ideas/optimization/` and `ideas/agent-created/`. */
 export const IDEAS_DIR = "docs/backlog/ideas";
 /** Rejected ideas and epics. */
 export const REJECTED_DIR = "docs/backlog/rejected";
