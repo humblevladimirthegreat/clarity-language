@@ -39,17 +39,23 @@ Each member, and the outer reading, take the limits row 50 takes: a member with 
 
    **Recommendation:** (a) (high). Every row in (a) repeats an existing row's pattern for a stated reading, so it is autonomous under `solver.md` *Adding a row*; the reservation is a grammar change with its own wording and belongs in a story whose area is language.
 
+   **User decision (2026-12-14):** (a), as recommended.
+
 2. **A group as an item of an *or* or a denial.** `orBounds` and row 2 need one term per item (`fits(i(Id,K),P)`). An and-group or a sequence as an item of `xel` has none, and the docs teach exactly that: `zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }.` (`scope-islands.md#clause-groups`), `zalazun veruvol xal zahelan vezuvel xel zazozon vowurol.` (`joins.md#clause-joins`), `zazozon vehohel xan zalazun vowurol xel zahelan veruvol.` (*(A and then B) or C*).
    - (a) An `a` join or a sequence takes any member (a group writes its own rules, recursively). An `e`, `ae` or `u` join takes members that are clauses or `e` / `ae` groups (which flatten into a wider *or* only when they share the join, so in practice clauses). Any other group as an item stays left, in `accounting.test.ts`.
    - (b) Give a group item a term: a new predicate (for instance `grp(Id,K)`, held when every member of the group holds) that `orBounds` joins on. This adds to `RESERVED` and changes the encoding, so it is blocking under *Adding a row* and needs its own ruling.
 
    **Recommendation:** (a) (medium). It clears every DoD sentence and the most frequent corpus texts; (b) is a separate encoding decision, worth a follow-up story once (a) shows how often the gap appears.
 
+   **User decision (2026-12-14):** (a), as recommended.
+
 3. **`then` toward an island.** Row 50 writes `then(E1, E2)` over two member claims. An island has no one claim, yet the page states the order: "`xan` puts the whole choice after Azozon's sitting".
    - (a) For each island member P, `holds(then(E1, P)) :- fits(i(Id,K),P), holds(P), on(Id).`, and the mirror for a group on the left (`then(P, E2)`). An `a` island writes it with no condition, since each member holds. This uses only `then/2`, and *yes* answers `zazozon vehohel xan zalazun vowurol.` in a world where Alazun walks.
    - (b) No `then` for a step that touches an island: the members are claimed and the order is dropped.
 
    **Recommendation:** (a) (medium). It keeps the stated order with the existing predicate. It adds a conditional inference, so under *Adding a row* it is a review-later row: a commit of its own with a *Decided by agent* entry.
+
+   **User decision (2026-12-14):** (a), as recommended.
 
 **Files:** the solver rows' file (`npm run solve-rows`), `src/grammar/joins/clauses.ts`, `src/interpret/translate-links.ts` or `src/interpret/translate.ts` and its test.
 
