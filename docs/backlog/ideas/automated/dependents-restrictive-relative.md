@@ -1,7 +1,7 @@
 # Teaching *the guard who sits* before the `-r` resume
 
 **Status:** IDEA, 2026-12-08. From a follow-up item that `simplify-page-fixes.md` P2 skipped (its item 6) as a grammar decision.
-**Related:** [dependents § which person or thing](../../grammar/beginner/dependents.md#which-noun), [pronouns § resume with `-r`](../../grammar/beginner/pronouns.md#resume-r), `src/grammar/dependents/stand-ins.ts` (two noise entries quote the section).
+**Related:** [dependents § which person or thing](../../../grammar/beginner/dependents.md#which-noun), [pronouns § resume with `-r`](../../../grammar/beginner/pronouns.md#resume-r), `src/grammar/dependents/stand-ins.ts` (two noise entries quote the section).
 
 ## Problem
 

@@ -2,7 +2,7 @@
 
 **Status:** IDEA, 2026-12-03. What shipped: the plan `newcomer-rewrite-leftovers.md` (P1 to P6, 2026-12-03) carried out what `grammar-newcomer-rewrite.md` logged in its P22 to P35, with the user's decisions of 2026-12-03 (Q1 to Q19, all as recommended); each reading now lives on its grammar page, `design-decisions.md` and `unassigned-reserved.md`, and the git log holds the plan. **For the user to look over:** the sentence P3 added to joins.md `#right-close` (*The same goes for nouns: …*); terminology.md's *Cross-role recast* retitled *Resuming in a different role* (P4); in P6, root-tails.md's Practice item 3 is *Azozon finds the shop hastily.* (`zazozon vumewel dawahal hadurom.`), keeping *shop* as an object so its word-bank row stays used (autonomous, writing), and stance-bars.md's held-bar example `zanal theyomalazun thalom zuol garolem.` stands inline until the realizer remakes it (logged in `TODO.md`).
 
-**Related:** [ranges.md](../../grammar/intermediate/ranges.md), [open-ranges.md](../../grammar/advanced/open-ranges.md), [say-reasons.md](../../grammar/say-reasons.md), [stance-bars.md](../../grammar/advanced/stance-bars.md), [`src/parse/`](../../../src/parse/), [`src/realize/`](../../../src/realize/).
+**Related:** [ranges.md](../../../grammar/intermediate/ranges.md), [open-ranges.md](../../../grammar/advanced/open-ranges.md), [say-reasons.md](../../../grammar/say-reasons.md), [stance-bars.md](../../../grammar/advanced/stance-bars.md), [`src/parse/`](../../../../src/parse/), [`src/realize/`](../../../../src/realize/).
 
 ## Problem
 

@@ -1,7 +1,7 @@
 # The realizer's rows: differences left for a ruling
 
-**Status:** IDEA, 2026-12-07; written at the end of plan `realizer-reads-rows.md`, which stated the realizer's canonical choices on their rows' `prefer` and switched the realizer to read them, with no realized sentence changed ([canonical choices](../../meta/realizer.md#canonical-choices), [what a row holds](../../meta/grammar-tables.md#rows)). None of the differences below is settled.
-**Related:** `grammar-tables-leftovers.md` (the choices that stay code and the rows with no choice), [canonical choices](../../meta/realizer.md#canonical-choices), [round trip](../../meta/realizer.md#round-trip)
+**Status:** IDEA, 2026-12-07; written at the end of plan `realizer-reads-rows.md`, which stated the realizer's canonical choices on their rows' `prefer` and switched the realizer to read them, with no realized sentence changed ([canonical choices](../../../meta/realizer.md#canonical-choices), [what a row holds](../../../meta/grammar-tables.md#rows)). None of the differences below is settled.
+**Related:** `grammar-tables-leftovers.md` (the choices that stay code and the rows with no choice), [canonical choices](../../../meta/realizer.md#canonical-choices), [round trip](../../../meta/realizer.md#round-trip)
 
 ## Problem
 

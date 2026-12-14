@@ -2,7 +2,7 @@
 
 **Status:** IDEA, 2026-12-06. Written by the `follow-ups-refill-2026-12-06` refill from two `follow-ups.md` items that need a decision before anyone can fix them (quoted under *Items*).
 
-**Related:** [extra-noun-hooks.md](../../grammar/beginner/extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m), [hook-compounds.md](../../grammar/advanced/hook-compounds.md), [english.md](../../grammar/english.md), [joins-hooks.md](../../grammar/cheat-sheets/joins-hooks.md), [label-seams.md](../../grammar/beginner/label-seams.md), [list-structure.md](../../grammar/intermediate/list-structure.md), [`data/lexicon-compounds.csv`](../../../data/lexicon-compounds.csv).
+**Related:** [extra-noun-hooks.md](../../../grammar/beginner/extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m), [hook-compounds.md](../../../grammar/advanced/hook-compounds.md), [english.md](../../../grammar/english.md), [joins-hooks.md](../../../grammar/cheat-sheets/joins-hooks.md), [label-seams.md](../../../grammar/beginner/label-seams.md), [list-structure.md](../../../grammar/intermediate/list-structure.md), [`data/lexicon-compounds.csv`](../../../../data/lexicon-compounds.csv).
 
 ## Problem
 

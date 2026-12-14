@@ -1,7 +1,7 @@
 # A check for import cycles that break a module loaded first
 
 **Status:** IDEA, 2026-12-14. From the follow-up of `backlog-store-switch.md` P4 (2026-12-10), written up by the refill `follow-ups-refill-2026-12-14.md`.
-**Related:** `scripts/lib/deps.ts` (`splitReport`, `stronglyConnected`, `projectSourceFiles`), `scripts/deps.ts`, `scripts/lib/test-shards.ts`, [splitting a file](../../meta/code-layout.md#splitting-a-file)
+**Related:** `scripts/lib/deps.ts` (`splitReport`, `stronglyConnected`, `projectSourceFiles`), `scripts/deps.ts`, `scripts/lib/test-shards.ts`, [splitting a file](../../../meta/code-layout.md#splitting-a-file)
 
 ## Problem
 
@@ -18,4 +18,4 @@ Two shapes, either run by the build:
 
 1. **Which check.** (a) the lint over the import graph; (b) the fresh-process load; (c) both, (b) only in `npm run release`. **Recommendation:** (a), medium: it reuses `scripts/lib/deps.ts`, costs one TypeScript program the build already makes, and names the read to move, where (b) names only the module that threw.
 2. **Scope.** `scripts/` alone, where the failure was seen, or `src/` too, whose tests run the same way. **Recommendation:** both, low: the analysis is the same and `src/` has the larger graph. No count of today's load-time reads across a cycle has been made; take it first.
-3. **What is allowed.** Function-only cycles are allowed by [splitting a file](../../meta/code-layout.md#splitting-a-file). Whether a read across a cycle that today loads in a safe order everywhere should fail too, or be listed with a reason.
+3. **What is allowed.** Function-only cycles are allowed by [splitting a file](../../../meta/code-layout.md#splitting-a-file). Whether a read across a cycle that today loads in a safe order everywhere should fail too, or be listed with a reason.

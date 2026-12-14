@@ -2,7 +2,7 @@
 
 **Status:** IDEA, 2026-12-14. From two follow-ups of story `simplify-hooks-relations-readings`, moved here by the follow-ups refill of 2026-12-14 because each needs a decision first.
 
-**Related:** [since, while, at the moment when](../../grammar/beginner/hooks.md#since), [hooked-join point back](../../grammar/advanced/hooked-joins.md#hooked-joins-point-back), [as-of](../../grammar/advanced/as-of.md#as-of); code: `src/parse/resolve.ts` (`noteLandmark`, `bindLandmark`, `considerAsOf`), `src/realize/details-hinge.ts` (`hingeLabel`); idea `between-pair-a-rule.md` (the other open point-back question).
+**Related:** [since, while, at the moment when](../../../grammar/beginner/hooks.md#since), [hooked-join point back](../../../grammar/advanced/hooked-joins.md#hooked-joins-point-back), [as-of](../../../grammar/advanced/as-of.md#as-of); code: `src/parse/resolve.ts` (`noteLandmark`, `bindLandmark`, `considerAsOf`), `src/realize/details-hinge.ts` (`hingeLabel`); idea `between-pair-a-rule.md` (the other open point-back question).
 
 ## Problem
 

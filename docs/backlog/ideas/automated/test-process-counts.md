@@ -1,7 +1,7 @@
 # Test process counts
 
 **Status:** IDEA, 2026-12-14. From the user's follow-up while moving the tests' processes to mocks (2026-12-12).
-**Related:** `scripts/lib/test-cost.ts` (the time budget and its allow rows), `scripts/lint-test-git.ts`, `scripts/lint-test-children.ts`, [lean tests](../../meta/testing.md#lean-tests), [test cost](../../meta/testing.md#test-cost)
+**Related:** `scripts/lib/test-cost.ts` (the time budget and its allow rows), `scripts/lint-test-git.ts`, `scripts/lint-test-children.ts`, [lean tests](../../../meta/testing.md#lean-tests), [test cost](../../../meta/testing.md#test-cost)
 
 ## Problem
 

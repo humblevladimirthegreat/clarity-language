@@ -1,7 +1,7 @@
 # ESLint over the code
 
 **Status:** IDEA, 2026-12-14. From the follow-up of `backlog-store-types.md` P5.
-**Related:** `eslint.config.js`, `scripts/lib/build-jobs.ts` (the `eslint` job), `scripts/lib/hygiene-linters.ts` (sonarjs under `npm run hygiene`), [fail loudly](../../meta/code-layout.md#fail-loudly)
+**Related:** `eslint.config.js`, `scripts/lib/build-jobs.ts` (the `eslint` job), `scripts/lib/hygiene-linters.ts` (sonarjs under `npm run hygiene`), [fail loudly](../../../meta/code-layout.md#fail-loudly)
 
 ## Problem
 

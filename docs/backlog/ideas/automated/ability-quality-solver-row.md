@@ -2,7 +2,7 @@
 
 **Status:** IDEA, 2026-12-14. From a follow-up of story `ability-solver-row`, moved here by the follow-ups refill of 2026-12-14 because the row's encoding of it needs a choice first.
 
-**Related:** [ability](../../grammar/beginner/can-and-cant.md#ability) (*As a quality, the same word goes on `/ɡ/`*), [when there is no single verb](../../grammar/beginner/can-and-cant.md#ability-fallback); code: `src/interpret/translate-ability.ts` (row 61: `verbAbility`, `detailAbility`, `abilityOf`), `src/interpret/standing.ts` (`ability.verb`).
+**Related:** [ability](../../../grammar/beginner/can-and-cant.md#ability) (*As a quality, the same word goes on `/ɡ/`*), [when there is no single verb](../../../grammar/beginner/can-and-cant.md#ability-fallback); code: `src/interpret/translate-ability.ts` (row 61: `verbAbility`, `detailAbility`, `abilityOf`), `src/interpret/standing.ts` (`ability.verb`).
 
 ## Problem
 

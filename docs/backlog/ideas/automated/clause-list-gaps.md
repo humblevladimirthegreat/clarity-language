@@ -1,7 +1,7 @@
 # Clause lists the solver still leaves: a group as an option, and `xual` / `xuel` / `-r` with clause items
 
 **Status:** IDEA, 2026-12-14. Split from `clause-set-join-rows.md` (its decisions 1 and 2, the user's of 2026-12-14), which gave the solver row 62 for set joins between clauses and left these.  
-**Related:** [joins.md#clause-joins](../../grammar/beginner/joins.md#clause-joins), [scope-islands.md#clause-groups](../../grammar/intermediate/scope-islands.md#clause-groups), [set-joins.md](../../grammar/intermediate/set-joins.md), [solver.md](../../meta/solver.md#adding-a-row), `clauseList` in `src/interpret/translate-links.ts`, [unassigned-reserved.md](../../meta/unassigned-reserved.md).
+**Related:** [joins.md#clause-joins](../../../grammar/beginner/joins.md#clause-joins), [scope-islands.md#clause-groups](../../../grammar/intermediate/scope-islands.md#clause-groups), [set-joins.md](../../../grammar/intermediate/set-joins.md), [solver.md](../../../meta/solver.md#adding-a-row), `clauseList` in `src/interpret/translate-links.ts`, [unassigned-reserved.md](../../../meta/unassigned-reserved.md).
 
 ## Problem
 

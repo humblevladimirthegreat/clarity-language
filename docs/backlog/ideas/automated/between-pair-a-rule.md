@@ -2,7 +2,7 @@
 
 **Status:** IDEA, 2026-12-11. Found by the probes of story `simplify-hooks-relations-restate`. Decided 2026-12-11 (user): that story states both A rules as they are, and hooked-joins states that a hooked join's point-back carries past a goodbye; unifying either is left to this idea.
 
-**Related:** [hooks](../../grammar/beginner/hooks.md#closed-open) (the between-pair box), [parallel chains](../../grammar/intermediate/in-clause-hooks.md#parallel-chains), [same-role words](../../grammar/intermediate/same-role-words.md#same-role-words), [point back](../../grammar/intermediate/in-clause-hooks.md#hook-resume), [hooked-join point back](../../grammar/advanced/hooked-joins.md#hooked-joins-point-back); code: `src/parse/resolve.ts` (`noteLandmark`, `bindLandmark`, `enterMove`), `src/parse/discourse-slots.ts` (the `hookResume` slot).
+**Related:** [hooks](../../../grammar/beginner/hooks.md#closed-open) (the between-pair box), [parallel chains](../../../grammar/intermediate/in-clause-hooks.md#parallel-chains), [same-role words](../../../grammar/intermediate/same-role-words.md#same-role-words), [point back](../../../grammar/intermediate/in-clause-hooks.md#hook-resume), [hooked-join point back](../../../grammar/advanced/hooked-joins.md#hooked-joins-point-back); code: `src/parse/resolve.ts` (`noteLandmark`, `bindLandmark`, `enterMove`), `src/parse/discourse-slots.ts` (the `hookResume` slot).
 
 ## Problem
 
