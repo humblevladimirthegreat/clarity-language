@@ -111,6 +111,7 @@
     "page-readers": "tsx scripts/page-readers.ts",
     "unit-worktree": "tsx scripts/unit-worktree.ts",
     "test-doc-reads": "tsx scripts/test-doc-reads.ts",
+    "build-job-reads": "tsx scripts/build-job-reads.ts",
     "test-times": "tsx scripts/test-times.ts"
   },
   "engines": {

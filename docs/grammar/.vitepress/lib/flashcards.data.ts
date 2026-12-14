@@ -3,6 +3,7 @@ import { buildNotes, checkpointTag, loadFlashcardInputs, releaseTag, type Flashc
 import { buildPack, checkpointNotes, noteCards, unitDeckName } from '../../../../src/flashcards-packs.ts'
 import type { Band } from '../../../../src/lint/learning-order.ts'
 import { invariant } from '../../../../src/assert.ts'
+import { devOnly } from './dev-watch.ts'
 
 /** Ageben pack keys, as `scripts/flashcards.ts --pack` names them, in page order. */
 export const AGEBEN_PACK_IDS = ['beginner', 'intermediate', 'advanced', 'everything'] as const satisfies readonly LexiconPackId[]
@@ -162,10 +163,12 @@ export default {
     '../../beginner/*.md',
     '../../intermediate/*.md',
     '../../advanced/*.md',
-    '../../../../data/lexicon-published.csv',
-    '../../../../data/lexicon-compounds.csv',
-    '../../../../data/lexicon-overlays.csv',
-    '../../../../data/closed-words.csv',
+    ...devOnly([
+      '../../../../data/lexicon-published.csv',
+      '../../../../data/lexicon-compounds.csv',
+      '../../../../data/lexicon-overlays.csv',
+      '../../../../data/closed-words.csv',
+    ]),
   ],
   load(): AgebenFlashcardsData {
     return loadAgebenFlashcards()

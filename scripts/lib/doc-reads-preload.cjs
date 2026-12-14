@@ -59,6 +59,32 @@ if (out && root && !globalThis.__docReadsPatched) {
   for (const name of ["readdirSync", "readdir", "opendirSync", "opendir"]) wrap(fs, name, true);
   for (const name of ["readFile", "open", "stat", "lstat", "access"]) wrap(fs.promises, name, false);
   for (const name of ["readdir", "opendir"]) wrap(fs.promises, name, true);
+  // A copy reads its source: a file copy as a read of the file, a recursive copy as a read of the whole tree.
+  for (const name of ["copyFileSync", "copyFile"]) wrap(fs, name, false);
+  wrap(fs.promises, "copyFile", false);
+  // With DOC_READS_EVENTS set, a read of a whole tree (a glob's or a recursive copy's) is also logged as `tree <dir>/`:
+  // the build job cache keys a listing on its names alone, and such a tree on every file under it.
+  const events = process.env.DOC_READS_EVENTS;
+  const treeSeen = new Set();
+  const noteTree = (target) => {
+    note(target, true);
+    const r = rel(target);
+    if (!events || r === null) return;
+    const line = `tree ${r === "" ? "./" : `${r}/`}`;
+    if (treeSeen.has(line)) return;
+    treeSeen.add(line);
+    append(events, `${line}\n`);
+  };
+  for (const owner of [fs, fs.promises]) {
+    for (const name of ["cpSync", "cp"]) {
+      const original = owner[name];
+      if (typeof original !== "function") continue;
+      owner[name] = function patched(source, ...rest) {
+        noteTree(source);
+        return original.call(this, source, ...rest);
+      };
+    }
+  }
   // A glob lists directories without going through readdir: log the fixed start of each pattern.
   for (const owner of [fs, fs.promises]) {
     for (const name of ["globSync", "glob"]) {
@@ -71,11 +97,155 @@ if (out && root && !globalThis.__docReadsPatched) {
           const fixed = pattern.split(/[*?[{]/)[0];
           const dir = fixed.endsWith("/") || fixed === "" ? fixed : path.dirname(fixed);
           const base = cwd instanceof URL ? urlPath(cwd) : String(cwd);
-          if (base !== null) note(path.resolve(base, dir), true);
+          if (base !== null) noteTree(path.resolve(base, dir));
         }
         return original.call(this, patterns, options, ...rest);
       };
     }
   }
+  syncBuiltinESMExports();
+}
+
+// With DOC_READS_EVENTS set (`npm run build-job-reads`), also log, one `kind detail` line each, what a read log cannot
+// show and what makes a job's result rest on more than its files (scripts/lib/build-job-cache.ts reads them):
+//   spawn <command> [followed]  a process started; `followed` when it is Node with this preload, so its reads are logged too
+//   bundle <file>               an entry point esbuild bundles: esbuild reads that file's imports itself
+//   git <path>                  a read under .git/
+//   tmp <path>                  a read under tmp/
+//   net <host>                  a network connection or fetch
+//   tree <dir>/                 a glob's or a recursive copy's start: a read of every file under it (logged above)
+const eventsFile = process.env.DOC_READS_EVENTS;
+if (eventsFile && root && !globalThis.__docReadsEventsPatched) {
+  globalThis.__docReadsEventsPatched = true;
+  const append = fs.appendFileSync;
+  const readFile = fs.readFileSync;
+  const seen = new Set();
+  const preload = __filename;
+  const log = (line) => {
+    if (seen.has(line)) return;
+    seen.add(line);
+    append(eventsFile, `${line}\n`);
+  };
+  const relOf = (target) => {
+    if (target instanceof URL) target = target.protocol === "file:" ? fileURLToPath(target) : null;
+    if (Buffer.isBuffer(target)) target = target.toString();
+    if (typeof target !== "string") return null;
+    const r = path.relative(root, path.resolve(target)).split(path.sep).join("/");
+    return r === ".." || r.startsWith("../") || path.isAbsolute(r) ? null : r;
+  };
+  const noteSpecial = (target) => {
+    const r = relOf(target);
+    if (r === null) return;
+    if (/^\.git(\/|$)/.test(r)) log(`git ${r}`);
+    else if (/^tmp(\/|$)/.test(r)) log(`tmp ${r}`);
+  };
+  const wrapSpecial = (owner, name) => {
+    const original = owner[name];
+    if (typeof original !== "function") return;
+    owner[name] = function patched(target, ...rest) {
+      noteSpecial(target);
+      return original.call(this, target, ...rest);
+    };
+  };
+  for (const name of ["readFileSync", "readFile", "openSync", "open", "createReadStream", "statSync", "lstatSync", "existsSync", "accessSync", "readdirSync", "readdir", "opendirSync", "opendir"]) wrapSpecial(fs, name);
+  for (const name of ["readFile", "open", "stat", "lstat", "access", "readdir", "opendir"]) wrapSpecial(fs.promises, name);
+
+  /** Whether the file `command` names is Node: node itself, or a script whose first line runs node. */
+  const isNode = (command) => {
+    const base = path.basename(command);
+    if (command === process.execPath || base === "node") return true;
+    const full = command.includes("/") ? path.resolve(command) : (process.env.PATH ?? "").split(path.delimiter).map((dir) => path.join(dir, command)).find((p) => fs.existsSync(p));
+    if (!full) return false;
+    let head;
+    try {
+      head = readFile(fs.realpathSync(full)).subarray(0, 64).toString();
+    } catch (error) {
+      if (error?.code === "ENOENT" || error?.code === "EISDIR" || error?.code === "EACCES") return false;
+      throw error;
+    }
+    return /^#!.*\bnode\b/.test(head.split("\n")[0]);
+  };
+  /** A command line's program: through `sh -c "…"`, the program the shell runs. */
+  const program = (command, args) => {
+    if (/(^|\/)(ba|z)?sh$/.test(command) && args[0] === "-c" && typeof args[1] === "string") {
+      const words = args[1].trim().replace(/^exec\s+/, "").split(/\s+/);
+      if (words[0] === '"$0"' && typeof args[2] === "string") return { command: args[2], shell: true };
+      return { command: words[0], shell: true };
+    }
+    return { command, shell: false };
+  };
+  const noteSpawn = (command, args, options) => {
+    if (typeof command !== "string") return;
+    args = Array.isArray(args) ? args : [];
+    const env = options && typeof options === "object" && options.env ? options.env : process.env;
+    const carries = String(env.NODE_OPTIONS ?? "").includes(preload) && env.DOC_READS_EVENTS === eventsFile;
+    const { command: run } = program(command, args);
+    const name = run.includes("/") ? relOf(run) ?? path.basename(run) : run;
+    log(`spawn ${name}${carries && isNode(run) ? " followed" : ""}`);
+  };
+  const cp = require("node:child_process");
+  for (const name of ["spawn", "spawnSync", "execFile", "execFileSync", "fork"]) {
+    const original = cp[name];
+    cp[name] = function patched(command, args, options, ...rest) {
+      if (name === "fork") noteSpawn(process.execPath, [], Array.isArray(args) ? options : args);
+      else if (Array.isArray(args)) noteSpawn(command, args, options);
+      else noteSpawn(command, [], args);
+      return original.call(this, command, args, options, ...rest);
+    };
+  }
+  for (const name of ["exec", "execSync"]) {
+    const original = cp[name];
+    cp[name] = function patched(command, options, ...rest) {
+      noteSpawn("/bin/sh", ["-c", String(command)], options);
+      return original.call(this, command, options, ...rest);
+    };
+  }
+
+  const net = require("node:net");
+  for (const name of ["connect", "createConnection"]) {
+    const original = net[name];
+    net[name] = function patched(...args) {
+      const first = args[0];
+      const host = first && typeof first === "object" ? (first.path ? null : first.host ?? "localhost") : typeof args[1] === "string" ? args[1] : typeof first === "string" ? null : "localhost";
+      if (host) log(`net ${host}`);
+      return original.apply(this, args);
+    };
+  }
+  if (typeof globalThis.fetch === "function") {
+    const original = globalThis.fetch;
+    globalThis.fetch = function patched(input, ...rest) {
+      // A relative URL reaches no host: fetch rejects it.
+      const host = /^[a-z][a-z\d+.-]*:\/\/([^/:?#]+)/i.exec(input instanceof Request ? input.url : String(input))?.[1];
+      if (host) log(`net ${host}`);
+      return original.call(this, input, ...rest);
+    };
+  }
+
+  // esbuild's build reads the files it bundles in its own process: log each entry point, wherever esbuild is loaded from.
+  const Module = require("node:module");
+  const ESBUILD_MAIN = /[\\/]esbuild[\\/]lib[\\/]main\.js$/;
+  // Its exports are getters that cannot be redefined, so a copy with the bundling calls wrapped replaces them.
+  const wrapEsbuild = (exports) => {
+    const copy = { ...exports };
+    for (const name of ["build", "buildSync", "context"]) {
+      const original = exports[name];
+      if (typeof original !== "function") continue;
+      copy[name] = function patchedBuild(options, ...more) {
+        const entries = options?.entryPoints;
+        const list = Array.isArray(entries) ? entries.map((e) => (typeof e === "string" ? e : e?.in)) : entries && typeof entries === "object" ? Object.values(entries) : [];
+        for (const entry of list) log(`bundle ${relOf(path.resolve(options?.absWorkingDir ?? process.cwd(), String(entry))) ?? entry}`);
+        if (options?.stdin) log("bundle <stdin>");
+        return original.call(this, options, ...more);
+      };
+    }
+    return copy;
+  };
+  // An ESM import of esbuild's CommonJS main reads its exports once it has run, so they are wrapped as it finishes.
+  const compileJs = Module._extensions[".js"];
+  Module._extensions[".js"] = function patched(module, filename, ...rest) {
+    const out = compileJs.call(this, module, filename, ...rest);
+    if (ESBUILD_MAIN.test(filename) && module.exports) module.exports = wrapEsbuild(module.exports);
+    return out;
+  };
   syncBuiltinESMExports();
 }

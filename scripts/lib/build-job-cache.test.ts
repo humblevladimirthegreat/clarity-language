@@ -1,0 +1,245 @@
+import assert from "node:assert/strict";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, relative } from "node:path";
+import { after, beforeEach, describe, it } from "node:test";
+
+import { sourceHash } from "./doc-reads.ts";
+import { REPO_ROOT } from "../../src/repo-paths.ts";
+import { BUILD_JOBS, commandLine, splitParts, type BuildJob } from "./build-jobs.ts";
+import { planJobs, READS_FILE, recordedReason, RESULTS_FILE, saveResults, type JobRecord, type JobRecords } from "./build-job-cache.ts";
+import { blobHash } from "./test-cache.ts";
+import type { GitRun } from "./git-run.ts";
+
+/** A git that lists every file under the checkout as tracked and clean, as `ls-files -s -z` prints it, tmp/ and dist/ left out. */
+const fakeGit: GitRun = (cwd, ...args) => {
+  if (args[0] === "status") return { ok: true, out: "" };
+  const lines: string[] = [];
+  const walk = (dir: string): void => {
+    for (const name of readdirSync(dir)) {
+      const full = join(dir, name);
+      const rel = relative(cwd, full);
+      if (rel === "tmp" || rel === "dist") continue;
+      if (statSync(full).isDirectory()) walk(full);
+      else lines.push(`100644 ${blobHash(readFileSync(full))} 0\t${rel}`);
+    }
+  };
+  walk(cwd);
+  return { ok: true, out: lines.join("\0") };
+};
+
+const LINT: BuildJob = { label: "lint words", command: "tsx", args: ["scripts/lint-words.ts"], cache: { entry: "scripts/lint-words.ts" } };
+const PUBLISH: BuildJob = {
+  label: "publish",
+  command: "tsx",
+  args: ["scripts/publish.ts"],
+  cache: { entry: "scripts/publish.ts", outputs: ["dist/site/"], spawns: { ".venv/bin/python": ["scripts/package.py", "requirements-publish.txt"] } },
+};
+const JOBS = [LINT, PUBLISH];
+
+describe("the build job cache", () => {
+  const root = mkdtempSync(join(tmpdir(), "build-job-cache-"));
+  after(() => rmSync(root, { recursive: true, force: true }));
+  const write = (path: string, text: string): void => {
+    mkdirSync(join(root, path, ".."), { recursive: true });
+    writeFileSync(join(root, path), text);
+  };
+  const record = (job: BuildJob, more: Partial<JobRecord> = {}): JobRecord => ({
+    hash: sourceHash(readFileSync(join(root, (job.cache as { entry: string }).entry), "utf8")),
+    command: commandLine(job),
+    reads: [],
+    bundles: [],
+    spawns: [],
+    trees: [],
+    git: false,
+    tmp: [],
+    net: [],
+    ...more,
+  });
+  const writeRecords = (records: JobRecords): void => write(READS_FILE, `${JSON.stringify(records)}\n`);
+  /** Plans a build, then saves each job's outcome (passed, unless named in `failed`): the jobs the plan skips. */
+  const build = (failed: string[] = [], use = true): string[] => {
+    const plan = planJobs(root, use, JOBS, fakeGit);
+    if ("error" in plan) throw new Error(plan.error);
+    const outcomes = new Map(JOBS.map((job) => [job.label, plan.skip.has(job.label) ? "skipped" : failed.includes(job.label) ? "failed" : "passed"] as const));
+    saveResults(root, plan, outcomes);
+    return [...plan.skip].sort();
+  };
+  const reasonOf = (label: string): string | undefined => {
+    const plan = planJobs(root, true, JOBS, fakeGit);
+    if ("error" in plan) throw new Error(plan.error);
+    const key = plan.keys.get(label)!;
+    return "reason" in key ? key.reason : undefined;
+  };
+
+  beforeEach(() => {
+    rmSync(root, { recursive: true, force: true });
+    for (const file of ["package-lock.json", "package.json", "tsconfig.json"]) write(file, "{}\n");
+    write("scripts/lint-words.ts", 'import { words } from "../src/words.ts";\nimport "./lib/fs-only.ts";\n');
+    write("scripts/lib/fs-only.ts", "export {};\n");
+    write("src/words.ts", "export const words = 1;\n");
+    write("src/unread.ts", "export const unread = 1;\n");
+    write("data/words.csv", "word\n");
+    write("scripts/publish.ts", "export {};\n");
+    write("scripts/package.py", "print(1)\n");
+    write("requirements-publish.txt", "genanki==1\n");
+    write("dist/site/index.html", "<html>\n");
+    writeRecords({ [LINT.label]: record(LINT, { reads: ["data/words.csv"] }), [PUBLISH.label]: record(PUBLISH, { spawns: [".venv/bin/python"] }) });
+  });
+
+  it("skips every job on a second build with no change", () => {
+    assert.deepEqual(build(), []);
+    assert.deepEqual(build(), ["lint words", "publish"]);
+  });
+
+  it("runs a job again when a file it imports changes, and keeps the others skipped", () => {
+    build();
+    write("src/words.ts", "export const words = 2;\n");
+    assert.deepEqual(build(), ["publish"]);
+    assert.deepEqual(build(), ["lint words", "publish"]);
+    write("src/unread.ts", "export const unread = 2;\n");
+    assert.deepEqual(build(), ["lint words", "publish"], "a file no job imports or reads changes no key");
+  });
+
+  it("runs a job again when a file its record lists changes", () => {
+    build();
+    write("data/words.csv", "word\nmore\n");
+    assert.deepEqual(build(), ["publish"]);
+  });
+
+  it("runs a job again when an input listed by hand for a process it starts changes", () => {
+    for (const path of ["scripts/package.py", "requirements-publish.txt"]) {
+      build();
+      write(path, `${readFileSync(join(root, path), "utf8")}changed\n`);
+      assert.deepEqual(build(), ["lint words"], path);
+    }
+  });
+
+  it("runs every job when a shared input changes", () => {
+    build();
+    write("package-lock.json", '{"lockfileVersion":3}\n');
+    assert.deepEqual(build(), []);
+  });
+
+  it("always runs a job with no record, or one older than its entry or its command line", () => {
+    writeRecords({ [PUBLISH.label]: record(PUBLISH, { spawns: [".venv/bin/python"] }) });
+    assert.match(reasonOf("lint words")!, /no record of what it reads: npm run build-job-reads -- --write lint words/);
+    writeRecords({ [LINT.label]: record(LINT), [PUBLISH.label]: record(PUBLISH, { spawns: [".venv/bin/python"] }) });
+    write("scripts/lint-words.ts", 'import { words } from "../src/words.ts";\nconsole.log(words);\n');
+    assert.match(reasonOf("lint words")!, /older than scripts\/lint-words\.ts or its command line/);
+    writeRecords({ [LINT.label]: { ...record(LINT), command: "tsx scripts/lint-words.ts --old" } });
+    assert.match(reasonOf("lint words")!, /older than/);
+    build();
+    assert.deepEqual(build(), [], "a job with no key is never skipped");
+  });
+
+  it("always runs a job whose import scan is blind to part of its closure", () => {
+    write("src/words.ts", "export const words = await import(`./${name}.ts`);\n");
+    assert.match(reasonOf("lint words")!, /the import scan cannot see all it loads: src\/words\.ts holds an import\(\)/);
+    write("src/words.ts", 'export { gone } from "./gone.ts";\n');
+    assert.match(reasonOf("lint words")!, /an import of \.\/gone\.ts, which names no file/);
+  });
+
+  it("always runs a job whose output is missing", () => {
+    build();
+    rmSync(join(root, "dist"), { recursive: true });
+    assert.equal(reasonOf("publish"), "its output dist/site/ is missing");
+    assert.deepEqual(build(), ["lint words"]);
+  });
+
+  it("always runs a job whose record saw it read git, tmp/ outside the caches, or the network, or start a process with no inputs listed", () => {
+    const cache = { entry: "x" };
+    const plain = record(LINT);
+    assert.equal(recordedReason({ ...plain, git: true }, cache), "it reads git");
+    assert.equal(recordedReason({ ...plain, net: ["example.com"] }, cache), "it uses the network (example.com)");
+    assert.equal(recordedReason({ ...plain, tmp: ["tmp/state/x.json"] }, cache), "it reads tmp/state/x.json, outside tmp/cache/");
+    assert.equal(recordedReason({ ...plain, tmp: ["tmp/cache/dict.txt"] }, cache), undefined);
+    assert.match(recordedReason({ ...plain, spawns: ["python3"] }, cache)!, /it starts python3, which the read record cannot follow/);
+    assert.equal(recordedReason({ ...plain, spawns: ["esbuild"] }, cache), undefined);
+    assert.equal(recordedReason({ ...plain, spawns: ["python3"] }, { entry: "x", spawns: { python3: ["a.py"] } }), undefined);
+    assert.match(recordedReason({ ...plain, bundles: ["<stdin>"] }, cache)!, /esbuild bundles text/);
+  });
+
+  it("keys a bundled entry's import closure, and a cache file under tmp/cache/ by its content", () => {
+    write("src/entry.ts", 'import "./words.ts";\n');
+    write("tmp/cache/dict.txt", "a\n");
+    writeRecords({ [LINT.label]: record(LINT), [PUBLISH.label]: record(PUBLISH, { spawns: [".venv/bin/python"], bundles: ["src/entry.ts"], tmp: ["tmp/cache/dict.txt"] }) });
+    build();
+    write("src/words.ts", "export const words = 3;\n");
+    assert.deepEqual(build(), [], "both jobs reach src/words.ts");
+    write("tmp/cache/dict.txt", "b\n");
+    assert.deepEqual(build(), ["lint words"]);
+  });
+
+  it("keys a listed directory on the names in it, and a directory read whole on every file under it", () => {
+    write("docs/a.md", "a\n");
+    write("docs/b.md", "b\n");
+    write("pages/one.md", "one\n");
+    writeRecords({ [LINT.label]: record(LINT, { reads: ["docs/", "docs/a.md"] }), [PUBLISH.label]: record(PUBLISH, { spawns: [".venv/bin/python"], trees: ["pages/"] }) });
+    build();
+    write("docs/b.md", "b changed\n");
+    assert.deepEqual(build(), ["lint words", "publish"], "a file under the listing that the job never read");
+    write("docs/a.md", "a changed\n");
+    assert.deepEqual(build(), ["publish"], "a file it read");
+    write("docs/c.md", "c\n");
+    assert.deepEqual(build(), ["publish"], "a new name in the listing");
+    write("pages/one.md", "one changed\n");
+    assert.deepEqual(build(), ["lint words"], "any file under a tree");
+  });
+
+  it("saves no key for a failed job, so the next build runs it", () => {
+    build(["publish"]);
+    assert.deepEqual(build(), ["lint words"]);
+    assert.deepEqual(build(), ["lint words", "publish"]);
+  });
+
+  it("with the cache off, skips nothing but still saves the passes", () => {
+    assert.deepEqual(build([], false), []);
+    assert.deepEqual(build([], false), []);
+    assert.deepEqual(build(), ["lint words", "publish"]);
+    assert.ok(existsSync(join(root, RESULTS_FILE)));
+  });
+});
+
+describe("splitParts", () => {
+  it("splits a job's output by its part lines, each with its own exit code", () => {
+    const out = "OK: a\n::part lint a 0\nsrc/x.ts:1: bad\n1 finding\n::part lint b 1\n";
+    assert.deepEqual(splitParts(out, ["lint a", "lint b"], 1), [
+      { label: "lint a", code: 0, out: "OK: a" },
+      { label: "lint b", code: 1, out: "src/x.ts:1: bad\n1 finding" },
+    ]);
+  });
+
+  it("fails a part the job never closed, with the rest of the output", () => {
+    const parts = splitParts("OK: a\n::part lint a 0\nError: crashed\n", ["lint a", "lint b"], 1);
+    assert.equal(parts[1]!.code, 1);
+    assert.match(parts[1]!.out, /Error: crashed[\s\S]*lint b: the job ended before this check reported/);
+    assert.equal(splitParts("", ["lint a"], 0)[0]!.code, 1, "even when the process exited 0");
+  });
+});
+
+describe("the job table and the record", () => {
+  const records = JSON.parse(readFileSync(join(REPO_ROOT, READS_FILE), "utf8")) as JobRecords;
+
+  it("states why a job always runs exactly when its current record shows a reason", () => {
+    for (const job of BUILD_JOBS) {
+      if (!("entry" in job.cache)) continue;
+      const record = records[job.label];
+      if (!record || record.hash !== sourceHash(readFileSync(join(REPO_ROOT, job.cache.entry), "utf8")) || record.command !== commandLine(job)) continue;
+      const reason = recordedReason(record, job.cache);
+      assert.equal(job.cache.always !== undefined, reason !== undefined, `${job.label}: the table says ${job.cache.always ?? "nothing"}, the record ${reason ?? "nothing"}`);
+    }
+  });
+
+  it("lists by hand what Python reads for docs:publish, so a change to either file runs it again", () => {
+    const publish = BUILD_JOBS.find((job) => job.label === "docs:publish")!;
+    assert.ok("entry" in publish.cache && publish.cache.always === undefined);
+    assert.deepEqual(publish.cache.spawns?.[".venv/bin/python"], ["scripts/flashcards-package.py", "requirements-publish.txt"]);
+    assert.ok(records["docs:publish"]!.spawns.includes(".venv/bin/python"), "the record saw it start Python");
+  });
+
+  it("names a job whose own cache is its reason for none, and records every other job", () => {
+    for (const job of BUILD_JOBS) assert.ok("own" in job.cache || "entry" in job.cache, job.label);
+    assert.deepEqual(Object.keys(records).sort(), BUILD_JOBS.filter((job) => "entry" in job.cache).map((job) => job.label).sort());
+  });
+});

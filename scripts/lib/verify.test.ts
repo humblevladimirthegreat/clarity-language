@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { baselineLine, buildCrashed, cleanTreeLine, buildJobLabels, compare, jobKeys, jobKeysUnder, keyLocations, maskRoot, onGenerateRow, splitFailedJobs, splitJobs } from "./verify.ts";
+import { baselineLine, buildCrashed, cleanTreeLine, compare, jobKeys, jobKeysUnder, keyLocations, maskRoot, onGenerateRow, splitFailedJobs, splitJobs } from "./verify.ts";
 
 const BUILD = `✓ tsc (1.2s)
 docs/grammar/intermediate/try.md: 12 checked, 0 redundant-omitted / 12 with loose English; 14 morph gloss(es) compared to parser
@@ -147,10 +147,23 @@ describe("compare", () => {
   });
 });
 
-describe("buildJobLabels", () => {
-  it("reads the labels of build.mjs's run() jobs, not its step() ones", () => {
-    const source = 'await step("tsc", bin("tsc"), []);\nfunction run(label, cmd) {}\n  run("lint ageben", bin("tsx"), []),\n  run("eslint", bin("eslint"), []),';
-    assert.deepEqual(buildJobLabels(source), ["lint ageben", "eslint"]);
+describe("a job the build job cache skipped", () => {
+  const log = "✓ tsc (1.2s)\n↷ lint game (cached)\n↷ lint fallbacks (cached)\nsrc/a.ts:3: catch-all: x\n✗ lint unused results (9.1s)\n";
+  const jobs = splitJobs(log);
+
+  it("closes a job, which passed and has no keys", () => {
+    assert.deepEqual(jobs.map((j) => [j.label, j.ok, j.lines.length]), [["tsc", true, 0], ["lint game", true, 0], ["lint fallbacks", true, 0], ["lint unused results", false, 1]]);
+    assert.deepEqual(jobKeys(jobs[1]!), []);
+  });
+
+  it("counts as run, so a baseline names it among the jobs it reached and a later verify compares its keys", () => {
+    const ran = new Set(jobs.map((j) => j.label));
+    const keys = jobs.flatMap(jobKeys);
+    // A later run against a baseline that reached the cached job: its baseline keys are fixed, and nothing is unbaselined.
+    const result = compare(keys, ["lint game | old"], ran, undefined, ran);
+    assert.deepEqual(result.resolved, ["lint game | old"]);
+    assert.deepEqual(result.unbaselined, []);
+    assert.ok(!result.fresh.some((k) => k.startsWith("lint game")));
   });
 });
 

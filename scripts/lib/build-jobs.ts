@@ -1,0 +1,145 @@
+/**
+ * The parallel jobs of `npm run build` (scripts/build.mjs), in the order it starts them, with what the build job cache
+ * (scripts/lib/build-job-cache.ts, docs/meta/testing.md#build-job-cache) needs to know of each: its entry, the outputs
+ * it writes, the caches of its own it reads, the inputs of a process it starts that the read record cannot follow, and,
+ * for a job that always runs, why.
+ *
+ * `npm run build-job-reads -- --write` records what each cached job reads (scripts/lib/build-job-reads.json); a test
+ * checks that the reasons below match what that record saw.
+ */
+import { tmpRel } from "../../src/tmp-paths.ts";
+
+/** How the cache treats a job. */
+export type JobCache =
+  /** The job has a cache of its own (`npm test`'s result cache, `eslint --cache`, `vue-tsc`'s build info). */
+  | { own: string }
+  /** The job is skipped while its key matches the last passing one, unless it states why it always runs. */
+  | {
+      /** The file the key's import closure starts from: the script the job runs, or the config file a tool reads. */
+      entry: string;
+      /** Why the job runs on every build: its record saw it read what no key can hash. It is still recorded, to check the reason. */
+      always?: string;
+      /** What the job writes, each a file or a folder ending in `/`: a job whose output is missing runs. */
+      outputs?: readonly string[];
+      /** Caches of the job's own under tmp/cache/, which it keys itself: a read of one is no input. */
+      caches?: readonly string[];
+      /**
+       * A process the job starts that the read record cannot follow (not Node), by the program the record names, with
+       * the files it reads, listed by hand.
+       */
+      spawns?: Readonly<Record<string, readonly string[]>>;
+    };
+
+export type BuildJob = {
+  /** The job's label: its `✓` / `✗` / `↷` line and the first word of its error keys. */
+  label: string;
+  /** A tool under node_modules/.bin, or a command on the PATH (`node`, `npm`). */
+  command: string;
+  args: readonly string[];
+  env?: Readonly<Record<string, string>>;
+  /**
+   * For a job that runs several checks in one process: each check's label, in the order it reports them. The process
+   * ends each check's output with a {@link PART_MARKER} line, and the build reports each under its own label.
+   */
+  parts?: readonly string[];
+  cache: JobCache;
+};
+
+/** The line a job with {@link BuildJob.parts} prints after each part's output: `::part <label> <exit code>`. */
+export const PART_MARKER = /^::part (.+) (\d+)$/;
+
+/** The line that closes one part's output. */
+export function partLine(label: string, code: number): string {
+  return `::part ${label} ${code}`;
+}
+
+/** Each part of a split job's output, by its marker lines; a part the output never closed failed (`code` 1, its lines the rest). */
+export function splitParts(out: string, parts: readonly string[], exitCode: number | null): { label: string; code: number; out: string }[] {
+  const found = new Map<string, { code: number; out: string }>();
+  let pending: string[] = [];
+  for (const line of out.split("\n")) {
+    const marker = PART_MARKER.exec(line);
+    if (marker && parts.includes(marker[1]!)) {
+      found.set(marker[1]!, { code: Number(marker[2]), out: pending.join("\n") });
+      pending = [];
+    } else pending.push(line);
+  }
+  const rest = pending.join("\n");
+  return parts.map((label) => {
+    const part = found.get(label);
+    if (part) return { label, ...part };
+    return { label, code: exitCode === 0 ? 1 : (exitCode ?? 1), out: `${rest}\n${label}: the job ended before this check reported` };
+  });
+}
+
+/** Every label the jobs report, parts included, in order. */
+export function jobLabels(jobs: readonly BuildJob[] = BUILD_JOBS): string[] {
+  return jobs.flatMap((job) => job.parts ?? [job.label]);
+}
+
+/** The job's command line as the read record stores it: a change to it makes the record stale. */
+export function commandLine(job: BuildJob): string {
+  const env = Object.entries(job.env ?? {}).map(([name, value]) => `${name}=${value} `).join("");
+  return `${env}${job.command} ${job.args.join(" ")}`.trim();
+}
+
+const tsx = (script: string, ...args: string[]): Pick<BuildJob, "command" | "args"> => ({ command: "tsx", args: [script, ...args] });
+const cached = (entry: string, more: Omit<Extract<JobCache, { entry: string }>, "entry"> = {}): JobCache => ({ entry, ...more });
+
+export const BUILD_JOBS: readonly BuildJob[] = [
+  // Four test shards, packed by recorded file times (7.4-7.9 GB; about 80 s, the whole build about 100, where three shards or six
+  // are no faster): the heavy lock keeps scoped checks out while the build runs.
+  // BUILD_SKIP_TEST=1 drops the test job (npm run verify -- --fast).
+  { label: "test", command: "npm", args: ["test", "--silent"], env: { TEST_REPORT: "raw" }, cache: { own: "npm test's result cache" } },
+  { label: "tsc vitepress", command: "vue-tsc", args: ["-p", "docs/grammar/.vitepress"], cache: { own: "its build info" } },
+  { label: "tsc runner-ui", command: "tsc", args: ["-p", "scripts/runner-ui"], cache: cached("scripts/runner-ui/tsconfig.json", { caches: ["tmp/cache/tsc-runner-ui.tsbuildinfo"] }) },
+  { label: "lint md balance", command: "node", args: ["scripts/lint-md-balance.mjs"], cache: cached("scripts/lint-md-balance.mjs") },
+  { label: "lint sidebar", ...tsx("scripts/lint-sidebar-pages.ts"), cache: cached("scripts/lint-sidebar-pages.ts") },
+  { label: "lint forward links", ...tsx("scripts/lint-forward-links.ts"), cache: cached("scripts/lint-forward-links.ts") },
+  { label: "lint anchors", ...tsx("scripts/lint-anchors.ts"), cache: cached("scripts/lint-anchors.ts") },
+  // It runs git, for the branches and files its rules compare against.
+  { label: "lint meta docs", ...tsx("scripts/lint-meta-docs.ts"), cache: cached("scripts/lint-meta-docs.ts", { always: "it reads git" }) },
+  // One TypeScript program for both type-checker lints (scripts/lint-typed.ts); each reports under its own label.
+  { label: "lint typed", ...tsx("scripts/lint-typed.ts"), parts: ["lint fallbacks", "lint unused results"], cache: cached("scripts/lint-typed.ts") },
+  { label: "lint test hooks", ...tsx("scripts/lint-test-hooks.ts"), cache: cached("scripts/lint-test-hooks.ts") },
+  { label: "lint test children", ...tsx("scripts/lint-test-children.ts"), cache: cached("scripts/lint-test-children.ts") },
+  { label: "lint test git", ...tsx("scripts/lint-test-git.ts"), cache: cached("scripts/lint-test-git.ts") },
+  { label: "lint cli entries", ...tsx("scripts/lint-cli-entries.ts"), cache: cached("scripts/lint-cli-entries.ts") },
+  { label: "lint prose style", ...tsx("scripts/lint-prose-style.ts"), cache: cached("scripts/lint-prose-style.ts") },
+  { label: "lint agent summaries", ...tsx("scripts/lint-agent-summaries.ts"), cache: cached("scripts/lint-agent-summaries.ts") },
+  { label: "lint cheat sheets", ...tsx("scripts/lint-cheat-sheets.ts"), cache: cached("scripts/lint-cheat-sheets.ts") },
+  { label: "lint claritish editor", ...tsx("scripts/lint-claritish-editor.ts"), cache: cached("scripts/lint-claritish-editor.ts") },
+  { label: "lint claritish keywords", ...tsx("scripts/lint-claritish-keywords.ts"), cache: cached("scripts/lint-claritish-keywords.ts") },
+  { label: "lint json format", ...tsx("scripts/format-json.ts", "--check"), cache: cached("scripts/format-json.ts") },
+  { label: "realizer tables", ...tsx("scripts/realizer-tables.ts", "--check"), cache: cached("scripts/realizer-tables.ts") },
+  { label: "lint game", ...tsx("scripts/lint-game.ts"), cache: cached("scripts/lint-game.ts") },
+  { label: "cheat sheet blocks", ...tsx("scripts/cheat-sheet-blocks.ts"), cache: cached("scripts/cheat-sheet-blocks.ts") },
+  { label: "page readers", ...tsx("scripts/page-readers.ts"), cache: cached("scripts/page-readers.ts") },
+  { label: "agent rules", ...tsx("scripts/agent-rules.ts"), cache: cached("scripts/agent-rules.ts") },
+  // The grammar rows' witnesses and cites, their generated blocks on the pages (check mode: fails when stale), and the
+  // judged pages' absolutes (fails on a sentence with no verdict); first, the agent rulings ledger (fails on a
+  // malformed line or an unknown target).
+  { label: "grammar rows", ...tsx("scripts/grammar-rows.ts", "--rulings", "--check", "--render", "--prose"), cache: cached("scripts/grammar-rows.ts") },
+  // The generated blocks of unassigned-reserved.md from the reservation rows (check mode: fails when stale).
+  { label: "unassigned rows", ...tsx("scripts/unassigned-rows.ts", "--check"), cache: cached("scripts/unassigned-rows.ts") },
+  { label: "lint ageben", ...tsx("scripts/lint-ageben-docs.ts"), cache: cached("scripts/lint-ageben-docs.ts", { caches: ["tmp/cache/lint-ageben-pages.json"] }) },
+  { label: "eslint", command: "eslint", args: ["--cache", "--cache-location", tmpRel("cache", "eslint"), "docs/grammar/.vitepress/components"], cache: { own: "eslint --cache" } },
+  // VitePress builds dist/grammar/, then the publish extras; .venv/bin/python packages the flashcard decks from the pack
+  // JSON Node has just written, so it reads only its script and the genanki pin besides.
+  {
+    label: "docs:publish",
+    command: "npm",
+    args: ["run", "-s", "docs:publish"],
+    cache: cached("scripts/publish-docs-extras.mjs", { outputs: ["dist/grammar/"], spawns: { ".venv/bin/python": ["scripts/flashcards-package.py", "requirements-publish.txt"] } }),
+  },
+  // .venv/bin/python packages the decks and runs the Anki import check: its scripts and the anki and genanki pins.
+  {
+    label: "flashcards",
+    command: "npm",
+    args: ["run", "-s", "flashcards"],
+    cache: cached("scripts/flashcards.ts", {
+      outputs: ["tmp/out/flashcards/"],
+      spawns: { ".venv/bin/python": ["scripts/flashcards-package.py", "scripts/flashcards-check.py", "requirements.txt", "requirements-publish.txt"] },
+    }),
+  },
+];

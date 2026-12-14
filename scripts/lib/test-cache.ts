@@ -144,21 +144,50 @@ export type KeyInputs = {
   outside?: (path: string) => string | undefined;
 };
 
-/** The key part every test shares: the key's recipe, Node's version and {@link SHARED_INPUTS}. */
-function sharedPart(inputs: KeyInputs, hashOf: (path: string) => string): string {
-  return [`version ${CACHE_VERSION}`, `node ${inputs.node}`, ...SHARED_INPUTS.map((path) => `shared ${path} ${hashOf(path)}`)].join("\n");
+/** The key part every unit shares: the key's recipe, Node's version and the `shared` files. */
+function sharedPart(node: string, shared: readonly string[], hashOf: (path: string) => string): string {
+  return [`version ${CACHE_VERSION}`, `node ${node}`, ...shared.map((path) => `shared ${path} ${hashOf(path)}`)].join("\n");
 }
 
+/** One thing a key is made for: a test file, or a build job (scripts/lib/build-job-cache.ts). */
+export type KeyUnit = {
+  name: string;
+  /** The files whose import closure the key hashes. */
+  entries: readonly string[];
+  /** Why the unit has no key even when the scan sees all of its closure (no record of its reads, a stale one), if it has none. */
+  reason?: string;
+  /**
+   * The files it reads that it does not import. A path ending in `/` is a directory it listed: it stands for every file
+   * under it, or with {@link UnitKeyInputs.listing} `names`, for the names in it alone.
+   */
+  reads: readonly string[];
+  /** Directories it read whole, as a glob or a recursive copy does: each stands for every file under it. */
+  trees?: readonly string[];
+  /** More lines for the key, such as a job's command line. */
+  extra?: readonly string[];
+};
+
+/** What {@link unitKeys} reads: the tree, each module's scan, Node's version, and the files every unit depends on. */
+export type UnitKeyInputs = Pick<KeyInputs, "tree" | "scan" | "node" | "outside"> & {
+  shared: readonly string[];
+  /**
+   * What a listed directory in `reads` stands for: `tree` (the default), every file under it; `names`, the names in it,
+   * for a unit whose record logs each file it reads, and whose whole-tree reads are its `trees`.
+   */
+  listing?: "tree" | "names";
+};
+
 /**
- * Each test file's key, or why it has none. `graph` is filled with the scan of every module the files reach, and so
- * gives the import graph back to the caller.
+ * Each unit's key, or why it has none: its import closure, its reads and its extra lines, over the shared part. A unit
+ * has no key when the scan is blind to part of its closure, or when it states a reason. `graph` is filled with the
+ * scan of every module the units reach.
  */
-export function fileKeys(tests: readonly string[], inputs: KeyInputs, graph = new Map<string, GraphNode>()): Map<string, FileKey> {
+export function unitKeys(units: readonly KeyUnit[], inputs: UnitKeyInputs, graph = new Map<string, GraphNode>()): Map<string, FileKey> {
   const { tree } = inputs;
   const hashOf = (path: string): string => tree.get(path) ?? inputs.outside?.(path) ?? ABSENT;
   const exists = (path: string): boolean => tree.has(path) || inputs.outside?.(path) !== undefined;
-  for (const [file, node] of scanGraph(tests, inputs.scan, exists)) graph.set(file, node);
-  const shared = sharedPart(inputs, hashOf);
+  for (const [file, node] of scanGraph(units.flatMap((unit) => unit.entries), inputs.scan, exists)) graph.set(file, node);
+  const shared = sharedPart(inputs.node, inputs.shared, hashOf);
   const paths = [...tree.keys()].sort();
   const dirs = new Map<string, string>();
   // A listed directory stands for every file under it; `./` is the checkout's root.
@@ -172,10 +201,30 @@ export function fileKeys(tests: readonly string[], inputs: KeyInputs, graph = ne
     return hash;
   };
 
+  let children: Map<string, Set<string>> | undefined;
+  // A listing's names: each file and folder directly in it that holds a file of the tree.
+  const namesHash = (dir: string): string => {
+    if (!children) {
+      children = new Map();
+      for (const path of paths) {
+        const parts = path.split("/");
+        for (let depth = 0; depth < parts.length; depth++) {
+          const parent = depth === 0 ? "./" : `${parts.slice(0, depth).join("/")}/`;
+          const name = depth === parts.length - 1 ? parts[depth]! : `${parts[depth]}/`;
+          let set = children.get(parent);
+          if (!set) children.set(parent, (set = new Set()));
+          set.add(name);
+        }
+      }
+    }
+    return sha([...(children.get(dir) ?? [])].sort().join("\n"));
+  };
+  const listingHash = inputs.listing === "names" ? namesHash : dirHash;
+
   const keys = new Map<string, FileKey>();
-  for (const test of tests) {
+  for (const unit of units) {
     const closure = new Set<string>();
-    const queue = [test];
+    const queue = [...unit.entries];
     let blind: string | undefined;
     for (let file = queue.pop(); file !== undefined && blind === undefined; file = queue.pop()) {
       if (closure.has(file)) continue;
@@ -184,16 +233,35 @@ export function fileKeys(tests: readonly string[], inputs: KeyInputs, graph = ne
       if (node.blind.length) blind = `${file} holds ${node.blind[0]}`;
       queue.push(...node.imports);
     }
-    const record = inputs.reads[test];
-    if (blind !== undefined) keys.set(test, { reason: `the import scan cannot see all it loads: ${blind}` });
-    else if (!record?.tracked) keys.set(test, { reason: "no record of the files it reads: npm run test-doc-reads -- --write FILE" });
-    else if (record.hash !== sourceHash(inputs.source(test))) keys.set(test, { reason: "its record of the files it reads is older than it: npm run test-doc-reads -- --write FILE" });
+    if (blind !== undefined) keys.set(unit.name, { reason: `the import scan cannot see all it loads: ${blind}` });
+    else if (unit.reason !== undefined) keys.set(unit.name, { reason: unit.reason });
     else {
-      const lines = [shared, ...[...closure].sort().map((path) => `import ${path} ${hashOf(path)}`), ...record.reads.map((path) => `read ${path} ${path.endsWith("/") ? dirHash(path) : hashOf(path)}`)];
-      keys.set(test, { key: sha(lines.join("\n")) });
+      const lines = [
+        shared,
+        ...[...closure].sort().map((path) => `import ${path} ${hashOf(path)}`),
+        ...unit.reads.map((path) => `read ${path} ${path.endsWith("/") ? listingHash(path) : hashOf(path)}`),
+        ...(unit.trees ?? []).map((path) => `tree ${path} ${path.endsWith("/") ? dirHash(path) : hashOf(path)}`),
+        ...(unit.extra ?? []),
+      ];
+      keys.set(unit.name, { key: sha(lines.join("\n")) });
     }
   }
   return keys;
+}
+
+/**
+ * Each test file's key, or why it has none ({@link unitKeys} over {@link SHARED_INPUTS}). `graph` is filled with the
+ * scan of every module the files reach, and so gives the import graph back to the caller.
+ */
+export function fileKeys(tests: readonly string[], inputs: KeyInputs, graph = new Map<string, GraphNode>()): Map<string, FileKey> {
+  const units = tests.map((test): KeyUnit => {
+    const record = inputs.reads[test];
+    if (!record?.tracked) return { name: test, entries: [test], reads: [], reason: "no record of the files it reads: npm run test-doc-reads -- --write FILE" };
+    if (record.hash !== sourceHash(inputs.source(test))) return { name: test, entries: [test], reads: [], reason: "its record of the files it reads is older than it: npm run test-doc-reads -- --write FILE" };
+    return { name: test, entries: [test], reads: record.reads };
+  });
+  const { tree, scan, node, outside } = inputs;
+  return unitKeys(units, { tree, scan, node, ...(outside ? { outside } : {}), shared: SHARED_INPUTS }, graph);
 }
 
 // ── The stored results ──

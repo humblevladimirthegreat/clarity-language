@@ -853,6 +853,42 @@
     ],
     "tracked": true
   },
+  "scripts/lib/build-job-cache.test.ts": {
+    "hash": "17f5feff6b96",
+    "reads": [
+      "package.json",
+      "scripts/agent-rules.ts",
+      "scripts/cheat-sheet-blocks.ts",
+      "scripts/flashcards.ts",
+      "scripts/format-json.ts",
+      "scripts/grammar-rows.ts",
+      "scripts/lib/build-job-reads.json",
+      "scripts/lint-ageben-docs.ts",
+      "scripts/lint-agent-summaries.ts",
+      "scripts/lint-anchors.ts",
+      "scripts/lint-cheat-sheets.ts",
+      "scripts/lint-claritish-editor.ts",
+      "scripts/lint-claritish-keywords.ts",
+      "scripts/lint-cli-entries.ts",
+      "scripts/lint-forward-links.ts",
+      "scripts/lint-game.ts",
+      "scripts/lint-md-balance.mjs",
+      "scripts/lint-meta-docs.ts",
+      "scripts/lint-prose-style.ts",
+      "scripts/lint-sidebar-pages.ts",
+      "scripts/lint-test-children.ts",
+      "scripts/lint-test-git.ts",
+      "scripts/lint-test-hooks.ts",
+      "scripts/lint-typed.ts",
+      "scripts/page-readers.ts",
+      "scripts/publish-docs-extras.mjs",
+      "scripts/realizer-tables.ts",
+      "scripts/runner-ui/tsconfig.json",
+      "scripts/unassigned-rows.ts",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/build-output.test.ts": {
     "hash": "8f394a29042f",
     "reads": [
@@ -1432,7 +1468,7 @@
     "tracked": true
   },
   "scripts/lib/page-cache.test.ts": {
-    "hash": "8018739a973f",
+    "hash": "5b5b889b7ea3",
     "reads": [
       "tsconfig.json"
     ],
@@ -2577,7 +2613,7 @@
     "tracked": true
   },
   "scripts/lib/verify.test.ts": {
-    "hash": "ee7aa2608a22",
+    "hash": "6373c7aeb12a",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -2636,6 +2672,14 @@
   "scripts/lint-prose-style.test.ts": {
     "hash": "0ec29432fe17",
     "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lint-typed.test.ts": {
+    "hash": "0b94bea2d00f",
+    "reads": [
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -2871,7 +2915,7 @@
     "tracked": true
   },
   "scripts/verify.test.ts": {
-    "hash": "1ab226b29942",
+    "hash": "85be20cb69a2",
     "reads": [
       "package.json",
       "tsconfig.json"
