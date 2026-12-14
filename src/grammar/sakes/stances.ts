@@ -90,7 +90,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "The ending is the time horizon: whether the act serves the sake over time or right away." },
-        { anchor: "for-a-sake.md#which-ending-table", quote: "After `o`, it's the lasting horizon again (`thawethol`), since `tha` and `tho` share the time horizon endings." },
+        { anchor: "for-a-sake.md#which-ending-table", quote: "After `o`, it's the lasting end again (`thawethol`), since `tha`, `tho` and `thu` share one scale." },
       ],
       accept: ["zuwen vezuyol thawethol."],
       reject: [],

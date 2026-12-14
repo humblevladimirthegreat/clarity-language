@@ -106,7 +106,7 @@ One root, `uremel` *relief*, gives two labels that differ in the last letter: `g
 ### A feeling word {#feeling-word}
 <!-- Agent summary: feeling word = sake word (sake root + `tha` met / `thu` unmet + ending) + urge vowel + last `-m`; alone on `/th/` = whole sentence about you. `thudathum` + `u` + `-m` = `thudathumum`. Contrast: `thudathum.` (a need of mine is unmet) vs `thudathumum.` (… and I want to get away). The sake word's ending sits mid-word and keeps its meaning; last ending = how long the feeling lasts, `-m` *lingering* (stays a while, then passes). Can't tell which need → `uda`; naming it changes nothing else (`thunathumum`). In a command it still says how the speaker feels; the command asks only for the act (`yol vowurol thudathumum.`). Four-ways table: body → label → feeling word with `uda` → named sake; stop where what you can tell stops. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #feeling-word | rows b095fcfc3cda | prose f851afe15ecd | first stamp by agent 2026-12-12
+stamp: #feeling-word | rows b095fcfc3cda | prose f7068531fa08 | confirmed by agent 2026-12-14, prose changed
 rows: 1 (src/grammar/feelings/core.ts)
 form emotion | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.emotion | word | allowed
@@ -126,7 +126,7 @@ A **feeling word** says the two things a label leaves out: what you need, and wh
 >
 > "Something is off, and I want to get away."
 
-To build it, start from the plain sake word `thudathum` (a need of yours is unmet, and the harm can be softened), add `u` (the urge to get away), and end with `-m`: `thudathumum`. Said alone, the plain sake word stops at the need:
+To build it, start from the plain sake word `thudathum` (a need of yours is unmet, and the harm can be changed), add `u` (the urge to get away), and end with `-m`: `thudathumum`. Said alone, the plain sake word stops at the need:
 
 > `thudathum.`
 >
@@ -134,7 +134,7 @@ To build it, start from the plain sake word `thudathum` (a need of yours is unme
 >
 > "Something is off for me."
 
-The sake word's own ending now sits mid-word and keeps its meaning: the `-m` of `thudathum` still says the harm can be softened. The last ending says how long the feeling itself lasts. `-m` says it is *lingering*: it stays a while, then passes. That's the most common case, which is why every feeling word on this page ends in it.
+The sake word's own ending now sits mid-word and keeps its meaning: the `-m` of `thudathum` still says the harm can be changed. The last ending says how long the feeling itself lasts. `-m` says it is *lingering*: it stays a while, then passes. That's the most common case, which is why every feeling word on this page ends in it.
 
 In a command, a feeling word still says how you feel. The command asks the listener for the act, here to walk, and doesn't ask them to feel uneasy too:
 
@@ -162,7 +162,7 @@ You now have four ways to say how you feel, and each says more than the one befo
 | which need it is | `thunathumum` | *my say was taken, and I want to get away* |
 
 ### The four urges {#urges}
-<!-- Agent summary: urge vowel = vowel of a one-vowel hook, read as a movement: `a` STAYING (*in*: stay in it), `e` AIMED (*at*: act on a target), `o` GIVING (*for*: do something for someone), `u` AWAY (*from*: move off). Groups: `a` keeps you where you are; `e` `o` `u` move you relative to someone or something. Contrasts: `thawethamam.` / `thawethamem.`; `thewathumom.` / `thewathumum.` The urge is a pull you may or may not follow; the sake names what to ask for. No urge is correct; *Belongs when* lists fits. Two pulls mix → name the stronger. Unsure: `uda` for the sake, `a` when nothing pulls you to move. -->
+<!-- Agent summary: urge vowel = vowel of a one-vowel hook, read as a movement: `a` STAYING (*in*: stay in it), `e` AIMED (*at*: act on a target), `o` GIVING (*for*: do something for someone), `u` AWAY (*from*: move off). Directed column: `a` no, keeps you where you are; `e` `o` `u` yes, move you relative to someone or something (the landmark, #urge-landmark). Contrasts: `thawethamam.` / `thawethamem.`; `thewathumom.` / `thewathumum.` The urge is a pull you may or may not follow; the sake names what to ask for. No urge is correct; *Belongs when* lists fits. Two pulls mix → name the stronger. Unsure: `uda` for the sake, `a` when nothing pulls you to move. -->
 
 The urge vowel says how the feeling moves you: to stay in it, to act on someone, to do something for someone, or to move off. It is the vowel of a one-vowel [hook](hooks.md#extra-noun), the small word used where English uses a preposition (*in*, *at*, *for*, or *from*), and on a feeling word it is read as that movement.
 
@@ -172,14 +172,14 @@ The urge vowel says how the feeling moves you: to stay in it, to act on someone,
 >
 > "I feel connected, and I want to stay in it."
 
-| Ageben | Use | English | Belongs when | Cue |
-|--------|-----|---------|--------------|-----|
-| `a` | STAYING | *stay in it*: savor it, sit with it, no pull to move | it is a good moment, or a loss that needs time | `a` ≈ `al` *in*: you stay in the feeling |
-| `e` | AIMED | *act on a target*: confront, thank, press for | something can be said or done to someone | `e` ≈ `el` *at*: the feeling lands at someone |
-| `o` | GIVING | *do something for someone*: give back, make amends | you were helped, or you caused a cost | `o` ≈ `ol` *for*: you do it for them |
-| `u` | AWAY | *move off*: avoid, leave, hide | the danger is real, or you need room | `u` ≈ `ul` *from*: you move away from it |
+| Ageben | Use | Directed | English | Belongs when | Cue |
+|--------|-----|----------|---------|--------------|-----|
+| `a` | STAYING | no | *stay in it*: savor it, sit with it, no pull to move | it is a good moment, or a loss that needs time | `a` ≈ `al` *in*: you stay in the feeling |
+| `e` | AIMED | yes | *act on a target*: confront, thank, press for | something can be said or done to someone | `e` ≈ `el` *at*: the feeling lands at someone |
+| `o` | GIVING | yes | *do something for someone*: give back, make amends | you were helped, or you caused a cost | `o` ≈ `ol` *for*: you do it for them |
+| `u` | AWAY | yes | *move off*: avoid, leave, hide | the danger is real, or you need room | `u` ≈ `ul` *from*: you move away from it |
 
-The four fall into two groups. `a`, like *in*, keeps you where you are, in the feeling. The other three move you in relation to someone or something: `e` at them, `o` for them, and `u` away from them. To pick the vowel, first ask whether the feeling pulls you to move at all, and if it does, which way.
+The four fall into two groups, shown in the **Directed** column. `a`, like *in*, keeps you where you are, in the feeling. The other three are **directed**: they move you in relation to someone or something, `e` at them, `o` for them, and `u` away from them. To pick the vowel, first ask whether the feeling pulls you to move at all, and if it does, which way.
 
 The same sake can come with different urges. `thawethamam` above had `a`, the urge to stay in the connected feeling. With `e`, you want to act at someone:
 
@@ -210,9 +210,9 @@ No urge is the correct one to have. Each has situations where it belongs, and **
 With the last ending left at `-m`, building a feeling word takes four choices: the sake, met or unmet, the sake word's ending, and the urge. Two of them have a ready answer when you're unsure: `uda` for the sake, and `a` when nothing pulls you to move.
 
 ### Who the urge points at {#urge-landmark}
-<!-- Agent summary: landmark of `e` / `o` / `u` = `bl-` word right after the feeling word: who you want to take it up with / make it up to / get away from. `a` takes none: staying points at no one. No `bl-` → someone unnamed (`thunathumem.`). Contrast: `thewathumom blalazun.` (make it right with Alazun) vs `thewathumum blalazun.` (get away from Alazun). Near miss: on a plain sake word `bl-` = whose sake (`thawetham blalazun.` = the act met Alazun's sake); after `e` `o` `u` the sake is yours and `bl-` is the landmark (`thawethamem blalazun.` = I want to thank Alazun); after `a` (no landmark) `bl-` keeps the plain reading, whose stake it is (taught later, on feelings about others). -->
+<!-- Agent summary: a directed urge (the Directed column of #urges: `e` / `o` / `u`) has a landmark = `bl-` word right after the feeling word: who you want to take it up with / make it up to / get away from. `a` takes none: staying points at no one. No `bl-` → someone unnamed (`thunathumem.`). Contrast: `thewathumom blalazun.` (make it right with Alazun) vs `thewathumum blalazun.` (get away from Alazun). Near miss: on a plain sake word `bl-` = whose sake (`thawetham blalazun.` = the act met Alazun's sake); after a directed urge (`e` `o` `u`) the sake is yours and `bl-` is the landmark (`thawethamem blalazun.` = I want to thank Alazun); after `a` (not directed, no landmark) `bl-` keeps the plain reading, whose stake it is (taught later, on feelings about others). -->
 
-Three of the urges move you relative to someone or something: `e` at them, `o` for them, `u` away from them. That person or thing is the urge's **landmark**, and you name it in a `bl-` word right after the feeling word. That lets you say who you want to talk to, make it up to, or get away from. `a` has no landmark, because staying in a feeling points at no one.
+The three directed urges in the [urge table](#urges) move you relative to someone or something: `e` at them, `o` for them, `u` away from them. That person or thing is the urge's **landmark**, and you name it in a `bl-` word right after the feeling word. That lets you say who you want to talk to, make it up to, or get away from. `a` has no landmark, because staying in a feeling points at no one.
 
 > `thunathumem blalazun.`
 >
@@ -236,10 +236,10 @@ Keep the landmark and change the urge to `u`, and Alazun becomes the one you wan
 
 With no `bl-` word, the urge points at someone unnamed: `thunathumem.` is *my say was taken, and I want to take it up with someone*.
 
-**Compare with:** on a plain sake word, a `bl-` word names whose sake it is, so `thawetham blalazun.` says the act met Alazun's sake ([thanks and sorry](thanks-and-sorry.md#saying-sorry), where a `bl-` word after an unmet word names whose sake you harmed). After `e`, `o`, or `u` the sake is yours and the `bl-` word is the landmark: `thawethamem blalazun.` is *I feel connected, and I want to thank Alazun*. After `a`, which has no landmark, a `bl-` word keeps that plain reading: it names whose stake the feeling is about. That use comes later, with feelings about other people.
+**Compare with:** on a plain sake word, a `bl-` word names whose sake it is, so `thawetham blalazun.` says the act met Alazun's sake ([thanks and sorry](thanks-and-sorry.md#saying-sorry), where a `bl-` word after an unmet word names whose sake you harmed). After a directed urge, `e`, `o`, or `u`, the sake is yours and the `bl-` word is the landmark: `thawethamem blalazun.` is *I feel connected, and I want to thank Alazun*. After `a`, which has no landmark, a `bl-` word keeps that plain reading: it names whose stake the feeling is about. That use comes later, with feelings about other people.
 
 ### A feeling about a thing {#feeling-about-a-thing}
-<!-- Agent summary: feeling word goes on a noun as a plain sake word does; the noun is what the feeling is about. Your own thing: feeling word on `/ɡ/` after it (`zobewom guwathamam.`); a `/ɡ/` sake word also says the noun is yours. Not yours: feeling word on `/w/` right before `goyom` *as stimulus* (`zonal wawethumem goyom blalazun.`). Contrast `zonal gawethumem blalazun.` (my memo) vs `zonal wawethumem goyom blalazun.` (a memo you only react to). Never `/ɡ/` for a thing that is not yours. Landmark `bl-` last, after `goyom`; no `bl-` → `e` `o` `u` point at the noun (`zonal wawethumum goyom.`). -->
+<!-- Agent summary: feeling word goes on a noun as a plain sake word does; the noun is what the feeling is about. Your own thing: feeling word on `/ɡ/` after it (`zobewom guwathamam.`); a `/ɡ/` sake word also says the noun is yours. Not yours: feeling word on `/w/` right before `goyom` *as stimulus* (`zonal wawethumem goyom blalazun.`). Contrast `zonal gawethumem blalazun.` (my memo) vs `zonal wawethumem goyom blalazun.` (a memo you only react to). Never `/ɡ/` for a thing that is not yours. Landmark `bl-` last, after `goyom`; no `bl-` → a directed urge (`e` `o` `u`) points at the noun (`zonal wawethumum goyom.`). -->
 
 A feeling word is still a sake word, so it goes on a noun the way a plain sake word does, and the noun is then what the feeling is about. Where you put it depends on whose the thing is. For something of yours, put the feeling word on `/ɡ/` after the noun, where it also says the thing is yours, with no separate word for *my* ([personal possession](sakes.md#personal-possession)). For a thing that isn't yours, put it on `/w/` right before `goyom`, *as stimulus*: the thing you react to, rather than something you keep.
 
@@ -265,7 +265,7 @@ Put the same feeling word on `/ɡ/`, and the memo becomes yours:
 
 So when the thing is someone else's or no one's, like a coworker's memo or the weather, keep the feeling word off `/ɡ/`.
 
-The landmark still comes last, after `goyom`. With no `bl-` word, `e`, `o`, or `u` points at the noun itself: `zonal wawethumum goyom.` is *the memo costs me connection, and I want to get away from it*.
+The landmark still comes last, after `goyom`. With no `bl-` word, a [directed](#urges) urge, `e`, `o`, or `u`, points at the noun itself: `zonal wawethumum goyom.` is *the memo costs me connection, and I want to get away from it*.
 
 ### Feeling with no object {#feeling-no-object}
 <!-- Agent summary: feeling word alone on `/th/`, no noun or event beside it = whole sentence; the feeling is about nothing you can point to (`thawethumum.`); add the noun or event once you find it. Cause ≠ object: *because* (`thahum` + `bl-` cause) names what set it off (`thudathumum thahum blerulal.`); a feeling about the rain = `zerulal wudathumum goyom.` Feeling word on a clause → about the clause's event (`zalazun vowurol thawethamam.`; English *moved that …*, *glad that …*). Near miss: feeling word on a `vuzuvem` clause = about the noun being there (`zalazun vuzuvem thudathumum.` ≠ *Alazun feels that something is off*). -->
