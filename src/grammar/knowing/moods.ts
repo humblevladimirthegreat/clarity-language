@@ -21,7 +21,7 @@ export const grammar = {
       cite: [
         {
           anchor: "universality.md#mood-on-one-adjective",
-          quote: "When one applies only to a single `/ɡ/` adjective, put the same word on `/w/` right before that adjective instead, and it covers that adjective, not the rest of the sentence.",
+          quote: "When one applies only to a single `/ɡ/` adjective, put it on `/w/` right before that adjective, as you do with the [*already* / *still* words](/already-still-yet#stage-of-change): its [reach](/word-reach#reach-sizes) shrinks from the clause to that one adjective.",
         },
         { anchor: "universality.md#mood-on-one-adjective", quote: "The first five rows are the other channels: PATTERN, CLUES, DEDUCED, REPORTED and INTUITION." },
         { anchor: "review-advanced.md#advanced-pick-one", quote: "On `/w/` right before the adjective, MEMORY covers only *sleepy*; **`thevum`** on `/th/` covers the whole sentence: *I remember sleepy Azozon sleeping*." },

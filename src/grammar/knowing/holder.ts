@@ -357,7 +357,7 @@ export const grammar = {
       rules: [{ head: "holds(view(H, although(Cond, Out)))", body: ["on(Id)"], kind: "holds", trace: "Id" }],
       cite: {
         anchor: "holder.md#what-the-holder-covers",
-        quote: "a holder right before the [*although* hinge](/dependents#hinges) `thezem` gives the holder only the hinge's expectation",
+        quote: "a holder right before it gives the holder only the hinge's expectation",
       },
     },
     { over: "holder", under: "mirative", rules: "noRow", cite: { anchor: "holder.md#what-the-holder-covers" } },
@@ -450,7 +450,7 @@ export const grammar = {
       { anchor: "holder.md#naming-a-holder", quote: "A holder has no root of its own to remember", why: "a learning remark; no form is ruled out" },
       { anchor: "holder.md#naming-a-holder", quote: "This is the only way to name a holder, so you can never report someone's view without saying how you know it.", why: "a design remark; the form rule is `holderHost`'s" },
       { anchor: "holder.md#naming-a-holder", quote: "and `-r` when you could only gesture at it", why: "a reading of the grade, not a rule on forms" },
-      { anchor: "holder.md#naming-a-holder", quote: "which your later claims keep when they have no channel of their own", why: "describes carry forward, which the family's `carries` states" },
+      { anchor: "holder.md#naming-a-holder", quote: "your later statements with no channel of their own keep it, and a question skips it", why: "describes carry forward, which the family's `carries` states" },
       { anchor: "holder.md#naming-a-holder", quote: "Every holder so far was a name on `-n`.", why: "a remark on the examples so far" },
       { anchor: "holder.md#what-the-holder-covers", quote: "works the same way: the holder makes it someone else's feeling", why: "*no* names a feeling kind; a reading claim" },
       { anchor: "holder.md#what-the-holder-covers", quote: "A standalone stance join such as `thul` *no judgment* goes to the holder too", why: "*no* is the gloss of `thul`; a reading claim" },
@@ -467,7 +467,7 @@ export const grammar = {
     pending: [
       {
         anchor: "holder.md#naming-a-holder",
-        quote: "A holder on MAY carries too, but the MAY itself covers only its own sentence.",
+        quote: "A holder on MAY carries too, but MAY itself is part of the claim, so it covers only its own sentence.",
         why: "no field states it: the family's `carries` has no field for a seam host whose own frame stops at its sentence while the holder it hosts carries",
       },
       {
@@ -477,8 +477,13 @@ export const grammar = {
       },
       {
         anchor: "holder.md#what-the-holder-covers",
-        quote: "a holder right before the [*although* hinge](/dependents#hinges) `thezem` gives the holder only the hinge's expectation",
+        quote: "a holder right before it gives the holder only the hinge's expectation",
         why: "the `holder` × `hinge.although` pair exception states its rules, but a pair exception runs no witness (translate-although.test.ts checks the row)",
+      },
+      {
+        anchor: "holder.md#what-the-holder-covers",
+        quote: "A holder on such a word owns only that expectation, and the event stays your claim.",
+        why: "no field states it: each instance has its own row (the `holder` × `hinge.although` pair exception, the contrary family's held template), and no field names the expectation words as one kind",
       },
     ],
   },

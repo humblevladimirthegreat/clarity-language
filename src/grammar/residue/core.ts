@@ -186,7 +186,7 @@ export const grammar = {
       // The supposition carries to later claims with no channel (carry.ts), and a NOTIONAL question asks inside it.
       carries: {
         slot: "supposition",
-        cite: { anchor: "notional.md#notional-as-if-framing", quote: "your later claims with no channel keep it" },
+        cite: { anchor: "notional.md#notional-as-if-framing", quote: "your later claims with no channel stay in the imagined scene, and a question enters the scene when it repeats `theyum`" },
       },
       // A `/th/` word, so a short reply drops it (read-reply.ts `carries`).
       inShortReply: "dropped",
@@ -205,12 +205,7 @@ export const grammar = {
       { anchor: "residue-and-former.md#former-climate", quote: "`hual` describes the pattern as it stands now", why: "*always* is the gloss of `hual`; a reading claim" },
       {
         anchor: "residue-and-former.md#former-climate",
-        quote: "Use `/w/` only when the word applies to the one `/ɡ/` adjective right after it.",
-        why: "the `/w/` placement rule is clause.md#adjective-detail-w's: `zalazun waram vudurul.` fails with it",
-      },
-      {
-        anchor: "residue-and-former.md#former-climate",
-        quote: "RESIDUE is about the whole clause, so it's `haram` and never a `/w/` word before the verb",
+        quote: "Both are [mood words](/already-still-yet#stage-of-change), so `/w/` is only for the one `/ɡ/` adjective right after it",
         why: "the `/w/` placement rule is clause.md#adjective-detail-w's: `zalazun waram vudurul.` fails with it",
       },
       { anchor: "residue-and-former.md#former-climate", quote: "Both words always end in `-m`.", why: "the other endings spell other roots' words (`haral` money, `helal` empty-nest); no form is ruled out" },
@@ -230,7 +225,7 @@ export const grammar = {
       { anchor: "notional.md#notional-as-if-framing", quote: "introduce a scene that is only imagined", why: "a reading claim about English" },
       { anchor: "notional.md#notional-as-if-framing", quote: "The sentence now describes an imagined scene and makes no claim that it happens", why: "a reading claim; no form is ruled out" },
       { anchor: "notional.md#notional-as-if-framing", quote: "is no guess: the walk is only imagined", why: "a reading claim about an example" },
-      { anchor: "notional.md#notional-as-if-framing", quote: "your later claims with no channel keep it", why: "describes carry forward, which the family's `carries` states" },
+      { anchor: "notional.md#notional-as-if-framing", quote: "your later claims with no channel stay in the imagined scene, and a question enters the scene when it repeats `theyum`", why: "describes carry forward, which the family's `carries` states" },
       { anchor: "notional.md#notional-as-if-framing", quote: "is a real walk; only its manner matches the model", why: "a reading claim about likeness" },
       { anchor: "notional.md#notional-as-if-framing", quote: "makes no claim that the walk is real", why: "a reading claim" },
       { anchor: "notional.md#follow-up-endings-notional", quote: "The supposition carries, so every step after it stays supposed.", why: "describes carry forward, which the family's `carries` states" },

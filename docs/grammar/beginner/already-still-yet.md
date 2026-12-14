@@ -21,7 +21,7 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #already-still-not-yet-no-longer: 2 grammar row cites (src/grammar/)
-- #stage-of-change: 1 rejection, 24 overlay rows, 3 interpreter classes, 3 frame keys, 8 pair-table rules, 33 grammar row cites (src/grammar/)
+- #stage-of-change: 1 rejection, 24 overlay rows, 3 interpreter classes, 3 frame keys, 8 pair-table rules, 34 grammar row cites (src/grammar/)
 - #ever-never: 4 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- already-still-yet.md
@@ -32,7 +32,7 @@ Inbound links: npm run page-refs -- already-still-yet.md
 You say how far a change has come by now with four words, for *already*, *still*, *not yet*, and *no longer*. For *has ever*, you pair *already* with *sometimes*; for *has never*, you use *never* alone.
 
 ### How far a change has come {#stage-of-change}
-<!-- Agent summary: four words compare now with a change; no tense. `/h/`: `havem` *already* (the change has happened), `hawum` *still* (the state goes on), `huvum` *no longer* (the state has stopped). `/th/` stance word, like MAY: `thelom` *not yet* (the change is expected but has not come). Contrast set: `zazozon havem vowurol.`, `zazozon hawum vowurol.`, `zazozon thelom vowurol.` Ending = how settled the stage is, on the settled-to-passing scale: `-m` could change back, or you do not know (default); `-l` not expected to change back (`havel`, `hawul`, `huvul` *never again*); `-r` only for now, likely to change back soon (`haver`, `hawur`, `huvur` *paused*). On *not yet* the ending = how firmly you expect the change: `thelom` expected, or firmness unsaid; `thelol` sure to come; `thelor` may never come. MAY in front of *not yet* = not sure the change has still not come (`zalazun thomam thelom vudurul.`). Only one `/ɡ/` adjective is still / no longer so → the same word on `/w/` immediately before it, `w` in place of the word's own role letter: `wavem`, `wawum`, `welom`, `wuvum` (`zazozon dogozel wawum guzemel vayebel.` = a cat that is still sleepy; `zazozon hawum dogozel guzemel vayebel.` = still sees a sleepy cat). Cue: each root pictures the stage the change is at. The same act commanded again with `huvum` ends a standing order (`yol huvum vowurol.` after `yol vowurol hual.`). -->
+<!-- Agent summary: four words compare now with a change; no tense. `/h/`: `havem` *already* (the change has happened), `hawum` *still* (the state goes on), `huvum` *no longer* (the state has stopped). `/th/` stance word, like MAY: `thelom` *not yet* (the change is expected but has not come). Contrast set: `zazozon havem vowurol.`, `zazozon hawum vowurol.`, `zazozon thelom vowurol.` Ending = how settled the stage is, on the settled-to-passing scale: `-m` could change back, or you do not know (default); `-l` not expected to change back (`havel`, `hawul`, `huvul` *never again*); `-r` only for now, likely to change back soon (`haver`, `hawur`, `huvur` *paused*). On *not yet* the ending = how firmly you expect the change: `thelom` expected, or firmness unsaid; `thelol` sure to come; `thelor` may never come. MAY in front of *not yet* = not sure the change has still not come (`zalazun thomam thelom vudurul.`). Only one `/ɡ/` adjective is still / no longer so → the same word on `/w/` immediately before it, `w` in place of the word's own role letter; this is the general rule for mood words (how things stand, how you know): on their own letter they cover the clause, on `/w/` only the next adjective: `wavem`, `wawum`, `welom`, `wuvum` (`zazozon dogozel wawum guzemel vayebel.` = a cat that is still sleepy; `zazozon hawum dogozel guzemel vayebel.` = still sees a sleepy cat). Cue: each root pictures the stage the change is at. The same act commanded again with `huvum` ends a standing order (`yol huvum vowurol.` after `yol vowurol hual.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #stage-of-change | rows 681274f3b714 | prose c048cf71fdf6 | confirmed by agent 2026-12-14, prose changed
 rows: 15 (src/grammar/residue/phase.ts)
@@ -113,7 +113,7 @@ row overlay.elor.th | word | allowed
 row overlay.phasal.w | word | allowed | each member of overlay.phasal
   slot: w {overlay.phasal}
   reads: frame:phase | family phase | reach adjective | key overlay:phasal:w
-  also cites: already-still-yet.md#stage-of-change
+  also cites: already-still-yet.md#stage-of-change, already-still-yet.md#stage-of-change
   accept: zazozon dogozel w{member} guzemel vayebel.
 row retiredNotYet | word | closed | rejects retiredNotYet
   slot: h root elo !-n
@@ -272,6 +272,8 @@ The other three words, *already*, *not yet*, and *no longer*, work the same way.
 | `zazozon dogozel welol guzemel vayebel.` | *Azozon sees a cat that is not sleepy yet, but will be.* |
 | `zazozon dogozel welor guzemel vayebel.` | *Azozon sees a cat that is not sleepy yet, and may never be.* |
 | `zazozon dogozel wuvum guzemel vayebel.` | *Azozon sees a cat that is no longer sleepy.* |
+
+This is one case of a general rule for **mood words**, the words that say how things stand or how you know. On its own role letter a mood word covers the whole clause; on `/w/` right before one `/ɡ/` adjective, it covers only that adjective.
 
 ### Ever and never {#ever-never}
 <!-- Agent summary: *has ever* = `havem` *already* + `har` *sometimes*: the change has come, on some unnamed occasion (`zazozon havem vazuvol har.`). *Has never* = bare `hal` *never*, alone, no `havem` (`zazozon vazuvol hal.`). Without `havem`, `har` = plain *sometimes* (`zazozon vazuvol har.`). vs `huvul` *never again* (`zazozon huvul vowurol.` = walked until a change and won't again) against `hal` *never* (`zazozon vowurol hal.` = no time, before or after). -->
