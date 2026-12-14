@@ -231,6 +231,13 @@ describe("the job table and the record", () => {
     }
   });
 
+  it("lists by hand what Python reads for docs:publish, so a change to either file runs it again", () => {
+    const publish = BUILD_JOBS.find((job) => job.label === "docs:publish")!;
+    assert.ok("entry" in publish.cache && publish.cache.always === undefined);
+    assert.deepEqual(publish.cache.spawns?.[".venv/bin/python"], ["scripts/flashcards-package.py", "requirements-publish.txt"]);
+    assert.ok(records["docs:publish"]!.spawns.includes(".venv/bin/python"), "the record saw it start Python");
+  });
+
   it("names a job whose own cache is its reason for none, and records every other job", () => {
     for (const job of BUILD_JOBS) assert.ok("own" in job.cache || "entry" in job.cache, job.label);
     assert.deepEqual(Object.keys(records).sort(), BUILD_JOBS.filter((job) => "entry" in job.cache).map((job) => job.label).sort());
