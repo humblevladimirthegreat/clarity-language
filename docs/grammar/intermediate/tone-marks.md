@@ -21,6 +21,8 @@ movedFrom:
     to: emphasis-and-clefts
   - from: /tone-marks.html#tone-marks
     to: showing-your-tone
+  - from: /speech-manner.html#speech-manner
+    to: speech-manner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
@@ -334,6 +336,39 @@ The English sentence *It's a cat that Azozon sees* can be either case, so it app
 | `zazozon dogozel &vayebel.` | act contrasted | *Azozon sees the cat.* (rather than doing something else to it) |
 
 Going the other way, an Ageben sentence in an unusual order (a line fitted to a tune, say) becomes a plain English sentence. <!-- lint: moved -->`dogozel zazozon vayebel.` has the cat first, and it's still *Azozon sees a cat.*
+
+### Speech manner (*frankly* / *to be clear*) {#speech-manner}
+<!-- Agent summary: speech manner = a stance word (`/th/`) built on an ordinary root, saying in words how you are speaking: `thagebem` to be clear / to put it plainly (root *clarity*), `thavewom` frankly / honestly / to tell the truth (root *revelation*). A tone mark changes only your voice. Like any stance word it may sit anywhere in the sentence; the start is usual (`thagebem zazozon vowurol.` = `zazozon thagebem vowurol.`). `/th/` = your way of saying the claim, not the action; `/h/` on the same root = how the action itself is done: `thagebem zazozon vowurol.` = To be clear, Azozon walks vs `zazozon vowurol hagebem.` = Azozon walks clearly. -->
+
+English *frankly* and *to be clear* say in words how you are speaking. A tone mark cannot do that, because it changes only your voice. Instead, use a stance word (`/th/`, [clause](/clause#stance-th)) built on an ordinary root. A stance word says how you stand toward the whole claim, and these two say how you are putting it to the listener.
+
+<!-- cheat-sheet: talking -->
+| Ageben | English | Root |
+|--------|---------|------|
+| **`thagebem`** | *to be clear* / *to put it plainly* | clarity |
+| **`thavewom`** | *frankly* / *honestly* / *to tell the truth* | revelation |
+
+> `thagebem zazozon vowurol.`
+>
+> th-clarity | z-Azozon | v-walk
+>
+> "To be clear, Azozon walks."
+
+> `thavewom zalazun vezuvel.`
+>
+> th-revelation | z-Alazun | v-sleep
+>
+> "Honestly, Alazun is sleeping."
+
+Like any stance word, it may go anywhere in the sentence; the start is usual. `zazozon thagebem vowurol.` says the same as the first example.
+
+**Compare with:** the stance word describes your way of saying the claim, not the action. `/h/` on the same root (`hagebem`) would describe how the action itself is done. Here's the first example again with the root on `/h/`:
+
+> `zazozon vowurol hagebem.`
+>
+> z-Azozon | v-walk | h-clarity
+>
+> "Azozon walks clearly."
 
 ### Practice {#intermediate-practice}
 

@@ -735,7 +735,7 @@ th-revelation | z-Azozon | v-cook
 
 *Frankly* is how you say the claim, a stance word; `/h/` would describe how Azozon cooks.
 
-**Rule:** [Speech manner](speech-manner.md#speech-manner)
+**Rule:** [Speech manner](tone-marks.md#speech-manner)
 :::
 
 **34.** *There are enough cookies.* `zugedelx thudatham zoel gral vuzuvem.` or `zugedelx thudatham zol gral vuzuvem.`

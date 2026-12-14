@@ -1,7 +1,7 @@
 // The frames a row writes to the notes and never into the term, beside a holder or on your own claim: each has a slot in
 // `Frames`, which frames it takes, and when the reading has a row with it (else the frame is the reading's `other`).
 // Row 53: another channel inside a holder's view (holder.md#what-the-holder-covers). Row 54: an attitude or speech manner
-// on your claim (feelings.md#speaker-attitude, speech-manner.md#speech-manner). Row 55: that attitude over a holder.
+// on your claim (feelings.md#speaker-attitude, tone-marks.md#speech-manner). Row 55: that attitude over a holder.
 // Rows 56 and 57: the one intention slot, your plan, want or decision and a holder's; unlike the others its frame wraps
 // the term (`wrapOf`), though it still goes to the notes. A second intention is the reading's `other`.
 import { ZONE_INTENTIONS } from "./translate-helpers.js";

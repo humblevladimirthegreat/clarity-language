@@ -332,7 +332,7 @@ function wordFrames(unit: HUnit, tables: ClassifyTables | undefined, blanks: Rea
       found = pos === "h" && !blanks.has(word) ? frame("lexReading:restrictor", word) : undefined;
       break;
     case "number":
-      // A numeric prefix on `/th/` is a stance word built on its root (speech-manner.md#speech-manner), not a number.
+      // A numeric prefix on `/th/` is a stance word built on its root (tone-marks.md#speech-manner), not a number.
       if (pos === "th") found = family.kind === "x" ? frame("slot:th", word) : frame("lexReading:number:th", word, "number");
       break;
     case "ordinary":

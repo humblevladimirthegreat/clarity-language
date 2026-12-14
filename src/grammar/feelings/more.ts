@@ -22,7 +22,7 @@ export const grammar = {
       ],
       // The three forms of `FRAME_KEY_TABLE` (scope.ts), each with its reach and anchor there.
       forms: [
-        { key: "slot:th", reach: "clause", anchor: "feelings.md#speaker-attitude", note: "**Added.** A plain `/th/` word on an ordinary root: speaker attitude (*hopefully*; a feeling root such as *angry*, \"Any feeling root works the same way\", `feelings.md#speaker-attitude`) and speech manner (`speech-manner.md#speech-manner`). Whole clause; solver rows 54 (on your claim) and 55 (over a holder whose seam word is a channel) put the frame in the notes. No construction id yet: today it reads as `lexReading:ordinary`" },
+        { key: "slot:th", reach: "clause", anchor: "feelings.md#speaker-attitude", note: "**Added.** A plain `/th/` word on an ordinary root: speaker attitude (*hopefully*; a feeling root such as *angry*, \"Any feeling root works the same way\", `feelings.md#speaker-attitude`) and speech manner (`tone-marks.md#speech-manner`). Whole clause; solver rows 54 (on your claim) and 55 (over a holder whose seam word is a channel) put the frame in the notes. No construction id yet: today it reads as `lexReading:ordinary`" },
         { key: "edge:interjection", reach: "clause", anchor: "speech-moves.md#interjections-reactions", note: "A reaction" },
         { key: "edge:tone", reach: "clause", anchor: "tone-marks.md#showing-your-tone", note: "Voice only, never the act. Reach by `tone.scope.*` (the resolve stage's `ToneRecord`): a word or span tone is a frame on that word's term, detail or frame (its `inner`); an island tone, on the island's reading; a free-standing tone at the start of its sentence (`ToneRecord.initial`), a whole-clause frame of the clause its first colored body word sits in, placed just before that word; a free-standing tone later in the sentence, a frame on each word it colors (up to the period or the next free-standing mark), with no clause reach. No word carries a tone: its frame's `words` is empty, and `values` hold `mark`, `names` and `scope`" },
       ],
@@ -82,7 +82,7 @@ export const grammar = {
             row: 54,
             title: "An attitude or speech manner on your claim",
             keys: "`slot:th` (frame:attitude)",
-            anchors: "`feelings.md#speaker-attitude`, `speech-manner.md#speech-manner`",
+            anchors: "`feelings.md#speaker-attitude`, `tone-marks.md#speech-manner`",
             program: "Row 1, with the attitude word in `Translation.notes`, when it is the reading's only frame and no frame carries to it (`zazozon theguyom vowurol.`, `thagebem zazozon vowurol.`). Beside any other frame it stays left",
           },
         },

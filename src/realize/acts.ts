@@ -246,7 +246,7 @@ export function callFrame(frame: MeaningFrame, _index: number, slots: FrameSlots
 /**
  * The `attitude` family: a free-standing tone mark at the start, which colors the whole sentence
  * (tone-marks.md#showing-your-tone), a reaction, an opening `/y/` word before the act words, or a stance word on an
- * ordinary root (speech-manner.md#speech-manner), placed as MAY is (frames-stance.ts).
+ * ordinary root (tone-marks.md#speech-manner), placed as MAY is (frames-stance.ts).
  */
 export function attitudeFrame(frame: MeaningFrame, index: number, slots: FrameSlots): boolean {
   if (frame.key === "slot:th") return stanceFrame(frame, index, slots);

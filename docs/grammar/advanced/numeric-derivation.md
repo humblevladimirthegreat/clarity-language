@@ -134,7 +134,7 @@ The letters between the number and the root are the seam. A plain `x` means the 
 
 The finished word behaves as a content word. A numeric-prefix noun takes plural `-x` at the end as usual: `zragexezuyolx` ([plurality](/plurality)). Stress falls on its first syllable (*zra* in `zragexezuyol`), where on a free number it falls on the last digit. In a hosted `bl-` word the `l` is syllabic before `r`, as on a hosted number: `blragexezuyol`.
 
-The role letter may be `/th/` too. `thragexezuyol` is a stance word, a word that says how you stand toward the whole claim. Read it as you read a stance word built on a plain root ([speech manner](/speech-manner#speech-manner)), with the three-part kind in the place of that root.
+The role letter may be `/th/` too. `thragexezuyol` is a stance word, a word that says how you stand toward the whole claim. Read it as you read a stance word built on a plain root ([speech manner](/tone-marks#speech-manner)), with the three-part kind in the place of that root.
 
 The sections below take the bodies in turn. A few get a table of their own, because their sense does not follow from the free number alone: the limit bodies (essence, grain, void, first and final form), *quasi-*, the privative `-N`, and the wiped rank `#0e`. The other bodies are the rule applied, shown with examples.
 

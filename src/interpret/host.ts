@@ -239,7 +239,7 @@ export const PASS_THROUGH: readonly PassThroughRow[] = [
   },
   {
     family: "attitude",
-    anchors: ["tone-marks.md#showing-your-tone", "feelings.md#speaker-attitude", "speech-manner.md#speech-manner"],
+    anchors: ["tone-marks.md#showing-your-tone", "feelings.md#speaker-attitude", "tone-marks.md#speech-manner"],
     why: "A tone mark changes only your voice and never the speech act; a speaker attitude or speech manner is always the speaker's own, never part of the act.",
   },
   {

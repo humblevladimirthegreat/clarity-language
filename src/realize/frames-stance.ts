@@ -53,7 +53,7 @@ function positionWords(slots: FrameSlots, id: string): string[] {
  * the channels (evidentiality.md#evidentiality, knowing.md#live-vs-memory), the phase words
  * (already-still-yet.md#already-still-yet), residue and former (residue-and-former.md), the notional frame
  * (notional.md), the mirative (mirative.md), a sake word on the event (sakes.md#word-shape, written by frames-sake.ts),
- * a stance word built on an ordinary root (speech-manner.md#speech-manner: "Like any stance word, it may sit
+ * a stance word built on an ordinary root (tone-marks.md#speech-manner: "Like any stance word, it may sit
  * anywhere in the sentence"), the intention words PLAN, WANT, DECISION and ATTEMPT (intention.md#plan-predict,
  * want-and-decide.md, try.md) and the hostless ability word on the clause (can-and-cant.md#intention-adverbs: "You may
  * put an intention adverb anywhere in the sentence").
@@ -89,7 +89,7 @@ export function isStanceWord(marked: MeaningFrame): boolean {
   // A sake word on the event (sakes.md#word-shape) is a `/th/` word placed as a stance word (clause.md#stance-th).
   if (frame.family === "sake") return frame.values["pos"] === "th" && isSakeWord(frame);
   if (frame.party || frame.content || frame.inner?.length || frame.details?.length || frame.occasions) return false;
-  // A stance word on an ordinary root is that root on its ending (speech-manner.md#speech-manner).
+  // A stance word on an ordinary root is that root on its ending (tone-marks.md#speech-manner).
   // One built with a numeric prefix (numeric-derivation.md) also keeps how it was built: its number and `mx` seam.
   if (frame.key === "slot:th") return !frame.hosted && !frame.holderHost && Object.keys(frame.values).every((key) => key === "root" || key === "ending" || (frame.values["built"] === "numeric" && (key === "built" || key === "number" || key === "approx")));
   // The hostless ability word on the clause (can-and-cant.md#ability-fallback) is its letter, ability vowel and ending.
