@@ -1707,7 +1707,6 @@
       "scripts/lib/heavy-lock-fake.ts",
       "scripts/lib/heavy-lock.d.mts",
       "scripts/lib/heavy-lock.mjs",
-      "scripts/lib/heavy-lock.mts",
       "scripts/lib/heavy-lock.test.ts",
       "scripts/lib/hygiene-linters.ts",
       "scripts/lib/ipa-clips.test.ts",
@@ -1746,7 +1745,6 @@
       "scripts/lib/main-commit.ts",
       "scripts/lib/mem-guard.d.mts",
       "scripts/lib/mem-guard.mjs",
-      "scripts/lib/mem-guard.mts",
       "scripts/lib/mem-guard.test.ts",
       "scripts/lib/meta-docs-agent-caps.json",
       "scripts/lib/meta-docs-code-cites.test.ts",
@@ -2003,6 +2001,7 @@
       "scripts/lint-test-children.ts",
       "scripts/lint-test-git.ts",
       "scripts/lint-test-hooks.ts",
+      "scripts/lint-typed.test.ts",
       "scripts/lint-typed.ts",
       "scripts/lint-unused-results.test.ts",
       "scripts/lint-unused-results.ts",
@@ -3484,7 +3483,6 @@
     ],
     "bundles": [],
     "spawns": [
-      "esbuild",
       "git"
     ],
     "trees": [],
@@ -3505,11 +3503,10 @@
       "tmp/state/queues/cloud/<id>.landing",
       "tmp/state/queues/cloud/<id>.watcher"
     ],
-    "net": [],
-    "failed": true
+    "net": []
   },
   "lint typed": {
-    "hash": "d0872298a676",
+    "hash": "e5d7d7c5ab8e",
     "command": "tsx scripts/lint-typed.ts",
     "reads": [
       "./",
@@ -4386,6 +4383,7 @@
       "scripts/lint-test-children.ts",
       "scripts/lint-test-git.ts",
       "scripts/lint-test-hooks.ts",
+      "scripts/lint-typed.test.ts",
       "scripts/lint-unused-results.test.ts",
       "scripts/llm-eval.ts",
       "scripts/machine-load.ts",
@@ -5511,7 +5509,9 @@
       "tsconfig.json"
     ],
     "bundles": [],
-    "spawns": [],
+    "spawns": [
+      "esbuild"
+    ],
     "trees": [],
     "git": false,
     "tmp": [],
