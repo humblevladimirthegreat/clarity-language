@@ -6,5 +6,5 @@
  * list it is given, so a build loses nothing without them.
  */
 export function devOnly(patterns: readonly string[]): string[] {
-  return process.env.NODE_ENV === 'production' ? [] : [...patterns]
+  return process.env['NODE_ENV'] === 'production' ? [] : [...patterns]
 }
