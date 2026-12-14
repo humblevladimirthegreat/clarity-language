@@ -2723,7 +2723,7 @@
     "tracked": true
   },
   "scripts/outline.test.ts": {
-    "hash": "9fca25c29622",
+    "hash": "8491aa9bdde5",
     "reads": [
       "docs/grammar/terminology.md",
       "package.json",

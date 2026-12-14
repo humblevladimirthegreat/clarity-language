@@ -146,11 +146,13 @@ describe("outline path arguments", () => {
 
 // The file's second spawn, beside the INIT_CWD wiring run: only a real process has a stdout pipe its reader can close.
 describe("outline on a closed pipe", () => {
-  // The unhandled EPIPE depends on timing (whether a write fails after the reader closes, outside console.log's own
-  // error guard), so this run guards the handler's path rather than reproducing the crash every time.
+  // This run guards the handler's path; it does not reproduce the crash. With the handler out, a direct node run never
+  // crashed, even on 580 kB of output (`--exports src`) far past the pipe buffer: every write goes through console.log,
+  // whose write-error guard swallows the EPIPE. The first trace came through `Readable.pipe`, which outline.ts never
+  // calls, so the crash lived in a relay between the script and its reader (`npx`, `tsx`), not in the script.
   it("exits 0 with nothing on stderr when the reader closes stdout after one chunk", async () => {
     const root = dirname(dirname(fileURLToPath(import.meta.url)));
-    const child = spawn("npx", ["--no-install", "tsx", "scripts/outline.ts", "docs/grammar/terminology.md"], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(process.execPath, ["--import", "tsx", "scripts/outline.ts", "docs/grammar/terminology.md"], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
     let stderr = "";
     child.stderr.on("data", (chunk: Buffer) => (stderr += chunk.toString()));
     child.stdout.once("data", () => child.stdout.destroy());
