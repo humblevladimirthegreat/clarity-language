@@ -5,6 +5,7 @@
 // worktree's snapshot.
 import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { hasErrnoCode } from "../../src/fs-required.ts";
 import { parseJsonl } from "./jsonl.ts";
 import type { Reading } from "./usage-window-deltas.ts";
 
@@ -28,11 +29,6 @@ function measured(value: unknown): Reading | null {
   return r as Reading;
 }
 
-/** True when `error` says a file is missing: a run worktree removed between the check and the read. */
-function isMissing(error: unknown): boolean {
-  return (error as NodeJS.ErrnoException | undefined)?.code === "ENOENT";
-}
-
 /** The snapshot `file` (`rate-limits.json`, written whole by a rename) as a measured reading; null when it is missing or unmeasured. */
 function snapshot(file: string): Reading | null {
   if (!existsSync(file)) return null;
@@ -40,7 +36,7 @@ function snapshot(file: string): Reading | null {
   try {
     text = readFileSync(file, "utf8");
   } catch (error) {
-    if (!isMissing(error)) throw error;
+    if (!hasErrnoCode(error, "ENOENT")) throw error; // missing: a run worktree removed between the check and the read
     return null;
   }
   try {
@@ -68,7 +64,7 @@ function historyTail(file: string): Reading[] {
       return r ? [r] : [];
     });
   } catch (error) {
-    if (!isMissing(error)) throw error;
+    if (!hasErrnoCode(error, "ENOENT")) throw error; // missing: a run worktree removed between the check and the read
     return [];
   } finally {
     if (fd !== null) closeSync(fd);

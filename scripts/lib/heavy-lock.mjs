@@ -35,7 +35,9 @@
 // under the first free slot, with HEAVY_LOCK_HELD=1, and when that ends appends a line to the
 // heavy-run log (heavyRunLogPath). Each script under a lock, and every job it spawns, inherits the
 // lock's file descriptor, so a lock lasts as long as the process that owns the jobs; each `flock`
-// runs in its own process group, so a signal reaches the script under both locks. A process that
+// runs in its own process group, and each holding process listens for SIGINT, SIGTERM and SIGHUP from the hold's
+// start to its exit (holdSignals), so a signal reaches the script under both locks, and a signal that comes while no
+// flock runs ends the hold with 128 + its number, never a death by the signal. A process that
 // sees HEAVY_LOCK_HELD takes no lock (the build's own `npm test`, a scoped check's lints and tests).
 // Without `flock` (macOS) or outside git, the script runs unlocked. HEAVY_LOCK_PATH names another
 // checkout lock and HEAVY_SLOTS_DIR another slots directory (tests use temp files, so they never
@@ -55,6 +57,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 
+import { hasErrnoCode } from "../../src/fs-required.ts";
 import { cleanGit } from "./git-run.ts";
 
 /** flock's exit code when `-n` finds the lock taken; explicit, since plain `flock -n` exits 1, like a failed build. */
@@ -220,7 +223,7 @@ const REAL_SYS = {
     try {
       return readFileSync("/proc/meminfo", "utf8");
     } catch (error) {
-      if (!hasCode(error, "ENOENT")) throw error;
+      if (!hasErrnoCode(error, "ENOENT")) throw error;
       return null; // fallback: optional data, no /proc (macOS), so no memory check, as with no flock
     }
   },
@@ -249,12 +252,13 @@ export function hasFlock(sys = REAL_SYS) {
 const STARTED_WRAPPER = ["sh", "-c", 'printf x >&3; exec "$@" 3>&-', "sh"];
 
 /**
- * Runs `flock <flags> <lock> <command…>` in its own process group, so a SIGINT or SIGTERM sent to
- * this process reaches the script under the lock and its jobs, not only flock. Resolves to the exit
+ * Runs `flock <flags> <lock> <command…>` in its own process group, and names that group in `guard` while it
+ * runs, so a SIGINT or SIGTERM sent to this process reaches the script under the lock and its jobs, not only
+ * flock (holdSignals). Resolves to the exit
  * code and whether the command started: every code is one a script may return, so a `-n` busy code
  * counts as busy only when the command never started.
  */
-function runFlock(flags, lock, command, env, { timeoutMs = 0, graceMs = DEFAULT_KILL_GRACE_MS, onStart, onTimeout } = {}, sys = REAL_SYS) {
+function runFlock(flags, lock, command, env, { timeoutMs = 0, graceMs = DEFAULT_KILL_GRACE_MS, onStart, onTimeout } = {}, sys, guard) {
   return new Promise((resolve) => {
     const child = sys.spawn("flock", [...flags, lock, ...STARTED_WRAPPER, ...command], {
       stdio: ["inherit", "inherit", "inherit", "pipe"],
@@ -264,13 +268,8 @@ function runFlock(flags, lock, command, env, { timeoutMs = 0, graceMs = DEFAULT_
     let started = false;
     let timedOut = false;
     const timers = [];
-    const forward = (signal) => {
-      try {
-        sys.kill(-child.pid, signal);
-      } catch (error) {
-        if (!hasCode(error, "ESRCH")) throw error; // the group is gone already
-      }
-    };
+    guard.group = child.pid;
+    const forward = (signal) => signalGroup(child.pid, signal, sys);
     child.stdio[3].on("data", () => {
       if (started) return;
       started = true;
@@ -285,10 +284,9 @@ function runFlock(flags, lock, command, env, { timeoutMs = 0, graceMs = DEFAULT_
         }, timeoutMs),
       );
     });
-    for (const signal of Object.keys(SIGNALS)) process.on(signal, forward);
     child.on("close", (code, signal) => {
       for (const timer of timers) clearTimeout(timer);
-      for (const name of Object.keys(SIGNALS)) process.off(name, forward);
+      guard.group = null;
       if (timedOut) {
         // flock is gone; what is left of its group, and any process that kept the slot file open, goes too.
         forward("SIGKILL");
@@ -300,9 +298,44 @@ function runFlock(flags, lock, command, env, { timeoutMs = 0, graceMs = DEFAULT_
   });
 }
 
-/** True when `error` is a system error with one of `codes` (`ENOENT`, `ESRCH`…). */
-function hasCode(error, ...codes) {
-  return codes.includes(error?.code);
+/** Sends `signal` to the process group `pid` leads, quietly when the group is gone already. */
+function signalGroup(pid, signal, sys) {
+  try {
+    sys.kill(-pid, signal);
+  } catch (error) {
+    if (!hasErrnoCode(error, "ESRCH")) throw error; // the group is gone already
+  }
+}
+
+/**
+ * The signal listener of a hold, on from the hold's start to its exit, so a SIGINT, SIGTERM or SIGHUP never finds a
+ * holding process without one, which would die by the signal: the sender sees exit 128 + its number (143 for
+ * SIGTERM). While a flock runs (runFlock names its group in `group`), the signal goes on to that group and the hold
+ * exits with the run's code. With none running (before the first, or between slot rounds) the hold exits
+ * 128 + the number at once and records `signal`, so a hold whose `sys.exit` returns (a test's) starts nothing more.
+ */
+function holdSignals(sys) {
+  const guard = { group: null, signal: null, release: () => {} };
+  const listener = (signal) => {
+    if (guard.group !== null) return signalGroup(guard.group, signal, sys);
+    guard.signal ??= signal;
+    sys.exit(128 + SIGNALS[signal]);
+  };
+  for (const name of Object.keys(SIGNALS)) process.on(name, listener);
+  guard.release = () => {
+    for (const name of Object.keys(SIGNALS)) process.off(name, listener);
+  };
+  return guard;
+}
+
+/** Runs `hold(guard)` under holdSignals' listener, and takes the listener off when the hold returns: no lock to take, or a test's exit. */
+async function underSignals(sys, hold) {
+  const guard = holdSignals(sys);
+  try {
+    return await hold(guard);
+  } finally {
+    guard.release();
+  }
 }
 
 /** SIGKILLs one process, quietly when it is gone already. */
@@ -310,7 +343,7 @@ function killPid(pid, sys) {
   try {
     sys.kill(pid, "SIGKILL");
   } catch (error) {
-    if (!hasCode(error, "ESRCH")) throw error; // gone
+    if (!hasErrnoCode(error, "ESRCH")) throw error; // gone
   }
 }
 
@@ -322,7 +355,7 @@ function lockHolders(file) {
     target = realpathSync(file);
     pids = readdirSync("/proc").filter((name) => /^\d+$/.test(name) && Number(name) !== process.pid);
   } catch (error) {
-    if (!hasCode(error, "ENOENT")) throw error; // the lock file is gone, or there is no /proc
+    if (!hasErrnoCode(error, "ENOENT")) throw error; // the lock file is gone, or there is no /proc
     return [];
   }
   return pids
@@ -332,12 +365,12 @@ function lockHolders(file) {
           try {
             return readlinkSync(`/proc/${pid}/fd/${fd}`) === target;
           } catch (error) {
-            if (!hasCode(error, "ENOENT")) throw error; // the fd closed, or the process exited, since the listing
+            if (!hasErrnoCode(error, "ENOENT")) throw error; // the fd closed, or the process exited, since the listing
             return false;
           }
         });
       } catch (error) {
-        if (!hasCode(error, "ENOENT", "EACCES")) throw error; // the process exited, or is another user's
+        if (!hasErrnoCode(error, "ENOENT", "EACCES")) throw error; // the process exited, or is another user's
         return false;
       }
     })
@@ -355,10 +388,12 @@ function lockHolders(file) {
 export async function holdHeavyLock(root, { shared = false, env = process.env, sys = {}, run = cleanGit.git } = {}) {
   const s = { ...REAL_SYS, ...sys };
   if (env.HEAVY_LOCK_HELD) return;
-  if (shared) return holdLock(heavyLockPath(root, env, run), "HEAVY_LOCK_HELD", true, "a build", env, s);
-  if (env[CHECKOUT_HELD]) return holdHeavySlot(root, env, s, run);
-  const held = heavySlotsDir(root, env, run) ? CHECKOUT_HELD : "HEAVY_LOCK_HELD";
-  await holdLock(heavyLockPath(root, env, run), held, false, "a build or checks", env, s);
+  await underSignals(s, async (guard) => {
+    if (shared) return holdLock(heavyLockPath(root, env, run), "HEAVY_LOCK_HELD", true, "a build", env, s, guard);
+    if (env[CHECKOUT_HELD]) return holdHeavySlot(root, env, s, run, guard);
+    const held = heavySlotsDir(root, env, run) ? CHECKOUT_HELD : "HEAVY_LOCK_HELD";
+    await holdLock(heavyLockPath(root, env, run), held, false, "a build or checks", env, s, guard);
+  });
 }
 
 /**
@@ -369,7 +404,8 @@ export async function holdHeavyLock(root, { shared = false, env = process.env, s
 export async function holdRecallLock(root, { shared = false, env = process.env, sys = {} } = {}) {
   if (env.RECALL_LOCK_HELD) return;
   const waitingFor = shared ? "a recall check" : "a recall check or a merge";
-  await holdLock(recallLockPath(root, env), "RECALL_LOCK_HELD", shared, waitingFor, env, { ...REAL_SYS, ...sys });
+  const s = { ...REAL_SYS, ...sys };
+  await underSignals(s, (guard) => holdLock(recallLockPath(root, env), "RECALL_LOCK_HELD", shared, waitingFor, env, s, guard));
 }
 
 /**
@@ -380,7 +416,7 @@ export async function holdRecallLock(root, { shared = false, env = process.env, 
 export async function holdHarnessLock(root, name, { shared = false } = {}) {
   if (process.env[HARNESS_LOCK_HELD]) return;
   const waitingFor = shared ? `a running ${name}` : `a running ${name} or its --wait`;
-  await holdLock(harnessLockPath(root, name), HARNESS_LOCK_HELD, shared, waitingFor);
+  await underSignals(REAL_SYS, (guard) => holdLock(harnessLockPath(root, name), HARNESS_LOCK_HELD, shared, waitingFor, process.env, REAL_SYS, guard));
 }
 
 /**
@@ -437,17 +473,21 @@ export async function waitHarnessRun(root, name, file) {
   console.log(harnessRunLine(name, file));
 }
 
-/** Re-runs the calling script under `flock` on `lock` with `held`=1 set, and exits with its code; returns when there is no lock to take. */
-async function holdLock(lock, held, shared, waitingFor, baseEnv = process.env, sys = REAL_SYS) {
+/**
+ * Re-runs the calling script under `flock` on `lock` with `held`=1 set, and exits with its code; returns when there is
+ * no lock to take. `guard` is the hold's signal listener (holdSignals).
+ */
+async function holdLock(lock, held, shared, waitingFor, baseEnv, sys, guard) {
   if (!lock || !hasFlock(sys)) return;
+  if (guard.signal) return; // a signal came first, and the hold has exited
   closeSync(openSync(lock, "a"));
   const command = [process.execPath, ...process.execArgv, ...process.argv.slice(1)];
   const env = { ...baseEnv, [held]: "1" };
   const mode = shared ? ["-s"] : [];
-  let run = await runFlock([...mode, "-n", "-E", String(BUSY)], lock, command, env, {}, sys);
+  let run = await runFlock([...mode, "-n", "-E", String(BUSY)], lock, command, env, {}, sys, guard);
   if (run.code === BUSY && !run.started) {
     console.error(`waiting for ${waitingFor} on this lock to finish (${lock})`);
-    run = await runFlock(mode, lock, command, env, {}, sys);
+    run = await runFlock(mode, lock, command, env, {}, sys, guard);
   }
   sys.exit(run.code);
 }
@@ -455,9 +495,10 @@ async function holdLock(lock, held, shared, waitingFor, baseEnv = process.env, s
 /**
  * Under the checkout lock, re-runs the calling script under the first slot that frees, with
  * HEAVY_LOCK_HELD=1, logs the run, and exits with its code. Each round tries every free slot with
- * `flock -n`, so it never waits on one slot while another frees; between rounds it sleeps. `git` runs git.
+ * `flock -n`, so it never waits on one slot while another frees; between rounds it sleeps. `git` runs git; `guard`
+ * is the hold's signal listener (holdSignals).
  */
-async function holdHeavySlot(root, baseEnv, sys, git) {
+async function holdHeavySlot(root, baseEnv, sys, git, guard) {
   const dir = heavySlotsDir(root, baseEnv, git);
   const env = { ...baseEnv, HEAVY_LOCK_HELD: "1" };
   delete env[CHECKOUT_HELD];
@@ -480,6 +521,7 @@ async function holdHeavySlot(root, baseEnv, sys, git) {
   let reported = 0;
   let waitedFor = "";
   for (;;) {
+    if (guard.signal) return; // a signal came before a run or between rounds, and the hold has exited
     const taken = slots.map((slot) => slotTaken(slot, sys));
     const memory = taken.includes(false) ? memoryCheck(baseEnv, sys) : null;
     const short = memory && memory.availableMb < memory.floorMb ? memory : null;
@@ -496,7 +538,7 @@ async function holdHeavySlot(root, baseEnv, sys, git) {
           console.error(
             `heavy run passed its ${duration(timeoutMs)} cap (HEAVY_RUN_TIMEOUT_MS): stopping ${me.command} in ${me.checkout} to free slot ${i}`,
           ),
-      }, sys);
+      }, sys, guard);
       if (code === BUSY && !ran) {
         taken[i] = true;
         continue;
@@ -553,7 +595,7 @@ function clearHolder(file) {
   try {
     if (JSON.parse(readFileSync(file, "utf8")).pid === process.pid) rmSync(file, { force: true });
   } catch (error) {
-    if (!(error instanceof SyntaxError) && !hasCode(error, "ENOENT")) throw error; // gone, or another run's caught mid-write
+    if (!(error instanceof SyntaxError) && !hasErrnoCode(error, "ENOENT")) throw error; // gone, or another run's caught mid-write
   }
 }
 
@@ -564,14 +606,14 @@ function describeHolder(slot, i, now) {
   try {
     record = JSON.parse(readFileSync(slotHolderFile(slot), "utf8"));
   } catch (error) {
-    if (!(error instanceof SyntaxError) && !hasCode(error, "ENOENT")) throw error; // never written, or caught mid-write
+    if (!(error instanceof SyntaxError) && !hasErrnoCode(error, "ENOENT")) throw error; // never written, or caught mid-write
     return unknown;
   }
   try {
     process.kill(record.pid, 0);
   } catch (error) {
-    if (hasCode(error, "ESRCH")) return unknown; // a stale holder file: its process is gone
-    if (!hasCode(error, "EPERM")) throw error; // EPERM: alive, another user's
+    if (hasErrnoCode(error, "ESRCH")) return unknown; // a stale holder file: its process is gone
+    if (!hasErrnoCode(error, "EPERM")) throw error; // EPERM: alive, another user's
   }
   return `slot ${i} held by ${record.checkout} (${record.command}), running ${duration(now - Date.parse(record.started))}`;
 }

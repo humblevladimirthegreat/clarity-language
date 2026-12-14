@@ -5,6 +5,7 @@
 
 import { readdirSync, readFileSync, readlinkSync, realpathSync } from "node:fs";
 import { join, sep } from "node:path";
+import { hasErrnoCode } from "../../src/fs-required.ts";
 import { runBranch } from "./plan-paths.ts";
 
 /** What a sample takes from the process scan. */
@@ -29,11 +30,6 @@ export function checkoutLabel(cwd: string, mainRoot: string): string | null {
   return "main";
 }
 
-/** True when `error` is a system error with one of `codes`. */
-function hasCode(error: unknown, ...codes: string[]): boolean {
-  return codes.includes((error as NodeJS.ErrnoException | undefined)?.code ?? "");
-}
-
 /** The codes of a /proc read whose process exited since the listing (ENOENT, ESRCH) or is another user's (EACCES). */
 const GONE_OR_NOT_OURS = ["ENOENT", "ESRCH", "EACCES"];
 
@@ -47,7 +43,7 @@ function processKb(pidDir: string): number | null {
       const m = new RegExp(`^${key}:\\s+(\\d+)\\s+kB`, "m").exec(readFileSync(join(pidDir, name), "utf8"));
       if (m) return Number(m[1]);
     } catch (error) {
-      if (!hasCode(error, ...GONE_OR_NOT_OURS)) throw error; // gone, or not ours to read: try the next file
+      if (!hasErrnoCode(error, ...GONE_OR_NOT_OURS)) throw error; // gone, or not ours to read: try the next file
     }
   }
   return null;
@@ -62,7 +58,7 @@ export function processCwds(procDir: string): string[] {
   try {
     pids = readdirSync(procDir).filter((name) => /^\d+$/.test(name));
   } catch (error) {
-    if (!hasCode(error, "ENOENT")) throw error; // no /proc
+    if (!hasErrnoCode(error, "ENOENT")) throw error; // no /proc
     return [];
   }
   const cwds: string[] = [];
@@ -70,7 +66,7 @@ export function processCwds(procDir: string): string[] {
     try {
       cwds.push(readlinkSync(join(procDir, pid, "cwd")).replace(/ \(deleted\)$/, ""));
     } catch (error) {
-      if (!hasCode(error, ...GONE_OR_NOT_OURS)) throw error;
+      if (!hasErrnoCode(error, ...GONE_OR_NOT_OURS)) throw error;
     }
   }
   return cwds;
@@ -88,13 +84,13 @@ export function checkoutMemory(procDir: string, mainRoot: string): CheckoutMemor
   try {
     root = realpathSync(mainRoot);
   } catch (error) {
-    if (!hasCode(error, "ENOENT")) throw error; // a root that does not exist matches no process
+    if (!hasErrnoCode(error, "ENOENT")) throw error; // a root that does not exist matches no process
   }
   let pids: string[] = [];
   try {
     pids = readdirSync(procDir).filter((name) => /^\d+$/.test(name));
   } catch (error) {
-    if (!hasCode(error, "ENOENT")) throw error; // no /proc
+    if (!hasErrnoCode(error, "ENOENT")) throw error; // no /proc
     return { units: 0, checkoutKb: {} };
   }
   for (const pid of pids) {
@@ -103,7 +99,7 @@ export function checkoutMemory(procDir: string, mainRoot: string): CheckoutMemor
     try {
       cwd = readlinkSync(join(pidDir, "cwd")).replace(/ \(deleted\)$/, "");
     } catch (error) {
-      if (!hasCode(error, ...GONE_OR_NOT_OURS)) throw error;
+      if (!hasErrnoCode(error, ...GONE_OR_NOT_OURS)) throw error;
       continue;
     }
     const label = checkoutLabel(cwd, root);

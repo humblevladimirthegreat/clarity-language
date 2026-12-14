@@ -1068,7 +1068,7 @@
     "tracked": true
   },
   "scripts/lib/heavy-lock.test.ts": {
-    "hash": "c65f68fd8c14",
+    "hash": "fa92bc5681f7",
     "reads": [
       "package.json",
       "scripts/lib/git-answers/heavy-lock.json",
@@ -3717,7 +3717,7 @@
     "tracked": true
   },
   "src/fs-required.test.ts": {
-    "hash": "cca7fea53886",
+    "hash": "baa147c57524",
     "reads": [
       "tsconfig.json"
     ],
