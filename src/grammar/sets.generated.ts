@@ -247,6 +247,7 @@ export type ParserClosedEntriesMember =
   | "clock"
   | "compass"
   | "construction"
+  | "crossedFingers"
   | "east"
   | "egg"
   | "film"
@@ -918,11 +919,11 @@ export const GRAMMAR_SETS = {
   },
   "parser.CLOSED_ENTRIES": {
     members: [
-      "ballot", "check", "clock", "compass", "construction", "east", "egg", "film", "fries", "gemini", "glasses",
-      "goal", "green", "handshake", "headphones", "hibiscus", "knot", "lightbulb", "lion", "lungs", "map", "memo",
-      "microphone", "neutral", "noEntry", "north", "northeast", "northwest", "person", "present", "record", "scroll",
-      "seedling", "south", "southeast", "southwest", "star", "strawberry", "swan", "tool", "walk", "wave", "west",
-      "zebra",
+      "ballot", "check", "clock", "compass", "construction", "crossedFingers", "east", "egg", "film", "fries", "gemini",
+      "glasses", "goal", "green", "handshake", "headphones", "hibiscus", "knot", "lightbulb", "lion", "lungs", "map",
+      "memo", "microphone", "neutral", "noEntry", "north", "northeast", "northwest", "person", "present", "record",
+      "scroll", "seedling", "south", "southeast", "southwest", "star", "strawberry", "swan", "tool", "walk", "wave",
+      "west", "zebra",
     ],
   },
   "parser.DIRECTIVE_ACTS": {
