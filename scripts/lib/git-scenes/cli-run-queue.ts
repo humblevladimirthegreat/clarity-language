@@ -201,12 +201,13 @@ export const SCENES = defineScenes("cli-run-queue", {
     let once = true;
     wrapGit(w, (cwd, args, call) => {
       const r = call();
-      if (!once || cwd !== w.deps.worktree("alpha") || args.join(" ") !== "merge --ff-only main") return r;
-      once = false;
-      mainMoves(w, "x on main\n");
-      // Under replay the run worktree holds no checkout: the file's folder is made first.
-      mkdirSync(join(cwd, "docs/meta"), { recursive: true });
-      writeFileSync(join(cwd, "docs/meta/doc-style.md"), style["docs/meta/doc-style.md"]);
+      if (once && cwd === w.deps.worktree("alpha") && args.join(" ") === "merge --ff-only main") {
+        once = false;
+        mainMoves(w, "x on main\n");
+        // Under replay the run worktree holds no checkout: the file's folder is made first.
+        mkdirSync(join(cwd, "docs/meta"), { recursive: true });
+        writeFileSync(join(cwd, "docs/meta/doc-style.md"), style["docs/meta/doc-style.md"]);
+      }
       return r;
     });
     w.workHook = (_id, phase) => (phase === "1" ? style : null);

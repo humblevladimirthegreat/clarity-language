@@ -120,7 +120,7 @@ function groupToSpeechStressed(group: NumberGroup, table: NumberSyllables): { te
     let at = mantissaStart;
     for (const ch of group.mantissa!) {
       if (ch === ".") stress.push(at + 1);
-      at += ch === "." ? 2 : 2;
+      at += 2;
     }
   }
 

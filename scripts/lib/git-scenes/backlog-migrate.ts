@@ -62,8 +62,8 @@ export function backlogTexts(root: string, rel = "docs/backlog"): Record<string,
 const dbFiles = (root: string): string[] => ["", "-wal", "-shm"].map((suffix) => dbOf(root) + suffix).filter((file) => existsSync(file));
 
 /** A view that reads the backlog through the root's store: each story's status, priority and `skipRetro`, and each epic's priority. */
-const storyView: MigrateViews = (root) => {
-  const backlog = loadBacklog(root, new Date());
+const storyView: MigrateViews = (root, at) => {
+  const backlog = loadBacklog(root, at);
   return {
     stories: backlog.stories.map((s) => `${s.id} ${s.status} ${s.priority} ${s.skipRetro === true}`),
     epics: [...backlog.epics].map(([name, epic]) => `${name} ${epic.priority}`),
