@@ -91,13 +91,14 @@ A position is a site in the parse tree where a rule runs, shared by the parser a
 
 - `npm run grammar-rows`: the rows' jobs, the [section stamps](#stamps)' included; `--help` lists its modes.
 - `npm run unassigned-rows`: the generated entries of the unassigned page.
+- `npm run grammar-exceptions`: the generated list of [grammar exceptions](grammar-exceptions.md), each exception a row states to its own rule.
 - `npm run grammar-sets`: writes the set and id inventories (`src/grammar/sets.generated.ts`, `src/grammar/ids.generated.ts`) and fails when they are stale.
 - `npm run class-row`: prints a classification key's row.
 - `npm run solve-rows`: prints the translation table from the rows.
 - `npm run engine-diff`: records what the parser, reader, solver and realizer give for the doc examples and the round-trip corpora, and compares a later run.
 - `npm run -s rejection-of`: prints, for each sentence, the value `engine-diff` records, with the matching reservation row's id after a failed word.
 
-The build's `grammar rows` job runs the rulings, check, render and prose jobs, and its `unassigned rows` job the unassigned check, so a judged page's sentence with no verdict and a block whose stamp no longer matches its rows fail the build.
+The build's `grammar rows` job runs the rulings, check, render and prose jobs, its `unassigned rows` job the unassigned check, and its `grammar exceptions` job the exceptions check, so a judged page's sentence with no verdict and a block whose stamp no longer matches its rows fail the build.
 
 ## Changing a family with rows
 <a id="changing"></a>

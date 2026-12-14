@@ -120,6 +120,8 @@ export const BUILD_JOBS: readonly BuildJob[] = [
   // judged pages' absolutes (fails on a sentence with no verdict); first, the agent rulings ledger (fails on a
   // malformed line or an unknown target).
   { label: "grammar rows", ...tsx("scripts/grammar-rows.ts", "--rulings", "--check", "--render", "--prose"), cache: cached("scripts/grammar-rows.ts") },
+  // The generated list of grammar-exceptions.md from the rows' exception fields (check mode: fails when stale).
+  { label: "grammar exceptions", ...tsx("scripts/grammar-exceptions.ts", "--check"), cache: cached("scripts/grammar-exceptions.ts") },
   // The generated blocks of unassigned-reserved.md from the reservation rows (check mode: fails when stale).
   { label: "unassigned rows", ...tsx("scripts/unassigned-rows.ts", "--check"), cache: cached("scripts/unassigned-rows.ts") },
   { label: "lint ageben", ...tsx("scripts/lint-ageben-docs.ts"), cache: cached("scripts/lint-ageben-docs.ts", { caches: ["tmp/cache/lint-ageben-pages.json"] }) },

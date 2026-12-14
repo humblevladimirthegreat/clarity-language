@@ -1,0 +1,179 @@
+/**
+ * The generated list of docs/meta/grammar-exceptions.md: every exception the grammar rows of src/grammar/ state to
+ * their own rule, read from the rows' exception fields (word-rule exceptions, partner and template exceptions, scope
+ * order other than text order, pair exceptions) and the join grid's fixed phrases. Prose states none of them: a rule's
+ * exception the rows do not hold is missing from the list until a row holds it.
+ */
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+
+import { defineCli } from "../src/define-cli.mjs";
+import { splitAnchor } from "../src/grammar/check.js";
+import { rowSite, sideString } from "../src/grammar/expand.js";
+import { GRAMMAR_FILES } from "../src/grammar/index.js";
+import { JOIN_ARITY } from "../src/grammar/joins/arity.js";
+import { slotString } from "../src/grammar/render.js";
+import type { FamilyRow, GrammarFile, PairException, Partner, Slot } from "../src/grammar/types.js";
+import { pageRelPath } from "../docs/grammar/.vitepress/lib/reading-order.js";
+import { REPO_ROOT } from "../src/repo-paths.js";
+
+const PAGE = "grammar-exceptions.md";
+const PAGE_PATH = join(REPO_ROOT, "docs/meta", PAGE);
+const START = "<!-- generated:grammar-exceptions (npm run grammar-exceptions -- --write; do not edit) -->";
+const END = "<!-- /generated -->";
+
+const cli = defineCli({
+  summary:
+    "The generated list of docs/meta/grammar-exceptions.md: each exception a grammar row states to its own rule, by kind,\n" +
+    "with the section it sits in. Prints a summary. With no flag it checks the page, as --check.",
+  flags: {
+    write: { type: "boolean", help: `write the list on the page, between \`${START}\` and \`${END}\`` },
+    check: { type: "boolean", help: "exit 1 when the page's list is stale; the default when no flag is given" },
+  },
+  exits: { 0: "the page is current, or written", 1: "the page is stale, or has no generated markers" },
+});
+
+/** The kinds, in the order the page lists them, each with the sentence that heads its table. */
+export const KINDS = {
+  wordRule: "Word rules: a feature's rule that does not hold for a named slot.",
+  partner: "Partners: a word's partner rule that does not hold on an ending, or for a host and partner pair.",
+  template: "Templates: a position that takes what its item takes, except the words a slot picks out.",
+  order: "Scope order: a word that does not follow text order (the earlier word covers the later one).",
+  pair: "Frame pairs: two frames that do not compose by their wraps.",
+  idiom: "Fixed phrases: a join grid cell whose reading the vowel and the ending do not give.",
+} as const;
+
+export type Kind = keyof typeof KINDS;
+export type GrammarException = { kind: Kind; row: string; what: string; site: string | undefined; file: string };
+
+const slots = (ss: readonly Slot[]): string => ss.map(slotString).join(", ");
+
+function partnerExceptions(p: Partner): string[] {
+  const head = `${p.need} partner ${p.side} ${slotString(p.slot)}`;
+  const out: string[] = [];
+  if (p.unlessEnding?.length) out.push(`${head}: not on -${p.unlessEnding.join(" / -")}`);
+  for (const e of p.except ?? []) out.push(`${head}: not for ${slotString(e.host)} + ${slotString(e.partner)}${e.amount ? ` (amount ${slotString(e.amount)})` : ""}`);
+  return out;
+}
+
+/** A template item's position name, or `(group)` for a combinator. */
+function positionName(item: unknown): string {
+  const name = (item as { name?: unknown }).name;
+  return typeof name === "string" ? name : "(group)";
+}
+
+/** Each partner and template exception anywhere inside a row. */
+function nestedExceptions(value: unknown, push: (kind: Kind, what: string) => void): void {
+  if (Array.isArray(value)) {
+    for (const v of value) nestedExceptions(v, push);
+    return;
+  }
+  if (!value || typeof value !== "object") return;
+  const obj = value as Record<string, unknown>;
+  if ("side" in obj && "need" in obj && "slot" in obj) for (const w of partnerExceptions(obj as Partner)) push("partner", w);
+  if ("item" in obj && Array.isArray(obj["except"])) push("template", `${positionName(obj["item"])}: except ${slots(obj["except"] as Slot[])}`);
+  for (const v of Object.values(obj)) nestedExceptions(v, push);
+}
+
+const ORDER_WORDS = { covers: "covers its whole clause, wherever it sits", commutes: "commutes with every frame" } as const;
+
+function familyExceptions(f: FamilyRow, push: (e: Omit<GrammarException, "kind" | "file"> & { kind: Kind }) => void): void {
+  if (f.order !== "text") push({ kind: "order", row: f.family, what: ORDER_WORDS[f.order], site: f.orderCite?.anchor ?? f.anchor });
+  if (f.remark) push({ kind: "order", row: f.family, what: "a remark: commutes with another remark", site: f.remark.anchor });
+  if (f.operand) push({ kind: "order", row: f.family, what: `the ${f.operand.families.join(" / ")} word right after it is its operand, so it commutes with that family elsewhere`, site: f.operand.cite.anchor });
+  for (const m of f.members ?? []) {
+    for (const c of m.cases ?? []) {
+      const what = c.order === "commutes" ? `commutes with ${c.with}` : `${c.with} covers it, wherever each sits`;
+      push({ kind: "order", row: `${f.family}.${m.id}`, what, site: c.cites[0]?.anchor ?? m.anchor });
+    }
+  }
+}
+
+function pairWhat(p: PairException): string {
+  const rules = p.rules === "noRow" ? "no solver row yet" : p.rules === "data" ? "data-driven" : `${p.rules.length} rule${p.rules.length === 1 ? "" : "s"} of its own`;
+  return `${sideString(p.over)} over ${sideString(p.under)}${p.in ? ` (in the ${p.in})` : ""}: ${rules}`;
+}
+
+/** Every exception the grammar files and the join grid state. */
+export function grammarExceptions(files: readonly GrammarFile[]): GrammarException[] {
+  const out: GrammarException[] = [];
+  for (const file of files) {
+    const add = (e: Omit<GrammarException, "file">): void => void out.push({ ...e, file: file.file });
+    for (const rule of file.wordRules ?? []) {
+      for (const e of rule.exceptions ?? []) add({ kind: "wordRule", row: `${rule.id}.${e.id}`, what: `${rule.feature}: not on ${slotString(e.slot)} (${e.status})`, site: rowSite(rule) });
+    }
+    for (const row of file.constructions ?? []) {
+      const site = rowSite(row);
+      nestedExceptions(row, (kind, what) => add({ kind, row: row.id, what, site }));
+    }
+    for (const f of file.families ?? []) familyExceptions(f, add);
+    for (const p of file.pairExceptions ?? []) add({ kind: "pair", row: "pair", what: pairWhat(p), site: rowSite(p) });
+  }
+  for (const c of JOIN_ARITY) {
+    if (!c.idiom) continue;
+    const what = `\`${c.series}\` + \`-${c.ending}\`, ${ITEMS_BEFORE[c.items]}: ${c.use}, ${c.english}`;
+    out.push({ kind: "idiom", row: "join arity", what, site: undefined, file: "src/grammar/joins/arity.ts" });
+  }
+  return out;
+}
+
+const ITEMS_BEFORE = ["no item before", "one item before"] as const;
+
+const cell = (s: string): string => s.replace(/\|/g, "\\|");
+
+function where(site: string | undefined, file: string): string {
+  if (!site) return `\`${file}\` (no cite)`;
+  const { page, id } = splitAnchor(site);
+  const meta = existsSync(join(REPO_ROOT, "docs/meta", page));
+  return `[${site}](${meta ? page : `../grammar/${pageRelPath(page)}`}${id ? `#${id}` : ""})`;
+}
+
+/** The list as Markdown: one table per kind, in page order within it. */
+export function exceptionLines(items: readonly GrammarException[]): string[] {
+  const lines: string[] = [];
+  for (const kind of Object.keys(KINDS) as Kind[]) {
+    const of = items.filter((e) => e.kind === kind).sort((a, b) => (a.site ?? "~").localeCompare(b.site ?? "~") || a.row.localeCompare(b.row) || a.what.localeCompare(b.what));
+    lines.push(`### ${KINDS[kind].split(":")[0]} (${of.length})`, "", KINDS[kind], "");
+    if (!of.length) {
+      lines.push("None today.", "");
+      continue;
+    }
+    lines.push("| Where | Row | Exception |", "|-------|-----|-----------|");
+    const rows = of.map((e) => `| ${where(e.site, e.file)} | \`${cell(e.row)}\` | ${cell(e.what)} |`);
+    lines.push(...rows.filter((r, i) => rows.indexOf(r) === i));
+    lines.push("");
+  }
+  return lines;
+}
+
+/** The page with its generated part replaced, or undefined when the page has no markers. */
+export function withList(page: string, lines: readonly string[]): string | undefined {
+  const start = page.indexOf(START);
+  const end = page.indexOf(END, start);
+  if (start < 0 || end < 0) return undefined;
+  return `${page.slice(0, start)}${START}\n\n${lines.join("\n")}\n${page.slice(end)}`;
+}
+
+function run(argv: string[]): void {
+  const { flags } = cli.read(argv);
+  const items = grammarExceptions(GRAMMAR_FILES);
+  const page = readFileSync(PAGE_PATH, "utf8");
+  const next = withList(page, exceptionLines(items));
+  const counts = (Object.keys(KINDS) as Kind[]).map((k) => `${k} ${items.filter((e) => e.kind === k).length}`).join(", ");
+  if (next === undefined) {
+    console.log(`grammar-exceptions: docs/meta/${PAGE} has no \`${START}\` … \`${END}\` markers`);
+    process.exitCode = 1;
+    return;
+  }
+  if (flags.write) {
+    if (next !== page) writeFileSync(PAGE_PATH, next);
+    console.log(`grammar-exceptions --write: ${items.length} exceptions (${counts}); docs/meta/${PAGE} ${next === page ? "unchanged" : "written"}`);
+    return;
+  }
+  const fresh = next === page;
+  console.log(`grammar-exceptions --check: ${items.length} exceptions (${counts}); ${fresh ? "the page is current" : `docs/meta/${PAGE} is stale: run npm run grammar-exceptions -- --write`}`);
+  process.exitCode = fresh ? 0 : 1;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) run(process.argv.slice(2));

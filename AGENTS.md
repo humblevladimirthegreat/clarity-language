@@ -85,6 +85,7 @@ Stage pages sit in `beginner/`, `intermediate/`, or `advanced/` under `docs/gram
 | `translation-exercises.md` | Translation checkpoint policy. |
 | `design-decisions.md` | Why a form or reading is deliberately absent, and rejected alternatives. Not a restatement of grammar pages; settled readings go on grammar pages, never here. |
 | `unassigned-reserved.md` | Every spelling with no reading, marked open (no natural reading yet) or closed (by a design decision). Never linked from grammar pages. |
+| `grammar-exceptions.md` | Every exception a grammar row states to its own rule, generated from the rows by `npm run grammar-exceptions`. |
 | `feature-criteria.md` | The test a psychological feature must pass to enter the language. |
 | `language-name.md` | Why the name is Ageben. |
 | `site-redirects.md` | Public URL remaps. |
