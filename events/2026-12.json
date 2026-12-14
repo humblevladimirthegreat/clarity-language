@@ -29739,5 +29739,616 @@
       "id": "follow-ups-refill-2026-12-14",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-14T18:41:11.456Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "verify-and-test-tooling-fixes",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 1686,
+    "subject": {
+      "id": "verify-and-test-tooling-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:41:12.221Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "token-report-story-sessions",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 1687,
+    "subject": {
+      "id": "token-report-story-sessions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:41:13.024Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "engine-follow-ups-2026-12-14",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 1688,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-14",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:41:13.808Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "runner-tests-and-test-helpers",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 1689,
+    "subject": {
+      "id": "runner-tests-and-test-helpers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:41:14.640Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "backlog-and-tool-cli-fixes",
+        "kind": "story"
+      },
+      "value": 5
+    },
+    "seq": 1690,
+    "subject": {
+      "id": "backlog-and-tool-cli-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:41:15.426Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "grammar-and-procedure-wording",
+        "kind": "story"
+      },
+      "value": 6
+    },
+    "seq": 1691,
+    "subject": {
+      "id": "grammar-and-procedure-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:41:18.129Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene.md",
+        "kind": "epic"
+      },
+      "value": 50
+    },
+    "seq": 1692,
+    "subject": {
+      "id": "hygiene.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-14T18:41:18.875Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-small-smells",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 1693,
+    "subject": {
+      "id": "hygiene-small-smells",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:41:19.611Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-dedupe-tooling",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 1694,
+    "subject": {
+      "id": "hygiene-dedupe-tooling",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:41:20.450Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-dedupe-engine",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 1695,
+    "subject": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:41:21.248Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-untangle-interpret",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 1696,
+    "subject": {
+      "id": "hygiene-untangle-interpret",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:41:22.147Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-untangle-parse",
+        "kind": "story"
+      },
+      "value": 5
+    },
+    "seq": 1697,
+    "subject": {
+      "id": "hygiene-untangle-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:41:23.092Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-slow-tests",
+        "kind": "story"
+      },
+      "value": 6
+    },
+    "seq": 1698,
+    "subject": {
+      "id": "hygiene-slow-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:48:01.420Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "story-effort-required",
+        "kind": "story"
+      },
+      "value": 0
+    },
+    "seq": 1699,
+    "subject": {
+      "id": "story-effort-required",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:53:34.253Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene.md",
+        "kind": "epic"
+      },
+      "value": 5
+    },
+    "seq": 1700,
+    "subject": {
+      "id": "hygiene.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-14T18:53:55.564Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "optimization.md",
+        "kind": "epic"
+      },
+      "value": 4.5
+    },
+    "seq": 1701,
+    "subject": {
+      "id": "optimization.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-14T18:54:08.600Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "lean-tests.md",
+        "kind": "epic"
+      },
+      "value": 6
+    },
+    "seq": 1702,
+    "subject": {
+      "id": "lean-tests.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-14T18:54:16.896Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "prose-in-step.md",
+        "kind": "epic"
+      },
+      "value": 7
+    },
+    "seq": 1703,
+    "subject": {
+      "id": "prose-in-step.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-14T18:54:22.836Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "grammar-exceptions-audit",
+        "kind": "story"
+      },
+      "value": 8
+    },
+    "seq": 1704,
+    "subject": {
+      "id": "grammar-exceptions-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:56:54.780Z",
+    "by": "agent",
+    "command": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "priority-staged",
+      "story": "unit-chain-alts-once",
+      "value": 1
+    },
+    "seq": 1705,
+    "subject": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:56:55.545Z",
+    "by": "agent",
+    "command": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "priority-staged",
+      "story": "lint-meta-docs-speed",
+      "value": 2
+    },
+    "seq": 1706,
+    "subject": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:56:56.312Z",
+    "by": "agent",
+    "command": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "priority-staged",
+      "story": "construction-use-index",
+      "value": 3
+    },
+    "seq": 1707,
+    "subject": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:56:57.143Z",
+    "by": "agent",
+    "command": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "priority-staged",
+      "story": "heavy-slot-first-come",
+      "value": 4
+    },
+    "seq": 1708,
+    "subject": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:56:57.924Z",
+    "by": "agent",
+    "command": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "priority-staged",
+      "story": "allstar-config-key-intern",
+      "value": 5
+    },
+    "seq": 1709,
+    "subject": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:59:12.757Z",
+    "by": "session",
+    "command": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 98
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 98
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 9.006172600000001
+      }
+    },
+    "seq": 1710,
+    "subject": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:59:12.803Z",
+    "by": "session",
+    "command": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "finishing"
+    },
+    "seq": 1711,
+    "subject": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:59:12.822Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T18:59:12.816Z",
+      "id": "optimization-refill-2026-12-14",
+      "kind": "step-begun",
+      "main": "c954258b19e78a68c132a990c8e5bb8bbe590854",
+      "step": "rebase",
+      "tip": "dd07cd6985508fd37ea162eb7043808f5a12226b"
+    },
+    "seq": 1712,
+    "subject": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:59:12.839Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T18:59:12.833Z",
+      "id": "optimization-refill-2026-12-14",
+      "kind": "session-landing-begun",
+      "main": "c954258b19e78a68c132a990c8e5bb8bbe590854",
+      "step": "merged",
+      "tip": "dd07cd6985508fd37ea162eb7043808f5a12226b"
+    },
+    "seq": 1713,
+    "subject": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:59:12.861Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T18:59:12.853Z",
+      "id": "optimization-refill-2026-12-14",
+      "kind": "step-begun",
+      "main": "c954258b19e78a68c132a990c8e5bb8bbe590854",
+      "step": "rebase",
+      "tip": "dd07cd6985508fd37ea162eb7043808f5a12226b"
+    },
+    "seq": 1714,
+    "subject": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:59:12.917Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T18:59:12.908Z",
+      "id": "optimization-refill-2026-12-14",
+      "kind": "step-begun",
+      "main": "c954258b19e78a68c132a990c8e5bb8bbe590854",
+      "step": "rebase",
+      "tip": "f8c50865bc52db2c5e94c05d696bc4ed6e7a5b78"
+    },
+    "seq": 1715,
+    "subject": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T18:59:15.920Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T18:59:15.915Z",
+      "id": "optimization-refill-2026-12-14",
+      "kind": "step-begun",
+      "main": "e2eec3f73a8db68ebad25a8ec70a4883fc422805",
+      "step": "verify",
+      "tip": "c83634d515a4f40f480b4f94caba15ff1dd92729"
+    },
+    "seq": 1716,
+    "subject": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T19:00:51.686Z",
+    "by": "session",
+    "command": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 98
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 98
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 1717,
+    "subject": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T19:00:51.722Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T19:00:51.714Z",
+      "id": "optimization-refill-2026-12-14",
+      "kind": "step-begun",
+      "main": "e2eec3f73a8db68ebad25a8ec70a4883fc422805",
+      "step": "merge",
+      "tip": "c83634d515a4f40f480b4f94caba15ff1dd92729"
+    },
+    "seq": 1718,
+    "subject": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T19:00:51.929Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T19:00:51.921Z",
+      "id": "optimization-refill-2026-12-14",
+      "kind": "step-begun",
+      "main": "d8474d31e11001e4491714f8ae726b3f34df1f7f",
+      "step": "fold",
+      "tip": "c83634d515a4f40f480b4f94caba15ff1dd92729"
+    },
+    "seq": 1719,
+    "subject": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T19:00:52.382Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T19:00:52.375Z",
+      "id": "optimization-refill-2026-12-14",
+      "kind": "step-begun",
+      "main": "d8474d31e11001e4491714f8ae726b3f34df1f7f",
+      "step": "cleanup",
+      "tip": "c83634d515a4f40f480b4f94caba15ff1dd92729"
+    },
+    "seq": 1720,
+    "subject": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T19:00:52.849Z",
+    "by": "session",
+    "command": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "done"
+    },
+    "seq": 1721,
+    "subject": {
+      "id": "optimization-refill-2026-12-14",
+      "kind": "story"
+    }
   }
 ]
