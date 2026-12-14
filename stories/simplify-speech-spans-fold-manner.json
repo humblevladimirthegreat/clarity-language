@@ -1,12 +1,33 @@
 {
   "created": "2026-12-07T20:16:14.000Z",
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "b01e3e53-3d2b-412f-acc5-ef43a098e13a"
+    ],
+    "status": "running",
+    "takenUp": "2026-12-14T16:05:25.955Z"
   },
   "priority": {
     "at": "2026-12-08T03:01:37.000Z",
     "by": "agent",
     "value": 4
+  },
+  "sessionBuild": {
+    "claimed": "2026-12-14T16:05:25.955Z",
+    "reading": {
+      "resets_at": "2026-12-15T03:00:00.000Z",
+      "used": 94
+    },
+    "sessions": [
+      "b01e3e53-3d2b-412f-acc5-ef43a098e13a"
+    ],
+    "worktree": ".claude/worktrees/simplify-speech-spans-fold-manner"
   },
   "skipRetro": false,
   "staged": {}

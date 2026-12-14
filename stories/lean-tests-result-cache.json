@@ -1,20 +1,14 @@
 {
   "created": "2026-12-12T12:05:25.961Z",
   "life": {
-    "end": {
-      "at": "2026-12-14T15:55:57.942Z",
-      "main": "b5fbf4fc81b9fe3ea1b9ea32809244659b12adb8",
-      "step": "rebase",
-      "tip": "9e0d5f972151e36387296b05fb9b807d547d8854"
-    },
     "finished": [],
-    "phase": "1",
     "phases": [
       "1"
     ],
-    "rest": true,
     "sessions": [
-      "7e556289-f3db-4ece-bf9a-667915d0f5c6"
+      "7e556289-f3db-4ece-bf9a-667915d0f5c6",
+      "f3c83000-0b27-4444-9b8f-d3f3ff0c4e5a",
+      "1f8eec7a-aab8-4603-a0df-5705a45389d4"
     ],
     "spent": [
       {
@@ -30,9 +24,35 @@
         "sessionBuild": true,
         "step": "phase 1",
         "usd": 6.596226000000001
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 94
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 94
+        },
+        "id": "session-2",
+        "step": "rebase",
+        "usd": 0.24
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 94
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 94
+        },
+        "id": "session-3",
+        "step": "rebase",
+        "usd": 0.34
       }
     ],
-    "status": "finishing",
+    "status": "done",
     "takenUp": "2026-12-14T15:25:02.083Z"
   },
   "priority": {

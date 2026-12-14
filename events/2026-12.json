@@ -25810,5 +25810,200 @@
       "id": "ability-solver-row",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-14T16:03:22.136Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-result-cache",
+      "kind": "session-added",
+      "session": "f3c83000-0b27-4444-9b8f-d3f3ff0c4e5a"
+    },
+    "seq": 1453,
+    "subject": {
+      "id": "lean-tests-result-cache",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:03:22.166Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T16:03:22.156Z",
+      "id": "lean-tests-result-cache",
+      "kind": "step-begun",
+      "main": "64a430df3cc1ae8416a7842cd67f344adcae1a87",
+      "step": "verify",
+      "tip": "e8d88723f8a14c3702c3328f8fc635d621643d38"
+    },
+    "seq": 1454,
+    "subject": {
+      "id": "lean-tests-result-cache",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:05:04.952Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-result-cache",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 94
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 94
+        },
+        "step": "rebase",
+        "usd": 0.24
+      }
+    },
+    "seq": 1455,
+    "subject": {
+      "id": "lean-tests-result-cache",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:05:25.955Z",
+    "by": "session",
+    "command": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-15T03:00:00.000Z",
+        "used": 94
+      },
+      "session": "b01e3e53-3d2b-412f-acc5-ef43a098e13a",
+      "worktree": ".claude/worktrees/simplify-speech-spans-fold-manner"
+    },
+    "seq": 1456,
+    "subject": {
+      "id": "simplify-speech-spans-fold-manner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:12:51.995Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-result-cache",
+      "kind": "session-added",
+      "session": "1f8eec7a-aab8-4603-a0df-5705a45389d4"
+    },
+    "seq": 1457,
+    "subject": {
+      "id": "lean-tests-result-cache",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:12:52.032Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T16:12:52.021Z",
+      "id": "lean-tests-result-cache",
+      "kind": "step-begun",
+      "main": "64a430df3cc1ae8416a7842cd67f344adcae1a87",
+      "step": "verify",
+      "tip": "15883c27e8a84b349e6515c731ef0a7a46a3eb46"
+    },
+    "seq": 1458,
+    "subject": {
+      "id": "lean-tests-result-cache",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:14:42.050Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-result-cache",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 94
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 94
+        },
+        "step": "rebase",
+        "usd": 0.34
+      }
+    },
+    "seq": 1459,
+    "subject": {
+      "id": "lean-tests-result-cache",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:14:42.101Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T16:14:42.091Z",
+      "id": "lean-tests-result-cache",
+      "kind": "step-begun",
+      "main": "64a430df3cc1ae8416a7842cd67f344adcae1a87",
+      "step": "merge",
+      "tip": "15883c27e8a84b349e6515c731ef0a7a46a3eb46"
+    },
+    "seq": 1460,
+    "subject": {
+      "id": "lean-tests-result-cache",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:14:42.340Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T16:14:42.331Z",
+      "id": "lean-tests-result-cache",
+      "kind": "step-begun",
+      "main": "bceb6eb91c95523929a54fc317b8ec66be37b0d7",
+      "step": "fold",
+      "tip": "15883c27e8a84b349e6515c731ef0a7a46a3eb46"
+    },
+    "seq": 1461,
+    "subject": {
+      "id": "lean-tests-result-cache",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:14:42.895Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T16:14:42.884Z",
+      "id": "lean-tests-result-cache",
+      "kind": "step-begun",
+      "main": "bceb6eb91c95523929a54fc317b8ec66be37b0d7",
+      "step": "cleanup",
+      "tip": "15883c27e8a84b349e6515c731ef0a7a46a3eb46"
+    },
+    "seq": 1462,
+    "subject": {
+      "id": "lean-tests-result-cache",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T16:14:43.686Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-result-cache",
+      "kind": "done"
+    },
+    "seq": 1463,
+    "subject": {
+      "id": "lean-tests-result-cache",
+      "kind": "story"
+    }
   }
 ]
