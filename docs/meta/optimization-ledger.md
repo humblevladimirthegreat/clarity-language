@@ -2074,7 +2074,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions whose `verify --changed` ran on a clean tree: whether they follow with `verify -- --since main` or a scoped check before committing, against reading the PASS as the branch's verdict
 - **Harm:** a script or wait loop that reads verify's last line and misreads the new one, or a session that runs `--since main` where its uncommitted check sufficed
 - **Probe:** `bash /verify -- --since/`
-- **Status:** trial
+- **Status:** superseded by OPT-092
 - **Runs:**
   - cli-spec-lint 2026-12-11: not exercised, no `verify --changed` on a clean tree
   - test-cost-tool-tests 2026-12-11: not exercised, probe matched nothing
@@ -2441,5 +2441,18 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** owners and sessions that hand a leaf a chain of files to change: whether the brief lists every file on those paths, or the owner changes a fenced one first, and whether the leaf still reports work blocked behind a file its brief kept out
 - **Harm:** a leaf that edits files another cluster or leaf owns and conflicts at the merge, or an owner that grows its own context doing cuts before each leaf
 - **Probe:** `agent worker`
+- **Status:** trial
+- **Runs:**
+
+### OPT-092 verify --changed fails on a clean tree
+
+- **Tier:** user-applied
+- **Applied:** 2026-12-14, `dfb0b2aaf`, the user, in the session build of `hygiene-no-unused-locals`
+- **Cause:** OPT-070's note under a PASS still let a clean-tree `verify --changed` exit 0 after about a minute of jobs; in `hygiene-no-unused-locals` the session ran it as the Definition of Done's last check after committing everything, and it passed having checked nothing
+- **Change:** `scripts/verify.ts` (`runChanged`: with no uncommitted path and no `--since`, it prints `cleanTreeLine` and exits 1 before any job; the help for `--changed`), `scripts/lib/verify.ts` (`cleanTreeLine` is now the FAIL line), `scripts/lib/verify.test.ts`
+- **Expected:** about 1 critical-path minute per clean-tree run, and the tokens of a branch taken as green when it was not checked
+- **Watch:** sessions whose `verify --changed` ran on a clean tree: whether they follow the FAIL with `verify -- --since main` rather than rerunning `--changed` or reading the FAIL as a broken change
+- **Harm:** a script, hook or prompt that runs `verify --changed` after committing and now stops on its exit 1, or a session that commits early to avoid it
+- **Probe:** `bash /verify -- --changed/`
 - **Status:** trial
 - **Runs:**
