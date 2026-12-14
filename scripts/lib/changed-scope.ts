@@ -43,7 +43,11 @@ export const CHECKPOINT_INPUTS: ReadonlySet<string> = new Set([
   "data/lexicon-compounds.csv",
 ]);
 
-/** The lint jobs of scripts/build.mjs that need no site build, in build order; labels and commands match it. */
+/**
+ * The lint jobs of scripts/build.mjs that need no site build, in build order; labels and commands match its job table
+ * (scripts/lib/build-jobs.ts), except that the build runs `lint fallbacks` and `lint unused results` as one job
+ * (scripts/lint-typed.ts) that reports each under its own label.
+ */
 export const LINT_JOBS: readonly ScopedJob[] = [
   { label: "tsc", cmd: "node_modules/.bin/tsc", args: [] },
   { label: "tsc vitepress", cmd: "node_modules/.bin/vue-tsc",args: ["-p", "docs/grammar/.vitepress"] },
