@@ -10,6 +10,7 @@ import { hinge, nounCondition, nounHinge } from "./translate-conditions.js";
 import { clauseSequence, duringRules, excepted, resumedDetails, talkRules } from "./translate-links.js";
 import { prefixedKind } from "./translate-numeric.js";
 import { motiveRow, sakeRow } from "./translate-sake.js";
+import { abilityOf } from "./translate-ability.js";
 import { groundsOf, reportedQuestion, wrapOf } from "./translate-say.js";
 
 /** Any function, whatever it takes. */
@@ -32,6 +33,7 @@ export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   "Translator.sharedDetails": methods["sharedDetails"],
   "Translator.term": methods["term"],
   "Translator.verbJoin": methods["verbJoin"],
+  abilityOf,
   although,
   clauseSequence,
   duringRules,

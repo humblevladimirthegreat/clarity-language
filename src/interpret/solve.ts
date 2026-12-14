@@ -93,7 +93,7 @@ export function openReadings(program: string): Set<string> {
  * `fired` ids of generic rules that are not readings: a requirement's permission (R2-8), an act against a ban (R2-9), a
  * ban's denied permission (permission-consent.md#requirement), a place below the top's denied top (D22).
  */
-const GENERIC_IDS = new Set(["requires", "against", "bans", "place"]);
+const GENERIC_IDS = new Set(["requires", "against", "bans", "place", "able"]);
 
 /** Walk from conclusions back through `fired` and `used` to the readings that produced them. */
 export function explain(model: Model, start: readonly string[], ctx: Context): { because: string[]; switches: SolveSwitch[] } {
@@ -160,6 +160,11 @@ function clashPremises(model: Model, atom: string): string[] {
   // R4c decision 1, R4c-2 (D17): a rank one way and the other, or a closed tie and the rank it meets.
   if (name === "more" && args.length === 3) return [atom, `more(${args[0]},${args[2]},${args[1]})`];
   if (name === "tie" && args.length === 4) return [atom, `more(${args[0]},${args[1]},${args[2]})`];
+  // Row 61: *can never* against *can*, *can't for now* or *can't yet*, and *can't yet* against *can*, on one act.
+  if (name === "able" && args.length === 2 && (args[0] === "u" || args[0] === "e")) {
+    const other = (args[0] === "u" ? ["a", "o", "e"] : ["a"]).map((v) => `able(${v},${args[1]})`).find((t) => model.holds.has(t));
+    return other ? [atom, other] : [atom];
+  }
   // D22: two places for one member on one scale.
   if (name === "place" && args.length === 3) {
     const other = [...model.holds].find((h) => {

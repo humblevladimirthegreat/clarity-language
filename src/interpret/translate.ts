@@ -36,6 +36,7 @@ import { noteFrames, settleNoteSlots, takeNoteSlot } from "./translate-holder.js
 import { filledHeads, filledRules, viewClashes, viewWrap, type FillValues, type RuleFill } from "./translate-rows.js";
 import { motiveOf, motiveRow, sakeOf, sakeRow } from "./translate-sake.js";
 import { although, althoughAlone, expectationHolder } from "./translate-although.js";
+import { ABILITY_TITLE, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAct, unnamedAct } from "./translate-ability.js";
 import { detailKind, prefixHeads, thingKind } from "./translate-numeric.js";
 import {
   because,
@@ -314,7 +315,10 @@ export class Translator {
 
   detail(detail: Detail, ctx: Ctx): string {
     const number = detailNumber(detail);
-    const words = number ? this.value(number) : (detailKind(this, detail) ?? str(raws(detail.words)));
+    const plain = number ? this.value(number) : (detailKind(this, detail) ?? str(raws(detail.words)));
+    // Row 61: `oda` on `/w/` grades the adjective, `able(V, Adj)`.
+    const able = detailAbility(detail);
+    const words = able ? wrapText({ kind: "ability", vowel: able.values["stanceVowel"]! }, plain) : plain;
     const hosted = detail.hosted ? this.term(detail.hosted, `${detail.kind}`, { ...ctx, asserted: false }) : undefined;
     const nested = detail.details?.length ? `w(${detail.details.map((d) => this.detail(d, ctx)).join(",")})` : undefined;
     const rest = hosted || nested ? `,${hosted ?? "none"},${nested ?? "w"}` : "";
@@ -371,6 +375,8 @@ export class Translator {
     const kinds = claim.predicate.map((p, i) => this.kind(p, claim.predicate.length > 1 ? `g${i + 1}` : "g", ctx));
     const all = [...claim.details, ...resumedDetails(this, claim, ctx.reading)];
     const details = all.length ? [`w(${all.map((d) => this.detail(d, ctx)).join(",")})`] : [];
+    // Row 61: a verbless ability claim is about an activity it does not name.
+    if (!claim.verb && ctx.wrap?.kind === "ability" && claim === ctx.reading.claim) return unnamedAct(ctx.id, [...roles, ...kinds.map((k) => `g(${k})`), ...details]);
     if (!claim.verb && kinds.length === 1 && roles.length === 1 && claim.roles.z && !details.length) {
       return `isa(${this.term(claim.roles.z, "z", ctx)},${kinds[0]})`;
     }
@@ -442,8 +448,9 @@ export class Translator {
     const terms = claimTerms(reading.claim);
     for (const t of terms) {
       // R4c-3 (D7): `ue` with a verb denies each listed item, as `u` does.
-      for (const f of termFrames(t)) if (!(t.kind === "list" && (f.key === "joinSeries:u" || (f.key === "joinSeries:ue" && reading.claim.verb)))) return { construction: f.construction, key: f.key, reason: "noRow" };
-      for (const d of termDetails(t)) if (d.frames?.length || d.content?.length) return { construction: d.construction, key: d.key, reason: "noRow" };
+      // Row 61: the ability vowel in the verb, and `oda` on `/w/` before an adjective.
+      for (const f of termFrames(t)) if (!(t.kind === "list" && (f.key === "joinSeries:u" || (f.key === "joinSeries:ue" && reading.claim.verb))) && !abilityTermFrame(reading, t, f)) return { construction: f.construction, key: f.key, reason: "noRow" };
+      for (const d of termDetails(t)) if ((d.frames?.length && !detailAbility(d)) || d.content?.length) return { construction: d.construction, key: d.key, reason: "noRow" };
     }
     for (const d of reading.claim.details) if (d.frames?.length || d.content?.length) return { construction: d.construction, key: d.key, reason: "noRow" };
     return undefined;
@@ -474,6 +481,8 @@ export class Translator {
       else if (f.key === "hookJob:zone" && !out.zone) out.zone = f;
       // R4d decision O-6: NOTIONAL wraps the claim (notional.md#notional-as-if-framing).
       else if (f.key === "overlay:notional:th" && !out.notional) out.notional = f;
+      // Row 61: `oda` on `/h/` (can-and-cant.md#ability-fallback).
+      else if (f.key === "overlay:ability:h" && !out.ability) out.ability = f;
       else
       if (HINGE_KEYS.has(f.key) && CONDITIONAL[f.values["gloss"] ?? ""] && !out.hinge) out.hinge = f;
       else if ((f.key === "joinSeries:ua" || f.key === "joinSeries:u:kind") && !out.universal) out.universal = f;
@@ -625,7 +634,7 @@ export class Translator {
       else if (over(reading, other, frames.may)) mayOver = frames.restrictor ? "outcome" : undefined;
       else return this.leave(reading, combination);
     }
-    const wrapped = wrapOf(this, reading, frames, ctx);
+    const wrapped = abilityOf(this, reading, frames) ?? wrapOf(this, reading, frames, ctx);
     if (wrapped && "reason" in wrapped) return this.leave(reading, wrapped);
     // R4b-2: *because* runs inside a holder's own view, never under a say word.
     if (wrapped && (frames.zone || (frames.because && (wrapped.kind !== "view" || wrapped.say)))) return this.leave(reading, combination);
@@ -692,6 +701,8 @@ export class Translator {
     }
     this.accounting.set(reading.id, { parts, used: this.used });
     if (wrapped) this.wraps.set(reading.id, wrapped);
+    // Row 61: the act an ability names joins the `abl(T)` domain.
+    if (wrapped?.kind === "ability") noteAct(this, this.claim(reading.claim, ctx));
     acts.forEach((frame) => this.notes.push({ reading: reading.id, frame }));
     if (may) this.notes.push({ reading: reading.id, frame: may });
     if (denied) this.notes.push({ reading: reading.id, frame: reading.stanceLists![0]!.inner?.[0] ?? denied });
@@ -1378,6 +1389,7 @@ export class Translator {
     return [
       ...GENERIC,
       ...section(VIEW_SAY_TITLE, [...this.wraps.values()].some((w) => sayOf(w) && w.kind === "view") ? VIEW_SAY : []),
+      ...section(ABILITY_TITLE, abilitySection(this)),
       ...section("Switches.", switches),
       "",
       ...withdrawn(this.lines, this.withdrawn),
