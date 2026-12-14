@@ -1,0 +1,315 @@
+/**
+ * The result cache of a full `npm test` (docs/meta/testing.md#result-cache): a test file whose inputs are unchanged since
+ * it last passed is skipped, and its times carry over.
+ *
+ * A test file's key hashes three parts: its import closure (scripts/lib/test-imports.ts, `scanGraph`), the files it reads
+ * that it does not import (the tracked-file record of scripts/lib/test-doc-reads.json, scripts/lib/doc-reads.ts), and
+ * the inputs every test shares ({@link SHARED_INPUTS}, Node's version). A file's hash is its git blob hash: `git ls-files
+ * -s` gives every tracked file's, and only the files `git status` names are read and hashed. Each module's scan is cached
+ * by its blob hash, so a run scans only what changed since the last.
+ *
+ * A file has no key, and always runs, when the scan is blind to part of its closure, or when its record is missing or
+ * older than its source. The check loads no test code. Both caches live in tmp/cache/ ({@link RESULTS_FILE}, {@link SCANS_FILE}).
+ */
+import { createHash } from "node:crypto";
+import { lstatSync, mkdirSync, readFileSync, readlinkSync, renameSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+
+import { tmpPath } from "../../src/tmp-paths.ts";
+import { sourceHash, type DocReads } from "./doc-reads.ts";
+import { git as realGit, type GitRun } from "./git-run.ts";
+import { scanGraph, scanImports, type GraphNode, type ImportScan } from "./test-imports.ts";
+
+/** Bumped when the key's recipe changes, so every stored key misses. */
+const CACHE_VERSION = 1;
+
+/** The files every test depends on: a change to one runs every test file. */
+export const SHARED_INPUTS = [
+  "package-lock.json",
+  "package.json",
+  "tsconfig.json",
+  "scripts/test.mjs",
+  "scripts/lib/test-shards.ts",
+  "scripts/lib/test-times-reporter.mjs",
+  "scripts/lib/test-cache.ts",
+] as const;
+
+/**
+ * Environment variables that change what a test does or checks, each of which turns the cache off for the run:
+ * `TEST_NO_CACHE=1` is `--no-cache` set through the build, `UPDATE_GOLDEN` rewrites goldens, `TEST_BUDGETS` needs every
+ * file's times, and the two debug switches change what a test prints.
+ */
+export const CACHE_OFF_ENV = ["TEST_NO_CACHE", "TEST_BUDGETS", "UPDATE_GOLDEN", "AGEBEN_TRACE", "AGEBEN_DEBUG"] as const;
+
+/** Where each test file's last passing key and times are kept. */
+export const RESULTS_FILE = tmpPath("cache", "test-results.json");
+/** Where each module's import scan is kept, by blob hash. */
+export const SCANS_FILE = tmpPath("cache", "test-imports.json");
+
+/** What a file hashes as when it does not exist. */
+const ABSENT = "absent";
+
+const sha = (text: string): string => createHash("sha1").update(text).digest("hex");
+
+// ── The tree ──
+
+/** git's blob hash of a file's bytes: the hash `git ls-files -s` prints for it. */
+export function blobHash(bytes: Buffer | string): string {
+  const body = typeof bytes === "string" ? Buffer.from(bytes) : bytes;
+  return createHash("sha1").update(`blob ${body.length}\0`).update(body).digest("hex");
+}
+
+/** Path → blob hash, from `git ls-files -s -z`. */
+export function parseLsFiles(out: string): Map<string, string> {
+  const tree = new Map<string, string>();
+  for (const entry of out.split("\0")) {
+    if (!entry) continue;
+    const match = /^\d+ ([0-9a-f]+) \d+\t(.+)$/s.exec(entry);
+    if (!match) throw new Error(`git ls-files -s printed a line it never prints: ${JSON.stringify(entry)}`);
+    tree.set(match[2]!, match[1]!);
+  }
+  return tree;
+}
+
+/** The paths `git status --porcelain=v1 -z` names: `changed` whose content differs from the index (edited, added, untracked), and `deleted`. */
+export function parseStatus(out: string): { changed: string[]; deleted: string[] } {
+  const changed: string[] = [];
+  const deleted: string[] = [];
+  const entries = out.split("\0");
+  for (let index = 0; index < entries.length; index++) {
+    const entry = entries[index]!;
+    if (!entry) continue;
+    const [x, y, path] = [entry[0], entry[1], entry.slice(3)];
+    // A rename or copy is followed by its old path, which the tree no longer holds under the index's hash.
+    if (x === "R" || x === "C") deleted.push(entries[++index]!);
+    (x === "D" || y === "D" ? deleted : changed).push(path);
+  }
+  return { changed, deleted };
+}
+
+/** The blob hash of the file at `path` on disk (a link hashes as its target, as git stores it), or undefined when there is none. */
+function diskHash(root: string, path: string): string | undefined {
+  const full = join(root, path);
+  const stat = lstatSync(full, { throwIfNoEntry: false });
+  if (!stat || stat.isDirectory()) return undefined;
+  return blobHash(stat.isSymbolicLink() ? readlinkSync(full) : readFileSync(full));
+}
+
+/**
+ * Every tracked and untracked (not ignored) file of the checkout at `root`, with the blob hash of what is on disk: the
+ * index's hash, and a read only for each file `git status` names; or why git failed.
+ */
+export function readTree(root: string, git: GitRun = realGit): { tree: Map<string, string> } | { error: string } {
+  const listed = git(root, "ls-files", "-s", "-z");
+  if (!listed.ok) return { error: `git ls-files failed: ${listed.out}` };
+  const status = git(root, "status", "--porcelain=v1", "-z", "--untracked-files=all");
+  if (!status.ok) return { error: `git status failed: ${status.out}` };
+  const tree = parseLsFiles(listed.out);
+  const { changed, deleted } = parseStatus(status.out);
+  for (const path of deleted) tree.delete(path);
+  for (const path of changed) {
+    const hash = diskHash(root, path);
+    if (hash === undefined) tree.delete(path);
+    else tree.set(path, hash);
+  }
+  return { tree };
+}
+
+// ── Keys ──
+
+/** Why a file has no key and must run, or its key. */
+export type FileKey = { key: string } | { reason: string };
+
+/** What {@link fileKeys} reads: the tree, each module's scan, the tracked-file record, and each test file's source. */
+export type KeyInputs = {
+  tree: ReadonlyMap<string, string>;
+  /** A module's scan; the tree's hash names it. */
+  scan: (path: string) => ImportScan;
+  reads: DocReads;
+  /** A test file's source text, for its record's hash. */
+  source: (test: string) => string;
+  /** Node's version. */
+  node: string;
+  /** The hash of a path outside the tree (ignored, or gone), or undefined when there is none. */
+  outside?: (path: string) => string | undefined;
+};
+
+/** The key part every test shares: the key's recipe, Node's version and {@link SHARED_INPUTS}. */
+function sharedPart(inputs: KeyInputs, hashOf: (path: string) => string): string {
+  return [`version ${CACHE_VERSION}`, `node ${inputs.node}`, ...SHARED_INPUTS.map((path) => `shared ${path} ${hashOf(path)}`)].join("\n");
+}
+
+/**
+ * Each test file's key, or why it has none. `graph` is filled with the scan of every module the files reach, and so
+ * gives the import graph back to the caller.
+ */
+export function fileKeys(tests: readonly string[], inputs: KeyInputs, graph = new Map<string, GraphNode>()): Map<string, FileKey> {
+  const { tree } = inputs;
+  const hashOf = (path: string): string => tree.get(path) ?? inputs.outside?.(path) ?? ABSENT;
+  const exists = (path: string): boolean => tree.has(path) || inputs.outside?.(path) !== undefined;
+  for (const [file, node] of scanGraph(tests, inputs.scan, exists)) graph.set(file, node);
+  const shared = sharedPart(inputs, hashOf);
+  const paths = [...tree.keys()].sort();
+  const dirs = new Map<string, string>();
+  // A listed directory stands for every file under it; `./` is the checkout's root.
+  const dirHash = (dir: string): string => {
+    let hash = dirs.get(dir);
+    if (hash === undefined) {
+      const under = dir === "./" ? paths : paths.filter((path) => path.startsWith(dir));
+      hash = sha(under.map((path) => `${path} ${tree.get(path)}`).join("\n"));
+      dirs.set(dir, hash);
+    }
+    return hash;
+  };
+
+  const keys = new Map<string, FileKey>();
+  for (const test of tests) {
+    const closure = new Set<string>();
+    const queue = [test];
+    let blind: string | undefined;
+    for (let file = queue.pop(); file !== undefined && blind === undefined; file = queue.pop()) {
+      if (closure.has(file)) continue;
+      closure.add(file);
+      const node = graph.get(file)!;
+      if (node.blind.length) blind = `${file} holds ${node.blind[0]}`;
+      queue.push(...node.imports);
+    }
+    const record = inputs.reads[test];
+    if (blind !== undefined) keys.set(test, { reason: `the import scan cannot see all it loads: ${blind}` });
+    else if (!record?.tracked) keys.set(test, { reason: "no record of the files it reads: npm run test-doc-reads -- --write FILE" });
+    else if (record.hash !== sourceHash(inputs.source(test))) keys.set(test, { reason: "its record of the files it reads is older than it: npm run test-doc-reads -- --write FILE" });
+    else {
+      const lines = [shared, ...[...closure].sort().map((path) => `import ${path} ${hashOf(path)}`), ...record.reads.map((path) => `read ${path} ${path.endsWith("/") ? dirHash(path) : hashOf(path)}`)];
+      keys.set(test, { key: sha(lines.join("\n")) });
+    }
+  }
+  return keys;
+}
+
+// ── The stored results ──
+
+/** A test file's last passing run: its key, its seconds, and each of its tests' seconds, keyed `<file> :: <name>`. */
+export type CacheEntry = { key: string; seconds: number; tests: Record<string, number> };
+export type ResultCache = { version: number; files: Record<string, CacheEntry> };
+
+export const EMPTY_CACHE: ResultCache = { version: CACHE_VERSION, files: {} };
+
+/** The files to run (key differs, none, no passing key) and those to skip, each list in the order of `files`. */
+export function selectRuns(files: readonly string[], keys: ReadonlyMap<string, FileKey>, cache: ResultCache): { run: string[]; skip: string[] } {
+  const run: string[] = [];
+  const skip: string[] = [];
+  for (const file of files) {
+    const key = keys.get(file);
+    const entry = cache.files[file];
+    (key && "key" in key && entry?.key === key.key ? skip : run).push(file);
+  }
+  return { run, skip };
+}
+
+/** What a run's times logs say of the files it ran: each file's seconds and tests', and the files with a failing test. */
+export type RunOutcome = { files: ReadonlyMap<string, number>; tests: ReadonlyMap<string, number>; failed: ReadonlySet<string> };
+
+/**
+ * The cache after a run: each file that ran and passed (it has times and no failing test, and `trusted` holds it) gets
+ * its key and times; each other file that ran loses its entry, so it runs next time; a skipped file keeps its own; a file
+ * no longer in `files` is dropped.
+ */
+export function updateCache(cache: ResultCache, files: readonly string[], keys: ReadonlyMap<string, FileKey>, ran: readonly string[], outcome: RunOutcome, trusted: ReadonlySet<string>): ResultCache {
+  const out: ResultCache = { version: CACHE_VERSION, files: {} };
+  const ranSet = new Set(ran);
+  for (const file of files) {
+    if (!ranSet.has(file)) {
+      if (cache.files[file]) out.files[file] = cache.files[file]!;
+      continue;
+    }
+    const key = keys.get(file);
+    const seconds = outcome.files.get(file);
+    if (!key || !("key" in key) || seconds === undefined || outcome.failed.has(file) || !trusted.has(file)) continue;
+    const prefix = `${file} :: `;
+    const tests = Object.fromEntries([...outcome.tests].filter(([name]) => name.startsWith(prefix)));
+    out.files[file] = { key: key.key, seconds, tests };
+  }
+  return out;
+}
+
+/** The skipped files' times, in the shape of a shard's times log, so `npm run test-times` and the cost check see every file. */
+export function carriedTimes(cache: ResultCache, skip: readonly string[]): { files: Record<string, number>; tests: Record<string, number> } {
+  const files: Record<string, number> = {};
+  const tests: Record<string, number> = {};
+  for (const file of skip) {
+    const entry = cache.files[file]!;
+    files[file] = entry.seconds;
+    Object.assign(tests, entry.tests);
+  }
+  return { files, tests };
+}
+
+// ── When the cache is on ──
+
+/**
+ * Why a run uses no cache, or null when it does. Only a full run with no flag for node uses it, and not with
+ * `--no-cache`, `--budgets`, or one of {@link CACHE_OFF_ENV} set.
+ */
+export function cacheOff(run: { named: boolean; nodeFlags: boolean; noCache: boolean; budgets: boolean; env: NodeJS.ProcessEnv }): string | null {
+  if (run.named) return "a run of named files";
+  if (run.nodeFlags) return "a flag passed to node";
+  if (run.noCache) return "--no-cache";
+  if (run.budgets) return "--budgets, which needs every file's times";
+  const set = CACHE_OFF_ENV.find((name) => run.env[name]);
+  return set ? `${set} is set` : null;
+}
+
+// ── Reading and writing the caches ──
+
+function readJson<T>(file: string, fallback: T, valid: (value: T) => boolean): T {
+  let value: T;
+  try {
+    value = JSON.parse(readFileSync(file, "utf8")) as T;
+  } catch (error) {
+    if (!(error instanceof SyntaxError) && (error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    return fallback; // fallback: optional data: a missing or cut-off cache starts empty, so every file runs
+  }
+  return valid(value) ? value : fallback;
+}
+
+/** Writes `value` as JSON by a rename, so a reader never sees half a file. */
+function writeJson(file: string, value: unknown): void {
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(`${file}.next`, `${JSON.stringify(value)}\n`);
+  renameSync(`${file}.next`, file);
+}
+
+export const readResults = (file = RESULTS_FILE): ResultCache => readJson(file, EMPTY_CACHE, (value) => value?.version === CACHE_VERSION && typeof value.files === "object");
+export const writeResults = (cache: ResultCache, file = RESULTS_FILE): void => writeJson(file, cache);
+
+/** A full run's plan: the files to run and skip, each file's key, the import graph, and the check's seconds. */
+export type CachePlan = { run: string[]; skip: string[]; keys: Map<string, FileKey>; graph: Map<string, GraphNode>; cache: ResultCache; seconds: number };
+
+/**
+ * The cache check of a full run over `files` in the checkout at `root`: reads the tree, scans the modules (from the scan
+ * cache where it can), keys each file, and picks the files to run. An error when git fails, so the run runs every file.
+ */
+export function planFromCache(root: string, files: readonly string[], reads: DocReads, git: GitRun = realGit): CachePlan | { error: string } {
+  const start = performance.now();
+  const read = readTree(root, git);
+  if ("error" in read) return read;
+  const { tree } = read;
+  const stored = readJson<Record<string, ImportScan>>(SCANS_FILE, {}, (value) => typeof value === "object" && value !== null);
+  const scans: Record<string, ImportScan> = {};
+  const outsideHashes = new Map<string, string | undefined>();
+  const outside = (path: string): string | undefined => {
+    if (!outsideHashes.has(path)) outsideHashes.set(path, diskHash(root, path));
+    return outsideHashes.get(path);
+  };
+  const scan = (path: string): ImportScan => {
+    const hash = tree.get(path) ?? outside(path)!;
+    scans[hash] ??= stored[hash] ?? scanImports(readFileSync(join(root, path), "utf8"));
+    return scans[hash]!;
+  };
+  const graph = new Map<string, GraphNode>();
+  const keys = fileKeys(files, { tree, scan, reads, source: (test) => readFileSync(join(root, test), "utf8"), node: process.version, outside }, graph);
+  writeJson(SCANS_FILE, scans);
+  const cache = readResults();
+  const { run, skip } = selectRuns(files, keys, cache);
+  return { run, skip, keys, graph, cache, seconds: (performance.now() - start) / 1000 };
+}
