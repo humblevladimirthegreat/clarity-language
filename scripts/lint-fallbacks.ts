@@ -245,14 +245,28 @@ function jsFiles(dir: string): string[] {
   return out;
 }
 
-/** Every finding under `root`, from `projects` (tsconfig paths) and the JS files of `jsDirs`. */
-export function fallbacks(root: string, projects = PROJECTS, jsDirs = JS_DIRS): Finding[] {
+/** The TypeScript files of a parsed project. */
+export function projectFiles(project: ts.ParsedCommandLine): string[] {
+  return project.fileNames.filter((f) => /\.[cm]?ts$/.test(f));
+}
+
+/** A program over the TypeScript files of a parsed project, for a lint: no emit, no build info. */
+export function lintProgram(project: ts.ParsedCommandLine): ts.Program {
+  return ts.createProgram(projectFiles(project), { ...project.options, incremental: false, noEmit: true });
+}
+
+/**
+ * Every finding under `root`, from `projects` (tsconfig paths) and the JS files of `jsDirs`. `built` holds programs
+ * already made by {@link lintProgram}, by project path, so a caller that shares one with another lint builds it once
+ * (scripts/lint-typed.ts).
+ */
+export function fallbacks(root: string, projects = PROJECTS, jsDirs = JS_DIRS, built: ReadonlyMap<string, ts.Program> = new Map()): Finding[] {
   root = resolve(root);
   const programs: { program: ts.Program; files: Set<string> }[] = [];
   for (const path of projects) {
     const project = readProject(resolve(root, path));
-    const fileNames = project.fileNames.filter((f) => /\.[cm]?ts$/.test(f));
-    programs.push({ program: ts.createProgram(fileNames, { ...project.options, incremental: false, noEmit: true }), files: new Set(fileNames.map((f) => resolve(f))) });
+    const program = built.get(path) ?? lintProgram(project);
+    programs.push({ program, files: new Set(projectFiles(project).map((f) => resolve(f))) });
   }
   const js = jsDirs.flatMap((dir) => jsFiles(resolve(root, dir)));
   if (js.length) {
@@ -278,17 +292,18 @@ export function report(findings: readonly Finding[]): string[] {
   return findings.map((f) => `${f.file}:${f.line}: ${f.rule}: ${f.message}`);
 }
 
+/** The lint's output for its findings, and its exit code. */
+export function fallbacksOutput(findings: readonly Finding[]): { lines: string[]; code: number } {
+  const n = findings.length;
+  if (!n) return { lines: ["OK: no fallback hides an unexpected state."], code: 0 };
+  return { lines: [...report(findings), `fallbacks: ${n} finding${n === 1 ? "" : "s"}; fix each, or mark an intended one \`// fallback: <reason>\` (docs/meta/code-layout.md#fail-loudly)`], code: 1 };
+}
+
 function main(): void {
   const { args } = cli.parse(process.argv.slice(2));
-  const findings = fallbacks(resolve(args.root ?? process.cwd()));
-  for (const line of report(findings)) console.log(line);
-  if (findings.length) {
-    const n = findings.length;
-    console.log(`fallbacks: ${n} finding${n === 1 ? "" : "s"}; fix each, or mark an intended one \`// fallback: <reason>\` (docs/meta/code-layout.md#fail-loudly)`);
-    process.exitCode = 1;
-  } else {
-    console.log("OK: no fallback hides an unexpected state.");
-  }
+  const { lines, code } = fallbacksOutput(fallbacks(resolve(args.root ?? process.cwd())));
+  for (const line of lines) console.log(line);
+  process.exitCode = code;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main();

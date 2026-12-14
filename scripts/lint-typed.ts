@@ -1,0 +1,48 @@
+/**
+ * The build's two type-checker lints in one process, over one TypeScript program of tsconfig.json: `lint fallbacks`
+ * (scripts/lint-fallbacks.ts) and `lint unused results` (scripts/lint-unused-results.ts). A type checker's program is
+ * the cost of each, so one shared program saves a build of it on every run. Each lint keeps its findings, its output and
+ * its exit status, and its own `npm run lint:*` script; this prints each one's output followed by a `::part <label>
+ * <code>` line, so the build reports each under its own label (scripts/lib/build-jobs.ts, `splitParts`).
+ */
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+import { defineCli } from "../src/define-cli.mjs";
+import { partLine } from "./lib/build-jobs.ts";
+import { readProject } from "./lib/deps.ts";
+import { fallbacks, fallbacksOutput, lintProgram, PROJECTS } from "./lint-fallbacks.ts";
+import { unusedResults, unusedResultsOutput } from "./lint-unused-results.ts";
+
+const cli = defineCli({
+  summary:
+    "Runs lint:fallbacks and lint:unused-results over one TypeScript program, for the build. Prints each lint's output,\n" +
+    "then `::part <label> <code>`; the build reports each lint under its own label.",
+  args: [{ name: "root", optional: true, path: true, help: "the repo to read (default the working directory)" }],
+  exits: { 0: "neither lint found anything", 1: "a lint found something; its output says what" },
+});
+
+/** The labels the build reports the two lints under. */
+export const FALLBACKS_LABEL = "lint fallbacks";
+export const UNUSED_RESULTS_LABEL = "lint unused results";
+
+/** Both lints' output over one program of `root`/tsconfig.json, each closed by its part line, and the worse exit code. */
+export function typedLints(root: string): { lines: string[]; code: number } {
+  root = resolve(root);
+  const main = PROJECTS[0]!;
+  const program = lintProgram(readProject(resolve(root, main)));
+  const parts = [
+    { label: FALLBACKS_LABEL, ...fallbacksOutput(fallbacks(root, PROJECTS, undefined, new Map([[main, program]]))) },
+    { label: UNUSED_RESULTS_LABEL, ...unusedResultsOutput(unusedResults(root, program)) },
+  ];
+  return { lines: parts.flatMap((part) => [...part.lines, partLine(part.label, part.code)]), code: Math.max(...parts.map((part) => part.code)) };
+}
+
+function main(): void {
+  const { args } = cli.parse(process.argv.slice(2));
+  const { lines, code } = typedLints(args.root ?? process.cwd());
+  for (const line of lines) console.log(line);
+  process.exitCode = code;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main();

@@ -15,6 +15,7 @@ import ts from "typescript";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { readProject } from "./lib/deps.ts";
+import { lintProgram } from "./lint-fallbacks.ts";
 
 const cli = defineCli({
   summary:
@@ -174,11 +175,13 @@ function fileFindings(sf: ts.SourceFile, checker: ts.TypeChecker, gitTypes: Set<
   return out;
 }
 
-/** Every finding under `root`/scripts, the program built from `root`/tsconfig.json. */
-export function unusedResults(root: string): Finding[] {
+/**
+ * Every finding under `root`/scripts, in the program built from `root`/tsconfig.json, or in `program` when given: one
+ * shared with another lint over the same project (scripts/lint-typed.ts).
+ */
+export function unusedResults(root: string, program?: ts.Program): Finding[] {
   root = resolve(root);
-  const project = readProject(resolve(root, "tsconfig.json"));
-  const program = ts.createProgram(project.fileNames, { ...project.options, incremental: false, noEmit: true });
+  program ??= lintProgram(readProject(resolve(root, "tsconfig.json")));
   const checker = program.getTypeChecker();
   const gitTypes = gitResultTypes(program, checker, root);
   const scripts = resolve(root, "scripts") + sep;
@@ -190,14 +193,18 @@ export function unusedResults(root: string): Finding[] {
   return out.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
 }
 
+/** The lint's output for its findings, and its exit code. */
+export function unusedResultsOutput(findings: readonly Finding[]): { lines: string[]; code: number } {
+  if (!findings.length) return { lines: ["OK: no git or npm result is thrown away unread, no run-queue promise is dropped, and every stop is returned."], code: 0 };
+  const n = findings.length;
+  return { lines: [...findings.map((f) => `${f.file}:${f.line}: ${f.message}`), `${n} finding${n === 1 ? "" : "s"}: an unread git or npm result, a dropped run-queue promise or an unreturned stop`], code: 1 };
+}
+
 function main(): void {
   const { args } = cli.parse(process.argv.slice(2));
-  const findings = unusedResults(args.root ?? process.cwd());
-  for (const f of findings) console.log(`${f.file}:${f.line}: ${f.message}`);
-  if (findings.length) {
-    console.log(`${findings.length} finding${findings.length === 1 ? "" : "s"}: an unread git or npm result, a dropped run-queue promise or an unreturned stop`);
-    process.exitCode = 1;
-  } else console.log("OK: no git or npm result is thrown away unread, no run-queue promise is dropped, and every stop is returned.");
+  const { lines, code } = unusedResultsOutput(unusedResults(args.root ?? process.cwd()));
+  for (const line of lines) console.log(line);
+  process.exitCode = code;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main();
