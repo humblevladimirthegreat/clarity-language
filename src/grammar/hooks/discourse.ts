@@ -171,7 +171,7 @@ export const grammar = {
         classNote: "Ties this sentence to prior talk: add, reword, replace, except. With `-r` it points back to an earlier stretch (`discourse-hooks.md#discourse`)",
       },
       solve: {
-        fn: "clauseSequence",
+        fn: "clauseList",
         table: {
           row: 51,
           title: "A run of discourse hooks on a later clause, or after a linker: each hook does its own job, as at the front",

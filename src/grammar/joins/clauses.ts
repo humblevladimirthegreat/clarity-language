@@ -191,17 +191,29 @@ export const grammar = {
         classNote: "One reading per member (rule 1); the join itself is read by its `joinSeries` row",
       },
       prefer: { realize: "clauseJoinGloss" },
-      solve: {
-        fn: "clauseSequence",
-        rules: [{ head: "holds(then(E1, E2))", body: ["on(Id)"], kind: "holds" }],
-        table: {
-          row: 50,
-          title: "A clause sequence: `xan` claims each clause, `xun` denies the later one",
-          keys: "`clauseJoin` (a clause list, series `a`, ending `-n`)",
-          anchors: "`clause-sequence.md#clause-sequence`",
-          program: "Rows 1 and 2 on each member, under the outer reading's `on(Id)` (`zazozon vehohel xun zazozor vowurol.`: `ehohe(z(azozo))`, `neg(owuro(z(azozo)))`), and for each `xan` step the data `holds(then(E1, E2)) :- on(Id).`, kept apart from `while` and `cause` (`zazozon vehohel xan zazozor vowurol.`: `then(ehohe(z(azozo)),owuro(z(azozo)))`); `xun` adds no `then`. A sequence question asks each member (a `xun` member's denial) and each `xan` step's `then`: asked back it is yes, in the other order unknown; asked with `yel`, the act word's copy on each member is stripped as the outer one is, so it asks the same (the `?` form stays left: its tone frame has no row). Only when the outer reading holds nothing but the list, and each member has a row and no frame but first mentions and a statement act word (row 52). Each member's first mentions are its own, `nm` on the member's id as *Things* in [encoding](#encoding) says (`zazozon dodozel vayebel xan zalazun dabedal vayebel.`: `nm(\"t:0.0/m0\",d)`, `nm(\"t:0.0/m1\",d)`), and a later member's resume binds the earlier member's (`zazozon dodozel vayebel xan zodozer veruvol.`: `eruvo(z(nm(\"t:0.0/m0\",d)))`); `xen`, `xam` and the rest stay left",
+      solve: [
+        {
+          fn: "clauseList",
+          rules: [{ head: "holds(then(E1, E2))", body: ["on(Id)"], kind: "holds" }],
+          table: {
+            row: 50,
+            title: "A clause sequence: `xan` claims each clause, `xun` denies the later one",
+            keys: "`clauseJoin` (a clause list, series `a`, ending `-n`)",
+            anchors: "`clause-sequence.md#clause-sequence`",
+            program: "Rows 1 and 2 on each member, under the outer reading's `on(Id)` (`zazozon vehohel xun zazozor vowurol.`: `ehohe(z(azozo))`, `neg(owuro(z(azozo)))`), and for each `xan` step the data `holds(then(E1, E2)) :- on(Id).`, kept apart from `while` and `cause` (`zazozon vehohel xan zazozor vowurol.`: `then(ehohe(z(azozo)),owuro(z(azozo)))`); `xun` adds no `then`. A sequence question asks each member (a `xun` member's denial) and each `xan` step's `then`: asked back it is yes, in the other order unknown; asked with `yel`, the act word's copy on each member is stripped as the outer one is, so it asks the same (the `?` form stays left: its tone frame has no row). Only when the outer reading holds nothing but the list, and each member has a row and no frame but first mentions and a statement act word (row 52). Each member's first mentions are its own, `nm` on the member's id as *Things* in [encoding](#encoding) says (`zazozon dodozel vayebel xan zalazun dabedal vayebel.`: `nm(\"t:0.0/m0\",d)`, `nm(\"t:0.0/m1\",d)`), and a later member's resume binds the earlier member's (`zazozon dodozel vayebel xan zodozer veruvol.`: `eruvo(z(nm(\"t:0.0/m0\",d)))`); a group as one member is row 61",
+          },
         },
-      },
+        {
+          fn: "clauseList",
+          table: {
+            row: 61,
+            title: "A set join between clauses: `xal` / `xam` claim each, `xel` / `xem` / `xael` / `xaem` choose, `xul` / `xum` deny each; a group is one member",
+            keys: "`clauseJoin` (a clause list, series `a`, `e`, `ae` or `u`, ending `-l` or `-m`; or a nested list in a sequence)",
+            anchors: "`joins.md#clause-joins`, `set-joins.md#and-or-and-denying-a-whole-list`, `scope-islands.md#clause-groups`",
+            program: "`xal` / `xam`: row 1 on each member (`zazozon vowurol xal zalazun veruvol.`: `holds(owuro(z(azozo)))`, `holds(eruvo(z(alazu)))`). `xel`, `xem`, `xael`, `xaem`: row 8 with each clause an item `i(Id, K)` (`zalazun vozumul xel zahelan varal.`: `{ holds(ozumu(z(alazu))) }`, `clash(noneof(Id))`, one held denies the other). `xul` / `xum`: row 2 on each member. A group (a list on the left, or an island) is one member of the list around it; a nested *or* list is keyed `Id/lN`. A `then` step to or from a group names each clause it ends on: every clause of an *and* group, the nearer end of a sequence, and the item of an *or* list that holds (`zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.`: `holds(then(ehohe(z(azozo)),R1)) :- fits(i(Id,1),R1), holds(R1), on(Id).`). Left: an *or* list or a denial over a group, a first mention, a link or a list in an item; `xen`, `xual`, `xuel`, `-r` and the rank joins with clause items; a denial or a `xun` list in a sequence",
+          },
+        },
+      ],
       status: "allowed",
       cite: [
         { anchor: "joins.md#clause-joins", quote: "To join two whole clauses (*Azozon walks and Alazun runs*), use a join that starts with `x`, and put it between them: first clause, join, second clause." },

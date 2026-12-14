@@ -7,7 +7,7 @@ import { hits } from "./solve-questions.js";
 import { Translator } from "./translate.js";
 import { although } from "./translate-although.js";
 import { hinge, nounCondition, nounHinge } from "./translate-conditions.js";
-import { clauseSequence, duringRules, excepted, resumedDetails, talkRules } from "./translate-links.js";
+import { clauseList, duringRules, excepted, resumedDetails, talkRules } from "./translate-links.js";
 import { prefixedKind } from "./translate-numeric.js";
 import { motiveRow, sakeRow } from "./translate-sake.js";
 import { abilityOf } from "./translate-ability.js";
@@ -35,7 +35,7 @@ export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   "Translator.verbJoin": methods["verbJoin"],
   abilityOf,
   although,
-  clauseSequence,
+  clauseList,
   duringRules,
   excepted,
   fill,

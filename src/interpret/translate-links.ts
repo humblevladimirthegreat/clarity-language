@@ -9,14 +9,15 @@
  *   per-member pool terms skip `M`. An exception with no universal or list in that role (a first mention) skips nothing,
  *   and the two readings never clash through it.
  */
+import { assertNever } from "../assert.js";
 import { linkedYou, turnPersons } from "./log.js";
 import { isThenNot } from "./read-clauses.js";
 import { throughAntecedent, type ListTerm } from "./steps.js";
 import { readingParts, type Translator } from "./translate.js";
-import { pool as poolClaim } from "./translate-conditions.js";
+import { orBounds, pool as poolClaim } from "./translate-conditions.js";
 import { answerable, claimTerms, name, negativeBody, statementAct, str, termFrames } from "./translate-helpers.js";
 import { filledRules, hookJobs } from "./translate-rows.js";
-import type { Ctx, Talk, Why } from "./translate-types.js";
+import type { Ctx, Literal, Talk, Why } from "./translate-types.js";
 import type { Claim, Detail, Link, Reading, ReadingId, Term } from "./types.js";
 
 /** R4d-5: the discourse hooks, by job, that add (`al`, `aol`, `ael`), reword (`ol`) or return (`ar`, `or`, `er`) and keep the clause. */
@@ -235,33 +236,96 @@ export function duringRules(tr: Translator, during: During, e1: string, ctx: Ctx
   tr.rule(ctx, `while(${e1},${e2})`, []);
 }
 
+/** A clause list's job by its join: rows 50 and 61. */
+type ClauseJob = "and" | "seq" | "thenNot" | "or" | "deny";
+
+/** A clause list as the row reads it: a member clause, or a list with its job and its members. */
+type ClauseNode = { kind: "clause"; reading: Reading } | { kind: "list"; list: ListTerm; job: ClauseJob; members: ClauseNode[] };
+
+/** An event a `then` step can name: a member's claim, or, with `slot`, whichever member of an *or* list holds. */
+type End = { term: string; slot?: string };
+
 /**
- * A clause sequence (clause-sequence.md#clause-sequence): `xan` (*and then*) between two clauses claims each one, and
- * `xun` (*and then not*), "the same as `xan` with `vul` after the later clause", which the reader gives as a `u` denial
- * on the later clause's verb (`zazozon vehohel xun zazozor vowurol.`: `ehohe(z(azozo))`, `neg(owuro(z(azozo)))`). Each
- * member is row 1 (or row 2) on the outer reading's `on(Id)`; the order told is not a term. Only when the outer reading
- * has nothing but the list, and each member has a row and no frame but a first mention's; a written statement act word
- * (row 52), on the outer reading and its copy on each member, is used and goes to the notes. A first mention is
- * `nm(Id, Place)` on its member's id, so two members' first mentions stay apart, and a later member's resume binds the
- * earlier member's constant. Row 51: a later member's discourse hooks each do their job, as at the front; a withdrawing
- * hook (`el`, `em`, `ur`) leaves out the member before it, its rules and its `then` steps, and an excepting hook
- * (`ul`, `um`) skips its named members in that member's list or universal ({@link excepted}). Returns whether it wrote
- * it. The order is kept as data, as row 47 keeps `while`: each `xan` step adds `then(E1, E2)` on the two members'
- * claims ({@link thenRules}); a `xun` list adds none.
+ * Row 50's sequence (`xan`; `xun`, which the reader gives as `xan` with its later verb denied), and row 61's set joins
+ * between clauses (joins.md#clause-joins): `xal` / `xam` claim each clause, `xel` / `xem` / `xael` / `xaem` are an *or*
+ * list over the clauses, and `xul` / `xum` deny each one. Undefined for any other join (`xen`, `xual`, `xar`, a rank).
  */
-export function clauseSequence(tr: Translator, outer: Reading): boolean {
+function clauseJob(list: ListTerm): ClauseJob | undefined {
+  const { series, ending } = list.values;
+  if (list.frames?.length || list.sharedDetails?.length) return undefined;
+  if (series === "a" && ending === "n") return isThenNot(list.join) ? "thenNot" : "seq";
+  if (ending !== "l" && ending !== "m") return undefined;
+  if (series === "a") return "and";
+  if (series === "e" || series === "ae") return "or";
+  if (series === "u") return "deny";
+  return undefined;
+}
+
+/**
+ * The list `t` as a {@link ClauseNode}, or undefined when a part has no row. Each member has a row, nested clauses
+ * aside, and no frame but first mentions and a statement act word (row 52). An *or* list or a denial takes plain
+ * clauses only: no first mention, link or list, and no group as an item; a group there has no term to choose (row 61).
+ */
+function clauseNode(tr: Translator, t: Term, under?: ClauseJob): ClauseNode | undefined {
+  const strict = under === "or" || under === "deny";
+  if (t.kind === "clause") {
+    const m = t.reading;
+    if (m.claim.clauses || tr.unrowed(m) || m.frames.some((f) => f.key !== "slot:newMember" && !statementAct(f))) return undefined;
+    if (strict && (m.frames.some((f) => f.key === "slot:newMember") || m.links.length || claimTerms(m.claim).some((x) => x.kind === "list"))) return undefined;
+    return { kind: "clause", reading: m };
+  }
+  if (t.kind !== "list" || strict) return undefined;
+  const job = clauseJob(t);
+  if (!job || t.members.length < 2) return undefined;
+  const members = t.members.map((m) => clauseNode(tr, m, job));
+  if (!members.every((m): m is ClauseNode => !!m)) return undefined;
+  // `xun` denies its later clause's verb, so its members are clauses; a denial is no step of a sequence.
+  if (job === "thenNot" && members.some((m) => m.kind === "list")) return undefined;
+  if (job === "seq" && members.some((m) => m.kind === "list" && m.job === "deny")) return undefined;
+  return { kind: "list", list: t, job, members };
+}
+
+/** The member clauses of `node`, in order. */
+function clauseLeaves(node: ClauseNode): Reading[] {
+  return node.kind === "clause" ? [node.reading] : node.members.flatMap(clauseLeaves);
+}
+
+/** The list terms of `node`, outermost first. */
+function clauseLists(node: ClauseNode): ListTerm[] {
+  return node.kind === "clause" ? [] : [node.list, ...node.members.flatMap(clauseLists)];
+}
+
+/**
+ * A clause list (clause-sequence.md#clause-sequence, joins.md#clause-joins, scope-islands.md#clause-groups), under the
+ * outer reading's `on(Id)`. Row 50: `xan` (*and then*) between two clauses claims each one, and `xun` (*and then not*),
+ * "the same as `xan` with `vul` after the later clause", which the reader gives as a `u` denial on the later clause's
+ * verb (`zazozon vehohel xun zazozor vowurol.`: `ehohe(z(azozo))`, `neg(owuro(z(azozo)))`). Row 61: `xal` / `xam`
+ * claim each clause as row 1 does; `xel`, `xem`, `xael` and `xaem` are row 8's *or* list with each clause an item
+ * (`fits(i(Key, K), P)`); `xul` / `xum` deny each clause as row 2 does. A group (a list on the left, or an island in
+ * braces) is one member of the list around it: an *and* list and a sequence take any group, an *or* list and a
+ * denial take clauses only ({@link clauseNode}). Only when the outer reading has nothing but the list, and each
+ * member has a row and no frame but a first mention's; a written statement act word (row 52), on the outer reading and
+ * its copy on each member, is used and goes to the notes. A first mention is `nm(Id, Place)` on its member's id, so
+ * two members' first mentions stay apart, and a later member's resume binds the earlier member's constant. Row 51: a
+ * later member's discourse hooks each do their job, as at the front; a withdrawing hook (`el`, `em`, `ur`) leaves
+ * out the member before it, its rules and its `then` steps, and an excepting hook (`ul`, `um`) skips its named members
+ * in that member's list or universal ({@link excepted}). Returns whether it wrote it. The order is kept as data, as
+ * row 47 keeps `while`: each `xan` step adds `then(E1, E2)` ({@link thenSteps}); a `xun` list adds none.
+ */
+export function clauseList(tr: Translator, outer: Reading): boolean {
   const list = outer.claim.clauses;
   const { verb, roles, predicate, details } = outer.claim;
-  if (list?.kind !== "list" || list.values["series"] !== "a" || list.values["ending"] !== "n" || list.frames?.length || list.sharedDetails?.length) return false;
+  if (list?.kind !== "list") return false;
   if (verb || Object.keys(roles).length || predicate.length || details.length || outer.frames.some((f) => !statementAct(f)) || outer.links.length || outer.unread.length || outer.stanceLists?.length) return false;
-  const members = list.members.map((m) => (m.kind === "clause" ? m.reading : undefined));
-  if (members.length < 2 || members.some((m) => !m || m.claim.clauses || tr.unrowed(m) || m.frames.some((f) => f.key !== "slot:newMember" && !statementAct(f)))) return false;
+  const root = clauseNode(tr, list);
+  if (root?.kind !== "list") return false;
+  const members = clauseLeaves(root);
   const id = str(outer.id);
   const out: string[] = [];
-  tr.visited = [outer, ...(members as Reading[])];
+  tr.visited = [outer, ...members];
   // Row 51: a later clause's discourse hooks, each by its own job as at the front (rows 37, 41, 42). A withdrawing hook
   // takes back the clause before it: that member's rules are not written, and it is no `then` step.
-  const hooks = (members as Reading[]).map((m) => {
+  const hooks = members.map((m) => {
     const talk: Talk = { used: [] };
     for (const l of m.links) if (discourseHook(l) && (KEPT_HOOKS.has(l.values?.["job"] ?? "") || pointBack(l, talk))) talk.used.push(l);
     return talk;
@@ -269,20 +333,19 @@ export function clauseSequence(tr: Translator, outer: Reading): boolean {
   const gone = new Set<ReadingId>();
   for (const talk of hooks) {
     tr.use(...talk.used);
-    if (talk.withdraws && members.some((m) => m!.id === talk.withdraws)) gone.add(talk.withdraws);
+    if (talk.withdraws && members.some((m) => m.id === talk.withdraws)) gone.add(talk.withdraws);
     else if (talk.withdraws) tr.withdrawn.add(talk.withdraws);
   }
-  for (const member of members as Reading[]) {
+  for (const member of members) {
     for (const f of member.frames) if (f.hosted) tr.newMembers.add(f.hosted);
     tr.use(...member.frames);
-    const ok = tr.body(member, tr.readingFrames(member), { reading: member, id, subst: new Map(), asserted: true, out: gone.has(member.id) ? [] : out });
-    if (ok !== true) {
-      tr.leave(outer, ok);
-      return true;
-    }
   }
-  if (!isThenNot(list.join)) thenRules(tr, members as Reading[], { reading: outer, id, subst: new Map(), asserted: false, out }, gone);
-  tr.use(list, ...outer.frames);
+  const ok = writeClauses(tr, root, { reading: outer, id, subst: new Map(), asserted: false, out }, gone, new Map());
+  if (ok !== true) {
+    tr.leave(outer, ok);
+    return true;
+  }
+  tr.use(...clauseLists(root), ...outer.frames);
   tr.useSharedLinks();
   const parts = tr.visited.flatMap((v) => readingParts(v, v === outer));
   const unused = parts.filter((p) => !tr.used.has(p.of));
@@ -299,15 +362,96 @@ export function clauseSequence(tr: Translator, outer: Reading): boolean {
 }
 
 /**
+ * Writes `node`'s rules into `ctx.out` under the outer reading's `on(Id)` (`ctx.id`), as {@link clauseList} says. `keys`
+ * names each *or* list for its item slots and its `some(..)`: the outer reading's id for the outermost, its own after.
+ */
+function writeClauses(tr: Translator, node: ClauseNode, ctx: Ctx, gone: ReadonlySet<ReadingId>, keys: Map<ListTerm, string>, deny = false): true | Why {
+  if (node.kind === "clause") {
+    const m = node.reading;
+    return tr.body(m, tr.readingFrames(m), { reading: m, id: ctx.id, subst: new Map(), asserted: true, out: gone.has(m.id) ? [] : ctx.out, ...(deny ? { deny: true } : {}) });
+  }
+  const noRow: Why = { construction: "clauseJoin", reason: "noRow" };
+  if (node.job === "or" || node.job === "deny") {
+    // A withdrawn item would leave the list's bounds over an item no longer said.
+    if (node.members.some((m) => m.kind === "clause" && gone.has(m.reading.id))) return noRow;
+  }
+  if (node.job === "or") {
+    const key = orKey(node.list, ctx, keys);
+    const items = node.members.map((m, k) => {
+      const reading = (m as Extract<ClauseNode, { kind: "clause" }>).reading;
+      const text = tr.claim(reading.claim, { ...ctx, reading, asserted: false });
+      const slot = `i(${key},${k + 1})`;
+      tr.slots.set(slot, { reading: reading.id, claim: reading.claim });
+      poolClaim(tr, reading, text, reading.claim, 1);
+      return { text, slot };
+    });
+    orBounds(tr, node.list, items, ctx, key);
+    return true;
+  }
+  for (const m of node.members) {
+    const ok = writeClauses(tr, m, ctx, gone, keys, node.job === "deny");
+    if (ok !== true) return ok;
+  }
+  if (node.job === "seq") return thenSteps(tr, node.members, ctx, gone, keys);
+  return true;
+}
+
+/** An *or* list's key: the outer reading's id for the first, then the reading's id with the list's number. */
+function orKey(list: ListTerm, ctx: Ctx, keys: Map<ListTerm, string>): string {
+  const known = keys.get(list);
+  if (known) return known;
+  const key = keys.size === 0 ? ctx.id : str(`${ctx.reading.id}/l${keys.size}`);
+  keys.set(list, key);
+  return key;
+}
+
+/**
  * Row 50's order (clause-sequence.md#clause-sequence): for each `xan` step, `holds(then(E1, E2)) :- on(Id).`, E1 and E2
  * the two members' claims as row 1 writes them (`zazozon vehohel xan zazozor vowurol.`:
- * `then(ehohe(z(azozo)),owuro(z(azozo)))`), kept apart from `while` and `cause`. A step with a withdrawn member in
- * `gone` (row 51) is not written.
+ * `then(ehohe(z(azozo)),owuro(z(azozo)))`), kept apart from `while` and `cause`. Row 61: a group is one member, and a
+ * step to or from it names each clause it ends on ({@link ends}): every clause of an *and* list, the nearer end of a
+ * sequence, and, of an *or* list, the item that holds, as row 8 joins it (`then(ehohe(z(azozo)),P1) :-
+ * fits(i(Id,1),P1), holds(P1), on(Id).`). A step with a withdrawn member in `gone` (row 51) is not written.
  */
-export function thenRules(tr: Translator, members: readonly Reading[], ctx: Ctx, gone: ReadonlySet<ReadingId> = new Set()): void {
-  const terms = members.map((m) => (gone.has(m.id) ? undefined : tr.claim(m.claim, { ...ctx, reading: m })));
-  for (let i = 1; i < terms.length; i++) {
-    const [e1, e2] = [terms[i - 1], terms[i]];
-    if (e1 && e2) for (const r of filledRules(50, { values: { E1: e1, E2: e2 } })) tr.rule(ctx, r.head, r.body, r.kind);
+function thenSteps(tr: Translator, members: readonly ClauseNode[], ctx: Ctx, gone: ReadonlySet<ReadingId>, keys: Map<ListTerm, string>): true | Why {
+  for (let i = 1; i < members.length; i++) {
+    const [left, right] = [ends(tr, members[i - 1]!, "last", ctx, gone, keys), ends(tr, members[i]!, "first", ctx, gone, keys)];
+    if (!left || !right) return { construction: "clauseJoin", reason: "noRow" };
+    for (const [a, e1] of left.entries()) {
+      for (const [b, e2] of right.entries()) {
+        const [t1, body1] = endTerm(e1, `L${a + 1}`);
+        const [t2, body2] = endTerm(e2, `R${b + 1}`);
+        for (const r of filledRules(50, { values: { E1: t1, E2: t2 } })) tr.rule(ctx, r.head, [...body1, ...body2, ...r.body], r.kind);
+      }
+    }
+  }
+  return true;
+}
+
+/** An end's term in a `then` step: its claim, or for an *or* item the variable `v`, bound by the item's slot. */
+function endTerm(end: End, v: string): [string, Literal[]] {
+  return end.slot ? [v, [{ atom: `fits(${end.slot},${v})` }, { atom: `holds(${v})`, premise: v }]] : [end.term, []];
+}
+
+/** The clauses `node` starts (`first`) or ends (`last`) on, for a `then` step; undefined when it has none to name. */
+function ends(tr: Translator, node: ClauseNode, side: "first" | "last", ctx: Ctx, gone: ReadonlySet<ReadingId>, keys: Map<ListTerm, string>): End[] | undefined {
+  if (node.kind === "clause") return gone.has(node.reading.id) ? [] : [{ term: tr.claim(node.reading.claim, { ...ctx, reading: node.reading }) }];
+  switch (node.job) {
+    case "and": {
+      const all = node.members.map((m) => ends(tr, m, side, ctx, gone, keys));
+      return all.every((e): e is End[] => !!e) ? all.flat() : undefined;
+    }
+    case "seq":
+      return ends(tr, side === "first" ? node.members[0]! : node.members.at(-1)!, side, ctx, gone, keys);
+    case "or": {
+      const key = orKey(node.list, ctx, keys);
+      return node.members.map((_, k) => ({ term: "", slot: `i(${key},${k + 1})` }));
+    }
+    // A `xun` list ends on a clause that did not happen, and a denial names no event.
+    case "thenNot":
+    case "deny":
+      return undefined;
+    default:
+      return assertNever(node.job);
   }
 }
