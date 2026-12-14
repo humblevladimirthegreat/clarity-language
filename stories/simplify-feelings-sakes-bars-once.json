@@ -1,12 +1,33 @@
 {
   "created": "2026-12-07T20:16:14.000Z",
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "2f77e809-daf3-4b87-aa6b-fe898c722aac"
+    ],
+    "status": "running",
+    "takenUp": "2026-12-14T17:07:32.657Z"
   },
   "priority": {
     "at": "2026-12-08T02:58:32.000Z",
     "by": "agent",
     "value": 2
+  },
+  "sessionBuild": {
+    "claimed": "2026-12-14T17:07:32.657Z",
+    "reading": {
+      "resets_at": "2026-12-15T03:00:00.000Z",
+      "used": 96
+    },
+    "sessions": [
+      "2f77e809-daf3-4b87-aa6b-fe898c722aac"
+    ],
+    "worktree": ".claude/worktrees/simplify-feelings-sakes-bars-once"
   },
   "skipRetro": false,
   "staged": {}

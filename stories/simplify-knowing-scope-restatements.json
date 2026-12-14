@@ -1,12 +1,33 @@
 {
   "created": "2026-12-07T20:16:14.000Z",
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "add34271-7915-4ce5-a9da-35b92abab080"
+    ],
+    "status": "running",
+    "takenUp": "2026-12-14T17:07:22.255Z"
   },
   "priority": {
     "at": "2026-12-08T02:48:39.000Z",
     "by": "agent",
     "value": 2
+  },
+  "sessionBuild": {
+    "claimed": "2026-12-14T17:07:22.255Z",
+    "reading": {
+      "resets_at": "2026-12-15T03:00:00.000Z",
+      "used": 96
+    },
+    "sessions": [
+      "add34271-7915-4ce5-a9da-35b92abab080"
+    ],
+    "worktree": ".claude/worktrees/simplify-knowing-scope-restatements"
   },
   "skipRetro": false,
   "staged": {}

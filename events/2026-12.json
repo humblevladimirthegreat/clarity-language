@@ -27308,5 +27308,275 @@
       "id": "simplify-feelings-sakes-grade-glosses",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-14T16:52:42.149Z",
+    "by": "session",
+    "command": {
+      "id": "build-job-cache",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-15T03:00:00.000Z",
+        "used": 95
+      },
+      "session": "4b33e651-524d-4055-a99d-da4d6fb73e49",
+      "worktree": ".claude/worktrees/build-job-cache"
+    },
+    "seq": 1542,
+    "subject": {
+      "id": "build-job-cache",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T17:07:22.255Z",
+    "by": "session",
+    "command": {
+      "id": "simplify-knowing-scope-restatements",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-15T03:00:00.000Z",
+        "used": 96
+      },
+      "session": "add34271-7915-4ce5-a9da-35b92abab080",
+      "worktree": ".claude/worktrees/simplify-knowing-scope-restatements"
+    },
+    "seq": 1543,
+    "subject": {
+      "id": "simplify-knowing-scope-restatements",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T17:07:32.657Z",
+    "by": "session",
+    "command": {
+      "id": "simplify-feelings-sakes-bars-once",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-15T03:00:00.000Z",
+        "used": 96
+      },
+      "session": "2f77e809-daf3-4b87-aa6b-fe898c722aac",
+      "worktree": ".claude/worktrees/simplify-feelings-sakes-bars-once"
+    },
+    "seq": 1544,
+    "subject": {
+      "id": "simplify-feelings-sakes-bars-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T17:22:30.978Z",
+    "by": "session",
+    "command": {
+      "id": "build-job-cache",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 96
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 95
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 8.092269800000002
+      }
+    },
+    "seq": 1545,
+    "subject": {
+      "id": "build-job-cache",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T17:22:31.025Z",
+    "by": "session",
+    "command": {
+      "id": "build-job-cache",
+      "kind": "finishing"
+    },
+    "seq": 1546,
+    "subject": {
+      "id": "build-job-cache",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T17:22:31.053Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T17:22:31.038Z",
+      "id": "build-job-cache",
+      "kind": "step-begun",
+      "main": "18c5284ba1566b14e58ef1225ecd762daae93fc6",
+      "step": "rebase",
+      "tip": "df89e121927c476e176e8e83b0548c306616a59d"
+    },
+    "seq": 1547,
+    "subject": {
+      "id": "build-job-cache",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T17:22:31.070Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T17:22:31.064Z",
+      "id": "build-job-cache",
+      "kind": "session-landing-begun",
+      "main": "18c5284ba1566b14e58ef1225ecd762daae93fc6",
+      "step": "merged",
+      "tip": "df89e121927c476e176e8e83b0548c306616a59d"
+    },
+    "seq": 1548,
+    "subject": {
+      "id": "build-job-cache",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T17:22:31.095Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T17:22:31.088Z",
+      "id": "build-job-cache",
+      "kind": "step-begun",
+      "main": "18c5284ba1566b14e58ef1225ecd762daae93fc6",
+      "step": "rebase",
+      "tip": "df89e121927c476e176e8e83b0548c306616a59d"
+    },
+    "seq": 1549,
+    "subject": {
+      "id": "build-job-cache",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T17:22:31.152Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T17:22:31.144Z",
+      "id": "build-job-cache",
+      "kind": "step-begun",
+      "main": "18c5284ba1566b14e58ef1225ecd762daae93fc6",
+      "step": "rebase",
+      "tip": "24ee8dcb4013518a790b961aa5586dfa5778c7ef"
+    },
+    "seq": 1550,
+    "subject": {
+      "id": "build-job-cache",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T17:22:34.350Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T17:22:34.344Z",
+      "id": "build-job-cache",
+      "kind": "step-begun",
+      "main": "18c5284ba1566b14e58ef1225ecd762daae93fc6",
+      "step": "verify",
+      "tip": "c3e0119e392b3bccbcae75a040f89238ae79f771"
+    },
+    "seq": 1551,
+    "subject": {
+      "id": "build-job-cache",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T17:23:06.652Z",
+    "by": "session",
+    "command": {
+      "id": "build-job-cache",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 96
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 96
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 1552,
+    "subject": {
+      "id": "build-job-cache",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T17:23:06.680Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T17:23:06.673Z",
+      "id": "build-job-cache",
+      "kind": "step-begun",
+      "main": "18c5284ba1566b14e58ef1225ecd762daae93fc6",
+      "step": "merge",
+      "tip": "c3e0119e392b3bccbcae75a040f89238ae79f771"
+    },
+    "seq": 1553,
+    "subject": {
+      "id": "build-job-cache",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T17:23:06.854Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T17:23:06.849Z",
+      "id": "build-job-cache",
+      "kind": "step-begun",
+      "main": "d83e371ab8ce482ab94c36b0c320ab38fcce2786",
+      "step": "fold",
+      "tip": "c3e0119e392b3bccbcae75a040f89238ae79f771"
+    },
+    "seq": 1554,
+    "subject": {
+      "id": "build-job-cache",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T17:23:07.285Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T17:23:07.279Z",
+      "id": "build-job-cache",
+      "kind": "step-begun",
+      "main": "d83e371ab8ce482ab94c36b0c320ab38fcce2786",
+      "step": "cleanup",
+      "tip": "c3e0119e392b3bccbcae75a040f89238ae79f771"
+    },
+    "seq": 1555,
+    "subject": {
+      "id": "build-job-cache",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T17:23:07.598Z",
+    "by": "session",
+    "command": {
+      "id": "build-job-cache",
+      "kind": "done"
+    },
+    "seq": 1556,
+    "subject": {
+      "id": "build-job-cache",
+      "kind": "story"
+    }
   }
 ]
