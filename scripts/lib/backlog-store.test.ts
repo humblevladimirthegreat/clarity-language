@@ -13,7 +13,6 @@ import {
   type StoreDump,
   type StoreEvent,
   StoreMissingError,
-  storePath,
   StoreRecordError,
   type StoreRules,
   type StoreUpgrade,

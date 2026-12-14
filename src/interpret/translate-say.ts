@@ -1,7 +1,7 @@
 /** Translator say words and holders (docs/meta/solver.md): the wrap a say word, a holder or a zone puts on a claim, as functions taking the translator. */
 import { namedEnglish } from "../closed-roots.js";
 import { throughAntecedent } from "./steps.js";
-import type { Frame, Reading, Term } from "./types.js";
+import type { Frame, Reading } from "./types.js";
 import { wrapText, type Ctx, type Frames, type Why, type Wrap } from "./translate-types.js";
 import { CONDITIONAL, ZONE_INTENTIONS, holderId, isNotionalHolder, notionalHolder, claimTerms, isEmptyClaim, isOrList, name, over, str, termFrames } from "./translate-helpers.js";
 import { condition, nounCondition } from "./translate-conditions.js";

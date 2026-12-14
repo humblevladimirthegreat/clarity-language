@@ -108,7 +108,7 @@
     "tracked": true
   },
   "scripts/backlog.test.ts": {
-    "hash": "852d14201105",
+    "hash": "16e5335ca79e",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -273,7 +273,7 @@
     "tracked": true
   },
   "scripts/engine-diff.test.ts": {
-    "hash": "731e942ce5a6",
+    "hash": "1510857135cc",
     "reads": [
       "package.json",
       "scripts/lib/git-answers/engine-diff.json",
@@ -621,7 +621,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-files.test.ts": {
-    "hash": "f1b56cf49383",
+    "hash": "ad6986567084",
     "reads": [
       "docs/backlog/done/",
       "docs/backlog/epics/",
@@ -698,7 +698,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-standing.test.ts": {
-    "hash": "43c564c3f649",
+    "hash": "a3328f2ec15e",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -789,7 +789,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-store-seed.test.ts": {
-    "hash": "80099d18c5b5",
+    "hash": "1912fc0224bd",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -834,7 +834,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-store.test.ts": {
-    "hash": "bea531d64c07",
+    "hash": "8af829a1a3de",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -844,7 +844,7 @@
     "tracked": true
   },
   "scripts/lib/backlog.test.ts": {
-    "hash": "d0e24bfd4b54",
+    "hash": "d9805d5f8f65",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -1425,7 +1425,7 @@
     "tracked": true
   },
   "scripts/lib/meta-docs-tasks.test.ts": {
-    "hash": "88ff3fa37460",
+    "hash": "cd1f90b9afa2",
     "reads": [
       "package.json",
       "scripts/lib/git-answers/meta-docs-tasks.json",
@@ -1951,7 +1951,7 @@
     "tracked": true
   },
   "scripts/lib/run-story-launch.test.ts": {
-    "hash": "47ac9419a8b1",
+    "hash": "d214c32ba230",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2402,7 +2402,7 @@
     "tracked": true
   },
   "scripts/lib/token-report-clusters.test.ts": {
-    "hash": "a3a036bb60f3",
+    "hash": "fd9787199086",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2523,7 +2523,7 @@
     "tracked": true
   },
   "scripts/lib/token-report-session-cost.test.ts": {
-    "hash": "7e17ae9100b5",
+    "hash": "0a8d05ad8884",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2570,7 +2570,7 @@
     "tracked": true
   },
   "scripts/lib/unit-cap.test.ts": {
-    "hash": "9b0ada79ba46",
+    "hash": "0f8a1899c6ce",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2604,7 +2604,7 @@
     "tracked": true
   },
   "scripts/lib/verify-snapshot.test.ts": {
-    "hash": "907995f0e18b",
+    "hash": "86adaddf7d83",
     "reads": [
       "package.json",
       "scripts/lib/git-answers/verify-snapshot.json",
@@ -2613,7 +2613,7 @@
     "tracked": true
   },
   "scripts/lib/verify.test.ts": {
-    "hash": "6373c7aeb12a",
+    "hash": "6f71a505dc77",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -3229,7 +3229,7 @@
     "tracked": true
   },
   "src/english-helper/analyze.test.ts": {
-    "hash": "282e5b9b9750",
+    "hash": "da0c0a173097",
     "reads": [
       "data/",
       "docs/grammar/",
@@ -4279,7 +4279,7 @@
     "tracked": true
   },
   "src/interpret/ask.test.ts": {
-    "hash": "433508fa925f",
+    "hash": "07a2604ebb3d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4518,7 +4518,7 @@
     "tracked": true
   },
   "src/interpret/read-reply.test.ts": {
-    "hash": "975c076af500",
+    "hash": "872d5b1de1a2",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4591,7 +4591,7 @@
     "tracked": true
   },
   "src/interpret/solve-claims.test.ts": {
-    "hash": "4bded8b3c068",
+    "hash": "6492dc72099b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4602,7 +4602,7 @@
     "tracked": true
   },
   "src/interpret/solve-details.test.ts": {
-    "hash": "a38dd015e861",
+    "hash": "8011dfe6f851",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4613,7 +4613,7 @@
     "tracked": true
   },
   "src/interpret/solve-existence.test.ts": {
-    "hash": "7475196abebb",
+    "hash": "3c349a685e8e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4643,7 +4643,7 @@
     "tracked": true
   },
   "src/interpret/solve-replies.test.ts": {
-    "hash": "2e2ad9031b7e",
+    "hash": "f9139a998e56",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4954,7 +4954,7 @@
     "tracked": true
   },
   "src/lexicon-search.test.ts": {
-    "hash": "311a20a51e8b",
+    "hash": "9cdd27f2149d",
     "reads": [
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
@@ -5464,7 +5464,7 @@
     "tracked": true
   },
   "src/parse/enforce-rows.test.ts": {
-    "hash": "5b5daf0403f6",
+    "hash": "c23e38e85c60",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5674,7 +5674,7 @@
     "tracked": true
   },
   "src/parse/slot-match.test.ts": {
-    "hash": "44c4ecedf40e",
+    "hash": "eef9048cfcb3",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5725,7 +5725,7 @@
     "tracked": true
   },
   "src/parse/word.test.ts": {
-    "hash": "370d541b7827",
+    "hash": "5ae15a751284",
     "reads": [
       "tsconfig.json"
     ],
@@ -6717,7 +6717,7 @@
     "tracked": true
   },
   "src/tts/numbers.test.ts": {
-    "hash": "d6742b62ecd1",
+    "hash": "d4343580b039",
     "reads": [
       "tsconfig.json"
     ],

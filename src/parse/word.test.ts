@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { parseNumberStem, parseWord, parseWords, WordParseError } from "./word.js";
+import { parseNumberStem, parseWord, WordParseError } from "./word.js";
 import type { MorphWord } from "./types.js";
 
 function parseOk(input: string): MorphWord {

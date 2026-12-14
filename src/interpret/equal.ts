@@ -327,7 +327,6 @@ class Canon {
    * followed by the carried ones.
    */
   private carried(view: MeaningReading): { frames: MeaningFrame[]; order: MeaningReading["order"]; unordered: MeaningReading["unordered"]; links: Set<MeaningLink> } {
-    const none = { frames: [], order: [], unordered: [], links: new Set<MeaningLink>() };
     const links = view.links.filter((l) => l.kind === "carriedFrame" && l.frame && !l.coveredBy?.length);
     const frames = links.map((l) => l.frame!);
     const index = new Map(frames.map((frame, at) => [frame, view.frames.length + at]));

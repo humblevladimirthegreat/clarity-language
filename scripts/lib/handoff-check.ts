@@ -9,7 +9,7 @@
  * - Every repo path named in backticks under *Closed files* and *Open files* exists in the checkout, and no path is
  *   under both. A file the story deletes is named under *Facts*, not as closed.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineCli } from "../../src/define-cli.mjs";

@@ -237,13 +237,13 @@ describe("checkout-free keys", () => {
 });
 
 describe("cleanTreeLine", () => {
-  it("points to --since main when HEAD has commits past main", () => {
-    assert.equal(cleanTreeLine(2), "nothing uncommitted, so no page or test was checked; HEAD is 2 commit(s) past main: npm run verify -- --since main checks them");
+  it("fails, pointing to --since main when HEAD has commits past main", () => {
+    assert.equal(cleanTreeLine(2), "verify --changed: FAIL, nothing uncommitted, so there is nothing to check; HEAD is 2 commit(s) past main: npm run verify -- --since main checks them");
   });
 
   it("leaves out the count when HEAD is not past main or the count is unknown", () => {
-    assert.equal(cleanTreeLine(0), "nothing uncommitted, so no page or test was checked");
-    assert.equal(cleanTreeLine(null), "nothing uncommitted, so no page or test was checked");
+    assert.equal(cleanTreeLine(0), "verify --changed: FAIL, nothing uncommitted, so there is nothing to check");
+    assert.equal(cleanTreeLine(null), "verify --changed: FAIL, nothing uncommitted, so there is nothing to check");
   });
 });
 

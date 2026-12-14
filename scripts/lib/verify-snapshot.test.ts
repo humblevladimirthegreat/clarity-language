@@ -8,7 +8,7 @@ import { basename, join } from "node:path";
 import { describe, it } from "node:test";
 
 import { replay, replayAsync } from "./git-replay.ts";
-import { BOTH, BUILD_ONLY, KINDS, SCENES } from "./git-scenes/verify-snapshot.ts";
+import { BUILD_ONLY, KINDS, SCENES } from "./git-scenes/verify-snapshot.ts";
 
 const COMMON_DIR = "rev-parse --path-format=absolute --git-common-dir";
 

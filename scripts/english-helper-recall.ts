@@ -66,7 +66,7 @@
  * scripts/frequency-coverage.ts has downloaded the list), and tmp/out/english-helper-report.md.
  */
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 
 import { invariant } from "../src/assert.js";

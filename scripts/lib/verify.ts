@@ -309,9 +309,12 @@ export function baselineLine(text: string | null): string {
   return `verify --wait: BASELINE saved ${String(saved.saved)}, ${keys} error key(s)${head}${reused}`;
 }
 
-/** `--changed` on a clean tree checks nothing: says so, and points to `--since main` when HEAD has commits past main (`ahead`, null when unknown). */
+/**
+ * `--changed` on a clean tree has nothing to check, so it fails rather than print a PASS that reads as the branch's verdict:
+ * the line it prints, pointing to `--since main` when HEAD has commits past main (`ahead`, null when unknown).
+ */
 export function cleanTreeLine(ahead: number | null): string {
-  const note = "nothing uncommitted, so no page or test was checked";
+  const note = "verify --changed: FAIL, nothing uncommitted, so there is nothing to check";
   return ahead ? `${note}; HEAD is ${ahead} commit(s) past main: npm run verify -- --since main checks them` : note;
 }
 

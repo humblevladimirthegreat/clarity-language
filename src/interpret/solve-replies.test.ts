@@ -1,14 +1,11 @@
 /** Solver tests: a short reply's carried person terms keep the people of their own turn (fill-ask-jobs.md#short-replies). */
 import assert from "node:assert/strict";
-import { dirname } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import { buildLog } from "./log.js";
 import { clashes, type SolveOptions } from "./solve.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 
-const here = dirname(fileURLToPath(import.meta.url));
 const tables = loadDefaultTables();
 const base: SolveOptions = { lexicon: tables };
 const turns = (...pairs: [string, string][]) => buildLog(pairs.map(([speaker, text], at) => ({ speaker, at, text })), tables);

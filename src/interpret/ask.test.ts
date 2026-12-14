@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { ask, type Match } from "./ask.js";
 import { buildLog, readQuestion, type Turn } from "./log.js";
-import { readingTree, throughAntecedent, type PathFrame } from "./match.js";
+import { throughAntecedent, type PathFrame } from "./match.js";
 import { readText } from "./read.js";
 import type { Reading, Term } from "./types.js";
 import { loadDefaultTables } from "../parse/default-tables.js";

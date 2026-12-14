@@ -5,7 +5,6 @@ import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import {
-  attachOverlays,
   parseEnglishAliases,
   parseEnglishByPos,
   parseOverlayCsv,
@@ -147,7 +146,6 @@ describe("searchLexicon", () => {
   const overlays = parseOverlayCsv(readFileSync(overlayPath, "utf8"));
   const index = createLexiconIndex(rows);
   const overlayIndex = createOverlayIndex(overlays);
-  const attached = attachOverlays(rows, overlays);
 
   it('finds "laugh" via literal and "down" via hyphen tokenization', () => {
     const results = searchLexicon(index, rows, "laugh", { limit: 50, overlays, overlayIndex });

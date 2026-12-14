@@ -31,7 +31,7 @@ import {
   storedStepCostSchema,
 } from "./backlog-schemas.ts";
 import { type PhaseName, storyFile, storyStateFile } from "./plan-paths.ts";
-import type { PhaseCost, StepCost } from "./run-queue-state.ts";
+import type { PhaseCost } from "./run-queue-state.ts";
 import type { Checkout } from "./checkouts.ts";
 
 type Refill = z.infer<typeof refillSchema>;

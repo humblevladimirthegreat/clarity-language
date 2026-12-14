@@ -804,7 +804,6 @@ const CLASSIFY_RULES: ClassifyRule[] = [
 
 /** A word no rule reads: an unlisted root, or a plain word. */
 function classifyUnlisted(word: MorphWord, tables: ClassifyTables): LexWord {
-  const family = word.family;
   const roots = lexiconContentRoots(word, knownLexiconRoots(tables));
   if (roots.length > 0) {
     const potentialCompounds = potentialCompoundsFor(word, tables);

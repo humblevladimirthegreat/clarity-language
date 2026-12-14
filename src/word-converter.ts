@@ -6,7 +6,6 @@
 import { lookupPronunciation } from "./cmu-dict.ts";
 import { echo } from "./echo-metric.ts";
 import { ENGLISH_IN_CODE } from "./english-in-code.ts";
-import { PHONEME_MAP } from "./pronunciation-map.ts";
 import { AGEBEN_CONSONANTS, AGEBEN_VOWELS, isAgebenRootShape } from "./root-shape.ts";
 
 export { AGEBEN_CONSONANTS, AGEBEN_VOWELS, isAgebenRootShape };
@@ -15,20 +14,6 @@ export { mappedSourceLetters } from "./letter-map.ts";
 /** Consonants the pronunciation generator may write. */
 const GENERATED_CONSONANTS = ["b", "d", "g", "h", "y", "l", "m", "n", "r", "v", "w", "z"] as const;
 const STOPS = new Set(["b", "d", "g"]);
-
-function phonemeWords(cmu: string): string[][] {
-  return cmu.split("|").map((word) => word.trim().split(/\s+/).filter(Boolean));
-}
-
-function isConsonantPhone(phone: string): boolean {
-  return !/\d$/.test(phone);
-}
-
-function letterOf(phone: string): string {
-  const letter = PHONEME_MAP[phone.replace(/\d$/, "")];
-  if (!letter) throw new Error(`unmapped phoneme ${phone}`);
-  return letter;
-}
 
 function stopCount(root: string): number {
   return [...root].filter((letter) => STOPS.has(letter)).length;

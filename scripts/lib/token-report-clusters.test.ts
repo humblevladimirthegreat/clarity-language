@@ -6,8 +6,7 @@ import { describe, it } from "node:test";
 import { CLUSTER_FACTOR } from "./cluster-size.ts";
 import { replay } from "./git-replay.ts";
 import { analysis, bash, call, commit, owner, PHASE, ROOT, SCENES } from "./git-scenes/token-report-clusters.ts";
-import { clusterGrowthLines, commitClusters, sessionGrowth, sessionGrowthSessions, storyGrowthSessions, type GrowthSession, type TextAt } from "./token-report-clusters.ts";
-import type { Analysis, ToolCallRow } from "./token-report-parse.ts";
+import { clusterGrowthLines, commitClusters, sessionGrowth, sessionGrowthSessions, storyGrowthSessions, type TextAt } from "./token-report-clusters.ts";
 import type { StoryRun } from "./token-report-story.ts";
 
 /** scripts/a.ts is 1000 tokens, scripts/b.ts three lines of 100 tokens each, scripts/c.ts 500 tokens; nothing else exists. */

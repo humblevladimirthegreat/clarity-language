@@ -1,5 +1,5 @@
 import { existsSync, statSync } from "node:fs";
-import { basename, dirname, resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import config from "../docs/grammar/.vitepress/config.js";
 import { pageRelPath } from "../docs/grammar/.vitepress/lib/reading-order.js";

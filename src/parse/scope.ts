@@ -222,8 +222,6 @@ function mayRightBefore(earlier: ScopeFrame, later: ScopeFrame): boolean {
 
 const position = (frame: ScopeFrame): number => (frame.tone ? frame.tone.at - 0.5 : (frame.word.at ?? -1));
 
-const TONE = "tone-marks.md#showing-your-tone";
-
 /**
  * Order two frames of one clause by the pair table and push the result into `scope`: an order, an `unordered` entry,
  * or nothing when the pair commutes. A holder over its host stance and two tone marks are settled before the table.

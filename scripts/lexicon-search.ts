@@ -2,7 +2,6 @@
  * Search data/lexicon-published.csv and data/lexicon-overlays.csv from the command line.
  */
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
 
 import { defineCli } from "../src/define-cli.mjs";
 

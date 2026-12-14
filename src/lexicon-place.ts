@@ -5,7 +5,7 @@
  * takes three letters only when it is eligible.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname } from "node:path";
 
 import { echo, loadPron, pronCacheExists } from "./echo-metric.ts";
 import { buildPronunciationCache } from "./echo-pronunciation.ts";
