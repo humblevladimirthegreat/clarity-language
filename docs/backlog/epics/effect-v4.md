@@ -1,0 +1,102 @@
+# Effect v4
+
+**Status:** REFINING, 2026-12-14. User decisions (2026-12-14): adopt Effect v4, which is stable; pilot it on the LLM and Claude CLI callers before any other code; vendor the Effect source as a git subtree for agents to read; lint Effect code with `@effect/tsgo`. One [open decision](#open-decisions) is left.
+
+**Related:** [llm-client.ts](../../../scripts/lib/llm-client.ts), [claude-cli.ts](../../../scripts/lib/claude-cli.ts), [fresh-reader.ts](../../../scripts/fresh-reader.ts), [llm-eval.ts](../../../scripts/llm-eval.ts), [english-helper-eval.ts](../../../scripts/english-helper-eval.ts), [usage-window.ts](../../../scripts/usage-window.ts), [lexicon-review-runner.ts](../../../scripts/lib/lexicon-review-runner.ts), [phase5-metaphor-assign.ts](../../../scripts/phase5-metaphor-assign.ts), [agents-md.md](../../meta/agents-md.md), [meta-docs.md](../../meta/meta-docs.md), [code-layout.md](../../meta/code-layout.md), [hygiene-checks.md](../../meta/hygiene-checks.md)
+
+**Areas:** `tooling`, `workflow`
+
+**Design authority:** *none*. Tooling only: no form or reading changes.
+
+## Problem
+
+The code that calls models handles failure, time and concurrency by hand. `claude-cli.ts` kills a child process from a `setTimeout`, and its `withRetry` is a loop with a fixed linear wait. `llm-client.ts` throws a plain `Error` for every failure, so a caller cannot tell an HTTP failure from an empty reply or a reply that is not JSON. `llm-eval.ts` builds its own worker pool from `Promise.all`. Interrupting one of these scripts can leave a `claude` child running.
+
+The queue runner and `heavy-lock.mjs` hand-build the same things at a larger scale: concurrent slots, signal forwarding, a SIGTERM-then-SIGKILL grace and retries. They are the main reason to adopt Effect. The model callers are small, self-contained and off the critical path, so they are where the repo learns to write Effect before it touches the runner.
+
+Models often write Effect wrongly, mixing v3 and v4 APIs or guessing ones that do not exist. Agents write this repo's code, so adopting Effect safely needs two things: the real source to read, and a linter that catches what the type checker misses.
+
+## Goals
+
+- Effect v4 is a dependency, and its source sits in the repo for agents to read.
+- An Effect-aware linter checks every Effect module, inside the checks a change already runs.
+- One meta page tells an agent how the repo writes Effect, and AGENTS.md routes to it.
+- The model callers run on Effect: typed errors, timeouts that end the child process, a retry schedule and bounded concurrency.
+- The pilot ends with a written verdict on whether, and how, to move the runner next.
+
+## Non-goals
+
+- The queue runner, `run-story`, `heavy-lock.mjs`, `test.mjs` and `verify.ts`. A later epic, written from the pilot's verdict, takes these on.
+- Replacing zod. Its schemas stay until the runner moves, and that later epic decides.
+- Anything in `src/`, the language engine and the browser bundles: they are pure or browser code, and Effect gives them nothing.
+- A paid model run as proof. Every proof runs offline against fakes.
+
+## Design
+<a id="design"></a>
+
+### The vendored source
+<a id="vendored-source"></a>
+
+The Effect monorepo is added at `repos/effect` as a squashed git subtree, as the Effect blog recommends (*the one weird git trick that makes coding agents more Effect-ive*):
+
+```
+git subtree add --prefix=repos/effect https://github.com/Effect-TS/effect.git <ref> --squash
+```
+
+- **The ref is the release tag of the installed `effect` version, not `main`.** The source an agent reads then matches the package the code imports. A version bump moves both in one commit: `git subtree pull` at the new tag together with the `package.json` change. The monorepo tags each package release; find the tag with `git ls-remote --tags`.
+- **Read-only, never imported.** Nothing under `repos/` is edited, and no code imports from it; code imports `effect` from `node_modules`.
+- **`repos/effect/LLMS.md` is read before writing Effect code**, as the blog suggests for v4.
+- **Every tool that walks the repo skips `repos/`.** The vendored tree holds its own TypeScript, tests, Markdown and changesets. Each of these must leave it out:
+  - `tsconfig.json` and the ESLint ignores;
+  - the test globs of `scripts/test.mjs`;
+  - jscpd and the other hygiene checks;
+  - the Markdown walkers (`src/markdown-files.ts` and the lints, `outline`, `find.mjs`);
+  - the area table of `scripts/lib/story-areas.ts`;
+  - anything else a sweep for `node_modules` exclusions turns up.
+
+  `.vscode/settings.json` gets the blog's five keys: auto-import exclusion for TS and JS, plus `files.exclude`, `files.watcherExclude` and `search.exclude`, each `repos/**`.
+
+### The linter
+<a id="linter"></a>
+
+`@effect/tsgo` wraps native TypeScript (TypeScript-Go) with the Effect language service. It reports Effect diagnostics such as `floatingEffect`, `missingEffectError`, `outdatedApi` (an API removed or renamed in v4), `runEffectInsideEffect` and `globalTimersInEffect`. It needs native TypeScript 7 (`typescript` >= 7, or the alias `@typescript/native`). The repo is on TypeScript 5.9, with `vue-tsc` for the docs site, so how tsgo comes in is the [open decision](#open-decisions). Either way:
+
+- `npm run lint:effect` runs it, and `npm run typecheck` and `npm run verify` run that script, so a change to an Effect module is linted without anyone asking.
+- Its Effect-native rules (`globalFetch`, `asyncFunction`, `nodeBuiltinImport`, …) apply to Effect modules only. Code outside the pilot is not Effect, and a finding there is noise.
+- Setup follows `npx @effect/tsgo setup`, and its choices are written into the meta page.
+
+### The meta page
+<a id="meta-page"></a>
+
+`docs/meta/effect.md` owns how the repo writes Effect:
+
+- the vendored source and its rules, adapted from the blog's suggested AGENTS.md block: read-only, never imported, preferred over guesses and web search, `LLMS.md` first;
+- updating the subtree and the dependency together;
+- the linter and its command;
+- which code is Effect (the pilot modules, until a later epic widens it);
+- the repo's own conventions as the pilot settles them: one runtime entry per script, services for what tests fake, and tagged errors.
+
+[AGENTS.md policy](../../meta/agents-md.md) keeps teaching out of AGENTS.md, so the blog's block does not go there. AGENTS.md gets one row in its editor-notes table for `effect.md`, and one line under Tools and commands that sends a writer of Effect code to `effect.md` and `lint:effect`.
+
+### The pilot
+<a id="pilot"></a>
+
+- **`llm-client.ts`** becomes a service (chat completion, JSON chat completion, embeddings, health check), with a tagged error for each failure that is a plain `Error` now: transport, HTTP status, no choices, empty content, and JSON that still fails after its one re-ask. That re-ask repairs the content, so it stays as it is and does not become a retry schedule.
+- **`claude-cli.ts`**: `claude` and `usageWindows` run the `claude` child as a scoped resource, so an interrupt or a timeout ends the process. The timeouts stay at 300 s and 90 s. Failures are tagged errors: the exit code, an `is_error` result, and no usage windows. `withRetry` becomes one exported schedule that keeps today's behaviour: 3 tries, waiting 5 s × the attempt between them.
+- **`rng` and `shuffle`** are pure and have nothing to do with the CLI. They move to their own module with `npm run move-decl`, and stay plain functions.
+- **The callers** (`fresh-reader`, `llm-eval`, `english-helper-eval`, `usage-window`, `lexicon-review` and its runner, `phase5-metaphor-assign`) each run their program once, at the script's entry, on the Node runtime. `llm-eval`'s worker pool becomes a bounded `forEach` whose concurrency comes from `--concurrency`. Flags, output files, printed reports and exit codes stay the same.
+- **Tests** provide fake layers in place of the network and the `claude` process, and use the test clock for the timeout and the retry schedule. The repo's test runner stays `node:test`; tests run Effect programs inside it.
+- **The verdict.** The pilot ends with an idea under `docs/backlog/ideas/`. It records what the linter caught, where agents went wrong writing Effect, the code before and after, and a recommendation for the next step (process handling and `heavy-lock.mjs`, then the runner's loop and its `Deps` as services).
+
+### Stories
+
+1. `effect-foundation`: [the vendored source](#vendored-source), [the linter](#linter), [the meta page](#meta-page), the AGENTS.md row.
+2. `effect-llm-clients`: [the pilot](#pilot), after `effect-foundation`.
+
+## Open decisions
+<a id="open-decisions"></a>
+
+1. **How tsgo gets native TypeScript 7** (2026-12-14, agent):
+   - *(A, recommended)* Add TypeScript 7 beside 5.9, under the `@typescript/native` alias, and give the Effect modules their own `tsconfig.effect.json` that `effect-tsgo tsc -p tsconfig.effect.json` checks. The rest of the repo and `vue-tsc` stay on 5.9 until a separate move. Risk: the program follows imports into non-Effect modules, so the phase owner confirms that findings stay on the pilot files.
+   - *(B)* Move the whole repo to TypeScript 7 first, which is its own story and depends on `vue-tsc` and the other TypeScript tools supporting it.
+   - *(C)* Skip tsgo for now and use the classic `@effect/language-service` plugin on TypeScript 5.9 in its patch mode. This is cheaper, but it is not the linter the Effect team now points to.
