@@ -27578,5 +27578,77 @@
       "id": "build-job-cache",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-14T17:23:10.845Z",
+    "by": "session",
+    "command": {
+      "id": "build-job-cache",
+      "kind": "session-landing",
+      "step": "merged"
+    },
+    "seq": 1557,
+    "subject": {
+      "id": "build-job-cache",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T17:23:10.866Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-14T17:23:10.861Z",
+      "id": "build-job-cache",
+      "kind": "session-landing-begun",
+      "main": "d83e371ab8ce482ab94c36b0c320ab38fcce2786",
+      "step": "pushed",
+      "tip": "df89e121927c476e176e8e83b0548c306616a59d"
+    },
+    "seq": 1558,
+    "subject": {
+      "id": "build-job-cache",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T17:23:11.160Z",
+    "by": "session",
+    "command": {
+      "id": "build-job-cache",
+      "kind": "session-landing",
+      "step": "pushed"
+    },
+    "seq": 1559,
+    "subject": {
+      "id": "build-job-cache",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T17:23:11.301Z",
+    "by": "session",
+    "command": {
+      "id": "build-job-cache",
+      "kind": "session-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 1560,
+    "subject": {
+      "id": "build-job-cache",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-14T17:23:11.310Z",
+    "by": "session",
+    "command": {
+      "id": "build-job-cache",
+      "kind": "session-ended"
+    },
+    "seq": 1561,
+    "subject": {
+      "id": "build-job-cache",
+      "kind": "story"
+    }
   }
 ]
