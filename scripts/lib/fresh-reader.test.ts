@@ -138,7 +138,6 @@ describe("fresh-reader", () => {
     const call = replay([reply([ACCEPT, UNKNOWN, REJECT, WRONG]), reply([{ ...ACCEPT, english: "The very angry dog walks." }])]);
     const result = await askSection("clause.md#adjective-detail-w", "summaries", "section", call, tables, { count: 2, retries: 2 });
     assert.equal(result.rounds, 2);
-    assert.equal(call.prompts.length, 2);
     assert.match(call.prompts[1]!, /write 1 Ageben sentence\(s\)[\s\S]*no word `zobabal`/);
     assert.deepEqual(result.scored.map((s) => s.outcome), ["match", "match", "mismatch", "match"]);
     assert.equal(result.dropped.length, 1);

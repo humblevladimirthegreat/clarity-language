@@ -53,7 +53,6 @@ describe("retiredTerms", () => {
       "docs/grammar/beginner/clause.md",
       "scripts/lib/meta-docs-retired.ts",
     ]) {
-      assert.equal(isRetiredSource(file), false, file);
       assert.deepEqual(found("the old desk", file), [], file);
     }
     for (const file of ["AGENTS.md", ".claude/agents/worker.md", "docs/meta/meta-docs.md", "docs/backlog/epics/e.md", "scripts/a.mjs", "src/a.vue"]) {

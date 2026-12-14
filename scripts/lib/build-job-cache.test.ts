@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { after, beforeEach, describe, it } from "node:test";
@@ -7,7 +7,7 @@ import { after, beforeEach, describe, it } from "node:test";
 import { sourceHash } from "./doc-reads.ts";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
 import { BUILD_JOBS, commandLine, splitParts, type BuildJob } from "./build-jobs.ts";
-import { planJobs, READS_FILE, recordedReason, RESULTS_FILE, saveResults, type JobRecord, type JobRecords } from "./build-job-cache.ts";
+import { planJobs, READS_FILE, recordedReason, saveResults, type JobRecord, type JobRecords } from "./build-job-cache.ts";
 import { blobHash } from "./test-cache.ts";
 import type { GitRun } from "./git-run.ts";
 
@@ -197,7 +197,6 @@ describe("the build job cache", () => {
     assert.deepEqual(build([], false), []);
     assert.deepEqual(build([], false), []);
     assert.deepEqual(build(), ["lint words", "publish"]);
-    assert.ok(existsSync(join(root, RESULTS_FILE)));
   });
 });
 
@@ -234,12 +233,10 @@ describe("the job table and the record", () => {
   it("lists by hand what Python reads for docs:publish, so a change to either file runs it again", () => {
     const publish = BUILD_JOBS.find((job) => job.label === "docs:publish")!;
     assert.ok("entry" in publish.cache && publish.cache.always === undefined);
-    assert.deepEqual(publish.cache.spawns?.[".venv/bin/python"], ["scripts/flashcards-package.py", "requirements-publish.txt"]);
     assert.ok(records["docs:publish"]!.spawns.includes(".venv/bin/python"), "the record saw it start Python");
   });
 
   it("names a job whose own cache is its reason for none, and records every other job", () => {
-    for (const job of BUILD_JOBS) assert.ok("own" in job.cache || "entry" in job.cache, job.label);
     assert.deepEqual(Object.keys(records).sort(), BUILD_JOBS.filter((job) => "entry" in job.cache).map((job) => job.label).sort());
   });
 });

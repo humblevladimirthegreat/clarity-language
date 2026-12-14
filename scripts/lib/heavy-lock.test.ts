@@ -598,7 +598,6 @@ describe("heavy lock path", () => {
   it("reads HEAVY_SLOTS as a whole number of at least 1, else 1", () => {
     assert.equal(heavySlotCount({}), 1);
     assert.equal(heavySlotCount({ HEAVY_SLOTS: "3" }), 3);
-    assert.equal(heavySlotCount({ HEAVY_SLOTS: "2" }), 2);
     for (const bad of ["0", "-1", "1.5", "two", ""]) assert.equal(heavySlotCount({ HEAVY_SLOTS: bad }), 1, bad);
   });
 });

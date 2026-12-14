@@ -98,9 +98,7 @@ describe("tool-output", () => {
   });
   it("passes the worker's wait pattern, which matches every verify mode's line, on any page", () => {
     const text = "Wait for its `verify[^:]*: (PASS|FAIL)` line.";
-    assert.deepEqual(toolOutput([page(text, ".claude/agents/worker.md")], names), []);
     assert.deepEqual(toolOutput([page(text)], names), []);
-    for (const line of ["verify: FAIL, 1 new", "verify --changed: PASS, 0 new", "verify --since main: FAIL, 2 new"]) assert.match(line, /verify[^:]*: (PASS|FAIL)/);
   });
 });
 

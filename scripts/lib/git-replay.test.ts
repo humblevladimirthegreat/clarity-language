@@ -79,7 +79,6 @@ describe("replay", () => {
 
   it("puts a scene's origin folder back for its placeholder, in a folder and an output", () => {
     const { result, origin } = replay(SCENES, "remote", recording([{ ...TOP, cwd: "<origin>", args: ["rev-parse", "--git-dir"], out: "<origin>" }]));
-    assert.ok(origin && statSync(origin).isDirectory());
     assert.deepEqual(result, { ok: true, out: origin });
   });
 

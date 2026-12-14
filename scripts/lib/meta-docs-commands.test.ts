@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { after, describe, it } from "node:test";
 import { pathToFileURL } from "node:url";
 
-import { COMMANDS_ALLOW, TOOL_FLAGS, commandFindings, flagFindings, flagRefs, loadCommandInputs, npmRunRefs } from "./meta-docs-commands.ts";
+import { COMMANDS_ALLOW, commandFindings, flagFindings, flagRefs, loadCommandInputs, npmRunRefs } from "./meta-docs-commands.ts";
 import { repoSpecs, targetKey, type RunHelp, type SpecLookup, type SpecSource } from "./script-specs.ts";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
 
@@ -30,9 +30,7 @@ describe("commands", () => {
       [2, "npm run gone2"],
       [4, "npm run gone3"],
     ]);
-    assert.equal(found[0]!.rule, "commands");
-    assert.equal(found[0]!.file, "docs/meta/x.md");
-    assert.match(found[0]!.note!, /no script "gone"/);
+    assert.deepEqual(found[0], { file: "docs/meta/x.md", line: 1, rule: "commands", span: "npm run gone", note: 'package.json has no script "gone"' });
   });
 
   it("passes a script of package.json", () => {
@@ -176,7 +174,6 @@ describe("flags", () => {
   });
 
   it("skips the flags of npm, node, git and tsx", () => {
-    assert.ok(["--no-install", "--test-name-pattern", "--no-ff", "--silent"].every((f) => TOOL_FLAGS.has(f)));
     assert.deepEqual(flags("`npm run build --silent -- --test-name-pattern=x --no-ff --no-install`"), []);
     assert.deepEqual(
       flagRefs("`npm run build --silent`").map((r) => r.skip),

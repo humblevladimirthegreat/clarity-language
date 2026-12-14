@@ -63,19 +63,12 @@ test at scripts/lib/demo.test.ts:1:187
 describe("jobFooter for a lint job", () => {
   const footer = jobFooter("lint ageben", LINT, LOG);
 
-  it("keeps every issue line with its file:line", () => {
-    assert.ok(footer.includes("docs/grammar/intermediate/try.md:76  practice-item  (1 English → Ageben item(s); this band teaches 1 sections, use 3–6)"));
-    assert.ok(footer.some((l) => l.startsWith("docs/grammar/review-intermediate.md:9  level-review")));
-    assert.ok(footer.includes("Families not practiced in their band's drill:"));
-    assert.ok(footer.includes("  number.code  →  number-markers.md#intermediate-practice  (taught at number-markers.md#letter-codes)"));
-  });
-
-  it("leaves out count, OK, and warning lines", () => {
-    assert.ok(!footer.some((l) => /checked, |^Learning order:|^warning:/.test(l)));
-  });
-
-  it("ends with the summary lines, which name the fix", () => {
-    assert.deepEqual(footer.slice(-2), [
+  it("keeps the issue and summary lines, leaving out count, OK and warning lines", () => {
+    assert.deepEqual(footer, [
+      "docs/grammar/intermediate/try.md:76  practice-item  (1 English → Ageben item(s); this band teaches 1 sections, use 3–6)",
+      "docs/grammar/review-intermediate.md:9  level-review  (no item has a **Rule:** link to try.md intermediate)",
+      "Families not practiced in their band's drill:",
+      "  number.code  →  number-markers.md#intermediate-practice  (taught at number-markers.md#letter-codes)",
       "13 translation word-bank issue(s).",
       "1 level-review issue(s). One item per stage checkpoint (docs/meta/translation-exercises.md#level-reviews).",
     ]);
@@ -105,24 +98,23 @@ describe("test failures", () => {
     );
   });
 
-  it("keeps the assertion and diff, without stack frames or blank lines", () => {
-    assert.deepEqual(failures[0]!.message, [
-      "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:",
-      "+ actual - expected",
-      "  {",
-      "+   a: 1,",
-      "-   a: 2,",
-      "  }",
+  it("prints each failure's assertion and diff, without stack frames or blank lines, and the rerun command", () => {
+    assert.deepEqual(testFailureLines(TEST_OUT, ROOT), [
+      "✖ fails deep",
+      "  scripts/lib/demo.test.ts:4",
+      "  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:",
+      "  + actual - expected",
+      "    {",
+      "  +   a: 1,",
+      "  -   a: 2,",
+      "    }",
+      "  rerun: npm test -- scripts/lib/demo.test.ts",
+      "✖ top-level fail",
+      "  scripts/lib/demo.test.ts:7",
+      "  AssertionError [ERR_ASSERTION]: one is not two",
+      "  1 !== 2",
+      "  rerun: npm test -- scripts/lib/demo.test.ts",
     ]);
-    assert.deepEqual(failures[1]!.message, ["AssertionError [ERR_ASSERTION]: one is not two", "1 !== 2"]);
-  });
-
-  it("prints the rerun command for each file", () => {
-    const lines = testFailureLines(TEST_OUT, ROOT);
-    assert.equal(lines[0], "✖ fails deep");
-    assert.equal(lines[1], "  scripts/lib/demo.test.ts:4");
-    assert.equal(lines.at(-1), "  rerun: npm test -- scripts/lib/demo.test.ts");
-    assert.ok(!lines.some((l) => /\bat (Test|TestContext)\b/.test(l)));
   });
 
   it("closes the failure blocks with the count and the files, or the failed shards when none parsed", () => {

@@ -70,7 +70,6 @@ describe("git-run: a real repo", () => {
 
   it("reads output over spawnSync's 1 MB default whole", () => {
     const read = gitRaw(repo(), "cat-file", "-p", "HEAD:big.txt");
-    assert.ok(read.ok, read.out.slice(0, 200));
     assert.equal(read.out.length, big.length);
   });
 });

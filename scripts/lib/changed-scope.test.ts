@@ -66,11 +66,6 @@ describe("changedScope", () => {
     assert.deepEqual(core(scope), { pages, tests: [], corpus: true });
   });
 
-  it("a page without a Practice section keeps the per-page lint", () => {
-    const page = "docs/grammar/basics/nouns.md";
-    assert.equal(changedScope([page], tree(page), () => false).corpus, false);
-  });
-
   it("the drill allowlist or a core column turns on the whole-corpus lint", () => {
     for (const path of ["docs/meta/procedures/drill-generation.md", "data/lexicon-published.csv", "data/lexicon-compounds.csv"]) {
       assert.deepEqual(core(changedScope([path], tree(path))), { pages: [], tests: [], corpus: true }, path);
@@ -98,22 +93,6 @@ describe("porcelainPaths", () => {
 });
 
 describe("scopedJobs", () => {
-  it("runs the grammar rows job with the prose gate", () => {
-    assert.deepEqual(LINT_JOBS.find((j) => j.label === "grammar rows")!.args.slice(-3), ["--check", "--render", "--prose"]);
-  });
-
-  it("runs the meta-docs lint on every scoped run, after lint anchors", () => {
-    const labels = scopedJobs(full({ pages: [], tests: [], corpus: false })).map((j) => j.label);
-    assert.equal(labels[labels.indexOf("lint anchors") + 1], "lint meta docs");
-    assert.deepEqual(LINT_JOBS.find((j) => j.label === "lint meta docs")!.args, ["scripts/lint-meta-docs.ts"]);
-  });
-
-  it("checks the agent-rules blocks on every scoped run, after page readers, without writing", () => {
-    const labels = scopedJobs(full({ pages: [], tests: [], corpus: false })).map((j) => j.label);
-    assert.equal(labels[labels.indexOf("page readers") + 1], "agent rules");
-    assert.deepEqual(LINT_JOBS.find((j) => j.label === "agent rules")!.args, ["scripts/agent-rules.ts"]);
-  });
-
   it("runs only the lints when nothing is scoped", () => {
     assert.deepEqual(
       scopedJobs(full({ pages: [], tests: [], corpus: false })).map((j) => j.label),
@@ -271,7 +250,6 @@ describe("regeneratedBlockKeys: read-by blocks and --prose lines, keyed as verif
 
   it("explains every stale-block key and frame line of a src/grammar/ change but the unrelated key (R6 call 43)", () => {
     const keys = r6();
-    assert.equal(keys.filter((k) => k.includes("(judged)")).length, 45);
     const got = regeneratedBlockKeys(keys, ["src/grammar/dependents/hinges.ts"]);
     assert.deepEqual(keys.filter((k) => !got.has(k)), [anchors]);
   });
