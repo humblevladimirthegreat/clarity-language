@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 import { CliRefusal } from "../src/define-cli.mjs";
 import { hasFlock } from "./lib/heavy-lock.mjs";
-import { readOptions } from "./verify.ts";
+import { buildEnv, readOptions } from "./verify.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -68,6 +68,11 @@ describe("verify's command line", () => {
     refused(["--baseline", "--harness"], /--harness needs --snapshot/);
     refused(["--since", "main", "--fast"], /--changed cannot take --fast/);
     refused([], /npm took --changed/, { npm_config_changed: "true" });
+  });
+
+  it("runs a baseline's tests with no result cache, and a later full run's with it", () => {
+    assert.equal(buildEnv(false, true)["TEST_NO_CACHE"], "1");
+    assert.equal(buildEnv(false, false)["TEST_NO_CACHE"], undefined);
   });
 });
 

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { sourceHash, type DocReads } from "./doc-reads.ts";
-import { EMPTY_CACHE, blobHash, cacheOff, carriedTimes, fileKeys, parseLsFiles, parseStatus, selectRuns, updateCache, type KeyInputs, type RunOutcome } from "./test-cache.ts";
+import { EMPTY_CACHE, blobHash, cacheMode, carriedTimes, fileKeys, parseLsFiles, parseStatus, selectRuns, updateCache, type KeyInputs, type RunOutcome } from "./test-cache.ts";
 import { scanImports } from "./test-imports.ts";
 
 describe("the tree", () => {
@@ -88,13 +88,25 @@ describe("the stored results", () => {
   });
 });
 
-describe("cacheOff", () => {
-  it("leaves the cache on only for a full run with no flag, no --no-cache, no --budgets and no test env var", () => {
+describe("cacheMode", () => {
+  it("skips only in a full run with no flag and no cache-off env var, and saves unless the run changes what tests do", () => {
     const full = { named: false, nodeFlags: false, noCache: false, budgets: false, env: { PATH: "/bin" } };
-    assert.equal(cacheOff(full), null);
+    assert.deepEqual(cacheMode(full), { use: true, save: true, why: null });
     assert.deepEqual(
-      [{ named: true }, { nodeFlags: true }, { noCache: true }, { budgets: true }, { env: { TEST_BUDGETS: "1" } }, { env: { UPDATE_GOLDEN: "1" } }, { env: { TEST_NO_CACHE: "1" } }].map((change) => cacheOff({ ...full, ...change })),
-      ["a run of named files", "a flag passed to node", "--no-cache", "--budgets, which needs every file's times", "TEST_BUDGETS is set", "UPDATE_GOLDEN is set", "TEST_NO_CACHE is set"],
+      [{ named: true }, { nodeFlags: true }, { noCache: true }, { budgets: true }, { env: { TEST_BUDGETS: "1" } }, { env: { TEST_NO_CACHE: "1" } }, { env: { UPDATE_GOLDEN: "1" } }, { noCache: true, env: { AGEBEN_DEBUG: "1" } }].map((change) => {
+        const mode = cacheMode({ ...full, ...change });
+        return `${mode.use} ${mode.save} ${mode.why}`;
+      }),
+      [
+        "false false a run of named files",
+        "false false a flag passed to node",
+        "false true --no-cache",
+        "false true --budgets, which needs every file's times",
+        "false true TEST_BUDGETS is set",
+        "false true TEST_NO_CACHE is set",
+        "false false UPDATE_GOLDEN is set",
+        "false false AGEBEN_DEBUG is set",
+      ],
     );
   });
 });

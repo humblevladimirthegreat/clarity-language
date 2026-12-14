@@ -35,16 +35,20 @@ export const SHARED_INPUTS = [
 ] as const;
 
 /**
- * Environment variables that change what a test does or checks, each of which turns the cache off for the run:
- * `TEST_NO_CACHE=1` is `--no-cache` set through the build, `UPDATE_GOLDEN` rewrites goldens, `TEST_BUDGETS` needs every
- * file's times, and the two debug switches change what a test prints.
+ * Environment variables that turn the cache off for a run. The first two leave the tests as they are, so the run still
+ * saves its passes: `TEST_NO_CACHE=1` is `--no-cache` set through the build, and `TEST_BUDGETS` needs every file's
+ * times. The rest change what a test does or prints (`UPDATE_GOLDEN` rewrites goldens), so that run saves nothing.
  */
 export const CACHE_OFF_ENV = ["TEST_NO_CACHE", "TEST_BUDGETS", "UPDATE_GOLDEN", "AGEBEN_TRACE", "AGEBEN_DEBUG"] as const;
+const SAVING_ENV = new Set<string>(["TEST_NO_CACHE", "TEST_BUDGETS"]);
 
 /** Where each test file's last passing key and times are kept. */
 export const RESULTS_FILE = tmpPath("cache", "test-results.json");
 /** Where each module's import scan is kept, by blob hash. */
 export const SCANS_FILE = tmpPath("cache", "test-imports.json");
+
+/** The record of the files each test reads (scripts/test-doc-reads.ts). */
+const READS_FILE = "scripts/lib/test-doc-reads.json";
 
 /** What a file hashes as when it does not exist. */
 const ABSENT = "absent";
@@ -90,7 +94,13 @@ export function parseStatus(out: string): { changed: string[]; deleted: string[]
 /** The blob hash of the file at `path` on disk (a link hashes as its target, as git stores it), or undefined when there is none. */
 function diskHash(root: string, path: string): string | undefined {
   const full = join(root, path);
-  const stat = lstatSync(full, { throwIfNoEntry: false });
+  let stat;
+  try {
+    stat = lstatSync(full, { throwIfNoEntry: false });
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOTDIR") throw error;
+    return undefined; // fallback: optional data: a path under a file (`x.json/index.ts`, a probe of the import scan) names nothing
+  }
   if (!stat || stat.isDirectory()) return undefined;
   return blobHash(stat.isSymbolicLink() ? readlinkSync(full) : readFileSync(full));
 }
@@ -246,17 +256,23 @@ export function carriedTimes(cache: ResultCache, skip: readonly string[]): { fil
 
 // ── When the cache is on ──
 
+/** How a run uses the cache: `use`, to skip files; `save`, to keep its passes for later runs; `why`, why it does not skip. */
+export type CacheMode = { use: boolean; save: boolean; why: string | null };
+
 /**
- * Why a run uses no cache, or null when it does. Only a full run with no flag for node uses it, and not with
- * `--no-cache`, `--budgets`, or one of {@link CACHE_OFF_ENV} set.
+ * How a run uses the cache. Only a full run with no flag for node uses it, and not with `--no-cache`, `--budgets`, or
+ * one of {@link CACHE_OFF_ENV} set; a full run that runs every file only because of the first two or `TEST_NO_CACHE` or
+ * `TEST_BUDGETS` still saves its passes.
  */
-export function cacheOff(run: { named: boolean; nodeFlags: boolean; noCache: boolean; budgets: boolean; env: NodeJS.ProcessEnv }): string | null {
-  if (run.named) return "a run of named files";
-  if (run.nodeFlags) return "a flag passed to node";
-  if (run.noCache) return "--no-cache";
-  if (run.budgets) return "--budgets, which needs every file's times";
+export function cacheMode(run: { named: boolean; nodeFlags: boolean; noCache: boolean; budgets: boolean; env: NodeJS.ProcessEnv }): CacheMode {
+  if (run.named) return { use: false, save: false, why: "a run of named files" };
+  if (run.nodeFlags) return { use: false, save: false, why: "a flag passed to node" };
   const set = CACHE_OFF_ENV.find((name) => run.env[name]);
-  return set ? `${set} is set` : null;
+  if (set && !SAVING_ENV.has(set)) return { use: false, save: false, why: `${set} is set` };
+  if (run.noCache) return { use: false, save: true, why: "--no-cache" };
+  if (run.budgets) return { use: false, save: true, why: "--budgets, which needs every file's times" };
+  if (set) return { use: false, save: true, why: `${set} is set` };
+  return { use: true, save: true, why: null };
 }
 
 // ── Reading and writing the caches ──
@@ -286,11 +302,13 @@ export const writeResults = (cache: ResultCache, file = RESULTS_FILE): void => w
 export type CachePlan = { run: string[]; skip: string[]; keys: Map<string, FileKey>; graph: Map<string, GraphNode>; cache: ResultCache; seconds: number };
 
 /**
- * The cache check of a full run over `files` in the checkout at `root`: reads the tree, scans the modules (from the scan
- * cache where it can), keys each file, and picks the files to run. An error when git fails, so the run runs every file.
+ * The cache check of a full run over `files` in the checkout at `root`: reads the tree and the record of what each test
+ * reads, scans the modules (from the scan cache where it can), keys each file, and picks the files to run. An error
+ * when git fails, so the run runs every file.
  */
-export function planFromCache(root: string, files: readonly string[], reads: DocReads, git: GitRun = realGit): CachePlan | { error: string } {
+export function planFromCache(root: string, files: readonly string[], git: GitRun = realGit): CachePlan | { error: string } {
   const start = performance.now();
+  const reads = JSON.parse(readFileSync(join(root, READS_FILE), "utf8")) as DocReads;
   const read = readTree(root, git);
   if ("error" in read) return read;
   const { tree } = read;

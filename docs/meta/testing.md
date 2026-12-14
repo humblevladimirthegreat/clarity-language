@@ -1,6 +1,6 @@
 # Testing
 
-Editors only. How tests are written so a full `npm test` stays fast: hooks and shards, lean tests, and the test cost budget.
+Editors only. How tests are written so a full `npm test` stays fast: hooks and shards, lean tests, the test cost budget, and the result cache.
 
 | Task | Load it with `npm run -s procedure -- testing <task>` when you |
 |------|------|
@@ -44,3 +44,16 @@ Every full build and verify waits for the slowest shard, so one slow test file s
 - **The check** (`scripts/lib/test-cost.ts`, whose header says what it finds) reads the last full `npm test` and never fails, since a busy machine can double a full run's times. By default its findings are [hygiene](hygiene-checks.md) findings: `npm run hygiene` reports them, and no build, verify or test prints them. `npm test -- --budgets` (`TEST_BUDGETS=1` for the build and verify) prints them as warnings after a passing full run, for work that is cutting the suite's time.
 - **On a warning** with the flag set, a file or test your change added or slowed is fixed in the same change, and any other is left to hygiene. The recorded time of the file from `test-times.tsv` tells them apart: none, or one within the budget, most likely means your change.
 - **Where the time goes:** `npm run test-times` reads the last full run's times, by area or by test.
+
+## Result cache
+<!-- when: runs=test, test-doc-reads -->
+
+A full `npm test` skips each test file whose inputs are unchanged since it last passed, and carries its times over (`scripts/lib/test-cache.ts`). Its `↷ result cache:` line counts the files skipped, and `tmp/logs/test-cache.txt` names each file that ran and why.
+
+- **The key** of a test file hashes its import closure (its static `import` and `export … from` lines, `scanGraph` in `scripts/lib/test-imports.ts`), the files its record says it reads, and what every test shares (`SHARED_INPUTS`: `package-lock.json`, `package.json`, `tsconfig.json`, the runner, the packer, the reporter and the cache itself, with Node's version). A file's hash is its git blob hash: `git ls-files -s` gives the index's, and only the files `git status` names are read. The check loads no test code.
+- **The record** of the files each test reads is `scripts/lib/test-doc-reads.json`, which `npm run test-doc-reads -- --write FILE…` writes: it runs each file alone, in a process of its own, and logs every file of the checkout the test reads, in the scripts it spawns too, less the modules its own imports reach. A full run records nothing. Record each test you add or edit.
+- **A file always runs** when the import scan is blind to part of its closure (an `import()` of a computed path, or a file specifier that names no file), when its record is missing, older than its source, or from before the record covered every file, and when it has no passing run with this key, as after a failure or a shard that crashed.
+- **Every file runs** with `--no-cache`, `--budgets`, a flag for node, or a variable of `CACHE_OFF_ENV` set, such as `TEST_NO_CACHE`, `TEST_BUDGETS` or `UPDATE_GOLDEN` (`cacheMode`); `verify --baseline` sets `TEST_NO_CACHE=1`. A run that runs every file only for `--no-cache`, `--budgets`, `TEST_NO_CACHE` or `TEST_BUDGETS` still saves its passes.
+- **The shards** are packed from the files that run, so a run that skips every file that reaches the parser builds no parser.
+- **Where it lives:** `tmp/cache/test-results.json` holds each file's last passing key, seconds and test seconds, and `tmp/cache/test-imports.json` each module's scan by blob hash. Deleting either costs only the next run's time.
+- **What no key holds.** A test that reads git history, `tmp/`, the network or the clock as data is already barred ([no live state](#test-cost)); one found to depend on such a thing is fixed, never given a key part of its own. A helper's change to which files a test reads is seen only once the test is recorded again.

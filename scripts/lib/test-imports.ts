@@ -19,8 +19,8 @@ export const PARSER_MODULE = "src/parse/sentence-parser.ts";
 
 const SPECIFIER = /(?:^|[\s;}])(?:import|export)\s+(type\s+)?(?:[\w*${}\s,]+?\s+from\s+)?["']([^"']+)["']|(?<!typeof\s+)\bimport\(\s*["']([^"']+)["']\s*\)/g;
 
-/** An `import(` whose argument is not one plain string literal: the scan cannot tell what it loads. */
-const DYNAMIC = /(?<![\w.$])import\(\s*(?!["'][^"'\n]*["']\s*[,)])/;
+/** A dynamic import whose argument is not one plain string literal: the scan cannot tell what it loads. */
+const DYNAMIC = /(?<![\w.$])import\(\s*(?!["'][^"'\n]*["']\s*[,)]|\))/;
 
 /** The specifiers a module's text imports at run time, in order: type-only imports and exports left out. */
 export function importSpecifiers(text: string): string[] {
@@ -41,8 +41,8 @@ export function scanImports(text: string): ImportScan {
   return { specs, dynamic: DYNAMIC.test(text) };
 }
 
-/** A bare package specifier (`node:fs`, `chevrotain`, `@scope/pkg/sub`): no repo file, and package-lock.json holds it. */
-const PACKAGE = /^(?:node:)?(?:@[\w.-]+\/)?[\w][\w.-]*(?:\/.*)?$/;
+/** A specifier that names a file, not a package: relative, absolute, a URL, or a package.json `imports` alias. */
+const FILE_SPECIFIER = /^(?:\.|\/|#|file:)/;
 
 /**
  * The repo path a relative `spec` imported from the file at `from` names, or undefined for a package or a file that does
@@ -68,7 +68,8 @@ export function importGraph(entries: readonly string[], read: (path: string) => 
 
 /**
  * One module of {@link scanGraph}: the repo files it imports; `blind`, why the scan cannot see all it loads (an
- * `import()` of a path that is not a string literal, or a specifier that is neither a package nor a file that exists).
+ * `import()` of a path that is not a string literal, or a file specifier that names no file). A bare specifier is a
+ * package, which package-lock.json pins.
  */
 export type GraphNode = { imports: string[]; blind: string[] };
 
@@ -84,7 +85,7 @@ export function scanGraph(entries: readonly string[], scan: (path: string) => Im
     for (const spec of specs) {
       const path = resolveImport(file, spec, exists);
       if (path !== undefined) imports.add(path);
-      else if (spec.startsWith(".") || !PACKAGE.test(spec)) blind.push(`an import of ${spec}, which names no file`);
+      else if (FILE_SPECIFIER.test(spec)) blind.push(`an import of ${spec}, which names no file`);
     }
     graph.set(file, { imports: [...imports], blind });
     for (const next of imports) if (!graph.has(next)) queue.push(next);
@@ -133,8 +134,21 @@ export function readImportGraph(files: readonly string[], root: string): Map<str
   return importGraph(
     files,
     (path) => readFileSync(join(root, path), "utf8"),
-    (path) => statSync(join(root, path), { throwIfNoEntry: false })?.isFile() === true,
+    (path) => {
+      try {
+        return statSync(join(root, path), { throwIfNoEntry: false })?.isFile() === true;
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ENOTDIR") throw error;
+        return false; // fallback: optional data: a path under a file (`x.json/index.ts`) names nothing
+      }
+    },
   );
+}
+
+/** Those of `files` whose imports reach the sentence parser, from a {@link scanGraph} that holds them. */
+export function parserFilesOf(graph: ReadonlyMap<string, GraphNode>, files: readonly string[]): Set<string> {
+  const reach = reaching(new Map([...graph].map(([file, node]) => [file, node.imports])), PARSER_MODULE);
+  return new Set(files.filter((file) => reach.has(file)));
 }
 
 /** Those of `files` (repo paths under `root`) whose imports reach the sentence parser. */
