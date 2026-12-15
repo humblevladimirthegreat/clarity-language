@@ -591,6 +591,14 @@ td.story-name {
   width: 100%;
 }
 
+/* The menu toggle, then Next and Build in session, on one line. */
+.story-quick {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
 .item-body .story-col {
   white-space: nowrap;
 }

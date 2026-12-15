@@ -12,7 +12,7 @@ import { editingIn, parkPanel } from "./parks.ts";
 import { post, getJson } from "./server.ts";
 import { itemReadiness, epicSummary, statusCell, shownBlocks, stopText } from "./stage-view.ts";
 import { lastStatus, renderStatus } from "./status-panel.ts";
-import { menuOpen, menuToggle, storyMenu, storyMenuActions } from "./story-menu.ts";
+import { menuOpen, menuToggle, storyMenu, storyMenuActions, storyQuickActions } from "./story-menu.ts";
 import { shownStory, renderStoryActions } from "./story-viewer.ts";
 
 const backlogBox = byId<HTMLDivElement>("backlog");
@@ -190,7 +190,7 @@ function refillControls(epic: string, refill: NonNullable<BacklogItemView["refil
   return parts;
 }
 
-/** The **Backlog** column from `view`: first, when the last poll failed with the server answering, why (`backlogProblem`); then each item's head (badges, priority, summary, park), then its stories, each a status and id line, its open menu's line, a line of its menu toggle then, at the right, effort, size and (in an epic) priority, then its stop or blocks and park; then the open opportunities. */
+/** The **Backlog** column from `view`: first, when the last poll failed with the server answering, why (`backlogProblem`); then each item's head (badges, priority, summary, park), then its stories, each a status and id line, its open menu's line, a line of its menu toggle, **Next** and **Build in session**, then, at the right, effort, size and (in an epic) priority, then its stop or blocks and park; then the open opportunities. */
 export function renderBacklog(view: BacklogView): void {
   if (editingIn(backlogBox)) return;
   const parts: Node[] = [];
@@ -280,7 +280,8 @@ export function renderBacklog(view: BacklogView): void {
         return tr;
       };
       // The status first, never wrapped, then the id, cut with `…` in what room is left, then the areas badge, if any.
-      // The **⋯** of its menu (`story-menu.ts`) starts the story's second line.
+      // The **⋯** of its menu (`story-menu.ts`) starts the story's second line, then **Next** and **Build in session**
+      // when it has them, never folded into the menu.
       const actions = storyMenuActions(story, item, live !== null);
       const toggle = actions.length > 0 && menuToggle(story.id);
       const name = el("td", "story-name", el("span", "story-name-line", status, storyOpen(story.id), areaBadge(story)));
@@ -298,7 +299,7 @@ export function renderBacklog(view: BacklogView): void {
       table.append(
         line(
           "story-data-row",
-          el("td", "story-lead", toggle),
+          el("td", "story-lead", el("span", "story-quick", toggle, ...storyQuickActions(story, live !== null))),
           effortCell(story.effort),
           el("td", story.size === null ? "story-col muted" : "story-col", story.size === null ? "none" : `~${story.size}`),
           epic && el("td", "story-col", priorityInput("story", story.id, story.priority)),

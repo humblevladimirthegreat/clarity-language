@@ -1,8 +1,9 @@
 /**
  * The runner UI page's story menu: a backlog story's actions folded under one **⋯** button at the end of its line,
- * dropping down as a line of its own under it. It holds only the actions the story has now, each enabled: **Next**,
- * the cloud button, **Build in session**, **Resume**, **Skip retro**, **Stop after**, the flags (`flagActions`) and
+ * dropping down as a line of its own under it. It holds only the actions the story has now, each enabled: the cloud
+ * button, **Resume**, **Skip retro**, **Stop after**, the flags (`flagActions`) and
  * **Move to** (`moveTargets`). One menu is open at a time; a press in it, a click outside it or Escape shuts it.
+ * **Next** and **Build in session** are never in it: `storyQuickActions` gives them for the story's line itself.
  */
 import type { BacklogItemView, BacklogStoryView } from "../lib/runner-api.ts";
 import { lastBacklog, pollBacklog, renderBacklog } from "./backlog-panel.ts";
@@ -89,14 +90,22 @@ function moveSelect(story: BacklogStoryView, item: BacklogItemView, live: boolea
 }
 
 /**
- * Story `story`'s actions, in item `item`, each one it has now and enabled; none when it has none, and then it shows
+ * Story `story`'s **Next** and **Build in session**, those it has now and enabled, shown on its line beside the **⋯**
+ * rather than in its menu. `live` is whether it is under way in one of the runner's slots.
+ */
+export function storyQuickActions(story: BacklogStoryView, live: boolean): HTMLButtonElement[] {
+  return [forceNextButton(story.id, story.status, live || story.cloud !== null), buildInSessionButton(story, live)].filter(
+    (b): b is HTMLButtonElement => b !== null && !b.disabled,
+  );
+}
+
+/**
+ * Story `story`'s menu actions, in item `item`, each one it has now and enabled; none when it has none, and then it shows
  * no **⋯**. `live` is whether it is under way in one of the runner's slots.
  */
 export function storyMenuActions(story: BacklogStoryView, item: BacklogItemView, live: boolean): HTMLElement[] {
   const buttons = [
-    forceNextButton(story.id, story.status, live || story.cloud !== null),
     cloudButton(story),
-    buildInSessionButton(story, live),
     resumeStoryButton(story.id, story.stop !== null, story.cloud),
     skipRetroButton(story.id, story.skipRetro, story.status),
     stopAfterButton(story.id, story.status),
