@@ -23,7 +23,7 @@ Sections named by data:
 - #can-xa: 2 grammar row cites (src/grammar/)
 - #can-be-role-ability: 1 construction home, 1 grammar row cite (src/grammar/)
 - #can-t-xe-xo-xu: 3 grammar row cites (src/grammar/)
-- #ability-fallback: 1 construction home, 2 overlay rows, 2 interpreter classes, 2 frame keys, 7 grammar row cites (src/grammar/)
+- #ability-fallback: 1 construction home, 1 rejection, 3 overlay rows, 2 interpreter classes, 2 frame keys, 9 grammar row cites (src/grammar/)
 - #intention-adverbs: 2 grammar row cites (src/grammar/)
 - #beginner-ageben-to-english: 1 grammar row cite (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
