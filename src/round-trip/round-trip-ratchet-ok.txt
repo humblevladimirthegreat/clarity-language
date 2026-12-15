@@ -310,7 +310,6 @@ dependents.md 655f19e254 thevemem zazozon vezuyol balazun darl zodozel veruvol.
 dependents.md 6e6340105d thovam blarl
 dependents.md 732b7400b0 harum blarl
 dependents.md 79d4f14416 zazozon vowurol thezem blalazun.
-dependents.md 82015c6380 zagayul vehohel. zazozon vezuyol bagayul.
 dependents.md 8936cc4889 zazozon vehohel habam blozulul.
 dependents.md c1fbab8af2 zazozon vowurol herom blozulul.
 dependents.md d5d0e354e7 zazozon vowurol huvahum blozulul.
@@ -1326,6 +1325,7 @@ predication.md c05bc3ac7c zazozon dodozel gowurol vayebel.
 predication.md d310e91cc8 zazozon gebayol.
 predication.md d6b7311326 yel zodozel vuzuvem.
 predication.md ed2f30ebd6 zalazun danal gorel varuyol.
+pronouns.md 006ca43ffe zagayul vehohel. zazozon vezuyol bagayur.
 pronouns.md 02b6d9de8a zazozon dalazun vabuvul. zahelan dwudem vayebel.
 pronouns.md 039298c673 zazozon dodozel gerulol vayebel. zalazun dwudel gubulel vay…
 pronouns.md 0a39c38a18 zazozon dalazun vayebel. zahelan dwuder vayebel.
@@ -1659,7 +1659,6 @@ say-amounts.md d8fa9c6121 zogozelx vehohel. zogozerx gragel veruvol.
 say-amounts.md dd4311a605 beyelx g+5%
 say-amounts.md e07027c8b6 zazozon thubom zuol gabobem.
 say-amounts.md f94be06ad8 zazozon vowurol. al zalazun vowurol.
-say-people-places.md 006ca43ffe zagayul vehohel. zazozon vezuyol bagayur.
 say-people-places.md 013d0c0e61 zarowel welazem gerulol. zuzewel gelazer.
 say-people-places.md 031a05fcdf zarowel gerulol. zalazun vabuvul. xerulor zazozon vozumul.
 say-people-places.md 047e0aa70b zodozelx dodozerx vayebel.
