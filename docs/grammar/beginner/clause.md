@@ -21,14 +21,14 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #who-acts-and-the-action: 4 construction homes, 4 interpreter classes, 8 grammar row cites (src/grammar/)
-- #direct-object-d: 2 construction homes, 2 grammar row cites (src/grammar/)
+- #direct-object-d: 2 construction homes, 3 grammar row cites (src/grammar/)
 - #adjectives-ɡ: 2 construction homes, 1 interpreter class, 6 grammar row cites (src/grammar/)
 - #adjective-detail-w: 2 construction homes, 1 rejection, 1 interpreter class, 5 grammar row cites (src/grammar/)
 - #adverbs-h: 3 construction homes, 1 interpreter class, 6 grammar row cites (src/grammar/)
 - #stance-th: 2 grammar row cites (src/grammar/)
 - #which-covers-which: 100 pair-table rules, 15 grammar row cites (src/grammar/)
-- #extra-nouns: 4 construction homes, 2 rejections, 1 overlay row, 2 interpreter classes, 16 grammar row cites (src/grammar/)
-- #role-letters: 4 grammar row cites (src/grammar/)
+- #extra-nouns: 4 construction homes, 2 rejections, 1 overlay row, 2 interpreter classes, 17 grammar row cites (src/grammar/)
+- #role-letters: 5 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- clause.md
 -->
@@ -104,12 +104,13 @@ Each word keeps the ending of its citation. The dog still ends in `-l`, and a na
 ### Direct object (`/d/`)
 <!-- Agent summary: direct object (who/what is acted on) = `/d/`. Default order Subject – Direct Object – Verb (`zodozel dogozel vayebel.`). The letters carry the roles: swapping `z` and `d` between two nouns swaps who does what (`zogozel dodozel vayebel.` = a cat sees a dog). Moving words keeps each role and adds no stress; keep the default order anyway. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #direct-object-d | rows ef15a58d598d | prose 7c5096d69ce3 | first stamp by agent 2026-12-12
+stamp: #direct-object-d | rows d04478a35dc4 | prose 7c5096d69ce3 | confirmed by agent 2026-12-15, prose unchanged
 rows: 2 (src/grammar/clause/core.ts)
 row sentence.unit.dCoord | placement | allowed
   template: [clause] object:d+
   reads: structure | key unit:np
   prefer: slot before
+  also cites: clause.md#direct-object-d
   accept: zodozel dogozel vayebel.
 row sentence.npPackage.D | placement | allowed
   template: [clause] object:d
@@ -463,6 +464,7 @@ row blListItem | word | open | rejects blListItem
   predicate: enforceLocks (kept as code)
   note: Every item of the hosted slot takes `bl-`.
   advice: Write each item with `bl-` (`hazam blodahal blozedel bal`).
+  also cites: locative-relations.md#locative-relations
   reject: hazam blodahal bozedel bal
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
@@ -554,7 +556,7 @@ A `bl-` word needs its host right before it. Anywhere else, the sentence isn't w
 ### Role letters {#role-letters}
 <!-- Agent summary: the eight role letters so far, in three groups. Nouns: `/z/` subject, `/d/` direct object, `/b/` extra noun (plain = receiver; `bl` = partner of the relation word before it). Action: `/v/` verb. Describers: `/ɡ/` a noun (right after it), `/w/` the next `/ɡ/`, `/h/` or `/th/` word, `/h/` the action (anywhere), `/th/` the speaker's stance on the claim (anywhere). Attach column: head `/z/`, `/d/`, `/v/`; free `/h/`, `/th/`, plain `/b/`; binds left `/ɡ/` (the noun before it), `bl-` (its host right before it); binds right `/w/` (the next `/ɡ/`, `/h/` or `/th/` word). A binder with no suitable neighbour on its side has no reading (`/ɡ/` ahead of every noun, `/w/` before a noun or verb, `bl-` with no host). The `l` in `bl-` = bound by position; `/z/` `/d/` `/v/` `/h/` `/th/` `/w/` never take it. Hosting rule: a word hosts `bl-` iff it names a relation of its own and is not a noun: a relation word on `/ɡ/`, `/h/` or `/th/` hosts (`hewem blazozon`); a noun never does; a verb relates its own nouns, so it hosts none (after a verb the one paid is a plain `/b/`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #role-letters | rows 4342023e9f76 | prose fcdcef4f82dd | first stamp by agent 2026-12-12
+stamp: #role-letters | rows 66ff9e502dc6 | prose d9296fda70f8 | confirmed by agent 2026-12-15, prose changed
 rows: 1 (src/grammar/clause/core.ts)
 row reserved.leanL | word | open
   slot: z|d|v|h|th|w
@@ -580,7 +582,9 @@ The role letters you've used so far:
 
 The eight letters fall into three groups. `/z/`, `/d/`, and `/b/` mark nouns, the people and things in the sentence, and `/v/` marks the action. The other four each describe something different: `/ɡ/` a noun, `/w/` the word right after it, `/h/` the action, and `/th/` your stance on the whole claim. When you choose a letter, first ask whether the word names someone, the action, or a description, and then ask what it describes.
 
-The **Attach** column says where a word may sit. The nouns and the verb are *heads*: the words the others attach to. A *free* word can sit anywhere in the clause. A word that *binds left* attaches to a suitable word before it, and one that *binds right* attaches to the word right after it. The `l` in `bl-` marks a word bound by position, to the word right before it. `/z/`, `/d/`, `/v/`, `/h/`, `/th/` and `/w/` never take that `l`.
+The **Attach** column says where a word may sit. The nouns and the verb are *heads*: the words the others attach to. A *free* word can sit anywhere in the clause. A word that *binds left* attaches to a suitable word before it, and one that *binds right* attaches to the word right after it.
+
+The `l` in `bl-` marks a word bound by position, to the word right before it. `/z/`, `/d/`, `/v/`, `/h/`, `/th/` and `/w/` never take that `l`.
 
 A binder with no suitable neighbour on its side has no reading. That one rule is behind each placement that fails on this page: a `/ɡ/` word ahead of every noun ([adjectives](#adjectives-ɡ)), a `/w/` word before a noun or a verb ([extra detail](#adjective-detail-w)), and a `bl-` word with no host right before it ([extra nouns](#extra-nouns)).
 
