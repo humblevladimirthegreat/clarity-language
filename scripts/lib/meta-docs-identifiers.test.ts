@@ -27,7 +27,7 @@ export interface ViewOptions { actions: string[]; calledAs?: string }
 export class Reader { private depth = 0; read(): void { this.depth++; } }
 export enum Mode { Denied, Asked }
 export type Frame = { values: Record<string, string> };
-const rows = [{ id: "reserved.spanSlot" }];
+const rows = [{ id: "reserved.spanSlot" }, { id: "numeric.reserved.onesBand" }];
 const frame: Frame = { values: {} };
 frame.values.endsCarry = "yes";
 const debug = process.env.AGEBEN_DEBUG ?? process.env["AGEBEN_TRACE"];
@@ -54,14 +54,24 @@ describe("spanRefs", () => {
     );
     assert.deepEqual([refs[2]!.first, refs[2]!.name], ["ViewOptions", "actions"]);
   });
-  it("takes no one-word call, no capital word without an underscore, no method call, and no chain or path", () => {
-    for (const span of ["parse(x)", "NOTIONAL", "Reader()", "x.stageOf(w)", "a.b.c", "src/parse/word.ts", "--dry-run", "see-also.x-y"]) {
+  it("takes no one-word call, no capital word without an underscore, no method call, and no path", () => {
+    for (const span of ["parse(x)", "NOTIONAL", "Reader()", "x.stageOf(w)", "src/parse/word.ts", "--dry-run", "see-also.x-y"]) {
       assert.deepEqual(
         spanRefs(span, 1).filter((r) => r.shape !== "dotted" || r.skip !== "file").map((r) => r.token),
         span === "x.stageOf(w)" ? ["x.stageOf"] : [],
         span,
       );
     }
+  });
+  it("finds a chain of three or more segments whole, with its first and last segments", () => {
+    const refs = spanRefs("numeric.reserved.onesBand and a.b.c.d", 1);
+    assert.deepEqual(
+      refs.map((r) => [r.token, r.first, r.name]),
+      [
+        ["numeric.reserved.onesBand", "numeric", "onesBand"],
+        ["a.b.c.d", "a", "d"],
+      ],
+    );
   });
   it("marks the span-level skips", () => {
     assert.deepEqual(spanRefs("lint-anchors.ts", 1).map((r) => r.skip), []);
@@ -99,6 +109,14 @@ describe("identifierFindings", () => {
       ]),
       [],
     );
+  });
+  it("resolves a chain of three segments as an id, else by its first segment's name and its last's member", () => {
+    assert.deepEqual(found(["`numeric.reserved.onesBand`, `frame.values.endsCarry`, `Reader.read.depth`"]), []);
+    assert.deepEqual(found(["`numeric.reserved.gone`, `Gone.values.endsCarry`, `frame.values.gone`"]), [
+      "1 numeric.reserved.gone: no declaration of numeric",
+      "1 Gone.values.endsCarry: no declaration of Gone",
+      "1 frame.values.gone: no member gone",
+    ]);
   });
   it("reports one finding for a name twice on a line and one per line", () => {
     assert.deepEqual(found(["`goneFn()` and `goneFn(x)`", "`goneFn()`"]), [

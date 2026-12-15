@@ -21,13 +21,13 @@ export interface Declared {
   libraries: ReadonlySet<string>;
 }
 
-/** The three shapes: `name(` with a camelCase name, `UPPER_SNAKE` with an underscore, and a dotted pair `a.b`. */
+/** The three shapes: `name(` with a camelCase name, `UPPER_SNAKE` with an underscore, and a dotted chain `a.b` or `a.b.c`. */
 export type IdentifierShape = "call" | "upper-snake" | "dotted";
 
 /** Why a code-shaped reference is not checked: a file name, a placeholder or glob, a gloss line, a library's member. */
 export type IdentifierSkip = "file" | "placeholder" | "gloss" | "library";
 
-/** One code-shaped reference inside a code span: `name` is what must be declared, `first` a dotted pair's owner. */
+/** One code-shaped reference inside a code span: `name` is what must be declared, `first` a dotted chain's owner (its first segment; `name` is its last). */
 export interface IdentifierRef {
   shape: IdentifierShape;
   name: string;
@@ -81,8 +81,8 @@ const GLOBALS = new Set(
 const NAME = "[A-Za-z_$][\\w$]*";
 const CALL_RE = /(?<![\w$.])([a-z][a-z0-9]*[A-Z][A-Za-z0-9]*)\(/g;
 const UPPER_SNAKE_RE = /(?<![\w$-])([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)(?![\w$-])/g;
-// Exactly two segments: a longer chain, a path (`/`) and a hyphenated word are other things.
-const DOTTED_RE = new RegExp(`(?<![\\w$./\\\\-])(${NAME})\\.(${NAME})(?![\\w$]|\\.[\\w$]|[/\\\\-])`, "g");
+// Two or more segments (`a.b`, `a.b.c`): a path (`/`) and a hyphenated word are other things.
+const DOTTED_RE = new RegExp(`(?<![\\w$./\\\\-])(${NAME})((?:\\.${NAME})*)\\.(${NAME})(?![\\w$]|\\.[\\w$]|[/\\\\-])`, "g");
 const DOTTED_ID_RE = new RegExp(`^${NAME}(?:\\.${NAME})+$`);
 // `<NAME>` and `<plan>` stand for a value the reader fills in.
 const PLACEHOLDER_RE = /<[A-Za-z_][\w-]*>/g;
@@ -108,9 +108,9 @@ export function spanRefs(span: string, line: number): IdentifierRef[] {
   for (const m of span.matchAll(UPPER_SNAKE_RE)) push({ shape: "upper-snake", name: m[1]!, token: m[1]! }, skipAt(m));
   for (const m of span.matchAll(DOTTED_RE)) {
     const first = m[1]!;
-    const last = m[2]!;
+    const last = m[3]!;
     const skip = FILE_EXTENSIONS.has(last.toLowerCase()) ? "file" : skipAt(m);
-    push({ shape: "dotted", name: last, first, token: `${first}.${last}` }, skip);
+    push({ shape: "dotted", name: last, first, token: m[0] }, skip);
   }
   return refs;
 }
@@ -127,7 +127,7 @@ export function skipOf(ref: IdentifierRef, declared: Declared): IdentifierSkip |
   return undefined;
 }
 
-/** Whether the code declares what a reference names: a dotted pair as an id, or as a member of a declared name (or of `this`). */
+/** Whether the code declares what a reference names: a dotted chain as an id, or its last segment as a member of a declared name (or of `this`) in its first. */
 export function isDeclared(ref: IdentifierRef, declared: Declared): boolean {
   if (ref.shape !== "dotted") return declared.names.has(ref.name) || declared.members.has(ref.name);
   if (declared.ids.has(ref.token)) return true;

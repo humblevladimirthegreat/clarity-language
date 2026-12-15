@@ -1399,7 +1399,7 @@
     "tracked": true
   },
   "scripts/lib/meta-docs-code-cites.test.ts": {
-    "hash": "bcd3746fe73f",
+    "hash": "6d5edd4b91f6",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -1426,7 +1426,7 @@
     "tracked": true
   },
   "scripts/lib/meta-docs-identifiers.test.ts": {
-    "hash": "86f609091c6b",
+    "hash": "46e6dfe9e361",
     "reads": [
       "package.json",
       "scripts/",

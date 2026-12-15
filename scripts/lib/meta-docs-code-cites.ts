@@ -4,7 +4,7 @@
  * into its section by a number (`step 3`), and `cite-backlog`, a comment that names a plan or a story.
  */
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, posix } from "node:path";
 
 import ts from "typescript";
 
@@ -39,6 +39,24 @@ export const CODE_CITES_ALLOW: readonly { span: string; why: string; file?: stri
 
 const RULE = "code-cites";
 const META = /(?:^|\/)(docs\/meta\/(?:procedures\/)?)$/;
+const META_DIR = /^docs\/meta\/(?:procedures\/)?$/;
+// A link a script writes into a page one or more folders under `docs/` (`../meta/procedures/`).
+const DOCS_RELATIVE = /^(?:\.\.\/)+(meta\/(?:procedures\/)?)$/;
+
+/**
+ * The meta folder a cite's path prefix names, as a one-element match like `META`'s: a path ending in `docs/meta/`, a
+ * relative prefix that resolves there from the citing file's folder, or a `../meta/` link written for a page under `docs/`.
+ */
+function metaPrefix(prefix: string, sourceFile: string): [string, string] | null {
+  if (/^\.{1,2}\//.test(prefix)) {
+    const resolved = `${posix.normalize(posix.join(posix.dirname(sourceFile), prefix))}/`.replace(/\/+$/, "/");
+    if (META_DIR.test(resolved)) return [prefix, resolved];
+    const docs = DOCS_RELATIVE.exec(prefix);
+    if (docs) return [prefix, `docs/${docs[1]}`];
+  }
+  const m = META.exec(prefix);
+  return m ? [m[0], m[1]!] : null;
+}
 /** A `.md` name with the path before it, and after it a `#id` or the `§` of a heading cite. */
 const CITE = /(?<![\w.@/-])((?:\.{0,2}\/)?(?:[\w.@-]+\/)*)([\w-]+(?:\.[\w-]+)*\.md)(?!\w)(?:#([\p{L}\p{N}_-]+)|\s+§\s*)?/gu;
 /** Where the heading text of a `§` cite ends when no heading matches the line as it stands. */
@@ -144,7 +162,7 @@ export function scanCodeCites(sources: readonly MetaPage[], targets: CodeCiteTar
       const [whole, prefix, name, id] = m as unknown as [string, string, string, string | undefined];
       const at = m.index!;
       const end = at + whole.length;
-      const meta = META.exec(prefix);
+      const meta = metaPrefix(prefix, source.file);
       if (!meta && prefix !== "") return; // a page elsewhere, or a path built from parts
       const pages = meta ? [index.byFile.get(meta[1]! + name)].filter((p) => p !== undefined) : (index.byName.get(name) ?? []);
       if (!meta && pages.length === 0) return; // a name no meta page has
@@ -229,7 +247,7 @@ export function codeCitesOf(sources: readonly MetaPage[], targets: CodeCiteTarge
     for (const m of citeMatches(source)) {
       const [whole, prefix, cited, id] = m as unknown as [string, string, string, string | undefined];
       if (cited !== name) continue;
-      const meta = META.exec(prefix);
+      const meta = metaPrefix(prefix, source.file);
       if (meta ? meta[1]! + cited !== file : prefix !== "" || shared) continue;
       const elsewhere = (index.namesakes.get(name) ?? []).some((p) => id !== undefined && index.hasId(p, id, false));
       if (!meta && elsewhere && !(page && id !== undefined && index.hasId(page, id))) continue;
@@ -299,7 +317,7 @@ export function citeNumber(sources: readonly MetaPage[], targets: CodeCiteTarget
     for (const m of citeMatches(source)) {
       const at = m.index;
       const [, prefix, name, id] = m as unknown as [string, string, string, string | undefined];
-      const meta = META.exec(prefix);
+      const meta = metaPrefix(prefix, source.file);
       if (!meta && prefix !== "") continue;
       const pages = (meta ? [index.byFile.get(meta[1]! + name)] : (index.byName.get(name) ?? [])).filter((p) => p !== undefined);
       const cited = id === undefined ? pages : pages.filter((p) => index.hasId(p, id));
