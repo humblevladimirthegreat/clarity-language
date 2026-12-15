@@ -318,7 +318,7 @@ Open stories with none ready also end the runner with exit 3, but no story is st
 
 ### Resuming
 
-`npm run backlog -- resume <id>` clears one stop: a running runner takes the story up at its next pick, a stopped one at its next launch. `--resume` clears the stops recorded before the launch, not one the same run records. Meanwhile the runner passes a stopped story over, and with none ready lists it and exits 3.
+`npm run backlog -- resume <id>` clears one stop: a running runner takes the story up at its next pick, a stopped one at its next launch. `--resume` clears the stops recorded before the launch, not one the same run records, taking each stopped story up in priority order as [`next`](backlog.md#ready-and-next) ranks its item: a story's stop is cleared when it is taken up, so the rest wait for a free slot. Meanwhile the runner passes a stopped story over, and with none ready lists it and exits 3.
 
 A [graceful stop](#starting-stopping-resuming) is not one of these: it ends each slot at a step boundary, or, for `stopAt` and `stopAfter`, starts no new story and lets the stories under way merge, and records nothing, so the next launch carries on without `--resume`.
 

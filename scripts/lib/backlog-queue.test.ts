@@ -189,6 +189,11 @@ describe("pickStory", () => {
     assert.equal(picked(b, { ...ctx(1, null, states), resumable: () => true }), "carry s");
   });
 
+  it("with `resumable`, carries on the highest-priority stopped story first, whatever the file order", () => {
+    const b = of(ready("a-low", 4, false, true), ready("z-high", 0, false, true));
+    assert.equal(picked(b, { ...ctx(1, null, { "a-low": stopped(), "z-high": stopped() }), resumable: () => true }), "carry z-high");
+  });
+
   it("carries on a story parked mid-run once its park is lifted, and takes one parked at todo back only with `resume`", () => {
     assert.equal(picked(of(ready("a", 1), ready("p", 2, false, true)), ctx(1, null, { p: parked(true) })), "carry p");
     assert.equal(picked(of(ready("a", 2), ready("p", 3)), { ...ctx(1, null, { p: parked(true) }), resume: true }), "back p");
