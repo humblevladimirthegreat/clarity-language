@@ -424,7 +424,10 @@ function contextFor(
   if (word.family.kind === "hook") ctx.hookJob = hookJobs.get(word.at ?? -1);
   if (word.reading === "restrictor") {
     const prev = words[index - 1];
-    ctx.restrictorListed = Boolean(prev && (prev.pos === "h" || prev.pos === "th" || prev.pos === "w"));
+    // A `/w/` restrictor is listed only after a `/w/` word, whose occasions sit in the adjective's bracket; an `/h/` or
+    // `/th/` word before it lists only an `/h/` restrictor, so the gloss agrees with the reader (restrictors.md).
+    const listedAfter: readonly string[] = word.pos === "w" ? ["w"] : ["h", "th", "w"];
+    ctx.restrictorListed = Boolean(prev?.pos && listedAfter.includes(prev.pos));
   }
   return ctx;
 }
