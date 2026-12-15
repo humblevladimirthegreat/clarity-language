@@ -11,7 +11,7 @@ export const grammar = {
     judged: ["word-reach.md"],
     noise: [
       { anchor: "word-reach.md#word-reach", quote: "In English you often have to guess how far a word reaches: in *I doubt Azozon said the dog runs*, only context tells you whether you doubt the saying or the running.", why: "the *only* is about English, a contrast; no Ageben rule" },
-      { anchor: "word-reach.md#reach-sizes", quote: "Watch the first word of each sentence below: `thevemem` is about Azozon walking only, and `yel` asks about both clauses.", why: "it narrates the two examples under it; the sentence before states the rule" },
+      { anchor: "word-reach.md#reach-sizes", quote: "Watch the first word of each sentence below: your attitude `thevemem` is about Azozon walking only, and `yel` asks about both clauses.", why: "it narrates the two examples under it; the sentence before states the rule" },
       { anchor: "word-reach.md#reach-sizes", quote: "A channel on one of your statements carries to your later statements that have no channel of their own: in `zalazun thebam vudurul. zalazun veruvol.` the running is hearsay too, like the leaving.", why: "a reading claim about the carried frame (the `stance` row's `carries`, carry.ts); no form is ruled out" },
       { anchor: "word-reach.md#earlier-covers-later", quote: "Watch which comes first below, *every dog* or the cat:", why: "it points at the examples; it states no rule" },
       { anchor: "word-reach.md#earlier-covers-later", quote: "With only one such word in the clause, its place changes nothing.", why: "a consequence of the order rule for readings (one frame has nothing to order against); no form is ruled out" },
