@@ -121,7 +121,9 @@ const cli = defineCli({
     check: {
       type: "boolean",
       help:
-        "fail when a headline metric fell past tolerance against the baseline (src/generated/english-helper-baseline*.json),\n" +
+        "deferred: fails at once and scores nothing until the epic `recall-check-in-runs.md` lands (the user's word,\n" +
+        "2026-12-15). Once restored: fail when a headline metric fell past tolerance against the baseline\n" +
+        "(src/generated/english-helper-baseline*.json),\n" +
         "on the sentences both runs have. The per-set printout is skipped (the report file holds it): stdout carries only\n" +
         "the check's summary, each metric that moved with the first few sentences of each one past tolerance, and a closing\n" +
         "line naming the failing metrics; the full check, every sentence included, goes to tmp/logs/english-helper-check.log.\n" +
@@ -130,13 +132,19 @@ const cli = defineCli({
     "write-baseline": { type: "boolean", help: "save this run's headline metrics, and each sentence's share, for the sets it ran. Holds the recall lock" },
     wait: { type: "boolean", help: "wait for a running --check or --write-baseline (taking the recall lock shared), then exit 0" },
   },
-  exits: { 0: "the run scored and wrote its files (or --wait waited)", 1: "--check: a headline metric fell past tolerance" },
+  exits: { 0: "the run scored and wrote its files (or --wait waited)", 1: "--check: always, while it is deferred (see --check)" },
 });
 const { flags } = cli.parse(process.argv.slice(2));
 const json = flags.json;
 const check = flags.check;
 const writeBaseline = flags["write-baseline"];
 const wait = flags.wait;
+// The check is deferred until the epic `recall-check-in-runs.md` lands (the user's word, 2026-12-15): it fails at
+// once, before the lock and before any scoring, so no caller waits minutes for it.
+if (check) {
+  console.error("english-helper-recall --check: deferred until the epic `recall-check-in-runs.md` lands; it fails at once and scores nothing (run without --check to score the helper)");
+  process.exit(1);
+}
 if (wait || check || writeBaseline) await holdRecallLock(REPO_ROOT, { shared: wait });
 if (wait) process.exit(0);
 const setArg = flags.set;

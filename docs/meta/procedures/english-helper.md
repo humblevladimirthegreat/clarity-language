@@ -23,7 +23,7 @@ Run **`node scripts/english-helper.mjs '<english>'`** for per-clause root and gr
 
 When changing the helper:
 
-- `npm run english-helper-recall` scores it on doc pairs, English → Ageben checkpoint items, and the held-out wild set (`src/english-helper/wild.tsv`; never copy its sentences into cue rows or examples), including whether each reference word is in the prompt (free; `--help` names what it writes). Run it with `-- --check` before committing a change to `src/english-helper/` or a recipe table, and `-- --write-baseline` to keep improved numbers. When the check fails, it lists the sentences that moved each metric: read those before anything else.
+- `npm run english-helper-recall` scores it on doc pairs, English → Ageben checkpoint items, and the held-out wild set (`src/english-helper/wild.tsv`; never copy its sentences into cue rows or examples), including whether each reference word is in the prompt (free; `--help` names what it writes). Its `-- --check` is deferred until the epic `recall-check-in-runs.md` lands: it fails at once and scores nothing, so skip it, even before committing a change to `src/english-helper/` or a recipe table. Once it is restored, run it before such a commit, and `-- --write-baseline` to keep improved numbers; when the check fails, it lists the sentences that moved each metric: read those before anything else.
 - Pin each fixed behavior with a line in `src/english-helper/cases.tsv`.
 - After a lexicon CSV change, run `npm run english-helper-wordnet` to regenerate its WordNet index (`npm test` fails when it is stale).
 
