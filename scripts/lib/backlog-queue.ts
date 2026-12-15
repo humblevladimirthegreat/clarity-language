@@ -16,6 +16,7 @@ import type { GitRun } from "./git-run.ts";
 import { DEFAULT_PARALLEL, type Prioritize } from "./run-queue-settings.ts";
 import { storedSettings } from "./runner-settings-store.ts";
 import { type BlockedState, blockedBy, carried, exceptCloudHolders, parallelBlock, type RankedNext, rankedNext, slotBlock, waitingStories } from "./run-queue-slots.ts";
+import { epicFile } from "./plan-paths.ts";
 import { cloudHeldBy, cloudIds } from "./run-story-cloud.ts";
 import { claimIds, elsewhere } from "./run-story-claim.ts";
 
@@ -252,7 +253,8 @@ export function pickStory(backlog: Backlog, ctx: PickContext): PickRead {
   const others = allUnderWay(underWayOf(backlog, [...inSlot], stateOf)).filter((s) => !inSlot.has(s.id) && stateOf(s).park === undefined);
   const underWay = [...busy, ...others];
   const stopped = runs.filter((s) => cloud(s) === null && stateOf(s).stop !== undefined && !resumable(s));
-  const carry = runs.filter((s) => carried(s.status, stateOf(s).stop, stateOf(s).park) && cloud(s) === null && !waiting.has(s.id) && !stopped.includes(s));
+  // In priority order, as `next` ranks items, so `--resume` takes up the highest-priority stopped story first.
+  const carry = runs.filter((s) => carried(s.status, stateOf(s).stop, stateOf(s).park) && cloud(s) === null && !waiting.has(s.id) && !stopped.includes(s)).sort(byItemPriority(backlog));
   const under = carry.find((s) => !stateOf(s).held) ?? carry[0];
   if (under) return { pick: { kind: "carry", story: under }, waiting, stopped };
   // A stopped story is never started either: one stopped at `todo` passes `readiness`, and `fill` refuses a stop this pick may not clear.
@@ -267,6 +269,15 @@ export function pickStory(backlog: Backlog, ctx: PickContext): PickRead {
   const forced = forcedPick(backlog, ctx.forceNext ?? null, held, result);
   if (forced) return { pick: { kind: "start", story: forced.story!, result: forced }, waiting, stopped };
   return { pick: result.story ? { kind: "start", story: result.story, result, ...(fallback ? { fallback } : {}) } : { kind: "none", result }, waiting, stopped };
+}
+
+/**
+ * Orders stories as `next` ranks their items: by the epic's priority for an epic's story and the story's own for a lone
+ * one, no priority last, then by the story's own priority, then the id.
+ */
+function byItemPriority(backlog: Backlog): (a: Story, b: Story) => number {
+  const rank = (s: Story): number => (s.epic === null ? s.priority : (backlog.epics.get(epicFile(s.epic))?.priority ?? null)) ?? Infinity;
+  return (a, b) => rank(a) - rank(b) || (a.priority ?? Infinity) - (b.priority ?? Infinity) || a.id.localeCompare(b.id);
 }
 
 /**
