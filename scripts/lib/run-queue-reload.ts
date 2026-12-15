@@ -53,7 +53,7 @@ export function storeVersionOf(text: string): number | null {
   try {
     const version = (JSON.parse(text) as { version?: unknown } | null)?.version;
     return typeof version === "number" && Number.isInteger(version) && version > 0 ? version : null;
-    // fallback: a text that is not JSON holds no version; the merge's reloadCheck logs it as unread
+    // fallback: a text that is not JSON holds no version; `storeRaised` and the merge's `mergedStoreVersions` log it as unread
   } catch {
     return null;
   }
@@ -66,13 +66,23 @@ export const OWN_STORE_VERSION: number | null = storeVersionOf(readRequired(join
  * Whether a store reload is owed: `main` in `root` (its `HEAD`) holds a store version above the one this process
  * loaded, as after a merge that raised it. That reload waits for the stories under way to finish and merge
  * (`QueueRun.storeRaised`), since the reloaded runner upgrades the store only with no story under way
- * (`prepareStore`). False when either version cannot be read.
+ * (`prepareStore`). False when either version cannot be read: when `main`'s cannot, `unread` gets why first
+ * (`git show HEAD:<file> failed: <out>`, or `<file> on main holds no version`); when this process's own cannot, nothing
+ * does, since `mergedStoreVersions` logs that at each merge.
  */
-export function storeRaised(root: string, git: GitRun): boolean {
+export function storeRaised(root: string, git: GitRun, unread: (why: string) => void): boolean {
   if (OWN_STORE_VERSION === null) return false;
   const shown = git(root, "show", `HEAD:${STORE_VERSION_FILE}`);
-  const version = shown.ok ? storeVersionOf(shown.out) : null;
-  return version !== null && version > OWN_STORE_VERSION;
+  if (!shown.ok) {
+    unread(`git show HEAD:${STORE_VERSION_FILE} failed: ${shown.out.trim()}`);
+    return false;
+  }
+  const version = storeVersionOf(shown.out);
+  if (version === null) {
+    unread(`${STORE_VERSION_FILE} on main holds no version`);
+    return false;
+  }
+  return version > OWN_STORE_VERSION;
 }
 
 /** The store versions a merge is judged by: the one this runner loaded (`own`) and the one in the merged `main` (`merged`). */

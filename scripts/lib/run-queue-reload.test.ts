@@ -10,7 +10,8 @@ import { storeFor } from "./backlog-store-for.ts";
 import { ownSettings } from "./run-queue-deps.ts";
 import { putStory, storyOf, world } from "./run-queue-world.ts";
 import { pendingReload, storedSettings } from "./runner-settings-store.ts";
-import { OWN_STORE_VERSION, STORE_VERSION_FILE, reloadCheck, reloadDecision, runnerCode, skipLine, staleLine, storeVersionOf } from "./run-queue-reload.ts";
+import { gitFail, mockGit } from "./git-mock.ts";
+import { OWN_STORE_VERSION, STORE_VERSION_FILE, reloadCheck, reloadDecision, runnerCode, skipLine, staleLine, storeRaised, storeVersionOf } from "./run-queue-reload.ts";
 
 describe("run-queue reload", () => {
   it("lists the runner's code as the closure of its relative imports", () => {
@@ -57,6 +58,16 @@ describe("run-queue reload", () => {
     for (const text of ["", "not json", "null", "{}", '{ "version": "3" }', '{ "version": 1.5 }', '{ "version": 0 }']) assert.equal(storeVersionOf(text), null, text);
     assert.ok(existsSync(join(REPO_ROOT, STORE_VERSION_FILE)), STORE_VERSION_FILE);
     assert.ok(OWN_STORE_VERSION !== null && OWN_STORE_VERSION > 0);
+  });
+
+  it("hands storeRaised's caller why main's store version did not read: a text that is not JSON, a git show that failed", () => {
+    // mockGit: git never answers a committed version file with text that is not JSON, nor fails to show a tracked file
+    const read = (answer: string | ReturnType<typeof gitFail>) => {
+      const why: string[] = [];
+      return { raised: storeRaised("/repo", mockGit({ [`show HEAD:${STORE_VERSION_FILE}`]: answer }), (w) => why.push(w)), why };
+    };
+    assert.deepEqual(read("not json"), { raised: false, why: [`${STORE_VERSION_FILE} on main holds no version`] });
+    assert.deepEqual(read(gitFail("fatal: bad object\n")), { raised: false, why: [`git show HEAD:${STORE_VERSION_FILE} failed: fatal: bad object`] });
   });
 
   it("words the skip line and the stale-code note with five files named and the rest counted", () => {

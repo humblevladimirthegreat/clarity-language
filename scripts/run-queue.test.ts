@@ -1033,4 +1033,16 @@ describe("run-queue commands", () => {
     tr.apply({ kind: "spend-recorded", id: "alpha", spent: entry! });
     assert.deepEqual(w.story("alpha").spent, [{ ...JSON.parse(JSON.stringify(entry)), id: "runner-1" }]);
   });
+
+  it("spend logs a step whose record has no takenUp as not annotated, and still hands its entry back", () => {
+    const w = world(["alpha"]);
+    const lines: string[] = [];
+    w.deps.log = (line) => lines.push(line);
+    const tr = new QueueRun(w.deps, { resume: false });
+    assert.equal(tr.get("alpha").life.takenUp, undefined);
+    tr.begin("alpha", w.root, "audit");
+    const { entry } = tr.spend("alpha", false);
+    assert.ok(lines.includes("run-queue: alpha audit: its lines were not annotated: its run id is missing (its record has no takenUp)"), lines.join("\n"));
+    assert.equal(entry?.step, "audit");
+  });
 });
