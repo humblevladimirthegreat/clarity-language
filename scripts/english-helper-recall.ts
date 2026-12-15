@@ -389,9 +389,12 @@ function wrongSide(word: TreeWord, analysis: Analysis): boolean {
 function classify(word: TreeWord, analysis: Analysis, shows: PromptShows, sentenceWords: Set<string>): { kind: Kind; link: string } {
   const suggested = analysis.clauses.flatMap((c) => [...c.detectors, ...c.slots.flatMap((s) => s.suggestions)]).flatMap(suggestionLinks);
   const roots = familyRoots(word.family);
-  if (word.reading === "ordinary" && roots.some((r) => !shows.roots.has(r))) {
-    if ([...sentenceWords].some((w) => (data.lexicon.get(w) ?? []).some((s) => roots.includes(s.form)))) return { kind: "tagger", link: "" };
-  }
+  if (
+    word.reading === "ordinary" &&
+    roots.some((r) => !shows.roots.has(r)) &&
+    [...sentenceWords].some((w) => (data.lexicon.get(w) ?? []).some((s) => roots.includes(s.form)))
+  )
+    return { kind: "tagger", link: "" };
   const spelled = suggested.find((link) => pageSpells(link.split("#")[0]!, word.raw));
   if (spelled) {
     const notation = rowsOf(analysis).find((s) => (s.kind === "job" || s.kind === "entry") && suggestionLinks(s).includes(spelled) && patternForm(data, s.form));

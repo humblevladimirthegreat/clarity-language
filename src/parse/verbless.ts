@@ -91,14 +91,18 @@ function isVerblessClaim(clause: Clause, shared: readonly SharedRecord[]): boole
     const name = rest.length === 0 && !noun.head.pos && noun.head.ending === "n";
     if (!noun.adjCoord && noun.adjs.length === 1 && noun.adjs[0]!.word.pos === "g" && !name) return true;
   }
-  if (next?.kind === "hook" && next.job === "genitive") {
-    if (last?.kind === "package" && last.package.adjs.at(-1)?.word.pos === "g") return true;
-  }
+  if (next?.kind === "hook" && next.job === "genitive" && last?.kind === "package" && last.package.adjs.at(-1)?.word.pos === "g") return true;
   // A lone content noun whose package keeps several `/ɡ/` words, with nothing but `/h/` words after: the last is its
   // predicate (`zodozel gonumul gelazem.`), as one `/ɡ/` is (`markPredicateAdj`).
-  if (onePart && last?.kind === "package" && last.package.head.family.kind === "content" && last.package.adjs.length > 1) {
-    if (last.package.adjs.every((adj) => adj.word.pos === "g") && rest.every((unit) => unit.kind === "h")) return true;
-  }
+  if (
+    onePart &&
+    last?.kind === "package" &&
+    last.package.head.family.kind === "content" &&
+    last.package.adjs.length > 1 &&
+    last.package.adjs.every((adj) => adj.word.pos === "g") &&
+    rest.every((unit) => unit.kind === "h")
+  )
+    return true;
   // With no verb, a shared `/ɡ/` after a list's join says what the members are (`zoledel zagedal zal gerulol.`, `zol garolem.`).
   // A fence's shared kind (`zul godozel`, *no dog*) or a universal's (`zual godozel`) names the members, not what they are.
   return subject.coord.parts.some(

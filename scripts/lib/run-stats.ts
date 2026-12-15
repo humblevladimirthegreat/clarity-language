@@ -113,7 +113,7 @@ export function unitFigures(phaseLines: RunLine[]): Pick<RunStats, "perPlannedUn
       c.perPhase = c.dollars / c.phases;
     }
     for (const u of Array.isArray(line.units) ? line.units : []) {
-      if (!u || !(u.workers > 0) || !num(u.cost_usd)) continue;
+      if (!u || !num(u.workers) || u.workers <= 0 || !num(u.cost_usd)) continue;
       const key = typeof u.model === "string" && u.model ? u.model.replace(/^claude-/, "") : "unknown";
       const g = units.get(key) ?? { usd: [], continued: 0 };
       g.usd.push(u.cost_usd);

@@ -84,9 +84,10 @@ function main(argv: string[], run: GitRun = realGit): number {
   if (!at) {
     const branch = git("rev-parse", "--abbrev-ref", "HEAD");
     if (branch !== "main") return fail(`on ${branch}: release from main, or name a commit of origin/main with --at.`);
-    const [behind = 0, front = 0] = git("rev-list", "--left-right", "--count", "origin/main...HEAD").split(/\s+/).map(Number);
+    const counts = git("rev-list", "--left-right", "--count", "origin/main...HEAD").split(/\s+/).map(Number);
+    const behind = counts[0] ?? 0;
     if (behind) return fail(`main is ${behind} commit(s) behind origin/main: pull first.`);
-    ahead = front;
+    ahead = counts[1] ?? 0;
   }
 
   const ref = at ?? "HEAD";

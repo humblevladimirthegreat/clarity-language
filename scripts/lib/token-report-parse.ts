@@ -445,8 +445,8 @@ export function analyse(t: Transcript): Analysis {
   const order: string[] = [];
   const tools = new Map<string, { name: string; input: ToolInput; kind: string; rec: CallRecord }>();
   const stamps = new Map<string, number>(); // message id -> first timestamp (ms)
-  const items: Item[] = []; // { kind, tok, at, label, big }
-  const callList: CallRecord[] = []; // { n, kind, name, input, msgId, inIt, outIt }
+  const items: Item[] = [];
+  const callList: CallRecord[] = [];
   const pending: PendingFlag[] = [];
   const lastRun = new Map<string, CallRecord>(); // a check's bare command -> its last run since the last edit
   const savedPaths = new Map<string, number>(); // a saved output's path -> the call whose result named it

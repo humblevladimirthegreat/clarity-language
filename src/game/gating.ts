@@ -46,9 +46,9 @@ export function gate(
 ): GateResult {
   if (progress.position === Number.POSITIVE_INFINITY) return { ok: true, constructions: [], roots: [] };
   const grammar = new Set(data.grammarRoots);
-  const lateConstructions = [...new Set(constructions)].filter((id) => !((data.homes[id] ?? Number.POSITIVE_INFINITY) <= progress.position));
+  const lateConstructions = [...new Set(constructions)].filter((id) => (data.homes[id] ?? Number.POSITIVE_INFINITY) > progress.position);
   const lateRoots = [...new Set(roots)].filter(
-    (root) => root !== newRoot && !grammar.has(root) && !((data.coreRoots[root] ?? Number.POSITIVE_INFINITY) <= progress.position),
+    (root) => root !== newRoot && !grammar.has(root) && (data.coreRoots[root] ?? Number.POSITIVE_INFINITY) > progress.position,
   );
   return { ok: lateConstructions.length === 0 && lateRoots.length === 0, constructions: lateConstructions, roots: lateRoots };
 }

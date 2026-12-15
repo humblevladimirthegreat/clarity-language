@@ -118,9 +118,13 @@ export function coverWord(word: TreeWord, shows: PromptShows): Coverage {
   if (shows.words.has(word.raw)) return "word";
   const roots = familyRoots(word.family);
   const ordinary = word.reading === "ordinary" && (word.ending === "l" || word.ending === "m");
-  if (ordinary && roots.length > 0 && roots.every((r) => shows.roots.has(r))) {
-    if (word.family.kind !== "x" || shows.xFamilies.has(word.family.xFamily)) return "pattern";
-  }
+  if (
+    ordinary &&
+    roots.length > 0 &&
+    roots.every((r) => shows.roots.has(r)) &&
+    (word.family.kind !== "x" || shows.xFamilies.has(word.family.xFamily))
+  )
+    return "pattern";
   if (shows.families.get(familyKey(word.family))?.has(word.ending ?? "")) return "pattern";
   return "missing";
 }
