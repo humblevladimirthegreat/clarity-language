@@ -23,7 +23,7 @@ A check belongs here when its finding only makes code or notes harder to read or
 | `soft-target` | One over the 800-line soft target, within the ceiling, with no `// ── Title ──` banner |
 | `meta-size` | A finding of the meta-docs lint's size group: a meta page, a section of one or a procedure task's load past its record or with none, or `AGENTS.md` or an agent definition past its cap ([the rules](meta-docs.md#the-rules)) |
 | `meta-content` | A content finding of the meta-docs lint (`history`, `tool-output`, `restated`) on a page other than `AGENTS.md` and an agent definition, where it does not fail the build |
-| `test-cost` | In the last full `npm test` of the checkout, a test file over 5 s or a test over half a second with no allow row, a run over the suite record, or an allow row no longer needed ([test cost](testing.md#test-cost)) |
+| `test-cost` | In the last full `npm test` of the checkout, a test file over 5 s or a test over half a second with no allow row, a run over the suite record, an allow row no longer needed, or a test file that started more processes than its row allows ([test cost](testing.md#test-cost)) |
 | `copies` | A stretch of 100 tokens or more that jscpd finds twice under `src/` and `scripts/` |
 | `smells` | A finding of the eslint-plugin-sonarjs rules the check runs (`SMELL_RULES`): repeated branches or conditions, dead stores, needless conditions, a function over 200 lines, a cognitive complexity over 50 |
 

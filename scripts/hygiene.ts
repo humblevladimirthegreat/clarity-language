@@ -89,8 +89,8 @@ export function metaContent(root: string): HygieneFinding[] {
 
 /**
  * A `test-cost` finding per test file, test or allow row of the last full `npm test` run in this checkout that breaks
- * the test cost budget (docs/meta/testing.md#test-cost), each likely new file timed again alone. A finding on a file
- * that is gone is dropped. One finding says so when no full run left times here, and one leads when that run is older
+ * the test cost budget (docs/meta/testing.md#test-cost), or that started more processes than its row allows, each
+ * likely new file timed again alone. A finding on a file that is gone is dropped. One finding says so when no full run left times here, and one leads when that run is older
  * than HEAD's commit, since its times may then be stale.
  */
 export function testCost(root: string): HygieneFinding[] {
@@ -122,7 +122,8 @@ export const CHECKS: readonly HygieneCheck[] = [
   { name: "copies", finds: "a stretch of code repeated elsewhere, found by jscpd (test files and grammar rows left out)", run: copies },
   {
     name: "test-cost",
-    finds: "in the last full npm test, a test file over 5 s or a test over half a second with no allow row, a run over the suite record, or an allow row no longer needed",
+    finds:
+      "in the last full npm test, a test file over 5 s or a test over half a second with no allow row, a run over the suite record, an allow row no longer needed, or a test file that started more processes than its row allows",
     run: testCost,
   },
   { name: "smells", finds: "a code smell or likely bug of the sonarjs rules the check runs, a function too complex to follow among them", run: smells },

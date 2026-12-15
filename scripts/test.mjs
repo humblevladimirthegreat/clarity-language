@@ -33,6 +33,7 @@ import { parserFilesOf, readParserFiles } from "./lib/test-imports.ts";
 import { cacheMode, carriedTimes, planFromCache, updateCache, writeResults } from "./lib/test-cache.ts";
 import { NO_LOADS, parseLoads, parseTimes, planShards, processPlanFlag, readOwnProcessFiles, readRunTimes, readShardGroups, slowestTestLines } from "./lib/test-shards.ts";
 import { testCostReport, timeAlone } from "./lib/test-cost.ts";
+import { PRELOAD, summarizeLog } from "./lib/test-processes.ts";
 import { fullRunRefusal } from "./lib/wave-active.ts";
 import { sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
 
@@ -165,6 +166,27 @@ const timesLog = (index) => tmpPath("logs", `${record ? "test" : "named"}-times-
 if (record || opts.times) {
   mkdirSync(tmpPath("logs"), { recursive: true });
   for (const stale of globSync(`${record ? "test" : "named"}-times-*.json`, { cwd: tmpPath("logs") })) rmSync(tmpPath("logs", stale), { force: true });
+  if (record) for (const stale of globSync("test-processes-*.json{,l}", { cwd: tmpPath("logs") })) rmSync(tmpPath("logs", stale), { force: true });
+}
+// A full run counts each test file's processes through a preload (scripts/lib/test-processes.ts): each shard's spawns
+// are logged to a file of its own, summed per test file when the shard passes, for the test cost check.
+const processLog = (index) => tmpPath("logs", `test-processes-${index}.jsonl`);
+const processEnv = (index) =>
+  record ? { NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --require=${join(root, PRELOAD)}`.trim(), TEST_PROCESSES_LOG: processLog(index) } : {};
+
+/** Sums a passing shard's process log per test file into `test-processes-<index>.json`; a failed shard's counts may be short, so it leaves none. */
+function recordProcesses(index, passed) {
+  const log = processLog(index);
+  if (passed) {
+    let text = "";
+    try {
+      text = readFileSync(log, "utf8");
+    } catch (error) { // fallback: optional data: a shard whose tests started no process left no log
+      if (error?.code !== "ENOENT") throw error;
+    }
+    writeFileSync(tmpPath("logs", `test-processes-${index}.json`), `${JSON.stringify(summarizeLog(text, root, plan[index - 1].files))}\n`);
+  }
+  rmSync(log, { force: true });
 }
 if (cache) {
   // Each file that runs, and why: a key that differs from its last pass, no pass, or no key at all.
@@ -223,7 +245,7 @@ function runShard(index) {
       cwd: root,
       stdio: ["ignore", "pipe", "pipe"],
       // A cloud session's CLAUDE_CODE_REMOTE is dropped, so a test reads the same there as here; one that needs it sets it.
-      env: { ...process.env, CLAUDE_CODE_REMOTE: undefined, FORCE_COLOR: process.stdout.isTTY ? "1" : "0" },
+      env: { ...process.env, CLAUDE_CODE_REMOTE: undefined, FORCE_COLOR: process.stdout.isTTY ? "1" : "0", ...processEnv(index) },
     });
     let out = "";
     child.stdout.on("data", (d) => (out += d));
@@ -242,6 +264,7 @@ function runShard(index) {
       finished = true;
       const wall = (Date.now() - start) / 1000;
       const load = record || opts.times ? recordShard(timesLog(index), { start, wall, own, parser: plan[index - 1].parser }) : undefined;
+      if (record) recordProcesses(index, code === 0);
       // The shard's own summary is the last one: a child a test runs may print its own summary first.
       const count = (label) => [...out.matchAll(new RegExp(`ℹ ${label} (\\d+)`, "g"))].at(-1)?.[1] ?? "?";
       if (verbose || (raw && code !== 0)) process.stdout.write(out);

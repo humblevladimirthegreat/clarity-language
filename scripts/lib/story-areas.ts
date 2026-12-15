@@ -28,6 +28,7 @@ export const NO_AREA_PATTERNS: readonly string[] = [
   "src/round-trip/*-ratchet-ok.txt",
   "src/round-trip/*-ratchet-notes.tsv",
   "scripts/lib/test-times.tsv",
+  "scripts/lib/test-processes.tsv",
   "src/grammar/agent-rulings.tsv",
   "package.json",
   "package-lock.json",

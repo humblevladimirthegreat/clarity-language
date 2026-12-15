@@ -1,6 +1,7 @@
 /**
- * Refreshes the recorded test-file times that `npm test` packs its shards by (scripts/lib/test-shards.ts) and the suite
- * record the test cost check holds a full run to (scripts/lib/test-cost.ts), lists the slowest single tests of the
+ * Refreshes the recorded test-file times that `npm test` packs its shards by (scripts/lib/test-shards.ts), the suite
+ * record the test cost check holds a full run to (scripts/lib/test-cost.ts) and the process rows it holds each test
+ * file to (scripts/lib/test-processes.ts), lists the slowest single tests of the
  * last full run, prints each area's tests (`--areas`), prints each shard's load and wall seconds (`--shards`), or lists the
  * test files whose imports reach the sentence parser (`--parser`).
  *
@@ -23,6 +24,7 @@ import { mainCheckoutRoot } from "./lib/heavy-lock.mjs";
 import { AREAS, areaOf } from "./lib/story-areas.ts";
 import { areaLines, areaTimes, suiteSeconds } from "./lib/test-cost.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
+import { PROCESS_FILE, countAlone, formatProcessRecord, parseProcessRecord, readRunProcesses, updateProcessRecord } from "./lib/test-processes.ts";
 import { PARSER_MODULE, importChain, readImportGraph, reaching } from "./lib/test-imports.ts";
 import {
   addCompareRun,
@@ -56,7 +58,11 @@ const cli = defineCli({
   flags: {
     write: {
       type: "boolean",
-      help: "write the changed rows to scripts/lib/test-times.tsv; the suite record only falls (or is set, when there is none).\nRefuses, writing nothing, when the new rows' slowest predicted shard on the measured run is slower than the old rows'",
+      help:
+        "write the changed rows to scripts/lib/test-times.tsv; the suite record only falls (or is set, when there is none).\n" +
+        `Also lowers a process row of ${PROCESS_FILE} whose file started fewer in the run to its count alone, counted again,\n` +
+        "never raising one (with no record, counts alone each file that started a process).\n" +
+        "Refuses, writing nothing, when the new rows' slowest predicted shard on the measured run is slower than the old rows'",
     },
     "raise-record": { type: "boolean", help: "as --write, but set the suite record to the run's total even when that raises it" },
     areas: {
@@ -188,6 +194,35 @@ function mainCheckoutTimes(): string[] {
   ];
 }
 
+/**
+ * Prints how the last full run moves the process rows and writes them with `write`: a row whose file started fewer
+ * falls to the file's count alone, counted again; with no record yet, each file that started a process is counted
+ * alone. Names the files over their rows, which only `npm run test-processes -- --write FILE` raises. Returns whether
+ * a row moves.
+ */
+function processRows(logsDir: string, exists: (path: string) => boolean, write: boolean): boolean {
+  const counts = readRunProcesses(logsDir).files;
+  if (!Object.keys(counts).length) return false;
+  const path = join(REPO_ROOT, PROCESS_FILE);
+  const seed = !existsSync(path);
+  const recorded = parseProcessRecord(seed ? "" : readFileSync(path, "utf8"));
+  const log = tmpPath("logs", "test-processes-alone.jsonl");
+  const alone = (file: string) => {
+    const run = countAlone(REPO_ROOT, file, log);
+    // A count cut short by a failing test is no count to lower a row to.
+    if (run.status !== 0) throw new Error(`${file}: its tests failed when run alone, so its process count may be short: run npm test -- ${file}`);
+    return run.counts.files[file] ?? 0;
+  };
+  const next = updateProcessRecord(recorded, counts, exists, { seed, alone });
+  const moved = [...new Set([...recorded.keys(), ...next.keys()])].sort().filter((file) => recorded.get(file) !== next.get(file));
+  for (const file of moved) console.log(`${file}: ${recorded.get(file) ?? "-"} → ${next.get(file) ?? "-"} process(es)`);
+  const over = Object.entries(counts).filter(([file, n]) => n > (next.get(file) ?? 0)).length;
+  if (over) console.log(`${over} test file(s) started more processes than their rows, not raised: a rise you mean takes npm run test-processes -- --write FILE`);
+  if (moved.length) console.log(`${moved.length} process row(s) ${write ? "written" : "would change"} in ${PROCESS_FILE}`);
+  if (write && moved.length) writeFileSync(path, formatProcessRecord(next));
+  return moved.length > 0;
+}
+
 function main(): void {
   const { flags, args } = cli.parse(process.argv.slice(2));
   if (args.count !== undefined && flags.tests === undefined) cli.refuse(`<count> goes with --tests`);
@@ -277,8 +312,9 @@ function main(): void {
   if (recordMoves) console.log(`suite record: ${record ?? "-"} → ${nextRecord} s ${write ? "written" : "would be written"}`);
   else if (total > record!) console.log(`suite record: ${record} s kept, the run's ${total} s is higher: raise it with npm run test-times -- --raise-record`);
   else console.log(`suite record: ${record} s, the run's ${total} s`);
+  const processesMove = processRows(logsDir, (path) => known.has(path), write);
   if (write && (changes.length || recordMoves || loadsMove)) writeFileSync(TIMES_FILE, formatTimes(next, nextRecord, nextLoads));
-  else if (!write && (changes.length || recordMoves || loadsMove)) console.log("write them with: npm run test-times -- --write");
+  else if (!write && (changes.length || recordMoves || loadsMove || processesMove)) console.log("write them with: npm run test-times -- --write");
 }
 
 main();

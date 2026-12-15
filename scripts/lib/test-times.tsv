@@ -2,9 +2,9 @@
 # Refresh with `npm run test-times -- --write` after a full `npm test`. Merges by union: keep both sides' rows.
 # The @suite row is the suite record, a full run's total test-seconds: --write only lowers it, --raise-record raises it.
 # The @load rows are a shard's load seconds per test file that imports the sentence parser, and per other file.
-@suite	122
-@load-parser	0.34
-@load-other	0.08
+@suite	102
+@load-parser	0.16
+@load-other	0.03
 scripts/engine-diff-run.test.ts	5
 scripts/hooks/diagnose-background.test.ts	3
 scripts/lib/agent-bundle.test.ts	2
@@ -26,10 +26,10 @@ src/interpret/solve-claims.test.ts	2
 src/interpret/solve-details.test.ts	2
 src/interpret/solve-rounds.test.ts	4
 src/interpret/solve.test.ts	9
-src/interpret/translate.test.ts	5
+src/interpret/translate.test.ts	2
 src/lexicon-published-lint.test.ts	4
 src/parse/allstar/fast-first.test.ts	3
 src/parse/gloss-inverse.test.ts	2
-src/realize/meaning.test.ts	3
-src/round-trip/round-trip-ratchet.test.ts	11
+src/realize/meaning.test.ts	1
+src/round-trip/round-trip-ratchet.test.ts	5
 src/spec/check.test.ts	2
