@@ -128,6 +128,8 @@ export type BacklogStoryView = {
   priority: number | null;
   /** The effort the story's phase owners run at, its own `effort`; null when it sets none, which the runner stops it for. */
   effort: string | null;
+  /** The model the story's phase owners run on, its own `model`; null when it sets none, so they run on the runner's `owner` setting. */
+  model: string | null;
   /** The forecast in phases, null when the story has none. */
   size: number | null;
   /** The next phase to run, null before the first; `rest` when it was started before. */
@@ -216,6 +218,7 @@ function storyView(backlog: Backlog, story: Story, state: StoryState, reads: Sto
     status: story.status,
     priority: story.priority,
     effort: story.effort ?? null,
+    model: story.model ?? null,
     size: story.size,
     phase: state.phase || null,
     rest: !!state.rest,
