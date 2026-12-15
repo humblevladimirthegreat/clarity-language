@@ -41,7 +41,7 @@ import {
   type Finding,
 } from "./lib/lexicon-review-report.js";
 import { llmAsk, modelTag, runCheck, selectSubjects, type Reasoning } from "./lib/lexicon-review-runner.js";
-import { ReviewStore } from "./lib/lexicon-review-store.js";
+import { ReviewStore, storedTag } from "./lib/lexicon-review-store.js";
 import {
   REVIEW_DIR,
   allSubjects,
@@ -143,7 +143,13 @@ const cli = defineCli({
       exits: { 0: "the counts printed" },
     },
   },
-  exits: { 1: "no model set (LM_STUDIO_MODEL or --model), or the run failed" },
+  exits: {
+    1: "the run failed",
+    2: [
+      "a bad argument",
+      "no model set (LM_STUDIO_MODEL or --model) for a command that calls the model, or for one that reads cached results when they hold no tag or several",
+    ],
+  },
 });
 
 const parsed = cli.parse(process.argv.slice(2));
@@ -171,13 +177,28 @@ const flagNum = (a: Args, name: string, fallback: number): number => {
   return n;
 };
 
+/** The model setting (`--model`, else LEXICON_REVIEW_MODEL, else LM_STUDIO_MODEL); empty when none is set. */
+function modelOf(args: Args): string {
+  return (flagStr(args, "model") ?? process.env["LEXICON_REVIEW_MODEL"] ?? resolveLlmConfig().model).trim();
+}
+
+/** For a command that calls the model: refuses when no model is set. */
 function config(args: Args): LlmClientConfig {
-  const base = resolveLlmConfig();
-  const model = (flagStr(args, "model") ?? process.env["LEXICON_REVIEW_MODEL"] ?? base.model).trim();
+  const model = modelOf(args);
   if (!model) {
-    throw new Error("Set LM_STUDIO_MODEL (e.g. qwen/qwen3.8-27b) or pass --model. `ping` lists loaded models.");
+    cli.refuse("no model set: set LM_STUDIO_MODEL (e.g. qwen/qwen3.8-27b) or pass --model; `ping` lists loaded models", {}, args.command);
   }
-  return { ...base, model };
+  return { ...resolveLlmConfig(), model };
+}
+
+/**
+ * For a command that reads cached results only: the set model's tag, else the one tag the stored results were asked
+ * under; refuses when no model is set and the stores hold none, or several.
+ */
+function readTag(args: Args): string {
+  if (modelOf(args)) return modelTag(modelOf(args), reasoningOf(args));
+  const found = storedTag(CHECKS.map((check) => new ReviewStore(check.id)));
+  return "refusal" in found ? cli.refuse(found.refusal, {}, args.command) : found.tag;
 }
 
 /** `none` skips the thinking trace (about 6x faster); calibrate before trusting it over `default`. */
@@ -222,12 +243,12 @@ async function cmdPing(args: Args): Promise<void> {
 }
 
 function status(args: Args): void {
-  const cfg = config(args);
-  const subjects = subjectsFor(tagOf(args, cfg));
+  const tag = readTag(args);
+  const subjects = subjectsFor(tag);
   console.log("check".padEnd(24), "subjects".padStart(8), "flagged".padStart(8), "unstable".padStart(9), "missing".padStart(8), "error".padStart(6));
   for (const check of CHECKS) {
-    const findings = evaluate(check, subjects, tagOf(args, cfg), new ReviewStore(check.id));
-    const n = (s: string) => findings.filter((f) => f.result.status === s).length;
+    const findings = evaluate(check, subjects, tag, new ReviewStore(check.id));
+    const n =(s: string) => findings.filter((f) => f.result.status === s).length;
     console.log(
       check.id.padEnd(24),
       String(findings.length).padStart(8),
@@ -362,20 +383,20 @@ async function cmdPairs(args: Args): Promise<void> {
 }
 
 function cmdReport(args: Args): void {
-  const cfg = config(args);
-  const subjects = subjectsFor(tagOf(args, cfg));
+  const tag = readTag(args);
+  const subjects = subjectsFor(tag);
   for (const check of checksFrom(args.positional[0])) {
-    const findings = evaluate(check, subjects, tagOf(args, cfg), new ReviewStore(check.id));
+    const findings = evaluate(check, subjects, tag, new ReviewStore(check.id));
     console.log(`${formatWorst(check, findings, flagNum(args, "worst", 30))}\n`);
   }
 }
 
 function cmdTriage(args: Args): void {
-  const cfg = config(args);
-  const subjects = subjectsFor(tagOf(args, cfg));
+  const tag = readTag(args);
+  const subjects = subjectsFor(tag);
   const perCheck: Array<{ check: Check; findings: Finding[] }> = CHECKS.map((check) => ({
     check,
-    findings: evaluate(check, subjects, tagOf(args, cfg), new ReviewStore(check.id)),
+    findings: evaluate(check, subjects, tag, new ReviewStore(check.id)),
   }));
   const rows = buildTriage(perCheck, readTriage());
   mkdirSync(REVIEW_DIR, { recursive: true });

@@ -161,7 +161,10 @@ function minScore(rows: TriageRow[]): number {
 
 export function readTriage(path = triagePath()): TriageRow[] {
   if (!existsSync(path)) return [];
-  return parseCsv(readFileSync(path, "utf8"), path).rows as TriageRow[];
+  const { headers, rows } = parseCsv(readFileSync(path, "utf8"), path);
+  const absent = TRIAGE_HEADERS.filter((col) => !headers.includes(col));
+  if (absent.length > 0) throw new Error(`${path}: triage queue has no column ${absent.join(", ")}`);
+  return rows as TriageRow[];
 }
 
 export function serializeTriage(rows: TriageRow[]): string {

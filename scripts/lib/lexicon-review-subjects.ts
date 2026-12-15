@@ -1,6 +1,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
+import { loadClosedWords, type ClosedWordRow } from "../../src/closed-words.js";
 import { parseCompoundCsv } from "../../src/lexicon-compounds.js";
 import {
   parseOverlayCsv,
@@ -41,6 +42,8 @@ export type LexiconData = {
   published: PublishedRow[];
   overlays: OverlayRow[];
   compounds: ReturnType<typeof parseCompoundCsv>;
+  /** The closed inventory (data/closed-words.csv): the English of compound members with no published row. */
+  closedWords: ClosedWordRow[];
 };
 
 /** Flag emoji (a regional-indicator pair): countries and territories, which the review never judges. */
@@ -57,6 +60,7 @@ export function loadLexiconData(): LexiconData {
     compounds: parseCompoundCsv(readFileSync(dataPath("lexicon-compounds.csv"), "utf8")).filter(
       (c) => !countryRoots.has(c.left) && !countryRoots.has(c.right),
     ),
+    closedWords: loadClosedWords(),
   };
 }
 
@@ -136,10 +140,20 @@ function roleEnglish(pos: string): string {
   return ROLE_ENGLISH[pos as RoleLetter];
 }
 
-/** Compounds with the English sense of each member root (abstract when the member has no concrete). */
+/**
+ * Compounds with the English sense of each member root (abstract when the member has no concrete); a member with no
+ * published row takes the English of its closed-inventory row, markup stripped.
+ */
 export function compoundSubjects(data: LexiconData): Subject[] {
   const hosts = overlayHosts(data.overlays);
   const byRoot = new Map(data.published.map((r) => [r.root, r]));
+  const closedEnglish = new Map(data.closedWords.map((w) => [w.form, w.english.replace(/\*/g, "")]));
+  const sense = (root: string): string => {
+    const row = byRoot.get(root);
+    if (row) return row.concrete || row.abstract;
+    // fallback: optional data, a member such as `ha` or `ye` is in neither the published nor the closed-words table, so it has no English sense
+    return closedEnglish.get(root) ?? "";
+  };
   const out: Subject[] = [];
   for (const c of data.compounds) {
     const left = byRoot.get(c.left);
@@ -152,10 +166,8 @@ export function compoundSubjects(data: LexiconData): Subject[] {
         (left && isProtectedRow(left, hosts)) || (right && isProtectedRow(right, hosts)),
       ),
       data: {
-        // fallback: optional data, a member from the closed inventory has no published row, so no English sense
-        left: left?.concrete || left?.abstract || "",
-        // fallback: optional data, as for left
-        right: right?.concrete || right?.abstract || "",
+        left: sense(c.left),
+        right: sense(c.right),
         concrete: c.concrete,
         abstract: c.abstract,
         mnemonic: c.mnemonic,

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -21,12 +21,14 @@ import {
   describe,
   evaluate,
   rankFindings,
+  readTriage,
   serializeTriage,
+  TRIAGE_HEADERS,
   withBiasTags,
 } from "./lexicon-review-report.js";
 import { runCheck, selectSubjects } from "./lexicon-review-runner.js";
-import { aggregate, cacheKeyFor, ReviewStore } from "./lexicon-review-store.js";
-import { isCountryRow, loadLexiconData, rowSubjects, type LexiconData } from "./lexicon-review-subjects.js";
+import { aggregate, cacheKeyFor, ReviewStore, storedTag } from "./lexicon-review-store.js";
+import { compoundSubjects, isCountryRow, loadLexiconData, rowSubjects, type LexiconData } from "./lexicon-review-subjects.js";
 import type { ReviewRecord, Subject } from "./lexicon-review-types.js";
 
 function published(emoji: string, root: string, concrete: string, abstract = "", aliases: string[] = []): PublishedRow {
@@ -56,6 +58,7 @@ const data: LexiconData = {
   ],
   overlays: [overlay("abum", "readiness"), overlay("abxm", "autonomy")],
   compounds: [],
+  closedWords: [],
 };
 
 const subjects = rowSubjects(data);
@@ -339,4 +342,48 @@ test("a malformed review subject or record throws, naming what is missing", () =
   assert.throws(() => aggregate(leap, [{ ...base, score: 3 }, undefined]), /neither an error nor a score and reason/);
   const failed = aggregate(leap, [{ ...base, error: "boom" }, { ...base, variant: 1, score: 3, reason: "r" }]);
   assert.deepEqual([failed.status, failed.reasons], ["error", ["boom"]]);
+});
+
+test("storedTag takes the one model tag across the stores, and refuses none or several", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "lexrev-"));
+  try {
+    const ask = async () => ({ score: 5, reason: "ok" });
+    assert.deepEqual(storedTag([new ReviewStore("leap", dir)]), {
+      refusal: "no model set and no stored results; pass --model (or set LM_STUDIO_MODEL)",
+    });
+    await runCheck({ check: leap, subjects: subjects.slice(0, 1), model: "q@none", store: new ReviewStore("leap", dir), ask });
+    assert.deepEqual(storedTag([new ReviewStore("leap", dir), new ReviewStore("bias-prone", dir)]), { tag: "q@none" });
+    const sound = getCheck("mnemonic-sound");
+    await runCheck({ check: sound, subjects: subjects.slice(0, 1), model: "p", store: new ReviewStore(sound.id, dir), ask });
+    const several = storedTag([new ReviewStore("leap", dir), new ReviewStore(sound.id, dir)]);
+    assert.ok("refusal" in several && several.refusal.includes("several models: p, q@none; pass --model"));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a compound member with no published row takes its closed-words English, markup stripped", () => {
+  const compound = (left: string, right: string) => ({ stem: `${left}l${right}`, left, join: "l" as const, right, concrete: "c", abstract: "", mnemonic: "m" });
+  const withCompounds: LexiconData = {
+    ...data,
+    compounds: [compound("aba", "al"), compound("abe", "ye")],
+    closedWords: [{ form: "al", english: "*additionally*", kind: "discourse-hook", anchor: "hooks.md#discourse-hooks", cue: "add" }],
+  };
+  const [first, second] = compoundSubjects(withCompounds).map((s) => [s.data["left"], s.data["right"]]);
+  assert.deepEqual(first, ["smile", "additionally"]);
+  assert.deepEqual(second, ["handshake", ""]);
+});
+
+test("readTriage throws naming each column the triage queue lacks", () => {
+  const dir = mkdtempSync(join(tmpdir(), "lexrev-"));
+  try {
+    const path = join(dir, "triage.csv");
+    const kept = TRIAGE_HEADERS.filter((h) => h !== "human_decision" && h !== "notes");
+    writeFileSync(path, `${kept.join(",")}\n${kept.map(() => "x").join(",")}\n`, "utf8");
+    assert.throws(() => readTriage(path), /triage queue has no column human_decision, notes/);
+    writeFileSync(path, `${TRIAGE_HEADERS.join(",")}\n${TRIAGE_HEADERS.map((h) => (h === "notes" ? "" : "x")).join(",")}\n`, "utf8");
+    assert.equal(readTriage(path)[0]!.notes, "");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
