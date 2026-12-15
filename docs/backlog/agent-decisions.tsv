@@ -1,0 +1,3 @@
+# Decisions an agent settled for the user's later review (docs/meta/procedures/backlog.md#agent-decisions).
+# Cells, tab-separated, `-` for none: id, date, story, epic, class, topic, decision, confidence, marks, commits, reviewed, verdict, note. List with `npm run backlog -- review`; `npm test` checks the file.
+# Merges by union: append lines, never reorder or rewrite one; only `review <id> --ok|--revert` fills reviewed, verdict and note.

@@ -558,6 +558,15 @@
     ],
     "tracked": true
   },
+  "scripts/lib/agent-decisions.test.ts": {
+    "hash": "7ecffd8bf272",
+    "reads": [
+      "docs/backlog/agent-decisions.tsv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/backlog-areas.test.ts": {
     "hash": "176f4bee17a3",
     "reads": [

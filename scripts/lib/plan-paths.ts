@@ -52,6 +52,8 @@ export const STORY_DIRS = [STORIES_DIR, DONE_STORIES_DIR] as const;
  * *Decided by agent* entries, moved here so they never hold up a **Depends on:** line.
  */
 export const AGENT_DECISIONS_FILE = "docs/backlog/agent-decisions.md";
+/** The agent decisions ledger (`backlog.md#agent-decisions`): one line per decision an agent settled for the user's later review; its cells are `DECISION_COLUMNS` of `agent-decisions.ts`. */
+export const AGENT_DECISIONS_LEDGER = "docs/backlog/agent-decisions.tsv";
 
 /** The folder that holds plans and their run state. */
 export const PLANS_ROOT = "docs/plans/";
