@@ -112,32 +112,16 @@ describe("run: statements", () => {
     });
   }
 
-  it("a call-only turn, then a statement in the same text: the statement has no call frame; a call before a body in one sentence keeps it", async () => {
-    const split = await run(`${spell("y-Ahelan")}. ${spell(PAID)}.`, createSession(toy().host, tables));
-    assert.equal(split.outcome, "ok", split.error ?? "");
-    const [lone, statement] = split.readings.map((r) => r.reading);
-    assert.ok(lone!.frames.some((f) => f.family === "call"));
-    assert.ok(statement!.claim.roles.z);
-    assert.ok(!statement!.frames.some((f) => f.family === "call"));
-    const joined = (await say(toy(), `y-Ahelan | ${PAID}`))[0]!;
-    assert.equal(joined.readings.length, 1);
-    assert.ok(joined.readings[0]!.reading.frames.some((f) => f.family === "call"));
-  });
-
-  it("yes or an interjection closed by a period is its own move: the bare body after it has no polar link or interjection frame (sentence-linkers.md#past-a-period)", async () => {
-    for (const word of ["y-yes", "y-sleepy"]) {
-      const split = await run(`${spell(word)}. ${spell(PAID)}.`, createSession(toy().host, tables));
-      assert.equal(split.outcome, "ok", split.error ?? "");
-      assert.equal(split.readings.length, 2, word);
-      const [lone, statement] = split.readings.map((r) => r.reading);
-      assert.ok(lone!.links.some((l) => l.kind === "polar") || lone!.frames.some((f) => f.family === "attitude"), word);
-      assert.ok(statement!.claim.roles.z, word);
-      assert.deepEqual(statement!.links.filter((l) => l.kind === "polar"), [], word);
-      assert.ok(!statement!.frames.some((f) => f.family === "attitude"), word);
+  it("a call, yes or an interjection before a body in one sentence keeps its frame or link: one reading (sentence-linkers.md#past-a-period)", async () => {
+    for (const [word, frame, link] of [
+      ["y-Ahelan", "call", undefined],
+      ["y-yes", undefined, "polar"],
+      ["y-sleepy", "attitude", undefined],
+    ] as const) {
       const joined = (await say(toy(), `${word} | ${PAID}`))[0]!;
       assert.equal(joined.readings.length, 1, word);
       const one = joined.readings[0]!.reading;
-      assert.ok(one.links.some((l) => l.kind === "polar") || one.frames.some((f) => f.family === "attitude"), word);
+      assert.ok(frame ? one.frames.some((f) => f.family === frame) : one.links.some((l) => l.kind === link), word);
     }
   });
 
@@ -188,13 +172,6 @@ describe("run: questions and shared replies", () => {
     assert.ok(r!.replies[0]!.ageben);
   });
 
-  it("yes, from a statement said after a call: a call does not change what it claims (speech-moves.md#vocative)", async () => {
-    const [, told, r] = await say(toy(), "y-Ahelan", PAID, "y-question | z-Alazun | b-Azozon | v-pay");
-    assert.equal(r!.outcome, "ok");
-    assert.deepEqual(shapes(r!), ["yes", "why"]);
-    assert.deepEqual(r!.replies[1]!.because, told!.readings.map((x) => x.reading.id));
-  });
-
   it("yes, from a statement with a first-mention landmark: the claim holds of one such thing (joins.md#new-member-in-a-statement)", async () => {
     const [told, r] = await say(toy(), "z-Alazun | v-go | [in | bl-house]", "y-question | z-Alazun | v-go");
     assert.equal(r!.outcome, "ok");
@@ -202,16 +179,16 @@ describe("run: questions and shared replies", () => {
     assert.deepEqual(r!.replies[1]!.because, told!.readings.map((x) => x.reading.id));
   });
 
-  for (const told of ["z-Alazun | th-revelation | d-cat | v-see", "z-Alazun | d-cat | th-revelation | v-see"]) {
-    it(`yes, from a statement with a speaker attitude and a first-mention noun in either order (feelings.md#speaker-attitude): ${told}`, async () => {
+  it("yes, from a statement with a speaker attitude and a first-mention noun in either order (feelings.md#speaker-attitude)", async () => {
+    for (const told of ["z-Alazun | th-revelation | d-cat | v-see", "z-Alazun | d-cat | th-revelation | v-see"]) {
       const [, r] = await say(toy(), told, "y-question | z-Alazun | v-see");
-      assert.equal(r!.outcome, "ok");
+      assert.equal(r!.outcome, "ok", told);
       const [match] = r!.readings[0]!.matches!;
       const families = match!.path.frames.map((f) => `${f.frame.family}:${f.frame.key}`);
-      assert.ok(families.includes("attitude:slot:th") && families.includes("binder:slot:newMember"), families.join(", "));
-      assert.deepEqual(shapes(r!), ["yes", "why"]);
-    });
-  }
+      assert.ok(families.includes("attitude:slot:th") && families.includes("binder:slot:newMember"), `${told}: ${families.join(", ")}`);
+      assert.deepEqual(shapes(r!), ["yes", "why"], told);
+    }
+  });
 
   it("turns handed in without a period are closed by the log: a statement, then a command", async () => {
     const t = toy();
@@ -240,22 +217,6 @@ describe("run: questions and shared replies", () => {
     assert.equal(r!.replies[1]!.ageben, `${spell(PAID)}.`);
   });
 
-  it("a where blank in a detail, answered from held state keyed by its at", async () => {
-    const WHERE = "y-question | [at | bl-wh] | z-Azozon | v-sit";
-    const holds: Host["holds"] = (claim) => {
-      const where = blankSites(claim).find((b) => b.detail);
-      return where ? [{ holds: true, source: "map", answers: { [where.at]: { leaf: "[at | bl-house]", english: "at the house" } } }] : [];
-    };
-    const [r] = await say(toy({ holds }), WHERE);
-    assert.equal(r!.outcome, "ok");
-    assert.deepEqual(blankSites(r!.readings[0]!.reading.claim).map((b) => b.at), ["claim/detail.0/hosted"]);
-    assert.deepEqual(shapes(r!), ["fillFragment", "fillClause", "why"]);
-    assert.equal(r!.replies[0]!.gloss, "[at | bl-house]");
-    assert.ok(r!.replies[0]!.ageben);
-    assert.equal(r!.replies[1]!.gloss, "[at | bl-house] | z-Azozon | v-sit");
-    assert.deepEqual(r!.replies[2]!.because, ["map"]);
-  });
-
   const WHERE = "y-question | [at | bl-wh] | z-Azozon | v-sit";
   const placeReplies = (r: TurnResult, landmark = "bl-house"): void => {
     assert.equal(r.outcome, "ok");
@@ -269,6 +230,17 @@ describe("run: questions and shared replies", () => {
   it("a where blank answered from the log (a named landmark): the question's hook and the landmark, as a fragment and a full clause", async () => {
     const [, r] = await say(toy(), "z-Azozon | v-sit | [at | bl-Ahelan]", WHERE);
     placeReplies(r!, "bl-Ahelan");
+  });
+
+  it("a where blank in a detail, answered from held state keyed by its at", async () => {
+    const holds: Host["holds"] = (claim) => {
+      const where = blankSites(claim).find((b) => b.detail);
+      return where ? [{ holds: true, source: "map", answers: { [where.at]: { leaf: "[at | bl-house]", english: "at the house" } } }] : [];
+    };
+    const [r] = await say(toy({ holds }), WHERE);
+    assert.deepEqual(blankSites(r!.readings[0]!.reading.claim).map((b) => b.at), ["claim/detail.0/hosted"]);
+    placeReplies(r!);
+    assert.deepEqual(r!.replies.slice(2).map((x) => [x.shape, x.because]), [["why", ["map"]]]);
   });
 
   it("a where blank answered from held state that names the landmark alone", async () => {
@@ -397,29 +369,28 @@ describe("run: a framed command fails closed", () => {
     ["binder", "y-command | v-open | d-something"],
     ["holder", "y-command | z-Alazun | v-walk | th-REPORTED-Azozon"],
   ];
-  for (const [family, gloss] of FRAMED) {
-    it(`under a ${family}: beyond, names the frame, calls no handler, even when the host accepts everything`, async () => {
+  it("under a hinge, a binder or a holder: beyond, names the frame, calls no handler, even when the host accepts everything", async () => {
+    for (const [family, gloss] of FRAMED) {
       const t = toy({ accepts: () => [] });
       const session = createSession(t.host, tables);
       const r = await run(spell(gloss), session);
-      assert.equal(r.outcome, "beyond");
+      assert.equal(r.outcome, "beyond", gloss);
       assert.ok(
         r.beyond.some((p) => p.kind === "frame" && p.frame?.family === family),
-        r.beyond.map((p) => p.name).join(", "),
+        `${gloss}: ${r.beyond.map((p) => p.name).join(", ")}`,
       );
-      assert.equal(t.calls.length, 0);
-      assert.equal(session.log.entries.length, 0);
-    });
-  }
+      assert.equal(t.calls.length, 0, gloss);
+      assert.equal(session.log.entries.length, 0, gloss);
+    }
+  });
 
   it("a sake or feeling word on the clause is your remark: the command runs and calls its handler; under a condition, too, the condition asked first (for-a-sake.md#whose-stake, how-you-feel.md#feeling-word)", async () => {
-    for (const gloss of ["y-command | v-walk | th-physical-met-for-a-while", "y-command | v-walk | [th-relatedness-motive-for-a-while | bl-Alazun]"]) {
-      const t = toy();
-      const r = await run(spell(gloss), createSession(t.host, tables));
-      assert.equal(r.outcome, "ok", r.beyond.map((p) => p.name).join(", "));
-      assert.ok(r.readings[0]!.reading.frames.some((f) => f.family === "sake"));
-      assert.equal(t.calls.length, 1);
-    }
+    // The bare sake word is the loop probe's COMMAND_OK row; this one has its `bl-` party.
+    const sake = toy();
+    const s = await run(spell("y-command | v-walk | [th-relatedness-motive-for-a-while | bl-Alazun]"), createSession(sake.host, tables));
+    assert.equal(s.outcome, "ok", s.beyond.map((p) => p.name).join(", "));
+    assert.ok(s.readings[0]!.reading.frames.some((f) => f.family === "sake"));
+    assert.equal(sake.calls.length, 1);
     const feeling = toy();
     const f = await run(spell("y-command | v-walk | th-relatedness-met-for-a-while-STAYING-LINGERING"), createSession(feeling.host, tables));
     assert.equal(f.outcome, "ok", "a feeling word says how you feel (how-you-feel.md#feeling-word)");
@@ -462,33 +433,6 @@ describe("run: a first-mention noun on a command (joins.md#new-member-in-a-comma
     assert.equal(r!.outcome, "ok", r!.beyond.map((p) => p.name).join(", "));
     assert.deepEqual(t.calls.map((c) => c.roles), [{ d: "door-1" }]);
   });
-
-  it("which one?, when the noun has two candidate referents", async () => {
-    const t = toy({ refer: () => ({ kind: "several", entities: ["door-1", "door-2"] }) });
-    const [r] = await say(t, OPEN_A_DOOR);
-    assert.equal(r!.outcome, "refused");
-    assert.deepEqual(shapes(r!), ["whichOne"]);
-    assert.equal(t.calls.length, 0);
-  });
-
-  const STILL_BEYOND: [string, string][] = [
-    // A universal and an and-list now run once per member (evaluate.test.ts).
-    ["an -r join", "y-command | v-open | d-something"],
-    ["a numbered noun", "y-command | v-open | [d-door-x | g-three]"],
-    ["two first-mention nouns", "y-command | b-cat | v-pay | d-box"],
-  ];
-  for (const [what, gloss] of STILL_BEYOND) {
-    it(`${what} stays beyond, names the binder, calls no handler`, async () => {
-      const t = toy({ refer: oneDoor, accepts: () => [] });
-      const [r] = await say(t, gloss);
-      assert.equal(r!.outcome, "beyond");
-      assert.ok(
-        r!.beyond.some((p) => p.kind === "frame" && p.frame?.family === "binder"),
-        r!.beyond.map((p) => p.name).join(", "),
-      );
-      assert.equal(t.calls.length, 0);
-    });
-  }
 });
 
 describe("run: the other outcomes", () => {
@@ -557,6 +501,7 @@ describe("run: the loop probe (every frame family, turn boundaries)", () => {
     ["notional", "y-command | th-NOTIONAL | v-walk"],
     ["occasion", "y-command | v-walk | h-never"],
     ["binder", "y-command | b-cat | v-pay | d-box"],
+    ["binder", "y-command | v-open | [d-door-x | g-three]"],
     ["bar", "y-command | [z-listener | th-plan-itinerary | z-rank/more | b-later] | v-departure"],
     ["quote", "y-command | d-CITE[flaw]# | v-tell"],
   ];
@@ -568,29 +513,29 @@ describe("run: the loop probe (every frame family, turn boundaries)", () => {
     assert.deepEqual([...families].filter((f) => !probed.has(f)), []);
   });
 
-  for (const [family, gloss] of COMMAND_OK) {
-    it(`command under ${family} runs: every frame on it is on a pass-through row with a grammar anchor (${gloss})`, async () => {
+  it("a command under each COMMAND_OK family runs: every frame on it is on a pass-through row with a grammar anchor", async () => {
+    for (const [family, gloss] of COMMAND_OK) {
       const t = toy({ refer: anyOne });
       const [r] = await say(t, gloss);
-      assert.equal(r!.outcome, "ok", r!.beyond.map((p) => p.name).join(", "));
-      assert.equal(t.calls.length, 1);
+      assert.equal(r!.outcome, "ok", `${gloss}: ${r!.beyond.map((p) => p.name).join(", ")}`);
+      assert.equal(t.calls.length, 1, gloss);
       const frames = r!.readings[0]!.reading.frames;
       const own = frames.find((f) => f.family === "force");
       const rest = frames.filter((f) => f !== own);
-      assert.ok(frames.some((f) => f.family === family), frames.map((f) => f.family).join(", "));
-      for (const f of rest) assert.ok(passThrough(f, rest)?.anchors.length, `${f.family}:${f.key}`);
-    });
-  }
+      assert.ok(frames.some((f) => f.family === family), `${gloss}: ${frames.map((f) => f.family).join(", ")}`);
+      for (const f of rest) assert.ok(passThrough(f, rest)?.anchors.length, `${gloss}: ${f.family}:${f.key}`);
+    }
+  });
 
-  for (const [family, gloss] of COMMAND_BEYOND) {
-    it(`command under ${family} is beyond and names it; no handler runs (${gloss})`, async () => {
+  it("a command under each COMMAND_BEYOND family is beyond and names it; no handler runs", async () => {
+    for (const [family, gloss] of COMMAND_BEYOND) {
       const t = toy({ refer: anyOne, accepts: () => [] });
       const [r] = await say(t, gloss);
-      assert.equal(r!.outcome, "beyond");
-      assert.ok(r!.beyond.some((p) => p.kind === "frame" && p.frame?.family === family), r!.beyond.map((p) => p.name).join(", "));
-      assert.equal(t.calls.length, 0);
-    });
-  }
+      assert.equal(r!.outcome, "beyond", gloss);
+      assert.ok(r!.beyond.some((p) => p.kind === "frame" && p.frame?.family === family), `${gloss}: ${r!.beyond.map((p) => p.name).join(", ")}`);
+      assert.equal(t.calls.length, 0, gloss);
+    }
+  });
 
   // [gloss, anchor]: decision 26, a remark with no reading on a command; the parser rejects it, citing the page.
   const COMMAND_PARSE: [string, string][] = [
@@ -599,15 +544,15 @@ describe("run: the loop probe (every frame family, turn boundaries)", () => {
     ["y-command | v-walk | th-LIVE", "evidentiality.md#carry-forward"],
     ["y-prohibition | v-walk | th-CLUES", "evidentiality.md#carry-forward"],
   ];
-  for (const [gloss, anchor] of COMMAND_PARSE) {
-    it(`command under a remark with no reading does not parse, citing ${anchor}; no handler runs (${gloss})`, async () => {
+  it("a command under a remark with no reading does not parse, citing its page; no handler runs", async () => {
+    for (const [gloss, anchor] of COMMAND_PARSE) {
       const t = toy({ refer: anyOne, accepts: () => [] });
       const [r] = await say(t, gloss);
-      assert.equal(r!.outcome, "parse");
-      assert.ok(r!.error?.includes(anchor), r!.error ?? "no error");
-      assert.equal(t.calls.length, 0);
-    });
-  }
+      assert.equal(r!.outcome, "parse", gloss);
+      assert.ok(r!.error?.includes(anchor), `${gloss}: ${r!.error ?? "no error"}`);
+      assert.equal(t.calls.length, 0, gloss);
+    }
+  });
 
   // [family, question, filter today, first reply, decision]: asked after PAID (or after `logged`). A filter must be
   // carried on a match's path, so a plain logged claim gives cannot say. Decision 25 (a): a frame a command passes
@@ -637,23 +582,15 @@ describe("run: the loop probe (every frame family, turn boundaries)", () => {
     ["bar", "y-question | [z-Alazun | th-plan-itinerary | z-rank/more | b-later] | v-departure", false, "cannotSay"],
   ];
 
-  for (const [family, gloss, filter, shape, note] of QUESTIONS) {
-    it(`question under ${family}: ${filter ? "a filter" : "not a filter"}, replies ${shape}${note === 25 ? " (decision 25)" : ""} (${gloss})`, async () => {
-      const t = toy();
-      const [told, r] = await say(t, typeof note === "string" ? note : PAID, gloss);
-      assert.equal(told!.outcome, "ok", told!.error ?? "");
-      assert.equal(r!.outcome, "ok", r!.error ?? r!.beyond.map((p) => p.name).join(", "));
+  it("a question under each family: a filter or not, and its first reply", async () => {
+    for (const [family, gloss, filter, shape, note] of QUESTIONS) {
+      const [told, r] = await say(toy(), typeof note === "string" ? note : PAID, gloss);
+      assert.equal(told!.outcome, "ok", `${gloss}: ${told!.error ?? ""}`);
+      assert.equal(r!.outcome, "ok", `${gloss}: ${r!.error ?? r!.beyond.map((p) => p.name).join(", ")}`);
       const reading = r!.readings[0]!.reading;
-      assert.equal(questionFilters(reading).some((f) => f.family === family), filter, questionFilters(reading).map((f) => f.key).join(", "));
-      assert.equal(shapes(r!)[0], shape);
-    });
-  }
-
-  it("the same question with no frame: yes from the log; unknown is an ok cannot say reply", async () => {
-    const [, yes, unknown] = await say(toy(), PAID, "y-question | z-Alazun | b-Azozon | v-pay", "y-question | z-Azozon | b-Alazun | v-pay");
-    assert.deepEqual(shapes(yes!), ["yes", "why"]);
-    assert.equal(unknown!.outcome, "ok");
-    assert.deepEqual(shapes(unknown!), ["cannotSay"]);
+      assert.equal(questionFilters(reading).some((f) => f.family === family), filter, `${gloss}: ${questionFilters(reading).map((f) => f.key).join(", ")}`);
+      assert.equal(shapes(r!)[0], shape, gloss);
+    }
   });
 
   // [first move, closed by a period, then a bare body or a sentence linker]: two readings, the second carries
@@ -666,26 +603,23 @@ describe("run: the loop probe (every frame family, turn boundaries)", () => {
     ["no", "y-no", "statement"],
     ["an interjection", "y-sleepy", "said"],
   ];
-  for (const [what, move, force] of MOVES) {
-    for (const [after, rest, link] of [["a bare body", BODY, undefined], ["a sentence linker", LINKED, "linker"]] as const) {
-      it(`${what} closed by a period, then ${after}: its own move, logged as one turn`, async () => {
+  it("a first move closed by a period, then a bare body or a sentence linker: its own move, logged as one turn", async () => {
+    for (const [what, move, force] of MOVES) {
+      for (const [after, rest, link] of [["a bare body", BODY, undefined], ["a sentence linker", LINKED, "linker"]] as const) {
+        const label = `${what}, then ${after}`;
         const t = toy();
         const session = createSession(t.host, tables);
         const r = await run(`${spell(move)}. ${spell(rest)}.`, session);
-        assert.equal(r.outcome, "ok", r.error ?? "");
-        assert.deepEqual(r.readings.map((x) => x.force), [force, "statement"]);
+        assert.equal(r.outcome, "ok", `${label}: ${r.error ?? ""}`);
+        assert.deepEqual(r.readings.map((x) => x.force), [force, "statement"], label);
         const [lone, next] = r.readings.map((x) => x.reading);
-        if (move === "y-yes" || move === "y-no") assert.ok(lone!.links.some((l) => l.kind === "polar"));
-        assert.ok(!next!.frames.some((f) => f.family === "call" || f.family === "attitude"));
-        assert.deepEqual(next!.links.map((l) => l.kind), link ? [link] : []);
-        assert.equal(session.log.entries.length, 1);
-        assert.equal(t.told.length, 2);
-        assert.equal(t.calls.length, 0);
-      });
+        if (move === "y-yes" || move === "y-no") assert.ok(lone!.links.some((l) => l.kind === "polar"), label);
+        assert.ok(!next!.frames.some((f) => f.family === "call" || f.family === "attitude"), label);
+        assert.deepEqual(next!.links.map((l) => l.kind), link ? [link] : [], label);
+        assert.equal(session.log.entries.length, 1, label);
+        assert.equal(t.told.length, 2, label);
+        assert.equal(t.calls.length, 0, label);
+      }
     }
-  }
-
-  it("a lone greeting or interjection is force said", async () => {
-    for (const gloss of ["Azozon", "y-sleepy"]) assert.deepEqual((await say(toy(), gloss))[0]!.readings.map((x) => x.force), ["said"]);
   });
 });

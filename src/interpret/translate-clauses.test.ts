@@ -53,10 +53,6 @@ describe("translate: a clause sequence (clause-sequence.md#clause-sequence)", ()
     assert.equal(await ask(["zazozon vehohel xun zazozor vowurol."], "zazozon vehohel xan zazozor vowurol."), "no");
   });
 
-  it("`xen` stays left", () => {
-    assert.equal(program("zazozon vowurol xen zazozor veruvol.").left[0]?.construction, "clauseJoin");
-  });
-
   it("an island is one member: `then` runs to the item of its *or* list that holds", async () => {
     const said = "zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.";
     const t = program(said);
@@ -191,9 +187,9 @@ describe("translate: a set join between clauses (joins.md#clause-joins)", () => 
     assert.equal(await ask([said], "zazozon vowurol."), "unknown");
   });
 
-  it("an *and* group as an item of `xel`, `xual` and `xar` with clause items stay left", () => {
-    for (const said of ["zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }.", "zazozon vowurol xual zalazun veruvol.", "zazozon vowurol xar zalazun veruvol."]) {
-      assert.equal(program(said).left[0]?.construction, "clauseJoin", said);
+  it("`xen`, and an *and* group as an item of `xel`, `xual` and `xar` with clause items, stay left", () => {
+    for (const said of ["zazozon vowurol xen zazozor veruvol.", "zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }.", "zazozon vowurol xual zalazun veruvol.", "zazozon vowurol xar zalazun veruvol."]) {
+      assert.deepEqual(program(said).left.map((l) => l.construction), ["clauseJoin"], said);
     }
   });
 });

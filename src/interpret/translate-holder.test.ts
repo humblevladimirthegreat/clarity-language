@@ -10,7 +10,8 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 const tables = loadDefaultTables();
 const logOf = (...texts: string[]) => buildLog(texts.map((text, at) => ({ speaker: "a", at, text })), tables);
 const ask = async (texts: string[], question: string) => (await follows(logOf(...texts), readText(question, tables)[0]!, { lexicon: tables })).verdict;
-const notes = (text: string) => translate(logOf(text), { lexicon: tables }).notes.map((n) => n.frame.key);
+/** The keys, or else the constructions, of what a text's translation leaves out. */
+const left = (text: string) => translate(logOf(text), { lexicon: tables }).left.map((l) => l.key ?? l.construction);
 
 describe("translate: another channel inside a holder's view (row 53, holder.md#what-the-holder-covers)", () => {
   it("the view and the seam word's `via`, the other channel in the notes", async () => {
@@ -19,14 +20,14 @@ describe("translate: another channel inside a holder's view (row 53, holder.md#w
     assert.match(t.program, /^holds\(view\(azozo,uduru\(z\(alazu\)\)\)\) :- on\("t:0\.0"\)\.$/m);
     assert.match(t.program, /^via\("t:0\.0",clues\) :- on\("t:0\.0"\)\.$/m);
     assert.doesNotMatch(t.program, /^holds\(uduru/m);
-    assert.deepEqual(notes("zalazun theyomazozon thugem vudurul."), ["overlay:evidential:th"]);
+    assert.deepEqual(t.notes.map((n) => n.frame.key), ["overlay:evidential:th"]);
     assert.equal(await ask(["zalazun theyomazozon thugem vudurul."], "zalazun theyomazozon vudurul."), "yes");
     assert.equal(await ask(["zalazun theyomazozon thugem vudurul."], "zalazun vudurul."), "unknown");
   });
 
   it("MAY as the seam word over another channel, or a stance number beside it, stays left", () => {
-    assert.equal(translate(logOf("zalazun thomamazozon thugem vudurul."), { lexicon: tables }).left[0]?.key, "overlay:evidential:th");
-    assert.equal(translate(logOf("zalazun theyomazozon thebam throgel vudurul."), { lexicon: tables }).left.length, 1);
+    assert.deepEqual(left("zalazun thomamazozon thugem vudurul."), ["overlay:evidential:th"]);
+    assert.deepEqual(left("zalazun theyomazozon thebam throgel vudurul."), ["frameCombination"]);
   });
 });
 
@@ -36,7 +37,7 @@ describe("translate: an attitude or speech manner (rows 54 and 55, feelings.md#s
       const t = translate(logOf(text), { lexicon: tables });
       assert.deepEqual(t.left, []);
       assert.match(t.program, /^holds\(owuro\(z\(azozo\)\)\) :- on\("t:0\.0"\)\.$/m);
-      assert.deepEqual(notes(text), ["slot:th"]);
+      assert.deepEqual(t.notes.map((n) => n.frame.key), ["slot:th"]);
       assert.equal(await ask([text], "zazozon vowurol."), "yes");
     }
   });
@@ -46,7 +47,7 @@ describe("translate: an attitude or speech manner (rows 54 and 55, feelings.md#s
       const t = translate(logOf(text), { lexicon: tables });
       assert.deepEqual(t.left, []);
       assert.match(t.program, /^holds\(view\(azozo,uduru\(z\(alazu\)\)\)\) :- on\("t:0\.0"\)\.$/m);
-      assert.deepEqual(notes(text), ["slot:th"]);
+      assert.deepEqual(t.notes.map((n) => n.frame.key), ["slot:th"]);
       assert.equal(await ask([text], "zalazun theyomazozon vudurul."), "yes");
       assert.equal(await ask([text], "zalazun vudurul."), "unknown");
     }
@@ -54,7 +55,7 @@ describe("translate: an attitude or speech manner (rows 54 and 55, feelings.md#s
 
   it("beside another frame, or another channel under a holder, it stays left", () => {
     for (const text of ["zalazun theguyom thomam vudurul.", "zalazun theguyom theyomazozon thugem vudurul."]) {
-      assert.equal(translate(logOf(text), { lexicon: tables }).left[0]?.key, "slot:th", text);
+      assert.deepEqual(left(text), ["slot:th"], text);
     }
   });
 });
@@ -85,8 +86,8 @@ describe("translate: an intention, yours or a holder's (rows 56 and 57, intentio
   });
 
   it("stacked, under MAY as the seam word, or on a list claim, it stays left", () => {
-    for (const text of ["zuwen thalol thagom vowurol.", "zazozon thomamazozon thagom vowurol.", "zazozon zalazun zal thagom vowurol."]) {
-      assert.equal(translate(logOf(text), { lexicon: tables }).left.length, 1, text);
+    for (const [text, key] of [["zuwen thalol thagom vowurol.", "overlay:want:th"], ["zazozon thomamazozon thagom vowurol.", "overlay:plan:th"], ["zazozon zalazun zal thagom vowurol.", "overlay:plan:th"]]) {
+      assert.deepEqual(left(text!), [key], text);
     }
   });
 });

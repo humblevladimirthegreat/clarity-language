@@ -179,36 +179,25 @@ describe("translate: encoding", () => {
     assert.ok(!t.slots.has('c("t:0.0",X)') && !t.slots.has('c("t:0.0")'));
   });
 
-  it("R1-9: standalone thul keeps the claim and notes the frame", () => {
-    const t = program("zazozon vowurol thul.");
-    assert.match(t.program, /^holds\(owuro\(z\(azozo\)\)\) :- on\("t:0\.0"\)\.$/m);
-    assert.equal(t.notes.length, 1);
-    assert.equal(t.notes[0]!.frame.key, "joinSeries:u:standalone");
-  });
-
-  it("R1-9: standalone thal keeps the claim and notes the stance frame (verb-and-stance-joins.md#standalone-stance-joins)", () => {
-    const t = program("zazozon vowurol thal.");
-    assert.match(t.program, /^holds\(owuro\(z\(azozo\)\)\) :- on\("t:0\.0"\)\.$/m);
-    assert.equal(t.notes.length, 1);
-    assert.equal(t.notes[0]!.frame.key, "joinSeries:a:standalone");
+  it("R1-9: standalone thul or thal keeps the claim and notes its frame (verb-and-stance-joins.md#standalone-stance-joins)", () => {
+    for (const [text, key] of [["zazozon vowurol thul.", "joinSeries:u:standalone"], ["zazozon vowurol thal.", "joinSeries:a:standalone"]]) {
+      const t = program(text!);
+      assert.match(t.program, /^holds\(owuro\(z\(azozo\)\)\) :- on\("t:0\.0"\)\.$/m, text);
+      assert.deepEqual(t.notes.map((n) => n.frame.key), [key], text);
+    }
   });
 
   it("a frame with no row leaves its reading out, reported", () => {
     const t = program("zazozon vowurol.", fromGloss("y-question | z-Azozon | v-walk"));
     assert.deepEqual(t.readings, ["t:0.0"]);
-    assert.equal(t.left.length, 1);
-    assert.equal(t.left[0]!.reading, "t:1.0");
-    assert.equal(t.left[0]!.reason, "noRow");
+    assert.deepEqual(t.left.map((l) => [l.reading, l.reason]), [["t:1.0", "noRow"]]);
   });
 
   it("a collective -x verb under zual + kind gets no per-member rule: the reading is left out, reported", () => {
     const t = program("zual gogozel vezuvelx.");
     assert.deepEqual(t.readings, []);
     assert.doesNotMatch(t.program, /ezuve/);
-    assert.equal(t.left.length, 1);
-    assert.equal(t.left[0]!.reading, "t:0.0");
-    assert.equal(t.left[0]!.reason, "noRow");
-    assert.equal(t.left[0]!.key, "joinSeries:ua");
+    assert.deepEqual(t.left.map((l) => [l.reading, l.reason, l.key]), [["t:0.0", "noRow", "joinSeries:ua"]]);
   });
 
   it("closed world: a candidate per ground term, under switch(closed)", () => {
@@ -262,21 +251,22 @@ describe("translate: holders and say words (R2-1, R2-4)", () => {
 describe("translate: ranges (ranges.md#ranges, open-ranges.md#rays)", () => {
   const v = (value: number) => ({ kind: "scalar" as const, value });
   const end = (value: number) => ({ value: v(value) });
-  it("oel keeps both ends, uel leaves out the end said second, uol both, ual keeps the outside", () => {
-    assert.equal(inRange(v(3), { first: end(3), second: end(5), hook: "oel" }), true);
-    assert.equal(inRange(v(5), { first: end(3), second: end(5), hook: "uel" }), false);
-    assert.equal(inRange(v(3), { first: end(5), second: end(3), hook: "uel" }), false);
-    assert.equal(inRange(v(4), { first: end(5), second: end(3), hook: "uel" }), true);
-    assert.equal(inRange(v(3), { first: end(3), second: end(5), hook: "uol" }), false);
-    assert.equal(inRange(v(6), { first: end(3), second: end(5), hook: "ual" }), true);
-    assert.equal(inRange(v(4), { first: end(3), second: end(5), hook: "ual" }), false);
-  });
-
-  it("rays: +∞ down to 3 with 3 left out is more than 3; −∞ up to 5 is at most 5", () => {
-    assert.equal(inRange(v(5), { first: { infinite: 1 }, second: end(3), hook: "uel" }), true);
-    assert.equal(inRange(v(3), { first: { infinite: 1 }, second: end(3), hook: "uel" }), false);
-    assert.equal(inRange(v(5), { first: { infinite: -1 }, second: end(5), hook: "oel" }), true);
-    assert.equal(inRange(v(6), { first: { infinite: -1 }, second: end(5), hook: "oel" }), false);
+  it("oel keeps both ends, uel leaves out the end said second, uol both, ual keeps the outside; a ray's infinite end", () => {
+    const cases: [number, Parameters<typeof inRange>[1], boolean][] = [
+      [3, { first: end(3), second: end(5), hook: "oel" }, true],
+      [5, { first: end(3), second: end(5), hook: "uel" }, false],
+      [3, { first: end(5), second: end(3), hook: "uel" }, false],
+      [4, { first: end(5), second: end(3), hook: "uel" }, true],
+      [3, { first: end(3), second: end(5), hook: "uol" }, false],
+      [6, { first: end(3), second: end(5), hook: "ual" }, true],
+      [4, { first: end(3), second: end(5), hook: "ual" }, false],
+      // +∞ down to 3 with 3 left out is more than 3; −∞ up to 5 is at most 5.
+      [5, { first: { infinite: 1 }, second: end(3), hook: "uel" }, true],
+      [3, { first: { infinite: 1 }, second: end(3), hook: "uel" }, false],
+      [5, { first: { infinite: -1 }, second: end(5), hook: "oel" }, true],
+      [6, { first: { infinite: -1 }, second: end(5), hook: "oel" }, false],
+    ];
+    assert.deepEqual(cases.map(([x, range]) => inRange(v(x), range)), cases.map(([, , want]) => want));
   });
 });
 
@@ -294,11 +284,8 @@ describe("translate: a short reply's own parts, through the rebuilt reading (fil
       [["zazozon vowurol.", "huxal blarl."], "zazozon vowurol huxal blarl."],
       [["zazozon vowurol.", "zarx ar."], "zarx vowurol ar."],
     ];
-    for (const [reply, full] of pairs) {
-      const left = leftOf(...reply);
-      assert.equal(left.length, 1, reply.join(" "));
-      assert.equal(left[0]!.replace(/^\S+ /, ""), leftOf(full)[0]?.replace(/^\S+ /, ""), reply.join(" "));
-    }
+    const tail = (left: string[]) => left.map((l) => l.replace(/^\S+ /, ""));
+    for (const [reply, full] of pairs) assert.deepEqual(tail(leftOf(...reply)), tail(leftOf(full)), reply.join(" "));
   });
 });
 

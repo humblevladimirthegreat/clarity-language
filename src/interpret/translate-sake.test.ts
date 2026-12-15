@@ -28,8 +28,7 @@ describe("translate: the sake row (sakes.md#met, for-a-sake.md#whose-stake)", ()
   });
 
   it("a sake word in a list stays left", () => {
-    const t = translate(logOf("zanal godethur guwathal gal."), { lexicon: tables });
-    assert.equal(t.left[0]?.key, "lexReading:sake:g");
+    assert.deepEqual(translate(logOf("zanal godethur guwathal gal."), { lexicon: tables }).left.map((l) => l.key), ["lexReading:sake:g"]);
   });
 });
 
@@ -56,7 +55,7 @@ describe("translate: a motive word on a clause (row 58, for-a-sake.md#sake-prefe
 
   it("prescription, `hual` after it, MAY beside it, a list claim, or no claim stays left", () => {
     for (const text of ["zazozon vezuyol thawethem.", "zazozon vezuyol thawethom hual.", "zazozon thomam vezuyol thawethom.", "zazozon zalazun zal vezuyol thawethom.", "thawethum blawan."]) {
-      assert.equal(translate(logOf(text), { lexicon: tables }).left[0]?.key, "lexReading:sake", text);
+      assert.deepEqual(translate(logOf(text), { lexicon: tables }).left.map((l) => l.key), ["lexReading:sake"], text);
     }
   });
 });
