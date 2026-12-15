@@ -41,18 +41,31 @@ describe("sweep counts", () => {
   });
 
   it("prints the biggest reason first, with its keys by count", () => {
-    const lines = formatCounts(countWalk(walk));
-    assert.ok(lines.indexOf("left, noRow: 2") < lines.indexOf("left, unused: 1"));
-    assert.ok(lines.includes("      2  joinSeries:ue"));
-    assert.ok(lines.includes("translate() threw: 1"));
+    assert.deepEqual(formatCounts(countWalk(walk)), [
+      "readings kept: 10",
+      "",
+      "left, noRow: 2",
+      "      2  joinSeries:ue",
+      "",
+      "left, unused: 1",
+      "      1  hookJob:resume",
+      "",
+      "unused parts, by part key: 2",
+      "      1  hookJob:resume",
+      "      1  shared:equative",
+      "",
+      "translate() threw: 1",
+      "      1  boom",
+    ]);
   });
 
   it("lists the texts behind a reason, a key, a part key or a type", () => {
     const rows = [left("fragment", "lexReading:standIn", [], "herom blarl"), left("fragment", "lexReading:standIn", [], "herom blarl"), left("unused", "edge:force", ['link hookJob:resume "ar"'], "zarx ar")];
-    assert.deepEqual(textsFor(rows, ["fragment"]).map((r) => `${r.key} ${r.count} ${r.text}`), ["lexReading:standIn 2 herom blarl"]);
+    const fragments = textsFor(rows, ["fragment"]);
+    assert.deepEqual(fragments, [{ key: "lexReading:standIn", text: "herom blarl", file: "f.md", count: 2 }]);
     assert.deepEqual(textsFor(rows, ["hookJob:resume"]).map((r) => r.text), ["zarx ar"]);
     assert.deepEqual(textsFor(rows, ["lexReading"]).map((r) => r.key), ["lexReading:standIn"]);
-    assert.ok(formatTexts(textsFor(rows, ["fragment"]), ["fragment"]).includes("     2 | herom blarl  (f.md)"));
+    assert.deepEqual(formatTexts(fragments, ["fragment"]), ["lexReading:standIn: 2 left, 1 text(s)", "     2 | herom blarl  (f.md)"]);
     assert.deepEqual(formatTexts([], ["nosuch"]), ["no left reading matches nosuch"]);
   });
 });
@@ -76,15 +89,15 @@ describe("sweep --wait", () => {
 describe("sweepSaveFile", () => {
   const has = (...paths: string[]) => (path: string) => paths.includes(path);
 
-  it("reads the checkout's own save, inside a unit worktree too", () => {
-    assert.deepEqual(sweepSaveFile("/u", has("/u/tmp/state/sweep-accounting.json"), "/p"), { path: "/u/tmp/state/sweep-accounting.json", parent: false });
-  });
-
-  it("in a unit worktree with no save of its own, reads its parent's", () => {
-    assert.deepEqual(sweepSaveFile("/u", has(), "/p"), { path: "/p/tmp/state/sweep-accounting.json", parent: true });
-  });
-
-  it("outside a unit worktree, names its own path even when there is no save", () => {
-    assert.deepEqual(sweepSaveFile("/c", has(), null), { path: "/c/tmp/state/sweep-accounting.json", parent: false });
+  it("reads the checkout's own save, else in a unit worktree its parent's, else names its own path", () => {
+    const own = "/u/tmp/state/sweep-accounting.json";
+    assert.deepEqual(
+      [sweepSaveFile("/u", has(own), "/p"), sweepSaveFile("/u", has(), "/p"), sweepSaveFile("/c", has(), null)],
+      [
+        { path: own, parent: false },
+        { path: "/p/tmp/state/sweep-accounting.json", parent: true },
+        { path: "/c/tmp/state/sweep-accounting.json", parent: false },
+      ],
+    );
   });
 });
