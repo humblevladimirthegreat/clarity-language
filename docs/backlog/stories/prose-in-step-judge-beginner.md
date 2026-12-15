@@ -2,7 +2,18 @@
 {
   "epic": "prose-in-step.md",
   "after": [
-    "prose-in-step-summary-verdicts"
+    "prose-in-step-summary-verdicts",
+    "rulings-clause",
+    "rulings-speech-dependents",
+    "rulings-numbers",
+    "rulings-comparatives-relations",
+    "rulings-predication-questions",
+    "rulings-spans-causation",
+    "rulings-sakes-restrictors",
+    "rulings-compounds-pronouns",
+    "rulings-roles-intention",
+    "rulings-feelings-topic",
+    "rulings-close-tables-refactor"
   ],
   "related": [],
   "effort": "xhigh",
