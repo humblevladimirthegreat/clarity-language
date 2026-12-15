@@ -1,12 +1,56 @@
 {
   "created": "2026-12-15T13:19:29.920Z",
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "77d27936-71ae-42d8-bcba-471fc5f1ffdd"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 6
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 5
+        },
+        "id": "session-1",
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 16.589584399999996
+      }
+    ],
+    "status": "running",
+    "takenUp": "2026-12-15T15:19:22.959Z"
   },
   "priority": {
     "at": "2026-12-15T13:19:29.920Z",
     "by": "agent",
     "value": 9
+  },
+  "sessionBuild": {
+    "claimed": "2026-12-15T15:19:22.959Z",
+    "forced": {
+      "by": [
+        "rulings-clause"
+      ],
+      "why": "user checked: overlap is small, read-context.ts wordKey only"
+    },
+    "reading": {
+      "resets_at": "2026-12-22T03:00:00.000Z",
+      "used": 6
+    },
+    "sessions": [
+      "77d27936-71ae-42d8-bcba-471fc5f1ffdd"
+    ],
+    "stopped": "2026-12-15T15:57:09.439Z",
+    "worktree": ".claude/worktrees/rulings-roles-intention"
   },
   "skipRetro": false,
   "staged": {}
