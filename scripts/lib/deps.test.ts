@@ -43,9 +43,24 @@ describe("directImporterIndex", () => {
       rmSync(root, { recursive: true, force: true });
     }
   });
+
+  it("indexes a .ts file's import of ./x.mjs under x.mjs when x.d.mts sits beside it", () => {
+    const root = mkdtempSync(join(tmpdir(), "deps-index-"));
+    try {
+      writeFileSync(join(root, "x.mjs"), "export const x = 1;\n");
+      writeFileSync(join(root, "x.d.mts"), "export declare const x: number;\n");
+      writeFileSync(join(root, "b.ts"), 'import { x } from "./x.mjs";\nexport const b = x;\n');
+      const options: ts.CompilerOptions = { module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, allowImportingTsExtensions: true };
+      const index = directImporterIndex(["b.ts"], options, root);
+      assert.deepEqual([...index.keys()], ["x.mjs"]);
+      assert.deepEqual([...index.get("x.mjs")!], ["b.ts"]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
 });
 
-const names = (edges: ReturnType<typeof groupEdges>, from: string, to: string): string[] =>
+const names =(edges: ReturnType<typeof groupEdges>, from: string, to: string): string[] =>
   [...(edges.find((e) => e.from === from && e.to === to)?.names.keys() ?? [])].sort();
 
 const BANNERED = [

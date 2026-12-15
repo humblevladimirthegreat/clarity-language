@@ -155,6 +155,32 @@ describe("move-decl", () => {
     assert.match(kept["src/f.ts"]!, /^\/\*\* Header of f\. \*\/\nimport Foo from "foo";\nimport \{ x \} from "\.\/x\.js";\n/);
   });
 
+  it("copies a default import of an `export =` module to TO as a value import", () => {
+    const pkg = {
+      "node_modules/eq/package.json": JSON.stringify({ name: "eq", types: "index.d.ts" }),
+      "node_modules/eq/index.d.ts": lines("declare function eq(v: unknown): asserts v;", "declare namespace eq {", "  function ok(v: unknown): asserts v;", "}", "export = eq;"),
+      "package.json": JSON.stringify({ type: "module" }),
+      "src/x.ts": X,
+    };
+    const from = (otherBody: string): string =>
+      lines('import eq from "eq";', 'import { x } from "./x.js";', "", "export function check(): void {", "  eq.ok(x);", "}", "", "export function other(): number {", `  ${otherBody}`, "  return x;", "}");
+    for (const [to, toText] of [
+      ["src/g.ts", undefined],
+      ["src/h.ts", lines("export const h = 1;")],
+    ] as const) {
+      const files = (body: string) => ({ ...pkg, "src/f.ts": from(body), ...(toText ? { [to]: toText } : {}) });
+      const gone = move(project(files("// no eq")), "src/f.ts", "check", to);
+      assert.ok(!Array.isArray(gone), String(gone));
+      assert.match(gone[to]!, /^import eq from "eq";$/m);
+      assert.ok(!gone[to]!.includes("import type"), gone[to]);
+      assert.ok(!gone["src/f.ts"]!.includes('from "eq"'), gone["src/f.ts"]);
+      const kept = move(project(files("eq(x);")), "src/f.ts", "check", to);
+      assert.ok(!Array.isArray(kept), String(kept));
+      assert.match(kept[to]!, /^import eq from "eq";$/m);
+      assert.match(kept["src/f.ts"]!, /^import eq from "eq";$/m);
+    }
+  });
+
   it("moves a declaration with a multi-line doc comment first into a new file, the comment with it", () => {
     const M = lines("export const k = 1;", "", "/**", " * Doc of f,", " * on two lines.", " */", "export function f(): number {", "  return 2;", "}");
     const out = move(project({ "src/m.ts": M }), "src/m.ts", "f", "src/n.ts");
@@ -171,6 +197,33 @@ describe("move-decl", () => {
     assert.equal(out["src/r.ts"], lines("export const k = 1;"));
   });
 
+  it("moves to an existing file with an export-from line after its imports", () => {
+    const Y = lines("export type Y = number;");
+    const B = lines('import { x } from "./x.js";', "", 'export type { Y } from "./y.js";', "", "export const k = x;");
+    const out = move(project({ "src/a.ts": A, "src/x.ts": X, "src/y.ts": Y, "src/b.ts": B }), "src/a.ts", "moved", "src/b.ts");
+    assert.ok(!Array.isArray(out), String(out));
+    assert.ok(out["src/b.ts"]!.endsWith(lines("export const k = x;", "", "/** Doc of moved. */", "export function moved(): string {", "  return `${helper(1)}", "    kept indent`;", "}")), out["src/b.ts"]);
+    assert.match(out["src/b.ts"]!, /^export type \{ Y \} from "\.\/y\.js";$/m);
+  });
+
+  it("repoints an export-from line that names a moved declaration, split from the names that stay", () => {
+    const R = lines("export { moved, stays, type Shape } from './a.js';", "export { x } from './x.js';");
+    const W = lines("export { moved as m } from './a.js';");
+    const out = move(project({ "src/a.ts": A, "src/x.ts": X, "src/r.ts": R, "src/w.ts": W }), "src/a.ts", "moved,Shape", "src/b.ts");
+    assert.ok(!Array.isArray(out), String(out));
+    assert.equal(out["src/r.ts"], lines("export { stays } from './a.js';", "export { moved, type Shape } from './b.js';", "export { x } from './x.js';"));
+    assert.equal(out["src/w.ts"], lines("export { moved as m } from './b.js';"));
+  });
+
+  it("writes each file's own quotes, and a src/ file with no relative import gets .js specifiers", () => {
+    const S = lines("export const k = 1;", "", "export function f(): number {", "  return k;", "}");
+    const single = lines("import { f } from './m.js';", "", "export const n = f();");
+    const out = move(project({ "src/m.ts": S, "src/c.ts": single }), "src/m.ts", "f", "src/n.ts");
+    assert.ok(!Array.isArray(out), String(out));
+    assert.match(out["src/n.ts"]!, /^import \{ k \} from "\.\/m\.js";$/m);
+    assert.match(out["src/c.ts"]!, /^import \{ f \} from '\.\/n\.js';$/m);
+  });
+
   it("refuses a name not found or declared twice", () => {
     const root = project({ "src/a.ts": lines(A, "function helper(n: string): string {", "  return n;", "}"), "src/x.ts": X });
     const out = move(root, "src/a.ts", "nothing,helper", "src/b.ts");
@@ -183,6 +236,14 @@ describe("move-decl", () => {
     const out = move(root, "src/d.ts", "DOUBLE", "src/e.ts");
     assert.ok(Array.isArray(out));
     assert.match(out[0]!, /^load-time read across a cycle: src\/e\.ts DOUBLE reads BASE from src\/d\.ts/);
+  });
+
+  it("counts no cycle through the import of a moved const that the move removes, nor through a name both files declare", () => {
+    const N = lines('import { kind } from "./p.js";', "", 'export const MARK = "#";', "", "const ROW = new RegExp(`^${MARK}`);", "const START = /^\\d/;", "", "export function row(s: string): string {", "  return ROW.test(s) || START.test(s) ? kind(s) : s;", "}");
+    const P = lines('import { MARK } from "./n.js";', "", "const START = /^\\*/;", "", "export function kind(s: string): string {", '  return s.startsWith(MARK) || START.test(s) ? "mark" : "text";', "}");
+    const out = move(project({ "src/n.ts": N, "src/p.ts": P }), "src/n.ts", "MARK", "src/p.ts");
+    assert.ok(!Array.isArray(out), String(out));
+    assert.ok(!out["src/p.ts"]!.includes("./n.js"), out["src/p.ts"]);
   });
 });
 
@@ -274,6 +335,12 @@ describe("move-decl --method", () => {
       assert.match(out.files["src/t.ts"]!, new RegExp(`^import \\{[^}]*\\bbump\\b[^}]*\\} from "\\./${to.slice(4, -3)}\\.js";$`, "m"));
       assert.ok(out.files["src/t.ts"]!.includes("    return bump(this, twice) + this.twice(2);\n"), out.files["src/t.ts"]);
     }
+  });
+
+  it("gives an existing TO with no relative import FROM's .js ending", () => {
+    const out = moveMethods(project({ "src/t.ts": T, "src/x.ts": X, "src/u.ts": lines("export const u = 1;") }), "src/u.ts", "Tr.bump");
+    assert.ok(!Array.isArray(out), String(out));
+    assert.match(out.files["src/u.ts"]!, /^import \{[^}]*\} from "\.\/t\.js";$/m);
   });
 
   it("moves methods that read no private member of a class that has one", () => {

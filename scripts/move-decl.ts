@@ -32,7 +32,7 @@ type Piece = { names: string[]; stmts: ts.Statement[]; start: number; end: numbe
 
 const TS_FILE = /\.[cm]?ts$/;
 const format = (): ts.FormatCodeSettings => ({ ...ts.getDefaultFormatCodeSettings(), indentSize: 2, tabSize: 2, convertTabsToSpaces: true });
-const PREFERENCES: ts.UserPreferences = { allowTextChangesInNewFiles: true, preferTypeOnlyAutoImports: true, importModuleSpecifierEnding: "auto", quotePreference: "double" };
+const PREFERENCES: ts.UserPreferences = { allowTextChangesInNewFiles: true, preferTypeOnlyAutoImports: true, importModuleSpecifierEnding: "auto", quotePreference: "auto" };
 
 function hasModifier(node: ts.Node, kind: ts.SyntaxKind): boolean {
   return ts.canHaveModifiers(node) && (ts.getModifiers(node)?.some((m) => m.kind === kind) ?? false);
@@ -153,6 +153,17 @@ function maskImportsOf(file: string, text: string, target: string, options: ts.C
   return out;
 }
 
+/** Rename each identifier of `text` named in `names` to `name$to`, so line numbers hold. */
+function renameIdentifiers(file: string, text: string, names: Set<string>): string {
+  if (!names.size) return text;
+  const sf = parse(file, text);
+  const at: ts.Identifier[] = [];
+  walk(sf, (n) => {
+    if (ts.isIdentifier(n) && names.has(n.text)) at.push(n);
+  });
+  return at.sort((a, b) => b.getStart(sf) - a.getStart(sf)).reduce((t, id) => `${t.slice(0, id.getStart(sf))}${id.text}$to${t.slice(id.end)}`, text);
+}
+
 /** Drop the import declarations of `file` whose specifier resolves to `file` itself: the refactor imports a name the moved code used from TO, which TO declares. */
 function dropSelfImports(file: string, text: string, options: ts.CompilerOptions): string {
   let out = text;
@@ -163,8 +174,8 @@ function dropSelfImports(file: string, text: string, options: ts.CompilerOptions
   return out === text ? text : out.replace(/^\n+/, "");
 }
 
-/** The relative-specifier ending a file uses most: `.js` or `.ts`. */
-function specifierEnding(text: string, file: string): string {
+/** The relative-specifier ending a file uses most: `.js` or `.ts`; undefined when it has no relative `.js` or `.ts` specifier. */
+function specifierEnding(text: string, file: string): string | undefined {
   let js = 0;
   let tsCount = 0;
   for (const imp of importsOf(file, text)) {
@@ -172,25 +183,67 @@ function specifierEnding(text: string, file: string): string {
     if (imp.spec.endsWith(".js")) js++;
     else if (imp.spec.endsWith(".ts")) tsCount++;
   }
+  if (js + tsCount === 0) return undefined;
   return js > tsCount ? ".js" : ".ts";
+}
+
+/** The ending the repo's files in `file`'s folder write: `.js` under `src/`, `.ts` elsewhere (`scripts/`). */
+function folderEnding(file: string, root: string): string {
+  return relative(root, file).startsWith("src/") ? ".js" : ".ts";
+}
+
+/** The quote a file's first import or export specifier is written in, or undefined when it has none. */
+function quoteOf(file: string, text: string): string | undefined {
+  for (const s of parse(file, text).statements) {
+    if ((ts.isImportDeclaration(s) || ts.isExportDeclaration(s)) && s.moduleSpecifier && ts.isStringLiteral(s.moduleSpecifier)) return s.moduleSpecifier.getText()[0];
+  }
+  return undefined;
 }
 
 /**
  * Give each relative import or export specifier the refactor wrote the file's ending: added where it has
- * none, swapped where it has the other one (`.ts` for `.js`). Specifiers already in `before` stay as they are.
+ * none, swapped where it has the other one (`.ts` for `.js`), and each import or export statement it wrote
+ * the file's `quote`. Specifiers already in `before` keep their ending, and statements already in it stay as they are.
  */
-function fixSpecifiers(file: string, text: string, ending: string, before: string): string {
+function fixSpecifiers(file: string, text: string, ending: string, before: string, quote: string): string {
   const sf = parse(file, text);
   const had = new Set(before ? importsOf(file, before).map((i) => i.spec) : []);
+  const kept = new Set(before ? parse(file, before).statements.map((s) => s.getText()) : []);
   let out = text;
   for (const s of [...sf.statements].reverse()) {
     if (!(ts.isImportDeclaration(s) || ts.isExportDeclaration(s)) || !s.moduleSpecifier || !ts.isStringLiteral(s.moduleSpecifier)) continue;
-    const spec = s.moduleSpecifier.text;
-    if (!spec.startsWith(".") || had.has(spec) || spec.endsWith(ending)) continue;
-    if (/\.(json|vue|css|[cm][jt]s)$/.test(spec)) continue;
-    const bare = /\.[jt]s$/.test(spec) ? spec.slice(0, -3) : spec;
+    if (kept.has(s.getText(sf))) continue;
     const lit = s.moduleSpecifier;
-    out = `${out.slice(0, lit.getStart(sf) + 1)}${bare}${ending}${out.slice(lit.getEnd() - 1)}`;
+    let spec = lit.text;
+    if (spec.startsWith(".") && !had.has(spec) && !spec.endsWith(ending) && !/\.(json|vue|css|[cm][jt]s)$/.test(spec)) {
+      spec = `${/\.[jt]s$/.test(spec) ? spec.slice(0, -3) : spec}${ending}`;
+    }
+    const q = spec.includes(quote) ? lit.getText(sf)[0]! : quote;
+    out = `${out.slice(0, lit.getStart(sf))}${q}${spec}${q}${out.slice(lit.getEnd())}`;
+  }
+  return out;
+}
+
+/**
+ * Repoint each `export { … } from` FROM line of `text` that names a moved declaration to TO, split from the
+ * names that stay, with `ending` and the line's own quote.
+ */
+function repointReExports(file: string, text: string, from: string, to: string, moved: Set<string>, options: ts.CompilerOptions, ending: string): string {
+  const sf = parse(file, text);
+  let out = text;
+  for (const s of [...sf.statements].reverse()) {
+    if (!ts.isExportDeclaration(s) || !s.moduleSpecifier || !ts.isStringLiteral(s.moduleSpecifier) || !s.exportClause || !ts.isNamedExports(s.exportClause)) continue;
+    const hit = ts.resolveModuleName(s.moduleSpecifier.text, file, options, ts.sys).resolvedModule?.resolvedFileName;
+    if (!hit || resolve(hit) !== from) continue;
+    const els = s.exportClause.elements;
+    const go = els.filter((e) => moved.has((e.propertyName ?? e.name).text));
+    if (!go.length) continue;
+    const stay = els.filter((e) => !go.includes(e));
+    const q = s.moduleSpecifier.getText(sf)[0]!;
+    const rel = `${relative(dirname(file), to).replace(TS_FILE, "")}${ending}`;
+    const line = (list: ts.ExportSpecifier[], spec: string): string => `export ${s.isTypeOnly ? "type " : ""}{ ${list.map((e) => e.getText(sf)).join(", ")} } from ${q}${spec}${q};`;
+    const lines = [...(stay.length ? [line(stay, s.moduleSpecifier.text)] : []), line(go, rel.startsWith(".") ? rel : `./${rel}`)];
+    out = `${out.slice(0, s.getStart(sf))}${lines.join("\n")}${out.slice(s.end)}`;
   }
   return out;
 }
@@ -256,12 +309,15 @@ function importNames(s: ts.ImportDeclaration): ts.Identifier[] {
 }
 
 /**
- * FROM's imports that the moved block (`pos`..`end`) uses and whose target, alias resolved, has no parent
- * and is not a module: a default import of a class a package declares unexported and exports as `default`.
- * TypeScript's Move to file asserts on them (it takes a parentless symbol for a module), so they are hidden
- * from it and copied to TO verbatim.
+ * FROM's imports that the moved block (`pos`..`end`) uses and that TypeScript's Move to file mishandles, so they
+ * are hidden from it and copied to TO verbatim:
+ * - an import whose target, alias resolved, has no parent and is not a module: a default import of a class a
+ *   package declares unexported and exports as `default`. The refactor asserts on it (it takes a parentless
+ *   symbol for a module).
+ * - a default import of a module declared with `export =` (`import assert from "node:assert/strict"`). The
+ *   refactor writes it into TO as `import type`, even where the moved code uses it as a value.
  */
-function unparentedImports(service: ts.LanguageService, file: string, pos: number, end: number): HiddenImport[] {
+function hiddenImports(service: ts.LanguageService, file: string, pos: number, end: number): HiddenImport[] {
   const program = service.getProgram();
   const sf = program?.getSourceFile(file);
   if (!program || !sf) return [];
@@ -272,18 +328,24 @@ function unparentedImports(service: ts.LanguageService, file: string, pos: numbe
     const sym = checker.getSymbolAtLocation(n);
     if (sym) used.add(sym);
   });
+  const isUsedAlias = (id: ts.Identifier): ts.Symbol | undefined => {
+    const sym = checker.getSymbolAtLocation(id);
+    return sym && used.has(sym) && sym.flags & ts.SymbolFlags.Alias ? sym : undefined;
+  };
   const out: HiddenImport[] = [];
   for (const s of sf.statements) {
     if (!ts.isImportDeclaration(s)) continue;
     const ids = importNames(s);
-    const hit = ids.some((id) => {
-      const sym = checker.getSymbolAtLocation(id);
-      if (!sym || !used.has(sym) || !(sym.flags & ts.SymbolFlags.Alias)) return false;
+    const unparented = ids.some((id) => {
+      const sym = isUsedAlias(id);
+      if (!sym) return false;
       const target = checker.getAliasedSymbol(sym);
       // The unknown symbol (an unresolved import) has no declarations.
       return !!target.declarations?.length && !(target as ts.Symbol & { parent?: ts.Symbol }).parent && !(target.flags & ts.SymbolFlags.Module);
     });
-    if (hit) out.push({ text: s.getText(sf), names: ids.map((id) => id.text), start: s.getStart(sf), end: s.end });
+    const name = s.importClause?.name;
+    const exportEquals = !!name && !s.importClause.isTypeOnly && !!isUsedAlias(name) && !!checker.getSymbolAtLocation(s.moduleSpecifier)?.exports?.has(ts.InternalSymbolName.ExportEquals);
+    if (unparented || exportEquals) out.push({ text: s.getText(sf), names: ids.map((id) => id.text), start: s.getStart(sf), end: s.end });
   }
   return out;
 }
@@ -659,7 +721,10 @@ export function planMove(opts: MoveOptions): MoveResult {
   if (refused.length) return { ok: false, refused };
   // Load-time reads across a cycle, as deps --split finds them: FROM and TO read as one file.
   const fromLines = fromText.split("\n").length;
-  const masked = toExists ? `${maskImportsOf(from, fromText, to, options)}\n${maskImportsOf(to, toText, from, options)}` : fromText;
+  // A name both declare stays two bindings: TO's is renamed, so the joined text does not resolve TO's uses to FROM's.
+  const fromDeclared = new Set(fromSf.statements.flatMap(declaredNames));
+  const toOwn = toExists ? renameIdentifiers(to, maskImportsOf(to, toText, from, options), new Set(parse(to, toText).statements.flatMap(declaredNames).filter((n) => fromDeclared.has(n)))) : "";
+  const masked = toExists ? `${maskImportsOf(from, fromText, to, options)}\n${toOwn}` : fromText;
   const ranges = pieces.map((p) => ({ start: p.startLine, end: p.endLine }));
   if (toExists) ranges.push({ start: fromLines + 1, end: fromLines + toText.split("\n").length });
   const report = splitReport(relFrom, masked, [{ name: relTo, ranges }]);
@@ -674,7 +739,7 @@ export function planMove(opts: MoveOptions): MoveResult {
   const block = pieces.map((p) => p.text).join("\n\n");
   set(from, `${gathered}${block}\n`);
   // Same-length blanks: the refactor's changes to FROM still apply to `gathered` as written.
-  const hidden = unparentedImports(service, from, gathered.length, gathered.length + block.length);
+  const hidden = hiddenImports(service, from, gathered.length, gathered.length + block.length);
   if (hidden.length) set(from, blankSpans(`${gathered}${block}\n`, hidden));
   const edits =service.getEditsForRefactor(from, format(), { pos: gathered.length, end: gathered.length + block.length }, "Move to file", "Move to file", PREFERENCES, { targetFile: to });
   if (!edits || edits.edits.length === 0) return { ok: false, refused: ["TypeScript's Move to file refactor does not apply here"] };
@@ -696,24 +761,49 @@ export function planMove(opts: MoveOptions): MoveResult {
   const toSf = parse(to, toNext);
   const movedStmts = toSf.statements.filter((s) => declaredNames(s).some((n) => moved.has(n)));
   const firstMoved = movedStmts[0];
-  if (!firstMoved || toSf.statements.slice(toSf.statements.indexOf(firstMoved)).some((s) => !declaredNames(s).some((n) => moved.has(n)))) {
-    return { ok: false, refused: [`the refactor did not leave the moved declarations at the end of ${relTo}`] };
-  }
+  if (!firstMoved) return { ok: false, refused: [`the refactor left no moved declaration in ${relTo}`] };
   const texts = pieces.map((p) => {
     const stmt = movedStmts.find((s) => declaredNames(s).includes(p.names[0]!));
     const exportIt = stmt && hasModifier(stmt, ts.SyntaxKind.ExportKeyword) && !hasModifier(p.stmts[0]!, ts.SyntaxKind.ExportKeyword);
     if (!exportIt) return p.text;
     return p.stmts.map((s) => s.getStart(fromSf) - p.start).reduceRight((t, at) => `${t.slice(0, at)}export ${t.slice(at)}`, p.text);
   });
-  const head = toNext.slice(0, firstMoved.getFullStart()).trimEnd();
+  // The refactor may insert the moved block above TO's own code (above an `export … from` line, say):
+  // its statements are cut wherever they are, and the verbatim texts go after the rest.
+  const head = [...movedStmts]
+    .reverse()
+    .reduce((t, s) => {
+      const pre = t.slice(0, s.getFullStart()).trimEnd();
+      const post = t.slice(s.end).replace(/^\s*\n/, "");
+      return pre && post.trim() ? `${pre}\n\n${post}` : `${pre}${post}`;
+    }, toNext)
+    .trimEnd();
   next.set(to, `${head ? `${head}\n\n` : ""}${texts.join("\n\n")}\n`);
   if (toExists) next.set(to, dropSelfImports(to, next.get(to)!, options));
   if (hidden.length) {
     next.set(to, addHiddenImports(to, next.get(to)!, hidden));
     next.set(from, dropUnusedHidden(from, next.get(from)!, hidden));
   }
-  const fromEnding = specifierEnding(fromText, from);
-  for (const [file, text] of next) next.set(file, fixSpecifiers(file, text, file === to && !toExists ? fromEnding : specifierEnding(read(file) ?? text, file), file === to && !toExists ? "" : (read(file) ?? "")));
+  // A file with no relative specifier of its own: a new TO takes its folder's, an existing TO FROM's.
+  const fromEnding = specifierEnding(fromText, from) ?? folderEnding(from, root);
+  const endingOf = (file: string, text: string): string => {
+    if (file === to) return toExists ? (specifierEnding(toText, to) ?? fromEnding) : (specifierEnding(fromText, from) ?? folderEnding(to, root));
+    return specifierEnding(text, file) ?? folderEnding(file, root);
+  };
+  // The refactor leaves `export { … } from` FROM lines alone: repoint the moved names to TO.
+  const fromBase = relFrom.split("/").pop()!.replace(TS_FILE, "");
+  for (const file of roots) {
+    if (file === from || file === to) continue;
+    const text = next.get(file) ?? read(file);
+    if (text === undefined || !text.includes(fromBase)) continue;
+    const out = repointReExports(file, text, from, to, moved, options, endingOf(file, read(file) ?? text));
+    if (out !== text) next.set(file, out);
+  }
+  const quoteFor = (file: string, text: string): string => (file === to && !toExists ? quoteOf(from, fromText) : quoteOf(file, text)) ?? '"';
+  for (const [file, text] of next) {
+    const before = file === to && !toExists ? "" : (read(file) ?? "");
+    next.set(file, fixSpecifiers(file, text, endingOf(file, read(file) ?? text), before, quoteFor(file, read(file) ?? text)));
+  }
   // Checks: no line on only one side, no new type error in an edited file. A new TO has no header of its
   // own (move-decl writes only imports above the moved code), so a doc comment at its top is moved code.
   const oldTo = toExists ? toText.split("\n").filter((_, i) => !headerLines(toText).has(i + 1)).join("\n") : "";

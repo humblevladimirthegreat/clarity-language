@@ -954,7 +954,7 @@
     "tracked": true
   },
   "scripts/lib/deps.test.ts": {
-    "hash": "827ac64cfac2",
+    "hash": "20bab8cb1ce0",
     "reads": [
       "tsconfig.json"
     ],
@@ -2733,7 +2733,7 @@
     "tracked": true
   },
   "scripts/move-decl.test.ts": {
-    "hash": "f9b804dad66f",
+    "hash": "8eee48b18012",
     "reads": [
       "tsconfig.json"
     ],
