@@ -128,16 +128,16 @@ describe("translate: MAY and or (R3-1, R3-5, R3-7)", () => {
 });
 
 describe("translate: encoding", () => {
-  it("Clingo 5 / 6 common ground: no classical negation, no conditional literal in a body, no `_` inside `not`, no integer division", () => {
+  it("Clingo 5 / 6 common ground: no classical negation, no conditional literal in a body, no `_` inside `not`, no integer division or modulo", () => {
     for (const file of fixtureFiles) {
       const { program: text } = translate(fixtureLog(file), { lexicon: tables, switches: { widen: true, defaults: true, closed: true } });
       const rules = text.split("\n").filter((l) => l && !l.startsWith("%"));
       assert.ok(!rules.some((l) => /(^|[\s,(])-holds/.test(l)), `${file}: a denial is holds(neg(T))`);
       assert.ok(!rules.some((l) => /:-.*[^:]:[^-]/.test(l.replace(/"[^"]*"/g, ""))), `${file}: no conditional literal`);
       assert.ok(!rules.some((l) => /not [^,.]*\b_\b/.test(l)), `${file}: no _ inside not`);
-      // Clingo 6 floors `/` where Clingo 5 truncates; a directive's `name/N` signature is not division.
+      // Clingo 6 floors `/` where Clingo 5 truncates, so `\` (modulo) is banned with it; a directive's `name/N` signature is not division.
       const code = rules.filter((l) => !l.startsWith("#")).map((l) => l.replace(/"[^"]*"/g, "").replace(/%.*$/, ""));
-      assert.ok(!code.some((l) => l.includes("/")), `${file}: no integer division`);
+      assert.ok(!code.some((l) => /[/\\]/.test(l)), `${file}: no integer division or modulo`);
     }
   });
 

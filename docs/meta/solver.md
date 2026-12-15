@@ -18,7 +18,7 @@ A new row is decided like any other change, by its [decision class](procedures/c
 
 A construction left with no row is reported, and stays in `src/interpret/accounting.test.ts`.
 
-Every row keeps to the Clingo 5 and 6 common ground: no conditional literals in rule bodies, no `_` inside `not`, no integer division (`src/interpret/translate.test.ts`). The translator never walks the parse tree, since fitting is `match()`'s and step conditions are `src/interpret/steps.ts`'s. If a reading lacks what a row needs, the fix is a classification table row.
+Every row keeps to the Clingo 5 and 6 common ground: no conditional literals in rule bodies, no `_` inside `not`, no integer division or modulo (`src/interpret/translate.test.ts`). The translator never walks the parse tree, since fitting is `match()`'s and step conditions are `src/interpret/steps.ts`'s. If a reading lacks what a row needs, the fix is a classification table row.
 
 A row touches these places:
 
