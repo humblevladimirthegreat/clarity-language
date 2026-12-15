@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import type { ConstructionEntry } from "../grammar/registry.js";
 import { constructionCoverageGaps, constructionHomes, learningOrderFindings, pageDependencies } from "./construction-order.js";
-import type { ConstructionUse } from "./drill-coverage.js";
+import { usesById, type ConstructionUse } from "./drill-coverage.js";
 import { learningOrder, pageSections, resolveAnchor } from "./learning-order.js";
 
 const A = `# Page A
@@ -80,6 +80,16 @@ describe("constructionCoverageGaps", () => {
       ],
     );
     assert.equal(gaps[0]!.summary, "value.y summary");
+  });
+
+  it("indexes uses by ID in input order, and lists a gap's pages as a filter over all uses would", () => {
+    const uses = [use("value.y", "b.md#second"), use("value.x", "a.md#basics"), use("value.y", "a.md#more"), use("value.y", "b.md#second")];
+    const byId = usesById(uses);
+    assert.deepEqual(byId.get("value.y"), [uses[0], uses[2], uses[3]]);
+    assert.deepEqual(byId.get("value.x"), [uses[1]]);
+    const gap = constructionCoverageGaps(registry({ "value.y": "c.md#none" }), uses)[0]!;
+    assert.deepEqual(gap.usedOn, [...new Set(uses.filter((u) => u.id === "value.y").map((u) => u.section.page))]);
+    assert.deepEqual(gap.usedOn, ["b.md", "a.md"]);
   });
 });
 

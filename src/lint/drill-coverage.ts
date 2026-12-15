@@ -64,6 +64,17 @@ export function duplicateDrills(order: LearningOrder): { key: string; drills: Se
 /** One construction an example uses; `line` and `text` locate the example span when known. */
 export type ConstructionUse = { id: string; section: Section; line?: number; text?: string | undefined };
 
+/** The uses of each construction ID, each list in input order; built in one pass at each call, never stored. */
+export function usesById(uses: readonly ConstructionUse[]): Map<string, ConstructionUse[]> {
+  const byId = new Map<string, ConstructionUse[]>();
+  for (const u of uses) {
+    let list = byId.get(u.id);
+    if (!list) byId.set(u.id, (list = []));
+    list.push(u);
+  }
+  return byId;
+}
+
 export type DrillCoverage = {
   /** `page|band` pairs that home a family but have no drill section. */
   missing: string[];
@@ -81,6 +92,7 @@ export function drillCoverage(
   const missing = new Set<string>();
   const uncovered: DrillCoverage["uncovered"] = [];
   let covered = 0;
+  const byId = usesById(uses);
   for (const family of families) {
     const { home } = family;
     if (!home.band || home.ignored || !order.readingOrder.includes(home.page)) continue;
@@ -91,7 +103,8 @@ export function drillCoverage(
       missing.add(key);
       continue;
     }
-    if (uses.some((u) => family.ids.includes(u.id) && drills.some((d) => withinSection(d, u.section)))) covered += 1;
+    const drilled = (u: ConstructionUse) => drills.some((d) => withinSection(d, u.section));
+    if (family.ids.some((id) => (byId.get(id) ?? []).some(drilled))) covered += 1;
     else uncovered.push({ family, drills });
   }
   return { missing: [...missing], uncovered, covered };
