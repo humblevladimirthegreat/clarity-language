@@ -154,9 +154,16 @@ export const grammar = {
       cite: [
         { anchor: "want-and-decide.md#whose-intention", quote: "In Ageben, WANT and DECISION with nothing else marked are yours, and neither takes a `/b/` for whose it is." },
         { anchor: "want-and-decide.md#decision-revisability", quote: "Because it carries no time, DECISION takes no `/b/`, not even a time offset." },
-        { anchor: "stance-bars.md#who-sets-the-bar", quote: "WANT takes no `/b/`." },
+        { anchor: "stance-bars.md#who-sets-the-bar", quote: "WANT takes no `/b/` for a person." },
+        // The user's decision 7 of grammar-rulings (2026-12-15): a time offset names when, not whose.
+        { anchor: "stance-bars.md#who-sets-the-bar", quote: "A time offset in a `/b/` after WANT is no person: it says when, not whose, so WANT takes it, and it dates the bar as it [dates a channel](/dated-channel#counting-from-now):" },
       ],
-      accept: ["zazozon thalom blugorum grugel vowurol.", "zazozon thagom blugorum gragel vowurol.", "zazozon theyomazozon thogem vowurol."],
+      accept: [
+        "zazozon thalom blugorum grugel vowurol.",
+        "zazozon thagom blugorum gragel vowurol.",
+        "zazozon theyomazozon thogem vowurol.",
+        "zanal thalom blugorum gragel zuol garolem.",
+      ],
       reject: [
         { text: "zazozon thalom blalazun vowurol.", rejection: "intentionHost" },
         { text: "zazozon thagom blalazun vowurol.", rejection: "intentionHost" },
