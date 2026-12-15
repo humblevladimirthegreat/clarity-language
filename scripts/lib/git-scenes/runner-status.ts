@@ -272,8 +272,10 @@ const CASES = {
   backupCount: (w: StatusWorld) => {
     w.writeSamples(sample("2026-12-06T10:05:00.000Z"));
     const asked: string[] = [];
-    const s = w.status({ backupBehind: (r) => (asked.push(r), 2) });
-    return { s, asked };
+    const s = w.status({ backupBehind: (r) => (asked.push(r), { events: 52, oldest: "2026-12-06T09:00:00.000Z" }) });
+    const under = w.status({ backupBehind: () => ({ events: 49, oldest: "2026-12-06T09:00:00.000Z" }), claims: { now: new Date("2026-12-07T08:59:00.000Z") } }).backupBehind;
+    const old = w.status({ backupBehind: () => ({ events: 1, oldest: "2026-12-06T09:00:00.000Z" }), claims: { now: new Date("2026-12-07T09:00:00.000Z") } }).backupBehind;
+    return { s, asked, under, old };
   },
   fired: (w: StatusWorld) => {
     const none = w.status().stopAfterFired;
@@ -326,6 +328,12 @@ type Cases = { [K in keyof typeof CASES]: { result: ReturnType<(typeof CASES)[K]
 
 const TMP: Ignore = { path: "tmp", why: "the runner lock and the watcher's pid file hold this process's pid" };
 
+/** A snapshot's events file holding events 1 to `n`, one a day from 2026-11-01. */
+function eventsText(n: number): string {
+  const events = Array.from({ length: n }, (_, i) => ({ seq: i + 1, at: `2026-11-0${i + 1}T09:00:00.000Z`, by: "user", subject: { kind: "story", id: "s" }, command: { kind: "priority-set" } }));
+  return `${JSON.stringify(events, null, 2)}\n`;
+}
+
 export const SCENES = defineScenes("runner-status", {
   /** Each case outside a repo, on the world `setUp` makes in the emptied folder; and each status in turn on an empty world. */
   statuses: {
@@ -361,18 +369,21 @@ export const SCENES = defineScenes("runner-status", {
       return { s, calls: w.calls };
     },
   },
-  /** A repo whose store snapshots (`refs/backlog/state`) are three commits ahead of origin's (`refs/backlog/origin`). */
+  /**
+   * A repo whose store snapshot (`refs/backlog/state`) holds three events past origin's (`refs/backlog/origin`), the
+   * oldest of them older than a day.
+   */
   behind: {
-    repo: { files: { "a.md": "a\n" } },
+    repo: { files: { "events/2026-11.json": eventsText(1) } },
     ignore: [TMP],
     setup: (s) => {
       s.git("update-ref", "refs/backlog/origin", "HEAD");
-      for (const n of [1, 2, 3]) s.git("commit", "-q", "--allow-empty", "-m", `snapshot ${n}`);
+      s.commit({ "events/2026-11.json": eventsText(4) }, "snapshot");
       s.git("update-ref", "refs/backlog/state", "HEAD");
     },
     run: (c) => {
       const w = setUp(mainCheckout(c.root), c.git);
-      const s = runnerStatus(w.root, ENV, 0, { git: w.git });
+      const s = runnerStatus(w.root, ENV, 0, { git: w.git, gitInput: c.gitInput });
       forgetStore(c.root);
       return { behind: s.backupBehind, calls: w.calls };
     },

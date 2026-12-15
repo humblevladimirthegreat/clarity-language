@@ -22,7 +22,7 @@ export let lastStatus: RunnerStatus | null = null;
 
 /**
  * The **Runner** panel: the runner's own rows, `status` (running or not) first, the `load` and `units` rows from the
- * last load sample, with a `code` row in orange after them while the runner's code is stale, a `backup` row in orange while `origin` lacks snapshots of the backlog's store, a `stop` row for the settings' `stopAt` (`stopNotes`), a `reload` row naming who asked for a pending reload and why, the
+ * last load sample, with a `code` row in orange after them while the runner's code is stale, a `backup` row in orange while `origin` lacks events of the backlog's store past the backup's limits, a `stop` row for the settings' `stopAt` (`stopNotes`), a `reload` row naming who asked for a pending reload and why, the
  * doctor's lines (`doctorBlock`), the cards (local
  * slots, then each story in the cloud, then each story a session build has claimed, **Session**), then what this run merged. Each stop shows on its story's card. The settings, and the `stopAfter` mark, show in the
  * controls, not here. A parked story's card lists the park's decisions
@@ -40,8 +40,8 @@ export function renderStatus(status: RunnerStatus): void {
     ["usage", usageEntry(status.usage, status.settings)],
   ];
   if (status.staleCode !== null) rows.push(["code", el("span", "warn", status.staleCode.line)]);
-  const behind = status.backupBehind ?? 0;
-  if (behind > 0) rows.push(["backup", el("span", "warn", `origin is ${behind} ${behind === 1 ? "snapshot" : "snapshots"} behind`)]);
+  const lag = status.backupBehind;
+  if (lag !== null) rows.push(["backup", el("span", "warn", `origin lacks ${lag.events} ${lag.events === 1 ? "event" : "events"}, the oldest from ${when(lag.oldest)}`)]);
   for (const note of statusStopNotes(status, "stopAt")) rows.push(["stop", el("span", "warn", note)]);
   if (status.reload !== null) rows.push(["reload", el("span", "warn", reloadText(status.reload))]);
   if (status.lockError !== null) rows.push(["lock", el("span", "error", status.lockError)]);

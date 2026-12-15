@@ -8,6 +8,7 @@ import { replay } from "./git-replay.ts";
 import { GB, PLANNER, SCENES, SETTINGS, TWO, setUp, write } from "./git-scenes/runner-status.ts";
 import { type RunnerSettings } from "./run-queue-settings.ts";
 import { cloudLogPath } from "./run-story-record.ts";
+import { logStamp } from "./run-queue-args.ts";
 import { runnerLogPath } from "./runner-lock.ts";
 import { listLogs, readLog, runnerLine } from "./runner-status.ts";
 import { tempCheckout } from "./temp-checkout.ts";
@@ -169,20 +170,20 @@ describe("runner-status", () => {
       assert.match(lines.slice(2).join("\n"), /^load at [^\n]+$/);
     });
 
-    it("counts the snapshots origin lacks, and shows them on their own line before the load line when above 0", () => {
-      const { s, asked } = cases().backupCount.result;
+    it("gives the events origin lacks past the backup's limits, on their own line before the load line, and none under them", () => {
+      const { s, asked, under, old } = cases().backupCount.result;
       assert.deepEqual(asked, [statuses().root]);
       const lines = runnerLine(s).split("\n");
-      assert.equal(lines[1], "backlog backup: origin is 2 snapshots behind");
+      assert.equal(lines[1], `backlog backup: origin lacks 52 events, the oldest from ${logStamp(new Date("2026-12-06T09:00:00.000Z"))}`);
       assert.match(lines.slice(2).join("\n"), /^load at [^\n]+$/);
-      assert.doesNotMatch(runnerLine({ ...s, backupBehind: 0 }), /backlog backup/);
-      assert.equal(runnerLine({ ...s, backupBehind: 1 }).split("\n")[1], "backlog backup: origin is 1 snapshot behind");
+      assert.doesNotMatch(runnerLine({ ...s, backupBehind: null }), /backlog backup/);
+      assert.deepEqual([under, old], [null, { events: 1, oldest: "2026-12-06T09:00:00.000Z" }]);
     });
 
-    it("counts the snapshots origin lacks with the git it is given", () => {
+    it("reads the events origin lacks with the git it is given", () => {
       const { behind, calls } = replay(SCENES, "behind").result;
-      assert.equal(behind, 3);
-      assert.ok(calls.some((c) => c.startsWith("rev-list --count ")), calls.join("; "));
+      assert.deepEqual(behind, { events: 3, oldest: "2026-11-02T09:00:00.000Z" });
+      assert.ok(calls.some((c) => c.startsWith("ls-tree ")), calls.join("; "));
     });
 
     it("carries the lock's fired mark while the runner runs, and null for a lock without one or no runner", () => {

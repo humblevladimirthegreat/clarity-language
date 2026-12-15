@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "b2249eeea5731c72",
+  "sceneHash": "ddf6f8220d749c29",
   "scenes": {
     "statuses": {
       "tree": {
@@ -539,6 +539,58 @@
           "ok": false,
           "out": "fatal: not a git repository (or any of the parent directories): .git",
           "reason": "other",
+          "tree": "4ab382464e556ce4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "4ab382464e556ce4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "4ab382464e556ce4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "4ab382464e556ce4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
           "tree": "88b151a2961124b2"
         },
         {
@@ -788,7 +840,7 @@
       "tree": {
         "dotGit": "folder",
         "files": {
-          "a.md": "a\n"
+          "events/2026-11.json": "[\n  {\n    \"seq\": 1,\n    \"at\": \"2026-11-01T09:00:00.000Z\",\n    \"by\": \"user\",\n    \"subject\": {\n      \"kind\": \"story\",\n      \"id\": \"s\"\n    },\n    \"command\": {\n      \"kind\": \"priority-set\"\n    }\n  },\n  {\n    \"seq\": 2,\n    \"at\": \"2026-11-02T09:00:00.000Z\",\n    \"by\": \"user\",\n    \"subject\": {\n      \"kind\": \"story\",\n      \"id\": \"s\"\n    },\n    \"command\": {\n      \"kind\": \"priority-set\"\n    }\n  },\n  {\n    \"seq\": 3,\n    \"at\": \"2026-11-03T09:00:00.000Z\",\n    \"by\": \"user\",\n    \"subject\": {\n      \"kind\": \"story\",\n      \"id\": \"s\"\n    },\n    \"command\": {\n      \"kind\": \"priority-set\"\n    }\n  },\n  {\n    \"seq\": 4,\n    \"at\": \"2026-11-04T09:00:00.000Z\",\n    \"by\": \"user\",\n    \"subject\": {\n      \"kind\": \"story\",\n      \"id\": \"s\"\n    },\n    \"command\": {\n      \"kind\": \"priority-set\"\n    }\n  }\n]\n"
         }
       },
       "calls": [
@@ -802,7 +854,7 @@
           ],
           "ok": true,
           "out": "<root>/.git",
-          "tree": "eb98275884ff991c"
+          "tree": "aec86733c0df146f"
         },
         {
           "runner": "git",
@@ -814,7 +866,7 @@
           ],
           "ok": true,
           "out": "<root>/.git",
-          "tree": "eb98275884ff991c"
+          "tree": "aec86733c0df146f"
         },
         {
           "runner": "git",
@@ -826,22 +878,64 @@
             "refs/backlog/origin"
           ],
           "ok": true,
-          "out": "refs/backlog/origin 9442ec23d290a100a26c642a710f2073408d5fd4\nrefs/backlog/state 8b91c1e97dbc3a9af1495a3f76e3bb6aeaaaec83",
-          "tree": "eb98275884ff991c"
+          "out": "refs/backlog/origin 13d7485c5f997c2520e0a9aff5be347bba9913cc\nrefs/backlog/state 55462ad7d1d83869af1d8c2651274b6e1e84c820",
+          "tree": "aec86733c0df146f"
         },
         {
           "runner": "git",
           "cwd": "<root>",
           "args": [
-            "rev-list",
-            "--count",
-            "8b91c1e97dbc3a9af1495a3f76e3bb6aeaaaec83",
-            "--not",
-            "9442ec23d290a100a26c642a710f2073408d5fd4"
+            "ls-tree",
+            "-r",
+            "-z",
+            "--full-tree",
+            "13d7485c5f997c2520e0a9aff5be347bba9913cc",
+            "--",
+            "events/"
           ],
           "ok": true,
-          "out": "3",
-          "tree": "eb98275884ff991c"
+          "out": "100644 blob e60282d8eeafe3667c5e3b0babf6a43840689b71\tevents/2026-11.json\u0000",
+          "tree": "aec86733c0df146f"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "--batch"
+          ],
+          "input": "e60282d8eeafe3667c5e3b0babf6a43840689b71\n",
+          "ok": true,
+          "out": "e60282d8eeafe3667c5e3b0babf6a43840689b71 blob 197\n[\n  {\n    \"seq\": 1,\n    \"at\": \"2026-11-01T09:00:00.000Z\",\n    \"by\": \"user\",\n    \"subject\": {\n      \"kind\": \"story\",\n      \"id\": \"s\"\n    },\n    \"command\": {\n      \"kind\": \"priority-set\"\n    }\n  }\n]\n\n",
+          "tree": "aec86733c0df146f"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "-z",
+            "--full-tree",
+            "55462ad7d1d83869af1d8c2651274b6e1e84c820",
+            "--",
+            "events/"
+          ],
+          "ok": true,
+          "out": "100644 blob 3ab45acf330ad5214834abc4d7c99488ced2e215\tevents/2026-11.json\u0000",
+          "tree": "aec86733c0df146f"
+        },
+        {
+          "runner": "gitInput",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "--batch"
+          ],
+          "input": "3ab45acf330ad5214834abc4d7c99488ced2e215\n",
+          "ok": true,
+          "out": "3ab45acf330ad5214834abc4d7c99488ced2e215 blob 779\n[\n  {\n    \"seq\": 1,\n    \"at\": \"2026-11-01T09:00:00.000Z\",\n    \"by\": \"user\",\n    \"subject\": {\n      \"kind\": \"story\",\n      \"id\": \"s\"\n    },\n    \"command\": {\n      \"kind\": \"priority-set\"\n    }\n  },\n  {\n    \"seq\": 2,\n    \"at\": \"2026-11-02T09:00:00.000Z\",\n    \"by\": \"user\",\n    \"subject\": {\n      \"kind\": \"story\",\n      \"id\": \"s\"\n    },\n    \"command\": {\n      \"kind\": \"priority-set\"\n    }\n  },\n  {\n    \"seq\": 3,\n    \"at\": \"2026-11-03T09:00:00.000Z\",\n    \"by\": \"user\",\n    \"subject\": {\n      \"kind\": \"story\",\n      \"id\": \"s\"\n    },\n    \"command\": {\n      \"kind\": \"priority-set\"\n    }\n  },\n  {\n    \"seq\": 4,\n    \"at\": \"2026-11-04T09:00:00.000Z\",\n    \"by\": \"user\",\n    \"subject\": {\n      \"kind\": \"story\",\n      \"id\": \"s\"\n    },\n    \"command\": {\n      \"kind\": \"priority-set\"\n    }\n  }\n]\n\n",
+          "tree": "aec86733c0df146f"
         }
       ]
     }

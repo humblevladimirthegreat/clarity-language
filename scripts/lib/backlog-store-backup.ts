@@ -8,7 +8,7 @@ import { existsSync } from "node:fs";
 
 import { backlogRules, type Command } from "./backlog-commands.ts";
 import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
-import { commitSnapshot, dumpToFiles, fetchSnapshot, filesToDump, pushSnapshot, readSnapshot, SNAPSHOT_REF, type SnapshotGit } from "./backlog-snapshot.ts";
+import { commitEvents, commitSnapshot, dumpToFiles, fetchSnapshot, filesToDump, pushSnapshot, readSnapshot, type SnapshotEvent, SnapshotGitError, SNAPSHOT_REF, type SnapshotGit } from "./backlog-snapshot.ts";
 import { createStore, type Store } from "./backlog-store.ts";
 import { gitInput, gitRaw } from "./git-run.ts";
 
@@ -137,14 +137,40 @@ export function restoreStore(repo: string, file: string, git: SnapshotGit = REAL
 }
 
 /**
- * How many snapshot commits of `repo` `origin` lacks, as far as the clone's own refs say: the commits of the snapshot
- * ref that the snapshot last pushed to or fetched from `origin` does not hold, and all of them when none was. Uses
- * no network. Null when the clone has no snapshot, or when git cannot read the refs.
+ * How far a backup may trail before it is reported: fewer than `BACKUP_EVENTS_BEHIND` events, the oldest of them
+ * younger than `BACKUP_HOURS_BEHIND` hours. Each push to main backs the store up, and between pushes a few dozen
+ * events are normal (41 at the 99th percentile in December 2026), and so is a night with no push. The doctor holds the
+ * store to them against the clone's snapshot, and the runner's status the clone's snapshot against `origin`'s.
  */
-export function backupBehind(repo: string, git: SnapshotGit = REAL_GIT): number | null {
+export const BACKUP_EVENTS_BEHIND = 50;
+export const BACKUP_HOURS_BEHIND = 24;
+
+/** The events a backup lacks: how many, and the time of the oldest. */
+export type BackupLag = { events: number; oldest: string };
+
+/** Whether `lag` is past the limits above at `now`. */
+export function lagReported(lag: BackupLag, now: Date): boolean {
+  return lag.events >= BACKUP_EVENTS_BEHIND || now.getTime() - Date.parse(lag.oldest) >= BACKUP_HOURS_BEHIND * 3_600_000;
+}
+
+/**
+ * The events of the clone's snapshot that `origin` lacks, as far as the clone's own refs say: those past the last
+ * event of the snapshot last pushed to or fetched from `origin`, and all of them when none was. Uses no network, and
+ * reads the snapshots only when the two refs differ. Null when `origin` lacks none, when the clone has no snapshot, or
+ * when git cannot read the refs or the snapshots.
+ */
+export function backupBehind(repo: string, git: SnapshotGit = REAL_GIT): BackupLag | null {
   const refs = snapshotRefs(repo, git);
-  if (!refs.ok || !refs.state) return null;
-  const r = git.run(repo, "rev-list", "--count", refs.state, ...(refs.origin ? ["--not", refs.origin] : []));
-  const n = r.ok ? Number.parseInt(r.out, 10) : Number.NaN;
-  return Number.isNaN(n) ? null : n;
+  if (!refs.ok || !refs.state || refs.state === refs.origin) return null;
+  let lacking: SnapshotEvent[];
+  try {
+    const held = refs.origin === null ? 0 : (commitEvents(repo, refs.origin, git).at(-1)?.seq ?? 0);
+    lacking = commitEvents(repo, refs.state, git).filter((e) => e.seq > held);
+    // fallback: optional data; a snapshot git cannot read reports no lag, as a ref it cannot read does
+  } catch (e) {
+    if (!(e instanceof SnapshotGitError)) throw e;
+    return null;
+  }
+  const first = lacking[0];
+  return first === undefined ? null : { events: lacking.length, oldest: first.at };
 }

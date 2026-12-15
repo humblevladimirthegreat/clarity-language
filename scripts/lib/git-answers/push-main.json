@@ -192,20 +192,6 @@
           "ok": true,
           "out": "refs/backlog/origin 8b124b9bf660cd9c5a6723bff69e9d21b5d752fb\nrefs/backlog/state 8b124b9bf660cd9c5a6723bff69e9d21b5d752fb\n",
           "tree": "de319ffbcc4ea71c"
-        },
-        {
-          "runner": "gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "rev-list",
-            "--count",
-            "8b124b9bf660cd9c5a6723bff69e9d21b5d752fb",
-            "--not",
-            "8b124b9bf660cd9c5a6723bff69e9d21b5d752fb"
-          ],
-          "ok": true,
-          "out": "0\n",
-          "tree": "de319ffbcc4ea71c"
         }
       ]
     },

@@ -46,7 +46,7 @@ export function filled(): BacklogStore {
 }
 
 /** `filled()` with one more command. */
-function grown(): BacklogStore {
+export function grown(): BacklogStore {
   const store = filled();
   land(store, { kind: "priority-set", subject: { kind: "story", id: "walk" }, value: 3 }, "user");
   return store;
@@ -90,7 +90,7 @@ export const SCENES = defineScenes("backlog-store-backup", {
   /**
    * Backups from a clone with no snapshot: the first while the origin ref is locked, the same store again, a grown
    * store while origin is gone, a store built on nothing while origin holds the first (not a fast-forward), and a
-   * grown store while the snapshot ref is locked; how far origin is behind is counted between them, last with the
+   * grown store while the snapshot ref is locked; the events origin lacks are read between them, last with the
    * origin ref naming a commit the clone lacks.
    */
   backups: {
@@ -113,9 +113,7 @@ export const SCENES = defineScenes("backlog-store-backup", {
       const status = read("status", "--porcelain=v1", "--untracked-files=all");
       read("remote", "set-url", "origin", join(c.root, "gone"));
       const ahead = backupStore(c.root, grown(), git);
-      git.calls.length = 0;
       const behindAhead = backupBehind(c.root, git);
-      const aheadCount = git.calls.at(-1);
       read("remote", "set-url", "origin", c.origin!);
       read("update-ref", "-d", SNAPSHOT_REF);
       read("update-ref", "-d", SNAPSHOT_ORIGIN_REF);
@@ -129,7 +127,7 @@ export const SCENES = defineScenes("backlog-store-backup", {
       const unlockState = lockRef(c, SNAPSHOT_REF);
       const unmade = backupStore(c.root, grown(), git);
       unlockState();
-      return { behindNone, first, firstCalls, behindUnmarked, again, againCalls, onOrigin, behindMarked, status, ahead, behindAhead, aheadCount, diverged, behindBroken, unmade };
+      return { behindNone, first, firstCalls, behindUnmarked, again, againCalls, onOrigin, behindMarked, status, ahead, behindAhead, diverged, behindBroken, unmade };
     },
   },
   /**

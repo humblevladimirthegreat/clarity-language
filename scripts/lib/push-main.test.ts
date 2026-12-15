@@ -13,7 +13,7 @@ const PUSH = ["push", "origin", "main"];
 describe("pushMain", () => {
   it("pushes main and then the store's snapshot, so origin is not behind, and logs nothing when origin took the snapshot", () => {
     const { result: r } = replay(SCENES, "pushes");
-    assert.deepEqual({ result: r.result, calls: r.calls, lines: r.lines, behind: r.behind }, { result: null, calls: [FETCH, COUNT, PUSH], lines: [], behind: 0 });
+    assert.deepEqual({ result: r.result, calls: r.calls, lines: r.lines, behind: r.behind }, { result: null, calls: [FETCH, COUNT, PUSH], lines: [], behind: null });
     assert.equal(r.main[0], r.main[1], "origin's main is the clone's");
     assert.equal(r.snapshot[0], r.snapshot[1], "origin's snapshot is the clone's");
   });

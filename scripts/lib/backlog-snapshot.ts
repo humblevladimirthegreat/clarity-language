@@ -142,7 +142,7 @@ function eventList(path: string, text: string): SnapshotEvent[] {
 // ── Git ──
 
 /** A git command of this module that failed: the message names the command and holds git's own. */
-class SnapshotGitError extends Error {}
+export class SnapshotGitError extends Error {}
 
 /** One git command's stdout, with `input` on its stdin when given; throws a {@link SnapshotGitError} when git fails. */
 function mustGit(git: SnapshotGit, repo: string, args: string[], input?: string): string {
@@ -285,7 +285,14 @@ export function readSnapshot(repo: string, git: SnapshotGit = REAL_GIT): Map<str
  */
 export function readSnapshotEvents(repo: string, git: SnapshotGit = REAL_GIT): SnapshotEvent[] | null {
   const commit = refCommit(repo, git);
-  if (!commit) return null;
+  return commit ? commitEvents(repo, commit, git) : null;
+}
+
+/**
+ * The events of snapshot commit `commit` in `repo`, in `seq` order, read as `readSnapshotEvents` reads the ref's.
+ * Throws when git fails and on an events file that is not a list of events.
+ */
+export function commitEvents(repo: string, commit: string, git: SnapshotGit = REAL_GIT): SnapshotEvent[] {
   const events: SnapshotEvent[] = [];
   for (const [path, text] of treeFiles(repo, git, commit, EVENTS)) {
     if (!path.startsWith(EVENTS) || !path.endsWith(JSON_EXT)) throw new Error(`backlog snapshot: unexpected file ${path}`);
