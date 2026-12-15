@@ -13,7 +13,6 @@ const tables = houseTables();
 /** The sentence's clause list and the reading of its member at `i`. */
 function clauses(text: string): { list: Extract<Term, { kind: "list" }>; member: (i: number) => Reading } {
   const list = readText(text, tables)[0]?.claim.clauses;
-  assert.equal(list?.kind, "list");
   if (list?.kind !== "list") throw new Error("no clause list");
   return {
     list,
@@ -28,21 +27,13 @@ function clauses(text: string): { list: Extract<Term, { kind: "list" }>; member:
 describe("clause-sequence.md#clause-sequence: `A xun B` reads as `A xan B vul`", () => {
   it("reads `xun` as the sequence and denies the next clause's verb", () => {
     const { list, member } = clauses("zazozon vehohel xun zazozor vowurol.");
-    assert.equal(list.join?.raw, "xun");
-    assert.deepEqual(list.values, { series: "a", ending: "n" });
-    assert.equal(member(0).claim.verb?.kind, "thing");
+    assert.deepEqual([list.join?.raw, list.values, member(0).claim.verb?.kind], ["xun", { series: "a", ending: "n" }, "thing"]);
     const verb = member(1).claim.verb;
     if (verb?.kind !== "list") throw new Error("the verb after xun is not denied");
     // The denial is the clause list's `xun` read again: no join word, and a frame with no words (one place for `xun`).
-    assert.deepEqual([verb.join, verb.parts.map((p) => p.join)], [undefined, [undefined]]);
-    assert.deepEqual(verb.values, { series: "u", ending: "l" });
     assert.deepEqual(
-      verb.members.map((m) => (m.kind === "thing" ? m.head.raw : m.kind)),
-      ["vowurol"],
-    );
-    assert.deepEqual(
-      verb.frames?.map((f) => [f.key, f.values, f.words.length]),
-      [["joinSeries:u", { series: "u", ending: "l" }, 0]],
+      [verb.join, verb.parts.map((p) => p.join), verb.values, verb.members.map((m) => (m.kind === "thing" ? m.head.raw : m.kind)), verb.frames?.map((f) => [f.key, f.values, f.words.length])],
+      [undefined, [undefined], { series: "u", ending: "l" }, ["vowurol"], [["joinSeries:u", { series: "u", ending: "l" }, 0]]],
     );
   });
 
@@ -62,32 +53,32 @@ describe("clause-sequence.md#clause-sequence: `A xun B` reads as `A xan B vul`",
 
   it("leaves other clause joins as they were", () => {
     const { list, member } = clauses("zazozon vehohel xan zazozor vowurol.");
-    assert.deepEqual(list.values, { series: "a", ending: "n" });
-    assert.equal(member(1).claim.verb?.kind, "thing");
+    assert.deepEqual([list.values, member(1).claim.verb?.kind], [{ series: "a", ending: "n" }, "thing"]);
   });
 });
 
 describe("interpreter.md#equal-readings: a join word read with other values compares as the word they spell", () => {
-  const verdict = (a: string, b: string): string => sameReadings(a, b, tables).verdict;
-
-  it("matches `A xun B` against `A xan B vul`", () => {
-    assert.equal(verdict("zazozon vehohel xun zazozor vowurol.", "zazozon vehohel xan zazozor vowurol vul."), "same");
-  });
-
-  it("tells `A xun B` from `A xan B`", () => {
-    assert.equal(verdict("zazozon vehohel xun zazozor vowurol.", "zazozon vehohel xan zazozor vowurol."), "different");
-  });
-
-  it("leaves a verbless member unequal: a predicate after `xun`, a detail before `vul`", () => {
-    assert.equal(verdict("zazozon vehohel xun zalazun gonumuthal.", "zazozon vehohel xan zalazun gonumuthal vul."), "different");
+  it("matches `A xun B` against `A xan B vul` only, and leaves a verbless member unequal", () => {
+    const rows: [a: string, b: string, verdict: string][] = [
+      ["zazozon vehohel xun zazozor vowurol.", "zazozon vehohel xan zazozor vowurol vul.", "same"],
+      ["zazozon vehohel xun zazozor vowurol.", "zazozon vehohel xan zazozor vowurol.", "different"],
+      // A predicate after `xun`, a detail before `vul`.
+      ["zazozon vehohel xun zalazun gonumuthal.", "zazozon vehohel xan zalazun gonumuthal vul.", "different"],
+    ];
+    assert.deepEqual(
+      rows.map(([a, b]) => sameReadings(a, b, tables).verdict),
+      rows.map(([, , verdict]) => verdict),
+    );
   });
 });
 
 describe("sentence-linkers.md#continue-x: a sentence-initial `xan` or `xun` reads as `xevewom`", () => {
   it("links the sentence to the one before, and `xun` denies its verb as `vul` does", () => {
     const [, then] = readText("zazozon vehohel. xan zazozor vowurol.", tables);
-    assert.deepEqual(then?.links.map((l) => [l.key, l.words.map((w) => w.raw)]), [["anaphor:content", ["zazozor"]], ["unit:linker", ["xan"]]]);
-    assert.equal(then?.claim.verb?.kind, "thing");
+    assert.deepEqual(
+      [then?.links.map((l) => [l.key, l.words.map((w) => w.raw)]), then?.claim.verb?.kind],
+      [[["anaphor:content", ["zazozor"]], ["unit:linker", ["xan"]]], "thing"],
+    );
     const [, not] = readText("zazozon vehohel. xun zazozor vowurol.", tables);
     const verb = not?.claim.verb;
     if (verb?.kind !== "list") throw new Error("the clause after a sentence-initial xun is not denied");
@@ -108,34 +99,31 @@ describe("stand-in-roles.md#speech-act-verbs: a noun-letter -rn word and its con
       ["zazozon vayebel dorn vehohel.", "d", "dorn"],
     ] as const) {
       const [reading] = readText(text, tables);
-      const term = reading!.claim.roles[role];
-      assert.equal(term?.kind, "clause", text);
       const link = reading!.links.find((l) => l.kind === "standIn")!;
-      assert.equal(link.key, "lexReading:standInNamed", text);
-      assert.equal(link.words[0]!.raw, word, text);
-      assert.equal(link.to, `${reading!.id}/d`, text);
-      assert.deepEqual(reading!.unread, [], text);
+      assert.deepEqual(
+        [reading!.claim.roles[role]?.kind, link.key, link.words[0]!.raw, link.to, reading!.unread],
+        ["clause", "lexReading:standInNamed", word, `${reading!.id}/d`, []],
+        text,
+      );
     }
     // With no sentence after it, the word is a term of its own and its link points nowhere.
     const [bare] = readText("zazozon vayebel darn.", tables);
-    assert.equal(bare!.claim.roles.d?.kind, "pronoun");
-    assert.equal(bare!.links.find((l) => l.kind === "standIn")!.to, undefined);
+    assert.deepEqual([bare!.claim.roles.d?.kind, bare!.links.find((l) => l.kind === "standIn")!.to], ["pronoun", undefined]);
   });
 });
 
 describe("scope-islands.md#clause-groups: an island of clauses is a group on the right", () => {
   it("reads `A xan { B xel C }` as A and then (B or C), as a left group reads", () => {
     const { list, member } = clauses("zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.");
-    assert.equal(list.join?.raw, "xan");
-    assert.equal(member(0).claim.verb?.kind, "thing");
     const group = list.members[1];
-    assert.ok(group?.kind === "list", "the island is the list's second member, a clause list");
-    assert.equal(group.join?.raw, "xel");
-    assert.deepEqual(group.members.map((m) => m.kind), ["clause", "clause"]);
+    if (group?.kind !== "list") throw new Error("the island is not the list's second member, a clause list");
+    assert.deepEqual(
+      [list.join?.raw, member(0).claim.verb?.kind, group.join?.raw, group.members.map((m) => m.kind)],
+      ["xan", "thing", "xel", ["clause", "clause"]],
+    );
   });
   it("leaves the clauses without braces grouped on the left", () => {
     const { list } = clauses("zazozon vehohel xan zalazun vowurol xel zahelan veruvol.");
-    assert.equal(list.join?.raw, "xel");
-    assert.equal(list.members[0]?.kind, "list");
+    assert.deepEqual([list.join?.raw, list.members[0]?.kind], ["xel", "list"]);
   });
 });

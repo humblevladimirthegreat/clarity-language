@@ -26,21 +26,13 @@ function withoutRow<T>(key: string, run: () => T): T {
 }
 
 describe("reader: a missing row for a constant key throws", () => {
-  it("a hook job with no row (readHook)", () => {
-    const text = "zazozon danal aon blabewol varuyol.";
-    assert.ok(readText(text, tables).length);
-    withoutRow("hookJob:extraNoun", () => assert.throws(() => readText(text, tables), /no classification row for hookJob:extraNoun/));
-  });
-
-  it("a detail on a constant key (detailOf)", () => {
-    const text = "zanal theyomalazun thalom zuol garolem.";
-    assert.ok(readText(text, tables).length);
-    withoutRow("slot:bar", () => assert.throws(() => readText(text, tables), /no classification row for slot:bar/));
-  });
-
-  it("a link on a constant key (link)", () => {
-    const text = "zanal theyomalazun thalom zuol garolem.";
-    withoutRow("shared:scale", () => assert.throws(() => readText(text, tables), /no classification row for shared:scale/));
+  it("in a hook job (readHook), a detail (detailOf) and a link (link)", () => {
+    const rows: [text: string, key: string][] = [
+      ["zazozon danal aon blabewol varuyol.", "hookJob:extraNoun"],
+      ["zanal theyomalazun thalom zuol garolem.", "slot:bar"],
+      ["zanal theyomalazun thalom zuol garolem.", "shared:scale"],
+    ];
+    for (const [text, key] of rows) withoutRow(key, () => assert.throws(() => readText(text, tables), new RegExp(`no classification row for ${key}`)));
   });
 });
 
@@ -48,8 +40,7 @@ describe("reader: a quote's sub-parse", () => {
   const text = "zazozon v[vezohul].";
 
   it("a rejection is read as an unparsed quote", () => {
-    const readings = readText("zazozon v[qqq].", tables);
-    assert.ok(readings.some((r) => r.unread.some((u) => u.reason === "quoteParse")));
+    assert.ok(readText("zazozon v[qqq].", tables).some((r) => r.unread.some((u) => u.reason === "quoteParse")));
   });
 
   it("a bug in the sub-parse throws instead of reading as an unparsed quote", () => {

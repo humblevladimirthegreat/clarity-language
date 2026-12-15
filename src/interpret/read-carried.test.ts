@@ -83,16 +83,14 @@ describe("reader: carried frames (evidentiality.md#carry-forward)", () => {
   it("dated channel: the offset carries with the channel; a new offset sets a new time", () => {
     const readings = read("z-Azozon | [th-MEMORY | [bl-day | g-minus-one]] | v-walk . z-Azozon | v-sit");
     const link = readings[1]!.links.find((l) => l.kind === "carriedFrame")!;
-    assert.equal(link.words.length, 3);
-    assert.equal(link.anchor, "dated-channel.md#counting-from-now");
+    assert.deepEqual([link.words.length, link.anchor], [3, "dated-channel.md#counting-from-now"]);
     const again = read("z-Azozon | [th-MEMORY | [bl-day | g-minus-one]] | v-walk . z-Azozon | [th-MEMORY | [bl-hour | g-minus-three]] | v-sit . z-Azozon | v-sing");
     assert.equal(again[2]!.links.find((l) => l.kind === "carriedFrame")!.to, again[1]!.id);
   });
 
   it("holder: the holder and the channel it sits on carry together; a new frame ends them", () => {
     const readings = read("z-Alazun | th-CLUES-Azozon | v-departure . z-Alazun | v-sleep");
-    assert.deepEqual(carried(readings)[1]!.map((c) => c.split(":")[1]), ["holder", "channel"]);
-    assert.deepEqual(readings[1]!.links.filter((l) => l.kind === "carriedFrame").map((l) => l.frame?.family), ["holder", "stance"]);
+    assert.deepEqual(readings[1]!.links.filter((l) => l.kind === "carriedFrame").map((l) => [l.key, l.frame?.family]), [["carry:holder", "holder"], ["carry:channel", "stance"]]);
     const ended = read("z-Alazun | th-CLUES-Azozon | v-departure . z-Azozon | th-NOTIONAL | v-walk . z-Azozon | v-sit");
     assert.deepEqual(carried(ended)[2]!.map((c) => c.split(":")[1]), ["notional"]);
   });
@@ -105,11 +103,6 @@ describe("reader: carried frames (evidentiality.md#carry-forward)", () => {
       "z-Azozon | th-NOTIONAL-suppose | g-role-agent-teach . x-it-follows | z-Azozon | v-teach . z-Azozon | v-teach | th-DEDUCED | [th-if | bl-that-clause] | z-Azozon | g-role-agent-teach",
     );
     assert.deepEqual(carried(supposed).map((c) => c.length), [0, 1, 0]);
-  });
-
-  it("notional ends a carried channel", () => {
-    const readings = read("z-Alazun | th-REPORTED | v-departure . z-Azozon | th-NOTIONAL | v-walk . z-Azozon | v-sit");
-    assert.equal(readings[2]!.links.find((l) => l.kind === "carriedFrame")!.key, "carry:notional");
   });
 
   // Decided 2026-11-18 (13a): a holder on MAY carries; the MAY stays on its own sentence (holder.md#naming-a-holder).

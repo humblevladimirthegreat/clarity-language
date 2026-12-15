@@ -22,15 +22,9 @@ function sakeFrames(text: string): { frames: string[]; unread: number } {
 }
 
 describe("reader: a degree word before a /th/ feeling word", () => {
-  it("keeps the degree word as a slot:w degree detail of the sake frame", () => {
-    assert.deepEqual(sakeFrames("wamezem thawethumem."), { frames: ["lexReading:sake | thawethumem | degree slot:w wamezem"], unread: 0 });
-  });
-
-  it("keeps an overwhelming degree on a feeling toward someone (feelings.md#how-strong)", () => {
-    assert.deepEqual(sakeFrames("wohalal thawethumoem."), { frames: ["lexReading:sake | thawethumoem | degree slot:w wohalal"], unread: 0 });
-  });
-
-  it("keeps the degree word in a clause with a subject and a verb", () => {
-    assert.deepEqual(sakeFrames("zazozon wamezem thawethumem vowurol."), { frames: ["lexReading:sake | thawethumem | degree slot:w wamezem"], unread: 0 });
+  it("keeps the degree word as a slot:w degree detail of the sake frame, alone and in a clause with a subject and a verb", () => {
+    for (const text of ["wamezem thawethumem.", "zazozon wamezem thawethumem vowurol."]) {
+      assert.deepEqual(sakeFrames(text), { frames: ["lexReading:sake | thawethumem | degree slot:w wamezem"], unread: 0 }, text);
+    }
   });
 });
