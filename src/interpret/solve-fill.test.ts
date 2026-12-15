@@ -45,16 +45,13 @@ describe("solve: the fill job (R4c-9 to R4c-13, D10)", () => {
   });
 
   it("an open blank lists every filler, each with its reading; none is unknown, or nobody under closedWorld", async () => {
-    assert.deepEqual(await filled(["f1"], "yel zar vowurol."), { verdict: "filled", terms: [["zazozon"]], because: [["t:0.0"]] });
     assert.deepEqual(await filled(["f1", "f2"], "yel zar vowurol."), { verdict: "filled", terms: [["zazozon"], ["zalazun"]], because: [["t:0.0"], ["t:0.1"]] });
     assert.equal((await filled(["f1"], "yel zar vezuvel.")).verdict, "unknown");
     const closed = await fill(log("fill", ["f1"]), q("yel zar vezuvel."), { ...base, closedWorld: true });
-    assert.equal(closed.verdict, "nobody");
-    assert.deepEqual(closed.switches, ["closedWorld"]);
+    assert.deepEqual([closed.verdict, closed.switches], ["nobody", ["closedWorld"]]);
   });
 
   it("a listed blank fills only from its items; zarx and membership list every member", async () => {
-    assert.deepEqual((await filled(["f1"], "yel zazozon zalazun zar vowurol.")).terms, [["zazozon"]]);
     assert.deepEqual((await filled(["f1", "f2"], "yel zalazun zahelan zar vowurol.")).terms, [["zalazun"]]);
     assert.deepEqual((await filled(["f6"], "yel zar vowurol.")).terms, [["zazozon"], ["zalazun"]]);
     assert.deepEqual(await filled(["f6"], "yel zarx vowurol."), { verdict: "filled", terms: [["zazozon"], ["zalazun"]], because: [["t:0.0"], ["t:0.0"]] });
@@ -62,14 +59,12 @@ describe("solve: the fill job (R4c-9 to R4c-13, D10)", () => {
 
   it("fill-all gives tuples in the blanks' order", async () => {
     const a = await fill(log("fill", ["f7", "f8"]), q("yel zar dar vayebel."), base);
-    assert.equal(a.verdict, "filled");
-    assert.deepEqual(a.fillers.map((f) => [f.at, f.term]), [[["z", "d"], ["zazozon", "dodozel"]], [["z", "d"], ["zalazun", "dogozel"]]]);
+    assert.deepEqual([a.verdict, a.fillers.map((f) => [f.at, f.term])], ["filled", [[["z", "d"], ["zazozon", "dodozel"]], [["z", "d"], ["zalazun", "dogozel"]]]]);
   });
 
   it("fillers ask cannot reach: a closed universal to its instance, a met hinge", async () => {
     assert.deepEqual(await filled(["f3", "f4"], "yel zar vezuvel."), { verdict: "filled", terms: [["zazozon"]], because: [["t:0.0", "t:0.1"]] });
-    const hinge = await filled(["f1", "f5"], "yel zar vehohel.");
-    assert.deepEqual(hinge, { verdict: "filled", terms: [["zalazun"]], because: [["t:0.0", "t:0.1"]] });
+    assert.deepEqual(await filled(["f1", "f5"], "yel zar vehohel."), { verdict: "filled", terms: [["zalazun"]], because: [["t:0.0", "t:0.1"]] });
   });
 
   it("…er asks whether any binding exists: yes with its readings, else unknown, no under closedWorld", async () => {

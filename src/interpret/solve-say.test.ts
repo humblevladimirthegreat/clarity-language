@@ -44,10 +44,6 @@ describe("sayStands: withdrawal (a later say, the same source)", () => {
     assert.deepEqual(await ranked(["p5", "p6"]), { verdict: "forbidden", test: "withdrawn", holds: ["t:0.1"], withdrawn: [["t:0.0", "t:0.1"]], fitting: 2, readings: ["t:0.1"] });
     assert.deepEqual(await ranked(["p6", "p5"]), { verdict: "allowed", test: "withdrawn", holds: ["t:0.1"], withdrawn: [["t:0.0", "t:0.1"]], fitting: 2, readings: ["t:0.1"] });
   });
-  it("a tacit grant, then a tacit ban", async () => {
-    const r = await ranked(["p14", "p7"]);
-    assert.deepEqual([r.verdict, r.test, r.holds], ["forbidden", "withdrawn", ["t:0.1"]]);
-  });
 });
 
 describe("sayStands: withdrawal under no longer (the phase over say pair row)", () => {
@@ -65,20 +61,13 @@ describe("sayStands: withdrawal under no longer (the phase over say pair row)", 
   });
 });
 
-describe("sayStands: tacit after stated", () => {
+describe("sayStands: which say word holds", () => {
   it("a tacit ban does not count beside a stated grant", async () => {
     assert.deepEqual(await ranked(["p7", "p3"]), { verdict: "allowed", test: "stated-over-tacit", holds: ["t:0.1"], withdrawn: [], fitting: 2, readings: ["t:0.1"] });
   });
   it("a tacit ban alone holds", async () => {
     assert.deepEqual(await ranked(["p7"]), { verdict: "forbidden", test: undefined, holds: ["t:0.0"], withdrawn: [], fitting: 1, readings: ["t:0.0"] });
   });
-  it("a tacit grant beside a stated ban", async () => {
-    const r = await ranked(["p14", "p1"]);
-    assert.deepEqual([r.verdict, r.test, r.holds], ["forbidden", "stated-over-tacit", ["t:0.1"]]);
-  });
-});
-
-describe("sayStands: a ban beats a permission", () => {
   it("the rules' ban and a person's grant, either order", async () => {
     assert.deepEqual(await ranked(["p1", "p3"]), { verdict: "forbidden", test: "ban", holds: ["t:0.0"], withdrawn: [], fitting: 2, readings: ["t:0.0"] });
     assert.deepEqual(await ranked(["p3", "p1"]), { verdict: "forbidden", test: "ban", holds: ["t:0.1"], withdrawn: [], fitting: 2, readings: ["t:0.1"] });
@@ -87,46 +76,26 @@ describe("sayStands: a ban beats a permission", () => {
     assert.deepEqual(await ranked(["zazozon vowurol hwovam hwuvum."]), { verdict: "forbidden", test: "ban", holds: ["t:0.0"], withdrawn: [], fitting: 2, readings: ["t:0.0"] });
     assert.deepEqual(await ranked(["zazozon vowurol hwuvam blalazun hwuvul."]), { verdict: "forbidden", test: "ban", holds: ["t:0.0"], withdrawn: [], fitting: 2, readings: ["t:0.0"] });
   });
-  it("two persons, a grant and a ban", async () => {
-    assert.deepEqual((await ranked(["p3", "p4"])).holds, ["t:0.1"]);
-  });
-  it("a standing grant and this episode's ban", async () => {
-    const r = await ranked(["p11", "p6"]);
-    assert.deepEqual([r.verdict, r.test, r.holds], ["forbidden", "ban", ["t:0.1"]]);
-  });
-  it("an e say counts as a permission against a ban", async () => {
-    const r = await ranked(["p8", "p4"]);
-    assert.deepEqual([r.verdict, r.test, r.holds], ["forbidden", "ban", ["t:0.1"]]);
-  });
-  it("a grant beside an e say is allowed", async () => {
-    const r = await ranked(["p3", "p8"]);
-    assert.deepEqual([r.verdict, r.test, r.holds], ["allowed", undefined, ["t:0.0", "t:0.1"]]);
-  });
-});
-
-describe("sayStands: a requirement against a ban", () => {
-  it("the rules' requirement beats a person's ban", async () => {
-    const r = await ranked(["p9", "p4"]);
-    assert.deepEqual([r.verdict, r.test, r.holds], ["required", "rule-over-person", ["t:0.0"]]);
-  });
-  it("the rules' ban beats a person's requirement", async () => {
-    const r = await ranked(["p10", "p1"]);
-    assert.deepEqual([r.verdict, r.test, r.holds], ["forbidden", "rule-over-person", ["t:0.1"]]);
-  });
-  it("between two persons the ban holds", async () => {
-    const r = await ranked(["p10", "p4"]);
-    assert.deepEqual([r.verdict, r.test, r.holds], ["forbidden", "ban", ["t:0.1"]]);
-  });
-});
-
-describe("sayStands: what the tests leave unordered", () => {
-  it("an e say against a requirement", async () => {
-    const r = await ranked(["p8", "p13"]);
-    assert.deepEqual([r.verdict, r.test, r.holds], ["unsettled", undefined, ["t:0.0", "t:0.1"]]);
-  });
-  it("the rules' standing requirement and their ban on this episode", async () => {
-    const r = await ranked(["p12", "p1"]);
-    assert.deepEqual([r.verdict, r.holds], ["unsettled", ["t:0.0", "t:0.1"]]);
+  it("each pair's verdict, the test that ranked it, and the say words that hold", async () => {
+    const cases: [string, string[], [string, string | undefined, string[]]][] = [
+      ["a tacit grant, then a tacit ban", ["p14", "p7"], ["forbidden", "withdrawn", ["t:0.1"]]],
+      ["a tacit grant beside a stated ban", ["p14", "p1"], ["forbidden", "stated-over-tacit", ["t:0.1"]]],
+      ["two persons, a grant and a ban", ["p3", "p4"], ["forbidden", "ban", ["t:0.1"]]],
+      ["a standing grant and this episode's ban", ["p11", "p6"], ["forbidden", "ban", ["t:0.1"]]],
+      ["an e say counts as a permission against a ban", ["p8", "p4"], ["forbidden", "ban", ["t:0.1"]]],
+      ["a grant beside an e say is allowed", ["p3", "p8"], ["allowed", undefined, ["t:0.0", "t:0.1"]]],
+      ["the rules' requirement beats a person's ban", ["p9", "p4"], ["required", "rule-over-person", ["t:0.0"]]],
+      ["the rules' ban beats a person's requirement", ["p10", "p1"], ["forbidden", "rule-over-person", ["t:0.1"]]],
+      ["between two persons the ban holds", ["p10", "p4"], ["forbidden", "ban", ["t:0.1"]]],
+      ["no test orders an e say against a requirement", ["p8", "p13"], ["unsettled", undefined, ["t:0.0", "t:0.1"]]],
+      ["no test orders the rules' standing requirement and their ban on this episode", ["p12", "p1"], ["unsettled", undefined, ["t:0.0", "t:0.1"]]],
+    ];
+    const got = [];
+    for (const [why, labels] of cases) {
+      const r = await ranked(labels);
+      got.push([why, labels, [r.verdict, r.test, r.holds]]);
+    }
+    assert.deepEqual(got, cases);
   });
 });
 

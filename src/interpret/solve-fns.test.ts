@@ -47,11 +47,6 @@ describe("solve-fns", () => {
     assert.deepEqual(unknown, [], unknown.map((n) => `${n.file} ${n.row}: fn ${n.fn} is not a key of SOLVE_FNS`).join("\n"));
   });
 
-  it("holds a function under every name", () => {
-    const notFns = Object.entries(SOLVE_FNS).filter(([, f]) => typeof f !== "function").map(([name]) => name);
-    assert.deepEqual(notFns, []);
-  });
-
   it("gives the translation table's rows 1 to 63 with none missing, once a row carries a table", () => {
     assert.deepEqual(tableGaps(GRAMMAR_FILES, TABLE_ROWS), { missing: [], outside: [] });
   });

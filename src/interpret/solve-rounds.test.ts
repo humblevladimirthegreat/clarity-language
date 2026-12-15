@@ -58,8 +58,7 @@ describe("solve: the conditional as a claim term (R4e-1 to R4e-4, R4e-7, R4b-1)"
 
   it("R4e-1: hg1 + hg2 answer through the conditional, and each hinge claims its term", async () => {
     const a = await follows(h(["hg1", "hg2"]), q("zalazun vehohel."), base);
-    assert.equal(a.verdict, "yes");
-    assert.deepEqual(a.because, ["t:0.0", "t:0.1"]);
+    assert.deepEqual([a.verdict, a.because], ["yes", ["t:0.0", "t:0.1"]]);
     assert.match(translate(h(["hg1"]), { lexicon: tables }).program, /^used\("t:0\.0",ehohe\(z\(alazu\)\),if\(c\("t:0\.0"\),o\("t:0\.0"\)\)\) :- /m);
     for (const label of ["hg3", "hg4"]) assert.equal((await follows(h([label, "hg2"]), q("zalazun vehohel."), base)).verdict, "yes", label);
   });
@@ -234,8 +233,7 @@ describe("solve: MAY over members, denials, say words, universals and always; va
   it("R4b-24: my12, vaem vul denies each item: clashes with my13, and Azozon runs gives no", async () => {
     assert.equal((await clashes(m(["my12", "my13"]), base)).clashes.length, 1);
     const a = await follows(m(["my12"]), q("zazozon veruvol."), base);
-    assert.equal(a.verdict, "no");
-    assert.deepEqual(a.because, ["t:0.0"]);
+    assert.deepEqual([a.verdict, a.because], ["no", ["t:0.0"]]);
   });
 });
 
@@ -244,8 +242,7 @@ describe("solve: hinges on universals (R4b-16, R4b-17, R4e decision 2)", () => {
 
   it("R4b-16: bc32 + bc33, a condition that resumes the member runs per stated member, both ways", async () => {
     const a = await follows(h(["bc32", "bc33", "bc34"]), q("zazozon vezuvel."), base);
-    assert.equal(a.verdict, "yes");
-    assert.deepEqual(a.because, ["t:0.0", "t:0.1", "t:0.2"]);
+    assert.deepEqual([a.verdict, a.because], ["yes", ["t:0.0", "t:0.1", "t:0.2"]]);
     assert.equal((await follows(h(["bc32", "bc33", "bc35"]), q("zazozon guzemel."), base)).verdict, "no");
     // Not a stated member: no rule.
     assert.equal((await follows(h(["bc32", "bc34"]), q("zazozon vezuvel."), base)).verdict, "unknown");
@@ -285,12 +282,10 @@ describe("solve: MAY with hinges, holders and questions (R4b-25 to R4b-28, R4e-6
   it("R4b-26 (D5, D19): my16, only-if over MAY: a held condition gives the choice, no back rule, the only-if half plain", async () => {
     assert.equal((await follows(m(["my16"]), walks, base)).verdict, "unknown");
     const could = await couldBe(m(["my16"]), walks, base);
-    assert.equal(could.verdict, "yes");
-    assert.deepEqual(could.because, ["t:0.0", "t:0.1"]);
+    assert.deepEqual([could.verdict, could.because], ["yes", ["t:0.0", "t:0.1"]]);
     // Without the condition the walking is not even possible.
     const a = await follows(m(["my16"], ["zalazun vezuvel vul."]), walks, base);
-    assert.equal(a.verdict, "no");
-    assert.deepEqual(a.because, ["t:0.1", "t:0.2"]);
+    assert.deepEqual([a.verdict, a.because], ["no", ["t:0.1", "t:0.2"]]);
     const program = translate(m(["my16"]), { lexicon: tables }).program;
     assert.match(program, /^holds\(onlyif\(c\("t:0\.1"\),may\(o\("t:0\.1"\)\)\)\) :- on\("t:0\.1"\)\.$/m);
     assert.match(program, /^\{ holds\(owuro\(z\(azozo\)\)\) \} :- holds\(onlyif\(c\("t:0\.1"\),may\(o\("t:0\.1"\)\)\)\), fits\(c\("t:0\.1"\),P\), holds\(P\), on\("t:0\.1"\)\.$/m);
@@ -309,11 +304,9 @@ describe("solve: MAY with hinges, holders and questions (R4b-25 to R4b-28, R4e-6
   it("R4b-28 (D6): my18, a MAY question runs as couldBe whichever job is called, and names the switch", async () => {
     const may = q("yel zazozon vabuvul thomal dalazun.");
     const a = await follows(m(["my18"]), may, base);
-    assert.equal(a.verdict, "yes");
-    assert.deepEqual(a.switches, ["couldBe"]);
+    assert.deepEqual([a.verdict, a.switches], ["yes", ["couldBe"]]);
     const b = await couldBe(m(["my18"]), may, base);
-    assert.equal(b.verdict, "yes");
-    assert.deepEqual(b.switches, []);
+    assert.deepEqual([b.verdict, b.switches], ["yes", []]);
   });
 
   it("R4e-6: hg16, MAY over a hinge is row 15 on the term; beside hg8 no clash", async () => {
@@ -360,9 +353,7 @@ describe("solve: ranks and ties (R1-8, R4c-1, R4c-2 and D17, R4c decisions 1 to 
 
   it("R4c-2 (D17): r2 + r3, a closed tie clashes with a rank either way; r4 + r3, an open tie does not", async () => {
     for (const labels of [["r2", "r3"], ["r2", "r7"]]) {
-      const c = (await clashes(r(labels), base)).clashes;
-      assert.equal(c.length, 1, labels.join("+"));
-      assert.deepEqual(c[0]!.readings, ["t:0.0", "t:0.1"]);
+      assert.deepEqual((await clashes(r(labels), base)).clashes.map((x) => x.readings), [["t:0.0", "t:0.1"]], labels.join("+"));
     }
     assert.deepEqual((await clashes(r(["r4", "r3"]), base)).clashes, []);
   });
@@ -375,9 +366,7 @@ describe("solve: ranks and ties (R1-8, R4c-1, R4c-2 and D17, R4c decisions 1 to 
   });
 
   it("R4c decision 1: r3 + r7, a rank one way and the other clash", async () => {
-    const c = (await clashes(r(["r3", "r7"]), base)).clashes;
-    assert.equal(c.length, 1);
-    assert.deepEqual(c[0]!.readings, ["t:0.0", "t:0.1"]);
+    assert.deepEqual((await clashes(r(["r3", "r7"]), base)).clashes.map((x) => x.readings), [["t:0.0", "t:0.1"]]);
   });
 
   it("R4c decision 3: r9, three ranked in text order; r10, zaol from low to high", async () => {
@@ -425,9 +414,7 @@ describe("solve: ranks and ties (R1-8, R4c-1, R4c-2 and D17, R4c decisions 1 to 
 
   it("D22: r13 + r14, two places for one member clash; r13 + r15, a place and the top clash", async () => {
     for (const labels of [["r13", "r14"], ["r13", "r15"]]) {
-      const c = (await clashes(r(labels), base)).clashes;
-      assert.equal(c.length, 1, labels.join("+"));
-      assert.deepEqual(c[0]!.readings, ["t:0.0", "t:0.1"]);
+      assert.deepEqual((await clashes(r(labels), base)).clashes.map((x) => x.readings), [["t:0.0", "t:0.1"]], labels.join("+"));
     }
     assert.deepEqual((await clashes(r(["r13"], ["zahelan zol wrogel guzemel."]), base)).clashes, []);
   });
@@ -480,9 +467,7 @@ describe("solve: denials, SHARED words and channels (R4c-3 to R4c-8, D7 to D9, R
     assert.equal(await said(n(["n3"]), "yel zazozon vezuvel."), "yes");
     assert.equal(await said(n(["n5"]), "yel zalazun vudurul."), "yes");
     assert.deepEqual(translate(n(["n1"]), { lexicon: tables }).notes.map((x) => x.frame.key), ["overlay:evidential:th", "lexReading:number:th"]);
-    const c = (await clashes(n(["n1", "n4"]), base)).clashes;
-    assert.equal(c.length, 1);
-    assert.deepEqual(c[0]!.readings, ["t:0.0", "t:0.1"]);
+    assert.deepEqual((await clashes(n(["n1", "n4"]), base)).clashes.map((x) => x.readings), [["t:0.0", "t:0.1"]]);
   });
 
   it("R4c decision 6: the evidence clause claims the grounds too, with grounds(E, C), apart from cause", async () => {
