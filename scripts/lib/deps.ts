@@ -93,6 +93,8 @@ type UnitKind = "function" | "class" | "member" | "type" | "value" | "statement"
 /** One placeable piece of a file: a top-level statement, a class header, or one class member. */
 export type Unit = {
   label: string;
+  /** The file the unit is in. */
+  file: string;
   kind: UnitKind;
   /** Line of the code (after any doc comment). */
   line: number;
@@ -116,7 +118,19 @@ export type Decl = {
   member: boolean;
 };
 
-export type Ref = { from: Unit; to: Decl; line: number; typeOnly: boolean; loadTime: boolean };
+export type Ref = {
+  from: Unit;
+  to: Decl;
+  line: number;
+  typeOnly: boolean;
+  loadTime: boolean;
+  /**
+   * The reference runs the declaration's body: it is the callee of a call, `new` or tagged template, or a callback
+   * handed to a call of a function declared only in a declaration file (a library function such as `map`). A
+   * function stored in a table or handed to a function of the program's own runs only when that code calls it.
+   */
+  called: boolean;
+};
 
 export type Analysis = { sf: ts.SourceFile; units: Unit[]; refs: Ref[]; lineOf: (pos: number) => number };
 
@@ -135,7 +149,7 @@ function hasModifier(node: ts.Node, kind: ts.SyntaxKind): boolean {
 }
 
 /** True when an identifier sits where only a type can be: erased at run time. */
-function inTypePosition(node: ts.Node): boolean {
+export function inTypePosition(node: ts.Node): boolean {
   for (let p: ts.Node | undefined = node.parent; p; p = p.parent) {
     if (ts.isExpressionWithTypeArguments(p)) {
       const clause = p.parent;
@@ -180,13 +194,26 @@ function singleFileProgram(fileName: string, text: string): ts.Program {
 /** Units, declarations and resolved references of one file, read on its own (imports stay unresolved). */
 export function analyze(fileName: string, text: string): Analysis {
   const program = singleFileProgram(fileName, text);
-  const sf = program.getSourceFile(fileName)!;
-  const checker = program.getTypeChecker();
+  return analyzeSources([program.getSourceFile(fileName)!], program.getTypeChecker())[0]!;
+}
+
+/**
+ * Units, declarations and references of several files of one program, in their order. A reference to an imported
+ * name resolves, through the checker's aliases, to its declaration in whichever of `sources` declares it.
+ */
+export function analyzeSources(sources: readonly ts.SourceFile[], checker: ts.TypeChecker): Analysis[] {
+  const decls = new Map<ts.Symbol, Decl>();
+  const files = sources.map((sf) => declareUnits(sf, checker, decls));
+  for (const file of files) file.refs.push(...unitRefs(file, checker, decls));
+  return files;
+}
+
+/** One file's units, each declaration it makes added to `decls`; its refs are left empty. */
+function declareUnits(sf: ts.SourceFile, checker: ts.TypeChecker, decls: Map<ts.Symbol, Decl>): Analysis {
   const lineOf = (pos: number): number => sf.getLineAndCharacterOfPosition(pos).line + 1;
   const units: Unit[] = [];
-  const decls = new Map<ts.Symbol, Decl>();
   const unitOf = (node: ts.Node, label: string, kind: UnitKind, nodes: ts.Node[] = [node]): Unit => {
-    const unit: Unit = { label, kind, line: lineOf(node.getStart(sf)), endLine: lineOf(node.getEnd()), nodes };
+    const unit: Unit = { label, file: sf.fileName, kind, line: lineOf(node.getStart(sf)), endLine: lineOf(node.getEnd()), nodes };
     units.push(unit);
     return unit;
   };
@@ -237,22 +264,42 @@ export function analyze(fileName: string, text: string): Analysis {
     }
     unitOf(s, `(line ${lineOf(s.getStart(sf))})`, "statement");
   }
+  return { sf, units, refs: [], lineOf };
+}
+
+/** True when the identifier at `n` runs what it names: see {@link Ref.called}. */
+function calls(n: ts.Node, checker: ts.TypeChecker): boolean {
+  const expr = ts.isPropertyAccessExpression(n.parent) && n.parent.name === n ? n.parent : n;
+  const p = expr.parent;
+  if ((ts.isCallExpression(p) || ts.isNewExpression(p)) && p.expression === expr) return true;
+  if (ts.isTaggedTemplateExpression(p) && p.tag === expr) return true;
+  if (!ts.isCallExpression(p) || !p.arguments.includes(expr as ts.Expression)) return false;
+  const callee = ts.isPropertyAccessExpression(p.expression) ? p.expression.name : p.expression;
+  let sym = checker.getSymbolAtLocation(callee);
+  if (sym && sym.flags & ts.SymbolFlags.Alias) sym = checker.getAliasedSymbol(sym);
+  return !sym?.declarations?.some((d) => !d.getSourceFile().isDeclarationFile);
+}
+
+/** The references each unit of one file makes to a declaration in `decls`, through import aliases. */
+function unitRefs({ sf, units, lineOf }: Analysis, checker: ts.TypeChecker, decls: ReadonlyMap<ts.Symbol, Decl>): Ref[] {
   const refs: Ref[] = [];
   for (const unit of units) {
     const visit = (n: ts.Node): void => {
       if (ts.isIdentifier(n) || ts.isPrivateIdentifier(n)) {
         let sym = checker.getSymbolAtLocation(n);
         if (ts.isShorthandPropertyAssignment(n.parent) && n.parent.name === n) sym = checker.getShorthandAssignmentValueSymbol(n.parent);
+        if (sym && sym.flags & ts.SymbolFlags.Alias) sym = checker.getAliasedSymbol(sym);
         const to = sym ? decls.get(sym) : undefined;
         if (to && to.unit !== unit) {
-          refs.push({ from: unit, to, line: lineOf(n.getStart(sf)), typeOnly: to.typeOnly || inTypePosition(n), loadTime: runsAtLoad(n, unit) });
+          const called = calls(n, checker);
+          refs.push({ from: unit, to, line: lineOf(n.getStart(sf)), typeOnly: to.typeOnly || inTypePosition(n), loadTime: runsAtLoad(n, unit), called });
         }
       }
       ts.forEachChild(n, visit);
     };
     for (const node of unit.nodes) visit(node);
   }
-  return { sf, units, refs, lineOf };
+  return refs;
 }
 
 // ── Group edges ─────────────────────────────────────────────────────────────

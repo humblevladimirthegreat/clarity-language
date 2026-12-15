@@ -21,6 +21,7 @@
     "lint:anchors": "tsx scripts/lint-anchors.ts",
     "lint:meta-docs": "tsx scripts/lint-meta-docs.ts",
     "lint:unused-results": "tsx scripts/lint-unused-results.ts",
+    "lint:load-order": "tsx scripts/lint-load-order.ts",
     "lint:fallbacks": "tsx scripts/lint-fallbacks.ts",
     "lint:test-hooks": "tsx scripts/lint-test-hooks.ts",
     "lint:test-children": "tsx scripts/lint-test-children.ts",

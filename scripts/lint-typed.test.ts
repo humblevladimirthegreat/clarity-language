@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 
 import { splitParts } from "./lib/build-jobs.ts";
-import { FALLBACKS_LABEL, typedLints, UNUSED_RESULTS_LABEL } from "./lint-typed.ts";
+import { FALLBACKS_LABEL, LOAD_ORDER_LABEL, typedLints, UNUSED_RESULTS_LABEL } from "./lint-typed.ts";
 
 const made: string[] = [];
 after(() => {
@@ -36,7 +36,7 @@ function project(files: Record<string, string>): string {
 /** The build's view of the job: each lint's label, exit code and output. */
 function asBuilt(root: string): { label: string; code: number; out: string }[] {
   const { lines, code } = typedLints(root, ["tsconfig.json"], ["scripts"]);
-  return splitParts(lines.join("\n"), [FALLBACKS_LABEL, UNUSED_RESULTS_LABEL], code);
+  return splitParts(lines.join("\n"), [FALLBACKS_LABEL, UNUSED_RESULTS_LABEL, LOAD_ORDER_LABEL], code);
 }
 
 describe("lint-typed", () => {
