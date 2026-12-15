@@ -6,15 +6,17 @@ import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { QueueRun } from "../../run-queue.ts";
+import { STORE_VERSION } from "../backlog-store.ts";
 import { mainCheckout } from "../checkouts.ts";
 import { defineScenes, type Ignore, type SceneSetup } from "../git-scene.ts";
+import { STORE_VERSION_FILE } from "../run-queue-reload.ts";
 import { world, writeWorldFiles } from "../run-queue-world.ts";
 
 /** What the origin's `pre-receive` hook prints when it refuses a push. */
 export const REFUSAL = "origin is read-only";
 
-/** Main's files: what git ignores (the world's run worktrees and the runner's `tmp/`). */
-const BASE = { files: { ".gitignore": "wt/\ntmp/\n" } };
+/** Main's files: what git ignores (the world's run worktrees and the runner's `tmp/`), and the store version this runner loaded. */
+const BASE = { files: { ".gitignore": "wt/\ntmp/\n", [STORE_VERSION_FILE]: `{ "version": ${STORE_VERSION} }\n` } };
 
 const IGNORE: Ignore[] = [
   { path: "tmp", why: "the runner's own files: its lock, logs and run records" },

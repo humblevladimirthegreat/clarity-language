@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 import type { MainCheckout } from "./checkouts.ts";
@@ -9,6 +8,7 @@ import { type Backlog, loadBacklog, type Story, type StoryState, STORY_STATUSES 
 import { storyFileText, type StoryFile } from "./backlog-files.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
+import { gitCalls, mockGit } from "./git-mock.ts";
 import { seedCloud, seedDump, seedRoot, seedState } from "./backlog-store-seed.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, phaseName, storyId } from "./plan-paths.ts";
 import { type BacklogStoryView, backlogView, statusLines } from "./run-queue-status.ts";
@@ -67,26 +67,6 @@ function load(): Backlog {
   const backlog = loadBacklog(root, new Date());
   backlog.today = "2026-12-05";
   return backlog;
-}
-
-/**
- * Runs `body` with a `git` that writes down what it was asked and prints nothing, alone on the PATH, and gives the
- * list: one line for each git `body` started, whatever module started it.
- */
-function gitsRun(body: () => void): string[] {
-  const bin = mkdtempSync(join(tmpdir(), "run-queue-status-bin-"));
-  const calls = join(bin, "calls");
-  writeFileSync(calls, "");
-  writeFileSync(join(bin, "git"), `#!/bin/sh\necho "$@" >> "${calls}"\n`, { mode: 0o755 });
-  const path = process.env["PATH"];
-  process.env["PATH"] = bin;
-  try {
-    body();
-    return readFileSync(calls, "utf8").split("\n").filter(Boolean);
-  } finally {
-    process.env["PATH"] = path;
-    rmSync(bin, { recursive: true, force: true });
-  }
 }
 
 /** An epic at p2 with a story that spent some points and a story after it, and a lone story at p1. */
@@ -244,11 +224,10 @@ describe("run-queue status", () => {
     const at = (id: string, created: string | null) => ({ ...(seeded.stories[id] as object), created });
     seedDump(root, { stories: { m: at("m", null), n: at("n", "2026-03-01T00:00:00.000Z"), o: at("o", "2026-02-01T00:00:00.000Z"), q: at("q", "2026-03-01T00:00:00.000Z") } });
     const backlog = load();
-    let names: string[] = [];
     // The view's own order reads `created` alone; its `next` lines ask git for the age of the one item with none.
-    const gits = gitsRun(() => (names = backlogView(backlog, noLedger()).items.map((i) => i.name)));
-    assert.deepEqual(names, ["o", "n", "q", "m"]);
-    assert.deepEqual(gits, ["log --format=%ct -- docs/backlog/stories/m.md"]);
+    const git = mockGit({ "log --format=%ct -- docs/backlog/stories/m.md": "1767225600\n" });
+    assert.deepEqual(backlogView(backlog, noLedger(), git).items.map((i) => i.name), ["o", "n", "q", "m"]);
+    assert.deepEqual(gitCalls(git), ["log --format=%ct -- docs/backlog/stories/m.md"]);
   });
 
   it("throws the store's error, naming the record, when a record does not parse", () => {

@@ -866,11 +866,11 @@ describe("run-queue and the optimize launcher", () => {
     writeFileSync(ledger, ["# Optimization ledger", "", "## Opportunities", "", opportunity("slow-reads", "open"), opportunity("old-cause", "done"), "## Entries", ""].join("\n"));
     const w = world(["alpha"]);
     addLone(w, "later", null);
-    const lines = statusLines(loadBacklog(w.root, new Date()), ledger);
+    const lines = statusLines(loadBacklog(w.root, w.deps.now()), ledger);
     assert.deepEqual(lines.slice(0, 3), ["epic alpha-epic.md (p1): 1 open", "  alpha: todo; ready", "story later (no priority): not ready yet"]);
     assert.ok(!lines.some((l) => /^(settings:|owner\b)/.test(l)), "the settings are main's to print, after these lines");
     assert.match(lines.at(-1)!, /^ {2}slow-reads: 2% per run; fix size: small; notified: none$/);
-    assert.deepEqual(statusLines(loadBacklog(w.root, new Date()), join(dir, "missing.md")).at(-1), "opportunities: none");
+    assert.deepEqual(statusLines(loadBacklog(w.root, w.deps.now()), join(dir, "missing.md")).at(-1), "opportunities: none");
   });
 });
 
@@ -997,7 +997,7 @@ describe("run-queue commands", () => {
     const store = seedRoot(w.root, [storyOf("alpha"), storyOf("beta")]);
     try {
       const tr = new QueueRun(w.deps, { resume: false, single: "alpha" });
-      assert.equal(tr.mode.pick(tr, loadBacklog(w.root, new Date())), "alpha");
+      assert.equal(tr.mode.pick(tr, loadBacklog(w.root, w.deps.now())), "alpha");
       tr.copyLine("one");
       tr.copyLine("two");
       const record = tr.apply({ kind: "taken-up", id: "alpha", at: AT });

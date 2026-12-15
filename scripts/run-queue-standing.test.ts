@@ -104,7 +104,7 @@ describe("run-queue standing epics", () => {
   it("--status shows a standing epic with its refill state", () => {
     const w = world([], { phases: 1 });
     putStanding(w.root);
-    const epicLine = () => statusLines(loadBacklog(w.root, new Date()), join(w.root, "missing.md")).find((l) => l.startsWith("epic opt.md"));
+    const epicLine = () => statusLines(loadBacklog(w.root, w.deps.now()), join(w.root, "missing.md")).find((l) => l.startsWith("epic opt.md"));
     assert.equal(epicLine(), `epic opt.md (p1, standing): 0 open, open refill ${REFILL_STORY.id}`);
     for (const id of ["opt-a", "opt-b"]) putStory(w.root, written(id, "review"));
     assert.equal(epicLine(), `epic opt.md (p1, standing): 2 open, open refill ${REFILL_STORY.id}`);

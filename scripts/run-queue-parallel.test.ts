@@ -650,9 +650,9 @@ describe("run-queue parallel slots", () => {
     const w = world(["one"]);
     putStory(w.root, storyOf("one", { status: "planned" }), { phases: ["1"], phase: "1" });
     seedSessionBuild(w.root, "one");
-    assert.equal(new QueueRun(w.deps, { resume: false }).pickNext(loadBacklog(w.root, new Date())), null);
+    assert.equal(new QueueRun(w.deps, { resume: false }).pickNext(loadBacklog(w.root, w.deps.now())), null);
     sendCommand(w.root, { kind: "session-ended", id: storyId("one") }, "session");
-    assert.equal(new QueueRun(w.deps, { resume: false }).pickNext(loadBacklog(w.root, new Date())), "one");
+    assert.equal(new QueueRun(w.deps, { resume: false }).pickNext(loadBacklog(w.root, w.deps.now())), "one");
   });
 
   it("adds no event to a story in the cloud that stopped on its branch, with --resume too", async () => {
@@ -675,9 +675,9 @@ describe("run-queue parallel slots", () => {
   it("never takes up a held cloud story, past todo or not", () => {
     const w = world(["alpha"]);
     toHeldCloud(w, "alpha", ["beta"]);
-    assert.equal(new QueueRun(w.deps, { resume: false }).pickNext(loadBacklog(w.root, new Date())), null);
+    assert.equal(new QueueRun(w.deps, { resume: false }).pickNext(loadBacklog(w.root, w.deps.now())), null);
     putStory(w.root, storyOf("alpha", { status: "planned" }), { phases: ["1"], phase: "1" });
-    assert.equal(new QueueRun(w.deps, { resume: true }).pickNext(loadBacklog(w.root, new Date())), null);
+    assert.equal(new QueueRun(w.deps, { resume: true }).pickNext(loadBacklog(w.root, w.deps.now())), null);
   });
 
   it("with --resume, resumes a parked blocker a held cloud story waits for, once its decision is answered", () => {
@@ -686,17 +686,17 @@ describe("run-queue parallel slots", () => {
     sendCommand(w.root, { kind: "parked", subject: { kind: "story", id: "alpha" }, park }, "runner");
     sendCommand(w.root, { kind: "decision-answered", subject: { kind: "story", id: "alpha" }, n: 1, text: "settled", accepted: true, at: "2026-12-07T01:00:00.000Z" }, "user");
     toHeldCloud(w, "beta", ["alpha"]);
-    assert.equal(new QueueRun(w.deps, { resume: true }).pickNext(loadBacklog(w.root, new Date())), "alpha");
+    assert.equal(new QueueRun(w.deps, { resume: true }).pickNext(loadBacklog(w.root, w.deps.now())), "alpha");
     // Not a story beside it that the record does not wait for.
     putStory(w.root, storyOf("alpha", { status: "done" }));
-    assert.equal(new QueueRun(w.deps, { resume: true }).pickNext(loadBacklog(w.root, new Date())), null);
+    assert.equal(new QueueRun(w.deps, { resume: true }).pickNext(loadBacklog(w.root, w.deps.now())), null);
   });
 
   it("carries on an unparked blocker a held cloud story waits for", () => {
     const w = heldEpicWorld();
     putStory(w.root, storyOf("alpha", { status: "planned" }), { phases: ["1"], phase: "1" });
     toHeldCloud(w, "beta", ["alpha"]);
-    assert.equal(new QueueRun(w.deps, { resume: false }).pickNext(loadBacklog(w.root, new Date())), "alpha");
+    assert.equal(new QueueRun(w.deps, { resume: false }).pickNext(loadBacklog(w.root, w.deps.now())), "alpha");
   });
 
   it("ends with 0 when only a held cloud story and the stories it holds back are open", async () => {
@@ -720,7 +720,7 @@ describe("run-queue parallel slots", () => {
     const q = new QueueRun(w.deps, { resume: true });
     const taken: string[] = [];
     // Each story picked takes a slot that never ends, as `fill` would start it.
-    for (let s = q.pickNext(loadBacklog(w.root, new Date())); s && taken.length < 5; s = q.pickNext(loadBacklog(w.root, new Date()))) {
+    for (let s = q.pickNext(loadBacklog(w.root, w.deps.now())); s && taken.length < 5; s = q.pickNext(loadBacklog(w.root, w.deps.now()))) {
       taken.push(s);
       q.busy.push({ id: s, seq: taken.length, done: new Promise(() => {}) });
     }
