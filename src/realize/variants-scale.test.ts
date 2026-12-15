@@ -21,17 +21,15 @@ function realized(text: string): string[] {
 }
 
 describe("variant scale words", () => {
-  it("writes the count-marker scale word by its scale (comparative-arity.md#amount-scale)", () => {
-    assert.deepEqual(realized("zogozelx zodozelx zol gral vuzuvem."), ["zogozelx zodozelx zol gral vuzuvem."]);
-  });
-  it("writes a scale word with another marker as the number of its own kind, never as gral", () => {
-    const cases: [string, string][] = [
-      ["zedudal hwuval zol grol.", "zedudal hwuval zol grol."],
-      ["zedudal hwuval zol grul.", "zedudal hwuval zol grul."],
+  it("writes the count-marker scale word by its scale (comparative-arity.md#amount-scale), and one with another marker as the number of its own kind, never as gral", () => {
+    const cases: [string, string?][] = [
+      ["zogozelx zodozelx zol gral vuzuvem."],
+      ["zedudal hwuval zol grol."],
+      ["zedudal hwuval zol grul."],
       ["zedudal hwuval zol grel.", "zedudal hwuval zol g_."],
-      ["zedudal thudatham zuol gruol vuzuvem.", "zedudal thudatham zuol gruol vuzuvem."],
-      ["zazozon zalazun zoel grol vavurol.", "zazozon zalazun zoel grol vavurol."],
+      ["zedudal thudatham zuol gruol vuzuvem."],
+      ["zazozon zalazun zoel grol vavurol."],
     ];
-    for (const [text, out] of cases) assert.deepEqual(realized(text), [out], text);
+    for (const [text, out = text] of cases) assert.deepEqual(realized(text), [out], text);
   });
 });

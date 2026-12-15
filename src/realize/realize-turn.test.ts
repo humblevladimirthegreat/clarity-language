@@ -15,10 +15,8 @@ function realized(text: string): string[] {
 }
 
 describe("realizeTurn", () => {
-  it("spells a resume after the turn's earlier lines (resume-sense.md)", () => {
+  it("spells a resume after the turn's earlier lines (resume-sense.md), and a call that resumes a house name after the call it resumes (glosses.md#house-cast)", () => {
     assert.deepEqual(realized("zazozon varowem. zalazun hazozor vemowul."), ["zazozon varowem.", "zalazun hazozor vemowul."]);
-  });
-  it("spells a call that resumes a house name after the call it resumes (glosses.md#house-cast)", () => {
     assert.deepEqual(realized("yazozon. yazozor."), ["yazozon.", "yazozor."]);
   });
 });

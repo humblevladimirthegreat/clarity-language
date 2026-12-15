@@ -39,40 +39,27 @@ function realized(text: string): { out: string[]; kinds: Set<string> } {
 
 describe("realizer: the pronoun term entry", () => {
   it("is the term table's realizer for each of its kinds", () => {
-    assert.ok(PRONOUN_TERMS.keys.length);
-    for (const kind of PRONOUN_TERMS.keys) assert.equal(termRealizers()[kind], PRONOUN_TERMS.value, kind);
+    assert.deepEqual(PRONOUN_TERMS.keys, ["pronoun"]);
+    assert.equal(termRealizers()["pronoun"], PRONOUN_TERMS.value);
   });
 
   it("spells a pronoun term in a role as it reads, through this entry", () => {
     for (const text of ["zodozel vowurol. zodozer vehohel.","zazozon vowurol. zazozor vehohel."]) {
       const { out, kinds } = realized(text);
       assert.equal(out.join(" "), text, text);
-      assert.ok(PRONOUN_TERMS.keys.some((kind) => kinds.has(kind)), text);
+      assert.ok(kinds.has("pronoun"), text);
     }
   });
 
-  it("writes a house name's resume with no antecedent by the name (glosses.md#house-cast)", () => {
-    for (const text of ["zazozor vehohel.", "zazozorx vehohel."]) assert.deepEqual(realized(text).out, [text], text);
-  });
-
-  it("writes a role pointer back to a cite as the pointer (spans-as-words.md#span-noun)", () => {
-    const [cite, view] = project(readTurn("zalazun d[azozon] vezuyol. zahelan dwuder varuyol.", tables), tables);
-    const before = realize(cite!, tables);
-    assert.ok("ageben" in before);
-    const out = realize(view!, tables, { context: [before] });
-    assert.ok("ageben" in out && out.ageben === "zahelan dwuder varuyol.", JSON.stringify(out));
-  });
-
-  it("writes a new one on -l after a literal span as the pointer (spans-as-words.md#span-noun)", () => {
-    const [cite, view] = project(readTurn("zazozon d<kimchi> vayebel. zalazun dwudel vayebel.", tables), tables);
-    const before = realize(cite!, tables);
-    assert.ok("ageben" in before && before.ageben === "zazozon d<kimchi> vayebel.", JSON.stringify(before));
-    const out = realize(view!, tables, { context: [before] });
-    assert.ok("ageben" in out && out.ageben === "zalazun dwudel vayebel.", JSON.stringify(out));
-  });
-
-  it("writes a role pointer as the pointer, with its reach (role-parts.md#reach) and an unsaid part (pronouns.md#whoever-it-was)", () => {
+  it("writes each pointer as it reads, each line after the lines realized before it", () => {
     for (const text of [
+      // A house name's resume with no antecedent, by the name (glosses.md#house-cast).
+      "zazozor vehohel.",
+      "zazozorx vehohel.",
+      // A role pointer back to a cite, and a new one on -l after a literal span, as the pointer (spans-as-words.md#span-noun).
+      "zalazun d[azozon] vezuyol. zahelan dwuder varuyol.",
+      "zazozon d<kimchi> vayebel. zalazun dwudel vayebel.",
+      // A role pointer as the pointer, with its reach (role-parts.md#reach) and an unsaid part (pronouns.md#whoever-it-was).
       "zazozon vowurol. zwozer vehohel.",
       "zazozon vowurol. zwuzer vehohel.",
       "zazozon vowurol. zahelan dwozem vayebel.",

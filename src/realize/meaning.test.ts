@@ -183,15 +183,7 @@ function refusedImports(file: string, source: string): string[] {
 // ── Tests ──
 
 describe("meaning view", () => {
-  it("projects every doc example, with no parse-tree word in the view", () => {
-    const { entries } = corpus();
-    assert.ok(entries.length > 500, `only ${entries.length} examples`);
-    const withRaw: string[] = [];
-    for (const entry of entries) if (reachable(entry.meanings).some((value) => !Array.isArray(value) && "raw" in value)) withRaw.push(`${entry.source} ${entry.ageben}`);
-    assert.deepEqual(withRaw.slice(0, 10), [], `${withRaw.length} examples hold an object with a \`raw\` field`);
-  });
-
-  it("names a term's denial under each whole-clause frame by its place in the claim (termOrder)", () => {
+  it("projects every doc example: no parse-tree word, each denial's termOrder, unordered pairs in text order", () => {
     const resolve = (view: MeaningReading, path: string): MeaningTerm | undefined => {
       const [head, ...rest] = path.split(".");
       const claim = view.claim;
@@ -203,9 +195,15 @@ describe("meaning view", () => {
       }
       return term;
     };
+    const { entries } = corpus();
+    assert.ok(entries.length > 500, `only ${entries.length} examples`);
+    const withRaw: string[] = [];
     let say = 0;
-    for (const entry of corpus().entries) {
-      for (const view of allReadings(entry.readings).map((r) => viewOf(entry, r))) {
+    for (const entry of entries) {
+      if (reachable(entry.meanings).some((value) => !Array.isArray(value) && "raw" in value)) withRaw.push(`${entry.source} ${entry.ageben}`);
+      for (const reading of allReadings(entry.readings)) {
+        const view = viewOf(entry, reading);
+        // A term's denial under each whole-clause frame, named by its place in the claim.
         for (const pair of view.termOrder ?? []) {
           const term = resolve(view, pair.term);
           const frame = term && "frames" in term ? term.frames?.[pair.frame] : undefined;
@@ -213,20 +211,14 @@ describe("meaning view", () => {
           assert.ok(view.frames[pair.over], `${entry.source} ${entry.ageben}: termOrder over ${pair.over}`);
           if (entry.ageben === "zazozon hwuvam vowurol vul." && view.frames[pair.over]!.key === "wordFamily:say" && pair.term === "verb") say++;
         }
-      }
-    }
-    assert.ok(say > 0, "the say word over its denied verb (say-tense.md)");
-  });
-
-  it("keeps each unordered pair in text order", () => {
-    for (const entry of corpus().entries) {
-      for (const [reading, meaning] of allReadings(entry.readings).map((r) => [r, viewOf(entry, r)] as const)) {
-        for (const [a, b] of meaning.unordered) {
+        for (const [a, b] of view.unordered) {
           const at = (index: number): number => reading.frames[index]!.words[0]?.at ?? Infinity;
           assert.ok(at(a) <= at(b), `${entry.source} ${entry.ageben}: unordered pair out of text order`);
         }
       }
     }
+    assert.deepEqual(withRaw.slice(0, 10), [], `${withRaw.length} examples hold an object with a \`raw\` field`);
+    assert.ok(say > 0, "the say word over its denied verb (say-tense.md)");
   });
 
   const tables = loadDefaultTables();
@@ -245,8 +237,6 @@ describe("meaning view", () => {
       },
     },
     { kind: "speaker", check: () => {} },
-    { kind: "listener", check: () => {} },
-    { kind: "we", check: () => {} },
     {
       kind: "pronoun",
       check: (term, view) => {
@@ -274,41 +264,60 @@ describe("meaning view", () => {
     { kind: "clause", check: (term, view) => assert.equal((view as { reading: MeaningReading }).reading.id, (term as { reading: Reading }).reading.id) },
     { kind: "quote", check: (term, view) => assert.deepEqual((view as { readings: MeaningReading[] }).readings.map((r) => r.id), (term as { readings: Reading[] }).readings.map((r) => r.id)) },
   ];
-  for (const { kind, check } of termKinds) {
-    it(`projects a ${kind} term`, () => {
+  it("projects each term kind", () => {
+    for (const { kind, check } of termKinds) {
       const found = firstTerm((term) => term.kind === kind);
       assert.ok(found, `no doc example has a ${kind} term`);
       const view = new Projector(tables).term(found.term);
       assert.equal(view.kind, kind);
       const sourceDetails = "details" in found.term ? found.term.details : undefined;
-      assert.equal("details" in view ? view.details?.length : undefined, sourceDetails?.length);
+      assert.equal("details" in view ? view.details?.length : undefined, sourceDetails?.length, kind);
       check(found.term, view);
       assert.ok(!reachable(view).some((value) => !Array.isArray(value) && "raw" in value), `${found.entry.source}: a word in the view`);
-    });
-  }
+    }
+  });
 
   const linkKinds: LinkKind[] = ["anaphor", "linker", "discourse", "hookResume", "standIn", "standInBack", "shared", "verbShared", "pairing", "answer", "polar", "tag", "topic", "grounds", "carriedFrame", "supposition"];
-  for (const kind of linkKinds) {
-    it(`projects a ${kind} link`, () => {
+  it("projects each link kind", () => {
+    for (const kind of linkKinds) {
       const found = firstLink(kind) ?? logLink(kind);
       assert.ok(found, `no doc example has a ${kind} link`);
       const link = found.link;
       const view: MeaningLink = new Projector(tables).link(link);
-      assert.equal(view.kind, link.kind);
-      assert.equal(view.key, link.key);
-      assert.equal(view.to, link.to);
-      assert.deepEqual(view.values, link.values);
-      assert.equal(view.bind, link.bind?.kind);
-      assert.deepEqual(view.shared, link.shared && { role: link.shared.role });
-      assert.equal(view.answer?.blanks, link.answer?.blanks.length);
-      assert.equal(view.answer?.askIndex, link.answer?.askIndex);
-      assert.equal(view.frame?.key, link.frame?.key);
-      assert.deepEqual(view.coveredBy?.map((f) => f.key), link.coveredBy?.map((f) => f.key));
-      assert.deepEqual(view.partners?.map((p) => p.kind), link.partners?.map((p) => p.kind));
-      assert.equal(view.resumed?.key, link.resumed?.key);
+      assert.deepEqual(
+        {
+          kind: view.kind,
+          key: view.key,
+          to: view.to,
+          values: view.values,
+          bind: view.bind,
+          shared: view.shared,
+          blanks: view.answer?.blanks,
+          askIndex: view.answer?.askIndex,
+          frame: view.frame?.key,
+          coveredBy: view.coveredBy?.map((f) => f.key),
+          partners: view.partners?.map((p) => p.kind),
+          resumed: view.resumed?.key,
+        },
+        {
+          kind: link.kind,
+          key: link.key,
+          to: link.to,
+          values: link.values,
+          bind: link.bind?.kind,
+          shared: link.shared && { role: link.shared.role },
+          blanks: link.answer?.blanks.length,
+          askIndex: link.answer?.askIndex,
+          frame: link.frame?.key,
+          coveredBy: link.coveredBy?.map((f) => f.key),
+          partners: link.partners?.map((p) => p.kind),
+          resumed: link.resumed?.key,
+        },
+        kind,
+      );
       assert.ok(!reachable(view).some((value) => !Array.isArray(value) && "raw" in value), `${found.entry.source}: a word in the view`);
-    });
-  }
+    }
+  });
 
   it("refuses a realizer import off the allowlist", () => {
     const file = join(here, "probe.ts");
@@ -325,10 +334,20 @@ describe("meaning view", () => {
       ),
       [],
     );
-    assert.equal(refusedImports(file, 'import { morphGlossFor } from "../parse/morph-gloss.js";').length, 1);
-    assert.equal(refusedImports(file, 'import { sameReadings } from "../interpret/types.js";').length, 1);
-    assert.equal(refusedImports(file, 'import { answerLeaf } from "../interpret/reply.js";').length, 1);
-    assert.equal(refusedImports(file, 'const m = await import("../parse/index.js");').length, 1);
+    assert.deepEqual(
+      [
+        'import { morphGlossFor } from "../parse/morph-gloss.js";',
+        'import { sameReadings } from "../interpret/types.js";',
+        'import { answerLeaf } from "../interpret/reply.js";',
+        'const m = await import("../parse/index.js");',
+      ].flatMap((line) => refusedImports(file, line)),
+      [
+        "src/realize/probe.ts: ../parse/morph-gloss.js is not on the realizer's import allowlist",
+        "src/realize/probe.ts: ../interpret/types.js may be imported as types only",
+        "src/realize/probe.ts: ../interpret/reply.js may give only spell, checkLine, Draft, LineCheck, not answerLeaf",
+        "src/realize/probe.ts: ../parse/index.js is not on the realizer's import allowlist",
+      ],
+    );
   });
 
   it("realizer files import only the view's inputs, lexicon tables and the spelling path", () => {

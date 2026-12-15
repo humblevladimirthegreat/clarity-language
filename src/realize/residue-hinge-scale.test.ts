@@ -28,13 +28,9 @@ describe("residue: hinges, handed-on binders, scale words, stance numbers", () =
     assert.equal(isHinge(hinge("if")), true);
     assert.equal(hingeGloss(hinge("if"), tables), "th-if");
   });
-  it("writes a universal's binder once, in the clause-join member that holds its list", () => {
-    assert.deepEqual(realized("zual gwozeduyol veduyol xam zazozon gwozeduyol."), ["zual gwozeduyol veduyol xam zazozon gwozeduyol."]);
-  });
-  it("writes the difference a scale word hosts as the bl- word right after it", () => {
-    assert.deepEqual(realized("zogozelx zodozelx zol gral blragel vuzuvem."), ["zogozelx zodozelx zol gral blragel vuzuvem."]);
-  });
-  it("writes a zero likelihood as a count", () => {
-    assert.deepEqual(realized("zodozel thramol vowurol."), ["zodozel thramol vowurol."]);
+  it("writes a universal's binder once in the member that holds its list, a scale word's difference right after it, and a zero likelihood as a count", () => {
+    for (const text of ["zual gwozeduyol veduyol xam zazozon gwozeduyol.", "zogozelx zodozelx zol gral blragel vuzuvem.", "zodozel thramol vowurol."]) {
+      assert.deepEqual(realized(text), [text], text);
+    }
   });
 });

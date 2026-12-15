@@ -39,7 +39,7 @@ function realized(text: string): { out: string[]; kinds: Set<string> } {
 
 describe("realizer: the discourse special term entry", () => {
   it("is the term table's realizer for each of its kinds", () => {
-    assert.ok(SPECIAL_TERMS.keys.length);
+    assert.deepEqual(SPECIAL_TERMS.keys, ["speaker", "listener", "we"]);
     for (const kind of SPECIAL_TERMS.keys) assert.equal(termRealizers()[kind], SPECIAL_TERMS.value, kind);
   });
 

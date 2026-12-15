@@ -21,21 +21,24 @@ function realized(text: string): string[] {
   });
 }
 
-const same = (text: string): void => assert.deepEqual(realized(text), [text], text);
-
-describe("realizer: a loan verb (spans.md#pos)", () => {
-  it("writes the verb as its span on /v/", () => same("zalazun dazozon v<google>."));
-});
-
-describe("realizer: a hosting predicate in a noun's package (longer-chains.md#complex-chaining)", () => {
-  it("writes the identity overlay among the noun's adjectives", () => same("zagayul guzemel gorel blazozon."));
-  it("packages a bare noun's relation predicate before another word", () => same("zalazun gewem bladozal hwuzel."));
-});
-
-describe("realizer: thing predicates", () => {
-  it("writes a join relation as the predicate (join-relations.md#join-relations)", () => same("zugedal gan bluwedal."));
-  it("writes a join relation after its noun", () => same("zugedal gan bluwedal vowurol."));
-  it("writes a join relation with no /b/ word, its extra thing unstated", () => same("zugedal gan."));
-  it("writes an adverb join relation with no /b/ word", () => same("zazozon han vowurol."));
-  it("writes a name's later part on /g/ (proper-names.md#multipart-names)", () => same("zaloln golowon."));
+describe("realizer: a loan verb, a hosting predicate in a noun's package, thing predicates", () => {
+  it("writes each text as itself", () => {
+    for (const text of [
+      // A loan verb as its span on /v/ (spans.md#pos).
+      "zalazun dazozon v<google>.",
+      // A hosting predicate in a noun's package (longer-chains.md#complex-chaining): the identity overlay among the
+      // noun's adjectives, and a bare noun's relation predicate before another word.
+      "zagayul guzemel gorel blazozon.",
+      "zalazun gewem bladozal hwuzel.",
+      // A join relation as the predicate (join-relations.md#join-relations), after its noun, with no /b/ word, and as an adverb.
+      "zugedal gan bluwedal.",
+      "zugedal gan bluwedal vowurol.",
+      "zugedal gan.",
+      "zazozon han vowurol.",
+      // A name's later part on /g/ (proper-names.md#multipart-names).
+      "zaloln golowon.",
+    ]) {
+      assert.deepEqual(realized(text), [text], text);
+    }
+  });
 });

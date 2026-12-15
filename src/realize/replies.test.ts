@@ -31,61 +31,44 @@ describe("realizer: short replies", () => {
     assert.equal(full!.replyTo, undefined);
   });
 
-  it("writes a blank answer as the words that fill the blanks", () => {
-    for (const text of [
-      "yel bar zahelan vowurol. bazozon.",
-      "yel zar vowurol. zazozon zahelan zal.",
-      "yel var zazozon. vowurol.",
-      "yel zar dar vayebel. zazozon dodozel.",
-      "yel zar vowurol. zazozon ewem zahelan.",
-    ]) {
-      assert.deepEqual(trip(text), { verdict: "ok", realized: lastSentence(text) }, text);
-    }
-  });
-
-  it("writes a short reply as the words it said, a chain of replies each on its own", () => {
-    for (const text of ["zodozer gelazem. gamezem.", "yel zahelan vowurol vul. har.", "yel zodozel gelazem. thomam.", "zazozon vowurol. zalazun.", "zazozon vowurol. har. hual."]) {
-      assert.deepEqual(trip(text), { verdict: "ok", realized: lastSentence(text) }, text);
-    }
-  });
-
-  it("writes a lone vul reply as its denial alone", () => {
-    for (const text of ["yel zahelan vowurol. vul.", "zazozon vowurol. vul."]) {
-      assert.deepEqual(trip(text), { verdict: "ok", realized: "vul." }, text);
-    }
-  });
-
-  it("writes a lone vul after a verbless claim, a denied predicate or a joined verb as its denial alone", () => {
-    for (const text of ["zodozer gelazem. vul.", "zalazun gorel blazozon. vul.", "zodozer gelazem gul. vul.", "zodozer gelazem gamahum gal. vul.", "zahelan vowurol veruvol val. vul."]) {
-      assert.deepEqual(trip(text), { verdict: "ok", realized: "vul." }, text);
-    }
-  });
-
-  it("writes the asked `har` blank by its fill-ask gloss, first in the body, and the reply after it", () => {
-    for (const text of ["yel har zahelan vowurol. hanurul.", "yel har zahelan vowurol. hal.", "yel hor zayan vowurol.", "yel her zawan havem vowurol."]) {
-      assert.equal(trip(text).verdict, "ok", text);
-    }
-    const readings = readTurn("yel zahelan vowurol har.", tables);
-    const out = tripEntry({ ageben: "yel zahelan vowurol har.", source: "test", readings, meanings: project(readings, tables) }, tables);
-    assert.deepEqual([out.verdict, out.realized], ["ok", "yel har zahelan vowurol."]);
-  });
-
-  it("writes a reply to an asked /w/ restrictor as the restrictor word alone", () => {
-    assert.deepEqual(trip("yel war guzemel zazozon. wal."), { verdict: "ok", realized: "wal." });
-  });
-
-  it("writes a stand-in for a clause an extra noun hosts as its word, the clause right after it", () => {
-    for (const text of ["yel zazozon vowurol ul blar. ul blarl zalazun vezuvel.", "zazozon vowurol ul blarl zalazun vezuvel."]) {
-      assert.deepEqual(trip(text), { verdict: "ok", realized: lastSentence(text) }, text);
-    }
-  });
-
-  it("writes a lone /w/ reply with the adjective it grades or restricts", () => {
-    for (const [text, realized] of [
+  it("writes each reply as the parts it said", () => {
+    /** Each text with its realized last sentence, when that is not the text's own last sentence. */
+    const cases: [string, string?][] = [
+      // A blank answer as the words that fill the blanks.
+      ["yel bar zahelan vowurol. bazozon."],
+      ["yel zar vowurol. zazozon zahelan zal."],
+      ["yel var zazozon. vowurol."],
+      ["yel zar dar vayebel. zazozon dodozel."],
+      ["yel zar vowurol. zazozon ewem zahelan."],
+      // A short reply as the words it said, a chain of replies each on its own.
+      ["zodozer gelazem. gamezem."],
+      ["yel zahelan vowurol vul. har."],
+      ["yel zodozel gelazem. thomam."],
+      ["zazozon vowurol. zalazun."],
+      ["zazozon vowurol. har. hual."],
+      // A lone vul as its denial alone, after a question, a claim, a verbless claim, a denied predicate or a joined verb.
+      ["yel zahelan vowurol. vul."],
+      ["zazozon vowurol. vul."],
+      ["zodozer gelazem. vul."],
+      ["zalazun gorel blazozon. vul."],
+      ["zodozer gelazem gul. vul."],
+      ["zodozer gelazem gamahum gal. vul."],
+      ["zahelan vowurol veruvol val. vul."],
+      // The asked `har` blank by its fill-ask gloss, first in the body, and the reply after it.
+      ["yel har zahelan vowurol. hanurul."],
+      ["yel har zahelan vowurol. hal."],
+      ["yel hor zayan vowurol."],
+      ["yel her zawan havem vowurol."],
+      ["yel zahelan vowurol har.", "yel har zahelan vowurol."],
+      // A reply to an asked /w/ restrictor as the restrictor word alone.
+      ["yel war guzemel zazozon. wal."],
+      // A stand-in for a clause an extra noun hosts as its word, the clause right after it.
+      ["yel zazozon vowurol ul blar. ul blarl zalazun vezuvel."],
+      ["zazozon vowurol ul blarl zalazun vezuvel."],
+      // A lone /w/ reply with the adjective it grades or restricts.
       ["zodozer welazem gelazem. wamezem.", "wamezem gelazem."],
       ["zazozon guzemel. wal.", "wal guzemel."],
-    ] as [string, string][]) {
-      assert.deepEqual(trip(text), { verdict: "ok", realized }, text);
-    }
+    ];
+    for (const [text, realized = lastSentence(text)] of cases) assert.deepEqual(trip(text), { verdict: "ok", realized }, text);
   });
 });

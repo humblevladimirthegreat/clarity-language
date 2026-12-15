@@ -39,15 +39,13 @@ function realized(text: string): { out: string[]; kinds: Set<string> } {
 
 describe("realizer: the fill-ask blank term entry", () => {
   it("is the term table's realizer for each of its kinds", () => {
-    assert.ok(BLANK_TERMS.keys.length);
-    for (const kind of BLANK_TERMS.keys) assert.equal(termRealizers()[kind], BLANK_TERMS.value, kind);
+    assert.deepEqual(BLANK_TERMS.keys, ["blank"]);
+    assert.equal(termRealizers()["blank"], BLANK_TERMS.value);
   });
 
   it("spells a fill-ask blank in a role as it reads, through this entry", () => {
-    for (const text of ["yel zar vowurol."]) {
-      const { out, kinds } = realized(text);
-      assert.equal(out.join(" "), text, text);
-      assert.ok(BLANK_TERMS.keys.some((kind) => kinds.has(kind)), text);
-    }
+    const { out, kinds } = realized("yel zar vowurol.");
+    assert.deepEqual(out, ["yel zar vowurol."]);
+    assert.ok(kinds.has("blank"));
   });
 });

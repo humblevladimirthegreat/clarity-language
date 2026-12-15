@@ -16,7 +16,7 @@ function rowIn(file: GrammarFile, id: string): ConstructionRow {
   return row;
 }
 
-/** The three rows that set a `prefer`, by file. */
+/** Three of the rows that set a `prefer`, one from each file the test samples. */
 const PREFER_ROWS: [GrammarFile, string][] = [
   [joinsRelations, "token.joinRelationH"],
   [knowingHolder, "word.xFamily.holder"],
@@ -26,9 +26,7 @@ const PREFER_ROWS: [GrammarFile, string][] = [
 describe("realizer rows: the grammar's rows", () => {
   it("gives each row's prefer as its file writes it", () => {
     for (const [file, id] of PREFER_ROWS) {
-      const prefer = rowIn(file, id).prefer;
-      assert.ok(prefer, `${id} has no prefer in ${file.file}`);
-      assert.deepEqual(preferOf(id), prefer);
+      assert.deepEqual(preferOf(id), rowIn(file, id).prefer, id);
     }
   });
 
@@ -40,8 +38,7 @@ describe("realizer rows: the grammar's rows", () => {
   });
 
   it("throws naming the id for a row with no prefer and for an unknown id", () => {
-    const bare = (joinsRelations.constructions as readonly ConstructionRow[]).find((row) => !row.prefer);
-    assert.ok(bare, "relations.ts has a row with no prefer");
+    const bare = (joinsRelations.constructions as readonly ConstructionRow[]).find((row) => !row.prefer)!;
     assert.throws(() => preferOf(bare.id), new RegExp(bare.id.replace(/\./g, "\\.")));
     assert.throws(() => preferOf("no.such.row"), /no\.such\.row/);
   });
@@ -71,11 +68,10 @@ describe("realizer rows: rows given whole", () => {
     const setRow = rowIn(joinsRelations, "overlay.joinRelation.h");
     const prefer = rowIn(joinsRelations, "token.joinRelationH").prefer!;
     const file: GrammarFile = { file: "test.ts", constructions: [{ ...setRow, prefer }] };
-    const rows = preferRowsOf([file]);
-    assert.ok(rows.length > 1, "the set has members");
-    for (const row of rows) {
-      assert.match(row.id, /^overlay\.[a-zA-Z]+\.h$/);
-      assert.deepEqual(row.prefer, prefer);
-    }
+    const members = ["aen", "an", "aon", "en", "oen", "on", "uan", "uen", "un", "uon"];
+    assert.deepEqual(
+      preferRowsOf([file]),
+      members.map((member) => ({ id: `overlay.${member}.h`, prefer })),
+    );
   });
 });

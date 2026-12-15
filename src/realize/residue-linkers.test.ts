@@ -41,5 +41,7 @@ const SAME = [
 ];
 
 describe("residue linkers, topics, asides and clause-join members", () => {
-  for (const text of SAME) it(`realizes ${text} as written`, () => assert.equal(inTurn(text), text));
+  it("realizes each text as written", () => {
+    for (const text of SAME) assert.equal(inTurn(text), text);
+  });
 });
