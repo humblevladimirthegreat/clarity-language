@@ -199,7 +199,7 @@ function nextCards(status: RunnerStatus): HTMLElement[] {
 /**
  * The card of story `id`, which the runner starts in each of `cases`: `next` and its id, which opens it, titled with
  * those cases (`nextTitle`); its **Skip retro** and **Stop after** buttons and its marks; then its epic, its priority,
- * its effort (a warning `none` when it sets none, which the runner stops it for) and its size. None when the last backlog poll does not
+ * its effort (a warning `none` when it sets none, which the runner stops it for), its model (the `owner` setting when it sets none) and its size. None when the last backlog poll does not
  * list the story.
  */
 function nextCard(id: string, cases: readonly NextCase[]): HTMLElement | null {
@@ -218,6 +218,7 @@ function nextCard(id: string, cases: readonly NextCase[]): HTMLElement | null {
       ["epic", epic],
       ["priority", priority === null ? el("span", "muted", "none") : String(priority)],
       ["effort", story.effort ?? el("span", "warn", "none")],
+      ["model", story.model ?? el("span", "muted", "owner setting")],
       ["size", story.size === null ? el("span", "muted", "none") : `~${story.size}`],
     ]),
   );

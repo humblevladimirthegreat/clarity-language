@@ -179,6 +179,7 @@ export const backlogStorySchema = z.object({
   status: z.string(),
   priority: z.number().nullable(),
   effort: z.string().nullable(),
+  model: z.string().nullable(),
   size: z.number().nullable(),
   phase: z.string().nullable(),
   rest: z.boolean(),

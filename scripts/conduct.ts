@@ -16,10 +16,10 @@
 // token counts, cost per model; a launcher that died keeps the start fields only); the git line counts of what the
 // session committed (head_end, files_changed, lines_added, lines_removed, lines_modified;
 // scripts/lib/git-line-stats.ts); `endFields` (wall_ms, commits, lines by kind, heavy_wait_ms, agents); owner_model
-// (`ownerModel`: the owner's model, `opus` read as `fable` under the fable override); and the report's outcome and
-// verify (`reportFields`). One result line is printed at exit (`resultLine`). The owner runs at `--effort` when given,
-// else at the story file's own `effort` (`launchEffort`), which the start line records as `effort`; a story with
-// neither is refused. Before it starts the process, the launcher checks `claude --version` against MIN_CLAUDE, since
+// (`ownerModel`: the model the owner was launched on); and the report's outcome and verify (`reportFields`). One
+// result line is printed at exit (`resultLine`). The owner runs at `--effort` when given, else at the story file's own
+// `effort` (`launchEffort`), which the start line records as `effort`; a story with neither is refused. It runs on
+// `--model` when given, else on the story file's own `model`, else on `opus` through `--fable-override` (`launchModel`). Before it starts the process, the launcher checks `claude --version` against MIN_CLAUDE, since
 // an older Agent tool takes no `effort`.
 import { spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -39,8 +39,8 @@ import { gateRel } from "./lib/phase-gate.js";
 import { parseStoryFile } from "./lib/backlog-files.ts";
 import { planFile, PLANS_ACTIVE_DIR, STORIES_DIR, storyFile, storyId } from "./lib/plan-paths.js";
 import { endFields, startFields } from "./lib/run-line.js";
-import { DEFAULT_CONTEXT_THRESHOLD } from "./lib/run-queue-settings.js";
-import { EFFORTS, reportOutcome } from "./lib/run-queue-state.js";
+import { DEFAULT_CONTEXT_THRESHOLD, resolveModel } from "./lib/run-queue-settings.js";
+import { DEFAULT_OWNER, EFFORTS, reportOutcome } from "./lib/run-queue-state.js";
 import { mainCheckoutRoot } from "./lib/token-report-story.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { checkoutAt } from "./lib/checkouts.ts";
@@ -64,11 +64,14 @@ export function versionAtLeast(text: string, min: string): boolean {
   return true;
 }
 
-/** The launcher's arguments; `effort` is `--effort`, null when it is not given (the story's own `effort` then, `launchEffort`). */
-export type ConductArgs = { name: string; phase: string; rest: boolean; fixHandoff: boolean; fixGate: boolean; model: string; effort: string | null; context: number; fableOverride: boolean };
+/**
+ * The launcher's arguments; `effort` is `--effort` and `model` is `--model`, each null when it is not given (the
+ * story's own then, `launchEffort` and `launchModel`).
+ */
+export type ConductArgs = { name: string; phase: string; rest: boolean; fixHandoff: boolean; fixGate: boolean; model: string | null; effort: string | null; context: number; fableOverride: boolean };
 
-/** The arguments of a launch whose effort is resolved (`launchEffort`). */
-export type LaunchArgs = ConductArgs & { effort: string };
+/** The arguments of a launch whose effort and model are resolved (`launchEffort`, `launchModel`). */
+export type LaunchArgs = ConductArgs & { effort: string; model: string };
 
 /** A story given by id, file name or path: its id. */
 const storyName = (story: string): string => basename(story).replace(/\.md$/, "");
@@ -85,8 +88,9 @@ export const cli = defineCli({
     "tmp/logs/conduct-<story>-phase-<N>.json, its stderr and final text to tmp/logs/conduct-<story>-phase-<N>.log. The\n" +
     "launcher appends the phase's line to tmp/state/full-runs.jsonl as the process starts, and at exit adds its end, exit,\n" +
     "report, cost, commits and line counts, owner model and the report's outcome (each field: `RunLine` in\n" +
-    "scripts/lib/full-runs-line.ts). The owner runs at --effort when given, else at the story's own `effort`, which\n" +
-    "the line records.",
+    "scripts/lib/full-runs-line.ts). The owner runs at --effort when given, else at the story's own `effort`, and on\n" +
+    "--model when given, else on the story's own `model`, else on opus (fable under --fable-override); the line\n" +
+    "records both.",
   args: [
     {
       name: "story",
@@ -119,7 +123,11 @@ export const cli = defineCli({
         "`npm test`, new verify errors in closed files), naming the issues the runner left in\n" +
         "tmp/state/full-runs/<story>-phase-<N>-gate.txt (scripts/lib/phase-gate.ts); the runner's one fix of a failed gate",
     },
-    model: { type: "string", value: "MODEL", default: "opus", help: "the owner's model" },
+    model: {
+      type: "string",
+      value: "MODEL",
+      help: "the owner's model, overriding the story's own `model`; with neither, opus, run as fable under --fable-override",
+    },
     effort: { type: "string", value: "LEVEL", choices: EFFORTS, help: "the owner's effort, overriding the story's own `effort` (the default)" },
     context: {
       type: "string",
@@ -158,7 +166,7 @@ function conductArgs({ args, flags }: Parsed): ConductArgs {
     rest: flags.rest,
     fixHandoff: flags["fix-handoff"],
     fixGate: flags["fix-gate"],
-    model: flags.model,
+    model: flags.model ?? null,
     effort: flags.effort ?? null,
     context: Number(flags.context),
     fableOverride: flags["fable-override"],
@@ -280,9 +288,18 @@ export function launchEffort(given: string | null, name: string, storyText: stri
   return given ?? parseStoryFile(storyId(name), storyText, false).file.effort ?? null;
 }
 
-/** The phase line's `owner_model` field: the owner's model, `opus` read as `fable` when `fableOverride` is on. */
-export function ownerModel(args: Pick<ConductArgs, "model" | "fableOverride">): { owner_model: string } {
-  return { owner_model: args.fableOverride && args.model === "opus" ? "fable" : args.model };
+/**
+ * The model the owner runs on, by the runner's rule (`queues.md#the-phase-owner`): `given` (`--model`) when set, else
+ * the `model` of the story file's front matter (`storyText`, story `name`'s), each as it is; with neither, the default
+ * owner's model through `fableOverride` (`resolveModel`). Throws when the front matter does not read.
+ */
+export function launchModel(given: string | null, fableOverride: boolean, name: string, storyText: string): string {
+  return given ?? parseStoryFile(storyId(name), storyText, false).file.model ?? resolveModel(DEFAULT_OWNER.model, { fableOverride });
+}
+
+/** The phase line's `owner_model` field: the model the owner was launched on. */
+export function ownerModel(args: Pick<LaunchArgs, "model">): { owner_model: string } {
+  return { owner_model: args.model };
 }
 
 /** A phase's number, `phase_index` on its line: `3` for `3` (an older plan's `P3` too); absent when it names none. */
@@ -424,8 +441,11 @@ async function main(): Promise<void> {
     process.exit(2);
   }
   let effort: string | null;
+  let model: string;
   try {
-    effort = launchEffort(given.effort, given.name, readFileSync(story, "utf8"));
+    const text = readFileSync(story, "utf8");
+    effort = launchEffort(given.effort, given.name, text);
+    model = launchModel(given.model, given.fableOverride, given.name, text);
   } catch (e) {
     console.error(`conduct: the front matter of ${given.name}.md does not read: ${(e as Error).message}`);
     process.exit(2);
@@ -434,7 +454,7 @@ async function main(): Promise<void> {
     console.error(`conduct: story ${given.name} sets no \`effort\`; set one of ${EFFORTS.join(", ")} in its front matter (backlog.md#frontmatter-fields), or give --effort`);
     process.exit(2);
   }
-  const args: LaunchArgs = { ...given, effort };
+  const args: LaunchArgs = { ...given, effort, model };
   // A handoff fix names the handoff check's issues as they stand now; a gate fix, the ones the runner left.
   const handoff = planFile(root, args.name);
   const gate = join(REPO_ROOT, gateRel(args.name, args.phase));
@@ -469,6 +489,7 @@ async function main(): Promise<void> {
     ...phaseIndex(args.phase),
     rest: args.rest,
     effort: args.effort,
+    ...ownerModel(args),
     ...(args.fixHandoff || args.fixGate ? { handoff_fix: true } : {}),
     session,
     start: start.toISOString(),
@@ -500,7 +521,6 @@ async function main(): Promise<void> {
     ...output,
     ...lineStats,
     ...ends,
-    ...ownerModel(args),
     ...reportFields(ok ? readFileSync(report, "utf8") : null),
   });
   console.log(resultLine(reportRel(args.name, args.phase), ok, exit, session));

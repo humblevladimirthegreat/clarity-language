@@ -9,14 +9,14 @@ import { CliRefusal } from "../src/define-cli.mjs";
 import { STORIES_DIR } from "./lib/plan-paths.ts";
 import { replay } from "./lib/git-replay.ts";
 import { SCENES } from "./lib/git-scenes/conduct.ts";
-import { buildPrompt, claudeArgs, claudeEnv, CONTEXT_ENV, finishOutput, launchEffort, ownerModel, parseArgs, parseResult, phaseIndex, recordEnd, recordStart, reportFields, resultJsonPath, resultLine, versionAtLeast } from "./conduct.ts";
+import { buildPrompt, claudeArgs, claudeEnv, CONTEXT_ENV, finishOutput, launchEffort, launchModel, ownerModel, parseArgs, parseResult, phaseIndex, recordEnd, recordStart, reportFields, resultJsonPath, resultLine, versionAtLeast } from "./conduct.ts";
 
 const UUID = "00000000-0000-4000-8000-000000000000";
 
 describe("conduct arguments", () => {
   it("takes a story by id, file name or path, and defaults to opus at the story's effort and a 200k context", () => {
     for (const p of ["full-run-costs", "full-run-costs.md", `${STORIES_DIR}/full-run-costs.md`]) {
-      assert.deepEqual(parseArgs([p, "2"]), { name: "full-run-costs", phase: "2", rest: false, fixHandoff: false, fixGate: false, model: "opus", effort: null, context: 200000, fableOverride: false });
+      assert.deepEqual(parseArgs([p, "2"]), { name: "full-run-costs", phase: "2", rest: false, fixHandoff: false, fixGate: false, model: null, effort: null, context: 200000, fableOverride: false });
     }
   });
 
@@ -72,7 +72,7 @@ describe("conduct arguments", () => {
   });
 
   it("builds the staging path and the claude flags, with the phase-owner agent", () => {
-    const args = { ...parseArgs(["full-run-costs", "2"]), effort: "high" };
+    const args = { ...parseArgs(["full-run-costs", "2"]), effort: "high", model: "opus" };
     const flags = claudeArgs(args, UUID);
     assert.deepEqual([flags[0], ...flags.slice(2)], ["-p", "--agent", "phase-owner", "--model", "opus", "--effort", "high", "--permission-mode", "auto", "--strict-mcp-config", "--output-format", "json", "--session-id", UUID]);
     assert.deepEqual(claudeArgs(args, UUID, new Date(), "/repo/tmp/worktrees").slice(-2), ["--add-dir", "/repo/tmp/worktrees"]);
@@ -173,9 +173,19 @@ describe("conduct run record", () => {
     assert.deepEqual(phaseIndex("x"), {});
   });
 
-  it("records the owner's model: opus without --fable-override, fable with it", () => {
-    assert.deepEqual(ownerModel(parseArgs(["a", "1"])), { owner_model: "opus" });
-    assert.deepEqual(ownerModel(parseArgs(["a", "2", "--fable-override"])), { owner_model: "fable" });
+  it("runs the owner on --model when given, else on the story's own model over --fable-override, else on opus through it, and records the model launched", () => {
+    const story = (front: string) => `---\n{ "epic": null, "after": [], "related": [], "effort": "high"${front}, "size": 2, "defer_until": null }\n---\nThe story.\n`;
+    assert.deepEqual(
+      [
+        launchModel("sonnet", true, "s", story(', "model": "opus"')),
+        launchModel(null, true, "s", story(', "model": "opus"')),
+        launchModel(null, false, "s", story(', "model": "fable"')),
+        launchModel(null, true, "s", story("")),
+        launchModel(null, false, "s", story("")),
+      ],
+      ["sonnet", "opus", "fable", "fable", "opus"],
+    );
+    assert.deepEqual(ownerModel({ model: "opus" }), { owner_model: "opus" }, "no override reading: the model as launched");
   });
 });
 

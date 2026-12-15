@@ -83,7 +83,7 @@ before(() => {
       { proposal: `${ID}.md`, role: "planner", tag: "revise", session: S.plan, start: at("10:00"), end: at("10:10"), exit: 0, cost_usd: 1 },
       { proposal: `${ID}.md`, role: "planner", tag: "trim", session: S.trim, start: at("10:10"), end: at("10:15"), exit: 0 },
       { proposal: `${ID}.md`, phase: "1", rest: false, session: S.crashed, start: at("10:16") },
-      { proposal: `${ID}.md`, phase: "1", rest: false, session: S.c1, start: at("10:20"), end: at("10:50"), exit: 0, report: `tmp/state/full-runs/${ID}-phase-1.md`, effort: "xhigh" },
+      { proposal: `${ID}.md`, phase: "1", rest: false, session: S.c1, start: at("10:20"), end: at("10:50"), exit: 0, report: `tmp/state/full-runs/${ID}-phase-1.md`, effort: "xhigh", owner_model: "fable" },
       { proposal: `${ID}.md`, role: "run-merger", session: S.merger, start: at("10:51"), end: at("10:52"), exit: 0 },
       { proposal: `${ID}.md`, role: "retro", session: S.retro, start: at("10:53"), end: at("11:00"), exit: 0 },
       { proposal: `opt-${ID}.md`, role: "optimization-applier", session: S.applier, start: at("11:01"), end: at("11:05"), exit: 0 },
@@ -409,8 +409,8 @@ describe("steps", () => {
     assert.match(planner, /planner: \$1\.00 \(recorded \$1\.00\) · 250k weighted · 10 min · exit 0 · claude-opus-5-5 · tag revise/);
     assert.ok(lines.indexOf(planner) === lines.indexOf("planning: 0 pts") + 1);
     assert.ok(lines.some((l) => /^phase 1: 2 pts · window 7d \+2, 5h –, 34 min$/.test(l)));
-    assert.ok(lines.some((l) => /x0000000 phase-owner 1: \$\? · no transcript · .* · effort \?$/.test(l)), "a line that keeps no effort reads as unknown");
-    assert.ok(lines.some((l) => /c1000000 phase-owner 1: .* · effort xhigh$/.test(l)), "each phase owner's effort, from its run line");
+    assert.ok(lines.some((l) => /x0000000 phase-owner 1: \$\? · no transcript · .* · owner model \? · effort \?$/.test(l)), "a line that keeps no model or effort reads as unknown");
+    assert.ok(lines.some((l) => /c1000000 phase-owner 1: .* · owner model fable · effort xhigh$/.test(l)), "each phase owner's model and effort, from its run line");
     assert.ok(lines.includes(`No transcript: ${S.crashed}`));
   });
 
@@ -453,7 +453,7 @@ describe("sessionGapLines", () => {
   });
 
   it("lists a phase owner's subagents by type, with their count and dollars, the costliest first", () => {
-    const owner = { id: "o0000000-1", file: null, role: "phase-owner", phase: "1", tag: null, start: null, end: null, costUsd: null, exit: null, effort: null };
+    const owner = { id: "o0000000-1", file: null, role: "phase-owner", phase: "1", tag: null, start: null, end: null, costUsd: null, exit: null, effort: null, ownerModel: null };
     const sub = (type: string, usd: number | null) => ({ session: owner.id, sub: true, type, usd }) as unknown as StoryAnalysis;
     const analyses = [sub("worker", 1), sub("Explore", 0.1), sub("worker", 0.2), sub("style-editor", 0.5), { ...sub("", 0), sub: false } as StoryAnalysis];
     assert.equal(subagentTypes(owner, analyses), "worker ×2 $1.20 · style-editor $0.50 · Explore $0.10");
@@ -462,7 +462,7 @@ describe("sessionGapLines", () => {
   });
 
   it("ends a launch with no recorded end at its transcripts' last call, a worker's included", () => {
-    const session = (id: string, start: string, end: string | null) => ({ id, file: `${id}.jsonl`, role: "phase-owner", phase: "1", tag: null, start: at(start), end: end && at(end), costUsd: null, exit: end ? 0 : null, effort: null });
+    const session = (id: string, start: string, end: string | null) => ({ id, file: `${id}.jsonl`, role: "phase-owner", phase: "1", tag: null, start: at(start), end: end && at(end), costUsd: null, exit: end ? 0 : null, effort: null, ownerModel: null });
     const analysis = (sessionId: string, sub: boolean, start: string, lastAt: string) =>
       ({ session: sessionId, sub, depth: sub ? 1 : 0, type: sub ? "worker" : "", desc: sub ? "unit" : "", start: at(start), lastAt: at(lastAt), cost: 0, usd: 0, model: "claude-opus-5-5" }) as unknown as StoryAnalysis;
     const killed: StoryRun = { ...run, state: { phases: ["1"], spent: [{ step: phaseStep(phaseName("1")), points: 1 }] }, sessions: [session("k0000000-1", "10:00", null), session("c2000000-1", "10:20", "10:30")], missing: [] };

@@ -51,7 +51,7 @@ import { declaredAreas, doneAreasLines, setStoryAreas, storyAreasLines } from ".
 import { type Area, AREAS, isArea } from "./lib/story-areas.ts";
 import { foldRunState } from "./fold-run-state.ts";
 import { EFFORTS, type Effort, PLAN_ID } from "./lib/run-queue-state.ts";
-import { isParallel, parallelWord, type Parallel } from "./lib/run-queue-settings.ts";
+import { isParallel, parallelWord, parseOwnerSetting, type Parallel } from "./lib/run-queue-settings.ts";
 import { storedSettings } from "./lib/runner-settings-store.ts";
 import { isRunning, readLock } from "./lib/runner-lock.ts";
 import { inCloud } from "./lib/run-story-cloud.ts";
@@ -79,6 +79,7 @@ export type BacklogArgs =
       after: string[];
       part: string;
       effort: Effort;
+      model: string | null;
       kind: string | null;
       audit: StoryAudit | null;
       opportunity: string | null;
@@ -210,6 +211,13 @@ export const cli = defineCli({
           value: "LEVEL",
           choices: EFFORTS,
           help: "sets `effort`, the effort every phase owner of the story runs at (`planning.md#choosing-effort`); required",
+        },
+        model: {
+          type: "string",
+          value: "MODEL",
+          check: (text) => parseOwnerSetting(text) !== null || "a MODEL `--owner` takes, such as opus: one word with no `/`",
+          help: "sets `model`, the model every phase owner of the story runs on, over the runner's `owner` setting and\n" +
+            "`fableOverride` (`backlog.md#frontmatter-fields`); default none, the `owner` setting",
         },
         kind: { type: "string", value: "K", help: "a standing epic's story field: a row of the epic's `## Kinds`" },
         audit: {
@@ -545,6 +553,7 @@ export function backlogArgs(line: Line): BacklogArgs {
         after: f.after === undefined ? [] : f.after.split(",").map((s) => s.trim()).filter(Boolean),
         part: f.part ?? "",
         effort: f.effort as Effort,
+        model: f.model ?? null,
         kind: f.kind?.trim() ? f.kind.trim() : null,
         audit: (f.audit as StoryAudit | undefined) ?? null,
         opportunity: f.opportunity ?? null,
@@ -844,6 +853,7 @@ function showLines(backlog: Backlog, id: string): string[] {
   if (s.supersedes?.length) out.push(`  supersedes ${s.supersedes.join(", ")}`);
   if (s.from) out.push(`  from     ${s.from}`);
   if (s.defer_until) out.push(`  deferred until ${s.defer_until}`);
+  out.push(`  owner    effort ${s.effort ?? "none"}, model ${s.model ?? "none (the runner's `owner` setting)"}`);
   out.push(`  areas    ${areasText(backlog, s)}${!s.global && !s.areas && declaredAreas(backlog, s) ? ` (epic ${s.epic})` : ""}`);
   out.push(r.ready ? "  ready" : `  blocked  ${r.blocks.map((b) => b.text).join("; ")}`);
   const unblocked = unblocks(backlog, s.id);
@@ -1022,6 +1032,7 @@ function newStory(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, {
     after: args.after,
     related: [],
     effort: args.effort,
+    ...(args.model ? { model: args.model } : {}),
     size: null,
     defer_until: null,
     ...(args.kind ? { kind: args.kind } : {}),

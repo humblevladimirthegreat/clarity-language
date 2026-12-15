@@ -253,6 +253,7 @@ describe("run-queue status", () => {
       status: "todo",
       priority: 1,
       effort: null,
+      model: null,
       size: 1,
       phase: null,
       rest: false,
@@ -283,12 +284,12 @@ describe("run-queue status", () => {
     assert.deepEqual(["g", "h", "f"].map(shape), [[false, ["no priority"], true], [false, ["no priority", "after a (todo)"], false], [false, ["epic has no priority"], true]]);
   });
 
-  it("carries a story's own effort, null when it sets none", () => {
+  it("carries a story's own effort and model, each null when it sets none", () => {
     checkout();
-    put(story("x", { effort: "low" }));
+    put(story("x", { effort: "low", model: "fable" }));
     const view = backlogView(load(), noLedger());
-    const stories = new Map(view.items.flatMap((i) => i.stories.map((s) => [s.id, s.effort] as const)));
-    assert.deepEqual([stories.get("x"), stories.get("a")], ["low", null]);
+    const stories = new Map(view.items.flatMap((i) => i.stories.map((s) => [s.id, [s.effort, s.model]] as const)));
+    assert.deepEqual([stories.get("x"), stories.get("a")], [["low", "fable"], [null, null]]);
   });
 
   it("names a story `after` one under way only when that one ends, none for a stopped one, and nothing after a parked one", () => {

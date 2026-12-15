@@ -1,11 +1,12 @@
 // The runner's `fableOverride` setting: the phase owner, the optimize applier and the default merger and retro launches
-// run on `fable` while it is on, and each phase's records carry the owner's model.
+// run on `fable` while it is on, and each phase's records carry the owner's model. A story's own `model` wins over the
+// `owner` setting and the override, and an `owner` the settings set wins over the override.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { QueueRun } from "../run-queue.ts";
 import { replayAsync } from "./git-replay.ts";
 import { DEFAULTS, SCENES } from "./git-scenes/run-queue-fable.ts";
-import { world, limitsOf, type World } from "./run-queue-world.ts";
+import { world, limitsOf, putStory, storyOf, type World } from "./run-queue-world.ts";
 
 /** Each phase owner's launch: its `id:phase`, model and override. */
 function owners(w: World): { phase: string; model: string; fableOverride: boolean }[] {
@@ -87,5 +88,19 @@ describe("the fable override", () => {
         ["2", "fable"],
       ],
     );
+  });
+
+  it("a story's own model wins over the owner setting and the override; with none, an explicit owner wins over the override and a left-out one goes through it", async () => {
+    const own = world(["alpha"], { settings: { owner: { model: "sonnet" }, checker: null, fableOverride: true } });
+    putStory(own.root, storyOf("alpha", { model: "opus" }));
+    await runAlpha(own);
+    assert.deepEqual(owners(own).map((o) => o.model), ["opus", "opus"], "the story's model, over owner sonnet and the override");
+    assert.deepEqual((own.story("alpha").spent ?? []).filter((e) => e.step.startsWith("phase ")).map((e) => e.model), ["opus", "opus"]);
+    const explicit = world(["alpha"], { settings: { owner: { model: "opus" }, checker: null, fableOverride: true } });
+    await runAlpha(explicit);
+    assert.deepEqual(owners(explicit).map((o) => o.model), ["opus", "opus"], "an explicit owner, opus included, over the override");
+    const left = world(["alpha"], { settings: { ...DEFAULTS, fableOverride: true } });
+    await runAlpha(left);
+    assert.deepEqual(owners(left).map((o) => o.model), ["fable", "fable"], "a left-out owner through the override");
   });
 });

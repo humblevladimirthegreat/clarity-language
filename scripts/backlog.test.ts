@@ -67,6 +67,7 @@ describe("backlog: parseArgs", () => {
       after: ["a", "b"],
       part: "The part.",
       effort: "high",
+      model: null,
       kind: null,
       audit: null,
       opportunity: null,
@@ -84,6 +85,7 @@ describe("backlog: parseArgs", () => {
       after: [],
       part: "",
       effort: "high",
+      model: null,
       kind: "move",
       audit: "review",
       opportunity: "k",
@@ -303,6 +305,7 @@ describe("backlog: next, ready, show", () => {
     assert.match(out, /spent +2 units in 1 phase\n/);
     assert.match(out, /stopped +window/);
     assert.match(out, /\n {2}areas {4}tooling \(epic e\.md\)\n/);
+    assert.match(out, /\n {2}owner {4}effort none, model none \(the runner's `owner` setting\)\n/);
     assert.match(cli("show", "a").lines.join("\n"), /unblocks b/);
     assert.deepEqual(cli("show", "zz"), refused(["backlog: no story `zz`"], 2));
     cleanup();
@@ -401,6 +404,10 @@ describe("backlog: new", () => {
     assert.ok(text.endsWith("---\nThe whole spec.\n"));
     assert.equal(storeFor(root).story(storyId("c")), null);
     assert.deepEqual(storeFor(root).events(), []);
+    assert.equal(cli("new", "m", "--effort", "high", "--model", "fable", "--areas", "tooling").code, 0);
+    assert.match(readFileSync(storyFile(root, "m"), "utf8"), /"effort": "high",\n  "model": "fable",\n  "size": null,/);
+    assert.match(cli("show", "m").lines.join("\n"), /\n {2}owner {4}effort high, model fable\n/);
+    assert.equal(cli("new", "n", "--effort", "high", "--model", "opus/high", "--areas", "tooling").code, 2, "a value --owner refuses");
     cleanup();
     checkout([]);
     writeFileSync(join(root, EPICS_DIR, "n.md"), "# n\n\n**Status:** READY\n\n## Problem\n");

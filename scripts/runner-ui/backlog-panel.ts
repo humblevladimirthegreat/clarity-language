@@ -54,6 +54,13 @@ function effortCell(effort: string | null): HTMLTableCellElement {
   return cell;
 }
 
+/** A story's model cell: its own `model`, which its phase owners run on, or empty when it sets none, so they run on the runner's `owner` setting; no warning. */
+function modelCell(model: string | null): HTMLTableCellElement {
+  const cell = el("td", "story-col", model ?? "");
+  cell.title = model === null ? "The story sets no model: its phase owners run on the runner's owner setting" : "The story's phase owners run on this model, over the owner setting and fableOverride";
+  return cell;
+}
+
 const COLLAPSED_KEY = "runner-ui.collapsed-epics";
 
 /** The epics shown collapsed, by name; kept in localStorage so a reload keeps them. */
@@ -188,7 +195,7 @@ function refillControls(epic: string, refill: NonNullable<BacklogItemView["refil
   return parts;
 }
 
-/** The **Backlog** column from `view`: first, when the last poll failed with the server answering, why (`backlogProblem`); then each item's head (badges, priority, summary, park), then its stories, each a status and id line, its open menu's line, a line of its menu toggle, **Next** and **Build in session**, then, at the right, effort, size and (in an epic) priority, then its stop or blocks and park; then the open opportunities. */
+/** The **Backlog** column from `view`: first, when the last poll failed with the server answering, why (`backlogProblem`); then each item's head (badges, priority, summary, park), then its stories, each a status and id line, its open menu's line, a line of its menu toggle, **Next** and **Build in session**, then, at the right, effort, model, size and (in an epic) priority, then its stop or blocks and park; then the open opportunities. */
 export function renderBacklog(view: BacklogView): void {
   if (editingIn(backlogBox)) return;
   const parts: Node[] = [];
@@ -250,7 +257,7 @@ export function renderBacklog(view: BacklogView): void {
     const table = el("table");
     // Each story takes a line of its own for its status and id, across the table, then a line under it: its menu's
     // toggle at the left, in a column that takes the room left, so these columns sit at the right end.
-    const heads = ["", "effort", "size", ...(epic ? ["priority"] : [])];
+    const heads = ["", "effort", "model", "size", ...(epic ? ["priority"] : [])];
     table.append(el("tr", undefined, ...heads.map((h, i) => el("th", i === 0 ? "story-lead" : "story-col", h))));
     for (const story of item.stories) {
       // A story under way takes its status from the runner's status, polled more often than the backlog; a cloud
@@ -299,6 +306,7 @@ export function renderBacklog(view: BacklogView): void {
           "story-data-row",
           el("td", "story-lead", el("span", "story-quick", toggle, ...storyQuickActions(story, live !== null))),
           effortCell(story.effort),
+          modelCell(story.model),
           el("td", story.size === null ? "story-col muted" : "story-col", story.size === null ? "none" : `~${story.size}`),
           epic && el("td", "story-col", priorityInput("story", story.id, story.priority)),
         ),
