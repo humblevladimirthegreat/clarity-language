@@ -425,11 +425,11 @@ A **mention** is a **word or phrase** as that spelling, not a quoted utterance a
 |------|--------|-------|--------------|
 | Mention (one word) | `glegol z[odoze]` | `[gl-MENTION \| z-CITE["odoze"]]` | *The word “odoze” is small.* |
 | Mention (phrase) | `glegol z[zazozon vozuyel]` | `[gl-MENTION \| z-CITE[z-Azozon \| v-sing]]` | *The phrase “zazozon vozuyel” is small.* |
-| Mention name-string | `glegon d[onuren]` | `[gl-NAME.MENTION \| d-CITE[Onuren]]` | *the name “onuren”* (the title-string, not the work) |
+| Mention name-string | `glegon d[onuren]` | `[gl-NAME.MENTION \| d-CITE[Onuren]]` | *the name “onuren”* (even a one-word name; the title-string, not the work) |
 | Mention (foreign) | <code>glegol z&lt;kimchi&gt;</code> | `[gl-MENTION \| z-OPAQUE["kimchi"]]` | *The word “kimchi” is small.* |
 | Opaque | `d<kimchi>` | `d-OPAQUE["kimchi"]` | The same blob |
 | Cite | `d[azozon]` | `d-CITE[Azozon]` | Translation of the **utterance** (*said “judge.”*) |
-| Cite **`@`** | `d@[onuren alazun]` | `d-NAME.CITE[Onuren \| Alazun]` | The **work** (*dislikes Onuren Alazun*) |
+| Cite **`@`** | `d@[onuren alazun]` | `d-NAME.CITE[Onuren \| Alazun]` | The **work** (*dislikes Onuren Alazun*); a span for a title of several words, while a one-word work is an ordinary `-n` word (`donuren`), not `d@[onuren]` |
 
 Words inside a cite or aside are glossed as usual. They sit in a new clause, so they keep their own role letters and brackets. Opaque interiors are never glossed.
 
