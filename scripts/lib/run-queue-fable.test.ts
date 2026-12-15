@@ -45,7 +45,7 @@ describe("the fable override", () => {
       { phase: "alpha:1", model: "fable", fableOverride: true },
       { phase: "alpha:2", model: "fable", fableOverride: true },
     ]);
-    assert.deepEqual(launches(w), ["run-merger fable/high", "retro fable/high"]);
+    assert.deepEqual(launches(w), ["run-merger fable/high", "retro fable/medium"]);
     assert.match(optimizeCall(w), / npm run -s optimize -- --model fable --in-place alpha$/);
     assert.match(w.agents.find((a) => a.role === "retro")!.prompt, /`fableOverride` setting was on/);
   });
@@ -56,7 +56,7 @@ describe("the fable override", () => {
       { phase: "alpha:1", model: "opus", fableOverride: false },
       { phase: "alpha:2", model: "opus", fableOverride: false },
     ]);
-    assert.deepEqual(launches(w), ["run-merger opus/high", "retro opus/high"]);
+    assert.deepEqual(launches(w), ["run-merger opus/high", "retro opus/medium"]);
     assert.match(optimizeCall(w), / npm run -s optimize -- --model opus --in-place alpha$/);
     assert.match(w.agents.find((a) => a.role === "retro")!.prompt, /`fableOverride` setting was off\./);
   });
