@@ -13,6 +13,7 @@ import { type Backlog, loadBacklog, type Story, type StoryAudit, type StoryState
 import type { StoryFile } from "./backlog-files.ts";
 import { stateOf } from "./backlog-store-for.ts";
 import { epicFile, type StoryId } from "./plan-paths.ts";
+import { EFFORTS, type Effort } from "./run-queue-state.ts";
 import type { Checkout } from "./checkouts.ts";
 
 /** The **Standing:** line's story cap, and the epic's **Source:** file. */
@@ -276,10 +277,22 @@ export function refillRefusal(backlog: Backlog, epic: string): string | null {
 
 /**
  * The front matter of the file of a refill story the writer adds for standing epic `epic`: no epic, `standing` naming
- * it, and `size`, its forecast in phases (null: one phase).
+ * it, `effort`, the effort its owner runs at (`refillEffort`), and `size`, its forecast in phases (null: one phase).
  */
-export function refillFileFront(epic: string, size: number | null = null): Omit<StoryFile, "id" | "body" | "done"> {
-  return { epic: null, standing: epicFile(epic), after: [], related: [], size, defer_until: null, kind: REFILL_KIND };
+export function refillFileFront(epic: string, size: number | null = null, effort: Effort = "high"): Omit<StoryFile, "id" | "body" | "done"> {
+  return { epic: null, standing: epicFile(epic), after: [], related: [], effort, size, defer_until: null, kind: REFILL_KIND };
+}
+
+/**
+ * The effort standing epic text `text` names for its refill story's owner, on an `**Effort:**` line of its `## Refill`
+ * section (`standing-epics.md#refill-work`); `high` when it names none. Throws on a word that is no effort.
+ */
+export function refillEffort(text: string): Effort {
+  const section = /^## Refill[ \t]*\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(text)?.[1];
+  const word = section === undefined ? undefined : /^\*\*Effort:\*\*[ \t]*`?([^`\s]+)`?/m.exec(section)?.[1];
+  if (word === undefined) return "high";
+  if (!(EFFORTS as readonly string[]).includes(word)) throw new Error(`the **Effort:** line of \`## Refill\` names \`${word}\`, no effort (${EFFORTS.join(", ")})`);
+  return word as Effort;
 }
 
 /** The id of epic `epic`'s refill story started on `date`, `<epic>-refill-<date>`; a taken id gets `-2`, `-3`, … */

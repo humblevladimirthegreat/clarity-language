@@ -32,7 +32,7 @@ export function handoffWith(id: string, phase: string): string {
 /** The standing settings a test world's store holds. */
 export function settingsOf(extra: Partial<QueueSettings> = {}): QueueSettings {
   return {
-    owner: { model: "opus", effort: "high" },
+    owner: { model: "opus" },
     checker: { model: "opus", effort: "high" },
     parallel: 1,
     fableOverride: false,
@@ -46,7 +46,7 @@ export function settingsOf(extra: Partial<QueueSettings> = {}): QueueSettings {
 
 /** A todo story in its own epic `<id>-epic.md`, priority 1, unless `front` says otherwise. */
 export function storyOf(id: string, front: Partial<Story> = {}): Story {
-  return { id: storyId(id), status: "todo", epic: `${id}-epic.md`, priority: 1, after: [], related: [], size: null, defer_until: null, body: `The part ${id} covers.\n\n## Definition of Done\n\n- The part is done.\n`, ...front };
+  return { id: storyId(id), status: "todo", epic: `${id}-epic.md`, priority: 1, after: [], related: [], effort: "high", size: null, defer_until: null, body: `The part ${id} covers.\n\n## Definition of Done\n\n- The part is done.\n`, ...front };
 }
 
 /** The fixed time of a test world: what its `deps.now` gives, and what its store stamps a write with. */

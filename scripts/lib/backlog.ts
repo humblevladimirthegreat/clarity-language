@@ -42,7 +42,7 @@ export type StoryFront = StoryLinks & {
   epic: string | null;
   /** Lower first, decimals allowed; null keeps the story from being ready. */
   priority: number | null;
-  /** The phase owner's effort; left out, the runner's `owner` setting's effort (`high` unless set). */
+  /** The effort every phase owner of the story runs at (`planning.md#choosing-effort`); a done story may have none. */
   effort?: Effort | undefined;
   /** The forecast in phases. */
   size: number | null;

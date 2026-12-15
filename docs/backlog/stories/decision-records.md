@@ -3,6 +3,7 @@
   "epic": null,
   "after": [],
   "related": [],
+  "effort": "xhigh",
   "size": 2,
   "defer_until": null,
   "areas": [
@@ -12,6 +13,8 @@
 }
 ---
 A lone story: one checked shape for the open decisions the user settles, and one ledger, with a review command, for the decisions an agent settles for the user's later review.
+
+**Why `xhigh`:** the runner must never park on a phase report whose Open decisions fail the check, a change to runner machinery on the always-review list (`scripts/lib/run-queue-phases.ts`).
 
 **Design authority:** none (backlog tooling and procedure pages; no form or reading changes).
 

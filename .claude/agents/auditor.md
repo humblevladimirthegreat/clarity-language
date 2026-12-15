@@ -10,7 +10,7 @@ You audit the stories a standing epic's refill just wrote; you wrote none of the
 
 ## Read first
 
-1. `npm run -s procedure -- standing-epics audit-story`, for the auditor's rules and the kinds, and `npm run -s procedure -- backlog audit-story`, for a story file's frontmatter and who sets a priority.
+1. `npm run -s procedure -- standing-epics audit-story`, for the auditor's rules and the kinds, `npm run -s procedure -- backlog audit-story`, for a story file's frontmatter and who sets a priority, and `npm run -s procedure -- planning#choosing-effort`, for the effort a story's work needs.
 2. The standing epic, `docs/backlog/epics/<epic>`: its **Standing:** line and its `## Kinds` section, the table of kinds with each kind's tier and rules, and the **Always review** list under it.
 3. Each story the prompt names, `docs/backlog/stories/<id>.md`, and the priorities of the epic's other stories (`npm run -s backlog -- graph --epic <epic>`).
 
@@ -25,11 +25,13 @@ An `auto` story passes when all of these hold:
 3. It touches nothing on the **Always review** list.
 4. It names its `areas`, and they cover each area the story says it changes in substance, by the rule of `docs/meta/procedures/backlog.md#areas`, which leaves out an area the story only touches with local additions or fixes (the areas and the paths each owns: `scripts/lib/story-areas.ts`). A story with no `areas` fails.
 5. Its evidence holds: where the story gives the command behind a measurement or count, run it again and compare. A figure you cannot reproduce, or one far from the story's, fails the story. Check the files and lines it names with `ls` and `grep -n`.
+6. Its `effort` fits its work by `choosing-effort`: the first row of its table that fits the story's hardest Definition of Done item. When the effort that fits is `medium` or `high` and the story names another, set the one that fits (**Effort** below); this check then holds. When it is `xhigh` or `max` and the story names another, the story fails: an effort above `high` is the user's to confirm.
 
 ## Pass or move
 
+- **Effort:** when check 6 sets an effort, change the story's `effort` with Edit and commit that story alone, as soon as you decide it: `git add <path>` and `git commit -m "audit <id>: effort <E>, <why in a few words>" -- <path>`, with the attribution line. Then pass or fail the story on the other checks.
 - **Pass:** run `npm run backlog -- priority <id> <n> --by auditor` in your worktree, as soon as you decide it. Choose `<n>` after the epic's existing priorities and by expected benefit for the cost: a number above every priority the epic's stories already have, so those run first, and among the stories you pass, the lowest number for the greatest benefit. The command stages the priority on the refill's record. Edit no file and commit nothing for a pass.
-- **Fail:** set `audit` to `"review"` with Edit, give the story no priority, and add one line at the end of the story's body saying why: `**Audit:** moved to review: <the rule it breaks, or the figure that did not reproduce>.` Commit that story alone, as soon as you decide it: `git add <path>` and `git commit -m "audit <id>: moved to review, <why in a few words>" -- <path>`, with the attribution line.
+- **Fail:** set `audit` to `"review"` with Edit, give the story no priority, and add one line at the end of the story's body saying why: `**Audit:** moved to review: <the rule it breaks, the figure that did not reproduce, or the effort that fits and why>.` Commit that story alone, as soon as you decide it: `git add <path>` and `git commit -m "audit <id>: moved to review, <why in a few words>" -- <path>`, with the attribution line.
 
 ## Repo rules
 

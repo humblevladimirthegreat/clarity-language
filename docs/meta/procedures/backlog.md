@@ -29,6 +29,7 @@ A **story** is one part of an epic, or a **lone story** outside any epic, run on
     "grammar-tables-pronouns"
   ],
   "related": [],
+  "effort": "high",
   "size": 2,
   "defer_until": null
 }
@@ -42,7 +43,7 @@ The script (`scripts/lib/backlog.ts`, which `npm run backlog` and the runner bot
 
 - **The id** is the file name without `.md`. It also names the handoff, `docs/plans/active/<id>.md`, the run branch `run/<id>` and the run worktree, so it is unique across the backlog.
 - **`epic`** is the file name of the epic the story is a part of, which nests the story in that epic. A story in an epic is a part of a ready epic; an idea never gets stories. `null` makes a lone story, which sits at the queue's top level beside the epics ([the top level](#the-top-level)).
-- **`effort`** is the effort its phase owners run at, one of `low`, `medium`, `high`, `xhigh` and `max`, chosen by [choosing effort](planning.md#choosing-effort); left out, they run at the [`owner`](queues.md#standing-keys) setting's effort, `high` unless set. The runner UI shows it left of `size`, muted when the story sets none.
+- **`effort`** is the effort its phase owners run at, one of `low`, `medium`, `high`, `xhigh` and `max`, and every story not done has one ([what the tests check](#story-checks)); a done story needs none, since its phases have run. Whoever writes the story sets it, by [choosing effort](planning.md#choosing-effort): `npm run backlog -- new <id> --effort E` refuses a story without one, a refill's work names one for each story it writes ([the refill's work](standing-epics.md#refill-work)), and the refill writer takes its standing epic's ([the refill](standing-epics.md#refill)). The runner and `npm run conduct` launch each phase owner at it, and the [`owner`](queues.md#standing-keys) setting gives only the model; neither starts a phase owner for a story without one. A [session build](session-builds.md#no-phases) runs at the session's own effort instead. Each phase owner's line in `tmp/state/full-runs.jsonl` records the effort it ran at, so [refinement](#refinement) and the [retro](queues.md#retro-and-optimize) can judge the choice. The runner UI shows it left of `size`, and `none` as a warning on a story without one.
 - **`size`** is the forecast in phases, and `null` reads as one. No check reads it ([the window](queues.md#the-window)); refinement compares it with the phases the story ran, a rest phase's again.
 - **`defer_until`** is a date, or `null`. Before that date the story is not ready.
 - **`reload`** is `true` to have the runner reload on its new code after this story merges ([reload](queues.md#reload)); it is left out otherwise.
@@ -226,7 +227,7 @@ The runner runs it at each start and resume, before it takes a story. A line tha
 <a id="story-checks"></a>
 <!-- when: task=write-story; edits=docs/backlog/stories/**, docs/backlog/done/*.md, scripts/lib/backlog*.ts -->
 
-The backlog reads both story folders, `docs/backlog/stories/` and `docs/backlog/done/`: a done story still counts for `after`, for refinement and for `turn-down --reverted`. `npm test` checks every story: each frontmatter block parses, ids are unique across both folders and match their file names, every link names a story, no `after` links form a cycle, and every story not `done` names an epic that exists or none. On a story not `done` it also checks the [refill](standing-epics.md#refill) rules: a refill story has no `epic` and names a `READY` standing epic in `standing`, no other story has `standing`, and a standing epic has at most one refill story. Every area a story's `areas` or an epic's **Areas:** line names is one of the five, and a story not `done` has areas, its own or its epic's, unless it is a refill story; a done story needs none. A missing priority is not a check, since it only keeps a story from being ready.
+The backlog reads both story folders, `docs/backlog/stories/` and `docs/backlog/done/`: a done story still counts for `after`, for refinement and for `turn-down --reverted`. `npm test` checks every story: each frontmatter block parses, ids are unique across both folders and match their file names, every link names a story, no `after` links form a cycle, and every story not `done` names an epic that exists or none. On a story not `done` it also checks the [refill](standing-epics.md#refill) rules: a refill story has no `epic` and names a `READY` standing epic in `standing`, no other story has `standing`, and a standing epic has at most one refill story. Every area a story's `areas` or an epic's **Areas:** line names is one of the five, and a story not `done` has areas, its own or its epic's, unless it is a refill story; a done story needs none. A story not `done` has an [`effort`](#frontmatter-fields), a refill story's included; a done story needs none. A missing priority is not a check, since it only keeps a story from being ready.
 
 ## Definition of Done
 <a id="definition-of-done"></a>
@@ -272,7 +273,8 @@ The entries are copied word for word, with their confidence, flag and commit has
 - **finished epics**: each [finished epic](#finished-epics) the runner did not close, for `close-epic`;
 - **agent decisions to review**: each section of the [agent decisions](#agent-decisions) log;
 - stories blocked on what will never land (a rejected epic, a cycle), and epics whose open stories are all blocked;
-- each epic's stories, and the lone stories, with `size` beside what the done ones spent;
+- **size against spent**: each epic's stories, and the lone stories, with `effort` and `size` beside what the done ones spent, and for a done story the efforts its phases ran at, from their lines in `tmp/state/full-runs.jsonl` in phase order (`phases at high, high/xhigh`: a phase's distinct efforts joined by `/`, `?` for a line that kept none), so effort can be weighed against spend as size is against phases;
+- **above high**: each story not `done` at `xhigh` or `max`, with its epic's file name or `lone`, for the user to confirm its effort by [choosing effort](planning.md#choosing-effort);
 - **standing epics**: one line per [standing epic](standing-epics.md): its priority, how many of its stories are ready and how many await review, its open [refill](standing-epics.md#refill), if any, and its last refill's outcome, for the user to write a refill or give the open one a priority;
 - **awaiting review**: each standing epic's stories not `done` with no priority, with their kind and `audit` label, for the user to give a priority or [turn down](#turning-down);
 - **agent-set priorities**: each story not `done` whose record's priority was set by `agent` ([who sets a priority](#who-sets-a-priority));

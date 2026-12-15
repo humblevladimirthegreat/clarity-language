@@ -11,6 +11,7 @@ import {
   epicStanding,
   lastRefill,
   openRefill,
+  refillEffort,
   refillFileFront,
   refillId,
   refillRefusal,
@@ -256,7 +257,16 @@ describe("backlog-standing: next passes a standing epic over", () => {
 
   it("builds the writer's refill front matter", () => {
     assert.equal("cloud" in refillFileFront("opt"), false);
-    assert.deepEqual(refillFileFront("opt", 2), { epic: null, standing: "opt.md", after: [], related: [], size: 2, defer_until: null, kind: "refill" }, "the file's front has no status and no priority");
+    assert.deepEqual(refillFileFront("opt", 2), { epic: null, standing: "opt.md", after: [], related: [], effort: "high", size: 2, defer_until: null, kind: "refill" }, "the file's front has no status and no priority");
+  });
+
+  it("reads the refill owner's effort from the **Effort:** line of ## Refill, high with none, and throws on a word that is no effort", () => {
+    const epicText = (refill: string): string => `# opt.md\n\n**Effort:** max\n\n## Refill\n\nThe refill.\n${refill}\n## Kinds\n\n**Effort:** low\n`;
+    assert.deepEqual(
+      [refillEffort(epicText("**Effort:** `medium`\n")), refillEffort(epicText("")), refillEffort("# opt.md\n")],
+      ["medium", "high", "high"],
+    );
+    assert.throws(() => refillEffort(epicText("**Effort:** hard\n")), /^Error: the \*\*Effort:\*\* line of `## Refill` names `hard`, no effort/);
   });
 });
 

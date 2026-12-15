@@ -47,10 +47,10 @@ function priorityInput(kind: "story" | "epic", name: string, priority: number | 
   return input;
 }
 
-/** A story's effort cell: its own `effort`, or, muted, the `owner` setting's effort it runs at when it sets none. */
-function effortCell(effort: string | null, ownerEffort: string): HTMLTableCellElement {
-  const cell = el("td", effort === null ? "muted" : undefined, effort ?? ownerEffort);
-  cell.title = effort === null ? "The story sets no effort: its phase owners run at the owner setting's effort" : "The story's phase owners run at this effort";
+/** A story's effort cell: its own `effort`, which its phase owners run at, or a warning `none` when it sets none, since the runner stops such a story. */
+function effortCell(effort: string | null): HTMLTableCellElement {
+  const cell = el("td", effort === null ? "warn" : undefined, effort ?? "none");
+  cell.title = effort === null ? "The story sets no effort: the runner stops it at its next phase until one is set" : "The story's phase owners run at this effort";
   return cell;
 }
 
@@ -282,7 +282,7 @@ export function renderBacklog(view: BacklogView): void {
       table.append(
         line(
           "story-data-row",
-          effortCell(story.effort, view.ownerEffort),
+          effortCell(story.effort),
           el("td", story.size === null ? "muted" : undefined, story.size === null ? "none" : `~${story.size}`),
           epic && el("td", undefined, priorityInput("story", story.id, story.priority)),
         ),

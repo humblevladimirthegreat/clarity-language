@@ -3,6 +3,7 @@
   "epic": "prose-in-step.md",
   "after": [],
   "related": [],
+  "effort": "high",
   "size": 3,
   "defer_until": null,
   "areas": [

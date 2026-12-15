@@ -17,8 +17,10 @@
 // session committed (head_end, files_changed, lines_added, lines_removed, lines_modified;
 // scripts/lib/git-line-stats.ts); `endFields` (wall_ms, commits, lines by kind, heavy_wait_ms, agents); owner_model
 // (`ownerModel`: the owner's model, `opus` read as `fable` under the fable override); and the report's outcome and
-// verify (`reportFields`). One result line is printed at exit (`resultLine`). Before it starts the process, the
-// launcher checks `claude --version` against MIN_CLAUDE, since an older Agent tool takes no `effort`.
+// verify (`reportFields`). One result line is printed at exit (`resultLine`). The owner runs at `--effort` when given,
+// else at the story file's own `effort` (`launchEffort`), which the start line records as `effort`; a story with
+// neither is refused. Before it starts the process, the launcher checks `claude --version` against MIN_CLAUDE, since
+// an older Agent tool takes no `effort`.
 import { spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -34,7 +36,8 @@ import { gitHead, sessionLineStats } from "./lib/git-line-stats.js";
 import { git, type GitRun } from "./lib/git-run.js";
 import { handoffIssues } from "./lib/handoff-check.js";
 import { gateRel } from "./lib/phase-gate.js";
-import { planFile, PLANS_ACTIVE_DIR, STORIES_DIR, storyFile } from "./lib/plan-paths.js";
+import { parseStoryFile } from "./lib/backlog-files.ts";
+import { planFile, PLANS_ACTIVE_DIR, STORIES_DIR, storyFile, storyId } from "./lib/plan-paths.js";
 import { endFields, startFields } from "./lib/run-line.js";
 import { DEFAULT_CONTEXT_THRESHOLD } from "./lib/run-queue-settings.js";
 import { EFFORTS, reportOutcome } from "./lib/run-queue-state.js";
@@ -61,7 +64,11 @@ export function versionAtLeast(text: string, min: string): boolean {
   return true;
 }
 
-export type ConductArgs = { name: string; phase: string; rest: boolean; fixHandoff: boolean; fixGate: boolean; model: string; effort: string; context: number; fableOverride: boolean };
+/** The launcher's arguments; `effort` is `--effort`, null when it is not given (the story's own `effort` then, `launchEffort`). */
+export type ConductArgs = { name: string; phase: string; rest: boolean; fixHandoff: boolean; fixGate: boolean; model: string; effort: string | null; context: number; fableOverride: boolean };
+
+/** The arguments of a launch whose effort is resolved (`launchEffort`). */
+export type LaunchArgs = ConductArgs & { effort: string };
 
 /** A story given by id, file name or path: its id. */
 const storyName = (story: string): string => basename(story).replace(/\.md$/, "");
@@ -78,7 +85,8 @@ export const cli = defineCli({
     "tmp/logs/conduct-<story>-phase-<N>.json, its stderr and final text to tmp/logs/conduct-<story>-phase-<N>.log. The\n" +
     "launcher appends the phase's line to tmp/state/full-runs.jsonl as the process starts, and at exit adds its end, exit,\n" +
     "report, cost, commits and line counts, owner model and the report's outcome (each field: `RunLine` in\n" +
-    "scripts/lib/full-runs-line.ts).",
+    "scripts/lib/full-runs-line.ts). The owner runs at --effort when given, else at the story's own `effort`, which\n" +
+    "the line records.",
   args: [
     {
       name: "story",
@@ -112,7 +120,7 @@ export const cli = defineCli({
         "tmp/state/full-runs/<story>-phase-<N>-gate.txt (scripts/lib/phase-gate.ts); the runner's one fix of a failed gate",
     },
     model: { type: "string", value: "MODEL", default: "opus", help: "the owner's model" },
-    effort: { type: "string", value: "LEVEL", choices: EFFORTS, default: "high", help: "the owner's effort" },
+    effort: { type: "string", value: "LEVEL", choices: EFFORTS, help: "the owner's effort, overriding the story's own `effort` (the default)" },
     context: {
       type: "string",
       value: "TOKENS",
@@ -131,6 +139,7 @@ export const cli = defineCli({
     2: [
       "a bad argument (one line on stderr says which)",
       "no story file",
+      "the story sets no `effort` and no --effort is given, or its front matter does not read",
       `the claude on PATH is older than ${MIN_CLAUDE} or could not run`,
       "the process exited 2",
     ],
@@ -150,7 +159,7 @@ function conductArgs({ args, flags }: Parsed): ConductArgs {
     fixHandoff: flags["fix-handoff"],
     fixGate: flags["fix-gate"],
     model: flags.model,
-    effort: flags.effort,
+    effort: flags.effort ?? null,
     context: Number(flags.context),
     fableOverride: flags["fable-override"],
   };
@@ -231,7 +240,7 @@ export function unitWorktreesDir(root: string, run: GitRun = git): string {
  * The `claude` arguments for one phase owner's process; `units` is the unit worktrees' folder (`unitWorktreesDir`),
  * added to the session's folders so its leaves' Bash views count as reads.
  */
-export function claudeArgs(args: ConductArgs, session: string, started: Date = new Date(), units?: string, issues: string[] = []): string[] {
+export function claudeArgs(args: LaunchArgs, session: string, started: Date = new Date(), units?: string, issues: string[] = []): string[] {
   return [
     "-p",
     buildPrompt(args, session, started, issues),
@@ -261,6 +270,14 @@ export function claudeArgs(args: ConductArgs, session: string, started: Date = n
 export function claudeEnv(env: NodeJS.ProcessEnv = process.env, fableOverride = false, context = DEFAULT_CONTEXT): NodeJS.ProcessEnv {
   const { CLAUDE_CODE_DISABLE_CLAUDE_MDS: _off, ...kept } = env;
   return { ...kept, [CONTEXT_ENV]: String(context), CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0", ...(fableOverride ? { FABLE_OVERRIDE: "1" } : {}) };
+}
+
+/**
+ * The effort the owner runs at: `given` (`--effort`) when set, else the `effort` of the story file's front matter
+ * (`storyText`, story `name`'s). Null when neither names one. Throws when the front matter does not read.
+ */
+export function launchEffort(given: string | null, name: string, storyText: string): string | null {
+  return given ?? parseStoryFile(storyId(name), storyText, false).file.effort ?? null;
 }
 
 /** The phase line's `owner_model` field: the owner's model, `opus` read as `fable` when `fableOverride` is on. */
@@ -399,13 +416,25 @@ export function resultLine(report: string, ok: boolean, exit: number, session: s
 async function main(): Promise<void> {
   const parsed = cli.parse(process.argv.slice(2));
   if (parsed.flags["fix-handoff"] && parsed.flags["fix-gate"]) cli.refuse(TWO_FIXES);
-  const args = conductArgs(parsed);
+  const given = conductArgs(parsed);
   const root = checkoutAt(REPO_ROOT);
-  const story = storyFile(root, args.name);
+  const story = storyFile(root, given.name);
   if (!existsSync(story)) {
-    console.error(`conduct: no story ${args.name}.md in ${STORIES_DIR}/`);
+    console.error(`conduct: no story ${given.name}.md in ${STORIES_DIR}/`);
     process.exit(2);
   }
+  let effort: string | null;
+  try {
+    effort = launchEffort(given.effort, given.name, readFileSync(story, "utf8"));
+  } catch (e) {
+    console.error(`conduct: the front matter of ${given.name}.md does not read: ${(e as Error).message}`);
+    process.exit(2);
+  }
+  if (effort === null) {
+    console.error(`conduct: story ${given.name} sets no \`effort\`; set one of ${EFFORTS.join(", ")} in its front matter (backlog.md#frontmatter-fields), or give --effort`);
+    process.exit(2);
+  }
+  const args: LaunchArgs = { ...given, effort };
   // A handoff fix names the handoff check's issues as they stand now; a gate fix, the ones the runner left.
   const handoff = planFile(root, args.name);
   const gate = join(REPO_ROOT, gateRel(args.name, args.phase));
@@ -439,6 +468,7 @@ async function main(): Promise<void> {
     phase: phaseLabel(args.phase),
     ...phaseIndex(args.phase),
     rest: args.rest,
+    effort: args.effort,
     ...(args.fixHandoff || args.fixGate ? { handoff_fix: true } : {}),
     session,
     start: start.toISOString(),

@@ -30,6 +30,8 @@ export type StorySession = {
   end: string | null;
   costUsd: number | null;
   exit: number | null;
+  /** The effort a phase owner ran at, from its run line; null when the line keeps none (an older line, a session build's). */
+  effort: string | null;
 };
 
 /** A story's run, as `resolveStory` reads it from the main checkout and the project folders. */
@@ -173,9 +175,10 @@ export function resolveStory(mainRoot: Checkout, id: string, projects?: string, 
       end: line?.end ?? null,
       costUsd: typeof line?.cost_usd === "number" ? line.cost_usd : null,
       exit: typeof line?.exit === "number" ? line.exit : null,
+      effort: line?.effort ?? null,
     };
   });
-  for (const r of runners) sessions.push({ id: r.id, file: r.file, role: RUNNER, phase: null, tag: null, start: null, end: null, costUsd: null, exit: null });
+  for (const r of runners) sessions.push({ id: r.id, file: r.file, role: RUNNER, phase: null, tag: null, start: null, end: null, costUsd: null, exit: null, effort: null });
   // A report is kept once, by name: main's copy first, else the checkout's.
   const byName = new Map<string, string>();
   for (const root of roots) {
@@ -474,8 +477,8 @@ export function subagentTypes(s: StorySession, analyses: StoryAnalysis[]): strin
 /**
  * **Steps:** each `spent` step, in order, with its points (and its dollars when recorded), its share of the 7-day
  * window where a `before`/`after <id>.md <step>` reading pair brackets it (`windowDeltas`), and each session in it:
- * dollars beside the recorded `cost_usd`, weighted tokens, minutes, exit, model and tag, and under a phase owner its
- * subagents by type (`subagentTypes`). Sessions in no step close it.
+ * dollars beside the recorded `cost_usd`, weighted tokens, minutes, exit, model, a phase owner's effort (`effort ?`
+ * when its line keeps none) and tag, and under a phase owner its subagents by type (`subagentTypes`). Sessions in no step close it.
  */
 export function stepLines(run: StoryRun, analyses: StoryAnalysis[], readings: Reading[] = []): string[] {
   const spent = run.state.spent ?? [];
@@ -497,6 +500,7 @@ export function stepLines(run: StoryRun, analyses: StoryAnalysis[], readings: Re
       mins(sp.minutes),
       `exit ${s.exit ?? "?"}`,
       ...(sp.models.length ? [sp.models.join("+")] : []),
+      ...(s.role === PHASE_OWNER ? [`effort ${s.effort ?? "?"}`] : []),
       ...(s.tag ? [`tag ${s.tag}`] : []),
     ];
     const line = `  ${s.id.slice(0, 8)} ${s.role}${s.phase ? ` ${s.phase}` : ""}: ${parts.join(" · ")}`;

@@ -80,7 +80,7 @@ describe("backlog: story files", () => {
     const compact = '---\n{ "status": "todo", "epic": "e.md", "priority": 2,\n  "after": [], "related": [], "size": 4, "defer_until": null }\n---\nThe body.\n';
     const s = fromText("c", compact);
     assert.deepEqual([s.priority, s.body], [2, "The body.\n"]);
-    assert.equal(storyText(s), storyText(story("c", { priority: 2, size: 4, areas: undefined, body: "The body.\n" })));
+    assert.equal(storyText(s), storyText(story("c", { priority: 2, effort: undefined, size: 4, areas: undefined, body: "The body.\n" })));
   });
 
   it("writes kind, audit, opportunity, reload, skipRetro and standing in place, only when set, and reads them back", () => {

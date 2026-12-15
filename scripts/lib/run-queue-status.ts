@@ -14,7 +14,7 @@ import { storedSettings } from "./runner-settings-store.ts";
 import { pickSettings, underWayOf, whenEachEnds } from "./backlog-queue.ts";
 import { git, type GitRun } from "./git-run.ts";
 import { parallelEpic } from "./run-queue-slots.ts";
-import { costTotal, DEFAULT_OWNER } from "./run-queue-state.ts";
+import { costTotal } from "./run-queue-state.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { decisionLines, parkHead, parkViewOf, storeReads, type StoreReads } from "./runner-status.ts";
 import { type EndStep, nextEndStep, storyStage } from "./story-stage.ts";
@@ -111,7 +111,7 @@ export type BacklogStoryView = {
   id: string;
   status: Story["status"];
   priority: number | null;
-  /** The phase owner's effort the story sets, null when it sets none (the view's `ownerEffort` then applies). */
+  /** The effort the story's phase owners run at, its own `effort`; null when it sets none, which the runner stops it for. */
   effort: string | null;
   /** The forecast in phases, null when the story has none. */
   size: number | null;
@@ -181,10 +181,9 @@ export type NextView = { ends: string | null; id: string | null };
 
 /**
  * The product backlog as `--status` and the runner UI show it: the open top-level items by priority, the ledger's open
- * opportunities, `next`, what the runner starts when each story in a slot ends, as `next` names it (`nextViews`), and
- * `ownerEffort`, the `owner` setting's effort, which a story that sets no `effort` runs at.
+ * opportunities, and `next`, what the runner starts when each story in a slot ends, as `next` names it (`nextViews`).
  */
-export type BacklogView = { items: BacklogItemView[]; opportunities: string[]; next: NextView[]; ownerEffort: string };
+export type BacklogView = { items: BacklogItemView[]; opportunities: string[]; next: NextView[] };
 
 /** The reason a launch of story `id` would hold on now (the slot checks'), or null when it would fire or refuse. */
 function holdWhy(backlog: Backlog, id: string): string | null {
@@ -268,8 +267,7 @@ function viewOf(backlog: Backlog, ledgerFile: string, reads: StoreReads, run: Gi
       stories: item.stories.map((s) => storyView(backlog, s, reads.stateOf(s.id), reads)),
     }),
   );
-  const ownerEffort = storedSettings(backlog.root, { readOnly: true })?.owner?.effort ?? DEFAULT_OWNER.effort;
-  return { items, opportunities: openOpportunities(ledgerFile), next: nextViews(backlog, reads, run), ownerEffort };
+  return { items, opportunities: openOpportunities(ledgerFile), next: nextViews(backlog, reads, run) };
 }
 
 /**

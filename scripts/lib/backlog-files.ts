@@ -28,7 +28,8 @@ const AUDITS = ["auto", "review"] as const satisfies readonly StoryAudit[];
 
 /**
  * The frontmatter of a story file: every key it may hold, and no other. A left-out link list reads as `[]`, a left-out
- * `size` or `defer_until` as null; a flag, and `effort`, is left out when it is not set.
+ * `size` or `defer_until` as null; a flag is left out when it is not set. `effort` is left out only on a done story,
+ * which `validateFiles` checks.
  */
 export const storyFileSchema = z.strictObject({
   /** The epic's file name (`name.md`), or null for a lone story. */
@@ -40,7 +41,7 @@ export const storyFileSchema = z.strictObject({
   supersedes: z.array(z.string()).exactOptional(),
   /** The story a carryover came from. */
   from: z.string().nullable().exactOptional(),
-  /** The phase owner's effort; left out, the `owner` setting's effort (`high` unless set). */
+  /** The effort every phase owner of the story runs at (`planning.md#choosing-effort`); required on a story not done, which `validateFiles` checks. */
   effort: z.enum(EFFORTS).exactOptional(),
   /** The forecast in phases. */
   size: z.number().min(0).nullable().default(null),
@@ -97,7 +98,7 @@ const KEY_PROBLEMS: Record<FrontKey, string> = {
   related: "`related` must be a list of story ids",
   supersedes: "`supersedes` must be a list of story ids",
   from: "`from` must be a story id or null",
-  effort: `\`effort\` must be one of ${EFFORTS.join(", ")}, or left out`,
+  effort: `\`effort\` must be one of ${EFFORTS.join(", ")}`,
   size: "`size` must be a number of units or null",
   defer_until: "`defer_until` must be an ISO date or null",
   reload: "`reload` must be true or false, or left out",
@@ -307,7 +308,8 @@ export function joinBacklog(files: BacklogFiles, records: BacklogRecords): Backl
 /**
  * The problems the files alone show, as messages (`docs/meta/procedures/backlog.md#commands-and-checks`): a file that
  * does not parse, an id that is not a plan file name or not unique, a frontmatter `id` that is not the file name, a
- * link to no story, an open story whose epic is in no epic folder, the refill rules, and a cycle of `after` links. A
+ * link to no story, an open story with no `effort`, an open story whose epic is in no epic folder or with no areas, the
+ * refill rules, and a cycle of `after` links. A
  * story counts as done when its file sits in `done/`.
  */
 export function validateFiles(files: BacklogFiles): string[] {
@@ -332,6 +334,7 @@ export function validateFiles(files: BacklogFiles): string[] {
     ];
     for (const [key, ids] of links) for (const id of ids) if (!known.has(id)) out.push(`story \`${s.id}\`: \`${key}\` names \`${id}\`, no story`);
     if (s.done) continue;
+    if (s.effort === undefined) out.push(`story \`${s.id}\`: no \`effort\`, one of ${EFFORTS.join(", ")} (\`backlog.md#frontmatter-fields\`, \`planning.md#choosing-effort\`)`);
     const epic = s.epic === null ? null : epicOf(s.epic);
     if (s.epic !== null && !epic!.found) out.push(`story \`${s.id}\`: epic \`${epicFile(s.epic)}\` is in no epic folder`);
     else if (s.epic !== null && epic!.status === null) out.push(`story \`${s.id}\`: epic \`${epicFile(s.epic)}\` has no **Status:** keyword (READY or REFINING)`);

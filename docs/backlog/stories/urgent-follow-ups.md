@@ -3,6 +3,7 @@
   "epic": null,
   "after": [],
   "related": [],
+  "effort": "xhigh",
   "size": null,
   "defer_until": null,
   "areas": [
@@ -12,6 +13,8 @@
 }
 ---
 Have whoever writes a follow-up item flag it as urgent, show urgent items wherever the backlog is read, and add an urgent-only refill, so an urgent item is acted on within days, not at the next full refill.
+
+**Why `xhigh`:** the urgent count in `run-queue-status.ts` and the runner UI, and the one-open-refill rule per scope, change runner machinery on the always-review list.
 
 **Design authority:** `docs/meta/procedures/backlog.md#follow-ups` (the item and its tag), `docs/meta/procedures/standing-epics.md#refill` (the refill and its scope), the `## Refill` section of `docs/backlog/epics/follow-ups.md` (the checker's and synthesizer's work).
 

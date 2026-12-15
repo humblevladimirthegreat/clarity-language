@@ -17,10 +17,10 @@ import { DONE_STORIES_DIR, EPICS_DIR, epicFile, storyId } from "../plan-paths.ts
 
 export type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 
-/** A story in an epic unless `epic: null`, in area `tooling` unless `areas` says otherwise; ready by default (todo, priority 1). */
+/** A story in an epic unless `epic: null`, in area `tooling` at effort `high` unless `areas` or `effort` says otherwise; ready by default (todo, priority 1). */
 export function story(id: string, spec: StorySpec = {}): Story {
   const { body, ...front } = spec;
-  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, areas: ["tooling"], ...front, id: storyId(id), body: body ?? "The part.\n\n## Definition of Done\n\n- The part is done.\n" };
+  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], effort: "high", size: 1, defer_until: null, areas: ["tooling"], ...front, id: storyId(id), body: body ?? "The part.\n\n## Definition of Done\n\n- The part is done.\n" };
 }
 
 export const lone = (id: string, spec: StorySpec = {}): Story => story(id, { epic: null, body: "The spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n", ...spec });

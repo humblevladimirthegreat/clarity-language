@@ -5,6 +5,7 @@
     "prose-in-step-table-checks"
   ],
   "related": [],
+  "effort": "high",
   "size": 3,
   "defer_until": null,
   "areas": [

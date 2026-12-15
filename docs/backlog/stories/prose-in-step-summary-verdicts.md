@@ -5,6 +5,7 @@
     "prose-in-step-section-stamp"
   ],
   "related": [],
+  "effort": "high",
   "size": 2,
   "defer_until": null,
   "areas": [

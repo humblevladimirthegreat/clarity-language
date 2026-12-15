@@ -45,7 +45,7 @@ type Fixture = {
   put: (s: Story, state?: StoryState) => void;
   /** Seeds each epic's priority in the store. */
   priorities: (of: Record<string, number | null>) => void;
-  /** The report's lines, on 2026-12-05, with no ledger; its `git log`s through the scene's `gitRaw`. */
+  /** The report's lines, on 2026-12-05, with no ledger and the run lines of `RUNS`; its `git log`s through the scene's `gitRaw`. */
   report: () => string[];
 };
 
@@ -81,13 +81,16 @@ function withFixture<T>(root: string, run: GitRun, build: (f: Fixture) => T): T 
       report: () => {
         const backlog = loadBacklog(at, new Date());
         backlog.today = "2026-12-05";
-        return refineReport(backlog, join(root, "no-ledger.md"), run);
+        return refineReport(backlog, join(root, "no-ledger.md"), run, join(root, RUNS));
       },
     });
   } finally {
     forgetStore(at);
   }
 }
+
+/** The fixture's run lines file, relative to its root; none is written unless a case writes it. */
+const RUNS = "full-runs.jsonl";
 
 /** A report case on a repo with no commit: every `git log` fails, so no file has a date. */
 const noCommit = <T>(build: (f: Fixture) => T): { repo: object; run: (c: SceneContext) => T } => ({ repo: {}, run: ({ root, gitRaw }) => withFixture(root, gitRaw, build) });
@@ -207,11 +210,27 @@ export const SCENES = defineScenes("backlog-refine", {
     for (const s of [story("a", { after: ["b"] }), story("b", { after: ["a"] }), story("c", { after: ["a"] }), story("d"), story("g", { epic: "f.md", after: ["d"] })]) f.put(s);
     return f.report();
   }),
-  /** Todo `b` of size 3, lone done `c` with no size, and done `a` of size 2 with its costs and spent points. */
+  /**
+   * Todo `b` of size 3 at high, `d` at xhigh and lone `g` at max, lone done `c` with no size, and done `a` of size 2
+   * with its costs and spent points. The run lines: `a`'s P1 at high, its P2 at high and then its handoff fix at
+   * xhigh, its retro's; `c`'s P1 with no effort; another story's P1.
+   */
   sizes: noCommit((f) => {
     f.write(inEpics("e.md"), READY_EPIC("e"));
     f.priorities({ "e.md": 1 });
-    f.put(story("b", { size: 3, priority: 2 }));
+    const run = (story: string, extra: object): string => JSON.stringify({ proposal: `${story}.md`, session: `s-${story}`, schema: 2, story, ...extra });
+    const lines = [
+      run("a", { role: "phase", phase: "P2", phase_index: 2, effort: "high" }),
+      run("a", { role: "phase", phase: "P1", phase_index: 1, effort: "high" }),
+      run("a", { role: "phase", phase: "P2", phase_index: 2, effort: "xhigh", handoff_fix: true }),
+      run("a", { role: "retro" }),
+      run("c", { role: "phase", phase: "P1", phase_index: 1 }),
+      run("x", { role: "phase", phase: "P1", phase_index: 1, effort: "low" }),
+    ];
+    f.write(RUNS, `${lines.join("\n")}\n`);
+    f.put(story("b", { size: 3, priority: 2, effort: "high" }));
+    f.put(story("d", { size: 1, priority: 3, effort: "xhigh" }));
+    f.put(story("g", { epic: null, effort: "max" }));
     f.put(story("c", { status: "done", epic: null, size: null }));
     f.put(story("a", { status: "done", size: 2 }), {
       costs: [

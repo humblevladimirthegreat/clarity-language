@@ -15,9 +15,9 @@ let root: MainCheckout;
 
 type FileSpec = Partial<Omit<StoryFile, "id">>;
 
-/** A story file in epic `e.md` unless `epic: null`. */
+/** A story file in epic `e.md` unless `epic: null`, at effort `high` unless `spec` sets another. */
 function file(id: string, spec: FileSpec = {}): StoryFile {
-  return { epic: "e.md", after: [], related: [], size: 1, defer_until: null, body: "The part.\n", done: false, ...spec, id: storyId(id) };
+  return { epic: "e.md", after: [], related: [], effort: "high", size: 1, defer_until: null, body: "The part.\n", done: false, ...spec, id: storyId(id) };
 }
 
 /** Epic `name`'s file with **Status:** keyword `status`, in the one epic folder unless `folder` names an old one. */
@@ -103,7 +103,7 @@ describe("backlog files: a story file", () => {
     root = tempCheckout("backlog-files-");
     const joined = { ...file("a"), status: "running", priority: 2, skipRetro: true, created: "2026-01-01T00:00:00.000Z" } as StoryFile;
     const text = readFileSync(writeStoryFile(root, joined), "utf8");
-    assert.equal(text, `---\n${JSON.stringify({ epic: "e.md", after: [], related: [], size: 1, defer_until: null }, null, 2)}\n---\nThe part.\n`);
+    assert.equal(text, `---\n${JSON.stringify({ epic: "e.md", after: [], related: [], effort: "high", size: 1, defer_until: null }, null, 2)}\n---\nThe part.\n`);
     assert.throws(() => writeStoryFile(root, file("b", { done: true })), /^Error: story `b`: a done story's file is in `docs\/backlog\/done\/`/);
     assert.throws(() => writeStoryFile(root, file("c", { defer_until: "soon" })), /^Error: story `c`: `defer_until` must be an ISO date or null$/);
     assert.deepEqual(loadFiles(root, new Date()).stories.map((s) => s.id), ["a"]);
@@ -134,8 +134,8 @@ describe("backlog files: a story file", () => {
       [{ epic: null, supersedes: "b" }, "`supersedes` must be a list of story ids"],
       [{ epic: null, from: 3 }, "`from` must be a story id or null"],
       [{ epic: null, size: -1 }, "`size` must be a number of units or null"],
-      [{ epic: null, effort: "extreme" }, "`effort` must be one of low, medium, high, xhigh, max, or left out"],
-      [{ epic: null, effort: null }, "`effort` must be one of low, medium, high, xhigh, max, or left out"],
+      [{ epic: null, effort: "extreme" }, "`effort` must be one of low, medium, high, xhigh, max"],
+      [{ epic: null, effort: null }, "`effort` must be one of low, medium, high, xhigh, max"],
       [{ epic: null, defer_until: "2027-1-1" }, "`defer_until` must be an ISO date or null"],
       [{ epic: null, reload: "yes" }, "`reload` must be true or false, or left out"],
       [{ epic: null, cloud: 1 }, "`cloud` must be true or false, or left out"],
@@ -155,10 +155,10 @@ describe("backlog files: a story file", () => {
 
   it("loads an old-format file, reading past its status, priority and skipRetro, and lists it", () => {
     root = tempCheckout("backlog-files-");
-    putStory("old", { status: "running", epic: "e.md", priority: 1.5, after: [], related: [], size: 2, defer_until: null, skipRetro: true, kind: "fix" });
-    putStory("odd", { status: "no such status", epic: null, priority: "high", areas: ["tooling"] });
+    putStory("old", { status: "running", epic: "e.md", priority: 1.5, after: [], related: [], effort: "high", size: 2, defer_until: null, skipRetro: true, kind: "fix" });
+    putStory("odd", { status: "no such status", epic: null, priority: "high", effort: "high", areas: ["tooling"] });
     putStory("gone", { status: "done", epic: "e.md", priority: null }, true);
-    putStory("new", { epic: "e.md" });
+    putStory("new", { epic: "e.md", effort: "medium" });
     put(...epic("e.md", "**Priority:** 2\n", "READY", EPICS_DIR));
     put(...epic("unnamed.md", "**Priority:** 3 for now\n", "REFINING", EPICS_DIR));
     put(...epic("plain.md"));
@@ -166,7 +166,7 @@ describe("backlog files: a story file", () => {
     assert.deepEqual(files.problems, []);
     assert.deepEqual(files.stories.map((s) => [s.id, s.done]), [["gone", true], ["new", false], ["odd", false], ["old", false]]);
     const old = files.stories.find((s) => s.id === "old")!;
-    assert.deepEqual(old, { epic: "e.md", after: [], related: [], size: 2, defer_until: null, kind: "fix", id: "old", body: "The part.\n", done: false });
+    assert.deepEqual(old, { epic: "e.md", after: [], related: [], effort: "high", size: 2, defer_until: null, kind: "fix", id: "old", body: "The part.\n", done: false });
     for (const key of LEGACY_KEYS) assert.equal(Object.hasOwn(old, key), false, key);
     assert.deepEqual(files.legacy, [
       `${STORIES_DIR}/odd.md`,
@@ -205,7 +205,7 @@ describe("backlog files: the join", () => {
   it("joins a file with no record as todo with no priority", () => {
     const files = checkout([file("a", { kind: "fix" })]);
     const b = joinBacklog(files, NO_RECORDS);
-    assert.deepEqual(b.stories, [{ status: "todo", epic: "e.md", priority: null, after: [], related: [], size: 1, defer_until: null, kind: "fix", created: null, id: "a", body: "The part.\n" }]);
+    assert.deepEqual(b.stories, [{ status: "todo", epic: "e.md", priority: null, after: [], related: [], effort: "high", size: 1, defer_until: null, kind: "fix", created: null, id: "a", body: "The part.\n" }]);
     assert.deepEqual(b.epics.get(epicFile("e.md")), { name: "e.md", found: true, status: "READY", priority: null, dependsOn: [], standing: null, areas: ["tooling"], parallel: null, created: null });
     assert.deepEqual([b.root, b.problems, b.unparsed, b.today], [root, [], [], files.today]);
   });
@@ -248,10 +248,10 @@ describe("backlog files: validateFiles", () => {
   it("reports ids that are no plan file name or not unique, a frontmatter id that is not the file name, and links to no story", () => {
     // A file name `storyId` refuses is written by hand, since `file` makes a `StoryId`.
     const files = checkout([file("a", { after: ["nope"], related: ["b"], supersedes: ["gone"], from: "lost" }), file("b")], [epic("e.md"), [`${STORIES_DIR}/Bad Id.md`, `---\n${JSON.stringify({ epic: null })}\n---\nThe part.\n`]]);
-    putStory("c", { id: "other", epic: null, areas: ["tooling"] });
-    putStory("d", { id: "d", epic: null, areas: ["tooling"] });
+    putStory("c", { id: "other", epic: null, effort: "high", areas: ["tooling"] });
+    putStory("d", { id: "d", epic: null, effort: "high", areas: ["tooling"] });
     putStory("broken", { epic: 3 });
-    putStory("e", { epic: null, after: ["broken"], areas: ["tooling"] });
+    putStory("e", { epic: null, after: ["broken"], effort: "high", areas: ["tooling"] });
     assert.deepEqual(validateFiles(files), ["story `Bad Id`: the id is not a plan file name (lowercase letters, digits, `-` and `_`)", "story `a`: `after` names `nope`, no story", "story `a`: `supersedes` names `gone`, no story", "story `a`: `from` names `lost`, no story"]);
     assert.deepEqual(validateFiles(loadFiles(root, new Date())), [
       "story `broken`: `epic` must be an epic's file name or null",
@@ -308,6 +308,14 @@ describe("backlog files: validateFiles", () => {
       "story `a`: no `areas`, its own or its epic's **Areas:** line (`backlog.md#frontmatter-fields`)",
       "story `c`: no `areas`, its own or its epic's **Areas:** line (`backlog.md#frontmatter-fields`)",
       "epic `odd.md`: **Areas:** names `grammar`, no area (language, engine, learner, workflow, tooling)",
+    ]);
+  });
+
+  it("reports an open story with no effort, and passes a done one with none", () => {
+    const { effort: _a, ...a } = file("a");
+    const { effort: _b, ...b } = file("b", { done: true });
+    assert.deepEqual(validateFiles(checkout([a, b, file("c", { effort: "medium" })])), [
+      "story `a`: no `effort`, one of low, medium, high, xhigh, max (`backlog.md#frontmatter-fields`, `planning.md#choosing-effort`)",
     ]);
   });
 
