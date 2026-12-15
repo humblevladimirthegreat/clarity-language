@@ -13,7 +13,8 @@ How to write and keep the **product backlog**, the one queue of work the runner 
 | `add-follow-up` | write down a small fix you noticed and left alone |
 | `plan-story` | own a phase of a story, map a story at preflight, or split one |
 | `audit-story` | audit a standing epic's story |
-| `close-epic` | close a finished epic, or review the agent decisions log |
+| `close-epic` | close a finished epic |
+| `review` | review the agent decisions ledger |
 
 ## Stories
 <a id="stories"></a>
@@ -230,9 +231,9 @@ Turning down means "never propose this again". To drop a story that has not star
 <a id="commands-and-checks"></a>
 <!-- when: task=ask-next, refine; edits=scripts/backlog.ts, scripts/lib/backlog*.ts; runs=backlog -->
 
-`npm run backlog -- --help` (`scripts/backlog.ts`) lists the commands, and `npm run backlog -- <command> --help` gives each one's flags. The sections of this page own what a command may do: [ready and next](#ready-and-next) for `next` and `ready`, [who sets a priority](#who-sets-a-priority) for `priority`, `new` and `skip-retro`, [turning down](#turning-down) for `turn-down` and `remove`, [marking a story done](#marking-a-story-done), [finished epics](#finished-epics) for `close-epic`, [refinement](#refinement) for `refine`, [the store](#story-state-files) for `show`, `state-log`, `backup`, `restore` and `migrate`, [the doctor](#the-doctor) for `forget`, and [answering a decision](#decide) for `decide`. `migrate --write` is refused while a runner is alive.
+`npm run backlog -- --help` (`scripts/backlog.ts`) lists the commands, and `npm run backlog -- <command> --help` gives each one's flags. The sections of this page own what a command may do: [ready and next](#ready-and-next) for `next` and `ready`, [who sets a priority](#who-sets-a-priority) for `priority`, `new` and `skip-retro`, [turning down](#turning-down) for `turn-down` and `remove`, [marking a story done](#marking-a-story-done), [finished epics](#finished-epics) for `close-epic`, [refinement](#refinement) for `refine`, [the store](#story-state-files) for `show`, `state-log`, `backup`, `restore` and `migrate`, [the doctor](#the-doctor) for `forget`, [answering a decision](#decide) for `decide`, and [agent decisions](#agent-decisions) for `review`. `migrate --write` is refused while a runner is alive.
 
-`new`, `turn-down`, `remove`, `forget`, `close-epic` and `decide` write as `agent` in a Claude Code session, as `user` otherwise.
+`new`, `turn-down`, `remove`, `forget`, `close-epic`, `decide` and `review` write as `agent` in a Claude Code session, as `user` otherwise.
 
 ### Answering a decision
 <a id="decide"></a>
@@ -275,20 +276,22 @@ A story built outside the runner, by hand or in a trial, is marked done with `np
 <a id="finished-epics"></a>
 <!-- when: task=close-epic, refine; edits=docs/backlog/epics/** -->
 
-An epic is **finished** when it is `READY`, is not a [standing epic](standing-epics.md), and at least one story names it and every story that names it is done (`finishedEpic`, `scripts/lib/backlog.ts`). A finished epic is **closed**: the *Decided by agent* part of its **Status:** paragraph, if it has one, moves to the [agent decisions](#agent-decisions) log, and its file and its record are deleted. It then counts as landed for each **Depends on:** line that names it. Unreviewed agent decisions never hold an epic back.
+An epic is **finished** when it is `READY`, is not a [standing epic](standing-epics.md), and at least one story names it and every story that names it is done (`finishedEpic`, `scripts/lib/backlog.ts`). A finished epic is **closed**: its file and its record are deleted, and nothing moves, since its stories' [agent decisions](#agent-decisions) are in the ledger already. It then counts as landed for each **Depends on:** line that names it. Unreviewed agent decisions never hold an epic back.
 
 When the runner lands an epic's last story, it closes the epic on the story's run branch, so the deletion reaches `main` with the merge. An epic finished outside the runner shows up under *finished epics* at the next [refinement](#refinement), and `npm run backlog -- close-epic <name>` closes it.
 
 ### Agent decisions
 <a id="agent-decisions"></a>
-<!-- when: task=close-epic, refine; edits=docs/backlog/agent-decisions.md -->
+<!-- when: task=review, close-epic, refine; edits=docs/backlog/agent-decisions.tsv -->
 
-`docs/backlog/agent-decisions.md` is the audit log of *Decided by agent* entries ([settling a decision](conducting.md#settling-a-decision)) whose epic or handoff is gone. It gets one `## ` section per source, named with the date it moved:
+`docs/backlog/agent-decisions.tsv` is the ledger of the review-later decisions phase owners settle ([settling a decision](conducting.md#settling-a-decision)), one line each, with the date, the story, its epic, the decision and its reason, its confidence, and the commits that carry it. Its cells are `DECISION_COLUMNS` in `scripts/lib/agent-decisions.ts`, with the meaning of each on the type `AgentDecision`. It is tab-separated, with a `#` header naming the cells and `-` for an empty cell, and git merges it by union (`.gitattributes`): lines are appended, never reordered, and only a line's review cells are filled in later. A line's id is `<story>-<n>`, `n` counting that story's lines from 1, and a story's lines stay when its file moves or is deleted. The `commits` cell names each commit by its subject, never its hash, since the runner rebases a run branch; lines from before the ledger hold hashes.
 
-- a [finished epic](#finished-epics)'s entries, when the epic is closed;
-- a lone story's handoff's entries, when the runner removes a handoff its last phase left in the tree and no epic can take them ([phases and rebases](queues.md#phases-and-rebases)).
+`npm run backlog -- review` lists the lines not yet reviewed, grouped by story: flagged ones first, then low, medium and high confidence. `--all` lists every line. A subject in `commits` is shown with the hash it resolves to in the checkout.
 
-The entries are copied word for word, with their confidence, flag and commit hash. The user reviews a section, then deletes it. To undo a decision, revert its commit. The [refinement](#refinement) report lists the sections still in the log. An audited epic's rulings go to [the ledger](conducting.md#the-rulings-ledger) instead.
+- `review <id> --ok [--note TEXT]` fills the line's `reviewed` cell (`YYYY-MM-DD <who>`) and its `verdict`.
+- `review <id> --revert [--note TEXT]` fills them with the verdict `revert` and adds a [follow-up](#follow-ups) naming the line and its commits, each subject with its hash. It never runs `git revert`: the follow-up's fix undoes the decision.
+
+`review` writes as `agent` in a Claude Code session and as `user` otherwise, as [`priority`](#who-sets-a-priority) does, `--by` included, and commits its files alone, as [`decide`](#decide) does. `npm test` checks the ledger: every line has every cell, ids are unique, the story id is well formed, and `confidence`, `class`, `marks` and `verdict` hold allowed values. The [refinement](#refinement) report counts the lines not yet reviewed. An audited epic's rulings go to [the rulings ledger](conducting.md#the-rulings-ledger) instead.
 
 ## Refinement
 <a id="refinement"></a>
@@ -301,7 +304,7 @@ The entries are copied word for word, with their confidence, flag and commit has
 - **no Definition of Done**: each `todo` story with no Done list ([ready and next](#ready-and-next)), with its epic's file name or `lone`, which waits until it gets one;
 - ready epics with no story, and old ideas with no epic;
 - **finished epics**: each [finished epic](#finished-epics) the runner did not close, for `close-epic`;
-- **agent decisions to review**: each section of the [agent decisions](#agent-decisions) log;
+- **agent decisions to review**: how many lines of the [agent decisions](#agent-decisions) ledger are not yet reviewed, for `review`, and each line an agent marked reviewed, for the user to check;
 - stories blocked on what will never land (a rejected epic, a cycle), and epics whose open stories are all blocked;
 - **size against spent**: each epic's stories, and the lone stories, with `effort` and `size` beside what the done ones spent, and for a done story the efforts its phases ran at, from their lines in `tmp/state/full-runs.jsonl` in phase order (`phases at high, high/xhigh`: a phase's distinct efforts joined by `/`, `?` for a line that kept none), so effort can be weighed against spend as size is against phases;
 - **above high**: each story not `done` at `xhigh` or `max`, with its epic's file name or `lone`, for the user to confirm its effort by [choosing effort](planning.md#choosing-effort);

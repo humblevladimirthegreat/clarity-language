@@ -21,7 +21,7 @@ In this order:
 
 | Line | Holds |
 |------|-------|
-| **Status:** | `REFINING` or `READY`, the date, and a clause for each user decision with its date, which `decide` writes ([answering a decision](backlog.md#decide)). Each story that lands adds *story `x.md` landed <date>*, and its *Decided by agent* entries the user has not reviewed ([a story that lands](conducting.md#a-plan-that-lands)). |
+| **Status:** | `REFINING` or `READY`, the date, and a clause for each user decision with its date, which `decide` writes ([answering a decision](backlog.md#decide)). Each story that lands adds *story `x.md` landed <date>* ([a story that lands](conducting.md#a-plan-that-lands)). The decisions its phase owners settled for later review go on no Status line: the [agent decisions ledger](backlog.md#agent-decisions) holds them. |
 | **Related:** | Links out to the grammar pages, meta notes, data, and code it touches. |
 | **Depends on:** / **Order:** | Other epics that must land first, as backtick filenames. |
 | **Areas:** | The areas of the repo its stories change in substance, each in backticks, such as `` `language`, `engine` `` ([`areas`](backlog.md#areas)); a story's own `areas` replaces it. An epic whose stories differ, such as a standing epic, leaves it out and gives each story its own. |

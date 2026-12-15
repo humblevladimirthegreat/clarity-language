@@ -25,7 +25,7 @@ Save an `engine-diff` record before the first change. Measure each rejection's d
 - Item 4 (Text): `sentence.gPackage.B` and its key are anchored on one section.
 - Item 5 (rule 3): `yel xazozon.` is rejected, a reject witness of `reserved.topicOnlyQuestion` under D-31.
 - Item 7 (rule 1): `yel zar vowurol. zar.` is rejected, or the page allows it and it is an accept witness.
-- Item 9 (rule 1): `yel zazozon dar vayebel.` is rejected, or `questions.md#fill-all` allows it and it is an accept witness, logged as *Decided by agent*.
+- Item 9 (rule 1): `yel zazozon dar vayebel.` is rejected, or `questions.md#fill-all` allows it and it is an accept witness, logged as a line of the agent decisions ledger.
 - Item 12 (rule 6): a lone `vul` reply traces `reading.shortReply`.
 - Item 13 (rule 1): a reply does not reach past a quote, with a witness that shows it.
 - Item 14 (Text): D-80's advice shows `wal guzemel.` after a sentence.
