@@ -38586,5 +38586,324 @@
       "id": "story-model",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-15T16:43:43.474Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T16:43:43.470Z",
+      "id": "decision-records",
+      "kind": "taken-up"
+    },
+    "seq": 2197,
+    "subject": {
+      "id": "decision-records",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T16:43:43.954Z",
+    "by": "runner",
+    "command": {
+      "id": "decision-records",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 2198,
+    "subject": {
+      "id": "decision-records",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T16:43:43.969Z",
+    "by": "runner",
+    "command": {
+      "id": "decision-records",
+      "kind": "run-started"
+    },
+    "seq": 2199,
+    "subject": {
+      "id": "decision-records",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T16:59:07.733Z",
+    "by": "runner",
+    "command": {
+      "id": "decision-records",
+      "kind": "phase-started",
+      "session": "e8bbe87c-d4b7-46d3-bc07-b4147977f990"
+    },
+    "seq": 2200,
+    "subject": {
+      "id": "decision-records",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T17:00:07.144Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.18
+      },
+      "finished": "1",
+      "id": "decision-records",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 7
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 6
+        },
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 4.18
+      }
+    },
+    "seq": 2201,
+    "subject": {
+      "id": "decision-records",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T17:26:11.513Z",
+    "by": "runner",
+    "command": {
+      "id": "decision-records",
+      "kind": "phase-started",
+      "session": "0d4c49fc-6d6e-4d39-ab0c-6ca279ec4128"
+    },
+    "seq": 2202,
+    "subject": {
+      "id": "decision-records",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T17:26:12.915Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 13.24
+      },
+      "finished": "2",
+      "id": "decision-records",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 7
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 7
+        },
+        "model": "opus",
+        "step": "phase 2",
+        "usd": 13.24
+      }
+    },
+    "seq": 2203,
+    "subject": {
+      "id": "decision-records",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T17:26:13.015Z",
+    "by": "runner",
+    "command": {
+      "id": "decision-records",
+      "kind": "finishing"
+    },
+    "seq": 2204,
+    "subject": {
+      "id": "decision-records",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T17:26:13.045Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T17:26:13.041Z",
+      "id": "decision-records",
+      "kind": "step-begun",
+      "main": "2166304b9eda1d4d0319c1f88294356b09455188",
+      "step": "retro",
+      "tip": "311ba385df52592e6f8a33b50900cfd108d03b5f"
+    },
+    "seq": 2205,
+    "subject": {
+      "id": "decision-records",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T17:29:41.828Z",
+    "by": "runner",
+    "command": {
+      "id": "decision-records",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 7
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 7
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 1.23
+      }
+    },
+    "seq": 2206,
+    "subject": {
+      "id": "decision-records",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T17:29:41.851Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T17:29:41.846Z",
+      "id": "decision-records",
+      "kind": "step-begun",
+      "main": "2166304b9eda1d4d0319c1f88294356b09455188",
+      "step": "optimize",
+      "tip": "f56831b58275821e40a55ce8955169df6775c805"
+    },
+    "seq": 2207,
+    "subject": {
+      "id": "decision-records",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T17:33:20.325Z",
+    "by": "runner",
+    "command": {
+      "id": "decision-records",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 7
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 7
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 2208,
+    "subject": {
+      "id": "decision-records",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T17:33:20.349Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T17:33:20.343Z",
+      "id": "decision-records",
+      "kind": "step-begun",
+      "main": "2166304b9eda1d4d0319c1f88294356b09455188",
+      "step": "rebase",
+      "tip": "af5da414236a180f90c194090fb59d61fd909616"
+    },
+    "seq": 2209,
+    "subject": {
+      "id": "decision-records",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T17:33:20.445Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T17:33:20.436Z",
+      "id": "decision-records",
+      "kind": "step-begun",
+      "main": "2166304b9eda1d4d0319c1f88294356b09455188",
+      "step": "merge",
+      "tip": "c3b603d8b0adee761c419af2be03e50eb72b2411"
+    },
+    "seq": 2210,
+    "subject": {
+      "id": "decision-records",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T17:33:20.619Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T17:33:20.614Z",
+      "id": "decision-records",
+      "kind": "step-begun",
+      "main": "4f041d5a953e3b72eb7c64c0380cdefeed9c09a2",
+      "step": "fold",
+      "tip": "c3b603d8b0adee761c419af2be03e50eb72b2411"
+    },
+    "seq": 2211,
+    "subject": {
+      "id": "decision-records",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T17:33:20.914Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T17:33:20.906Z",
+      "id": "decision-records",
+      "kind": "step-begun",
+      "main": "4f041d5a953e3b72eb7c64c0380cdefeed9c09a2",
+      "step": "cleanup",
+      "tip": "c3b603d8b0adee761c419af2be03e50eb72b2411"
+    },
+    "seq": 2212,
+    "subject": {
+      "id": "decision-records",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T17:33:21.255Z",
+    "by": "runner",
+    "command": {
+      "id": "decision-records",
+      "kind": "done"
+    },
+    "seq": 2213,
+    "subject": {
+      "id": "decision-records",
+      "kind": "story"
+    }
   }
 ]
