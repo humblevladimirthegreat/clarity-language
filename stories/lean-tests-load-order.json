@@ -13,7 +13,11 @@
     "status": "running",
     "takenUp": "2026-12-15T13:53:13.290Z"
   },
-  "priority": null,
+  "priority": {
+    "at": "2026-12-15T14:00:51.338Z",
+    "by": "agent",
+    "value": 11
+  },
   "sessionBuild": {
     "claimed": "2026-12-15T13:53:13.290Z",
     "reading": {
