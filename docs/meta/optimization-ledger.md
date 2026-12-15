@@ -2755,3 +2755,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, no `full-runs.jsonl` line was corrected; the probe matched a string inside an edit script
+
+### OPT-094 guard-long-read refuses a whole read of a long saved tool output
+
+- **Tier:** unattended
+- **Applied:** 2026-12-15, `52fd79652`, `tips-from_decision-records.md` #1
+- **Cause:** in `decision-records` Phase 2's C4 leaf read a researcher's saved 196-line final answer (`~/.claude/projects/…/tool-results/baula8ky4.txt`) with no limit and carried it for 86 more calls, about 123k weighted, when its brief already named the trimmed inputs; the guard covered only Markdown under `docs/` (medium confidence)
+- **Change:** `scripts/hooks/guard-long-read.mjs` (`savedOutput`; for every subagent, a Read with no `limit` of a saved output over `LIMIT` lines is refused, naming the brief's inputs, `grep -n` and a sliced Read), `scripts/hooks/guard-long-read.test.ts`
+- **Expected:** about 110k weighted tokens per run where a leaf reads a long saved tool output
+- **Watch:** subagents the `guard-long-read` hook refused for a saved tool output: whether they go to their brief's inputs or a sliced Read, and whether any rereads the whole file with `limit`
+- **Harm:** a subagent that needed the whole saved answer spends extra turns, or reads it in many small slices costing more than the whole read
+- **Probe:** `hook guard-long-read`
+- **Status:** trial
+- **Runs:**
