@@ -32,29 +32,6 @@
     "by": "agent",
     "value": 5.5
   },
-  "sessionBuild": {
-    "claimed": "2026-12-15T14:04:26.492Z",
-    "forced": {
-      "by": [
-        "hygiene-untangle-interpret"
-      ],
-      "why": "I know there's another story in the epic underway"
-    },
-    "landingBegun": {
-      "at": "2026-12-15T14:15:52.302Z",
-      "main": "9384576c88ceaa03a95df15db7aab012cb94778e",
-      "step": "merged",
-      "tip": "e3cf8eea0ed57b653570799e357d92d3cc6aac1a"
-    },
-    "reading": {
-      "resets_at": "2026-12-22T03:00:00.000Z",
-      "used": 4
-    },
-    "sessions": [
-      "fc30599b-9f40-46a1-b34f-e1b204b30530"
-    ],
-    "worktree": ".claude/worktrees/hygiene-scoped-check-load"
-  },
   "skipRetro": false,
   "staged": {}
 }
