@@ -1,0 +1,43 @@
+---
+{
+  "epic": "grammar-rulings.md",
+  "after": [
+    "rulings-speech-dependents"
+  ],
+  "related": [],
+  "effort": "xhigh",
+  "size": 2,
+  "defer_until": null
+}
+---
+The spans and causation settled on their rows: each item of `grammar-rulings.md#spans-causation` by the rule it names, worked as `grammar-rulings.md#how` says, with open decision 4 of `grammar-rulings.md#open-decisions` built as the user settled it. After `rulings-speech-dependents`, which splits `turnWordModifier`, the id item 1 moves away from.
+
+**Why `xhigh`:** item 3 gives the solver a reading for every turn with a span, and items 6 to 8 add rules no engine runs yet; a wrong reading passes every check but `engine-diff` unseen.
+
+Save an `engine-diff` record before the first change. Measure each rejection's doc examples with `node scripts/find.mjs … --count` before the parser change and rewrite with `--from REV` after it.
+
+## Definition of Done
+
+- Every item's repro line ran first, batched per tool, and the handoff records each item found already settled with the output that shows it.
+- Item 1 (rule 4): `glegol y[odoze].` fails with `ySpanType`.
+- Item 2 (rule 1): `zazozon D<kimchi> vayebel.` is rejected, a reject witness of the row citing `spans.md#loans`.
+- Item 3 (rule 6): a turn with an aside is not left `noRow unit:writingSpan`, and `? zazozon vezuvel.` after `zazozon vezuvel th(zalazun vezuvel).` is answered.
+- Item 4 (rule 1): a topic word inside an aside is rejected.
+- Item 5 (rule 1): a `-r` inside a cite does not bind a word outside it, with a witness.
+- Item 6 (rule 1): a clause with two islands is rejected.
+- Item 7 (rule 4): a nested island is a reject witness of `islandSlotRole`, and the section a further cite.
+- Item 8 (rule 4): a role letter on an island's edge fails with a rejection id.
+- Item 9 (rule 1 or 2): Fix it 1 of `causation.md` is rejected, or teaches its meaning error with a marker that matches the parser.
+- Item 10 (rule 2): Fix it 1 of `cause.md` teaches its meaning error, and its marker matches the parser.
+- Item 12 (rule 2): `zazozon vudurul thahum blalazun.` is an accept witness, and the page says what it means.
+- Item 13 (rule 5): the `same` pairs on `overlay.ohel.th` and `overlay.ebel.th` against `thewum` read alike.
+- Item 14 (rule 2): `zazozon vudurul thahul blalazun.` is an accept witness, and `fault.md#fault` says what it means.
+- Item 15 (rule 2): `zazozon vudurul thahul blerulal.` is an accept witness, and the page says why it contradicts itself.
+- Open decision 4 is built as the user settled it.
+- `npm run grammar-rows -- --check` passes for `src/grammar/spans/` and `src/grammar/causation/`, and `npm run unassigned-rows -- --write` leaves no diff.
+- Each section whose rows changed has its stamp confirmed with `npm run grammar-rows -- --confirm`.
+- `node scripts/find.mjs --from REV`, `REV` the commit before the first parser change, lists no broken doc example.
+- `npm run engine-diff -- --diff` against the record saved at the story's start shows only the changes of the items settled.
+- The phase report names, for each item, the rule that settled it, or that it was already settled.
+- `npm run verify -- --changed` passes.
+- `npm run build` is clean.
