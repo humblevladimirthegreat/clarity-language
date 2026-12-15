@@ -2826,3 +2826,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `hook guard-long-read`
 - **Status:** trial
 - **Runs:**
+
+### OPT-095 Session builds batch lookups past 150k context
+
+- **Tier:** unattended
+- **Applied:** 2026-12-15, `559bb7b58`, `tips-from_rulings-roles-intention.md` #1
+- **Cause:** the `rulings-roles-intention` session build looked things up one call per turn at 150–360k context: 91 exploration calls at 150k or more cost 2.9M weighted, with 11 one-lookup chains worth 621k after its one `lookup-chain` fire; a session build has no context hook and does not hand off (medium confidence)
+- **Change:** `docs/meta/procedures/session-builds.md` (*Building*, the *No hand-off* bullet: past about 150k, put independent lookups in one call and send a question of more than two dependent lookups to an `Explore` subagent)
+- **Expected:** about 1.7M weighted tokens per session build that runs past 150k context
+- **Watch:** session builds past 150k context: whether their lookups come in parallel calls or chained commands, and whether multi-step code questions go to an `Explore` subagent
+- **Harm:** a session build starts `Explore` subagents for questions one or two lookups would answer, or their answers miss what it needed and it looks again by hand
+- **Probe:** `bash /procedure -- session-builds/`
+- **Status:** trial
+- **Runs:**
