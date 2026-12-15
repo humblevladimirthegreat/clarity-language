@@ -1,12 +1,106 @@
 {
   "created": "2026-12-15T13:19:23.511Z",
   "life": {
-    "finished": [],
-    "phase": "1",
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 8.47
+      },
+      {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 4.03
+      }
+    ],
+    "finished": [
+      "1",
+      "2"
+    ],
+    "phase": "3",
     "phases": [
-      "1"
+      "1",
+      "2",
+      "3"
     ],
     "rest": false,
+    "sessions": [
+      "719137b8-1c15-4647-b896-7c8c3945aab9",
+      "fa6afb93-52e1-45ee-85f3-237234f7ba59",
+      "7bfa8456-7a53-4472-a334-69315f1312dc"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 4
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 8.47
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 4
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 4
+        },
+        "id": "runner-2",
+        "step": "rebase before phase 2",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 4
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 4
+        },
+        "id": "runner-3",
+        "model": "opus",
+        "step": "phase 2",
+        "usd": 4.03
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 4
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 4
+        },
+        "id": "runner-4",
+        "model": "opus",
+        "step": "phase 2 fix",
+        "usd": 0.61
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 5
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 5
+        },
+        "id": "runner-5",
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    ],
     "status": "running",
     "takenUp": "2026-12-15T14:07:12.492Z"
   },

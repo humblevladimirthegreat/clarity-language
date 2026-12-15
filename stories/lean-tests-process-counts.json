@@ -1,12 +1,33 @@
 {
   "created": "2026-12-15T14:00:50.577Z",
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "5a01e314-19ed-4d39-b8a0-0c3cfda99b2d"
+    ],
+    "status": "running",
+    "takenUp": "2026-12-15T14:23:11.740Z"
   },
   "priority": {
     "at": "2026-12-15T14:00:50.577Z",
     "by": "agent",
     "value": 8
+  },
+  "sessionBuild": {
+    "claimed": "2026-12-15T14:23:11.740Z",
+    "reading": {
+      "resets_at": "2026-12-22T03:00:00.000Z",
+      "used": 4
+    },
+    "sessions": [
+      "5a01e314-19ed-4d39-b8a0-0c3cfda99b2d"
+    ],
+    "worktree": ".claude/worktrees/lean-tests-process-counts"
   },
   "skipRetro": false,
   "staged": {}

@@ -36328,5 +36328,482 @@
       "id": "hygiene-scoped-check-load",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-15T14:16:36.697Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-reload",
+      "on": true,
+      "reason": "manual"
+    },
+    "seq": 2072,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-15T14:17:17.303Z",
+    "by": "session",
+    "command": {
+      "id": "rulings-user-decisions",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-22T03:00:00.000Z",
+        "used": 4
+      },
+      "session": "15ffb972-bfa9-4e55-a358-fdc8fd96514e",
+      "worktree": ".claude/worktrees/rulings-user-decisions"
+    },
+    "seq": 2073,
+    "subject": {
+      "id": "rulings-user-decisions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:17:18.244Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "decisions.md",
+        "kind": "epic"
+      },
+      "value": 0
+    },
+    "seq": 2074,
+    "subject": {
+      "id": "decisions.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-15T14:19:59.545Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "stopAt": "2026-12-16T03:30:00.000Z"
+      },
+      "kind": "settings-set"
+    },
+    "seq": 2075,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-15T14:23:11.740Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-process-counts",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-22T03:00:00.000Z",
+        "used": 4
+      },
+      "session": "5a01e314-19ed-4d39-b8a0-0c3cfda99b2d",
+      "worktree": ".claude/worktrees/lean-tests-process-counts"
+    },
+    "seq": 2076,
+    "subject": {
+      "id": "lean-tests-process-counts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:33:38.657Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-clause",
+      "kind": "phase-started",
+      "session": "719137b8-1c15-4647-b896-7c8c3945aab9"
+    },
+    "seq": 2077,
+    "subject": {
+      "id": "rulings-clause",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:37:52.419Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 8.47
+      },
+      "finished": "1",
+      "id": "rulings-clause",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 4
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 8.47
+      }
+    },
+    "seq": 2078,
+    "subject": {
+      "id": "rulings-clause",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:37:53.723Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-15T14:37:53.711Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 22,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 2079,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-15T14:37:58.767Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-clause",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 4
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 4
+        },
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 2080,
+    "subject": {
+      "id": "rulings-clause",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:52:19.143Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-clause",
+      "kind": "phase-started",
+      "session": "fa6afb93-52e1-45ee-85f3-237234f7ba59"
+    },
+    "seq": 2081,
+    "subject": {
+      "id": "rulings-clause",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:54:00.046Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "rulings-checkpoint-order",
+        "kind": "story"
+      },
+      "value": 4.5
+    },
+    "seq": 2082,
+    "subject": {
+      "id": "rulings-checkpoint-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:56:21.471Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-clause",
+      "kind": "session-added",
+      "session": "7bfa8456-7a53-4472-a334-69315f1312dc"
+    },
+    "seq": 2083,
+    "subject": {
+      "id": "rulings-clause",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:59:10.883Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 4.03
+      },
+      "finished": "2",
+      "id": "rulings-clause",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 4
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 4
+        },
+        "model": "opus",
+        "step": "phase 2",
+        "usd": 4.03
+      }
+    },
+    "seq": 2084,
+    "subject": {
+      "id": "rulings-clause",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:59:10.906Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-clause",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 4
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 4
+        },
+        "model": "opus",
+        "step": "phase 2 fix",
+        "usd": 0.61
+      }
+    },
+    "seq": 2085,
+    "subject": {
+      "id": "rulings-clause",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:59:15.619Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-clause",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 5
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 5
+        },
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 2086,
+    "subject": {
+      "id": "rulings-clause",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T15:05:58.175Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "decisions.md",
+        "kind": "epic"
+      },
+      "value": 6
+    },
+    "seq": 2087,
+    "subject": {
+      "id": "decisions.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-15T15:06:47.069Z",
+    "by": "session",
+    "command": {
+      "id": "rulings-user-decisions",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 5
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 4
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 8.105998200000002
+      }
+    },
+    "seq": 2088,
+    "subject": {
+      "id": "rulings-user-decisions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T15:06:47.112Z",
+    "by": "session",
+    "command": {
+      "id": "rulings-user-decisions",
+      "kind": "finishing"
+    },
+    "seq": 2089,
+    "subject": {
+      "id": "rulings-user-decisions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T15:06:47.131Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T15:06:47.125Z",
+      "id": "rulings-user-decisions",
+      "kind": "step-begun",
+      "main": "1636e9f6951f86ade6afe6e79e4f4ba3f66897a7",
+      "step": "rebase",
+      "tip": "91d5945a25d91ae7c5eb9ae2e92f8974ed9913a1"
+    },
+    "seq": 2090,
+    "subject": {
+      "id": "rulings-user-decisions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T15:06:47.149Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T15:06:47.143Z",
+      "id": "rulings-user-decisions",
+      "kind": "session-landing-begun",
+      "main": "1636e9f6951f86ade6afe6e79e4f4ba3f66897a7",
+      "step": "merged",
+      "tip": "91d5945a25d91ae7c5eb9ae2e92f8974ed9913a1"
+    },
+    "seq": 2091,
+    "subject": {
+      "id": "rulings-user-decisions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T15:06:47.174Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T15:06:47.167Z",
+      "id": "rulings-user-decisions",
+      "kind": "step-begun",
+      "main": "1636e9f6951f86ade6afe6e79e4f4ba3f66897a7",
+      "step": "rebase",
+      "tip": "91d5945a25d91ae7c5eb9ae2e92f8974ed9913a1"
+    },
+    "seq": 2092,
+    "subject": {
+      "id": "rulings-user-decisions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T15:06:47.257Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T15:06:47.253Z",
+      "id": "rulings-user-decisions",
+      "kind": "step-begun",
+      "main": "1636e9f6951f86ade6afe6e79e4f4ba3f66897a7",
+      "step": "merge",
+      "tip": "cf139954dca120dd5cbcd622d709cd82e92f8298"
+    },
+    "seq": 2093,
+    "subject": {
+      "id": "rulings-user-decisions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T15:06:47.396Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T15:06:47.387Z",
+      "id": "rulings-user-decisions",
+      "kind": "step-begun",
+      "main": "9af5e9b5163e7b0f9aaa36b32a41e676990f4e49",
+      "step": "fold",
+      "tip": "cf139954dca120dd5cbcd622d709cd82e92f8298"
+    },
+    "seq": 2094,
+    "subject": {
+      "id": "rulings-user-decisions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T15:06:47.825Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T15:06:47.817Z",
+      "id": "rulings-user-decisions",
+      "kind": "step-begun",
+      "main": "9af5e9b5163e7b0f9aaa36b32a41e676990f4e49",
+      "step": "cleanup",
+      "tip": "cf139954dca120dd5cbcd622d709cd82e92f8298"
+    },
+    "seq": 2095,
+    "subject": {
+      "id": "rulings-user-decisions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T15:06:48.141Z",
+    "by": "session",
+    "command": {
+      "id": "rulings-user-decisions",
+      "kind": "done"
+    },
+    "seq": 2096,
+    "subject": {
+      "id": "rulings-user-decisions",
+      "kind": "story"
+    }
   }
 ]
