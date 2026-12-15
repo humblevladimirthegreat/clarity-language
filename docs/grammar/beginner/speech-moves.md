@@ -66,10 +66,9 @@ Both words here are the body, so a `/y/` word for this turn goes in front of `zo
 stamp: #vocative | rows 5808625136d6 | prose d93c52b66139 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/clause/modifiers.ts)
 row sentence.turnWord.glAdj | placement | allowed
-  template: [sentence] adjective:g call:y
+  template: [sentence] adjectives:g+ call:y
   at: turn
   reads: frame:call | key edge:vocative
-  prefer: slot beforeHost
   also cites: left-bound-adjectives.md#left-bound-adjectives
   accept: glonumul yodozel.
 -->

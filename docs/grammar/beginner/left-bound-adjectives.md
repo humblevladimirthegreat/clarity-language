@@ -13,7 +13,7 @@ checkpoint:
 Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
-- #left-bound-adjectives: 2 construction homes, 2 rejections, 1 interpreter class, 6 grammar row cites (src/grammar/)
+- #left-bound-adjectives: 2 construction homes, 2 rejections, 6 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- left-bound-adjectives.md
 -->
 
@@ -26,8 +26,7 @@ stamp: #left-bound-adjectives | rows 010b4362487d | prose ac95f9234793 | first s
 rows: 3 (src/grammar/clause/modifiers.ts)
 row word.gl | word | allowed
   slot: g
-  reads: detail:adjective | key slot:gl
-  prefer: slot beforeHost
+  reads: detail:adjective | key slot:adj
   also cites: left-bound-adjectives.md#left-bound-adjectives
   accept: glonumul zodozel vowurol.
 row predicateBeforeNoun | placement | open | rejects predicateBeforeNoun

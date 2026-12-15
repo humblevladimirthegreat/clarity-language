@@ -22,12 +22,12 @@ Page shape read by code:
 Sections named by data:
 - #who-acts-and-the-action: 4 construction homes, 4 interpreter classes, 8 grammar row cites (src/grammar/)
 - #direct-object-d: 2 construction homes, 3 grammar row cites (src/grammar/)
-- #adjectives-ɡ: 2 construction homes, 1 interpreter class, 6 grammar row cites (src/grammar/)
+- #adjectives-ɡ: 2 construction homes, 1 interpreter class, 7 grammar row cites (src/grammar/)
 - #adjective-detail-w: 2 construction homes, 1 rejection, 1 interpreter class, 5 grammar row cites (src/grammar/)
 - #adverbs-h: 3 construction homes, 1 interpreter class, 6 grammar row cites (src/grammar/)
 - #stance-th: 2 grammar row cites (src/grammar/)
 - #which-covers-which: 100 pair-table rules, 15 grammar row cites (src/grammar/)
-- #extra-nouns: 4 construction homes, 2 rejections, 1 overlay row, 2 interpreter classes, 17 grammar row cites (src/grammar/)
+- #extra-nouns: 4 construction homes, 2 rejections, 1 overlay row, 2 interpreter classes, 16 grammar row cites (src/grammar/)
 - #role-letters: 5 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- clause.md
@@ -159,12 +159,18 @@ row sentence.sharedAfterJoin.gPackage | placement | allowed
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #adjectives-ɡ | rows 4b9e7ff65c92 | prose 1fe4379029d8 | first stamp by agent 2026-12-12
-rows: 3 (src/grammar/clause/modifiers.ts)
+rows: 4 (src/grammar/clause/modifiers.ts)
 row sentence.npPackage.gPackage | placement | allowed
   template: [clause] noun:z|d|b adjectives:g+
   reads: detail:adjective | key slot:adj
+  prefer: slot afterHost | realizer beforeNounAdjectives
   also cites: clause.md#adjectives-ɡ
   accept: zodozel gonumul vowurol.
+row sentence.gPackage.G | placement | allowed
+  template: [clause] adjective:g
+  reads: detail:adjective | key slot:adj
+  also cites: clause.md#adjectives-ɡ
+  accept: zodozel gonumul gowurol dogozel vayebel.
 row sentence.gPackage.gPackage | placement | allowed
   slot: g
   template: [list] host:g landmark:b adjectives:g+
@@ -466,15 +472,6 @@ row blListItem | word | open | rejects blListItem
   advice: Write each item with `bl-` (`hazam blodahal blozedel bal`).
   also cites: locative-relations.md#locative-relations
   reject: hazam blodahal bozedel bal
--->
-<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows b97f77d974db | prose 0045ac2eafed | first stamp by agent 2026-12-12
-rows: 1 (src/grammar/clause/modifiers.ts)
-row sentence.gPackage.G | placement | allowed
-  template: [clause] adjective:g
-  reads: structure | key slot:hosted
-  also cites: clause.md#adjectives-ɡ
-  accept: zodozel gonumul gowurol dogozel vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #extra-nouns | rows 417480c447a9 | prose 0045ac2eafed | first stamp by agent 2026-12-12
