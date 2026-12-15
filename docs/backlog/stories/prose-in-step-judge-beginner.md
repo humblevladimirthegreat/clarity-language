@@ -13,7 +13,12 @@
     "rulings-compounds-pronouns",
     "rulings-roles-intention",
     "rulings-feelings-topic",
-    "rulings-close-tables-refactor"
+    "rulings-close-tables-refactor",
+    "rulings-knowing-frames",
+    "rulings-hooks-and-joins",
+    "rulings-pages-and-data",
+    "rulings-user-decisions",
+    "rulings-realizer"
   ],
   "related": [],
   "effort": "xhigh",
