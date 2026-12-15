@@ -13,7 +13,7 @@ import type { BacklogRecords } from "./backlog-commands.ts";
 import { EPIC_MOVE_SUBJECT, MIGRATION_SUBJECT, readEpicFile } from "./backlog-files.ts";
 import { gitRaw, type GitRun } from "./git-run.ts";
 import { lineRole, lineStory, phaseLabel, readRunLines, type RunLine } from "./full-runs-line.ts";
-import { awaitingReview, lastRefill, openRefill, REFILL_KIND } from "./backlog-standing.ts";
+import { awaitingReview, lastRefill, openRefill, REFILL_KIND, urgentItems, urgentSummary, urgentWords } from "./backlog-standing.ts";
 import { recordsOf, stateOf, StoreRecordError } from "./backlog-store-for.ts";
 import { AGENT_DECISIONS_FILE, type EpicFile, epicFile, epicFiles as listEpics, epicRel, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { stepPoints } from "./step-readings.ts";
@@ -164,8 +164,13 @@ function phaseEfforts(lines: RunLine[], id: string): string {
 
 const section = (title: string, lines: string[]): string[] => [title, ...(lines.length ? lines.map((l) => `  ${l}`) : ["  none"])];
 
-/** Each standing epic's state (`standing-epics.md#refill`): ready stories, stories awaiting review, its open refill and its last refill's outcome. */
-function standingLines(backlog: Backlog): string[] {
+/**
+ * Each standing epic's state (`standing-epics.md#refill`): ready stories, stories awaiting review, its open refill, its
+ * open urgent refill when there is one, and its last refill's outcome; with its **Source:** file's urgent count and
+ * oldest item's age when the file has tagged items (`backlog.md#follow-ups`), each tagged item on a line of its own
+ * under the epic's.
+ */
+export function standingLines(backlog: Backlog): string[] {
   const out: string[] = [];
   for (const [name, info] of [...backlog.epics].sort(([a], [b]) => a.localeCompare(b))) {
     if (!info.standing) continue;
@@ -173,11 +178,14 @@ function standingLines(backlog: Backlog): string[] {
     const ready = stories.filter((s) => readiness(backlog, s).ready).length;
     const awaiting = awaitingReview(backlog, name).length;
     const open = openRefill(backlog, name);
+    const openUrgent = openRefill(backlog, name, "urgent");
     const last = lastRefill(backlog, name);
+    const urgent = urgentSummary(backlog, name);
     const never = info.priority === null ? ", never next until it has one" : "";
-    const refill = open ? `open refill ${open.id}` : "no open refill";
+    const refill = (open ? `open refill ${open.id}` : "no open refill") + (openUrgent ? `; open urgent refill ${openUrgent.id}` : "");
     const outcome = last ? `last refill ${last.at.slice(0, 10)}: ${last.written} written, ${last.auto} auto` : "no refill yet";
-    out.push(`${name} (${p(info.priority)}${never}): ${ready} ready, ${awaiting} awaiting review; ${refill}; ${outcome}`);
+    out.push(`${name} (${p(info.priority)}${never}): ${ready} ready, ${awaiting} awaiting review; ${refill}; ${outcome}${urgent ? `, ${urgentWords(urgent)}` : ""}`);
+    if (urgent) for (const item of urgentItems(backlog.root, info.standing.source!)) out.push(`  urgent ${item.date}: ${item.reason}`);
   }
   return out;
 }
