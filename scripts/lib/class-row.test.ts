@@ -70,23 +70,26 @@ describe("class-row", () => {
     assert.equal(statedAt(TEXT, "joinSeries:ue", true), 17);
     assert.equal(statedAt(TEXT, "joinSeries:ue", false), 10);
     assert.equal(statedAt(TEXT, "unit:np", true), undefined);
-    assert.deepEqual(sources.get("unit:np"), { file: "src/grammar/fix.ts", line: 6 });
-    assert.deepEqual(sources.get("joinSeries:ue"), { file: "src/grammar/fix.ts", line: 17 }, "a frame key comes from its form");
     assert.throws(() => keySources([FILE], () => "nothing"), /no line holds it/);
   });
 
   it("reads each key with its source, class, anchor and note", () => {
-    assert.equal(rows.length, 4);
-    assert.deepEqual(rows[1], { file: "src/grammar/fix.ts", line: 17, key: "joinSeries:ue", cls: "frame:polarity", anchor: "joins.md#negation-u", note: "" });
+    const fix = "src/grammar/fix.ts";
+    assert.deepEqual(rows, [
+      { file: fix, line: 6, key: "unit:np", cls: "structure", anchor: "clause.md#who-acts", note: "A role phrase" },
+      // A frame key comes from its form.
+      { file: fix, line: 17, key: "joinSeries:ue", cls: "frame:polarity", anchor: "joins.md#negation-u", note: "" },
+      { file: BY_HAND, key: "joinSeries:u:kind", cls: "frame:binder", anchor: "joins.md#kind", note: "No K" },
+      { file: fix, line: 18, key: "overlay:clause_hinge:th", cls: "frame:hinge", anchor: "causation.md#if", note: "a hinge" },
+    ]);
     assert.equal(formatRow(rows[1]!), "src/grammar/fix.ts:17  joinSeries:ue  frame:polarity  joins.md#negation-u  (no note)");
     assert.equal(formatRow(rows[0]!), "src/grammar/fix.ts:6  unit:np  structure  clause.md#who-acts  A role phrase");
     assert.equal(formatRow(rows[2]!), `${BY_HAND}  joinSeries:u:kind  frame:binder  joins.md#kind  No K`, "a key by hand");
   });
 
   it("finds an exact key, else every row under a type or partial key", () => {
-    assert.deepEqual(rowsFor(rows, "joinSeries:u:kind").map((r) => r.note), ["No K"]);
-    assert.equal(rowsFor(rows, "joinSeries").length, 2);
-    assert.equal(rowsFor(rows, "overlay:clause_hinge").length, 1);
+    assert.deepEqual(rowsFor(rows, "joinSeries:u:kind"), [rows[2]]);
+    assert.deepEqual(rowsFor(rows, "joinSeries"), [rows[1], rows[2]]);
     assert.deepEqual(rowsFor(rows, "edge:force"), []);
   });
 
@@ -98,6 +101,6 @@ describe("class-row", () => {
   it("reads the real rows", () => {
     const real = classRows(CLASSES, keySources(GRAMMAR_FILES, (file) => readFileSync(join(REPO_ROOT, file), "utf8")), classNotes());
     assert.ok(real.length > 170, `read ${real.length} keys`);
-    assert.ok(rowsFor(real, "joinSeries:ue").length === 1);
+    assert.equal(rowsFor(real, "joinSeries:ue").length, 1);
   });
 });
