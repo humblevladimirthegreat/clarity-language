@@ -40,6 +40,16 @@ z-tag.A | d-tag.O | v-knowledge | th-CAUSE | [th-if | bl-that-clause] | [z-←ta
 
 A sake cannot name the task (a sake word is built on a sake root), though it can say why a method is worth doing.
 
+**Standing instructions change the run, not the stored plan.** *Log every step that sends something outside the team* is a requirement with standing reach, the must-do hook of `agent-tool-permissions.md` widened from one act to a pattern. It has a criterion (a claim with open roles), a required act, and a relation between them (before, after, whenever). The criterion is matched against each step's reading and its action description, so it can name the act, the kind of thing acted on, what the step causes, whether it can be undone, its sake, or its evidence (*any step that rests on hearsay*).
+
+- **Woven at instantiation.** The matcher runs the criterion over the plan's steps, and each match gains an explicit required step that cites the instruction and the step it matched. It is an ordinary step: it needs a tool, a permission and a fallback. Stored methods are never rewritten, so a method added later is covered and withdrawing the instruction needs no edit.
+- **Checked again at each call,** as a grant is. An instruction given mid-run applies from the next step, and a withdrawn one stops. A criterion that turns on a value known only at run time marks the step *may match*; where the gate still cannot tell, the step counts as matching.
+- **A woven step never retriggers the instruction it came from.**
+- **When the required act fails or is forbidden:** under *before*, the matched step does not run; under *after*, the requirement is reported unmet and stays open.
+- **A run stored as a method has its woven steps stripped first,** or the instruction is baked in.
+- **Compiled methods** take required companions from the gate layer around each tool call, so a changed instruction needs no recompile.
+- **Plain logging needs no weaving.** The executor already records every step as a dated observation, so *log* in the sense of *record* is a standing query over the run log, a search by shape that covers past steps too. Weaving is for an act with an effect: write to a named file, tell someone, confirm first.
+
 **Reaching existing libraries.** Effect is a TypeScript library the repo does not use yet; nothing below is checked against its version 4 API.
 
 - **Interpreter first.** The executor's mechanism is an Effect program that walks a plan's readings one step at a time, each tool an Effect service. It can stop and plan again after any step, and the text stays the only authority.
@@ -72,6 +82,8 @@ A sake cannot name the task (a sake word is built on a sake root), though it can
 6. **Interpret, compile, or both.** (a) Interpreter only; (b) both, compiling confirmed methods; (c) compile every plan. **Recommendation:** (a) first, then (b). (c) freezes a plan the agent must be able to change after any step. Confidence **high**.
 7. **Does the shipped evaluator cover running one step, observing and planning again?** Unread. If not, the gap belongs to the evaluator, not here.
 8. **Mixing ordered and unordered steps in one chain** (*and* with *and then*): untested.
+9. **Can a requirement be conditional on another act?** *Whenever A, B is required* needs `sayStands` to give `required` for B from a pattern over A; unread whether it gives one only for a single named act. If it does not, the change belongs to the solver's say-word rules ([holders and say words](../../meta/solver.md#holders-and-say-words)), not here. Which existing form states the condition is a grammar question for the user.
+10. **What does *log* mean when the instruction does not say?** (a) Record: a query over the run log, nothing woven; (b) an act with an effect, woven; (c) ask the person once. **Recommendation:** (c), since (a) costs nothing and reaches past steps, and the two differ in what the person gets. Confidence **medium**.
 
 Questions 2 to 4 and 8 are what the ten-method trial in `ageben-agent.md` (question 2) should bring back.
 
