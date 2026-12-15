@@ -2,7 +2,8 @@
  * The git scenes of `scripts/backlog.ts` (`git-scene.ts`), the command line: `doctor`, `new` and `priority` in a
  * folder that is no git repository (every command fails), a priority staged from a run branch, and `follow-ups-prune
  * --stale` naming the commit that deleted a path; `backup` and `restore` in a clone with a bare origin; `migrate`,
- * written in a repo and dry in a folder that is no repo; `decide` committing answers; and `done` committing the story's
+ * written in a repo and dry in a folder that is no repo; `decide` committing answers; `review` committing the ledger
+ * and a follow-up; and `done` committing the story's
  * move, with the ledger, the run state and the run worktree; `remove` committing the story file's deletion; and `refill --urgent` committing an urgent refill beside an
  * open full one. The checkout fixture lives here, so the scene's hash
  * covers it; the test builds its own checkouts with it.
@@ -21,7 +22,8 @@ import { seedRoot } from "../backlog-store-seed.ts";
 import { type Checkout, mainCheckout } from "../checkouts.ts";
 import { defineScenes, must, type Scene, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import type { GitInputRun, GitRun } from "../git-run.ts";
-import { DONE_STORIES_DIR, EPICS_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, phaseName, PLANS_ACTIVE_DIR, RUN_STATE_DIR, STORIES_DIR, storyId } from "../plan-paths.ts";
+import { AGENT_DECISIONS_LEDGER, DONE_STORIES_DIR, EPICS_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, phaseName, PLANS_ACTIVE_DIR, RUN_STATE_DIR, STORIES_DIR, storyId } from "../plan-paths.ts";
+import { AGENT_DECISIONS_HEADER } from "../agent-decisions.ts";
 import { snapshotGit } from "./backlog-snapshot.ts";
 
 export type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
@@ -234,6 +236,25 @@ function doneScene<T>(stories: Story[], extra: Record<string, string>, act: (d: 
 /** A folder that is no git repository, with the empty `.git` folder a main checkout has: every git command fails. */
 const NO_REPO = { repo: null, setup: ({ root }: { root: string }) => mkdirSync(join(root, ".git")) };
 
+/** The decision commit a ledger line names by subject, which the `review` scene's setup makes. */
+export const DECIDE_SUBJECT = "a: decide cache key (agent, medium)";
+/** A subject no commit of the `review` scene has. */
+export const MISSING_SUBJECT = "b: decide split (agent, low)";
+/**
+ * The ledger the `review` scene starts from: story `a`'s high and flagged medium lines, the latter naming its commit by
+ * subject; `b`'s lone low line, naming a subject no commit has; and `c`'s line, reviewed already.
+ */
+export const REVIEW_LEDGER = [
+  ...AGENT_DECISIONS_HEADER,
+  ["a-1", "2026-12-01", "a", "e.md", "review-later", "flag name", "Named it --quiet, as the other commands do.", "high", "-", "abc1234", "-", "-", "-"].join("\t"),
+  ["a-2", "2026-12-01", "a", "e.md", "autonomous", "cache key", "Keyed the cache on blob hashes.", "medium", "flagged", DECIDE_SUBJECT, "-", "-", "-"].join("\t"),
+  ["b-1", "2026-12-02", "b", "-", "review-later", "split file", "Split it in two.", "low", "load-bearing", MISSING_SUBJECT, "-", "-", "-"].join("\t"),
+  ["c-1", "2026-11-30", "c", "e.md", "review-later", "old one", "Kept it.", "high", "-", "-", "2026-12-03 user", "ok", "-"].join("\t"),
+  "",
+].join("\n");
+/** The follow-ups Source the `review` scene adds to, with one item. */
+export const REVIEW_SOURCE = "# Follow-ups\n\n## Items\n\n- 2026-12-02 (user): fix the dead link in `y.md`.\n";
+
 /** The doctor's printed lines less the backup's note and its fix: the checkout has no backup. */
 function doctorLines(out: { lines: string[]; code: number }): { lines: string[]; code: number } {
   const at = out.lines.findIndex((l) => l.startsWith("note backup store: "));
@@ -388,10 +409,11 @@ export const SCENES = defineScenes("cli-backlog", {
   },
   /**
    * `migrate --write` on {@link oldFiles}, all committed on `main`: what it printed, the commands that change the repo,
-   * the records the store holds, the files it left, and `next` on the store; then `migrate --write` again.
+   * the records the store holds, the files it left, and `next` on the store; then `migrate --write` again. The agent
+   * decisions ledger, with no line, is there for the refinement report the views compare.
    */
   migrateWrite: {
-    repo: { files: oldFiles() },
+    repo: { files: { ...oldFiles(), [AGENT_DECISIONS_LEDGER]: `${AGENT_DECISIONS_HEADER.join("\n")}\n` } },
     run: ({ root, git }) => {
       const at = mainCheckout(root);
       const calls: string[] = [];
@@ -474,6 +496,36 @@ export const SCENES = defineScenes("cli-backlog", {
         const shown = cli("show", "a");
         return { refusals, accepted, acceptCalls, head, text, again, answered, past, noRecommendation, last, plainly, shown };
       }),
+  },
+  /**
+   * `review` of the ledger `REVIEW_LEDGER`, with the follow-ups epic and its Source, and a commit whose subject is
+   * `DECIDE_SUBJECT`: the list and `--all`; refused as `--by user` for an agent, for an unknown id and a line reviewed
+   * already; `a-1` reviewed `--ok`, `a-2` `--revert` with a note by an agent, `b-1` `--ok`; then the list again.
+   */
+  review: {
+    repo: { files: { ...checkoutFiles([]), [`${EPICS_DIR}/follow-ups.md`]: FOLLOW_UPS_EPIC, [SOURCE]: REVIEW_SOURCE, [AGENT_DECISIONS_LEDGER]: REVIEW_LEDGER } },
+    setup: (s) => void s.git("commit", "-q", "--allow-empty", "-m", DECIDE_SUBJECT),
+    run: ({ root, git }) => {
+      const calls: string[] = [];
+      const logged: GitRun = (cwd, ...args) => (calls.push(args.join(" ")), git(cwd, ...args));
+      const { cli, agentCli } = clis(root, logged, atAT);
+      const decideHash = must(git(root, "log", "-1", "--format=%h"));
+      const listed = cli("review");
+      const listCalls = calls.splice(0);
+      const all = cli("review", "--all");
+      calls.splice(0);
+      const refusals = { asUser: agentCli("review", "a-1", "--ok", "--by", "user"), unknown: cli("review", "zz-1", "--ok"), reviewed: cli("review", "c-1", "--revert"), calls: calls.splice(0) };
+      const ok = cli("review", "a-1", "--ok");
+      const okCalls = calls.splice(0);
+      const reverted = agentCli("review", "a-2", "--revert", "--note", "keep the old key");
+      const revertCalls = calls.splice(0);
+      const head = must(git(root, "rev-parse", "HEAD"));
+      const ledger = readFileSync(join(root, AGENT_DECISIONS_LEDGER), "utf8");
+      const followUps = readFileSync(join(root, SOURCE), "utf8");
+      const last = cli("review", "b-1", "--ok").code;
+      const none = cli("review");
+      return { decideHash, listed, listCalls, all, refusals, ok, okCalls, reverted, revertCalls, head, ledger, followUps, last, none };
+    },
   },
   /** `done` on lone story `a`, whose opportunity the ledger has, committing the ledger too; then on `b`, whose opportunity it lacks. */
   doneLedger: doneScene([lone("a", { opportunity: "slow-scan" }), lone("b", { opportunity: "no-such-key" })], { [LEDGER_REL]: LEDGER }, ({ root, at, calls, cli }) => {

@@ -47,7 +47,7 @@ describe("retiredTerms", () => {
       "docs/backlog/done/s.md",
       "docs/backlog/ideas/i.md",
       "docs/backlog/follow-ups.md",
-      "docs/backlog/agent-decisions.md",
+      "docs/backlog/agent-decisions.tsv",
       "docs/backlog/stories/s.md",
       "docs/plans/active/s.md",
       "docs/grammar/beginner/clause.md",

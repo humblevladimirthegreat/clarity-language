@@ -19,7 +19,8 @@ import { seedCloud, seedRoot } from "../backlog-store-seed.ts";
 import { type MainCheckout, mainCheckout } from "../checkouts.ts";
 import { defineScenes, type SceneContext } from "../git-scene.ts";
 import type { GitInputRun, GitRun } from "../git-run.ts";
-import { EPICS_DIR, STORIES_DIR, storyDir, storyId } from "../plan-paths.ts";
+import { AGENT_DECISIONS_LEDGER, EPICS_DIR, STORIES_DIR, storyDir, storyId } from "../plan-paths.ts";
+import { AGENT_DECISIONS_HEADER } from "../agent-decisions.ts";
 import { snapshotGit } from "./backlog-snapshot.ts";
 
 const DEFAULT_ENV = "BACKLOG_STORE_DEFAULT";
@@ -154,10 +155,11 @@ export const SCENES = defineScenes("backlog-store-cli", {
   },
   /**
    * A database of `RESTORED` with two writes through the command line, backed up to origin, deleted, and restored:
-   * what `next --explain`, `refine` and `state-log` print before and after.
+   * what `next --explain`, `refine` and `state-log` print before and after. The agent decisions ledger, with no line,
+   * is there for `refine`.
    */
   restore: {
-    repo: { files: backlogTexts(RESTORED), message: "fixture" },
+    repo: { files: { ...backlogTexts(RESTORED), [AGENT_DECISIONS_LEDGER]: `${AGENT_DECISIONS_HEADER.join("\n")}\n` }, message: "fixture" },
     origin: true,
     run: (c) =>
       inClone(c, (k) => {

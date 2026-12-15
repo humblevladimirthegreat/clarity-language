@@ -6,9 +6,7 @@ import type { MainCheckout } from "./checkouts.ts";
 
 import {
   type Backlog,
-  agentDecisionSections,
   closeFinishedEpic,
-  movedLinks,
   epicDependencies,
   explainNext,
   finishedEpic,
@@ -29,7 +27,7 @@ import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { SEED_AT, seedCloud, seedDump, seedRoot } from "./backlog-store-seed.ts";
-import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyFile, epicFile, storyId } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyFile, epicFile, storyId } from "./plan-paths.ts";
 import { inCloud } from "./run-story-cloud.ts";
 import { refillFileFront } from "./backlog-standing.ts";
 import { tempCheckout } from "./temp-checkout.ts";
@@ -146,28 +144,14 @@ describe("backlog: story files", () => {
     assert.equal(finishedEpic(b, "gone.md"), false);
   });
 
-  it("closes a finished epic: its Decided by agent entries go to the audit log, their links kept working, its file is deleted, and it has landed", () => {
-    const status = "**Status:** READY, 2026-12-01. Plan `d.md` landed 2026-12-02. *Decided by agent* (`d.md`): 2026-12-02, a choice (high, not flagged, `abc123`), see [reloads](#reloads).";
+  it("closes a finished epic: deletes its file, Decided by agent prose and all, and it has landed; an epic with no file changes nothing", () => {
+    const status = "**Status:** READY, 2026-12-01. Plan `d.md` landed 2026-12-02. *Decided by agent* (`d.md`): 2026-12-02, a choice (high, not flagged, `abc123`).";
     const b = checkout([], [[`${EPICS_DIR}/d.md`, `# d.md\n\n${status}\n**Priority:** 1\n\n## Problem\n`], epic("e.md", "**Priority:** 1\n")]);
-    assert.deepEqual(closeFinishedEpic(b.root, "d.md", "2026-12-03"), { files: [AGENT_DECISIONS_FILE, `${EPICS_DIR}/d.md`], moved: true });
-    assert.deepEqual(closeFinishedEpic(b.root, "e", "2026-12-04"), { files: [`${EPICS_DIR}/e.md`], moved: false });
+    assert.deepEqual(closeFinishedEpic(b.root, "d.md"), { files: [`${EPICS_DIR}/d.md`] });
+    assert.deepEqual(closeFinishedEpic(b.root, "e"), { files: [`${EPICS_DIR}/e.md`] });
     assert.equal(landed(b.root, "d.md"), true);
     assert.equal(landed(b.root, "e.md"), true);
-    const log = readFileSync(join(b.root, AGENT_DECISIONS_FILE), "utf8");
-    assert.ok(log.startsWith("# Agent decisions to review\n"), log);
-    assert.ok(log.endsWith("## epic `d.md`, 2026-12-03\n\n*Decided by agent* (`d.md`): 2026-12-02, a choice (high, not flagged, `abc123`), see reloads (`d.md#reloads`).\n"), log);
-    assert.deepEqual(agentDecisionSections(b.root), ["epic `d.md`, 2026-12-03"]);
-    assert.deepEqual(closeFinishedEpic(b.root, "gone.md", "2026-12-03"), { files: [], moved: false });
-    // A Status paragraph with no field line after it.
-    cleanup();
-    const bare = checkout([], [[`${EPICS_DIR}/s.md`, "# s.md\n\n**Status:** READY. *Decided by agent* (`s.md`): 2026-12-02, b.\n\n## Problem\n"]]);
-    assert.deepEqual(closeFinishedEpic(bare.root, "s.md", "2026-12-03"), { files: [AGENT_DECISIONS_FILE, `${EPICS_DIR}/s.md`], moved: true });
-    const from = `${EPICS_DIR}/d.md`;
-    const text = "as [versions](#versions-and-reloads) says, per [stops](../../meta/procedures/queues.md#stops), [the clause](/clause) and [a site](https://example.com/a#b)";
-    assert.equal(
-      movedLinks(text, from, AGENT_DECISIONS_FILE),
-      "as versions (`d.md#versions-and-reloads`) says, per [stops](../meta/procedures/queues.md#stops), [the clause](/clause) and [a site](https://example.com/a#b)",
-    );
+    assert.deepEqual(closeFinishedEpic(b.root, "gone.md"), { files: [] });
   });
 
   it("reads a missing stories folder as an empty backlog", () => {

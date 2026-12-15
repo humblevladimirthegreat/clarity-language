@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "d0738706b9fd7333",
+  "sceneHash": "3a6b4bb27f695531",
   "scenes": {
     "dates": {
       "tree": {
@@ -79,7 +79,7 @@
           ],
           "ok": true,
           "out": "\u00001794312000\n\ndocs/backlog/stories/a.md\ndocs/backlog/stories/b.md\ndocs/backlog/stories/c.md\ndocs/backlog/stories/d.md\n",
-          "tree": "9439197cf0c6b0be"
+          "tree": "042468b7f681a966"
         },
         {
           "runner": "gitRaw",
@@ -100,7 +100,7 @@
           ],
           "ok": true,
           "out": "\u00001795176000\n\ndocs/backlog/epics/e.md\n\u00001793534400\n\ndocs/backlog/epics/e.md\ndocs/backlog/epics/f.md\ndocs/backlog/epics/r.md\n",
-          "tree": "9439197cf0c6b0be"
+          "tree": "042468b7f681a966"
         }
       ]
     },
@@ -128,7 +128,7 @@
           "ok": false,
           "out": "fatal: your current branch 'main' does not have any commits yet",
           "reason": "other",
-          "tree": "fd148a92cb6d59d7"
+          "tree": "bb097ea415adfd36"
         },
         {
           "runner": "gitRaw",
@@ -148,7 +148,7 @@
           "ok": false,
           "out": "fatal: your current branch 'main' does not have any commits yet",
           "reason": "other",
-          "tree": "fd148a92cb6d59d7"
+          "tree": "bb097ea415adfd36"
         },
         {
           "runner": "gitRaw",
@@ -168,7 +168,7 @@
           "ok": false,
           "out": "fatal: your current branch 'main' does not have any commits yet",
           "reason": "other",
-          "tree": "fd148a92cb6d59d7"
+          "tree": "bb097ea415adfd36"
         },
         {
           "runner": "gitRaw",
@@ -188,7 +188,7 @@
           "ok": false,
           "out": "fatal: your current branch 'main' does not have any commits yet",
           "reason": "other",
-          "tree": "fd148a92cb6d59d7"
+          "tree": "bb097ea415adfd36"
         }
       ]
     },
@@ -216,7 +216,7 @@
           "ok": false,
           "out": "fatal: your current branch 'main' does not have any commits yet",
           "reason": "other",
-          "tree": "98257d070bbb8b54"
+          "tree": "84423fedd34c2c58"
         },
         {
           "runner": "gitRaw",
@@ -236,7 +236,7 @@
           "ok": false,
           "out": "fatal: your current branch 'main' does not have any commits yet",
           "reason": "other",
-          "tree": "98257d070bbb8b54"
+          "tree": "84423fedd34c2c58"
         }
       ]
     },
@@ -266,7 +266,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "8558738d003a4d62"
+          "tree": "411f92df88193908"
         },
         {
           "runner": "gitRaw",
@@ -286,7 +286,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "8558738d003a4d62"
+          "tree": "411f92df88193908"
         },
         {
           "runner": "gitRaw",
@@ -301,7 +301,7 @@
           ],
           "ok": true,
           "out": "\u00001796040000\n\nA\tdocs/backlog/ideas/new.md\n\u00001790856000\n\nA\tdocs/backlog/ideas/old.md\n",
-          "tree": "8558738d003a4d62"
+          "tree": "411f92df88193908"
         }
       ]
     },
@@ -329,7 +329,7 @@
           "ok": false,
           "out": "fatal: your current branch 'main' does not have any commits yet",
           "reason": "other",
-          "tree": "203d3369681bc741"
+          "tree": "e82d73dc6dfc3d8e"
         },
         {
           "runner": "gitRaw",
@@ -352,7 +352,7 @@
           "ok": false,
           "out": "fatal: your current branch 'main' does not have any commits yet",
           "reason": "other",
-          "tree": "203d3369681bc741"
+          "tree": "e82d73dc6dfc3d8e"
         },
         {
           "runner": "gitRaw",
@@ -372,7 +372,7 @@
           "ok": false,
           "out": "fatal: your current branch 'main' does not have any commits yet",
           "reason": "other",
-          "tree": "adbeb04cfcd069f6"
+          "tree": "cc6d083307dd0eea"
         },
         {
           "runner": "gitRaw",
@@ -395,7 +395,50 @@
           "ok": false,
           "out": "fatal: your current branch 'main' does not have any commits yet",
           "reason": "other",
-          "tree": "adbeb04cfcd069f6"
+          "tree": "cc6d083307dd0eea"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/stories"
+          ],
+          "ok": false,
+          "out": "fatal: your current branch 'main' does not have any commits yet",
+          "reason": "other",
+          "tree": "d8a6b1d10e26f9b0"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/epics/empty.md",
+            "docs/backlog/epics/fin.md",
+            "docs/backlog/epics/kept.md",
+            "docs/backlog/epics/open.md"
+          ],
+          "ok": false,
+          "out": "fatal: your current branch 'main' does not have any commits yet",
+          "reason": "other",
+          "tree": "d8a6b1d10e26f9b0"
         }
       ]
     },
@@ -423,7 +466,7 @@
           "ok": false,
           "out": "fatal: your current branch 'main' does not have any commits yet",
           "reason": "other",
-          "tree": "6fbea9dc76242ebe"
+          "tree": "263c9bfdfffd173b"
         },
         {
           "runner": "gitRaw",
@@ -444,7 +487,7 @@
           "ok": false,
           "out": "fatal: your current branch 'main' does not have any commits yet",
           "reason": "other",
-          "tree": "6fbea9dc76242ebe"
+          "tree": "263c9bfdfffd173b"
         }
       ]
     },
@@ -472,7 +515,7 @@
           "ok": false,
           "out": "fatal: your current branch 'main' does not have any commits yet",
           "reason": "other",
-          "tree": "7853c791eb127249"
+          "tree": "0d3b20310f62a0ea"
         },
         {
           "runner": "gitRaw",
@@ -492,7 +535,7 @@
           "ok": false,
           "out": "fatal: your current branch 'main' does not have any commits yet",
           "reason": "other",
-          "tree": "7853c791eb127249"
+          "tree": "0d3b20310f62a0ea"
         }
       ]
     },
@@ -520,7 +563,7 @@
           "ok": false,
           "out": "fatal: your current branch 'main' does not have any commits yet",
           "reason": "other",
-          "tree": "36c3481a03bc7f4c"
+          "tree": "574b0906339f223c"
         },
         {
           "runner": "gitRaw",
@@ -543,7 +586,7 @@
           "ok": false,
           "out": "fatal: your current branch 'main' does not have any commits yet",
           "reason": "other",
-          "tree": "36c3481a03bc7f4c"
+          "tree": "574b0906339f223c"
         }
       ]
     },
@@ -571,7 +614,7 @@
           "ok": false,
           "out": "fatal: your current branch 'main' does not have any commits yet",
           "reason": "other",
-          "tree": "1719ffb86de02a25"
+          "tree": "9cb362098e48b6cc"
         },
         {
           "runner": "gitRaw",
@@ -592,7 +635,7 @@
           "ok": false,
           "out": "fatal: your current branch 'main' does not have any commits yet",
           "reason": "other",
-          "tree": "1719ffb86de02a25"
+          "tree": "9cb362098e48b6cc"
         }
       ]
     },
@@ -620,7 +663,7 @@
           "ok": false,
           "out": "fatal: your current branch 'main' does not have any commits yet",
           "reason": "other",
-          "tree": "2c6056a273517475"
+          "tree": "b4c55d4df0da0e44"
         },
         {
           "runner": "gitRaw",
@@ -640,7 +683,7 @@
           "ok": false,
           "out": "fatal: your current branch 'main' does not have any commits yet",
           "reason": "other",
-          "tree": "2c6056a273517475"
+          "tree": "b4c55d4df0da0e44"
         },
         {
           "runner": "gitRaw",
@@ -660,7 +703,7 @@
           "ok": false,
           "out": "fatal: your current branch 'main' does not have any commits yet",
           "reason": "other",
-          "tree": "2c6056a273517475"
+          "tree": "b4c55d4df0da0e44"
         },
         {
           "runner": "gitRaw",
@@ -680,7 +723,7 @@
           "ok": false,
           "out": "fatal: your current branch 'main' does not have any commits yet",
           "reason": "other",
-          "tree": "2c6056a273517475"
+          "tree": "b4c55d4df0da0e44"
         }
       ]
     }

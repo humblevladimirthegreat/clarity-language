@@ -6,11 +6,11 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, relative, join } from "node:path";
 import type { QueueRun } from "../run-queue.ts";
-import { type Backlog, closeFinishedEpic, decidedByAgent, finishedEpic, loadBacklog, logAgentDecisions, movedLinks, type Story } from "./backlog.ts";
+import { type Backlog, closeFinishedEpic, finishedEpic, loadBacklog, type Story } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { readOwnChanges, undeclaredAreaLines } from "./backlog-areas.ts";
 import { npmCiLog, syncCheckout } from "./node-modules-sync.ts";
-import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, epicFile, findEpic, type PhaseName, phaseName, planFile, PLANS_ACTIVE_DIR, runBranch, runStateDir, STORIES_DIR } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, epicFile, findEpic, type PhaseName, phaseName, planFile, PLANS_ACTIVE_DIR, runBranch, runStateDir, STORIES_DIR } from "./plan-paths.ts";
 import { type BranchChange, commitChanges } from "./run-queue-branch-files.ts";
 import { planText, queueRunSession, awaitHold, hold, holdOnFootprint, mergeSafe, phasesLeft, yieldOverParallel } from "./run-queue-planning.ts";
 import { z } from "zod";
@@ -330,10 +330,10 @@ function liftDriftHold(tr: QueueRun, id: string): void {
 /**
  * Lands the handoff (or an older story's plan) of story `id` that its last phase `phase` left in the run worktree, as
  * a phase that reports `DONE` deletes it (docs/meta/procedures/runs.md#after-each-phase): `git rm` of the file and its
- * run-state folder, if it has one, in one commit. A *landed* clause goes on the epic's Status line in the same commit, and the plan's *Decided by agent*
- * entries, all unreviewed, move there beside it. With no epic to take the clause (a lone story, an epic file the
- * worktree lacks, or an epic with no Status line) the plan is removed with no clause, and the log says so; the plan's
- * entries, if any, then move to the audit log (`logAgentDecisions`) in the same commit.
+ * run-state folder, if it has one, in one commit. A *landed* clause goes on the epic's Status line in the same commit.
+ * With no epic to take the clause (a lone story, an epic file the worktree lacks, or an epic with no Status line) the
+ * plan is removed with no clause, and the log says so. The story's agent decisions are already lines of the ledger
+ * (`AGENT_DECISIONS_LEDGER`), so nothing is read from the plan.
  */
 export async function landLeftoverPlan(tr: QueueRun, id: string, phase: PhaseName): Promise<void> {
   const cwd = tr.deps.worktree(id);
@@ -341,44 +341,28 @@ export async function landLeftoverPlan(tr: QueueRun, id: string, phase: PhaseNam
   if (file === null) return;
   const plan = basename(file);
   const removed = [file, runStateDir(cwd, id)].filter((p) => existsSync(p)).map((p) => relative(cwd, p));
-  const entries = decidedByAgent(readFileSync(file, "utf8"));
   const { epic } = storyOf(tr.get(id));
   const target = epic === null ? null : findEpic(cwd, epicFile(epic));
-  const text = target === null ? null : withLandedPlan(readFileSync(target, "utf8"), plan, tr.deps.now().toISOString().slice(0, 10), entries === null ? undefined : movedLinks(entries, relative(cwd, file), relative(cwd, target)));
+  const text = target === null ? null : withLandedPlan(readFileSync(target, "utf8"), plan, tr.deps.now().toISOString().slice(0, 10));
   const where = epic === null ? `${id} is a lone story` : target === null ? `the run worktree holds no epic ${epic}` : `epic ${epic} has no Status line`;
   const moved = target === null || text === null ? null : { target, text };
   const rm = tr.deps.git(cwd, "rm", "-r", "-q", "--", ...removed);
   if (!rm.ok) return tr.stop(id, `git rm of the plan its last phase left behind refused: ${rm.out.trim()}`, "story");
   if (moved) writeFileSync(moved.target, moved.text);
-  const logged = !moved && entries !== null ? logAgentDecisions(cwd, `plan \`${plan}\` (${where})`, tr.deps.now().toISOString().slice(0, 10), `*Decided by agent* (\`${plan}\`): ${entries}`, relative(cwd, file)) : null;
-  if (logged !== null) {
-    const add = tr.deps.git(cwd, "add", "--", logged);
-    if (!add.ok) return tr.stop(id, `git add of ${logged} refused: ${add.out.trim()}`, "story");
-    tr.deps.log(`run-queue: ${id} the plan's Decided by agent entries moved to ${logged}`);
-  }
-  const paths = [...removed, ...(moved ? [relative(cwd, moved.target)] : []), ...(logged !== null ? [logged] : [])];
+  const paths = [...removed, ...(moved ? [relative(cwd, moved.target)] : [])];
   const commit = tr.deps.git(cwd, "commit", "-m", `${id}.md: removed by the runner; phase ${phase}, the plan's last, left it in the tree`, "--", ...paths);
   if (!commit.ok) return tr.stop(id, `committing the removal of the plan its last phase left behind failed: ${commit.out.trim()}`, "story");
   tr.deps.log(`run-queue: ${id} phase ${phase} was the last, but the plan was left in the tree; the runner removed it`);
   if (!moved) tr.deps.log(`run-queue: ${id} no landed clause was written for the plan \`${plan}\` (${where})`);
 }
 
-/**
- * Epic text `text` with *plan `plan` landed `date`* added to its **Status:** line and, when given, `entries` under
- * *Decided by agent* with the plan's filename on a line after it (and after the Status line's own continuation lines);
- * null when the epic has no Status line. The caller passes `entries` through `movedLinks`, so a link in them still
- * resolves from the epic.
- */
-function withLandedPlan(text: string, plan: string, date: string, entries?: string): string | null {
+/** Epic text `text` with *plan `plan` landed `date`* added to its **Status:** line; null when the epic has no Status line. */
+function withLandedPlan(text: string, plan: string, date: string): string | null {
   const lines = text.split("\n");
   const at = lines.findIndex((l) => l.startsWith("**Status:**"));
   if (at < 0) return null;
   const status = lines[at]!.trimEnd();
   lines[at] = `${status}${status.endsWith(".") ? "" : "."} Plan \`${plan}\` landed ${date}.`;
-  if (entries === undefined) return lines.join("\n");
-  let end = at + 1;
-  while (end < lines.length && lines[end]!.trim() !== "" && !lines[end]!.startsWith("**")) end++;
-  lines.splice(end, 0, `*Decided by agent* (\`${plan}\`): ${entries}`);
   return lines.join("\n");
 }
 
@@ -519,8 +503,8 @@ async function closeOnBranch(tr: QueueRun, id: string, cwd: RunCheckout): Promis
 
 /**
  * The end of `story`'s epic when its merge finishes it (`finishedEpic`, docs/meta/procedures/backlog.md, *Finished
- * epics*), as the changes the story's last commit on its run branch carries: its file deleted and its *Decided by
- * agent* entries, if any, added to the audit log (`closeFinishedEpic`), with a line for the runner's log. The epic is
+ * epics*), as the changes the story's last commit on its run branch carries: its file deleted (`closeFinishedEpic`),
+ * with a line for the runner's log. The epic is
  * read in the run worktree `cwd`, which holds the stories the run wrote (a carryover), and must be finished in the
  * main checkout `main` too, which holds the stories merged since the worktree last took `main` in; `story` counts
  * as done in both. The worktree's files are left as they were.
@@ -531,12 +515,8 @@ function closeEpic(cwd: RunCheckout, main: MainCheckout, story: Story, now: Date
   const backlog = loadBacklog(cwd, now);
   const file = findEpic(cwd, epicFile(name));
   if (file === null || !finishedEpic(backlog, name, story.id) || !finishedEpic(loadBacklog(main, now), name, story.id)) return { changes: [], line: null };
-  let moved = false;
-  const changes = changesBy(cwd, [relative(cwd, file), AGENT_DECISIONS_FILE], () => {
-    moved = closeFinishedEpic(cwd, name, backlog.today).moved;
-  });
-  const entries = moved ? `, its Decided by agent entries moved to ${AGENT_DECISIONS_FILE}` : "";
-  return { changes, line: `${basename(file)} is finished: its file is deleted${entries} in ${story.id}'s last commit on its run branch` };
+  const changes = changesBy(cwd, [relative(cwd, file)], () => void closeFinishedEpic(cwd, name));
+  return { changes, line: `${basename(file)} is finished: its file is deleted in ${story.id}'s last commit on its run branch` };
 }
 
 /**
