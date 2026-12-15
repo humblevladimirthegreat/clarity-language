@@ -271,9 +271,9 @@ English writes a number as a word (*three*) or in digits (*3*), and Ageben has t
 
 Read it left to right: the role letter, an ending mark when the ending is not `-l`, the marker symbol, then the digits.
 
-#### Ending marks (second slot, after PoS)
+#### Ending marks (second slot, after the role letter) {#ending-marks-second-slot-after-pos}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #ending-marks-second-slot-after-pos | rows 2f83bebe4b28 | prose 1a3281ff3c9e | first stamp by agent 2026-12-12
+stamp: #ending-marks-second-slot-after-pos | rows 2f83bebe4b28 | prose caa647f9983f | confirmed by agent 2026-12-15, prose changed
 rows: 2 (src/grammar/numbers/markers.ts)
 row number.writingMarkOne | word | allowed
   slot: body
@@ -323,9 +323,9 @@ The marks go on a code or a clock time the same way. In Beginner you spelled out
 >
 > "Around 15:30 Azozon walks."
 
-#### Marker (not written as `r`+V)
+#### Marker (not written as `r` + a vowel) {#marker-not-written-as-r-v}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #marker-not-written-as-r-v | rows fa2abc529081 | prose 58db7e37b344 | first stamp by agent 2026-12-12
+stamp: #marker-not-written-as-r-v | rows fa2abc529081 | prose 53b96bbdb144 | confirmed by agent 2026-12-15, prose changed
 rows: 1 (src/grammar/numbers/markers.ts)
 row number.labelUnsigned | word | allowed
   slot: body(markers re)
@@ -393,7 +393,7 @@ Number words next to each other (a list of values) share one writing. If any of 
 
 Speech and writing drills that teach the shorthand itself still show one-digit shorthand.
 
-A free number can be written either way, `g~+3` in shorthand or `gragem` spelled out. A number built onto a content root is always spelled out (`NUM`) and never takes the marks `~` / `@` / `=`.
+A numeric prefix, a number built onto a content root, is always spelled out and never takes the marks `~` / `@` / `=`.
 
 ### Letter codes {#letter-codes}
 <!-- Agent summary: a `_` code may hold letters: lowercase, in shorthand like the digits (`g_b12`; `zazozon debebul g_b12 vozedal.`). Spoken: `re`, then one syllable per character. Digit = its digit syllable (`ba` … `mo`); consonant = its letter name (`bu` … `me`, `tho`, `wa`, `yu`), which has the opposite vowel to a digit (`bu` *b* / `ba` *1*); vowel = its own sound after a short break, spelled `'` (`zrevebu'al`, `zre'ebal`). `grebubadol` = `g` + `re` + `bu` + `ba` + `do` + `l`. `th` is one letter (`z_thw`). Rules: no comma between letters and digits (`z_b12`); `x` is never a character → a code before `x` = numeric prefix or plural `-x` (`z_b0x` = B0 to B9); only `_` takes letters (no count, rank, sign, or date); in a code `e` = the vowel letter, never an exponent; a final letter is a character, so the ending shows as a mark (`z_nl` = `-l`, `z@_nl` = `-n`, `z=_nl` = `-r`). A foreign code keeps each letter that has an Ageben letter; English *p*, *t*, *k*, *s*, *f* → `b`, `d`, `g`, `z`, `v` (*F-16* = `z_v16`, *P2* = `z_b2`); a code with a letter that has no Ageben sound (*c*, *i*, *j*, *q*, *x*) stays a span (*FBI*). -->

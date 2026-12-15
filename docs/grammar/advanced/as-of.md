@@ -25,7 +25,7 @@ Inbound links: npm run page-refs -- as-of.md
 
 # Whose now {#whose-now}
 
-English *as of Friday* and *I was sure then* measure a sentence from a moment other than the one you speak in. The first section sets that moment for the event: what was still left over, what used to hold, or what was planned as of a date. The second sets it for your stance, so you can say what you thought or felt then without claiming you think it now.
+English *as of Friday* and *I was sure then* measure a sentence from a moment other than the one you speak in, and this page calls that moment the sentence's *whose-now*. The first section moves it for the event with an *as-of* word followed by the moment in `/b/`, so you can say what was still left over, what used to hold, or what was planned as of that moment. The second moves it the same way for your stance, so you can say what you thought or felt then without claiming you think it now.
 
 ### As-of (whose now) {#as-of}
 <a id="as-of-ledger"></a>

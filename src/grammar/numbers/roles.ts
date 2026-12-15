@@ -115,11 +115,7 @@ export const grammar = {
         },
         {
           anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo",
-          quote: "`#-` takes no digitless exponent, so it has no landmark or special value of its own: the two ends are already `#e` and `#e-`.",
-        },
-        {
-          anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo",
-          quote: "The marker counts back within the same generation, which means among peers at one level, so the number takes no digitless exponent.",
+          quote: "`#-` counts back within the same generation, among peers at one level, so it takes no digitless exponent and has no landmark or special value of its own: the two ends are already `#e` and `#e-`.",
         },
       ],
       accept: ["zanal gruodol vuzuvem.", "zazozon hruodol vowurol.", "yruodol.", "zanal gruol vuzuvem.", "zanal g#-2e3 vuzuvem."],

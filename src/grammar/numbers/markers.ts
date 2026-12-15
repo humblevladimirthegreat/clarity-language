@@ -401,7 +401,7 @@ export const grammar = {
       },
       {
         anchor: "number-markers.md#writing-style",
-        quote: "A number built onto a content root is always spelled out (`NUM`) and never takes the marks `~` / `@` / `=`.",
+        quote: "A numeric prefix, a number built onto a content root, is always spelled out and never takes the marks `~` / `@` / `=`.",
         why: "the rule of a numeric prefix's body (numeric.spelledBody, numeric-prefixes.ts, another family's file); a cite there would back it",
       },
       {

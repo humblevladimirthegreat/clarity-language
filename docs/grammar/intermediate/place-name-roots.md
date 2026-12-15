@@ -52,7 +52,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 
 | English | Ageben | Cue |
 |---------|--------|-----|
-| *french* | `avranzan` | 🇫🇷 |
+| *french* | `avranzam` | 🇫🇷 |
 
 **Review:**
 
@@ -61,7 +61,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | *Azozon* | `azozon` |
 | *Alazun* | `alazun` |
 | *Ahelan* | `ahelan` |
-| *japanese* | `azabanan` |
+| *japanese* | `azabanam` |
 | *see* | `vayebel` |
 | *walk* | `vowurol` |
 

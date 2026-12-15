@@ -39,7 +39,7 @@ English *more than planned*, *sleepier than usual*, *enough*, and *too much* com
 ### Comparing against a stance (bars) {#bars}
 <!-- Agent summary: bar = a `/th/` stance word, or an intention adverb on `/h/` that sets a level (`zazozon dodelx hodaxal doel gral vozedal.` = as many strawberries as possible), in the second name's place right before a rank join: the value that stance sets, what you rank against; there it is not a stance on the whole sentence. `zazozon thagom zol bral vavurol.` = later than planned; `zuol` below the bar (`zazozon thagom zuol bral vavurol.` = earlier than planned); `zoel` at the bar (`zazozon dodelx thagom doel gral vozedal.` = as many strawberries as planned); the open `-m` joins work too (`doem` = about as many as planned); the bar keeps its own ending. Same word after the fence = a stance on the whole claim, and one ranked name = a superlative: `zazozon zol bral vavurol thagom.` = I plan for Azozon to arrive last. The rule: a stance that sets a value, in the second name's place before `zol` / `zuol` / `zoel`, is the bar; it keeps its endings; after the fence it is a clause stance again; one item against one bar: no second name, no second bar. A stance that sets no value is never a bar (MAY, a cause or condition hinge, ATTEMPT, a ban, *their call*). Owner rule: a bar takes its owner as its stance does on a clause: a holder fused onto a channel bar; a holder word right before a PLAN or WANT bar; a `/b/` right after the bar = the source of REPORTED, the person on a say word, whose cases make a PATTERN, whose stake a sake is; the owner covers only the bar, the ranking stays yours. So a holder word right before a PLAN or WANT bar is no second bar (`zazozon theyomalazun thagom zol bral vavurol.` = later than Alazun planned). Object or recipient fence the same way (`zazozon dodelx thagom dol gral vozedal.`, `zazozon vezuyol balazun thagom bol hral.`). A hook and its `/b/` on the ranked item go right before the bar (`zanal em bluwen thagom zol garolem.`). A name before the rank join = someone you rank against (`zazozon zalazun zol guzemel`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #bars | rows d2cbfed1e503 | prose 481cfe38f94a | confirmed by agent 2026-12-14, prose changed
+stamp: #bars | rows d2cbfed1e503 | prose c38075b21378 | confirmed by agent 2026-12-15, prose changed
 rows: 8 (src/grammar/sakes/bars.ts)
 family bar | seat body | order text | forms slot:bar/nested
   in a short reply: dropped
@@ -120,7 +120,16 @@ The **bar rule** sums up what makes a word a bar. A stance that sets a value, in
 
 A stance that sets no value can't be a bar. MAY weighs how sure you are, a cause or condition hinge gives a reason, ATTEMPT commits to an act, and a ban or *their call* on a [say word](/permission-consent#say-words) says who may act. None of them fixes a level to rank against.
 
-You can also name a bar's owner, the one whose value it is, and the **owner rule** says how. A bar takes its owner the way its stance does on a clause. A [holder](/holder#naming-a-holder) joined onto a channel bar makes it that person's expectation, and a holder word right before a PLAN or WANT bar makes the plan or the want theirs, as [someone else's plan](/holder#holder-plans-and-motives) does on a clause. A `/b/` word right after the bar names who or what sets it, as that word's `/b/` does on a clause: the source of REPORTED, the person who demands or grants on a say word, the people whose cases make a PATTERN, or whose stake a sake is. The owner covers only the bar, so the ranking is still your claim.
+You can also name a bar's owner, the one whose value it is, and the **owner rule** says how. A bar takes its owner the way its stance does on a clause. A [holder](/holder#naming-a-holder) joined onto a channel bar makes it that person's expectation, and a holder word right before a PLAN or WANT bar makes the plan or the want theirs, as [someone else's plan](/holder#holder-plans-and-motives) does on a clause. A `/b/` word right after the bar names who or what sets it, as that word's `/b/` does on a clause:
+
+| Stance | The `/b/` word names | Example |
+|--------|----------------------|---------|
+| REPORTED | the source | `zedudal thebam blalazun zol gohamul.` *The tea is hotter than Alazun said.* |
+| a say word | the person who demands or grants | `zedudal hwuvam blalazun zol gral.` *There is more tea than Alazun allows.* |
+| PATTERN | the people whose cases make it | `zazozon thubom blalazun zol guzemel.` *Azozon is sleepier than Alazun usually is.* |
+| a sake | whose stake it is | `zedudal thobatham blalazun zol gohamul.` *The tea is too hot for Alazun's health.* |
+
+The owner covers only the bar, so the ranking is still your claim.
 
 So a holder word right before a PLAN or WANT bar is not a second bar: it is that bar's owner (`zazozon theyomalazun thagom zol bral vavurol.`, *Azozon arrives later than Alazun planned*).
 
