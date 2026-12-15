@@ -81,7 +81,6 @@ type DiffFile = { from: string | null; to: string | null; added: number; removed
 const MOVED_COLORS = { oldMoved: "#010201", oldMovedAlternative: "#010202", newMoved: "#010203", newMovedAlternative: "#010204" };
 const NEW_MOVED_STARTS = ["\x1b[38;2;1;2;3m", "\x1b[38;2;1;2;4m"];
 
-// eslint-disable-next-line no-control-regex
 const ANSI = /\x1b\[[0-9;]*m/g;
 
 /** A path of a `---` / `+++` header line, without its `a/` or `b/` prefix; null for `/dev/null`. */

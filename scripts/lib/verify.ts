@@ -34,7 +34,6 @@ const PATH_LINE = /^(\S+?\.(?:md|ts|tsx|vue|csv|tsv|json|mjs|js))(?::\d+(?::\d+)
 export type JobResult = { label: string; ok: boolean; lines: string[] };
 
 export function stripAnsi(text: string): string {
-  // eslint-disable-next-line no-control-regex
   return text.replace(/\u001b\[[0-9;]*m/g, "");
 }
 

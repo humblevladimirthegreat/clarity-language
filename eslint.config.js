@@ -54,9 +54,9 @@ export default [
     },
     rules: {
       // `x == null` is the code's test for null or undefined.
-      eqeqeq: ['warn', 'always', { null: 'ignore' }],
-      'no-fallthrough': 'warn',
-      'no-unused-vars': ['warn', { vars: 'all', args: 'none', caughtErrors: 'none', ignoreRestSiblings: true }],
+      eqeqeq: ['error', 'always', { null: 'ignore' }],
+      'no-fallthrough': 'error',
+      'no-unused-vars': ['error', { vars: 'all', args: 'none', caughtErrors: 'none', ignoreRestSiblings: true }],
     },
   },
   // tsc's noUnusedLocals already fails on an unused import in a .ts file, and the core rule misreads TypeScript (a
