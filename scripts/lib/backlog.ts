@@ -45,6 +45,8 @@ export type StoryFront = StoryLinks & {
   priority: number | null;
   /** The effort every phase owner of the story runs at (`planning.md#choosing-effort`); a done story may have none. */
   effort?: Effort | undefined;
+  /** The model every phase owner of the story runs on, over the runner's `owner` setting and `fableOverride`; none runs on the `owner` setting. */
+  model?: string | undefined;
   /** The forecast in phases. */
   size: number | null;
   /** An ISO date before which the story is not ready. */
@@ -182,8 +184,8 @@ export function parseStoryText(text: string): { front: Record<string, unknown>; 
 }
 
 /** The model's keys in the order a story file writes them; the optional ones only when set. */
-const FRONT_KEYS = ["status", "epic", "priority", "after", "related", "supersedes", "from", "effort", "size", "defer_until", "reload", "cloud", "global", "areas", "skipRetro", "kind", "standing", "scope", "audit", "opportunity"] as const;
-const OPTIONAL_KEYS: readonly string[] = ["supersedes", "from", "effort", "reload", "cloud", "global", "areas", "skipRetro", "kind", "standing", "scope", "audit", "opportunity"];
+const FRONT_KEYS = ["status", "epic", "priority", "after", "related", "supersedes", "from", "effort", "model", "size", "defer_until", "reload", "cloud", "global", "areas", "skipRetro", "kind", "standing", "scope", "audit", "opportunity"] as const;
+const OPTIONAL_KEYS: readonly string[] = ["supersedes", "from", "effort", "model", "reload", "cloud", "global", "areas", "skipRetro", "kind", "standing", "scope", "audit", "opportunity"];
 
 /**
  * A story's file text in its one canonical shape: the frontmatter as `JSON.stringify(front, null, 2)`, then the body.
