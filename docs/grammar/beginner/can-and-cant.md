@@ -39,7 +39,7 @@ Ageben puts English *can* and *can't* inside the verb or adjective: after the ro
 <a id="incapability"></a>
 <!-- Agent summary: can / can't goes inside the verb or adjective: root + `x` + ability vowel + the word's usual ending (`-l` concrete, `-m` abstract, `-n` name, `-r` resume; the ending does not change the kind of can). `/v/` for an action, `/ɡ/` for a quality; no separate word for can. Only a verb or adjective takes it (not a noun, name or `/h/` word, apart from `oda`). Vowels: `xa` can; *can't* = the settled-to-passing scale on the vowel (knowing.md#settled-to-passing), in the order of `huvul` / `huvum` / `huvur`: `xu` can never / impossible (`-l` end); `xe` can't yet (the middle, the one to pick when unsure how lasting, knowing.md#when-unsure); `xo` can't just for now, usually can (`-r` end). Contrast: `zazozon vozuyexal.` (can sing) vs `zazozon vozuyel.` (sings); `zalazun vozuyexol.` (can't right now) vs `zalazun vozuyexel.` (can't yet) vs `zalazun vozuyexul.` (can never). *So can I*: resume the verb and keep `x` + vowel: `zazozon vowuroxal. zalazun vowuroxar.`; a plain resume drops the can. *Can be* a role: role compound on `/ɡ/` + `x` + vowel + ending (`zalazun gwuzaruyoxam.`), `/ɡ/` only; reach `u` this once, `o` as a practice; `veduyoxal` can teach (the act) vs `gwozeduyoxal` can be a teacher (the role). Not a sake word: sake root + `th` + vowel (`tha` met, `thu` unmet) vs verb or adjective root + `x` + vowel. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #ability | rows 0e20f3349a71 | prose c2868fe7af6e | confirmed by agent 2026-12-14, prose changed
+stamp: #ability | rows b526a7cb6023 | prose c2868fe7af6e | confirmed by agent 2026-12-15, prose unchanged
 rows: 5 (src/grammar/intention/ability.ts)
 form ability / role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 form ability | set parser.WORD_READING_CONSTRUCTIONS
@@ -203,7 +203,7 @@ Two more, with other people and another verb:
 ### When there is no single verb (`oda`) {#ability-fallback}
 <!-- Agent summary: no single root to carry the can / can't (the activity takes more than one root, a bare can't, or the can covers the whole sentence) → special word `oda` (ABIL) + `x` + ability vowel + ending, as on a verb: on `/h/` when it is about the whole clause (`zazozon hodaxol.` = Azozon can't right now; a multi-root activity and a whole-sentence can't are the same construction, `hodaxol` over the clause: `zazozon hodaxol dodozel vowurol.` = Azozon can't walk the dog right now), or on `/w/` immediately before the adjective it grades (`zazozon dogozel wodaxam guzemel vayebel.` = sees a cat that can be sleepy; without it, `zazozon dogozel guzemel vayebel.` = sees a sleepy cat). Contrast: `zazozon vozuyexol.` names the activity (can't sing right now); `hodaxol` names none. Prefer the verb itself whenever one root is enough. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #ability-fallback | rows 2e3921a52dbc | prose 59d53ec5d4e6 | confirmed by agent 2026-12-14, prose unchanged
+stamp: #ability-fallback | rows 45f3b7daafb4 | prose 0d810037bab1 | confirmed by agent 2026-12-15, prose changed
 rows: 3 (src/grammar/intention/ability.ts)
 form hodam / wodam = ABIL | set overlay.ability
 row overlay.odam.h | word | allowed

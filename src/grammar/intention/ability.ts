@@ -64,8 +64,9 @@ export const grammar = {
       reject: [],
     },
     // A role compound takes ability only on `/ɡ/`: the word grammar gives no word on another letter (no rejection id).
-    // The id → key map (`role.ability` → `xFamily:ability`) is code (classes.ts). No `differ`: the reader gives no
-    // ability frame on a role compound (Differences in R4.md).
+    // The id → key map (`role.ability` → `xFamily:ability`) is code (classes.ts). The reader gives the role word's detail
+    // the ability frame (`adjDetail`), which compares as `oda` on `/w/` before the plain role word does (equal.ts), and
+    // row 61 encodes a verbless claim's one as `able(V, isa(X, K))` (`predicateAbility`, translate-ability.ts).
     {
       id: "role.ability",
       shape: "word",
@@ -78,8 +79,13 @@ export const grammar = {
         { anchor: "can-and-cant.md#ability", quote: "That vowel is the **ability vowel**." },
         { anchor: "can-and-cant.md#can-be-role-ability", quote: "This works only on `/ɡ/`, the same first letter that says *is a teacher* ([classification](predication.md#classification))." },
       ],
-      accept: ["zalazun gwuzaruyoxam.", "zazozon gwozeduyoxul."],
+      accept: ["zalazun gwuzaruyoxam.", "zazozon gwozeduyoxul.", "zalazun wodaxam gwuzaruyom."],
       reject: ["zazozon zwozeduyoxul vowurol.", "zazozon dwozeduyoxul vayebel."],
+      same: [["zalazun gwuzaruyoxam.", "zalazun wodaxam gwuzaruyom."]],
+      differ: [
+        ["zalazun gwuzaruyoxam.", "zalazun gwuzaruyom."],
+        ["zazozon gwozeduyoxal.", "zazozon veduyoxal."],
+      ],
     },
     // ---- which letters take the ability vowel (`enforceWord`, enforce-word.ts) ----
     // The hostless root `oda` goes on any letter: a guard in `enforceWord`.
@@ -133,7 +139,7 @@ export const grammar = {
           title: "Can and can't: the ability vowel",
           keys: "`xFamily:ability` on the claim's verb, `overlay:ability:h` (frame:ability) as the reading's only frame, `overlay:ability:w` on an adjective detail",
           anchors: "`can-and-cant.md#ability`, `can-and-cant.md#ability-fallback`",
-          program: "`holds(able(V, T)) :- on(Id).` and no `holds(T)`: an ability claims no act. `V` is the ability vowel (`zazozon vozuyexul.`: `able(u,ozuye(z(azozo)))`); on `/w/` the adjective's detail is `able(V, Adj)`. With no verb `T` is `act(unnamed(Id), ..)`, an activity the reading does not name (`zazozon hodaxol.`: `able(o,act(unnamed(\"t:0.0\"),z(azozo)))`). A program with one also gets `holds(able(a, T)) :- holds(T), abl(T).`, one `abl(T)` fact per act an ability term names, and the clashes `u` against `a`, `o` and `e`, and `e` against a stated `a` (`fired(R, ..)`, `R != able`), so `o` and `e` never clash with a stated act, nor `e` with the *can* that act gives. The `/ɡ/` quality (`gozuyexal`), any other frame beside it, a carried frame and a list claim stay left",
+          program: "`holds(able(V, T)) :- on(Id).` and no `holds(T)`: an ability claims no act. `V` is the ability vowel (`zazozon vozuyexul.`: `able(u,ozuye(z(azozo)))`); on `/w/` the adjective's detail is `able(V, Adj)`. With no verb `T` is `act(unnamed(Id), ..)`, an activity the reading does not name (`zazozon hodaxol.`: `able(o,act(unnamed(\"t:0.0\"),z(azozo)))`). A program with one also gets `holds(able(a, T)) :- holds(T), abl(T).`, one `abl(T)` fact per act an ability term names, and the clashes `u` against `a`, `o` and `e`, and `e` against a stated `a` (`fired(R, ..)`, `R != able`), so `o` and `e` never clash with a stated act, nor `e` with the *can* that act gives. A verbless claim whose one predicate is a role word with the ability vowel, or `oda` on `/w/` before one, is `able(V, isa(X, K))` (`zalazun gwuzaruyoxam.`: `able(a,isa(alazu,aruyo))`). The `/ɡ/` quality (`gozuyexal`), any other frame beside it, a carried frame and a list claim stay left",
         },
       },
       status: "allowed",

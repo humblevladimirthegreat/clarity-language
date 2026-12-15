@@ -390,6 +390,16 @@ class Canon {
       const rest = detail.details!.map((d) => (d === range ? unhosted(d) : d));
       return { ...(this.detail({ ...detail, values: {}, details: rest }) as Obj), rangeEnds: multiset([{ ...detail.values }, { ...(other.values ?? {}) }]) };
     }
+    // *Can* on one adjective compares by its vowel alone, built into the word (`guzemexam`, `gwuzaruyoxam`) or as `oda`
+    // on `/w/` right before it (`wodaxam guzemel`): `oda` takes "the same `x`, vowel, and ending as a verb"
+    // (can-and-cant.md#ability-fallback). So the word's key, letter and built vowel, and the frame's key, letter and
+    // ending, are how it was written.
+    const able = detail.frames?.find((f) => f.family === "ability");
+    if (able && (detail.key === "slot:adj" || detail.key === "xFamily:ability")) {
+      const { stanceVowel: _vowel, pos: _pos, ...values } = detail.values;
+      const frames = detail.frames!.map((f) => (f === able ? { family: "ability", stanceVowel: f.values["stanceVowel"] } : this.frame(f)));
+      return { ...(this.detail({ ...detail, key: "slot:adj", values, frames: [] }) as Obj), frames: multiset(frames) };
+    }
     return {
       kind: detail.kind,
       key: detail.key,
@@ -456,6 +466,9 @@ class Canon {
       case "thing":
         // A number head (`grodol`, `g#2`) has its writing for a stem; it compares as a number does, by its values.
         if (values?.["number"] !== undefined) return { kind: "thing", named: term.named, name: term.name, values, ...this.extras(term) };
+        // A role word's ability vowel, when its adjective detail holds the ability frame (`zalazun gwuzaruyoxam.`), is
+        // that frame's, compared there (`detail`).
+        if (values?.["built"] === "role" && term.details?.some((d) => d.frames?.some((f) => f.family === "ability"))) delete values["stanceVowel"];
         return { kind: "thing", stem: term.stem, named: term.named, name: term.name, values, ...this.extras(term) };
       case "speaker":
       case "listener":

@@ -35,10 +35,24 @@ export function abilityTermFrame(reading: Reading, t: unknown, f: Frame): boolea
   return f.key === "xFamily:ability" && t === reading.claim.verb && verbAbility(reading.claim) === f;
 }
 
-/** The `/w/` ability frame on an adjective detail, when it is the detail's one frame (`wodaxam guzemel`). */
+/**
+ * The ability frame on an adjective detail, when it is the detail's one frame: `oda` on `/w/` (`wodaxam guzemel`), or the
+ * ability vowel in a role word (`gwuzaruyoxam`, can-and-cant.md#role-ability), which says the same.
+ */
 export function detailAbility(d: Detail): Frame | undefined {
   const f = d.frames?.length === 1 ? d.frames[0]! : undefined;
-  return f && f.key === "overlay:ability:w" && d.key === "slot:adj" && vowelOf(f) && !f.hosted && !f.inner?.length && !f.content?.length ? f : undefined;
+  const key = f?.key === "overlay:ability:w" || (f?.key === "xFamily:ability" && d.values["built"] === "role");
+  return f && key && d.key === "slot:adj" && vowelOf(f) && !f.hosted && !f.inner?.length && !f.content?.length ? f : undefined;
+}
+
+/**
+ * The ability on a verbless claim's one predicate adjective (`zalazun gwuzaruyoxam.`, `zalazun wodaxam gwuzaruyom.`):
+ * *can* covers the classification, as the vowel in a verb covers its act, so the claim is `able(V, isa(X, K))`.
+ */
+export function predicateAbility(claim: Claim): Frame | undefined {
+  if (claim.verb || claim.predicate.length !== 1) return undefined;
+  const [t] = claim.predicate;
+  return t?.kind === "thing" && t.details.length === 1 ? detailAbility(t.details[0]!) : undefined;
 }
 
 /**
@@ -47,7 +61,7 @@ export function detailAbility(d: Detail): Frame | undefined {
  * undefined when it has none.
  */
 export function abilityOf(tr: Translator, reading: Reading, frames: Frames): AbilityWrap | Why | undefined {
-  const word = verbAbility(reading.claim);
+  const word = verbAbility(reading.claim) ?? predicateAbility(reading.claim);
   const f = frames.ability ?? word;
   if (!f) return undefined;
   const bad: Why = { construction: f.construction, key: f.key, reason: "noRow" };

@@ -394,6 +394,9 @@ function detailAt(anchor: string, key: string, word: LexWord, kind: string): Det
   const values = wordValues(word);
   // A plain content word's root is what the adjective, adverb or degree word says (clause.md#adjectives-ɡ).
   if (word.reading === "ordinary" && word.family.kind === "content") values["root"] = word.family.roots.join("");
+  // An ability word's root is the act or quality it says *can* of (can-and-cant.md#ability): `guzemexam` and
+  // `gozuyexam` are two adjectives.
+  if (word.family.kind === "x" && word.family.xFamily === "ability") values["root"] = word.family.leftRoots.join("");
   // A number word's value is what the count, rank or amount says (numbers.md#counts): its stem in shorthand.
   if (word.family.kind === "number") values["number"] = numberBody(word.family.stem);
   // A built word's stem is the root it builds on, and how it was built is meaning too (builtValues).
