@@ -23,7 +23,7 @@
  */
 import { assertNever } from "../assert.js";
 import type { Log } from "./log.js";
-import { match, throughAntecedent } from "./match.js";
+import { match, throughAntecedent, type TermSite } from "./match.js";
 import { type StepLexicon } from "./steps.js";
 import { type LeftOut, type Translation } from "./translate-types.js";
 import type { Claim, Reading, Term } from "./types.js";
@@ -340,25 +340,9 @@ export async function fill(log: Pick<Log, "readings">, question: Reading, option
     open.set(b, blank);
   }
   const querySite = p.translation.site(p.qid!);
-  const found = new Map<string, { filler: Filler; start: string[]; terms: Term[] }>();
+  const found: FoundFillers = new Map();
   const switches = new Set<SolveSwitch>();
-  // R4c-13: *why* binds C from each held `cause(C, Out)` whose Out fits the question's claim; a met *if* gives none.
-  for (const held of whyF ? model.holds : []) {
-    const { name: link, args } = splitAtom(held);
-    if (link !== "cause" || args.length !== 2) continue;
-    const outInner = negOf(args[1]!);
-    if (!!outInner !== !!p.negated) continue;
-    const outcome = p.translation.terms.get(outInner ?? args[1]!);
-    const condition = p.translation.terms.get(args[0]!);
-    if (!outcome || !condition || outcome.reading === p.qid) continue;
-    const binding = match(asked, outcome.claim, { switches: { widen: !!options.widen }, lexicon: options.lexicon, querySite, targetSite: p.translation.site(outcome.reading) });
-    if (!binding) continue;
-    const term = [claimText(condition.claim)];
-    const entry = found.get(term[0]!) ?? { filler: { at: ["bl"], term, because: [] }, start: [], terms: [] };
-    entry.start.push(held);
-    found.set(term[0]!, entry);
-    binding.switches.forEach((s) => s === "widen" && switches.add("widen"));
-  }
+  if (whyF) whyFillers(model, p, asked, { options, querySite, found, switches });
   for (const held of whyF ? [] : model.holds) {
     if (negOf(held) !== undefined) continue;
     const source = p.translation.terms.get(held);
@@ -408,6 +392,33 @@ export async function fill(log: Pick<Log, "readings">, question: Reading, option
   const used = (["widen", "defaults", "closedWorld", "couldBe"] as const).filter((s) => switches.has(s));
   if (blanks[0]?.existence) return out(fillers.length ? "yes" : closed ? "no" : "unknown", { because, switches: used, left });
   return out(fillers.length ? "filled" : closed ? "nobody" : "unknown", { fillers: fillers.map(({ pos: _, ...f }) => f), because, switches: used, left });
+}
+
+/** A fill job's found fillers, by their spelled terms: the filler, the atoms it starts from, and its bound terms. */
+type FoundFillers = Map<string, { filler: Filler; start: string[]; terms: Term[] }>;
+
+/**
+ * R4c-13: *why* binds C from each held `cause(C, Out)` whose Out fits the question's claim, into `found`; a met *if*
+ * gives none.
+ */
+function whyFillers(model: Model, p: Extract<Prepared, { ok: true }>, asked: Claim, into: { options: FillOptions; querySite: TermSite; found: FoundFillers; switches: Set<SolveSwitch> }): void {
+  const { options, querySite, found, switches } = into;
+  for (const held of model.holds) {
+    const { name: link, args } = splitAtom(held);
+    if (link !== "cause" || args.length !== 2) continue;
+    const outInner = negOf(args[1]!);
+    if (!!outInner !== !!p.negated) continue;
+    const outcome = p.translation.terms.get(outInner ?? args[1]!);
+    const condition = p.translation.terms.get(args[0]!);
+    if (!outcome || !condition || outcome.reading === p.qid) continue;
+    const binding = match(asked, outcome.claim, { switches: { widen: !!options.widen }, lexicon: options.lexicon, querySite, targetSite: p.translation.site(outcome.reading) });
+    if (!binding) continue;
+    const term = [claimText(condition.claim)];
+    const entry = found.get(term[0]!) ?? { filler: { at: ["bl"], term, because: [] }, start: [], terms: [] };
+    entry.start.push(held);
+    found.set(term[0]!, entry);
+    binding.switches.forEach((s) => s === "widen" && switches.add("widen"));
+  }
 }
 
 /** The program with only the given readings switched on. */
