@@ -3,9 +3,14 @@
  * writes, summed per test file; the record of each file's count in scripts/lib/test-processes.tsv; and the findings of a
  * full run, a file that started more processes than its row allows (a file with no row allows none). A count does not
  * vary from run to run as a time does, so any count above the row is a rise.
+ *
+ * A row is the file's count run alone ({@link countAlone}). In a full run a shard's files share one process, and a
+ * spawn a module makes once per process (a bundle it builds, a version it asks for) counts against the first file that
+ * needs it, so a file's count in a full run moves with the packing but is never above its count alone.
  */
 
-import { globSync, readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { globSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, relative } from "node:path";
 
 export const PROCESS_FILE = "scripts/lib/test-processes.tsv";
@@ -87,16 +92,21 @@ export function formatProcessRecord(rows: ReadonlyMap<string, number>): string {
 }
 
 /**
- * The rows after a full run's `counts`: a row falls to its file's count, and leaves when that is 0 or the file is gone
- * (`exists`); a file that did not run keeps its row. A rise is not written: only `raise`, the files named to
- * `npm run test-processes -- --write`, take their count either way. `seed` (no record yet) takes every count.
+ * The rows after a run's `counts`; a file that did not run keeps its row, and a row leaves when its file is gone
+ * (`exists`) or its count is 0. `raise`, the files named to `npm run test-processes -- --write`, take their count, a
+ * count alone, either way. After a full run a row is never raised or added: a count below its row is counted again
+ * `alone`, and the row falls to that. `seed` (no record yet) counts alone each file that started a process.
  */
 export function updateProcessRecord(
   recorded: ReadonlyMap<string, number>,
   counts: Readonly<Record<string, number>>,
   exists: (path: string) => boolean,
-  { raise = new Set<string>(), seed = false }: { raise?: ReadonlySet<string>; seed?: boolean } = {},
+  { raise = new Set<string>(), seed = false, alone }: { raise?: ReadonlySet<string>; seed?: boolean; alone?: (path: string) => number } = {},
 ): Map<string, number> {
+  const recount = (path: string) => {
+    if (!alone) throw new Error(`updateProcessRecord: ${path} needs its count alone, and no counter was given`);
+    return alone(path);
+  };
   const next = new Map<string, number>();
   for (const path of new Set([...recorded.keys(), ...Object.keys(counts)])) {
     if (!exists(path)) continue;
@@ -104,12 +114,29 @@ export function updateProcessRecord(
     const now = counts[path];
     let value: number | undefined;
     if (now === undefined) value = old;
-    else if (seed || raise.has(path)) value = now;
+    else if (raise.has(path)) value = now;
+    else if (seed) value = now > 0 ? recount(path) : undefined;
     // A file with no row gets none from a full run: its finding stands until its count is named and written.
-    else if (old !== undefined) value = Math.min(old, now);
+    else if (old !== undefined) value = now < old ? Math.min(old, recount(path)) : old;
     if (value) next.set(path, value);
   }
   return next;
+}
+
+/**
+ * Runs test file `file` of checkout `root` alone under the counting preload, its spawns logged to `log`: its counts,
+ * and the exit status of its tests (non-zero when they failed, so its count may be short).
+ */
+export function countAlone(root: string, file: string, log: string): { counts: ProcessCounts; status: number | null } {
+  writeFileSync(log, "");
+  const run = spawnSync(join(root, "node_modules", ".bin", "tsx"), ["--test", "--test-isolation=none", file], {
+    cwd: root,
+    stdio: "ignore",
+    env: { ...process.env, CLAUDE_CODE_REMOTE: undefined, NODE_OPTIONS: `${process.env["NODE_OPTIONS"] ?? ""} --require=${join(root, PRELOAD)}`.trim(), TEST_PROCESSES_LOG: log },
+  });
+  const counts = summarizeLog(readFileSync(log, "utf8"), root, [file], file);
+  rmSync(log, { force: true });
+  return { counts, status: run.status };
 }
 
 /** A test file that started more processes than its row allows. */

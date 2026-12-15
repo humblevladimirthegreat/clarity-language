@@ -69,17 +69,21 @@ describe("the process record", () => {
     assert.deepEqual(formatProcessRecord(rows).split("\n").filter((l) => !l.startsWith("#")), ["a.test.ts\t3", "b.test.ts\t4", ""]);
   });
 
-  it("lowers a row from a full run but never raises or adds one, unless the file is named or there is no record", () => {
-    const recorded = new Map([["fell.test.ts", 5], ["rose.test.ts", 2], ["idle.test.ts", 3], ["zero.test.ts", 1], ["gone.test.ts", 1]]);
-    const counts = { "fell.test.ts": 3, "rose.test.ts": 4, "zero.test.ts": 0, "new.test.ts": 2 };
+  it("lowers a row to its file's count alone but never raises or adds one, unless the file is named or there is no record", () => {
+    const recorded = new Map([["fell.test.ts", 5], ["shared.test.ts", 4], ["rose.test.ts", 2], ["idle.test.ts", 3], ["zero.test.ts", 1], ["gone.test.ts", 1]]);
+    const counts = { "fell.test.ts": 3, "shared.test.ts": 1, "rose.test.ts": 4, "zero.test.ts": 0, "new.test.ts": 2 };
+    // shared.test.ts started 1 in a shard whose other file paid a once-per-process spawn: alone it still starts 4.
+    const aloneCounts: Record<string, number> = { "fell.test.ts": 3, "shared.test.ts": 4, "zero.test.ts": 0, "rose.test.ts": 4, "new.test.ts": 2 };
+    const alone = (path: string) => aloneCounts[path]!;
     const exists = (path: string) => path !== "gone.test.ts";
-    assert.deepEqual([...updateProcessRecord(recorded, counts, exists)], [["fell.test.ts", 3], ["rose.test.ts", 2], ["idle.test.ts", 3]]);
-    assert.deepEqual([...updateProcessRecord(recorded, counts, exists, { raise: new Set(["rose.test.ts", "new.test.ts"]) })], [
+    assert.deepEqual([...updateProcessRecord(recorded, counts, exists, { alone })], [["fell.test.ts", 3], ["shared.test.ts", 4], ["rose.test.ts", 2], ["idle.test.ts", 3]]);
+    assert.deepEqual([...updateProcessRecord(recorded, counts, exists, { alone, raise: new Set(["rose.test.ts", "new.test.ts"]) })], [
       ["fell.test.ts", 3],
+      ["shared.test.ts", 4],
       ["rose.test.ts", 4],
       ["idle.test.ts", 3],
       ["new.test.ts", 2],
     ]);
-    assert.deepEqual([...updateProcessRecord(new Map(), counts, exists, { seed: true })], [["fell.test.ts", 3], ["rose.test.ts", 4], ["new.test.ts", 2]]);
+    assert.deepEqual([...updateProcessRecord(new Map(), counts, exists, { alone, seed: true })], [["fell.test.ts", 3], ["shared.test.ts", 4], ["rose.test.ts", 4], ["new.test.ts", 2]]);
   });
 });

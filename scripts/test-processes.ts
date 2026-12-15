@@ -3,14 +3,13 @@
  * (scripts/lib/test-processes-preload.cjs): each file's count, its row in scripts/lib/test-processes.tsv, and the file
  * and line of each spawn. `--write` sets the named files' rows to their counts.
  */
-import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath } from "../src/tmp-paths.js";
-import { PRELOAD, PROCESS_FILE, fileLines, formatProcessRecord, parseProcessRecord, summarizeLog, updateProcessRecord } from "./lib/test-processes.ts";
+import { PROCESS_FILE, countAlone, fileLines, formatProcessRecord, parseProcessRecord, updateProcessRecord } from "./lib/test-processes.ts";
 
 const cli = defineCli({
   summary:
@@ -20,7 +19,7 @@ const cli = defineCli({
     write: { type: "boolean", help: `set each FILE's row in ${PROCESS_FILE} to its count, up or down: a rise you mean` },
   },
   args: [{ name: "FILE", variadic: true, help: "a test file" }],
-  exits: { 0: "the counts printed (or written)", 1: "a FILE's tests failed, so its count may be short: nothing written" },
+  exits: { 0: "the counts printed (or written)", 1: "a FILE's tests failed, so its count may be short: its row is not written (the others' are)" },
 });
 
 function main(): void {
@@ -36,27 +35,21 @@ function main(): void {
   mkdirSync(tmpPath("logs"), { recursive: true });
   const log = tmpPath("logs", "test-processes-alone.jsonl");
   for (const file of files) {
-    rmSync(log, { force: true });
-    writeFileSync(log, "");
-    const run = spawnSync(join(REPO_ROOT, "node_modules", ".bin", "tsx"), ["--test", "--test-isolation=none", file], {
-      cwd: REPO_ROOT,
-      stdio: "ignore",
-      env: { ...process.env, CLAUDE_CODE_REMOTE: undefined, NODE_OPTIONS: `${process.env["NODE_OPTIONS"] ?? ""} --require=${join(REPO_ROOT, PRELOAD)}`.trim(), TEST_PROCESSES_LOG: log },
-    });
-    const summary = summarizeLog(readFileSync(log, "utf8"), REPO_ROOT, [file], file);
-    counts[file] = summary.files[file] ?? 0;
-    for (const line of fileLines(file, summary, recorded.get(file))) console.log(line);
-    if (run.status !== 0) {
+    const run = countAlone(REPO_ROOT, file, log);
+    for (const line of fileLines(file, run.counts, recorded.get(file))) console.log(line);
+    if (run.status === 0) counts[file] = run.counts.files[file] ?? 0;
+    else {
       failed = true;
-      console.log(`  its tests failed (exit ${run.status ?? run.signal}): run npm test -- ${file}`);
+      console.log(`  its tests failed (exit ${run.status ?? "a signal"}), so its count may be short: run npm test -- ${file}`);
     }
   }
-  rmSync(log, { force: true });
+  if (flags.write) {
+    const named = new Set(Object.keys(counts));
+    const next = updateProcessRecord(recorded, counts, (path) => existsSync(join(REPO_ROOT, path)), { raise: named });
+    writeFileSync(recordPath, formatProcessRecord(next));
+    console.log(`${named.size} file(s) written to ${PROCESS_FILE}${failed ? ", leaving out each whose tests failed" : ""}`);
+  }
   if (failed) process.exit(1);
-  if (!flags.write) return;
-  const next = updateProcessRecord(recorded, counts, (path) => existsSync(join(REPO_ROOT, path)), { raise: new Set(files) });
-  writeFileSync(recordPath, formatProcessRecord(next));
-  console.log(`${files.length} row(s) written to ${PROCESS_FILE}`);
 }
 
 main();
