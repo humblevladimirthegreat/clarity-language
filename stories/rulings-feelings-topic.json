@@ -28,23 +28,6 @@
     "takenUp": "2026-12-15T22:16:40.852Z"
   },
   "priority": null,
-  "sessionBuild": {
-    "claimed": "2026-12-15T22:16:40.852Z",
-    "landingBegun": {
-      "at": "2026-12-15T22:52:25.466Z",
-      "main": "2244bd24ba4a72d734422fb929d10dc87c14fcc4",
-      "step": "merged",
-      "tip": "1033196f60430f5efa8f0838c301310b93637d9f"
-    },
-    "reading": {
-      "resets_at": "2026-12-22T03:00:00.000Z",
-      "used": 9
-    },
-    "sessions": [
-      "dc326f57-2052-4707-a480-6805324d49bc"
-    ],
-    "worktree": ".claude/worktrees/rulings-feelings-topic"
-  },
   "skipRetro": false,
   "staged": {}
 }
