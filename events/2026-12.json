@@ -34954,5 +34954,220 @@
       "id": "construction-use-index",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-15T13:53:13.290Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-load-order",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-22T03:00:00.000Z",
+        "used": 3
+      },
+      "session": "3c5c8ca0-f710-476c-a6f8-2a062918364f",
+      "worktree": ".claude/worktrees/lean-tests-load-order"
+    },
+    "seq": 1992,
+    "subject": {
+      "id": "lean-tests-load-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:55:47.722Z",
+    "by": "session",
+    "command": {
+      "id": "grammar-and-procedure-wording",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 2.5268112
+      }
+    },
+    "seq": 1993,
+    "subject": {
+      "id": "grammar-and-procedure-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:55:47.844Z",
+    "by": "session",
+    "command": {
+      "id": "grammar-and-procedure-wording",
+      "kind": "finishing"
+    },
+    "seq": 1994,
+    "subject": {
+      "id": "grammar-and-procedure-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:55:47.897Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:55:47.885Z",
+      "id": "grammar-and-procedure-wording",
+      "kind": "step-begun",
+      "main": "726b2e55faa46c0c6ad297bdcd2f9aed326554cb",
+      "step": "rebase",
+      "tip": "535187fdb9df2ff94b372dea2eda01d4f4e100c9"
+    },
+    "seq": 1995,
+    "subject": {
+      "id": "grammar-and-procedure-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:55:47.975Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:55:47.922Z",
+      "id": "grammar-and-procedure-wording",
+      "kind": "session-landing-begun",
+      "main": "726b2e55faa46c0c6ad297bdcd2f9aed326554cb",
+      "step": "merged",
+      "tip": "535187fdb9df2ff94b372dea2eda01d4f4e100c9"
+    },
+    "seq": 1996,
+    "subject": {
+      "id": "grammar-and-procedure-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:55:48.034Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:55:48.022Z",
+      "id": "grammar-and-procedure-wording",
+      "kind": "step-begun",
+      "main": "726b2e55faa46c0c6ad297bdcd2f9aed326554cb",
+      "step": "rebase",
+      "tip": "535187fdb9df2ff94b372dea2eda01d4f4e100c9"
+    },
+    "seq": 1997,
+    "subject": {
+      "id": "grammar-and-procedure-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:55:48.196Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:55:48.184Z",
+      "id": "grammar-and-procedure-wording",
+      "kind": "step-begun",
+      "main": "726b2e55faa46c0c6ad297bdcd2f9aed326554cb",
+      "step": "rebase",
+      "tip": "9bf2a8759b7bfe3c934ea89a75bd79454a4b786b"
+    },
+    "seq": 1998,
+    "subject": {
+      "id": "grammar-and-procedure-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:55:52.781Z",
+    "by": "session",
+    "command": {
+      "id": "grammar-and-procedure-wording",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 1999,
+    "subject": {
+      "id": "grammar-and-procedure-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:55:52.832Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:55:52.825Z",
+      "id": "grammar-and-procedure-wording",
+      "kind": "step-begun",
+      "main": "726b2e55faa46c0c6ad297bdcd2f9aed326554cb",
+      "step": "merge",
+      "tip": "d8b88a5c1ba64883594ccd47d2c04d47fe972519"
+    },
+    "seq": 2000,
+    "subject": {
+      "id": "grammar-and-procedure-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:55:53.078Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:55:53.072Z",
+      "id": "grammar-and-procedure-wording",
+      "kind": "step-begun",
+      "main": "e94868bb9303a9fc09ee724dd60660ab2dfeec66",
+      "step": "fold",
+      "tip": "d8b88a5c1ba64883594ccd47d2c04d47fe972519"
+    },
+    "seq": 2001,
+    "subject": {
+      "id": "grammar-and-procedure-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:55:53.562Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:55:53.555Z",
+      "id": "grammar-and-procedure-wording",
+      "kind": "step-begun",
+      "main": "e94868bb9303a9fc09ee724dd60660ab2dfeec66",
+      "step": "cleanup",
+      "tip": "d8b88a5c1ba64883594ccd47d2c04d47fe972519"
+    },
+    "seq": 2002,
+    "subject": {
+      "id": "grammar-and-procedure-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:55:53.823Z",
+    "by": "session",
+    "command": {
+      "id": "grammar-and-procedure-wording",
+      "kind": "done"
+    },
+    "seq": 2003,
+    "subject": {
+      "id": "grammar-and-procedure-wording",
+      "kind": "story"
+    }
   }
 ]
