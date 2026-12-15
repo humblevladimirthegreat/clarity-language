@@ -21,7 +21,7 @@ export type CorpusEntry = { ageben: string; source: string; readings: Reading[];
 export type Unparsed = { ageben: string; source: string; error: string };
 
 /** The read examples; the ones that do not parse; and `<source> <ageben>: <message>` for each that did not project. */
-export type Corpus = { entries: CorpusEntry[]; unparsed: Unparsed[]; failures: string[] };
+export type Corpus = { entries: CorpusEntry[]; unparsed: Unparsed[] };
 
 /** The speaker of every one-turn log. Opaque: no reading depends on its spelling. */
 const SPEAKER = "A";
@@ -66,7 +66,7 @@ const cache = new WeakMap<ClassifyTables, Corpus>();
 export function corpus(tables: ClassifyTables = loadDefaultTables()): Corpus {
   const cached = cache.get(tables);
   if (cached) return cached;
-  const out: Corpus = { entries: [], unparsed: [], failures: [] };
+  const out: Corpus = { entries: [], unparsed: [] };
   for (const example of buildExampleIndex(GRAMMAR_DIR, tables)) {
     let readings: Reading[];
     try {
@@ -78,9 +78,8 @@ export function corpus(tables: ClassifyTables = loadDefaultTables()): Corpus {
     }
     try {
       out.entries.push({ ageben: example.ageben, source: example.source, readings, meanings: project(readings, tables) });
-      // fallback: a reading that does not project is reported, not hidden: the round trip files it as `skipped:project` and the meaning-view test fails on any.
     } catch (error) {
-      out.failures.push(`${example.source} ${example.ageben}: ${(error as Error).message}`);
+      throw new Error(`${example.source} ${example.ageben}: ${(error as Error).message}`, { cause: error });
     }
   }
   cache.set(tables, out);
