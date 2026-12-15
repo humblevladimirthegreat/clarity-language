@@ -34578,5 +34578,77 @@
       "id": "runner-tests-and-test-helpers",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-15T13:46:51.531Z",
+    "by": "session",
+    "command": {
+      "id": "runner-tests-and-test-helpers",
+      "kind": "session-landing",
+      "step": "merged"
+    },
+    "seq": 1969,
+    "subject": {
+      "id": "runner-tests-and-test-helpers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:46:51.555Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:46:51.547Z",
+      "id": "runner-tests-and-test-helpers",
+      "kind": "session-landing-begun",
+      "main": "bb270fe01544e118c8c9ceebb0df92e750a47e23",
+      "step": "pushed",
+      "tip": "6f446ae75b0035e7d271f33cc01d8267e946d377"
+    },
+    "seq": 1970,
+    "subject": {
+      "id": "runner-tests-and-test-helpers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:46:51.833Z",
+    "by": "session",
+    "command": {
+      "id": "runner-tests-and-test-helpers",
+      "kind": "session-landing",
+      "step": "pushed"
+    },
+    "seq": 1971,
+    "subject": {
+      "id": "runner-tests-and-test-helpers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:46:51.987Z",
+    "by": "session",
+    "command": {
+      "id": "runner-tests-and-test-helpers",
+      "kind": "session-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 1972,
+    "subject": {
+      "id": "runner-tests-and-test-helpers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:46:51.999Z",
+    "by": "session",
+    "command": {
+      "id": "runner-tests-and-test-helpers",
+      "kind": "session-ended"
+    },
+    "seq": 1973,
+    "subject": {
+      "id": "runner-tests-and-test-helpers",
+      "kind": "story"
+    }
   }
 ]

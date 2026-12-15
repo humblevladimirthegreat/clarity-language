@@ -58,23 +58,6 @@
     "by": "agent",
     "value": 4
   },
-  "sessionBuild": {
-    "claimed": "2026-12-15T13:20:36.456Z",
-    "landingBegun": {
-      "at": "2026-12-15T13:42:11.452Z",
-      "main": "0bfa6680249daeda392d7b7bc6f136e85f13ae8c",
-      "step": "merged",
-      "tip": "6f446ae75b0035e7d271f33cc01d8267e946d377"
-    },
-    "reading": {
-      "resets_at": "2026-12-22T03:00:00.000Z",
-      "used": 3
-    },
-    "sessions": [
-      "53f5ee5c-6d6e-44ee-a76d-ba4f176fbfa9"
-    ],
-    "worktree": ".claude/worktrees/runner-tests-and-test-helpers"
-  },
   "skipRetro": false,
   "staged": {}
 }
