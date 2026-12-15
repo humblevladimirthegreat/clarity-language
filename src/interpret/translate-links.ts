@@ -371,10 +371,8 @@ function writeClauses(tr: Translator, node: ClauseNode, ctx: Ctx, gone: Readonly
     return tr.body(m, tr.readingFrames(m), { reading: m, id: ctx.id, subst: new Map(), asserted: true, out: gone.has(m.id) ? [] : ctx.out, ...(deny ? { deny: true } : {}) });
   }
   const noRow: Why = { construction: "clauseJoin", reason: "noRow" };
-  if (node.job === "or" || node.job === "deny") {
-    // A withdrawn item would leave the list's bounds over an item no longer said.
-    if (node.members.some((m) => m.kind === "clause" && gone.has(m.reading.id))) return noRow;
-  }
+  // A withdrawn item would leave the list's bounds over an item no longer said.
+  if ((node.job === "or" || node.job === "deny") && node.members.some((m) => m.kind === "clause" && gone.has(m.reading.id))) return noRow;
   if (node.job === "or") {
     const key = orKey(node.list, ctx, keys);
     const items = node.members.map((m, k) => {

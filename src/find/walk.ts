@@ -65,8 +65,8 @@ export function listFindFiles(path: string): string[] {
     if (skippedWalkPath(full)) continue;
     if (statSync(full).isDirectory()) {
       out.push(...listFindFiles(full));
-    } else if (name.endsWith(".md") || name.endsWith(".tsv") || SOURCE_FILE.test(name)) {
-      if (!name.endsWith(".d.ts")) out.push(full);
+    } else if ((name.endsWith(".md") || name.endsWith(".tsv") || SOURCE_FILE.test(name)) && !name.endsWith(".d.ts")) {
+      out.push(full);
     }
   }
   return out.sort();

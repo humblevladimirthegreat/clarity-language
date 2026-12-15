@@ -302,12 +302,7 @@ function gListTypeAt(tokens: IToken[], at: number): TokenType | undefined {
       if (tokens[next]?.tokenType === JoinB) next += 1;
     } else if (tokens[next] && tokenIs(tokens[next]!, HostedB)) next += 1;
     if (tokens[next]?.tokenType === Amount) next += 1;
-    let head = next;
-    while (tokens[head] && tokenIs(tokens[head]!, W)) {
-      const asOf = tokenIs(tokens[head]!, WAsOf, WLikeness);
-      head += 1;
-      if (asOf && tokens[head]?.tokenType === B) head += 1;
-    }
+    const head = skipW(tokens, next);
     if (tokens[head] && tokenIs(tokens[head]!, GPlain)) {
       next = head;
       continue;
