@@ -152,15 +152,8 @@ export const HOOK_IN_CLAUSE: Record<string, string> = {
   un: "except.named",
 };
 
-/** Hook gloss by form for the extra-noun grid: extra-noun, point-back, genitive and zone hooks, and hook prefixes ([hooks.md § Extra noun](../../docs/grammar/beginner/hooks.md#extra-noun)). */
-export const HOOK_EXTRA_NOUN: Record<string, string> = {
-  ar: "in.there",
-  er: "there",
-  ur: "from.there",
-  or: "for.that",
-  aer: "on.it",
-  aor: "with.it",
-  uer: "through.there",
+/** Each extra-noun hook's label, by its series and ending ([extra-noun-hooks.md](../../docs/grammar/beginner/extra-noun-hooks.md)); the realizer reads it too (`src/realize/details.ts`). */
+export const EXTRA_NOUN: Record<string, string> = {
   al: "in",
   am: "amid",
   an: "in.named",
@@ -191,6 +184,18 @@ export const HOOK_EXTRA_NOUN: Record<string, string> = {
   uol: "against",
   uom: "contrary-to",
   uon: "against.named",
+};
+
+/** Hook gloss by form for the extra-noun grid: extra-noun, point-back, genitive and zone hooks, and hook prefixes ([hooks.md § Extra noun](../../docs/grammar/beginner/hooks.md#extra-noun)). */
+export const HOOK_EXTRA_NOUN: Record<string, string> = {
+  ar: "in.there",
+  er: "there",
+  ur: "from.there",
+  or: "for.that",
+  aer: "on.it",
+  aor: "with.it",
+  uer: "through.there",
+  ...EXTRA_NOUN,
 };
 
 /** Act word gloss by series: the firm act on **-l**, and the fallback for the other endings ([firm-soft.md](../../docs/grammar/beginner/firm-soft.md#firm-or-soft-act)). */
