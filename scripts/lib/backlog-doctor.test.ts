@@ -70,8 +70,11 @@ describe("backlog doctor", () => {
   it("notes the backup's distance from the store", () => {
     assert.deepEqual(
       lines.backupBehind.map((l) => [l.check, l.subject, l.severity, l.fix, l.problem, l.behind]),
-      [["backup", "store", "note", "npm run backlog -- backup", "the store's last event is 4, and the backup's 1: 3 events are not backed up", 3]],
+      [["backup", "store", "note", "npm run backlog -- backup", "the store's last event is 51, and the backup's 1: 50 events are not backed up, the oldest from 2026-12-11T10:00:00Z", 50]],
     );
+    assert.deepEqual(lines.backupFew, [], "49 events behind, all of them new, is no note");
+    assert.deepEqual(lines.backupOld.map((l) => [l.problem, l.behind]), [["the store's last event is 4, and the backup's 1: 3 events are not backed up, the oldest from 2026-12-10T10:00:00Z", 3]]);
+    assert.deepEqual(lines.backupYoung, [], "a backup that trails by under a day is no note");
     assert.deepEqual(lines.backupNone.map((l) => [l.check, l.fix, l.behind]), [["backup", "npm run backlog -- backup", undefined]]);
     assert.deepEqual(lines.backupEmpty, [], "an empty store needs no backup");
     assert.deepEqual(lines.backupAhead.map((l) => [l.check, l.fix, l.behind]), [["backup", "npm run backlog -- state-log", undefined]]);
