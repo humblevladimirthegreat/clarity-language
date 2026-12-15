@@ -12,14 +12,14 @@
  * scan is blind to part of its closure, when the record saw it read git, `tmp/` outside the caches, or the network, or
  * start a process it cannot follow that the job table lists no inputs for, and when an output it states is missing.
  */
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 import { tmpRel } from "../../src/tmp-paths.ts";
 import { sourceHash } from "./doc-reads.ts";
 import { git as realGit, type GitRun } from "./git-run.ts";
 import { BUILD_JOBS, commandLine, type BuildJob, type JobCache } from "./build-jobs.ts";
-import { blobHash, readTree, unitKeys, type FileKey, type KeyUnit } from "./test-cache.ts";
+import { blobHash, readJson, readTree, unitKeys, writeJson, type FileKey, type KeyUnit } from "./test-cache.ts";
 import { scanImports, type ImportScan } from "./test-imports.ts";
 
 /** Bumped when the key's recipe or the stored shape changes, so every stored key misses. */
@@ -140,24 +140,6 @@ export function jobUnits(jobs: readonly BuildJob[], inputs: JobInputs): KeyUnit[
 
 export type JobResults = { version: number; jobs: Record<string, string> };
 export const EMPTY_RESULTS: JobResults = { version: CACHE_VERSION, jobs: {} };
-
-function readJson<T>(file: string, fallback: T, valid: (value: T) => boolean): T {
-  let value: T;
-  try {
-    value = JSON.parse(readFileSync(file, "utf8")) as T;
-  } catch (error) {
-    if (!(error instanceof SyntaxError) && (error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-    return fallback; // fallback: optional data: a missing or cut-off cache starts empty, so every job runs
-  }
-  return valid(value) ? value : fallback;
-}
-
-/** Writes `value` as JSON by a rename, so a reader never sees half a file. */
-function writeJson(file: string, value: unknown): void {
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(`${file}.next`, `${JSON.stringify(value)}\n`);
-  renameSync(`${file}.next`, file);
-}
 
 export const readResults = (file: string): JobResults => readJson(file, EMPTY_RESULTS, (value) => value?.version === CACHE_VERSION && typeof value.jobs === "object" && value.jobs !== null);
 

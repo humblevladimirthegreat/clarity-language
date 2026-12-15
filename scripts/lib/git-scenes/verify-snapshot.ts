@@ -10,27 +10,10 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from "node:path";
 
 import { PLAN_ONLY_PATHS, RECORD_KINDS, type SavedRecords } from "../engine-diff-record.ts";
-import { defineScenes, type Scene, type SceneContext, type SceneSetup } from "../git-scene.ts";
+import { defineScenes, logged, type Scene, type SceneContext, type SceneSetup, thrown } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
 import { ENGINE_DIFF_STORE, fileSharedRecord, treeInputsKey } from "../shared-store.ts";
 import { headOf, keptEngineRecord, makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, type SnapshotSys, snapshotPath } from "../verify-snapshot.ts";
-
-/** `run`'s git, each call's arguments kept in `calls`. */
-function logged(run: GitRun): { git: GitRun; calls: string[] } {
-  const calls: string[] = [];
-  return { calls, git: (cwd, ...args) => (calls.push(args.join(" ")), run(cwd, ...args)) };
-}
-
-/** The message `f` throws. */
-function thrown(f: () => unknown): string {
-  try {
-    f();
-  } catch (e) {
-    if (!(e instanceof Error)) throw e;
-    return e.message;
-  }
-  throw new Error("expected a throw");
-}
 
 /** The kinds of an `engine-diff` record that holds every kind. */
 export const KINDS = Object.fromEntries(RECORD_KINDS.map((kind) => [kind, { a: "b" }]));

@@ -5,26 +5,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { defineScenes } from "../git-scene.ts";
-import type { GitRun } from "../git-run.ts";
+import { defineScenes, logged, thrown } from "../git-scene.ts";
 import { harnessLockPath, heavyLockPath, heavyRunLogPath, heavySlotsDir, mainCheckoutRoot, recallLockPath, recordUnitOwner, unitOwner } from "../heavy-lock.mjs";
-
-/** `run`'s git, each call's arguments kept in `calls`. */
-function logged(run: GitRun): { git: GitRun; calls: string[] } {
-  const calls: string[] = [];
-  return { calls, git: (cwd, ...args) => (calls.push(args.join(" ")), run(cwd, ...args)) };
-}
-
-/** The message `f` throws. */
-function thrown(f: () => unknown): string {
-  try {
-    f();
-  } catch (e) {
-    if (!(e instanceof Error)) throw e;
-    return e.message;
-  }
-  throw new Error("expected a throw");
-}
 
 /** The linked worktrees under `wt/`: run checkouts `run-a`, `run-c`, units `run-c.U1` (of `run-c`), `run-c.U2` (of `run-c.U1`) and `U1` (of the main checkout), and units `run-d.U1` and `unit-bad`. */
 export const WORKTREES = ["run-a", "run-c", "run-c.U1", "run-c.U2", "U1", "run-d.U1", "unit-bad"] as const;

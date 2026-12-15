@@ -133,15 +133,21 @@ function cutPieces(text: string, pieces: { startLine: number; endLine: number }[
   return out.join("\n");
 }
 
-/** Replace the import declarations of `text` whose specifier resolves to `target` by blank lines, so line numbers hold. */
-function maskImportsOf(file: string, text: string, target: string, options: ts.CompilerOptions): string {
+/** The import declarations of `file`'s `text` whose specifier resolves to `target`, last first, so an edit to one leaves the offsets of the rest. */
+function* importDeclsOf(file: string, text: string, target: string, options: ts.CompilerOptions): Generator<{ start: number; end: number }> {
   const sf = parse(file, text);
-  let out = text;
   for (const s of [...sf.statements].reverse()) {
     if (!ts.isImportDeclaration(s) || !ts.isStringLiteral(s.moduleSpecifier)) continue;
     const hit = ts.resolveModuleName(s.moduleSpecifier.text, file, options, ts.sys).resolvedModule?.resolvedFileName;
-    if (!hit || resolve(hit) !== target) continue;
-    const a = s.getStart(sf);
+    if (hit && resolve(hit) === target) yield { start: s.getStart(sf), end: s.end };
+  }
+}
+
+/** Replace the import declarations of `text` whose specifier resolves to `target` by blank lines, so line numbers hold. */
+function maskImportsOf(file: string, text: string, target: string, options: ts.CompilerOptions): string {
+  let out = text;
+  for (const s of importDeclsOf(file, text, target, options)) {
+    const a = s.start;
     out = out.slice(0, a) + out.slice(a, s.end).replace(/[^\n]/g, "") + out.slice(s.end);
   }
   return out;
@@ -149,14 +155,10 @@ function maskImportsOf(file: string, text: string, target: string, options: ts.C
 
 /** Drop the import declarations of `file` whose specifier resolves to `file` itself: the refactor imports a name the moved code used from TO, which TO declares. */
 function dropSelfImports(file: string, text: string, options: ts.CompilerOptions): string {
-  const sf = parse(file, text);
   let out = text;
-  for (const s of [...sf.statements].reverse()) {
-    if (!ts.isImportDeclaration(s) || !ts.isStringLiteral(s.moduleSpecifier)) continue;
-    const hit = ts.resolveModuleName(s.moduleSpecifier.text, file, options, ts.sys).resolvedModule?.resolvedFileName;
-    if (!hit || resolve(hit) !== file) continue;
+  for (const s of importDeclsOf(file, text, file, options)) {
     const lineEnd = out.indexOf("\n", s.end);
-    out = out.slice(0, lineStart(out, s.getStart(sf))) + out.slice(lineEnd < 0 ? out.length : lineEnd + 1);
+    out = out.slice(0, lineStart(out, s.start)) + out.slice(lineEnd < 0 ? out.length : lineEnd + 1);
   }
   return out === text ? text : out.replace(/^\n+/, "");
 }

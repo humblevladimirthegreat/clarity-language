@@ -31,7 +31,7 @@ const LOG_FILE = "docs/plans/run-state/w/cloud.log";
 const running = (more: StoryState = {}): StoryState => ({ phases: PHASES, phase: "1", ...more });
 
 /** One tip a session pushed: its record file's text (null for none) and its log's (none when left out). */
-type Tip = { record: string | null; log?: string };
+export type Tip = { record: string | null; log?: string };
 
 /** A tip whose record is `w` running with `state`, and `log`. */
 const tip = (state: StoryState, log?: string): Tip => ({ record: recordFileText("w", "running", state), ...(log === undefined ? {} : { log }) });
@@ -61,7 +61,7 @@ function parkRecord(): string {
 const INVALID = { phase: 3, spent: [{ step: "retro", points: "2" }] } as unknown as StoryState;
 
 /** Commits each tip on a branch of its own off `main` and pushes it to `origin`'s `refs/tips/<name>`. */
-function pushTips(s: SceneSetup, tips: Record<string, Tip>): void {
+export function pushTips(s: SceneSetup, tips: Record<string, Tip>): void {
   for (const [name, t] of Object.entries(tips)) {
     s.git("checkout", "-q", "-b", `tip-${name}`, "main");
     s.write({ ...(t.record === null ? {} : { [RECORD_FILE]: t.record }), ...(t.log === undefined ? {} : { [LOG_FILE]: t.log }) });
