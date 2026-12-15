@@ -1,6 +1,6 @@
 # A plan executor: walking a plan's state machine, and reaching existing code
 
-**Status:** IDEA, 2026-12-14. Decided 2026-12-14 (user): the executor is its own idea, apart from `plan-language.md` and `ageben-agent.md`; an instantiated plan is a finite state machine, and the executor walks it; tools may run in a capability sandbox, Wassette or WebAssembly components among the candidates (`tool-sandbox.md`), not yet chosen.  
+**Status:** IDEA, 2026-12-14. Decided 2026-12-14 (user): the executor is its own idea, apart from `plan-language.md` and `ageben-agent.md`; an instantiated plan is a finite state machine, and the executor walks it with XState, version 5 or 6 by which is stable when the work starts; a saved position is short-lived, so carrying one across library versions is no concern; tools may run in a capability sandbox, Wassette or WebAssembly components among the candidates (`tool-sandbox.md`), not yet chosen.  
 **Related:** what a plan says and how it becomes an instantiated plan (`plan-language.md`); what decides at each stop (`ageben-agent.md`); what holds a tool to its description (`tool-sandbox.md`); other users of a thing that runs calls (`generic-ui.md`, `wizard-adventure.md`); the gate (`agent-tool-permissions.md`, `sayStands` in [solve-say.ts](../../../src/interpret/solve-say.ts)); where tools and their status are kept (`knowledge-store.md`); the interpreter's matcher, [equal readings](../../meta/interpreter.md#equal-readings) and [host](../../meta/interpreter.md#the-host); action descriptions, `readActions` in [actions.ts](../../../src/interpret/actions.ts); the evaluator [evaluate.ts](../../../src/interpret/evaluate.ts); the [solver](../../meta/solver.md), which it does not import.
 
 Not design authority. Tooling only: the sketch adds no form and changes no reading.
@@ -11,7 +11,7 @@ A plan in Ageben does nothing until something runs it. The agent's sketch folds 
 
 ## Sketch
 
-**Input:** an instantiated plan (`plan-language.md`), a finite state machine. **Output:** a run log of dated sentences, and a stop.
+**Input:** an instantiated plan (`plan-language.md`), a finite state machine: an [XState](https://stately.ai/docs/xstate) machine generated from the plan, with sentence ids as its state ids. **Output:** a run log of dated sentences, and a stop.
 
 | Plan construct | In the machine |
 |----------------|----------------|
@@ -35,11 +35,11 @@ A plan in Ageben does nothing until something runs it. The agent's sketch folds 
 
 **What the machine gives a run:**
 
-- **An exact place that can be saved.** *The first step not done* is ambiguous once a plan has side-by-side regions, a fallback chain or a counted retry. The machine's position says which region finished, which fallback is live and how many tries are left, and it is written beside the log at every move.
+- **An exact place that can be saved.** *The first step not done* is ambiguous once a plan has side-by-side regions, a fallback chain or a counted retry. The machine's position says which region finished, which fallback is live and how many tries are left, and it is saved beside the log at every move. A saved position lives no longer than its run: one that no longer fits (the library moved a major version, the plan was made again) is thrown away and the run starts again from the log, which stays the record of what happened.
 - **Events with a defined effect.** A withdrawn grant, a new standing instruction, an answer, a cancel and a timeout are events, and each state says which it takes and what they do, a call in flight included.
 - **A hole does not block the plan.** The region that needs an answer waits; the others go on.
 - **A cheap test before planning again.** After a failure: is a successful end still reachable from here? If so the plan's own fallbacks cover it and no solver is called; if not, the stop says so.
-- **Local repair.** When the agent plans again, it replaces one nested state and keeps the rest, finished regions included.
+- **Local repair.** When the agent plans again, it replaces one nested state and keeps the rest, finished regions included. XState treats a machine's definition as fixed, so this is a new machine with the position carried over; untested.
 - **Undo along the path taken.** For tools marked as ones that can be undone, the path walked gives the order to undo them in. The agent asks for it at a stop; the executor never starts it.
 - **Rehearsal and every path.** Walked with each step's prediction in place of a call, the machine gives the predicted log, the order capabilities are held in and the count of calls. Being finite, every path through a method can be run against stub tools.
 
@@ -56,17 +56,20 @@ A plan in Ageben does nothing until something runs it. The agent's sketch folds 
 
 ## Open questions
 
-1. **What walks the machine.** (a) A table-driven walker written here, a few hundred lines, since a plan uses a small fixed set of constructs; (b) a statechart library; (c) a hosted service. **Recommendation:** (a), and (b) only if that code grows. (c) moves a run's authority off the log. Confidence **medium**.
+1. **How XState is driven.** (a) Its pure transition functions (in version 5, `transition` and `initialTransition`: a position and an event in, the next position and the actions to perform out, nothing run) under a driver written here, which holds the event queue, performs the four acts and writes the log; (b) its own actor runtime, the four acts as invoked actors. Guards are synchronous as far as found, so under (b) an awaited gate is a state of its own before every tool state. **Recommendation:** (a): the gate adds no state, the same events always give the same path, and XState still settles what side-by-side regions and events do, by the SCXML rules. Whether version 6 keeps an equivalent is unchecked. Confidence **medium**.
 2. **What calls a tool, under the machine.** The machine tracks position, not values: something must still check that each role's value fits. (a) Plain TypeScript with a schema library; (b) Effect, whose typed requirements and failures make a missing tool or an unhandled failure a type error (unchecked against its version 4 API; the repo does not use it yet); (c) also generate an Effect function per confirmed method, for that check alone. **Recommendation:** (a) unless the repo has moved to Effect by then, then (b). Confidence **low**.
 3. **Does the shipped evaluator cover running one step and stopping?** Unread. It defines what the composition constructs do when run, and the executor should take that meaning from it and define none. If it does not cover stepping, the gap belongs to the evaluator.
 4. **What the gate costs per call.** `sayStands` is a solver job. (a) Ask it before every call; (b) reuse the plan's verdicts, and ask again only when a say word has entered the log since planning. **Recommendation:** (b): the test is a read of the log, not a solve, and no withdrawal is missed. Confidence **medium**.
 5. **How far the need check goes.** (a) The one-step matcher only, and anything more is a stop; (b) a solver job when the matcher cannot tell. **Recommendation:** (a), which keeps the solver out of the executor and a stop costs one hand-over. Confidence **medium**.
 6. **A step that half-happened.** A tool fails after part of its effect. (a) Log what was observed and stop; (b) undo. **Recommendation:** (a) always, with undo along the path as the agent's choice at the stop. Confidence **medium**.
 
-## Non-goals
+7. **What a saved position is.** (a) XState's persisted snapshot, which also holds the machine's context and its child actors; (b) a record written here: the active state ids, the tries left, the regions finished. **Recommendation:** (a), as a cache and never the record: thrown away on any change to the machine, with a call that was in flight settled from the log (was its observation recorded?) and not from a child's saved state. (b) only if (a) proves awkward for local repair. Confidence **medium**.
+8. **A spike before building:** does a position carry over to a machine with one nested state replaced, and does version 6 have pure transitions? No options.
+
+## Non-goals## Non-goals
 
 - No planning, no choice between methods, no belief revision.
-- The machine is never an authority: it is rebuilt from the text, and each state names its sentence.
+- The machine is never an authority: it is rebuilt from the text, and each state names its sentence. Nor is a saved position: the log is.
 - No durable-execution engine: the run log and the saved position already let a run resume, and an engine would be a second record of it.
 - No other host language: the executor calls the matcher at every step, so it stays in TypeScript, and other languages' libraries are reached out of process.
 - No language model runs a step.
