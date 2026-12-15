@@ -11,7 +11,7 @@
   ]
 }
 ---
-The two rulings the user keeps (the user's word of 2026-12-15): what `oem` claims about a range's end, and where the restrictive relative (*the guard who sits*) is taught. Not ready until the user settles open decision 1 below; open decision 2 is settled (a). From the ideas `newcomer-rewrite-leftovers.md` (its F32 (2)) and `dependents-restrictive-relative.md`.
+The two rulings the user keeps (the user's word of 2026-12-15): what `oem` claims about a range's end, and where the restrictive relative (*the guard who sits*) is taught. Both open decisions below are settled: 1 (b) with the reworded when-unsure sentence, 2 (a). From the ideas `newcomer-rewrite-leftovers.md` (its F32 (2)) and `dependents-restrictive-relative.md`.
 
 **Why `xhigh`:** each lands on grammar rows and pages across stages, and the lesson's move reorders what a learner meets when.
 
@@ -19,7 +19,7 @@ The two rulings the user keeps (the user's word of 2026-12-15): what `oem` claim
 
 **Design authority:** `ranges.md#ranges`, `ranges.md#number-ranges`, `open-ranges.md`.
 
-The newcomer rewrite recommended `oem` as the when-unsure default for an end, but that held only if `oem` leaves open where the range stops (open decision 1). Once settled, the reading lands on the range rows and `ranges.md#ranges`, and `open-ranges.md` follows it.
+The newcomer rewrite recommended `oem` as the when-unsure default for an end. Open decision 1 settles it (b): `oem` keeps its ends in, only roughly placed, as `uem` keeps its end out, so no range form leaves open whether an end is in. `ranges.md#ranges` gains the when-unsure sentence *when you aren't sure exactly where a range stops, soften it with `oem`: its ends stay in, but only roughly placed*, beside the advice in `hooked-joins.md#hooked-joins-time` that *a loose bound is often the honest one*. The range rows state the reading, and `open-ranges.md` follows it (its `zrazal oem zrawal` *about 5 or more* already fits).
 
 ## Where the restrictive relative is taught
 
@@ -42,7 +42,7 @@ Either option keeps the rule that Ageben has no *who / that / which* word and th
 
 ## Definition of Done
 
-- The `oem` reading of open decision 1 is stated on the range rows, `ranges.md#ranges` says it, and `open-ranges.md` follows it.
+- The range rows state that `oem` keeps its ends in, only roughly placed; `ranges.md#ranges` says it with the when-unsure sentence, and `open-ranges.md` follows it.
 - The restrictive-relative lesson stands where open decision 2 puts it, its second sentence picking up the guard with a form the learner has met by then, and `npm run lint:ageben` finds no form used before it is taught.
 - `dependents.md#which-noun`'s agent summary, its *Compare with* line, practice item 5 and the two noise entries in `src/grammar/dependents/stand-ins.ts` match the section as it then stands.
 - `dependents.md#which-noun` says in words that a later lesson shows how to say which guard with a clause, checked with `npm run -s lint:forward-links` if it gains a link.
@@ -67,5 +67,7 @@ Either option keeps the rule that Ageben has no *who / that / which* word and th
    - The engine names `oem` `through.approx` (`src/realize/details.ts`) and reads no end as in or out, so either ruling changes no engine output.
 
    No range anywhere has a form that leaves open whether an end is in. **Revised recommendation:** (medium-high) (b), with the when-unsure sentence from (a) reworded to match it: *when you aren't sure exactly where a range stops, soften it with `oem`: its ends stay in, but only roughly placed*, beside *a loose bound is often the honest one*. This keeps `oem` and `uem` parallel, gives the newcomer rewrite its when-unsure advice, and adds no reading. A speaker who knows the ends but can't say whether 5 itself is in says `oel`, the everyday range (English *3 to 5* is the same).
+
+   **User decision (2026-12-15):** the revised recommendation: (b), with the reworded when-unsure sentence.
 2. **Where the restrictive relative is taught.** (a) Move it to `pronouns.md` after `#resume-r`; (b) keep it in `dependents.md` with names, dropping the restrictive case. **Recommendation:** (medium) (a): it keeps the lesson a learner needs (saying *which* guard) and teaches it where its tool exists, while (b) removes it from the course; dependents keeps the adjective contrast, which is the part a learner can use at that stage. It moves teaching to a later stage, so a learner meets English relative clauses some lessons before they can say a restrictive one.
    **User decision (2026-12-15):** (a).
