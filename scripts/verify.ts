@@ -23,7 +23,7 @@ import { folderTestIndex, type FolderTestIndex } from "./lib/folder-tests.ts";
 import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { shownWarnings } from "./lib/test-cost.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
-import { holdHeavyLock } from "./lib/heavy-lock.mjs";
+import { holdHeavyLock, LOW_MEMORY, waitForMemory } from "./lib/heavy-lock.mjs";
 import { guardJob } from "./lib/mem-guard.mjs";
 // The line that opens the full list of new keys at the end of the log, which `--last` prints and the runner's gate reads.
 import { NEW_KEYS_MARK } from "./lib/phase-gate.ts";
@@ -130,6 +130,8 @@ export const cli = defineCli({
         "workers never commit, so that is the unit's whole change); on a clean tree it runs nothing and fails, naming how\n" +
         "many commits HEAD is past main for `--since main`. It takes its orchestrator's heavy lock shared\n" +
         "(scripts/lib/heavy-lock.mjs): scoped checks run side by side, and wait only for that orchestrator's full build.\n" +
+        "Before its test step it waits, with no slot, for the free memory a heavy run needs (HEAVY_MIN_FREE_MB), saying so;\n" +
+        "after HEAVY_MEMORY_WAIT_MS it gives up with exit 69 and runs no test.\n" +
         "In a unit worktree with no baseline of its own, it then reads the orchestrator's (so it waits for a running\n" +
         "baseline first), and warns when that baseline is not from the unit's fork commit (scripts/lib/unit-baseline.ts).\n" +
         "It runs build.mjs's lint jobs one at a time under the same labels (`tsc` only when something other than Markdown\n" +
@@ -295,7 +297,6 @@ function summarize(jobs: JobResult[], log: string, ran: Set<string>): Run {
   return { keys, ran, failedJobs: jobs.filter((j) => !j.ok).map((j) => j.label), warnings, jobs, assertions: testAssertions(log), testFiles: testFilesByName(log), locations: keyLocations(jobs) };
 }
 
-/** --changed: the scoped jobs one at a time, logged in build.mjs's format so keys match the baseline. */
 /** One git command as `exec` reports a command: code 0 and its untrimmed output, or code 1 and git's message. */
 function gitExec(run: GitRun, ...args: string[]): { code: number; out: string } {
   const r = run(REPO_ROOT, ...args);
@@ -350,7 +351,8 @@ function folderTestsOf(): (dir: string, recursive: boolean) => string[] {
   };
 }
 
-function runChanged(since?: string, run: GitRun = gitRaw): Run & { scope: ChangedScope; paths: string[]; unrecorded: string[]; wave: boolean; hubs: string[] } {
+/** --changed: the scoped jobs one at a time, logged in build.mjs's format so keys match the baseline. */
+async function runChanged(since?: string, run: GitRun = gitRaw): Promise<Run & { scope: ChangedScope; paths: string[]; unrecorded: string[]; wave: boolean; hubs: string[] }> {
   const status = gitExec(run, "status", "--porcelain", "-z", "--untracked-files=all");
   if (status.code !== 0) throw new Error(`git status failed: ${status.out}`);
   const hasCheckpoint = (rel: string) => {
@@ -368,15 +370,24 @@ function runChanged(since?: string, run: GitRun = gitRaw): Run & { scope: Change
   const wave = waveActive(REPO_ROOT);
   const hubs: string[] = [];
   const scope = changedScope(paths, (rel) => existsSync(join(REPO_ROOT, rel)), hasCheckpoint, wave ? undefined : docTestsFor(unrecorded), importerTestsOf(wave, hubs), folderTestsOf());
-  const text = runJobs(scopedJobs(scope));
+  // The test step, always last, waits for the free-memory floor a heavy run needs, but takes no slot (heavy-lock.mjs).
+  const jobs = scopedJobs(scope);
+  const tests = jobs.at(-1)?.label === "test" ? jobs.slice(-1) : [];
+  const lints = jobs.slice(0, jobs.length - tests.length);
+  let text = lints.length || !tests.length ? runJobs(lints) : "";
   mkdirSync(tmpPath("logs"), { recursive: true });
   const pages = `${scope.pages.join(" ") || "no pages"}${scope.corpus ? " (lint ageben: whole corpus)" : ""}`;
+  if (tests.length && !(await waitForMemory("a scoped check's tests"))) {
+    writeFileSync(LAST_LOG, `$ verify --changed: ${pages}; gave up waiting for memory before the tests (HEAVY_MEMORY_WAIT_MS)\n${text}`);
+    process.exit(LOW_MEMORY);
+  }
+  if (tests.length) text += runJobs(tests);
   writeFileSync(LAST_LOG, `$ verify --changed: ${pages}; ${scope.tests.join(" ") || "no test files"}\n${text}`);
-  const jobs = splitJobs(text);
+  const results = splitJobs(text);
   // A scoped job checked only part of the tree, so its baseline keys stay not checked.
   const partial = partialJobs(scope);
-  const ran = new Set(jobs.map((j) => j.label).filter((label) => !partial.has(label)));
-  return { ...summarize(jobs, text, ran), scope, paths, unrecorded, wave, hubs };
+  const ran = new Set(results.map((j) => j.label).filter((label) => !partial.has(label)));
+  return { ...summarize(results, text, ran), scope, paths, unrecorded, wave, hubs };
 }
 
 /** Run `jobs` one at a time in `cwd`; their output, each closed by a status line in build.mjs's format, so keys match the baseline's. */
@@ -565,7 +576,7 @@ async function main(options: VerifyOptions): Promise<void> {
   // A full run records its keys against the HEAD it started on, when that HEAD describes the tree it checks.
   const full = !options.changed && !options.fast;
   const startState = full || options.baseline ? gitState() : undefined;
-  const changed = options.changed ? runChanged(options.since) : undefined;
+  const changed = options.changed ? await runChanged(options.since) : undefined;
   const whole = changed ?? run(options.fast, options.baseline);
   const { ran, failedJobs, warnings, assertions, testFiles, locations } = whole;
   // A whole run that stopped before some of its jobs checked less than it says, whatever its keys match.

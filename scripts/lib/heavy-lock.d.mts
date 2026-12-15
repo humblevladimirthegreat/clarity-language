@@ -37,6 +37,11 @@ export const TIMED_OUT: number;
 export const LOW_MEMORY: number;
 /** The available memory and the floor a heavy run needs, in MB, or null when there is no check (HEAVY_MIN_FREE_MB=0, no /proc). */
 export function memoryCheck(env?: NodeJS.ProcessEnv, sys?: Pick<HeavyLockSys, "meminfo">): { availableMb: number; floorMb: number } | null;
+/**
+ * Waits for the free-memory floor of memoryCheck, with no slot, reporting the wait as a heavy run reports its wait for a
+ * slot: true once the memory is there, false after HEAVY_MEMORY_WAIT_MS, having said it gave up.
+ */
+export function waitForMemory(step: string, options?: { env?: NodeJS.ProcessEnv; sys?: Partial<Pick<HeavyLockSys, "now" | "sleep" | "meminfo">> }): Promise<boolean>;
 export function unitOwner(root: string, run?: GitRun): UnitOwnerRecord | null;
 export function recordUnitOwner(unit: string, from: string, run?: GitRun): void;
 export function heavyLockPath(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
