@@ -5,6 +5,9 @@ import tsParser from '@typescript-eslint/parser'
 import vueParser from 'vue-eslint-parser'
 
 const componentFiles = ['docs/grammar/.vitepress/components/**/*.vue']
+// The code: stock rules that tsc and the repo's own lints (scripts/lint-*.ts) do not cover, each one the code
+// follows by habit, so a finding is a slip. No type information: these rules need none.
+const codeFiles = ['scripts/**/*.{ts,mjs}', 'src/**/*.ts']
 
 export default [
   {
@@ -37,6 +40,22 @@ export default [
       'vuejs-accessibility/click-events-have-key-events': 'off',
       'vuejs-accessibility/mouse-events-have-key-events': 'off',
       'vuejs-accessibility/no-static-element-interactions': 'off',
+    },
+  },
+  {
+    files: codeFiles,
+    languageOptions: {
+      parser: tsParser,
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      globals: {
+        ...globals.node,
+      },
+    },
+    rules: {
+      eqeqeq: 'warn',
+      'no-fallthrough': 'warn',
+      'no-unused-vars': ['warn', { vars: 'all', args: 'none', caughtErrors: 'none', ignoreRestSiblings: true }],
     },
   },
 ]
