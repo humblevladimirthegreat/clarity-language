@@ -22,7 +22,7 @@ The agent's sketch says a plan is a sequence of tool calls and a method is writt
 | Each step predicts | A step says what it expects to observe, so a mismatch is an *it turns out* reading and recovery has something to compare. |
 | Evidence is the type system | A step cannot use hearsay where it needs a fact: it observes first or cites a trust rule. A plan on a MAY fact covers both outcomes. |
 | Effects declared and gated | Each call carries whether it can be undone and the say word that permits it, checked before anything runs. |
-| Total and bounded | No general recursion; repetition only over a closed set, with a step cap. Every check is decidable; *cannot tell* is never a pass. |
+| Total and bounded | No general recursion; repetition only over a closed set, with a step cap. Every check is decidable; *cannot tell* is never a pass. The rules are in *Termination*, at the end. |
 | Holes are first-class | A fill question is an unbound variable: the plan runs up to it, then asks. Plan resolution says how much is left to decide. |
 | Failure is in the text | Try, fallback and ranked occasions, not exceptions. A step with no fallback triggers a new plan, and the plan says so. |
 | Resumable and revisable | Run state is dated sentences; a step or method is withdrawn by the forms that withdraw an order. |
@@ -44,7 +44,7 @@ A sake cannot name the task (a sake word is built on a sake root), though it can
 
 - **Woven at instantiation.** The matcher runs the criterion over the plan's steps, and each match gains an explicit required step that cites the instruction and the step it matched. It is an ordinary step: it needs a tool, a permission and a fallback. Stored methods are never rewritten, so a method added later is covered and withdrawing the instruction needs no edit.
 - **Checked again at each call,** as a grant is. An instruction given mid-run applies from the next step, and a withdrawn one stops. A criterion that turns on a value known only at run time marks the step *may match*; where the gate still cannot tell, the step counts as matching.
-- **A woven step never retriggers the instruction it came from.**
+- **No woven step is matched by any instruction.** Barring only the instruction a step came from is too weak: two instructions can trigger each other in turn.
 - **When the required act fails or is forbidden:** under *before*, the matched step does not run; under *after*, the requirement is reported unmet and stays open.
 - **A run stored as a method has its woven steps stripped first,** or the instruction is baked in.
 - **Compiled methods** take required companions from the gate layer around each tool call, so a changed instruction needs no recompile.
@@ -86,9 +86,28 @@ A sake cannot name the task (a sake word is built on a sake root), though it can
 10. **What does *log* mean when the instruction does not say?** (a) Record: a query over the run log, nothing woven; (b) an act with an effect, woven; (c) ask the person once. **Recommendation:** (c), since (a) costs nothing and reaches past steps, and the two differ in what the person gets. Confidence **medium**.
 
 Questions 2 to 4 and 8 are what the ten-method trial in `ageben-agent.md` (question 2) should bring back.
+11. **A structure of unknown depth,** such as a folder tree, whose natural method uses itself. (a) A tool walks it and yields a closed set, and the plan repeats over the set; (b) a method may use itself along a relation known to bottom out, such as *part of*. **Recommendation:** (a): (b) is harder to check. Confidence **medium**.
 
 ## Non-goals
 
 - No language model writes or runs a plan.
 - No new form is proposed here. A job no form carries goes to the user as a gap.
 - The compiled code is never an authority: it is rebuilt from the text.
+
+## Termination
+
+One run of one plan ends by construction, because each way to repeat without bound has a rule that closes it:
+
+| Source | Rule | Checked |
+|--------|------|---------|
+| A method whose steps lead back to itself | The graph of which method uses which has no cycle | when a method is stored |
+| Repeating over a set that grows meanwhile (*copy each file in the folder into the folder*) | The set is fixed when the repetition starts | by the executor |
+| *Keep trying until it works* | A retry states a count; a fallback chain is as long as its text | when the plan is read |
+| *Wait until the file appears* | Every wait states a deadline | when the plan is read |
+| Instructions that trigger each other | No woven step is matched by any instruction | at instantiation |
+
+So the language is not Turing-complete, on purpose, and the executor can give an upper bound on tool calls before it runs anything. The bound says which grants to ask for (a this-act grant covers one call), and a plan whose bound is very large, since nested repetition multiplies, is shown to the person first.
+
+**What only a cap ends:** a tool or a plan-time pure function that hangs (a timeout on every call); the agent planning again and getting the same plan (each new plan must rest on a belief given up or a fact learned, and a cap on plans still backs that); the solver's search, finite under the step cap but possibly too slow. *Whenever X, do Y* is meant never to end: each reaction is bounded, the waiting is not. A rule means the plan finished its work and a cap means only that it stopped, so the report says which ended a run.
+
+**Ending is not safety.** The gate on every call keeps a run to permitted acts, and a compiled method must not be able to skip it. Evidence standing keeps hearsay from standing in for a fact. One parse and failing closed keep an instruction from being misread. Nothing guarantees that a step does what its description says: every check reasons from action descriptions, so one that understates a tool defeats them all. Contract checks and the calibration ledger lower that risk and do not remove it.
