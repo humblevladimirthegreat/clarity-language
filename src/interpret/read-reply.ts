@@ -147,8 +147,8 @@ function partsOf(reply: Reading, keep: (letter: string | undefined) => boolean):
 }
 
 /**
- * The clause `base` holds with the reply's words put in (D5, N6): a verb, a noun in a filled role, a `/ɡ/` predicate and
- * a restrictor replace; the rest is added before what the clause holds and covers it. A blank's frame or detail goes,
+ * The clause `base` holds with the reply's words put in (D5, N6): a verb, a noun in a filled role, a `/ɡ/` predicate,
+ * a restrictor and an ability word of the same key replace; the rest is added before what the clause holds and covers it. A blank's frame or detail goes,
  * since its filler takes its place; a binder frame goes with the noun it binds.
  */
 function merge(base: Parts, reply: Parts, blanks: readonly LexWord[]): Parts {
@@ -168,10 +168,13 @@ function merge(base: Parts, reply: Parts, blanks: readonly LexWord[]): Parts {
   }
   const blank = (words: readonly LexWord[]): boolean => words.some((word) => blanks.includes(word));
   const restricts = reply.frames.some(isRestrictor);
+  // As a reply's restrictor replaces a carried one, a reply's own ability word takes the carried one's place (fill-ask-jobs.md#short-replies).
+  const ables = new Set(reply.frames.filter((frame) => frame.family === "ability").map((frame) => frame.key));
   const gone = new Set<Frame>();
   const goneDetails = new Set<Detail>();
   for (const frame of base.frames) {
-    if (blank(frame.words) || (restricts && isRestrictor(frame)) || (frame.hosted && replaced.has(frame.hosted))) {
+    const replacedAbility = frame.family === "ability" && ables.has(frame.key);
+    if (blank(frame.words) || (restricts && isRestrictor(frame)) || replacedAbility || (frame.hosted && replaced.has(frame.hosted))) {
       gone.add(frame);
       frame.occasions?.forEach((d) => goneDetails.add(d));
     }

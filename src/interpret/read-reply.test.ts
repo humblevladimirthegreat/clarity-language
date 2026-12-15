@@ -180,6 +180,16 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     );
   });
 
+  it("fill-ask-jobs.md#short-replies: a reply's own ability word takes the place of the carried one", () => {
+    const reading = readParse(parse("zazozon hodaxol. zazozon hodaxol.", tables))[1]!;
+    assert.deepEqual(
+      reading.frames.filter((f) => f.key === "overlay:ability:h").map((f) => f.words[0]?.raw),
+      ["hodaxol"],
+    );
+    assert.deepEqual(reading.order, []);
+    assert.deepEqual(reading.links.filter((l) => l.kind === "carriedFrame"), []);
+  });
+
   it("fill-ask-jobs.md#short-replies: a verb denial carries, inside the reply's words", () => {
     const readings = readParse(parse("yel zahelan vowurol vul. har.", tables));
     const reading = readings[1]!;
