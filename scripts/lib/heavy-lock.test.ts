@@ -27,6 +27,7 @@ import {
   memoryCheck,
   recordHarnessRun,
   TIMED_OUT,
+  waitForMemory,
 } from "./heavy-lock.mjs";
 
 // test-process: own
@@ -569,6 +570,47 @@ describe("heavy lock on a fake flock", () => {
       await done;
       assert.deepEqual(errors, []);
     });
+  });
+});
+
+// The memory wait of a scoped check's test step runs on an injected clock, whose sleep moves it on, and an injected
+// `/proc/meminfo`: no timer, no process.
+describe("memory wait before a scoped check's tests", () => {
+  const STEP = "a scoped check's tests";
+  /** A wait on a clock that each sleep moves on; `availableGb(ms)` is the memory available after `ms` of waiting. */
+  function waitOn(t: TestContext, availableGb: (ms: number) => number, env: NodeJS.ProcessEnv = {}) {
+    const errors: string[] = [];
+    t.mock.method(console, "error", (...args: unknown[]) => void errors.push(args.join(" ")));
+    let now = NOW;
+    const sleeps: number[] = [];
+    const sys = { now: () => now, sleep: async (ms: number) => void (sleeps.push(ms), (now += ms)), meminfo: () => meminfo(availableGb(now - NOW)) };
+    return { errors, sleeps, done: waitForMemory(STEP, { env, sys }) };
+  }
+
+  it("goes on at once, saying nothing, with the floor free or the check off (HEAVY_MIN_FREE_MB=0)", async (t) => {
+    for (const [gb, env] of [[20, {}], [1, { HEAVY_MIN_FREE_MB: "0" }]] as const) {
+      const w = waitOn(t, () => gb, env);
+      assert.equal(await w.done, true);
+      assert.deepEqual([w.errors, w.sleeps], [[], []]);
+    }
+  });
+
+  it("under the floor, waits saying so as a heavy run does, reports again every five minutes, and goes on once memory frees", async (t) => {
+    const w = waitOn(t, (ms) => (ms < REPORT_MS + 2 * POLL_MS ? 4 : 20));
+    assert.equal(await w.done, true);
+    assert.deepEqual(w.errors, [
+      `waiting for memory before ${STEP}: 4.0 GB available, under the 12.8 GB a heavy run needs (HEAVY_MIN_FREE_MB)`,
+      `still waiting after 5 min for memory before ${STEP}: 4.0 GB available, under the 12.8 GB a heavy run needs (HEAVY_MIN_FREE_MB)`,
+      `memory freed after 5 min: starting ${STEP}`,
+    ]);
+    assert.ok(w.sleeps.every((ms) => ms === POLL_MS));
+  });
+
+  it("gives up after HEAVY_MEMORY_WAIT_MS of short memory, saying the tests did not run", async (t) => {
+    const w = waitOn(t, () => 4, { HEAVY_MIN_FREE_MB: "8192", HEAVY_MEMORY_WAIT_MS: String(2 * POLL_MS) });
+    assert.equal(await w.done, false);
+    assert.equal(w.sleeps.length, 2);
+    assert.match(w.errors.at(-1)!, /^gave up after 6s waiting for memory \(HEAVY_MEMORY_WAIT_MS\): 4\.0 GB available, under the 8\.0 GB a heavy run needs \(HEAVY_MIN_FREE_MB\); a scoped check's tests did not run\./);
   });
 });
 

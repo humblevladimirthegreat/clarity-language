@@ -13,7 +13,12 @@
 // a baseline or a save still running there. Across every checkout of the clone, a heavy run also holds one of HEAVY_SLOTS
 // slots (default 1), the files `0.lock` … in `heavy-slots/` of the common git directory, so the
 // machine runs at most that many heavy runs at once, whatever the number of run worktrees.
-// The order is fixed: the checkout lock (exclusive), then a slot. A scoped check takes no slot.
+// The order is fixed: the checkout lock (exclusive), then a slot. A scoped check takes no slot; before its test step
+// it waits only for the free-memory floor below (waitForMemory), so scoped checks and a build cannot pile up past
+// the machine's memory, while scoped checks still run side by side when there is room.
+// A heavy run does not count the scoped checks running when it starts: its own floor check at the start is the only
+// guard. Past machine-load samples of builds beside other checks never went under the overload line (lowest 3.2 GB
+// available of 31.2, with no scoped wait yet); if one does, a build counts them from holder files of their own.
 // It cannot deadlock: a process waiting for a slot holds only its own checkout lock, which no slot
 // holder ever waits for (a slot holder's jobs run with HEAVY_LOCK_HELD=1 and take nothing), and the
 // slot wait never blocks on one file: it tries each slot with `flock -n` and sleeps between rounds,
@@ -596,6 +601,41 @@ async function holdHeavySlot(root, baseEnv, sys, git, guard) {
   } finally {
     dropTicket();
     guard.cleanup = () => {};
+  }
+}
+
+/**
+ * Waits until the machine has the free-memory floor a heavy run needs (memoryCheck), as a heavy run does before it takes
+ * a slot, but with no slot: a scoped check's test step runs beside other checks and builds while the machine has room.
+ * The wait is reported as a heavy run reports its wait for a slot, at once and again every WAIT_REPORT_MS. Returns true
+ * when the memory is there, at once when there is no check; after HEAVY_MEMORY_WAIT_MS it says it gave up and returns
+ * false, and the caller runs nothing. `step` names what waits (`a scoped check's tests`); `sys` swaps the clock, the
+ * sleep and the memory reading.
+ */
+export async function waitForMemory(step, { env = process.env, sys = {} } = {}) {
+  const s = { ...REAL_SYS, ...sys };
+  const asked = s.now();
+  const poll = slotPollMs(env);
+  const memoryWaitMs = envMs(env, "HEAVY_MEMORY_WAIT_MS", DEFAULT_MEMORY_WAIT_MS);
+  let reported = null;
+  for (;;) {
+    const memory = memoryCheck(env, s);
+    if (!memory || memory.availableMb >= memory.floorMb) {
+      if (reported !== null) console.error(`memory freed after ${duration(s.now() - asked)}: starting ${step}`);
+      return true;
+    }
+    if (s.now() - asked >= memoryWaitMs) {
+      console.error(
+        `gave up after ${duration(s.now() - asked)} waiting for memory (HEAVY_MEMORY_WAIT_MS): ${memoryText(memory)}; ${step} did not run. Free memory (a stray test shard, probe or language server), then run it again`,
+      );
+      return false;
+    }
+    if (reported === null || s.now() - reported >= WAIT_REPORT_MS) {
+      const again = reported === null ? "waiting for" : `still waiting after ${duration(s.now() - asked)} for`;
+      console.error(`${again} memory before ${step}: ${memoryText(memory)}`);
+      reported = s.now();
+    }
+    await s.sleep(poll);
   }
 }
 
