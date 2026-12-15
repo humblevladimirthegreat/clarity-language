@@ -732,8 +732,8 @@ describe("reader: scope rows the reader needs (R6b)", () => {
 
 describe("reader: new members, calls, greetings and bodiless turns (R6d)", () => {
   /** Readings of a text in morph gloss, after checking that every word has exactly one place. */
-  function placedAll(gloss: string): Reading[] {
-    const result = parse(glossToAgeben(gloss, tables, index), tables);
+  function placedAll(gloss: string, end = ""): Reading[] {
+    const result = parse(glossToAgeben(gloss, tables, index) + end, tables);
     const readings = readParse(result, { tables });
     const cover = coverage(result, readings);
     assert.deepEqual(cover.missing.map((w) => w.word.raw), [], "missing");
@@ -820,7 +820,7 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
   });
 
   it("a greeting gets a greeting frame; a one-name answer after the act word does not (word-endings.md#greeting, questions.md#fill-ask)", () => {
-    const [greeting] = placedAll("Azozon");
+    const [greeting] = placedAll("Azozon", ".");
     assert.deepEqual(greeting!.frames.map((f) => f.key), ["reading:greeting"]);
     assert.equal(greeting!.frames[0]!.hosted, greeting!.claim.roles.z);
     const [, answer] = placedAll("y-question | z-wh | v-walk . y-statement | Azozon");
