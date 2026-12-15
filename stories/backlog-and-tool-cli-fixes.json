@@ -1,12 +1,33 @@
 {
   "created": "2026-12-14T18:41:14.640Z",
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "b4e2f69e-e505-4474-bbc8-f164f19e568c"
+    ],
+    "status": "running",
+    "takenUp": "2026-12-15T21:43:17.638Z"
   },
   "priority": {
     "at": "2026-12-14T18:41:14.640Z",
     "by": "agent",
     "value": 5
+  },
+  "sessionBuild": {
+    "claimed": "2026-12-15T21:43:17.638Z",
+    "reading": {
+      "resets_at": "2026-12-22T03:00:00.000Z",
+      "used": 8
+    },
+    "sessions": [
+      "b4e2f69e-e505-4474-bbc8-f164f19e568c"
+    ],
+    "worktree": ".claude/worktrees/backlog-and-tool-cli-fixes"
   },
   "skipRetro": false,
   "staged": {}

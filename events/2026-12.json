@@ -38905,5 +38905,597 @@
       "id": "decision-records",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-15T17:33:25.892Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T17:33:25.888Z",
+      "id": "agent-decision-ledger",
+      "kind": "taken-up"
+    },
+    "seq": 2214,
+    "subject": {
+      "id": "agent-decision-ledger",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T17:33:26.416Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-decision-ledger",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 2215,
+    "subject": {
+      "id": "agent-decision-ledger",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T17:33:26.434Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-decision-ledger",
+      "kind": "run-started"
+    },
+    "seq": 2216,
+    "subject": {
+      "id": "agent-decision-ledger",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T17:42:39.794Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-decision-ledger",
+      "kind": "phase-started",
+      "session": "27d21c94-3a31-4614-8103-6ef93d9e1d03"
+    },
+    "seq": 2217,
+    "subject": {
+      "id": "agent-decision-ledger",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T17:42:41.083Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.58
+      },
+      "id": "agent-decision-ledger",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 7
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 7
+        },
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 2.58
+      }
+    },
+    "seq": 2218,
+    "subject": {
+      "id": "agent-decision-ledger",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T17:42:41.118Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-15T17:42:41.088Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "high",
+            "n": 1,
+            "recommendation": "(b). It survives every rebase with no new runner step, the `topic` cell already holds the subject's words, and the reviewer still gets a hash. (c) puts hashes in the file but adds a runner step that rewrites lines a union merge may have copied.",
+            "text": "**The `commits` cell after a rebase.** `decisions.md#ledger` has the owner write the decision commit's hash. But the runner rebases the run branch between phases and before its merge, so a hash written during a run no longer names a commit on `main`. Of 12 hashes sampled from the log, the 5 written in runs are not on `main`. For that reason, `conducting.md#settling-a-decision` writes the commit's subject today, never its hash. As designed, a `review --revert` follow-up would name commits that are not there.\n   - (a) Hashes, as the design says; they go stale whenever `main` moves before the story merges.\n   - (b) A new line names its decision commit by subject (`<id>: decide <topic> (agent, <confidence>)`), as the procedure does now. Lines moved from the log keep their hashes, and a stale one is replaced by the commit on `main` with the same subject. `review` resolves a subject to its hash in the checkout it runs in, and a `--revert` follow-up names both.\n   - (c) The owner writes the subject, and the runner's done step, after its last rebase, rewrites each of the story's lines to hashes in the done commit.\n\n   **Class:** blocking, Process.\n   **Recommendation (high):** (b). It survives every rebase with no new runner step, the `topic` cell already holds the subject's words, and the reviewer still gets a hash. (c) puts hashes in the file but adds a runner step that rewrites lines a union merge may have copied."
+          },
+          {
+            "confidence": "medium",
+            "n": 2,
+            "recommendation": "(a). The Definition of Done moves every entry on a live Status line, and an idea's Status line is live. The list is closed, so no new line can use it: no plan is built without a story now.",
+            "text": "**Lines from plans that had no story.** The test checks that `story` names a story in either folder, but three sources of entries had none: the log's section `epic executable-grammar-tables.md` (one entry, from a plan written before stories existed), and the **Status:** lines of the ideas `numeric-prefix-bodies.md` (one entry) and `vocab-flashcards.md` (a list). The log is being deleted, so its entry has to move somewhere.\n   - (a) The check takes a story in either folder, or a name in a closed list in code of plans from before stories (`executable-grammar-tables`, `numeric-prefix-bodies`, `vocab-flashcards`); all three sources move.\n   - (b) The same list with `executable-grammar-tables` alone; the ideas' entries stay on their Status lines, since the design moves those of an epic or a handoff, not an idea.\n   - (c) No list: such a line takes `story` `-` with its epic named, and the check accepts `-`.\n\n   **Class:** blocking, Weaker checks.\n   **Recommendation (medium):** (a). The Definition of Done moves every entry on a live Status line, and an idea's Status line is live. The list is closed, so no new line can use it: no plan is built without a story now."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "agent-decision-ledger",
+        "kind": "story"
+      }
+    },
+    "seq": 2219,
+    "subject": {
+      "id": "agent-decision-ledger",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T17:42:42.327Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-decision-ledger",
+      "key": "stopAfter",
+      "kind": "settings-mark",
+      "on": false
+    },
+    "seq": 2220,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-15T21:38:01.774Z",
+    "by": "session",
+    "command": {
+      "id": "rulings-roles-intention",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 7
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 6
+        },
+        "sessionBuild": true,
+        "step": "phase 2",
+        "usd": 0.05405979999999744
+      }
+    },
+    "seq": 2221,
+    "subject": {
+      "id": "rulings-roles-intention",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T21:38:01.819Z",
+    "by": "session",
+    "command": {
+      "id": "rulings-roles-intention",
+      "kind": "session-ended"
+    },
+    "seq": 2222,
+    "subject": {
+      "id": "rulings-roles-intention",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T21:38:44.289Z",
+    "by": "user",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-15T21:38:44.284Z",
+      "reloaded": false,
+      "resumed": true,
+      "runCeiling": 27,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 2223,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-15T21:39:45.590Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-15T21:39:45.523Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "agent-decision-ledger",
+        "kind": "story"
+      },
+      "text": "(b). It survives every rebase with no new runner step, the `topic` cell already holds the subject's words, and the reviewer still gets a hash. (c) puts hashes in the file but adds a runner step that rewrites lines a union merge may have copied."
+    },
+    "seq": 2224,
+    "subject": {
+      "id": "agent-decision-ledger",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T21:43:17.638Z",
+    "by": "session",
+    "command": {
+      "id": "backlog-and-tool-cli-fixes",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-22T03:00:00.000Z",
+        "used": 8
+      },
+      "session": "b4e2f69e-e505-4474-bbc8-f164f19e568c",
+      "worktree": ".claude/worktrees/backlog-and-tool-cli-fixes"
+    },
+    "seq": 2225,
+    "subject": {
+      "id": "backlog-and-tool-cli-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T21:47:37.588Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-15T21:47:37.546Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "hygiene-eslint-code",
+        "kind": "story"
+      },
+      "text": "b: the type checker already runs once per build, so a promise rule there costs nothing per build, while (a) adds about 18 s to every build."
+    },
+    "seq": 2226,
+    "subject": {
+      "id": "hygiene-eslint-code",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T21:49:08.263Z",
+    "by": "agent",
+    "command": {
+      "accepted": false,
+      "at": "2026-12-15T21:49:08.217Z",
+      "kind": "decision-answered",
+      "n": 2,
+      "subject": {
+        "id": "agent-decision-ledger",
+        "kind": "story"
+      },
+      "text": "(d), new: drop the check that `story` names a story file, and check only that it is a well-formed story id (lowercase kebab-case). Every entry moves, the two ideas' included, under its plan's own name (`executable-grammar-tables`, `numeric-prefix-bodies`, `vocab-flashcards`), with no list of old names in code. No command reads `story` for more than grouping and the id, so a name with no file breaks nothing, and an existence check would fail on a legitimate move: a story cut back to `ideas/` or rejected leaves both story folders while its ledger lines stay. The Definition of Done item \"`story` names a story in either folder\" reads \"`story` is a well-formed story id\"."
+    },
+    "seq": 2227,
+    "subject": {
+      "id": "agent-decision-ledger",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T21:57:34.781Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-roles-intention",
+      "kind": "phase-started",
+      "session": "97333f5f-a9c6-46bb-8620-2edb4fec30bc"
+    },
+    "seq": 2228,
+    "subject": {
+      "id": "rulings-roles-intention",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T21:57:44.945Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.69
+      },
+      "finished": "1",
+      "id": "rulings-roles-intention",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 8
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 7
+        },
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 4.69
+      }
+    },
+    "seq": 2229,
+    "subject": {
+      "id": "rulings-roles-intention",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T21:58:40.216Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-roles-intention",
+      "kind": "session-added",
+      "session": "78a7c97c-02ba-4312-a452-b4e46a2e023b"
+    },
+    "seq": 2230,
+    "subject": {
+      "id": "rulings-roles-intention",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T21:58:42.102Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-roles-intention",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 8
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 8
+        },
+        "step": "rebase before phase 2",
+        "usd": 0.31
+      }
+    },
+    "seq": 2231,
+    "subject": {
+      "id": "rulings-roles-intention",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:06:57.714Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-roles-intention",
+      "kind": "phase-started",
+      "session": "92ce8620-b8a5-43f2-a6d8-772741f9afca"
+    },
+    "seq": 2232,
+    "subject": {
+      "id": "rulings-roles-intention",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:06:59.609Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 0.98
+      },
+      "finished": "2",
+      "id": "rulings-roles-intention",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 8
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 8
+        },
+        "model": "opus",
+        "step": "phase 2",
+        "usd": 0.98
+      }
+    },
+    "seq": 2233,
+    "subject": {
+      "id": "rulings-roles-intention",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:06:59.821Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-roles-intention",
+      "kind": "finishing"
+    },
+    "seq": 2234,
+    "subject": {
+      "id": "rulings-roles-intention",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:06:59.880Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T22:06:59.867Z",
+      "id": "rulings-roles-intention",
+      "kind": "step-begun",
+      "main": "5f48e4cc5ff44b69d80c421d0f5d52bdec13b9a5",
+      "step": "retro",
+      "tip": "605259f58362246947a7d1e3aad0c2a11330efa5"
+    },
+    "seq": 2235,
+    "subject": {
+      "id": "rulings-roles-intention",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:11:33.953Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-roles-intention",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 8
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 8
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 1.45
+      }
+    },
+    "seq": 2236,
+    "subject": {
+      "id": "rulings-roles-intention",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:11:33.981Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T22:11:33.972Z",
+      "id": "rulings-roles-intention",
+      "kind": "step-begun",
+      "main": "5f48e4cc5ff44b69d80c421d0f5d52bdec13b9a5",
+      "step": "optimize",
+      "tip": "39050e67992d4ba3fe7542e730e31a05d109df1e"
+    },
+    "seq": 2237,
+    "subject": {
+      "id": "rulings-roles-intention",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:15:04.310Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-roles-intention",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 8
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 8
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 2238,
+    "subject": {
+      "id": "rulings-roles-intention",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:15:04.327Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T22:15:04.323Z",
+      "id": "rulings-roles-intention",
+      "kind": "step-begun",
+      "main": "5f48e4cc5ff44b69d80c421d0f5d52bdec13b9a5",
+      "step": "rebase",
+      "tip": "804a6b475f57b194b5adb9c3586f99d1dcf97f95"
+    },
+    "seq": 2239,
+    "subject": {
+      "id": "rulings-roles-intention",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:15:04.397Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T22:15:04.391Z",
+      "id": "rulings-roles-intention",
+      "kind": "step-begun",
+      "main": "5f48e4cc5ff44b69d80c421d0f5d52bdec13b9a5",
+      "step": "merge",
+      "tip": "f8c6a98ec3ddab2196744c1b5f93546945edbdec"
+    },
+    "seq": 2240,
+    "subject": {
+      "id": "rulings-roles-intention",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:15:04.580Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T22:15:04.571Z",
+      "id": "rulings-roles-intention",
+      "kind": "step-begun",
+      "main": "571150bc1ec500cb792ad572744129eeb3fd41a1",
+      "step": "fold",
+      "tip": "f8c6a98ec3ddab2196744c1b5f93546945edbdec"
+    },
+    "seq": 2241,
+    "subject": {
+      "id": "rulings-roles-intention",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:15:04.854Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T22:15:04.848Z",
+      "id": "rulings-roles-intention",
+      "kind": "step-begun",
+      "main": "571150bc1ec500cb792ad572744129eeb3fd41a1",
+      "step": "cleanup",
+      "tip": "f8c6a98ec3ddab2196744c1b5f93546945edbdec"
+    },
+    "seq": 2242,
+    "subject": {
+      "id": "rulings-roles-intention",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:15:05.096Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-roles-intention",
+      "kind": "done"
+    },
+    "seq": 2243,
+    "subject": {
+      "id": "rulings-roles-intention",
+      "kind": "story"
+    }
   }
 ]

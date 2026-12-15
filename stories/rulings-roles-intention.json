@@ -1,14 +1,33 @@
 {
   "created": "2026-12-15T13:19:29.920Z",
   "life": {
-    "finished": [],
-    "phase": "1",
-    "phases": [
-      "1"
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.69
+      },
+      {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 0.98
+      }
     ],
-    "rest": true,
+    "finished": [
+      "1",
+      "2"
+    ],
+    "phases": [
+      "1",
+      "2"
+    ],
     "sessions": [
-      "77d27936-71ae-42d8-bcba-471fc5f1ffdd"
+      "77d27936-71ae-42d8-bcba-471fc5f1ffdd",
+      "97333f5f-a9c6-46bb-8620-2edb4fec30bc",
+      "78a7c97c-02ba-4312-a452-b4e46a2e023b",
+      "92ce8620-b8a5-43f2-a6d8-772741f9afca"
     ],
     "spent": [
       {
@@ -24,33 +43,97 @@
         "sessionBuild": true,
         "step": "phase 1",
         "usd": 16.589584399999996
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 7
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 6
+        },
+        "id": "session-2",
+        "sessionBuild": true,
+        "step": "phase 2",
+        "usd": 0.05405979999999744
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 8
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 7
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 4.69
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 8
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 8
+        },
+        "id": "runner-2",
+        "step": "rebase before phase 2",
+        "usd": 0.31
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 8
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 8
+        },
+        "id": "runner-3",
+        "model": "opus",
+        "step": "phase 2",
+        "usd": 0.98
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 8
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 8
+        },
+        "exit": 0,
+        "id": "runner-4",
+        "step": "retro",
+        "usd": 1.45
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 8
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 8
+        },
+        "id": "runner-5",
+        "step": "optimize",
+        "usd": 0
       }
     ],
-    "status": "running",
+    "status": "done",
     "takenUp": "2026-12-15T15:19:22.959Z"
   },
   "priority": {
     "at": "2026-12-15T13:19:29.920Z",
     "by": "agent",
     "value": 9
-  },
-  "sessionBuild": {
-    "claimed": "2026-12-15T15:19:22.959Z",
-    "forced": {
-      "by": [
-        "rulings-clause"
-      ],
-      "why": "user checked: overlap is small, read-context.ts wordKey only"
-    },
-    "reading": {
-      "resets_at": "2026-12-22T03:00:00.000Z",
-      "used": 6
-    },
-    "sessions": [
-      "77d27936-71ae-42d8-bcba-471fc5f1ffdd"
-    ],
-    "stopped": "2026-12-15T15:57:09.439Z",
-    "worktree": ".claude/worktrees/rulings-roles-intention"
   },
   "skipRetro": false,
   "staged": {}
