@@ -117,6 +117,7 @@ describe("backlog: parseArgs", () => {
     assert.deepEqual(parseArgs(["priority", "e.md", "none", "--by", "auditor"]), { command: "priority", subject: { kind: "epic", id: "e.md" }, value: null, by: "auditor" });
     assert.throws(() => parseArgs(["priority", "a", "high"]), /<value> wants a number such as 2 or 1\.5/);
     assert.deepEqual(parseArgs(["resume", "a"]), { command: "resume", id: "a" });
+    assert.deepEqual(parseArgs(["forget", "a"]), { command: "forget", id: "a" });
     assert.deepEqual(parseArgs(["skip-retro", "a", "on"]), { command: "skip-retro", id: "a", on: true });
     assert.deepEqual(parseArgs(["skip-retro", "a", "off"]), { command: "skip-retro", id: "a", on: false });
     assert.deepEqual(parseArgs(["decide", "a", "2", " yes "]), { command: "decide", target: "a", n: 2, answer: { text: "yes" }, by: null });
@@ -850,6 +851,22 @@ describe("backlog: resume", () => {
     assert.deepEqual(cli("resume", "a"), { lines: ["story a's stop is cleared, by user (was: the verify failed); the runner takes it up at its next pick, or at its next launch"], errors: [], code: 0 });
     assert.equal(stateOf(root, storyId("a")).stop, undefined);
     assert.deepEqual(written(), [["user", { kind: "stop-cleared", id: "a" }]]);
+  });
+});
+
+describe("backlog: forget", () => {
+  afterEach(cleanup);
+
+  it("removes a record whose file is gone, and refuses one with a file, no record, or a run under way, writing nothing", () => {
+    checkout([story("gone"), story("kept"), story("busy", { status: "running" })]);
+    for (const id of ["gone", "busy"]) rmSync(storyFile(root, id));
+    assert.deepEqual(cli("forget", "kept"), refused([`backlog: story \`kept\` has its file in ${STORIES_DIR}/: \`forget\` is only for a record whose file is gone`], 2));
+    assert.deepEqual(cli("forget", "zz"), refused(["backlog: the store holds no record of `zz`"], 2));
+    assert.deepEqual(cli("forget", "busy"), refused(["backlog: story `busy` is running in the store: settle its run first (`npm run backlog -- doctor`)"], 2));
+    assert.deepEqual(written(), []);
+    assert.deepEqual(agentCli("forget", "gone"), { lines: ["story gone's todo record is removed from the store, by agent"], errors: [], code: 0 });
+    assert.equal(storeFor(root).story(storyId("gone")), null);
+    assert.deepEqual(written(), [["agent", { kind: "removed", subject: { kind: "story", id: "gone" } }]]);
   });
 });
 

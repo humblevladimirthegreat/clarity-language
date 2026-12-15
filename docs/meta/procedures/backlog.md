@@ -210,15 +210,15 @@ A **standing epic** writes its own stories: how to write one, its refill, its au
 <a id="commands-and-checks"></a>
 <!-- when: task=ask-next, refine; edits=scripts/backlog.ts, scripts/lib/backlog*.ts; runs=backlog -->
 
-`npm run backlog -- --help` (`scripts/backlog.ts`) lists the commands, and `npm run backlog -- <command> --help` gives each one's flags. The sections of this page own what a command may do: [ready and next](#ready-and-next) for `next` and `ready`, [who sets a priority](#who-sets-a-priority) for `priority`, `new` and `skip-retro`, [turning down](#turning-down), [marking a story done](#marking-a-story-done), [finished epics](#finished-epics) for `close-epic`, [refinement](#refinement) for `refine`, [the store](#story-state-files) for `show`, `state-log`, `backup`, `restore` and `migrate`, and [lifting a park](queues.md#lifting-a-park) for `decide`. `migrate --write` is refused while a runner is alive.
+`npm run backlog -- --help` (`scripts/backlog.ts`) lists the commands, and `npm run backlog -- <command> --help` gives each one's flags. The sections of this page own what a command may do: [ready and next](#ready-and-next) for `next` and `ready`, [who sets a priority](#who-sets-a-priority) for `priority`, `new` and `skip-retro`, [turning down](#turning-down), [marking a story done](#marking-a-story-done), [finished epics](#finished-epics) for `close-epic`, [refinement](#refinement) for `refine`, [the store](#story-state-files) for `show`, `state-log`, `backup`, `restore` and `migrate`, [the doctor](#the-doctor) for `forget`, and [lifting a park](queues.md#lifting-a-park) for `decide`. `migrate --write` is refused while a runner is alive.
 
-`new`, `turn-down`, `close-epic` and `decide` write as `agent` in a Claude Code session, as `user` otherwise.
+`new`, `turn-down`, `forget`, `close-epic` and `decide` write as `agent` in a Claude Code session, as `user` otherwise.
 
 ### The doctor
 <a id="the-doctor"></a>
 <!-- when: edits=scripts/backlog.ts, scripts/lib/backlog*.ts, scripts/lib/run-queue-doctor.ts; runs=backlog, run-queue -->
 
-`npm run backlog -- doctor` (`scripts/lib/backlog-doctor.ts`) compares the store with what is on disk, in git, on `origin` and in the store's backup, down to a session claim idle for 6 hours. It prints each mismatch with the command that settles it, and nothing on a clean backlog. A line is a `stop` or a `note`; the doctor exits 1 when any is a `stop`. It writes nothing.
+`npm run backlog -- doctor` (`scripts/lib/backlog-doctor.ts`) compares the store with what is on disk, in git, on `origin` and in the store's backup, down to a session claim idle for 6 hours. It prints each mismatch with the command that settles it, and nothing on a clean backlog. A record whose story file neither folder has, and which is not under way, is a `note` with two fixes: restore the file, or, when the story was deleted on purpose (folded into another, say), `npm run backlog -- forget <id>`, which removes the record and is refused for a story that has a file, is under way, or is claimed by a cloud run or session build. A line is a `stop` or a `note`; the doctor exits 1 when any is a `stop`. It writes nothing.
 
 The runner runs it at each start and resume, before it takes a story. A line that carries a store command the runner may apply itself, as when a file holds an answer the store lacks, it applies as `runner`; it logs each `note`, and it stops on any other `stop` line until you settle it and launch again.
 

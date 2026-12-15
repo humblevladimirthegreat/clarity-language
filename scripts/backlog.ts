@@ -98,6 +98,7 @@ export type BacklogArgs =
   | { command: "priority"; subject: Subject; value: number | null; by: Who | null }
   | { command: "skip-retro"; id: string; on: boolean }
   | { command: "resume"; id: string }
+  | { command: "forget"; id: string }
   | { command: "decide"; target: string; n: number | "all"; answer: DecideAnswer; by: Who | null }
   | { command: "state-log"; of: Key | null }
   | { command: "backup" }
@@ -420,6 +421,16 @@ export const cli = defineCli({
       args: [{ name: "id", help: "the story's id" }],
       exits: { 0: "the stop cleared", 2: ["a bad argument", "no such story, or one with no stop", STORE_REFUSED] },
     },
+    forget: {
+      summary:
+        "Removes a stray story record from the store: one whose file neither story folder has, as when a story was\n" +
+        "deleted by hand or folded into another. Refused while the story is under way or a session claims it.",
+      args: [{ name: "id", help: "the story's id" }],
+      exits: {
+        0: "the record removed",
+        2: ["a bad argument", "the story has a file, the store holds no record of it, or it is under way or claimed", STORE_REFUSED],
+      },
+    },
     decide: {
       summary:
         "Answers a decision of a parked story's or epic's park.\n" +
@@ -555,6 +566,8 @@ export function backlogArgs(line: Line): BacklogArgs {
       return { command: "skip-retro", id: line.args.id, on: line.args.state === "on" };
     case "resume":
       return { command: "resume", id: line.args.id };
+    case "forget":
+      return { command: "forget", id: line.args.id };
     case "decide": {
       const { target, n, answer } = line.args;
       const all = line.flags["accept-all"];
@@ -1287,6 +1300,27 @@ function setSkipRetro(root: Checkout, id: string, on: boolean, by: Who, git: Git
   return [`story ${id} ${on ? "skips" : "runs"} its retro and optimize, by ${by}`];
 }
 
+/** The statuses of a story whose run is under way, whose record `forget` never removes. */
+const UNDER_WAY: readonly string[] = ["planned", "running", "finishing"];
+
+/**
+ * Removes story `id`'s record from the store, as `by`, when neither story folder has its file (`backlog.md#the-doctor`).
+ * Refused (a throw) for a story with a file, one with no record, and one under way or claimed by a cloud or session build.
+ */
+function forgetStory(root: Checkout, id: string, by: Who, git: GitRun): string[] {
+  if (!PLAN_ID.test(id)) throw new Error(`\`${id}\` is not a story id (lowercase letters, digits, \`-\` and \`_\`)`);
+  for (const dir of [STORIES_DIR, DONE_STORIES_DIR]) {
+    if (existsSync(join(root, dir, `${id}.md`))) throw new Error(`story \`${id}\` has its file in ${dir}/: \`forget\` is only for a record whose file is gone`);
+  }
+  const record = storeFor(root, { git }).story(storyId(id));
+  if (!record) throw new Error(`the store holds no record of \`${id}\``);
+  const { status } = record.life;
+  if (UNDER_WAY.includes(status)) throw new Error(`story \`${id}\` is ${status} in the store: settle its run first (\`npm run backlog -- doctor\`)`);
+  if (record.cloud || record.sessionBuild) throw new Error(`story \`${id}\` is claimed by a ${record.cloud ? "cloud run" : "session build"}: release it first`);
+  send(root, removed("story", id), by, git);
+  return [`story ${id}'s ${status} record is removed from the store, by ${by}`];
+}
+
 /**
  * Clears story `id`'s stop in the store (`queues.md#stops`), as `by`: `resume <id>`, and the runner UI's **Resume** on
  * a stopped story. Refused (a throw) for a story with no file and one with no stop.
@@ -1419,6 +1453,7 @@ function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv, git
     if (args.command === "priority") return { lines: setPriority(root, args, env, git), code: 0 };
     if (args.command === "skip-retro") return { lines: setSkipRetro(root, args.id, args.on, by, git), code: 0 };
     if (args.command === "resume") return { lines: resumeStory(root, args.id, by), code: 0 };
+    if (args.command === "forget") return { lines: forgetStory(root, args.id, by, git), code: 0 };
     if (args.command === "decide") return { lines: answerDecisions(root, args, env, git), code: 0 };
     if (args.command === "state-log") return { lines: stateLog(root, args.of, git), code: 0 };
     if (args.command === "next"|| args.command === "ready" || args.command === "show") checkRecords(root, git);

@@ -100,7 +100,7 @@ function storyFiles(ctx: Ctx, id: string, record: StoryRecord): DoctorLine[] {
   if (!inOpen && !inDone) {
     const rel = status === "done" ? done : open;
     const severity = UNDER_WAY.has(status) ? "stop" : "note";
-    return [{ check: "story-file", subject: id, problem: `the store holds a ${status} record of ${id}, and neither ${STORIES_DIR}/ nor ${DONE_STORIES_DIR}/ has its file`, fix: restoreCommand(rel), severity }];
+    return [{ check: "story-file", subject: id, problem: `the store holds a ${status} record of ${id}, and neither ${STORIES_DIR}/ nor ${DONE_STORIES_DIR}/ has its file`, fix: severity === "stop" ? restoreCommand(rel) : `${restoreCommand(rel)}, or, when it was deleted on purpose, npm run backlog -- forget ${id}`, severity }];
   }
   if (status === "done" && !inDone) {
     return [{ check: "folder", subject: id, problem: `${id} is done in the store, and its file is in ${STORIES_DIR}/`, fix: `git mv ${open} ${done}`, severity: "note" }];
