@@ -5043,7 +5043,7 @@
     "tracked": true
   },
   "src/lint/construction-order.test.ts": {
-    "hash": "7a3f4d03e70f",
+    "hash": "0cd6fe02cf68",
     "reads": [
       "tsconfig.json"
     ],

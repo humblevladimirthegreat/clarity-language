@@ -4,7 +4,7 @@
  */
 import { constructionRegistry, type ConstructionEntry } from "../grammar/registry.js";
 import { lineNumberAt } from "../retie/tokens.js";
-import { constructionFamilies, type ConstructionUse } from "./drill-coverage.js";
+import { constructionFamilies, usesById, type ConstructionUse } from "./drill-coverage.js";
 import {
   anchorLinks,
   formatSection,
@@ -45,11 +45,13 @@ export function constructionCoverageGaps(
   extraPages: ReadonlyMap<string, readonly string[]> = new Map(),
 ): CoverageGap[] {
   const gaps: CoverageGap[] = [];
+  const byId = usesById(uses);
   for (const [id, entry] of registry) {
     const page = entry.anchor.split("#")[0]!;
     const pages = new Set([page, ...(extraPages.get(page) ?? [])]);
-    if (uses.some((u) => u.id === id && pages.has(u.section.page))) continue;
-    const usedOn = [...new Set(uses.filter((u) => u.id === id).map((u) => u.section.page))];
+    const own = byId.get(id) ?? [];
+    if (own.some((u) => pages.has(u.section.page))) continue;
+    const usedOn = [...new Set(own.map((u) => u.section.page))];
     gaps.push({ id, anchor: entry.anchor, summary: entry.summary, usedOn });
   }
   return gaps;
@@ -92,8 +94,10 @@ export function learningOrderFindings(
 ): LearningOrderFindings {
   const inScope = (page: string) => !scope || scope.has(page);
   // Pages off the sidebar and `## See also` sections are not checked.
-  const checked = (s: Section) => order.readingOrder.includes(s.page) && !s.ignored && inScope(s.page);
+  const reading = new Set(order.readingOrder);
+  const checked = (s: Section) => reading.has(s.page) && !s.ignored && inScope(s.page);
   const uses = allUses.filter((u) => checked(u.section));
+  const byId = usesById(uses);
   const homes = constructionHomes(order, registry);
 
   const unresolved = [...homes]
@@ -111,7 +115,7 @@ export function learningOrderFindings(
   // family: they name the same lesson at different parse levels.
   const notAtHome: LearningOrderFindings["notAtHome"] = [];
   for (const { home, ids } of scope ? [] : constructionFamilies(homes)) {
-    if (uses.some((u) => ids.includes(u.id) && withinSection(home, u.section))) continue;
+    if (ids.some((id) => (byId.get(id) ?? []).some((u) => withinSection(home, u.section)))) continue;
     const usedIn = [...new Set(uses.filter((u) => ids.includes(u.id)).map((u) => formatSection(u.section)))];
     notAtHome.push({ ids, home, usedIn });
   }
