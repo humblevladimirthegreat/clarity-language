@@ -18,6 +18,7 @@ import { AGENT_DECISIONS_FILE, type EpicFile, epicFile, findEpic, REJECTED_DIR, 
 import { awaitingReview, type Standing } from "./backlog-standing.ts";
 import { joinBacklog, LEGACY_KEYS, loadFiles, readEpicFile, validateFiles } from "./backlog-files.ts";
 import { EPIC_REFINING, type EpicStatus } from "./epic-status.ts";
+import { type Block, block } from "./block-kinds.ts";
 import { doneItems, refillDone } from "./handoff-check.ts";
 import { recordsOf } from "./backlog-store-for.ts";
 import { blockers } from "./backlog-blockers.ts";
@@ -365,12 +366,13 @@ export function loadBacklog(root: Checkout, now: Date, git?: GitRun): Backlog {
 // ---------------------------------------------------------------------------
 // Readiness
 
-export type Readiness = { ready: true } | { ready: false; blocks: string[] };
+export type Readiness = { ready: true } | { ready: false; blocks: Block[] };
 
-/** The blocks that are only a missing priority, the story's own or its epic's. */
+/** The texts of the `priority` blocks: a missing priority, the story's own or its epic's. */
 export const NO_PRIORITY = "no priority";
 export const EPIC_NO_PRIORITY = "epic has no priority";
-export const PRIORITY_BLOCKS: readonly string[] = [NO_PRIORITY, EPIC_NO_PRIORITY];
+/** Each block's kind, most urgent first (`block-kinds.ts`). */
+export { type Block, block, BLOCK_KINDS, type BlockKind } from "./block-kinds.ts";
 
 /** The block of a story with no Done list for the handoff check to read (`hasDone`). */
 export const NO_DONE = "no Definition of Done";
@@ -399,7 +401,7 @@ export function cloudReadiness(backlog: Backlog, story: Story): Readiness {
 /** `r` with the priority blocks set aside (`cloudReadiness`). */
 export function withoutPriority(r: Readiness): Readiness {
   if (r.ready) return r;
-  const blocks = r.blocks.filter((b) => !PRIORITY_BLOCKS.includes(b));
+  const blocks = r.blocks.filter((b) => b.kind !== "priority");
   return blocks.length ? { ready: false, blocks } : { ready: true };
 }
 
@@ -443,42 +445,43 @@ const openDecisions = (park: Park): string => `${park.decisions.filter((d) => d.
  * The blocks the store's parks give `story`: its own park and its epic's, each unless lifted, read through `blockers`.
  * A story with no record is blocked by its epic's park alone.
  */
-function parkBlocks(backlog: Backlog, story: Story): string[] {
+function parkBlocks(backlog: Backlog, story: Story): Block[] {
   const name = story.epic === null ? null : epicFile(story.epic);
   const epic = name === null ? null : (backlog.records?.epics[name] ?? null);
   const record = backlog.records?.stories[story.id];
   const found = record ? blockers(record, epic) : story.status !== "done" && epic?.park !== undefined && epic.park.lifted === undefined ? [{ kind: "parked" as const, on: "epic" as const, park: epic.park }] : [];
-  return found.flatMap((b) => (b.kind !== "parked" ? [] : b.on === "story" ? [`parked: ${openDecisions(b.park)}`] : [`epic ${name} parked: ${openDecisions(b.park)}`]));
+  return found.flatMap((b) => (b.kind !== "parked" ? [] : b.on === "story" ? [block("decision", `parked: ${openDecisions(b.park)}`)] : [block("decision", `epic ${name} parked: ${openDecisions(b.park)}`)]));
 }
 
 /**
- * Whether `story` is ready (`docs/meta/procedures/backlog.md#ready-and-next`), or each block as a reason in the shape of the
- * `next --explain` log, without its `blocked` lead (`after grammar-tables-numbers (todo)`, `epic refining`).
+ * Whether `story` is ready (`docs/meta/procedures/backlog.md#ready-and-next`), or each block with its kind and, as its text,
+ * a reason in the shape of the `next --explain` log, without its `blocked` lead (`after grammar-tables-numbers (todo)`,
+ * `epic refining`); an `after` block names its story as `on`.
  */
 export function readiness(backlog: Backlog, story: Story): Readiness {
-  const blocks: string[] = [];
+  const blocks: Block[] = [];
   const byId = new Map<string, Story>(backlog.stories.map((s) => [s.id, s]));
-  if (story.status !== "todo") blocks.push(`status ${story.status}`);
-  if (story.priority === null) blocks.push(NO_PRIORITY);
-  if (!hasDone(backlog.root, story)) blocks.push(NO_DONE);
+  if (story.status !== "todo") blocks.push(block("status", `status ${story.status}`));
+  if (story.priority === null) blocks.push(block("priority", NO_PRIORITY));
+  if (!hasDone(backlog.root, story)) blocks.push(block("incomplete", NO_DONE));
   for (const id of story.after) {
     const other = byId.get(id);
-    if (!other) blocks.push(`after ${id} (no such story)`);
-    else if (other.status !== "done") blocks.push(`after ${id} (${other.status})`);
+    if (!other) blocks.push(block("broken", `after ${id} (no such story)`, id));
+    else if (other.status !== "done") blocks.push(block("waiting", `after ${id} (${other.status})`, id));
   }
-  if (story.defer_until && backlog.today < story.defer_until) blocks.push(`deferred until ${story.defer_until}`);
+  if (story.defer_until && backlog.today < story.defer_until) blocks.push(block("deferred", `deferred until ${story.defer_until}`));
   blocks.push(...parkBlocks(backlog, story));
   if (story.epic !== null) {
     const epic = backlog.epics.get(epicFile(story.epic)) ?? epicInfo(backlog.root, story.epic);
-    if (!epic.found) blocks.push(`epic ${epic.name} not found`);
+    if (!epic.found) blocks.push(block("broken", `epic ${epic.name} not found`));
     else {
-      if (epic.status === "REFINING") blocks.push(EPIC_REFINING);
-      else if (epic.status === null) blocks.push(`epic ${epic.name} has no **Status:** keyword`);
-      if (epic.priority === null) blocks.push(EPIC_NO_PRIORITY);
-      for (const dep of epic.dependsOn) if (!landed(backlog.root, dep)) blocks.push(`epic depends on ${dep} (not landed)`);
+      if (epic.status === "REFINING") blocks.push(block("incomplete", EPIC_REFINING));
+      else if (epic.status === null) blocks.push(block("broken", `epic ${epic.name} has no **Status:** keyword`));
+      if (epic.priority === null) blocks.push(block("priority", EPIC_NO_PRIORITY));
+      for (const dep of epic.dependsOn) if (!landed(backlog.root, dep)) blocks.push(block("waiting", `epic depends on ${dep} (not landed)`));
     }
-  } else if (!hasDesignAuthority(story.body)) blocks.push("no **Design authority:** line");
-  if (hasOpenDecision(story.body)) blocks.push("user decision open");
+  } else if (!hasDesignAuthority(story.body)) blocks.push(block("incomplete", "no **Design authority:** line"));
+  if (hasOpenDecision(story.body)) blocks.push(block("decision", "user decision open"));
   return blocks.length ? { ready: false, blocks } : { ready: true };
 }
 
@@ -546,7 +549,7 @@ function ageOf(created: string | null | undefined, commit: () => number | null):
 }
 
 /** One story's line in an item's report. */
-export type StoryReport = { id: string; priority: number | null; status: StoryStatus; blocks: string[]; unblocks: number };
+export type StoryReport = { id: string; priority: number | null; status: StoryStatus; blocks: Block[]; unblocks: number };
 
 /**
  * A top-level item: an epic and its open stories, or a lone story. A standing epic's report has `standing`: how many of
@@ -575,7 +578,7 @@ function storyReport(backlog: Backlog, story: Story, exclude?: (s: Story) => str
   const r = readiness(backlog, story);
   const blocks = r.ready ? [] : [...r.blocks];
   const held = exclude?.(story) ?? null;
-  if (held !== null) blocks.push(held);
+  if (held !== null) blocks.push(block("waiting", held));
   return { id: story.id, priority: story.priority, status: story.status, blocks, unblocks: unblocks(backlog, story.id).length };
 }
 
@@ -666,7 +669,7 @@ const p = (n: number | null): string => (n === null ? "no priority" : `p${n}`);
  */
 export function explainNext(result: NextResult): string {
   const out: string[] = [];
-  const blockLines = (r: StoryReport) => r.blocks.map((b, i) => `  ${(i ? "" : r.id).padEnd(32)} blocked ${b}`);
+  const blockLines = (r: StoryReport) => r.blocks.map((b, i) => `  ${(i ? "" : r.id).padEnd(32)} blocked ${b.text}`);
   const head = (i: ItemReport, words: string) => {
     if (i.kind === "story") return `story ${i.name} (${p(i.priority)}):${words ? ` ${words}` : ""}`;
     const label = `epic ${i.name} (${p(i.priority)}${i.standing ? ", standing" : ""}):`;

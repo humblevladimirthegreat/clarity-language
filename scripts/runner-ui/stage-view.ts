@@ -9,6 +9,7 @@ import { type RunStep, slotStage, type Stage } from "../lib/story-stage.ts";
 import { type CardRow, heldRow, stopRow } from "./card-row.ts";
 import type { CloudState } from "./cloud-view.ts";
 import { elapsed } from "./times.ts";
+import { type Block, BLOCK_KIND_LABELS, type BlockKind, itemKinds, type KindItem } from "../lib/block-kinds.ts";
 import { backlogWhere, type LiveStory } from "./live-stories.ts";
 
 // ---- The shapes read ----
@@ -139,30 +140,47 @@ export function statusCellText(cell: StatusCell): string {
   return cell.where === null ? cell.word : `${cell.word} (${cell.where})`;
 }
 
-/** A story's own missing priority and its epic's, as `next --explain` words them. */
-const PRIORITY_BLOCKS: readonly string[] = ["no priority", "epic has no priority"];
-
 /**
  * The blocks a story's block row shows: all but a missing priority (the `set` input, the **no priority** badge and the
  * divider show that) and its `status` (its status cell shows that).
  */
-export function shownBlocks(blocks: readonly string[]): string[] {
-  return blocks.filter((block) => !PRIORITY_BLOCKS.includes(block) && !block.startsWith("status "));
+export function shownBlocks(blocks: readonly Block[]): Block[] {
+  return blocks.filter((block) => block.kind !== "priority" && block.kind !== "status");
 }
 
-/** What a backlog item's readiness badge reads of the item. */
-export type ReadinessItem = { priority: number | null; stories: readonly { status: string; ready: boolean; blocks: readonly string[] }[] };
+/** Each kind's colour, on the item's badge and on a block line's chip: the user's to act on in bad or warn, else plain. */
+export const KIND_TONES: Record<BlockKind, "bad" | "warn" | null> = {
+  decision: "bad",
+  broken: "bad",
+  incomplete: "warn",
+  waiting: null,
+  deferred: null,
+  priority: null,
+  status: null,
+};
+
+/** A block line's chip: its kind's label in its kind's colour. */
+export function kindChip(kind: BlockKind): { text: string; tone: "bad" | "warn" | null } {
+  return { text: BLOCK_KIND_LABELS[kind], tone: KIND_TONES[kind] };
+}
+
+/** An item's readiness badge: its text, its colour and its title. */
+export type ReadinessBadge = { text: string; tone: "bad" | "warn" | null; title: string };
 
 /**
- * An item's readiness badge: `no priority` for an item with none, which `next` never picks; `not ready` for one with a
- * priority whose stories are all waiting (`todo`) and none ready, at least one held by a block other than a missing
- * priority; else none (a ready story, a story under way, or stories that lack only their own priority, which their
- * `set` inputs show).
+ * An item's readiness badge, from the kinds `itemKinds` shows: the most urgent kind's label, in its colour, then each
+ * other kind with how many stories it holds back (`needs decision · 2 waiting`); its title the first block of each
+ * kind. Null when no kind shows (a ready story or one under way beside stories that only wait, or stories that lack
+ * only their own priority, which their `set` inputs show).
  */
-export function itemReadiness(item: ReadinessItem): "no priority" | "not ready" | null {
-  if (item.priority === null) return "no priority";
-  if (item.stories.length === 0 || item.stories.some((story) => story.status !== "todo" || story.ready)) return null;
-  return item.stories.some((story) => shownBlocks(story.blocks).length > 0) ? "not ready" : null;
+export function itemReadiness(item: KindItem): ReadinessBadge | null {
+  const kinds = itemKinds(item);
+  const head = kinds[0];
+  if (head === undefined) return null;
+  const label = (kind: BlockKind): string => BLOCK_KIND_LABELS[kind];
+  const rest = kinds.slice(1).map((k) => (k.kind === "priority" ? label(k.kind) : `${k.stories} ${label(k.kind)}`));
+  const title = kinds.map((k) => `${label(k.kind)}: ${k.first === null ? "the item has no priority, so the runner never picks it" : k.first.text}`);
+  return { text: [label(head.kind), ...rest].join(" · "), tone: KIND_TONES[head.kind], title: title.join("\n") };
 }
 
 /**

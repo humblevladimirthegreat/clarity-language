@@ -143,7 +143,7 @@ describe("run-queue status", () => {
     );
     assert.deepEqual(view.opportunities, []);
     const e = view.items[1]!;
-    assert.deepEqual([e.standing, e.refill, e.notReady], [false, null, false]);
+    assert.deepEqual([e.standing, e.refill, e.noPriority], [false, null, false]);
     assert.deepEqual(view.next, [{ ends: null, id: "z" }], "the runner's pick now, with nothing under way");
   });
 
@@ -271,15 +271,15 @@ describe("run-queue status", () => {
       cloud: null,
       cloudBlock: null,
     });
-    assert.deepEqual([b.ready, b.blocks, b.phase, b.rest, b.spent, b.size, b.cloudReady], [false, ["after a (todo)"], null, false, { usd: 0, unpriced: 0 }, null, false]);
-    assert.deepEqual([c.status, c.phase, c.rest, c.ready, c.blocks], ["planned", "1", true, false, ["status planned"]]);
+    assert.deepEqual([b.ready, b.blocks, b.phase, b.rest, b.spent, b.size, b.cloudReady], [false, [{ kind: "waiting", text: "after a (todo)", on: "a" }], null, false, { usd: 0, unpriced: 0 }, null, false]);
+    assert.deepEqual([c.status, c.phase, c.rest, c.ready, c.blocks], ["planned", "1", true, false, [{ kind: "status", text: "status planned" }]]);
     // A story held back only by its priority or its epic's is cloud-ready.
     put(story("g", { priority: null }));
     put(story("h", { priority: null, after: ["a"] }));
     put(story("f", { epic: "none.md" }));
     putEpic("none.md", null);
     const stories = new Map(backlogView(load(), noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s] as const)));
-    const shape = (id: string) => [stories.get(id)!.ready, stories.get(id)!.blocks, stories.get(id)!.cloudReady];
+    const shape = (id: string) => [stories.get(id)!.ready, stories.get(id)!.blocks.map((b) => b.text), stories.get(id)!.cloudReady];
     assert.deepEqual(["g", "h", "f"].map(shape), [[false, ["no priority"], true], [false, ["no priority", "after a (todo)"], false], [false, ["epic has no priority"], true]]);
   });
 
@@ -358,7 +358,7 @@ describe("run-queue status", () => {
     assert.equal(backlogView(backlog, noLedger()).items.find((i) => i.name === "z")!.park, null);
     const lines = statusLines(backlog, noLedger());
     const at = lines.findIndex((l) => l.startsWith("epic e.md"));
-    assert.deepEqual(lines.slice(at, at + 3), ["epic e.md (p2): 2 open, parked (planner)", "    decision 1: Split the epic?; recommends split it (low)", "  a: todo; blocked epic e.md parked: 1 open decisions"]);
+    assert.deepEqual(lines.slice(at, at + 3), ["epic e.md (p2): 2 open, needs decision, parked (planner)", "    decision 1: Split the epic?; recommends split it (low)", "  a: todo; blocked epic e.md parked: 1 open decisions"]);
   });
 
   it("sums an epic's spend over its open and its done stories, a done one with no cost as unpriced, and gives a lone story or an epic with no stories none", () => {
@@ -394,6 +394,10 @@ describe("run-queue status", () => {
     checkout();
     put(story("c", { status: "planned", priority: 3 }), { ...PLAN, rest: true });
     put(story("d", { priority: 4, areas: ["workflow", "tooling"] }));
+    put(story("y", { epic: "f.md", defer_until: "2099-01-01" }));
+    putEpic("f.md", 6);
+    put(story("n", { epic: "g.md" }));
+    putEpic("g.md", null);
     assert.deepEqual(statusLines(load(), noLedger()), [
       "story z (p1)",
       "  z: todo; ready",
@@ -402,6 +406,10 @@ describe("run-queue status", () => {
       "  b: todo; blocked after a (todo)",
       "  c: planned at phase P1 (rest); blocked status planned",
       "  d: todo; ready (areas workflow, tooling)",
+      "epic f.md (p6): 1 open, deferred",
+      "  y: todo; blocked deferred until 2099-01-01",
+      "epic g.md (no priority): 1 open, no priority",
+      "  n: todo; blocked epic has no priority",
       "opportunities: none",
     ]);
   });

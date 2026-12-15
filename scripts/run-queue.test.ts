@@ -867,7 +867,7 @@ describe("run-queue and the optimize launcher", () => {
     const w = world(["alpha"]);
     addLone(w, "later", null);
     const lines = statusLines(loadBacklog(w.root, w.deps.now()), ledger);
-    assert.deepEqual(lines.slice(0, 3), ["epic alpha-epic.md (p1): 1 open", "  alpha: todo; ready", "story later (no priority): not ready yet"]);
+    assert.deepEqual(lines.slice(0, 3), ["epic alpha-epic.md (p1): 1 open", "  alpha: todo; ready", "story later (no priority): no priority"]);
     assert.ok(!lines.some((l) => /^(settings:|owner\b)/.test(l)), "the settings are main's to print, after these lines");
     assert.match(lines.at(-1)!, /^ {2}slow-reads: 2% per run; fix size: small; notified: none$/);
     assert.deepEqual(statusLines(loadBacklog(w.root, w.deps.now()), join(dir, "missing.md")).at(-1), "opportunities: none");

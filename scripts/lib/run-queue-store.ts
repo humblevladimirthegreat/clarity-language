@@ -63,14 +63,14 @@ export function commitRunFiles(git: GitRun, cwd: RunCheckout, id: string): strin
 }
 
 /**
- * Readiness `r` of `story` without each `after <id> (…)` block whose story has its file among the done stories of
+ * Readiness `r` of `story` without each `after <id> (…)` block (its `on`) whose story has its file among the done stories of
  * `root`. A cloud session's store holds its own story's record alone, so a done story it waits on reads as `todo`
  * there; its file, which the clone holds as main had it, says it is done.
  */
 export function asideDoneAfter(root: string, story: { after: readonly string[] }, r: Readiness): Readiness {
   if (r.ready) return r;
   const done = story.after.filter((id) => existsSync(join(root, DONE_STORIES_DIR, `${id}.md`)));
-  const blocks = r.blocks.filter((block) => !done.some((id) => block.startsWith(`after ${id} (`)));
+  const blocks = r.blocks.filter((block) => block.on === undefined || !done.includes(block.on));
   return blocks.length ? { ready: false, blocks } : { ready: true };
 }
 

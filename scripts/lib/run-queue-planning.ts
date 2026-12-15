@@ -64,7 +64,7 @@ function checkReady(tr: QueueRun, id: string): void {
   const spec = backlog.stories.find((s) => s.id === id) ?? storyOf(tr.get(id));
   const mode = tr.mode.readiness(backlog, spec);
   const r = tr.forced.has(id) ? withoutPriority(mode) : mode;
-  if (!r.ready) tr.skip(id, `the story is not ready: ${r.blocks.join("; ")}`);
+  if (!r.ready) tr.skip(id, `the story is not ready: ${r.blocks.map((b) => b.text).join("; ")}`);
 }
 
 /**

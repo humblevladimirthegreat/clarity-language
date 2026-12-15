@@ -10,7 +10,7 @@ import { byId, el, badge, type Child } from "./dom.ts";
 import { liveStories } from "./live-stories.ts";
 import { editingIn, parkPanel } from "./parks.ts";
 import { post, getJson } from "./server.ts";
-import { itemReadiness, epicSummary, statusCell, shownBlocks, stopText } from "./stage-view.ts";
+import { itemReadiness, epicSummary, kindChip, statusCell, shownBlocks, stopText } from "./stage-view.ts";
 import { lastStatus, renderStatus } from "./status-panel.ts";
 import { menuOpen, menuToggle, storyMenu, storyMenuActions, storyQuickActions } from "./story-menu.ts";
 import { shownStory, renderStoryActions } from "./story-viewer.ts";
@@ -133,11 +133,9 @@ function noPriorityDivider(count: number): HTMLElement {
   return el("div", "no-priority-divider", toggle);
 }
 
-/** An item's readiness badge (`itemReadiness`): `no priority` plain, `not ready` orange; none for null. */
+/** An item's readiness badge (`itemReadiness`): its kinds' label in the most urgent one's colour; none for null. */
 function readinessBadge(readiness: ReturnType<typeof itemReadiness>): HTMLSpanElement | null {
-  if (readiness === null) return null;
-  const title = readiness === "not ready" ? "Has a priority, but every waiting story is blocked; the last line under each story says why" : "Has no priority, so the runner never picks it; set one to queue it";
-  return badge(readiness, readiness === "not ready" ? "warn" : null, title);
+  return readiness === null ? null : badge(readiness.text, readiness.tone, readiness.title);
 }
 
 /** The id of story `id`'s row in the backlog column. */
@@ -308,7 +306,7 @@ export function renderBacklog(view: BacklogView): void {
       // A third line, when there is one: a stopped story's stop, in red, in the place of the block line; else the
       // blocks of a story not ready.
       const blocks = story.ready ? [] : shownBlocks(story.blocks);
-      const more = story.stop ? el("td", "bad", `stop: ${stopText(story.stop)}`) : blocks.length > 0 ? el("td", "blocks", blocks.join("\n")) : null;
+      const more = story.stop ? el("td", "bad", `stop: ${stopText(story.stop)}`) : blocks.length > 0 ? el("td", "blocks", ...blocks.map((b) => el("div", "block-line", badge(kindChip(b.kind).text, kindChip(b.kind).tone), ` ${b.text}`))) : null;
       if (more) {
         more.colSpan = heads.length;
         table.append(line("story-data-row", more));

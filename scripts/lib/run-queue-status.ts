@@ -4,7 +4,8 @@
 import { existsSync, readFileSync } from "node:fs";
 
 import { assertNever } from "../../src/assert.ts";
-import { cloudReadiness, readiness, shownStop, type Backlog, type Story, type StoryState, type StoryStatus } from "./backlog.ts";
+import { type Block, cloudReadiness, readiness, shownStop, type Backlog, type Story, type StoryState, type StoryStatus } from "./backlog.ts";
+import { BLOCK_KIND_LABELS, itemKind } from "./block-kinds.ts";
 import { lastRefill, openRefill, REFILL_KIND, refillRefusal, type UrgentSummary, urgentSummary, urgentWords } from "./backlog-standing.ts";
 import { declaredAreas } from "./backlog-areas.ts";
 import { launchBlock } from "./run-story-launch.ts";
@@ -137,9 +138,9 @@ export type BacklogStoryView = {
   park: Park | null;
   /** Whether its own park is lifted (every decision answered) and it has no stop, so the runner's next pick takes it up. */
   settled: boolean;
-  /** `blocks`: the lines `next --explain` prints for a story that is not ready, empty when it is. */
+  /** `blocks`: each block of a story that is not ready, its text the line `next --explain` prints; empty when it is. */
   ready: boolean;
-  blocks: string[];
+  blocks: Block[];
   /** The dollars its steps cost (their `total_cost_usd`), and how many steps were recorded with no cost. */
   spent: { usd: number; unpriced: number };
   /** Whether it is marked cloud-safe (`"cloud": true`), so the cloud launch may take it. */
@@ -176,7 +177,7 @@ export type BacklogItemView = {
   /** A standing epic's refill view; null for an item that is not a standing epic. */
   refill: RefillView | null;
   /** Set when the item has no priority yet. */
-  notReady: boolean;
+  noPriority: boolean;
   /** An epic's park while it stands (every story of the epic waits on it), null with none and for a lone story. */
   park: Park | null;
   /**
@@ -275,7 +276,7 @@ function viewOf(backlog: Backlog, ledgerFile: string, reads: StoreReads, run: Gi
       standing: item.kind === "epic" && !!backlog.epics.get(epicFile(item.name))?.standing,
       parallel: item.kind === "epic" && parallelEpic(backlog, item.name),
       refill: refillView(backlog, item),
-      notReady: item.priority === null,
+      noPriority: item.priority === null,
       park: item.kind === "epic" ? reads.epicPark(item.name) : null,
       spent: item.kind === "epic" ? (spend.get(item.name) ?? { usd: 0, unpriced: 0 }) : null,
       stories: item.stories.map((s) => storyView(backlog, s, reads.stateOf(s.id), reads)),
@@ -334,7 +335,7 @@ function storyLine(s: BacklogStoryView, step: EndStep | null, cap: number): stri
   const parked = s.park ? `, ${parkHead(s.park)}` : "";
   const noRetro = s.skipRetro && s.status !== "done" ? " (no retro)" : "";
   const areas = s.areas.length ? ` (areas ${s.areas.join(", ")})` : "";
-  const ready = `; ${s.ready ? "ready" : `blocked ${s.blocks.join("; ")}`}${noRetro}${areas}`;
+  const ready = `; ${s.ready ? "ready" : `blocked ${s.blocks.map((b) => b.text).join("; ")}`}${noRetro}${areas}`;
   if (underWay(s.status)) {
     // A lifted park reads `goes on at <phase>`: the runner's next pick, in this launch or the next, takes it up.
     const stage = storyStage({ status: s.status, step, phase: s.phase, size: s.size, cap, rest: s.rest, stop: s.stop, held: null, idle: s.settled, running: true, cloud: false });
@@ -365,15 +366,17 @@ export function statusLines(backlog: Backlog, ledgerFile = LEDGER_PATH): string[
   };
   if (!view.items.length) out.push("no open story");
   for (const item of view.items) {
-    const notReady = item.notReady ? ", not ready yet" : "";
+    // The item's missing priority, else the kind of what holds its stories back, as its runner UI badge names it.
+    const kind = itemKind(item);
+    const held = item.noPriority ? ", no priority" : kind === null ? "" : `, ${BLOCK_KIND_LABELS[kind]}`;
     const standing = `${item.standing ? ", standing" : ""}${item.parallel ? ", parallel" : ""}`;
     const open = item.refill?.open ? `, open refill ${item.refill.open}` : "";
     const urgent = item.refill?.urgent ? `, ${urgentWords(item.refill.urgent)}` : "";
     const openUrgent = item.refill?.urgentRefill?.open ? `, open urgent refill ${item.refill.urgentRefill.open}` : "";
     const last = item.refill?.last ? `, last refill ${item.refill.last.at.slice(0, 10)}: ${item.refill.last.written} written, ${item.refill.last.auto} auto` : "";
     const parked = item.park ? `, ${parkHead(item.park)}` : "";
-    const epicHead = `epic ${item.name} (${p(item.priority)}${standing}): ${item.stories.length} open${open}${urgent}${openUrgent}${last}${notReady}${parked}`;
-    out.push(item.kind === "epic" ? epicHead : `story ${item.name} (${p(item.priority)})${notReady ? `:${notReady.slice(1)}` : ""}`);
+    const epicHead = `epic ${item.name} (${p(item.priority)}${standing}): ${item.stories.length} open${open}${urgent}${openUrgent}${last}${held}${parked}`;
+    out.push(item.kind === "epic" ? epicHead : `story ${item.name} (${p(item.priority)})${held ? `:${held.slice(1)}` : ""}`);
     if (item.park) out.push(...decisionLines(item.park, "    "));
     for (const s of item.stories) {
       out.push(storyLine(s, step(s.id), cap));

@@ -183,7 +183,7 @@ describe("run-queue single story on its branch file", () => {
     writeStoryFileOf(w.root, storyOf("alpha", { after: ["beta"] }));
     writeStoryFileOf(w.root, storyOf("beta", { status: "done" }));
     const backlog = loadBacklog(w.root, w.deps.now());
-    assert.deepEqual(cloudReadiness(backlog, backlog.stories.find((s) => s.id === "alpha")!), { ready: false, blocks: ["after beta (todo)"] });
+    assert.deepEqual(cloudReadiness(backlog, backlog.stories.find((s) => s.id === "alpha")!), { ready: false, blocks: [{ kind: "waiting", text: "after beta (todo)", on: "beta" }] });
     assert.equal(await new QueueRun(w.deps, { resume: true, single: "alpha" }).run(), 0);
     assert.equal(w.story("alpha").status, "finishing");
     assert.deepEqual(w.phases, ["alpha:1", "alpha:2"]);

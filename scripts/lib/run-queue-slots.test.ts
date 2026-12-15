@@ -249,8 +249,8 @@ describe("run-queue-slots", () => {
     assert.equal(pick("largest", "a", "b", "c", "d"), null);
     const found = rankedNext(b, () => null, "largest");
     assert.equal(found.story?.id, "b", "the biggest, the first in priority order among them");
-    const passed = found.passedOver.flatMap((i) => i.stories.map((s) => `${s.id}: ${s.blocks.join(", ")}`));
-    assert.deepEqual(passed, ["a: size 1 below 3"], "the size is the reason logged");
+    const passed = found.passedOver.flatMap((i) => i.stories.map((s) => `${s.id}: ${s.blocks.map((b) => `${b.kind} ${b.text}`).join(", ")}`));
+    assert.deepEqual(passed, ["a: waiting size 1 below 3"], "the size is the reason logged");
     assert.equal(found.why, "prioritize largest: taking b (size 3) before a (size 1)");
     assert.equal(rankedNext(b, (s) => (s.id === "a" ? "held" : null), "largest").why, undefined, "the plain pick needs no note");
   });

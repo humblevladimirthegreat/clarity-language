@@ -304,7 +304,7 @@ export function forceNextWaits(backlog: Backlog, forceNext: string, held: (s: St
   const story = backlog.stories.find((s) => s.id === forceNext && s.status !== "done");
   if (!story) return "no open story";
   const r = cloudReadiness(backlog, story);
-  const blocks = [...(r.ready ? [] : r.blocks), ...[held(story)].filter((b): b is string => b !== null)];
+  const blocks = [...(r.ready ? [] : r.blocks.map((b) => b.text)), ...[held(story)].filter((b): b is string => b !== null)];
   return blocks.length ? blocks.join("; ") : null;
 }
 
@@ -385,7 +385,7 @@ function skippedFor(backlog: Backlog, still: readonly Story[]): Skipped[] {
     if (story.status !== "todo" || under.has(story.id)) return [];
     const r = readiness(backlog, story);
     if (r.ready || !r.blocks.length) return [];
-    const by = r.blocks.map((b) => /^after (\S+) \(/.exec(b)?.[1]);
+    const by = r.blocks.map((b) => b.on);
     return by.every((id) => id !== undefined && under.has(id)) ? [{ story, by: by[0]! }] : [];
   });
 }
