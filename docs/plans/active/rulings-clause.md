@@ -1,6 +1,6 @@
 # rulings-clause: handoff
 
-**Status:** IN PROGRESS, 2026-12-15, phase 1 done (C1 and C2). *Decided by agent:* none.
+**Status:** IN PROGRESS, 2026-12-15, phase 2 done (C1b and C3a). *Decided by agent:* none.
 
 Story `rulings-clause.md`; epic `grammar-rulings.md#clause`, worked as `grammar-rulings.md#how` says, decisions 1 and 13 of `grammar-rulings.md#decisions` built as settled. `REV` for `find.mjs --from` is the preflight commit, *rulings-clause: preflight handoff, the work map and open decisions*, the commit before the first parser change.
 
@@ -13,28 +13,30 @@ Story `rulings-clause.md`; epic `grammar-rulings.md#clause`, worked as `grammar-
 | D3 | item 3: `proper-names.md#name-instance--ln` states no role-pronoun root and no `gl-` word; `nameInstanceSlot` cites it | C1 | holds |
 | D4 | item 4: `same` pair of two new members on the direct-object row | C4 | open |
 | D5 | item 5: `zazozon vezuyol balazun bahelan.` a reject witness of `joinlessRun`; `clause.md#extra-nouns` a further cite | C2 | holds |
-| D6 | item 6: `sentence.gPackage.G` reads `slot:adj`, never fires on a `gl-` word | C3 | open |
-| D7 | item 7: `welazem zodozel vowurol.` fails with `wNoHost`, its reject witness | C3 | open |
-| D8 | item 8: `word.gl` `same` pair `glonumul zodozel vowurol.` / `zodozel gonumul vowurol.` | C3 | open |
-| D9 | item 9: `glonumul welazem zodozel` fails with `wNoHost` (or the true row's id) | C3 | open |
+| D6 | item 6: `sentence.gPackage.G` reads `slot:adj`, never fires on a `gl-` word | C3b | open |
+| D7 | item 7: `welazem zodozel vowurol.` fails with `wNoHost`, its reject witness | C3a | holds |
+| D8 | item 8: `word.gl` `same` pair `glonumul zodozel vowurol.` / `zodozel gonumul vowurol.` | C3b | open |
+| D9 | item 9: `glonumul welazem zodozel` fails with `wNoHost` (or the true row's id) | C3a | holds |
 | D10 | item 11: the seven open reservations cited by a stating sentence, or `open` with a note | C1, C2, preflight | holds |
-| D11 | decision 1: a period-less citation at the end of the text gets no greeting frame | C1, C1b | built; a quote's inside to restore (C1b) |
-| D12 | decision 13: `glonumul glelazem zodozel vowurol.` parses, each `gl-` word its adjective | C3 | open |
-| D13 | `grammar-rows --check` for `endings.ts` and `clause/`; `unassigned-rows --write` no diff | Close | holds for C1, C2; recheck after C3 |
-| D14 | stamps confirmed for each section whose rows changed | Close | done for C1, C2 sections |
+| D11 | decision 1: a period-less citation at the end of the text gets no greeting frame | C1, C1b | holds |
+| D12 | decision 13: `glonumul glelazem zodozel vowurol.` parses, each `gl-` word its adjective | C3b | open |
+| D13 | `grammar-rows --check` for `endings.ts` and `clause/`; `unassigned-rows --write` no diff | Close | holds for C1, C2, C3a; recheck after C3b, C4 |
+| D14 | stamps confirmed for each section whose rows changed | Close | done for C1, C2, C3a sections |
 | D15 | `find.mjs --from REV` lists no broken doc example | Close | open |
 | D16 | `engine-diff --diff` shows only the items' changes | Close | open |
 | D17 | the phase report names each item's rule | Close | open |
-| D18 | `verify --changed` passes | Close | passed for C2; the phase-1 full verify ran |
+| D18 | `verify --changed` passes | Close | passed for C1b, C3a; the phase-2 full verify ran |
 | D19 | `npm run build` clean | Close | open |
 
 ## Done items that hold
 
 - D1: preflight repro (Facts).
-- D2: `word.ending.m` (`src/grammar/endings.ts`) has the reject witness `ovemem`; rule 1; `grammar-rows --check` passes (phase 1, C1).
-- D3: `proper-names.md#name-instance--ln` states *`-ln` never goes on a `gl-` word* and *never on a special pronoun* (`zuweln`); the `nameInstanceSlot` word rule cites both; Page (phase 1, C1).
-- D5: `joinlessRun` (`src/grammar/joins/lists.ts`) has the witness and the `clause.md#extra-nouns` cite *A verb has at most one receiver …*; rule 4 (phase 1, C2).
-- D10: `reserved.nameInstanceSlot` cites the new `proper-names.md` sentence (C1); `blListItem` cites `locative-relations.md#locative-relations` *each item takes `bl-`, the join word needs none*, and `reserved.leanL` a new `clause.md#role-letters` sentence (C2); `reserved.blNoHost`, `predicateBeforeNoun`, `glNoNoun` and `wNoHost` were already cited by sentences stating their rejections (preflight repro). All stay `open` with their notes.
+- D2: `word.ending.m` (`src/grammar/endings.ts`) has the reject witness `ovemem`; rule 1 (phase 1, C1).
+- D3: `proper-names.md#name-instance--ln` states both; the `nameInstanceSlot` word rule cites them; Page (phase 1, C1).
+- D5: `joinlessRun` (`src/grammar/joins/lists.ts`) has the witness and the `clause.md#extra-nouns` cite; rule 4 (phase 1, C2).
+- D7, D9: `wNoHost` (`src/grammar/clause/modifiers.ts`) has the reject witnesses `welazem zodozel vowurol.` and `glonumul welazem zodozel vowurol.`; the bare `glonumul welazem zodozel` fails with it too; rule 4 (phase 2, C3a).
+- D10: `reserved.nameInstanceSlot`, `blListItem`, `reserved.leanL` cited by new sentences (phase 1); `reserved.blNoHost`, `predicateBeforeNoun`, `glNoNoun` and `wNoHost` already were (preflight). All stay `open` with their notes.
+- D11: a period-less citation or bid at the end of the text gets no greeting frame; a cite's words greet as before (`scope.test.ts`, `resolve.test.ts`; phase 1 C1, phase 2 C1b); rule 2.
 
 ## Closed files
 
@@ -42,26 +44,29 @@ Story `rulings-clause.md`; epic `grammar-rulings.md#clause`, worked as `grammar-
 - `docs/grammar/beginner/word-endings.md`
 - `docs/grammar/intermediate/proper-names.md`
 - `src/grammar/speech/frames.ts`
+- `src/parse/scope.ts`
 - `src/parse/scope.test.ts`
+- `src/parse/resolve.ts`
 - `src/parse/resolve.test.ts`
-- `src/grammar/clause/core.ts`
+- `src/parse/construction-trace.ts` (C3b may need its `addCstConstructions`, ~300, to stop `sentence.gPackage.G` on a `gl-` word: that is a fix, name it under Incidents)
+- `src/parse/parse-core.ts`
+- `src/parse/enforce.ts`
+- `src/grammar/clause/core.ts` (C4 reopens it for the `same` pair, as phase 1 planned)
 - `src/grammar/joins/lists.ts`
 - `docs/grammar/beginner/joins.md`
 - `docs/grammar/intermediate/locative-relations.md`
-- `docs/grammar/beginner/clause.md`: its prose is done; C3 only regenerates its blocks (`grammar-rows --render --write`) and confirms `#adjectives-ɡ` and `#adjective-detail-w` when their rows change.
+- `docs/grammar/beginner/clause.md`: its prose is done; C3b only regenerates its blocks (`grammar-rows --render --write`) and confirms `#adjectives-ɡ` when its rows change.
 
 ## Clusters left
 
-1. **C1b, a quote's inside** (D11): `src/parse/resolve.ts`, `src/parse/scope.ts`, `src/parse/construction-trace.ts`, the reader's `cite` option where it enters the parse, and their tests. A citation inside a quote span greets again, as it did before phase 1; then settle open decisions 6 and 7 below.
-2. **C3, adjectives** (D6, D7, D8, D9, D12): `src/grammar/clause/modifiers.ts`, `docs/grammar/beginner/left-bound-adjectives.md`, the parser (`src/parse/grammar/clause-rules.ts`, `np-rules.ts`, `package-rules.ts`, `modifier-rules.ts`, `src/parse/sentence-build.ts` 380-410, `src/parse/enforce.ts` 280-380), the reader (`src/interpret/classes.ts` 100-214, `src/interpret/read-context.ts` 60-100, `src/interpret/read.test.ts` 681), the realizer (`src/realize/terms-thing.ts`, `src/realize/acts.ts` 80-110); `clause.md` blocks and confirms only (Closed files). Estimated ~60k.
-3. **C4, item 4** (D4): `src/interpret/equal.ts` (`Canon.reading`, ~255), `src/realize/frames-binder.ts` and the realizer's role order, `src/grammar/clause/core.ts` (`sentence.unit.dCoord` `same`, ~115; reopened), `docs/meta/interpreter.md#equal-readings`, `src/round-trip/prefer-witnesses.test.ts`. Phase 1 built the comparison rule (an `order` entry between two `binder` / `slot:newMember` frames left out) with the pair; it read alike, but `prefer-witnesses` then failed: `dogozel zodozel vayebel.` realizes in text order, not `preferSlot: before`'s `zodozel dogozel vayebel.`. The realizer must reorder two first mentions too. Reverted in *revert item 4's comparison rule and same pair*.
-4. **Close** (D13, D14, D15, D16, D17, D18, D19): `npm run unassigned-rows -- --write`, `grammar-rows --render --write` and `--confirm`, `find.mjs --from REV --count`, `engine-diff --diff`, the full verify, `npm run build`.
+1. **C3b, the `gl-` word as an adjective** (D6, D8, D12; decision 8): `src/grammar/clause/modifiers.ts` (open), `docs/grammar/beginner/left-bound-adjectives.md`, the parser (`src/parse/grammar/package-rules.ts` 140-153, `src/parse/grammar/clause-rules.ts` ~92, `src/parse/mark-context.ts` 371-398, `src/parse/sentence-build.ts` 389-410, `src/parse/types.ts` 334-345), each user of `glAdj` (`src/realize/acts.ts`, `src/parse/enforce-structure.ts`, `src/parse/gloss-structure.ts`, `src/parse/ast-walk.ts`, `src/interpret/read-terms.ts`, `src/interpret/read.ts`), the reader (`src/interpret/classes.ts` 100-214, `src/interpret/read-context.ts` 60-100, `src/interpret/read.test.ts` ~681), the realizer (`src/realize/terms-thing.ts` 30-40, `src/realize/acts.ts` 80-110). Estimated ~60k.
+2. **C4, item 4** (D4): `src/interpret/equal.ts` (`Canon.reading`, ~255), `src/realize/frames-binder.ts` and the realizer's role order, `src/grammar/clause/core.ts` (`sentence.unit.dCoord` `same`, ~115; reopened), `docs/meta/interpreter.md#equal-readings`, `src/round-trip/prefer-witnesses.test.ts`. Phase 1 built the comparison rule (an `order` entry between two `binder` / `slot:newMember` frames left out) with the pair; it read alike, but `prefer-witnesses` then failed: `dogozel zodozel vayebel.` realizes in text order, not `preferSlot: before`'s `zodozel dogozel vayebel.`. The realizer must reorder two first mentions too. Reverted in *revert item 4's comparison rule and same pair*.
+3. **Close** (D13, D14, D15, D16, D17, D18, D19): `npm run unassigned-rows -- --write`, `grammar-rows --render --write` and `--confirm`, `find.mjs --from REV --count`, `engine-diff --diff`, the full verify, `npm run build`.
 
 ## Open files
 
-- `src/parse/scope.ts`: `greetingHead` (~749) now needs `body.punct`; C1b lets a quote's inside count as closed.
-- `src/parse/resolve.ts`: `greetingName` (~378) needs `body.punct` likewise; C1b the same.
-- `src/interpret/read.test.ts`: `placedAll(gloss, end = "")` (~735) takes an end mark, and the greeting test (~823) passes `"."`; C3 changes the `slot:gl` assertion (~681).
+- `src/grammar/clause/modifiers.ts`: C3a's `wNoHost` edits are in. Left for C3b: `sentence.gPackage.G` (~31-47) reads `{ class: "detail:adjective", classKey: "slot:adj" }` and loses the comment above it (lines 31-32); `word.gl` (~180-195) takes `classKey: "slot:adj"` if decision 8 holds, `same: [["glonumul zodozel vowurol.", "zodozel gonumul vowurol."]]`, and the accept witness `glonumul glelazem zodozel vowurol.` (decision 13).
+- `src/interpret/read.test.ts`: `placedAll(gloss, end = "")` (~735) takes an end mark, and the greeting test (~823) passes `"."`; C3b changes the `slot:gl` assertion (~681).
 
 ## Facts
 
@@ -78,26 +83,28 @@ Story `rulings-clause.md`; epic `grammar-rulings.md#clause`, worked as `grammar-
 - Decision 1: `azozon` → `left t:0.0 noRow reading:greeting`.
 - Decision 13: `glonumul glelazem zodozel vowurol.` → `ERROR found \`glonumul\` in sentence; expected one of: …`.
 
-**C1 (built).** `greetingHead` (`src/parse/scope.ts`) and `greetingName` (`src/parse/resolve.ts`) need the sentence's `body.punct`. Only `.` ends a sentence, so a period-less citation is always the text's last; it keeps its parse and gets no frame. The `reading.greeting` row cites `word-endings.md#greeting`'s *Compare with* sentence. `reading.mjs probe` still shows `reading:greeting`, since `src/interpret/log.ts` `closed()` ends every turn with `.`; `node scripts/reading.mjs azozon` shows the change. The `nameInstanceSlot` word rule (`src/grammar/endings.ts`) has no status, note or advice now (a ruled word rule), and the accept witness `glolowon zaloln vowurol.`.
+**Decision 1, as built (C1, C1b).** `greetingHead(left, body, cite = false)` (`scope.ts`) and `greetingName(body, left, cite = false)` (`resolve.ts`) need `body.punct` or `cite`. `Utterance.punct?: PunctKind` (`types.ts`) is a bodiless turn's period, set in `buildUtterances` (`sentence-build.ts`); `turnEnded(utterance, cite = false)` (exported from `scope.ts`) is true for a turn its period ends, and a bid greets (`edgeFrames`, `enterLeft`) only then. The `cite` flag runs `ParseOptions.cite` → `resolve(…, aside, cite)` → `buildResolve` → `Ctx.cite`, `clauseScopes(…, tones, cite)`, `addReadingConstructions(result, out, cite)`. `reading.mjs probe` still shows `reading:greeting`, since `src/interpret/log.ts` `closed()` ends every turn with `.`; `node scripts/reading.mjs azozon` shows the change.
 
-**What C1 changed that C1b undoes.** The quote's inside has no period, so these doc texts lost their greeting frame (leaf's `engine-diff`): `zazozon d[azozon] vezuyol.`, `zazozon ?d[azozon] vezuyol.`, `zazozon d[?azozon] vezuyol.`, `zalazun d[azozon] vezuyol. zahelan dwuder varuyol.`. Besides them, `engine-diff` showed only `azozon` and 52 sub additions (`X zaloln`) from the new accept witness.
+**C3a, as built.** `diagnoseParseError` (`enforce.ts`) calls `raiseFailure(["wNoHost"], tokens, i)` at each token between a `gl-` word and its noun, and at `at - 1` after the last `raiseFailure`; the row's pattern (`at: ["WBeforeOther"]`) picks out the `/w/`. A `/w/` before a noun is typed `WPlainOther` (`wTypeAt`, `mark-context.ts`). `welazem glonumul zodozel vowurol.` still parses (`WPlainGlZ`).
 
-**C2 (built).** Items 5 and 11 only; item 4 is C4.
+**C3b sites.**
+- Parser: `npPackageBody` (`package-rules.ts:144`) takes one `gl-` word: `p.OPTION(() => p.SUBRULE(gl, { LABEL: "gPackage" }))`; decision 13 needs `MANY`. `glTypeAt` (`mark-context.ts:384`) skips `W, GPlain, HostedB, Amount` to find the lean target, so a `gl-` word before another is typed `GGlBefore.Other` until `GGl` joins that list. `NpPackage.glAdj?: GPackage` and `TurnWordMods.glAdj?: GPackage` (`types.ts` 335, 343) hold one; `buildNpPackage` (`sentence-build.ts:389`) takes `adjNodes(cst)[0]` when its `G` token's word has `gl`. `glAdj` has 18 non-test uses in the files C3b lists.
+- Trace: the `gl-` rule is a `gPackageRule` whose head is labelled `G` (`package-rules.ts` ~181) under the `gPackage` label, so the trace names it `sentence.gPackage.G`; `addCstConstructions` is `construction-trace.ts:300`.
+- Reader: `sentence.gPackage.G` maps to `slot:hosted` by `/^(hUnitRule|gPackage)\.[BG]$/` in `classes.ts`; `slot:gl` is set at `read-context.ts:85` (`word.gl ? "slot:gl" : "slot:adj"`), is a `FROM_ROWS` key at `classes.ts:141`, and is `word.gl`'s `classKey` (`modifiers.ts` ~185). `read.test.ts:681` asserts `slot:gl`.
+- Realizer: `terms-thing.ts:35-36` puts a `slot:gl` detail before the noun when `hostSide("word.gl") === "before"`; `acts.ts:96` writes a call's `slot:gl` detail through `sentence.turnWord.glAdj`'s side.
 
-**C3 sites.** `wNoHost` is raised by `raiseFailure(["wNoHost", …])` (`src/parse/enforce.ts:329`). `slot:gl` is read at `src/realize/terms-thing.ts:35-36` (`hostSide("word.gl") === "before"`) and `src/realize/acts.ts:96` (`sentence.turnWord.glAdj`), set at `src/interpret/read-context.ts:85`, a row of `classes.ts:141` and the `word.gl` row's `classKey` (`modifiers.ts:182`). `sentence.gPackage.G` maps to `slot:hosted` by `/^(hUnitRule|gPackage)\.[BG]$/` in `src/interpret/classes.ts` (also named in comments at `modifiers.ts:31` and `predication/core.ts:121`). The `gl-` word reaches the tree as `glAdj` (`clause-rules.ts:92` `glPackageTurn`, `sentence-build.ts:393-407`, `types.ts:335,343`).
-
-**The engine-diff record.** The start record was saved at `8d49ee975` with the baseline. The leaf found it refused as stale in its worktree and re-saved one there, now gone. If phase 2's `--diff` refuses the record after the runner's rebase, save one at the rebased preflight commit (it changes no engine) in a scratch worktree, and diff against that.
+**The engine-diff record.** `tmp/state/engine-diff.json` in this worktree has `head` 8d49ee975, an ancestor of the preflight commit; `git diff --stat 8d49ee975 84d9f7b8f -- src data` is empty, so it stands for the story's start. If `--diff` refuses it after a rebase, save one at the rebased preflight commit in a scratch worktree and diff against that. Expected differences so far: phase 1's (`azozon`, 52 sub additions `X zaloln` from the `nameInstanceSlot` accept witness), any period-less bid example losing its greeting frame (C1b), and none from C3a (both forms failed before, with no id).
 
 ## Decisions settled
 
 1. **Where two new members' order stops mattering** (D4): in the canonical comparison, not the reader, since the binder family's text order is a pair rule (`joins.md#everything-ua`) that an *every* phrase needs. Autonomous, following `clause.md#direct-object-d`.
-2. **`blListItem`'s sentence** (D10): `locative-relations.md`'s, where a hosted list is taught; `clause.md` teaches no list yet. Autonomous (pages and tools in line).
-3. **`reserved.leanL`'s sentence** (D10): `clause.md#role-letters` names the six letters that never take the `l`, and leaves `/ɡ/` out, since `gl-` comes on a later page. Autonomous.
-4. **A quote's inside** (D11): decision 1 names a citation at the end of the text, and a quote's inside is not one, so it greets as before (C1b). Autonomous, following the user's decision; medium.
+2. **`blListItem`'s sentence** (D10): `locative-relations.md`'s, where a hosted list is taught. Autonomous (pages and tools in line).
+3. **`reserved.leanL`'s sentence** (D10): `clause.md#role-letters` names the six letters that never take the `l`. Autonomous.
+4. **A quote's inside** (D11): decision 1 names a citation at the end of the text, and a quote's inside is not one, so it greets as before: the cite's close ends its words' last turn (C1b). Autonomous, medium.
+5. **The id for `/w/` after a `gl-` word** (D9): `wNoHost`, since the `/w/` there is typed `WPlainOther` (it grades nothing) and the row's pattern names that type. Autonomous (following `clause.md#adjective-detail-w`), high.
+6. **The probe repro of decision 1**: the conversation log keeps ending every turn with a period, since a spoken turn always ends; the direct read (`node scripts/reading.mjs azozon`) is the repro. Autonomous, medium.
+7. **A bid with no period** (`alazuxen`): `conversation-length.md#conversation-length` puts a bid on a greeting, *your own name + period*, so decision 1 covers it: a bid greets only in a turn its period ends (C1b). Autonomous (stated by an owner), medium.
 
-Open, for phase 2, each autonomous:
+Open, for phase 3, autonomous:
 
-5. **The id for `/w/` after a `gl-` word** (D9): `wNoHost`, unless the parse shows another row's rejection is true.
-6. **The probe repro of decision 1**: the conversation log ends every turn with a period, so a spoken turn always ends; the leaf recommends keeping that and taking the direct read as the repro (medium).
-7. **A bid with no period** (`alazuxen`): it still greets through the left edge (`scope.ts:557`, `resolve.ts:423`); whether decision 1 covers it (low; left alone in phase 1).
-8. **How the `gl-` word and the `/ɡ/` adjective read alike** (D6, D8, D12): leaning to the reader keying both `slot:adj`, `slot:gl` leaving the classification table, and the realizer picking the side from `word.gl`'s `prefer`.
+8. **How the `gl-` word and the `/ɡ/` adjective read alike** (D6, D8, D12): leaning to the reader keying both `slot:adj`, `slot:gl` leaving the classification table, and the realizer picking the side from the word's `gl` flag and `word.gl`'s `prefer`.
