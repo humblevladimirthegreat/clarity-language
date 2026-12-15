@@ -115,7 +115,7 @@ An urgent refill (`npm run backlog -- refill follow-ups.md --urgent`, its story 
 
 - **One checker.** It takes only the tagged items under `## Items`, with no area split: one checker over all of them writes `docs/plans/run-state/{story}/W1.md` and commits it as `{story} W1: …`. Each group still gets the tier, kind and rules of its items' area under `### The areas`. A tagged item that fails the urgency test goes under `## Urgent` with the reason its tag drops, in no group, so it stays under `## Items` for the full refill.
 - **The synthesizer** writes a story for each group, with no 5-item minimum, and merges two groups only when they share a file. **Standing:**'s cap and the `auto` and `review` tiers hold as above; each story's first sentence gives its group's reason from `## Urgent`.
-- **The clean-up** removes only the items the refill took, those `S.md` lists under *Written* and `W1.md` under *Dropped* or *Ideas*. It leaves every untagged item, and reports none of them.
+- **The clean-up** removes only the items the refill took, those `S.md` lists under *Written* and `W1.md` under *Dropped* or *Ideas*, and strips the `**urgent:** <reason>.` tag from each item `W1.md`'s `## Urgent` found not urgent, so it waits untagged for the next full refill. It leaves every untagged item, and reports none of them.
 
 The `### Definition of Done` below holds with `W1.md` the only checker file and no 5-item minimum.
 
