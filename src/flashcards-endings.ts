@@ -1,8 +1,5 @@
 /**
- * Ageben set notes that teach endings once: the scale note at
- * `sakes.md#beginner-practice` (`-l` settled · `-m` middle · `-r` passing), and one ending note per
- * {@link SCALE_ENDING_KINDS} kind at the kind's first `-l` / `-r` checkpoint. Those kinds' `-l` / `-r` forms
- * get no word note ({@link coveredByEndingNote}); lexical endings keep theirs.
+ * Ageben ending notes: the scale note and one ending note per scale kind, with the word notes they replace (docs/meta/flashcards.md#ageben-notes).
  */
 import {
   anchorCheckpoint,

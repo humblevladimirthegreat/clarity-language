@@ -1,8 +1,5 @@
 /**
- * Overlay examples for flashcards' overlay notes: each overlay row's example is the
- * shortest code span in its anchor section whose parse uses the overlay in the row's slot, else the shortest
- * from the rest of the anchor's page before the row's checkpoint. Spans are read the way the docs lint reads them
- * ({@link walkAgebenSpans}); only sentences and phrases count, so a lone citation is never an example.
+ * Overlay examples for flashcards' overlay notes; spans are read the way the docs lint reads them ({@link walkAgebenSpans}) (docs/meta/flashcards.md#ageben-notes).
  */
 import { anchorCheckpoint, type FlashcardInputs } from "./flashcards.js";
 import type { OverlayRow } from "./lexicon-search.js";

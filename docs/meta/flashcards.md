@@ -55,6 +55,12 @@ Card text comes only from the [Claritish cheat sheet](../grammar/claritish/cheat
 
 Once a learner knows a scale's three endings, a second row's `-l` and `-r` cards only drill its stem again, so each scale's endings get notes once, on the row that first teaches it (`rowPlaces`); every other row gets one note, for its `-m` form, with its `-l` / `-r` forms on that back. A row whose endings read in a way the scale does not predict goes in a table of its own on the sheet, so it is the first row of its scale: its headers are bare `-l` / `-m` / `-r`, the first header cell names what the ending grades, and its cells give the readings.
 
+## Ageben notes {#ageben-notes}
+
+- **Ending notes** (`src/flashcards-endings.ts`): the scale note at `sakes.md#beginner-practice`, and one ending note per `SCALE_ENDING_KINDS` kind at the kind's first `-l` / `-r` checkpoint. Those kinds' `-l` / `-r` forms get no word note; lexical endings keep theirs.
+- **Overlay word notes and their examples** (`src/flashcards-overlays.ts`, `src/flashcards-examples.ts`): one note per sense form at the first checkpoint that drills it, with the form's rows at that checkpoint folded in (where their definitions differ, the note lists them per slot). A later checkpoint that teaches the form a new slot makes a slot note. A row's example is the shortest sentence or phrase span in the anchor section whose parse uses the overlay in the row's slot, else the shortest from the rest of the anchor's page before the checkpoint.
+- **Set notes** (`src/flashcards-sets.ts`): one cloze note per set of three or more word notes of a kind first taught at one checkpoint, with `-m` forms only where the kind has an ending note. It has one blank per member, each followed by its English, and sorts after its members.
+
 ## Import check {#import-check}
 
 [`scripts/flashcards-check.py`](../../scripts/flashcards-check.py) imports every built pack into a throwaway collection with Anki's backend, as a learner's import does, and fails on anything a learner would hit; its header lists what it checks.
