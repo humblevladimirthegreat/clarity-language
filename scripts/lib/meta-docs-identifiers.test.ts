@@ -1,5 +1,8 @@
 /** Tests of the `identifiers` rule of lint:meta-docs: the shapes, the declaration sites, each skip, and the allowlist. */
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 
 import { REPO_ROOT } from "../../src/repo-paths.ts";
@@ -222,6 +225,38 @@ describe("loadDeclared", () => {
     assert.ok(files.includes("scripts/lib/meta-docs-identifiers.ts") && files.includes("src/parse/word.peggy"));
     const d = loadDeclared(REPO_ROOT);
     assert.ok(d.names.has("loadDeclared") && d.names.has("IDENTIFIER_ALLOW") && d.members.has("libraries"));
+  });
+
+  it("keeps each source's sets in a cache file and returns the same sets cold, warm, and after a source changes", () => {
+    const root = mkdtempSync(join(tmpdir(), "meta-docs-declared-"));
+    try {
+      const write = (file: string, text: string) => {
+        mkdirSync(dirname(join(root, file)), { recursive: true });
+        writeFileSync(join(root, file), text);
+      };
+      write("src/a.ts", CODE);
+      write("src/b.peggy", "start = word\nword \"a word\" = [a-z]+\n");
+      write("scripts/lint-meta-docs.ts", `export const quoted = "reserved.spanSlot";\n`);
+      write("scripts/gone.ts", "export function goneSoon() {}\n");
+      const cacheFile = join(root, "tmp/cache/declared.json");
+      const sorted = (d: Declared) => Object.fromEntries(Object.entries(d).map(([k, v]) => [k, [...(v as Set<string>)].sort()]));
+      const uncached = () => sorted(loadDeclared(root));
+
+      assert.deepEqual(sorted(loadDeclared(root, undefined, { cacheFile })), uncached(), "cold");
+      const cold = readFileSync(cacheFile, "utf8");
+      assert.deepEqual(Object.keys(JSON.parse(cold).files).sort(), ["scripts/gone.ts", "scripts/lint-meta-docs.ts", "src/a.ts", "src/b.peggy"]);
+      assert.deepEqual(sorted(loadDeclared(root, undefined, { cacheFile })), uncached(), "warm");
+      assert.equal(readFileSync(cacheFile, "utf8"), cold, "a warm run with nothing changed leaves the cache as it was");
+
+      write("src/a.ts", `${CODE}export function addedLater(): void {}\n`);
+      rmSync(join(root, "scripts/gone.ts"));
+      const changed = sorted(loadDeclared(root, undefined, { cacheFile }));
+      assert.deepEqual(changed, uncached(), "after a change");
+      assert.ok(changed["names"]!.includes("addedLater") && !changed["names"]!.includes("goneSoon"));
+      assert.ok(!("scripts/gone.ts" in JSON.parse(readFileSync(cacheFile, "utf8")).files), "a gone source leaves the cache");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it("throws on a source folder that is missing, rather than checking fewer files", () => {

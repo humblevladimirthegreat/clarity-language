@@ -1393,7 +1393,7 @@
     "tracked": true
   },
   "scripts/lib/meta-docs-identifiers.test.ts": {
-    "hash": "8425fb91de71",
+    "hash": "86f609091c6b",
     "reads": [
       "package.json",
       "scripts/",

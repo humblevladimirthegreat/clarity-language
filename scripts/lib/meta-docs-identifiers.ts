@@ -1,6 +1,8 @@
 /** The `identifiers` rule of lint:meta-docs: a code span shaped like code names something declared under src/ or scripts/. */
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { createHash } from "node:crypto";
+import { mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import ts from "typescript";
 
@@ -274,14 +276,23 @@ export function declarationsIn(file: string, text: string): Sets {
 // The lint's own files quote the spans they allow and test, so their string literals declare no id.
 const LINT_OWN_RE = /^scripts\/(?:lib\/meta-docs-|lint-meta-docs)/;
 
+const SET_KEYS = ["names", "members", "ids", "libraries"] as const;
+
+/** What one source adds to the declared set: {@link declarationsIn}, less the ids of the lint's own files. */
+function fileDeclarations(file: string, text: string): Sets {
+  const d = declarationsIn(file, text);
+  if (LINT_OWN_RE.test(file)) d.ids.clear();
+  return d;
+}
+
+function addSets(all: Sets, d: { readonly [K in (typeof SET_KEYS)[number]]: Iterable<string> }): void {
+  for (const key of SET_KEYS) for (const v of d[key]) all[key].add(v);
+}
+
 /** The declared set of a list of sources. */
 export function declaredIn(sources: Iterable<{ file: string; text: string }>): Declared {
   const all = emptySets();
-  for (const s of sources) {
-    const d = declarationsIn(s.file, s.text);
-    if (LINT_OWN_RE.test(s.file)) d.ids.clear();
-    for (const key of ["names", "members", "ids", "libraries"] as const) for (const v of d[key]) all[key].add(v);
-  }
+  for (const s of sources) addSets(all, fileDeclarations(s.file, s.text));
   return all;
 }
 
@@ -307,7 +318,73 @@ export function listSources(root: string, dirs: readonly string[] = SOURCE_DIRS)
   return out.sort();
 }
 
+/** One source's entry in the declared-name cache: the sha256 of its text and its sets, sorted. */
+interface CachedFile {
+  hash: string;
+  names: string[];
+  members: string[];
+  ids: string[];
+  libraries: string[];
+}
+
+interface DeclaredCache {
+  version: 1;
+  /** The sha256 of this module's own text, so that a change to the scanner drops the cache. */
+  scanner: string;
+  /** By repo path. */
+  files: Record<string, CachedFile>;
+}
+
+const sha256 = (text: string): string => createHash("sha256").update(text).digest("hex");
+
+function scannerHash(): string {
+  return sha256(readFileSync(fileURLToPath(import.meta.url), "utf8"));
+}
+
+function readDeclaredCache(file: string, scanner: string): DeclaredCache {
+  try {
+    const cache = JSON.parse(readFileSync(file, "utf8")) as DeclaredCache;
+    if (cache.version === 1 && cache.scanner === scanner && cache.files) return cache;
+  } catch (error) {
+    if (!(error instanceof SyntaxError) && (error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    // fallback: optional data: no cache yet, or a broken one, starts over
+  }
+  return { version: 1, scanner, files: {} };
+}
+
+function writeDeclaredCache(file: string, cache: DeclaredCache): void {
+  mkdirSync(dirname(file), { recursive: true });
+  const part = `${file}.${process.pid}.part`;
+  writeFileSync(part, `${JSON.stringify(cache)}\n`);
+  renameSync(part, file);
+}
+
+export interface LoadDeclaredOptions {
+  /** A JSON file that keeps each source's sets by the sha256 of its text between runs; none reads every source afresh. */
+  cacheFile?: string;
+}
+
 /** The declared set of the tree at `root`. */
-export function loadDeclared(root: string, dirs: readonly string[] = SOURCE_DIRS): Declared {
-  return declaredIn(listSources(root, dirs).map((file) => ({ file, text: readFileSync(join(root, file), "utf8") })));
+export function loadDeclared(root: string, dirs: readonly string[] = SOURCE_DIRS, { cacheFile }: LoadDeclaredOptions = {}): Declared {
+  const files = listSources(root, dirs);
+  const read = (file: string): string => readFileSync(join(root, file), "utf8");
+  if (cacheFile === undefined) return declaredIn(files.map((file) => ({ file, text: read(file) })));
+  const cache = readDeclaredCache(cacheFile, scannerHash());
+  const kept: Record<string, CachedFile> = {};
+  let changed = false;
+  const all = emptySets();
+  for (const file of files) {
+    const text = read(file);
+    const hash = sha256(text);
+    let entry = cache.files[file];
+    if (entry?.hash !== hash) {
+      const d = fileDeclarations(file, text);
+      entry = { hash, ...Object.fromEntries(SET_KEYS.map((key) => [key, [...d[key]].sort()])) } as CachedFile;
+      changed = true;
+    }
+    kept[file] = entry;
+    addSets(all, entry);
+  }
+  if (changed || Object.keys(cache.files).length !== files.length) writeDeclaredCache(cacheFile, { version: 1, scanner: cache.scanner, files: kept });
+  return all;
 }
