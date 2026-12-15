@@ -31,10 +31,10 @@ describe("match", () => {
 
   it("a blank binds to the target's term in that role", () => {
     const binding = match(claim("y-question | z-wh | b-Alazun | v-pay"), claim("z-Azozon | b-Alazun | v-pay"));
-    assert.equal(binding?.blanks.length, 1);
-    assert.equal(binding!.blanks[0]!.at, "z");
-    assert.ok(binding!.blanks[0]!.term.kind === "thing" && binding!.blanks[0]!.term.root === "azozo");
-    assert.deepEqual(binding!.switches, []);
+    assert.deepEqual(
+      binding && { blanks: binding.blanks.map((b) => [b.at, b.term.kind === "thing" && b.term.root]), switches: binding.switches },
+      { blanks: [["z", "azozo"]], switches: [] },
+    );
   });
 
   it("the query's details are a subset of the target's", () => {

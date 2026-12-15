@@ -38,32 +38,22 @@ function expected(match: ViewMatch): ReturnType<typeof evidenceIn> {
 }
 
 /** Asserts the line spelled, and that it reads back to the evidence the party would mark. */
-function line(result: { match: ViewMatch; out: Spelled }, ageben: string): void {
-  assert.ok(!("decline" in result.out), JSON.stringify(result.out));
-  assert.equal(result.out.ageben, ageben);
-  assert.deepEqual(evidenceIn(result.out.ageben), expected(result.match));
+function line(result: { match: ViewMatch; out: Spelled }, ageben: string, what: string): void {
+  assert.equal("decline" in result.out ? JSON.stringify(result.out) : result.out.ageben, ageben, what);
+  assert.deepEqual(evidenceIn(ageben), expected(result.match), what);
 }
 
 describe("spellView: the line the party would say", () => {
-  it("addressed, a plain statement: REPORTED from the speaker, no hand number", () => {
-    line(spelled("alazun", "azozon", "yalazun. zahelan vowurol."), "zahelan thebam blazozon vowurol.");
-  });
-
-  it("heard, a LIVE statement: REPORTED from the speaker, th#2", () => {
-    line(spelled("abodun", "azozon", "zahelan thugem vowurol.", [{ party: "abodun", how: "heard" }]), "zahelan thebam blazozon throdol vowurol.");
-  });
-
-  it("heard, a REPORTED th#2 statement: REPORTED from the speaker, th#3", () => {
-    const heard = spelled("abodun", "azozon", "zahelan thebam blalazun throdol vowurol.", [{ party: "abodun", how: "heard" }]);
-    line(heard, "zahelan thebam blazozon throgel vowurol.");
-  });
-
-  it("said: the reading's own frames", () => {
-    line(spelled("azozon", "azozon", "zahelan thugem vowurol."), "zahelan thugem vowurol.");
-  });
-
-  it("saw: MEMORY, no source", () => {
-    line(spelled("abodun", "azozon", "zahelan vowurol.", [{ party: "abodun", how: "saw" }]), "zahelan thevum vowurol.");
+  it("spells each access, and the line reads back to the evidence the party would mark", () => {
+    const heard = [{ party: "abodun", how: "heard" as const }];
+    const rows: [string, Parameters<typeof matches>, string][] = [
+      ["addressed, a plain statement: REPORTED from the speaker, no hand number", ["alazun", "azozon", "yalazun. zahelan vowurol."], "zahelan thebam blazozon vowurol."],
+      ["heard, a LIVE statement: REPORTED from the speaker, th#2", ["abodun", "azozon", "zahelan thugem vowurol.", heard], "zahelan thebam blazozon throdol vowurol."],
+      ["heard, a REPORTED th#2 statement: REPORTED from the speaker, th#3", ["abodun", "azozon", "zahelan thebam blalazun throdol vowurol.", heard], "zahelan thebam blazozon throgel vowurol."],
+      ["said: the reading's own frames", ["azozon", "azozon", "zahelan thugem vowurol."], "zahelan thugem vowurol."],
+      ["saw: MEMORY, no source", ["abodun", "azozon", "zahelan vowurol.", [{ party: "abodun", how: "saw" }]], "zahelan thevum vowurol."],
+    ];
+    for (const [what, args, ageben] of rows) line(spelled(...args), ageben, what);
   });
 });
 
@@ -93,24 +83,21 @@ describe("spellView: declines", () => {
     assert.deepEqual(each("yel zahelan vowurol.")[0]![1], { decline: { reason: "notStatement", kinds: ["question"] } });
   });
 
-  it("holder.md#what-the-holder-covers: a channel under a holder is the holder's", () => {
-    const { out } = spelled("abodun", "azozon", "zahelan theyomalazun thugem vowurol.", [{ party: "abodun", how: "heard" }]);
-    assert.deepEqual(out, { decline: { reason: "holder" } });
-  });
-
-  it("holder.md#what-the-holder-covers: a holder seam with no channel under it declines as holder too", () => {
-    const { out } = spelled("abodun", "azozon", "zahelan theyomalazun vowurol.", [{ party: "abodun", how: "heard" }]);
-    assert.deepEqual(out, { decline: { reason: "holder" } });
-  });
-
-  it("a source whose speaker key spells no name word", () => {
-    const { out } = spelled("abodun", "narrator", "zahelan vowurol.", [{ party: "abodun", how: "heard" }]);
-    assert.deepEqual(out, { decline: { reason: "source", source: "narrator" } });
-  });
-
-  it("a realizer gap, with its key: a stance word before an `el` member", () => {
-    const { out } = spelled("abodun", "azozon", "zanal thebam blalazun throdol thalom el blubogal.", [{ party: "abodun", how: "heard" }], "yel zanal el blar.");
-    assert.ok("decline" in out && out.decline.reason === "gap", JSON.stringify(out));
-    assert.deepEqual([out.decline.kind, out.decline.key], ["noRule", "slot:newMember"]);
+  it("holder.md#what-the-holder-covers: a holder, with or without a channel under it; a source that spells no name word; a realizer gap, with its key", () => {
+    const heard = [{ party: "abodun", how: "heard" as const }];
+    const rows: [Parameters<typeof matches>, Spelled][] = [
+      [["abodun", "azozon", "zahelan theyomalazun thugem vowurol.", heard], { decline: { reason: "holder" } }],
+      [["abodun", "azozon", "zahelan theyomalazun vowurol.", heard], { decline: { reason: "holder" } }],
+      [["abodun", "narrator", "zahelan vowurol.", heard], { decline: { reason: "source", source: "narrator" } }],
+      // A stance word before an `el` member.
+      [
+        ["abodun", "azozon", "zanal thebam blalazun throdol thalom el blubogal.", heard, "yel zanal el blar."],
+        { decline: { reason: "gap", kind: "noRule", key: "slot:newMember", detail: "slot:newMember: a stance word between two framed nouns" } },
+      ],
+    ];
+    assert.deepEqual(
+      rows.map(([args]) => spelled(...args).out),
+      rows.map(([, out]) => out),
+    );
   });
 });

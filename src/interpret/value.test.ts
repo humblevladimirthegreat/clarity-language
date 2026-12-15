@@ -63,9 +63,7 @@ describe("numberValue", () => {
 describe("measureValue", () => {
   it("measures-and-percent.md#measure-phrases: the unit's root and the amount", () => {
     const meter = readText("zazozon bozerom gradol vowurol.", tables)[0]!.claim.roles.b!;
-    const measure = measureValue(meter)!;
-    assert.deepEqual(measure.amount, { kind: "scalar", value: 2 });
-    assert.equal(measure.unit, meter.kind === "thing" ? meter.root : "");
+    assert.deepEqual(measureValue(meter), { unit: "ozero", amount: { kind: "scalar", value: 2 } });
     assert.equal(measureValue(readText("zazozon bozerom vowurol.", tables)[0]!.claim.roles.b!), undefined);
   });
 
@@ -78,10 +76,8 @@ describe("measureValue", () => {
 
   it("measures-and-percent.md#stock-units: the stock-unit roots are the page table's unit roots", () => {
     const lines = sectionLines(readFileSync(grammarFile("measures-and-percent.md"), "utf8"), "stock-units");
-    assert.ok(lines, "measures-and-percent.md has no #stock-units section");
     // Each table row's second cell is the unit root in backticks: | meter | `ozero` *meter* | …
-    const roots = lines.flatMap((line) => /^\|[^|]*\|\s*`([a-z]+)`/.exec(line)?.slice(1) ?? []);
-    assert.ok(roots.length > 0, "no unit root in the #stock-units table");
+    const roots = lines!.flatMap((line) => /^\|[^|]*\|\s*`([a-z]+)`/.exec(line)?.slice(1) ?? []);
     assert.deepEqual([...STOCK_UNIT_ROOTS].sort(), roots.sort());
   });
 });

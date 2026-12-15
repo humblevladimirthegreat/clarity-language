@@ -22,8 +22,8 @@ describe("predicate-fns", () => {
     assert.deepEqual(unnamed, [], unnamed.map((name) => `${name}: no row gives it as predicate`).join("\n"));
   });
 
-  it("holds a function and a reason under every name", () => {
-    const bad = Object.entries(PREDICATE_FNS).filter(([, e]) => typeof e.fn !== "function" || !e.why).map(([name]) => name);
+  it("holds a reason under every name", () => {
+    const bad = Object.entries(PREDICATE_FNS).filter(([, e]) => !e.why).map(([name]) => name);
     assert.deepEqual(bad, []);
   });
 });

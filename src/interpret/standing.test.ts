@@ -152,18 +152,17 @@ describe("standing: one case per row", () => {
     ["binder.but", "zazozon thagom zuol bral vavurol.", 0, ["scoped"], "no"],
   ];
 
-  for (const [name, text, at, steps, speaker] of CASES) {
-    it(`${name}: ${text} (reading ${at}) gives [${steps.join(", ")}], ${speaker}`, () => {
+  it("each case's row takes a frame on its path, with the case's steps and commitment", () => {
+    const got = CASES.map(([name, text, at]) => {
       const row = rowNamed(name);
       const { path } = read(text)[at]!;
-      const got = standingOf(path);
+      const steps = standingOf(path);
       const place = row.place ?? "own";
-      const hit = got.some((s) => (s.kind === "mode" || s.kind === "owner") && s.row === row) || path.frames.some((pf) => standingRow(pf.frame, pf.reading, place) === row);
-      assert.ok(hit, `no frame on the path takes ${name}`);
-      assert.deepEqual(got.map(label), steps);
-      assert.equal(commitment(got).value, speaker);
+      const hit = steps.some((s) => (s.kind === "mode" || s.kind === "owner") && s.row === row) || path.frames.some((pf) => standingRow(pf.frame, pf.reading, place) === row);
+      return [hit ? name : `no frame on the path takes ${name}`, text, at, steps.map(label), commitment(steps).value];
     });
-  }
+    assert.deepEqual(got, CASES);
+  });
 
   it("every row has a case", () => {
     const cased = new Set(CASES.map(([n]) => n));
@@ -339,14 +338,15 @@ describe("standing: plain", () => {
     ["y-question | z-Alazun | h-always | b-Azozon | v-pay", true],
   ]);
 
-  for (const gloss of LOOP) {
-    it(`agrees with the old pass-through test, but where widened: ${gloss}`, () => {
+  it("agrees with the old pass-through test, but where widened", () => {
+    const disagree = LOOP.flatMap((gloss) => {
       const { reading, path } = read(glossToAgeben(gloss, tables, index))[0]!;
       const own = reading.frames.find((f) => f.key === "edge:force");
       const rest = path.frames.map((pf) => pf.frame).filter((f) => f !== own);
       const old = rest.every((f) => passThrough(f, rest) !== undefined);
       const now = standingOf(path).every((s) => (s.kind === "mode" || s.kind === "owner") && s.frame === own);
-      assert.equal(now, WIDENED.get(gloss) ?? old, `old ${old}; steps ${standingOf(path).map(label).join(", ")}`);
+      return now === (WIDENED.get(gloss) ?? old) ? [] : [`${gloss}: old ${old}; steps ${standingOf(path).map(label).join(", ")}`];
     });
-  }
+    assert.deepEqual(disagree, []);
+  });
 });

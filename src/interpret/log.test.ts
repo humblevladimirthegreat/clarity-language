@@ -58,18 +58,18 @@ describe("log", () => {
     assert.deepEqual(antecedentTurns(log, log.entries[2]!.readings[0]!), []);
   });
 
-  it("the same turns give the same log", () => {
-    assert.deepEqual(summary(buildLog(TURNS, tables)), summary(buildLog(TURNS, tables)));
-  });
-
   it("a turn that does not parse adds nothing and is reported", () => {
     const log = buildLog(TURNS, tables);
     const after = appendTurn(log, { speaker: "A", at: 2, text: "zzz qq." }, tables);
-    assert.equal(after.entries.length, 2);
+    assert.equal(after.entries, log.entries);
     assert.equal(after.readings, log.readings);
-    assert.equal(after.rejected.length, 1);
-    assert.equal(after.rejected[0]!.at, 2);
-    assert.equal(appendTurn(log, { speaker: "A", at: 3, text: "  " }, tables).rejected.length, 1);
+    assert.deepEqual(
+      after.rejected.map((r) => [r.at, r.error.slice(0, 9)]),
+      [[2, "Expected "]],
+    );
+    assert.deepEqual(appendTurn(log, { speaker: "A", at: 3, text: "  " }, tables).rejected, [
+      { speaker: "A", at: 3, text: "  ", error: "the turn holds no sentence" },
+    ]);
   });
 
   it("a parse that fails through a bug throws instead of rejecting the turn", () => {

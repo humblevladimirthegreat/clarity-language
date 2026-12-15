@@ -22,18 +22,27 @@ describe("scope report", () => {
   const readingsOf = (text: string) => report[`fixture.md: ${text}`]?.readings ?? [];
 
   it("records frame families and frame order", () => {
-    const [r] = readingsOf(ORDER);
-    assert.ok(r);
-    assert.deepEqual(r.families, ["force", "force", "binder"]);
-    assert.ok(r.order.includes("force > force rule clause.md#which-covers-which,more-turn-words.md#stacked-acts"), r.order.join("; "));
+    assert.deepEqual(readingsOf(ORDER), [
+      {
+        at: "s0",
+        families: ["force", "force", "binder"],
+        order: [
+          "force > force rule clause.md#which-covers-which,more-turn-words.md#stacked-acts",
+          "force > binder rule speech-moves.md#speech-act-statement-question-command",
+          "force > binder rule speech-moves.md#speech-act-statement-question-command",
+        ],
+        unordered: [],
+        stanceLists: [],
+        links: ["listener slot:listener"],
+      },
+    ]);
   });
 
   it("records a nested reading's kind and a link's target as a sentence offset", () => {
-    const [top, dependent] = readingsOf(NESTED);
-    assert.ok(top && dependent);
-    assert.deepEqual(top.links, ["standIn lexReading:standIn -> 0/d"]);
-    assert.equal(dependent.at, "s0/d");
-    assert.equal(dependent.nested, "dependent");
+    assert.deepEqual(readingsOf(NESTED), [
+      { at: "s0", families: [], order: [], unordered: [], stanceLists: [], links: ["standIn lexReading:standIn -> 0/d"] },
+      { at: "s0/d", families: [], order: [], unordered: [], stanceLists: [], links: [], nested: "dependent" },
+    ]);
   });
 
   it("records the members of a dependent's clause join", () => {
@@ -45,9 +54,11 @@ describe("scope report", () => {
   it("marks the seam word, so the pair rules count it as the seam word", () => {
     const text = "zazozon vezuyol thawethom theyomazozon.";
     const one = scopeReport([example(text)]);
-    const [r] = one[`fixture.md: ${text}`]?.readings ?? [];
-    assert.ok(r?.families.includes("stance/channel@seam"), r?.families.join(" ") ?? "no reading");
-    assert.ok(countReport(one)["pair rules"]?.["seam-word"], Object.keys(countReport(one)["pair rules"] ?? {}).join(", "));
+    assert.deepEqual(
+      one[`fixture.md: ${text}`]?.readings.map((r) => r.families),
+      [["sake", "holder", "stance/channel@seam"]],
+    );
+    assert.deepEqual(Object.keys(countReport(one)["pair rules"] ?? {}), ["covers:holder", "seam-word", "seam:holder"]);
   });
 
   it("counts examples per key with a sample text, and writes a full report", () => {
@@ -60,9 +71,7 @@ describe("scope report", () => {
   it("diffs only the examples whose record changed", () => {
     assert.deepEqual(diffReports(report, scopeReport([example(ORDER), example(NESTED)])), []);
     const changed = scopeReport([example(ORDER)]);
-    const first = changed[`fixture.md: ${ORDER}`]?.readings[0];
-    assert.ok(first);
-    first.families = [];
+    changed[`fixture.md: ${ORDER}`]!.readings[0]!.families = [];
     assert.deepEqual(
       diffReports(report, changed).filter((l) => !l.startsWith("    ")),
       [`~ fixture.md: ${ORDER}`, `- fixture.md: ${NESTED}`],
