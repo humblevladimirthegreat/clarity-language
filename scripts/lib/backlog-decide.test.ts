@@ -2,10 +2,38 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { replay } from "./git-replay.ts";
-import { ANSWERED, EPIC, EPIC_REL, EPIC_TEXT, ID, NOW, SCENES, STORY_REL, STORY_TEXT } from "./git-scenes/backlog-decide.ts";
+import {
+  ANSWERED,
+  BARE_TEXT,
+  EPIC,
+  EPIC_REL,
+  EPIC_TEXT,
+  ID,
+  NOW,
+  OPEN,
+  OPEN_REL,
+  OPEN_TEXT,
+  REFINING,
+  REFINING_REL,
+  REFINING_TEXT,
+  REPRO,
+  REPRO_TEXT,
+  SCENES,
+  STORY_REL,
+  STORY_TEXT,
+} from "./git-scenes/backlog-decide.ts";
 
 /** The `git commit` of `path` with `message`, as `commitFiles` runs it. */
 const commitOf = (message: string, path: string): string => `commit --only --quiet -m ${message} -- ${path}`;
+
+/** The day `NOW` dates an answer with. */
+const DAY = NOW.toISOString().slice(0, 10);
+
+/** `text` with `line` added after a blank line under the decision whose recommendation line is `under`. */
+const withLine = (text: string, under: string, line: string): string => {
+  assert.equal(text.split(under).length, 2, under);
+  return text.replace(under, `${under}\n\n   ${line}`);
+};
 
 /** The commits among `calls`. */
 const commitsOf = (calls: string[]): string[] => calls.filter((c) => c.startsWith("commit "));
@@ -32,23 +60,24 @@ describe("decide", () => {
     assert.deepEqual([lifted, answers], [NOW.toISOString(), 2]);
   });
 
-  it("the last answer on an epic's park removes it, with the answer and the Status clause in one commit", () => {
+  it("the last answer on an epic's park removes it, with the answer and the Status clause in one commit, its REFINING keyword left alone", () => {
     const { result, calls, park, text } = replay(SCENES, "epic").result;
     assert.ok(result.ok, JSON.stringify(result));
     assert.deepEqual([result.lifted, park], [true, undefined]);
     assert.deepEqual(commitsOf(calls), [commitOf(`${EPIC}: user decision 1`, EPIC_REL)]);
     assert.ok(text.includes("   **User decision (2026-12-10):** yes, in two"), text);
-    assert.ok(text.includes(`**Status:** ready. User decision (2026-12-10), ${EPIC}, decision 1: yes, in two.`), text);
+    assert.ok(text.includes(`**Status:** REFINING, 2026-12-01. User decision (2026-12-10), ${EPIC}, decision 1: yes, in two.`), text);
   });
 
   const noCommit = replay(SCENES, "noCommit").result;
 
-  it("refuses a target with no park, a number out of range and --accept-all over a decision with no recommendation, writing nothing", () => {
+  it("refuses a number out of range, parked or not, --accept-all over a decision with no recommendation and a letter the park's decision lacks, writing nothing", () => {
     assert.deepEqual(noCommit.refused, [
       { ok: false, reason: "decision 2 has no recommendation to accept" },
-      { ok: false, reason: "epic `e.md` is not parked" },
+      { ok: false, reason: "epic `e.md`'s Open decisions has decision 1, not 2" },
       { ok: false, reason: `story \`${ID}\`'s park has decisions 1 to 2, not 3` },
       false,
+      { ok: false, reason: "decision 1 has no option (c)" },
     ]);
     assert.deepEqual(noCommit.afterRefused, { calls: [], texts: [STORY_TEXT, EPIC_TEXT], events: 0 });
   });
@@ -63,5 +92,59 @@ describe("decide", () => {
     const { result, text, answers, answer } = replay(SCENES, "refused").result;
     assert.deepEqual(result, { ok: false, reason: `the commit of ${STORY_REL} failed, so the store is unchanged: git commit failed (other): hook said no` });
     assert.deepEqual([text, answers, answer], [STORY_TEXT, 0, undefined]);
+  });
+
+  it("--pick answers with the option's text, as the park's answer and in a file with no park", () => {
+    const { parked, stored, open, calls, story, text, answers } = replay(SCENES, "pick").result;
+    assert.ok(parked.ok && open.ok, JSON.stringify([parked, open]));
+    assert.deepEqual([parked.answered, stored, open.answered, answers], [[1], { text: "(b) B.", accepted: false, at: NOW.toISOString() }, [3], 1]);
+    assert.equal(story, withLine(STORY_TEXT, "**Recommendation (high):** A.", `**User decision (${DAY}):** (b) B.`));
+    assert.equal(text, withLine(OPEN_TEXT, "**Recommendation (medium):** (a). Smaller.", `**User decision (${DAY}):** (b) Two.`));
+    assert.deepEqual(commitsOf(calls), [commitOf(`${ID}: user decision 1`, STORY_REL), commitOf(`${OPEN}: user decision 3`, OPEN_REL)]);
+  });
+
+  it("with no park, answers <n> with text and --accept-all into the file alone, skips a decision answered already, and sends nothing to the store", () => {
+    const r = replay(SCENES, "noPark").result;
+    assert.deepEqual(r.text, { ok: true, commit: r.text.ok && r.text.commit, answered: [2], already: [], lifted: false, ready: false });
+    assert.deepEqual(commitsOf(r.textCalls), [commitOf(`${OPEN}: user decision 2`, OPEN_REL)]);
+    const second = withLine(OPEN_TEXT, "**Recommendation (medium):** (b). Wider.", `**User decision (${DAY}):** two, and wider`);
+    assert.equal(r.afterText, second);
+    assert.ok(r.all.ok, JSON.stringify(r.all));
+    assert.deepEqual([r.all.answered, r.all.already], [[3], [1, 2]]);
+    assert.deepEqual(commitsOf(r.allCalls), [commitOf(`${OPEN}: user decisions`, OPEN_REL)]);
+    assert.equal(r.final, withLine(second, "**Recommendation (medium):** (a). Smaller.", `**User decision (${DAY}):** (a). Smaller.`));
+    assert.deepEqual([r.again, r.againCalls], [{ ok: true, commit: null, answered: [], already: [1, 2, 3], lifted: false, ready: false }, []]);
+    assert.deepEqual([r.answers, r.record], [0, null]);
+  });
+
+  it("with no park, an epic stays REFINING while a decision is open and turns READY in the commit of its last answer; --accept of a recommendation of none is refused", () => {
+    const r = replay(SCENES, "refining").result;
+    assert.deepEqual([r.none, r.noneCalls], [{ ok: false, reason: "decision 2 recommends none of its options, so there is nothing to accept" }, []]);
+    assert.ok(r.first.ok && r.last.ok, JSON.stringify([r.first, r.last]));
+    assert.deepEqual([r.first.ready, r.last.ready, r.answers], [false, true, 0]);
+    const clause = (n: number, answer: string): string => ` User decision (${DAY}), ${REFINING}, decision ${n}: ${answer}`;
+    const first = withLine(REFINING_TEXT, "**Recommendation (medium):** (a). Two parts.", `**User decision (${DAY}):** (a). Two parts.`).replace("REFINING, 2026-12-01.", `REFINING, 2026-12-01.${clause(1, "(a). Two parts.")}`);
+    assert.equal(r.firstText, first);
+    const last = withLine(first, "**Recommendation (medium):** none of these; ask the user.", `**User decision (${DAY}):** (b) Two.`).replace("**Status:** REFINING, 2026-12-01.", `**Status:** READY, ${DAY}.`);
+    assert.equal(r.text, last.replace("Two parts.\n", `Two parts.${clause(2, "(b) Two.")}\n`));
+    assert.deepEqual(commitsOf(r.calls), [commitOf(`${REFINING}: user decision 1`, REFINING_REL), commitOf(`${REFINING}: user decision 2`, REFINING_REL)]);
+  });
+
+  it("with no park, refuses a file with no Open decisions, a number past its decisions, a letter the decision lacks and --pick over all, writing and committing nothing", () => {
+    const { refused, calls, texts, answers } = replay(SCENES, "noParkRefused").result;
+    assert.deepEqual(refused, [
+      { ok: false, reason: "story `2026-12-03-bare` is not parked and has no Open decisions section" },
+      { ok: false, reason: `story \`${OPEN}\`'s Open decisions has decisions 1 to 3, not 4` },
+      { ok: false, reason: "decision 3 has no option (z)" },
+      { ok: false, reason: "--pick answers one decision, not all of them" },
+    ]);
+    assert.deepEqual({ calls, texts, answers }, { calls: [], texts: [BARE_TEXT, OPEN_TEXT], answers: 0 });
+  });
+
+  it("`decide recall-check-back-on 1 --accept` on a story with no park writes the recommendation under the item", () => {
+    const { out, text, answers } = replay(SCENES, "repro").result;
+    assert.deepEqual(out.lines[0], `answered decision 1 of story ${REPRO}, by user`);
+    assert.deepEqual([out.errors, out.code, answers], [[], 0, 0]);
+    assert.equal(text, withLine(REPRO_TEXT, "**Recommendation (medium):** (a). It keeps decision 1's choice.", `**User decision (${DAY}):** (a). It keeps decision 1's choice.`));
   });
 });

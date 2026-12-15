@@ -128,9 +128,12 @@ describe("backlog: parseArgs", () => {
     assert.deepEqual(parseArgs(["decide", "a", "2", " yes "]), { command: "decide", target: "a", n: 2, answer: { text: "yes" }, by: null });
     assert.deepEqual(parseArgs(["decide", "e.md", "1", "--accept", "--by", "ui"]), { command: "decide", target: "e.md", n: 1, answer: { accept: true }, by: "ui" });
     assert.deepEqual(parseArgs(["decide", "a", "--accept-all"]), { command: "decide", target: "a", n: "all", answer: { accept: true }, by: null });
-    for (const argv of [["decide", "a"], ["decide", "a", "1"], ["decide", "a", "1", "--accept-all"], ["decide", "a", "1", "x", "--accept"]]) {
-      assert.throws(() => parseArgs(argv), /give <n> "<answer>", <n> --accept, or --accept-all alone/, argv.join(" "));
+    assert.deepEqual(parseArgs(["decide", "a", "1", "--pick", "B"]), { command: "decide", target: "a", n: 1, answer: { pick: "b" }, by: null });
+    for (const argv of [["decide", "a"], ["decide", "a", "1"], ["decide", "a", "1", "--accept-all"], ["decide", "a", "1", "x", "--accept"], ["decide", "a", "--pick", "b"], ["decide", "a", "1", "x", "--pick", "b"]]) {
+      assert.throws(() => parseArgs(argv), /give <n> "<answer>", <n> --accept, <n> --pick <letter>, or --accept-all alone/, argv.join(" "));
     }
+    assert.throws(() => parseArgs(["decide", "a", "1", "--pick", "bc"]), /one option letter/);
+    assert.throws(() => parseArgs(["decide", "a", "1", "--pick", "b", "--accept"]), /--pick and --accept do not go together/);
     assert.throws(() => parseArgs(["decide", "a", "0", "x"]), /<n> wants a whole number above 0, not "0"/);
     assert.throws(() => parseArgs(["decide", "a", "1", " "]), /<answer> wants an answer that is not empty/);
     assert.throws(() => parseArgs(["decide", "a", "--accept", "--accept-all"]), /do not go together/);
@@ -954,7 +957,7 @@ describe("backlog: decide", () => {
     const r = replay(SCENES, "decide").result;
     assert.deepEqual(r.refusals, {
       asUser: refused(["backlog: `--by user` is refused in a Claude Code session (`CLAUDECODE` is set): an agent answers as `agent`"], 2),
-      epic: refused(["backlog: epic `e.md` is not parked"], 2),
+      epic: refused(["backlog: epic `e.md` is not parked and has no Open decisions section"], 2),
       unknown: refused(["backlog: no story `zz`"], 2),
       answers: 0,
       calls: [],

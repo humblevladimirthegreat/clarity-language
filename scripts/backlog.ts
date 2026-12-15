@@ -464,27 +464,37 @@ export const cli = defineCli({
     },
     decide: {
       summary:
-        "Answers a decision of a parked story's or epic's park.\n" +
+        "Answers a decision of a story or an epic, parked or not.\n" +
         "Writes answer <n> and a User decision line into the story file, or the epic with a clause on its Status line,\n" +
-        "commits that file alone on `main`, then records the answer in the store; the last answer lifts the park.\n" +
-        "Run again for the same decision, it adds nothing (`scripts/lib/backlog-decide.ts`). Give <n> and <answer>, <n> and --accept, or --accept-all alone.",
+        "and commits that file alone on `main`. For a park it then records the answer in the store, and the last answer\n" +
+        "lifts the park. With no park the decisions are the file's own Open decisions, the file is the record and the\n" +
+        "store is not written, --accept-all skips a decision answered already, and an epic whose Status is REFINING turns\n" +
+        "READY with the day's date in the same commit once none is left open.\n" +
+        "Run again for the same decision, it adds nothing (`scripts/lib/backlog-decide.ts`). Give <n> and <answer>,\n" +
+        "<n> and --accept, <n> and --pick <letter>, or --accept-all alone.",
       args: [
         { name: "target", help: "a story's id, or an epic's file name (ending `.md`)" },
         { name: "n", optional: true, check: wholeAbove0, help: "the decision's number" },
         { name: "answer", optional: true, check: (text) => text.trim() !== "" || "an answer that is not empty", help: "the answer" },
       ],
       flags: {
-        accept: { type: "boolean", help: "in place of the answer: takes decision <n>'s recommendation" },
-        "accept-all": { type: "boolean", help: "in place of <n> and the answer: takes every decision's recommendation, in one commit" },
+        accept: { type: "boolean", help: "in place of the answer: takes decision <n>'s recommendation (refused for one of none)" },
+        pick: {
+          type: "string",
+          value: "LETTER",
+          check: (text) => /^[a-z]$/i.test(text.trim()) || "one option letter",
+          help: "in place of the answer: takes decision <n>'s option (LETTER), written as `(b) <option text>`",
+        },
+        "accept-all": { type: "boolean", help: "in place of <n> and the answer: takes every open decision's recommendation, in one commit" },
         by: BY,
       },
       exits: {
         0: "the answer recorded, or there was nothing to add",
         2: [
           "a bad argument",
-          "--accept with --accept-all, or arguments that do not fit the flag",
+          "two of --accept, --pick and --accept-all, or arguments that do not fit the flag",
           "--by user or --by ui in a Claude Code session",
-          "no such story or epic, no such decision, or no park",
+          "no such story or epic, no such decision or option, no recommendation to accept, or no park and no Open decisions",
           "the commit failed",
           STORE_REFUSED,
         ],
@@ -606,15 +616,18 @@ export function backlogArgs(line: Line): BacklogArgs {
       const { target, n, answer } = line.args;
       const all = line.flags["accept-all"];
       const accept = line.flags.accept;
+      const pick = line.flags.pick as string | undefined;
       if (all && accept) refuse("--accept and --accept-all do not go together");
-      if (all ? n !== undefined : n === undefined || (accept ? answer !== undefined : answer === undefined)) {
-        refuse('give <n> "<answer>", <n> --accept, or --accept-all alone after the story id or epic file');
+      if (pick !== undefined && (all || accept)) refuse(`--pick and ${all ? "--accept-all" : "--accept"} do not go together`);
+      const given = accept || pick !== undefined;
+      if (all ? n !== undefined : n === undefined || (given ? answer !== undefined : answer === undefined)) {
+        refuse('give <n> "<answer>", <n> --accept, <n> --pick <letter>, or --accept-all alone after the story id or epic file');
       }
       return {
         command: "decide",
         target,
         n: all ? "all" : Number(n),
-        answer: all || accept ? { accept: true } : { text: answer!.trim() },
+        answer: all || accept ? { accept: true } : pick !== undefined ? { pick: pick.trim().toLowerCase() } : { text: answer!.trim() },
         by: (line.flags.by as Who | undefined) ?? null,
       };
     }
@@ -1323,7 +1336,7 @@ function setPriority(root: Checkout, args: Extract<BacklogArgs, { command: "prio
 }
 
 /**
- * Answers decisions of a story's or an epic's park (`decide` of backlog-decide.ts) as `--by` names or as `writerOf`
+ * Answers decisions of a story or an epic, parked or not (`decide` of backlog-decide.ts), as `--by` names or as `writerOf`
  * says, with `--by user` and `--by ui` refused in a Claude Code session as `priority` refuses them. A refusal or a
  * refused commit throws its reason, having changed nothing in the store.
  */
@@ -1338,6 +1351,7 @@ function answerDecisions(root: Checkout, args: Extract<BacklogArgs, { command: "
   if (r.already.length) lines.push(`  ${list(r.already)} answered already`);
   lines.push(r.commit ? `  committed ${r.commit.slice(0, 12)}` : "  no commit: the file holds the answers");
   if (r.lifted) lines.push(kind === "epic" ? "  the epic's park is gone" : "  the park is lifted");
+  if (r.ready) lines.push("  the epic is READY: no decision is left open");
   return lines;
 }
 
