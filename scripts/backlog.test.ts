@@ -59,13 +59,14 @@ describe("backlog: parseArgs", () => {
     assert.deepEqual(parseArgs(["next", "--count", "3", "--slots", "--parallel", "2"]), { command: "next", explain: false, count: 3, slots: true, parallel: 2 });
     assert.deepEqual(parseArgs(["ready", "--epic", "e"]), { command: "ready", epic: "e.md" });
     assert.deepEqual(parseArgs(["graph", "--mermaid"]), { command: "graph", epic: null, mermaid: true });
-    assert.deepEqual(parseArgs(["new", "s", "--priority", "1.5", "--after", "a, b", "--part", "The part."]), {
+    assert.deepEqual(parseArgs(["new", "s", "--effort", "high", "--priority", "1.5", "--after", "a, b", "--part", "The part."]), {
       command: "new",
       id: "s",
       epic: null,
       priority: 1.5,
       after: ["a", "b"],
       part: "The part.",
+      effort: "high",
       kind: null,
       audit: null,
       opportunity: null,
@@ -75,13 +76,14 @@ describe("backlog: parseArgs", () => {
       areas: null,
       skipRetro: false,
     });
-    assert.deepEqual(parseArgs(["new", "s", "--kind", "move", "--audit", "review", "--opportunity", "k"]), {
+    assert.deepEqual(parseArgs(["new", "s", "--effort", "high", "--kind", "move", "--audit", "review", "--opportunity", "k"]), {
       command: "new",
       id: "s",
       epic: null,
       priority: null,
       after: [],
       part: "",
+      effort: "high",
       kind: "move",
       audit: "review",
       opportunity: "k",
@@ -91,9 +93,9 @@ describe("backlog: parseArgs", () => {
       areas: null,
       skipRetro: false,
     });
-    assert.equal((parseArgs(["new", "s", "--reload"]) as { reload: boolean }).reload, true);
-    assert.deepEqual((parseArgs(["new", "s", "--areas", "engine, language"]) as { areas: unknown }).areas, ["engine", "language"]);
-    assert.throws(() => parseArgs(["new", "s", "--areas", "engine,grammar"]), /--areas wants areas, comma-separated, of language, engine, learner, workflow, tooling \(no area grammar\)/);
+    assert.equal((parseArgs(["new", "s", "--effort", "high", "--reload"]) as { reload: boolean }).reload, true);
+    assert.deepEqual((parseArgs(["new", "s", "--effort", "high", "--areas", "engine, language"]) as { areas: unknown }).areas, ["engine", "language"]);
+    assert.throws(() => parseArgs(["new", "s", "--effort", "high", "--areas", "engine,grammar"]), /--areas wants areas, comma-separated, of language, engine, learner, workflow, tooling \(no area grammar\)/);
     assert.deepEqual(parseArgs(["areas", "s"]), { command: "areas", id: "s", disagree: false, set: null });
     assert.deepEqual(parseArgs(["areas", "--done", "--disagree"]), { command: "areas", id: null, disagree: true, set: null });
     assert.deepEqual(parseArgs(["areas", "s", "--set", "engine, workflow"]), { command: "areas", id: "s", disagree: false, set: ["engine", "workflow"] });
@@ -104,8 +106,8 @@ describe("backlog: parseArgs", () => {
     assert.throws(() => parseArgs(["areas", "s", "--set", "engine,grammar"]), /--set wants areas, comma-separated, of language, engine, learner, workflow, tooling, or none alone \(no area grammar\)/);
     assert.throws(() => parseArgs(["areas", "--done", "--set", "engine"]), /--set takes a story id, not --done/);
     assert.throws(() => parseArgs(["areas", "s", "--disagree"]), /--disagree goes with --done/);
-    assert.equal((parseArgs(["new", "s", "--global"]) as { global: boolean }).global, true);
-    assert.equal((parseArgs(["new", "s", "--skip-retro"]) as { skipRetro: boolean }).skipRetro, true);
+    assert.equal((parseArgs(["new", "s", "--effort", "high", "--global"]) as { global: boolean }).global, true);
+    assert.equal((parseArgs(["new", "s", "--effort", "high", "--skip-retro"]) as { skipRetro: boolean }).skipRetro, true);
     assert.deepEqual(parseArgs(["refill", "optimization"]), { command: "refill", epic: "optimization.md" });
     assert.deepEqual(parseArgs(["refill", "optimization.md"]), { command: "refill", epic: "optimization.md" });
     assert.deepEqual(parseArgs(["turn-down", "a", "too big", "--reverted"]), { command: "turn-down", id: "a", reason: "too big", reverted: true });
@@ -143,7 +145,8 @@ describe("backlog: parseArgs", () => {
     assert.deepEqual(parseArgs(["next", "--slots", "--parallel", "5"]), { command: "next", explain: false, count: null, slots: true, parallel: 5 });
     assert.deepEqual(parseArgs(["next", "--explain", "--count", "4", "--slots", "--parallel", "3"]), { command: "next", explain: true, count: 4, slots: true, parallel: 3 });
     assert.throws(() => parseArgs(["next", "--parallel", "2"]), /--parallel goes with --slots/);
-    assert.throws(() => parseArgs(["new", "s", "--priority", "high"]), /--priority wants a number such as 2 or 1\.5/);
+    assert.throws(() => parseArgs(["new", "s", "--effort", "high", "--priority", "high"]), /--priority wants a number such as 2 or 1\.5/);
+    assert.throws(() => parseArgs(["new", "s"]), /give --effort, the effort its phase owners run at: low, medium, high, xhigh, max/);
   });
 
   it("exits 1 with the refusal when `refill` names no standing epic", () => {
@@ -380,7 +383,7 @@ describe("backlog: new", () => {
     assert.equal(out.code, 0);
     assert.match(out.lines[0]!, /wrote .*b\.md \(e\.md, p1\.5\)/);
     assert.equal(out.lines.length, 1);
-    assert.deepEqual(parseStoryFile(storyId("b"), text, false).file, { epic: "e.md", after: ["a"], related: [], size: null, defer_until: null, id: "b", body: "The second part.\n", done: false });
+    assert.deepEqual(parseStoryFile(storyId("b"), text, false).file, { epic: "e.md", after: ["a"], related: [], effort: "high", size: null, defer_until: null, id: "b", body: "The second part.\n", done: false });
     assert.doesNotMatch(text, /status|priority/);
     assert.deepEqual(record, { life: { status: "todo" }, priority: { value: 1.5, by: "user", at: SEED_AT }, skipRetro: false, created: SEED_AT, staged: {} });
     assert.deepEqual(events, [["user", { kind: "priority-set", subject: { kind: "story", id: "b" }, value: 1.5 }]]);
@@ -390,7 +393,7 @@ describe("backlog: new", () => {
 
   it("writes a lone story whose body is the part, with no priority and no record, and a story for an epic with no priority", () => {
     checkout([]);
-    assert.equal(cli("new", "c", "--part", "The whole spec.", "--areas", "workflow,tooling").code, 0);
+    assert.equal(cli("new", "c", "--effort", "high", "--part", "The whole spec.", "--areas", "workflow,tooling").code, 0);
     const text = readFileSync(storyFile(root, "c"), "utf8");
     assert.match(text, /^---\n\{\n  "epic": null,\n  "after": \[\],/);
     assert.match(text, /"defer_until": null,\n  "areas": \[\n    "workflow",\n    "tooling"\n  \]\n\}/);
@@ -400,33 +403,33 @@ describe("backlog: new", () => {
     cleanup();
     checkout([]);
     writeFileSync(join(root, EPICS_DIR, "n.md"), "# n\n\n**Status:** READY\n\n## Problem\n");
-    assert.equal(cli("new", "b", "--epic", "n.md", "--areas", "language").code, 0);
+    assert.equal(cli("new", "b", "--effort", "high", "--epic", "n.md", "--areas", "language").code, 0);
     assert.match(cli("next", "--explain").lines.join("\n"), /epic n\.md \(no priority\): 1 open, not ready yet/);
   });
 
   it("sets an agent's priority as the agent's; writes the reload and cloud flags only when given, and sets a skipped retro in the store, never in the file", () => {
     assert.deepEqual(newPriority.agent, { code: 0, priority: { value: 2, by: "agent", at: SEED_AT } });
     checkout([]);
-    assert.equal(cli("new", "r", "--reload", "--epic", "e").code, 0);
+    assert.equal(cli("new", "r", "--effort", "high", "--reload", "--epic", "e").code, 0);
     assert.match(readFileSync(storyFile(root, "r"), "utf8"), /"defer_until": null,\n  "reload": true\n\}/);
-    assert.equal(cli("new", "q", "--epic", "e").code, 0);
+    assert.equal(cli("new", "q", "--effort", "high", "--epic", "e").code, 0);
     assert.doesNotMatch(readFileSync(storyFile(root, "q"), "utf8"), /reload/);
     cleanup();
     checkout([]);
-    assert.equal(cli("new", "c", "--cloud", "--epic", "e").code, 0);
+    assert.equal(cli("new", "c", "--effort", "high", "--cloud", "--epic", "e").code, 0);
     assert.match(readFileSync(storyFile(root, "c"), "utf8"), /"defer_until": null,\n  "cloud": true\n\}/);
-    assert.equal(cli("new", "rc", "--reload", "--cloud", "--epic", "e").code, 0);
+    assert.equal(cli("new", "rc", "--effort", "high", "--reload", "--cloud", "--epic", "e").code, 0);
     assert.match(readFileSync(storyFile(root, "rc"), "utf8"), /"reload": true,\n  "cloud": true\n\}/);
-    assert.equal(cli("new", "q", "--epic", "e").code, 0);
+    assert.equal(cli("new", "q", "--effort", "high", "--epic", "e").code, 0);
     assert.doesNotMatch(readFileSync(storyFile(root, "q"), "utf8"), /cloud/);
     cleanup();
     checkout([]);
-    assert.equal(cli("new", "k", "--skip-retro", "--epic", "e").code, 0);
+    assert.equal(cli("new", "k", "--effort", "high", "--skip-retro", "--epic", "e").code, 0);
     assert.equal(storeFor(root).story(storyId("k"))?.skipRetro, true);
-    assert.equal(cli("new", "gk", "--global", "--skip-retro", "--epic", "e").code, 0);
+    assert.equal(cli("new", "gk", "--effort", "high", "--global", "--skip-retro", "--epic", "e").code, 0);
     assert.match(readFileSync(storyFile(root, "gk"), "utf8"), /"defer_until": null,\n  "global": true\n\}/);
     assert.equal(storeFor(root).story(storyId("gk"))?.skipRetro, true);
-    assert.equal(cli("new", "q", "--epic", "e").code, 0);
+    assert.equal(cli("new", "q", "--effort", "high", "--epic", "e").code, 0);
     assert.equal(storeFor(root).story(storyId("q")), null);
     for (const id of ["k", "gk", "q"]) assert.doesNotMatch(readFileSync(storyFile(root, id), "utf8"), /skipRetro/);
     assert.deepEqual(storeFor(root).events().map((e) => e.command), [{ kind: "skip-retro-set", id: "k", on: true }, { kind: "skip-retro-set", id: "gk", on: true }]);
@@ -434,14 +437,14 @@ describe("backlog: new", () => {
 
   it("refuses a taken or bad id, an epic not ready, and an unknown after", () => {
     checkout([story("a")]);
-    assert.match(cli("new", "a").lines[0]!, /story `a` exists/);
-    assert.match(cli("new", "Bad").lines[0]!, /not a story id/);
-    assert.match(cli("new", "b", "--epic", "zz").lines[0]!, /no epic `zz\.md`/);
-    assert.match(cli("new", "b", "--epic", "r").lines[0]!, /epic `r\.md` is not ready/);
-    assert.match(cli("new", "b", "--after", "x", "--epic", "e").lines[0]!, /names no story: x/);
-    assert.match(cli("new", "b").lines[0]!, /story `b` needs `--areas` \(areas: language, engine, learner, workflow, tooling\)/);
+    assert.match(cli("new", "a", "--effort", "high").lines[0]!, /story `a` exists/);
+    assert.match(cli("new", "Bad", "--effort", "high").lines[0]!, /not a story id/);
+    assert.match(cli("new", "b", "--effort", "high", "--epic", "zz").lines[0]!, /no epic `zz\.md`/);
+    assert.match(cli("new", "b", "--effort", "high", "--epic", "r").lines[0]!, /epic `r\.md` is not ready/);
+    assert.match(cli("new", "b", "--effort", "high", "--after", "x", "--epic", "e").lines[0]!, /names no story: x/);
+    assert.match(cli("new", "b", "--effort", "high").lines[0]!, /story `b` needs `--areas` \(areas: language, engine, learner, workflow, tooling\)/);
     writeFileSync(join(root, EPICS_DIR, "n.md"), "# n\n\n**Status:** READY\n\n## Problem\n");
-    assert.match(cli("new", "b", "--epic", "n").lines[0]!, /needs `--areas`: epic `n\.md` has no \*\*Areas:\*\* line/);
+    assert.match(cli("new", "b", "--effort", "high", "--epic", "n").lines[0]!, /needs `--areas`: epic `n\.md` has no \*\*Areas:\*\* line/);
     assert.equal(existsSync(storyFile(root, "b")), false);
   });
 });
@@ -521,16 +524,16 @@ describe("backlog: standing epics", () => {
 
   it("writes a story's kind, audit label and opportunity, and refuses a kind the epic lacks, auto for a review kind, and a bad key", () => {
     standingCheckout([]);
-    assert.equal(cli("new", "m", "--epic", "s", "--kind", "move", "--audit", "auto", "--opportunity", "slow-scan", "--areas", "tooling").code, 0);
+    assert.equal(cli("new", "m", "--effort", "high", "--epic", "s", "--kind", "move", "--audit", "auto", "--opportunity", "slow-scan", "--areas", "tooling").code, 0);
     const s = fileAt("m");
     assert.deepEqual([s.kind, s.audit, s.opportunity, storeFor(root).story(storyId("m"))], ["move", "auto", "slow-scan", null]);
     assert.match(readFileSync(storyFile(root, "m"), "utf8"), /"defer_until": null,\n  "areas": \[\n    "tooling"\n  \],\n  "kind": "move",\n  "audit": "auto",\n  "opportunity": "slow-scan"\n\}\n---/);
     cleanup();
     standingCheckout([]);
-    assert.match(cli("new", "m", "--epic", "s", "--kind", "zz").lines[0]!, /has no kind `zz` \(kinds: move, algorithm\)/);
-    assert.match(cli("new", "m", "--epic", "s", "--kind", "algorithm", "--audit", "auto").lines[0]!, /`algorithm` is `review`/);
-    assert.match(cli("new", "m", "--epic", "s", "--audit", "auto").lines[0]!, /needs a kind whose tier is `auto`/);
-    assert.match(cli("new", "m", "--opportunity", "Bad Key", "--areas", "tooling").lines[0]!, /ledger cause key/);
+    assert.match(cli("new", "m", "--effort", "high", "--epic", "s", "--kind", "zz").lines[0]!, /has no kind `zz` \(kinds: move, algorithm\)/);
+    assert.match(cli("new", "m", "--effort", "high", "--epic", "s", "--kind", "algorithm", "--audit", "auto").lines[0]!, /`algorithm` is `review`/);
+    assert.match(cli("new", "m", "--effort", "high", "--epic", "s", "--audit", "auto").lines[0]!, /needs a kind whose tier is `auto`/);
+    assert.match(cli("new", "m", "--effort", "high", "--opportunity", "Bad Key", "--areas", "tooling").lines[0]!, /ledger cause key/);
     assert.equal(existsSync(storyFile(root, "m")), false);
   });
 });

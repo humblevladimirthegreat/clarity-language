@@ -254,7 +254,7 @@ export const SCENES = defineScenes("cli-backlog", {
       cases(root, (lay) => {
         const { cli, agentCli } = clis(root, git);
         const at = lay([story("a")]);
-        const out = cli("new", "b", "--epic", "e", "--priority", "1.5", "--after", "a", "--part", "The second part.");
+        const out = cli("new", "b", "--effort", "high", "--epic", "e", "--priority", "1.5", "--after", "a", "--part", "The second part.");
         const record = storeFor(at).story(storyId("b"));
         const events = written(at);
         const before = cli("next", "--count", "2").lines;
@@ -263,7 +263,7 @@ export const SCENES = defineScenes("cli-backlog", {
         writeFileSync(path, `${text}\n## Definition of Done\n\n- The second part holds.\n`);
         const after = cli("next", "--count", "2").lines;
         const agentAt = lay([]);
-        const agent = agentCli("new", "c", "--epic", "e", "--priority", "2");
+        const agent = agentCli("new", "c", "--effort", "high", "--epic", "e", "--priority", "2");
         return { out, text, record, events, before, after, agent: { code: agent.code, priority: storeFor(agentAt).story(storyId("c"))?.priority } };
       }),
   },
@@ -317,11 +317,11 @@ export const SCENES = defineScenes("cli-backlog", {
         const logged: GitRun = (cwd, ...args) => (calls.push(args.join(" ")), git(cwd, ...args));
         const { cli, agentCli } = clis(root, logged);
         const at = lay([story("a", { status: "running" })]);
-        const newC = cli("new", "c", "--epic", "e").code;
+        const newC = cli("new", "c", "--effort", "high", "--epic", "e").code;
         const stagedC = agentCli("priority", "c", "2");
         const records = { c: storeFor(at).story(storyId("c")), staged: storeFor(at).story(storyId("a"))?.staged };
         const setA = agentCli("priority", "a", "3");
-        const newD = cli("new", "d", "--epic", "e", "--priority", "4").lines.slice(1);
+        const newD = cli("new", "d", "--effort", "high", "--epic", "e", "--priority", "4").lines.slice(1);
         const events = written(at);
         must(git(root, "checkout", "-q", "main"));
         const onMain = cli("priority", "c", "5");

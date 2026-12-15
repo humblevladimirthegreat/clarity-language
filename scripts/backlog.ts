@@ -50,7 +50,7 @@ import { git as realGit, gitInput, type GitInputRun, gitRaw, type GitRun } from 
 import { declaredAreas, doneAreasLines, setStoryAreas, storyAreasLines } from "./lib/backlog-areas.ts";
 import { type Area, AREAS, isArea } from "./lib/story-areas.ts";
 import { foldRunState } from "./fold-run-state.ts";
-import { PLAN_ID } from "./lib/run-queue-state.ts";
+import { EFFORTS, type Effort, PLAN_ID } from "./lib/run-queue-state.ts";
 import { isParallel, parallelWord, type Parallel } from "./lib/run-queue-settings.ts";
 import { storedSettings } from "./lib/runner-settings-store.ts";
 import { isRunning, readLock } from "./lib/runner-lock.ts";
@@ -78,6 +78,7 @@ export type BacklogArgs =
       priority: number | null;
       after: string[];
       part: string;
+      effort: Effort;
       kind: string | null;
       audit: StoryAudit | null;
       opportunity: string | null;
@@ -201,6 +202,12 @@ export const cli = defineCli({
         },
         after: { type: "string", value: "A,B", help: "the stories it waits on, comma-separated" },
         part: { type: "string", value: "TEXT", help: "its body; default empty" },
+        effort: {
+          type: "string",
+          value: "LEVEL",
+          choices: EFFORTS,
+          help: "sets `effort`, the effort every phase owner of the story runs at (`planning.md#choosing-effort`); required",
+        },
         kind: { type: "string", value: "K", help: "a standing epic's story field: a row of the epic's `## Kinds`" },
         audit: {
           type: "string",
@@ -231,6 +238,7 @@ export const cli = defineCli({
           "a bad argument",
           "not a story id, or the story exists",
           "no such epic, one not ready, or a kind or `--audit auto` its `## Kinds` does not allow",
+          "no --effort",
           "no --areas, and no **Areas:** line on its epic",
           "--after names no story",
           STORE_REFUSED,
@@ -513,6 +521,7 @@ export function backlogArgs(line: Line): BacklogArgs {
       return { command: "graph", epic: epic(line.flags.epic), mermaid: line.flags.mermaid };
     case "new": {
       const f = line.flags;
+      if (f.effort === undefined) refuse(`give --effort, the effort its phase owners run at: ${EFFORTS.join(", ")} (\`planning.md#choosing-effort\`)`);
       return {
         command: "new",
         id: line.args.id,
@@ -520,6 +529,7 @@ export function backlogArgs(line: Line): BacklogArgs {
         priority: f.priority === undefined ? null : Number(f.priority),
         after: f.after === undefined ? [] : f.after.split(",").map((s) => s.trim()).filter(Boolean),
         part: f.part ?? "",
+        effort: f.effort as Effort,
         kind: f.kind?.trim() ? f.kind.trim() : null,
         audit: (f.audit as StoryAudit | undefined) ?? null,
         opportunity: f.opportunity ?? null,
@@ -981,6 +991,7 @@ function newStory(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, {
     epic: args.epic,
     after: args.after,
     related: [],
+    effort: args.effort,
     size: null,
     defer_until: null,
     ...(args.kind ? { kind: args.kind } : {}),
