@@ -2397,6 +2397,14 @@
     ],
     "tracked": true
   },
+  "scripts/lib/test-processes.test.ts": {
+    "hash": "e9296f2ba4e1",
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/test-repo.test.ts": {
     "hash": "0de4de53c271",
     "reads": [

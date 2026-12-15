@@ -2,7 +2,8 @@
  * The test cost budget (docs/meta/testing.md#test-cost): each test file over {@link TEST_FILE_BUDGET} with no row in
  * scripts/lib/test-cost-allow.tsv, each row its file no longer needs, each test over {@link TEST_BUDGET} whose file
  * has no row, and a run more than {@link SUITE_SLACK} over the suite record in scripts/lib/test-times.tsv, all read
- * from the last full `npm test`. By default they are hygiene findings, which `npm run hygiene` reports
+ * from the last full `npm test`, and each test file that started more processes than its row in
+ * scripts/lib/test-processes.tsv allows (scripts/lib/test-processes.ts). By default they are hygiene findings, which `npm run hygiene` reports
  * ({@link costHygiene}); with `--budgets` (or `TEST_BUDGETS=1`), scripts/test.mjs also prints them as `warning: test
  * cost:` lines after a full run that passes ({@link testCostReport}). It never fails. A full run on a busy machine can
  * take twice its quiet time, so a likely new file finding is timed again alone and dropped when it is within the budget
@@ -15,6 +16,7 @@ import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
 import { AREAS, areaOf } from "./story-areas.ts";
+import { PROCESS_FILE, parseProcessRecord, processFindings, processMessage, readRunProcesses, type ProcessFinding } from "./test-processes.ts";
 import { parseSuiteRecord, parseTimes, readRunTimes } from "./test-shards.ts";
 
 /** Seconds a test file's tests may take in a full `npm test`, measured as test-times-reporter.mjs does. */
@@ -100,6 +102,8 @@ function findingLine(f: CostFinding): string {
 }
 
 const TO_DO = "One your change added or slowed: bring it under the budget now. Any other is a hygiene finding (npm run hygiene): leave it.";
+const TO_DO_PROCESSES =
+  "One your change added: start fewer, or record a rise you mean with npm run test-processes -- --write FILE. Any other is a hygiene finding (npm run hygiene): leave it.";
 
 /**
  * The line for a full run whose `total` test-seconds is more than {@link SUITE_SLACK} over the suite `record`, or none:
@@ -115,20 +119,27 @@ export function suiteWarning(total: number, record: number | undefined): string[
 }
 
 /**
- * The warning lines for a run's `suite` line, its findings and the allow file's rows with no reason: `all` of them,
- * and `shown`, the head of that list with at most {@link SHOWN} file and test lines and a last line naming `listRel`,
- * where the caller saves `all`.
+ * The warning lines for a run's `suite` line, its findings, the allow file's rows with no reason and the files over
+ * their process rows: `all` of them, and `shown`, the head of that list with at most {@link SHOWN} file, test and
+ * process lines and a last line naming `listRel`, where the caller saves `all`.
  */
-export function costWarnings(findings: readonly CostFinding[], unreasoned: readonly number[], listRel: string, suite: readonly string[] = []): { shown: string[]; all: string[] } {
+export function costWarnings(
+  findings: readonly CostFinding[],
+  unreasoned: readonly number[],
+  listRel: string,
+  suite: readonly string[] = [],
+  processes: readonly ProcessFinding[] = [],
+): { shown: string[]; all: string[] } {
   const over = findings.filter((f) => f.kind === "over").length;
   const slow = findings.filter((f) => f.kind === "test").length;
   const head = [
     ...suite,
     ...(over ? [`warning: test cost: ${over} test file(s) over the ${TEST_FILE_BUDGET} s budget with no row in ${ALLOW_FILE} (${COST_DOC}). ${TO_DO}`] : []),
     ...(slow ? [`warning: test cost: ${slow} test(s) over the ${TEST_BUDGET} s budget whose file has no row in ${ALLOW_FILE} (${COST_DOC}). ${TO_DO}`] : []),
+    ...(processes.length ? [`warning: test cost: ${processes.length} test file(s) started more processes than their rows in ${PROCESS_FILE} allow (${COST_DOC}). ${TO_DO_PROCESSES}`] : []),
   ];
   const rows = unreasoned.map((n) => `warning: test cost: ${ALLOW_FILE} line ${n} gives no reason: say what the file covers that a cheaper test could not`);
-  const lines = findings.map(findingLine);
+  const lines = [...findings.map(findingLine), ...processes.map((f) => `warning: test cost: ${f.path} ${processMessage(f)}`)];
   const all = [...head, ...lines, ...rows];
   if (lines.length <= SHOWN) return { shown: all, all };
   return { shown: [...head, ...lines.slice(0, SHOWN), `warning: test cost: … ${lines.length - SHOWN} more in ${listRel}`, ...rows], all };
@@ -159,7 +170,10 @@ export function shownWarnings(warnings: readonly string[], pass: boolean, listRe
   return [...warnings.filter((l) => !isCost(l)), `warning: test cost: ${cost.length} line(s) left out while verify fails: ${listRel}`];
 }
 
-/** The findings and suite line of the last full run in checkout `root`, whose times are in `logsDir`, each likely new file finding confirmed with `aloneSeconds`; null when no full run left times there. */
+/**
+ * The findings, suite line and process findings of the last full run in checkout `root`, whose times and process counts
+ * are in `logsDir`, each likely new file finding confirmed with `aloneSeconds`; null when no full run left times there.
+ */
 function lastRunCost(root: string, logsDir: string, aloneSeconds: (path: string) => number | undefined) {
   const run = readRunTimes(logsDir);
   if (!run.logs) return null;
@@ -168,7 +182,8 @@ function lastRunCost(root: string, logsDir: string, aloneSeconds: (path: string)
   const times = read(TIMES_FILE);
   const { allow, unreasoned } = parseAllow(read(ALLOW_FILE));
   const findings = confirmAlone(costFindings(run.files, run.tests, parseTimes(times), allow), aloneSeconds);
-  return { findings, unreasoned, total: suiteSeconds(run.files), record: parseSuiteRecord(times) };
+  const processes = processFindings(readRunProcesses(logsDir).files, parseProcessRecord(read(PROCESS_FILE)));
+  return { findings, unreasoned, total: suiteSeconds(run.files), record: parseSuiteRecord(times), processes };
 }
 
 /** The warning lines for the last full run, as {@link lastRunCost} reads it: none when no run left times. Printed by `npm test -- --budgets`. */
@@ -180,7 +195,7 @@ export function testCostReport(
 ): { shown: string[]; all: string[] } {
   const cost = lastRunCost(root, logsDir, aloneSeconds);
   if (!cost) return { shown: [], all: [] };
-  return costWarnings(cost.findings, cost.unreasoned, listRel, suiteWarning(cost.total, cost.record));
+  return costWarnings(cost.findings, cost.unreasoned, listRel, suiteWarning(cost.total, cost.record), cost.processes);
 }
 
 /** A hygiene finding of the test cost check: where it is and what it says. */
@@ -188,7 +203,7 @@ export type CostHygiene = { file: string; line: number; message: string };
 
 /**
  * The last full run's cost as hygiene findings: each file, test and stale row of {@link costFindings}, a suite over its
- * record, and each allow row with no reason. Null when no full run left times in `logsDir`.
+ * record, each allow row with no reason, and each file over its process row. Null when no full run left times in `logsDir`.
  */
 export function costHygiene(root: string, logsDir: string, aloneSeconds: (path: string) => number | undefined): CostHygiene[] | null {
   const cost = lastRunCost(root, logsDir, aloneSeconds);
@@ -205,7 +220,8 @@ export function costHygiene(root: string, logsDir: string, aloneSeconds: (path: 
     ? [{ file: TIMES_FILE, line: 1, message: `the full run's tests took ${Math.round(cost.total)} s, more than ${Math.round(SUITE_SLACK * 100)}% over the suite record of ${cost.record} s` }]
     : [];
   const rows = cost.unreasoned.map((line) => ({ file: ALLOW_FILE, line, message: "an allow row with no reason: say what the file covers that a cheaper test could not" }));
-  return [...suite, ...cost.findings.map(one), ...rows];
+  const processes = cost.processes.map((f) => ({ file: f.path, line: 1, message: processMessage(f) }));
+  return [...suite, ...cost.findings.map(one), ...rows, ...processes];
 }
 
 /**

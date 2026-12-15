@@ -114,6 +114,7 @@
     "unit-worktree": "tsx scripts/unit-worktree.ts",
     "test-doc-reads": "tsx scripts/test-doc-reads.ts",
     "build-job-reads": "tsx scripts/build-job-reads.ts",
+    "test-processes": "tsx scripts/test-processes.ts",
     "test-times": "tsx scripts/test-times.ts"
   },
   "engines": {
