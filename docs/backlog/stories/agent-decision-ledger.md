@@ -26,3 +26,15 @@ It shares only procedure pages with `decision-records`, so it may run before or 
 - The pages the ledger half of `decisions.md#pages` names say so, no page or agent file under `.claude/agents/` still tells anyone to write a *Decided by agent* entry, and `npm run page-refs` shows no link left to the removed `#agent-decisions` content that now says something else.
 - `npm run -s lint:meta-docs` passes.
 - `npm run verify -- --since origin/main` passes.
+
+## Open decisions
+
+1. **The `commits` cell after a rebase.** `decisions.md#ledger` has the owner write the decision commit's hash. But the runner rebases the run branch between phases and before its merge, so a hash written during a run no longer names a commit on `main`. Of 12 hashes sampled from the log, the 5 written in runs are not on `main`. For that reason, `conducting.md#settling-a-decision` writes the commit's subject today, never its hash. As designed, a `review --revert` follow-up would name commits that are not there.
+   - (a) Hashes, as the design says; they go stale whenever `main` moves before the story merges.
+   - (b) A new line names its decision commit by subject (`<id>: decide <topic> (agent, <confidence>)`), as the procedure does now. Lines moved from the log keep their hashes, and a stale one is replaced by the commit on `main` with the same subject. `review` resolves a subject to its hash in the checkout it runs in, and a `--revert` follow-up names both.
+   - (c) The owner writes the subject, and the runner's done step, after its last rebase, rewrites each of the story's lines to hashes in the done commit.
+
+   **Class:** blocking, Process.
+   **Recommendation (high):** (b). It survives every rebase with no new runner step, the `topic` cell already holds the subject's words, and the reviewer still gets a hash. (c) puts hashes in the file but adds a runner step that rewrites lines a union merge may have copied.
+
+   **User decision (2026-12-15):** (b). It survives every rebase with no new runner step, the `topic` cell already holds the subject's words, and the reviewer still gets a hash. (c) puts hashes in the file but adds a runner step that rewrites lines a union merge may have copied.
