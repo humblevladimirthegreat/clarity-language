@@ -53,7 +53,8 @@ export default [
       },
     },
     rules: {
-      eqeqeq: 'warn',
+      // `x == null` is the code's test for null or undefined.
+      eqeqeq: ['warn', 'always', { null: 'ignore' }],
       'no-fallthrough': 'warn',
       'no-unused-vars': ['warn', { vars: 'all', args: 'none', caughtErrors: 'none', ignoreRestSiblings: true }],
     },
