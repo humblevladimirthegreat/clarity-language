@@ -447,6 +447,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, no Bash call ran to its timeout on an empty variable, and no owner held on after its report
+  - urgent-follow-ups 2026-12-15: not exercised, the probe matched P1's guarded `$f` (call 15) and its heredoc edit scripts; no Bash call ran to a timeout and no gap followed P1's final report (call 69)
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -852,6 +853,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -913,6 +915,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -977,6 +980,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, a session build with no runner transcript
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1036,6 +1040,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1346,6 +1351,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1388,6 +1394,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1429,6 +1436,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -1538,6 +1546,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -1575,6 +1584,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -1676,6 +1686,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: helped, 0 `deny-stdin-read` fires; 4 `diagnose-background` fires in the session (baseline, both full verifies, the landing), each followed by other work and one read of the output when it finished, with no rerun, kill or poll
   - token-report-story-sessions 2026-12-14: helped, 1 `diagnose-background` fire (main call 7, the baseline verify moved to the background); the session made no `ps` call and no poll, went on to worktrees and leaves, and read the result once at call 12; 0 `deny-stdin-read` fires and no heredoc call ran to its timeout (6 worker heredoc calls)
   - story-effort-required 2026-12-14: helped, `diagnose-background` fired 4 times (P1 ×2, P2, P3) on verify runs moved to the background; each owner kept working and collected the result later (P1 call 88 `tail --pid`); no heredoc timeout, 0 `deny-stdin-read` fires
+  - urgent-follow-ups 2026-12-15: helped, 1 `diagnose-background` fire in P1 on the baseline verify moved to the background (call 3); P1 went on mapping and used its result once at call 19, with no poll, rerun or timeout; 0 `deny-stdin-read` fires; none of the 20-odd heredoc calls in P1 and the 4 leaves timed out
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -1754,6 +1765,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-056 The planner gathers its own reads into one call
 
@@ -1834,6 +1846,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: no effect, P3's `verify --since main` failed a meta-docs `restated` key (call 36); after the fix the owner reran the whole `verify --changed` (call 39, about 0.9 min, 13k) and did not use the `lint:meta-docs` rerun line
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-060 follow-ups-prune --stale lists deleted-path and repeated items
 
@@ -1866,6 +1879,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, no follow-ups refill phase; P3 only read the head of `follow-ups.md` to append an item
+  - urgent-follow-ups 2026-12-15: not exercised, P1 read `docs/backlog/follow-ups.md` (call 7) to tag an item, not as a refill owner; no `follow-ups-prune` run
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -1928,6 +1942,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -1976,6 +1991,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: no effect, mean ratio 8.55 over 4 spans in 3 phases against `CLUSTER_FACTOR` 2.5; spans ranged from 2.3 (C4) to 20.7 (C2+C3). C2+C3 is inflated because P1 read its files in the mapping span (1k counted as read)
+  - urgent-follow-ups 2026-12-15: no effect, mean ratio 8.24 over 3 spans in 1 phase (C1 2.4, C3 4.3, C4 18.1 on a 0k read, a leaf's brief and report) against `CLUSTER_FACTOR` 2.5; 2 of 3 spans under half or over twice the mean; P1 split C3 into a writer and three leaves at 66k left, so no cluster ran past the threshold; the raise is already proposed in `tips-from_simplify-joins-grammar-changes.md`
 
 ### OPT-065 Nudge a phase owner's lookup chains into one turn
 
@@ -2005,6 +2021,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, no phase owner; the one `lookup-chain` fire was in the session build, whose calls 18 and 19 after it chained several lookups per command, with no flagged chain in the session after it
   - token-report-story-sessions 2026-12-14: helped, 1 `lookup-chain` fire in the session build at 20:15 (after call 17); the next four turns (calls 18 to 21) each batched 3 or 4 lookups
   - story-effort-required 2026-12-14: no effect, `lookup-chain` fired once in each of the 4 owners; P1 (calls 26 to 28, 41k) and P2 (calls 14 to 20, about 76k) still made one-lookup chains after it
+  - urgent-follow-ups 2026-12-15: helped, 1 `lookup-chain` fire in P1 after call 9; calls 10 to 15 each chained 2 to 4 lookups, and the pack flags no chain in P1 after it
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -2032,6 +2049,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-recorded-git 2026-12-13: not exercised, the token-report tests ran only in per-file checks (C6-report-a, C6-report-b, the owner), and both full verifies took under 2 min
   - lean-tests-shard-load 2026-12-14: not exercised, trigger not met: leaf C3 ran the token-report tests in one scoped `timeout 90` call, and no full verify waited on that shard
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -2080,6 +2098,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-069 move-heading lists the steps to retire an emptied page
 
@@ -2105,6 +2124,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -2153,6 +2173,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, trigger not met: no phase owner, and the session made no one-lookup chain of 3 or more turns after its fire
   - token-report-story-sessions 2026-12-14: promote, the session build's one-lookup chains after its 20:15 `lookup-chain` fire cost about 163k weighted (calls 26 to 29, 76k; calls 48 to 51, 87k), over the 50k trigger; not applied: the trigger names a phase owner and this was a session build, and a second fire per session is outside the *Unattended* envelope (a nudge fires at most once per agent), so it stays deferred for the user
   - story-effort-required 2026-12-14: promote, P2's one-lookup chain after its 03:43 fire cost about 76k weighted (calls 14 to 20), over the 50k trigger; P1 added 41k (calls 26 to 28); not applied: a second fire per session is outside the *Unattended* envelope (a nudge fires at most once per agent), so it stays deferred for the user
+  - urgent-follow-ups 2026-12-15: not exercised, trigger not met: P1 had no one-lookup chain after its fire (0 tokens)
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -2176,6 +2197,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -2199,6 +2221,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -2210,7 +2233,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners whose cluster changes a spelling or form: whether they grep for the old form before sizing, and whether the cluster still grows past its plan or tests holding the old form are found late
 - **Harm:** an owner that splits a small respell into its own cluster and phase for no saving, or spends many calls grepping before it edits
 - **Probe:** `phase-owner: report /grew (well )?past its (plan|size)|had not mapped|found late/i`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
   - fail-loudly-find-realize 2026-12-12: not exercised, no phase owner and no respelling
@@ -2221,6 +2244,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -2232,7 +2256,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that run a scripted rewrite by pattern: whether it was reverted or rerun because it changed text it should not have, and whether a dry run came first
 - **Harm:** an owner that dry-runs and reads a long changed-line list for a rewrite that anchors already make safe
 - **Probe:** `phase-owner: report /revert\w* .{0,40}(script|respell)|respell script|ran it again stricter/i`
-- **Status:** deferred: a later retro finds another scripted rewrite that was reverted or rerun because it changed text it should not have
+- **Status:** dormant (was deferred: a later retro finds another scripted rewrite that was reverted or rerun because it changed text it should not have)
 - **Runs:**
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
   - fail-loudly-find-realize 2026-12-12: not exercised, no phase owner; no scripted rewrite was reverted or rerun
@@ -2243,6 +2267,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -2285,6 +2310,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-078 grammar-markdown warning names the per-page checks
 
@@ -2306,6 +2332,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, no page under `docs/grammar/` was edited; the probe matched only a doc comment naming `lint:ageben`
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-079 lint-fallbacks warning says which keys are drops
 
@@ -2339,6 +2366,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -2358,6 +2386,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -2377,6 +2406,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: helped, the session's first `test-times` run that found no times (call 54) was followed at once by a `--dir` rerun (call 56), with no `find` or copy after it; the `find /` at call 44 came before any `test-times` run
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -2396,6 +2426,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -2413,6 +2444,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -2430,6 +2462,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, trigger not met: one worker leaf (C3), never more than one at once
   - token-report-story-sessions 2026-12-14: not exercised, trigger not met: two workers (C2, C3), never three at once
   - story-effort-required 2026-12-14: not exercised, each phase ran at most one worker at a time
+  - urgent-follow-ups 2026-12-15: promote, P1 started C3a, C3b and C3c in one turn (calls 54 to 56) while C4 still ran; all three ran scoped `npm test` and `verify --changed` at once (13:20 to 13:22, 2.2 to 2.6 min each), and no brief named them short checks run together on purpose; `12cadc8e8` is in the branch
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -2447,6 +2480,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -2463,6 +2497,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -2479,6 +2514,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -2495,6 +2531,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -2510,6 +2547,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -2521,10 +2559,11 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** owners and sessions that hand a leaf a chain of files to change: whether the brief lists every file on those paths, or the owner changes a fenced one first, and whether the leaf still reports work blocked behind a file its brief kept out
 - **Harm:** a leaf that edits files another cluster or leaf owns and conflicts at the merge, or an owner that grows its own context doing cuts before each leaf
 - **Probe:** `agent worker`
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - token-report-story-sessions 2026-12-14: no effect, C2's brief kept out `token-report-retro.test.ts`, which its step 2 broke and which its own checks ran, and told it to "touch no other file"; the leaf reported it and the owner fixed it (call 61, about 30k)
   - story-effort-required 2026-12-14: helped, the C6 brief named both `backlog-refine.ts` and its git scene, the leaf edited both, and neither leaf (C1, C6) reported work blocked behind a file its brief kept out
+  - urgent-follow-ups 2026-12-15: helped, each brief named the leaf's code, test and git-scene files (C3b's 8); no leaf reported work blocked behind a file its brief kept out, and the merge of the 4 leaves had no conflict
 
 ### OPT-092 verify --changed fails on a clean tree
 
@@ -2540,6 +2579,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - token-report-story-sessions 2026-12-14: not exercised, all 7 `verify --changed` runs (2 in the session, 5 in leaves) had uncommitted work
   - story-effort-required 2026-12-14: not exercised, every `verify --changed` (P1 calls 73 and 93, P2 call 62, P3 call 39, the C6 leaf) ran on a dirty tree
+  - urgent-follow-ups 2026-12-15: not exercised, every `verify --changed` (P1 calls 41 and 47; C3a 45, C3b 48, C3c 15 and 19, C4 27) ran on uncommitted work
 
 ### OPT-093 Main's full-runs line wins over a worktree's stale copy
 
@@ -2554,3 +2594,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds token-report --story or the triage reading a run worktree's copy of a line the main checkout corrected
 - **Runs:**
   - story-effort-required 2026-12-14: not exercised, no `full-runs.jsonl` line was corrected in the main checkout during the run
+  - urgent-follow-ups 2026-12-15: not exercised, probe matched nothing
