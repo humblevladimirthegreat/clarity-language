@@ -154,7 +154,7 @@ describe("underWayNow", () => {
     );
     const pick = slots[1]!;
     assert.ok(pick.kind === "story");
-    assert.deepEqual(pick.result!.passedOver.find((i) => i.name === "r")?.stories[0]?.blocks, ["a refill"]);
+    assert.deepEqual(pick.result!.passedOver.find((i) => i.name === "r")?.stories[0]?.blocks, [{ kind: "waiting", text: "a refill" }]);
   });
 
   it("queueAhead: ends the list at a refill story", () => {

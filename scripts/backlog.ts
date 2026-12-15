@@ -845,7 +845,7 @@ function showLines(backlog: Backlog, id: string): string[] {
   if (s.from) out.push(`  from     ${s.from}`);
   if (s.defer_until) out.push(`  deferred until ${s.defer_until}`);
   out.push(`  areas    ${areasText(backlog, s)}${!s.global && !s.areas && declaredAreas(backlog, s) ? ` (epic ${s.epic})` : ""}`);
-  out.push(r.ready ? "  ready" : `  blocked  ${r.blocks.join("; ")}`);
+  out.push(r.ready ? "  ready" : `  blocked  ${r.blocks.map((b) => b.text).join("; ")}`);
   const unblocked = unblocks(backlog, s.id);
   if (unblocked.length) out.push(`  unblocks ${unblocked.join(", ")}`);
   const store = storeFor(backlog.root);

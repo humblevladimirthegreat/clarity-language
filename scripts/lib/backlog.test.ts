@@ -23,6 +23,7 @@ import {
   unblocks,
   validate,
 } from "./backlog.ts";
+import type { Block, BlockKind } from "./block-kinds.ts";
 import { type StoryFile, storyFileText } from "./backlog-files.ts";
 import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
 import type { Park } from "./backlog-schemas.ts";
@@ -55,10 +56,17 @@ function fromText(id: string, text: string): Story {
   return { ...front, id, body } as Story;
 }
 
-const blocksOf = (b: Backlog, id: string): string[] => {
+/** Story `id`'s blocks, each with its kind and, for an `after` block, the story it names. */
+const kindedOf = (b: Backlog, id: string): Block[] => {
   const r = readiness(b, b.stories.find((s) => s.id === id)!);
   return r.ready ? [] : r.blocks;
 };
+
+/** Story `id`'s block texts, as `next --explain` prints them. */
+const blocksOf = (b: Backlog, id: string): string[] => kindedOf(b, id).map((block) => block.text);
+
+/** Story `id`'s block kinds. */
+const kindsOf = (b: Backlog, id: string): BlockKind[] => kindedOf(b, id).map((block) => block.kind);
 
 function cleanup(): void {
   if (root) {
@@ -184,6 +192,13 @@ describe("backlog: readiness", () => {
     assert.deepEqual(blocksOf(b, "l"), []);
   });
 
+  it("gives the reason `exclude` holds a story back the kind `waiting`", () => {
+    const b = checkout([story("a"), lone("l")]);
+    const result = next(b, { git: noGit, exclude: (s) => (s.id === "a" ? "held by another slot" : null) });
+    assert.equal(result.story?.id, "l");
+    assert.deepEqual(result.passedOver.flatMap((i) => i.stories.map((s) => s.blocks)), [[{ kind: "waiting", text: "held by another slot" }]]);
+  });
+
   it("names each block of a story, an open decision under a **User decision** line or none, and a missing top-level Definition of Done bullet", () => {
     const decided = "**Design authority:** *none*.\n\n## Definition of Done\n\n- Decided.\n\n## Open decisions\n\n1. **First?** (part 1)\n   - **(a)** this.\n\n   **User decision (2026-12-06):** (a).\n\n   **Recommendation (medium):** (a).\n\n2. **Second?**\n   **User decision (2026-12-06):** (b).\n";
     const half = decided.replace("   **User decision (2026-12-06):** (b).\n", "   **Recommendation (high):** (b).\n");
@@ -239,6 +254,21 @@ describe("backlog: readiness", () => {
     assert.deepEqual(blocksOf(b, "decided"), []);
     assert.deepEqual(blocksOf(b, "half"), ["user decision open"]);
     for (const id of ["inline", "h3", "empty", "fenced"]) assert.deepEqual(blocksOf(b, id), [NO_DONE], id);
+    const kinds: [string, BlockKind[]][] = [
+      ["planned", ["status"]],
+      ["nop", ["priority"]],
+      ["after", ["waiting", "broken"]],
+      ["later", ["deferred"]],
+      ["refining", ["incomplete"]],
+      ["nopri", ["priority"]],
+      ["waits", ["waiting"]],
+      ["missing", ["broken"]],
+      ["nostatus", ["broken"]],
+      ["noauth", ["incomplete", "incomplete"]],
+      ["decision", ["decision"]],
+    ];
+    for (const [id, want] of kinds) assert.deepEqual(kindsOf(b, id), want, id);
+    assert.deepEqual(kindedOf(b, "after").map((block) => block.on), ["planned", "gone"]);
     cleanup();
     const n = next(checkout([story("listed"), story("inline", { priority: 0.5, body: "The part.\n\n**Definition of Done:** the part holds.\n" })]), { git: noGit });
     assert.equal(n.story?.id, "listed");
@@ -274,6 +304,7 @@ describe("backlog: readiness", () => {
     });
     assert.deepEqual(parked.epics.get(epicFile("e.md"))?.status, "READY");
     assert.deepEqual(blocksOf(parked, "a"), ["epic e.md parked: 2 open decisions"]);
+    assert.deepEqual(kindsOf(parked, "a"), ["decision"]);
     assert.deepEqual(blocksOf(parked, "b"), ["epic e.md parked: 2 open decisions"]);
     assert.deepEqual(blocksOf(parked, "c"), []);
     assert.deepEqual(blocksOf(parked, "l"), []);
@@ -292,6 +323,7 @@ describe("backlog: readiness", () => {
       records.stories["q"]!.life = { ...records.stories["q"]!.life, park: { ...PARK, decisions: PARK.decisions.map((d) => ({ ...d, answer })), lifted: SEED_AT } } as StoryRecord["life"];
     });
     assert.deepEqual(blocksOf(sparked, "p"), ["parked: 1 open decisions"]);
+    assert.deepEqual(kindsOf(sparked, "p"), ["decision"]);
     assert.deepEqual(blocksOf(sparked, "l"), ["parked: 2 open decisions"]);
     assert.deepEqual(blocksOf(sparked, "q"), []);
   });

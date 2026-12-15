@@ -144,8 +144,8 @@ export function launchBlock(root: Checkout, backlog: Backlog, id: string, opts: 
   // The watcher's copy puts the branch's status in the store, so `--again` on a story in the cloud passes over it; a
   // story that carries on from its local branch has its status from the run it carries on.
   const passStatus = (cloud !== null && again) || (!ready.ready && carriesOn(root, story, git));
-  const blocks = ready.ready ? [] : ready.blocks.filter((b) => !(passStatus && b.startsWith("status ")));
-  if (blocks.length) return { refuse: blocks.join("; ") };
+  const blocks = ready.ready ? [] : ready.blocks.filter((b) => !(passStatus && b.kind === "status"));
+  if (blocks.length) return { refuse: blocks.map((b) => b.text).join("; ") };
   if (lockOf(root).includes(id)) return { refuse: `${id} is under way in the runner` };
   const blockers = slotBlockers(backlog, story, underWayBeside(root, backlog, story));
   return blockers === null ? null : { hold: blockers };
