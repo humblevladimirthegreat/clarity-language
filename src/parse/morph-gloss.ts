@@ -467,6 +467,69 @@ function isFillAsk(word: LexWord, asks: AskRecord[]): boolean {
   );
 }
 
+/** Whether a word glosses as a resume: an **-r** or a role pointer, but no holder, lateral, sake, ability or join marker. */
+function isResumeWord(word: LexWord): boolean {
+  const family = word.family;
+  return (
+    (word.ending === "r" || (family.kind === "x" && family.xFamily === "pointer")) &&
+    // A holder or lateral keeps its host or direction; its anchor glosses inside xPieces.
+    !(family.kind === "x" && (family.xFamily === "holder" || family.xFamily === "lateral")) &&
+    word.reading !== "sake" &&
+    word.reading !== "ability" &&
+    family.kind !== "joinMarker"
+  );
+}
+
+/** A resume with an antecedent: its stem gloss behind the arrow, a role compound keeping its reach and part. */
+function antecedentResumePieces(word: LexWord, antecedentWord: LexWord, tables: ClassifyTables): string[] {
+  const family = word.family;
+  // The antecedent's own stem gloss, never its plural `-x`: the resume adds only its own marking (`v-←sing-x`; glosses.md § Anaphors).
+  const antecedent: LexWord = { ...antecedentWord, plural: false };
+  // A role-compound resume keeps its reach and part, so the doer and undergoer of one event stay apart (glosses.md § Round trip).
+  if (family.kind === "x" && family.xFamily === "role" && !word.overlay) {
+    // After an earlier role compound of the same event, only its stem (`←episode-agent-walk`).
+    const prior = antecedent.family;
+    const stem =
+      prior.kind === "x" && prior.xFamily === "role"
+        ? roleStemPieces(prior.rightRoots ?? [], antecedent.ending, tables, { pos: antecedent.pos }).join("-x-")
+        : senseLabel(antecedent, tables, {});
+    return [`←${roleFront(family.reachVowel, family.part)}-${stem}`];
+  }
+  return [`←${senseLabel(antecedent, tables, {})}${pinMark(word)}`];
+}
+
+/** A resume's gloss: a role pointer, an as-of word, the antecedent's stem, or with none the stem's own sense; undefined when none fits. */
+function resumePieces(word: LexWord, tables: ClassifyTables, ctx: MorphGlossContext): string[] | undefined {
+  const family = word.family;
+  // A role pointer glosses its reach, part, and which event, never the referent (glosses.md § Anaphors).
+  if (family.kind === "x" && family.xFamily === "pointer") {
+    // **-r** is the participant itself and adds no suffix (pronouns.md#role-pointers).
+    const suffix = word.ending === "r" ? "" : labelOf(POINTER_ENDING, word.ending, "pointer ending");
+    return [`←${pointerFront(family.reachVowel, family.part)}.${labelOf(POINTER_VOWEL, family.pointerVowel, "pointer vowel")}${suffix}`];
+  }
+  // A resumed as-of word (`henar`, as-of.md#as-of: `-r` resumes that ledger, with no `/b/`) glosses its own word, ledger
+  // or bookmark, with the arrow (`h-←as-of.ledger`), never the snapshot it takes; a hosted `henam` is not a resume.
+  if (family.kind === "content" && isAsOfOverlay(word)) return [`←${word.overlay!.gloss}`];
+  if (ctx.antecedent) return antecedentResumePieces(word, ctx.antecedent, tables);
+  // No antecedent: a role compound keeps its arrow as a plain noun does, so the inverse spells **-r**
+  // (`zwuzoguyor` → `z-←episode-agent-construct`; glosses.md § Round trip).
+  if (family.kind === "x" && family.xFamily === "role" && !word.overlay) return [`←${xPieces(word, tables)[0]}`];
+  if (family.kind === "content") {
+    const house = family.roots.map((root) => houseCast()[root]).find(Boolean);
+    if (house) return [`←${house}`];
+    // No antecedent: the stem's own sense, or the stem itself (glosses.md § Anaphors).
+    // Overlay -r (map resolution, changeability, …) is an ending, not a resume.
+    if (!word.overlay) {
+      const stem = family.roots.join("");
+      // A pinned resume (**-rl** / **-rm**) with no antecedent of that sense glosses the root in the pinned sense (`z-←loyalty`).
+      const body = contentBody(word.resumeSense ? { ...word, ending: word.resumeSense } : word, family.roots, tables);
+      if (body === stem) return [`←${quotePayload(stem)}${pinMark(word)}`];
+      return [`←${body}${pinMark(word)}`];
+    }
+  }
+  return undefined;
+}
+
 /** A word's gloss body as pieces, with no part letter prefix; `senseLabel` joins them with `-x-`, `-th-` or `-` by family. */
 export function sensePieces(
   word: LexWord,
@@ -485,54 +548,9 @@ export function sensePieces(
   if (family.kind === "say") {
     return [[labelOf(REACH_VOWEL, family.reach, "say reach"), labelOf(SAY_PART, family.part, "say part"), labelOf(SAY_ANSWER, family.answer, "say answer"), labelOf(SAY_ENDING, word.ending, "say ending")].join("-")];
   }
-  const resume =
-    (word.ending === "r" || (family.kind === "x" && family.xFamily === "pointer")) &&
-    // A holder or lateral keeps its host or direction; its anchor glosses inside xPieces.
-    !(family.kind === "x" && (family.xFamily === "holder" || family.xFamily === "lateral")) &&
-    word.reading !== "sake" &&
-    word.reading !== "ability" &&
-    family.kind !== "joinMarker";
-  if (resume) {
-    // A role pointer glosses its reach, part, and which event, never the referent (glosses.md § Anaphors).
-    if (family.kind === "x" && family.xFamily === "pointer") {
-      // **-r** is the participant itself and adds no suffix (pronouns.md#role-pointers).
-      const suffix = word.ending === "r" ? "" : labelOf(POINTER_ENDING, word.ending, "pointer ending");
-      return [`←${pointerFront(family.reachVowel, family.part)}.${labelOf(POINTER_VOWEL, family.pointerVowel, "pointer vowel")}${suffix}`];
-    }
-    // A resumed as-of word (`henar`, as-of.md#as-of: `-r` resumes that ledger, with no `/b/`) glosses its own word, ledger
-    // or bookmark, with the arrow (`h-←as-of.ledger`), never the snapshot it takes; a hosted `henam` is not a resume.
-    if (family.kind === "content" && isAsOfOverlay(word)) return [`←${word.overlay!.gloss}`];
-    if (ctx.antecedent) {
-      // The antecedent's own stem gloss, never its plural `-x`: the resume adds only its own marking (`v-←sing-x`; glosses.md § Anaphors).
-      const antecedent: LexWord = { ...ctx.antecedent, plural: false };
-      // A role-compound resume keeps its reach and part, so the doer and undergoer of one event stay apart (glosses.md § Round trip).
-      if (family.kind === "x" && family.xFamily === "role" && !word.overlay) {
-        // After an earlier role compound of the same event, only its stem (`←episode-agent-walk`).
-        const prior = antecedent.family;
-        const stem =
-          prior.kind === "x" && prior.xFamily === "role"
-            ? roleStemPieces(prior.rightRoots ?? [], antecedent.ending, tables, { pos: antecedent.pos }).join("-x-")
-            : senseLabel(antecedent, tables, {});
-        return [`←${roleFront(family.reachVowel, family.part)}-${stem}`];
-      }
-      return [`←${senseLabel(antecedent, tables, {})}${pinMark(word)}`];
-    }
-    // No antecedent: a role compound keeps its arrow as a plain noun does, so the inverse spells **-r**
-    // (`zwuzoguyor` → `z-←episode-agent-construct`; glosses.md § Round trip).
-    if (family.kind === "x" && family.xFamily === "role" && !word.overlay) return [`←${xPieces(word, tables)[0]}`];
-    if (family.kind === "content") {
-      const house = family.roots.map((root) => houseCast()[root]).find(Boolean);
-      if (house) return [`←${house}`];
-      // No antecedent: the stem's own sense, or the stem itself (glosses.md § Anaphors).
-      // Overlay -r (map resolution, changeability, …) is an ending, not a resume.
-      if (!word.overlay) {
-        const stem = family.roots.join("");
-        // A pinned resume (**-rl** / **-rm**) with no antecedent of that sense glosses the root in the pinned sense (`z-←loyalty`).
-        const body = contentBody(word.resumeSense ? { ...word, ending: word.resumeSense } : word, family.roots, tables);
-        if (body === stem) return [`←${quotePayload(stem)}${pinMark(word)}`];
-        return [`←${body}${pinMark(word)}`];
-      }
-    }
+  if (isResumeWord(word)) {
+    const pieces = resumePieces(word, tables, ctx);
+    if (pieces) return pieces;
   }
   switch (family.kind) {
     case "hook":
