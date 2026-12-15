@@ -175,6 +175,7 @@ const WHOLE_SITE = [
   "scripts/lib/link-rewrite.ts",
   "scripts/lib/llms-txt.ts",
   "scripts/lib/page-readers.ts",
+  "scripts/lib/peel-cli.ts",
   "scripts/lib/run-bundled.mjs",
   "scripts/lib/run-queue-slots.ts",
   "scripts/lib/story-areas.ts",

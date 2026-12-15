@@ -51,8 +51,7 @@ function readOptions(argv: string[]): Options {
   return sittingOptions({ ...flags, parent, band, to, title });
 }
 
-function main(): void {
-  const options = readOptions(process.argv.slice(2));
+function main(options: Options): void {
   const paths = peelPaths(options);
   const { parentPath } = paths;
 
@@ -88,4 +87,5 @@ function main(): void {
   writePeel(options, paths, result, nextReadingOrder, [...loadHashRows(grammarDir), ...result.hashRedirects]);
 }
 
-runPeel(main);
+const options = readOptions(process.argv.slice(2));
+runPeel(() => main(options));
