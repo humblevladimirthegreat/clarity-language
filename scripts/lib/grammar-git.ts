@@ -10,10 +10,10 @@ import { git, gitRaw, type GitRun } from "./git-run.ts";
 
 const GRAMMAR = "docs/grammar/";
 
-/** Fails loudly when `rev` does not name a commit. */
-export function checkRev(rev: string, run: GitRun = git): void {
+/** Why `rev` is refused, when it does not name a commit: `not a revision: <rev>`; `null` when it does. */
+export function revRefusal(rev: string, run: GitRun = git): string | null {
   const r = run(REPO_ROOT, "rev-parse", "--verify", "--quiet", `${rev}^{commit}`);
-  if (!r.ok) throw new Error(`not a revision: ${rev}`);
+  return r.ok ? null : `not a revision: ${rev}`;
 }
 
 function isPage(path: string): boolean {

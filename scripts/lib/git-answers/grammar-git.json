@@ -1,0 +1,43 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "6772e70763889f9d",
+  "scenes": {
+    "revisions": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/grammar/beginner/x.md": "# X\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "HEAD^{commit}"
+          ],
+          "ok": true,
+          "out": "46795d1b2584323307c4b8c6aaabe5a88c34c4f1",
+          "tree": "c702e50e73d2f18f"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "BADREV^{commit}"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "c702e50e73d2f18f"
+        }
+      ]
+    }
+  }
+}

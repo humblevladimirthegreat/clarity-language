@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { GRAMMAR_DIR, REPO_ROOT } from "../../src/repo-paths.js";
-import { pageKeyArg, pageKeyFile, pageKeyOf, resolveLinkPage, rewriteTargets } from "./link-rewrite.ts";
+import { applyMaps, pageKeyArg, pageKeyFile, pageKeyOf, resolveLinkPage, rewriteTargets } from "./link-rewrite.ts";
 import { findPageReferences } from "./retarget-id.ts";
 
 describe("cheat-sheet page keys", () => {
@@ -38,5 +38,29 @@ describe("rewriteTargets", () => {
   it("throws on a scan folder or file that is missing, whose links would go stale", () => {
     assert.throws(() => rewriteTargets([], [join(REPO_ROOT, "no-such-folder")]), /link rewrite: cannot scan .*no-such-folder/);
     assert.throws(() => rewriteTargets([join(REPO_ROOT, "NO-SUCH.md")], []), /cannot scan .*NO-SUCH\.md/);
+  });
+});
+
+describe("applyMaps on a page with editor data", () => {
+  it("keeps checkpoint notes and a movedFrom route, and rewrites the body link", () => {
+    const file = join(GRAMMAR_DIR, "beginner", "feelings.md");
+    const page = [
+      "---",
+      "band: beginner",
+      "checkpoint:",
+      "  notes: moved from thanks-and-sorry.md#thanks-sorry",
+      "movedFrom:",
+      "  - from: /thanks-and-sorry.html#thanks-sorry",
+      "---",
+      "",
+      "See [it](/thanks-and-sorry.html#thanks-sorry).",
+    ].join("\n");
+    const map = new Map([["thanks-and-sorry.md#thanks-sorry", "thanks-and-sorry.md#sorry"]]);
+    const { text, changes } = applyMaps(page, file, map);
+    const lines = text.split("\n");
+    assert.equal(lines[3], "  notes: moved from thanks-and-sorry.md#thanks-sorry");
+    assert.equal(lines[5], "  - from: /thanks-and-sorry.html#thanks-sorry");
+    assert.equal(lines[8], "See [it](/thanks-and-sorry.html#sorry).");
+    assert.equal(changes.length, 1);
   });
 });

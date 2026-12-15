@@ -75,6 +75,33 @@ describe("retargetText", () => {
   });
 });
 
+describe("a page's editor data", () => {
+  const PAGE_TEXT = [
+    "---",
+    "band: beginner",
+    "checkpoint:",
+    "  notes: moved from thanks-and-sorry.md#thanks-sorry",
+    "movedFrom:",
+    "  - from: /thanks-and-sorry.html#thanks-sorry",
+    "---",
+    "",
+    "See [it](/thanks-and-sorry.html#thanks-sorry).",
+  ].join("\n");
+
+  it("findReferences skips checkpoint notes and a movedFrom route", () => {
+    assert.deepEqual(findReferences(PAGE_TEXT, OTHER, PAGE, "thanks-sorry").map((r) => r.line), [9]);
+  });
+
+  it("retargetText keeps checkpoint notes and a movedFrom route, and rewrites the body link", () => {
+    const { text, edits } = retargetText(PAGE_TEXT, OTHER, PAGE, "thanks-sorry", () => "sorry");
+    const lines = text.split("\n");
+    assert.equal(lines[3], "  notes: moved from thanks-and-sorry.md#thanks-sorry");
+    assert.equal(lines[5], "  - from: /thanks-and-sorry.html#thanks-sorry");
+    assert.equal(lines[8], "See [it](/thanks-and-sorry.html#sorry).");
+    assert.deepEqual(edits.map((e) => e.line), [9]);
+  });
+});
+
 describe("retargetText to another page", () => {
   const TO = { page: "feelings.md", id: "sorry-feeling" };
 

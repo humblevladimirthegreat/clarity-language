@@ -10,6 +10,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, join, relative } from "node:path";
 
+import { blankEditorData } from "../../src/lint/page-front-matter.ts";
 import { grammarFile, GRAMMAR_DIR, REPO_ROOT } from "../../src/repo-paths.js";
 import { pageKeyOf, resolveLinkPage, rewriteAnchorRefs, rewriteMarkdownLinks } from "./peel-band.ts";
 import { isNoLinkPath, REJECTED_DIR } from "./plan-paths.ts";
@@ -56,7 +57,11 @@ export function rewriteTargets(scanFiles: readonly string[] = SCAN_FILES, scanDi
   return out;
 }
 
-/** `homeMap` (construction homes) applies to code and data files only. */
+/**
+ * `homeMap` (construction homes) applies to code and data files only. In a Markdown file the matches are found
+ * in `blankEditorData(text)`, so editor data (`checkpoint:`, `movedFrom:` routes such as `from: /a.html#x`)
+ * keeps its text: those lines come back from `text` unchanged.
+ */
 export function applyMaps(
   text: string,
   file: string,
@@ -64,6 +69,19 @@ export function applyMaps(
   homeMap: Map<string, string> = new Map(),
 ): { text: string; changes: Change[] } {
   const markdown = file.endsWith(".md");
+  const scanned = markdown ? blankEditorData(text) : text;
+  const result = applyMapsTo(scanned, file, markdown, linkMap, homeMap);
+  if (scanned === text) return result;
+  return { text: restoreBlanked(text, scanned, result.text), changes: result.changes };
+}
+
+function applyMapsTo(
+  text: string,
+  file: string,
+  markdown: boolean,
+  linkMap: Map<string, string>,
+  homeMap: Map<string, string>,
+): { text: string; changes: Change[] } {
   const code = /\.(?:ts|vue|csv|tsv)$/.test(file);
   const map = code ? new Map([...linkMap, ...homeMap]) : linkMap;
   const changes: Change[] = [];
@@ -73,6 +91,18 @@ export function applyMaps(
   const refs = rewriteAnchorRefs(next, map, markdown ? file : undefined);
   changes.push(...refs.changes);
   return { text: refs.text, changes };
+}
+
+/**
+ * `rewritten` (the edit of `blanked`) with each line that `blankEditorData` blanked taken back from `original`.
+ * A rewrite changes no line breaks, so line numbers agree; a blanked line holds no match, so it is unedited.
+ */
+function restoreBlanked(original: string, blanked: string, rewritten: string): string {
+  const from = original.split("\n");
+  const was = blanked.split("\n");
+  const out = rewritten.split("\n");
+  if (from.length !== out.length) throw new Error("link rewrite: a rewrite changed the line count");
+  return out.map((line, i) => (was[i] === from[i] ? line : from[i]!)).join("\n");
 }
 
 /** Rewrite every target file except `skip`; returns per-file changes. Writes only with `write`. */

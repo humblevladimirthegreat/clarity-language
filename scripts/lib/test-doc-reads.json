@@ -1065,6 +1065,15 @@
     ],
     "tracked": true
   },
+  "scripts/lib/grammar-git.test.ts": {
+    "hash": "da503316c8a9",
+    "reads": [
+      "package.json",
+      "scripts/lib/git-answers/grammar-git.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/handoff-check.test.ts": {
     "hash": "a7ae1583be1e",
     "reads": [
@@ -1129,7 +1138,7 @@
     "tracked": true
   },
   "scripts/lib/link-rewrite.test.ts": {
-    "hash": "c30fe4e9a275",
+    "hash": "532c926c7e64",
     "reads": [
       "AGENTS.md",
       "docs/meta/procedures/",
@@ -1565,7 +1574,7 @@
     "tracked": true
   },
   "scripts/lib/retarget-id.test.ts": {
-    "hash": "6c11e92d4cd8",
+    "hash": "396afc6bc593",
     "reads": [
       "package.json",
       "tsconfig.json"
