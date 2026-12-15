@@ -147,7 +147,7 @@ Moving a word doesn't stress it either. Keep the default order anyway, because l
 ### Adjectives (`/ɡ/`) {#adjectives-ɡ}
 <!-- Agent summary: adjective (property of a noun) = `/ɡ/`, right after the noun it describes; several may stack after one noun. Position picks the noun: `zodozel gonumul dogozel vayebel.` = an angry dog sees a cat; `zodozel dogozel gonumul vayebel.` = a dog sees an angry cat. Event root in `/ɡ/` → the noun is in the middle of the event (`gowurol` on a dog = a walking dog). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #adjectives-ɡ | rows 9fcf658f658c | prose 1fe4379029d8 | first stamp by agent 2026-12-12
+stamp: #adjectives-ɡ | rows 9fcf658f658c | prose 1fe4379029d8 | confirmed by agent 2026-12-15, prose unchanged
 rows: 1 (src/grammar/joins/lists.ts)
 row sentence.sharedAfterJoin.gPackage | placement | allowed
   template: [list] shared:g
@@ -158,7 +158,7 @@ row sentence.sharedAfterJoin.gPackage | placement | allowed
   accept: zodozel zogozel zal gamahum vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #adjectives-ɡ | rows 4b9e7ff65c92 | prose 1fe4379029d8 | first stamp by agent 2026-12-12
+stamp: #adjectives-ɡ | rows fc8941e766ee | prose 1fe4379029d8 | confirmed by agent 2026-12-15, prose unchanged
 rows: 4 (src/grammar/clause/modifiers.ts)
 row sentence.npPackage.gPackage | placement | allowed
   template: [clause] noun:z|d|b adjectives:g+
