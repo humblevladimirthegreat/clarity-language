@@ -38,3 +38,13 @@ It shares only procedure pages with `decision-records`, so it may run before or 
    **Recommendation (high):** (b). It survives every rebase with no new runner step, the `topic` cell already holds the subject's words, and the reviewer still gets a hash. (c) puts hashes in the file but adds a runner step that rewrites lines a union merge may have copied.
 
    **User decision (2026-12-15):** (b). It survives every rebase with no new runner step, the `topic` cell already holds the subject's words, and the reviewer still gets a hash. (c) puts hashes in the file but adds a runner step that rewrites lines a union merge may have copied.
+
+2. **Lines from plans that had no story.** The test checks that `story` names a story in either folder, but three sources of entries had none: the log's section `epic executable-grammar-tables.md` (one entry, from a plan written before stories existed), and the **Status:** lines of the ideas `numeric-prefix-bodies.md` (one entry) and `vocab-flashcards.md` (a list). The log is being deleted, so its entry has to move somewhere.
+   - (a) The check takes a story in either folder, or a name in a closed list in code of plans from before stories (`executable-grammar-tables`, `numeric-prefix-bodies`, `vocab-flashcards`); all three sources move.
+   - (b) The same list with `executable-grammar-tables` alone; the ideas' entries stay on their Status lines, since the design moves those of an epic or a handoff, not an idea.
+   - (c) No list: such a line takes `story` `-` with its epic named, and the check accepts `-`.
+
+   **Class:** blocking, Weaker checks.
+   **Recommendation (medium):** (a). The Definition of Done moves every entry on a live Status line, and an idea's Status line is live. The list is closed, so no new line can use it: no plan is built without a story now.
+
+   **User decision (2026-12-15):** (d), new: drop the check that `story` names a story file, and check only that it is a well-formed story id (lowercase kebab-case). Every entry moves, the two ideas' included, under its plan's own name (`executable-grammar-tables`, `numeric-prefix-bodies`, `vocab-flashcards`), with no list of old names in code. No command reads `story` for more than grouping and the id, so a name with no file breaks nothing, and an existence check would fail on a legitimate move: a story cut back to `ideas/` or rejected leaves both story folders while its ledger lines stay. The Definition of Done item "`story` names a story in either folder" reads "`story` is a well-formed story id".
