@@ -7,7 +7,6 @@
  * its `values.gloss`.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { EXTRA_NOUN } from "../parse/morph-gloss-tables.js";
 import type { MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import type { Ending } from "./words.js";
@@ -64,8 +63,39 @@ export const IN_CLAUSE: Record<string, string> = {
   un: "except.named",
 };
 
-/** Each extra-noun hook's label, the parser's table; `built.ts` reuses it for hook prefixes. */
-export { EXTRA_NOUN };
+/** Each extra-noun hook's label (extra-noun-hooks.md), by its series and ending; `built.ts` reuses it for hook prefixes. */
+export const EXTRA_NOUN: Record<string, string> = {
+  al: "in",
+  am: "amid",
+  an: "in.named",
+  el: "at",
+  em: "near",
+  en: "at.named",
+  ul: "from",
+  um: "away-from",
+  un: "from.named",
+  ol: "for",
+  om: "used-by",
+  on: "for.named",
+  ael: "on",
+  aem: "over",
+  aen: "on.named",
+  oel: "toward",
+  oem: "in-the-direction-of",
+  oen: "toward.named",
+  ual: "out-of",
+  uam: "out-from-among",
+  uan: "out-of.named",
+  uel: "through",
+  uem: "by-way-of",
+  uen: "through.named",
+  aol: "using",
+  aom: "by",
+  aon: "using.named",
+  uol: "against",
+  uom: "contrary-to",
+  uon: "against.named",
+};
 
 /** What writes a detail's parts: a hosted phrase under its role letter, a hook's degree word, a landmark's ending. */
 export type DetailWriters = {
