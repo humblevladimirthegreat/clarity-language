@@ -99,8 +99,8 @@ export const BUILD_JOBS: readonly BuildJob[] = [
   { label: "lint anchors", ...tsx("scripts/lint-anchors.ts"), cache: cached("scripts/lint-anchors.ts") },
   // It runs git, for the branches and files its rules compare against.
   { label: "lint meta docs", ...tsx("scripts/lint-meta-docs.ts"), cache: cached("scripts/lint-meta-docs.ts", { always: "it reads git" }) },
-  // One TypeScript program for both type-checker lints (scripts/lint-typed.ts); each reports under its own label.
-  { label: "lint typed", ...tsx("scripts/lint-typed.ts"), parts: ["lint fallbacks", "lint unused results"], cache: cached("scripts/lint-typed.ts") },
+  // One TypeScript program for the three type-checker lints (scripts/lint-typed.ts); each reports under its own label.
+  { label: "lint typed", ...tsx("scripts/lint-typed.ts"), parts: ["lint fallbacks", "lint unused results", "lint load order"], cache: cached("scripts/lint-typed.ts") },
   { label: "lint test hooks", ...tsx("scripts/lint-test-hooks.ts"), cache: cached("scripts/lint-test-hooks.ts") },
   { label: "lint test children", ...tsx("scripts/lint-test-children.ts"), cache: cached("scripts/lint-test-children.ts") },
   { label: "lint test git", ...tsx("scripts/lint-test-git.ts"), cache: cached("scripts/lint-test-git.ts") },
