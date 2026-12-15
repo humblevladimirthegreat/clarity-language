@@ -5,7 +5,7 @@ checkpoint:
   status: exists
   setting: a kitchen
   introduces: >-
-    Whole-stem **-r**; role pointers (`zwuzer`, `dwuder`, `dwuzor`, `zwuzar`); specials **`uwe` / `awa` / `aya`**
+    Whole-stem **-r**, also for *who / that / which* (a sentence, then **-r**); role pointers (`zwuzer`, `dwuder`, `dwuzor`, `zwuzar`); specials **`uwe` / `awa` / `aya`**
     (when the *role* is the point); inclusive *we* **`aya`**
   notes: >-
     Do **not** test associative **-x** here (plurality Beginner). Default people still house names; specials only when
@@ -42,9 +42,9 @@ A pronoun stands in for a noun. English *he*, *she*, *it*, and *they* point back
 
 ### Resume with **-r** {#resume-r}
 <a id="resume-r-beginner"></a>
-<!-- Agent summary: resume = role letter (role in the new sentence) + antecedent's whole stem + `-r`; means the most recent word with that stem (`zazozon vowurol. zazozor vehohel.`); `-r` = the content is not in this word, it was said earlier. Common noun: `-l` again = a new one (`zodozel vowurol. zodozel vehohel.` = a second dog), `-r` = the same one, English *the* (`zodozel vowurol. zodozer vehohel.`); no separate article. Role letter may differ from the antecedent's (`dodozel`, then `zodozer`). *The dog that walked* → say it as its own sentence, then resume; no *who / that / which* clause. Two-root word resumes with its whole stem: `debahehar` the bedroom; `debaher` = the bed, never a bedroom. No earlier match → the one you both know (`zodozer vowurol.`; a name too, even one the lexicon doesn't list), so `-r` can open a conversation. Reaches back across topic changes to the last goodbye (`word-endings.md#greeting`), never past it; quoted words neither reach out nor are reached. One line: key = the stem, selector = the latest word with it, window = the conversation since the last goodbye, fallback = the one you both know. Cue: `r` ≈ resume. -->
+<!-- Agent summary: resume = role letter (role in the new sentence) + antecedent's whole stem + `-r`; means the most recent word with that stem (`zazozon vowurol. zazozor vehohel.`); `-r` = the content is not in this word, it was said earlier. Common noun: `-l` again = a new one (`zodozel vowurol. zodozel vehohel.` = a second dog), `-r` = the same one, English *the* (`zodozel vowurol. zodozer vehohel.`); no separate article. Role letter may differ from the antecedent's (`dodozel`, then `zodozer`). *The guard who sits* (which one, by a clause) → the clause as its own sentence, then resume the noun with `-r` in its role there (`zagayul vehohel. zazozon vezuyol bagayur.` = Azozon talks to the guard who sits); `-l` again = a second guard, so the pair says nothing about which one; no *who / that / which* word. Two-root word resumes with its whole stem: `debahehar` the bedroom; `debaher` = the bed, never a bedroom. No earlier match → the one you both know (`zodozer vowurol.`; a name too, even one the lexicon doesn't list), so `-r` can open a conversation. Reaches back across topic changes to the last goodbye (`word-endings.md#greeting`), never past it; quoted words neither reach out nor are reached. One line: key = the stem, selector = the latest word with it, window = the conversation since the last goodbye, fallback = the one you both know. Cue: `r` ≈ resume. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #resume-r | rows 6eb1f8778d87 | prose c8b2762ee3c9 | first stamp by agent 2026-12-12
+stamp: #resume-r | rows 6eb1f8778d87 | prose 1d2278ca0adb | confirmed by agent 2026-12-15, prose changed
 rows: 5 (src/grammar/pronouns/resume.ts)
 row word.ending.r | word | allowed
   slot: -r
@@ -79,7 +79,7 @@ row resolve.role.bound | reach | allowed
   accept: zazozon vehohel. zwuzehoher vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #resume-r | rows 721097d95cfc | prose c8b2762ee3c9 | first stamp by agent 2026-12-12
+stamp: #resume-r | rows 721097d95cfc | prose 1d2278ca0adb | confirmed by agent 2026-12-15, prose changed
 rows: 1 (src/grammar/roles/core.ts)
 row resolve.role.unbound | reach | allowed
   slot: -r
@@ -125,7 +125,17 @@ The role letter is the word's role in the new sentence, so it doesn't have to ma
 >
 > "Azozon sees a dog. The dog runs."
 
-**Compare with:** for English *the dog that walked*, say that the dog walks as its own sentence, then resume the dog with `-r` in whatever role you need. Don't attach a *who / that / which* clause to the noun ([which person or thing](dependents.md#which-noun)).
+This is also how you say which person or thing you mean with a clause, as English does with *who*, *that*, or *which* (*the guard who sits*). Instead of a *who / that / which* word ([which person or thing](dependents.md#which-noun)), say the clause first as a sentence of its own, then pick the guard up with `-r` in whatever role the next sentence needs:
+
+> `zagayul vehohel. zazozon vezuyol bagayur.`
+>
+> z-guard | v-sit . z-Azozon | v-tell | b-←guard
+>
+> "A guard sits. Azozon talks to the guard."
+
+Together they say what English says with *Azozon talks to the guard who sits.* The guard is `zagayul` where it's named and `bagayur` where it's picked up, each with the letter of its role in that sentence.
+
+**Compare with:** `zagayul vehohel. zazozon vezuyol bagayul.` ends the second guard on `-l`, so it's a new one: *A guard sits. Azozon talks to a guard.* The pair doesn't say which guard Azozon talks to.
 
 A word built from two roots resumes with its whole stem too. `debahehar` is *the bedroom*:
 
@@ -726,6 +736,14 @@ z-Azozon | d-cookie | v-see . z-Alazun | d-←episode-patient.same.new | v-find
 `zayan vuguyol.`
 
 z-interlocutors | v-cook
+:::
+
+**7.** *Azozon finds the knife that Alazun sees.*
+
+::: details Show answer
+`zalazun danewul vayebel. zazozon danewur vumewel.`
+
+z-Alazun | d-knife | v-see . z-Azozon | d-←knife | v-find
 :::
 
 #### Ageben → English {#beginner-ageben-to-english}
