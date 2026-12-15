@@ -374,13 +374,14 @@ const MARK_WORDS = { stopAfter: "stop after", forceNext: "force next" } as const
  * Sets (`on` true) or clears the settings' `stopAfter` or `forceNext` (`key`) for story `name` (`{ name, on }`), with
  * one settings command as the writer `ui` (`settings-mark`), as `docs/meta/procedures/queues.md#run-keys` says: a set
  * writes `name`, moving the mark off any other story; a clear writes `null` only while the mark names `name`, which the
- * store checks as it applies it, so a press on a story another press already unmarked changes nothing. Refused for a
- * name with no open story in the backlog, as `--stop after-story <id>` refuses it.
+ * store checks as it applies it, so a press on a story another press already unmarked changes nothing. A set is
+ * refused for a name with no open story in the backlog, as `--stop after-story <id>` refuses it; a clear never is, so
+ * a mark left on a story since done or deleted can still be taken off.
  */
 function storyMark(root: Checkout, key: keyof typeof MARK_WORDS, body: ActionBody<"stop-after" | "force-next">): Answer {
   const { name, on } = body;
   const words = MARK_WORDS[key];
-  if (storyStanding(loadBacklog(root, new Date()), name) !== "open") return replied({ ok: false, message: `run-queue: no open story ${name}` });
+  if (on && storyStanding(loadBacklog(root, new Date()), name) !== "open") return replied({ ok: false, message: `run-queue: no open story ${name}` });
   if (!on && storedSettings(root)?.[key] !== name) return replied({ ok: true, message: `runner-ui: ${words} is not set on ${name}; nothing to clear` });
   const sent = sendSettings(root, { kind: "settings-mark", key, id: name, on }, "ui");
   if (!sent.ok) return replied({ ok: false, message: sent.refusal });

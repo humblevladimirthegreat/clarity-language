@@ -12,7 +12,7 @@ import { REFILL_KIND } from "./backlog-standing.ts";
 import { epicFile } from "./plan-paths.ts";
 import { git, type GitRun } from "./git-run.ts";
 import { h2Sections, sectionPaths } from "./handoff-check.ts";
-import type { Life } from "./run-queue-life.ts";
+import { type Life, parkOf, stopOf } from "./run-queue-life.ts";
 import { type Prioritize, storyStanding, type RunnerSettings } from "./run-queue-settings.ts";
 import type { MarkKey } from "./runner-settings-commands.ts";
 import { startHold } from "./runner-stops.ts";
@@ -455,17 +455,6 @@ export function carried(status: StoryStatus, stop: StoryState["stop"], park?: Pa
 // ── The stops at a start ──
 
 /**
- * Whether a pick takes up a story rather than starting one: one `carried` goes on, and so does one a phase's `BLOCKED`
- * parked, with or without `--resume`, and one parked before planning that `--resume` takes up. Parked here is a park on
- * its record (`park`), lifted or not, since the runner removes it only at the take-up. Any other pick, a refill
- * included, is a start, which a `stopAt` or `stopAfter` holds (`stopHold`).
- */
-export function takenUp(status: StoryStatus, stop: StoryState["stop"], resume: boolean, park?: Park): boolean {
-  const parked = park !== undefined;
-  return carried(status, stop, park) || (parked && (resume || status !== "todo"));
-}
-
-/**
  * Reads `stopAt` and `stopAfter` for the start check (docs/meta/procedures/queues.md#the-settings), at each pick
  * and at each slot's end: the settings again, a `stopAfter` that names no story file in `backlog` cleared (when given),
  * and the marked story recorded once it is under way in a slot (`run.fired`, and the lock through `deps.stopAfter`).
@@ -473,9 +462,13 @@ export function takenUp(status: StoryStatus, stop: StoryState["stop"], resume: b
  */
 export function stopHold(run: QueueRun, backlog: Backlog | null): string | null {
   let limits = run.refreshLimits();
-  if (backlog && limits.stopAfter !== null && storyStanding(backlog, limits.stopAfter) === "missing") {
-    run.deps.log(`run-queue: stop after ${limits.stopAfter} names no story; cleared it`);
-    limits = clearMark(run, "stopAfter", limits.stopAfter);
+  if (backlog && limits.stopAfter !== null && limits.stopAfter !== run.fired) {
+    // A mark on a done story that never fired in this run (it merged elsewhere) would never fire: it goes, as at a launch.
+    const standing = storyStanding(backlog, limits.stopAfter);
+    if (standing !== "open") {
+      run.deps.log(`run-queue: stop after ${limits.stopAfter} ${standing === "done" ? "names a done story" : "names no story"}; cleared it`);
+      limits = clearMark(run, "stopAfter", limits.stopAfter);
+    }
   }
   const { hold, fires } = startHold(limits, { now: run.deps.now(), underWay: run.busy.map((s) => s.id), fired: run.fired });
   if (fires !== null && fires !== run.fired) {
@@ -498,6 +491,21 @@ export function stopsEnd(run: QueueRun, hold: string, next: string): number {
   }
   run.deps.log(`run-queue: ${hold}; ${next} is next`);
   return 0;
+}
+
+/**
+ * Clears a fired `stopAfter` as the run ends with no slot busy, whatever ended it (the stop's own hold, the `stories`
+ * limit, a park, a reload, no story left), so the mark never outlives the story it fired for. A recorded stop of the
+ * marked story leaves the mark, so `--resume` takes it up and the runner stops once it finishes
+ * (docs/meta/procedures/queues.md#stop-keys).
+ */
+export function clearFiredStop(run: QueueRun): void {
+  const { fired } = run;
+  if (fired === null || run.refreshLimits().stopAfter !== fired) return;
+  const { life } = run.get(fired);
+  if (stopOf(life) !== undefined && parkOf(life) === undefined) return;
+  clearMark(run, "stopAfter", fired);
+  run.deps.log(`run-queue: stop after ${fired} is done with; cleared it in the settings`);
 }
 
 /**

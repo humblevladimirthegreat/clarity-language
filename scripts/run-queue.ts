@@ -34,8 +34,9 @@
 // The end line says which: `N stories merged, no story left in the stories limit`, or that the run was stopped on
 // request. The first SIGINT or SIGTERM (`kill -TERM <pid>`) makes this process read `stories` as 0 from then on, without
 // writing the settings. A second signal ends every child process group and exits at once. The settings' `stopAt` (a time)
-// and `stopAfter` (a story) end no slot: from the time, or once the marked story is under way, no new story starts
-// (a story taken up still does), and once no slot is busy the run exits 0, clearing a `stopAfter` that fired. The
+// and `stopAfter` (a story) end no slot: from the time, or once the marked story is under way, no story starts that is
+// not in a slot (one carried on included), and once no slot is busy the run exits, clearing a `stopAfter` that fired
+// unless its story holds a recorded stop. The
 // settings' `forceNext` (a story) is the story the next start takes first once it is ready, cleared once taken up. With the
 // standing key `haltOnPark` on, a park holds new stories the same way, and the run exits 3 once no slot is busy.
 //
@@ -102,7 +103,7 @@ import { launchApplied, type SettingsCommand } from "./lib/runner-settings-comma
 import { pendingReload, reloadLine, sendSettings, type SettingsSent, settingsStatusLines, settingsWriter, storedSettings } from "./lib/runner-settings-store.ts";
 import { forgetStore } from "./lib/backlog-store-for.ts";
 import { nextTimeOfDay } from "./lib/runner-stops.ts";
-import { Mutex, exceptCloudHolders, forceNextOf, forceNextTaken, heldReason, parallelBlock, slotBlock, stopHold, stopsEnd, takenUp, underWayOutside, waitingStories, workersLine } from "./lib/run-queue-slots.ts";
+import { Mutex, exceptCloudHolders, forceNextOf, forceNextTaken, heldReason, parallelBlock, slotBlock, clearFiredStop, stopHold, stopsEnd, underWayOutside, waitingStories, workersLine } from "./lib/run-queue-slots.ts";
 import { cloudHeldBy } from "./lib/run-story-cloud.ts";
 import { elsewhere, elsewhereIds } from "./lib/run-story-claim.ts";
 import { opportunitySummary, statusLines } from "./lib/run-queue-status.ts";
@@ -479,6 +480,7 @@ export class QueueRun {
     for (;;) {
       if (exit === null) exit = await this.fill();
       if (!this.busy.length) {
+        clearFiredStop(this);
         if (spent) this.deps.log(`run-queue: the backlog has used ${this.spentLine()} so far`);
         return exit!;
       }
@@ -572,8 +574,8 @@ export class QueueRun {
   /**
    * Starts stories while a slot is free: the first always, another while fewer than `parallel` (read again here) are
    * busy and `stories`, when set, is above the number busy (a signal reads it as 0), and while the settings ask
-   * for no reload and no merge asked for one. A passed `stopAt` or a fired `stopAfter` holds a start but never a story
-   * taken up (`stopHold`, `takenUp`). Returns null once no more may start now, or the run's exit code when it ends here:
+   * for no reload and no merge asked for one. A passed `stopAt` or a fired `stopAfter` holds every story not in a
+   * slot, one carried on or taken up again included (`stopHold`). Returns null once no more may start now, or the run's exit code when it ends here:
    * with none busy, as a lone runner ends between stories (0 when `stories` reads 0, its end line saying why, as
    * `checkStop`'s does; 0 when a stop holds the start, `stopsEnd`). A stopped story is never picked unless `--resume`
    * clears its stop (`pickNext`, `resumable`).
@@ -621,9 +623,10 @@ export class QueueRun {
       // A story parked mid-run: the run branch takes main in before the phase reruns, and the park is cleared once it has
       // (`carryDecision`), so a refused rebase leaves a stop beside the lifted park.
       const unblocked = lifted && status !== "todo";
-      // A passed `stopAt` or a fired `stopAfter` holds a start; a story taken up goes on whatever holds.
+      // A passed `stopAt` or a fired `stopAfter` holds every story not in a slot, one carried on or taken up again
+      // included: the stories in a slot go on to their merge, and the next launch carries the rest on.
       const hold = stopHold(this, backlog);
-      if (hold !== null && !takenUp(status, stop, this.resume, parkOf(life))) {
+      if (hold !== null) {
         if (!busy) return stopsEnd(this, hold, id);
         this.logHold(hold);
         return null;
@@ -684,8 +687,8 @@ export class QueueRun {
    * `prioritize` and `forceNext` (`forceNextOf`), and `--resume` clearing a stop from before this launch (`resumable`); null when no story is ready.
    * Besides the pick, it keeps each held story that waits ahead of any story taken up after it (`seqOf`), logs each
    * stopped story passed over once, and logs the items `rankedNext` passed over and why `prioritize` took a story ahead of
-   * priority order. The local runner's `pick` (`LocalMode`). The carried and resumed stories are taken up; any other, a refill
-   * story included, is a start, which `fill` holds back while a stop holds (`takenUp`).
+   * priority order. The local runner's `pick` (`LocalMode`). While a stop holds, `fill` holds back every pick, a carried
+   * or resumed story included (`stopHold`).
    */
   pickNext(backlog: Backlog): string | null {
     const busy = this.busy.map((s) => storyOf(this.get(s.id)));

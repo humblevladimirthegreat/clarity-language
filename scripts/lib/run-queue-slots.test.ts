@@ -8,7 +8,7 @@ import type { Park } from "./backlog-schemas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
 import { EPICS_DIR, phaseName, storyId } from "./plan-paths.ts";
-import { blockedBy, type BlockedState, carried, exceptCloudHolders, footprint, generatedBlocksOnly, globMatch, HUB_PATHS, mergeSafePatterns, Mutex, overlapPaths, parallelBlock, rankBlock, rankedNext, slotBlock, slotBlockers, takenUp, touchesHub, underWayOutside, waitingStories, withoutGeneratedBlocks, withoutMergeSafe, workersLine } from "./run-queue-slots.ts";
+import { blockedBy, type BlockedState, carried, exceptCloudHolders, footprint, generatedBlocksOnly, globMatch, HUB_PATHS, mergeSafePatterns, Mutex, overlapPaths, parallelBlock, rankBlock, rankedNext, slotBlock, slotBlockers, touchesHub, underWayOutside, waitingStories, withoutGeneratedBlocks, withoutMergeSafe, workersLine } from "./run-queue-slots.ts";
 import { writeStoryFileOf } from "./run-queue-world.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { MainCheckout } from "./checkouts.ts";
@@ -360,7 +360,7 @@ describe("run-queue-slots", () => {
     assert.deepEqual([...waitingStories(backlog, new Set(), (s) => lifted[s.id] ?? {})], [["two", "one"]], "a lifted park is under way again");
   });
 
-  it("blockedBy, underWayOutside, carried and takenUp: a park on the record is told apart from a stop", () => {
+  it("blockedBy, underWayOutside, and carried: a park on the record is told apart from a stop", () => {
     const stop = { reason: "a failed verify", at: "2026-12-07T00:00:00Z" };
     const open = phasePark(false);
     const lifted = phasePark(true);
@@ -380,11 +380,5 @@ describe("run-queue-slots", () => {
     assert.equal(carried("todo", stop), true);
     assert.equal(carried("todo", undefined, lifted), false);
     assert.equal(carried("running", stop), true, "a stopped story with no park is carried");
-    assert.equal(takenUp("running", undefined, false, lifted), true, "a mid-run park is taken up");
-    assert.equal(takenUp("todo", undefined, false, lifted), false, "a park before planning is a start without --resume");
-    assert.equal(takenUp("todo", undefined, true, lifted), true);
-    assert.equal(takenUp("todo", undefined, false, open), false);
-    assert.equal(takenUp("planned", undefined, false, open), true);
-    assert.equal(takenUp("todo", undefined, true), false, "no park, no stop: a start");
   });
 });

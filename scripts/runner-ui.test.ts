@@ -259,6 +259,10 @@ describe("runner-ui server", () => {
         assert.deepEqual(JSON.parse(got.text), { ok: false, message: `run-queue: no open story ${name}` });
       }
       assert.equal(read()[key], null);
+      // A mark left on a story since done still clears: the page sets it as if open, then the clear goes through.
+      seedSettings(root, { ...read(), [key]: "old" } as RunnerSettings);
+      assert.equal((await mark({ name: "old", on: false })).status, 200, "a clear on a done story is never refused");
+      assert.equal(read()[key], null);
       assert.equal((await mark({ name: "../x", on: true })).status, 400);
       assert.equal((await mark({ name: "one", on: "yes" })).status, 400);
       assert.equal(read()[key], null);
