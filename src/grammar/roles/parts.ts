@@ -173,7 +173,7 @@ export const grammar = {
         { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },
         { anchor: "role-parts.md#content-of-the-event", quote: "A `y` pointer reaches turns, where the other pointers reach events: `dwuyer` is the latest turn, `dwuyar` the one before it, `dwuyor` this very turn, and `dwuyur` whatever was said." },
       ],
-      accept: ["yel zazozon vowurol. zahelan dwuyer vayebel.", "yel zazozon vowurol. zahelan dwuyem vayebel."],
+      accept: ["yel zazozon vowurol. zahelan dwuyer vayebel.", "yel zazozon vowurol. zahelan dwuyem vayebel.", "zazozon vowurol. zahelan dwuyer vayebel."],
       reject: [],
     },
     {

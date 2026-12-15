@@ -39,8 +39,9 @@ export function enforcePointer(bind: AnaphorBind, tables: ClassifyTables): void 
   enforceWordRow("reserved.pointerSharePlural", word, tables, bind);
   enforceWordRow("reserved.pointerNewUnsaid", word, tables, bind);
   enforceBindRow("pointerOwnSlot", bind);
-  if (bind.pointerVowel === "a" && bind.part === "g") throw new ConstructionError("pointerOtherState", word.raw);
-  if (bind.pointerVowel === "a" && bind.part === "w") throw new ConstructionError("pointerOtherExtent", word.raw);
+  // No `a` pointer on `g` or `w`: the rows `pointerOtherState` and `pointerOtherExtent` (roles/parts.ts).
+  enforceWordRow("pointerOtherState", word, tables, bind);
+  enforceWordRow("pointerOtherExtent", word, tables, bind);
   enforceBindRow("pointerUnbound", bind);
   if (word.ending === "l" && bind.antecedent?.family.kind === "content") {
     const special = bind.antecedent.family.roots.some((root) => rolePronounRoots().has(root)) || isGenericPronoun(bind.antecedent);

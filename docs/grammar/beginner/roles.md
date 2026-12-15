@@ -39,7 +39,7 @@ When English would name a person or thing from an event (*a teacher* from *teach
 <a id="agent-place-patient-recipient"></a>
 <!-- Agent summary: role compound = one content word naming a participant from an event stem: person or thing letter (`/z/`, `/d/`, `/b/` = its role in this sentence) + `w` + reach vowel `u` (one act is enough; no earlier event needed, no claim about how often) + part consonant `z` (the doer: sat in `/z/` in the event) + event stem + ordinary word ending. `zwuzeduyol veruvol.` = someone who teaches runs; only the first letter follows the sentence role: `zazozon dwuzeduyol vayebel.` = Azozon sees someone who teaches. Ending: `-l` everyday concrete sense, `-m` abstract (`zwuzuvuvul` someone who fights, `zwuzuvuvum` someone who struggles). The stem names the event, so it takes the root's verb sense (`zwuzayebel` someone who sees, not *an eye*). Two-root dictionary word → the whole word is the stem (`zwuzanalayebel` someone who reads). `w` after the first letter marks a role word, as on the role pointers (`zwuzer`). One part consonant, right after the reach vowel; a role compound is never a piece of another compound. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #role-compounds | rows e680b3098839 | prose 231fd3c07750 | first stamp by agent 2026-12-12
+stamp: #role-compounds | rows 62e910b5ee1f | prose 231fd3c07750 | confirmed by agent 2026-12-15, prose unchanged
 rows: 4 (src/grammar/roles/core.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.role | word | allowed
