@@ -29,7 +29,7 @@ import { compareValues, detailNumber, wordStem, wordValue, type NumberValue } fr
 import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Frames, type LeftOut, type Literal, type MayOver, type Note, type Part, type Subst, type Talk, type TermSource, type TranslateOptions, type Translation, type Why, type Wrap } from "./translate-types.js";
 import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, hingeDenied, holderId, inRange, isEmptyClaim, isOrList, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, plainView, raws, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, valueTerm, type Range } from "./translate-helpers.js";
 import { clauseList, duringOf, duringRules, excepted, linkedListener, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
-import { groundsOf, reportedQuestion, sayData, sayNoLonger, wrapOf, zoneOf } from "./translate-say.js";
+import { alsoSays, groundsOf, reportedQuestion, sayData, sayNoLonger, wrapOf, zoneOf } from "./translate-say.js";
 import { readingPair } from "./translate-pairs.js";
 import { noteFrames, settleNoteSlots, takeNoteSlot } from "./translate-holder.js";
 import { filledHeads, filledRules, viewClashes, viewWrap, type FillValues, type RuleFill } from "./translate-rows.js";
@@ -493,6 +493,8 @@ export class Translator {
       else if (f.key === "overlay:may:th" && !f.holderHost && !out.may) out.may = f;
       else if (f.key === "lexReading:number:th" && !out.likely) out.likely = f;
       else if (f.key === "wordFamily:say" && !out.say) out.say = f;
+      // Rules 6 and 7 (permission-consent.md#say-reach): a further say word is a say on the same act.
+      else if (f.key === "wordFamily:say") (out.says ??= []).push(f);
       // R2-1 rows 5 to 8: *because* and its fault and share endings; row 9: contrary to.
       else if (HINGE_KEYS.has(f.key) && /^because(\.|$)/.test(f.values["gloss"] ?? "") && !out.because) out.because = f;
       // Row 59: *although* (dependents.md#hinges).
@@ -595,6 +597,8 @@ export class Translator {
     if (frames.other) return frames.other.family === "phase" && frames.say ? sayNoLonger(this, reading, frames.other) : this.leave(reading, { construction: frames.other.construction, key: frames.other.key, reason: "noRow" });
     const carriedChannel = carriedChannelOf(reading);
     const dataOver = sayDataOver(reading, frames);
+    // A further say word takes only the plain say wrap (alsoSays), never a say word's data rows.
+    if (dataOver && frames.says) return this.leave(reading, { construction: frames.says[0]!.construction, key: frames.says[0]!.key, reason: "noRow" });
     if (dataOver) return sayData(this, reading, frames, dataOver);
     const clash = frameCombinationWhy(reading, frames);
     if (clash) return this.leave(reading, clash);
@@ -632,7 +636,10 @@ export class Translator {
    */
   heldWrap(reading: Reading, frames: Frames, ctx: Ctx): Wrap | Why | undefined {
     const wrapped = abilityOf(this, reading, frames) ?? wrapOf(this, reading, frames, ctx);
-    if (!wrapped || "reason" in wrapped) return wrapped;
+    if (wrapped && "reason" in wrapped) return wrapped;
+    const also = alsoSays(this, reading, frames, ctx, wrapped);
+    if (also && "reason" in also) return also;
+    if (!wrapped) return wrapped;
     const combination = { construction: "frameCombination", reason: "noRow" };
     // R4b-2: *because* runs inside a holder's own view, never under a say word.
     if (frames.zone || (frames.because && (wrapped.kind !== "view" || wrapped.say))) return combination;
@@ -643,6 +650,7 @@ export class Translator {
     if (frames.may && !frames.holder && !carriedMay && !(frames.say && wrapped.kind === "say")) return combination;
     if (frames.may && wrapped.kind === "view") wrapped.may = true;
     ctx.wrap = wrapped;
+    if (also) ctx.says = also;
     // Everything in a held clause is the holder's (holder.md#what-the-holder-covers): a new noun is its kind, and an
     // adjective on a named thing goes into the view. Under a say word alone neither is asserted.
     // Row 59: a holder right before `thezem` takes only the hinge's expectation, so the clause stays your claim.
@@ -671,6 +679,8 @@ export class Translator {
     let done: true | Why;
     try {
       done = this.body(reading, frames, ctx, r.mayOver);
+      // Rules 6 and 7: each further say word wraps the same claim with its own say term, as a lone say word does.
+      for (const say of ctx.says ?? []) if (done === true) done = this.body(reading, frames, { ...ctx, wrap: say }, r.mayOver);
       if (done === true && during) duringRules(this, during, this.claim(reading.claim, ctx), ctx);
     } finally {
       reading.claim.details = details;

@@ -59,7 +59,7 @@ used(requires, say(W, P, R, a, E, T), say(W, P, R, o, E, T)) :- holds(say(W, P, 
 holds(say(W, P, R, a, E, T, X)) :- holds(say(W, P, R, o, E, T, X)).
 fired(requires, say(W, P, R, a, E, T, X)) :- holds(say(W, P, R, o, E, T, X)).
 used(requires, say(W, P, R, a, E, T, X), say(W, P, R, o, E, T, X)) :- holds(say(W, P, R, o, E, T, X)).
-% A ban denies the matching permission (permission-consent.md#requirement).
+% A ban denies the matching permission (permission-consent.md#permission).
 holds(neg(say(W, P, R, a, E, T))) :- holds(say(W, P, R, u, E, T)).
 fired(bans, neg(say(W, P, R, a, E, T))) :- holds(say(W, P, R, u, E, T)).
 used(bans, neg(say(W, P, R, a, E, T)), say(W, P, R, u, E, T)) :- holds(say(W, P, R, u, E, T)).
@@ -90,13 +90,13 @@ fired(against, against(T, say(W, P, R, u, E, X))) :- holds(T), holds(say(W, P, R
 used(against, against(T, say(W, P, R, u, E, X)), T) :- holds(T), holds(say(W, P, R, u, E, Q, X)), fits(Q, T).
 used(against, against(T, say(W, P, R, u, E, X)), say(W, P, R, u, E, Q, X)) :- holds(T), holds(say(W, P, R, u, E, Q, X)), fits(Q, T).
 % Which say word holds on an act (row 6): withdrawal, then tacit after stated, then the ban, then the rules over a person.
-sayAt(I, W, k(P, R), A, E, T) :- fired(I, say(W, P, R, A, E, T)), on(I).
-sayAt(I, W, k(P, R, X), A, E, T) :- fired(I, say(W, P, R, A, E, T, X)), on(I).
+sayAt(s(I, say(W, P, R, A, E, T)), W, k(P, R), A, E, T) :- fired(I, say(W, P, R, A, E, T)), on(I).
+sayAt(s(I, say(W, P, R, A, E, T, X)), W, k(P, R, X), A, E, T) :- fired(I, say(W, P, R, A, E, T, X)), on(I).
 stops(J, W, k(P, R), A, E, T) :- fired(J, nolonger(say(W, P, R, A, E, T))), on(J).
 stops(J, W, k(P, R, X), A, E, T) :- fired(J, nolonger(say(W, P, R, A, E, T, X))), on(J).
-withdrawn(I, J) :- sayAt(I, W, K, u, E, T), sayAt(J, W, K, B, E, T), later(J, I), B != u, B != e.
-withdrawn(I, J) :- sayAt(I, W, K, A, E, T), sayAt(J, W, K, u, E, T), later(J, I), A != u, A != e.
-withdrawn(I, J) :- sayAt(I, W, K, A, E, T), stops(J, W, K, A, E, T), later(J, I).
+withdrawn(s(I, S), J) :- sayAt(s(I, S), W, K, u, E, T), sayAt(s(J, Q), W, K, B, E, T), later(J, I), B != u, B != e.
+withdrawn(s(I, S), J) :- sayAt(s(I, S), W, K, A, E, T), sayAt(s(J, Q), W, K, u, E, T), later(J, I), A != u, A != e.
+withdrawn(s(I, S), J) :- sayAt(s(I, S), W, K, A, E, T), stops(J, W, K, A, E, T), later(J, I).
 lifted(I) :- withdrawn(I, J).
 live(I, W, A, E) :- sayAt(I, W, K, A, E, T), ask(T), not lifted(I).
 stated(I) :- live(I, W, A, l).

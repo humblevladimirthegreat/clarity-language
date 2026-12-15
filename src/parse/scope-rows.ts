@@ -102,7 +102,7 @@ export function familyProfile(row: FamilyRow, file: GrammarFile): FamilyProfile 
       text: row.textCites.map((t) => ({ anchors: t.cites.map(at), ...(t.with && { with: t.with }), ...(t.except && { except: t.except }) })),
     }),
     ...(row.members && { members: row.members.map((m) => memberProfile(m, file)) }),
-    ...(row.self && { self: true as const }),
+    ...(row.self && { self: row.self === true ? (true as const) : { commutes: at(row.self.commutes) } }),
   };
 }
 

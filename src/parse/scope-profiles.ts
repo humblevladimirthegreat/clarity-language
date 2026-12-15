@@ -107,8 +107,8 @@ export type FamilyProfile = {
   text?: TextAnchor[];
   /** The family's members that a pair row or a reader tells apart. */
   members?: MemberProfile[];
-  /** Two frames of the family have a row of their own. */
-  self?: true;
+  /** Two frames of the family have a row of their own: by the family's order, or commuting, with its anchor. */
+  self?: true | { commutes: string };
 };
 
 /**
@@ -249,6 +249,8 @@ function derive(a: FamilyProfile, b: FamilyProfile): Derived {
   const pair: [FrameFamily, FrameFamily] = [a.family, b.family];
   const exception = EXCEPTIONS.find((e) => (e.pair[0] === a.family && e.pair[1] === b.family) || (e.pair[0] === b.family && e.pair[1] === a.family));
   if (exception) return { rule: `exception:${exception.id}`, row: { pair, kind: exception.kind, cases: exception.cases } };
+  // Two frames of one family that its row says commute: neither covers the other.
+  if (a === b && typeof a.self === "object") return { rule: `self:${a.family}`, row: { pair, kind: "commutes", cases: [commutes(a.self.commutes)] } };
   // The word right after it is its operand, one frame with it: a frame of the operand's family elsewhere commutes.
   for (const [x, y] of [
     [a, b],
@@ -316,7 +318,8 @@ export function derivePairRows(): PairRow[] {
 /**
  * The rule that decided a pair: `operand:<family>` (the family whose operand the other's word is), `call`, `edge`, `escape:each-other`, `escape:force`, `escape:holder`, `seam:holder`,
  * `covers:holder`, `seam-word` (the seam word over a family the holder owns), `member:<id>` (a member case that matches
- * the two sides), `exception:<id>`, `text`, or `never` for a family that never pairs.
+ * the two sides), `exception:<id>`, `self:<family>` (two frames of one family that commute), `text`, or `never` for a family
+ * that never pairs.
  */
 export function explainPair(a: FrameFamily | PairSide, b: FrameFamily | PairSide): string {
   const [x, y] = [a, b].map((s) => (typeof s === "string" ? { family: s } : s)) as [PairSide, PairSide];

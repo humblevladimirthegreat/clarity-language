@@ -931,8 +931,11 @@ export type FamilyRow = {
    * that word, so a frame of those families elsewhere in the clause commutes with it.
    */
   operand?: { families: FrameFamily[]; cite: AnchorCite };
-  /** Two frames of the family have a pair row of their own. */
-  self?: true;
+  /**
+   * Two frames of the family have a pair row of their own: by the family's `order` (`true`), or commuting, with the cite
+   * of the section that says neither covers the other (two say words, each a say on the one act).
+   */
+  self?: true | { commutes: AnchorCite };
   /** Extra cites a text-order pair row cites: against each `with` family (default: every family), never against `except`. */
   textCites?: { cites: AnchorCite[]; with?: FrameFamily[]; except?: FrameFamily[] }[];
   /** The members a row or a reader tells apart. */

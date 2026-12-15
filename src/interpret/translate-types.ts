@@ -143,10 +143,11 @@ export type Subst = Map<Term, { text: string; term?: Term }>;
  * your claim (a new noun is a first mention); `"held"`, it would be but sits in a holder's view, so a new noun is its kind
  * and an adjective on a named thing goes into the view (`Translator.namedAdjectives`). A nested term resets it to false.
  */
-export type Ctx = { reading: Reading; id: string; subst: Subst; asserted: boolean | "held"; out: string[]; wrap?: Wrap; choice?: boolean; gate?: string | undefined; deny?: boolean; every?: { list: Term; kind: string } };
+/** `says`: the clause's say words after the first, each wrapping the same claim with its own `say` term (permission-consent.md#say-reach). */
+export type Ctx = { reading: Reading; id: string; subst: Subst; asserted: boolean | "held"; out: string[]; wrap?: Wrap; says?: SayWrap[]; choice?: boolean; gate?: string | undefined; deny?: boolean; every?: { list: Term; kind: string } };
 /** R4b-16, R4b-17: a hinge on a closed universal, whose slots `c(Id, M)` / `o(Id, M)` are built per stated member M. */
 export type EveryHinge = { reading: Reading; condSite: Reading; ctx: Ctx; cond: Claim; bound: Term[]; out: Claim; list: Term; kind: string; member: string; conditional: Omit<Conditional, "id"> };
 export type Why = { construction: string; key?: string | undefined; reason: string };
 /** Where MAY sits against a hinge: over it (a gate), under it (the outcome), or right before *because* (only the link). */
 export type MayOver = "gate" | "outcome" | "link";
-export type Frames = { hinge?: Frame; universal?: Frame; restrictor?: Frame; holder?: Frame; channel?: Frame; say?: Frame; may?: Frame; mayHost?: Frame; likely?: Frame; because?: Frame; although?: Frame; zone?: Frame; notional?: Frame; heldChannel?: Frame; attitude?: Frame; intention?: Frame; motive?: Frame; ability?: Frame; standalone: Frame[]; other?: Frame | undefined };
+export type Frames = { hinge?: Frame; universal?: Frame; restrictor?: Frame; holder?: Frame; channel?: Frame; say?: Frame; says?: Frame[]; may?: Frame; mayHost?: Frame; likely?: Frame; because?: Frame; although?: Frame; zone?: Frame; notional?: Frame; heldChannel?: Frame; attitude?: Frame; intention?: Frame; motive?: Frame; ability?: Frame; standalone: Frame[]; other?: Frame | undefined };

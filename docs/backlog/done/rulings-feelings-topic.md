@@ -12,14 +12,14 @@ The feelings, topic and word-reach differences settled on their rows: each item 
 
 **Why `xhigh`:** FT1 gives the solver a say × say reading, which must reuse the say encoding exactly or pass every check but `engine-diff` unseen.
 
-Save an `engine-diff` record before the first change. Measure FT3's doc examples with `node scripts/find.mjs … --count` before the parser change and rewrite with `--from REV` after it.
+Save an `engine-diff` record before the first change. FT3 makes no parser change (the user's decision of 2026-12-15).
 
 ## Definition of Done
 
 - Every item's repro line ran first, batched per tool, and the handoff records each item found already settled with the output that shows it.
 - FT1 (rules 6 and 7): two say words in one clause are not left `noRow wordFamily:say`, and two that clash across turns clash in one clause.
 - FT2 (Text): no comment in `src/interpret/` names `permission-consent.md#requirement`.
-- FT3 (rule 1): `xazozon zodozel om zalen vowurol.` is rejected, a reject witness of the row citing `topic.md#topic-pronoun`.
+- FT3 (rule 1, its intuitive branch, by the user's decision of 2026-12-15 on the epic's **Status:** line): `xazozon zodozel om zalen vowurol.` is an accept witness of the topic pronoun's row, and `topic.md#topic-pronoun` says `blalen` after `om`, as its example writes it.
 - CL1 (rule 8): `word-reach.md#reach-sizes` and the reader name `thevemem`'s class alike.
 - `npm run grammar-rows -- --check` passes for `src/grammar/feelings/`, `src/grammar/topic.ts`, `src/grammar/knowing/say.ts` and `src/grammar/word-reach.ts`.
 - Each section whose rows changed has its stamp confirmed with `npm run grammar-rows -- --confirm`.
