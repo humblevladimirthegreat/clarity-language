@@ -271,10 +271,23 @@ describe("scope order (clause.md#which-covers-which)", () => {
   });
 
   it("a greeting has a greeting frame; a one-name answer after `yal` has none (word-endings.md#greeting)", () => {
-    const [greeting] = scopeOf("Azozon");
+    // A greeting is a sentence its period ends; the gloss writes none for the last sentence.
+    const sentences = (gloss: string) => parse(`${glossToAgeben(gloss, tables, index)}.`, tables).resolve?.scope ?? [];
+    const [greeting] = sentences("Azozon");
     assert.deepEqual(greeting!.frames.map((f) => f.key), ["reading:greeting"]);
-    const scopes = scopeOf("y-question | z-wh | v-walk . y-statement | Azozon");
+    const scopes = sentences("y-question | z-wh | v-walk . y-statement | Azozon");
     assert.ok(scopes.every((s) => s.frames.every((f) => f.key !== "reading:greeting")));
+  });
+
+  it("a citation with no period after it is a label, not a greeting (word-endings.md#greeting)", () => {
+    const frames = (text: string) => (parse(text, tables).resolve?.scope ?? []).flatMap((s) => s.frames.map((f) => f.key));
+    assert.deepEqual(frames("azozon."), ["reading:greeting"]);
+    assert.deepEqual(frames("azozon"), []);
+    assert.deepEqual(frames("alon golowon"), []);
+    assert.deepEqual(frames("zazozon vowurol. azozon"), []);
+    const out = new Set<string>();
+    addReadingConstructions(parse("azozon", tables), out);
+    assert.equal(out.has("reading.greeting"), false);
   });
 
   it("a bid on one's own name greets; under `/y/` it calls (conversation-length.md#conversation-length)", () => {
@@ -287,7 +300,7 @@ describe("scope order (clause.md#which-covers-which)", () => {
   it("the construction trace tags a greeting, not a one-name answer after an act word (questions.md#fill-ask)", () => {
     const tagged = (gloss: string): boolean => {
       const out = new Set<string>();
-      addReadingConstructions(parse(glossToAgeben(gloss, tables, index), tables), out);
+      addReadingConstructions(parse(`${glossToAgeben(gloss, tables, index)}.`, tables), out);
       return out.has("reading.greeting");
     };
     assert.equal(tagged("Azozon"), true);

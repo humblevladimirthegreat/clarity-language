@@ -374,10 +374,13 @@ function considerLinker(ctx: Ctx, word: LexWord): void {
   harvest(ctx, word);
 }
 
-/** The greeter's own name in a greeting sentence (`azawan.`, word-endings.md#greeting). */
+/**
+ * The greeter's own name in a greeting sentence (`azawan.`, word-endings.md#greeting). A citation with no period after
+ * it (`azozon` at the end of the text) is a label: it neither greets nor says goodbye.
+ */
 function greetingName(body: BodyClause, left: Utterance["left"] | undefined): string | undefined {
   // A one-name reply after `yal` is an answer, not a greeting (questions.md#fill-ask).
-  if (!isGreeting(body.clause) || (left && !isBareEdge(left))) return undefined;
+  if (!body.punct || !isGreeting(body.clause) || (left && !isBareEdge(left))) return undefined;
   const [unit] = body.clause.units;
   const [item] = unit?.kind === "np" ? unit.coord.parts[0]!.items : [];
   return item?.kind === "package" ? nameKey(item.package.head) : undefined;

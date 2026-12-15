@@ -14,20 +14,21 @@ export const grammar = {
     {
       // enforceNameInstance (src/parse/enforce-word.ts) reads this rule's letters through `wordRuleAllows`; it
       // also passes a word with no role letter (the citation `azozoln.`), and rejects a
-      // `gl-` word and a role-pronoun root (`uwen`, `awan`, `ayan`, `eyen`, `alen`): no field states those three. The
-      // pronoun and `gl-` spellings are this row's open entry; the `/ɡ/ /v/ /h/ /w/ /th/` ones are
+      // `gl-` word and a role-pronoun root (`uwen`, `awan`, `ayan`, `eyen`, `alen`): no field states those three, and
+      // the section's sentences cited here teach them. The `/ɡ/ /v/ /h/ /w/ /th/` spellings are
       // `reserved.nameInstanceSlot`.
       id: "nameInstanceSlot",
       feature: "name instance -ln",
       rejection: "nameInstanceSlot",
       letters: ["z", "d", "b", "x", "y"],
       endings: ["ln"],
-      status: "open",
-      note: "**-ln** on a role-pronoun root or on a `gl-` word has no reading yet: the section teaches one of a name, not one of a pronoun or of a name inside a `gl-` word",
-      advice: "Put `-ln` on a name root, on `/z/`, `/d/`, `/b/`, `/x/` or `/y/` (`dazozoln`).",
       message: "-ln (span ^@) is one thing a name applies to: it fills /z/ /d/ /b/, sets the topic on /x/, calls on /y/, or stands as a citation, never on /ɡ/ /v/ /h/ /w/ /th/, and never on a pronoun root",
-      cite: { anchor: "proper-names.md#name-instance--ln", quote: "End the word in `-ln` instead of `-n`, on `/z/`, `/d/`, or `/b/`, or on `/x/` and `/y/` (the last two examples of this section)." },
-      accept: ["zalazun dazozoln vayebel.", "xazozoln zalazun dazozor vayebel.", "yazozoln.", "azozoln."],
+      cite: [
+        { anchor: "proper-names.md#name-instance--ln", quote: "End the word in `-ln` instead of `-n`, on `/z/`, `/d/`, or `/b/`, or on `/x/` and `/y/` (the last two examples of this section)." },
+        { anchor: "proper-names.md#name-instance--ln", quote: "It never goes on a [special pronoun](/pronouns#special-pronouns) either: `uwe` names the speaker by their part in this conversation, not by a name, so `zuweln` is not a word." },
+        { anchor: "proper-names.md#name-instance--ln", quote: "The same holds with the family name first (`glolowon zaloln`): `-ln` never goes on a `gl-` word." },
+      ],
+      accept: ["zalazun dazozoln vayebel.", "xazozoln zalazun dazozor vayebel.", "yazozoln.", "azozoln.", "glolowon zaloln vowurol."],
       reject: ["zuweln", "zawaln", "zayaln", "zeyeln", "zaleln", "glazozoln"],
     },
   ],
@@ -90,9 +91,14 @@ export const grammar = {
       slots: [{ endings: ["m"] }],
       reads: { class: "label", classKey: "ending:m" },
       status: "allowed",
-      cite: { anchor: "word-endings.md#abstract-m", quote: "When you introduce that sense for the first time, end the citation with `-m`, and the word means the idea instead of the picture." },
+      cite: [
+        { anchor: "word-endings.md#abstract-m", quote: "When you introduce that sense for the first time, end the citation with `-m`, and the word means the idea instead of the picture." },
+        // The lexicon check refuses `ovemem` (UnknownWordError, no rejection id): `oveme` has no published abstract.
+        { anchor: "word-endings.md#abstract-m", quote: "A root with no published abstract has no `-m` word at all." },
+        { anchor: "word-endings.md#abstract-m", quote: "`oveme`, the face root, gives `ovemel` *face* and nothing on `-m`: that form is no more a word than one built on a root the lexicon doesn't have." },
+      ],
       accept: ["azozom", "anam", "zalazun danam vayebel."],
-      reject: [],
+      reject: ["ovemem"],
     },
     // ---- word-endings.md#named-n-beginner ----
     {
@@ -247,7 +253,8 @@ export const grammar = {
     },
     {
       // greetingHead (src/parse/scope.ts) stays code: a bare left edge, no linker or topic marker, one named citation
-      // whose head is not itself a `greeting` reading.
+      // whose head is not itself a `greeting` reading, and a period after it (with none, at the end of the text, the
+      // citation is a label).
       id: "reading.greeting",
       shape: "predicate",
       summary: "a named citation said alone: hello / goodbye",
@@ -258,6 +265,7 @@ export const grammar = {
       cite: [
         { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
         { anchor: "word-endings.md#greeting", quote: "Write it exactly as the citation, with no first letter added." },
+        { anchor: "word-endings.md#greeting", quote: "**Compare with:** in a list or a heading, the same citation has no period, and there it isn't a greeting or a goodbye." },
       ],
       accept: ["azozon.", "zazozon vowurol. azozon.", "uwen."],
       reject: ["zazozon."],
@@ -332,7 +340,7 @@ export const grammar = {
       status: "open",
       note: "**-ln** names one thing that fills a role, and these slots take no participant",
       advice: "Put the `-ln` word on `/z/`, `/d/` or `/b/`, or use `-n` on `/ɡ/` to put a noun in the brand (`zebahel gazozon`).",
-      site: "proper-names.md#name-instance--ln",
+      cite: { anchor: "proper-names.md#name-instance--ln", quote: "Of the role letters, `-ln` goes only on `/z/`, `/d/`, `/b/`, `/x/` and `/y/`, never on `/ɡ/`, `/v/`, `/h/`, `/w/` or `/th/`." },
       accept: ["zebahel gazozon vowurol."],
       reject: ["gazozoln", "vazozoln", "hazozoln", "wazozoln", "thazozoln"],
     },
@@ -348,9 +356,6 @@ export const grammar = {
       { anchor: "proper-names.md#multipart-names", quote: "A family name is an adjective, and the only noun that completes an adjective is a [`bl-` word](/clause#extra-nouns), the second person or thing of a relation word, right after it.", why: "restates clause.md#extra-nouns, whose family owns the rule" },
     ],
     pending: [
-      { anchor: "word-endings.md#abstract-m", quote: "A root with no published abstract has no `-m` word at all.", why: "no field names a root's published abstract; the lexicon check refuses `ovemem`, with no rejection id" },
-      { anchor: "word-endings.md#abstract-m", quote: "`oveme`, the face root, gives `ovemel` *face* and nothing on `-m`: that form is no more a word than one built on a root the lexicon doesn't have.", why: "as the sentence before: a lexicon fact no field states" },
-      { anchor: "word-endings.md#greeting", quote: "**Compare with:** in a list or a heading, the same citation has no period, and there it isn't a greeting or a goodbye.", why: "the reader gives `azozon` with no period the `reading:greeting` frame" },
       { anchor: "proper-names.md#proper-name--n", quote: "On `/y/`, a word that ends in `-n` always calls: `yalazun.` calls Alazun, and `yagayun.` calls someone by the title *Guard*.", why: "the call is speech-moves.md's vocative, which no row states yet" },
       { anchor: "place-name-roots.md#place-name-roots", quote: "A name with no cluster is at least seven letters and ends in `n` plus its last vowel, so `azabana`, from *Japan*, ends in `na`.", why: "a root-shape rule (`convert-word`); no field states a root's shape" },
     ],

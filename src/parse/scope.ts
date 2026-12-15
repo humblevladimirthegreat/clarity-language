@@ -744,10 +744,11 @@ export function isBareEdge(left: LeftEdge): boolean {
 /**
  * The name of a greeting (word-endings.md#greeting): the named citation alone, "exactly as the citation", in a turn
  * with nothing on its left edge. A one-name reply after `yal` is an answer, not a greeting (questions.md#fill-ask).
- * A greeting bid (`alahexon.`) sits on the left edge, so its frame comes from the edge, not here.
+ * A greeting bid (`alahexon.`) sits on the left edge, so its frame comes from the edge, not here. A citation with no
+ * period after it (`azozon` at the end of the text: a list, a heading) is a label, not a greeting.
  */
 export function greetingHead(left: LeftEdge, body: BodyClause): LexWord | undefined {
-  if (!isBareEdge(left) || body.linker || body.topicMarker || !isGreeting(body.clause)) return undefined;
+  if (!body.punct || !isBareEdge(left) || body.linker || body.topicMarker || !isGreeting(body.clause)) return undefined;
   const [unit] = body.clause.units;
   const item = unit?.kind === "np" ? unit.coord.parts[0]?.items[0] : undefined;
   const head = item?.kind === "package" ? item.package.head : undefined;
