@@ -33196,5 +33196,441 @@
       "id": "unit-chain-alts-once",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-15T13:19:23.511Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "rulings-clause",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 1890,
+    "subject": {
+      "id": "rulings-clause",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:19:24.244Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "rulings-speech-dependents",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 1891,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:19:24.998Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "rulings-numbers",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 1892,
+    "subject": {
+      "id": "rulings-numbers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:19:25.915Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "rulings-comparatives-relations",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 1893,
+    "subject": {
+      "id": "rulings-comparatives-relations",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:19:26.802Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "rulings-predication-questions",
+        "kind": "story"
+      },
+      "value": 5
+    },
+    "seq": 1894,
+    "subject": {
+      "id": "rulings-predication-questions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:19:27.618Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "rulings-spans-causation",
+        "kind": "story"
+      },
+      "value": 6
+    },
+    "seq": 1895,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:19:28.376Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "rulings-sakes-restrictors",
+        "kind": "story"
+      },
+      "value": 7
+    },
+    "seq": 1896,
+    "subject": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:19:29.143Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "rulings-compounds-pronouns",
+        "kind": "story"
+      },
+      "value": 8
+    },
+    "seq": 1897,
+    "subject": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:19:29.920Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "rulings-roles-intention",
+        "kind": "story"
+      },
+      "value": 9
+    },
+    "seq": 1898,
+    "subject": {
+      "id": "rulings-roles-intention",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:19:30.764Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "rulings-feelings-topic",
+        "kind": "story"
+      },
+      "value": 10
+    },
+    "seq": 1899,
+    "subject": {
+      "id": "rulings-feelings-topic",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:19:31.524Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "rulings-close-tables-refactor",
+        "kind": "story"
+      },
+      "value": 11
+    },
+    "seq": 1900,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:20:36.456Z",
+    "by": "session",
+    "command": {
+      "id": "runner-tests-and-test-helpers",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-22T03:00:00.000Z",
+        "used": 2
+      },
+      "session": "53f5ee5c-6d6e-44ee-a76d-ba4f176fbfa9",
+      "worktree": ".claude/worktrees/runner-tests-and-test-helpers"
+    },
+    "seq": 1901,
+    "subject": {
+      "id": "runner-tests-and-test-helpers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:25:26.458Z",
+    "by": "session",
+    "command": {
+      "id": "hygiene-small-smells",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 2
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 2
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 1.6541005999999998
+      }
+    },
+    "seq": 1902,
+    "subject": {
+      "id": "hygiene-small-smells",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:25:26.502Z",
+    "by": "session",
+    "command": {
+      "id": "hygiene-small-smells",
+      "kind": "finishing"
+    },
+    "seq": 1903,
+    "subject": {
+      "id": "hygiene-small-smells",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:25:26.528Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:25:26.517Z",
+      "id": "hygiene-small-smells",
+      "kind": "step-begun",
+      "main": "abc8909b5f94dd7acf492a2daaecd85c83c5b237",
+      "step": "rebase",
+      "tip": "ecf65ddfa259c1a3fd3f43042d38701d75a47e2e"
+    },
+    "seq": 1904,
+    "subject": {
+      "id": "hygiene-small-smells",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:25:26.550Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:25:26.544Z",
+      "id": "hygiene-small-smells",
+      "kind": "session-landing-begun",
+      "main": "abc8909b5f94dd7acf492a2daaecd85c83c5b237",
+      "step": "merged",
+      "tip": "ecf65ddfa259c1a3fd3f43042d38701d75a47e2e"
+    },
+    "seq": 1905,
+    "subject": {
+      "id": "hygiene-small-smells",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:25:26.573Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:25:26.567Z",
+      "id": "hygiene-small-smells",
+      "kind": "step-begun",
+      "main": "abc8909b5f94dd7acf492a2daaecd85c83c5b237",
+      "step": "rebase",
+      "tip": "ecf65ddfa259c1a3fd3f43042d38701d75a47e2e"
+    },
+    "seq": 1906,
+    "subject": {
+      "id": "hygiene-small-smells",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:25:26.663Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:25:26.653Z",
+      "id": "hygiene-small-smells",
+      "kind": "step-begun",
+      "main": "abc8909b5f94dd7acf492a2daaecd85c83c5b237",
+      "step": "rebase",
+      "tip": "0c252ca943dd18d1406f4168201d44ef37d3cf31"
+    },
+    "seq": 1907,
+    "subject": {
+      "id": "hygiene-small-smells",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:25:28.548Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:25:28.544Z",
+      "id": "hygiene-small-smells",
+      "kind": "step-begun",
+      "main": "abc8909b5f94dd7acf492a2daaecd85c83c5b237",
+      "step": "verify",
+      "tip": "5914f0b2b64856a2a7b6fe30fb5d5667f213ff92"
+    },
+    "seq": 1908,
+    "subject": {
+      "id": "hygiene-small-smells",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:26:48.689Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "lean-tests.md",
+        "kind": "epic"
+      },
+      "value": null
+    },
+    "seq": 1909,
+    "subject": {
+      "id": "lean-tests.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-15T13:27:03.902Z",
+    "by": "session",
+    "command": {
+      "id": "hygiene-small-smells",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 2
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 2
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 1910,
+    "subject": {
+      "id": "hygiene-small-smells",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:27:03.952Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:27:03.942Z",
+      "id": "hygiene-small-smells",
+      "kind": "step-begun",
+      "main": "abc8909b5f94dd7acf492a2daaecd85c83c5b237",
+      "step": "merge",
+      "tip": "5914f0b2b64856a2a7b6fe30fb5d5667f213ff92"
+    },
+    "seq": 1911,
+    "subject": {
+      "id": "hygiene-small-smells",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:27:04.265Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:27:04.249Z",
+      "id": "hygiene-small-smells",
+      "kind": "step-begun",
+      "main": "9a63f0e0d156945f6b9d29c948af8f224c928e72",
+      "step": "fold",
+      "tip": "5914f0b2b64856a2a7b6fe30fb5d5667f213ff92"
+    },
+    "seq": 1912,
+    "subject": {
+      "id": "hygiene-small-smells",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:27:04.824Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:27:04.815Z",
+      "id": "hygiene-small-smells",
+      "kind": "step-begun",
+      "main": "9a63f0e0d156945f6b9d29c948af8f224c928e72",
+      "step": "cleanup",
+      "tip": "5914f0b2b64856a2a7b6fe30fb5d5667f213ff92"
+    },
+    "seq": 1913,
+    "subject": {
+      "id": "hygiene-small-smells",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:27:05.236Z",
+    "by": "session",
+    "command": {
+      "id": "hygiene-small-smells",
+      "kind": "done"
+    },
+    "seq": 1914,
+    "subject": {
+      "id": "hygiene-small-smells",
+      "kind": "story"
+    }
   }
 ]
