@@ -36877,5 +36877,191 @@
       "id": "rulings-user-decisions",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-15T15:13:03.511Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "story-model",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 2102,
+    "subject": {
+      "id": "story-model",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T15:15:38.222Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "haltOnPark": false
+      },
+      "kind": "settings-set"
+    },
+    "seq": 2103,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-15T15:16:44.058Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-process-counts",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 5
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 4
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 7.174430800000001
+      }
+    },
+    "seq": 2104,
+    "subject": {
+      "id": "lean-tests-process-counts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T15:16:44.103Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-process-counts",
+      "kind": "finishing"
+    },
+    "seq": 2105,
+    "subject": {
+      "id": "lean-tests-process-counts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T15:16:44.122Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T15:16:44.117Z",
+      "id": "lean-tests-process-counts",
+      "kind": "step-begun",
+      "main": "45cd079c9bdc50ca02d46b83f98617b0e47209a4",
+      "step": "rebase",
+      "tip": "ea9a15fc951cbabbaf378a65d0d5c32efc466705"
+    },
+    "seq": 2106,
+    "subject": {
+      "id": "lean-tests-process-counts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T15:16:44.141Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T15:16:44.135Z",
+      "id": "lean-tests-process-counts",
+      "kind": "session-landing-begun",
+      "main": "45cd079c9bdc50ca02d46b83f98617b0e47209a4",
+      "step": "merged",
+      "tip": "ea9a15fc951cbabbaf378a65d0d5c32efc466705"
+    },
+    "seq": 2107,
+    "subject": {
+      "id": "lean-tests-process-counts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T15:16:44.164Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T15:16:44.156Z",
+      "id": "lean-tests-process-counts",
+      "kind": "step-begun",
+      "main": "45cd079c9bdc50ca02d46b83f98617b0e47209a4",
+      "step": "rebase",
+      "tip": "ea9a15fc951cbabbaf378a65d0d5c32efc466705"
+    },
+    "seq": 2108,
+    "subject": {
+      "id": "lean-tests-process-counts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T15:16:44.248Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T15:16:44.243Z",
+      "id": "lean-tests-process-counts",
+      "kind": "step-begun",
+      "main": "45cd079c9bdc50ca02d46b83f98617b0e47209a4",
+      "step": "merge",
+      "tip": "b092435408f59d16e0f62b667d422f42124d7635"
+    },
+    "seq": 2109,
+    "subject": {
+      "id": "lean-tests-process-counts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T15:16:44.367Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T15:16:44.359Z",
+      "id": "lean-tests-process-counts",
+      "kind": "step-begun",
+      "main": "75de3c13509501ba654868c0b6cf18b55e89d668",
+      "step": "fold",
+      "tip": "b092435408f59d16e0f62b667d422f42124d7635"
+    },
+    "seq": 2110,
+    "subject": {
+      "id": "lean-tests-process-counts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T15:16:44.624Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T15:16:44.619Z",
+      "id": "lean-tests-process-counts",
+      "kind": "step-begun",
+      "main": "75de3c13509501ba654868c0b6cf18b55e89d668",
+      "step": "cleanup",
+      "tip": "b092435408f59d16e0f62b667d422f42124d7635"
+    },
+    "seq": 2111,
+    "subject": {
+      "id": "lean-tests-process-counts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T15:16:45.061Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-process-counts",
+      "kind": "done"
+    },
+    "seq": 2112,
+    "subject": {
+      "id": "lean-tests-process-counts",
+      "kind": "story"
+    }
   }
 ]

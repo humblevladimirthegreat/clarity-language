@@ -4,7 +4,7 @@
   "contextThreshold": null,
   "fableOverride": false,
   "forceNext": null,
-  "haltOnPark": true,
+  "haltOnPark": false,
   "owner": null,
   "parallel": 1,
   "phaseCap": null,
