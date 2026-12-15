@@ -43,7 +43,14 @@ async function run(...args: string[]): Promise<{ status: number; stdout: string;
   process.exitCode = undefined;
   let status: number;
   try {
-    await main(args);
+    await main(args, {
+      env: {},
+      argv1: "scripts/reading.mjs",
+      err: (text) => void (stderr += text),
+      exit: (code) => {
+        throw new Exit(code);
+      },
+    });
     status = Number(process.exitCode ?? 0);
   } catch (error) {
     if (!(error instanceof Exit)) throw error;
@@ -284,8 +291,8 @@ describe("reading CLI: solve, clashes and stands", () => {
       // generic lines are filtered out of the own program; --program=full lets a generic predicate through.
       assert.doesNotMatch((await run("probe", "--terms=clash", "--case", "3", file)).stdout, /clash\(P\)/);
       assert.match((await run("probe", "--terms=clash", "--program=full", "--case", "3", file)).stdout, /clash\(P\) :-/);
-      assert.equal((await run("probe", "--terms", "", file)).status, 2);
-      assert.equal((await run("probe", "--terms", ",", file)).status, 2);
+      assert.deepEqual(await run("probe", "--terms", "", file), { status: 2, stdout: "", stderr: "reading probe: --terms needs a value (a,b) (see --help)\n" });
+      assert.match((await run("probe", "--terms", ",", file)).stderr, /^reading probe: --terms wants predicate names, a,b, not "," \(see --help\)$/m);
     });
 
     it("a solve fixture is one case, its readings tagged with the fixture labels", async () => {
@@ -357,7 +364,7 @@ describe("reading CLI: party views", () => {
     assert.deepEqual(alazun.stdout.match(/^match .*$/gm), ["match t:1.0 [0] azozon"]);
     const json = JSON.parse((await run("ask", "--json", "--as", "ekozon", logFile, question)).stdout);
     assert.deepEqual(json.map((m: { turn: number; access: string; evidence: unknown }) => [m.turn, m.access, m.evidence]), [[0, "saw", { kind: "added", channel: "MEMORY" }]]);
-    assert.equal((await run("ask", "--actions", actions, logFile, question)).status, 2);
+    assert.deepEqual(await run("ask", "--actions", actions, logFile, question), { status: 2, stdout: "", stderr: "reading ask: --actions needs --as (see --help)\n" });
   });
 
   it("view prints, per case and party, the turns the party has and the answers over its view", async () => {
@@ -374,6 +381,6 @@ describe("reading CLI: party views", () => {
     assert.equal(json.length, 1);
     assert.deepEqual(json[0].parties[0].entries, [{ turn: 0, access: "addressed", from: "azozon" }, { turn: 1, access: "said", from: "alazun" }]);
     assert.deepEqual(json[0].parties[0].questions[0].matches.map((m: { reading: string }) => m.reading), ["t:1.0", "t:1.1"]);
-    assert.equal((await run("view", viewFile)).status, 2);
+    assert.deepEqual(await run("view", viewFile), { status: 2, stdout: "", stderr: "reading view: missing <party> (see --help)\n" });
   });
 });

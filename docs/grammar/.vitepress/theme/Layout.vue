@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import DefaultTheme from 'vitepress/theme'
-import { useData, useRoute, withBase } from 'vitepress'
+import { getScrollOffset, useData, useRoute, withBase } from 'vitepress'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import RootsTableSort from '../components/RootsTableSort'
 import NameChip from '../components/NameChip.vue'
@@ -49,7 +49,7 @@ watch(
     if (next.path === path) {
       history.replaceState(history.state, '', dest)
       const target = next.hash ? document.getElementById(next.hash) : null
-      if (target) target.scrollIntoView()
+      if (target) window.scrollTo(0, window.scrollY + target.getBoundingClientRect().top - getScrollOffset() + parseInt(getComputedStyle(target).paddingTop, 10))
       else window.scrollTo(0, 0)
       return
     }

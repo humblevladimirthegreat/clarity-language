@@ -261,6 +261,7 @@ export function parseFindArgs(args: string[]): FindOptions {
   /** The scope query the previous flag opened, so `--over F --under G` is one pair. */
   let openScope: Extract<FindQuery, { kind: "scope" }> | undefined;
   // The query flags make queries in command-line order; of the output and tally flags the last one given wins.
+  // `given` holds flags only, so a positional between `--over` and `--under` does not split their pair.
   for (const { name, value } of given) {
     if (BATCH_QUERY_FLAGS.has(`--${name}`)) queryFlag ??= `--${name}`;
     if (name === "over" || name === "under") {
@@ -484,6 +485,9 @@ export function matchFile(parsed: ParsedFile, options: FindOptions, tables: Clas
     }
     for (const gloss of out.unplacedGloss) {
       record.reviews.push({ file: rel, line: gloss.line, raw: gloss.from, message: `unplaced gloss → ${gloss.to}` });
+    }
+    for (const pair of out.rejectedGloss) {
+      record.reviews.push({ file: rel, line: pair.line, raw: pair.ageben, message: "gloss pair not reglossed: the parser rejects its Ageben" });
     }
     if (out.text !== original) writeFileSync(file, out.text);
     // A span that did not reparse was left as written: its gloss needs no check.

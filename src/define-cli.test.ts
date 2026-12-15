@@ -270,9 +270,23 @@ describe("defineCli bare values, multi-word flags and order", () => {
     assert.equal((JSON.parse(run(spec, ["--help=json"]).out) as { flags: { seq: { more?: boolean } } }).flags.seq.more, true);
   });
 
+  it("checks a flag with more on its first word only, taking each later word unchecked", () => {
+    const print = { summary: "x", flags: { print: { type: "string", value: "SOURCE", more: isTerm, check: (v: string) => v === "a" || "a source (a)", help: "print" } } } as const satisfies CliSpec;
+    assert.deepEqual(run(print, ["--print", "a", "k=1", "j=2"]).result?.flags.print, ["a", "k=1", "j=2"]);
+    assert.match(run(print, ["--print", "k=1"]).err, /--print wants a source \(a\), not "k=1"/);
+  });
+
   it("refuses bare or more on a boolean flag, and both on one flag", () => {
     assert.throws(() => defineCli({ summary: "x", flags: { a: { type: "boolean", bare: "y", help: "a" } } }), /is boolean/);
     assert.throws(() => defineCli({ summary: "x", flags: { a: { type: "string", bare: "y", more: isTerm, help: "a" } } }), /both bare and more/);
+  });
+
+  it("lets a flag with empty take '', which any other string flag refuses as a missing value", () => {
+    const spec = { summary: "x", flags: { replace: { type: "string", value: "TEMPLATE", empty: true, help: "r" }, word: { type: "string", value: "TERM", help: "w" } } } as const satisfies CliSpec;
+    assert.equal(run(spec, ["--replace", ""]).result?.flags.replace, "");
+    assert.equal(run(spec, ["--replace="]).result?.flags.replace, "");
+    assert.match(run(spec, ["--word", ""]).err, /--word needs a value \(TERM\)/);
+    assert.throws(() => defineCli({ summary: "x", flags: { a: { type: "boolean", empty: true, help: "a" } } }), /is boolean/);
   });
 });
 
@@ -321,6 +335,23 @@ describe("defineCli read and refuse", () => {
     assert.throws(() => cli.read(["--bogus"]), (error: unknown) => error instanceof CliRefusal && error.message === "unknown flag --bogus");
     const commands = defineCli({ summary: "x", commands: { show: { summary: "s", args: [{ name: "id", help: "id" }] } } });
     assert.throws(() => commands.read(["show"]), (error: unknown) => error instanceof CliRefusal && error.command === "show" && /missing <id>/.test(error.message));
+  });
+
+  it("refuse given a command names it after the script", () => {
+    let err = "";
+    try {
+      defineCli(DEMO).refuse("--actions needs --as", {
+        env: {},
+        argv1: "/repo/scripts/demo.ts",
+        err: (text) => void (err += text),
+        exit: (n) => {
+          throw new Exit(n);
+        },
+      }, "ask");
+    } catch (error) {
+      if (!(error instanceof Exit)) throw error;
+    }
+    assert.equal(err, "demo ask: --actions needs --as (see --help)\n");
   });
 
   it("refuse prints one line naming the script and exits 2", () => {

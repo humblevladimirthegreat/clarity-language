@@ -3,6 +3,8 @@
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 
+import type { CliIo } from "../define-cli.mjs";
+
 import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
@@ -304,13 +306,13 @@ export function formatMatch(m: Match, query: string, tables: ClassifyTables): st
 /** A `--window` value, checked a whole number by the spec. */
 const windowOf = (value: string | undefined): number | undefined => (value === undefined ? undefined : Number(value));
 
-function conversation(line: CommandLine<"log" | "ask">): void {
+function conversation(line: CommandLine<"log" | "ask">, io: CliIo): void {
   const { json } = line.flags;
   const window = windowOf(line.flags.window);
   const asked = line.command === "ask" ? line.flags : undefined;
   const as = asked?.as;
   const actionsPath = asked?.actions;
-  if (actionsPath !== undefined && as === undefined) cli.refuse("--actions needs --as");
+  if (actionsPath !== undefined && as === undefined) cli.refuse("--actions needs --as", io, line.command);
   const tables = loadDefaultTables();
   const log = conversationLog(line.args.file, tables, window);
   const plain = (e: Turn): Turn => ({ speaker: e.speaker, at: e.at, text: e.text, ...(e.witnesses ? { witnesses: e.witnesses } : {}) });
@@ -528,12 +530,12 @@ async function probeCommand(flags: SolveFlags): Promise<void> {
 }
 
 /** The CLI on its arguments; the tests call it in-process with their own. */
-export async function main(raw: string[] = process.argv.slice(2)): Promise<void> {
-  const line = cli.parse(raw);
+export async function main(raw: string[] = process.argv.slice(2), io: CliIo = {}): Promise<void> {
+  const line = cli.parse(raw, io);
   switch (line.command) {
     case "log":
     case "ask":
-      return conversation(line);
+      return conversation(line, io);
     case "view":
       return viewCommand(line);
     case "solve":
@@ -552,7 +554,7 @@ export async function main(raw: string[] = process.argv.slice(2)): Promise<void>
   ]
     .map((t) => t.trim())
     .filter(Boolean);
-  if (inputs.length === 0) cli.refuse("give at least one Ageben input, --file PATH, or - to read them from stdin");
+  if (inputs.length === 0) cli.refuse("give at least one Ageben input, --file PATH, or - to read them from stdin", io);
   const tables = loadDefaultTables();
   let failed = false;
   const results = inputs.map((input) => {

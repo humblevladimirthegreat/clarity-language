@@ -3222,7 +3222,7 @@
     "tracked": true
   },
   "src/define-cli.test.ts": {
-    "hash": "5eb3a071ae2e",
+    "hash": "1ddd6224ba91",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -3393,7 +3393,7 @@
     "tracked": true
   },
   "src/find/edit-pass.test.ts": {
-    "hash": "3c17ef267a3b",
+    "hash": "3f35d8e39cbb",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -3409,7 +3409,7 @@
     "tracked": true
   },
   "src/find/edits.test.ts": {
-    "hash": "db7d8564080c",
+    "hash": "e5834b087722",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -3869,7 +3869,7 @@
     "tracked": true
   },
   "src/game/compose.test.ts": {
-    "hash": "7a01024b87e6",
+    "hash": "f313bc9dbd11",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -3880,6 +3880,7 @@
       "docs/grammar/advanced/hooked-joins.md",
       "docs/grammar/advanced/initials.md",
       "docs/grammar/advanced/join-limits.md",
+      "docs/grammar/advanced/mood-on-one-adjective.md",
       "docs/grammar/advanced/nested-dependents.md",
       "docs/grammar/advanced/numeric-derivation.md",
       "docs/grammar/advanced/open-ranges.md",
@@ -3891,7 +3892,6 @@
       "docs/grammar/advanced/stance-bars.md",
       "docs/grammar/advanced/stand-in-roles.md",
       "docs/grammar/advanced/tail-suffixes.md",
-      "docs/grammar/advanced/mood-on-one-adjective.md",
       "docs/grammar/advanced/usually-vs-must.md",
       "docs/grammar/beginner/already-still-yet.md",
       "docs/grammar/beginner/can-and-cant.md",
@@ -3985,7 +3985,6 @@
       "docs/grammar/intermediate/sentence-linkers.md",
       "docs/grammar/intermediate/set-joins.md",
       "docs/grammar/intermediate/spans-as-words.md",
-      "docs/grammar/intermediate/speech-manner.md",
       "docs/grammar/intermediate/stand-in-vowels.md",
       "docs/grammar/intermediate/tag-pronouns.md",
       "docs/grammar/intermediate/tone-marks.md",
@@ -4339,7 +4338,7 @@
     "tracked": true
   },
   "src/interpret/cli.test.ts": {
-    "hash": "06a8f13a2a6c",
+    "hash": "8a15a535ff0b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4545,7 +4544,7 @@
     "tracked": true
   },
   "src/interpret/read-reply.test.ts": {
-    "hash": "872d5b1de1a2",
+    "hash": "d89f6ed6a165",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4710,7 +4709,7 @@
     "tracked": true
   },
   "src/interpret/solve.test.ts": {
-    "hash": "b69aa19cabc7",
+    "hash": "d10f5efff337",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5068,7 +5067,7 @@
     "tracked": true
   },
   "src/lint/grammar-absolutes.test.ts": {
-    "hash": "e2cf008ce7f3",
+    "hash": "f061e4f476f6",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5599,7 +5598,7 @@
     "tracked": true
   },
   "src/parse/morph-gloss.test.ts": {
-    "hash": "729327c8d9e4",
+    "hash": "1bc1d61f985c",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6087,7 +6086,7 @@
     "tracked": true
   },
   "src/realize/meaning.test.ts": {
-    "hash": "e2ef77560a86",
+    "hash": "17e1eb73e2cb",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

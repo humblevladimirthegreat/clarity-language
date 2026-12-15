@@ -199,6 +199,18 @@ describe("planEdits", () => {
     assert.equal(rewrite.nextSource, example.source, name);
   });
 
+  it("names a gloss pair the regloss leaves because the parser rejects its Ageben", () => {
+    const { text, example } = fixture("edits.md", PLAIN);
+    // The span reparses with its SELF slot filled; the gloss pair's raw Ageben does not.
+    const next = "zSELFn vowurol bezahol.";
+    const out = rewriteMarkdownSpans(text, [{ example, nextSource: next }], tables);
+    assert.deepEqual(out.parseErrors, []);
+    assert.ok(out.text.includes(`\`${next}\``), "the span is written");
+    const line = out.text.split("\n").findIndex((l) => l.includes(next));
+    assert.deepEqual(out.rejectedGloss, [{ ageben: next, line }]);
+    assert.deepEqual(rewriteMarkdownSpans(text, [], tables).rejectedGloss, []);
+  });
+
   it("refuses a deliberately wrong example with the reason", () => {
     const name = "edits.md";
     const { example } = fixture(name, PLAIN);

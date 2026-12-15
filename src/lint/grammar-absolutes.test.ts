@@ -67,6 +67,12 @@ describe("grammar-absolutes", () => {
     assert.deepEqual(found.map((f) => f.words), [["always"], ["never"], ["every"]]);
   });
 
+  it("reads a link's visible text, not its target", () => {
+    const page = ["# Fixture {#fixture}", "", "### Links {#links}", "See [the rule](restrictors.md#always-hual) here.", "See [always the rule](restrictors.md#rule) here."].join("\n");
+    const words = grammarAbsolutes("fixture.md", page, []).map((f) => [f.sentence, f.words]);
+    assert.deepEqual(words, [["See [always the rule](restrictors.md#rule) here.", ["always"]]]);
+  });
+
   it("tells a backed sentence from one only a row with nothing to run quotes, and an unquoted one", () => {
     assert.deepEqual(found.map((f) => f.verdict), ["backed", "quotedOnly", "unquoted"]);
     assert.deepEqual(found[0]!.rows, ["ends (witness)"]);

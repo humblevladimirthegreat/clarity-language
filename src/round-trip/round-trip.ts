@@ -14,7 +14,7 @@ import { invariant } from "../assert.js";
 import { corpus, isPhrase, readTurn, TurnRejected, type CorpusEntry } from "./corpus.js";
 
 /** Why an example is not judged: it does not parse, a reading has an `unread` entry, or its readings did not project. */
-export type SkipReason = "noParse" | "unread" | "project";
+export type SkipReason = "noParse" | "unread";
 
 /** A trip's outcome: `ok`, `different` readings, `unsettled` (an unordered pair in the other text order), a realizer gap, or skipped. */
 export type Verdict ="ok" | "different" | "unsettled" | `gap:${GapKind}` | `skipped:${SkipReason}`;
@@ -130,11 +130,10 @@ export function tripEntry(entry: CorpusEntry, tables: ClassifyTables): Trip {
 
 /** Every doc example's round trip, those that did not parse or project included as skipped. */
 export function roundTrip(tables: ClassifyTables): Trip[] {
-  const { entries, unparsed, failures } = corpus(tables);
+  const { entries, unparsed } = corpus(tables);
   return [
     ...entries.map((entry) => tripEntry(entry, tables)),
     ...unparsed.map((u): Trip => ({ source: u.source, ageben: u.ageben, verdict: "skipped:noParse", key: NO_KEY, partKeys: [], detail: u.error })),
-    ...failures.map((f): Trip => ({ source: "", ageben: f, verdict: "skipped:project", key: NO_KEY, partKeys: [] })),
   ];
 }
 

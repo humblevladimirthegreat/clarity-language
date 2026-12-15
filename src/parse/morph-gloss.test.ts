@@ -474,6 +474,11 @@ describe("morphGlossLine — restrictor -r vs -l", () => {
     expectLine("yel zayan vowurol hor.", "y-question | z-interlocutors | v-walk | h-when-best");
     expectLine("yel zayan vowurol herulal hanurul hor.", "y-question | z-interlocutors | v-walk | h-rain | h-night | h-when-best");
   });
+  it("a /w/ restrictor is listed after a /w/ word, not after an /h/ word (restrictors.md)", () => {
+    expectLine("zazozon werulal wal guzemel.", "z-Azozon | [w-rain | w-only-when | g-sleepy]");
+    expectLine("zazozon huvum wal guzemel.", "z-Azozon | h-no-longer | [w-never | g-sleepy]");
+    expectLine("zazozon hual wal guzemel.", "z-Azozon | h-always | [w-never | g-sleepy]");
+  });
 });
 
 describe("morphGlossLine — tags, xuen, hewel, pointer anchors", () => {

@@ -215,7 +215,7 @@ function sentences(markdown: string, spans: Span[]): { start: number; text: stri
 
 /** The absolute words of a sentence outside its inline code, lowercased. */
 function absolutes(sentence: string): string[] {
-  const words = maskCode(sentence).replace(/`x*`/g, "").match(ABSOLUTE) ?? [];
+  const words = maskCode(sentence).replace(/\]\([^)]*\)/g, "]").replace(/`x*`/g, "").match(ABSOLUTE) ?? [];
   return [...new Set(words.map((w) => w.toLowerCase()))];
 }
 

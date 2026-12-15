@@ -163,12 +163,22 @@ function wordChanges(example: Example, hitIndexes: number[], spec: EditSpec, map
   return planned;
 }
 
-/** The word-level path (`--map`, `--replace`): what `rewriteExample` does, patch by patch from the end. */
+/**
+ * The word-level path (`--map`, `--replace`): what `rewriteExample` does, patch by patch from the end. A word
+ * replaced with nothing (`--replace ''`) goes with one separator, as `--delete` removes it.
+ */
 function applyWordChanges(example: Example, planned: WordReplacement[], reviews: Review[]): ExampleRewrite {
   let nextSource = example.source;
   const replacements: WordReplacement[] = [];
+  const emptied = new Set(planned.filter((change) => change.to === "").map((change) => change.position));
+  if (emptied.size > 0 && emptied.size === splitSpan(example.source).chunks.length) {
+    reviews.push({ raw: example.source.trim(), message: "the edits delete every word; span not edited" });
+    return { nextSource: example.source, replacements: [], reviews };
+  }
   for (const change of [...planned].sort((a, b) => b.position - a.position)) {
-    const patched = replacePositionCore(nextSource, change.position, change.from, change.to);
+    const patched =
+      (change.to === "" ? removeWord(nextSource, change.position, change.from) : undefined) ??
+      replacePositionCore(nextSource, change.position, change.from, change.to);
     if (patched === null) {
       reviews.push({ raw: change.from, message: "span text does not hold the parsed word" });
       continue;
@@ -261,6 +271,39 @@ function planStructure(example: Example, span: SpanChunks, hits: number[][], spe
 type LiveChunk = Chunk & { sep: string };
 
 /**
+ * Drop the chunk at `slot` with one separator: its following one, or the preceding one at the span's end. Its outer
+ * punctuation stays on the span's first or last chunk.
+ */
+function dropSlot(live: LiveChunk[], slot: number): void {
+  const gone = live[slot]!;
+  if (slot === live.length - 1) {
+    const prev = live[slot - 1]!;
+    prev.suffix += gone.suffix;
+    prev.sep = "";
+  } else if (slot === 0) {
+    live[1]!.prefix = gone.prefix + live[1]!.prefix;
+  }
+  live.splice(slot, 1);
+}
+
+function joinSpan(span: SpanChunks, live: LiveChunk[]): string {
+  return `${span.lead}${live.map((c) => `${c.prefix}${c.core}${c.suffix}${c.sep}`).join("")}${span.trail}`;
+}
+
+/**
+ * `source` with the word at `position` removed as `--delete` removes it; undefined when that chunk is not the word
+ * alone (a fused compound or a `SELF` slot, which `replacePositionCore` edits within the chunk) or is the span's only one.
+ */
+function removeWord(source: string, position: number, from: string): string | undefined {
+  const span = splitSpan(source);
+  const chunk = span.chunks[position];
+  if (chunk === undefined || chunk.core !== from || span.chunks.length === 1) return undefined;
+  const live = span.chunks.map((c, slot) => ({ ...c, sep: span.seps[slot] ?? "" }));
+  dropSlot(live, position);
+  return joinSpan(span, live);
+}
+
+/**
  * The structural path: word changes, moves, inserts and deletes on the original
  * chunks, then the deletes from the end of the span backward. An inserted word is
  * joined with the separator the span uses at that slot; a deleted word takes the
@@ -295,7 +338,8 @@ function applyStructure(
   const removed: number[] = [];
   span.chunks.forEach((chunk, slot) => {
     const from = plan.slotSource.get(slot) ?? slot;
-    const word = plan.deleted.has(from) ? [] : [cores[from]!];
+    // A word replaced with nothing goes as a deleted one does.
+    const word = plan.deleted.has(from) || cores[from] === "" ? [] : [cores[from]!];
     const before = plan.before.get(from) ?? [];
     const after = plan.after.get(from) ?? [];
     if (from !== slot) replacements.push({ from: span.chunks[slot]!.core, to: cores[from]!, position: slot });
@@ -316,18 +360,8 @@ function applyStructure(
     reviews.push({ raw: example.source.trim(), message: "the edits delete every word; span not edited" });
     return { nextSource: example.source, replacements: [], reviews };
   }
-  for (const slot of removed.reverse()) {
-    const gone = live[slot]!;
-    if (slot === live.length - 1) {
-      const prev = live[slot - 1]!;
-      prev.suffix += gone.suffix;
-      prev.sep = "";
-    } else if (slot === 0) {
-      live[1]!.prefix = gone.prefix + live[1]!.prefix;
-    }
-    live.splice(slot, 1);
-  }
-  const nextSource = `${span.lead}${live.map((c) => `${c.prefix}${c.core}${c.suffix}${c.sep}`).join("")}${span.trail}`;
+  for (const slot of removed.reverse()) dropSlot(live, slot);
+  const nextSource = joinSpan(span, live);
   return { nextSource, replacements: replacements.sort((a, b) => a.position - b.position), reviews };
 }
 

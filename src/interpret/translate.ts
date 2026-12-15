@@ -816,8 +816,10 @@ export class Translator {
 
     // Whole-list denial (row 4): the items cannot all hold.
     if (whole && denial && inner) {
-      // R4a-2: inside a holder's view, the items are the holder's views.
-      if (frames.hinge || frames.because || frames.zone || frames.restrictor || (ctx.wrap && !plainView(ctx.wrap))) return { construction: "join.u", key: "joinSeries:u", reason: "noRow" };
+      // R4a-2: inside a holder's view, the items are the holder's views. A say word reaches the whole denied list as one
+      // act, so under it the head and each item are written inside the say word, as in a plain view
+      // (permission-consent.md#say-reach).
+      if (frames.hinge || frames.because || frames.zone || frames.restrictor || (ctx.wrap && !plainView(ctx.wrap) && ctx.wrap.kind !== "say")) return { construction: "join.u", key: "joinSeries:u", reason: "noRow" };
       if (inner.series === "e" && (inner.ending === "l" || inner.ending === "m")) return notOne(this, reading, claim, denial, ctx, inner.ending === "m");
       if (inner.series === "e" || inner.series === "ae") return noRow("joinSeries:u");
       denial.members.forEach((m, i) => {

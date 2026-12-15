@@ -85,6 +85,11 @@ describe("edit flags through the pass", () => {
     assertWritten(["--word", "raw=zol", "--delete", "1"], JOIN, "zazozon vowurol.");
   });
 
+  it("--replace '' removes each matched word with one separator, as --delete does", () => {
+    assertWritten(["--word", "raw=zol", "--replace", ""], JOIN, "zazozon vowurol.");
+    assertWritten(["--word", "raw=bezahol", "--replace", ""], PLAIN, "zazozon vowurol.");
+  });
+
   it("--map with --order applies both to the original parse", () => {
     assertWritten(["--seq", "role=z", "role=z", "role=v", "--order", "3,1,2", "--map", "series=o:e"], JOIN, "vowurol zazozon zel.");
   });

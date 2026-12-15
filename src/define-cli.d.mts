@@ -20,7 +20,7 @@ export interface FlagSpec {
   check?: (value: string) => CheckResult;
   /** String flags only: given alone (`--program`) the flag takes this value and not the next word; `--program=full` gives its own. */
   bare?: string;
-  /** String flags only: after its value the flag also takes each next word this accepts (`--seq a=1 b=2`); its value is then the list of its words. */
+  /** String flags only: after its value the flag also takes each next word this accepts (`--seq a=1 b=2`); its value is then the list of its words. `check` and `choices` read the first word only; the words `more` takes go unchecked. */
   more?: (word: string) => boolean;
   /**
    * String flags only: the flag takes no word of its own; each word after it that no other flag takes, up to the next
@@ -28,6 +28,8 @@ export interface FlagSpec {
    * them. Its value is the list, empty when given alone, `undefined` when not given.
    */
   gathers?: boolean;
+  /** String flags only: the flag takes an empty value (`--replace ''`), which is otherwise refused as a missing one. */
+  empty?: boolean;
 }
 
 export interface ArgSpec {
@@ -111,8 +113,8 @@ export interface Cli<S extends CliSpec> {
   parse(argv: readonly string[], io?: CliIo): Parsed<S>;
   /** As `parse`, but a bad argument throws a `CliRefusal` with its bare message; `--help` still ends the process. */
   read(argv: readonly string[], io?: CliIo): Parsed<S>;
-  /** Ends the run as a bad argument does: one line on stderr naming the script, then exit 2. */
-  refuse(message: string, io?: CliIo): never;
+  /** Ends the run as a bad argument does: one line on stderr naming the script (and `command`, when given), then exit 2. */
+  refuse(message: string, io?: CliIo, command?: string): never;
 }
 
 /** A bad argument, as `read` throws it. */

@@ -390,6 +390,8 @@ export type FileRewrite = {
   reviews: { raw: string; message: string; line: number }[];
   parseErrors: { span: string; line: number; reason: string }[];
   unplacedGloss: { from: string; to: string; line: number }[];
+  /** Gloss pairs left as documented because the parser rejects their Ageben (0-based line of the Ageben). */
+  rejectedGloss: { ageben: string; line: number }[];
 };
 
 /**
@@ -424,13 +426,14 @@ export function rewriteMarkdownSpans(
   );
   const regloss = applied.length
     ? reglossMarkdown(text, tables, (pair) => nextTexts.has(pair.ageben.trim()))
-    : { text, edits: [], unplaced: [] };
+    : { text, edits: [], unplaced: [], rejected: [] };
   return {
     text: regloss.text,
     replacements: [],
     reviews: [],
     parseErrors,
     unplacedGloss: regloss.unplaced.map((edit) => ({ from: edit.from, to: edit.to, line: edit.line })),
+    rejectedGloss: regloss.rejected.map((pair) => ({ ageben: pair.ageben, line: pair.line })),
   };
 }
 
@@ -458,7 +461,7 @@ export function rewritePlainSpans(
     source,
     applied.map((p) => ({ index: p.example.index, length: p.example.source.length, next: p.nextSource })),
   );
-  return { text, replacements: [], reviews: [], parseErrors, unplacedGloss: [] };
+  return { text, replacements: [], reviews: [], parseErrors, unplacedGloss: [], rejectedGloss: [] };
 }
 
 /** Current map-field values on a word (marker is the surface spelling). */

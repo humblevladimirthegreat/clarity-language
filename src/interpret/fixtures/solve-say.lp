@@ -18,11 +18,12 @@
 % t:0.17 = k44
 % t:0.18 = k45
 % t:0.19 = k46
-% t:0.20 = k37
-% t:0.21 = k47
-% t:0.22 = k48
-% t:0.23 = k49
-% t:0.24 = k50
+% t:0.20 = k55
+% t:0.21 = k37
+% t:0.22 = k47
+% t:0.23 = k48
+% t:0.24 = k49
+% t:0.25 = k50
 
 % Generic rules (docs/meta/solver.md).
 clash(P) :- holds(P), holds(neg(P)).
@@ -210,30 +211,40 @@ holds(say(X,b,u,a,r,ezuyo(z(azozo),b(X)))) :- member(ls("t:0.19",b),X,G), on("t:
 fired("t:0.19",say(X,b,u,a,r,ezuyo(z(azozo),b(X)))) :- member(ls("t:0.19",b),X,G), on("t:0.19").
 % t:0.20
 on("t:0.20").
-holds(say(rules,v,u,a,l,if(ezuyo(z(alazu)),owuro(z(azozo))))) :- on("t:0.20").
-fired("t:0.20",say(rules,v,u,a,l,if(ezuyo(z(alazu)),owuro(z(azozo))))) :- on("t:0.20").
+clash(say(rules,v,u,o,l,notall("t:0.20"))) :- fits(i("t:0.20",1),P1), holds(say(rules,v,u,o,l,P1)), fits(i("t:0.20",2),P2), holds(say(rules,v,u,o,l,P2)), on("t:0.20").
+fired("t:0.20",say(rules,v,u,o,l,notall("t:0.20"))) :- fits(i("t:0.20",1),P1), holds(say(rules,v,u,o,l,P1)), fits(i("t:0.20",2),P2), holds(say(rules,v,u,o,l,P2)), on("t:0.20").
+used("t:0.20",say(rules,v,u,o,l,notall("t:0.20")),say(rules,v,u,o,l,P1)) :- fits(i("t:0.20",1),P1), holds(say(rules,v,u,o,l,P1)), fits(i("t:0.20",2),P2), holds(say(rules,v,u,o,l,P2)), on("t:0.20").
+used("t:0.20",say(rules,v,u,o,l,notall("t:0.20")),say(rules,v,u,o,l,P2)) :- fits(i("t:0.20",1),P1), holds(say(rules,v,u,o,l,P1)), fits(i("t:0.20",2),P2), holds(say(rules,v,u,o,l,P2)), on("t:0.20").
 % t:0.21
 on("t:0.21").
 holds(say(rules,v,u,a,l,if(ezuyo(z(alazu)),owuro(z(azozo))))) :- on("t:0.21").
 fired("t:0.21",say(rules,v,u,a,l,if(ezuyo(z(alazu)),owuro(z(azozo))))) :- on("t:0.21").
 % t:0.22
 on("t:0.22").
-holds(say(rules,v,u,a,l,may(owuro(z(azozo))))) :- on("t:0.22").
-fired("t:0.22",say(rules,v,u,a,l,may(owuro(z(azozo))))) :- on("t:0.22").
+holds(say(rules,v,u,a,l,if(ezuyo(z(alazu)),owuro(z(azozo))))) :- on("t:0.22").
+fired("t:0.22",say(rules,v,u,a,l,if(ezuyo(z(alazu)),owuro(z(azozo))))) :- on("t:0.22").
 % t:0.23
 on("t:0.23").
-holds(say(rules,v,u,a,l,against(owuro(z(azozo)),plan(sp("a"))))) :- on("t:0.23").
-fired("t:0.23",say(rules,v,u,a,l,against(owuro(z(azozo)),plan(sp("a"))))) :- on("t:0.23").
+holds(say(rules,v,u,a,l,may(owuro(z(azozo))))) :- on("t:0.23").
+fired("t:0.23",say(rules,v,u,a,l,may(owuro(z(azozo))))) :- on("t:0.23").
 % t:0.24
 on("t:0.24").
-holds(say(rules,v,u,a,l,because(ezuyo(z(alazu)),owuro(z(azozo))))) :- on("t:0.24").
-fired("t:0.24",say(rules,v,u,a,l,because(ezuyo(z(alazu)),owuro(z(azozo))))) :- on("t:0.24").
+holds(say(rules,v,u,a,l,against(owuro(z(azozo)),plan(sp("a"))))) :- on("t:0.24").
+fired("t:0.24",say(rules,v,u,a,l,against(owuro(z(azozo)),plan(sp("a"))))) :- on("t:0.24").
+% t:0.25
+on("t:0.25").
+holds(say(rules,v,u,a,l,because(ezuyo(z(alazu)),owuro(z(azozo))))) :- on("t:0.25").
+fired("t:0.25",say(rules,v,u,a,l,because(ezuyo(z(alazu)),owuro(z(azozo))))) :- on("t:0.25").
 
 % Fits, from match().
 fits(c("t:0.10"),ezuyo(z(alazu))).
 fits(ezuyo(z(alazu)),c("t:0.10")).
 fits(o("t:0.10"),owuro(z(azozo))).
 fits(owuro(z(azozo)),o("t:0.10")).
+fits(i("t:0.20",1),owuro(z(azozo))).
+fits(owuro(z(azozo)),i("t:0.20",1)).
+fits(i("t:0.20",2),owuro(z(alazu))).
+fits(owuro(z(alazu)),i("t:0.20",2)).
 fits(owuro(z(ls("t:0.18",z))),owuro(z(ls("t:0.17",z)))).
 
 % Members, from claimMemberLists().

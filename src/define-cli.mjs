@@ -28,8 +28,8 @@ function checkSpec(spec, where, nested) {
       if (shorts.has(flag.short)) throw new Error(`defineCli: ${where} uses -${flag.short} twice (-h is --help)`);
       shorts.add(flag.short);
     }
-    if (flag.type === "boolean" && (flag.path || flag.check || flag.choices || flag.value || flag.bare !== undefined || flag.more || flag.gathers)) {
-      throw new Error(`defineCli: ${where} --${name} is boolean, so it takes no value, path, check, choices, bare, more or gathers`);
+    if (flag.type === "boolean" && (flag.path || flag.check || flag.choices || flag.value || flag.bare !== undefined || flag.more || flag.gathers || flag.empty)) {
+      throw new Error(`defineCli: ${where} --${name} is boolean, so it takes no value, path, check, choices, bare, more, gathers or empty`);
     }
     if (flag.bare !== undefined && flag.more) throw new Error(`defineCli: ${where} --${name} has both bare and more`);
     if (flag.gathers && (flag.bare !== undefined || flag.more || flag.multiple || flag.default !== undefined)) {
@@ -200,7 +200,8 @@ function parseLeaf(spec, argv, base) {
   const gather = (at, value) => at.value.push(at.flag.path ? path().resolve(base, checked(at.flag, at.label, value)) : checked(at.flag, at.label, value));
   for (const token of tokens) {
     if (token.kind === "positional") {
-      if (open?.flag.more(token.value)) open.value.push(checked(open.flag, open.label, token.value));
+      // A word `more` takes is the flag's own and goes unchecked; `check` reads the flag's value, its first word.
+      if (open?.flag.more(token.value)) open.value.push(token.value);
       else if (gathering) {
         open = undefined;
         gather(gathering, token.value);
@@ -229,8 +230,8 @@ function parseLeaf(spec, argv, base) {
     } else if (flag.bare !== undefined) {
       value = token.inlineValue ? checked(flag, label, token.value) : flag.bare;
     } else {
-      // A next word that looks like a flag is a missing value, not the value (`--since --history`).
-      if (token.value === undefined || token.value === "" || (!token.inlineValue && /^-./.test(token.value))) {
+      // A next word that looks like a flag is a missing value, not the value (`--since --history`); '' is one unless the flag takes `empty`.
+      if (token.value === undefined || (token.value === "" && !flag.empty) || (!token.inlineValue && /^-./.test(token.value))) {
         throw new CliRefusal(`${label} needs a value (${flag.value ?? "VALUE"})`);
       }
       value = checked(flag, label, token.value);
@@ -330,6 +331,6 @@ export function defineCli(spec) {
         return refuseWith(context, error.message, error.command);
       }
     },
-    refuse: (message, io = {}) => refuseWith(runContext(io), message),
+    refuse: (message, io = {}, command) => refuseWith(runContext(io), message, command),
   };
 }
