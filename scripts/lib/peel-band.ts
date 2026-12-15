@@ -16,6 +16,7 @@ import { editFrontMatter } from "../../src/lint/page-front-matter.js";
 import { checkpointFrontMatter } from "../../src/page-contracts.js";
 import { GRAMMAR_DIR } from "../../src/repo-paths.js";
 import { writeMovedPages } from "./hash-rows.ts";
+import { idsInRange } from "./heading-clusters.ts";
 
 const BAND_TITLE = new Set<string>(BANDS);
 const PRACTICE_TITLE = /^(?:translation )?practice$/i;
@@ -269,16 +270,6 @@ function cutRange(markdown: string, start: number, end: number): string {
 
 function idsIn(markdown: string): string[] {
   return [...grammarHeadings(markdown).map((h) => h.id), ...anchorTags(markdown).map((a) => a.id)];
-}
-
-function idsInRange(markdown: string, start: number, end: number): string[] {
-  const headingIds = grammarHeadings(markdown)
-    .filter((h) => h.offset >= start && h.offset < end)
-    .map((h) => h.id);
-  const tagIds = anchorTags(markdown)
-    .filter((a) => a.offset >= start && a.offset < end)
-    .map((a) => a.id);
-  return [...new Set([...headingIds, ...tagIds])];
 }
 
 function rewriteLocalLinks(text: string, dest: (id: string) => string | undefined): string {

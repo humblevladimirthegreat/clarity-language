@@ -8,18 +8,14 @@
  * unit, so a parent in another band names a unit. Split Practice by hand. Afterwards, regenerate the
  * cheat-sheet blocks and run the build.
  */
-import { existsSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { readFileSync } from "node:fs";
 
 import { defineCli } from "../src/define-cli.mjs";
-import { BANDS, type Band } from "../src/lint/learning-order.js";
-import { GRAMMAR_DIR as grammarDir, grammarFile, REPO_ROOT } from "../src/repo-paths.js";
+import { BANDS } from "../src/lint/learning-order.js";
+import { GRAMMAR_DIR as grammarDir } from "../src/repo-paths.js";
 import { planHashMoves } from "./lib/hash-rows.ts";
-import { rewriteRepo } from "./lib/link-rewrite.ts";
-import { addSittingToUnit, sidebarPath, UNIT_EXPORT, writeSitting } from "./lib/peel-band.ts";
+import { bandCheck, peelPaths, runPeel, sidebarStep, SITTING_FLAGS, sittingOptions, type SittingOptions, writePeel } from "./lib/peel-cli.ts";
 import { peelHeadings } from "./lib/peel-headings.ts";
-
-const readingOrderPath = sidebarPath(grammarDir);
 
 const cli = defineCli({
   summary:
@@ -33,12 +29,9 @@ const cli = defineCli({
       type: "string",
       value: "BAND",
       help: `required: the new sitting's band (${BANDS.join(", ")}); the file goes in its folder`,
-      check: (value) => BANDS.includes(value.toLowerCase() as Band) || BANDS.join(" / "),
+      check: bandCheck,
     },
-    to: { type: "string", value: "PAGE", help: "required: the new sitting's filename; it must not exist yet" },
-    title: { type: "string", value: "TEXT", help: "required: the new sitting's H1 and sidebar text" },
-    "h1-id": { type: "string", value: "ID", help: "the H1's {#id}; default the first free of the title's slug, the page stem, `<slug>-sitting`" },
-    unit: { type: "string", value: "TITLE", help: "put the sidebar row at the end of that unit of the band; default right after the parent" },
+    ...SITTING_FLAGS,
     write: {
       type: "boolean",
       help: "apply: write the sitting (with a generate checkpoint entry), the parent, the sidebar row in reading-order.json,\nthe movedFrom rows, and link rewrites repo-wide; default a dry run that only prints them",
@@ -50,16 +43,7 @@ const cli = defineCli({
   },
 });
 
-type Options = {
-  parent: string;
-  ids: string[];
-  band: Band;
-  to: string;
-  title: string;
-  h1Id?: string | undefined;
-  unit?: string | undefined;
-  write: boolean;
-};
+type Options = SittingOptions & { ids: string[] };
 
 function readOptions(argv: string[]): Options {
   const { flags } = cli.parse(argv);
@@ -67,27 +51,15 @@ function readOptions(argv: string[]): Options {
   const ids = (flags.ids ?? "").split(",").map((id) => id.trim()).filter(Boolean);
   if (!parent || ids.length === 0 || !band || !to || !title) return cli.refuse("--parent, --ids, --band, --to and --title are required");
   return {
-    parent: normalizePage(parent),
+    ...sittingOptions({ ...flags, parent, band, to, title }),
     ids,
-    band: band.toLowerCase() as Band,
-    to: normalizePage(to),
-    title,
-    h1Id: flags["h1-id"],
-    unit: flags.unit,
-    write: flags.write,
   };
-}
-
-function normalizePage(value: string): string {
-  return `${value.replace(/^.*\//, "").replace(/\.(?:md|html)$/, "")}.md`;
 }
 
 function main(): void {
   const options = readOptions(process.argv.slice(2));
-  const parentPath = grammarFile(options.parent);
-  const sittingPath = join(grammarDir, options.band, options.to);
-  if (!existsSync(parentPath)) throw new Error(`missing ${relative(REPO_ROOT, parentPath)}`);
-  if (existsSync(sittingPath)) throw new Error(`${options.to} already exists`);
+  const paths = peelPaths(options);
+  const { parentPath } = paths;
 
   const result = peelHeadings({
     parentPage: options.parent,
@@ -102,14 +74,7 @@ function main(): void {
   console.log(`Sitting ${options.to} (${options.band}):`);
   console.log(`  H1 ${options.title}`);
   console.log(`  moved ids: ${result.movedIds.join(", ") || "(none)"}`);
-  const nextReadingOrder = addSittingToUnit(readFileSync(readingOrderPath, "utf8"), {
-    exportName: UNIT_EXPORT[options.band],
-    item: { text: options.title, link: `/${options.to.replace(/\.md$/, "")}` },
-    parentLink: `/${options.parent.replace(/\.md$/, "")}`,
-    unit: options.unit,
-  });
-  const where = options.unit ? `at the end of unit "${options.unit}"` : `after ${options.parent}, in its unit`;
-  console.log(`Sidebar: add ${result.holding.page} to ${options.band} ${where} (${result.holding.title})`);
+  const nextReadingOrder = sidebarStep(options, result.holding);
   const hashRows = planHashMoves(
     result.movedIds.map((id) => ({ from: options.parent, id, into: options.to, toId: id })),
     grammarDir,
@@ -127,26 +92,7 @@ function main(): void {
     return;
   }
 
-  writeSitting({
-    grammarDir,
-    parentFile: relative(grammarDir, parentPath),
-    parent: result.parent,
-    sittingFile: relative(grammarDir, sittingPath),
-    sitting: result.sitting,
-    sidebar: nextReadingOrder,
-    hashRows: hashRows.rows,
-  });
-
-  const skip = new Set([parentPath, sittingPath, readingOrderPath]);
-  for (const { file, changes } of rewriteRepo(result.linkMap, result.homeMap, { skip, write: true })) {
-    console.log(`Rewrote ${file} (${changes.length || "links"})`);
-  }
-  console.log(`Wrote ${relative(REPO_ROOT, sittingPath)} and updated ${options.parent}.`);
+  writePeel(options, paths, result, nextReadingOrder, hashRows.rows);
 }
 
-try {
-  main();
-} catch (err) {
-  console.error(err instanceof Error ? err.message : err);
-  process.exit(1);
-}
+runPeel(main);
