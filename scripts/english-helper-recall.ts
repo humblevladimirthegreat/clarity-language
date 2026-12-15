@@ -139,8 +139,8 @@ const json = flags.json;
 const check = flags.check;
 const writeBaseline = flags["write-baseline"];
 const wait = flags.wait;
-// The check is deferred until the epic `recall-check-in-runs.md` lands (the user's word, 2026-12-15): it fails at
-// once, before the lock and before any scoring, so no caller waits minutes for it.
+// The check is deferred (docs/meta/procedures/english-helper.md#changing-the-helper): it fails at once, before the
+// lock and before any scoring, so no caller waits minutes for it.
 if (check) {
   console.error("english-helper-recall --check: deferred until the epic `recall-check-in-runs.md` lands; it fails at once and scores nothing (run without --check to score the helper)");
   process.exit(1);
