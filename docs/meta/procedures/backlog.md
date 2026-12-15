@@ -172,6 +172,18 @@ A story is **ready** when all of these hold ([Definition of Ready](planning.md#d
 
 A story whose record has a cloud part is not ready for `next` either, since it is already running in a [cloud session](cloud-runs.md#a-story-in-the-cloud) or waits for one: a [held launch](cloud-runs.md#a-held-launch) writes the cloud part too, before it fires. `next` passes either over.
 
+Each block a story has is of one **kind**, which says what clears it. The code that writes a block gives it its kind (`readiness` in `scripts/lib/backlog.ts`, kinds in `scripts/lib/block-kinds.ts`), and every reader groups or filters on the kind, never on the text. The texts below are as `next --explain` prints them, most urgent kind first:
+
+| Kind | Blocks | What clears it |
+|------|--------|----------------|
+| `decision` | `user decision open`, `parked: N open decisions`, `epic X parked: N open decisions` | the user answers, or lifts the park |
+| `broken` | `after X (no such story)`, `epic X not found`, `epic X has no **Status:** keyword` | a data fix: the reference or the epic's header is wrong |
+| `incomplete` | `no Definition of Done`, `no **Design authority:** line`, `epic refining` | more writing or refinement on the story or its epic |
+| `waiting` | `after X (<status>)`, `epic depends on X (not landed)`, and the reason `next` adds for a story another slot's story holds back | clears by itself when other work lands |
+| `deferred` | `deferred until D` | clears by itself on that date |
+| `priority` | `no priority`, `epic has no priority` | the user sets a priority ([who sets a priority](#who-sets-a-priority)) |
+| `status` | `status <s>` | none to act on: the story is already past `todo` |
+
 When a standing epic's **Source:** file has [urgent items](#follow-ups) and no urgent refill of it has a priority, plain `next` (and `--explain`, not `--count` or `--slots`) prints one last line naming the epic, the count, the oldest one's age and the command that writes the urgent refill, or the open urgent refill that waits for a priority. The pick does not change.
 
 ### How next picks

@@ -61,6 +61,19 @@ Reload after changing the runner's own code (`scripts/run-queue.ts` and what it 
 - the release of a stale or stopped session-build claim, which runs `npm run run-story -- <id> --session --release` in the main checkout: it records the build's `spent` and drops the claim, leaving the story at its phase for the runner, or back at `todo`, its worktree and branch removed, when `run/<id>` holds no commits ([stopping](session-builds.md#stopping));
 - the **command at next reload**: one shell command, set only from this machine, that the launcher runs once in the main checkout between the old child and the new at the runner's next reload. It asks for no reload, and the hook denies a session's write to its file (`scripts/lib/reload-command.ts`).
 
+Each backlog item carries a **readiness badge** naming the most urgent [kind](backlog.md#ready-and-next) among its `todo` stories' blocks, with a count of the stories each other kind holds back after it (`needs decision · 2 waiting`); its title gives the first block of each kind:
+
+| Badge | Kind | Colour | Shows |
+|-------|------|--------|-------|
+| `needs decision` | `decision` | red | always: a decision or park waits on the user |
+| `broken ref` | `broken` | red | always: an `after`, an epic or an epic's header to fix |
+| `incomplete` | `incomplete` | orange | always: the story or its epic needs more writing |
+| `waiting` | `waiting` | plain | only while no story of the item is ready or under way |
+| `deferred` | `deferred` | plain | only while no story of the item is ready or under way |
+| `no priority` | `priority` | plain | for an item with no priority of its own; a story that lacks only its own shows through its `set` input |
+
+A `status` block is never counted. Each story's block line leads with a chip of its block's kind, in the same colour. `npm run run-queue -- --status` prints the same word on an item's head: `no priority` for an item with none, else the badge's first label.
+
 What it shows and how is in the header comments of `scripts/runner-ui.ts` and `scripts/runner-ui/`, and in `scripts/runner-ui.test.ts`.
 
 ### The stage
