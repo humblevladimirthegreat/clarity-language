@@ -1,11 +1,6 @@
 # Idea: vocab flashcards v3
 
-**Status:** IDEA 2026-11-21. v2 shipped 2026-11-21: four Ageben packs (Beginner, Intermediate, Advanced, Everything), unlocked one checkpoint at a time, with overlay, ending, set and closed-word notes, built at publish and offered on the [Flashcards](../../grammar/flashcards.md) page; [`docs/meta/flashcards.md`](../../meta/flashcards.md) owns it. **Decided by agent** during v2, kept until the user reviews them:
-- 2026-11-21: `gezem` / `govam` on a noun are taught at `more-hinges.md#time-hinge-on-noun` with the other noun hinges; their anchors moved there from beginner `dependents.md#hinges`, whose two sentences naming them went (a `/ɡ/` hinge with `/b/` is taught later). High, not flagged, `9a6714b9`.
-- 2026-11-21: the `/ɡ/` and `/w/` as-of resume forms (`genar`, `gunor`, `wenar`, `wunor`) take the snapshot of the matching earlier pair, taught with examples at `as-of.md#as-of`. Medium, not flagged, `99d9109f`.
-- 2026-11-21: `hadam` on an event names what the act puts in as the filling (`zazozon vobuvul hadam bledudal` *Azozon pours, filling something with tea*), at `of-relations.md#of-relations`. Medium, not flagged, `a63e020d`.
-- 2026-11-21: Anki's default import drops the suspension (it resets scheduling), so the Flashcards page tells the learner to tick **Import any learning progress**, and the U25 import check imports with `with_scheduling=True`; the alternative was a different unlock mechanism. Medium, not flagged, `9e905ed2`.
-- 2026-11-21: Anki's default new-card sort (*Card type, then order gathered*) breaks note order within a day, so the Flashcards page tells the learner to set the Ageben preset to **Order gathered**; the alternative, a deck preset inside the `.apkg`, applies only if the learner ticks *Import deck presets* and genanki lacks it. Medium, not flagged, `40cf18cf`.
+**Status:** IDEA 2026-11-21. v2 shipped 2026-11-21: four Ageben packs (Beginner, Intermediate, Advanced, Everything), unlocked one checkpoint at a time, with overlay, ending, set and closed-word notes, built at publish and offered on the [Flashcards](../../grammar/flashcards.md) page; [`docs/meta/flashcards.md`](../../meta/flashcards.md) owns it.
 
 **Related:** [`src/flashcards.ts`](../../../src/flashcards.ts), [`src/flashcards-examples.ts`](../../../src/flashcards-examples.ts), [`scripts/flashcards-package.py`](../../../scripts/flashcards-package.py), [`scripts/flashcards-check.py`](../../../scripts/flashcards-check.py), [`data/lexicon-overlays.csv`](../../../data/lexicon-overlays.csv).
 
