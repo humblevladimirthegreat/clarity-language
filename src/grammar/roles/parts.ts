@@ -205,6 +205,32 @@ export const grammar = {
       reject: [],
     },
 
+    // ---- the `a` pointer on `g` and `w` (`enforcePointer`, enforce-binding.ts, chooses the binding and runs these rows) ----
+    {
+      id: "pointerOtherState",
+      shape: "word",
+      rejection: "pointerOtherState",
+      slots: [{ part: ["g"], pointerVowel: ["a"] }],
+      slotsList: "rejected",
+      status: "allowed",
+      message: "a state pointer takes no other vowel (a): no clause names a resulting state for the other to differ from",
+      cite: { anchor: "role-parts.md#content-of-the-event", quote: "`dwugar` and `dwuwar` are not words: no clause names a resulting state or an amount for *the other* to differ from." },
+      accept: ["zazozon dodozel vowurol. zahelan dwuger vayebel."],
+      reject: ["zazozon vowurol. zahelan dwugar vayebel."],
+    },
+    {
+      id: "pointerOtherExtent",
+      shape: "word",
+      rejection: "pointerOtherExtent",
+      slots: [{ part: ["w"], pointerVowel: ["a"] }],
+      slotsList: "rejected",
+      status: "allowed",
+      message: "an extent pointer takes no other vowel (a): no clause names an amount for the other to differ from",
+      cite: { anchor: "role-parts.md#content-of-the-event", quote: "`dwugar` and `dwuwar` are not words: no clause names a resulting state or an amount for *the other* to differ from." },
+      accept: ["zazozon vowurol. zahelan dwuwer vayebel."],
+      reject: ["zazozon dodozel vowurol. zahelan dwuwar vayebel."],
+    },
+
     // ---- reservations: shapes with no reading yet ----
     {
       id: "reserved.roleNonPart",
@@ -232,19 +258,13 @@ export const grammar = {
           { name: "plural", spell: ["x"], min: 0, max: 1 },
         ],
       },
-      status: "open",
-      note: "Role letter + `w` + reach + (a consonant that is not a part + one or two vowels, or a part consonant + two vowels) + ending has no reading.",
+      status: "closed",
+      decision: "design-decisions.md#kind-indefinites",
       advice: "Use a part consonant: `z` `d` `b` `h` `g` `th` `w` `y` `x` `v`.",
       cite: { anchor: "role-parts.md#content-of-the-event", quote: "Watch the part consonant, the letter after the reach vowel." },
       accept: [],
       reject: ["zweyual vowurol.", "zazozon veruvol hweral."],
     },
-  ],
-  // The two rejection ids enforcePointer (src/parse/enforce-binding.ts) raises, which no row carries: they keep no
-  // status until a ruling gives them a row (grammar-tables.md#rows), so their entries sit here.
-  unruledMessages: [
-    { id: "pointerOtherState", message: "a state pointer takes no other vowel (a): no clause names a resulting state for the other to differ from", messageAt: "role-parts.md#content-of-the-event" },
-    { id: "pointerOtherExtent", message: "an extent pointer takes no other vowel (a): no clause names an amount for the other to differ from", messageAt: "role-parts.md#content-of-the-event" },
   ],
   prose: {
     judged: ["role-parts.md"],
@@ -258,7 +278,6 @@ export const grammar = {
     pending: [
       { anchor: "role-parts.md#reach", quote: "And a role word always has a reach: a plain label can leave it out, but a role word can't.", why: "the reach is required by the role word's shape in the word grammar (a bare `zwzeduyol` fails to parse); design-decisions.md#role-reach-at-the-front; no field states it" },
       { anchor: "role-parts.md#reach", quote: "So far you've used `u` and `o` there, and a role word takes every [label reach](/label-seams#reach-vowels) vowel in that spot, pairs included.", why: "the reach rows (`role.scope.*`) are predication/reach.ts's and roles/core.ts's; a second cite there backs it" },
-      { anchor: "role-parts.md#content-of-the-event", quote: "`dwugar` and `dwuwar` are not words: no clause names a resulting state or an amount for *the other* to differ from.", why: "`pointerOtherState` and `pointerOtherExtent` keep no status until they are ruled; the rule is code in `enforcePointer`" },
     ],
   },
 } satisfies GrammarFile;

@@ -540,8 +540,10 @@ export function thing(word: LexWord): Term {
     return { kind: "thing", head: word, root: rootOf(word), named: false, values: { ...termValues(word), gloss: joinMarkerLabel(word, {}) }, details: [] };
   }
   // `-n` / `-ln` marks a name unless the word's row says `reads.named: false` (join-relations.md#join-relations: "On a
-  // join-relation `-n` does not mark a name"; the word is its row's job, `values.job`).
-  const named = (word.ending === "n" || word.ending === "ln") && !namesNothing(wordKey(word));
+  // join-relation `-n` does not mark a name"; the word is its row's job, `values.job`). A mid-word `x` word's family
+  // row counts too, whatever slot it fills: a role compound's `-n` is any such participant (roles.md#the-extra-b-party-b).
+  const keys = [wordKey(word), ...(word.family.kind === "x" ? [`xFamily:${word.family.xFamily}`] : [])];
+  const named = (word.ending === "n" || word.ending === "ln") && !keys.some(namesNothing);
   return { kind: "thing", head: word, root: rootOf(word), named, values: termValues(word), details: [] };
 }
 
