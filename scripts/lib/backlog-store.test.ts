@@ -3,6 +3,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
+import { Worker } from "node:worker_threads";
 
 import {
   createStore,
@@ -16,6 +17,7 @@ import {
   StoreRecordError,
   type StoreRules,
   type StoreUpgrade,
+  StoreUpgradeStepError,
   storeVersion,
   StoreVersionError,
   STORE_VERSION,
@@ -362,7 +364,7 @@ describe("a store's version", () => {
     );
     assert.equal(storeVersion(file), STORE_VERSION);
     // A version with no step is refused the same way, after the step before it ran.
-    assert.throws(() => upgradeStore(file, { version: to, steps: { [STORE_VERSION]: first } }), /no upgrade step from store version/);
+    assert.throws(() => upgradeStore(file, { version: to, steps: { [STORE_VERSION]: first } }), (e: unknown) => e instanceof StoreUpgradeStepError && e.from === STORE_VERSION + 1 && /no upgrade step from store version/.test(e.message));
     assert.equal(storeVersion(file), STORE_VERSION);
     const store = track(openStore(file, rules));
     assert.deepEqual(store.dump(), sampleDump());
@@ -379,7 +381,41 @@ describe("a store's version", () => {
     assert.equal(storeVersion(file), newer);
   });
 
+  it("is read by storeVersion, openStore and upgradeStore once a lock another connection holds is let go", async () => {
+    const file = join(tempDir(), "store.db");
+    createStore(file, rules, sampleDump()).close();
+    // The lock is held on a thread of its own, since each read blocks this one while it waits.
+    const held = async (): Promise<Worker> => {
+      const worker = new Worker(LOCK_HOLDER, { eval: true, workerData: { file, ms: 200 } });
+      await new Promise((go) => worker.once("message", go));
+      return worker;
+    };
+    const ended = (worker: Worker) => new Promise((go) => worker.once("exit", go));
+    let worker = await held();
+    assert.equal(storeVersion(file), STORE_VERSION);
+    await ended(worker);
+    worker = await held();
+    openStore(file, rules).close();
+    await ended(worker);
+    worker = await held();
+    assert.deepEqual(upgradeStore(file, { steps: {} }), { from: STORE_VERSION, to: STORE_VERSION, lines: [] });
+    await ended(worker);
+  });
 });
+
+/**
+ * A worker's code: it takes the write lock of the store at `workerData.file` in exclusive locking mode, so another
+ * connection's read finds the file locked; posts a message; and lets the lock go after `workerData.ms`.
+ */
+const LOCK_HOLDER = `const { DatabaseSync } = require("node:sqlite");
+const { parentPort, workerData } = require("node:worker_threads");
+const db = new DatabaseSync(workerData.file);
+db.exec("PRAGMA locking_mode = EXCLUSIVE; BEGIN EXCLUSIVE; CREATE TABLE held (x)");
+parentPort.postMessage("held");
+setTimeout(() => {
+  db.exec("ROLLBACK");
+  db.close();
+}, workerData.ms);`;
 
 describe("the upgrade from version 1 to 2", () => {
   afterEach(cleanup);

@@ -5,7 +5,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 
-import { changedPages, checkRev, pagePath, showAt } from "./lib/grammar-git.ts";
+import { changedPages, pagePath, revRefusal, showAt } from "./lib/grammar-git.ts";
 import { WORDING_FIX, wordingProblems } from "../src/lint/sections.ts";
 import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
@@ -20,14 +20,19 @@ const cli = defineCli({
     since: { type: "string", value: "REV", default: "HEAD", help: "the revision to compare against" },
   },
   args: [{ name: "paths", optional: true, variadic: true, path: true, help: "pages to check (default: every changed or untracked grammar page)" }],
-  exits: { 0: "every page changes wording only", 1: ["a page changes more than wording, or is new, deleted or missing", "--since is not a revision"] },
+  exits: {
+    0: "every page changes wording only",
+    1: "a page changes more than wording, or is new, deleted or missing",
+    2: ["a bad argument", "--since is not a revision"],
+  },
 });
 
 const { flags, args } = cli.parse(process.argv.slice(2));
 const rev = flags.since;
 // Each page as a path from the repo root, which pagePath also reads as a name under docs/grammar/.
 const paths = args.paths.map((path) => relative(REPO_ROOT, path));
-checkRev(rev);
+const why = revRefusal(rev);
+if (why) cli.refuse(why);
 
 const pages = paths.length ? paths.map(pagePath) : changedPages(rev, { includeDeleted: true });
 const lines: string[] = [];

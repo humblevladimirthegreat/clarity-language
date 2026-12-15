@@ -333,6 +333,16 @@ export class StoreVersionError extends Error {
   }
 }
 
+/** Thrown when `upgradeStore` finds no upgrade step from store version `from` to the next. */
+export class StoreUpgradeStepError extends Error {
+  readonly from: number;
+  constructor(from: number) {
+    super(`there is no upgrade step from store version ${from} to ${from + 1}`);
+    this.name = "StoreUpgradeStepError";
+    this.from = from;
+  }
+}
+
 /** Thrown when a record is not what the rules accept. `subject` names the record. */
 export class StoreRecordError extends Error {
   readonly subject: StoredSubject;
@@ -436,9 +446,14 @@ function openExisting(file: string): DatabaseSync {
   }
 }
 
+/** Has a connection wait out a lock another process holds, up to `BUSY_TIMEOUT_MS`: set before its first read. */
+function waitWhenBusy(db: DatabaseSync): void {
+  db.exec(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS}`);
+}
+
 /** The settings of a connection to a database file: wait for a busy file, and write-ahead logging. */
 function tuneFile(db: DatabaseSync): void {
-  db.exec(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS}`);
+  waitWhenBusy(db);
   db.exec("PRAGMA journal_mode = WAL");
 }
 
@@ -685,6 +700,7 @@ export function openStore<S, E, C>(file: string, rules: StoreRules<S, E, C>, opt
   const expected = opts.version ?? STORE_VERSION;
   const db = openExisting(file);
   try {
+    waitWhenBusy(db);
     const stored = userVersion(db);
     if (stored !== expected) throw new StoreVersionError(stored, expected);
     tuneFile(db);
@@ -744,6 +760,7 @@ export function memoryStore<S, E, C>(rules: StoreRules<S, E, C>, dump: StoreDump
 export function storeVersion(file: string): number {
   const db = openExisting(file);
   try {
+    waitWhenBusy(db);
     return userVersion(db);
   } finally {
     db.close();
@@ -754,7 +771,8 @@ export function storeVersion(file: string): number {
  * Upgrades the store at `file` to the code's version: each step from the stored version up runs in turn, and the
  * new version is set, all in one transaction. A step that throws, or a version with no step, leaves the store as it
  * was. Returns the version it found and the version it left; a store already at the code's version is left alone.
- * Throws `StoreVersionError` when the store is newer than the code.
+ * Throws `StoreVersionError` when the store is newer than the code, and `StoreUpgradeStepError` when a version on the
+ * way has no step.
  */
 export function upgradeStore(file: string, opts: UpgradeOptions = {}): UpgradeResult {
   const to = opts.version ?? STORE_VERSION;
@@ -763,7 +781,7 @@ export function upgradeStore(file: string, opts: UpgradeOptions = {}): UpgradeRe
   const after: (() => void)[] = [];
   const db = openExisting(file);
   try {
-    db.exec(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS}`);
+    waitWhenBusy(db);
     const out = inWrite(db, () => {
       const from = userVersion(db);
       if (from > to) throw new StoreVersionError(from, to);
@@ -771,7 +789,7 @@ export function upgradeStore(file: string, opts: UpgradeOptions = {}): UpgradeRe
       const handle = upgradeHandle(db, { settingsFile: opts.settingsFile === undefined ? oldSettingsFile(file) : opts.settingsFile, lines, after });
       for (let version = from; version < to; version++) {
         const step = steps[version];
-        if (!step) throw new Error(`there is no upgrade step from store version ${version} to ${version + 1}`);
+        if (!step) throw new StoreUpgradeStepError(version);
         step(handle);
       }
       setUserVersion(db, to);
@@ -802,6 +820,7 @@ export function openUpgradedCopy<S, E, C>(
     const copy = join(dir, "store.db");
     const db = openExisting(file);
     try {
+      waitWhenBusy(db);
       db.exec(`VACUUM INTO '${copy.replaceAll("'", "''")}'`);
     } finally {
       db.close();

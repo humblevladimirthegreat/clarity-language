@@ -39,18 +39,19 @@ function mayImportStore(path: string): boolean {
   return beside || path === OWN_TEST || MIGRATION.includes(path) || path.startsWith(SCENES_DIR);
 }
 
-/** One line per file that imports SQLite and is not the store module, or imports the store module and may not. */
 /**
- * The one other file that may import SQLite: the run-queue hook, which runs under plain `node` on every Bash call and
- * reads one story's `sessionBuild` part read-only to let its claiming session's `run-story --session` through.
+ * The one other module that may import SQLite: the run-queue hook, which runs under plain `node` on every Bash call and
+ * reads one story's `sessionBuild` part read-only to let its claiming session's `run-story --session` through. The
+ * store's own test may too, for a second connection that holds the file's lock while the store reads.
  */
 const HOOK_READER = "scripts/hooks/deny-run-queue.mjs";
 
+/** One line per file that imports SQLite and may not, or imports the store module and may not. */
 function findings(files: readonly SourceFile[]): string[] {
   const out: string[] = [];
   for (const { path, text } of files) {
     const targets = new Set(specifiers(text).map((specifier) => target(path, specifier)));
-    if (targets.has(SQLITE) && path !== STORE && path !== HOOK_READER) out.push(`${path} imports ${SQLITE}: only ${STORE} may`);
+    if (targets.has(SQLITE) && path !== STORE && path !== HOOK_READER && path !== OWN_TEST) out.push(`${path} imports ${SQLITE}: only ${STORE} may`);
     // The hook's test builds a real store file for the hook to read.
     if (targets.has(STORE.replace(/\.ts$/, "")) && path !== STORE && !mayImportStore(path) && path !== HOOK_READER.replace(/\.mjs$/, ".test.ts")) {
       out.push(`${path} imports ${STORE}: ${WHO_MAY}`);

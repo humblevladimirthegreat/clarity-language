@@ -48,6 +48,22 @@ export class ReviewStore {
   get size(): number {
     return this.byCacheKey.size;
   }
+
+  /** The model tags (model id plus reasoning setting) the stored records were asked under. */
+  tags(): Set<string> {
+    return new Set([...this.byCacheKey.values()].map((r) => r.model));
+  }
+}
+
+/**
+ * The one model tag across the stores, for a command that reads cached results with no model set; else a refusal
+ * naming the stored tags (none, or several).
+ */
+export function storedTag(stores: ReviewStore[]): { tag: string } | { refusal: string } {
+  const tags = [...new Set(stores.flatMap((s) => [...s.tags()]))].sort();
+  if (tags.length === 1) return { tag: tags[0]! };
+  const found = tags.length === 0 ? "no stored results" : `stored results under several models: ${tags.join(", ")}`;
+  return { refusal: `no model set and ${found}; pass --model (or set LM_STUDIO_MODEL)` };
 }
 
 /** Within one point of the flag boundary: a clear score on one pass needs no second opinion. */

@@ -164,8 +164,8 @@ describe("backlog files: a story file", () => {
     putStory("odd", { status: "no such status", epic: null, priority: "high", effort: "high", areas: ["tooling"] });
     putStory("gone", { status: "done", epic: "e.md", priority: null }, true);
     putStory("new", { epic: "e.md", effort: "medium" });
-    put(...epic("e.md", "**Priority:** 2\n", "READY", EPICS_DIR));
-    put(...epic("unnamed.md", "**Priority:** 3 for now\n", "REFINING", EPICS_DIR));
+    put(...epic("e.md", "**Priority:** 2\n", "READY"));
+    put(...epic("unnamed.md", "**Priority:** 3 for now\n", "REFINING"));
     put(...epic("plain.md"));
     const files = loadFiles(root, new Date());
     assert.deepEqual(files.problems, []);

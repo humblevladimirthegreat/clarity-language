@@ -56,6 +56,14 @@ describe("codeCites: full paths", () => {
     ].join("\n");
     assert.deepEqual(dead(text), []);
   });
+  it("checks a relative path that resolves under docs/meta/ from the citing file's folder", () => {
+    const text = '// [x](../../docs/meta/glosses.md#round-trip)\nconst a = "../../docs/meta/glosses.md#missing";';
+    assert.deepEqual(dead(text, "scripts/lib/a.ts"), ["2 docs/meta/glosses.md#missing"]);
+  });
+  it("checks a ../meta/ link a script writes into a page under docs/", () => {
+    const text = 'const a = "[x](../meta/glosses.md#missing) [y](../../meta/procedures/lexicon.md#adding-a-root)";';
+    assert.deepEqual(dead(text, "scripts/lib/a.ts"), ["1 docs/meta/glosses.md#missing"]);
+  });
   it("does not give a full path the ids of a namesake", () => {
     assert.deepEqual(dead("// docs/meta/procedures/lexicon.md#roots"), ["1 docs/meta/procedures/lexicon.md#roots"]);
   });

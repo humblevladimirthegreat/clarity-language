@@ -768,7 +768,7 @@ export function directImporterIndex(files: readonly string[], options: ts.Compil
     const abs = resolve(root, file);
     for (const imp of importsOf(abs, readFileSync(abs, "utf8"))) {
       if (imp.typeOnly || (!imp.spec.startsWith(".") && !imp.spec.startsWith("/"))) continue;
-      const resolved = ts.resolveModuleName(imp.spec, abs, options, ts.sys).resolvedModule?.resolvedFileName;
+      const resolved = resolveImport(imp.spec, abs, options);
       if (!resolved) continue;
       const target = relative(root, resolved);
       if (!index.has(target)) index.set(target, new Set());

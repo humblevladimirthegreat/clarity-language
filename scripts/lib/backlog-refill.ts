@@ -41,7 +41,7 @@ function refillBody(epic: string, epicText: string, scope: RefillScope): string 
  */
 export function writeRefill(root: Checkout, epic: string, opts: RefillOptions = {}): RefillResult {
   const name = epicFile(epic);
-  const backlog = loadBacklog(root, new Date());
+  const backlog = loadBacklog(root, opts.today ? new Date(opts.today) : new Date());
   const scope = opts.scope ?? "full";
   const refusal = refillRefusal(backlog, name, scope);
   if (refusal !== null) return { ok: false, reason: refusal };

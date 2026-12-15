@@ -109,7 +109,7 @@
     "tracked": true
   },
   "scripts/backlog.test.ts": {
-    "hash": "cb21463b6da8",
+    "hash": "8b252a2bfe2d",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -638,7 +638,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-files.test.ts": {
-    "hash": "f9468847a32f",
+    "hash": "98be9ae5bf2a",
     "reads": [
       "docs/backlog/done/",
       "docs/backlog/epics/",
@@ -660,7 +660,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-migrate.test.ts": {
-    "hash": "a675369c11ee",
+    "hash": "54a464c9e05a",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -670,7 +670,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-queue.test.ts": {
-    "hash": "0eb191b9613c",
+    "hash": "190c317505c1",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -851,7 +851,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-store.test.ts": {
-    "hash": "8af829a1a3de",
+    "hash": "b8c0790db9c9",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -954,7 +954,7 @@
     "tracked": true
   },
   "scripts/lib/deps.test.ts": {
-    "hash": "827ac64cfac2",
+    "hash": "20bab8cb1ce0",
     "reads": [
       "tsconfig.json"
     ],
@@ -1065,6 +1065,15 @@
     ],
     "tracked": true
   },
+  "scripts/lib/grammar-git.test.ts": {
+    "hash": "da503316c8a9",
+    "reads": [
+      "package.json",
+      "scripts/lib/git-answers/grammar-git.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/handoff-check.test.ts": {
     "hash": "a7ae1583be1e",
     "reads": [
@@ -1118,8 +1127,9 @@
     "tracked": true
   },
   "scripts/lib/lexicon-review.test.ts": {
-    "hash": "fe783af1c9d9",
+    "hash": "0be87a96cb47",
     "reads": [
+      "data/closed-words.csv",
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
@@ -1129,7 +1139,7 @@
     "tracked": true
   },
   "scripts/lib/link-rewrite.test.ts": {
-    "hash": "c30fe4e9a275",
+    "hash": "532c926c7e64",
     "reads": [
       "AGENTS.md",
       "docs/meta/procedures/",
@@ -1389,7 +1399,7 @@
     "tracked": true
   },
   "scripts/lib/meta-docs-code-cites.test.ts": {
-    "hash": "bcd3746fe73f",
+    "hash": "6d5edd4b91f6",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -1416,7 +1426,7 @@
     "tracked": true
   },
   "scripts/lib/meta-docs-identifiers.test.ts": {
-    "hash": "86f609091c6b",
+    "hash": "46e6dfe9e361",
     "reads": [
       "package.json",
       "scripts/",
@@ -1565,7 +1575,7 @@
     "tracked": true
   },
   "scripts/lib/retarget-id.test.ts": {
-    "hash": "6c11e92d4cd8",
+    "hash": "396afc6bc593",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -2733,7 +2743,7 @@
     "tracked": true
   },
   "scripts/move-decl.test.ts": {
-    "hash": "f9b804dad66f",
+    "hash": "8eee48b18012",
     "reads": [
       "tsconfig.json"
     ],

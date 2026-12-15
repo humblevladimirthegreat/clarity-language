@@ -91,6 +91,7 @@ export type BacklogArgs =
     }
   | { command: "areas"; id: string | null; disagree: boolean; set: Area[] | null }
   | { command: "turn-down"; id: string; reason: string; reverted: boolean }
+  | { command: "remove"; id: string; reason: string; mergedInto: string | null }
   | { command: "done"; id: string; reason: string; by: Who | null }
   | { command: "refill"; epic: string; urgent: boolean }
   | { command: "close-epic"; epic: string }
@@ -323,6 +324,34 @@ export const cli = defineCli({
           "no such story, or one in the cloud or claimed by a session build",
           "a story that has started, a lone story, or one another story names in `after`",
           "--reverted on a story that is not a done `auto` story, or names no kind",
+          STORE_REFUSED,
+        ],
+      },
+    },
+    remove: {
+      summary:
+        "Removes a story that has not started, with its record, and writes no `## Turned down` line.\n" +
+        "For a story merged into another or dropped for a reason that does not mean \"never again\" (`backlog.md#turning-down`).\n" +
+        "Deletes its file in one commit, `<id>: removed (<reason>)`, then removes its record from the store.",
+      args: [
+        { name: "id", help: "the story's id" },
+        { name: "reason", check: (text) => text.trim() !== "" || "a reason that is not empty", help: "why, for the commit message" },
+      ],
+      flags: {
+        "merged-into": {
+          type: "string",
+          value: "ID",
+          help: "the story it was merged into: given the removed story's priority when it has none",
+        },
+      },
+      exits: {
+        0: "the story removed",
+        2: [
+          "a bad argument",
+          "no such story, or one in the cloud, claimed by a session build, or held by the live runner",
+          "a story that has started, or one another story names in `after`",
+          "--merged-into naming no story, or the story itself",
+          "a refused commit",
           STORE_REFUSED,
         ],
       },
@@ -586,6 +615,8 @@ export function backlogArgs(line: Line): BacklogArgs {
       };
     case "turn-down":
       return { command: "turn-down", id: line.args.id, reason: line.args.reason.trim(), reverted: line.flags.reverted };
+    case "remove":
+      return { command: "remove", id: line.args.id, reason: line.args.reason.trim(), mergedInto: (line.flags["merged-into"] as string | undefined) ?? null };
     case "done":
       return { command: "done", id: line.args.id, reason: line.args.reason.trim(), by: (line.flags.by as Who | undefined) ?? null };
     case "refill":
@@ -651,8 +682,8 @@ const where = (s: Story): string => (s.epic === null ? "lone" : md(s.epic));
 /**
  * `next`: what the runner starts when each story in a slot ends (`whenEachEnds`), one line per case, so every line is
  * the runner's own pick (`pickStory`) for that moment: a free slot's pick first (`now:`), then `when <id> ends:` for
- * each story in a slot, with the area it falls back to and the `prioritize` line when they apply. With no story in a
- * slot, one bare line, the pick now. `--explain` prints each case's walk under its line, and each story it skips for an
+ * each story in a slot, with the area it falls back to and the `prioritize` line when they apply, then a line for each
+ * stopped story, which holds no slot. With no story in a slot and none stopped, one bare line, the pick now. `--explain` prints each case's walk under its line, and each story it skips for an
  * `after` on a story still under way. A `forceNext` that no case takes adds a last line that says why (`forceNextLine`).
  */
 export function nextLines(backlog: Backlog, explain: boolean): string[] {
@@ -660,7 +691,7 @@ export function nextLines(backlog: Backlog, explain: boolean): string[] {
   const ctx = pickContext(backlog);
   const cases = whenEachEnds(backlog, now, ctx);
   const only = cases[0];
-  const lines = !now.inSlot.length && only?.kind === "now" ? bareLines(backlog, only, explain, now.all.length > 0) : cases.flatMap((c) => caseLines(c, explain));
+  const lines = !now.inSlot.length && !now.stopped.length && only?.kind === "now" ? bareLines(backlog, only, explain, now.all.length > 0) : cases.flatMap((c) => caseLines(c, explain));
   return [...lines, ...forceNextLine(backlog, ctx.forceNext ?? null, cases)];
 }
 
@@ -802,7 +833,7 @@ export function queueLines(backlog: Backlog, args: { explain: boolean; count: nu
     for (const story of heldOff) out.push(`off slot: ${pickText({ kind: "under-way", story })} held for ${waiting.get(story.id)}`);
     taken = [...slots.flatMap((s) => (s.kind === "under-way" || s.kind === "story" ? [s.story] : [])), ...heldOff, ...now.cloud];
     if (slots.some(isRefillPick)) return out;
-  } else for (const story of [...now.inSlot, ...heldOff]) out.push(`under way: ${pickText({ kind: "under-way", story })}${waiting.has(story.id) ? `, held off a slot for ${waiting.get(story.id)}` : ""}`);
+  } else for (const story of [...now.inSlot, ...now.stopped, ...heldOff]) out.push(`under way: ${pickText({ kind: "under-way", story })}${waiting.has(story.id) ? `, held off a slot for ${waiting.get(story.id)}` : ""}`);
   if (args.count === null) return out;
   let ahead: QueuePick[];
   if (args.slots) ahead = queueAhead(backlog, args.count, taken, ctx).picks;
@@ -1162,6 +1193,44 @@ function turnDown(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, {
 }
 
 /**
+ * Removes story `args.id`, as `by` (`backlog.md#turning-down`): deletes its file in one commit on main, `<id>: removed
+ * (<reason>)`, then its record from the store, and writes no `## Turned down` line. With `mergedInto`, the story it was
+ * merged into takes its priority when it has none. Refuses a story that has started, one in the cloud, claimed by a
+ * session build or held by the live runner, and one another story names in `after`. Checks everything before it writes.
+ */
+function removeStory(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, { command: "remove" }>, by: Who, git: GitRun): string[] {
+  const s = backlog.stories.find((x) => x.id === args.id);
+  if (!s) throw new Error(backlog.unparsed.includes(args.id) ? `story \`${args.id}\` does not parse` : `no story \`${args.id}\``);
+  if (s.status !== "todo") throw new Error(`story \`${s.id}\` is ${s.status}: only a story that has not started is removed`);
+  if (inCloud(root, s.id)) throw new Error(`story ${s.id}: removed refused: ${CLOUD_OWNED}`);
+  if (claimOf(root, s.id)) throw new Error(`story ${s.id}: removed refused: ${SESSION_OWNED}`);
+  if (isRunning(root).running && (readLock(root)?.stories ?? []).includes(s.id)) throw new Error(`story \`${s.id}\` is under way in the live runner: stop it first`);
+  const blocked = backlog.stories.filter((x) => x.after.includes(s.id)).map((x) => x.id);
+  if (blocked.length) throw new Error(`story \`${s.id}\` is named in \`after\` by ${blocked.join(", ")}`);
+  let target: Story | null = null;
+  if (args.mergedInto !== null) {
+    if (args.mergedInto === s.id) throw new Error(`\`--merged-into\` names \`${s.id}\` itself`);
+    target = backlog.stories.find((x) => x.id === args.mergedInto) ?? null;
+    if (!target) throw new Error(`\`--merged-into\`: no story \`${args.mergedInto}\``);
+  }
+  const path = `${STORIES_DIR}/${s.id}.md`;
+  const r = commitFiles(git, mainCheckout(root), { writes: [], deletes: [path], message: `${s.id}: removed (${args.reason})` });
+  if (!r.ok) throw new Error(`the commit deleting ${path} failed, so the store is unchanged: ${r.reason}`);
+  const commit = r.commit.slice(0, 12);
+  const out = [`story ${s.id} is removed, by ${by}: ${args.reason}`, `  committed ${commit}: deleted ${path}`];
+  try {
+    send(root, removed("story", s.id), by, git);
+    if (target && target.priority === null && s.priority !== null) {
+      send(root, { kind: "priority-set", subject: { kind: "story", id: target.id }, value: s.priority }, by, git);
+      out.push(`  story ${target.id} takes its priority, ${s.priority}`);
+    } else if (target) out.push(`  story ${target.id} keeps its priority${target.priority === null ? " (none)" : `, ${target.priority}`}`);
+  } catch (e) {
+    throw new Error(`committed ${commit}, but ${(e as Error).message}`);
+  }
+  return out;
+}
+
+/**
  * Marks story `args.id` done by hand (`backlog.md#marking-a-story-done`), for a story built outside the runner, as
  * `--by` names or as `writerOf` says (`--by user` and `--by ui` refused in a Claude Code session, as `priority` refuses
  * them). Its file moves to the done stories' folder, its handoff, if any, is deleted, and its ledger opportunity, if it
@@ -1340,10 +1409,10 @@ function setPriority(root: Checkout, args: Extract<BacklogArgs, { command: "prio
  * says, with `--by user` and `--by ui` refused in a Claude Code session as `priority` refuses them. A refusal or a
  * refused commit throws its reason, having changed nothing in the store.
  */
-function answerDecisions(root: Checkout, args: Extract<BacklogArgs, { command: "decide" }>, env: NodeJS.ProcessEnv, git: GitRun): string[] {
+function answerDecisions(root: Checkout, args: Extract<BacklogArgs, { command: "decide" }>, env: NodeJS.ProcessEnv, git: GitRun, now: () => Date): string[] {
   if (env["CLAUDECODE"] && (args.by === "user" || args.by === "ui")) throw new Error(`\`--by ${args.by}\` is refused in a Claude Code session (\`CLAUDECODE\` is set): an agent answers as \`agent\``);
   const by = args.by ?? writerOf(env);
-  const r = decide(root, { target: args.target, n: args.n, answer: args.answer }, by, { git, now: () => new Date() });
+  const r = decide(root, { target: args.target, n: args.n, answer: args.answer }, by, { git, now });
   if (!r.ok) throw new Error(r.reason);
   const kind = args.target.endsWith(".md") ? "epic" : "story";
   const list = (ns: number[]): string => `decision${ns.length === 1 ? "" : "s"} ${ns.join(", ")}`;
@@ -1471,9 +1540,10 @@ export type Outcome = { lines: string[]; errors: string[]; code: number };
  * Runs one command on the checkout at `root`; returns its lines, the lines among them built from an error or a
  * refusal, and its exit code. A command that does not say which of its lines are errors has them all as errors when
  * it exits nonzero, and none when it exits 0. A bad command line or story id exits 2, and so does a store that cannot
- * be opened or refuses a write. `env` says who is writing (`writerOf`), `git` runs its git.
+ * be opened or refuses a write. `env` says who is writing (`writerOf`), `git` runs its git, and `now` is the clock
+ * the backlog's day and `decide`'s answers read.
  */
-export function run(argv: string[], path: string = REPO_ROOT, env: NodeJS.ProcessEnv = process.env, git: GitRun = realGit): Outcome {
+export function run(argv: string[], path: string = REPO_ROOT, env: NodeJS.ProcessEnv = process.env, git: GitRun = realGit, now: () => Date = () => new Date()): Outcome {
   let args: BacklogArgs;
   try {
     args = parseArgs(argv);
@@ -1481,17 +1551,17 @@ export function run(argv: string[], path: string = REPO_ROOT, env: NodeJS.Proces
     const lines = [`backlog: ${(e as Error).message}`];
     return { lines, errors: lines, code: 2 };
   }
-  return runArgs(args, path, env, git);
+  return runArgs(args, path, env, git, now);
 }
 
 /** {@link run} on a command line already read. */
-export function runArgs(args: BacklogArgs, path: string = REPO_ROOT, env: NodeJS.ProcessEnv = process.env, git: GitRun = realGit): Outcome {
-  const r = runCommand(args, path, env, git);
+export function runArgs(args: BacklogArgs, path: string = REPO_ROOT, env: NodeJS.ProcessEnv = process.env, git: GitRun = realGit, now: () => Date = () => new Date()): Outcome {
+  const r = runCommand(args, path, env, git, now);
   return { lines: r.lines, errors: r.errors ?? (r.code ? r.lines : []), code: r.code };
 }
 
 /** {@link runArgs}, with `errors` left out where every line of a nonzero exit is one. */
-function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv, git: GitRun): { lines: string[]; errors?: string[]; code: number } {
+function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv, git: GitRun, now: () => Date): { lines: string[]; errors?: string[]; code: number } {
   let root: Checkout;
   try {
     root = checkoutAt(path);
@@ -1520,10 +1590,10 @@ function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv, git
     if (args.command === "skip-retro") return { lines: setSkipRetro(root, args.id, args.on, by, git), code: 0 };
     if (args.command === "resume") return { lines: resumeStory(root, args.id, by), code: 0 };
     if (args.command === "forget") return { lines: forgetStory(root, args.id, by, git), code: 0 };
-    if (args.command === "decide") return { lines: answerDecisions(root, args, env, git), code: 0 };
+    if (args.command === "decide") return { lines: answerDecisions(root, args, env, git, now), code: 0 };
     if (args.command === "state-log") return { lines: stateLog(root, args.of, git), code: 0 };
     if (args.command === "next"|| args.command === "ready" || args.command === "show") checkRecords(root, git);
-    const backlog = loadBacklog(root, new Date(), git);
+    const backlog = loadBacklog(root, now(), git);
     switch (args.command) {
       case "next":
         if (args.slots || args.count !== null) return { lines: queueLines(backlog, args), code: 0 };
@@ -1538,6 +1608,8 @@ function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv, git
         return { lines: newStory(root, backlog, args, by, git), code: 0 };
       case "turn-down":
         return { lines: turnDown(root, backlog, args, join(root, relative(REPO_ROOT, LEDGER_PATH)), by), code: 0 };
+      case "remove":
+        return { lines: removeStory(root, backlog, args, by, git), code: 0 };
       case "done":
         return { lines: markStoryDone(root, backlog, args, env, git), code: 0 };
       case "refill": {

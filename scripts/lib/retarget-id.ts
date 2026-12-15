@@ -9,6 +9,7 @@
  */
 import { relative } from "node:path";
 
+import { blankEditorData } from "../../src/lint/page-front-matter.ts";
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { applyMaps, pageKeyArg, pageKeyOf, resolveLinkPage } from "./link-rewrite.ts";
 import { isNoLinkPath } from "./plan-paths.ts";
@@ -43,11 +44,11 @@ export type Reference = {
   context: string;
 };
 
-/** Every line of `text` that refers to `page#oldId`; `file` is the absolute path. */
+/** Every line of `text` that refers to `page#oldId`; `file` is the absolute path. A page's editor data is skipped. */
 export function findReferences(text: string, file: string, page: string, oldId: string): Reference[] {
   const probe = new Map([[`${page}#${oldId}`, `${page}#${oldId}--probe`]]);
   const out: Reference[] = [];
-  text.split("\n").forEach((lineText, i) => {
+  scannedText(text, file).split("\n").forEach((lineText, i) => {
     const { changes } = applyMaps(lineText, file, probe);
     if (!changes.length) return;
     out.push({
@@ -64,7 +65,7 @@ export type Edit = { line: number; count: number; to: Target };
 
 /**
  * Rewrite each reference to `page#oldId` to `targetFor(line)`: a bare id stays on `page`, a
- * `Target` may name another page.
+ * `Target` may name another page. A page's editor data (`checkpoint:`, `movedFrom:`) keeps its text.
  */
 export function retargetText(
   text: string,
@@ -75,7 +76,9 @@ export function retargetText(
 ): { text: string; edits: Edit[] } {
   const edits: Edit[] = [];
   const here = file.endsWith(".md") ? pageKeyOf(file) : undefined;
-  const lines = text.split("\n").map((lineText, i) => {
+  const original = text.split("\n");
+  const lines = scannedText(text, file).split("\n").map((lineText, i) => {
+    if (lineText !== original[i]) return original[i]!;
     const target = targetFor(i + 1);
     const to = typeof target === "string" ? { page, id: target } : target;
     const map = new Map([[`${page}#${oldId}`, `${to.page}#${to.id}`]]);
@@ -85,6 +88,11 @@ export function retargetText(
     return to.page === here && to.page !== page ? samePageLinks(next, file, to) : next;
   });
   return { text: lines.join("\n"), edits };
+}
+
+/** `text` as references are found in it: a Markdown page with its editor data blanked, offsets and lines kept. */
+function scannedText(text: string, file: string): string {
+  return file.endsWith(".md") ? blankEditorData(text) : text;
 }
 
 /** On the target page, `](page.md#id)` to the target becomes `](#id)`. */

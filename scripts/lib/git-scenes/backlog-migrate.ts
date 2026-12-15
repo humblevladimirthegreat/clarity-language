@@ -9,6 +9,7 @@ import { join } from "node:path";
 
 import { loadBacklog, storyText } from "../backlog.ts";
 import { backlogRules } from "../backlog-commands.ts";
+import { moveEpics } from "../backlog-epic-move.ts";
 import { type Legacy, readLegacy } from "../backlog-legacy.ts";
 import type { LegacyFixtureOptions } from "../backlog-legacy-fixture.ts";
 import { type MigrateOutcome, type MigrateViews, type MigrateWriteOptions, migrateDryRun, migrateWrite, type Migration } from "../backlog-migrate.ts";
@@ -232,13 +233,15 @@ export const SCENES = defineScenes("backlog-migrate", {
     run: (c) => refusal(c),
   },
   /**
-   * The clean fixture, its move undone in turn: a view that reads differently after it, a view that throws after the
-   * commit, a commit a `pre-commit` hook refuses, and the same with a state file git does not track.
+   * The clean fixture with its epics moved into the one folder first, so each case undoes only the migration's own
+   * move: a view that reads differently after it, a view that throws after the commit, a commit a `pre-commit` hook
+   * refuses, and the same with a state file git does not track.
    */
   undo: {
     repo: {},
     setup: legacyRepo(CLEAN),
     run: (c) => {
+      moveEpics(c.git, mainCheckout(c.root));
       const head = c.git(c.root, "rev-parse", "HEAD").out;
       let views = 0;
       const differs = undone(c, (root) => ({ ...storyView(root, new Date(NOW)), "next --count 10": ["1. alpha", views++ ? "2. carried" : "2. audited"] }));

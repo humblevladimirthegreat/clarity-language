@@ -206,6 +206,8 @@ A **standing epic** writes its own stories: how to write one, its refill, its au
 
 `npm run backlog -- turn-down <id> "<reason>"` deletes a standing epic's story that has not started, adds its line to its epic's `## Turned down`, and sets its opportunity, if it has one, to `dismissed`. It refuses when another story names it in `after`, and names those stories. A [refill](standing-epics.md#refill) story that has not started is deleted with its record and leaves no `## Turned down` line, since it only asked the epic for more stories; one that has started is refused. With `--reverted`, for a done `auto` story whose merge the user reverted, it keeps the story file, adds the line, and sets its kind's tier to `review` in `## Kinds` for good.
 
+Turning down means "never propose this again". To drop a story that has not started for any other reason, such as merging it into another, use `npm run backlog -- remove <id> "<reason>" [--merged-into <id>]`: it deletes the story file in one commit on `main`, `<id>: removed (<reason>)`, then removes its record from the store, and writes no `## Turned down` line. With `--merged-into`, the story it was merged into takes its priority when it has none. It refuses a story that has started, one in the cloud, claimed by a session build or held by the live runner, and one another story names in `after`.
+
 ## Follow-ups
 <a id="follow-ups"></a>
 <!-- when: task=add-follow-up; edits=docs/backlog/follow-ups.md -->
@@ -228,9 +230,9 @@ A **standing epic** writes its own stories: how to write one, its refill, its au
 <a id="commands-and-checks"></a>
 <!-- when: task=ask-next, refine; edits=scripts/backlog.ts, scripts/lib/backlog*.ts; runs=backlog -->
 
-`npm run backlog -- --help` (`scripts/backlog.ts`) lists the commands, and `npm run backlog -- <command> --help` gives each one's flags. The sections of this page own what a command may do: [ready and next](#ready-and-next) for `next` and `ready`, [who sets a priority](#who-sets-a-priority) for `priority`, `new` and `skip-retro`, [turning down](#turning-down), [marking a story done](#marking-a-story-done), [finished epics](#finished-epics) for `close-epic`, [refinement](#refinement) for `refine`, [the store](#story-state-files) for `show`, `state-log`, `backup`, `restore` and `migrate`, [the doctor](#the-doctor) for `forget`, and [answering a decision](#decide) for `decide`. `migrate --write` is refused while a runner is alive.
+`npm run backlog -- --help` (`scripts/backlog.ts`) lists the commands, and `npm run backlog -- <command> --help` gives each one's flags. The sections of this page own what a command may do: [ready and next](#ready-and-next) for `next` and `ready`, [who sets a priority](#who-sets-a-priority) for `priority`, `new` and `skip-retro`, [turning down](#turning-down) for `turn-down` and `remove`, [marking a story done](#marking-a-story-done), [finished epics](#finished-epics) for `close-epic`, [refinement](#refinement) for `refine`, [the store](#story-state-files) for `show`, `state-log`, `backup`, `restore` and `migrate`, [the doctor](#the-doctor) for `forget`, and [answering a decision](#decide) for `decide`. `migrate --write` is refused while a runner is alive.
 
-`new`, `turn-down`, `forget`, `close-epic` and `decide` write as `agent` in a Claude Code session, as `user` otherwise.
+`new`, `turn-down`, `remove`, `forget`, `close-epic` and `decide` write as `agent` in a Claude Code session, as `user` otherwise.
 
 ### Answering a decision
 <a id="decide"></a>

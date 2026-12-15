@@ -13,6 +13,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { join } from "node:path";
 import { defineCli } from "../src/define-cli.mjs";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
+import { parseCsv } from "../src/csv.ts";
 import { tmpPath } from "../src/tmp-paths.ts";
 
 const ROOT = join(import.meta.dirname, "..");
@@ -36,29 +37,10 @@ const bandLc = band.toLowerCase();
 // Hold the heavy lock shared, so a pack never reads a baseline a running verify is writing.
 await holdHeavyLock(ROOT, { shared: true });
 
-function parseCsv(text) {
-  const rows = [];
-  let row = [], field = "", quoted = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (quoted) {
-      if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
-      else if (c === '"') quoted = false;
-      else field += c;
-    } else if (c === '"') quoted = true;
-    else if (c === ",") { row.push(field); field = ""; }
-    else if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; }
-    else if (c !== "\r") field += c;
-  }
-  if (field || row.length) { row.push(field); rows.push(row); }
-  const [head, ...body] = rows;
-  return body.filter((r) => r.length > 1).map((r) => Object.fromEntries(head.map((h, j) => [h, r[j] ?? ""])));
-}
-
 mkdirSync(OUT, { recursive: true });
 
 // Free roots.
-const lexicon = parseCsv(readFileSync(join(ROOT, "data", "lexicon-published.csv"), "utf8"));
+const lexicon = parseCsv(readFileSync(join(ROOT, "data", "lexicon-published.csv"), "utf8"), "data/lexicon-published.csv").rows;
 const free = lexicon.filter((r) => !r.core);
 writeFileSync(
   join(OUT, "free-roots.tsv"),
