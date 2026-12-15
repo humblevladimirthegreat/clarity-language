@@ -1,7 +1,7 @@
 /**
  * The git scenes of `backlog-refill.ts` (`git-scene.ts`): a refill story written and committed, refused while one is
- * open and for an epic that cannot refill, given `-2` when a done refill has today's id, and its commit refused by a
- * hook. The fixture lives here, so the scene's hash covers it; the test imports it from here.
+ * open and for an epic that cannot refill, given `-2` when a done refill has today's id, its commit refused by a
+ * hook, and an urgent refill written beside an open full one. The fixture lives here, so the scene's hash covers it; the test imports it from here.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -33,6 +33,18 @@ const FILES: Record<string, string> = {
 
 /** A done refill of `opt.md` with today's id. */
 const DONE: Story = { ...refillFileFront("opt.md"), status: "done", priority: 1, id: storyId(REFILL), body: `${AUTHORITY}\n` };
+
+/** An open full refill of `fu.md`, which does not refuse an urgent one. */
+const FU_FULL: Story = { ...refillFileFront("fu.md"), status: "todo", priority: null, id: storyId("fu-refill-2026-12-07"), body: "A refill.\n" };
+
+/** `fu.md`'s Source with one tagged item and one not. */
+const URGENT_ITEMS = "# Items\n\n## Items\n\n- 2026-12-07 (user): **urgent:** a check fails on main. Fix `x.md`.\n- 2026-12-07 (user): fix the dead link in `y.md`.\n";
+
+/** The open full refill's file. */
+function fuFullFile(): Record<string, string> {
+  const { status: _status, priority: _priority, ...file } = FU_FULL;
+  return { [`${STORIES_DIR}/${FU_FULL.id}.md`]: storyFileText({ ...file, done: false } as StoryFile) };
+}
 
 /** The done refill's file. */
 function doneFile(): Record<string, string> {
@@ -94,6 +106,19 @@ export const SCENES = defineScenes("backlog-refill", {
       withStore(root, [DONE], (at) => {
         const { git: run, take } = logged(git);
         return { result: writeRefill(at, "opt", { today: TODAY, git: run }), calls: take() };
+      }),
+  },
+  /** An urgent refill of `fu.md` beside its open full refill; then a second urgent one, and one of `opt.md` (no Source), each refused. */
+  urgent: {
+    repo: { files: { ...FILES, "docs/backlog/fu-items.md": URGENT_ITEMS, ...fuFullFile() } },
+    run: ({ root, git }) =>
+      withStore(root, [FU_FULL], (at) => {
+        const { git: run, take } = logged(git);
+        const result = writeRefill(at, "fu.md", { today: TODAY, scope: "urgent", git: run });
+        const calls = take();
+        const story = loadBacklog(at, new Date()).stories.find((s) => s.id === `fu-urgent-refill-${TODAY}`);
+        const refused = ["fu", "opt"].map((epic) => writeRefill(at, epic, { today: TODAY, scope: "urgent", git: run }));
+        return { result, calls, scope: story?.scope ?? null, body: story?.body ?? null, refused, refusedCalls: take() };
       }),
   },
   /** A pre-commit hook refuses the refill's commit. */

@@ -2,7 +2,8 @@
  * Standing epics (`standing-epics.md`): a `READY` epic with a **Standing:** header line, never
  * done, that writes its own stories through a **refill**, a research story. This module reads the **Standing:** line and
  * the `## Kinds` table, finds an epic's refill stories and whether a new one may be written (`standing-epics.md#refill`),
- * builds the refill story's id, frontmatter and plan, and prunes the **Source:** items a story already quotes. `backlog.ts` calls it,
+ * builds the refill story's id, frontmatter and plan, reads the urgent tag of a **Source:** item (`backlog.md#follow-ups`),
+ * and prunes the **Source:** items a story already quotes. `backlog.ts` calls it,
  * and it calls back only `loadBacklog` there, from inside functions, so the two modules load in
  * either order; no CLI.
  */
@@ -76,6 +77,65 @@ export function sourceItems(root: Checkout, source: string): number {
   return (h2Section(readFileSync(file, "utf8"), "Items") ?? []).filter((line) => /^- \S/.test(line)).length;
 }
 
+/** An item's urgent tag, right after its `(<where>): ` head: `**urgent:** <reason>.`, the reason up to the first period that ends a sentence. */
+const URGENT_TAG = /^\*\*urgent:\*\*[ \t]+([^.\s][\s\S]*?)\.(?=\s|$)/;
+
+/** A date as items write it. */
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** A tagged item of a **Source:** file: its date and the tag's reason. */
+export type UrgentItem = { date: string; reason: string };
+
+/** The parsed items of the `## Items` section of a **Source:** file's text, in file order; empty when it has no such section. */
+function sectionItems(text: string): { date: string; where: string; text: string; urgent: string | null }[] {
+  const lines = text.replace(/\r\n/g, "\n").split("\n");
+  const range = h2Range(lines, "Items");
+  if (!range) return [];
+  return bullets(lines, ...range).flatMap((b) => itemParts(b.text) ?? []);
+}
+
+/** The tagged items of the `## Items` section of source file `source` (repo-relative, under `root`), each with its date and reason; empty when the file or the section is missing. */
+export function urgentItems(root: Checkout, source: string): UrgentItem[] {
+  const file = join(root, source);
+  if (!existsSync(file)) return [];
+  return sectionItems(readFileSync(file, "utf8")).flatMap((i) => (i.urgent === null ? [] : [{ date: i.date, reason: i.urgent }]));
+}
+
+/**
+ * The items of a **Source:** file's text (`source` names it in the messages) whose head names `urgent` in any shape but
+ * the tag (`backlog.md#follow-ups`): text that starts with the word in another spelling (`urgent:` without bold,
+ * `**Urgent**`, a tag with no reason), a bold `**urgent` later in the text, `urgent` as a word of the `(<where>)`, or
+ * a tagged item whose date is not an ISO date. Empty when every head is well formed.
+ */
+export function urgentTagProblems(text: string, source: string): string[] {
+  const out: string[] = [];
+  sectionItems(text).forEach((item, i) => {
+    const at = `\`${source}\` item ${i + 1} (${item.date})`;
+    const tagEnd = item.urgent === null ? 0 : (URGENT_TAG.exec(item.text)?.[0].length ?? 0);
+    const misspelled = item.urgent === null && /^[\s*_`"'([]*urgent\b/i.test(item.text);
+    if (misspelled || /\*\*\s*urgent/i.test(item.text.slice(tagEnd)) || /(^|[\s,;(])\**urgent\b(?!-)/i.test(item.where))
+      out.push(`${at}: names \`urgent\` in another shape than the tag \`**urgent:** <reason>.\` right after its \`(<where>): \` head`);
+    else if (item.urgent !== null && !ISO_DAY.test(item.date)) out.push(`${at}: a tagged item's date is not an ISO date`);
+  });
+  return out;
+}
+
+/** A standing epic's tagged items: how many, the oldest one's date and its age in whole days from the backlog's today. */
+export type UrgentSummary = { count: number; oldest: string; days: number };
+
+/** Standing epic `epic`'s urgent summary, from its **Source:** file's tagged items; null when it is no standing epic, has no **Source:** line or no tagged item. */
+export function urgentSummary(backlog: Backlog, epic: string): UrgentSummary | null {
+  const source = backlog.epics.get(epicFile(epic))?.standing?.source;
+  if (source === undefined) return null;
+  const items = urgentItems(backlog.root, source);
+  if (!items.length) return null;
+  const oldest = items.map((i) => i.date).sort()[0]!;
+  return { count: items.length, oldest, days: Math.max(0, Math.round((Date.parse(backlog.today) - Date.parse(oldest)) / 86_400_000)) };
+}
+
+/** An urgent summary in the words every view shows: `N urgent, oldest D days`. */
+export const urgentWords = (u: UrgentSummary): string => `${u.count} urgent, oldest ${u.days} day${u.days === 1 ? "" : "s"}`;
+
 /** The lines of section `## title` of a text, up to the next `## ` heading; null when it has none. */
 function h2Section(text: string, title: string): string[] | null {
   const lines = text.replace(/\r\n/g, "\n").split("\n");
@@ -105,12 +165,18 @@ const itemKey = (text: string): string =>
     .replace(/^["“”]+|["“”]+$/g, "")
     .trim();
 
-/** A bullet's date, where it was found and text: `- <date> (<where>): <text>`, split at the first `): `; null for a bullet of another shape. */
-function itemParts(bullet: string): { date: string; where: string; text: string } | null {
+/**
+ * A bullet's date, where it was found, text and urgent tag's reason: `- <date> (<where>): <text>`, split at the first
+ * `): `, `urgent` the reason of a `**urgent:** <reason>.` tag that opens the text, null with none; null for a bullet of
+ * another shape.
+ */
+function itemParts(bullet: string): { date: string; where: string; text: string; urgent: string | null } | null {
   const at = bullet.indexOf("): ");
   if (at < 0) return null;
   const head = bullet.slice(0, at).match(/^-\s+(\S+)\s+\((.*)$/s);
-  return head ? { date: head[1]!, where: head[2]!, text: bullet.slice(at + 3) } : null;
+  if (!head) return null;
+  const text = bullet.slice(at + 3);
+  return { date: head[1]!, where: head[2]!, text, urgent: URGENT_TAG.exec(text)?.[1] ?? null };
 }
 
 /** The bullets of `lines` from `from` to `to`, each with its indented continuation lines: start index, end index (exclusive) and joined text. */
@@ -244,9 +310,15 @@ export function refillStoriesOf(backlog: Backlog, epic: string): Story[] {
   return backlog.stories.filter((s) => s.kind === REFILL_KIND && ((s.standing !== undefined && epicFile(s.standing) === name) || (s.epic !== null && epicFile(s.epic) === name)));
 }
 
-/** Standing epic `epic`'s first refill story that is not done; null when it has none. */
-export function openRefill(backlog: Backlog, epic: string): Story | null {
-  return refillStoriesOf(backlog, epic).find((s) => s.status !== "done") ?? null;
+/** A refill's scope (`standing-epics.md#refill`): `full` takes every **Source:** item, `urgent` only the tagged ones. */
+export type RefillScope = "full" | "urgent";
+
+/** A refill story's scope: `urgent` when its `scope` says so, `full` when it has none. */
+export const scopeOf = (s: { scope?: "urgent" | undefined }): RefillScope => s.scope ?? "full";
+
+/** Standing epic `epic`'s first refill story of scope `scope` that is not done; null when it has none. */
+export function openRefill(backlog: Backlog, epic: string, scope: RefillScope = "full"): Story | null {
+  return refillStoriesOf(backlog, epic).find((s) => s.status !== "done" && scopeOf(s) === scope) ?? null;
 }
 
 /** The outcome of standing epic `epic`'s newest done refill by its record's `at`, with the story's id; null when no done refill has one. */
@@ -263,24 +335,28 @@ export function lastRefill(backlog: Backlog, epic: string): { id: string; at: st
 }
 
 /**
- * Why a new refill of `epic` is refused, in order `not a standing epic` (missing, not in `ready/`, or no **Standing:**
- * line), `open refill <id>`, `no follow-up items` (its **Source:** file has none); null when one may be written.
+ * Why a new refill of `epic` of scope `scope` is refused, in order `not a standing epic` (missing, not `READY`, or no
+ * **Standing:** line), `open refill <id>` (an open refill of the same scope; one of the other scope does not refuse),
+ * then for a full refill `no follow-up items` (its **Source:** file has none), for an urgent one `no urgent items` (no
+ * **Source:** line, or no tagged item); null when one may be written.
  */
-export function refillRefusal(backlog: Backlog, epic: string): string | null {
+export function refillRefusal(backlog: Backlog, epic: string, scope: RefillScope = "full"): string | null {
   const standing = backlog.epics.get(epicFile(epic))?.standing ?? null;
   if (!standing) return "not a standing epic";
-  const open = openRefill(backlog, epic);
+  const open = openRefill(backlog, epic, scope);
   if (open) return `open refill ${open.id}`;
+  if (scope === "urgent") return standing.source !== undefined && urgentItems(backlog.root, standing.source).length > 0 ? null : "no urgent items";
   if (standing.source !== undefined && sourceItems(backlog.root, standing.source) === 0) return "no follow-up items";
   return null;
 }
 
 /**
  * The front matter of the file of a refill story the writer adds for standing epic `epic`: no epic, `standing` naming
- * it, `effort`, the effort its owner runs at (`refillEffort`), and `size`, its forecast in phases (null: one phase).
+ * it, `effort`, the effort its owner runs at (`refillEffort`), `size`, its forecast in phases (null: one phase), and
+ * `scope: "urgent"` for an urgent refill (left out for a full one).
  */
-export function refillFileFront(epic: string, size: number | null = null, effort: Effort = "high"): Omit<StoryFile, "id" | "body" | "done"> {
-  return { epic: null, standing: epicFile(epic), after: [], related: [], effort, size, defer_until: null, kind: REFILL_KIND };
+export function refillFileFront(epic: string, size: number | null = null, effort: Effort = "high", scope: RefillScope = "full"): Omit<StoryFile, "id" | "body" | "done"> {
+  return { epic: null, standing: epicFile(epic), ...(scope === "urgent" ? { scope } : {}), after: [], related: [], effort, size, defer_until: null, kind: REFILL_KIND };
 }
 
 /**
@@ -295,10 +371,10 @@ export function refillEffort(text: string): Effort {
   return word as Effort;
 }
 
-/** The id of epic `epic`'s refill story started on `date`, `<epic>-refill-<date>`; a taken id gets `-2`, `-3`, … */
-export function refillId(epic: string, date: string, taken: Iterable<string> = []): string {
+/** The id of epic `epic`'s refill story started on `date`, `<epic>-refill-<date>`, or `<epic>-urgent-refill-<date>` for scope `urgent`; a taken id gets `-2`, `-3`, … */
+export function refillId(epic: string, date: string, taken: Iterable<string> = [], scope: RefillScope = "full"): string {
   const ids = new Set(taken);
-  const base = `${epicFile(epic).slice(0, -3)}-refill-${date}`;
+  const base = `${epicFile(epic).slice(0, -3)}-${scope === "urgent" ? "urgent-refill" : "refill"}-${date}`;
   let id = base;
   for (let n = 2; ids.has(id); n++) id = `${base}-${n}`;
   return id;

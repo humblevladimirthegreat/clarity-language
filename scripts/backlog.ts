@@ -34,7 +34,7 @@ import { writeRefill } from "./lib/backlog-refill.ts";
 import { type Who, WHOS } from "./lib/backlog-record.ts";
 import { refineReport } from "./lib/backlog-refine.ts";
 import { type Park, priorityProblem } from "./lib/backlog-schemas.ts";
-import { epicKinds, type Kind, pruneQuotedItems, REFILL_KIND, staleItems } from "./lib/backlog-standing.ts";
+import { epicKinds, type Kind, openRefill, pruneQuotedItems, REFILL_KIND, staleItems, urgentSummary, urgentWords } from "./lib/backlog-standing.ts";
 import { type BackupOutcome, backupStore, restoreStore, storePath } from "./lib/backlog-store-backup.ts";
 import type { Subject as StoreSubject } from "./lib/backlog-store-for.ts";
 import { stateOf, storeFor } from "./lib/backlog-store-for.ts";
@@ -91,7 +91,7 @@ export type BacklogArgs =
   | { command: "areas"; id: string | null; disagree: boolean; set: Area[] | null }
   | { command: "turn-down"; id: string; reason: string; reverted: boolean }
   | { command: "done"; id: string; reason: string; by: Who | null }
-  | { command: "refill"; epic: string }
+  | { command: "refill"; epic: string; urgent: boolean }
   | { command: "close-epic"; epic: string }
   | { command: "refine" }
   | { command: "follow-ups-prune"; write: boolean; stale: boolean }
@@ -148,7 +148,10 @@ export const cli = defineCli({
     "short summary on stdout, and each error line on stderr.",
   commands: {
     next: {
-      summary: "The story the runner takes up once the stories under way finish.",
+      summary:
+        "The story the runner takes up once the stories under way finish.\n" +
+        "Without --count or --slots, a last line names each standing epic with items tagged urgent and no urgent refill\n" +
+        "with a priority, and the command that writes one (`standing-epics.md#refill`).",
       flags: {
         explain: { type: "boolean", help: "logs each item passed over and why" },
         count: {
@@ -343,9 +346,21 @@ export const cli = defineCli({
     refill: {
       summary:
         "Writes a standing epic's refill story and commits it alone.\n" +
-        "The refill story is a lone story with no priority (`scripts/lib/backlog-refill.ts`, `standing-epics.md#refill`).",
+        "The refill story is a lone story with no priority (`scripts/lib/backlog-refill.ts`, `standing-epics.md#refill`).\n" +
+        "A standing epic has at most one open refill of each scope: an open full refill does not refuse an urgent one,\n" +
+        "nor an open urgent refill a full one.",
       args: [{ name: "epic", help: "the standing epic's file name; `.md` may be left off" }],
-      exits: { 0: "the refill story written", 1: "it writes none, and says why (not a standing epic, nothing to refill, …)", 2: ["a bad argument", STORE_REFUSED] },
+      flags: {
+        urgent: {
+          type: "boolean",
+          help: "writes `<epic>-urgent-refill-<date>` with `scope: \"urgent\"`, whose scope is only the items its **Source:** file tags `**urgent:**`",
+        },
+      },
+      exits: {
+        0: "the refill story written",
+        1: "it writes none, and says why (not a standing epic, an open refill of the same scope, no follow-up items, with --urgent no urgent items, …)",
+        2: ["a bad argument", "--urgent on a standing epic with no **Source:** line", STORE_REFUSED],
+      },
     },
     "close-epic": {
       summary:
@@ -555,7 +570,7 @@ export function backlogArgs(line: Line): BacklogArgs {
     case "done":
       return { command: "done", id: line.args.id, reason: line.args.reason.trim(), by: (line.flags.by as Who | undefined) ?? null };
     case "refill":
-      return { command: "refill", epic: md(line.args.epic) };
+      return { command: "refill", epic: md(line.args.epic), urgent: line.flags.urgent };
     case "close-epic":
       return { command: "close-epic", epic: md(line.args.name) };
     case "refine":
@@ -625,6 +640,21 @@ export function nextLines(backlog: Backlog, explain: boolean): string[] {
   const only = cases[0];
   const lines = !now.inSlot.length && only?.kind === "now" ? bareLines(backlog, only, explain, now.all.length > 0) : cases.flatMap((c) => caseLines(c, explain));
   return [...lines, ...forceNextLine(backlog, ctx.forceNext ?? null, cases)];
+}
+
+/**
+ * The lines plain `next` and `next --explain` end with, one per standing epic whose **Source:** file has items tagged
+ * urgent while no urgent refill of it has a priority: the count and the oldest's age (`urgentWords`), then the command
+ * that writes the urgent refill, or the open one with no priority that waits for one (`standing-epics.md#refill`). A
+ * nudge only: the pick above it is the same.
+ */
+function urgentLines(backlog: Backlog): string[] {
+  return [...backlog.epics.keys()].sort().flatMap((epic) => {
+    const u = urgentSummary(backlog, epic);
+    const open = openRefill(backlog, epic, "urgent");
+    if (u === null || (open !== null && open.priority !== null)) return [];
+    return [`${epic}: ${urgentWords(u)}; ${open ? `urgent refill ${open.id} waits for a priority` : `npm run backlog -- refill ${epic} --urgent`}`];
+  });
 }
 
 /** The line `next` ends with when the runner's `forceNext` setting names a story no case takes: why it waits. */
@@ -1472,7 +1502,7 @@ function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv, git
     switch (args.command) {
       case "next":
         if (args.slots || args.count !== null) return { lines: queueLines(backlog, args), code: 0 };
-        return { lines: nextLines(backlog, args.explain), code: 0 };
+        return { lines: [...nextLines(backlog, args.explain), ...urgentLines(backlog)], code: 0 };
       case "ready":
         return { lines: readyLines(backlog, args.epic), code: 0 };
       case "show":
@@ -1486,7 +1516,9 @@ function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv, git
       case "done":
         return { lines: markStoryDone(root, backlog, args, env, git), code: 0 };
       case "refill": {
-        const r = writeRefill(root, args.epic, { git });
+        const standing = backlog.epics.get(epicFile(args.epic))?.standing;
+        if (args.urgent && standing && standing.source === undefined) throw new Error(`${args.epic} has no **Source:** line, so it has no urgent items to refill`);
+        const r = writeRefill(root, args.epic, { git, scope: args.urgent ? "urgent" : "full" });
         return r.ok ? { lines: [`wrote ${r.id} for ${args.epic} (no priority)`], code: 0 } : { lines: [`backlog: ${r.reason}`], code: 1 };
       }
       case "close-epic":

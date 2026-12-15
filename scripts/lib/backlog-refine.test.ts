@@ -1,9 +1,18 @@
 import assert from "node:assert/strict";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 
+import { loadBacklog, type Story } from "./backlog.ts";
+import { type StoryFile, writeStoryFile } from "./backlog-files.ts";
+import { standingLines } from "./backlog-refine.ts";
+import { refillFileFront } from "./backlog-standing.ts";
+import { forgetStore } from "./backlog-store-for.ts";
+import { seedRoot } from "./backlog-store-seed.ts";
 import { replay } from "./git-replay.ts";
 import { SCENES } from "./git-scenes/backlog-refine.ts";
-import { IDEAS_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { EPICS_DIR, IDEAS_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
+import { tempCheckout } from "./temp-checkout.ts";
 
 /** Noon of ISO day `day`, in seconds: when a scene's commits are made. */
 const noon = (day: string): number => Date.parse(`${day}T12:00:00Z`) / 1000;
@@ -109,5 +118,60 @@ describe("backlog-refine: standing epics and priorities", () => {
     const { before, after } = replay(SCENES, "agentSet").result;
     assert.deepEqual(sectionOf(before, "agent-set priorities"), ["agent (p2): set 2026-01-02", "planner (p0.5): set 2026-11-20"]);
     assert.deepEqual(sectionOf(after, "agent-set priorities"), ["none"]);
+  });
+});
+
+describe("backlog-refine: urgent follow-ups", () => {
+  const source = "docs/backlog/follow-ups.md";
+  const epic = `# s\n\n**Status:** READY\n**Standing:** stories 5\n**Source:** \`${source}\`\n\n## Kinds\n\n| Kind | Tier | Rules |\n|---|---|---|\n| \`move\` | auto | x |\n`;
+
+  /** Standing epic `s.md` (p9) whose Source file holds `items` under `## Items`, with the open refills `refills`: its standing lines on 2026-12-15. */
+  function lines(items: string[], refills: Story[] = []): string[] {
+    const root = tempCheckout("backlog-refine-");
+    try {
+      mkdirSync(join(root, EPICS_DIR), { recursive: true });
+      writeFileSync(join(root, EPICS_DIR, "s.md"), epic);
+      writeFileSync(join(root, source), `# Follow-ups\n\n## Items\n\n${items.join("\n")}\n`);
+      for (const r of refills) {
+        const { status: _status, priority: _priority, ...front } = r;
+        // A story's optional keys may be undefined, which a file's may not; the writer leaves those out.
+        writeStoryFile(root, { ...front, done: false } as StoryFile);
+      }
+      seedRoot(root, refills, {}, { "s.md": 9 });
+      const backlog = loadBacklog(root, new Date());
+      backlog.today = "2026-12-15";
+      return standingLines(backlog);
+    } finally {
+      forgetStore(root);
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
+
+  const refill = (id: string, scope: "full" | "urgent"): Story => ({ ...refillFileFront("s.md", null, "high", scope), id: storyId(id), status: "todo", priority: null, body: "The refill.\n" });
+
+  it("appends the urgent count and the oldest item's age, and lists each tagged item first under the epic's line", () => {
+    const items = [
+      "- 2026-12-10 (`a.md` P1): **urgent:** a check fails on `main`. `x --check` exits 1.",
+      "- 2026-12-09 (b): fix the dead link.",
+      "- 2026-12-08 (retro): **urgent:** it hides a failure. Fix it.",
+    ];
+    assert.deepEqual(lines(items), [
+      "s.md (p9): 0 ready, 0 awaiting review; no open refill; no refill yet, 2 urgent, oldest 7 days",
+      "  urgent 2026-12-10: a check fails on `main`",
+      "  urgent 2026-12-08: it hides a failure",
+    ]);
+  });
+
+  it("adds nothing with no tagged item", () => {
+    assert.deepEqual(lines(["- 2026-12-09 (b): fix the dead link."]), ["s.md (p9): 0 ready, 0 awaiting review; no open refill; no refill yet"]);
+  });
+
+  it("shows an open urgent refill beside the open full refill", () => {
+    const items = ["- 2026-12-14 (a): **urgent:** a check fails on main. Fix it."];
+    assert.deepEqual(lines(items, [refill("s-refill-2026-12-12", "full"), refill("s-urgent-refill-2026-12-15", "urgent")]), [
+      "s.md (p9): 0 ready, 0 awaiting review; open refill s-refill-2026-12-12; open urgent refill s-urgent-refill-2026-12-15; no refill yet, 1 urgent, oldest 1 day",
+      "  urgent 2026-12-14: a check fails on main",
+    ]);
+    assert.deepEqual(lines([], [refill("s-urgent-refill-2026-12-15", "urgent")]), ["s.md (p9): 0 ready, 0 awaiting review; no open refill; open urgent refill s-urgent-refill-2026-12-15; no refill yet"]);
   });
 });

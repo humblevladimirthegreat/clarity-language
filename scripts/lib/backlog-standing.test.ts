@@ -17,6 +17,10 @@ import {
   refillRefusal,
   refillStoriesOf,
   setsPriorityByRule,
+  urgentItems,
+  urgentSummary,
+  urgentTagProblems,
+  urgentWords,
 } from "./backlog-standing.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
@@ -168,6 +172,7 @@ describe("backlog-standing: the epic", () => {
       [refillId("opt.md", "2026-12-05"), refillId("opt", "2026-12-05", ["opt-refill-2026-12-05", "opt-refill-2026-12-05-2"])],
       ["opt-refill-2026-12-05", "opt-refill-2026-12-05-3"],
     );
+    assert.equal(refillId("follow-ups.md", "2026-12-15", ["follow-ups-refill-2026-12-15"], "urgent"), "follow-ups-urgent-refill-2026-12-15");
   });
 });
 
@@ -235,6 +240,67 @@ describe("backlog-standing: next passes a standing epic over", () => {
     assert.equal(refillRefusal(load(), "opt.md"), null);
   });
 
+  it("refuses an urgent refill with no tagged item or an open urgent refill, never for an open full refill", () => {
+    const source = "docs/backlog/follow-ups.md";
+    checkout([]);
+    const load = (): Backlog => loadBacklog(root, new Date());
+    assert.equal(refillRefusal(load(), "opt.md", "urgent"), "no urgent items", "a standing epic with no Source line has none");
+    writeFileSync(join(root, EPICS_DIR, "opt.md"), epicText("opt.md", `${STANDING}\n**Source:** \`${source}\``));
+    writeFileSync(join(root, source), "# Follow-ups\n\n## Items\n\n- 2026-12-05 (`x.md` P1): fix the dead link in `y.md`\n");
+    assert.equal(refillRefusal(load(), "opt.md", "urgent"), "no urgent items");
+    put(story("opt-refill-2026-12-05", refillStory("opt.md")));
+    writeFileSync(join(root, source), "# Follow-ups\n\n## Items\n\n- 2026-12-05 (`x.md` P1): **urgent:** a check fails on main. Fix `y.md`.\n");
+    assert.equal(refillRefusal(load(), "opt.md", "urgent"), null, "an open full refill does not refuse an urgent one");
+    put(story("opt-urgent-refill-2026-12-06", { ...refillFileFront("opt.md", null, "high", "urgent"), status: "todo", priority: null }));
+    assert.equal(refillRefusal(load(), "opt.md", "urgent"), "open refill opt-urgent-refill-2026-12-06");
+    assert.equal(refillRefusal(load(), "opt.md"), "open refill opt-refill-2026-12-05", "each scope finds its own open refill");
+    assert.equal(openRefill(load(), "opt.md", "urgent")?.id, "opt-urgent-refill-2026-12-06");
+  });
+
+  it("reads each tagged item's date and reason, and sums them as a count and the oldest's age", () => {
+    const source = "docs/backlog/follow-ups.md";
+    checkout([]);
+    writeFileSync(join(root, EPICS_DIR, "opt.md"), epicText("opt.md", `${STANDING}\n**Source:** \`${source}\``));
+    assert.deepEqual(urgentItems(root, source), [], "a missing Source file has none");
+    const items = [
+      "- 2026-12-10 (`a.md` P1): **urgent:** a check fails on `main`. `x --check` exits 1.",
+      "- 2026-12-12 (user): fix the dead link in `y.md`.",
+      "- 2026-12-08 (retro): **urgent:** it hides a failure.",
+      "  It reads no session.",
+    ];
+    writeFileSync(join(root, source), `# Follow-ups\n\n## Items\n\n${items.join("\n")}\n\n## Other\n\n- 2026-12-01 (x): **urgent:** not an item.\n`);
+    assert.deepEqual(urgentItems(root, source), [{ date: "2026-12-10", reason: "a check fails on `main`" }, { date: "2026-12-08", reason: "it hides a failure" }]);
+    const u = urgentSummary({ ...loadBacklog(root, new Date()), today: "2026-12-15" }, "opt");
+    assert.deepEqual(u, { count: 2, oldest: "2026-12-08", days: 7 });
+    assert.equal(urgentWords(u!), "2 urgent, oldest 7 days");
+    assert.equal(urgentWords({ count: 1, oldest: "2026-12-14", days: 1 }), "1 urgent, oldest 1 day");
+    writeFileSync(join(root, source), `# Follow-ups\n\n## Items\n\n${items[1]}\n`);
+    assert.equal(urgentSummary(loadBacklog(root, new Date()), "opt"), null, "no tagged item");
+  });
+
+  it("lists every item whose head names urgent in another shape than the tag", () => {
+    const items = [
+      "- 2026-12-01 (a): **urgent:** a check fails on main. Fix it.",
+      "- 2026-12-02 (b): urgent: a check fails on main.",
+      "- 2026-12-03 (c): **Urgent** a check fails.",
+      "- 2026-12-04 (d): **urgent:**. Nothing.",
+      "- 2026-12-05 (e): fix it. **urgent:** a check fails.",
+      "- 2026-12-06 (user, urgent): fix it.",
+      "- 2026-12-07 (`follow-ups-urgent-refill-2026-12-06`, checker): fix the urgent-looking id.",
+      "- someday (f): **urgent:** it blocks other work.",
+    ];
+    const problems = urgentTagProblems(`# Follow-ups\n\n## Items\n\n${items.join("\n")}\n`, "f.md");
+    const shape = "names `urgent` in another shape than the tag `**urgent:** <reason>.` right after its `(<where>): ` head";
+    assert.deepEqual(problems, [
+      `\`f.md\` item 2 (2026-12-02): ${shape}`,
+      `\`f.md\` item 3 (2026-12-03): ${shape}`,
+      `\`f.md\` item 4 (2026-12-04): ${shape}`,
+      `\`f.md\` item 5 (2026-12-05): ${shape}`,
+      `\`f.md\` item 6 (2026-12-06): ${shape}`,
+      "`f.md` item 8 (someday): a tagged item's date is not an ISO date",
+    ]);
+  });
+
   it("finds the open refill by its standing field, and skips a done one", () => {
     const b = checkout([story("opt-refill-2026-12-01", { ...refillStory("opt"), status: "done" }), story("opt-refill-2026-12-05", refillStory("opt")), story("a")]);
     assert.equal(openRefill(b, "opt")?.id, "opt-refill-2026-12-05");
@@ -258,6 +324,7 @@ describe("backlog-standing: next passes a standing epic over", () => {
   it("builds the writer's refill front matter", () => {
     assert.equal("cloud" in refillFileFront("opt"), false);
     assert.deepEqual(refillFileFront("opt", 2), { epic: null, standing: "opt.md", after: [], related: [], effort: "high", size: 2, defer_until: null, kind: "refill" }, "the file's front has no status and no priority");
+    assert.equal(refillFileFront("opt", null, "high", "urgent").scope, "urgent");
   });
 
   it("reads the refill owner's effort from the **Effort:** line of ## Refill, high with none, and throws on a word that is no effort", () => {

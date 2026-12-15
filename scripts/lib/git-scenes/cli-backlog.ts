@@ -3,7 +3,8 @@
  * folder that is no git repository (every command fails), a priority staged from a run branch, and `follow-ups-prune
  * --stale` naming the commit that deleted a path; `backup` and `restore` in a clone with a bare origin; `migrate`,
  * written in a repo and dry in a folder that is no repo; `decide` committing answers; and `done` committing the story's
- * move, with the ledger, the run state and the run worktree. The checkout fixture lives here, so the scene's hash
+ * move, with the ledger, the run state and the run worktree; and `refill --urgent` committing an urgent refill beside an
+ * open full one. The checkout fixture lives here, so the scene's hash
  * covers it; the test builds its own checkouts with it.
  */
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
@@ -75,6 +76,8 @@ export function layCheckout(root: Checkout, stories: Story[], states: Record<str
 export const SOURCE = "docs/backlog/follow-ups.md";
 export const ITEMS_LINE = "**Items** (`docs/backlog/follow-ups.md`):";
 export const FOLLOW_UPS_EPIC = `# Follow-ups\n\n**Status:** READY\n**Standing:** stories 40\n**Source:** \`${SOURCE}\`\n\n## Problem\n`;
+/** A Source with one item tagged urgent, dated 2026-12-02, and one not. */
+export const URGENT_ITEMS = "# Follow-ups\n\n## Items\n\n- 2026-12-02 (user): **urgent:** a check fails on main. Fix `x.md`.\n- 2026-12-03 (user): fix the dead link in `y.md`.\n";
 export const pruneStories = (): Story[] => [
   story("d", { status: "done", body: `The part.\n\n${ITEMS_LINE}\n\n- 2026-12-05 (\`a.md\` P1): "fix the dead link in \`y.md\`"\n\n**Definition of Done:** it passes.\n` }),
   story("t", { body: `The part.\n\n${ITEMS_LINE}\n\n- 2026-12-06 (retro of \`b.md\`): “a long item continued here”\n\nThen a paragraph.\n\n- 2026-12-07 (user): "quoted only outside a list"\n` }),
@@ -529,5 +532,28 @@ export const SCENES = defineScenes("cli-backlog", {
         rmSync(join(root, "scripts/kept.ts"));
         return { out, calls, source, deleted };
       }),
+  },
+  /**
+   * `refill follow-ups --urgent` beside an open full refill, with the Source's {@link URGENT_ITEMS}: written and
+   * committed, its file's `scope`; then a second one, refused while the first is open.
+   */
+  urgentRefill: {
+    repo: { files: { "a.md": "a\n" } },
+    run: ({ root, git }) =>
+      stopped(() =>
+        cases(root, (lay) => {
+          const calls: string[] = [];
+          const logged: GitRun = (cwd, ...args) => (calls.push(args.join(" ")), git(cwd, ...args));
+          lay([lone("follow-ups-refill-2026-12-01", { priority: null, kind: "refill", standing: "follow-ups.md" })]);
+          writeFileSync(join(root, EPICS_DIR, "follow-ups.md"), FOLLOW_UPS_EPIC);
+          writeFileSync(join(root, SOURCE), URGENT_ITEMS);
+          const out = run(["refill", "follow-ups", "--urgent"], root, {}, logged);
+          const id = "follow-ups-urgent-refill-2026-12-09";
+          const path = join(root, STORIES_DIR, `${id}.md`);
+          const scope = existsSync(path) ? (parseStoryFile(storyId(id), readFileSync(path, "utf8"), false).file.scope ?? null) : null;
+          const committed = git(root, "log", "-1", "--format=%s").out;
+          return { out, scope, committed, calls, again: run(["refill", "follow-ups", "--urgent"], root, {}, logged) };
+        }),
+      ),
   },
 });

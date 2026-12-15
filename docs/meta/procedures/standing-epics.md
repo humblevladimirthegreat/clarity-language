@@ -35,7 +35,7 @@ The **Standing:** line's number is the most stories one refill writes. Nothing c
 ## The stories' fields
 <a id="story-fields"></a>
 
-A standing epic's stories carry three more fields: `kind` (a row of `## Kinds`), `audit` (`auto` or `review`), and `opportunity`, the [optimization ledger](../optimization-ledger.md) opportunity the story fixes, if any. Its refill story is not one of them: it is a lone story with `kind: "refill"` and `standing` naming the epic ([the refill](#refill)). The standing epics are `optimization.md`, `follow-ups.md` and `hygiene.md` ([follow-ups](backlog.md#follow-ups)).
+A standing epic's stories carry three more fields: `kind` (a row of `## Kinds`), `audit` (`auto` or `review`), and `opportunity`, the [optimization ledger](../optimization-ledger.md) opportunity the story fixes, if any. Its refill story is not one of them: it is a lone story with `kind: "refill"`, `standing` naming the epic, and `scope: "urgent"` when it is an urgent refill ([the refill](#refill)). The standing epics are `optimization.md`, `follow-ups.md` and `hygiene.md` ([follow-ups](backlog.md#follow-ups)).
 
 ## The refill
 <a id="refill"></a>
@@ -45,13 +45,15 @@ A **refill** is the research story that finds a standing epic's work. Nothing wr
 
 Either way, the writer adds the lone story `<epic stem>-refill-<date>`, dated the day it is written (a `-2` suffix when the id is taken). Its frontmatter has `epic: null`, `standing` naming the epic, `kind: "refill"`, an [`effort`](backlog.md#frontmatter-fields), a `size` of `null` (one phase) and no links, no `cloud` field, since a refill never runs in the cloud, and no `areas`, since it writes only backlog files, which no area owns. The writer sends the store nothing, so the story reads as `todo` with no priority. Its body sends its owner to the epic's `## Refill` section and copies the epic's **Design authority:** line, so the story meets a lone story's [Definition of Ready](planning.md#definition-of-ready) once it has a priority. Its `effort` is the one the epic's `## Refill` section names for its owner on an `**Effort:** E` line, else `high`. The writer commits that file alone.
 
-It writes nothing, and says why, when the first of these holds:
+A refill has a **scope**. A full refill, the default, takes all of the epic's work. An epic with a **Source:** line also takes an **urgent refill**, `npm run backlog -- refill <epic> --urgent` or the **New urgent refill** button, which takes only the items tagged urgent ([follow-ups](backlog.md#follow-ups)). Its id is `<epic stem>-urgent-refill-<date>`, its frontmatter adds `scope: "urgent"` after `standing`, and its body names its scope, so its owner also reads the `### Urgent scope` subsection of the epic's `## Refill`. `--urgent` on an epic with no **Source:** line is a bad argument (exit 2).
+
+It writes nothing, and says why (exit 1), when the first of these holds:
 
 1. `not a standing epic`: the epic is missing, is not `READY`, or has no **Standing:** line;
-2. `open refill <id>`: the epic already has a refill story that is not `done`;
-3. `no follow-up items`: the epic has a **Source:** line and the source file's `## Items` holds no item.
+2. `open refill <id>`: the epic already has a refill story of the same scope that is not `done`;
+3. `no follow-up items`: the epic has a **Source:** line and the source file's `## Items` holds no item; for an urgent refill, `no urgent items`: it holds no tagged item.
 
-So a standing epic has at most one open refill, and `npm test` checks that too ([story checks](backlog.md#story-checks)). The new story has no priority: the user gives it one, as any lone story ([who sets a priority](backlog.md#who-sets-a-priority)), in the runner UI, in refinement, or with `npm run backlog -- priority <id> <n>`. With one, it ranks at the top level by that priority, and `next` picks it when it is ready, as any lone story ([ready and next](backlog.md#ready-and-next)). It starts only while no story but another refill is under way, and no story but another refill starts beside it ([slots](queues.md#slots)).
+So a standing epic has at most one open refill of each scope, and `npm test` checks that too ([story checks](backlog.md#story-checks)): an open full refill does not refuse an urgent one, nor the other way round. While the **Source:** file holds tagged items, the epic's refill state shows `N urgent, oldest D days`, D in whole days from the oldest tagged item's date: in the epic's head in the runner UI, next to the **New refill** and **New urgent refill** buttons, in `npm run run-queue -- --status`, on its line in `npm run backlog -- refine`, which raises each urgent item first, and in one line after `npm run backlog -- next`'s pick while no urgent refill has a priority. The count is a nudge: it fails no check and stops no run. The new story has no priority: the user gives it one, as any lone story ([who sets a priority](backlog.md#who-sets-a-priority)), in the runner UI, in refinement, or with `npm run backlog -- priority <id> <n>`. With one, it ranks at the top level by that priority, and `next` picks it when it is ready, as any lone story ([ready and next](backlog.md#ready-and-next)). It starts only while no story but another refill is under way, and no story but another refill starts beside it ([slots](queues.md#slots)).
 
 ### The refill's work
 <a id="refill-work"></a>

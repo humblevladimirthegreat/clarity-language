@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "2816898342b6841b",
+  "sceneHash": "76a72f0ebc4a8dbe",
   "scenes": {
     "server": {
       "tree": {
@@ -1057,6 +1057,178 @@
           "ok": true,
           "out": "1767225600",
           "tree": "40aac0f52057a650"
+        }
+      ]
+    },
+    "urgentRefill": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "README.md": "A repo.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/fu-urgent-refill-2026-12-10.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "fc691fee419f8b9e"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/stories/fu-urgent-refill-2026-12-10.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "8f89ad45670e4daa"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "refill fu-urgent-refill-2026-12-10: written for fu.md (runner UI)",
+            "--",
+            "docs/backlog/stories/fu-urgent-refill-2026-12-10.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "8f89ad45670e4daa"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "3bd13874586227b9f68466990a6a20b86c18a3ca",
+          "tree": "8f89ad45670e4daa"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/fu-refill-2026-12-10.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "8f89ad45670e4daa"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/stories/fu-refill-2026-12-10.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "f89700c6bffc5fa4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "refill fu-refill-2026-12-10: written for fu.md (runner UI)",
+            "--",
+            "docs/backlog/stories/fu-refill-2026-12-10.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "f89700c6bffc5fa4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "7f48737f6a39ccfaa5cf9e7694511051bb964582",
+          "tree": "f89700c6bffc5fa4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--format=%ct",
+            "--",
+            "docs/backlog/stories/fu-urgent-refill-2026-12-10.md"
+          ],
+          "ok": true,
+          "out": "1767225600",
+          "tree": "f89700c6bffc5fa4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--format=%ct",
+            "--",
+            "docs/backlog/stories/fu-refill-2026-12-10.md"
+          ],
+          "ok": true,
+          "out": "1767225600",
+          "tree": "f89700c6bffc5fa4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--follow",
+            "--format=%ct",
+            "--",
+            "docs/backlog/epics/fu.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "f89700c6bffc5fa4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--follow",
+            "--format=%ct",
+            "--",
+            "docs/backlog/epics/opt.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "f89700c6bffc5fa4"
         }
       ]
     },

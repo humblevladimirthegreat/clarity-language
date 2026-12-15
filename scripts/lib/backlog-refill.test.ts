@@ -39,6 +39,16 @@ describe("backlog-refill: writeRefill", () => {
     assert.deepEqual(calls, commitCalls(`${REFILL}-2`, `refill ${REFILL}-2: written for opt.md`));
   });
 
+  it("writes an urgent refill beside an open full one, and refuses a second urgent one and one with no tagged item", () => {
+    const { result, calls, scope, body, refused, refusedCalls } = replay(SCENES, "urgent").result;
+    assert.deepEqual(result, { ok: true, id: "fu-urgent-refill-2026-12-08", file: "docs/backlog/stories/fu-urgent-refill-2026-12-08.md" });
+    assert.ok(calls.some((c) => c.startsWith("commit") && c.includes("refill fu-urgent-refill-2026-12-08: written for fu.md")), calls.join("\n"));
+    assert.equal(scope, "urgent");
+    assert.ok(body?.startsWith("An urgent refill of standing epic `fu.md`") && body.includes("`### Urgent scope`"), body ?? "no body");
+    assert.deepEqual(refused, [{ ok: false, reason: "open refill fu-urgent-refill-2026-12-08" }, { ok: false, reason: "no urgent items" }]);
+    assert.deepEqual(refusedCalls, []);
+  });
+
   it("leaves no file and no staged path when git refuses the commit", () => {
     const { result, left, calls, staged } = replay(SCENES, "refused").result;
     const path = `docs/backlog/stories/${REFILL}.md`;

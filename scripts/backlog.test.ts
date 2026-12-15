@@ -19,7 +19,7 @@ import { backlogView } from "./lib/run-queue-status.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
 import { phaseStep } from "./lib/backlog-schemas.ts";
 import { replay } from "./lib/git-replay.ts";
-import { FIRE, fileOf, FOLLOW_UPS_EPIC, HANDOFF, layCheckout, LEDGER, LEDGER_REL, lone, pruneStories, SCENES, SOURCE, STALE_ITEMS, story, type StorySpec, STARTED } from "./lib/git-scenes/cli-backlog.ts";
+import { FIRE, fileOf, FOLLOW_UPS_EPIC, HANDOFF, layCheckout, LEDGER, LEDGER_REL, lone, pruneStories, SCENES, SOURCE, STALE_ITEMS, story, type StorySpec, STARTED, URGENT_ITEMS } from "./lib/git-scenes/cli-backlog.ts";
 
 // test-process: own
 
@@ -108,8 +108,9 @@ describe("backlog: parseArgs", () => {
     assert.throws(() => parseArgs(["areas", "s", "--disagree"]), /--disagree goes with --done/);
     assert.equal((parseArgs(["new", "s", "--effort", "high", "--global"]) as { global: boolean }).global, true);
     assert.equal((parseArgs(["new", "s", "--effort", "high", "--skip-retro"]) as { skipRetro: boolean }).skipRetro, true);
-    assert.deepEqual(parseArgs(["refill", "optimization"]), { command: "refill", epic: "optimization.md" });
-    assert.deepEqual(parseArgs(["refill", "optimization.md"]), { command: "refill", epic: "optimization.md" });
+    assert.deepEqual(parseArgs(["refill", "optimization"]), { command: "refill", epic: "optimization.md", urgent: false });
+    assert.deepEqual(parseArgs(["refill", "optimization.md"]), { command: "refill", epic: "optimization.md", urgent: false });
+    assert.deepEqual(parseArgs(["refill", "follow-ups", "--urgent"]), { command: "refill", epic: "follow-ups.md", urgent: true });
     assert.deepEqual(parseArgs(["turn-down", "a", "too big", "--reverted"]), { command: "turn-down", id: "a", reason: "too big", reverted: true });
     assert.deepEqual(parseArgs(["follow-ups-prune", "--write"]), { command: "follow-ups-prune", write: true, stale: false });
     assert.deepEqual(parseArgs(["follow-ups-prune"]), { command: "follow-ups-prune", write: false, stale: false });
@@ -520,6 +521,48 @@ describe("backlog: standing epics", () => {
       "slot 1: s-refill-2026-12-05 (lone, p0.5, areas tooling) next",
       "slot 2: free: no story but a refill starts beside a refill",
     ]);
+  });
+
+  /** A checkout with `stories`, standing epic `follow-ups.md` naming {@link SOURCE}, and the Source's text `items`. */
+  function followUpsCheckout(stories: Story[], items: string): void {
+    checkout(stories);
+    writeFileSync(join(root, EPICS_DIR, "follow-ups.md"), FOLLOW_UPS_EPIC);
+    writeFileSync(join(root, SOURCE), items);
+  }
+  const UNTAGGED = "# Follow-ups\n\n## Items\n\n- 2026-12-03 (user): fix the dead link in `y.md`.\n";
+  const urgentRefill = (priority: number | null) => lone("follow-ups-urgent-refill-2026-12-05", { priority, kind: "refill", standing: "follow-ups.md", scope: "urgent" });
+
+  it("writes an urgent refill beside an open full one and commits it, then refuses a second while it is open", () => {
+    const { out, scope, committed, again } = replay(SCENES, "urgentRefill").result;
+    assert.deepEqual([out, scope, committed], [{ lines: ["wrote follow-ups-urgent-refill-2026-12-09 for follow-ups.md (no priority)"], errors: [], code: 0 }, "urgent", "refill follow-ups-urgent-refill-2026-12-09: written for follow-ups.md"]);
+    assert.deepEqual(again, refused(["backlog: open refill follow-ups-urgent-refill-2026-12-09"], 1));
+  });
+
+  it("refuses --urgent with exit 2 on a standing epic with no Source line, and with exit 1 when no item is tagged or an urgent refill is open", () => {
+    standingCheckout([]);
+    assert.deepEqual(cli("refill", "s", "--urgent"), refused(["backlog: s.md has no **Source:** line, so it has no urgent items to refill"], 2));
+    cleanup();
+    followUpsCheckout([], UNTAGGED);
+    assert.deepEqual(cli("refill", "follow-ups", "--urgent"), refused(["backlog: no urgent items"], 1));
+    cleanup();
+    followUpsCheckout([urgentRefill(null)], URGENT_ITEMS);
+    assert.deepEqual(cli("refill", "follow-ups", "--urgent"), refused(["backlog: open refill follow-ups-urgent-refill-2026-12-05"], 1));
+  });
+
+  it("ends plain next and --explain with the urgent count and the command, or the urgent refill that waits for a priority, keeping the pick; adds nothing to --count, with no tagged item, or once the urgent refill has a priority", () => {
+    followUpsCheckout([lone("l", { priority: 2 })], UNTAGGED);
+    const plain = cli("next").lines;
+    const explained = cli("next", "--explain").lines;
+    writeFileSync(join(root, SOURCE), URGENT_ITEMS);
+    const days = Math.round((Date.parse(loadBacklog(root, new Date()).today) - Date.parse("2026-12-02")) / 86_400_000);
+    const line = `follow-ups.md: 1 urgent, oldest ${days} days; npm run backlog -- refill follow-ups.md --urgent`;
+    assert.deepEqual([cli("next").lines, cli("next", "--explain").lines, cli("next", "--count", "1").lines], [[...plain, line], [...explained, line], ["1. l (lone, p2)"]]);
+    cleanup();
+    followUpsCheckout([lone("l", { priority: 2 }), urgentRefill(null)], URGENT_ITEMS);
+    assert.equal(cli("next").lines.at(-1), `follow-ups.md: 1 urgent, oldest ${days} days; urgent refill follow-ups-urgent-refill-2026-12-05 waits for a priority`);
+    cleanup();
+    followUpsCheckout([urgentRefill(1)], URGENT_ITEMS);
+    assert.deepEqual(cli("next").lines, ["follow-ups-urgent-refill-2026-12-05 (lone, p1)"]);
   });
 
   it("writes a story's kind, audit label and opportunity, and refuses a kind the epic lacks, auto for a review kind, and a bad key", () => {

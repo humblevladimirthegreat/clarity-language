@@ -181,13 +181,39 @@ describe("run-queue status", () => {
     const view = backlogView(backlog, noLedger());
     const refills = Object.fromEntries(view.items.filter((i) => i.kind === "epic").map((i) => [i.name, [i.standing, i.stories.length, i.refill]]));
     assert.deepEqual(refills, {
-      "s.md": [true, 0, { open: "s-refill", refusal: "open refill s-refill", last: null }],
-      "t.md": [true, 0, { open: null, refusal: null, last: { at: "2026-12-03", written: 4, auto: 1 } }],
-      "u.md": [true, 0, { open: null, refusal: "no follow-up items", last: null }],
+      "s.md": [true, 0, { open: "s-refill", refusal: "open refill s-refill", last: null, urgent: null, urgentRefill: null }],
+      "t.md": [true, 0, { open: null, refusal: null, last: { at: "2026-12-03", written: 4, auto: 1 }, urgent: null, urgentRefill: null }],
+      "u.md": [true, 0, { open: null, refusal: "no follow-up items", last: null, urgent: null, urgentRefill: { open: null, refusal: "no urgent items" } }],
     });
     assert.deepEqual(
       statusLines(backlog, noLedger()).filter((l) => l.startsWith("epic ")),
       ["epic s.md (p3, standing): 0 open, open refill s-refill", "epic t.md (p4, standing): 0 open, last refill 2026-12-03: 4 written, 1 auto", "epic u.md (p5, standing): 0 open"],
+    );
+  });
+
+  it("gives a standing epic's tagged items and its open urgent refill, in the view and on its `--status` head", () => {
+    root = tempCheckout("run-queue-status-");
+    const standing = (source: string): string => `**Standing:** stories 5\n**Source:** \`${source}\`\n`;
+    putEpic("v.md", 3, standing("docs/v.md"));
+    putEpic("w.md", 4, standing("docs/w.md"));
+    mkdirSync(join(root, "docs"), { recursive: true });
+    const items = (lines: string[]): string => `# Items\n\n## Items\n\n${lines.join("\n")}\n`;
+    writeFileSync(
+      join(root, "docs/v.md"),
+      items(["- 2026-12-03 (`a.md` P1): **urgent:** a check fails on main. Fix it.", "- 2026-12-01 (retro): a plain item.", "- 2026-11-28 (retro): **urgent:** it hides a failure. Show it."]),
+    );
+    writeFileSync(join(root, "docs/w.md"), items(["- 2026-12-04 (retro): **urgent:** it blocks a check. Fix it."]));
+    put(story("v-urgent-refill", { epic: null, standing: "v.md", kind: "refill", priority: null, scope: "urgent" }));
+    const backlog = load();
+    const view = backlogView(backlog, noLedger());
+    const refills = Object.fromEntries(view.items.filter((i) => i.kind === "epic").map((i) => [i.name, i.refill]));
+    assert.deepEqual(refills, {
+      "v.md": { open: null, refusal: null, last: null, urgent: { count: 2, oldest: "2026-11-28", days: 7 }, urgentRefill: { open: "v-urgent-refill", refusal: "open refill v-urgent-refill" } },
+      "w.md": { open: null, refusal: null, last: null, urgent: { count: 1, oldest: "2026-12-04", days: 1 }, urgentRefill: { open: null, refusal: null } },
+    });
+    assert.deepEqual(
+      statusLines(backlog, noLedger()).filter((l) => l.startsWith("epic ")),
+      ["epic v.md (p3, standing): 0 open, 2 urgent, oldest 7 days, open urgent refill v-urgent-refill", "epic w.md (p4, standing): 0 open, 1 urgent, oldest 1 day"],
     );
   });
 

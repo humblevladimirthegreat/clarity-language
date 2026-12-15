@@ -337,6 +337,40 @@ export const SCENES = defineScenes("runner-ui", {
     },
   },
   /**
+   * A repo with one commit: a follow-ups epic's urgent refill written and committed, a second refused, a full refill
+   * written beside it, an urgent one refused for an epic with no **Source:** line and for a bad `urgent`, then the backlog.
+   */
+  urgentRefill: {
+    repo: { files: { "README.md": "A repo.\n" } },
+    ignore: [TMP],
+    run: async (c) => {
+      const root = mainCheckout(c.root);
+      seedRoot(root, []);
+      mkdirSync(join(root, EPICS_DIR), { recursive: true });
+      mkdirSync(join(root, STORIES_DIR), { recursive: true });
+      mkdirSync(join(root, "docs"), { recursive: true });
+      const epic = (title: string, source: string): string => `# ${title}\n\n**Status:** READY\n**Standing:** stories 3\n${source}\n**Design authority:** none\n\n## Refill\n\nWrite stories.\n`;
+      writeFileSync(join(root, EPICS_DIR, "fu.md"), epic("Follow-ups", "**Source:** `docs/fu.md`\n"));
+      writeFileSync(join(root, EPICS_DIR, "opt.md"), epic("Opt", ""));
+      writeFileSync(join(root, "docs/fu.md"), "# Items\n\n## Items\n\n- 2026-12-07 (user): **urgent:** a check fails on main. Fix `x.md`.\n- 2026-12-07 (user): fix the dead link in `y.md`.\n");
+      const s = await serve(root, c.git);
+      try {
+        const refill = (body: unknown): Promise<Got> => s.send("POST", "/api/control/refill", JSON.stringify(body));
+        const first = reply(await refill({ epic: "fu.md", urgent: true }));
+        const written = readdirSync(join(root, STORIES_DIR));
+        const second = reply(await refill({ epic: "fu.md", urgent: true }));
+        const full = reply(await refill({ epic: "fu.md", urgent: false }));
+        const noSource = reply(await refill({ epic: "opt.md", urgent: true }));
+        const bad = (await refill({ epic: "fu.md", urgent: "yes" })).status;
+        const commits = commitsIn(s.calls);
+        return { first, written, second, full, noSource, bad, commits, backlog: await json(s.send("GET", "/api/backlog")) };
+      } finally {
+        await s.close();
+        forgetStore(c.root);
+      }
+    },
+  },
+  /**
    * A repo with one commit: a story moved out of an epic whose areas it takes into another, again (no commit), then made a
    * lone story; moves refused for a story the runner has taken up, an epic not READY and a missing epic; a flag set,
    * set again (no commit) and cleared.

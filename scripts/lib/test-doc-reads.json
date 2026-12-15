@@ -96,10 +96,11 @@
     "tracked": true
   },
   "scripts/backlog-data.test.ts": {
-    "hash": "a5e083ce82dd",
+    "hash": "57360f8621ac",
     "reads": [
       "docs/backlog/done/",
       "docs/backlog/epics/",
+      "docs/backlog/follow-ups.md",
       "docs/backlog/stories/",
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -622,7 +623,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-files.test.ts": {
-    "hash": "713697b87299",
+    "hash": "d85e769edc9d",
     "reads": [
       "docs/backlog/done/",
       "docs/backlog/epics/",
@@ -670,7 +671,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-refill.test.ts": {
-    "hash": "7a8063643818",
+    "hash": "ffa33463bbd2",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -699,7 +700,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-standing.test.ts": {
-    "hash": "da9a814c8f51",
+    "hash": "291097ef4be0",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",

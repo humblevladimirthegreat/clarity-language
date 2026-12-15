@@ -197,8 +197,10 @@ export const backlogStorySchema = z.object({
 export type BacklogStoryView = z.infer<typeof backlogStorySchema>;
 
 /**
- * One top-level item, an epic or a lone story: `refill` a standing epic's refill view (its open refill's id, why a new
- * refill is refused, its last refill's outcome), null for any other item; `park` an epic's park while it stands;
+ * One top-level item, an epic or a lone story: `refill` a standing epic's refill view (its open full refill's id, why a
+ * new full refill is refused, its last refill's outcome, its tagged items' summary `urgent`, null with none, and
+ * `urgentRefill`, its open urgent refill's id and why a new one is refused, null with no **Source:** line), null for
+ * any other item; `park` an epic's park while it stands;
  * `spent` an epic's spend over every story of the epic, done ones included, null for a lone story.
  */
 export const backlogItemSchema = z.object({
@@ -207,7 +209,15 @@ export const backlogItemSchema = z.object({
   priority: z.number().nullable(),
   standing: z.boolean(),
   parallel: z.boolean(),
-  refill: z.object({ open: z.string().nullable(), refusal: z.string().nullable(), last: z.object({ at: z.string(), written: z.number(), auto: z.number() }).nullable() }).nullable(),
+  refill: z
+    .object({
+      open: z.string().nullable(),
+      refusal: z.string().nullable(),
+      last: z.object({ at: z.string(), written: z.number(), auto: z.number() }).nullable(),
+      urgent: z.object({ count: z.number(), oldest: z.string(), days: z.number() }).nullable(),
+      urgentRefill: z.object({ open: z.string().nullable(), refusal: z.string().nullable() }).nullable(),
+    })
+    .nullable(),
   notReady: z.boolean(),
   park: parkSchema.nullable(),
   spent: spentSchema.nullable(),
@@ -360,7 +370,8 @@ const ACTION_SCHEMAS = {
   "skip-retro": z.object({ name: fileName("name must be a story's file name"), on: flag("on") }),
   "stop-after": z.object({ name: fileName("name must be a story's file name"), on: flag("on") }),
   "force-next": z.object({ name: fileName("name must be a story's file name"), on: flag("on") }),
-  refill: z.object({ epic: fileName("epic must be an epic's file name") }),
+  /** Writes standing epic `epic`'s refill story; `urgent: true` writes its urgent refill, which takes only the tagged items. */
+  refill: z.object({ epic: fileName("epic must be an epic's file name"), urgent: flag("urgent").optional() }),
   decide: decideSchema,
   cloud: z.object({ id: fileName("id must be a story's id"), again: flag("again").optional() }),
   cancel: z.object({ id: fileName("id must be a story's id") }),

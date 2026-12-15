@@ -59,6 +59,8 @@ export const storyFileSchema = z.strictObject({
   kind: z.string().refine((kind) => kind.trim() !== "").exactOptional(),
   /** A refill story's standing epic, its file name. */
   standing: z.string().refine((name) => name.endsWith(".md")).exactOptional(),
+  /** A refill story's scope: `urgent` for an urgent refill, which takes only the tagged items; left out for a full refill. */
+  scope: z.literal("urgent").exactOptional(),
   /** Whether the story may run unattended (`auto`) or waits for the user's review first. */
   audit: z.enum(AUDITS).exactOptional(),
   /** The optimization ledger's cause key the story acts on. */
@@ -88,8 +90,8 @@ export const MIGRATION_SUBJECT = "backlog: migrate --write, the stories' state a
 export const EPIC_MOVE_SUBJECT = "backlog: every epic in one folder, ready or refining by its Status keyword";
 
 /** The keys in the order a story file writes them; the optional ones only when set. */
-const FRONT_KEYS = ["epic", "after", "related", "supersedes", "from", "effort", "size", "defer_until", "reload", "cloud", "global", "areas", "kind", "standing", "audit", "opportunity"] as const satisfies readonly FrontKey[];
-const OPTIONAL_KEYS: readonly FrontKey[] = ["supersedes", "from", "effort", "reload", "cloud", "global", "areas", "kind", "standing", "audit", "opportunity"];
+const FRONT_KEYS = ["epic", "after", "related", "supersedes", "from", "effort", "size", "defer_until", "reload", "cloud", "global", "areas", "kind", "standing", "scope", "audit", "opportunity"] as const satisfies readonly FrontKey[];
+const OPTIONAL_KEYS: readonly FrontKey[] = ["supersedes", "from", "effort", "reload", "cloud", "global", "areas", "kind", "standing", "scope", "audit", "opportunity"];
 
 /** What is wrong with a key's value, in the words a story's author reads. */
 const KEY_PROBLEMS: Record<FrontKey, string> = {
@@ -107,6 +109,7 @@ const KEY_PROBLEMS: Record<FrontKey, string> = {
   areas: `\`areas\` must be a list of area names (${AREAS.join(", ")}), or left out`,
   kind: "`kind` must be a kind's name, or left out",
   standing: "standing must be an epic file name",
+  scope: "`scope` must be `urgent`, or left out",
   audit: `\`audit\` must be one of ${AUDITS.join(", ")}, or left out`,
   opportunity: "`opportunity` must be a ledger cause key, or left out",
 };
@@ -351,11 +354,13 @@ export function validateFiles(files: BacklogFiles): string[] {
 }
 
 /**
- * The refill rules on each story that is not done: a refill story has no epic and names a standing epic that is `READY`, no
- * other story has `standing`, and a standing epic has at most one refill story (`standing-epics.md#refill`).
+ * The refill rules: no story but a refill has `scope`; on each story that is not done, a refill story has no epic and
+ * names a standing epic that is `READY`, no other story has `standing`, and a standing epic has at most one refill story
+ * not done of each scope, full or `urgent` (`standing-epics.md#refill`).
  */
 function refillChecks(files: BacklogFiles, epicOf: (name: string) => EpicDoc): string[] {
   const out: string[] = [];
+  for (const s of files.stories) if (s.kind !== "refill" && s.scope !== undefined) out.push(`story \`${s.id}\`: only a refill story has scope`);
   const open = files.stories.filter((s) => !s.done);
   for (const s of open) {
     if (s.kind !== "refill") {
@@ -368,8 +373,11 @@ function refillChecks(files: BacklogFiles, epicOf: (name: string) => EpicDoc): s
   }
   const openRefills = open.filter((s) => s.kind === "refill" && s.standing !== undefined);
   for (const epic of [...new Set(openRefills.map((s) => s.standing!))]) {
-    const ids = openRefills.filter((s) => s.standing === epic).map((s) => s.id);
-    if (ids.length > 1) out.push(`story \`${ids[0]}\`: standing epic \`${epic}\` has more than one refill story not done: ${ids.map((id) => `\`${id}\``).join(", ")}`);
+    for (const scope of [undefined, "urgent"] as const) {
+      const ids = openRefills.filter((s) => s.standing === epic && s.scope === scope).map((s) => s.id);
+      const what = scope ? "urgent refill story" : "refill story";
+      if (ids.length > 1) out.push(`story \`${ids[0]}\`: standing epic \`${epic}\` has more than one ${what} not done: ${ids.map((id) => `\`${id}\``).join(", ")}`);
+    }
   }
   return out;
 }

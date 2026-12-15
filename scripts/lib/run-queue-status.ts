@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 
 import { assertNever } from "../../src/assert.ts";
 import { cloudReadiness, readiness, shownStop, type Backlog, type Story, type StoryState, type StoryStatus } from "./backlog.ts";
-import { lastRefill, openRefill, REFILL_KIND, refillRefusal } from "./backlog-standing.ts";
+import { lastRefill, openRefill, REFILL_KIND, refillRefusal, type UrgentSummary, urgentSummary, urgentWords } from "./backlog-standing.ts";
 import { declaredAreas } from "./backlog-areas.ts";
 import { launchBlock } from "./run-story-launch.ts";
 import { cloudOf, isHeld } from "./run-story-cloud.ts";
@@ -92,17 +92,31 @@ function openItems(backlog: Backlog): Item[] {
   return items;
 }
 
-/** A standing epic's refill view: its open refill's id, why a new refill is refused, and its last refill's outcome. */
-export type RefillView = { open: string | null; refusal: string | null; last: { at: string; written: number; auto: number } | null };
+/**
+ * A standing epic's refill view: its open full refill's id, why a new full refill is refused, and its last refill's
+ * outcome; its tagged items (`urgent`, null with none or with no **Source:** line); and its urgent refill's open id and
+ * refusal (`urgentRefill`, null for an epic with no **Source:** line, which `--urgent` refuses).
+ */
+export type RefillView = {
+  open: string | null;
+  refusal: string | null;
+  last: { at: string; written: number; auto: number } | null;
+  urgent: UrgentSummary | null;
+  urgentRefill: { open: string | null; refusal: string | null } | null;
+};
 
 /** Standing epic `item`'s refill view (`standing-epics.md#refill`); null for an item that is not a standing epic. */
 function refillView(backlog: Backlog, item: Item): RefillView | null {
-  if (item.kind !== "epic" || !backlog.epics.get(epicFile(item.name))?.standing) return null;
+  const standing = item.kind === "epic" ? backlog.epics.get(epicFile(item.name))?.standing : undefined;
+  if (!standing) return null;
   const last = lastRefill(backlog, item.name);
   return {
     open: openRefill(backlog, item.name)?.id ?? null,
     refusal: refillRefusal(backlog, item.name),
     last: last ? { at: last.at, written: last.written, auto: last.auto } : null,
+    urgent: urgentSummary(backlog, item.name),
+    urgentRefill:
+      standing.source === undefined ? null : { open: openRefill(backlog, item.name, "urgent")?.id ?? null, refusal: refillRefusal(backlog, item.name, "urgent") },
   };
 }
 
@@ -354,9 +368,11 @@ export function statusLines(backlog: Backlog, ledgerFile = LEDGER_PATH): string[
     const notReady = item.notReady ? ", not ready yet" : "";
     const standing = `${item.standing ? ", standing" : ""}${item.parallel ? ", parallel" : ""}`;
     const open = item.refill?.open ? `, open refill ${item.refill.open}` : "";
+    const urgent = item.refill?.urgent ? `, ${urgentWords(item.refill.urgent)}` : "";
+    const openUrgent = item.refill?.urgentRefill?.open ? `, open urgent refill ${item.refill.urgentRefill.open}` : "";
     const last = item.refill?.last ? `, last refill ${item.refill.last.at.slice(0, 10)}: ${item.refill.last.written} written, ${item.refill.last.auto} auto` : "";
     const parked = item.park ? `, ${parkHead(item.park)}` : "";
-    const epicHead = `epic ${item.name} (${p(item.priority)}${standing}): ${item.stories.length} open${open}${last}${notReady}${parked}`;
+    const epicHead = `epic ${item.name} (${p(item.priority)}${standing}): ${item.stories.length} open${open}${urgent}${openUrgent}${last}${notReady}${parked}`;
     out.push(item.kind === "epic" ? epicHead : `story ${item.name} (${p(item.priority)})${notReady ? `:${notReady.slice(1)}` : ""}`);
     if (item.park) out.push(...decisionLines(item.park, "    "));
     for (const s of item.stories) {
