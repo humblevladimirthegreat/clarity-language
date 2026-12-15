@@ -17,7 +17,7 @@ This sheet summarizes [dependents](/dependents) and [relations](/relations). Not
 
 ## A sentence that fills a role {#dependents}
 
-Ageben has no *who / that / which*. For a noun, write [two sentences](/dependents#which-noun). For a whole clause in a role, end the main sentence on a **stand-in** and write the clause right after it. Don't open that clause with `/y/`; it names its own `/z/`.
+Ageben has no *who / that / which*. For a noun, write [two sentences](/pronouns#resume-r). For a whole clause in a role, end the main sentence on a **stand-in** and write the clause right after it. Don't open that clause with `/y/`; it names its own `/z/`.
 
 ### Stand-ins {#stand-ins}
 

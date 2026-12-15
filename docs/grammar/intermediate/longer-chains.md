@@ -101,7 +101,7 @@ A second relation word after the pair attaches to the extra noun as well. In thi
 >
 > "a guard who is the same person as Azozon, who is the same person as the police officer"
 
-That's why you cannot put two relation words *after* the same first noun. To keep both on that noun in one clause, put one [before the noun](/left-bound-adjectives#left-bound-adjectives) with `gl-`, the form of an adjective that describes the next noun; its `bl-` word still follows it. Otherwise use [another sentence](/dependents#which-noun): give the second relation its own sentence, and repeat the noun there.
+That's why you cannot put two relation words *after* the same first noun. To keep both on that noun in one clause, put one [before the noun](/left-bound-adjectives#left-bound-adjectives) with `gl-`, the form of an adjective that describes the next noun; its `bl-` word still follows it. Otherwise use [another sentence](/pronouns#resume-r): give the second relation its own sentence, and pick the noun up there with `-r`.
 
 > `glorel blazozon zagayul gorel blebayol`
 >

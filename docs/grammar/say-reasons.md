@@ -437,7 +437,7 @@ English *biased* says someone may hold a view because of what they want from it.
 |---------|--------|---------|
 | *I may be biased* | `zuwen thomam vevemel thudathom.` | I may think this for a stake of my own |
 | *biased* (someone else) | `zazozon vevemel thudathom blwuzor.` | as you see it, Azozon's view serves a stake of their own |
-| *bias* (the noun, *Azozon's bias*) | `zazozon vevemel thudathom blwuzor.` | the view held for a stake; [point back](/dependents#which-noun) to it to name it |
+| *bias* (the noun, *Azozon's bias*) | `zazozon vevemel thudathom blwuzor.` | the view held for a stake; [point back](/pronouns#resume-r) to it to name it |
 | *I'd like to believe* / *wishful thinking* | `zuwen thalom vevemel darl zalazun vowurol.` | I want to think that Alazun walks |
 | *overconfident* | `zuwen theyom zol gegowom.` | surer than the clues warrant |
 | *underconfident* | `zazozon theyom zuol gegowom.` | less sure than the clues warrant |

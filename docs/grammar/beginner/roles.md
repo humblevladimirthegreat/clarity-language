@@ -400,7 +400,7 @@ After another noun in a longer sentence, you use the same `/ɡ/` word to say whi
 
 The role compound in the example before this one says only that the guard is one who fights.
 
-English *the guard who fought (that time)* with extra participants or a place is [two sentences](dependents.md#which-noun), not this role word.
+English *the guard who fought (that time)* with extra participants or a place is [two sentences](pronouns.md#resume-r), not this role word.
 
 So a role compound fills `/z/`, `/d/`, `/b/` or `/ɡ/`. Under `/y/` with `-n` or `-r` it calls someone (`ywozebebun` calls the doctor).
 

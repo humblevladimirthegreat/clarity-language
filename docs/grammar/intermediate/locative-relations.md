@@ -113,7 +113,7 @@ In the next two sentences the goal hook is `el` *at* and then `al` *in*, where E
 >
 > "Alazun runs out of a house into a train."
 
-*The guard in a bank* is the same hook on a noun. You don't need a [*who*-clause](/dependents#which-noun) for it, the two-sentence form you use for *the guard who sits*:
+*The guard in a bank* is the same hook on a noun. You don't need a [*who*-clause](/pronouns#resume-r) for it, the two-sentence form you use for *the guard who sits*:
 
 > `zagayul al blabahal vehohel.`
 >
