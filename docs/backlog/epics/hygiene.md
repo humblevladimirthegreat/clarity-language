@@ -1,6 +1,6 @@
 # Hygiene
 
-**Status:** READY, 2026-12-14. *Noted, 2026-12-15:* `npm run english-helper-recall -- --check` failed on `hygiene-small-smells`'s branch with 6 metrics past tolerance (prompt chars medians up about 5k; checkpoint construction recall page 48.1 → 45.8; closed root row first, verify precision), which a refactor of `coverage.ts` that leaves behaviour unchanged cannot explain; the check is deferred, and the story landed past it at the user's word.
+**Status:** READY, 2026-12-14. *Noted, 2026-12-15:* `npm run english-helper-recall -- --check` failed on `hygiene-small-smells`'s branch with 6 metrics past tolerance (prompt chars medians up about 5k; checkpoint construction recall page 48.1 → 45.8; closed root row first, verify precision), which a refactor of `coverage.ts` that leaves behaviour unchanged cannot explain; the check is deferred, and the story landed past it at the user's word. *User decision*, 2026-12-15: the ideas `scoped-check-machine-load.md` and `eslint-over-code.md` become the `other` stories `hygiene-scoped-check-load` and `hygiene-eslint-code`, each taking its idea's recommendations.
 **Standing:** stories 6
 **Related:** [hygiene checks](../../meta/hygiene-checks.md), [code layout](../../meta/code-layout.md), [meta-docs.md](../../meta/meta-docs.md#the-rules), [backlog.md](../../meta/procedures/backlog.md)
 **Design authority:** none (code and notes only; output unchanged)
