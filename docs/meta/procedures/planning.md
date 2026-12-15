@@ -146,6 +146,7 @@ Read the **Definition of Done** and take the first row that fits its hardest ite
 
 - **Choose it when the story is written**, from the Definition of Done, and revisit it whenever an item is added or changed.
 - **One effort for every phase.** When one phase needs more than the rest, split the story there.
+- **The model is chosen apart from the effort.** A story's [`model`](backlog.md#frontmatter-fields) is the model its phase owners run on, not how hard they think: leave it out, for the runner's `owner` setting, `opus` by default, unless the story has a reason for another, and name that reason in a sentence of its body. A harder judgment calls for a higher effort, never for another model.
 - **Say why above `high`.** A story at `xhigh` or `max` names the item that needs it in one sentence of its body, so refinement can check the choice; `max` also needs the user's word.
 
 ## Where the tokens go
