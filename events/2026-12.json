@@ -40531,5 +40531,227 @@
       "id": "rulings-feelings-topic",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-15T22:54:44.797Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-decision-ledger",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 9
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 1.03
+      }
+    },
+    "seq": 2303,
+    "subject": {
+      "id": "agent-decision-ledger",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:54:44.816Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T22:54:44.811Z",
+      "id": "agent-decision-ledger",
+      "kind": "step-begun",
+      "main": "53794a337e2e361d57c21ae167378be04d3ee557",
+      "step": "optimize",
+      "tip": "b06efa2ce3b5269645ef239498fb5bb254bd1619"
+    },
+    "seq": 2304,
+    "subject": {
+      "id": "agent-decision-ledger",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:55:27.119Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-decision-ledger",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 9
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 2305,
+    "subject": {
+      "id": "agent-decision-ledger",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:55:27.140Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T22:55:27.135Z",
+      "id": "agent-decision-ledger",
+      "kind": "step-begun",
+      "main": "53794a337e2e361d57c21ae167378be04d3ee557",
+      "step": "rebase",
+      "tip": "b744f4a8ed5f3febc373ac8a2d69e5c8015934dc"
+    },
+    "seq": 2306,
+    "subject": {
+      "id": "agent-decision-ledger",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:55:27.234Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T22:55:27.228Z",
+      "id": "agent-decision-ledger",
+      "kind": "step-begun",
+      "main": "53794a337e2e361d57c21ae167378be04d3ee557",
+      "step": "rebase",
+      "tip": "302434c6bee80a2f8c3b186795482e74fff3edde"
+    },
+    "seq": 2307,
+    "subject": {
+      "id": "agent-decision-ledger",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:55:59.708Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-decision-ledger",
+      "kind": "session-added",
+      "session": "e67aaaa6-8aa4-41df-a735-41fd7ef81828"
+    },
+    "seq": 2308,
+    "subject": {
+      "id": "agent-decision-ledger",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:55:59.730Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T22:55:59.725Z",
+      "id": "agent-decision-ledger",
+      "kind": "step-begun",
+      "main": "53794a337e2e361d57c21ae167378be04d3ee557",
+      "step": "verify",
+      "tip": "7e346eef9854de9a5b45ebd198a7643925d17276"
+    },
+    "seq": 2309,
+    "subject": {
+      "id": "agent-decision-ledger",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:57:04.598Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-decision-ledger",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 9
+        },
+        "step": "rebase",
+        "usd": 0.31
+      }
+    },
+    "seq": 2310,
+    "subject": {
+      "id": "agent-decision-ledger",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:57:04.646Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T22:57:04.640Z",
+      "id": "agent-decision-ledger",
+      "kind": "step-begun",
+      "main": "53794a337e2e361d57c21ae167378be04d3ee557",
+      "step": "merge",
+      "tip": "7e346eef9854de9a5b45ebd198a7643925d17276"
+    },
+    "seq": 2311,
+    "subject": {
+      "id": "agent-decision-ledger",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:57:04.854Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T22:57:04.848Z",
+      "id": "agent-decision-ledger",
+      "kind": "step-begun",
+      "main": "0fb10db07d7be58fb400be04ca8e75e1f245d87a",
+      "step": "fold",
+      "tip": "7e346eef9854de9a5b45ebd198a7643925d17276"
+    },
+    "seq": 2312,
+    "subject": {
+      "id": "agent-decision-ledger",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:57:05.188Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T22:57:05.182Z",
+      "id": "agent-decision-ledger",
+      "kind": "step-begun",
+      "main": "0fb10db07d7be58fb400be04ca8e75e1f245d87a",
+      "step": "cleanup",
+      "tip": "7e346eef9854de9a5b45ebd198a7643925d17276"
+    },
+    "seq": 2313,
+    "subject": {
+      "id": "agent-decision-ledger",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:57:05.929Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-decision-ledger",
+      "kind": "done"
+    },
+    "seq": 2314,
+    "subject": {
+      "id": "agent-decision-ledger",
+      "kind": "story"
+    }
   }
 ]
