@@ -7,7 +7,8 @@ import { describe, it } from "node:test";
 import { expandTestArgs } from "./test-files.ts";
 
 describe("expandTestArgs", () => {
-  // A temp root whose folder src/x holds two test files and one plain file, and whose src/empty holds none.
+  // A temp root whose folder src/x holds two test files and one plain file, whose src/empty holds none, and whose
+  // scripts/runner-ui holds one.
   function withRoot(body: (root: string) => void): void {
     const root = mkdtempSync(join(tmpdir(), "test-files-"));
     try {
@@ -15,6 +16,8 @@ describe("expandTestArgs", () => {
       mkdirSync(join(root, "src", "empty"), { recursive: true });
       for (const name of ["b.test.ts", "a.test.ts", "c.ts"]) writeFileSync(join(root, "src", "x", name), "");
       writeFileSync(join(root, "src", "empty", "d.ts"), "");
+      mkdirSync(join(root, "scripts", "runner-ui"), { recursive: true });
+      writeFileSync(join(root, "scripts", "runner-ui", "e.test.ts"), "");
       body(root);
     } finally {
       rmSync(root, { recursive: true, force: true });
@@ -25,6 +28,7 @@ describe("expandTestArgs", () => {
     withRoot((root) => {
       assert.deepEqual(expandTestArgs(root, ["src/x/"]), ["src/x/a.test.ts", "src/x/b.test.ts"]);
       assert.deepEqual(expandTestArgs(root, ["src/x"]), ["src/x/a.test.ts", "src/x/b.test.ts"]);
+      assert.deepEqual(expandTestArgs(root, ["scripts/runner-ui"]), ["scripts/runner-ui/e.test.ts"]);
     });
   });
 

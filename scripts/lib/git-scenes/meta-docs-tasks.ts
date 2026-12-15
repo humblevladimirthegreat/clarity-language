@@ -1,16 +1,6 @@
 /** The git scenes of `meta-docs-tasks.ts` (`git-scene.ts`): the files git tracks, which an `edits` glob must match. */
-import { defineScenes } from "../git-scene.ts";
+import { caught, defineScenes } from "../git-scene.ts";
 import { loadTrackedFiles } from "../meta-docs-tasks.ts";
-
-/** The run's thrown error's message, or its value; a throw that is no `Error` is thrown again. */
-function caught<T>(f: () => T): T | string {
-  try {
-    return f();
-  } catch (error) {
-    if (!(error instanceof Error)) throw error;
-    return error.message;
-  }
-}
 
 export const SCENES = defineScenes("meta-docs-tasks", {
   /** Two tracked files, one in a folder with a space in its name, and an untracked one. */

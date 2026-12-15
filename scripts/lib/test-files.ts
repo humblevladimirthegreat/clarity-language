@@ -9,6 +9,7 @@ export const TEST_PATTERNS = [
   "scripts/lib/*.test.ts",
   "scripts/*.test.ts",
   "scripts/hooks/*.test.ts",
+  "scripts/runner-ui/*.test.ts",
 ];
 
 // The files `npm test -- ARG…` runs: a named file passes through as given; a named directory

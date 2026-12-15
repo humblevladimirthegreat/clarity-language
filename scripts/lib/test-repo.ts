@@ -90,10 +90,13 @@ export function writeFiles(root: string, files: Readonly<Record<string, string>>
   }
 }
 
-/** Writes `files` under `root` and commits everything in the worktree (`git add -A`, then `git commit`): two processes. */
+/**
+ * Writes `files` under `root` and commits everything in the worktree (`git add -A`, then `git commit`): two processes.
+ * With no files it only commits what is staged already, one process: a message-only commit stages nothing.
+ */
 export function commitFiles(root: string, files: Readonly<Record<string, string>>, message = "edit", env: GitEnv = {}): void {
   writeFiles(root, files);
-  must(root, ["add", "-A"], env);
+  if (Object.keys(files).length > 0) must(root, ["add", "-A"], env);
   must(root, ["commit", "-q", "--allow-empty", "-m", message], env);
 }
 
