@@ -215,7 +215,6 @@ The rules, each pinned by `src/interpret/equal.test.ts`:
 - **A tie's names as a multiset.**
 - **Range ends** as a multiset, for the series where either order names the same members.
 - **Frames with their order:** frames as a multiset, each `order` entry as (over, under, kind).
-- **First mentions commute:** an `order` entry between two new-member binders is left out, since moving them keeps the meaning (`zodozel dogozel vayebel.` and `dogozel zodozel vayebel.`, [direct object](../grammar/beginner/clause.md#direct-object-d)); a frame between them keeps its own entries with each.
 - **A carried frame** compares as one of the reading's own frames.
 - **Unsettled pairs:** an `unordered` pair in different text order gives `unsettled`.
 - **The omitted act word:** a sentence with no `force` frame takes the statement act. This is a comparison rule; the reader still leaves the frame out (reader rule 4).

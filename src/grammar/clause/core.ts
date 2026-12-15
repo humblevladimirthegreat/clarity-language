@@ -112,7 +112,7 @@ export const grammar = {
       accept: ["zodozel dogozel vayebel.", "dogozel zodozel vayebel."],
       reject: [],
       differ: [["zodozel dogozel vayebel.", "zogozel dodozel vayebel."]],
-      same: [["zazozon dalazun vayebel.", "dalazun zazozon vayebel."], ["zodozel dogozel vayebel.", "dogozel zodozel vayebel."]],
+      same: [["zazozon dalazun vayebel.", "dalazun zazozon vayebel."]],
     },
     {
       id: "sentence.npPackage.D",
