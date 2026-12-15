@@ -78,6 +78,66 @@ function numberFeatures(stem: NumberStem): string[] {
 
 const NUMBER_POS = new Set(["v", "h", "th", "y", "x"]);
 
+type Family = LexWord["family"];
+type XFamily = Extract<Family, { kind: "x" }>;
+
+/** A sake word's stance vowel, its horizon ending and an emotion horizon. */
+function sakeFeatures(word: LexWord, family: XFamily, ids: string[]): void {
+  if (!family.stanceVowel) return;
+  ids.push(`sake.stance.${family.stanceVowel}`);
+  const horizon = family.horizon ?? word.ending;
+  if (horizon === "l" || horizon === "m" || horizon === "r") ids.push(`sake.ending.${family.stanceVowel}.${horizon}`);
+  if (family.horizon) ids.push("sake.emotion");
+}
+
+/** A role compound's reach, part, ability, instance and acting-as. */
+function roleFeatures(word: LexWord, family: XFamily, ids: string[]): void {
+  if (family.reachVowel) ids.push(`role.scope.${family.reachVowel}`);
+  if (family.part) ids.push(`role.part.${family.part}`);
+  if (family.stanceVowel) ids.push("role.ability");
+  if (word.ending === "r") ids.push("role.instance");
+  if (word.pos === "h") ids.push("role.actingAs");
+}
+
+/** A role pointer's reach, part, vowel and ending. */
+function pointerFeatures(word: LexWord, family: XFamily, ids: string[]): void {
+  if (family.reachVowel === "u") ids.push("pointer.scope.u");
+  if (family.part) ids.push(`pointer.part.${family.part}`);
+  if (family.pointerVowel) ids.push(`pointer.vowel.${family.pointerVowel}`);
+  if (word.ending === "l") ids.push("pointer.new");
+  if (word.ending === "m") ids.push("pointer.share");
+}
+
+/** Features of a mid-word `x` family, by its `xFamily`. */
+function xFeatures(word: LexWord, family: XFamily): string[] {
+  const ids: string[] = [];
+  if (family.numberStem) ids.push(...numberFeatures(family.numberStem));
+  if (family.xFamily === "sake") sakeFeatures(word, family, ids);
+  if (family.xFamily === "scope" && family.stanceVowel) ids.push(`scope.vowel.${family.stanceVowel}`);
+  if (family.xFamily === "role") roleFeatures(word, family, ids);
+  // A hook prefix teaches its hook, and any label reach after the stem (hook-compounds.md#hook-prefixes).
+  if (family.xFamily === "hookPrefix") {
+    if (family.hook) ids.push(`hook.${family.hook}`);
+    if (family.reachVowel) ids.push(`scope.vowel.${family.reachVowel}`);
+  }
+  if (family.xFamily === "pointer") pointerFeatures(word, family, ids);
+  return ids;
+}
+
+/** Features of a join-marker word that is no overlay: stand-in, restrictor, polar, act word or join. */
+function joinMarkerFeatures(word: LexWord, family: Extract<Family, { kind: "joinMarker" }>): string[] {
+  const { series } = family;
+  if (word.reading === "standIn") return [`standIn.${series}`];
+  if (word.reading === "standInBack") return [`standInBack.${series}`];
+  if (word.reading === "restrictor") return [`restrictor.${RESTRICTOR_GROUP[series as keyof typeof RESTRICTOR_GROUP]}`];
+  if (word.pos === "y") {
+    if (series.length > 1) return [`polar.${POLAR_GROUP[series as keyof typeof POLAR_GROUP]}`];
+    return word.ending === "m" ? [`force.${series}`, "force.soft"] : [`force.${series}`];
+  }
+  if (word.reading === "join") return word.plural ? [`join.${series}`, "join.plural"] : [`join.${series}`];
+  return [];
+}
+
 /** Per-form features of a family whose forms are taught in different sections. */
 function featureConstructions(word: LexWord): string[] {
   const { family } = word;
@@ -88,37 +148,7 @@ function featureConstructions(word: LexWord): string[] {
     if (word.pos && NUMBER_POS.has(word.pos)) ids.push(`number.pos.${word.pos}`);
     return ids;
   }
-  if (family.kind === "x") {
-    const ids: string[] = [];
-    if (family.numberStem) ids.push(...numberFeatures(family.numberStem));
-    if (family.xFamily === "sake" && family.stanceVowel) {
-      ids.push(`sake.stance.${family.stanceVowel}`);
-      const horizon = family.horizon ?? word.ending;
-      if (horizon === "l" || horizon === "m" || horizon === "r") ids.push(`sake.ending.${family.stanceVowel}.${horizon}`);
-      if (family.horizon) ids.push("sake.emotion");
-    }
-    if (family.xFamily === "scope" && family.stanceVowel) ids.push(`scope.vowel.${family.stanceVowel}`);
-    if (family.xFamily === "role") {
-      if (family.reachVowel) ids.push(`role.scope.${family.reachVowel}`);
-      if (family.part) ids.push(`role.part.${family.part}`);
-      if (family.stanceVowel) ids.push("role.ability");
-      if (word.ending === "r") ids.push("role.instance");
-      if (word.pos === "h") ids.push("role.actingAs");
-    }
-    // A hook prefix teaches its hook, and any label reach after the stem (hook-compounds.md#hook-prefixes).
-    if (family.xFamily === "hookPrefix") {
-      if (family.hook) ids.push(`hook.${family.hook}`);
-      if (family.reachVowel) ids.push(`scope.vowel.${family.reachVowel}`);
-    }
-    if (family.xFamily === "pointer") {
-      if (family.reachVowel === "u") ids.push("pointer.scope.u");
-      if (family.part) ids.push(`pointer.part.${family.part}`);
-      if (family.pointerVowel) ids.push(`pointer.vowel.${family.pointerVowel}`);
-      if (word.ending === "l") ids.push("pointer.new");
-      if (word.ending === "m") ids.push("pointer.share");
-    }
-    return ids;
-  }
+  if (family.kind === "x") return xFeatures(word, family);
   if (family.kind === "writingSpan") {
     const ids = family.marks.map((mark) => `span.mark.${mark}`);
     // A written `<…>` is the opaque / loan fence (spans.md#loans), the same lesson as a nested `<…>` payload.
@@ -127,17 +157,7 @@ function featureConstructions(word: LexWord): string[] {
   }
   if (family.kind === "hook") return [`hook.${family.form}`];
   if (family.kind === "hookCompound") return [`hook.${family.hook}`];
-  if (family.kind === "joinMarker" && !word.overlay) {
-    const { series } = family;
-    if (word.reading === "standIn") return [`standIn.${series}`];
-    if (word.reading === "standInBack") return [`standInBack.${series}`];
-    if (word.reading === "restrictor") return [`restrictor.${RESTRICTOR_GROUP[series as keyof typeof RESTRICTOR_GROUP]}`];
-    if (word.pos === "y") {
-      if (series.length > 1) return [`polar.${POLAR_GROUP[series as keyof typeof POLAR_GROUP]}`];
-      return word.ending === "m" ? [`force.${series}`, "force.soft"] : [`force.${series}`];
-    }
-    if (word.reading === "join") return word.plural ? [`join.${series}`, "join.plural"] : [`join.${series}`];
-  }
+  if (family.kind === "joinMarker" && !word.overlay) return joinMarkerFeatures(word, family);
   return [];
 }
 

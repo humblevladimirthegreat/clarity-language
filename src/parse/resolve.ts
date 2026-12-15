@@ -600,6 +600,93 @@ function resultingState(anchor: Anchor): Filler | undefined {
   return anchor.fillers.d ?? anchor.fillers.z;
 }
 
+/** A `y` content pointer: the current turn's act (`o`), the one before the latest (`a`), else the latest. */
+function bindTurnPointer(ctx: Ctx, bind: AnaphorBind, pronoun: LexWord, part: RolePart, pointerVowel: PointerVowel): void {
+  if (pointerVowel === "o") {
+    const head = ctx.currentTurn?.head;
+    if (head) pinPointer(ctx, bind, pronoun, part, undefined, head);
+    return;
+  }
+  const latest = ctx.turns.at(-1);
+  if (pointerVowel === "a") {
+    const other = ctx.turns.at(-2);
+    if (other) pinPointer(ctx, bind, pronoun, part, undefined, other.head);
+    return;
+  }
+  if (latest) pinPointer(ctx, bind, pronoun, part, undefined, latest.head);
+}
+
+/** An `h` or `th` content pointer: the anchor whose slot it fills, or for `u` the latest that leaves it empty. */
+function bindSlotContentPointer(ctx: Ctx, bind: AnaphorBind, pronoun: LexWord, slot: "h" | "th", pointerVowel: PointerVowel, open: OpenClause | undefined, earlier: Anchor[]): void {
+  let anchor: Anchor | undefined;
+  let filler: Filler | undefined;
+  if (pointerVowel === "o") {
+    anchor = open?.anchor;
+    filler = anchor?.fillers[slot];
+  } else if (pointerVowel === "u") {
+    anchor = earlier.find((item) => !item.fillers[slot]);
+  } else {
+    const filled = earlier.filter((item) => item.fillers[slot]);
+    anchor = filled[0];
+    if (pointerVowel === "a" && anchor) {
+      const same = fillerKey(ctx, anchor.fillers[slot]!);
+      anchor = filled.find((item) => fillerKey(ctx, item.fillers[slot]!) !== same);
+      filler = anchor?.fillers[slot];
+    } else if (pointerVowel === "e") {
+      filler = anchor?.fillers[slot];
+      if (!anchor) anchor = earlier[0];
+    }
+  }
+  if (!anchor) return;
+  if (pointerVowel !== "u" && pointerVowel !== "e" && pointerVowel !== "o" && !filler) return;
+  pinPointer(ctx, bind, pronoun, slot, filler, anchor.predicate);
+}
+
+/** A `g` content pointer: an anchor's resulting state. */
+function bindStatePointer(ctx: Ctx, bind: AnaphorBind, pronoun: LexWord, part: RolePart, pointerVowel: PointerVowel, open: OpenClause | undefined, earlier: Anchor[]): void {
+  let anchor: Anchor | undefined;
+  let filler: Filler | undefined;
+  if (pointerVowel === "o") {
+    anchor = open?.anchor;
+    filler = anchor ? resultingState(anchor) : undefined;
+  } else if (pointerVowel === "u") {
+    anchor = earlier.find((item) => !resultingState(item)) ?? earlier[0];
+    filler = anchor ? resultingState(anchor) : undefined;
+  } else {
+    anchor = earlier.find((item) => resultingState(item)) ?? earlier[0];
+    filler = anchor ? resultingState(anchor) : undefined;
+  }
+  if (!anchor) return;
+  pinPointer(ctx, bind, pronoun, part, filler, anchor.predicate);
+}
+
+/** An `x` content pointer: an anchor's outcome, or the open clause's event where a consequence stands here. */
+function bindOutcomePointer(ctx: Ctx, bind: AnaphorBind, pronoun: LexWord, part: RolePart, pointerVowel: PointerVowel, open: OpenClause | undefined, earlier: Anchor[]): void {
+  let anchor: Anchor | undefined;
+  let filler: Filler | undefined;
+  if (pointerVowel === "o") {
+    if (ctx.consequenceHere && open?.anchor) {
+      pinPointer(ctx, bind, pronoun, part, undefined, open.anchor.predicate);
+      return;
+    }
+    anchor = open?.anchor;
+    filler = anchor?.fillers.x;
+  } else if (pointerVowel === "u") {
+    anchor = earlier.find((item) => !item.fillers.x);
+  } else {
+    const filled = earlier.filter((item) => item.fillers.x);
+    anchor = filled[0];
+    if (pointerVowel === "a" && anchor) {
+      const same = fillerKey(ctx, anchor.fillers.x!);
+      anchor = filled.find((item) => fillerKey(ctx, item.fillers.x!) !== same);
+    }
+    filler = anchor?.fillers.x;
+  }
+  if (!anchor) return;
+  if (pointerVowel !== "u" && !filler) return;
+  pinPointer(ctx, bind, pronoun, part, filler, anchor.predicate);
+}
+
 /**
  * Content-rule pointers (role-parts.md#content-of-the-event): manner, state, stance, extent, speech move,
  * outcome, and the event itself. Structure decides which words count; the resolver uses no word meanings.
@@ -609,65 +696,19 @@ function bindContentPointer(ctx: Ctx, bind: AnaphorBind, pronoun: LexWord, part:
   const earlier = ctx.anchors.slice(0, open?.before ?? ctx.anchors.length).reverse();
 
   if (part === "y") {
-    if (pointerVowel === "o") {
-      const head = ctx.currentTurn?.head;
-      if (head) pinPointer(ctx, bind, pronoun, part, undefined, head);
-      return;
-    }
-    const latest = ctx.turns.at(-1);
-    if (pointerVowel === "a") {
-      const other = ctx.turns.at(-2);
-      if (other) pinPointer(ctx, bind, pronoun, part, undefined, other.head);
-      return;
-    }
-    if (latest) pinPointer(ctx, bind, pronoun, part, undefined, latest.head);
+    bindTurnPointer(ctx, bind, pronoun, part, pointerVowel);
     return;
   }
 
   if ((part === "g" || part === "w") && pointerVowel === "a") return;
 
   if (part === "h" || part === "th") {
-    const slot = part;
-    let anchor: Anchor | undefined;
-    let filler: Filler | undefined;
-    if (pointerVowel === "o") {
-      anchor = open?.anchor;
-      filler = anchor?.fillers[slot];
-    } else if (pointerVowel === "u") {
-      anchor = earlier.find((item) => !item.fillers[slot]);
-    } else {
-      const filled = earlier.filter((item) => item.fillers[slot]);
-      anchor = filled[0];
-      if (pointerVowel === "a" && anchor) {
-        const same = fillerKey(ctx, anchor.fillers[slot]!);
-        anchor = filled.find((item) => fillerKey(ctx, item.fillers[slot]!) !== same);
-        filler = anchor?.fillers[slot];
-      } else if (pointerVowel === "e") {
-        filler = anchor?.fillers[slot];
-        if (!anchor) anchor = earlier[0];
-      }
-    }
-    if (!anchor) return;
-    if (pointerVowel !== "u" && pointerVowel !== "e" && pointerVowel !== "o" && !filler) return;
-    pinPointer(ctx, bind, pronoun, part, filler, anchor.predicate);
+    bindSlotContentPointer(ctx, bind, pronoun, part, pointerVowel, open, earlier);
     return;
   }
 
   if (part === "g") {
-    let anchor: Anchor | undefined;
-    let filler: Filler | undefined;
-    if (pointerVowel === "o") {
-      anchor = open?.anchor;
-      filler = anchor ? resultingState(anchor) : undefined;
-    } else if (pointerVowel === "u") {
-      anchor = earlier.find((item) => !resultingState(item)) ?? earlier[0];
-      filler = anchor ? resultingState(anchor) : undefined;
-    } else {
-      anchor = earlier.find((item) => resultingState(item)) ?? earlier[0];
-      filler = anchor ? resultingState(anchor) : undefined;
-    }
-    if (!anchor) return;
-    pinPointer(ctx, bind, pronoun, part, filler, anchor.predicate);
+    bindStatePointer(ctx, bind, pronoun, part, pointerVowel, open, earlier);
     return;
   }
 
@@ -681,31 +722,7 @@ function bindContentPointer(ctx: Ctx, bind: AnaphorBind, pronoun: LexWord, part:
     return;
   }
 
-  if (part === "x") {
-    let anchor: Anchor | undefined;
-    let filler: Filler | undefined;
-    if (pointerVowel === "o") {
-      if (ctx.consequenceHere && open?.anchor) {
-        pinPointer(ctx, bind, pronoun, part, undefined, open.anchor.predicate);
-        return;
-      }
-      anchor = open?.anchor;
-      filler = anchor?.fillers.x;
-    } else if (pointerVowel === "u") {
-      anchor = earlier.find((item) => !item.fillers.x);
-    } else {
-      const filled = earlier.filter((item) => item.fillers.x);
-      anchor = filled[0];
-      if (pointerVowel === "a" && anchor) {
-        const same = fillerKey(ctx, anchor.fillers.x!);
-        anchor = filled.find((item) => fillerKey(ctx, item.fillers.x!) !== same);
-      }
-      filler = anchor?.fillers.x;
-    }
-    if (!anchor) return;
-    if (pointerVowel !== "u" && !filler) return;
-    pinPointer(ctx, bind, pronoun, part, filler, anchor.predicate);
-  }
+  if (part === "x") bindOutcomePointer(ctx, bind, pronoun, part, pointerVowel, open, earlier);
 }
 
 function bindPointer(ctx: Ctx, pronoun: LexWord): void {

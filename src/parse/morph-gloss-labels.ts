@@ -377,48 +377,44 @@ function stanceNumberLabel(stem: NumberStem): string | null {
   return null;
 }
 
-/** A number word's gloss body from its stem and part letter: spelled cardinals and ordinals for a plain digit, else marker, exponent and digits (glosses.md § Round trip). */
-export function numberLabel(stem: NumberStem, pos: Pos | undefined): string {
-  const exp = stem.digitlessExp;
-  if (pos === "th") {
-    const stance = stanceNumberLabel(stem);
-    if (stance) return stance;
+/** A digitless number with an exponent: start and last place, the infinities, a comic hyperbole; null when none fits. */
+function digitlessExpLabel(stem: NumberStem, exp: string, pos: Pos | undefined): string | null {
+  if (stem.marker === "#" && (exp === "e-" || exp === "-")) {
+    return pos === "x" ? "starting-with" : "start-place";
   }
-  if (exp && stem.groups.length === 0) {
-    if (stem.marker === "#" && (exp === "e-" || exp === "-")) {
-      return pos === "x" ? "starting-with" : "start-place";
-    }
-    if (stem.marker === "#" && exp === "e") {
-      return pos === "x" ? "finally" : "last-place";
-    }
-    if (stem.marker === "+" && exp === "e") return "plus-infinity";
-    if (stem.marker === "-" && exp === "e") return "minus-infinity";
-    // A hyperbole whose mantissa is not `0` or `1` reads as a prefix's comic body (special-values.md#hyperbole: `g+3e`
-    // *three gazillion*, `g#3e-` *the three-gazillionth-first*); `g+1e` keeps `+-1e`.
-    const comic = exp.match(/^(\d*(?:\.\d+)?)e(-?)$/);
-    const count = comic?.[1];
-    if (count && count !== "0" && count !== "1") {
-      const label = hyperboleLabel(String(stem.marker), count, !!comic[2]);
-      if (label) return label;
-    }
+  if (stem.marker === "#" && exp === "e") {
+    return pos === "x" ? "finally" : "last-place";
   }
-
-  if (stem.groups.length === 0 && !exp) {
-    // Digitless signed amount on /b/ is an unmeasured offset (evidentiality.md#forecast).
-    if (pos === "b" && stem.marker === "+") return "later";
-    if (pos === "b" && stem.marker === "-") return "earlier";
-    if (stem.marker === "+") return "more-than-one";
-    if (stem.marker === "-") return "negative-unspecified";
-    if (stem.marker === "#") return "some-rank";
-    // `re` is some code or label, `ruo` some rank from the end (digitless-exponents.md#a-number-with-no-digits); a date keeps `_#`.
-    if ((stem.marker === "_" || stem.marker === "re") && !stem.calendarOrdinal) return "some-label";
-    if (stem.marker === "#-" || stem.marker === "ruo") return "some-rank-from-end";
-    if (!stem.calendarOrdinal) return String(stem.marker);
+  if (stem.marker === "+" && exp === "e") return "plus-infinity";
+  if (stem.marker === "-" && exp === "e") return "minus-infinity";
+  // A hyperbole whose mantissa is not `0` or `1` reads as a prefix's comic body (special-values.md#hyperbole: `g+3e`
+  // *three gazillion*, `g#3e-` *the three-gazillionth-first*); `g+1e` keeps `+-1e`.
+  const comic = exp.match(/^(\d*(?:\.\d+)?)e(-?)$/);
+  const count = comic?.[1];
+  if (count && count !== "0" && count !== "1") {
+    const label = hyperboleLabel(String(stem.marker), count, !!comic[2]);
+    if (label) return label;
   }
+  return null;
+}
 
-  // A calendar date keeps its `#`, so it never reads as a clock time (digit-strings.md#time: `h_#9` vs `h_9`).
-  if (stem.calendarOrdinal) return `_#${stem.groups.map(formatNumberGroup).filter(Boolean).join(",")}`;
+/** A number with neither digits nor exponent: an offset, some amount, rank or label; null for a calendar ordinal that fits none. */
+function digitlessLabel(stem: NumberStem, pos: Pos | undefined): string | null {
+  // Digitless signed amount on /b/ is an unmeasured offset (evidentiality.md#forecast).
+  if (pos === "b" && stem.marker === "+") return "later";
+  if (pos === "b" && stem.marker === "-") return "earlier";
+  if (stem.marker === "+") return "more-than-one";
+  if (stem.marker === "-") return "negative-unspecified";
+  if (stem.marker === "#") return "some-rank";
+  // `re` is some code or label, `ruo` some rank from the end (digitless-exponents.md#a-number-with-no-digits); a date keeps `_#`.
+  if ((stem.marker === "_" || stem.marker === "re") && !stem.calendarOrdinal) return "some-label";
+  if (stem.marker === "#-" || stem.marker === "ruo") return "some-rank-from-end";
+  if (!stem.calendarOrdinal) return String(stem.marker);
+  return null;
+}
 
+/** One plain mantissa group: a spelled cardinal or ordinal by marker; null when the stem is not one or its marker spells none. */
+function simpleMantissaLabel(stem: NumberStem, exp: string | undefined, pos: Pos | undefined): string | null {
   const first = stem.groups[0];
   const simpleMantissa =
     first?.mantissa !== undefined &&
@@ -427,15 +423,18 @@ export function numberLabel(stem: NumberStem, pos: Pos | undefined): string {
     !first.percent &&
     !first.decimal &&
     !exp;
-  if (simpleMantissa) {
-    const value = Number(first.mantissa);
-    if (stem.marker === "#-") return `${ordinalEnglish(value)}-from-end`;
-    if (stem.marker === "#") return ordinalEnglish(value);
-    if (stem.marker === "+") return cardinalEnglish(value);
-    // `/h/` inverse is a partition (÷N, *half as*), not a negative (numbers.md § number as adverb).
-    if (stem.marker === "-") return pos === "h" ? `divided-by-${cardinalEnglish(value)}` : `minus-${cardinalEnglish(value)}`;
-  }
+  if (!simpleMantissa) return null;
+  const value = Number(first.mantissa);
+  if (stem.marker === "#-") return `${ordinalEnglish(value)}-from-end`;
+  if (stem.marker === "#") return ordinalEnglish(value);
+  if (stem.marker === "+") return cardinalEnglish(value);
+  // `/h/` inverse is a partition (÷N, *half as*), not a negative (numbers.md § number as adverb).
+  if (stem.marker === "-") return pos === "h" ? `divided-by-${cardinalEnglish(value)}` : `minus-${cardinalEnglish(value)}`;
+  return null;
+}
 
+/** The digit groups after their marker's label, else marker, exponent and digits joined. */
+function markedBodyLabel(stem: NumberStem, exp: string | undefined, pos: Pos | undefined): string {
   const body = stem.groups.map(formatNumberGroup).filter(Boolean).join(",");
   // A digitless `rue` / `rua` with an exponent keeps it, in the fallback's shape below (`+--e-`).
   if ((stem.marker === "_-" || stem.marker === "rue") && (body || !exp)) {
@@ -455,88 +454,172 @@ export function numberLabel(stem: NumberStem, pos: Pos | undefined): string {
   return [String(stem.marker), exp, body].filter(Boolean).join("-");
 }
 
+/** A number word's gloss body from its stem and part letter: spelled cardinals and ordinals for a plain digit, else marker, exponent and digits (glosses.md § Round trip). */
+export function numberLabel(stem: NumberStem, pos: Pos | undefined): string {
+  const exp = stem.digitlessExp;
+  if (pos === "th") {
+    const stance = stanceNumberLabel(stem);
+    if (stance) return stance;
+  }
+  if (exp && stem.groups.length === 0) {
+    const label = digitlessExpLabel(stem, exp, pos);
+    if (label !== null) return label;
+  }
+
+  if (stem.groups.length === 0 && !exp) {
+    const label = digitlessLabel(stem, pos);
+    if (label !== null) return label;
+  }
+
+  // A calendar date keeps its `#`, so it never reads as a clock time (digit-strings.md#time: `h_#9` vs `h_9`).
+  if (stem.calendarOrdinal) return `_#${stem.groups.map(formatNumberGroup).filter(Boolean).join(",")}`;
+
+  return simpleMantissaLabel(stem, exp, pos) ?? markedBodyLabel(stem, exp, pos);
+}
+
+type XFamily = Extract<LexWord["family"], { kind: "x" }>;
+
+/** A role compound: reach, part, then the stem, and any ability. */
+function rolePieces(word: LexWord, family: XFamily, tables: ClassifyTables): string[] {
+  // Reach, part, then the stem; a stem compound keeps its `-x-` (`episode-agent-dog-x-walk`). `-n` names no one: like
+  // `-l` it is any such participant, so its stem glosses as on `-l` (`ywozebebun` → `y-role-agent-pill`;
+  // roles.md#the-extra-b-party-b).
+  const host = roleStemPieces(family.rightRoots ?? [], word.ending === "n" ? "l" : word.ending, tables, {
+    named: word.ending === "ln",
+    pos: word.pos,
+  });
+  const ability = family.stanceVowel ? `-${labelOf(ABILITY_STANCE, family.stanceVowel, "ability stance")}` : "";
+  return [`${roleFront(family.reachVowel, family.part)}-${host.join("-x-")}${ability}`];
+}
+
+/** A hook prefix: the hook, the seam, then the stem, and any label reach. */
+function hookPrefixPieces(word: LexWord, family: XFamily, tables: ClassifyTables): string[] {
+  // The hook, the seam, then the stem; a stem compound keeps its `-x-` (`against-x-house-x-walk`), and label reach
+  // keeps its `-th-` joiner (`against-x-fight-th-role`; hook-compounds.md#hook-prefixes).
+  const roots = family.rightRoots ?? [];
+  const stem = family.stemHook
+    ? hookCompoundGloss(
+        { leftRoot: roots[0]!, leftEnding: family.stemHook.leftEnding, hook: family.stemHook.hook as ExtraNounHook, stem: `${roots[0]}${family.stemHook.leftEnding}${family.stemHook.hook}` },
+        word.pos,
+        tables,
+      ).concrete
+    : roots.map((root) => rootSense(root, word.ending, tables, { named: isNameEnding(word.ending), pos: word.pos })).join("-x-");
+  const reach = family.reachVowel ? `-th-${labelOf(REACH_VOWEL, family.reachVowel, "label reach")}` : "";
+  return [`${labelOf(HOOK_EXTRA_NOUN, family.hook, "hook prefix")}-x-${stem}${reach}`];
+}
+
+/** A sake word's host, stance and grain, or with an emotion horizon its urge and duration too. */
+function sakeReadingPieces(word: LexWord, family: XFamily, host: string): string[] {
+  const stance = labelOf(SAKE_STANCE, family.stanceVowel, "sake stance");
+  const horizon = family.horizon ?? word.ending;
+  const grain =
+    family.stanceVowel && horizon
+      ? SAKE_GRAIN[family.stanceVowel]?.[horizon]
+      : undefined;
+  if (family.horizon) {
+    const urge = family.locus ? labelOf(EMOTION_URGE, family.locus, "emotion urge") : undefined;
+    const duration = labelOf(EMOTION_DURATION, word.ending, "emotion duration");
+    return [[host, stance, grain, urge, duration].filter(Boolean).join("-")];
+  }
+  return grain ? [`${host}-${stance}-${grain}`] : [host, stance];
+}
+
+/** An ability word's host and stance, with a resumed host's arrow. */
+function abilityReadingPieces(word: LexWord, family: XFamily, host: string, tables: ClassifyTables, antecedent?: LexWord): string[] {
+  const stance = labelOf(ABILITY_STANCE, family.stanceVowel, "ability stance");
+  // Ability resume (`vowoxar`): the resumed host keeps the ability (can-and-cant.md#ability).
+  if (word.ending === "r" && antecedent) {
+    const antecedentFamily = antecedent.family;
+    const antecedentHost = antecedentFamily.kind === "x" && antecedentFamily.xFamily === "ability" ? antecedentFamily.leftRoots[0] : undefined;
+    const resumed =
+      antecedentHost !== undefined
+        ? rootSense(antecedentHost, antecedent.ending, tables, { pos: antecedent.pos })
+        : senseLabel(antecedent, tables, {});
+    return [`←${resumed}-${stance}`];
+  }
+  // With no antecedent, a resumed host keeps its arrow, as a plain resume does (`vowuroxar` → `v-←walk-able`);
+  // the hostless ability root's ending is no resume (`hodaxor` → `h-ABIL-unable-temporary`).
+  if (word.ending === "r" && host !== "ABIL") return [`←${host}-${stance}`];
+  // The hostless ability root names no sense, so its abstract **-m** is marked (`wodaxam` → `w-ABIL-able.abstract`,
+  // can-and-cant.md#ability-fallback; `hodaxal` → `h-ABIL-able`).
+  if (host === "ABIL" && word.ending === "m") return [`${host}-${stance}${ABIL_ABSTRACT}`];
+  return [`${host}-${stance}`];
+}
+
+/** A sake or ability family: its host root's sense, then the greeting, sake or ability reading. */
+function sakeOrAbilityPieces(word: LexWord, family: XFamily, tables: ClassifyTables, antecedent?: LexWord): string[] {
+  const hostRoot = family.leftRoots[0];
+  invariant(hostRoot !== undefined, () => `${family.xFamily} word with no host root: ${word.raw}`);
+  const host =
+    tables.hostlessAbilityRoot && hostRoot === tables.hostlessAbilityRoot
+      ? "ABIL"
+      : rootSense(hostRoot, word.ending, tables, {
+          named: word.reading === "greeting" || isNameEnding(word.ending),
+          sake: word.reading === "sake",
+          pos: word.pos,
+        });
+  // Ability / greeting bids: one hyphenated english slot (`walking-unable-temporary`,
+  // `Name-minutes`). Values keep a visible `-th-` joiner (`competence-th-motive`).
+  if (word.reading === "greeting") {
+    const stance = labelOf(GREETING_STANCE, family.stanceVowel, "greeting stance");
+    return [`${host}-${stance}`];
+  }
+  if (word.reading === "sake") return sakeReadingPieces(word, family, host);
+  return abilityReadingPieces(word, family, host, tables, antecedent);
+}
+
+/** A holder: its host overlay's gloss, then the holder's stem or, on **-r**, the resumed person. */
+function holderPieces(word: LexWord, family: XFamily, tables: ClassifyTables, antecedent?: LexWord): string[] {
+  // Classify builds a holder only when its host's overlay row exists (holder.md#naming-a-holder).
+  const hostForm = `${family.leftRoots[0]}${family.grade ?? "m"}`;
+  const host = tables.overlays.get(overlayKey("th", hostForm))?.gloss;
+  invariant(host !== undefined, () => `no holder overlay row for th ${hostForm}: ${word.raw}`);
+  // Holder -r resumes the person whose view it is (holder.md#naming-a-holder).
+  if (word.ending === "r") {
+    const { overlay: _overlay, ...bare } = word;
+    const resumed: LexWord = { ...bare, family: { kind: "content", roots: family.rightRoots ?? [] } };
+    return [host,...sensePieces(resumed, tables, { antecedent })];
+  }
+  const holder = (family.rightRoots ?? []).map((root, i, all) =>
+    rootSense(root, word.ending, tables, {
+      named: isNameEnding(word.ending),
+      nameLast: isNameEnding(word.ending) && i === all.length - 1,
+      pos: word.pos,
+      holder: true,
+    }),
+  );
+  return [host, holder.join("-x-")];
+}
+
+/** A lateral: its direction, then the facing anchor, a landmark or, on **-r**, the resumed anchor. */
+function lateralPieces(word: LexWord, family: XFamily, tables: ClassifyTables, antecedent?: LexWord): string[] {
+  const dir = rootSense(family.leftRoots[0]!, "l", tables, { named: false, pos: word.pos });
+  // **-r** resumes the facing anchor (`howuhethuzozer`, viewpoint.md#a-side-of-a-facing-person).
+  if (word.ending === "r" && !family.landmark) {
+    const { overlay: _overlay, ...bare } = word;
+    const resumed: LexWord = { ...bare, family: { kind: "content", roots: family.rightRoots ?? [] } };
+    return [dir, ...sensePieces(resumed, tables, { antecedent })];
+  }
+  const anchors = (family.rightRoots ?? []).map((root, i, all) =>
+    rootSense(root, word.ending, tables, {
+      named: isNameEnding(word.ending),
+      nameLast: isNameEnding(word.ending) && i === all.length - 1,
+      pos: word.pos,
+    }),
+  );
+  return [dir, family.landmark ? "landmark" : anchors.join("-x-")];
+}
+
 /** The gloss pieces of a mid-word `x` word, by family: role, hook prefix, sake, ability, greeting, scope, numeric, holder, lateral (glosses.md § Mid-word `x` families). */
 export function xPieces(word: LexWord, tables: ClassifyTables, antecedent?: LexWord): string[] {
   const family = word.family;
   invariant(family.kind === "x", () => `xPieces on a ${family.kind} word: ${word.raw}`);
 
-  if (family.xFamily === "role") {
-    // Reach, part, then the stem; a stem compound keeps its `-x-` (`episode-agent-dog-x-walk`). `-n` names no one: like
-    // `-l` it is any such participant, so its stem glosses as on `-l` (`ywozebebun` → `y-role-agent-pill`;
-    // roles.md#the-extra-b-party-b).
-    const host = roleStemPieces(family.rightRoots ?? [], word.ending === "n" ? "l" : word.ending, tables, {
-      named: word.ending === "ln",
-      pos: word.pos,
-    });
-    const ability = family.stanceVowel ? `-${labelOf(ABILITY_STANCE, family.stanceVowel, "ability stance")}` : "";
-    return [`${roleFront(family.reachVowel, family.part)}-${host.join("-x-")}${ability}`];
-  }
+  if (family.xFamily === "role") return rolePieces(word, family, tables);
 
-  if (family.xFamily === "hookPrefix") {
-    // The hook, the seam, then the stem; a stem compound keeps its `-x-` (`against-x-house-x-walk`), and label reach
-    // keeps its `-th-` joiner (`against-x-fight-th-role`; hook-compounds.md#hook-prefixes).
-    const roots = family.rightRoots ?? [];
-    const stem = family.stemHook
-      ? hookCompoundGloss(
-          { leftRoot: roots[0]!, leftEnding: family.stemHook.leftEnding, hook: family.stemHook.hook as ExtraNounHook, stem: `${roots[0]}${family.stemHook.leftEnding}${family.stemHook.hook}` },
-          word.pos,
-          tables,
-        ).concrete
-      : roots.map((root) => rootSense(root, word.ending, tables, { named: isNameEnding(word.ending), pos: word.pos })).join("-x-");
-    const reach = family.reachVowel ? `-th-${labelOf(REACH_VOWEL, family.reachVowel, "label reach")}` : "";
-    return [`${labelOf(HOOK_EXTRA_NOUN, family.hook, "hook prefix")}-x-${stem}${reach}`];
-  }
+  if (family.xFamily === "hookPrefix") return hookPrefixPieces(word, family, tables);
 
-  if (family.xFamily === "sake" || family.xFamily === "ability") {
-    const hostRoot = family.leftRoots[0];
-    invariant(hostRoot !== undefined, () => `${family.xFamily} word with no host root: ${word.raw}`);
-    const host =
-      tables.hostlessAbilityRoot && hostRoot === tables.hostlessAbilityRoot
-        ? "ABIL"
-        : rootSense(hostRoot, word.ending, tables, {
-            named: word.reading === "greeting" || isNameEnding(word.ending),
-            sake: word.reading === "sake",
-            pos: word.pos,
-          });
-    // Ability / greeting bids: one hyphenated english slot (`walking-unable-temporary`,
-    // `Name-minutes`). Values keep a visible `-th-` joiner (`competence-th-motive`).
-    if (word.reading === "greeting") {
-      const stance = labelOf(GREETING_STANCE, family.stanceVowel, "greeting stance");
-      return [`${host}-${stance}`];
-    }
-    if (word.reading === "sake") {
-      const stance = labelOf(SAKE_STANCE, family.stanceVowel, "sake stance");
-      const horizon = family.horizon ?? word.ending;
-      const grain =
-        family.stanceVowel && horizon
-          ? SAKE_GRAIN[family.stanceVowel]?.[horizon]
-          : undefined;
-      if (family.horizon) {
-        const urge = family.locus ? labelOf(EMOTION_URGE, family.locus, "emotion urge") : undefined;
-        const duration = labelOf(EMOTION_DURATION, word.ending, "emotion duration");
-        return [[host, stance, grain, urge, duration].filter(Boolean).join("-")];
-      }
-      return grain ? [`${host}-${stance}-${grain}`] : [host, stance];
-    }
-    const stance = labelOf(ABILITY_STANCE, family.stanceVowel, "ability stance");
-    // Ability resume (`vowoxar`): the resumed host keeps the ability (can-and-cant.md#ability).
-    if (word.ending === "r" && antecedent) {
-      const antecedentFamily = antecedent.family;
-      const antecedentHost = antecedentFamily.kind === "x" && antecedentFamily.xFamily === "ability" ? antecedentFamily.leftRoots[0] : undefined;
-      const resumed =
-        antecedentHost !== undefined
-          ? rootSense(antecedentHost, antecedent.ending, tables, { pos: antecedent.pos })
-          : senseLabel(antecedent, tables, {});
-      return [`←${resumed}-${stance}`];
-    }
-    // With no antecedent, a resumed host keeps its arrow, as a plain resume does (`vowuroxar` → `v-←walk-able`);
-    // the hostless ability root's ending is no resume (`hodaxor` → `h-ABIL-unable-temporary`).
-    if (word.ending === "r" && host !== "ABIL") return [`←${host}-${stance}`];
-    // The hostless ability root names no sense, so its abstract **-m** is marked (`wodaxam` → `w-ABIL-able.abstract`,
-    // can-and-cant.md#ability-fallback; `hodaxal` → `h-ABIL-able`).
-    if (host === "ABIL" && word.ending === "m") return [`${host}-${stance}${ABIL_ABSTRACT}`];
-    return [`${host}-${stance}`];
-  }
+  if (family.xFamily === "sake" || family.xFamily === "ability") return sakeOrAbilityPieces(word, family, tables, antecedent);
 
   if (family.xFamily === "scope") {
     const host = family.leftRoots.map((root) => rootSense(root, word.ending, tables, { named: isNameEnding(word.ending), pos: word.pos }));
@@ -553,45 +636,9 @@ export function xPieces(word: LexWord, tables: ClassifyTables, antecedent?: LexW
     return [`${num}${family.approx ? ".about" : ""}`, ...stem];
   }
 
-  if (family.xFamily === "holder") {
-    // Classify builds a holder only when its host's overlay row exists (holder.md#naming-a-holder).
-    const hostForm = `${family.leftRoots[0]}${family.grade ?? "m"}`;
-    const host = tables.overlays.get(overlayKey("th", hostForm))?.gloss;
-    invariant(host !== undefined, () => `no holder overlay row for th ${hostForm}: ${word.raw}`);
-    // Holder -r resumes the person whose view it is (holder.md#naming-a-holder).
-    if (word.ending === "r") {
-      const { overlay: _overlay, ...bare } = word;
-      const resumed: LexWord = { ...bare, family: { kind: "content", roots: family.rightRoots ?? [] } };
-      return [host,...sensePieces(resumed, tables, { antecedent })];
-    }
-    const holder = (family.rightRoots ?? []).map((root, i, all) =>
-      rootSense(root, word.ending, tables, {
-        named: isNameEnding(word.ending),
-        nameLast: isNameEnding(word.ending) && i === all.length - 1,
-        pos: word.pos,
-        holder: true,
-      }),
-    );
-    return [host, holder.join("-x-")];
-  }
+  if (family.xFamily === "holder") return holderPieces(word, family, tables, antecedent);
 
-  if (family.xFamily === "lateral") {
-    const dir = rootSense(family.leftRoots[0]!, "l", tables, { named: false, pos: word.pos });
-    // **-r** resumes the facing anchor (`howuhethuzozer`, viewpoint.md#a-side-of-a-facing-person).
-    if (word.ending === "r" && !family.landmark) {
-      const { overlay: _overlay, ...bare } = word;
-      const resumed: LexWord = { ...bare, family: { kind: "content", roots: family.rightRoots ?? [] } };
-      return [dir, ...sensePieces(resumed, tables, { antecedent })];
-    }
-    const anchors = (family.rightRoots ?? []).map((root, i, all) =>
-      rootSense(root, word.ending, tables, {
-        named: isNameEnding(word.ending),
-        nameLast: isNameEnding(word.ending) && i === all.length - 1,
-        pos: word.pos,
-      }),
-    );
-    return [dir, family.landmark ? "landmark" : anchors.join("-x-")];
-  }
+  if (family.xFamily === "lateral") return lateralPieces(word, family, tables, antecedent);
 
   const named = isNameEnding(word.ending);
   const unpackCitation = word.ending === "n" && !word.pos;

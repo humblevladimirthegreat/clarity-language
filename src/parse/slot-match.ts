@@ -132,14 +132,8 @@ function holderKind(word: LexWord, tables: ClassifyTables): string | undefined {
   return tables.overlays.get(overlayKey("th", `${family.leftRoots[0]}${family.grade}`))?.kind;
 }
 
-/**
- * Whether the word is one a slot picks out: every field given holds. `job` is the word's hook job, and `bind` the
- * binding resolve gave the word (a role pointer's event vowel and part), where the site knows them. `tables` are what
- * `holderKind` reads: a slot that names it, read with none, is an error.
- */
-export function slotMatches(slot: Slot, word: LexWord, job?: HookJob, bind?: AnaphorBind, tables?: ClassifyTables): boolean {
-  // A unit's kind and what it hosts are read on a unit (`unitMatches`): a word handed over alone never has them.
-  if (slot.unit || slot.hosts !== undefined) return false;
+/** A slot's form fields: part letter, ending, root, bracket, set, hook vowels, seam and `bl`. */
+function formMatches(slot: Slot, word: LexWord): boolean {
   if (slot.letters && !(slot.letters as readonly string[]).includes(word.pos ?? "")) return false;
   if (slot.endings && !slot.endings.includes(word.ending ?? "")) return false;
   if (slot.notEndings?.includes(word.ending ?? "")) return false;
@@ -161,6 +155,11 @@ export function slotMatches(slot: Slot, word: LexWord, job?: HookJob, bind?: Ana
   if (slot.seam !== undefined && JOIN_SEAMS.includes(slot.seam) && joinSeam(word) !== slot.seam) return false;
   if (slot.notBl && word.bl) return false;
   if (slot.bl && !word.bl) return false;
+  return true;
+}
+
+/** A slot's part fields: the x-family parts, a pointer's vowel and part, tag count, number body, landmark and plural. */
+function partsMatch(slot: Slot, word: LexWord, bind?: AnaphorBind): boolean {
   // The x-family parts (sakes.md#word-shape, label-seams.md#reach-vowels): a word with no x family has none of them.
   if (slot.stanceVowel !== undefined && !stanceMatches(slot.stanceVowel, word)) return false;
   if (slot.horizon !== undefined && !(xParts(word) && Boolean(xParts(word)!.horizon) === slot.horizon)) return false;
@@ -178,6 +177,11 @@ export function slotMatches(slot: Slot, word: LexWord, job?: HookJob, bind?: Ana
   if (slot.landmark && !(word.family.kind === "x" && word.family.landmark)) return false;
   // The plural `-x` (`zwalx`: ending `l`, plural), or none.
   if (slot.plural !== undefined && Boolean(word.plural) !== slot.plural) return false;
+  return true;
+}
+
+/** A slot's kind fields: kind, job, set exclusion, reading, answer, family, overlay kind and holder kind. */
+function kindMatches(slot: Slot, word: LexWord, job?: HookJob, tables?: ClassifyTables): boolean {
   // The `hook` kind: any hook form, a vowel part and an ending (`{ kind: "hook", endings: ["n"] }` is the `-n` hooks).
   if (slot.kind === "hook" && word.family.kind !== "hook") return false;
   if (slot.kind === "linker" && !isLinkerWord(word)) return false;
@@ -197,6 +201,17 @@ export function slotMatches(slot: Slot, word: LexWord, job?: HookJob, bind?: Ana
     if (!listed<string>(slot.holderKind, holderKind(word, tables))) return false;
   }
   return true;
+}
+
+/**
+ * Whether the word is one a slot picks out: every field given holds. `job` is the word's hook job, and `bind` the
+ * binding resolve gave the word (a role pointer's event vowel and part), where the site knows them. `tables` are what
+ * `holderKind` reads: a slot that names it, read with none, is an error.
+ */
+export function slotMatches(slot: Slot, word: LexWord, job?: HookJob, bind?: AnaphorBind, tables?: ClassifyTables): boolean {
+  // A unit's kind and what it hosts are read on a unit (`unitMatches`): a word handed over alone never has them.
+  if (slot.unit || slot.hosts !== undefined) return false;
+  return formMatches(slot, word) && partsMatch(slot, word, bind) && kindMatches(slot, word, job, tables);
 }
 
 /** The word a unit is, where it is one word (a predicate's `/ɡ/`, an `/h/` word, a hook, a linker, a writing span); a phrase, an island or a join has none. */
