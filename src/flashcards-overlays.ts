@@ -1,8 +1,5 @@
 /**
- * Ageben overlay word notes: one note per sense form at the first
- * checkpoint that drills it. The rows of the form that map to that checkpoint fold in; where their
- * definitions differ, the note lists them per slot. Rows an ending note covers ({@link coveredByEndingNote})
- * get no word note. Rows at a later checkpoint that teach the form a new slot make a slot note there.
+ * Ageben overlay word notes and slot notes ({@link coveredByEndingNote} rows get none) (docs/meta/flashcards.md#ageben-notes).
  */
 import { anchorCheckpoint, coveredByEndingNote, noteGuid, type AnchorCheckpoint, type FlashcardInputs, type OverlayNote } from "./flashcards.js";
 import { overlayExamples, overlayRowKey, overlaySlot, type OverlayExample } from "./flashcards-examples.js";

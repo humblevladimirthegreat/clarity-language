@@ -15,7 +15,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #from-the-end-end-relative-ordinal-marker-uo: 1 construction home, 4 grammar row cites (src/grammar/)
+- #from-the-end-end-relative-ordinal-marker-uo: 1 construction home, 3 grammar row cites (src/grammar/)
 - #stacked-markers: 2 construction homes, 8 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- stacked-markers.md
 -->
@@ -28,14 +28,14 @@ To name a place counted from the last one, as in *second-to-last*, you give a ra
 <a id="from-the-end"></a>
 <a id="nth-from-the-end"></a>
 <a id="negative-ordinal"></a>
-<!-- Agent summary: place counted from the last one = rank number with marker `uo`, written `#-`, spelled and spoken `ruo` before the digit syllables and ending: `gruodol` = `g#-2` *2nd from the end* vs `grodol` *2nd* from the start (`zanal gruodol vuzuvem.`). Counts back within the same generation (peers at one level) → no digitless exponent. Role letter + `r` → a number, not the join word `uo`. Endings and marks as on other numbers: `g~#-2` about, `g@#-2` named, `g=#-2` resume, `g#-` (`gruol`) unspecified end-relative rank. `g#-1` = the last one, framed as counting from the end. No digitless exponent on `#-`, so no landmark or special value of its own (the ends are `#e` / `#e-`): on a rank, an `/x/` point, or a prefix before a root. Other roles keep marker and digits: `h#-2` *for the 2nd-from-last time*, `v#-2` *come in 2nd from the end*, `y#-2` *Penultimate!*, `x#-1` / `x#-2` open an end-relative point. -->
+<!-- Agent summary: place counted from the last one = rank number with marker `uo`, written `#-`, spelled and spoken `ruo` before the digit syllables and ending: `gruodol` = `g#-2` *2nd from the end* vs `grodol` *2nd* from the start (`zanal gruodol vuzuvem.`). Role letter + `r` → a number, not the join word `uo`. Endings and marks as on other numbers: `g~#-2` about, `g@#-2` named, `g=#-2` resume, `g#-` (`gruol`) unspecified end-relative rank. `g#-1` = the last one, framed as counting from the end. Counts back among peers at one level, so no digitless exponent on `#-` and no landmark or special value of its own (the ends are `#e` / `#e-`): on a rank, an `/x/` point, or a prefix before a root. Other roles keep marker and digits: `h#-2` *for the 2nd-from-last time*, `v#-2` *come in 2nd from the end*, `y#-2` *Penultimate!*, `x#-1` / `x#-2` open an end-relative point. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #from-the-end-end-relative-ordinal-marker-uo | rows 0dcbe20ca258 | prose 998e09585a1d | confirmed by agent 2026-12-12, prose changed
+stamp: #from-the-end-end-relative-ordinal-marker-uo | rows 0dcbe20ca258 | prose 979172cbd68c | confirmed by agent 2026-12-15, prose changed
 rows: 1 (src/grammar/numbers/roles.ts)
 form marker.ordinalEnd | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.ordinalEnd | word | allowed
   slot: root marker.ordinalEnd {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo
+  also cites: stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo
   accept: zanal gruodol vuzuvem.
 -->
 
@@ -53,7 +53,7 @@ English counts from the last place with words like *penultimate* and phrases lik
 >
 > "There is a second-to-last book."
 
-You say the marker's two vowels with `u` first: `#-` is spelled and pronounced **`ruo`** before its digit syllables and ending, so `gruodol` is `g` + `ruo` + `do` (*2*) + `l`. Say the two vowels as two syllables. The join word `uo` has the same two vowels, but a number has `r` right after its role letter, so a listener can tell the two apart. The marker counts back within the same generation, which means among peers at one level, so the number takes no digitless exponent.
+You say the marker's two vowels with `u` first: `#-` is spelled and pronounced **`ruo`** before its digit syllables and ending, so `gruodol` is `g` + `ruo` + `do` (*2*) + `l`. Say the two vowels as two syllables. The join word `uo` has the same two vowels, but a number has `r` right after its role letter, so a listener can tell the two apart.
 
 The table shows other places from the end, then the [ending marks](/number-markers#number-endings) you use on any number: `~` for *about*, `@` for a title or official label, and `=` for a resume.
 
@@ -70,7 +70,7 @@ The table shows other places from the end, then the [ending marks](/number-marke
 
 Each form is said the way `g#-2` is: `g#-1` is `gruobal`, `g#-3` is `gruogel`, and the endings give `gruodom` (`g~#-2`), `gruodon` (`g@#-2`) and `gruodor` (`g=#-2`). Use `g=#-2` when the place has been stated and you mean that same place again. With no digits, `g#-` (`gruol`) says the rank is counted from the end and gives no place, as a digitless number does for any marker.
 
-`#-` takes no digitless exponent, so it has no landmark or special value of its own: the two ends are already `#e` and `#e-`. That holds on a plain rank, on an `/x/` point, and in front of a root, where a number becomes a prefix in a later lesson. Landmarks and the other special values, `#e` and `#e-` among them, are the next lesson.
+`#-` counts back within the same generation, among peers at one level, so it takes no digitless exponent and has no landmark or special value of its own: the two ends are already `#e` and `#e-`. That holds on a plain rank, on an `/x/` point, and in front of a root, where a number becomes a prefix in a later lesson. Landmarks and the other special values, `#e` and `#e-` among them, are the next lesson.
 
 `g#-1` is the last one. Use it when you are counting from the end and start there.
 

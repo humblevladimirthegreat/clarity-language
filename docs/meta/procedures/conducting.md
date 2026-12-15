@@ -112,7 +112,7 @@ A **leaf** goes to a subagent so that its files stay out of the owner's context;
 3. **Model and effort.** Pass the Agent tool's `model` and `effort` on every launch; an omitted one uses a default that may not be the owner's. The owner's own effort is the story's ([choosing effort](planning.md#choosing-effort)); a leaf's follows its own work, not the story's. Read-only subagents (`Explore`, `researcher`) run at low effort unless the question needs judgment; `researcher` sets it in its file, and an `Explore` launch passes `effort: low`. Mechanical leaves (renames, backfills, link retargets) may run on a smaller model at low effort; grammar judgment, teaching prose, Practice, placement and audits stay on the strongest model.
 4. **The report.** Read each report and `git -C <wt> diff --stat`, not whole diffs. Open a hunk only when a report flags it, a check fails, or the stat shows a file outside the leaf's list. A leaf that stopped at the context threshold reports **left:** and **read:**; a fresh worker's prompt starts from both. A check that fails goes back to the leaf's worker while it is under the threshold, else to a fresh worker with the failing lines and the diff stat.
 5. **One writer for `AGENTS.md` and `.claude/`.** Leaves never edit them. They report each change those files need as exact old and new text, and the owner applies it.
-6. **Style reviews are batched.** A grammar edit made mid-story, such as the sentence that settles an open decision, joins the story's style tail, one `style-editor` pass over every changed section (`npm run changed-sections -- <rev>`). When the story's grammar edits total a few sentences and add no section, whoever wrote them checks them against the [checklist](../doc-style.md#checklist) in `doc-style.md`, and no `style-editor` runs.
+6. **Style reviews are batched** into the story's style tail ([a story that lands](#a-plan-that-lands)).
 
 ## Open decisions
 <a id="open-decisions"></a>
@@ -196,7 +196,7 @@ The phase owner settles autonomous and review-later decisions itself, so that on
 Each decision lands the way a user's decision would: the settled reading on its grammar page, and a `design-decisions.md` entry for a rejection with a reason. An autonomous decision lands in the commit of the cluster it unblocks, and goes under the handoff's **Decisions settled** with its reason. A review-later decision also gets:
 
 - **its own commit**, named *`<id>`: decide <topic> (agent, <confidence>)*, with the story's id, so the user can revert it alone
-- **an entry under *Decided by agent:*** on the handoff's **Status:** line: the date, the decision in a clause, its confidence, whether it is flagged, and the commit hash. Each rewrite of the handoff keeps these entries until the user has reviewed them; when the story lands they move on ([a story that lands](#a-plan-that-lands)).
+- **an entry under *Decided by agent:*** on the handoff's **Status:** line: the date, the decision in a clause, its confidence, whether it is flagged, and the commit's subject (the form above), never its hash, since the runner rebases the branch between phases. Each rewrite of the handoff keeps these entries until the user has reviewed them; when the story lands they move on ([a story that lands](#a-plan-that-lands)).
 
 At the end of the phase the owner names the new *Decided by agent* entries, flagged ones first, in its report's **Incidents** (in a session, it tells the user). A blocking decision that later clusters or phases build on is a [stop-and-alert](#stop-and-alert) finding.
 
@@ -285,6 +285,7 @@ The phase owner commits its own work as it goes, and only the owner commits, nev
 
 - commit once a cluster's check is green, or more often within a long cluster; never leave a cluster's work uncommitted across a handoff
 - start the message with the story's id and the cluster's (`<id> C2: …`), then the co-author line
+- a revert is committed the same way: `git revert --no-commit <commit>`, then `git commit` with `<id> C<n>: revert <the reverted commit's subject>` and the co-author line; `git revert --no-edit` writes git's default message, with neither
 - stage only your own paths (never `git add -A` or `-a`), and never amend or force-push, except the `--force-with-lease` push that follows a [rebase onto `main`](#rebasing-onto-main) outside a run
 - commit the handoff at preflight and at the phase's end ([the handoff](#consolidate))
 
@@ -359,6 +360,8 @@ Only the handoff, `docs/plans/active/<id>.md` on the story's branch, carries any
 <!-- when: task=land-story -->
 
 **When the Definition of Done holds,** the owner checks each item against the tree, runs the full `verify`, and in its last commit `git rm`s the handoff and the story's run-state folder, `docs/plans/run-state/<id>/`, if it has one. The *Decided by agent* entries on the handoff's Status line that the user has not reviewed move first to the epic's Status line, as they stand, with the story's id; for a lone story they go to the [agent decisions](backlog.md#agent-decisions) log. A handoff the last phase leaves behind, the runner lands the same way. In a queue run the runner moves the story to `docs/backlog/done/` and deletes an epic whose last story this was, in the commit of the done step ([finished epics](backlog.md#finished-epics)); unreviewed entries on a deleted epic's Status line move to the agent decisions log in that commit. The report is `DONE`.
+
+**The style tail.** A grammar edit made mid-story, such as the sentence that settles an open decision, joins the story's style tail, one `style-editor` pass over every changed section (`npm run changed-sections -- <rev>`). When the story's grammar edits total a few sentences and add no section, whoever wrote them checks them against the [checklist](../doc-style.md#checklist) in `doc-style.md`, and no `style-editor` runs.
 
 When a story stops for good with work left that nobody will build (a later version, a deferred item), delete the handoff and the run-state folder, and cut what is left down to an idea per [ideas.md](ideas.md#dropping-and-cutting-back).
 

@@ -1,9 +1,5 @@
 /**
- * Ageben set notes over overlay word notes: one cloze note per set, a
- * kind's word notes first taught at one checkpoint, three or more of them, `-m` forms only where the kind
- * has an ending note ({@link SCALE_ENDING_KINDS}: lexical `-l` / `-r` forms such as `elol` keep word notes
- * but stay out of the set). One blank per member, each followed
- * by its English; the other members show. A set note sorts after its members.
+ * Ageben set notes over overlay word notes ({@link SCALE_ENDING_KINDS}) (docs/meta/flashcards.md#ageben-notes).
  */
 import { anchorCheckpoint, coveredByEndingNote, noteGuid, SCALE_ENDING_KINDS, SET_MODEL, type FlashcardInputs, type OverlayNote, type SetNote } from "./flashcards.js";
 import type { OverlayRow } from "./lexicon-search.js";

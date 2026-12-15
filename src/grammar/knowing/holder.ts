@@ -53,7 +53,7 @@ export const grammar = {
         { anchor: "holder.md#naming-a-holder", quote: "The generic pronoun takes no `-x`." },
         // `theguyomazozon` reads only as an unlisted compound, which the row check counts as rejected (second sitting); the
         // parser raises no rejection, so the witness sits here, not on the parser's `holderHost` row.
-        { anchor: "holder.md#what-the-holder-covers", quote: "is the holder with WANT (someone else's want, on a later page), never with `theguyom`." },
+        { anchor: "holder.md#what-the-holder-covers", quote: "and `theguyom` *hopefully* is still your hope." },
       ],
       accept: [
         "zalazun theyomazozon vudurul.",
