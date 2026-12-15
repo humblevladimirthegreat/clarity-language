@@ -252,7 +252,13 @@ class Canon {
     // An entry over a denial on a term (`termOrder`, interpreter.md#pair-table) follows from the frames and the claim alone
     // (rule 2), which compare already, so it is left out: the act sits over it written or omitted, and a clause join's
     // denial compares as its member's.
-    const order: Json[] = [...view.order, ...carried.order].map((o) => ({ over: at(o.over), under: at(o.under), kind: o.kind }));
+    // Two first mentions say the same in either order ("you can move the subject, the direct object and the verb around
+    // without changing who did what", clause.md#direct-object-d), so an entry between two new members is left out too;
+    // an *every* phrase or a stance word between them keeps its own entries with each.
+    const newMember = (index: number): boolean => all[index]!.family === "binder" && all[index]!.key === "slot:newMember";
+    const order: Json[] = [...view.order, ...carried.order]
+      .filter((o) => !(newMember(o.over) && newMember(o.under)))
+      .map((o) => ({ over: at(o.over), under: at(o.under), kind: o.kind }));
     const pairs = [...view.unordered, ...carried.unordered];
     const unordered: Json[] = pairs.map(([x, y]) => multiset([at(x), at(y)]));
     for (const [x, y] of pairs) this.unordered.push({ first: stringify(at(x)), second: stringify(at(y)) });
