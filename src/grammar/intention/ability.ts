@@ -88,7 +88,7 @@ export const grammar = {
       ],
     },
     // ---- which letters take the ability vowel (`enforceWord`, enforce-word.ts) ----
-    // The hostless root `oda` goes on any letter: a guard in `enforceWord`.
+    // The hostless root `oda` is `odaSlot`'s, not this row's: a guard in `enforceWord`.
     {
       id: "abilitySlot",
       shape: "word",
@@ -139,7 +139,7 @@ export const grammar = {
           title: "Can and can't: the ability vowel",
           keys: "`xFamily:ability` on the claim's verb, `overlay:ability:h` (frame:ability) as the reading's only frame, `overlay:ability:w` on an adjective detail",
           anchors: "`can-and-cant.md#ability`, `can-and-cant.md#ability-fallback`",
-          program: "`holds(able(V, T)) :- on(Id).` and no `holds(T)`: an ability claims no act. `V` is the ability vowel (`zazozon vozuyexul.`: `able(u,ozuye(z(azozo)))`); on `/w/` the adjective's detail is `able(V, Adj)`. With no verb `T` is `act(unnamed(Id), ..)`, an activity the reading does not name (`zazozon hodaxol.`: `able(o,act(unnamed(\"t:0.0\"),z(azozo)))`). A program with one also gets `holds(able(a, T)) :- holds(T), abl(T).`, one `abl(T)` fact per act an ability term names, and the clashes `u` against `a`, `o` and `e`, and `e` against a stated `a` (`fired(R, ..)`, `R != able`), so `o` and `e` never clash with a stated act, nor `e` with the *can* that act gives. A verbless claim whose one predicate is a role word with the ability vowel, or `oda` on `/w/` before one, is `able(V, isa(X, K))` (`zalazun gwuzaruyoxam.`: `able(a,isa(alazu,aruyo))`). The `/ɡ/` quality (`gozuyexal`), any other frame beside it, a carried frame and a list claim stay left",
+          program: "`holds(able(V, T)) :- on(Id).` and no `holds(T)`: an ability claims no act. `V` is the ability vowel (`zazozon vozuyexul.`: `able(u,ozuye(z(azozo)))`); on `/w/` the adjective's detail is `able(V, Adj)`. With no verb `T` is `act(unnamed(Id), ..)`, an activity the reading does not name (`zazozon hodaxol.`: `able(o,act(unnamed(\"t:0.0\"),z(azozo)))`); `oda` on `/v/` alone (`zazozon vodaxol.`) reads as on `/h/` and is the same term. A program with one also gets `holds(able(a, T)) :- holds(T), abl(T).`, one `abl(T)` fact per act an ability term names, and the clashes `u` against `a`, `o` and `e`, and `e` against a stated `a` (`fired(R, ..)`, `R != able`), so `o` and `e` never clash with a stated act, nor `e` with the *can* that act gives. A verbless claim whose one predicate is a role word with the ability vowel, or `oda` on `/w/` before one, is `able(V, isa(X, K))` (`zalazun gwuzaruyoxam.`: `able(a,isa(alazu,aruyo))`). The `/ɡ/` quality (`gozuyexal`), any other frame beside it, a carried frame and a list claim stay left",
         },
       },
       status: "allowed",
@@ -160,6 +160,36 @@ export const grammar = {
       accept: ["zazozon dogozel wodaxam guzemel vayebel."],
       reject: [],
       differ: [["zazozon dogozel wodaxam guzemel vayebel.", "zazozon dogozel guzemel vayebel."]],
+    },
+    // `oda` on `/v/` alone is the clause's ability, as on `/h/`: the scope stage files it under `overlay:ability:h`
+    // (`hostlessAbilityVerb`, scope.ts) and the reader gives the clause no verb (read.ts), so row 61 encodes it as
+    // `hodaxol` (the user's decision 6 of grammar-rulings, 2026-12-15).
+    {
+      id: "overlay.odam.v",
+      shape: "word",
+      slots: [{ letters: ["v"], set: "overlay.ability", root: "odam" }],
+      reads: { class: "frame:ability", family: "ability", classKey: "overlay:ability:h", reach: "clause" },
+      status: "allowed",
+      cite: { anchor: "can-and-cant.md#ability-fallback", quote: "On `/v/`, in the verb's place, `oda` says the same as on `/h/`:" },
+      accept: ["zazozon vodaxol."],
+      reject: [],
+      same: [["zazozon vodaxol.", "zazozon hodaxol."]],
+      differ: [["zazozon vodaxol.", "zazozon vozuyexol."]],
+    },
+    // Which letters take `oda` (`enforceWord`, enforce-word.ts): the three above. A bid's shape (`odaxon.`, `yodaxon.`)
+    // makes it a name, which no letter of the row matches.
+    {
+      id: "odaSlot",
+      shape: "word",
+      rejection: "odaSlot",
+      slots: [{ letters: ["h", "w", "v"] }],
+      slotsList: "allowed",
+      status: "allowed",
+      message: "the special word oda (ABIL) goes on /h/, /w/ or /v/ only, never as a name",
+      messageAt: "can-and-cant.md#ability-fallback",
+      cite: { anchor: "can-and-cant.md#ability-fallback", quote: "The special word takes only these three letters, `/h/`, `/w/` and `/v/`." },
+      accept: ["zazozon hodaxol.", "zazozon dogozel wodaxam guzemel vayebel.", "zazozon vodaxol."],
+      reject: ["zodaxol vowurol.", "zazozon dodaxol vayebel.", "zazozon thodaxol vowurol.", "zazozon godaxal.", "odaxon.", "yodaxon."],
     },
     // ---- intention adverbs ----
     // `TOKEN_TABLE.clauseAdverb` (classes.ts) names ability's class key for every intention adverb (try, a say word,
@@ -207,6 +237,20 @@ export const grammar = {
         "xowuroxal zazozon vowurol.",
         "yowuroxal zazozon vowurol.",
       ],
+    },
+    // The user's decision 6 of grammar-rulings (2026-12-15): `oda` on any letter but `/h/`, `/w/` and `/v/`, or as a name.
+    {
+      id: "reserved.odaSlot",
+      shape: "word",
+      rejection: "odaSlot",
+      slots: [{ letters: ["z", "d", "b", "g", "th", "x", "y"] }],
+      slotsList: "rejected",
+      status: "open",
+      note: "`oda` stands in for a verb that is missing, and a noun, a name, a quality or a stance that *can* has no reading yet.",
+      advice: "Use `hodaxal` over the whole clause, `vodaxal` in the verb's place, or `wodaxam` right before an adjective.",
+      site: "can-and-cant.md#ability-fallback",
+      accept: ["zazozon hodaxol.", "zazozon vodaxol."],
+      reject: ["zodaxol vowurol.", "zazozon dodaxol vayebel.", "zazozon bodaxol vahuyal.", "zazozon godaxal.", "zazozon thodaxol vowurol.", "xodaxal zazozon vowurol.", "yodaxal zazozon vowurol.", "odaxon."],
     },
     // § Vowel series and tone marks, the ability half: two vowels after ability `x` fail in the word grammar.
     {

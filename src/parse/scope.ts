@@ -18,7 +18,7 @@ import { fillFromRows, frameKeyRows, FROM_ROWS, type FromRows } from "./scope-ro
 import { actWord, BINDER_SERIES } from "./series.js";
 import { stackKind } from "./enforce-act.js";
 import { isGreeting, isKindReference, isNoKindFence } from "./ast-walk.js";
-import type { BodyClause, Clause, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, ToneRecord, Unit, Utterance } from "./types.js";
+import type { BodyClause, Clause, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, ToneRecord, Unit, Utterance, VpCoord } from "./types.js";
 
 /**
  * The family a whole-clause frame belongs to: what kind of frame it is (force, stance, holder, hinge, …), as the
@@ -295,6 +295,17 @@ function holderFrames(word: LexWord, tables: ClassifyTables | undefined): ScopeF
   return host ? [holder, { ...host, holderHost: true }] : [holder];
 }
 
+/**
+ * The verb of a verb phrase that is `oda` on `/v/` alone (`zazozon vodaxol.`), or undefined. It says what `hodaxol`
+ * says (can-and-cant.md#ability-fallback): the hostless ability over the whole clause, naming no act, so it is filed
+ * under that word's key and the reader gives the clause no verb (read.ts).
+ */
+export function hostlessAbilityVerb(coord: VpCoord): LexWord | undefined {
+  const [part, ...rest] = coord.parts;
+  const word = part && rest.length === 0 && !part.join && part.items.length === 1 ? part.items[0] : undefined;
+  return word?.pos === "v" && word.reading === "ability" && word.hostOverlay?.kind === "ability" ? word : undefined;
+}
+
 /** Whole-clause frames carried by one `/h/` or `/th/` word. */
 function wordFrames(unit: HUnit, tables: ClassifyTables | undefined, blanks: ReadonlySet<LexWord>): ScopeFrame[] {
   const word = unit.word;
@@ -521,6 +532,11 @@ function clauseFrames(clause: Clause, tables: ClassifyTables | undefined, blanks
         const list = occasions.get(found.word);
         frames.push(list && found.key === "lexReading:restrictor" ? { ...found, occasions: list } : found);
       }
+    }
+    if (unit.kind === "vp") {
+      const verb = hostlessAbilityVerb(unit.coord);
+      const ability = verb ? frame("overlay:ability:h", verb) : undefined;
+      if (ability) frames.push(ability);
     }
     if (unit.kind === "hook" && unit.job === "zone") {
       const contrary = frame("hookJob:zone", unit.word);

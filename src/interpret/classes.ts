@@ -196,7 +196,11 @@ export type OverlayRef = { senseForm: string; pos: string; kind: string; gloss: 
 /** The overlay key: a gloss override (`clause_hinge:*:while`) where the table has one, else `kind:pos`. */
 export function overlayClassKey(overlay: { kind: string; pos: string; gloss: string }): string {
   const override = `overlay:${overlay.kind}:*:${overlay.gloss}`;
-  return CLASSES[override] ? override : `overlay:${overlay.kind}:${overlay.pos}`;
+  if (CLASSES[override]) return override;
+  // `oda` on `/v/` says what it says on `/h/`, the ability over the whole clause (can-and-cant.md#ability-fallback): the
+  // scope stage files it under that key (scope.ts `hostlessAbilityVerb`).
+  if (overlay.kind === "ability" && overlay.pos === "v") return "overlay:ability:h";
+  return `overlay:${overlay.kind}:${overlay.pos}`;
 }
 
 /** Each construction row's key by id: its `reads.classKey`, else its `idKey`. */

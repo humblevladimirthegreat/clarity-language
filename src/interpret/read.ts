@@ -11,7 +11,7 @@ import { overlayKey, type ClassifyTables } from "../parse/classify.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { crosses, type NestedKind } from "../parse/boundaries.js";
 import { endsAt, eventSentenceReads, perSpeaker, reachesQuote, type SlotId } from "../parse/discourse-slots.js";
-import { titledPhrases } from "../parse/scope.js";
+import { hostlessAbilityVerb, titledPhrases } from "../parse/scope.js";
 import { clauseIslandGroup, SKIP, visitUnit } from "../parse/ast-walk.js";
 import { covaryingScales } from "../parse/construction-trace.js";
 import { carriedFrames } from "../parse/carry.js";
@@ -504,10 +504,15 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
       setRole(unit.coord.level, term, here, firstWord(unit.coord));
       return;
     }
-    case "vp":
-      if (here.reading.claim.verb) unread(here, "unplaced", "unit:vp", unit.coord.parts[0]?.items[0]);
+    case "vp": {
+      // `oda` on `/v/` alone is the hostless ability over the clause, as `hodaxol` is: its frame, and no verb
+      // (can-and-cant.md#ability-fallback; scope.ts `hostlessAbilityVerb`).
+      const ability = hostlessAbilityVerb(unit.coord);
+      if (ability) placeFrame(wordKey(ability), ability, here);
+      else if (here.reading.claim.verb) unread(here, "unplaced", "unit:vp", unit.coord.parts[0]?.items[0]);
       else here.reading.claim.verb = vpTerm(unit.coord, here, clause);
       return;
+    }
     case "predicate": {
       const term = thing(unit.adj.word);
       if (term.kind === "thing") resumedRelation(unit.adj.word, here, term.values);

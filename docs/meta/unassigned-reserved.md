@@ -267,6 +267,7 @@ Source: [roles.md](/roles), [compounds.md](/compounds)
 
 <!-- generated:unassigned-rows intention -->
 - **open:** *Can* belongs to an act or a quality, and a noun, a name, a pronoun, an adverb, a degree, a stance, a topic or a call is none of those. Put *can* in the verb or adjective (`vozuyexal`), or use `hodaxal` on `/h/` or `wodaxam` on `/w/` when no single root names it. Spellings: `zodozexal vowurol.`, `zazozon wowuroxal guzemel vayebel.`, `zazozon dodozexal vayebel.`, `zazozon bodozexal vahuyal.`, `zuwexen vowurol.`, `zazozon howuroxal.`, `zazozon vowurol thowuroxal.`, `xowuroxal zazozon vowurol.`, `yowuroxal zazozon vowurol.`; parser: `abilitySlot`. Row `reserved.abilitySlot`.
+- **open:** `oda` stands in for a verb that is missing, and a noun, a name, a quality or a stance that *can* has no reading yet. Use `hodaxal` over the whole clause, `vodaxal` in the verb's place, or `wodaxam` right before an adjective. Spellings: `zodaxol vowurol.`, `zazozon dodaxol vayebel.`, `zazozon bodaxol vahuyal.`, `zazozon godaxal.`, `zazozon thodaxol vowurol.`, `xodaxal zazozon vowurol.`, `yodaxal zazozon vowurol.`, `odaxon.`; parser: `odaSlot`. Row `reserved.odaSlot`.
 <!-- /generated -->
 
 - **open:** two part consonants in a word (`zwuzwudeduyol`). Not guessable. *Noun + agent* is the role compound's own stem (`zwuzodozexowurol`). Parser: no word.
