@@ -14,7 +14,39 @@ import { world } from "./lib/run-queue-world.ts";
 import { replayAsync } from "./lib/git-replay.ts";
 import { COMMIT_REFUSED, decide, parkIn, SCENES, TWO } from "./lib/git-scenes/run-queue-park.ts";
 
+/** A phase report's one open decision, in the shape. */
+const SHAPED = "\n## Open decisions\n\n1. **Which spelling.**\n   - (a) one\n   - (b) two\n\n   **Class:** blocking, Language goals.\n   **Recommendation (high):** (a).\n";
+
+/** A world of story alpha whose first phase returns `PARKED` with report body `body`, which its later reports leave out. */
+function parkedOn(body: string) {
+  const w = world(["alpha"]);
+  w.usage = [10];
+  w.outcomes = ["PARKED"];
+  w.reportBody = body;
+  w.afterPhase = (count) => {
+    if (count === 1) w.reportBody = "";
+  };
+  return w;
+}
+
 describe("run-queue parked stories", () => {
+  it("a PARKED report whose open decisions fail the shape check stops the story with the check's reasons and parks nothing", async () => {
+    const w = parkedOn("\n## Open decisions\n\n1. **Which spelling.**\n   - (a) one\n   - (b) two\n\n   **Recommendation (high):** (a).\n");
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    assert.deepEqual(w.phases, ["alpha:1"]);
+    assert.ok(!w.store.events().some((e) => e.command.kind === "parked"), "no parked command in the store");
+    assert.equal(stopOf(w.run("alpha").life)!.reason, "the report of phase 1 parks on open decisions that fail the shape check: decision 1: it has no **Class:** line");
+  });
+
+  it("a PARKED report with no Open decisions section, or one that is none, parks on its Blocked line", async () => {
+    for (const body of ["- Blocked: the copy needs a choice\n", "- Blocked: the copy needs a choice\n\n## Open decisions\n\nNone.\n"]) {
+      const w = parkedOn(body);
+      assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+      assert.equal(stopOf(w.run("alpha").life), undefined, "a park records no stop");
+      assert.deepEqual(parkIn(w, "alpha")!.decisions, [{ n: 1, text: "**the copy needs a choice** (from the phase report, which gave no options).", recommendation: null, confidence: null }]);
+    }
+  });
+
   it("a PARKED phase parks its story in the store with the report's decisions, writing nothing on main; once each is answered the next launch takes it up, clears the park, rebases and reruns the phase", async () => {
     const { w, first, open, openPhases, lifted, last, inRun } = (await replayAsync(SCENES, "takeUp")).result;
     assert.equal(first.exit, 3);
@@ -25,7 +57,7 @@ describe("run-queue parked stories", () => {
     assert.equal(park.by, "phase");
     assert.equal(park.phase, "1");
     assert.equal(park.lifted, undefined);
-    assert.deepEqual(park.decisions.map((d) => [d.n, d.text.split("\n")[0], d.recommendation !== null]), [[1, "**Which spelling.**", true], [2, "**Which page.**", false]]);
+    assert.deepEqual(park.decisions.map((d) => [d.n, d.text.split("\n")[0], d.recommendation]), [[1, "**Which spelling.**", "(a)."], [2, "**Which page.**", "none."]]);
     assert.equal(first.beta, "done");
     const before = first.mainGit.findIndex((a) => a.includes("run/beta"));
     assert.ok(!first.mainGit.slice(0, before < 0 ? undefined : before).some((a) => a[0] === "add" || a[0] === "commit"), first.mainGit.map((a) => a.join(" ")).join("\n"));
@@ -95,7 +127,7 @@ describe("run-queue parked stories", () => {
     w.deps.log = (line) => lines.push(line);
     w.usage = [10];
     w.outcomes = ["PARKED"];
-    w.reportBody = "\n## Open decisions\n\n1. **Which spelling.**\n";
+    w.reportBody = SHAPED;
     w.afterPhase = (count) => {
       if (count === 1) w.reportBody = "";
     };
@@ -115,7 +147,7 @@ describe("run-queue parked stories", () => {
     const w = world(["alpha", "beta"]);
     w.usage = [10];
     w.outcomes = ["PARKED"];
-    w.reportBody = "\n## Open decisions\n\n1. **Which spelling.**\n   - **Recommendation:** (a).\n";
+    w.reportBody = SHAPED;
     w.afterPhase = (count) => {
       if (count === 1) w.reportBody = "";
       // While beta runs, the user settles alpha on main.

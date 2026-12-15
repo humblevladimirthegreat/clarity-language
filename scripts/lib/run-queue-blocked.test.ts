@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { parseDecisions } from "./backlog-decisions.ts";
-import { phaseDecisions } from "./run-queue-blocked.ts";
+import { phaseDecisions, phaseDepartures } from "./run-queue-blocked.ts";
 
 const DECISIONS = ["1. **Copy or cherry-pick?**", "   - (a) copy the files.", "   - (b) cherry-pick the commit.", "", "   **Recommendation:** (a)."].join("\n");
 
@@ -30,5 +30,17 @@ describe("phaseDecisions", () => {
 
   it("still gives one decision with no report", () => {
     assert.deepEqual(phaseDecisions(null), fromBlocked("The phase returned BLOCKED and its report names no blocker"));
+  });
+});
+
+describe("phaseDepartures", () => {
+  it("names each departure of the Open decisions section by its item, or bare when it names none; none without a section, or for none", () => {
+    const cases: [string, string[]][] = [
+      ["- Blocked: a choice\n", []],
+      [["## Open decisions", "", "None.", ""].join("\n"), []],
+      [REPORT, ["decision 1: it has no **Class:** line", "decision 1: its recommendation states no confidence: write **Recommendation (high|medium|low):**"]],
+      [["## Open decisions", "", "Some prose.", "", "## Units"].join("\n"), ["it holds text but no numbered item, where it holds numbered items or *none*"]],
+    ];
+    for (const [report, want] of cases) assert.deepEqual(phaseDepartures(report), want, report);
   });
 });

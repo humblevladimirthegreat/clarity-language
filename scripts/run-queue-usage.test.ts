@@ -10,7 +10,7 @@ import { loadTracking, usageLogPath } from "./lib/run-usage.ts";
 import { launchTracking, QueueRun } from "./run-queue.ts";
 import { limitsOf, world, type World } from "./lib/run-queue-world.ts";
 
-const TWO = "\n## Open decisions\n\n1. **Which spelling.**\n   - (a) one\n   - (b) two\n\n   **Class:** blocking, Language goals.\n   **Recommendation (high):** (a).\n2. **Which page.**\n";
+const TWO = "\n## Open decisions\n\n1. **Which spelling.**\n   - (a) one\n   - (b) two\n\n   **Class:** blocking, Language goals.\n   **Recommendation (high):** (a).\n2. **Which page.**\n   - (a) this one\n   - (b) that one\n\n   **Class:** review later.\n   **Recommendation (medium):** none.\n";
 
 /** The usage log's lines in the world's root; none when there is no log. */
 function logLines(w: World): Record<string, unknown>[] {
