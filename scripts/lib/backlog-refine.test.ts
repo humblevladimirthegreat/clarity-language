@@ -73,10 +73,19 @@ describe("backlog-refine: the report", () => {
     assert.deepEqual(sectionOf(lines, "epics whose open stories are all blocked"), ["f.md: 1 open, none ready"]);
   });
 
-  it("sets each story's size beside what the done ones spent, and ends with the ledger's opportunities", () => {
+  it("sets each story's size and effort beside what the done ones spent and their phases' efforts, lists the efforts above high, and ends with the ledger's opportunities", () => {
     const lines = replay(SCENES, "sizes").result;
     const sizes = sectionOf(lines, "size against spent").map((l) => l.replace(/\s+/g, " "));
-    assert.deepEqual(sizes, ["epic e.md (p1)", " a done size 2 spent 3 units in 2 phases, 4.7 points", " b todo size 3", "lone stories", " c done size none spent unknown"]);
+    assert.deepEqual(sizes, [
+      "epic e.md (p1)",
+      " a done size 2 effort none spent 3 units in 2 phases, 4.7 points; phases at high, high/xhigh",
+      " b todo size 3 effort high",
+      " d todo size 1 effort xhigh",
+      "lone stories",
+      " c done size none effort none spent unknown; phases at ?",
+      " g todo size 1 effort max",
+    ]);
+    assert.deepEqual(sectionOf(lines, "above high"), ["d (xhigh, e.md)", "g (max, lone)"]);
     assert.equal(lines.at(-1), "opportunities: none");
   });
 });

@@ -12,6 +12,7 @@ import { agentDecisionSections, type Backlog, epicDependencies, finishedEpic, ha
 import type { BacklogRecords } from "./backlog-commands.ts";
 import { EPIC_MOVE_SUBJECT, MIGRATION_SUBJECT, readEpicFile } from "./backlog-files.ts";
 import { gitRaw, type GitRun } from "./git-run.ts";
+import { lineRole, lineStory, phaseLabel, readRunLines, type RunLine } from "./full-runs-line.ts";
 import { awaitingReview, lastRefill, openRefill, REFILL_KIND } from "./backlog-standing.ts";
 import { recordsOf, stateOf, StoreRecordError } from "./backlog-store-for.ts";
 import { AGENT_DECISIONS_FILE, type EpicFile, epicFile, epicFiles as listEpics, epicRel, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
@@ -141,6 +142,26 @@ function spent(backlog: Backlog, s: Story): string {
   return `spent ${ran}${points ? `, ${Math.round(points * 10) / 10} points` : ""}`;
 }
 
+/**
+ * The efforts story `id`'s phase owners ran at, by its run lines (`lines`), in phase order: each phase's distinct
+ * efforts, `/`-joined in the order its lines were written (a crashed launch, a rest or a handoff fix may add one), an
+ * effort a line does not hold read as `?`; empty when no phase line names the story.
+ */
+function phaseEfforts(lines: RunLine[], id: string): string {
+  const phases = new Map<string, { order: number; efforts: string[] }>();
+  for (const line of lines) {
+    if (lineRole(line) !== "phase" || lineStory(line) !== id) continue;
+    const label = phaseLabel(line.phase) ?? "?";
+    const order = line.phase_index ?? Number(/\d+/.exec(label)?.[0] ?? Infinity);
+    const phase = phases.get(label) ?? { order, efforts: [] };
+    phases.set(label, phase);
+    const effort = line.effort ?? "?";
+    if (!phase.efforts.includes(effort)) phase.efforts.push(effort);
+  }
+  const ordered = [...phases.values()].sort((a, b) => a.order - b.order);
+  return ordered.map((p) => p.efforts.join("/")).join(", ");
+}
+
 const section = (title: string, lines: string[]): string[] => [title, ...(lines.length ? lines.map((l) => `  ${l}`) : ["  none"])];
 
 /** Each standing epic's state (`standing-epics.md#refill`): ready stories, stories awaiting review, its open refill and its last refill's outcome. */
@@ -183,9 +204,14 @@ function agentSetLines(records: BacklogRecords, open: Story[]): string[] {
     });
 }
 
-/** The refinement report's lines; `ledgerFile` is the optimization ledger (the repo's by default), and `run` runs its `git log`s. */
-export function refineReport(backlog: Backlog, ledgerFile?: string, run: GitRun = gitRaw): string[] {
+/**
+ * The refinement report's lines; `ledgerFile` is the optimization ledger (the repo's by default), `run` runs its
+ * `git log`s, and `runsFile` holds the run lines a done story's phase efforts are read from (the backlog root's
+ * `tmp/state/full-runs.jsonl` by default).
+ */
+export function refineReport(backlog: Backlog, ledgerFile?: string, run: GitRun = gitRaw, runsFile?: string): string[] {
   const { root } = backlog;
+  const runLines = readRunLines(runsFile ?? join(root, "tmp", "state", "full-runs.jsonl"));
   const open = backlog.stories.filter((s) => s.status !== "done");
   const epicFiles = listEpics(root).map((e) => ({ ...e, status: readEpicFile(root, e.name).status }));
   const epicAt = new Map<string, (typeof epicFiles)[number]>(epicFiles.map((e) => [e.name, e]));
@@ -246,7 +272,11 @@ export function refineReport(backlog: Backlog, ledgerFile?: string, run: GitRun 
   }
 
   const sizes: string[] = [];
-  const sizeLine = (s: Story) => `  ${s.id.padEnd(32)} ${s.status.padEnd(8)} size ${String(s.size ?? "none").padEnd(5)}${s.status === "done" ? ` ${spent(backlog, s)}` : ""}`.trimEnd();
+  const doneSpent = (s: Story): string => {
+    const efforts = phaseEfforts(runLines, s.id);
+    return ` ${spent(backlog, s)}${efforts ? `; phases at ${efforts}` : ""}`;
+  };
+  const sizeLine = (s: Story) => `  ${s.id.padEnd(32)} ${s.status.padEnd(8)} size ${String(s.size ?? "none").padEnd(5)} effort ${(s.effort ?? "none").padEnd(6)}${s.status === "done" ? doneSpent(s) : ""}`.trimEnd();
   const byPriority = (a: Story, b: Story) => (a.priority ?? Infinity) - (b.priority ?? Infinity) || a.id.localeCompare(b.id);
   for (const name of [...named].sort()) {
     sizes.push(`epic ${name} (${p(epicAt.has(name) ? epicPriority(name) : null)})`);
@@ -266,6 +296,7 @@ export function refineReport(backlog: Backlog, ledgerFile?: string, run: GitRun 
     ...section("stories blocked on what will never land:", never),
     ...section("epics whose open stories are all blocked:", allBlocked),
     ...section("size against spent:", sizes),
+    ...section("above high, efforts for the user to confirm:", open.filter((s) => s.effort === "xhigh" || s.effort === "max").sort((a, b) => a.id.localeCompare(b.id)).map((s) => `${s.id} (${s.effort}, ${s.epic === null ? "lone" : epicFile(s.epic)})`)),
     ...section("standing epics:", standingLines(backlog)),
     ...section("awaiting review, a priority or a turn-down:", awaitingLines(backlog, open)),
     ...section("agent-set priorities:", agentSetLines(records, open)),

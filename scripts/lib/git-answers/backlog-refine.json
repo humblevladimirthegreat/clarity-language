@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "fdf25b0a64dc7414",
+  "sceneHash": "d0738706b9fd7333",
   "scenes": {
     "dates": {
       "tree": {
@@ -472,7 +472,7 @@
           "ok": false,
           "out": "fatal: your current branch 'main' does not have any commits yet",
           "reason": "other",
-          "tree": "eeea71f0b0529d87"
+          "tree": "7853c791eb127249"
         },
         {
           "runner": "gitRaw",
@@ -492,7 +492,7 @@
           "ok": false,
           "out": "fatal: your current branch 'main' does not have any commits yet",
           "reason": "other",
-          "tree": "eeea71f0b0529d87"
+          "tree": "7853c791eb127249"
         }
       ]
     },
