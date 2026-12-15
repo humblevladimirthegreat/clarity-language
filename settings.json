@@ -11,7 +11,7 @@
   "prioritize": null,
   "reload": false,
   "skipRetro": false,
-  "stopAfter": null,
+  "stopAfter": "rulings-speech-dependents",
   "stopAt": "2026-12-16T03:30:00.000Z",
   "stories": null
 }

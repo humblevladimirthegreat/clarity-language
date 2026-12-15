@@ -10,25 +10,6 @@
       }
     ],
     "finished": [],
-    "park": {
-      "at": "2026-12-15T16:30:38.104Z",
-      "by": "phase",
-      "decisions": [
-        {
-          "answer": {
-            "accepted": true,
-            "at": "2026-12-15T21:47:37.546Z",
-            "text": "b: the type checker already runs once per build, so a promise rule there costs nothing per build, while (a) adds about 18 s to every build."
-          },
-          "confidence": "medium",
-          "n": 1,
-          "recommendation": "b: the type checker already runs once per build, so a promise rule there costs nothing per build, while (a) adds about 18 s to every build.",
-          "text": "**`no-floating-promises`**: a dependency, or custom code in its place?\n   a. Add `@typescript-eslint/eslint-plugin` and a type-aware ESLint block: each build pays about 18 s, since a typed rule's result cannot be trusted from the cache.\n   b. No dependency: generalize the dropped-promise rule in `scripts/lint-unused-results.ts`, which already runs in the `lint typed` job's shared TypeScript program, at almost no extra build time.\n   c. Neither: land the story as it stands.\n   **Recommendation:** (medium) b: the type checker already runs once per build, so a promise rule there costs nothing per build, while (a) adds about 18 s to every build."
-        }
-      ],
-      "lifted": "2026-12-15T21:47:37.546Z",
-      "phase": "1"
-    },
     "phase": "1",
     "phases": [
       "1"
@@ -51,6 +32,19 @@
         "model": "opus",
         "step": "phase 1",
         "usd": 1.57
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 8
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 8
+        },
+        "id": "runner-2",
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
       }
     ],
     "status": "running",

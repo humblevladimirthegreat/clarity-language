@@ -1,9 +1,30 @@
 {
   "created": "2026-12-15T13:19:30.764Z",
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "dc326f57-2052-4707-a480-6805324d49bc"
+    ],
+    "status": "running",
+    "takenUp": "2026-12-15T22:16:40.852Z"
   },
   "priority": null,
+  "sessionBuild": {
+    "claimed": "2026-12-15T22:16:40.852Z",
+    "reading": {
+      "resets_at": "2026-12-22T03:00:00.000Z",
+      "used": 8
+    },
+    "sessions": [
+      "dc326f57-2052-4707-a480-6805324d49bc"
+    ],
+    "worktree": ".claude/worktrees/rulings-feelings-topic"
+  },
   "skipRetro": false,
   "staged": {}
 }
