@@ -179,8 +179,9 @@ export function wordValues(word: LexWord): Record<string, string> {
   // An ability word's vowel: can, or which kind of can't (can-and-cant.md#ability); a sake's or scope's vowel likewise.
   if (family.kind === "x" && family.stanceVowel) values["stanceVowel"] = family.stanceVowel;
   // An ability word's letter: `/v/` or `/ɡ/` for the verb or adjective it is built into, `/h/` for the whole clause,
-  // `/w/` for the next adjective (can-and-cant.md#ability, can-and-cant.md#ability-fallback).
-  if (family.kind === "x" && family.xFamily === "ability" && word.pos) values["pos"] = word.pos;
+  // `/w/` for the next adjective (can-and-cant.md#ability, can-and-cant.md#ability-fallback). `oda` on `/v/` is built into
+  // no verb: it says what `hodaxol` says, so its letter is `/h/`.
+  if (family.kind === "x" && family.xFamily === "ability" && word.pos) values["pos"] = word.pos === "v" && word.hostOverlay?.kind === "ability" ? "h" : word.pos;
   if (family.kind === "x" && family.xFamily === "sake") Object.assign(values, sakeValues(word, family));
   // A tag's vowels: which tags it names (tag-pronouns.md#naming-with-a-tag, two stacked in #tag-pairs).
   if (family.kind === "tag") values["tag"] = family.vowels.join("");
@@ -394,6 +395,9 @@ function detailAt(anchor: string, key: string, word: LexWord, kind: string): Det
   const values = wordValues(word);
   // A plain content word's root is what the adjective, adverb or degree word says (clause.md#adjectives-ɡ).
   if (word.reading === "ordinary" && word.family.kind === "content") values["root"] = word.family.roots.join("");
+  // An ability word's root is the act or quality it says *can* of (can-and-cant.md#ability): `guzemexam` and
+  // `gozuyexam` are two adjectives.
+  if (word.family.kind === "x" && word.family.xFamily === "ability") values["root"] = word.family.leftRoots.join("");
   // A number word's value is what the count, rank or amount says (numbers.md#counts): its stem in shorthand.
   if (word.family.kind === "number") values["number"] = numberBody(word.family.stem);
   // A built word's stem is the root it builds on, and how it was built is meaning too (builtValues).
@@ -540,8 +544,10 @@ export function thing(word: LexWord): Term {
     return { kind: "thing", head: word, root: rootOf(word), named: false, values: { ...termValues(word), gloss: joinMarkerLabel(word, {}) }, details: [] };
   }
   // `-n` / `-ln` marks a name unless the word's row says `reads.named: false` (join-relations.md#join-relations: "On a
-  // join-relation `-n` does not mark a name"; the word is its row's job, `values.job`).
-  const named = (word.ending === "n" || word.ending === "ln") && !namesNothing(wordKey(word));
+  // join-relation `-n` does not mark a name"; the word is its row's job, `values.job`). A mid-word `x` word's family
+  // row counts too, whatever slot it fills: a role compound's `-n` is any such participant (roles.md#the-extra-b-party-b).
+  const keys = [wordKey(word), ...(word.family.kind === "x" ? [`xFamily:${word.family.xFamily}`] : [])];
+  const named = (word.ending === "n" || word.ending === "ln") && !keys.some(namesNothing);
   return { kind: "thing", head: word, root: rootOf(word), named, values: termValues(word), details: [] };
 }
 

@@ -310,6 +310,9 @@ export function adjDetail(pkg: GPackage, here: Here, clause: Clause): Detail {
   if (!row && !aside) unread(here, "noRow", key, word);
   const detail = aside ?? wordDetailOf(key, word, row?.cls.startsWith("detail:") ? row.cls.slice(7) : "adjective", row);
   if (row?.cls.startsWith("frame:")) detail.frames = [frameOf(key, word, here)];
+  // A role word with the ability vowel (`gwuzaruyoxam`, can-and-cant.md#role-ability) names the role, with *can* over it
+  // as the ability vowel in a verb is: the `xFamily:ability` frame (`role.ability`).
+  if (word.family.kind === "x" && word.family.xFamily === "role" && word.family.stanceVowel) detail.frames = [...(detail.frames ?? []), frameOf("xFamily:ability", word, here)];
   if (!aside) resumedRelation(word, here, detail.values);
   for (const w of pkg.modifiers) modifier(w, here, detail);
   unpick(detail);

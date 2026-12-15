@@ -310,6 +310,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `van` | list verb includes or adds object | [List verbs](/list-verbs#list-verbs) | I |
 | `vaon` | list verb starts with object | [List verbs](/list-verbs#list-verbs) | I |
 | `ven` | list verb chooses sole object | [List verbs](/list-verbs#list-verbs) | I |
+| `vodam` | hostless ability fallback (capacity) | [When there is no single verb (oda)](/can-and-cant#ability-fallback) | B |
 | `voen` | list verb equates or ties objects | [List verbs](/list-verbs#list-verbs) | I |
 | `von` | list verb prioritizes object | [List verbs](/list-verbs#list-verbs) | I |
 | `vuan` | list verb excludes object | [List verbs](/list-verbs#list-verbs) | I |

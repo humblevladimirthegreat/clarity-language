@@ -203,6 +203,12 @@ const isRelationWord = (detail: MeaningDetail, pos: string): boolean =>
 
 /** A plain content word's detail (`slot:adj`, `unit:h`, `slot:w`) as one leaf under `pos`, its degree words before it. */
 export function plainWord(detail: MeaningDetail, pos: string, root: string | undefined, tables: ClassifyTables): string {
+  // A role word's own ability (can-and-cant.md#ability: `gwudayebexal`) is its stance vowel, which its built leaf
+  // writes; the reader's ability frame on it only restates that vowel.
+  if (detail.values["built"] === "role" && detail.values["stanceVowel"] && detail.frames?.some((frame) => frame.key === "xFamily:ability")) {
+    const frames = detail.frames.filter((frame) => frame.key !== "xFamily:ability");
+    return plainWord({ ...detail, frames: frames.length ? frames : undefined }, pos, root, tables);
+  }
   if (detail.key === "lexReading:sake:g" && pos === "g") return sakeAdjective(detail, tables);
   // A relation word (relations.md, of-relations.md, predication.md): its gloss, then its landmark (details-likeness.ts).
   // A hook shared by a list's members (list-structure.md: `zodozel zogozel zal om bahelan`), after its join.

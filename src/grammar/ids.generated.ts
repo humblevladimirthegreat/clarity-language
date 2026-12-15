@@ -84,6 +84,7 @@ export type RejectionId =
   | "nameInstanceSlot"
   | "numberPlural"
   | "numberResumeUnbound"
+  | "odaSlot"
   | "pluralInterjection"
   | "pluralKindAfterUniversal"
   | "pluralKindReference"
@@ -182,8 +183,8 @@ export const REJECTION_IDS = [
   "islandSlotRole", "islandStrayClose", "islandUnclosed", "joinDetail", "joinPlural", "joinlessRun", "labelReachArrow",
   "labelReachSlot", "labelReachStem", "landmarkLateralBound", "leftFence", "likenessDegreeClosed",
   "likenessIntroduceModel", "linkerAlone", "linkerMidSentence", "listHookNotLast", "nameInstanceSlot", "numberPlural",
-  "numberResumeUnbound", "pluralInterjection", "pluralKindAfterUniversal", "pluralKindReference", "pluralOnPos",
-  "pointerNewSpecial", "pointerNewUnsaid", "pointerOtherExtent", "pointerOtherState", "pointerOwnSlot",
+  "numberResumeUnbound", "odaSlot", "pluralInterjection", "pluralKindAfterUniversal", "pluralKindReference",
+  "pluralOnPos", "pointerNewSpecial", "pointerNewUnsaid", "pointerOtherExtent", "pointerOtherState", "pointerOwnSlot",
   "pointerSharePlural", "pointerShareSelf", "pointerSlot", "pointerUnbound", "polarOrder", "predicateAfterVerb",
   "predicateBeforeNoun", "prescriptionSlot", "rangeEndpointKind", "rankJoinNumberManner", "replyLetterMismatch",
   "respectivePartner", "retiredChannelRoot", "retiredDeonticRoot", "retiredDespiteHinge", "retiredIntentionRoot",

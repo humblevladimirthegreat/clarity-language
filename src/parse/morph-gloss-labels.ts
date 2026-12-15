@@ -461,9 +461,11 @@ export function xPieces(word: LexWord, tables: ClassifyTables, antecedent?: LexW
   invariant(family.kind === "x", () => `xPieces on a ${family.kind} word: ${word.raw}`);
 
   if (family.xFamily === "role") {
-    // Reach, part, then the stem; a stem compound keeps its `-x-` (`episode-agent-dog-x-walk`).
-    const host = roleStemPieces(family.rightRoots ?? [], word.ending, tables, {
-      named: isNameEnding(word.ending),
+    // Reach, part, then the stem; a stem compound keeps its `-x-` (`episode-agent-dog-x-walk`). `-n` names no one: like
+    // `-l` it is any such participant, so its stem glosses as on `-l` (`ywozebebun` → `y-role-agent-pill`;
+    // roles.md#the-extra-b-party-b).
+    const host = roleStemPieces(family.rightRoots ?? [], word.ending === "n" ? "l" : word.ending, tables, {
+      named: word.ending === "ln",
       pos: word.pos,
     });
     const ability = family.stanceVowel ? `-${labelOf(ABILITY_STANCE, family.stanceVowel, "ability stance")}` : "";

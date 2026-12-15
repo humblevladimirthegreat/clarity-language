@@ -23,7 +23,7 @@ Sections named by data:
 - #reach: 2 grammar row cites (src/grammar/)
 - #acting-as: 1 construction home, 2 grammar row cites (src/grammar/)
 - #places-tools-times: 3 grammar row cites (src/grammar/)
-- #content-of-the-event: 13 construction homes, 2 rejections, 29 grammar row cites (src/grammar/)
+- #content-of-the-event: 13 construction homes, 2 rejections, 31 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- role-parts.md
 -->
 
@@ -167,10 +167,18 @@ When nobody has named the landmark, name it as *somewhere* with [`el blar`](/her
 *Who pays* and *who it is for* work like the named landmark. Name the person or thing in a clause on a hook, `uol` *against* or `ol` *for*, and then resume the noun. After `zazozon vuguyol ol blodozel.` (*Azozon cooks for a dog*), `dodozer` is *that dog*, the one it was cooked for.
 
 ### Content of the event {#content-of-the-event}
-<!-- Agent summary: the role-word shape with a quality part after the reach vowel = a quality of the event, as a thing you can talk about, resume, or point to: `dwuhowurol` a way of walking; a participant part on the same stem still names a participant (`dwuzowurol` someone who walks). Parts (compound, pointer): `h` how, when, or where it happened (`dwuhowurol`, `dwuher`); `g` the state it leaves its participant in (`dwuguguyol`, `dwuger`); `th` a reason, thought, or feeling about it (`dwuthowurol`, `dwuther`); `w` how much or how intense (`dwuwowurol`, `dwuwer`); `y` the turn that said it (`dwuyowurol`, `dwuyer`); `x` what followed from it (`dwuxowurol`, `dwuxer`); `v` the event itself (pointer `dwuver` only: the event noun is the stem, `dowurol`). A pointer drops the stem and reads the latest matching event: `zazozon vowurol hadurom. zahelan dwuher vayebel.` = Ahelan sees the way it was done; `h` pointer reads the event's manner, state, reason or extent words on `/h/`; no manner word → the event's own manner, unnamed. Reach still applies (`dwohowurol` someone's usual way of walking, `dwahowurol` a walking style). `g` pointer = the `/d/` participant's state when the event has one, else the `/z/` participant's. `w` pointer = the event's own extent (a `/w/` word grades the next adjective, never the event). No `a` pointer on `g` or `w`. `th` pointer reads sake words, feeling roots, causation hinges on `/th/`; with none, still the reason for it. `y` pointers reach turns: `dwuyer` the latest turn, `dwuyar` the one before it, `dwuyor` this very turn, `dwuyur` whatever was said; `dwuyem` what the saying did. `x` pointer = the event of the next sentence when it opened with a consequence linker (`xahom`, `xahol`). A landmark is a thing (resume, or a hook pointer); an `h` part is a quality of the event. -->
+<!-- Agent summary: the role-word shape with a quality part after the reach vowel = a quality of the event, as a thing you can talk about, resume, or point to: `dwuhowurol` a way of walking; a participant part on the same stem still names a participant (`dwuzowurol` someone who walks). Parts (compound, pointer): `h` how, when, or where it happened (`dwuhowurol`, `dwuher`); `g` the state it leaves its participant in (`dwuguguyol`, `dwuger`); `th` a reason, thought, or feeling about it (`dwuthowurol`, `dwuther`); `w` how much or how intense (`dwuwowurol`, `dwuwer`); `y` the turn that said it (`dwuyowurol`, `dwuyer`); `x` what followed from it (`dwuxowurol`, `dwuxer`); `v` the event itself (pointer `dwuver` only: the event noun is the stem, `dowurol`). A pointer drops the stem and reads the latest matching event: `zazozon vowurol hadurom. zahelan dwuher vayebel.` = Ahelan sees the way it was done; `h` pointer reads the event's manner, state, reason or extent words on `/h/`; no manner word → the event's own manner, unnamed. Reach still applies (`dwohowurol` someone's usual way of walking, `dwahowurol` a walking style). `g` pointer = the `/d/` participant's state when the event has one, else the `/z/` participant's. `w` pointer = the event's own extent (a `/w/` word grades the next adjective, never the event). No `a` pointer on `g` or `w`. `th` pointer reads sake words, feeling roots, causation hinges on `/th/`; with none, still the reason for it. `y` pointers reach turns: `dwuyer` the latest turn, `dwuyar` the one before it, `dwuyor` this very turn, `dwuyur` whatever was said; a statement with no act word is a turn too (`zazozon vowurol. zahelan dwuyer vayebel.`); `dwuyem` what the saying did. `x` pointer = the event of the next sentence when it opened with a consequence linker (`xahom`, `xahol`). A landmark is a thing (resume, or a hook pointer); an `h` part is a quality of the event. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #content-of-the-event | rows e3ed573fe844 | prose e98b92f406eb | first stamp by agent 2026-12-12
-rows: 14 (src/grammar/roles/parts.ts)
+stamp: #content-of-the-event | rows 4993b1b5a23d | prose d266f5164046 | confirmed by agent 2026-12-15, prose unchanged
+rows: 1 (src/grammar/roles/core.ts)
+row roleCompoundEventPart | word | allowed
+  shape: [word] PoS:z|d|b|g|h w:w reach:ao|ae|oe|ua|ue|uo|a|e|o|u part:v ROOT:root ((x:x ROOT:root))* ending:l|m|n|r|rl|rm|rn plural:x?
+  accept: zazozon dowurol vayebel.
+  reject: zwavowurel vezuvel.
+-->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #content-of-the-event | rows 5f8893fc3079 | prose d266f5164046 | confirmed by agent 2026-12-15, prose unchanged
+rows: 16 (src/grammar/roles/parts.ts)
 form role / pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.part.h | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
@@ -224,9 +232,17 @@ row pointer.part.v | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event
   accept: zazozon vowurol. zahelan dwuver vayebel.
-row reserved.roleNonPart | word | open
+row pointerOtherState | word | allowed | rejects pointerOtherState
+  slot: pointer a part g
+  accept: zazozon dodozel vowurol. zahelan dwuger vayebel.
+  reject: zazozon vowurol. zahelan dwugar vayebel.
+row pointerOtherExtent | word | allowed | rejects pointerOtherExtent
+  slot: pointer a part w
+  accept: zazozon vowurol. zahelan dwuwer vayebel.
+  reject: zazozon dodozel vowurol. zahelan dwuwar vayebel.
+row reserved.roleNonPart | word | closed
   shape: [word] PoS:z|d|b|g|h w:w reach:ao|ae|oe|ua|ue|uo|a|e|o|u ((nonPart:m|n|l|r vowel:a|e|o|u{1,2}) | (part:th|z|d|b|h|g|y|w|x|v vowel:a|e|o|u{2,2})) ending:l|m|n|r|rl|rm|rn plural:x?
-  note: Role letter + `w` + reach + (a consonant that is not a part + one or two vowels, or a part consonant + two vowels) + ending has no reading.
+  decision: design-decisions.md#kind-indefinites
   advice: Use a part consonant: `z` `d` `b` `h` `g` `th` `w` `y` `x` `v`.
   reject: zweyual vowurol.
 -->
@@ -291,7 +307,7 @@ With no `/d/` participant, the same pointer is Azozon's state:
 
 A `th` pointer reads [sake](/sakes) words, feeling roots, and [causation hinges](/causation) on `/th/`. With no such word, `dwuther` is still *the reason for it*, with the reason left unnamed.
 
-A `y` pointer reaches turns, where the other pointers reach events: `dwuyer` is the latest turn, `dwuyar` the one before it, `dwuyor` this very turn, and `dwuyur` whatever was said. With `-m`, `dwuyem` is what the saying did, apart from what it said.
+A `y` pointer reaches turns, where the other pointers reach events: `dwuyer` is the latest turn, `dwuyar` the one before it, `dwuyor` this very turn, and `dwuyur` whatever was said. A statement without an act word counts as a turn too, so in `zazozon vowurol. zahelan dwuyer vayebel.` Ahelan sees the remark that Azozon walks. With `-m`, `dwuyem` is what the saying did, apart from what it said.
 
 If the next sentence after an event opened with a [consequence linker](sentence-linkers.md#sentence-linkers) (`xahom` *therefore*, `xahol` *it follows that*), an `x` pointer is that sentence's event:
 

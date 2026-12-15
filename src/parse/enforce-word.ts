@@ -357,10 +357,12 @@ export function enforceWord(word: LexWord, tables: ClassifyTables, afterHook = f
     enforceWordRow("roleCompoundStem", word, tables);
   }
   if (family.kind === "x" && family.xFamily === "hookPrefix" && word.pos) enforceWordRow("hookPrefixSlot", word, tables);
-  // An ability word on the row `abilitySlot`'s letters; the hostless ability root goes anywhere (can-and-cant.md#can-xa).
-  if (family.kind === "x" && family.xFamily === "ability" && word.reading === "ability" && word.pos) {
+  // An ability word on the row `abilitySlot`'s letters (can-and-cant.md#can-xa); the hostless ability root `oda` on the
+  // row `odaSlot`'s, never as a name (`odaxon.`, a bid's shape; can-and-cant.md#ability-fallback).
+  if (family.kind === "x" && family.xFamily === "ability") {
     const hostless = tables.hostlessAbilityRoot !== null && family.leftRoots[0] === tables.hostlessAbilityRoot;
-    if (!hostless) enforceWordRow("abilitySlot", word, tables);
+    if (hostless) enforceWordRow("odaSlot", word, tables);
+    else if (word.reading === "ability" && word.pos) enforceWordRow("abilitySlot", word, tables);
   }
 }
 

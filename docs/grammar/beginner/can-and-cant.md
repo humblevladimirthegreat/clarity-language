@@ -23,7 +23,7 @@ Sections named by data:
 - #can-xa: 2 grammar row cites (src/grammar/)
 - #can-be-role-ability: 1 construction home, 1 grammar row cite (src/grammar/)
 - #can-t-xe-xo-xu: 3 grammar row cites (src/grammar/)
-- #ability-fallback: 1 construction home, 2 overlay rows, 2 interpreter classes, 2 frame keys, 7 grammar row cites (src/grammar/)
+- #ability-fallback: 1 construction home, 1 rejection, 3 overlay rows, 2 interpreter classes, 2 frame keys, 9 grammar row cites (src/grammar/)
 - #intention-adverbs: 2 grammar row cites (src/grammar/)
 - #beginner-ageben-to-english: 1 grammar row cite (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
@@ -39,7 +39,7 @@ Ageben puts English *can* and *can't* inside the verb or adjective: after the ro
 <a id="incapability"></a>
 <!-- Agent summary: can / can't goes inside the verb or adjective: root + `x` + ability vowel + the word's usual ending (`-l` concrete, `-m` abstract, `-n` name, `-r` resume; the ending does not change the kind of can). `/v/` for an action, `/ɡ/` for a quality; no separate word for can. Only a verb or adjective takes it (not a noun, name or `/h/` word, apart from `oda`). Vowels: `xa` can; *can't* = the settled-to-passing scale on the vowel (knowing.md#settled-to-passing), in the order of `huvul` / `huvum` / `huvur`: `xu` can never / impossible (`-l` end); `xe` can't yet (the middle, the one to pick when unsure how lasting, knowing.md#when-unsure); `xo` can't just for now, usually can (`-r` end). Contrast: `zazozon vozuyexal.` (can sing) vs `zazozon vozuyel.` (sings); `zalazun vozuyexol.` (can't right now) vs `zalazun vozuyexel.` (can't yet) vs `zalazun vozuyexul.` (can never). *So can I*: resume the verb and keep `x` + vowel: `zazozon vowuroxal. zalazun vowuroxar.`; a plain resume drops the can. *Can be* a role: role compound on `/ɡ/` + `x` + vowel + ending (`zalazun gwuzaruyoxam.`), `/ɡ/` only; reach `u` this once, `o` as a practice; `veduyoxal` can teach (the act) vs `gwozeduyoxal` can be a teacher (the role). Not a sake word: sake root + `th` + vowel (`tha` met, `thu` unmet) vs verb or adjective root + `x` + vowel. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #ability | rows 0e20f3349a71 | prose c2868fe7af6e | confirmed by agent 2026-12-14, prose changed
+stamp: #ability | rows b526a7cb6023 | prose c2868fe7af6e | confirmed by agent 2026-12-15, prose unchanged
 rows: 5 (src/grammar/intention/ability.ts)
 form ability / role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 form ability | set parser.WORD_READING_CONSTRUCTIONS
@@ -201,11 +201,11 @@ Two more, with other people and another verb:
 **Compare with:** a [sake](sakes.md) word puts `th` and a vowel after a sake root: `tha` / `thu` is met / unmet (`thuwathum` *competence unmet*). `x` and a vowel after a verb or adjective root is *can* / *can't*.
 
 ### When there is no single verb (`oda`) {#ability-fallback}
-<!-- Agent summary: no single root to carry the can / can't (the activity takes more than one root, a bare can't, or the can covers the whole sentence) → special word `oda` (ABIL) + `x` + ability vowel + ending, as on a verb: on `/h/` when it is about the whole clause (`zazozon hodaxol.` = Azozon can't right now; a multi-root activity and a whole-sentence can't are the same construction, `hodaxol` over the clause: `zazozon hodaxol dodozel vowurol.` = Azozon can't walk the dog right now), or on `/w/` immediately before the adjective it grades (`zazozon dogozel wodaxam guzemel vayebel.` = sees a cat that can be sleepy; without it, `zazozon dogozel guzemel vayebel.` = sees a sleepy cat). Contrast: `zazozon vozuyexol.` names the activity (can't sing right now); `hodaxol` names none. Prefer the verb itself whenever one root is enough. -->
+<!-- Agent summary: no single root to carry the can / can't (the activity takes more than one root, a bare can't, or the can covers the whole sentence) → special word `oda` (ABIL) + `x` + ability vowel + ending, as on a verb: on `/h/` when it is about the whole clause (`zazozon hodaxol.` = Azozon can't right now; a multi-root activity and a whole-sentence can't are the same construction, `hodaxol` over the clause: `zazozon hodaxol dodozel vowurol.` = Azozon can't walk the dog right now), or on `/w/` immediately before the adjective it grades (`zazozon dogozel wodaxam guzemel vayebel.` = sees a cat that can be sleepy; without it, `zazozon dogozel guzemel vayebel.` = sees a sleepy cat); or on `/v/` in the verb's place, the same as `/h/` (`zazozon vodaxol.` = `zazozon hodaxol.`). Only these three letters take `oda`. Contrast: `zazozon vozuyexol.` names the activity (can't sing right now); `hodaxol` names none. Prefer the verb itself whenever one root is enough. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #ability-fallback | rows 2e3921a52dbc | prose 59d53ec5d4e6 | confirmed by agent 2026-12-14, prose unchanged
-rows: 3 (src/grammar/intention/ability.ts)
-form hodam / wodam = ABIL | set overlay.ability
+stamp: #ability-fallback | rows 0800f37d6cf1 | prose f89dbbe175e4 | confirmed by agent 2026-12-15, prose changed
+rows: 6 (src/grammar/intention/ability.ts)
+form hodam / wodam / vodam = ABIL | set overlay.ability
 row overlay.odam.h | word | allowed
   slot: h root odam {overlay.ability}
   reads: frame:ability | family ability | reach clause | key overlay:ability:h
@@ -216,12 +216,26 @@ row overlay.odam.w | word | allowed
   slot: w root odam {overlay.ability}
   reads: frame:ability | family ability | reach adjective | key overlay:ability:w
   accept: zazozon dogozel wodaxam guzemel vayebel.
+row overlay.odam.v | word | allowed
+  slot: v root odam {overlay.ability}
+  reads: frame:ability | family ability | reach clause | key overlay:ability:h
+  accept: zazozon vodaxol.
+row odaSlot | word | allowed | rejects odaSlot
+  slot: h|w|v
+  accept: zazozon hodaxol.
+  reject: zodaxol vowurol.
 row token.clauseAdverb | word | allowed
   slot: h
   reads: frame:ability | family ability | reach clause | key overlay:ability:h
   prefer: slot late
   also cites: can-and-cant.md#intention-adverbs, can-and-cant.md#intention-adverbs
   accept: zazozon hodaxol.
+row reserved.odaSlot | word | open | rejects odaSlot
+  slot: z|d|b|g|th|x|y
+  note: `oda` stands in for a verb that is missing, and a noun, a name, a quality or a stance that *can* has no reading yet.
+  advice: Use `hodaxal` over the whole clause, `vodaxal` in the verb's place, or `wodaxam` right before an adjective.
+  accept: zazozon hodaxol.
+  reject: zodaxol vowurol.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *[Part of the claim](clause.md#which-covers-which)*
@@ -260,6 +274,16 @@ Here is the `/w/` form. Like a [mood word on `/w/`](/already-still-yet#stage-of-
 > "Azozon sees a cat that can be sleepy."
 
 Without `wodaxam`, the same sentence, `zazozon dogozel guzemel vayebel.`, is *Azozon sees a sleepy cat*.
+
+On `/v/`, in the verb's place, `oda` says the same as on `/h/`:
+
+> `zazozon vodaxol.`
+>
+> z-Azozon | v-ABIL-unable-temporary
+>
+> "Azozon can't right now."
+
+The special word takes only these three letters, `/h/`, `/w/` and `/v/`.
 
 ### Intention adverbs {#intention-adverbs}
 <!-- Agent summary: intention adverb = an `/h/` word about the whole claim, as a stance is; an ordinary adverb tells how, when or where the action happens (`zazozon hadurom vowurol.` = Azozon walks hastily). `hodaxol` is an intention adverb: Azozon can't, no verb named. It may sit anywhere in the sentence: alone, its place changes nothing (`hodaxol zazozon.` = `zazozon hodaxol.`); next to another word about the whole claim, the earlier of the two covers the later. -->

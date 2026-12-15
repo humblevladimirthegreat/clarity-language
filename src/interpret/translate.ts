@@ -35,7 +35,7 @@ import { noteFrames, settleNoteSlots, takeNoteSlot } from "./translate-holder.js
 import { filledHeads, filledRules, viewClashes, viewWrap, type FillValues, type RuleFill } from "./translate-rows.js";
 import { motiveOf, motiveRow, sakeOf, sakeRow } from "./translate-sake.js";
 import { although, althoughAlone, expectationHolder } from "./translate-although.js";
-import { ABILITY_TITLE, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAct, unnamedAct } from "./translate-ability.js";
+import { ABILITY_TITLE, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAct, predicateAbility, unnamedAct } from "./translate-ability.js";
 import { detailKind, prefixHeads, thingKind } from "./translate-numeric.js";
 import {
   because,
@@ -393,8 +393,9 @@ export class Translator {
     const kinds = claim.predicate.map((p, i) => this.kind(p, claim.predicate.length > 1 ? `g${i + 1}` : "g", ctx));
     const all = [...claim.details, ...resumedDetails(this, claim, ctx.reading)];
     const details = all.length ? [`w(${all.map((d) => this.detail(d, ctx)).join(",")})`] : [];
-    // Row 61: a verbless ability claim is about an activity it does not name.
-    if (!claim.verb && ctx.wrap?.kind === "ability" && claim === ctx.reading.claim) return unnamedAct(ctx.id, [...roles, ...kinds.map((k) => `g(${k})`), ...details]);
+    // Row 61: a verbless ability claim is about an activity it does not name, unless the ability is its predicate's own
+    // (`zalazun gwuzaruyoxam.`): then *can* covers the classification, `able(V, isa(X, K))`.
+    if (!claim.verb && ctx.wrap?.kind === "ability" && claim === ctx.reading.claim && !predicateAbility(claim)) return unnamedAct(ctx.id, [...roles, ...kinds.map((k) => `g(${k})`), ...details]);
     if (!claim.verb && kinds.length === 1 && roles.length === 1 && claim.roles.z && !details.length) {
       return `isa(${this.term(claim.roles.z, "z", ctx)},${kinds[0]})`;
     }

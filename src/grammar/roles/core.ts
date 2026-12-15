@@ -12,14 +12,18 @@ export const grammar = {
       summary: "role compound",
       reader: "A role word `REACH-PART-verb` names one part of the verb's event: `agent` the one who does it, `patient` what it acts on or makes, `recipient` the one it is given or told to, or the other party of a relation; or a quality of that event: `manner` how, `state` what it left, `stance` the reason or feeling, `extent` how much, `move` the remark, `outcome` what followed. The reach word first says how far the label reaches: `episode` this time only, `role` as their practiced role, `pair` true in one relationship (with the `b-` party), `type` the kind of person they are, `situation` the label belongs to the circumstances, not the person (a `b-` word after it is that situation; no cause is claimed), `using` playing the role for a purpose, `toward-role` becoming one (not wanting to be), `except-episode` / `except-pair` that type except this time / with that party, `outside-role` as themselves, not in that role (never a refusal of the role). `z-episode-agent-teach` = someone who teaches (this time), `z-role-agent-teach` = a teacher, `g-role-agent-teach` = is a teacher, `h-role-agent-teach` = as a teacher (the role the act is done in), `d-episode-manner-walk` = a way of walking.",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
-      reads: { class: "label", classKey: "xFamily:role" },
+      // `-n` names no one: like `-l` and `-m` it is any such participant (`ywozebebun` calls the doctor).
+      reads: { class: "label", classKey: "xFamily:role", named: false },
       status: "allowed",
       cite: [
         { anchor: "roles.md#role-compounds", quote: "Ageben builds that name as one content word, a **role compound**, which you can use as a participant." },
         { anchor: "roles.md#role-compounds", quote: "Write a person or thing letter (`/z/`, `/d/` or `/b/`), then `w`, the reach vowel `u`, the part consonant `z`, the event root, and an ordinary [word ending](word-endings.md)." },
+        // The lexicon check refuses `zodozwuzeduyol` (UnknownWordError, no rejection id): no root holds a role compound.
+        { anchor: "roles.md#role-compounds", quote: "It is never one piece of another compound." },
+        { anchor: "roles.md#the-extra-b-party-b", quote: "With `-l`, `-m`, or `-n`, the word is *any* such participant: someone who does it, something it acts on or makes, someone told." },
       ],
-      accept: ["zwuzeduyol veruvol.", "zazozon dwuzeduyol vayebel.", "zwuzonumul vezuvel."],
-      reject: [],
+      accept: ["zwuzeduyol veruvol.", "zazozon dwuzeduyol vayebel.", "zwuzonumul vezuvel.", "zalazun dwozebebun vayebel."],
+      reject: ["zodozwuzeduyol vezuvel."],
     },
 
     // ---- the part consonant and the reach vowel (trace only: `role.part.${part}`, `role.scope.${reachVowel}`) ----
@@ -158,6 +162,29 @@ export const grammar = {
       accept: [],
       reject: ["zazozon vwuzeduyol.", "zazozon vowurol wwuzeduyol.", "zazozon vowurol thwuzeduyol.", "vwuzeduyol"],
     },
+    // `v` as a part consonant: the word grammar gives no word, and role-parts.md states why.
+    {
+      id: "roleCompoundEventPart",
+      shape: "word",
+      noWord: true,
+      wordShape: {
+        scope: "word",
+        positions: [
+          { name: "PoS", slot: { letters: ["z", "d", "b", "g", "h"] }, min: 1, max: 1 },
+          { name: "w", spell: ["w"], min: 1, max: 1 },
+          { name: "reach", spell: ["ao", "ae", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
+          { name: "part", spell: ["v"], min: 1, max: 1 },
+          { name: "ROOT", root: true, min: 1, max: 1 },
+          { repeat: { group: [{ name: "x", spell: ["x"], min: 1, max: 1 }, { name: "ROOT", root: true, min: 1, max: 1 }] }, min: 0 },
+          { name: "ending", spell: ["l", "m", "n", "r", "rl", "rm", "rn"], min: 1, max: 1 },
+          { name: "plural", spell: ["x"], min: 0, max: 1 },
+        ],
+      },
+      status: "allowed",
+      cite: { anchor: "role-parts.md#content-of-the-event", quote: "`v` has no compound, because the event noun is the stem (`dowurol`), and its pointer `dwuver` is *that event*." },
+      accept: ["zazozon dowurol vayebel."],
+      reject: ["zwavowurel vezuvel.", "zazozon dwuvowurol vayebel."],
+    },
     // The § Role compounds hand entry: a content-part compound on `/h/`. The code rejects a role compound on `/h/`
     // whose part consonant is no slot part (`SLOT_PARTS`, enforce-word.ts); no slot field names the part consonant.
     {
@@ -198,6 +225,20 @@ export const grammar = {
       site: "roles.md#role-compounds",
       accept: [],
       reject: ["zwazuduyethel vezuvel.", "zwuzuduyethel vezuvel."],
+    },
+    // The § Role compounds hand entry: a role word for a hooked part or a separate result. Their spellings parse as
+    // hook-prefix words (`doxezuvel` = `d-for-x-sleep`), so the reservation is of a reading, with no spelling.
+    {
+      id: "reserved.roleHookedPart",
+      shape: "word",
+      noSpelling: true,
+      noWord: true,
+      status: "closed",
+      decision: "design-decisions.md#hooked-parts-and-the-result",
+      note: "A role word for a hooked part (scene, instrument, goal, source, path, bearer) or a separate result: no part consonant names one",
+      advice: "Name a kind of place, tool or time with an ordinary compound with a head root (`daruyoxuwal`), and resume a named landmark or point back to it with its hook.",
+      accept: [],
+      reject: [],
     },
     // The § Role compounds hand entry: a special pronoun (root + `-n`) as the stem, the special pronouns
     // (`rolePronounRoots()`, resolve.ts) as literals. The slot holds on any x family; the site runs it on a role word only.
@@ -296,7 +337,6 @@ export const grammar = {
     pending: [
       { anchor: "roles.md#one-time-or-a-practice", quote: "A role compound always has one of these vowels, at the front, right after `w`.", why: "the reach is required by the role word's shape in the word grammar (a bare `zwzeduyol` fails to parse); design-decisions.md#role-reach-at-the-front; no field states it" },
       { anchor: "roles.md#one-time-or-a-practice", quote: "There's no role word without it, so naming someone from one act and calling them a teacher are each a choice you make.", why: "the reach is required by the role word's shape in the word grammar (a bare `zwzeduyol` fails to parse); design-decisions.md#role-reach-at-the-front; no field states it" },
-      { anchor: "roles.md#role-compounds", quote: "It is never one piece of another compound.", why: "the engine reads an inner `w` + vowel + part as part of the stem (`zodozwuzeduyol vezuvel.` is accepted); the hand entry is open" },
     ],
   },
 } satisfies GrammarFile;

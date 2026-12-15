@@ -261,16 +261,16 @@ Source: [roles.md](/roles), [compounds.md](/compounds)
 - **open:** A role compound names a participant or a quality of an event, and these slots take none. Put a role compound on `/z/`, `/d/`, `/b/` or `/ɡ/`, or use the verb itself on `/v/`. Spellings: `zazozon vwuzeduyol.`, `zazozon vowurol wwuzeduyol.`, `zazozon vowurol thwuzeduyol.`, `vwuzeduyol`; parser: `roleCompoundSlot`. Row `reserved.roleCompoundSlot`.
 - **open:** The manner of an event as an adverb is the ordinary `/h/` word, and a person-as-adverb on `/h/` is acting as, which needs a slot part. Use the ordinary `/h/` word (`howurol`). Spellings: `zazozon vowurol hwuhowurol.`, `hwuhowurol`; parser: `roleCompoundSlot`. Row `reserved.contentPartCompound`.
 - **closed ([role reach at the front](design-decisions.md#role-reach-at-the-front)):** Write the reach once, right after `w` (`zwuzeduyol`). Spellings: `zwazuduyethel vezuvel.`, `zwuzuduyethel vezuvel.`; parser: no word. Row `reserved.roleReachAfterStem`.
+- **closed ([hooked parts and the result](design-decisions.md#hooked-parts-and-the-result)):** A role word for a hooked part (scene, instrument, goal, source, path, bearer) or a separate result: no part consonant names one. Name a kind of place, tool or time with an ordinary compound with a head root (`daruyoxuwal`), and resume a named landmark or point back to it with its hook. No spelling: the rule rejects a shape. Row `reserved.roleHookedPart`.
 - **open:** It is neither an event nor a label. Use the root on `-l` as the stem (`zwuzuwel`). Spellings: `zwuzuwen vezuvel.`, `zwuzuwen`; parser: `roleCompoundStem`. Row `roleCompoundStem`.
 <!-- /generated -->
 
 <!-- generated:unassigned-rows intention -->
 - **open:** *Can* belongs to an act or a quality, and a noun, a name, a pronoun, an adverb, a degree, a stance, a topic or a call is none of those. Put *can* in the verb or adjective (`vozuyexal`), or use `hodaxal` on `/h/` or `wodaxam` on `/w/` when no single root names it. Spellings: `zodozexal vowurol.`, `zazozon wowuroxal guzemel vayebel.`, `zazozon dodozexal vayebel.`, `zazozon bodozexal vahuyal.`, `zuwexen vowurol.`, `zazozon howuroxal.`, `zazozon vowurol thowuroxal.`, `xowuroxal zazozon vowurol.`, `yowuroxal zazozon vowurol.`; parser: `abilitySlot`. Row `reserved.abilitySlot`.
+- **open:** `oda` stands in for a verb that is missing, and a noun, a name, a quality or a stance that *can* has no reading yet. Use `hodaxal` over the whole clause, `vodaxal` in the verb's place, or `wodaxam` right before an adjective. Spellings: `zodaxol vowurol.`, `zazozon dodaxol vayebel.`, `zazozon bodaxol vahuyal.`, `zazozon godaxal.`, `zazozon thodaxol vowurol.`, `xodaxal zazozon vowurol.`, `yodaxal zazozon vowurol.`, `odaxon.`; parser: `odaSlot`. Row `reserved.odaSlot`.
 <!-- /generated -->
 
-- **closed:** **`v`** in a role compound (`zwavowurel`). The event noun is the stem itself (`dowurol`). Parser: no word.
-- **closed ([hooked parts](design-decisions.md#hooked-parts-and-the-result)):** a role word for a hooked part (scene, instrument, goal, source, path, bearer) or a separate result. No part consonant names one. Parser: no word.
-- **open:** a role compound as a piece of an ordinary compound, or two part consonants in a word. Not guessable: an inner `w` + vowel + part reads as part of the stem. *Noun + agent* is the role compound's own stem (`zwuzodozexowurol`).
+- **open:** two part consonants in a word (`zwuzwudeduyol`). Not guessable. *Noun + agent* is the role compound's own stem (`zwuzodozexowurol`). Parser: no word.
 
 ## Role pointers
 
@@ -289,8 +289,6 @@ Source: [pronouns.md](/pronouns#role-pointers)
 - **open:** A share is a part of an event, so it cannot be the very event it describes. Use pointer vowel `e`, `a` or `u` (`zwuzem`). Spellings: `zazozon dalazun vabuvul. zahelan dwuzom vayebel.`; parser: `pointerShareSelf`. Row `reserved.pointerShareSelf`.
 - **open:** A share is a part, not a set. For the group, use **-r** (`zwuzerx`). Spellings: `zazozon dalazun vabuvul. zahelan dwuzemx vayebel.`; parser: `pointerSharePlural`. Row `reserved.pointerSharePlural`.
 <!-- /generated -->
-
-- **closed:** `dwugar`, `dwuwar`. No clause names a resulting state or an amount for *the other* to differ from. Parser: `pointerOtherState`, `pointerOtherExtent`.
 
 ## Tag pronouns
 
@@ -322,7 +320,7 @@ Source: [pronouns.md](/tag-pronouns#naming-with-a-tag)
 Source: [roles.md](/role-parts#content-of-the-event)
 
 <!-- generated:unassigned-rows roles -->
-- **open:** Role letter + `w` + reach + (a consonant that is not a part + one or two vowels, or a part consonant + two vowels) + ending has no reading. Use a part consonant: `z` `d` `b` `h` `g` `th` `w` `y` `x` `v`. Spellings: `zweyual vowurol.`, `zazozon veruvol hweral.`; parser: no word. Row `reserved.roleNonPart`.
+- **closed ([kind indefinites](design-decisions.md#kind-indefinites)):** Use a part consonant: `z` `d` `b` `h` `g` `th` `w` `y` `x` `v`. Spellings: `zweyual vowurol.`, `zazozon veruvol hweral.`; parser: no word. Row `reserved.roleNonPart`.
 <!-- /generated -->
 
 ## Say words

@@ -248,6 +248,18 @@ describe("sameReadings: a role compound's reach", () => {
   });
 });
 
+describe("sameReadings: can on one adjective", () => {
+  const tables = loadDefaultTables();
+  const verdict = (a: string, b: string): string => sameReadings(a, b, tables).verdict;
+
+  it("matches *can* built into an adjective or role word against oda on /w/ before the plain word, by its vowel (can-and-cant.md#ability-fallback)", () => {
+    assert.equal(verdict("zalazun gwuzaruyoxam.", "zalazun wodaxam gwuzaruyom."), "same");
+    assert.equal(verdict("zazozon dogozel guzemexam vayebel.", "zazozon dogozel wodaxam guzemem vayebel."), "same");
+    assert.equal(verdict("zalazun gwuzaruyoxam.", "zalazun gwuzaruyoxom."), "different");
+    assert.equal(verdict("zazozon dogozel guzemexam vayebel.", "zazozon dogozel gozuyexam vayebel."), "different");
+  });
+});
+
 describe("sameReadings: a whole-clause frame over a term's denial", () => {
   const tables = houseTables();
   const verdict = (a: string, b: string): string => sameReadings(a, b, tables).verdict;

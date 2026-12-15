@@ -142,9 +142,13 @@ export type Ctx = {
   anchors: Anchor[];
   /** The clauses the walk is inside, innermost last. */
   clauses: OpenClause[];
-  /** Completed turns, in order; a `y` pointer reads these (role-parts.md#content-of-the-event). */
+  /**
+   * Completed turns, in order; a `y` pointer reads these (role-parts.md#content-of-the-event). Every sentence is a turn,
+   * a statement with no act word too; its head is the word that stands for it: the act word for the first sentence
+   * after one, else the sentence's predicate, never a participant of it.
+   */
   turns: { head: LexWord }[];
-  /** The utterance the walk is in, until it closes. */
+  /** The turn the walk is in: an utterance's left edge until its first sentence opens, then each sentence until it closes. */
   currentTurn?: { head?: LexWord | undefined } | undefined;
   /** The next clause opened with *therefore* / *it follows that*; its event is the previous event's outcome. */
   pendingConsequence: boolean;
@@ -1111,6 +1115,11 @@ export function resolveVisitor(ctx: Ctx): Visitor {
       if (node.kind === "clause") noteHookLandmarks(ctx, node.clause.units);
       if (node.kind === "island") noteHookLandmarks(ctx, node.island.units);
       if (node.kind === "vp") for (const units of vpUnitLists(node.coord)) noteHookLandmarks(ctx, units);
+      if (node.kind === "body") {
+        // Each sentence is a turn (role-parts.md#content-of-the-event); a statement stands as its predicate.
+        ctx.currentTurn ??= {};
+        ctx.currentTurn.head ??= anchorOf(node.body.clause)?.predicate;
+      }
       if (node.kind === "clause") noteRangeBlanks(ctx, node.clause.units);
       if (node.kind === "island") noteRangeBlanks(ctx, node.island.units);
       if (node.kind === "vp") for (const units of vpUnitLists(node.coord)) noteRangeBlanks(ctx, units);
@@ -1140,7 +1149,11 @@ export function resolveVisitor(ctx: Ctx): Visitor {
     },
     exit(node) {
       if (node.kind === "clause") ctx.clauses.pop();
-      if (node.kind === "body") closeSentence(ctx);
+      if (node.kind === "body") {
+        closeSentence(ctx);
+        if (ctx.currentTurn?.head) ctx.turns.push({ head: ctx.currentTurn.head });
+        ctx.currentTurn = undefined;
+      }
       if (node.kind === "shared" && node.join) {
         ctx.shared.push({ join: node.join, role: classifySharedRole(node.join, node.item), shared: node.item });
       }

@@ -223,6 +223,17 @@ describe("resolve — content-rule pointers (role-parts.md#content-of-the-event)
     assert.deepEqual(pointers("yal zazozon vowurol. yal dwuyer vayebel."), ["dwuyer→yal"]);
   });
 
+  it("y: every sentence is a turn, a statement with no act word too, standing as its predicate", () => {
+    assert.deepEqual(pointers("zazozon vowurol. zahelan dwuyer vayebel."), ["dwuyer→vowurol"]);
+    assert.deepEqual(pointers("yal zazozon vowurol. zahelan dwuyer vayebel."), ["dwuyer→yal"]);
+    assert.deepEqual(pointers("zazozon vowurol. zahelan dwuyur vayebel."), ["dwuyur→vowurol"]);
+    assert.deepEqual(pointers("zazozon vowurol. zahelan dwuyor vayebel."), ["dwuyor→vayebel"]);
+  });
+
+  it("y: the turn before the latest needs two earlier turns", () => {
+    assert.throws(() => parseText("yol zazozon vowurol. zahelan dwuyar vayebel."), /dwuyar: a role pointer needs an earlier predicate/);
+  });
+
   it("th: a named stance, else the event's own reason", () => {
     assert.deepEqual(pointers("zazozon vowurol thahum blarl zalazun veruvol. dwuther vayebel."), ["dwuther→thahum"]);
     assert.deepEqual(pointers("zazozon vowurol. dwuther vayebel."), ["dwuther→vowurol"]);
