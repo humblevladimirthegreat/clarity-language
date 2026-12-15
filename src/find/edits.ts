@@ -16,6 +16,7 @@ import { fieldValues, type FoundWord } from "./query.js";
 import {
   MAP_FIELDS,
   mapSlot,
+  patchWordsFromEnd,
   posPrefix,
   replacePositionCore,
   spliceWord,
@@ -168,25 +169,20 @@ function wordChanges(example: Example, hitIndexes: number[], spec: EditSpec, map
  * replaced with nothing (`--replace ''`) goes with one separator, as `--delete` removes it.
  */
 function applyWordChanges(example: Example, planned: WordReplacement[], reviews: Review[]): ExampleRewrite {
-  let nextSource = example.source;
-  const replacements: WordReplacement[] = [];
   const emptied = new Set(planned.filter((change) => change.to === "").map((change) => change.position));
   if (emptied.size > 0 && emptied.size === splitSpan(example.source).chunks.length) {
     reviews.push({ raw: example.source.trim(), message: "the edits delete every word; span not edited" });
     return { nextSource: example.source, replacements: [], reviews };
   }
-  for (const change of [...planned].sort((a, b) => b.position - a.position)) {
-    const patched =
-      (change.to === "" ? removeWord(nextSource, change.position, change.from) : undefined) ??
-      replacePositionCore(nextSource, change.position, change.from, change.to);
-    if (patched === null) {
-      reviews.push({ raw: change.from, message: "span text does not hold the parsed word" });
-      continue;
-    }
-    nextSource = patched;
-    replacements.push(change);
-  }
-  return { nextSource, replacements: replacements.sort((a, b) => a.position - b.position), reviews };
+  const patched = patchWordsFromEnd(
+    example.source,
+    planned,
+    reviews,
+    (text, change) =>
+      (change.to === "" ? removeWord(text, change.position, change.from) : undefined) ??
+      replacePositionCore(text, change.position, change.from, change.to),
+  );
+  return { ...patched, reviews };
 }
 
 type Chunk = { prefix: string; core: string; suffix: string };
