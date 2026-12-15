@@ -23,8 +23,8 @@ function orders(scope: ClauseScope): string[] {
 }
 
 describe("scope tables (interpreter.md#pair-table)", () => {
-  it("has one row per pair: 137 table rows, the binder, intention and force same-family statements, and 18 call rows", () => {
-    assert.equal(PAIR_ROWS.length, 158);
+  it("has one row per pair: 137 table rows, the binder, intention, force and say same-family statements, and 18 call rows", () => {
+    assert.equal(PAIR_ROWS.length, 159);
     const keys = new Set(PAIR_ROWS.map((row) => [...row.pair].sort().join("|")));
     assert.equal(keys.size, PAIR_ROWS.length);
   });
@@ -268,6 +268,13 @@ describe("scope order (clause.md#which-covers-which)", () => {
     assert.deepEqual(orders(scope!), ["force>stance want-and-decide.md#whose-intention"]);
     assert.equal(pairRow("call", "holder")?.kind, "commutes");
     assert.equal(pairRow("call", "call")?.kind, "commutes");
+  });
+
+  it("two say words commute: each is a say on the one act (permission-consent.md#say-reach)", () => {
+    const [scope] = scopeOf("z-Azozon | v-walk | h-role-event-ALLOW-said | h-episode-event-FORBID-said");
+    assert.deepEqual(scope!.frames.map((f) => f.family), ["say", "say"]);
+    assert.deepEqual(orders(scope!), []);
+    assert.equal(pairRow("say", "say")?.kind, "commutes");
   });
 
   it("a greeting has a greeting frame; a one-name answer after `yal` has none (word-endings.md#greeting)", () => {
