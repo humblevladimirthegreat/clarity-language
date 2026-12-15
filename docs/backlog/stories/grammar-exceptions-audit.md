@@ -7,6 +7,7 @@
   "related": [
     "prose-in-step-summary-verdicts"
   ],
+  "effort": "xhigh",
   "size": 2,
   "defer_until": null,
   "areas": [
@@ -15,6 +16,8 @@
   ]
 }
 ---
+**Why `xhigh`:** each exception is held by a new row field or marked noise, and a wrong noise verdict or a field that misstates a rule passes every check unseen.
+
 **Design authority:** the grammar pages under `docs/grammar/`, each exception's owning section; how a row holds a rule is `docs/meta/grammar-tables.md`'s.
 
 ## Problem

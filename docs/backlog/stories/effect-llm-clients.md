@@ -5,6 +5,7 @@
     "effect-foundation"
   ],
   "related": [],
+  "effort": "high",
   "size": 2,
   "defer_until": null,
   "areas": [

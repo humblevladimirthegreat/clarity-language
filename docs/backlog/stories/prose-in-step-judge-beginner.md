@@ -5,11 +5,14 @@
     "prose-in-step-summary-verdicts"
   ],
   "related": [],
+  "effort": "xhigh",
   "size": 3,
   "defer_until": null
 }
 ---
 The Beginner summaries judged, as designed in `prose-in-step.md#summary-verdicts` under *Judging*: every sentence of every agent summary on a Beginner stage page (`docs/grammar/beginner/`, 161 summaries on 2026-12-12) gets a verdict, and each page joins the judged list of the grammar file that judges its prose.
+
+**Why `xhigh`:** a difference settled on its row changes the row, the page and the engine in one commit, and a wrong noise verdict passes every check unseen.
 
 Work a page at a time in reading order (`docs/grammar/.vitepress/lib/reading-order.json`), reading each section's row block before its summary. Judge against the rows and the engine: check every witness a new cite needs in one batched `node scripts/parse.mjs --check-lexicon` call per cluster. A sentence the engine disagrees with is settled on its row when a rule of settling a difference (`grammar-tables.md#settling`) covers it, with the row, the page and the engine changing in one commit per [changing a family with rows](../../meta/grammar-tables.md#changing); otherwise it is `pending` with what differs.
 

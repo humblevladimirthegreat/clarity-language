@@ -5,6 +5,7 @@
     "trait-tables-word-kinds"
   ],
   "related": [],
+  "effort": "high",
   "size": 2,
   "defer_until": null,
   "cloud": true

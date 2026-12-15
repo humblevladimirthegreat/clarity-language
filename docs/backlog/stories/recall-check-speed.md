@@ -3,6 +3,7 @@
   "epic": "recall-check-in-runs.md",
   "after": [],
   "related": [],
+  "effort": "high",
   "size": 2,
   "defer_until": null,
   "areas": [

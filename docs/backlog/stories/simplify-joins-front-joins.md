@@ -8,6 +8,7 @@
     "simplify-joins-one-join",
     "simplify-joins-endings-arity"
   ],
+  "effort": "xhigh",
   "size": 6,
   "defer_until": null,
   "areas": [
@@ -17,6 +18,8 @@
 }
 ---
 Front joins, as designed in `simplify-joins.md#front-joins`: a join with two or more items goes before them (`zal zazozon zalazun`), with nesting mirrored so groups sit on the right; a standalone join takes `-l-` after its role letter (`dlal` *nothing*); a single-item reading is no longer a join but a modifier word before its head (`/ɡ/` on a noun, `/w/` on an adjective or stance word, `/h/` pinned before a verb), which before a fence takes the whole list (`gul zal zodozel zogozel` *not both*); shared words go before the join as plain `/ɡ/` words, replacing the swap's temporary `gl-` spelling after the join. Per the epic's decisions 5 to 10: a word that attaches leftward after the last item belongs to that item; clause joins stay between their clauses, and their standalone forms take `-l-` too (`xlal.`); a `/ɡ/` join word before another `/ɡ/` word opens a list, otherwise it is the operator; `ua`, `ar`, `er`, `ur` as operators read *every*, *some*, *any*, *another* (`gual zodozel` = every dog). The right-close fence, single-item joins and standalone joins without `-l-` are rejected. Runs right after `simplify-joins-adjective-swap`, with no release between them. Not ready until the user settles the epic's decisions 11 to 20 (restrictors, superlatives, stacked operators, a standalone join with a kind, *everything but X*, `bl-` partner lists, fill-ask blanks, stance joins, shared words that are not `/ɡ/`, the gloss of `-l-`).
+
+**Why `xhigh`:** front joins are a grammar row change with its parser, pages, `unassigned-reserved.md` and `design-decisions.md` edits.
 
 First units, before any grammar edit: the hook audit of decision 5 (a hook with no left-side form goes to the user) and the `find.mjs` count of decision 8 (an `/h/`, `/th/` or `/w/` standalone join with no doc example is dropped).
 
