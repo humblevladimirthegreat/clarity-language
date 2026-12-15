@@ -8,13 +8,13 @@
  * `null`: a lone story, and a story not ready yet. A story's status, priority and `skipRetro` and an epic's priority
  * are in the store; a missing story folder reads as holding no story.
  */
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { basename, dirname, join, relative } from "node:path";
+import { existsSync, readFileSync, rmSync } from "node:fs";
+import { join, relative } from "node:path";
 import type { z } from "zod";
 import type { Checkout } from "./checkouts.ts";
 import { git, type GitRun } from "./git-run.ts";
 
-import { AGENT_DECISIONS_FILE, type EpicFile, epicFile, findEpic, REJECTED_DIR, storyFile, type StoryId } from "./plan-paths.ts";
+import { type EpicFile, epicFile, findEpic, REJECTED_DIR, storyFile, type StoryId } from "./plan-paths.ts";
 import { awaitingReview, type Standing } from "./backlog-standing.ts";
 import { joinBacklog, LEGACY_KEYS, loadFiles, readEpicFile, validateFiles } from "./backlog-files.ts";
 import { EPIC_REFINING, type EpicStatus } from "./epic-status.ts";
@@ -250,96 +250,15 @@ function epicInfo(root: Checkout, epic: string): EpicInfo {
   return { ...readEpicFile(root, name), priority: record?.priority?.value ?? null, created: record?.created ?? null };
 }
 
-const AGENT_DECISIONS_HEADER = [
-  "# Agent decisions to review",
-  "",
-  "Each finished epic's *Decided by agent* entries, and each lone story's plan's, moved here when the epic was deleted or the plan removed, so a review never holds up a **Depends on:** line ([agent decisions](../meta/procedures/backlog.md#agent-decisions)). Review a section, then delete it; revert a decision by its commit.",
-  "",
-].join("\n");
-
 /**
- * Appends `entries` (*Decided by agent* text) to the audit log (`AGENT_DECISIONS_FILE`) under a heading naming `from`
- * and `date`, creating the log when it is missing; returns the log's path from `root`. `source` is the repo path of the
- * file the entries came from, so each link in them still resolves in the log (`movedLinks`).
+ * Closes epic `epic` (`backlog.md#finished-epics`): deletes its file. Returns the changed paths from `root`: none when
+ * the epic has no file.
  */
-export function logAgentDecisions(root: Checkout, from: string, date: string, entries: string, source: string): string {
-  const path = join(root, AGENT_DECISIONS_FILE);
-  mkdirSync(dirname(path), { recursive: true });
-  const text = existsSync(path) ? readFileSync(path, "utf8") : AGENT_DECISIONS_HEADER;
-  writeFileSync(path, `${text.trimEnd()}\n\n## ${from}, ${date}\n\n${movedLinks(entries.trim(), source, AGENT_DECISIONS_FILE)}\n`);
-  return AGENT_DECISIONS_FILE;
-}
-
-/**
- * Markdown `text` moved from repo file `from` to repo file `to`, with each link that the move would break kept working:
- * an in-page link `[label](#id)` becomes the label and a cite of `from`'s section, `` label (`from.md#id`) ``, since a
- * backlog or plan file is cited by name, never linked (AGENTS.md); a relative link is rebased from `from`'s folder to
- * `to`'s. A link with a scheme or a site path (`/clause`) stays as it is.
- */
-export function movedLinks(text: string, from: string, to: string): string {
-  return text.replace(/\[([^\]]*)\]\(([^)\s]+)\)/g, (whole, label: string, target: string) => {
-    if (target.startsWith("#")) return `${label} (\`${basename(from)}${target}\`)`;
-    if (target.startsWith("/") || /^[a-z][a-z0-9+.-]*:/i.test(target)) return whole;
-    const at = target.indexOf("#");
-    const [path, hash] = at < 0 ? [target, ""] : [target.slice(0, at), target.slice(at)];
-    const rebased = relative(dirname(to), join(dirname(from), path)).replace(/\\/g, "/");
-    return `[${label}](${rebased}${hash})`;
-  });
-}
-
-/** The headings of the audit log's sections, each one source still to review; empty when there is no log. */
-export function agentDecisionSections(root: Checkout): string[] {
-  const path = join(root, AGENT_DECISIONS_FILE);
-  if (!existsSync(path)) return [];
-  return readFileSync(path, "utf8").split("\n").filter((l) => l.startsWith("## ")).map((l) => l.slice(3).trim());
-}
-
-/**
- * Closes epic `epic` (`backlog.md#finished-epics`): moves the *Decided by agent* part of its **Status:** paragraph,
- * if it has one, to the audit log (`logAgentDecisions`), then deletes its file. Returns the changed paths from `root`
- * and whether entries moved; nothing when the epic has no file.
- */
-export function closeFinishedEpic(root: Checkout, epic: string, date: string): { files: string[]; moved: boolean } {
+export function closeFinishedEpic(root: Checkout, epic: string): { files: string[] } {
   const file = findEpic(root, epicFile(epic));
-  if (file === null) return { files: [], moved: false };
-  const entries = decidedByAgentText(readFileSync(file, "utf8"));
-  const source = relative(root, file).replace(/\\/g, "/");
-  const files = entries === null ? [] : [logAgentDecisions(root, `epic \`${basename(file)}\``, date, entries, source)];
+  if (file === null) return { files: [] };
   rmSync(file);
-  return { files: [...files, relative(root, file).replace(/\\/g, "/")], moved: entries !== null };
-}
-
-/** The **Status:** paragraph of an epic's text: its line and the lines after it up to a blank line; empty when it has none. */
-function statusParagraph(text: string): string {
-  const lines = text.replace(/\r\n/g, "\n").split("\n");
-  const at = lines.findIndex((l) => l.startsWith("**Status:**"));
-  if (at < 0) return "";
-  const end = lines.findIndex((l, i) => i > at && l.trim() === "");
-  return lines.slice(at, end < 0 ? undefined : end).join("\n");
-}
-
-/**
- * The *Decided by agent* entries on the **Status:** line of a plan's or an epic's text, as they stand after the marker
- * and its `(file)`, up to the paragraph's next `**Field:**` line (docs/meta/procedures/conducting.md#consolidate); null
- * when it holds none.
- */
-export function decidedByAgent(text: string): string | null {
-  const own = decidedByAgentText(text);
-  if (own === null) return null;
-  const entries = own.replace(/^\*?Decided by agent\*?(\s*\([^)\n]*\))?\s*:?\s*/i, "").trim();
-  return entries || null;
-}
-
-/**
- * The **Status:** paragraph's text from its first *Decided by agent* marker on, marker and `(file)` kept, up to the
- * paragraph's next `**Field:**` line; null when it holds none.
- */
-function decidedByAgentText(text: string): string | null {
-  const [status = "", ...rest] = statusParagraph(text).split("\n");
-  const field = rest.findIndex((l) => l.startsWith("**"));
-  const own = [status, ...(field < 0 ? rest : rest.slice(0, field))].join("\n");
-  const at = own.search(/\*?Decided by agent\*?/i);
-  return at < 0 ? null : own.slice(at).trim();
+  return { files: [relative(root, file).replace(/\\/g, "/")] };
 }
 
 // ---------------------------------------------------------------------------

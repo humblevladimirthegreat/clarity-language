@@ -5,13 +5,13 @@ import { describe, it } from "node:test";
 
 import { QueueRun } from "../run-queue.ts";
 import { replayAsync } from "./git-replay.ts";
-import { ENTRY, REMOVED, SCENES } from "./git-scenes/run-queue-leftover.ts";
-import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_DIR, PLANS_ACTIVE_DIR, planFile, RUN_STATE_DIR, runStateDir, storyId } from "./plan-paths.ts";
+import { REMOVED, SCENES } from "./git-scenes/run-queue-leftover.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, PLANS_ACTIVE_DIR, planFile, RUN_STATE_DIR, runStateDir, storyId } from "./plan-paths.ts";
 import { handoffWith, putStory, storyOf, world, type World } from "./run-queue-world.ts";
 
 const LOG = "run-queue: alpha phase 2 was the last, but the plan was left in the tree; the runner removed it";
 const EPIC = `${EPICS_DIR}/alpha-epic.md`;
-/** The paths the removal commit takes besides the epic or the audit log: the handoff and its run-state folder. */
+/** The paths the removal commit takes besides the epic: the handoff and its run-state folder. */
 const LEFT = [`${PLANS_ACTIVE_DIR}/alpha.md`, `${RUN_STATE_DIR}/alpha`];
 
 /**
@@ -46,24 +46,17 @@ describe("run-queue: a handoff its last phase left in the tree", () => {
     assert.ok(merged(r.w));
   });
 
-  it("moves the handoff's Decided by agent entries to its epic's Status line, in the same commit", async () => {
+  it("copies a handoff's Decided by agent prose nowhere: its epic gets the landed clause alone", async () => {
     const { result: r } = await replayAsync(SCENES, "decided");
-    assert.deepEqual(r.committed, { [EPIC]: `# Epic\n\n**Status:** READY, 2026-12-01. Plan \`alpha.md\` landed 2026-12-05.\n${ENTRY}\n**Priority:** 1\n\n## Problem\n` });
+    assert.deepEqual(r.paths, [...LEFT, EPIC]);
+    assert.deepEqual(r.committed, { [EPIC]: "# Epic\n\n**Status:** READY, 2026-12-01. Plan `alpha.md` landed 2026-12-05.\n**Priority:** 1\n\n## Problem\n" });
   });
 
-  it("keeps an in-page link of a moved Decided by agent entry pointing into the plan, not the epic", async () => {
-    const { result: r } = await replayAsync(SCENES, "linked");
-    assert.deepEqual(r.committed, { [EPIC]: "# Epic\n\n**Status:** READY, 2026-12-01. Plan `alpha.md` landed 2026-12-05.\n*Decided by agent* (`alpha.md`): 2026-12-02, a choice, see the map (`alpha.md#work-map`) (high, not flagged, `abc123`).\n\n## Problem\n" });
-  });
-
-  it("moves a lone story's handoff's Decided by agent entries to the audit log, in the removal commit, with no stop", async () => {
+  it("removes a lone story's handoff that holds Decided by agent prose alone in the removal commit, writing no log, with no stop", async () => {
     const { result: r } = await replayAsync(SCENES, "lone");
     assert.deepEqual(r.codes, [0]);
     assert.equal(r.w.story("alpha").stop, undefined);
-    assert.deepEqual(r.paths, [...LEFT, AGENT_DECISIONS_FILE]);
-    const log = r.committed[AGENT_DECISIONS_FILE]!;
-    assert.ok(log.includes("## plan `alpha.md` (alpha is a lone story), "), log);
-    assert.ok(log.includes(`${ENTRY}`), log);
+    assert.deepEqual(r.paths, LEFT);
     assert.equal(r.w.story("alpha").status, "done");
   });
 

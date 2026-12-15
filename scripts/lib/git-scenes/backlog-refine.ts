@@ -16,7 +16,8 @@ import { seedPriority, seedRoot } from "../backlog-store-seed.ts";
 import { mainCheckout, type MainCheckout } from "../checkouts.ts";
 import { defineScenes, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
-import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_DIR, IDEAS_DIR, phaseName, REJECTED_DIR, STORIES_DIR, storyId } from "../plan-paths.ts";
+import { AGENT_DECISIONS_HEADER } from "../agent-decisions.ts";
+import { AGENT_DECISIONS_LEDGER, DONE_STORIES_DIR, EPICS_DIR, IDEAS_DIR, phaseName, REJECTED_DIR, STORIES_DIR, storyId } from "../plan-paths.ts";
 
 type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 
@@ -45,7 +46,10 @@ type Fixture = {
   put: (s: Story, state?: StoryState) => void;
   /** Seeds each epic's priority in the store. */
   priorities: (of: Record<string, number | null>) => void;
-  /** The report's lines, on 2026-12-05, with no ledger and the run lines of `RUNS`; its `git log`s through the scene's `gitRaw`. */
+  /**
+   * The report's lines, on 2026-12-05, with no optimization ledger, the agent decisions ledger as written (one with no
+   * line unless a case writes it) and the run lines of `RUNS`; its `git log`s through the scene's `gitRaw`.
+   */
   report: () => string[];
 };
 
@@ -61,6 +65,7 @@ function withFixture<T>(root: string, run: GitRun, build: (f: Fixture) => T): T 
     writeFileSync(join(root, rel), text);
   };
   seed();
+  write(AGENT_DECISIONS_LEDGER, `${AGENT_DECISIONS_HEADER.join("\n")}\n`);
   try {
     return build({
       root: at,
@@ -189,17 +194,29 @@ export const SCENES = defineScenes("backlog-refine", {
         return f.report();
       }),
   },
-  /** Epic `fin.md` landed, `kept.md` has a Decided by agent entry, `open.md` has an open story; then the audit log gets a section. */
+  /**
+   * Epics `fin.md` and `kept.md` finished, `open.md` with an open story, and an agent decisions ledger with no line; then
+   * one with an unreviewed line, one reviewed by the user and one by an agent; then none, which the report refuses.
+   */
   finished: noCommit((f) => {
     f.write(inEpics("fin.md"), "# fin\n\n**Status:** READY, 2026-12-01. Plan `fin.md` landed 2026-12-02.\n");
-    f.write(inEpics("kept.md"), "# kept\n\n**Status:** READY, 2026-12-01. *Decided by agent* (`kept.md`): 2026-12-02, a choice (high, not flagged, `abc123`).\n");
+    f.write(inEpics("kept.md"), "# kept\n\n**Status:** READY, 2026-12-01.\n");
     f.write(inEpics("open.md"), READY_EPIC("open"));
     f.write(inEpics("empty.md"), READY_EPIC("empty"));
     f.priorities({ "fin.md": 1, "kept.md": 2, "open.md": 3, "empty.md": 4 });
     for (const s of [story("a", { epic: "fin.md", status: "done" }), story("b", { epic: "kept.md", status: "done" }), story("c", { epic: "open.md", status: "done" }), story("d", { epic: "open.md" })]) f.put(s);
     const before = f.report();
-    f.write(AGENT_DECISIONS_FILE, "# Agent decisions to review\n\nIntro.\n\n## epic `old.md`, 2026-12-01\n\n*Decided by agent* (`old.md`): a choice.\n");
-    return { before, after: f.report() };
+    const line = (id: string, topic: string, reviewed: string, verdict: string): string => [id, "2026-12-01", "b", "kept.md", "review-later", topic, "A choice.", "high", "-", "abc1234", reviewed, verdict, "-"].join("\t");
+    f.write(AGENT_DECISIONS_LEDGER, [...AGENT_DECISIONS_HEADER, line("b-1", "open one", "-", "-"), line("b-2", "user's", "2026-12-03 user", "ok"), line("b-3", "agent's", "2026-12-04 agent", "revert"), ""].join("\n"));
+    const after = f.report();
+    rmSync(join(f.root, AGENT_DECISIONS_LEDGER));
+    let missing = "";
+    try {
+      f.report();
+    } catch (e) { // fallback: the error is what the scene reports
+      missing = (e as Error).message;
+    }
+    return { before, after, missing };
   }),
   /** An `after` cycle of `a` and `b`, `c` after `a`, and `g` in epic `f.md`, which depends on rejected `x.md`. */
   blocked: noCommit((f) => {

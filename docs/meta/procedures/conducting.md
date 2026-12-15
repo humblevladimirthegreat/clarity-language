@@ -158,7 +158,7 @@ A **leaf** goes to a subagent so that its files stay out of the owner's context;
 | Class | Who settles it | Record |
 |-------|----------------|--------|
 | **Autonomous** | the phase owner | the cluster's commit, the handoff's **Decisions settled** with its reason, and the grammar page or `design-decisions.md` entry |
-| **Review later** | the phase owner; the user looks it over afterwards | its own commit and a *Decided by agent* entry ([settling a decision](#settling-a-decision)) |
+| **Review later** | the phase owner; the user looks it over afterwards | its own commit and a line of the agent decisions ledger ([settling a decision](#settling-a-decision)) |
 | **Blocking** | the user only | outside a run, the write-up under Open decisions in the epic, after which the epic's Status keyword is `REFINING`; in a run, under **Open decisions** in the phase report, which the runner records as the story's park in the [store](backlog.md#story-state-files), committing nothing on `main` ([settling a parked story](#open-decisions)) |
 
 The handoff holds the first two classes; the epic holds only blocking ones. The class comes from what the decision touches, not from the confidence. A blocking decision stays blocking however sure the agent is, and an autonomous one is still settled when confidence is low. A story from an [audited epic](#audited-runs) moves most blocking and review-later decisions to the phase owner.
@@ -216,9 +216,9 @@ The phase owner settles autonomous and review-later decisions itself, so that on
 Each decision lands the way a user's decision would: the settled reading on its grammar page, and a `design-decisions.md` entry for a rejection with a reason. An autonomous decision lands in the commit of the cluster it unblocks, and goes under the handoff's **Decisions settled** with its reason. A review-later decision also gets:
 
 - **its own commit**, named *`<id>`: decide <topic> (agent, <confidence>)*, with the story's id, so the user can revert it alone
-- **an entry under *Decided by agent:*** on the handoff's **Status:** line: the date, the decision in a clause, its confidence, whether it is flagged, and the commit's subject (the form above), never its hash, since the runner rebases the branch between phases. Each rewrite of the handoff keeps these entries until the user has reviewed them; when the story lands they move on ([a story that lands](#a-plan-that-lands)).
+- **a line of the [agent decisions ledger](backlog.md#agent-decisions)**, `docs/backlog/agent-decisions.tsv`, appended in that commit: the decision and its reason, its confidence, whether it is flagged or load-bearing, and the commit by its subject (the form above), never its hash, since the runner rebases the branch between phases and before its merge. A later commit that carries the decision out may be added to the `commits` cell by its subject too, the items separated by `; `. The review cells stay `-` for the user. Its cells are `DECISION_COLUMNS` in `scripts/lib/agent-decisions.ts`, with the meaning of each on the type `AgentDecision`. The line stays where it is when the story lands; the handoff holds no copy of it.
 
-At the end of the phase the owner names the new *Decided by agent* entries, flagged ones first, in its report's **Incidents** (in a session, it tells the user). A blocking decision that later clusters or phases build on is a [stop-and-alert](#stop-and-alert) finding.
+At the end of the phase the owner names the phase's new ledger lines by id, flagged ones first, in its report's **Incidents** (in a session, it tells the user). A blocking decision that later clusters or phases build on is a [stop-and-alert](#stop-and-alert) finding.
 
 ### Audited epics
 <a id="audited-runs"></a>
@@ -273,7 +273,7 @@ Every ruling settled at low confidence is marked *flagged*.
 
 #### The rulings ledger
 
-Each logged decision is one line of [`src/grammar/agent-rulings.tsv`](../../../src/grammar/agent-rulings.tsv), in place of its own commit and its *Decided by agent* entry. The line lands in the commit of the cluster that carries the decision out; a leaf's prompt gives it the line to append. Its cells are `RULING_COLUMNS` in `src/grammar/rulings.ts`, with the meaning of each on the type below it; a tentative line's note names its tripwire, and `reviewed` stays empty for the user's audit.
+Each logged decision is one line of [`src/grammar/agent-rulings.tsv`](../../../src/grammar/agent-rulings.tsv), in place of its own commit and its line of the [agent decisions ledger](backlog.md#agent-decisions). The line lands in the commit of the cluster that carries the decision out; a leaf's prompt gives it the line to append. Its cells are `RULING_COLUMNS` in `src/grammar/rulings.ts`, with the meaning of each on the type below it; a tentative line's note names its tripwire, and `reviewed` stays empty for the user's audit.
 
 A decision that was already autonomous gets no line. The file merges by union, so parallel leaves each append; nobody reorders or rewrites a line. `npm run grammar-rows -- --rulings` checks the file and counts the unreviewed lines, and the build runs it.
 
@@ -353,7 +353,7 @@ When a script or tool is about to make a large automated change (`retie-docs --w
 <a id="consolidate"></a>
 <!-- when: task=hand-off, own-phase, resume -->
 
-Only the handoff, `docs/plans/active/<id>.md` on the story's branch, carries anything from one phase to another. The owner writes it at preflight and rewrites it whole at each phase's end, so the next owner reads only what it still needs; the git log holds what is done. It opens with a **Status:** line (`IN PROGRESS`, the date, the phase reached, and the *Decided by agent:* entries), then its `##` sections, in order:
+Only the handoff, `docs/plans/active/<id>.md` on the story's branch, carries anything from one phase to another. The owner writes it at preflight and rewrites it whole at each phase's end, so the next owner reads only what it still needs; the git log holds what is done. It opens with a **Status:** line (`IN PROGRESS`, the date, and the phase reached; the review-later decisions are in the [agent decisions ledger](backlog.md#agent-decisions), not here), then its `##` sections, in order:
 
 | Section | Holds |
 |---------|-------|
@@ -379,7 +379,7 @@ Only the handoff, `docs/plans/active/<id>.md` on the story's branch, carries any
 <a id="a-plan-that-lands"></a>
 <!-- when: task=land-story -->
 
-**When the Definition of Done holds,** the owner checks each item against the tree, runs the full `verify`, and in its last commit `git rm`s the handoff and the story's run-state folder, `docs/plans/run-state/<id>/`, if it has one. The *Decided by agent* entries on the handoff's Status line that the user has not reviewed move first to the epic's Status line, as they stand, with the story's id; for a lone story they go to the [agent decisions](backlog.md#agent-decisions) log. A handoff the last phase leaves behind, the runner lands the same way. In a queue run the runner moves the story to `docs/backlog/done/` and deletes an epic whose last story this was, in the commit of the done step ([finished epics](backlog.md#finished-epics)); unreviewed entries on a deleted epic's Status line move to the agent decisions log in that commit. The report is `DONE`.
+**When the Definition of Done holds,** the owner checks each item against the tree, runs the full `verify`, and in its last commit `git rm`s the handoff and the story's run-state folder, `docs/plans/run-state/<id>/`, if it has one. Nothing moves: the story's review-later decisions are in the [agent decisions ledger](backlog.md#agent-decisions) already. A handoff the last phase leaves behind, the runner lands the same way. In a queue run the runner moves the story to `docs/backlog/done/` and deletes an epic whose last story this was, in the commit of the done step ([finished epics](backlog.md#finished-epics)). The report is `DONE`.
 
 **The style tail.** A grammar edit made mid-story, such as the sentence that settles an open decision, joins the story's style tail, one `style-editor` pass over every changed section (`npm run changed-sections -- <rev>`). When the story's grammar edits total a few sentences and add no section, whoever wrote them checks them against the [checklist](../doc-style.md#checklist) in `doc-style.md`, and no `style-editor` runs.
 

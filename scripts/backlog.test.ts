@@ -12,14 +12,14 @@ import { parseStoryFile, type StoryFile, storyFileText } from "./lib/backlog-fil
 import { forgetStore, stateOf, storeFor } from "./lib/backlog-store-for.ts";
 import { SEED_AT, seedCloud, seedDump, seedPriority, seedSessionBuild, seedSettings } from "./lib/backlog-store-seed.ts";
 import { limitsOf } from "./lib/run-queue-world.ts";
-import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyFile, phaseName, storyId, epicFile } from "./lib/plan-paths.ts";
+import { AGENT_DECISIONS_LEDGER, DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyFile, phaseName, storyId, epicFile } from "./lib/plan-paths.ts";
 import type { GitResult } from "./lib/git-run.ts";
 import { loadBacklog } from "./lib/backlog.ts";
 import { backlogView } from "./lib/run-queue-status.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
 import { phaseStep } from "./lib/backlog-schemas.ts";
 import { replay } from "./lib/git-replay.ts";
-import { FIRE, fileOf, FOLLOW_UPS_EPIC, HANDOFF, layCheckout, LEDGER, LEDGER_REL, lone, pruneStories, SCENES, SOURCE, STALE_ITEMS, story, type StorySpec, STARTED, URGENT_ITEMS } from "./lib/git-scenes/cli-backlog.ts";
+import { DECIDE_SUBJECT, FIRE, fileOf, FOLLOW_UPS_EPIC, HANDOFF, layCheckout, LEDGER, LEDGER_REL, lone, MISSING_SUBJECT, pruneStories, REVIEW_LEDGER, REVIEW_SOURCE, SCENES, SOURCE, STALE_ITEMS, story, type StorySpec, STARTED, URGENT_ITEMS } from "./lib/git-scenes/cli-backlog.ts";
 
 // test-process: own
 
@@ -137,6 +137,12 @@ describe("backlog: parseArgs", () => {
     assert.throws(() => parseArgs(["decide", "a", "0", "x"]), /<n> wants a whole number above 0, not "0"/);
     assert.throws(() => parseArgs(["decide", "a", "1", " "]), /<answer> wants an answer that is not empty/);
     assert.throws(() => parseArgs(["decide", "a", "--accept", "--accept-all"]), /do not go together/);
+    assert.deepEqual(parseArgs(["review", "--all"]), { command: "review", id: null, all: true, verdict: null, note: null, by: null });
+    assert.deepEqual(parseArgs(["review", "a-1", "--revert", "--note", " too broad ", "--by", "agent"]), { command: "review", id: "a-1", all: false, verdict: "revert", note: "too broad", by: "agent" });
+    for (const argv of [["review", "a-1"], ["review", "a-1", "--ok", "--revert"]]) assert.throws(() => parseArgs(argv), /give --ok or --revert, one of them/, argv.join(" "));
+    assert.throws(() => parseArgs(["review", "--ok"]), /review one line: give its id/);
+    assert.throws(() => parseArgs(["review", "a-1", "--ok", "--all"]), /--all lists the lines/);
+    assert.throws(() => parseArgs(["review", "a-1", "--ok", "--note", "a\tb"]), /on one line with no tab/);
     assert.deepEqual(parseArgs(["state-log"]), { command: "state-log", of: null });
     assert.deepEqual(parseArgs(["state-log", "a"]), { command: "state-log", of: { kind: "story", id: "a" } });
     assert.deepEqual(parseArgs(["state-log", "e.md"]), { command: "state-log", of: { kind: "epic", id: "e.md" } });
@@ -993,6 +999,44 @@ describe("backlog: decide", () => {
       "       recommendation A. (high)",
       "       answer none",
     ]);
+  });
+});
+
+describe("backlog: review", () => {
+  it("lists the unreviewed lines by story, most urgent first, each subject with its hash or none, and every line with --all; refuses `--by user` in a Claude Code session, an unknown id and a line reviewed already; fills a line's review cells, with --revert adds a follow-up naming the commit, commits those files alone, and runs no git revert", () => {
+    const r = replay(SCENES, "review").result;
+    const a = [
+      "a (e.md)",
+      "  a-2 [flagged] medium, autonomous, 2026-12-01: cache key",
+      "      Keyed the cache on blob hashes.",
+      `      commits: ${DECIDE_SUBJECT} (${r.decideHash})`,
+      "  a-1 high, review-later, 2026-12-01: flag name",
+      "      Named it --quiet, as the other commands do.",
+      "      commits: abc1234",
+      "b (lone)",
+      "  b-1 [load-bearing] low, review-later, 2026-12-02: split file",
+      "      Split it in two.",
+      `      commits: ${MISSING_SUBJECT} (no commit with this subject here)`,
+    ];
+    assert.deepEqual(r.listed, { lines: [...a, "3 unreviewed lines of 4"], errors: [], code: 0 });
+    assert.deepEqual(r.listCalls, ["log --format=%h%x09%s"]);
+    assert.deepEqual(r.all.lines, [...a, "c (e.md)", "  c-1 high, review-later, 2026-11-30: old one", "      Kept it.", "      reviewed 2026-12-03 by user: ok", "3 unreviewed lines of 4"]);
+    assert.deepEqual(r.refusals, {
+      asUser: refused(["backlog: `--by user` is refused in a Claude Code session (`CLAUDECODE` is set): an agent reviews as `agent`"], 2),
+      unknown: refused(["backlog: the ledger has no line `zz-1` (`npm run backlog -- review --all` lists them)"], 2),
+      reviewed: refused(["backlog: `c-1` was reviewed on 2026-12-03 by user (ok)"], 2),
+      calls: [],
+    });
+    assert.deepEqual(r.ok.lines.slice(0, 1), ["reviewed a-1: ok, by user"]);
+    assert.deepEqual(r.okCalls, [`ls-files -s -z -- ${AGENT_DECISIONS_LEDGER}`, `add --all -- ${AGENT_DECISIONS_LEDGER}`, `commit --only --quiet -m a: review a-1, ok (user) -- ${AGENT_DECISIONS_LEDGER}`, "rev-parse HEAD"]);
+    assert.deepEqual(r.reverted, { lines: ["reviewed a-2: revert, by agent", `  added a follow-up to ${SOURCE}`, `  committed ${r.head.slice(0, 12)}`], errors: [], code: 0 });
+    const both = `${AGENT_DECISIONS_LEDGER} ${SOURCE}`;
+    assert.deepEqual(r.revertCalls, ["log --format=%h%x09%s", `ls-files -s -z -- ${AGENT_DECISIONS_LEDGER}`, `ls-files -s -z -- ${SOURCE}`, `add --all -- ${both}`, `commit --only --quiet -m a: review a-2, revert (agent) -- ${both}`, "rev-parse HEAD"]);
+    const reviewedLedger = REVIEW_LEDGER.replace(/^(a-1\t.*)\t-\t-\t-$/m, "$1\t2026-12-09 user\tok\t-").replace(/^(a-2\t.*)\t-\t-\t-$/m, "$1\t2026-12-09 agent\trevert\tkeep the old key");
+    assert.equal(r.ledger, reviewedLedger);
+    assert.equal(r.followUps, `${REVIEW_SOURCE}- 2026-12-09 (review of \`a-2\`): revert the agent decision *cache key* of \`a\`: Keyed the cache on blob hashes. Its commits: ${DECIDE_SUBJECT} (${r.decideHash}). The reviewer's note: keep the old key.\n`);
+    assert.equal(r.last, 0);
+    assert.deepEqual(r.none, { lines: ["the ledger has no unreviewed line"], errors: [], code: 0 });
   });
 });
 

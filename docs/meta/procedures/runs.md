@@ -113,7 +113,7 @@ The runner:
 
 5. When a phase reports `DONE` and the handoff is gone ([phases and rebases](queues.md#phases-and-rebases)), ends the run. A run in a worktree first merges and cleans up ([merging the run branch](#merging-the-run-branch)). Then, unless [the retro gate](queues.md#the-retro-gate) skips it, it starts the `retro` agent once, in the background and in the main checkout, with the story's id, every session id of the run (its own, and each phase owner's from `tmp/state/full-runs.jsonl`), and each phase report's **Inefficient:** line, and doesn't wait for it. It tells the user:
    - the phases run
-   - the decisions the phase owners settled, as they stand on the epic's Status line, or in the [audit log](backlog.md#agent-decisions) for a lone story
+   - the decisions the phase owners settled for review, the story's lines of the [agent decisions ledger](backlog.md#agent-decisions) (`npm run backlog -- review`)
    - what the run cost in both windows (`--deltas`)
    - the command for the per-phase token breakdown, `npm run token-report -- --story <id>`
    - whether the retro is running, and later, when it reports, its findings, one line each, and the idea file it wrote

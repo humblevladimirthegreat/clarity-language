@@ -137,7 +137,7 @@ export const EPIC_SIDES = ["other", "standing", "onbranch", "onmain", "nofile"] 
 
 /** A standing epic's file. */
 const STANDING = "# Epic\n\n**Status:** READY\n**Priority:** 1\n**Standing:** stories 1\n\n## Problem\n";
-/** An epic whose file holds a Decided by agent entry. */
+/** An epic whose file holds *Decided by agent* prose, as an older epic may: closing it copies the prose nowhere. */
 const DECIDED = "# Epic\n\n**Status:** READY, 2026-12-01. *Decided by agent* (`alpha.md`): 2026-12-02, a choice (high, not flagged, `abc123`).\n\n**Priority:** 1\n\n## Problem\n";
 
 const crashSetup = { repo: BASE, origin: true, ignore: IGNORE, setup: onMain(["alpha"]) } as const;
@@ -459,7 +459,7 @@ export const SCENES = defineScenes("run-queue-merge", {
       return sides;
     },
   },
-  /** Alpha, the last story of its epic, whose file holds a Decided by agent entry, merged. */
+  /** Alpha, the last story of its epic, whose file holds *Decided by agent* prose, merged. */
   epicDecided: {
     ...crashSetup,
     run: async (c) => {

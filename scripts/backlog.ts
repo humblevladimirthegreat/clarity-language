@@ -1,7 +1,7 @@
 /**
  * The product backlog from the command line (`docs/meta/procedures/backlog.md#commands-and-checks`): the next
  * story, the ready ones, a story and its record, the epic tree, new stories and their priorities, parks and stops,
- * marking a story done or turned down, the store's log, backup, restore and doctor. The library is
+ * marking a story done or turned down, the review of agent decisions, the store's log, backup, restore and doctor. The library is
  * `scripts/lib/backlog.ts`; this file reads the command line and prints.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -30,6 +30,7 @@ import { migrateDryRun } from "./lib/backlog-migrate.ts";
 import { upgradeDryRun } from "./lib/backlog-store-upgrade-dry-run.ts";
 import { allUnderWay, fillSlots, forceNextWaits, forecast, isRefillPick, type NextCase, type PickContext, pickSettings, queueAhead, type QueuePick, type Skipped, type SlotPick, type UnderWay, underWayOf, whenEachEnds } from "./lib/backlog-queue.ts";
 import { type DecideAnswer, decide } from "./lib/backlog-decide.ts";
+import { type AgentDecision, decisionLines, type DecisionVerdict, parseDecisions, reviewGroups, revertFollowUp, withFollowUp, withReview } from "./lib/agent-decisions.ts";
 import { writeRefill } from "./lib/backlog-refill.ts";
 import { type Who, WHOS } from "./lib/backlog-record.ts";
 import { refineReport } from "./lib/backlog-refine.ts";
@@ -42,7 +43,7 @@ import { clip } from "./lib/build-output.ts";
 import { doctor, doctorText } from "./lib/backlog-doctor.ts";
 import { type Checkout, checkoutAt, mainCheckout } from "./lib/checkouts.ts";
 import { commitFiles } from "./lib/main-commit.ts";
-import { DONE_STORIES_DIR, epicFile, findEpic, formatPhase, phaseName, PLANS_ACTIVE_DIR, RUN_STATE_DIR, runBranch, STORIES_DIR, storyFile, storyId } from "./lib/plan-paths.ts";
+import { AGENT_DECISIONS_LEDGER, DONE_STORIES_DIR, epicFile, findEpic, formatPhase, phaseName, PLANS_ACTIVE_DIR, RUN_STATE_DIR, runBranch, STORIES_DIR, storyFile, storyId } from "./lib/plan-paths.ts";
 import { LEDGER_PATH, parseLedger, setOpportunityStatus, withOpportunityStatus } from "./optimization-ledger.ts";
 import { parkOf } from "./lib/run-queue-life.ts";
 import { worktreePath } from "./lib/run-queue-procs.ts";
@@ -103,6 +104,7 @@ export type BacklogArgs =
   | { command: "resume"; id: string }
   | { command: "forget"; id: string }
   | { command: "decide"; target: string; n: number | "all"; answer: DecideAnswer; by: Who | null }
+  | { command: "review"; id: string | null; all: boolean; verdict: DecisionVerdict | null; note: string | null; by: Who | null }
   | { command: "state-log"; of: Key | null }
   | { command: "backup" }
   | { command: "restore" }
@@ -402,8 +404,7 @@ export const cli = defineCli({
     "close-epic": {
       summary:
         "Closes a finished epic.\n" +
-        "Moves its Decided by agent entries to the audit log (`docs/backlog/agent-decisions.md`) and deletes its file and\n" +
-        "its record (`backlog.md#finished-epics`).",
+        "Deletes its file and its record (`backlog.md#finished-epics`).",
       args: [{ name: "name", help: "the epic's file name; `.md` may be left off" }],
       exits: { 0: "the epic closed", 2: ["a bad argument", "no such epic, or one not finished", STORE_REFUSED] },
     },
@@ -526,6 +527,39 @@ export const cli = defineCli({
           "no such story or epic, no such decision or option, no recommendation to accept, or no park and no Open decisions",
           "the commit failed",
           STORE_REFUSED,
+        ],
+      },
+    },
+    review: {
+      summary:
+        "Lists the agent decisions ledger's unreviewed lines, or reviews one.\n" +
+        "With no id, lists the unreviewed lines of `docs/backlog/agent-decisions.tsv` by story, flagged first, then low,\n" +
+        "medium and high confidence, each commit subject with the hash it has here. With an id and --ok or --revert, fills\n" +
+        "that line's reviewed, verdict and note cells; --revert also adds a follow-up to undo it to the `follow-ups.md`\n" +
+        "epic's **Source:** file, and runs no `git revert`. Commits those files alone on `main`\n" +
+        "(`backlog.md#agent-decisions`).",
+      args: [{ name: "id", optional: true, help: "a line's id, `<story>-<n>`, to review with --ok or --revert" }],
+      flags: {
+        all: { type: "boolean", help: "with no id: lists every line, reviewed ones too" },
+        ok: { type: "boolean", help: "keeps the decision" },
+        revert: { type: "boolean", help: "asks for the decision to be undone: adds a follow-up naming its commits" },
+        note: {
+          type: "string",
+          value: "TEXT",
+          check: (text) => (text.trim() !== "" && !/[\t\n\r]/.test(text)) || "a note that is not empty, on one line with no tab",
+          help: "the reviewer's note, written in the line's note cell and the follow-up",
+        },
+        by: BY,
+      },
+      exits: {
+        0: ["the lines listed, or none to list", "the review committed"],
+        2: [
+          "a bad argument",
+          "an id with neither or both of --ok and --revert, or --ok, --revert, --note or --by with no id, or --all with one",
+          "--by user or --by ui in a Claude Code session",
+          "no ledger, a ledger line that does not parse, no such line, or one reviewed already",
+          "no follow-ups file to add to, or the commit failed",
+          "the folder is not a checkout",
         ],
       },
     },
@@ -661,6 +695,14 @@ export function backlogArgs(line: Line): BacklogArgs {
         answer: all || accept ? { accept: true } : pick !== undefined ? { pick: pick.trim().toLowerCase() } : { text: answer!.trim() },
         by: (line.flags.by as Who | undefined) ?? null,
       };
+    }
+    case "review": {
+      const { all, ok, revert, note, by } = line.flags as { all: boolean; ok: boolean; revert: boolean; note?: string; by?: string };
+      const id = line.args.id;
+      if (id === undefined && (ok || revert || note !== undefined || by !== undefined)) refuse("--ok, --revert, --note and --by review one line: give its id");
+      if (id !== undefined && all) refuse("--all lists the lines: give it without an id");
+      if (id !== undefined && ok === revert) refuse("give --ok or --revert, one of them, after the line's id");
+      return { command: "review", id: id ?? null, all, verdict: id === undefined ? null : ok ? "ok" : "revert", note: note?.trim() ?? null, by: (by as Who | undefined) ?? null };
     }
     case "state-log":
       return { command: "state-log", of: line.args.subject === undefined ? null : keyArg(line.args.subject) };
@@ -1349,8 +1391,7 @@ function closeEpic(root: Checkout, backlog: Backlog, epic: string, by: Who): str
   if (findEpic(root, epicFile(epic)) === null) throw new Error(`no epic \`${epic}\` in an epic folder`);
   if (!finishedEpic(backlog, epic)) throw new Error(`epic \`${epic}\` is not finished: it is not \`READY\`, is standing, has no story, or has a story not done`);
   send(root, removed("epic", epic), by);
-  const { files, moved } = closeFinishedEpic(root, epic, backlog.today);
-  return [moved ? `moved ${epic}'s Decided by agent entries to ${files[0]}` : `${epic} held no Decided by agent entries`, `deleted ${files.at(-1)}`];
+  return closeFinishedEpic(root, epic).files.map((f) => `deleted ${f}`);
 }
 
 /** The `follow-ups.md` epic's **Source:** items a story already quotes, one line each, and their count; `write` removes them. */
@@ -1421,6 +1462,73 @@ function answerDecisions(root: Checkout, args: Extract<BacklogArgs, { command: "
   lines.push(r.commit ? `  committed ${r.commit.slice(0, 12)}` : "  no commit: the file holds the answers");
   if (r.lifted) lines.push(kind === "epic" ? "  the epic's park is gone" : "  the park is lifted");
   if (r.ready) lines.push("  the epic is READY: no decision is left open");
+  return lines;
+}
+
+/** The agent decisions ledger in the checkout at `root`: its text and lines; throws when it is missing or a line does not parse. */
+function readDecisions(root: Checkout): { text: string; decisions: AgentDecision[] } {
+  const file = join(root, AGENT_DECISIONS_LEDGER);
+  if (!existsSync(file)) throw new Error(`no ledger \`${AGENT_DECISIONS_LEDGER}\` in the checkout`);
+  const text = readFileSync(file, "utf8");
+  const { decisions, problems } = parseDecisions(text);
+  if (problems.length) throw new Error(`${AGENT_DECISIONS_LEDGER} does not parse: ${problems.map((q) => `line ${q.line}: ${q.message}`).join("; ")}`);
+  return { text, decisions };
+}
+
+/**
+ * A commit subject's hash in the checkout at `root`, the newest commit's with that subject, or null: one `git log`
+ * read on the first call, since a line written in a run names its commit by subject (agent-decisions.ts).
+ */
+function subjectHashes(root: Checkout, git: GitRun): (subject: string) => string | null {
+  let bySubject: Map<string, string> | null = null;
+  return (subject) => {
+    if (bySubject === null) {
+      const r = git(root, "log", "--format=%h%x09%s");
+      if (!r.ok) throw new Error(`git log failed (${r.reason}), so no commit subject could be matched: ${r.out.trim().split("\n")[0]}`);
+      bySubject = new Map();
+      for (const line of r.out.split("\n")) {
+        const tab = line.indexOf("\t");
+        if (tab > 0 && !bySubject.has(line.slice(tab + 1))) bySubject.set(line.slice(tab + 1), line.slice(0, tab));
+      }
+    }
+    return bySubject.get(subject) ?? null;
+  };
+}
+
+/**
+ * `review`: with no id, the ledger's unreviewed lines (every line with `--all`) grouped by story (`reviewGroups`),
+ * each group headed by its story and epic. With an id, fills that line's review cells as `--by` names or as `writerOf`
+ * says (`--by user` and `--by ui` refused in a Claude Code session, as `priority` refuses them), with `--revert` adds
+ * the follow-up to undo it, and commits those files alone on `main`, `<story>: review <id>, <verdict> (<who>)`; it never
+ * runs `git revert`. A refusal throws its reason, having written nothing.
+ */
+function reviewDecisions(root: Checkout, args: Extract<BacklogArgs, { command: "review" }>, env: NodeJS.ProcessEnv, git: GitRun, now: () => Date): string[] {
+  if (args.id !== null && env["CLAUDECODE"] && (args.by === "user" || args.by === "ui")) throw new Error(`\`--by ${args.by}\` is refused in a Claude Code session (\`CLAUDECODE\` is set): an agent reviews as \`agent\``);
+  const { text, decisions } = readDecisions(root);
+  const hashOf = subjectHashes(root, git);
+  if (args.id === null || args.verdict === null) {
+    const groups = reviewGroups(decisions, args.all);
+    const unreviewed = decisions.filter((d) => !d.reviewed).length;
+    if (!groups.length) return [`the ledger has no ${args.all ? "" : "unreviewed "}line`];
+    const lines = groups.flatMap((g) => [`${g.story} (${g.epic ?? "lone"})`, ...g.decisions.flatMap((d) => decisionLines(d, hashOf).map((l) => `  ${l}`))]);
+    lines.push(`${unreviewed} unreviewed line${unreviewed === 1 ? "" : "s"} of ${decisions.length}`);
+    return lines;
+  }
+  const by = args.by ?? writerOf(env);
+  const date = now().toISOString().slice(0, 10);
+  const r = withReview(text, { id: args.id, verdict: args.verdict, by, date, note: args.note });
+  if (typeof r === "string") throw new Error(r);
+  const writes = [{ path: AGENT_DECISIONS_LEDGER, text: r.text }];
+  if (args.verdict === "revert") {
+    const source = readEpicFile(root, FOLLOW_UPS_EPIC).standing?.source;
+    if (source === undefined) throw new Error(`epic \`${FOLLOW_UPS_EPIC}\` is not a READY standing epic with a **Source:** line, so the follow-up has no file to go in`);
+    writes.push({ path: source, text: withFollowUp(readFileSync(join(root, source), "utf8"), revertFollowUp(r.decision, date, hashOf)) });
+  }
+  const c = commitFiles(git, mainCheckout(root), { writes, message: `${r.decision.story}: review ${args.id}, ${args.verdict} (${by})` });
+  if (!c.ok) throw new Error(`the commit failed, so nothing is written: ${c.reason}`);
+  const lines = [`reviewed ${args.id}: ${args.verdict}, by ${by}`];
+  if (args.verdict === "revert") lines.push(`  added a follow-up to ${writes[1]!.path}`);
+  lines.push(`  committed ${c.commit.slice(0, 12)}`);
   return lines;
 }
 
@@ -1582,7 +1690,7 @@ function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv, git
       store.close();
       return { lines, errors, code };
     }
-    // These load no backlog (`decide` reads only its target's file), so a backlog that does not load stops none of them.
+    // These load no backlog (`decide` and `review` read only their own files), so a backlog that does not load stops none of them.
     if (args.command === "backup") return backup(root, git);
     if (args.command === "restore") return restore(root, git);
     if (args.command === "doctor") return doctorRun(root, git);
@@ -1591,6 +1699,7 @@ function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv, git
     if (args.command === "resume") return { lines: resumeStory(root, args.id, by), code: 0 };
     if (args.command === "forget") return { lines: forgetStory(root, args.id, by, git), code: 0 };
     if (args.command === "decide") return { lines: answerDecisions(root, args, env, git, now), code: 0 };
+    if (args.command === "review") return { lines: reviewDecisions(root, args, env, git, now), code: 0 };
     if (args.command === "state-log") return { lines: stateLog(root, args.of, git), code: 0 };
     if (args.command === "next"|| args.command === "ready" || args.command === "show") checkRecords(root, git);
     const backlog = loadBacklog(root, now(), git);

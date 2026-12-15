@@ -109,7 +109,7 @@
     "tracked": true
   },
   "scripts/backlog.test.ts": {
-    "hash": "8b252a2bfe2d",
+    "hash": "d59d57ba83b1",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -558,6 +558,15 @@
     ],
     "tracked": true
   },
+  "scripts/lib/agent-decisions.test.ts": {
+    "hash": "7ecffd8bf272",
+    "reads": [
+      "docs/backlog/agent-decisions.tsv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/backlog-areas.test.ts": {
     "hash": "176f4bee17a3",
     "reads": [
@@ -696,7 +705,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-refine.test.ts": {
-    "hash": "379c92fefc6e",
+    "hash": "3b08c5dba2ce",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -861,7 +870,7 @@
     "tracked": true
   },
   "scripts/lib/backlog.test.ts": {
-    "hash": "9c4b8a2f7c28",
+    "hash": "0bc7e0d219a9",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -1445,7 +1454,7 @@
     "tracked": true
   },
   "scripts/lib/meta-docs-retired.test.ts": {
-    "hash": "577406eb5f11",
+    "hash": "31715c2116dc",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -1699,7 +1708,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-leftover.test.ts": {
-    "hash": "93f237afb704",
+    "hash": "3c9a27a4a3a4",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -1725,7 +1734,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-merge.test.ts": {
-    "hash": "654cf78be729",
+    "hash": "791268971cb5",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",

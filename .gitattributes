@@ -12,6 +12,9 @@ scripts/lib/test-processes.tsv merge=union
 # Agent rulings ledger (docs/meta/procedures/conducting.md#audited-runs): one line per decision, appended by each unit, so
 # a merge keeps both sides' lines; the reader drops a line both sides added, and order carries no meaning.
 src/grammar/agent-rulings.tsv merge=union
+# Agent decisions ledger (docs/meta/procedures/backlog.md#agent-decisions): one line per decision, appended by phase
+# owners on any branch, review cells filled on main, so a merge keeps both sides' lines; the reader drops a doubled line.
+docs/backlog/agent-decisions.tsv merge=union
 # Follow-ups (docs/meta/procedures/backlog.md#follow-ups): one item per line, appended by conductors, the retro and the
 # user on any branch, and removed by the refill, so a merge keeps both sides' lines; the next refill drops a duplicate,
 # and a line a story already quotes, which a union merge may have brought back.

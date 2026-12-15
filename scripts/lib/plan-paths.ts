@@ -47,11 +47,8 @@ export const STORIES_DIR = "docs/backlog/stories";
 export const DONE_STORIES_DIR = "docs/backlog/done";
 /** Story folders, in the order `storyFile` tries them. */
 export const STORY_DIRS = [STORIES_DIR, DONE_STORIES_DIR] as const;
-/**
- * The audit log of agent decisions (`backlog.md#agent-decisions`): each finished epic's, or each lone story's plan's,
- * *Decided by agent* entries, moved here so they never hold up a **Depends on:** line.
- */
-export const AGENT_DECISIONS_FILE = "docs/backlog/agent-decisions.md";
+/** The agent decisions ledger (`backlog.md#agent-decisions`): one line per decision an agent settled for the user's later review; its cells are `DECISION_COLUMNS` of `agent-decisions.ts`. */
+export const AGENT_DECISIONS_LEDGER = "docs/backlog/agent-decisions.tsv";
 
 /** The folder that holds plans and their run state. */
 export const PLANS_ROOT = "docs/plans/";

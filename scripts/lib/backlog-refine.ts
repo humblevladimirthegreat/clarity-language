@@ -8,15 +8,17 @@ import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 import { opportunitySummary } from "../run-queue.ts";
-import { agentDecisionSections, type Backlog, epicDependencies, finishedEpic, hasDone, NO_DONE, readiness, type Story } from "./backlog.ts";
+import { type Backlog, epicDependencies, finishedEpic, hasDone, NO_DONE, readiness, type Story } from "./backlog.ts";
 import type { BacklogRecords } from "./backlog-commands.ts";
 import { EPIC_MOVE_SUBJECT, MIGRATION_SUBJECT, readEpicFile } from "./backlog-files.ts";
 import { gitRaw, type GitRun } from "./git-run.ts";
 import { lineRole, lineStory, phaseLabel, readRunLines, type RunLine } from "./full-runs-line.ts";
 import { awaitingReview, lastRefill, openRefill, REFILL_KIND, urgentItems, urgentSummary, urgentWords } from "./backlog-standing.ts";
 import { recordsOf, stateOf, StoreRecordError } from "./backlog-store-for.ts";
-import { AGENT_DECISIONS_FILE, type EpicFile, epicFile, epicFiles as listEpics, epicRel, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { AGENT_DECISIONS_LEDGER, type EpicFile, epicFile, epicFiles as listEpics, epicRel, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { stepPoints } from "./step-readings.ts";
+import { parseDecisions, refinementSummary } from "./agent-decisions.ts";
+import { readRequired } from "../../src/fs-required.ts";
 
 const folderName = (dir: string): string => `${dir.split("/").pop()}/`;
 const day = (seconds: number): string => new Date(seconds * 1000).toISOString().slice(0, 10);
@@ -165,6 +167,19 @@ function phaseEfforts(lines: RunLine[], id: string): string {
 const section = (title: string, lines: string[]): string[] => [title, ...(lines.length ? lines.map((l) => `  ${l}`) : ["  none"])];
 
 /**
+ * The report's section on the agent decisions ledger (`backlog.md#agent-decisions`): how many lines are unreviewed, and
+ * each line an agent marked reviewed, for the user to confirm, with its verdict and date. Throws when the checkout has
+ * no ledger or a line of it does not parse.
+ */
+function decisionsSection(root: string): string[] {
+  const { decisions, problems } = parseDecisions(readRequired(join(root, AGENT_DECISIONS_LEDGER)));
+  if (problems.length) throw new Error(`${AGENT_DECISIONS_LEDGER} does not parse: ${problems.map((q) => `line ${q.line}: ${q.message}`).join("; ")}`);
+  const { unreviewed, byAgent } = refinementSummary(decisions);
+  const title = `agent decisions: ${unreviewed} unreviewed in ${AGENT_DECISIONS_LEDGER} (\`npm run backlog -- review\` lists them); reviewed by an agent:`;
+  return section(title, byAgent.map((d) => `${d.id} ${d.topic}: ${d.verdict}, ${d.reviewed!.date}`));
+}
+
+/**
  * Each standing epic's state (`standing-epics.md#refill`): ready stories, stories awaiting review, its open refill, its
  * open urgent refill when there is one, and its last refill's outcome; with its **Source:** file's urgent count and
  * oldest item's age when the file has tagged items (`backlog.md#follow-ups`), each tagged item on a line of its own
@@ -298,8 +313,8 @@ export function refineReport(backlog: Backlog, ledgerFile?: string, run: GitRun 
     ...section("no priority, not ready until they get one:", noPriority),
     ...section(`${NO_DONE}, not ready until they get one:`, open.filter((s) => s.status === "todo" && !hasDone(root, s)).map((s) => `${s.id} (${s.epic === null ? "lone" : epicFile(s.epic)})`)),
     ...section("ready epics with no story:", emptyEpics),
-    ...section("finished epics, every story done (`npm run backlog -- close-epic NAME` moves its Decided by agent entries to the audit log and deletes it):", finished),
-    ...section(`agent decisions to review, in ${AGENT_DECISIONS_FILE}:`, agentDecisionSections(root)),
+    ...section("finished epics, every story done (`npm run backlog -- close-epic NAME` deletes it):", finished),
+    ...decisionsSection(root),
     ...section(`ideas older than ${IDEA_AGE_DAYS} days with no epic:`, oldIdeas),
     ...section("stories blocked on what will never land:", never),
     ...section("epics whose open stories are all blocked:", allBlocked),

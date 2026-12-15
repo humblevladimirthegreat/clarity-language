@@ -2,8 +2,8 @@
  * The git scenes of a handoff its last phase left in the tree (`landLeftoverPlan`, `run-queue-phases.ts`;
  * `run-queue-leftover.test.ts`) (`git-scene.ts`): a world on a clone running story `alpha` in two phases, whose
  * second phase, once it reports `DONE`, commits its handoff back with a file in its run-state folder, and the
- * runner removes them in a commit of its own. Story alpha in its epic, with or without *Decided by agent* entries on
- * the handoff's Status line, or a lone story; and a `git rm` git refuses once.
+ * runner removes them in a commit of its own. Story alpha in its epic, with or without *Decided by agent* prose on
+ * the handoff's Status line, which goes with the handoff, or a lone story; and a `git rm` git refuses once.
  */
 import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -20,11 +20,8 @@ import { handoffWith, loneOf, putStory, world, type World, writeStoryFileOf, wri
 /** The message of the runner's commit that removes the left handoff. */
 export const REMOVED = "alpha.md: removed by the runner; phase 2, the plan's last, left it in the tree";
 
-/** A *Decided by agent* entry of story alpha's handoff. */
+/** *Decided by agent* prose on story alpha's handoff, as an older handoff may hold: the runner copies it nowhere. */
 export const ENTRY = "*Decided by agent* (`alpha.md`): 2026-12-02, a choice (high, not flagged, `abc123`).";
-
-/** A *Decided by agent* entry with an in-page link into the handoff. */
-export const LINKED = "*Decided by agent* (`alpha.md`): 2026-12-02, a choice, see [the map](#work-map) (high, not flagged, `abc123`).";
 
 /** Alpha's epic as its second phase leaves it, with a Priority line. */
 export const EPIC = "# Epic\n\n**Status:** READY, 2026-12-01.\n**Priority:** 1\n\n## Problem\n";
@@ -57,7 +54,7 @@ function pushMain(s: SceneSetup, message: string): void {
 
 /**
  * What a scene gives: the world, alpha's run worktree, each run's code, the paths of the runner's removal commit, and
- * the text of each of them that is a file as that commit took it, by path (the epic, the audit log): the story's last
+ * the text of each of them that is a file as that commit took it, by path (the epic): the story's last
  * commit deletes the epic, since the story finishes it, and the merge removes the run worktree.
  */
 export type Left = { w: World; cwd: string; codes: number[]; paths: string[]; committed: Record<string, string> };
@@ -104,8 +101,6 @@ export const SCENES = defineScenes("run-queue-leftover", {
   landed: { ...scene, setup: inEpic, run: (c) => leftBehind(worldOn(c), { status: "**Status:** READY", epic: EPIC }) },
   /** The handoff's Status line holds `ENTRY`. */
   decided: { ...scene, setup: inEpic, run: (c) => leftBehind(worldOn(c), { status: `**Status:** READY, 2026-12-01. ${ENTRY}`, epic: EPIC }) },
-  /** The handoff's Status line holds `LINKED`; the epic has no Priority line. */
-  linked: { ...scene, setup: inEpic, run: (c) => leftBehind(worldOn(c), { status: `**Status:** READY, 2026-12-01. ${LINKED}`, epic: "# Epic\n\n**Status:** READY, 2026-12-01.\n\n## Problem\n" }) },
   /**
    * The first `git rm` of the left handoff finds it edited since its commit, so git refuses it; the edit is undone
    * after, and a resumed run goes on.

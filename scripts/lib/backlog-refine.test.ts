@@ -11,7 +11,7 @@ import { forgetStore } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
 import { replay } from "./git-replay.ts";
 import { SCENES } from "./git-scenes/backlog-refine.ts";
-import { EPICS_DIR, IDEAS_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
+import { AGENT_DECISIONS_LEDGER, EPICS_DIR, IDEAS_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 
 /** Noon of ISO day `day`, in seconds: when a scene's commits are made. */
@@ -64,11 +64,13 @@ describe("backlog-refine: the report", () => {
     assert.deepEqual(sectionOf(lines, "ideas older than 30 days"), ["old.md (64 days, since 2026-10-01)"]);
   });
 
-  it("bug Q: lists finished epics, with Decided by agent entries or not, and the audit log's sections", () => {
-    const { before, after } = replay(SCENES, "finished").result;
+  it("bug Q: lists finished epics; counts the agent decisions ledger's unreviewed lines and lists those an agent reviewed, and refuses a checkout with no ledger", () => {
+    const { before, after, missing } = replay(SCENES, "finished").result;
     assert.deepEqual(sectionOf(before, "finished epics"), ["fin.md", "kept.md"]);
-    assert.deepEqual(sectionOf(before, "agent decisions to review"), ["none"]);
-    assert.deepEqual(sectionOf(after, "agent decisions to review"), ["epic `old.md`, 2026-12-01"]);
+    const title = (n: number) => `agent decisions: ${n} unreviewed in ${AGENT_DECISIONS_LEDGER} (\`npm run backlog -- review\` lists them); reviewed by an agent:`;
+    assert.deepEqual(sectionOf(before, title(0)), ["none"]);
+    assert.deepEqual(sectionOf(after, title(1)), ["b-3 agent's: revert, 2026-12-04"]);
+    assert.match(missing, /^cannot read \S*\/docs\/backlog\/agent-decisions\.tsv: ENOENT/);
   });
 
   it("lists stories blocked for good and epics with every open story blocked", () => {

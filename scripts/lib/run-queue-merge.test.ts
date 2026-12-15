@@ -1,12 +1,11 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { replayAsync } from "./git-replay.ts";
 import { DEAD_PID, EPIC_SIDES, SCENES } from "./git-scenes/run-queue-merge.ts";
 import { mergeLockPath } from "./runner-lock.ts";
-import { AGENT_DECISIONS_FILE } from "./plan-paths.ts";
 import type { World } from "./run-queue-world.ts";
 
 const DONE = "alpha: done, its story file moved to docs/backlog/done/";
@@ -213,14 +212,13 @@ describe("merge: a finished epic", () => {
     assert.deepEqual(sides, Object.fromEntries(EPIC_SIDES.map((id) => [id, side(id)])));
   });
 
-  it("bug Q: deletes the epic of the last story merged, in the story's last commit on its run branch, moving its Decided by agent entries to the audit log in it", async () => {
+  it("bug Q: deletes the epic of the last story merged, in the story's last commit on its run branch, copying its Decided by agent prose nowhere", async () => {
     const { result: { w, last } } = await replayAsync(SCENES, "epicDecided");
     assert.equal(w.story("alpha").status, "done");
-    assert.deepEqual(last.map((paths) => [...paths].sort()), [["docs/backlog/done/alpha.md", AGENT_DECISIONS_FILE, EPIC, "docs/backlog/stories/alpha.md"].sort()]);
+    assert.deepEqual(last.map((paths) => [...paths].sort()), [["docs/backlog/done/alpha.md", EPIC, "docs/backlog/stories/alpha.md"].sort()]);
     assert.equal(existsSync(join(w.root, EPIC)), false, "the merge brings the deletion to main");
-    assert.match(readFileSync(join(w.root, AGENT_DECISIONS_FILE), "utf8"), /\*Decided by agent\* \(`alpha\.md`\): 2026-12-02, a choice/);
     assert.deepEqual(w.mainGit.filter((a) => a[0] === "commit"), []);
-    assert.deepEqual(w.lines.filter((l) => l.includes("alpha-epic.md is finished")), [`run-queue: alpha-epic.md is finished: its file is deleted, its Decided by agent entries moved to ${AGENT_DECISIONS_FILE} in alpha's last commit on its run branch`]);
+    assert.deepEqual(w.lines.filter((l) => l.includes("alpha-epic.md is finished")), ["run-queue: alpha-epic.md is finished: its file is deleted in alpha's last commit on its run branch"]);
   });
 });
 
