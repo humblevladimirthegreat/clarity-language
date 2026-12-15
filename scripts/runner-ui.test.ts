@@ -682,6 +682,28 @@ describe("runner-ui server, on recorded git", () => {
     assert.deepEqual([story?.kind, story?.priority], ["story", null]);
   });
 
+  it("writes a follow-ups epic's urgent refill with `urgent: true`, beside a full one, and shows its tagged items and open urgent refill", async () => {
+    const r = (await replayAsync(SCENES, "urgentRefill")).result;
+    const id = "fu-urgent-refill-2026-12-10";
+    const full = "fu-refill-2026-12-10";
+    assert.deepEqual(r.first, { status: 200, ok: true, message: `wrote ${id} for fu.md` });
+    assert.deepEqual(r.written, [`${id}.md`]);
+    assert.deepEqual(r.second, { status: 409, ok: false, message: `open refill ${id}` });
+    assert.deepEqual(r.full, { status: 200, ok: true, message: `wrote ${full} for fu.md` }, "an open urgent refill does not refuse a full one");
+    assert.deepEqual(r.noSource, { status: 409, ok: false, message: "no urgent items" });
+    assert.equal(r.bad, 400);
+    assert.deepEqual(r.commits, [`refill ${id}: written for fu.md (runner UI)`, `refill ${full}: written for fu.md (runner UI)`], "the refusals commit nothing");
+    const items = backlogBodySchema.parse(r.backlog).items;
+    assert.deepEqual(items.find((item) => item.name === "fu.md")?.refill, {
+      open: full,
+      refusal: `open refill ${full}`,
+      last: null,
+      urgent: { count: 1, oldest: "2026-12-07", days: 3 },
+      urgentRefill: { open: id, refusal: `open refill ${id}` },
+    });
+    assert.equal(items.find((item) => item.name === "opt.md")?.refill?.urgentRefill, null, "an epic with no Source: line has no urgent refill");
+  });
+
   it("moves a story and sets its flags, committing its file alone, keeping the areas it took from the epic it leaves, and refuses a taken-up story or an epic not READY", async () => {
     const r = (await replayAsync(SCENES, "storyEdit")).result;
     const rel = `${STORIES_DIR}/mover.md`;

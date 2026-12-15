@@ -23,8 +23,8 @@
 // (`{ kind, name, priority }`, `kind` `story` or `epic`) sets that story's or epic's priority, a missing or `null` one clearing it,
 // with 400 for a bad kind or name or a priority that is not a number, 409 for a number the priority rule refuses and 404 for a missing file; `skip-retro` (`{ name, on }`) sets or clears a story's `skipRetro`;
 // both are commands to the backlog's store as the writer `ui`, which change no file and commit nothing, and a refused one answers 409 with the refusal; `stop-after` (`{ name, on }`) sets the settings' `stopAfter` to an open story, or clears it
-// when it names that story, and `force-next` (`{ name, on }`) sets or clears `forceNext` the same way; `refill` (`{ epic }`) writes standing epic `epic`'s refill story and commits it alone
-// (`standing-epics.md#refill`), with 400 for a bad name and 409 with the writer's reason when it writes none; `decide`
+// when it names that story, and `force-next` (`{ name, on }`) sets or clears `forceNext` the same way; `refill` (`{ epic, urgent? }`) writes standing epic `epic`'s refill story, its urgent refill with
+// `urgent: true`, and commits it alone (`standing-epics.md#refill`), with 400 for a bad name and 409 with the writer's reason when it writes none; `decide`
 // (`{ target, n, answer }`, `{ target, n, accept: true }` or `{ target, all: true }`) answers a parked story's or
 // epic's decisions as the writer `ui` (scripts/lib/backlog-decide.ts), committing the file alone, with 409 for its refusal; `cloud` (`{ id, again? }`) runs
 // `run-story <id> --cloud [--again]`, waits for it, and answers with its output (a session's URL, or the stories a held
@@ -125,7 +125,8 @@ export type StartWatcher = (root: string, id: string) => number | null;
 /**
  * What the server runs: the runner's launch, the cloud launch and its cancel, a claim's release, a watcher's start, the git
  * the status and the backlog's `next` read and the `refill` and `decide` writes commit with (each callee's own real git when absent), the clock a
- * `decide` write dates its answers with and a `refill` write names its story by, and the doctor's lines (cached); tests pass stubs.
+ * `decide` write dates its answers with, a `refill` write names its story by and the backlog's today counts its urgent items' age from, and the doctor's
+ * lines (cached); tests pass stubs.
  */
 type Deps = { launch: typeof launchRunner; cloudLaunch: CloudLaunch; cloudCancel: CloudCancel; release: SessionRelease; startWatcher: StartWatcher; git: GitRun | undefined; now: () => Date; doctor: () => Promise<DoctorLine[]> };
 
@@ -214,8 +215,9 @@ async function control(root: Checkout, request: ActionRequest, deps: Deps): Prom
     case "force-next":
       return storyMark(root, "forceNext", request.body);
     case "refill": {
-      const { epic } = request.body;
-      const wrote = writeRefill(root, epic, { via: "runner UI", today: deps.now().toISOString().slice(0, 10), ...(deps.git ? { git: deps.git } : {}) });
+      const { epic, urgent } = request.body;
+      const scope = urgent ? "urgent" : "full";
+      const wrote = writeRefill(root, epic, { via: "runner UI", today: deps.now().toISOString().slice(0, 10), scope, ...(deps.git ? { git: deps.git } : {}) });
       return wrote.ok ? replied({ ok: true, message: `wrote ${wrote.id} for ${epic}` }) : refused(409, wrote.reason);
     }
     case "decide":
@@ -507,7 +509,7 @@ async function read(root: Checkout, url: URL, deps: Deps): Promise<Answer | null
       return { status: 200, body };
     }
     case "/api/backlog": {
-      const body: BacklogView = backlogView(loadBacklog(root, new Date()), join(root, relative(REPO_ROOT, LEDGER_PATH)), deps.git);
+      const body: BacklogView = backlogView(loadBacklog(root, deps.now()), join(root, relative(REPO_ROOT, LEDGER_PATH)), deps.git);
       return { status: 200, body };
     }
     case "/api/live": {

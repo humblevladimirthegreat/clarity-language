@@ -145,29 +145,44 @@ function storyRowId(id: string): string {
   return `story-row-${id}`;
 }
 
+/** The **open** link to refill `id`'s row, `what` naming it in the title (`open refill`, `open urgent refill`). */
+function refillOpenLink(epic: string, id: string, what: string): HTMLAnchorElement {
+  const link = el("a", "refill-open", `open ${id}`);
+  link.href = `#${storyRowId(id)}`;
+  link.title = `${id}, ${epic}'s ${what}`;
+  link.addEventListener("click", (event) => {
+    // A row folded under **No priority** is not drawn: unfold the items with no priority first.
+    if (document.getElementById(storyRowId(id)) !== null || !noPriorityShut) return;
+    event.preventDefault();
+    noPriorityShut = false;
+    if (lastBacklog) renderBacklog(lastBacklog);
+    document.getElementById(storyRowId(id))?.scrollIntoView({ block: "center" });
+  });
+  return link;
+}
+
 /**
  * Standing epic `epic`'s refill controls on its head (`standing-epics.md#refill`): the **New refill** button, disabled and
- * titled with the reason while a new refill is refused; the open refill as an **open** link to its row; and the last
- * refill's outcome. A press posts `refill`, then polls the backlog, where the new story shows under **No priority**.
+ * titled with the reason while a new refill is refused; its tagged items as an orange `N urgent, oldest D days`, when it
+ * has any; the open refill as an **open** link to its row; for an epic with a **Source:** line, the **New urgent
+ * refill** button and its open urgent refill the same way; and the last refill's outcome. A press posts `refill`
+ * (`urgent: true` for an urgent one), then polls the backlog, where the new story shows under **No priority**.
  */
 function refillControls(epic: string, refill: NonNullable<BacklogItemView["refill"]>): Node[] {
   const title = refill.refusal ?? `Write ${epic}'s refill story, with no priority, and commit it`;
   const button = postButton({ text: "New refill", title, path: "refill", body: { epic } }, { cls: "refill", disabled: refill.refusal !== null });
   const parts: Node[] = [button];
-  if (refill.open !== null) {
-    const id = refill.open;
-    const link = el("a", "refill-open", `open ${id}`);
-    link.href = `#${storyRowId(id)}`;
-    link.title = `${id}, ${epic}'s open refill`;
-    link.addEventListener("click", (event) => {
-      // A row folded under **No priority** is not drawn: unfold the items with no priority first.
-      if (document.getElementById(storyRowId(id)) !== null || !noPriorityShut) return;
-      event.preventDefault();
-      noPriorityShut = false;
-      if (lastBacklog) renderBacklog(lastBacklog);
-      document.getElementById(storyRowId(id))?.scrollIntoView({ block: "center" });
-    });
-    parts.push(link);
+  if (refill.urgent !== null) {
+    const { count, oldest, days } = refill.urgent;
+    const words = `${count} urgent, oldest ${days} day${days === 1 ? "" : "s"}`;
+    parts.push(badge(words, "warn", `${epic}'s source holds ${count} item${count === 1 ? "" : "s"} tagged urgent, the oldest from ${oldest}`));
+  }
+  if (refill.open !== null) parts.push(refillOpenLink(epic, refill.open, "open refill"));
+  const urgent = refill.urgentRefill;
+  if (urgent !== null) {
+    const urgentTitle = urgent.refusal ?? `Write ${epic}'s urgent refill story, over its urgent items only, with no priority, and commit it`;
+    parts.push(postButton({ text: "New urgent refill", title: urgentTitle, path: "refill", body: { epic, urgent: true } }, { cls: "refill", disabled: urgent.refusal !== null }));
+    if (urgent.open !== null) parts.push(refillOpenLink(epic, urgent.open, "open urgent refill"));
   }
   if (refill.last !== null) {
     parts.push(el("span", "muted", `last refill ${refill.last.at.slice(0, 10)}: ${refill.last.written} written, ${refill.last.auto} auto`));
