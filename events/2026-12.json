@@ -34650,5 +34650,237 @@
       "id": "runner-tests-and-test-helpers",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-15T13:48:36.432Z",
+    "by": "session",
+    "command": {
+      "id": "grammar-and-procedure-wording",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-22T03:00:00.000Z",
+        "used": 3
+      },
+      "session": "c586bd30-91d4-4808-a840-e067c47055f3",
+      "worktree": ".claude/worktrees/grammar-and-procedure-wording"
+    },
+    "seq": 1974,
+    "subject": {
+      "id": "grammar-and-procedure-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:49:26.870Z",
+    "by": "session",
+    "command": {
+      "id": "construction-use-index",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 0.7927678
+      }
+    },
+    "seq": 1975,
+    "subject": {
+      "id": "construction-use-index",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:49:26.959Z",
+    "by": "session",
+    "command": {
+      "id": "construction-use-index",
+      "kind": "finishing"
+    },
+    "seq": 1976,
+    "subject": {
+      "id": "construction-use-index",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:49:27.023Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:49:26.999Z",
+      "id": "construction-use-index",
+      "kind": "step-begun",
+      "main": "0f3460b950898b8126d86ed9effdbab2735c4829",
+      "step": "rebase",
+      "tip": "116079f2677bfeb0f7a5e83baa0a455ade2d9301"
+    },
+    "seq": 1977,
+    "subject": {
+      "id": "construction-use-index",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:49:27.072Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:49:27.058Z",
+      "id": "construction-use-index",
+      "kind": "session-landing-begun",
+      "main": "0f3460b950898b8126d86ed9effdbab2735c4829",
+      "step": "merged",
+      "tip": "116079f2677bfeb0f7a5e83baa0a455ade2d9301"
+    },
+    "seq": 1978,
+    "subject": {
+      "id": "construction-use-index",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:49:27.123Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:49:27.112Z",
+      "id": "construction-use-index",
+      "kind": "step-begun",
+      "main": "0f3460b950898b8126d86ed9effdbab2735c4829",
+      "step": "rebase",
+      "tip": "116079f2677bfeb0f7a5e83baa0a455ade2d9301"
+    },
+    "seq": 1979,
+    "subject": {
+      "id": "construction-use-index",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:49:27.298Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:49:27.279Z",
+      "id": "construction-use-index",
+      "kind": "step-begun",
+      "main": "0f3460b950898b8126d86ed9effdbab2735c4829",
+      "step": "rebase",
+      "tip": "86c8cbce0e7f013ea7ed97f7f12c744b46b3f9f0"
+    },
+    "seq": 1980,
+    "subject": {
+      "id": "construction-use-index",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:49:29.762Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:49:29.754Z",
+      "id": "construction-use-index",
+      "kind": "step-begun",
+      "main": "0f3460b950898b8126d86ed9effdbab2735c4829",
+      "step": "verify",
+      "tip": "2916d9015a170fc8342860154b332dcecd977627"
+    },
+    "seq": 1981,
+    "subject": {
+      "id": "construction-use-index",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:51:00.922Z",
+    "by": "session",
+    "command": {
+      "id": "construction-use-index",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 1982,
+    "subject": {
+      "id": "construction-use-index",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:51:00.968Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:51:00.960Z",
+      "id": "construction-use-index",
+      "kind": "step-begun",
+      "main": "0f3460b950898b8126d86ed9effdbab2735c4829",
+      "step": "merge",
+      "tip": "2916d9015a170fc8342860154b332dcecd977627"
+    },
+    "seq": 1983,
+    "subject": {
+      "id": "construction-use-index",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:51:01.196Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:51:01.185Z",
+      "id": "construction-use-index",
+      "kind": "step-begun",
+      "main": "dbe0174f2b6019cc12b25dfd420e46e7fddf7016",
+      "step": "fold",
+      "tip": "2916d9015a170fc8342860154b332dcecd977627"
+    },
+    "seq": 1984,
+    "subject": {
+      "id": "construction-use-index",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:51:01.754Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:51:01.742Z",
+      "id": "construction-use-index",
+      "kind": "step-begun",
+      "main": "dbe0174f2b6019cc12b25dfd420e46e7fddf7016",
+      "step": "cleanup",
+      "tip": "2916d9015a170fc8342860154b332dcecd977627"
+    },
+    "seq": 1985,
+    "subject": {
+      "id": "construction-use-index",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:51:02.088Z",
+    "by": "session",
+    "command": {
+      "id": "construction-use-index",
+      "kind": "done"
+    },
+    "seq": 1986,
+    "subject": {
+      "id": "construction-use-index",
+      "kind": "story"
+    }
   }
 ]

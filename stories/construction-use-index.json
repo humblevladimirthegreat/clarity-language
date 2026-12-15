@@ -2,15 +2,42 @@
   "created": "2026-12-14T19:00:52.849Z",
   "life": {
     "finished": [],
-    "phase": "1",
     "phases": [
       "1"
     ],
-    "rest": true,
     "sessions": [
       "a36812d8-2744-4dfb-a7ca-82c02da5a543"
     ],
-    "status": "running",
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "id": "session-1",
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 0.7927678
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "id": "session-2",
+        "step": "rebase",
+        "usd": 0
+      }
+    ],
+    "status": "done",
     "takenUp": "2026-12-15T13:40:35.705Z"
   },
   "priority": {
@@ -20,6 +47,12 @@
   },
   "sessionBuild": {
     "claimed": "2026-12-15T13:40:35.705Z",
+    "landingBegun": {
+      "at": "2026-12-15T13:49:27.058Z",
+      "main": "0f3460b950898b8126d86ed9effdbab2735c4829",
+      "step": "merged",
+      "tip": "116079f2677bfeb0f7a5e83baa0a455ade2d9301"
+    },
     "reading": {
       "resets_at": "2026-12-22T03:00:00.000Z",
       "used": 3
