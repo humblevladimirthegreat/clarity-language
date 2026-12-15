@@ -40189,5 +40189,275 @@
       "id": "hygiene-eslint-code",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-15T22:29:42.999Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-decision-ledger",
+      "kind": "park-cleared"
+    },
+    "seq": 2283,
+    "subject": {
+      "id": "agent-decision-ledger",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:29:44.616Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-decision-ledger",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 9
+        },
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 2284,
+    "subject": {
+      "id": "agent-decision-ledger",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:52:04.032Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-decision-ledger",
+      "kind": "phase-started",
+      "session": "6dc7149a-e6ae-4341-b3f9-420b282aae51"
+    },
+    "seq": 2285,
+    "subject": {
+      "id": "agent-decision-ledger",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:52:05.762Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 10.44
+      },
+      "finished": "1",
+      "id": "agent-decision-ledger",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 9
+        },
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 10.44
+      }
+    },
+    "seq": 2286,
+    "subject": {
+      "id": "agent-decision-ledger",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:52:05.889Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-decision-ledger",
+      "kind": "finishing"
+    },
+    "seq": 2287,
+    "subject": {
+      "id": "agent-decision-ledger",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:52:05.916Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T22:52:05.909Z",
+      "id": "agent-decision-ledger",
+      "kind": "step-begun",
+      "main": "2244bd24ba4a72d734422fb929d10dc87c14fcc4",
+      "step": "retro",
+      "tip": "6761977cbd9d6057ff5c49d977419bd2fca1679e"
+    },
+    "seq": 2288,
+    "subject": {
+      "id": "agent-decision-ledger",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:52:25.389Z",
+    "by": "session",
+    "command": {
+      "id": "rulings-feelings-topic",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 8
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 11.762517799999996
+      }
+    },
+    "seq": 2289,
+    "subject": {
+      "id": "rulings-feelings-topic",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:52:25.432Z",
+    "by": "session",
+    "command": {
+      "id": "rulings-feelings-topic",
+      "kind": "finishing"
+    },
+    "seq": 2290,
+    "subject": {
+      "id": "rulings-feelings-topic",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:52:25.452Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T22:52:25.446Z",
+      "id": "rulings-feelings-topic",
+      "kind": "step-begun",
+      "main": "2244bd24ba4a72d734422fb929d10dc87c14fcc4",
+      "step": "rebase",
+      "tip": "1033196f60430f5efa8f0838c301310b93637d9f"
+    },
+    "seq": 2291,
+    "subject": {
+      "id": "rulings-feelings-topic",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:52:25.473Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T22:52:25.466Z",
+      "id": "rulings-feelings-topic",
+      "kind": "session-landing-begun",
+      "main": "2244bd24ba4a72d734422fb929d10dc87c14fcc4",
+      "step": "merged",
+      "tip": "1033196f60430f5efa8f0838c301310b93637d9f"
+    },
+    "seq": 2292,
+    "subject": {
+      "id": "rulings-feelings-topic",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:52:25.496Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T22:52:25.489Z",
+      "id": "rulings-feelings-topic",
+      "kind": "step-begun",
+      "main": "2244bd24ba4a72d734422fb929d10dc87c14fcc4",
+      "step": "rebase",
+      "tip": "1033196f60430f5efa8f0838c301310b93637d9f"
+    },
+    "seq": 2293,
+    "subject": {
+      "id": "rulings-feelings-topic",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:52:25.573Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T22:52:25.568Z",
+      "id": "rulings-feelings-topic",
+      "kind": "step-begun",
+      "main": "2244bd24ba4a72d734422fb929d10dc87c14fcc4",
+      "step": "merge",
+      "tip": "b0454ff547035de837d57130bf89c71a1db01de7"
+    },
+    "seq": 2294,
+    "subject": {
+      "id": "rulings-feelings-topic",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:52:25.714Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T22:52:25.709Z",
+      "id": "rulings-feelings-topic",
+      "kind": "step-begun",
+      "main": "53794a337e2e361d57c21ae167378be04d3ee557",
+      "step": "fold",
+      "tip": "b0454ff547035de837d57130bf89c71a1db01de7"
+    },
+    "seq": 2295,
+    "subject": {
+      "id": "rulings-feelings-topic",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:52:25.958Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T22:52:25.954Z",
+      "id": "rulings-feelings-topic",
+      "kind": "step-begun",
+      "main": "53794a337e2e361d57c21ae167378be04d3ee557",
+      "step": "cleanup",
+      "tip": "b0454ff547035de837d57130bf89c71a1db01de7"
+    },
+    "seq": 2296,
+    "subject": {
+      "id": "rulings-feelings-topic",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:52:26.353Z",
+    "by": "session",
+    "command": {
+      "id": "rulings-feelings-topic",
+      "kind": "done"
+    },
+    "seq": 2297,
+    "subject": {
+      "id": "rulings-feelings-topic",
+      "kind": "story"
+    }
   }
 ]
