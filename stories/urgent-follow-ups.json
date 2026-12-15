@@ -9,20 +9,12 @@
         "usd": 7.51
       }
     ],
-    "end": {
-      "at": "2026-12-15T13:33:52.277Z",
-      "main": "38b96d739913432f0141f6ad92f78e0e4aab92ea",
-      "step": "optimize",
-      "tip": "cfb92128eca69db74eb8a191334636bbe60a07a7"
-    },
     "finished": [
       "1"
     ],
-    "phase": "1",
     "phases": [
       "1"
     ],
-    "rest": true,
     "sessions": [
       "1616325a-7bf0-4010-a492-8d7311b72f23"
     ],
@@ -54,9 +46,35 @@
         "id": "runner-2",
         "step": "retro",
         "usd": 1.25
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "id": "runner-3",
+        "step": "optimize",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "id": "runner-4",
+        "step": "rebase",
+        "usd": 0
       }
     ],
-    "status": "finishing",
+    "status": "done",
     "takenUp": "2026-12-15T13:04:14.194Z"
   },
   "priority": {

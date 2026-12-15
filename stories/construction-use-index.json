@@ -1,12 +1,33 @@
 {
   "created": "2026-12-14T19:00:52.849Z",
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "a36812d8-2744-4dfb-a7ca-82c02da5a543"
+    ],
+    "status": "running",
+    "takenUp": "2026-12-15T13:40:35.705Z"
   },
   "priority": {
     "at": "2026-12-14T18:56:56.312Z",
     "by": "agent",
     "value": 3
+  },
+  "sessionBuild": {
+    "claimed": "2026-12-15T13:40:35.705Z",
+    "reading": {
+      "resets_at": "2026-12-22T03:00:00.000Z",
+      "used": 3
+    },
+    "sessions": [
+      "a36812d8-2744-4dfb-a7ca-82c02da5a543"
+    ],
+    "worktree": ".claude/worktrees/construction-use-index"
   },
   "skipRetro": false,
   "staged": {}

@@ -34112,5 +34112,189 @@
       "id": "lint-meta-docs-speed",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-15T13:38:18.288Z",
+    "by": "runner",
+    "command": {
+      "id": "urgent-follow-ups",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 1943,
+    "subject": {
+      "id": "urgent-follow-ups",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:38:18.316Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T13:38:18.310Z",
+      "id": "urgent-follow-ups",
+      "kind": "step-begun",
+      "main": "0bb7fde265e37c8b2fac54539754d45d09aa1a95",
+      "step": "rebase",
+      "tip": "6670b005540a037e5a2bb0a38004411179738fae"
+    },
+    "seq": 1944,
+    "subject": {
+      "id": "urgent-follow-ups",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:38:18.560Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T13:38:18.543Z",
+      "id": "urgent-follow-ups",
+      "kind": "step-begun",
+      "main": "0bb7fde265e37c8b2fac54539754d45d09aa1a95",
+      "step": "rebase",
+      "tip": "e1af0e96f04e6128ef8d7d89f34aa25910a80cbc"
+    },
+    "seq": 1945,
+    "subject": {
+      "id": "urgent-follow-ups",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:38:21.614Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T13:38:21.602Z",
+      "id": "urgent-follow-ups",
+      "kind": "step-begun",
+      "main": "0bb7fde265e37c8b2fac54539754d45d09aa1a95",
+      "step": "verify",
+      "tip": "e03f14ec64ca87b1d822bb1eae97379b43aa2cc4"
+    },
+    "seq": 1946,
+    "subject": {
+      "id": "urgent-follow-ups",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:40:35.705Z",
+    "by": "session",
+    "command": {
+      "id": "construction-use-index",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-22T03:00:00.000Z",
+        "used": 3
+      },
+      "session": "a36812d8-2744-4dfb-a7ca-82c02da5a543",
+      "worktree": ".claude/worktrees/construction-use-index"
+    },
+    "seq": 1947,
+    "subject": {
+      "id": "construction-use-index",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:41:20.162Z",
+    "by": "runner",
+    "command": {
+      "id": "urgent-follow-ups",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 1948,
+    "subject": {
+      "id": "urgent-follow-ups",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:41:20.219Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T13:41:20.206Z",
+      "id": "urgent-follow-ups",
+      "kind": "step-begun",
+      "main": "0bb7fde265e37c8b2fac54539754d45d09aa1a95",
+      "step": "merge",
+      "tip": "e03f14ec64ca87b1d822bb1eae97379b43aa2cc4"
+    },
+    "seq": 1949,
+    "subject": {
+      "id": "urgent-follow-ups",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:41:20.579Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T13:41:20.565Z",
+      "id": "urgent-follow-ups",
+      "kind": "step-begun",
+      "main": "670ec90d8e7d272e3f3b6756e7c6fcc449666566",
+      "step": "fold",
+      "tip": "e03f14ec64ca87b1d822bb1eae97379b43aa2cc4"
+    },
+    "seq": 1950,
+    "subject": {
+      "id": "urgent-follow-ups",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:41:23.910Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T13:41:23.901Z",
+      "id": "urgent-follow-ups",
+      "kind": "step-begun",
+      "main": "670ec90d8e7d272e3f3b6756e7c6fcc449666566",
+      "step": "cleanup",
+      "tip": "e03f14ec64ca87b1d822bb1eae97379b43aa2cc4"
+    },
+    "seq": 1951,
+    "subject": {
+      "id": "urgent-follow-ups",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:41:24.461Z",
+    "by": "runner",
+    "command": {
+      "id": "urgent-follow-ups",
+      "kind": "done"
+    },
+    "seq": 1952,
+    "subject": {
+      "id": "urgent-follow-ups",
+      "kind": "story"
+    }
   }
 ]
