@@ -4,7 +4,7 @@
   "after": [],
   "related": [],
   "effort": "xhigh",
-  "size": 2,
+  "size": 7,
   "defer_until": null
 }
 ---

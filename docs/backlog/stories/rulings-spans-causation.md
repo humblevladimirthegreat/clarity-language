@@ -6,7 +6,7 @@
   ],
   "related": [],
   "effort": "xhigh",
-  "size": 2,
+  "size": 6,
   "defer_until": null
 }
 ---
