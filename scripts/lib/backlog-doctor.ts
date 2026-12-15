@@ -8,6 +8,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { invariant } from "../../src/assert.ts";
 import { defineCli } from "../../src/define-cli.mjs";
 
 import type { BacklogRecords, BacklogSubject, Command } from "./backlog-commands.ts";
@@ -48,8 +49,9 @@ export type DoctorLine = { check: DoctorCheck; subject: string; problem: string;
  * What the doctor reads: git (trimmed stdout), whether a path exists, a file's text (null when it cannot be read), the
  * store's records, the watchers alive, whether a story's landing is under way, the step a live runner's lock names for
  * a story (null with no live runner or no step), the store's last event number (0 with none), the backup's last
- * event number (0 with no event, null when the clone has no snapshot), and the clock and transcripts' root folder a
- * claim's activity is read with (`claims`, the real ones when not given).
+ * event number (0 with no event, null when the clone has no snapshot), the time of the store's event `seq` (which it
+ * must have), and the clock and transcripts' root folder a claim's activity is read with (`claims`, the real ones
+ * when not given); the backup's age is read with the same clock.
  */
 export type DoctorDeps = {
   git: GitRun;
@@ -61,6 +63,7 @@ export type DoctorDeps = {
   runnerStep: (id: string) => RunStep | null;
   lastEvent: () => number;
   backedEvent: () => number | null;
+  eventAt: (seq: number) => string;
   claims: Omit<ClaimReadOptions, "git">;
 };
 
@@ -320,7 +323,15 @@ function claimRun(ctx: Ctx, id: string, claim: SessionBuild): DoctorLine[] {
   return out;
 }
 
-/** The store's last event against the backup's: a note when the backup is missing, behind or ahead. */
+/**
+ * How far the backup may trail the store before the doctor notes it: fewer than `BACKUP_EVENTS_BEHIND` events, the
+ * oldest of them younger than `BACKUP_HOURS_BEHIND` hours. Each push to main backs the store up, and between pushes a
+ * few dozen events are normal (41 at the 99th percentile in December 2026), and so is a night with no push.
+ */
+export const BACKUP_EVENTS_BEHIND = 50;
+export const BACKUP_HOURS_BEHIND = 24;
+
+/** The store's last event against the backup's: a note when the backup is missing, ahead, or behind past the limits above. */
 function backupDistance(ctx: Ctx): DoctorLine[] {
   const line = (problem: string, fix: string, behind?: number): DoctorLine[] => [{ check: "backup", subject: "store", problem, fix, severity: "note", ...(behind === undefined ? {} : { behind }) }];
   const last = ctx.deps.lastEvent();
@@ -333,7 +344,14 @@ function backupDistance(ctx: Ctx): DoctorLine[] {
   } catch (e) {
     return line(`the backup could not be read: ${messageOf(e)}`, "npm run backlog -- backup");
   }
-  if (backed < last) return line(`the store's last event is ${last}, and the backup's ${backed}: ${last - backed} events are not backed up`, "npm run backlog -- backup", last - backed);
+  if (backed < last) {
+    const behind = last - backed;
+    const oldest = ctx.deps.eventAt(backed + 1);
+    const now = (ctx.deps.claims.now ?? new Date()).getTime();
+    const hours = (now - Date.parse(oldest)) / 3_600_000;
+    if (behind < BACKUP_EVENTS_BEHIND && hours < BACKUP_HOURS_BEHIND) return [];
+    return line(`the store's last event is ${last}, and the backup's ${backed}: ${behind} events are not backed up, the oldest from ${oldest}`, "npm run backlog -- backup", behind);
+  }
   if (backed > last) return line(`the backup's last event is ${backed}, past the store's ${last}: the store lacks events the backup holds`, "npm run backlog -- state-log");
   return [];
 }
@@ -381,6 +399,11 @@ export function doctorDeps(root: Checkout): DoctorDeps {
     runnerStep: (id) => (isRunning(root).running ? (readLock(root)?.steps?.[id] ?? null) : null),
     lastEvent: () => storeFor(root).events().at(-1)?.seq ?? 0,
     backedEvent: () => backedEvent(root),
+    eventAt: (seq) => {
+      const event = storeFor(root).events().find((e) => e.seq === seq);
+      invariant(event, `the store has no event ${seq}`);
+      return event.at;
+    },
     claims: {},
   };
 }

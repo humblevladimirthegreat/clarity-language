@@ -78,6 +78,8 @@ type World = {
   /** The store's last event, and the backup's (null with no backup). */
   last: number;
   backed: number | null;
+  /** The time of every store event (the scenes' clock, `NOW`, when not given). */
+  eventAt?: string;
   /** More paths that exist, under the root (a claim's worktree). */
   paths?: string[];
 };
@@ -96,6 +98,10 @@ type Ctx = { root: string; git: GitRun; t: Tips };
 
 /** A journal entry about to run `step`, with the branch at commit `tip` and `main` at its tip. */
 const entry = (c: Ctx, step: JournalEntry["step"], tip: string): JournalEntry => ({ step, main: c.t["main"]!, tip: c.t[tip]!, at: "2026-12-01T10:00:00Z" });
+
+/** The backup scenes' clock, and the deps that read it. */
+const NOW = "2026-12-11T10:00:00Z";
+const AT_NOW: Partial<DoctorDeps> = { claims: { now: new Date(NOW) } };
 
 /** The doctor's deps reading `w`, with the scene's git: its paths exist, and its files hold its texts. */
 function depsOf(c: Ctx, w: World): DoctorDeps {
@@ -123,6 +129,7 @@ function depsOf(c: Ctx, w: World): DoctorDeps {
     runnerStep: (id) => w.steps[id] ?? null,
     lastEvent: () => w.last,
     backedEvent: () => w.backed,
+    eventAt: () => w.eventAt ?? NOW,
     claims: {},
   };
 }
@@ -257,8 +264,14 @@ const CASES = {
     w.paths = ids.map((id) => `.claude/worktrees/${id}`);
     return withTranscripts(c, w, "2026-12-11T10:00:00Z", { "s-fresh": "2026-12-11T09:00:00Z", "s-edge": "2026-12-11T04:00:00Z", "s-idle": "2026-12-11T03:59:00Z" });
   },
-  /** The backup behind the store, missing, missing on an empty store, ahead, and unreadable. */
-  backupBehind: (c) => lines(c, { ...clean(c), backed: 1 }),
+  /**
+   * The backup behind the store by many events, by a few, by a few a day old and by a few a little younger; then
+   * missing, missing on an empty store, ahead, and unreadable.
+   */
+  backupBehind: (c) => lines(c, { ...clean(c), backed: 1, last: 51 }, AT_NOW),
+  backupFew: (c) => lines(c, { ...clean(c), backed: 1, last: 50 }, AT_NOW),
+  backupOld: (c) => lines(c, { ...clean(c), backed: 1, eventAt: "2026-12-10T10:00:00Z" }, AT_NOW),
+  backupYoung: (c) => lines(c, { ...clean(c), backed: 1, eventAt: "2026-12-10T10:01:00Z" }, AT_NOW),
   backupNone: (c) => lines(c, { ...clean(c), backed: null }),
   backupEmpty: (c) => lines(c, { ...clean(c), backed: null, last: 0 }),
   backupAhead: (c) => lines(c, { ...clean(c), backed: 6 }),
