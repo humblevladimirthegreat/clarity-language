@@ -33,6 +33,9 @@ if [[ "${1:-}" == "--npmrc-only" ]]; then
 fi
 
 sudo chown -R node:node /home/node/.claude
+# The claude-code feature installs as root; let `node` own the npm global
+# folder so Claude Code's auto-updater can replace itself.
+sudo chown -R node /usr/local/share/npm-global
 
 move_allow_scripts
 
