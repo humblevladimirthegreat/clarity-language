@@ -651,8 +651,8 @@ const where = (s: Story): string => (s.epic === null ? "lone" : md(s.epic));
 /**
  * `next`: what the runner starts when each story in a slot ends (`whenEachEnds`), one line per case, so every line is
  * the runner's own pick (`pickStory`) for that moment: a free slot's pick first (`now:`), then `when <id> ends:` for
- * each story in a slot, with the area it falls back to and the `prioritize` line when they apply. With no story in a
- * slot, one bare line, the pick now. `--explain` prints each case's walk under its line, and each story it skips for an
+ * each story in a slot, with the area it falls back to and the `prioritize` line when they apply, then a line for each
+ * stopped story, which holds no slot. With no story in a slot and none stopped, one bare line, the pick now. `--explain` prints each case's walk under its line, and each story it skips for an
  * `after` on a story still under way. A `forceNext` that no case takes adds a last line that says why (`forceNextLine`).
  */
 export function nextLines(backlog: Backlog, explain: boolean): string[] {
@@ -660,7 +660,7 @@ export function nextLines(backlog: Backlog, explain: boolean): string[] {
   const ctx = pickContext(backlog);
   const cases = whenEachEnds(backlog, now, ctx);
   const only = cases[0];
-  const lines = !now.inSlot.length && only?.kind === "now" ? bareLines(backlog, only, explain, now.all.length > 0) : cases.flatMap((c) => caseLines(c, explain));
+  const lines = !now.inSlot.length && !now.stopped.length && only?.kind === "now" ? bareLines(backlog, only, explain, now.all.length > 0) : cases.flatMap((c) => caseLines(c, explain));
   return [...lines, ...forceNextLine(backlog, ctx.forceNext ?? null, cases)];
 }
 
@@ -802,7 +802,7 @@ export function queueLines(backlog: Backlog, args: { explain: boolean; count: nu
     for (const story of heldOff) out.push(`off slot: ${pickText({ kind: "under-way", story })} held for ${waiting.get(story.id)}`);
     taken = [...slots.flatMap((s) => (s.kind === "under-way" || s.kind === "story" ? [s.story] : [])), ...heldOff, ...now.cloud];
     if (slots.some(isRefillPick)) return out;
-  } else for (const story of [...now.inSlot, ...heldOff]) out.push(`under way: ${pickText({ kind: "under-way", story })}${waiting.has(story.id) ? `, held off a slot for ${waiting.get(story.id)}` : ""}`);
+  } else for (const story of [...now.inSlot, ...now.stopped, ...heldOff]) out.push(`under way: ${pickText({ kind: "under-way", story })}${waiting.has(story.id) ? `, held off a slot for ${waiting.get(story.id)}` : ""}`);
   if (args.count === null) return out;
   let ahead: QueuePick[];
   if (args.slots) ahead = queueAhead(backlog, args.count, taken, ctx).picks;
@@ -1340,10 +1340,10 @@ function setPriority(root: Checkout, args: Extract<BacklogArgs, { command: "prio
  * says, with `--by user` and `--by ui` refused in a Claude Code session as `priority` refuses them. A refusal or a
  * refused commit throws its reason, having changed nothing in the store.
  */
-function answerDecisions(root: Checkout, args: Extract<BacklogArgs, { command: "decide" }>, env: NodeJS.ProcessEnv, git: GitRun): string[] {
+function answerDecisions(root: Checkout, args: Extract<BacklogArgs, { command: "decide" }>, env: NodeJS.ProcessEnv, git: GitRun, now: () => Date): string[] {
   if (env["CLAUDECODE"] && (args.by === "user" || args.by === "ui")) throw new Error(`\`--by ${args.by}\` is refused in a Claude Code session (\`CLAUDECODE\` is set): an agent answers as \`agent\``);
   const by = args.by ?? writerOf(env);
-  const r = decide(root, { target: args.target, n: args.n, answer: args.answer }, by, { git, now: () => new Date() });
+  const r = decide(root, { target: args.target, n: args.n, answer: args.answer }, by, { git, now });
   if (!r.ok) throw new Error(r.reason);
   const kind = args.target.endsWith(".md") ? "epic" : "story";
   const list = (ns: number[]): string => `decision${ns.length === 1 ? "" : "s"} ${ns.join(", ")}`;
@@ -1471,9 +1471,10 @@ export type Outcome = { lines: string[]; errors: string[]; code: number };
  * Runs one command on the checkout at `root`; returns its lines, the lines among them built from an error or a
  * refusal, and its exit code. A command that does not say which of its lines are errors has them all as errors when
  * it exits nonzero, and none when it exits 0. A bad command line or story id exits 2, and so does a store that cannot
- * be opened or refuses a write. `env` says who is writing (`writerOf`), `git` runs its git.
+ * be opened or refuses a write. `env` says who is writing (`writerOf`), `git` runs its git, and `now` is the clock
+ * the backlog's day and `decide`'s answers read.
  */
-export function run(argv: string[], path: string = REPO_ROOT, env: NodeJS.ProcessEnv = process.env, git: GitRun = realGit): Outcome {
+export function run(argv: string[], path: string = REPO_ROOT, env: NodeJS.ProcessEnv = process.env, git: GitRun = realGit, now: () => Date = () => new Date()): Outcome {
   let args: BacklogArgs;
   try {
     args = parseArgs(argv);
@@ -1481,17 +1482,17 @@ export function run(argv: string[], path: string = REPO_ROOT, env: NodeJS.Proces
     const lines = [`backlog: ${(e as Error).message}`];
     return { lines, errors: lines, code: 2 };
   }
-  return runArgs(args, path, env, git);
+  return runArgs(args, path, env, git, now);
 }
 
 /** {@link run} on a command line already read. */
-export function runArgs(args: BacklogArgs, path: string = REPO_ROOT, env: NodeJS.ProcessEnv = process.env, git: GitRun = realGit): Outcome {
-  const r = runCommand(args, path, env, git);
+export function runArgs(args: BacklogArgs, path: string = REPO_ROOT, env: NodeJS.ProcessEnv = process.env, git: GitRun = realGit, now: () => Date = () => new Date()): Outcome {
+  const r = runCommand(args, path, env, git, now);
   return { lines: r.lines, errors: r.errors ?? (r.code ? r.lines : []), code: r.code };
 }
 
 /** {@link runArgs}, with `errors` left out where every line of a nonzero exit is one. */
-function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv, git: GitRun): { lines: string[]; errors?: string[]; code: number } {
+function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv, git: GitRun, now: () => Date): { lines: string[]; errors?: string[]; code: number } {
   let root: Checkout;
   try {
     root = checkoutAt(path);
@@ -1520,10 +1521,10 @@ function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv, git
     if (args.command === "skip-retro") return { lines: setSkipRetro(root, args.id, args.on, by, git), code: 0 };
     if (args.command === "resume") return { lines: resumeStory(root, args.id, by), code: 0 };
     if (args.command === "forget") return { lines: forgetStory(root, args.id, by, git), code: 0 };
-    if (args.command === "decide") return { lines: answerDecisions(root, args, env, git), code: 0 };
+    if (args.command === "decide") return { lines: answerDecisions(root, args, env, git, now), code: 0 };
     if (args.command === "state-log") return { lines: stateLog(root, args.of, git), code: 0 };
     if (args.command === "next"|| args.command === "ready" || args.command === "show") checkRecords(root, git);
-    const backlog = loadBacklog(root, new Date(), git);
+    const backlog = loadBacklog(root, now(), git);
     switch (args.command) {
       case "next":
         if (args.slots || args.count !== null) return { lines: queueLines(backlog, args), code: 0 };

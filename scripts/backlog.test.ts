@@ -778,7 +778,7 @@ describe("backlog: follow-ups-prune", () => {
 });
 
 describe("backlog: migrate", () => {
-  it("moves the files into a store with `--write`, in one commit, the four views reading the same", () => {
+  it("moves the epics into the one folder in a commit of their own, then the files into a store with `--write`, in one commit, the four views reading the same", () => {
     const { result: r, root: at } = replay(SCENES, "migrateWrite");
     assert.equal(r.out.code, 0, r.out.lines.join("\n"));
     assert.deepEqual(r.out.lines.slice(-3), [
@@ -786,7 +786,8 @@ describe("backlog: migrate", () => {
       `cut the moved values from 3 story file(s) and 3 epic(s) and deleted 1 state file(s), in commit ${r.head.slice(0, 12)}`,
       "`next --explain`, `next --count 10`, `refine`, `the runner's --status` read the same before and after",
     ]);
-    assert.deepEqual(r.writes, ["add", "commit"]);
+    assert.match(r.out.lines[0]!, /^moved 3 epic\(s\) into the one epic folder in commit [0-9a-f]{12}$/);
+    assert.deepEqual(r.writes, ["add", "commit", "add", "commit"]);
     assert.equal(r.database, true);
     assert.deepEqual(r.c, { status: "planned", phases: ["1", "2"], phase: "1" });
     assert.deepEqual(r.values, [2, true, 2]);

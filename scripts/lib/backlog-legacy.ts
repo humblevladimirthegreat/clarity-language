@@ -13,12 +13,12 @@ import { loadFiles, type StoryFile } from "./backlog-files.ts";
 import { aiCommit } from "./backlog-refine.ts";
 import { PRIORITY_COMMIT_PREFIX, setsPriorityByRule } from "./backlog-standing.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, OLD_EPIC_DIRS, STORIES_DIR, STORY_DIRS } from "./plan-paths.ts";
-
-/** Every folder an epic sat in before the store's upgrade to version 5: the one folder first, then the old ones. */
-const EPIC_DIRS = [EPICS_DIR, ...OLD_EPIC_DIRS] as const;
 import { parseRun, type RunResult, type StorySpec } from "./run-queue-life.ts";
 import { git as realGit, type GitRun } from "./git-run.ts";
 import type { Checkout } from "./checkouts.ts";
+
+/** Every folder an epic sat in before the store's upgrade to version 5: the one folder first, then the old ones. */
+const EPIC_DIRS = [EPICS_DIR, ...OLD_EPIC_DIRS] as const;
 
 /** The folder, from the checkout's root, where a cloud story's record was once a file: `<id>.json`. */
 export const LEGACY_CLOUD_DIR = tmpRel("state", "queues", "cloud");

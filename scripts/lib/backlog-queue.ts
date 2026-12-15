@@ -116,9 +116,14 @@ export function areaFirst<R extends NextResult>(
 export type UnderWay = {
   /**
    * In a slot or carried into one, in the order the runner takes them up: the runner's lock's, then each other open
-   * story past `todo` or stopped, not parked, not in the cloud, and not waiting.
+   * story past `todo`, not stopped, not parked, not in the cloud, and not waiting.
    */
   inSlot: Story[];
+  /**
+   * Each open story with a stop, not parked, not in the cloud, and not waiting: it holds no slot, since the runner ends a
+   * stopped story's slot and its pick passes the story over, and it counts for the slot checks as one in the cloud does.
+   */
+  stopped: Story[];
   /** The held stories that wait off a slot (`waitingStories`), at `todo` or past it, each with the story it waits for. */
   waiting: { story: Story; by: string }[];
   /** Each open story with a cloud record, held ones included: never taken up here, it counts for the slot checks. */
@@ -159,11 +164,11 @@ function begun(status: StoryStatus): boolean {
 
 /**
  * The stories under way, in one place for the launch's slot check, `next --slots` and `next --count`: those in the
- * runner's lock (`lockStories`, while it runs) and the ones its pick would carry on with (`inSlot`), the held ones
- * that wait off a slot (`waiting`), the open ones with an id in `cloudIds` (`cloud`; a done story's record left
- * behind counts for nothing), and the open ones a session build claimed, with an id in `claimIds` (`session`).
- * `stateOf` reads a story's lifecycle from its record in the store. Every story the runner counts for its slot checks
- * is in one of the four; a held cloud record still lets through a story it waits for (`exceptCloudHolders`).
+ * runner's lock (`lockStories`, while it runs) and the ones its pick would carry on with (`inSlot`), the stopped ones
+ * (`stopped`), the held ones that wait off a slot (`waiting`), the open ones with an id in `cloudIds` (`cloud`; a done
+ * story's record left behind counts for nothing), and the open ones a session build claimed, with an id in `claimIds`
+ * (`session`). `stateOf` reads a story's lifecycle from its record in the store. Every story the runner counts for its
+ * slot checks is in one of the five; a held cloud record still lets through a story it waits for (`exceptCloudHolders`).
  */
 export function underWayNow(
   backlog: Backlog,
@@ -177,18 +182,22 @@ export function underWayNow(
   const lock = lockStories.map((id) => byId.get(id)).filter((s): s is Story => s !== undefined);
   const off = (id: string): boolean => cloudIds.has(id) || claimIds.has(id);
   const holds = waitingStories(backlog, new Set(lock.map((s) => s.id)), stateOf);
-  const inSlot: Story[] = [...lock];
+  const inSlot: Story[] = [];
+  const stopped: Story[] = [];
+  for (const s of lock) (blockedBy(s.status, stateOf(s)).stop ? stopped : inSlot).push(s);
   for (const s of open) {
-    if (inSlot.includes(s) || holds.has(s.id) || off(s.id)) continue;
+    if (lock.includes(s) || holds.has(s.id) || off(s.id)) continue;
     const { parked, stop } = blockedBy(s.status, stateOf(s));
-    if ((begun(s.status) || stop) && !parked) inSlot.push(s);
+    if (parked) continue;
+    if (stop) stopped.push(s);
+    else if (begun(s.status)) inSlot.push(s);
   }
   const waiting = open.flatMap((story) => (holds.has(story.id) && !off(story.id) ? [{ story, by: holds.get(story.id)! }] : []));
-  return { inSlot, waiting, cloud: open.filter((s) => cloudIds.has(s.id)), sessionBuilds: open.filter((s) => claimIds.has(s.id) && !cloudIds.has(s.id)) };
+  return { inSlot, stopped, waiting, cloud: open.filter((s) => cloudIds.has(s.id)), sessionBuilds: open.filter((s) => claimIds.has(s.id) && !cloudIds.has(s.id)) };
 }
 
-/** Every story in `u`, in a slot, waiting off one, in the cloud, or claimed by a session build. */
-export const allUnderWay = (u: UnderWay): Story[] => [...u.inSlot, ...u.waiting.map((w) => w.story), ...u.cloud, ...u.sessionBuilds];
+/** Every story in `u`, in a slot, stopped, waiting off one, in the cloud, or claimed by a session build. */
+export const allUnderWay = (u: UnderWay): Story[] => [...u.inSlot, ...u.stopped, ...u.waiting.map((w) => w.story), ...u.cloud, ...u.sessionBuilds];
 
 /** What the runner's pick reads besides the backlog (`pickStory`). */
 export type PickContext = {
@@ -365,8 +374,8 @@ export type Skipped = { story: Story; by: string };
 
 /**
  * One case of `whenEachEnds`: `now`, the pick of a slot free now (or, with no story in a slot, the one pick); `ends`,
- * what the runner starts when `ends`, a story in a slot, ends; `stopped`, a stopped story in a slot, which ends only
- * after `resume` clears its stop, so it has no pick. `skipped` lists each story the case passes over only for an `after` on
+ * what the runner starts when `ends`, a story in a slot, ends; `stopped`, a stopped story, which holds no slot and
+ * ends only after `resume` clears its stop, so it has no pick. `skipped` lists each story the case passes over only for an `after` on
  * a story still under way in it.
  */
 export type NextCase =
@@ -397,24 +406,21 @@ function skippedFor(backlog: Backlog, still: readonly Story[]): Skipped[] {
  * the runner's pick with that story counted as merged (status `done`, as `queueAhead` counts it) and every other story
  * in a slot, and each `now` pick, busy, so the slot checks, the area preference, `prioritize` and `after` apply as they
  * will when that slot frees. A held story that waits off a slot, a story in the cloud and a session's claim stay
- * under way in every case and have none of their own; a held story whose hold clears in a case is carried on there. A
- * stopped story in a slot has a `stopped` case. A case whose story ends while the others still fill `parallel` slots
- * starts nothing.
+ * under way in every case and have none of their own; a held story whose hold clears in a case is carried on there.
+ * Each stopped story (`now.stopped`) has a `stopped` case last, with no slot behind it. A case whose story ends while
+ * the others still fill `parallel` slots starts nothing.
  */
 export function whenEachEnds(backlog: Backlog, now: UnderWay, ctx: Omit<PickContext, "busy">): NextCase[] {
   const { inSlot } = now;
   const under = allUnderWay(now);
   const free = fillSlots(backlog, { ...ctx, busy: inSlot }).slice(inSlot.length);
-  if (!inSlot.length) return [{ kind: "now", pick: free[0]!, skipped: skippedFor(backlog, under) }];
+  const stopped = now.stopped.map((ends): NextCase => ({ kind: "stopped", ends }));
+  if (!inSlot.length) return [{ kind: "now", pick: free[0]!, skipped: skippedFor(backlog, under) }, ...stopped];
   const starts = free.filter((p) => p.kind === "story");
   const nowStories = starts.map((p) => p.story);
   const nowPicks = starts.length ? starts : free.slice(0, 1);
   const cases: NextCase[] = nowPicks.map((pick) => ({ kind: "now", pick, skipped: skippedFor(backlog, under) }));
   for (const ends of inSlot) {
-    if (ctx.stateOf(ends).stop !== undefined) {
-      cases.push({ kind: "stopped", ends });
-      continue;
-    }
     const view = asMerged(backlog, new Set([ends.id]));
     const busy = [...inSlot.filter((s) => s !== ends), ...nowStories];
     const pick: SlotPick =
@@ -423,7 +429,7 @@ export function whenEachEnds(backlog: Backlog, now: UnderWay, ctx: Omit<PickCont
         : slotPick(pickStory(view, { ...ctx, busy }).pick, busy.length ? "no story passes the slot checks" : "no story is ready");
     cases.push({ kind: "ends", ends, pick, skipped: skippedFor(view, [...under.filter((s) => s !== ends), ...nowStories]) });
   }
-  return cases;
+  return [...cases, ...stopped];
 }
 
 /**

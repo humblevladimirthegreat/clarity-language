@@ -9,7 +9,7 @@ import { dirname, join } from "node:path";
 import { backlogRules, type Command } from "./backlog-commands.ts";
 import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
 import { fetchSnapshot, hasSnapshot, SNAPSHOT_REF, type SnapshotGit } from "./backlog-snapshot.ts";
-import { openStore, openUpgradedCopy, type Store, StoreMissingError, type StoreOptions, storePath, StoreVersionError, type UpgradeSteps } from "./backlog-store.ts";
+import { openStore, openUpgradedCopy, type Store, StoreMissingError, type StoreOptions, storePath, StoreUpgradeStepError, StoreVersionError, type UpgradeSteps } from "./backlog-store.ts";
 import { pause } from "./run-queue-procs.ts";
 import { gitInput, gitRaw } from "./git-run.ts";
 import { isRunning } from "./runner-lock.ts";
@@ -174,8 +174,9 @@ export function openClone(root: string, opts: CloneStoreOptions = {}): Store<Sto
       try {
         return openUpgradedCopy(file, backlogRules, opts);
         // fallback: a copy no step upgrades falls through to the version error thrown below
-      } catch {
-        // No step upgrades it: refused as a writer's open is.
+      } catch (copyError) {
+        // No step upgrades it: refused as a writer's open is. Any other failure is its own.
+        if (!(copyError instanceof StoreUpgradeStepError)) throw copyError;
       }
     }
     if (e instanceof StoreVersionError) throw otherVersion(dirname(dirname(dirname(file))), e, running);

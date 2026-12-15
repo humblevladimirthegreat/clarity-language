@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { rmSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { loadFiles, MIGRATION_SUBJECT, parseStoryFile } from "./backlog-files.ts";
+import { EPIC_MOVE_SUBJECT, loadFiles, MIGRATION_SUBJECT, parseStoryFile } from "./backlog-files.ts";
 import { type LegacyFixture, type LegacyFixtureOptions, legacyFiles } from "./backlog-legacy-fixture.ts";
 import { STORE_VERSION } from "./backlog-store.ts";
 import { replay } from "./git-replay.ts";
 import { CLEAN, FRESH, NEW_FILE, NOW, SCENES, UNTRACKED } from "./git-scenes/backlog-migrate.ts";
-import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, epicFile, storyId } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, epicFile, storyId } from "./plan-paths.ts";
 import { mainCheckout } from "./checkouts.ts";
 
 const LAST_LINE = "dry run: no database was written and no file changed";
@@ -123,6 +123,7 @@ describe("migrateWrite on the fixture repository", () => {
 
   it("makes the database in the clone's git folder, says what it did, and carries every value over, a file with no status as todo with no priority", () => {
     assert.deepEqual([outcome.did, outcome.code], ["migrated", 0], outcome.lines.join("\n"));
+    assert.match(outcome.lines[0]!, /^moved 2 epic\(s\) into the one epic folder in commit [0-9a-f]{12}$/);
     assert.equal(r.version, STORE_VERSION);
     assert.ok(outcome.lines.includes("records: 7 stories, 1 epics"), outcome.lines.join("\n"));
     assert.ok(outcome.lines.includes(`made the store at ${r.db}: 7 stories, 1 epics`), outcome.lines.join("\n"));
@@ -164,24 +165,31 @@ describe("migrateWrite on the fixture repository", () => {
     assert.equal(after[`${STORIES_DIR}/alpha.md`], before[`${STORIES_DIR}/alpha.md`]!.replace('  "status": "todo",\n', "").replace('  "priority": 2,\n', ""));
     assert.deepEqual(loadFiles(mainCheckout(written.root), new Date()).legacy, []);
 
-    // The Priority line is cut from every epic, and every state file deleted.
-    assert.equal(after[`${EPICS_READY_DIR}/paced.md`], before[`${EPICS_READY_DIR}/paced.md`]!.replace("**Priority:** 1.5\n", ""));
-    assert.equal(after[`${EPICS_REFINING_DIR}/open.md`], before[`${EPICS_REFINING_DIR}/open.md`]);
+    // Every epic is in the one folder with the Status its old folder meant, the Priority line cut, and every state file deleted.
+    const epics = [`${EPICS_DIR}/paced.md`, `${EPICS_DIR}/open.md`, `${EPICS_READY_DIR}/paced.md`, `${EPICS_REFINING_DIR}/open.md`].map((path) => after[path]);
+    assert.deepEqual(epics, [
+      before[`${EPICS_READY_DIR}/paced.md`]!.replace("**Priority:** 1.5\n", "**Status:** READY\n\n"),
+      before[`${EPICS_REFINING_DIR}/open.md`]!.replace("# open.md\n\n", "# open.md\n\n**Status:** REFINING\n\n"),
+      undefined,
+      undefined,
+    ]);
     assert.deepEqual(Object.keys(before).filter((path) => path.endsWith(".state.json")).sort(), [`${DONE_STORIES_DIR}/finished.state.json`, UNTRACKED, `${STORIES_DIR}/planned.state.json`]);
     assert.deepEqual(Object.keys(after).filter((path) => path.endsWith(".state.json")), []);
   });
 
-  it("commits exactly the paths it changed, once, on main, and leaves out a state file git does not track, which it deletes", () => {
-    assert.equal(changed.length, 9);
+  it("commits the epics' move on its own, then exactly the paths it changed, once, on main, and leaves out a state file git does not track, which it deletes", () => {
+    const moved = [`${EPICS_DIR}/open.md`, `${EPICS_DIR}/paced.md`, `${EPICS_READY_DIR}/paced.md`, `${EPICS_REFINING_DIR}/open.md`];
+    const cut = [...changed.filter((path) => !moved.includes(path)), `${EPICS_DIR}/paced.md`].sort();
+    assert.equal(cut.length, 9);
     const writes = r.calls.filter((call) => !["rev-parse", "log", "branch", "ls-files", "symbolic-ref"].includes(call.split(" ")[0]!));
-    assert.deepEqual(writes.map((call) => call.split(" -- ")[0]), ["add --all", `commit --only --quiet -m ${MIGRATION_SUBJECT}`]);
-    assert.deepEqual(writes.map((call) => call.split(" -- ")[1]!.split(" ").sort()), [changed, changed]);
+    assert.deepEqual(writes.map((call) => call.split(" -- ")[0]), ["status --porcelain -z --untracked-files=all", "add --all", `commit --only --quiet -m ${EPIC_MOVE_SUBJECT}`, "add --all", `commit --only --quiet -m ${MIGRATION_SUBJECT}`]);
+    assert.deepEqual(writes.map((call) => call.split(" -- ")[1]!.split(" ").sort()), [moved, moved, moved, cut, cut]);
     // git was asked which of the state files it holds, the untracked one among them.
     const tracked = [`${DONE_STORIES_DIR}/finished.state.json`, `${STORIES_DIR}/planned.state.json`];
     assert.ok(r.calls.includes(`ls-files -z -- ${[...tracked, UNTRACKED].sort().join(" ")}`), r.calls.join("\n"));
     assert.equal(r.untracked, false);
     // The story file written after the last commit has no value to cut, and stays out of the commit.
-    assert.deepEqual(r.git, { count: "1", parent: true, branch: "main", changed, status: `?? ${FRESH}` });
+    assert.deepEqual(r.git, { count: "2", parent: false, branch: "main", changed: [...new Set([...cut, ...moved])].sort(), status: `?? ${FRESH}` });
   });
 
   it("says a second run finds the store at the code's version, asks git only where the store is, and changes nothing", () => {

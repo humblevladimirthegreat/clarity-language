@@ -21,7 +21,7 @@ import { seedRoot } from "../backlog-store-seed.ts";
 import { type Checkout, mainCheckout } from "../checkouts.ts";
 import { defineScenes, must, type Scene, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import type { GitInputRun, GitRun } from "../git-run.ts";
-import { DONE_STORIES_DIR, EPICS_DIR, epicFile, phaseName, PLANS_ACTIVE_DIR, RUN_STATE_DIR, STORIES_DIR, storyId } from "../plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, phaseName, PLANS_ACTIVE_DIR, RUN_STATE_DIR, STORIES_DIR, storyId } from "../plan-paths.ts";
 import { snapshotGit } from "./backlog-snapshot.ts";
 
 export type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
@@ -103,7 +103,7 @@ export const STALE_ITEMS = [
  */
 export function oldFiles(): Record<string, string> {
   const files: Record<string, string> = {};
-  for (const [rel, priority, status] of [[`${EPICS_DIR}/e.md`, 1, "READY"], [`${EPICS_DIR}/f.md`, 2, "READY"], [`${EPICS_DIR}/r.md`, 3, "REFINING"]] as const) files[rel] = `# ${rel}\n\n**Status:** ${status}\n**Priority:** ${priority}\n\n## Problem\n`;
+  for (const [rel, priority, status] of [[`${EPICS_READY_DIR}/e.md`, 1, "READY"], [`${EPICS_READY_DIR}/f.md`, 2, "READY"], [`${EPICS_REFINING_DIR}/r.md`, 3, "REFINING"]] as const) files[rel] = `# ${rel}\n\n**Status:** ${status}\n**Priority:** ${priority}\n\n## Problem\n`;
   const old = (id: string, front: Record<string, unknown>): void => {
     files[`${STORIES_DIR}/${id}.md`] = `---\n${JSON.stringify({ epic: "e.md", after: [], related: [], size: 1, defer_until: null, ...front }, null, 2)}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n`;
   };
@@ -114,9 +114,12 @@ export function oldFiles(): Record<string, string> {
   return files;
 }
 
-/** The command line in the checkout at `root` on `git`, as the user runs it (no Claude Code session) or as an agent does. */
-function clis(root: string, git: GitRun) {
-  return { cli: (...argv: string[]) => run(argv, root, {}, git), agentCli: (...argv: string[]) => run(argv, root, { CLAUDECODE: "1" }, git) };
+/**
+ * The command line in the checkout at `root` on `git`, as the user runs it (no Claude Code session) or as an agent does,
+ * on the clock `now` when given.
+ */
+function clis(root: string, git: GitRun, now?: () => Date) {
+  return { cli: (...argv: string[]) => run(argv, root, {}, git, now), agentCli: (...argv: string[]) => run(argv, root, { CLAUDECODE: "1" }, git, now) };
 }
 
 /** Each event of the store at `root`, as its writer and its command. */
@@ -152,12 +155,18 @@ function cliGit(c: SceneContext): GitRun & { input: GitInputRun; calls: string[]
 /** The clone every backup scene works in, with a bare origin. */
 const CLONE = { repo: { files: { "a.md": "a\n" } }, origin: true };
 
+/** The time the scenes that write the day into a file they commit run at: each recorded call's tree hash reads the day. */
+const AT = "2026-12-09T10:00:00.000Z";
+
+/** The command line's clock in a scene that passes it one: stopped at `AT`. */
+const atAT = (): Date => new Date(AT);
+
 /**
- * `act`'s result with the clock stopped at `AT`: `decide` and `done` write the day into the files they commit, which
- * each recorded call's tree hash reads, and the command line takes no clock.
+ * `act`'s result with the clock stopped at `AT`, for a command that reads the clock itself rather than the command
+ * line's: `refill`, whose id and file carry the day.
  */
 function stopped<T>(act: () => T): T {
-  mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-09T10:00:00.000Z") });
+  mock.timers.enable({ apis: ["Date"], now: Date.parse(AT) });
   try {
     return act();
   } finally {
@@ -437,36 +446,34 @@ export const SCENES = defineScenes("cli-backlog", {
   decide: {
     repo: { files: checkoutFiles([parkedStory()]) },
     run: ({ root, git }) =>
-      stopped(() =>
-        cases(root, (lay) => {
-          const calls: string[] = [];
-          const logged: GitRun = (cwd, ...args) => (calls.push(args.join(" ")), git(cwd, ...args));
-          const { cli, agentCli } = clis(root, logged);
-          const parked = (epicToo = false): Checkout => {
-            const at = lay([parkedStory()]);
-            if (!storeFor(at).apply({ kind: "parked", subject: { kind: "story", id: storyId("a") }, park: PARK }, "runner").ok) throw new Error("the scene's store refused the park");
-            if (epicToo && !storeFor(at).apply({ kind: "parked", subject: { kind: "epic", id: epicFile("e.md") }, park: { ...PARK, by: "planner", decisions: [PARK.decisions[0]!] } }, "runner").ok) throw new Error("the scene's store refused the epic's park");
-            return at;
-          };
-          const answers = (at: Checkout): number => storeFor(at).events().filter((e) => e.command.kind === "decision-answered").length;
-          let at = parked();
-          const refusals = { asUser: agentCli("decide", "a", "1", "--accept", "--by", "user"), epic: cli("decide", "e.md", "1", "x"), unknown: cli("decide", "zz", "1", "x"), answers: answers(at), calls: calls.splice(0) };
-          at = parked();
-          const accepted = cli("decide", "a", "1", "--accept");
-          const acceptCalls = calls.splice(0);
-          const head = git(root, "rev-parse", "HEAD").out;
-          const text = readFileSync(join(root, STORIES_DIR, "a.md"), "utf8");
-          const again = cli("decide", "a", "1", "B");
-          const answered = answers(at);
-          const past = cli("decide", "a", "3", "x");
-          const noRecommendation = cli("decide", "a", "2", "--accept");
-          const last = cli("decide", "a", "2", "name it quiet");
-          parked(true);
-          const plainly = cli("decide", "a", "1", "A, plainly").code;
-          const shown = cli("show", "a");
-          return { refusals, accepted, acceptCalls, head, text, again, answered, past, noRecommendation, last, plainly, shown };
-        }),
-      ),
+      cases(root, (lay) => {
+        const calls: string[] = [];
+        const logged: GitRun = (cwd, ...args) => (calls.push(args.join(" ")), git(cwd, ...args));
+        const { cli, agentCli } = clis(root, logged, atAT);
+        const parked = (epicToo = false): Checkout => {
+          const at = lay([parkedStory()]);
+          if (!storeFor(at).apply({ kind: "parked", subject: { kind: "story", id: storyId("a") }, park: PARK }, "runner").ok) throw new Error("the scene's store refused the park");
+          if (epicToo && !storeFor(at).apply({ kind: "parked", subject: { kind: "epic", id: epicFile("e.md") }, park: { ...PARK, by: "planner", decisions: [PARK.decisions[0]!] } }, "runner").ok) throw new Error("the scene's store refused the epic's park");
+          return at;
+        };
+        const answers = (at: Checkout): number => storeFor(at).events().filter((e) => e.command.kind === "decision-answered").length;
+        let at = parked();
+        const refusals = { asUser: agentCli("decide", "a", "1", "--accept", "--by", "user"), epic: cli("decide", "e.md", "1", "x"), unknown: cli("decide", "zz", "1", "x"), answers: answers(at), calls: calls.splice(0) };
+        at = parked();
+        const accepted = cli("decide", "a", "1", "--accept");
+        const acceptCalls = calls.splice(0);
+        const head = git(root, "rev-parse", "HEAD").out;
+        const text = readFileSync(join(root, STORIES_DIR, "a.md"), "utf8");
+        const again = cli("decide", "a", "1", "B");
+        const answered = answers(at);
+        const past = cli("decide", "a", "3", "x");
+        const noRecommendation = cli("decide", "a", "2", "--accept");
+        const last = cli("decide", "a", "2", "name it quiet");
+        parked(true);
+        const plainly = cli("decide", "a", "1", "A, plainly").code;
+        const shown = cli("show", "a");
+        return { refusals, accepted, acceptCalls, head, text, again, answered, past, noRecommendation, last, plainly, shown };
+      }),
   },
   /** `done` on lone story `a`, whose opportunity the ledger has, committing the ledger too; then on `b`, whose opportunity it lacks. */
   doneLedger: doneScene([lone("a", { opportunity: "slow-scan" }), lone("b", { opportunity: "no-such-key" })], { [LEDGER_REL]: LEDGER }, ({ root, at, calls, cli }) => {

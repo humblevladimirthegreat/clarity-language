@@ -11,6 +11,7 @@ import { dirname, join, relative } from "node:path";
 
 import { type CheckoutSteps, upgradeCheckout } from "./backlog-checkout-steps.ts";
 import { type Command, backlogRules } from "./backlog-commands.ts";
+import { moveEpics } from "./backlog-epic-move.ts";
 import { LEGACY_KEYS, loadFiles, MIGRATION_SUBJECT } from "./backlog-files.ts";
 import { type Legacy, type LegacyBy, type LegacyPriority, type LegacySubject, readLegacy } from "./backlog-legacy.ts";
 import type { EpicRecord, Priority, StoryRecord } from "./backlog-record.ts";
@@ -323,11 +324,13 @@ function upgradeExisting(file: string, main: string, opts: MigrateWriteOptions):
  *
  * On a clone with none it runs the dry run and refuses, changing nothing, when a value could not be carried over,
  * when a cloud record or an `origin/run/*` branch exists, when another runner is alive, or when `root` is not on
- * `main`. Files that hold nothing to move get an empty database. Else it reads the views over the dry run's store,
+ * `main`. Once nothing refuses, it moves every epic out of the old folders into the one folder (`moveEpics`), in a
+ * commit of its own on `main`, as an upgrade's checkout steps do before the store's own, and a move that refuses
+ * refuses the whole. Files that hold nothing to move then get an empty database. Else it reads the views over the dry run's store,
  * makes the database from that store, cuts `status`, `priority` and `skipRetro` from every story file and the
  * **Priority:** line from every epic, deletes every state file, commits exactly those paths in one commit, and reads
  * the views again over the database. When they differ, or a step fails, the database is deleted, the commit taken
- * back and every file put back as it was, and the lines say what went wrong.
+ * back and every file put back as it was, and the lines say what went wrong; the epics' move stays.
  *
  * A database it made is left open and provided for `root` (`storeFor`). Throws only as git does outside a checkout.
  */
@@ -342,11 +345,24 @@ export function migrateWrite(root: Checkout, opts: MigrateWriteOptions): Migrate
   try {
     const refused = (why: string[]): MigrateOutcome => ({ did: "refused", lines: [...why, "migrate --write refused: no database was written and no file changed"], code: 1 });
     if (dry.lost.length) return refused([`could not carry over: ${dry.lost.length}`, ...dry.lost.map((line) => `  ${clip(line)}`)]);
-    const paths = oldPaths(root, git);
+    /** The epics out of the old folders, in a commit of their own (`moveEpics`): its line, or the refusal it gives. */
+    const moveFirst = (): string[] | MigrateOutcome => {
+      try {
+        const { moved, commit } = moveEpics(git, mainCheckout(root));
+        return commit === null ? [] : [`moved ${moved.length} epic(s) into the one epic folder in commit ${commit.slice(0, 12)}`];
+        // fallback: user input that is reported: a move refused (a path with a change, an epic in two folders) is printed and exits 1
+      } catch (e) {
+        return refused([`the epics' move refused: ${(e as Error).message}`]);
+      }
+    };
+    const withMove = (lines: string[], out: MigrateOutcome): MigrateOutcome => ({ ...out, lines: [...lines, ...out.lines] });
+    let paths = oldPaths(root, git);
     if (!paths.stories.length && !paths.epics.length && !paths.states.length) {
+      const moved = moveFirst();
+      if (!Array.isArray(moved)) return moved;
       const empty = retryLocked(createStore(file, backlogRules, { version: STORE_VERSION, stories: {}, epics: {}, events: [] }));
       provideStore(root, empty);
-      return { did: "empty", lines: [`the backlog's files hold no status, priority or state file to move: made an empty store at ${file}`], code: 0 };
+      return withMove(moved, { did: "empty", lines: [`the backlog's files hold no status, priority or state file to move: made an empty store at ${file}`], code: 0 });
     }
     const { cloud, branches } = dry.legacy.blocking;
     const why: string[] = [];
@@ -356,7 +372,11 @@ export function migrateWrite(root: Checkout, opts: MigrateWriteOptions): Migrate
     const branch = git(root, "symbolic-ref", "--short", "-q", "HEAD");
     if (!branch.ok || branch.out !== MAIN_BRANCH) why.push(`the checkout at ${root} is ${branch.ok ? `on \`${branch.out}\`` : "on no branch"}, and the files are committed on \`${MAIN_BRANCH}\``);
     if (why.length) return refused(why);
-    return move(root, file, dry, paths, opts);
+    const moved = moveFirst();
+    if (!Array.isArray(moved)) return moved;
+    // The epics the move took out of the old folders are cut in the one folder.
+    paths = oldPaths(root, git);
+    return withMove(moved, move(root, file, dry, paths, opts));
   } finally {
     dry.store.close();
   }
