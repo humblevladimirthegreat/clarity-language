@@ -85,7 +85,7 @@ HANDOFF
 
 [The retro gate](queues.md#the-retro-gate) reads the first line and **Incidents:**: a phase whose report is not `DONE`, or whose **Incidents:** is missing or anything but `none`, makes the story's retro run.
 
-On `PARKED` the report ends, after the fields, with an `## Open decisions` section that holds the whole write-up, in the shape an epic's Open decisions take ([open decisions](conducting.md#open-decisions)): each decision numbered, with the problem, its options lettered, and a **Recommendation:** line with its confidence. The section does not count toward the 150 words, and the runner records it as the decisions of the story's park ([a parked story](queues.md#a-parked-story)).
+On `PARKED` the report ends, after the fields, with an `## Open decisions` section that holds the whole write-up, in the [shape](conducting.md#open-decisions) an epic's Open decisions take. The section does not count toward the 150 words, and the runner records it as the decisions of the story's park ([a parked story](queues.md#a-parked-story)). A section that departs from the shape parks nothing: the runner stops the story with the check's reasons, as it stops on a report with no outcome.
 
 ## After each phase
 <!-- when: task=run-plan -->
@@ -103,7 +103,7 @@ The runner:
 4. Acts on the outcome:
    - `DONE`: [ends the run](#ending-the-run).
    - `HANDOFF`: runs [the handoff check](queues.md#the-handoff-check), `npm run -s handoff-check -- docs/plans/active/<id>.md docs/backlog/stories/<id>.md`. Once the handoff passes, it runs [the gate](queues.md#the-gate): the full `npm test`, then `npm run verify -- --since main`, which fails on a failing test or on a new error in a file the handoff lists under **Closed files**. On an issue from either it launches the same phase once more, with `--fix-handoff` or `--fix-gate`, runs both again, and stops when one still fails. Then the [rebase between phases](#rebase-between-phases), the ceiling check, and the next phase. A phase whose number would pass [`phaseCap`](queues.md#standing-keys) is not launched: the runner asks the user whether to raise the cap or split the rest into a story of its own.
-   - `PARKED`: [parks](queues.md#a-parked-story) the story: moves the run state on the run branch ([stopping early](#stopping-early), steps 1 to 4), records the report's open decisions as the story's park in the [store](backlog.md#story-state-files), and commits nothing on `main`. It tells the user what the report says and that `npm run backlog -- decide` answers it. Once each decision is answered, it [takes the story up](#resuming-a-stopped-run).
+   - `PARKED`: [parks](queues.md#a-parked-story) the story, unless its Open decisions depart from their shape, which stops it instead: moves the run state on the run branch ([stopping early](#stopping-early), steps 1 to 4), records the report's open decisions as the story's park in the [store](backlog.md#story-state-files), and commits nothing on `main`. It tells the user what the report says and that `npm run backlog -- decide` answers it. Once each decision is answered, it [takes the story up](#resuming-a-stopped-run).
 
 ### Ending the run
 <a id="ending-the-run"></a>

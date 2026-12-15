@@ -119,14 +119,34 @@ A **leaf** goes to a subagent so that its files stay out of the owner's context;
 <!-- when: task=settle-decision, apply-user-decision -->
 
 - A leaf settles no decision its prompt does not hand it. It writes the decision up, skips the item, and carries on with the rest. The owner sorts it into a [decision class](#decision-classes), which says who settles it.
-- Each write-up states the problem, lists the options, and ends with a **Recommendation:** the option the agent would pick and why, in a sentence or two, weighed by its effect on the learner. The recommendation saves whoever decides a round of analysis. When the agent has no basis to choose, it says so and names what would settle it. A write-up whose *If accepted* text adds a link on a stage page checks that link first with `npm run -s lint:forward-links -- --from PAGE[#ID] --to PAGE[#ID]`.
-- Each recommendation states its confidence, as **(high)**, **(medium)** or **(low)** right after **Recommendation:**. Each decision is numbered: the runner parses this shape into a park's decisions, and `decide --accept` takes the recommendation it reads.
+- Each write-up states the problem, lists the options, and ends with a recommendation: the option the agent would pick and why, in a sentence or two, weighed by its effect on the learner. The recommendation saves whoever decides a round of analysis. When the agent has no basis to choose, it recommends *none*, says why, and names what would settle it. A write-up whose *If accepted* text adds a link on a stage page checks that link first with `npm run -s lint:forward-links -- --from PAGE[#ID] --to PAGE[#ID]`.
+- **The shape.** An **Open decisions** section, under a `##` or `###` heading or a `**Open decisions:**` lead, holds only numbered items at column 0, or the single word *none*. Each item takes this shape:
+
+  ```
+  1. **Title.** The problem, in a sentence or more.
+     - (a) …
+     - (b) …
+
+     **Class:** blocking, Weaker checks.
+     **Recommendation (medium):** (a). Why, weighed by its effect on the learner.
+     **Settled by:** what would settle it.
+     **User decision (2026-12-14):** (b).
+  ```
+
+  - The **title** is a bold lead on the item's first line. `decide` finds the item by it.
+  - The **options** are a list of lettered items, at least two. An item whose class is *Stated by an owner* writes **Settled by owner:** in place of options.
+  - **Class:** names the class and, for a blocking decision, the test that makes it blocking, by its bold name in [decision classes](#decision-classes) or [audited runs](#audited-runs).
+  - **Recommendation (confidence):** is the one spelling. It names one option letter, or *none* with a reason.
+  - **Settled by:** is required when the confidence is low, and optional otherwise.
+  - **User decision (date):** is the one spelling of an answer, and `decide` writes it. An answered item is checked only for its bold title and its one **User decision** line.
+  - `npm test`'s story checks hold every epic, and every story not done, to this shape. The runner holds a phase report's Open decisions to it before it parks, and stops the story on one that departs from it ([a parked story](queues.md#a-parked-story)).
+- Each recommendation states its confidence, **(high)**, **(medium)** or **(low)**, in its lead. The runner parses the shape into a park's decisions, and `decide --accept` takes the recommendation it reads.
   - **High:** the grammar pages or a stated design goal point to one option, and the others cost the learner something clear.
   - **Medium:** a judgment call with a clear reason, where another option is still defensible.
   - **Low:** a slight lean only, because the options are close or the agent lacks something that would settle it. Name what that is.
 - A settled reading goes on its grammar page. A rejection with a reason beyond *no reading yet* also gets an entry in [design-decisions.md](../design-decisions.md).
 - **Applying recommendations.** When the user says to apply or accept the recommendations (*apply the recs*, *do what you recommend*), the instruction covers the recommendation of **every** open decision in the epic and the story, blocking ones included, even when the conversation just discussed only one. It is narrower only when the user names the decisions to apply or to leave out. What the agent does depends on where the decisions sit:
-  - **In an epic or story still being written or refined** (no phase started): it only records them. Each goes on the epic's Status line as the user's decision, naming the story that will carry it out, and leaves **Open decisions**. It makes no code, parser, data or grammar change and runs no build or `verify`. When that settles the epic's last open decision, it changes the epic's Status keyword to `READY`.
+  - **In an epic or story still being written or refined** (no phase started): it answers them with `npm run backlog -- decide <id|epic file>`, never by hand: `<n> "<answer>"` for each decision the user changed, then `--accept-all` for the rest ([decide](backlog.md#decide)). It makes no code, parser, data or grammar change and runs no build or `verify`.
   - **In a park:** `npm run backlog -- decide <id|epic file> --accept-all`, or `<n> --accept` for each one named.
   - **In a story being built** (a handoff exists): it carries them all out in one pass, with one full `verify`, and records each under the handoff's **Decisions settled** as the user's.
 - **Settling a parked story.** A story or epic the runner parked waits on decisions its park in the [store](backlog.md#story-state-files) holds (`npm run backlog -- show <id>`). Answer each with `npm run backlog -- decide`, never a hand edit: it commits the answer into the story or epic file on `main` and records it in the store, and the last answer lifts the park. While a decision is open, say which one in the reply ([lifting a park](queues.md#lifting-a-park)).
@@ -275,7 +295,7 @@ Leaves report such findings to the owner and stop there; they do not work around
 1. Starts no new cluster and no new leaf.
 2. Leaves the tree green. It commits work that is complete and green, per [commits](#commits), and reverts or leaves uncommitted any half-done item, and says which.
 3. Rewrites the handoff ([the handoff](#consolidate)) with the finding, each decision under **Decisions for the user** with its recommendation, and commits it.
-4. In a run, reports `PARKED` with the decisions under the report's **Open decisions** (each numbered, its options lettered, and a **Recommendation** line); it edits neither the epic nor the story. The runner parks the story in the [store](backlog.md#story-state-files) and goes on with other stories; once the user has answered each decision with `npm run backlog -- decide`, the runner takes the story up at its next pick ([a parked story](queues.md#a-parked-story)). In a session, it tells the user what it found and the options it sees, and waits.
+4. In a run, reports `PARKED` with the decisions under the report's **Open decisions**, in the [shape](#open-decisions) the runner checks; it edits neither the epic nor the story. The runner parks the story in the [store](backlog.md#story-state-files) and goes on with other stories; once the user has answered each decision with `npm run backlog -- decide`, the runner takes the story up at its next pick ([a parked story](queues.md#a-parked-story)). In a session, it tells the user what it found and the options it sees, and waits.
 
 ## Commits
 <a id="commits"></a>
