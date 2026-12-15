@@ -1,7 +1,7 @@
-# A plan language: programs the agent writes, in Ageben
+# A plan language: what a plan and a method say, in Ageben
 
-**Status:** IDEA, 2026-12-14. Decided 2026-12-14 (user): this stays its own idea, apart from `ageben-agent.md`; running a plan is a third idea, `plan-executor.md`, so the language owns what a plan says and how it becomes an instantiated plan, the executor how that is run, and the agent what to do at each stop. Decided 2026-12-14 (user): an instantiated plan is a finite state machine.  
-**Related:** the agent that writes plans (`ageben-agent.md`, whose question 2 this idea takes up); what runs them and reaches existing code (`plan-executor.md`); what holds a tool to its description (`tool-sandbox.md`); the store plans and methods live in (`knowledge-store.md`); the manifests that are its tool catalogue (`generic-ui.md`); the gate on each step (`agent-tool-permissions.md`, `sayStands` in [solve-say.ts](../../../src/interpret/solve-say.ts)); search by shape (`structural-search.md`); the first domain (`wizard-adventure.md`); [Ageben Spec](../../meta/ageben-spec.md) and `src/spec/`; action descriptions, `readActions` in [actions.ts](../../../src/interpret/actions.ts) and the pilot [actions-wizard.txt](../../../src/interpret/fixtures/actions-wizard.txt); the [interpreter](../../meta/interpreter.md), the [solver](../../meta/solver.md) and the [realizer](../../meta/realizer.md); grammar pages [clause sequence](/clause-sequence#clause-sequence), [bound tags](/universals-domains#bound-tags), [if](/causation#if), [CAUSE](/cause), [fallback](/try#fallback), [plan](/intention#plan).
+**Status:** IDEA, 2026-12-14. Decided 2026-12-14 (user): this stays its own idea, apart from `ageben-agent.md`; running a plan is a third idea, `plan-executor.md`, so the language owns what a plan says and how it becomes an instantiated plan, the executor how that is run, and the agent what to do at each stop. Decided 2026-12-14 (user): an instantiated plan is a finite state machine. Decided 2026-12-14 (user): the planner is its own idea, `plan-planner.md`; this idea keeps the shape of a plan and a method and comes first, then the executor, then the planner.  
+**Related:** the agent that writes plans (`ageben-agent.md`, whose question 2 this idea takes up); what turns a goal and methods into an instantiated plan (`plan-planner.md`); what runs one and reaches existing code (`plan-executor.md`); what holds a tool to its description (`tool-sandbox.md`); the store plans and methods live in (`knowledge-store.md`); the manifests that are its tool catalogue (`generic-ui.md`); the gate on each step (`agent-tool-permissions.md`); search by shape (`structural-search.md`); the first domain (`wizard-adventure.md`); [Ageben Spec](../../meta/ageben-spec.md) and `src/spec/`; action descriptions, `readActions` in [actions.ts](../../../src/interpret/actions.ts) and the pilot [actions-wizard.txt](../../../src/interpret/fixtures/actions-wizard.txt); the [interpreter](../../meta/interpreter.md) and the [realizer](../../meta/realizer.md); grammar pages [clause sequence](/clause-sequence#clause-sequence), [bound tags](/universals-domains#bound-tags), [if](/causation#if), [CAUSE](/cause), [fallback](/try#fallback), [plan](/intention#plan).
 
 Not design authority. Tooling only: the sketch adds no form and changes no reading. Where an existing form does not carry a job, the gap is an open question for the user.
 
@@ -29,17 +29,20 @@ The agent's sketch says a plan is a sequence of tool calls and a method is writt
 | One canonical form | Stored as morph gloss and spelled by the realizer, so equal plans compare equal and a respelled root breaks nothing. |
 | Speakable | A person teaches a method by saying it: no syntax that lives only in layout or symbols. |
 
-**Three components.** The language makes no decisions and runs nothing.
+**Four parts, built in this order.** The language makes no decisions and runs nothing.
 
-| Component | When | Does |
-|-----------|------|------|
-| Planner (here) | before a run | turns a goal and stored methods into an instantiated plan, with the solver |
+| Part | When | Does |
+|------|------|------|
+| Language (here) | when a plan or method is written | says what one may hold, and turns a fully ordered plan into a machine; no solver |
 | Executor (`plan-executor.md`) | during a run | runs an instantiated plan one step at a time and stops when it cannot go on; no solver |
+| Planner (`plan-planner.md`) | before a run | turns a goal and stored methods into an instantiated plan, with the solver |
 | Agent (`ageben-agent.md`) | at each stop | asks, gives up a belief, or plans again |
 
-**The instantiated plan** is what the planner hands the executor, as a finite state machine (an XState machine, in the shape `plan-executor.md` gives). Each state carries the id of the sentence it came from, so the text stays the authority and the machine is rebuilt from it. It holds: every method replaced by its steps, every step ordered, every standing instruction woven in, each step's verdict from the gate, and the bound on tool calls. A stored method is declarative and is never run as it stands; a plan a person wrote out in full order needs no planner. The language owns a method's shape; where methods come from is the agent's, and where they are kept is `knowledge-store.md`'s.
+**The instantiated plan** is what the executor runs: a finite state machine (an XState machine, in the shape `plan-executor.md` gives) in which every step is ordered and every method is replaced by its steps. Each state carries the id of the sentence it came from, so the text stays the authority and the machine is rebuilt from it.
 
-**What the planner needs from the solver.** These jobs carry over: `sayStands` (the gate), `follows` and `couldBe` (does a step's need hold, in every world or in some), `clashes` (two steps, or a step and a requirement, that defeat each other), `whyNot` (why no plan), `fill` (a hole), and provenance (why a step is there). A plan on a MAY fact is checked by `follows` on its goal, since MAY already makes worlds. New work, and the largest in the design: action rules from needs and gives over a sequence of steps (the solver reasons over one state today), a search for a plan under the step cap, replacing a task by a `how` body, and working out which steps must come before which. A pure function (dates, strings, units) may be called while planning. `refused` and `beyond` from a job count as *cannot tell*, and the size limit on a solver program will be met sooner once a program is multiplied by its steps.
+**A plan written out in full order needs no planner.** Its steps, order, fallbacks, retries, waits and repetitions are all stated, so its machine is read off the text, construct by construct. That generation belongs here, and it is what lets the executor be built and tested on plans a person wrote, before any planner exists. A stored method is declarative and is never run as it stands: the planner makes a plan from it. The language owns a method's shape; where methods come from is the agent's, and where they are kept is `knowledge-store.md`'s.
+
+**First, the ten-method trial** (`ageben-agent.md`, question 2): ten real methods and ten fully ordered plans written in existing forms, to find what does not fit before anything is built on the shape.
 
 **A method is an action description whose cause is a sequence.** A tool's `gives` line says *if A does this act, that makes the result hold*. A method says the same with a sequence of acts in the condition, under a new part label (`<task>.how`). A tool has a binding to code; a method has a body of steps, which may be methods. Several `how` entries for one task are alternative methods. The grammar already nests it this way (parse only; the reading and `readActions` are unchecked):
 
@@ -50,21 +53,14 @@ z-tag.A | d-tag.O | v-knowledge | th-CAUSE | [th-if | bl-that-clause] | [z-←ta
 
 A sake cannot name the task (a sake word is built on a sake root), though it can say why a method is worth doing.
 
-**Standing instructions change the run, not the stored plan.** *Log every step that sends something outside the team* is a requirement with standing reach, the must-do hook of `agent-tool-permissions.md` widened from one act to a pattern. It has a criterion (a claim with open roles), a required act, and a relation between them (before, after, whenever). The criterion is matched against each step's reading and its action description, so it can name the act, the kind of thing acted on, what the step causes, whether it can be undone, its sake, or its evidence (*any step that rests on hearsay*).
-
-- **Woven at instantiation.** The matcher runs the criterion over the plan's steps, and each match gains an explicit required step that cites the instruction and the step it matched. It is an ordinary step: it needs a tool, a permission and a fallback. Stored methods are never rewritten, so a method added later is covered and withdrawing the instruction needs no edit.
-- **Checked again at each call** by the executor, as a grant is. An instruction given mid-run applies from the next step, and a withdrawn one stops. A criterion that turns on a value known only at run time marks the step *may match*; where the gate still cannot tell, the step counts as matching.
-- **No woven step is matched by any instruction.** Barring only the instruction a step came from is too weak: two instructions can trigger each other in turn.
-- **When the required act fails or is forbidden:** under *before*, the matched step does not run; under *after*, the requirement is reported unmet and stays open.
-- **A run stored as a method has its woven steps stripped first,** or the instruction is baked in.
-- **Plain logging needs no weaving.** The executor already records every step as a dated observation, so *log* in the sense of *record* is a standing query over the run log, a search by shape that covers past steps too. Weaving is for an act with an effect: write to a named file, tell someone, confirm first.
+**Standing instructions** (*log every step that sends something outside the team*) change a run and never a stored plan or method: the planner weaves them in (`plan-planner.md`).
 
 **What each neighbour supplies:**
 
 | Neighbour | Supplies |
 |-----------|----------|
 | [Ageben Spec](../../meta/ageben-spec.md) | The goal set: requirements and tasks are goals, open questions are holes, plan resolution is how much the agent may decide. Its checks hold a plan against its spec, its read-back holds the run report against it, and its line format serves plan files. |
-| `agent-tool-permissions.md` | The gate. Each step is a claim asked of `sayStands`: *forbidden* prunes a plan, *none* becomes an ask, *required* adds a step. Checked at plan time, to ask for every missing grant at once, and again per call by the executor, since a grant can be withdrawn. A this-act grant covers one step. Consent adds a step that asks the affected person. |
+| `agent-tool-permissions.md` | The gate. Each step is a claim asked of `sayStands`, at plan time by the planner and again per call by the executor. |
 | `generic-ui.md` | The tool catalogue: its manifests are the same action descriptions. |
 | `knowledge-store.md` | Where methods and plans are kept, each proposed or confirmed. |
 | `structural-search.md` | Finding a method by its task or a tool by its result. |
@@ -77,10 +73,8 @@ A sake cannot name the task (a sake word is built on a sake root), though it can
 4. **One sentence or a paragraph.** (a) One sentence, steps joined by *and then*; (b) one sentence per step, joined by a sentence linker, each with its own label, needs and fallback. **Recommendation:** (b) past three steps, (a) below. Confidence **medium**.
 5. **May a method force an order the needs and gives do not imply?** (a) Never; (b) yes, as a stated order with its reason. **Recommendation:** (b), so the solver can tell a real constraint from a habit. Confidence **medium**.
 6. **Mixing ordered and unordered steps in one chain** (*and* with *and then*): untested.
-7. **Can a requirement be conditional on another act?** *Whenever A, B is required* needs `sayStands` to give `required` for B from a pattern over A; unread whether it gives one only for a single named act. If it does not, the change belongs to the solver's say-word rules ([holders and say words](../../meta/solver.md#holders-and-say-words)), not here. Which existing form states the condition is a grammar question for the user.
-8. **What does *log* mean when the instruction does not say?** (a) Record: a query over the run log, nothing woven; (b) an act with an effect, woven; (c) ask the person once. **Recommendation:** (c), since (a) costs nothing and reaches past steps, and the two differ in what the person gets. Confidence **medium**.
-9. **A structure of unknown depth,** such as a folder tree, whose natural method uses itself. (a) A tool walks it and yields a closed set, and the plan repeats over the set; (b) a method may use itself along a relation known to bottom out, such as *part of*. **Recommendation:** (a): (b) is harder to check. Confidence **medium**.
-10. **Is the planner its own idea?** Its solver work is unscoped. (a) A section here until someone scopes it; (b) its own idea now. **Recommendation:** (a). Confidence **medium**.
+7. **A structure of unknown depth,** such as a folder tree, whose natural method uses itself. (a) A tool walks it and yields a closed set, and the plan repeats over the set; (b) a method may use itself along a relation known to bottom out, such as *part of*. **Recommendation:** (a): (b) is harder to check. Confidence **medium**.
+8. **How a step's prediction is written,** when it differs from what the tool's `gives` line already says. Untried; the trial should bring back whether the `gives` line is enough.
 
 Questions 2 to 4 and 6 are what the ten-method trial in `ageben-agent.md` (question 2) should bring back.
 
@@ -88,7 +82,7 @@ Questions 2 to 4 and 6 are what the ten-method trial in `ageben-agent.md` (quest
 
 - No language model writes a plan.
 - No new form is proposed here. A job no form carries goes to the user as a gap.
-- Nothing here runs a plan or reaches code: that is `plan-executor.md`.
+- Nothing here runs a plan or reaches code (`plan-executor.md`), or orders, searches or weaves (`plan-planner.md`).
 
 ## Termination
 
@@ -100,7 +94,7 @@ One run of one plan ends by construction, because each way to repeat without bou
 | Repeating over a set that grows meanwhile (*copy each file in the folder into the folder*) | The set is fixed when the repetition starts | by the executor |
 | *Keep trying until it works* | A retry states a count; a fallback chain is as long as its text | when the plan is read |
 | *Wait until the file appears* | Every wait states a deadline | when the plan is read |
-| Instructions that trigger each other | No woven step is matched by any instruction | at instantiation |
+| Instructions that trigger each other | No woven step is matched by any instruction | by the planner |
 
 **Checked on the machine.** The rules are properties of its graph: no cycle but a counted retry, and the bound on tool calls is its heaviest path. A *before* instruction is the property that every path into a matching state passes through the required one, checked apart from the planner that wove it. With `tool-sandbox.md`, *nothing that read the private folder may then send outside* is the property that no path runs from a state holding the first capability to one holding the second.
 
