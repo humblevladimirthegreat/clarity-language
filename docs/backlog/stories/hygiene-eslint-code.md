@@ -35,3 +35,13 @@ ESLint lints only the site's Vue components: `eslint.config.js` gives rules to `
 - The build's `eslint` job runs the block and fails on a finding.
 - The handoff records the job's time before and after, and the time of a type-aware run on the tree.
 - `npm run verify -- --changed` passes.
+
+## Open decisions
+
+1. **`no-floating-promises`**: a dependency, or custom code in its place?
+   a. Add `@typescript-eslint/eslint-plugin` and a type-aware ESLint block: each build pays about 18 s, since a typed rule's result cannot be trusted from the cache.
+   b. No dependency: generalize the dropped-promise rule in `scripts/lint-unused-results.ts`, which already runs in the `lint typed` job's shared TypeScript program, at almost no extra build time.
+   c. Neither: land the story as it stands.
+   **Recommendation:** (medium) b: the type checker already runs once per build, so a promise rule there costs nothing per build, while (a) adds about 18 s to every build.
+
+   **User decision (2026-12-15):** b: the type checker already runs once per build, so a promise rule there costs nothing per build, while (a) adds about 18 s to every build.
