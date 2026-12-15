@@ -78,9 +78,11 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     const { ceiling } = tr.limits;
     if (before.used >= ceiling) return tr.stop(id, `window: the 7-day window is at ${before.used}%, ceiling ${ceiling}%. Resume after the window frees up`, "runner");
     tr.deps.log(`run-queue: ${id} phase ${phase} (cap ${phaseCap})${rest ? " (rest)" : ""} starts: 7d ${before.used}% (ceiling ${ceiling}%)`);
-    // Resolved once, so the launch and the phase's records agree on the owner's model.
+    // Resolved once, so the launch and the phase's records agree on the owner's model: the story's own `model` on
+    // main, over `owner` and `fableOverride`; else the `owner` setting, which `standingOf` has already put through
+    // `fableOverride` when the settings leave it out, so an explicit `owner` wins over the override.
     const s = tr.settings;
-    const model = resolveModel(s.owner.model, s);
+    const model = story.spec.model ?? s.owner.model;
     tr.begin(id, cwd, phaseStep(phase), before);
     // The owner runs at the story's own `effort`; a story with none stopped above.
     const launch: PhaseLaunch = { rest, model, effort: story.spec.effort, fableOverride: s.fableOverride, contextThreshold: s.contextThreshold };
