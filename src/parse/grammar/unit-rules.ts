@@ -129,8 +129,22 @@ export function defineUnitRules(p: GrammarParser): void {
   });
 }
 
+type UnitChainRules = Record<UnitEnd, Partial<Record<ChainState, ParserRule>>>;
+
+/** Each parser's unit-chain rules, filled on first use (inside a rule body, once every rule exists). */
+const unitChainRules = new WeakMap<GrammarParser, UnitChainRules>();
+
 function unitChain(p: GrammarParser, state: ChainState, end: UnitEnd): ParserRule {
-  const rules: Record<UnitEnd, Partial<Record<ChainState, ParserRule>>> = {
+  let rules = unitChainRules.get(p);
+  if (!rules) {
+    rules = unitChainRulesOf(p);
+    unitChainRules.set(p, rules);
+  }
+  return rules[end][state]!;
+}
+
+function unitChainRulesOf(p: GrammarParser): UnitChainRules {
+  return {
     closed: {
       start: p.unit,
       z: p.unitAfterZ,
@@ -172,7 +186,6 @@ function unitChain(p: GrammarParser, state: ChainState, end: UnitEnd): ParserRul
       bFree: p.unitAfterBFreeBare,
     },
   };
-  return rules[end][state]!;
 }
 
 /**
@@ -243,26 +256,29 @@ function unitKinds(p: GrammarParser): {
  * `only`: the chain starts with a hook).
  */
 function unitChainRule(p: GrammarParser, name: string, state: ChainState, end: UnitEnd, hooks: "all" | "none" | "hosting" | "only" = "all") {
+  // Built on the rule's first entry, chevrotain's recording pass in `performSelfAnalysis`, once every rule exists;
+  // kept after that, since it depends only on `state`, `end` and `hooks`, and its closures read nothing else.
+  let alts: { ALT: () => void }[] | undefined;
   return p.RULE(name, () => {
-    const free = state.endsWith("Free");
-    const kinds = unitKinds(p).filter(
-      (kind) =>
-        (state === "start" || free || kind.kind !== state) &&
-        (`${kind.kind}Free` === state ? kind.free !== "never" : kind.free !== "only") &&
-        (!kind.after || kind.after.includes(end)) &&
-        (hooks !== "only" || kind.label === "hookUnit") &&
-        !(kind.label === "hookUnit" && (hooks === "none" || (hooks === "hosting" && kind.rule === p.hookUnitPlain))),
-    );
-    p.or(
-      1,
-      kinds.map((kind, i) => ({
+    if (!alts) {
+      const free = state.endsWith("Free");
+      const kinds = unitKinds(p).filter(
+        (kind) =>
+          (state === "start" || free || kind.kind !== state) &&
+          (`${kind.kind}Free` === state ? kind.free !== "never" : kind.free !== "only") &&
+          (!kind.after || kind.after.includes(end)) &&
+          (hooks !== "only" || kind.label === "hookUnit") &&
+          !(kind.label === "hookUnit" && (hooks === "none" || (hooks === "hosting" && kind.rule === p.hookUnitPlain))),
+      );
+      alts = kinds.map((kind, i) => ({
         ALT: () => {
           p.subrule(i + 1, kind.rule, { LABEL: kind.label });
           p.option(i + 1, () => {
             p.subrule(i + 1, unitChain(p, kind.state, kind.end), { LABEL: "unit" });
           });
         },
-      })),
-    );
+      }));
+    }
+    p.or(1, alts);
   });
 }
