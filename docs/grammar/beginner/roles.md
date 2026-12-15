@@ -44,9 +44,10 @@ rows: 4 (src/grammar/roles/core.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.role | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  reads: label | key xFamily:role
-  also cites: roles.md#role-compounds
+  reads: label | key xFamily:role | -n / -ln marks no name
+  also cites: roles.md#role-compounds, roles.md#role-compounds, roles.md#the-extra-b-party-b
   accept: zwuzeduyol veruvol.
+  reject: zodozwuzeduyol vezuvel.
 row role.part.z | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   accept: zwuzeduyol veruvol.
