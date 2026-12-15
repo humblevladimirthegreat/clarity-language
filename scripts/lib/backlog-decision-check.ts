@@ -1,0 +1,76 @@
+/**
+ * The decision checks of `npm test`'s story checks (docs/meta/procedures/backlog.md#story-checks): on every epic and
+ * every story not done, each **Open decisions** section keeps the one shape (`fileDepartures`), and each citation of a
+ * decision names an item that is there (docs/meta/procedures/planning.md, *Cites, not copies*).
+ */
+import { readdirSync, readFileSync } from "node:fs";
+import { basename, join } from "node:path";
+
+import { fileDecisions, fileDepartures, outsideDecisions } from "./backlog-decisions.ts";
+import type { Checkout } from "./checkouts.ts";
+import { epicFiles, storyDir } from "./plan-paths.ts";
+
+/** A file the checks read: its path from the checkout's root, and its text. */
+export type DecisionFile = { path: string; text: string };
+
+/** One thing the checks report: the file, the decision it is about (null for none), and what is wrong. */
+export type DecisionProblem = { file: string; item: number | null; reason: string };
+
+/** A problem as one line: `<file>: decision <n>: <reason>`. */
+export const problemLine = (p: DecisionProblem): string => `${p.file}: ${p.item === null ? "" : `decision ${p.item}: `}${p.reason}`;
+
+/** The cross-file citation, `decision 3 of \`e.md#open-decisions\``, `decisions 3, 11 and 12 of …`, `decisions 5 to 10 of …`. */
+const CITATION = /\bdecisions?\s+(\d+(?:\s*(?:,|,?\s+and|to)\s*\d+)*)\s+of\s+`([^`#\s]+\.md)#open-decisions`/gi;
+
+/** *open decision N*, in any case, which a citation never says. */
+const OPEN_N = /\bopen decisions?\s+\d+/gi;
+
+/** The numbers a citation's list names, a range `5 to 10` spelled out. */
+function citedNumbers(list: string): number[] {
+  const out: number[] = [];
+  for (const part of list.split(/\s*(?:,|\band\b)\s*/).filter(Boolean)) {
+    const range = part.match(/^(\d+)\s*to\s*(\d+)$/);
+    if (!range) out.push(Number(part));
+    else for (let n = Number(range[1]); n <= Number(range[2]); n++) out.push(n);
+  }
+  return out;
+}
+
+/**
+ * What the checks report on `files`: each departure from the shape, each cross-file citation whose file is none of
+ * `files` or whose number is no item of that file's **Open decisions**, and each *open decision N* outside an **Open
+ * decisions** section. A citation is looked up by the file's name among `files`.
+ */
+export function decisionProblems(files: DecisionFile[]): DecisionProblem[] {
+  const byName = new Map(files.map((f) => [basename(f.path), f]));
+  const counts = new Map<string, number>();
+  const count = (f: DecisionFile): number => {
+    if (!counts.has(f.path)) counts.set(f.path, fileDecisions(f.text).length);
+    return counts.get(f.path)!;
+  };
+  const out: DecisionProblem[] = [];
+  for (const f of files) {
+    for (const d of fileDepartures(f.text)) out.push({ file: f.path, ...d });
+    const rest = outsideDecisions(f.text);
+    for (const m of rest.matchAll(OPEN_N)) out.push({ file: f.path, item: null, reason: `\`${m[0]}\` cites a decision as open: write \`decision N\`, or \`decision N of \\\`<file>.md#open-decisions\\\`\`` });
+    for (const m of f.text.matchAll(CITATION)) {
+      const target = byName.get(m[2]!);
+      if (!target) {
+        out.push({ file: f.path, item: null, reason: `\`${m[0]}\` names \`${m[2]}\`, which is no epic and no story not done` });
+        continue;
+      }
+      const k = count(target);
+      for (const n of citedNumbers(m[1]!)) {
+        if (n < 1 || n > k) out.push({ file: f.path, item: null, reason: `\`${m[0]}\` cites decision ${n}, which is no item of \`${m[2]}\`'s **Open decisions** (it has ${k})` });
+      }
+    }
+  }
+  return out;
+}
+
+/** Every epic and every story not done of the checkout, as the checks read them. */
+export function backlogDecisionFiles(root: Checkout): DecisionFile[] {
+  const stories = storyDir(false);
+  const storyNames = readdirSync(join(root, stories)).filter((name) => name.endsWith(".md")).sort();
+  return [...epicFiles(root).map((e) => e.rel), ...storyNames.map((name) => `${stories}/${name}`)].map((path) => ({ path, text: readFileSync(join(root, path), "utf8") }));
+}

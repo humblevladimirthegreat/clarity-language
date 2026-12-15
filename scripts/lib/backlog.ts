@@ -24,6 +24,7 @@ import { recordsOf } from "./backlog-store-for.ts";
 import { blockers } from "./backlog-blockers.ts";
 import type { BacklogRecords } from "./backlog-commands.ts";
 import type { Park } from "./backlog-schemas.ts";
+import { hasOpenDecision } from "./backlog-decisions.ts";
 import type { heldSchema, HOLD_WHYS, phaseCostSchema, refillSchema, stopSchema, storedStepCostSchema } from "./backlog-schemas.ts";
 import type { Area } from "./story-areas.ts";
 import type { Effort } from "./run-queue-state.ts";
@@ -409,36 +410,6 @@ export function withoutPriority(r: Readiness): Readiness {
 
 /** Whether a body has a **Design authority:** line. */
 const hasDesignAuthority = (body: string): boolean => /^\*\*Design authority:\*\*/m.test(body);
-
-/**
- * Whether a body has an open **Open decisions** section (a heading or a bold lead). The section runs to the next heading
- * or the next `**X:**` line at column 0; an indented bold line (**User decision**, **Recommendation**) stays in it. When
- * it holds numbered items (`1.`, `2.` … at column 0), it is open while any item has no line under it, before the next
- * item, that starts `**User decision` after any indent; with no numbered items, it is open when anything but *none* is left.
- */
-export function hasOpenDecision(body: string): boolean {
-  const lines = body.split("\n");
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]!;
-    const heading = /^#+\s+Open decisions\s*$/i.test(line);
-    const lead = line.match(/^\*\*Open decisions:?\*\*:?\s*(.*)$/i);
-    if (!heading && !lead) continue;
-    const content: string[] = lead?.[1] ? [lead[1]] : [];
-    for (let j = i + 1; j < lines.length && !/^#+\s/.test(lines[j]!) && !/^\*\*[^*]+:?\*\*/.test(lines[j]!); j++) content.push(lines[j]!);
-    const items: boolean[] = [];
-    for (const l of content) {
-      if (/^\d+\.\s/.test(l)) items.push(false);
-      else if (items.length && /^\s*\*\*User decision/.test(l)) items[items.length - 1] = true;
-    }
-    if (items.length) {
-      if (items.includes(false)) return true;
-      continue;
-    }
-    const text = content.join(" ").replace(/[*_.]/g, "").trim().toLowerCase();
-    if (text && text !== "none") return true;
-  }
-  return false;
-}
 
 /** The unanswered decisions of `park`, as a block's count. */
 const openDecisions = (park: Park): string => `${park.decisions.filter((d) => d.answer === undefined).length} open decisions`;

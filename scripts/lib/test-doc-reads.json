@@ -601,11 +601,18 @@
     ],
     "tracked": true
   },
-  "scripts/lib/backlog-decisions.test.ts": {
-    "hash": "5864d8b0a1e5",
+  "scripts/lib/backlog-decision-check.test.ts": {
+    "hash": "996d91b0513a",
     "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/backlog-decisions.test.ts": {
+    "hash": "ff93946d8077",
+    "reads": [
+      "docs/meta/procedures/conducting.md",
       "package.json",
-      "scripts/lib/backlog-store-version.json",
       "tsconfig.json"
     ],
     "tracked": true
