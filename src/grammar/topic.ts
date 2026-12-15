@@ -22,6 +22,10 @@ export const grammar = {
         { anchor: "topic.md#topic-pronoun", quote: "Only the role letter changes: `zalen` is the topic as subject, `dalen` as object, and `balen` as extra noun." },
         { anchor: "topic.md#topic-pronoun", quote: "The missing subject is never read as the topic." },
         { anchor: "topic.md#topic-pronoun", quote: "Only an `/x/` word does." },
+        {
+          anchor: "topic.md#topic-pronoun",
+          quote: "With Azozon as the topic, *Azozon sees themself* is `xazozon zalen dalen vayebel.` (`dwuzor` still works), and *Azozon's dog walks* is `xazozon zodozel om blalen vowurol.` For *the topic's*, the word after `om` is always `blalen`, whatever role the owned thing has.",
+        },
         { anchor: "topic.md#topic", quote: "That's the only way to set one." },
         { anchor: "topic.md#topic", quote: "A topic word marks the change of topic by itself, and no other word is needed for that." },
         { anchor: "topic.md#topic-return", quote: "For kinds, only the return reaches the earlier thing." },
@@ -32,6 +36,9 @@ export const grammar = {
         "xodozel zazozon dalen vayebel. zalen veruvol. zazozor vehohel.",
         "xazozon zalen vowurol. zalazun veruvol. zalen vehohel.",
         "xazozon zalen dalen vayebel.",
+        "xazozon zodozel om blalen vowurol.",
+        // Not *the topic's*: `om` between two `/z/` phrases is the same-role hook *or rather* (in-clause-hooks.md#in-clause).
+        "xazozon zodozel om zalen vowurol.",
         "xazozon zalenx vowurol.",
         "xazozonx zalen vowurol.",
       ],
@@ -132,7 +139,6 @@ export const grammar = {
     ],
     pending: [
       { anchor: "topic.md#topic", quote: "It never follows a clause join and never sits inside a dependent or an aside.", why: "the rule is `linkerMidSentence` (dependents/linkers.ts), another family's row, which rejects both shapes (`zazozon vowurol xen xalazun zalen veruvol.`); a further cite on that row backs it" },
-      { anchor: "topic.md#topic-pronoun", quote: "With Azozon as the topic, *Azozon sees themself* is `xazozon zalen dalen vayebel.` (`dwuzor` still works), and *Azozon's dog walks* is `xazozon zodozel om blalen vowurol.` For *the topic's*, the word after `om` is always `balen`, whatever role the owned thing has.", why: "the engine accepts another role after `om` (`xazozon zodozel om zalen vowurol.`), so nothing rejects it (run-state R4, Differences)" },
       { anchor: "topic.md#topic-resets", quote: "A topic change sets only the topic.", why: "a summary of the table under it; each row's rule is its own section's (pronouns.md#role-pointers, pronouns.md#resume-r)" },
       { anchor: "topic.md#topic-dependents", quote: "An aside uses your stretch and never changes the topic.", why: "the scope stage's aside cell (`asidePasses(ASIDE_TOPIC)`, discourse-slots.ts) runs it, and no row field states a slot's cells" },
     ],
