@@ -64,6 +64,7 @@ A plan in Ageben does nothing until something runs it. The agent's sketch folds 
 6. **A step that half-happened.** A tool fails after part of its effect. (a) Log what was observed and stop; (b) undo. **Recommendation:** (a) always, with undo along the path as the agent's choice at the stop. Confidence **medium**.
 7. **What a saved position is.** (a) XState's persisted snapshot, which also holds the machine's context and its child actors; (b) a record written here: the active state ids, the tries left, the regions finished. **Recommendation:** (a), as a cache and never the record: thrown away on any change to the machine, with a call that was in flight settled from the log (was its observation recorded?) and not from a child's saved state. (b) only if (a) proves awkward for local repair. Confidence **medium**.
 8. **A spike before building:** does a position carry over to a machine with one nested state replaced, and does version 6 have pure transitions? No options.
+9. **Two XState version 6 packages to look into when the work starts** (named by the user, 2026-12-14; nothing here is checked against either). `@xstate/effect` is said to fit XState 6 to Effect 4: if so, it bears on question 2, where Effect would call the tools under the machine, and it is a reason to prefer version 6 once stable. `@xstate/webmcp` may bear on reaching tools over MCP (*Reaching existing code*) or on offering a plan's machine as an MCP tool. No options yet.
 
 ## Non-goals## Non-goals
 
