@@ -17,7 +17,7 @@ Sections named by data:
 - #say-words: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 1 pair-table rule, 7 grammar row cites (src/grammar/)
 - #permission: 2 rejections, 3 grammar row cites (src/grammar/)
 - #consent: 10 grammar row cites (src/grammar/)
-- #say-reach: 8 grammar row cites (src/grammar/)
+- #say-reach: 1 pair-table rule, 10 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- permission-consent.md
@@ -30,7 +30,7 @@ This page teaches one word on `/h/` for who has a say over an act, and what they
 ### Say words: permission, requirement, consent {#say-words}
 <!-- Agent summary: say word = one `/h/` word for who has a say over an act and what they say. Shape, in order: `h` + `w` (closed word, no root) + reach vowel (`u` this stretch of doing) + whose say (`v` someone over the act and outside it; `z` the doer; `d` the one it's done to; `b` the recipient) + answer (`a` yes, allow; `u` no, forbid; `o` require, ask for; `e` their call) + ending (`-l` a rule or a binding agreement; `-m` a person said so; `-r` nobody said: tolerated, assumed, customary): the pinned / open / displaced traits of knowing#ending-traits; `-r` takes the left-unsaid reading, not the passing end (custom `hwuvor` can last). `zazozon vowurol hwuvam.` = Azozon may walk, I'm allowing it; `zazozon vowurol hwuvum.` = may not, I'm forbidding it. A say word states the say, not the act: `hwuvam` allows the walk and leaves open whether Azozon walks. Ending unknown → `-m` (knowing#when-unsure). Reach unknown → `u` (this act is the smallest reach, so it claims the least). Needs no channel; covers the whole clause (reach clause, clause#which-covers-which), like an intention adverb. Beside an if / because / maybe / contrary to in the clause, the earlier of the two covers the later. Say word first → it allows or forbids the whole thought, and says nothing about a part of it alone (`hwuvam zazozon vowurol thohem blerulal.` = I allow this: Azozon walks if it rains). Say word after → the other word covers it (`zazozon vowurol thohem blerulal hwuvam.` = if it rains, Azozon may walk; `zazozon thomam vowurol hwuvam.` = maybe Azozon is allowed to walk). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #say-words | rows 78be2c0d4d75 | prose 2fabbed212e9 | confirmed by agent 2026-12-14, prose changed
+stamp: #say-words | rows 4f656f7efa77 | prose 2fabbed212e9 | confirmed by agent 2026-12-15, prose unchanged
 rows: 4 (src/grammar/knowing/say.ts)
 form say | set parser.WORD_FAMILY_CONSTRUCTIONS
 family say | seat body | order text | forms wordFamily:say/clause
@@ -42,7 +42,7 @@ row word.family.say | word | allowed
   slot: h root say {parser.WORD_FAMILY_CONSTRUCTIONS} -l|m|r
   reads: frame:say | family say | reach clause | key wordFamily:say
   prefer: slot says | implied when absent: speaker
-  also cites: permission-consent.md#say-words, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent
+  also cites: permission-consent.md#say-words, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#say-reach, permission-consent.md#say-reach
   accept: zazozon vowurol hwuvam.
 row retiredDeonticRoot | word | closed | rejects retiredDeonticRoot
   slot: th root olo|egu|ona !-n

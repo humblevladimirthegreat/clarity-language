@@ -36,9 +36,27 @@ export const grammar = {
           quote: "The book is the one it's done to, and you appear only inside its phrase (`om blawan`), so `hwudam` there would say the book agreed.",
         },
         { anchor: "permission-consent.md#consent", quote: "By the same rule, a parent's yes is never the child's." },
+        // Two say words in one clause: each its own say on the act, so they clash, and rank, as across two turns.
+        {
+          anchor: "permission-consent.md#say-reach",
+          quote: "Two say words about the same act contradict each other only when one allows or requires it and the other forbids it, and they share everything else: the same source (the same \`bl-\` word, or none), whose say, reach, and ending.",
+        },
+        {
+          anchor: "permission-consent.md#say-reach",
+          quote: "A different person, part, ending, or reach never clashes, so you can give a standing permission (\`hwovam\`) and a ban on this one walk (\`hwuvum\`) together, as in \`zazozon vowurol hwovam hwuvum.\`",
+        },
       ],
-      accept: ["zazozon vowurol hwuvam.", "zalazun vezuvel hwuzam.", "zazozon dalazun vayebel hwudam.", "yem zazozon vayebel dalazun hwudam."],
+      accept: [
+        "zazozon vowurol hwuvam.",
+        "zalazun vezuvel hwuzam.",
+        "zazozon dalazun vayebel hwudam.",
+        "yem zazozon vayebel dalazun hwudam.",
+        "zazozon vowurol hwovam hwuvum.",
+        "zuwen dodozel om blalazun vowurol hwudar hwevam blalazun.",
+      ],
       reject: [],
+      // Two say words in either order: each is a say on the one act (permission-consent.md#say-reach).
+      same: [["zazozon vowurol hwovam hwuvum.", "zazozon vowurol hwuvum hwovam."]],
       differ: [
         ["zalazun vezuvel hwuzam.", "zalazun vezuvel hwuvam."],
         ["zuwen dodozel om blalazun vowurol hwudam.", "zuwen dodozel om blalazun vowurol hwuvam blalazun."],
@@ -178,6 +196,9 @@ export const grammar = {
       // The holder's view over a say word gives `view(H, say(.., T))` (the holder's row lists the pair too). MAY over a
       // say word is row 15 on the say term (MAY 17, R4b-20); a say word over MAY is data (below).
       composesWith: ["holder", "stance.may"],
+      // Two say words in one clause are each a say on the one act, so neither covers the other: the solver writes each
+      // with its own `say` term, as across two turns (rules 6 and 7 of grammar-tables.md#settling).
+      self: { commutes: { anchor: "permission-consent.md#say-reach", quote: "A different person, part, ending, or reach never clashes, so you can give a standing permission (\`hwovam\`) and a ban on this one walk (\`hwuvum\`) together, as in \`zazozon vowurol hwovam hwuvum.\`" } },
     },
   ],
   pairExceptions: [
@@ -228,16 +249,6 @@ export const grammar = {
       },
     ],
     pending: [
-      {
-        anchor: "permission-consent.md#say-reach",
-        quote: "Two say words about the same act contradict each other only when one allows or requires it and the other forbids it, and they share everything else: the same source (the same `bl-` word, or none), whose say, reach, and ending.",
-        why: "the solver runs it across turns (`say.clash.a`, src/grammar/every-program.ts), the row a further cite belongs on; that file is not edited here",
-      },
-      {
-        anchor: "permission-consent.md#say-reach",
-        quote: "A different person, part, ending, or reach never clashes, so you can give a standing permission (`hwovam`) and a ban on this one walk (`hwuvum`) together, as in `zazozon vowurol hwovam hwuvum.`",
-        why: "the example is one clause, and the solver leaves two say words in one clause out (`noRow wordFamily:say`); across two turns there is no clash, as the page says",
-      },
       {
         anchor: "permission-consent.md#say-reach",
         quote: "When a say word covers a list or an *every*, it applies to each member, whatever its answer: `zazozon zalazun zal vowurol hwuval.` lets each of them walk, and a ban works the same way:",

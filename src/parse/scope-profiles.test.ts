@@ -40,6 +40,7 @@ const FROZEN: readonly PairRow[] = [
   {"pair":["say","mirative"],"kind":"rule","cases":[{"order":"textOrder","anchors":["clause.md#which-covers-which"]}]},
   {"pair":["say","contrary"],"kind":"rule","cases":[{"order":"textOrder","anchors":["clause.md#which-covers-which"]}]},
   {"pair":["say","occasion"],"kind":"rule","cases":[{"order":"textOrder","anchors":["clause.md#which-covers-which"]}]},
+  {"pair":["say","say"],"kind":"commutes","cases":[{"order":"commutes","anchors":["permission-consent.md#say-reach"]}]},
   {"pair":["sake","attitude"],"kind":"commutes","cases":[{"order":"commutes","anchors":["mirative.md#mirative","feelings.md#speaker-attitude","for-a-sake.md#whose-stake","contrary-to.md#contrary-to-stance"]}]},
   {"pair":["sake","binder"],"kind":"rule","cases":[{"order":"textOrder","anchors":["clause.md#which-covers-which"]}]},
   {"pair":["sake","hinge"],"kind":"rule","cases":[{"order":"textOrder","anchors":["clause.md#which-covers-which","dependents.md#hinges","stand-in-vowels.md#stand-in-back"]}]},
@@ -184,6 +185,7 @@ describe("family profiles", () => {
   it("name the rule that decided a pair", () => {
     assert.equal(explainPair("call", "holder"), "call");
     assert.equal(explainPair("force", "say"), "edge");
+    assert.equal(explainPair("say", "say"), "self:say");
     assert.equal(explainPair("force", "sake"), "escape:force");
     assert.equal(explainPair("force", "contrary"), "escape:force");
     assert.equal(explainPair("holder", "attitude"), "escape:holder");

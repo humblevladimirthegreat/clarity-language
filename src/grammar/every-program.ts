@@ -76,7 +76,10 @@ export const grammar = {
     {
       id: "say.clash.a",
       rule: { head: "clash(say(W, P, R, u, E, T))", body: ["holds(say(W, P, R, a, E, T))", "holds(say(W, P, R, u, E, T))"], kind: "clash" },
-      cite: { anchor: "solver.md#holders-and-say-words", quote: "clash(say(W, P, R, u, E, T)) :- holds(say(W, P, R, a, E, T)), holds(say(W, P, R, u, E, T))." },
+      cite: [
+        { anchor: "solver.md#holders-and-say-words", quote: "clash(say(W, P, R, u, E, T)) :- holds(say(W, P, R, a, E, T)), holds(say(W, P, R, u, E, T))." },
+        { anchor: "permission-consent.md#say-reach", quote: "Two say words about the same act contradict each other only when one allows or requires it and the other forbids it, and they share everything else: the same source (the same \`bl-\` word, or none), whose say, reach, and ending." },
+      ],
     },
     {
       id: "say.clash.o",
@@ -165,12 +168,12 @@ export const grammar = {
     },
     {
       id: "say.at",
-      rule: { head: "sayAt(I, W, k(P, R), A, E, T)", body: ["fired(I, say(W, P, R, A, E, T))", "on(I)"], kind: "marker" },
+      rule: { head: "sayAt(s(I, say(W, P, R, A, E, T)), W, k(P, R), A, E, T)", body: ["fired(I, say(W, P, R, A, E, T))", "on(I)"], kind: "marker" },
       cite: { anchor: "solver.md#holders-and-say-words" },
     },
     {
       id: "say.at.to",
-      rule: { head: "sayAt(I, W, k(P, R, X), A, E, T)", body: ["fired(I, say(W, P, R, A, E, T, X))", "on(I)"], kind: "marker" },
+      rule: { head: "sayAt(s(I, say(W, P, R, A, E, T, X)), W, k(P, R, X), A, E, T)", body: ["fired(I, say(W, P, R, A, E, T, X))", "on(I)"], kind: "marker" },
       cite: { anchor: "solver.md#holders-and-say-words" },
     },
     {
@@ -185,17 +188,17 @@ export const grammar = {
     },
     {
       id: "say.withdrawn.ban",
-      rule: { head: "withdrawn(I, J)", body: ["sayAt(I, W, K, u, E, T)", "sayAt(J, W, K, B, E, T)", "later(J, I)", "B != u", "B != e"], kind: "marker" },
+      rule: { head: "withdrawn(s(I, S), J)", body: ["sayAt(s(I, S), W, K, u, E, T)", "sayAt(s(J, Q), W, K, B, E, T)", "later(J, I)", "B != u", "B != e"], kind: "marker" },
       cite: { anchor: "solver.md#holders-and-say-words" },
     },
     {
       id: "say.withdrawn.grant",
-      rule: { head: "withdrawn(I, J)", body: ["sayAt(I, W, K, A, E, T)", "sayAt(J, W, K, u, E, T)", "later(J, I)", "A != u", "A != e"], kind: "marker" },
+      rule: { head: "withdrawn(s(I, S), J)", body: ["sayAt(s(I, S), W, K, A, E, T)", "sayAt(s(J, Q), W, K, u, E, T)", "later(J, I)", "A != u", "A != e"], kind: "marker" },
       cite: { anchor: "solver.md#holders-and-say-words" },
     },
     {
       id: "say.withdrawn.nolonger",
-      rule: { head: "withdrawn(I, J)", body: ["sayAt(I, W, K, A, E, T)", "stops(J, W, K, A, E, T)", "later(J, I)"], kind: "marker" },
+      rule: { head: "withdrawn(s(I, S), J)", body: ["sayAt(s(I, S), W, K, A, E, T)", "stops(J, W, K, A, E, T)", "later(J, I)"], kind: "marker" },
       cite: { anchor: "solver.md#holders-and-say-words" },
     },
     {

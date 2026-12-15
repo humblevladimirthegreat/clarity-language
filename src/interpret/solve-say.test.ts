@@ -83,6 +83,10 @@ describe("sayStands: a ban beats a permission", () => {
     assert.deepEqual(await ranked(["p1", "p3"]), { verdict: "forbidden", test: "ban", holds: ["t:0.0"], withdrawn: [], fitting: 2, readings: ["t:0.0"] });
     assert.deepEqual(await ranked(["p3", "p1"]), { verdict: "forbidden", test: "ban", holds: ["t:0.1"], withdrawn: [], fitting: 2, readings: ["t:0.1"] });
   });
+  it("in one clause, a standing grant and this walk's ban: the ban holds, as across two turns (permission-consent.md#say-precedence)", async () => {
+    assert.deepEqual(await ranked(["zazozon vowurol hwovam hwuvum."]), { verdict: "forbidden", test: "ban", holds: ["t:0.0"], withdrawn: [], fitting: 2, readings: ["t:0.0"] });
+    assert.deepEqual(await ranked(["zazozon vowurol hwuvam blalazun hwuvul."]), { verdict: "forbidden", test: "ban", holds: ["t:0.0"], withdrawn: [], fitting: 2, readings: ["t:0.0"] });
+  });
   it("two persons, a grant and a ban", async () => {
     assert.deepEqual((await ranked(["p3", "p4"])).holds, ["t:0.1"]);
   });
@@ -145,8 +149,9 @@ describe("sayStands: what fits", () => {
 
 describe("sayStands: states the rules never give", () => {
   it("a malformed sayAt atom throws", () => {
-    assert.throws(() => entryOf('sayAt("t:0.0",rules,k(p),x,l,act)'), /malformed sayAt atom/);
-    assert.throws(() => entryOf('sayAt("t:0.0",rules,k(p),a,l,act)'), /malformed say key/);
+    assert.throws(() => entryOf('sayAt(s("t:0.0",say(rules,p,u,x,l,act)),rules,k(p),x,l,act)'), /malformed sayAt atom/);
+    assert.throws(() => entryOf('sayAt("t:0.0",rules,k(p,u),a,l,act)'), /malformed say id/);
+    assert.throws(() => entryOf('sayAt(s("t:0.0",say(rules,p,u,a,l,act)),rules,k(p),a,l,act)'), /malformed say key/);
   });
   it("candidates with none holding throw", () => {
     assert.throws(() => verdictOf([], 2), /2 say candidates and none holds/);

@@ -91,7 +91,7 @@ export function openReadings(program: string): Set<string> {
 
 /**
  * `fired` ids of generic rules that are not readings: a requirement's permission (R2-8), an act against a ban (R2-9), a
- * ban's denied permission (permission-consent.md#requirement), a place below the top's denied top (D22).
+ * ban's denied permission (permission-consent.md#permission), a place below the top's denied top (D22).
  */
 const GENERIC_IDS = new Set(["requires", "against", "bans", "place", "able"]);
 

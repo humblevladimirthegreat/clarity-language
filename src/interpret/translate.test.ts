@@ -247,6 +247,16 @@ describe("translate: holders and say words (R2-1, R2-4)", () => {
     assert.match(program("zuwen vowurol hwezal blahelan.").program, /^holds\(say\(sp\("a"\),z,e,a,l,owuro\(z\(sp\("a"\)\)\),to\(ahela\)\)\) :- on/m);
     assert.doesNotMatch(program("zazozon vowurol hwuval.").program, /^holds\(owuro/m);
   });
+
+  it("two say words in one clause: each is its own say term over the claim, as across two turns (permission-consent.md#say-reach)", () => {
+    const say = (text: string) => program(text).program.split("\n").filter((l) => l.startsWith("holds(say(") && l.includes(":- on("));
+    const one = program("zazozon vowurol hwovam hwuvum.");
+    assert.deepEqual(one.left, []);
+    assert.deepEqual(say("zazozon vowurol hwovam hwuvum."), [...say("zazozon vowurol hwovam."), ...say("zazozon vowurol hwuvum.")].map((l) => l.replace("t:0.1", "t:0.0")));
+    assert.deepEqual(program("zuwen dodozel om blalazun vowurol hwudar hwevam blalazun.").left, []);
+    // Beside a frame that shapes the wrap, a further say word has no row yet.
+    assert.deepEqual(program("thomam zazozon vowurol hwuval hwuvul.").left.map((l) => l.key), ["wordFamily:say"]);
+  });
 });
 
 describe("translate: ranges (ranges.md#ranges, open-ranges.md#rays)", () => {

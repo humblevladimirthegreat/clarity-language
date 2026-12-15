@@ -3,7 +3,7 @@ import { namedEnglish } from "../closed-roots.js";
 import { isZoneHope } from "../parse/classify.js";
 import { throughAntecedent } from "./steps.js";
 import type { Frame, Reading } from "./types.js";
-import { wrapText, type Ctx, type Frames, type Why, type Wrap } from "./translate-types.js";
+import { wrapText, type Ctx, type Frames, type SayWrap, type Why, type Wrap } from "./translate-types.js";
 import { CONDITIONAL, ZONE_INTENTIONS, holderId, isNotionalHolder, notionalHolder, claimTerms, isEmptyClaim, isOrList, name, over, str, termFrames } from "./translate-helpers.js";
 import { condition, nounCondition } from "./translate-conditions.js";
 import { thingKind } from "./translate-numeric.js";
@@ -189,7 +189,7 @@ export function wrapOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ct
  * `z` / `d` / `b` filler is written as in an asserted role: a new noun is a first mention, `nm(Id, Part)` with its
  * facts, which the act's role then shares, so two readings of *a dog* are two dogs.
  */
-export function sayWrap(tr: Translator, reading: Reading, say: Frame, ctx: Ctx, asserted = false): Wrap | Why {
+export function sayWrap(tr: Translator, reading: Reading, say: Frame, ctx: Ctx, asserted = false): SayWrap | Why {
   const { reach = "", part = "", answer = "", ending = "" } = say.values;
   const v = { reach, part, answer, ending };
   const bad = { construction: say.construction, key: say.key, reason: "noRow" };
@@ -209,6 +209,27 @@ export function sayWrap(tr: Translator, reading: Reading, say: Frame, ctx: Ctx, 
   if (!who) return bad;
   tr.use(say);
   return { kind: "say", who, part: v.part, reach: v.reach, answer: v.answer, ending: v.ending, to };
+}
+
+/**
+ * Rules 6 and 7 (permission-consent.md#say-reach): the say words of a clause after the first, each a say on the one act
+ * and written as a lone say word is, its own `say` term over the same claim (say row 5), so two say words in one clause
+ * clash, and rank, as they do across two turns. Only a plain say wrap on a statement takes them: beside a holder, MAY, a
+ * hinge, a universal, a restrictor or another wrap, and in a question, they have no row.
+ */
+export function alsoSays(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, wrapped: Wrap | undefined): SayWrap[] | Why | undefined {
+  if (!frames.says) return undefined;
+  const first = frames.says[0]!;
+  const none = { construction: first.construction, key: first.key, reason: "noRow" };
+  const shaped = frames.may || frames.mayHost || frames.likely || frames.hinge || frames.because || frames.although || frames.zone || frames.universal || frames.restrictor || frames.notional || frames.intention || frames.ability || frames.motive || frames.standalone.length;
+  if (wrapped?.kind !== "say" || shaped || tr.options.question === reading.id) return none;
+  const out: SayWrap[] = [];
+  for (const f of frames.says) {
+    const say = sayWrap(tr, reading, f, ctx, ctx.asserted === true);
+    if ("reason" in say) return say;
+    out.push(say);
+  }
+  return out;
 }
 
 /**
