@@ -1045,6 +1045,48 @@ function pointBackLinks(sentences: Reading[], speakers: readonly string[] = [], 
   const calls = (reading: Reading): Frame[] => reading.frames.filter((f) => f.key === "edge:vocative");
   // A call that names someone: `yawanx` calls the people already addressed, so it adds no one.
   const naming = (reading: Reading): Frame[] => calls(reading).filter((f) => f.party && f.party.kind !== "listener");
+  // Singular *you*: the latest reading with a call, its own reading or sentence first; `frame` that call when it calls
+  // one person, and `speakers` the other one when two people have spoken.
+  const listenerLink = (l: Link, reading: Reading, sentence: Reading, before: Reading[], talking: string[], others: string[]): void => {
+    const own = reading === sentence ? [sentence] : [reading, sentence];
+    const found = [...own, ...earlierFor("listener", sentence, before)].find((s) => calls(s).length);
+    const only = found && calls(found).length === 1 ? calls(found)[0] : undefined;
+    if (found) l.to = found.id;
+    else delete l.to;
+    if (only) l.frame = only;
+    else delete l.frame;
+    if (!found && talking.length === 2 && others.length === 1) l.speakers = others;
+    else delete l.speakers;
+  };
+  // Plural *you*: its links remade in `remade`, one per call that names someone; a later link of the same word adds none.
+  const addresseeLinks = (l: Link, reading: Reading, sentence: Reading, before: Reading[], others: string[], remade: Map<Link, Link[]>): void => {
+    const word = l.words[0];
+    if ([...remade.keys()].some((k) => k.words[0] === word)) {
+      remade.set(l, []);
+      return;
+    }
+    const own = reading === sentence ? [sentence] : [reading, sentence];
+    const named = [...own, ...earlierFor("addressees", sentence, before)].flatMap((s) => naming(s).map((frame) => ({ s, frame })));
+    const base = { kind: l.kind, key: l.key, anchor: l.anchor, words: l.words };
+    remade.set(l, named.length ? named.map(({ s, frame }) => ({ ...base, to: s.id, frame })) : [others.length ? { ...base, speakers: others } : base]);
+  };
+  // A stand-in on `-rth`: the most recent content of its vowel's kind.
+  const standInBackLink = (l: Link, sentence: Reading, before: Reading[]): void => {
+    const vowel = seriesOf(l.words[0]);
+    const found = earlierFor("standInBack", sentence, before).flatMap(contents).find((c) => c.vowel === vowel);
+    if (found) l.to = found.id;
+    else delete l.to;
+  };
+  // A point-back hook: the latest extra-noun hook in an earlier sentence, for stacked vowels the latest with the same.
+  const hookResumeLink = (l: Link, sentence: Reading, before: Reading[]): void => {
+    const vowels = hookVowels(l.words[0]);
+    const all = earlierFor("hookResume", sentence, before).flatMap((s) => hooks(s).map((d) => ({ s, d })));
+    const found = (vowels.length > 1 ? all.find(({ d }) => hookVowels(d.words[0]) === vowels) : undefined) ?? all[0];
+    if (found) {
+      l.to = found.s.id;
+      l.resumed = found.d;
+    }
+  };
   sentences.forEach((sentence, i) => {
     const before = sentences.slice(0, i).reverse();
     // Everyone else who has spoken so far, for *you* with no call (speech-moves.md#vocative,
@@ -1055,43 +1097,10 @@ function pointBackLinks(sentences: Reading[], speakers: readonly string[] = [], 
     // Plural *you*'s links, remade per word: one per call that adds to the set (the first link of a word stands for all).
     const remade = new Map<Link, Link[]>();
     for (const { l, kinds, reading } of links) {
-      if (l.kind === "listener" && outside("listener", kinds)) {
-        const own = reading === sentence ? [sentence] : [reading, sentence];
-        const found = [...own, ...earlierFor("listener", sentence, before)].find((s) => calls(s).length);
-        const only = found && calls(found).length === 1 ? calls(found)[0] : undefined;
-        if (found) l.to = found.id;
-        else delete l.to;
-        if (only) l.frame = only;
-        else delete l.frame;
-        if (!found && talking.length === 2 && others.length === 1) l.speakers = others;
-        else delete l.speakers;
-      }
-      if (l.kind === "addressees" && outside("addressees", kinds)) {
-        const word = l.words[0];
-        if ([...remade.keys()].some((k) => k.words[0] === word)) {
-          remade.set(l, []);
-          continue;
-        }
-        const own = reading === sentence ? [sentence] : [reading, sentence];
-        const named = [...own, ...earlierFor("addressees", sentence, before)].flatMap((s) => naming(s).map((frame) => ({ s, frame })));
-        const base = { kind: l.kind, key: l.key, anchor: l.anchor, words: l.words };
-        remade.set(l, named.length ? named.map(({ s, frame }) => ({ ...base, to: s.id, frame })) : [others.length ? { ...base, speakers: others } : base]);
-      }
-      if (l.kind === "standInBack" && outside("standInBack", kinds)) {
-        const vowel = seriesOf(l.words[0]);
-        const found = earlierFor("standInBack", sentence, before).flatMap(contents).find((c) => c.vowel === vowel);
-        if (found) l.to = found.id;
-        else delete l.to;
-      }
-      if (l.kind === "hookResume" && outside("hookResume", kinds)) {
-        const vowels = hookVowels(l.words[0]);
-        const all = earlierFor("hookResume", sentence, before).flatMap((s) => hooks(s).map((d) => ({ s, d })));
-        const found = (vowels.length > 1 ? all.find(({ d }) => hookVowels(d.words[0]) === vowels) : undefined) ?? all[0];
-        if (found) {
-          l.to = found.s.id;
-          l.resumed = found.d;
-        }
-      }
+      if (l.kind === "listener" && outside("listener", kinds)) listenerLink(l, reading, sentence, before, talking, others);
+      if (l.kind === "addressees" && outside("addressees", kinds)) addresseeLinks(l, reading, sentence, before, others, remade);
+      if (l.kind === "standInBack" && outside("standInBack", kinds)) standInBackLink(l, sentence, before);
+      if (l.kind === "hookResume" && outside("hookResume", kinds)) hookResumeLink(l, sentence, before);
     }
     if (!remade.size) return;
     for (const { reading } of [{ reading: sentence }, ...nestedOf(sentence)]) reading.links = reading.links.flatMap((l) => remade.get(l) ?? [l]);
