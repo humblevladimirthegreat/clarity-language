@@ -205,7 +205,7 @@ export const SCENES = defineScenes("backlog-store-cli", {
         const newer = STORE_VERSION + 1;
         const dump = k.makeStore(TWO, {}, newer);
         const bytes = readFileSync(k.database()).toString("base64");
-        const commands = [["next"], ["next", "--explain"], ["ready"], ["show", "a"], ["refine"], ["state-log"], ["priority", "a", "3"], ["skip-retro", "a", "on"], ["new", "n", "--part", "The whole spec."], ["backup"]];
+        const commands = [["next"], ["next", "--explain"], ["ready"], ["show", "a"], ["refine"], ["state-log"], ["priority", "a", "3"], ["skip-retro", "a", "on"], ["new", "n", "--effort", "high", "--part", "The whole spec."], ["backup"]];
         const outcomes = commands.map((argv) => [argv.join(" "), k.cli(...argv)] as const);
         return {
           newer,
