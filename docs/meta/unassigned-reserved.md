@@ -362,7 +362,6 @@ Source: [pronouns.md](/pronouns), [plurality.md](/plurality)
 Source: [proper-names.md](/proper-names#name-instance--ln)
 
 <!-- generated:unassigned-rows endings -->
-- **open:** **-ln** on a role-pronoun root or on a `gl-` word has no reading yet: the section teaches one of a name, not one of a pronoun or of a name inside a `gl-` word. Put `-ln` on a name root, on `/z/`, `/d/`, `/b/`, `/x/` or `/y/` (`dazozoln`). Spellings: `zuweln`, `zawaln`, `zayaln`, `zeyeln`, `zaleln`, `glazozoln`; parser: `nameInstanceSlot`. Row `nameInstanceSlot`.
 - **open:** **-ln** names one thing that fills a role, and these slots take no participant. Put the `-ln` word on `/z/`, `/d/` or `/b/`, or use `-n` on `/ɡ/` to put a noun in the brand (`zebahel gazozon`). Spellings: `gazozoln`, `vazozoln`, `hazozoln`, `wazozoln`, `thazozoln`; parser: `nameInstanceSlot`. Row `reserved.nameInstanceSlot`.
 <!-- /generated -->
 

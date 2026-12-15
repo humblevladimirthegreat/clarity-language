@@ -21,7 +21,7 @@ Page shape read by code:
 Sections named by data:
 - #proper-names-and-titled-phrases: 1 grammar row cite (src/grammar/)
 - #proper-name--n: 1 grammar row cite (src/grammar/)
-- #name-instance--ln: 1 construction home, 1 rejection, 2 interpreter classes, 4 grammar row cites (src/grammar/)
+- #name-instance--ln: 1 construction home, 1 rejection, 2 interpreter classes, 7 grammar row cites (src/grammar/)
 - #titled-phrases-hook-join-span: 1 grammar row cite (src/grammar/)
 - #multipart-names: 3 grammar row cites (src/grammar/)
 - #intermediate-practice: 18 sound-name rows
@@ -105,7 +105,7 @@ A brand, a product line, a work, or a yearly event counts as one named thing, ev
 ### One of a name (`-ln`) {#name-instance--ln}
 <!-- Agent summary: `-ln` in place of `-n` = one thing the name applies to, not the named thing itself; on `/z/`, `/d/`, `/b/`, `/x/`, `/y/`, never on `/ɡ/`, `/v/`, `/h/`, `/w/`, `/th/`, a special pronoun (`zuweln` is not a word) or a `gl-` word (family name first: `glolowon zaloln`). A new mention like `-l`; the `n` says which name it falls under (cue: `l` first mention, then `n` name). `zalazun dazozon vayebel.` (sees Azozon) vs `zalazun dazozoln vayebel.` (sees an Azozon: one bed of that brand, no separate word for *bed*). One of a brand or product line = one unit; of a work = one copy or one performance (`dozuyeln`); of a yearly event = one running; of a person = someone with that name. `-x` after `-ln` = a set of them (`zalazun dazozolnx vayebel.` = Alazun sees some Azozons); on a full name `zaloln golowon`. `zazozoln vuzuvem.` = there is an Azozon; a later `-r` resume (`dazozor`) = that same one, not the brand. Foreign name in a span → fence mark `^@`. `/x/` + `-ln` = topic, one thing the name applies to (`xazozoln zalazun dazozor vayebel.`). `/y/` + `-ln` calls one bearer (`yazozoln.`); only `-l` and `-m` under `/y/` give a reaction. Near misses: `gazozon` after a noun puts it in the brand (`zebahel gazozon`); `-l` on the root = the root's own sense (`dazozol` a swan). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #name-instance--ln | rows 88fb42acf5e6 | prose 0cb25bb68e4b | first stamp by agent 2026-12-12
+stamp: #name-instance--ln | rows db2f056fecdd | prose 58190ad37586 | confirmed by agent 2026-12-15, prose changed
 rows: 3 (src/grammar/endings.ts)
 row sentence.npPackage.Citation | placement | allowed
   template: [sentence] citation:* describer:g*
