@@ -16,6 +16,9 @@
 // The order is fixed: the checkout lock (exclusive), then a slot. A scoped check takes no slot; before its test step
 // it waits only for the free-memory floor below (waitForMemory), so scoped checks and a build cannot pile up past
 // the machine's memory, while scoped checks still run side by side when there is room.
+// A heavy run does not count the scoped checks running when it starts: its own floor check at the start is the only
+// guard. Past machine-load samples of builds beside other checks never went under the overload line (lowest 3.2 GB
+// available of 31.2, with no scoped wait yet); if one does, a build counts them from holder files of their own.
 // It cannot deadlock: a process waiting for a slot holds only its own checkout lock, which no slot
 // holder ever waits for (a slot holder's jobs run with HEAVY_LOCK_HELD=1 and take nothing), and the
 // slot wait never blocks on one file: it tries each slot with `flock -n` and sleeps between rounds,
