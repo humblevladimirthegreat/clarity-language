@@ -112,7 +112,11 @@ export const runLineSchema = z.looseObject({
   /** An old phase line's conductor model (`fable` under `--fable-override`, else `opus`). */
   conductor_model: z.string().optional(),
   // A phase owner's
-  /** The phase owner's resolved model (`fable` under `--fable-override`, else its `owner` setting's). */
+  /**
+   * The model the phase owner ran on (`conduct`'s `--model`, else its story's `model`, else `opus` through
+   * `--fable-override`); missing on a line written before it was kept, which reads as unknown, and on a session build's,
+   * whose model is the session's.
+   */
   owner_model: z.string().optional(),
   /** The effort the phase owner ran at (`conduct`'s `--effort`, else its story's `effort`); missing on a line written before it was kept, which reads as unknown, and on a session build's, whose effort is the session's. */
   effort: z.string().optional(),

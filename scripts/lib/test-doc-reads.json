@@ -109,7 +109,7 @@
     "tracked": true
   },
   "scripts/backlog.test.ts": {
-    "hash": "740636aa3302",
+    "hash": "9dfc0c789904",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -249,7 +249,7 @@
     "tracked": true
   },
   "scripts/conduct.test.ts": {
-    "hash": "96bdd108789b",
+    "hash": "fb7f32003755",
     "reads": [
       "package.json",
       "scripts/hooks/context-threshold.mjs",
@@ -631,7 +631,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-files.test.ts": {
-    "hash": "d85e769edc9d",
+    "hash": "f9468847a32f",
     "reads": [
       "docs/backlog/done/",
       "docs/backlog/epics/",
@@ -1672,7 +1672,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-fable.test.ts": {
-    "hash": "14b3022da4bc",
+    "hash": "e2b84a679e7e",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2567,7 +2567,7 @@
     "tracked": true
   },
   "scripts/lib/token-report-story.test.ts": {
-    "hash": "6cc9b3a585d5",
+    "hash": "bf3055db9758",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
