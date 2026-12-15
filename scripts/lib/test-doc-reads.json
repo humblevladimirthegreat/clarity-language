@@ -3409,7 +3409,7 @@
     "tracked": true
   },
   "src/find/edits.test.ts": {
-    "hash": "db7d8564080c",
+    "hash": "e5834b087722",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
