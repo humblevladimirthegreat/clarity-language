@@ -39,7 +39,7 @@ scripts/lib/runner-launch.test.ts	1
 scripts/lib/runner-lock.test.ts	1
 scripts/lib/sweep.test.ts	3
 scripts/lib/test-processes.test.ts	1
-scripts/lib/test-repo.test.ts	21
+scripts/lib/test-repo.test.ts	22
 scripts/lib/token-report-script.test.ts	2
 scripts/lib/verify-snapshot.test.ts	1
 scripts/lint-forward-links.test.ts	1
@@ -47,8 +47,10 @@ scripts/lint-prose-style.test.ts	2
 scripts/lint-unused-results.test.ts	1
 scripts/outline.test.ts	3
 scripts/run-queue.test.ts	1
+scripts/runner-ui-park.test.ts	1
 scripts/runner-ui.test.ts	1
 scripts/unit-worktree.test.ts	6
-scripts/verify.test.ts	7
+scripts/verify.test.ts	8
+src/browser-entries.test.ts	1
 src/define-cli.test.ts	3
 src/interpret/cli.test.ts	1
