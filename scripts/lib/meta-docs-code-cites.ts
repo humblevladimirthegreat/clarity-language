@@ -42,6 +42,18 @@ const META = /(?:^|\/)(docs\/meta\/(?:procedures\/)?)$/;
 /** A `.md` name with the path before it, and after it a `#id` or the `§` of a heading cite. */
 const CITE = /(?<![\w.@/-])((?:\.{0,2}\/)?(?:[\w.@-]+\/)*)([\w-]+(?:\.[\w-]+)*\.md)(?!\w)(?:#([\p{L}\p{N}_-]+)|\s+§\s*)?/gu;
 /** Where the heading text of a `§` cite ends when no heading matches the line as it stands. */
+const citeCache = new WeakMap<MetaPage, RegExpExecArray[]>();
+
+/** Every `CITE` match in a source, scanned once per source and shared by the rules that read them; read them only. */
+function citeMatches(source: MetaPage): RegExpExecArray[] {
+  let matches = citeCache.get(source);
+  if (!matches) {
+    matches = source.text.includes(".md") ? [...source.text.matchAll(CITE)] : [];
+    citeCache.set(source, matches);
+  }
+  return matches;
+}
+
 const TERM_END = /[)\],;:"']|\.(?:\s|$)|\s+(?:and|or)\s*$|\s*\*\/|\s+-{2,}/;
 const TEST_CALLS = new Set(["test", "it", "describe"]);
 
@@ -127,7 +139,7 @@ export function scanCodeCites(sources: readonly MetaPage[], targets: CodeCiteTar
   let checked = 0;
   for (const source of sources) {
     const found: { at: number; cite: DeadCite }[] = [];
-    const matches = [...source.text.matchAll(CITE)];
+    const matches = citeMatches(source);
     matches.forEach((m, i) => {
       const [whole, prefix, name, id] = m as unknown as [string, string, string, string | undefined];
       const at = m.index!;
@@ -178,11 +190,16 @@ export function scanCodeCites(sources: readonly MetaPage[], targets: CodeCiteTar
   return { checked, dead };
 }
 
-/** The `code-cites` findings: the dead cites no skip rule and no `CODE_CITES_ALLOW` entry passes. */
-export function codeCites(sources: readonly MetaPage[], targets: CodeCiteTargets): MetaFinding[] {
-  return scanCodeCites(sources, targets)
-    .dead.filter((d) => !d.skip && !d.allowed)
+/** The `code-cites` findings of a scan: the dead cites no skip rule and no `CODE_CITES_ALLOW` entry passes. */
+export function codeCiteFindings(scan: { dead: readonly DeadCite[] }): MetaFinding[] {
+  return scan.dead
+    .filter((d) => !d.skip && !d.allowed)
     .map(({ file, line, rule, span, note }) => ({ file, line, rule, span, ...(note ? { note } : {}) }));
+}
+
+/** The `code-cites` findings of `sources`. */
+export function codeCites(sources: readonly MetaPage[], targets: CodeCiteTargets): MetaFinding[] {
+  return codeCiteFindings(scanCodeCites(sources, targets));
 }
 
 /** A cite in code of one meta page, live or dead: its line, its id (none for the page or a `§` heading) and the text around it. */
@@ -209,7 +226,7 @@ export function codeCitesOf(sources: readonly MetaPage[], targets: CodeCiteTarge
     // A git scene holds a test's fixtures, so only its comments and titles are read, as in a test file.
     const fixtures = source.file.endsWith(".test.ts") || source.file.startsWith("scripts/lib/git-scenes/");
     const ranges = fixtures ? testFileRanges(source.text, source.file) : undefined;
-    for (const m of source.text.matchAll(CITE)) {
+    for (const m of citeMatches(source)) {
       const [whole, prefix, cited, id] = m as unknown as [string, string, string, string | undefined];
       if (cited !== name) continue;
       const meta = META.exec(prefix);
@@ -279,7 +296,7 @@ export function citeNumber(sources: readonly MetaPage[], targets: CodeCiteTarget
     let ranges: [number, number][] | undefined;
     // In a test file the parts the rule reads; elsewhere the comments, parsed only once a number is near a cite.
     const rangesOf = () => (ranges ??= test ? testFileRanges(source.text, source.file) : commentRanges(source.text, source.file));
-    for (const m of source.text.matchAll(CITE)) {
+    for (const m of citeMatches(source)) {
       const at = m.index;
       const [, prefix, name, id] = m as unknown as [string, string, string, string | undefined];
       const meta = META.exec(prefix);
@@ -316,7 +333,7 @@ const BACKLOG_PATH = /(?:^|\/)docs\/(?:backlog\/[\w.-]+\/|plans\/)/;
 export function citeBacklog(sources: readonly MetaPage[], backlogNames: ReadonlySet<string>): MetaFinding[] {
   const out: MetaFinding[] = [];
   for (const source of sources) {
-    const hits = [...source.text.matchAll(CITE)].filter((m) => BACKLOG_PATH.test(m[1]!) || (m[1] === "" && backlogNames.has(m[2]!)));
+    const hits = citeMatches(source).filter((m) => BACKLOG_PATH.test(m[1]!) || (m[1] === "" && backlogNames.has(m[2]!)));
     if (hits.length === 0) continue;
     const comments = commentRanges(source.text, source.file);
     for (const m of hits) {

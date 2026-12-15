@@ -19,7 +19,7 @@ import { REPO_ROOT } from "../src/repo-paths.ts";
 import { tmpPath, tmpRel } from "../src/tmp-paths.ts";
 import { clip } from "./lib/build-output.ts";
 import type { GitRun } from "./lib/git-run.ts";
-import { citeBacklog, citeNumber, CODE_CITES_ALLOW, codeCites, loadCodeCites, scanCodeCites } from "./lib/meta-docs-code-cites.ts";
+import { citeBacklog, citeNumber, CODE_CITES_ALLOW, codeCiteFindings, loadCodeCites, scanCodeCites } from "./lib/meta-docs-code-cites.ts";
 import { COMMANDS_ALLOW, commandFindings, flagFindings, loadCommandInputs } from "./lib/meta-docs-commands.ts";
 import { repoSpecs, type SpecSource } from "./lib/script-specs.ts";
 import { CONTENT_ALLOW, history, loadScriptNames, restated, toolOutput } from "./lib/meta-docs-content.ts";
@@ -96,7 +96,8 @@ function once<T>(load: (root: string, git?: GitRun) => T): (root: string, git?: 
 const pathsEnv = once(loadPaths);
 const commandInputs = once(loadCommandInputs);
 const commandSpecs = once((root) => repoSpecs(root, commandInputs(root)));
-const declared = once((root) => loadDeclared(root));
+// Only the repo's own tree keeps the declared-name cache; a fixture root is read afresh.
+const declared = once((root) => loadDeclared(root, undefined, root === REPO_ROOT ? { cacheFile: join(root, tmpRel("cache", "meta-docs-declared.json")) } : {}));
 const citeInputs = once(loadCodeCites);
 const scriptNames = once(loadScriptNames);
 const sizeRecords = once(loadSizeRecords);
@@ -196,7 +197,7 @@ export const REFERENCE_RULES: MetaRule[] = [
   },
   { rule: "identifiers", group: "references", run: (ctx) => identifierFindings(ctx.pages, declared(ctx.root)) },
   // The one rule that reads code, not the pages: its sources are the tracked files under src/ and scripts/.
-  { rule: "code-cites", group: "references", run: (ctx) => codeCites(citeInputs(ctx.root, ctx.git).sources, citeInputs(ctx.root, ctx.git).targets) },
+  { rule: "code-cites", group: "references", run: (ctx) => codeCiteFindings(citeScan(ctx.root, ctx.git)) },
   { rule: "cite-number", group: "references", run: (ctx) => citeNumber(citeInputs(ctx.root, ctx.git).sources, citeInputs(ctx.root, ctx.git).targets) },
   { rule: "cite-backlog", group: "references", run: (ctx) => citeBacklog(citeInputs(ctx.root, ctx.git).sources, citeInputs(ctx.root, ctx.git).targets.backlogNames ?? new Set()) },
   // Reads the pages, the code `code-cites` reads and the epics; never a record file, a done story, an idea or a plan.
