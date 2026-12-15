@@ -342,7 +342,7 @@ A one-word comment needs no aside. Write a plain word with that role letter: `za
 
 **For *because*, use:** a [hinge word and `blarl`](dependents.md#hinges), the pair that attaches a sentence as the reason.
 
-**Compare with:** a second name for the same person uses [identity](predication.md#identity) (`gorel` with a `bl-` word), which says two labels are one individual. To pick out *which* noun (*the guard who sits*), use a plain adjective or [another sentence](dependents.md#which-noun), not a noun aside.
+**Compare with:** a second name for the same person uses [identity](predication.md#identity) (`gorel` with a `bl-` word), which says two labels are one individual. To pick out *which* noun (*the guard who sits*), use a plain adjective or [another sentence](pronouns.md#resume-r), not a noun aside.
 
 ### A span's role in the sentence {#pos}
 <!-- Agent summary: the letter before the bracket = the role of the whole span in the outer sentence; a span fills any role a word can, not only the object: `z@` + name = that person acts, `b@` + name = that person is told. Table = the eight role letters. A cite or an opaque span goes under every letter except `/th/`; an aside goes under `/ɡ/`, `/w/`, `/h/`, `/th/`; so `/th/` takes only an aside. Reason for the sets: a cite or opaque span fills a slot, as a word does, so it takes that slot's letter; an aside fills no slot, it comments, so it takes only the describing letters. Cite as the verb = the action is saying those words: `yul zalazun v[vezohul].` = don't say "stop", Alazun. Loan word = an opaque span in a verb, adjective, adverb or degree-word slot: the role letter says how the foreign word is used, the inside keeps its own spelling, and it sits where a native word with that letter sits. -->

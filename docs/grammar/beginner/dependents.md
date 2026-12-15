@@ -5,7 +5,7 @@ checkpoint:
   status: exists
   setting: a guard post
   introduces: >-
-    Two-sentence *who / that / which*; **`darl` last**; adverbial subordinators (`thahum` / `thezem` / `hezem` /
+    One-word *who / that / which* as an adjective; **`darl` last**; adverbial subordinators (`thahum` / `thezem` / `hezem` /
     `herom` / `harum` / `habam` / `halam` / `thovam` **`blarl`**; *despite* = **`thezem`** + `/b/` noun)
   notes: >-
     Do not use nested **`blarl`**, letter **-r** mechanism. Recycle speech-moves **`yel`/`yol`/`yul`** and `/x/`
@@ -31,26 +31,18 @@ Inbound links: npm run page-refs -- dependents.md
 
 # Dependents
 
-How a next sentence can fill a role (subject, object, and so on) in the sentence before it, and how English *who / that / which* is two sentences.
+How a next sentence can fill a role (subject, object, and so on) in the sentence before it, and what to do with English *who / that / which*.
 
 
 You already write one clause, where each word's first letter says its role ([role letters](clause.md#role-letters)), and you start a new speech move with [`/y/`](speech-moves.md#turn-y). This page attaches another sentence.
 
 ### Which person or thing (*who / that / which*)
 <a id="which-noun"></a>
-<!-- Agent summary: English relative clause (*the guard who sits*) = two sentences; no *who / that / which* word. Inner clause first as an ordinary sentence, then the next sentence uses the same person or thing: repeat the full word, with the letter of its role there (`zagayul vehohel. zazozon vezuyol bagayul.` = Azozon talks to the guard who sits). One-word description = `/ɡ/` adjective, no second sentence (`bagayul gonumul` = an angry guard). Near miss: *tells Alazun that a dog runs* → what is told, not a description of a noun = dependent clause. -->
+<!-- Agent summary: English relative clause (*the guard who sits*): Ageben has no *who / that / which* word. One-word description = `/ɡ/` adjective right after the noun, no second sentence (`bagayul gonumul` = an angry guard; English *a guard who is angry* is the same adjective). A description that is a clause needs a sentence of its own; saying which one with a clause (*the guard who sits*) is taught later, once the next sentence can pick the noun up (pronouns#resume-r, not linked). Near miss: *tells Alazun that a dog runs* → what is told, not a description of a noun = dependent clause. -->
 
-English can describe a noun with a whole clause that starts with *who*, *that*, or *which* (*the guard who sits*). Ageben has no such word. Write two sentences instead: say the inner clause first as an ordinary sentence, then use the same person or thing in the next sentence.
+English can describe a noun with a whole clause that starts with *who*, *that*, or *which* (*the guard who sits*). Ageben has no such word.
 
-> `zagayul vehohel. zazozon vezuyol bagayul.`
->
-> z-guard | v-sit . z-Azozon | v-tell | b-guard
->
-> "A guard sits. Azozon talks to the guard."
-
-Together they say what English says with *Azozon talks to the guard who sits.* Repeat the full word for the person or thing in the second sentence, with the letter of its role there. That's why the guard is `zagayul` in the first sentence and `bagayul` in the second.
-
-You need the second sentence only when the description is a clause. A description that is one word is an [adjective](clause.md#adjectives-ɡ), a `/ɡ/` word right after its noun:
+A description that is one word is an [adjective](clause.md#adjectives-ɡ), a `/ɡ/` word right after its noun:
 
 > `zazozon vezuyol bagayul gonumul.`
 >
@@ -58,12 +50,16 @@ You need the second sentence only when the description is a clause. A descriptio
 >
 > "Azozon talks to an angry guard."
 
+English *a guard who is angry* says the same thing, so it's this adjective too.
+
+You need a second sentence only when the description is a clause. A later lesson shows how to say which guard with a clause.
+
 **Compare with:** English *that* has a second job. In *Azozon tells Alazun **that** a dog runs*, the part after *that* is what Azozon tells, and it doesn't describe the dog. That's a dependent clause (next section).
 
 ### Dependent clauses {#dependent-clauses}
-<!-- Agent summary: a whole sentence fills one role in another = dependent clause; a stand-in holds its place in the main sentence. `darl` (`d` + `a` + `-rl`) = *that …* as direct object; `derl` (vowel `e`) = *whether …*, a yes or no left open; English *if* is `derl` when *whether* fits in its place with the same meaning. Stand-in ends its sentence because the sentence it stands for comes right after it (the next full sentence is its content); the words before it go in any order, and the person told is plain `/b/` before it. Inner sentence: no `/y/`; names its own `/z/` even where English drops it (*wants to walk*). Outer sentence stays a statement → period, also after `derl`. Main sentence's act word and `/th/` stance words are about the main claim only (`thevemem zazozon vezuyol balazun darl …` = you doubt the telling). Near misses: *the dog that runs* = two sentences, never `darl` on a noun; *because …* = hinge + stand-in. -->
+<!-- Agent summary: a whole sentence fills one role in another = dependent clause; a stand-in holds its place in the main sentence. `darl` (`d` + `a` + `-rl`) = *that …* as direct object; `derl` (vowel `e`) = *whether …*, a yes or no left open; English *if* is `derl` when *whether* fits in its place with the same meaning. Stand-in ends its sentence because the sentence it stands for comes right after it (the next full sentence is its content); the words before it go in any order, and the person told is plain `/b/` before it. Inner sentence: no `/y/`; names its own `/z/` even where English drops it (*wants to walk*). Outer sentence stays a statement → period, also after `derl`. Main sentence's act word and `/th/` stance words are about the main claim only (`thevemem zazozon vezuyol balazun darl …` = you doubt the telling). Near misses: *the dog that runs* = a description of the dog (#which-noun), never `darl` on a noun; *because …* = hinge + stand-in. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows 8f367f9106fd | prose f5934bcf0339 | first stamp by agent 2026-12-12
+stamp: #dependent-clauses | rows 8f367f9106fd | prose 76fd60494446 | confirmed by agent 2026-12-15, prose changed
 rows: 8 (src/grammar/dependents/stand-ins.ts)
 form a / e | set parser.STAND_IN_CONSTRUCTIONS
 row token.standIn | word | allowed
@@ -112,7 +108,7 @@ row standInHost | predicate | allowed | rejects standInHost
   reject: zazozon vowurol thahum darl zalazun veruvol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows fb3cb1433b2f | prose f5934bcf0339 | first stamp by agent 2026-12-12
+stamp: #dependent-clauses | rows fb3cb1433b2f | prose 76fd60494446 | confirmed by agent 2026-12-15, prose changed
 rows: 2 (src/grammar/dependents/stand-in-vowels.ts)
 form o / u | set parser.STAND_IN_CONSTRUCTIONS
 row standIn.o | word | allowed
@@ -127,7 +123,7 @@ row standIn.u | word | allowed
   accept: zazozon vezuyol balazun durl vehohel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows e1e41004ff9a | prose f5934bcf0339 | first stamp by agent 2026-12-12
+stamp: #dependent-clauses | rows e1e41004ff9a | prose 76fd60494446 | confirmed by agent 2026-12-15, prose changed
 rows: 1 (src/grammar/fill-ask.ts)
 form e | set parser.STAND_IN_CONSTRUCTIONS
 row standIn.e.blank | word | allowed
@@ -176,7 +172,7 @@ The inner sentence only fills a role. The main sentence's act word (the word tha
 >
 > "I doubt Azozon tells Alazun that the dog runs." (you doubt the telling; you say nothing about the dog)
 
-**Compare with:** in *the dog that runs*, *that* says which dog, so it's [two sentences](#which-noun), and `darl` never goes on the noun. *Because Alazun walks* gives a reason and fills no role, so its stand-in needs a hinge word in front of it (next section).
+**Compare with:** in *the dog that runs*, *that* says which dog, so it [describes the dog](#which-noun), and `darl` never goes on the noun. *Because Alazun walks* gives a reason and fills no role, so its stand-in needs a hinge word in front of it (next section).
 
 ### Because, although (hinges) {#hinges}
 <!-- Agent summary: *because*, *although*, time links = a pair kept together: hinge word (names the link, ends `-m`: abstract sense of its root) + stand-in `blarl`; pair last in the main sentence for the same reason as `darl` (the sentence `blarl` stands for comes right after it; cites #dependent-clauses). `blarl` = the hinge's hosted `bl-` extra noun (hinge = relation word; a clause completes it). Hinge letter: `/th/` = speaker's stance (`thahum` because = why the claim holds; `thovam` so that = speaker's aim; `thezem` although = speaker's expectation that the obstacle would normally have stopped the event); `/h/` = describes the event (`herom` while, `harum` until, `huvahum` by the time, `habam` before, `halam` after). Hinge orders at the place of the sentence it links → pair counts as last → an earlier whole-claim word covers it (`thevemem … thahum blarl …` = the doubt covers the *because*). *Despite* + noun = `thezem` + `bl-` noun in place of `blarl` (`thezem blalazun`); obstacle taken as fact, no second word. *Whereas* = `hezem blarl`: two facts side by side, no expectation, always with a sentence. Sentence after `blarl` needs a noun or a verb; a stance word alone does not fill it; give it a claim with a verb (`zalazun vehohel thahum blarl thevemem zazozon vowurol.`). *since* as *because* = `thahum blarl`; the time sense comes later with the hooks (no link). *However* / *therefore* start a new sentence after a finished claim ≠ *although*. Root's ordinary word unchanged (`zezel` = a zebra). -->
@@ -559,12 +555,12 @@ z-Azozon | v-sit | [th-although | bl-guard]
 z-guard | v-see | d-whether-clause | z-Alazun | v-peek
 :::
 
-**5.** *Azozon talks to the guard who screams.*
+**5.** *Ahelan sees a guard who is angry.*
 
 ::: details Show answer
-`zagayul vozumul. zazozon vezuyol bagayul.`
+`zahelan dagayul gonumul vayebel.`
 
-z-guard | v-scream . z-Azozon | v-tell | b-guard
+z-Ahelan | [d-guard | g-angry] | v-see
 :::
 
 **6.** *Alazun screams, and my aim is for a guard to run.*

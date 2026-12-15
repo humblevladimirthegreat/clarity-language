@@ -206,6 +206,12 @@ export const grammar = {
         { anchor: "ranges.md#number-ranges", quote: "That's the whole range: no join word closes it, and no extra word names the scale." },
         { anchor: "ranges.md#number-ranges", quote: "Put the range hook and the second label after it to name every room from 3 through 5" },
         { anchor: "review-intermediate.md#intermediate-pick-one", quote: "**`oel`** names the range; **`zal`** is only the two ends." },
+        // `-m` on a range hook keeps the vowel's claim on each end and blurs only where the end falls: `oem` keeps its
+        // ends in, as `oel` does, and `uem` still leaves its end out (the user's ruling of 2026-12-15).
+        { anchor: "ranges.md#ranges", quote: "Azozon and Ahelan are still in, as with `oel`: `-m` blurs only where each end falls." },
+        { anchor: "ranges.md#ranges", quote: "When you aren't sure exactly where a range stops, soften it with `oem`: its ends stay in, but only roughly placed." },
+        { anchor: "ranges.md#number-ranges", quote: "`-m` on the hook keeps what its vowel says about each end and only blurs where the end falls: `oem` keeps both ends in, and `uem` still leaves the 5 out." },
+        { anchor: "open-ranges.md#rays", quote: "As on any range, the 5 stays in and only its place is rough: `zrazal oem zrawal` is *about 5 or more*." },
       ],
       accept: [
         "zazozon oel zahelan vowurol.",
@@ -217,6 +223,9 @@ export const grammar = {
         "zragel oel zrazal vezuvel.",
         "zazozon al blurahal g_3 oel g_5 vowurol.",
         "zodozel gragel oel grazal vowurol.",
+        "zazozon oem zahelan vowurol.",
+        "zragel oem zrazal vezuvel.",
+        "zrazal oem zrawal vezuvel.",
       ],
       reject: [],
       same: [
@@ -225,10 +234,13 @@ export const grammar = {
         ["zazozon ual zahelan vowurol.", "zahelan ual zazozon vowurol."],
         ["zragel oel zrazal vezuvel.", "zrazal oel zragel vezuvel."],
         ["zazozon al blurahal g_3 oel g_5 vowurol.", "zazozon al blurahal g_5 oel g_3 vowurol."],
+        ["zragel oem zrazal vezuvel.", "zrazal oem zragel vezuvel."],
       ],
       differ: [
         ["zazozon uel zahelan vowurol.", "zahelan uel zazozon vowurol."],
         ["zazozon aol zahelan vowurol.", "zahelan aol zazozon vowurol."],
+        ["zragel oem zrazal vezuvel.", "zragel uem zrazal vezuvel."],
+        ["zragel oem zrazal vezuvel.", "zragel oel zrazal vezuvel."],
       ],
     },
     // A range hook on `-r` stands for one member: a set row over the five (`rangeMember.<form>` in the parser's trace).

@@ -105,7 +105,7 @@ export const grammar = {
       cite: [
         { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
         { anchor: "dependents.md#dependent-clauses", quote: "The words before `darl` can go in any order: `zazozon balazun vezuyol darl zodozel veruvol.` says the same thing." },
-        { anchor: "dependents.md#dependent-clauses", quote: "**Compare with:** in *the dog that runs*, *that* says which dog, so it's [two sentences](#which-noun), and `darl` never goes on the noun." },
+        { anchor: "dependents.md#dependent-clauses", quote: "**Compare with:** in *the dog that runs*, *that* says which dog, so it [describes the dog](#which-noun), and `darl` never goes on the noun." },
       ],
       accept: ["zazozon vezuyol balazun darl zodozel veruvol.", "zazozon balazun vezuyol darl zodozel veruvol.", "zazozon vayebel derl zalazun vowurol."],
       reject: ["zazozon vayebel dodozel darl zodozel veruvol."],
@@ -176,7 +176,7 @@ export const grammar = {
     judged: ["dependents.md", "nested-dependents.md"],
     noise: [
       { anchor: "dependents.md#which-noun", quote: "Ageben has no such word.", why: "says English *who / that / which* has no one-word match; no form is ruled out" },
-      { anchor: "dependents.md#which-noun", quote: "You need the second sentence only when the description is a clause.", why: "advice on translating an English description; a one-word one is an adjective (clause.md)" },
+      { anchor: "dependents.md#which-noun", quote: "You need a second sentence only when the description is a clause.", why: "advice on translating an English description; a one-word one is an adjective (clause.md), and the two-sentence form is taught at pronouns.md#resume-r" },
       { anchor: "dependents.md#dependent-clauses", quote: "After `derl` the inner sentence is question-like, because it leaves a yes or no open.", why: "the reading of `derl` (`standIn.e`); no form is ruled out" },
       { anchor: "dependents.md#dependent-clauses", quote: "The inner sentence only fills a role.", why: "the scope of the main sentence's act and stance words, a reading; no form is ruled out" },
       { anchor: "nested-dependents.md#nested-dependents", quote: "The second hinge doesn't have to be `thahum` again: Practice has chains that mix *if*, *only if* and *because*.", why: "*only if* names a hinge; no form is ruled out" },

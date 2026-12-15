@@ -900,7 +900,7 @@ Content / number `-r` pointing back. A content resume spells the earlier word’
 
 [Pronouns](/pronouns), [Number markers and endings](/number-markers#number-endings)
 
-**Compare with:** join / restrictor `-r` is an [unspecified member](#unspecified-member). English *the dog that…* is two sentences, then this resume ([which person or thing](/dependents#which-noun)).
+**Compare with:** join / restrictor `-r` is an [unspecified member](#unspecified-member). English *the dog that…* is two sentences, then this resume ([resume](/pronouns#resume-r)).
 
 ### Resuming in a different role {#cross-role-recast}
 

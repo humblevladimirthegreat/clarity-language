@@ -141,7 +141,8 @@ export const WARNINGS = [
     applies: (path) => path.startsWith("src/english-helper/") || path.startsWith("scripts/english-helper-"),
     runs: (name) => name === "english-helper-recall",
     text:
-      "english-helper-recall: a run takes 6 to 12 minutes, past a 270 s wait. Start it with `run_in_background`, never under a shorter `timeout`, " +
+      "english-helper-recall: `--check` is deferred until the epic `recall-check-in-runs.md` lands and fails at once, so skip it. " +
+      "A scoring run takes 6 to 12 minutes, past a 270 s wait. Start it with `run_in_background`, never under a shorter `timeout`, " +
       "and wait for a `--check` with `npm run -s english-helper-recall -- --wait` (Bash timeout 270000 ms), rerunning it when it times out; poll " +
       "any other run's output in calls of at most 270 s. In a unit worktree, leave `--check` to the phase owner after the merge unless your " +
       "prompt asks for it.",

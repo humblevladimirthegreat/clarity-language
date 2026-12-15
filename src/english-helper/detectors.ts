@@ -299,8 +299,8 @@ export const OPENER_LINKS = {
   content: ["dependents.md#dependent-clauses"],
   /** *glad that it rains*: the feeling word goes on the clause it is about. */
   feeling: ["how-you-feel.md#feeling-no-object"],
-  /** *the dog that runs*: two sentences. */
-  relative: ["dependents.md#which-noun"],
+  /** *the dog that runs*: a one-word description is an adjective; a clause is two sentences, the second picking the noun up with `-r`. */
+  relative: ["dependents.md#which-noun", "pronouns.md#resume-r"],
 } as const;
 
 /** Words that start a clause after *that*: a subject pronoun, a name or noun, or an article. */
@@ -317,7 +317,7 @@ export function detectClauseOpener(word: string, prev?: TaggedTerm, next?: Tagge
   }
   if (word !== "that" || !prev || !next) return [];
   if (prev.cls === "noun" && !prev.proper && (next.cls === "verb" || next.cls === "auxiliary" || next.cls === "modal")) {
-    return [{ id: "relative-that", label: `*${prev.text} that* + a verb: no relative word; say the clause as its own sentence, then the noun again`, links: [...OPENER_LINKS.relative] }];
+    return [{ id: "relative-that", label: `*${prev.text} that* + a verb: no relative word; a one-word description is a \`/ɡ/\` adjective, and a clause is its own sentence, then the noun picked up with \`-r\``, links: [...OPENER_LINKS.relative] }];
   }
   if (!CLAUSE_START.has(next.cls) || !(prev.cls === "verb" || prev.cls === "adjective" || prev.cls === "noun" || prev.cls === "pronoun")) return [];
   const content: DetectorHit = { id: "that-clause", label: "*that* + a clause: a stand-in last in the main sentence (`darl` for what is said or thought), then the clause as the next sentence", links: [...OPENER_LINKS.content] };

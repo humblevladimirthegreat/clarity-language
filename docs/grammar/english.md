@@ -663,7 +663,7 @@ Many of the later rows vary the reach, which says how much of a person's scenes 
 | *seen*, *the one seen* | the undergoer `d`: `zwudayebel`, `zwudayeber` | [The undergoer](/roles#the-undergoer-d) |
 | *visible* / *invisible* (*can be seen*) | the undergoer with ability: `zodozel gwudayebexal` | [Can be](/can-and-cant#role-ability) |
 | *walked* (past) | no participle: pick how you know | [Tense](say-tense.md#tense-jobs) |
-| *the guard who fought (that time)* | two sentences | [Which noun](/dependents#which-noun) |
+| *the guard who fought (that time)* | two sentences | [Resume](/pronouns#resume-r) |
 
 Reach is the difference between *someone who teaches* and *a teacher*:
 

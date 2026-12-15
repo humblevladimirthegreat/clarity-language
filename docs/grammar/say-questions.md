@@ -459,7 +459,7 @@ The next four rows are the report and the tellings shown above. The last three a
 ### Offer, suggest, recommend, invite {#offer-words}
 <!-- Agent summary: *offer* / *suggest* / *propose* / *recommend* / *advise* = put something forward that the other person may take or leave; you choose how firmly. Soft act word (`-m`) leaves the choice open: `yem` + a giving (*would you like…?*: `yem zuwen vewal dedudal bawan.`), `yam` (*for what it's worth*), soft request with *we* = a joint act (`yom vowurol zayan.` *Let's walk.*). Check-back after a suggestion: `yom vowurol zayan. yel yael.` (*…, okay?*) asks them to take it up; `yel yuel.` (*…, or would you rather not?*) offers them the refusal. Prescription `the` on a sake = the act ought to serve it; ending `-l` = the person invited it (`thawethel`), `-m` = unasked (`thawethem`). *Advice* as a noun = the suggestion as a sentence, then point back. *Invite* = `vabodum` (*hospitality*); *welcome* (you may) = `hwuvam`, permission granted. -->
 
-**Needs:** [Firm and soft](/firm-soft#firm-or-soft-act) · [Check-backs](/polar-inventory#check-backs) · [Prescription](/ought-for-a-sake#sake-force) · [Permission](/permission-consent#permission) · [Which noun](/dependents#which-noun)
+**Needs:** [Firm and soft](/firm-soft#firm-or-soft-act) · [Check-backs](/polar-inventory#check-backs) · [Prescription](/ought-for-a-sake#sake-force) · [Permission](/permission-consent#permission) · [Resume](/pronouns#resume-r)
 
 English *offer*, *suggest*, *propose*, *recommend* and *advise* all put something forward that the other person may take or leave. In Ageben you choose how firmly you put it. A soft act word (`-m`) leaves the choice open, and a soft request with *we* proposes a joint act:
 
@@ -508,11 +508,11 @@ When they asked for your advice, the same sentence takes `thawethel`:
 | *suggest* (a view) | `yam` | soft statement: *for what it's worth* |
 | *recommend* / *advise* (unasked) | `thawethem` | prescription, unasked |
 | *recommend* (you asked for it) | `thawethel` | prescription, invited |
-| *advice* / *suggestion* / *proposal* | the suggestion as a sentence, then point back | [which noun](/dependents#which-noun) |
+| *advice* / *suggestion* / *proposal* | the suggestion as a sentence, then point back | [resume](/pronouns#resume-r) |
 | *invite* / *welcome* (someone) | `vabodum` | *hospitality* |
 | *welcome* (you may) | `hwuvam` | permission granted |
 
-The first five rows are acts, soft ones and their check-backs. To offer a thing, ask a soft question with `yem` about a giving, and to suggest a view, start the statement with `yam` (*for what it's worth*). The two *recommend* rows are the prescription above. For *advice* or *a suggestion* as a thing, say the suggestion as a sentence, then point back to it ([which noun](/dependents#which-noun)). *Welcome* in the sense *you may* is permission granted, `hwuvam`, and *invite* is the verb `vabodum` (*hospitality*):
+The first five rows are acts, soft ones and their check-backs. To offer a thing, ask a soft question with `yem` about a giving, and to suggest a view, start the statement with `yam` (*for what it's worth*). The two *recommend* rows are the prescription above. For *advice* or *a suggestion* as a thing, say the suggestion as a sentence, then point back to it ([resume](/pronouns#resume-r)). *Welcome* in the sense *you may* is permission granted, `hwuvam`, and *invite* is the verb `vabodum` (*hospitality*):
 
 > `zazozon dalazun vabodum.`
 >
