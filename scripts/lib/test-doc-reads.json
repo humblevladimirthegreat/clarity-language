@@ -6086,7 +6086,7 @@
     "tracked": true
   },
   "src/realize/meaning.test.ts": {
-    "hash": "e2ef77560a86",
+    "hash": "17e1eb73e2cb",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
