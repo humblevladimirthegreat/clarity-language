@@ -3,9 +3,10 @@
 // declarations in scripts/lib/git-run.ts, so an alias of either counts and a look-alike type elsewhere does not),
 // or the `Promise<boolean>` of a `Deps.npm` call, awaited or not. A deliberate discard is written `void deps.git(...)`
 // with a comment on the line above saying why; a `void` discard with no comment is a finding too.
-// Two run-queue rules sit beside it, each matched by the declaration the checker resolves, never by name alone:
-// an expression statement whose value is the unawaited promise of a `QueueRun` method (scripts/run-queue.ts) or of
-// `runPhases` or `merge` (scripts/lib/run-queue-phases.ts) is a finding; and a call of the `QueueRun` methods `stop`,
+// A dropped promise, under scripts/ and src/, is a finding too: an expression statement whose value is a thenable that
+// is neither awaited, `void`-ed, handled by `.catch(handler)` or `.then(onFulfilled, onRejected)`, nor assigned
+// (node's test runner `it` / `describe` pass), as in the stock no-floating-promises, which needs a type-aware ESLint run.
+// A run-queue rule sits beside it, matched by the declaration the checker resolves, never by name alone: a call of the `QueueRun` methods `stop`,
 // `halt` or `yieldSlot`, or of `blocked` (scripts/lib/run-queue-park.ts), must be returned (`return tr.stop(...)`,
 // `return await ...`, or an arrow's body), since each ends the step and the code after it must not seem to run.
 // The return rule passes over test files, which drive a stop on its own.
@@ -19,7 +20,7 @@ import { lintProgram } from "./lint-fallbacks.ts";
 
 const cli = defineCli({
   summary:
-    "Fails on a git or npm result thrown away unread under scripts/, a dropped run-queue promise, and a run-queue stop\n" +
+    "Fails on a git or npm result thrown away unread under scripts/, a promise dropped under scripts/ or src/, and a run-queue stop\n" +
     "that is not returned; prints one `file:line: message` per finding and a count.",
   args: [{ name: "root", optional: true, path: true, help: "the repo to read (default the working directory)" }],
   exits: { 0: "no finding", 1: "a finding; each is listed on stdout" },
@@ -88,8 +89,6 @@ export const PARK_MODULE = "scripts/lib/run-queue-park.ts";
 /** The `QueueRun` methods and the functions whose call ends the step, so it must be returned. */
 const ENDING_METHODS = new Set(["stop", "halt", "yieldSlot"]);
 const ENDING_FUNCTIONS = new Set(["blocked"]);
-/** The functions of the phases module whose promise must not be dropped. */
-const PROMISED_FUNCTIONS = new Set(["runPhases", "merge"]);
 
 /** The run-queue callee `call` resolves to: a `QueueRun` method, or a top-level function of the phases or park module. */
 type Callee = { kind: "method" | "phases" | "park"; name: string };
@@ -121,16 +120,49 @@ function returned(call: ts.CallExpression): boolean {
   }
 }
 
-/** The run-queue finding for an expression statement's value `e`, when it drops a promise that must be read. */
-function droppedPromise(e: ts.Expression, checker: ts.TypeChecker, root: string): string | undefined {
+/** True when `type`, or a member of its union, has a callable `then`: a promise or another thenable. */
+function thenable(type: ts.Type, node: ts.Node, checker: ts.TypeChecker): boolean {
+  return (type.isUnion() ? type.types : [type]).some((t) => {
+    const then = t.getProperty("then");
+    return !!then && checker.getTypeOfSymbolAtLocation(then, node).getCallSignatures().length > 0;
+  });
+}
+
+/** True when `call` resolves into node's test runner (`it`, `describe`, `test`), whose promises the runner awaits. */
+function nodeTestCall(call: ts.CallExpression, checker: ts.TypeChecker): boolean {
+  const decl = checker.getResolvedSignature(call)?.getDeclaration();
+  return !!decl && /[\\/]@types[\\/]node[\\/]test\.d\.ts$/.test(decl.getSourceFile().fileName);
+}
+
+/** The name a dropped promise's call is reported by: a run-queue callee as the run-queue rules name it, else the callee's text. */
+function calleeName(call: ts.CallExpression, checker: ts.TypeChecker, root: string, sf: ts.SourceFile): string {
+  const callee = runQueueCallee(call, checker, root);
+  if (callee) return callee.kind === "method" ? `QueueRun.${callee.name}` : callee.name;
+  return call.expression.getText(sf);
+}
+
+/**
+ * The finding for an expression statement's value `e` when it drops a promise: a thenable not awaited, not
+ * handled by `.catch(handler)` or `.then(onFulfilled, onRejected)`, and not an assignment. Node's test runner calls pass.
+ */
+function droppedPromise(e: ts.Expression, checker: ts.TypeChecker, root: string, sf: ts.SourceFile): string | undefined {
   let inner = e;
   while (ts.isParenthesizedExpression(inner) || ts.isNonNullExpression(inner)) inner = inner.expression;
-  if (!ts.isCallExpression(inner)) return undefined;
-  const callee = runQueueCallee(inner, checker, root);
-  if (!callee || (callee.kind === "park") || (callee.kind === "phases" && !PROMISED_FUNCTIONS.has(callee.name))) return undefined;
-  if (checker.getTypeAtLocation(inner).getSymbol()?.name !== "Promise") return undefined;
-  const what = callee.kind === "method" ? `QueueRun.${callee.name}` : callee.name;
-  return `the promise of ${what} is dropped; await it or return it`;
+  if (ts.isAwaitExpression(inner)) return undefined;
+  if (ts.isBinaryExpression(inner) && inner.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && inner.operatorToken.kind <= ts.SyntaxKind.LastAssignment) return undefined;
+  if (!thenable(checker.getTypeAtLocation(inner), inner, checker)) return undefined;
+  if (ts.isCallExpression(inner)) {
+    if (nodeTestCall(inner, checker)) return undefined;
+    // `p.finally(f)` is handled when `p` is; `p.catch(h)` and `p.then(a, b)` handle a rejection.
+    let call: ts.CallExpression = inner;
+    while (ts.isPropertyAccessExpression(call.expression) && call.expression.name.text === "finally" && ts.isCallExpression(call.expression.expression)) call = call.expression.expression;
+    if (ts.isPropertyAccessExpression(call.expression)) {
+      const method = call.expression.name.text;
+      if ((method === "catch" && call.arguments.length >= 1) || (method === "then" && call.arguments.length >= 2)) return undefined;
+    }
+    return `the promise of ${calleeName(inner, checker, root, sf)} is dropped; await it, return it or write \`void ...\``;
+  }
+  return "a promise is dropped; await it, return it or write `void ...`";
 }
 
 /** True when a comment ends on the line above `node`, or sits among its leading comments. */
@@ -146,22 +178,26 @@ function fileFindings(sf: ts.SourceFile, checker: ts.TypeChecker, gitTypes: Set<
   const out: Finding[] = [];
   const file = relative(root, sf.fileName).split(sep).join("/");
   const test = file.endsWith(".test.ts");
+  // The git, npm and run-queue rules are for scripts/; the dropped-promise rule is for src/ too.
+  const scriptRules = file.startsWith("scripts/");
+  const noGit = new Set<ts.Type>();
   const visit = (node: ts.Node): void => {
     if (ts.isExpressionStatement(node)) {
       const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
       const e = node.expression;
       if (ts.isVoidExpression(e)) {
-        const kind = resultKind(e.expression, checker, gitTypes);
+        // A `void` promise is a deliberate discard, as in the stock no-floating-promises; a git or npm result's `void` needs its reason.
+        const kind = scriptRules ? resultKind(e.expression, checker, gitTypes) : undefined;
         if (kind && !hasCommentAbove(node, sf)) out.push({ file, line, message: `a \`void\` discard of a ${kind} needs a comment on the line above saying why` });
       } else {
-        const kind = resultKind(e, checker, gitTypes);
-        if (kind) out.push({ file, line, message: `a ${kind} is thrown away unread; check it, or write \`void ...\` with a comment on the line above saying why` });
-        const dropped = droppedPromise(e, checker, root);
+        const kind = resultKind(e, checker, scriptRules ? gitTypes : noGit);
+        if (kind && scriptRules) out.push({ file, line, message: `a ${kind} is thrown away unread; check it, or write \`void ...\` with a comment on the line above saying why` });
+        const dropped = kind && scriptRules ? undefined : droppedPromise(e, checker, root, sf);
         if (dropped) out.push({ file, line, message: dropped });
       }
     }
     // A test drives a stop on its own (`await assert.rejects(tr.stop(...))`): the return rule is for the runner's code.
-    if (ts.isCallExpression(node) && !test && !returned(node)) {
+    if (ts.isCallExpression(node) && scriptRules && !test && !returned(node)) {
       const callee = runQueueCallee(node, checker, root);
       if (callee && ends(callee)) {
         const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
@@ -176,7 +212,7 @@ function fileFindings(sf: ts.SourceFile, checker: ts.TypeChecker, gitTypes: Set<
 }
 
 /**
- * Every finding under `root`/scripts, in the program built from `root`/tsconfig.json, or in `program` when given: one
+ * Every finding under `root`/scripts and `root`/src (the dropped-promise rule only), in the program built from `root`/tsconfig.json, or in `program` when given: one
  * shared with another lint over the same project (scripts/lint-typed.ts).
  */
 export function unusedResults(root: string, program?: ts.Program): Finding[] {
@@ -184,10 +220,10 @@ export function unusedResults(root: string, program?: ts.Program): Finding[] {
   program ??= lintProgram(readProject(resolve(root, "tsconfig.json")));
   const checker = program.getTypeChecker();
   const gitTypes = gitResultTypes(program, checker, root);
-  const scripts = resolve(root, "scripts") + sep;
+  const dirs = [resolve(root, "scripts") + sep, resolve(root, "src") + sep];
   const out: Finding[] = [];
   for (const sf of program.getSourceFiles()) {
-    if (sf.isDeclarationFile || !resolve(sf.fileName).startsWith(scripts)) continue;
+    if (sf.isDeclarationFile || !dirs.some((d) => resolve(sf.fileName).startsWith(d))) continue;
     out.push(...fileFindings(sf, checker, gitTypes, root));
   }
   return out.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
@@ -195,9 +231,9 @@ export function unusedResults(root: string, program?: ts.Program): Finding[] {
 
 /** The lint's output for its findings, and its exit code. */
 export function unusedResultsOutput(findings: readonly Finding[]): { lines: string[]; code: number } {
-  if (!findings.length) return { lines: ["OK: no git or npm result is thrown away unread, no run-queue promise is dropped, and every stop is returned."], code: 0 };
+  if (!findings.length) return { lines: ["OK: no git or npm result is thrown away unread, no promise is dropped, and every stop is returned."], code: 0 };
   const n = findings.length;
-  return { lines: [...findings.map((f) => `${f.file}:${f.line}: ${f.message}`), `${n} finding${n === 1 ? "" : "s"}: an unread git or npm result, a dropped run-queue promise or an unreturned stop`], code: 1 };
+  return { lines: [...findings.map((f) => `${f.file}:${f.line}: ${f.message}`), `${n} finding${n === 1 ? "" : "s"}: an unread git or npm result, a dropped promise or an unreturned stop`], code: 1 };
 }
 
 function main(): void {
