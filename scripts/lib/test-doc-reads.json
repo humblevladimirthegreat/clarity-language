@@ -1321,6 +1321,13 @@
     ],
     "tracked": true
   },
+  "scripts/lib/load-order.test.ts": {
+    "hash": "7c5489d6f9ab",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/machine-load-checkouts.test.ts": {
     "hash": "0240e3d35ecc",
     "reads": [
@@ -2696,7 +2703,7 @@
     "tracked": true
   },
   "scripts/lint-typed.test.ts": {
-    "hash": "0b94bea2d00f",
+    "hash": "8fd504bff467",
     "reads": [
       "package.json",
       "tsconfig.json"
