@@ -248,7 +248,7 @@
     "tracked": true
   },
   "scripts/conduct.test.ts": {
-    "hash": "7a4504fbf4de",
+    "hash": "96bdd108789b",
     "reads": [
       "package.json",
       "scripts/hooks/context-threshold.mjs",
@@ -2543,7 +2543,7 @@
     "tracked": true
   },
   "scripts/lib/token-report-story.test.ts": {
-    "hash": "d98726e19bc0",
+    "hash": "6cc9b3a585d5",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",

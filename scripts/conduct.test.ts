@@ -9,15 +9,23 @@ import { CliRefusal } from "../src/define-cli.mjs";
 import { STORIES_DIR } from "./lib/plan-paths.ts";
 import { replay } from "./lib/git-replay.ts";
 import { SCENES } from "./lib/git-scenes/conduct.ts";
-import { buildPrompt, claudeArgs, claudeEnv, CONTEXT_ENV, finishOutput, ownerModel, parseArgs, parseResult, phaseIndex, recordEnd, recordStart, reportFields, resultJsonPath, resultLine, versionAtLeast } from "./conduct.ts";
+import { buildPrompt, claudeArgs, claudeEnv, CONTEXT_ENV, finishOutput, launchEffort, ownerModel, parseArgs, parseResult, phaseIndex, recordEnd, recordStart, reportFields, resultJsonPath, resultLine, versionAtLeast } from "./conduct.ts";
 
 const UUID = "00000000-0000-4000-8000-000000000000";
 
 describe("conduct arguments", () => {
-  it("takes a story by id, file name or path, and defaults to opus at high effort and a 200k context", () => {
+  it("takes a story by id, file name or path, and defaults to opus at the story's effort and a 200k context", () => {
     for (const p of ["full-run-costs", "full-run-costs.md", `${STORIES_DIR}/full-run-costs.md`]) {
-      assert.deepEqual(parseArgs([p, "2"]), { name: "full-run-costs", phase: "2", rest: false, fixHandoff: false, fixGate: false, model: "opus", effort: "high", context: 200000, fableOverride: false });
+      assert.deepEqual(parseArgs([p, "2"]), { name: "full-run-costs", phase: "2", rest: false, fixHandoff: false, fixGate: false, model: "opus", effort: null, context: 200000, fableOverride: false });
     }
+  });
+
+  it("runs the owner at --effort when given, else at the story's own effort, and at none when neither names one", () => {
+    const story = (front: string) => `---\n{ "epic": null, "after": [], "related": []${front}, "size": 2, "defer_until": null }\n---\nThe story.\n`;
+    assert.deepEqual(
+      [launchEffort(null, "s", story(', "effort": "xhigh"')), launchEffort("low", "s", story(', "effort": "xhigh"')), launchEffort(null, "s", story(""))],
+      ["xhigh", "low", null],
+    );
   });
 
   it("--rest, --fix-handoff, --model, --effort and --context, in any position", () => {
@@ -64,7 +72,7 @@ describe("conduct arguments", () => {
   });
 
   it("builds the staging path and the claude flags, with the phase-owner agent", () => {
-    const args = parseArgs(["full-run-costs", "2"]);
+    const args = { ...parseArgs(["full-run-costs", "2"]), effort: "high" };
     const flags = claudeArgs(args, UUID);
     assert.deepEqual([flags[0], ...flags.slice(2)], ["-p", "--agent", "phase-owner", "--model", "opus", "--effort", "high", "--permission-mode", "auto", "--strict-mcp-config", "--output-format", "json", "--session-id", UUID]);
     assert.deepEqual(claudeArgs(args, UUID, new Date(), "/repo/tmp/worktrees").slice(-2), ["--add-dir", "/repo/tmp/worktrees"]);

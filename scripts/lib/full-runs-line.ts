@@ -114,6 +114,8 @@ export const runLineSchema = z.looseObject({
   // A phase owner's
   /** The phase owner's resolved model (`fable` under `--fable-override`, else its `owner` setting's). */
   owner_model: z.string().optional(),
+  /** The effort the phase owner ran at (`conduct`'s `--effort`, else its story's `effort`); missing on a line written before it was kept, which reads as unknown, and on a session build's, whose effort is the session's. */
+  effort: z.string().optional(),
   /** Set on the line of a session launched to fix a handoff that failed the handoff check. */
   handoff_fix: z.boolean().optional(),
 });
