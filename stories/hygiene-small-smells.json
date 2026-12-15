@@ -45,23 +45,6 @@
     "by": "agent",
     "value": 1
   },
-  "sessionBuild": {
-    "claimed": "2026-12-15T13:05:32.852Z",
-    "landingBegun": {
-      "at": "2026-12-15T13:25:26.544Z",
-      "main": "abc8909b5f94dd7acf492a2daaecd85c83c5b237",
-      "step": "merged",
-      "tip": "ecf65ddfa259c1a3fd3f43042d38701d75a47e2e"
-    },
-    "reading": {
-      "resets_at": "2026-12-22T03:00:00.000Z",
-      "used": 2
-    },
-    "sessions": [
-      "665b7078-84f7-4fc9-9d95-b126da14d602"
-    ],
-    "worktree": ".claude/worktrees/hygiene-small-smells"
-  },
   "skipRetro": false,
   "staged": {}
 }
