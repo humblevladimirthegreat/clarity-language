@@ -1,6 +1,6 @@
 # A plan language: programs the agent writes and runs, in Ageben
 
-**Status:** IDEA, 2026-12-14.  
+**Status:** IDEA, 2026-12-14. Decided 2026-12-14 (user): this stays its own idea, apart from `ageben-agent.md`, and the executor is split between them: the mechanism here, the policy there.  
 **Related:** the agent that writes and runs plans (`ageben-agent.md`, whose question 2 this idea takes up); the store plans and methods live in (`knowledge-store.md`); the manifests that are its tool catalogue (`generic-ui.md`); the gate on each step (`agent-tool-permissions.md`, `sayStands` in [solve-say.ts](../../../src/interpret/solve-say.ts)); search by shape (`structural-search.md`); the first domain (`wizard-adventure.md`); [Ageben Spec](../../meta/ageben-spec.md) and `src/spec/`; action descriptions, `readActions` in [actions.ts](../../../src/interpret/actions.ts) and the pilot [actions-wizard.txt](../../../src/interpret/fixtures/actions-wizard.txt); the evaluator [evaluate.ts](../../../src/interpret/evaluate.ts); the [interpreter](../../meta/interpreter.md), the [solver](../../meta/solver.md) and the [realizer](../../meta/realizer.md); grammar pages [clause sequence](/clause-sequence#clause-sequence), [bound tags](/universals-domains#bound-tags), [if](/causation#if), [CAUSE](/cause), [fallback](/try#fallback), [plan](/intention#plan).
 
 Not design authority. Tooling only: the sketch adds no form and changes no reading. Where an existing form does not carry a job, the gap is an open question for the user.
@@ -29,6 +29,8 @@ The agent's sketch says a plan is a sequence of tool calls and a method is writt
 | One canonical form | Stored as morph gloss and spelled by the realizer, so equal plans compare equal and a respelled root breaks nothing. |
 | Speakable | A person teaches a method by saying it: no syntax that lives only in layout or symbols. |
 
+**Mechanism here, policy in the agent.** The language makes no decisions. It owns the mechanism of a run: take one step, gate it, call the tool, log what was observed beside what the step predicted, and stop at a hole, a mismatch or a refused step. What happens next (ask, give up a belief, plan again, choose another method) is the agent's, in `ageben-agent.md`. So a plan a person wrote by hand, or one `generic-ui.md` composed, runs on the same executor with no agent, and stops where an agent would decide. The language owns a method's shape; where methods come from is the agent's, and where they are kept is `knowledge-store.md`'s.
+
 **A method is an action description whose cause is a sequence.** A tool's `gives` line says *if A does this act, that makes the result hold*. A method says the same with a sequence of acts in the condition, under a new part label (`<task>.how`). A tool has a binding to code; a method has a body of steps, which may be methods. Several `how` entries for one task are alternative methods. The grammar already nests it this way (parse only; the reading and `readActions` are unchecked):
 
 ```
@@ -40,7 +42,7 @@ A sake cannot name the task (a sake word is built on a sake root), though it can
 
 **Reaching existing libraries.** Effect is a TypeScript library the repo does not use yet; nothing below is checked against its version 4 API.
 
-- **Interpreter first.** The executor is an Effect program that walks a plan's readings one step at a time, each tool an Effect service. It can stop and plan again after any step, and the text stays the only authority.
+- **Interpreter first.** The executor's mechanism is an Effect program that walks a plan's readings one step at a time, each tool an Effect service. It can stop and plan again after any step, and the text stays the only authority.
 - **Compiler for confirmed methods.** A method the store marks confirmed compiles to a generated Effect function, rebuilt from the text and never edited. The plan's parts map onto Effect's: tools called to requirements, fallbacks to the typed error channel, role kinds to Schema, the source sentence to a span. A missing tool or an unhandled failure becomes a type error.
 - **A tool is a pair:** an action description and an implementation. The binding from verb root to function is a sidecar; code identifiers stay in opaque spans.
 - **Drafted descriptions.** The call shape and role kinds are generated from a TypeScript signature, a Schema or an OpenAPI file. A person writes needs and gives, and the entry stays proposed until confirmed.
