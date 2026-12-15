@@ -110,6 +110,7 @@ can-and-cant.md 1617ce85a1 zalazun vozuyexel.
 can-and-cant.md 2d05767114 zazozon gwozeduyoxul.
 can-and-cant.md 6c6f856109 zalazun vozuyexul.
 can-and-cant.md 75ffd09fd6 hodaxol zazozon.
+can-and-cant.md 8dbfdce29e zazozon vodaxol.
 can-and-cant.md 907277d8e4 zazozon vozuyel.
 can-and-cant.md 9bdaa19ffa zazozon vozuyexal.
 can-and-cant.md 9f30a56709 zahelan vozuyexel.
@@ -2052,6 +2053,7 @@ stance-bars.md 1fb0c53d37 zazozon thabem zol guzemel.
 stance-bars.md 2b452ebb72 zazozon thubom zol hral vabezum.
 stance-bars.md 2eaaac7460 zohahal hwuvol zoel gabobem.
 stance-bars.md 3191acbd0d zazozon thubom blwozeluyolx guzemel zol gozuyel.
+stance-bars.md 31fec24953 zanal thalom blugorum gragel zuol garolem.
 stance-bars.md 3c4517f100 zedudal hwuvam blalazun zol gral.
 stance-bars.md 3c860b89fd zalazun hodaxal zoel hadurom vowurol.
 stance-bars.md 41a8c5f0c4 zanal thalom zuol garolem.
