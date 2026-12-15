@@ -520,6 +520,12 @@ describe("solve: the turn's people and say words over frames (R4a-7 to R4a-12)",
     assert.equal((await follows(p(["k46"]), q("zazozon vezuyol bahelan hwubar."), base)).verdict, "yes");
   });
 
+  it("R4a-11: over a whole-list denial, a say word wraps row 4: the rules saying both clash, saying one stands", async () => {
+    const both = await clashes(log("say", ["k55"], ["zazozon zalazun zal vowurol hwuvol."]), base);
+    assert.deepEqual(both.clashes.map((c) => c.readings), [["t:0.0", "t:0.1"]]);
+    assert.deepEqual((await clashes(log("say", ["k55"], ["zazozon vowurol hwuvol."]), base)).clashes, []);
+  });
+
   it("R4a-12 (D1): a say word over a hinge, because, MAY or a zone is data: neither half follows", async () => {
     for (const label of ["k37", "k47", "k48", "k49", "k50"]) assert.equal((await follows(p([label, "k38"]), allow, base)).verdict, "unknown", label);
     assert.match(translate(p(["k47"]), { lexicon: tables }).program, /^holds\(say\(rules,v,u,a,l,if\(ezuyo\(z\(alazu\)\),owuro\(z\(azozo\)\)\)\)\) :- on\("t:0\.0"\)\.$/m);

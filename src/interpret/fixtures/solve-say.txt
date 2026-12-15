@@ -72,6 +72,8 @@ zual godozel vowurol hwuvul.
 # R4a-11: a say word over a universal or an *and* list gives one per member, whatever its answer, a ban included.
 # k42 + k54, ? zazozon vowurol hwuval. -> follows: yes. k43 + k54, same question -> follows: no, couldBe: no.
 # k44, same question -> yes. k45 -> no. k46, ? zazozon vezuyol bahelan hwubar. -> yes.
+# Over a whole-list denial the say word wraps row 4 (#say-reach): k55 + the rules saying both walk clash; k55 + the
+# rules saying Azozon walks stand.
 @ k42
 hwuval zual godozel vowurol.
 = The rules allow every dog to walk.
@@ -91,6 +93,10 @@ zazozon zalazun zal vowurol hwuvul.
 @ k46
 zazozon vezuyol bahelan balazun bal hwubar.
 = Azozon tells Ahelan and Alazun, and neither objects.
+
+@ k55
+zazozon zalazun zal zul vowurol hwuvol.
+= The rules say Azozon and Alazun can't both walk.
 
 # R4a-12 (D1): a say word over a hinge, *because*, MAY or a contrary zone keeps the wrap as data.
 # k47 + k38, ? zazozon vowurol hwuval. -> unknown; so for k37 (the say word before the hinge covers it,
