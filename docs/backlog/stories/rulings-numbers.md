@@ -4,13 +4,13 @@
   "after": [],
   "related": [],
   "effort": "xhigh",
-  "size": 7,
+  "size": 4,
   "defer_until": null
 }
 ---
-The numbers settled on their rows: each item of `grammar-rulings.md#numbers` by the rule it names, worked as `grammar-rulings.md#how` says, with decision 2 of `grammar-rulings.md#decisions` built as settled.
+The number markers, letter codes, measures and percent settled on their rows: items 1 to 10 and 20 to 22 of `grammar-rulings.md#numbers` by the rule each names, worked as `grammar-rulings.md#how` says, with decision 2 of `grammar-rulings.md#decisions` built as settled. Items 11 to 19, the zero-exponent forms and special values, are `rulings-numbers-special-values`.
 
-**Why `xhigh`:** eight rule 3 items give readings to reserved spellings or close them, item 5 may meet D-61, and item 9 rewords one page against another.
+**Why `xhigh`:** item 5 gives readings to reserved letter codes or closes them and may meet D-61, and item 9 rewords one page against another.
 
 Save an `engine-diff` record before the first change. Measure each rejection's doc examples with `node scripts/find.mjs … --count` before the parser change and rewrite with `--from REV` after it.
 
@@ -25,14 +25,6 @@ Save an `engine-diff` record before the first change. Measure each rejection's d
 - Item 7 (rule 1): a code with a letter and no mark for its ending is rejected.
 - Item 8 (rule 4): `w#N` outside the `zol` / `zuol` frame is a reject witness of `degreePlaceShape`, and `number-roles.md#number-as-degree` a further cite.
 - Item 9 (rule 8): `g#-2e3` is an accept witness, and `stacked-markers.md` no longer says the end-relative number takes no exponent.
-- Item 11 (rule 3): `g+0e0` and its kin are `allowed` with the zero-to-the-ones-place reading.
-- Item 13 (rule 1): `g#0e-1` is rejected.
-- Item 14 (rule 3): `yrumowul.` is `allowed` with its reading or `closed` and rejected.
-- Item 15 (rule 3): the `/x/` zero-exponent overlays are `allowed` with their reading or `closed` and rejected.
-- Item 16 (rule 3): `yruwal.` and its kin are `allowed` with their reading or `closed` and rejected.
-- Item 17 (rule 3): `yrawan.` and `yrawar.` are `allowed` with their reading or `closed` and rejected.
-- Item 18 (rule 3): `xrawal` and its kin are `allowed` with their reading or `closed` and rejected.
-- Item 19 (rule 3): `xruewal` and `x#_e` are `allowed` with their reading or `closed` and rejected.
 - Item 20 (rule 1): a `bl-` word after an amount on a `/z/`, `/d/` or plain `/b/` unit is rejected.
 - Item 21 (rule 1): a `#` number with `%` is rejected, and so is its spoken form.
 - Item 22 (rule 1): `g+2e3%` is rejected.
@@ -41,6 +33,6 @@ Save an `engine-diff` record before the first change. Measure each rejection's d
 - Each section whose rows changed has its stamp confirmed with `npm run grammar-rows -- --confirm`.
 - `node scripts/find.mjs --from REV`, `REV` the commit before the first parser change, lists no broken doc example.
 - `npm run engine-diff -- --diff` against the record saved at the story's start shows only the changes of the items settled.
-- The phase report names, for each item, the rule that settled it, or that it was already settled; items 10 and 12 are confirmed unchanged.
+- The phase report names, for each item, the rule that settled it, or that it was already settled; item 10 is confirmed unchanged.
 - `npm run verify -- --changed` passes.
 - `npm run build` is clean.

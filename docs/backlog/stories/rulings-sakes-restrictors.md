@@ -2,7 +2,7 @@
 {
   "epic": "grammar-rulings.md",
   "after": [
-    "rulings-speech-dependents"
+    "rulings-stand-ins"
   ],
   "related": [],
   "effort": "xhigh",
@@ -10,7 +10,7 @@
   "defer_until": null
 }
 ---
-The sakes and restrictors settled on their rows: each item of `grammar-rulings.md#sakes-restrictors` by the rule it names, worked as `grammar-rulings.md#how` says. After `rulings-speech-dependents`, whose hosted stand-in changes item 8's witness lands on.
+The sakes and restrictors settled on their rows: each item of `grammar-rulings.md#sakes-restrictors` by the rule it names, worked as `grammar-rulings.md#how` says. After `rulings-stand-ins`, whose hosted stand-in changes item 8's witness lands on.
 
 **Why `xhigh`:** items 7 and 11 assign readings to reserved spellings or close them, which changes `unassigned-reserved.md` and what the parser accepts.
 

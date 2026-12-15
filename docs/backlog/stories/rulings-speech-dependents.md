@@ -4,13 +4,13 @@
   "after": [],
   "related": [],
   "effort": "xhigh",
-  "size": 6,
+  "size": 4,
   "defer_until": null
 }
 ---
-The speech moves and the dependents settled on their rows: each item of `grammar-rulings.md#speech-dependents` by the rule it names, worked as `grammar-rulings.md#how` says.
+The speech moves, the hinges and the sentence linkers settled on their rows: items 1 to 7, 9, 17 and 18 of `grammar-rulings.md#speech-dependents` by the rule each names, worked as `grammar-rulings.md#how` says. Items 8 and 10 to 16, the stand-ins, are `rulings-stand-ins`.
 
-**Why `xhigh`:** the stand-in and hinge items change what the parser accepts and how the solver reads a dependent, and a wrong reading passes every check but `engine-diff` unseen.
+**Why `xhigh`:** the hinge items change what the parser accepts and how the solver reads a dependent (items 6 and 7), and a wrong reading passes every check but `engine-diff` unseen.
 
 Save an `engine-diff` record before the first change. Measure each rejection's doc examples with `node scripts/find.mjs … --count` before the parser change and rewrite with `--from REV` after it.
 
@@ -24,15 +24,7 @@ Save an `engine-diff` record before the first change. Measure each rejection's d
 - Item 5 (rule 4): `darl` on a noun is a reject witness of the joins row, and `dependents.md#dependent-clauses` a further cite.
 - Item 6 (rule 6): `zazozon vowurol thezem blalazun.` is not left `noRow`.
 - Item 7 (rule 4): D-64's letterless `ovam` is a reject witness of the row that raises it, and its hand entry is generated.
-- Item 8 (rules 1 and 4): Fix it 1 of `dependents.md#beginner-practice` fails with `standInHost`, and Fix it 2's rejection is witnessed on the row that raises it.
 - Item 9 (rule 3): the firm `-l` linkers' reservation is a row with `noSpelling`, and its hand entry is generated.
-- Item 10 (rule 1): a dropped inner `/z/` outside `dorl` / `durl` with one plain `/b/` is rejected, with reject witnesses.
-- Item 11 (rule 6): `… thohem blurl …` gives a program with the condition negated, unlike `… thohem blarl …`.
-- Item 12 (rule 3): each of `yarl yarth yarn xarth xarn xurth` is `allowed` with its reading or `closed` and rejected.
-- Item 13 (rule 4): `darlx` is a reject witness of `joinPlural`, and the stand-in section a further cite.
-- Item 14 (rule 4): `gohevem` after `-rl` is a reject witness of `unpickedEnding`, and the stand-in section a further cite.
-- Item 15 (Text, Page): `standInRole` anchors `stand-in-vowels.md#stand-in-back`, and the section accounts for `varl`, `varm` and `varth`.
-- Item 16 (rule 6): `zazozon varn zalazun vehohel.` is not left `noRow`.
 - Item 17 (rule 4): the D-43, `welazem yel` and D-59 spellings are reject witnesses of the rows that raise them, D-59's with an id, and their hand entries are generated.
 - Item 18 (rule 8): `xodozexohahal` at the opener's slot has one reading, and the page or comment that said otherwise is reworded.
 - `npm run grammar-rows -- --check` passes for `src/grammar/speech/` and `src/grammar/dependents/`, and `npm run unassigned-rows -- --write` leaves no diff.

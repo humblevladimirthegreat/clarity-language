@@ -39,7 +39,7 @@ Each batch of the move onto rows moved a family with the engines' output unchang
 ### The stories
 <a id="the-stories"></a>
 
-One story for each rulings file, or a pair of small ones. Items keep their file's numbers; a story section names the file it comes from.
+One story for each rulings file, or a pair of small ones; the speech-dependents and numbers files, too large for one, are two stories each. Items keep their file's numbers; a story section names the file it comes from.
 
 ### Word endings and the clause
 <a id="clause"></a>
@@ -61,7 +61,7 @@ From `grammar-tables-clause-rulings.md`; story `rulings-clause`. Rows `src/gramm
 ### Speech moves and dependents
 <a id="speech-dependents"></a>
 
-From `grammar-tables-speech-dependents-rulings.md`, with item 18 from the compounds batch; story `rulings-speech-dependents`. Rows `src/grammar/speech/`, `src/grammar/dependents/`.
+From `grammar-tables-speech-dependents-rulings.md`, with item 18 from the compounds batch; stories `rulings-speech-dependents` (items 1 to 7, 9, 17 and 18) and `rulings-stand-ins` (items 8 and 10 to 16, after it). Rows `src/grammar/speech/`, `src/grammar/dependents/`.
 
 1. **Reactions** (`speech-moves.md#interjections-reactions`): a reaction's turn word and its `/ɡ/` package read `edge:vocative`, the call's key. `node scripts/parse.mjs --constructions 'yemel gelazem.'`. Rule 6: the reaction reads as the page teaches it, with a key of its own if the reader has none.
 2. **Describing a turn word** (`more-turn-words.md#describe-turn-word`): the page teaches *A call takes none*, but `turnWordModifier` is `open`, and the same id also carries a second rule (no `gl-`, `/ɡ/` or `/w/` on a number cheer or a span). `node scripts/parse.mjs --check-lexicon 'welazem yalazun.' 'yrawagel gelazem.'` → the same message for both. Page for the call half; rule 4 for the cheer and span half, which gets an id of its own, since a message about calls misleads there.
@@ -199,7 +199,7 @@ From `grammar-tables-roles-intention-rulings.md`; story `rulings-roles-intention
 ### Numbers
 <a id="numbers"></a>
 
-From `grammar-tables-numbers-rulings.md`; story `rulings-numbers`. Rows `src/grammar/numbers/`, `src/grammar/numeric-prefixes.ts`.
+From `grammar-tables-numbers-rulings.md`; stories `rulings-numbers` (items 1 to 10 and 20 to 22) and `rulings-numbers-special-values` (items 11 to 19, after it). Rows `src/grammar/numbers/`, `src/grammar/numeric-prefixes.ts`.
 
 1. **Number endings** (`number-markers.md#number-endings`): no sentence states `numberResumeUnbound` outright. Page.
 2. **Number endings**, a resume's digits: [decision 2](#decisions).

@@ -2,8 +2,8 @@
 {
   "epic": "grammar-rulings.md",
   "after": [
-    "rulings-numbers",
-    "rulings-speech-dependents",
+    "rulings-numbers-special-values",
+    "rulings-stand-ins",
     "rulings-comparatives-relations"
   ],
   "related": [],
@@ -12,7 +12,7 @@
   "defer_until": null
 }
 ---
-The differences between rows, their texts, types and the engine that the close of the move onto rows logged, settled: each item of `grammar-rulings.md#close-tables-refactor` by the rule it names, worked as `grammar-rulings.md#how` says, with decisions 3, 11 and 12 of `grammar-rulings.md#decisions` built as settled. After `rulings-numbers`, `rulings-speech-dependents` and `rulings-comparatives-relations`, whose rows items CT7, CF1, CF2 and CF4 and the degree rows share.
+The differences between rows, their texts, types and the engine that the close of the move onto rows logged, settled: each item of `grammar-rulings.md#close-tables-refactor` by the rule it names, worked as `grammar-rulings.md#how` says, with decisions 3, 11 and 12 of `grammar-rulings.md#decisions` built as settled. After `rulings-numbers-special-values`, `rulings-stand-ins` and `rulings-comparatives-relations` (and so `rulings-numbers` and `rulings-speech-dependents`), whose rows items CT7, CF1, CF2 and CF4 and the degree rows share.
 
 **Why `xhigh`:** the number-body fields and the say pair texts change what every row reader and the solver read, and a slip there passes every check but the golden and `engine-diff` unseen.
 
