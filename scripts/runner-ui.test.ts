@@ -27,7 +27,8 @@ import { cancelAction, cloudAction, cloudCardAction, cloudRows, cloudStep, type 
 import { buildInSessionPrompt, buildInSessionShown, sessionBuildActivity, sessionBuildRows, sessionBuildStage, type SessionBuildView, releaseAction } from "./runner-ui/session-build-view.ts";
 import { backlogWhere, liveStories } from "./runner-ui/live-stories.ts";
 import { type InputState, refreshedInputs, SETTINGS_FIELDS, settingsBody, stopPressed, stopWhen } from "./runner-ui/settings-form.ts";
-import { type CardSlot, epicSummary, itemReadiness, reloadText, shownBlocks, stageAge, statusCell, statusCellText, stopText, storyCardView, storyFactRows, unitsText } from "./runner-ui/stage-view.ts";
+import { type CardSlot, epicSummary, itemReadiness, kindChip, reloadText, shownBlocks, stageAge, statusCell, statusCellText, stopText, storyCardView, storyFactRows, unitsText } from "./runner-ui/stage-view.ts";
+import { type Block, block } from "./lib/block-kinds.ts";
 import { areasMark, globalMark, reloadMark, stopAfterBody, stopAfterPressed, storyMarkList } from "./runner-ui/story-marks.ts";
 import { flagActions, moveTargets } from "./runner-ui/story-menu-view.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
@@ -919,19 +920,41 @@ describe("runner-ui page", () => {
     assert.equal(areasMark({ areas: ["workflow"], global: false, status: "done" }), null);
   });
 
-  it("leaves a missing priority and the status out of a story's block row", () => {
-    assert.deepEqual(shownBlocks(["status finishing", "no priority", "epic has no priority", "after a (todo)"]), ["after a (todo)"]);
+  it("leaves a missing priority and the status out of a story's block row, and leads each block line with its kind's chip", () => {
+    const blocks: Block[] = [block("status", "status finishing"), block("priority", "no priority"), block("priority", "epic has no priority"), block("waiting", "after a (todo)", "a")];
+    assert.deepEqual(shownBlocks(blocks), [block("waiting", "after a (todo)", "a")]);
+    assert.deepEqual([kindChip("decision"), kindChip("broken"), kindChip("incomplete"), kindChip("waiting")], [
+      { text: "needs decision", tone: "bad" },
+      { text: "broken ref", tone: "bad" },
+      { text: "incomplete", tone: "warn" },
+      { text: "waiting", tone: null },
+    ]);
   });
 
-  it("tells an item with no priority from one with a priority whose stories are all blocked", () => {
-    const todo = (blocks: string[]) => ({ status: "todo", ready: blocks.length === 0, blocks });
-    assert.equal(itemReadiness({ priority: null, stories: [todo([])] }), "no priority");
-    assert.equal(itemReadiness({ priority: 1, stories: [todo(["after a (todo)"]), todo(["deferred until 2027-01-01"])] }), "not ready");
-    assert.equal(itemReadiness({ priority: 1, stories: [todo(["epic depends on x.md (not landed)", "no priority"])] }), "not ready");
-    // A ready story, a story under way, or stories that lack only their own priority: no badge.
-    assert.equal(itemReadiness({ priority: 1, stories: [todo(["after a (todo)"]), todo([])] }), null);
-    assert.equal(itemReadiness({ priority: 1, stories: [todo(["after a (todo)"]), { status: "running", ready: false, blocks: ["status running"] }] }), null);
-    assert.equal(itemReadiness({ priority: 1, stories: [todo(["no priority"])] }), null);
+  it("badges an item with the most urgent kind among its waiting stories' blocks, the others counted after it", () => {
+    const todo = (...blocks: Block[]) => ({ status: "todo", ready: blocks.length === 0, blocks });
+    const shown = (item: Parameters<typeof itemReadiness>[0]) => {
+      const badge = itemReadiness(item);
+      return badge === null ? null : [badge.text, badge.tone];
+    };
+    // One item of each badge kind.
+    assert.deepEqual(shown({ priority: 1, stories: [todo(block("decision", "user decision open"))] }), ["needs decision", "bad"]);
+    assert.deepEqual(shown({ priority: 1, stories: [todo(block("broken", "after gone (no such story)", "gone"))] }), ["broken ref", "bad"]);
+    assert.deepEqual(shown({ priority: 1, stories: [todo(block("incomplete", "epic refining"))] }), ["incomplete", "warn"]);
+    assert.deepEqual(shown({ priority: 1, stories: [todo(block("waiting", "after a (todo)", "a"))] }), ["waiting", null]);
+    assert.deepEqual(shown({ priority: 1, stories: [todo(block("deferred", "deferred until 2027-01-01"))] }), ["deferred", null]);
+    assert.deepEqual(shown({ priority: null, stories: [todo(block("priority", "epic has no priority"))] }), ["no priority", null]);
+    assert.deepEqual(shown({ priority: null, stories: [] }), ["no priority", null]);
+    // The others counted, by how many stories each holds back; the title names the first block of each.
+    const mixed = { priority: 1, stories: [todo(block("waiting", "after a (todo)", "a")), todo(block("decision", "parked: 1 open decisions")), todo(block("waiting", "after b (todo)", "b"))] };
+    assert.equal(itemReadiness(mixed)?.text, "needs decision · 2 waiting");
+    assert.equal(itemReadiness(mixed)?.title, "needs decision: parked: 1 open decisions\nwaiting: after a (todo)");
+    // A decision beside a ready sibling still shows; a waiting story beside a ready or running sibling does not.
+    assert.deepEqual(shown({ priority: 1, stories: [todo(block("decision", "user decision open")), todo()] }), ["needs decision", "bad"]);
+    assert.equal(itemReadiness({ priority: 1, stories: [todo(block("waiting", "after a (todo)", "a")), todo()] }), null);
+    assert.equal(itemReadiness({ priority: 1, stories: [todo(block("waiting", "after a (todo)", "a")), { status: "running", ready: false, blocks: [block("status", "status running")] }] }), null);
+    // A story that lacks only its own priority shows through its `set` input, and an empty item shows nothing.
+    assert.equal(itemReadiness({ priority: 1, stories: [todo(block("priority", "no priority"))] }), null);
     assert.equal(itemReadiness({ priority: 1, stories: [] }), null);
   });
 

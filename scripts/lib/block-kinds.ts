@@ -13,7 +13,7 @@ export type BlockKind = (typeof BLOCK_KINDS)[number];
  * One block: its kind and its text, the `next --explain` reason without its `blocked` lead. `on` is the story an
  * `after` block names.
  */
-export type Block = { kind: BlockKind; text: string; on?: string };
+export type Block = { kind: BlockKind; text: string; on?: string | undefined };
 
 /** A block of `kind` reading `text`, with the story `on` an `after` block names. */
 export function block(kind: BlockKind, text: string, on?: string): Block {

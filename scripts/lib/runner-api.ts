@@ -11,6 +11,7 @@
 import { z } from "zod";
 
 import { END_STEPS, RUN_STEPS } from "./story-stage.ts";
+import { BLOCK_KINDS } from "./block-kinds.ts";
 
 // ---- Shared parts ----
 
@@ -184,7 +185,7 @@ export const backlogStorySchema = z.object({
   stop: stopSchema.nullable(),
   park: parkSchema.nullable(),
   ready: z.boolean(),
-  blocks: z.array(z.string()),
+  blocks: z.array(z.object({ kind: z.enum(BLOCK_KINDS), text: z.string(), on: z.string().optional() })),
   spent: spentSchema,
   cloudSafe: z.boolean(),
   reload: z.boolean(),
@@ -219,7 +220,7 @@ export const backlogItemSchema = z.object({
       urgentRefill: z.object({ open: z.string().nullable(), refusal: z.string().nullable() }).nullable(),
     })
     .nullable(),
-  notReady: z.boolean(),
+  noPriority: z.boolean(),
   park: parkSchema.nullable(),
   spent: spentSchema.nullable(),
   stories: z.array(backlogStorySchema),

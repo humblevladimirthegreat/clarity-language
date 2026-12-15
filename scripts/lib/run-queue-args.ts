@@ -119,7 +119,8 @@ export const QUEUE_SPEC = {
       type: "boolean",
       help:
         "print, and change nothing: the product backlog, each open epic or lone story by priority, an epic's head\n" +
-        "with its open count, `standing`, its open and last refill, `not ready yet` and any park; under it each open\n" +
+        "with its open count, `standing`, its open and last refill, `no priority` or what holds its stories back\n" +
+        "(`needs decision`, `broken ref`, `incomplete`, `waiting`, `deferred`) and any park; under it each open\n" +
         "story by its stage (under way) or its status and phase, any stop and park, then `ready` or its blocks,\n" +
         "`(no retro)` and its areas; each park's decisions indented under it (`no open story` with none). Then\n" +
         "`opportunities:`, the optimization ledger's open ones; `settings:`, the standing settings, and `limits:`, the\n" +
