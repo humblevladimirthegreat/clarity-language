@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { refusal } from "./guard-long-read.mjs";
+import { refusal, savedOutput } from "./guard-long-read.mjs";
 
 // Hook runs here must not land in the real hook-fire log; the spawn case sets its own.
 process.env["HOOK_FIRE_LOG"] = devNull;
@@ -65,6 +65,48 @@ describe("guard-long-read", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("guard-long-read: a saved tool output", () => {
+  // The exact file_path of the decision-records C4 leaf's call 3.
+  const c4 = "/home/node/.claude/projects/-workspaces-clarity-language--claude-worktrees-decision-records/0d4c49fc-6d6e-4d39-ab0c-6ca279ec4128/tool-results/baula8ky4.txt";
+  /** A temporary home holding C4's saved output path, with `lines` lines, passed to `run`. */
+  const withOutput = (lines: number, run: (file: string) => void): void => {
+    const home = mkdtempSync(join(tmpdir(), "fake-home-"));
+    const file = home + c4.slice("/home/node".length);
+    try {
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, "line\n".repeat(lines - 1));
+      run(file);
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  };
+
+  it("knows C4's saved researcher answer as a saved output, and a repo file as none", () => {
+    assert.ok(savedOutput(c4));
+    assert.ok(!savedOutput(join(root, "scripts", "verify.ts")));
+    assert.ok(!savedOutput("/home/node/.claude/projects/x/tool-results"));
+  });
+
+  it("blocks any subagent's Read of a long saved output with no limit, and names grep -n and the brief's inputs", () => {
+    withOutput(196, (file) => {
+      for (const agent of ["worker", "phase-owner", "style-editor"]) assert.ok(blocked({ file_path: file }, agent));
+      const text = refusal({ file_path: file }, "worker", root, root);
+      assert.match(text, /saved tool output of 196 lines/);
+      assert.match(text, /inputs your brief names first/);
+      assert.match(text, /grep -n/);
+      assert.match(text, /Read it again with limit: 196\.\n$/);
+    });
+  });
+
+  it("lets a Read with limit, a short saved output, or the main session through", () => {
+    withOutput(196, (file) => {
+      assert.ok(!blocked({ file_path: file, limit: 40 }, "worker"));
+      assert.ok(!blocked({ file_path: file }, undefined));
+    });
+    withOutput(20, (file) => assert.ok(!blocked({ file_path: file }, "worker")));
   });
 });
 

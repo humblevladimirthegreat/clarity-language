@@ -52,7 +52,7 @@ Write the report to the path your prompt names as your last tool call, after you
 - `- Checks:` your final `verify` line;
 - `- Inefficient:` anything wasteful in the phase, or `none`.
 
-On `PARKED` the report ends with an `## Open decisions` section: each decision numbered, its options lettered, and a **Recommendation:** line with its confidence. The runner parses it into the story's park.
+On `PARKED` the report ends with an `## Open decisions` section in the shape of `conducting.md#open-decisions`: each decision a numbered item with a bold title, its options lettered (`   - (a) …`), a **Class:** line, and a **Recommendation (confidence):** line naming one option. The runner parses it into the story's park; a section that departs from the shape parks nothing and stops the story with the check's reasons.
 
 ## Repo rules
 

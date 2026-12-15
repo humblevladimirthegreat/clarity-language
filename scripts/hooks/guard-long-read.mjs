@@ -14,6 +14,10 @@
  * The refusal names the outline. For a page that opens with a task table it names the resolver
  * (`npm run -s procedure`) in its place.
  *
+ * It also refuses, for every subagent, a Read with no `limit` of a long saved tool output (a file
+ * under a `tool-results/` folder of `~/.claude/projects/`): a leaf read a researcher's 196-line
+ * saved answer whole and carried it for 86 calls.
+ *
  * Exit 2 with a message on stderr blocks the call and shows the message to the model; exit 0 lets
  * it run. A crash blocks the call (`failClosed`).
  */
@@ -28,12 +32,30 @@ import { failClosed } from "./fail-closed.mjs";
 /** Subagent types that may read a long page whole without `limit`. */
 const EXEMPT = new Set(["style-editor", "phase-owner"]);
 
+/** Whether `file` is a saved tool output: a file under a `tool-results/` folder of `.claude/projects/`. */
+export function savedOutput(file) {
+  return /\/\.claude\/projects\/[^/]+\/(?:.+\/)?tool-results\/[^/]+$/.test(file);
+}
+
+/** The refusal for a Read of a saved tool output, or null when it may run. */
+function savedOutputRefusal(file) {
+  const lines = lineCount(file);
+  if (lines <= LIMIT) return null;
+  return (
+    `Blocked: ${file} is a saved tool output of ${lines} lines, and a Read with no limit carries all of it for the rest of your task. ` +
+    `Read the inputs your brief names first. Then find what you need here with grep -n, and Read only those ranges with offset and limit. ` +
+    `If you really need the whole file, Read it again with limit: ${lines}.\n`
+  );
+}
+
 /** The refusal for this Read, or null when it may run. */
 export function refusal(toolInput, agentType, cwd, root) {
-  if (!agentType || EXEMPT.has(agentType)) return null;
+  if (!agentType) return null;
   const path = toolInput?.file_path;
   if (typeof path !== "string" || toolInput.limit !== undefined) return null;
   const file = resolve(cwd, path);
+  if (savedOutput(file)) return savedOutputRefusal(file);
+  if (EXEMPT.has(agentType)) return null;
   const own = checkoutOf(file, root);
   if (!guarded(file, own)) return null;
   const lines = lineCount(file);

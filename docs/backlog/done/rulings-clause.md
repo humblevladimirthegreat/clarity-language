@@ -8,7 +8,7 @@
   "defer_until": null
 }
 ---
-The word endings and the clause settled on their rows: each item of `grammar-rulings.md#clause` by the rule it names, worked as `grammar-rulings.md#how` says, with decisions 1 and 13 of `grammar-rulings.md#decisions` built as settled.
+The word endings and the clause settled on their rows: each item of `grammar-rulings.md#clause` by the rule it names, worked as `grammar-rulings.md#how` says, with decisions 1 and 13 of `grammar-rulings.md#open-decisions` built as settled.
 
 **Why `xhigh`:** each item changes a row with its parser, page and `unassigned-reserved.md` edits, and a reading change in item 6 or 8 passes every check but `engine-diff` unseen.
 
@@ -26,8 +26,8 @@ Save an `engine-diff` record before the first change. Measure each rejection's d
 - Item 8 (rule 5): `word.gl` has a `same` pair `glonumul zodozel vowurol.` / `zodozel gonumul vowurol.` that reads alike.
 - Item 9 (rule 4): `glonumul welazem zodozel` fails with `wNoHost`, or with the id of the row whose rejection the handoff shows is true.
 - Item 11 (Page): each of the seven open reservations is cited by a sentence of its page that states its rejection, or stays `open` with a note saying why no sentence can.
-- Decision 1 (`grammar-rulings.md#decisions`) is built: a period-less citation at the end of the text gets no greeting frame.
-- Decision 13 (`grammar-rulings.md#decisions`) is built: `glonumul glelazem zodozel vowurol.` parses, each `gl-` word read as its adjective.
+- Decision 1 (`grammar-rulings.md#open-decisions`) is built: a period-less citation at the end of the text gets no greeting frame.
+- Decision 13 (`grammar-rulings.md#open-decisions`) is built: `glonumul glelazem zodozel vowurol.` parses, each `gl-` word read as its adjective.
 - `npm run grammar-rows -- --check` passes for `src/grammar/endings.ts` and `src/grammar/clause/`, and `npm run unassigned-rows -- --write` leaves no diff.
 - Each section whose rows changed has its stamp confirmed with `npm run grammar-rows -- --confirm`.
 - `node scripts/find.mjs --from REV`, `REV` the commit before the first parser change, lists no broken doc example.

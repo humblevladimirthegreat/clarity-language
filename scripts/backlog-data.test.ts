@@ -2,8 +2,9 @@
  * The repo's own product backlog passes the checks its files alone answer (`docs/meta/procedures/backlog.md#story-checks`):
  * every story file parses, ids are unique and match file names, every link names a story, no `after` cycle, every story
  * not done names an epic in an epic folder or none. A missing priority is not a problem. Each standing epic's **Source:**
- * file names `urgent` in an item's head only as the tag (`backlog.md#follow-ups`). The check reads no store, so it passes
- * in a clone that has none.
+ * file names `urgent` in an item's head only as the tag (`backlog.md#follow-ups`). Every epic and every story not done
+ * keeps its **Open decisions** in the one shape, and each citation of a decision names an item that is there. The check
+ * reads no store, so it passes in a clone that has none.
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -11,6 +12,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { REPO_ROOT } from "../src/repo-paths.ts";
+import { backlogDecisionFiles, decisionProblems, problemLine } from "./lib/backlog-decision-check.ts";
 import { loadFiles, validateFiles } from "./lib/backlog-files.ts";
 import { urgentTagProblems } from "./lib/backlog-standing.ts";
 import { checkoutAt } from "./lib/checkouts.ts";
@@ -24,5 +26,9 @@ describe("backlog data", () => {
     const sources = [...loadFiles(checkoutAt(REPO_ROOT), new Date()).epics.values()].flatMap((e) => e.standing?.source ?? []);
     assert.ok(sources.includes("docs/backlog/follow-ups.md"), "the follow-ups epic names its Source file");
     assert.deepEqual(sources.flatMap((source) => urgentTagProblems(readFileSync(join(REPO_ROOT, source), "utf8"), source)), []);
+  });
+
+  it("each epic's and story's decisions keep the one shape, and each citation names an item", () => {
+    assert.deepEqual(decisionProblems(backlogDecisionFiles(checkoutAt(REPO_ROOT))).map(problemLine), []);
   });
 });

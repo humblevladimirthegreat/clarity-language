@@ -391,10 +391,11 @@ function storyMark(root: Checkout, key: keyof typeof MARK_WORDS, body: ActionBod
 }
 
 /**
- * Answers a parked story's or epic's decisions as the writer `ui`, through `decide`: the body is `{ target, n, answer }`
+ * Answers a story's or an epic's decisions, parked or not, as the writer `ui`, through `decide`: the body is `{ target, n, answer }`
  * (the user's text for decision `n`), `{ target, n, accept: true }` (its recommendation) or `{ target, all: true }`
  * (every recommendation), `target` a story's id or an epic's file name. 400 for a body of none of those shapes; a
- * refusal of `decide`'s (no park, a number out of range, a missing recommendation, a refused commit) answers 409.
+ * refusal of `decide`'s (no park and no **Open decisions**, a number out of range, a missing recommendation, a refused
+ * commit) answers 409.
  */
 function answerDecisions(root: Checkout, body: ActionBody<"decide">, deps: Deps): Answer {
   const { target } = body;
@@ -403,7 +404,7 @@ function answerDecisions(root: Checkout, body: ActionBody<"decide">, deps: Deps)
   return replied(r.ok ? { ok: true, message: decidedMessage(target, r) } : { ok: false, message: r.reason });
 }
 
-/** A `decide` write's message: what it recorded, what the store held already, its commit, and whether the park is lifted. */
+/** A `decide` write's message: what it recorded, what was answered already, its commit, whether the park is lifted, and whether the epic turned READY. */
 function decidedMessage(target: string, r: Extract<DecideResult, { ok: true }>): string {
   const list = (ns: number[]): string => `decision${ns.length === 1 ? "" : "s"} ${ns.join(", ")}`;
   const parts = [
@@ -411,6 +412,7 @@ function decidedMessage(target: string, r: Extract<DecideResult, { ok: true }>):
     ...(r.already.length ? [`${list(r.already)} answered already`] : []),
     r.commit ? `committed ${r.commit.slice(0, 12)}` : "no commit: the file holds the answers",
     ...(r.lifted ? ["the park is lifted"] : []),
+    ...(r.ready ? ["the epic is READY"] : []),
   ];
   return `runner-ui: ${target}: ${parts.join("; ")}`;
 }

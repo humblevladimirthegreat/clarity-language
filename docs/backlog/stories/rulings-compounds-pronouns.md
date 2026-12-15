@@ -8,7 +8,7 @@
   "defer_until": null
 }
 ---
-The compounds, pronouns and plurality settled on their rows: each item of `grammar-rulings.md#compounds-pronouns` by the rule it names, worked as `grammar-rulings.md#how` says, with decision 10 of `grammar-rulings.md#decisions` built as settled.
+The compounds, pronouns and plurality settled on their rows: each item of `grammar-rulings.md#compounds-pronouns` by the rule it names, worked as `grammar-rulings.md#how` says, with decision 10 of `grammar-rulings.md#open-decisions` built as its User decision says.
 
 **Why `xhigh`:** items 9, 10 and 12 give the reader readings it lacks, and a wrong binding passes every check but `engine-diff` unseen.
 
@@ -29,7 +29,7 @@ Save an `engine-diff` record before the first change. Measure each rejection's d
 - Item 12 (rule 6): a collective act's unnamed co-agents are in its reading, and the row states it.
 - Item 13 (rule 6): `yawanx. zawanx vehohel.` reads as `collectives.md` teaches, and `interpreter.md` agrees.
 - Item 14 (Page): the table of `plurality.md#where-x-sits` lists the holder and the topic word.
-- Decision 10 (`grammar-rulings.md#decisions`) is built: `dwuzem` reads as the participant's part, a term of its own.
+- Decision 10 of `grammar-rulings.md#open-decisions` is built as its User decision says.
 - `npm run grammar-rows -- --check` passes for `src/grammar/compounds.ts`, `src/grammar/pronouns/` and `src/grammar/plurality.ts`, and `npm run unassigned-rows -- --write` leaves no diff.
 - Each section whose rows changed has its stamp confirmed with `npm run grammar-rows -- --confirm`.
 - `node scripts/find.mjs --from REV`, `REV` the commit before the first parser change, lists no broken doc example.

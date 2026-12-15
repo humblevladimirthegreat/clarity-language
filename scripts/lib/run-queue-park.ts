@@ -9,7 +9,7 @@ import type { QueueRun } from "../run-queue.ts";
 import type { Backlog } from "./backlog.ts";
 import { rebaseStep } from "./backlog-schemas.ts";
 import { type PhaseName, runStateDir } from "./plan-paths.ts";
-import { phaseDecisions } from "./run-queue-blocked.ts";
+import { phaseDecisions, phaseDepartures } from "./run-queue-blocked.ts";
 import { type Life, type StoryRun, parkOf, phaseOf, stopOf } from "./run-queue-life.ts";
 import { rebaseOntoMain } from "./run-queue-phases.ts";
 import type { RunCheckout } from "./checkouts.ts";
@@ -103,10 +103,15 @@ export function moveRunState(tr: QueueRun, id: string): string | null {
 /**
  * A phase's `PARKED` (an older `BLOCKED`): the story parks in the backlog's store on the open decisions of the phase's report
  * (`phaseDecisions`), and its run state moves on the run branch, where the report stays. Nothing is written on main.
+ * A report whose open decisions depart from the shape (`phaseDepartures`) parks nothing: it stops the story with the
+ * check's reasons, as a report with no outcome does.
  */
 export async function blocked(tr: QueueRun, id: string, cwd: RunCheckout, phase: PhaseName): Promise<never> {
   const name = `${id}-phase-${phase}.md`;
   const report = [join(cwd, "tmp", "state", "full-runs", name), join(runStateDir(cwd, id), name)].find((f) => existsSync(f));
-  const decisions = phaseDecisions(report === undefined ? null : readFileSync(report, "utf8"));
+  const text = report === undefined ? null : readFileSync(report, "utf8");
+  const departures = phaseDepartures(text);
+  if (departures.length) return tr.stop(id, `the report of phase ${phase} parks on open decisions that fail the shape check: ${departures.join("; ")}`, "story");
+  const decisions = phaseDecisions(text);
   return tr.park(id, { at: tr.deps.now().toISOString(), by: "phase", phase, decisions });
 }

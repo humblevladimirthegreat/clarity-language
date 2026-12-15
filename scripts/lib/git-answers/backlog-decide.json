@@ -1,13 +1,17 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "7b4745fd6e0670f2",
+  "sceneHash": "e882d3c58b82a2d5",
   "scenes": {
     "twice": {
       "tree": {
         "dotGit": "folder",
         "files": {
-          "docs/backlog/epics/e.md": "# E\n\n**Status:** ready.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n",
-          "docs/backlog/stories/2026-12-01-pick.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. Pick A or B.\n\n   **Recommendation (high):** A.\n\n2. Name the flag.\n\n   *No recommendation.*\n"
+          "docs/backlog/epics/e.md": "# E\n\n**Status:** REFINING, 2026-12-01.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n",
+          "docs/backlog/epics/r.md": "# R\n\n**Status:** REFINING, 2026-12-01.\n\n## Open decisions\n\n1. **Split it.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Two parts.\n\n2. **Name it.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** none of these; ask the user.\n",
+          "docs/backlog/stories/2026-12-01-pick.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. Pick A or B.\n   - (a) A.\n   - (b) B.\n\n   **Recommendation (high):** A.\n\n2. Name the flag.\n\n   *No recommendation.*\n",
+          "docs/backlog/stories/2026-12-02-open.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. **First.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Plain.\n\n   **User decision (2026-12-08):** (a) One.\n\n2. **Second.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (b). Wider.\n\n3. **Third.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Smaller.\n",
+          "docs/backlog/stories/2026-12-03-bare.md": "---\nepic: e.md\n---\n\nThe part.\n",
+          "docs/backlog/stories/recall-check-back-on.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. **Who runs the check in a run, with no conductor and no units.** The problem text.\n   - (a) The phase owner alone runs the check.\n   - (b) As (a), and a leaf also runs it.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). It keeps decision 1's choice.\n"
         }
       },
       "calls": [
@@ -22,8 +26,8 @@
             "docs/backlog/stories/2026-12-01-pick.md"
           ],
           "ok": true,
-          "out": "100644 46c1a3d08e4a5792e4735acfff4875ed9e582398 0\tdocs/backlog/stories/2026-12-01-pick.md\u0000",
-          "tree": "7a39a15c1cf9d9c8"
+          "out": "100644 e1d1dd9e0d8f453b2273ea8854733c48f3bd8cd6 0\tdocs/backlog/stories/2026-12-01-pick.md\u0000",
+          "tree": "098fc4a70d1ddbef"
         },
         {
           "runner": "git",
@@ -36,7 +40,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "0bfe4752c31d43f4"
+          "tree": "74c7634a9fe5faf7"
         },
         {
           "runner": "git",
@@ -52,7 +56,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "0bfe4752c31d43f4"
+          "tree": "74c7634a9fe5faf7"
         },
         {
           "runner": "git",
@@ -62,8 +66,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "42f4e9a7e941b996fab012426fa9aa533c7d41c2",
-          "tree": "0bfe4752c31d43f4"
+          "out": "36417f62c4dc23a8dde753d6d6ad02d75c02f332",
+          "tree": "74c7634a9fe5faf7"
         },
         {
           "runner": "git",
@@ -73,8 +77,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "42f4e9a7e941b996fab012426fa9aa533c7d41c2",
-          "tree": "0bfe4752c31d43f4"
+          "out": "36417f62c4dc23a8dde753d6d6ad02d75c02f332",
+          "tree": "74c7634a9fe5faf7"
         }
       ]
     },
@@ -82,8 +86,12 @@
       "tree": {
         "dotGit": "folder",
         "files": {
-          "docs/backlog/epics/e.md": "# E\n\n**Status:** ready.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n",
-          "docs/backlog/stories/2026-12-01-pick.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. Pick A or B.\n\n   **Recommendation (high):** A.\n\n2. Name the flag.\n\n   *No recommendation.*\n"
+          "docs/backlog/epics/e.md": "# E\n\n**Status:** REFINING, 2026-12-01.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n",
+          "docs/backlog/epics/r.md": "# R\n\n**Status:** REFINING, 2026-12-01.\n\n## Open decisions\n\n1. **Split it.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Two parts.\n\n2. **Name it.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** none of these; ask the user.\n",
+          "docs/backlog/stories/2026-12-01-pick.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. Pick A or B.\n   - (a) A.\n   - (b) B.\n\n   **Recommendation (high):** A.\n\n2. Name the flag.\n\n   *No recommendation.*\n",
+          "docs/backlog/stories/2026-12-02-open.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. **First.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Plain.\n\n   **User decision (2026-12-08):** (a) One.\n\n2. **Second.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (b). Wider.\n\n3. **Third.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Smaller.\n",
+          "docs/backlog/stories/2026-12-03-bare.md": "---\nepic: e.md\n---\n\nThe part.\n",
+          "docs/backlog/stories/recall-check-back-on.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. **Who runs the check in a run, with no conductor and no units.** The problem text.\n   - (a) The phase owner alone runs the check.\n   - (b) As (a), and a leaf also runs it.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). It keeps decision 1's choice.\n"
         }
       },
       "calls": [
@@ -98,8 +106,8 @@
             "docs/backlog/stories/2026-12-01-pick.md"
           ],
           "ok": true,
-          "out": "100644 46c1a3d08e4a5792e4735acfff4875ed9e582398 0\tdocs/backlog/stories/2026-12-01-pick.md\u0000",
-          "tree": "7a39a15c1cf9d9c8"
+          "out": "100644 e1d1dd9e0d8f453b2273ea8854733c48f3bd8cd6 0\tdocs/backlog/stories/2026-12-01-pick.md\u0000",
+          "tree": "098fc4a70d1ddbef"
         },
         {
           "runner": "git",
@@ -112,7 +120,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "4fbcf3787de639bc"
+          "tree": "bd964622e4b07edb"
         },
         {
           "runner": "git",
@@ -128,7 +136,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "4fbcf3787de639bc"
+          "tree": "bd964622e4b07edb"
         },
         {
           "runner": "git",
@@ -138,8 +146,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "f86894ba719741aa4c883319bcef68ede6e00159",
-          "tree": "4fbcf3787de639bc"
+          "out": "820cd6ff3a76bc5e25cd03c5a5d91241e10bf03c",
+          "tree": "bd964622e4b07edb"
         },
         {
           "runner": "git",
@@ -152,8 +160,8 @@
             "docs/backlog/stories/2026-12-01-pick.md"
           ],
           "ok": true,
-          "out": "100644 fec682af759dcd5a01fe5d9db0d7f87aea62102e 0\tdocs/backlog/stories/2026-12-01-pick.md\u0000",
-          "tree": "4fbcf3787de639bc"
+          "out": "100644 16377190b093086cc3aea47bc48681de4b610279 0\tdocs/backlog/stories/2026-12-01-pick.md\u0000",
+          "tree": "bd964622e4b07edb"
         },
         {
           "runner": "git",
@@ -166,7 +174,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "4c13435a975d251d"
+          "tree": "8e5fda4bad90afe0"
         },
         {
           "runner": "git",
@@ -182,7 +190,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "4c13435a975d251d"
+          "tree": "8e5fda4bad90afe0"
         },
         {
           "runner": "git",
@@ -192,8 +200,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "57077817f16d0a7610c4867f4bfdd72c1d7d4244",
-          "tree": "4c13435a975d251d"
+          "out": "ea5ecf663b785328cecd04fc739ec6b46ac42bcd",
+          "tree": "8e5fda4bad90afe0"
         }
       ]
     },
@@ -201,8 +209,12 @@
       "tree": {
         "dotGit": "folder",
         "files": {
-          "docs/backlog/epics/e.md": "# E\n\n**Status:** ready.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n",
-          "docs/backlog/stories/2026-12-01-pick.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. Pick A or B.\n\n   **Recommendation (high):** A.\n\n2. Name the flag.\n\n   *No recommendation.*\n"
+          "docs/backlog/epics/e.md": "# E\n\n**Status:** REFINING, 2026-12-01.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n",
+          "docs/backlog/epics/r.md": "# R\n\n**Status:** REFINING, 2026-12-01.\n\n## Open decisions\n\n1. **Split it.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Two parts.\n\n2. **Name it.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** none of these; ask the user.\n",
+          "docs/backlog/stories/2026-12-01-pick.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. Pick A or B.\n   - (a) A.\n   - (b) B.\n\n   **Recommendation (high):** A.\n\n2. Name the flag.\n\n   *No recommendation.*\n",
+          "docs/backlog/stories/2026-12-02-open.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. **First.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Plain.\n\n   **User decision (2026-12-08):** (a) One.\n\n2. **Second.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (b). Wider.\n\n3. **Third.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Smaller.\n",
+          "docs/backlog/stories/2026-12-03-bare.md": "---\nepic: e.md\n---\n\nThe part.\n",
+          "docs/backlog/stories/recall-check-back-on.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. **Who runs the check in a run, with no conductor and no units.** The problem text.\n   - (a) The phase owner alone runs the check.\n   - (b) As (a), and a leaf also runs it.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). It keeps decision 1's choice.\n"
         }
       },
       "calls": [
@@ -217,8 +229,8 @@
             "docs/backlog/epics/e.md"
           ],
           "ok": true,
-          "out": "100644 058b00d7b8aa69617d06e9de46f0c72d9b260273 0\tdocs/backlog/epics/e.md\u0000",
-          "tree": "7a39a15c1cf9d9c8"
+          "out": "100644 9502871a05e5368480d1a392fa5a1716d07993cc 0\tdocs/backlog/epics/e.md\u0000",
+          "tree": "098fc4a70d1ddbef"
         },
         {
           "runner": "git",
@@ -231,7 +243,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "a494599ed2af9445"
+          "tree": "a52486b7bb75101b"
         },
         {
           "runner": "git",
@@ -247,7 +259,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "a494599ed2af9445"
+          "tree": "a52486b7bb75101b"
         },
         {
           "runner": "git",
@@ -257,8 +269,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "3e800626b889794e763d240e281c32a78e1f3ffc",
-          "tree": "a494599ed2af9445"
+          "out": "2133881b19a241bdfc9c4788c5d6862db8e48936",
+          "tree": "a52486b7bb75101b"
         }
       ]
     },
@@ -266,8 +278,12 @@
       "tree": {
         "dotGit": "folder",
         "files": {
-          "docs/backlog/epics/e.md": "# E\n\n**Status:** ready.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n",
-          "docs/backlog/stories/2026-12-01-pick.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. Pick A or B.\n\n   **Recommendation (high):** A.\n\n2. Name the flag.\n\n   *No recommendation.*\n"
+          "docs/backlog/epics/e.md": "# E\n\n**Status:** REFINING, 2026-12-01.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n",
+          "docs/backlog/epics/r.md": "# R\n\n**Status:** REFINING, 2026-12-01.\n\n## Open decisions\n\n1. **Split it.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Two parts.\n\n2. **Name it.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** none of these; ask the user.\n",
+          "docs/backlog/stories/2026-12-01-pick.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. Pick A or B.\n   - (a) A.\n   - (b) B.\n\n   **Recommendation (high):** A.\n\n2. Name the flag.\n\n   *No recommendation.*\n",
+          "docs/backlog/stories/2026-12-02-open.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. **First.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Plain.\n\n   **User decision (2026-12-08):** (a) One.\n\n2. **Second.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (b). Wider.\n\n3. **Third.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Smaller.\n",
+          "docs/backlog/stories/2026-12-03-bare.md": "---\nepic: e.md\n---\n\nThe part.\n",
+          "docs/backlog/stories/recall-check-back-on.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. **Who runs the check in a run, with no conductor and no units.** The problem text.\n   - (a) The phase owner alone runs the check.\n   - (b) As (a), and a leaf also runs it.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). It keeps decision 1's choice.\n"
         }
       },
       "calls": []
@@ -276,8 +292,12 @@
       "tree": {
         "dotGit": "folder",
         "files": {
-          "docs/backlog/epics/e.md": "# E\n\n**Status:** ready.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n",
-          "docs/backlog/stories/2026-12-01-pick.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. Pick A or B.\n\n   **Recommendation (high):** A.\n\n2. Name the flag.\n\n   *No recommendation.*\n"
+          "docs/backlog/epics/e.md": "# E\n\n**Status:** REFINING, 2026-12-01.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n",
+          "docs/backlog/epics/r.md": "# R\n\n**Status:** REFINING, 2026-12-01.\n\n## Open decisions\n\n1. **Split it.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Two parts.\n\n2. **Name it.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** none of these; ask the user.\n",
+          "docs/backlog/stories/2026-12-01-pick.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. Pick A or B.\n   - (a) A.\n   - (b) B.\n\n   **Recommendation (high):** A.\n\n2. Name the flag.\n\n   *No recommendation.*\n",
+          "docs/backlog/stories/2026-12-02-open.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. **First.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Plain.\n\n   **User decision (2026-12-08):** (a) One.\n\n2. **Second.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (b). Wider.\n\n3. **Third.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Smaller.\n",
+          "docs/backlog/stories/2026-12-03-bare.md": "---\nepic: e.md\n---\n\nThe part.\n",
+          "docs/backlog/stories/recall-check-back-on.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. **Who runs the check in a run, with no conductor and no units.** The problem text.\n   - (a) The phase owner alone runs the check.\n   - (b) As (a), and a leaf also runs it.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). It keeps decision 1's choice.\n"
         }
       },
       "calls": [
@@ -292,8 +312,8 @@
             "docs/backlog/stories/2026-12-01-pick.md"
           ],
           "ok": true,
-          "out": "100644 46c1a3d08e4a5792e4735acfff4875ed9e582398 0\tdocs/backlog/stories/2026-12-01-pick.md\u0000",
-          "tree": "7a39a15c1cf9d9c8"
+          "out": "100644 e1d1dd9e0d8f453b2273ea8854733c48f3bd8cd6 0\tdocs/backlog/stories/2026-12-01-pick.md\u0000",
+          "tree": "098fc4a70d1ddbef"
         },
         {
           "runner": "git",
@@ -306,7 +326,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "0bfe4752c31d43f4"
+          "tree": "74c7634a9fe5faf7"
         },
         {
           "runner": "git",
@@ -323,7 +343,7 @@
           "ok": false,
           "out": "hook said no",
           "reason": "other",
-          "tree": "0bfe4752c31d43f4"
+          "tree": "74c7634a9fe5faf7"
         },
         {
           "runner": "git",
@@ -332,11 +352,463 @@
             "update-index",
             "--add",
             "--cacheinfo",
-            "100644,46c1a3d08e4a5792e4735acfff4875ed9e582398,docs/backlog/stories/2026-12-01-pick.md"
+            "100644,e1d1dd9e0d8f453b2273ea8854733c48f3bd8cd6,docs/backlog/stories/2026-12-01-pick.md"
           ],
           "ok": true,
           "out": "",
-          "tree": "7a39a15c1cf9d9c8"
+          "tree": "098fc4a70d1ddbef"
+        }
+      ]
+    },
+    "pick": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/epics/e.md": "# E\n\n**Status:** REFINING, 2026-12-01.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n",
+          "docs/backlog/epics/r.md": "# R\n\n**Status:** REFINING, 2026-12-01.\n\n## Open decisions\n\n1. **Split it.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Two parts.\n\n2. **Name it.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** none of these; ask the user.\n",
+          "docs/backlog/stories/2026-12-01-pick.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. Pick A or B.\n   - (a) A.\n   - (b) B.\n\n   **Recommendation (high):** A.\n\n2. Name the flag.\n\n   *No recommendation.*\n",
+          "docs/backlog/stories/2026-12-02-open.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. **First.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Plain.\n\n   **User decision (2026-12-08):** (a) One.\n\n2. **Second.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (b). Wider.\n\n3. **Third.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Smaller.\n",
+          "docs/backlog/stories/2026-12-03-bare.md": "---\nepic: e.md\n---\n\nThe part.\n",
+          "docs/backlog/stories/recall-check-back-on.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. **Who runs the check in a run, with no conductor and no units.** The problem text.\n   - (a) The phase owner alone runs the check.\n   - (b) As (a), and a leaf also runs it.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). It keeps decision 1's choice.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/2026-12-01-pick.md"
+          ],
+          "ok": true,
+          "out": "100644 e1d1dd9e0d8f453b2273ea8854733c48f3bd8cd6 0\tdocs/backlog/stories/2026-12-01-pick.md\u0000",
+          "tree": "098fc4a70d1ddbef"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/stories/2026-12-01-pick.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "75d45ba817ac4140"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "2026-12-01-pick: user decision 1",
+            "--",
+            "docs/backlog/stories/2026-12-01-pick.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "75d45ba817ac4140"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "42068664e8dffdf764343cbeeed824bb7f6aa6fa",
+          "tree": "75d45ba817ac4140"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/2026-12-02-open.md"
+          ],
+          "ok": true,
+          "out": "100644 b82f337ecf06dff605a77029d037d58dbae0134f 0\tdocs/backlog/stories/2026-12-02-open.md\u0000",
+          "tree": "75d45ba817ac4140"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/stories/2026-12-02-open.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0afac7b54a88e80c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "2026-12-02-open: user decision 3",
+            "--",
+            "docs/backlog/stories/2026-12-02-open.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0afac7b54a88e80c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "035bfa87ae0471532c6f736d9ae9a844c5144d3b",
+          "tree": "0afac7b54a88e80c"
+        }
+      ]
+    },
+    "noPark": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/epics/e.md": "# E\n\n**Status:** REFINING, 2026-12-01.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n",
+          "docs/backlog/epics/r.md": "# R\n\n**Status:** REFINING, 2026-12-01.\n\n## Open decisions\n\n1. **Split it.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Two parts.\n\n2. **Name it.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** none of these; ask the user.\n",
+          "docs/backlog/stories/2026-12-01-pick.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. Pick A or B.\n   - (a) A.\n   - (b) B.\n\n   **Recommendation (high):** A.\n\n2. Name the flag.\n\n   *No recommendation.*\n",
+          "docs/backlog/stories/2026-12-02-open.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. **First.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Plain.\n\n   **User decision (2026-12-08):** (a) One.\n\n2. **Second.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (b). Wider.\n\n3. **Third.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Smaller.\n",
+          "docs/backlog/stories/2026-12-03-bare.md": "---\nepic: e.md\n---\n\nThe part.\n",
+          "docs/backlog/stories/recall-check-back-on.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. **Who runs the check in a run, with no conductor and no units.** The problem text.\n   - (a) The phase owner alone runs the check.\n   - (b) As (a), and a leaf also runs it.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). It keeps decision 1's choice.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/2026-12-02-open.md"
+          ],
+          "ok": true,
+          "out": "100644 b82f337ecf06dff605a77029d037d58dbae0134f 0\tdocs/backlog/stories/2026-12-02-open.md\u0000",
+          "tree": "098fc4a70d1ddbef"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/stories/2026-12-02-open.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "bbace128cf76f67b"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "2026-12-02-open: user decision 2",
+            "--",
+            "docs/backlog/stories/2026-12-02-open.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "bbace128cf76f67b"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "addce80515efc23cbdc62424ca1ecf7faec52c98",
+          "tree": "bbace128cf76f67b"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/2026-12-02-open.md"
+          ],
+          "ok": true,
+          "out": "100644 25afaa3a0819fb8a5a60db1c0f291b9caee2dc1d 0\tdocs/backlog/stories/2026-12-02-open.md\u0000",
+          "tree": "bbace128cf76f67b"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/stories/2026-12-02-open.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "05923c6b739b9a27"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "2026-12-02-open: user decisions",
+            "--",
+            "docs/backlog/stories/2026-12-02-open.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "05923c6b739b9a27"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "549c3c4928cec7a66ad0bf5f0ad77aeaf559373d",
+          "tree": "05923c6b739b9a27"
+        }
+      ]
+    },
+    "refining": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/epics/e.md": "# E\n\n**Status:** REFINING, 2026-12-01.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n",
+          "docs/backlog/epics/r.md": "# R\n\n**Status:** REFINING, 2026-12-01.\n\n## Open decisions\n\n1. **Split it.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Two parts.\n\n2. **Name it.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** none of these; ask the user.\n",
+          "docs/backlog/stories/2026-12-01-pick.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. Pick A or B.\n   - (a) A.\n   - (b) B.\n\n   **Recommendation (high):** A.\n\n2. Name the flag.\n\n   *No recommendation.*\n",
+          "docs/backlog/stories/2026-12-02-open.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. **First.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Plain.\n\n   **User decision (2026-12-08):** (a) One.\n\n2. **Second.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (b). Wider.\n\n3. **Third.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Smaller.\n",
+          "docs/backlog/stories/2026-12-03-bare.md": "---\nepic: e.md\n---\n\nThe part.\n",
+          "docs/backlog/stories/recall-check-back-on.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. **Who runs the check in a run, with no conductor and no units.** The problem text.\n   - (a) The phase owner alone runs the check.\n   - (b) As (a), and a leaf also runs it.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). It keeps decision 1's choice.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/epics/r.md"
+          ],
+          "ok": true,
+          "out": "100644 aec798a2459013782770252b798e972ceb764845 0\tdocs/backlog/epics/r.md\u0000",
+          "tree": "098fc4a70d1ddbef"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/epics/r.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "86b719be18c6a359"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "r.md: user decision 1",
+            "--",
+            "docs/backlog/epics/r.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "86b719be18c6a359"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "406f8877f5ce2d634463467c75fd2001e54a887c",
+          "tree": "86b719be18c6a359"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/epics/r.md"
+          ],
+          "ok": true,
+          "out": "100644 19687687f640eddcd642fdbe862bc6b9d354a7f9 0\tdocs/backlog/epics/r.md\u0000",
+          "tree": "86b719be18c6a359"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/epics/r.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "f20491d9c22fd73e"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "r.md: user decision 2",
+            "--",
+            "docs/backlog/epics/r.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "f20491d9c22fd73e"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "671a1d9d12348710d7f12e12ffbb4fa7479c1343",
+          "tree": "f20491d9c22fd73e"
+        }
+      ]
+    },
+    "noParkRefused": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/epics/e.md": "# E\n\n**Status:** REFINING, 2026-12-01.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n",
+          "docs/backlog/epics/r.md": "# R\n\n**Status:** REFINING, 2026-12-01.\n\n## Open decisions\n\n1. **Split it.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Two parts.\n\n2. **Name it.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** none of these; ask the user.\n",
+          "docs/backlog/stories/2026-12-01-pick.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. Pick A or B.\n   - (a) A.\n   - (b) B.\n\n   **Recommendation (high):** A.\n\n2. Name the flag.\n\n   *No recommendation.*\n",
+          "docs/backlog/stories/2026-12-02-open.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. **First.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Plain.\n\n   **User decision (2026-12-08):** (a) One.\n\n2. **Second.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (b). Wider.\n\n3. **Third.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Smaller.\n",
+          "docs/backlog/stories/2026-12-03-bare.md": "---\nepic: e.md\n---\n\nThe part.\n",
+          "docs/backlog/stories/recall-check-back-on.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. **Who runs the check in a run, with no conductor and no units.** The problem text.\n   - (a) The phase owner alone runs the check.\n   - (b) As (a), and a leaf also runs it.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). It keeps decision 1's choice.\n"
+        }
+      },
+      "calls": []
+    },
+    "repro": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/epics/e.md": "# E\n\n**Status:** REFINING, 2026-12-01.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n",
+          "docs/backlog/epics/r.md": "# R\n\n**Status:** REFINING, 2026-12-01.\n\n## Open decisions\n\n1. **Split it.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Two parts.\n\n2. **Name it.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** none of these; ask the user.\n",
+          "docs/backlog/stories/2026-12-01-pick.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. Pick A or B.\n   - (a) A.\n   - (b) B.\n\n   **Recommendation (high):** A.\n\n2. Name the flag.\n\n   *No recommendation.*\n",
+          "docs/backlog/stories/2026-12-02-open.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. **First.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Plain.\n\n   **User decision (2026-12-08):** (a) One.\n\n2. **Second.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (b). Wider.\n\n3. **Third.** Why.\n   - (a) One.\n   - (b) Two.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). Smaller.\n",
+          "docs/backlog/stories/2026-12-03-bare.md": "---\nepic: e.md\n---\n\nThe part.\n",
+          "docs/backlog/stories/recall-check-back-on.md": "---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n1. **Who runs the check in a run, with no conductor and no units.** The problem text.\n   - (a) The phase owner alone runs the check.\n   - (b) As (a), and a leaf also runs it.\n\n   **Class:** review later.\n   **Recommendation (medium):** (a). It keeps decision 1's choice.\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/recall-check-back-on.md"
+          ],
+          "ok": true,
+          "out": "100644 c69a446832aa1906741ee8950caf21e290d2fe08 0\tdocs/backlog/stories/recall-check-back-on.md\u0000",
+          "tree": "098fc4a70d1ddbef"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/stories/recall-check-back-on.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "7aaebc5ca300f683"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "recall-check-back-on: user decision 1",
+            "--",
+            "docs/backlog/stories/recall-check-back-on.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "7aaebc5ca300f683"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "2bf397be77ab191ddf95fad85e088d9dec251843",
+          "tree": "7aaebc5ca300f683"
         }
       ]
     }

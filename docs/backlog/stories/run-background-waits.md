@@ -23,4 +23,5 @@ Part 3, waiting safely in claude -p (recall-check-in-runs.md#part-3-waiting-safe
    - (a) Rewrite for the phase owner: the conductor rule goes to `.claude/agents/phase-owner.md` (a leaf waiting on its own background work counts as not running; the owner tells it to block in the foreground and report); `conduct.ts` resumes the same session once, telling the phase owner its leaves may have been cut off, and on a second miss the stop reason names each unit worktree with uncommitted changes; the `worker.md` rule stays as written.
    - (b) As (a), and drop the `worker.md` wait pattern, keeping `conducting.md`'s rule that a leaf runs each long check in the foreground in its own call.
 
-   **Recommendation:** (a) (medium). The part's three failures (a wait that kills the phase, a missing report, cut-off leaves) still apply to the phase owner and its leaves, and (a) keeps each fix with the agent that now has the conductor's job.
+   **Class:** blocking, Process.
+   **Recommendation (medium):** (a). The part's three failures (a wait that kills the phase, a missing report, cut-off leaves) still apply to the phase owner and its leaves, and (a) keeps each fix with the agent that now has the conductor's job.

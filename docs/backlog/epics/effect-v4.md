@@ -111,4 +111,9 @@ git subtree add --prefix=repos/effect https://github.com/Effect-TS/effect.git <r
 ## Open decisions
 <a id="open-decisions"></a>
 
-None. How tsgo gets native TypeScript 7 was settled on 2026-12-14 as [TypeScript versions](#typescript-versions). The alternatives turned down: moving every tool to TypeScript 7, which typescript-eslint, Volar and the repo's API scripts cannot follow; and the classic `@effect/language-service` plugin on 5.9, which is not the linter the Effect team points to.
+1. **How tsgo gets native TypeScript 7** (2026-12-14, agent):
+   - *(A, recommended)* Add TypeScript 7 beside 5.9, under the `@typescript/native` alias, and give the Effect modules their own `tsconfig.effect.json` that `effect-tsgo tsc -p tsconfig.effect.json` checks. The rest of the repo and `vue-tsc` stay on 5.9 until a separate move. Risk: the program follows imports into non-Effect modules, so the phase owner confirms that findings stay on the pilot files.
+   - *(B)* Move the whole repo to TypeScript 7 first, which is its own story and depends on `vue-tsc` and the other TypeScript tools supporting it.
+   - *(C)* Skip tsgo for now and use the classic `@effect/language-service` plugin on TypeScript 5.9 in its patch mode. This is cheaper, but it is not the linter the Effect team now points to.
+
+   **User decision (2026-12-14):** run two TypeScripts side by side, 6.0.3 for the tools that call its JavaScript API and native 7 for type checking ([TypeScript versions](#typescript-versions)). The alternatives turned down: moving every tool to TypeScript 7, which typescript-eslint, Volar and the repo's API scripts cannot follow; and the classic `@effect/language-service` plugin on 5.9, which is not the linter the Effect team points to.
