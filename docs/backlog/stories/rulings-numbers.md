@@ -8,7 +8,7 @@
   "defer_until": null
 }
 ---
-The numbers settled on their rows: each item of `grammar-rulings.md#numbers` by the rule it names, worked as `grammar-rulings.md#how` says, with open decision 2 of `grammar-rulings.md#open-decisions` built as the user settled it.
+The numbers settled on their rows: each item of `grammar-rulings.md#numbers` by the rule it names, worked as `grammar-rulings.md#how` says, with decision 2 of `grammar-rulings.md#decisions` built as settled.
 
 **Why `xhigh`:** eight rule 3 items give readings to reserved spellings or close them, item 5 may meet D-61, and item 9 rewords one page against another.
 
@@ -36,7 +36,7 @@ Save an `engine-diff` record before the first change. Measure each rejection's d
 - Item 20 (rule 1): a `bl-` word after an amount on a `/z/`, `/d/` or plain `/b/` unit is rejected.
 - Item 21 (rule 1): a `#` number with `%` is rejected, and so is its spoken form.
 - Item 22 (rule 1): `g+2e3%` is rejected.
-- Open decision 2 is built as the user settled it.
+- Decision 2 (`grammar-rulings.md#decisions`) is built: `d=_8` after `d_7` is rejected.
 - `npm run grammar-rows -- --check` passes for `src/grammar/numbers/` and `src/grammar/numeric-prefixes.ts`, and `npm run unassigned-rows -- --write` leaves no diff.
 - Each section whose rows changed has its stamp confirmed with `npm run grammar-rows -- --confirm`.
 - `node scripts/find.mjs --from REV`, `REV` the commit before the first parser change, lists no broken doc example.

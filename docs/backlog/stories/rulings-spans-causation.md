@@ -10,7 +10,7 @@
   "defer_until": null
 }
 ---
-The spans and causation settled on their rows: each item of `grammar-rulings.md#spans-causation` by the rule it names, worked as `grammar-rulings.md#how` says, with open decision 4 of `grammar-rulings.md#open-decisions` built as the user settled it. After `rulings-speech-dependents`, which splits `turnWordModifier`, the id item 1 moves away from.
+The spans and causation settled on their rows: each item of `grammar-rulings.md#spans-causation` by the rule it names, worked as `grammar-rulings.md#how` says, with decision 4 of `grammar-rulings.md#decisions` built as settled. After `rulings-speech-dependents`, which splits `turnWordModifier`, the id item 1 moves away from.
 
 **Why `xhigh`:** item 3 gives the solver a reading for every turn with a span, and items 6 to 8 add rules no engine runs yet; a wrong reading passes every check but `engine-diff` unseen.
 
@@ -33,7 +33,7 @@ Save an `engine-diff` record before the first change. Measure each rejection's d
 - Item 13 (rule 5): the `same` pairs on `overlay.ohel.th` and `overlay.ebel.th` against `thewum` read alike.
 - Item 14 (rule 2): `zazozon vudurul thahul blalazun.` is an accept witness, and `fault.md#fault` says what it means.
 - Item 15 (rule 2): `zazozon vudurul thahul blerulal.` is an accept witness, and the page says why it contradicts itself.
-- Open decision 4 is built as the user settled it.
+- Decision 4 (`grammar-rulings.md#decisions`) is built: a stack of two hinges is rejected with or without a stand-in.
 - `npm run grammar-rows -- --check` passes for `src/grammar/spans/` and `src/grammar/causation/`, and `npm run unassigned-rows -- --write` leaves no diff.
 - Each section whose rows changed has its stamp confirmed with `npm run grammar-rows -- --confirm`.
 - `node scripts/find.mjs --from REV`, `REV` the commit before the first parser change, lists no broken doc example.
