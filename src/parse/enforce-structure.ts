@@ -674,7 +674,7 @@ export function enforceTurnWordMods(left: LeftEdge, tables: ClassifyTables): voi
   });
   left.interjectionMods?.forEach((mods, i) => {
     const word = left.interjections[i]!;
-    const described = mods.glAdj || mods.w || mods.adjs.length > 0;
+    const described = mods.glAdjs.length > 0 || mods.w || mods.adjs.length > 0;
     if (described && (word.family.kind === "number" || word.family.kind === "writingSpan")) {
       throw new ConstructionError("turnWordModifier", word.raw);
     }

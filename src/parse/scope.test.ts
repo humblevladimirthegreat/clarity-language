@@ -271,15 +271,36 @@ describe("scope order (clause.md#which-covers-which)", () => {
   });
 
   it("a greeting has a greeting frame; a one-name answer after `yal` has none (word-endings.md#greeting)", () => {
-    const [greeting] = scopeOf("Azozon");
+    // A greeting is a sentence its period ends; the gloss writes none for the last sentence.
+    const sentences = (gloss: string) => parse(`${glossToAgeben(gloss, tables, index)}.`, tables).resolve?.scope ?? [];
+    const [greeting] = sentences("Azozon");
     assert.deepEqual(greeting!.frames.map((f) => f.key), ["reading:greeting"]);
-    const scopes = scopeOf("y-question | z-wh | v-walk . y-statement | Azozon");
+    const scopes = sentences("y-question | z-wh | v-walk . y-statement | Azozon");
     assert.ok(scopes.every((s) => s.frames.every((f) => f.key !== "reading:greeting")));
   });
 
+  it("a citation with no period after it is a label, not a greeting (word-endings.md#greeting)", () => {
+    const frames = (text: string) => (parse(text, tables).resolve?.scope ?? []).flatMap((s) => s.frames.map((f) => f.key));
+    assert.deepEqual(frames("azozon."), ["reading:greeting"]);
+    assert.deepEqual(frames("azozon"), []);
+    assert.deepEqual(frames("alon golowon"), []);
+    assert.deepEqual(frames("zazozon vowurol. azozon"), []);
+    // In a cite's words the cite's close ends the last sentence, so a quoted citation greets (`d[azozon]`).
+    assert.deepEqual((parse("azozon", tables, { cite: true }).resolve?.scope ?? []).flatMap((s) => s.frames.map((f) => f.key)), ["reading:greeting"]);
+    const out = new Set<string>();
+    addReadingConstructions(parse("azozon", tables), out);
+    assert.equal(out.has("reading.greeting"), false);
+    addReadingConstructions(parse("azozon", tables, { cite: true }), out, true);
+    assert.equal(out.has("reading.greeting"), true);
+  });
+
   it("a bid on one's own name greets; under `/y/` it calls (conversation-length.md#conversation-length)", () => {
-    const [bid] = scopeOf("Alazun-ask");
+    // A bid greets in a turn its period ends; the gloss writes none for the last sentence.
+    const [bid] = parse(`${glossToAgeben("Alazun-ask", tables, index)}.`, tables).resolve?.scope ?? [];
     assert.deepEqual(bid!.frames.map((f) => f.key), ["reading:greeting"]);
+    // With no period after it, it is a label, as a citation is (word-endings.md#greeting); in a cite's words the close ends it.
+    assert.deepEqual(scopeOf("Alazun-ask"), []);
+    assert.deepEqual((parse(glossToAgeben("Alazun-ask", tables, index), tables, { cite: true }).resolve?.scope ?? []).flatMap((s) => s.frames.map((f) => f.key)), ["reading:greeting"]);
     const [call] = scopeOf("y-Alazun-minutes");
     assert.deepEqual(call!.frames.map((f) => f.key), ["edge:vocative"]);
   });
@@ -287,7 +308,7 @@ describe("scope order (clause.md#which-covers-which)", () => {
   it("the construction trace tags a greeting, not a one-name answer after an act word (questions.md#fill-ask)", () => {
     const tagged = (gloss: string): boolean => {
       const out = new Set<string>();
-      addReadingConstructions(parse(glossToAgeben(gloss, tables, index), tables), out);
+      addReadingConstructions(parse(`${glossToAgeben(gloss, tables, index)}.`, tables), out);
       return out.has("reading.greeting");
     };
     assert.equal(tagged("Azozon"), true);

@@ -60,8 +60,8 @@ describe("realizer residue", () => {
   it("writes an extra-noun hook on -n as one name with the verb (proper-names.md#titled-phrases)", () => {
     assert.deepEqual(realized("zazozon vozuyel aon bledudal."), ["zazozon vozuyel aon bledudal."]);
   });
-  it("writes a /gl/ word before its noun and joined adjectives as one list", () => {
-    assert.deepEqual(realized("glonumul zodozel vowurol."), ["glonumul zodozel vowurol."]);
+  it("writes a /gl/ word as the /ɡ/ word after its noun, which reads alike, and joined adjectives as one list", () => {
+    assert.deepEqual(realized("glonumul zodozel vowurol."), ["zodozel gonumul vowurol."]);
     assert.deepEqual(realized("zodozel gonumul gelazem gal vowurol."), ["zodozel gonumul gelazem gal vowurol."]);
   });
   it("writes a join on -r in a fill-ask question as the member asked for (fill-ask-roles.md#fill-ask-vowels-and-how-many-items-you-list)", () => {

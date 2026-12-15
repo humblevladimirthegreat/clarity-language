@@ -105,11 +105,14 @@ export const grammar = {
       reads: { class: "structure", classKey: "unit:np", classAnchor: "clause.md#who-acts-and-the-action" },
       prefer: { preferSlot: "before" },
       status: "allowed",
-      cite: { anchor: "clause.md#direct-object-d", quote: "To say who or what the action is done to, add a **direct object**, marked with `/d/`." },
+      cite: [
+        { anchor: "clause.md#direct-object-d", quote: "To say who or what the action is done to, add a **direct object**, marked with `/d/`." },
+        { anchor: "clause.md#direct-object-d", quote: "That's also why you can move the subject, the direct object and the verb around without changing who did what." },
+      ],
       accept: ["zodozel dogozel vayebel.", "dogozel zodozel vayebel."],
       reject: [],
       differ: [["zodozel dogozel vayebel.", "zogozel dodozel vayebel."]],
-      same: [["zazozon dalazun vayebel.", "dalazun zazozon vayebel."]],
+      same: [["zazozon dalazun vayebel.", "dalazun zazozon vayebel."], ["zodozel dogozel vayebel.", "dogozel zodozel vayebel."]],
     },
     {
       id: "sentence.npPackage.D",
@@ -266,7 +269,10 @@ export const grammar = {
       note: "Every item of the hosted slot takes `bl-`.",
       advice: "Write each item with `bl-` (`hazam blodahal blozedel bal`).",
       message: "in a hosted list every /b/ item takes bl- (`hazam blodahal blozedel bal`); the join word does not",
-      cite: { anchor: "clause.md#extra-nouns", quote: "Put the relation word in `/ɡ/`, `/h/`, or `/th/`, then put the other noun right after it, with `l` after the `b`." },
+      cite: [
+        { anchor: "clause.md#extra-nouns", quote: "Put the relation word in `/ɡ/`, `/h/`, or `/th/`, then put the other noun right after it, with `l` after the `b`." },
+        { anchor: "locative-relations.md#locative-relations", quote: "each item takes `bl-`, the join word needs none" },
+      ],
       accept: [],
       reject: ["hazam blodahal bozedel bal", "zazozon hazam blodahal bozedel bal vowurol.", "zazozon hewem blodozel bogozel bal vezuvel."],
     },
@@ -288,7 +294,7 @@ export const grammar = {
       status: "open",
       note: "No job: a noun modifying a noun is mid-word `x`, an event root on `/ɡ/` or in `gl-` is already an act in progress, `/h/` and `/th/` already go anywhere, and `/w/` already sits before its host.",
       advice: "Join a noun to a noun with mid-word `x`, and write `/h/`, `/th/` and `/w/` words plain.",
-      site: "clause.md#role-letters",
+      cite: { anchor: "clause.md#role-letters", quote: "`/z/`, `/d/`, `/v/`, `/h/`, `/th/` and `/w/` never take that `l`." },
       accept: [],
       reject: [
         "zlodozel vowurol.",

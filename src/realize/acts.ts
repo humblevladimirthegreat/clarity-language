@@ -79,8 +79,8 @@ export function actOrder(acts: readonly MeaningFrame[]): ActOrder {
 
 /**
  * A call's or a reaction's own describing words (speech-moves.md#vocative, more-turn-words.md#describe-turn-word):
- * each on the side of the `/y/` word its row places it (`sentence.turnWord.glAdj`, `sentence.turnWord.W`,
- * `sentence.turnWord.gPackage`): `gl-` and `/w/` words before it, `/ɡ/` words after it.
+ * each on the side of the `/y/` word its row places it (`sentence.turnWord.W`, `sentence.turnWord.gPackage`): `/w/`
+ * words before it, `/ɡ/` words after it. A `gl-` word before it reads as the `/ɡ/` word after it, so it is written so.
  */
 function described(head: string, details: readonly MeaningDetail[] | undefined, tables: ClassifyTables): string {
   const before: string[] = [];
@@ -93,8 +93,7 @@ function described(head: string, details: readonly MeaningDetail[] | undefined, 
     throw new Error(`realizer rows: ${id} places a turn word's describing word at ${slot ?? "no position"}, not beside it`);
   };
   for (const detail of details ?? []) {
-    if (detail.key === "slot:gl") side("sentence.turnWord.glAdj").push(plainWord(detail, "gl", detail.values["root"], tables));
-    else if (detail.key === "slot:w") side("sentence.turnWord.W").push(plainWord(detail, "w", detail.values["root"], tables));
+    if (detail.key === "slot:w") side("sentence.turnWord.W").push(plainWord(detail, "w", detail.values["root"], tables));
     else if (detail.key === "slot:adj" && detail.values["ending"] === "n" && detail.values["root"] && !detail.details?.length) {
       // A name after a name (`yalon golowon`, a family name): its gloss is the name itself (glosses.md#word-shape).
       const root = detail.values["root"];

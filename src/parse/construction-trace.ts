@@ -177,6 +177,12 @@ function traceRule(name: string): string {
   return name;
 }
 
+/**
+ * A `gl-` adjective's package: its head word traces as `word.gl` alone, never as the `/ɡ/` adjective
+ * `sentence.gPackage.G`, which is the plain one after its noun (clause.md#adjectives-ɡ).
+ */
+const GL_PACKAGE = /^glPackage(Z|D|B|Turn|Citation)$/;
+
 /** Child keys of a noun list's part that are one lesson at every slot (`npCoordPart.itemHook`). */
 const SLOTLESS_PART_KEYS = new Set(["itemHook", "itemHookBound", "groupTag"]);
 
@@ -330,7 +336,7 @@ function addCstNode(node: CstNode, out: Set<string>, rule: string, moved: Set<Cs
       }
     } else if (key === "standaloneJoin" && elements.every((element) => isCstNode(element) && closes.has(element))) {
       out.add(traceId(rule, "gJoinClose"));
-    } else out.add(traceId(rule, key));
+    } else if (!(key === "G" && GL_PACKAGE.test(rule))) out.add(traceId(rule, key));
     for (const element of elements) {
       if (isCstNode(element)) addCstNode(element, out, TRANSPARENT_RULES.has(element.name) ? rule : element.name, moved, closes);
       else addToken(element, out);
@@ -453,7 +459,7 @@ export function covaryingScales(coord: ClauseCoord): [LexWord, LexWord] | undefi
 }
 
 /** Collect `reading.*` IDs from utterance and clause shapes and shared scales, and `rangeMember.*` from range hooks on -r. */
-export function addReadingConstructions(result: ParseResult, out: Set<string>): void {
+export function addReadingConstructions(result: ParseResult, out: Set<string>, cite = false): void {
   const rangeMembers = new Set<string>();
   const otherHookForms = new Set<string>();
   const verbless: VerblessContext = { shared: result.resolve?.shared ?? [], goodbyes: result.resolve?.goodbyes ?? [] };
@@ -467,7 +473,7 @@ export function addReadingConstructions(result: ParseResult, out: Set<string>): 
     utterance.bodies.forEach((body, bodyIndex) => {
       // A one-name reply after an act word is an answer, not a greeting (questions.md#fill-ask).
       if (isGreeting(body.clause)) {
-        if (greetingHead(utterance.left, body)) out.add("reading.greeting");
+        if (greetingHead(utterance.left, body, cite)) out.add("reading.greeting");
         // A phrase (no end mark) is no sentence, so it replies to nothing.
       } else if (body.punct && verblessKind(result.utterances, verbless, utteranceIndex, bodyIndex) === "shortReply") {
         // A reply that fills the question's blank is a blank answer (questions.md#fill-ask); with no sentence before, no reading yet.

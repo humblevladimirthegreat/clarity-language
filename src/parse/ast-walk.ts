@@ -160,10 +160,10 @@ export function isGreeting(clause: Clause): boolean {
   const [part] = only.coord.parts;
   const [item, ...more] = part!.items;
   if (more.length > 0 || part!.join || item?.kind !== "package") return false;
-  const { head, adjs, glAdj, adjCoord } = item.package;
+  const { head, adjs, glAdjs, adjCoord } = item.package;
   // A full name greets too (`SELFn galuden.`): only family-name `/ɡ/` words on **-n** (proper-names.md#multipart-names).
   const familyName = (adj: GPackage) => adj.word.ending === "n" && !adj.hosted && adj.modifiers.length === 0;
-  return !head.pos && head.ending === "n" && !adjCoord && adjs.every(familyName) && (!glAdj || familyName(glAdj));
+  return !head.pos && head.ending === "n" && !adjCoord && adjs.every(familyName) && glAdjs.every(familyName);
 }
 
 /** A shared `/h/` or `/th/` unit. */
@@ -202,7 +202,7 @@ export function visitUtterance(utterance: Utterance, index: number, v: Visitor):
 
 /** A turn word (a call or a reaction) with its modifiers: a `/ɡ/` before it, its `w` words, then its `/ɡ/` words after it. */
 export function turnWord(word: LexWord, mods: TurnWordMods | undefined, slot: WordSlot, v: Visitor): void {
-  if (mods?.glAdj) visitGPackage(mods.glAdj, v);
+  for (const adj of mods?.glAdjs ?? []) visitGPackage(adj, v);
   for (const x of mods?.w ?? []) v.word?.(x, "modifier");
   v.word?.(word, slot);
   for (const adj of mods?.adjs ?? []) visitGPackage(adj, v);
@@ -327,7 +327,7 @@ export function visitHUnit(unit: HUnit, v: Visitor): void {
 function visitNpPackage(pkg: NpPackage, v: Visitor): void {
   const node: AstNode = { kind: "npPackage", pkg };
   if (v.enter?.(node) === SKIP) return;
-  if (pkg.glAdj) visitGPackage(pkg.glAdj, v);
+  for (const adj of pkg.glAdjs) visitGPackage(adj, v);
   v.word?.(pkg.head, "head");
   if (pkg.adjCoord) visitGCoord(pkg.adjCoord, v);
   else for (const adj of pkg.adjs) visitGPackage(adj, v);

@@ -245,7 +245,9 @@ function runShard(index) {
       cwd: root,
       stdio: ["ignore", "pipe", "pipe"],
       // A cloud session's CLAUDE_CODE_REMOTE is dropped, so a test reads the same there as here; one that needs it sets it.
-      env: { ...process.env, CLAUDE_CODE_REMOTE: undefined, FORCE_COLOR: process.stdout.isTTY ? "1" : "0", ...processEnv(index) },
+      // So is a reloaded runner's RUN_QUEUE_RELOADED, which its phases inherit: with it, `isRunning` reads a lock held
+      // by the test's parent as a reload's launcher, not as a live runner.
+      env: { ...process.env, CLAUDE_CODE_REMOTE: undefined, RUN_QUEUE_RELOADED: undefined, FORCE_COLOR: process.stdout.isTTY ? "1" : "0", ...processEnv(index) },
     });
     let out = "";
     child.stdout.on("data", (d) => (out += d));

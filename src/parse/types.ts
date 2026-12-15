@@ -331,16 +331,16 @@ export type GPackage = {
   likeness?: { word: LexWord; bound?: LexWord | undefined } | undefined;
 };
 
-/** What describes one call or reaction: a `gl-` adjective before it, `/w/` words right before it, and the plain adjectives after it. */
-export type TurnWordMods = { glAdj?: GPackage; w?: LexWord[]; adjs: GPackage[] };
+/** What describes one call or reaction: the `gl-` adjectives before it, `/w/` words right before it, and the plain adjectives after it. */
+export type TurnWordMods = { glAdjs: GPackage[]; w?: LexWord[]; adjs: GPackage[] };
 
 /** The head word of a noun phrase. */
 export type NpHead = LexWord;
 
 /** A noun phrase: its head, the adjectives on it, and a tag that names it. */
 export type NpPackage = {
-  /** A `gl-` adjective before the head, which leans on it. */
-  glAdj?: GPackage | undefined;
+  /** The `gl-` adjectives before the head, in text order, each leaning on it (left-bound-adjectives.md#left-bound-adjectives). */
+  glAdjs: GPackage[];
   head: NpHead;
   /** Every adjective on the head, flat (including those inside `adjCoord` islands). */
   adjs: GPackage[];
@@ -521,6 +521,8 @@ export type BodyClause = {
 export type Utterance = {
   left: LeftEdge;
   bodies: BodyClause[];
+  /** The mark that ends a bodiless turn (`alazuxen.`); a turn with a body has it on its last body. Absent when none is written. */
+  punct?: PunctKind;
 };
 
 /** Competing readings with no grammar rule that picks one (anaphors excluded). */

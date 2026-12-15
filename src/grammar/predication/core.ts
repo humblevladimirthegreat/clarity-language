@@ -118,8 +118,7 @@ export const grammar = {
       reject: [],
       differ: [["zazozon gebayol.", "zazozon gorel blebayol."]],
     },
-    // The `/ɡ/` host's hosted `/b/` reads `slot:hosted` (classes.ts, `/^(hUnitRule|gPackage)\.[BG]$/`), as
-    // `sentence.gPackage.G` does (clause/modifiers.ts).
+    // The `/ɡ/` host's hosted `/b/` reads `slot:hosted`, the key of a hosted word (clause.md#extra-nouns).
     {
       id: "sentence.gPackage.B",
       shape: "placement",

@@ -85,12 +85,12 @@ export function defineClauseRules(p: GrammarParser): void {
   });
 
   /**
-   * A call (or a greeting bid) or a reaction, with what describes it: a `gl-` adjective before it, `/w/` right before it,
+   * A call (or a greeting bid) or a reaction, with what describes it: `gl-` adjectives before it, `/w/` right before it,
    * and plain `/ɡ/` words after it (`yohun galuden`, `glelavam yezul`, `welavam yezum`; more-turn-words.md#describe-turn-word).
    */
   p.turnWord = p.RULE("turnWord", () => {
-    p.OPTION(() => p.SUBRULE(p.glPackageTurn, { LABEL: "glAdj" }));
-    p.MANY(() => {
+    p.MANY(() => p.SUBRULE(p.glPackageTurn, { LABEL: "glAdj" }));
+    p.MANY2(() => {
       p.CONSUME(WBefore.Turn, { LABEL: "W" });
     });
     p.OR([{ ALT: () => p.CONSUME(Vocative) }, { ALT: () => p.CONSUME(Interjection) }]);

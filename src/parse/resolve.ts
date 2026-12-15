@@ -35,7 +35,7 @@ import { isGreeting, isScaleShared, isSharedGPackage, isSharedHUnit, joinParts, 
 import { ConstructionError } from "./enforce.js";
 import { CLOSED, closedDerived } from "../closed-roots.js";
 import { isAsOfOverlay, isClauseAdverb, type ClassifyTables } from "./classify.js";
-import { clauseScopes, hingeSense, isBareEdge } from "./scope.js";
+import { clauseScopes, hingeSense, isBareEdge, turnEnded } from "./scope.js";
 import { carriedFrames } from "./carry.js";
 import { crosses } from "./boundaries.js";
 import { endsAt, slotRow } from "./discourse-slots.js";
@@ -91,6 +91,8 @@ type AsOfPair = { word: LexWord; snapshot?: LexWord | undefined };
 export type Ctx = {
   /** The left edge of the turn being walked: a greeting is said with nothing on it (word-endings.md#greeting). */
   turnLeft?: Utterance["left"];
+  /** The text is a cite's words (`ParseOptions.cite`): the cite's close ends its last sentence, so a citation there greets. */
+  cite?: boolean;
   /** Words a later **-r** can resume, in surface order; a resume binds the latest that matches. */
   antecedents: Antecedent[];
   /** Landmarks in surface order; a hooked join's point-back takes the latest (on `/h/`, the latest time one). */
@@ -374,10 +376,14 @@ function considerLinker(ctx: Ctx, word: LexWord): void {
   harvest(ctx, word);
 }
 
-/** The greeter's own name in a greeting sentence (`azawan.`, word-endings.md#greeting). */
-function greetingName(body: BodyClause, left: Utterance["left"] | undefined): string | undefined {
+/**
+ * The greeter's own name in a greeting sentence (`azawan.`, word-endings.md#greeting). A citation with no period after
+ * it (`azozon` at the end of the text) is a label: it neither greets nor says goodbye. In a cite's words (`cite`) the
+ * cite's close ends the last sentence.
+ */
+function greetingName(body: BodyClause, left: Utterance["left"] | undefined, cite = false): string | undefined {
   // A one-name reply after `yal` is an answer, not a greeting (questions.md#fill-ask).
-  if (!isGreeting(body.clause) || (left && !isBareEdge(left))) return undefined;
+  if (!(body.punct || cite) || !isGreeting(body.clause) || (left && !isBareEdge(left))) return undefined;
   const [unit] = body.clause.units;
   const [item] = unit?.kind === "np" ? unit.coord.parts[0]!.items : [];
   return item?.kind === "package" ? nameKey(item.package.head) : undefined;
@@ -412,12 +418,13 @@ function enterMove(ctx: Ctx, greetings: string[]): void {
   for (const key of greetings) ctx.greeted.add(key);
 }
 
-/** A turn cluster opens a move; a greeting there is the greeter's name with a length bid (`alahexon.`). */
+/** A turn cluster opens a move; a greeting there is the greeter's name with a length bid (`alahexon.`), in a turn its period ends. */
 function enterLeft(ctx: Ctx, utterance: Utterance): void {
   const { left } = utterance;
   const words = [...left.vocatives, ...left.interjections, ...left.polars, left.force, left.leadForce, left.hook, ...(left.moreHooks ?? [])].filter(Boolean);
   if (words.length === 0) return;
-  const greetings = left.vocatives.filter((word) => !word.pos && word.reading === "greeting").flatMap((word) => nameKey(word) ?? []);
+  const bids = turnEnded(utterance, ctx.cite) ? left.vocatives.filter((word) => !word.pos && word.reading === "greeting") : [];
+  const greetings = bids.flatMap((word) => nameKey(word) ?? []);
   enterMove(ctx, greetings);
   if (ctx.goodbye) ctx.goodbyes.add(utterance);
 }
@@ -1098,7 +1105,7 @@ export function resolveVisitor(ctx: Ctx): Visitor {
         }
       }
       if (node.kind === "body") {
-        enterMove(ctx, [greetingName(node.body, ctx.turnLeft) ?? []].flat());
+        enterMove(ctx, [greetingName(node.body, ctx.turnLeft, ctx.cite) ?? []].flat());
         if (ctx.goodbye) ctx.goodbyes.add(node.body);
       }
       if (node.kind === "clause") noteHookLandmarks(ctx, node.clause.units);
@@ -1156,9 +1163,11 @@ function buildResolve(
   tones: ToneRecord[] = [],
   speakers?: readonly string[],
   seed?: AsideContext,
+  cite = false,
 ): ResolveInfo {
   // An aside's words start from what passes in where the aside sits (spans.md#asides-th); a text or a cite from nothing.
   const ctx: Ctx = {
+    ...(cite ? { cite } : {}),
     antecedents: [...(seed?.antecedents ?? [])],
     landmarks: [...(seed?.landmarks ?? [])],
     asOf: new Map(seed?.asOf),
@@ -1193,7 +1202,7 @@ function buildResolve(
   const goodbyes = goodbyeSentences(result.utterances, ctx.goodbyes);
   const answers = fillAnswers(result.utterances, ctx.asks, ctx.rangeBlanks, { shared: ctx.shared, goodbyes });
   const blanks = new Set(ctx.asks.flatMap((ask) => [...ask.gaps, ...(ask.inner ?? [])]));
-  const scope = clauseScopes(result.utterances, tables, blanks, tones);
+  const scope = clauseScopes(result.utterances, tables, blanks, tones, cite);
   const pairings = respectivelyPairings(result);
   const { carried, suppositions } = carriedFrames(result.utterances, scope, ctx.goodbyes, speakers);
   return {
@@ -1343,6 +1352,7 @@ function replyLetters(units: readonly Unit[]): string[] {
  *
  * `tones`: the marks `enforceTones` took out of the token stream (tone-marks.md#showing-your-tone). `speakers`: who says each
  * sentence (`ParseOptions.speakers`). `aside`: in an aside's words, what passes in where it sits (`ParseOptions.aside`).
+ * `cite`: the text is a cite's words (`ParseOptions.cite`).
  */
 export function resolve(
   result: ParseResult,
@@ -1350,9 +1360,10 @@ export function resolve(
   tones: ToneRecord[] = [],
   speakers?: readonly string[],
   aside?: AsideContext,
+  cite = false,
 ): ParseResult {
   return {
     utterances: result.utterances,
-    resolve: buildResolve(result, tables, tones, speakers, aside),
+    resolve: buildResolve(result, tables, tones, speakers, aside, cite),
   };
 }

@@ -188,7 +188,7 @@ describe("parse — multipart names (proper-names.md#multipart-names)", () => {
     assert.deepEqual(left.vocativeAdjs?.[0]?.adjs.map((a) => a.word.raw), ["golowon"]);
     assert.equal(parseText("yalon golowon.").utterances[0]!.bodies.length, 0);
     const gl = parseText("glolowon yalon.").utterances[0]!.left;
-    assert.equal(gl.vocativeAdjs?.[0]?.glAdj?.word.raw, "glolowon");
+    assert.equal(gl.vocativeAdjs?.[0]?.glAdjs[0]?.word.raw, "glolowon");
     assert.equal(parseText("yalazun gobulol.").utterances[0]!.left.vocativeAdjs?.[0]?.adjs[0]?.word.raw, "gobulol");
   });
 
@@ -223,9 +223,9 @@ describe("parse — describing a call or reaction (more-turn-words.md#describe-t
   });
 
   it("leans a gl- adjective, with its /w/ and hosted /b/, on the call or reaction after it", () => {
-    assert.equal(left("glelazem yemel.").interjectionMods?.[0]?.glAdj?.word.raw, "glelazem");
-    assert.equal(left("glorel blazozon yemel.").interjectionMods?.[0]?.glAdj?.hosted?.bound.raw, "blazozon");
-    const call = left("welazem glolamam yeyenx.").vocativeAdjs?.[0]?.glAdj;
+    assert.equal(left("glelazem yemel.").interjectionMods?.[0]?.glAdjs[0]?.word.raw, "glelazem");
+    assert.equal(left("glorel blazozon yemel.").interjectionMods?.[0]?.glAdjs[0]?.hosted?.bound.raw, "blazozon");
+    const call = left("welazem glolamam yeyenx.").vocativeAdjs?.[0]?.glAdjs[0];
     assert.deepEqual([call?.modifiers.map((m) => m.raw), call?.word.raw], [["welazem"], "glolamam"]);
   });
 
@@ -885,15 +885,15 @@ describe("parse — spans.md mention marker", () => {
     assert.ok(np.kind === "np");
     const item = np.coord.parts[0]!.items[0];
     assert.ok(item?.kind === "package");
-    assert.equal(item.package.glAdj?.word.reading, "mention");
-    assert.equal(item.package.glAdj?.word.overlay?.gloss, "MENTION");
+    assert.equal(item.package.glAdjs[0]?.word.reading, "mention");
+    assert.equal(item.package.glAdjs[0]?.word.overlay?.gloss, "MENTION");
   });
 
   it("reads -n as the name-string marker", () => {
     const np = parseText("glegon d<Hamlet> vegugum.").utterances[0]!.bodies[0]!.clause.units.find((u) => u.kind === "np" && u.coord.level === "d")!;
     const item = np.kind === "np" ? np.coord.parts[0]!.items[0] : undefined;
     assert.ok(item?.kind === "package");
-    assert.equal(item.package.glAdj?.word.overlay?.gloss, "NAME.MENTION");
+    assert.equal(item.package.glAdjs[0]?.word.overlay?.gloss, "NAME.MENTION");
   });
 
   it("puts the marker before a topic span", () => {
@@ -913,7 +913,7 @@ describe("parse — spans.md mention marker", () => {
     assert.ok(word.kind === "np");
     const item = word.coord.parts[0]!.items[0];
     assert.ok(item?.kind === "package");
-    assert.equal(item.package.glAdj?.word.reading !== "mention", true);
+    assert.equal(item.package.glAdjs[0]?.word.reading !== "mention", true);
   });
 });
 
@@ -1113,6 +1113,14 @@ describe("parse — one tree per sentence (syntactic-unambiguity batch 5b)", () 
     const [z, b] = units("glorel blazozon gorel zodozel balazun vowurol.");
     assert.ok(z?.kind === "np" && z.coord.level === "z");
     assert.ok(b?.kind === "np" && b.coord.level === "b");
+  });
+
+  it("leans each of several gl- adjectives on the noun or call after them all", () => {
+    const [z] = units("glonumul glelazem zodozel vowurol.");
+    const item = z?.kind === "np" ? z.coord.parts[0]?.items[0] : undefined;
+    assert.deepEqual(item?.kind === "package" && item.package.glAdjs.map((a) => a.word.raw), ["glonumul", "glelazem"]);
+    const call = parseText("glonumul glelazem yalon.").utterances[0]!.left.vocativeAdjs?.[0];
+    assert.deepEqual(call?.glAdjs.map((a) => a.word.raw), ["glonumul", "glelazem"]);
   });
 
   it("takes a check-back as a turn with no body", () => {

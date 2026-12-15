@@ -82,7 +82,7 @@ export function wordKey(word: LexWord, closes?: number[]): string {
       if (pos === "th" && family.kind === "content") return "slot:th";
       if (pos === "h") return "unit:h";
       if (pos === "w") return "slot:w";
-      if (pos === "g") return word.gl ? "slot:gl" : "slot:adj";
+      if (pos === "g") return "slot:adj";
       return "lexReading:ordinary";
     // fallback: every other reading keys by its name; a key with no row is the caller's noRow (classOf)
     default:

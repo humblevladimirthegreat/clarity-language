@@ -3,7 +3,7 @@
  * order of clause.md, the statement act left out, and a first-mention noun's new-member frame written by its noun.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import type { MeaningDetail, MeaningReading, MeaningTerm } from "./meaning.js";
+import { isNounFirstMention, type MeaningDetail, type MeaningReading, type MeaningTerm } from "./meaning.js";
 import { adverb, landmarkOf, plainWord, predicateTerm, restrictorOnHook, roleTerm, toneMark, verbTerm } from "./terms.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
 import { placeDetails, type DetailWriters } from "./details.js";
@@ -32,11 +32,13 @@ const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 /**
  * Each role's frame rank: how many new-member frames cover it. The earlier word covers the later
  * (clause.md#which-covers-which), so the roles are written in rank order where they carry frames; an unordered pair
- * keeps its text order.
+ * keeps its text order. Two first mentions by their nouns say the same in either order (`isNounFirstMention`), so an
+ * entry between them ranks neither, and they keep the default order.
  */
 function ranks(view: MeaningReading, framed: Map<number, Role>): Map<Role, number> {
   const over = new Map<number, Set<number>>();
   const cover = (a: number, b: number): void => {
+    if (isNounFirstMention(view.frames[a]!) && isNounFirstMention(view.frames[b]!)) return;
     if (framed.has(a) && framed.has(b)) (over.get(b) ?? over.set(b, new Set()).get(b)!).add(a);
   };
   for (const pair of view.order) cover(pair.over, pair.under);
@@ -276,8 +278,14 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
     const standIn = standIns.phrase(term, r);
     // A range on the noun's count follows its phrase (terms-range.ts: `[z-dog | g-three] | through | g-five`).
     const ranges = standIn === undefined ? attempt(term.kind, () => liftRanges(term, writers), [PLACEHOLDER]) : [];
-    // A lone subject before its `/ɡ/` predicate (longer-chains.md#complex-chaining: `glorel blazozon zagayul gorel blebayol`).
-    const termStyle = r === "z" && !claim.verb && claim.predicate.length && Object.keys(claim.roles).length === 1 ? { ...style, beforeG: true } : style;
+    // A lone subject with no verb: a `/ɡ/` word after it is the predicate (predication.md#property-is-adj). Before one, a
+    // hosting relation word goes before the noun as `gl-` (longer-chains.md#complex-chaining: `glorel blazozon zagayul gorel
+    // blebayol`); when the subject is the whole body, its plain adjectives do (left-bound-adjectives.md#left-bound-adjectives:
+    // `glonumul zodozel`). A list's join comes after each of its nouns, so its adjectives stay after them (joins.md#right-close:
+    // `zodozel gerulol zogozel zal`).
+    const lone = r === "z" && !claim.verb && Object.keys(claim.roles).length === 1;
+    const whole = lone && term.kind !== "list" && !claim.predicate.length && !claim.details.length;
+    const termStyle = lone && claim.predicate.length ? { ...style, beforeG: true } : whole ? { ...style, adjsBefore: true } : style;
     return [...withAttached(r, carrying(term, standIn ?? roleTerm(term, r, endings.get(r), tables, termStyle))), ...ranges];
   };
   const groups = placed.filter((_, i) => roles[i] !== "b").map(piece);

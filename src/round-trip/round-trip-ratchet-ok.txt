@@ -912,6 +912,7 @@ learn.md cf202b9065 ;zalazun thugem howar vozuyel thodethar.
 left-bound-adjectives.md 13eeb876b0 glonumul zodozel gelazem vowurol.
 left-bound-adjectives.md 2cf9592620 glonumul zodozel
 left-bound-adjectives.md 5e0d7fb638 zodozel glonumul dogozel vayebel.
+left-bound-adjectives.md 63d5501fe3 glonumul glelazem zodozel vowurol.
 left-bound-adjectives.md b6383102ad glonumul yodozel.
 left-bound-adjectives.md cbce645f61 glonumul zodozel vowurol.
 linking-clauses.md 6b7116e37c hezem blarl

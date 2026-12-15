@@ -63,18 +63,17 @@ Both words here are the body, so a `/y/` word for this turn goes in front of `zo
 ### Call someone (`/y/` + name) {#vocative}
 <!-- Agent summary: call = `/y/` + a name in `-n`; the whole turn, or before a clause. A `/y/` word in `-n` is always a call: `yalazun.` = Alazun! Same name under `/z/` = subject, no call: `zalazun vowurol.` = Alazun walks. Greeting = the speaker's own name as a citation, no role letter (`SELFn.`). A `/ɡ/` word right after the call describes the person called: full name `yalon golowon.`, `yalazun guzemel.` = sleepy Alazun! Call by kind (Waiter!, Doctor!): the kind as a title, still `-n`: `yagayun`. A call only says who is addressed, never changes the claim → before or after a stance word, same meaning. *you*: `zawan` = the one called, until the next call or a goodbye (`yalazun. zawan vowurol.`); turn with no call → whoever was last called; no call at all and two people talking → the other one. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #vocative | rows 5808625136d6 | prose d93c52b66139 | first stamp by agent 2026-12-12
+stamp: #vocative | rows 3f63ffbc52f2 | prose d93c52b66139 | confirmed by agent 2026-12-15, prose unchanged
 rows: 1 (src/grammar/clause/modifiers.ts)
 row sentence.turnWord.glAdj | placement | allowed
-  template: [sentence] adjective:g call:y
+  template: [sentence] adjectives:g+ call:y
   at: turn
   reads: frame:call | key edge:vocative
-  prefer: slot beforeHost
   also cites: left-bound-adjectives.md#left-bound-adjectives
   accept: glonumul yodozel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #vocative | rows 1381af824b5e | prose d93c52b66139 | first stamp by agent 2026-12-12
+stamp: #vocative | rows 1381af824b5e | prose d93c52b66139 | confirmed by agent 2026-12-15, prose unchanged
 rows: 6 (src/grammar/speech/turns.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 form awan = you (the listener) | set closed.pronoun
@@ -117,7 +116,7 @@ row link.listener | predicate | allowed
   accept: yalazun. zawan vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #vocative | rows 994076e25566 | prose d93c52b66139 | first stamp by agent 2026-12-12
+stamp: #vocative | rows 994076e25566 | prose d93c52b66139 | confirmed by agent 2026-12-15, prose unchanged
 rows: 1 (src/grammar/speech/frames.ts)
 family call | seat edge | order commutes | forms edge:vocative/clause
   in a short reply: dropped

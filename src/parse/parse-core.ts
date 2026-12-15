@@ -71,11 +71,11 @@ function parseIn(text: string, tables: ClassifyTables, options: ParseOptions): P
     utterances = result.utterances;
   }
 
-  let result = resolve({ utterances }, tables, toned.tones, options.speakers, options.aside);
+  let result = resolve({ utterances }, tables, toned.tones, options.speakers, options.aside, options.cite);
   enforceResult(result, tables, options.cite);
   if (constructions) {
     addResolveConstructions(result.resolve, constructions);
-    addReadingConstructions(result, constructions);
+    addReadingConstructions(result, constructions, options.cite);
     result = { ...result, constructions: [...constructions].sort() };
   }
   if (!options.checkAmbiguity) return result;
