@@ -1,6 +1,6 @@
 # Idea rulings: settle the agent-written language ideas on their rows
 
-**Status:** READY, 2026-12-15. Written at the user's request of 2026-12-15 from the thirteen language ideas under `docs/backlog/ideas/agent-created/`, each now a story of this epic and deleted as an idea. User decisions, 2026-12-15: the epic is audited; one story per idea, with `knowing-frames-rulings.md` split by grammar page; each ruling lands on its grammar row with the page and the engine changed to match; each story adopts its idea's recommendation where one is given; only the `oem` range reading (`rulings-newcomer-leftovers`), where the restrictive-relative lesson moves (`rulings-restrictive-relative`), and what the audited-runs blocking list keeps are left to the user, as open decisions on those stories.
+**Status:** READY, 2026-12-15. Written at the user's request of 2026-12-15 from the thirteen language ideas under `docs/backlog/ideas/agent-created/`, each now held by a story of this epic and deleted as an idea. User decisions, 2026-12-15: the epic is audited; one story per idea, with `knowing-frames-rulings.md` split by grammar page; each ruling lands on its grammar row with the page and the engine changed to match; each story adopts its idea's recommendation where one is given; only the `oem` range reading, where the restrictive-relative lesson moves, and what the audited-runs blocking list keeps are left to the user, as open decisions on `rulings-user-decisions`. *User decision*, 2026-12-15: the 22 stories first written are consolidated into five, grouped where they share files.
 **Related:** [settling a difference](../../meta/grammar-tables.md#settling), [changing a family with rows](../../meta/grammar-tables.md#changing), [audited epics](../../meta/procedures/conducting.md#audited-runs), [`src/grammar/agent-rulings.tsv`](../../../src/grammar/agent-rulings.tsv), [unassigned-reserved.md](../../meta/unassigned-reserved.md), [design-decisions.md](../../meta/design-decisions.md), [solver.md](../../meta/solver.md#adding-a-row), [realizer.md](../../meta/realizer.md), [rewriting examples](../../meta/procedures/read-ageben.md#rewrite-examples).
 **Design authority:** the forms and readings each story names under its items, and only those: what the parser accepts or rejects, what the reader and the solver read, the realizer's canonical choices, and the twelve *walk* hook compounds' spellings. No other form or reading changes.
 **Decisions:** audited
@@ -41,7 +41,7 @@ Each story's items are settled by the ruling rules of [audited epics](../../meta
 ### What stays the user's
 <a id="blocking"></a>
 
-The audited-runs blocking list holds in every story: weaker checks (changing or deleting a row's witness so it passes, loosening a test, an allowlist entry), scope, spending, public surface, process, maintainability (a dependency, or a format change that removes or changes what other code reads), language identity (phonology, orthography, singability, or what a feature of [purpose.md](../../grammar/purpose.md) does, or a test of [feature-criteria.md](../../meta/feature-criteria.md)), and overriding the user (against a `design-decisions.md` entry or a design goal). None of the items as written meets one; an owner who finds one does parks the story with it as an open decision. The two items left to the user now are open decisions on their stories, `rulings-newcomer-leftovers` (the `oem` range reading) and `rulings-restrictive-relative` (where the lesson moves), which keeps each of those stories from being ready until the user settles it, and holds no other story back.
+The audited-runs blocking list holds in every story: weaker checks (changing or deleting a row's witness so it passes, loosening a test, an allowlist entry), scope, spending, public surface, process, maintainability (a dependency, or a format change that removes or changes what other code reads), language identity (phonology, orthography, singability, or what a feature of [purpose.md](../../grammar/purpose.md) does, or a test of [feature-criteria.md](../../meta/feature-criteria.md)), and overriding the user (against a `design-decisions.md` entry or a design goal). None of the items as written meets one; an owner who finds one does parks the story with it as an open decision. The two items left to the user now are the open decisions of one story, `rulings-user-decisions` (the `oem` range reading, and where the restrictive-relative lesson moves), which keeps that story from being ready until the user settles both, and holds no other story back.
 
 ### Checks for every story
 <a id="checks"></a>
@@ -57,34 +57,17 @@ Every story's Definition of Done ends with these, besides its own items:
 ### The stories
 <a id="stories"></a>
 
-| Story | From the idea | Pages |
-|-------|---------------|-------|
-| `rulings-knowing` | `knowing-frames-rulings.md` items 1 to 3 | knowing.md, evidentiality.md (anchor) |
-| `rulings-dated-channel` | items 8 to 10 | dated-channel.md |
-| `rulings-evidentiality` | items 4 and 5 | evidentiality.md |
-| `rulings-holder` | items 6 and 7 | holder.md |
-| `rulings-notional` | item 25 | notional.md |
-| `rulings-residue-former` | items 11 to 13 | residue-and-former.md |
-| `rulings-mirative` | items 20 to 24 | mirative.md |
-| `rulings-contrary-to` | items 14 to 19 | contrary-to.md |
-| `rulings-already-still-yet` | items 26 and 27 | already-still-yet.md |
-| `rulings-permission-consent` | items 28 and 29 | permission-consent.md |
-| `rulings-ability-quality` | `ability-quality-solver-row.md` | can-and-cant.md |
-| `rulings-clause-lists` | `clause-list-gaps.md` | joins.md, scope-islands.md, set-joins.md |
-| `rulings-time-landmarks` | `time-landmarks-and-as-of-hosting.md` | hooks.md, hooked-joins.md, as-of.md |
-| `rulings-between-pair` | `between-pair-a-rule.md` | hooks.md, in-clause-hooks.md, same-role-words.md, hooked-joins.md |
-| `rulings-linker-start` | `linker-no-sentence-before.md` | sentence-linkers.md, word-reach.md |
-| `rulings-bl-span` | `bl-span-body.md` | clause.md, spans.md, predication.md |
-| `rulings-realizer-places` | `realizer-reads-rows-rulings.md` | locative-relations.md, spans.md, questions.md, topic.md |
-| `rulings-walk-hooks` | `walk-hook-compounds-and-english-labels.md` | hook-compounds.md, english.md, joins-hooks.md |
-| `rulings-restrictive-relative` | `dependents-restrictive-relative.md` | dependents.md, pronouns.md |
-| `rulings-newcomer-leftovers` | `newcomer-rewrite-leftovers.md` | ranges.md, open-ranges.md, and the side findings' pages |
-| `rulings-round-trip-residue` | `reading-realizer.md` | the pages its failures cite |
-| `rulings-checkpoint-order` | `checkpoint-path-order.md` | stage pages' front matter, drill-generation.md, learning-levels.md |
+Five stories, each grouping ideas whose work shares files, so no two stories read the same pages and engine code twice. Each story's body holds its ideas' content, a section per idea, and names the order its sections are worked in.
 
-The `knowing-frames-rulings.md` items keep their numbers (1 to 29) in their stories. They were gathered from the run-state files of the batch that wrote the knowing and residue rows (`git show 6b298cbf:docs/proposals/run-state/grammar-tables-knowing-frames/FILE`), whose rows follow the engine wherever page and engine differ. Its counts: 29 items, 16 of them solver gaps (the parser accepts a taught sentence and the solver has no row for it, kept as `noRow` pair rows until a ruling builds the row). Repro lines run `node scripts/parse.mjs --check-lexicon` (a form and its gloss or error) or `node scripts/reading.mjs probe` (a verdict line).
+| Story | From the ideas | Pages and code |
+|-------|----------------|----------------|
+| `rulings-knowing-frames` | `knowing-frames-rulings.md` (all 29 items, a section per page), `ability-quality-solver-row.md` | knowing.md, evidentiality.md, holder.md, dated-channel.md, residue-and-former.md, contrary-to.md, mirative.md, notional.md, already-still-yet.md, permission-consent.md, can-and-cant.md; the stance rows, `scope-profiles.ts`, the solver's frame translation |
+| `rulings-hooks-and-joins` | `time-landmarks-and-as-of-hosting.md`, `between-pair-a-rule.md`, `bl-span-body.md`, `clause-list-gaps.md`, `linker-no-sentence-before.md` | hooks.md, in-clause-hooks.md, same-role-words.md, hooked-joins.md, as-of.md, clause.md, spans.md, predication.md, joins.md, sentence-linkers.md, word-reach.md; `src/parse/resolve.ts`, `mark-context.ts`, the clause-list solver rows |
+| `rulings-realizer` | `realizer-reads-rows-rulings.md`, `reading-realizer.md` | the pages the round trip's failures cite; `src/realize/`, `src/round-trip/`, `equal.ts`, the rows' `prefer` |
+| `rulings-pages-and-data` | `newcomer-rewrite-leftovers.md` (its side findings), `walk-hook-compounds-and-english-labels.md`, `checkpoint-path-order.md` | the side findings' pages, hook-compounds.md, english.md, `data/lexicon-compounds.csv`, stage pages' front matter, drill-generation.md, learning-levels.md |
+| `rulings-user-decisions` | `newcomer-rewrite-leftovers.md` (its `oem` question), `dependents-restrictive-relative.md` | ranges.md, open-ranges.md, dependents.md, pronouns.md |
 
-Stories that share an engine rule run in order (`after`): the offset rule of `rulings-dated-channel` before the forecast of `rulings-evidentiality`, the holder seam of `rulings-holder` before `rulings-notional`, MIRATIVE's solver row in `rulings-mirative` before the contrary-to pair with it, the time landmarks of `rulings-time-landmarks` before the one landmark store of `rulings-between-pair`, and the canonical places of `rulings-realizer-places` before `rulings-round-trip-residue`.
+The `knowing-frames-rulings.md` items keep their numbers (1 to 29) in `rulings-knowing-frames`. They were gathered from the run-state files of the batch that wrote the knowing and residue rows (`git show 6b298cbf:docs/proposals/run-state/grammar-tables-knowing-frames/FILE`), whose rows follow the engine wherever page and engine differ. Its counts: 29 items, 16 of them solver gaps (the parser accepts a taught sentence and the solver has no row for it, kept as `noRow` pair rows until a ruling builds the row). Repro lines run `node scripts/parse.mjs --check-lexicon` (a form and its gloss or error) or `node scripts/reading.mjs probe` (a verdict line).
 
 ## Open decisions
 
