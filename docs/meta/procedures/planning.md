@@ -127,6 +127,27 @@ Heavy builds (a full verify, a build, a full `npm test`, an `engine-diff` run th
 
 A runner with `parallel` above `1` ([the settings](queues.md#the-settings)) gives each story the whole cap, so the machine may run that many phases' scoped checks at once. Lowering `MAX_WORKERS` is the lever when memory is short, and `HEAVY_SLOTS` caps the full verifies.
 
+## Choosing effort
+<a id="choosing-effort"></a>
+<!-- when: task=write-story, size-story -->
+
+A story's **`effort`** ([the field](backlog.md#frontmatter-fields)) is how hard its phase owners think at each turn; `size` is how many contexts its work needs. **Effort follows the hardest judgment the story asks for, not how much work it is.** A large mechanical story stays at a lower effort and takes more phases; a small story that turns on one subtle call runs higher. Raising effort never fixes a phase that stops at the context threshold: that is a matter of `size` or a split.
+
+Read the **Definition of Done** and take the first row that fits its hardest item:
+
+| Effort | The hardest item | Such as |
+|--------|------------------|---------|
+| `max` | A design no row or page settles yet, or a story that already parked or was redone at `xhigh` for reasoning errors (not context). Only on the user's word. | a new subsystem's design |
+| `xhigh` | A mistake would pass every check unseen or cost much to undo, or the owner settles an open decision its class allows. | a grammar row change with its parser, page, `unassigned-reserved.md` and `design-decisions.md` edits; reach and scope rules across families; a solver encoding; runner machinery on the [always-review](standing-epics.md#auditor) list; locks and concurrency |
+| `high` | The design is settled and the owner chooses only how to build it. | a feature with its tests; grammar prose teaching a settled row; a Practice top-up |
+| `medium` | Each item names its exact change, a script or a test decides when it holds, and no decision is left to the owner. | a rename or link retarget done by a tool; a data backfill; regenerated tables; a follow-up that tweaks one script under a test |
+
+`low` is never a phase owner's: every owner writes a handoff and weighs what its checks report. It is for the read-only and mechanical subagents a phase owner starts ([model and effort](conducting.md#running-with-subagents)).
+
+- **Choose it when the story is written**, from the Definition of Done, and revisit it whenever an item is added or changed.
+- **One effort for every phase.** When one phase needs more than the rest, split the story there.
+- **Say why above `high`.** A story at `xhigh` or `max` names the item that needs it in one sentence of its body, so refinement can check the choice; `max` also needs the user's word.
+
 ## Where the tokens go
 <a id="where-the-tokens-go"></a>
 <!-- when: task=size-story -->

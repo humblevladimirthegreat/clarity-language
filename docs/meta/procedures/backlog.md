@@ -42,7 +42,7 @@ The script (`scripts/lib/backlog.ts`, which `npm run backlog` and the runner bot
 
 - **The id** is the file name without `.md`. It also names the handoff, `docs/plans/active/<id>.md`, the run branch `run/<id>` and the run worktree, so it is unique across the backlog.
 - **`epic`** is the file name of the epic the story is a part of, which nests the story in that epic. A story in an epic is a part of a ready epic; an idea never gets stories. `null` makes a lone story, which sits at the queue's top level beside the epics ([the top level](#the-top-level)).
-- **`effort`** is the effort its phase owners run at, one of `low`, `medium`, `high`, `xhigh` and `max`; left out, they run at the [`owner`](queues.md#standing-keys) setting's effort, `high` unless set. The runner UI shows it left of `size`, muted when the story sets none.
+- **`effort`** is the effort its phase owners run at, one of `low`, `medium`, `high`, `xhigh` and `max`, chosen by [choosing effort](planning.md#choosing-effort); left out, they run at the [`owner`](queues.md#standing-keys) setting's effort, `high` unless set. The runner UI shows it left of `size`, muted when the story sets none.
 - **`size`** is the forecast in phases, and `null` reads as one. No check reads it ([the window](queues.md#the-window)); refinement compares it with the phases the story ran, a rest phase's again.
 - **`defer_until`** is a date, or `null`. Before that date the story is not ready.
 - **`reload`** is `true` to have the runner reload on its new code after this story merges ([reload](queues.md#reload)); it is left out otherwise.
