@@ -273,8 +273,8 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
   /** Run a line through the interpreter loop with this turn's lines, and write what it did. */
   async function perform(ctx: Ctx, text: string): Promise<Outcome> {
     current = ctx;
-    // One *Sure.* per turn, however many steps the command has (context.ts `speakFixed`).
-    ctx.saidSure = false;
+    // One *Sure.* per actor per turn, however many steps the command has (context.ts `speakFixed`).
+    ctx.saidSure = new Set();
     const before = ctx.lines.length;
     callStarts = [];
     const turn = await run(text, session);

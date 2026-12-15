@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { buildGameData } from "./build.js";
+import { speakFixed, type Ctx } from "./context.js";
 import { createEngine, type Engine } from "./engine.js";
 import { gameLexicon } from "./lexicon.js";
 import { expandGloss } from "./quests.js";
@@ -73,6 +74,15 @@ describe("clause joins", () => {
     const result = await engine.turn(spell("y-command | [v-open | d-box | x-and-then | v-sit | x-and-then | v-sleep]"));
     assert.equal(result.outcome, "ok", JSON.stringify(result.lines));
     assert.equal(said(result).filter((line) => line === "Sure.").length, 1, JSON.stringify(said(result)));
+  });
+
+  it("says *Sure.* once for each actor in a turn", () => {
+    const ctx = { gen: { fixed: () => ({ english: "Sure.", constructions: [], roots: [], mentions: [] }) }, gateData: data.gate, progress: { position: Infinity }, lines: [], saidSure: new Set() } as unknown as Ctx;
+    assert.equal(speakFixed(ctx, "guard", "sure"), true);
+    assert.equal(speakFixed(ctx, "guard", "sure"), false);
+    assert.equal(speakFixed(ctx, "teacher", "sure"), true);
+    assert.equal(speakFixed(ctx, "teacher", "sure"), false);
+    assert.deepEqual(ctx.lines.map((line) => (line.kind === "speech" ? line.speaker : "")), ["guard", "teacher"]);
   });
 
   it("stops at a refused middle step, and the first step stays done", async () => {

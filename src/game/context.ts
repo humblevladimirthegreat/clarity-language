@@ -16,8 +16,8 @@ export type Ctx = {
   gateData: GateData;
   progress: Progress;
   lines: Line[];
-  /** The turn's *Sure.* is said: a command's later steps do not repeat it (reset where `perform` starts a turn). */
-  saidSure?: boolean;
+  /** The actors who have said *Sure.* this turn: one each, so a command's later steps do not repeat it (reset where `perform` starts a turn). */
+  saidSure?: Set<EntityId>;
 };
 
 export function traitsOf(ctx: Ctx, id: EntityId): Traits {
@@ -42,12 +42,12 @@ export function speak(ctx: Ctx, who: EntityId, drafts: Draft[]): boolean {
   return true;
 }
 
-/** A fixed line; a *Sure.* is said once a turn, so a composed command's later steps skip it (and return false). */
+/** A fixed line; an actor says *Sure.* once a turn, so a composed command's later steps skip it (and return false). */
 export function speakFixed(ctx: Ctx, who: EntityId, line: Parameters<Generator["fixed"]>[0]): boolean {
-  if (line === "sure" && ctx.saidSure) return false;
+  if (line === "sure" && ctx.saidSure?.has(who)) return false;
   const spoken = ctx.gen.fixed(line);
   if (!spoken) return false;
-  if (line === "sure") ctx.saidSure = true;
+  if (line === "sure") (ctx.saidSure ??= new Set()).add(who);
   ctx.lines.push({ kind: "speech", speaker: who, spoken, gate: gated(ctx, spoken) });
   return true;
 }
