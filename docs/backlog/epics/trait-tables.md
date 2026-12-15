@@ -98,12 +98,13 @@ Counts are the audits' (2026-12-07); each story recounts with `npx --no-install 
 
 ## Open decisions
 
-### Cites on derived cells {#decision-cites}
+1. **Cites on derived cells**
+   <a id="decision-cites"></a>
 
-**Problem.** Every box and carry cell today cites the page sentence that states it, and `scripts/page-readers.ts` ties each page's sentences to those cells. A derived cell could instead cite the definition of the trait value that gives it (a `word-reach.md` anchor), which drops about 100 hand cites but means a page sentence that states a cell is no longer tied to it: dropping that sentence from its page would pass the page-reader check. That weakens a check, so it is the user's.
+   **Problem.** Every box and carry cell today cites the page sentence that states it, and `scripts/page-readers.ts` ties each page's sentences to those cells. A derived cell could instead cite the definition of the trait value that gives it (a `word-reach.md` anchor), which drops about 100 hand cites but means a page sentence that states a cell is no longer tied to it: dropping that sentence from its page would pass the page-reader check. That weakens a check, so it is the user's.
 
-**Options.** (a) Derive verdict and `via`; keep each cell's specific cite in a cite map beside the overrides, so only the verdict is derived and checked. (b) Cite the value's anchor on derived cells, and make the page check accept value anchors. (c) (a) now, and (b) per cell later where a page states nothing beyond the value's rule.
+   **Options.** (a) Derive verdict and `via`; keep each cell's specific cite in a cite map beside the overrides, so only the verdict is derived and checked. (b) Cite the value's anchor on derived cells, and make the page check accept value anchors. (c) (a) now, and (b) per cell later where a page states nothing beyond the value's rule.
 
-**Recommendation:** (high) (a). The learner reads rules on the family pages, not on the glossary; keeping each cell tied to its page sentence keeps those pages checked against the engine, while the derivation still catches a trait edit that would move a cell. The cost is only the cite map's length, which is no cost to the learner.
+   **Recommendation:** (high) (a). The learner reads rules on the family pages, not on the glossary; keeping each cell tied to its page sentence keeps those pages checked against the engine, while the derivation still catches a trait edit that would move a cell. The cost is only the cite map's length, which is no cost to the learner.
 
-**Decided 2026-12-07 (user):** (a).
+   **User decision (2026-12-07):** (a).

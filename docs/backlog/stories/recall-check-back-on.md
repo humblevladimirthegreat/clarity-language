@@ -18,7 +18,8 @@ Parts 2 and 4 (recall-check-in-runs.md#part-2-who-runs-it-in-a-run, #part-4-turn
 ## Definition of Done
 
 - No pause note on the recall check (added in `b53a2910e`) is left in `planning.md`, `conducting.md`, `english-helper.md` or an agent file.
-- In a run the recall check is the full `--check` (decision 2), and the procedures say so.
+- Decision 2 of `recall-check-in-runs.md#open-decisions` is built as its User decision says.
+- The procedures state the rule decision 2 of `recall-check-in-runs.md#open-decisions` settles.
 
 ## Open decisions
 
@@ -26,4 +27,5 @@ Parts 2 and 4 (recall-check-in-runs.md#part-2-who-runs-it-in-a-run, #part-4-turn
    - (a) The phase owner alone runs the check, at the start when `main` moved the helper's inputs and after the last leaf's merge; a leaf that edits the helper's inputs runs its tests (`analyze.test.ts`) and no recall check. Stated in `conducting.md` (*Quiet verification*), `.claude/agents/phase-owner.md` and `english-helper.md` (*Regression net*); Part 4 becomes a check that no pause note is left.
    - (b) As (a), and a leaf that edits the helper's inputs also runs the check in its worktree.
 
-   **Recommendation:** (a) (medium). It keeps decision 1's choice (one runner of the check per run) with the agent that now plays the conductor's part.
+   **Class:** blocking, Process.
+   **Recommendation (medium):** (a). It keeps the choice of decision 1 of `recall-check-in-runs.md#open-decisions` (one runner of the check per run) with the agent that now plays the conductor's part.

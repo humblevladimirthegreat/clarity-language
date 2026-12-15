@@ -31,4 +31,5 @@ One reach scale (`trait-tables.md#reach-scale`): the scale's const and type besi
    - (a) The phase owner refreshes them with their `--write` before the phase's full `verify`, committed alone.
    - (b) Leave them to the runner's merge.
 
-   **Recommendation:** (a) (high). `conducting.md` already has the owner run a generated block's `--write` once its inputs change, and the runner does not regenerate blocks.
+   **Class:** autonomous, Pages and tools in line.
+   **Recommendation (high):** (a). `conducting.md` already has the owner run a generated block's `--write` once its inputs change, and the runner does not regenerate blocks.

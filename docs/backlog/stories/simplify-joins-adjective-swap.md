@@ -40,4 +40,5 @@ Pages: `beginner/clause.md`, `beginner/left-bound-adjectives.md` (retitled for `
    - (a) *First, before any grammar edit: the `find.mjs` survey the epic names*, in the story; the epic's heading read the same way.
    - (b) Leave the wording; a phase owner reads *unit* as *step*.
 
-   **Recommendation:** (a) (high). It keeps the order the story asks for without a term the runner no longer has.
+   **Class:** autonomous, Writing.
+   **Recommendation (high):** (a). It keeps the order the story asks for without a term the runner no longer has.

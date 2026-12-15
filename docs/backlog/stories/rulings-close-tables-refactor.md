@@ -12,7 +12,7 @@
   "defer_until": null
 }
 ---
-The differences between rows, their texts, types and the engine that the close of the move onto rows logged, settled: each item of `grammar-rulings.md#close-tables-refactor` by the rule it names, worked as `grammar-rulings.md#how` says, with decisions 3, 11 and 12 of `grammar-rulings.md#decisions` built as settled. After `rulings-numbers-special-values`, `rulings-stand-ins` and `rulings-comparatives-relations` (and so `rulings-numbers` and `rulings-speech-dependents`), whose rows items CT7, CF1, CF2 and CF4 and the degree rows share.
+The differences between rows, their texts, types and the engine that the close of the move onto rows logged, settled: each item of `grammar-rulings.md#close-tables-refactor` by the rule it names, worked as `grammar-rulings.md#how` says, with decisions 3, 11 and 12 of `grammar-rulings.md#open-decisions` built as their User decisions say. After `rulings-numbers-special-values`, `rulings-stand-ins` and `rulings-comparatives-relations` (and so `rulings-numbers` and `rulings-speech-dependents`), whose rows items CT7, CF1, CF2 and CF4 and the degree rows share.
 
 **Why `xhigh`:** the number-body fields and the say pair texts change what every row reader and the solver read, and a slip there passes every check but the golden and `engine-diff` unseen.
 
@@ -28,9 +28,10 @@ Save an `engine-diff` record before the first change.
 - CF3 (Text): `retiredDespiteHinge`'s `grounds: false` has a witness, or is gone.
 - CF4 (Text): `asOfOffset`'s slot names the as-of glosses only.
 - CF8 (Text): the say pair texts of `src/grammar/hinge.ts` match the program's variables, the solver reads them, and `src/interpret/fixtures/solve-say.lp` is unchanged.
-- Decision 3 (`grammar-rulings.md#decisions`) is built: `/w/` takes only `w#N`, `wrar` and `wror`, every other number there rejected under `number.reserved.degreeCount`, and the row and the page say so.
-- Decision 11 (`grammar-rulings.md#decisions`) is built: every sides row's error names the span.
-- Decision 12 (`grammar-rulings.md#decisions`) is built: each `NumberBody` field means *has one*, with CF6's comment in `src/grammar/types.ts` true to it.
+- Decision 3 of `grammar-rulings.md#open-decisions` is built as its User decision says.
+- The row and the page state what decision 3 of `grammar-rulings.md#open-decisions` settles.
+- Decision 11 of `grammar-rulings.md#open-decisions` is built as its User decision says.
+- Decision 12 of `grammar-rulings.md#open-decisions` is built as its User decision says.
 - `npm run grammar-rows -- --check` passes for every grammar file the story changed, and `npm run unassigned-rows -- --write` leaves no diff.
 - Each section whose rows changed has its stamp confirmed with `npm run grammar-rows -- --confirm`.
 - `npm run engine-diff -- --diff` against the record saved at the story's start shows only the changes of the items settled.
