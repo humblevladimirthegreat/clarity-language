@@ -35462,5 +35462,423 @@
       "id": "hygiene-eslint-code",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-15T14:01:15.867Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-untangle-interpret",
+      "kind": "phase-started",
+      "session": "2a9321b6-49ef-4f2a-aecc-854a0abfab56"
+    },
+    "seq": 2022,
+    "subject": {
+      "id": "hygiene-untangle-interpret",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:01:17.779Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.66
+      },
+      "finished": "1",
+      "id": "hygiene-untangle-interpret",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 4.66
+      }
+    },
+    "seq": 2023,
+    "subject": {
+      "id": "hygiene-untangle-interpret",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:01:17.901Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-untangle-interpret",
+      "kind": "finishing"
+    },
+    "seq": 2024,
+    "subject": {
+      "id": "hygiene-untangle-interpret",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:01:17.923Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T14:01:17.918Z",
+      "id": "hygiene-untangle-interpret",
+      "kind": "step-begun",
+      "main": "501f909afd13a7a0819b83057ddcf84064d66e70",
+      "step": "retro",
+      "tip": "dbd51fb20e178ec228b09db94a8ef4b008a00d70"
+    },
+    "seq": 2025,
+    "subject": {
+      "id": "hygiene-untangle-interpret",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:03:18.506Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-untangle-interpret",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 0.6
+      }
+    },
+    "seq": 2026,
+    "subject": {
+      "id": "hygiene-untangle-interpret",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:03:18.528Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T14:03:18.522Z",
+      "id": "hygiene-untangle-interpret",
+      "kind": "step-begun",
+      "main": "501f909afd13a7a0819b83057ddcf84064d66e70",
+      "step": "optimize",
+      "tip": "3e81100f0d62cd0f91e3ca15e5b73bb439bfa27d"
+    },
+    "seq": 2027,
+    "subject": {
+      "id": "hygiene-untangle-interpret",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:04:08.434Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-untangle-interpret",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 2028,
+    "subject": {
+      "id": "hygiene-untangle-interpret",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:04:08.502Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T14:04:08.479Z",
+      "id": "hygiene-untangle-interpret",
+      "kind": "step-begun",
+      "main": "501f909afd13a7a0819b83057ddcf84064d66e70",
+      "step": "rebase",
+      "tip": "3036a064d8d3d05cf7946433dce5fadd8d7d22b4"
+    },
+    "seq": 2029,
+    "subject": {
+      "id": "hygiene-untangle-interpret",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:04:08.779Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T14:04:08.770Z",
+      "id": "hygiene-untangle-interpret",
+      "kind": "step-begun",
+      "main": "501f909afd13a7a0819b83057ddcf84064d66e70",
+      "step": "rebase",
+      "tip": "b330d3cdf750d57db0c825d0fd5b75453d847543"
+    },
+    "seq": 2030,
+    "subject": {
+      "id": "hygiene-untangle-interpret",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:04:11.214Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T14:04:11.206Z",
+      "id": "hygiene-untangle-interpret",
+      "kind": "step-begun",
+      "main": "501f909afd13a7a0819b83057ddcf84064d66e70",
+      "step": "verify",
+      "tip": "0c295463029d2cb198a967a0094d9f4392deaa64"
+    },
+    "seq": 2031,
+    "subject": {
+      "id": "hygiene-untangle-interpret",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:04:26.492Z",
+    "by": "session",
+    "command": {
+      "forced": {
+        "by": [
+          "hygiene-untangle-interpret"
+        ],
+        "why": "I know there's another story in the epic underway"
+      },
+      "id": "hygiene-scoped-check-load",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-22T03:00:00.000Z",
+        "used": 3
+      },
+      "session": "fc30599b-9f40-46a1-b34f-e1b204b30530",
+      "worktree": ".claude/worktrees/hygiene-scoped-check-load"
+    },
+    "seq": 2032,
+    "subject": {
+      "id": "hygiene-scoped-check-load",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:05:20.911Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-load-order",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 3.3191755999999994
+      }
+    },
+    "seq": 2033,
+    "subject": {
+      "id": "lean-tests-load-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:05:21.000Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-load-order",
+      "kind": "finishing"
+    },
+    "seq": 2034,
+    "subject": {
+      "id": "lean-tests-load-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:05:21.053Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T14:05:21.027Z",
+      "id": "lean-tests-load-order",
+      "kind": "step-begun",
+      "main": "501f909afd13a7a0819b83057ddcf84064d66e70",
+      "step": "rebase",
+      "tip": "234df909f1eba60782094502bf1256a4ac840c72"
+    },
+    "seq": 2035,
+    "subject": {
+      "id": "lean-tests-load-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:05:21.088Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T14:05:21.077Z",
+      "id": "lean-tests-load-order",
+      "kind": "session-landing-begun",
+      "main": "501f909afd13a7a0819b83057ddcf84064d66e70",
+      "step": "merged",
+      "tip": "234df909f1eba60782094502bf1256a4ac840c72"
+    },
+    "seq": 2036,
+    "subject": {
+      "id": "lean-tests-load-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:05:21.142Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T14:05:21.124Z",
+      "id": "lean-tests-load-order",
+      "kind": "step-begun",
+      "main": "501f909afd13a7a0819b83057ddcf84064d66e70",
+      "step": "rebase",
+      "tip": "234df909f1eba60782094502bf1256a4ac840c72"
+    },
+    "seq": 2037,
+    "subject": {
+      "id": "lean-tests-load-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:07:05.524Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-untangle-interpret",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 2038,
+    "subject": {
+      "id": "hygiene-untangle-interpret",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:07:05.587Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T14:07:05.569Z",
+      "id": "hygiene-untangle-interpret",
+      "kind": "step-begun",
+      "main": "501f909afd13a7a0819b83057ddcf84064d66e70",
+      "step": "merge",
+      "tip": "0c295463029d2cb198a967a0094d9f4392deaa64"
+    },
+    "seq": 2039,
+    "subject": {
+      "id": "hygiene-untangle-interpret",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:07:05.819Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T14:07:05.810Z",
+      "id": "hygiene-untangle-interpret",
+      "kind": "step-begun",
+      "main": "8d49ee97549ce8460c516ed6f00789a601fb5783",
+      "step": "fold",
+      "tip": "0c295463029d2cb198a967a0094d9f4392deaa64"
+    },
+    "seq": 2040,
+    "subject": {
+      "id": "hygiene-untangle-interpret",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:07:06.338Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T14:07:06.329Z",
+      "id": "hygiene-untangle-interpret",
+      "kind": "step-begun",
+      "main": "8d49ee97549ce8460c516ed6f00789a601fb5783",
+      "step": "cleanup",
+      "tip": "0c295463029d2cb198a967a0094d9f4392deaa64"
+    },
+    "seq": 2041,
+    "subject": {
+      "id": "hygiene-untangle-interpret",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:07:06.734Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-untangle-interpret",
+      "kind": "done"
+    },
+    "seq": 2042,
+    "subject": {
+      "id": "hygiene-untangle-interpret",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:07:08.340Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T14:07:08.329Z",
+      "id": "lean-tests-load-order",
+      "kind": "step-begun",
+      "main": "8d49ee97549ce8460c516ed6f00789a601fb5783",
+      "step": "rebase",
+      "tip": "9b26052fdb0de9760e8b08a9c4d82b912d45ca86"
+    },
+    "seq": 2043,
+    "subject": {
+      "id": "lean-tests-load-order",
+      "kind": "story"
+    }
   }
 ]

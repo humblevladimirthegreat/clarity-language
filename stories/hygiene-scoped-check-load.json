@@ -1,12 +1,39 @@
 {
   "created": "2026-12-15T14:00:52.159Z",
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "fc30599b-9f40-46a1-b34f-e1b204b30530"
+    ],
+    "status": "running",
+    "takenUp": "2026-12-15T14:04:26.492Z"
   },
   "priority": {
     "at": "2026-12-15T14:00:52.159Z",
     "by": "agent",
     "value": 5.5
+  },
+  "sessionBuild": {
+    "claimed": "2026-12-15T14:04:26.492Z",
+    "forced": {
+      "by": [
+        "hygiene-untangle-interpret"
+      ],
+      "why": "I know there's another story in the epic underway"
+    },
+    "reading": {
+      "resets_at": "2026-12-22T03:00:00.000Z",
+      "used": 3
+    },
+    "sessions": [
+      "fc30599b-9f40-46a1-b34f-e1b204b30530"
+    ],
+    "worktree": ".claude/worktrees/hygiene-scoped-check-load"
   },
   "skipRetro": false,
   "staged": {}
