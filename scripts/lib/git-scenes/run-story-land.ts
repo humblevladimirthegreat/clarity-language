@@ -32,6 +32,7 @@ import { landByHand, landStory, removeRunState, type WatchDeps } from "../run-st
 import { landingLive, landingLockPath, writeWatcherPid } from "../run-story-record.ts";
 import { type Known, lone, PHASES, put, RETRO, watchFakes, type WatchWorld } from "../run-story-watch-fakes.ts";
 import { watchStory } from "../run-story-watch.ts";
+import { pushTips, type Tip } from "./run-story-watch.ts";
 
 /** Story `w`'s run-state folder. */
 export const RUN_STATE_DIR = "docs/plans/run-state/w";
@@ -44,8 +45,6 @@ const SIDE: Vary = { pattern: /run-story-land-side-[A-Za-z0-9]{6}/g, as: "run-st
 /** `tmp` holds the landing lock, which holds the time it was taken. */
 const TMP: Ignore = { path: "tmp", why: "the landing lock under tmp holds the time it was taken" };
 
-const RECORD_FILE = `${RUN_STATE_DIR}/record.json`;
-const LOG_FILE = `${RUN_STATE_DIR}/cloud.log`;
 /** The run worktree of `w`, under the main checkout, as `worktreePath` names it. */
 const WT = ".claude/worktrees/w";
 /** The run worktree: git adds it and commits in it only when recording. */
@@ -73,9 +72,6 @@ export const BEGUN_AT = "2026-12-07T11:30:00.000Z";
 /** A pid no process has. */
 export const DEAD_PID = 2 ** 22 + 1;
 
-/** One tip a session pushed: its record file's text (null for none) and its log's (none when left out). */
-type Tip = { record: string | null; log?: string };
-
 /**
  * A landing scene: `w`'s story committed on `main` and pushed, and each of `tips` committed on a branch of its own off
  * `main` and pushed to `origin`'s `refs/tips/<name>`. `origin` has no `run/w` until the run moves it.
@@ -90,14 +86,7 @@ function landing<T>(tips: Record<string, Tip>, run: (c: SceneContext) => Promise
       s.git("add", "--all");
       s.git("commit", "-q", "-m", "story w");
       s.git("push", "-q", "origin", "main");
-      for (const [name, t] of Object.entries(tips)) {
-        s.git("checkout", "-q", "-b", `tip-${name}`, "main");
-        s.write({ ...(t.record === null ? {} : { [RECORD_FILE]: t.record }), ...(t.log === undefined ? {} : { [LOG_FILE]: t.log }) });
-        s.git("add", "--all");
-        s.git("commit", "-q", "--allow-empty", "-m", `tip ${name}`);
-        s.git("push", "-q", "origin", `HEAD:refs/tips/${name}`);
-        s.git("checkout", "-q", "main");
-      }
+      pushTips(s, tips);
       more(s);
     },
     run,

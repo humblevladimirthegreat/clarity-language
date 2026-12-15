@@ -83,6 +83,23 @@ export function caught<T>(f: () => T): T | string {
   }
 }
 
+/** `run`'s git, each call's arguments kept in `calls`. */
+export function logged(run: GitRun): { git: GitRun; calls: string[] } {
+  const calls: string[] = [];
+  return { calls, git: (cwd, ...args) => (calls.push(args.join(" ")), run(cwd, ...args)) };
+}
+
+/** The message `f` throws. */
+export function thrown(f: () => unknown): string {
+  try {
+    f();
+  } catch (e) {
+    if (!(e instanceof Error)) throw e;
+    return e.message;
+  }
+  throw new Error("expected a throw");
+}
+
 /** The scenes of `module`, the base name of its scene file in `scripts/lib/git-scenes/`. */
 export function defineScenes<S extends Record<string, Scene<any>>>(module: string, scenes: S): SceneSet<S> {
   return { module, scenes };
