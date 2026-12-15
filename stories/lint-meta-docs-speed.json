@@ -1,12 +1,66 @@
 {
   "created": "2026-12-14T19:00:52.849Z",
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phases": [
+      "1"
+    ],
+    "sessions": [
+      "4bc1ec97-ffa1-4151-baf7-b437af88d76a"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 2
+        },
+        "id": "session-1",
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 1.4706009999999998
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "id": "session-2",
+        "step": "rebase",
+        "usd": 0
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-15T13:28:49.529Z"
   },
   "priority": {
     "at": "2026-12-14T18:56:55.545Z",
     "by": "agent",
     "value": 2
+  },
+  "sessionBuild": {
+    "claimed": "2026-12-15T13:28:49.529Z",
+    "landingBegun": {
+      "at": "2026-12-15T13:37:25.830Z",
+      "main": "38b96d739913432f0141f6ad92f78e0e4aab92ea",
+      "step": "merged",
+      "tip": "bbae6c88d57cfa237190934e924514ef19679c60"
+    },
+    "reading": {
+      "resets_at": "2026-12-22T03:00:00.000Z",
+      "used": 3
+    },
+    "sessions": [
+      "4bc1ec97-ffa1-4151-baf7-b437af88d76a"
+    ],
+    "worktree": ".claude/worktrees/lint-meta-docs-speed"
   },
   "skipRetro": false,
   "staged": {}
