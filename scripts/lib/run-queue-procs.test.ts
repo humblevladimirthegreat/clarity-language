@@ -30,11 +30,12 @@ describe("run-queue procs: git's readers", () => {
 });
 
 describe("run-queue procs: run worktrees", () => {
-  it("makes a run worktree on its branch with node_modules linked, once, and hands back git's failure from a ref git lacks", () => {
-    const { path, added, branch, linked, again, refused } = replay(SCENES, "worktree").result;
+  it("makes a run worktree on its branch with node_modules linked and tmp/scratch made, once, and hands back git's failure from a ref git lacks", () => {
+    const { path, added, branch, linked, scratch, again, refused } = replay(SCENES, "worktree").result;
     assert.ok(added.ok, added.out);
     assert.equal(branch, "run/a");
     assert.ok(linked, "makeWorktree links node_modules");
+    assert.ok(scratch, "makeWorktree makes tmp/scratch");
     assert.deepEqual(again, { ok: true, out: `exists: ${path}` });
     assert.deepEqual(refused, { ok: false, out: "fatal: invalid reference: origin/run/z", reason: "no-such-ref" });
   });

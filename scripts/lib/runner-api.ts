@@ -92,7 +92,8 @@ export const sessionBuildViewSchema = z.object({
 export type SessionBuildView = z.infer<typeof sessionBuildViewSchema>;
 
 /**
- * A story in one of the runner's slots (or held off one, or idle): `done` is how many of its Done items its handoff
+ * A story in one of the runner's slots (or held off one, or idle): `status` is its story file's status, null when no
+ * story file names the id; `done` is how many of its Done items its handoff
  * lists as holding, of how many, null with no handoff; `park` is the park it waits on, its own or its epic's (`on`),
  * null with none; `reload`, `global` and `skipRetro` its front matter's marks, `areas` its own or its epic's; `since` when it entered its current
  * stage, an ISO time, null when nothing records it.

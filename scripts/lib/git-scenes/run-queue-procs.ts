@@ -170,7 +170,8 @@ export const SCENES = defineScenes("run-queue-procs", {
       const linked = lstatSync(join(path, "node_modules")).isSymbolicLink();
       const again = makeWorktree("a", root, undefined, undefined, run);
       const refused = makeWorktree("z", root, "run/z", "origin/run/z", git);
-      return { path, clean, noOrigin, added, branch, linked, again, refused };
+      const scratch = existsSync(join(path, "tmp", "scratch"));
+      return { path, clean, noOrigin, added, branch, linked, scratch, again, refused };
     },
   },
   /** A reader in a folder that is no repo. */

@@ -2,18 +2,8 @@
 import { rmSync } from "node:fs";
 import { join } from "node:path";
 
-import { defineScenes } from "../git-scene.ts";
+import { caught, defineScenes } from "../git-scene.ts";
 import { loadMetaPages, metaPageFiles } from "../meta-docs-pages.ts";
-
-/** The run's thrown error's message, or its value; a throw that is no `Error` is thrown again. */
-function caught<T>(f: () => T): T | string {
-  try {
-    return f();
-  } catch (error) {
-    if (!(error instanceof Error)) throw error;
-    return error.message;
-  }
-}
 
 export const SCENES = defineScenes("meta-docs-pages", {
   /**

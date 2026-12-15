@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "c7177f0bd3ce6640",
+  "sceneHash": "e840f7d605b5f8c1",
   "scenes": {
     "pushRefused": {
       "tree": {
@@ -8,7 +8,8 @@
         "files": {
           ".gitignore": "wt/\ntmp/\n",
           "docs/backlog/epics/alpha-epic.md": "# Epic\n\n**Status:** READY\n\n## Open decisions\n\nnone\n",
-          "docs/backlog/stories/alpha.md": "---\n{\n  \"epic\": \"alpha-epic.md\",\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": null,\n  \"defer_until\": null\n}\n---\nThe part alpha covers.\n\n## Definition of Done\n\n- The part is done.\n"
+          "docs/backlog/stories/alpha.md": "---\n{\n  \"epic\": \"alpha-epic.md\",\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": null,\n  \"defer_until\": null\n}\n---\nThe part alpha covers.\n\n## Definition of Done\n\n- The part is done.\n",
+          "scripts/lib/backlog-store-version.json": "{ \"version\": 9 }\n"
         }
       },
       "calls": [
@@ -19,10 +20,9 @@
             "show",
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
-          "ok": false,
-          "out": "fatal: path 'scripts/lib/backlog-store-version.json' does not exist in 'HEAD'",
-          "reason": "other",
-          "tree": "42bad2c502e16109"
+          "ok": true,
+          "out": "{ \"version\": 9 }",
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -31,10 +31,9 @@
             "show",
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
-          "ok": false,
-          "out": "fatal: path 'scripts/lib/backlog-store-version.json' does not exist in 'HEAD'",
-          "reason": "other",
-          "tree": "42bad2c502e16109"
+          "ok": true,
+          "out": "{ \"version\": 9 }",
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -49,8 +48,8 @@
             "main"
           ],
           "ok": true,
-          "out": "HEAD is now at 70868c0 story alpha",
-          "tree": "42bad2c502e16109"
+          "out": "HEAD is now at 6255c5b story alpha",
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -62,7 +61,7 @@
           ],
           "ok": true,
           "out": "Already up to date.",
-          "tree": "42bad2c502e16109"
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -74,7 +73,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "42bad2c502e16109"
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -90,7 +89,7 @@
           ],
           "ok": true,
           "out": "docs/plans/run-state/alpha/cloud.log\u0000",
-          "tree": "42bad2c502e16109"
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -103,8 +102,8 @@
             "docs/plans/run-state/alpha/cloud.log"
           ],
           "ok": true,
-          "out": "[run/alpha 2e2fa28] alpha: the run's record\n 1 file changed, 1 insertion(+)\n create mode 100644 docs/plans/run-state/alpha/cloud.log",
-          "tree": "42bad2c502e16109"
+          "out": "[run/alpha 0366394] alpha: the run's record\n 1 file changed, 1 insertion(+)\n create mode 100644 docs/plans/run-state/alpha/cloud.log",
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -117,7 +116,7 @@
           "ok": false,
           "out": "remote: origin is read-only        \nTo <origin>\n ! [remote rejected] run/alpha -> run/alpha (pre-receive hook declined)\nerror: failed to push some refs to '<origin>'",
           "reason": "other",
-          "tree": "42bad2c502e16109"
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -130,7 +129,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "42bad2c502e16109"
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -145,7 +144,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "42bad2c502e16109"
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "gitRaw",
@@ -157,7 +156,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "42bad2c502e16109"
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -167,8 +166,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "0a7c3a156d3010776ed946e981baec0399de3603",
-          "tree": "42bad2c502e16109"
+          "out": "9d42f8f4894648aa06f13310579d2b582d4375f0",
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -180,7 +179,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "42bad2c502e16109"
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -196,7 +195,7 @@
           ],
           "ok": true,
           "out": "docs/plans/run-state/alpha/cloud.log\u0000",
-          "tree": "42bad2c502e16109"
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -209,8 +208,8 @@
             "docs/plans/run-state/alpha/cloud.log"
           ],
           "ok": true,
-          "out": "[run/alpha d9e4942] alpha: the run's record\n 1 file changed, 10 insertions(+)",
-          "tree": "42bad2c502e16109"
+          "out": "[run/alpha 24c3ed4] alpha: the run's record\n 1 file changed, 10 insertions(+)",
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -223,7 +222,7 @@
           "ok": false,
           "out": "remote: origin is read-only        \nTo <origin>\n ! [remote rejected] run/alpha -> run/alpha (pre-receive hook declined)\nerror: failed to push some refs to '<origin>'",
           "reason": "other",
-          "tree": "42bad2c502e16109"
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -235,7 +234,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "42bad2c502e16109"
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -250,7 +249,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "42bad2c502e16109"
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -265,7 +264,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "42bad2c502e16109"
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "gitRaw",
@@ -277,7 +276,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "42bad2c502e16109"
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -289,7 +288,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "42bad2c502e16109"
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -305,7 +304,7 @@
           ],
           "ok": true,
           "out": "docs/plans/run-state/alpha/cloud.log\u0000",
-          "tree": "42bad2c502e16109"
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -318,8 +317,8 @@
             "docs/plans/run-state/alpha/cloud.log"
           ],
           "ok": true,
-          "out": "[run/alpha aa92d7e] alpha: the run's record\n 1 file changed, 6 insertions(+)",
-          "tree": "42bad2c502e16109"
+          "out": "[run/alpha 5e20846] alpha: the run's record\n 1 file changed, 6 insertions(+)",
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -332,7 +331,7 @@
           "ok": false,
           "out": "remote: origin is read-only        \nTo <origin>\n ! [remote rejected] run/alpha -> run/alpha (pre-receive hook declined)\nerror: failed to push some refs to '<origin>'",
           "reason": "other",
-          "tree": "42bad2c502e16109"
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -344,8 +343,8 @@
             "main"
           ],
           "ok": true,
-          "out": "70868c022017a06dc165f13431710396462cb622",
-          "tree": "42bad2c502e16109"
+          "out": "6255c5b62bfc87bbb61a30eaa990baea216cc349",
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -357,8 +356,8 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "aa92d7eb01232f6c336b2064acc82f5ddeada98d",
-          "tree": "42bad2c502e16109"
+          "out": "5e2084678696491874b8319e436b8ea241fbbf49",
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "gitRaw",
@@ -380,7 +379,7 @@
           ],
           "ok": true,
           "out": "\u001ealpha: the run's record\n\ndiff --git a/docs/plans/run-state/alpha/cloud.log b/docs/plans/run-state/alpha/cloud.log\nindex 14a726d..e073bcc 100644\n--- a/docs/plans/run-state/alpha/cloud.log\n+++ b/docs/plans/run-state/alpha/cloud.log\n@@ -11,0 +12,6 @@ run-queue: left: about 1 phase(s) of alpha; no story after it\n+run-queue: push failed: remote: origin is read-only        \n+run-queue: alpha phase 2 (cap 6) starts: 7d 0% (ceiling 98%)\n+run-queue: alpha phase 2 owner finished, 0s\n+run-queue: alpha phase 2 cost $0.00 in 0s; 7d 0%\n+run-queue: alpha phase 2 DONE\n+run-queue: left: about 0 phase(s) of alpha; no story after it\n\u001ealpha: phase 2\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\ndeleted file mode 100644\nindex 9f59cac..0000000\n--- a/docs/plans/active/alpha.md\n+++ /dev/null\n@@ -1,31 +0,0 @@\n-# alpha: handoff\n-\n-Phase 1 handed off.\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/alpha-2.md b/work/alpha-2.md\nnew file mode 100644\nindex 0000000..01a5e93\n--- /dev/null\n+++ b/work/alpha-2.md\n@@ -0,0 +1 @@\n+alpha phase 2\n\u001ealpha: the run's record\n\ndiff --git a/docs/plans/run-state/alpha/cloud.log b/docs/plans/run-state/alpha/cloud.log\nindex e4f1345..14a726d 100644\n--- a/docs/plans/run-state/alpha/cloud.log\n+++ b/docs/plans/run-state/alpha/cloud.log\n@@ -1,0 +2,10 @@ run-queue: alpha taken up; run worktree wt/alpha; phase 1 maps the story\n+run-queue: push failed: remote: origin is read-only        \n+run-queue: alpha phase 1 (cap 6) starts: 7d 0% (ceiling 98%)\n+run-queue: alpha phase 1 owner finished, 0s\n+run-queue: alpha phase 1 cost $0.00 in 0s; 7d 0%\n+run-queue: npm run verify --since main --reuse running in wt/alpha\n+run-queue: npm run verify --since main --reuse PASS, 0s\n+run-queue: npm run test running in wt/alpha\n+run-queue: npm run test PASS, 0s\n+run-queue: alpha phase 1 HANDOFF\n+run-queue: left: about 1 phase(s) of alpha; no story after it\n\u001ealpha: phase 1\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\nnew file mode 100644\nindex 0000000..9f59cac\n--- /dev/null\n+++ b/docs/plans/active/alpha.md\n@@ -0,0 +1,31 @@\n+# alpha: handoff\n+\n+Phase 1 handed off.\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/alpha-1.md b/work/alpha-1.md\nnew file mode 100644\nindex 0000000..6023750\n--- /dev/null\n+++ b/work/alpha-1.md\n@@ -0,0 +1 @@\n+alpha phase 1\n\u001ealpha: the run's record\n\ndiff --git a/docs/plans/run-state/alpha/cloud.log b/docs/plans/run-state/alpha/cloud.log\nnew file mode 100644\nindex 0000000..e4f1345\n--- /dev/null\n+++ b/docs/plans/run-state/alpha/cloud.log\n@@ -0,0 +1 @@\n+run-queue: alpha taken up; run worktree wt/alpha; phase 1 maps the story\n",
-          "tree": "42bad2c502e16109"
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -392,8 +391,8 @@
             "main"
           ],
           "ok": true,
-          "out": "70868c022017a06dc165f13431710396462cb622",
-          "tree": "42bad2c502e16109"
+          "out": "6255c5b62bfc87bbb61a30eaa990baea216cc349",
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -405,8 +404,8 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "aa92d7eb01232f6c336b2064acc82f5ddeada98d",
-          "tree": "42bad2c502e16109"
+          "out": "5e2084678696491874b8319e436b8ea241fbbf49",
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -418,8 +417,8 @@
             "main"
           ],
           "ok": true,
-          "out": "70868c022017a06dc165f13431710396462cb622",
-          "tree": "42bad2c502e16109"
+          "out": "6255c5b62bfc87bbb61a30eaa990baea216cc349",
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -431,8 +430,8 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "aa92d7eb01232f6c336b2064acc82f5ddeada98d",
-          "tree": "42bad2c502e16109"
+          "out": "5e2084678696491874b8319e436b8ea241fbbf49",
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -444,7 +443,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "42bad2c502e16109"
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -460,7 +459,7 @@
           ],
           "ok": true,
           "out": "docs/plans/run-state/alpha/cloud.log\u0000",
-          "tree": "42bad2c502e16109"
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -473,8 +472,8 @@
             "docs/plans/run-state/alpha/cloud.log"
           ],
           "ok": true,
-          "out": "[run/alpha 72fd29f] alpha: the run's record\n 1 file changed, 12 insertions(+)",
-          "tree": "42bad2c502e16109"
+          "out": "[run/alpha 662882d] alpha: the run's record\n 1 file changed, 12 insertions(+)",
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -487,7 +486,7 @@
           "ok": false,
           "out": "remote: origin is read-only        \nTo <origin>\n ! [remote rejected] run/alpha -> run/alpha (pre-receive hook declined)\nerror: failed to push some refs to '<origin>'",
           "reason": "other",
-          "tree": "42bad2c502e16109"
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -500,7 +499,7 @@
           "ok": false,
           "out": "remote: origin is read-only        \nTo <origin>\n ! [remote rejected] run/alpha -> run/alpha (pre-receive hook declined)\nerror: failed to push some refs to '<origin>'",
           "reason": "other",
-          "tree": "42bad2c502e16109"
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -513,7 +512,7 @@
           "ok": false,
           "out": "remote: origin is read-only        \nTo <origin>\n ! [remote rejected] run/alpha -> run/alpha (pre-receive hook declined)\nerror: failed to push some refs to '<origin>'",
           "reason": "other",
-          "tree": "42bad2c502e16109"
+          "tree": "6298e6cdd325129f"
         },
         {
           "runner": "git",
@@ -526,7 +525,7 @@
           "ok": false,
           "out": "remote: origin is read-only        \nTo <origin>\n ! [remote rejected] run/alpha -> run/alpha (pre-receive hook declined)\nerror: failed to push some refs to '<origin>'",
           "reason": "other",
-          "tree": "42bad2c502e16109"
+          "tree": "6298e6cdd325129f"
         }
       ]
     }

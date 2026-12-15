@@ -866,11 +866,11 @@ describe("run-queue and the optimize launcher", () => {
     writeFileSync(ledger, ["# Optimization ledger", "", "## Opportunities", "", opportunity("slow-reads", "open"), opportunity("old-cause", "done"), "## Entries", ""].join("\n"));
     const w = world(["alpha"]);
     addLone(w, "later", null);
-    const lines = statusLines(loadBacklog(w.root, new Date()), ledger);
+    const lines = statusLines(loadBacklog(w.root, w.deps.now()), ledger);
     assert.deepEqual(lines.slice(0, 3), ["epic alpha-epic.md (p1): 1 open", "  alpha: todo; ready", "story later (no priority): not ready yet"]);
     assert.ok(!lines.some((l) => /^(settings:|owner\b)/.test(l)), "the settings are main's to print, after these lines");
     assert.match(lines.at(-1)!, /^ {2}slow-reads: 2% per run; fix size: small; notified: none$/);
-    assert.deepEqual(statusLines(loadBacklog(w.root, new Date()), join(dir, "missing.md")).at(-1), "opportunities: none");
+    assert.deepEqual(statusLines(loadBacklog(w.root, w.deps.now()), join(dir, "missing.md")).at(-1), "opportunities: none");
   });
 });
 
@@ -997,7 +997,7 @@ describe("run-queue commands", () => {
     const store = seedRoot(w.root, [storyOf("alpha"), storyOf("beta")]);
     try {
       const tr = new QueueRun(w.deps, { resume: false, single: "alpha" });
-      assert.equal(tr.mode.pick(tr, loadBacklog(w.root, new Date())), "alpha");
+      assert.equal(tr.mode.pick(tr, loadBacklog(w.root, w.deps.now())), "alpha");
       tr.copyLine("one");
       tr.copyLine("two");
       const record = tr.apply({ kind: "taken-up", id: "alpha", at: AT });
@@ -1032,5 +1032,17 @@ describe("run-queue commands", () => {
     assert.deepEqual(tr.spend("alpha", false), { after: null, entry: null });
     tr.apply({ kind: "spend-recorded", id: "alpha", spent: entry! });
     assert.deepEqual(w.story("alpha").spent, [{ ...JSON.parse(JSON.stringify(entry)), id: "runner-1" }]);
+  });
+
+  it("spend logs a step whose record has no takenUp as not annotated, and still hands its entry back", () => {
+    const w = world(["alpha"]);
+    const lines: string[] = [];
+    w.deps.log = (line) => lines.push(line);
+    const tr = new QueueRun(w.deps, { resume: false });
+    assert.equal(tr.get("alpha").life.takenUp, undefined);
+    tr.begin("alpha", w.root, "audit");
+    const { entry } = tr.spend("alpha", false);
+    assert.ok(lines.includes("run-queue: alpha audit: its lines were not annotated: its run id is missing (its record has no takenUp)"), lines.join("\n"));
+    assert.equal(entry?.step, "audit");
   });
 });

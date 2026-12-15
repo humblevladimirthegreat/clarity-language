@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { phaseStep } from "../backlog-schemas.ts";
 import { forgetStore } from "../backlog-store-for.ts";
 import { mainCheckout } from "../checkouts.ts";
-import { defineScenes } from "../git-scene.ts";
+import { caught, defineScenes } from "../git-scene.ts";
 import { phaseName } from "../plan-paths.ts";
 import { checkoutRoot, mainCheckoutRoot, resolveStory, worktreeRoots } from "../token-report-story.ts";
 
@@ -18,16 +18,6 @@ export function storyFileIn(at: string, folder: "stories" | "done", id: string, 
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, `${id}.md`), `---\n${JSON.stringify({ epic }, null, 2)}\n---\n\nBody.\n`);
   return dir;
-}
-
-/** The run's thrown error's message, or its value; a throw that is no `Error` is thrown again. */
-function caught<T>(f: () => T): T | string {
-  try {
-    return f();
-  } catch (error) {
-    if (!(error instanceof Error)) throw error;
-    return error.message;
-  }
 }
 
 const WORKTREE = ".claude/worktrees/run";

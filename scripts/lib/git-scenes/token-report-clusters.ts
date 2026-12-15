@@ -2,7 +2,7 @@
 import { rmSync } from "node:fs";
 import { join } from "node:path";
 
-import { defineScenes, type SceneSetup } from "../git-scene.ts";
+import { caught, defineScenes, type SceneSetup } from "../git-scene.ts";
 import { gitTextAt, type GrowthSession } from "../token-report-clusters.ts";
 import type { Analysis, ToolCallRow } from "../token-report-parse.ts";
 
@@ -33,16 +33,6 @@ function datedCommit({ git, write }: SceneSetup, files: Record<string, string>, 
   write(files);
   git("add", "-A");
   git("commit", "-q", `--date=${date}`, "-m", message);
-}
-
-/** The run's thrown error's message, or its value; a throw that is no `Error` is thrown again. */
-function caught<T>(f: () => T): T | string {
-  try {
-    return f();
-  } catch (error) {
-    if (!(error instanceof Error)) throw error;
-    return error.message;
-  }
 }
 
 export const SCENES = defineScenes("token-report-clusters", {

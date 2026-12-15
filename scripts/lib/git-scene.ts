@@ -73,6 +73,16 @@ export function must(result: GitResult): string {
   return result.out;
 }
 
+/** What `f` returns, or the message of the `Error` it throws: a scene's way to record a refusal as its result. */
+export function caught<T>(f: () => T): T | string {
+  try {
+    return f();
+  } catch (error) {
+    if (!(error instanceof Error)) throw error;
+    return error.message;
+  }
+}
+
 /** The scenes of `module`, the base name of its scene file in `scripts/lib/git-scenes/`. */
 export function defineScenes<S extends Record<string, Scene<any>>>(module: string, scenes: S): SceneSet<S> {
   return { module, scenes };

@@ -50,4 +50,11 @@ describe("testRepo", () => {
     assert.equal(out(two, "log", "--format=%s"), "one");
     assert.notEqual(one, two);
   });
+
+  it("commits a message alone with no files, staging nothing written by hand", () => {
+    const root = testRepo({ files: { "a.txt": "a\n" } });
+    writeFileSync(join(root, "loose.txt"), "loose\n");
+    commitFiles(root, {}, "message only");
+    assert.deepEqual([out(root, "log", "--format=%s"), out(root, "status", "--porcelain")], ["message only\nbase", "?? loose.txt"]);
+  });
 });

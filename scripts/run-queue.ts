@@ -239,11 +239,18 @@ export class QueueRun {
   /**
    * Whether `main` holds a store version above the one this process loaded (`storeRaised`), as after a merge that
    * raised it: the runner then starts no new story and reloads once every story under way has merged, since the
-   * reloaded runner upgrades the store only with none under way. No setting says so: `main` does.
+   * reloaded runner upgrades the store only with none under way. No setting says so: `main` does. A version on `main`
+   * that does not read is logged once for each reason, since the fill loop asks again and again.
    */
   storeRaised(): boolean {
-    return storeRaised(this.deps.root, this.deps.git);
+    return storeRaised(this.deps.root, this.deps.git, (why) => {
+      if (this.unreadStoreVersions.has(why)) return;
+      this.unreadStoreVersions.add(why);
+      this.deps.log(`run-queue: store version on main unread (${why}); no reload for a raised store version`);
+    });
   }
+  /** The reasons `storeRaised` has logged that `main`'s store version did not read, each logged once. */
+  private readonly unreadStoreVersions = new Set<string>();
   /** The pending reload as the log shows it, with who asked for it and why (`pendingReload`). */
   reloadWhy(): string {
     const pending = pendingReload(this.deps.root);
@@ -901,7 +908,9 @@ export class QueueRun {
     this.open.delete(id);
     const after = this.deps.usage(o.cwd, `after ${o.id}.md ${o.step}`);
     try {
-      const runId = `${o.id}@${this.get(o.id).life.takenUp ?? o.since.toISOString()}`;
+      const takenUp = this.get(o.id).life.takenUp;
+      if (takenUp === undefined) throw new Error("its run id is missing (its record has no takenUp)");
+      const runId = `${o.id}@${takenUp}`;
       annotateStep({ ...o, after, runId, otherCwds: [...this.open.values()].map((e) => e.cwd), mainRoot: this.deps.root, now: this.deps.now() });
       // fallback: the annotation is optional report data; its failure is logged
     } catch (e) {

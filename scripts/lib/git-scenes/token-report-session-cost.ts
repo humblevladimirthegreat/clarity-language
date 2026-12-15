@@ -1,5 +1,5 @@
 /** The git scenes of `token-report-session-cost.ts` (`git-scene.ts`): the commits of a ref, their dates and sizes. */
-import { defineScenes } from "../git-scene.ts";
+import { caught, defineScenes } from "../git-scene.ts";
 import { mainCommits } from "../token-report-session-cost.ts";
 
 /**
@@ -7,16 +7,6 @@ import { mainCommits } from "../token-report-session-cost.ts";
  * date is 11:15 (rebased after `until`).
  */
 const COMMIT_DATES = `case "$(git log -1 --format=%s)" in early*) d=2026-01-01T11:15:00Z ;; *) d=$(git log -1 --format=%aI) ;; esac; GIT_COMMITTER_DATE=$d git commit --amend -q --no-edit --allow-empty`;
-
-/** The run's thrown error's message, or its value; a throw that is no `Error` is thrown again. */
-function caught<T>(f: () => T): T | string {
-  try {
-    return f();
-  } catch (error) {
-    if (!(error instanceof Error)) throw error;
-    return error.message;
-  }
-}
 
 export const SCENES = defineScenes("token-report-session-cost", {
   /**
