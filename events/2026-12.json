@@ -38195,5 +38195,396 @@
       "id": "hygiene-dedupe-tooling",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-15T16:19:42.967Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T16:19:42.964Z",
+      "id": "hygiene-eslint-code",
+      "kind": "taken-up"
+    },
+    "seq": 2176,
+    "subject": {
+      "id": "hygiene-eslint-code",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T16:19:43.496Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-eslint-code",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 2177,
+    "subject": {
+      "id": "hygiene-eslint-code",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T16:19:43.512Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-eslint-code",
+      "kind": "run-started"
+    },
+    "seq": 2178,
+    "subject": {
+      "id": "hygiene-eslint-code",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T16:30:36.684Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-eslint-code",
+      "kind": "phase-started",
+      "session": "b9723e0c-fb39-45ce-aee1-fce92fded5b4"
+    },
+    "seq": 2179,
+    "subject": {
+      "id": "hygiene-eslint-code",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T16:30:38.099Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.57
+      },
+      "id": "hygiene-eslint-code",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 6
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 6
+        },
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 1.57
+      }
+    },
+    "seq": 2180,
+    "subject": {
+      "id": "hygiene-eslint-code",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T16:30:38.135Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-15T16:30:38.104Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "b: the type checker already runs once per build, so a promise rule there costs nothing per build, while (a) adds about 18 s to every build.",
+            "text": "**`no-floating-promises`**: a dependency, or custom code in its place?\n   a. Add `@typescript-eslint/eslint-plugin` and a type-aware ESLint block: each build pays about 18 s, since a typed rule's result cannot be trusted from the cache.\n   b. No dependency: generalize the dropped-promise rule in `scripts/lint-unused-results.ts`, which already runs in the `lint typed` job's shared TypeScript program, at almost no extra build time.\n   c. Neither: land the story as it stands.\n   **Recommendation:** (medium) b: the type checker already runs once per build, so a promise rule there costs nothing per build, while (a) adds about 18 s to every build."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "hygiene-eslint-code",
+        "kind": "story"
+      }
+    },
+    "seq": 2181,
+    "subject": {
+      "id": "hygiene-eslint-code",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T16:30:39.433Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T16:30:39.428Z",
+      "id": "story-model",
+      "kind": "taken-up"
+    },
+    "seq": 2182,
+    "subject": {
+      "id": "story-model",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T16:30:39.948Z",
+    "by": "runner",
+    "command": {
+      "id": "story-model",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 2183,
+    "subject": {
+      "id": "story-model",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T16:30:39.964Z",
+    "by": "runner",
+    "command": {
+      "id": "story-model",
+      "kind": "run-started"
+    },
+    "seq": 2184,
+    "subject": {
+      "id": "story-model",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T16:41:39.686Z",
+    "by": "runner",
+    "command": {
+      "id": "story-model",
+      "kind": "phase-started",
+      "session": "2ed9caa6-5997-4d92-ad62-b0395a745ca7"
+    },
+    "seq": 2185,
+    "subject": {
+      "id": "story-model",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T16:41:41.205Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.38
+      },
+      "finished": "1",
+      "id": "story-model",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 6
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 6
+        },
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 3.38
+      }
+    },
+    "seq": 2186,
+    "subject": {
+      "id": "story-model",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T16:41:41.348Z",
+    "by": "runner",
+    "command": {
+      "id": "story-model",
+      "kind": "finishing"
+    },
+    "seq": 2187,
+    "subject": {
+      "id": "story-model",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T16:41:41.384Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T16:41:41.377Z",
+      "id": "story-model",
+      "kind": "step-begun",
+      "main": "40ecbddca19f329cfd287a953256951d84f294c4",
+      "step": "retro",
+      "tip": "c59500b6b1ae06dbe52cd45d77b3ebeb8e522408"
+    },
+    "seq": 2188,
+    "subject": {
+      "id": "story-model",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T16:42:55.960Z",
+    "by": "runner",
+    "command": {
+      "id": "story-model",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 6
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 6
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 0.42
+      }
+    },
+    "seq": 2189,
+    "subject": {
+      "id": "story-model",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T16:42:55.982Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T16:42:55.978Z",
+      "id": "story-model",
+      "kind": "step-begun",
+      "main": "40ecbddca19f329cfd287a953256951d84f294c4",
+      "step": "optimize",
+      "tip": "4800e505de63571fa667c56f95f38fb37bcec058"
+    },
+    "seq": 2190,
+    "subject": {
+      "id": "story-model",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T16:43:38.529Z",
+    "by": "runner",
+    "command": {
+      "id": "story-model",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 6
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 6
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 2191,
+    "subject": {
+      "id": "story-model",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T16:43:38.554Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T16:43:38.550Z",
+      "id": "story-model",
+      "kind": "step-begun",
+      "main": "40ecbddca19f329cfd287a953256951d84f294c4",
+      "step": "rebase",
+      "tip": "a6ce1e1c39969275f07f5dbf24ad976b7e816d94"
+    },
+    "seq": 2192,
+    "subject": {
+      "id": "story-model",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T16:43:38.631Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T16:43:38.627Z",
+      "id": "story-model",
+      "kind": "step-begun",
+      "main": "40ecbddca19f329cfd287a953256951d84f294c4",
+      "step": "merge",
+      "tip": "8fc793f10f29f48a19b1841059d2510f8a48bbc3"
+    },
+    "seq": 2193,
+    "subject": {
+      "id": "story-model",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T16:43:38.776Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T16:43:38.772Z",
+      "id": "story-model",
+      "kind": "step-begun",
+      "main": "2166304b9eda1d4d0319c1f88294356b09455188",
+      "step": "fold",
+      "tip": "8fc793f10f29f48a19b1841059d2510f8a48bbc3"
+    },
+    "seq": 2194,
+    "subject": {
+      "id": "story-model",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T16:43:39.044Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T16:43:39.039Z",
+      "id": "story-model",
+      "kind": "step-begun",
+      "main": "2166304b9eda1d4d0319c1f88294356b09455188",
+      "step": "cleanup",
+      "tip": "8fc793f10f29f48a19b1841059d2510f8a48bbc3"
+    },
+    "seq": 2195,
+    "subject": {
+      "id": "story-model",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T16:43:39.239Z",
+    "by": "runner",
+    "command": {
+      "id": "story-model",
+      "kind": "done"
+    },
+    "seq": 2196,
+    "subject": {
+      "id": "story-model",
+      "kind": "story"
+    }
   }
 ]
