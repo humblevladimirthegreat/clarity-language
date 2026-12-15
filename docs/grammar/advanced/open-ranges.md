@@ -16,7 +16,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
 - #open-and-named-ranges: 1 grammar row cite (src/grammar/)
-- #rays: 8 grammar row cites (src/grammar/)
+- #rays: 9 grammar row cites (src/grammar/)
 - #named-ranges: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- open-ranges.md
 -->
@@ -28,7 +28,7 @@ A range doesn't have to run between two plain numbers. A ray gives a range only 
 ### Rays {#rays}
 <a id="numeric-thresholds"></a>
 <a id="greater-less-than"></a>
-<!-- Agent summary: ray = a band with only one end, written as a range of numbers whose other end is infinity: `zrawal` (+∞) or `zruwal` (−∞). `oel` / `uel` as on any range: `oel` keeps both ends, `uel` leaves out the end said second. `zrazal oel zrawal` 5 or more (under `oel` the order changes nothing: `zrawal oel zrazal` is the same ray); `zrawal uel zrazal` more than 5 (5 said second → left out); `zruwal oel zrazal` 5 or less / at most 5; `zruwal uel zrazal` less than 5; `zrazal oem zrawal` about 5 or more. On a count: `zazozon dogozelx grazal oel grawal vayebel.`; −∞ = no lower limit (`zogozelx gruwal oel grazal` up to five cats). Ranks: ends = last place `growal` / first place `growul` (`zrodol oel zrowal` 2nd through last). Both ends the same kind of number: ±∞ is an amount, first and last place are ranks → a rank runs to the last place, not to infinity; an end with no digits is still an end, of its marker's kind (`zral oel zrazal` = from some amount, more than one, up to 5: the lower end is left unsaid, so not a ray). Not a ray: a rank join on one number (`zrazal zol` only 5 matters, `zrazal zaol` start with 5). -->
+<!-- Agent summary: ray = a band with only one end, written as a range of numbers whose other end is infinity: `zrawal` (+∞) or `zruwal` (−∞). `oel` / `uel` as on any range: `oel` keeps both ends, `uel` leaves out the end said second. `zrazal oel zrawal` 5 or more (under `oel` the order changes nothing: `zrawal oel zrazal` is the same ray); `zrawal uel zrazal` more than 5 (5 said second → left out); `zruwal oel zrazal` 5 or less / at most 5; `zruwal uel zrazal` less than 5; `zrazal oem zrawal` about 5 or more (`-m` keeps the 5 in, only roughly placed). On a count: `zazozon dogozelx grazal oel grawal vayebel.`; −∞ = no lower limit (`zogozelx gruwal oel grazal` up to five cats). Ranks: ends = last place `growal` / first place `growul` (`zrodol oel zrowal` 2nd through last). Both ends the same kind of number: ±∞ is an amount, first and last place are ranks → a rank runs to the last place, not to infinity; an end with no digits is still an end, of its marker's kind (`zral oel zrazal` = from some amount, more than one, up to 5: the lower end is left unsaid, so not a ray). Not a ray: a rank join on one number (`zrazal zol` only 5 matters, `zrazal zaol` start with 5). -->
 
 English *5 or more* and *less than 5* each describe a **ray**: a band with only one end. Write it as a [range](/ranges#number-ranges) whose other end is infinity: `zrawal` (+∞) or `zruwal` (−∞), the [digitless exponents](special-values.md#special-values). The same `oel` / `uel` rules apply, so `uel` leaves out the end said second. That gives you *at least*, *more than*, *at most*, and *less than* as one range each.
 
@@ -55,7 +55,7 @@ English *5 or more* and *less than 5* each describe a **ray**: a band with only 
 | **`zrawal uel zrazal`** | +∞ down to 5, 5 left out | *more than 5* (`> 5`) |
 | **`zruwal oel zrazal`** | −∞ up to 5 | *5 or less* / *at most 5* (`≤ 5`) |
 | **`zruwal uel zrazal`** | −∞ up to 5, 5 left out | *less than 5* (`< 5`) |
-| **`zrazal oem zrawal`** | soft | *about 5 or more* |
+| **`zrazal oem zrawal`** | 5 up to +∞, 5 in but roughly placed | *about 5 or more* |
 
 To build any of the four exact rays, ask two things. Is the 5 in? If it is, use `oel`; if it isn't, use `uel` and say the 5 second. Which side is open? For *more*, the other end is `zrawal`, and for *less* it's `zruwal`.
 
@@ -75,7 +75,7 @@ Under `oel` both ends are in, so the order changes nothing: `zrawal oel zrazal` 
 >
 > "Azozon sees more than five cats."
 
-The last row has `-m` on the hook, which makes the ends soft as it does on any range: `zrazal oem zrawal` is *about 5 or more*.
+The last row has `-m` on the hook. As on any range, the 5 stays in and only its place is rough: `zrazal oem zrawal` is *about 5 or more*.
 
 For counts, −∞ reads as *no lower limit*: `zogozelx gruwal oel grazal` is *up to five cats*.
 

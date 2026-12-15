@@ -304,7 +304,7 @@ Write both ends with a [range hook](/ranges#ranges): `A oel B`. `uel` leaves out
 | [`zragel oel zrazal`](/ranges#number-ranges) | both ends in | *3 to 5* | I |
 | [`zragel uel zrazal`](/ranges#number-ranges) | 5 left out | *3 up to but not including 5* | I |
 | [`zrazal uel zragel`](/ranges#number-ranges) | 3 left out | *more than 3, up to 5* | I |
-| [`zragel oem zrazal`](/ranges#number-ranges) | soft ends | *roughly 3 to 5* | I |
+| [`zragel oem zrazal`](/ranges#number-ranges) | both ends in, roughly placed | *roughly 3 to 5* | I |
 | [`zragel uem zrazal`](/ranges#number-ranges) | soft exclusion | *3 up to about 5, not quite 5* | I |
 
 | Job | Example | English | Stage |
@@ -321,7 +321,7 @@ To limit to one end, make the other end infinity:
 | [`zrawal uel zrazal`](/open-ranges#rays) | 5 left out | *more than 5* | A |
 | [`zruwal oel zrazal`](/open-ranges#rays) | −∞ up to 5 | *5 or less* | A |
 | [`zruwal uel zrazal`](/open-ranges#rays) | 5 left out | *less than 5* | A |
-| [`zrazal oem zrawal`](/open-ranges#rays) | soft | *about 5 or more* | A |
+| [`zrazal oem zrawal`](/open-ranges#rays) | 5 in, roughly placed | *about 5 or more* | A |
 
 Ranks take `growal` (last) and `growul` (first) as ends: `zrodol oel zrowal` is *2nd through last*. A named band uses `-n`, and `-r` stands for a value in it.
 
