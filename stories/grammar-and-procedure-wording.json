@@ -45,23 +45,6 @@
     "by": "agent",
     "value": 6
   },
-  "sessionBuild": {
-    "claimed": "2026-12-15T13:48:36.432Z",
-    "landingBegun": {
-      "at": "2026-12-15T13:55:47.922Z",
-      "main": "726b2e55faa46c0c6ad297bdcd2f9aed326554cb",
-      "step": "merged",
-      "tip": "535187fdb9df2ff94b372dea2eda01d4f4e100c9"
-    },
-    "reading": {
-      "resets_at": "2026-12-22T03:00:00.000Z",
-      "used": 3
-    },
-    "sessions": [
-      "c586bd30-91d4-4808-a840-e067c47055f3"
-    ],
-    "worktree": ".claude/worktrees/grammar-and-procedure-wording"
-  },
   "skipRetro": false,
   "staged": {}
 }

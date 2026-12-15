@@ -35169,5 +35169,77 @@
       "id": "grammar-and-procedure-wording",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-15T13:55:56.615Z",
+    "by": "session",
+    "command": {
+      "id": "grammar-and-procedure-wording",
+      "kind": "session-landing",
+      "step": "merged"
+    },
+    "seq": 2004,
+    "subject": {
+      "id": "grammar-and-procedure-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:55:56.639Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:55:56.634Z",
+      "id": "grammar-and-procedure-wording",
+      "kind": "session-landing-begun",
+      "main": "e94868bb9303a9fc09ee724dd60660ab2dfeec66",
+      "step": "pushed",
+      "tip": "535187fdb9df2ff94b372dea2eda01d4f4e100c9"
+    },
+    "seq": 2005,
+    "subject": {
+      "id": "grammar-and-procedure-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:55:56.941Z",
+    "by": "session",
+    "command": {
+      "id": "grammar-and-procedure-wording",
+      "kind": "session-landing",
+      "step": "pushed"
+    },
+    "seq": 2006,
+    "subject": {
+      "id": "grammar-and-procedure-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:55:57.103Z",
+    "by": "session",
+    "command": {
+      "id": "grammar-and-procedure-wording",
+      "kind": "session-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 2007,
+    "subject": {
+      "id": "grammar-and-procedure-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:55:57.112Z",
+    "by": "session",
+    "command": {
+      "id": "grammar-and-procedure-wording",
+      "kind": "session-ended"
+    },
+    "seq": 2008,
+    "subject": {
+      "id": "grammar-and-procedure-wording",
+      "kind": "story"
+    }
   }
 ]
