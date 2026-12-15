@@ -4,14 +4,14 @@
   "contextThreshold": null,
   "fableOverride": false,
   "forceNext": null,
-  "haltOnPark": false,
+  "haltOnPark": true,
   "owner": null,
   "parallel": 1,
   "phaseCap": null,
   "prioritize": "largest",
   "reload": false,
   "skipRetro": false,
-  "stopAfter": null,
-  "stopAt": "2026-12-13T18:33:00.000Z",
-  "stories": 0
+  "stopAfter": "story-effort-required",
+  "stopAt": null,
+  "stories": null
 }

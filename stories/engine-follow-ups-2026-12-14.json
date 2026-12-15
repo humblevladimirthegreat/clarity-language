@@ -1,13 +1,70 @@
 {
   "created": "2026-12-14T18:41:13.024Z",
   "life": {
-    "status": "todo"
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.53
+      }
+    ],
+    "end": {
+      "at": "2026-12-15T03:27:55.308Z",
+      "main": "cfd5a17e73b05bfcb2b598f508013f715acd0483",
+      "step": "retro",
+      "tip": "5ea0e7c5d17a37845ee079ff1169cfa9af717484"
+    },
+    "finished": [
+      "1"
+    ],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "38cce35e-333d-4d57-85e6-6e1762b3d89d"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 0
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 0
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 0
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 0
+        },
+        "id": "runner-2",
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 5.53
+      }
+    ],
+    "status": "finishing",
+    "stops": 1,
+    "takenUp": "2026-12-15T03:01:10.675Z"
   },
   "priority": {
     "at": "2026-12-14T18:41:13.024Z",
     "by": "agent",
     "value": 3
   },
-  "skipRetro": false,
+  "skipRetro": true,
   "staged": {}
 }
