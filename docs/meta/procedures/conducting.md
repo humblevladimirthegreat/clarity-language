@@ -204,7 +204,7 @@ Two rules break ties:
 
 ### Settling a decision
 <a id="settling-a-decision"></a>
-<!-- when: task=settle-decision -->
+<!-- when: task=settle-decision, land-story -->
 
 The phase owner settles autonomous and review-later decisions itself, so that one context keeps a phase's decisions consistent with each other, and the handoff carries them to the next phase.
 
