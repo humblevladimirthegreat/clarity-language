@@ -17,8 +17,7 @@ import { HANDOFF_SECTIONS } from "./handoff-check.ts";
 import type { PhaseLaunch } from "./run-queue-phases.ts";
 import { type AgentLaunch, type SubagentSpan, type Reading, type AgentRun, type PhaseRun } from "./run-queue-procs.ts";
 import { type GitResult, type GitRun } from "./git-run.ts";
-import { STORE_VERSION } from "./backlog-store.ts";
-import { STORE_VERSION_FILE } from "./run-queue-reload.ts";
+import { OWN_STORE_VERSION, STORE_VERSION_FILE } from "./run-queue-reload.ts";
 import { type QueueSettings, type RunLimits, type RunnerSettings, type StandingKeys, NO_RUN_KEYS } from "./run-queue-settings.ts";
 import { sendSettings, storedSettings } from "./runner-settings-store.ts";
 import { type Life, saveParts, storyOf as storyOfRun, type StoryRun } from "./run-queue-life.ts";
@@ -433,8 +432,8 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     if (args[0] === "merge-base" && args[1] === "--is-ancestor" && args[2]?.startsWith("run/") && args[3] === "main") return mergedBranches.has(args[2]) ? { ok: true, out: "" } : { ok: false, out: "", reason: "other" };
     // Every path asked about is tracked, as a local story's files are.
     if (args[0] === "ls-files") return { ok: true, out: args.slice(args.indexOf("--") + 1).join("\n") };
-    // Main holds the store version this runner loaded, as the repo's own version file says.
-    if (args[0] === "show" && args[1] === `HEAD:${STORE_VERSION_FILE}`) return { ok: true, out: `{ "version": ${STORE_VERSION} }\n` };
+    // Main holds the store version this runner loaded.
+    if (args[0] === "show" && args[1] === `HEAD:${STORE_VERSION_FILE}`) return { ok: true, out: `{ "version": ${OWN_STORE_VERSION} }\n` };
     return { ok: true, out: "" };
   };
   /** The world's `gitRaw`: the scene's when the world runs on one, else the fake git. */
