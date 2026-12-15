@@ -35880,5 +35880,155 @@
       "id": "lean-tests-load-order",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-15T14:07:10.638Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T14:07:10.630Z",
+      "id": "lean-tests-load-order",
+      "kind": "step-begun",
+      "main": "8d49ee97549ce8460c516ed6f00789a601fb5783",
+      "step": "verify",
+      "tip": "a13aff9f961aafff2b1565a0ed38cf1ec13668c8"
+    },
+    "seq": 2044,
+    "subject": {
+      "id": "lean-tests-load-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:07:12.500Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T14:07:12.492Z",
+      "id": "rulings-clause",
+      "kind": "taken-up"
+    },
+    "seq": 2045,
+    "subject": {
+      "id": "rulings-clause",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:07:13.348Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-clause",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 2046,
+    "subject": {
+      "id": "rulings-clause",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:07:13.367Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-clause",
+      "kind": "run-started"
+    },
+    "seq": 2047,
+    "subject": {
+      "id": "rulings-clause",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:09:28.350Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-load-order",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 2048,
+    "subject": {
+      "id": "lean-tests-load-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:09:28.391Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T14:09:28.379Z",
+      "id": "lean-tests-load-order",
+      "kind": "step-begun",
+      "main": "8d49ee97549ce8460c516ed6f00789a601fb5783",
+      "step": "merge",
+      "tip": "a13aff9f961aafff2b1565a0ed38cf1ec13668c8"
+    },
+    "seq": 2049,
+    "subject": {
+      "id": "lean-tests-load-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:09:28.609Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T14:09:28.601Z",
+      "id": "lean-tests-load-order",
+      "kind": "step-begun",
+      "main": "dbf8b2d12647b32bf93b63f38aa409817fdc819f",
+      "step": "fold",
+      "tip": "a13aff9f961aafff2b1565a0ed38cf1ec13668c8"
+    },
+    "seq": 2050,
+    "subject": {
+      "id": "lean-tests-load-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:09:29.040Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T14:09:29.030Z",
+      "id": "lean-tests-load-order",
+      "kind": "step-begun",
+      "main": "dbf8b2d12647b32bf93b63f38aa409817fdc819f",
+      "step": "cleanup",
+      "tip": "a13aff9f961aafff2b1565a0ed38cf1ec13668c8"
+    },
+    "seq": 2051,
+    "subject": {
+      "id": "lean-tests-load-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T14:09:29.393Z",
+    "by": "session",
+    "command": {
+      "id": "lean-tests-load-order",
+      "kind": "done"
+    },
+    "seq": 2052,
+    "subject": {
+      "id": "lean-tests-load-order",
+      "kind": "story"
+    }
   }
 ]
