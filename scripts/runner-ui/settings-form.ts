@@ -36,7 +36,7 @@ export function settingsBody(field: SettingsField, input: InputState, now = new 
       return { [field]: numberOrNull(input.value) };
     case "owner":
     case "checker": {
-      // A `MODEL/EFFORT` word, which the server reads; empty is the default.
+      // A `MODEL` word (the owner) or a `MODEL/EFFORT` one (the checker), which the server reads; empty is the default.
       const text = input.value.trim();
       return { [field]: text === "" ? null : text };
     }
@@ -76,7 +76,14 @@ function stopAtText(value: unknown, now: Date): string {
   return `${two(at.getHours())}:${two(at.getMinutes())}`;
 }
 
-/** An `owner` or `checker` key as its input shows it: `MODEL/EFFORT` while set, else empty (the default). */
+/** An `owner` key as its input shows it: its `MODEL` while set, else empty (the default). */
+function ownerText(value: unknown): string {
+  if (typeof value !== "object" || value === null) return "";
+  const { model } = value as { model?: unknown };
+  return typeof model === "string" ? model : "";
+}
+
+/** A `checker` key as its input shows it: `MODEL/EFFORT` while set, else empty (the default). */
 function agentText(value: unknown): string {
   if (typeof value !== "object" || value === null) return "";
   const { model, effort } = value as { model?: unknown; effort?: unknown };
@@ -92,8 +99,9 @@ function shown(field: SettingsField, settings: Record<string, unknown> | null, n
     case "contextThreshold":
       return { value: runKeyText(settings?.[field]), checked: false };
     case "owner":
+      return { value: ownerText(settings?.["owner"]), checked: false };
     case "checker":
-      return { value: agentText(settings?.[field]), checked: false };
+      return { value: agentText(settings?.["checker"]), checked: false };
     case "parallel":
       return { value: String(settings?.["parallel"] ?? 1), checked: false };
     case "prioritize":

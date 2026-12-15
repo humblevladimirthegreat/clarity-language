@@ -3,7 +3,7 @@
  * `scripts/run-queue.ts` reads them at its entry point.
  */
 import { CliRefusal, type CliIo, type CliSpec, defineCli, type Parsed } from "../../src/define-cli.mjs";
-import { STOP_WHENS, type Parallel, type StopWhen, isParallel, isStopWhen, parallelWord, parseAgentSetting } from "./run-queue-settings.ts";
+import { STOP_WHENS, type Parallel, type StopWhen, isParallel, isStopWhen, parallelWord, parseAgentSetting, parseOwnerSetting } from "./run-queue-settings.ts";
 import { validCeiling } from "./run-queue-state.ts";
 import { nextTimeOfDay } from "./runner-stops.ts";
 
@@ -17,7 +17,7 @@ export type QueueArgs = {
   stories?: number;
   skipRetro?: boolean;
   parallel?: Parallel;
-  owner?: { model: string; effort: string };
+  owner?: { model: string };
   checker?: { model: string; effort: string };
   /** `--fable-override` (true) or `--no-fable-override` (false), the later one winning; absent keeps the file's. */
   fableOverride?: boolean;
@@ -30,6 +30,8 @@ export type QueueArgs = {
 
 /** A `MODEL/EFFORT` value's check, naming what it wanted. */
 const agentSetting = (value: string): true | string => parseAgentSetting(value) !== null || "MODEL/EFFORT, such as opus/high";
+/** A `MODEL` value's check: the owner's effort is each story's own `effort`. */
+const ownerSetting = (value: string): true | string => parseOwnerSetting(value) !== null || "a MODEL, such as opus; each story's own `effort` sets its phase owners' effort";
 
 /** The runner's command line; `scripts/run-queue.ts` reads it through `defineCli`, and `queueArgs` turns the reading into `QueueArgs`. */
 export const QUEUE_SPEC = {
@@ -98,7 +100,7 @@ export const QUEUE_SPEC = {
         "a story but another refill. Each slot gets the whole leaf cap; the slots' writes in the main checkout and their merges go\n" +
         "one at a time. A stop in one slot stops the runner once the other stories' running steps finish",
     },
-    owner: { type: "string", value: "MODEL/EFFORT", check: agentSetting, help: "the phase owner's model and effort (default opus/high); a story's own `effort` wins over the effort" },
+    owner: { type: "string", value: "MODEL", check: ownerSetting, help: "the phase owner's model (default opus); each phase owner runs at its story's own `effort`" },
     checker: { type: "string", value: "MODEL/EFFORT", check: agentSetting, help: "the model and effort of the run merger and the auditor, and the retro's model (default opus/high; the retro runs at medium)" },
     "fable-override": {
       type: "boolean",
@@ -176,7 +178,7 @@ export function queueArgs({ flags, args, given }: Parsed<typeof QUEUE_SPEC>, arg
   if (flags.ceiling !== undefined) out.ceiling = Number(flags.ceiling);
   if (flags.stories !== undefined) out.stories = Number(flags.stories);
   if (flags.parallel !== undefined) out.parallel = parallelWord(flags.parallel) as Parallel;
-  if (flags.owner !== undefined) out.owner = parseAgentSetting(flags.owner)!;
+  if (flags.owner !== undefined) out.owner = parseOwnerSetting(flags.owner)!;
   if (flags.checker !== undefined) out.checker = parseAgentSetting(flags.checker)!;
   if (flags["stop-at"] !== undefined) out.stopAt = flags["stop-at"];
   const words = [args.when, args.story].filter((w): w is string => w !== undefined);

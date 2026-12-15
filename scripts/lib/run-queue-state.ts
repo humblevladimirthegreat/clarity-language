@@ -12,6 +12,8 @@ import { isEditorNote, type PhaseName, runLogFile, runRecordFile, runStateDir } 
 import { type Checkout, checkoutAt } from "./checkouts.ts";
 
 export type AgentSetting = { model: string; effort: string };
+/** The `owner` setting: the phase owner's model only, since each story's own `effort` sets the effort its phase owners run at. */
+export type OwnerSetting = { model: string };
 
 /**
  * One finished phase's cost: its units (0 under a phase owner; an older phase's planned units), its dollars (`usd`,
@@ -59,7 +61,7 @@ export type StepCost = {
 };
 
 /** The phase owner and checker when the runner's settings name neither (`run-queue-settings.ts`): Opus owns the phases, merges, audits and writes the retro. */
-export const DEFAULT_OWNER: AgentSetting = { model: "opus", effort: "high" };
+export const DEFAULT_OWNER: OwnerSetting = { model: "opus" };
 export const DEFAULT_CHECKER: AgentSetting = { model: "opus", effort: "high" };
 
 /** A run with no ceiling of its own may fill the 7-day window this many points past its use at launch... */

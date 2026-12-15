@@ -441,7 +441,7 @@ input.priority::placeholder {
   margin-top: 0.4rem;
 }
 
-/* An owner or checker setting, MODEL/EFFORT. */
+/* An owner setting, MODEL, or a checker setting, MODEL/EFFORT. */
 input.agent {
   width: 9ch;
 }

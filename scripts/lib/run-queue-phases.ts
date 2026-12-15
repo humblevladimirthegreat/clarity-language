@@ -23,7 +23,7 @@ import { changedFiles, resultPath, statusEntries } from "./run-queue-procs.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt, verifyFixPrompt } from "./run-queue-prompts.ts";
 import { type RunnerSettings, countedMerge, resolveModel } from "./run-queue-settings.ts";
 import { changesBy, closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
-import { type Outcome, blockingDirtyPaths, reportOutcome, reportIncidents, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
+import { type Outcome, blockingDirtyPaths, EFFORTS, reportOutcome, reportIncidents, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
 import { blocked } from "./run-queue-park.ts";
 import { retroGate } from "./retro-gate.ts";
 import { optimizeLogPath, unusable, withMergeLock } from "./runner-lock.ts";
@@ -57,6 +57,8 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
       tr.apply({ kind: "finishing", id });
       return;
     }
+    // The owner runs at the story's own `effort`, with no default: a story with none stops for its writer to set one.
+    if (story.spec.effort === undefined) return tr.stop(id, `story ${id} sets no \`effort\`, which its phase owners run at: set one of ${EFFORTS.join(", ")} in its front matter (backlog.md#frontmatter-fields, planning.md#choosing-effort)`, "story");
     const { phaseCap } = tr.settings;
     if (phaseNumber(phase) > phaseCap) await capPark(tr, id, phase, phaseCap);
     const rest = story.life.rest;
@@ -80,9 +82,8 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     const s = tr.settings;
     const model = resolveModel(s.owner.model, s);
     tr.begin(id, cwd, phaseStep(phase), before);
-    // A story's own `effort` wins over the `owner` setting's.
-    const effort = story.spec.effort ?? s.owner.effort;
-    const launch: PhaseLaunch = { rest, model, effort, fableOverride: s.fableOverride, contextThreshold: s.contextThreshold };
+    // The owner runs at the story's own `effort`; a story with none stopped above.
+    const launch: PhaseLaunch = { rest, model, effort: story.spec.effort, fableOverride: s.fableOverride, contextThreshold: s.contextThreshold };
     // The owner's own session has no step: one a resumed phase left in the lock (a gate, a fix) goes.
     tr.deps.step(id, null);
     const run = await tr.deps.phase(cwd, id, phase, launch);
@@ -169,7 +170,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
   }
 }
 
-/** What `deps.phase` launches: the owner's model and effort, the context threshold, and a fix of a failed handoff. */
+/** What `deps.phase` launches: the owner's model and effort (the story's own `effort`), the context threshold, and a fix of a failed handoff. */
 export type PhaseLaunch = {
   /** The phase was started before (`--rest`). */
   rest: boolean;
