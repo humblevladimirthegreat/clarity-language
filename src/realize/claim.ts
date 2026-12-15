@@ -32,11 +32,15 @@ const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 /**
  * Each role's frame rank: how many new-member frames cover it. The earlier word covers the later
  * (clause.md#which-covers-which), so the roles are written in rank order where they carry frames; an unordered pair
- * keeps its text order.
+ * keeps its text order. Two first mentions say the same in either order (clause.md#direct-object-d), so an entry
+ * between two new members ranks neither, and they keep the default order, as the comparison leaves it out
+ * (interpreter.md#equal-readings).
  */
 function ranks(view: MeaningReading, framed: Map<number, Role>): Map<Role, number> {
   const over = new Map<number, Set<number>>();
+  const newMember = (index: number): boolean => view.frames[index]!.family === "binder" && view.frames[index]!.key === "slot:newMember";
   const cover = (a: number, b: number): void => {
+    if (newMember(a) && newMember(b)) return;
     if (framed.has(a) && framed.has(b)) (over.get(b) ?? over.set(b, new Set()).get(b)!).add(a);
   };
   for (const pair of view.order) cover(pair.over, pair.under);

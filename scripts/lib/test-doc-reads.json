@@ -4388,7 +4388,7 @@
     "tracked": true
   },
   "src/interpret/equal.test.ts": {
-    "hash": "c188c76bec86",
+    "hash": "1983a4e6c6d6",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6578,7 +6578,7 @@
     "tracked": true
   },
   "src/round-trip/round-trip.test.ts": {
-    "hash": "e4c674413440",
+    "hash": "af0a14cea33a",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

@@ -104,7 +104,7 @@ Each word keeps the ending of its citation. The dog still ends in `-l`, and a na
 ### Direct object (`/d/`)
 <!-- Agent summary: direct object (who/what is acted on) = `/d/`. Default order Subject – Direct Object – Verb (`zodozel dogozel vayebel.`). The letters carry the roles: swapping `z` and `d` between two nouns swaps who does what (`zogozel dodozel vayebel.` = a cat sees a dog). Moving words keeps each role and adds no stress; keep the default order anyway. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #direct-object-d | rows ef15a58d598d | prose 7c5096d69ce3 | confirmed by agent 2026-12-15, prose unchanged
+stamp: #direct-object-d | rows d04478a35dc4 | prose 7c5096d69ce3 | confirmed by agent 2026-12-15, prose unchanged
 rows: 2 (src/grammar/clause/core.ts)
 row sentence.unit.dCoord | placement | allowed
   template: [clause] object:d+

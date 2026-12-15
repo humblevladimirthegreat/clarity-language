@@ -33,11 +33,11 @@ describe("round trip", () => {
     assert.ok("gap" in bad && (bad.gap.kind === "noSpell" || bad.gap.kind === "noParse"), JSON.stringify(bad));
   });
 
-  it("realizes the bare clause in the default order, keeping the order new members cover each other in", () => {
+  it("realizes the bare clause in the default order, two new members too, since either order says the same (clause.md#direct-object-d)", () => {
     const cases: [string, string][] = [
       ["zodozel vowurol.", "zodozel vowurol."],
       ["zodozel gonumul dogozel vayebel.", "zodozel gonumul dogozel vayebel."],
-      ["dogozel zodozel vayebel.", "dogozel zodozel vayebel."],
+      ["dogozel zodozel vayebel.", "zodozel dogozel vayebel."],
       ["balazun zazozon daral varal.", "zazozon daral varal balazun."],
       ["zodozel vowurol hadurom.", "zodozel hadurom vowurol."],
       ["zodozel welazem gonumul vowurol.", "zodozel welazem gonumul vowurol."],
