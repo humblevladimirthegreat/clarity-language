@@ -127,6 +127,24 @@ Notified is none until the first notice.
 - **Notified:** none
 - **Status:** open
 
+### leaf-redoes-researcher-survey
+
+- **Cause:** an editing leaf briefed with a researcher's survey folder and no edit list (file, line, old form → new form) maps again what the researcher and the owner already mapped; in `decision-records.md` the C4 leaf re-read about 240k of files they had read and repeated its citation searches, and took 12 of P2's 15 critical-path minutes while the owner sat idle (low confidence: one run, and part of the re-reading was a verbatim check its brief required)
+- **Estimate:** about 150k weighted tokens and 5 critical-path minutes per run where a researcher feeds an editing leaf, 1 retro, about 150k weighted tokens and 5 critical-path minutes in total
+- **Fix size:** small, a sentence in `docs/meta/procedures/conducting.md#run-leaf`: the owner asks the researcher for an edit list in a file and briefs the leaf with it
+- **Source:** `tips-from_decision-records.md`
+- **Notified:** none
+- **Status:** open
+
+### worker-lookup-chains
+
+- **Cause:** workers make one small independent lookup per turn at high context, and the `lookup-chain` nudge fires only in main sessions (`chainDue` in `scripts/hooks/context-threshold.mjs`); in `decision-records.md` the C4 leaf's chains at calls 65-67 and 79-82 cost 111k where batched they would have cost about 30k (waits on the user's call on the `regressed` OPT-065)
+- **Estimate:** about 80k weighted tokens per run, 1 retro, about 80k weighted tokens in total
+- **Fix size:** small, `chainDue` in `scripts/hooks/context-threshold.mjs` fires once per worker transcript, keyed by agent id
+- **Source:** `tips-from_decision-records.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
