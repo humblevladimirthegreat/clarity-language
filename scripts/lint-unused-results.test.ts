@@ -137,6 +137,49 @@ export function f(): void {
     assert.match(run.stdout, /^1 finding: /m);
   });
 
+  describe("the dropped-promise rule", () => {
+    /** The messages in `src/use.ts` holding `body`, as `line: message` strings. */
+    const dropped = (body: string): string[] => {
+      const root = project({ "src/use.ts": body });
+      return unusedResults(root).map((f) => `${f.file}:${f.line}: ${f.message}`);
+    };
+    const ASYNC = `async function work(): Promise<number> {\n  return 1;\n}\n`;
+
+    it("finds a promise dropped under src/: a call, `.then(onFulfilled)`, `.finally` and a promise-valued expression", () => {
+      const body = `${ASYNC}export function f(p: Promise<void> | undefined, ok: boolean): void {
+  work();
+  work().then((n) => n + 1);
+  work().finally(() => undefined);
+  ok && work();
+  p;
+}
+`;
+      assert.deepEqual(dropped(body), [
+        "src/use.ts:5: the promise of work is dropped; await it, return it or write `void ...`",
+        "src/use.ts:6: the promise of work().then is dropped; await it, return it or write `void ...`",
+        "src/use.ts:7: the promise of work().finally is dropped; await it, return it or write `void ...`",
+        "src/use.ts:8: a promise is dropped; await it, return it or write `void ...`",
+        "src/use.ts:9: a promise is dropped; await it, return it or write `void ...`",
+      ]);
+    });
+
+    it("passes a promise awaited, returned, assigned, `void`-ed with no comment, or handled by `.catch` or a two-handler `.then`", () => {
+      const body = `${ASYNC}let held: Promise<number> | undefined;
+export async function f(): Promise<number> {
+  await work();
+  held = work();
+  void work();
+  work().catch(() => undefined);
+  work().then(() => undefined, () => undefined).finally(() => undefined);
+  work().catch(() => 0).finally(() => undefined);
+  const n = work();
+  return n;
+}
+`;
+      assert.deepEqual(dropped(body), []);
+    });
+  });
+
   describe("the run-queue rules", () => {
     const QUEUE = `export class QueueRun {
   async stop(id: string, reason: string): Promise<never> {
@@ -200,7 +243,7 @@ export const g = (tr: QueueRun) => tr.stop("a", "failed");
       );
     });
 
-    it("finds a dropped promise of runPhases, merge or a QueueRun method, but passes it awaited, returned or `void`-ed", () => {
+    it("names a dropped promise of runPhases, merge or a QueueRun method, and passes it awaited, returned or `void`-ed", () => {
       const body = `export async function f(tr: QueueRun): Promise<void> {
   runPhases(tr, "a");
   merge(tr, "a");
@@ -212,20 +255,20 @@ export const g = (tr: QueueRun) => tr.stop("a", "failed");
 }
 `;
       assert.deepEqual(flow(body), [
-        "scripts/flow.ts:5: the promise of runPhases is dropped; await it or return it",
-        "scripts/flow.ts:6: the promise of merge is dropped; await it or return it",
-        "scripts/flow.ts:7: the promise of QueueRun.save is dropped; await it or return it",
+        "scripts/flow.ts:5: the promise of runPhases is dropped; await it, return it or write `void ...`",
+        "scripts/flow.ts:6: the promise of merge is dropped; await it, return it or write `void ...`",
+        "scripts/flow.ts:7: the promise of QueueRun.save is dropped; await it, return it or write `void ...`",
       ]);
     });
 
-    it("matches the declarations, not the names: an unrelated `stop` or `merge` passes, and so does a stop a test drives", () => {
+    it("matches the declarations, not the names: an unrelated `stop` passes, and so does a stop a test drives", () => {
       const body = `class Timer {
   async stop(): Promise<void> {}
 }
 async function merge2(): Promise<void> {}
 export async function f(t: Timer): Promise<void> {
   await t.stop();
-  merge2();
+  await merge2();
 }
 `;
       const test = `import type { QueueRun } from "./run-queue.ts";\nasync function rejects(p: Promise<unknown>): Promise<void> {\n  await p.catch(() => undefined);\n}\nexport async function t(tr: QueueRun): Promise<void> {\n  await rejects(tr.stop("a", "b"));\n}\n`;

@@ -125,7 +125,7 @@ export const BUILD_JOBS: readonly BuildJob[] = [
   // The generated blocks of unassigned-reserved.md from the reservation rows (check mode: fails when stale).
   { label: "unassigned rows", ...tsx("scripts/unassigned-rows.ts", "--check"), cache: cached("scripts/unassigned-rows.ts") },
   { label: "lint ageben", ...tsx("scripts/lint-ageben-docs.ts"), cache: cached("scripts/lint-ageben-docs.ts", { caches: ["tmp/cache/lint-ageben-pages.json"] }) },
-  { label: "eslint", command: "eslint", args: ["--cache", "--cache-location", tmpRel("cache", "eslint"), "docs/grammar/.vitepress/components"], cache: { own: "eslint --cache" } },
+  { label: "eslint", command: "eslint", args: ["--cache", "--cache-location", tmpRel("cache", "eslint"), "docs/grammar/.vitepress/components", "scripts", "src"], cache: { own: "eslint --cache" } },
   // VitePress builds dist/grammar/, then the publish extras; .venv/bin/python packages the flashcard decks from the pack
   // JSON Node has just written, so it reads only its script and the genanki pin besides.
   {

@@ -472,6 +472,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, its probe matched only heredoc edit scripts; no Bash call reached its timeout, and the pack shows no gaps between calls or after the last call
   - decision-records 2026-12-15: not exercised, the probe matched heredocs only; no Bash call ran to its timeout
   - rulings-roles-intention 2026-12-15: not exercised, no phase owner's Bash call ran to its timeout; the matches were JS heredocs holding `${`
+  - hygiene-eslint-code 2026-12-15: not exercised, no Bash call ran to its timeout in either owner; the probe matched only heredoc `${…}` text
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -884,6 +885,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -952,6 +954,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1023,6 +1026,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1089,6 +1093,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1406,6 +1411,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1455,6 +1461,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1503,6 +1510,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -1619,6 +1627,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: no effect, P1 owner ran `lint:cheat-sheet-print` 4 times with no edit between (calls 67–71, ~66k), piped through `tail`/`grep`, never saved a `--json` report
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -1663,6 +1672,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -1771,6 +1781,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: helped, diagnose-background fired 2 times in P1 (around calls 30 and 37, a `verify --changed` and a scoped `npm test` moved to the background); the owner kept editing C3 and read the saved output at calls 38, 41 and 45 (about 33k) without rerunning anything; no deny-stdin-read fire, so no misfire
   - decision-records 2026-12-15: helped, 3 diagnose-background fires on owners' verify runs moved to the background (P1 baseline, P2 verify); no timeout, rerun or kill followed
   - rulings-roles-intention 2026-12-15: helped, 4 `diagnose-background` fires (session build 2, P1 1, P2 1), 0 `deny-stdin-read`; after the P2 fire on its moved baseline the owner carried on and waited with `verify --wait`, with no `ps` and no polling
+  - hygiene-eslint-code 2026-12-15: no effect, `diagnose-background` fired 2 times (b9723e0c call 2, 6f7fd2e0 call 3, both `verify --baseline`); each owner went on without a rerun; none of the 13 heredocs hung; no `deny-stdin-read` fire
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -1856,6 +1867,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-056 The planner gathers its own reads into one call
 
@@ -1943,6 +1955,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: no effect, P1's scoped verify failed meta-docs key `cite-backlog` beside an epic-folders test; the owner reran the whole scoped verify (call 57, 18k), not the printed `lint:meta-docs` line (the test failure needed that rerun anyway)
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-060 follow-ups-prune --stale lists deleted-path and repeated items
 
@@ -1982,6 +1995,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, no follow-ups refill; P2 read `follow-ups.md` twice for a C4 item
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -2051,6 +2065,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -2106,6 +2121,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: no effect, mean ratio 30.48 over 3 spans in 1 phase (C1 1.6, C2 81.7 on a 0k read, C5 8.1) against `CLUSTER_FACTOR` 2.5; C2's files were read in the mapping span, and C3, C4 and C6 got no span of their own because they were committed together with C2 and C5; 2 of 3 spans are under half or over twice the mean; the owner reached 155k context, and the context-threshold hook fired 5 times
   - decision-records 2026-12-15: no verdict, mean ratio 5.42 over 3 spans in 2 phases (C1 3.1, C2+C3 2.4, C5 10.7; C4 read no file) against 2.5
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: no verdict, mean ratio 2.42 over 2 spans in 1 phase (C2 1.2, C4 3.6; C1 read no file) against 2.5
 
 ### OPT-065 Nudge a phase owner's lookup chains into one turn
 
@@ -2142,6 +2158,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: no effect, lookup-chain fired once in P1 after calls 20–22 (29k); later chains of three one-command turns cost about the same: calls 26–28 (46k) and 40, 42, 43 (49k)
   - decision-records 2026-12-15: no effect, P1 fired, then ran a one-lookup chain of 66k (calls 23-28); P2 fired at its 26k chain (calls 16-18) and ran none after
   - rulings-roles-intention 2026-12-15: no effect, `lookup-chain` fired early in each owner, yet one-lookup chains still cost 621k in the session build, 49k in P1 (calls 25–27) and 68k in P2 (calls 8–13, 18–20) after it
+  - hygiene-eslint-code 2026-12-15: helped, `lookup-chain` fired 2 times; b9723e0c's chain stopped one lookup after the fire (call 15, 6k) and had no later chain of 3 or more; 6f7fd2e0's fire came at its last lookup (call 21)
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -2176,6 +2193,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -2231,6 +2249,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-069 move-heading lists the steps to retire an emptied page
 
@@ -2263,6 +2282,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -2318,6 +2338,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: no effect, after the fire the one-lookup chains in P1 cost 46k (calls 26–28) and 49k (calls 40–43), each under the 50k trigger, so it is not promoted
   - decision-records 2026-12-15: promote, P1's one-lookup chain of 66k (calls 23-28) came after its lookup-chain fire; not applied: a second fire per session is outside the *Unattended* envelope (a nudge fires at most once per agent), so it stays deferred for the user
   - rulings-roles-intention 2026-12-15: promote, trigger met: P2 owner's one-lookup chains after its fire cost 68k (P1 49k, session build 621k); not applied: a second fire per agent is outside the *Unattended* envelope (*at most once per agent*), so it stays deferred for the user
+  - hygiene-eslint-code 2026-12-15: not exercised, after either fire no one-lookup chain ran 3 turns (0k); trigger not met
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -2348,6 +2369,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -2378,6 +2400,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -2407,6 +2430,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -2436,6 +2460,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -2485,6 +2510,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: helped, 12 `procedure-at-edit` fires in P1 before its Bash edits of `docs/grammar/`; K1 and K2 each passed their page checks at the first scoped verify (calls 56, 81)
+  - hygiene-eslint-code 2026-12-15: not exercised, no edit under `docs/grammar/`; the matches were `eslint.config.js` edits that name the components glob
 
 ### OPT-078 grammar-markdown warning names the per-page checks
 
@@ -2553,6 +2579,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -2579,6 +2606,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -2590,7 +2618,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions and owners in a worktree whose `test-times` found no times: whether they rerun it with `--dir` at once, rather than `find` over `tmp/` or copying main's files
 - **Harm:** a `--dir` read of stale times from the main checkout taken as the branch's own, such as a `--write` from them that moves rows the branch's tests never ran
 - **Probe:** `bash /find .*test-times|cp .*test-times-\*\.json|test-times .*--dir/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
   - lean-tests-trim-workflow 2026-12-13: helped, P1 read main's times with `test-times -- --dir` (call 16) when its worktree had none, with no `find` or copy; calls 19 to 22 (54k) then looked for the base's own times, which the snapshot baseline does not keep
@@ -2605,6 +2633,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -2631,6 +2660,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -2655,6 +2685,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -2679,6 +2710,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, at most two workers ran at once (C2 with C3, C5 with C4); no nudge fired
   - rulings-roles-intention 2026-12-15: not exercised, one worker in the whole run
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -2703,6 +2735,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -2726,6 +2759,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -2749,6 +2783,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -2772,6 +2807,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -2783,7 +2819,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions and workers that edit `scripts/lib/test-shards.ts` or `scripts/test.mjs`: whether they run `npm run -s test-times` and compare its `predicted seconds per shard` with `--shards` wall seconds before a full run, and whether a full run after a packer change still makes the slowest shard worse
 - **Harm:** a prediction far from the next full run's shard wall seconds that sent a session the wrong way, or extra preview runs with no full run saved
 - **Probe:** `edit scripts/lib/test-shards.ts` or `edit scripts/test.mjs`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
   - story-effort-required 2026-12-14: not exercised, probe matched nothing
@@ -2794,6 +2830,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, probe matched nothing
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -2821,7 +2858,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions whose `verify --changed` ran on a clean tree: whether they follow the FAIL with `verify -- --since main` rather than rerunning `--changed` or reading the FAIL as a broken change
 - **Harm:** a script, hook or prompt that runs `verify --changed` after committing and now stops on its exit 1, or a session that commits early to avoid it
 - **Probe:** `bash /verify -- --changed/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - token-report-story-sessions 2026-12-14: not exercised, all 7 `verify --changed` runs (2 in the session, 5 in leaves) had uncommitted work
   - story-effort-required 2026-12-14: not exercised, every `verify --changed` (P1 calls 73 and 93, P2 call 62, P3 call 39, the C6 leaf) ran on a dirty tree
@@ -2832,6 +2869,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, all three `verify --changed` runs in P1 (calls 30, 53, 62) ran on a tree with uncommitted edits
   - decision-records 2026-12-15: not exercised, every `verify --changed` ran on edited files, with no clean-tree FAIL
   - rulings-roles-intention 2026-12-15: not exercised, every `verify --changed` (session build 105, 176; P1 56, 81; the worker) ran on uncommitted edits
+  - hygiene-eslint-code 2026-12-15: not exercised, all 4 `verify --changed` runs (b9723e0c calls 22, 32, 40; 6f7fd2e0 call 17) had uncommitted work
 
 ### OPT-093 Main's full-runs line wins over a worktree's stale copy
 
@@ -2853,6 +2891,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - story-model 2026-12-15: not exercised, no `full-runs.jsonl` line was corrected; the probe matched a string inside an edit script
   - decision-records 2026-12-15: not exercised, probe matched nothing
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -2867,6 +2906,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - rulings-roles-intention 2026-12-15: not exercised, probe matched nothing
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -2880,6 +2920,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /procedure -- session-builds/`
 - **Status:** trial
 - **Runs:**
+  - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -2893,3 +2934,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /Decided by agent/`
 - **Status:** trial
 - **Runs:**
+  - hygiene-eslint-code 2026-12-15: helped, the landing owner moved both *Decided by agent* entries to the epic in one call (6f7fd2e0 call 22), with no grep of the epics or `backlog.md` for their format

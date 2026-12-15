@@ -2736,7 +2736,7 @@
     "tracked": true
   },
   "scripts/lint-unused-results.test.ts": {
-    "hash": "6a50b2885dc9",
+    "hash": "27720b9fab51",
     "reads": [
       "tsconfig.json"
     ],

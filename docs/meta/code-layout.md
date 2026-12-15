@@ -22,7 +22,8 @@ Editors only. How large hand-written source files stay small, and how to split o
 
 - **The lint** (`scripts/lint-unused-results.ts`, run by the build as `npm run lint:unused-results`) fails on a git or npm result thrown away unread anywhere under `scripts/`: an expression statement whose type is the git result of `scripts/lib/run-queue-procs.ts`, or the `Promise<boolean>` of a `Deps.npm` call, awaited or not.
 - **A deliberate discard** is written `void deps.git(...)`, with a comment on the line above saying why. A `void` discard with no comment is a finding too.
-- **The run-queue rules** in the same lint: a statement that drops the unawaited promise of a `QueueRun` method, `runPhases` or `merge` is a finding, and outside tests a call of `stop`, `halt`, `yieldSlot` or `blocked` is returned (`return tr.stop(...)`), since each ends the step.
+- **A dropped promise** under `scripts/` or `src/` is a finding of the same lint, in place of ESLint's type-aware `no-floating-promises`: a statement whose value is a promise that is not awaited, not assigned, and not handled by `.catch(handler)` or `.then(onFulfilled, onRejected)`. A deliberate discard is written `void promise`, with no comment needed; node's test runner calls (`it`, `describe`) pass.
+- **The run-queue rule** in the same lint: outside tests a call of `stop`, `halt`, `yieldSlot` or `blocked` is returned (`return tr.stop(...)`), since each ends the step.
 
 ## Fail loudly
 <!-- when: edits=src/**, scripts/**, docs/grammar/.vitepress/lib/**; runs=lint:fallbacks -->
