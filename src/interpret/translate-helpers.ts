@@ -3,7 +3,8 @@ import type { LexWord, NumberStem } from "../parse/types.js";
 import { type ListTerm } from "./steps.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
 import { compareValues, detailNumber, numberValue, wordStem, wordValue, type NumberValue } from "./value.js";
-import { type Conditional, type Ctx, type Frames, type Literal, type Why, type Wrap } from "./translate-types.js";
+import { type Conditional, type Ctx, type Frames, type Literal, type Part, type Why, type Wrap } from "./translate-types.js";
+import type { Translator } from "./translate.js";
 import { wrapHolder } from "./translate-rows.js";
 
 // ── Atoms ───────────────────────────────────────────────────────────────────
@@ -192,32 +193,44 @@ export function over(reading: Reading, a: Frame, b: Frame): boolean {
   return reading.order.some((o) => o.over === a && o.under === b);
 }
 
-/** R3-1 row 3: the MAY frame a `thul` stance list denies (`thomam thul`), when that is the reading's one stance list. */
-export function mayDenied(reading: Reading): Frame | undefined {
+/** The one frame a `thul` stance list denies, when that list is the reading's one stance list and its one member is a frame. */
+function thulDenied(reading: Reading): Frame | undefined {
   const lists = reading.stanceLists ?? [];
   const only = lists.length === 1 ? lists[0]! : undefined;
   const member = only?.key === "joinSeries:u" && only.values["ending"] === "l" && !only.details?.length && only.members.length === 1 ? only.members[0] : undefined;
-  return member && !("kind" in member && member.kind === "stanceList") && (member as Frame).key === "overlay:may:th" ? (member as Frame) : undefined;
+  return member && !("kind" in member && member.kind === "stanceList") ? (member as Frame) : undefined;
+}
+
+/**
+ * The accounting guard at a reading's end: leaves the reading on its first part no row used and returns false, else
+ * records the reading's accounting and returns true. The caller then writes its own last lines.
+ */
+export function accountReading(tr: Translator, reading: Reading, parts: Part[]): boolean {
+  const unused = parts.filter((p) => !tr.used.has(p.of));
+  if (unused.length) {
+    tr.leave(reading, { construction: unused[0]!.key, key: unused[0]!.key, reason: "unused", unused: unused.map((p) => p.text) });
+    return false;
+  }
+  tr.accounting.set(reading.id, { parts, used: tr.used });
+  return true;
+}
+
+/** R3-1 row 3: the MAY frame a `thul` stance list denies (`thomam thul`), when that is the reading's one stance list. */
+export function mayDenied(reading: Reading): Frame | undefined {
+  const f = thulDenied(reading);
+  return f?.key === "overlay:may:th" ? f : undefined;
 }
 
 /** R2-1 row 6: the *because* hinge a `thul` stance list denies (*not because*), when that is the reading's one stance list. */
 export function becauseDenied(reading: Reading): Frame | undefined {
-  const lists = reading.stanceLists ?? [];
-  const only = lists.length === 1 ? lists[0]! : undefined;
-  const member = only?.key === "joinSeries:u" && only.values["ending"] === "l" && !only.details?.length && only.members.length === 1 ? only.members[0] : undefined;
-  if (!member || ("kind" in member && member.kind === "stanceList")) return undefined;
-  const f = member as Frame;
-  return HINGE_KEYS.has(f.key) && /^because(\.|$)/.test(f.values["gloss"] ?? "") ? f : undefined;
+  const f = thulDenied(reading);
+  return f && HINGE_KEYS.has(f.key) && /^because(\.|$)/.test(f.values["gloss"] ?? "") ? f : undefined;
 }
 
 /** R4e-3: the condition hinge a `thul` stance list denies (`thohem thul blarl`), when that is the reading's one stance list. */
 export function hingeDenied(reading: Reading): Frame | undefined {
-  const lists = reading.stanceLists ?? [];
-  const only = lists.length === 1 ? lists[0]! : undefined;
-  const member = only?.key === "joinSeries:u" && only.values["ending"] === "l" && !only.details?.length && only.members.length === 1 ? only.members[0] : undefined;
-  if (!member || ("kind" in member && member.kind === "stanceList")) return undefined;
-  const f = member as Frame;
-  return HINGE_KEYS.has(f.key) && CONDITIONAL[f.values["gloss"] ?? ""] ? f : undefined;
+  const f = thulDenied(reading);
+  return f && HINGE_KEYS.has(f.key) && CONDITIONAL[f.values["gloss"] ?? ""] ? f : undefined;
 }
 
 /**

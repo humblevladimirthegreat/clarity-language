@@ -14,7 +14,7 @@
  * beside a verb, a feeling word, or a sake word with any frame or detail of its own stays left.
  */
 import { pool } from "./translate-conditions.js";
-import { claimTerms, isEmptyClaim, name, plainView, str, termFrames } from "./translate-helpers.js";
+import { accountReading, claimTerms, isEmptyClaim, name, plainView, str, termFrames } from "./translate-helpers.js";
 import { only } from "./translate-holder.js";
 import { readingPair } from "./translate-pairs.js";
 import type { Ctx, Frames, Why } from "./translate-types.js";
@@ -57,9 +57,7 @@ export function sakeRow(tr: Translator, reading: Reading, s: SakeClaim): void {
   pool(tr, reading, text, reading.claim, 1);
   tr.use(s.detail, s.frame, ...reading.frames);
   const parts = readingParts(reading);
-  const unused = parts.filter((p) => !tr.used.has(p.of));
-  if (unused.length) return tr.leave(reading, { construction: unused[0]!.key, key: unused[0]!.key, reason: "unused", unused: unused.map((p) => p.text) });
-  tr.accounting.set(reading.id, { parts, used: tr.used });
+  if (!accountReading(tr, reading, parts)) return;
   tr.readings.push(reading.id);
   tr.lines.push(`% ${reading.id}`, `on(${id}).`, ...out);
 }
