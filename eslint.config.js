@@ -59,4 +59,12 @@ export default [
       'no-unused-vars': ['warn', { vars: 'all', args: 'none', caughtErrors: 'none', ignoreRestSiblings: true }],
     },
   },
+  // tsc's noUnusedLocals already fails on an unused import in a .ts file, and the core rule misreads TypeScript (a
+  // mapped type's key, an import used only in {@link}), so it checks the .mjs files, which tsc does not read.
+  {
+    files: ['scripts/**/*.ts', 'src/**/*.ts'],
+    rules: {
+      'no-unused-vars': 'off',
+    },
+  },
 ]
