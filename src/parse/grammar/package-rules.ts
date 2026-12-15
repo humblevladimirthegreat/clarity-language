@@ -134,14 +134,15 @@ export function npPackageRule(p: GrammarParser, level: NpSlot, variant: "Package
 }
 
 /**
- * Parses a noun package's body: an optional `gl-` adjective, one of the given heads, the adjectives after it, and the tag
- * the `tagged` option asks for. Shared by the noun package rules and the citation rule (unit-rules.ts).
+ * Parses a noun package's body: the `gl-` adjectives before it, one of the given heads, the adjectives after it, and the
+ * tag the `tagged` option asks for. Shared by the noun package rules and the citation rule (unit-rules.ts).
  */
 export function npPackageBody(p: GrammarParser,
   heads: { type: TokenType; label: string | undefined }[],
   { gl, tag, tagged = "none" }: { gl: ParserRule; tag?: TokenType; tagged?: "none" | "optional" | "required" },
 ): void {
-  p.OPTION(() => p.SUBRULE(gl, { LABEL: "gPackage" }));
+  // Each `gl-` adjective leans on the head after them all (left-bound-adjectives.md#left-bound-adjectives).
+  p.MANY(() => p.SUBRULE(gl, { LABEL: "gPackage" }));
   p.or(
     1,
     heads.map(({ type, label }, i) => ({ ALT: () => p.consume(i + 1, type, label ? { LABEL: label } : undefined) })),

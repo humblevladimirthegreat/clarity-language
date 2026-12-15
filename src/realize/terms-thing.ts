@@ -25,15 +25,27 @@ export function beforeNounRelations(details: readonly MeaningDetail[], style: Li
   return last && style?.beforeG && details.at(-1) === last ? hosting : hosting.slice(0, -1);
 }
 
+/** A plain adjective with no words of its own, which a `gl-` word before the noun can carry. */
+const isBareAdjective = (d: MeaningDetail): boolean => d.key === "slot:adj" && !d.details?.length && !d.frames?.length && !d.content;
+
+/**
+ * The plain adjectives that go before the noun as `gl-` (left-bound-adjectives.md#left-bound-adjectives: either order
+ * reads alike): on the side `sentence.npPackage.gPackage` names, `afterHost`, none, except those of a term that is the
+ * whole of a verbless body and has nothing else after its noun, where a `/ɡ/` word ending the body would be its predicate
+ * (`style.adjsBefore`, predication.md#property-is-adj); on `beforeHost`, each one.
+ */
+export function beforeNounAdjectives(details: readonly MeaningDetail[], style: ListStyle | undefined): MeaningDetail[] {
+  const predicateAfter = !!style?.adjsBefore && details.every(isBareAdjective);
+  return predicateAfter || hostSide("sentence.npPackage.gPackage") === "before" ? details.filter(isBareAdjective) : [];
+}
+
 /** A thing term: its head word, cited or under `pos`, then its adjectives; a fraction may follow a plain noun on **-l**. */
 function thingRoleWord(term: Extract<MeaningTerm, { kind: "thing" }>, pos: RolePos, ending: Ending | undefined, tables: ClassifyTables, style?: ListStyle): string {
-  // A `/ɡl/` word goes before the noun it describes (`glonumul zodozel`, `[gl-angry | z-dog]`).
-  // A `/ɡl/` span goes there too (spans-as-words.md#gl-spans: `gl(gerulol) zodozel`, `[gl-ASIDE[g-red] | z-dog]`).
+  // A `/ɡl/` span goes before the noun it describes (spans-as-words.md#gl-spans: `gl(gerulol) zodozel`, `[gl-ASIDE[g-red] | z-dog]`).
   if (term.values["reading"] === "kind") return kindItself(term, pos, tables);
   const relations = beforeNounRelations(term.details ?? [], style);
-  // A plain `/ɡl/` word goes on the side `word.gl` names (`beforeHost`); after the noun it is no adjective (a gap).
-  const glBefore = (term.details ?? []).some((d) => d.key === "slot:gl") && hostSide("word.gl") === "before";
-  const before = (term.details ?? []).filter((d) => relations.includes(d) || isBeforeNounSpan(d) || (glBefore && d.key === "slot:gl" && !d.details?.length && !d.frames?.length && !d.content));
+  const adjectivesBefore = beforeNounAdjectives(term.details ?? [], style);
+  const before = (term.details ?? []).filter((d) => relations.includes(d) || isBeforeNounSpan(d) || adjectivesBefore.includes(d));
   const after = (term.details ?? []).filter((d) => !before.includes(d));
   return unit([
     ...before.map((d) =>

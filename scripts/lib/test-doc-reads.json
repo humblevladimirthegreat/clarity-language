@@ -4597,7 +4597,7 @@
     "tracked": true
   },
   "src/interpret/read.test.ts": {
-    "hash": "ec32fa714f3e",
+    "hash": "813cba11125f",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5659,7 +5659,7 @@
     "tracked": true
   },
   "src/parse/parse.test.ts": {
-    "hash": "9ddf57bcd2cb",
+    "hash": "e3d5246318ea",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6392,7 +6392,7 @@
     "tracked": true
   },
   "src/realize/terms-thing.test.ts": {
-    "hash": "5469536d87e1",
+    "hash": "5e156544d21e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

@@ -389,12 +389,11 @@ function buildGPackage(cst: CstNode): GPackage {
 
 function buildNpPackage(cst: CstNode): NpPackage {
   const gPackages = adjNodes(cst);
-  const firstG = gPackages[0];
-  const glAdj =
-    firstG && (childToken(firstG, "G")?.payload as LexWord | undefined)?.gl
-      ? buildGPackage(firstG)
-      : undefined;
-  const trailingAdjs = (glAdj ? gPackages.slice(1) : gPackages).map(buildGPackage);
+  // The `gl-` adjectives open the package, each leaning on its head (left-bound-adjectives.md#left-bound-adjectives).
+  const leading = gPackages.findIndex((g) => !(childToken(g, "G")?.payload as LexWord | undefined)?.gl);
+  const glCount = leading < 0 ? gPackages.length : leading;
+  const glAdjs = gPackages.slice(0, glCount).map(buildGPackage);
+  const trailingAdjs = gPackages.slice(glCount).map(buildGPackage);
   const headTok =
     childToken(cst, "Z") ??
     childToken(cst, "D") ??
@@ -404,7 +403,7 @@ function buildNpPackage(cst: CstNode): NpPackage {
     childToken(cst, "Citation")!;
   const tag = childToken(cst, "tag");
   return {
-    glAdj,
+    glAdjs,
     head: lexWordFromToken(headTok),
     adjs: trailingAdjs,
     ...(tag ? { tag: lexWordFromToken(tag) } : {}),
@@ -960,11 +959,10 @@ function buildLeftEdge(edge: CstNode | undefined): LeftEdge {
 
   const words = childNodes(cst, "turnWord");
   const mods = (word: CstNode): TurnWordMods => {
-    const glCst = childNodes(word, "glAdj")[0];
     const w = childTokens(word, "W").map(lexWordFromToken);
-    return { ...(glCst ? { glAdj: buildGPackage(glCst) } : {}), ...(w.length > 0 ? { w } : {}), adjs: adjNodes(word).map(buildGPackage) };
+    return { glAdjs: childNodes(word, "glAdj").map(buildGPackage), ...(w.length > 0 ? { w } : {}), adjs: adjNodes(word).map(buildGPackage) };
   };
-  const described = (list: TurnWordMods[]) => list.some((m) => m.glAdj || m.w || m.adjs.length > 0);
+  const described = (list: TurnWordMods[]) => list.some((m) => m.glAdjs.length > 0 || m.w || m.adjs.length > 0);
   const calls = words.filter((word) => childToken(word, "Vocative"));
   const reactions = words.filter((word) => childToken(word, "Interjection"));
   const vocatives = calls.map((call) => lexWordFromToken(childToken(call, "Vocative")!));

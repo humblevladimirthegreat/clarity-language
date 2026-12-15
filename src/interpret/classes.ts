@@ -138,7 +138,6 @@ const OTHER_TABLE: Record<string, FromRows> = {
   "slot:adj": FROM_ROWS,
   "slot:w": FROM_ROWS,
   "slot:hosted": FROM_ROWS,
-  "slot:gl": FROM_ROWS,
   "slot:asOf": FROM_ROWS,
   "slot:likeness": FROM_ROWS,
   "slot:grounds": FROM_ROWS,

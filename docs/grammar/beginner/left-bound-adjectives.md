@@ -20,7 +20,7 @@ Inbound links: npm run page-refs -- left-bound-adjectives.md
 # Adjectives first {#adjectives-before-the-noun}
 
 ### Adjectives before the noun (`gl-`) {#left-bound-adjectives}
-<!-- Agent summary: `gl-` adjective = `/ɡ/` + `l` + root + ending; it describes the next noun, not the one before, and means the same as the plain `/ɡ/` word after the noun (`glonumul zodozel` = `zodozel gonumul` = an angry dog). The plain `/ɡ/` word after the noun is the usual form; use `gl-` for meter or emphasis, or to free the spot after the noun for another adjective (`glonumul zodozel gelazem`). Between two nouns the `l` decides which noun is described: `zodozel gonumul dogozel vayebel.` = an angry dog sees a cat; `zodozel glonumul dogozel vayebel.` = a dog sees an angry cat. Near miss: in a sentence with a verb, a plain `/ɡ/` word before every noun has no reading; put the adjective first with `gl-` (`glonumul zodozel vowurol.`). Attachment (clause.md#role-letters): plain `/ɡ/` binds left, `gl-` binds right, to the next noun; its `l` = bound by position, like `bl-`'s but toward the next word. A `/w/` word still goes immediately before it (`welazem glonumul zodozel`); a `bl-` word it hosts still follows it. A noun must follow: with none, use a plain `/ɡ/` word after the noun. The noun may be a call (`glonumul yodozel.`). On `/b/`, `bl-` is a different job, not a different order. -->
+<!-- Agent summary: `gl-` adjective = `/ɡ/` + `l` + root + ending; it describes the next noun, not the one before, and means the same as the plain `/ɡ/` word after the noun (`glonumul zodozel` = `zodozel gonumul` = an angry dog). The plain `/ɡ/` word after the noun is the usual form; use `gl-` for meter or emphasis, or to free the spot after the noun for another adjective (`glonumul zodozel gelazem`). Several `gl-` words can stand before one noun, each describing it (`glonumul glelazem zodozel` = `zodozel gonumul gelazem`). Between two nouns the `l` decides which noun is described: `zodozel gonumul dogozel vayebel.` = an angry dog sees a cat; `zodozel glonumul dogozel vayebel.` = a dog sees an angry cat. Near miss: in a sentence with a verb, a plain `/ɡ/` word before every noun has no reading; put the adjective first with `gl-` (`glonumul zodozel vowurol.`). Attachment (clause.md#role-letters): plain `/ɡ/` binds left, `gl-` binds right, to the next noun; its `l` = bound by position, like `bl-`'s but toward the next word. A `/w/` word still goes immediately before it (`welazem glonumul zodozel`); a `bl-` word it hosts still follows it. A noun must follow: with none, use a plain `/ɡ/` word after the noun. The noun may be a call (`glonumul yodozel.`). On `/b/`, `bl-` is a different job, not a different order. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #left-bound-adjectives | rows 010b4362487d | prose ac95f9234793 | first stamp by agent 2026-12-12
 rows: 3 (src/grammar/clause/modifiers.ts)
@@ -61,6 +61,14 @@ Since both orders mean the same, the plain `/ɡ/` word after the noun is the usu
 > `glonumul zodozel gelazem vowurol.`
 >
 > [gl-angry | z-dog | g-big] | v-walk
+>
+> "A big angry dog walks."
+
+You can also put more than one `gl-` word before a noun. Each one describes that noun, so the sentence below means the same as `zodozel gonumul gelazem vowurol.`:
+
+> `glonumul glelazem zodozel vowurol.`
+>
+> [gl-angry | gl-big | z-dog] | v-walk
 >
 > "A big angry dog walks."
 
@@ -183,14 +191,14 @@ z-Ahelan | [gl-blue | d-train] | v-see
 
 #### Pick one {#beginner-pick-one}
 
-**1.** *Azozon sees a sleepy Ahelan.* (*sleepy* first) `zazozon gluzemel dahelan vayebel.` or `zazozon dahelan guzemel vayebel.`
+**1.** *Azozon sees a sleepy Ahelan.* `zazozon gluzemel dahelan vayebel.` or `zazozon guzemel dahelan vayebel.`
 
 ::: details Show answer
 `zazozon gluzemel dahelan vayebel.`
 
 z-Azozon | [gl-sleepy | d-Ahelan] | v-see
 
-**`gl-`** leans on the noun ahead; a plain `/ɡ/` after the noun would still be *sleepy Ahelan*, but *sleepy* would not come first.
+**`gl-`** leans on the noun after it, Ahelan; a plain `/ɡ/` word in that spot would describe Azozon, the noun before it.
 :::
 
 #### Fix it {#beginner-fix-it}

@@ -338,7 +338,7 @@ export function adjDetail(pkg: GPackage, here: Here, clause: Clause): Detail {
 
 function itemTerm(pkg: NpPackage, here: Here, clause: Clause): Term {
   // A mention marker before a span: the span is a literal term (spans-as-words.md#mention).
-  const mention = pkg.glAdj?.word.reading === "mention" && pkg.head.family.kind === "writingSpan";
+  const mention = pkg.glAdjs.some((adj) => adj.word.reading === "mention") && pkg.head.family.kind === "writingSpan";
   const term = mention ? mentionTerm(pkg.head, here) : headTerm(pkg.head, here, clause);
   // A joined adjective list (joins.md#right-close) is read as its list, joins and fences included; `adjs` repeats its
   // adjectives flat, so only the ones outside it are read one by one.
@@ -346,7 +346,7 @@ function itemTerm(pkg: NpPackage, here: Here, clause: Clause): Term {
   // The parser's `predicateAdj`, a stacked hinge pair's lead with it: what a verbless clause's noun is (predication.md#property-is-adj).
   const predicate = predicateAdjs(clause, pkg.adjs);
   const own = pkg.adjs.filter((adj) => !inList.has(adj) && !predicate.includes(adj));
-  const details = unpickStandIn(unitAmounts([...(pkg.glAdj ? [pkg.glAdj] : []), ...own].map((adj) => adjDetail(adj, here, clause))), pkg.head, here);
+  const details = unpickStandIn(unitAmounts([...pkg.glAdjs, ...own].map((adj) => adjDetail(adj, here, clause))), pkg.head, here);
   if (predicate.length) {
     const claim = thing(predicate.at(-1)!.word);
     if (claim.kind === "thing") resumedRelation(predicate.at(-1)!.word, here, claim.values);

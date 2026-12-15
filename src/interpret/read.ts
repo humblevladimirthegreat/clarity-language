@@ -816,7 +816,7 @@ function edgeDetails(left: LeftEdge, here: Here, clause: Clause): void {
       if (!mod || !frame) return;
       const box = detailOf(wordKey(word), word, "frame");
       for (const w of mod.w ?? []) modifier(w, here, box);
-      const details = [...(mod.glAdj ? [mod.glAdj] : []), ...mod.adjs].map((adj) => adjDetail(adj, here, clause));
+      const details = [...mod.glAdjs, ...mod.adjs].map((adj) => adjDetail(adj, here, clause));
       frame.details = [...(frame.details ?? []), ...details, ...(box.details ?? [])];
       if (box.frames?.length) frame.inner = [...(frame.inner ?? []), ...box.frames];
     });

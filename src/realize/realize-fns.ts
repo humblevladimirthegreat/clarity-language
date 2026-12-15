@@ -28,7 +28,7 @@ import { pronounLeaf } from "./terms-pronoun.js";
 import { quoteRoleWord, quoteVerbWord } from "./terms-quote.js";
 import { liftRanges } from "./terms-range.js";
 import { standInLeaf } from "./terms-stand-in.js";
-import { beforeNounRelations } from "./terms-thing.js";
+import { beforeNounAdjectives, beforeNounRelations } from "./terms-thing.js";
 import { barLeaf, joinRelationWord, plainWord, stemLabel, termHook, thingLeaf, verbWord } from "./terms.js";
 
 /** Any function, whatever it takes. */
@@ -82,6 +82,7 @@ export const REALIZE_FNS: Readonly<Record<string, RealizeEntry>> = {
 
   // ---- conditions: whether or which ----
   actOrder: { fn: actOrder, reason: "condition", why: "the body order the first act word sets, by its series: `e` a question, `o` a command, else a statement" },
+  beforeNounAdjectives: { fn: beforeNounAdjectives, reason: "condition", why: "which plain adjectives go before the noun as `gl-`: those of a term that is the whole of a verbless body with nothing else after its noun, where a `/ɡ/` word ending the body would be the predicate" },
   beforeNounRelations: { fn: beforeNounRelations, reason: "condition", why: "which hosting relation words go before the noun as `gl-`: all but the last, and the last when a `/ɡ/` word follows" },
   bodyPieces: { fn: bodyPieces, reason: "condition", why: "a verb list with no `verbShared` link keeps an object read before the subject there, a test over the claim's links" },
   linkerDenial: { fn: linkerDenial, reason: "condition", why: "a sentence-initial `xun` written as the denial its stance frame says, when the frame's values match" },

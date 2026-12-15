@@ -93,10 +93,10 @@ function shared(cur: Cursor, item: CoordShared): GlossNode | undefined {
 }
 
 function npPackage(cur: Cursor, pack: NpPackage): GlossNode | undefined {
-  const gl = pack.glAdj ? gPackage(cur, pack.glAdj) : undefined;
+  const gl = pack.glAdjs.map((adj) => gPackage(cur, adj));
   const head = cur.take(pack.head);
   const adjs = pack.adjCoord ? gCoordNodes(cur, pack.adjCoord) : pack.adjs.map((adj) => gPackage(cur, adj));
-  return group([gl, head, ...adjs, cur.take(pack.tag)]);
+  return group([...gl, head, ...adjs, cur.take(pack.tag)]);
 }
 
 function npItem(cur: Cursor, item: NpItem): GlossNode | undefined | (GlossNode | undefined)[] {
@@ -253,9 +253,9 @@ function subjectAndPredicate(cur: Cursor, clause: Clause): GlossNode[] | undefin
   const pack = item.package;
   const preds = predicateAdjs(clause, pack.adjs);
   if (preds.length === 0) return undefined;
-  const gl = pack.glAdj ? gPackage(cur, pack.glAdj) : undefined;
+  const gl = pack.glAdjs.map((adj) => gPackage(cur, adj));
   const own = pack.adjs.filter((adj) => !preds.includes(adj)).map((adj) => gPackage(cur, adj));
-  const subject = group([gl, cur.take(pack.head), ...own]);
+  const subject = group([...gl, cur.take(pack.head), ...own]);
   const predicate = group(preds.map((adj) => gPackage(cur, adj)));
   return [subject, predicate].filter((n): n is GlossNode => n !== undefined);
 }
@@ -337,8 +337,8 @@ function leftEdgeNodes(cur: Cursor, left: LeftEdge): GlossNode[] {
     // A call or reaction groups with what describes it (`[gl-Aluden | y-Ohu]`, `[y-Ohu | g-Aluden]`, `[w-very | y-amazement]`).
     const call = left.vocatives.indexOf(word);
     const mods = call >= 0 ? left.vocativeAdjs?.[call] : left.interjectionMods?.[left.interjections.indexOf(word)];
-    const gl = mods?.glAdj ? gPackage(cur, mods.glAdj) : undefined;
-    const n = group([gl, ...(mods?.w ?? []).map((m) => cur.take(m)), cur.take(word), ...(mods?.adjs ?? []).map((adj) => gPackage(cur, adj))]);
+    const gl = (mods?.glAdjs ?? []).map((adj) => gPackage(cur, adj));
+    const n = group([...gl, ...(mods?.w ?? []).map((m) => cur.take(m)), cur.take(word), ...(mods?.adjs ?? []).map((adj) => gPackage(cur, adj))]);
     if (n) out.push(n, word.at);
   }
   // Each hook groups with the `/w/` words right before it.

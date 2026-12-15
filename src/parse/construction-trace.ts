@@ -177,6 +177,12 @@ function traceRule(name: string): string {
   return name;
 }
 
+/**
+ * A `gl-` adjective's package: its head word traces as `word.gl` alone, never as the `/ɡ/` adjective
+ * `sentence.gPackage.G`, which is the plain one after its noun (clause.md#adjectives-ɡ).
+ */
+const GL_PACKAGE = /^glPackage(Z|D|B|Turn|Citation)$/;
+
 /** Child keys of a noun list's part that are one lesson at every slot (`npCoordPart.itemHook`). */
 const SLOTLESS_PART_KEYS = new Set(["itemHook", "itemHookBound", "groupTag"]);
 
@@ -330,7 +336,7 @@ function addCstNode(node: CstNode, out: Set<string>, rule: string, moved: Set<Cs
       }
     } else if (key === "standaloneJoin" && elements.every((element) => isCstNode(element) && closes.has(element))) {
       out.add(traceId(rule, "gJoinClose"));
-    } else out.add(traceId(rule, key));
+    } else if (!(key === "G" && GL_PACKAGE.test(rule))) out.add(traceId(rule, key));
     for (const element of elements) {
       if (isCstNode(element)) addCstNode(element, out, TRANSPARENT_RULES.has(element.name) ? rule : element.name, moved, closes);
       else addToken(element, out);

@@ -114,6 +114,11 @@ export type ListStyle = {
    */
   beforeG?: boolean;
   /**
+   * The term is the whole of a verbless body, with no predicate or detail beside it: a `/ɡ/` word after it would be the predicate
+   * (predication.md#property-is-adj), so the term writes its plain adjectives before its noun as `gl-` (`glonumul zodozel`).
+   */
+  adjsBefore?: boolean;
+  /**
    * A verb list's item (verb-and-stance-joins.md#vp-clause-forms): the clause ends at its verb, so its recipient and
    * extra nouns come before it (`[b-Ahelan | v-tell]`).
    */

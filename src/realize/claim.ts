@@ -276,8 +276,13 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
     const standIn = standIns.phrase(term, r);
     // A range on the noun's count follows its phrase (terms-range.ts: `[z-dog | g-three] | through | g-five`).
     const ranges = standIn === undefined ? attempt(term.kind, () => liftRanges(term, writers), [PLACEHOLDER]) : [];
-    // A lone subject before its `/ɡ/` predicate (longer-chains.md#complex-chaining: `glorel blazozon zagayul gorel blebayol`).
-    const termStyle = r === "z" && !claim.verb && claim.predicate.length && Object.keys(claim.roles).length === 1 ? { ...style, beforeG: true } : style;
+    // A lone subject with no verb: a `/ɡ/` word after it is the predicate (predication.md#property-is-adj). Before one, a
+    // hosting relation word goes before the noun as `gl-` (longer-chains.md#complex-chaining: `glorel blazozon zagayul gorel
+    // blebayol`); when the subject is the whole body, its plain adjectives do (left-bound-adjectives.md#left-bound-adjectives:
+    // `glonumul zodozel`).
+    const lone = r === "z" && !claim.verb && Object.keys(claim.roles).length === 1;
+    const whole = lone && !claim.predicate.length && !claim.details.length;
+    const termStyle = lone && claim.predicate.length ? { ...style, beforeG: true } : whole ? { ...style, adjsBefore: true } : style;
     return [...withAttached(r, carrying(term, standIn ?? roleTerm(term, r, endings.get(r), tables, termStyle))), ...ranges];
   };
   const groups = placed.filter((_, i) => roles[i] !== "b").map(piece);

@@ -380,12 +380,13 @@ const GL_TARGET_HEADS: [GlTarget, TokenType[]][] = [
 
 /**
  * A `gl-` adjective leans on the word after it (left-bound-adjectives.md#left-bound-adjectives), past its own hosted `/b/` (with the
- * list that fills it and its amount) and the plain adjectives that describe that `/b/` (`glugol bazawan gugol zodogal`).
+ * list that fills it and its amount), the plain adjectives that describe that `/b/` (`glugol bazawan gugol zodogal`) and the
+ * `gl-` adjectives after it, which lean on the same word (`glonumul glelazem zodozel`).
  */
 function glTypeAt(tokens: IToken[], at: number): TokenType | undefined {
   if (!tokenIs(tokens[at]!, GGl)) return undefined;
   let next = at + 1;
-  while (tokens[next] && tokenIs(tokens[next]!, W, GPlain, HostedB, Amount)) {
+  while (tokens[next] && tokenIs(tokens[next]!, W, GPlain, GGl, HostedB, Amount)) {
     const joined = tokens[next]!.tokenType === HostedBJoined;
     next += 1;
     if (!joined) continue;

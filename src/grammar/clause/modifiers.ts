@@ -24,22 +24,24 @@ export const grammar = {
         { anchor: "clause.md#adjectives-ɡ", quote: "Mark it with `/ɡ/` and put it right after the noun it describes" },
         { anchor: "clause.md#adjectives-ɡ", quote: "Since an adjective follows its noun, moving it changes which noun it describes." },
       ],
-      accept: ["zodozel gonumul vowurol.", "zodozel dogozel gonumul vayebel.", "zodozel gadurom vowurol."],
+      accept: ["zodozel gonumul vowurol.", "zodozel dogozel gonumul vayebel.", "zodozel gadurom vowurol.", "glonumul zodozel vowurol."],
       reject: [],
       differ: [["zodozel gonumul dogozel vayebel.", "zodozel dogozel gonumul vayebel."]],
+      // The `gl-` word and the `/ɡ/` word after the noun read alike (`word.gl`); the realizer writes the usual one, after
+      // the noun (left-bound-adjectives.md#left-bound-adjectives), on the side this row names, and `gl-` where a `/ɡ/` word
+      // after it would be a verbless clause's predicate (`beforeNounAdjectives`, src/realize/terms-thing.ts).
+      prefer: { preferSlot: "afterHost", realize: "beforeNounAdjectives" },
     },
-    // The `/ɡ/` word of a package reads `slot:hosted` (classes.ts, `/^(hUnitRule|gPackage)\.[BG]$/`), the hosted `/b/`
-    // key, not `slot:adj`: the row follows the engine (run-state R3, Differences).
+    // The plain `/ɡ/` word of a package; a `gl-` word's traces as `word.gl` alone (construction-trace.ts `GL_PACKAGE`).
     {
       id: "sentence.gPackage.G",
       shape: "placement",
       summary: "/ɡ/ adjective",
-      taughtAt: "clause.md#adjectives-ɡ",
       placement: { scope: "clause", positions: [{ name: "adjective", slot: { letters: ["g"] }, min: 1, max: 1 }] },
-      reads: { class: "structure", classKey: "slot:hosted" },
+      reads: { class: "detail:adjective", classKey: "slot:adj" },
       status: "allowed",
       cite: [
-        { anchor: "clause.md#extra-nouns", quote: "Put the relation word in `/ɡ/`, `/h/`, or `/th/`, then put the other noun right after it, with `l` after the `b`." },
+        { anchor: "clause.md#adjectives-ɡ", quote: "Mark it with `/ɡ/` and put it right after the noun it describes" },
         { anchor: "clause.md#adjectives-ɡ", quote: "A noun can have several adjectives after it, and each one describes that noun." },
       ],
       accept: ["zodozel gonumul gowurol dogozel vayebel."],
@@ -182,15 +184,22 @@ export const grammar = {
       shape: "word",
       summary: "gl- left-bound adjective",
       slots: [{ letters: ["g"] }],
-      reads: { class: "detail:adjective", classKey: "slot:gl" },
-      prefer: { preferSlot: "beforeHost" },
+      // It reads as the `/ɡ/` word after the noun (`same`), so its key's class is taught where that one is.
+      reads: { class: "detail:adjective", classKey: "slot:adj", classAnchor: "clause.md#adjectives-ɡ" },
       status: "allowed",
       cite: [
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "add `l` as the second letter (`/ɡ/` + `l` + root + ending), and the adjective describes the *next* noun instead of the one before it." },
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "The extra `l` only moves the adjective, so the phrase below means the same as `zodozel gonumul`." },
       ],
-      accept: ["glonumul zodozel vowurol.", "glonumul zodozel gelazem vowurol.", "zodozel glonumul dogozel vayebel.", "welazem glonumul zodozel vowurol."],
+      accept: [
+        "glonumul zodozel vowurol.",
+        "glonumul zodozel gelazem vowurol.",
+        "zodozel glonumul dogozel vayebel.",
+        "welazem glonumul zodozel vowurol.",
+        "glonumul glelazem zodozel vowurol.",
+      ],
       reject: [],
+      same: [["glonumul zodozel vowurol.", "zodozel gonumul vowurol."], ["glonumul glelazem zodozel vowurol.", "zodozel gonumul gelazem vowurol."]],
       differ: [["zodozel glonumul dogozel vayebel.", "zodozel gonumul dogozel vayebel."]],
     },
     {
@@ -202,19 +211,17 @@ export const grammar = {
       placement: {
         scope: "sentence",
         positions: [
-          { name: "adjective", slot: { letters: ["g"] }, min: 1, max: 1 },
+          { name: "adjectives", slot: { letters: ["g"] }, min: 1 },
           { name: "call", slot: { letters: ["y"] }, min: 1, max: 1 },
         ],
       },
       reads: { class: "frame:call", classKey: "edge:vocative" },
-      // The realizer writes a call's `gl-` words right before the `/y/` word (`described`, src/realize/acts.ts).
-      prefer: { preferSlot: "beforeHost" },
       status: "allowed",
       cite: [
         { anchor: "speech-moves.md#vocative", quote: "The call can be the whole turn or come before a clause." },
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "That noun can also be a [call](speech-moves.md#vocative), the word you address someone with:" },
       ],
-      accept: ["glonumul yodozel.", "glonumul yodozel. zazozon vowurol."],
+      accept: ["glonumul yodozel.", "glonumul yodozel. zazozon vowurol.", "glonumul glelazem yalon."],
       reject: [],
     },
     // A plain `/ɡ/` that opens a clause with a verb: the clause's first predicate, noun or verb unit (past stance words,

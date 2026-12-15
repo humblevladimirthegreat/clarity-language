@@ -66,10 +66,9 @@ describe("realizer: a thing term entry", () => {
     }
   });
 
-  it("puts a plain `/ɡl/` word on the side `word.gl` names, and after the noun writes none (rows.ts)", () => {
-    const text = "zodozel glonumul dogozel vowurol.";
-    assert.equal(realized(text).out.join(" "), text);
-    const after = preferRows().map((row) => (row.id === "word.gl" ? { ...row, prefer: { ...row.prefer, preferSlot: "afterHost" as const } } : row));
-    assert.match(withPreferRows(after, () => realized(text).out.join(" ")), /term detail slot:gl/);
+  it("puts a plain adjective on the side `sentence.npPackage.gPackage` names, before the noun as `gl-` (rows.ts)", () => {
+    assert.equal(realized("zodozel glonumul dogozel vowurol.").out.join(" "), "zodozel dogozel gonumul vowurol.");
+    const before = preferRows().map((row) => (row.id === "sentence.npPackage.gPackage" ? { ...row, prefer: { ...row.prefer, preferSlot: "beforeHost" as const } } : row));
+    assert.equal(withPreferRows(before, () => realized("zodozel dogozel gonumul vowurol.").out.join(" ")), "zodozel glonumul dogozel vowurol.");
   });
 });

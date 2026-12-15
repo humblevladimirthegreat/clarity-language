@@ -678,7 +678,7 @@ describe("reader: every word in one place (R6a coverage fixes)", () => {
 
   it("left-bound-adjectives.md:19: an adjective on a reaction is a detail on its frame", () => {
     const reading = placed("[gl-angry | y-dog]");
-    assert.equal(frame(reading, "attitude").details?.[0]?.key, "slot:gl");
+    assert.equal(frame(reading, "attitude").details?.[0]?.key, "slot:adj");
   });
 
   it("stand-in-roles.md:28: a verb stand-in's dependent nests on the verb", () => {
