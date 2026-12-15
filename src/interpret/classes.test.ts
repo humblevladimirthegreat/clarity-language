@@ -44,14 +44,6 @@ describe("classification table (docs/meta/grammar-tables.md#rows)", () => {
     );
   });
 
-  it("maps every construction id to a row (interpreter.md#classification-table)", () => {
-    const unmapped = [...constructionRegistry(overlays).keys()].filter((id) => {
-      const key = constructionKey(id, overlays);
-      return !key || !CLASSES[key];
-    });
-    assert.deepEqual(unmapped, [], "give each new construction row a `reads.classKey` or an `idKey` that CLASSES holds (src/grammar/)");
-  });
-
   it("maps each registry id to the key on its row, which CLASSES holds", () => {
     const ids = rowIdKeys();
     const registry = [...constructionRegistry(overlays).keys()];
@@ -63,22 +55,27 @@ describe("classification table (docs/meta/grammar-tables.md#rows)", () => {
       const mapped = constructionKey(id, overlays);
       return mapped === key ? [] : [`${id}: constructionKey ${mapped} ≠ row ${key}`];
     });
-    assert.deepEqual(differ, []);
+    assert.deepEqual(differ, [], "give each new construction row a `reads.classKey` or an `idKey` that CLASSES holds (src/grammar/)");
   });
 
-  it("maps a hook id to its row's class key, where the rows and the old mapping differed (the rows win)", () => {
-    assert.equal(constructionKey("sentence.hookUnit.Hook", overlays), "hookJob:discourse");
-    assert.equal(constructionKey("sentence.hookUnit.W", overlays), "unit:hook");
-    assert.equal(constructionKey("hook.el", overlays), "edge:hook");
-    assert.equal(constructionKey("hook.al", overlays), "edge:hook");
-    assert.equal(constructionKey("hook.uem", overlays), "wordFamily:hook");
-  });
-
-  it("reads the unpicked marker `wohevem` as a detail (knowing.md#when-unsure)", () => {
-    assert.equal(CLASSES["overlay:unpicked:w"]?.cls, "detail:unpicked");
-    assert.equal(constructionKey("overlay.ohevem.w", overlays), "overlay:unpicked:w");
-    assert.equal(CLASSES["overlay:unpicked:g"]?.cls, "detail:unpicked");
-    assert.equal(constructionKey("overlay.ohevem.g", overlays), "overlay:unpicked:g");
+  it("maps a hook id to its row's class key, where the rows and the old mapping differed (the rows win), and the unpicked marker `wohevem` to a detail (knowing.md#when-unsure)", () => {
+    const ids: [string, string][] = [
+      ["sentence.hookUnit.Hook", "hookJob:discourse"],
+      ["sentence.hookUnit.W", "unit:hook"],
+      ["hook.el", "edge:hook"],
+      ["hook.al", "edge:hook"],
+      ["hook.uem", "wordFamily:hook"],
+      ["overlay.ohevem.w", "overlay:unpicked:w"],
+      ["overlay.ohevem.g", "overlay:unpicked:g"],
+    ];
+    assert.deepEqual(
+      ids.map(([id]) => [id, constructionKey(id, overlays)]),
+      ids,
+    );
+    assert.deepEqual(
+      [CLASSES["overlay:unpicked:w"]?.cls, CLASSES["overlay:unpicked:g"]?.cls],
+      ["detail:unpicked", "detail:unpicked"],
+    );
   });
 });
 

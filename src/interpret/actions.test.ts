@@ -34,23 +34,12 @@ describe("readActions on the wizard pilot", () => {
     ["give", "ewa", ["z=a", "d=o", "b=e:eye"], ["give.needs"], ["give.gives"], 1],
   ];
 
-  it("gives one record per described verb, in text order", () => {
+  it("gives one record per described verb, in text order, with its verb, roles, needs, gives, yields and no gaps", () => {
     assert.deepEqual(
-      wizard.map((r) => r.name),
-      table.map(([name]) => name),
+      wizard.map((r) => [r.name, r.verb, r.roles.map(roleText), labels(r.needs), labels(r.gives), r.yields.length, r.gaps]),
+      table.map((row) => [...row, []]),
     );
   });
-
-  for (const [name, verb, roles, needs, gives, yields] of table)
-    it(name, () => {
-      const r = record(name);
-      assert.equal(r.verb, verb);
-      assert.deepEqual(r.roles.map(roleText), roles);
-      assert.deepEqual(labels(r.needs), needs);
-      assert.deepEqual(labels(r.gives), gives);
-      assert.equal(r.yields.length, yields);
-      assert.deepEqual(r.gaps, []);
-    });
 
   it("reads a need's condition, and the case it holds in", () => {
     const [known] = record("find").needs;

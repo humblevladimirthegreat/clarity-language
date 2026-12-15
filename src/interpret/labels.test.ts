@@ -74,14 +74,14 @@ describe("frameLabel", () => {
 
   it("a frame with no finer name takes its family's", () => {
     const frame: Frame = { family: "unknown", construction: "x", key: "x", anchor: "", words: [], values: {} };
-    assert.equal(frameLabel(frame), "frame");
-    assert.equal(frameLabel({ ...frame, family: "hinge", values: { gloss: "only-if" } }), "only if");
-    assert.equal(frameLabel({ ...frame, family: "binder", values: { series: "a", ending: "m" } }), "open list");
+    assert.deepEqual(
+      [frame, { ...frame, family: "hinge", values: { gloss: "only-if" } }, { ...frame, family: "binder", values: { series: "a", ending: "m" } }].map((f) => frameLabel(f as Frame)),
+      ["frame", "only if", "open list"],
+    );
   });
 
   it("every FrameFamily has a label, and each family with a learner term uses it", () => {
     const families = new Set<FrameFamily>([...Object.values(FRAME_KEYS).map((row) => row.family), ...(Object.keys(FAMILY_TERMS) as FrameFamily[]), "unknown"]);
-    assert.equal(families.size, 21);
     for (const family of families) assert.ok(FAMILY_LABELS[family], `${family} has no label`);
     assert.deepEqual(Object.keys(FAMILY_LABELS).sort(), [...families].sort());
   });

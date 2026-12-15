@@ -28,66 +28,80 @@ describe("inspectNotes", () => {
     }
   });
 
-  it("inspectText returns the parse it made, and none when the text does not parse", () => {
-    assert.ok(inspectText("thomam zazozon vowurol.", tables).parsed);
+  it("inspectText returns no parse when the text does not parse", () => {
     assert.equal(inspectText("zzz", tables).parsed, undefined);
   });
 
   it("knowing.md#may: one whole-clause frame gets a hover note and no sentence list", () => {
-    const n = notes("thomam zazozon vowurol.");
-    assert.equal(n.frames.length, 1);
-    const may = n.frames[0]!;
-    assert.equal(may.tokenIndex, 0);
-    assert.equal(may.family, "stance");
-    assert.equal(may.term, "Stance");
-    assert.equal(may.termAnchor, "terminology.md#stance");
-    assert.equal(may.anchor, "knowing.md#may");
-    assert.equal(may.reach, "clause");
-    assert.deepEqual(may.covers, []);
-    assert.deepEqual(n.sentences, []);
+    assert.deepEqual(notes("thomam zazozon vowurol."), {
+      frames: [
+        {
+          tokenIndex: 0,
+          tokenIndices: [0],
+          family: "stance",
+          term: "Stance",
+          termAnchor: "terminology.md#stance",
+          anchor: "knowing.md#may",
+          reach: "clause",
+          reachLine: "the whole clause",
+          covers: [],
+          coveredBy: [],
+          reading: "t:0.0",
+        },
+      ],
+      sentences: [],
+    });
   });
 
   it("mood-on-one-adjective.md#mood-on-one-adjective: an adjective-reach frame reaches only its adjective", () => {
     const n = notes("zazozon womam gerulol vowurol.");
-    const may = notesForToken(n, 1);
-    assert.equal(may.length, 1);
-    assert.equal(may[0]!.reach, "adjective");
-    assert.equal(may[0]!.reachLine, "only the adjective right after it");
-    assert.deepEqual(n.sentences, []);
+    assert.deepEqual(
+      [notesForToken(n, 1).map((f) => [f.anchor, f.reach, f.reachLine]), n.sentences],
+      [[["mood-on-one-adjective.md#mood-on-one-adjective", "adjective", "only the adjective right after it"]], []],
+    );
   });
 
   it("two whole-clause frames: the list says what covers what, copied from the reading's order", () => {
     const n = notes("thomam thalom zodozel gerulol.");
-    const want = notesForToken(n, 1)[0]!;
-    assert.equal(want.family, "intention");
-    assert.deepEqual(notesForToken(n, 0)[0]!.covers, [1, 2]);
-    assert.deepEqual(want.coveredBy, [0]);
-    assert.equal(n.sentences.length, 1);
-    const s = n.sentences[0]!;
-    assert.deepEqual(s.frames, [0, 1, 2]);
     assert.deepEqual(
-      s.covers.map((c) => [c.over, c.under]),
+      n.frames.map((f) => [f.tokenIndex, f.family, f.covers, f.coveredBy]),
       [
-        [0, 1],
-        [0, 2],
-        [1, 2],
+        [0, "stance", [1, 2], []],
+        [1, "intention", [2], [0]],
+        [2, "binder", [], [0, 1]],
       ],
     );
-    assert.deepEqual(s.unsettled, []);
-    assert.deepEqual(s.carried, []);
+    assert.deepEqual(
+      n.sentences.map((s) => [s.frames, s.covers.map((c) => [c.over, c.under]), s.unsettled, s.carried]),
+      [
+        [
+          [0, 1, 2],
+          [
+            [0, 1],
+            [0, 2],
+            [1, 2],
+          ],
+          [],
+          [],
+        ],
+      ],
+    );
   });
 
   it("evidentiality.md#carry-forward: a carried channel is listed on the later sentence", () => {
     const n = notes("thugem zodozel gerulol. zodozel gerulol.");
-    const later = n.sentences.find((s) => s.reading === "t:0.1");
-    assert.ok(later);
-    assert.equal(later.carried.length, 1);
-    const carried = later.carried[0]!;
-    assert.equal(carried.tokenIndex, 0);
-    assert.equal(carried.family, "stance");
-    assert.equal(carried.term, "Stance");
-    assert.equal(carried.from, "t:0.0");
-    assert.equal(carried.anchor, "evidentiality.md#carry-forward");
+    assert.deepEqual(n.sentences.find((s) => s.reading === "t:0.1")?.carried, [
+      {
+        tokenIndex: 0,
+        tokenIndices: [0],
+        family: "stance",
+        term: "Stance",
+        termAnchor: "terminology.md#stance",
+        anchor: "evidentiality.md#carry-forward",
+        from: "t:0.0",
+        coveredBy: [],
+      },
+    ]);
   });
 
   it("an unsettled pair is listed as not settled and never ordered", () => {

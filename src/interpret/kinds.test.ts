@@ -38,7 +38,12 @@ describe("statementKind", () => {
     ["yul vowurol zawan.", ["task"]],
     ["yul yal zayan dubogal vabuvul.", ["norm"]],
   ];
-  for (const [text, expected] of cases) it(text, () => assert.deepEqual(kinds(text), expected));
+  it("gives each text's first reading its kinds", () => {
+    assert.deepEqual(
+      cases.map(([text]) => [text, kinds(text)]),
+      cases,
+    );
+  });
 });
 
 describe("kind tables", () => {
