@@ -95,10 +95,11 @@ export const grammar = {
       reject: [],
       differ: [["zodozel welazem hadurom vowurol.", "zodozel hadurom vowurol."]],
     },
-    // A `/w/` with no `/ɡ/`, `/h/` or `/th/` after it. Raised only after the parse fails, at the token where it stopped
-    // (`diagnoseParseError`, enforce.ts: the `/w/` whose context target is `Other`, `mark-context.ts`), which still runs
-    // its code; `onFailure` states it on the failed stream. A `/w/` that opens the sentence fails with no id
-    // (`welazem zodozel vowurol.`; run-state R3, Differences).
+    // A `/w/` with no `/ɡ/`, `/h/` or `/th/` after it. Raised only after the parse fails (`diagnoseParseError`,
+    // enforce.ts: the `/w/` whose context target is `Other`, `mark-context.ts`), which still runs its code; `onFailure`
+    // states it on the failed stream. The `/w/` is the token where the parse stopped, the one before it when `/w/` words
+    // open the sentence (`welazem zodozel vowurol.`, parsed as a reply's words up to the noun), or one between a `gl-`
+    // word and its noun (`glonumul welazem zodozel`, where the parse stops at the `gl-` word).
     {
       id: "wNoHost",
       shape: "predicate",
@@ -123,6 +124,8 @@ export const grammar = {
         "zazozon wewom vowurol.",
         "zazozon zol wrodol.",
         "zazozon wamezem vowurol.",
+        "welazem zodozel vowurol.",
+        "glonumul welazem zodozel vowurol.",
       ],
     },
 

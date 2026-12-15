@@ -291,6 +291,9 @@ export function diagnoseParseError(input: IToken[], error: unknown): void {
     let head = gl + 1;
     while (head < tokens.length && isAny(tokens[head]!, [HostedB, Amount, JoinB, B, W, GPlain])) head += 1;
     if (!tokens[head] || !isAny(tokens[head]!, LEAN_HEADS)) throw new ConstructionError("glNoNoun", tokens[gl]!.image);
+    // A `/w/` right before the noun grades nothing (`glonumul welazem zodozel`, clause.md#adjective-detail-w): the row's
+    // pattern picks it out.
+    for (let w = gl + 1; w < head; w += 1) raiseFailure(["wNoHost"], tokens, w);
     // With a noun to lean on, the phrase is what failed.
     if (at <= gl) failAt = head;
   }
@@ -327,6 +330,9 @@ export function diagnoseParseError(input: IToken[], error: unknown): void {
   // A `/w/` word with nothing it can grade after it (clause.md#adjective-detail-w); a `/y/` word after a body word
   // starts the next turn, which needs a period first (speech-moves.md#turn-y), a `/w/` before it among them.
   raiseFailure(["wNoHost", "reserved.wOnActOrPolar", "turnMidSentence"], tokens, at);
+  // `/w/` words that open a sentence before a noun parse as a reply's words, and the parse stops after them
+  // (`welazem zodozel vowurol.`): the last of them grades the word it stopped on.
+  if (at > 0) raiseFailure(["wNoHost"], tokens, at - 1);
 }
 
 /** How each rejection a failure row raises words its detail, from the tokens the row matched (the failed token last). */
