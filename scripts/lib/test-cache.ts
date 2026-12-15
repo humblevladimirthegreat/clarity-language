@@ -345,19 +345,20 @@ export function cacheMode(run: { named: boolean; nodeFlags: boolean; noCache: bo
 
 // ── Reading and writing the caches ──
 
-function readJson<T>(file: string, fallback: T, valid: (value: T) => boolean): T {
+/** Reads a cache's JSON, or `fallback` when the file is missing, cut off, or fails `valid`. */
+export function readJson<T>(file: string, fallback: T, valid: (value: T) => boolean): T {
   let value: T;
   try {
     value = JSON.parse(readFileSync(file, "utf8")) as T;
   } catch (error) {
     if (!(error instanceof SyntaxError) && (error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-    return fallback; // fallback: optional data: a missing or cut-off cache starts empty, so every file runs
+    return fallback; // fallback: optional data: a missing or cut-off cache starts empty, so everything it keyed runs again
   }
   return valid(value) ? value : fallback;
 }
 
 /** Writes `value` as JSON by a rename, so a reader never sees half a file. */
-function writeJson(file: string, value: unknown): void {
+export function writeJson(file: string, value: unknown): void {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(`${file}.next`, `${JSON.stringify(value)}\n`);
   renameSync(`${file}.next`, file);
