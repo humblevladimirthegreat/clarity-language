@@ -7,7 +7,7 @@ import { assertNever } from "../../src/assert.ts";
 import { loadBacklog, shownStop, type Backlog, type Story, type StoryState, type StoryStatus } from "./backlog.ts";
 import { blockers, type Blocker } from "./backlog-blockers.ts";
 import type { Park } from "./backlog-schemas.ts";
-import { backupBehind } from "./backlog-store-backup.ts";
+import { backupBehind, type BackupLag, lagReported } from "./backlog-store-backup.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { parkOf, saveParts, type StorySpec } from "./run-queue-life.ts";
@@ -32,7 +32,7 @@ import { latestUsage, type RunnerUsage } from "./usage-latest.ts";
 import { epicFile, formatPhase, storyId } from "./plan-paths.ts";
 import { type Checkout, runCheckout } from "./checkouts.ts";
 import { declaredAreas } from "./backlog-areas.ts";
-import { type GitRun, gitInput } from "./git-run.ts";
+import { type GitInputRun, type GitRun, gitInput } from "./git-run.ts";
 
 /** A story's stop, as its state holds it: why a step failed. */
 export type StoryStop = { reason: string };
@@ -94,8 +94,9 @@ export type RunnerSlot = {
  * note while the runner runs (the first merge that changed the runner's code with no reload, the files changed so far,
  * and its `staleLine`), null otherwise; a reload clears it, as the new runner writes a fresh lock. `stopAfterFired` is
  * the lock's fired mark while the runner runs (the `stopAfter` story it has seen under way), null otherwise; a reload
- * keeps it. `backupBehind` is how many snapshots of the backlog's store `origin` lacks, by the clone's own refs
- * (`backupBehind`; no network): above 0 after a backup whose push failed or was refused, null with no snapshot yet.
+ * keeps it. `backupBehind` is the events of the backlog's store's snapshot that `origin` lacks, by the clone's own
+ * refs (`backupBehind`; no network), as after a backup whose push failed or was refused; null unless they are past the
+ * backup's limits (`lagReported`).
  * `parked` holds each open story parked on its own decisions, by the backlog's order, then each parked epic by file
  * name (`id` the epic's file name, `on` `epic`); a story waiting only on its epic's park is not listed, nor idle.
  */
@@ -121,7 +122,7 @@ export type RunnerStatus = {
   usage: RunnerUsage | null;
   staleCode: StaleCode | null;
   stopAfterFired: string | null;
-  backupBehind: number | null;
+  backupBehind: BackupLag | null;
   /** The command the launcher runs at the runner's next reload (scripts/lib/reload-command.ts); null with none. */
   reloadCommand: ReloadCommand | null;
 };
@@ -279,11 +280,12 @@ export function decisionLines(park: Park, indent: string): string[] {
  * The runner's status under `root`; `env` and `ppid` as `isRunning` takes them. `opts.backlog` is the backlog to read
  * the stories from, loaded from `root` when absent, so a caller that has loaded it already does not load it again.
  * Each story's state is read from the store of `root` once, so a record that does not parse throws the store's error.
- * `opts.backupBehind` counts the snapshots `origin` lacks in place of the real count, for a test; `opts.claims` is how
- * the claims are read (the clock, the transcripts' folder), for a test; `opts.git` runs the git of the main checkout's
- * root, of the claims and of the backup count (each callee's own default when absent), for a test.
+ * `opts.backupBehind` gives the events `origin` lacks in place of the real ones, for a test; `opts.claims` is how
+ * the claims are read (the clock, the transcripts' folder), and the clock the backup's limits are read with, for a test; `opts.git` runs the git of the main checkout's
+ * root, of the claims and of the backup's refs and snapshots, and `opts.gitInput` the backup's git that reads stdin
+ * (each callee's own default when absent), for a test.
  */
-export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.env, ppid = process.ppid, opts: { backlog?: Backlog; backupBehind?: (root: string) => number | null; claims?: ClaimReadOptions; git?: GitRun } = {}): RunnerStatus {
+export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.env, ppid = process.ppid, opts: { backlog?: Backlog; backupBehind?: (root: string) => BackupLag | null; claims?: ClaimReadOptions; git?: GitRun; gitInput?: GitInputRun } = {}): RunnerStatus {
   const { running, pid } = isRunning(root, env, ppid);
   const checked = readLockChecked(root);
   const lock = running && checked.ok ? checked.lock : null;
@@ -388,7 +390,7 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
     usage: latestUsage(mainCheckoutRoot(root, opts.git) ?? root),
     staleCode: lock?.stale ? { by: lock.stale.by, files: [...lock.stale.files], line: staleLine(lock.stale.by, lock.stale.files) } : null,
     stopAfterFired: lock?.stopAfter ?? null,
-    backupBehind: opts.backupBehind ? opts.backupBehind(root) : backupBehind(root, opts.git ? { run: opts.git, input: gitInput } : undefined),
+    backupBehind: reportedLag(opts.backupBehind ? opts.backupBehind(root) : backupBehind(root, opts.git ? { run: opts.git, input: opts.gitInput ?? gitInput } : undefined), opts.claims?.now ?? new Date()),
     reloadCommand: readReloadCommand(root),
   };
 }
@@ -442,7 +444,7 @@ function cap(env: NodeJS.ProcessEnv): number {
  * follows on its own line. One line per `stopNotes` follows the lock line (`stop at <time>`,
  * `stopping at <time>` once it has passed with the runner running, `stop after <id> (waiting)`, `stopping after <id>`), with
  * `now` the clock. The stale-code note follows on its own line when the lock has one (`runner code changed since launch …`), then
- * the backup's line when `origin` lacks snapshots of the backlog's store (`backlog backup: origin is 2 snapshots behind`), then
+ * the backup's line when `origin` lacks events of the backlog's store past the limits (`backlog backup: origin lacks 52 events, the oldest from <time>`), then
  * the machine load (`load at HH:MM: …`, ending with the signals when overloaded), then, when stories are in the cloud,
  * one line for each (`cloudLines`), then, when session builds have claimed stories, the Session block, one line for
  * each claim (`claimLines`).
@@ -461,13 +463,13 @@ export function runnerLine(status: RunnerStatus, now: Date = new Date()): string
   return `${lockLine(status)}${lockError}${stops}${stale}${backup ? `\n${backup}` : ""}${load}${command}${cloud}${builds}`;
 }
 
-/**
- * The backup's line for `behind` snapshots that `origin` lacks, or null when it lacks none or there is no snapshot:
- * `backlog backup: origin is 2 snapshots behind`.
- */
-function backupBehindText(behind: number | null): string | null {
-  if (behind === null || behind <= 0) return null;
-  return `backlog backup: origin is ${behind} ${behind === 1 ? "snapshot" : "snapshots"} behind`;
+/** `lag` when it is past the backup's limits at `now`, else null. */
+const reportedLag = (lag: BackupLag | null, now: Date): BackupLag | null => (lag !== null && lagReported(lag, now) ? lag : null);
+
+/** The backup's line for the events `origin` lacks, or null with none to report: `backlog backup: origin lacks 52 events, the oldest from <time>`. */
+function backupBehindText(lag: BackupLag | null): string | null {
+  if (lag === null) return null;
+  return `backlog backup: origin lacks ${lag.events} ${lag.events === 1 ? "event" : "events"}, the oldest from ${logStamp(new Date(lag.oldest))}`;
 }
 
 /** An ISO time's `HH:MM` in the machine's local time zone, as the log stamp gives it. */

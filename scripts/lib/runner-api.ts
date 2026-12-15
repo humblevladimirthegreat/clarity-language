@@ -129,8 +129,8 @@ export type DoctorLine = z.infer<typeof doctorLineSchema>;
  * `lockError` is why the runner lock is not usable, null when it is or there is none; `load` the last load sample
  * (`units` the unit worktrees with a process running and their memory in kB, null on an older sample); `usage` the
  * newest usage reading on disk, null with none; `staleCode` the stale-code note while the runner runs; `stopAfterFired`
- * the `stopAfter` story the runner saw under way; `backupBehind` how many snapshots of the backlog's store `origin`
- * lacks, null with no snapshot; `reloadCommand` the shell command the launcher runs at the runner's next reload;
+ * the `stopAfter` story the runner saw under way; `backupBehind` the events of the backlog's store's snapshot that
+ * `origin` lacks and the time of the oldest, null unless past the backup's limits; `reloadCommand` the shell command the launcher runs at the runner's next reload;
  * `session` each story a session build has claimed. Each `cloud` and `session` entry carries its `story`: the facts a
  * slot reads from its file and the store (its epic, marks, areas, stage time), null when its file is not in the backlog;
  * its stop and hold are its record's or its claim's, so the story's own are left null.
@@ -155,7 +155,7 @@ export const statusBodySchema = z.object({
   usage: z.object({ at: z.string(), fiveHour: z.number().nullable(), sevenDay: z.number().nullable() }).nullable(),
   staleCode: z.object({ by: z.string(), files: z.array(z.string()), line: z.string() }).nullable(),
   stopAfterFired: z.string().nullable(),
-  backupBehind: z.number().nullable(),
+  backupBehind: z.object({ events: z.number(), oldest: z.string() }).nullable(),
   reloadCommand: z.object({ command: z.string(), setAt: z.string() }).nullable(),
   doctor: z.array(doctorLineSchema),
 });

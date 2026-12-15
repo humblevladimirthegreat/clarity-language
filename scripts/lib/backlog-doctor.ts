@@ -16,6 +16,7 @@ import { hasAnswer } from "./backlog-decisions.ts";
 import type { Cloud, SessionBuild, StoryRecord } from "./backlog-record.ts";
 import { JOURNAL_STEPS, type JournalEntry, type JournalStep, type Park } from "./backlog-schemas.ts";
 import { readSnapshotEvents, type SnapshotGit } from "./backlog-snapshot.ts";
+import { lagReported } from "./backlog-store-backup.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import { DONE_STORIES_DIR, epicFile, epicPath, movedEpicPath, oldEpicFolders, runBranch, STORIES_DIR, STORY_DIRS, storyId } from "./plan-paths.ts";
 import { remoteTip, worktreePath } from "./run-queue-procs.ts";
@@ -323,15 +324,7 @@ function claimRun(ctx: Ctx, id: string, claim: SessionBuild): DoctorLine[] {
   return out;
 }
 
-/**
- * How far the backup may trail the store before the doctor notes it: fewer than `BACKUP_EVENTS_BEHIND` events, the
- * oldest of them younger than `BACKUP_HOURS_BEHIND` hours. Each push to main backs the store up, and between pushes a
- * few dozen events are normal (41 at the 99th percentile in December 2026), and so is a night with no push.
- */
-export const BACKUP_EVENTS_BEHIND = 50;
-export const BACKUP_HOURS_BEHIND = 24;
-
-/** The store's last event against the backup's: a note when the backup is missing, ahead, or behind past the limits above. */
+/** The store's last event against the backup's: a note when the backup is missing, ahead, or behind past the limits (`lagReported`). */
 function backupDistance(ctx: Ctx): DoctorLine[] {
   const line = (problem: string, fix: string, behind?: number): DoctorLine[] => [{ check: "backup", subject: "store", problem, fix, severity: "note", ...(behind === undefined ? {} : { behind }) }];
   const last = ctx.deps.lastEvent();
@@ -347,9 +340,7 @@ function backupDistance(ctx: Ctx): DoctorLine[] {
   if (backed < last) {
     const behind = last - backed;
     const oldest = ctx.deps.eventAt(backed + 1);
-    const now = (ctx.deps.claims.now ?? new Date()).getTime();
-    const hours = (now - Date.parse(oldest)) / 3_600_000;
-    if (behind < BACKUP_EVENTS_BEHIND && hours < BACKUP_HOURS_BEHIND) return [];
+    if (!lagReported({ events: behind, oldest }, ctx.deps.claims.now ?? new Date())) return [];
     return line(`the store's last event is ${last}, and the backup's ${backed}: ${behind} events are not backed up, the oldest from ${oldest}`, "npm run backlog -- backup", behind);
   }
   if (backed > last) return line(`the backup's last event is ${backed}, past the store's ${last}: the store lacks events the backup holds`, "npm run backlog -- state-log");

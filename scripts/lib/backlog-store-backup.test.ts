@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { SNAPSHOT_REF, type SnapshotGit } from "./backlog-snapshot.ts";
 import { backupStore, restoreStore, SNAPSHOT_ORIGIN_REF } from "./backlog-store-backup.ts";
 import { replay } from "./git-replay.ts";
-import { filled, SCENES } from "./git-scenes/backlog-store-backup.ts";
+import { filled, grown, SCENES } from "./git-scenes/backlog-store-backup.ts";
 
 // Backup and restore on recorded git, each restore building a real database file in the replay's folder.
 
@@ -49,11 +49,12 @@ describe("a store's backup", () => {
     assert.deepEqual(broken, { ok: false, snapshot: "failed", commit: null, push: "skipped", out: "the database is gone" });
   });
 
-  it("counts the snapshots origin lacks from the clone's two refs, with no network", () => {
+  it("reads the events origin lacks from the clone's two refs, with no network", () => {
     const { result: r } = replay(SCENES, "backups");
-    // None yet; one the origin ref does not name; none once it does; one past it; a ref git cannot read.
-    assert.deepEqual([r.behindNone, r.behindUnmarked, r.behindMarked, r.behindAhead, r.behindBroken], [null, 1, 0, 1, null]);
-    assert.deepEqual(r.aheadCount, ["rev-list", "--count", r.ahead.commit!, "--not", r.onOrigin]);
+    // No snapshot yet; every event, with no origin ref; none once it names the snapshot; the one event past it; a ref git cannot read.
+    const events = filled().dump().events;
+    const grownLast = grown().dump().events.at(-1)!;
+    assert.deepEqual([r.behindNone, r.behindUnmarked, r.behindMarked, r.behindAhead, r.behindBroken], [null, { events: events.length, oldest: events[0]!.at }, null, { events: 1, oldest: grownLast.at }, null]);
     assert.equal(replay(SCENES, "noRepo").result.behind, null);
   });
 });
@@ -72,7 +73,7 @@ describe("a store's restore", () => {
     const commit = r.fetchedCalls[3]![2]!;
     assert.deepEqual(r.fetchedCalls, [STATE_LIST, ["fetch", "--no-tags", "origin", REFSPEC], BOTH_LIST, ["update-ref", SNAPSHOT_ORIGIN_REF, commit], STATE_LIST, ["ls-tree", "-r", "-z", "--full-tree", commit]]);
     assert.deepEqual(r.fetchedDump, filled().dump());
-    assert.equal(r.behind, 0);
+    assert.equal(r.behind, null);
   });
 
   it("refuses a restore over a database, with no snapshot, or when git fails, and builds nothing", () => {
