@@ -364,7 +364,7 @@
     "tracked": true
   },
   "scripts/hooks/deny-run-queue.test.ts": {
-    "hash": "0f152423f926",
+    "hash": "03b77430260a",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -440,6 +440,14 @@
   },
   "scripts/hooks/guard-worktree-cd.test.ts": {
     "hash": "2a209bd2118b",
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/hooks/inject-run-story-session.test.ts": {
+    "hash": "2d05ef1222fd",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -655,7 +663,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-queue.test.ts": {
-    "hash": "b1f6a594ff4f",
+    "hash": "bc576dab7355",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -1713,7 +1721,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-procs.test.ts": {
-    "hash": "98c1d87311f8",
+    "hash": "72e3412f0732",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -1740,7 +1748,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-reload.test.ts": {
-    "hash": "a7ebc0a985e6",
+    "hash": "c1bab9f2a6f8",
     "reads": [
       "docs/grammar/.vitepress/lib/holding-list.ts",
       "package.json",
@@ -1778,7 +1786,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-slots.test.ts": {
-    "hash": "fe45a01678e1",
+    "hash": "3b9fa95936ee",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -1806,7 +1814,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-status.test.ts": {
-    "hash": "abc48a9bcc79",
+    "hash": "9c2f1c0c60c7",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -1815,7 +1823,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-stop-later.test.ts": {
-    "hash": "ee56eb9ab48d",
+    "hash": "0e6a30d42a7f",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2355,7 +2363,7 @@
     "tracked": true
   },
   "scripts/lib/test-files.test.ts": {
-    "hash": "2b362e07874d",
+    "hash": "3155fe9efc7d",
     "reads": [
       "tsconfig.json"
     ],
@@ -2383,7 +2391,7 @@
     "tracked": true
   },
   "scripts/lib/test-repo.test.ts": {
-    "hash": "6ef4bc8790be",
+    "hash": "0de4de53c271",
     "reads": [
       "tsconfig.json"
     ],
@@ -2721,7 +2729,7 @@
     "tracked": true
   },
   "scripts/optimize.test.ts": {
-    "hash": "b210922f47bf",
+    "hash": "58bc8ac71f41",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2781,7 +2789,7 @@
     "tracked": true
   },
   "scripts/run-queue-cloud.test.ts": {
-    "hash": "fecf5537b3d8",
+    "hash": "25144ea9f31b",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2800,7 +2808,7 @@
     "tracked": true
   },
   "scripts/run-queue-parallel.test.ts": {
-    "hash": "f41d00d56acd",
+    "hash": "34da0efd19ab",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2820,7 +2828,7 @@
     "tracked": true
   },
   "scripts/run-queue-standing.test.ts": {
-    "hash": "673f667b7ef8",
+    "hash": "77646cefe487",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2839,7 +2847,7 @@
     "tracked": true
   },
   "scripts/run-queue.test.ts": {
-    "hash": "5390178dfa38",
+    "hash": "c38a89a89523",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2907,7 +2915,7 @@
     "tracked": true
   },
   "scripts/runner-ui.test.ts": {
-    "hash": "ce328362d305",
+    "hash": "fdbd5b72011e",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -4884,7 +4892,7 @@
     "tracked": true
   },
   "src/interpret/translate.test.ts": {
-    "hash": "f88485167c97",
+    "hash": "262847274894",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
