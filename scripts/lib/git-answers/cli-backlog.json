@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "f5a8a6dd31d1da34",
+  "sceneHash": "7a823a6f1e74882b",
   "scenes": {
     "doctor": {
       "tree": {
@@ -2463,6 +2463,82 @@
           "ok": true,
           "out": "541e54a",
           "tree": "3c201b51400d1f82"
+        }
+      ]
+    },
+    "urgentRefill": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "docs/backlog/stories/follow-ups-urgent-refill-2026-12-09.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "cbf59120971f0350"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "add",
+            "--all",
+            "--",
+            "docs/backlog/stories/follow-ups-urgent-refill-2026-12-09.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "7d0c955699e94cb4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "--only",
+            "--quiet",
+            "-m",
+            "refill follow-ups-urgent-refill-2026-12-09: written for follow-ups.md",
+            "--",
+            "docs/backlog/stories/follow-ups-urgent-refill-2026-12-09.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "7d0c955699e94cb4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "76f77a101bc9d62f80cc2e6d34efcc4cf72c9e97",
+          "tree": "7d0c955699e94cb4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "-1",
+            "--format=%s"
+          ],
+          "ok": true,
+          "out": "refill follow-ups-urgent-refill-2026-12-09: written for follow-ups.md",
+          "tree": "7d0c955699e94cb4"
         }
       ]
     }
