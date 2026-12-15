@@ -7,16 +7,23 @@
         "phase": "1",
         "units": 0,
         "usd": 1.57
+      },
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.15
       }
     ],
-    "finished": [],
-    "phase": "1",
+    "finished": [
+      "1"
+    ],
     "phases": [
       "1"
     ],
-    "rest": true,
     "sessions": [
-      "b9723e0c-fb39-45ce-aee1-fce92fded5b4"
+      "b9723e0c-fb39-45ce-aee1-fce92fded5b4",
+      "6f7fd2e0-c75f-451f-8143-5732ef806463"
     ],
     "spent": [
       {
@@ -45,9 +52,63 @@
         "id": "runner-2",
         "step": "rebase before phase 1, the user's decisions",
         "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 8
+        },
+        "id": "runner-3",
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 1.15
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 9
+        },
+        "exit": 0,
+        "id": "runner-4",
+        "step": "retro",
+        "usd": 0.68
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 9
+        },
+        "id": "runner-5",
+        "step": "optimize",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 9
+        },
+        "id": "runner-6",
+        "step": "rebase",
+        "usd": 0
       }
     ],
-    "status": "running",
+    "status": "done",
     "takenUp": "2026-12-15T16:19:42.964Z"
   },
   "priority": {

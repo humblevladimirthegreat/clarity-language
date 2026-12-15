@@ -1,8 +1,4 @@
 {
   "created": "2026-12-07T20:16:14.000Z",
-  "priority": {
-    "at": "2026-12-07T23:57:12.000Z",
-    "by": "agent",
-    "value": 13
-  }
+  "priority": null
 }
