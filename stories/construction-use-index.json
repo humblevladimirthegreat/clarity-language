@@ -45,23 +45,6 @@
     "by": "agent",
     "value": 3
   },
-  "sessionBuild": {
-    "claimed": "2026-12-15T13:40:35.705Z",
-    "landingBegun": {
-      "at": "2026-12-15T13:49:27.058Z",
-      "main": "0f3460b950898b8126d86ed9effdbab2735c4829",
-      "step": "merged",
-      "tip": "116079f2677bfeb0f7a5e83baa0a455ade2d9301"
-    },
-    "reading": {
-      "resets_at": "2026-12-22T03:00:00.000Z",
-      "used": 3
-    },
-    "sessions": [
-      "a36812d8-2744-4dfb-a7ca-82c02da5a543"
-    ],
-    "worktree": ".claude/worktrees/construction-use-index"
-  },
   "skipRetro": false,
   "staged": {}
 }
