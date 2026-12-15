@@ -820,6 +820,7 @@ export function openUpgradedCopy<S, E, C>(
     const copy = join(dir, "store.db");
     const db = openExisting(file);
     try {
+      waitWhenBusy(db);
       db.exec(`VACUUM INTO '${copy.replaceAll("'", "''")}'`);
     } finally {
       db.close();

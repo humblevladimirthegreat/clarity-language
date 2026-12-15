@@ -3,7 +3,7 @@
  * folder that is no git repository (every command fails), a priority staged from a run branch, and `follow-ups-prune
  * --stale` naming the commit that deleted a path; `backup` and `restore` in a clone with a bare origin; `migrate`,
  * written in a repo and dry in a folder that is no repo; `decide` committing answers; and `done` committing the story's
- * move, with the ledger, the run state and the run worktree; and `refill --urgent` committing an urgent refill beside an
+ * move, with the ledger, the run state and the run worktree; `remove` committing the story file's deletion; and `refill --urgent` committing an urgent refill beside an
  * open full one. The checkout fixture lives here, so the scene's hash
  * covers it; the test builds its own checkouts with it.
  */
@@ -516,6 +516,17 @@ export const SCENES = defineScenes("cli-backlog", {
     const files = [`${DONE_STORIES_DIR}/a.md`, `${STORIES_DIR}/a.md`, HANDOFF].map((rel) => existsSync(join(root, rel)));
     const event = storeFor(at).events().at(-1)!;
     return { out, calls: outCalls, files, status: storeFor(at).story(storyId("a"))?.life.status, event: [event.command, event.by], again: cli("done", "a", "again") };
+  }),
+  /**
+   * `remove` as an agent: story `a` plain; `x` (priority 5) merged into `b`, which has none; `y` (priority 6) merged
+   * into `c`, which has 2; then `a` again. Each run's lines and git calls, which files are left, the store's events,
+   * and `b`'s and `c`'s priorities.
+   */
+  remove: doneScene([story("a", { priority: 4 }), story("x", { priority: 5 }), story("b", { priority: null }), story("y", { priority: 6 }), story("c", { priority: 2 })], {}, ({ root, at, calls, agentCli }) => {
+    const runs = [["a", "not needed"], ["x", "merged into b", "--merged-into", "b"], ["y", "merged into c", "--merged-into", "c"]].map((argv) => ({ out: agentCli("remove", ...argv), calls: calls.splice(0) }));
+    const files = ["a", "x", "y", "b", "c"].map((id) => existsSync(join(root, STORIES_DIR, `${id}.md`)));
+    const priorities = ["b", "c"].map((id) => storeFor(at).story(storyId(id))?.priority?.value ?? null);
+    return { runs, files, events: written(at), priorities, again: agentCli("remove", "a", "again") };
   }),
   /** `scripts/brief.ts` committed, then deleted in `main`'s last commit; `scripts/kept.ts` on disk, and the Source's items naming both. */
   stale: {

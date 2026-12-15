@@ -7,10 +7,10 @@ import type { MainCheckout } from "./lib/checkouts.ts";
 
 import { parseArgs, run } from "./backlog.ts";
 import type { Story, StoryState } from "./lib/backlog.ts";
-import { CLOUD_OWNED } from "./lib/backlog-commands.ts";
+import { CLOUD_OWNED, SESSION_OWNED } from "./lib/backlog-commands.ts";
 import { parseStoryFile, type StoryFile, storyFileText } from "./lib/backlog-files.ts";
 import { forgetStore, stateOf, storeFor } from "./lib/backlog-store-for.ts";
-import { SEED_AT, seedCloud, seedDump, seedPriority, seedSettings } from "./lib/backlog-store-seed.ts";
+import { SEED_AT, seedCloud, seedDump, seedPriority, seedSessionBuild, seedSettings } from "./lib/backlog-store-seed.ts";
 import { limitsOf } from "./lib/run-queue-world.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyFile, phaseName, storyId, epicFile } from "./lib/plan-paths.ts";
 import type { GitResult } from "./lib/git-run.ts";
@@ -1139,5 +1139,50 @@ describe("backlog: done", () => {
     assert.equal(r.status, "done");
     assert.deepEqual(r.event, [{ kind: "marked-done", id: "a", reason: "built and merged by hand" }, "user"]);
     assert.deepEqual(r.again, refused(["backlog: story `a` is done already"], 2));
+  });
+});
+
+describe("backlog: remove", () => {
+  afterEach(cleanup);
+
+  it("refuses a story started, one in the cloud or claimed, one named in after, an unknown id, and a --merged-into naming no story or itself, and writes nothing", () => {
+    checkout([story("p", { status: "planned" }), story("c"), story("s"), story("a"), story("b", { after: ["a"] }), story("t")]);
+    seedCloud(root, "c");
+    seedSessionBuild(root, "s");
+    const cases: [string[], string][] = [
+      [["p", "no"], "story `p` is planned: only a story that has not started is removed"],
+      [["c", "no"], `story c: removed refused: ${CLOUD_OWNED}`],
+      [["s", "no"], `story s: removed refused: ${SESSION_OWNED}`],
+      [["a", "no"], "story `a` is named in `after` by b"],
+      [["zz", "no"], "no story `zz`"],
+      [["t", "no", "--merged-into", "zz"], "`--merged-into`: no story `zz`"],
+      [["t", "no", "--merged-into", "t"], "`--merged-into` names `t` itself"],
+    ];
+    for (const [argv, line] of cases) assert.deepEqual(agentCli("remove", ...argv), refused([`backlog: ${line}`], 2), argv.join(" "));
+    for (const id of ["p", "c", "s", "a", "t"]) assert.ok(existsSync(storyFile(root, id)) && storeFor(root).story(storyId(id)), id);
+    assert.deepEqual(storeFor(root).events(), []);
+  });
+
+  it("deletes the story file in its own commit and removes its record, with no Turned down line; --merged-into gives its priority to a story with none and leaves one that has one", () => {
+    const r = replay(SCENES, "remove").result;
+    const commit = (id: string, reason: string) => {
+      const path = `${STORIES_DIR}/${id}.md`;
+      return [`ls-files -s -z -- ${path}`, `add --all -- ${path}`, `commit --only --quiet -m ${id}: removed (${reason}) -- ${path}`, "rev-parse HEAD"];
+    };
+    const hash = (i: number) => /^ {2}committed ([0-9a-f]{12}):/.exec(r.runs[i]!.out.lines[1]!)![1]!;
+    assert.deepEqual(
+      r.runs.map((x) => x.out),
+      [
+        { lines: ["story a is removed, by agent: not needed", `  committed ${hash(0)}: deleted ${STORIES_DIR}/a.md`], errors: [], code: 0 },
+        { lines: ["story x is removed, by agent: merged into b", `  committed ${hash(1)}: deleted ${STORIES_DIR}/x.md`, "  story b takes its priority, 5"], errors: [], code: 0 },
+        { lines: ["story y is removed, by agent: merged into c", `  committed ${hash(2)}: deleted ${STORIES_DIR}/y.md`, "  story c keeps its priority, 2"], errors: [], code: 0 },
+      ],
+    );
+    assert.deepEqual(r.runs.map((x) => x.calls), [commit("a", "not needed"), commit("x", "merged into b"), commit("y", "merged into c")]);
+    assert.deepEqual(r.files, [false, false, false, true, true]);
+    const removedEvent = (id: string) => ["agent", { kind: "removed", subject: { kind: "story", id } }];
+    assert.deepEqual(r.events, [removedEvent("a"), removedEvent("x"), ["agent", { kind: "priority-set", subject: { kind: "story", id: "b" }, value: 5 }], removedEvent("y")]);
+    assert.deepEqual(r.priorities, [5, 2]);
+    assert.deepEqual(r.again, refused(["backlog: no story `a`"], 2));
   });
 });

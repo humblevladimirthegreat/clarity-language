@@ -91,6 +91,7 @@ export type BacklogArgs =
     }
   | { command: "areas"; id: string | null; disagree: boolean; set: Area[] | null }
   | { command: "turn-down"; id: string; reason: string; reverted: boolean }
+  | { command: "remove"; id: string; reason: string; mergedInto: string | null }
   | { command: "done"; id: string; reason: string; by: Who | null }
   | { command: "refill"; epic: string; urgent: boolean }
   | { command: "close-epic"; epic: string }
@@ -323,6 +324,34 @@ export const cli = defineCli({
           "no such story, or one in the cloud or claimed by a session build",
           "a story that has started, a lone story, or one another story names in `after`",
           "--reverted on a story that is not a done `auto` story, or names no kind",
+          STORE_REFUSED,
+        ],
+      },
+    },
+    remove: {
+      summary:
+        "Removes a story that has not started, with its record, and writes no `## Turned down` line.\n" +
+        "For a story merged into another or dropped for a reason that does not mean \"never again\" (`backlog.md#turning-down`).\n" +
+        "Deletes its file in one commit, `<id>: removed (<reason>)`, then removes its record from the store.",
+      args: [
+        { name: "id", help: "the story's id" },
+        { name: "reason", check: (text) => text.trim() !== "" || "a reason that is not empty", help: "why, for the commit message" },
+      ],
+      flags: {
+        "merged-into": {
+          type: "string",
+          value: "ID",
+          help: "the story it was merged into: given the removed story's priority when it has none",
+        },
+      },
+      exits: {
+        0: "the story removed",
+        2: [
+          "a bad argument",
+          "no such story, or one in the cloud, claimed by a session build, or held by the live runner",
+          "a story that has started, or one another story names in `after`",
+          "--merged-into naming no story, or the story itself",
+          "a refused commit",
           STORE_REFUSED,
         ],
       },
@@ -586,6 +615,8 @@ export function backlogArgs(line: Line): BacklogArgs {
       };
     case "turn-down":
       return { command: "turn-down", id: line.args.id, reason: line.args.reason.trim(), reverted: line.flags.reverted };
+    case "remove":
+      return { command: "remove", id: line.args.id, reason: line.args.reason.trim(), mergedInto: (line.flags["merged-into"] as string | undefined) ?? null };
     case "done":
       return { command: "done", id: line.args.id, reason: line.args.reason.trim(), by: (line.flags.by as Who | undefined) ?? null };
     case "refill":
@@ -1162,6 +1193,44 @@ function turnDown(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, {
 }
 
 /**
+ * Removes story `args.id`, as `by` (`backlog.md#turning-down`): deletes its file in one commit on main, `<id>: removed
+ * (<reason>)`, then its record from the store, and writes no `## Turned down` line. With `mergedInto`, the story it was
+ * merged into takes its priority when it has none. Refuses a story that has started, one in the cloud, claimed by a
+ * session build or held by the live runner, and one another story names in `after`. Checks everything before it writes.
+ */
+function removeStory(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, { command: "remove" }>, by: Who, git: GitRun): string[] {
+  const s = backlog.stories.find((x) => x.id === args.id);
+  if (!s) throw new Error(backlog.unparsed.includes(args.id) ? `story \`${args.id}\` does not parse` : `no story \`${args.id}\``);
+  if (s.status !== "todo") throw new Error(`story \`${s.id}\` is ${s.status}: only a story that has not started is removed`);
+  if (inCloud(root, s.id)) throw new Error(`story ${s.id}: removed refused: ${CLOUD_OWNED}`);
+  if (claimOf(root, s.id)) throw new Error(`story ${s.id}: removed refused: ${SESSION_OWNED}`);
+  if (isRunning(root).running && (readLock(root)?.stories ?? []).includes(s.id)) throw new Error(`story \`${s.id}\` is under way in the live runner: stop it first`);
+  const blocked = backlog.stories.filter((x) => x.after.includes(s.id)).map((x) => x.id);
+  if (blocked.length) throw new Error(`story \`${s.id}\` is named in \`after\` by ${blocked.join(", ")}`);
+  let target: Story | null = null;
+  if (args.mergedInto !== null) {
+    if (args.mergedInto === s.id) throw new Error(`\`--merged-into\` names \`${s.id}\` itself`);
+    target = backlog.stories.find((x) => x.id === args.mergedInto) ?? null;
+    if (!target) throw new Error(`\`--merged-into\`: no story \`${args.mergedInto}\``);
+  }
+  const path = `${STORIES_DIR}/${s.id}.md`;
+  const r = commitFiles(git, mainCheckout(root), { writes: [], deletes: [path], message: `${s.id}: removed (${args.reason})` });
+  if (!r.ok) throw new Error(`the commit deleting ${path} failed, so the store is unchanged: ${r.reason}`);
+  const commit = r.commit.slice(0, 12);
+  const out = [`story ${s.id} is removed, by ${by}: ${args.reason}`, `  committed ${commit}: deleted ${path}`];
+  try {
+    send(root, removed("story", s.id), by, git);
+    if (target && target.priority === null && s.priority !== null) {
+      send(root, { kind: "priority-set", subject: { kind: "story", id: target.id }, value: s.priority }, by, git);
+      out.push(`  story ${target.id} takes its priority, ${s.priority}`);
+    } else if (target) out.push(`  story ${target.id} keeps its priority${target.priority === null ? " (none)" : `, ${target.priority}`}`);
+  } catch (e) {
+    throw new Error(`committed ${commit}, but ${(e as Error).message}`);
+  }
+  return out;
+}
+
+/**
  * Marks story `args.id` done by hand (`backlog.md#marking-a-story-done`), for a story built outside the runner, as
  * `--by` names or as `writerOf` says (`--by user` and `--by ui` refused in a Claude Code session, as `priority` refuses
  * them). Its file moves to the done stories' folder, its handoff, if any, is deleted, and its ledger opportunity, if it
@@ -1539,6 +1608,8 @@ function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv, git
         return { lines: newStory(root, backlog, args, by, git), code: 0 };
       case "turn-down":
         return { lines: turnDown(root, backlog, args, join(root, relative(REPO_ROOT, LEDGER_PATH)), by), code: 0 };
+      case "remove":
+        return { lines: removeStory(root, backlog, args, by, git), code: 0 };
       case "done":
         return { lines: markStoryDone(root, backlog, args, env, git), code: 0 };
       case "refill": {

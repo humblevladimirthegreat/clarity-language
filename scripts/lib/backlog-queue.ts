@@ -433,18 +433,17 @@ export function whenEachEnds(backlog: Backlog, now: UnderWay, ctx: Omit<PickCont
 }
 
 /**
- * The story in a slot a forecast expects to end first (`next --count`), with why: of those not stopped, a `finishing`
- * one, else the one furthest through its phases (its finished phases over its size), ties to the one taken up first
- * (`takenUp`), then to slot order. Null when every story in a slot is stopped, or none is in one.
+ * The story in a slot a forecast expects to end first (`next --count`), with why: a `finishing` one, else the one
+ * furthest through its phases (its finished phases over its size), ties to the one taken up first (`takenUp`), then to
+ * slot order. `inSlot` holds no stopped story (`underWayNow`). Null when none is in a slot.
  */
 export function firstToEnd(inSlot: readonly Story[], stateOf: (s: Story) => BlockedState): { story: Story; why: string } | null {
-  const live = inSlot.filter((s) => stateOf(s).stop === undefined);
-  const first = live[0];
+  const first = inSlot[0];
   if (first === undefined) return null;
-  if (live.length === 1) return { story: first, why: inSlot.length === 1 ? "the one story in a slot" : "the one in a slot not stopped" };
+  if (inSlot.length === 1) return { story: first, why: "the one story in a slot" };
   const progress = (s: Story): number => (s.status === "finishing" ? Infinity : (stateOf(s).finished?.length ?? 0) / Math.max(s.size ?? 1, 1));
   const taken = (s: Story): string => stateOf(s).takenUp ?? "\uffff";
-  const order = [...live].sort((a, b) => (progress(a) === progress(b) ? 0 : progress(b) - progress(a)) || taken(a).localeCompare(taken(b)));
+  const order = [...inSlot].sort((a, b) => (progress(a) === progress(b) ? 0 : progress(b) - progress(a)) || taken(a).localeCompare(taken(b)));
   const [head, second] = [order[0]!, order[1]!];
   if (progress(head) !== progress(second)) return { story: head, why: head.status === "finishing" ? "finishing" : "the furthest through its phases" };
   return { story: head, why: taken(head) !== taken(second) ? "taken up first" : "first in slot order" };
