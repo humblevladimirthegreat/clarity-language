@@ -22,7 +22,7 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #which-bar: 2 grammar row cites (src/grammar/)
-- #who-sets-the-bar: 5 grammar row cites (src/grammar/)
+- #who-sets-the-bar: 6 grammar row cites (src/grammar/)
 - #limits-and-hopes: 4 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- stance-bars.md
 -->
