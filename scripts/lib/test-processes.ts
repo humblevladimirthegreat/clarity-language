@@ -23,7 +23,7 @@ const HEADER = [
 ];
 
 /** One logged spawn, as the preload writes it: absolute paths, `file` null when no test file was found. */
-type Spawn = { file: string | null; site: string | null; call: string; command: string };
+type Spawn = { file: string | null; site: string; call: string; command: string };
 
 /** One shard's or one file's processes: the count per test file (each file that ran, 0 included), each file's sites, and the unattributed sites. */
 export type ProcessCounts = { files: Record<string, number>; sites: Record<string, Record<string, number>>; unattributed: Record<string, number> };
@@ -36,7 +36,7 @@ function rel(root: string, path: string): string {
 }
 
 /** A site's key: `path:line call command`, its path relative to `root`. */
-const siteKey = (root: string, spawn: Spawn) => `${spawn.site === null ? "?" : rel(root, spawn.site)} ${spawn.call} ${spawn.command}`;
+const siteKey = (root: string, spawn: Spawn) => `${rel(root, spawn.site)} ${spawn.call} ${spawn.command}`;
 
 /**
  * The counts of the preload's log `text` for the test files `ran`, paths relative to `root`. With `lone`, the one file

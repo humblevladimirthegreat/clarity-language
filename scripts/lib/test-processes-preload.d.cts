@@ -7,6 +7,7 @@ export declare const CALLS: readonly string[];
 export declare function counter(options: {
   log: string;
   isTestFile?: (path: string) => boolean;
+  isOwn?: (frame: { path: string; line: number }) => boolean;
   env?: NodeJS.ProcessEnv;
   argv?: readonly string[];
 }): <F extends (...args: never[]) => unknown>(name: string, original: F) => F;

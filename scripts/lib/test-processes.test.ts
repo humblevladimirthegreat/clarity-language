@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, it } from "node:test";
+import { describe, it, mock } from "node:test";
 
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { costWarnings } from "./test-cost.ts";
@@ -31,6 +31,21 @@ describe("counting a test file's processes", () => {
           "One your change added: start fewer, or record a rise you mean with npm run test-processes -- --write FILE. Any other is a hygiene finding (npm run hygiene): leave it.",
         `warning: test cost: ${FIXTURE} started 1 process(es); it has no row in scripts/lib/test-processes.tsv, so none is allowed (where: npm run test-processes -- ${FIXTURE})`,
       ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("logs no spawn with no frame of the repo's own code (a tool's helper), but passes the test file on to its process", () => {
+    const dir = mkdtempSync(join(tmpdir(), "test-processes-"));
+    try {
+      const log = join(dir, "log.jsonl");
+      writeFileSync(log, "");
+      const original = mock.fn((..._args: unknown[]) => undefined);
+      const wrap = counter({ log, isOwn: () => false, env: { TEST_PROCESSES_FILE: "/r/a.test.ts" }, argv: [] });
+      wrap("spawn", original)("esbuild", ["--service"]);
+      const options = original.mock.calls[0]!.arguments[2] as { env: Record<string, string> };
+      assert.deepEqual([readFileSync(log, "utf8"), options.env["TEST_PROCESSES_FILE"]], ["", "/r/a.test.ts"]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

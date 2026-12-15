@@ -7,8 +7,11 @@
 // Whose a process is: the innermost test file on the stack, so a spawn made through a helper counts against the test
 // file that called the helper, and the site names the helper's line. A process the preload starts carries its test
 // file in TEST_PROCESSES_FILE, so its own children count against that file. With neither, a process running one test
-// file (its own process, or `npm run test-processes`) counts it against that file; else the spawn is unattributed. A
-// spawn with no frame outside Node and node_modules is the test runner's or tsx's own and is not logged.
+// file (its own process, or `npm run test-processes`) counts it against that file; else the spawn is unattributed.
+// What counts is a process the repo's own code asks for: a spawn with no frame outside Node and node_modules is a tool
+// starting a helper of its own (the test runner its files' processes, tsx a node process or the esbuild service when its
+// cache is cold, npm a shell), which comes and goes with that tool's caches. It is not logged, but its process still
+// carries the test file on, so what the repo's code runs in it counts.
 // scripts/lib/test-processes.ts reads the log.
 const childProcess = require("node:child_process");
 const { appendFileSync } = require("node:fs");
@@ -63,9 +66,10 @@ function commandOf(name, args) {
 
 /**
  * A wrapper factory for the calls of node:child_process that logs each to `log`. `isTestFile` says whether a path is a
- * test file; `env` is the process's environment and `argv` its arguments.
+ * test file, and `isOwn` whether a frame is the repo's own code; `env` is the process's environment and `argv` its
+ * arguments.
  */
-function counter({ log, isTestFile = (path) => TEST_FILE.test(path), env = process.env, argv = process.argv }) {
+function counter({ log, isTestFile = (path) => TEST_FILE.test(path), isOwn = own, env = process.env, argv = process.argv }) {
   let depth = 0;
   const inherited = env.TEST_PROCESSES_FILE || null;
   const lone = inherited ? null : argvTestFile(argv, isTestFile);
@@ -78,14 +82,14 @@ function counter({ log, isTestFile = (path) => TEST_FILE.test(path), env = proce
       const stack = new Error().stack;
       Error.stackTraceLimit = limit;
       const all = frames(stack);
-      const site = all.find(own);
+      const site = all.find(isOwn);
       const test = all.find((frame) => isTestFile(frame.path));
-      if (!site && !inherited) return original.apply(this, args);
-      const file = test?.path ?? inherited ?? lone;
-      const at = site ?? test;
-      const entry = { file, site: at ? `${at.path}:${at.line}` : null, call: name, command: commandOf(name, args) };
-      // No catch: a spawn the log misses would let a file start more processes than its row unseen.
-      appendFileSync(log, `${JSON.stringify(entry)}\n`);
+      const file = site ? (test?.path ?? inherited ?? lone) : inherited;
+      if (site) {
+        const entry = { file, site: `${site.path}:${site.line}`, call: name, command: commandOf(name, args) };
+        // No catch: a spawn the log misses would let a file start more processes than its row unseen.
+        appendFileSync(log, `${JSON.stringify(entry)}\n`);
+      }
       const passed = file ? withEnv(name, args, { TEST_PROCESSES_FILE: file, TEST_PROCESSES_LOG: log }) : args;
       depth++;
       try {

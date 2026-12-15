@@ -40,12 +40,12 @@ scripts/lib/runner-lock.test.ts	1
 scripts/lib/sweep.test.ts	3
 scripts/lib/test-processes.test.ts	1
 scripts/lib/test-repo.test.ts	22
-scripts/lib/token-report-script.test.ts	2
+scripts/lib/token-report-script.test.ts	1
 scripts/lib/verify-snapshot.test.ts	1
 scripts/lint-forward-links.test.ts	1
-scripts/lint-prose-style.test.ts	2
+scripts/lint-prose-style.test.ts	1
 scripts/lint-unused-results.test.ts	1
-scripts/outline.test.ts	3
+scripts/outline.test.ts	2
 scripts/run-queue.test.ts	1
 scripts/runner-ui-park.test.ts	1
 scripts/runner-ui.test.ts	1
