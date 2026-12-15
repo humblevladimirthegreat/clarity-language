@@ -138,9 +138,11 @@ describe("sameReadings: frames, islands and pronouns", () => {
     assert.equal(verdict(EVERY, SINGLE), "different");
   });
 
-  it("two first mentions commute (clause.md#direct-object-d); an *every* phrase keeps its order with each", () => {
+  it("two first mentions by their nouns commute (clause.md#direct-object-d); an *every* phrase or *no dog* keeps its order with each", () => {
     assert.equal(sameReadings("zodozel dogozel vayebel.", "dogozel zodozel vayebel.", tables).verdict, "same");
+    assert.equal(sameReadings("zodozel zogozel zal dogozel vayebel.", "dogozel zodozel zogozel zal vayebel.", tables).verdict, "same");
     assert.equal(verdict(EVERY, SINGLE), "different");
+    assert.equal(sameReadings("dogozel zal godozel vayebel.", "zal godozel dogozel vayebel.", tables).verdict, "different");
   });
 
   it("FORMER right before a restrictor is no occasion: it covers the restrictor in either order (residue-and-former.md#former-climate)", () => {

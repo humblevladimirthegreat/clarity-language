@@ -9,7 +9,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { pairRow } from "../parse/scope.js";
 import type { LexWord } from "../parse/types.js";
 import { isParseRejection } from "../parse/try-parse.js";
-import { project, type MeaningDetail, type MeaningFrame, type MeaningLink, type MeaningReading, type MeaningStanceList, type MeaningTerm } from "../realize/meaning.js";
+import { isNounFirstMention, project, type MeaningDetail, type MeaningFrame, type MeaningLink, type MeaningReading, type MeaningStanceList, type MeaningTerm } from "../realize/meaning.js";
 import { readText } from "./read.js";
 import type { Reading } from "./types.js";
 
@@ -252,12 +252,11 @@ class Canon {
     // An entry over a denial on a term (`termOrder`, interpreter.md#pair-table) follows from the frames and the claim alone
     // (rule 2), which compare already, so it is left out: the act sits over it written or omitted, and a clause join's
     // denial compares as its member's.
-    // Two first mentions say the same in either order ("you can move the subject, the direct object and the verb around
-    // without changing who did what", clause.md#direct-object-d), so an entry between two new members is left out too;
-    // an *every* phrase or a stance word between them keeps its own entries with each.
-    const newMember = (index: number): boolean => all[index]!.family === "binder" && all[index]!.key === "slot:newMember";
+    // Two first mentions by their nouns say the same in either order (`isNounFirstMention`), so an entry between them is
+    // left out too; an *every* phrase, a join that stands for its member (`zal godozel`) or a stance word between them
+    // keeps its own entries with each.
     const order: Json[] = [...view.order, ...carried.order]
-      .filter((o) => !(newMember(o.over) && newMember(o.under)))
+      .filter((o) => !(isNounFirstMention(all[o.over]!) && isNounFirstMention(all[o.under]!)))
       .map((o) => ({ over: at(o.over), under: at(o.under), kind: o.kind }));
     const pairs = [...view.unordered, ...carried.unordered];
     const unordered: Json[] = pairs.map(([x, y]) => multiset([at(x), at(y)]));

@@ -38,6 +38,7 @@ describe("round trip", () => {
       ["zodozel vowurol.", "zodozel vowurol."],
       ["zodozel gonumul dogozel vayebel.", "zodozel gonumul dogozel vayebel."],
       ["dogozel zodozel vayebel.", "zodozel dogozel vayebel."],
+      ["dogozel zal godozel vayebel.", "dogozel zal godozel vayebel."],
       ["balazun zazozon daral varal.", "zazozon daral varal balazun."],
       ["zodozel vowurol hadurom.", "zodozel hadurom vowurol."],
       ["zodozel welazem gonumul vowurol.", "zodozel welazem gonumul vowurol."],
@@ -551,6 +552,15 @@ describe("round trip", () => {
     // The default still stops at the first gap.
     const [view] = project(readTurn("zawan vebal huxal blarl zayan vavobol al blohahal.", tables), tables);
     assert.ok("gap" in realize(view!, tables));
+  });
+
+  it("writes a verbless list's adjectives after their nouns, its join coming after them (joins.md#right-close), and a lone noun's as gl- (left-bound-adjectives.md)", () => {
+    const trip = (text: string): string | undefined => {
+      const readings = readTurn(text, tables);
+      return tripEntry({ ageben: text, source: "test", readings, meanings: project(readings, tables) }, tables).realized;
+    };
+    assert.equal(trip("zodozel gamahum zogozel zal"), "zodozel gamahum zogozel zal");
+    assert.equal(trip("glonumul zodozel"), "glonumul zodozel");
   });
 
   it("counts a failed trip in the ratchet under the keys of every reading, not only the one that failed", () => {
