@@ -2,15 +2,29 @@
   "created": "2026-12-15T14:00:52.159Z",
   "life": {
     "finished": [],
-    "phase": "1",
     "phases": [
       "1"
     ],
-    "rest": true,
     "sessions": [
       "fc30599b-9f40-46a1-b34f-e1b204b30530"
     ],
-    "status": "running",
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 4
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 3
+        },
+        "id": "session-1",
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 2.3725994
+      }
+    ],
+    "status": "done",
     "takenUp": "2026-12-15T14:04:26.492Z"
   },
   "priority": {
@@ -26,9 +40,15 @@
       ],
       "why": "I know there's another story in the epic underway"
     },
+    "landingBegun": {
+      "at": "2026-12-15T14:15:52.302Z",
+      "main": "9384576c88ceaa03a95df15db7aab012cb94778e",
+      "step": "merged",
+      "tip": "e3cf8eea0ed57b653570799e357d92d3cc6aac1a"
+    },
     "reading": {
       "resets_at": "2026-12-22T03:00:00.000Z",
-      "used": 3
+      "used": 4
     },
     "sessions": [
       "fc30599b-9f40-46a1-b34f-e1b204b30530"
