@@ -17,6 +17,7 @@
     "rulings-knowing-frames",
     "rulings-hooks-and-joins",
     "rulings-pages-and-data",
+    "rulings-checkpoint-order",
     "rulings-user-decisions",
     "rulings-realizer"
   ],

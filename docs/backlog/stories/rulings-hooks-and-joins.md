@@ -14,7 +14,7 @@
 ---
 Settle the rulings on how hooks, landmarks, clause lists and linkers read, all in the parser's resolve and clause structure. From the ideas `time-landmarks-and-as-of-hosting.md`, `between-pair-a-rule.md`, `bl-span-body.md`, `clause-list-gaps.md` and `linker-no-sentence-before.md`. Work the time landmarks before the one landmark store of the A-rule section, which builds on which landmarks are times.
 
-**Why `xhigh`:** the owner settles rulings that land on grammar rows with their parser, page, `unassigned-reserved.md` and `design-decisions.md` edits, which an audited epic leaves to it.
+**Why `xhigh`:** the A rule and the one landmark store (items 1 and 3 of *One A rule*) change how every hook and same-role word binds its point-back, and the clause-list items give the solver readings for *or* lists and *everything but* between clauses; a wrong binding or reading passes every check but `engine-diff` unseen.
 
 ## Time landmarks and the as-of resume
 

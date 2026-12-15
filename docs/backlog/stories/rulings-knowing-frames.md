@@ -14,7 +14,7 @@
 ---
 Settle the 29 knowing-frames items, page by page, and the `/ɡ/` ability quality's solver row. From the ideas `knowing-frames-rulings.md` (2026-12-04; its items keep their numbers, and its sources and repro tools are under `idea-rulings.md#stories`) and `ability-quality-solver-row.md` (2026-12-14). The sections share the stance rows, their pages and the solver's frame translation, so they are one story. Work them in the order given: the dated-channel offset rule comes before the evidentiality forecast that follows it, the holder seam before NOTIONAL, and MIRATIVE's solver row before the contrary-to pair with it.
 
-**Why `xhigh`:** the owner settles rulings that land on grammar rows with their parser, page, `unassigned-reserved.md` and `design-decisions.md` edits, which an audited epic leaves to it.
+**Why `xhigh`:** items 1, 3, 8 to 10 and 12 decide whether the parser keeps or rejects a form its page forbids, each a row change with its `unassigned-reserved.md` and `design-decisions.md` edits, and the 16 solver-row items (7, 11, 13 and 20 to 27 among them) encode frame pairs where a slip passes every check but `engine-diff` unseen.
 
 ## knowing.md (items 1 to 3)
 

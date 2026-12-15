@@ -14,7 +14,7 @@
 ---
 Settle where the pages and the realizer disagree on a canonical form, then bring every round-trip failure to an end. From the ideas `realizer-reads-rows-rulings.md` (2026-12-07) and `reading-realizer.md` (2026-12-02). Settle the canonical places first, since they change what the realizer writes and so which trips fail.
 
-**Why `xhigh`:** the owner settles rulings that land on grammar rows with their parser, page, `unassigned-reserved.md` and `design-decisions.md` edits, which an audited epic leaves to it.
+**Why `xhigh`:** items 1 to 6 decide which place a page teaches as canonical, and each round-trip failure is ruled as a reader field, an `equal.ts` rule or a gap's reading, where a wrong `equal.ts` rule hides a real difference from every check.
 
 ## The canonical places
 
