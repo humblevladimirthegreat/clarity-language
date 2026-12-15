@@ -68,6 +68,8 @@ export type StoryFront = StoryLinks & {
   kind?: string | undefined;
   /** A refill story's standing epic, the epic's file name; left out on every other story. */
   standing?: string | undefined;
+  /** A refill story's scope, `urgent` for an urgent refill (`standing-epics.md#refill`); left out on a full refill and on every other story. */
+  scope?: "urgent" | undefined;
   /** Whether the story may run unattended (`auto`) or waits for the user's review first. */
   audit?: StoryAudit;
   /** The optimization ledger's cause key the story acts on. */
@@ -179,8 +181,8 @@ export function parseStoryText(text: string): { front: Record<string, unknown>; 
 }
 
 /** The model's keys in the order a story file writes them; the optional ones only when set. */
-const FRONT_KEYS = ["status", "epic", "priority", "after", "related", "supersedes", "from", "effort", "size", "defer_until", "reload", "cloud", "global", "areas", "skipRetro", "kind", "standing", "audit", "opportunity"] as const;
-const OPTIONAL_KEYS: readonly string[] = ["supersedes", "from", "effort", "reload", "cloud", "global", "areas", "skipRetro", "kind", "standing", "audit", "opportunity"];
+const FRONT_KEYS = ["status", "epic", "priority", "after", "related", "supersedes", "from", "effort", "size", "defer_until", "reload", "cloud", "global", "areas", "skipRetro", "kind", "standing", "scope", "audit", "opportunity"] as const;
+const OPTIONAL_KEYS: readonly string[] = ["supersedes", "from", "effort", "reload", "cloud", "global", "areas", "skipRetro", "kind", "standing", "scope", "audit", "opportunity"];
 
 /**
  * A story's file text in its one canonical shape: the frontmatter as `JSON.stringify(front, null, 2)`, then the body.

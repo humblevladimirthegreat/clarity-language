@@ -72,6 +72,7 @@ describe("backlog files: a story file", () => {
     areas: ["workflow", "tooling"],
     kind: "fix",
     standing: "opt.md",
+    scope: "urgent",
     audit: "review",
     opportunity: "slow-verify",
     id: storyId("a"),
@@ -351,6 +352,17 @@ describe("backlog files: validateFiles", () => {
       "story `u`: standing names no standing epic that is READY",
       "story `v`: only a refill story has standing",
       "story `r`: standing epic `opt.md` has more than one refill story not done: `r`, `w`",
+    ]);
+  });
+
+  it("allows one open refill of each scope, and refuses scope on any story but a refill", () => {
+    const urgent = (id: string, spec: FileSpec = {}): StoryFile => refill(id, { scope: "urgent", ...spec });
+    assert.deepEqual(validateFiles(checkout([refill("r"), urgent("u"), urgent("old", { done: true })], [opt])), []);
+    const files = checkout([refill("r"), urgent("u"), urgent("x"), file("a", { scope: "urgent" }), file("b", { done: true, scope: "urgent" })], [opt, epic("e.md")]);
+    assert.deepEqual(validateFiles(files), [
+      "story `a`: only a refill story has scope",
+      "story `b`: only a refill story has scope",
+      "story `u`: standing epic `opt.md` has more than one urgent refill story not done: `u`, `x`",
     ]);
   });
 });
