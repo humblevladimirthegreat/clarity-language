@@ -32738,5 +32738,391 @@
       "id": "engine-follow-ups-2026-12-14",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-15T04:09:49.224Z",
+    "by": "runner",
+    "command": {
+      "kind": "settings-merge-counted"
+    },
+    "seq": 1862,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-15T04:34:12.114Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "prioritize": null
+      },
+      "kind": "settings-set"
+    },
+    "seq": 1863,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-15T04:34:38.197Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "ceiling": 15
+      },
+      "kind": "settings-set"
+    },
+    "seq": 1864,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-15T13:03:54.863Z",
+    "by": "ui",
+    "command": {
+      "id": "story-effort-required",
+      "key": "stopAfter",
+      "kind": "settings-mark",
+      "on": false
+    },
+    "seq": 1865,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-15T13:04:12.035Z",
+    "by": "user",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-15T13:04:12.029Z",
+      "reloaded": false,
+      "resumed": false,
+      "runCeiling": 22,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 1866,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-15T13:04:14.199Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T13:04:14.194Z",
+      "id": "urgent-follow-ups",
+      "kind": "taken-up"
+    },
+    "seq": 1867,
+    "subject": {
+      "id": "urgent-follow-ups",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:04:15.929Z",
+    "by": "runner",
+    "command": {
+      "id": "urgent-follow-ups",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 1868,
+    "subject": {
+      "id": "urgent-follow-ups",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:04:15.943Z",
+    "by": "runner",
+    "command": {
+      "id": "urgent-follow-ups",
+      "kind": "run-started"
+    },
+    "seq": 1869,
+    "subject": {
+      "id": "urgent-follow-ups",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:05:13.465Z",
+    "by": "session",
+    "command": {
+      "id": "unit-chain-alts-once",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-22T03:00:00.000Z",
+        "used": 2
+      },
+      "session": "8f0d014b-3e23-4137-9191-1c1175fd7077",
+      "worktree": ".claude/worktrees/unit-chain-alts-once"
+    },
+    "seq": 1870,
+    "subject": {
+      "id": "unit-chain-alts-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:05:32.852Z",
+    "by": "session",
+    "command": {
+      "id": "hygiene-small-smells",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-22T03:00:00.000Z",
+        "used": 2
+      },
+      "session": "665b7078-84f7-4fc9-9d95-b126da14d602",
+      "worktree": ".claude/worktrees/hygiene-small-smells"
+    },
+    "seq": 1871,
+    "subject": {
+      "id": "hygiene-small-smells",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:08:30.872Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "ceiling": 20
+      },
+      "kind": "settings-set"
+    },
+    "seq": 1872,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-15T13:16:56.661Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "grammar-rulings.md",
+        "kind": "epic"
+      },
+      "value": 6.5
+    },
+    "seq": 1873,
+    "subject": {
+      "id": "grammar-rulings.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-15T13:18:42.618Z",
+    "by": "session",
+    "command": {
+      "id": "unit-chain-alts-once",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 2
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 2
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 0.8301973999999999
+      }
+    },
+    "seq": 1874,
+    "subject": {
+      "id": "unit-chain-alts-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:18:42.680Z",
+    "by": "session",
+    "command": {
+      "id": "unit-chain-alts-once",
+      "kind": "finishing"
+    },
+    "seq": 1875,
+    "subject": {
+      "id": "unit-chain-alts-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:18:42.718Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:18:42.701Z",
+      "id": "unit-chain-alts-once",
+      "kind": "step-begun",
+      "main": "4a88e3b3cd6900955e13d5f59a37b8ab2c6a1478",
+      "step": "rebase",
+      "tip": "0a98e5f519803cc4478ccc1c2dcbd713eed52226"
+    },
+    "seq": 1876,
+    "subject": {
+      "id": "unit-chain-alts-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:18:42.747Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:18:42.739Z",
+      "id": "unit-chain-alts-once",
+      "kind": "session-landing-begun",
+      "main": "4a88e3b3cd6900955e13d5f59a37b8ab2c6a1478",
+      "step": "merged",
+      "tip": "0a98e5f519803cc4478ccc1c2dcbd713eed52226"
+    },
+    "seq": 1877,
+    "subject": {
+      "id": "unit-chain-alts-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:18:42.779Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:18:42.772Z",
+      "id": "unit-chain-alts-once",
+      "kind": "step-begun",
+      "main": "4a88e3b3cd6900955e13d5f59a37b8ab2c6a1478",
+      "step": "rebase",
+      "tip": "0a98e5f519803cc4478ccc1c2dcbd713eed52226"
+    },
+    "seq": 1878,
+    "subject": {
+      "id": "unit-chain-alts-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:18:42.906Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:18:42.892Z",
+      "id": "unit-chain-alts-once",
+      "kind": "step-begun",
+      "main": "4a88e3b3cd6900955e13d5f59a37b8ab2c6a1478",
+      "step": "rebase",
+      "tip": "656e524c3b4da98e808dcc85647ea48fb8a00fdb"
+    },
+    "seq": 1879,
+    "subject": {
+      "id": "unit-chain-alts-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:18:46.787Z",
+    "by": "session",
+    "command": {
+      "id": "unit-chain-alts-once",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 2
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 2
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 1880,
+    "subject": {
+      "id": "unit-chain-alts-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:18:46.834Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:18:46.825Z",
+      "id": "unit-chain-alts-once",
+      "kind": "step-begun",
+      "main": "4a88e3b3cd6900955e13d5f59a37b8ab2c6a1478",
+      "step": "merge",
+      "tip": "e150dfbebff0c8e51c3326f4ab6da1fa4fa40bd6"
+    },
+    "seq": 1881,
+    "subject": {
+      "id": "unit-chain-alts-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:18:47.010Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:18:47.003Z",
+      "id": "unit-chain-alts-once",
+      "kind": "step-begun",
+      "main": "04d0a13f3e16cade799db4f51a65df05bd1fe9ac",
+      "step": "fold",
+      "tip": "e150dfbebff0c8e51c3326f4ab6da1fa4fa40bd6"
+    },
+    "seq": 1882,
+    "subject": {
+      "id": "unit-chain-alts-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:18:47.503Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-15T13:18:47.495Z",
+      "id": "unit-chain-alts-once",
+      "kind": "step-begun",
+      "main": "04d0a13f3e16cade799db4f51a65df05bd1fe9ac",
+      "step": "cleanup",
+      "tip": "e150dfbebff0c8e51c3326f4ab6da1fa4fa40bd6"
+    },
+    "seq": 1883,
+    "subject": {
+      "id": "unit-chain-alts-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T13:18:47.786Z",
+    "by": "session",
+    "command": {
+      "id": "unit-chain-alts-once",
+      "kind": "done"
+    },
+    "seq": 1884,
+    "subject": {
+      "id": "unit-chain-alts-once",
+      "kind": "story"
+    }
   }
 ]

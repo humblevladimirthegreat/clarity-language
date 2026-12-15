@@ -1,5 +1,5 @@
 {
-  "ceiling": 95,
+  "ceiling": 20,
   "checker": null,
   "contextThreshold": null,
   "fableOverride": false,
@@ -8,10 +8,10 @@
   "owner": null,
   "parallel": 1,
   "phaseCap": null,
-  "prioritize": "largest",
+  "prioritize": null,
   "reload": false,
   "skipRetro": false,
-  "stopAfter": "story-effort-required",
+  "stopAfter": null,
   "stopAt": null,
-  "stories": 1
+  "stories": null
 }

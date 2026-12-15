@@ -1,12 +1,66 @@
 {
   "created": "2026-12-14T19:00:52.849Z",
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phases": [
+      "1"
+    ],
+    "sessions": [
+      "8f0d014b-3e23-4137-9191-1c1175fd7077"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 2
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 2
+        },
+        "id": "session-1",
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 0.8301973999999999
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 2
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 2
+        },
+        "id": "session-2",
+        "step": "rebase",
+        "usd": 0
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-15T13:05:13.465Z"
   },
   "priority": {
     "at": "2026-12-14T18:56:54.780Z",
     "by": "agent",
     "value": 1
+  },
+  "sessionBuild": {
+    "claimed": "2026-12-15T13:05:13.465Z",
+    "landingBegun": {
+      "at": "2026-12-15T13:18:42.739Z",
+      "main": "4a88e3b3cd6900955e13d5f59a37b8ab2c6a1478",
+      "step": "merged",
+      "tip": "0a98e5f519803cc4478ccc1c2dcbd713eed52226"
+    },
+    "reading": {
+      "resets_at": "2026-12-22T03:00:00.000Z",
+      "used": 2
+    },
+    "sessions": [
+      "8f0d014b-3e23-4137-9191-1c1175fd7077"
+    ],
+    "worktree": ".claude/worktrees/unit-chain-alts-once"
   },
   "skipRetro": false,
   "staged": {}
