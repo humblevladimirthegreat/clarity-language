@@ -2839,3 +2839,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /procedure -- session-builds/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-096 land-story stage loads settling a decision
+
+- **Tier:** unattended
+- **Applied:** 2026-12-15, `d44ccc253`, `tips-from_rulings-roles-intention.md` #2
+- **Cause:** in `rulings-roles-intention` the P2 landing owner grepped the epics and `backlog.md` for the *Decided by agent* entry format (calls 18–20, ~36k), which `conducting.md#settling-a-decision` gives but the `land-story` stage left out (medium confidence)
+- **Change:** `docs/meta/procedures/conducting.md` (`#settling-a-decision`'s `when:` tag adds `land-story`)
+- **Expected:** about 30k weighted tokens per landing phase that moves *Decided by agent* entries
+- **Watch:** landing phase owners that move *Decided by agent* entries: whether they write them from the delivered section without grepping the epics or `backlog.md` for the format
+- **Harm:** landing phases that move no decisions carry the extra section's tokens for nothing
+- **Probe:** `phase-owner: bash /Decided by agent/`
+- **Status:** trial
+- **Runs:**
