@@ -291,7 +291,7 @@ With no `/d/` participant, the same pointer is Azozon's state:
 
 A `th` pointer reads [sake](/sakes) words, feeling roots, and [causation hinges](/causation) on `/th/`. With no such word, `dwuther` is still *the reason for it*, with the reason left unnamed.
 
-A `y` pointer reaches turns, where the other pointers reach events: `dwuyer` is the latest turn, `dwuyar` the one before it, `dwuyor` this very turn, and `dwuyur` whatever was said. With `-m`, `dwuyem` is what the saying did, apart from what it said.
+A `y` pointer reaches turns, where the other pointers reach events: `dwuyer` is the latest turn, `dwuyar` the one before it, `dwuyor` this very turn, and `dwuyur` whatever was said. A statement without an act word counts as a turn too, so in `zazozon vowurol. zahelan dwuyer vayebel.` Ahelan sees the remark that Azozon walks. With `-m`, `dwuyem` is what the saying did, apart from what it said.
 
 If the next sentence after an event opened with a [consequence linker](sentence-linkers.md#sentence-linkers) (`xahom` *therefore*, `xahol` *it follows that*), an `x` pointer is that sentence's event:
 
