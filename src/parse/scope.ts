@@ -548,13 +548,26 @@ function clauseFrames(clause: Clause, tables: ClassifyTables | undefined, blanks
   return frames;
 }
 
-/** `bodiless`: the turn has no body, so a `yel` or `yem` act is a bare question (questions.md#question). */
-function edgeFrames(left: LeftEdge, bodiless: boolean): ScopeFrame[] {
+/**
+ * A turn its period ends (word-endings.md#greeting): the period after its last body, or after a bodiless turn. In a
+ * cite's words (`cite`) the cite's close ends the last turn. Only the text's last turn can be unended.
+ */
+export function turnEnded(utterance: Utterance, cite = false): boolean {
+  const last = utterance.bodies.at(-1);
+  return cite || (last ? last.punct : utterance.punct) !== undefined;
+}
+
+/**
+ * `bodiless`: the turn has no body, so a `yel` or `yem` act is a bare question (questions.md#question). `ended`: the
+ * turn's period ends it ({@link turnEnded}), so a bid greets.
+ */
+function edgeFrames(left: LeftEdge, bodiless: boolean, ended: boolean): ScopeFrame[] {
   const frames: ScopeFrame[] = [];
   for (const word of left.vocatives) {
     // A bid on the speaker's own named citation, with no `/y/`, is a greeting; under `/y/` it is a call
-    // (conversation-length.md#conversation-length).
+    // (conversation-length.md#conversation-length). With no period after its turn it is a label, as a citation is.
     const bid = !word.pos && word.reading === "greeting";
+    if (bid && !ended) continue;
     const call = frame(bid ? "reading:greeting" : "edge:vocative", word);
     if (call) frames.push(call);
   }
@@ -745,10 +758,11 @@ export function isBareEdge(left: LeftEdge): boolean {
  * The name of a greeting (word-endings.md#greeting): the named citation alone, "exactly as the citation", in a turn
  * with nothing on its left edge. A one-name reply after `yal` is an answer, not a greeting (questions.md#fill-ask).
  * A greeting bid (`alahexon.`) sits on the left edge, so its frame comes from the edge, not here. A citation with no
- * period after it (`azozon` at the end of the text: a list, a heading) is a label, not a greeting.
+ * period after it (`azozon` at the end of the text: a list, a heading) is a label, not a greeting. In a cite's words
+ * (`cite`, `d[azozon]`) the cite's close ends the last one, so a quoted citation greets.
  */
-export function greetingHead(left: LeftEdge, body: BodyClause): LexWord | undefined {
-  if (!body.punct || !isBareEdge(left) || body.linker || body.topicMarker || !isGreeting(body.clause)) return undefined;
+export function greetingHead(left: LeftEdge, body: BodyClause, cite = false): LexWord | undefined {
+  if (!(body.punct || cite) || !isBareEdge(left) || body.linker || body.topicMarker || !isGreeting(body.clause)) return undefined;
   const [unit] = body.clause.units;
   const item = unit?.kind === "np" ? unit.coord.parts[0]?.items[0] : undefined;
   const head = item?.kind === "package" ? item.package.head : undefined;
@@ -760,22 +774,23 @@ export function greetingHead(left: LeftEdge, body: BodyClause): LexWord | undefi
  * every two of them. `tables` names a holder's host; without them a holder word gives the holder frame alone.
  * `blanks` are the resolve stage's fill-ask blanks, which bring no new member in. `tones` are the marks
  * `enforceTones` kept: a free-standing one at the start of its sentence is a whole-clause attitude frame
- * (tone-marks.md#showing-your-tone).
+ * (tone-marks.md#showing-your-tone). `cite`: the text is a cite's words, whose last sentence the cite's close ends.
  */
 export function clauseScopes(
   utterances: Utterance[],
   tables?: ClassifyTables,
   blanks: ReadonlySet<LexWord> = new Set(),
   tones: readonly ToneRecord[] = [],
+  cite = false,
 ): ClauseScope[] {
   const out: ClauseScope[] = [];
   utterances.forEach((utterance, utteranceIndex) => {
     const toned = turnTones(utterance, tones);
-    const edge = [...toned.edge, ...edgeFrames(utterance.left, utterance.bodies.length === 0)];
+    const edge = [...toned.edge, ...edgeFrames(utterance.left, utterance.bodies.length === 0, turnEnded(utterance, cite))];
     // A turn with no body (a bare question, a call): one record for its edge frames, matched by utterance.
     if (utterance.bodies.length === 0) out.push({ ...scopeOf({ units: [] }, utteranceIndex, edge, tables, blanks), bodiless: true });
     utterance.bodies.forEach((body: BodyClause) => {
-      const head = greetingHead(utterance.left, body);
+      const head = greetingHead(utterance.left, body, cite);
       const greeting = head ? frame("reading:greeting", head) : undefined;
       collectClause(body.clause, utteranceIndex, greeting ? [...edge, greeting] : edge, tables, blanks, out, toned.body);
     });

@@ -461,6 +461,8 @@ describe("resolve — topic (topic.md#topic)", () => {
   it("takes a second greeting from one name as goodbye, but not a citation with no period after it (word-endings.md#greeting)", () => {
     assert.deepEqual(resolveOf("azozon. azozon.").goodbyes, [{ utteranceIndex: 0, bodyIndex: 1 }]);
     assert.deepEqual(resolveOf("azozon. azozon").goodbyes ?? [], []);
+    // In a cite's words the cite's close ends the last sentence.
+    assert.deepEqual(parse("azozon. azozon", tables, { cite: true }).resolve?.goodbyes, [{ utteranceIndex: 0, bodyIndex: 1 }]);
   });
 
   it("keeps a quote's words out of a resume's and a pointer's reach", () => {

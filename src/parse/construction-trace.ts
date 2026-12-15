@@ -453,7 +453,7 @@ export function covaryingScales(coord: ClauseCoord): [LexWord, LexWord] | undefi
 }
 
 /** Collect `reading.*` IDs from utterance and clause shapes and shared scales, and `rangeMember.*` from range hooks on -r. */
-export function addReadingConstructions(result: ParseResult, out: Set<string>): void {
+export function addReadingConstructions(result: ParseResult, out: Set<string>, cite = false): void {
   const rangeMembers = new Set<string>();
   const otherHookForms = new Set<string>();
   const verbless: VerblessContext = { shared: result.resolve?.shared ?? [], goodbyes: result.resolve?.goodbyes ?? [] };
@@ -467,7 +467,7 @@ export function addReadingConstructions(result: ParseResult, out: Set<string>): 
     utterance.bodies.forEach((body, bodyIndex) => {
       // A one-name reply after an act word is an answer, not a greeting (questions.md#fill-ask).
       if (isGreeting(body.clause)) {
-        if (greetingHead(utterance.left, body)) out.add("reading.greeting");
+        if (greetingHead(utterance.left, body, cite)) out.add("reading.greeting");
         // A phrase (no end mark) is no sentence, so it replies to nothing.
       } else if (body.punct && verblessKind(result.utterances, verbless, utteranceIndex, bodyIndex) === "shortReply") {
         // A reply that fills the question's blank is a blank answer (questions.md#fill-ask); with no sentence before, no reading yet.

@@ -1035,7 +1035,7 @@ function cstTokens(cst: CstNode): IToken[] {
  * front) after a question, command, request or prohibition opens one too: it is a statement, implied `yal`; only a
  * sentence linker keeps the prior act (sentence-linkers.md#past-a-period). So does any sentence after a bodiless turn of a
  * call, *yes* / *no*, or an interjection ({@link afterTurnWord}). Any other sentence continues the utterance
- * before it. Each body takes the period right after its sentence.
+ * before it. Each body takes the period right after its sentence, and a bodiless turn its own.
  */
 export function buildUtterances(cst: CstNode, tokens: IToken[]): Utterance[] {
   const position = new Map(tokens.map((token, i) => [token, i]));
@@ -1060,6 +1060,7 @@ export function buildUtterances(cst: CstNode, tokens: IToken[]): Utterance[] {
     if (body) utterances.at(-1)!.bodies.push(buildBodyClause(body, punct));
     if (fragment) utterances.at(-1)!.bodies.push(buildFragment(fragment, punct));
     if (wRun.length > 0) utterances.at(-1)!.bodies.push(buildWReply(wRun, punct));
+    if (!body && !fragment && wRun.length === 0 && punct) utterances.at(-1)!.punct = punctFromToken(punct);
   }
   return utterances;
 }

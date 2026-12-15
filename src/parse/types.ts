@@ -521,6 +521,8 @@ export type BodyClause = {
 export type Utterance = {
   left: LeftEdge;
   bodies: BodyClause[];
+  /** The mark that ends a bodiless turn (`alazuxen.`); a turn with a body has it on its last body. Absent when none is written. */
+  punct?: PunctKind;
 };
 
 /** Competing readings with no grammar rule that picks one (anaphors excluded). */
