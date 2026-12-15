@@ -452,6 +452,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, no Bash call ran to its timeout on an empty variable, and no `tail -f`, `pkill` or `kill` was used; the probe matched only `$WT`-style variables
   - hygiene-dedupe-tooling 2026-12-15: not exercised, no Bash call ran to a timeout and the longest gap was 1.3 min; the probe matched only `$f`/`$id` shell variables that were set
   - story-model 2026-12-15: not exercised, its probe matched only heredoc edit scripts; no Bash call reached its timeout, and the pack shows no gaps between calls or after the last call
+  - decision-records 2026-12-15: not exercised, the probe matched heredocs only; no Bash call ran to its timeout
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -862,6 +863,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -928,6 +930,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, the leaf's verify-log greps (C1 calls 89–92) looked for deferred test files, not for a `no verdict` sentence
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -997,6 +1000,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1061,6 +1065,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1376,6 +1381,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1423,6 +1429,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, P4's detached worktree (calls 86–88) compared `engine-diff` records, not round-trip runs, and wrote no scratch compare script
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1469,6 +1476,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -1583,6 +1591,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -1625,6 +1634,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, the leaf's `verify-last.log` searches looked for the tests left to the full verify, not for baseline keys
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -1731,6 +1741,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: no effect, 6 `diagnose-background` fires (P1 2, P2 2, P3 1, P4 1), each on an intended background baseline or full verify; no heredoc ran to its timeout and no `deny-stdin-read` fired
   - hygiene-dedupe-tooling 2026-12-15: helped, `deny-stdin-read` fired once on call 10 (`cat >> /dev/null; python3 - <<'EOF'`, which would have blocked on stdin) and the owner reran it without the `cat` at call 11 (7k); `diagnose-background` fired once, with no timeout or gap over 1.3 min after it
   - story-model 2026-12-15: helped, diagnose-background fired 2 times in P1 (around calls 30 and 37, a `verify --changed` and a scoped `npm test` moved to the background); the owner kept editing C3 and read the saved output at calls 38, 41 and 45 (about 33k) without rerunning anything; no deny-stdin-read fire, so no misfire
+  - decision-records 2026-12-15: helped, 3 diagnose-background fires on owners' verify runs moved to the background (P1 baseline, P2 verify); no timeout, rerun or kill followed
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -1814,6 +1825,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-056 The planner gathers its own reads into one call
 
@@ -1899,6 +1911,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: no effect, P1's scoped verify failed meta-docs key `cite-backlog` beside an epic-folders test; the owner reran the whole scoped verify (call 57, 18k), not the printed `lint:meta-docs` line (the test failure needed that rerun anyway)
 
 ### OPT-060 follow-ups-prune --stale lists deleted-path and repeated items
 
@@ -1936,6 +1949,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, no follow-ups refill; P2 read `follow-ups.md` twice for a C4 item
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -2003,6 +2017,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -2056,6 +2071,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: no effect, mean ratio 2.81 over 6 spans in 4 phases (CLUSTER_FACTOR 2.5; spans 1.3 to 4.1); no owner passed the threshold inside a cluster its size said would fit
   - hygiene-dedupe-tooling 2026-12-15: no effect, mean ratio 5.33 over 3 spans (C5 9.9, C1 4.4, C4 1.6) in 1 phase against CLUSTER_FACTOR 2.5; record under Runs
   - story-model 2026-12-15: no effect, mean ratio 30.48 over 3 spans in 1 phase (C1 1.6, C2 81.7 on a 0k read, C5 8.1) against `CLUSTER_FACTOR` 2.5; C2's files were read in the mapping span, and C3, C4 and C6 got no span of their own because they were committed together with C2 and C5; 2 of 3 spans are under half or over twice the mean; the owner reached 155k context, and the context-threshold hook fired 5 times
+  - decision-records 2026-12-15: no verdict, mean ratio 5.42 over 3 spans in 2 phases (C1 3.1, C2+C3 2.4, C5 10.7; C4 read no file) against 2.5
 
 ### OPT-065 Nudge a phase owner's lookup chains into one turn
 
@@ -2090,6 +2106,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: no effect, `lookup-chain` fired within about 1 min of each owner's start (P1–P4), and one-lookup chains after it still cost P1 273k, P2 88k, P3 170k and P4 83k weighted
   - hygiene-dedupe-tooling 2026-12-15: helped, after the `lookup-chain` fire at call 18 no further chain of one-lookup turns was flagged; calls 20 and 22-24 chained two or three lookups in a single command
   - story-model 2026-12-15: no effect, lookup-chain fired once in P1 after calls 20–22 (29k); later chains of three one-command turns cost about the same: calls 26–28 (46k) and 40, 42, 43 (49k)
+  - decision-records 2026-12-15: no effect, P1 fired, then ran a one-lookup chain of 66k (calls 23-28); P2 fired at its 26k chain (calls 16-18) and ran none after
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -2122,6 +2139,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -2175,6 +2193,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-069 move-heading lists the steps to retire an emptied page
 
@@ -2205,6 +2224,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -2258,6 +2278,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: promote, after their `lookup-chain` fires every phase owner's later one-lookup chains passed 50k (P1 273k over 5 chains, P3 170k over 4, P2 88k, P4 83k); not applied: a second fire per session is outside the *Unattended* envelope (a nudge fires at most once per agent), so it stays deferred for the user
   - hygiene-dedupe-tooling 2026-12-15: not exercised, no one-lookup chain of three or more turns after the `lookup-chain` fire (0 tokens); trigger not met
   - story-model 2026-12-15: no effect, after the fire the one-lookup chains in P1 cost 46k (calls 26–28) and 49k (calls 40–43), each under the 50k trigger, so it is not promoted
+  - decision-records 2026-12-15: promote, P1's one-lookup chain of 66k (calls 23-28) came after its lookup-chain fire; not applied: a second fire per session is outside the *Unattended* envelope (a nudge fires at most once per agent), so it stays deferred for the user
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -2286,6 +2307,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -2314,6 +2336,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -2341,6 +2364,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -2368,6 +2392,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -2415,6 +2440,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-078 grammar-markdown warning names the per-page checks
 
@@ -2441,6 +2467,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: helped, the P1 owner and leaf C1 ran `lint:ageben` on their pages before their scoped verify, and P3 ran its page lints before its first scoped verify (call 76); each grammar cluster needed at most 2 scoped verifies
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-079 lint-fallbacks warning says which keys are drops
 
@@ -2479,6 +2506,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -2503,6 +2531,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -2527,6 +2556,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -2551,6 +2581,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -2562,7 +2593,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** owners and sessions that rebase a story's branch while units are open: whether they run `unit-worktree -- list --overlap` rather than a hand-written diff loop, and whether a unit it reported clear still stopped `merge` at a conflict
 - **Harm:** a unit `list --overlap` reported with no overlapping files whose merge stopped at a conflict, or an owner that took a clear report as leave to skip rebasing a unit that is behind
 - **Probe:** `bash /git -C \S*worktrees\S* rebase/` or `bash /unit-worktree -- list --overlap/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
@@ -2573,6 +2604,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -2595,6 +2627,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, only one `worker` ran (P1 leaf C1)
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, at most two workers ran at once (C2 with C3, C5 with C4); no nudge fired
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -2606,7 +2639,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** the remaining trim stories' leaves: whether any merges independent tests into one, and whether any splits a merge back
 - **Harm:** a trim that reads each file and cuts little, its handoff's count barely moved while the area still has tests that restate others
 - **Probe:** `report /split (\w+ ){0,3}back|merg\w* (\w+ ){0,4}(independent|separate) tests/i`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - lean-tests-recorded-git 2026-12-13: not exercised, probe matched nothing
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
@@ -2617,6 +2650,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -2638,6 +2672,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -2659,6 +2694,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -2680,6 +2716,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -2700,6 +2737,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, the only `scripts/test.mjs` edit (P2 gate fix) changed the shards' env, not the packer
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, probe matched nothing
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -2736,6 +2774,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, every `verify --changed` ran on a tree with uncommitted changes
   - hygiene-dedupe-tooling 2026-12-15: not exercised, no `verify -- --changed` command ran; the probe matched only handoff text, and the owner went straight to `--since main` on the committed tree
   - story-model 2026-12-15: not exercised, all three `verify --changed` runs in P1 (calls 30, 53, 62) ran on a tree with uncommitted edits
+  - decision-records 2026-12-15: not exercised, every `verify --changed` ran on edited files, with no clean-tree FAIL
 
 ### OPT-093 Main's full-runs line wins over a worktree's stale copy
 
@@ -2755,6 +2794,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-clause 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-tooling 2026-12-15: not exercised, probe matched nothing
   - story-model 2026-12-15: not exercised, no `full-runs.jsonl` line was corrected; the probe matched a string inside an edit script
+  - decision-records 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
