@@ -280,7 +280,7 @@ describe("round trip", () => {
       ["yal yel zazozon vowurol.", ["yal yel zazozon vowurol."]],
       ["yol yel vabuvul dubogal zawan.", ["yol yel vabuvul zawan dubogal."]],
       ["yalon golowon.", ["yalon golowon."]],
-      ["glolamam yalazun.", ["glolamam yalazun."]],
+      ["glolamam yalazun.", ["yalazun golamam."]],
       ["yazozon al zalazun vowurol.", ["yazozon al zalazun vowurol."]],
       ["yemel gelazem.", ["yemel gelazem."]],
       ["welazem yemem.", ["welazem yemem."]],

@@ -6241,7 +6241,7 @@
     "tracked": true
   },
   "src/realize/residue.test.ts": {
-    "hash": "761ee0a3ed31",
+    "hash": "c2b8e3ff63a0",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6578,7 +6578,7 @@
     "tracked": true
   },
   "src/round-trip/round-trip.test.ts": {
-    "hash": "e4ad8fbf6096",
+    "hash": "e4c674413440",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
