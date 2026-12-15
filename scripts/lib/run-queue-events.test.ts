@@ -86,7 +86,7 @@ describe("the events of a story's run", () => {
     quietRun(w);
     w.usage = [10];
     w.outcomes = ["BLOCKED"];
-    w.reportBody = "\n## Open decisions\n\n1. **Which spelling.**\n   - (a) one\n   - (b) two\n   - **Recommendation:** (a).\n";
+    w.reportBody = "\n## Open decisions\n\n1. **Which spelling.**\n   - (a) one\n   - (b) two\n\n   **Class:** blocking, Language goals.\n   **Recommendation (high):** (a).\n";
     w.afterPhase = (count) => {
       if (count === 1) w.reportBody = "";
     };

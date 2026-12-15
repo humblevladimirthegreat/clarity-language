@@ -25,9 +25,9 @@ export function decide(w: World, id: string, n: number): void {
 export const parkIn = (w: World, id: string) => parkOf(w.run(id).life);
 
 /** A phase report's two open decisions, the first with a recommendation. */
-export const TWO = "\n## Open decisions\n\n1. **Which spelling.**\n   - (a) one\n   - (b) two\n   - **Recommendation:** (a).\n2. **Which page.**\n";
+export const TWO = "\n## Open decisions\n\n1. **Which spelling.**\n   - (a) one\n   - (b) two\n\n   **Class:** blocking, Language goals.\n   **Recommendation (high):** (a).\n2. **Which page.**\n";
 /** A phase report's one open decision, with a recommendation. */
-const ONE = "\n## Open decisions\n\n1. **Which spelling.**\n   - **Recommendation:** (a).\n";
+const ONE = "\n## Open decisions\n\n1. **Which spelling.**\n\n   **Class:** blocking, Language goals.\n   **Recommendation (high):** (a).\n";
 
 /** What the `commit-msg` hook prints as it refuses the commit of alpha's run state. */
 export const COMMIT_REFUSED = "commit-msg: the run state of alpha.md is refused";
