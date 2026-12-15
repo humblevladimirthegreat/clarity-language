@@ -111,7 +111,8 @@ Examples:
     replace: {
       type: "string",
       value: "TEMPLATE",
-      help: "replace each matched word with TEMPLATE; {raw} {root} {pos} {stem} (after the PoS prefix) {ending} and each\n--map field ({series} {form} …) name the word's parts, after --map; other text is literal; a name the word\nlacks is a review, not a write",
+      empty: true,
+      help: "replace each matched word with TEMPLATE; {raw} {root} {pos} {stem} (after the PoS prefix) {ending} and each\n--map field ({series} {form} …) name the word's parts, after --map; other text is literal; a name the word\nlacks is a review, not a write; '' removes the word with one separator, as --delete does",
     },
     order: {
       type: "string",

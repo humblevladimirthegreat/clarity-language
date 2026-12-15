@@ -462,6 +462,7 @@ const cli = defineCli({
       value: "SOURCE",
       help: `print one source's table on stdout and write nothing; \`key=value\` words after SOURCE are its parameters,\nas in a block's marker. Sources: ${Object.keys(SOURCES).join(", ")}`,
       more: (word) => /^[\w-]+=/.test(word),
+      check: (source) => Object.hasOwn(SOURCES, source) || `a source (${Object.keys(SOURCES).join(", ")})`,
     },
   },
   exits: {
@@ -524,6 +525,5 @@ function refreshSheets(write: boolean): void {
 const { flags } = cli.parse(process.argv.slice(2));
 if (flags.print) {
   const [source, ...params] = flags.print;
-  if (!(source! in SOURCES)) cli.refuse(`--print wants a source (${Object.keys(SOURCES).join(", ")}), not "${source}"`);
   printSource(source!, params.join(" "));
 } else refreshSheets(flags.write);
