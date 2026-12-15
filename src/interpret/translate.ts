@@ -23,10 +23,10 @@ import { match, type TermSite } from "./match.js";
 import { allReadings } from "./read.js";
 import { thing } from "./read-context.js";
 import { asMember, claimMemberLists, collective, compoundHeads, memberList, throughAntecedent, universalInstance, type ListTerm } from "./steps.js";
-import type { Claim, Detail, Frame, Reading, ReadingId, Term } from "./types.js";
+import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 import { compareValues, detailNumber, wordStem, wordValue, type NumberValue } from "./value.js";
 
-import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Frames, type LeftOut, type Literal, type MayOver, type Note, type Part, type Subst, type TermSource, type TranslateOptions, type Translation, type Why, type Wrap } from "./translate-types.js";
+import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Frames, type LeftOut, type Literal, type MayOver, type Note, type Part, type Subst, type Talk, type TermSource, type TranslateOptions, type Translation, type Why, type Wrap } from "./translate-types.js";
 import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, hingeDenied, holderId, inRange, isEmptyClaim, isOrList, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, plainView, raws, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, valueTerm, type Range } from "./translate-helpers.js";
 import { clauseList, duringOf, duringRules, excepted, linkedListener, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
 import { groundsOf, reportedQuestion, sayData, sayNoLonger, wrapOf, zoneOf } from "./translate-say.js";
@@ -98,6 +98,25 @@ export function ownProgram(program: string): string {
   if (at > 0 && rest[at - 1] === "" && VIEW_SAY.every((l, i) => rest[at + 1 + i] === l)) rest = [...rest.slice(0, at - 1), ...rest.slice(at + 1 + VIEW_SAY.length)];
   return rest.join("\n");
 }
+
+/** One head of a reading's body: its term, the claim a question is matched against, its sign, and its own premises. */
+type Head = { text: string; claim: Claim; sign: 1 | -1; unasked?: true; body?: Literal[] };
+/** A head of a rank or tie list ({@link Translator.ranked}). */
+type RankHead = { text: string; claim: Claim; unasked?: true };
+/** The heads a rank or tie list, a verb join or members as one give the body, and what row 11 still writes for them. */
+type Ranked = { heads: { text: string; claim: Claim; unasked?: true; body?: Literal[] }[]; acts?: ListTerm; one?: true; verbs?: true; paired?: true };
+/** A join word's series and ending ({@link joinOf}). */
+type Join = NonNullable<ReturnType<typeof joinOf>>;
+/** A claim's denial lists: the first, a second (R4c-4), the join the first denies as a whole, and whether it does (row 4). */
+type Denials = { denial: ListTerm | undefined; second: ListTerm | undefined; inner: Join | undefined; whole: boolean };
+/** A universal's sign, whether it is open, and its list term (none without a universal). */
+type Every = { sign: 1 | -1; open: boolean; list: Term | undefined };
+/** Row 14's zone, as `zoneOf` reads it. */
+type Zone = Exclude<ReturnType<typeof zoneOf>, Why>;
+/** What the body writes each head's rule with ({@link Translator.headRules}). */
+type HeadShape = { open: boolean; list: Term | undefined; denial: ListTerm | undefined; second: ListTerm | undefined; zone: Zone | undefined; mayOver: MayOver | undefined };
+/** One reading as `reading` checked it, for the steps that write it (`claimReading`, `closeReading`). */
+type Checked = { reading: Reading; frames: Frames; ctx: Ctx; out: string[]; mayOver: MayOver | undefined; wrapped: Wrap | undefined; own: ReturnType<typeof ownChannel>; acts: Frame[]; talk: Talk; carriedChannel: Link | undefined; carriedNotional: Link | undefined };
 
 
 export class Translator {
@@ -548,131 +567,109 @@ export class Translator {
     const talk = talkOf(this, reading);
     this.use(...talk.used);
     // R4d-1: a topic word alone writes nothing; R4d-2, R4d-3: a bare polar word claims only its verdict, if any.
-    if (reading.frames.every((f) => f.key === "edge:vocative" || statementAct(f)) && isEmptyClaim(reading.claim)) {
-      const parts = readingParts(reading);
-      const unused = parts.filter((p) => !this.used.has(p.of));
-      if (unused.length) return this.leave(reading, { construction: unused[0]!.key, key: unused[0]!.key, reason: "unused", unused: unused.map((p) => p.text) });
-      const out: string[] = [];
-      talkRules(this, reading, talk, out);
-      this.accounting.set(reading.id, { parts, used: this.used });
-      acts.forEach((frame) => this.notes.push({ reading: reading.id, frame }));
-      talk.used.forEach((l) => this.notes.push({ reading: reading.id, frame: { ...l, construction: l.key } }));
-      this.readings.push(reading.id);
-      this.lines.push(`% ${reading.id}`, `on(${str(reading.id)}).`, ...out);
-      return;
-    }
+    if (reading.frames.every((f) => f.key === "edge:vocative" || statementAct(f)) && isEmptyClaim(reading.claim)) return this.talkReading(reading, acts, talk);
+    this.framedReading(reading, acts, talk);
+  }
+
+  /** A reading of talk alone (a topic word, a bare polar word, a call): its talk rules and notes, and no claim. */
+  talkReading(reading: Reading, acts: Frame[], talk: Talk): void {
+    const parts = readingParts(reading);
+    const unused = parts.filter((p) => !this.used.has(p.of));
+    if (unused.length) return this.leave(reading, { construction: unused[0]!.key, key: unused[0]!.key, reason: "unused", unused: unused.map((p) => p.text) });
+    const out: string[] = [];
+    talkRules(this, reading, talk, out);
+    this.accounting.set(reading.id, { parts, used: this.used });
+    acts.forEach((frame) => this.notes.push({ reading: reading.id, frame }));
+    talk.used.forEach((l) => this.notes.push({ reading: reading.id, frame: { ...l, construction: l.key } }));
+    this.readings.push(reading.id);
+    this.lines.push(`% ${reading.id}`, `on(${str(reading.id)}).`, ...out);
+  }
+
+  /** A reading with a claim: its frames checked against the rows that combine them and its wrap set, then its claim written. */
+  framedReading(reading: Reading, acts: Frame[], talk: Talk): void {
     // R4c-8 (D8): a channel on your own claim, with any stance number, is row 1; the frames go to the notes.
     const own = ownChannel(reading);
     const frames = this.readingFrames(reading, own?.frames, true);
     // Row 6: *no longer* over a say word (the phase rows' pair exception); any other unrowed frame has no row.
     if (frames.other) return frames.other.family === "phase" && frames.say ? sayNoLonger(this, reading, frames.other) : this.leave(reading, { construction: frames.other.construction, key: frames.other.key, reason: "noRow" });
-    // R4c-8: a bare sentence a channel carries to is row 1 too.
-    const carriedChannel = reading.frames.every((f) => f.key === "slot:newMember" || f.key === "edge:vocative" || statementAct(f)) &&!reading.links.some((l) => l.kind === "carriedFrame" && l.key === "carry:holder") ? reading.links.find((l) => l.kind === "carriedFrame" && l.key === "carry:channel") : undefined;
-    // R4a-12 (D1): a say word over a hinge, *because*, MAY (the say rows' `data` pairs) or a contrary zone keeps the wrap
-    // as data.
-    const sayOver = frames.say ? [frames.hinge, frames.because, frames.may, frames.zone].filter((f): f is Frame => !!f) : [];
-    const pair = (a: Frame, b: Frame) => readingPair(reading, frames, a, b);
-    const sayData1 = sayOver.length === 1 && (sayOver[0] === frames.zone ? over(reading, frames.say!, frames.zone!) : pair(frames.say!, sayOver[0]!).rule === "data");
-    if (frames.say && sayData1) return sayData(this, reading, frames, sayOver[0]!);
-    const kinds = [frames.hinge, frames.universal, frames.restrictor].filter(Boolean).length;
-    if (kinds > 1 && !(frames.hinge && frames.universal)) return this.leave(reading, { construction: "frameCombination", reason: "noRow" });
-    // R2-1 row 8: a hinge beside *because* only as *only because*, `thebem` over `thahum`; contrary to only on a plain claim.
-    const onlyBecause = !frames.hinge || (frames.because && pair(frames.hinge, frames.because).rule === "rules" && !becauseDenied(reading));
-    // R4b-2: *because* inside a holder's view; R4b-5, R4b-6 (D3, D11): MAY right before or after it; R4b-7 (D12): under
-    // `hual` / `huam`, the restrictor over the hinge.
-    const becauseOk =
-      !(frames.likely || frames.zone) &&
-      [frames.mayHost, frames.say].every((f) => !f || !frames.because || pair(f, frames.because).rule === "composes") &&
-      onlyBecause &&
-      (!frames.may || !(frames.holder || frames.hinge || frames.restrictor)) &&
-      (!frames.restrictor || (!frames.holder && !frames.hinge && !!frames.because && over(reading, frames.restrictor, frames.because)));
-    if (frames.because && !becauseOk) return this.leave(reading, { construction: "frameCombination", reason: "noRow" });
-    // Row 14 on a plain claim; R4b-9: beside MAY; R4b-12, R4b-13: on a closed universal; R4b-14: with `hual` / `hal`;
-    // R4b-15 (D14, R4e decision 3): with a hinge. One of these at a time.
-    const zoneOk = !(frames.mayHost || frames.likely || frames.holder || frames.say) && [frames.may, frames.hinge, frames.universal, frames.restrictor].filter(Boolean).length <= 1;
-    if (frames.zone && !zoneOk) return this.leave(reading, { construction: "frameCombination", reason: "noRow" });
-    // Row 59: *although* beside a holder only.
-    if (frames.although && !althoughAlone(frames)) return this.leave(reading, { construction: frames.although.construction, key: frames.although.key, reason: "noRow" });
+    const carriedChannel = carriedChannelOf(reading);
+    const dataOver = sayDataOver(reading, frames);
+    if (dataOver) return sayData(this, reading, frames, dataOver);
+    const clash = frameCombinationWhy(reading, frames);
+    if (clash) return this.leave(reading, clash);
+    this.useNewMembers(reading);
+    const out: string[] = [];
+    const ctx: Ctx = { reading, id: str(reading.id), subst: new Map(), asserted: (!frames.hinge || !!frames.because) && !frames.universal, out };
+    const combination = { construction: "frameCombination", reason: "noRow" };
+    const carriedNotional = frames.notional ? undefined : reading.links.find((l) => l.kind === "carriedFrame" && l.key === "carry:notional");
+    if (mayCombinationClash(reading, frames, !!(frames.notional || carriedNotional), !!own)) return this.leave(reading, combination);
+    const mayOver = mayOverOf(reading, frames);
+    if (mayOver === false) return this.leave(reading, combination);
+    const wrapped = this.heldWrap(reading, frames, ctx);
+    if (wrapped && "reason" in wrapped) return this.leave(reading, wrapped);
+    if (frames.mayHost || (frames.may && !frames.holder && ctx.wrap?.kind !== "view" && !mayOver)) ctx.choice = true;
+    if (frames.likely) {
+      const likely = this.likely(frames.likely, ctx);
+      if (likely !== true) return this.leave(reading, likely);
+    }
+    this.claimReading({ reading, frames, ctx, out, mayOver, wrapped, own, acts, talk, carriedChannel, carriedNotional });
+  }
+
+  /** A reading's new-member frames are used, and what each brings in (a list's members too) joins `newMembers`. */
+  useNewMembers(reading: Reading): void {
     for (const f of reading.frames) {
       if (f.key !== "slot:newMember") continue;
       this.use(f);
       if (f.hosted) this.newMembers.add(f.hosted);
       if (f.hosted?.kind === "list") f.hosted.members.forEach((m) => this.newMembers.add(m));
     }
-    const out: string[] = [];
-    const ctx: Ctx = { reading, id: str(reading.id), subst: new Map(), asserted: (!frames.hinge || !!frames.because) && !frames.universal, out };
-    const combination = { construction: "frameCombination", reason: "noRow" };
-    const may = frames.may ?? frames.mayHost;
-    // R3-1 rows 4 to 6, R3-6: which MAY rows combine with the reading's other frames.
-    if (frames.may && (frames.mayHost || frames.likely)) return this.leave(reading, combination);
-    // R4b-20: MAY over a plain say word (`thomam … hwuvam`); the say word first stays R4a-12's data (`say(.., may(T))`).
-    if (frames.may && frames.say && !(pair(frames.may, frames.say).rule === "composes" && !(frames.universal || frames.restrictor || frames.hinge || frames.holder || frames.because || frames.zone))) return this.leave(reading, combination);
-    // R4b-21 to R4b-23: MAY with a universal or a restrictor, and nothing else.
-    if (frames.may && (frames.universal || frames.restrictor) && (frames.hinge || frames.holder || frames.because || frames.zone)) return this.leave(reading, combination);
-    if (frames.may && frames.holder && (frames.hinge || pair(frames.holder, frames.may).rule === "noRow")) return this.leave(reading, combination);
-    // MAY as the seam word with a hinge: the holder rows' seam MAY over `hinge` has no row.
-    const seamHinge = !!frames.mayHost && !!frames.hinge && pair(frames.mayHost, frames.hinge).rule === "noRow";
-    if (frames.mayHost && (seamHinge || frames.universal || frames.restrictor || frames.likely)) return this.leave(reading, combination);
-    if (frames.likely && (frames.hinge || frames.universal || frames.restrictor || frames.holder || frames.say)) return this.leave(reading, combination);
-    // R4d decision O-6: NOTIONAL, stated or carried, is a view with no holder; a holder, MAY, a stance number or a
-    // channel of its own beside it has no row.
-    const carriedNotional = frames.notional ? undefined : reading.links.find((l) => l.kind === "carriedFrame" && l.key === "carry:notional");
-    if ((frames.notional || carriedNotional) && (frames.holder || frames.may || frames.mayHost || frames.likely || own)) return this.leave(reading, combination);
-    let mayOver: MayOver | undefined;
-    if (frames.may && (frames.because || frames.hinge)) {
-      // R4b-5 (D3): MAY right before *because* hedges only the link; R4b-6 (D11): *because* over MAY makes the outcome
-      // possible. R4e-6: MAY over a hinge gates the term; a hinge over MAY makes the outcome possible.
-      const p = pair(frames.may, (frames.because ?? frames.hinge)!);
-      if (p.rule === "noRow" || p.rule === "data") return this.leave(reading, combination);
-      mayOver = p.over !== frames.may ? "outcome" : frames.because ? "link" : "gate";
-    } else if (frames.may && (frames.universal || frames.restrictor)) {
-      // R4b-21: MAY first gates the whole generalization; the binder first is a choice per member (no `mayOver`).
-      // R4b-22: MAY over `hual` / `hal` gates row 15; R4b-23 (D13): `hual` over MAY is `may(T)` on every occasion.
-      const other = (frames.universal ?? frames.restrictor)!;
-      if (over(reading, frames.may, other)) mayOver = "gate";
-      else if (over(reading, other, frames.may)) mayOver = frames.restrictor ? "outcome" : undefined;
-      else return this.leave(reading, combination);
-    }
+  }
+
+  /**
+   * The reading's wrap (an ability, a holder's view, a say word), set on `ctx`; or why it has no row beside the
+   * reading's other frames.
+   */
+  heldWrap(reading: Reading, frames: Frames, ctx: Ctx): Wrap | Why | undefined {
     const wrapped = abilityOf(this, reading, frames) ?? wrapOf(this, reading, frames, ctx);
-    if (wrapped && "reason" in wrapped) return this.leave(reading, wrapped);
+    if (!wrapped || "reason" in wrapped) return wrapped;
+    const combination = { construction: "frameCombination", reason: "noRow" };
     // R4b-2: *because* runs inside a holder's own view, never under a say word.
-    if (wrapped && (frames.zone || (frames.because && (wrapped.kind !== "view" || wrapped.say)))) return this.leave(reading, combination);
-    if (wrapped) {
-      // R3-6: the holder covers its own MAY. R4b-27 (D6): so does a carried holder (holder.md#naming-a-holder), on a
-      // plain claim only, as the holder's own MAY is.
-      const carriedMay = !!frames.may && !frames.holder && wrapped.kind === "view" && !wrapped.say;
-      if (carriedMay && (frames.hinge || frames.because || frames.universal || frames.restrictor || frames.say)) return this.leave(reading, combination);
-      if (frames.may && !frames.holder && !carriedMay && !(frames.say && wrapped.kind === "say")) return this.leave(reading, combination);
-      if (frames.may && wrapped.kind === "view") wrapped.may = true;
-      ctx.wrap = wrapped;
-      // Everything in a held clause is the holder's (holder.md#what-the-holder-covers): a new noun is its kind, and an
-      // adjective on a named thing goes into the view. Under a say word alone neither is asserted.
-      // Row 59: a holder right before `thezem` takes only the hinge's expectation, so the clause stays your claim.
-      ctx.asserted = ctx.asserted === true && wrapped.kind === "view" ? (expectationHolder(frames) ? true : "held") : false;
-      // R4a-1: a restrictor runs inside a holder's view; a say word keeps no restrictor.
-      // R4a-9: a hinge over a say word; R4a-10, R4a-11: a universal with a plain say word, either order.
-      const hingeOverSay = !!frames.hinge && wrapped.kind === "say" && !!frames.say && pair(frames.hinge, frames.say).rule === "rules" && !frames.universal;
-      const sayUniversal = !!frames.universal && wrapped.kind === "say" && !frames.hinge;
-      if ((frames.restrictor && wrapped.kind !== "view") || frames.likely || (frames.say && (frames.restrictor || (frames.hinge && !hingeOverSay) || (frames.universal && !sayUniversal)))) return this.leave(reading, combination);
-    }
-    if (frames.mayHost || (frames.may && !frames.holder && ctx.wrap?.kind !== "view" && !mayOver)) ctx.choice = true;
-    if (frames.likely) {
-      const likely = this.likely(frames.likely, ctx);
-      if (likely !== true) return this.leave(reading, likely);
-    }
+    if (frames.zone || (frames.because && (wrapped.kind !== "view" || wrapped.say))) return combination;
+    // R3-6: the holder covers its own MAY. R4b-27 (D6): so does a carried holder (holder.md#naming-a-holder), on a
+    // plain claim only, as the holder's own MAY is.
+    const carriedMay = !!frames.may && !frames.holder && wrapped.kind === "view" && !wrapped.say;
+    if (carriedMay && (frames.hinge || frames.because || frames.universal || frames.restrictor || frames.say)) return combination;
+    if (frames.may && !frames.holder && !carriedMay && !(frames.say && wrapped.kind === "say")) return combination;
+    if (frames.may && wrapped.kind === "view") wrapped.may = true;
+    ctx.wrap = wrapped;
+    // Everything in a held clause is the holder's (holder.md#what-the-holder-covers): a new noun is its kind, and an
+    // adjective on a named thing goes into the view. Under a say word alone neither is asserted.
+    // Row 59: a holder right before `thezem` takes only the hinge's expectation, so the clause stays your claim.
+    ctx.asserted = ctx.asserted === true && wrapped.kind === "view" ? (expectationHolder(frames) ? true : "held") : false;
+    // R4a-1: a restrictor runs inside a holder's view; a say word keeps no restrictor.
+    // R4a-9: a hinge over a say word; R4a-10, R4a-11: a universal with a plain say word, either order.
+    const hingeOverSay = !!frames.hinge && wrapped.kind === "say" && !!frames.say && readingPair(reading, frames, frames.hinge, frames.say).rule === "rules" && !frames.universal;
+    const sayUniversal = !!frames.universal && wrapped.kind === "say" && !frames.hinge;
+    if ((frames.restrictor && wrapped.kind !== "view") || frames.likely || (frames.say && (frames.restrictor || (frames.hinge && !hingeOverSay) || (frames.universal && !sayUniversal)))) return combination;
+    return wrapped;
+  }
+
+  /** A checked reading's claim: its grounds, motive and `while` content around its body, then its accounting and notes. */
+  claimReading(r: Checked): void {
+    const { reading, frames, ctx, own } = r;
     // R4c decision 6 (evidentiality.md#evidence-clause): the grounds after `blarl` are your claim too.
     const grounds = own?.channel.hosted && own.channel.hosted.kind !== "thing" ? groundsOf(this, reading, own.channel, ctx) : undefined;
     if (grounds && "reason" in grounds) return this.leave(reading, grounds);
     const motive = motiveOf(reading, frames, ctx, !!own);
     if (motive && "reason" in motive) return this.leave(reading, motive);
     // The `while` row (dependents.md#time-hinges): the claim without the hinge, the content's, and `while(E1, E2)`.
-    const during = duringOf(this, reading, !grounds && !own && !wrapped && bareFrames(frames, ctx) && !ctx.choice);
+    const during = duringOf(this, reading, !grounds && !own && !r.wrapped && bareFrames(frames, ctx) && !ctx.choice);
     if (during && "reason" in during) return this.leave(reading, during);
     const details = reading.claim.details;
     if (during) reading.claim.details = details.filter((d) => d !== during.detail);
     let done: true | Why;
     try {
-      done = this.body(reading, frames, ctx, mayOver);
+      done = this.body(reading, frames, ctx, r.mayOver);
       if (done === true && during) duringRules(this, during, this.claim(reading.claim, ctx), ctx);
     } finally {
       reading.claim.details = details;
@@ -684,8 +681,17 @@ export class Translator {
       this.rule(ctx, `grounds(${grounds.text},${this.claim(reading.claim, ctx)})`, []);
       poolClaim(this, grounds.reading, grounds.text, grounds.reading.claim, 1);
     }
+    this.closeReading(r, !grounds && !during);
+  }
+
+  /**
+   * A written reading's accounting, wrap and notes, then its lines; `bare` when it has no grounds and no `while`
+   * content.
+   */
+  closeReading(r: Checked, bare: boolean): void {
+    const { reading, frames, ctx, own, wrapped, carriedNotional, talk } = r;
     if (own) this.use(...own.frames);
-    this.use(carriedChannel);
+    this.use(r.carriedChannel);
     const denied = mayDenied(reading);
     this.use(frames.may, frames.mayHost, frames.likely, ...frames.standalone, ...noteFrames(frames));
     if (denied) this.useDenied(reading, denied);
@@ -702,7 +708,8 @@ export class Translator {
     if (wrapped) this.wraps.set(reading.id, wrapped);
     // Row 61: the act an ability names joins the `abl(T)` domain.
     if (wrapped?.kind === "ability") noteAct(this, this.claim(reading.claim, ctx));
-    acts.forEach((frame) => this.notes.push({ reading: reading.id, frame }));
+    const may = frames.may ?? frames.mayHost;
+    r.acts.forEach((frame) => this.notes.push({ reading: reading.id, frame }));
     if (may) this.notes.push({ reading: reading.id, frame: may });
     if (denied) this.notes.push({ reading: reading.id, frame: reading.stanceLists![0]!.inner?.[0] ?? denied });
     frames.standalone.forEach((frame) => this.notes.push({ reading: reading.id, frame }));
@@ -712,11 +719,11 @@ export class Translator {
     else if (carriedNotional && this.used.has(carriedNotional)) this.notes.push({ reading: reading.id, frame: { ...carriedNotional, construction: carriedNotional.key } });
     talk.used.forEach((l) => this.notes.push({ reading: reading.id, frame: { ...l, construction: l.key } }));
     // R4d decision O-1: a plain claim keeps its term for a later *therefore*.
-    const plain = bareFrames(frames, ctx) && !ctx.choice && !grounds && !during && !claimTerms(reading.claim).some((t) => t.kind === "list" || t.kind === "clause" || t.kind === "quote" || t.kind === "blank");
+    const plain = bareFrames(frames, ctx) && !ctx.choice && bare && !claimTerms(reading.claim).some((t) => t.kind === "list" || t.kind === "clause" || t.kind === "quote" || t.kind === "blank");
     if (plain) this.plainTerms.set(reading.id, this.claim(existenceClaim(reading) ?? reading.claim, ctx));
-    talkRules(this, reading, talk, out);
+    talkRules(this, reading, talk, r.out);
     this.readings.push(reading.id);
-    this.lines.push(`% ${reading.id}`, `on(${ctx.id}).`, ...out);
+    this.lines.push(`% ${reading.id}`, `on(${ctx.id}).`, ...r.out);
   }
 
   /** A term inside the reading's wrap. */
@@ -725,10 +732,56 @@ export class Translator {
   }
 
   /** The reading's rules into `ctx.out`; true, or why it is left out. */
-  body(reading: Reading, frames: Frames, ctx: Ctx, mayOver?: MayOver): true | Why {
+  body(reading: Reading, frames: Frames, ctx: Ctx, givenMayOver?: MayOver): true | Why {
     const claim = existenceClaim(reading) ?? this.sharedPredicate(reading.claim) ?? reading.claim;
+    const denied = this.deniedLists(claim, ctx, frames);
+    if ("reason" in denied) return denied;
+    const { denial, second, inner, whole } = denied;
+    const gated = this.orGate(reading, claim, frames, ctx, denied, givenMayOver);
+    if (gated === true || "reason" in gated) return gated;
+    const { mayOver } = gated;
+
+    // Universal: the list term becomes X, its kind the body (rows 8, 9, R1-2).
+    const body: Literal[] = [];
+    const every: Every | true | Why = frames.universal ? this.universalBody(reading, claim, frames, frames.universal, ctx, denied, body) : { sign: 1, open: false, list: undefined };
+    if (every === true || "reason" in every) return every;
+    const { sign, open, list } = every;
+
+    // Whole-list denial (row 4): the items cannot all hold.
+    if (whole && denial && inner) return this.wholeDenial(reading, claim, frames, ctx, denial, inner);
+
+    // The heads: the claim, or each denied item (row 2); a rank or tie list claims its rank terms (R1-8, R4c-1, R4c-2).
+    // R4c-5: a verb join's SHARED part goes into each verb's term; R4c-6, R4c-7: a likeness or a collective word on the members.
+    const ranked: Ranked | undefined = denial ? undefined : (this.ranked(reading, claim, frames, ctx) ?? this.verbJoin(reading, claim, frames, ctx) ?? this.asOne(claim, frames, ctx));
+    const heads: Head[] = second
+      ? denial!.members.flatMap((a) => second.members.map((b) => ({ ...this.substitutedAll(claim, [[denial!, a], [second, b]], { ...ctx, asserted: false }), sign: -1 as const })))
+      : denial
+      ? denial.members.map((m) => ({ ...this.substituted(claim, denial, m, { ...ctx, asserted: false }), sign: -1 as const }))
+      : (ranked?.heads ?? [{ text: this.claim(claim, ctx), claim }]).map((h) => ({ ...h, sign: ctx.deny ? -1 : sign }));
+    if (frames.universal && denial) heads.forEach((h) => (h.sign = -1));
+
+    if (frames.because) return because(this, reading, frames, claim, heads, body, ctx, mayOver);
+    if (frames.although) return although(this, reading, frames, heads, body, ctx);
+    const zone = this.bodyZone(reading, frames, ctx, open);
+    if (zone && "reason" in zone) return zone;
+    if (frames.hinge) {
+      // R4b-15 (D14): the earlier covers the later; a zone first marks the conditional (R4e decision 3).
+      const first = zone && (over(reading, frames.zone!, frames.hinge) ? true : over(reading, frames.hinge, frames.zone!) ? false : undefined);
+      if (zone && first === undefined) return zoneNoRow(frames);
+      return hinge(this, reading, frames.hinge, heads, body, ctx, mayOver, false, zone ? { term: zone.term, first: !!first } : undefined);
+    }
+    if (frames.restrictor) return this.restrictorBody(reading, frames, frames.restrictor, heads, ctx, { zone, denial, mayOver });
+    this.headRules(reading, frames, ctx, heads, body, { open, list, denial, second, zone, mayOver });
+    this.memberRules(reading, claim, frames, ctx, ranked, denial);
+    return true;
+  }
+
+  /**
+   * The claim's denial lists, the first as `denial` and a second as `second`, and whether `denial` denies its whole
+   * list; or why they have no row.
+   */
+  deniedLists(claim: Claim, ctx: Ctx, frames: Frames): Denials | Why {
     // R4c-3 (D7): `ue` (*anything but*) denies each listed item, as `u` does; the outside item adds no rule.
-    const denies = (t: ListTerm, key: string): boolean => !!t.frames?.some((f) => f.key === key);
     const denials = claimTerms(claim, false).filter((t): t is ListTerm => t.kind === "list" && (denies(t, "joinSeries:u") || denies(t, "joinSeries:ue")));
     // R4c-4 (D9): two `u` lists in one clause deny every pairing, on a plain claim only.
     const second = denials[1];
@@ -744,13 +797,22 @@ export class Translator {
     const inner = denial && denial.parts.length > 1 && denial.parts.at(-1)!.members.length === 0 ? joinOf(denial.parts[0]!.join) : undefined;
     // R4b-24: `vaem vul` as `vael vul` ("On `ae`, even `-m` still needs at least one of the listed items").
     const whole = !!inner && !(inner.series === "ae" && (inner.ending === "l" || inner.ending === "m"));
+    return { denial, second, inner, whole };
+  }
+
+  /**
+   * The claim's *or* lists and MAY's gate over them or over members: the `mayOver` the body goes on with, an *or*
+   * list's own rules, or why they have no row.
+   */
+  orGate(reading: Reading, claim: Claim, frames: Frames, ctx: Ctx, denied: Denials, givenMayOver: MayOver | undefined): { mayOver: MayOver | undefined } | true | Why {
+    const { denial, whole } = denied;
+    let mayOver = givenMayOver;
     const ors = claimTerms(claim, false).filter(isOrList);
-    const noRow = (key: string): Why => ({ construction: key.replace("joinSeries:", "join."), key, reason: "noRow" });
     // R4b-7 (D12): *because* with an *or* list in its outcome, alone. Holders row 4: an *or* list in a plain view, with
     // no seam MAY.
     const becauseOr = !!frames.because && !(frames.may || frames.restrictor || frames.hinge || becauseDenied(reading));
-    if (ors.length > 1 || (ors.length && (denial || frames.universal || frames.restrictor || frames.hinge || (frames.because && !becauseOr) || frames.although || frames.zone || (ctx.wrap && !plainView(ctx.wrap)) || frames.mayHost || ctx.deny || frames.likely))) return noRow(`joinSeries:${ors[0]!.values["series"]}`);
-    if (ctx.deny && denial) return noRow("joinSeries:u");
+    if (ors.length > 1 || (ors.length && (denial || frames.universal || frames.restrictor || frames.hinge || (frames.because && !becauseOr) || frames.although || frames.zone || (ctx.wrap && !plainView(ctx.wrap)) || frames.mayHost || ctx.deny || frames.likely))) return noJoinRow(`joinSeries:${ors[0]!.values["series"]}`);
+    if (ctx.deny && denial) return noJoinRow("joinSeries:u");
     // R3-1 row 5: MAY over an or list gates it, as over a hinge.
     if (ors.length && frames.may) [ctx.choice, mayOver] = [false, "gate"];
     // R4b-18, R4b-19: plain MAY over members or over a whole-list denial gates them, as over an *or* list. Any other
@@ -765,174 +827,154 @@ export class Translator {
       ctx.gate = `maybe(${ctx.id})`;
     }
     if (ors.length && !frames.because) return orList(this, reading, claim, ors[0]!, ctx);
+    return { mayOver };
+  }
 
-    // Universal: the list term becomes X, its kind the body (rows 8, 9, R1-2).
-    let sign: 1 | -1 = 1;
-    let open = false;
-    const body: Literal[] = [];
-    let list: Term | undefined;
-    if (frames.universal) {
-      const f = frames.universal;
-      // A collective verb (`-x`) says something of the group, not of each member: no per-member rule.
-      if (collective(claim)) return { construction: f.construction, key: f.key, reason: "noRow" };
-      list = f.hosted;
-      const none = f.key === "joinSeries:u:kind";
-      const closed = list && universalInstance(list, none ? "u" : "ua");
-      // Open `zuam` + kind: the same kind, read through the closed condition (the step itself never runs on it).
-      const instance = closed ?? (list?.kind === "list" && !none && list.values["ending"] === "m" ? universalInstance({ ...list, values: { ...list.values, ending: "l" } }) : undefined);
-      if (!list || !instance || instance.kind !== "thing" || instance.details.length) return { construction: f.construction, key: f.key, reason: "noRow" };
-      open = !closed;
-      // R4b-21: MAY with a closed universal only (row 8), never with *no K* and no verb.
-      const lone = !claim.verb && !claim.predicate.length && Object.keys(claim.roles).length === 1;
-      if (frames.may && (open || lone)) return { construction: "frameCombination", reason: "noRow" };
-      if (none) sign = -1;
-      if (denial && (none || whole)) return { construction: "join.u", key: "joinSeries:u", reason: "noRow" };
-      const k = thingKind(this, instance);
-      this.kinds.set(name(instance.root), instance);
-      ctx.subst.set(list, { text: "X" });
-      this.use(f, ...(f.inner ?? []), ...(list.kind === "list" ? (list.sharedDetails ?? []) : []));
-      this.bound.add(instance.head);
-      // R2-5: inside a view, the kind is the holder's too; a say word's kind is your own claim (R4a-10).
-      const isa = ctx.wrap?.kind === "say" ? `isa(X,${k})` : this.w(ctx, `isa(X,${k})`);
-      body.push({ atom: `holds(${isa})`, premise: isa });
-      for (const m of excepted(this, reading.id, list)) body.push({ atom: `X!=${m}` });
-      ctx.every = { list, kind: k };
-      const say = ctx.wrap?.kind === "say" ? ctx.wrap : undefined;
-      if (say && frames.say && over(reading, frames.say, f)) {
-        // R4a-11: over a universal the whole stays one wrapped term, `T[every(K)]`, and the say word, whatever its
-        // answer, reaches each one (permission-consent.md#say-reach).
-        if (none || open || denial || claim.verb === list) return { construction: "frameCombination", reason: "noRow" };
-        const whole = new Map(ctx.subst).set(list, { text: `every(${k})` });
-        this.rule(ctx, this.w(ctx, this.claim(claim, { ...ctx, subst: whole })), []);
-      }
-      if (!claim.verb && !claim.predicate.length && Object.keys(claim.roles).length === 1) {
-        // R4a-3: inside a holder's view, *no K* clashes with the holder's own `isa` views.
-        if (!none || frames.hinge || frames.because || (ctx.wrap && !plainView(ctx.wrap))) return { construction: f.construction, key: f.key, reason: "noRow" };
-        // Row 9: the `isa` premise and the exceptions are the caller's body.
-        this.fromRow(ctx, 9, { values: { Id: ctx.id }, lead: body, leadFor: ["holds(isa(X, K))"], wrap: (t) => this.w(ctx, t) });
-        return true;
-      }
+  /**
+   * A universal's body (rows 8, 9, R1-2): its list term becomes X, and its kind's `isa` premise and its exceptions go
+   * into `body`; its sign, whether it is open, and its list, or true when row 9 wrote it whole, or why it has no row.
+   */
+  universalBody(reading: Reading, claim: Claim, frames: Frames, f: Frame, ctx: Ctx, denied: Denials, body: Literal[]): Every | true | Why {
+    // A collective verb (`-x`) says something of the group, not of each member: no per-member rule.
+    if (collective(claim)) return { construction: f.construction, key: f.key, reason: "noRow" };
+    const list = f.hosted;
+    const none = f.key === "joinSeries:u:kind";
+    const closed = list && universalInstance(list, none ? "u" : "ua");
+    // Open `zuam` + kind: the same kind, read through the closed condition (the step itself never runs on it).
+    const instance = closed ?? (list?.kind === "list" && !none && list.values["ending"] === "m" ? universalInstance({ ...list, values: { ...list.values, ending: "l" } }) : undefined);
+    if (!list || !instance || instance.kind !== "thing" || instance.details.length) return { construction: f.construction, key: f.key, reason: "noRow" };
+    const open = !closed;
+    // R4b-21: MAY with a closed universal only (row 8), never with *no K* and no verb.
+    const lone = !claim.verb && !claim.predicate.length && Object.keys(claim.roles).length === 1;
+    if (frames.may && (open || lone)) return { construction: "frameCombination", reason: "noRow" };
+    const sign = none ? -1 : 1;
+    if (denied.denial && (none || denied.whole)) return { construction: "join.u", key: "joinSeries:u", reason: "noRow" };
+    const k = thingKind(this, instance);
+    this.kinds.set(name(instance.root), instance);
+    ctx.subst.set(list, { text: "X" });
+    this.use(f, ...(f.inner ?? []), ...(list.kind === "list" ? (list.sharedDetails ?? []) : []));
+    this.bound.add(instance.head);
+    // R2-5: inside a view, the kind is the holder's too; a say word's kind is your own claim (R4a-10).
+    const isa = ctx.wrap?.kind === "say" ? `isa(X,${k})` : this.w(ctx, `isa(X,${k})`);
+    body.push({ atom: `holds(${isa})`, premise: isa });
+    for (const m of excepted(this, reading.id, list)) body.push({ atom: `X!=${m}` });
+    ctx.every = { list, kind: k };
+    const say = ctx.wrap?.kind === "say" ? ctx.wrap : undefined;
+    if (say && frames.say && over(reading, frames.say, f)) {
+      // R4a-11: over a universal the whole stays one wrapped term, `T[every(K)]`, and the say word, whatever its
+      // answer, reaches each one (permission-consent.md#say-reach).
+      if (none || open || denied.denial || claim.verb === list) return { construction: "frameCombination", reason: "noRow" };
+      const whole = new Map(ctx.subst).set(list, { text: `every(${k})` });
+      this.rule(ctx, this.w(ctx, this.claim(claim, { ...ctx, subst: whole })), []);
     }
-
-    // Whole-list denial (row 4): the items cannot all hold.
-    if (whole && denial && inner) {
-      // R4a-2: inside a holder's view, the items are the holder's views. A say word reaches the whole denied list as one
-      // act, so under it the head and each item are written inside the say word, as in a plain view
-      // (permission-consent.md#say-reach).
-      if (frames.hinge || frames.because || frames.zone || frames.restrictor || (ctx.wrap && !plainView(ctx.wrap) && ctx.wrap.kind !== "say")) return { construction: "join.u", key: "joinSeries:u", reason: "noRow" };
-      if (inner.series === "e" && (inner.ending === "l" || inner.ending === "m")) return notOne(this, reading, claim, denial, ctx, inner.ending === "m");
-      if (inner.series === "e" || inner.series === "ae") return noRow("joinSeries:u");
-      denial.members.forEach((m, i) => {
-        const item = this.substituted(claim, denial, m, { ...ctx, asserted: false });
-        this.slots.set(`i(${ctx.id},${i + 1})`, { reading: reading.id, claim: item.claim });
-      });
-      this.fromRow(ctx, 4, { values: { Id: ctx.id }, items: denial.members.length, wrap: (t) => this.w(ctx, t) });
+    if (lone) {
+      // R4a-3: inside a holder's view, *no K* clashes with the holder's own `isa` views.
+      if (!none || frames.hinge || frames.because || (ctx.wrap && !plainView(ctx.wrap))) return { construction: f.construction, key: f.key, reason: "noRow" };
+      // Row 9: the `isa` premise and the exceptions are the caller's body.
+      this.fromRow(ctx, 9, { values: { Id: ctx.id }, lead: body, leadFor: ["holds(isa(X, K))"], wrap: (t) => this.w(ctx, t) });
       return true;
     }
+    return { sign, open, list };
+  }
 
-    // The heads: the claim, or each denied item (row 2); a rank or tie list claims its rank terms (R1-8, R4c-1, R4c-2).
-    // R4c-5: a verb join's SHARED part goes into each verb's term; R4c-6, R4c-7: a likeness or a collective word on the members.
-    const ranked: { heads: { text: string; claim: Claim; unasked?: true; body?: Literal[] }[]; acts?: ListTerm; one?: true; verbs?: true; paired?: true } | undefined = denial ? undefined : (this.ranked(reading, claim, frames, ctx) ?? this.verbJoin(reading, claim, frames, ctx) ?? this.asOne(claim, frames, ctx));
-    const heads: { text: string; claim: Claim; sign: 1 | -1; unasked?: true; body?: Literal[] }[] = second
-      ? denial!.members.flatMap((a) => second.members.map((b) => ({ ...this.substitutedAll(claim, [[denial!, a], [second, b]], { ...ctx, asserted: false }), sign: -1 as const })))
-      : denial
-      ? denial.members.map((m) => ({ ...this.substituted(claim, denial, m, { ...ctx, asserted: false }), sign: -1 as const }))
-      : (ranked?.heads ?? [{ text: this.claim(claim, ctx), claim }]).map((h) => ({ ...h, sign: ctx.deny ? -1 : sign }));
-    if (frames.universal && denial) heads.forEach((h) => (h.sign = -1));
-    const lit = (h: { text: string; sign: number }): string => (h.sign < 0 ? `neg(${h.text})` : h.text);
+  /** Whole-list denial (row 4): the items cannot all hold. */
+  wholeDenial(reading: Reading, claim: Claim, frames: Frames, ctx: Ctx, denial: ListTerm, inner: Join): true | Why {
+    // R4a-2: inside a holder's view, the items are the holder's views. A say word reaches the whole denied list as one
+    // act, so under it the head and each item are written inside the say word, as in a plain view
+    // (permission-consent.md#say-reach).
+    if (frames.hinge || frames.because || frames.zone || frames.restrictor || (ctx.wrap && !plainView(ctx.wrap) && ctx.wrap.kind !== "say")) return { construction: "join.u", key: "joinSeries:u", reason: "noRow" };
+    if (inner.series === "e" && (inner.ending === "l" || inner.ending === "m")) return notOne(this, reading, claim, denial, ctx, inner.ending === "m");
+    if (inner.series === "e" || inner.series === "ae") return noJoinRow("joinSeries:u");
+    denial.members.forEach((m, i) => {
+      const item = this.substituted(claim, denial, m, { ...ctx, asserted: false });
+      this.slots.set(`i(${ctx.id},${i + 1})`, { reading: reading.id, claim: item.claim });
+    });
+    this.fromRow(ctx, 4, { values: { Id: ctx.id }, items: denial.members.length, wrap: (t) => this.w(ctx, t) });
+    return true;
+  }
 
-    if (frames.because) return because(this, reading, frames, claim, heads, body, ctx, mayOver);
-    if (frames.although) return although(this, reading, frames, heads, body, ctx);
-    // Row 14's zone, outside MAY's choice. A say-word zone only on a plain claim or beside MAY (R4b-9); on a universal
-    // only a closed `zual` (R4b-12, R4b-13).
+  /**
+   * Row 14's zone, outside MAY's choice. A say-word zone only on a plain claim or beside MAY (R4b-9); on a universal
+   * only a closed `zual` (R4b-12, R4b-13).
+   */
+  bodyZone(reading: Reading, frames: Frames, ctx: Ctx, open: boolean): Zone | Why | undefined {
     const zone = frames.zone ? zoneOf(this, reading, frames.zone, { ...ctx, choice: false }) : undefined;
-    if (zone && "reason" in zone) return zone;
-    const zoneBad = { construction: frames.zone?.construction ?? "", key: frames.zone?.key, reason: "noRow" };
-    if (zone && ((zone.say && (frames.universal || frames.restrictor || frames.hinge)) || (frames.universal && (frames.universal.key !== "joinSeries:ua" || open)))) return zoneBad;
-    if (frames.hinge) {
-      // R4b-15 (D14): the earlier covers the later; a zone first marks the conditional (R4e decision 3).
-      const first = zone && (over(reading, frames.zone!, frames.hinge) ? true : over(reading, frames.hinge, frames.zone!) ? false : undefined);
-      if (zone && first === undefined) return zoneBad;
-      return hinge(this, reading, frames.hinge, heads, body, ctx, mayOver, false, zone ? { term: zone.term, first: !!first } : undefined);
-    }
+    if (!zone || "reason" in zone) return zone;
+    if ((zone.say && (frames.universal || frames.restrictor || frames.hinge)) || (frames.universal && (frames.universal.key !== "joinSeries:ua" || open))) return zoneNoRow(frames);
+    return zone;
+  }
 
-    if (frames.restrictor) {
-      const v = frames.restrictor.values;
-      // R4d-6 (restrictors.md#only-when-never-hal): an occasion clause (`huxal blarl …`) is listed, in the marker's data.
-      const occasion = frames.restrictor.hosted?.kind === "clause" ? frames.restrictor.hosted : undefined;
-      const listed = !!frames.restrictor.occasions?.length || !!occasion;
-      const always = v["series"] === "ua" && v["ending"] === "l";
-      const never = v["series"] === "a" && v["ending"] === "l";
-      const usually = v["series"] === "ua" && v["ending"] === "m";
-      const bad = { construction: frames.restrictor.construction, key: frames.restrictor.key, reason: "noRow" };
-      if (denial || !(always || never || usually) || (usually && listed)) return bad;
-      // R4b-22: MAY over bare `hual` / `hal` gates row 15 (the gate is already on ctx); `huam` has no row there.
-      if (frames.may && usually) return bad;
-      if (frames.may && mayOver === "outcome") {
-        // R4b-23 (D13, restrictors.md#always-hual): `hual` over MAY is `may(T)` with the marker `always(may(T))`; it
-        // clashes with *never*, not with one *not*. D18: it also writes row 15's choice on T.
-        if (!always || listed) return bad;
-        this.use(frames.restrictor);
-        const t = heads[0]!.text;
-        this.fromRow(ctx, 15, { when: "hualMay", values: { T: t } });
-        poolClaim(this, reading, t, heads[0]!.claim, 1);
-        return true;
-      }
-      // R4b-14: a zone only with bare `hual` / `hal`.
-      if (zone && (usually || listed)) return zoneBad;
-      this.use(frames.restrictor);
-      const h = heads[0]!;
-      // R4a-1: inside a holder's view each term is wrapped, the marker too (`always(view(H, T))`).
-      if (usually) {
-        this.open(ctx, h.text, [], "huam");
-      } else {
-        const wrap = (t: string): string => this.w(ctx, t);
-        if (!listed) this.fromRow(ctx, 15, { when: always ? "hual" : "hal", values: { T: h.text }, wrap });
-        const stand = occasion ? reading.links.find((l) => l.kind === "standIn" && l.to === occasion.reading.id) : undefined;
-        let marked = h.text;
-        if (occasion && stand) {
-          const mark: Detail = { kind: "occasion", construction: stand.key, key: stand.key, anchor: stand.anchor, words: stand.words, values: {}, hosted: occasion };
-          marked = this.claim({ ...h.claim, details: [...h.claim.details, mark] }, ctx);
-        }
-        // The marker: row 38's when an occasion clause stands in, else row 15's.
-        this.fromRow(ctx, occasion && stand ? 38 : 15, { when: always ? "hualMark" : "halMark", values: { T: marked }, wrap });
-      }
-      // R4b-14 (restrictors.md#always-hual): `hual` marks its act against the zone, the marker too; `hal` has no event to mark.
-      if (zone && always) {
-        this.rule(ctx, `against(${h.text},${zone.term})`, []);
-        this.rule(ctx, `against(${h.text},${zone.term})`, [], "always");
-      }
-      poolClaim(this, reading, h.text, h.claim, never && !listed ? -1 : 1);
+  /** A restrictor over the head (`hual`, `hal`, `huam`; restrictors.md); true, or why it has no row. */
+  restrictorBody(reading: Reading, frames: Frames, restrictor: Frame, heads: Head[], ctx: Ctx, shape: Pick<HeadShape, "zone" | "denial" | "mayOver">): true | Why {
+    const { zone, denial, mayOver } = shape;
+    const v = restrictor.values;
+    // R4d-6 (restrictors.md#only-when-never-hal): an occasion clause (`huxal blarl …`) is listed, in the marker's data.
+    const occasion = restrictor.hosted?.kind === "clause" ? restrictor.hosted : undefined;
+    const listed = !!restrictor.occasions?.length || !!occasion;
+    const always = v["series"] === "ua" && v["ending"] === "l";
+    const never = v["series"] === "a" && v["ending"] === "l";
+    const usually = v["series"] === "ua" && v["ending"] === "m";
+    const bad = { construction: restrictor.construction, key: restrictor.key, reason: "noRow" };
+    if (denial || !(always || never || usually) || (usually && listed)) return bad;
+    // R4b-22: MAY over bare `hual` / `hal` gates row 15 (the gate is already on ctx); `huam` has no row there.
+    if (frames.may && usually) return bad;
+    if (frames.may && mayOver === "outcome") {
+      // R4b-23 (D13, restrictors.md#always-hual): `hual` over MAY is `may(T)` with the marker `always(may(T))`; it
+      // clashes with *never*, not with one *not*. D18: it also writes row 15's choice on T.
+      if (!always || listed) return bad;
+      this.use(restrictor);
+      const t = heads[0]!.text;
+      this.fromRow(ctx, 15, { when: "hualMay", values: { T: t } });
+      poolClaim(this, reading, t, heads[0]!.claim, 1);
       return true;
     }
+    // R4b-14: a zone only with bare `hual` / `hal`.
+    if (zone && (usually || listed)) return zoneNoRow(frames);
+    this.use(restrictor);
+    const h = heads[0]!;
+    // R4a-1: inside a holder's view each term is wrapped, the marker too (`always(view(H, T))`).
+    if (usually) {
+      this.open(ctx, h.text, [], "huam");
+    } else this.restrictorMark(reading, ctx, h, always, listed, occasion);
+    // R4b-14 (restrictors.md#always-hual): `hual` marks its act against the zone, the marker too; `hal` has no event to mark.
+    if (zone && always) {
+      this.rule(ctx, `against(${h.text},${zone.term})`, []);
+      this.rule(ctx, `against(${h.text},${zone.term})`, [], "always");
+    }
+    poolClaim(this, reading, h.text, h.claim, never && !listed ? -1 : 1);
+    return true;
+  }
 
+  /** `hual` / `hal`'s row 15 rule, unless the occasions are listed, and its marker, inside a holder's view wrapped too. */
+  restrictorMark(reading: Reading, ctx: Ctx, h: Head, always: boolean, listed: boolean, occasion: Extract<Term, { kind: "clause" }> | undefined): void {
+    const wrap = (t: string): string => this.w(ctx, t);
+    if (!listed) this.fromRow(ctx, 15, { when: always ? "hual" : "hal", values: { T: h.text }, wrap });
+    const stand = occasion ? reading.links.find((l) => l.kind === "standIn" && l.to === occasion.reading.id) : undefined;
+    let marked = h.text;
+    if (occasion && stand) {
+      const mark: Detail = { kind: "occasion", construction: stand.key, key: stand.key, anchor: stand.anchor, words: stand.words, values: {}, hosted: occasion };
+      marked = this.claim({ ...h.claim, details: [...h.claim.details, mark] }, ctx);
+    }
+    // The marker: row 38's when an occasion clause stands in, else row 15's.
+    this.fromRow(ctx, occasion && stand ? 38 : 15, { when: always ? "hualMark" : "halMark", values: { T: marked }, wrap });
+  }
+
+  /**
+   * Each head's rule (or row 10's, open), its mark against a zone, its pooled claim or universal template, and its
+   * `may(T)`.
+   */
+  headRules(reading: Reading, frames: Frames, ctx: Ctx, heads: Head[], body: Literal[], shape: HeadShape): void {
+    const { open, list, zone, mayOver } = shape;
     // R2-7, R2-9: a ban's act is matched against the acts it may meet, as a denied term is.
     const ban = sayOf(ctx.wrap)?.answer === "u";
     const wrap = (t: string): string => this.w(ctx, t);
-    // The row a head's rule is read from: a closed universal's member (row 8, its `isa` premise and exceptions the
-    // caller's body; denied, a denied item too), each pair of two denial lists (row 26), each denied item of `ue`
-    // (row 25) or `u` (row 2), whose text carries the denial, else the claim's (row 1); the caller's body before it.
-    const headRule = (h: (typeof heads)[number]): { row: number; how: RuleFill } => {
-      const lead = h.body ? [...body, ...h.body] : body;
-      if (frames.universal) return { row: 8, how: { values: { "T[X]": h.text }, lead, leadFor: ["holds(isa(X, K))"], sign: h.sign, wrap } };
-      if (second) return { row: 26, how: { values: { "T[a][b]": h.text }, lead, wrap } };
-      if (denial) return { row: denies(denial, "joinSeries:ue") ? 25 : 2, how: { values: { "T[k]": h.text }, lead, wrap } };
-      return { row: 1, how: { values: { T: h.text }, lead, sign: h.sign, wrap } };
-    };
     for (const h of heads) {
       if (open) this.open(ctx, h.text, body);
       else {
-        const read = headRule(h);
+        const read = headRule(h, frames, body, shape, wrap);
         this.fromRow(ctx, read.row, read.how);
       }
-      if (zone) {
-        // R2-1 row 9, R2-11: the act is still your claim, marked against its zone; a say-word zone claims its say word.
-        // R4b-9: beside MAY the mark needs the act; R4b-12: on a universal, each member's.
-        const plain = { ...ctx, choice: false };
-        this.rule(plain, `against(${lit(h)},${zone.term})`, ctx.choice ? [{ atom: `holds(${lit(h)})`, premise: lit(h) }] : body);
-        if (zone.say) this.rule(plain, wrapText(zone.say, lit(h)), []);
-        if (zone.say?.answer === "u") poolClaim(this, reading, h.text, h.claim, -1);
-      }
+      if (zone) this.headAgainst(reading, ctx, h, zone, body);
       if (list) this.templates.push({ ctx, list, claim: h.claim, sign: ban ? -1 : h.sign });
       else if (!h.unasked) poolClaim(this, reading, h.text, h.claim, ban ? -1 : h.sign);
       // R3-5: every MAY reading gives `may(T)`, which a hinge on a MAY condition reads; the holder's own MAY (R3-6) is
@@ -942,17 +984,31 @@ export class Translator {
       const mayRow = (frames.may && (!ctx.wrap || ctx.wrap.kind === "say") && !(frames.universal && mayOver === "gate")) || frames.mayHost;
       if (mayRow) this.rule({ ...ctx, choice: false, gate: undefined }, `may(${this.w(ctx, lit(h))})`, list ? body : []);
     }
+  }
 
-    // Membership (row 10): the claim keeps its list term, and each member (or each paired place) holds; R2-5, inside a
-    // view too. R4a-11: under a plain say word the content stays one wrapped term, and the say word, whatever its
-    // answer, reaches each member.
+  /**
+   * R2-1 row 9, R2-11: the act is still your claim, marked against its zone; a say-word zone claims its say word.
+   * R4b-9: beside MAY the mark needs the act; R4b-12: on a universal, each member's.
+   */
+  headAgainst(reading: Reading, ctx: Ctx, h: Head, zone: Zone, body: Literal[]): void {
+    const plain = { ...ctx, choice: false };
+    this.rule(plain, `against(${lit(h)},${zone.term})`, ctx.choice ? [{ atom: `holds(${lit(h)})`, premise: lit(h) }] : body);
+    if (zone.say) this.rule(plain, wrapText(zone.say, lit(h)), []);
+    if (zone.say?.answer === "u") poolClaim(this, reading, h.text, h.claim, -1);
+  }
+
+  /**
+   * Membership (row 10): the claim keeps its list term, and each member (or each paired place) holds; R2-5, inside a
+   * view too. R4a-11: under a plain say word the content stays one wrapped term, and the say word, whatever its
+   * answer, reaches each member.
+   */
+  memberRules(reading: Reading, claim: Claim, frames: Frames, ctx: Ctx, ranked: Ranked | undefined, denial: ListTerm | undefined): void {
     // R4c-2 (D17), R4c decision 2: a rank or tie with a verb gives each member's act, as row 11 does.
     const lists = ranked?.acts ? new Map<Term, object | undefined>([[ranked.acts, undefined]]) : undefined;
     // R4d-9: after a verb join, row 11 on each verb's claim; R4d-10's paired verbs wrote their member rules already.
     if (ranked?.verbs) {
       if (!ranked.paired) for (const h of ranked.heads) this.members(reading, h.claim, ctx);
     } else if (!denial && !frames.universal && !ranked?.one && (!sayOf(ctx.wrap) || ctx.wrap?.kind === "say")) this.members(reading, claim, ctx, lists);
-    return true;
   }
 
   /**
@@ -981,7 +1037,7 @@ export class Translator {
    * - R4c decision 2, D17: with a verb the scale is `/h/` and each member's act holds (comparative-arity.md#manner-scale).
    * Beyond R1-8 the clause has no frame: a denied rank and `zom` wait.
    */
-  ranked(reading: Reading, claim: Claim, frames: Frames, ctx: Ctx): { heads: { text: string; claim: Claim; unasked?: true }[]; acts?: ListTerm } | undefined {
+  ranked(reading: Reading, claim: Claim, frames: Frames, ctx: Ctx): { heads: RankHead[]; acts?: ListTerm } | undefined {
     const z = claim.roles.z;
     if (claim.predicate.length || claim.roles.d || claim.roles.b || claim.details.length) return undefined;
     if (z?.kind !== "list" || z.parts.length !== 1 || z.frames?.length || z.bound) return undefined;
@@ -995,11 +1051,9 @@ export class Translator {
     const n = z.members.length;
     const named: string[] = [];
     const names = (i: number): string => (named[i] ??= this.kind(z.members[i]!, `z${i + 1}`, ctx));
-    // The head texts of rows 17, 23, 24 and 32, read from the row; which head, and over which members, stays here.
-    const head = (row: number, i: number, values: FillValues): string => filledHeads(row, { values })[i]!.term;
     if (!claim.verb && series === "o" && n === 2 && scale.values["role"] === "scale") {
       this.use(z, scale);
-      return { heads: [{ text: head(17, 0, { S: this.detail(scale, ctx), A: names(0), B: names(1) }), claim }] };
+      return { heads: [{ text: rowHead(17, 0, { S: this.detail(scale, ctx), A: names(0), B: names(1) }), claim }] };
     }
     if (!bareFrames(frames, ctx) || (claim.verb && (scale.kind !== "adverb" || collective(claim)))) return undefined;
     // The claim over two of the members, in that order, as `zol` or `zoel`: what a question about the pair is matched against.
@@ -1008,44 +1062,67 @@ export class Translator {
       const values = series === "ao" ? { ...z.values, series: "o" } : z.values;
       return replaceTerm(claim, z, { ...z, members, values, parts: [{ ...z.parts[0]!, members }] });
     };
-    const heads: { text: string; claim: Claim; unasked?: true }[] = [];
-    const inner = scale.details ?? [];
-    if (series === "o" && scale.values["role"] === "scale" && n === 1) {
-      const place = inner.length === 1 ? detailNumber(inner[0]!) : undefined;
-      if (place) {
-        if (claim.verb) return undefined;
-        heads.push({ text: head(32, 0, { S: this.detail({ ...scale, details: undefined }, ctx), A: names(0), N: this.value(place) }), claim });
-      } else {
-        if (inner.some((d) => detailNumber(d))) return undefined;
-        heads.push({ text: head(23, 0, { S: this.detail({ ...scale, details: undefined }, ctx), A: names(0) }), claim });
-        inner.forEach((d) => this.notes.push({ reading: reading.id, frame: d }));
-      }
-    } else if ((series === "o" || (series === "ao" && !claim.verb)) && scale.values["role"] === "scale" && n >= 2) {
-      const s = this.detail(scale, ctx);
-      for (let i = 0; i < n; i++)
-        for (let j = i + 1; j < n; j++) {
-          const [hi, lo] = series === "o" ? [i, j] : [j, i];
-          heads.push({ text: head(17, 0, { S: s, A: names(hi), B: names(lo) }), claim: pair(hi, lo) });
-        }
-    } else if (series === "oe" && scale.values["role"] === "equative" && n >= 2 && (ending === "l" || ending === "m")) {
-      const factor = inner.length === 1 && inner[0]!.kind === "amount" ? detailNumber(inner[0]!) : undefined;
-      if (factor) {
-        if (ending !== "l" || n !== 2 || claim.verb) return undefined;
-        // The inverse marker `ru` divides (*half as big*): the same ratio the other way round.
-        const inverse = ["-", "ru"].includes(wordStem(factor)?.marker ?? "");
-        const v = this.value(factor);
-        if (inverse && !/^v\(-/.test(v)) return undefined;
-        const [a, b] = inverse ? [names(1), names(0)] : [names(0), names(1)];
-        heads.push({ text: head(24, 1, { S: this.detail({ ...scale, details: undefined }, ctx), A: a, B: b, V: inverse ? v.replace(/^v\(-/, "v(") : v }), claim });
-      } else {
-        if (inner.length) return undefined;
-        const s = this.detail(scale, ctx);
-        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i !== j) heads.push({ text: head(24, 0, { S: s, A: names(i), B: names(j), E: ending }), claim: pair(i, j) });
-      }
-    } else return undefined;
+    const role = scale.values["role"];
+    let heads: RankHead[] | undefined;
+    if (series === "o" && role === "scale" && n === 1) heads = this.placeHeads(reading, claim, scale, ctx, names);
+    else if ((series === "o" || (series === "ao" && !claim.verb)) && role === "scale" && n >= 2) heads = this.rankHeads(scale, ctx, series, n, names, pair);
+    else if (series === "oe" && role === "equative" && n >= 2 && (ending === "l" || ending === "m")) heads = this.tieHeads(claim, scale, ctx, ending, n, names, pair);
+    if (!heads) return undefined;
     this.use(z, scale);
     if (!claim.verb) return { heads };
     return { heads: [{ text: this.claim(claim, ctx), claim }, ...heads], acts: z };
+  }
+
+  /**
+   * One name before `zol` (R4c-1): the superlative `most(S, A)`, its `/w/` degree to the notes; or (D22) its place on
+   * the scale, `place(S, A, N)`, when an ordinal is on the `/w/`.
+   */
+  placeHeads(reading: Reading, claim: Claim, scale: Detail, ctx: Ctx, names: (i: number) => string): RankHead[] | undefined {
+    const inner = scale.details ?? [];
+    const place = inner.length === 1 ? detailNumber(inner[0]!) : undefined;
+    if (place) {
+      if (claim.verb) return undefined;
+      return [{ text: rowHead(32, 0, { S: this.detail({ ...scale, details: undefined }, ctx), A: names(0), N: this.value(place) }), claim }];
+    }
+    if (inner.some((d) => detailNumber(d))) return undefined;
+    const text = rowHead(23, 0, { S: this.detail({ ...scale, details: undefined }, ctx), A: names(0) });
+    inner.forEach((d) => this.notes.push({ reading: reading.id, frame: d }));
+    return [{ text, claim }];
+  }
+
+  /** Two or more names before `zol` (R1-8, R4c decision 3), or `zaol` low to high: `more(S, A, B)` for each pair. */
+  rankHeads(scale: Detail, ctx: Ctx, series: string | undefined, n: number, names: (i: number) => string, pair: (i: number, j: number) => Claim): RankHead[] {
+    const heads: RankHead[] = [];
+    const s = this.detail(scale, ctx);
+    for (let i = 0; i < n; i++)
+      for (let j = i + 1; j < n; j++) {
+        const [hi, lo] = series === "o" ? [i, j] : [j, i];
+        heads.push({ text: rowHead(17, 0, { S: s, A: names(hi), B: names(lo) }), claim: pair(hi, lo) });
+      }
+    return heads;
+  }
+
+  /**
+   * A tie (R4c-2, D17): `tie(S, A, B, E)` per ordered pair; a closed tie of two with a factor (R4c decision 4) is
+   * `ratio(S, A, B, V)` instead.
+   */
+  tieHeads(claim: Claim, scale: Detail, ctx: Ctx, ending: string, n: number, names: (i: number) => string, pair: (i: number, j: number) => Claim): RankHead[] | undefined {
+    const inner = scale.details ?? [];
+    const factor = inner.length === 1 && inner[0]!.kind === "amount" ? detailNumber(inner[0]!) : undefined;
+    if (factor) {
+      if (ending !== "l" || n !== 2 || claim.verb) return undefined;
+      // The inverse marker `ru` divides (*half as big*): the same ratio the other way round.
+      const inverse = ["-", "ru"].includes(wordStem(factor)?.marker ?? "");
+      const v = this.value(factor);
+      if (inverse && !/^v\(-/.test(v)) return undefined;
+      const [a, b] = inverse ? [names(1), names(0)] : [names(0), names(1)];
+      return [{ text: rowHead(24, 1, { S: this.detail({ ...scale, details: undefined }, ctx), A: a, B: b, V: inverse ? v.replace(/^v\(-/, "v(") : v }), claim }];
+    }
+    if (inner.length) return undefined;
+    const heads: RankHead[] = [];
+    const s = this.detail(scale, ctx);
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i !== j) heads.push({ text: rowHead(24, 0, { S: s, A: names(i), B: names(j), E: ending }), claim: pair(i, j) });
+    return heads;
   }
 
   /** The claim with one list term replaced by one of its items. */
@@ -1314,69 +1391,11 @@ export class Translator {
   }
 
   finish(): string {
-    // Universal templates with each individual, for fits.
-    for (const t of this.templates) {
-      const except = excepted(this, t.ctx.reading.id, t.list);
-      for (const [text, term] of this.individuals) {
-        if (except.includes(text)) continue;
-        const subst: Subst = new Map(t.ctx.subst);
-        subst.set(t.list, { text, term });
-        poolClaim(this, t.ctx.reading, this.claim(t.claim, { ...t.ctx, subst, out: [] }), replaceTerm(t.claim, t.list, term), t.sign);
-      }
-    }
-    // R4b-16, R4e decision 2 (c): a universal hinge's member slots and member conditional, per member the log states of
-    // its kind (`isa(M, K)` in the pool); a member known only through `widen` gets none.
-    for (const e of this.everyHinges) {
-      for (const [text, term] of this.individuals) {
-        if (!this.terms.has(`isa(${text},${e.kind})`)) continue;
-        if (excepted(this, e.reading.id, e.list).includes(text)) continue;
-        const id = `${e.ctx.id},${text}`;
-        const cond = e.bound.reduce((claim, b) => replaceTerm(claim, b, term), e.cond);
-        const out = replaceTerm(e.out, e.list, term);
-        const condSubst: Subst = new Map(e.ctx.subst);
-        e.bound.forEach((b) => condSubst.set(b, { text, term }));
-        const outSubst: Subst = new Map(e.ctx.subst).set(e.list, { text, term });
-        this.slots.set(`c(${id})`, { reading: e.condSite.id, claim: cond });
-        this.slots.set(`o(${id})`, { reading: e.reading.id, claim: out });
-        poolClaim(this, e.condSite, this.claim(cond, { ...e.ctx, reading: e.condSite, asserted: false, subst: condSubst, out: [] }), cond, 1);
-        poolClaim(this, e.reading, this.claim(out, { ...e.ctx, asserted: false, subst: outSubst, out: [] }), out, 1);
-        this.conditionals.set(e.member.replace(/\bX\b/g, () => text), { ...e.conditional, id });
-      }
-    }
-    const fits: string[] = [];
-    const pool = [...this.terms];
-    for (const [slot, s] of this.slots) {
-      for (const [text, p] of pool) {
-        if (match(s.claim, p.claim, this.sites(s.reading, p.reading))) fits.push(`fits(${slot},${text}).`);
-        if (match(p.claim, s.claim, this.sites(p.reading, s.reading))) fits.push(`fits(${text},${slot}).`);
-      }
-    }
-    for (const q of this.denied) {
-      const source = this.terms.get(q)!;
-      for (const [text, p] of pool) if (text !== q && match(source.claim, p.claim, this.sites(source.reading, p.reading))) fits.push(`fits(${q},${text}).`);
-    }
-    fits.push(...this.conditionalPairs());
-    const heads: string[] = [];
-    if (this.options.lexicon) {
-      for (const [k, term] of this.kinds) {
-        let from = k;
-        for (const h of compoundHeads(term, this.options.lexicon)) {
-          heads.push(`head(${from},${name(h)}).`);
-          from = name(h);
-        }
-      }
-    }
-    heads.push(...prefixHeads(this));
-    const numbers: string[] = [];
-    const values = [...this.values];
-    for (const [a, va] of values) {
-      for (const [b, vb] of values) {
-        const order = a === b ? undefined : compareValues(va, vb);
-        if (order !== undefined && order < 0) numbers.push(`less(${a},${b}).`);
-        if (order === 0 && a < b) numbers.push(`same(${a},${b}).`);
-      }
-      for (const [r, range] of this.ranges) if (inRange(va, range)) numbers.push(`within(${a},${r}).`);
-    }
+    this.templateClaims();
+    this.everyHingeMembers();
+    const fits = this.fitLines();
+    const heads = this.headLines();
+    const numbers = this.numberLines();
     const switches = Object.entries(this.options.switches ?? {})
       .filter(([, on]) => on)
       .map(([s]) => `switch(${s}).`);
@@ -1397,6 +1416,220 @@ export class Translator {
       "",
     ].join("\n");
   }
+
+  /** Universal templates with each individual, for fits. */
+  templateClaims(): void {
+    for (const t of this.templates) {
+      const except = excepted(this, t.ctx.reading.id, t.list);
+      for (const [text, term] of this.individuals) {
+        if (except.includes(text)) continue;
+        const subst: Subst = new Map(t.ctx.subst);
+        subst.set(t.list, { text, term });
+        poolClaim(this, t.ctx.reading, this.claim(t.claim, { ...t.ctx, subst, out: [] }), replaceTerm(t.claim, t.list, term), t.sign);
+      }
+    }
+  }
+
+  /**
+   * R4b-16, R4e decision 2 (c): a universal hinge's member slots and member conditional, per member the log states of
+   * its kind (`isa(M, K)` in the pool); a member known only through `widen` gets none.
+   */
+  everyHingeMembers(): void {
+    for (const e of this.everyHinges) {
+      for (const [text, term] of this.individuals) {
+        if (!this.terms.has(`isa(${text},${e.kind})`)) continue;
+        if (excepted(this, e.reading.id, e.list).includes(text)) continue;
+        const id = `${e.ctx.id},${text}`;
+        const cond = e.bound.reduce((claim, b) => replaceTerm(claim, b, term), e.cond);
+        const out = replaceTerm(e.out, e.list, term);
+        const condSubst: Subst = new Map(e.ctx.subst);
+        e.bound.forEach((b) => condSubst.set(b, { text, term }));
+        const outSubst: Subst = new Map(e.ctx.subst).set(e.list, { text, term });
+        this.slots.set(`c(${id})`, { reading: e.condSite.id, claim: cond });
+        this.slots.set(`o(${id})`, { reading: e.reading.id, claim: out });
+        poolClaim(this, e.condSite, this.claim(cond, { ...e.ctx, reading: e.condSite, asserted: false, subst: condSubst, out: [] }), cond, 1);
+        poolClaim(this, e.reading, this.claim(out, { ...e.ctx, asserted: false, subst: outSubst, out: [] }), out, 1);
+        this.conditionals.set(e.member.replace(/\bX\b/g, () => text), { ...e.conditional, id });
+      }
+    }
+  }
+
+  /** The `fits` facts from match(): each slot against each pooled term both ways, each denied term, each conditional pair. */
+  fitLines(): string[] {
+    const fits: string[] = [];
+    const pool = [...this.terms];
+    for (const [slot, s] of this.slots) {
+      for (const [text, p] of pool) {
+        if (match(s.claim, p.claim, this.sites(s.reading, p.reading))) fits.push(`fits(${slot},${text}).`);
+        if (match(p.claim, s.claim, this.sites(p.reading, s.reading))) fits.push(`fits(${text},${slot}).`);
+      }
+    }
+    for (const q of this.denied) {
+      const source = this.terms.get(q)!;
+      for (const [text, p] of pool) if (text !== q && match(source.claim, p.claim, this.sites(source.reading, p.reading))) fits.push(`fits(${q},${text}).`);
+    }
+    fits.push(...this.conditionalPairs());
+    return fits;
+  }
+
+  /** The `head` facts: each kind's compound heads, when a lexicon is given, then the prefix heads. */
+  headLines(): string[] {
+    const heads: string[] = [];
+    if (this.options.lexicon) {
+      for (const [k, term] of this.kinds) {
+        let from = k;
+        for (const h of compoundHeads(term, this.options.lexicon)) {
+          heads.push(`head(${from},${name(h)}).`);
+          from = name(h);
+        }
+      }
+    }
+    heads.push(...prefixHeads(this));
+    return heads;
+  }
+
+  /** The number order facts from compareValues(): `less`, `same`, and `within` a range. */
+  numberLines(): string[] {
+    const numbers: string[] = [];
+    const values = [...this.values];
+    for (const [a, va] of values) {
+      for (const [b, vb] of values) {
+        const order = a === b ? undefined : compareValues(va, vb);
+        if (order !== undefined && order < 0) numbers.push(`less(${a},${b}).`);
+        if (order === 0 && a < b) numbers.push(`same(${a},${b}).`);
+      }
+      for (const [r, range] of this.ranges) if (inRange(va, range)) numbers.push(`within(${a},${r}).`);
+    }
+    return numbers;
+  }
+}
+
+// ── Reading steps ───────────────────────────────────────────────────────────
+
+/** R4c-8: the channel a bare sentence is carried to, which makes it row 1 too. */
+function carriedChannelOf(reading: Reading): Link | undefined {
+  return reading.frames.every((f) => f.key === "slot:newMember" || f.key === "edge:vocative" || statementAct(f)) && !reading.links.some((l) => l.kind === "carriedFrame" && l.key === "carry:holder") ? reading.links.find((l) => l.kind === "carriedFrame" && l.key === "carry:channel") : undefined;
+}
+
+/**
+ * R4a-12 (D1): the hinge, *because*, MAY (the say rows' `data` pairs) or contrary zone a say word keeps the wrap over
+ * as data, when it is the one such frame.
+ */
+function sayDataOver(reading: Reading, frames: Frames): Frame | undefined {
+  if (!frames.say) return undefined;
+  const sayOver = [frames.hinge, frames.because, frames.may, frames.zone].filter((f): f is Frame => !!f);
+  if (sayOver.length !== 1) return undefined;
+  const f = sayOver[0]!;
+  const data = f === frames.zone ? over(reading, frames.say, f) : readingPair(reading, frames, frames.say, f).rule === "data";
+  return data ? f : undefined;
+}
+
+/**
+ * Why a reading's frames combine in no row: two of a hinge, a universal and a restrictor, or *because*, a zone or
+ * *although* beside a frame no row reads it with.
+ */
+function frameCombinationWhy(reading: Reading, frames: Frames): Why | undefined {
+  const pair = (a: Frame, b: Frame) => readingPair(reading, frames, a, b);
+  const combination = { construction: "frameCombination", reason: "noRow" };
+  const kinds = [frames.hinge, frames.universal, frames.restrictor].filter(Boolean).length;
+  if (kinds > 1 && !(frames.hinge && frames.universal)) return combination;
+  // R2-1 row 8: a hinge beside *because* only as *only because*, `thebem` over `thahum`; contrary to only on a plain claim.
+  const onlyBecause = !frames.hinge || (frames.because && pair(frames.hinge, frames.because).rule === "rules" && !becauseDenied(reading));
+  // R4b-2: *because* inside a holder's view; R4b-5, R4b-6 (D3, D11): MAY right before or after it; R4b-7 (D12): under
+  // `hual` / `huam`, the restrictor over the hinge.
+  const becauseOk =
+    !(frames.likely || frames.zone) &&
+    [frames.mayHost, frames.say].every((f) => !f || !frames.because || pair(f, frames.because).rule === "composes") &&
+    onlyBecause &&
+    (!frames.may || !(frames.holder || frames.hinge || frames.restrictor)) &&
+    (!frames.restrictor || (!frames.holder && !frames.hinge && !!frames.because && over(reading, frames.restrictor, frames.because)));
+  if (frames.because && !becauseOk) return combination;
+  // Row 14 on a plain claim; R4b-9: beside MAY; R4b-12, R4b-13: on a closed universal; R4b-14: with `hual` / `hal`;
+  // R4b-15 (D14, R4e decision 3): with a hinge. One of these at a time.
+  const zoneOk = !(frames.mayHost || frames.likely || frames.holder || frames.say) && [frames.may, frames.hinge, frames.universal, frames.restrictor].filter(Boolean).length <= 1;
+  if (frames.zone && !zoneOk) return combination;
+  // Row 59: *although* beside a holder only.
+  if (frames.although && !althoughAlone(frames)) return { construction: frames.although.construction, key: frames.although.key, reason: "noRow" };
+  return undefined;
+}
+
+/**
+ * Whether MAY, a seam MAY or a stance number meets a frame no row combines it with (R3-1 rows 4 to 6, R3-6), or
+ * NOTIONAL (`notional`, stated or carried) one it has no row beside (`own`, a channel of its own).
+ */
+function mayCombinationClash(reading: Reading, frames: Frames, notional: boolean, own: boolean): boolean {
+  const pair = (a: Frame, b: Frame) => readingPair(reading, frames, a, b);
+  if (frames.may && (frames.mayHost || frames.likely)) return true;
+  // R4b-20: MAY over a plain say word (`thomam … hwuvam`); the say word first stays R4a-12's data (`say(.., may(T))`).
+  if (frames.may && frames.say && !(pair(frames.may, frames.say).rule === "composes" && !(frames.universal || frames.restrictor || frames.hinge || frames.holder || frames.because || frames.zone))) return true;
+  // R4b-21 to R4b-23: MAY with a universal or a restrictor, and nothing else.
+  if (frames.may && (frames.universal || frames.restrictor) && (frames.hinge || frames.holder || frames.because || frames.zone)) return true;
+  if (frames.may && frames.holder && (frames.hinge || pair(frames.holder, frames.may).rule === "noRow")) return true;
+  // MAY as the seam word with a hinge: the holder rows' seam MAY over `hinge` has no row.
+  const seamHinge = !!frames.mayHost && !!frames.hinge && pair(frames.mayHost, frames.hinge).rule === "noRow";
+  if (frames.mayHost && (seamHinge || frames.universal || frames.restrictor || frames.likely)) return true;
+  if (frames.likely && (frames.hinge || frames.universal || frames.restrictor || frames.holder || frames.say)) return true;
+  // R4d decision O-6: NOTIONAL, stated or carried, is a view with no holder; a holder, MAY, a stance number or a
+  // channel of its own beside it has no row.
+  return notional && !!(frames.holder || frames.may || frames.mayHost || frames.likely || own);
+}
+
+/** How MAY sits over a hinge, *because*, a universal or a restrictor; false when the pair has no row. */
+function mayOverOf(reading: Reading, frames: Frames): MayOver | undefined | false {
+  if (frames.may && (frames.because || frames.hinge)) {
+    // R4b-5 (D3): MAY right before *because* hedges only the link; R4b-6 (D11): *because* over MAY makes the outcome
+    // possible. R4e-6: MAY over a hinge gates the term; a hinge over MAY makes the outcome possible.
+    const p = readingPair(reading, frames, frames.may, (frames.because ?? frames.hinge)!);
+    if (p.rule === "noRow" || p.rule === "data") return false;
+    return p.over !== frames.may ? "outcome" : frames.because ? "link" : "gate";
+  }
+  if (frames.may && (frames.universal || frames.restrictor)) {
+    // R4b-21: MAY first gates the whole generalization; the binder first is a choice per member (no `mayOver`).
+    // R4b-22: MAY over `hual` / `hal` gates row 15; R4b-23 (D13): `hual` over MAY is `may(T)` on every occasion.
+    const other = (frames.universal ?? frames.restrictor)!;
+    if (over(reading, frames.may, other)) return "gate";
+    if (over(reading, other, frames.may)) return frames.restrictor ? "outcome" : undefined;
+    return false;
+  }
+  return undefined;
+}
+
+/** Whether a list term carries the join frame `key` (`joinSeries:u`, `joinSeries:ue`). */
+function denies(t: ListTerm, key: string): boolean {
+  return !!t.frames?.some((f) => f.key === key);
+}
+
+/** A join with no row, by its join frame's key. */
+function noJoinRow(key: string): Why {
+  return { construction: key.replace("joinSeries:", "join."), key, reason: "noRow" };
+}
+
+/** A zone beside a frame it has no row with. */
+function zoneNoRow(frames: Frames): Why {
+  return { construction: frames.zone?.construction ?? "", key: frames.zone?.key, reason: "noRow" };
+}
+
+/** A head's term, written `neg(T)` when it is denied. */
+function lit(h: { text: string; sign: number }): string {
+  return h.sign < 0 ? `neg(${h.text})` : h.text;
+}
+
+/**
+ * The row a head's rule is read from: a closed universal's member (row 8, its `isa` premise and exceptions the
+ * caller's body; denied, a denied item too), each pair of two denial lists (row 26), each denied item of `ue`
+ * (row 25) or `u` (row 2), whose text carries the denial, else the claim's (row 1); the caller's body before it.
+ */
+function headRule(h: Head, frames: Frames, body: Literal[], shape: HeadShape, wrap: (t: string) => string): { row: number; how: RuleFill } {
+  const lead = h.body ? [...body, ...h.body] : body;
+  if (frames.universal) return { row: 8, how: { values: { "T[X]": h.text }, lead, leadFor: ["holds(isa(X, K))"], sign: h.sign, wrap } };
+  if (shape.second) return { row: 26, how: { values: { "T[a][b]": h.text }, lead, wrap } };
+  if (shape.denial) return { row: denies(shape.denial, "joinSeries:ue") ? 25 : 2, how: { values: { "T[k]": h.text }, lead, wrap } };
+  return { row: 1, how: { values: { T: h.text }, lead, sign: h.sign, wrap } };
+}
+
+/** The head texts of rows 17, 23, 24 and 32, read from the row; which head, and over which members, stays with the caller. */
+function rowHead(row: number, i: number, values: FillValues): string {
+  return filledHeads(row, { values })[i]!.term;
 }
 
 /**
