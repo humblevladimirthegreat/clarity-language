@@ -199,17 +199,18 @@ export const SCENES = defineScenes("verify-snapshot", {
     },
   },
   /**
-   * `main` has two commits; branch `story` forks from its first and commits twice. On `story`'s HEAD, a clean record of
-   * its first commit is kept; one of `main`'s first commit (the fork) is kept; one of `main`'s second (not on the
-   * branch) is not, nor is one older than the fork, nor one not clean, nor none.
+   * `main` has two commits; branch `story` forks from its first, commits a plan-only change and then an engine edit.
+   * On `story`'s HEAD, a clean record of the fork is kept, and one of the plan-only commit naming its inputs key; one of
+   * the engine edit is not, with its inputs key or without, nor one of `main`'s second commit (not on the branch), nor
+   * one older than the fork (whose inputs differ, as a record from before a rebase does), nor one not clean.
    */
   kept: {
     repo: { files: { ".gitignore": "tmp/\n", "file.txt": "zero" }, message: "zero" },
     setup: ({ git, commit }) => {
       commit({ "file.txt": "one" }, "one");
       git("checkout", "-q", "-b", "story");
+      commit({ "docs/plans/s.md": "plan\n" }, "plan");
       commit({ "file.txt": "s1" }, "s1");
-      commit({ "file.txt": "s2" }, "s2");
       git("checkout", "-q", "main");
       commit({ "file.txt": "two" }, "two");
       git("checkout", "-q", "story");
@@ -218,19 +219,22 @@ export const SCENES = defineScenes("verify-snapshot", {
       const rev = (name: string) => clean.git(root, "rev-parse", name).out;
       const head = rev("story");
       const file = join(root, "tmp/state/engine-diff.json");
-      const keep = (record: object | null) => {
+      const keep = (record: object) => {
         mkdirSync(join(root, "tmp/state"), { recursive: true });
-        if (record) writeFileSync(file, JSON.stringify(record));
+        writeFileSync(file, JSON.stringify(record));
         return keptEngineRecord(root, head, clean.gitRaw);
       };
-      const at = (name: string, recordClean = true) => keep({ version: 1, head: rev(name), clean: recordClean, kinds: {} });
+      const inputsOf = (name: string) => treeInputsKey(root, rev(name), PLAN_ONLY_PATHS, clean.gitRaw)!;
+      const at = (name: string, more: object = {}) => keep({ version: 1, head: rev(name), clean: true, kinds: {}, ...more });
       return {
-        heads: { s1: rev("story~1"), fork: rev("main~1") },
-        storyCommit: at("story~1"),
+        heads: { plan: rev("story~1"), fork: rev("main~1") },
         fork: at("main~1"),
+        planOnly: at("story~1", { inputs: inputsOf("story~1") }),
+        engineEdit: at("story", { inputs: inputsOf("story") }),
+        engineEditNoInputs: at("story"),
         mainOnly: at("main"),
-        beforeFork: at("main~2"),
-        notClean: at("story~1", false),
+        beforeFork: at("main~2", { inputs: inputsOf("main~2") }),
+        notClean: at("main~1", { clean: false }),
       };
     },
   },
@@ -295,6 +299,18 @@ export const SCENES = defineScenes("verify-snapshot", {
     const decided: string[] = [];
     const code = await snapshotBaseline(unit, (head) => (decided.push(head), BOTH), git, fake.sys);
     return { code, decided, calls: fake.calls, runPath: fake.ran["save"]!["ENGINE_DIFF_RUN_PATH"], ...leftBy(c.root, unit, calls) };
+  }),
+  /**
+   * `--harness` on a branch past its fork: the save in a snapshot of the fork (`main`), then the build in one of the
+   * branch's HEAD; the record is of the fork, the baseline of HEAD.
+   */
+  harnessAtFork: fromUnit(async (c, unit) => {
+    const fork = c.clean.git(c.root, "rev-parse", "main").out;
+    const { git, calls } = snapshotGit(c);
+    const fake = fakeSys({ save: writeRecord, sweep: writeCounts, build: writeBaseline });
+    const decided: string[] = [];
+    const code = await snapshotBaseline(unit, (head) => (decided.push(head), { ...BOTH, saveAt: fork }), git, fake.sys);
+    return { fork, code, decided, calls: fake.calls, ...leftBy(c.root, unit, calls) };
   }),
   /**
    * The build as a real `sh -c`, the real spawn the fake stands in for: it writes its folder and the lock marks to

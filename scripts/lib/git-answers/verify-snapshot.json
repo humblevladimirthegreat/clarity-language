@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "d709aceb73da8144",
+  "sceneHash": "4bda36aa40b6ecf9",
   "scenes": {
     "snapshot": {
       "tree": {
@@ -445,7 +445,8 @@
         "dotGit": "folder",
         "files": {
           ".gitignore": "tmp/\n",
-          "file.txt": "s2"
+          "docs/plans/s.md": "plan\n",
+          "file.txt": "s1"
         }
       },
       "calls": [
@@ -457,8 +458,8 @@
             "story"
           ],
           "ok": true,
-          "out": "4a81b3a2c35823866f066e2ba9d979ed907f0e66",
-          "tree": "6f6a42beac15c615"
+          "out": "a245e6010afb51aeec546ac9bde94428ce18b22e",
+          "tree": "e933c1a81bc4f062"
         },
         {
           "runner": "clean.git",
@@ -468,8 +469,8 @@
             "story~1"
           ],
           "ok": true,
-          "out": "bc9d2c01506a549b0d7563caa36e303147eca307",
-          "tree": "6f6a42beac15c615"
+          "out": "48c83617b19aa79745cfd25a07d6191c5852356e",
+          "tree": "e933c1a81bc4f062"
         },
         {
           "runner": "clean.git",
@@ -480,56 +481,7 @@
           ],
           "ok": true,
           "out": "f200443cb87f84a80b04c0c3fdc96c5a05aff40a",
-          "tree": "6f6a42beac15c615"
-        },
-        {
-          "runner": "clean.git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "story~1"
-          ],
-          "ok": true,
-          "out": "bc9d2c01506a549b0d7563caa36e303147eca307",
-          "tree": "6f6a42beac15c615"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "merge-base",
-            "4a81b3a2c35823866f066e2ba9d979ed907f0e66",
-            "main"
-          ],
-          "ok": true,
-          "out": "f200443cb87f84a80b04c0c3fdc96c5a05aff40a\n",
-          "tree": "68bc9e25eb1539e8"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "merge-base",
-            "--is-ancestor",
-            "f200443cb87f84a80b04c0c3fdc96c5a05aff40a",
-            "bc9d2c01506a549b0d7563caa36e303147eca307"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "68bc9e25eb1539e8"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "merge-base",
-            "--is-ancestor",
-            "bc9d2c01506a549b0d7563caa36e303147eca307",
-            "4a81b3a2c35823866f066e2ba9d979ed907f0e66"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "68bc9e25eb1539e8"
+          "tree": "e933c1a81bc4f062"
         },
         {
           "runner": "clean.git",
@@ -540,45 +492,176 @@
           ],
           "ok": true,
           "out": "f200443cb87f84a80b04c0c3fdc96c5a05aff40a",
-          "tree": "68bc9e25eb1539e8"
+          "tree": "e933c1a81bc4f062"
         },
         {
           "runner": "clean.gitRaw",
           "cwd": "<root>",
           "args": [
             "merge-base",
-            "4a81b3a2c35823866f066e2ba9d979ed907f0e66",
+            "a245e6010afb51aeec546ac9bde94428ce18b22e",
             "main"
           ],
           "ok": true,
           "out": "f200443cb87f84a80b04c0c3fdc96c5a05aff40a\n",
-          "tree": "f5f5c78b3a2fdb22"
+          "tree": "2b11534bc1067f48"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "story~1"
+          ],
+          "ok": true,
+          "out": "48c83617b19aa79745cfd25a07d6191c5852356e",
+          "tree": "2b11534bc1067f48"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "48c83617b19aa79745cfd25a07d6191c5852356e:"
+          ],
+          "ok": true,
+          "out": "100644 blob 3fec32c842751033d92c8967eba40c3911333a78\t.gitignore\n040000 tree b0f32dc89baa28365247aecc1201ce261467a607\tdocs\n100644 blob 43dd47ea691c90a5fa7827892c70241913351963\tfile.txt\n",
+          "tree": "2b11534bc1067f48"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "48c83617b19aa79745cfd25a07d6191c5852356e:docs/"
+          ],
+          "ok": true,
+          "out": "040000 tree 07cc5254ae2a7b43358dbb26e1497218b74067c0\tplans\n",
+          "tree": "2b11534bc1067f48"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "story~1"
+          ],
+          "ok": true,
+          "out": "48c83617b19aa79745cfd25a07d6191c5852356e",
+          "tree": "2b11534bc1067f48"
         },
         {
           "runner": "clean.gitRaw",
           "cwd": "<root>",
           "args": [
             "merge-base",
-            "--is-ancestor",
-            "f200443cb87f84a80b04c0c3fdc96c5a05aff40a",
-            "f200443cb87f84a80b04c0c3fdc96c5a05aff40a"
+            "a245e6010afb51aeec546ac9bde94428ce18b22e",
+            "main"
           ],
           "ok": true,
-          "out": "",
-          "tree": "f5f5c78b3a2fdb22"
+          "out": "f200443cb87f84a80b04c0c3fdc96c5a05aff40a\n",
+          "tree": "0500ac86eb702610"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "f200443cb87f84a80b04c0c3fdc96c5a05aff40a:"
+          ],
+          "ok": true,
+          "out": "100644 blob 3fec32c842751033d92c8967eba40c3911333a78\t.gitignore\n100644 blob 43dd47ea691c90a5fa7827892c70241913351963\tfile.txt\n",
+          "tree": "0500ac86eb702610"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "story"
+          ],
+          "ok": true,
+          "out": "a245e6010afb51aeec546ac9bde94428ce18b22e",
+          "tree": "0500ac86eb702610"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "a245e6010afb51aeec546ac9bde94428ce18b22e:"
+          ],
+          "ok": true,
+          "out": "100644 blob 3fec32c842751033d92c8967eba40c3911333a78\t.gitignore\n040000 tree b0f32dc89baa28365247aecc1201ce261467a607\tdocs\n100644 blob 54a20809d4386dd7ebae15a36868f3525ee52dae\tfile.txt\n",
+          "tree": "0500ac86eb702610"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "a245e6010afb51aeec546ac9bde94428ce18b22e:docs/"
+          ],
+          "ok": true,
+          "out": "040000 tree 07cc5254ae2a7b43358dbb26e1497218b74067c0\tplans\n",
+          "tree": "0500ac86eb702610"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "story"
+          ],
+          "ok": true,
+          "out": "a245e6010afb51aeec546ac9bde94428ce18b22e",
+          "tree": "0500ac86eb702610"
         },
         {
           "runner": "clean.gitRaw",
           "cwd": "<root>",
           "args": [
             "merge-base",
-            "--is-ancestor",
-            "f200443cb87f84a80b04c0c3fdc96c5a05aff40a",
-            "4a81b3a2c35823866f066e2ba9d979ed907f0e66"
+            "a245e6010afb51aeec546ac9bde94428ce18b22e",
+            "main"
           ],
           "ok": true,
-          "out": "",
-          "tree": "f5f5c78b3a2fdb22"
+          "out": "f200443cb87f84a80b04c0c3fdc96c5a05aff40a\n",
+          "tree": "7c4301bce7dd49e7"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "f200443cb87f84a80b04c0c3fdc96c5a05aff40a:"
+          ],
+          "ok": true,
+          "out": "100644 blob 3fec32c842751033d92c8967eba40c3911333a78\t.gitignore\n100644 blob 43dd47ea691c90a5fa7827892c70241913351963\tfile.txt\n",
+          "tree": "7c4301bce7dd49e7"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "story"
+          ],
+          "ok": true,
+          "out": "a245e6010afb51aeec546ac9bde94428ce18b22e",
+          "tree": "7c4301bce7dd49e7"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "a245e6010afb51aeec546ac9bde94428ce18b22e",
+            "main"
+          ],
+          "ok": true,
+          "out": "f200443cb87f84a80b04c0c3fdc96c5a05aff40a\n",
+          "tree": "280d20db7e96c1a2"
         },
         {
           "runner": "clean.git",
@@ -589,46 +672,19 @@
           ],
           "ok": true,
           "out": "f384619d3c883e5b21021c151eefd772c8731da5",
-          "tree": "f5f5c78b3a2fdb22"
+          "tree": "280d20db7e96c1a2"
         },
         {
           "runner": "clean.gitRaw",
           "cwd": "<root>",
           "args": [
             "merge-base",
-            "4a81b3a2c35823866f066e2ba9d979ed907f0e66",
+            "a245e6010afb51aeec546ac9bde94428ce18b22e",
             "main"
           ],
           "ok": true,
           "out": "f200443cb87f84a80b04c0c3fdc96c5a05aff40a\n",
-          "tree": "e866ded7753c5ddc"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "merge-base",
-            "--is-ancestor",
-            "f200443cb87f84a80b04c0c3fdc96c5a05aff40a",
-            "f384619d3c883e5b21021c151eefd772c8731da5"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "e866ded7753c5ddc"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "merge-base",
-            "--is-ancestor",
-            "f384619d3c883e5b21021c151eefd772c8731da5",
-            "4a81b3a2c35823866f066e2ba9d979ed907f0e66"
-          ],
-          "ok": false,
-          "out": "",
-          "reason": "other",
-          "tree": "e866ded7753c5ddc"
+          "tree": "a94767224b214566"
         },
         {
           "runner": "clean.git",
@@ -639,44 +695,63 @@
           ],
           "ok": true,
           "out": "0ffcd434067440e01422f6716d907fa62313deb4",
-          "tree": "e866ded7753c5ddc"
+          "tree": "a94767224b214566"
         },
         {
           "runner": "clean.gitRaw",
           "cwd": "<root>",
           "args": [
-            "merge-base",
-            "4a81b3a2c35823866f066e2ba9d979ed907f0e66",
-            "main"
+            "ls-tree",
+            "0ffcd434067440e01422f6716d907fa62313deb4:"
           ],
           "ok": true,
-          "out": "f200443cb87f84a80b04c0c3fdc96c5a05aff40a\n",
-          "tree": "504482cbd10c20cf"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "merge-base",
-            "--is-ancestor",
-            "f200443cb87f84a80b04c0c3fdc96c5a05aff40a",
-            "0ffcd434067440e01422f6716d907fa62313deb4"
-          ],
-          "ok": false,
-          "out": "",
-          "reason": "other",
-          "tree": "504482cbd10c20cf"
+          "out": "100644 blob 3fec32c842751033d92c8967eba40c3911333a78\t.gitignore\n100644 blob 1ed3c7a0feabb53ef171220aead75e806a350c46\tfile.txt\n",
+          "tree": "a94767224b214566"
         },
         {
           "runner": "clean.git",
           "cwd": "<root>",
           "args": [
             "rev-parse",
-            "story~1"
+            "main~2"
           ],
           "ok": true,
-          "out": "bc9d2c01506a549b0d7563caa36e303147eca307",
-          "tree": "504482cbd10c20cf"
+          "out": "0ffcd434067440e01422f6716d907fa62313deb4",
+          "tree": "a94767224b214566"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "a245e6010afb51aeec546ac9bde94428ce18b22e",
+            "main"
+          ],
+          "ok": true,
+          "out": "f200443cb87f84a80b04c0c3fdc96c5a05aff40a\n",
+          "tree": "52d719180952d798"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "f200443cb87f84a80b04c0c3fdc96c5a05aff40a:"
+          ],
+          "ok": true,
+          "out": "100644 blob 3fec32c842751033d92c8967eba40c3911333a78\t.gitignore\n100644 blob 43dd47ea691c90a5fa7827892c70241913351963\tfile.txt\n",
+          "tree": "52d719180952d798"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main~1"
+          ],
+          "ok": true,
+          "out": "f200443cb87f84a80b04c0c3fdc96c5a05aff40a",
+          "tree": "52d719180952d798"
         }
       ]
     },
@@ -1450,6 +1525,208 @@
           "ok": true,
           "out": "",
           "tree": "bdc1bd98efe949cc"
+        }
+      ]
+    },
+    "harnessAtFork": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\nwt/\n",
+          "file.txt": "one",
+          "wt/unit/.git": "gitdir: <root>/.git/worktrees/unit\n",
+          "wt/unit/.gitignore": "tmp/\nwt/\n",
+          "wt/unit/file.txt": "two"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main"
+          ],
+          "ok": true,
+          "out": "8e2ec7d75de7dde83d62a7158d9cf9282e569b0d",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "fa26d91824994c0b667aa4b220b5ff5b049319b2\n",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "remove",
+            "--force",
+            "--force",
+            "<root><tmp>/worktrees/unit.baseline"
+          ],
+          "ok": false,
+          "out": "fatal: '<root><tmp>/worktrees/unit.baseline' is not a working tree",
+          "reason": "other",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "prune"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "add",
+            "--quiet",
+            "--detach",
+            "<root><tmp>/worktrees/unit.baseline",
+            "8e2ec7d75de7dde83d62a7158d9cf9282e569b0d"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "0c7d9e2bf3bbfa38"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "bbc409bd33a87a3e"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "remove",
+            "--force",
+            "--force",
+            "<root><tmp>/worktrees/unit.baseline"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "bbc409bd33a87a3e"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "prune"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "bbc409bd33a87a3e"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "bbc409bd33a87a3e"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "add",
+            "--quiet",
+            "--detach",
+            "<root><tmp>/worktrees/unit.baseline",
+            "fa26d91824994c0b667aa4b220b5ff5b049319b2"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "bbc409bd33a87a3e"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git\n",
+          "tree": "6bf1daa94ce6de4a"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "remove",
+            "--force",
+            "--force",
+            "<root><tmp>/worktrees/unit.baseline"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bf1daa94ce6de4a"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>/wt/unit",
+          "args": [
+            "worktree",
+            "prune"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "6bf1daa94ce6de4a"
         }
       ]
     },

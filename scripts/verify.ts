@@ -30,7 +30,7 @@ import { NEW_KEYS_MARK } from "./lib/phase-gate.ts";
 import { readUnitBaseline } from "./lib/unit-baseline.ts";
 import { fullRunRefusal, waveActive } from "./lib/wave-active.ts";
 import { outsideReusable, ownCandidate, pickRecord, READER_JOBS, readerPaths, recordFullRun, reusedBaseline, reusedKeys, sharedCandidate, SINCE_REUSE_REL, unkeyedFailure, type PickedRecord, type SinceReuse } from "./lib/verify-reuse.ts";
-import { keptEngineRecord, makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, SNAPSHOT_OF_ENV, type SnapshotNeeds } from "./lib/verify-snapshot.ts";
+import { engineStartCommit, keptEngineRecord, makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, SNAPSHOT_OF_ENV, type SnapshotNeeds } from "./lib/verify-snapshot.ts";
 import { jobLabels } from "./lib/build-jobs.ts";
 import { NO_CACHE_ENV } from "./lib/build-job-cache.ts";
 import { baselineLine, buildCrashed, jobsNotRun, VERIFY_JOB_ENV, cleanTreeLine, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
@@ -114,11 +114,13 @@ export const cli = defineCli({
     harness: {
       type: "boolean",
       help:
-        "with --snapshot: add the `engine-diff` start save. With --reuse, a record that serves the snapshot's commit\n" +
-        "(this checkout's own, or the shared store's for its engine-inputs key) is written to tmp/state/engine-diff.json\n" +
-        "without running the engines; otherwise `engine-diff --save` runs in the same snapshot, first, under this\n" +
-        "checkout's `engine-diff` harness lock and the same hold of its heavy lock and slot. Its record goes into this\n" +
-        "checkout's tmp/state/engine-diff.json with the snapshot's commit as `head` and `clean` true, and its run line\n" +
+        "with --snapshot: add the `engine-diff` start save, of the fork from main (`git merge-base HEAD main`), so a\n" +
+        "later --diff covers every commit since, also after a rebase. A clean record of the fork's engine inputs already\n" +
+        "in tmp/state/engine-diff.json is kept. With --reuse, a record that serves the fork (this checkout's own, or the\n" +
+        "shared store's for its engine-inputs key) is written there without running the engines; otherwise\n" +
+        "`engine-diff --save` runs first, in a snapshot of the fork, under this checkout's `engine-diff` harness lock\n" +
+        "and the same hold of its heavy lock and slot. Its record goes into this checkout's tmp/state/engine-diff.json\n" +
+        "with the fork as `head` and `clean` true, and its run line\n" +
         "into tmp/state/engine-diff-run.json, so `npm run engine-diff -- --wait` here blocks until it ends and prints it",
     },
     "allow-generate": { type: "boolean", help: "also treat checkpoint errors on allowlist **generate** rows as expected" },
@@ -514,16 +516,18 @@ function reuseSince(since: string, allowGenerate: boolean): boolean {
 
 /**
  * --snapshot's first pass, given the commit it read: makes every reuse it may (the baseline with --reuse, the
- * `engine-diff` record with --reuse --harness, a start record saved since the fork with --harness) and says what the
- * snapshot must still run.
+ * `engine-diff` record of the fork from main with --reuse --harness, a start record of the fork's engine inputs with
+ * --harness) and says what the snapshot must still run. The start record is of the fork, never of HEAD, so a later
+ * phase's `--diff` covers the story's every commit also after a rebase.
  */
 function decideSnapshot(head: string, options: { reuse: boolean; harness: boolean }): SnapshotNeeds {
   const build = !(options.reuse && reuseLastFull(head));
   if (!options.harness) return { build, save: false };
-  // A start record saved since the fork is the one the diff needs, as in a resumed phase 1: never saved over.
-  const line = keptEngineRecord(REPO_ROOT, head) ?? (options.reuse ? reuseEngineRecord(REPO_ROOT, head) : null);
-  console.log(line ?? `engine-diff: ${options.reuse ? "no record to reuse; " : ""}the snapshot runs the save on ${head.slice(0, 12)}`);
-  return { build, save: line === null };
+  const fork = engineStartCommit(REPO_ROOT, head);
+  const line = keptEngineRecord(REPO_ROOT, head) ?? (options.reuse ? reuseEngineRecord(REPO_ROOT, fork) : null);
+  const at = `${fork.slice(0, 12)}${fork === head ? "" : ", the fork from main"}`;
+  console.log(line ?? `engine-diff: ${options.reuse ? "no record to reuse; " : ""}the snapshot runs the save on ${at}`);
+  return { build, save: line === null, ...(line === null && fork !== head ? { saveAt: fork } : {}) };
 }
 
 /** New keys grouped by job, each job in the order its first key came. */

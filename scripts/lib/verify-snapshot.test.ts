@@ -72,6 +72,17 @@ describe("verify --snapshot in process", () => {
     assert.ok(r.gone);
   });
 
+  it("--harness on a branch past its fork: saves in a snapshot of the fork, then builds in one of HEAD, and writes the record of the fork and the baseline of HEAD", async () => {
+    const { result: r, root } = await replayAsync(SCENES, "harnessAtFork");
+    const [head] = r.decided;
+    assert.equal(r.code, 0);
+    assert.deepEqual(r.calls, ["harness lock engine-diff", "heavy lock", "run save", "run sweep", "run build"]);
+    assert.deepEqual(r.added, [...added(root, r.fork), ...added(root, head!)]);
+    assert.deepEqual(r.record, { version: 1, head: r.fork, clean: true, kinds: {} });
+    assert.equal((r.baseline as { head: string }).head, head);
+    assert.ok(r.gone);
+  });
+
   // The file's one real process: one `sh` that writes a file and ends. It shows the wiring the fake spawn stands in
   // for: the command runs under `sh -c` in the snapshot's folder, with the environment the locks are marked held in,
   // and its exit code is the run's.
@@ -103,12 +114,12 @@ describe("the snapshot worktree and the shared store, on recorded git", () => {
     assert.deepEqual(result, { head: `git rev-parse HEAD failed in ${root}`, path: join(root, "tmp", "worktrees", `${basename(root)}.baseline`) });
   });
 
-  it("--harness: keeps a clean start record saved between the fork from main and HEAD, and saves over any other", () => {
+  it("--harness: keeps a clean start record of the fork from main's engine inputs, and saves over any other, a record of the story's engine edits or of an older fork included", () => {
     const { result: r } = replay(SCENES, "kept");
-    const kept = (head: string) => `engine-diff: kept the start record of ${head.slice(0, 12)}; delete tmp/state/engine-diff.json to save one for HEAD`;
+    const kept = (head: string) => `engine-diff: kept the start record of ${head.slice(0, 12)}; delete tmp/state/engine-diff.json to save one for the fork from main`;
     assert.deepEqual(
-      [r.storyCommit, r.fork, r.mainOnly, r.beforeFork, r.notClean],
-      [kept(r.heads.s1), kept(r.heads.fork), null, null, null],
+      [r.fork, r.planOnly, r.engineEdit, r.engineEditNoInputs, r.mainOnly, r.beforeFork, r.notClean],
+      [kept(r.heads.fork), kept(r.heads.plan), null, null, null, null, null],
     );
   });
 

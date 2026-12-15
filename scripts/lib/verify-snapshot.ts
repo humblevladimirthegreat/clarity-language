@@ -1,6 +1,7 @@
 /**
  * `verify --baseline --snapshot [--harness]`: the start baseline, and with `--harness` the `engine-diff` start save,
- * built in a throwaway worktree of the commit the command started on, so the session can edit its checkout meanwhile.
+ * built in a throwaway worktree of the commit the command started on (the save, of the fork from `main` the caller
+ * passes as `saveAt`), so the session can edit its checkout meanwhile.
  *
  * The first pass reads HEAD once and decides what it can reuse (`decide`, given by the caller). When something must
  * run, it takes the checkout's own locks, in the fixed order of heavy-lock.mjs: the checkout's `engine-diff` harness
@@ -58,8 +59,11 @@ const LOGS_REL = "tmp/logs";
 const TEST_TIMES_LOG = /^test-times-.*\.json$/;
 const SIGNALS = { SIGINT: 2, SIGTERM: 15, SIGHUP: 1 } as const;
 
-/** What a snapshot must run: the full build of the baseline, the `engine-diff` save, or both. */
-export type SnapshotNeeds = { build: boolean; save: boolean };
+/**
+ * What a snapshot must run: the full build of the baseline, the `engine-diff` save, or both. `saveAt` is the commit the
+ * save runs on when it is not the build's (the fork from `main`, `engineStartCommit`).
+ */
+export type SnapshotNeeds = { build: boolean; save: boolean; saveAt?: string };
 
 /** A command's child as the snapshot uses it: stopped by `kill`, ended by `error` or `close`. */
 export interface ShellChild {
@@ -159,19 +163,29 @@ export function reuseEngineRecord(root: string, head: string, git: GitRun = STOR
 }
 
 /**
- * Keeps the checkout's `engine-diff` start record instead of saving one for `head`: when tmp/state/engine-diff.json is
- * a clean record whose `head` lies between the fork from `main` (`git merge-base head main`) and `head`, as the
- * pre-story record of a resumed phase 1 does. Returns the line to print, or null when a save should run: no record, one
- * not clean, or one older than the fork (such as one copied from the main checkout).
+ * The commit a story's `engine-diff` start record is of: the fork of `head` from `main` (`git merge-base head main`),
+ * so that a `--diff` against it covers every commit the story made, also after the branch is rebased onto a newer
+ * `main`; `head` itself when there is no fork (no `main`).
+ */
+export function engineStartCommit(root: string, head: string, git: GitRun = STORE_GIT): string {
+  const fork = git(root, "merge-base", head, "main");
+  // fallback: optional data: a checkout with no `main` (a scratch repo) has no fork, and its record is of `head`, as before forks.
+  return fork.ok && fork.out.trim() ? fork.out.trim() : head;
+}
+
+/**
+ * Keeps the checkout's `engine-diff` start record instead of saving one: when tmp/state/engine-diff.json is a clean
+ * record of the engine inputs of the fork from `main` (`engineStartCommit`): its `head` is the fork, or its inputs key
+ * is the fork's, as a pre-story record saved past plan-only commits is. Returns the line to print, or null when a save
+ * should run: no record, one not clean, one of a commit whose engine inputs differ from the fork's (one saved after the
+ * story's engine edits, or of the fork before a rebase onto a `main` that changed them).
  */
 export function keptEngineRecord(root: string, head: string, git: GitRun = STORE_GIT): string | null {
   const record = readJson<SavedRecords>(join(root, ENGINE_RECORD_REL));
   if (!record?.clean || !record.head) return null;
-  const fork = git(root, "merge-base", head, "main");
-  if (!fork.ok) return null;
-  const ancestor = (older: string, newer: string) => git(root, "merge-base", "--is-ancestor", older, newer).ok;
-  if (!ancestor(fork.out.trim(), record.head) || !ancestor(record.head, head)) return null;
-  return `engine-diff: kept the start record of ${record.head.slice(0, 12)}; delete ${ENGINE_RECORD_REL} to save one for HEAD`;
+  const fork = engineStartCommit(root, head, git);
+  if (record.head !== fork && (!record.inputs || record.inputs !== treeInputsKey(root, fork, PLAN_ONLY_PATHS, git))) return null;
+  return `engine-diff: kept the start record of ${record.head.slice(0, 12)}; delete ${ENGINE_RECORD_REL} to save one for the fork from main`;
 }
 
 /** Replaces the checkout's test-times logs with the snapshot's, when the snapshot's build wrote any. */
@@ -228,7 +242,8 @@ export async function snapshotBaseline(
 
 /**
  * Under the checkout's locks: makes the snapshot of `head`, runs the save and then the build in it, writes their
- * records into the checkout, and removes the snapshot. Resolves to 0, the first failing exit code, or 128 + the
+ * records into the checkout, and removes the snapshot. A save at `needs.saveAt`, another commit, runs in a snapshot of
+ * that commit, which the snapshot of `head` then replaces for the build. Resolves to 0, the first failing exit code, or 128 + the
  * signal's number when a signal stopped it.
  */
 export async function runSnapshot(
@@ -257,25 +272,29 @@ export async function runSnapshot(
   const shown = (path: string) => relative(root, path) || ".";
   let code = 0;
   try {
-    const path = makeSnapshot(root, head, git);
+    const saveAt = needs.save && needs.saveAt ? needs.saveAt : head;
+    let path = makeSnapshot(root, saveAt, git);
     mkdirSync(join(root, "tmp", "state"), { recursive: true });
-    const what = [needs.save && "the engine-diff save", needs.build && "the baseline's build"].filter(Boolean).join(", then ");
-    console.log(`verify --snapshot: ${what} of ${head.slice(0, 12)} in ${path}`);
+    const what =
+      saveAt === head
+        ? `${[needs.save && "the engine-diff save", needs.build && "the baseline's build"].filter(Boolean).join(", then ")} of ${head.slice(0, 12)}`
+        : `the engine-diff save of ${saveAt.slice(0, 12)}${needs.build ? `, then the baseline's build of ${head.slice(0, 12)}` : ""}`;
+    console.log(`verify --snapshot: ${what} in ${path}`);
     // The save first: the build's cheat-sheet step may rewrite a tracked file, and a save on that tree would not be clean.
     if (needs.save && !stopped) {
       rmSync(join(path, ENGINE_RECORD_REL), { force: true });
       const exit = await run(outer[SNAPSHOT_SAVE_ENV] || DEFAULT_SAVE, path, { ENGINE_DIFF_RUN_PATH: join(root, ENGINE_RUN_REL) });
       const saved = readJson<SavedRecords>(join(path, ENGINE_RECORD_REL));
       if (!stopped && exit === 0 && saved) {
-        writeJson(join(root, ENGINE_RECORD_REL), { ...saved, head, clean: true });
-        console.log(`verify --snapshot: engine-diff record of ${head.slice(0, 12)} written to ${shown(join(root, ENGINE_RECORD_REL))}`);
+        writeJson(join(root, ENGINE_RECORD_REL), { ...saved, head: saveAt, clean: true });
+        console.log(`verify --snapshot: engine-diff record of ${saveAt.slice(0, 12)} written to ${shown(join(root, ENGINE_RECORD_REL))}`);
         // The sweep's counts read the engine inputs the record does, so they are saved beside it, on the same tree.
         rmSync(join(path, SWEEP_RECORD_REL), { force: true });
         const swept = await run(outer[SNAPSHOT_SWEEP_ENV] || DEFAULT_SWEEP, path);
         const counts = existsSync(join(path, SWEEP_RECORD_REL));
         if (!stopped && swept === 0 && counts) {
           cpSync(join(path, SWEEP_RECORD_REL), join(root, SWEEP_RECORD_REL));
-          console.log(`verify --snapshot: sweep counts of ${head.slice(0, 12)} written to ${shown(join(root, SWEEP_RECORD_REL))}`);
+          console.log(`verify --snapshot: sweep counts of ${saveAt.slice(0, 12)} written to ${shown(join(root, SWEEP_RECORD_REL))}`);
         } else if (!stopped) {
           code ||= swept || 1;
           console.log(`verify --snapshot: the sweep save exited ${swept}${counts ? "" : " and wrote no counts"}; ${SWEEP_RECORD_REL} left as it was`);
@@ -286,6 +305,7 @@ export async function runSnapshot(
       }
     }
     if (needs.build && !stopped) {
+      if (saveAt !== head) path = makeSnapshot(root, head, git);
       rmSync(join(path, BASELINE_REL), { force: true });
       const exit = await run(outer[SNAPSHOT_BUILD_ENV] || DEFAULT_BUILD, path);
       const built = readJson<Record<string, unknown>>(join(path, BASELINE_REL));
