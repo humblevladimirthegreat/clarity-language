@@ -446,16 +446,10 @@ input.agent {
   width: 9ch;
 }
 
-/* A backlog story's menu toggle, at the right end of its first line, after its areas when it has them. */
+/* A backlog story's menu toggle, at the left of its second line. */
 button.menu-toggle {
-  flex: none;
-  margin-left: auto;
   padding: 0 0.45rem;
   line-height: 1.2;
-}
-
-.badge.area + button.menu-toggle {
-  margin-left: 0;
 }
 
 button.menu-toggle[aria-expanded="true"] {
@@ -590,6 +584,15 @@ td.story-name {
 
 .item-body tr.story-data-row td:first-child {
   padding-left: 1rem;
+}
+
+/* A story's second line: its menu toggle's column takes the room left, so effort, size and priority sit at the right. */
+.item-body .story-lead {
+  width: 100%;
+}
+
+.item-body .story-col {
+  white-space: nowrap;
 }
 
 .item-empty {

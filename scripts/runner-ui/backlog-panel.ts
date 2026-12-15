@@ -49,7 +49,7 @@ function priorityInput(kind: "story" | "epic", name: string, priority: number | 
 
 /** A story's effort cell: its own `effort`, which its phase owners run at, or a warning `none` when it sets none, since the runner stops such a story. */
 function effortCell(effort: string | null): HTMLTableCellElement {
-  const cell = el("td", effort === null ? "warn" : undefined, effort ?? "none");
+  const cell = el("td", effort === null ? "story-col warn" : "story-col", effort ?? "none");
   cell.title = effort === null ? "The story sets no effort: the runner stops it at its next phase until one is set" : "The story's phase owners run at this effort";
   return cell;
 }
@@ -190,7 +190,7 @@ function refillControls(epic: string, refill: NonNullable<BacklogItemView["refil
   return parts;
 }
 
-/** The **Backlog** column from `view`: first, when the last poll failed with the server answering, why (`backlogProblem`); then each item's head (badges, priority, summary, park), then its stories, each a status, id and menu line, its open menu's line, a line of effort, size and (in an epic) priority, then its stop or blocks and park; then the open opportunities. */
+/** The **Backlog** column from `view`: first, when the last poll failed with the server answering, why (`backlogProblem`); then each item's head (badges, priority, summary, park), then its stories, each a status and id line, its open menu's line, a line of its menu toggle then, at the right, effort, size and (in an epic) priority, then its stop or blocks and park; then the open opportunities. */
 export function renderBacklog(view: BacklogView): void {
   if (editingIn(backlogBox)) return;
   const parts: Node[] = [];
@@ -250,9 +250,10 @@ export function renderBacklog(view: BacklogView): void {
     // its decisions in its row.
     const carded = new Set(runnerCarded(lastStatus).map((slot) => slot.id));
     const table = el("table");
-    // Each story takes a line of its own for its status, id and menu, across the table, then a line of these columns under it.
-    const heads = ["effort", "size", ...(epic ? ["priority"] : [])];
-    table.append(el("tr", undefined, ...heads.map((h) => el("th", undefined, h))));
+    // Each story takes a line of its own for its status and id, across the table, then a line under it: its menu's
+    // toggle at the left, in a column that takes the room left, so these columns sit at the right end.
+    const heads = ["", "effort", "size", ...(epic ? ["priority"] : [])];
+    table.append(el("tr", undefined, ...heads.map((h, i) => el("th", i === 0 ? "story-lead" : "story-col", h))));
     for (const story of item.stories) {
       // A story under way takes its status from the runner's status, polled more often than the backlog; a cloud
       // story's is its branch's as the watcher last read it. Its stage word gives its phase, `P2 of ~3`.
@@ -278,11 +279,11 @@ export function renderBacklog(view: BacklogView): void {
         if (live) tr.title = "under way";
         return tr;
       };
-      // The status first, never wrapped, then the id, cut with `…` in what room is left.
-      // The areas badge, if any, then the **⋯** of its menu (`story-menu.ts`), at the line's right end.
+      // The status first, never wrapped, then the id, cut with `…` in what room is left, then the areas badge, if any.
+      // The **⋯** of its menu (`story-menu.ts`) starts the story's second line.
       const actions = storyMenuActions(story, item, live !== null);
       const toggle = actions.length > 0 && menuToggle(story.id);
-      const name = el("td", "story-name", el("span", "story-name-line", status, storyOpen(story.id), areaBadge(story), toggle));
+      const name = el("td", "story-name", el("span", "story-name-line", status, storyOpen(story.id), areaBadge(story)));
       name.colSpan = heads.length;
       const nameRow = line("story-name-row", name);
       // The anchor a standing epic's **open** link points at.
@@ -297,9 +298,10 @@ export function renderBacklog(view: BacklogView): void {
       table.append(
         line(
           "story-data-row",
+          el("td", "story-lead", toggle),
           effortCell(story.effort),
-          el("td", story.size === null ? "muted" : undefined, story.size === null ? "none" : `~${story.size}`),
-          epic && el("td", undefined, priorityInput("story", story.id, story.priority)),
+          el("td", story.size === null ? "story-col muted" : "story-col", story.size === null ? "none" : `~${story.size}`),
+          epic && el("td", "story-col", priorityInput("story", story.id, story.priority)),
         ),
       );
       // A third line, when there is one: a stopped story's stop, in red, in the place of the block line; else the
