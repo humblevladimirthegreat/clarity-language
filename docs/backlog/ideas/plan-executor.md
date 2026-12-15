@@ -1,7 +1,7 @@
 # A plan executor: walking a plan's state machine, and reaching existing code
 
-**Status:** IDEA, 2026-12-14. Decided 2026-12-14 (user): the executor is its own idea, apart from `plan-language.md` and `ageben-agent.md`; an instantiated plan is a finite state machine, and the executor walks it with XState, version 5 or 6 by which is stable when the work starts; a saved position is short-lived, so carrying one across library versions is no concern; tools may run in a capability sandbox, Wassette or WebAssembly components among the candidates (`tool-sandbox.md`), not yet chosen.  
-**Related:** what a plan says, and the machine read off a fully ordered one (`plan-language.md`); what makes a plan from a goal and methods (`plan-planner.md`); what decides at each stop (`ageben-agent.md`); what holds a tool to its description (`tool-sandbox.md`); other users of a thing that runs calls (`generic-ui.md`, `wizard-adventure.md`); the gate (`agent-tool-permissions.md`, `sayStands` in [solve-say.ts](../../../src/interpret/solve-say.ts)); where tools and their status are kept (`knowledge-store.md`); the interpreter's matcher, [equal readings](../../meta/interpreter.md#equal-readings) and [host](../../meta/interpreter.md#the-host); action descriptions, `readActions` in [actions.ts](../../../src/interpret/actions.ts); the evaluator [evaluate.ts](../../../src/interpret/evaluate.ts); the [solver](../../meta/solver.md), which it does not import.
+**Status:** IDEA, 2026-12-14. Decided 2026-12-14 (user): the executor is its own idea, apart from `ageben-plan.md` and `ageben-agent.md`; an instantiated plan is a finite state machine, and the executor walks it with XState, version 5 or 6 by which is stable when the work starts; a saved position is short-lived, so carrying one across library versions is no concern; tools may run in a capability sandbox, Wassette or WebAssembly components among the candidates (`tool-sandbox.md`), not yet chosen.  
+**Related:** what a plan says, and the machine read off a fully ordered one (`ageben-plan.md`); what makes a plan from a goal and methods (`plan-planner.md`); what decides at each stop (`ageben-agent.md`); what holds a tool to its description (`tool-sandbox.md`); other users of a thing that runs calls (`generic-ui.md`, `wizard-adventure.md`); the gate (`agent-tool-permissions.md`, `sayStands` in [solve-say.ts](../../../src/interpret/solve-say.ts)); where tools and their status are kept (`knowledge-store.md`); the interpreter's matcher, [equal readings](../../meta/interpreter.md#equal-readings) and [host](../../meta/interpreter.md#the-host); action descriptions, `readActions` in [actions.ts](../../../src/interpret/actions.ts); the evaluator [evaluate.ts](../../../src/interpret/evaluate.ts); the [solver](../../meta/solver.md), which it does not import.
 
 Not design authority. Tooling only: the sketch adds no form and changes no reading.
 
@@ -11,7 +11,7 @@ A plan in Ageben does nothing until something runs it. The agent's sketch folds 
 
 ## Sketch
 
-**Input:** an instantiated plan (`plan-language.md`), a finite state machine: an [XState](https://stately.ai/docs/xstate) machine generated from the plan, with sentence ids as its state ids. **Output:** a run log of dated sentences, and a stop.
+**Input:** an instantiated plan (`ageben-plan.md`), a finite state machine: an [XState](https://stately.ai/docs/xstate) machine generated from the plan, with sentence ids as its state ids. **Output:** a run log of dated sentences, and a stop.
 
 | Plan construct | In the machine |
 |----------------|----------------|
@@ -52,7 +52,7 @@ A plan in Ageben does nothing until something runs it. The agent's sketch folds 
 - **Embedding the other way.** `runPlan(text)` lets ordinary code call a plan as a typed function.
 - **A timeout on every call.** The language's rules end a plan; only a cap ends a tool that hangs, and the run log says which ended the run.
 
-**It comes after the plan shape and before the planner.** It needs `plan-language.md` first: how a plan is written, and how a value passes from one step to the next, decide what a state holds. With that, fully ordered plans written by hand and the wizard world's handlers as tools test it before any planner or agent exists. Earlier than that, only the driver can be tried, on machines built by hand with made-up sentence ids: the four acts, each stop, side-by-side regions, a waiting hole, events mid-run, saving and resuming. That spike is worth doing early for the XState questions (7 and 8).
+**It comes after the plan shape and before the planner.** It needs `ageben-plan.md` first: how a plan is written, and how a value passes from one step to the next, decide what a state holds. With that, fully ordered plans written by hand and the wizard world's handlers as tools test it before any planner or agent exists. Earlier than that, only the driver can be tried, on machines built by hand with made-up sentence ids: the four acts, each stop, side-by-side regions, a waiting hole, events mid-run, saving and resuming. That spike is worth doing early for the XState questions (7 and 8).
 
 ## Open questions
 

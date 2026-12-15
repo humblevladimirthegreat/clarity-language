@@ -1,7 +1,7 @@
 # A tool sandbox: the runtime refuses what a grant does not cover
 
 **Status:** IDEA, 2026-12-14. Decided 2026-12-14 (user): a capability sandbox is wanted, with Wassette or WebAssembly components as candidates; which, and when, is open.  
-**Related:** what calls a tool (`plan-executor.md`); what a plan and its termination rules are (`plan-language.md`); what lists a plan's capabilities before a run (`plan-planner.md`); grants and the gate (`agent-tool-permissions.md`, `sayStands` in [solve-say.ts](../../../src/interpret/solve-say.ts), [say reach](/permission-consent#say-reach)); tool descriptions (`generic-ui.md`, `readActions` in [actions.ts](../../../src/interpret/actions.ts)); the calibration ledger in `various-interpreter-applications.md`; outside: [Wassette](https://microsoft.github.io/wassette/latest/design/permission-system.html) and its [threat model](https://microsoft.github.io/wassette/latest/design/mcp-threat-model.html), [WASI releases](https://wasi.dev/releases) and [language support](https://wasi.dev/languages).
+**Related:** what calls a tool (`plan-executor.md`); what a plan and its termination rules are (`ageben-plan.md`); what lists a plan's capabilities before a run (`plan-planner.md`); grants and the gate (`agent-tool-permissions.md`, `sayStands` in [solve-say.ts](../../../src/interpret/solve-say.ts), [say reach](/permission-consent#say-reach)); tool descriptions (`generic-ui.md`, `readActions` in [actions.ts](../../../src/interpret/actions.ts)); the calibration ledger in `various-interpreter-applications.md`; outside: [Wassette](https://microsoft.github.io/wassette/latest/design/permission-system.html) and its [threat model](https://microsoft.github.io/wassette/latest/design/mcp-threat-model.html), [WASI releases](https://wasi.dev/releases) and [language support](https://wasi.dev/languages).
 
 Not design authority. Tooling only: the sketch adds no form and changes no reading.
 
@@ -33,7 +33,7 @@ Every check on a plan reasons from action descriptions. The gate asks whether a 
 
 - **A refusal is an observation.** The run log records that the tool tried something outside its description, the strongest evidence the calibration ledger gets, and the description is marked suspect. It is a different stop from a gate refusal, where the plan asked for what was not permitted.
 - **A plan's capabilities are known first.** With the bound on tool calls, the person approving a plan sees every capability it needs and in which state each is held.
-- **Path checks** (`plan-language.md`, *Termination*): no path from a state holding one capability to a state holding another; two side-by-side steps that both write one file.
+- **Path checks** (`ageben-plan.md`, *Termination*): no path from a state holding one capability to a state holding another; two side-by-side steps that both write one file.
 
 **What it does not do.** A tool can still do the wrong thing inside what it was handed. The runtime can hold a tool to one mail server and cannot enforce *send only to Ana*: that stays with the gate. A server that keeps running between calls has its capabilities fixed at its start, so a this-act grant is enforced there only by the gate.
 
