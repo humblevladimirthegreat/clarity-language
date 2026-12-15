@@ -40753,5 +40753,396 @@
       "id": "agent-decision-ledger",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-15T22:57:10.840Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T22:57:10.833Z",
+      "id": "hygiene-dedupe-engine",
+      "kind": "taken-up"
+    },
+    "seq": 2315,
+    "subject": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:57:14.404Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 2316,
+    "subject": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T22:57:14.422Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "run-started"
+    },
+    "seq": 2317,
+    "subject": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T23:04:34.067Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "phase-started",
+      "session": "c4f41292-6b04-490b-9280-453ade200f4a"
+    },
+    "seq": 2318,
+    "subject": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T23:04:35.819Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.49
+      },
+      "id": "hygiene-dedupe-engine",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 9
+        },
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 1.49
+      }
+    },
+    "seq": 2319,
+    "subject": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T23:04:35.867Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-15T23:04:35.826Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(a). One table of hook labels, and the entry names only that table, so the allowlist still keeps readings out; (b) widens nothing on paper but routes around the rule.",
+            "text": "**The realizer's import of the parser's extra-noun table.** Item 6 has `src/realize/details.ts` import the extra-noun labels from `src/parse/morph-gloss-tables.ts`. The realizer's import allowlist (`REALIZE_IMPORTS` in `src/realize/meaning.test.ts`, `docs/meta/realizer.md#meaning-view`) does not name that file, and adding to an allowlist is the user's call.\n   - (a) Add `\"src/parse/morph-gloss-tables.ts\": { names: [\"EXTRA_NOUN\"] }` to `REALIZE_IMPORTS`, and say on `realizer.md` that the realizer reads the parser's hook labels.\n   - (b) Re-export `EXTRA_NOUN` from `src/parse/gloss-inverse.ts`, which the allowlist already lets the realizer import whole; no allowlist change.\n   - (c) Keep the realizer's own copy with a test that holds the two equal (the keep-a-copy rule of `realizer.md`), and leave this pair out of the hygiene item.\n\n   **Class:** blocking, Weaker checks.\n   **Recommendation (medium):** (a). One table of hook labels, and the entry names only that table, so the allowlist still keeps readings out; (b) widens nothing on paper but routes around the rule."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "hygiene-dedupe-engine",
+        "kind": "story"
+      }
+    },
+    "seq": 2320,
+    "subject": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T23:04:37.500Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T23:04:37.493Z",
+      "id": "hygiene-untangle-parse",
+      "kind": "taken-up"
+    },
+    "seq": 2321,
+    "subject": {
+      "id": "hygiene-untangle-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T23:04:38.145Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-untangle-parse",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 2322,
+    "subject": {
+      "id": "hygiene-untangle-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T23:04:38.162Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-untangle-parse",
+      "kind": "run-started"
+    },
+    "seq": 2323,
+    "subject": {
+      "id": "hygiene-untangle-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T23:11:10.425Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-untangle-parse",
+      "kind": "phase-started",
+      "session": "bac64089-37f8-4f53-86aa-9b260bd5623a"
+    },
+    "seq": 2324,
+    "subject": {
+      "id": "hygiene-untangle-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T23:11:11.997Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.37
+      },
+      "finished": "1",
+      "id": "hygiene-untangle-parse",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 10
+        },
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 1.37
+      }
+    },
+    "seq": 2325,
+    "subject": {
+      "id": "hygiene-untangle-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T23:11:12.110Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-untangle-parse",
+      "kind": "finishing"
+    },
+    "seq": 2326,
+    "subject": {
+      "id": "hygiene-untangle-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T23:11:12.139Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T23:11:12.132Z",
+      "id": "hygiene-untangle-parse",
+      "kind": "step-begun",
+      "main": "0fb10db07d7be58fb400be04ca8e75e1f245d87a",
+      "step": "retro",
+      "tip": "c0e515e9a0d578cafea047961b9aa1e7eba03af6"
+    },
+    "seq": 2327,
+    "subject": {
+      "id": "hygiene-untangle-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T23:12:23.930Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-untangle-parse",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 10
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 0.41
+      }
+    },
+    "seq": 2328,
+    "subject": {
+      "id": "hygiene-untangle-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T23:12:23.948Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T23:12:23.944Z",
+      "id": "hygiene-untangle-parse",
+      "kind": "step-begun",
+      "main": "0fb10db07d7be58fb400be04ca8e75e1f245d87a",
+      "step": "optimize",
+      "tip": "9dc644b6208cbbea2e0bdaba695c4edf9f1f7a4f"
+    },
+    "seq": 2329,
+    "subject": {
+      "id": "hygiene-untangle-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T23:12:59.611Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-untangle-parse",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 10
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 2330,
+    "subject": {
+      "id": "hygiene-untangle-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T23:12:59.631Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T23:12:59.627Z",
+      "id": "hygiene-untangle-parse",
+      "kind": "step-begun",
+      "main": "0fb10db07d7be58fb400be04ca8e75e1f245d87a",
+      "step": "rebase",
+      "tip": "baa8f17d3852bbf69cefd952e8d653922f452198"
+    },
+    "seq": 2331,
+    "subject": {
+      "id": "hygiene-untangle-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T23:12:59.701Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T23:12:59.697Z",
+      "id": "hygiene-untangle-parse",
+      "kind": "step-begun",
+      "main": "0fb10db07d7be58fb400be04ca8e75e1f245d87a",
+      "step": "merge",
+      "tip": "6d5e9ed604f2d4aa865177b893dcb0529ea2c3a7"
+    },
+    "seq": 2332,
+    "subject": {
+      "id": "hygiene-untangle-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T23:12:59.817Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T23:12:59.813Z",
+      "id": "hygiene-untangle-parse",
+      "kind": "step-begun",
+      "main": "d77132caa44c0a46a0ad2d3514ceff1245878aea",
+      "step": "fold",
+      "tip": "6d5e9ed604f2d4aa865177b893dcb0529ea2c3a7"
+    },
+    "seq": 2333,
+    "subject": {
+      "id": "hygiene-untangle-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T23:13:00.099Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-15T23:13:00.094Z",
+      "id": "hygiene-untangle-parse",
+      "kind": "step-begun",
+      "main": "d77132caa44c0a46a0ad2d3514ceff1245878aea",
+      "step": "cleanup",
+      "tip": "6d5e9ed604f2d4aa865177b893dcb0529ea2c3a7"
+    },
+    "seq": 2334,
+    "subject": {
+      "id": "hygiene-untangle-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-15T23:13:03.027Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-untangle-parse",
+      "kind": "done"
+    },
+    "seq": 2335,
+    "subject": {
+      "id": "hygiene-untangle-parse",
+      "kind": "story"
+    }
   }
 ]
