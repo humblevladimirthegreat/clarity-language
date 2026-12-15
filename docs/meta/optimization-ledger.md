@@ -2317,7 +2317,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-dedupe-tooling 2026-12-15: not exercised, no one-lookup chain of three or more turns after the `lookup-chain` fire (0 tokens); trigger not met
   - story-model 2026-12-15: no effect, after the fire the one-lookup chains in P1 cost 46k (calls 26–28) and 49k (calls 40–43), each under the 50k trigger, so it is not promoted
   - decision-records 2026-12-15: promote, P1's one-lookup chain of 66k (calls 23-28) came after its lookup-chain fire; not applied: a second fire per session is outside the *Unattended* envelope (a nudge fires at most once per agent), so it stays deferred for the user
-  - rulings-roles-intention 2026-12-15: promote, trigger met: P2 owner's one-lookup chains after its fire cost 68k (P1 49k, session build 621k)
+  - rulings-roles-intention 2026-12-15: promote, trigger met: P2 owner's one-lookup chains after its fire cost 68k (P1 49k, session build 621k); not applied: a second fire per agent is outside the *Unattended* envelope (*at most once per agent*), so it stays deferred for the user
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
