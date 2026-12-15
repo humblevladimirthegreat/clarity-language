@@ -1,6 +1,6 @@
 # Decisions: one record from question to answer
 
-**Status:** READY, 2026-12-15. *User decision*, 2026-12-15: the lone story `decision-records` and the draft story `decisions-in-place` (never committed) merge into the story `decision-records`, and the agent-decisions ledger of the first becomes the story `agent-decision-ledger`, both parts of this epic.
+**Status:** READY, 2026-12-15. *User decision*, 2026-12-15: the lone story `decision-records` and the draft story `decisions-in-place` (never committed) merge into the story `decision-records`, and the agent-decisions ledger of the first becomes the story `agent-decision-ledger`, both parts of this epic. *User decision*, 2026-12-15: the story `story-model`, a story's own phase-owner model, defaulting to `opus`, joins this epic at priority 3; its design is in its own body.
 
 **Related:** [open decisions](../../meta/procedures/conducting.md#open-decisions), [decision classes](../../meta/procedures/conducting.md#decision-classes), [audited runs](../../meta/procedures/conducting.md#audited-runs), [what an epic holds](../../meta/procedures/planning.md#what-an-epic-holds), [how a story is built](../../meta/procedures/planning.md#what-a-plan-holds), [the store](../../meta/procedures/backlog.md#story-state-files), [follow-ups](../../meta/procedures/backlog.md#follow-ups), [a parked story](../../meta/procedures/queues.md#a-parked-story), [lifting a park](../../meta/procedures/queues.md#lifting-a-park); code `scripts/lib/backlog-decisions.ts`, `scripts/lib/backlog-decide.ts`, `scripts/lib/backlog.ts` (`hasOpenDecision`), `scripts/lib/run-queue-phases.ts`, `src/grammar/agent-rulings.tsv` (the model for the ledger).
 
@@ -149,6 +149,7 @@ The readers (`parseDecisions`, `hasOpenDecision`, `decide`'s write-back) read th
 
 - **`decision-records`**: [the shape](#shape), [`decide` with no park](#decide), [citing a decision](#citing), [moving the backlog](#migration), and the open-decision half of [pages](#pages). They share the parser, `decide`, the story checks and the one migration, so they are one story.
 - **`agent-decision-ledger`**: [the ledger](#ledger) and the ledger half of [pages](#pages). It shares only procedure pages with the other, so it may run before or after it.
+- **`story-model`**: an optional `model` on a story, which its phase owners run on over the runner's `owner` setting and `fableOverride`. It shares no file with the other two but the procedure pages, so it may run before or after them; its design is in its own body.
 
 ## Open decisions
 <a id="open-decisions"></a>
