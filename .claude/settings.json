@@ -102,6 +102,11 @@
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/fable-override.mjs\"",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/nudge-leaf-cap.mjs\"",
+            "timeout": 10
           }
         ]
       }
