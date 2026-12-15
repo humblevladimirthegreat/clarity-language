@@ -36,15 +36,13 @@ describe("stance word resumes", () => {
 });
 
 describe("stance word places", () => {
-  it("write a channel the subject covers before a stance number and the hook's new member it covers (clause.md#which-covers-which)", () => {
-    const text = "zanal thebam blalazun throdol el blubogal.";
-    assert.deepEqual(realized(text), [text]);
-  });
-
-  it("write a verb-first reply's /w/ answer bare, with no stance word beside it to place (fill-ask-jobs.md#short-replies)", () => {
+  it("write a channel the subject covers before what it covers, and a verb-first reply's /w/ answer bare", () => {
+    // A channel the subject covers goes before a stance number and the hook's new member it covers
+    // (clause.md#which-covers-which).
+    assert.deepEqual(realized("zanal thebam blalazun throdol el blubogal."), ["zanal thebam blalazun throdol el blubogal."]);
     // `stancePlace` counts only `lexReading:restrictor` under a stance word in verb-first order: a `/w/` answer
     // (`lexReading:restrictor:w`) stands alone in its reply, since `huvum wal.` and `wal huvum.` do not read, so no stance
-    // word can cover one.
+    // word can cover one (fill-ask-jobs.md#short-replies).
     assert.deepEqual(realized("yel war guzemel zazozon. yel wal."), ["yel zazozon war guzemel.", "yel wal."]);
   });
 });

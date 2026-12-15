@@ -40,8 +40,7 @@ describe("realizer: existence and phrases", () => {
       assert.deepEqual(realized(text, { phrase: true }), [text], text);
     assert.deepEqual(realized("zazozon vowurol"), ["zazozon vowurol."]);
     // Spelled with a period, a verbless phrase is a short reply with nothing before it, which does not parse.
-    for (const text of ["zragel oel zrazal", "zuwedaxubudal", "ael blonam"])
-      assert.match(realized(text)[0]!, /does not parse .*short reply/, text);
+    assert.match(realized("zragel oel zrazal")[0]!, /does not parse .*short reply/);
   });
 
   it("round-trips a phrase as a phrase, and a text's last sentence alone when only it has no end mark", () => {

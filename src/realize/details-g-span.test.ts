@@ -20,22 +20,20 @@ function realized(text: string): string[] {
   });
 }
 
-const same = (text: string): void => assert.deepEqual(realized(text), [text], text);
-
-describe("realizer: /ɡ/ spans (spans-as-words.md#gl-spans)", () => {
-  it("writes an aside after its noun as g-ASIDE", () => same("zodozel g(gerulol) vowurol."));
-  it("writes a loan word after its noun by its payload", () => same("zodozel g<rouge> vowurol."));
-  it("writes an aside before its noun as gl-ASIDE", () => same("gl(gerulol) zodozel gamezem vowurol."));
-});
-
-describe("realizer: list verbs (list-verbs.md#list-verbs)", () => {
-  it("writes a join on -n under /v/ as its series' verb", () => same("zazozon daledel van."));
-});
-
-describe("realizer: the mention marker on a topic span (spans-as-words.md#mention)", () => {
-  it("writes the marker right before the topic span", () => same("glegol x[odoze] zalen gamezem."));
-});
-
-describe("realizer: a statement act over a span (interpreter.md#pair-table)", () => {
-  it("leaves the statement act out", () => assert.deepEqual(realized("yal zalazun v[vezohul]."), ["zalazun v[vezohul]."]));
+describe("realizer: /ɡ/ spans, list verbs and the topic mention marker", () => {
+  it("writes each as itself, and leaves a statement act over a span out", () => {
+    const cases: [string, string][] = [
+      // An aside after its noun as g-ASIDE, a loan word by its payload, an aside before its noun as gl-ASIDE (spans-as-words.md#gl-spans).
+      ["zodozel g(gerulol) vowurol.", "zodozel g(gerulol) vowurol."],
+      ["zodozel g<rouge> vowurol.", "zodozel g<rouge> vowurol."],
+      ["gl(gerulol) zodozel gamezem vowurol.", "gl(gerulol) zodozel gamezem vowurol."],
+      // A join on -n under /v/ as its series' verb (list-verbs.md#list-verbs).
+      ["zazozon daledel van.", "zazozon daledel van."],
+      // The mention marker right before the topic span (spans-as-words.md#mention).
+      ["glegol x[odoze] zalen gamezem.", "glegol x[odoze] zalen gamezem."],
+      // A statement act over a span is left out (interpreter.md#pair-table).
+      ["yal zalazun v[vezohul].", "zalazun v[vezohul]."],
+    ];
+    for (const [text, out] of cases) assert.deepEqual(realized(text), [out], text);
+  });
 });

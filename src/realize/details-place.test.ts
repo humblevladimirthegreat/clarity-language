@@ -34,9 +34,7 @@ describe("placeDetail", () => {
   it("attaches a titled hook on -n to the unit its titleLeft names (proper-names.md#titled-phrases)", () => {
     const placed = out();
     assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { series: "ao", ending: "n", titleLeft: "d" }, HOSTED), placed, context()), true);
-    assert.deepEqual(placed.attached.get("d"), ["using", "bl-x"]);
-    assert.deepEqual([...placed.named], ["d"]);
-    assert.equal(placed.attached.has("v"), false);
+    assert.deepEqual([[...placed.attached], [...placed.named]], [[["d", ["using", "bl-x"]]], ["d"]]);
   });
   // code-layout.md#fail-loudly: a same-role word keeps its ending's suffix, and one on an ending with none is a gap.
   it("suffixes a same-role hook by its ending, and throws on an unexpected ending", () => {

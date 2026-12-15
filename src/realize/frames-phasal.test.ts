@@ -22,14 +22,15 @@ function realized(text: string): string[] {
 }
 
 describe("realizer: a phase word over a restrictor", () => {
-  it("keeps a command's phase word before the verb when a restrictor follows it (speech-moves.md#act-word-order)", () => {
-    assert.deepEqual(realized("yol huvum vowurol hual."), ["yol huvum vowurol hual."]);
-    assert.deepEqual(realized("yol huvum vowurol herulal hal."), ["yol huvum vowurol herulal hal."]);
-  });
-
-  it("still writes a command's phase word with no restrictor late, and a statement's before the verb", () => {
-    // Nothing follows the verb for the phase word to cover, so it keeps its `late` place, after the verb.
-    assert.deepEqual(realized("yol huvum vowurol."), ["yol vowurol huvum."]);
-    assert.deepEqual(realized("zahelan huvum vowurol hual."), ["zahelan huvum vowurol hual."]);
+  it("keeps a command's phase word before the verb when a restrictor follows it, late with none, and a statement's before the verb", () => {
+    const cases: [string, string][] = [
+      // speech-moves.md#act-word-order
+      ["yol huvum vowurol hual.", "yol huvum vowurol hual."],
+      ["yol huvum vowurol herulal hal.", "yol huvum vowurol herulal hal."],
+      // Nothing follows the verb for the phase word to cover, so it keeps its `late` place, after the verb.
+      ["yol huvum vowurol.", "yol vowurol huvum."],
+      ["zahelan huvum vowurol hual.", "zahelan huvum vowurol hual."],
+    ];
+    for (const [text, out] of cases) assert.deepEqual(realized(text), [out], text);
   });
 });

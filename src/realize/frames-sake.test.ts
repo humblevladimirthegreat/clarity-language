@@ -22,15 +22,17 @@ function realized(text: string): string[] {
 }
 
 describe("realizer: sake words", () => {
-  it("spells a /ɡ/ feeling word with its urge's landmark right after it (how-you-feel.md#urge-landmark)", () => {
-    assert.deepEqual(realized("zonal gawethumem blalazun."), ["zonal gawethumem blalazun."]);
-  });
-
-  it("spells a /ɡ/ feeling word with whose stake it is, and one with no bl- word", () => {
-    for (const text of ["zonal gawethumam blalazun.", "zonal gawethumem."]) assert.deepEqual(realized(text), [text], text);
-  });
-
-  it("spells a /th/ feeling word's degree word right before it (feelings.md#how-strong)", () => {
-    for (const text of ["wamezem thawethumem.", "wohalal thawethumoem.", "zazozon wamezem thawethumem vowurol."]) assert.deepEqual(realized(text), [text], text);
+  it("spells a feeling word with its bl- word or none, and a /th/ one's degree word right before it", () => {
+    const texts = [
+      // A /ɡ/ feeling word with its urge's landmark right after it (how-you-feel.md#urge-landmark), with whose stake it is, and with no bl- word.
+      "zonal gawethumem blalazun.",
+      "zonal gawethumam blalazun.",
+      "zonal gawethumem.",
+      // A /th/ feeling word's degree word right before it (feelings.md#how-strong).
+      "wamezem thawethumem.",
+      "wohalal thawethumoem.",
+      "zazozon wamezem thawethumem vowurol.",
+    ];
+    for (const text of texts) assert.deepEqual(realized(text), [text], text);
   });
 });

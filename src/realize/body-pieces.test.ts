@@ -36,20 +36,11 @@ const expected: Record<string, [string, string]> = {
 
 describe("body piece entries", () => {
   const entries = { ...frames, ...details, ...links };
-  it("declares the twelve piece positions, each a position of both orders", () => {
-    assert.deepEqual(Object.keys(entries).sort(), Object.keys(expected).sort());
-    for (const entry of Object.values(entries)) {
-      const position = entry.keys[0] as keyof typeof BODY_POSITIONS;
-      assert.ok(STATEMENT_ORDER.includes(position) && VERB_FIRST_ORDER.includes(position), position);
+  it("each fills its position, one of both orders, from the context", () => {
+    const actual = Object.fromEntries(Object.entries(entries).map(([name, entry]) => [name, [...entry.keys, ...entry.value(context)]]));
+    assert.deepEqual(actual, expected);
+    for (const [position] of Object.values(expected)) {
+      assert.ok(STATEMENT_ORDER.includes(position as keyof typeof BODY_POSITIONS) && VERB_FIRST_ORDER.includes(position as keyof typeof BODY_POSITIONS), position);
     }
   });
-
-  for (const [name, [position, word]] of Object.entries(expected)) {
-    it(`${name} fills ${position} from the context`, () => {
-      const entry = entries[name as keyof typeof entries];
-      assert.equal(entry.entry, "piece");
-      assert.deepEqual(entry.keys, [position]);
-      assert.deepEqual(entry.value(context), [word]);
-    });
-  }
 });

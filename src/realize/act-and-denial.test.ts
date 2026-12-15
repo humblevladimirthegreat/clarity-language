@@ -18,23 +18,27 @@ function realized(text: string): string[] {
 }
 
 describe("acts.ts: a written yal that ends a carried frame", () => {
-  it("keeps yal, which ends the channel (evidentiality.md#carry-forward)", () => {
-    assert.deepEqual(realized("zalazun thebam vudurul. yal zalazun vezuvel."), ["zalazun thebam vudurul.", "yal zalazun vezuvel."]);
-  });
-  it("keeps yal before a stacked act word, as before", () => {
-    assert.deepEqual(realized("zalazun thebam vudurul. yal yel zar vegemal."), ["zalazun thebam vudurul.", "yal yel zar vegemal."]);
-  });
-  it("leaves out a lone yal that ends nothing (speech-moves.md#speech-act-beginner)", () => {
-    assert.deepEqual(realized("yal zalazun vezuvel."), ["zalazun vezuvel."]);
+  it("keeps yal that ends the channel, before a stacked act word too, and leaves out a lone yal that ends nothing", () => {
+    const cases: [string, string[]][] = [
+      // evidentiality.md#carry-forward
+      ["zalazun thebam vudurul. yal zalazun vezuvel.", ["zalazun thebam vudurul.", "yal zalazun vezuvel."]],
+      ["zalazun thebam vudurul. yal yel zar vegemal.", ["zalazun thebam vudurul.", "yal yel zar vegemal."]],
+      // speech-moves.md#speech-act-beginner
+      ["yal zalazun vezuvel.", ["zalazun vezuvel."]],
+    ];
+    for (const [text, out] of cases) assert.deepEqual(realized(text), out, text);
   });
 });
 
 describe("lists.ts: the denial xun says", () => {
-  it("writes no vul after a sentence-initial xun (sentence-linkers.md#continue-x)", () => {
-    assert.deepEqual(realized("zazozon vehohel. xun zazozor vowurol."), ["zazozon vehohel.", "xun zazozor vowurol."]);
-  });
-  it("writes vul after an in-sentence xun, read as xan (clause-sequence.md#clause-sequence)", () => {
-    assert.deepEqual(realized("zazozon vehohel xun zazozor vowurol."), ["zazozon vehohel xan zazozor vowurol vul."]);
+  it("writes no vul after a sentence-initial xun, and vul after an in-sentence xun, read as xan", () => {
+    const cases: [string, string[]][] = [
+      // sentence-linkers.md#continue-x
+      ["zazozon vehohel. xun zazozor vowurol.", ["zazozon vehohel.", "xun zazozor vowurol."]],
+      // clause-sequence.md#clause-sequence
+      ["zazozon vehohel xun zazozor vowurol.", ["zazozon vehohel xan zazozor vowurol vul."]],
+    ];
+    for (const [text, out] of cases) assert.deepEqual(realized(text), out, text);
   });
 });
 

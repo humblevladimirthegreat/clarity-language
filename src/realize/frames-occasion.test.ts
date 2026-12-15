@@ -21,14 +21,8 @@ function realized(text: string): string[] {
 }
 
 describe("realizer: occasions", () => {
-  it("spells a hooked occasion before hal with its landmark, read with occasions (more-occasions.md)", () => {
-    assert.deepEqual(realized("zahelan vozuyel halam blozulul hal."), [
-      "z-Ahelan | v-sing | [h-after | bl-storm] | h-only-when → zahelan vozuyel halam blozulul hal.",
-    ]);
-  });
-
-  it("spells a plain occasion before hal as an adverb (restrictors.md#only-when-never-hal)", () => {
-    const [line] = realized("zazozon vowurol herulal hal.");
-    assert.match(line ?? "", /\| h-only-when → zazozon vowurol herulal hal\.$/);
+  it("spells a hooked occasion before hal with its landmark (more-occasions.md), a plain one as an adverb (restrictors.md#only-when-never-hal)", () => {
+    assert.deepEqual(realized("zahelan vozuyel halam blozulul hal."), ["z-Ahelan | v-sing | [h-after | bl-storm] | h-only-when → zahelan vozuyel halam blozulul hal."]);
+    assert.deepEqual(realized("zazozon vowurol herulal hal."), ["z-Azozon | v-walk | h-rain | h-only-when → zazozon vowurol herulal hal."]);
   });
 });

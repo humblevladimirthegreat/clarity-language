@@ -21,15 +21,15 @@ function realized(text: string): string[] {
 }
 
 describe("realizer: binder frames", () => {
-  it("spells a new member in an el phrase under a channel's bl- word (evidentiality.md#source)", () => {
-    for (const text of ["zanal thebam blazozon el blubogal.", "zanal thebam blazozon el blubogam."]) {
-      assert.deepEqual(realized(text), [text], text);
-    }
-  });
-
-  it("spells an everything join's shared hook after the join, its landmark on its new member's ending (of-relations.md)", () => {
-    for (const text of ["zual ul blanaham vowurol.", "zual ul blazozon vowurol."]) {
-      assert.deepEqual(realized(text), [text], text);
-    }
+  it("spells a new member under a channel's bl- word, and an everything join's shared hook after the join", () => {
+    const texts = [
+      // A new member in an el phrase under a channel's bl- word (evidentiality.md#source).
+      "zanal thebam blazozon el blubogal.",
+      "zanal thebam blazozon el blubogam.",
+      // An everything join's shared hook after the join, its landmark on its new member's ending (of-relations.md).
+      "zual ul blanaham vowurol.",
+      "zual ul blazozon vowurol.",
+    ];
+    for (const text of texts) assert.deepEqual(realized(text), [text], text);
   });
 });

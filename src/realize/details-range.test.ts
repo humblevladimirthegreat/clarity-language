@@ -26,8 +26,7 @@ describe("rangeDetail", () => {
   it("makes the phrase a name for a same-role hook on -n", () => {
     const placed = out();
     assert.equal(rangeDetail(detail("hook", "hookJob:clause", { series: "a", ending: "n", part: "d" }, HOSTED), placed, context()), true);
-    assert.deepEqual(placed.attached.get("d"), ["including", "d-x"]);
-    assert.ok(placed.named.has("d"));
+    assert.deepEqual([[...placed.attached], [...placed.named]], [[["d", ["including", "d-x"]]], ["d"]]);
   });
   it("has no rule for another range key", () => {
     assert.equal(rangeDetail(detail("range", "reading:fromTo"), out(), context()), false);

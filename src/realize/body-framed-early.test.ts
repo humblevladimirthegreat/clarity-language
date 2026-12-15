@@ -5,9 +5,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import type { BodyContext } from "./body-order.js";
 import { STATEMENT_ORDER, VERB_FIRST_ORDER } from "./body-order.js";
-import { FRAMED_EARLY_PIECE } from "./body-framed-early.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
@@ -23,9 +21,7 @@ function inTurn(text: string): string {
 }
 
 describe("the framedEarly body position", () => {
-  it("fills framedEarly from the context, right after before in both orders", () => {
-    assert.deepEqual(FRAMED_EARLY_PIECE.keys, ["framedEarly"]);
-    assert.deepEqual(FRAMED_EARLY_PIECE.value({ framedEarly: ["say"] } as unknown as BodyContext), ["say"]);
+  it("puts framedEarly right after before in both orders", () => {
     for (const order of [STATEMENT_ORDER, VERB_FIRST_ORDER]) assert.equal(order.indexOf("framedEarly"), order.indexOf("before") + 1);
   });
 

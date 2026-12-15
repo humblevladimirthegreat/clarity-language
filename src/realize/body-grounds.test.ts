@@ -21,14 +21,13 @@ function realized(text: string): string[] {
 }
 
 describe("realizer: a channel's grounds", () => {
-  it("ends the body with the channel and its blarl, the grounds after it", () => {
-    for (const text of ["zalazun vabuvul theyom blarl zazozon vozumul.", "verulal theyol blarl zugalal gagulel.", "zalazun vabuvul theyom blarl zazozon thugem vozumul."]) {
-      assert.deepEqual(realized(text), [text], text);
-    }
-  });
-
-  it("writes a CLUES bar's grounds as its blarl, the clause after the body", () => {
-    const text = "zanal theyom blarl zol garolem zanal gamezem.";
-    assert.deepEqual(realized(text), [text], text);
+  it("ends the body with the channel and its blarl, the grounds after it, a CLUES bar's as its blarl", () => {
+    const texts = [
+      "zalazun vabuvul theyom blarl zazozon vozumul.",
+      "verulal theyol blarl zugalal gagulel.",
+      "zalazun vabuvul theyom blarl zazozon thugem vozumul.",
+      "zanal theyom blarl zol garolem zanal gamezem.",
+    ];
+    for (const text of texts) assert.deepEqual(realized(text), [text], text);
   });
 });
