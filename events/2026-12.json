@@ -46019,5 +46019,290 @@
       "id": "optimization-refill-2026-12-16",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-16T21:34:17.741Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-numbers-special-values",
+      "kind": "phase-started"
+    },
+    "seq": 2599,
+    "subject": {
+      "id": "rulings-numbers-special-values",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:34:19.216Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "2",
+        "units": 0,
+        "usd": 2.79
+      },
+      "finished": "2",
+      "id": "rulings-numbers-special-values",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 27
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 27
+        },
+        "model": "fable",
+        "step": "phase 2",
+        "usd": 2.79
+      }
+    },
+    "seq": 2600,
+    "subject": {
+      "id": "rulings-numbers-special-values",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:34:19.342Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-numbers-special-values",
+      "kind": "finishing"
+    },
+    "seq": 2601,
+    "subject": {
+      "id": "rulings-numbers-special-values",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:34:19.367Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T21:34:19.363Z",
+      "id": "rulings-numbers-special-values",
+      "kind": "step-begun",
+      "main": "77296e5178871ca21423737b9fe9145547db6fcc",
+      "step": "retro",
+      "tip": "f4ea2a3a6f74a2c3be9aa4b6b0de23f5f915e0ac"
+    },
+    "seq": 2602,
+    "subject": {
+      "id": "rulings-numbers-special-values",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:35:30.406Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "optimization.md",
+        "kind": "epic"
+      },
+      "value": 6
+    },
+    "seq": 2603,
+    "subject": {
+      "id": "optimization.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-16T21:39:28.177Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-numbers-special-values",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 27
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 27
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 1.61
+      }
+    },
+    "seq": 2604,
+    "subject": {
+      "id": "rulings-numbers-special-values",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:39:28.200Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T21:39:28.195Z",
+      "id": "rulings-numbers-special-values",
+      "kind": "step-begun",
+      "main": "0fee0b39332f49ae0da54db0270dcbd68c508b85",
+      "step": "optimize",
+      "tip": "5bfdcc93f36bc5be332f20b3fa5e3384ead6ad34"
+    },
+    "seq": 2605,
+    "subject": {
+      "id": "rulings-numbers-special-values",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:42:09.227Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-numbers-special-values",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 27
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 27
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 2606,
+    "subject": {
+      "id": "rulings-numbers-special-values",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:42:09.253Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T21:42:09.243Z",
+      "id": "rulings-numbers-special-values",
+      "kind": "step-begun",
+      "main": "0fee0b39332f49ae0da54db0270dcbd68c508b85",
+      "step": "rebase",
+      "tip": "441638ed733b67e2254135ecb7c9571feedb295a"
+    },
+    "seq": 2607,
+    "subject": {
+      "id": "rulings-numbers-special-values",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:42:09.340Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T21:42:09.332Z",
+      "id": "rulings-numbers-special-values",
+      "kind": "step-begun",
+      "main": "0fee0b39332f49ae0da54db0270dcbd68c508b85",
+      "step": "rebase",
+      "tip": "21d5d711735e4baf33abc026f59f828f4999c57a"
+    },
+    "seq": 2608,
+    "subject": {
+      "id": "rulings-numbers-special-values",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:42:12.546Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-numbers-special-values",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 27
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 27
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 2609,
+    "subject": {
+      "id": "rulings-numbers-special-values",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:42:12.574Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T21:42:12.568Z",
+      "id": "rulings-numbers-special-values",
+      "kind": "step-begun",
+      "main": "0fee0b39332f49ae0da54db0270dcbd68c508b85",
+      "step": "merge",
+      "tip": "f9c4b6bf3c2db62b8acc53ae58e3278dc154b8bf"
+    },
+    "seq": 2610,
+    "subject": {
+      "id": "rulings-numbers-special-values",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:42:12.739Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T21:42:12.733Z",
+      "id": "rulings-numbers-special-values",
+      "kind": "step-begun",
+      "main": "8e2492038bcd3733a4a7926f60f4cfcb15c68380",
+      "step": "fold",
+      "tip": "f9c4b6bf3c2db62b8acc53ae58e3278dc154b8bf"
+    },
+    "seq": 2611,
+    "subject": {
+      "id": "rulings-numbers-special-values",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:42:12.991Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T21:42:12.984Z",
+      "id": "rulings-numbers-special-values",
+      "kind": "step-begun",
+      "main": "8e2492038bcd3733a4a7926f60f4cfcb15c68380",
+      "step": "cleanup",
+      "tip": "f9c4b6bf3c2db62b8acc53ae58e3278dc154b8bf"
+    },
+    "seq": 2612,
+    "subject": {
+      "id": "rulings-numbers-special-values",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:42:13.338Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-numbers-special-values",
+      "kind": "done"
+    },
+    "seq": 2613,
+    "subject": {
+      "id": "rulings-numbers-special-values",
+      "kind": "story"
+    }
   }
 ]
