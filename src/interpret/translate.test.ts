@@ -150,6 +150,15 @@ describe("translate: encoding", () => {
     });
   });
 
+  it("row 5: unless (`thohem blurl`) writes the condition negated and swaps its truth pair", () => {
+    const t = program("zazozon vowurol thohem blurl zalazun vezuvel.");
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^holds\(if\(neg\(c\("t:0\.0"\)\),o\("t:0\.0"\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^holds\(owuro\(z\(azozo\)\)\) :- holds\(if\(neg\(c\("t:0\.0"\)\),o\("t:0\.0"\)\)\), fits\(P,c\("t:0\.0"\)\), holds\(neg\(P\)\), on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^holds\(ezuve\(z\(alazu\)\)\) :- .*fits\(P,o\("t:0\.0"\)\), holds\(neg\(P\)\), on\("t:0\.0"\)\.$/m);
+    assert.doesNotMatch(program("zazozon vowurol thohem blarl zalazun vezuvel.").program, /neg\(c\(/);
+  });
+
   it("R1-2: no K with a verb denies the head; with no verb the kind itself clashes", () => {
     const t = program("zul gobozal vewobol.", "zul godozel vuzuvem.");
     assert.match(t.program, /^holds\(neg\(ewobo\(z\(X\)\)\)\) :- holds\(isa\(X,oboza\)\), on\("t:0\.0"\)\.$/m);

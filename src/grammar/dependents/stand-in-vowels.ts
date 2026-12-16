@@ -171,7 +171,10 @@ export const grammar = {
       cite: [
         { anchor: "stand-in-vowels.md#stand-in", quote: "There are two exceptions, both with **`blurl`**: `thovam blurl` (*so that … not*) and `thohem blurl` (*unless*)." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "English *unless* is *if … not*: keep the *if* hinge `thohem` and use `blurl` after it in the same way." },
+        { anchor: "stand-in-vowels.md#stand-in", quote: "The sentence after `blurl` is the condition that must not hold:" },
       ],
+      // After the if hinge the solver writes the condition negated, `if(neg(c(Id)), o(Id))` (translation row 5, `hinge`).
+      differ: [["zazozon vowurol thohem blurl zalazun vezuvel.", "zazozon vowurol thohem blarl zalazun vezuvel."]],
       accept: [
         "zazozon vowurol thovam blurl zalazun vezuvel.",
         "zazozon vowurol thohem blurl zalazun vezuvel.",

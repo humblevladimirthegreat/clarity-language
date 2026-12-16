@@ -4950,7 +4950,7 @@
     "tracked": true
   },
   "src/interpret/translate.test.ts": {
-    "hash": "e05a29481ddf",
+    "hash": "225e4d243877",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

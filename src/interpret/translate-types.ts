@@ -96,11 +96,11 @@ export function unwrapText(wrap: Wrap, atom: string): string | undefined {
 }
 
 /**
- * R4e-1: a conditional term, `if(c(Id), o(Id))`, `onlyif(..)` or `iff(..)` (`neg(o(Id))` for a denied outcome), keyed by
+ * R4e-1: a conditional term, `if(c(Id), o(Id))`, `onlyif(..)` or `iff(..)` (`neg(o(Id))` for a denied outcome, `neg(c(Id))` for *unless*, `negCond`), keyed by
  * its bare text. `denied`: the reading claims `neg(T)` (R4e-3). `may` (R4e-6): MAY on the condition, `if(may(c(Id)), o(Id))`,
  * or under the hinge, `if(c(Id), may(o(Id)))`; a conditional meets only one with the same wrapper.
  */
-export type Conditional = { reading: ReadingId; name: "if" | "onlyif" | "iff"; id: string; negOut: boolean; denied: boolean; may?: "cond" | "out" };
+export type Conditional = { reading: ReadingId; name: "if" | "onlyif" | "iff"; id: string; negOut: boolean; denied: boolean; negCond?: true; may?: "cond" | "out" };
 
 /** What `translate` writes for a log: the Clingo program, the readings it switches, and what each reading put in or left out. */
 export type Translation = {

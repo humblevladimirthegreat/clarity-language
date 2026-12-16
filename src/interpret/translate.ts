@@ -1348,7 +1348,8 @@ export class Translator {
   /**
    * R4e-2: `fits(B, A)` for each ordered pair of conditionals where A says at least B, matched by their slots, never by
    * their texts: the same name, or A an *iff*; the same outcome sign; *if* needs B's condition to say at least A's and
-   * A's outcome at least B's (reversed for a denied outcome), *only if* the converse, *iff* both.
+   * A's outcome at least B's (reversed for a denied outcome), *only if* the converse, *iff* both. *Unless*
+   * (`if(neg(c(Id)), o(Id))`) pairs only with *unless*, its conditions matched the other way round.
    */
   conditionalPairs(): string[] {
     const out: string[] = [];
@@ -1359,10 +1360,10 @@ export class Translator {
     };
     for (const [tb, b] of this.conditionals) {
       for (const [ta, a] of this.conditionals) {
-        if (tb === ta || !(a.name === b.name || a.name === "iff") || a.negOut !== b.negOut || a.may !== b.may) continue;
+        if (tb === ta || !(a.name === b.name || a.name === "iff") || a.negOut !== b.negOut || a.negCond !== b.negCond || a.may !== b.may) continue;
         const [cA, cB, oA, oB] = [`c(${a.id})`, `c(${b.id})`, `o(${a.id})`, `o(${b.id})`];
-        const enough = (): boolean => m(cA, cB) && (b.negOut ? m(oA, oB) : m(oB, oA));
-        const needs = (): boolean => m(cB, cA) && (b.negOut ? m(oB, oA) : m(oA, oB));
+        const enough = (): boolean => (b.negCond ? m(cB, cA) : m(cA, cB)) && (b.negOut ? m(oA, oB) : m(oB, oA));
+        const needs = (): boolean => (b.negCond ? m(cA, cB) : m(cB, cA)) && (b.negOut ? m(oB, oA) : m(oA, oB));
         if (!(b.name === "if" ? enough() : b.name === "onlyif" ? needs() : enough() && needs())) continue;
         out.push(`fits(${tb},${ta}).`);
         const set = this.conditionalFits.get(tb) ?? new Set<string>();
