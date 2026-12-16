@@ -63,10 +63,6 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 
 - **open:** **`y_…`**. In a code `e` is a letter, not an exponent (D-61), so there is no special value to cheer with.
 
-### Overlay `/x/`
-
-- No-mantissa digitless-exp beyond start / last / *just before that*: **`x+e`**, **`x-e`**, … (**`x-e-`** *just before that:* is defined). No discourse job for an unbounded list item.
-
 ## Numbers — numeric prefixes {#numeric-prefixes}
 
 Source: [numeric-derivation.md](/numeric-derivation).

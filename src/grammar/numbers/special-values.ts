@@ -137,6 +137,25 @@ export const grammar = {
       accept: ["xromowal zazozon vayebel.", "xrawubayamol zazozon vayebel.", "xramol zazozon vayebel."],
       reject: ["xramowal zazozon vayebel.", "xrumowal zazozon vayebel.", "xramowul zazozon vayebel.", "xrumowul zazozon vayebel.", "xramowam zazozon vayebel.", "x+0e zazozon vayebel."],
     },
+    {
+      // D-97: an amount landmark under `/x/` (`x+e`, `x-e`, `x+e-`), on any ending; `x-e-` (`xruwul`, *just before
+      // that:*) is the one that stays, and a band (`x+e3`) or a hyperbole (`x+1e`) has another tail.
+      id: "number.reserved.discourseAmountLandmark",
+      shape: "word",
+      rejection: "discourseAmountLandmark",
+      slotsList: "rejected",
+      slots: [
+        { letters: ["x"], body: { markers: ["ra"], digits: { min: 0, max: 0 }, tails: ["wa", "wu"] } },
+        { letters: ["x"], body: { markers: ["ru"], digits: { min: 0, max: 0 }, tails: ["wa"] } },
+      ],
+      status: "closed",
+      decision: "D-97",
+      advice: "Mark the last or the starting point with `xrowal` or `xrowul`, a step back with `xruwul`, or number the point (`xrobal`).",
+      message: "under /x/ a special value marks the last point (xrowal), the starting point (xrowul) or a step back (xruwul); an unbounded or hair-over amount (xrawal, xruwal, xrawul) places no point",
+      cite: { anchor: "special-values.md#special-number-as-discourse", quote: "It is the one amount landmark with a discourse form: `xrawal`, `xruwal` and `xrawul` are not words, because a list label places one point, and an unbounded or hair-over amount places no point." },
+      accept: ["xruwul zodozel vowurol.", "xrowal zazozon vayebel.", "xrabawal zazozon vayebel."],
+      reject: ["xrawal zazozon vayebel.", "x+e zazozon vayebel.", "xruwal zazozon vayebel.", "x-e zazozon vayebel.", "xrawul zazozon vayebel.", "xrawam zazozon vayebel.", "xruwam zazozon vayebel.", "xrawan zazozon vayebel."],
+    },
   ],
   prose: {
     judged: ["special-values.md"],
