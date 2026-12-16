@@ -374,7 +374,8 @@ function readHook(unit: Extract<Unit, { kind: "hook" }>, here: Here, clause: Cla
     case "genitive":
     case "plainLandmark":
     case "span": {
-      const key = `hookJob:${unit.job}`;
+      // A same-role word stands where an in-clause hook does and is read by its own row (same-role-words.md#same-role-words).
+      const key = word.reading === "sameRole" ? sameRoleKey(word) : `hookJob:${unit.job}`;
       const row = rowOf(key);
       const detail = detailOf(key, word, row.cls.startsWith("detail:") ? row.cls.slice(7) : "hook");
       if (unit.onLeft) detail.values["onLeft"] = "true";
@@ -396,6 +397,25 @@ function readHook(unit: Extract<Unit, { kind: "hook" }>, here: Here, clause: Cla
 }
 
 /**
+ * A same-role word's key (same-role-words.md#same-role-words): its relation's own key where a row states one for the
+ * word with no role letter (`overlay:likeness:cite`, *like*), else the same-role word's (`lexReading:sameRole`: before,
+ * after, while).
+ */
+function sameRoleKey(word: LexWord): string {
+  const own = word.overlay ? `overlay:${word.overlay.kind}:${word.overlay.pos}` : undefined;
+  return own && classOf(own) ? own : wordKey(word);
+}
+
+/**
+ * The phrase a same-role word hosts (same-role-words.md#same-role-words): "B is a second member of A's role, in the
+ * same event: in *Azozon walks ahead of Ahelan*, Ahelan walks too." The detail says so in `values.role` (`member`),
+ * beside the role's letter in `values.part`. A SHARED one keeps `distribute`: each item of its list relates to B.
+ */
+function sameRoleMember(hook: Detail): void {
+  if (hook.words[0]?.reading === "sameRole" && !hook.values["role"]) hook.values["role"] = "member";
+}
+
+/**
  * The noun list a hook right after its join word belongs to (list-structure.md#a-word-for-the-whole-list): "A hook right
  * after the join word is SHARED, like an adjective there: it belongs to every item." The parser keeps it a clause unit,
  * so the reader puts its detail with the list's SHARED details, each item's (`distribute`).
@@ -406,6 +426,24 @@ function sharedHookList(word: LexWord, here: Here): Extract<Term, { kind: "list"
     if (term?.kind === "list" && term.join?.at !== undefined && term.join.at === word.at - 1) return term;
   }
   return undefined;
+}
+
+/** The hosted relations on `/h/` (relations.md): likeness, exchange and proxy. */
+const H_RELATION_KEYS: ReadonlySet<string> = new Set(["overlay:likeness:h", "overlay:exchange:h", "overlay:proxy:h"]);
+
+/**
+ * A hosted relation on `/h/` with no `bl-` word, in a clause whose subject is a joined list (relations.md#likeness):
+ * "When the subject is a joined list and no `bl-` word follows, the model is the other members: each one resembles
+ * the others." The detail stays the claim's, an adverb, and takes the role a SHARED `/ɡ/` relation word after an `a`
+ * join has (`distribute`, resolve.ts `sharedRole`): each member to each other member. A `-r` word is a resume
+ * (`unit:h`), with the model of the pair it resumes.
+ */
+function eachOtherRelations(reading: Reading): void {
+  const z = reading.claim.roles.z;
+  if (z?.kind !== "list" || !z.join || z.values["series"] !== "a") return;
+  for (const detail of reading.claim.details) {
+    if (H_RELATION_KEYS.has(detail.key) && !detail.hosted) detail.values["role"] = "distribute";
+  }
 }
 
 function setRole(level: "z" | "d" | "b", term: Term, here: Here, word?: LexWord): void {
@@ -470,6 +508,7 @@ function readUnits(units: Unit[], here: Here, clause: Clause): void {
     if (countedRange(units, i, here, clause)) i++;
     else readUnit(units[i]!, here, clause);
   }
+  eachOtherRelations(here.reading);
 }
 
 export function readUnit(unit: Unit, here: Here, clause: Clause): void {
@@ -479,6 +518,7 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
     hook.hosted = npTerm(unit.coord, here, clause);
     // The role letter of the phrase the hook hosts: a range's two ends share one (ranges.md#ranges).
     hook.values["part"] = unit.coord.level;
+    sameRoleMember(hook);
     const under = hook.frames?.filter((f) => f.words.length > 0).at(-1);
     if (under) framedMember(unit.coord, hook.hosted, under, here);
     else memberFrame(unit.coord, hook.hosted, here, true);
@@ -487,6 +527,7 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
   if (hook && unit.kind === "vp") {
     hook.hosted = vpTerm(unit.coord, here, clause);
     hook.values["part"] = "v";
+    sameRoleMember(hook);
     return;
   }
   // A same-role hook between two `/ɡ/` words hosts the second (hooks.md#rather: `zazozon gadamul ol guzemel`).

@@ -118,7 +118,8 @@ function formatClaim(c: Claim): string[] {
   if (c.predicate.length) bits.push(`pred ${c.predicate.map(formatTerm).join(", ")}`);
   out.push(`claim ${bits.join(" | ")}`);
   if (c.clauses) out.push(`clauses ${formatTerm(c.clauses)}`);
-  for (const d of c.details) out.push(`detail ${formatDetail(d)}`);
+  // A claim's detail with a role (a hosted `/h/` relation after a joined subject, `distribute`) names it, as a SHARED detail does.
+  for (const d of c.details) out.push(`detail ${d.values["role"] ? `${d.values["role"]} ` : ""}${formatDetail(d)}`);
   return out;
 }
 

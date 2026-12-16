@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { refusal, savedOutput } from "./guard-long-read.mjs";
+import { ownerAdvice, refusal, savedOutput } from "./guard-long-read.mjs";
 
 // Hook runs here must not land in the real hook-fire log; the spawn case sets its own.
 process.env["HOOK_FIRE_LOG"] = devNull;
@@ -161,5 +161,47 @@ describe("guard-long-read: a page with a task table", () => {
         assert.doesNotMatch(text, /procedure --/);
       }
     });
+  });
+});
+
+describe("guard-long-read: a phase owner's long read of a page under docs/", () => {
+  // P1 call 18 of rulings-comparatives-relations: as-of.md in one 505-line range, only to map C1.
+  const asOf = { file_path: join(root, "docs", "grammar", "advanced", "as-of.md"), offset: 1, limit: 505 };
+  const advice = (input: object, agentType?: string): string | null => ownerAdvice(input, agentType, root, root);
+
+  it("advises an owner's whole read or range over the limit of a long page, naming the outline", () => {
+    const text = advice(asOf, "phase-owner");
+    assert.match(text ?? "", /npm run -s outline -- docs\/grammar\/advanced\/as-of\.md/);
+    assert.ok(advice({ file_path: "docs/meta/design-decisions.md" }, "phase-owner"));
+  });
+
+  it("stays silent for a short range, a procedure page, another agent type, or a file outside docs/", () => {
+    assert.equal(advice({ ...asOf, limit: 80 }, "phase-owner"), null);
+    assert.equal(advice({ file_path: join(root, "docs", "meta", "procedures", "optimizations.md") }, "phase-owner"), null);
+    assert.equal(advice(asOf, "worker"), null);
+    assert.equal(advice(asOf, undefined), null);
+    assert.equal(advice({ file_path: join(root, "scripts", "verify.ts") }, "phase-owner"), null);
+  });
+
+  it("lets the Read through with the context once per agent, and logs it as a nudge", () => {
+    const dir = mkdtempSync(join(tmpdir(), "long-read-nudge-"));
+    const log = join(dir, "fires.jsonl");
+    try {
+      const run = () => {
+        const input = JSON.stringify({ tool_input: asOf, cwd: root, agent_type: "phase-owner", agent_id: "a1", session_id: "s1" });
+        const env = { ...process.env, HOOK_FIRE_LOG: log, LONG_READ_NUDGE_DIR: join(dir, "marks") };
+        return spawnSync("node", [hook], { input, encoding: "utf8", env });
+      };
+      const first = run();
+      assert.equal(first.status, 0);
+      assert.match(JSON.parse(first.stdout).hookSpecificOutput.additionalContext, /npm run -s outline --/);
+      const second = run();
+      assert.equal(second.status, 0);
+      assert.equal(second.stdout, "");
+      const lines = readFileSync(log, "utf8").trimEnd().split("\n").map((l) => JSON.parse(l));
+      assert.deepEqual(lines.map((l) => [l.hook, l.kind]), [["guard-long-read", "nudge"]]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

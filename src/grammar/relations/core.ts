@@ -151,14 +151,19 @@ export const grammar = {
       id: "overlay.eham.h",
       shape: "word",
       slots: [{ letters: ["h"], set: "overlay.exchange", root: "eham" }],
-      reads: { class: "detail:relation", classKey: "overlay:exchange:h" },
+      reads: {
+        class: "detail:relation",
+        classKey: "overlay:exchange:h",
+        classNote: "With no `bl-` word in a clause whose subject is an `a` join, the model is the other members (`zazozon zalazun zal heham vowurol.`): the detail stays the claim's and carries `values.role` `distribute`, each member to each other member, as a SHARED `/ɡ/` relation word after the join does",
+      },
       // The realizer writes a hosted relation right before the verb (`out.before`, src/realize/details-relation.ts relationDetail).
       prefer: { preferSlot: "detailsBefore" },
       status: "allowed",
       cite: [
         { anchor: "relations.md#exchange", quote: "The relation word is **`heham`**, and its `bl-` word names what is given in return." },
+        { anchor: "relations.md#likeness", quote: "Every hosted relation follows this rule." },
       ],
-      accept: ["zazozon danal heham blohowel veham.", "zazozon daral heham blanal varal balazun."],
+      accept: ["zazozon danal heham blohowel veham.", "zazozon daral heham blanal varal balazun.", "zazozon zalazun zal heham vowurol."],
       reject: [],
     },
     {
@@ -178,15 +183,20 @@ export const grammar = {
       id: "overlay.anem.h",
       shape: "word",
       slots: [{ letters: ["h"], set: "overlay.proxy", root: "anem" }],
-      reads: { class: "detail:relation", classKey: "overlay:proxy:h" },
+      reads: {
+        class: "detail:relation",
+        classKey: "overlay:proxy:h",
+        classNote: "With no `bl-` word in a clause whose subject is an `a` join, the model is the other members (`zazozon zalazun zal hanem vowurol.`): the detail stays the claim's and carries `values.role` `distribute`, each member to each other member, as a SHARED `/ɡ/` relation word after the join does",
+      },
       // The realizer writes a hosted relation right before the verb (`out.before`, src/realize/details-relation.ts relationDetail).
       prefer: { preferSlot: "detailsBefore" },
       status: "allowed",
       cite: [
         { anchor: "relations.md#proxy", quote: "The subject still does the act." },
         { anchor: "relations.md#proxy", quote: "A recipient `/b/` can follow once the pair is complete, and then the sentence names both people: `zazozon hanem blalazun vezuyol bahelan` (*tells Ahelan on behalf of Alazun*)." },
+        { anchor: "relations.md#likeness", quote: "Every hosted relation follows this rule." },
       ],
-      accept: ["zazozon hanem blalazun vezuyol.", "zazozon hanem blalazun vezuyol bahelan."],
+      accept: ["zazozon hanem blalazun vezuyol.", "zazozon hanem blalazun vezuyol bahelan.", "zazozon zalazun zal hanem vowurol."],
       reject: [],
     },
     {
@@ -219,7 +229,7 @@ export const grammar = {
         { anchor: "same-role-words.md#same-role-like", quote: "[`hewel`](/relations#like-nothing-else) has the same `-l` and also shuts out every model but B." },
         { anchor: "same-role-words.md#same-role-like", quote: "Ahelan is only what the walk is compared to, so the sentence doesn't say Ahelan walks:" },
       ],
-      accept: ["zazozon hewel bladozal vowurol."],
+      accept: ["zazozon hewel bladozal vowurol.", "zazozon zalazun zal hewel vowurol."],
       reject: [],
     },
     {
@@ -276,8 +286,10 @@ export const grammar = {
       cite: [
         { anchor: "social-ties.md#genitive", quote: "Put **`om`** right after the noun, then the user as a `bl-` word (call that person B)." },
         { anchor: "social-ties.md#genitive", quote: "With no verb, the same order is a sentence." },
+        // A person on the left is a meaning the parser cannot see (grammar-tables.md#settling, rule 2): the form reads as after a thing.
+        { anchor: "social-ties.md#genitive", quote: "After a person, `om` says what it says after a thing: `zazozon om blalazun vowurol.` is *Azozon, who is in Alazun's use, walks.*" },
       ],
-      accept: ["zodozel om blazozon veruvol.", "zodozel gelazem om bluwen vezuvel.", "zodozel gelazem om bluwen.", "zodozel om blazozor zal vowurol."],
+      accept: ["zodozel om blazozon veruvol.", "zodozel gelazem om bluwen vezuvel.", "zodozel gelazem om bluwen.", "zodozel om blazozor zal vowurol.", "zazozon om blalazun vowurol."],
       reject: [],
     },
     // With no host the job is `stray` (bare `om` + `/b/` alone is `extraNoun`), and `enforceUnitList`
@@ -346,23 +358,8 @@ export const grammar = {
       },
       {
         anchor: "social-ties.md#genitive",
-        quote: "`om` never takes a person on the left: a person is not something someone uses.",
-        why: "The engine accepts `om` after a person (`zazozon om blalazun vowurol.`), and no slot field names a person class of the host noun.",
-      },
-      {
-        anchor: "social-ties.md#genitive",
-        quote: "`gegunum` never does either, because no one owns a person.",
-        why: "The engine accepts `gegunum` after a person (`zazozon gegunum blalazun vowurol.`), and no slot field names a person class of the host noun.",
-      },
-      {
-        anchor: "social-ties.md#genitive",
         quote: "`om` never names a feeling or trait either: a feeling or trait is something B has, not something B uses.",
         why: "No slot field names a semantic class (feeling or trait) of the host noun.",
-      },
-      {
-        anchor: "social-ties.md#social-relations",
-        quote: "English *'s* also names a social tie (*Azozon's friend*, *Azozon's boss*), and there you can't use `om`, which never takes a person on its left.",
-        why: "The engine accepts `om` after a person (`zazozon om blalazun vowurol.`), and no slot field names a person class of the host noun.",
       },
       {
         anchor: "social-ties.md#social-relations",

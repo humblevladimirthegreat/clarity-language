@@ -20,7 +20,7 @@ export const grammar = {
           { name: "blank", min: 1, max: 1 },
         ],
       },
-      reads: { class: "detail:time", classKey: "lexReading:sameRole", classNote: "`A CITE B`: before, after, while, like between two phrases of one role" },
+      reads: { class: "detail:time", classKey: "lexReading:sameRole" },
       status: "allowed",
       cite: [
         { anchor: "same-role-words.md#before-and-after", quote: "To ask for B, put the word and the [fill-ask](/questions#fill-ask) blank first." },
@@ -57,13 +57,18 @@ export const grammar = {
       shape: "word",
       summary: "listed citation between two phrases of one role (`zazozon abam zahelan vowurol.`): a same-role relation word",
       reader: "A word with no prefix glossed `before`, `after`, `while` or `like` (`.open` or `.closed`) between two phrases of the same prefix relates them: both fill that role in the same event, and the right one is the background. `z-X | before.open | z-Y | v-walk` = X walks before (ahead of) Y, and Y walks too; `z-X | v-walk | before.open | v-swim` = X walks before swimming; `after` = after or behind; `while` = at the same time; `z-X | like.open | z-Y | v-walk` = X, like Y, walks. The left phrase is the nearest one with the same prefix. `.open` leaves room for others (*and maybe others*); `.closed` says the right one is the whole of it: `while.closed` = only while, `like.closed` = like that one alone (not *exactly like*).",
-      reads: { class: "detail:time", classKey: "lexReading:sameRole" },
+      reads: {
+        class: "detail:time",
+        classKey: "lexReading:sameRole",
+        classNote: "`A CITE B`: before, after, while between two phrases of one role. The detail hosts B, a second member of A's role in the same event: `values.role` `member`, the role's letter in `values.part` (`v` for two verbs)",
+      },
       status: "allowed",
       cite: [
         { anchor: "same-role-words.md#before-and-after", quote: "B fills the same role, so in a line of walkers both walk." },
         { anchor: "same-role-words.md#same-role-words", quote: "The word itself has no role letter, like a hook." },
+        { anchor: "same-role-words.md#same-role-words", quote: "B is a second member of A's role, in the same event: in *Azozon walks ahead of Ahelan*, Ahelan walks too." },
       ],
-      accept: ["zazozon abam zahelan vowurol.", "zazozon vowurol alam vazuvol.", "zazozon ewel zahelan vowurol."],
+      accept: ["zazozon abam zahelan vowurol.", "zazozon vowurol alam vazuvol.", "zazozon ewel zahelan vowurol.", "zazozon ewem zalazun vowurol."],
       reject: [],
     },
 
@@ -140,9 +145,16 @@ export const grammar = {
       id: "overlay.ewem.cite",
       shape: "word",
       slots: [{ set: "overlay.likeness", root: "ewem" }],
-      reads: { class: "detail:likeness", classKey: "overlay:likeness:cite", classNote: "same-role words" },
+      reads: {
+        class: "detail:likeness",
+        classKey: "overlay:likeness:cite",
+        classNote: "the same-role word *like*, `A CITE B`: the detail hosts B, the case A matches and a second member of A's role (`values.role` `member`, the role's letter in `values.part`)",
+      },
       status: "allowed",
-      cite: { anchor: "same-role-words.md#same-role-like", quote: "Use `ewem` between the two, with the case to match as B." },
+      cite: [
+        { anchor: "same-role-words.md#same-role-like", quote: "Use `ewem` between the two, with the case to match as B." },
+        { anchor: "same-role-words.md#same-role-like", quote: "B is a second member of the same role, so Ahelan walks too." },
+      ],
       accept: ["zazozon ewem zahelan vowurol.", "yel zar vowurol. zazozon ewem zahelan."],
       reject: [],
     },

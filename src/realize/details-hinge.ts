@@ -9,6 +9,7 @@ import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
 import type { DetailContext, PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
+import { isSameRole, rangeDetail } from "./details-range.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -51,9 +52,11 @@ export function timeHingeGloss(
 /**
  * The `time` detail realizer (details.ts): a claim's time hinge, on `/h/` or `/th/`, written after the outcome with the
  * other hinges (clause.md#adverbs-h places an `/h/` word anywhere; dependents.md#time-hinges writes
- * `zazozon vowurol herom blozulul`; as-of.md#as-of: the pair "goes last" when its time is the next sentence).
+ * `zazozon vowurol herom blozulul`; as-of.md#as-of: the pair "goes last" when its time is the next sentence). A
+ * same-role word (`abam`, `alam`, `erom`) is written between its two phrases, as an in-clause hook is.
  */
 export function timeHingeDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
+  if (isSameRole(detail)) return rangeDetail(detail, out, context);
   if (!isTimeHinge(detail)) return false;
   out.hinges.push(timeHingeGloss(detail, ["h", "th"], context.landmark, context.degree));
   return true;

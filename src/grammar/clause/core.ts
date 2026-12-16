@@ -210,16 +210,24 @@ export const grammar = {
       id: "overlay.ewem.h",
       shape: "word",
       slots: [{ letters: ["h"], set: "overlay.likeness", root: "ewem" }],
-      reads: { class: "detail:likeness", classKey: "overlay:likeness:h" },
+      reads: {
+        class: "detail:likeness",
+        classKey: "overlay:likeness:h",
+        classNote: "With no `bl-` word in a clause whose subject is an `a` join, the model is the other members (`zazozon zalazun zal hewem vowurol.`): the detail stays the claim's and carries `values.role` `distribute`, each member to each other member, as a SHARED `/ɡ/` relation word after the join does",
+      },
       // The realizer writes `h-like` and its landmark right before the verb (`likenessDetail`, src/realize/details-likeness.ts).
       prefer: { preferSlot: "detailsBefore", realize: "likenessDetail" },
       status: "allowed",
       cite: [
         { anchor: "clause.md#extra-nouns", quote: "`hewem` is an adverb here, so *like Azozon* describes how the dog sleeps" },
         { anchor: "clause.md#extra-nouns", quote: "Some words name a relation that needs a second person or thing (*like …*: like whom?)." },
+        // The reader's `eachOtherRelations` (read.ts): the word may sit anywhere in the clause.
+        { anchor: "relations.md#likeness", quote: "When the subject is a joined list and no `bl-` word follows, the model is the other members: each one resembles the others." },
       ],
-      accept: ["zodozel vezuvel hewem blazozon.", "welazem hewem blazozon", "zazozon hewem bladozal vowurol."],
+      accept: ["zodozel vezuvel hewem blazozon.", "welazem hewem blazozon", "zazozon hewem bladozal vowurol.", "zazozon zalazun zal hewem vowurol."],
       reject: [],
+      same: [["zazozon zalazun zal hewem vowurol.", "zazozon zalazun zal vowurol hewem."]],
+      differ: [["zazozon zalazun zal hewem vowurol.", "zazozon zalazun zal hewem bladozal vowurol."]],
     },
 
     // ---- reservations: `bl-` with no host, a plain `/b/` in a hosted list, lean `l` ----
