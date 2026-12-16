@@ -41415,5 +41415,276 @@
       "id": "lean-tests-trim-engine",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-16T00:31:34.662Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T00:31:34.651Z",
+      "id": "lean-tests-trim-language",
+      "kind": "taken-up"
+    },
+    "seq": 2351,
+    "subject": {
+      "id": "lean-tests-trim-language",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T00:31:35.167Z",
+    "by": "runner",
+    "command": {
+      "id": "lean-tests-trim-language",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 2352,
+    "subject": {
+      "id": "lean-tests-trim-language",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T00:31:35.183Z",
+    "by": "runner",
+    "command": {
+      "id": "lean-tests-trim-language",
+      "kind": "run-started"
+    },
+    "seq": 2353,
+    "subject": {
+      "id": "lean-tests-trim-language",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T01:38:55.934Z",
+    "by": "runner",
+    "command": {
+      "id": "lean-tests-trim-language",
+      "kind": "phase-started",
+      "session": "be6ad79f-80ed-4c94-8410-a4493c68ac4e"
+    },
+    "seq": 2354,
+    "subject": {
+      "id": "lean-tests-trim-language",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T01:38:57.759Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 31.21
+      },
+      "finished": "1",
+      "id": "lean-tests-trim-language",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 12
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 11
+        },
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 31.21
+      }
+    },
+    "seq": 2355,
+    "subject": {
+      "id": "lean-tests-trim-language",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T01:38:57.880Z",
+    "by": "runner",
+    "command": {
+      "id": "lean-tests-trim-language",
+      "kind": "finishing"
+    },
+    "seq": 2356,
+    "subject": {
+      "id": "lean-tests-trim-language",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T01:38:57.910Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T01:38:57.903Z",
+      "id": "lean-tests-trim-language",
+      "kind": "step-begun",
+      "main": "ccf28ed8d9479750660a36813c5c9013922cf864",
+      "step": "retro",
+      "tip": "bd196acf22ef181e42006dc1d113a8efd3fb8ab8"
+    },
+    "seq": 2357,
+    "subject": {
+      "id": "lean-tests-trim-language",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T01:43:19.009Z",
+    "by": "runner",
+    "command": {
+      "id": "lean-tests-trim-language",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 12
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 12
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 1.77
+      }
+    },
+    "seq": 2358,
+    "subject": {
+      "id": "lean-tests-trim-language",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T01:43:19.031Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T01:43:19.026Z",
+      "id": "lean-tests-trim-language",
+      "kind": "step-begun",
+      "main": "ccf28ed8d9479750660a36813c5c9013922cf864",
+      "step": "optimize",
+      "tip": "2f7ccd516d98b96e058cb3600d1c06276b225593"
+    },
+    "seq": 2359,
+    "subject": {
+      "id": "lean-tests-trim-language",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T01:46:35.578Z",
+    "by": "runner",
+    "command": {
+      "id": "lean-tests-trim-language",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 13
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 12
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 2360,
+    "subject": {
+      "id": "lean-tests-trim-language",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T01:46:35.599Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T01:46:35.595Z",
+      "id": "lean-tests-trim-language",
+      "kind": "step-begun",
+      "main": "ccf28ed8d9479750660a36813c5c9013922cf864",
+      "step": "rebase",
+      "tip": "c8d0a33df6ff45bf90cf8c0f0fcbcf9ba8a7d1ae"
+    },
+    "seq": 2361,
+    "subject": {
+      "id": "lean-tests-trim-language",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T01:46:35.703Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T01:46:35.699Z",
+      "id": "lean-tests-trim-language",
+      "kind": "step-begun",
+      "main": "ccf28ed8d9479750660a36813c5c9013922cf864",
+      "step": "merge",
+      "tip": "f7c5a880a0668e4bfc5a428a04dc70008608bf05"
+    },
+    "seq": 2362,
+    "subject": {
+      "id": "lean-tests-trim-language",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T01:46:35.905Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T01:46:35.900Z",
+      "id": "lean-tests-trim-language",
+      "kind": "step-begun",
+      "main": "91bb9b939114c87a9797a6a0adef263357f48131",
+      "step": "fold",
+      "tip": "f7c5a880a0668e4bfc5a428a04dc70008608bf05"
+    },
+    "seq": 2363,
+    "subject": {
+      "id": "lean-tests-trim-language",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T01:46:36.216Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T01:46:36.211Z",
+      "id": "lean-tests-trim-language",
+      "kind": "step-begun",
+      "main": "91bb9b939114c87a9797a6a0adef263357f48131",
+      "step": "cleanup",
+      "tip": "f7c5a880a0668e4bfc5a428a04dc70008608bf05"
+    },
+    "seq": 2364,
+    "subject": {
+      "id": "lean-tests-trim-language",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T01:46:36.439Z",
+    "by": "runner",
+    "command": {
+      "id": "lean-tests-trim-language",
+      "kind": "done"
+    },
+    "seq": 2365,
+    "subject": {
+      "id": "lean-tests-trim-language",
+      "kind": "story"
+    }
   }
 ]
