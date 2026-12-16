@@ -96,10 +96,10 @@ describe("verify's job runner", () => {
     }
   });
 
-  it("reads its cap from VERIFY_LINT_JOBS, and refuses one that is not a count", () => {
-    assert.equal(lintJobsAtOnce({}), 4);
-    assert.equal(lintJobsAtOnce({ VERIFY_LINT_JOBS: "2" }), 2);
-    assert.throws(() => lintJobsAtOnce({ VERIFY_LINT_JOBS: "0" }), /VERIFY_LINT_JOBS must be a whole number/);
+  it("runs one lint at a time in a wave, four otherwise, unless VERIFY_LINT_JOBS gives a count", () => {
+    assert.deepEqual([lintJobsAtOnce(false, {}), lintJobsAtOnce(true, {})], [4, 1]);
+    assert.equal(lintJobsAtOnce(true, { VERIFY_LINT_JOBS: "2" }), 2);
+    assert.throws(() => lintJobsAtOnce(false, { VERIFY_LINT_JOBS: "0" }), /VERIFY_LINT_JOBS must be a whole number/);
   });
 });
 

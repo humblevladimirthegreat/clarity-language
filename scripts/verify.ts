@@ -48,10 +48,13 @@ const LOCATIONS = 8;
 /** In a wave, a changed source with more direct importing tests than this leaves them to the phase's `npm test`. */
 const HUB_IMPORTERS = 10;
 /**
- * How many of a scoped check's lint jobs run at once, unless VERIFY_LINT_JOBS says otherwise: several leaves' checks run
- * side by side, up to the leaf cap, so each check keeps its own share of the machine small.
+ * How many of a scoped check's lint jobs run at once, unless VERIFY_LINT_JOBS says otherwise. Outside a wave a check
+ * runs alone in its phase (the owner's), and four at once peaked at 4.9 GB against 2.2 GB one at a time. In a wave up
+ * to the leaf cap of checks run side by side, and 8 of them fit in the 18.7 GB a full verify leaves of a 31.2 GB
+ * machine only one job at a time, as before.
  */
 const LINT_JOBS_AT_ONCE = 4;
+const LINT_JOBS_IN_A_WAVE = 1;
 /** Jobs that run alone, never beside another: the padding rewrites grammar pages the lints read, and the test job is the heaviest. */
 const RUN_ALONE = new Set(["pad spoiler blanks", "test"]);
 
@@ -143,11 +146,10 @@ export const cli = defineCli({
         "(HEAVY_MIN_FREE_MB), saying so; after HEAVY_MEMORY_WAIT_MS it gives up with exit 69 and runs no further step.\n" +
         "In a unit worktree with no baseline of its own, it then reads the orchestrator's (so it waits for a running\n" +
         "baseline first), and warns when that baseline is not from the unit's fork commit (scripts/lib/unit-baseline.ts).\n" +
-        "It runs build.mjs's lint jobs under the same labels, side by side as the build does but at most\n" +
-        `VERIFY_LINT_JOBS (default ${LINT_JOBS_AT_ONCE}) at once, after the spoiler-blank padding alone (\`tsc\` only when something other\n` +
-        "than Markdown or plain text changed), `lint ageben` on the changed grammar pages, and then alone one-shard\n" +
-        "`npm test` on the changed test\n" +
-        "files, each changed source's sibling test, the test files that import a changed source directly, the test files\n" +
+        "It runs build.mjs's lint jobs under the same labels (`tsc` only when something other than Markdown or plain text\n" +
+        "changed) and `lint ageben` on the changed grammar pages, side by side as the build does but at most\n" +
+        `VERIFY_LINT_JOBS at once (default ${LINT_JOBS_AT_ONCE}; ${LINT_JOBS_IN_A_WAVE} while unit worktrees of this run exist, below), after the\n` +
+        "spoiler-blank padding alone; then, alone, one-shard `npm test` on the changed test files, each changed source's sibling test, the test files that import a changed source directly, the test files\n" +
         "that list a changed file's folder (scripts/lib/folder-tests.ts), the browser-entries test on any `src/` code\n" +
         "change, and the tests recorded as reading a changed doc (scripts/lib/changed-scope.ts, scripts/lib/doc-reads.ts;\n" +
         "a test with no current record runs for any doc change, and `npm run test-doc-reads -- --write FILE…` records it).\n" +
@@ -259,10 +261,13 @@ function exec(cmd: string, args: readonly string[], env: Record<string, string> 
   });
 }
 
-/** How many lint jobs run at once: VERIFY_LINT_JOBS when it is a whole number above 0, else LINT_JOBS_AT_ONCE. */
-export function lintJobsAtOnce(env: NodeJS.ProcessEnv = process.env): number {
+/**
+ * How many lint jobs run at once: VERIFY_LINT_JOBS when it is a whole number above 0, else LINT_JOBS_IN_A_WAVE while
+ * `wave` (this run's unit worktrees exist) and LINT_JOBS_AT_ONCE otherwise.
+ */
+export function lintJobsAtOnce(wave: boolean, env: NodeJS.ProcessEnv = process.env): number {
   const given = env["VERIFY_LINT_JOBS"];
-  if (given === undefined || given === "") return LINT_JOBS_AT_ONCE;
+  if (given === undefined || given === "") return wave ? LINT_JOBS_IN_A_WAVE : LINT_JOBS_AT_ONCE;
   const n = Number(given);
   if (!Number.isInteger(n) || n < 1) throw new Error(`VERIFY_LINT_JOBS must be a whole number above 0, not ${JSON.stringify(given)}`);
   return n;
@@ -418,7 +423,7 @@ async function runChanged(since?: string, run: GitRun = gitRaw): Promise<Run & {
     writeFileSync(LAST_LOG, `$ verify --changed: ${pages}; gave up waiting for memory before the lints (HEAVY_MEMORY_WAIT_MS)\n`);
     process.exit(LOW_MEMORY);
   }
-  let text = lints.length || !tests.length ? await runJobs(lints) : "";
+  let text = lints.length || !tests.length ? await runJobs(lints, REPO_ROOT, lintJobsAtOnce(wave)) : "";
   if (tests.length && !(await waitForMemory("a scoped check's tests"))) {
     writeFileSync(LAST_LOG, `$ verify --changed: ${pages}; gave up waiting for memory before the tests (HEAVY_MEMORY_WAIT_MS)\n${text}`);
     process.exit(LOW_MEMORY);
@@ -437,7 +442,7 @@ async function runChanged(since?: string, run: GitRun = gitRaw): Promise<Run & {
  * every job before it and before any after it. Their output in the jobs' order whatever order they end in, each closed
  * by a status line in build.mjs's format, so keys match the baseline's.
  */
-export async function runJobs(jobs: readonly ScopedJob[], cwd = REPO_ROOT, atOnce = lintJobsAtOnce()): Promise<string> {
+export async function runJobs(jobs: readonly ScopedJob[], cwd: string, atOnce: number): Promise<string> {
   const log: string[][] = [];
   const runAt = async (i: number) => {
     const job = jobs[i]!;
@@ -547,7 +552,7 @@ async function rerunReaders(pick: Exclude<PickedRecord, { reason: string }>, hea
   try {
     tests = docTestsFor([])(readerPaths([...pick.changed, ...(cwd === REPO_ROOT ? local : [])])).filter((test) => existsSync(join(cwd, test)));
     jobs = [...LINT_JOBS.filter((job) => READER_JOBS.includes(job.label)), ...(tests.length ? [testJob(tests)] : [])];
-    text = await runJobs(jobs, cwd);
+    text = await runJobs(jobs, cwd, lintJobsAtOnce(waveActive(REPO_ROOT)));
   } finally {
     if (cwd !== REPO_ROOT) removeSnapshot(REPO_ROOT);
   }
