@@ -1,7 +1,7 @@
 /**
  * Scope for `npm run verify -- --changed`: the checkout's uncommitted paths (modified, added and
  * untracked, from `git status --porcelain`), plus with `--since REV` the paths committed since REV,
- * mapped to the jobs that check them. The repo-wide lints always run, one at a time, under
+ * mapped to the jobs that check them. The repo-wide lints always run, side by side, under
  * build.mjs's labels and commands so their keys compare against the phase baseline; `tsc` runs only
  * when something other than Markdown or plain text changed, and `tsc vitepress` and `tsc runner-ui`
  * only when a file under their project's folder changed. `lint ageben` runs on the changed grammar
