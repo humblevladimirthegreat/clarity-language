@@ -194,6 +194,29 @@ describe("token-report-parse: reading transcripts", () => {
     });
   });
 
+  it("starts a subagent at its Agent call in its parent, not at its copied first line", () => {
+    const at = (min: number) => `2026-01-01T10:${String(min).padStart(2, "0")}:00.000Z`;
+    const call = (id: string, min: number) => line({ type: "assistant", timestamp: at(min), message: { id: `m${id}`, content: [{ type: "tool_use", id, name: "Agent", input: {} }] } });
+    const result = (id: string, min: number, text: string, toolUseResult?: object) =>
+      line({ type: "user", timestamp: at(min), toolUseResult, message: { content: [{ type: "tool_result", tool_use_id: id, content: [{ type: "text", text }] }] } });
+    const files = {
+      // a1 is named by its finished result's text; a3 only by its meta's toolUseId (still running)
+      "s1.jsonl": [stamped("m0"), call("u1", 5), call("u3", 7), result("u1", 20, "done\nagentId: a1\n<usage>")].join("\n") + "\n",
+      "s1/subagents/agent-a1.jsonl": [stamped("c1"), call("u2", 9), result("u2", 9, "launched", { agentId: "a2" })].join("\n") + "\n",
+      // a2 was started by a1, whose async launch result names it
+      "s1/subagents/agent-a2.jsonl": `${stamped("c2")}\n`,
+      "s1/subagents/agent-a2.meta.json": line({ parentAgentId: "a1", spawnDepth: 2 }),
+      "s1/subagents/agent-a3.jsonl": `${stamped("c3")}\n`,
+      "s1/subagents/agent-a3.meta.json": line({ toolUseId: "u3" }),
+      // a4 has no call naming it: its first timestamp
+      "s1/subagents/agent-a4.jsonl": `${stamped("c4")}\n`,
+    };
+    withDir(files, (dir) => {
+      const subs = listTranscripts(dir, all).filter((t) => t.sub);
+      assert.deepEqual(Object.fromEntries(subs.map((t) => [t.id, t.start])), { a1: at(5), a2: at(9), a3: at(7), a4: at(0) });
+    });
+  });
+
   it("counts a message with no usage, or with renamed token fields, as unpriced rather than as 0", () => {
     const lines = [
       stamped("m1"),
