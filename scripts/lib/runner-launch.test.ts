@@ -109,6 +109,13 @@ describe("launchRunner", () => {
     assert.deepEqual(stub.calls[0]!.args, ["scripts/run-queue.ts", "--skip-retro"]);
   });
 
+  it("passes --transport session on a start when the settings set it", () => {
+    const stub = stubSpawn();
+    seedSettings(root, limitsOf({ stories: 2, transport: "session" }));
+    assert.equal(launchRunner(root, { resume: false, spawn: stub.spawn }).ok, true);
+    assert.deepEqual(stub.calls[0]!.args, ["scripts/run-queue.ts", "--transport", "session"]);
+  });
+
   it("adds the npm ci note to a start when node_modules is out of step with the lockfile", () => {
     const stub = stubSpawn();
     const drifts: string[] = [];

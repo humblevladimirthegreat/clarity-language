@@ -3,7 +3,7 @@
  * `scripts/run-queue.ts` reads them at its entry point.
  */
 import { CliRefusal, type CliIo, type CliSpec, defineCli, type Parsed } from "../../src/define-cli.mjs";
-import { STOP_WHENS, type Parallel, type StopWhen, isParallel, isStopWhen, parallelWord, parseAgentSetting, parseOwnerSetting } from "./run-queue-settings.ts";
+import { STOP_WHENS, type Parallel, type StopWhen, isParallel, isStopWhen, parallelWord, parseAgentSetting, parseOwnerSetting, TRANSPORTS, type Transport } from "./run-queue-settings.ts";
 import { validCeiling } from "./run-queue-state.ts";
 import { nextTimeOfDay } from "./runner-stops.ts";
 
@@ -16,6 +16,8 @@ export type QueueArgs = {
   ceiling?: number;
   stories?: number;
   skipRetro?: boolean;
+  /** `--transport`: how this run's agents are launched; absent clears a stored one on a fresh start. */
+  transport?: Transport;
   parallel?: Parallel;
   owner?: { model: string };
   checker?: { model: string; effort: string };
@@ -81,6 +83,16 @@ export const QUEUE_SPEC = {
       help:
         "skip each merge's retro and optimize: sets the file's `skipRetro`, which --resume and a reload keep and a\n" +
         "launch without --resume clears unless the flag is passed again",
+    },
+    transport: {
+      type: "string",
+      value: "KIND",
+      choices: TRANSPORTS,
+      help:
+        "how the runner starts its agents, for this run: `process` (the default) runs each as a `claude -p` process;\n" +
+        "`session` writes a launch request for each and waits for a driver session (`npm run launch-driver`) to start\n" +
+        "it as a subagent (queues.md#the-driver-session). Sets the file's run key `transport`, which --resume and a\n" +
+        "reload keep and a launch without --resume clears unless the flag is passed again",
     },
     "stop-at": {
       type: "string",
@@ -176,6 +188,7 @@ export function queueArgs({ flags, args, given }: Parsed<typeof QUEUE_SPEC>, arg
     else if (name === "no-fable-override") out.fableOverride = false;
   }
   if (flags["skip-retro"]) out.skipRetro = true;
+  if (flags.transport !== undefined) out.transport = flags.transport as Transport;
   if (flags.ceiling !== undefined) out.ceiling = Number(flags.ceiling);
   if (flags.stories !== undefined) out.stories = Number(flags.stories);
   if (flags.parallel !== undefined) out.parallel = parallelWord(flags.parallel) as Parallel;
