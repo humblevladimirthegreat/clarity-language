@@ -152,7 +152,7 @@ Notified is none until the first notice.
 - **Fix size:** medium, the cap in `conducting.md#running-with-subagents` (a leaf whose tests are scoped to its own files may not count against it the way a full `npm test` does), and the OPT-085 nudge that counts leaves
 - **Source:** `tips-from_lean-tests-trim-engine.md`, `tips-from_lean-tests-trim-language.md`
 - **Notified:** 2026-12-15, about 55 critical-path minutes
-- **Status:** queued: test-run-slots
+- **Status:** done
 
 ### scoped-verify-before-full-verify
 
