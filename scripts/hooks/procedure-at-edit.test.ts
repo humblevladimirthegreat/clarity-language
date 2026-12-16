@@ -12,7 +12,7 @@ import { replay, replayAsync } from "../lib/git-replay.ts";
 import { edit, SCENES } from "../lib/git-scenes/procedure-at-edit.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { answer, callOf, missingScriptNotes, runNames, stateFile, WARNINGS } from "./procedure-at-edit.mjs";
+import { answer, callOf, commandDir, missingScriptNotes, runNames, stateFile, WARNINGS } from "./procedure-at-edit.mjs";
 
 // test-git: real: one wiring test spawns the hook, which asks this checkout's git for its root and tracked meta pages.
 const hook = join(dirname(fileURLToPath(import.meta.url)), "procedure-at-edit.mjs");
@@ -55,6 +55,18 @@ describe("procedure-at-edit", () => {
     assert.deepEqual(result.script, { root, edits: ["docs/grammar/beginner/firm-soft.md"], runs: ["page-readers"] });
     assert.deepEqual(result.append?.edits, ["docs/grammar/a.md"]);
     assert.equal(result.reads, null);
+  });
+
+  it("takes a phase-owner subagent's calls in its run worktree from a leading cd or the path, not its session's folder", () => {
+    const { result, root } = replay(SCENES, "worktree");
+    const wt = join(root, ".claude", "worktrees", "r");
+    assert.deepEqual(result, {
+      sed: { root: wt, edits: ["docs/grammar/a.md"], runs: [] },
+      script: { root: wt, edits: [], runs: ["things-check"] },
+      edit: { root: wt, edits: ["src/things/a.ts"], runs: [] },
+    });
+    assert.equal(commandDir("cd '../x' && ls; cd y && ls", "/w/a"), "/w/x");
+    assert.equal(commandDir("ls && cd y && ls", "/w/a"), "/w/a", "only a leading cd");
   });
 
   it("delivers a tagged section, with its subsections, once per session, and one a Bash call's script matches", async () => {

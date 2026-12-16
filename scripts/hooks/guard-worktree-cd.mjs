@@ -5,8 +5,13 @@
  * session into the worktree. Wired in .claude/settings.json. A statement that
  * starts with `cd` (not inside parentheses) whose target resolves under the
  * worktrees folder is refused unless the hook input's `agent_type` is one of
- * WORKER_TYPES: a subagent's `cd` does not persist, and workers need
- * `cd <wt> && …`. Use `git -C <wt> …` or `( cd <wt> && … )` instead.
+ * WORKER_TYPES, or is `phase-owner` with an `agent_id` (an owner that runs
+ * as a subagent of the driver session, the run key `transport` `session`):
+ * a subagent's `cd` does not persist, and workers need `cd <wt> && …`. A
+ * `-p` owner (`phase-owner` with no `agent_id`) is a main session, so it is
+ * refused. Use `git -C <wt> …` or `( cd <wt> && … )` instead. A run
+ * worktree (`<project>/.claude/worktrees/<id>`) is never refused: an owner
+ * that runs as a subagent works in its own with `cd <run worktree> && …`.
  *
  * Exit 2 with a message on stderr blocks the call; exit 0 lets it run.
  * A crash blocks the call (`failClosed`).
@@ -43,8 +48,9 @@ export function bareWorktreeCd(command, cwd, root) {
   return null;
 }
 
-export function check(command, cwd, root, agentType) {
+export function check(command, cwd, root, agentType, agentId) {
   if (WORKER_TYPES.has(agentType ?? "")) return null;
+  if (agentType === "phase-owner" && typeof agentId === "string" && agentId) return null;
   return bareWorktreeCd(command, cwd, root);
 }
 
@@ -53,7 +59,7 @@ function main() {
   const command = input?.tool_input?.command;
   if (typeof command !== "string") process.exit(0);
   const root = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
-  const wt = check(command, input.cwd || root, root, input.agent_type);
+  const wt = check(command, input.cwd || root, root, input.agent_type, input.agent_id);
   if (wt === null) process.exit(0);
   logFire("guard-worktree-cd", "deny", input);
   process.stderr.write(

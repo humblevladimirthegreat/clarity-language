@@ -1,21 +1,25 @@
 #!/usr/bin/env node
 /**
  * PostToolUse hook on every tool: the context hook of a phase owner (docs/meta/procedures/queues.md, the context
- * hook). Wired in .claude/settings.json. The first time the session's context passes the context threshold, it tells
- * the owner to finish the cluster it is in and hand off; it fires once per session.
+ * hook). Wired in .claude/settings.json. The first time the owner's context passes the context threshold, it tells
+ * the owner to finish the cluster it is in and hand off; it fires once per owner.
  *
- * Its context notes act only in a phase owner's session, whose environment has `PHASE_OWNER_CONTEXT`, which `npm run conduct`
- * sets from the runner's `contextThreshold` setting (an empty or unreadable value means DEFAULT_THRESHOLD). A hook
- * input with an `agent_id` comes from a subagent (a leaf or a specialist), which count-calls.mjs tells instead. The context is
- * input plus cache read plus cache write of the session's latest call, read from the tail of its transcript as
- * count-calls.mjs reads a worker's. A marker file per session under tmp/cache/context-threshold/ keeps it to once.
+ * Its context notes act only in a phase owner's calls. A `-p` owner is a main session whose environment has
+ * `PHASE_OWNER_CONTEXT`, which `npm run conduct` sets from the runner's `contextThreshold` setting (an empty or
+ * unreadable value means DEFAULT_THRESHOLD). An owner that runs as a subagent of the driver session (the run key
+ * `transport` `session`) is a call whose `agent_type` is `phase-owner`, with an `agent_id`: its threshold is its
+ * launch request's `contextThreshold` (launch-of.mjs; null gives no notes). Any other call with an `agent_id` comes
+ * from a leaf or a specialist, which count-calls.mjs tells instead. The context is input plus cache read plus cache
+ * write of the owner's latest call, read from the tail of its transcript (a subagent's own) as count-calls.mjs reads a
+ * worker's. A marker file per owner under tmp/cache/context-threshold/ keeps it to once: named by the session id of a
+ * `-p` owner, and by the agent id of a subagent owner, since every owner of one driver session shares its session id.
  *
  * After each `git commit` the owner runs below the threshold, it also reports the context and what is left of the
  * threshold, since a commit ends a cluster and the owner sizes the next one against that (`outline --cluster`).
  *
- * At the CHAIN-th turn in a row in which a main session (a phase owner's or an interactive one; never a subagent's) made
- * one small lookup, it tells it once per session to issue independent lookups in one turn, and logs the fire as
- * `lookup-chain`; it never denies.
+ * At the CHAIN-th turn in a row in which a main session (a phase owner's or an interactive one) or a phase-owner
+ * subagent made one small lookup, it tells it once (per session, or per agent id for a subagent owner) to issue
+ * independent lookups in one turn, and logs the fire as `lookup-chain`; it never denies. No other subagent gets it.
  *
  * Any other input lets the call through silently: the hook never blocks. A crash prints its error and exits 2 (`failClosed`).
  */
@@ -24,9 +28,10 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { tmpPath } from "../../src/tmp-paths.ts";
-import { contextTokens, DEFAULT_THRESHOLD, isWrite, readTail, THRESHOLD_ENV } from "./count-calls.mjs";
+import { contextTokens, DEFAULT_THRESHOLD, isWrite, readTail, THRESHOLD_ENV, transcriptPath } from "./count-calls.mjs";
 import { logFire } from "./fire-log.mjs";
 import { failClosed } from "./fail-closed.mjs";
+import { isOwnerSubagent, launchOf, mainRoot } from "./launch-of.mjs";
 
 /**
  * The environment variable that marks a phase owner's session and holds its threshold in tokens, and the threshold
@@ -42,6 +47,27 @@ export function threshold(env) {
   return Number.isFinite(n) && n > 0 ? n : DEFAULT_THRESHOLD;
 }
 
+/**
+ * The phase owner that hook input `input` in the environment `env` comes from, or null when it is none: its
+ * threshold `limit`, the `key` its marker is named by, and its transcript `file`. A `-p` owner is a main session
+ * whose environment sets the threshold, keyed by its session id; a phase-owner subagent takes its request's
+ * `contextThreshold` (none when null) and is keyed by its agent id, since every owner of one driver session shares the
+ * session id. A `key` may be missing (a `-p` input with no `session_id`), which only the commit report allows.
+ */
+export function owner(input, env) {
+  if (isOwnerSubagent(input)) {
+    const limit = launchOf(input, mainRoot(input, env))?.contextThreshold;
+    const file = transcriptPath(input);
+    return typeof limit === "number" && limit > 0 && file ? { limit, key: input.agent_id, file } : null;
+  }
+  const limit = threshold(env);
+  if (limit === null || (typeof input?.agent_id === "string" && input.agent_id)) return null;
+  const file = input?.transcript_path;
+  if (typeof file !== "string" || !file) return null;
+  const session = input?.session_id;
+  return { limit, key: typeof session === "string" && session ? session : undefined, file };
+}
+
 /** The text the owner gets, naming its context and the threshold. */
 export function warning(context, limit) {
   return (
@@ -52,18 +78,15 @@ export function warning(context, limit) {
 }
 
 /**
- * The warning due for hook input `input` in the environment `env`, or null: null for a session that is no phase
- * owner's, a subagent's call, a context under the threshold or unknown, and a session already told (its marker in
- * `dir`). `context` reads the session's context from its transcript path; a warning writes the marker.
+ * The warning due for hook input `input` in the environment `env`, or null: null for a call that is no phase
+ * owner's (`owner`), a context under the threshold or unknown, and an owner already told (its marker in `dir`).
+ * `context` reads the owner's context from its transcript path; a warning writes the marker.
  */
 export function due(input, env, dir, context = (file) => contextTokens(readTail(file))) {
-  const limit = threshold(env);
-  if (limit === null) return null;
-  if (typeof input?.agent_id === "string" && input.agent_id) return null;
-  const session = input?.session_id;
-  const file = input?.transcript_path;
-  if (typeof session !== "string" || !session || typeof file !== "string" || !file) return null;
-  const marker = join(dir, session.replace(/[^A-Za-z0-9_-]/g, "_"));
+  const found = owner(input, env);
+  if (!found?.key) return null;
+  const { limit, key, file } = found;
+  const marker = join(dir, key.replace(/[^A-Za-z0-9_-]/g, "_"));
   if (existsSync(marker)) return null;
   const tokens = context(file);
   if (typeof tokens !== "number" || tokens < limit) return null;
@@ -92,11 +115,10 @@ export function commitReport(context, limit) {
  * `git commit` under the threshold (past it, the warning of `due` has been given).
  */
 export function commitDue(input, env, context = (file) => contextTokens(readTail(file))) {
-  const limit = threshold(env);
-  if (limit === null || !isCommit(input)) return null;
-  if (typeof input?.agent_id === "string" && input.agent_id) return null;
-  const file = input?.transcript_path;
-  if (typeof file !== "string" || !file) return null;
+  if (!isCommit(input)) return null;
+  const found = owner(input, env);
+  if (!found) return null;
+  const { limit, file } = found;
   const tokens = context(file);
   if (typeof tokens !== "number" || tokens >= limit) return null;
   return commitReport(tokens, limit);
@@ -158,14 +180,16 @@ export function lookupChain(tail, current) {
 
 /**
  * The lookup-chain nudge due for hook input `input`, or null: only in a main session (a phase owner's or an interactive
- * one), never a subagent's, at a chain of CHAIN turns or more, and once per session (its marker in `dir`).
+ * one) or a phase-owner subagent, never another subagent, at a chain of CHAIN turns or more, and once per session, or
+ * per agent id for a subagent owner (its marker in `dir`).
  */
 export function chainDue(input, dir, tail = readTail) {
-  if (typeof input?.agent_id === "string" && input.agent_id) return null;
-  const session = input?.session_id;
-  const file = input?.transcript_path;
-  if (typeof session !== "string" || !session || typeof file !== "string" || !file) return null;
-  const marker = join(dir, session.replace(/[^A-Za-z0-9_-]/g, "_"));
+  const subagent = isOwnerSubagent(input);
+  if (!subagent && typeof input?.agent_id === "string" && input.agent_id) return null;
+  const key = subagent ? input.agent_id : input?.session_id;
+  const file = subagent ? transcriptPath(input) : input?.transcript_path;
+  if (typeof key !== "string" || !key || typeof file !== "string" || !file) return null;
+  const marker = join(dir, key.replace(/[^A-Za-z0-9_-]/g, "_"));
   if (existsSync(marker) || lookupChain(tail(file), input) < CHAIN) return null;
   mkdirSync(dir, { recursive: true });
   writeFileSync(marker, `${new Date().toISOString()}\n`);

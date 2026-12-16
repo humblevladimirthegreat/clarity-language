@@ -1,0 +1,69 @@
+/**
+ * The launch request of a phase owner that runs as a subagent of the driver session (the run key `transport`
+ * `session`, docs/meta/procedures/queues.md#the-driver-session): what stands in for the `PHASE_OWNER_CONTEXT` and
+ * `FABLE_OVERRIDE` a `-p` owner has in its environment, since a subagent shares the driver's. Not a hook itself:
+ * context-threshold.mjs and fable-override.mjs read it.
+ *
+ * A hook input is a phase-owner subagent's when its `agent_type` is `phase-owner` and it has an `agent_id`. Its prompt,
+ * the first user message of its own transcript, names its request (``Your launch request is `<id>`.``); the hook reads
+ * only the transcript's head for it, then the request file under the main checkout's tmp/state/queues/launches/
+ * (scripts/lib/launch-requests.ts writes it). Plain `JSON.parse`, no schema, to keep the hooks fast.
+ */
+import { closeSync, openSync, readFileSync, readSync } from "node:fs";
+import { join } from "node:path";
+
+import { tmpRel } from "../../src/tmp-paths.ts";
+import { transcriptPath } from "./count-calls.mjs";
+
+/** How much of the transcript's start the lookup reads: the prompt is its first line. */
+export const HEAD_BYTES = 32 * 1024;
+/** The sentence of a launched agent's prompt that names its request, with the id as `REQUEST_ID` allows it. */
+export const REQUEST_SENTENCE = /Your launch request is `([a-z0-9][a-z0-9._-]*)`\./i;
+
+/** The first `HEAD_BYTES` of `file` as text, or null when it cannot be read (not written yet, or gone). */
+export function readHead(file) {
+  let fd;
+  try {
+    fd = openSync(file, "r");
+  } catch (error) {
+    if (error?.code === "ENOENT") return null;
+    throw error;
+  }
+  try {
+    const buf = Buffer.alloc(HEAD_BYTES);
+    const length = readSync(fd, buf, 0, HEAD_BYTES, 0);
+    return buf.subarray(0, length).toString("utf8");
+  } finally {
+    closeSync(fd);
+  }
+}
+
+/** The main checkout's root for hook input `input` in the environment `env`: the project folder, else the session's. */
+export function mainRoot(input, env) {
+  return env?.CLAUDE_PROJECT_DIR || input?.cwd || process.cwd();
+}
+
+/** Whether hook input `input` comes from a phase owner that runs as a subagent. */
+export function isOwnerSubagent(input) {
+  return input?.agent_type === "phase-owner" && typeof input?.agent_id === "string" && input.agent_id !== "";
+}
+
+/**
+ * The launch request of the phase-owner subagent of hook input `input`, from the main checkout `root`, or null: for
+ * any other caller (a `-p` owner, a leaf, a main session), a transcript that names no request, and a request file that
+ * is gone (its launch has ended).
+ */
+export function launchOf(input, root) {
+  if (!isOwnerSubagent(input) || typeof root !== "string" || !root) return null;
+  const file = transcriptPath(input);
+  const id = file ? REQUEST_SENTENCE.exec(readHead(file) ?? "")?.[1] : undefined;
+  if (!id) return null;
+  let text;
+  try {
+    text = readFileSync(join(root, tmpRel("state", "queues", "launches"), `${id}.request.json`), "utf8");
+  } catch (error) {
+    if (error?.code === "ENOENT") return null;
+    throw error;
+  }
+  return JSON.parse(text); // written whole by a rename, so a file that is no JSON is a bug, and throws
+}

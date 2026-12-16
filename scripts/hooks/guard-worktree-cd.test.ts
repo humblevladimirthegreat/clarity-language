@@ -34,6 +34,14 @@ describe("guard-worktree-cd", () => {
     assert.ok(!check(`git -C ${wt} status`, root, root));
   });
 
+  it("allows a phase-owner subagent into a unit worktree, and any session into a run worktree", () => {
+    assert.equal(check(`cd ${wt} && ls`, root, root, "phase-owner", "a1"), null);
+    const run = join(root, ".claude", "worktrees", "story-x");
+    assert.equal(check(`cd ${run} && git status`, root, root, "phase-owner", "a1"), null);
+    assert.equal(check(`cd ${run} && git status`, root, root, "phase-owner"), null);
+    assert.equal(check(`cd ${run}`, root, root), null);
+  });
+
   it("exits 2 naming the fix and logs one fire line when run as the hook", () => {
     const dir = mkdtempSync(join(tmpdir(), "fire-log-"));
     const log = join(dir, "fires.jsonl");

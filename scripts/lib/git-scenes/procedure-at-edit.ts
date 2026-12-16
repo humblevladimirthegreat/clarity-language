@@ -101,6 +101,22 @@ export const SCENES = defineScenes("procedure-at-edit", {
       };
     },
   },
+  /**
+   * `callOf` on the calls of a phase owner that runs as a subagent: its session's folder is the main checkout, and it
+   * works in the run worktree `.claude/worktrees/r` by a leading `cd` or an absolute path.
+   */
+  worktree: {
+    repo: { files: { ...REPO.files, ".gitignore": ".claude/worktrees/\n" } },
+    setup: ({ git }) => void git("worktree", "add", "-q", "--detach", ".claude/worktrees/r"),
+    run: ({ root, git }) => {
+      const wt = join(root, ".claude", "worktrees", "r");
+      return {
+        sed: callOf(bash(root, `cd ${wt} && sed -i s/x/y/ ${wt}/docs/grammar/a.md`), git),
+        script: callOf(bash(root, `cd ${wt} && npm run -s things-check`), git),
+        edit: callOf(edit(wt, "src/things/a.ts"), git),
+      };
+    },
+  },
   /** An Edit in a folder that is no checkout. */
   outside: { repo: null, run: ({ root, git }) => callOf(edit(root, "src/other.ts"), git) },
   /**
