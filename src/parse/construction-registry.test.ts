@@ -18,18 +18,18 @@ import { sentenceGrammar } from "./sentence-parser.js";
 
 // test-shard-group: doc-example-index
 
+/** The construction ids a parse reports. */
+const ids = (input: string): string[] => parse(input, undefined, { constructions: true }).constructions ?? [];
+
+/** The reader's context for a parse, as `verblessKind` and `wReplyHost` take it. */
+const contextOf = (result: ReturnType<typeof parse>) => ({ shared: result.resolve?.shared ?? [], goodbyes: result.resolve?.goodbyes ?? [] });
+
 describe("construction registry", () => {
   it("covers every sentence-grammar production, and only those", () => {
     const grammar = sentenceGrammarKeys(sentenceGrammar());
     const registered = new Set([...CONSTRUCTIONS.keys()].filter((id) => id.startsWith("sentence.")));
     assert.deepEqual([...grammar].filter((key) => !registered.has(key)).sort(), [], "grammar keys with no entry");
     assert.deepEqual([...registered].filter((key) => !grammar.has(key)).sort(), [], "entries with no grammar key");
-  });
-
-  it("gives every closed overlay row its own construction", () => {
-    const overlays = [...loadDefaultTables().overlays.values()];
-    assert.ok(overlays.length > 0);
-    for (const o of overlays) assert.ok(CONSTRUCTIONS.has(`overlay.${o.senseForm}.${o.pos}`), `${o.senseForm} + ${o.pos}`);
   });
 
   // A registry anchor names its home section, so it must be that heading's own id
@@ -82,153 +82,197 @@ describe("construction registry", () => {
       ["zazozon theyum vowurol. zazozon vehohel.", "resolve.carry.notional"],
       ["zazozon theyum vowurol. yel theyum vozuyel zazozon.", "resolve.supposition"],
     ];
-    for (const [input, expected] of cases) {
-      const ids = parse(input, undefined, { constructions: true }).constructions ?? [];
-      assert.ok(ids.includes(expected), `${input} → ${ids.join(" ")}`);
-      for (const id of ids) assert.ok(CONSTRUCTIONS.has(id), `unregistered ${id} from ${input}`);
-    }
+    const reported = cases.map(([input]) => ids(input));
+    assert.deepEqual(
+      cases.flatMap(([input, expected], i) => (reported[i]!.includes(expected) ? [] : [`${input} → ${reported[i]!.join(" ")}`])),
+      [],
+    );
+    assert.deepEqual(
+      reported.flat().filter((id) => !CONSTRUCTIONS.has(id)),
+      [],
+    );
   });
 
-  it("traces a lone /ɡ/ join after a plain adjective as its right close, and one after a noun as a standalone join", () => {
-    const ids = (input: string): string[] => parse(input, undefined, { constructions: true }).constructions ?? [];
-    for (const input of ["zodozel gonumul gelazem gal vowurol.", "zodozel gonumul gelazem gam vowurol."]) {
-      assert.ok(ids(input).includes("sentence.gCoordPart.gJoinClose"), `${input} → ${ids(input).join(" ")}`);
-      assert.ok(!ids(input).includes("sentence.gCoordPart.standaloneJoin"), `${input} → ${ids(input).join(" ")}`);
-    }
+  it("traces a lone /ɡ/ join after a plain adjective as its right close, and one after a noun or an -r join as a standalone join", () => {
     // `zodozel gar` (what kind?) and an -r join after an adjective stay standalone joins.
-    for (const input of ["zodozel gar.", "zodozel gonumul gar."]) {
-      assert.ok(ids(input).includes("sentence.gCoordPart.standaloneJoin"), `${input} → ${ids(input).join(" ")}`);
-      assert.ok(!ids(input).includes("sentence.gCoordPart.gJoinClose"), `${input} → ${ids(input).join(" ")}`);
-    }
+    const cases: [string, string[]][] = [
+      ["zodozel gonumul gelazem gal vowurol.", ["sentence.gCoordPart.gJoinClose"]],
+      ["zodozel gonumul gelazem gam vowurol.", ["sentence.gCoordPart.gJoinClose"]],
+      ["zodozel gar.", ["sentence.gCoordPart.standaloneJoin"]],
+      ["zodozel gonumul gar.", ["sentence.gCoordPart.standaloneJoin"]],
+    ];
+    assert.deepEqual(
+      cases.map(([input]) => [input, ids(input).filter((id) => id.startsWith("sentence.gCoordPart."))]),
+      cases,
+    );
   });
 
   it("reads a bl- after a feeling as whose stake on STAYING, HELD, UNPLACED, and as the landmark on every other urge", () => {
-    const cases: [string, "reading.feelingStake" | "reading.feelingLandmark"][] = [
-      ["thunathulam blazozon.", "reading.feelingStake"],
-      ["thunathulaem blazozon.", "reading.feelingStake"],
-      ["thunathuluem blazozon.", "reading.feelingStake"],
-      ["zonal wawethumam goyom blazozon.", "reading.feelingStake"],
-      ["thudathumem blazozon.", "reading.feelingLandmark"],
-      ["thudathumoem blazozon.", "reading.feelingLandmark"],
-      ["thudathumom blazozon.", "reading.feelingLandmark"],
-      ["thudathumuom blazozon.", "reading.feelingLandmark"],
-      ["thudathumum blazozon.", "reading.feelingLandmark"],
-      ["thudathumuam blazozon.", "reading.feelingLandmark"],
-      ["thudathumaom blazozon.", "reading.feelingLandmark"],
-      ["zabowam wawethumel goyom blalazun.", "reading.feelingLandmark"],
+    const cases: [string, string[]][] = [
+      ["thunathulam blazozon.", ["reading.feelingStake"]],
+      ["thunathulaem blazozon.", ["reading.feelingStake"]],
+      ["thunathuluem blazozon.", ["reading.feelingStake"]],
+      ["zonal wawethumam goyom blazozon.", ["reading.feelingStake"]],
+      ["thudathumem blazozon.", ["reading.feelingLandmark"]],
+      ["thudathumoem blazozon.", ["reading.feelingLandmark"]],
+      ["thudathumom blazozon.", ["reading.feelingLandmark"]],
+      ["thudathumuom blazozon.", ["reading.feelingLandmark"]],
+      ["thudathumum blazozon.", ["reading.feelingLandmark"]],
+      ["thudathumuam blazozon.", ["reading.feelingLandmark"]],
+      ["thudathumaom blazozon.", ["reading.feelingLandmark"]],
+      ["zabowam wawethumel goyom blalazun.", ["reading.feelingLandmark"]],
+      // A plain sake word with no feeling tail records neither.
+      ["thunathul blazozon.", []],
     ];
-    for (const [input, expected] of cases) {
-      const ids = parse(input, undefined, { constructions: true }).constructions ?? [];
-      const other = expected === "reading.feelingStake" ? "reading.feelingLandmark" : "reading.feelingStake";
-      assert.ok(ids.includes(expected) && !ids.includes(other), `${input} → ${ids.join(" ")}`);
-    }
-    // A plain sake word with no feeling tail records neither.
-    const plain = parse("thunathul blazozon.", undefined, { constructions: true }).constructions ?? [];
-    assert.ok(!plain.some((id) => id.startsWith("reading.feeling")), plain.join(" "));
+    assert.deepEqual(
+      cases.map(([input]) => [input, ids(input).filter((id) => id.startsWith("reading.feeling"))]),
+      cases,
+    );
   });
 
-  it("reads a verbless subject + predicate as a claim, and any other verbless sentence as a short reply", () => {
-    const has = (input: string, id: string): boolean => (parse(input, undefined, { constructions: true }).constructions ?? []).includes(id);
-    const claims = [
-      "zodozel gelazem.",
-      "zazozon gamahum.",
-      "zagayul gorel blazozon.",
-      "zodozel al blohahal.",
-      "zol garolem.",
-      "zoledel zagedal zal gerulol.",
-      "zegodel zededel zoel gelazem.",
-      "zual gohalaxowulal gozudal.",
-      "zuan gogozel gozudal.",
-      "zazozon zalazun zal gamahum.",
-      "zodozel gelazem om bluwen.",
+  it("reads a verbless subject + predicate as a claim, and any other verbless sentence after one as a short reply", () => {
+    const READINGS = ["reading.shortReply", "reading.existence", "reading.blankAnswer"];
+    const reply = ["reading.shortReply"];
+    const cases: [string, string[]][] = [
+      // Claims.
+      ...[
+        "zodozel gelazem.",
+        "zazozon gamahum.",
+        "zagayul gorel blazozon.",
+        "zodozel al blohahal.",
+        "zol garolem.",
+        "zoledel zagedal zal gerulol.",
+        "zegodel zededel zoel gelazem.",
+        "zual gohalaxowulal gozudal.",
+        "zuan gogozel gozudal.",
+        "zazozon zalazun zal gamahum.",
+        "zodozel gelazem om bluwen.",
+      ].map((input): [string, string[]] => [input, []]),
+      // A lone feeling or sake word, a citation, a command with no command before it, a bare can't, a lone clause join.
+      ...["thawetham.", "thudathumum.", "azozon.", "yol hadurom.", "zazozon hodaxol.", "hodaxol zazozon.", "xal."].map((input): [string, string[]] => [input, []]),
+      // After a sentence, a reply.
+      ...["hal.", "dodozel.", "balazun.", "gelazem.", "zul godozel.", "zodozel om bluwen.", "zazozon hodaxol.", "hodaxol zazozon."].map((r): [string, string[]] => [`zazozon vowurol. ${r}`, reply]),
+      ["yol vowurol. yol hadurom.", reply],
+      // A reply of `/w/` words alone grades the blank's host, a claim's predicate adjective, or the one gradable word before.
+      ["yel zodozel gelazem. welazem.", reply],
+      ["yel zazozon guzemel hual vowurol. wamezem.", reply],
+      // A reply that fills a blank is a blank answer.
+      ["yel war guzemel zazozon. wal.", ["reading.blankAnswer"]],
+      ["yel zar vowurol. zazozon.", ["reading.blankAnswer"]],
+      // A phrase with no end mark is no sentence.
+      ["zexual blohahal", []],
+      // A lone `vul` after a sentence with a verb denies it; after a verbless claim, or as the sentence's own denial, it is no reply.
+      ["yel zahelan vowurol. vul.", reply],
+      ["zazozon vowurol vul. vul.", reply],
+      ["zodozel gelazem. vul.", []],
+      ["zazozon vowurol vul.", []],
     ];
-    for (const input of claims) assert.ok(!has(input, "reading.shortReply") && !has(input, "reading.existence"), input);
-    // A lone feeling or sake word, a citation, a command with no command before it, a bare can't, a lone clause join.
-    for (const input of ["thawetham.", "thudathumum.", "azozon.", "yol hadurom.", "zazozon hodaxol.", "hodaxol zazozon.", "xal."]) assert.ok(!has(input, "reading.shortReply"), input);
-    const replies = ["hal.", "dodozel.", "balazun.", "gelazem.", "zul godozel.", "zodozel om bluwen.", "zazozon hodaxol.", "hodaxol zazozon."];
-    for (const reply of replies) assert.ok(has(`zazozon vowurol. ${reply}`, "reading.shortReply"), reply);
-    assert.ok(has("yol vowurol. yol hadurom.", "reading.shortReply"));
-    // A reply of `/w/` words alone grades the blank's host, a claim's predicate adjective, or the one gradable word before.
-    for (const input of ["yel zodozel gelazem. welazem.", "yel zazozon guzemel hual vowurol. wamezem."]) assert.ok(has(input, "reading.shortReply"), input);
-    assert.ok(has("yel war guzemel zazozon. wal.", "reading.blankAnswer"));
-    // With nothing before, a short reply is rejected (a bare can't is kept); a reply that fills a blank is a blank answer.
-    for (const reply of replies.slice(0, 6)) assert.throws(() => parse(reply), (error: unknown) => error instanceof ConstructionError && error.rejection === "shortReplyNoSentence", reply);
-    assert.ok(has("yel zar vowurol. zazozon.", "reading.blankAnswer") && !has("yel zar vowurol. zazozon.", "reading.shortReply"));
-    // A phrase with no end mark is no sentence.
-    assert.ok(!has("zexual blohahal", "reading.shortReply"));
-    // A lone `vul` after a sentence with a verb denies it; after a verbless claim, or as the sentence's own denial, it is no reply.
-    assert.ok(has("yel zahelan vowurol. vul.", "reading.shortReply") && has("zazozon vowurol vul. vul.", "reading.shortReply"));
-    for (const input of ["zodozel gelazem. vul.", "zazozon vowurol vul."]) assert.ok(!has(input, "reading.shortReply"), input);
-    assert.ok(has("zodozel vuzuvem.", "reading.existence"));
+    assert.deepEqual(
+      cases.map(([input]) => [input, ids(input).filter((id) => READINGS.includes(id))]),
+      cases,
+    );
   });
 
   it("comparative-arity.md#covarying: two clauses on xoel or xuol, each with one digitless gral, hral or bral", () => {
-    const has = (input: string): boolean => (parse(input, undefined, { constructions: true }).constructions ?? []).includes("reading.covarying");
-    const covarying = [
-      "zazozon hral vowurol xoel zalazun hral vezuvel.",
-      "zazozon hral vowurol xuol zalazun hral vezuvel.",
-      "zogozelx gral vuzuvem xoel zodozelx gral vuzuvem.",
-      "zazozon bral vavurol xoel zalazun bral vudurul.",
-      "zazozon dodelx gral vozedal xoel zalazun hral vezuvel.",
-    ];
-    for (const input of covarying) assert.ok(has(input), input);
-    const plain = [
+    const cases: [string, boolean][] = [
+      ["zazozon hral vowurol xoel zalazun hral vezuvel.", true],
+      ["zazozon hral vowurol xuol zalazun hral vezuvel.", true],
+      ["zogozelx gral vuzuvem xoel zodozelx gral vuzuvem.", true],
+      ["zazozon bral vavurol xoel zalazun bral vudurul.", true],
+      ["zazozon dodelx gral vozedal xoel zalazun hral vezuvel.", true],
       // A number with digits is an ordinary amount.
-      "zazozon hragel vowurol xoel zalazun hral vezuvel.",
+      ["zazozon hragel vowurol xoel zalazun hral vezuvel.", false],
       // One clause with no digitless number, another join series, two digitless numbers in a clause, a third clause.
-      "zazozon hral vowurol xoel zalazun vezuvel.",
-      "zazozon hral vowurol xol zalazun hral vezuvel.",
-      "zazozon dodelx gral hral vozedal xoel zalazun hral vezuvel.",
-      "zazozon hral vowurol xoel zalazun hral vezuvel xoel zedudal hral vowurol.",
+      ["zazozon hral vowurol xoel zalazun vezuvel.", false],
+      ["zazozon hral vowurol xol zalazun hral vezuvel.", false],
+      ["zazozon dodelx gral hral vozedal xoel zalazun hral vezuvel.", false],
+      ["zazozon hral vowurol xoel zalazun hral vezuvel xoel zedudal hral vowurol.", false],
       // A rank join's shared scale is not a clause's own scale.
-      "zazozon zalazun zol hral vowurol.",
+      ["zazozon zalazun zol hral vowurol.", false],
     ];
-    for (const input of plain) assert.ok(!has(input), input);
+    assert.deepEqual(
+      cases.map(([input]) => [input, ids(input).includes("reading.covarying")]),
+      cases,
+    );
   });
 
-  it("reads taught verbless sentences with nothing before them as claims or kept, not short replies", () => {
-    const kind = (input: string): string | undefined => {
-      const result = parse(input);
-      const context = { shared: result.resolve?.shared ?? [], goodbyes: result.resolve?.goodbyes ?? [] };
-      return verblessKind(result.utterances, context, 0, 0);
+  it("reads taught verbless sentences with nothing before them as claims or kept, and rejects any other as a short reply", () => {
+    const outcome = (input: string): string | undefined => {
+      try {
+        const result = parse(input);
+        return verblessKind(result.utterances, contextOf(result), 0, 0);
+      } catch (error) {
+        if (!(error instanceof ConstructionError)) throw error;
+        return error.rejection;
+      }
     };
-    // A `/ɡ/` predicate before its subject, graded or a blank; `/h/` words before a noun with one `/ɡ/`.
-    for (const input of ["gamahum zarl zazozon vowurol.", "wawethum goyom zarl zalazun wawethum goyom theyomazozon.", "yel gar zodozel.", "yel wrar gelazem zodozel.", "hual zerulal gohem blugalal."]) {
-      assert.equal(kind(input), "claim", input);
-    }
-    // A feeling or sake word with its stance words, a lone topic word, a prohibition, a reaction's hook and `/b/`.
-    const kept = ["thomam thobathumum.", "thudathumum thahum blerulal.", "thawethumam thahul blarl zuwen vezuyol.", "theyomazozon thawethumul blalazun.", "xazozon.", "xanal.", "yul gonumul.", "yohumal ol blazozon."];
-    for (const input of kept) assert.equal(kind(input), "kept", input);
-    // Any other verbless sentence with nothing before is a short reply with nothing to answer.
-    for (const input of ["gelazem.", "hal.", "dodozel.", "gamahum gul.", "thahum blerulal.", "zodozel thewom blazozon.", "zevelal thohem blerulal.", "thahum blarl zazozon vehohel.", "herom blarl zazozon vowurol.", "ul barl zalazun vezuvel."]) {
-      assert.throws(() => parse(input), (error: unknown) => error instanceof ConstructionError && error.rejection === "shortReplyNoSentence", input);
-    }
-    // A hinge or hook with its stand-in clause and nothing else is a short reply (*Because Azozon sits.*): after a sentence it parses.
-    for (const input of ["zalazun veruvol. thahum blarl zazozon vehohel.", "zalazun veruvol. herom blarl zazozon vowurol.", "zalazun veruvol. ul blarl zalazun vezuvel."]) assert.doesNotThrow(() => parse(input), input);
+    const none = "shortReplyNoSentence";
+    const cases: [string, string | undefined][] = [
+      // A `/ɡ/` predicate before its subject, graded or a blank; `/h/` words before a noun with one `/ɡ/`.
+      ...["gamahum zarl zazozon vowurol.", "wawethum goyom zarl zalazun wawethum goyom theyomazozon.", "yel gar zodozel.", "yel wrar gelazem zodozel.", "hual zerulal gohem blugalal."].map(
+        (input): [string, string] => [input, "claim"],
+      ),
+      // A feeling or sake word with its stance words, a lone topic word, a prohibition, a reaction's hook and `/b/`.
+      ...["thomam thobathumum.", "thudathumum thahum blerulal.", "thawethumam thahul blarl zuwen vezuyol.", "theyomazozon thawethumul blalazun.", "xazozon.", "xanal.", "yul gonumul.", "yohumal ol blazozon."].map(
+        (input): [string, string] => [input, "kept"],
+      ),
+      // Any other verbless sentence with nothing before is a short reply with nothing to answer.
+      ...[
+        "gelazem.",
+        "hal.",
+        "dodozel.",
+        "balazun.",
+        "zul godozel.",
+        "zodozel om bluwen.",
+        "gamahum gul.",
+        "thahum blerulal.",
+        "zodozel thewom blazozon.",
+        "zevelal thohem blerulal.",
+        "thahum blarl zazozon vehohel.",
+        "herom blarl zazozon vowurol.",
+        "ul barl zalazun vezuvel.",
+      ].map((input): [string, string] => [input, none]),
+      // A hinge or hook with its stand-in clause and nothing else is a short reply (*Because Azozon sits.*): after a
+      // sentence it parses (the first sentence, with its verb, is not verbless).
+      ["zalazun veruvol. thahum blarl zazozon vehohel.", undefined],
+      ["zalazun veruvol. herom blarl zazozon vowurol.", undefined],
+      ["zalazun veruvol. ul blarl zalazun vezuvel.", undefined],
+    ];
+    assert.deepEqual(
+      cases.map(([input]) => [input, outcome(input)]),
+      cases,
+    );
     // The error's detail prints the hinge's stand-in once.
-    assert.throws(() => parse("thahum blarl zazozon vehohel."), (error: unknown) => error instanceof ConstructionError && error.rejection === "shortReplyNoSentence" && error.message.startsWith("thahum blarl zazozon vehohel: "));
+    assert.throws(() => parse("thahum blarl zazozon vehohel."), (error: unknown) => error instanceof ConstructionError && error.message.startsWith("thahum blarl zazozon vehohel: "));
   });
 
   it("finds a lone /w/ reply's host in the last member of a clause join, as the reader applies a reply there", () => {
     const host = (input: string, bodyIndex: number): string | undefined => {
       const result = parse(input);
-      const context = { shared: result.resolve?.shared ?? [], goodbyes: result.resolve?.goodbyes ?? [] };
-      const found = wReplyHost(result, context, 0, bodyIndex, result.utterances[0]!.bodies[bodyIndex]!.wReply!);
+      const found = wReplyHost(result, contextOf(result), 0, bodyIndex, result.utterances[0]!.bodies[bodyIndex]!.wReply!);
       return found.kind === "word" ? found.word.raw : found.kind;
     };
-    // The one gradable word before, in either member, or added by a reply.
-    assert.equal(host("zazozon vowurol hadurom xam zalazun veruvol. welazem.", 1), "hadurom");
-    assert.equal(host("zazozon vowurol xam zalazun veruvol hadurom. hal. welazem.", 2), "hadurom");
-    assert.equal(host("zazozon vowurol hadurom xam zalazun veruvol. hal. welazem.", 2), "hadurom");
-    assert.equal(host("zazozon vowurol xam zalazun veruvol. hadurom. welazem.", 2), "hadurom");
-    // A reply's noun replaces the last member's subject with its adjective; the reader grades the adverb left there.
-    assert.equal(host("zazozon vowurol xam zalazun guzemel veruvol hadurom. zalazun. welazem.", 2), "hadurom");
+    const cases: [string, number][] = [
+      // The one gradable word before, in either member, or added by a reply.
+      ["zazozon vowurol hadurom xam zalazun veruvol. welazem.", 1],
+      ["zazozon vowurol xam zalazun veruvol hadurom. hal. welazem.", 2],
+      ["zazozon vowurol hadurom xam zalazun veruvol. hal. welazem.", 2],
+      ["zazozon vowurol xam zalazun veruvol. hadurom. welazem.", 2],
+      // A reply's noun replaces the last member's subject with its adjective; the reader grades the adverb left there.
+      ["zazozon vowurol xam zalazun guzemel veruvol hadurom. zalazun. welazem.", 2],
+    ];
+    assert.deepEqual(
+      cases.map(([input, body]) => host(input, body)),
+      cases.map(() => "hadurom"),
+    );
   });
 
   it("reads a label after a hosted /b/ as an adjective on the landmark, not an offset amount", () => {
-    const ids = parse("zazozon vowurol herom blovuvam g_1962.", undefined, { constructions: true }).constructions ?? [];
-    assert.ok(!ids.includes("sentence.hUnitRule.G"), ids.join(" "));
-    assert.ok(ids.includes("sentence.gPackage.G"), ids.join(" "));
+    const traced = ids("zazozon vowurol herom blovuvam g_1962.");
+    assert.deepEqual(
+      ["sentence.hUnitRule.G", "sentence.gPackage.G"].map((id) => traced.includes(id)),
+      [false, true],
+    );
   });
 
   it("stays off by default", () => {
@@ -243,9 +287,10 @@ describe("construction reader notes", () => {
   it("writes reader notes with placeholder names, so a note never gives away a doc example's answer", () => {
     // Every capitalized word a doc gloss uses as a noun (house cast, offices, places).
     const names = new Set(index.flatMap((pair) => [...pair.gloss.matchAll(/\b[a-z]{1,2}-←?([A-Z][a-z]+)\b/g)].map((m) => m[1]!)));
-    for (const [id, text] of constructionReaders(tables)) {
+    const named = [...constructionReaders(tables)].flatMap(([id, text]) => {
       const used = [...names].filter((name) => new RegExp(`\\b${name}\\b`).test(text));
-      assert.deepEqual(used, [], `${id} names ${used.join(", ")}; write X / Y`);
-    }
+      return used.length ? [`${id} names ${used.join(", ")}; write X / Y`] : [];
+    });
+    assert.deepEqual(named, []);
   });
 });

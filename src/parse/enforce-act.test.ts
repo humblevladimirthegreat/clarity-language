@@ -22,44 +22,37 @@ const row = (whenAct: ActCondition): ConstructionRow => ({ id: "testAct", shape:
 const holds = (whenAct: ActCondition, text: string) => readActRow(row(whenAct), leftOf(text));
 
 describe("whenAct", () => {
-  it("act: the act word is one the slot picks out (the directive acts)", () => {
+  it("holds as each field says over the turn's act words", () => {
     const directive: ActCondition = { act: { set: "parser.DIRECTIVE_ACTS" } };
-    assert.equal(holds(directive, "yol vowurol."), true);
-    assert.equal(holds(directive, "yal zazozon vowurol."), false);
-    // No act word: never a directive.
-    assert.equal(holds(directive, "zazozon vowurol."), false);
-    // Under two stacked act words the outer one is the act (`yol yel`, a request phrased as a question).
-    assert.equal(holds(directive, "yol yel vabuvul dubogal zawan."), true);
-    assert.equal(holds(directive, "yel yol vabuvul dubogal zawan."), false);
-  });
-
-  it("act by series: a slot's root reads the act word's join series", () => {
-    const citable: ActCondition = { act: { letters: ["y"] }, notAct: { roots: ["a", "e", "u"] } };
-    assert.equal(holds(citable, "yol vowurol."), true);
-    assert.equal(holds(citable, "yel zazozon vowurol."), false);
-    assert.equal(holds(citable, "zazozon vowurol."), false);
-  });
-
-  it("notAct: the act word is none the slot picks out, and a turn with none matches", () => {
     const notQuestion: ActCondition = { notAct: { roots: ["e"], endings: ["l", "m"] } };
-    assert.equal(holds(notQuestion, "yal zazozon vowurol."), true);
-    assert.equal(holds(notQuestion, "zazozon vowurol."), true);
-    assert.equal(holds(notQuestion, "yel zazozon vowurol."), false);
-  });
-
-  it("inner: the inner of two stacked act words, and none under one", () => {
     const rhetorical: ActCondition = { act: { roots: ["a"] }, inner: { roots: ["e"] } };
-    assert.equal(holds(rhetorical, "yal yel zazozon vowurol."), true);
-    assert.equal(holds(rhetorical, "yel yal zazozon vowurol."), false);
-    assert.equal(holds({ inner: {} }, "yal zazozon vowurol."), false);
-  });
-
-  it("agree: the same word twice, or the same series", () => {
-    assert.equal(holds({ agree: "word" }, "yul yul zazozon vowurol."), true);
-    assert.equal(holds({ agree: "word" }, "yul yum vabuvul dubogal."), false);
-    assert.equal(holds({ agree: "series" }, "yul yum vabuvul dubogal."), true);
-    assert.equal(holds({ agree: "series" }, "yol yul vabuvul dubogal."), false);
-    assert.equal(holds({ agree: "word" }, "yul vozuyul."), false);
+    const cases: [ActCondition, string, boolean][] = [
+      // act: the act word is one the slot picks out (the directive acts); no act word is never a directive.
+      [directive, "yol vowurol.", true],
+      [directive, "yal zazozon vowurol.", false],
+      [directive, "zazozon vowurol.", false],
+      // Under two stacked act words the outer one is the act (`yol yel`, a request phrased as a question).
+      [directive, "yol yel vabuvul dubogal zawan.", true],
+      [directive, "yel yol vabuvul dubogal zawan.", false],
+      // notAct: the act word is none the slot picks out, and a turn with none matches.
+      [notQuestion, "yal zazozon vowurol.", true],
+      [notQuestion, "zazozon vowurol.", true],
+      [notQuestion, "yel zazozon vowurol.", false],
+      // inner: the inner of two stacked act words, and none under one.
+      [rhetorical, "yal yel zazozon vowurol.", true],
+      [rhetorical, "yel yal zazozon vowurol.", false],
+      [{ inner: {} }, "yal zazozon vowurol.", false],
+      // agree: the same word twice, or the same series; one act word agrees with nothing.
+      [{ agree: "word" }, "yul yul zazozon vowurol.", true],
+      [{ agree: "word" }, "yul yum vabuvul dubogal.", false],
+      [{ agree: "series" }, "yul yum vabuvul dubogal.", true],
+      [{ agree: "series" }, "yol yul vabuvul dubogal.", false],
+      [{ agree: "word" }, "yul vozuyul.", false],
+    ];
+    assert.deepEqual(
+      cases.map(([condition, text]) => holds(condition, text)),
+      cases.map(([, , expected]) => expected),
+    );
   });
 
   it("refuses a slot the parser cannot read", () => {

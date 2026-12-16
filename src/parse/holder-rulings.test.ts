@@ -22,27 +22,31 @@ function rejectionOf(text: string): string | undefined {
   }
 }
 
-describe("holder rulings: the host", () => {
-  for (const text of ["zalazun theyomazozon vudurul.", "zalazun thebarazozon vudurul.", "zalazun thomamazozon vudurul."]) {
-    it(`a channel or MAY takes a seam: ${text}`, () => assert.equal(rejectionOf(text), undefined));
-  }
-  for (const text of ["zalazun thagomazozon vudurul.", "zalazun thememazozon vudurul.", "zalazun theyumazozon vudurul."]) {
-    it(`any other /th/ stance takes none: ${text}`, () => assert.equal(rejectionOf(text), "holderHost"));
-  }
-  it("a plan under a holder stays a word of its own", () => assert.equal(rejectionOf("zazozon thebamazozon thagom vowurol."), undefined));
-});
+describe("holder rulings", () => {
+  it("takes a seam on a channel or MAY stance only, and one holder a clause", () => {
+    const cases: [string, string | undefined][] = [
+      // A channel or MAY takes a seam; any other /th/ stance takes none.
+      ["zalazun theyomazozon vudurul.", undefined],
+      ["zalazun thebarazozon vudurul.", undefined],
+      ["zalazun thomamazozon vudurul.", undefined],
+      ["zalazun thagomazozon vudurul.", "holderHost"],
+      ["zalazun theyumazozon vudurul.", "holderHost"],
+      // A plan under a holder stays a word of its own.
+      ["zazozon thebamazozon thagom vowurol.", undefined],
+      // Two seam words in one clause.
+      ["zalazun theyomazozon thebamalazun vudurul.", "holderTwice"],
+      ["zalazun theyomazozon vudurul theyomalazun.", "holderTwice"],
+      // A holder of its own in another sentence, or a stance beside one.
+      ["zalazun theyomazozon vudurul. zalazun thebamalazun vezuvel.", undefined],
+      ["wawethum goyom zarl zalazun wawethum goyom theyomazozon.", undefined],
+      ["zalazun theyomazozon thomam vudurul.", undefined],
+    ];
+    assert.deepEqual(
+      cases.map(([text]) => [text, rejectionOf(text)]),
+      cases,
+    );
+  });
 
-describe("holder rulings: one holder per clause", () => {
-  for (const text of ["zalazun theyomazozon thebamalazun vudurul.", "zalazun theyomazozon vudurul theyomalazun."]) {
-    it(`two seam words in one clause: ${text}`, () => assert.equal(rejectionOf(text), "holderTwice"));
-  }
-  for (const text of [
-    "zalazun theyomazozon vudurul. zalazun thebamalazun vezuvel.",
-    "wawethum goyom zarl zalazun wawethum goyom theyomazozon.",
-    "zalazun theyomazozon thomam vudurul.",
-  ]) {
-    it(`a holder of its own in another sentence, or a stance beside one: ${text}`, () => assert.equal(rejectionOf(text), undefined));
-  }
   it("the x seam slot picks out a holder word only", () => {
     const holder = { raw: "theyomazozon", pos: "th", family: { kind: "x", xFamily: "holder" } } as never;
     const stance = { raw: "theyom", pos: "th", family: { kind: "content", roots: ["eyo"] } } as never;

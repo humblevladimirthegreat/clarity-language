@@ -45,40 +45,37 @@ function named(rows: ConstructionRow[], text: string): string | undefined {
 const TURN = ["Force", "Polar", "Vocative", "Interjection"];
 
 describe("enforce-failure: the failed-parse reader", () => {
-  it("reads at: the token the parse stopped on", () => {
-    const row = onFailure("wNoHost", { at: ["WBeforeOther"] });
-    assert.equal(named([row], "zodozel welazem vowurol."), "wNoHost: welazem");
-    assert.equal(named([row], "zazozon globulol."), undefined);
-  });
-
-  it("reads before: the tokens right before it, one of the types or, with not, none of them", () => {
-    const row = onFailure("turnMidSentence", { at: TURN, before: [{ tokens: TURN, not: true }] });
-    assert.equal(named([row], "zodozel yel vowurol."), "turnMidSentence: zodozel yel");
-    assert.equal(named([row], "yel yaol zazozon vowurol."), undefined);
-    const any = onFailure("slotlessHost", { at: ["HostedB", "HostedOdo"], before: [{}] });
-    assert.equal(named([any], "zazozon thevum blugorum grugel blahelan vowurol."), "slotlessHost: grugel blahelan");
-    assert.equal(named([any], "zodozel yel vowurol."), undefined);
-  });
-
-  it("reads a many place: the longest run of one token or more", () => {
-    const row = onFailure("checkBackBody", { before: [{ tokens: ["Force"] }, { tokens: ["Polar"], many: true }] });
-    assert.equal(named([row], "yel yaol zazozon vowurol."), "checkBackBody: yel yaol zazozon");
-    assert.equal(named([row], "zodozel yel vowurol."), undefined);
-  });
-
-  it("reads depth: the first brace fault, a stray close or a brace left open", () => {
-    const stray = onFailure("islandStrayClose", { depth: "below" });
-    const open = onFailure("islandUnclosed", { depth: "open" });
-    assert.equal(named([stray, open], "zazozon hogugem zodozel } vayebel."), "islandStrayClose: }");
-    assert.equal(named([stray, open], "zazozon { hogugem dodozel vayebel."), "islandUnclosed: .");
-    assert.equal(named([stray, open], "zodozel welazem vowurol."), undefined);
-  });
-
-  it("returns the first row that matches, in the caller's order", () => {
-    const w = onFailure("wNoHost", { at: ["WBeforeOther"] });
-    const turn = onFailure("turnMidSentence", { at: ["WBeforeOther"], before: [{}] });
-    assert.equal(named([w, turn], "zodozel welazem vowurol."), "wNoHost: welazem");
-    assert.equal(named([turn, w], "zodozel welazem vowurol."), "turnMidSentence: zodozel welazem");
+  it("names the first row whose pattern matches, in the caller's order, with the tokens it matched", () => {
+    const wAt = onFailure("wNoHost", { at: ["WBeforeOther"] });
+    const turnNot = onFailure("turnMidSentence", { at: TURN, before: [{ tokens: TURN, not: true }] });
+    const anyBefore = onFailure("slotlessHost", { at: ["HostedB", "HostedOdo"], before: [{}] });
+    const many = onFailure("checkBackBody", { before: [{ tokens: ["Force"] }, { tokens: ["Polar"], many: true }] });
+    const braces = [onFailure("islandStrayClose", { depth: "below" }), onFailure("islandUnclosed", { depth: "open" })];
+    const wTurn = onFailure("turnMidSentence", { at: ["WBeforeOther"], before: [{}] });
+    const cases: [ConstructionRow[], string, string | undefined][] = [
+      // at: the token the parse stopped on.
+      [[wAt], "zodozel welazem vowurol.", "wNoHost: welazem"],
+      [[wAt], "zazozon globulol.", undefined],
+      // before: the tokens right before it, one of the types or, with not, none of them.
+      [[turnNot], "zodozel yel vowurol.", "turnMidSentence: zodozel yel"],
+      [[turnNot], "yel yaol zazozon vowurol.", undefined],
+      [[anyBefore], "zazozon thevum blugorum grugel blahelan vowurol.", "slotlessHost: grugel blahelan"],
+      [[anyBefore], "zodozel yel vowurol.", undefined],
+      // A many place: the longest run of one token or more.
+      [[many], "yel yaol zazozon vowurol.", "checkBackBody: yel yaol zazozon"],
+      [[many], "zodozel yel vowurol.", undefined],
+      // depth: the first brace fault, a stray close or a brace left open.
+      [braces, "zazozon hogugem zodozel } vayebel.", "islandStrayClose: }"],
+      [braces, "zazozon { hogugem dodozel vayebel.", "islandUnclosed: ."],
+      [braces, "zodozel welazem vowurol.", undefined],
+      // The first row that matches, in the caller's order.
+      [[wAt, wTurn], "zodozel welazem vowurol.", "wNoHost: welazem"],
+      [[wTurn, wAt], "zodozel welazem vowurol.", "turnMidSentence: zodozel welazem"],
+    ];
+    assert.deepEqual(
+      cases.map(([rows, text]) => named(rows, text)),
+      cases.map(([, , expected]) => expected),
+    );
   });
 
   it("refuses a row with no pattern or an unknown token, naming the row, and one the grammar files do not hold", () => {

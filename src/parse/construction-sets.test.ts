@@ -30,20 +30,16 @@ describe("construction sets", () => {
     assert.deepEqual(listed.sort(), [...NAMES].sort());
   });
 
-  for (const name of NAMES)
-    it(`${name} lists ids of the row registry, under ${PREFIXES[name]}.`, () => {
-      assert.ok(lists[name].length > 0);
-      assert.deepEqual((lists[name] as readonly string[]).map((key) => `${PREFIXES[name]}.${key}`).filter((id) => !CONSTRUCTIONS.has(id)), []);
-    });
+  it("lists in each group ids of the row registry, under the group's prefix", () => {
+    const missing = NAMES.flatMap((name) => (lists[name] as readonly string[]).map((key) => `${PREFIXES[name]}.${key}`).filter((id) => !CONSTRUCTIONS.has(id)));
+    assert.deepEqual(missing, []);
+  });
 
   it("maps each series to a member of its group", () => {
-    for (const [series, key] of Object.entries(lists.POLAR_GROUP)) {
-      assert.ok((lists.JOIN_SERIES_CONSTRUCTIONS as readonly string[]).includes(series), series);
-      assert.ok((lists.POLAR_CONSTRUCTIONS as readonly string[]).includes(key), `${series}: ${key}`);
-    }
-    for (const [series, key] of Object.entries(lists.RESTRICTOR_GROUP)) {
-      assert.ok((lists.JOIN_SERIES_CONSTRUCTIONS as readonly string[]).includes(series), series);
-      assert.ok((lists.RESTRICTOR_CONSTRUCTIONS as readonly string[]).includes(key), `${series}: ${key}`);
-    }
+    const series = lists.JOIN_SERIES_CONSTRUCTIONS as readonly string[];
+    const strays = (group: Record<string, string>, members: readonly string[]) =>
+      Object.entries(group).filter(([from, key]) => !series.includes(from) || !members.includes(key));
+    assert.deepEqual(strays(lists.POLAR_GROUP, lists.POLAR_CONSTRUCTIONS), []);
+    assert.deepEqual(strays(lists.RESTRICTOR_GROUP, lists.RESTRICTOR_CONSTRUCTIONS), []);
   });
 });

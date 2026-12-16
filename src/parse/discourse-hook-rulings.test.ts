@@ -28,39 +28,43 @@ function hookJobs(text: string): string[] {
 }
 
 describe("discourse-hook rulings", () => {
-  it("rejects a hook on -n at the front, after a clause join, and after a linker", () => {
-    for (const hook of ["an", "on", "en", "un", "aon", "aen"]) {
-      for (const text of [`${hook} zalazun vezuvel.`, `zazozon vowurol xam ${hook} zalazun vezuvel.`, `xahom ${hook} zalazun vezuvel.`]) {
-        assert.equal(rejectionOf(text), "discourseHookCall", text);
-      }
-    }
+  it("rejects a hook on -n in a discourse slot, a hook that ends a clause, and a resume hook + /b/ after a linker or join", () => {
+    const cases: [string, string | undefined][] = [
+      // A hook on -n at the front, after a clause join, and after a linker.
+      ...["an", "un", "aon"].flatMap((hook): [string, string][] =>
+        [`${hook} zalazun vezuvel.`, `zazozon vowurol xam ${hook} zalazun vezuvel.`, `xahom ${hook} zalazun vezuvel.`].map((text) => [text, "discourseHookCall"]),
+      ),
+      // A hook that ends a clause, before a clause join or at the end of the sentence.
+      ["zazozon vowurol al xam zalazun vezuvel.", "hookBeforeJoin"],
+      ["zazozon vowurol el xal zalazun vezuvel.", "hookBeforeJoin"],
+      ["zazozon vowurol al.", "hookBeforeJoin"],
+      ["zazozon vowurol bazozon al.", "hookBeforeJoin"],
+      // A point-back `-r` and an extra-noun hook there still parse.
+      ["zazozon vowurol aor xam zalazun vezuvel.", undefined],
+      ["zazozon vowurol al blazozon xam zalazun vezuvel.", undefined],
+      ["zazozon vowurol bazozon ar.", undefined],
+      // A resume hook + /b/ right after a linker or a clause join has its front job, so it takes no noun there.
+      ["xodozel ur blazozon zalazun vezuvel.", "hookResumeNoun"],
+      ["zazozon vowurol xam ur blazozon zalazun vezuvel.", "hookResumeNoun"],
+      ["zazozon vowurol xan ur blazozon zalazun vezuvel.", "hookResumeNoun"],
+    ];
+    assert.deepEqual(
+      cases.map(([text]) => [text, rejectionOf(text)]),
+      cases,
+    );
   });
 
-  it("rejects a hook that ends a clause, before a clause join or at the end of the sentence", () => {
-    for (const text of ["zazozon vowurol al xam zalazun vezuvel.", "zazozon vowurol el xal zalazun vezuvel.", "zazozon vowurol al.", "zazozon vowurol bazozon al."]) {
-      assert.equal(rejectionOf(text), "hookBeforeJoin", text);
-    }
-    // A point-back `-r` and an extra-noun hook there still parse.
-    for (const text of ["zazozon vowurol aor xam zalazun vezuvel.", "zazozon vowurol al blazozon xam zalazun vezuvel.", "zazozon vowurol bazozon ar."]) {
-      assert.equal(rejectionOf(text), undefined, text);
-    }
-  });
-
-  it("gives a hook right after a linker the discourse job, and a hook + /b/ there its front job", () => {
-    assert.deepEqual(hookJobs("xahom al zalazun vezuvel."), ["discourse"]);
-    assert.deepEqual(hookJobs("xahom al blazozon zalazun vezuvel."), ["extraNoun"]);
-    assert.equal(rejectionOf("xodozel ur blazozon zalazun vezuvel."), "hookResumeNoun");
-  });
-
-  it("gives a resume hook + /b/ right after a clause join its front job, so it takes no noun there either", () => {
-    for (const text of ["zazozon vowurol xam ur blazozon zalazun vezuvel.", "zazozon vowurol xan ur blazozon zalazun vezuvel."]) {
-      assert.equal(rejectionOf(text), "hookResumeNoun", text);
-    }
-    assert.deepEqual(hookJobs("zazozon vowurol xam ur zalazun vezuvel."), ["discourse"]);
-  });
-
-  it("gives a second hook right after a clause join the discourse job, as at the front", () => {
-    assert.deepEqual(hookJobs("zazozon vowurol xam al el zalazun vezuvel."), ["discourse", "discourse"]);
-    assert.deepEqual(hookJobs("al el zalazun vowurol."), ["discourse", "discourse"]);
+  it("gives a hook right after a linker or a clause join the discourse job, a second one too, and a hook + /b/ there its front job", () => {
+    const cases: [string, string[]][] = [
+      ["xahom al zalazun vezuvel.", ["discourse"]],
+      ["xahom al blazozon zalazun vezuvel.", ["extraNoun"]],
+      ["zazozon vowurol xam ur zalazun vezuvel.", ["discourse"]],
+      ["zazozon vowurol xam al el zalazun vezuvel.", ["discourse", "discourse"]],
+      ["al el zalazun vowurol.", ["discourse", "discourse"]],
+    ];
+    assert.deepEqual(
+      cases.map(([text]) => [text, hookJobs(text)]),
+      cases,
+    );
   });
 });

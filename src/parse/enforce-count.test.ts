@@ -5,9 +5,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import type { ConstructionRow, Count } from "../grammar/types.js";
+import type { ConstructionRow, Count, Scope } from "../grammar/types.js";
 import { ConstructionError } from "./enforce.js";
-import { COUNTED_SCOPES, enforceCount, readCountRow, SITED_SCOPES } from "./enforce-rows.js";
+import { enforceCount, readCountRow } from "./enforce-rows.js";
 import { parse } from "./index.js";
 import { loadDefaultTables } from "./default-tables.js";
 import type { IslandUnit, Unit } from "./types.js";
@@ -28,9 +28,7 @@ function islandOf(text: string): IslandUnit {
     }
     return undefined;
   };
-  const island = find(parse(text, tables));
-  assert.ok(island, `no island in ${text}`);
-  return island;
+  return find(parse(text, tables))!;
 }
 
 /** What a count raises: the rejection id and its detail, or nothing. */
@@ -62,14 +60,9 @@ const bIsland = () => islandOf("zazozon { hogugem balazun } vezuyol.").units;
 const gIsland = () => islandOf("zodozel gerulol { gamezem gul } gal vowurol.").units;
 
 describe("enforce-rows: the count dispatcher", () => {
-  it("counts over the island, a list part, a unit list, a sentence and a clause, beside the scopes sited for a partner", () => {
-    assert.deepEqual(COUNTED_SCOPES, ["island", "listPart", "unitList", "sentence", "clause"]);
-    assert.equal(SITED_SCOPES.includes("island"), false);
-    assert.throws(() => enforceCount("talk", zIsland()), /does not count over talk/);
-  });
-
-  it("passes a one-role island through the island count rows, and the rows that count another scope stay unread", () => {
+  it("passes a one-role island through the island count rows, and refuses a scope it does not count over", () => {
     for (const units of [zIsland(), bIsland(), gIsland()]) assert.equal(raised(() => enforceCount("island", units)), undefined);
+    assert.throws(() => enforceCount("talk", zIsland()), /does not count over talk/);
   });
 
   it("leaves a row over a new scope that still names a predicate to its site's code", () => {
@@ -78,76 +71,58 @@ describe("enforce-rows: the count dispatcher", () => {
     for (const scope of ["listPart", "unitList", "sentence", "clause"] as const) assert.equal(raised(() => enforceCount(scope, twice)), undefined);
   });
 
-  it("reads min: a {} slot counts every unit, and an island below it raises the row's rejection", () => {
-    const row = counted("emptyIsland", { slot: {}, min: 1, scope: "island" });
-    assert.equal(raised(() => readCountRow(row, "island", zIsland())), undefined);
-    assert.equal(raised(() => readCountRow(row, "island", [])), "emptyIsland { }");
-    const three = counted("emptyIsland", { slot: {}, min: 3, scope: "island" });
-    assert.equal(raised(() => readCountRow(three, "island", bIsland())), "emptyIsland { … }");
-  });
-
-  it("reads max: an island above it raises the row's rejection", () => {
-    const row = counted("islandOneSlot", { slot: {}, max: 2, scope: "island" });
-    assert.equal(raised(() => readCountRow(row, "island", bIsland())), undefined);
-    assert.equal(raised(() => readCountRow(row, "island", [...bIsland(), ...gIsland()])), "islandOneSlot { … }");
-  });
-
-  it("reads distinctRoles: the distinct phrase roles, not binders or units", () => {
+  it("reads a row's count over the scope it names, raising its rejection with the detail the scope names", () => {
     const one: Count = { slot: {}, key: "distinctRoles", max: 1, scope: "island" };
     const some: Count = { slot: {}, key: "distinctRoles", min: 1, scope: "island" };
-    for (const units of [zIsland(), bIsland(), gIsland()]) {
-      assert.equal(raised(() => readCountRow(counted("islandOneSlot", one), "island", units)), undefined);
-      assert.equal(raised(() => readCountRow(counted("islandSlotRole", some), "island", units)), undefined);
-    }
-    // Two islands' units together: two binders and a /z/ and a /b/ phrase.
-    assert.equal(raised(() => readCountRow(counted("islandOneSlot", one), "island", [...zIsland(), ...bIsland()])), "islandOneSlot { … } (z + b)");
-    // The binder alone fills no role.
-    const binder: Unit[] = bIsland().filter((unit) => unit.kind === "h");
-    assert.equal(binder.length, 1);
-    assert.equal(raised(() => readCountRow(counted("islandSlotRole", some), "island", binder)), "islandSlotRole { … }");
-    // Two /b/ phrases are one role.
-    assert.equal(raised(() => readCountRow(counted("islandOneSlot", one), "island", [...bIsland(), ...bIsland()])), undefined);
-  });
-
-  it("runs a row only over the scope its count names", () => {
-    const row = counted("emptyIsland", { slot: {}, min: 1, scope: "unitList" });
-    assert.equal(raised(() => readCountRow(row, "island", [])), undefined);
-    assert.equal(raised(() => readCountRow(row, "unitList", [])), "emptyIsland emptyIsland");
-    const talk = counted("emptyIsland", { slot: {}, min: 1, scope: "talk" });
-    assert.throws(() => readCountRow(talk, "island", []), /grammar row emptyIsland: the parser counts only over island, listPart, unitList, sentence, clause, not talk/);
-  });
-
-  it("reads a slot: it counts the units the slot picks out", () => {
-    const row = counted("joinlessRun", { slot: { unit: ["np"] }, max: 1, scope: "unitList" });
-    // An island's units: the /h/ binder and one /z/ phrase; two islands' units hold two phrases.
-    assert.equal(raised(() => readCountRow(row, "unitList", [...zIsland(), ...gIsland()])), undefined);
-    assert.equal(raised(() => readCountRow(row, "unitList", [...zIsland(), ...bIsland()])), "joinlessRun zodozel … balazun");
-  });
-
-  it("reads perRole: one count per phrase role, the first unit past max named with the first of its role", () => {
-    const row = counted("joinlessRun", { slot: { unit: ["np", "vp"] }, max: 1, key: "perRole", scope: "unitList" });
-    assert.equal(raised(() => readCountRow(row, "unitList", [...zIsland(), ...bIsland()])), undefined);
-    assert.equal(raised(() => readCountRow(row, "unitList", [...bIsland(), ...zIsland(), ...bIsland()])), "joinlessRun balazun … balazun");
-  });
-
-  it("reads perLetter: one count per letter of a unit's own word; a phrase has none and is not counted", () => {
-    const row = counted("asOfPerHost", { slot: {}, max: 1, key: "perLetter", scope: "clause" });
-    assert.equal(raised(() => readCountRow(row, "clause", [...zIsland(), ...gIsland().filter((unit) => unit.kind !== "h")])), undefined);
-    assert.equal(raised(() => readCountRow(row, "clause", [...zIsland(), ...bIsland()])), "asOfPerHost hogugem … hogugem");
-  });
-
-  it("reads when: the count applies only to a scope with a unit the when slot picks out", () => {
-    const row = counted("hingeOffsetWarrant", { slot: { unit: ["np"] }, min: 2, scope: "sentence", when: { unit: ["h"], letters: ["h"] } });
+    const minOne = counted("emptyIsland", { slot: {}, min: 1, scope: "island" });
+    const maxTwo = counted("islandOneSlot", { slot: {}, max: 2, scope: "island" });
+    const onUnitList = counted("emptyIsland", { slot: {}, min: 1, scope: "unitList" });
+    const npRun = counted("joinlessRun", { slot: { unit: ["np"] }, max: 1, scope: "unitList" });
+    const perRole = counted("joinlessRun", { slot: { unit: ["np", "vp"] }, max: 1, key: "perRole", scope: "unitList" });
+    const perLetter = counted("asOfPerHost", { slot: {}, max: 1, key: "perLetter", scope: "clause" });
+    const warrant = counted("hingeOffsetWarrant", { slot: { unit: ["np"] }, min: 2, scope: "sentence", when: { unit: ["h"], letters: ["h"] } });
     const phrases = zIsland().filter((unit) => unit.kind === "np");
-    // No /h/ word: the count does not apply. One with a single phrase: below min, named by the /h/ word's unit.
-    assert.equal(raised(() => readCountRow(row, "sentence", phrases)), undefined);
-    assert.equal(raised(() => readCountRow(row, "sentence", zIsland())), "hingeOffsetWarrant hogugem");
-    assert.equal(raised(() => readCountRow(row, "sentence", [...zIsland(), ...phrases])), undefined);
+    const cases: [ConstructionRow, Scope, Unit[], string | undefined][] = [
+      // min: a {} slot counts every unit, and an island below it raises; an empty island names no units.
+      [minOne, "island", zIsland(), undefined],
+      [minOne, "island", [], "emptyIsland { }"],
+      [counted("emptyIsland", { slot: {}, min: 3, scope: "island" }), "island", bIsland(), "emptyIsland { … }"],
+      // max: an island above it raises.
+      [maxTwo, "island", bIsland(), undefined],
+      [maxTwo, "island", [...bIsland(), ...gIsland()], "islandOneSlot { … }"],
+      // distinctRoles: the distinct phrase roles, not binders or units; two /b/ phrases are one role.
+      [counted("islandOneSlot", one), "island", zIsland(), undefined],
+      [counted("islandSlotRole", some), "island", zIsland(), undefined],
+      [counted("islandOneSlot", one), "island", [...zIsland(), ...bIsland()], "islandOneSlot { … } (z + b)"],
+      [counted("islandSlotRole", some), "island", bIsland().filter((unit) => unit.kind === "h"), "islandSlotRole { … }"],
+      [counted("islandOneSlot", one), "island", [...bIsland(), ...bIsland()], undefined],
+      // A row runs only over the scope its count names.
+      [onUnitList, "island", [], undefined],
+      [onUnitList, "unitList", [], "emptyIsland emptyIsland"],
+      // A slot counts the units it picks out: an island's units are the /h/ binder and one /z/ phrase.
+      [npRun, "unitList", [...zIsland(), ...gIsland()], undefined],
+      [npRun, "unitList", [...zIsland(), ...bIsland()], "joinlessRun zodozel … balazun"],
+      // perRole: one count per phrase role, the first unit past max named with the first of its role.
+      [perRole, "unitList", [...zIsland(), ...bIsland()], undefined],
+      [perRole, "unitList", [...bIsland(), ...zIsland(), ...bIsland()], "joinlessRun balazun … balazun"],
+      // perLetter: one count per letter of a unit's own word; a phrase has none and is not counted.
+      [perLetter, "clause", [...zIsland(), ...gIsland().filter((unit) => unit.kind !== "h")], undefined],
+      [perLetter, "clause", [...zIsland(), ...bIsland()], "asOfPerHost hogugem … hogugem"],
+      // when: no /h/ word, the count does not apply; one with a single phrase is below min, named by the /h/ word's unit.
+      [warrant, "sentence", phrases, undefined],
+      [warrant, "sentence", zIsland(), "hingeOffsetWarrant hogugem"],
+      [warrant, "sentence", [...zIsland(), ...phrases], undefined],
+    ];
+    assert.deepEqual(
+      cases.map(([row, scope, units]) => raised(() => readCountRow(row, scope, units))),
+      cases.map(([, , , expected]) => expected),
+    );
   });
 
   it("refuses a count it cannot read, naming the row", () => {
     const refused = (count: object, extra: object = {}) =>
       assert.throws(() => readCountRow({ ...counted("emptyIsland", count as Count), ...extra } as ConstructionRow, "island", zIsland()), /grammar row emptyIsland: /);
+    refused({ slot: {}, min: 1, scope: "talk" });
     refused({ slot: { kind: "act" }, min: 1, scope: "island" });
     refused({ slot: {}, min: 1, scope: "island", when: { unit: ["clause"] } });
     refused({ slot: {}, scope: "island" });

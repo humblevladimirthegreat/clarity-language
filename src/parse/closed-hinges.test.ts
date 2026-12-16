@@ -11,22 +11,21 @@ import { loadDefaultTables } from "./default-tables.js";
 const tables = loadDefaultTables();
 
 describe("closed hinges", () => {
-  const cases: [string, string][] = [
-    ["zazozon vowurol herol blarl zalazun vezuvel.", "z-Azozon | v-walk | [h-while.only | bl-that-clause] | z-Alazun | v-sleep"],
-    ["zazozon vowurol thohel blarl zalazun vezuvel.", "z-Azozon | v-walk | [th-iff.enough | bl-that-clause] | z-Alazun | v-sleep"],
-    ["zazozon vowurol thebel blarl zalazun vezuvel.", "z-Azozon | v-walk | [th-iff.needed | bl-that-clause] | z-Alazun | v-sleep"],
-    ["zazozon vowurol thoval blarl zalazun vezuvel.", "z-Azozon | v-walk | [th-so-that.only | bl-that-clause] | z-Alazun | v-sleep"],
-    ["zerulal gohel blugalal.", "z-rain | [g-iff.enough | bl-cloud]"],
-    ["zerulal gebel blugalal.", "z-rain | [g-iff.needed | bl-cloud]"],
-  ];
-  for (const [text, gloss] of cases) {
-    it(`reads ${text}`, () => {
-      assert.doesNotThrow(() => parse(text, tables));
-      assert.equal(morphGlossLine(text, tables), gloss);
-    });
-  }
-
-  it("keeps thahul as because with fault", () => {
-    assert.equal(morphGlossLine("zazozon vowurol thahul blarl zalazun vezuvel.", tables), "z-Azozon | v-walk | [th-because.fault | bl-that-clause] | z-Alazun | v-sleep");
+  it("parses each closed hinge and glosses its closed reading, and keeps thahul as because with fault", () => {
+    const cases: [string, string][] = [
+      ["zazozon vowurol herol blarl zalazun vezuvel.", "z-Azozon | v-walk | [h-while.only | bl-that-clause] | z-Alazun | v-sleep"],
+      ["zazozon vowurol thohel blarl zalazun vezuvel.", "z-Azozon | v-walk | [th-iff.enough | bl-that-clause] | z-Alazun | v-sleep"],
+      ["zazozon vowurol thebel blarl zalazun vezuvel.", "z-Azozon | v-walk | [th-iff.needed | bl-that-clause] | z-Alazun | v-sleep"],
+      ["zazozon vowurol thoval blarl zalazun vezuvel.", "z-Azozon | v-walk | [th-so-that.only | bl-that-clause] | z-Alazun | v-sleep"],
+      ["zerulal gohel blugalal.", "z-rain | [g-iff.enough | bl-cloud]"],
+      ["zerulal gebel blugalal.", "z-rain | [g-iff.needed | bl-cloud]"],
+      ["zazozon vowurol thahul blarl zalazun vezuvel.", "z-Azozon | v-walk | [th-because.fault | bl-that-clause] | z-Alazun | v-sleep"],
+    ];
+    // `parse` throws on a rejected sentence, which the gloss alone would gloss word by word.
+    for (const [text] of cases) parse(text, tables);
+    assert.deepEqual(
+      cases.map(([text]) => morphGlossLine(text, tables)),
+      cases.map(([, gloss]) => gloss),
+    );
   });
 });

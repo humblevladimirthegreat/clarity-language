@@ -447,17 +447,27 @@ const ROWS: Row[] = [
   { invalid: "zalazun theyomwar vudurul.", rejection: "holderSeamW", valid: "zalazun theyomeyel vudurul." },
 ];
 
+/** What a parse does: it parses, or throws a rejection (by id), or throws another error (the sentence grammar's). */
+function outcome(text: string): string {
+  try {
+    parse(text, tables);
+    return "parses";
+  } catch (error) {
+    return error instanceof ConstructionError ? error.rejection : "not a ConstructionError";
+  }
+}
+
+/** Rows a test: one test over the whole table would run for seconds, past a test's time budget. */
+const CHUNK = 75;
+
 describe("invalid forms", () => {
-  for (const row of ROWS) {
-    it(`rejects ${row.invalid}`, () => {
-      assert.throws(
-        () => parse(row.invalid, tables),
-        (error: unknown) =>
-          row.rejection === undefined
-            ? !(error instanceof ConstructionError)
-            : error instanceof ConstructionError && error.rejection === row.rejection,
+  for (let from = 0; from < ROWS.length; from += CHUNK) {
+    const rows = ROWS.slice(from, from + CHUNK);
+    it(`rejects each invalid form by its rule, and parses its valid neighbor (rows ${from + 1}-${from + rows.length})`, () => {
+      assert.deepEqual(
+        rows.map((row) => [row.invalid, outcome(row.invalid), row.valid, outcome(row.valid)]),
+        rows.map((row) => [row.invalid, row.rejection ?? "not a ConstructionError", row.valid, "parses"]),
       );
-      assert.doesNotThrow(() => parse(row.valid, tables), row.valid);
     });
   }
 });
