@@ -32,4 +32,16 @@ describe("realizer: binder frames", () => {
     ];
     for (const text of texts) assert.deepEqual(realized(text), [text], text);
   });
+
+  it("leaves a gap when no word writes the noun: a new member's, and an everything join's landmark, on a root outside the lexicon", () => {
+    assert.deepEqual(
+      ["zanalohahan danel om blegayaxeyel vayebel hwovom blalazun.", "zual gegayaxeyel dageram om blegayaxeyel bur vayebel hwovul."].map(realized),
+      [
+        ["slot:newMember: frame slot:newMember"],
+        [
+          "[z-everything | g-group-x-person] | [d-credit | [used-by | [bl-group-x-person | b-something-else]]] | v-see | h-role-event-FORBID-rule: no Ageben form glosses as bl-group-x-person",
+        ],
+      ],
+    );
+  });
 });

@@ -29,6 +29,11 @@ describe("match", () => {
     assert.equal(match(claim("z-Azozon | v-walk"), claim("z-Azozon | v-pay")), undefined);
   });
 
+  it("a role the target lacks is looked for only in its scope islands, never in another detail", () => {
+    const [query, target] = ["zazozon dodozel balazun vayebel.", "zazozon dodozel aol blalazun vayebel."].map((text) => readText(text, tables)[0]!.claim);
+    assert.equal(match(query!, target!), undefined);
+  });
+
   it("a blank binds to the target's term in that role", () => {
     const binding = match(claim("y-question | z-wh | b-Alazun | v-pay"), claim("z-Azozon | b-Alazun | v-pay"));
     assert.deepEqual(
@@ -52,6 +57,11 @@ describe("match", () => {
       ["hinge"],
     );
     assert.equal(path.readings[1], inner);
+  });
+
+  it("a number range's nested span details are walked, and hold no reading", () => {
+    const readings = readText("zazozon dodozelx grawal uel grazal vayebel.", tables);
+    assert.deepEqual([...readingTree(readings)], [[readings[0], undefined]]);
   });
 });
 

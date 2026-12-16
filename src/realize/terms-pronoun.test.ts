@@ -65,6 +65,8 @@ describe("realizer: the pronoun term entry", () => {
       "zazozon vowurol. zahelan dwozem vayebel.",
       "dugedel vayebel. zwuzur veruvol.",
       "dugedel vayebel. zwuzur veruvol. zwuzer vehohel.",
+      // A role pointer whose antecedent is a resume, followed back to the noun it resumes.
+      "zazozon dodozel vayebel xan zazozor dodozel vowurol xan zazozor dwuder voboham.",
     ]) {
       const context: Extract<ReturnType<typeof realize>, { ageben: string }>[] = [];
       for (const view of project(readTurn(text, tables), tables)) {

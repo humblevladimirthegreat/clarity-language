@@ -246,6 +246,20 @@ describe("translate: holders and say words (R2-1, R2-4)", () => {
     // Beside a frame that shapes the wrap, a further say word has no row yet.
     assert.deepEqual(program("thomam zazozon vowurol hwuval hwuvul.").left.map((l) => l.key), ["wordFamily:say"]);
   });
+
+  it("R4a-12 (D1): a say word over a hinge leaves a condition with a frame, a hinge word it does not use, and a carried holder", () => {
+    const leftOf = (...texts: string[]) => program(...texts).left.map((l) => `${l.reading} ${l.reason} ${(l.unused ?? [l.key ?? l.construction]).join(",")}`);
+    const cases: [string[], string[]][] = [
+      [["zazozon dodozel vayebel hwoval thebem blarl zalazun vowurol."], []],
+      // A new member in the condition (`zul gazozon`) has no row there.
+      [["zazozon dodozel vayebel hwoval thebem blarl zul gazozon dalazun vowurol."], ["t:0.0 noRow overlay:clause_hinge:th"]],
+      // `thezem` before the hinge is left unused.
+      [["zazozon dodozel vayebel hwovol thezem thohem blarl zazozor dodozel vowurol."], ['t:0.0 unused frame overlay:clause_hinge:th "thezem"']],
+      // A channel and its holder carried over from the turn before.
+      [["zazozon thebamalazun vowurol.", "zazozon dodozel vayebel hwovol thezem thohem blarl zazozor dodozel vowurol."], ["t:0.1 noRow frameCombination"]],
+    ];
+    assert.deepEqual(cases.map(([texts]) => leftOf(...texts)), cases.map(([, want]) => want));
+  });
 });
 
 describe("translate: ranges (ranges.md#ranges, open-ranges.md#rays)", () => {

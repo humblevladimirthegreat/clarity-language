@@ -41,4 +41,8 @@ describe("realizer: a loan verb, a hosting predicate in a noun's package, thing 
       assert.deepEqual(realized(text), [text], text);
     }
   });
+
+  it("leaves a gap for a payload as the predicate, which is not one plain adjective", () => {
+    assert.deepEqual(realized("zazozon g<loans>."), ["claim: a predicate that is not one plain adjective"]);
+  });
 });

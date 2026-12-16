@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 
 import { readText } from "./read.js";
 import type { Term } from "./types.js";
-import { compareValues, measureValue, numberValue, samePayload, STOCK_UNIT_ROOTS, termValue, type NumberValue } from "./value.js";
+import { compareValues, measureValue, numberValue, sameNumberWord, samePayload, STOCK_UNIT_ROOTS, termNumber, termValue, type NumberValue } from "./value.js";
 import { sectionLines } from "../grammar/stamp.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { grammarFile } from "../repo-paths.js";
@@ -87,5 +87,13 @@ describe("samePayload", () => {
     const literal = (payload: string): Term => ({ kind: "literal", word: { raw: payload, family: { kind: "foreign", payload }, reading: "foreign" } as never, payload });
     assert.ok(samePayload(literal("Ana"), literal("Ana")));
     assert.ok(!samePayload(literal("Ana"), literal("ana")));
+  });
+});
+
+describe("sameNumberWord", () => {
+  it("equal values match; a word with a value never matches one without; two digitless words compare by stem", () => {
+    const word = (number: string) => termNumber(readText(`zogozel ${number}.`, tables)[0]!.claim.predicate[0]!)!;
+    const pairs = [["g+5", "grazal"], ["grawal", "grazal"], ["grawal", "grawal"]] as const;
+    assert.deepEqual(pairs.map(([a, b]) => sameNumberWord(word(a), word(b))), [true, false, true]);
   });
 });
