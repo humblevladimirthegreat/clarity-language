@@ -30,6 +30,7 @@ export type RejectionId =
   | "directiveMay"
   | "directiveMirative"
   | "discourseHookCall"
+  | "discourseZeroAmount"
   | "emotionTail"
   | "emptyIsland"
   | "feelingNounNoVerb"
@@ -179,8 +180,8 @@ export const REJECTION_IDS = [
   "asOfResumeUnbound", "barCount", "barKind", "blListItem", "blNoHost", "channelOffsetSign", "channelRankOffset",
   "checkBackBody", "choiceJoinOpens", "citationFragmentOnePhrase", "citationInClause", "citationTurn",
   "clauseSingleItem", "closedSpanBracket", "degreeNumber", "degreePlaceShape", "dependentStanceOnly",
-  "directiveChannel", "directiveMay", "directiveMirative", "discourseHookCall", "emotionTail", "emptyIsland",
-  "feelingNounNoVerb", "genericPlural", "genitiveHost", "glNoNoun", "handDepth", "handDepthChannel",
+  "directiveChannel", "directiveMay", "directiveMirative", "discourseHookCall", "discourseZeroAmount", "emotionTail",
+  "emptyIsland", "feelingNounNoVerb", "genericPlural", "genitiveHost", "glNoNoun", "handDepth", "handDepthChannel",
   "hingeOffsetWarrant", "hingeStack", "holderHost", "holderSeamSpeaker", "holderSeamW", "holderTwice", "hookBeforeJoin",
   "hookDiscourseStack", "hookPlainLandmark", "hookPrefixSlot", "hookResumeNoun", "hookSameRole", "hookSameRoleStack",
   "hookStandIn", "hookedJoinClause", "hookedJoinLandmark", "hookedJoinPointBack", "hookedJoinPointBackLandmark",
