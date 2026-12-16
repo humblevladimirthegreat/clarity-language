@@ -161,9 +161,9 @@ A **leaf** goes to a subagent so that its files stay out of the owner's context;
 |-------|----------------|--------|
 | **Autonomous** | the phase owner | the cluster's commit, the handoff's **Decisions settled** with its reason, and the grammar page or `design-decisions.md` entry |
 | **Review later** | the phase owner; the user looks it over afterwards | its own commit and a line of the agent decisions ledger ([settling a decision](#settling-a-decision)) |
-| **Blocking** | the user; in a run, the phase owner when its recommendation is high confidence ([accepted at high confidence](#high-confidence-blocking)) | when the owner accepts it, as review later, marked *flagged*; otherwise outside a run, the write-up under Open decisions in the epic, after which the epic's Status keyword is `REFINING`; in a run, under **Open decisions** in the phase report, which the runner records as the story's park in the [store](backlog.md#story-state-files), committing nothing on `main` ([settling a parked story](#open-decisions)) |
+| **Blocking** | the user; the phase owner when its recommendation is high confidence ([accepted at high confidence](#high-confidence-blocking)) | when the owner accepts it, as review later, marked *flagged*; otherwise outside a run, the write-up under Open decisions in the epic, after which the epic's Status keyword is `REFINING`; in a run, under **Open decisions** in the phase report, which the runner records as the story's park in the [store](backlog.md#story-state-files), committing nothing on `main` ([settling a parked story](#open-decisions)) |
 
-The handoff holds the first two classes; the epic holds only blocking ones. The class comes from what the decision touches, not from the confidence. The confidence decides only whether a blocking decision in a run parks the story ([accepted at high confidence](#high-confidence-blocking)), and an autonomous one is still settled when confidence is low. A story from an [audited epic](#audited-runs) moves most blocking and review-later decisions to the phase owner.
+The handoff holds the first two classes; the epic holds only blocking ones. The class comes from what the decision touches, not from the confidence. The confidence decides only whether a blocking decision waits for the user ([accepted at high confidence](#high-confidence-blocking)), and an autonomous one is still settled when confidence is low. A story from an [audited epic](#audited-runs) moves most blocking and review-later decisions to the phase owner.
 
 #### What each class holds
 
@@ -200,14 +200,12 @@ The last two stay autonomous at any confidence. A point inside such a write-up t
 #### Accepted at high confidence
 <a id="high-confidence-blocking"></a>
 
-In a run, a blocking decision whose recommendation is **(high)** ([open decisions](#open-decisions)) does not park the story. The phase owner accepts the recommendation and goes on, and the user looks it over afterwards:
+A blocking decision whose recommendation is **(high)** ([open decisions](#open-decisions)) does not wait for the user, in a run or in a session. The phase owner accepts the recommendation and goes on, and the user looks it over afterwards:
 
-- It lands as a review-later decision does ([settling a decision](#settling-a-decision)): its own commit, *`<id>`: decide <topic> (agent, high)*, and a line of the agent decisions ledger with the class `blocking`, marked *flagged* so `review` lists it first. The handoff names it under **Decisions settled** as accepted, and the phase report names its ledger line under **Incidents**.
-- A **Spending** decision parks at any confidence.
-- A decision with a medium or low recommendation, or none, parks the story as before. When a phase has both, the owner accepts the high ones first and parks on the rest.
-- The confidence is the definition's: the grammar pages or a stated design goal point to one option, and the others cost the learner something clear. A recommendation the owner raised to high only to avoid a park is a medium one.
-
-In a session the user is there, and asks at once ([in a session](#in-session)).
+- It lands as a review-later decision does ([settling a decision](#settling-a-decision)): its own commit, *`<id>`: decide <topic> (agent, high)*, and a line of the agent decisions ledger with the class `blocking`, marked *flagged* so `review` lists it first. The handoff names it under **Decisions settled** as accepted, and the phase report names its ledger line under **Incidents**; in a session, the owner tells the user each one it accepted.
+- A **Spending** decision waits for the user at any confidence.
+- A decision with a medium or low recommendation, or none, waits for the user as before: in a run it parks the story, and in a session it is asked at once ([in a session](#in-session)). When a phase has both, the owner accepts the high ones first and waits on the rest.
+- The confidence is the definition's: the grammar pages or a stated design goal point to one option, and the others cost the learner something clear. A recommendation the owner raised to high only to avoid asking is a medium one.
 
 #### Breaking ties
 
@@ -220,7 +218,7 @@ Two rules break ties:
 <a id="settling-a-decision"></a>
 <!-- when: task=settle-decision, land-story -->
 
-The phase owner settles autonomous and review-later decisions itself, and in a run a blocking one with a high-confidence recommendation ([accepted at high confidence](#high-confidence-blocking)), so that one context keeps a phase's decisions consistent with each other, and the handoff carries them to the next phase.
+The phase owner settles autonomous and review-later decisions itself, and a blocking one with a high-confidence recommendation ([accepted at high confidence](#high-confidence-blocking)), so that one context keeps a phase's decisions consistent with each other, and the handoff carries them to the next phase.
 
 - **High or medium confidence.** It takes the recommendation, unless something it knows from other clusters argues against it.
 - **Low confidence.** It first starts a `researcher` whose prompt names the question, the options, and what would raise the confidence. Research uses the grammar pages, `design-decisions.md`, and batched probes with `parse.mjs`, `find.mjs` and `reading.mjs`, never the web. The report gives the evidence and the new confidence.
@@ -413,7 +411,7 @@ A phase starts from the story, the handoff, and the commits after it (`git log`)
 
 The session the user talks to owns a phase the same way: the same work map, file closure, handoff and parking. It has no agent file loaded, so it reads `.claude/agents/phase-owner.md` from *Rules that hold throughout* through *The handoff* first (`sed -n '/^## Rules that hold/,/^## Phase report/p' .claude/agents/phase-owner.md`). Then:
 
-- **Decisions.** The user is there, so a blocking decision is asked at once, with its write-up ([open decisions](#open-decisions)), and the work it would waste waits for the answer.
+- **Decisions.** The user is there, so a blocking decision the owner may not accept ([accepted at high confidence](#high-confidence-blocking)) is asked at once, with its write-up ([open decisions](#open-decisions)), and the work it would waste waits for the answer.
 - **The context threshold.** No `PHASE_OWNER_CONTEXT` is set, so no hook warns; hand off at a cluster boundary when the context passes the run's default threshold (`DEFAULT_THRESHOLD` in `scripts/hooks/count-calls.mjs`), or when the user asks.
 - **The rebase.** The session rebases onto `main` before the phase's full `verify` ([rebasing onto main](#rebasing-onto-main)).
 - **The report.** There is no report file: the session tells the user what the phase settled, which decisions wait on them, and how the next phase starts ([the handoff](#consolidate), step 6).
