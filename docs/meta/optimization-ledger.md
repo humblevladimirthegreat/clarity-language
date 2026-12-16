@@ -3469,3 +3469,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /(reading|find)\.mjs( probe| log)? --help/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-103 Leave line ranges in a parked handoff's Clusters left
+
+- **Tier:** unattended
+- **Applied:** 2026-12-16, `275ea74d9`, `tips-from_rulings-numbers-special-values.md` #1
+- **Cause:** in `rulings-numbers-special-values` the P1 preflight parked with a handoff whose `Clusters left` named files but no line ranges, so the resumed owner read the same files again whole or in wide spans, about 140k of carry before its first edit where about 50k was needed, about 90k weighted tokens avoidable (medium confidence)
+- **Change:** `docs/meta/procedures/conducting.md` (`#consolidate`: the `Clusters left` row asks a parking preflight for each file's line ranges as `<path>:LINE-LINE`; `#resuming`: a phase that resumes a park reads those ranges, not the whole file or a wide span)
+- **Expected:** about 90k weighted tokens per run whose preflight parks
+- **Watch:** parked preflight handoffs: whether `Clusters left` gives line ranges, and whether the resumed owner reads only those ranges rather than whole files or wide spans the preflight already read
+- **Harm:** a resumed owner that misses an edit outside the ranges named, so a later cluster or the gate finds it, or a parking preflight that spends more context gathering ranges than the resumed owner saves
+- **Probe:** `phase-owner: report /^PARKED/`
+- **Status:** trial
+- **Runs:**
