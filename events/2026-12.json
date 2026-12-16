@@ -42044,5 +42044,171 @@
       "id": "hygiene-dedupe-engine",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-16T03:21:23.542Z",
+    "by": "runner",
+    "command": {
+      "kind": "settings-merge-counted"
+    },
+    "seq": 2385,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T03:29:24.857Z",
+    "by": "session",
+    "command": {
+      "id": "hygiene-slow-tests",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 13
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 13
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 4.800936399999999
+      }
+    },
+    "seq": 2386,
+    "subject": {
+      "id": "hygiene-slow-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T03:29:24.914Z",
+    "by": "session",
+    "command": {
+      "id": "hygiene-slow-tests",
+      "kind": "finishing"
+    },
+    "seq": 2387,
+    "subject": {
+      "id": "hygiene-slow-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T03:29:24.946Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-16T03:29:24.932Z",
+      "id": "hygiene-slow-tests",
+      "kind": "step-begun",
+      "main": "d4795029d1b633dc5243729997b82c4c581ad0be",
+      "step": "rebase",
+      "tip": "01231296278b2b6cd3f3809ea204bde224ece752"
+    },
+    "seq": 2388,
+    "subject": {
+      "id": "hygiene-slow-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T03:29:24.972Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-16T03:29:24.962Z",
+      "id": "hygiene-slow-tests",
+      "kind": "session-landing-begun",
+      "main": "d4795029d1b633dc5243729997b82c4c581ad0be",
+      "step": "merged",
+      "tip": "01231296278b2b6cd3f3809ea204bde224ece752"
+    },
+    "seq": 2389,
+    "subject": {
+      "id": "hygiene-slow-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T03:29:25.006Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-16T03:29:24.994Z",
+      "id": "hygiene-slow-tests",
+      "kind": "step-begun",
+      "main": "d4795029d1b633dc5243729997b82c4c581ad0be",
+      "step": "rebase",
+      "tip": "01231296278b2b6cd3f3809ea204bde224ece752"
+    },
+    "seq": 2390,
+    "subject": {
+      "id": "hygiene-slow-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T03:29:25.124Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-16T03:29:25.116Z",
+      "id": "hygiene-slow-tests",
+      "kind": "step-begun",
+      "main": "d4795029d1b633dc5243729997b82c4c581ad0be",
+      "step": "merge",
+      "tip": "ca53f248dd6fa5655cf7015dd36e83be44eb0d4c"
+    },
+    "seq": 2391,
+    "subject": {
+      "id": "hygiene-slow-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T03:29:25.348Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-16T03:29:25.334Z",
+      "id": "hygiene-slow-tests",
+      "kind": "step-begun",
+      "main": "3acbd92f31971f7ec749a671e246baec1336faca",
+      "step": "fold",
+      "tip": "ca53f248dd6fa5655cf7015dd36e83be44eb0d4c"
+    },
+    "seq": 2392,
+    "subject": {
+      "id": "hygiene-slow-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T03:29:25.762Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-16T03:29:25.753Z",
+      "id": "hygiene-slow-tests",
+      "kind": "step-begun",
+      "main": "3acbd92f31971f7ec749a671e246baec1336faca",
+      "step": "cleanup",
+      "tip": "ca53f248dd6fa5655cf7015dd36e83be44eb0d4c"
+    },
+    "seq": 2393,
+    "subject": {
+      "id": "hygiene-slow-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T03:29:26.076Z",
+    "by": "session",
+    "command": {
+      "id": "hygiene-slow-tests",
+      "kind": "done"
+    },
+    "seq": 2394,
+    "subject": {
+      "id": "hygiene-slow-tests",
+      "kind": "story"
+    }
   }
 ]
