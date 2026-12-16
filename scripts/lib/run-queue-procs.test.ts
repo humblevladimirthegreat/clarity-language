@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 
 import { replay, replayAsync } from "./git-replay.ts";
 import { SCENES, T0 } from "./git-scenes/run-queue-procs.ts";
-import { childEnv, subagentSpans } from "./run-queue-procs.ts";
+import { mockGit } from "./git-mock.ts";
+import { launchNote, type LaunchRequest } from "./launch-requests.ts";
+import { agentLogPath, childEnv, resultPath, runAgent, subagentSpans, type AgentLaunch, type AgentSys } from "./run-queue-procs.ts";
 
 describe("run-queue procs: git's readers", () => {
   it("reads status entries, changed files and a remote tip: a leading-space code, a path with a space, an untracked file, a rename's new path", () => {
@@ -128,5 +130,58 @@ describe("run-queue procs: agent lines", () => {
     const { early, stale } = await launches();
     assert.deepEqual(early.result, { ok: true });
     assert.equal(stale.result, null, "an earlier run's file is not read");
+  });
+});
+
+describe("run-queue procs: a launch through the driver session", () => {
+  it("writes a request with every field and its line marked session, waits, and returns the driver's agent and the result", async () => {
+    const cwd = mkdtempSync(join(tmpdir(), "rqp-session-"));
+    // A run worktree's `.git` file, which names the checkout's kind; no git reads it here.
+    writeFileSync(join(cwd, ".git"), "gitdir: /nowhere\n");
+    const launch: AgentLaunch = { role: "retro", id: `rqp-session-${process.pid}`, model: "opus", effort: "medium", prompt: "Go over the run.", cwd, transport: "session" };
+    const seen: LaunchRequest[] = [];
+    const request: NonNullable<AgentSys["request"]> = async (_dir, r) => {
+      seen.push(r);
+      // The agent writes its result while it runs.
+      mkdirSync(dirname(r.result), { recursive: true });
+      writeFileSync(r.result, '{"ok":true}');
+      return { ok: true, response: { schema: 1, id: r.id, agent: "a9f", driverSession: "drv", end: new Date(T0 + 60_000).toISOString(), error: null } };
+    };
+    // No repo: the launch reads only HEAD from git here; the agent scene covers the git a launch reads.
+    const run = mockGit({}, { ok: false, out: "fatal: not a git repository", reason: "other" });
+    try {
+      const out = await runAgent(launch, run, { now: () => new Date(T0), request, launches: join(cwd, "launches") });
+      const r = seen[0]!;
+      assert.match(r.id, new RegExp(`^rqp-session-${process.pid}-retro-[0-9a-f]{8}$`));
+      const runs = join(cwd, "tmp", "state", "full-runs.jsonl");
+      assert.deepEqual(r, {
+        schema: 1,
+        id: r.id,
+        role: "retro",
+        agent: "retro",
+        story: launch.id,
+        phase: null,
+        description: `retro ${launch.id}`,
+        prompt: `Go over the run.${launchNote(cwd, r.id)}`,
+        cwd,
+        addDirs: [],
+        model: "opus",
+        effort: "medium",
+        contextThreshold: null,
+        fableOverride: false,
+        result: resultPath(cwd, launch),
+        resume: null,
+        runs,
+        line: r.id,
+        headStart: null,
+        start: new Date(T0).toISOString(),
+      });
+      assert.deepEqual(out, { session: "a9f", exit: 0, result: { ok: true }, log: agentLogPath(launch) });
+      const line = JSON.parse(readFileSync(runs, "utf8"));
+      assert.deepEqual([line.role, line.session, line.transport], ["retro", r.id, "session"]);
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+      rmSync(agentLogPath(launch), { force: true });
+    }
   });
 });

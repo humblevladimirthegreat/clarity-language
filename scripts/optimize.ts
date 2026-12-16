@@ -18,6 +18,7 @@ import { tmpRel } from "../src/tmp-paths.ts";
 import { IDEAS_DIR } from "./lib/plan-paths.ts";
 import { killActive, makeWorktree, npmRun, resultPath, runAgent, worktreePath, type AgentLaunch, type AgentRun } from "./lib/run-queue-procs.ts";
 import { git, type GitResult } from "./lib/git-run.ts";
+import { TRANSPORTS, type Transport } from "./lib/run-queue-settings.ts";
 
 /** The folder retros write tips files to. */
 export const TIPS_DIR = `${IDEAS_DIR}/optimization`;
@@ -39,6 +40,8 @@ export type Deps = {
   inPlace?: boolean;
   /** The model the applier launches on; `opus` when absent. */
   model?: string;
+  /** `session` to launch the applier through the driver session (the runner's run key `transport`); absent, a `claude -p` process. */
+  transport?: Transport;
   /** This process's pid, written to the lock. */
   pid: number;
   log(line: string): void;
@@ -192,7 +195,7 @@ async function apply(arg: string, deps: Deps): Promise<number> {
   };
   if (!existsSync(join(cwd, tipsRel))) return fail(`${tipsRel} is not on main (commit it first)`);
 
-  const launch = { role: "optimization-applier", id, model: deps.model ?? "opus", effort: "medium", cwd } as const;
+  const launch = { role: "optimization-applier", id, model: deps.model ?? "opus", effort: "medium", cwd, ...(deps.transport === "session" ? { transport: "session" as const } : {}) } as const;
   const run = await deps.agent({ ...launch, prompt: applierPrompt(tipsRel, cwd, branch, resultPath(cwd, launch)) });
   if (!isResult(run.result)) return fail(`the applier wrote no result (exit ${run.exit}, session ${run.session}); see ${run.log}`);
   const result = run.result;
@@ -268,6 +271,13 @@ export const cli = defineCli({
         "lock, worktree of its own, landing or cleanup; the run's merge lands the commits",
     },
     model: { type: "string", value: "MODEL", default: "opus", help: "the model the applier agent runs on" },
+    transport: {
+      type: "string",
+      value: "KIND",
+      choices: TRANSPORTS,
+      default: "process",
+      help: "how the applier is launched: a `claude -p` process, or through the runner's driver session (queues.md#the-driver-session)",
+    },
   },
   args: [
     {
@@ -325,6 +335,7 @@ async function main(): Promise<void> {
   const { flags, args } = cli.parse(process.argv.slice(2));
   const inPlace = flags["in-place"];
   const model = flags.model;
+  const transport = flags.transport as Transport;
   // A Ctrl-C ends the applier's process group too; the lock it leaves names a dead pid, which the next launcher takes.
   for (const signal of ["SIGINT", "SIGTERM"] as const) {
     process.on(signal, () => {
@@ -337,6 +348,7 @@ async function main(): Promise<void> {
     root,
     inPlace,
     model,
+    transport,
     pid: process.pid,
     log: (line) => console.log(line),
     git,

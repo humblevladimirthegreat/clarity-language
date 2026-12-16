@@ -98,6 +98,19 @@ function readJson<T>(file: string, schema: z.ZodType<T>): T {
   return parsed.data;
 }
 
+/**
+ * What a request's prompt adds to the prompt a `claude -p` launch gets: that the agent is a subagent working in
+ * checkout `cwd`, and its request id, in the sentence the hooks find it by (`scripts/hooks/launch-of.mjs`).
+ */
+export function launchNote(cwd: string, id: string): string {
+  return (
+    ` You run as a subagent of the runner's driver session, not as a \`claude -p\` process: your checkout is \`${cwd}\`, so start` +
+    ` every Bash command with \`cd ${cwd} && \`, read every path this prompt names under it, and give every Read and Edit a path` +
+    " under it. The end of your turn ends you: wait for what you start as your agent file's rule for a subagent says, or," +
+    ` with none, in the foreground. Your launch request is \`${id}\`.`
+  );
+}
+
 /** A request id for story `story`'s `role`, with its phase or tag: readable in a prompt, unique by its random part. */
 export function requestId(story: string, role: string, part: string | null, random: string): string {
   return [story, role, part, random].filter((p): p is string => !!p).join("-").replace(/[^a-z0-9._-]/gi, "-");

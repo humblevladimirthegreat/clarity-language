@@ -9,7 +9,8 @@ import { CliRefusal } from "../src/define-cli.mjs";
 import { STORIES_DIR } from "./lib/plan-paths.ts";
 import { replay } from "./lib/git-replay.ts";
 import { SCENES } from "./lib/git-scenes/conduct.ts";
-import { buildPrompt, claudeArgs, claudeEnv, CONTEXT_ENV, finishOutput, launchEffort, launchModel, ownerModel, parseArgs, parseResult, phaseIndex, recordEnd, recordStart, reportFields, resultJsonPath, resultLine, versionAtLeast } from "./conduct.ts";
+import { launchNote } from "./lib/launch-requests.ts";
+import { buildPrompt, claudeArgs, claudeEnv, CONTEXT_ENV, finishOutput, launchEffort, launchModel, ownerModel, parseArgs, parseResult, phaseIndex, phaseRequest, recordEnd, recordStart, reportFields, resultJsonPath, resultLine, versionAtLeast } from "./conduct.ts";
 
 const UUID = "00000000-0000-4000-8000-000000000000";
 
@@ -69,6 +70,36 @@ describe("conduct arguments", () => {
     const gate = buildPrompt(parseArgs(["x", "2", "--fix-gate"]), UUID, started, ["the full `npm test` fails: ✖ a test"]);
     assert.match(gate, /^You are the phase owner of phase 2 of story `docs\/backlog\/stories\/x\.md`\. The phase handed off, and the runner's gate after it failed: the full `npm test` fails: ✖ a test\. Fix these alone/);
     assert.match(buildPrompt(parseArgs(["x", "2", "--fix-gate"]), UUID, started), /the runner left no issues in `tmp\/state\/full-runs\/x-phase-2-gate\.txt`/);
+  });
+
+  it("builds a session launch's request with every field: the prompt with its note, the context and Fable override in place of the environment", () => {
+    const args = { ...parseArgs(["x", "2", "--transport", "session", "--fable-override", "--context", "150000"]), effort: "high", model: "fable" };
+    const started = new Date("2026-12-16T12:00:00.000Z");
+    const id = "x-phase-owner-p2-ab12cd34";
+    const cwd = "/r/.claude/worktrees/x";
+    const paths = { report: `${cwd}/tmp/state/full-runs/x-phase-2.md`, runs: `${cwd}/tmp/state/full-runs.jsonl` };
+    assert.deepEqual(phaseRequest(args, { id, cwd, units: "/r/tmp/worktrees", started, issues: [], ...paths, headStart: "abc123" }), {
+      schema: 1,
+      id,
+      role: "phase-owner",
+      agent: "phase-owner",
+      story: "x",
+      phase: "2",
+      description: "x phase 2",
+      prompt: `${buildPrompt(args, id, started)}${launchNote(cwd, id)}`,
+      cwd,
+      addDirs: ["/r/tmp/worktrees"],
+      model: "fable",
+      effort: "high",
+      contextThreshold: 150000,
+      fableOverride: true,
+      result: paths.report,
+      resume: null,
+      runs: paths.runs,
+      line: id,
+      headStart: "abc123",
+      start: started.toISOString(),
+    });
   });
 
   it("builds the staging path and the claude flags, with the phase-owner agent", () => {
