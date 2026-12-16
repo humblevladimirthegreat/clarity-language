@@ -28,29 +28,6 @@
     "takenUp": "2026-12-16T21:43:08.132Z"
   },
   "priority": null,
-  "sessionBuild": {
-    "claimed": "2026-12-16T21:43:08.132Z",
-    "forced": {
-      "by": [
-        "rulings-spans-causation"
-      ],
-      "why": "the next story will take awhile to finish so refill should finish long before it writes to followups"
-    },
-    "landingBegun": {
-      "at": "2026-12-16T22:02:56.767Z",
-      "main": "2def21dc23ecaf8381a6b982e7bfb312274eefce",
-      "step": "merged",
-      "tip": "17506bc7c55ced059ca96249efb56713975893f7"
-    },
-    "reading": {
-      "resets_at": "2026-12-22T03:00:00.000Z",
-      "used": 28
-    },
-    "sessions": [
-      "7ed528f0-ede4-4399-ae1a-a9bdc775e8cc"
-    ],
-    "worktree": ".claude/worktrees/follow-ups-refill-2026-12-16"
-  },
   "skipRetro": false,
   "staged": {}
 }
