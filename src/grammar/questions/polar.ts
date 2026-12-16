@@ -6,7 +6,7 @@ export const grammar = {
   file: "src/grammar/questions/polar.ts",
   constructions: [
     // ---- the polar word on the left edge (clause-rules.ts `leftEdgeRule`, its `Polar` alternative; classes.ts reads it
-    // `edge:polar`). A check-back (`yel yaol.`) is the second rule, `leftEdgeTag`, traced `sentence.leftEdgeTag.*`. ----
+    // `edge:polar`). A check-back (`yel yaol.`) is the second rule, `leftEdgeTag`, traced `reading.checkBack` below. ----
     {
       id: "sentence.leftEdge.Polar",
       shape: "placement",
@@ -33,6 +33,46 @@ export const grammar = {
       ],
       accept: ["yaol.", "yaol zazozon vowurol.", "yel zazozon vowurol. yaol zazozon vowurol.", "yalazun yaol zazozon vowurol.", "yaol yuol.", "zazozon vowurol. yel yaol yuol."],
       reject: [],
+    },
+    // ---- the check-back: an act word and a polar word with no body (`addReadingConstructions`, construction-trace.ts).
+    // Any act word opens one, and it reads as that act applied to the polar answer: the act word is an `edge:force`
+    // frame (never `reading:bareQuestion`, which has no polar word) and the polar word an `edge:polar` link to the
+    // sentence before. The solver takes each as its own row does: `yal yaol.` is a statement whose verdict is row 34's,
+    // and `yel`, `yem`, `yol` and `yul` stay left, as row 52 says of every question and command. ----
+    {
+      id: "reading.checkBack",
+      shape: "placement",
+      summary: "check-back: an act word and a polar word as a turn of their own; yel / yem ask for that answer, yal states it, yol orders it, yul forbids it",
+      at: ["turn"],
+      placement: {
+        scope: "sentence",
+        positions: [
+          { name: "calls", slot: { letters: ["y"], endings: ["n"] }, min: 0 },
+          { name: "act", slot: { kind: "act" }, min: 1, max: 2 },
+          { name: "polar", slot: { set: "parser.POLAR_CONSTRUCTIONS" }, min: 1, max: 2 },
+          { name: "body", rest: true, min: 0, max: 0 },
+        ],
+      },
+      reads: { class: "frame:force", classKey: "edge:force" },
+      status: "allowed",
+      cite: [
+        // Beginner teaches the check-back with `yel` and `yem`, so the construction is homed there.
+        { anchor: "questions.md#polar-particle", quote: "To ask the listener to confirm instead (*…, right?*), put the question word `yel` before it: `yel yaol.`" },
+        { anchor: "questions.md#polar-particle", quote: "A short question like this after a statement is a **check-back**." },
+        { anchor: "polar-inventory.md#check-backs", quote: "Every polar word works as a check-back the same way: finish your sentence with its period, then write `yel` and the polar word as a turn of their own." },
+        { anchor: "polar-inventory.md#check-backs", quote: "Any [act word](speech-moves.md#speech-act-beginner) can open a check-back, and it does its usual act to the answer the polar word names." },
+        { anchor: "polar-inventory.md#check-backs", quote: "With `yel` or `yem` you ask the listener for that answer, with `yal` you state it yourself, with `yol` you order the listener to give it, and with `yul` you forbid them to give it." },
+        { anchor: "polar-inventory.md#check-backs", quote: "It is stronger than `yaol.` alone, which backs the statement up." },
+      ],
+      accept: ["zazozon vowurol. yel yaol.", "zazozon vowurol. yem yaol.", "zazozon vowurol. yal yaol.", "yom vowurol zayan. yol yael.", "yom vowurol zayan. yul yuel.", "zazozon vowurol. yel yaol yuol."],
+      reject: [],
+      // `yal yaol.` and a bare `yaol.` are no `same` pair (the page calls the first stronger), and no `differ` pair
+      // either: equal readings leave out a written `yal` (interpreter.md, equal readings).
+      differ: [
+        ["zazozon vowurol. yal yaol.", "zazozon vowurol. yel yaol."],
+        ["yom vowurol zayan. yol yael.", "yom vowurol zayan. yel yael."],
+        ["yom vowurol zayan. yul yuel.", "yom vowurol zayan. yol yuel."],
+      ],
     },
     // ---- two polar words (D-31 as amended): the same word twice insists; in two different ones the first is the answer
     // and the second qualifies it, as stacked act words read. Each is a `token.polar` link; `talkOf` (translate-links.ts)
@@ -170,18 +210,23 @@ export const grammar = {
       reject: ["yael yal.", "yaol yel zazozon vowurol.", "yaol yuol yaol.", "yael yuel yaol.", "yaol yalazun yuol."],
     },
     {
-      // D-31's topic-only question. `yel xazozon.` parses (`y-question | x-Azozon`), so the spelling is no reject
-      // witness, and nothing raises an id (run-state R5, Differences).
+      // D-31's topic-only question: a question act word (`yel`, `yem`, `yer`; the outer of two stacked) whose body is a
+      // lone topic word (`isLoneTopic`, verbless.ts), raised by `enforceVerbless` (enforce-structure.ts). A statement
+      // or command word before a lone topic, and a lone topic after a question's period, are left as they were.
       id: "reserved.topicOnlyQuestion",
-      shape: "word",
-      noSpelling: true,
-      noWord: true,
+      shape: "predicate",
+      rejection: "topicOnlyQuestion",
+      predicate: "enforceVerbless",
       status: "closed",
       decision: "D-31",
       advice: "For a throwaway *And you?* after a sentence, ask `yel zazozon zam.`, which leaves the topic where it was.",
-      site: "questions.md#polar-particle",
-      accept: [],
-      reject: [],
+      message: "a lone topic word announces a topic and asks nothing, so no question word goes before it: give the question a body (`yel xazozon zalen vowurol.`), or ask *and X?* after a sentence with `yel zazozon zam.`, which leaves the topic where it was",
+      cite: [
+        { anchor: "topic.md#topic", quote: "A lone topic word announces and does not ask, so don't put a question word (`yel`, `yem`) before it." },
+        { anchor: "topic.md#topic", quote: "To ask *And Azozon?* after a sentence, name Azozon with the join `zam` in a question of its own, as in [`zalazun vowurol. yel zazozon zam.`](polar-inventory.md#yes-no-with-single-item-standalone), which leaves the topic where it was." },
+      ],
+      accept: ["xazozon.", "yel xazozon zalen vowurol.", "zahelan vowurol. yel zazozon zam.", "yel zazozon vowurol. xalazun."],
+      reject: ["yel xazozon.", "yem xazozon.", "zahelan vowurol. yel xazozon.", "yel xazozor."],
     },
     // A check-back with a body after it. Raised only after the parse fails (`diagnoseParseError`, enforce.ts: a run of
     // polar words after an act word, right before the token where the parse stopped), which still runs its code;
@@ -194,8 +239,8 @@ export const grammar = {
       slots: [{ set: "parser.POLAR_CONSTRUCTIONS" }],
       status: "open",
       note: "The check-back asks about the sentence before it and is a turn of its own; a body after it would be a second move in the same turn, and no question has asked for one.",
-      advice: "End the check-back with a period (`zazozon vowurol. yol yael.`).",
-      message: "a check-back (`yel` and a polar word) is a turn of its own: end it with a period (`zazozon vowurol. yol yael.`)",
+      advice: "End the check-back with a period (`zazozon vowurol. yel yaol.`).",
+      message: "a check-back (an act word and a polar word) is a turn of its own: end it with a period (`zazozon vowurol. yel yaol.`)",
       cite: [
         { anchor: "polar-inventory.md#check-backs", quote: "Every polar word works as a check-back the same way: finish your sentence with its period, then write `yel` and the polar word as a turn of their own." },
         { anchor: "polar-inventory.md#yes-no-and-not-that", quote: "Every polar word also works as a check-back, a short turn after your sentence that asks the listener for that answer." },

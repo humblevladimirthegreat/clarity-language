@@ -32,7 +32,7 @@ export const grammar = {
       id: "reading.shortReply",
       shape: "predicate",
       summary: "a verbless body that is not a claim: a short reply that reaches back to the sentence before",
-      reader: "A sentence with no `v-` verb that is not a claim (a subject plus a `g-` predicate, an IDENTITY pair, or a place hook with its `b-`), whatever its nouns' endings, is a short reply: it rebuilds the clause of the sentence right before it (skipping a call, a polar word or an interjection) and its words fill the blank, replace the one word of their kind, or are added. `y-question | h-when | z-X | v-walk . h-never` = *When does X walk? Never.* It never says that something exists: that takes `v-exist`. A lone feeling or sake word, a name said alone, and a command with no command before it stand on their own; any other short reply with no sentence before it is not well formed.",
+      reader: "A sentence with no `v-` verb that is not a claim (a subject plus a `g-` predicate, an IDENTITY pair, or a place hook with its `b-`), whatever its nouns' endings, is a short reply: it rebuilds the clause of the sentence right before it (skipping a call, a polar word or an interjection) and its words fill the blank, replace the one word of their kind, or are added. `y-question | h-when | z-X | v-walk . h-never` = *When does X walk? Never.* It never says that something exists: that takes `v-exist`. A lone feeling or sake word, a name said alone, and a command with no command before it stand on their own; any other short reply with no sentence before it is not well formed. A lone `v-no` is a short reply too: it says the sentence before again with its verb denied, or, after a claim with no verb, with its `g-` word denied.",
       predicate: "verblessKind",
       reads: { class: "structure", classKey: "reading:shortReply", classNote: "A verbless body that is not a claim: it reaches back to the sentence before" },
       // The realizer writes a short reply as the parts it said, the parts it carries from the sentence before left out;
@@ -51,6 +51,10 @@ export const grammar = {
         { anchor: "fill-ask-jobs.md#short-replies", quote: "In the next example the statement has no `/b/` noun, so `balazun` is added." },
         { anchor: "word-reach.md#past-the-period", quote: "A short reply is a piece of a sentence with no verb, such as *sometimes*, and it adds its words to the sentence before ([short replies](/fill-ask-jobs#short-replies))." },
         { anchor: "word-reach.md#past-the-period", quote: "For a short reply, a sentence with no clause in it, such as a lone *no*, is skipped." },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "It says the sentence before again with its verb denied, so it answers a yes/no question as English *She doesn't* does." },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "If that sentence already denies its verb, the reply's `vul` takes the place of that denial, so the two never cancel out and the reply agrees:" },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "After a claim with no verb, such as a subject with a `/ɡ/` word, a lone `vul` denies the `/ɡ/` word:" },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "A goodbye ends the conversation, and a quote is someone else's words, so a reply never reaches past either." },
       ],
       accept: [
         "yel zahelan vowurol. har.",
@@ -65,8 +69,19 @@ export const grammar = {
         "zodozer welazem gelazem. wamezem gelazem.",
         "zazozon guzemel. wal.",
         "zazozon guzemel. wal guzemel.",
+        "yel zahelan vowurol. vul.",
+        "zahelan vowurol vul. vul.",
+        "zodozer gelazem. vul.",
+        "zalazun d[zazozon vozuyel] varuyol. hal.",
       ],
       reject: [],
+      same: [
+        ["zahelan vowurol. vul.", "zahelan vowurol. zahelan vowurol vul."],
+        ["zazozon gamahum. vul.", "zazozon gamahum. zazozon gamahum gul."],
+      ],
+      // A reply inside a quote does not reach the sentence before the quote: the quoted `hal.` is not *Azozon never walks*
+      // (a short reply at the start of a quote has no sentence before it, so the quote's words stay unread).
+      differ: [["zazozon vowurol. zalazun d[hal.] varuyol.", "zazozon vowurol. zalazun d[zazozon vowurol hal.] varuyol."]],
     },
     // The reply's letters against the blank's letters in the question before (`fillAnswers`, resolve.ts): no field
     // compares letters across sentences (run-state R4, Fields).
@@ -95,7 +110,7 @@ export const grammar = {
       predicate: "wReplyHost",
       status: "closed",
       decision: "D-80",
-      advice: "The host is written after it (`wal guzemel.`).",
+      advice: "The host is written after it (`zodozel vowurol. wal guzemel.`).",
       message: "a reply of /w/ words alone grades the blank it answers, the predicate adjective of a claim before, or the one /ɡ/, /h/ or /th/ word before; with none or several, write its host after it (`welazem gelazem.`)",
       cite: [
         { anchor: "fill-ask-jobs.md#short-replies", quote: "With no blank and no claim, the reply describes the one `/ɡ/`, `/h/` or `/th/` word in the sentence before." },
@@ -133,9 +148,11 @@ export const grammar = {
           anchor: "dependents.md#dependent-clauses",
           quote: "A stand-in ends its sentence because the sentence it stands for comes right after it: the main sentence stops after `darl`, and the next full sentence is the content that `darl` stands for.",
         },
+        // An IDENTITY pair whose second label is a `/d/` word is no claim, so it is a short reply with no sentence.
+        { anchor: "predication.md#identity", quote: "Keep the `bl-` on the second label: with `z` or `d` in its place, the word is a second subject or an object and not a label, and what you wrote is not a sentence." },
       ],
       accept: ["yel zahelan vowurol. har.", "zodozel gelazem.", "zazozon vowurol. azozon. hanurul."],
-      reject: ["hanurul.", "zevelal thohem blerulal.", "wal guzemel.", "zazozon vowurol. azozon. azozon. hanurul.", "zazozon balazun darl vezuyol zagayul veruvol."],
+      reject: ["hanurul.", "zevelal thohem blerulal.", "wal guzemel.", "zazozon vowurol. azozon. azozon. hanurul.", "zazozon balazun darl vezuyol zagayul veruvol.", "zalazun gorel dazozon."],
     },
     {
       id: "reserved.loneBNoun",
@@ -191,10 +208,6 @@ export const grammar = {
       { anchor: "fill-ask-jobs.md#beginner-fix-it", quote: "y-question | [w-when | g-sleepy] | z-Azozon . w-never", why: "a gloss line" },
     ],
     pending: [
-      { anchor: "fill-ask-jobs.md#what-kind", quote: "to `zar` or `dar` may be written as a citation with no letter.", why: "the engine accepts a citation reply after other blanks (`yel bar zahelan vowurol. azozon.` reads as a greeting), so nothing rejects it (run-state R4, Differences)" },
-      { anchor: "fill-ask-jobs.md#short-replies", quote: "It says the sentence before again with its verb denied, so it answers a yes/no question as English *She doesn't* does.", why: "a lone `vul` parses as a standalone `/v/` join (`reading.join`), and the rebuild is the reader's (`read-reply.ts`); no field states it" },
-      { anchor: "fill-ask-jobs.md#short-replies", quote: "If that sentence already denies its verb, the reply's `vul` takes the place of that denial, so the two never cancel out and the reply agrees:", why: "the reader's rebuild (`read-reply.ts`); no field states which word a reply replaces" },
-      { anchor: "fill-ask-jobs.md#short-replies", quote: "After a claim with no verb, such as a subject with a `/ɡ/` word, a lone `vul` denies the `/ɡ/` word:", why: "a lone `vul` after a verbless claim is no short reply to the parser (`zodozer gelazem. vul.` lists `reading.join`), and the rebuild is the reader's; no field states it" },
       { anchor: "fill-ask-jobs.md#short-replies", quote: "A word for something the sentence has only once replaces it:", why: "the replace-or-add rule is the reader's rebuild (`read-reply.ts`) and the parser's `rebuiltGradable`; no field states it" },
       { anchor: "fill-ask-jobs.md#short-replies", quote: "Every other word is added, and covers the whole sentence as if it were said first in it:", why: "the replace-or-add rule is the reader's rebuild (`read-reply.ts`); no field states it" },
     ],

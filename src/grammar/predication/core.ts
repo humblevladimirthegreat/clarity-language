@@ -113,17 +113,32 @@ export const grammar = {
         },
         { anchor: "predication.md#identity", quote: "The second label goes on `bl-` whatever it is: a common noun or a pronoun works as well as a name." },
         { anchor: "predication.md#identity", quote: "With *no* `bl-` word after it, `gorel` points back to the one already mentioned: *the same one again*." },
+        // The collective `-x` (`word.plural.g`) on `gorel`: the subject's group, as one unit, is the one the `bl-` word names.
+        { anchor: "collectives.md#adjectives-g", quote: "`-x` on `gorel` ([identity](/predication#identity)) works the same way: the group as one unit is the one that the `bl-` word names." },
       ],
-      accept: ["zalazun gorel blazozon.", "zagayul gorel blazozon.", "zagayul gorel blebayol.", "zagayul gorel bluwen.", "zalazun danal gorel varuyol.", "glorel blazozon zagayul gorel blebayol."],
+      accept: [
+        "zalazun gorel blazozon.",
+        "zagayul gorel blazozon.",
+        "zagayul gorel blebayol.",
+        "zagayul gorel bluwen.",
+        "zalazun danal gorel varuyol.",
+        "glorel blazozon zagayul gorel blebayol.",
+        "zalazun zazozon zal gorelx blagayulx.",
+        "zalazun gorelx blazozon.",
+      ],
       reject: [],
-      differ: [["zazozon gebayol.", "zazozon gorel blebayol."]],
+      differ: [
+        ["zazozon gebayol.", "zazozon gorel blebayol."],
+        ["zalazun zazozon zal gorel blagayulx.", "zalazun zazozon zal gorelx blagayulx."],
+      ],
     },
-    // The `/ɡ/` host's hosted `/b/` reads `slot:hosted`, the key of a hosted word (clause.md#extra-nouns).
+    // The `/ɡ/` host's hosted `/b/` reads `slot:hosted`, the key of a hosted word. The row is homed where its key is
+    // anchored, on the section that teaches a hosted `bl-` word after any host (clause.md#extra-nouns); IDENTITY's
+    // label is one use of it, and a further cite.
     {
       id: "sentence.gPackage.B",
       shape: "placement",
       summary: "hosted /b/ after /ɡ/",
-      taughtAt: "predication.md#identity",
       at: ["hosted"],
       placement: {
         scope: "clause",
@@ -134,7 +149,6 @@ export const grammar = {
       },
       reads: { class: "structure", classKey: "slot:hosted" },
       status: "allowed",
-      // `slot:hosted` is a classification key: its hand anchor (clause.md#extra-nouns) comes first.
       cite: [
         { anchor: "clause.md#extra-nouns", quote: "Put the relation word in `/ɡ/`, `/h/`, or `/th/`, then put the other noun right after it, with `l` after the `b`." },
         { anchor: "predication.md#identity", quote: "A `bl-` word goes right after the word it completes, so keep it next to `gorel`." },
@@ -167,8 +181,9 @@ export const grammar = {
 
     // ---- reserved: Identity (`IDENTITY`) (unassigned-reserved.md) ----
     {
-      // `goren` and `gorer` parse with other readings (`g-Oren`, a `/ɡ/` name; `g-←coin`, the resumed `orel`): the
-      // overlay is on `-l` (and `gorem`) only, so no spelling is a reject witness (run-state R1, Differences).
+      // A reservation of a reading, not of a spelling: `goren` and `gorer` parse with other readings (`g-Oren`, a `/ɡ/`
+      // name; `g-←coin`, the resumed `orel`), and D-33 rules out reading either as IDENTITY, which is on `-l` (and
+      // `gorem`) only. So no spelling is a reject witness, and each `differ` pair shows the reading is not IDENTITY's.
       id: "reserved.identityEnding",
       shape: "word",
       noSpelling: true,
@@ -179,38 +194,16 @@ export const grammar = {
       cite: { anchor: "predication.md#identity", quote: "Write the first label, then the special adjective `gorel` (English name **IDENTITY**, root `ore`)" },
       accept: [],
       reject: [],
-    },
-    {
-      // `zalazun gorelx blazozon.` parses (`g-IDENTITY-x`), so the spelling is no reject witness (run-state R1,
-      // Differences).
-      id: "reserved.identityPlural",
-      shape: "word",
-      noSpelling: true,
-      noWord: true,
-      status: "open",
-      note: "No guessable reading (*the same as a group*?).",
-      advice: "On a joined subject plain `gorel` already compares the members.",
-      cite: { anchor: "predication.md#identity", quote: "Write the first label, then the special adjective `gorel` (English name **IDENTITY**, root `ore`)" },
-      accept: [],
-      reject: [],
-    },
-    {
-      // No id of its own: a `/z/` or `/d/` after `gorel` raises other families' ids, so each witness names its own.
-      // `noWord` only stands in for a row-level rejection here: there is no plain witness for it to govern (run-state
-      // R1, Fields).
-      id: "reserved.identityLabelLetter",
-      shape: "word",
-      noWord: true,
-      status: "open",
-      note: "The label is a hosted `/b/`; a `/z/` or `/d/` there is a new participant.",
-      advice: "Put the second label on `bl-` (`zalazun gorel blazozon.`).",
-      cite: { anchor: "predication.md#identity", quote: "Write the first label, then the special adjective `gorel` (English name **IDENTITY**, root `ore`)" },
-      accept: ["zalazun gorel blazozon."],
-      reject: [
-        { text: "zalazun gorel zazozon.", rejection: "joinlessRun" },
-        { text: "zalazun gorel dazozon.", rejection: "shortReplyNoSentence" },
+      differ: [
+        ["zalazun gorel blazozon.", "zalazun goren blazozon."],
+        ["zalazun gorel blazozon.", "zalazun gorer blazozon."],
       ],
     },
+    // The collective `-x` on `gorel` (once `reserved.identityPlural`) is `allowed`: its witnesses and its cite are on
+    // `overlay.orel.g` above.
+    // A `/z/` or `/d/` word as the second label is rejected by the rows that raise it: `joinlessRun` (joins/lists.ts)
+    // for a second `/z/`, `shortReplyNoSentence` (fill-ask.ts) for a `/d/`, each with its witness and a cite on
+    // predication.md#identity.
   ],
   prose: {
     judged: ["predication.md", "label-reach.md"],

@@ -22,7 +22,7 @@ Sections named by data:
 - #classification: 2 grammar row cites (src/grammar/)
 - #in-progress: 2 grammar row cites (src/grammar/)
 - #existence: 1 construction home, 1 rejection, 1 interpreter class, 6 grammar row cites (src/grammar/)
-- #identity: 1 construction home, 1 overlay row, 2 interpreter classes, 8 grammar row cites (src/grammar/)
+- #identity: 1 overlay row, 2 interpreter classes, 8 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-ageben-to-english: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- predication.md
@@ -221,10 +221,10 @@ With a name (`-n`) or a resumed noun (`-r`), the listener already knows the thin
 **Compare with:** `zodozel vowurol.` says what the dog does. `zazozon godozel.` puts Azozon in a kind.
 
 ### Identity {#identity}
-<!-- Agent summary: two labels for one individual = first label + `gorel` (IDENTITY, root `ore`) + the other label on `bl-` right after `gorel`: `zalazun gorel blazozon.` = Alazun is Azozon. The `bl-` label may be a name, a common noun or a pronoun (`zagayul gorel bluwen.` = the guard is me). A kind word on `/ɡ/` is kind / role instead: `zazozon gebayol.` = Azozon is a police officer; `zazozon gorel blebayol.` = Azozon is the police officer. No `bl-` word → `gorel` after a noun = the same one already mentioned (`danal gorel` = the same book). -->
+<!-- Agent summary: two labels for one individual = first label + `gorel` (IDENTITY, root `ore`) + the other label on `bl-` right after `gorel`: `zalazun gorel blazozon.` = Alazun is Azozon. The `bl-` label may be a name, a common noun or a pronoun (`zagayul gorel bluwen.` = the guard is me); a second label on `z` or `d` is not a sentence. A kind word on `/ɡ/` is kind / role instead: `zazozon gebayol.` = Azozon is a police officer; `zazozon gorel blebayol.` = Azozon is the police officer. No `bl-` word → `gorel` after a noun = the same one already mentioned (`danal gorel` = the same book). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #identity | rows 8b11129c43b5 | prose dc4ac0441283 | first stamp by agent 2026-12-12
-rows: 5 (src/grammar/predication/core.ts)
+stamp: #identity | rows d0ad6ed1f967 | prose a2ca4446ed67 | confirmed by agent 2026-12-16, prose unchanged
+rows: 3 (src/grammar/predication/core.ts)
 form gorel = IDENTITY | set overlay.identity
 row sentence.unit.predicate | placement | allowed
   template: [clause] subject:z predicate:g
@@ -236,21 +236,12 @@ row overlay.orel.g | word | allowed
   slot: g {overlay.identity}
   reads: structure | key overlay:identity:g
   prefer: slot afterHost | realizer beforeNounRelations
-  also cites: predication.md#identity, predication.md#identity
+  also cites: predication.md#identity, predication.md#identity, collectives.md#adjectives-g
   accept: zalazun gorel blazozon.
 row reserved.identityEnding | word | closed
   decision: D-33
   advice: Write `gorel` (or `gorem` for basically the same).
   no spelling: the rule rejects a shape, so the row has no witness
-row reserved.identityPlural | word | open
-  note: No guessable reading (*the same as a group*?).
-  advice: On a joined subject plain `gorel` already compares the members.
-  no spelling: the rule rejects a shape, so the row has no witness
-row reserved.identityLabelLetter | word | open
-  note: The label is a hosted `/b/`; a `/z/` or `/d/` there is a new participant.
-  advice: Put the second label on `bl-` (`zalazun gorel blazozon.`).
-  accept: zalazun gorel blazozon.
-  reject: zalazun gorel zazozon. (joinlessRun)
 -->
 
 When two names pick out the same person or thing (*Alazun is Azozon*), you aren't putting Alazun in a kind: you're saying the two labels match, and they are one individual. This is called **identity**.
@@ -269,7 +260,7 @@ Write the first label, then the special adjective `gorel` (English name **IDENTI
 >
 > "The guard is Azozon."
 
-The second label goes on `bl-` whatever it is: a common noun or a pronoun works as well as a name.
+The second label goes on `bl-` whatever it is: a common noun or a pronoun works as well as a name. Keep the `bl-` on the second label: with `z` or `d` in its place, the word is a second subject or an object and not a label, and what you wrote is not a sentence.
 
 > `zagayul gorel blebayol.`
 >

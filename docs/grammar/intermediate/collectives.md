@@ -31,7 +31,7 @@ Sections named by data:
 - #associate-set-resolution: 1 grammar row cite (src/grammar/)
 - #verbs-v: 1 construction home, 1 interpreter class, 7 grammar row cites (src/grammar/)
 - #reciprocal: 4 grammar row cites (src/grammar/)
-- #adjectives-g: 1 construction home, 4 grammar row cites (src/grammar/)
+- #adjectives-g: 1 construction home, 5 grammar row cites (src/grammar/)
 - #addressing-several-people: 1 interpreter class, 9 discourse slot cells, 2 grammar row cites (src/grammar/)
 - #vocatives-y: 1 construction home, 1 rejection, 3 grammar row cites (src/grammar/)
 - #where-x-sits: 3 grammar row cites (src/grammar/)
@@ -241,7 +241,7 @@ In the gloss line, *lock-and-key* is the meaning of `ewul`, the `-l` word on thi
 
 ### Adjectives (`/ɡ/`): collective {#adjectives-g}
 <a id="collective"></a>
-<!-- Agent summary: `-x` on an adjective, after its ending = collective: the property holds of the noun's group as one unit, so a pile can be heavy when no single box is. No `-x` → open whether it holds of each member or of the whole pile (`zavonalx garolem.` vs `zavonalx garolemx.`). After nouns joined into a list with `a`: one plain `/ɡ/` word applies to each member; with `-x` it applies to the list as one unit (`zavonal zuwal zal garolem.` vs `zavonal zuwal zal garolemx.`). `zuvayal gagalam` = the family is vast, group-level size with no `-x`. `-rx` on `/ɡ/` resumes a prior collective adjective. *Red books* = `-x` on the noun, color plain (`zanalx gerulol.`); a character trait = plain `/ɡ/` + `hual`, no `-x` (`zazozon gugowul hual.` = Azozon is always quiet). Who is in the set = `-x` on the noun. -->
+<!-- Agent summary: `-x` on an adjective, after its ending = collective: the property holds of the noun's group as one unit, so a pile can be heavy when no single box is. No `-x` → open whether it holds of each member or of the whole pile (`zavonalx garolem.` vs `zavonalx garolemx.`). After nouns joined into a list with `a`: one plain `/ɡ/` word applies to each member; with `-x` it applies to the list as one unit (`zavonal zuwal zal garolem.` vs `zavonal zuwal zal garolemx.`). `gorelx` likewise: the group as one unit is the one the `bl-` word names (`zalazun zazozon zal gorelx blagayulx.` = Alazun and Azozon together are the guards). `zuvayal gagalam` = the family is vast, group-level size with no `-x`. `-rx` on `/ɡ/` resumes a prior collective adjective. *Red books* = `-x` on the noun, color plain (`zanalx gerulol.`); a character trait = plain `/ɡ/` + `hual`, no `-x` (`zazozon gugowul hual.` = Azozon is always quiet). Who is in the set = `-x` on the noun. -->
 
 English *the boxes are heavy* can mean each box or the pile. Put `-x` on the adjective, after its ending, when the property holds of the noun's group as one unit. Without `-x`, the adjective leaves open whether it holds of each member or of the whole pile.
 
@@ -273,6 +273,14 @@ After nouns joined into a list with `a` ([joins](/joins)), one plain `/ɡ/` word
 > "The file-box and the tool are each heavy."
 
 With `-x`, it applies to the list as one unit: `zavonal zuwal zal garolemx.` is *the file-box and the tool are heavy together*.
+
+`-x` on `gorel` ([identity](/predication#identity)) works the same way: the group as one unit is the one that the `bl-` word names.
+
+> `zalazun zazozon zal gorelx blagayulx.`
+>
+> [z-Alazun | z-Azozon | z-and | [g-IDENTITY-x | bl-guard-x]]
+>
+> "Alazun and Azozon together are the guards."
 
 <!-- cheat-sheet: people-pointing -->
 | Ageben | English |

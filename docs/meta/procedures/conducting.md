@@ -93,7 +93,7 @@ Moves, peels and `movedFrom` entries go through `npm run move-heading` and `npm 
 
 Research that tests many sentences (a triage of solver or parser gaps, a survey of what a construction reads as) costs turns, not reads, and every turn re-sends the context.
 
-- **One probe file.** Write every probe of a cluster into one `node scripts/reading.mjs probe` file (cases separated by `---`), run it once, and re-probe only what surprised you. Never add `--program` to a batch: the program is for debugging one case or confirming a new row's terms, with `--case N` and `--terms a,b`. Ask `find.mjs` for `--all` only when the work needs every example.
+- **One probe file.** Write every probe of a cluster into one `node scripts/reading.mjs probe` file, run it once, and re-probe only what surprised you. A case is a `--- <label>` line, then its turn lines (an optional `Name:` sets the speaker), then `? <text>` for each question (`?~ <text>` asks with couldBe); for one conversation's turns, glosses and readings, run `node scripts/reading.mjs log <file>`. Run `--help` only for a flag this bullet does not name. Never add `--program` to a batch: the program is for debugging one case or confirming a new row's terms, with `--case N` and `--terms a,b`. Ask `find.mjs` for `--all` only when the work needs every example.
 - **Before a leaf.** When a leaf's rows or code must agree with engine code (spelling, parsing, a reader field, a solver or realizer site), the owner runs one probe over 5 to 10 of its samples first (for the realizer, `npm run realize -- spell` or `view`) and pastes the compact result into the leaf's prompt. A failing probe on a layer the leaf may not edit makes the blocker the owner's own cluster, taken first.
 
 ## Leaves and specialists

@@ -22,10 +22,10 @@ Page shape read by code:
 Sections named by data:
 - #questions: 2 grammar row cites (src/grammar/)
 - #question: 2 construction homes, 1 closed word, 3 interpreter classes, 2 frame keys, 8 grammar row cites (src/grammar/)
-- #fill-ask: 1 construction home, 3 rejections, 3 interpreter classes, 1 frame key, 8 discourse slot cells, 19 grammar row cites (src/grammar/)
+- #fill-ask: 1 construction home, 3 rejections, 3 interpreter classes, 1 frame key, 8 discourse slot cells, 22 grammar row cites (src/grammar/)
 - #question-tone: 3 construction homes, 4 grammar row cites (src/grammar/)
-- #fill-all: 4 grammar row cites (src/grammar/)
-- #polar-particle: 5 construction homes, 1 rejection, 6 closed words, 1 interpreter class, 1 discourse slot cell, 16 grammar row cites (src/grammar/)
+- #fill-all: 5 grammar row cites (src/grammar/)
+- #polar-particle: 6 construction homes, 1 rejection, 6 closed words, 1 interpreter class, 1 discourse slot cell, 18 grammar row cites (src/grammar/)
 - #embedded-whether: 2 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-pick-one: 2 grammar row cites (src/grammar/)
@@ -42,7 +42,7 @@ You can ask for *yes* or *no*, or you can leave a blank for *who* / *what* (a fi
 ### Ask (`yel` / `yem`) {#question}
 <!-- Agent summary: `yel` at the start of the turn + body = question; soft `yem` = the same question asked gently (wondering, not pressing). Body words keep their statement forms; the default order puts the verb second, right after the subject (`yel zazozon vayebel dogozel.`; statement `zazozon dogozel vayebel.`). Every person and action named → the reply expected is yes/no; a `zal` subject or a `xal` clause still asks yes/no, not *who*. A written question ends in a period. No body: `yel.` = *Huh?* about what was just said, `yem.` = *Hm?* -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #question | rows 849ee3d1571c | prose c229fb008c2c | first stamp by agent 2026-12-12
+stamp: #question | rows 849ee3d1571c | prose c229fb008c2c | confirmed by agent 2026-12-16, prose unchanged
 rows: 3 (src/grammar/questions/core.ts)
 row ask.none | predicate | allowed
   reads: structure | key ask:none
@@ -120,14 +120,14 @@ A question whose subject is `zal` *nobody*, or whose whole clause is `xal` *noth
 
 ### Fill-ask
 <a id="fill-ask-r"></a>
-<!-- Agent summary: fill-ask = `yel` / `yem` + a join word in `-r` in the role to fill (`zar`, `dar`, `bar`, `var`, `xar`); that word is the blank, glossed *wh*; the reply names what fills it. Blank first in the body, together with a word it completes (`hewem blar`). One-noun reply to a who/what blank (`zar`, `dar`) = citation: no role letter, no `-r`. As its own turn after the question it opens with `yal` (answer), `yam` / `yar` (hedged answer), `yel` / `yem` (a guess to confirm, blank stays open; after any other sentence it checks a word heard), `yul` (one reading, *don't let it be this one* for whatever is at hand: after a fill-ask it rules that one out and fills nothing; anywhere else it bans the thing), or a call with no act word (`yalazun azozon.` reads like `yalazun yal azozon.`). `yol` + one citation is not a turn. Only the sentence right after the question fills the blank, whoever says it; not a sentence after a goodbye, a reply opening with a sentence linker, or a name inside a quote. A reply of more than one noun is a short reply and keeps the blank's letter; a `var` blank takes the verb alone. Join vowel `a` = who/what, `u` = who/what else (`zur`, `vur`, `xur`). Resume `-r` and role pointers point back; they are not blanks. -->
+<!-- Agent summary: fill-ask = `yel` / `yem` + a join word in `-r` in the role to fill (`zar`, `dar`, `bar`, `var`, `xar`); that word is the blank, glossed *wh*; the reply names what fills it. Blank first in the body, together with a word it completes (`hewem blar`). One-noun reply to a blank that asks for a noun (`zar`, `dar`, `bar`) = citation: no role letter. A join `-r` in a reply is not a blank but *someone* / *something*, as in any statement (`yel zar vowurol. zar.` = *Who walks?* *Someone.*). As its own turn after the question it opens with `yal` (answer), `yam` / `yar` (hedged answer), `yel` / `yem` (a guess to confirm, blank stays open; after any other sentence it checks a word heard), `yul` (one reading, *don't let it be this one* for whatever is at hand: after a fill-ask it rules that one out and fills nothing; anywhere else it bans the thing), or a call with no act word (`yalazun azozon.` reads like `yalazun yal azozon.`). `yol` + one citation is not a turn. Only the sentence right after the question fills the blank, whoever says it; not a sentence after a goodbye, a reply opening with a sentence linker, or a name inside a quote. A reply of more than one noun is a short reply and keeps the blank's letter; a `var` blank takes the verb alone. Join vowel `a` = who/what, `u` = who/what else (`zur`, `vur`, `xur`). Resume `-r` and role pointers point back; they are not blanks. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #fill-ask | rows 64faaf2f1483 | prose 5a869547d443 | first stamp by agent 2026-12-12
+stamp: #fill-ask | rows 185a35de3232 | prose 6ffc65f87081 | confirmed by agent 2026-12-16, prose changed
 rows: 5 (src/grammar/questions/core.ts)
 row link.answer | predicate | allowed
   reads: link | key answer:answer
   predicate: fillAnswers (kept as code)
-  also cites: questions.md#fill-ask, questions.md#fill-ask, questions.md#fill-ask
+  also cites: questions.md#fill-ask, questions.md#fill-ask, questions.md#fill-ask, fill-ask-jobs.md#what-kind, questions.md#fill-ask, questions.md#fill-ask
   accept: yel zar vowurol. azozon.
 row reading.blankAnswer | placement | allowed
   template: [sentence] statement:(root a {parser.FORCE_CONSTRUCTIONS})? fillers:…+
@@ -135,7 +135,7 @@ row reading.blankAnswer | placement | allowed
   reads: structure | key reading:blankAnswer
   prefer: implied when absent: carried
   solve: fn fill
-  also cites: questions.md#fill-ask, questions.md#fill-all
+  also cites: questions.md#fill-ask, questions.md#fill-all, questions.md#fill-all, questions.md#fill-ask, questions.md#fill-ask, questions.md#fill-all
   accept: yel zar dar vayebel. zazozon dodozel.
 row citationInClause | predicate | closed | rejects citationInClause
   predicate: enforceCitationSentences (kept as code)
@@ -184,7 +184,7 @@ Put the blank first in the body, and the other words in their statement order af
 
 A blank that completes another word comes first together with that word: *like whom?* is `hewem blar`, so `yel hewem blar zazozon vowurol.` asks *Whom does Azozon walk like?*
 
-Now the reply. If the blank asks who or what (`zar` or `dar`) and the reply is one noun, not a full sentence, write it as a [citation](word-endings.md#citation-forms): the root and its ending with no role letter, along with any adjectives that describe it. Leave no join `-r` in the answer, because that `-r` was the blank. A full-sentence answer uses ordinary role letters.
+Now the reply. If the blank asks for a noun, as `zar` and `dar` do, and the reply is one noun, not a full sentence, write it as a [citation](word-endings.md#citation-forms): the root and its ending with no role letter, along with any adjectives that describe it. The blank already gives the role, so the noun needs no letter. A full-sentence answer uses ordinary role letters.
 
 > `azozon.`
 >
@@ -252,7 +252,7 @@ A reply of more than one noun keeps its letters. It's a short reply: a sentence 
 >
 > "What does Azozon see?" "A dog and Alazun."
 
-A `/b/` blank takes a reply on `/b/` the same way.
+A `/b/` blank takes a reply on `/b/` the same way. It asks for a noun too, so one noun can be a citation again: `yel bar zazozon vezuyol. alazun.`
 
 > `yel bar zazozon vezuyol. balazun bahelan bal.`
 >
@@ -267,6 +267,8 @@ A `var` blank asks what someone does, so its reply is the verb alone.
 > y-question | v-wh | z-Azozon . v-walk
 >
 > "What does Azozon do?" "Walks."
+
+A join `-r` in a reply is not a blank. As in any statement, it stands for one you aren't naming, so in `yel zar vowurol. zar.` the reply is *Someone.*
 
 Every blank so far has the join vowel `a` and asks *who* or *what*. To ask *who else* or *what else*, change that vowel to `u`. (cue: think of `a` as *add* and `u` as *undo*.)
 
@@ -328,9 +330,9 @@ The tone mark `?` shows the raised voice of a question in writing. You never nee
 In English the `?` ends the sentence. Here it comes before the words it applies to, and the sentence still ends in a period. Take the `?` out of either example and you have `yel zazozon vowurol.` or `yel zar vowurol.` from the sections above, and each is still a question.
 
 ### Fill-all {#fill-all}
-<!-- Agent summary: several roles asked at once = join `-r` in every role to fill, all the blanks first (`yel zar dar vayebel.`); the answer is a short reply that fills all of them in the question's order, each filler keeping its blank's letter. Several members of one role (*who all?*) = `-x` after the blank (`yel zarx vowurol.`); the answer lists them with a join. A kind before the blank asks within that kind (`yel zeyel zarx vowurol.` = *Which people walk?*). Only one role unknown → `-r` only there, and the known thing is an ordinary `-l` / `-m` word. -->
+<!-- Agent summary: several roles asked at once = join `-r` in every role to fill, the blanks usually first (`yel zar dar vayebel.`); the answer is a short reply that fills all of them in the question's order, each filler keeping its blank's letter. Several members of one role (*who all?*) = `-x` after the blank (`yel zarx vowurol.`); the answer lists them with a join. A kind before the blank asks within that kind (`yel zeyel zarx vowurol.` = *Which people walk?*). Only one role unknown → `-r` only there, and the known thing is an ordinary `-l` / `-m` word. A blank may also stay in its statement place, after a known word (`yel zazozon dar vayebel.` = `yel dar zazozon vayebel.`). -->
 
-To ask *who sees what?*, put join `-r` in every role you want filled, and put all the blanks first. Each of those `-r` words is a blank, and the answer is expected to **fill all** of them, in the order the question gave them. It's a short reply, a sentence that only fills blanks, so each filler keeps its blank's letter, as [a reply of more than one noun](#fill-ask) does.
+To ask *who sees what?*, put join `-r` in every role you want filled. The blanks usually come first, as one blank does. Each of those `-r` words is a blank, and the answer is expected to **fill all** of them, in the order the question gave them. It's a short reply, a sentence that only fills blanks, so each filler keeps its blank's letter, as [a reply of more than one noun](#fill-ask) does.
 
 > `yel zar dar vayebel. zazozon dodozel.`
 >
@@ -360,11 +362,13 @@ If only one role is unknown, put join `-r` only there. Write the known thing as 
 >
 > "Azozon."
 
+A blank can also stay where its word sits in a statement, after a known word: `yel zazozon dar vayebel.` asks *What does Azozon see?*, as `yel dar zazozon vayebel.` does. The two orders ask the same question, so keep the statement order whenever it comes to you more easily.
+
 ### Polar particle (*yes* / *no* / *sure*) {#polar-particle}
 <a id="answers"></a>
 <!-- Agent summary: polar particle = `y` + two vowels + `-l` (firm) or `-m` (softer). Stands alone as a whole turn, or opens a turn before a sentence body (then no `yal` as well: `yaol zazozon vowurol.`). `yaol` / `yaom` = the claim matches, or *got it*; `yuol` / `yuom` = the claim does not match; `yael` / `yaem` = take up an offered option, *sure*. At most two polar words, side by side, none before an act word: the same word twice insists (`yuol yuol.` *No, no!*); in two different words the first is the answer and the second qualifies it (`yaol yuol.` *Yes, but partly no*). `yaol.` as its own turn after your own statement backs it up. Check-back: `yel yaol.` after a statement = *…, right?*; soft `yem yaol.` = *…, isn't it?* `yul` forbids (*don't*); *not X* inside the clause is the join `zul` / `vul`; neither is a polar word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #polar-particle | rows daa91064e758 | prose 36e2985ab263 | confirmed by agent 2026-12-12, prose unchanged
+stamp: #polar-particle | rows 376b5f67fb11 | prose 36e2985ab263 | confirmed by agent 2026-12-16, prose unchanged
 rows: 7 (src/grammar/questions/polar.ts)
 form fuller / starter | set parser.POLAR_CONSTRUCTIONS
 row sentence.leftEdge.Polar | placement | allowed
@@ -374,6 +378,12 @@ row sentence.leftEdge.Polar | placement | allowed
   prefer: slot polar
   also cites: questions.md#polar-particle, questions.md#polar-particle, questions.md#polar-particle, polar-inventory.md#polar-pairs
   accept: yaol.
+row reading.checkBack | placement | allowed
+  template: [sentence] calls:(y -n)* act:act{1,2} polar:{parser.POLAR_CONSTRUCTIONS}{1,2} body:…{0,0}
+  at: turn
+  reads: frame:force | key edge:force
+  also cites: questions.md#polar-particle, polar-inventory.md#check-backs, polar-inventory.md#check-backs, polar-inventory.md#check-backs, polar-inventory.md#check-backs
+  accept: zazozon vowurol. yel yaol.
 row polar.doubled | word | allowed
   slot: {parser.POLAR_CONSTRUCTIONS}
   also cites: polar-inventory.md#polar-pairs
@@ -401,10 +411,6 @@ row polarOrder | predicate | closed | rejects polarOrder
   also cites: questions.md#polar-particle, questions.md#polar-particle, polar-inventory.md#answer-command, polar-inventory.md#answer-command, polar-inventory.md#polar-pairs
   accept: yaol. yel zazozon vowurol.
   reject: yael yal.
-row reserved.topicOnlyQuestion | word | closed
-  decision: D-31
-  advice: For a throwaway *And you?* after a sentence, ask `yel zazozon zam.`, which leaves the topic where it was.
-  no spelling: the rule rejects a shape, so the row has no witness
 -->
 
 After a *yes* / *no* question, you often answer with a short word that means *yes*, *no*, or *I’ll take that*. That answer is a **polar particle**. Write `y`, then two vowels, then `-l` (firm) or `-m` (softer). It can stand alone as a whole turn, or it can sit at the start of a turn before a sentence body.
@@ -595,12 +601,12 @@ y-question | z-wh | d-coat | v-find . y-question | Ahelan
 
 #### Ageben → English {#beginner-ageben-to-english}
 
-**1.** `yem zahelan vayebel dogobal.`
+**1.** `zahelan dogobal vayebel. yem.`
 
 ::: details Show answer
-y-soft-question | z-Ahelan | v-see | d-coat
+z-Ahelan | d-coat | v-see . y-soft-question
 
-*Is Ahelan seeing the coat, I wonder?*
+*Ahelan sees the coat.* *Hm?* (a gentle question about what was just said)
 :::
 
 **2.** `yel zur derewul vumewel. zahelan zalazun zal.`

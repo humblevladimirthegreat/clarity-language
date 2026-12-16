@@ -69,16 +69,25 @@ function isEmptyClauseJoin(clause: Clause): boolean {
  * A claim with no verb (predication.md#existence): a `/z/` subject plus a predicate, a `/ɡ/` word (a predicate unit, a
  * hinge's predicate adjective, or a sentence-final shared `/ɡ/` right after a list's join that is not a fence's kind), an
  * IDENTITY pair, or a place hook with its `/b/`. A genitive `om` pair is not a predicate, but a `/ɡ/` the subject's package
- * keeps right before it is (`zodozel gelazem om buwen.`).
+ * keeps right before it is (`zodozel gelazem om buwen.`). `g` for a claim that says a `/ɡ/` word of its subject, which a
+ * lone `vul` reply denies (fill-ask-jobs.md#short-replies); `place` for a place hook with its `/b/` and no `/ɡ/` word.
  */
-function isVerblessClaim(clause: Clause, shared: readonly SharedRecord[]): boolean {
+export function verblessClaim(clause: Clause, shared: readonly SharedRecord[]): "g" | "place" | undefined {
+  if (saysG(clause, shared)) return "g";
+  const subjectAt = clause.units.findIndex((unit) => unit.kind === "np" && unit.coord.level === "z");
+  const rest = subjectAt < 0 ? [] : clause.units.slice(subjectAt + 1);
+  const place = rest.some((unit, i) => unit.kind === "hook" && unit.job === "extraNoun" && rest[i + 1]?.kind === "np" && (rest[i + 1] as { coord: NpCoord }).coord.level === "b");
+  return place ? "place" : undefined;
+}
+
+/** A verbless claim's `/ɡ/` word: each way a subject has one said of it (`verblessClaim`). */
+function saysG(clause: Clause, shared: readonly SharedRecord[]): boolean {
   const subjectAt = clause.units.findIndex((unit) => unit.kind === "np" && unit.coord.level === "z");
   if (subjectAt < 0) return false;
   if (clause.predicateAdj) return true;
   // A `/ɡ/` predicate, graded or a blank, may come before its subject too (`gamahum zarl zazozon vowurol.`, `yel gar zodozel.`).
   if (clause.units.some((unit) => unit.kind === "predicate" || unit.kind === "gCoord")) return true;
   const rest = clause.units.slice(subjectAt + 1);
-  if (rest.some((unit, i) => unit.kind === "hook" && unit.job === "extraNoun" && rest[i + 1]?.kind === "np" && (rest[i + 1] as { coord: NpCoord }).coord.level === "b")) return true;
   const subject = clause.units[subjectAt] as { coord: NpCoord };
   const next = rest[0];
   const last = subject.coord.parts.at(-1)?.items.at(-1);
@@ -127,7 +136,7 @@ function isLoneSake(clause: Clause): boolean {
  * A lone topic word: `/x/` on a name or noun with no clause after it, a sentence of its own (topic.md): a content word,
  * a compound (`xwuzeduyol`, `xazozoxalazun`), or a marked span (`glegol x<kimchi>`).
  */
-function isLoneTopic(body: BodyClause): boolean {
+export function isLoneTopic(body: BodyClause): boolean {
   const word = body.linker;
   if (body.clause.units.length > 0 || word?.pos !== "x") return false;
   return word.family.kind === "content" || isTopicCompound(word) || isTopicSpan(word);
@@ -163,7 +172,7 @@ export function verblessKind(
   if (hasVerb(clause.units)) return undefined;
   if (body.fragment || isGreeting(clause) || isLoneSake(clause) || isEmptyClauseJoin(clause) || isLoneTopic(body)) return "kept";
   if (bodyIndex === 0 && isReactionTarget(utterance)) return "kept";
-  if (isVerblessClaim(clause, context.shared)) return "claim";
+  if (verblessClaim(clause, context.shared)) return "claim";
   const before = sentenceBeforeReply(utterances, context.goodbyes, utteranceIndex, bodyIndex);
   // A command or prohibition word (`yol`, `yul`).
   const command = (word: LexWord | undefined): boolean => word?.family.kind === "joinMarker" && (word.family.series === "o" || word.family.series === "u");

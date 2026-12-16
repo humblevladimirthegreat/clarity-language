@@ -57,7 +57,7 @@ export const grammar = {
     {
       id: "reading.bareQuestion",
       shape: "placement",
-      summary: "yol. / yom. with no body: Huh? / Hm?",
+      summary: "yel. / yem. with no body: Huh? / Hm?",
       at: ["turn"],
       placement: {
         scope: "sentence",
@@ -78,8 +78,8 @@ export const grammar = {
     },
 
     // ---- Fill-ask: the reply ----
-    // The reply right after a fill-ask question fills its blank (`fillAnswers`, resolve.ts): a one-noun citation, or a
-    // sentence whose lettered words match the blanks. A reply opening with an act word other than a statement word, a
+    // The reply right after a fill-ask question fills its blank (`fillAnswers`, resolve.ts): a one-noun citation after a
+    // blank that asks for a noun (`zar`, `dar`, `bar`), or a sentence whose lettered words match the blanks. A reply opening with an act word other than a statement word, a
     // linker, or one after a goodbye fills nothing.
     {
       id: "link.answer",
@@ -89,21 +89,26 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "questions.md#fill-ask", quote: "Only the one right after the question fills the blank, whoever says it." },
-        { anchor: "questions.md#fill-ask", quote: "If the blank asks who or what (`zar` or `dar`) and the reply is one noun, not a full sentence, write it as a [citation](word-endings.md#citation-forms): the root and its ending with no role letter, along with any adjectives that describe it." },
+        { anchor: "questions.md#fill-ask", quote: "If the blank asks for a noun, as `zar` and `dar` do, and the reply is one noun, not a full sentence, write it as a [citation](word-endings.md#citation-forms): the root and its ending with no role letter, along with any adjectives that describe it." },
+        { anchor: "questions.md#fill-ask", quote: "The blank already gives the role, so the noun needs no letter." },
+        { anchor: "questions.md#fill-ask", quote: "It asks for a noun too, so one noun can be a citation again: `yel bar zazozon vezuyol. alazun.`" },
+        { anchor: "fill-ask-jobs.md#what-kind", quote: "It keeps its `g`: a [citation](questions.md#fill-ask) with no letter is a noun, so it answers only a blank that asks for a noun." },
         { anchor: "questions.md#fill-ask", quote: "That's a wish about what happens and makes no claim, so it fills nothing, and the blank is still open." },
         { anchor: "questions.md#fill-ask", quote: "A [goodbye](word-endings.md#greeting) ends the conversation, so no sentence after a goodbye fills a blank." },
       ],
-      accept: ["yel zar vowurol. azozon.", "yel zar vowurol. yal azozon.", "yel zar dar vayebel. zazozon dodozel.", "yel zar vowurol. yul azozon."],
+      accept: ["yel zar vowurol. azozon.", "yel zar vowurol. yal azozon.", "yel zar dar vayebel. zazozon dodozel.", "yel zar vowurol. yul azozon.", "yel bar zazozon vezuyol. alazun.", "yel gar zodozel. gelazem."],
       reject: [],
+      // After an adjective blank a citation fills nothing.
+      differ: [["yel gar zodozel. azozon.", "yel zar vowurol. azozon."]],
     },
-    // A verbless reply whose lettered words fill the question's blanks (`addReadingConstructions`, construction-trace.ts:
-    // a short reply with a `sameRole` answer). The one-noun citation answer is `link.answer`'s alone. *Right after the
+    // A verbless reply that fills the question's blanks (`addReadingConstructions`, construction-trace.ts: a short reply
+    // with a `sameRole` answer, or a one-noun citation that `link.answer` ties to a noun blank). *Right after the
     // question* has no position (run-state R3, Fields).
     {
       id: "reading.blankAnswer",
       shape: "placement",
       summary: "a verbless reply that fills the blank of the question before",
-      reader: "A sentence with no `v-` verb right after a question with a blank (`z-wh`, `h-when`, …) answers it: its words fill the blank, and the rest of the question's clause carries over. `y-question | z-wh | v-walk . z-X` = *Who walks? X.* Translate it as a short answer, without repeating the question's verb.",
+      reader: "A sentence with no `v-` verb right after a question with a blank (`z-wh`, `h-when`, …) answers it: its words fill the blank, and the rest of the question's clause carries over. `y-question | z-wh | v-walk . z-X` = *Who walks? X.* A lone noun with no role letter after a `z-wh`, `d-wh` or `b-wh` blank fills it the same way. Translate it as a short answer, without repeating the question's verb.",
       at: ["turn"],
       placement: {
         scope: "sentence",
@@ -130,9 +135,24 @@ export const grammar = {
         { anchor: "questions.md#fill-ask", quote: "A reply of more than one noun keeps its letters." },
         { anchor: "questions.md#fill-ask", quote: "It's a short reply: a sentence that only fills the blank." },
         { anchor: "questions.md#fill-all", quote: "It's a short reply, a sentence that only fills blanks, so each filler keeps its blank's letter, as [a reply of more than one noun](#fill-ask) does." },
+        { anchor: "questions.md#fill-all", quote: "To ask *who sees what?*, put join `-r` in every role you want filled." },
+        { anchor: "questions.md#fill-ask", quote: "A join `-r` in a reply is not a blank." },
+        { anchor: "questions.md#fill-ask", quote: "As in any statement, it stands for one you aren't naming, so in `yel zar vowurol. zar.` the reply is *Someone.*" },
+        { anchor: "questions.md#fill-all", quote: "A blank can also stay where its word sits in a statement, after a known word: `yel zazozon dar vayebel.` asks *What does Azozon see?*, as `yel dar zazozon vayebel.` does." },
       ],
-      accept: ["yel zar dar vayebel. zazozon dodozel.", "yel zar vowurol. zazozon zahelan zal.", "yel bar zazozon vezuyol. balazun bahelan bal."],
+      accept: [
+        "yel zar dar vayebel. zazozon dodozel.",
+        "yel zar vowurol. zazozon zahelan zal.",
+        "yel bar zazozon vezuyol. balazun bahelan bal.",
+        "yel zar vowurol. azozon.",
+        "yel bar zazozon vezuyol. alazun.",
+        "yel zar vowurol. zar.",
+        "yel zazozon dar vayebel. dodozel.",
+      ],
       reject: [],
+      same: [["yel zazozon dar vayebel.", "yel dar zazozon vayebel."]],
+      // A join `-r` in the reply names no one; it is not the question again.
+      differ: [["yel zar vowurol. zar.", "yel zar vowurol. yel zar vowurol."]],
     },
 
     // ---- Question tone (`?`) ----
@@ -247,9 +267,6 @@ export const grammar = {
       { anchor: "questions.md#beginner-pick-one", quote: "*No.*", why: "a practice gloss" },
       { anchor: "questions.md#beginner-pick-one", quote: "y-no", why: "a practice gloss" },
     ],
-    pending: [
-      { anchor: "questions.md#fill-ask", quote: "Leave no join `-r` in the answer, because that `-r` was the blank.", why: "the engine accepts a join `-r` reply (`yel zar vowurol. zar.` parses as `z-something`) (run-state R3, Differences)" },
-      { anchor: "questions.md#fill-all", quote: "To ask *who sees what?*, put join `-r` in every role you want filled, and put all the blanks first.", why: "the engine accepts a blank after a known word (`yel zazozon dar vayebel.`) (run-state R3, Differences)" },
-    ],
+    pending: [],
   },
 } satisfies GrammarFile;

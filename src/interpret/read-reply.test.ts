@@ -161,6 +161,10 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     ["a citation after `zar` with a statement word", "yel zar vowurol. yal azozon.", "[yal] v:vowurol z:azozon"],
     ["a citation after `dar` fills `d`, not `z`", "yel zazozon dar vayebel. ogozel.", "[ogozel] v:vayebel z:zazozon d:ogozel"],
     ["a citation after a range blank fills the ends' role (ranges.md#ranges)", "yel zazozon aor zahelan varuyol. yal alazun.", "[yal] v:varuyol z:alazun"],
+    ["a citation after `bar` fills `b`", "yel bar zazozon vezuyol. alazun.", "v:vezuyol z:zazozon b:alazun"],
+    ["a citation after an adjective blank fills nothing and stays a greeting", "yel gar zodozel. azozon.", "[azozon] v:- z:azozon"],
+    ["a citation after a hooked `bl-` blank fills nothing (fill-ask-jobs.md#where)", "yel zodozel om blar vowurol. alazun.", "[alazun] v:- z:alazun"],
+    ["a join `-r` in the reply fills the blank as *someone*", "yel zar vowurol. zar.", "[zar] v:vowurol z:list"],
   ];
   it("questions.md#fill-ask: a citation reply fills the blank it answers", () => {
     assert.deepEqual(
@@ -242,6 +246,16 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     // A joined verb is denied whole, as `val vul` writes it.
     const verb = last("zahelan vowurol veruvol val. vul.").claim.verb;
     assert.ok(verb?.kind === "list" && verb.parts.length === 2 && verb.parts[1]!.join?.raw === "vul" && verb.parts[1]!.members.length === 0);
+  });
+
+  it("fill-ask-jobs.md#short-replies: a reply never reaches past a quote", () => {
+    // Inside a quote, a short reply at its start has no sentence before it: the quote's words stay unread, and the reply
+    // takes nothing from the sentence before the quote.
+    const inside = readParse(parse("zazozon vowurol. zalazun d[hal.] varuyol.", tables));
+    const quote = inside[1]!.claim.roles.d;
+    assert.deepEqual([quote?.kind, quote?.kind === "quote" && quote.readings, inside[1]!.unread.map((u) => u.reason)], ["quote", [], ["quoteParse"]]);
+    // After a sentence that holds a quote, a reply adds to that sentence, not to the quoted words.
+    assert.equal(shape(last("zalazun d[zazozon vozuyel] varuyol. hal.")), "[hal] [d[zazozon vozuyel]] v:varuyol z:zalazun d:d[zazozon vozuyel]");
   });
 
   it("fill-ask-jobs.md#short-replies: a lone `vul` with no sentence before keeps its reading", () => {
