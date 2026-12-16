@@ -524,7 +524,7 @@ Source: [clause.md](/clause)
 
 <!-- generated:unassigned-rows fill-ask -->
 - **closed ([D-79](design-decisions.md)):** A blank answer keeps its blank's letter. Spellings: `yel bar zahelan vowurol. zazozon.`, `yel war guzemel zazozon. hanurul.`, `yel war guzemel zazozon. hal.`; parser: `replyLetterMismatch`. Row `replyLetterMismatch`.
-- **closed ([D-80](design-decisions.md)):** The host is written after it (`wal guzemel.`). Spellings: `welazem.`, `yel zazozon vowurol. welazem.`, `yel zazozon guzemel gelazem vowurol. wal.`; parser: `wReplyHostless`. Row `wReplyHostless`.
+- **closed ([D-80](design-decisions.md)):** The host is written after it (`zodozel vowurol. wal guzemel.`). Spellings: `welazem.`, `yel zazozon vowurol. welazem.`, `yel zazozon guzemel gelazem vowurol. wal.`; parser: `wReplyHostless`. Row `wReplyHostless`.
 - **closed ([D-81](design-decisions.md)):** Give it the sentence it answers, a verb, or a subject + predicate. Spellings: `hanurul.`, `zevelal thohem blerulal.`, `wal guzemel.`, `zazozon vowurol. azozon. azozon. hanurul.`, `zazozon balazun darl vezuyol zagayul veruvol.`, `zalazun gorel dazozon.`; parser: `shortReplyNoSentence`. Row `shortReplyNoSentence`.
 - **open:** A lone `/b/` noun with nothing before it (as on a gift tag: *For Azozon.*) has no reading of its own yet: it is rejected as a short reply with no sentence. Spellings: `bazozon.`; parser: `shortReplyNoSentence`. Row `reserved.loneBNoun`.
 <!-- /generated -->
