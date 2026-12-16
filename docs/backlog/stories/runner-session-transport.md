@@ -83,6 +83,8 @@ The runner itself must stay a process started from a terminal: a session's Bash 
    **Class:** blocking, Process.
    **Recommendation (medium):** (a). The runner then keeps working unattended with no driver session open, and `run-stats` compares the two before the default changes.
 
+   **User decision (2026-12-16):** (a). The runner then keeps working unattended with no driver session open, and `run-stats` compares the two before the default changes.
+
 2. **The roles that run without AGENTS.md.** The retro, the auditor and the optimization applier run with AGENTS.md off today; a subagent cannot turn it off by environment.
    - (a) Run them as subagents through the driver like the rest, AGENTS.md loaded if Claude Code loads it into subagents.
    - (b) Keep these three on `claude -p` whatever `transport` says.
@@ -91,6 +93,8 @@ The runner itself must stay a process started from a terminal: a session's Bash 
    **Recommendation (low):** (a). One transport for every role is simpler to run and to compare, and AGENTS.md is a small share of these agents' context.
    **Settled by:** whether a subagent loads AGENTS.md at all, and what it adds to a retro's cost; phase 1 can measure both on one retro.
 
+   **User decision (2026-12-16):** (a). One transport for every role is simpler to run and to compare, and AGENTS.md is a small share of these agents' context.
+
 3. **Where the 1-hour subagent cache is set.** A 1-hour cache write costs more than a 5-minute one, so it pays only for agents that wait more than five minutes between calls.
    - (a) `experimental.cacheTtl: 1h` in the frontmatter of the agent files the runner starts (`phase-owner`, `run-merger`, `retro`, `auditor`, `optimization-applier`); leaves keep the 5-minute cache.
    - (b) `subagentPromptCacheTtl: "1h"` in `.claude/settings.json`, for every subagent of every session.
@@ -98,3 +102,5 @@ The runner itself must stay a process started from a terminal: a session's Bash 
 
    **Class:** blocking, Process.
    **Recommendation (medium):** (a). It reaches exactly the agents that wait, and a leaf that waits long already runs its checks in the foreground; the frontmatter key is marked experimental, so the driver procedure names (c) as the fallback.
+
+   **User decision (2026-12-16):** (a). It reaches exactly the agents that wait, and a leaf that waits long already runs its checks in the foreground; the frontmatter key is marked experimental, so the driver procedure names (c) as the fallback.
