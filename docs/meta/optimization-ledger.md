@@ -154,6 +154,15 @@ Notified is none until the first notice.
 - **Notified:** 2026-12-15, about 55 critical-path minutes
 - **Status:** open
 
+### scoped-verify-before-full-verify
+
+- **Cause:** `conducting.md#quiet-verification` asks for `verify --changed` before each cluster's commit and one full `verify` at the phase's end, so the phase's last cluster is checked twice; the scoped runs also fail first on a stale read-by block that only `page-readers --write` refreshes, so owners run it again after the `--write`
+- **Estimate:** about 6 to 8.5 critical-path minutes per run, 2 retros, about 14.5 critical-path minutes in total
+- **Fix size:** small, `conducting.md#quiet-verification` (drop `--changed` for the last cluster when the full `verify` comes next, and run every `--write` the change touches before `verify --changed`); it removes a check run, so the first sketch is the user's
+- **Source:** `tips-from_rulings-comparatives-relations.md`, `tips-from_rulings-stand-ins.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
