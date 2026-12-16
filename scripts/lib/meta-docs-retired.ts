@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { checkoutAt } from "./checkouts.ts";
-import { testFileRanges } from "./meta-docs-code-cites.ts";
+import { rangesOf } from "./meta-docs-code-cites.ts";
 import { isMetaPage } from "./meta-docs-pages.ts";
 import { epicFile, epicFiles, epicRel } from "./plan-paths.ts";
 import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
@@ -98,11 +98,9 @@ export function scanRetired(
   const used = new Set<RetiredExempt>();
   for (const source of sources) {
     if (!isRetiredSource(source.file)) continue;
-    let ranges: [number, number][] | undefined;
     const inRange = (at: number) => {
       if (!source.file.endsWith(".test.ts")) return true;
-      ranges ??= testFileRanges(source.text, source.file);
-      return ranges.some(([from, to]) => from <= at && at < to);
+      return rangesOf(source, true).some(([from, to]) => from <= at && at < to);
     };
     for (const term of terms) {
       const exempt = term.exempt.find((e) => e.file === source.file);

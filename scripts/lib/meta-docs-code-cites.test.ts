@@ -9,6 +9,7 @@ import {
   CODE_CITES_ALLOW,
   codeCites,
   commentRanges,
+  rangesOf,
   scanCodeCites,
   testFileRanges,
   type CodeCiteTargets,
@@ -209,5 +210,19 @@ describe("citeBacklog", () => {
   it("finds the comment ranges of a file", () => {
     const text = 'const a = "b"; // c\n/* d */';
     assert.deepEqual(commentRanges(text).map(([from, to]) => text.slice(from, to)), ["// c", "/* d */"]);
+  });
+});
+
+describe("rangesOf", () => {
+  it("equals testFileRanges and commentRanges on the same text, and returns the same array again", () => {
+    const text = 'describe("a", () => {}); // c\n/* d */ const e = "f";';
+    const page = { file: "src/a.test.ts", text };
+    const titled = rangesOf(page, true);
+    const comments = rangesOf(page, false);
+    assert.deepEqual(titled, testFileRanges(text, page.file));
+    assert.deepEqual(comments, commentRanges(text, page.file));
+    assert.notDeepEqual(titled, comments);
+    assert.equal(rangesOf(page, true), titled);
+    assert.equal(rangesOf(page, false), comments);
   });
 });

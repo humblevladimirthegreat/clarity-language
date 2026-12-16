@@ -1056,7 +1056,7 @@
     "tracked": true
   },
   "scripts/lib/deps.test.ts": {
-    "hash": "20bab8cb1ce0",
+    "hash": "c7a17f63c2e5",
     "reads": [
       "tsconfig.json"
     ],
@@ -1508,7 +1508,7 @@
     "tracked": true
   },
   "scripts/lib/meta-docs-code-cites.test.ts": {
-    "hash": "6d5edd4b91f6",
+    "hash": "a583156380bb",
     "reads": [
       "package.json",
       "tsconfig.json"
