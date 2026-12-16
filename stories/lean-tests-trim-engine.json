@@ -1,7 +1,68 @@
 {
   "created": "2026-12-12T12:05:21.380Z",
   "life": {
-    "status": "todo"
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 23.74
+      }
+    ],
+    "finished": [
+      "1"
+    ],
+    "phases": [
+      "1"
+    ],
+    "sessions": [
+      "4f8640eb-54b2-4222-8311-42ce152bfd51"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 11
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 10
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 23.74
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 11
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 11
+        },
+        "exit": 0,
+        "id": "runner-2",
+        "step": "retro",
+        "usd": 1.21
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 11
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 11
+        },
+        "id": "runner-3",
+        "step": "optimize",
+        "usd": 0
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-15T23:13:08.069Z"
   },
   "priority": {
     "at": "2026-12-13T14:51:07.936Z",
