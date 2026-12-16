@@ -1,6 +1,6 @@
 # Handoff: rulings-spans-causation
 
-**Status:** IN PROGRESS, 2026-12-16, phase 3 done: C1, C1b, C2a and C2b (spans, items 1, 2, 4, 5) are committed and green, the full `verify` passed; C3 (item 3, the solver's aside row) and C4 (the close) are left. Decision 1 is the user's, (a).
+**Status:** IN PROGRESS, 2026-12-16, phase 4 done: C1, C1b, C2a, C2b and C3 (every item, and decision 4) are committed and green, the full `verify` passed after C3; only C4 (the close) is left. Decision 1 is the user's, (a).
 
 Story `rulings-spans-causation.md`; design `grammar-rulings.md#spans-causation`, worked as `grammar-rulings.md#how` says, with decision 4 of `grammar-rulings.md#open-decisions`.
 
@@ -11,7 +11,7 @@ Clusters: **C1** causation (rows, pages, the hinge stack, the closed-hinge `same
 - D1 (every repro ran first, already-settled items recorded): holds, phase 1; the outputs are under Facts.
 - D2 (item 1, rule 4, `glegol y[odoze].` fails with `ySpanType`): C2b, holds, phase 3.
 - D3 (item 2, rule 1, `zazozon D<kimchi> vayebel.`): C2b, holds, phase 3; by the user's decision 1 (a) it holds by an accept witness and a `same` pair, with no parser change.
-- D4 (item 3, rule 6, a turn with an aside is read and `? zazozon vezuvel.` answered): C3, open.
+- D4 (item 3, rule 6, a turn with an aside is read and `? zazozon vezuvel.` answered): C3, holds, phase 4.
 - D5 (item 4, rule 1, a topic word inside an aside is rejected): C2b, holds, phase 3.
 - D6 (item 5, rule 1, a `-r` inside a cite binds nothing outside it, with a witness): C2b, holds, phase 3 (already settled in the reader; the witness and a reader test were added).
 - D7 (item 6, rule 1, a clause with two islands is rejected): C2a, holds, phase 2.
@@ -24,13 +24,13 @@ Clusters: **C1** causation (rows, pages, the hinge stack, the closed-hinge `same
 - D14 (item 14, rule 2, `zazozon vudurul thahul blalazun.` an accept witness, `fault.md#fault` says what it means): C1, holds, phase 1.
 - D15 (item 15, rule 2, `zazozon vudurul thahul blerulal.` an accept witness, the page says why it contradicts itself): C1, holds, phase 1.
 - D16 (decision 4, a hinge stack is rejected with or without a stand-in, `open`): C1 and C1b, holds, phase 2.
-- D17 (`grammar-rows --check` passes for both families, `unassigned-rows --write` leaves no diff): C4, open. `--check` passes for all five files today.
-- D18 (each changed section's stamp confirmed): C4, open.
-- D19 (`find.mjs --from REV` lists no broken doc example): C4, open; each parser cluster runs it after its change.
-- D20 (`engine-diff --diff` shows only the settled items' changes): C4, open; the start baseline of the phase that makes the first edit saves the record (`--harness`).
+- D17 (`grammar-rows --check` passes for both families, `unassigned-rows --write` leaves no diff): C4, open. `--check` passes for all five files after C3 (61 rows, 0 findings); `unassigned-rows -- --write` has not run since C2b.
+- D18 (each changed section's stamp confirmed): C4, open. After C3 the one stamp that failed, `spans.md#writing`, is confirmed, and the full `verify` passed.
+- D19 (`find.mjs --from REV` lists no broken doc example): C4, open; C3 changed nothing the parser reads, and the count was 0 after C2b.
+- D20 (`engine-diff --diff` shows only the settled items' changes): C4, open; the diff after C3 is under Facts, and C4 runs it once more only after an engine edit.
 - D21 (the phase report names each item's rule): C4, open.
-- D22 (`npm run verify -- --changed` passes): C4, open.
-- D23 (`npm run build` is clean): C4, open.
+- D22 (`npm run verify -- --changed` passes): C4, open; it passed on C3 before its commit.
+- D23 (`npm run build` is clean): C4, open; the full `verify` after C3, which runs the full build, passed.
 
 ## Done items that hold
 
@@ -47,29 +47,20 @@ Clusters: **C1** causation (rows, pages, the hinge stack, the closed-hinge `same
 - D2: `glegol y[odoze].`, `glegon y[odoze].`, `glegol y<abc>.`, `glegol y@<Sam>.`, `glegon y@[azozon alazun].` and `welazem glegol y[odoze].` are reject witnesses of `ySpanType` (rule 4), which also cites `spans-as-words.md#mention`; `src/parse/invalid-forms.test.ts`.
 - D3: `zazozon D<kimchi> vayebel.` is an accept witness of `word.family.foreign`, with a `same` pair against the lowercase spelling, citing the reworded sentence of `spans.md#loans` (rule 1's intuitive branch, the user's decision 1 (a)).
 - D5: the new row `asideTopic` (`src/grammar/spans/words.ts`) has eight reject witnesses, `zazozon vowurol th(xodozel zalen gamezem).` first (rule 1); `src/parse/invalid-forms.test.ts`.
+- D4: translation row 65 on `token.writingSpanSlot` (`src/grammar/spans/core.ts`): after `zazozon vezuvel th(zalazun vezuvel).` the probe prints `note t:0.0 unit:writingSpan`, `? zazozon vezuvel.` is `yes because t:0.0` and `? zalazun vezuvel.` is `unknown`; `src/interpret/translate-aside.test.ts`, `src/interpret/fixtures/solve-aside.txt` (rule 6).
 - D6: `xazozon zalazun d[zazozor vowurol] vezuyol.` is an accept witness of `sentence.npPackage.WritingSpan`, which cites the `-r` sentence of `quote-contents.md#topic-quotes`; `src/interpret/read.test.ts` (*a point-back inside a quote looks only within the quote*) asserts that the `-r` has no antecedent.
 
 ## Closed files
 
-`src/grammar/causation/because.ts`, `src/grammar/causation/core.ts`, `src/grammar/dependents/hinges.ts`, `src/interpret/equal.ts`, `src/interpret/equal.test.ts`, `docs/meta/interpreter.md` (C3 may edit its classification note), `docs/grammar/beginner/fault.md`, `docs/grammar/beginner/causation.md`, `docs/grammar/intermediate/cause.md`, `docs/grammar/intermediate/because-and-iff.md`, `docs/grammar/beginner/dependents.md` (its `#hinges` stamp only), `src/grammar/spans/islands.ts`, `docs/grammar/intermediate/scope-islands.md`, `src/parse/enforce-rows.ts`, `src/parse/tokenize.ts`, `src/parse/parse-core.ts`, `src/parse/enforce.ts`, `src/parse/enforce-structure.ts`, `src/grammar/spans/words.ts`, `docs/grammar/intermediate/quote-contents.md`, `docs/grammar/intermediate/spans-as-words.md` (its read-by block only), `src/parse/invalid-forms.test.ts`, `src/interpret/read.test.ts`. Every section whose rows changed so far has its stamp confirmed (`#choosing-a-hinge`, `#scope-islands` in phase 2; `#writing`, `#loans` and `#y-spans` of the spans page in phase 3, where `#topic-quotes` got its first stamp).
+`src/grammar/causation/because.ts`, `src/grammar/causation/core.ts`, `src/grammar/dependents/hinges.ts`, `src/interpret/equal.ts`, `src/interpret/equal.test.ts`, `docs/meta/interpreter.md` (C3 may edit its classification note), `docs/grammar/beginner/fault.md`, `docs/grammar/beginner/causation.md`, `docs/grammar/intermediate/cause.md`, `docs/grammar/intermediate/because-and-iff.md`, `docs/grammar/beginner/dependents.md` (its `#hinges` stamp only), `src/grammar/spans/islands.ts`, `docs/grammar/intermediate/scope-islands.md`, `src/parse/enforce-rows.ts`, `src/parse/tokenize.ts`, `src/parse/parse-core.ts`, `src/parse/enforce.ts`, `src/parse/enforce-structure.ts`, `src/grammar/spans/words.ts`, `docs/grammar/intermediate/quote-contents.md`, `docs/grammar/intermediate/spans-as-words.md` (its read-by block only), `src/parse/invalid-forms.test.ts`, `src/interpret/read.test.ts`, `src/grammar/spans/core.ts`, `docs/grammar/beginner/spans.md`, `src/interpret/translate.ts`, `src/interpret/translate-aside.ts`, `src/interpret/translate-aside.test.ts`, `src/interpret/fixtures/solve-aside.txt`, `src/interpret/fixtures/solve-aside.lp`, `src/interpret/match.ts`, `src/interpret/match.test.ts`, `src/interpret/solve-fns.ts`, `src/interpret/solve-fns.test.ts`. Every section whose rows changed so far has its stamp confirmed (`#choosing-a-hinge`, `#scope-islands` in phase 2; `#writing`, `#loans` and `#y-spans` of the spans page in phase 3, where `#topic-quotes` got its first stamp; `#writing` again in phase 4, for row 65).
 
 ## Clusters left
 
-In order.
-
-1. **C3, the solver's aside row** (D4; ~29k before its test and fixture). Run `npm run sweep -- --save` before its first edit.
-   - `src/interpret/translate.ts` (the dispatch in `Translator.reading()`), `src/interpret/translate-links.ts:255-290` (row 52, which names an aside), a new `src/interpret/translate-aside.ts` with its test
-   - `src/grammar/spans/core.ts` (`spanSlot.aside`, or `token.writingSpanSlot`: the row that takes the `solve` entry and its `table` line; the pending verdicts on a span's reading, whose `why` is *the solver leaves every turn with a span (`noRow unit:writingSpan`)*)
-   - `docs/grammar/beginner/spans.md` (`#asides-th`, read for the meaning; edited only if the stamp's comparison asks)
-   - `docs/meta/solver.md` (the translation table's generated line), `docs/meta/interpreter.md` if the classification note changes
-2. **C4, the close** (D17, D18, D19, D20, D21, D22, D23): `npm run grammar-rows -- --render --write`, `npm run unassigned-rows -- --write`, `npm run page-readers -- --write` (a page whose block changed fails `page readers` until it runs), `npm run grammar-rows -- --confirm` for each section whose stamp fails, `node scripts/find.mjs --from REV --count` (REV under Facts), `npm run engine-diff -- --diff`, the full `verify`, `npm run build`. After C2b all of these were run and are clean; C4 repeats them after C3.
+1. **C4, the close** (D17, D18, D19, D20, D21, D22, D23). No file of the story is open. What is left to run: `npm run unassigned-rows -- --write` (expect no diff), `node scripts/find.mjs --from REV --count` (REV under Facts; expect 0), then the landing: the phase report names each item's rule (the list under Facts), the full `verify` and `npm run build` after the runner's rebase. `npm run grammar-rows -- --render --write`, `npm run page-readers -- --write`, the `#writing` confirm, `npm run engine-diff -- --diff` and the full `verify` all ran after C3 and are clean; repeat one only after an edit or when the rebase brings a change under it.
 
 ## Open files
 
-- `src/grammar/spans/core.ts`: C3 adds the `solve` entry and drops the pending verdicts it settles; its C2b edits (`ySpanType`, `word.family.foreign`, `sentence.npPackage.WritingSpan`) are done.
-- `docs/grammar/beginner/spans.md`: `#loans` is done; C3 touches `#asides-th` only if its stamp asks.
-- `src/interpret/predicate-fns.ts`, `src/grammar/ids.generated.ts` (generated): each cluster adds its lines.
-- `docs/meta/unassigned-reserved.md` (generated), `scripts/lib/test-doc-reads.json` (record each test you edit with `npm run test-doc-reads -- --write FILE`).
+None. `docs/meta/unassigned-reserved.md` (generated) changes only if C4's `unassigned-rows -- --write` writes, and `scripts/lib/test-doc-reads.json` only if C4 edits a test (`npm run test-doc-reads -- --write FILE`).
 
 ## Facts
 
@@ -132,6 +123,17 @@ In order.
 - `sameReadings` never reads a resume as its antecedent (`zazozon vayebel xal zazozor vowurol.` differs from the same sentence with `zazozon`), so no `same` or `differ` pair can witness item 5; the reader test does.
 - `topic.md#topic`'s sentence *It never follows a clause join and never sits inside a dependent or an aside.* is still a pending verdict of `src/grammar/topic.ts`, whose `why` names `linkerMidSentence`; `asideTopic` now runs its aside part. That file is the story of `grammar-rulings.md`'s topic family, not this one.
 
+**Phase 4, C3.**
+
+- **Row 65** is the `solve` entry of `token.writingSpanSlot` (`fn: "dropAsides"`, `takes: ["unit:writingSpan"]`), which also cites *That’s why you can drop the aside and the sentence means the same.* `TABLE_ROWS` in `src/interpret/solve-fns.test.ts` is 65.
+- `dropAsides(readings): { asides: Map<ReadingId, Detail[]>; restore(): void }` (`src/interpret/translate-aside.ts`, a key of `SOLVE_FNS`) takes every `aside` detail out of the readings in place: on a claim (`th(…)`, `h(…)`), a noun (`ɡ(…)`, `gl(…)`), another detail (`w(…)`), a frame's party or details, at any depth of nested readings. `translate()` calls it before the first reading, pushes each written reading's asides onto `Translation.notes`, and restores in a `finally` after `finish()`. It does not go into a cite (a quote term, or the content of a `unit:writingSpan` frame), and it leaves a predicate that is itself an aside.
+- `detailsSubset` (`src/interpret/match.ts`) skips a query detail of kind `aside`, so a question or a fill question with an aside is matched as the same one without it.
+- Still left: a predicate aside (`zodozel g(gerulol).`, `noRow unit:writingSpan`), an aside whose words do not parse (`quoteParse unit:writingSpan`), every cite (`noRow unit:writingSpan`). The pending verdicts of `spans/core.ts` on a cite's reading and on what a `w(…)` aside comments on stay pending, their `why` reworded.
+- `npm run sweep -- --diff` after C3: `kept 5349 -> 5373`, `noRow unit:writingSpan 99 -> 74`, `noRow edge:force 665 -> 666` (the one doc example `yel zazozon vowurol th(zalazun vezuvel).`, left for its question word once the aside is dropped). No other fixture's golden changed; `solve-aside.lp` is new.
+- `npm run engine-diff -- --diff` after C3 (record from `4aef3cd7`): the 294 `sub` differences of C1 and C1b, and 11 `solve: output changed`, each a doc example with an aside (ten to `note t:0.0 unit:writingSpan`, and the `yel` question above).
+- **REV for D19** is `git merge-base HEAD main`, as phase 3 says.
+- **Rules, for D21:** item 1 rule 4; item 2 rule 1's intuitive branch (the user's decision 1 (a)); item 3 rule 6; item 4 rule 1; item 5 already settled (a witness and a reader test added); item 6 rule 1; items 7 and 8 rule 4; item 9 rule 2; item 10 rule 2; item 12 rule 2; item 13 rule 5; items 14 and 15 rule 2; decision 4 as the user decided, (a).
+
 **Engine facts.**
 
 - `lowerNative` (`src/parse/span-scan.ts:13-35`) reads every capital outside `<…>` as its lowercase letter, citing `phonology.md`; the tokenizer, the word parser, the mind map, the lint and retie call it.
@@ -161,3 +163,8 @@ In order.
 - **Item 4 does not read a cite's words** (autonomous, *Following the grammar*): a cite holds the quoted speaker's exact words, and the outer parse rejects nothing inside one.
 - **Item 5's witness sits on `sentence.npPackage.WritingSpan`** (autonomous, *Code shape*): no row is about a cite's inside, and that row is the cite as one role of the outer sentence.
 - **C2 is split into C2a (islands) and C2b (spans)** (autonomous, *Code shape*): the two share no row file or page, and C2a fit the context left in phase 2.
+- **Item 3 is autonomous, as measured** (*Following the grammar*, by `solver.md`'s test for a new row): row 65 adds no predicate and no inference, `sweep --diff` shows only its own `noRow` cleared, and no other fixture's golden changed.
+- **Row 65 drops every aside, under all four letters** (autonomous, *Following the grammar*): `spans.md#asides-th` says of the aside as such that *you can drop the aside and the sentence means the same*. A `w(…)` aside used to be written into its word's term as a detail, by no row; now it is dropped as the others are.
+- **The row works on the whole log in `translate()`, not as a call in `Translator.reading()`** (autonomous, *Code shape*): a noun with a `ɡ(…)` aside is written again where a later sentence resumes it, and `finish()` matches the pooled claims, so the asides stay out until the program is written and are put back after it.
+- **An aside in a query asks nothing in `match()`** (autonomous, *Following the grammar*): the fill job matches the asked claim after `translate()` has put the asides back, and the page's sentence holds for the one-step matcher as it does for the solver.
+- **A predicate aside stays left** (autonomous, *Following the grammar*): `zodozel g(gerulol).` without its aside is no sentence (a short reply), so no row of the sentence without it exists to take.
