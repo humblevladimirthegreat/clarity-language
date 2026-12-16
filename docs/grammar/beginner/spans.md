@@ -202,7 +202,7 @@ When you talk about a person or a place, the usual choice is to respell the name
 ### Calls and reactions (`/y/`) {#y-spans}
 <!-- Agent summary: a span under `/y/` calls someone by a name of several words or a foreign one, or reacts with a foreign word. Only an opaque span or a cite goes there, and it takes a call's or a reaction's slot in the turn's opening (speech-moves#turn-edge), before the act word. `@` decides which, as the ending does on a native `/y/` word (`-n` calls, `-l` / `-m` reacts): with `@` = a call to that person, `~@` for a name you are not sure of; without `@` = a foreign interjection, exact or, with `~`, the gist. Cite when the name or word is Ageben (`y@[azozon alazun].` calls someone named *Azozon Alazun*), opaque when it is foreign. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #y-spans | rows 9fc584ae30d5 | prose e65dd9d87503 | first stamp by agent 2026-12-12
+stamp: #y-spans | rows 452394ef481a | prose e65dd9d87503 | confirmed by agent 2026-12-16, prose unchanged
 rows: 1 (src/grammar/spans/core.ts)
 row ySpanType | word | open | rejects ySpanType
   slot: y span (

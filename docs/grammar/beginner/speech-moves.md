@@ -25,7 +25,7 @@ Page shape read by code:
 Sections named by data:
 - #turn-y: 1 rejection, 4 grammar row cites (src/grammar/)
 - #vocative: 5 construction homes, 1 rejection, 2 interpreter classes, 1 frame key, 18 pair-table rules, 7 discourse slot cells, 20 grammar row cites (src/grammar/)
-- #interjections-reactions: 2 construction homes, 1 interpreter class, 1 frame key, 6 grammar row cites (src/grammar/)
+- #interjections-reactions: 4 construction homes, 1 interpreter class, 1 frame key, 9 grammar row cites (src/grammar/)
 - #speech-act-statement-question-command: 8 construction homes, 4 closed words, 1 interpreter class, 1 frame key, 8 pair-table rules, 12 grammar row cites (src/grammar/)
 - #act-word-order: 3 grammar row cites (src/grammar/)
 - #continue-x: 2 construction homes, 3 grammar row cites (src/grammar/)
@@ -63,17 +63,17 @@ Both words here are the body, so a `/y/` word for this turn goes in front of `zo
 ### Call someone (`/y/` + name) {#vocative}
 <!-- Agent summary: call = `/y/` + a name in `-n`; the whole turn, or before a clause. A `/y/` word in `-n` is always a call: `yalazun.` = Alazun! Same name under `/z/` = subject, no call: `zalazun vowurol.` = Alazun walks. Greeting = the speaker's own name as a citation, no role letter (`SELFn.`). A `/ɡ/` word right after the call describes the person called: full name `yalon golowon.`, `yalazun guzemel.` = sleepy Alazun! Call by kind (Waiter!, Doctor!): the kind as a title, still `-n`: `yagayun`. A call only says who is addressed, never changes the claim → before or after a stance word, same meaning. *you*: `zawan` = the one called, until the next call or a goodbye (`yalazun. zawan vowurol.`); turn with no call → whoever was last called; no call at all and two people talking → the other one. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #vocative | rows 3f63ffbc52f2 | prose d93c52b66139 | confirmed by agent 2026-12-15, prose unchanged
+stamp: #vocative | rows 8efd9e37fdfd | prose d93c52b66139 | confirmed by agent 2026-12-16, prose unchanged
 rows: 1 (src/grammar/clause/modifiers.ts)
 row sentence.turnWord.glAdj | placement | allowed
   template: [sentence] adjectives:g+ call:y
   at: turn
   reads: frame:call | key edge:vocative
   also cites: left-bound-adjectives.md#left-bound-adjectives
-  accept: glonumul yodozel.
+  accept: glonumul yalazun.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #vocative | rows 1381af824b5e | prose d93c52b66139 | confirmed by agent 2026-12-15, prose unchanged
+stamp: #vocative | rows 9c6f33c230a3 | prose d93c52b66139 | confirmed by agent 2026-12-16, prose unchanged
 rows: 6 (src/grammar/speech/turns.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 form awan = you (the listener) | set closed.pronoun
@@ -100,7 +100,7 @@ row sentence.turnWord.gPackage | placement | allowed
   at: turn
   reads: frame:call | key edge:vocative
   prefer: slot afterHost
-  also cites: speech-moves.md#vocative, speech-moves.md#interjections-reactions
+  also cites: speech-moves.md#vocative
   accept: yalon golowon.
 row turnSeriesCall | word | closed | rejects turnSeriesCall
   slot: y {parser.JOIN_SERIES} -n
@@ -116,7 +116,7 @@ row link.listener | predicate | allowed
   accept: yalazun. zawan vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #vocative | rows 994076e25566 | prose d93c52b66139 | confirmed by agent 2026-12-15, prose unchanged
+stamp: #vocative | rows 994076e25566 | prose d93c52b66139 | confirmed by agent 2026-12-16, prose unchanged
 rows: 1 (src/grammar/speech/frames.ts)
 family call | seat edge | order commutes | forms edge:vocative/clause
   in a short reply: dropped
@@ -171,14 +171,28 @@ The second sentence has no call of its own, and its `zawan` is still Alazun: in 
 ### Interjections: reactions
 <!-- Agent summary: interjection = a short reaction or exclamation standing on its own: the reaction under `/y/` with an ordinary ending, `-l` everyday sense, `-m` abstract sense: `yemel.` = What a surprise!, `yemem.` = Amazing!. The ending tells a reaction from a call: `-n` calls (`yalazun`, `yagayun`), `-l` / `-m` react: `yagayul` = Guard! shouted as an alarm, `yagayun` calls the guard over. A `/ɡ/` word right after a reaction describes it: `yemel gelazem.` = What a big surprise!, still one reaction. To react and then say something is big: period after the reaction, then a new sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #interjections-reactions | rows f71e28a31da5 | prose 38f0762753b4 | first stamp by agent 2026-12-12
-rows: 2 (src/grammar/speech/turns.ts)
-row sentence.turnWord.Interjection | placement | allowed
+stamp: #interjections-reactions | rows af4552273a5c | prose 38f0762753b4 | confirmed by agent 2026-12-16, prose unchanged
+rows: 4 (src/grammar/speech/turns.ts)
+row sentence.leftEdge.reaction | placement | allowed
+  template: [sentence] reaction:y
+  at: turn
+  reads: frame:attitude | key edge:interjection
+  prefer: slot opening
+  also cites: speech-moves.md#interjections-reactions
+  accept: yemel.
+row sentence.reaction.Interjection | placement | allowed
   template: [sentence] reaction:(y -l|m)
   at: turn
   reads: frame:attitude | key edge:interjection
   also cites: speech-moves.md#interjections-reactions
   accept: yemel.
+row sentence.reaction.gPackage | placement | allowed
+  template: [sentence] reaction:y adjectives:g+
+  at: turn
+  reads: frame:attitude | key edge:interjection
+  prefer: slot afterHost
+  also cites: speech-moves.md#interjections-reactions
+  accept: yemel gelazem.
 row token.yInterjection | word | allowed
   slot: y -l|m
   reads: frame:attitude | key edge:interjection
