@@ -255,6 +255,7 @@ can-and-cant.md aa0dfe803c zalazun vozuyexal.
 can-and-cant.md ab0c0f6f4b zazozon vowuroxal. zalazun vowuroxor.
 can-and-cant.md af7c2b5333 zazozon gwaezeduyoxul.
 can-and-cant.md b2e34dd352 zalazun gwazaruyoxam.
+can-and-cant.md b37d22a4b5 zazozon vodaxel.
 can-and-cant.md b7b6b5c9cc zalazun vozuyexum.
 can-and-cant.md b8e2af2ccd zazozon dogozel wodaxum guzemel vayebel.
 can-and-cant.md c5a3ee2ef9 zazozon veruvoxel.
@@ -270,7 +271,9 @@ can-and-cant.md e80421ee0a zalazun gwezaruyoxam.
 can-and-cant.md e80f5741ba zalazun gwozaruyoxam.
 can-and-cant.md eae8135381 hodaxal zazozon.
 can-and-cant.md f9e01f12ab zazozon hodaxul.
+can-and-cant.md f9e79199bb zazozon vodaxal.
 can-and-cant.md fe862e1ca9 zazozon gwaozeduyoxul.
+can-and-cant.md ff7d5448d0 zazozon vodaxul.
 causation.md 0039352bbb zalazun vehohel thohem blurl zazozon vowurol.
 causation.md 08bc00b420 yael zazozon vowurol thohem blerulal.
 causation.md 1fdb12f68b yal vowurol thohem blarl zalazun vehohel.
@@ -3530,7 +3533,6 @@ numeric-derivation.md 7b058e6f81 zazozon drabaxurahal vayebel.
 numeric-derivation.md 7bf9c648f8 zazozon drabaxubewal vayebel.
 numeric-derivation.md 82407b6438 zazozon dezuyolx grugel vayebel.
 numeric-derivation.md 87946e25c9 zalazun dobewom grabal varuyol.
-numeric-derivation.md 8a44cd3f00 zemunam gruezamoyoxunugem.
 numeric-derivation.md 8f0de3e9f5 zazozon dromomxaram vayebel.
 numeric-derivation.md 8f4b6265bb zrowaxolamal vuzuvem.
 numeric-derivation.md 91d72c6c24 zazozon drowuxolamal vayebel.
@@ -5899,6 +5901,7 @@ stacked-markers.md e87ece32a8 zanal grudol vuzuvem.
 stacked-markers.md e972b1b773 zazozon al blurahal grobal vehohel.
 stacked-markers.md eb6f5b197e zazozon aon blurahal gruebal vehohel.
 stacked-markers.md fbb26c2ff2 zazozon dogozelx grozal gruabal vayebel.
+stance-bars.md 01eb98e697 zanal thalom blugorum gragel zaol garolem.
 stance-bars.md 02a9fa3162 zazozon thevum zel gelazem.
 stance-bars.md 077de911e4 zazozon zael gelazem thevum.
 stance-bars.md 078d12b09c zanal thalom zaol garolem.
@@ -5942,6 +5945,7 @@ stance-bars.md 3adc3537e6 zedudal hwuval zal gral.
 stance-bars.md 3add187e61 zanal thewemum zol gagebem.
 stance-bars.md 3b0ce112bb zuam gwazadamul thubom zol hral vabezum.
 stance-bars.md 44fbac64a0 zuam gwuzunuvem thubom bleyelx gadamum zoel hemebom vuzubal.
+stance-bars.md 4919b70ad9 zanal thalom blugorum gragel zal garolem.
 stance-bars.md 49e91c4239 zanal thalom zaol garolem theyomalazun.
 stance-bars.md 4b49734029 zanal thebam blalazun zoel gagebem.
 stance-bars.md 4bc6094bdf zalazun hodaxul zoel hadurom vowurol.
@@ -5958,6 +5962,7 @@ stance-bars.md 60ce508902 zanal thewemum zaol gagebem.
 stance-bars.md 63450aadc9 zohahal hwevom blalazun zoel gabobem.
 stance-bars.md 63a8bbf9c6 zedudal hwedam zol gral.
 stance-bars.md 64de9eb05e zohahal hwuvol zael gabobem.
+stance-bars.md 65e916f0b7 zanal thalom blugorum gragel zel garolem.
 stance-bars.md 66e05289e9 zazozon theyum zael guzemel.
 stance-bars.md 677fb7afca zanal thalom zel garolem theyomalazun.
 stance-bars.md 68164facbb zazozon thubom zul guzemel.
@@ -6002,6 +6007,7 @@ stance-bars.md a17b79d7e8 zanal theguyom zoel gagebem.
 stance-bars.md a409885405 zazozon thubol zel guzemel.
 stance-bars.md a4da53be9b zazozon thubom blwazeluyolx guzemel zol gozuyel.
 stance-bars.md a57b9ff6ef zanal thalom zoel garolem theyomalazun.
+stance-bars.md a5f2b4508e zanal thalom blugorum grugel zuol garolem.
 stance-bars.md a672babba3 zohahal hwuvam blalazun zoel gabobem.
 stance-bars.md a7a875308f zazozon thabem zal guzemel.
 stance-bars.md a7e0fce45a zubobal hodaxul zaol gral.
@@ -6048,6 +6054,7 @@ stance-bars.md d501870cde zazozon helam zel guzemel.
 stance-bars.md d6b409a883 zubobal hodaxel zol gral.
 stance-bars.md d6e3f78a3d zohahal hwuval zoel gabobem.
 stance-bars.md d6fd0d7161 zubobal hodaxol zal gral.
+stance-bars.md d8e88826e5 zanal thalom blugorum gragel zael garolem.
 stance-bars.md d97a3e982c zohahal hwovom blalazun zoel gabobem.
 stance-bars.md d981acdde8 zazozon thubom zal gozuyel.
 stance-bars.md d9bc27e11b zazozon thabem zul guzemel.
@@ -6072,6 +6079,7 @@ stance-bars.md f300f0e421 zuam gwezadamul thubom zol hral vabezum.
 stance-bars.md f3dedefb4c zalazun hodaxol zoel hadurom vowurol.
 stance-bars.md f408673d32 zanal thalom zoel garolem.
 stance-bars.md f5c8532700 zanal thebam zoel gagebem.
+stance-bars.md fa85ba295a zanal thalom blugorum gruagel zuol garolem.
 stance-bars.md fc7698cdbc zazozon zal gelazem thevum.
 stance-bars.md fdb296e205 zazozon thubom zoel guzemel.
 stance-bars.md fe056b6305 zohahal hwevol zoel gabobem.
