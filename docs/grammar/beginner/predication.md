@@ -22,7 +22,7 @@ Sections named by data:
 - #classification: 2 grammar row cites (src/grammar/)
 - #in-progress: 2 grammar row cites (src/grammar/)
 - #existence: 1 construction home, 1 rejection, 1 interpreter class, 6 grammar row cites (src/grammar/)
-- #identity: 1 construction home, 1 overlay row, 2 interpreter classes, 8 grammar row cites (src/grammar/)
+- #identity: 1 overlay row, 2 interpreter classes, 8 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-ageben-to-english: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- predication.md
