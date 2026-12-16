@@ -46989,5 +46989,596 @@
       "id": "follow-ups-refill-2026-12-16",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-16T22:08:34.339Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "follow-ups.md",
+        "kind": "epic"
+      },
+      "value": 2.5
+    },
+    "seq": 2653,
+    "subject": {
+      "id": "follow-ups.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-16T22:11:50.688Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-spans-causation",
+      "kind": "phase-started"
+    },
+    "seq": 2654,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:12:11.916Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-reload",
+      "on": true,
+      "reason": "manual"
+    },
+    "seq": 2655,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T22:13:26.358Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "cheat-sheet-print-breaks",
+        "kind": "story"
+      },
+      "value": 0.5
+    },
+    "seq": 2656,
+    "subject": {
+      "id": "cheat-sheet-print-breaks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:13:27.112Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "verify-records-and-move-decl-fixes",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 2657,
+    "subject": {
+      "id": "verify-records-and-move-decl-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:13:27.865Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "doc-tools-and-hook-fixes",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 2658,
+    "subject": {
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:13:28.620Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "standing-epic-notes-fixes",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 2659,
+    "subject": {
+      "id": "standing-epic-notes-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:13:29.345Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "engine-follow-ups-2026-12-16",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 2660,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-16",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:13:30.086Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "grammar-follow-ups-2026-12-16",
+        "kind": "story"
+      },
+      "value": 5
+    },
+    "seq": 2661,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-16",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:14:23.719Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "1",
+        "units": 0,
+        "usd": 7.47
+      },
+      "finished": "1",
+      "id": "rulings-spans-causation",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 29
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 28
+        },
+        "model": "fable",
+        "step": "phase 1",
+        "usd": 7.47
+      }
+    },
+    "seq": 2662,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:14:27.973Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-16T22:14:27.958Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 48,
+      "standings": {
+        "grammar-exceptions-audit": "open"
+      },
+      "stopAt": null
+    },
+    "seq": 2663,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T22:14:29.306Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T22:14:29.279Z",
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "taken-up"
+    },
+    "seq": 2664,
+    "subject": {
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:14:33.790Z",
+    "by": "runner",
+    "command": {
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 2665,
+    "subject": {
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:14:35.634Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-spans-causation",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 29
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 29
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 2666,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:14:37.332Z",
+    "by": "runner",
+    "command": {
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "run-started"
+    },
+    "seq": 2667,
+    "subject": {
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:18:17.727Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "follow-ups.md",
+        "kind": "epic"
+      },
+      "value": 4
+    },
+    "seq": 2668,
+    "subject": {
+      "id": "follow-ups.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-16T22:33:54.994Z",
+    "by": "runner",
+    "command": {
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "phase-started"
+    },
+    "seq": 2669,
+    "subject": {
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:33:57.000Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.07
+      },
+      "finished": "1",
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 29
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 29
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.07
+      }
+    },
+    "seq": 2670,
+    "subject": {
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:33:57.321Z",
+    "by": "runner",
+    "command": {
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "finishing"
+    },
+    "seq": 2671,
+    "subject": {
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:33:57.349Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T22:33:57.344Z",
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "step-begun",
+      "main": "fb759dd6825c36f8b2b9e859319c15eca503ff96",
+      "step": "retro",
+      "tip": "febbab72e3b0b298f05c0c77aaebec620b3eee56"
+    },
+    "seq": 2672,
+    "subject": {
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:37:23.848Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-spans-causation",
+      "kind": "phase-started"
+    },
+    "seq": 2673,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:37:40.694Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "2",
+        "units": 0,
+        "usd": 7.64
+      },
+      "finished": "2",
+      "id": "rulings-spans-causation",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 29
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 29
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 7.64
+      }
+    },
+    "seq": 2674,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:37:44.175Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-spans-causation",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 29
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 29
+        },
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 2675,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:38:32.690Z",
+    "by": "runner",
+    "command": {
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 29
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 29
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.79
+      }
+    },
+    "seq": 2676,
+    "subject": {
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:38:32.711Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T22:38:32.706Z",
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "step-begun",
+      "main": "fb759dd6825c36f8b2b9e859319c15eca503ff96",
+      "step": "rebase",
+      "tip": "8c08b1eb5f01f07349d753cc122fe911200f0a5b"
+    },
+    "seq": 2677,
+    "subject": {
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:38:32.786Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T22:38:32.781Z",
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "step-begun",
+      "main": "fb759dd6825c36f8b2b9e859319c15eca503ff96",
+      "step": "rebase",
+      "tip": "4d41521ae094f802b49a81ef2b23d1bcf555d819"
+    },
+    "seq": 2678,
+    "subject": {
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:38:35.813Z",
+    "by": "runner",
+    "command": {
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 29
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 29
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 2679,
+    "subject": {
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:38:35.840Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T22:38:35.835Z",
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "step-begun",
+      "main": "fb759dd6825c36f8b2b9e859319c15eca503ff96",
+      "step": "merge",
+      "tip": "7e582fe7a722f588302626aa1253e031437535d4"
+    },
+    "seq": 2680,
+    "subject": {
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:38:35.969Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T22:38:35.964Z",
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "step-begun",
+      "main": "aeec04813262b000c0a2d10da8070d194a993d12",
+      "step": "fold",
+      "tip": "7e582fe7a722f588302626aa1253e031437535d4"
+    },
+    "seq": 2681,
+    "subject": {
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:38:36.354Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T22:38:36.349Z",
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "step-begun",
+      "main": "aeec04813262b000c0a2d10da8070d194a993d12",
+      "step": "cleanup",
+      "tip": "7e582fe7a722f588302626aa1253e031437535d4"
+    },
+    "seq": 2682,
+    "subject": {
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:38:36.581Z",
+    "by": "runner",
+    "command": {
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "done"
+    },
+    "seq": 2683,
+    "subject": {
+      "id": "doc-tools-and-hook-fixes",
+      "kind": "story"
+    }
   }
 ]
