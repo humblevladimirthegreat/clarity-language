@@ -111,6 +111,17 @@
         ]
       }
     ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/check-new-skills.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "*",
@@ -177,7 +188,9 @@
     "init": "user-invocable-only",
     "simplify": "user-invocable-only",
     "code-review": "user-invocable-only",
-    "update-config": "user-invocable-only"
+    "update-config": "user-invocable-only",
+    "ship-local": "user-invocable-only",
+    "steward": "user-invocable-only"
   },
   "disableClaudeAiConnectors": true
 }

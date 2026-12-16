@@ -12,7 +12,7 @@ npm run run-queue -- --resume
 npm run runner-ui
 npm run release
 begin a driver session
-/compact we don't need to keep any info about past completed stories. We only need the instructions for how to continue the workflow
+/compact we don't need to keep any info about past completed stories or AGENTS.md file. We only need the instructions for how to continue the workflow
 
 # TODO
 -change banner from Ageben Grammar to Ageben Language, and make it non-sticky
@@ -43,6 +43,7 @@ begin a driver session
 -make the dev tooling model-agnostic
 -needs decision stories should have the same accept recommendation buttons as parked stories
 -review suspicious use of regex (likely means we need better structure)
+-metric for lines of code added per dollar spent
 -migrate to ts 7.1 once stable and lints support it, revise effect v4 epic accordingly
 
 epic order (used later by):
