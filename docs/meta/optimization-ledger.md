@@ -3286,3 +3286,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
+
+### OPT-100 Nudge a phase owner's long read of a non-procedure page once
+
+- **Tier:** unattended
+- **Applied:** 2026-12-16, `120f25915`, `tips-from_rulings-comparatives-relations.md` #1
+- **Cause:** in `rulings-comparatives-relations` phase owners, exempt from `guard-long-read`, read long grammar and meta pages whole or in 500-line ranges only to map work (P1 `as-of.md` lines 1 to 505, P2 `social-ties.md` and `grammar-tables.md` whole), about 130k weighted of carry against about 45k sliced (medium confidence)
+- **Change:** `scripts/hooks/guard-long-read.mjs` (an `additionalContext` once per agent for a `phase-owner` Read of a long page under `docs/` but not `docs/meta/procedures/`, with no `limit` or one over `LIMIT`; logged as kind `nudge`), with its test
+- **Expected:** about 60k weighted tokens per run whose phase owners map work in long grammar or meta pages
+- **Watch:** phase owners the `guard-long-read` nudge fired for: whether their later reads of long pages under `docs/` take the outline and a ranged section, and the carry of their long reads before and after the fire
+- **Harm:** an owner that splits a page it does need whole into many small reads, costing more turns than the whole read
+- **Probe:** `phase-owner: hook guard-long-read`
+- **Status:** trial
+- **Runs:**
