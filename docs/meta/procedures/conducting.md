@@ -362,7 +362,7 @@ Only the handoff, `docs/plans/active/<id>.md` on the story's branch, carries any
 | `Work map` | each Definition of Done item, as `D1`, `D2`, … in the order of the story's `## Definition of Done` bullets (a part adds a letter, `D1a`), with its cluster and state; name each id, since the check reads no range (`D10 to D16`) |
 | `Done items that hold` | the ids that hold, each with the phase or test that shows it |
 | `Closed files` | every file a phase finished; no later phase reopens one |
-| `Clusters left` | in order, each with its files and the items it settles |
+| `Clusters left` | in order, each with its files and the items it settles; after a preflight that parks, also each file's line ranges the cluster's edits need (`<path>:LINE-LINE`), from the reads that built the map |
 | `Open files` | each file a cluster left partway, with its remaining edits and line anchors |
 | `Facts` | what the remaining work needs from closed files: exported names, signatures, field names, defaults, settled choices; and each file the story deleted |
 | `Decisions settled` | each decision an owner settled, with its class and reason |
@@ -393,7 +393,7 @@ When a story stops for good with work left that nobody will build (a later versi
 <a id="resuming"></a>
 <!-- when: task=resume -->
 
-A phase starts from the story, the handoff, and the commits after it (`git log`). A decision the user settled for a parked story is in the story's body under **Open decisions**, with its **User decision** line. A phase started again (*the rest of phase N*) finds what it already committed on the branch: it reads `git log` and the stat of each commit since the handoff's, takes the cluster those commits leave partway, and goes on from the open files' anchors. Uncommitted edits a phase left when it ended with no report (a crash or a kill) were never checked: read a test among them, and the source of any process it starts, before you run it. It saves a fresh baseline ([quiet verification](#quiet-verification)) before its first edit.
+A phase starts from the story, the handoff, and the commits after it (`git log`). A decision the user settled for a parked story is in the story's body under **Open decisions**, with its **User decision** line. A phase started again (*the rest of phase N*) finds what it already committed on the branch: it reads `git log` and the stat of each commit since the handoff's, takes the cluster those commits leave partway, and goes on from the open files' anchors. A phase that resumes a park reads the ranges its handoff's `Clusters left` names, not the whole file or a wide span. Uncommitted edits a phase left when it ended with no report (a crash or a kill) were never checked: read a test among them, and the source of any process it starts, before you run it. It saves a fresh baseline ([quiet verification](#quiet-verification)) before its first edit.
 
 ## In a session
 <a id="in-session"></a>
