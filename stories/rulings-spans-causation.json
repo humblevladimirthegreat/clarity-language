@@ -39,7 +39,7 @@
       "3",
       "4"
     ],
-    "rest": false,
+    "rest": true,
     "spent": [
       {
         "after": {

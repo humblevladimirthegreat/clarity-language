@@ -47971,5 +47971,322 @@
       "id": "test-run-slots",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-16T23:01:28.849Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:01:28.841Z",
+      "id": "verify-job-speedups",
+      "kind": "taken-up"
+    },
+    "seq": 2705,
+    "subject": {
+      "id": "verify-job-speedups",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:01:29.899Z",
+    "by": "runner",
+    "command": {
+      "id": "verify-job-speedups",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 2706,
+    "subject": {
+      "id": "verify-job-speedups",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:01:29.920Z",
+    "by": "runner",
+    "command": {
+      "id": "verify-job-speedups",
+      "kind": "run-started"
+    },
+    "seq": 2707,
+    "subject": {
+      "id": "verify-job-speedups",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:01:31.201Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-reload",
+      "on": true,
+      "reason": "manual"
+    },
+    "seq": 2708,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T23:11:57.606Z",
+    "by": "runner",
+    "command": {
+      "id": "verify-job-speedups",
+      "kind": "phase-started"
+    },
+    "seq": 2709,
+    "subject": {
+      "id": "verify-job-speedups",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:11:59.143Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.57
+      },
+      "finished": "1",
+      "id": "verify-job-speedups",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 31
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 31
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.57
+      }
+    },
+    "seq": 2710,
+    "subject": {
+      "id": "verify-job-speedups",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:11:59.375Z",
+    "by": "runner",
+    "command": {
+      "id": "verify-job-speedups",
+      "kind": "finishing"
+    },
+    "seq": 2711,
+    "subject": {
+      "id": "verify-job-speedups",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:11:59.412Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:11:59.406Z",
+      "id": "verify-job-speedups",
+      "kind": "step-begun",
+      "main": "a3b8617c0561e25e6b372a3c7e032121929520b0",
+      "step": "retro",
+      "tip": "938f1a95bb456a3d71d38748025572a9c2991e3d"
+    },
+    "seq": 2712,
+    "subject": {
+      "id": "verify-job-speedups",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:15:16.719Z",
+    "by": "runner",
+    "command": {
+      "id": "verify-job-speedups",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 31
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 31
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.57
+      }
+    },
+    "seq": 2713,
+    "subject": {
+      "id": "verify-job-speedups",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:15:16.743Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:15:16.737Z",
+      "id": "verify-job-speedups",
+      "kind": "step-begun",
+      "main": "a3b8617c0561e25e6b372a3c7e032121929520b0",
+      "step": "rebase",
+      "tip": "11443de9ec081e7c13acb79fd82667f57ffd72a0"
+    },
+    "seq": 2714,
+    "subject": {
+      "id": "verify-job-speedups",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:15:16.824Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:15:16.819Z",
+      "id": "verify-job-speedups",
+      "kind": "step-begun",
+      "main": "a3b8617c0561e25e6b372a3c7e032121929520b0",
+      "step": "rebase",
+      "tip": "85370569fa13fe3dc55816e24d166d18d8fe663c"
+    },
+    "seq": 2715,
+    "subject": {
+      "id": "verify-job-speedups",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:15:18.374Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:15:18.368Z",
+      "id": "verify-job-speedups",
+      "kind": "step-begun",
+      "main": "a3b8617c0561e25e6b372a3c7e032121929520b0",
+      "step": "verify",
+      "tip": "5d10da9f6b22cb93b6c5a3f4ab3ab732cb0ec0e9"
+    },
+    "seq": 2716,
+    "subject": {
+      "id": "verify-job-speedups",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:16:03.010Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-spans-causation",
+      "kind": "phase-started"
+    },
+    "seq": 2717,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:16:09.049Z",
+    "by": "runner",
+    "command": {
+      "id": "verify-job-speedups",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 31
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 31
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 2718,
+    "subject": {
+      "id": "verify-job-speedups",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:16:09.091Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:16:09.083Z",
+      "id": "verify-job-speedups",
+      "kind": "step-begun",
+      "main": "a3b8617c0561e25e6b372a3c7e032121929520b0",
+      "step": "merge",
+      "tip": "5d10da9f6b22cb93b6c5a3f4ab3ab732cb0ec0e9"
+    },
+    "seq": 2719,
+    "subject": {
+      "id": "verify-job-speedups",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:16:09.228Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:16:09.220Z",
+      "id": "verify-job-speedups",
+      "kind": "step-begun",
+      "main": "8f7ab294b3ef42d14f90295493680d47c01752fc",
+      "step": "fold",
+      "tip": "5d10da9f6b22cb93b6c5a3f4ab3ab732cb0ec0e9"
+    },
+    "seq": 2720,
+    "subject": {
+      "id": "verify-job-speedups",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:16:09.561Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:16:09.554Z",
+      "id": "verify-job-speedups",
+      "kind": "step-begun",
+      "main": "8f7ab294b3ef42d14f90295493680d47c01752fc",
+      "step": "cleanup",
+      "tip": "5d10da9f6b22cb93b6c5a3f4ab3ab732cb0ec0e9"
+    },
+    "seq": 2721,
+    "subject": {
+      "id": "verify-job-speedups",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:16:09.858Z",
+    "by": "runner",
+    "command": {
+      "id": "verify-job-speedups",
+      "kind": "done"
+    },
+    "seq": 2722,
+    "subject": {
+      "id": "verify-job-speedups",
+      "kind": "story"
+    }
   }
 ]
