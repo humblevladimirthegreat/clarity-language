@@ -46,6 +46,8 @@ export const grammar = {
         "zazozon vayebel h+0e0.",
         "y+0e0.",
         "yrumowul.",
+        "xromowal zazozon vayebel.",
+        "xrawubayamol zazozon vayebel.",
         "zazozon g#0e0 vayebel.",
         "zazozon g#0e-1 vayebel.",
       ],
@@ -117,6 +119,23 @@ export const grammar = {
       cite: { anchor: "special-values.md#special-number-as-discourse", quote: "End-relative discourse points use `x#-N`" },
       accept: ["xrowal zazozon vayebel.", "xruobal zazozon vayebel."],
       reject: ["xruowal zazozon vayebel.", "x#-e zazozon vayebel."],
+    },
+    // ---- `/x/` amounts that number no point (the free-number site, enforce-word.ts) ----
+    {
+      // D-96: a wiped amount under `/x/` (`x+0e`, `x-0e`, `x+0e-`, `x-0e-`), on any ending. The rank annihilated
+      // (`xromowal`) and a zero with exponent digits (`x+0e-1`) are witnesses of `number.exp.zero`.
+      id: "number.reserved.discourseZeroAmount",
+      shape: "word",
+      rejection: "discourseZeroAmount",
+      slotsList: "rejected",
+      slots: [{ letters: ["x"], body: { markers: ["ra", "ru"], tails: ["mowa", "mowu"] } }],
+      status: "closed",
+      decision: "D-96",
+      advice: "Mark a struck point with `xromowal`, or number the point (`xrobal`).",
+      message: "under /x/ a zero with a digitless exponent is the struck point (xromowal); a wiped amount (xramowal, xrumowul) numbers no point",
+      cite: { anchor: "special-values.md#rank-annihilated", quote: "Under `/x/`, the struck point is the one zero with a digitless exponent: the amount forms `xramowal` and `xrumowul` are not words there, because a wiped amount numbers no item." },
+      accept: ["xromowal zazozon vayebel.", "xrawubayamol zazozon vayebel.", "xramol zazozon vayebel."],
+      reject: ["xramowal zazozon vayebel.", "xrumowal zazozon vayebel.", "xramowul zazozon vayebel.", "xrumowul zazozon vayebel.", "xramowam zazozon vayebel.", "x+0e zazozon vayebel."],
     },
   ],
   prose: {
