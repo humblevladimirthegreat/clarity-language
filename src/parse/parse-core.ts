@@ -6,7 +6,7 @@
 
 import { withLexiconClosedRoots } from "../closed-roots.js";
 import { collectAmbiguity } from "./ambiguity.js";
-import { diagnoseParseError, enforceResult, enforceSpanClosers, enforceTokens } from "./enforce.js";
+import { diagnoseParseError, enforceIslandEdges, enforceResult, enforceSpanClosers, enforceTokens } from "./enforce.js";
 import { enforceTones } from "./enforce-word.js";
 import type { ClassifyTables } from "./classify.js";
 import { resolve } from "./resolve.js";
@@ -42,6 +42,7 @@ export function parseWithTables(
 
 function parseIn(text: string, tables: ClassifyTables, options: ParseOptions): ParseResult {
   enforceSpanClosers(text);
+  enforceIslandEdges(text);
   const toned = enforceTones(tokenizeUtterance(text, tables));
   const tokens = toned.tokens;
   enforceTokens(tokens, tables);

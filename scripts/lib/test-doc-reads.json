@@ -5703,7 +5703,7 @@
     "tracked": true
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "44584a9140b1",
+    "hash": "b74d175e2d62",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

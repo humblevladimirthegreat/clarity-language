@@ -341,6 +341,11 @@ const ROWS: Row[] = [
   { invalid: "zazozon vowurol yazozon.", rejection: "turnMidSentence", valid: "zazozon vowurol. yazozon." },
   { invalid: "zazozon { hogugem dodozel vayebel }.", rejection: "islandOneSlot", valid: "zazozon { hogugem dodozel } vayebel." },
   { invalid: "{ hogugem zazozon vowurol }.", rejection: "islandOneSlot", valid: "{ hogugem zazozon } vowurol." },
+  // One island in a clause, at any depth, and no role letter on a brace (scope-islands.md#scope-islands).
+  { invalid: "{ hogugem zazozon } { hogugem dodozel } vayebel.", rejection: "islandPerClause", valid: "{ hogugem zazozon } dodozel vayebel." },
+  { invalid: "{ hogugem { hogugem zazozon } dodozel } vayebel.", rejection: "islandPerClause", valid: "{ hogugem zazozon } dodozel vayebel." },
+  { invalid: "z{ hogugem zazozon } vayebel.", rejection: "islandEdgeLetter", valid: "{ hogugem zazozon } vayebel." },
+  { invalid: "{ hogugem zazozon }z vayebel.", rejection: "islandEdgeLetter", valid: "{ hogugem zazozon } vayebel." },
   { invalid: "zazozon { hogugem hahunom } vowurol.", rejection: "islandSlotRole", valid: "zazozon { hogugem zodozel } vayebel." },
   // An edge between a host and its `bl-` word leaves the `bl-` word with no host; a plain `/b/` is the recipient either side.
   { invalid: "zalazun { hogugem gorel } blazozon.", rejection: "blNoHost", valid: "zalazun { hogugem gorel } bazozon" },

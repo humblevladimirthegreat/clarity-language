@@ -493,6 +493,10 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
         }
       }
     },
+    // As the walk leaves a clause, after each island's own checks: the clause's one island (row `islandPerClause`).
+    exit(node) {
+      if (node.kind === "clause") enforceUnitsRow("islandPerClause", "clause", node.clause.units);
+    },
     enter(node) {
       switch (node.kind) {
         case "utterance":

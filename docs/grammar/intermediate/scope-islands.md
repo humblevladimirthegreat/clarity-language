@@ -16,7 +16,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #scope-islands: 5 construction homes, 7 rejections, 1 interpreter class, 3 boundary cells, 29 grammar row cites (src/grammar/)
+- #scope-islands: 5 construction homes, 9 rejections, 1 interpreter class, 3 boundary cells, 31 grammar row cites (src/grammar/)
 - #clause-groups: 2 construction homes, 2 rejections, 8 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- scope-islands.md
@@ -27,8 +27,8 @@ Inbound links: npm run page-refs -- scope-islands.md
 ### Scope islands {#scope-islands}
 <!-- Agent summary: braces `{ … }` group a chunk so the binder inside reaches only what the braces hold; braces have no other use; no spoken word for the edges (a break before, one tight phrase, a break after). Binder required inside: a scope-taking `/h/` or `/th/` and/or a join particle; a hook is never a binder. `zazozon { hogugem dodozel } vayebel.` = Azozon sees what is possibly a dog; `zazozon hogugem dodozel vayebel.` = Azozon possibly sees a dog (outside = ordinary floating word, applies to the verb / clause). Join inside joins only the items inside (`zazozon { zalazun zal } zam vowurol.`); a join outside = ordinary lookback, edges do not filter it. `/h/` and a join may share one island (`{ hogugem zazozon zalazun zam }`). After its binder an island holds at most one phrase: a `/z/`, `/d/` or `/b/` noun phrase, a `/v/` verb phrase, or a `/ɡ/` stack, with its own adjectives, `/w/` detail and join; an `/h/` word is a binder, never the phrase. It may close early, partway through its phrase (`zodozel gerulol { gamezem gul } gal vowurol.` = red and not small), and has closed by the end of the phrase; without the braces `gul` closes every adjective before it and denies each one (`zodozel gerulol gamezem gul vowurol.` = a dog that is neither red nor small walks). No role letter on the edges. A host (`/ɡ/`, `/h/`, `/th/`) and its `bl-` word are both inside or both outside; a plain `/b/` recipient may sit on either side of an edge, and can share an island with an adverb (`zazozon { hogugem balazun } vezuyol.` = Azozon talks, possibly to Alazun); the binder may also follow the recipient (`{ balazun hogugem }`, same meaning). One island per clause, no nesting; empty braces have no reading. Prefer the scope-taking word first in the island, and spaces inside the braces. A tone mark right before the opening brace applies to the whole island (`!{ hogugem zodozel gerulol }`). Box: open (a *part* box), the opposite of a cite: whatever reaches the clause reaches inside; the binder alone stops at the braces. Quoting, asides, mentions and opaque text use spans, not islands. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #scope-islands | rows 1df2dd55ecae | prose 494a8e7c6a58 | first stamp by agent 2026-12-12
-rows: 11 (src/grammar/spans/islands.ts)
+stamp: #scope-islands | rows 0a4f9e904d49 | prose ff93420f47f3 | confirmed by agent 2026-12-16, prose changed
+rows: 13 (src/grammar/spans/islands.ts)
 row sentence.unit.islandUnit | placement | allowed
   reads: structure | key unit:island
   prefer: slot detailsBefore | realizer islandGloss
@@ -57,18 +57,26 @@ row islandBinder | predicate | allowed | rejects islandBinder
   reject: zazozon { dodozel } vayebel.
 row islandSlotRole | placement | allowed | rejects islandSlotRole
   count: 1 or more of * distinctRoles in island
-  also cites: scope-islands.md#scope-islands
+  also cites: scope-islands.md#scope-islands, scope-islands.md#scope-islands
   accept: zazozon { hogugem dodozel } vayebel.
   reject: zazozon { hogugem } vayebel.
 row islandOneSlot | placement | allowed | rejects islandOneSlot
   count: 0 to 1 of * distinctRoles in island
   accept: zazozon { hogugem balazun } vezuyol.
   reject: zazozon { hogugem dodozel vayebel }.
+row islandPerClause | predicate | allowed | rejects islandPerClause
+  predicate: clauseHasOneIsland (kept as code)
+  accept: zazozon { hogugem dodozel } vayebel.
+  reject: { hogugem zazozon } { hogugem dodozel } vayebel.
 row islandClauseNested | predicate | allowed | rejects islandClauseNested
   predicate: islandGroupHasNoIsland (kept as code)
   also cites: scope-islands.md#clause-groups
   accept: zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }.
   reject: zazozon vowurol xol { zalazun { hogugem dodozel } vayebel xel zahelan vezuvel }.
+row islandEdgeLetter | predicate | allowed | rejects islandEdgeLetter
+  predicate: enforceIslandEdges (kept as code)
+  accept: zazozon { hogugem dodozel } vayebel.
+  reject: z{ hogugem zazozon } vayebel.
 row islandUnclosed | predicate | allowed | rejects islandUnclosed
   on failure: depth open
   accept: zazozon { hogugem dodozel } vayebel.

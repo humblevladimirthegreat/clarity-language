@@ -153,6 +153,18 @@ function tokenSides(tokens: IToken[], i: number): Sides {
   return { before: words(i - 1, -1), after: words(i + 1, 1) };
 }
 
+/**
+ * An island's braces take no role letter (scope-islands.md#scope-islands): a letter written against one (`z{ … }`,
+ * `{ … }z`) is no word of its own. Runs on the text, before its words are read.
+ */
+export function enforceIslandEdges(text: string): void {
+  for (const segment of segmentUtterance(text)) {
+    if (segment.kind === "islandEdge" && segment.letter) {
+      throw new ConstructionError("islandEdgeLetter", segment.open ? `${segment.letter}{` : `}${segment.letter}`);
+    }
+  }
+}
+
 /** Clause- and discourse-level checks on a parsed and resolved result. */
 /** `cite`: the text is a cite's words, whose topic pronoun may stay unbound (`ParseOptions.cite`). */
 export function enforceResult(result: ParseResult, tables: ClassifyTables, cite = false): void {
