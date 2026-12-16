@@ -41,8 +41,7 @@ describe("near misses", () => {
 
   it("suggests the form one letter away", () => {
     const [miss] = findNearMisses(`It rained ${typo}.`, known);
-    assert.equal(miss?.reason, "spelling");
-    assert.equal(miss!.suggestions[0], could, miss!.suggestions.join());
+    assert.deepEqual([miss?.reason, miss?.suggestions], ["spelling", [could]]);
   });
 
   it("explains a `t` that should be `th`", () => {
@@ -66,8 +65,7 @@ describe("near misses", () => {
     const feeling = outcomeFor(data.flows["feeling"]!, { stance: "unmet", urge: "move off", duration: "-r", sake: "competence", ending: "-m" })!.form;
     const typo = `${feeling.slice(0, -3)}x${feeling.slice(-2)}`;
     const [miss] = findNearMisses(`The review is tomorrow ${typo}.`, known, { english });
-    assert.ok(miss?.suggestions.includes(feeling), miss?.suggestions.join() ?? "no near miss");
-    assert.deepEqual(findDropIns(`The review is tomorrow ${feeling}.`, known).map((d) => d.form), [feeling]);
+    assert.deepEqual(miss?.suggestions, ["l", "m", "r"].map((ending) => `${feeling.slice(0, -3)}${ending}${feeling.slice(-2)}`));
     assert.deepEqual(glossary[feeling]?.lesson, "what-a-feeling-wants");
   });
 

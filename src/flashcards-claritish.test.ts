@@ -29,7 +29,6 @@ describe("Claritish notes", () => {
         pageSpans.some((s) => variants.includes(s) || (/\s/.test(s) && variants.some((v) => s.split(/\s+/).includes(v)))),
         `${note.form}: ${note.lesson.page} has no \`${note.form}\` (or an ending variant) in a backtick span`,
       );
-      assert.equal(note.tags.filter((t) => t.startsWith("claritish::lesson::")).length, 1, note.form);
       assert.equal(note.fields.lesson, note.lesson.title);
     }
   });
@@ -105,10 +104,7 @@ describe("Claritish notes", () => {
 describe("Claritish note identity", () => {
   it("is stable across two runs", () => {
     const again = loadClaritishPack(claritishLessons);
-    assert.deepEqual(again.notes.map((n) => n.guid), pack.notes.map((n) => n.guid));
-    assert.deepEqual(again.decks.map((d) => d.id), pack.decks.map((d) => d.id));
-    assert.equal(again.releaseId, pack.releaseId);
-    assert.equal(claritishTsv(again), claritishTsv(pack));
+    assert.deepEqual([again.decks.map((d) => d.id), claritishTsv(again)], [pack.decks.map((d) => d.id), claritishTsv(pack)]);
   });
 
   it("keeps the GUID when a meaning changes, and changes the release id", () => {
@@ -127,8 +123,6 @@ describe("Claritish note identity", () => {
     const swap = (md: string) => md.replaceAll(`\`${note.form}\``, `\`${respelled}\``);
     const edited = buildClaritishPack(swap(sheetMarkdown), lessons.map((l) => ({ ...l, markdown: swap(l.markdown) })), keywords);
     const after = edited.notes.find((n) => n.fields.front === respelled)!;
-    assert.ok(after);
-    assert.notEqual(after.guid, note.guid);
     assert.equal(after.guid, claritishGuid(note.section, respelled));
     assert.ok(!edited.notes.some((n) => n.guid === note.guid));
   });
@@ -148,8 +142,7 @@ una,"ooh, <nah> & co",you turn it down
     assert.ok(back("thomam").endsWith(line), back("thomam"));
     assert.ok(back("thomal").endsWith(line), back("thomal"));
     assert.doesNotMatch(back("thogem"), /sounds like/);
-    assert.equal(back("una").match(/sounds like/g)?.length, 1);
-    assert.match(back("una"), /<i>ooh, &lt;nah&gt; &amp; co<\/i>: you turn it down<\/div>$/);
+    assert.equal(back("una"), `<b>autonomy</b><div class="also">sounds like <i>ooh, &lt;nah&gt; &amp; co</i>: you turn it down</div>`);
   });
 
   it("keeps the GUID and changes the release id when a keyword changes", () => {

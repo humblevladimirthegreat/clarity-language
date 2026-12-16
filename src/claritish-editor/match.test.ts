@@ -53,8 +53,7 @@ describe("sentences", () => {
   });
 
   it("drops quoted and code tokens", () => {
-    const [s] = sentences('She said "I think so" and `I think` too.');
-    assert.ok(!s!.tokens.some((t) => t.norm === "think"));
+    assert.deepEqual(sentences('She said "I think so" and `I think` too.').map((s) => s.tokens.map((t) => t.norm)), [["she", "said", "and", "too", "."]]);
   });
 });
 
@@ -98,14 +97,12 @@ describe("cues", () => {
     ["Feeling a bit overwhelmed today.", "feeling-unmet", "Feeling a bit overwhelmed"],
     ["See you soon <3", "hearts", "<3"],
   ];
-  for (const [text, trigger, cue] of cases) {
-    it(`flags *${cue}* in “${text}”`, () => {
-      const marks = scan(text);
-      assert.equal(marks.length, 1);
-      assert.equal(marks[0]!.cue.trigger, trigger);
-      assert.equal(marks[0]!.cue.text, cue);
-    });
-  }
+  it("flags each case's cue, and only it", () => {
+    assert.deepEqual(
+      cases.map(([text]) => [text, scan(text).map((m) => [m.cue.trigger, m.cue.text])]),
+      cases.map(([text, trigger, cue]) => [text, [[trigger, cue]]]),
+    );
+  });
 
   const quiet = [
     "I think so.",
@@ -151,21 +148,17 @@ describe("cues", () => {
     "I can't say why.",
     "My sister was upset.",
   ];
-  for (const text of quiet) {
-    it(`raises nothing for “${text}”`, () => {
-      assert.deepEqual(scan(text).map((m) => m.cue.text), []);
-    });
-  }
+  it("raises nothing for a quiet sentence", () => {
+    assert.deepEqual(quiet.filter((text) => scan(text).length > 0), []);
+  });
 
   it("marks *maybe we should* for the should, not the maybe", () => {
     assert.deepEqual(scan("Maybe we should leave early.").map((m) => m.cue.trigger), ["you-should"]);
   });
 
   it("puts one mark on a sentence, from the earliest lesson, and the rest under Also here", () => {
-    const [mark, ...rest] = scan("Apparently I think the store is closed.");
-    assert.equal(rest.length, 0);
-    assert.equal(mark!.cue.lesson, order[0]);
-    assert.deepEqual(mark!.also.map((c) => c.trigger), ["apparently"]);
+    const marks = scan("Apparently I think the store is closed.");
+    assert.deepEqual(marks.map((m) => [m.cue.lesson, m.also.map((c) => c.trigger)]), [[order[0], ["apparently"]]]);
   });
 
   it("marks each sentence on its own, with document offsets", () => {

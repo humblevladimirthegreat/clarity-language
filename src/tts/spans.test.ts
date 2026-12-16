@@ -8,30 +8,15 @@ import { parseWord } from "../parse/word.js";
 import { expandWritingSpan } from "./spans.js";
 import { expandWordToTokens } from "./plan.js";
 
-const spoken = (text: string): string[] =>
-  expandWritingSpan(parseWord(text), expandWordToTokens)
-    .filter((t) => t.kind === "word")
-    .map((t) => (t.kind === "word" ? t.raw : ""));
+const tokens = (text: string) => expandWritingSpan(parseWord(text), expandWordToTokens);
 
 describe("expandWritingSpan", () => {
-  it("speaks a cite's words and nothing for the brackets", () => {
-    assert.deepEqual(spoken("d[zudaval zogozel]"), ["zudaval", "zogozel"]);
+  it("speaks a cite's words and nothing for the brackets or marks", () => {
+    const words = [{ kind: "word", raw: "zudaval" }, { kind: "word", raw: "zogozel" }];
+    assert.deepEqual([tokens("d[zudaval zogozel]"), tokens("d@[zudaval zogozel]"), tokens("d~[zudaval]")], [words, words, [words[0]]]);
   });
 
-  it("skips a foreign interior as foreign", () => {
-    const tokens = expandWritingSpan(parseWord("d[hi]"), expandWordToTokens);
-    assert.deepEqual(spoken("d[hi]"), []);
-    assert.ok(tokens.some((t) => t.kind === "skip" && t.raw === "hi"));
-  });
-
-  it("gives marks no spoken word", () => {
-    assert.deepEqual(spoken("d@[zudaval zogozel]"), ["zudaval", "zogozel"]);
-    assert.deepEqual(spoken("d~[zudaval]"), ["zudaval"]);
-  });
-
-  it("skips an opaque <…> interior", () => {
-    const tokens = expandWritingSpan(parseWord("d<sushi>"), expandWordToTokens);
-    assert.deepEqual(spoken("d<sushi>"), []);
-    assert.ok(tokens.some((t) => t.kind === "skip" && t.raw === "sushi"));
+  it("skips a foreign interior and an opaque <…> interior as foreign", () => {
+    assert.deepEqual([tokens("d[hi]"), tokens("d<sushi>")], [[{ kind: "skip", raw: "hi", reason: "foreign" }], [{ kind: "skip", raw: "sushi", reason: "foreign" }]]);
   });
 });

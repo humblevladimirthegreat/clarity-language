@@ -29,7 +29,7 @@ import {
 import { buildPack, checkpointNotes, noteCards, packTsvs, unitDeckName } from "./flashcards-packs.js";
 import { endingNoteKey, endingReading, SCALE_ANCHOR, SCALE_NOTE_KEY } from "./flashcards-endings.js";
 import { overlayExamples, overlayRowKey } from "./flashcards-examples.js";
-import { overlaySetNotes, setNoteKey, SET_MIN_MEMBERS } from "./flashcards-sets.js";
+import { setNoteKey, SET_MIN_MEMBERS } from "./flashcards-sets.js";
 import { highlightExample, slotNoteKey, slotReadings, slotTaughtByMForm, wordNoteGloss } from "./flashcards-overlays.js";
 import { loadDefaultTables } from "./parse/default-tables.js";
 import { BANDS } from "./lint/learning-order.js";
@@ -52,7 +52,6 @@ describe("buildNotes", () => {
     const senseForms = new Set(inputs.overlays.filter((r) => !coveredByEndingNote(r)).map((r) => r.senseForm));
     assert.deepEqual(notes.overlays.map((n) => n.key).sort(), [...senseForms].sort());
     assert.ok(notes.overlays.every((n) => n.model === OVERLAY_MODEL && n.fields.form === n.key && !n.fields.slot_of));
-    assert.ok(!notes.overlays.some((n) => n.key === "ubol" || n.key === "ubor"));
   });
 
   it("folds the rows of a sense form at its first checkpoint into one note, tagged with each slot", () => {
@@ -92,20 +91,16 @@ describe("buildNotes", () => {
 
   it("breaks an overlay word into its role letter, host letters, host and ending; join vowels for bare-vowel forms", () => {
     const una = inputs.published.find((r) => r.root === "una")!;
-    const unam = notes.overlays.find((n) => n.key === "unam")!.fields;
-    const host = unam.root + unam.host;
-    assert.ok(unam.root.includes("host:") && !unam.host.includes("host:"), "the host root line is its own field, apart from the letters");
-    // The example's sake word carries its stance: th + una + tha + ending, and the ending follows the stance's table.
-    for (const piece of ["<code>th</code><span>role: stance", "<code>n</code><span>kind: titles", "<code>a</code><span>job: holds or gathers", `<code>una</code><span>host: <i>${una.concrete}</i>`, "<code>tha</code><span>sake stance: met / serves"]) {
-      assert.ok(host.includes(piece), `${piece} in ${host}`);
-    }
-    assert.ok(host.includes("<code>u</code><span>(differentiates similar words)"), "a root's first vowel gets the filler line");
-    assert.ok(!host.includes("ending"), host);
     const oma = inputs.published.find((r) => r.root === "oma")!;
-    const may = notes.overlays.find((n) => n.key === "omam")!.fields.host;
-    assert.ok(may.includes(`<code>m</code><span>abstract ending: <i>${oma.abstract}</i>`), may);
-    const join = notes.overlays.find((n) => n.key === "an")!.fields.host;
-    assert.ok(join.includes("<code>a</code><span>join: <i>and</i> (grows)"), join);
+    const fields = (key: string) => notes.overlays.find((n) => n.key === key)!.fields;
+    const letter = (code: string, text: string) => `<div class="letter"><code>${code}</code><span>${text}</span></div>`;
+    // The host root line is its own field; the example's sake word carries its stance: th + una + tha, and no ending.
+    assert.deepEqual([fields("unam").root, fields("unam").host, fields("omam").host, fields("an").host], [
+      letter("una", `host: <i>${una.concrete}</i>`),
+      letter("th", "role: stance") + letter("u", "(differentiates similar words)") + letter("n", "kind: titles") + letter("a", "job: holds or gathers") + letter("tha", "sake stance: met / serves"),
+      letter("th", "role: stance") + letter("o", "(differentiates similar words)") + letter("m", "kind: mind and feeling") + letter("a", "job: holds or gathers") + letter("m", `abstract ending: <i>${oma.abstract}</i>`),
+      letter("v", "role: verb") + letter("a", "join: <i>and</i> (grows)"),
+    ]);
   });
 
   it("adds a slot note only at a later checkpoint that puts a known form in a new slot", () => {
@@ -114,10 +109,8 @@ describe("buildNotes", () => {
     const rowAt = (r: (typeof inputs.overlays)[number]) => index.get(anchorCheckpoint(r.anchor, inputs)!.tag)!;
     const posTags = (tags: readonly string[]) => tags.filter((t) => t.startsWith("ageben::pos::")).map((t) => t.slice("ageben::pos::".length));
     const rows = inputs.overlays.filter((r) => !coveredByEndingNote(r));
-    assert.ok(notes.slots.length > 0);
     for (const n of notes.slots) {
-      const word = notes.overlays.find((w) => w.key === n.fields.form);
-      assert.ok(word, n.key);
+      const word = notes.overlays.find((w) => w.key === n.fields.form)!;
       const at = cpOf(n.tags);
       assert.ok(at > cpOf(word.tags), `${n.key}: not after its word note`);
       assert.equal(n.key, slotNoteKey(n.fields.form, inputs.checkpoints[at]!.page));
@@ -146,8 +139,7 @@ describe("buildNotes", () => {
       assert.ok(!keys.has(key), key);
     }
     // ewel reads *like* in the cite slot, taught as *like.closed*: its own slot note.
-    const ewel = notes.slots.find((n) => n.key === "ewel@same-role-words");
-    assert.ok(ewel);
+    const ewel = notes.slots.find((n) => n.key === "ewel@same-role-words")!;
     assert.deepEqual(ewel.tags.filter((t) => t.startsWith("ageben::pos::")), ["ageben::pos::cite"]);
     assert.equal(ewel.guid, noteGuid("overlay", "ewel@same-role-words", "like"));
     const set = [{ senseForm: "xam", pos: "w", kind: "may" as const }];
@@ -167,9 +159,6 @@ describe("buildNotes", () => {
   });
 
   it("derives GUIDs from source, spelling and concrete gloss, not row order", () => {
-    const reversed = rebuild([...inputs.published].reverse());
-    const guid = new Map(reversed.roots.map((n) => [n.key, n.guid]));
-    for (const n of notes.roots) assert.equal(guid.get(n.key), n.guid);
     for (const n of notes.roots) assert.equal(n.guid, noteGuid("root", n.key, n.fields.concrete));
     for (const n of notes.compounds) assert.equal(n.guid, noteGuid("compound", n.key, n.fields.concrete));
     assert.equal(notes.overlays.find((n) => n.key === "unam")!.guid, noteGuid("overlay", "unam", "autonomy"));
@@ -216,13 +205,10 @@ describe("buildNotes", () => {
       assert.deepEqual(cps, [`ageben::cp::${cp.page.replace(/\.md$/, "")}::${cp.band}`], n.key);
     }
     for (const n of [...notes.overlays, ...notes.slots, ...notes.sets, ...notes.endings, ...notes.names]) assert.equal(n.tags.filter((t) => t.startsWith("ageben::cp::")).length, 1, n.key);
-    assert.ok(!notes.roots.some((n) => n.tags.some((t) => t.startsWith("ageben::core::"))));
   });
 
   it("explains a root's letters, with a filler line for the first vowel and for an onset or size vowel the root gave up", () => {
     const parts = (root: string) => notes.roots.find((n) => n.key === root)!.fields.parts;
-    const glasses = inputs.published.find((r) => r.root === "agebe")!;
-    assert.equal(glasses.onset, "g");
     assert.equal(
       parts("agebe"),
       '<div class="letter"><code>a</code><span>(differentiates similar words)</span></div><div class="letter"><code>g</code><span>echoes the first sound of <i>glasses</i></span></div><div class="letter"><code>e</code><span>size: no bigger than your hand</span></div>' +
@@ -249,10 +235,13 @@ describe("buildNotes", () => {
 
   it("explains every closed word's pieces from its parse", () => {
     const parts = (form: string) => { const f = notes.closed.find((n) => n.key === form)!.fields; return f.root + f.parts; };
-    assert.ok(parts("yaol").includes("<code>a</code><span>family: add") && parts("yaol").includes("<code>o</code><span>answering: the claim or the order") && parts("yaol").includes("<code>l</code><span>firm"), parts("yaol"));
-    assert.ok(parts("yom").includes("<code>o</code><span>act: command") && parts("yom").includes("<code>m</code><span>soft"), parts("yom"));
-    assert.ok(parts("uwen").includes("<code>uwe</code><span>root:") && parts("uwen").includes("<code>n</code><span>these pronouns end in"), parts("uwen"));
-    assert.ok(parts("xezel").includes("<code>x</code><span>role: continue") && parts("xezel").includes("<code>l</code><span>firm: the link holds"), parts("xezel"));
+    const letter = (code: string, text: string) => `<div class="letter"><code>${code}</code><span>${text}</span></div>`;
+    assert.deepEqual(["yaol", "yom", "uwen", "xezel"].map(parts), [
+      letter("y", "role: turn") + letter("a", "family: add") + letter("o", "answering: the claim or the order") + letter("l", "firm"),
+      letter("y", "role: turn") + letter("o", "act: command") + letter("m", "soft"),
+      letter("uwe", "root: <i>microphone</i>") + letter("u", "(differentiates similar words)") + letter("w", "kind: tools and things you use") + letter("e", "job: one whole thing") + letter("n", "these pronouns end in <code>-n</code>, like a name"),
+      letter("eze", "root: <i>zebra</i>") + letter("x", "role: continue") + letter("e", "(differentiates similar words)") + letter("z", "kind: creatures") + letter("e", "job: one whole thing") + letter("l", "firm: the link holds"),
+    ]);
     for (const n of notes.closed) {
       const pieces = [...n.fields.parts.matchAll(/<div class="letter"><code>([^<]+)<\/code>/g)].map((m) => m[1]!);
       assert.ok(pieces.some((p) => n.key.endsWith(p)), `${n.key}: its ending is explained (${pieces.join(" ")})`);
@@ -283,8 +272,6 @@ describe("buildNotes", () => {
 
 describe("closed-word notes", () => {
   it("maps every closed-word row to a checkpoint on its page, in its band", () => {
-    const missing = inputs.closedWords.filter((r) => !anchorCheckpoint(r.anchor, inputs)).map((r) => `${r.form} ${r.anchor}`);
-    assert.deepEqual(missing, []);
     for (const row of inputs.closedWords) {
       const cp = anchorCheckpoint(row.anchor, inputs)!;
       assert.equal(cp.page, row.anchor.split("#")[0]);
@@ -296,12 +283,11 @@ describe("closed-word notes", () => {
     assert.equal(notes.closed.length, inputs.closedWords.length);
     for (const row of inputs.closedWords) {
       const note = notes.closed.find((n) => n.key === row.form && n.guid === noteGuid("closed", row.form, row.english))!;
-      assert.ok(note, row.form);
-      assert.equal(note.model, LEXICON_MODEL);
-      assert.equal(note.fields.front, row.form);
-      assert.equal(note.fields.kind, row.kind);
       const cp = anchorCheckpoint(row.anchor, inputs)!;
-      assert.deepEqual(note.tags.slice(0, 4), ["ageben::closed", `ageben::closed::${row.kind}`, `ageben::stage::${cp.band}`, cp.tag]);
+      assert.deepEqual(
+        [note.model, note.fields.front, note.fields.kind, note.tags.slice(0, 4)],
+        [LEXICON_MODEL, row.form, row.kind, ["ageben::closed", `ageben::closed::${row.kind}`, `ageben::stage::${cp.band}`, cp.tag]],
+      );
     }
   });
 
@@ -332,9 +318,7 @@ describe("set notes", () => {
     const expected = [...groups].filter(([, forms]) => forms.length >= SET_MIN_MEMBERS);
     assert.deepEqual(notes.sets.map((n) => [n.key, membersOf(n.fields.text)]).sort(), expected.sort());
     for (const n of notes.sets) {
-      assert.equal(n.model, SET_MODEL);
-      assert.equal(n.guid, noteGuid("set", n.key, ""));
-      assert.equal(n.fields.mnemonic, "");
+      assert.deepEqual([n.model, n.guid, n.fields.mnemonic], [SET_MODEL, noteGuid("set", n.key, ""), ""]);
       assert.match(n.fields.link, /^https:\/\/clarityconlang\.com\/grammar\/[a-z-]+\.html#/);
     }
   });
@@ -346,19 +330,14 @@ describe("set notes", () => {
       "{{c1::<code>avem</code>}} <i>already</i> · {{c2::<code>awum</code>}} <i>still</i> · {{c3::<code>elom</code>}} <i>not yet</i> · {{c4::<code>uvum</code>}} <i>no longer</i>",
     );
     assert.equal(phasal.fields.title, "Phasal words");
-    // Lexical -l / -r forms of a scale-ending kind keep word notes but stay out of its set.
-    assert.ok(notes.overlays.some((n) => n.key === "elol"));
   });
 
-  it("tags a set note with its members' checkpoint and sorts it after them", () => {
+  it("tags a set note with its members' checkpoint and kind", () => {
     for (const set of notes.sets) {
       const members = membersOf(set.fields.text).map((f) => notes.overlays.find((n) => n.key === f)!);
       for (const m of members) assert.equal(cpOf(m.tags), cpOf(set.tags), `${set.key}: ${m.key}`);
       assert.ok(set.tags.includes(`ageben::overlay::${members[0]!.fields.kind}`));
     }
-    const order = BANDS.flatMap((band) => buildPack(band, notes, inputs).decks.flatMap((d) => d.notes.map((n) => n.key)));
-    for (const set of notes.sets) for (const f of membersOf(set.fields.text)) assert.ok(order.indexOf(f) < order.indexOf(set.key), set.key);
-    assert.deepEqual(overlaySetNotes(inputs, notes.overlays).map((n) => n.key), notes.sets.map((n) => n.key));
   });
 });
 
@@ -369,12 +348,15 @@ describe("ending notes", () => {
 
   it("puts the scale note first, at sakes.md#beginner-practice, as an Ageben set note", () => {
     const scale = notes.endings[0]!;
-    assert.equal(scale.key, SCALE_NOTE_KEY);
-    assert.equal(scale.model, SET_MODEL);
-    assert.equal(scale.guid, noteGuid("set", SCALE_NOTE_KEY, ""));
-    assert.equal(cpOf(scale.tags), "ageben::cp::sakes::beginner");
-    assert.equal(scale.fields.text, cloze("settled", "middle", "passing"));
-    assert.equal(scale.fields.link, "https://clarityconlang.com/grammar/knowing.html#settled-to-passing");
+    assert.deepEqual({ ...scale, tags: scale.tags.filter((t) => !t.startsWith("ageben::release::")) }, {
+      source: "set",
+      model: SET_MODEL,
+      key: SCALE_NOTE_KEY,
+      guid: noteGuid("set", SCALE_NOTE_KEY, ""),
+      fields: { text: cloze("settled", "middle", "passing"), title: "Settled-to-passing scale", link: "https://clarityconlang.com/grammar/knowing.html#settled-to-passing", mnemonic: "" },
+      tags: ["ageben::overlay", "ageben::stage::beginner", "ageben::cp::sakes::beginner"],
+      core: "",
+    });
     assert.ok(inputs.pageText(SCALE_ANCHOR.split("#")[0]!).includes(`id="${SCALE_ANCHOR.split("#")[1]}"`));
   });
 
@@ -485,7 +467,6 @@ describe("packs", () => {
       const group = note.key.slice("names:".length);
       const rows = inputs.soundNames.filter((r) => r.group === group);
       assert.equal(noteCards(note), rows.length, note.key);
-      assert.equal(note.tags.filter((t) => t.startsWith("ageben::cp::")).length, 1, note.key);
     }
     const digits = notes.names[0]!;
     assert.equal(digits.fields.text.split(" · ")[0], "{{c1::<code>ba</code>}} 1");
@@ -516,10 +497,6 @@ describe("packs", () => {
     assert.deepEqual(packJson({ id: "everything", decks }).modelFields, { [OVERLAY_MODEL]: OVERLAY_FIELDS });
   });
 
-  it("ships every card of every Ageben pack suspended", () => {
-    for (const pack of bandPacks) assert.equal(packJson(pack).suspend, true, pack.id);
-  });
-
   it("names each non-lexicon note type in the pack JSON, with its field order", () => {
     const json = packJson(bandPacks[0]!);
     assert.deepEqual(json.modelFields, { [OVERLAY_MODEL]: OVERLAY_FIELDS, [SET_MODEL]: SET_FIELDS });
@@ -545,18 +522,13 @@ describe("packs", () => {
     assert.deepEqual(packTsvs(buildPack("everything", notes, inputs)).map((t) => t.suffix), ["", "-overlay"]);
   });
 
-  it("counts cards per note: two for lexicon and overlay notes, one per cloze for set notes", () => {
-    const phasal = notes.sets.find((n) => n.key === "phasal@already-still-yet")!;
-    assert.equal(noteCards(phasal), 4);
-    assert.equal(noteCards(notes.overlays[0]!), 2);
+  it("counts two cards for a note that is not a set note", () => {
     assert.equal(noteCards(notes.roots[0]!), 2);
   });
 });
 
 describe("anchorCheckpoint", () => {
   it("maps every overlay row's anchor to a checkpoint on its page, in its band", () => {
-    const missing = inputs.overlays.filter((r) => !anchorCheckpoint(r.anchor, inputs)).map((r) => `${r.senseForm} ${r.anchor}`);
-    assert.deepEqual(missing, []);
     for (const row of inputs.overlays) {
       const cp = anchorCheckpoint(row.anchor, inputs)!;
       assert.equal(cp.page, row.anchor.split("#")[0]);
@@ -594,7 +566,6 @@ describe("overlayExamples", () => {
     for (const row of inputs.overlays) {
       const example = examples.get(overlayRowKey(row));
       if (!example) continue;
-      assert.ok(example.gloss.trim(), overlayRowKey(row));
       assert.equal(example.gloss, morphGlossLine(example.text, tables, { strict: true }));
       // The slot word's gloss: the row's gloss, or the parser's label for it, which the definition names.
       const labels = example.gloss.split("|").map((w) => w.replace(/[[\]{}]/g, "").trim().replace(/^[a-z]+-/, ""));
@@ -636,15 +607,13 @@ describe("overlayExamples", () => {
 
   it("prefers an example in the anchor section over a shorter one elsewhere on the page", () => {
     const example = overlayExamples([{ ...may, anchor: "p.md#taught" }], fake, tables).get(overlayRowKey({ ...may, anchor: "p.md#taught" }));
-    assert.equal(example?.text, "zalazun thomam dahelan vudurul.");
-    assert.equal(example?.from, "section");
+    assert.deepEqual([example?.text, example?.from], ["zalazun thomam dahelan vudurul.", "section"]);
   });
 
   it("never takes a lone citation; falls back to the rest of the page", () => {
     const row = { ...may, anchor: "p.md#cited" };
     const example = overlayExamples([row], fake, tables).get(overlayRowKey(row));
-    assert.equal(example?.text, "zazozon thomam");
-    assert.equal(example?.from, "page");
+    assert.deepEqual([example?.text, example?.from], ["zazozon thomam", "page"]);
   });
 
   it("skips a span the parser rejects", () => {

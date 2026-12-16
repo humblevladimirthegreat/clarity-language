@@ -16,9 +16,7 @@ const ALL = { enabled: new Set(data.lessons.map((l) => l.id)), never: new Set<st
 const FORM = "FORM";
 
 function cueIn(text: string): Cue {
-  const [mark] = scanner(text, ALL);
-  assert.ok(mark, `no cue in “${text}”`);
-  return mark.cue;
+  return scanner(text, ALL)[0]!.cue;
 }
 
 function place(text: string, over: Partial<PlaceOptions> = {}): string {
@@ -36,9 +34,9 @@ describe("after-clause placement", () => {
     ["I think the store is closed, so I'll go tomorrow.", "The store is closed FORM, so I'll go tomorrow."],
     ["I heard that Marco quit", "Marco quit FORM"],
   ];
-  for (const [input, output] of dropped) {
-    it(`“${input}” → “${output}”`, () => assert.equal(place(input), output));
-  }
+  it("drops the cue and puts the form at the end of its clause", () => {
+    assert.deepEqual(dropped.map(([input]) => [input, place(input)]), dropped);
+  });
 
   it("keeps the cue when asked", () => {
     assert.equal(place("I think the store is closed.", { dropCue: false }), "I think the store is closed FORM.");
@@ -74,9 +72,7 @@ describe("after-clause placement", () => {
 describe("after-noun placement", () => {
   it("puts the form right after the owned noun phrase", () => {
     const text = "Thank you, my old coat, for ten winters.";
-    const noun = ownedNoun(text);
-    assert.equal(noun?.text, "my old coat");
-    assert.equal(place(text, { placement: "after-noun", dropCue: false, noun }), "Thank you, my old coat FORM, for ten winters.");
+    assert.equal(place(text, { placement: "after-noun", dropCue: false, noun: ownedNoun(text)! }), "Thank you, my old coat FORM, for ten winters.");
   });
 
   it("finds no owned noun without `my`", () => {
@@ -99,9 +95,9 @@ describe("suffix placement", () => {
     ["I couldn't sleep.", "I sleep-S."],
     ["I'm not able to focus.", "I'm focus-S."],
   ];
-  for (const [input, output] of cases) {
-    it(`“${input}” → “${output}”, always dropping the cue`, () => assert.equal(suffix(input), output));
-  }
+  it("joins the form to the verb after the cue, always dropping the cue", () => {
+    assert.deepEqual(cases.map(([input]) => [input, suffix(input)]), cases);
+  });
 
   it("places nothing when no verb follows", () => {
     assert.deepEqual(placeDropIn(cueIn("I can't"), FORM, { placement: "suffix", joiner: "space", dropCue: true }), []);
@@ -116,9 +112,9 @@ describe("on-cue placement", () => {
     ["She's rude, to him at least.", "She's rude-S, to him at least."],
     ["Long day. You're such a jerk", "Long day. You're such a jerk-S"],
   ];
-  for (const [input, output] of cases) {
-    it(`“${input}” → “${output}”, keeping the cue`, () => assert.equal(onCue(input), output));
-  }
+  it("joins the form to the cue's last word, keeping the cue", () => {
+    assert.deepEqual(cases.map(([input]) => [input, onCue(input)]), cases);
+  });
 });
 
 describe("before-word placement", () => {
