@@ -39,6 +39,8 @@ export const CONTENT_ALLOW: readonly ContentAllow[] = [
   { rule: "history", span: "5 minutes", files: [RETRO], why: "a finding threshold" },
   { rule: "history", span: "2 minutes", files: [RETRO], why: "a gap threshold" },
   { rule: "history", span: "3600000 ms", files: ["docs/meta/procedures/conducting.md"], why: "a Bash timeout" },
+  { rule: "history", span: "600000 ms", files: ["docs/meta/procedures/conducting.md"], why: "the longest foreground Bash timeout" },
+  { rule: "history", span: "1h", files: [".claude/agents/phase-owner.md", ".claude/agents/run-merger.md", RETRO, ".claude/agents/auditor.md", ".claude/agents/optimization-applier.md"], why: "the prompt cache's time to live in the frontmatter" },
   { rule: "history", span: "6 hours", files: ["docs/meta/procedures/backlog.md"], why: "the doctor's stale-claim threshold" },
   { rule: "history", span: "5 s", files: ["docs/meta/testing.md"], why: "the test cost budget" },
   { rule: "history", span: "301s", files: ["docs/meta/site-redirects.md"], why: "an HTTP status, not a duration" },

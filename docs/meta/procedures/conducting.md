@@ -72,6 +72,8 @@ A story is **docs-only** when every file it changes is Markdown outside `docs/gr
 
 A leaf runs each long check (`verify`, `grammar-check`, `round-trip`, `npm test`) in its own Bash call, since a call that outlives the prompt cache makes the next one write the whole context again. A leaf has no safe way to wait on a background run, since it cannot end its turn for the completion notice; `guard-wait-loop.mjs` denies a wait loop.
 
+An owner that runs as a subagent of [the driver session](queues.md#the-driver-session) cannot end its turn to wait either, since the end of its turn ends it. It starts the leaves that run at once in the foreground, all their Agent calls in one message, and runs each long check in the foreground with a Bash timeout of 600000 ms; the start baseline still runs in the background, and `npm run verify -- --wait` blocks on it. When a check passes its timeout and moves to the background, the owner runs that check's `--wait` in the foreground until it prints its line, then `npm run verify -- --last` for a verify's result.
+
 Nobody pastes raw build output into their context. When verify reports a new error, read only that line of `tmp/logs/verify-last.log`. Fix every test file a failed verify's `rerun:` line names and check with that rerun before the next verify; `npm run verify -- --last` prints the last run's new errors again, so never start another verify to see them. A job under *baseline only* failed before the phase began and has no new error. Read a raw `npm run build` or `npm test` by its failure footer, not the full log, and never rerun a failed check before editing.
 
 ### Script bulk mechanical work

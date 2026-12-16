@@ -62,8 +62,8 @@ export const QUEUE_SPEC = {
         "the share of the 7-day window the runner may fill, for this run: no phase, a story's first included, starts\n" +
         "once the window's reading is at or past it; a phase already running finishes. The only ceiling: no tracked\n" +
         "file holds one. Default with only a stories limit: the 7-day use at launch plus 20, at most 98. `--ceiling`\n" +
-        "or `--stories` replaces the file's run keys `ceiling`, `stories` and `skipRetro` (a limit not passed is unset)\n" +
-        "and keeps `stopAt` and `stopAfter`; with neither, the file's limits stand",
+        "or `--stories` replaces the file's run keys `ceiling`, `stories`, `skipRetro` and `transport` (a limit not passed\n" +
+        "is unset) and keeps `stopAt` and `stopAfter`; with neither, the file's limits stand",
     },
     stories: {
       type: "string",

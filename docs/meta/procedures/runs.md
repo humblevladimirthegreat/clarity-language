@@ -17,7 +17,7 @@ How the session the user talks to carries one story through every phase, without
 | Role | Who | Does |
 |------|-----|------|
 | **Runner** | the session the user talks to | runs the [ceiling check](#phase-budget-check), starts one phase owner per phase, reads its [phase report](#phase-report), decides whether to go on |
-| **Phase owner** | a top-level `claude -p` process that runs the `phase-owner` agent, started by `npm run conduct` | one phase of the story, as [the phase owner](queues.md#the-phase-owner) says: it works from the handoff, does the work, commits, and writes the next handoff or finishes |
+| **Phase owner** | a top-level `claude -p` process that runs the `phase-owner` agent, started by `npm run conduct`; under the queue runner's [`transport`](queues.md#run-keys) `session`, a subagent of [the driver session](queues.md#the-driver-session) | one phase of the story, as [the phase owner](queues.md#the-phase-owner) says: it works from the handoff, does the work, commits, and writes the next handoff or finishes |
 | **Leaf** | `worker`, `checkpoint-writer` or `style-editor`, started by the phase owner | one cluster that shares no file with the rest, or one specialist job |
 
 The runner stays lean so that it can last the whole run:
