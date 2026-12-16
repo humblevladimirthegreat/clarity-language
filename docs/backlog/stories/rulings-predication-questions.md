@@ -5,7 +5,8 @@
     "rulings-clause"
   ],
   "related": [],
-  "effort": "xhigh",
+  "effort": "high",
+  "model": "fable",
   "size": 5,
   "defer_until": null
 }

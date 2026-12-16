@@ -3,7 +3,8 @@
   "epic": "grammar-rulings.md",
   "after": [],
   "related": [],
-  "effort": "xhigh",
+  "effort": "high",
+  "model": "fable",
   "size": 4,
   "defer_until": null
 }

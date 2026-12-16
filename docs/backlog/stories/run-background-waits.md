@@ -3,7 +3,8 @@
   "epic": "recall-check-in-runs.md",
   "after": [],
   "related": [],
-  "effort": "xhigh",
+  "effort": "high",
+  "model": "fable",
   "size": 1,
   "defer_until": null,
   "cloud": true

@@ -5,7 +5,8 @@
     "rulings-speech-dependents"
   ],
   "related": [],
-  "effort": "xhigh",
+  "effort": "high",
+  "model": "fable",
   "size": 6,
   "defer_until": null
 }

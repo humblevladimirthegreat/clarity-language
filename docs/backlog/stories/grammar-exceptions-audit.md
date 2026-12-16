@@ -7,7 +7,8 @@
   "related": [
     "prose-in-step-summary-verdicts"
   ],
-  "effort": "xhigh",
+  "effort": "high",
+  "model": "fable",
   "size": 2,
   "defer_until": null,
   "areas": [

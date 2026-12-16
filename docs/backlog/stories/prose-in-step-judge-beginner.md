@@ -24,7 +24,8 @@
     "rulings-realizer"
   ],
   "related": [],
-  "effort": "xhigh",
+  "effort": "high",
+  "model": "fable",
   "size": 3,
   "defer_until": null
 }

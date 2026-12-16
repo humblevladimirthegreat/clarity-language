@@ -8,7 +8,8 @@
   "areas": [
     "learner"
   ],
-  "effort": "xhigh"
+  "effort": "high",
+  "model": "fable"
 }
 ---
 Refresh the English helper's recall baseline: `npm run english-helper-recall -- --check` fails on `main`, which hides a real regression and blocks turning the check back on in runs (`recall-check-back-on`). Moved from `engine-follow-ups-2026-12-14.md` (its Part 1) on 2026-12-14.

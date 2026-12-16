@@ -26,39 +26,38 @@ npm run release
 -wordnet/wikidata equivalent
 -goal-oriented epic
 -reconsider changing -m from unstated 
--look into grammar exceptions
--migrate to effect v4
--run experiment to downgrade retro to opus/sonnet medium
 -stop at has strict option where it "stops now" when hitting time
 -epic auditor
 -remove start/resume from runner UI
 -retire model selection and effort for planning in runner settings
+-runner-ui: stop after should always show in story row. Suggest whether the "stop" run in runner stats is necessary. fix bug where can't set stop after story if stop after step is chosen.
 -investigate botched small-stories-skip-retro
 -clearer view on what optimize is doing
--in runner ui: move effort, size, and priority columns to be as right justified as possible. Move the dropdown to second row left.
 -view past stories, can view retro/tips if there was one otherwise have button to start retro. stories that were done more than 20 stories ago are auto deleted
 -review tests that have been exempted from test timing rules
--reconsider hook injecting run session id
 -runner-ui restart button
--urgent followups should be brought up sooner
 -make the dev tooling model-agnostic
-
+-needs decision stories should have the same accept recommendation buttons as parked stories
+-migrate to ts 7.1 once stable and lints support it, revise effect v4 epic accordingly
 
 epic order (used later by):
 0. shared-interpretation
-1. ageben-spec: generic-ui, agent-tool-permissions, structural-search
+1. ageben-spec: generic-ui, agent-tool-permissions, structural-search, ageben-plan, plan-planner
 2. who-knows-what: wizard-adventure, knowledge-store, argument-map, ageben-agent, structural-search
-3. bounded-evaluator: generic-ui, agent-tool-permissions, wizard-adventure, ageben-agent
+3. bounded-evaluator: generic-ui, agent-tool-permissions, wizard-adventure, plan-executor, ageben-agent
 4. mind-map-view: argument-map, syntax-highlighting
-5. agent-tool-permissions: generic-ui, ageben-agent, wizard-adventure
+5. agent-tool-permissions: generic-ui, plan-executor, plan-planner, tool-sandbox, ageben-agent, wizard-adventure
 6. structural-search: knowledge-store
-7. generic-ui: ageben-agent, knowledge-store
+7. generic-ui: ageben-plan, plan-planner, ageben-agent, knowledge-store
 8. syntax-highlighting: (none)
-9. knowledge-store: ageben-agent, argument-map
-10. wizard-adventure (milestone 2 at least): ageben-agent
+9. knowledge-store: ageben-plan, plan-planner, ageben-agent, argument-map
+10. wizard-adventure (milestone 2 at least): plan-executor, ageben-agent
 11. argument-map: (none)
-12. ageben-agent: (none)
-13. programming language: (none)
+12. ageben-plan (the shape of a plan and a method: ten-method trial first, then a machine read off a fully ordered plan; no solver): plan-executor, plan-planner, ageben-agent
+13. plan-executor (walks a plan's state machine with XState, v5 or v6 by which is stable then; tested on hand-written ordered plans in the wizard world; its XState spike on hand-built machines can run any time; look into @xstate/effect and @xstate/webmcp then): plan-planner, tool-sandbox, ageben-agent
+14. plan-planner (the solver work: methods to steps, ordering, weaving standing instructions): ageben-agent
+15. tool-sandbox (when the first tools with real effects arrive; Wassette spike first): ageben-agent
+16. ageben-agent: (none)
 
 save for near end of limit resets:
 -review published-lexicon for consistency - are there conflicts with special forms, or do some words mean the same as another? Revise as needed. Don't modify roots used by lexicon-overlays.

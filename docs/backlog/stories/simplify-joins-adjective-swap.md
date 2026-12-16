@@ -8,7 +8,8 @@
   "related": [
     "simplify-joins-front-joins"
   ],
-  "effort": "xhigh",
+  "effort": "high",
+  "model": "fable",
   "size": 4,
   "defer_until": null
 }
