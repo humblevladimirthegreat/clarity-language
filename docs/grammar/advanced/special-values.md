@@ -348,7 +348,7 @@ In shorthand, the cheers are these:
 - `y-e-` *So close!* or *Almost!*, the near-miss cheer, with soft `y~-e-` *nearly!*
 - `y+e-` *Just made it!*, for a target cleared by a hair: the matching word to `y-e-` on the other side of zero. Soft `y~+e-` is *just about made it!*
 
-The cheers fall into three groups: the two infinities, the two ends of a series, and the two sides of a target. `yrawal` cheers toward infinity, and `yruwal` cries out at a fall without end, as `vruwal` is to decrease without bound. `yrowal` is the cheer when the end comes, and `yrowul` the cheer when something starts. `yruwul` and `yrawul` are for a target missed by a hair and a target cleared by a hair. Each of the six has a soft form on `-m`. The other two endings work as on any number shout: named `yrawan` is a call to the one who goes by that value's name, and resume `yrawar` says an earlier cheer's value again, as in `yrawal. yrawar.`
+The cheers fall into three groups: the two infinities, the two ends of a series, and the two sides of a target. `yrawal` cheers toward infinity, and `yruwal` is the cry at a bottomless drop, the cheer that matches `vruwal`, *decrease without bound*. `yrowal` is the cheer when the end comes, and `yrowul` the cheer when something starts. `yruwul` and `yrawul` are for a target missed by a hair and a target cleared by a hair. Each of the six has a soft form on `-m`. The other two endings work as on any other `/y/` number: named `yrawan` is a call to the one who goes by that value's name, and resume `yrawar` says an earlier cheer's value again, as in `yrawal. yrawar.`
 
 The marker vowel tells the last two apart, `ru` when you fall short and `ra` when you clear it:
 
@@ -456,7 +456,7 @@ The exponent says at what scale, with `wa` at the far end and `wu` at the near e
 
 An exponent with digits names a place instead, as in any number with an exponent, and the word is an ordinary number. `+0eK` is zero measured to the 10ᴷ place: `grawubayamol` (`g+0e-1`) is zero to the tenths, `g+0e-2` zero to the hundredths, and `g+0e0` zero to the ones. With `ru`, `-0eK` is a residue at that precision: `gruwubayamol` (`g-0e-1`) is not zero, but too small for the tenths to show. Whatever its role letter, such a word reads as the number zero reads there, with its place stated.
 
-On a rank, an exponent with digits is a generation and not a place, as a later lesson on generations teaches, and the mantissa `0` is the zeroth member of that generation. So `g#0e0` is the zeroth of the current generation, and `g#0e-1` the zeroth of the generation above.
+On a rank, an exponent with digits is a generation, not a place (a later lesson teaches generations). The mantissa `0` is then the zeroth member of that generation. So `g#0e0` is the zeroth of the current generation, and `g#0e-1` the zeroth of the generation above.
 
 #### Referential (`/ɡ/` `/z/` `/d/` `/b/`) {#zero-exponent-referential}
 
