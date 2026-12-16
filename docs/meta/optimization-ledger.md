@@ -145,6 +145,15 @@ Notified is none until the first notice.
 - **Notified:** none
 - **Status:** open
 
+### test-leaf-cap-serializes-waves
+
+- **Cause:** at most two test-running leaves may run at once (`conducting.md#running-with-subagents`, rule 1), so a phase of many leaves that each run only scoped tests and coverage runs goes in waves of two; in `lean-tests-trim-engine.md` nine leaves went in about five waves, the owner waited in 9 gaps of 2.4 to 14.7 minutes (about 45 minutes), the heavy lock was never waited on, and the phase took 73 minutes against a 32-minute critical path (the cap is a spending rule)
+- **Estimate:** about 25 critical-path minutes per run for a phase of eight or more test-running leaves, 1 retro, about 25 critical-path minutes in total
+- **Fix size:** medium, the cap in `conducting.md#running-with-subagents` (a leaf whose tests are scoped to its own files may not count against it the way a full `npm test` does), and the OPT-085 nudge that counts leaves
+- **Source:** `tips-from_lean-tests-trim-engine.md`
+- **Notified:** 2026-12-15, about 25 critical-path minutes
+- **Status:** open
+
 ## Entries
 
 <!--
