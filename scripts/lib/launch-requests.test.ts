@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
-import { beat, claim, openRequests, requestLaunch, writeResponse, type LaunchClock, type LaunchRequest } from "./launch-requests.ts";
+import { awaitDriver, beat, claim, openRequests, requestLaunch, writeResponse, type LaunchClock, type LaunchRequest } from "./launch-requests.ts";
 
 const T0 = Date.parse("2026-12-16T12:00:00.000Z");
 const MIN = 60_000;
@@ -103,5 +103,21 @@ describe("launch requests", () => {
     const outcome = await requestLaunch(dir, sampleRequest("alpha-p2-x4"), { clock, pollMs: MIN, staleMs: 10 * MIN });
     assert.deepEqual(outcome, { ok: false, reason: "launch alpha-p2-x4 was claimed, but the driver session's heartbeat is 11 min old: its agent is taken to have ended with it" });
     assert.deepEqual(readdirSync(dir), ["driver.json"]);
+  });
+
+  it("a runner's start waits for a driver's heartbeat: on at once when fresh, on when one beats in time, else the reason", async () => {
+    const told: string[] = [];
+    const onWait = (why: string) => told.push(why);
+    const never = steppedClock(() => assert.fail("a fresh heartbeat waits for nothing"));
+    beat(dir, new Date(T0 - 9 * MIN));
+    assert.equal(await awaitDriver(dir, { clock: never, onWait }), null);
+    beat(dir, new Date(T0 - 11 * MIN));
+    // The driver opens two minutes in, within the wait.
+    const opens = steppedClock((now) => now === T0 + 2 * MIN && beat(dir, new Date(now)));
+    assert.equal(await awaitDriver(dir, { clock: opens, waitMs: 5 * MIN, pollMs: MIN, onWait }), null);
+    rmSync(dir, { recursive: true, force: true });
+    const late = steppedClock(() => {});
+    assert.equal(await awaitDriver(dir, { clock: late, waitMs: 5 * MIN, pollMs: MIN, onWait }), "no driver session has run `npm run launch-driver -- wait` here");
+    assert.deepEqual([told, late.at() - T0], [["the driver session's heartbeat is 11 min old", "no driver session has run `npm run launch-driver -- wait` here"], 5 * MIN]);
   });
 });

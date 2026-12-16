@@ -17,6 +17,7 @@ import { HANDOFF_SECTIONS } from "./handoff-check.ts";
 import type { PhaseLaunch } from "./run-queue-phases.ts";
 import { type AgentLaunch, type SubagentSpan, type Reading, type AgentRun, type PhaseRun } from "./run-queue-procs.ts";
 import { type GitResult, type GitRun } from "./git-run.ts";
+import { DRIVER_EXIT } from "./launch-requests.ts";
 import { OWN_STORE_VERSION, STORE_VERSION_FILE } from "./run-queue-reload.ts";
 import { type QueueSettings, type RunLimits, type RunnerSettings, type StandingKeys, NO_RUN_KEYS } from "./run-queue-settings.ts";
 import { sendSettings, storedSettings } from "./runner-settings-store.ts";
@@ -176,6 +177,13 @@ export type World = {
   tickNow(): void;
   /** The retro's exit code. */
   retroExit: number;
+  /** What `deps.driver()` answers: why no driver session is there, or null while one is. */
+  driverQuiet: string | null;
+  /**
+   * Why the driver session's side gives up each launch from now on, or null: each phase then fails as `conduct` does
+   * on `DRIVER_EXIT`, and each agent as `runAgent` does under the session transport with no driver.
+   */
+  driverGone: string | null;
   /** Answers a git call before the default success, its stdout untrimmed, or null to fall through. */
   gitHook: ((cwd: string, args: string[]) => GitResult | null) | null;
   /** Answers an npm script before the default success, or null to fall through. */
@@ -298,6 +306,8 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       for (const end of waiting.splice(0)) end();
     },
     retroExit: 0,
+    driverQuiet: null,
+    driverGone: null,
     gitHook: null,
     npmHook: null,
     npmCiHook: null,
@@ -468,12 +478,14 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     },
     agent: async (launch): Promise<AgentRun> => {
       w.agents.push(launch);
+      if (w.driverGone !== null) return { session: `s-${w.agents.length}`, exit: 1, result: null, log: "log", driver: w.driverGone };
       const result: unknown = null;
       // A resumed launch keeps its session's id, as runAgent does.
       return { session: launch.resume ?? `s-${w.agents.length}`, exit: launch.role === "retro" ? w.retroExit : 0, result, log: "log" };
     },
     phase: async (cwd, id, phase, launch): Promise<PhaseRun> => {
       w.started.push(`${id}:${phase}`);
+      if (w.driverGone !== null) return { ok: false, exit: DRIVER_EXIT, session: null, report: null, line: `conduct: FAIL report missing tmp/state/full-runs/${id}-phase-${phase}.md exit ${DRIVER_EXIT} session x`, driver: true };
       w.owners.push({ phase: `${id}:${phase}`, ...launch });
       await gates.get(`${id}:${phase}`);
       const fix = !!(launch.fix?.length || launch.gate?.length);
@@ -537,6 +549,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     staleCode: (id, files) => w.staleMarks.push(`${id} ${files.join(",")}`),
     stopAfter: (id) => w.firedMarks.push(id ?? "-"),
     runnerCode: () => ["scripts/run-queue.ts", "scripts/lib/runner-lock.ts"],
+    driver: () => w.driverQuiet,
   };
   return w;
 }

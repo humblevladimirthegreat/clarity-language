@@ -1,0 +1,49 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { DRIVER_FIX } from "./lib/launch-requests.ts";
+import { limitsOf, world, type World } from "./lib/run-queue-world.ts";
+import { QueueRun } from "./run-queue.ts";
+
+const NO_DRIVER = "no driver session has run `npm run launch-driver -- wait` here";
+
+/** A world for stories `ids` under the session transport, the window well below the ceiling. */
+function sessionWorld(ids: string[]): World {
+  const w = world(ids);
+  w.usage = [10];
+  w.limits = limitsOf({ transport: "session" });
+  return w;
+}
+
+describe("run-queue: the driver session", () => {
+  it("stops the runner, not the story, before a phase when no driver session is there; the process transport never asks", async () => {
+    const w = sessionWorld(["alpha", "beta"]);
+    w.driverQuiet = NO_DRIVER;
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, w.lines.join("\n"));
+    assert.deepEqual([w.started, w.story("alpha").stop!.reason, w.story("beta").stop], [[], `no driver session before phase 1: ${NO_DRIVER}; ${DRIVER_FIX}`, undefined]);
+    assert.ok(!w.lines.some((l) => l.includes("waits for npm run backlog -- resume")), w.lines.join("\n"));
+    const p = world(["alpha"]);
+    p.usage = [10];
+    p.driverQuiet = NO_DRIVER;
+    assert.equal(await new QueueRun(p.deps, { resume: false }).run(), 0, p.lines.join("\n"));
+  });
+
+  it("stops the runner when a phase's launch is given up on the driver's side, so the next story never starts", async () => {
+    const w = sessionWorld(["alpha", "beta"]);
+    w.driverGone = "launch x was not taken within 10 min: no driver session claimed it";
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, w.lines.join("\n"));
+    assert.deepEqual(w.started, ["alpha:1"]);
+    assert.equal(
+      w.story("alpha").stop!.reason,
+      `phase 1 was not launched: the driver session gave its launch request up (conduct: FAIL report missing tmp/state/full-runs/alpha-phase-1.md exit 3 session x); ${DRIVER_FIX}`,
+    );
+  });
+
+  it("stops the runner when an agent's launch is given up on the driver's side, at whatever step started it", async () => {
+    const w = sessionWorld(["alpha"]);
+    w.afterPhase = (n) => n === 2 && (w.driverGone = "launch y was claimed, but the driver session's heartbeat is 11 min old: its agent is taken to have ended with it");
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, w.lines.join("\n"));
+    assert.deepEqual([w.agents.map((a) => a.role), w.merges], [["retro"], []]);
+    assert.equal(w.story("alpha").stop!.reason, `the retro was not launched: ${w.driverGone}; ${DRIVER_FIX}`);
+  });
+});

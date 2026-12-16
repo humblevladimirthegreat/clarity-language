@@ -20,6 +20,7 @@ import { heldOf, narrow, storyOf, type Running, type StoryRun } from "./run-queu
 import { JOURNAL_STEPS, type JournalStep, phaseStep, rebaseStep, type SpentStep } from "./backlog-schemas.ts";
 import { awaitClean } from "./run-queue-dirty.ts";
 import { changedFiles, resultPath, statusEntries } from "./run-queue-procs.ts";
+import { DRIVER_FIX } from "./launch-requests.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt, verifyFixPrompt } from "./run-queue-prompts.ts";
 import { type RunnerSettings, countedMerge, resolveModel, type Transport } from "./run-queue-settings.ts";
 import { changesBy, closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
@@ -68,6 +69,12 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     if (!rest) await yieldOverParallel(tr, id, `phase ${phase}`);
     // A story a hold holds waits here for the merge of the story it is held for; the rebase below then takes it in.
     if (!rest) await awaitHold(tr, id, `phase ${phase}`);
+    // Under the session transport every launch goes through the driver session: with none there, the runner stops
+    // before the phase's rebase, which may launch the run merger, and its owner (queues.md#the-driver-session).
+    if (sessionTransport(tr).transport) {
+      const quiet = tr.deps.driver();
+      if (quiet !== null) return tr.stop(id, `no driver session before phase ${phase}: ${quiet}; ${DRIVER_FIX}`, "runner");
+    }
     await tr.mode.rebaseBeforePhase(tr, id, cwd, phase);
     const before = tr.deps.usage(cwd, `before ${id}.md phase ${phase}`);
     if (!before) return tr.stop(id, `the usage reading failed before phase ${phase}`, "runner");
@@ -97,6 +104,8 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     const spent = { ...entry, model };
     if (!run.ok || run.report === null) {
       tr.apply({ kind: "spend-recorded", id, spent });
+      // A launch the driver session's side gave up is no fault of the story's: every story's would fail the same way.
+      if (run.driver) return tr.stop(id, `phase ${phase} was not launched: ${tr.deps.driver() ?? "the driver session gave its launch request up"} (${run.line}); ${DRIVER_FIX}`, "runner");
       return tr.stop(id, `phase ${phase} failed: ${run.line}`, "story");
     }
     const outcome = reportOutcome(run.report);
