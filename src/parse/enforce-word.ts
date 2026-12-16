@@ -8,6 +8,7 @@ import { series } from "./enforce-structure.js";
 import { isTopicCompound, linkerEnglish } from "./linkers.js";
 import { rolePronounRoots } from "./resolve.js";
 import { joinHook } from "./series.js";
+import { isUnitWord } from "./stock-units.js";
 import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, B, JoinB } from "./tokens.js";
 import type { LexWord, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
 
@@ -172,6 +173,7 @@ export function enforceLocks(tokens: IToken[], tables: ClassifyTables): void {
     prev = word;
     if (!word) continue;
     if (isAny(token, [HostedB, HostedOdo, LateOdo])) {
+      if (isAny(token, [HostedB])) enforceUnitAmountHost(tokens, i);
       // The parse marks a list at its second `bl-` word; it is one only if a `/b/` join closes it.
       list = token.tokenType === HostedBJoined && hostedListCloses(tokens, i + 1);
       continue;
@@ -193,6 +195,23 @@ export function enforceLocks(tokens: IToken[], tables: ClassifyTables): void {
     }
     if (word.bl) throw new ConstructionError("blNoHost", word.raw);
   }
+}
+
+/**
+ * A stock unit's amount hosts nothing (measures-and-percent.md#measure-phrases): a `bl-` word right after the `ra` or
+ * `ru` number on a unit noun, or after the fraction that follows it, has no host there. Any other `/ɡ/` number hosts
+ * one, so this parse would not fail. On a hosted unit the amount is the token `Amount`, the parse stops on the `bl-`
+ * word, and the row `slotlessHost`'s `onFailure` names it (`diagnoseParseError`, enforce.ts).
+ */
+function enforceUnitAmountHost(tokens: IToken[], at: number): void {
+  const amount = (i: number): boolean => {
+    const word = tokenWord(tokens[i]);
+    return word?.pos === "g" && word.family.kind === "number" && isCountMarker(word.family.stem.marker);
+  };
+  let i = at - 1;
+  while (amount(i)) i -= 1;
+  const unit = i < at - 1 && tokens[i] && !isAny(tokens[i]!, [HostedB]) ? tokenWord(tokens[i]!) : undefined;
+  if (unit && isUnitWord(unit)) throw new ConstructionError("slotlessHost", `${tokens[at - 1]!.image} ${tokens[at]!.image}`);
 }
 
 /** A hook, or the likeness `/w/` word (`wewem`), takes its landmark as a `bl-` word (hooks.md#extra-noun). */
@@ -312,6 +331,10 @@ export function enforceWord(word: LexWord, tables: ClassifyTables, afterHook = f
     enforceWordRow("number.reserved.degreeCount", word, tables);
   }
   if (word.family.kind === "number") enforceThousandsGroups(word, word.family.stem);
+  // Percent (measures-and-percent.md#percent-and-percentage-points): only a `ra` or `ru` number takes `yo` or `yu`,
+  // and a word with either takes no exponent. The rows name no letter, so they read a numeric prefix's body too.
+  enforceWordRow("number.percentMarker", word, tables);
+  enforceWordRow("number.percentExponent", word, tables);
   if (word.family.kind === "x" && word.family.xFamily === "numeric" && word.family.numberStem) {
     enforceThousandsGroups(word, word.family.numberStem);
     enforcePrefixSpecialValueMarker(word, word.family.numberStem);

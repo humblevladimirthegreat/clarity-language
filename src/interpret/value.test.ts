@@ -4,7 +4,8 @@ import { describe, it } from "node:test";
 
 import { readText } from "./read.js";
 import type { Term } from "./types.js";
-import { compareValues, measureValue, numberValue, sameNumberWord, samePayload, STOCK_UNIT_ROOTS, termNumber, termValue, type NumberValue } from "./value.js";
+import { compareValues, measureValue, numberValue, sameNumberWord, samePayload, termNumber, termValue, type NumberValue } from "./value.js";
+import { STOCK_UNIT_ROOTS } from "../parse/stock-units.js";
 import { sectionLines } from "../grammar/stamp.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { grammarFile } from "../repo-paths.js";

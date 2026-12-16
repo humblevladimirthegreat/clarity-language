@@ -52,6 +52,7 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 - **closed ([D-61](design-decisions.md)):** A code takes no exponent and no percent: write the amount with `+` (`g+5%`). Spellings: `zazozon debebul g_e- vozedal.`, `zazozon debebul g_5% vozedal.`, `zazozon debebul g_5%* vozedal.`; parser: no word. Row `number.reserved.codeExponent`.
 - **closed ([D-62](design-decisions.md)):** Only `_` takes letters: write the code with `_` (`g_b12`). Spellings: `zazozon debebul g+b12 vozedal.`, `zazozon debebul g-b12 vozedal.`, `zazozon debebul g#b vozedal.`, `zazozon debebul g#-b vozedal.`, `zazozon debebul g_-b vozedal.`, `zazozon debebul g+-b vozedal.`, `zazozon debebul g_#b vozedal.`, `zazozon debebul grabubadol vozedal.`, `zazozon debebul grobul vozedal.`; parser: no word. Row `number.reserved.letterMarker`.
 - **closed ([D-45](design-decisions.md)):** A plain `/b/` word after the amount is the recipient (`zazozon duberem grazal balazun varal.`). Spellings: `zazozon thevum blugorum grugel blahelan vowurol.`; parser: `slotlessHost`. Row `slotlessHost`.
+- **closed ([D-45](design-decisions.md)):** A plain `/b/` word after the amount is the recipient (`zazozon duberem grazal balazun varal.`). Spellings: `zazozon duberem grazal blalazun varal.`, `zazozon bozerom gradol blalazun vowurol.`, `zazerom gragel blalazun vuzuvem.`, `zazozon vowurol bugorum grabal grugel blalazun.`; parser: `slotlessHost`. Row `slotlessHost.unit`.
 <!-- /generated -->
 
 <!-- generated:unassigned-rows comparatives -->
