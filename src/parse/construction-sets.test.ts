@@ -41,5 +41,6 @@ describe("construction sets", () => {
       Object.entries(group).filter(([from, key]) => !series.includes(from) || !members.includes(key));
     assert.deepEqual(strays(lists.POLAR_GROUP, lists.POLAR_CONSTRUCTIONS), []);
     assert.deepEqual(strays(lists.RESTRICTOR_GROUP, lists.RESTRICTOR_CONSTRUCTIONS), []);
+    assert.deepEqual(strays(lists.RESTRICTOR_BLANK_GROUP, lists.RESTRICTOR_CONSTRUCTIONS), []);
   });
 });

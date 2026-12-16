@@ -86,11 +86,11 @@ export const POLAR_GROUP: Record<Exclude<JoinSeries, Vowel>, (typeof POLAR_CONST
   oe: "fuller",
 };
 
-/** Restrictor series → {@link RESTRICTOR_CONSTRUCTIONS} key. */
+/** Restrictor series → {@link RESTRICTOR_CONSTRUCTIONS} key, for a restrictor on `-l` or `-m`. */
 export const RESTRICTOR_GROUP: Record<JoinSeries, (typeof RESTRICTOR_CONSTRUCTIONS)[number]> = {
   a: "onlyWhen",
   ua: "always",
-  u: "sometimes",
+  u: "set",
   e: "set",
   ae: "set",
   ue: "set",
@@ -98,4 +98,12 @@ export const RESTRICTOR_GROUP: Record<JoinSeries, (typeof RESTRICTOR_CONSTRUCTIO
   ao: "ranked",
   oe: "ranked",
   uo: "ranked",
+};
+
+/** The same for a restrictor on `-r`, which names no occasion: `har`, `her` and `hur` share one job, and `hor` ranks. */
+export const RESTRICTOR_BLANK_GROUP: Partial<Record<JoinSeries, (typeof RESTRICTOR_CONSTRUCTIONS)[number]>> = {
+  a: "sometimes",
+  e: "sometimes",
+  u: "sometimes",
+  o: "ranked",
 };

@@ -79,6 +79,9 @@ describe("construction registry", () => {
       ["zazozon zalazun zal vowurol.", "join.a"],
       ["yel zazozon vowurol.", "force.e"],
       ["zazozon vowurol hual.", "restrictor.always"],
+      // A restrictor on `-r` traces the job of its own section, and `hul` the set group's.
+      ["zalazun veruvol har.", "restrictor.sometimes"],
+      ["zazozon vowurol herulal hul.", "restrictor.set"],
       // Carried frames and a question inside a supposition (evidentiality.md#carry-forward, notional.md#notional-as-if-framing).
       ["zalazun thebam vudurul. zalazun veruvol.", "resolve.carry.channel"],
       ["zalazun theyomazozon vudurul. zalazun vezuvel.", "resolve.carry.holder"],

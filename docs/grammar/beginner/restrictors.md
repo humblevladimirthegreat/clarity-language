@@ -24,7 +24,7 @@ Sections named by data:
 - #restrictors: 2 grammar row cites (src/grammar/)
 - #only-when-never-hal: 2 construction homes, 1 interpreter class, 1 frame key, 8 grammar row cites (src/grammar/)
 - #always-hual: 1 construction home, 8 grammar row cites (src/grammar/)
-- #sometimes-anytime-some-other-time: 2 construction homes, 5 grammar row cites (src/grammar/)
+- #sometimes-anytime-some-other-time: 1 construction home, 7 grammar row cites (src/grammar/)
 - #again: 1 grammar row cite (src/grammar/)
 - #on-the-following-adjective-w: 1 interpreter class, 1 frame key, 3 grammar row cites (src/grammar/)
 - #listed-occasions-open: 3 grammar row cites (src/grammar/)
@@ -47,7 +47,7 @@ A restrictor is built like a [join](joins.md) word, with the adverb letter `h` i
 ### Only when / never (`hal`)
 <!-- Agent summary: *only when X* = occasion words (times or cases, each on `/h/` and made from a lexicon root, not a grammar word), then the restrictor `hal` last, as a join closes its list: `zazozon vowurol herulal hal.` Closed `-l` = the listed occasions are all the times the claim holds. No occasion → empty closed list → *never*: `zalazun vowurol hal.` The list = the whole run of `/h/` words made from a lexicon root right before the restrictor; with no restrictor after them, `/h/` words are manner adverbs (`zazozon vowurol hadurom halozum.` = quickly and quietly). Near misses: *only Azozon* limits who, not when → single-item join (`zazozon zal vowurol.`); *the guard who sits* picks out a person and is not a restrictor. Cue: `a` ≈ add. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #only-when-never-hal | rows 371b483c5bb6 | prose 8728d18e8aca | first stamp by agent 2026-12-12
+stamp: #only-when-never-hal | rows b14f971a6643 | prose 95a0a9310930 | confirmed by agent 2026-12-16, prose changed
 rows: 3 (src/grammar/restrictors/core.ts)
 form onlyWhen | set parser.RESTRICTOR_CONSTRUCTIONS
 family occasion | seat body | order text | forms lexReading:restrictor/clause, lexReading:restrictor:w/adjective
@@ -174,17 +174,13 @@ With exceptions listed, as in `yol vowurol herulal hual.` (*walk at all times ex
 ### Sometimes / anytime / some other time
 <!-- Agent summary: no occasion named = ending `-r` on the restrictor, some time you aren't naming, as `-r` on a join makes *something*; learn alongside `zar` / `zer` / `zur` (vowels are the join's, stated in the page lead). `har` = *sometimes*: there is some occasion, not *often* (`zalazun veruvol har.`). `her` = *anytime*: any one particular time will do, whichever you pick; not *at all times*, which is `hual` (`zahelan vowurol her.` vs `zahelan vowurol hual.`). `hur` = *some other time*: an occasion outside the times under discussion; bare = other than the times the conversation is about (`zahelan vowurol hur.` as a reply), with occasion words before it = other than the listed ones (`zahelan vowurol herulal hur.`). Bare `hur` says only that some such occasion exists, not that the claim holds at other times in general. Table: `har` / `her` / `hur`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #sometimes-anytime-some-other-time | rows 8f0aba30e3fa | prose d3aab320671d | first stamp by agent 2026-12-12
-rows: 2 (src/grammar/restrictors/core.ts)
-form sometimes / set | set parser.RESTRICTOR_CONSTRUCTIONS
+stamp: #sometimes-anytime-some-other-time | rows ef5464bc0374 | prose d3aab320671d | confirmed by agent 2026-12-16, prose unchanged
+rows: 1 (src/grammar/restrictors/core.ts)
+form sometimes | set parser.RESTRICTOR_CONSTRUCTIONS
 row restrictor.sometimes | word | allowed
   slot: root sometimes {parser.RESTRICTOR_CONSTRUCTIONS}
-  also cites: restrictors.md#sometimes-anytime-some-other-time, more-occasions.md#more-occasions
-  accept: zahelan vowurol hur.
-row restrictor.set | word | allowed
-  slot: root set {parser.RESTRICTOR_CONSTRUCTIONS}
-  also cites: more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions
-  accept: zahelan vowurol her.
+  also cites: restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time
+  accept: zalazun veruvol har.
 -->
 
 To say *sometimes*, *anytime* or *some other time*, you don't name an occasion at all. Put the ending `-r` on the restrictor: `har`, `her`, `hur`. On a join, `-r` makes *something*, one member of the list that you aren't naming ([unspecified member](joins.md#unspecified-member-r-phrase)), and on a restrictor it makes some time that you aren't naming. Learn the three words alongside `zar` *something*, `zer` *anything* and `zur` *something else*.

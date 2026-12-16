@@ -5582,7 +5582,7 @@
     "tracked": true
   },
   "src/parse/construction-registry.test.ts": {
-    "hash": "72827f239f33",
+    "hash": "ed4f5eb3acbb",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5594,7 +5594,7 @@
     "tracked": true
   },
   "src/parse/construction-sets.test.ts": {
-    "hash": "c6f7de21b6a7",
+    "hash": "382d71566251",
     "reads": [
       "tsconfig.json"
     ],

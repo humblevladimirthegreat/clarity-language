@@ -85,9 +85,9 @@ export const grammar = {
     },
 
     // ---- the restrictor groups (`RESTRICTOR_CONSTRUCTIONS`, construction-trace.ts `restrictorIds`). Written out, one
-    // per member, since their cites differ. A word's id comes from its series alone (`RESTRICTOR_GROUP`): `a` onlyWhen
-    // (so `har` *sometimes* too), `ua` always, `u` sometimes, `e` `ae` `ue` set (run-state R4, Differences).
-    // `restrictor.ranked` is more-occasions.md's (restrictors/occasions.ts). ----
+    // per member, since their cites differ. A word's id comes from its series and its ending: on `-l` / `-m`, `a` onlyWhen
+    // and `ua` always (`RESTRICTOR_GROUP`); on `-r`, `a` `e` `u` sometimes (`RESTRICTOR_BLANK_GROUP`).
+    // `restrictor.set` and `restrictor.ranked` are more-occasions.md's (restrictors/occasions.ts). ----
     {
       id: "restrictor.onlyWhen",
       idKey: "lexReading:restrictor",
@@ -111,7 +111,6 @@ export const grammar = {
         "zazozon vezuvel herulal hanurul ham.",
         "zazozon wal guzemel.",
         "zazozon werulal wal guzemel.",
-        "zalazun veruvol har.",
       ],
       reject: [],
       differ: [
@@ -143,7 +142,7 @@ export const grammar = {
       ],
     },
     {
-      // `hur` *some other time*; `hul` / `hum` (more-occasions.md) trace it too.
+      // The three `-r` words of one section: `har` *sometimes*, `her` *anytime*, `hur` *some other time*.
       id: "restrictor.sometimes",
       idKey: "lexReading:restrictor",
       shape: "word",
@@ -151,47 +150,25 @@ export const grammar = {
       slots: [{ set: "parser.RESTRICTOR_CONSTRUCTIONS", root: "sometimes" }],
       status: "allowed",
       cite: [
+        { anchor: "restrictors.md#sometimes-anytime-some-other-time", quote: "To say *sometimes*, *anytime* or *some other time*, you don't name an occasion at all. Put the ending `-r` on the restrictor: `har`, `her`, `hur`." },
+        { anchor: "restrictors.md#sometimes-anytime-some-other-time", quote: "`har` says there is some occasion when Alazun runs, the way *something* says there is some thing." },
+        { anchor: "restrictors.md#sometimes-anytime-some-other-time", quote: "`her` says any one particular time will do, whichever you pick, and the claim about every time is `hual`:" },
         { anchor: "restrictors.md#sometimes-anytime-some-other-time", quote: "`hur` is about an occasion outside the times already under discussion." },
         { anchor: "restrictors.md#sometimes-anytime-some-other-time", quote: "With occasion words before it, `hur` means a time other than the listed ones, so you can also name the occasion yourself:" },
-        { anchor: "more-occasions.md#more-occasions", quote: "`hul`, `hual` and `huel` start with `u`, and the listed times are taken out: `hul` is *not when* those times, `hual` is every time but those, and `huel` is any time but those." },
-      ],
-      accept: ["zahelan vowurol hur.", "yuol. zahelan vowurol hur.", "zahelan vowurol herulal hur.", "zahelan wur guzemel.", "zazozon vowurol herulal hul.", "zazozon vowurol herulal hum."],
-      reject: [],
-      differ: [["zazozon vowurol herulal hul.", "zazozon vowurol herulal hual."]],
-    },
-    {
-      // `her` *anytime*; the set words of more-occasions.md (`hel`, `hael`, `huel`) trace it too.
-      id: "restrictor.set",
-      idKey: "lexReading:restrictor",
-      shape: "word",
-      summary: "set / invert / inclusive restrictor",
-      slots: [{ set: "parser.RESTRICTOR_CONSTRUCTIONS", root: "set" }],
-      status: "allowed",
-      cite: [
-        { anchor: "restrictors.md#sometimes-anytime-some-other-time", quote: "`her` says any one particular time will do, whichever you pick, and the claim about every time is `hual`:" },
-        { anchor: "more-occasions.md#more-occasions", quote: "Open `hem` also allows *or never*." },
-        { anchor: "more-occasions.md#more-occasions", quote: "The *anytime* is the one you know from `her`: any one time will do, whichever you pick, where *always* is every time." },
-        { anchor: "more-occasions.md#more-occasions", quote: "`hul`, `hual` and `huel` start with `u`, and the listed times are taken out: `hul` is *not when* those times, `hual` is every time but those, and `huel` is any time but those." },
-        { anchor: "more-occasions.md#more-occasions", quote: "Each row pairs a closed `-l` word with an open `-m` word, and the table gives the open word's English where it has its own: `ham` is *when…, among other occasions* (bare, *never, as far as I know*), `hem` also allows *or never*, `hum` is *not when…, for one*, and bare `huam` is *usually*." },
-        { anchor: "more-occasions.md#more-occasions", quote: "`/w/` uses that same map on the next adjective or prefix-less hook: `wal`, `wam`, `wual`, `wuam`, `war`, `wer` and `wur`, which you know, and now every row of the table." },
       ],
       accept: [
+        "zalazun veruvol har.",
         "zahelan vowurol her.",
+        "zahelan vowurol hur.",
+        "yuol. zahelan vowurol hur.",
+        "zahelan vowurol herulal hur.",
+        "zahelan wur guzemel.",
         "zalazun wer guzemel.",
-        "zazozon vowurol herulal hanurul hel.",
-        "zazozon vowurol herulal hanurul hem.",
-        "zalazun vezuvel herulal hozulal hael.",
-        "zalazun vezuvel herulal hozulal haem.",
-        "zazozon vowurol herulal huel.",
-        "zazozon vowurol herulal huem.",
-        "zazozon werulal wanurul wael guzemel.",
-        "zazozon werulal wanurul wel guzemel.",
       ],
       reject: [],
       differ: [
         ["zahelan vowurol her.", "zahelan vowurol hual."],
-        ["zazozon vowurol herulal hanurul hel.", "zazozon vowurol herulal hanurul hem."],
-        ["zazozon vowurol herulal hual.", "zazozon vowurol herulal huel."],
+        ["zalazun veruvol har.", "zalazun veruvol her."],
       ],
     },
 

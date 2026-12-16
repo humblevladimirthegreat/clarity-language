@@ -1,13 +1,50 @@
-// The rows of more-occasions.md (the restrictors family): the ranked restrictor and the entries of
+// The rows of more-occasions.md (the restrictors family): the set and ranked restrictors and the entries of
 // § Restrictors it holds; what the engines do today (filled in P3 of grammar-tables-sakes-restrictors).
 import type { GrammarFile } from "../types.js";
 
 export const grammar = {
   file: "src/grammar/restrictors/occasions.ts",
   constructions: [
-    // ---- the ranked restrictors (`RESTRICTOR_CONSTRUCTIONS`, construction-trace.ts `restrictorIds`): the series `o`,
-    // `ao`, `oe`, `uo` (`RESTRICTOR_GROUP`), so `hor` traces it too. The other four groups are restrictors.md's
+    // ---- the set restrictors (`RESTRICTOR_CONSTRUCTIONS`, construction-trace.ts `joinMarkerFeatures`): the series `e`,
+    // `ae`, `u`, `ue` on `-l` / `-m` (`RESTRICTOR_GROUP`). The other three groups are restrictors.md's
     // (restrictors/core.ts). ----
+    {
+      id: "restrictor.set",
+      idKey: "lexReading:restrictor",
+      shape: "word",
+      summary: "set / invert / inclusive restrictor",
+      slots: [{ set: "parser.RESTRICTOR_CONSTRUCTIONS", root: "set" }],
+      status: "allowed",
+      cite: [
+        { anchor: "more-occasions.md#more-occasions", quote: "`e`, the choice vowel, makes the list a menu: *either when A or when B*, not both. `ae` is *when A and/or when B*, `u` alone is *not when…*, and `ue` is *anytime except when…*." },
+        { anchor: "more-occasions.md#more-occasions", quote: "Open `hem` also allows *or never*." },
+        { anchor: "more-occasions.md#more-occasions", quote: "The *anytime* is the one you know from `her`: any one time will do, whichever you pick, where *always* is every time." },
+        { anchor: "more-occasions.md#more-occasions", quote: "`hul`, `hual` and `huel` start with `u`, and the listed times are taken out: `hul` is *not when* those times, `hual` is every time but those, and `huel` is any time but those." },
+        { anchor: "more-occasions.md#more-occasions", quote: "Each row pairs a closed `-l` word with an open `-m` word, and the table gives the open word's English where it has its own: `ham` is *when…, among other occasions* (bare, *never, as far as I know*), `hem` also allows *or never*, `hum` is *not when…, for one*, and bare `huam` is *usually*." },
+        { anchor: "more-occasions.md#more-occasions", quote: "`/w/` uses that same map on the next adjective or prefix-less hook: `wal`, `wam`, `wual`, `wuam`, `war`, `wer` and `wur`, which you know, and now every row of the table." },
+      ],
+      accept: [
+        "zazozon vowurol herulal hanurul hel.",
+        "zazozon vowurol herulal hanurul hem.",
+        "zalazun vezuvel herulal hozulal hael.",
+        "zalazun vezuvel herulal hozulal haem.",
+        "zazozon vowurol herulal hul.",
+        "zazozon vowurol herulal hum.",
+        "zazozon vowurol herulal huel.",
+        "zazozon vowurol herulal huem.",
+        "zazozon werulal wanurul wael guzemel.",
+        "zazozon werulal wanurul wel guzemel.",
+      ],
+      reject: [],
+      differ: [
+        ["zazozon vowurol herulal hanurul hel.", "zazozon vowurol herulal hanurul hem."],
+        ["zazozon vowurol herulal hual.", "zazozon vowurol herulal huel."],
+        ["zazozon vowurol herulal hul.", "zazozon vowurol herulal hual."],
+      ],
+    },
+
+    // ---- the ranked restrictors: the series `o`, `ao`, `oe`, `uo` (`RESTRICTOR_GROUP`), and `hor`
+    // (`RESTRICTOR_BLANK_GROUP`). ----
     {
       id: "restrictor.ranked",
       idKey: "lexReading:restrictor",
@@ -42,15 +79,15 @@ export const grammar = {
 
     // ---- reservations (§ Restrictors) ----
     {
-      // Stacked `-r` on `/h/` (the joins row `stackedJoinResume`, joins/verbs.ts, gives the id its status). Placed
-      // under § Restrictors, where its hand entry stood (plan Open decisions 3 and 4).
+      // Stacked `-r` on `/h/` (the joins row `stackedJoinResume`, joins/verbs.ts, gives the id its status and holds
+      // the same cite). Placed under § Restrictors, where its hand entry stood.
       id: "reserved.stackedJoinResume",
       shape: "word",
       rejection: "stackedJoinResume",
       status: "open",
       note: "Other join spellings under `/h/` / `/w/` beyond the defined restrictor core and the join-relations have no reading: a stacked blank (`-r` after two vowels) has no statement job.",
-      site: "more-occasions.md#defined-core-full",
-      accept: [],
+      cite: { anchor: "more-occasions.md#unspecified-member-r", quote: "`-r` goes only on a restrictor with one vowel, so a two-vowel restrictor such as `hael` or `hual` can't take it." },
+      accept: ["zazozon vowurol hor."],
       reject: ["zazozon vowurol haer.", "zazozon vowurol huar."],
     },
   ],
@@ -65,8 +102,6 @@ export const grammar = {
       { anchor: "more-occasions.md#intermediate-ageben-to-english", quote: "*Alazun climbs during a thunderstorm, or never.* :::", why: "a practice answer" },
       { anchor: "more-occasions.md#intermediate-pick-one", quote: "Rank **`hol`** names the preferred time; **`hal`** would say *only* when foggy. :::", why: "a practice answer; restates the ranked section" },
     ],
-    pending: [
-      { anchor: "more-occasions.md#occasions-vs-a-dependent-when", quote: "A restrictor closes a list of occasion words and isn't a hinge, so no sentence can follow it as its occasion.", why: "the parser rejects `hal blarl` only through the hosted stand-in rule (`dependents.md#dependent-clauses`); no rejection id of this family names it (run-state R5, Differences)" },
-    ],
+    pending: [],
   },
 } satisfies GrammarFile;

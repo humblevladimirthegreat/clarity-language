@@ -7,7 +7,7 @@
 import type { CstElement, CstNode, IToken } from "chevrotain";
 
 import { classifyToTokenType, classifyTokenBranch, HPlain, isLexWordPayload, type TokenPayload } from "./tokens.js";
-import { POLAR_GROUP, RESTRICTOR_GROUP } from "./construction-sets.js";
+import { POLAR_GROUP, RESTRICTOR_BLANK_GROUP, RESTRICTOR_GROUP } from "./construction-sets.js";
 import { actWord, isDigitless, isScaleStem } from "./series.js";
 import { stackKind } from "./enforce-act.js";
 import { isGreeting, isKindReference, isScaleShared, SKIP, visitClause, visitResult, vpUnitLists } from "./ast-walk.js";
@@ -129,7 +129,11 @@ function joinMarkerFeatures(word: LexWord, family: Extract<Family, { kind: "join
   const { series } = family;
   if (word.reading === "standIn") return [`standIn.${series}`];
   if (word.reading === "standInBack") return [`standInBack.${series}`];
-  if (word.reading === "restrictor") return [`restrictor.${RESTRICTOR_GROUP[series as keyof typeof RESTRICTOR_GROUP]}`];
+  if (word.reading === "restrictor") {
+    // `-r` names no occasion, so its word traces the job of its own section (`har` *sometimes*, not *only when*).
+    const blank = word.ending === "r" ? RESTRICTOR_BLANK_GROUP[series as keyof typeof RESTRICTOR_GROUP] : undefined;
+    return [`restrictor.${blank ?? RESTRICTOR_GROUP[series as keyof typeof RESTRICTOR_GROUP]}`];
+  }
   if (word.pos === "y") {
     if (series.length > 1) return [`polar.${POLAR_GROUP[series as keyof typeof POLAR_GROUP]}`];
     return word.ending === "m" ? [`force.${series}`, "force.soft"] : [`force.${series}`];

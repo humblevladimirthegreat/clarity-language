@@ -17,9 +17,9 @@ Page shape read by code:
 Sections named by data:
 - #exclusive-and-ranked-times: 2 grammar row cites (src/grammar/)
 - #occasions-vs-a-dependent-when: 1 grammar row cite (src/grammar/)
-- #more-occasions: 8 grammar row cites (src/grammar/)
+- #more-occasions: 1 construction home, 8 grammar row cites (src/grammar/)
 - #ranked-with-listed-occasions: 1 construction home, 4 grammar row cites (src/grammar/)
-- #unspecified-member-r: 1 grammar row cite (src/grammar/)
+- #unspecified-member-r: 3 grammar row cites (src/grammar/)
 - #intermediate-ageben-to-english: 2 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- more-occasions.md
@@ -90,11 +90,13 @@ With a time hinge on a command, the listener waits for that time instead. With `
 <a id="defined-core-full"></a>
 <!-- Agent summary: restrictor vowels and endings = the join's, stated once here (joins#join-series, knowing#ending-traits); the `/h/` occasion words + their restrictor = one unit. `a` listed times: `hal` *only when…* / bare *never*, `ham` *when…, among other occasions* (`zazozon vowurol herulal hanurul hal.`). `e` one exclusive time menu: `hel` *either when A or when B (not both)* (`zazozon vowurol herulal hanurul hel.`); `hem` also allows *or never* (`zazozon vowurol herulal hanurul hem.`). `ae` any of the listed times suffices: `hael` / `haem` *when A and/or when B*, open `haem` adds *and maybe at other times* (`zalazun vezuvel herulal hozulal hael.`). `u` inverts the list: `hul` *not when…* (`zazozon vowurol herulal hul.`), `hum` *not when…, for one*. `ua` every time minus the listed exceptions: `hual` / `huam` *always except when…*, bare *always* / *usually* (`zazozon vowurol herulal hual.`). `ue` any leftover time minus the listed exceptions: `huel` / `huem` *anytime except when…*, open `huem` adds *for one* (`zazozon vowurol herulal huel.`). Near miss: `hur` = some leftover occasion (*some other time*) vs `huel` = leftover times in general. `-m` on every row leaves the list open as on a join. Same map on `/w/` before an adjective or prefix-less hook (`wal`, `wam`, `wual`, `wuam`, `war`, `wer`, `wur`, and every row of the table), in one run of words immediately before it (`zazozon werulal wanurul wael guzemel.`, `zazozon werulal wanurul wel guzemel.`). Cues: `a` ≈ add, `e` ≈ choice, `u` ≈ undo. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #defined-core-full | rows 0adc9ef29879 | prose 6fe109a8873d | first stamp by agent 2026-12-12
+stamp: #more-occasions | rows fb91a3f6ed25 | prose 6fe109a8873d | confirmed by agent 2026-12-16, prose unchanged
 rows: 1 (src/grammar/restrictors/occasions.ts)
-row reserved.stackedJoinResume | word | open | rejects stackedJoinResume
-  note: Other join spellings under `/h/` / `/w/` beyond the defined restrictor core and the join-relations have no reading: a stacked blank (`-r` after two vowels) has no statement job.
-  reject: zazozon vowurol haer.
+form set | set parser.RESTRICTOR_CONSTRUCTIONS
+row restrictor.set | word | allowed
+  slot: root set {parser.RESTRICTOR_CONSTRUCTIONS}
+  also cites: more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions
+  accept: zazozon vowurol herulal hanurul hel.
 -->
 
 Beginner already used *only when* / *never* (`hal`), *always* (`hual`), and *sometimes* / *anytime* / *some other time* (`har` / `her` / `hur`). A restrictor's vowels and endings are the join's: each vowel reads as in the [join series](/joins#join-series), and each ending as in the [ending traits](/knowing#ending-traits). So the rest of the join's vowel map covers other ways English combines listed times. `e`, the choice vowel, makes the list a menu: *either when A or when B*, not both. `ae` is *when A and/or when B*, `u` alone is *not when…*, and `ue` is *anytime except when…*.
@@ -254,7 +256,15 @@ With several occasions, the order reverses, as with [`zuol`](rank-joins.md#inver
 Each of the four has an open partner in `-m` (`hom`, `haom`, `hoem`, `huom`), which says there may be occasions you haven't ranked: `zazozon vowurol heyaham hanurul hom.` is *Azozon walks preferably on weekends, or else at night, and maybe at other times after those*. On `/w/` the same words limit the next adjective (`wuol` / `wuom`).
 
 ### At some time, without saying which (`-r`) {#unspecified-member-r}
-<!-- Agent summary: `-r` on a restrictor = the claim holds at some time, without saying which; bare or with occasions before it. Glossed as the set case of the hook `-r` rule (in-clause-hooks#hook-resume): a member not spelled out, picked from the set of times. The vowel keeps its reading: `har` *sometimes* (with occasions: *sometimes among these*), `her` *anytime* (*anytime among these*), `hur` *some other time* (*some time other than these*), `hor` *at the preferred time* (*at whichever of these ranks first*): `zazozon vowurol hor.`, `zazozon vowurol heyaham hanurul hor.` vs `hol` in the same place (ranking stated: weekends first). These are statement readings; under a question bare `har` asks *when?*, and `hor` asks which time ranks first, *When's best?* (`yel hor zayan vowurol.`); with occasions before it, the listener picks the one they prefer (`yel heyaham hanurul hor zayan vowurol.`). Cues: the vowel's cue + `-r` some member. -->
+<!-- Agent summary: `-r` on a restrictor = the claim holds at some time, without saying which; bare or with occasions before it. Glossed as the set case of the hook `-r` rule (in-clause-hooks#hook-resume): a member not spelled out, picked from the set of times. The vowel keeps its reading: `har` *sometimes* (with occasions: *sometimes among these*), `her` *anytime* (*anytime among these*), `hur` *some other time* (*some time other than these*), `hor` *at the preferred time* (*at whichever of these ranks first*): `zazozon vowurol hor.`, `zazozon vowurol heyaham hanurul hor.` vs `hol` in the same place (ranking stated: weekends first). `-r` only on a one-vowel restrictor: a two-vowel one (`hael`, `hual`) takes none. These are statement readings; under a question bare `har` asks *when?*, and `hor` asks which time ranks first, *When's best?* (`yel hor zayan vowurol.`); with occasions before it, the listener picks the one they prefer (`yel heyaham hanurul hor zayan vowurol.`). Cues: the vowel's cue + `-r` some member. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #unspecified-member-r | rows ea84cab33e35 | prose 385e73aea80d | confirmed by agent 2026-12-16, prose unchanged
+rows: 1 (src/grammar/restrictors/occasions.ts)
+row reserved.stackedJoinResume | word | open | rejects stackedJoinResume
+  note: Other join spellings under `/h/` / `/w/` beyond the defined restrictor core and the join-relations have no reading: a stacked blank (`-r` after two vowels) has no statement job.
+  accept: zazozon vowurol hor.
+  reject: zazozon vowurol haer.
+-->
 
 With `-r`, a restrictor says the claim holds at some time without saying which. It's the same `-r` as on a [hook](/in-clause-hooks#hook-resume): it stands for a member you don't spell out. A restrictor's times are a set to pick from, so that member is one of them. Beginner had three of these: `har` *sometimes*, `her` *anytime* and `hur` *some other time*. The rank vowel takes `-r` too. **`hor`** is the occasion that ranks first, left unnamed, as `zor` on a join is *whatever ranks highest*:
 
@@ -271,6 +281,8 @@ With `-r`, a restrictor says the claim holds at some time without saying which. 
 | `her` | unspecified member of a one-choice time menu | *anytime among these* | *anytime* | `e` ≈ choice + `-r` |
 | `hur` | unspecified leftover occasion | *some time other than these* | *some other time* | `u` ≈ undo + `-r` |
 | **`hor`** | unspecified first-ranked occasion | *at whichever of these ranks first* | *at the preferred time* | `o` ≈ rank + `-r` |
+
+`-r` goes only on a restrictor with one vowel, so a two-vowel restrictor such as `hael` or `hual` can't take it.
 
 Each of the four also takes occasion words before it. With `har` and `her` the unnamed time is then one of those listed, and with `hur` it's one outside them, as in `zahelan vowurol herulal hur.`, *Ahelan walks at some time other than when it rains*. With `hor` it's whichever of the listed occasions ranks first:
 

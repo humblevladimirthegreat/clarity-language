@@ -721,7 +721,7 @@ row stackedJoinResume | word | open | rejects stackedJoinResume
   slot: z|d|b|v|x|g|h root ao {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h root ua {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h root uo {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h root ae {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h root oe {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h root ue {parser.JOIN_SERIES} -r
   note: No statement wants a stacked blank, and no question has asked for one on these joins; on `/th/` the stacked `-r` words are fill-asks only.
   advice: For a blank, use a one-vowel `-r` join (`var`, `zur`); a two-vowel `-r` stance join is a question word (`yel thaer zazozon vowurol.`).
-  also cites: verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#standalone-stance-joins, verb-and-stance-joins.md#standalone-stance-joins
+  also cites: verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#standalone-stance-joins, verb-and-stance-joins.md#standalone-stance-joins, more-occasions.md#unspecified-member-r
   accept: yel thaer zazozon vowurol.
   reject: zazozon vowurol thaer.
 -->
