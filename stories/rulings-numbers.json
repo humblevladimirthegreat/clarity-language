@@ -10,25 +10,6 @@
       }
     ],
     "finished": [],
-    "park": {
-      "at": "2026-12-16T14:50:44.957Z",
-      "by": "phase",
-      "decisions": [
-        {
-          "answer": {
-            "accepted": true,
-            "at": "2026-12-16T14:55:01.944Z",
-            "text": "(a). The page's own example makes no mark the `-l` ending, the parser already reads a final letter as a character, and (b) or (c) would take away the shorthand the section exists to teach."
-          },
-          "confidence": "high",
-          "n": 1,
-          "recommendation": "(a). The page's own example makes no mark the `-l` ending, the parser already reads a final letter as a character, and (b) or (c) would take away the shorthand the section exists to teach.",
-          "text": "**Item 7: what a letter code with no mark is.** The story's Definition of Done says *a code with a letter and no mark for its ending is rejected*, by rule 1. The sentence it rests on (`number-markers.md#letter-codes`) reads: *A letter at the end of a code is a character, not the ending. A code with a letter always shows its ending by a mark: `z_nl` is `-l`, `z@_nl` is `-n`, `z=_nl` is `-r`.* Its own first example, `z_nl`, has no mark and is `-l`, as the ending-marks table gives *(none)* for `-l`. The parser does what the sentence says: `g_nl` → `g-_nl` (the code *nl*, `-l`), `g@_nl` → `g-_nl.named`, `g_12m` → `g-_12m` (the `m` a character, not `-m`), `g_n` → `g-_n`. So the sentence rules out no spelling the parser accepts, rule 1 has nothing to reject, and the item as written would reject `g_b12`, the section's own taught example and a witness of `number.code` (25 doc examples hold a markless code with a letter).\n   - (a) Nothing is rejected. The sentence becomes a cite of `number.code`, with `g_nl`, `g@_nl` and `g_12m` as accept witnesses, and its `pending` verdict goes; the page gains *no mark is `-l`* in that sentence so it cannot be read as *a mark is required*. The Definition of Done item is met as *already in line*.\n   - (b) A markless code that ends in `l`, `m`, `n` or `r` is rejected (`g_n`, `g_nl`, `g_12m`), since it looks like a written ending; the page's `z_nl` example goes, and such a code in `-l` has no shorthand and is spelled (`zrenulal`). 3 doc examples change.\n   - (c) Every markless code with a letter is rejected, as the item reads word for word; `g_b12` and the section's table go to spelled forms, and 25 doc examples change.\n\n   **Class:** blocking, Scope.\n   **Recommendation (high):** (a). The page's own example makes no mark the `-l` ending, the parser already reads a final letter as a character, and (b) or (c) would take away the shorthand the section exists to teach."
-        }
-      ],
-      "lifted": "2026-12-16T14:55:01.944Z",
-      "phase": "1"
-    },
     "phase": "1",
     "phases": [
       "1"
@@ -51,9 +32,41 @@
         "model": "fable",
         "step": "phase 1",
         "usd": 4.34
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "id": "runner-2",
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "id": "runner-3",
+        "model": "fable",
+        "step": "phase 1",
+        "usd": 0
       }
     ],
     "status": "running",
+    "stop": {
+      "at": "2026-12-16T15:53:36.021Z",
+      "reason": "phase 1 failed: conduct: FAIL report missing tmp/state/full-runs/rulings-numbers-phase-1.md exit 1 session rulings-numbers-phase-owner-p1-116fc913"
+    },
+    "stops": 1,
     "takenUp": "2026-12-16T14:42:22.855Z"
   },
   "priority": {

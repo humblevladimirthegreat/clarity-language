@@ -11,7 +11,8 @@
   "prioritize": null,
   "reload": false,
   "skipRetro": false,
-  "stopAfter": null,
+  "stopAfter": "grammar-exceptions-audit",
   "stopAt": null,
-  "stories": 0
+  "stories": null,
+  "transport": "session"
 }

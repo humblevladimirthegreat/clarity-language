@@ -43215,5 +43215,536 @@
       "id": "runner-session-transport",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-16T15:53:05.117Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "transport": "session"
+      },
+      "kind": "settings-set"
+    },
+    "seq": 2453,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T15:53:19.764Z",
+    "by": "user",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-16T15:53:19.751Z",
+      "reloaded": false,
+      "resumed": true,
+      "runCeiling": 38,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 2454,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T15:53:21.927Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-speech-dependents",
+      "kind": "park-cleared"
+    },
+    "seq": 2455,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T15:53:23.548Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-speech-dependents",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "step": "rebase before phase 3, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 2456,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T15:53:25.777Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-speech-dependents",
+      "kind": "phase-started"
+    },
+    "seq": 2457,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T15:53:27.360Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-speech-dependents",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "model": "fable",
+        "step": "phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 2458,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T15:53:27.379Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-speech-dependents",
+      "kind": "stopped",
+      "reason": "phase 3 failed: conduct: FAIL report missing tmp/state/full-runs/rulings-speech-dependents-phase-3.md exit 1 session rulings-speech-dependents-phase-owner-p3-1f739517"
+    },
+    "seq": 2459,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T15:53:30.907Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-numbers",
+      "kind": "park-cleared"
+    },
+    "seq": 2460,
+    "subject": {
+      "id": "rulings-numbers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T15:53:32.431Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-numbers",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 2461,
+    "subject": {
+      "id": "rulings-numbers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T15:53:34.471Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-numbers",
+      "kind": "phase-started"
+    },
+    "seq": 2462,
+    "subject": {
+      "id": "rulings-numbers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T15:53:36.012Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-numbers",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "model": "fable",
+        "step": "phase 1",
+        "usd": 0
+      }
+    },
+    "seq": 2463,
+    "subject": {
+      "id": "rulings-numbers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T15:53:36.021Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-numbers",
+      "kind": "stopped",
+      "reason": "phase 1 failed: conduct: FAIL report missing tmp/state/full-runs/rulings-numbers-phase-1.md exit 1 session rulings-numbers-phase-owner-p1-116fc913"
+    },
+    "seq": 2464,
+    "subject": {
+      "id": "rulings-numbers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T15:55:23.751Z",
+    "by": "user",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-16T15:55:23.741Z",
+      "reloaded": false,
+      "resumed": true,
+      "runCeiling": 38,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 2465,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T15:55:24.141Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-speech-dependents",
+      "kind": "stop-cleared"
+    },
+    "seq": 2466,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T16:02:05.306Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-speech-dependents",
+      "kind": "phase-started"
+    },
+    "seq": 2467,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T16:02:07.032Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "3",
+        "units": 0,
+        "usd": 1.89
+      },
+      "finished": "3",
+      "id": "rulings-speech-dependents",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "model": "fable",
+        "step": "phase 3",
+        "usd": 1.89
+      }
+    },
+    "seq": 2468,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T16:02:07.164Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-speech-dependents",
+      "kind": "finishing"
+    },
+    "seq": 2469,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T16:02:07.196Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T16:02:07.187Z",
+      "id": "rulings-speech-dependents",
+      "kind": "step-begun",
+      "main": "963617f9cf4868791197cd20c2376288b05c8b43",
+      "step": "retro",
+      "tip": "920e66ddd8339437b87220bc01dcc97648908be3"
+    },
+    "seq": 2470,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T16:03:26.372Z",
+    "by": "ui",
+    "command": {
+      "id": "grammar-exceptions-audit",
+      "key": "stopAfter",
+      "kind": "settings-mark",
+      "on": true
+    },
+    "seq": 2471,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T16:05:52.411Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-speech-dependents",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 1.4
+      }
+    },
+    "seq": 2472,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T16:05:52.460Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T16:05:52.454Z",
+      "id": "rulings-speech-dependents",
+      "kind": "step-begun",
+      "main": "3b027b387ced9ebaadec9cda93b39867fd4cb708",
+      "step": "optimize",
+      "tip": "13f48bd14d6ce25a4a10b22ee00fc8fd816d7ef4"
+    },
+    "seq": 2473,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T16:06:53.580Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-speech-dependents",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 2474,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T16:06:53.608Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T16:06:53.602Z",
+      "id": "rulings-speech-dependents",
+      "kind": "step-begun",
+      "main": "3b027b387ced9ebaadec9cda93b39867fd4cb708",
+      "step": "rebase",
+      "tip": "2c9202f9de570a5b02557092e0b97930145a0225"
+    },
+    "seq": 2475,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T16:06:53.692Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T16:06:53.685Z",
+      "id": "rulings-speech-dependents",
+      "kind": "step-begun",
+      "main": "3b027b387ced9ebaadec9cda93b39867fd4cb708",
+      "step": "rebase",
+      "tip": "7ae68be7094957efa1b271d24e8fbc1d70fd04de"
+    },
+    "seq": 2476,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T16:06:57.259Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-speech-dependents",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 2477,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T16:06:57.291Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T16:06:57.285Z",
+      "id": "rulings-speech-dependents",
+      "kind": "step-begun",
+      "main": "3b027b387ced9ebaadec9cda93b39867fd4cb708",
+      "step": "merge",
+      "tip": "505eaf5e7e4a61560d0bc7f5c8a24b00c15fc21a"
+    },
+    "seq": 2478,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T16:06:57.451Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T16:06:57.445Z",
+      "id": "rulings-speech-dependents",
+      "kind": "step-begun",
+      "main": "ffda8c013904e48d132bb1a3b4d97bf373df7cd9",
+      "step": "fold",
+      "tip": "505eaf5e7e4a61560d0bc7f5c8a24b00c15fc21a"
+    },
+    "seq": 2479,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T16:06:57.779Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T16:06:57.773Z",
+      "id": "rulings-speech-dependents",
+      "kind": "step-begun",
+      "main": "ffda8c013904e48d132bb1a3b4d97bf373df7cd9",
+      "step": "cleanup",
+      "tip": "505eaf5e7e4a61560d0bc7f5c8a24b00c15fc21a"
+    },
+    "seq": 2480,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T16:06:58.248Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-speech-dependents",
+      "kind": "done"
+    },
+    "seq": 2481,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
   }
 ]

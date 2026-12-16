@@ -19,38 +19,24 @@
         "phase": "3",
         "units": 0,
         "usd": 5.97
+      },
+      {
+        "model": "fable",
+        "phase": "3",
+        "units": 0,
+        "usd": 1.89
       }
     ],
     "finished": [
       "1",
-      "2"
+      "2",
+      "3"
     ],
-    "park": {
-      "at": "2026-12-16T14:42:21.403Z",
-      "by": "phase",
-      "decisions": [
-        {
-          "answer": {
-            "accepted": true,
-            "at": "2026-12-16T14:54:15.227Z",
-            "text": "(a). The frame is how every tone mark reads, and (b) makes the stack differ from the plain question it was said to follow."
-          },
-          "confidence": "high",
-          "n": 1,
-          "recommendation": "(a). The frame is how every tone mark reads, and (b) makes the stack differ from the plain question it was said to follow.",
-          "text": "**Item 3: the `?` after two stacked act words.** No page calls `yol yel vabuvul dubogal zawan.` and `yol yel ? vabuvul dubogal zawan.` the same any more (the sentence was cut on 2026-12-11 by `7c4e82a78`, before the epic was written from the older rulings idea), so rule 5 has no sentence to rest on, while the Definition of Done still asks for the `same` pair. The reader gives the second sentence a tone frame, as it gives `yel ? zazozon vowurol.`, an accept witness of `tone.mark.unsure`.\n   - (a) Record item 3 as settled by the tree: no page and engine disagree, the tone frame is the raised voice the mark shows (as on `yel ? zazozon vowurol.`), and nothing is built.\n   - (b) Build it as written: `more-turn-words.md#stacked-acts` gains the sentence again, the row `sentence.leftEdge.ForceStack` gets the `same` pair, and the reader drops a free-standing `?` after a stack that holds a question word; a plain `yel ? …` then still reads its tone frame, unless the questions family follows.\n\n   **Class:** blocking, Scope.\n   **Recommendation (high):** (a). The frame is how every tone mark reads, and (b) makes the stack differ from the plain question it was said to follow."
-        }
-      ],
-      "lifted": "2026-12-16T14:54:15.227Z",
-      "phase": "3"
-    },
-    "phase": "3",
     "phases": [
       "1",
       "2",
       "3"
     ],
-    "rest": true,
     "sessions": [
       "da15c1ce-2676-4f36-a7be-c456ae4af95d",
       "22458b54-42a3-44cd-8669-ca24faad5662",
@@ -98,9 +84,91 @@
         "model": "fable",
         "step": "phase 3",
         "usd": 5.97
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "id": "runner-4",
+        "step": "rebase before phase 3, the user's decisions",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "id": "runner-5",
+        "model": "fable",
+        "step": "phase 3",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "id": "runner-6",
+        "model": "fable",
+        "step": "phase 3",
+        "usd": 1.89
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "exit": 0,
+        "id": "runner-7",
+        "step": "retro",
+        "usd": 1.4
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "id": "runner-8",
+        "step": "optimize",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "id": "runner-9",
+        "step": "rebase",
+        "usd": 0
       }
     ],
-    "status": "running",
+    "status": "done",
+    "stops": 1,
     "takenUp": "2026-12-16T14:04:22.566Z"
   },
   "priority": {
