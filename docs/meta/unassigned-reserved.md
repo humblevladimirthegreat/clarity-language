@@ -65,10 +65,6 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 - **open:** **`y_…`**. In a code `e` is a letter, not an exponent (D-61), so there is no special value to cheer with.
 - **open:** the rest beyond the defined table (the `-n` and `-r` endings on `/y/`, …). A named or resumed special value is a thing to point at, and a cheer points at nothing; no cheer has needed them.
 
-### Overlay `/y/` — zero-exp
-
-- Beyond the defined zero×exp table (**`y-0e-`**, …): no cheer job.
-
 ### Overlay `/x/`
 
 - No-mantissa digitless-exp beyond start / last / *just before that*: **`x+e`**, **`x-e`**, … (**`x-e-`** *just before that:* is defined). No discourse job for an unbounded list item.

@@ -45,6 +45,7 @@ export const grammar = {
         "zazozon v+0e0.",
         "zazozon vayebel h+0e0.",
         "y+0e0.",
+        "yrumowul.",
         "zazozon g#0e0 vayebel.",
         "zazozon g#0e-1 vayebel.",
       ],
