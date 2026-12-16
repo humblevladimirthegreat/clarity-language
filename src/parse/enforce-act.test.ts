@@ -6,9 +6,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import type { ActCondition, ConstructionRow } from "../grammar/types.js";
-import { readActRow } from "./enforce-act.js";
+import { readActRow, stackKind } from "./enforce-act.js";
 import { parseWithTables } from "./parse-core.js";
-import type { LeftEdge } from "./types.js";
+import { parseWord } from "./word.js";
+import type { LeftEdge, LexWord } from "./types.js";
 import { loadDefaultTables } from "./default-tables.js";
 
 const tables = loadDefaultTables();
@@ -58,4 +59,18 @@ describe("whenAct", () => {
   it("refuses a slot the parser cannot read", () => {
     assert.throws(() => holds({ act: { set: "parser.FORCE_CONSTRUCTIONS" } }, "yol vowurol."), /cannot read set parser.FORCE_CONSTRUCTIONS/);
   });
+});
+
+it("stackKind reads a statement over a question as rhetorical, a question over a statement as a quiz, a doubled act as emphatic", () => {
+  const act = (raw: string) => parseWord(raw) as LexWord;
+  const pairs = [
+    ["yal", "yel"],
+    ["yel", "yal"],
+    ["yol", "yol"],
+    ["yol", "yel"],
+  ];
+  assert.deepEqual(
+    pairs.map(([outer, inner]) => stackKind(act(outer!), act(inner!))),
+    ["rhetorical", "quiz", "emphatic", "stack"],
+  );
 });
