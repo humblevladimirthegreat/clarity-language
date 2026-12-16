@@ -39,7 +39,7 @@ Each sketch in a tips file carries one **Tier:** line:
 | Label | Means |
 |-------|-------|
 | `unattended` | The applier applies it |
-| `needs-user: <reason>` | It stays in the tips file for the user |
+| `needs-user: <reason>` | It stays in the tips file for the user, until the tips scout of an `optimization.md` refill writes it as a story, or moves it to `docs/backlog/follow-ups.md` when it is outside that epic's charter |
 | `deferred: <trigger>` | It goes in the ledger with that trigger, and a `promote` [watch line](#watch-verdicts) applies it |
 | `opportunity: <cause key>, <cost per run>` | It goes in the ledger's opportunities under its key ([opportunities](#opportunities)) |
 
