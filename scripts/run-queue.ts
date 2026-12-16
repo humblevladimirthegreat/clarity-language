@@ -62,7 +62,7 @@ import { assertNever } from "../src/assert.ts";
 import { migrateToStore } from "./lib/backlog-migration-views.ts";
 import { prepareStore } from "./lib/backlog-store-startup.ts";
 import { runDoctor } from "./lib/run-queue-doctor.ts";
-import { pickStory } from "./lib/backlog-queue.ts";
+import { pickStory, type PickRead } from "./lib/backlog-queue.ts";
 import { checkoutAt, mainCheckout, type MainCheckout, type RunCheckout } from "./lib/checkouts.ts";
 import { explainNext, loadBacklog, next, readiness, type Backlog, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
 import { type PhaseName, runLogFile } from "./lib/plan-paths.ts";
@@ -102,7 +102,7 @@ import { limitsLine, NO_RUN_KEYS, NO_STANDING, runKeys, standingKeys, standingLi
 import { launchApplied, type SettingsCommand } from "./lib/runner-settings-commands.ts";
 import { pendingReload, reloadLine, sendSettings, type SettingsSent, settingsStatusLines, settingsWriter, storedSettings } from "./lib/runner-settings-store.ts";
 import { forgetStore } from "./lib/backlog-store-for.ts";
-import { nextTimeOfDay } from "./lib/runner-stops.ts";
+import { nextTimeOfDay, startHold } from "./lib/runner-stops.ts";
 import { Mutex, exceptCloudHolders, forceNextOf, forceNextTaken, heldReason, parallelBlock, slotBlock, clearFiredStop, stopHold, stopsEnd, underWayOutside, waitingStories, workersLine } from "./lib/run-queue-slots.ts";
 import { cloudHeldBy } from "./lib/run-story-cloud.ts";
 import { elsewhere, elsewhereIds } from "./lib/run-story-claim.ts";
@@ -564,8 +564,9 @@ export class QueueRun {
 
   /**
    * Reads the settings every `PARALLEL_POLL_MS` until `parallel` rises above the slots busy and above the lowest
-   * value read since `fill` last ran, then settles null; `cancel` ends the reads once a slot ends first. A `parallel`
-   * that does not rise never wakes the loop, so a slot left free for want of a ready story is not asked again.
+   * value read since `fill` last ran, or a free slot could take a story (`RunMode.mayStart`), then settles null; `cancel`
+   * ends the reads once a slot ends first. A slot left free for want of a ready story is asked again only once one is
+   * ready, so the reads log nothing while none is.
    */
   raised(): { woke: Promise<null>; cancel(): void } {
     let floor: number = standingOf(this.current).parallel;
@@ -577,6 +578,7 @@ export class QueueRun {
         const parallel = this.settings.parallel;
         if (parallel > floor && parallel > this.busy.length) return null;
         floor = Math.min(floor, parallel);
+        if (parallel > this.busy.length && this.mode.mayStart(this, loadBacklog(this.deps.root, this.deps.now()))) return null;
       }
     })();
     return {
@@ -708,15 +710,7 @@ export class QueueRun {
    */
   pickNext(backlog: Backlog): string | null {
     const busy = this.busy.map((s) => storyOf(this.get(s.id)));
-    const { pick, waiting, stopped } = pickStory(backlog, {
-      busy,
-      stateOf: (s) => this.stateOf(s.id),
-      parallel: this.settings.parallel,
-      prioritize: this.settings.prioritize,
-      forceNext: forceNextOf(this, backlog),
-      resumable: (s) => this.resumable(s.id),
-      resume: this.resume,
-    });
+    const { pick, waiting, stopped } = this.pickRead(backlog);
     // Each held story that waits keeps its place ahead of any story taken up after it (`earlier`).
     for (const id of waiting.keys()) this.seqOf(id);
     this.logStopped(stopped.map((s) => this.get(s.id)));
@@ -727,6 +721,33 @@ export class QueueRun {
     if (pick.kind === "start" && fallback) this.deps.log(`run-queue: no ready story has its areas free; taking ${pick.story.id}, which shares area ${fallback.shares.area} with ${fallback.shares.with} under way`);
     if (pick.result.why) this.deps.log(`run-queue: ${pick.result.why}`);
     return pick.kind === "start" ? pick.story.id : null;
+  }
+
+  /** `pickStory`'s read of `backlog` with this runner's slots, settings and `--resume`: what `pickNext` and `mayStart` both go by. */
+  private pickRead(backlog: Backlog): PickRead {
+    return pickStory(backlog, {
+      busy: this.busy.map((s) => storyOf(this.get(s.id))),
+      stateOf: (s) => this.stateOf(s.id),
+      parallel: this.settings.parallel,
+      prioritize: this.settings.prioritize,
+      forceNext: forceNextOf(this, backlog),
+      resumable: (s) => this.resumable(s.id),
+      resume: this.resume,
+    });
+  }
+
+  /**
+   * Whether a `fill` now would start a story in a free slot, read without logging a pick: a slot is free under
+   * `parallel`, no `stories` limit, reload, raised store version or stop holds the start (`startHold`), and `pickStory`
+   * gives a story. The probe `raised` makes at each read, so a slot left free for want of a ready story fills once one
+   * is ready: a refill or a session build landing, a cloud story ending, a priority set.
+   */
+  mayStart(backlog: Backlog): boolean {
+    const busy = this.busy.length;
+    const limits = this.refreshLimits();
+    if (busy >= this.settings.parallel || (limits.stories !== null && limits.stories <= busy) || limits.reload || this.storeRaised()) return false;
+    if (startHold(limits, { now: this.deps.now(), underWay: this.busy.map((s) => s.id), fired: this.fired }).hold !== null) return false;
+    return this.pickRead(backlog).pick.kind !== "none";
   }
 
   /** Logs each stopped story in `runs` that `pickNext` passes over, once per stop, with the command that resumes it. */

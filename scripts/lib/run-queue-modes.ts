@@ -59,6 +59,8 @@ export const CLOUD_LOG_LINES = 200;
 export interface RunMode {
   /** The story to take up next, or null when none is. */
   pick(tr: QueueRun, backlog: Backlog): string | null;
+  /** Whether a `fill` now would start a story in a free slot, read without logging: the wake of `QueueRun.raised`. */
+  mayStart(tr: QueueRun, backlog: Backlog): boolean;
   /** The run's exit when `pick` gives no story and no slot is busy. */
   none(tr: QueueRun, backlog: Backlog): number;
   /** The run's exit once a slot ended, as `ok` or by `error`; null when the loop handles the end and goes on. */
@@ -89,6 +91,9 @@ export class LocalMode implements RunMode {
   readonly storyStops = true;
   pick(tr: QueueRun, backlog: Backlog): string | null {
     return tr.pickNext(backlog);
+  }
+  mayStart(tr: QueueRun, backlog: Backlog): boolean {
+    return tr.mayStart(backlog);
   }
   none(tr: QueueRun, backlog: Backlog): number {
     return tr.noneReady(backlog);
@@ -138,6 +143,11 @@ export class CloudMode implements RunMode {
     if (!spec) return null;
     this.taken = spec.id;
     return spec.id;
+  }
+
+  /** Never: the run is its one story, taken up at the first `fill`. */
+  mayStart(): boolean {
+    return false;
   }
 
   /** Nothing to run: 0 when the story is done, 1 when the backlog has no such story. */

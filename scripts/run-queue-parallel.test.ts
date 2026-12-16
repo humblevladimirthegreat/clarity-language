@@ -324,7 +324,7 @@ describe("run-queue parallel slots", () => {
     assert.deepEqual([...w.merges].sort(), ["one", "three", "two"]);
   });
 
-  it("asks for no story again while parallel stays where it is, a slot left free for want of a ready one", async () => {
+  it("asks for no story again while parallel stays where it is and none is ready, logging nothing", async () => {
     const w = parallelWorld(["one"]);
     const release = w.gate("one", "1");
     const run = new QueueRun(w.deps, { resume: false }).run();
@@ -337,6 +337,72 @@ describe("run-queue parallel slots", () => {
     assert.deepEqual(w.lines.slice(lines), [], "no pick logged between the reads");
     release();
     assert.equal(await run, 0);
+  });
+
+  it("fills a free slot at the next read once a story gets a priority, while the story under way still runs", async () => {
+    const w = parallelWorld(["one"]);
+    addLone(w, "two", null);
+    const release = w.gate("one", "1");
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.started.includes("one:1") && w.ticks.length > 0);
+    w.tickNow();
+    await until(() => w.ticks.length > 1);
+    assert.deepEqual(w.started, ["one:1"], "two has no priority yet");
+    addLone(w, "two", 2);
+    w.tickNow();
+    await until(() => w.started.includes("two:1"));
+    assert.deepEqual(w.phases.filter((p) => p.startsWith("one:")), [], "one's gated phase has not ended");
+    release();
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.deepEqual([...w.merges].sort(), ["one", "two"]);
+  });
+
+  it("fills a free slot at the next read once a refill a session build claimed beside a story lands, while the story still runs", async () => {
+    const w = parallelWorld(["one"]);
+    mkdirSync(join(w.root, EPICS_DIR), { recursive: true });
+    writeFileSync(join(w.root, EPICS_DIR, "opt.md"), STANDING_EPIC);
+    const refill = { ...REFILL_STORY, status: "running" as const };
+    const release = w.gate("one", "1");
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.started.includes("one:1") && w.ticks.length > 0);
+    // A session build forced beside one claims the refill, and two becomes ready while it is under way.
+    putStory(w.root, refill, { phases: ["1"], phase: "1" });
+    seedSessionBuild(w.root, refill.id);
+    addLone(w, "two", 3);
+    const lines = w.lines.length;
+    for (let i = 2; i <= 3; i++) {
+      w.tickNow();
+      await until(() => w.ticks.length >= i);
+    }
+    assert.deepEqual(w.started, ["one:1"], "two waits for the refill");
+    assert.deepEqual(w.lines.slice(lines), [], "no pick logged while the refill is under way");
+    // The session build lands the refill: its claim goes and the story is done.
+    seedSessionBuild(w.root, refill.id, null);
+    putStory(w.root, { ...refill, status: "done" });
+    w.tickNow();
+    await until(() => w.started.includes("two:1"));
+    assert.deepEqual(w.phases.filter((p) => p.startsWith("one:")), [], "one's gated phase has not ended");
+    release();
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.deepEqual([...w.merges].sort(), ["one", "two"]);
+  });
+
+  it("asks for no story again while a stop after holds every start, logging the hold once", async () => {
+    const w = parallelWorld(["one", "two"]);
+    const release = w.gate("one", "1");
+    w.limits = limitsOf({ ceiling: 98, stopAfter: "one" }, { parallel: 2 });
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.started.includes("one:1") && w.ticks.length > 0);
+    const lines = w.lines.length;
+    for (let i = 2; i <= 4; i++) {
+      w.tickNow();
+      await until(() => w.ticks.length >= i);
+    }
+    assert.deepEqual(w.lines.slice(lines), [], "no pick logged between the reads");
+    assert.deepEqual(w.started, ["one:1"]);
+    release();
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.deepEqual(w.merges, ["one"]);
   });
 
   it("does not reload on a merge that changes the runner's code at parallel 2, logs the skip and notes the code as stale", async () => {
