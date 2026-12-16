@@ -112,14 +112,14 @@ function headingCited(rest: string, headings: readonly string[]): boolean {
 }
 
 /** The comments of a source file, and, with `titles`, the title string of each `test(`, `it(` and `describe(` call. */
-function sourceRanges(text: string, fileName: string, titles: boolean): [number, number][] {
+function sourceRanges(text: string, fileName: string, titles: boolean, parsed?: ts.SourceFile): [number, number][] {
   const out = new Map<number, number>();
   if (fileName.endsWith(".vue")) {
     // No TypeScript parse of a single-file component: its comments by shape, in the script and the template.
     for (const m of text.matchAll(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->|(?<![:"'`\w])\/\/[^\n]*/g)) out.set(m.index, m.index + m[0].length);
     return [...out].sort((a, b) => a[0] - b[0]);
   }
-  const file = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true);
+  const file = parsed ?? parseSource(text, fileName);
   const visit = (node: ts.Node) => {
     const at = node.getFullStart();
     // Every comment is trivia before some token: leading after a line break, trailing on the token's own line.
@@ -148,6 +148,25 @@ export function testFileRanges(text: string, fileName = "x.test.ts"): [number, n
 /** The comments of a source file. */
 export function commentRanges(text: string, fileName = "x.ts"): [number, number][] {
   return sourceRanges(text, fileName, false);
+}
+
+const parseSource = (text: string, fileName: string) => ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true);
+const parseCache = new WeakMap<MetaPage, { file?: ts.SourceFile; ranges: Map<boolean, [number, number][]> }>();
+
+/**
+ * A source's `testFileRanges` (with `titles`) or `commentRanges`, from one parse per source shared by the rules that
+ * read them, as `citeMatches` shares its scan; read them only.
+ */
+export function rangesOf(source: MetaPage, titles: boolean): [number, number][] {
+  let entry = parseCache.get(source);
+  if (!entry) parseCache.set(source, (entry = { ranges: new Map() }));
+  let ranges = entry.ranges.get(titles);
+  if (!ranges) {
+    if (!source.file.endsWith(".vue")) entry.file ??= parseSource(source.text, source.file);
+    ranges = sourceRanges(source.text, source.file, titles, entry.file);
+    entry.ranges.set(titles, ranges);
+  }
+  return ranges;
 }
 
 /** Every dead cite in `sources`, each marked with the skip rule or allowlist entry that passes it, and the count of cites resolved. */
@@ -196,7 +215,7 @@ export function scanCodeCites(sources: readonly MetaPage[], targets: CodeCiteTar
     if (found.length === 0) continue;
     // A git scene holds a test's fixtures, so only its comments and titles are read, as in a test file.
     const fixtures = source.file.endsWith(".test.ts") || source.file.startsWith("scripts/lib/git-scenes/");
-    const ranges = fixtures ? testFileRanges(source.text, source.file) : undefined;
+    const ranges = fixtures ? rangesOf(source, true) : undefined;
     for (const { at, cite } of found) {
       cite.line = source.text.slice(0, at).split("\n").length;
       if (!cite.skip && ranges && !ranges.some(([from, to]) => from <= at && at < to)) cite.skip = "a string of a test file or git scene";
@@ -243,7 +262,7 @@ export function codeCitesOf(sources: readonly MetaPage[], targets: CodeCiteTarge
     if (!source.text.includes(name)) continue;
     // A git scene holds a test's fixtures, so only its comments and titles are read, as in a test file.
     const fixtures = source.file.endsWith(".test.ts") || source.file.startsWith("scripts/lib/git-scenes/");
-    const ranges = fixtures ? testFileRanges(source.text, source.file) : undefined;
+    const ranges = fixtures ? rangesOf(source, true) : undefined;
     for (const m of citeMatches(source)) {
       const [whole, prefix, cited, id] = m as unknown as [string, string, string, string | undefined];
       if (cited !== name) continue;
@@ -311,9 +330,8 @@ export function citeNumber(sources: readonly MetaPage[], targets: CodeCiteTarget
   const out: MetaFinding[] = [];
   for (const source of sources) {
     const test = source.file.endsWith(".test.ts");
-    let ranges: [number, number][] | undefined;
     // In a test file the parts the rule reads; elsewhere the comments, parsed only once a number is near a cite.
-    const rangesOf = () => (ranges ??= test ? testFileRanges(source.text, source.file) : commentRanges(source.text, source.file));
+    const readRanges = () => rangesOf(source, test);
     for (const m of citeMatches(source)) {
       const at = m.index;
       const [, prefix, name, id] = m as unknown as [string, string, string, string | undefined];
@@ -322,11 +340,11 @@ export function citeNumber(sources: readonly MetaPage[], targets: CodeCiteTarget
       const pages = (meta ? [index.byFile.get(meta[1]! + name)] : (index.byName.get(name) ?? [])).filter((p) => p !== undefined);
       const cited = id === undefined ? pages : pages.filter((p) => index.hasId(p, id));
       if (cited.length === 0) continue; // not a meta page, or a dead cite `code-cites` reports
-      if (test && !rangesOf().some(([from, to]) => from <= at && at < to)) continue;
+      if (test && !readRanges().some(([from, to]) => from <= at && at < to)) continue;
       let [from, to] = sentenceAround(source.text, at, at + m[0].length);
       if (!NUMBERED.test(source.text.slice(from, to))) continue;
       // A sentence stays inside the comment or title that holds the cite.
-      const holder = rangesOf().find(([start, end]) => start <= at && at < end);
+      const holder = readRanges().find(([start, end]) => start <= at && at < end);
       if (holder) [from, to] = [Math.max(from, holder[0]), Math.min(to, holder[1])];
       const number = NUMBERED.exec(source.text.slice(from, to));
       if (!number) continue;
@@ -353,7 +371,7 @@ export function citeBacklog(sources: readonly MetaPage[], backlogNames: Readonly
   for (const source of sources) {
     const hits = citeMatches(source).filter((m) => BACKLOG_PATH.test(m[1]!) || (m[1] === "" && backlogNames.has(m[2]!)));
     if (hits.length === 0) continue;
-    const comments = commentRanges(source.text, source.file);
+    const comments = rangesOf(source, false);
     for (const m of hits) {
       if (!comments.some(([from, to]) => from <= m.index && m.index < to)) continue;
       const span = m[0].trim();

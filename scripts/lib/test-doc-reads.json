@@ -1508,7 +1508,7 @@
     "tracked": true
   },
   "scripts/lib/meta-docs-code-cites.test.ts": {
-    "hash": "6d5edd4b91f6",
+    "hash": "a583156380bb",
     "reads": [
       "package.json",
       "tsconfig.json"
