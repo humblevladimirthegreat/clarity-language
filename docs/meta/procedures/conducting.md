@@ -359,7 +359,7 @@ Only the handoff, `docs/plans/active/<id>.md` on the story's branch, carries any
 
 | Section | Holds |
 |---------|-------|
-| `Work map` | each Definition of Done item, as `D1`, `D2`, … in the order of the story's `## Definition of Done` bullets (a part adds a letter, `D1a`), with its cluster and state |
+| `Work map` | each Definition of Done item, as `D1`, `D2`, … in the order of the story's `## Definition of Done` bullets (a part adds a letter, `D1a`), with its cluster and state; name each id, since the check reads no range (`D10 to D16`) |
 | `Done items that hold` | the ids that hold, each with the phase or test that shows it |
 | `Closed files` | every file a phase finished; no later phase reopens one |
 | `Clusters left` | in order, each with its files and the items it settles |
@@ -367,6 +367,8 @@ Only the handoff, `docs/plans/active/<id>.md` on the story's branch, carries any
 | `Facts` | what the remaining work needs from closed files: exported names, signatures, field names, defaults, settled choices; and each file the story deleted |
 | `Decisions settled` | each decision an owner settled, with its class and reason |
 | `Decisions for the user` | only while the story is parked: each decision with its recommendation |
+
+A preflight that parks writes this same handoff, with `Decisions for the user`; write it from this table and run `handoff-check` on the draft rather than looking for an earlier handoff or the check's source.
 
 **At the phase's end**, in this order:
 
