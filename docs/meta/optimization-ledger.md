@@ -3410,3 +3410,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /git (?:log|show)\b[^;&|]*docs\/plans\/active/` or `phase-owner: bash /grep[^;&|]*handoff-check[^;&|]*scripts/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-102 Give the probe-file format and reading log in probe-in-batches
+
+- **Tier:** unattended
+- **Applied:** 2026-12-16, `c2277d527`, `tips-from_rulings-predication-questions.md` #2
+- **Cause:** in `rulings-predication-questions` each phase owner looked up the probe tools' usage with `--help` again (`find.mjs`, `reading.mjs`, `reading.mjs probe`, `reading.mjs log`, `round-trip`), one call per turn, about 110k weighted tokens across the run (medium confidence)
+- **Change:** `docs/meta/procedures/conducting.md` (`#probe-in-batches`: the *One probe file* bullet gives the case format, names `reading.mjs log` for one conversation, and says to run `--help` only for a flag it does not name)
+- **Expected:** about 90k weighted tokens per run whose owners probe sentences
+- **Watch:** phase owners that probe sentences with `reading.mjs`: whether they still run `reading.mjs --help`, `probe --help`, `log --help` or `find.mjs --help` before their first probe file
+- **Harm:** an owner whose probe file is malformed from the one-line format, so its probe run fails or reads the cases wrong and is rerun
+- **Probe:** `phase-owner: bash /(reading|find)\.mjs( probe| log)? --help/`
+- **Status:** trial
+- **Runs:**
