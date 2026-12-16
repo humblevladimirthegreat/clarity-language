@@ -61,7 +61,6 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 
 ### Overlay `/y/` — no-mantissa digitless exp
 
-- **open:** **`y-e`** (`yruwal`) and soft **`y~-e`**, a cheer at −∞ or at a huge deficit. Readers' guesses pull apart: *never!*, *rock bottom!*, *down forever!*
 - **open:** **`y_…`**. In a code `e` is a letter, not an exponent (D-61), so there is no special value to cheer with.
 - **open:** the rest beyond the defined table (the `-n` and `-r` endings on `/y/`, …). A named or resumed special value is a thing to point at, and a cheer points at nothing; no cheer has needed them.
 
