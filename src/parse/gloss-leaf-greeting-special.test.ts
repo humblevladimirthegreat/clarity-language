@@ -5,12 +5,10 @@ import { describe, it } from "node:test";
 import { specialGreetingCandidates } from "./gloss-leaf-greeting-special.js";
 
 describe("specialGreetingCandidates", () => {
-  it("spells the speaker word's greeting from the glosser's tables", () => {
-    assert.deepEqual(specialGreetingCandidates("speaker-passing"), ["uwexun"]);
-  });
-
-  it("takes only a special and a greeting label", () => {
-    assert.deepEqual(specialGreetingCandidates("speaker-soon"), []);
-    assert.deepEqual(specialGreetingCandidates("dog-passing"), []);
+  it("spells the speaker word's greeting from the glosser's tables, and nothing for another label or word", () => {
+    assert.deepEqual(
+      ["speaker-passing", "speaker-soon", "dog-passing"].map((core) => specialGreetingCandidates(core)),
+      [["uwexun"], [], []],
+    );
   });
 });

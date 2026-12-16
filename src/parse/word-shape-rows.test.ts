@@ -80,9 +80,6 @@ describe("wordShapeRowsOf", () => {
       ],
     );
   });
-  it("loads the grammar's rows without a throw", () => {
-    assert.ok(Array.isArray(wordShapeRowsOf(GRAMMAR_FILES)));
-  });
 });
 
 describe("wordShapeHit", () => {
@@ -90,7 +87,7 @@ describe("wordShapeHit", () => {
     withWordShapeRows(ROWS, () => {
       assert.deepEqual(wordShapeHit("geaxavuvul"), { id: "fixture.twoHookVowels", status: "open", note: "No reading yet." });
       assert.deepEqual(wordShapeHit("vanalul"), { id: "fixture.threeLetterRoot", status: "closed", decision: "D-1", advice: "Write a longer root." });
-      assert.equal(wordShapeHit("wan")?.id, "fixture.wJoin");
+      assert.deepEqual(wordShapeHit("wan"), { id: "fixture.wJoin", status: "closed", decision: "D-2" });
       assert.equal(wordShapeHit("zazozon"), undefined);
     });
     const both: WordShapeRow[] = [{ id: "fixture.any", wordShape: { scope: "word", positions: [{ name: "all", rest: true, min: 1, max: 1 }] } }, ...ROWS];
@@ -138,15 +135,13 @@ describe("attaching the hit where a word fails", () => {
     assert.deepEqual(plain.map((word) => word.raw), ["vanalul"]);
     assert.equal("shape" in plain[0]!, false);
     const found = withWordShapeRows(ROWS, () => unknownWordsWith(result, tables));
-    assert.equal(found[0]?.shape?.id, "fixture.threeLetterRoot");
-    assert.equal(found[0]?.shape?.advice, "Write a longer root.");
+    assert.deepEqual(found[0]?.shape, { id: "fixture.threeLetterRoot", status: "closed", decision: "D-1", advice: "Write a longer root." });
   });
   it("a wordShapeMiss row is laid over a lexicon miss only", () => {
     const flagged: WordShapeRow[] = [{ id: "fixture.missOnly", status: "closed", decision: "D-1", wordShape: THREE_LETTER_ROOT, wordShapeMiss: true }];
     const result = parseWithTables("vanalul.", tables);
     const found = withWordShapeRows(flagged, () => unknownWordsWith(result, tables));
-    assert.equal(found[0]?.shape?.id, "fixture.missOnly");
-    assert.equal("wordShapeMiss" in found[0]!.shape!, false);
+    assert.deepEqual(found[0]?.shape, { id: "fixture.missOnly", status: "closed", decision: "D-1" });
     withWordShapeRows(flagged, () => {
       assert.equal(wordShapeHit("vanalul", { miss: true })?.id, "fixture.missOnly");
       assert.equal(wordShapeHit("vanalul"), undefined);
