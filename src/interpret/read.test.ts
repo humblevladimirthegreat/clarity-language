@@ -765,9 +765,12 @@ describe("reader: tone marks (tone-marks.md#showing-your-tone)", () => {
     assert.deepEqual([families(reading), tone(reading.frames).values, orders(reading)], [["attitude", "force"], { mark: "!", names: "strong", scope: "rest" }, ["attitude>force rule"]]);
   });
 
-  it("tone-marks.md:72: a stack is one mark with both names", () => {
-    const { readings } = toned("?! | z-Alazun | d-dog | v-see");
-    assert.equal(tone(readings[0]!.frames).values["names"], "unsure strong");
+  it("tone-marks.md:72: a stack is one mark with both names, in one order however it is written", () => {
+    const values = ["?! | z-Alazun | d-dog | v-see", "!? | z-Alazun | d-dog | v-see"].map((gloss) => tone(toned(gloss).readings[0]!.frames).values);
+    assert.deepEqual(values, [
+      { mark: "?!", names: "unsure strong", scope: "rest" },
+      { mark: "?!", names: "unsure strong", scope: "rest" },
+    ]);
   });
 
   it("tone-marks.md:128: a second free-standing mark takes over from its place on; the pair is not unordered", () => {

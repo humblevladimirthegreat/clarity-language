@@ -2,7 +2,7 @@
 // grammar-tables-speech-dependents).
 //
 // The marks are tokens, not words: `enforceTones` (enforce-word.ts) reads them off the token stream before any word
-// exists, names each stack (`toneStackNames`, from the non-exported `TONE_MARKS` chars) and records its scope. No slot
+// exists, names each stack (`toneStack`, from the non-exported `TONE_MARKS` chars) and records its scope. No slot
 // picks a mark token and no parser set holds the mark names, so each `tone.mark.*` is its own `word` row with no slot,
 // and the three rejections are `predicate` rows (run-state R3, Fields). `classKeyOf` reads every `tone.*` id as
 // `edge:tone` (classes.ts), a clause-reach frame of the attitude family (`FRAME_KEYS`, scope.ts).
@@ -130,8 +130,8 @@ export const grammar = {
       accept: [";;zalazun dodozel vayebel."],
       reject: [],
     },
-    // Two different marks in one stack (`?!`, `%;`, `&!`). The page says the order does not matter, but the reading
-    // keeps it (`mark ?!` and `mark !?`), so no `same` pair is written (run-state R3, Differences).
+    // Two different marks in one stack (`?!`, `%;`, `&!`). The order they are written in does not matter: `enforceTones`
+    // records every stack in one order (`TONE_MARKS`, enforce-word.ts), the order of the page's own stacks.
     {
       id: "tone.mark.stack",
       shape: "word",
@@ -142,9 +142,11 @@ export const grammar = {
         { anchor: "tone-marks.md#showing-your-tone", quote: "It never changes the speech act, because the act word sets that, and the sentence still ends in a period." },
         { anchor: "tone-marks.md#showing-your-tone", quote: "Doubling a mark makes it stronger, and combining two marks mixes their tones:" },
         { anchor: "tone-marks.md#showing-your-tone", quote: "To mix tones on one word, stack them there: `! zazozon ?!vowurol.` makes the walking both strong and unsure." },
+        { anchor: "tone-marks.md#showing-your-tone", quote: "Marks written together with no space between them are a stack, and their order doesn't matter: `?!` and `!?` sound the same." },
       ],
-      accept: ["?! zalazun dodozel vayebel.", "%;zalazun vowurol.", "&!zalazun vowurol.", "! zazozon ?!vowurol."],
+      accept: ["?! zalazun dodozel vayebel.", "%;zalazun vowurol.", "&!zalazun vowurol.", "! zazozon ?!vowurol.", "!?zalazun dodozel vayebel."],
       reject: [],
+      same: [["?!zalazun dodozel vayebel.", "!?zalazun dodozel vayebel."]],
     },
     // A mark before a span's role letter colors the whole span (`isWritingSpan`, enforce-word.ts).
     {

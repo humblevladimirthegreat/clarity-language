@@ -29,25 +29,31 @@ function enforceHookedJoinWord(word: LexWord, tables: ClassifyTables, afterHook:
   enforceWordRow("hookedJoinTime", word, tables);
 }
 
+/**
+ * The marks, in the order a stack is read in whatever order it is written in ("their order doesn't matter: `?!` and
+ * `!?` sound the same", tone-marks.md#showing-your-tone): the order of the page's own stacks, `?!`, `%;` and `&!`.
+ */
 const TONE_MARKS: Record<string, string> = {
-  "!": "strong",
   "?": "unsure",
   "%": "joking",
   "&": "contrast",
   ";": "warm",
+  "!": "strong",
 };
 
-/** A stack is `! ? % & ;` in any order, each at most twice. Returns the mark names, or undefined. */
-function toneStackNames(mark: string): string[] | undefined {
+/**
+ * A stack is `! ? % & ;` in any order, each at most twice. Returns the stack in the one order it is read in
+ * (`TONE_MARKS`) with its mark names in that order, or undefined.
+ */
+function toneStack(mark: string): { mark: string; names: string[] } | undefined {
   const counts = new Map<string, number>();
   for (const char of mark) counts.set(char, (counts.get(char) ?? 0) + 1);
-  const names: string[] = [];
-  for (const [char, count] of counts) {
-    const name = TONE_MARKS[char];
-    if (!name || count > 2) return undefined;
-    names.push(count === 2 ? `${name}2` : name);
-  }
-  return names;
+  if ([...counts].some(([char, count]) => !TONE_MARKS[char] || count > 2)) return undefined;
+  const chars = Object.keys(TONE_MARKS).filter((char) => counts.has(char));
+  return {
+    mark: chars.map((char) => char.repeat(counts.get(char)!)).join(""),
+    names: chars.map((char) => (counts.get(char) === 2 ? `${TONE_MARKS[char]}2` : TONE_MARKS[char]!)),
+  };
 }
 
 /**
@@ -66,8 +72,9 @@ export function enforceTones(tokens: IToken[]): { tokens: IToken[]; construction
       return;
     }
     const { mark, attached } = token.payload as { mark: string; attached: boolean };
-    const names = toneStackNames(mark);
-    if (!names) throw new ConstructionError("toneStack", `"${mark}"`);
+    const stack = toneStack(mark);
+    if (!stack) throw new ConstructionError("toneStack", `"${mark}"`);
+    const { names } = stack;
     const next = tokens[i + 1];
     let scope: ToneScope;
     if (!next || next.tokenType === Period || next.tokenType === QMark || next.tokenType === Bang) {
@@ -94,7 +101,7 @@ export function enforceTones(tokens: IToken[]): { tokens: IToken[]; construction
     const at = words[0]?.at;
     const before = tokens[i - 1];
     const initial = scope === "rest" && (!before || before.tokenType === Period || before.tokenType === QMark || before.tokenType === Bang);
-    if (at !== undefined) tones.push({ mark, names, scope, at, words, ...(initial ? { initial: true as const } : {}) });
+    if (at !== undefined) tones.push({ mark: stack.mark, names, scope, at, words, ...(initial ? { initial: true as const } : {}) });
   });
   return { tokens: kept, constructions: [...constructions], tones };
 }
