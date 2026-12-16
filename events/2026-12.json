@@ -48979,5 +48979,310 @@
       "id": "verify-changed-parallel-lints",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-16T23:44:28.691Z",
+    "by": "runner",
+    "command": {
+      "id": "parse-hot-memos",
+      "key": "forceNext",
+      "kind": "settings-mark",
+      "on": false
+    },
+    "seq": 2759,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T23:44:28.714Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:44:28.701Z",
+      "id": "parse-hot-memos",
+      "kind": "taken-up"
+    },
+    "seq": 2760,
+    "subject": {
+      "id": "parse-hot-memos",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:44:29.589Z",
+    "by": "runner",
+    "command": {
+      "id": "parse-hot-memos",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 2761,
+    "subject": {
+      "id": "parse-hot-memos",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:44:29.608Z",
+    "by": "runner",
+    "command": {
+      "id": "parse-hot-memos",
+      "kind": "run-started"
+    },
+    "seq": 2762,
+    "subject": {
+      "id": "parse-hot-memos",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:52:55.619Z",
+    "by": "runner",
+    "command": {
+      "id": "parse-hot-memos",
+      "kind": "phase-started"
+    },
+    "seq": 2763,
+    "subject": {
+      "id": "parse-hot-memos",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:52:57.447Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 0.78
+      },
+      "finished": "1",
+      "id": "parse-hot-memos",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 32
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 32
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 0.78
+      }
+    },
+    "seq": 2764,
+    "subject": {
+      "id": "parse-hot-memos",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:52:57.671Z",
+    "by": "runner",
+    "command": {
+      "id": "parse-hot-memos",
+      "kind": "finishing"
+    },
+    "seq": 2765,
+    "subject": {
+      "id": "parse-hot-memos",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:52:57.708Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:52:57.701Z",
+      "id": "parse-hot-memos",
+      "kind": "step-begun",
+      "main": "7a9243959ac4cc2de8440999e49c36535c610f81",
+      "step": "retro",
+      "tip": "14358f3d1a2b570c6e6db4ab98c325c774ce0914"
+    },
+    "seq": 2766,
+    "subject": {
+      "id": "parse-hot-memos",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:56:15.718Z",
+    "by": "runner",
+    "command": {
+      "id": "parse-hot-memos",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 32
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 32
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.52
+      }
+    },
+    "seq": 2767,
+    "subject": {
+      "id": "parse-hot-memos",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:56:15.836Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:56:15.807Z",
+      "id": "parse-hot-memos",
+      "kind": "step-begun",
+      "main": "7a9243959ac4cc2de8440999e49c36535c610f81",
+      "step": "rebase",
+      "tip": "4e500dff30aff1ee2810964c7a4c8bb6a12b6c31"
+    },
+    "seq": 2768,
+    "subject": {
+      "id": "parse-hot-memos",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:56:16.463Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:56:16.440Z",
+      "id": "parse-hot-memos",
+      "kind": "step-begun",
+      "main": "7a9243959ac4cc2de8440999e49c36535c610f81",
+      "step": "rebase",
+      "tip": "3657fe16beff9dc760c47fa8226ac030f52df0a5"
+    },
+    "seq": 2769,
+    "subject": {
+      "id": "parse-hot-memos",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:56:20.817Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:56:20.784Z",
+      "id": "parse-hot-memos",
+      "kind": "step-begun",
+      "main": "7a9243959ac4cc2de8440999e49c36535c610f81",
+      "step": "verify",
+      "tip": "d614fbd8edb5055cb1fa7bd626984cdc400a163e"
+    },
+    "seq": 2770,
+    "subject": {
+      "id": "parse-hot-memos",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:58:21.435Z",
+    "by": "runner",
+    "command": {
+      "id": "parse-hot-memos",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 32
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 32
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 2771,
+    "subject": {
+      "id": "parse-hot-memos",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:58:21.491Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:58:21.477Z",
+      "id": "parse-hot-memos",
+      "kind": "step-begun",
+      "main": "7a9243959ac4cc2de8440999e49c36535c610f81",
+      "step": "merge",
+      "tip": "d614fbd8edb5055cb1fa7bd626984cdc400a163e"
+    },
+    "seq": 2772,
+    "subject": {
+      "id": "parse-hot-memos",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:58:21.631Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:58:21.624Z",
+      "id": "parse-hot-memos",
+      "kind": "step-begun",
+      "main": "418d3a04c8d90fb36b2f3653e87ede84a2f8561f",
+      "step": "fold",
+      "tip": "d614fbd8edb5055cb1fa7bd626984cdc400a163e"
+    },
+    "seq": 2773,
+    "subject": {
+      "id": "parse-hot-memos",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:58:21.985Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:58:21.977Z",
+      "id": "parse-hot-memos",
+      "kind": "step-begun",
+      "main": "418d3a04c8d90fb36b2f3653e87ede84a2f8561f",
+      "step": "cleanup",
+      "tip": "d614fbd8edb5055cb1fa7bd626984cdc400a163e"
+    },
+    "seq": 2774,
+    "subject": {
+      "id": "parse-hot-memos",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:58:22.248Z",
+    "by": "runner",
+    "command": {
+      "id": "parse-hot-memos",
+      "kind": "done"
+    },
+    "seq": 2775,
+    "subject": {
+      "id": "parse-hot-memos",
+      "kind": "story"
+    }
   }
 ]
