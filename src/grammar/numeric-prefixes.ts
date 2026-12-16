@@ -29,6 +29,10 @@ export const grammar = {
       cite: [
         { anchor: "numeric-derivation.md#numeric-derivation", quote: "The tables on this page write the number body in shorthand (`+exROOT`), but a real word is always spelled out (`zrawaxolamal`): shorthand is for free numbers only." },
         { anchor: "numeric-derivation.md#longer-part-count", quote: "The prefix is spelled out, as every numeric prefix is: the marker `ra`, the digits `ba` `do`, then `x`." },
+        {
+          anchor: "number-markers.md#writing-style",
+          quote: "A numeric prefix, a number built onto a content root, is always spelled out and never takes the marks `~` / `@` / `=`.",
+        },
       ],
       accept: ["zragexezuyol vayebel."],
       reject: ["z+3xezuyol vayebel."],

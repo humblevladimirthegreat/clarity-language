@@ -180,7 +180,7 @@ export const grammar = {
       ],
       accept: [
         "zazozon zol wrodol gelazem.", "zazozon zol wrar gelazem.", "zazozon zol wrer gelazem.", "zazozon zol wrawul gelazem.",
-        "zazozon zol w_-r gelazem.",
+        "zazozon zol w=_- gelazem.",
       ],
       reject: [
         "zazozon zol wragel gelazem.", "zazozon zol wrugel gelazem.", "zazozon zol wregel gelazem.", "zazozon zol w+3 gelazem.",

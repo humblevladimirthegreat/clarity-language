@@ -29,11 +29,11 @@ Sections named by data:
 - #parts-of-speech-on-numbers: 1 grammar row cite (src/grammar/)
 - #marker-vowel-referential-identity: 1 construction home, 2 grammar row cites (src/grammar/)
 - #sign: 1 grammar row cite (src/grammar/)
-- #number-endings: 4 construction homes, 1 rejection, 7 grammar row cites (src/grammar/)
+- #number-endings: 4 construction homes, 1 rejection, 9 grammar row cites (src/grammar/)
 - #writing-preferred-shorthand: 1 grammar row cite (src/grammar/)
 - #ending-marks-second-slot-after-pos: 3 grammar row cites (src/grammar/)
 - #marker-not-written-as-r-v: 3 grammar row cites (src/grammar/)
-- #body: 1 grammar row cite (src/grammar/)
+- #body: 2 grammar row cites (src/grammar/)
 - #starter-examples: 1 grammar row cite (src/grammar/)
 - #writing-style: 1 grammar row cite (src/grammar/)
 - #letter-codes: 1 construction home, 9 grammar row cites (src/grammar/)
@@ -180,9 +180,9 @@ On an amount the marker vowel is the sign, and one sign covers the whole word, h
 | Digit-string (`e`, written `_`) | Labels are unsigned. |
 
 ### Number endings {#number-endings}
-<!-- Agent summary: a number word takes the four ending letters with the four traits (knowing#ending-traits), each with one use on a number. Pinned `-l`: exact, newly stated: the default, written with no mark (`gragel`, `g+3`). Open `-m`: approximate / not literal, *about N* (`gragem`, `g~+3`); unsure whether a figure is exact → `-m` (`-l` claims the exact number, `-m` only that it is near). Designated `-n`: a title or official label (`grodon`, `g@#2`). Displaced `-r`: resume of a number, code, or rank already stated (`grager`, `g=+3`): needs at least one digit and the same marker as the number repeated (`zalazun dragel vayebel. zazozon drager vayebel.`; `zazozon d_7 vayebel. zalazun d=_7 vayebel.`). Digitless `-r` (`grar`) ≠ resume: like a standalone join `-r`, *some number* in a statement, *which number?* in a question (`zalazun drar vayebel.`). Speech keeps the ending letter; shorthand shows it as a mark right after the role letter, the same marks as on spans. -->
+<!-- Agent summary: a number word takes the four ending letters with the four traits (knowing#ending-traits), each with one use on a number. Pinned `-l`: exact, newly stated: the default, written with no mark (`gragel`, `g+3`). Open `-m`: approximate / not literal, *about N* (`gragem`, `g~+3`); unsure whether a figure is exact → `-m` (`-l` claims the exact number, `-m` only that it is near). Designated `-n`: a title or official label (`grodon`, `g@#2`). Displaced `-r`: resume of a number, code, or rank already stated (`grager`, `g=+3`): needs at least one digit, and the same marker and the same digits as the number repeated (`zalazun dragel vayebel. zazozon drager vayebel.`; `zazozon d_7 vayebel. zalazun d=_7 vayebel.`; after `gragel`, `grager` points back and `grahur` does not); with no earlier number to match, a number in `-r` is not a word. Digitless `-r` (`grar`) ≠ resume: like a standalone join `-r`, *some number* in a statement, *which number?* in a question (`zalazun drar vayebel.`). Speech keeps the ending letter; shorthand shows it as a mark right after the role letter, the same marks as on spans. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #number-endings | rows c348690fb3a1 | prose 0b81cd317d25 | first stamp by agent 2026-12-12
+stamp: #number-endings | rows 1da3dd32ee3a | prose 5412647dbf56 | confirmed by agent 2026-12-16, prose changed
 rows: 4 (src/grammar/numbers/markers.ts)
 form writingMark.~ / writingMark.@ / writingMark.= | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.writingMark.~ | word | allowed
@@ -198,7 +198,7 @@ row number.writingMark.= | word | allowed
   accept: zazozon d_7 vayebel. zalazun d=_7 vayebel.
 row numberResumeUnbound | predicate | allowed | rejects numberResumeUnbound
   bind: number unbound
-  also cites: number-markers.md#number-endings
+  also cites: number-markers.md#number-endings, number-markers.md#number-endings, number-markers.md#number-endings
   accept: zalazun dragel vayebel. zazozon drager vayebel.
   reject: zalazun d=_7 vayebel.
 -->
@@ -237,7 +237,7 @@ With `-n` the number is a named designation: a title or an official label.
 >
 > "Alazun the Second is sleeping."
 
-`-r` is a resume: it points back to a number, code, or rank you already stated. A resume needs at least one digit: `grager` is *that three again*, and `grodor` is *that second one again*. Use the same marker as the number you repeat.
+`-r` is a resume: it points back to a number, code, or rank you already stated. A resume needs at least one digit: `grager` is *that three again*, and `grodor` is *that second one again*. Use the same marker and the same digits as the number you repeat: after `gragel`, `grager` points back to it, and `grahur` does not. A number in `-r` with no earlier number to match is not a word.
 
 > `zalazun dragel vayebel. zazozon drager vayebel.`
 > z-Alazun | d-three | v-see . z-Azozon | d-←three | v-see
@@ -261,7 +261,7 @@ With no digits, `-r` is not a resume. Digitless `-r` (`grar`) is like a standalo
 > "Alazun sees some number of them."
 
 ### Writing (preferred shorthand) {#writing-preferred-shorthand}
-<!-- Agent summary: shorthand = PoS + ending mark (`~` = `-m`, `@` = `-n`, `=` = `-r`; none = `-l`) + marker symbol (`+` = `ra`, `-` = `ru`, `#` = `ro`, `_` = `re`) + Arabic digits: `g+3` = `gragel`, `g+20` = `gradomol`, `g~+12` = `grabadom`. Both writings name the same word; speech is always spelled. Marks as on spans; hedged named number → `@` only; `=` never with another mark; `=` with a digit = resume (`g=+3`), with none = blank (`g=+`). Marker symbol right after the mark (or the role letter), before the digits, or last when there are none (`g=+`, `d=_`); a `_` label takes no sign. Citation: no role letter, any ending (`+12`, `#2`, `=+3`, `=+`); it keeps a digit or the `=`, so a lone `+` is a symbol. No digits → empty after the marker (`g+`, `d_`). Long values: groups of at most three mantissa digits, one word, one marker; speech stresses the last digit of each group. Style: free number with two or more digits, exponent digits counted → shorthand (`g+12`); one digit or none → spelled (`gragel`, `gral`, `drar`); `_` label or code → shorthand (`d_5`); numeric prefix → spelled, required; inventory tables → shorthand; number words next to each other share one writing, shorthand if any needs it (`z+3 z+12 zal`); drills that teach the shorthand still show one-digit shorthand. A number built onto a content root is always spelled and never takes `~` / `@` / `=`. -->
+<!-- Agent summary: shorthand = PoS + ending mark (`~` = `-m`, `@` = `-n`, `=` = `-r`; none = `-l`) + marker symbol (`+` = `ra`, `-` = `ru`, `#` = `ro`, `_` = `re`) + Arabic digits: `g+3` = `gragel`, `g+20` = `gradomol`, `g~+12` = `grabadom`. Both writings name the same word; speech is always spelled. Marks as on spans; hedged named number → `@` only; `=` never with another mark; `=` with a digit = resume (`g=+3`), with none = blank (`g=+`). Marker symbol right after the mark (or the role letter), before the digits, or last when there are none (`g=+`, `d=_`); a `_` label takes no sign. Citation: no role letter, any ending (`+12`, `#2`, `=+3`, `=+`); it keeps a digit or the `=`, so a lone `+` is a symbol. No digits → empty after the marker (`g+`, `d_`), with no ending letter: the mark alone shows the ending (`g~+`). Long values: groups of at most three mantissa digits, one word, one marker; speech stresses the last digit of each group. Style: free number with two or more digits, exponent digits counted → shorthand (`g+12`); one digit or none → spelled (`gragel`, `gral`, `drar`); `_` label or code → shorthand (`d_5`); numeric prefix → spelled, required; inventory tables → shorthand; number words next to each other share one writing, shorthand if any needs it (`z+3 z+12 zal`); drills that teach the shorthand still show one-digit shorthand. A number built onto a content root is always spelled and never takes `~` / `@` / `=`. -->
 
 English writes a number as a word (*three*) or in digits (*3*), and Ageben has the same two writings. Beginner spelled counts and ranks out (`gragel`, `gradomol`) and wrote codes and clock times with `_` (`d_7`, `h_15,30`). That `_` is one piece of a **shorthand** that covers the ending, marker, and digits of any free number: `g+3` for `gragel`, `g+20` for `gradomol`. Both writings name the same word, so the choice changes only how the page looks, never what you say aloud. The style table at the end of this section says which writing to use.
 
@@ -349,8 +349,18 @@ Put the marker symbol right after the ending mark (or right after the role lette
 A [citation](/word-endings#citation-forms), the word written with no first letter, has no role letter in shorthand either, and takes any ending: `+12` (`rabadol`) *twelve*, `#2` (`rodol`) *second*, `=+3` (`rager`) *those three again*, `=+` (`rar`) *some number*. A written citation keeps a digit or the `=`, so a lone `+` stays a symbol.
 
 #### Body
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #body | rows 4e4ad2a533a5 | prose a33d5cdec6f2 | first stamp by agent 2026-12-16
+rows: 1 (src/grammar/numbers/markers.ts)
+row number.bareMarkerEnding | word | allowed
+  slot: body
+  shape: [word] (((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl) mark:~|@|=?) | resume:=) marker:+|-|#|_-|+-|#-|_# ending:l|m|n|r|rl|rm|rn plural:x?
+  also cites: number-markers.md#body
+  accept: zalazun g+ vayebel.
+  reject: zalazun g+l vayebel.
+-->
 
-After the marker symbol, write each digit syllable as its Arabic digit: the `do` `mo` of `gradomol` is the `20` of `g+20`. A word with no digits stops at the marker symbol.
+After the marker symbol, write each digit syllable as its Arabic digit: the `do` `mo` of `gradomol` is the `20` of `g+20`. A word with no digits stops at the marker symbol. It takes no ending letter after the symbol: the mark alone shows its ending, as in `g~+`.
 
 | Speech | Preferred writing |
 |--------|-------------------|
@@ -396,15 +406,15 @@ Speech and writing drills that teach the shorthand itself still show one-digit s
 A numeric prefix, a number built onto a content root, is always spelled out and never takes the marks `~` / `@` / `=`.
 
 ### Letter codes {#letter-codes}
-<!-- Agent summary: a `_` code may hold letters: lowercase, in shorthand like the digits (`g_b12`; `zazozon debebul g_b12 vozedal.`). Spoken: `re`, then one syllable per character. Digit = its digit syllable (`ba` … `mo`); consonant = its letter name (`bu` … `me`, `tho`, `wa`, `yu`), which has the opposite vowel to a digit (`bu` *b* / `ba` *1*); vowel = its own sound after a short break, spelled `'` (`zrevebu'al`, `zre'ebal`). `grebubadol` = `g` + `re` + `bu` + `ba` + `do` + `l`. `th` is one letter (`z_thw`). Rules: no comma between letters and digits (`z_b12`); `x` is never a character → a code before `x` = numeric prefix or plural `-x` (`z_b0x` = B0 to B9); only `_` takes letters (no count, rank, sign, or date); in a code `e` = the vowel letter, never an exponent (`z_1e` = *1E*, `z_5e3` = *5E3*); a final letter is a character, so the ending shows as a mark (`z_nl` = `-l`, `z@_nl` = `-n`, `z=_nl` = `-r`). A foreign code keeps each letter that has an Ageben letter; English *p*, *t*, *k*, *s*, *f* → `b`, `d`, `g`, `z`, `v` (*F-16* = `z_v16`, *P2* = `z_b2`); a code with a letter that has no Ageben sound (*c*, *i*, *j*, *q*, *x*) stays a span (*FBI*). -->
+<!-- Agent summary: a `_` code may hold letters: lowercase, in shorthand like the digits (`g_b12`; `zazozon debebul g_b12 vozedal.`). Spoken: `re`, then one syllable per character. Digit = its digit syllable (`ba` … `mo`); consonant = its letter name (`bu` … `me`, `tho`, `wa`, `yu`), which has the opposite vowel to a digit (`bu` *b* / `ba` *1*); vowel = its own sound after a short break, spelled `'` (`zrevebu'al`, `zre'ebal`). `grebubadol` = `g` + `re` + `bu` + `ba` + `do` + `l`. `th` is one letter (`z_thw`). Rules: no comma between a letter and a digit, in either order (`z_b12`); `x` is never a character → a code before `x` = numeric prefix or plural `-x` (`z_b0x` = B0 to B9); only `_` takes letters (no count, rank, sign, or date); in a code `e` = the vowel letter, never an exponent (`z_1e` = *1E*, `z_5e3` = *5E3*); a final letter is a character, so the ending shows as a mark, and no mark = `-l` (`z_nl` = `-l`, `z@_nl` = `-n`, `z=_nl` = `-r`). A foreign code keeps each letter that has an Ageben letter; English *p*, *t*, *k*, *s*, *f* → `b`, `d`, `g`, `z`, `v` (*F-16* = `z_v16`, *P2* = `z_b2`); a code with a letter that has no Ageben sound (*c*, *i*, *j*, *q*, *x*) stays a span (*FBI*). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #letter-codes | rows d0847d010f5c | prose 416e908ca6fe | confirmed by agent 2026-12-16, prose changed
-rows: 4 (src/grammar/numbers/markers.ts)
+stamp: #letter-codes | rows 171fa8f34a93 | prose 5d9f544da196 | confirmed by agent 2026-12-16, prose changed
+rows: 5 (src/grammar/numbers/markers.ts)
 form code | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.code | word | allowed
   slot: root code {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: number-markers.md#letter-codes
-  accept: zazozon debebul g_b12 vozedal.
+  also cites: number-markers.md#letter-codes, number-markers.md#letter-codes
+  accept: zazozon debebul g_nl vozedal.
 row number.reserved.codeX | word | closed
   slot: body(markers re)
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? mark:~|@|=? marker:_ code:0|1|2|3|4|5|6|7|8|9|,|.|th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e+ x:x code:0|1|2|3|4|5|6|7|8|9|,|.|th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e+
@@ -412,6 +422,11 @@ row number.reserved.codeX | word | closed
   advice: Write the code without `x`; `x` after a code is plural `-x` or a numeric prefix.
   accept: zazozon debebul g_b12 vozedal.
   reject: zazozon debebul g_1xzy vozedal.
+row number.codeComma | word | allowed
+  slot: body(markers re)
+  shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? ((mark:~|@|=? marker:_ code:0|1|2|3|4|5|6|7|8|9|,|.|th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e* ((letter:th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e comma:, digit:0|1|2|3|4|5|6|7|8|9) | (digit:0|1|2|3|4|5|6|7|8|9 comma:, letter:th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e)) rest:…*) | (marker:re character:ba|do|ge|hu|za|vo|re|lu|na|mo|the|ye|bu|de|go|ha|zu|ve|ro|la|nu|me|tho|wa|yu|'u|'a|'o|'e* ((letter:bu|de|go|ha|zu|ve|ro|la|nu|me|tho|wa|yu|'u|'a|'o|'e comma:the digit:ba|do|ge|hu|za|vo|re|lu|na|mo) | (digit:ba|do|ge|hu|za|vo|re|lu|na|mo comma:the letter:bu|de|go|ha|zu|ve|ro|la|nu|me|tho|wa|yu|'u|'a|'o|'e)) character:ba|do|ge|hu|za|vo|re|lu|na|mo|the|ye|bu|de|go|ha|zu|ve|ro|la|nu|me|tho|wa|yu|'u|'a|'o|'e* ending:l|m|n|r|rl|rm|rn plural:x?))
+  accept: zazozon debebul g_b12 vozedal.
+  reject: zazozon debebul g_b,12 vozedal.
 row number.reserved.codeExponent | word | closed
   slot: body(markers re)
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? mark:~|@|=? marker:_ code:0|1|2|3|4|5|6|7|8|9|,|.|th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e* exponent or percent:e-|%|%* rest:…*
@@ -422,7 +437,7 @@ row number.reserved.codeExponent | word | closed
   reject: zazozon debebul g_e- vozedal.
 row number.reserved.letterMarker | word | closed
   slot: body
-  shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? ((mark:~|@|=? marker:+|-|#|_-|+-|#-|_# digits:0|1|2|3|4|5|6|7|8|9|,|.* letter:th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o rest:…*) | (marker:ra|ru|ro|roe|rue|ruo|rua character:ba|do|ge|hu|za|vo|re|lu|na|mo|the|ye|bu|de|go|ha|zu|ve|ro|la|nu|me|tho|'u|'a|'o|'e* letter:bu|de|go|ha|zu|ve|ro|la|nu|me|tho|'u|'a|'o|'e character:ba|do|ge|hu|za|vo|re|lu|na|mo|the|ye|bu|de|go|ha|zu|ve|ro|la|nu|me|tho|'u|'a|'o|'e* ending:l|m|n|r|rl|rm|rn plural:x?))
+  shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? ((mark:~|@|=? marker:+|-|#|_-|+-|#-|_# ((digits:0|1|2|3|4|5|6|7|8|9|,|.+ letter:th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o) | letter:th|b|d|g|h|z|v|w|y|u|a|o | (letter:r|l|n|m character:0|1|2|3|4|5|6|7|8|9|,|.|th|b|d|g|h|z|v|w|y|u|a|o|e)) rest:…*) | (marker:ra|ru|ro|roe|rue|ruo|rua character:ba|do|ge|hu|za|vo|re|lu|na|mo|the|ye|bu|de|go|ha|zu|ve|ro|la|nu|me|tho|'u|'a|'o|'e* letter:bu|de|go|ha|zu|ve|ro|la|nu|me|tho|'u|'a|'o|'e character:ba|do|ge|hu|za|vo|re|lu|na|mo|the|ye|bu|de|go|ha|zu|ve|ro|la|nu|me|tho|'u|'a|'o|'e* ending:l|m|n|r|rl|rm|rn plural:x?))
   decision: D-62
   advice: Only `_` takes letters: write the code with `_` (`g_b12`).
   accept: zazozon debebul g_b12 vozedal.
@@ -459,11 +474,11 @@ That gives `grebubadol` for `g_b12` above: `g` + `re` + `bu` (*b*) + `ba` (*1*) 
 
 Rules for letters in a code:
 
-- No comma between letters and digits: the switch is audible (`z_b12`, not `z_b,12`).
+- No comma between a letter and a digit, in either order: the switch is audible, so *B12* is `z_b12`.
 - `x` is never a character, so a code before `x` is always a numeric prefix or plural `-x` (`z_b0x` covers B0 to B9, as in [plural labels](/digit-strings#plural-labels)).
 - Only the `_` marker takes letters: a count, a rank, a sign, or a date has none.
 - In a code, `e` is always the vowel letter, never an exponent. So `z_1e` is the code *1E*, and `z_5e3` is the code *5E3*.
-- A letter at the end of a code is a character, not the ending. A code with a letter always shows its ending by a mark: `z_nl` is `-l`, `z@_nl` is `-n`, `z=_nl` is `-r`.
+- A letter at the end of a code is a character, not the ending. A code with a letter always shows its ending by a mark, and no mark is `-l`: `z_nl` is `-l`, `z@_nl` is `-n`, `z=_nl` is `-r`.
 
 A foreign code keeps its letters when each one has an Ageben letter. English *p*, *t*, *k*, *s*, and *f* are made like `b`, `d`, `g`, `z`, and `v` but without the buzz from the throat (they are voiceless), so they take those letters: *F-16* is `z_v16`, and *P2* is `z_b2`. A code with a letter that has no Ageben sound (*c*, *i*, *j*, *q*, *x*) stays a [span](/spans#loans): *FBI* is <code>z@&lt;FBI&gt;</code>.
 

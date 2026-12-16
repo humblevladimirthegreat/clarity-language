@@ -33,8 +33,16 @@ export const grammar = {
       cite: [
         { anchor: "number-markers.md#letter-codes", quote: "A `_` code may hold letters too, so you can write and say names like these in Ageben." },
         { anchor: "number-markers.md#letter-codes", quote: "In a code, `e` is always the vowel letter, never an exponent." },
+        {
+          anchor: "number-markers.md#letter-codes",
+          quote: "A code with a letter always shows its ending by a mark, and no mark is `-l`: `z_nl` is `-l`, `z@_nl` is `-n`, `z=_nl` is `-r`.",
+        },
       ],
       accept: [
+        // A final letter is a character, and the ending is the mark's: none is `-l`.
+        "zazozon debebul g_nl vozedal.",
+        "zazozon debebul g@_nl vozedal.",
+        "zazozon debebul g_12m vozedal.",
         "zazozon debebul g_b12 vozedal.",
         "zazozon debebul grebubadol vozedal.",
         // D-61: on `_` an `e` is the vowel letter, so what would be an exponent on an amount is a letter code.
@@ -92,21 +100,37 @@ export const grammar = {
       accept: ["zazozon d_7 vayebel. zalazun d=_7 vayebel."],
       reject: [],
     },
-    // A number `-r` with digits and no earlier number of the same marker: `enforceBindings` (src/parse/enforce-binding.ts)
-    // on resolve's binding, a number binding with no antecedent. A taught rule, so ruled.
+    // A number `-r` with digits and no earlier number of the same marker and the same body (`numberBodyKey`, resolve.ts):
+    // `enforceBindings` (src/parse/enforce-binding.ts) on resolve's binding, a number binding with no antecedent. A
+    // taught rule, so ruled.
     {
       id: "numberResumeUnbound",
       shape: "predicate",
       rejection: "numberResumeUnbound",
       bind: { kind: "number", state: "unbound" },
       status: "allowed",
-      message: "a number -r needs an earlier number to match",
+      message: "a number -r needs an earlier number with the same marker and digits",
       cite: [
         { anchor: "number-markers.md#number-endings", quote: "resume of a number, code, or rank already stated (needs a digit)" },
+        { anchor: "number-markers.md#number-endings", quote: "A number in `-r` with no earlier number to match is not a word." },
+        { anchor: "number-markers.md#number-endings", quote: "Use the same marker and the same digits as the number you repeat" },
         { anchor: "number-markers.md#number-endings", quote: "With no digits, `-r` is not a resume." },
       ],
-      accept: ["zalazun dragel vayebel. zazozon drager vayebel.", "zazozon d_7 vayebel. zalazun d=_7 vayebel.", "zalazun grar vayebel."],
-      reject: ["zalazun d=_7 vayebel.", "zalazun drager vayebel.", "zazozon dragel vayebel. zalazun d=_3 vayebel."],
+      accept: [
+        "zalazun dragel vayebel. zazozon drager vayebel.",
+        "zazozon d_7 vayebel. zalazun d=_7 vayebel.",
+        "zalazun grar vayebel.",
+        // The latest earlier number with the same digits, past a nearer one with others; a spoken resume of a written number.
+        "zazozon d_7 vayebel. zahelan d_8 vayebel. zalazun d=_7 vayebel.",
+        "zazozon d+12 vayebel. zalazun drabador vayebel.",
+      ],
+      reject: [
+        "zalazun d=_7 vayebel.",
+        "zalazun drager vayebel.",
+        "zazozon dragel vayebel. zalazun d=_3 vayebel.",
+        "zazozon d_7 vayebel. zalazun d=_8 vayebel.",
+        "zalazun dragel vayebel. zazozon drahur vayebel.",
+      ],
     },
     // ---- word-grammar rules the page states: the word grammar gives no word (word.peggy) ----
     {
@@ -181,6 +205,34 @@ export const grammar = {
       reject: ["zazozon debebul g_+3 vozedal.", "zazozon debebul g-_3 vozedal."],
     },
     {
+      id: "number.bareMarkerEnding",
+      shape: "word",
+      slots: [{ body: {} }],
+      // Shorthand with nothing after the marker symbol but an ending letter (`g+l`): a role letter or `=`, then the symbol.
+      wordShape: {
+        scope: "word",
+        positions: [
+          {
+            choice: [
+              { group: [{ choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] }, { name: "mark", spell: ["~", "@", "="], min: 0, max: 1 }] },
+              { name: "resume", spell: ["="], min: 1, max: 1 },
+            ],
+          },
+          { name: "marker", spell: ["+", "-", "#", "_-", "+-", "#-", "_#"], min: 1, max: 1 },
+          { name: "ending", spell: ["l", "m", "n", "r", "rl", "rm", "rn"], min: 1, max: 1 },
+          { name: "plural", spell: ["x"], min: 0, max: 1 },
+        ],
+      },
+      status: "allowed",
+      noWord: true,
+      cite: [
+        { anchor: "number-markers.md#body", quote: "A word with no digits stops at the marker symbol." },
+        { anchor: "number-markers.md#body", quote: "It takes no ending letter after the symbol: the mark alone shows its ending, as in `g~+`." },
+      ],
+      accept: ["zalazun g+ vayebel.", "zalazun g~+ vayebel."],
+      reject: ["zalazun g+l vayebel.", "zalazun g+m vayebel.", "zalazun g#r vayebel."],
+    },
+    {
       // D-92: a stack writes its base marker first and `-` second, so the label below zero is `_-`.
       id: "number.reserved.labelStackReversed",
       shape: "word",
@@ -244,6 +296,59 @@ export const grammar = {
       reject: ["zazozon debebul g_1xzy vozedal."],
     },
     {
+      id: "number.codeComma",
+      shape: "word",
+      slots: [{ body: { markers: ["re"] } }],
+      // A `_` code with a comma, spoken `the`, between a letter and a digit, in either order.
+      wordShape: {
+        scope: "word",
+        positions: [
+          { optional: { choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] } },
+          {
+            choice: [
+              {
+                group: [
+                  { name: "mark", spell: ["~", "@", "="], min: 0, max: 1 },
+                  { name: "marker", spell: ["_"], min: 1, max: 1 },
+                  { name: "code", spell: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ",", ".", "th", "b", "d", "g", "h", "z", "v", "r", "l", "n", "m", "w", "y", "u", "a", "o", "e"], min: 0 },
+                  {
+                    choice: [
+                      { group: [{ name: "letter", spell: ["th", "b", "d", "g", "h", "z", "v", "r", "l", "n", "m", "w", "y", "u", "a", "o", "e"], min: 1, max: 1 }, { name: "comma", spell: [","], min: 1, max: 1 }, { name: "digit", spell: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], min: 1, max: 1 }] },
+                      { group: [{ name: "digit", spell: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], min: 1, max: 1 }, { name: "comma", spell: [","], min: 1, max: 1 }, { name: "letter", spell: ["th", "b", "d", "g", "h", "z", "v", "r", "l", "n", "m", "w", "y", "u", "a", "o", "e"], min: 1, max: 1 }] },
+                    ],
+                  },
+                  { name: "rest", rest: true, min: 0 },
+                ],
+              },
+              {
+                group: [
+                  { name: "marker", spell: ["re"], min: 1, max: 1 },
+                  { name: "character", spell: ["ba", "do", "ge", "hu", "za", "vo", "re", "lu", "na", "mo", "the", "ye", "bu", "de", "go", "ha", "zu", "ve", "ro", "la", "nu", "me", "tho", "wa", "yu", "'u", "'a", "'o", "'e"], min: 0 },
+                  {
+                    choice: [
+                      { group: [{ name: "letter", spell: ["bu", "de", "go", "ha", "zu", "ve", "ro", "la", "nu", "me", "tho", "wa", "yu", "'u", "'a", "'o", "'e"], min: 1, max: 1 }, { name: "comma", spell: ["the"], min: 1, max: 1 }, { name: "digit", spell: ["ba", "do", "ge", "hu", "za", "vo", "re", "lu", "na", "mo"], min: 1, max: 1 }] },
+                      { group: [{ name: "digit", spell: ["ba", "do", "ge", "hu", "za", "vo", "re", "lu", "na", "mo"], min: 1, max: 1 }, { name: "comma", spell: ["the"], min: 1, max: 1 }, { name: "letter", spell: ["bu", "de", "go", "ha", "zu", "ve", "ro", "la", "nu", "me", "tho", "wa", "yu", "'u", "'a", "'o", "'e"], min: 1, max: 1 }] },
+                    ],
+                  },
+                  { name: "character", spell: ["ba", "do", "ge", "hu", "za", "vo", "re", "lu", "na", "mo", "the", "ye", "bu", "de", "go", "ha", "zu", "ve", "ro", "la", "nu", "me", "tho", "wa", "yu", "'u", "'a", "'o", "'e"], min: 0 },
+                  { name: "ending", spell: ["l", "m", "n", "r", "rl", "rm", "rn"], min: 1, max: 1 },
+                  { name: "plural", spell: ["x"], min: 0, max: 1 },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      status: "allowed",
+      noWord: true,
+      cite: {
+        anchor: "number-markers.md#letter-codes",
+        quote: "No comma between a letter and a digit, in either order: the switch is audible, so *B12* is `z_b12`.",
+      },
+      accept: ["zazozon debebul g_b12 vozedal.", "zazozon debebul g_b1,2 vozedal.", "zazozon debebul g_2,1 vozedal."],
+      reject: ["zazozon debebul g_b,12 vozedal.", "zazozon debebul g_1,b vozedal.", "zazozon debebul grebuthebadol vozedal."],
+    },
+    {
       // D-61, the spellings the word grammar gives no word for. `_e`, `_1e`, `_5e3` and `_0e` are letter codes (`e` is
       // the vowel letter), accept witnesses of number.code.
       id: "number.reserved.codeExponent",
@@ -281,7 +386,9 @@ export const grammar = {
       id: "number.reserved.letterMarker",
       shape: "word",
       slots: [{ body: {} }],
-      // A marker other than `_` (`re`), then a letter: in shorthand a letter among the digits, spoken a letter name.
+      // A marker other than `_` (`re`), then a letter: in shorthand a letter among the digits, spoken a letter name. A
+      // bare marker and an ending letter (`g+l`) is number.bareMarkerEnding's, so `r`, `l`, `n`, `m` right after the
+      // marker count only with a character after them.
       // `wa` and `yu` are left out of the letter names: they are also an exponent and percentage points.
       wordShape: {
         scope: "word",
@@ -293,8 +400,23 @@ export const grammar = {
                 group: [
                   { name: "mark", spell: ["~", "@", "="], min: 0, max: 1 },
                   { name: "marker", spell: ["+", "-", "#", "_-", "+-", "#-", "_#"], min: 1, max: 1 },
-                  { name: "digits", spell: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "."], min: 0 },
-                  { name: "letter", spell: ["th", "b", "d", "g", "h", "z", "v", "r", "l", "n", "m", "w", "y", "u", "a", "o"], min: 1, max: 1 },
+                  {
+                    choice: [
+                      {
+                        group: [
+                          { name: "digits", spell: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "."], min: 1 },
+                          { name: "letter", spell: ["th", "b", "d", "g", "h", "z", "v", "r", "l", "n", "m", "w", "y", "u", "a", "o"], min: 1, max: 1 },
+                        ],
+                      },
+                      { name: "letter", spell: ["th", "b", "d", "g", "h", "z", "v", "w", "y", "u", "a", "o"], min: 1, max: 1 },
+                      {
+                        group: [
+                          { name: "letter", spell: ["r", "l", "n", "m"], min: 1, max: 1 },
+                          { name: "character", spell: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ",", ".", "th", "b", "d", "g", "h", "z", "v", "w", "y", "u", "a", "o", "e"], min: 1, max: 1 },
+                        ],
+                      },
+                    ],
+                  },
                   { name: "rest", rest: true, min: 0 },
                 ],
               },
@@ -402,26 +524,6 @@ export const grammar = {
         anchor: "number-markers.md#marker-not-written-as-r-v",
         quote: "Put the marker symbol right after the ending mark (or right after the role letter when there is no mark), before the digits (or last, when there are no digits):",
         why: "the word grammar's shorthand order (no rejection id); no slot field states it",
-      },
-      {
-        anchor: "number-markers.md#body",
-        quote: "A word with no digits stops at the marker symbol.",
-        why: "the parser accepts `g+l` as `g+` (zalazun g+l vayebel.), a written `-l` after the marker symbol",
-      },
-      {
-        anchor: "number-markers.md#writing-style",
-        quote: "A numeric prefix, a number built onto a content root, is always spelled out and never takes the marks `~` / `@` / `=`.",
-        why: "the rule of a numeric prefix's body (numeric.spelledBody, numeric-prefixes.ts, another family's file); a cite there would back it",
-      },
-      {
-        anchor: "number-markers.md#letter-codes",
-        quote: "No comma between letters and digits: the switch is audible (`z_b12`, not `z_b,12`).",
-        why: "the parser accepts `g_b,12` (zazozon debebul g_b,12 vozedal.)",
-      },
-      {
-        anchor: "number-markers.md#letter-codes",
-        quote: "A code with a letter always shows its ending by a mark: `z_nl` is `-l`, `z@_nl` is `-n`, `z=_nl` is `-r`.",
-        why: "the parser reads `g_nl` as the code *nl* (gloss `g-_nl`), not as the code *n* with `-l`, and accepts `g_n`",
       },
     ],
   },

@@ -273,6 +273,10 @@ const ROWS: Row[] = [
   { invalid: "zuwen vowurol. zwuzel vehohel.", rejection: "pointerNewSpecial", valid: "zuwen vowurol. zwuzer vehohel." },
   { invalid: "zwuzor vowurol.", rejection: "pointerOwnSlot", valid: "zazozon vayebel dwuzor." },
   { invalid: "zazozon g=+3.", rejection: "numberResumeUnbound", valid: "zalazun g+3. zazozon g=+3." },
+  // A resume repeats the digits of the number it points back to (number-markers.md#number-endings).
+  { invalid: "zazozon d_7 vayebel. zalazun d=_8 vayebel.", rejection: "numberResumeUnbound", valid: "zazozon d_7 vayebel. zalazun d=_7 vayebel." },
+  { invalid: "zazozon d+1e3 vayebel. zalazun d=+1 vayebel.", rejection: "numberResumeUnbound", valid: "zazozon d+1e3 vayebel. zalazun d=+1e3 vayebel." },
+  { invalid: "zazozon dragel vayebel. zalazun d=_3 vayebel.", rejection: "numberResumeUnbound", valid: "zazozon dragel vayebel. zalazun d=+3 vayebel." },
   { invalid: "zazozon vowurol. zwar vezuvel.", rejection: "tagUnbound", valid: "zazozon zwal vowurol. zwar vezuvel." },
   { invalid: "zazozon zwal vowurol. zwer vezuvel.", rejection: "tagUnbound", valid: "zazozon zwel vowurol. zwer vezuvel." },
   { invalid: "azozon. alazun. zazozon zwal vowurol. azozon. alazun. zwar vowurol.", rejection: "tagUnbound", valid: "azozon. alazun. zazozon zwal vowurol. zwar vowurol." },
