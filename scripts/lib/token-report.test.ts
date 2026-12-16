@@ -235,6 +235,27 @@ describe("token-report --story and --retro", () => {
   });
 });
 
+describe("token-report --story under the session transport", () => {
+  let driver: { story: Report; retro: Report };
+  before(async () => {
+    driver = (await replayAsync(SCENES, "driver")).result;
+  });
+
+  it("finds a driver's subagent's transcript, with the agents it started and no other launch's", () => {
+    const out = ok(driver.story);
+    assert.match(out, /^Token report for story drive\n1 sessions, 1 subagents/);
+    assert.match(out, /\n {2}aowner01 phase-owner 1: \$\? \(recorded \$1\.00\) · 4k weighted · 9 min · exit 0 · owner model \? · effort \?\n {4}under it: worker \$\?\n/);
+    assert.doesNotMatch(out, /No transcript|no transcript|ls other/);
+  });
+
+  it("--retro counts the hook fires of the agents under it, not the driver's own", () => {
+    const out = ok(driver.retro);
+    assert.match(out, /## Hook fires \(1 in the selected sessions\)/);
+    assert.match(out, /fire-aleaf01/);
+    assert.doesNotMatch(out, /fire-driver/);
+  });
+});
+
 describe("token-report --session without --dir", () => {
   let sessions: { both: Report; unpriced: Report; meta: Report };
   let root = "";

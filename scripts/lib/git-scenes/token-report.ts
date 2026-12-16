@@ -253,6 +253,38 @@ export const SCENES = defineScenes("token-report", {
     },
   },
   /**
+   * Story `drive`, done, whose phase owner `aowner01` ran as a subagent of driver session `d1000000-1` (the session
+   * transport), its transcript under the driver's `subagents/` with that of its worker `aleaf01` and of another
+   * launch's `aother01`; the fire log holds
+   * a fire of the worker's and one of the driver's own: `--story drive`, then with `--retro`.
+   */
+  driver: {
+    repo: {},
+    ignore: [TMP],
+    run: async (c) => {
+      writeUnder(c.root, { "docs/backlog/done/drive.md": `---\n${JSON.stringify({ epic: null })}\n---\n\nBody.\n` });
+      const drive = { id: storyId("drive"), status: "done" as const, epic: null, priority: 1, after: [], related: [], size: null, defer_until: null, body: "Body.\n" };
+      seedRoot(mainCheckout(c.root), [drive], { drive: { phases: ["1"], spent: [{ step: phaseStep(phaseName("1")), points: 2 }], sessions: ["aowner01"] } });
+      const line = { proposal: "drive.md", phase: "1", session: "aowner01", transport: "session", driver_session: "d1000000-1", start: "2026-01-01T10:00:00.000Z", end: "2026-01-01T10:09:00.000Z", exit: 0, cost_usd: 1 };
+      const projects = join(c.root, "tmp", "projects");
+      const fire = (agent: string | null, agentType: string | null) => JSON.stringify({ t: "2026-01-01T10:01:00.000Z", hook: `fire-${agent ?? "driver"}`, kind: "nudge", session: "d1000000-1", agent, agentType });
+      writeUnder(c.root, { "tmp/state/full-runs.jsonl": JSON.stringify(line) + "\n", "tmp/fires.jsonl": `${fire("aleaf01", "worker")}\n${fire(null, null)}\n` });
+      writeUnder(join(projects, projectSlug(c.root)), {
+        "d1000000-1.jsonl": transcript([bash("npm run -s launch-driver -- wait")]),
+        ...subagent("d1000000-1", "aowner01", "Phase 1", "phase-owner", [bash("ls docs"), bash("ls src")]),
+        "d1000000-1/subagents/agent-aleaf01.meta.json": JSON.stringify({ description: "Unit W1", agentType: "worker", parentAgentId: "aowner01", spawnDepth: 2 }),
+        "d1000000-1/subagents/agent-aleaf01.jsonl": transcript([bash("ls docs")]),
+        ...subagent("d1000000-1", "aother01", "Another story's phase", "phase-owner", [bash("ls other")]),
+      });
+      const env = { TOKEN_REPORT_PROJECTS: projects, HOOK_FIRE_LOG: join(c.root, "tmp", "fires.jsonl") };
+      try {
+        return { story: await report(["--story", "drive"], c.root, env, c), retro: await report(["--story", "drive", "--retro"], c.root, env, c) };
+      } finally {
+        forgetStore(c.root);
+      }
+    },
+  },
+  /**
    * `--session` with no `--dir`, over the checkout's folder (`r1000000-1`) and the worktree `demo`'s (`c1000000-1`):
    * `both`, then `unpriced` (`u1000000-1`, one API call with no usage, written for it alone), then `meta`
    * (`--meta-reads` since 2099, which finds no API call).
