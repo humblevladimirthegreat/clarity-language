@@ -1,29 +1,29 @@
 # Handoff: rulings-spans-causation
 
-**Status:** IN PROGRESS, 2026-12-16, phase 1 done: C1 (causation) is committed and green; C1b, C2, C3 and C4 are left. Decision 1 is the user's, (a).
+**Status:** IN PROGRESS, 2026-12-16, phase 2 done: C1, C1b (the as-of words) and C2a (islands, items 6 to 8) are committed and green, the full `verify` passed; C2b (spans, items 1, 2, 4, 5), C3 and C4 are left. Decision 1 is the user's, (a).
 
 Story `rulings-spans-causation.md`; design `grammar-rulings.md#spans-causation`, worked as `grammar-rulings.md#how` says, with decision 4 of `grammar-rulings.md#open-decisions`.
 
 ## Work map
 
-Clusters: **C1** causation (rows, pages, the hinge stack, the closed-hinge `same` pairs), **C2** spans parser (rows, pages, `/y/` spans, loans, topics in an aside, islands), **C3** the solver's aside row, **C4** the close (views, stamps, diffs, full checks).
+Clusters: **C1** causation (rows, pages, the hinge stack, the closed-hinge `same` pairs), **C2a** islands, **C2b** spans parser (rows, pages, `/y/` spans, loans, topics in an aside, the cite's `-r`), **C3** the solver's aside row, **C4** the close (views, stamps, diffs, full checks).
 
 - D1 (every repro ran first, already-settled items recorded): holds, phase 1; the outputs are under Facts.
-- D2 (item 1, rule 4, `glegol y[odoze].` fails with `ySpanType`): C2, open. Today it fails `turnWordBare`.
-- D3 (item 2, rule 1, `zazozon D<kimchi> vayebel.`): C2, open; by the user's decision 1 (a) it holds by an accept witness and a `same` pair, with no parser change.
+- D2 (item 1, rule 4, `glegol y[odoze].` fails with `ySpanType`): C2b, open. Today it fails `turnWordBare`.
+- D3 (item 2, rule 1, `zazozon D<kimchi> vayebel.`): C2b, open; by the user's decision 1 (a) it holds by an accept witness and a `same` pair, with no parser change.
 - D4 (item 3, rule 6, a turn with an aside is read and `? zazozon vezuvel.` answered): C3, open.
-- D5 (item 4, rule 1, a topic word inside an aside is rejected): C2, open.
-- D6 (item 5, rule 1, a `-r` inside a cite binds nothing outside it, with a witness): C2, open. Already settled in the reader (Facts); only the witness is left.
-- D7 (item 6, rule 1, a clause with two islands is rejected): C2, open.
-- D8 (item 7, rule 4, a nested island is a reject witness of `islandSlotRole`, the section a further cite): C2, open. The witness is already on the row; the cite is left, and one nested shape still parses (Decisions settled).
-- D9 (item 8, rule 4, a role letter on an island's edge fails with a rejection id): C2, open.
+- D5 (item 4, rule 1, a topic word inside an aside is rejected): C2b, open.
+- D6 (item 5, rule 1, a `-r` inside a cite binds nothing outside it, with a witness): C2b, open. Already settled in the reader (Facts); only the witness is left.
+- D7 (item 6, rule 1, a clause with two islands is rejected): C2a, holds, phase 2.
+- D8 (item 7, rule 4, a nested island is a reject witness of `islandSlotRole`, the section a further cite): C2a, holds, phase 2.
+- D9 (item 8, rule 4, a role letter on an island's edge fails with a rejection id): C2a, holds, phase 2.
 - D10 (item 9, rule 1 or 2, Fix it 1 of `causation.md`): C1, holds, phase 1.
 - D11 (item 10, rule 2, Fix it 1 of `cause.md` teaches its meaning error): C1, holds, phase 1.
 - D12 (item 12, rule 2, `zazozon vudurul thahum blalazun.` an accept witness, the page says what it means): C1, holds, phase 1.
 - D13 (item 13, rule 5, the `same` pairs on `overlay.ohel.th` and `overlay.ebel.th` against `thewum` read alike): C1, holds, phase 1.
 - D14 (item 14, rule 2, `zazozon vudurul thahul blalazun.` an accept witness, `fault.md#fault` says what it means): C1, holds, phase 1.
 - D15 (item 15, rule 2, `zazozon vudurul thahul blerulal.` an accept witness, the page says why it contradicts itself): C1, holds, phase 1.
-- D16 (decision 4, a hinge stack is rejected with or without a stand-in, `open`): C1, built in phase 1; C1b narrows it (the as-of words), open.
+- D16 (decision 4, a hinge stack is rejected with or without a stand-in, `open`): C1 and C1b, holds, phase 2.
 - D17 (`grammar-rows --check` passes for both families, `unassigned-rows --write` leaves no diff): C4, open. `--check` passes for all five files today.
 - D18 (each changed section's stamp confirmed): C4, open.
 - D19 (`find.mjs --from REV` lists no broken doc example): C4, open; each parser cluster runs it after its change.
@@ -40,41 +40,42 @@ Clusters: **C1** causation (rows, pages, the hinge stack, the closed-hinge `same
 - D12: `zazozon vudurul thahum blalazun.` is an accept witness of `overlay.ahum.th` (`src/grammar/dependents/hinges.ts`), which cites the sentence of `#choosing-a-hinge` (rule 2).
 - D13: the `same` pairs on `overlay.ohel.th` and `overlay.ebel.th` pass `grammar-rows --check` (rule 5); `src/interpret/equal.test.ts`.
 - D14, D15: both forms are accept witnesses of `overlay.ahul.th`, which cites the two sentences of `fault.md#fault` (rule 2).
+- D7: `{ hogugem zazozon } { hogugem dodozel } vayebel.` and `{ hogugem { hogugem zazozon } dodozel } vayebel.` are reject witnesses of the new row `islandPerClause` (rule 1); `src/parse/invalid-forms.test.ts`.
+- D8: `islandSlotRole` cites *A clause has at most one island, and islands do not nest.* and keeps its nested reject witness (rule 4).
+- D9: `z{ hogugem zazozon } vayebel.`, `{ hogugem zazozon }z vayebel.` and `zazozon th{ … } vayebel.` are reject witnesses of the new row `islandEdgeLetter` (rule 4: a new id, since the word grammar's error names no rule); the pending verdict is gone.
+- D16: `npm run engine-diff -- --diff` after C1b shows 294 differences, all in `sub`: 207 accept to `reject hingeStack`, 10 `shortReplyNoSentence` to `hingeStack`, 77 added (the substitutions of C1's new doc examples). No as-of word is in any of them.
 
 ## Closed files
 
-`src/grammar/causation/because.ts`, `src/grammar/causation/core.ts`, `src/grammar/dependents/hinges.ts`, `src/interpret/equal.ts`, `src/interpret/equal.test.ts`, `src/interpret/predicate-fns.ts`, `docs/meta/interpreter.md`, `docs/grammar/beginner/fault.md`, `docs/grammar/beginner/causation.md`, `docs/grammar/intermediate/cause.md`, `docs/grammar/intermediate/because-and-iff.md`, `docs/grammar/beginner/dependents.md` (its `#hinges` stamp only). The five sections whose rows changed have their stamps confirmed. C1b may add a witness to the `hingeStack` row, in the first file of this list.
+`src/grammar/causation/because.ts`, `src/grammar/causation/core.ts`, `src/grammar/dependents/hinges.ts`, `src/interpret/equal.ts`, `src/interpret/equal.test.ts`, `docs/meta/interpreter.md` (C3 may edit its classification note), `docs/grammar/beginner/fault.md`, `docs/grammar/beginner/causation.md`, `docs/grammar/intermediate/cause.md`, `docs/grammar/intermediate/because-and-iff.md`, `docs/grammar/beginner/dependents.md` (its `#hinges` stamp only), `src/grammar/spans/islands.ts`, `docs/grammar/intermediate/scope-islands.md`, `src/parse/enforce-rows.ts`, `src/parse/tokenize.ts`, `src/parse/parse-core.ts` (C2b may add one call beside `enforceIslandEdges`, see Facts). Every section whose rows changed so far has its stamp confirmed (`#choosing-a-hinge`, `#scope-islands` in phase 2).
 
 ## Clusters left
 
-In order. `src/parse/enforce-structure.ts` is in C1 and C2 at ranges that do not meet; C1 leaves it open for C2 (Open files).
+In order.
 
-1. **C1b, the as-of words in the stack rule** (D16, D20), first, small. `npm run engine-diff -- --diff` after C1 shows 669 differences in the `sub` job (the full list is `tmp/logs/engine-diff.txt`, untracked: run the diff again). Most are the decision's own (`thezem thahum blegewam`, `gebem gabam blugalal`, each a hinge with no `/b/` before another hinge). Not meant: an as-of word is a `clause_hinge` overlay, so `enforceHingeStack` (`src/parse/enforce-structure.ts`, after `enforceHostedStandIn`) now rejects `xazozon thunor thohem vowurol.` and `zalazun thohem henam bl_#22,7 haram vudurul.`, and turns `asOfPerHost` and `asOfResumeUnbound` into `hingeStack` (`zalazun haram henam bl_#22,7 vudurul. …`, `zalazun vobuvul thenar thahum blegewam.`). Read `as-of.md#as-of` by its agent summary, then leave an as-of word (`isAsOfOverlay`, already imported there) out of `enforceHingeStack` on both sides, or only where the page gives the pair a reading; add a witness on `hingeStack` (`because.ts:54-79`) and a line in `src/parse/invalid-forms.test.ts`; run the diff again and read every `sub` class until only the decision's changes are left. Whether a time hinge with no `/b/` before a condition hinge (`haram thohem …`) is a stack is the same question: before C1 the rule rejected it only with a stand-in (`herol thahum blarl`, a reject witness), so it stays rejected.
-2. **C2, spans parser** (D2, D3, D5, D6, D7, D8, D9; ~57k).
-   - `src/grammar/spans/core.ts:241-259` (`ySpanType`: the comment and the `turnWordBare` witness of item 1), `:326-335` (pending verdicts; `:330` is item 2's), a new row for item 2 by decision 1, a new rejection row for item 4 citing `quote-contents.md#topic-quotes`
-   - `src/grammar/spans/words.ts:126-140` (the `quote-contents.md` pending verdicts; item 5's witness on a row that cites the `-r` sentence)
-   - `src/grammar/spans/islands.ts:181-194` (`islandSlotRole`: the further cite of item 7), `:242-255` (`islandClauseNested`, which cites the sentence items 6 and 7 share), `:257-283` (the brace rows, beside which item 8's row goes), `:294-296` (the pending verdict item 8 clears), a new rejection row for item 6
-   - `src/parse/enforce-structure.ts:405-510` (`enforceUnitList` and the island call at `:505`), `:672-710` (`enforceTurnWordMods`, `enforceIsland`)
-   - `src/parse/enforce.ts:255-345` (`diagnoseParseError`'s brace walk, `:271` and `:341-342`, where item 8's id is raised)
-   - `src/parse/enforce-word.ts:355-370` (`ySpanType`, the span slot rows)
-   - `src/grammar/speech/more-turns.ts:185-208` (`turnWordBare`: its comment names the span case item 1 moves)
-   - `docs/grammar/beginner/spans.md:168-201` (`#loans`, item 2), `:202-251` (`#y-spans`, item 1)
-   - `docs/grammar/intermediate/quote-contents.md:70-113` (`#topic-quotes`, items 4 and 5)
-   - `docs/grammar/intermediate/scope-islands.md:27-173` (`#scope-islands`, items 6 to 8), `:319-331` (Fix it)
-   - `src/parse/invalid-forms.test.ts`, `src/grammar/ids.generated.ts` (generated), `docs/meta/unassigned-reserved.md` (generated)
-3. **C3, the solver's aside row** (D4; ~29k before its test and fixture).
+1. **C2b, spans parser** (D2, D3, D5, D6; ~40k).
+   - `src/grammar/spans/core.ts:241-259` (`ySpanType`: the comment at `:242` and the witness `{ text: "glegol y[odoze].", rejection: "turnWordBare" }` at `:258`, which becomes a plain reject witness, with `glegon y[odoze].` and `glegol y<abc>.`), `:121-130` (`word.family.foreign`, homed on `#loans`: item 2's cite, the accept witness `zazozon D<kimchi> vayebel.` and a `same` pair with the lowercase spelling go here, or on a new row), `:326-335` (pending verdicts; `:330` is item 2's and goes)
+   - `src/grammar/spans/words.ts:141-148` (the `quote-contents.md` pending verdicts): a new rejection row for item 4 citing *It starts with your topic, and a topic word is not allowed inside it.* (`quote-contents.md#topic-quotes`), and item 5's accept witness `xazozon zalazun d[zazozor vowurol] vezuyol.` on a row that cites *A `-r` inside a cite can't point back to a word outside it, because the quoted words were said before the surrounding sentence existed.*
+   - `src/parse/enforce-structure.ts` (`enforceTurnWordMods`, about `:694-707`): item 1, raise `ySpanType` when the `gl-` word right before a `/y/` span is a mention marker (`markMentions`, `src/parse/classify.ts:884`, marks it), before `turnWordBare`; `welazem y<abc>.` and `y<abc> gelazem.` keep `turnWordBare`
+   - `src/grammar/speech/more-turns.ts:192-208` (`turnWordBare`: its comment and note name the span case; its witnesses have no mention, so they stay)
+   - item 4's engine: see Facts, *Item 4, how the outer parse can reject*
+   - `docs/grammar/beginner/spans.md:194` (`#loans`: the sentence *Ageben letters outside the brackets are always [lowercase](phonology.md).* is reworded per decision 1, and its agent summary at `:169`), `:202-251` (`#y-spans`: say that the mention marker does not go before a `/y/` span, if the page is to teach item 1's rejection; the row's note already says a mention neither calls nor reacts)
+   - `docs/grammar/intermediate/quote-contents.md:89-96` (`#topic-quotes`: prose already states items 4 and 5; only the block and stamp)
+   - `src/parse/invalid-forms.test.ts`, `src/grammar/ids.generated.ts` (`npm run grammar-sets -- --write` after a new rejection row), `src/interpret/predicate-fns.ts` (a key for each new `predicate`), `docs/meta/unassigned-reserved.md` (generated; only if a reservation row changes)
+2. **C3, the solver's aside row** (D4; ~29k before its test and fixture).
    - `src/interpret/translate.ts` (the dispatch in `Translator.reading()`), `src/interpret/translate-links.ts:255-290` (row 52, which names an aside), a new `src/interpret/translate-aside.ts` with its test
    - `src/grammar/spans/core.ts:132-153` (`spanSlot.aside`, or `token.writingSpanSlot` at `:47-60`: the row that takes the `solve` entry and its `table` line), `:327-331` (the pending verdicts on a span's reading)
    - `docs/grammar/beginner/spans.md:252-346` (`#asides-th`, read for the meaning; edited only if the stamp's comparison asks)
    - `docs/meta/solver.md` (the translation table's generated line), `docs/meta/interpreter.md` if the classification note changes
-   - C3 reopens `src/grammar/spans/core.ts` after C2; take C3 in the same phase as C2, or list the file as open.
-4. **C4, the close** (D17, D18, D19, D20, D21, D22, D23; the phase's full `verify` was not run in phase 1): `npm run grammar-rows -- --render --write`, `npm run unassigned-rows -- --write`, `npm run grammar-rows -- --confirm` for each section whose stamp fails, `node scripts/find.mjs --from REV`, `npm run engine-diff -- --diff`, the full `verify`, `npm run build`.
+   - C3 reopens `src/grammar/spans/core.ts` after C2b; take it in the same phase, or list the file as open.
+3. **C4, the close** (D17, D18, D19, D20, D21, D22, D23): `npm run grammar-rows -- --render --write`, `npm run unassigned-rows -- --write`, `npm run page-readers -- --write` (a page whose block changed fails `page readers` until it runs), `npm run grammar-rows -- --confirm` for each section whose stamp fails, `node scripts/find.mjs --from 35ebf95c6 --count`, `npm run engine-diff -- --diff`, the full `verify`, `npm run build`.
 
 ## Open files
 
-- `src/parse/enforce-structure.ts`: C1 added `enforceHingeStack` and its two calls (in `enforceUnitList`, and the `npPackage` case of `structureVisitor` for `/ɡ/`); C1b edits it, then C2 at `enforceUnitList`, `enforceTurnWordMods` and `enforceIsland` (the line numbers under C2 moved down by about 10).
-- `src/parse/invalid-forms.test.ts`: C1 added two `hingeStack` lines; C1b and C2 add theirs.
-- `docs/meta/unassigned-reserved.md` (generated), `scripts/lib/test-doc-reads.json` (record each test you edit).
+- `src/parse/enforce-structure.ts`: C2b edits `enforceTurnWordMods` only. `enforceHingeStack`, `enforceUnitList`, `enforceIsland` and `structureVisitor` are done.
+- `src/parse/enforce.ts`: C2a added `enforceIslandEdges`; C2b adds here only if item 4's check lands beside it.
+- `src/interpret/predicate-fns.ts`, `src/parse/invalid-forms.test.ts`, `src/grammar/ids.generated.ts` (generated): each cluster adds its lines.
+- `docs/meta/unassigned-reserved.md` (generated), `scripts/lib/test-doc-reads.json` (record each test you edit with `npm run test-doc-reads -- --write FILE`).
 
 ## Facts
 
@@ -120,6 +121,17 @@ In order. `src/parse/enforce-structure.ts` is in C1 and C2 at ranges that do not
 - Rules, for D21: items 9, 10, 12, 14, 15 rule 2; item 13 rule 5; decision 4 as the user decided, (a); item 5 already settled.
 - The engine-diff start record is from `8e249203` (the fork from `main`), saved by this phase's baseline.
 
+**Phase 2.**
+
+- `enforceHingeStack(lead: { word; hosted? } | undefined, hinge: { word; hosted?: Hosted })`: an as-of word on either side is no stack unless the second word hosts a stand-in (`thahum thenam blarl …` and `thunor thahum blarl …` stay `hingeStack`, as before C1). Its callers pass the unit, not the word.
+- `islandPerClause`: row in `spans/islands.ts`, predicate `clauseHasOneIsland(units)` (`src/parse/enforce-rows.ts`, a key of `UNITS_PREDICATES` and `PREDICATE_FNS`), run by `structureVisitor`'s new `exit` on a clause. It counts islands at any depth of the clause's own units and skips a clause inside, so `zazozon { … } vayebel xal zalazun { … } vayebel.` parses.
+- `islandEdgeLetter`: `segmentUtterance` (`src/parse/tokenize.ts`) sets `letter` on an `islandEdge` segment when a bare role letter (`th`, `gl`, or one of `z d b v g h w x y`) is written against the brace; `enforceIslandEdges(text)` (`src/parse/enforce.ts`) throws, called in `parseWithTables` (`src/parse/parse-core.ts`) right after `enforceSpanClosers(text)`.
+- `find.mjs --from 35ebf95c6 --count` after C2a: 0. No doc example or substitution meets either island rule (the engine diff did not change).
+- **Item 4, how the outer parse can reject.** The outer parse never reads a span's inside: `zazozon vowurol th(zzzz).` and `zazozon d[zazozon d(odoze) vayebel] vezuyol.` are accepted, and only the reader parses the words (`quoteReadings`, `src/interpret/read-terms.ts:75-99`: `tryParseWithTables(text, tables, aside ? (passing ? { aside: passing } : {}) : { cite: true })`, `passing` from `result.resolve?.asides?.get(word)`, `text` from `spanInside(payload).text`). So the rejection needs a new step in `parseWithTables` after `enforceResult`: for each aside word (`family.kind === "writingSpan"`, `bracket === "("`), parse its words the same way; skip a text that is itself rejected (catch only a parse rejection, and rethrow the new id so an aside nested in an aside is reached), and throw the new id when a body's `linker` has `topicEffect(linker) !== "none"` (`src/parse/linkers.ts`: `introduce`, `return` or `clear`; a published linker and a clause join are `none`, and a sequence linker `xan` is `clear`, so decide it by the page) or the body has a `topicMarker`. Probed today, all accepted: `th(xodozel zalen gamezem)`, `th(x[odoze] zalen gamezem)`, `th(glegol x[odoze] zalen gamezem)`, `th(zalazun vezuvel. xodozel zalen gamezem)`, `g(xodozel zalen gamezem)`; `th(xugorom zalazun vezuvel)` and `th(xromowal zalazun vezuvel)` must stay accepted. An aside inside a cite is not reached, since a cite's words are not parsed by the outer parse.
+- **Item 5.** No row cites the `-r` sentence yet; every `#topic-quotes` sentence is a pending verdict in `spans/words.ts` (*no row field states where a topic reaches*). A row needs a construction or rejection id; if none fits, the witness can go on `sentence.npPackage.WritingSpan` (`spans/core.ts:15-32`) as a further cite.
+- **Item 2.** Check with `grammar-rows --check` that the `same` pair reads alike before choosing the row; `lowerNative` lowers the letter before any word is read.
+- A rejection row whose rule is code is `shape: "predicate"` with `rejection`, `predicate` (a key of `PREDICATE_FNS`, `src/interpret/predicate-fns.ts`, with `stays` and `why`), `status: "allowed"`, `message` and a `cite`; `closedSpanBracket` and `islandEdgeLetter` are text-level models.
+
 **Engine facts.**
 
 - `lowerNative` (`src/parse/span-scan.ts:13-35`) reads every capital outside `<…>` as its lowercase letter, citing `phonology.md`; the tokenizer, the word parser, the mind map, the lint and retie call it.
@@ -140,3 +152,7 @@ In order. `src/parse/enforce-structure.ts` is in C1 and C2 at ranges that do not
 - **Decision 4 reaches `/ɡ/` stacks and a second hinge with no `/b/`** (autonomous, *Following the grammar*): the user's (a) is *a stack is rejected with or without a stand-in*, so `zerulal gahum gebem blugalal.` and `zazozon vowurol thahum thebem.` are reject witnesses too; `gebem gahum` and `thebem thahum.` stay.
 - **Item 12's witness sits on `overlay.ahum.th`** in the dependents family (autonomous, *Code shape*): that row is the `/th/` *because* hinge; the causation files hold only its `/ɡ/` form.
 - **Item 13 compares, not rewrites** (autonomous, *Following the grammar*): the meaning view keeps `thohel` and `thebel` as written, so the realizer still spells them; only `equal.ts` reads them as `thewum`.
+- **The as-of words are left out of the stack rule only where no dependent opens** (autonomous, *Following the grammar*): `as-of.md#as-of` puts a pair or a resume beside the clause's other words and counts it by its own rows, and decision 4 is about condition and cause hinges; a second word that hosts a stand-in was a stack before C1 and stays one, so the engine diff holds only the decision's changes.
+- **Item 6 counts per clause, not per sentence** (autonomous, *Following the grammar*): the page says *a clause has at most one island*, so two joined clauses may each hold one, and a clause of an island's group stays `islandClauseNested`'s.
+- **Item 8 gets a new id, `islandEdgeLetter`** (autonomous, *Following the grammar*, rule 4's last sentence): the word grammar's error for the lone letter names no rule, so its message would mislead; only a bare role letter glued to a brace raises it (`zazozon {hogugem dodozel} vayebel.` still parses).
+- **C2 is split into C2a (islands) and C2b (spans)** (autonomous, *Code shape*): the two share no row file or page, and C2a fit the context left in phase 2.
