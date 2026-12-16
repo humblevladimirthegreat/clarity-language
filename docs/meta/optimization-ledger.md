@@ -3019,3 +3019,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-eslint-code 2026-12-15: helped, the landing owner moved both *Decided by agent* entries to the epic in one call (6f7fd2e0 call 22), with no grep of the epics or `backlog.md` for their format
   - agent-decision-ledger 2026-12-15: not exercised, the owner's `Decided by agent` greps looked for entries for this story to migrate, not for the old entry format; no landing moved an entry into an epic
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
+
+### OPT-097 Start the largest test-running leaf first
+
+- **Tier:** unattended
+- **Applied:** 2026-12-15, `bc7659a5b`, `tips-from_lean-tests-trim-engine.md` #4
+- **Cause:** in `lean-tests-trim-engine` the owner started its leaves in cluster order, so the largest (C9, 98 calls, 17 min) ran alone in the last wave while the owner waited 14.7 minutes (medium confidence)
+- **Change:** `.claude/agents/phase-owner.md` (one sentence after the cluster-order rule)
+- **Expected:** about 10 critical-path minutes per phase with more test-running leaves than may run at once
+- **Watch:** phase owners that start more test-running leaves than may run at once: whether the leaf with the most files starts in the first wave, and how long the last wave runs with one leaf alone
+- **Harm:** a large leaf started early that depends on a cluster a smaller leaf settles, so it stops on a blocker or redoes work
+- **Probe:** `phase-owner: bash /unit-worktree -- add C\d+ C\d+ C\d+/`
+- **Status:** trial
+- **Runs:**
