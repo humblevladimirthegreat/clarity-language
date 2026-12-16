@@ -99,6 +99,11 @@ describe("scope order (clause.md#which-covers-which)", () => {
     assert.deepEqual(orders(each!), ["binder>stance clause.md#which-covers-which"]);
   });
 
+  it("a channel ending in -r (`thubor`) and a restrictor follow text order", () => {
+    const [whole] = scopeOf("th-PATTERN.weak | z-Azozon | h-always | v-walk");
+    assert.deepEqual(orders(whole!), ["stance>occasion clause.md#which-covers-which"]);
+  });
+
   it("FORMER covers a restrictor wherever it sits; RESIDUE follows text order", () => {
     const [former] = scopeOf("z-Azozon | h-always | v-sing | h-FORMER");
     assert.deepEqual(orders(former!), ["residue>occasion residue-and-former.md#former-climate"]);
