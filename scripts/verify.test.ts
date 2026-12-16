@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 import { CliRefusal } from "../src/define-cli.mjs";
 import { hasFlock } from "./lib/heavy-lock.mjs";
-import { buildEnv, readOptions } from "./verify.ts";
+import { buildEnv, lintJobsAtOnce, readOptions, runJobs } from "./verify.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -75,6 +75,31 @@ describe("verify's command line", () => {
     assert.equal(buildEnv(false, true)["BUILD_NO_CACHE"], "1");
     assert.equal(buildEnv(false, false)["TEST_NO_CACHE"], undefined);
     assert.equal(buildEnv(false, false)["BUILD_NO_CACHE"], undefined);
+  });
+});
+
+describe("verify's job runner", () => {
+  it("runs jobs side by side but logs them in job order, and runs the padding alone first", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "verify-jobs-"));
+    try {
+      const job = (label: string, script: string) => ({ label, cmd: "sh", args: ["-c", script] });
+      const jobs = [
+        job("pad spoiler blanks", "sleep 0.2; touch padded"),
+        job("slow", "test -f padded && sleep 0.4; echo one"),
+        job("fails", "sleep 0.2; echo two >&2; exit 3"),
+        job("quick", "echo three"),
+      ];
+      const text = (await runJobs(jobs, dir, 3)).replace(/ \(\d+\.\ds\)$/gm, "");
+      assert.equal(text, "\n✓ pad spoiler blanks\none\n\n✓ slow\ntwo\n\n✗ fails\nthree\n\n✓ quick\n");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("runs one lint at a time in a wave, four otherwise, unless VERIFY_LINT_JOBS gives a count", () => {
+    assert.deepEqual([lintJobsAtOnce(false, {}), lintJobsAtOnce(true, {})], [4, 1]);
+    assert.equal(lintJobsAtOnce(true, { VERIFY_LINT_JOBS: "2" }), 2);
+    assert.throws(() => lintJobsAtOnce(false, { VERIFY_LINT_JOBS: "0" }), /VERIFY_LINT_JOBS must be a whole number/);
   });
 });
 

@@ -3086,7 +3086,7 @@
     "tracked": true
   },
   "scripts/verify.test.ts": {
-    "hash": "255361ce0c41",
+    "hash": "1d1e7a5a0326",
     "reads": [
       "package.json",
       "tsconfig.json"

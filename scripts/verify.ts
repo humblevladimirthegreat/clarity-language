@@ -47,6 +47,16 @@ const FULL_RUN_TIME = "about 2 min; a cold cache or a busy machine can pass 5";
 const LOCATIONS = 8;
 /** In a wave, a changed source with more direct importing tests than this leaves them to the phase's `npm test`. */
 const HUB_IMPORTERS = 10;
+/**
+ * How many of a scoped check's lint jobs run at once, unless VERIFY_LINT_JOBS says otherwise. Outside a wave a check
+ * runs alone in its phase (the owner's), and four at once peaked at 4.9 GB against 2.2 GB one at a time. In a wave up
+ * to the leaf cap of checks run side by side, and 8 of them fit in the 18.7 GB a full verify leaves of a 31.2 GB
+ * machine only one job at a time, as before.
+ */
+const LINT_JOBS_AT_ONCE = 4;
+const LINT_JOBS_IN_A_WAVE = 1;
+/** Jobs that run alone, never beside another: the padding rewrites grammar pages the lints read, and the test job is the heaviest. */
+const RUN_ALONE = new Set(["pad spoiler blanks", "test"]);
 
 /** `ran`: the jobs the baseline's build reached; a reused baseline has none. */
 type Baseline = { saved: string; fast: boolean; keys: ErrorKey[]; head?: string; reusedFrom?: string; ran?: string[] };
@@ -132,13 +142,14 @@ export const cli = defineCli({
         "workers never commit, so that is the unit's whole change); on a clean tree it runs nothing and fails, naming how\n" +
         "many commits HEAD is past main for `--since main`. It takes its orchestrator's heavy lock shared\n" +
         "(scripts/lib/heavy-lock.mjs): scoped checks run side by side, and wait only for that orchestrator's full build.\n" +
-        "Before its test step it waits, with no slot, for the free memory a heavy run needs (HEAVY_MIN_FREE_MB), saying so;\n" +
-        "after HEAVY_MEMORY_WAIT_MS it gives up with exit 69 and runs no test.\n" +
+        "Before its lint step and its test step it waits, with no slot, for the free memory a heavy run needs\n" +
+        "(HEAVY_MIN_FREE_MB), saying so; after HEAVY_MEMORY_WAIT_MS it gives up with exit 69 and runs no further step.\n" +
         "In a unit worktree with no baseline of its own, it then reads the orchestrator's (so it waits for a running\n" +
         "baseline first), and warns when that baseline is not from the unit's fork commit (scripts/lib/unit-baseline.ts).\n" +
-        "It runs build.mjs's lint jobs one at a time under the same labels (`tsc` only when something other than Markdown\n" +
-        "or plain text changed), `lint ageben` on the changed grammar pages, and one-shard `npm test` on the changed test\n" +
-        "files, each changed source's sibling test, the test files that import a changed source directly, the test files\n" +
+        "It runs build.mjs's lint jobs under the same labels (`tsc` only when something other than Markdown or plain text\n" +
+        "changed) and `lint ageben` on the changed grammar pages, side by side as the build does but at most\n" +
+        `VERIFY_LINT_JOBS at once (default ${LINT_JOBS_AT_ONCE}; ${LINT_JOBS_IN_A_WAVE} while unit worktrees of this run exist, below), after the\n` +
+        "spoiler-blank padding alone; then, alone, one-shard `npm test` on the changed test files, each changed source's sibling test, the test files that import a changed source directly, the test files\n" +
         "that list a changed file's folder (scripts/lib/folder-tests.ts), the browser-entries test on any `src/` code\n" +
         "change, and the tests recorded as reading a changed doc (scripts/lib/changed-scope.ts, scripts/lib/doc-reads.ts;\n" +
         "a test with no current record runs for any doc change, and `npm run test-doc-reads -- --write FILE…` records it).\n" +
@@ -232,9 +243,34 @@ function shToFile(command: string, env: NodeJS.ProcessEnv, file: string): { code
   }
 }
 
-/** Run `cmd args` in `cwd` with stderr merged into stdout in order, as build.mjs logs a job. */
-function exec(cmd: string, args: readonly string[], env: Record<string, string> = {}, cwd = REPO_ROOT): { code: number; out: string } {
-  return sh('exec "$0" "$@"', env, [cmd, ...args], cwd);
+/**
+ * Run `cmd args` in `cwd` with stderr merged into stdout in order, as build.mjs logs a job, through the same shell and
+ * environment as `sh`; it does not block, so jobs can run side by side.
+ */
+function exec(cmd: string, args: readonly string[], env: Record<string, string> = {}, cwd = REPO_ROOT): Promise<{ code: number; out: string }> {
+  return new Promise((resolve, reject) => {
+    const child = spawn("sh", ["-c", 'exec "$0" "$@" 2>&1', cmd, ...args], {
+      cwd,
+      env: { ...process.env, FORCE_COLOR: "0", [VERIFY_JOB_ENV]: "1", ...env },
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    const chunks: Buffer[] = [];
+    child.stdout.on("data", (chunk: Buffer) => chunks.push(chunk));
+    child.on("error", reject);
+    child.on("close", (code) => resolve({ code: code ?? 1, out: stripAnsi(Buffer.concat(chunks).toString("utf8")) }));
+  });
+}
+
+/**
+ * How many lint jobs run at once: VERIFY_LINT_JOBS when it is a whole number above 0, else LINT_JOBS_IN_A_WAVE while
+ * `wave` (this run's unit worktrees exist) and LINT_JOBS_AT_ONCE otherwise.
+ */
+export function lintJobsAtOnce(wave: boolean, env: NodeJS.ProcessEnv = process.env): number {
+  const given = env["VERIFY_LINT_JOBS"];
+  if (given === undefined || given === "") return wave ? LINT_JOBS_IN_A_WAVE : LINT_JOBS_AT_ONCE;
+  const n = Number(given);
+  if (!Number.isInteger(n) || n < 1) throw new Error(`VERIFY_LINT_JOBS must be a whole number above 0, not ${JSON.stringify(given)}`);
+  return n;
 }
 
 function generatePages(): Set<string> {
@@ -353,7 +389,10 @@ function folderTestsOf(): (dir: string, recursive: boolean) => string[] {
   };
 }
 
-/** --changed: the scoped jobs one at a time, logged in build.mjs's format so keys match the baseline. */
+/**
+ * --changed: the scoped lint jobs side by side (runJobs), then the test job alone, logged in build.mjs's format so keys
+ * match the baseline.
+ */
 async function runChanged(since?: string, run: GitRun = gitRaw): Promise<Run & { scope: ChangedScope; paths: string[]; unrecorded: string[]; wave: boolean; hubs: string[] }> {
   const status = gitExec(run, "status", "--porcelain", "-z", "--untracked-files=all");
   if (status.code !== 0) throw new Error(`git status failed: ${status.out}`);
@@ -377,9 +416,14 @@ async function runChanged(since?: string, run: GitRun = gitRaw): Promise<Run & {
   const jobs = scopedJobs(scope);
   const tests = jobs.at(-1)?.label === "test" ? jobs.slice(-1) : [];
   const lints = jobs.slice(0, jobs.length - tests.length);
-  let text = lints.length || !tests.length ? runJobs(lints) : "";
   mkdirSync(tmpPath("logs"), { recursive: true });
   const pages = `${scope.pages.join(" ") || "no pages"}${scope.corpus ? " (lint ageben: whole corpus)" : ""}`;
+  // The lints run side by side, so they wait for the same free-memory floor as the tests.
+  if (lints.length && !(await waitForMemory("a scoped check's lints"))) {
+    writeFileSync(LAST_LOG, `$ verify --changed: ${pages}; gave up waiting for memory before the lints (HEAVY_MEMORY_WAIT_MS)\n`);
+    process.exit(LOW_MEMORY);
+  }
+  let text = lints.length || !tests.length ? await runJobs(lints, REPO_ROOT, lintJobsAtOnce(wave)) : "";
   if (tests.length && !(await waitForMemory("a scoped check's tests"))) {
     writeFileSync(LAST_LOG, `$ verify --changed: ${pages}; gave up waiting for memory before the tests (HEAVY_MEMORY_WAIT_MS)\n${text}`);
     process.exit(LOW_MEMORY);
@@ -393,15 +437,34 @@ async function runChanged(since?: string, run: GitRun = gitRaw): Promise<Run & {
   return { ...summarize(results, text, ran), scope, paths, unrecorded, wave, hubs };
 }
 
-/** Run `jobs` one at a time in `cwd`; their output, each closed by a status line in build.mjs's format, so keys match the baseline's. */
-function runJobs(jobs: readonly ScopedJob[], cwd = REPO_ROOT): string {
-  const log: string[] = [];
-  for (const job of jobs) {
+/**
+ * Run `jobs` in `cwd`, up to `atOnce` side by side, as build.mjs runs its lints; a RUN_ALONE job runs by itself, after
+ * every job before it and before any after it. Their output in the jobs' order whatever order they end in, each closed
+ * by a status line in build.mjs's format, so keys match the baseline's.
+ */
+export async function runJobs(jobs: readonly ScopedJob[], cwd: string, atOnce: number): Promise<string> {
+  const log: string[][] = [];
+  const runAt = async (i: number) => {
+    const job = jobs[i]!;
     const start = Date.now();
-    const result = exec(job.cmd, job.args, { BUILD_VERBOSE: "", ...job.env }, cwd);
-    log.push(result.out, `${result.code === 0 ? "✓" : "✗"} ${job.label} (${((Date.now() - start) / 1000).toFixed(1)}s)`);
+    const result = await exec(job.cmd, job.args, { BUILD_VERBOSE: "", ...job.env }, cwd);
+    log[i] = [result.out, `${result.code === 0 ? "✓" : "✗"} ${job.label} (${((Date.now() - start) / 1000).toFixed(1)}s)`];
+  };
+  for (let from = 0; from < jobs.length; ) {
+    if (RUN_ALONE.has(jobs[from]!.label)) {
+      await runAt(from++);
+      continue;
+    }
+    let to = from;
+    while (to < jobs.length && !RUN_ALONE.has(jobs[to]!.label)) to++;
+    let next = from;
+    const worker = async () => {
+      while (next < to) await runAt(next++);
+    };
+    await Promise.all(Array.from({ length: Math.min(atOnce, to - from) }, worker));
+    from = to;
   }
-  return `${log.join("\n")}\n`;
+  return `${log.flat().join("\n")}\n`;
 }
 
 /**
@@ -448,7 +511,7 @@ function writeJson(file: string, value: unknown): void {
  * with --snapshot, the commit read at the start, judged in place of the tree; the reruns then run in a snapshot of it
  * when the checkout has a change outside REUSABLE_ROOTS, which they could otherwise read.
  */
-function reuseLastFull(snapshotHead?: string, run: GitRun = gitRaw): boolean {
+async function reuseLastFull(snapshotHead?: string, run: GitRun = gitRaw): Promise<boolean> {
   const { head: now, dirty } = gitState(run);
   const head = snapshotHead ?? now;
   const pick = pickRecord(ownCandidate(REPO_ROOT, head), () => sharedCandidate(REPO_ROOT, head), snapshotHead ? [] : dirty);
@@ -457,7 +520,7 @@ function reuseLastFull(snapshotHead?: string, run: GitRun = gitRaw): boolean {
     return false;
   }
   const started = Date.now();
-  const reruns = rerunReaders(pick, head, snapshotHead !== undefined, "--baseline --reuse", run);
+  const reruns = await rerunReaders(pick, head, snapshotHead !== undefined, "--baseline --reuse", run);
   if ("unkeyed" in reruns) {
     console.log(`verify: no reuse: a rerun job failed with no error line (${reruns.unkeyed}); running the full baseline`);
     return false;
@@ -474,10 +537,11 @@ function reuseLastFull(snapshotHead?: string, run: GitRun = gitRaw): boolean {
 /**
  * A reuse's reruns (verify-reuse.ts): the jobs that read the backlog and plan folders, and the tests recorded as reading
  * a changed file there, run on the tree (in a snapshot of `head` when `snapshot` is set and the tree has a change
- * outside REUSABLE_ROOTS), logged to LAST_LOG under `flags`. Their keys and a line saying what reran, or the first key
+ * outside REUSABLE_ROOTS), the jobs side by side and the tests after them alone (runJobs), logged to LAST_LOG under
+ * `flags`. Their keys and a line saying what reran, or the first key
  * of a job that failed with no error line, which a reuse cannot trust.
  */
-function rerunReaders(pick: Exclude<PickedRecord, { reason: string }>, head: string, snapshot: boolean, flags: string, run: GitRun = gitRaw): { rerun: ErrorKey[]; reran: string } | { unkeyed: ErrorKey } {
+async function rerunReaders(pick: Exclude<PickedRecord, { reason: string }>, head: string, snapshot: boolean, flags: string, run: GitRun = gitRaw): Promise<{ rerun: ErrorKey[]; reran: string } | { unkeyed: ErrorKey }> {
   const status = gitExec(run, "status", "--porcelain", "-z", "--untracked-files=all");
   if (status.code !== 0) throw new Error(`git status failed: ${status.out}`);
   const local = porcelainPaths(status.out);
@@ -488,7 +552,7 @@ function rerunReaders(pick: Exclude<PickedRecord, { reason: string }>, head: str
   try {
     tests = docTestsFor([])(readerPaths([...pick.changed, ...(cwd === REPO_ROOT ? local : [])])).filter((test) => existsSync(join(cwd, test)));
     jobs = [...LINT_JOBS.filter((job) => READER_JOBS.includes(job.label)), ...(tests.length ? [testJob(tests)] : [])];
-    text = runJobs(jobs, cwd);
+    text = await runJobs(jobs, cwd, lintJobsAtOnce(waveActive(REPO_ROOT)));
   } finally {
     if (cwd !== REPO_ROOT) removeSnapshot(REPO_ROOT);
   }
@@ -506,7 +570,7 @@ function rerunReaders(pick: Exclude<PickedRecord, { reason: string }>, head: str
  * PASS, closes the log with an empty list of new keys, writes SINCE_REUSE_REL for the runner's gate and returns true;
  * otherwise it says why and returns false, and the scoped check runs.
  */
-function reuseSince(since: string, allowGenerate: boolean): boolean {
+async function reuseSince(since: string, allowGenerate: boolean): Promise<boolean> {
   const started = Date.now();
   const { head, dirty } = gitState();
   const pick = pickRecord(ownCandidate(REPO_ROOT, head), () => sharedCandidate(REPO_ROOT, head), dirty);
@@ -514,7 +578,7 @@ function reuseSince(since: string, allowGenerate: boolean): boolean {
     console.log(`verify: no reuse: ${pick.reason}; running the scoped check`);
     return false;
   }
-  const reruns = rerunReaders(pick, head, false, `--since ${since} --reuse`);
+  const reruns = await rerunReaders(pick, head, false, `--since ${since} --reuse`);
   if ("unkeyed" in reruns) {
     console.log(`verify: no reuse: a rerun job failed with no error line (${reruns.unkeyed}); running the scoped check`);
     return false;
@@ -544,8 +608,8 @@ function reuseSince(since: string, allowGenerate: boolean): boolean {
  * --harness) and says what the snapshot must still run. The start record is of the fork, never of HEAD, so a later
  * phase's `--diff` covers the story's every commit also after a rebase.
  */
-function decideSnapshot(head: string, options: { reuse: boolean; harness: boolean }): SnapshotNeeds {
-  const build = !(options.reuse && reuseLastFull(head));
+async function decideSnapshot(head: string, options: { reuse: boolean; harness: boolean }): Promise<SnapshotNeeds> {
+  const build = !(options.reuse && (await reuseLastFull(head)));
   if (!options.harness) return { build, save: false };
   const fork = engineStartCommit(REPO_ROOT, head);
   const line = keptEngineRecord(REPO_ROOT, head) ?? (options.reuse ? reuseEngineRecord(REPO_ROOT, fork) : null);
@@ -598,8 +662,8 @@ async function main(options: VerifyOptions): Promise<void> {
   if (options.snapshot) process.exit(await snapshotBaseline(REPO_ROOT, (head) => decideSnapshot(head, options)));
   // A word from an earlier `--since --reuse` would vouch for a check that did not run.
   if (options.changed) rmSync(join(REPO_ROOT, SINCE_REUSE_REL), { force: true });
-  if (options.reuse && options.since !== undefined && reuseSince(options.since, options.allowGenerate)) return;
-  if (options.reuse && options.baseline && reuseLastFull()) return;
+  if (options.reuse && options.since !== undefined && (await reuseSince(options.since, options.allowGenerate))) return;
+  if (options.reuse && options.baseline && (await reuseLastFull())) return;
   const started = Date.now();
   // A full run records its keys against the HEAD it started on, when that HEAD describes the tree it checks.
   const full = !options.changed && !options.fast;
