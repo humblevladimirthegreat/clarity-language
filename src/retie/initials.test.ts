@@ -38,7 +38,17 @@ describe("respellInitials", () => {
         .replaceAll("NL", "NB"),
     );
     assert.deepEqual(result.reviews, []);
-    assert.ok(result.fixes.some((fix) => fix.from === "z=_nl" && fix.to === "z=_nb"));
+    assert.deepEqual(result.fixes, [
+      { index: 3, from: "z@_nl", to: "z@_nb" },
+      { index: 50, from: "z-_nl", to: "z-_nb" },
+      { index: 195, from: "z@_nl", to: "z@_nb" },
+      { index: 245, from: "z=_nl", to: "z=_nb" },
+      { index: 23, from: "🔊 `zrenulan vezuyol.`", to: "🔊 `zrenubun vezuyol.`" },
+      { index: 203, from: "🔊 `zrenulan`", to: "🔊 `zrenubun`" },
+      { index: 253, from: "🔊 `zrenular`", to: "🔊 `zrenubur`" },
+      { index: 80, from: "NL", to: "NB" },
+      { index: 236, from: "NL", to: "NB" },
+    ]);
   });
 
   it("leaves titles that share the old initials for review", () => {
@@ -46,8 +56,13 @@ describe("respellInitials", () => {
     const text = before.replace("zanaxalazun", "zanaxabazun");
     const result = respellInitials(before, text, new Map([["zanaxalazun", "zanaxabazun"]]));
     assert.equal(result.text, text);
-    assert.equal(result.reviews.length, 1);
-    assert.match(result.reviews[0]!.text, /zanaxalazun \/ zanaxalomun/);
+    assert.deepEqual(result.reviews, [
+      {
+        index: 147,
+        text: "zanaxalazun / zanaxalomun",
+        reason: "titles share initials nl; respell their handles and 🔊 lines by hand",
+      },
+    ]);
   });
 
   it("changes nothing when the title's initials keep their letters", () => {

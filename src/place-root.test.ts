@@ -3,27 +3,23 @@ import { describe, it } from "node:test";
 
 import { parseWord } from "./parse/word.ts";
 import { finishPlaceLetters, isPlaceRootShape, placeRoot } from "./place-root.ts";
-import { isAgebenRootShape } from "./root-shape.ts";
 
 describe("placeRoot", () => {
-  it("keeps a cluster and ends in a vowel", () => {
-    assert.equal(placeRoot("B R AH0 Z IH1 L"), "abrazele");
-    assert.equal(placeRoot("F R AE1 N S"), "avranza");
-  });
-
-  it("gives a name with no cluster the place tail", () => {
-    assert.equal(placeRoot("JH AH0 P AE1 N"), "azabana");
-    assert.equal(placeRoot("K AE1 N AH0 D AH0"), "aganadana");
-    assert.equal(placeRoot("P ER0 UW1"), "oborunu");
-  });
-
-  it("glides between vowels and splits -l / -m + r", () => {
-    assert.equal(placeRoot("T OW1 K IY0 OW2"), "odogewono");
-    assert.ok(!/[lm]r/.test(placeRoot("EH0 L M AY1 R AH0")));
-  });
-
-  it("runs the words of a name together", () => {
-    assert.equal(placeRoot("N UW1 | Z IY1 L AH0 N D"), "unuzelanda");
+  it("keeps a cluster, gives a name with none the place tail, glides between vowels, splits l / m + r, and runs words together", () => {
+    const cases: [phones: string, root: string][] = [
+      ["B R AH0 Z IH1 L", "abrazele"],
+      ["F R AE1 N S", "avranza"],
+      ["JH AH0 P AE1 N", "azabana"],
+      ["K AE1 N AH0 D AH0", "aganadana"],
+      ["P ER0 UW1", "oborunu"],
+      ["T OW1 K IY0 OW2", "odogewono"],
+      ["EH0 L M AY1 R AH0", "elmayra"],
+      ["N UW1 | Z IY1 L AH0 N D", "unuzelanda"],
+    ];
+    assert.deepEqual(
+      cases.map(([phones]) => [phones, placeRoot(phones)]),
+      cases,
+    );
   });
 
   it("shapes letter fallback the same way as a matching pronunciation", () => {
@@ -32,24 +28,24 @@ describe("placeRoot", () => {
 });
 
 describe("isPlaceRootShape", () => {
-  it("takes a clustered root, or a long one ending in n + a vowel", () => {
-    assert.ok(isPlaceRootShape("abrazele"));
-    assert.ok(isPlaceRootShape("azabana"));
-  });
-
-  it("refuses a short native-looking root, a seam letter, a vowel run, and l / m + r", () => {
-    assert.ok(!isPlaceRootShape("agane"));
-    assert.ok(!isPlaceRootShape("abazela"));
-    assert.ok(!isPlaceRootShape("axbana"));
-    assert.ok(!isPlaceRootShape("abraela"));
-    assert.ok(!isPlaceRootShape("abelra"));
-  });
-
-  it("never matches an ordinary three- or five-letter root", () => {
-    for (const root of ["aba", "ubezo", "ezana"]) {
-      assert.ok(isAgebenRootShape(root));
-      assert.ok(!isPlaceRootShape(root), root);
-    }
+  it("takes a clustered root or a long one ending in n + a vowel; refuses a native-looking root, a seam letter, a vowel run and l / m + r", () => {
+    const cases: [root: string, place: boolean][] = [
+      ["abrazele", true],
+      ["azabana", true],
+      ["agane", false],
+      ["abazela", false],
+      ["axbana", false],
+      ["abraela", false],
+      ["abelra", false],
+      // Ordinary three- and five-letter roots.
+      ["aba", false],
+      ["ubezo", false],
+      ["ezana", false],
+    ];
+    assert.deepEqual(
+      cases.map(([root]) => [root, isPlaceRootShape(root)]),
+      cases,
+    );
   });
 });
 

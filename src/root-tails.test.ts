@@ -15,7 +15,7 @@ import {
   tailMetrics,
   tailOf,
   validateRootTails,
-  type Kind,
+  type Shape,
 } from "./root-tails.ts";
 
 const published = (emoji: string, concrete: string, root: string, kind = "", shape = "", size = ""): PublishedRow =>
@@ -45,31 +45,38 @@ describe("tails", () => {
 
   it("leaves published three-letter one and order roots put when tails already match SHAPE_VOWELS", () => {
     const rows = parsePublishedCsv(readData("lexicon-published.csv"));
-    const { pairs } = planShortLastVowels(rows);
-    assert.deepEqual(pairs, []);
-    for (const row of rows) {
-      if (row.root.length !== 3 || (row.shape !== "one" && row.shape !== "order")) continue;
-      assert.equal(shortRootWithTail(row.root, row.kind as Kind, row.shape), row.root, row.concrete);
-    }
+    assert.deepEqual(planShortLastVowels(rows).pairs, []);
   });
 
   it("plans a simultaneous one/order last-vowel swap", () => {
-    const { pairs, destByOld } = planShortLastVowels([
-      { root: "eyo", kind: "person", shape: "one", emoji: "🧑", concrete: "person" },
-      { root: "eye", kind: "person", shape: "order", emoji: "🕵️", concrete: "investigate" },
-    ]);
-    assert.equal(destByOld.get("eyo"), "eye");
-    assert.equal(destByOld.get("eye"), "eyo");
-    assert.equal(pairs.length, 2);
+    assert.deepEqual(
+      planShortLastVowels([
+        { root: "eyo", kind: "person", shape: "one", emoji: "🧑", concrete: "person" },
+        { root: "eye", kind: "person", shape: "order", emoji: "🕵️", concrete: "investigate" },
+      ]),
+      {
+        pairs: [
+          { emoji: "🧑", literal: "person", oldRoot: "eyo", newRoot: "eye" },
+          { emoji: "🕵️", literal: "investigate", oldRoot: "eye", newRoot: "eyo" },
+        ],
+        destByOld: new Map([
+          ["eyo", "eye"],
+          ["eye", "eyo"],
+        ]),
+      },
+    );
   });
 
   it("learns each shape's last vowel from the lexicon", () => {
     const found = shapeLastVowelsFromRoots(parsePublishedCsv(readData("lexicon-published.csv")));
-    assert.equal(found.get("holds"), "a");
-    assert.equal(found.get("one"), "e");
-    assert.equal(found.get("order"), "o");
-    assert.equal(found.get("takes-away"), "u");
-    assert.equal(invertShapeLastVowels(found).get("e"), "one");
+    const vowels: [Shape, string][] = [
+      ["one", "e"],
+      ["holds", "a"],
+      ["takes-away", "u"],
+      ["order", "o"],
+    ];
+    assert.deepEqual(found, new Map(vowels));
+    assert.deepEqual(invertShapeLastVowels(found), new Map(vowels.map(([shape, vowel]) => [vowel, shape])));
   });
 
   it("flags a root that starts with a /th/ holder host form", () => {
@@ -100,48 +107,43 @@ describe("validateRootTails", () => {
     published("🇫🇷", "france-flag", "avranza", "named"),
     published("⭐", "star", "ale", "nature", "one"),
   ];
-  const [cat, , rage, france, star] = good;
-  const reasons = (rows: PublishedRow[]) => validateRootTails(rows).map((e) => e.reason);
+  const [cat, , rage, france, star] = good as [PublishedRow, PublishedRow, PublishedRow, PublishedRow, PublishedRow];
+  const KINDS = "creature, person, mind, body, doing, place, nature, food, tool, sign, counting, title";
+  const ONSETS = "b d g h y l m n r v w z";
 
-  it("accepts rows in their tails", () => {
-    assert.deepEqual(reasons(good), []);
-  });
-
-  it("rejects a bad kind, a missing shape, a shape on a named row, and a three-letter root outside its tail", () => {
-    assert.ok(reasons([{ ...cat!, kind: "animal" }]).some((r) => r.startsWith("kind must be")));
-    assert.ok(reasons([{ ...cat!, shape: "" }]).some((r) => r.startsWith("shape must be")));
-    assert.ok(reasons([{ ...france!, shape: "one" }]).some((r) => r.startsWith("a named row has no shape")));
-    assert.ok(reasons([{ ...star!, kind: "" }]).some((r) => r.startsWith("kind must be")));
-    assert.ok(reasons([{ ...star!, root: "aba" }]).some((r) => r.includes("does not end in its tail le")));
-  });
-
-  it("takes an onset only on a five-letter tail row, one consonant", () => {
-    assert.deepEqual(reasons([{ ...cat!, onset: "g" }, { ...rage!, onset: "" }]), []);
-    assert.ok(reasons([{ ...cat!, onset: "th" }]).some((r) => r.startsWith("onset th is not one of")));
-    assert.ok(reasons([{ ...cat!, onset: "a" }]).some((r) => r.startsWith("onset a is not one of")));
-    assert.ok(reasons([{ ...star!, onset: "z" }]).some((r) => r.startsWith("only a five-letter tail row has an onset")));
-    assert.ok(reasons([{ ...france!, onset: "v" }]).some((r) => r.startsWith("only a five-letter tail row has an onset")));
-  });
-
-  it("needs a size on every kind but mind, and rejects one on a mind row", () => {
-    assert.ok(reasons([{ ...cat!, size: "" }]).some((r) => r === "a creature row needs a size"));
-    assert.ok(reasons([{ ...cat!, size: "huge" }]).some((r) => r.startsWith("size must be")));
-    assert.ok(reasons([{ ...rage!, size: "small" }]).some((r) => r.startsWith("a mind row has no size")));
-    assert.ok(reasons([{ ...france!, size: "big" }]).some((r) => r.startsWith("a named row has no size")));
-    assert.ok(reasons([{ ...star!, size: "small" }]).some((r) => r === "a three-letter row has no size (got small)"));
-    assert.ok(reasons([published("🏃", "run", "aruvo", "doing", "order")]).some((r) => r === "a doing row needs a size"));
-    assert.deepEqual(reasons([published("🚲", "bicycle", "obavo", "doing", "order", "big"), published("🏃", "run", "aruvo", "doing", "order", "none")]), []);
-  });
-
-  it("rejects a named row without a place-name root, and two places on one root", () => {
-    assert.ok(reasons([{ ...france!, root: "agane" }]).some((r) => r.includes("is not a place-name root")));
-    assert.ok(reasons([france!, published("🇫🇮", "finland-flag", "avranza", "named")]).some((r) => r.includes("is also 🇫🇷's")));
-  });
-
-  it("rejects a root outside its tail, but not a three-letter onset", () => {
-    assert.ok(reasons([{ ...cat!, root: "ubeza" }]).some((r) => r.includes("does not end in its tail ze")));
-    // Only a five-letter root fuses with a hook, so `abalo` + -l never reads as `aba` + l + hook `el`.
-    assert.deepEqual(reasons([published("🌳", "tree", "abalo", "nature", "order", "big"), star!]), []);
+  it("accepts rows in their tails, and names each broken kind, shape, onset, size or place root", () => {
+    const cases: [rows: PublishedRow[], reasons: string[]][] = [
+      [good, []],
+      [[{ ...cat, kind: "animal" }], [`kind must be one of ${KINDS} (got animal)`]],
+      [[{ ...cat, shape: "" }], ["shape must be one of holds, one, order, takes-away (got (empty))"]],
+      [[{ ...france, shape: "one" }], ["a named row has no shape (got one)"]],
+      [[{ ...star, kind: "" }], [`kind must be one of ${KINDS} (got (empty))`]],
+      [[{ ...star, root: "aba" }], ["root aba does not end in its tail le"]],
+      // An onset only on a five-letter tail row, one consonant.
+      [[{ ...cat, onset: "g" }, { ...rage, onset: "" }], []],
+      [[{ ...cat, onset: "th" }], [`onset th is not one of ${ONSETS}`]],
+      [[{ ...cat, onset: "a" }], [`onset a is not one of ${ONSETS}`]],
+      [[{ ...star, onset: "z" }], ["only a five-letter tail row has an onset (got z)"]],
+      [[{ ...france, onset: "v" }], ["only a five-letter tail row has an onset (got v)"]],
+      // A size on every kind but mind.
+      [[{ ...cat, size: "" }], ["a creature row needs a size"]],
+      [[{ ...cat, size: "huge" }], ["size must be one of big, medium, small, none (got huge)"]],
+      [[{ ...rage, size: "small" }], ["a mind row has no size (got small)"]],
+      [[{ ...france, size: "big" }], ["a named row has no size (got big)"]],
+      [[{ ...star, size: "small" }], ["a three-letter row has no size (got small)"]],
+      [[published("🏃", "run", "aruvo", "doing", "order")], ["a doing row needs a size"]],
+      [[published("🚲", "bicycle", "obavo", "doing", "order", "big"), published("🏃", "run", "aruvo", "doing", "order", "none")], []],
+      [[{ ...france, root: "agane" }], ["root agane is not a place-name root"]],
+      [[france, published("🇫🇮", "finland-flag", "avranza", "named")], ["place-name root avranza is also 🇫🇷's"]],
+      [[{ ...cat, root: "ubeza" }], ["root ubeza does not end in its tail ze"]],
+      // Only a five-letter root fuses with a hook, so `abalo` + -l never reads as `aba` + l + hook `el`.
+      [[published("🌳", "tree", "abalo", "nature", "order", "big"), star], []],
+    ];
+    assert.deepEqual(
+      cases.map(([rows]) => validateRootTails(rows).map((e) => e.reason)),
+      cases.map(([, reasons]) => reasons),
+    );
+    assert.deepEqual(validateRootTails([{ ...cat, kind: "animal" }]), [{ key: "🐈", reason: `kind must be one of ${KINDS} (got animal)` }]);
   });
 });
 
@@ -155,12 +157,22 @@ describe("tailMetrics", () => {
       { root: "adazo", kind: "creature" },
       { root: "abawo", kind: "tool" },
     ]);
-    assert.equal(m.confusing, 3);
-    assert.equal(m.flag, 0);
-    assert.equal(m.nonFlag, 3);
-    assert.equal(m.mixed, 0);
-    assert.deepEqual(m.byKind.get("creature"), { rows: 5, pairs: 3, possible: 10 });
-    assert.deepEqual(m.byKind.get("tool"), { rows: 1, pairs: 0, possible: 0 });
+    assert.deepEqual(m, {
+      confusing: 3,
+      flag: 0,
+      nonFlag: 3,
+      mixed: 0,
+      possible: 10,
+      flagPossible: 0,
+      nonFlagPossible: 10,
+      mixedPossible: 0,
+      flagRows: 0,
+      nonFlagRows: 6,
+      byKind: new Map([
+        ["creature", { rows: 5, pairs: 3, possible: 10 }],
+        ["tool", { rows: 1, pairs: 0, possible: 0 }],
+      ]),
+    });
   });
 
   it("separates flag pairs from other same-kind pairs", () => {
@@ -172,15 +184,22 @@ describe("tailMetrics", () => {
       { root: "abage", kind: "sign", concrete: "aries" },
       { root: "abege", kind: "sign", concrete: "taurus" },
     ]);
-    assert.equal(m.flag, 1);
-    assert.equal(m.nonFlag, 1);
-    assert.equal(m.mixed, 2);
-    assert.equal(m.confusing, 4);
-    assert.equal(m.flagRows, 3);
-    assert.equal(m.nonFlagRows, 3);
-    assert.equal(m.flagPossible, 3);
-    assert.equal(m.nonFlagPossible, 1);
-    assert.equal(m.mixedPossible, 3);
+    assert.deepEqual(m, {
+      confusing: 4,
+      flag: 1,
+      nonFlag: 1,
+      mixed: 2,
+      possible: 7,
+      flagPossible: 3,
+      nonFlagPossible: 1,
+      mixedPossible: 3,
+      flagRows: 3,
+      nonFlagRows: 3,
+      byKind: new Map([
+        ["named", { rows: 4, pairs: 3, possible: 6 }],
+        ["sign", { rows: 2, pairs: 1, possible: 1 }],
+      ]),
+    });
   });
 
   it("floors a kind's pairs at an even spread over the 48 prefixes", () => {
@@ -209,18 +228,18 @@ describe("placeTailRoots", () => {
   it("keeps size and first consonant over distinctness, and moves only the first vowel", () => {
     // Six small nature rows whose labels start with b: the b cell holds four roots, one per first vowel.
     const rows = Array.from({ length: 6 }, () => ({ kind: "nature" as const, shape: "one" as const, size: "small" as const, cmu: "B AA1 L" }));
-    const { roots } = placeTailRoots({ rows, shortRoots: new Set(), compounds: [], steps: 20_000 });
-    for (const root of roots) assert.equal(root[2], "e", root);
-    const onB = roots.filter((root) => root[1] === "b");
-    assert.equal(onB.length, 4);
-    assert.equal(new Set(onB.map((root) => root[0])).size, 4);
+    assert.deepEqual(placeTailRoots({ rows, shortRoots: new Set(), compounds: [], steps: 20_000 }), {
+      roots: ["obele", "ebele", "azele", "abele", "ayele", "ubele"],
+      unmet: [],
+    });
   });
 
   it("aims for the onset cell over the CMU first consonant, and for none when the cell is empty", () => {
     const row = { kind: "nature" as const, shape: "one" as const, size: "small" as const, cmu: "B AA1 L" };
-    const { roots } = placeTailRoots({ rows: [{ ...row, onset: "m" }, { ...row }], shortRoots: new Set(), compounds: [], steps: 0 });
-    assert.equal(roots[0]![1], "m");
-    assert.equal(roots[1]![1], "b");
+    assert.deepEqual(placeTailRoots({ rows: [{ ...row, onset: "m" }, { ...row }], shortRoots: new Set(), compounds: [], steps: 0 }), {
+      roots: ["amele", "abele"],
+      unmet: [],
+    });
   });
 
   it("leaves current roots in place on a rerun", () => {

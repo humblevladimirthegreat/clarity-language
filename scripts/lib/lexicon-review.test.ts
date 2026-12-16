@@ -66,7 +66,7 @@ const leap = getCheck("leap");
 
 test("parseVerdict accepts 1-5 integers and rejects the rest", () => {
   assert.deepEqual(parseVerdict({ score: 4, reason: " fine " }), { score: 4, reason: "fine" });
-  assert.equal(parseVerdict({ score: 2, reason: "x", tag: "anchoring" }).tag, "anchoring");
+  assert.deepEqual(parseVerdict({ score: 2, reason: "x", tag: "anchoring" }), { score: 2, reason: "x", tag: "anchoring" });
   assert.throws(() => parseVerdict({ score: 7, reason: "x" }));
   assert.throws(() => parseVerdict({ score: 2.5, reason: "x" }));
   assert.throws(() => parseVerdict("no"));
@@ -157,10 +157,11 @@ test("runner records an error, retries it next run, and keeps going", async () =
 });
 
 test("selectSubjects honors kind, select, only and limit", () => {
-  assert.equal(selectSubjects({ check: leap, subjects }).length, 5);
-  assert.equal(selectSubjects({ check: leap, subjects, only: new Set(["aba", "B"]) }).length, 2);
-  assert.equal(selectSubjects({ check: leap, subjects, limit: 3 }).length, 3);
-  assert.equal(selectSubjects({ check: getCheck("pair-synonym"), subjects }).length, 0);
+  const keys = (options: Partial<Parameters<typeof selectSubjects>[0]>) => selectSubjects({ check: leap, subjects, ...options }).map((s) => s.key);
+  assert.deepEqual(
+    [keys({}), keys({ only: new Set(["aba", "B"]) }), keys({ limit: 3 }), keys({ check: getCheck("pair-synonym") })],
+    [["A", "B", "C", "D", "E"], ["A", "B"], ["A", "B", "C"], []],
+  );
 });
 
 test("cacheKeyFor depends on model and messages", () => {
@@ -175,14 +176,16 @@ test("scoreCalibration gates on accuracy and recall, ignoring borderline", () =>
     ...Array.from({ length: 4 }, (_, i) => ({ key: `b${i}`, label: "bad" as const, flagged: true })),
     { key: "x", label: "borderline" as const, flagged: true },
   ];
-  const ok = scoreCalibration(items);
-  assert.equal(ok.verdict, "KEEP");
-  assert.equal(ok.n, 12);
-  assert.equal(ok.recall, 1);
-
-  const weak = scoreCalibration(items.map((i) => (i.label === "bad" ? { ...i, flagged: false } : i)));
-  assert.equal(weak.verdict, "REWORK");
-  assert.deepEqual(weak.misses, ["b0", "b1", "b2", "b3"]);
+  assert.deepEqual(scoreCalibration(items), { n: 12, accuracy: 1, recall: 1, precision: 1, falsePositives: [], misses: [], verdict: "KEEP" });
+  assert.deepEqual(scoreCalibration(items.map((i) => (i.label === "bad" ? { ...i, flagged: false } : i))), {
+    n: 12,
+    accuracy: 8 / 12,
+    recall: 0,
+    precision: 0,
+    falsePositives: [],
+    misses: ["b0", "b1", "b2", "b3"],
+    verdict: "REWORK",
+  });
 
   assert.equal(scoreCalibration(items.slice(0, 3)).verdict, "TOO-FEW");
 });
@@ -192,20 +195,34 @@ test("sampleForGold is seeded, takes suspects first, and labels start empty", ()
   const suspect = (s: Subject) => s.key === "E";
   const a = sampleForGold(pool, ["leap"], 3, 1, suspect);
   assert.deepEqual(a, sampleForGold(pool, ["leap"], 3, 1, suspect));
-  assert.equal(a.length, 3);
-  assert.ok(a.some((e) => e.key === "E"));
-  assert.ok(a.every((e) => e.label === ""));
+  const entry = (key: string, root: string, concrete: string, abstract: string) => ({
+    check: "leap",
+    key,
+    label: "",
+    note: "",
+    view: { root, what: `${concrete} → ${abstract}`, mnemonic: `${concrete} shows ${abstract}` },
+  });
+  assert.deepEqual(a, [entry("E", "abu", "toolbox", "readiness"), entry("B", "abe", "handshake", "goodwill"), entry("D", "abo", "rage", "anger")]);
 });
 
 test("exactPairs finds same-abstract collisions and skips shared aliases", () => {
-  const pairs = exactPairs(data);
-  const kinds = new Map([...pairs].map(([k, s]) => [k, s.data["pairKind"]]));
-  assert.equal(kinds.get("A|B"), "same-abstract");
-  // C lists "anger" as an alias and D has it as its abstract: aliases may repeat
-  assert.equal(kinds.get("C|D"), undefined);
-  // E hosts the overlay glossed "readiness", so its own pair is skipped
-  assert.ok(![...kinds.keys()].some((k) => k.includes("overlay:abum")));
-  assert.equal(pairs.get("A|B")!.protected, false);
+  // Not C|D: C lists "anger" as an alias and D has it as its abstract, and aliases may repeat.
+  // Not E|overlay:abum: E hosts the overlay glossed "readiness", so its own pair is skipped.
+  assert.deepEqual(
+    [...exactPairs(data)],
+    [
+      [
+        "A|B",
+        {
+          kind: "pair",
+          key: "A|B",
+          label: "same-abstract",
+          protected: false,
+          data: { aText: 'concrete "smile", abstract "goodwill"', bText: 'concrete "handshake", abstract "goodwill"', pairKind: "same-abstract" },
+        },
+      ],
+    ],
+  );
 });
 
 test("overlay pair is found when a non-host row matches the gloss", () => {
@@ -214,9 +231,10 @@ test("overlay pair is found when a non-host row matches the gloss", () => {
     published: [...data.published, published("F", "abz", "gear", "readiness")],
   };
   const pairs = exactPairs(extra);
-  const overlayPair = [...pairs.values()].find((p) => p.data["pairKind"] === "overlay");
-  assert.ok(overlayPair);
-  assert.ok(overlayPair!.key.includes("F"));
+  assert.deepEqual(
+    [...pairs.values()].filter((p) => p.data["pairKind"] === "overlay").map((p) => p.key),
+    ["F|overlay:abum"],
+  );
 });
 
 test("cosine and topPairs", () => {
@@ -237,7 +255,13 @@ test("embeddingPairs uses the injected embedder", async () => {
   };
   const embed = async (texts: string[]) => texts.map((t) => vectors[t] ?? [0, 0]);
   const map = await embeddingPairs(data, embed, { maxRowPairs: 2, maxOverlayPairs: 0, minSim: 0.95 });
-  assert.ok([...map.values()].some((s) => s.data["pairKind"] === "embedding" && s.key === "C|D"));
+  assert.deepEqual(
+    [...map.values()].map((s) => [s.key, s.data["pairKind"], s.data["sim"]]),
+    [
+      ["A|B", "embedding", "1.000"],
+      ["C|D", "embedding", "0.999"],
+    ],
+  );
 });
 
 test("clusterPairs links rows whose abstracts share a group", () => {
@@ -249,7 +273,6 @@ test("clusterPairs links rows whose abstracts share a group", () => {
 });
 
 test("withBiasTags feeds bias-image only for flagged rows", () => {
-  const bias = getCheck("bias-prone");
   const image = getCheck("bias-image");
   const findings = subjects.map((subject) => ({
     subject,
@@ -257,7 +280,6 @@ test("withBiasTags feeds bias-image only for flagged rows", () => {
       ? { status: "flagged" as const, meanScore: 5, scores: [5, 5], reasons: ["r"], tag: "anger bias" }
       : { status: "ok" as const, meanScore: 1, scores: [1, 1], reasons: ["r"] },
   }));
-  assert.equal(bias.kind, "row");
   const tagged = withBiasTags(subjects, findings);
   assert.deepEqual(selectSubjects({ check: image, subjects }).map((s) => s.key), []);
   assert.deepEqual(selectSubjects({ check: image, subjects: tagged }).map((s) => s.key), ["D"]);
@@ -287,10 +309,16 @@ test("buildTriage groups by subject, sorts by checks failed, and keeps human dec
     protected: "", human_decision: "rename", notes: "see TODO",
   }];
   const rows = buildTriage(perCheck, existing);
-  assert.deepEqual(rows.map((r) => `${r.key}:${r.check}`), ["B:leap", "B:mnemonic-sound", "A:leap"]);
-  assert.equal(rows[0]!.checks_failed, "2");
-  assert.equal(rows[0]!.human_decision, "rename");
-  assert.match(serializeTriage(rows), /^key,root,checks_failed/);
+  assert.equal(
+    serializeTriage(rows),
+    [
+      "key,root,checks_failed,check,status,score,what,reason,protected,human_decision,notes",
+      "B,abe,2,leap,flagged,2/2,handshake → goodwill,weak,,rename,see TODO",
+      "B,abe,2,mnemonic-sound,flagged,1/1,handshake → goodwill,weak,,,",
+      "A,aba,1,leap,flagged,1/1,smile → goodwill,weak,,,",
+      "",
+    ].join("\n"),
+  );
 });
 
 test("adaptive run asks pass 2 only near the flag boundary", async () => {
@@ -308,10 +336,10 @@ test("adaptive run asks pass 2 only near the flag boundary", async () => {
     // pass 0 for 5 rows; pass 1 for scores 3, 2, 1 (flagged(score±1) holds), not 5 or 4
     assert.equal(summary.asked, 8);
     assert.equal(calls, 8);
-    const findings = new Map(evaluate(leap, subjects, "m", store).map((f) => [f.subject.key, f.result.status]));
-    assert.equal(findings.get("A"), "ok");
-    assert.equal(findings.get("E"), "ok");
-    assert.equal(findings.get("D"), "flagged");
+    assert.deepEqual(
+      evaluate(leap, subjects, "m", store).map((f) => [f.subject.key, f.result.status]),
+      [["A", "ok"], ["B", "ok"], ["C", "flagged"], ["D", "flagged"], ["E", "ok"]],
+    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -355,8 +383,9 @@ test("storedTag takes the one model tag across the stores, and refuses none or s
     assert.deepEqual(storedTag([new ReviewStore("leap", dir), new ReviewStore("bias-prone", dir)]), { tag: "q@none" });
     const sound = getCheck("mnemonic-sound");
     await runCheck({ check: sound, subjects: subjects.slice(0, 1), model: "p", store: new ReviewStore(sound.id, dir), ask });
-    const several = storedTag([new ReviewStore("leap", dir), new ReviewStore(sound.id, dir)]);
-    assert.ok("refusal" in several && several.refusal.includes("several models: p, q@none; pass --model"));
+    assert.deepEqual(storedTag([new ReviewStore("leap", dir), new ReviewStore(sound.id, dir)]), {
+      refusal: "no model set and stored results under several models: p, q@none; pass --model (or set LM_STUDIO_MODEL)",
+    });
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

@@ -53,7 +53,7 @@ describe("respellDerived", () => {
     const text = "Pause: `egazo` is `a` `ga` `a` `da` `a`. And `egazo` is `e` `ga` `a` `ze` `o`.";
     const { text: out, fixes } = respellDerived(text, pairs, NAMES);
     assert.equal(out, "Pause: `egazo` is `e` `ga` `a` `ze` `o`. And `egazo` is `e` `ga` `a` `ze` `o`.");
-    assert.equal(fixes.length, 1);
+    assert.deepEqual(fixes, [{ index: 7, from: "`egazo` is `a` `ga` `a` `da` `a`", to: "`egazo` is `e` `ga` `a` `ze` `o`" }]);
   });
 });
 

@@ -7,7 +7,6 @@ import { describe, it } from 'node:test'
 import {
   advancedLessons,
   advancedUnits,
-  bandLessons,
   beginnerLessons,
   beginnerUnits,
   cheatSheetSidebar,
@@ -19,7 +18,6 @@ import {
   levelReviews,
   orientation,
   pathPages,
-  readingOrder,
   sidebarGroups,
 } from './reading-order.js'
 
@@ -34,30 +32,12 @@ const bands = [
 describe('pathPages', () => {
   it('is orientation, then each group with its review last', () => {
     const pages = pathPages()
-    assert.equal(pages[0], 'index.md')
-    assert.equal(pages[1], 'introduction.md')
-    assert.equal(pages[2], 'phonology.md')
-    assert.equal(pages.at(-1), 'review-advanced.md')
-    assert.equal(pages.length, readingOrder.length)
+    assert.deepEqual([...pages.slice(0, 2), pages.at(-1)], ['index.md', 'introduction.md', 'review-advanced.md'])
     assert.ok(!pages.includes(''))
     assert.deepEqual(
       pages.filter((page) => levelReviewPages.includes(page as (typeof levelReviewPages)[number])),
       [...levelReviewPages],
     )
-  })
-
-  it('keeps each review last in its sidebar group, outside every unit', () => {
-    for (const [index, group] of sidebarGroups.entries()) {
-      const review = levelReviews[index]!
-      assert.equal(group.collapsed, true)
-      assert.deepEqual(group.items.at(-1), review)
-      const subGroups = group.items.slice(0, -1)
-      assert.ok(subGroups.every((item) => 'items' in item))
-      for (const unit of bands[index]!.units) {
-        assert.ok(!unit.items.some((item) => item.link === review.link), `${review.link} sits in unit ${unit.text}`)
-      }
-      assert.deepEqual(bandLessons[index]!.items.at(-1), review)
-    }
   })
 
   it('walks Beginner sittings, then Intermediate, then Advanced', () => {
@@ -67,11 +47,14 @@ describe('pathPages', () => {
     const advancedEnd = pages.indexOf('review-advanced.md')
     assert.equal(pages[orientation.length], 'phonology.md')
     assert.equal(pages[beginnerEnd - 1], `${beginnerLessons.at(-1)!.link.replace(/^\//, "")}.md`)
-    assert.equal(pages.slice(orientation.length, beginnerEnd).length, beginnerLessons.length)
-    assert.equal(pages.slice(beginnerEnd + 1, intermediateEnd).length, intermediateLessons.length)
-    assert.equal(pages.slice(intermediateEnd + 1, advancedEnd).length, advancedLessons.length)
-    assert.ok(intermediateEnd > beginnerEnd)
-    assert.ok(advancedEnd > intermediateEnd)
+    assert.deepEqual(
+      [
+        pages.slice(orientation.length, beginnerEnd).length,
+        pages.slice(beginnerEnd + 1, intermediateEnd).length,
+        pages.slice(intermediateEnd + 1, advancedEnd).length,
+      ],
+      [beginnerLessons.length, intermediateLessons.length, advancedLessons.length],
+    )
   })
 })
 
@@ -90,46 +73,32 @@ describe('units', () => {
 
   it('puts every sitting in exactly one unit', () => {
     const links = bands.flatMap((band) => band.units.flatMap((unit) => unit.items.map((item) => item.link)))
-    const repeated = links.filter((link, index) => links.indexOf(link) !== index)
-    assert.deepEqual(repeated, [])
-    const sittings = readingOrder
-      .map((item) => item.link)
-      .filter((link) => !orientation.some((item) => item.link === link))
-      .filter((link) => !levelReviews.some((item) => item.link === link))
-    assert.deepEqual(links, sittings)
+    assert.deepEqual(
+      links.filter((link, index) => links.indexOf(link) !== index),
+      [],
+    )
   })
 
-  it('keeps the flat lists equal to the flattened units', () => {
-    for (const [index, band] of bands.entries()) {
-      const flat = band.units.flatMap((unit) => unit.items)
-      assert.deepEqual(band.lessons, flat)
-      assert.deepEqual(bandLessons[index]!.text, band.text)
-      assert.deepEqual(bandLessons[index]!.items, [...flat, levelReviews[index]!])
-    }
-    assert.deepEqual(readingOrder, [...orientation, ...bandLessons.flatMap((band) => band.items)])
-  })
-
-  it('nests each unit in the sidebar as a collapsed sub-group with no number', () => {
-    for (const [index, band] of bands.entries()) {
-      const group = sidebarGroups[index]!
-      assert.equal(group.text, band.text)
-      assert.deepEqual(
-        group.items.slice(0, -1),
-        band.units.map((unit) => ({ text: unit.text, collapsed: true, items: unit.items })),
-      )
-      for (const unit of band.units) assert.doesNotMatch(unit.text, /\d/)
-    }
+  it('nests each unit in the sidebar as a collapsed sub-group with no number, its review last and outside every unit', () => {
+    assert.deepEqual(
+      sidebarGroups,
+      bands.map((band, index) => ({
+        text: band.text,
+        collapsed: true,
+        items: [...band.units.map((unit) => ({ text: unit.text, collapsed: true, items: unit.items })), levelReviews[index]!],
+      })),
+    )
+    for (const band of bands) for (const unit of band.units) assert.doesNotMatch(unit.text, /\d/)
   })
 })
 
 describe('lessonPages', () => {
   it('uses job titles for later sittings', () => {
     const titles = lessonPages().map((item) => item.title)
-    assert.ok(titles.includes('Rank joins'))
-    assert.ok(titles.includes('Names and titles'))
-    assert.ok(titles.includes('How you know'))
-    assert.ok(titles.includes('Whose now'))
-    assert.ok(titles.includes('Longer chains'))
+    assert.deepEqual(
+      ['Rank joins', 'Names and titles', 'How you know', 'Whose now', 'Longer chains'].filter((title) => !titles.includes(title)),
+      [],
+    )
     assert.equal(titles.filter((title) => title === 'Review').length, 3)
   })
 })

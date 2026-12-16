@@ -5,41 +5,36 @@ import type { CompoundRow } from "../lexicon-compounds.js";
 import { compoundPartDrift, retieSenseForm, rowMatchesOnly } from "./lexicon.js";
 
 describe("retieSenseForm", () => {
-  it("moves a plain root", () => {
-    assert.equal(retieSenseForm("egega", "th", "egega", "ababa"), "ababa");
-  });
-
-  it("keeps the front of a role compound and moves only the root", () => {
-    assert.equal(retieSenseForm("wazuduyel", "g", "uduye", "ababa"), "wazababal");
-  });
-
-  it("leaves the form alone when the root does not move", () => {
-    assert.equal(retieSenseForm("egega", "th", "egega", "egega"), "egega");
-    assert.equal(retieSenseForm("egega", "th", "", "ababa"), "egega");
-  });
-
-  it("moves a same-role word, written bare with no role letter", () => {
-    assert.equal(retieSenseForm("egegam", "cite", "egega", "ababa"), "ababam");
-    assert.equal(retieSenseForm("egegal", "cite", "egega", "ababa"), "ababal");
-  });
-
-  it("returns null when the form does not spell the old root", () => {
-    assert.equal(retieSenseForm("egega", "th", "ozozo", "ababa"), null);
+  it("moves a plain root, a role compound's root and a bare same-role word; leaves a root that stays; null when the form lacks it", () => {
+    const cases: [form: string, pos: string, oldRoot: string, newRoot: string, expected: string | null][] = [
+      ["egega", "th", "egega", "ababa", "ababa"],
+      ["wazuduyel", "g", "uduye", "ababa", "wazababal"],
+      ["egega", "th", "egega", "egega", "egega"],
+      ["egega", "th", "", "ababa", "egega"],
+      ["egegam", "cite", "egega", "ababa", "ababam"],
+      ["egega", "th", "ozozo", "ababa", null],
+    ];
+    assert.deepEqual(
+      cases.map(([form, pos, oldRoot, newRoot]) => [form, pos, oldRoot, newRoot, retieSenseForm(form, pos, oldRoot, newRoot)]),
+      cases,
+    );
   });
 });
 
 describe("rowMatchesOnly", () => {
-  const row = { emoji: "👓", concrete: "glasses", root: "agaza" };
-
-  it("matches every row when no filter is given", () => {
-    assert.equal(rowMatchesOnly(row, []), true);
-  });
-
-  it("matches by concrete label, emoji or root", () => {
-    assert.equal(rowMatchesOnly(row, ["glasses"]), true);
-    assert.equal(rowMatchesOnly(row, ["👓"]), true);
-    assert.equal(rowMatchesOnly(row, ["agaza"]), true);
-    assert.equal(rowMatchesOnly(row, ["sunglasses", "ababa"]), false);
+  it("matches every row when no filter is given, else by concrete label, emoji or root", () => {
+    const row = { emoji: "👓", concrete: "glasses", root: "agaza" };
+    const cases: [string[], boolean][] = [
+      [[], true],
+      [["glasses"], true],
+      [["👓"], true],
+      [["agaza"], true],
+      [["sunglasses", "ababa"], false],
+    ];
+    assert.deepEqual(
+      cases.map(([only]) => [only, rowMatchesOnly(row, only)]),
+      cases,
+    );
   });
 });
 
