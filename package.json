@@ -86,6 +86,7 @@
     "machine-load": "tsx scripts/machine-load.ts",
     "backlog": "tsx scripts/backlog.ts",
     "run-queue": "tsx scripts/run-queue.ts",
+    "launch-driver": "tsx scripts/launch-driver.ts",
     "run-story": "tsx scripts/run-story.ts",
     "runner-ui": "tsx scripts/runner-ui.ts",
     "page-lines": "tsx scripts/page-lines.ts",

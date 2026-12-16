@@ -122,6 +122,15 @@ export const runLineSchema = z.looseObject({
   effort: z.string().optional(),
   /** Set on the line of a session launched to fix a handoff that failed the handoff check. */
   handoff_fix: z.boolean().optional(),
+  // A launch's transport
+  /**
+   * How the agent was launched (`TRANSPORTS` of run-queue-settings.ts): `session` on a launch through the driver
+   * session, whose line's `session` is then the subagent's agent id; missing on a `claude -p` line, which reads as
+   * `process` (`lineTransport`).
+   */
+  transport: z.enum(["process", "session"]).optional(),
+  /** On a `session` line: the driver session whose subagents folder holds the agent's transcript, when `done` found it. */
+  driver_session: z.string().optional(),
 });
 
 /** One line of `full-runs.jsonl`, as `runLineSchema` reads it; a key it does not name is kept as unknown. */
@@ -145,6 +154,9 @@ export function lineRole(line: Pick<RunLine, "role" | "phase">): string {
   if (typeof line.role === "string" && line.role) return line.role;
   return line.phase !== undefined && line.phase !== null && line.phase !== "" ? "phase" : "unknown";
 }
+
+/** How the line's agent was launched: its `transport`, else `process`, as every line before the session transport was. */
+export const lineTransport = (line: Pick<RunLine, "transport">): "process" | "session" => line.transport ?? "process";
 
 /** A phase session's role: an old run's conductor reads as one too, so old and new runs group alike. */
 export const PHASE_OWNER = "phase-owner";

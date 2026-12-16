@@ -547,6 +547,15 @@
     ],
     "tracked": true
   },
+  "scripts/launch-driver.test.ts": {
+    "hash": "a85b004f6a57",
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/agent-bundle.test.ts": {
     "hash": "5b73dd22f6d9",
     "reads": [
@@ -1123,6 +1132,14 @@
   "scripts/lib/jsonl.test.ts": {
     "hash": "9d6a6b43b3e2",
     "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/launch-requests.test.ts": {
+    "hash": "ddce4c64eb9d",
+    "reads": [
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true
