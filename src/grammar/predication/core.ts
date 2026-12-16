@@ -113,10 +113,24 @@ export const grammar = {
         },
         { anchor: "predication.md#identity", quote: "The second label goes on `bl-` whatever it is: a common noun or a pronoun works as well as a name." },
         { anchor: "predication.md#identity", quote: "With *no* `bl-` word after it, `gorel` points back to the one already mentioned: *the same one again*." },
+        // The collective `-x` (`word.plural.g`) on `gorel`: the subject's group, as one unit, is the one the `bl-` word names.
+        { anchor: "collectives.md#adjectives-g", quote: "`-x` on `gorel` ([identity](/predication#identity)) works the same way: the group as one unit is the one that the `bl-` word names." },
       ],
-      accept: ["zalazun gorel blazozon.", "zagayul gorel blazozon.", "zagayul gorel blebayol.", "zagayul gorel bluwen.", "zalazun danal gorel varuyol.", "glorel blazozon zagayul gorel blebayol."],
+      accept: [
+        "zalazun gorel blazozon.",
+        "zagayul gorel blazozon.",
+        "zagayul gorel blebayol.",
+        "zagayul gorel bluwen.",
+        "zalazun danal gorel varuyol.",
+        "glorel blazozon zagayul gorel blebayol.",
+        "zalazun zazozon zal gorelx blagayulx.",
+        "zalazun gorelx blazozon.",
+      ],
       reject: [],
-      differ: [["zazozon gebayol.", "zazozon gorel blebayol."]],
+      differ: [
+        ["zazozon gebayol.", "zazozon gorel blebayol."],
+        ["zalazun zazozon zal gorel blagayulx.", "zalazun zazozon zal gorelx blagayulx."],
+      ],
     },
     // The `/ɡ/` host's hosted `/b/` reads `slot:hosted`, the key of a hosted word. The row is homed where its key is
     // anchored, on the section that teaches a hosted `bl-` word after any host (clause.md#extra-nouns); IDENTITY's
@@ -185,20 +199,8 @@ export const grammar = {
         ["zalazun gorel blazozon.", "zalazun gorer blazozon."],
       ],
     },
-    {
-      // The collective `-x` on IDENTITY (`word.plural.g` on `gorel`): the subject's group, as one unit, is the one the
-      // `bl-` word names. Plain `gorel` after a list says it of each member.
-      id: "reserved.identityPlural",
-      idKey: "overlay:identity:g",
-      shape: "word",
-      summary: "collective -x on gorel: the group as one unit is the one the label names",
-      slots: [{ letters: ["g"], set: "overlay.identity", plural: true }],
-      status: "allowed",
-      cite: [{ anchor: "collectives.md#adjectives-g", quote: "`-x` on `gorel` ([identity](/predication#identity)) works the same way: the group as one unit is the one that the `bl-` word names." }],
-      accept: ["zalazun zazozon zal gorelx blagayulx.", "zalazun gorelx blazozon.", "zalazunx gorelx blazozon."],
-      reject: [],
-      differ: [["zalazun zazozon zal gorel blagayulx.", "zalazun zazozon zal gorelx blagayulx."]],
-    },
+    // The collective `-x` on `gorel` (once `reserved.identityPlural`) is `allowed`: its witnesses and its cite are on
+    // `overlay.orel.g` above.
     // A `/z/` or `/d/` word as the second label is rejected by the rows that raise it: `joinlessRun` (joins/lists.ts)
     // for a second `/z/`, `shortReplyNoSentence` (fill-ask.ts) for a `/d/`, each with its witness and a cite on
     // predication.md#identity.

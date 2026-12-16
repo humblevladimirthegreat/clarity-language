@@ -177,6 +177,7 @@ collectives.md 2fc6dec8d6 zawan vehohel.
 collectives.md 3f95b08aeb zazozon zalazun zal vowurol.
 collectives.md 40b431fca7 zazozon zalazun zal vayebel hewum.
 collectives.md 456b99d0ac zazozonx ul zawan vowurol.
+collectives.md 4a9f2ebedb zalazun zazozon zal gorelx blagayulx.
 collectives.md 4fafbc1e41 yazozon.
 collectives.md 5d2072ad63 zazozon vozuyelx. zalazun vozuyerx.
 collectives.md 5e6e350e71 zazozon gugowul hual.
@@ -2097,6 +2098,7 @@ stand-in-vowels.md 4f855afc7d zazozon vowurol. zarth gunugem.
 stand-in-vowels.md 5174c42867 zazozon vezuyol balazun dorm vehohel.
 stand-in-vowels.md 56440c6227 zazozon vowurol. zalazun vowurol hewem blarth.
 stand-in-vowels.md 642c7f9fbf zodozel veruvol. zazozon dodozer vayebel.
+stand-in-vowels.md 7b4adf4b89 zazozon vowurol thahum blarl dalazun vayebel.
 stand-in-vowels.md 7cf8b30dce zalazun vezuyol. thagom zazozon vowurol thahum blarth.
 stand-in-vowels.md 88cc5d0b77 zazozon vayebel derl zalazun vowurol xel zahelan veruvol.
 stand-in-vowels.md 9abb36f5e6 zazozon vayebel derl zalazun vowurol. zahelan vayebel derth.

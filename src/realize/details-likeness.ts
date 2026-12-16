@@ -29,7 +29,8 @@ export function relationWord(detail: MeaningDetail, pos: string, writers: Relati
     if (d.key !== "slot:w" || d.details?.length) throw noRule(`${d.key} on ${detail.key}`);
     return writers.degree(d);
   });
-  const word = unit([...degrees, `${pos}-${gloss}`]);
+  // A collective `-x` on the relation word (`gorelx`, collectives.md#adjectives-g) is written back after its gloss.
+  const word = unit([...degrees, `${pos}-${gloss}${detail.values["plural"] ? "-x" : ""}`]);
   return detail.hosted ? unit([word, writers.landmark(detail.hosted)]) : word;
 }
 
