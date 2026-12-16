@@ -5,7 +5,7 @@
  * baseline; the spec below says which flag does what (scripts/lib/verify.ts, verify-reuse.ts, verify-snapshot.ts,
  * changed-scope.ts).
  */
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { appendFileSync, closeSync, existsSync, globSync, mkdirSync, openSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -372,7 +372,8 @@ async function runChanged(since?: string, run: GitRun = gitRaw): Promise<Run & {
   const wave = waveActive(REPO_ROOT);
   const hubs: string[] = [];
   const scope = changedScope(paths, (rel) => existsSync(join(REPO_ROOT, rel)), hasCheckpoint, wave ? undefined : docTestsFor(unrecorded), importerTestsOf(wave, hubs), folderTestsOf());
-  // The test step, always last, waits for the free-memory floor a heavy run needs, but takes no slot (heavy-lock.mjs).
+  // The test step, always last, waits for the free-memory floor a heavy run needs and takes no heavy slot; its `npm test`
+  // then takes one of the machine's test slots, and says so on stderr while it waits for one (heavy-lock.mjs).
   const jobs = scopedJobs(scope);
   const tests = jobs.at(-1)?.label === "test" ? jobs.slice(-1) : [];
   const lints = jobs.slice(0, jobs.length - tests.length);
@@ -383,7 +384,7 @@ async function runChanged(since?: string, run: GitRun = gitRaw): Promise<Run & {
     writeFileSync(LAST_LOG, `$ verify --changed: ${pages}; gave up waiting for memory before the tests (HEAVY_MEMORY_WAIT_MS)\n${text}`);
     process.exit(LOW_MEMORY);
   }
-  if (tests.length) text += runJobs(tests);
+  for (const job of tests) text += await runTestJob(job);
   writeFileSync(LAST_LOG, `$ verify --changed: ${pages}; ${scope.tests.join(" ") || "no test files"}\n${text}`);
   const results = splitJobs(text);
   // A scoped job checked only part of the tree, so its baseline keys stay not checked.
@@ -401,6 +402,29 @@ function runJobs(jobs: readonly ScopedJob[], cwd = REPO_ROOT): string {
     log.push(result.out, `${result.code === 0 ? "✓" : "✗"} ${job.label} (${((Date.now() - start) / 1000).toFixed(1)}s)`);
   }
   return `${log.join("\n")}\n`;
+}
+
+/**
+ * Runs the scoped test job as runJobs does, with its stderr also printed as it is written: the run waits for a test slot
+ * before its first shard and says so there (`waiting for a test slot`), and a check that waits in silence looks hung.
+ */
+function runTestJob(job: ScopedJob): Promise<string> {
+  const start = Date.now();
+  return new Promise((resolve, reject) => {
+    const child = spawn(job.cmd, job.args, {
+      cwd: REPO_ROOT,
+      env: { ...process.env, FORCE_COLOR: "0", [VERIFY_JOB_ENV]: "1", BUILD_VERBOSE: "", ...job.env },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let out = "";
+    child.stdout.setEncoding("utf8").on("data", (chunk: string) => (out += chunk));
+    child.stderr.setEncoding("utf8").on("data", (chunk: string) => {
+      out += chunk;
+      process.stderr.write(chunk);
+    });
+    child.on("error", reject);
+    child.on("close", (code) => resolve(`${stripAnsi(out)}\n${code === 0 ? "✓" : "✗"} ${job.label} (${((Date.now() - start) / 1000).toFixed(1)}s)\n`));
+  });
 }
 
 /** HEAD, and the tracked paths changed in the tree now. */
