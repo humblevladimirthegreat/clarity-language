@@ -9,6 +9,7 @@ import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
 import { detailsAt, unit, type DetailContext, type PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
+import { isSameRole, rangeDetail } from "./details-range.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -44,9 +45,11 @@ function isOwnHinge(frame: NonNullable<MeaningDetail["frames"]>[number], detail:
 
 /**
  * The `likeness` detail realizer (details.ts): `h-like` and its landmark, where its row (`overlay.ewel.h`) places it,
- * before the verb (relations.md#likeness).
+ * before the verb (relations.md#likeness). The same-role word `ewem` is written between its two phrases, as an
+ * in-clause hook is (same-role-words.md#same-role-like).
  */
 export function likenessDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
+  if (isSameRole(detail)) return rangeDetail(detail, out, context);
   if (detail.key !== "overlay:likeness:h") return false;
   detailsAt(out, "overlay.ewel.h").push(relationWord(detail, "h", context));
   return true;

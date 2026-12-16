@@ -342,6 +342,20 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     }
   });
 
+  it("same-role-words.md#same-role-words: a same-role word reads by its own row, and its B is a second member of A's role", () => {
+    const details = (text: string): string[] =>
+      readText(text, tables)[0]!.claim.details.map((d) => `${d.kind} ${d.key} ${d.values["role"]} ${d.values["part"]} ${d.hosted?.kind === "thing" ? d.hosted.root : d.hosted?.kind}`);
+    assert.deepEqual(details("zazozon abam zahelan vowurol."), ["time lexReading:sameRole member z ahela"]);
+    assert.deepEqual(details("zazozon ewem zalazun vowurol."), ["likeness overlay:likeness:cite member z alazu"]);
+    // Two verbs, an object past the verb, and the fronted pair, whose B is the blank.
+    assert.deepEqual(details("zazozon vowurol erom vazuvol."), ["time lexReading:sameRole member v azuvo"]);
+    assert.deepEqual(details("zazozon vowurol dadamul alam dohahal."), ["time lexReading:sameRole member d ohaha"]);
+    assert.deepEqual(details("yel abam zar zazozon vowurol."), ["time lexReading:sameRole member z blank"]);
+    assert.equal(readText("zazozon abam zahelan vowurol.", tables)[0]!.claim.details[0]!.anchor, "same-role-words.md#before-and-after");
+    // A hook in the same place changes who fills the role, and keeps the hook's row (in-clause-hooks.md#in-clause).
+    assert.deepEqual(details("zuvayal am zazozon vowurol."), ["hook hookJob:clause undefined z azozo"]);
+  });
+
   it("list-structure.md#a-word-for-the-whole-list: a hook right after the join word is SHARED, each item's", () => {
     const reading = readText("zodozel zogozel zal om blahelan vowurol.", tables)[0]!;
     const z = reading.claim.roles.z;

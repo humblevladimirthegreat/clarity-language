@@ -17,10 +17,10 @@ Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
-- #same-role-words: 1 grammar row cite (src/grammar/)
+- #same-role-words: 2 grammar row cites (src/grammar/)
 - #before-and-after: 4 construction homes, 3 rejections, 4 overlay rows, 1 interpreter class, 14 grammar row cites (src/grammar/)
 - #same-role-while: 2 overlay rows, 8 grammar row cites (src/grammar/)
-- #same-role-like: 2 overlay rows, 1 interpreter class, 5 grammar row cites (src/grammar/)
+- #same-role-like: 2 overlay rows, 1 interpreter class, 6 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #intermediate-ageben-to-english: 1 grammar row cite (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
@@ -68,7 +68,7 @@ The two also find A differently. A hook's A is the phrase right before it, and i
 ### Before and after (`abam` / `alam`) {#before-and-after}
 <!-- Agent summary: `abam` = A comes before B, in time or in a moving line (*before*, *ahead of*); `alam` = A comes after B (*after*, *behind*). B fills the same role (`zazozon abam zahelan vowurol.` = Azozon walks ahead of Ahelan, and Ahelan walks too; `zazozon alam zahelan vowurol.` = behind Ahelan). `-m`: B may not be the only one; `-l`: B is the only one A is ahead of or behind (`zazozon abal zahelan vowurol.`, `zazozon alal zahelan vowurol.`). Between two verbs = two acts of the same doer in order, A = the nearest verb before the word (`zazozon vowurol abam vazuvol.` = walks before swimming; `zazozon vowurol alam vazuvol.` = walks after swimming). Ask for B → the word and the fill-ask blank first; A = the nearest phrase with the blank's role letter after the pair (`yel abam zar zazozon vowurol.` = who does Azozon walk ahead of?). Blank as A → nothing moves (`yel zar abam zazozon vowurol.`). Route join `zazozon zahelan zaol` lists every member in order; ordered range `zazozon aol zahelan` takes in everyone between; `zazozon abam zahelan` relates just the two, B as background. Landmark that stays put → `gazuhothel blohahal` *behind the house*; `alam` = behind someone who is moving too. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #before-and-after | rows 3f7620874430 | prose 358d3427537d | first stamp by agent 2026-12-12
+stamp: #before-and-after | rows 3f7620874430 | prose 358d3427537d | confirmed by agent 2026-12-16, prose unchanged
 rows: 1 (src/grammar/hooks/discourse.ts)
 row sameRoleSides | partner | allowed | rejects sameRoleSides
   slot: job discourse
@@ -79,7 +79,7 @@ row sameRoleSides | partner | allowed | rejects sameRoleSides
   reject: abam zahelan zazozon vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #before-and-after | rows bfac6cb02f10 | prose 358d3427537d | first stamp by agent 2026-12-12
+stamp: #before-and-after | rows 5ad6b0578e81 | prose 358d3427537d | confirmed by agent 2026-12-16, prose unchanged
 rows: 13 (src/grammar/relations/same-role.ts)
 form habam / gabam / citeabam = before | set overlay.clauseHinge
 form citeabal = before | set overlay.clauseHinge
@@ -100,7 +100,7 @@ row sentence.sameRolePair.Blank | placement | allowed
   accept: yel abam zar zazozon vowurol.
 row token.sameRole | word | allowed
   reads: detail:time | key lexReading:sameRole
-  also cites: same-role-words.md#same-role-words
+  also cites: same-role-words.md#same-role-words, same-role-words.md#same-role-words
   accept: zazozon abam zahelan vowurol.
 row overlay.abam.cite | word | allowed
   slot: root abam {overlay.clauseHinge}
@@ -260,6 +260,7 @@ form citeewel = like | set overlay.likeness
 row overlay.ewem.cite | word | allowed
   slot: root ewem {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:cite
+  also cites: same-role-words.md#same-role-like
   accept: zazozon ewem zahelan vowurol.
 row overlay.ewel.cite | word | allowed
   slot: root ewel {overlay.likeness}

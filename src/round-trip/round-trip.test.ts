@@ -85,6 +85,9 @@ describe("round trip", () => {
       ["zalazun wemem al zazozon vowurol.", ["zalazun wemem al zazozon vowurol."]],
       ["zazozon veruvol el vowurol.", ["zazozon veruvol el vowurol."]],
       ["zazozon abal zahelan vowurol.", ["zazozon abal zahelan vowurol."]],
+      // A same-role word under its own key, between two verbs and as *like* (same-role-words.md#same-role-words).
+      ["zazozon vowurol erom vazuvol.", ["zazozon vowurol erom vazuvol."]],
+      ["zazozon ewem zalazun vowurol.", ["zazozon ewem zalazun vowurol."]],
       ["zazozon vavobol al blohahal.", ["zazozon vavobol al blohahal."]],
       ["zalazun ual blohahal veruvol al bledavol.", ["zalazun ual blohahal veruvol al bledavol."]],
       ["zazozon vehohel el blohahal. zalazun vehohel er.", ["zazozon vehohel el blohahal.", "zalazun vehohel er."]],
