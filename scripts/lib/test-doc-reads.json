@@ -1056,7 +1056,7 @@
     "tracked": true
   },
   "scripts/lib/deps.test.ts": {
-    "hash": "20bab8cb1ce0",
+    "hash": "c7a17f63c2e5",
     "reads": [
       "tsconfig.json"
     ],

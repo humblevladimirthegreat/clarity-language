@@ -5,7 +5,7 @@
  * CLI: scripts/deps.ts (`npm run deps`).
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import ts from "typescript";
 
 import { gitRaw, type GitRun } from "./git-run.ts";
@@ -728,9 +728,27 @@ function resolveImport(spec: string, file: string, options: ts.CompilerOptions):
   return /\.[cm]?js$/.test(spec) && existsSync(literal) ? literal : resolved;
 }
 
-/** Each file that imports `target`, with the names it imports. */
+/**
+ * A pattern every file that imports `target` by a relative specifier matches: a relative specifier that resolves
+ * to the target names its stem (with or without an extension), or its folder for an index file, after a `/` and
+ * before the closing quote; an index file is also `"."` or `".."`. A specifier written with escapes is the one
+ * miss, and the repo has none.
+ */
+function importerPattern(target: string): RegExp {
+  const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const stem = basename(target).replace(/\.[^.]*$/, "");
+  const alts = [`/${escape(stem)}(?:\\.\\w+)?`];
+  if (stem === "index") alts.push(`/${escape(basename(dirname(target)))}/?`, `["']\\.\\.?/?`);
+  return new RegExp(`(?:${alts.join("|")})["']`);
+}
+
+/**
+ * Each file that imports `target`, with the names it imports. Only a file whose text matches `importerPattern`
+ * is parsed, which skips the parse of nearly every file.
+ */
 export function importersOf(target: string, files: string[], options: ts.CompilerOptions): ImportUse[] {
   const want = resolve(target);
+  const pattern = importerPattern(want);
   const out: ImportUse[] = [];
   for (const file of files) {
     if (resolve(file) === want) continue;
@@ -742,6 +760,7 @@ export function importersOf(target: string, files: string[], options: ts.Compile
       throw e;
     }
     if (!text.includes("import") && !text.includes("export")) continue;
+    if (!pattern.test(text)) continue;
     const names = new Set<string>();
     let typeOnly = true;
     let hit = false;

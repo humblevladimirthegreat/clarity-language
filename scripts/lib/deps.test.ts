@@ -265,6 +265,40 @@ describe("importersOf", () => {
     }
   });
 
+  it("finds every specifier form of a file, an index file and a .mjs file, and no file that names the stem only in a comment or a longer name", () => {
+    const root = mkdtempSync(join(tmpdir(), "deps-importers-"));
+    try {
+      mkdirSync(join(root, "dir", "sub"), { recursive: true });
+      const files: Record<string, string> = {
+        "a.ts": "export const a = 1;\n",
+        "ab.ts": "export const ab = 1;\n",
+        "m.mjs": "export const m = 1;\n",
+        "dir/index.ts": "export const i = 1;\n",
+        "js.ts": 'import { a } from "./a.js";\nexport const x = a;\n',
+        "ts.ts": 'import { a } from "./a.ts";\nexport const x = a;\n',
+        "bare.ts": 'import type { a } from "./a";\nexport const x: typeof a = 1;\n',
+        "longer.ts": 'import { ab } from "./ab.ts";\nexport const x = ab;\n',
+        "comment.ts": '// see "./a.ts"\nimport { ab } from "./ab.ts";\nexport const x = ab;\n',
+        "mjs.ts": 'import { m } from "./m.mjs";\nexport const x = m;\n',
+        "folder.ts": 'import { i } from "./dir";\nexport const x = i;\n',
+        "index-js.ts": 'import { i } from "./dir/index.js";\nexport const x = i;\n',
+        "dir/dot.ts": 'import { i } from ".";\nexport const x = i;\n',
+        "dir/sub/dotdot.ts": 'import { i } from "..";\nexport const x = i;\n',
+      };
+      for (const [name, text] of Object.entries(files)) writeFileSync(join(root, name), text);
+      const options: ts.CompilerOptions = { module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, allowImportingTsExtensions: true };
+      const all = Object.keys(files).map((name) => join(root, name));
+      const importerFiles = (target: string) => importersOf(join(root, target), all, options).map((u) => u.file.slice(root.length + 1));
+      assert.deepEqual(importerFiles("a.ts"), ["bare.ts", "js.ts", "ts.ts"]);
+      assert.deepEqual(importersOf(join(root, "a.ts"), [join(root, "bare.ts")], options), [{ file: join(root, "bare.ts"), names: ["a"], typeOnly: true }]);
+      assert.deepEqual(importerFiles("dir/index.ts"), ["dir/dot.ts", "dir/sub/dotdot.ts", "folder.ts", "index-js.ts"]);
+      assert.deepEqual(importerFiles("m.mjs"), ["mjs.ts"]);
+      assert.deepEqual(importerFiles("ab.ts"), ["comment.ts", "longer.ts"]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it("does not list the site build's timestamp temp files", () => {
     const root = mkdtempSync(join(tmpdir(), "deps-sources-"));
     try {
