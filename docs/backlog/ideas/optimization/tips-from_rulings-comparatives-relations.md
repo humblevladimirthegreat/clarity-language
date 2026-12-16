@@ -18,7 +18,7 @@ The run: about 4.4M weighted tokens, $23.63, phases of 14, 19, 16 and 4 minutes,
    - P1 calls 60 and 62 (2.8 and 1.5 minutes; call 62 followed a `page-readers --write`), then the full `verify` at call 64 (1.4 minutes).
    - P2 call 76 (2.1 minutes), then the full `verify` at call 79.
    - P3 call 66 (2.1 minutes), then the full `verify` at call 74 (57 s).
-   - Why: `conducting.md#checks` has the owner check each cluster with `verify -- --changed` before its commit, and also run the phase's one full `verify` at the end. `--changed` runs the lint jobs one at a time, so it took longer than the full build, which runs them in parallel (57 to 89 s in `heavy-runs.jsonl`). When nothing comes between the last cluster's commit and the full `verify`, the full run checks everything the scoped one checked.
+   - Why: `conducting.md#quiet-verification` has the owner check each cluster with `verify -- --changed` before its commit, and also run the phase's one full `verify` at the end. `--changed` runs the lint jobs one at a time, so it took longer than the full build, which runs them in parallel (57 to 89 s in `heavy-runs.jsonl`). When nothing comes between the last cluster's commit and the full `verify`, the full run checks everything the scoped one checked.
 
 ## Sketch
 
