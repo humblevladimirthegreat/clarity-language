@@ -150,7 +150,7 @@ export const cli = defineCli({
       type: "string",
       value: "REASON",
       check: (value) => value.trim() !== "" || "the user's reason",
-      help: "with --session or --session --again: claim past every block but a refill or global one, recording `forced` with the user's reason (required)",
+      help: "with --session or --session --again: claim past every block, a refill or global story's included, recording `forced` with the user's reason (required)",
     },
     footprint: {
       type: "string",

@@ -174,7 +174,7 @@ const CLEARS: Record<BlockKind, string> = {
   live: "wait, or build another story",
   idle: '--force "<reason>" if it is idle',
   held: '--force "<reason>", or cancel the launch',
-  alone: "wait: a forced claim refuses here too",
+  alone: '--force "<reason>" if it may run beside it',
 };
 
 /** One story that blocks a claim: its id, its kind, and the refusal's text for it (the reason and the story's state). */
@@ -270,7 +270,7 @@ async function worktreeFor(root: Checkout, story: Story, deps: SessionBuildDeps)
 /**
  * `<id> --session [--force "<reason>"]`, and `--again` on a story with no claim (§2): the launch checks
  * (`launchBlock` with `session`), the doctor's stops about the story, the slot checks (refused with `refusalLines`, exit 2,
- * unless `force` passes every block but a refill or global one), the run worktree, a refill's take-up, the reading,
+ * unless `force` passes them all, a refill or global story's included), the run worktree, a refill's take-up, the reading,
  * and `session-claimed`. Prints the worktree's path and returns the exit code.
  */
 async function claim(root: Checkout, args: SessionBuildArgs, session: string, deps: SessionBuildDeps): Promise<number> {
@@ -284,7 +284,7 @@ async function claim(root: Checkout, args: SessionBuildArgs, session: string, de
   let forced: Forced | undefined;
   if (block !== null) {
     const blocks = claimBlocks(root, backlog, story, block.hold.by, deps);
-    if (args.force === null || blocks.some((b) => b.kind === "alone")) {
+    if (args.force === null) {
       for (const line of refusalLines(id, blocks)) deps.log(line);
       return 2;
     }

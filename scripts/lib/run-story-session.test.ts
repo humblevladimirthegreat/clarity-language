@@ -11,7 +11,7 @@ import { SEED_AT, seedCloud, seedSessionBuild } from "./backlog-store-seed.ts";
 import type { MainCheckout } from "./checkouts.ts";
 import { replayAsync } from "./git-replay.ts";
 import { args, fakes, inEpic, lone, noGit, put, putEpic, SCENES, type StorySpec } from "./git-scenes/run-story-session.ts";
-import { STORIES_DIR, storyId } from "./plan-paths.ts";
+import { storyId } from "./plan-paths.ts";
 import { makeWorktree, worktreePath } from "./run-queue-procs.ts";
 import { claimOf } from "./run-story-claim.ts";
 import { sessionBuild, sessionId } from "./run-story-session.ts";
@@ -95,23 +95,31 @@ describe("run-story --session", () => {
     assert.match(rows[0]!, /^same epic as a: in the cloud, fired .* ago \| \(wait, or build another story\)$/);
     assert.equal(rows[1], 'same epic as b: stopped 2 days ago (tests failed) | (--force "<reason>" if it is idle)');
     assert.equal(rows[2], 'same epic as d: held cloud launch, waiting on a | (--force "<reason>", or cancel the launch)');
-    assert.equal(rows[3], "refill r under way | (wait: a forced claim refuses here too)");
+    assert.equal(rows[3], 'refill r under way | (--force "<reason>" if it may run beside it)');
     assert.deepEqual([w.made, claimOf(root, "c")], [[], null]);
   });
 
-  it("claims by force past every block but a refill, recording forced", async () => {
+  it("claims by force past every block, a refill's included, recording forced", async () => {
     blockers(true);
-    const refused = fakes(root);
-    assert.equal(await sessionBuild(root, args("c", { force: "the user says b is idle" }), refused.deps), 2);
-    assert.equal(refused.lines[0], "run-story: claim refused for c");
-    assert.equal(claimOf(root, "c"), null);
-    forgetStore(root);
-    rmSync(join(root, STORIES_DIR, "r.md"));
-    blockers(false);
     const w = fakes(root);
     assert.equal(await sessionBuild(root, args("c", { force: "the user says b is idle" }), w.deps), 0, w.lines.join("\n"));
-    assert.deepEqual(claimOf(root, "c")!.forced, { by: ["a", "b", "d"], why: "the user says b is idle" });
-    assert.match(w.lines[0]!, /c claimed by force beside a, b, d \(the user says b is idle\)/);
+    assert.deepEqual(claimOf(root, "c")!.forced, { by: ["a", "b", "d", "r"], why: "the user says b is idle" });
+    assert.match(w.lines[0]!, /c claimed by force beside a, b, d, r \(the user says b is idle\)/);
+  });
+
+  it("claims a global story by force beside a story under way, and a story by force beside a global one", async () => {
+    put(root, [lone("g", { global: true } as StorySpec), lone("o", { status: "running" })]);
+    const refused = fakes(root);
+    assert.equal(await sessionBuild(root, args("g"), refused.deps), 2);
+    assert.match(refused.lines[1]!, /global story g, beside o under way .*\(--force "<reason>" if it may run beside it\)/);
+    const w = fakes(root);
+    assert.equal(await sessionBuild(root, args("g", { force: "o is idle" }), w.deps), 0, w.lines.join("\n"));
+    assert.deepEqual(claimOf(root, "g")!.forced, { by: ["o"], why: "o is idle" });
+    forgetStore(root);
+    put(root, [lone("k"), lone("h", { status: "running", global: true } as StorySpec)]);
+    const beside = fakes(root);
+    assert.equal(await sessionBuild(root, args("k", { force: "the user's call" }), beside.deps), 0, beside.lines.join("\n"));
+    assert.deepEqual(claimOf(root, "k")!.forced, { by: ["h"], why: "the user's call" });
   });
 
   it("--stop keeps the claim and records the cost, --again adds a session, --release drops the claim at its phase", async () => {
