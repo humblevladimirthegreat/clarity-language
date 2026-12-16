@@ -45708,5 +45708,244 @@
       "id": "rulings-predication-questions",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-16T21:02:21.247Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-numbers-special-values",
+      "kind": "park-cleared"
+    },
+    "seq": 2581,
+    "subject": {
+      "id": "rulings-numbers-special-values",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:02:23.380Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-numbers-special-values",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 26
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 26
+        },
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 2582,
+    "subject": {
+      "id": "rulings-numbers-special-values",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:22:05.616Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-numbers-special-values",
+      "kind": "phase-started"
+    },
+    "seq": 2583,
+    "subject": {
+      "id": "rulings-numbers-special-values",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:24:27.807Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "1",
+        "units": 0,
+        "usd": 7.94
+      },
+      "finished": "1",
+      "id": "rulings-numbers-special-values",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 27
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 26
+        },
+        "model": "fable",
+        "step": "phase 1",
+        "usd": 7.94
+      }
+    },
+    "seq": 2584,
+    "subject": {
+      "id": "rulings-numbers-special-values",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:31:02.857Z",
+    "by": "session",
+    "command": {
+      "id": "optimization-refill-2026-12-16",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 27
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 26
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 16.5480904
+      }
+    },
+    "seq": 2585,
+    "subject": {
+      "id": "optimization-refill-2026-12-16",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:31:02.985Z",
+    "by": "session",
+    "command": {
+      "id": "optimization-refill-2026-12-16",
+      "kind": "finishing"
+    },
+    "seq": 2586,
+    "subject": {
+      "id": "optimization-refill-2026-12-16",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:31:03.062Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-16T21:31:03.039Z",
+      "id": "optimization-refill-2026-12-16",
+      "kind": "step-begun",
+      "main": "a034911f4efb95572202bcbde6f26adb75aa6d3d",
+      "step": "rebase",
+      "tip": "fe1d38d32a0951148218b9aed3b57276444a3dbf"
+    },
+    "seq": 2587,
+    "subject": {
+      "id": "optimization-refill-2026-12-16",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:31:03.151Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-16T21:31:03.134Z",
+      "id": "optimization-refill-2026-12-16",
+      "kind": "session-landing-begun",
+      "main": "a034911f4efb95572202bcbde6f26adb75aa6d3d",
+      "step": "merged",
+      "tip": "fe1d38d32a0951148218b9aed3b57276444a3dbf"
+    },
+    "seq": 2588,
+    "subject": {
+      "id": "optimization-refill-2026-12-16",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:31:03.256Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-16T21:31:03.243Z",
+      "id": "optimization-refill-2026-12-16",
+      "kind": "step-begun",
+      "main": "a034911f4efb95572202bcbde6f26adb75aa6d3d",
+      "step": "rebase",
+      "tip": "fe1d38d32a0951148218b9aed3b57276444a3dbf"
+    },
+    "seq": 2589,
+    "subject": {
+      "id": "optimization-refill-2026-12-16",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:31:03.490Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-16T21:31:03.466Z",
+      "id": "optimization-refill-2026-12-16",
+      "kind": "step-begun",
+      "main": "a034911f4efb95572202bcbde6f26adb75aa6d3d",
+      "step": "merge",
+      "tip": "2d76c49299835409eb6e69aea83638012facf90c"
+    },
+    "seq": 2590,
+    "subject": {
+      "id": "optimization-refill-2026-12-16",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:31:03.839Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-16T21:31:03.812Z",
+      "id": "optimization-refill-2026-12-16",
+      "kind": "step-begun",
+      "main": "77296e5178871ca21423737b9fe9145547db6fcc",
+      "step": "fold",
+      "tip": "2d76c49299835409eb6e69aea83638012facf90c"
+    },
+    "seq": 2591,
+    "subject": {
+      "id": "optimization-refill-2026-12-16",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:31:04.642Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-16T21:31:04.630Z",
+      "id": "optimization-refill-2026-12-16",
+      "kind": "step-begun",
+      "main": "77296e5178871ca21423737b9fe9145547db6fcc",
+      "step": "cleanup",
+      "tip": "2d76c49299835409eb6e69aea83638012facf90c"
+    },
+    "seq": 2592,
+    "subject": {
+      "id": "optimization-refill-2026-12-16",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:31:05.327Z",
+    "by": "session",
+    "command": {
+      "id": "optimization-refill-2026-12-16",
+      "kind": "done"
+    },
+    "seq": 2593,
+    "subject": {
+      "id": "optimization-refill-2026-12-16",
+      "kind": "story"
+    }
   }
 ]
