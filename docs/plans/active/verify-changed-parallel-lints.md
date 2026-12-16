@@ -1,29 +1,34 @@
 # verify-changed-parallel-lints
 
-**Status:** IN PROGRESS, 2026-12-16, phase 1 preflight.
+**Status:** IN PROGRESS, 2026-12-16, phase 1 done; the Definition of Done holds, and the next commit removes this handoff.
 
 ## Work map
 
-One cluster, C1: `scripts/verify.ts` and `scripts/verify.test.ts`.
-
-- D1 (output unchanged, three edited files): C1; before log taken before the change, after log after it. Open.
-- D2 (one lint made to fail: same summary, footer, exit code): C1. Open.
-- D3 (peak memory before and after, the cap chosen, in this handoff): C1. Open.
-- D4 (lint step down to about 20 s or less): C1. Open.
-- D5 (`npm test` on the four verify test files passes): C1. Open.
-- D6 (`verify --changed` on the change, then the full `verify`): C1. Open.
+- D1: C1, holds.
+- D2: C1, holds.
+- D3: C1, holds (below).
+- D4: C1, holds (below).
+- D5: C1, holds.
+- D6: C1, holds.
 
 ## Done items that hold
 
-None yet.
+- D1: one grammar page, one meta page and one scripts source edited; `vc-before.log` and `vc-after.log` show no difference (phase 1).
+- D2: a broken `#anchor` in `docs/meta/hygiene-checks.md`: the log, the summary with its failure footer, and exit 1 are the same before and after (phase 1).
+- D3: peak of one scoped check (`MEM_GUARD_PEAKS=1`, the D1 change set): 2.7 GB before, 2.5 GB at `VERIFY_LINT_JOBS=1`, 5.0 GB after. Lint step alone (a scripts change, 2 test files): 2.2 GB at 1 at once, 3.6 GB at 2, 4.9 GB at 4. Machine 31.2 GB less a full verify's 12.5 GB leaves 18.7 GB; times the leaf cap of 8 only 1 at once fits (17.6 GB). Cap chosen: 4 outside a wave, 1 while this run's unit worktrees exist (`verify-changed-parallel-lints-1` in the agent decisions ledger).
+- D4: the D1 change set's lint step, wall time less the test job: about 50 s at 1 at once, about 19 s at the default 4 (phase 1).
+- D5: the four test files pass (phase 1).
+- D6: `verify --changed` passed on the change, then the full `verify` (phase 1).
 
 ## Closed files
 
-None yet.
+- `scripts/verify.ts`
+- `scripts/verify.test.ts`
+- `scripts/lib/changed-scope.ts`
 
 ## Clusters left
 
-1. C1, settles D1, D2, D3, D4, D5, D6: `scripts/verify.ts:213-238` (`sh`, `exec`), `scripts/verify.ts:356-405` (`runChanged`, `runJobs`), `scripts/verify.ts:444-539` (`reuseLastFull`, `rerunReaders`, `reuseSince`, async ripple), `scripts/verify.ts:547-548` (`decideSnapshot`), `scripts/verify.ts:594-607` (`main`), `scripts/verify.ts:139` (`--help` sentence); `scripts/verify.test.ts` (new test of the job runner).
+None.
 
 ## Open files
 
@@ -31,10 +36,9 @@ None.
 
 ## Facts
 
-- `snapshotBaseline`'s `decide` already accepts a `Promise<SnapshotNeeds>`, so `decideSnapshot` may turn async.
-- `pad spoiler blanks` is the first job of `scopedJobs` when grammar pages are in scope; `test` is the last.
+- `runJobs(jobs, cwd, atOnce)` and `lintJobsAtOnce(wave, env)` are exported from `scripts/verify.ts`; `VERIFY_LINT_JOBS` overrides the cap.
 
 ## Decisions settled
 
-1. **Where the test goes.** `scripts/verify.test.ts`, which already imports from `scripts/verify.ts`; the runner is exported from there. Class: autonomous; the story names either file.
-2. **The cap.** Start at 4 (`VERIFY_LINT_JOBS` overrides), lowered only if the measured peak times the leaf cap does not fit. Class: autonomous; the story sets the rule.
+1. **Where the test goes.** `scripts/verify.test.ts`, which already imports from `scripts/verify.ts`. Class: autonomous; the story names either file.
+2. **The cap.** 4 outside a wave, 1 in a wave, from the measured peaks under D3. Class: review later, its own commit and ledger line `verify-changed-parallel-lints-1`.
