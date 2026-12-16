@@ -134,7 +134,7 @@ export const grammar = {
           quote: "A stand-in ends its sentence because the sentence it stands for comes right after it: the main sentence stops after `darl`, and the next full sentence is the content that `darl` stands for.",
         },
         // An IDENTITY pair whose second label is a `/d/` word is no claim, so it is a short reply with no sentence.
-        { anchor: "predication.md#identity", quote: "Keep the `bl-` on the second label: with `z` or `d` in its place, the word is a second subject or an object and not a label, so <!-- lint: error -->`zalazun gorel zazozon.` and <!-- lint: error -->`zalazun gorel dazozon.` are not sentences." },
+        { anchor: "predication.md#identity", quote: "Keep the `bl-` on the second label: with `z` or `d` in its place, the word is a second subject or an object and not a label, and what you wrote is not a sentence." },
       ],
       accept: ["yel zahelan vowurol. har.", "zodozel gelazem.", "zazozon vowurol. azozon. hanurul."],
       reject: ["hanurul.", "zevelal thohem blerulal.", "wal guzemel.", "zazozon vowurol. azozon. azozon. hanurul.", "zazozon balazun darl vezuyol zagayul veruvol.", "zalazun gorel dazozon."],

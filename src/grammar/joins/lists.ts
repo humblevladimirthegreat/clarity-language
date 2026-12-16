@@ -635,7 +635,7 @@ export const grammar = {
         { anchor: "in-clause-hooks.md#hook-resume", quote: "A verb after a hook with `-r` is still a second verb of the clause, so it still needs its join" },
         { anchor: "clause.md#extra-nouns", quote: "A verb has at most one receiver, and it usually comes right after the verb (Subject – Direct Object – Verb – Extra noun)." },
         { anchor: "dependents.md#dependent-clauses", quote: "**Compare with:** in *the dog that runs*, *that* says which dog, so it [describes the dog](#which-noun), and `darl` never goes on the noun." },
-        { anchor: "predication.md#identity", quote: "Keep the `bl-` on the second label: with `z` or `d` in its place, the word is a second subject or an object and not a label, so <!-- lint: error -->`zalazun gorel zazozon.` and <!-- lint: error -->`zalazun gorel dazozon.` are not sentences." },
+        { anchor: "predication.md#identity", quote: "Keep the `bl-` on the second label: with `z` or `d` in its place, the word is a second subject or an object and not a label, and what you wrote is not a sentence." },
       ],
       accept: [
         "zazozon zalazun zal vowurol.",

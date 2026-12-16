@@ -241,9 +241,9 @@ In the gloss line, *lock-and-key* is the meaning of `ewul`, the `-l` word on thi
 
 ### Adjectives (`/ɡ/`): collective {#adjectives-g}
 <a id="collective"></a>
-<!-- Agent summary: `-x` on an adjective, after its ending = collective: the property holds of the noun's group as one unit, so a pile can be heavy when no single box is. No `-x` → open whether it holds of each member or of the whole pile (`zavonalx garolem.` vs `zavonalx garolemx.`). After nouns joined into a list with `a`: one plain `/ɡ/` word applies to each member; with `-x` it applies to the list as one unit (`zavonal zuwal zal garolem.` vs `zavonal zuwal zal garolemx.`). `zuvayal gagalam` = the family is vast, group-level size with no `-x`. `-rx` on `/ɡ/` resumes a prior collective adjective. *Red books* = `-x` on the noun, color plain (`zanalx gerulol.`); a character trait = plain `/ɡ/` + `hual`, no `-x` (`zazozon gugowul hual.` = Azozon is always quiet). Who is in the set = `-x` on the noun. -->
+<!-- Agent summary: `-x` on an adjective, after its ending = collective: the property holds of the noun's group as one unit, so a pile can be heavy when no single box is. No `-x` → open whether it holds of each member or of the whole pile (`zavonalx garolem.` vs `zavonalx garolemx.`). After nouns joined into a list with `a`: one plain `/ɡ/` word applies to each member; with `-x` it applies to the list as one unit (`zavonal zuwal zal garolem.` vs `zavonal zuwal zal garolemx.`). `gorelx` likewise: the group as one unit is the one the `bl-` word names (`zalazun zazozon zal gorelx blagayulx.` = Alazun and Azozon together are the guards). `zuvayal gagalam` = the family is vast, group-level size with no `-x`. `-rx` on `/ɡ/` resumes a prior collective adjective. *Red books* = `-x` on the noun, color plain (`zanalx gerulol.`); a character trait = plain `/ɡ/` + `hual`, no `-x` (`zazozon gugowul hual.` = Azozon is always quiet). Who is in the set = `-x` on the noun. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #adjectives-g | rows aec091beb283 | prose 4a9211ecd956 | first stamp by agent 2026-12-16
+stamp: #adjectives-g | rows aec091beb283 | prose 15414cd349ac | confirmed by agent 2026-12-16, prose changed
 rows: 1 (src/grammar/predication/core.ts)
 form gorel = IDENTITY | set overlay.identity
 row reserved.identityPlural | word | allowed

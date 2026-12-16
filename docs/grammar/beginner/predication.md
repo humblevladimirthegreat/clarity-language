@@ -221,9 +221,9 @@ With a name (`-n`) or a resumed noun (`-r`), the listener already knows the thin
 **Compare with:** `zodozel vowurol.` says what the dog does. `zazozon godozel.` puts Azozon in a kind.
 
 ### Identity {#identity}
-<!-- Agent summary: two labels for one individual = first label + `gorel` (IDENTITY, root `ore`) + the other label on `bl-` right after `gorel`: `zalazun gorel blazozon.` = Alazun is Azozon. The `bl-` label may be a name, a common noun or a pronoun (`zagayul gorel bluwen.` = the guard is me). A kind word on `/ɡ/` is kind / role instead: `zazozon gebayol.` = Azozon is a police officer; `zazozon gorel blebayol.` = Azozon is the police officer. No `bl-` word → `gorel` after a noun = the same one already mentioned (`danal gorel` = the same book). -->
+<!-- Agent summary: two labels for one individual = first label + `gorel` (IDENTITY, root `ore`) + the other label on `bl-` right after `gorel`: `zalazun gorel blazozon.` = Alazun is Azozon. The `bl-` label may be a name, a common noun or a pronoun (`zagayul gorel bluwen.` = the guard is me); a second label on `z` or `d` is not a sentence. A kind word on `/ɡ/` is kind / role instead: `zazozon gebayol.` = Azozon is a police officer; `zazozon gorel blebayol.` = Azozon is the police officer. No `bl-` word → `gorel` after a noun = the same one already mentioned (`danal gorel` = the same book). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #identity | rows 8b11129c43b5 | prose dc4ac0441283 | first stamp by agent 2026-12-12
+stamp: #identity | rows d2a1ea922218 | prose a2ca4446ed67 | confirmed by agent 2026-12-16, prose changed
 rows: 3 (src/grammar/predication/core.ts)
 form gorel = IDENTITY | set overlay.identity
 row sentence.unit.predicate | placement | allowed
@@ -260,7 +260,7 @@ Write the first label, then the special adjective `gorel` (English name **IDENTI
 >
 > "The guard is Azozon."
 
-The second label goes on `bl-` whatever it is: a common noun or a pronoun works as well as a name. Keep the `bl-` on the second label: with `z` or `d` in its place, the word is a second subject or an object and not a label, so <!-- lint: error -->`zalazun gorel zazozon.` and <!-- lint: error -->`zalazun gorel dazozon.` are not sentences.
+The second label goes on `bl-` whatever it is: a common noun or a pronoun works as well as a name. Keep the `bl-` on the second label: with `z` or `d` in its place, the word is a second subject or an object and not a label, and what you wrote is not a sentence.
 
 > `zagayul gorel blebayol.`
 >
