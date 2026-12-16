@@ -634,6 +634,7 @@ export const grammar = {
         { anchor: "join-limits.md#constraints", quote: "An `/h/` or `/th/` word between two items doesn't end the list." },
         { anchor: "in-clause-hooks.md#hook-resume", quote: "A verb after a hook with `-r` is still a second verb of the clause, so it still needs its join" },
         { anchor: "clause.md#extra-nouns", quote: "A verb has at most one receiver, and it usually comes right after the verb (Subject – Direct Object – Verb – Extra noun)." },
+        { anchor: "dependents.md#dependent-clauses", quote: "**Compare with:** in *the dog that runs*, *that* says which dog, so it [describes the dog](#which-noun), and `darl` never goes on the noun." },
       ],
       accept: [
         "zazozon zalazun zal vowurol.",
@@ -652,6 +653,7 @@ export const grammar = {
         { text: "zazozon dodozel zalazun zal vayebel.", rejection: "joinlessRun" },
         { text: "zazozon hadurom zalazun vowurol.", rejection: "joinlessRun" },
         { text: "zazozon vezuyol balazun bahelan.", rejection: "joinlessRun" },
+        { text: "zazozon vayebel dodozel darl zodozel veruvol.", rejection: "joinlessRun" },
       ],
     },
   ],

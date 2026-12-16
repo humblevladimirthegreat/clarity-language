@@ -93,6 +93,23 @@ describe("construction registry", () => {
     );
   });
 
+  it("traces a reaction and what describes it under its own ids, never a call's", () => {
+    const turnIds = (input: string): string[] => ids(input).filter((id) => /^sentence\.(leftEdge\.(turnWord|reaction)|turnWord\.|reaction\.)/.test(id));
+    const cases: [string, string[]][] = [
+      ["yemel gelazem.", ["sentence.leftEdge.reaction", "sentence.reaction.Interjection", "sentence.reaction.gPackage"]],
+      ["welazem yemem.", ["sentence.leftEdge.reaction", "sentence.reaction.Interjection", "sentence.reaction.W"]],
+      ["glugomam yuburol.", ["sentence.leftEdge.reaction", "sentence.reaction.Interjection", "sentence.reaction.glAdj"]],
+      ["yalazun guzemel.", ["sentence.leftEdge.turnWord", "sentence.turnWord.Vocative", "sentence.turnWord.gPackage"]],
+      ["glolamam yalazun.", ["sentence.leftEdge.turnWord", "sentence.turnWord.Vocative", "sentence.turnWord.glAdj"]],
+      // A reaction and a call in one opening: each keeps its own.
+      ["yemel yalazun yol vowurol.", ["sentence.leftEdge.reaction", "sentence.leftEdge.turnWord", "sentence.reaction.Interjection", "sentence.turnWord.Vocative"]],
+    ];
+    assert.deepEqual(
+      cases.map(([input]) => [input, turnIds(input).sort()]),
+      cases,
+    );
+  });
+
   it("traces a lone /ɡ/ join after a plain adjective as its right close, and one after a noun or an -r join as a standalone join", () => {
     // `zodozel gar` (what kind?) and an -r join after an adjective stay standalone joins.
     const cases: [string, string[]][] = [

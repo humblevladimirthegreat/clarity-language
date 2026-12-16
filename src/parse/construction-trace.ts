@@ -215,6 +215,28 @@ function traceId(rule: string, key: string): string {
 /** A leading act word is one grammar label for several lessons; its trace name carries the stack (`ForceEcho`, `ForceAnswer`, …). */
 const LEAD_FORCE_NAMES = { emphatic: "ForceEcho", rhetorical: "ForceAnswer", quiz: "ForceQuiz", stack: "ForceStack" } as const;
 
+/**
+ * A turn word is one grammar rule for two lessons: a call (speech-moves.md#vocative) traces as `turnWord`, and a
+ * reaction, the one with an `Interjection` token, as `reaction` (speech-moves.md#interjections-reactions), so what
+ * describes a reaction never traces as a call's.
+ */
+const REACTION = "reaction";
+
+/** The trace name of a rule's node: `reaction` for a turn word that holds a reaction, else the rule's own name. */
+function nodeRule(node: CstNode): string {
+  return node.name === "turnWord" && node.children["Interjection"] ? REACTION : node.name;
+}
+
+/**
+ * The ids of a turn word's child key in the grammar: the call's token under `turnWord`, the reaction's token and its
+ * `/w/` under `reaction` (a call takes no `/w/`: `turnWordModifier`), and what both take under each.
+ */
+function turnWordKeys(key: string): string[] {
+  if (key === "Vocative") return [traceId("turnWord", key)];
+  if (key === "Interjection" || key === "W") return [traceId(REACTION, key)];
+  return [traceId("turnWord", key), traceId(REACTION, key)];
+}
+
 function tokenWord(token: CstElement | undefined): LexWord | undefined {
   if (!token || isCstNode(token)) return undefined;
   const payload = token.payload as TokenPayload | undefined;
@@ -356,9 +378,11 @@ function addCstNode(node: CstNode, out: Set<string>, rule: string, moved: Set<Cs
       }
     } else if (key === "standaloneJoin" && elements.every((element) => isCstNode(element) && closes.has(element))) {
       out.add(traceId(rule, "gJoinClose"));
+    } else if (key === "turnWord") {
+      for (const element of elements) out.add(traceId(rule, isCstNode(element) ? nodeRule(element) : key));
     } else if (!(key === "G" && GL_PACKAGE.test(rule))) out.add(traceId(rule, key));
     for (const element of elements) {
-      if (isCstNode(element)) addCstNode(element, out, TRANSPARENT_RULES.has(element.name) ? rule : element.name, moved, closes);
+      if (isCstNode(element)) addCstNode(element, out, TRANSPARENT_RULES.has(element.name) ? rule : nodeRule(element), moved, closes);
       else addToken(element, out);
     }
   }
@@ -396,6 +420,10 @@ export function sentenceGrammarKeys(grammar: Record<string, { definition: unknow
       const add = (key: string): void => {
         if (traceRule(rule) === "leftEdge" && key === "LeadForce") {
           for (const name of Object.values(LEAD_FORCE_NAMES)) keys.add(`sentence.leftEdge.${name}`);
+        } else if (rule === "turnWord") {
+          for (const id of turnWordKeys(key)) keys.add(id);
+        } else if (key === "turnWord") {
+          for (const name of [key, REACTION]) keys.add(traceId(rule, name));
         } else keys.add(traceId(rule, key));
       };
       if (kind === "NonTerminal") {

@@ -20,9 +20,9 @@ Inbound links: npm run page-refs -- left-bound-adjectives.md
 # Adjectives first {#adjectives-before-the-noun}
 
 ### Adjectives before the noun (`gl-`) {#left-bound-adjectives}
-<!-- Agent summary: `gl-` adjective = `/ɡ/` + `l` + root + ending; it describes the next noun, not the one before, and means the same as the plain `/ɡ/` word after the noun (`glonumul zodozel` = `zodozel gonumul` = an angry dog). The plain `/ɡ/` word after the noun is the usual form; use `gl-` for meter or emphasis, or to free the spot after the noun for another adjective (`glonumul zodozel gelazem`). Several `gl-` words can stand before one noun, each describing it (`glonumul glelazem zodozel` = `zodozel gonumul gelazem`). Between two nouns the `l` decides which noun is described: `zodozel gonumul dogozel vayebel.` = an angry dog sees a cat; `zodozel glonumul dogozel vayebel.` = a dog sees an angry cat. Near miss: in a sentence with a verb, a plain `/ɡ/` word before every noun has no reading; put the adjective first with `gl-` (`glonumul zodozel vowurol.`). Attachment (clause.md#role-letters): plain `/ɡ/` binds left, `gl-` binds right, to the next noun; its `l` = bound by position, like `bl-`'s but toward the next word. A `/w/` word still goes immediately before it (`welazem glonumul zodozel`); a `bl-` word it hosts still follows it. A noun must follow: with none, use a plain `/ɡ/` word after the noun. The noun may be a call (`glonumul yodozel.`). On `/b/`, `bl-` is a different job, not a different order. -->
+<!-- Agent summary: `gl-` adjective = `/ɡ/` + `l` + root + ending; it describes the next noun, not the one before, and means the same as the plain `/ɡ/` word after the noun (`glonumul zodozel` = `zodozel gonumul` = an angry dog). The plain `/ɡ/` word after the noun is the usual form; use `gl-` for meter or emphasis, or to free the spot after the noun for another adjective (`glonumul zodozel gelazem`). Several `gl-` words can stand before one noun, each describing it (`glonumul glelazem zodozel` = `zodozel gonumul gelazem`). Between two nouns the `l` decides which noun is described: `zodozel gonumul dogozel vayebel.` = an angry dog sees a cat; `zodozel glonumul dogozel vayebel.` = a dog sees an angry cat. Near miss: in a sentence with a verb, a plain `/ɡ/` word before every noun has no reading; put the adjective first with `gl-` (`glonumul zodozel vowurol.`). Attachment (clause.md#role-letters): plain `/ɡ/` binds left, `gl-` binds right, to the next noun; its `l` = bound by position, like `bl-`'s but toward the next word. A `/w/` word still goes immediately before it (`welazem glonumul zodozel`); a `bl-` word it hosts still follows it. A noun must follow: with none, use a plain `/ɡ/` word after the noun. The noun may be a call (`glonumul yalazun.`). On `/b/`, `bl-` is a different job, not a different order. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #left-bound-adjectives | rows f09a54ce9a84 | prose d7c475dabd21 | confirmed by agent 2026-12-15, prose changed
+stamp: #left-bound-adjectives | rows f09a54ce9a84 | prose 1c23b30d276d | confirmed by agent 2026-12-16, prose changed
 rows: 3 (src/grammar/clause/modifiers.ts)
 row word.gl | word | allowed
   slot: g
@@ -101,11 +101,11 @@ A noun must come after a `gl-` word. With no noun after it, write a plain `/ɡ/`
 
 That noun can also be a [call](speech-moves.md#vocative), the word you address someone with:
 
-> `glonumul yodozel.`
+> `glonumul yalazun.`
 >
-> [gl-angry | y-dog]
+> [gl-angry | y-Alazun]
 >
-> "Angry dog!" (calling)
+> "Angry Alazun!" (calling)
 
 **Compare with:** on `/b/`, a second-letter `l` is a different job, not a different order. [`bl-`](clause.md#extra-nouns) marks the second person or thing of a relation word and goes right after that word.
 

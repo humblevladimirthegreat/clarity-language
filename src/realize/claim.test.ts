@@ -65,7 +65,7 @@ describe("realizer: the body and opening positions its rows name (realizer.md#co
     assert.deepEqual(withSlots({ "sentence.unit.vpCoord": "after", "sentence.unit.bCoord": "verb" }, () => realized("zazozon vezuyol balazun.")), ["zazozon balazun vezuyol."]);
     // `forceFrame` (acts.ts) files the act word under the position `sentence.leftEdge.Force` names, and `toneMarked` places
     // each position's words where its row says, so swapping the two rows writes each word where it stood before.
-    assert.deepEqual(withSlots({ "sentence.leftEdge.turnWord": "actWords", "sentence.leftEdge.Force": "opening" }, () => realized("yalazun yol vowurol.")), ["yalazun yol vowurol."]);
+    assert.deepEqual(withSlots({ "sentence.leftEdge.turnWord": "actWords", "sentence.leftEdge.reaction": "actWords", "sentence.leftEdge.Force": "opening" }, () => realized("yalazun yol vowurol.")), ["yalazun yol vowurol."]);
   });
 
   it("throws when the rows of one piece name two positions, or two pieces one position", () => {

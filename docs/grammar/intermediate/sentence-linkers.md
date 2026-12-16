@@ -27,7 +27,7 @@ Page shape read by code:
 Sections named by data:
 - #continue-x-overview: 1 rejection, 3 grammar row cites (src/grammar/)
 - #past-a-period: 6 discourse slot cells, 12 grammar row cites (src/grammar/)
-- #sentence-linkers: 2 rejections, 9 closed words, 1 interpreter class, 3 discourse slot cells, 11 grammar row cites (src/grammar/)
+- #sentence-linkers: 2 rejections, 9 closed words, 1 interpreter class, 3 discourse slot cells, 12 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- sentence-linkers.md
 -->
@@ -172,7 +172,7 @@ A [stand-in](/dependents#dependent-clauses) is the word that holds the place of 
 ### Sentence linkers {#sentence-linkers}
 <!-- Agent summary: six sentence linkers = `/x/` + the root's abstract `-m`; each connects a finished sentence to the one after it and says how the next claim relates to the last. `xahom` therefore (moves forward from the last claim; the last claim is why it holds, as with because), `xezem` however (contrasts), `xugorom` meanwhile (holds at the same time), `xevewom` next (the next frame; also opens a new frame like turn-initial so: talk moves on, topic cleared), `xugohum` but (against the continuation the last claim led you to expect; harder push-back than however), `xavedam` by the way (opens a side topic, topic cleared). A sentence starting with `xan` reads as one starting with `xevewom` (same link, topic cleared); with `xun`, as `xevewom` and the clause denied as `vul` denies it (`zazozon vehohel. xun zazozor vowurol.` = Azozon sits. Then Azozon doesn't walk.). The roots keep ordinary content readings under other role letters. A linker reaches back to one sentence, the one ending at the period before it; several claims → clause-join them into that sentence (`zodozel vowurol xam zogozel veruvol. xahom zalazun vehohel.`). Firm `-l` on three, when the link holds with no room for doubt (the pinned / open traits of knowing.md#ending-traits on the settled-to-passing scale, as on MAY: `-l` settled, `-m` middle; cue `-l` ≈ lasting, the link holds): `xahol` it follows that (deduction: next claim must hold if the last does), `xezel` nevertheless / even so (contrast stands whatever the last claim said), `xugohul` on the contrary (last claim blocked outright, next claim replaces it: `zalazun vezuvel vul. xugohul zalazun veruvol.`). No other root makes a linker: any other `/x/` content word is a topic word (`-l` / `-m` / `-n` keep their content jobs, `xodozel` the dog, `xodozem` loyalty, `xazozon` Azozon; `-r` returns); `-r` on a linker stem = ordinary resume of the latest earlier linker of that stem, the same linker again, likewise (`zalazun vuvuvul. xahom zazozon veruvol. xahor zahelan vehohel.`); with no earlier linker of that stem, its fallback = the topic return (`xezer`). Placement: start of a sentence only; before them only `/y/` turn words or a fronted discourse hook; never after a clause join; never opening the sentence after a stand-in (it belongs to the dependent). Linker and topic word never share a sentence: topic word as its own sentence, then the linker (`xazozon. xezem zalazun veruvol.`). New turn with its own act word: act word first, linker starts the body (`yem xevewom zawan vowurol.`, `yel xavedam zawan vebal.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #sentence-linkers | rows b4e7f3f75a84 | prose 0588e0e7d491 | first stamp by agent 2026-12-12
+stamp: #sentence-linkers | rows b4e7f3f75a84 | prose 0588e0e7d491 | confirmed by agent 2026-12-16, prose unchanged
 rows: 2 (src/grammar/speech/turns.ts)
 row sentence.bodyClause.Linker | placement | allowed
   template: [sentence] linker:linker body:…+
@@ -190,8 +190,8 @@ row token.linker | word | allowed
   accept: zodozel vowurol. xahom zogozel veruvol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #sentence-linkers | rows 466e9053de99 | prose 0588e0e7d491 | first stamp by agent 2026-12-12
-rows: 2 (src/grammar/dependents/linkers.ts)
+stamp: #sentence-linkers | rows 0433055e6e9e | prose 0588e0e7d491 | confirmed by agent 2026-12-16, prose unchanged
+rows: 3 (src/grammar/dependents/linkers.ts)
 row linkerMidSentence | predicate | allowed | rejects linkerMidSentence
   slot: linker
   predicate: enforceTokens (kept as code)
@@ -206,6 +206,10 @@ row linkerAlone | predicate | open | rejects linkerAlone
   also cites: sentence-linkers.md#sentence-linkers
   accept: zalazun veruvol. xevewom.
   reject: zalazun veruvol. xezem.
+row reserved.firmLinker | word | open
+  note: Firm `-l` on *meanwhile*, *next* and *by the way*. Not guessable: firmness fits a link that can hold more or less surely (*it follows that*, *nevertheless*, *on the contrary*), and these three claim no such link. Their `-l` spellings (`xugorol`, `xevewol`, `xavedal`) are topic words, as `-l` is on any other root
+  advice: Keep `-m` on these three (`xugorom`, `xevewom`, `xavedam`).
+  no spelling: the rule rejects a shape, so the row has no witness
 -->
 
 English connects one finished sentence to the next with words like *therefore*, *however*, and *but*. Ageben has six **sentence linkers** for this job, all of them `/x/` words, including the *therefore* you used in Beginner. Each one is built on its root's abstract sense and ends in `-m`. The linker you choose says how the next claim relates to the last one.

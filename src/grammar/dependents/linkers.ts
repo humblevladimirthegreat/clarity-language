@@ -57,6 +57,21 @@ export const grammar = {
       accept: ["zalazun veruvol. xevewom.", "zalazun veruvol. xavedam.", "zalazun veruvol. xezem zazozon vowurol."],
       reject: ["zalazun veruvol. xezem.", "zalazun veruvol. xrodol."],
     },
+    // Firm `-l` on the three linkers that claim no link. Each spelling parses, as the topic word `-l` makes of any other
+    // root (`xugorol` = `x-clock`), so the reservation is of a reading, with no spelling (as `reserved.roleHookedPart`,
+    // roles/core.ts).
+    {
+      id: "reserved.firmLinker",
+      shape: "word",
+      noSpelling: true,
+      noWord: true,
+      status: "open",
+      note: "Firm `-l` on *meanwhile*, *next* and *by the way*. Not guessable: firmness fits a link that can hold more or less surely (*it follows that*, *nevertheless*, *on the contrary*), and these three claim no such link. Their `-l` spellings (`xugorol`, `xevewol`, `xavedal`) are topic words, as `-l` is on any other root",
+      advice: "Keep `-m` on these three (`xugorom`, `xevewom`, `xavedam`).",
+      cite: { anchor: "sentence-linkers.md#sentence-linkers", quote: "Three of the linkers, *therefore*, *however* and *but*, also take `-l` for a **firm** link." },
+      accept: [],
+      reject: [],
+    },
     // An `e` clause join opening a sentence (`xel`, `xem`, `xer`, `xen`) or `xaen`: a join's series `e` with any
     // ending, or `ae` with `-n`, so a content linker never matches. The clause join between two clauses is joins'.
     {
@@ -104,7 +119,7 @@ export const grammar = {
       { anchor: "sentence-linkers.md#intermediate-pick-one", quote: "Firm **-l** says the contrast holds no matter what; **`xezem`** is plain *however*. :::", why: "a practice answer's meaning; no form is ruled out" },
     ],
     pending: [
-      { anchor: "sentence-linkers.md#sentence-linkers", quote: "No other root makes a linker.", why: "the six linker roots are a parser inventory no row lists, and firm `-l` on *meanwhile*, *next* and *by the way* reads as a topic word, which the hand entry says the parser rejects (run-state R7, Differences)" },
+      { anchor: "sentence-linkers.md#sentence-linkers", quote: "No other root makes a linker.", why: "the six linker roots are a parser inventory no row lists; firm `-l` on *meanwhile*, *next* and *by the way* reads as a topic word, a reading `reserved.firmLinker` reserves" },
     ],
   },
 } satisfies GrammarFile;

@@ -44,10 +44,10 @@ Page shape read by code:
 Sections named by data:
 - #turn-words-further: 1 grammar row cite (src/grammar/)
 - #doubled-act: 1 construction home, 1 pair-table rule, 6 grammar row cites (src/grammar/)
-- #stacked-acts: 3 construction homes, 1 interpreter class, 1 frame key, 1 pair-table rule, 17 grammar row cites (src/grammar/)
+- #stacked-acts: 3 construction homes, 1 rejection, 1 interpreter class, 1 frame key, 1 pair-table rule, 18 grammar row cites (src/grammar/)
 - #stacked-endings: 1 grammar row cite (src/grammar/)
 - #command-property: 2 grammar row cites (src/grammar/)
-- #describe-turn-word: 1 construction home, 1 rejection, 5 grammar row cites (src/grammar/)
+- #describe-turn-word: 2 construction homes, 2 rejections, 8 grammar row cites (src/grammar/)
 - #insisting: 1 grammar row cite (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- more-turn-words.md
@@ -122,8 +122,8 @@ English can also insist at the end: *Don't sneak, don't!* In Ageben, repeat only
 ### Stacking two act words {#stacked-acts}
 <!-- Agent summary: two different act words in a row, one rule for every pair: the first = what you really do (the listener answers that act, and the body takes its default order); the second = how it sounds and never moves the verb; each word's ending grades its own word (first = how firmly you really mean the act, second = how it sounds); the first is always written, even `yal` (without it the second word is the act). Two act words at most, nothing between them (D-59); a call, a reaction or a hook goes before the first (`yalazun yol yel vabuvul dubogal.`). `yol yul vabuvul dubogal.` (verb first) vs `yul yol dubogal vabuvul.` (verb late); `yul yol` with `yul` missed = still a command (`yol dubogal vabuvul.`); only the late verb shows the loss. 4×4 table by first word: what the listener owes = nothing after `yal`, an answer after `yel`, the act after `yol`, not doing it after `yul`; diagonal = doubled act word (#doubled-act). Named cells: `yal yel` rhetorical question (`yal yel ?zar vegemal.` = Who cares?, nobody does; no reply owed), `yal yol` *Note that…*, `yal yul` said anyway, `yel yal` quiz (`yel yal ?zar dubogal vabuvul.`, you know the answer), `yel yol` question demanded as an order, `yel yul` question that hopes for *no*, `yol yal` order stated as fact, `yol yel` request (*Could you…?*), `yol yul` teasing (do), `yul yal` house rule, `yul yel` *Must you?* (forbids; no answer owed), `yul yol` sarcastic (don't). Ending pairs: `yom yel` soft request that sounds like a question; `yol yem` firm command that sounds like a gentle ask; `yol yom` a *please* that is not optional; `yom yol` soft offer; `yor yal` rule for now; `yum yal` soft norm; `yul yur` firm *no* that sounds like *not yet*; `yam yel` musing; `yar yel` rhetorical for now; `yal yem` sounds like idle wondering; `yal yer` sounds like a check; `yem yal` gentle quiz. ≠ check-back (`yel yaol.` after a claim), which asks the listener to confirm. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stacked-acts | rows 6cd3f3b768a3 | prose 871d67cf6903 | first stamp by agent 2026-12-12
-rows: 5 (src/grammar/speech/more-turns.ts)
+stamp: #stacked-acts | rows 070d65f511e5 | prose 871d67cf6903 | confirmed by agent 2026-12-16, prose unchanged
+rows: 6 (src/grammar/speech/more-turns.ts)
 row sentence.leftEdge.ForceStack | placement | allowed
   template: [sentence] act:y sound:y
   reads: frame:force | family force | key edge:force
@@ -153,6 +153,13 @@ row reserved.betweenStackedActs | predicate | closed | rejects turnMidSentence
   decision: D-59
   advice: Put nothing between the two act words; a call, a reaction or a hook goes before the first.
   reject: yel al yol zazozon vowurol.
+row actStackThird | predicate | closed | rejects actStackThird
+  slot: y ; y ; y
+  on failure: at Force after Force, Force
+  decision: D-59
+  advice: Keep two act words: the real act, then how it sounds (`yul yul vowurol.`).
+  accept: yul yul vowurol.
+  reject: yul yul yul vowurol.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *Reach: [the whole sentence](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Makes the sentence a statement, a question or another act](/clause#which-covers-which) · [Yours in any view](/clause#which-covers-which) · Carry: [either speaker can take it up](/clause#which-covers-which) · Doubling: stronger*
@@ -351,16 +358,22 @@ The `/ɡ/` word asks for the state. When you want the doing instead, use the ver
 ### Describing a call or reaction {#describe-turn-word}
 <!-- Agent summary: a call or a reaction takes an adjective before it with `gl-`, the way a noun does (`glolamam yalazun.` = Dear Alazun!, `glugomam yuburol.` = Happy birthday!); the adjective's `/w/` and `/b/` come along as usual (`welazem glugomam yuburol.`: the degree word grades the adjective). A reaction also takes a degree word right before it = how strongly the reaction holds: `yemem.` = Amazing! vs `welazem yemem.` = Truly amazing! A call takes no degree word. Degree word = the reaction itself; tone mark = how you sound saying it; the two can go together. Who or what you react to = a hook and `/b/` after the reaction: `yohumal ol blazozon.` = Hooray for Azozon; a bare `/b/` there would start the body as the person who receives. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #describe-turn-word | rows 5b236a1702e2 | prose 2343d02f1c8e | first stamp by agent 2026-12-12
-rows: 4 (src/grammar/speech/more-turns.ts)
-row sentence.turnWord.W | partner | allowed
+stamp: #describe-turn-word | rows faaea623bb99 | prose 2343d02f1c8e | confirmed by agent 2026-12-16, prose unchanged
+rows: 6 (src/grammar/speech/more-turns.ts)
+row sentence.reaction.W | partner | allowed
   slot: y
   partner: before w [optional, adjacent]
-  reads: structure | key edge:vocative
+  reads: frame:attitude | key edge:interjection
   prefer: slot beforeHost | realizer thingLeaf
   predicate: turnWord (kept as code)
   also cites: more-turn-words.md#describe-turn-word
   accept: welazem yemem.
+row sentence.reaction.glAdj | placement | allowed
+  template: [sentence] adjectives:g+ reaction:y
+  at: turn
+  reads: frame:attitude | key edge:interjection
+  also cites: more-turn-words.md#describe-turn-word
+  accept: glugomam yuburol.
 row turnWordModifier | partner | open | rejects turnWordModifier
   slot: w
   partner: after y -n [forbidden, adjacent]
@@ -368,7 +381,7 @@ row turnWordModifier | partner | open | rejects turnWordModifier
   advice: Grade a reaction with `/w/`; a call takes no degree word (`yalazun.`, or an adjective with `gl-`: `glolamam yalazun.`).
   accept: welazem glolamam yalazun.
   reject: welazem yalazun.
-row reserved.turnWordModifier.numberOrSpan | word | open | rejects turnWordModifier
+row turnWordBare | word | open | rejects turnWordBare
   slot: y
   predicate: enforceTurnWordMods (kept as code)
   note: A number cheer already carries its own size, and a span's inside is not graded.
@@ -380,6 +393,12 @@ row reserved.wOnActOrPolar | predicate | open | rejects turnMidSentence
   note: Firm and soft already grade the act, and the polar word has its own strengths.
   advice: Grade the act with its ending (`yom`, `yor`), not with `/w/`.
   reject: welazem yel zazozon vowurol.
+row reserved.bOnTurnWord | predicate | closed | rejects shortReplyNoSentence
+  slot: y ; b
+  predicate: enforceVerbless (kept as code)
+  decision: D-43
+  advice: Say who or what you react to with a hook and `/b/` (`yohumal ol blazozon.`); a `/b/` right after a call or a reaction starts the body as the one who receives (`yalazun bazozon vezuyol.`).
+  reject: yohumal bazozon.
 -->
 
 English puts adjectives on calls and reactions: *Dear Alazun!*, *Happy birthday!* In Ageben, a call or a reaction takes an adjective *before* it, with [`gl-`](/left-bound-adjectives#left-bound-adjectives), the way a noun does. A `gl-` adjective describes the noun that follows it, and here the call or the reaction stands where that noun would. The brackets in the gloss show the two words as one phrase.

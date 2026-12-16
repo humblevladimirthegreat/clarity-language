@@ -239,7 +239,7 @@ export const grammar = {
     },
 
     // ---- a span under `/y/` (`enforceWord`, enforce-word.ts: a `/y/` span whose bracket is `(`) ----
-    // The mention `glegol y[odoze].` fails `turnWordModifier` first, not this id (run-state R1, Differences).
+    // A described cite, `glegol y[odoze].`, fails `turnWordBare`, the rule that a span under `/y/` takes no describing word.
     {
       id: "ySpanType",
       shape: "word",
@@ -255,7 +255,7 @@ export const grammar = {
         { anchor: "spans.md#asides-th", quote: "An aside comments. It doesn’t call anyone or react, so it never goes under `/y/`, and it fills no role of the verb, so it never goes under `/z/`, `/d/`, `/b/`, or `/v/`." },
       ],
       accept: ["y<Wow>.", "y[odoze].", "y@[azozon alazun]."],
-      reject: ["y(odoze).", "y(zalazun vezuvel).", { text: "glegol y[odoze].", rejection: "turnWordModifier" }],
+      reject: ["y(odoze).", "y(zalazun vezuvel).", { text: "glegol y[odoze].", rejection: "turnWordBare" }],
     },
 
     // ---- the close-all `|` (`enforceSpanClosers`, enforce.ts: on the text, before any word exists) ----

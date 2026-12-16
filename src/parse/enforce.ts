@@ -328,8 +328,9 @@ export function diagnoseParseError(input: IToken[], error: unknown): void {
   }
   // Last, the broad shapes where the parse stopped; the checks above name the narrower rules first.
   // A `/w/` word with nothing it can grade after it (clause.md#adjective-detail-w); a `/y/` word after a body word
-  // starts the next turn, which needs a period first (speech-moves.md#turn-y), a `/w/` before it among them.
-  raiseFailure(["wNoHost", "reserved.wOnActOrPolar", "turnMidSentence"], tokens, at);
+  // starts the next turn, which needs a period first (speech-moves.md#turn-y), a `/w/` before it among them; a third
+  // act word right after a stack's two (more-turn-words.md#stacked-acts).
+  raiseFailure(["wNoHost", "reserved.wOnActOrPolar", "actStackThird", "turnMidSentence"], tokens, at);
   // `/w/` words that open a sentence before a noun parse as a reply's words, and the parse stops after them
   // (`welazem zodozel vowurol.`): the last of them grades the word it stopped on.
   if (at > 0) raiseFailure(["wNoHost"], tokens, at - 1);
@@ -343,6 +344,7 @@ const FAILURE_DETAIL: Partial<Record<RejectionId, (matched: IToken[]) => string>
   checkBackBody: (matched) => matched.slice(0, -1).map((token) => token.image).join(" "),
   wNoHost: (matched) => matched[matched.length - 1]!.image,
   turnMidSentence: (matched) => matched.map((token) => token.image).join(" "),
+  actStackThird: (matched) => matched.map((token) => token.image).join(" "),
 };
 
 /** Raise the rejection of the first of the rows `ids` whose `onFailure` matches the failed parse (enforce-failure.ts). */

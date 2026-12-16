@@ -25,7 +25,7 @@ const ROWS: Row[] = [
   { invalid: "zazozon zalazun zoel gelazem hradol blahelan.", rejection: "slotlessHost", valid: "zazozon zalazun zoel gelazem hradol." },
   { invalid: "zazozon globulol.", rejection: "glNoNoun", valid: "globulol zazozon" },
   { invalid: "zazozon dedavol globulol vayebel.", rejection: "glNoNoun", valid: "zazozon globulol dedavol vayebel." },
-  { invalid: "yul yul yul vowurol.", rejection: undefined, valid: "yul yul vowurol." },
+  { invalid: "yul yul yul vowurol.", rejection: "actStackThird", valid: "yul yul vowurol." },
   { invalid: "yel al yol vowurol.", rejection: "turnMidSentence", valid: "al yol yel vowurol." },
   { invalid: "yan vowurol.", rejection: "turnSeriesCall", valid: "yal vowurol." },
   { invalid: "yaen.", rejection: "turnSeriesCall", valid: "yaol." },

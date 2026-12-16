@@ -139,7 +139,7 @@ export type Scope = (typeof SCOPES)[number];
 /**
  * The kinds of word a slot may name where no letter or set says it (a closed list): `hook` any hook form (a vowel
  * part and an ending `l`, `m`, `n` or `r`), with a job row or not; `act` the sentence's act word; `standIn` a stand-in
- * (its series is the slot's `root`); `linker` an `/x/` linker (a content root, a topic compound, or a numbered point).
+ * (its series is the slot's `root`); `linker` a word of the `/x/` opener's slot (a content root, which is a sentence linker or a topic word; an `x` compound, a topic word; or a numbered point).
  */
 export const WORD_KINDS = ["hook", "act", "standIn", "linker"] as const;
 export type WordKind = (typeof WORD_KINDS)[number];

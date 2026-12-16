@@ -56,7 +56,7 @@ export const grammar = {
           title: "*Although*",
           keys: "`overlay:clause_hinge:th` with gloss `although` (`thezem`, frame:hinge, member `although`), alone or under a holder whose seam word is a channel",
           anchors: "`dependents.md#hinges`, `holder.md#what-the-holder-covers`",
-          program: "`holds(Out) :- on(Id).`, `holds(Cond) :- on(Id).` and the marker `holds(although(Cond, Out)) :- on(Id).`, your expectation that the obstacle `Cond` (the clause after `blarl`, or a `bl-` noun as its kind, as row 21 writes it) would normally have stopped `Out`; no rule derives anything from the marker, and it clashes with nothing. A holder right before `thezem` (its frame marked `values.reach: \"expectation\"` in `copyScope`; the `holder` × `hinge.although` pair exception) takes only the marker, `holds(view(H, although(Cond, Out)))` with `via`, and `Out` and `Cond` stay your claim. A holder elsewhere in the clause wraps all three, as *Holders* row 1 does. MAY right before `thezem`, *even if* (`thezem thohem`), a denied or universal claim, any other frame beside it, a carried holder and a say word stay left",
+          program: "`holds(Out) :- on(Id).`, `holds(Cond) :- on(Id).` and the marker `holds(although(Cond, Out)) :- on(Id).`, your expectation that the obstacle `Cond` (the clause after `blarl`, or a `bl-` noun as its kind, as row 21 writes it) would normally have stopped `Out`; no rule derives anything from the marker, and it clashes with nothing. A `bl-` name is the named one as `Cond` (`zazozon vowurol thezem blalazun.`: `although(alazu, owuro(z(azozo)))`), with no `holds(Cond)`, since no row claims that a name is there. A holder right before `thezem` (its frame marked `values.reach: \"expectation\"` in `copyScope`; the `holder` × `hinge.although` pair exception) takes only the marker, `holds(view(H, although(Cond, Out)))` with `via`, and `Out` and `Cond` stay your claim. A holder elsewhere in the clause wraps all three, as *Holders* row 1 does. MAY right before `thezem`, *even if* (`thezem thohem`), a denied or universal claim, any other frame beside it, a carried holder and a say word stay left",
         },
       },
       status: "allowed",
@@ -307,8 +307,7 @@ export const grammar = {
     // ---- the retired hinge shapes ----
     {
       // `/h/` on the goal root (`CLOSED.goal`) with `-m`. The parser runs this row in `enforceWord`
-      // (enforce-word.ts), after `retiredDeonticRoot`. The hand entry's letterless same-role `ovam` fails with
-      // another error (a bare word, questions.md#fill-ask), so it is no witness here.
+      // (enforce-word.ts), after `retiredDeonticRoot`. D-64's letterless same-role `ovam` is the next row's.
       id: "retiredPurposeHinge",
       shape: "word",
       rejection: "retiredPurposeHinge",
@@ -321,6 +320,21 @@ export const grammar = {
       cite: { anchor: "dependents.md#so-that", quote: "An aim is in someone's mind, so the hinge is your stance, like *because*: the aim it names is yours, the speaker's." },
       accept: ["zazozon vowurol thovam blarl zalazun vehohel.", "zazozon vowurol hovan."],
       reject: ["zazozon vowurol hovam blarl zalazun vehohel.", "zazozon vowurol hovam blozulul."],
+    },
+    // D-64's other half: the goal root with no role letter between two phrases, as a same-role word. It is the root's
+    // citation in a clause, a questions-family id, as the other relation roots are (`reserved.sameRoleOtherRelation`,
+    // relations/same-role.ts, D-67).
+    {
+      id: "reserved.sameRolePurpose",
+      shape: "word",
+      rejection: "citationInClause",
+      status: "closed",
+      decision: "D-64",
+      note: "A letterless same-role `ovam`: the letter of a `/th/` relation says whose aim it is, so a form without it drops the meaning",
+      advice: "Purpose is `thovam` (`zazozon vowurol thovam blarl zalazun vehohel.`).",
+      site: "dependents.md#so-that",
+      accept: [],
+      reject: [{ text: "zazozon ovam vowurol.", rejection: "citationInClause" }],
     },
     {
       // `hezem` + a `bl-` noun that is no stand-in or number, with no grounds stand-in after an offset. Its site's code,

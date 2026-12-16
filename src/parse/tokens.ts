@@ -460,7 +460,11 @@ function isPolarWord(word: LexWord): boolean {
   return word.family.series.length > 1 && word.ending !== "n";
 }
 
-/** An `/x/` linker: a content root, a topic compound, or a numbered point (`xrodol` *point 2*, number-roles.md#number-as-discourse-marker-by-marker). */
+/**
+ * A word of the opener's slot, the `Linker` token: a content root (a sentence linker when it is one of `LINKER_ENGLISH`,
+ * else a topic word), an `x` compound (always a topic word, `isTopicCompound`), or a numbered point (`xrodol` *point 2*,
+ * number-roles.md#number-as-discourse-marker-by-marker).
+ */
 export function isLinkerWord(word: LexWord): boolean {
   return word.pos === "x" && (word.family.kind === "content" || word.family.kind === "number" || isTopicCompound(word));
 }

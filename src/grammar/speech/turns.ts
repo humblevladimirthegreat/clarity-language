@@ -71,12 +71,12 @@ export const grammar = {
     },
 
     // ---- calls (turn-word-rules.ts `turnWord`; scope.ts `edgeFrames`) ----
-    // Every turn word on the left edge, a reaction too, reads `edge:vocative` (classes.ts, `/^(leftEdge\.turnWord|…)$/`):
-    // the row follows the engine (run-state R1, Differences).
+    // The grammar's `turnWord` rule is a call or a reaction; the trace names a reaction's node `reaction`
+    // (construction-trace.ts `nodeRule`), so these ids are a call's alone and the reaction's are below.
     {
       id: "sentence.leftEdge.turnWord",
       shape: "placement",
-      summary: "call, greeting, or reaction at the left edge",
+      summary: "call or greeting at the left edge",
       at: ["turn"],
       placement: { scope: "sentence", positions: [{ name: "turnWord", slot: { letters: ["y"] }, min: 1, max: 1 }] },
       reads: { class: "frame:call", classKey: "edge:vocative" },
@@ -85,7 +85,7 @@ export const grammar = {
         { anchor: "speech-moves.md#vocative", quote: "To call someone, put `/y/` before their name, which ends in `-n`." },
         { anchor: "speech-moves.md#vocative", quote: "The call can be the whole turn or come before a clause." },
       ],
-      accept: ["yalazun.", "yalazun yol vowurol.", "yemel gelazem."],
+      accept: ["yalazun.", "yalazun yol vowurol."],
       reject: [],
       prefer: { preferSlot: "opening" },
     },
@@ -121,11 +121,11 @@ export const grammar = {
       reject: [],
       differ: [["yalazun yol vowurol.", "yol zalazun vowurol."]],
     },
-    // A `/ɡ/` package after a turn word, a call's or a reaction's: both read `edge:vocative` (run-state R1, Differences).
+    // A `/ɡ/` package after a call; a reaction's is `sentence.reaction.gPackage`.
     {
       id: "sentence.turnWord.gPackage",
       shape: "placement",
-      summary: "/ɡ/ after a call or reaction describes it (family name, *big surprise*)",
+      summary: "/ɡ/ after a call describes the person called (family name)",
       at: ["turn"],
       placement: {
         scope: "sentence",
@@ -139,9 +139,8 @@ export const grammar = {
       cite: [
         { anchor: "speech-moves.md#vocative", quote: "A `/ɡ/` word right after the call describes the person you call, as it would after any noun." },
         { anchor: "speech-moves.md#vocative", quote: "That's how you call someone by their full name: the family name follows the call as a `/ɡ/` word." },
-        { anchor: "speech-moves.md#interjections-reactions", quote: "A `/ɡ/` word right after a reaction describes it, as one after a call describes the person called." },
       ],
-      accept: ["yalon golowon.", "yalazun guzemel.", "yemel gelazem."],
+      accept: ["yalon golowon.", "yalazun guzemel."],
       reject: [],
       prefer: { preferSlot: "afterHost" },
     },
@@ -184,9 +183,27 @@ export const grammar = {
       reject: [],
     },
 
-    // ---- reactions (turn-word-rules.ts `turnWord`) ----
+    // ---- reactions (turn-word-rules.ts `turnWord`; scope.ts `edgeFrames`) ----
+    // A reaction's turn word and what describes it read the reaction's own key, `edge:interjection`, the key of the
+    // frame the reader gives it, never the call's.
     {
-      id: "sentence.turnWord.Interjection",
+      id: "sentence.leftEdge.reaction",
+      shape: "placement",
+      summary: "reaction at the left edge",
+      at: ["turn"],
+      placement: { scope: "sentence", positions: [{ name: "reaction", slot: { letters: ["y"] }, min: 1, max: 1 }] },
+      reads: { class: "frame:attitude", classKey: "edge:interjection" },
+      status: "allowed",
+      cite: [
+        { anchor: "speech-moves.md#interjections-reactions", quote: "An **interjection** is a short reaction or exclamation that stands on its own." },
+        { anchor: "speech-moves.md#interjections-reactions", quote: "To react and then say that something is big, end the reaction with a period and start a new sentence." },
+      ],
+      accept: ["yemel.", "yemel gelazem.", "yemel. zodozel gelazem."],
+      reject: [],
+      prefer: { preferSlot: "opening" },
+    },
+    {
+      id: "sentence.reaction.Interjection",
       shape: "placement",
       summary: "interjection at the left edge",
       at: ["turn"],
@@ -200,6 +217,29 @@ export const grammar = {
       accept: ["yemel.", "yemem.", "yagayul."],
       reject: [],
       differ: [["yemel.", "yemem."]],
+    },
+    {
+      id: "sentence.reaction.gPackage",
+      shape: "placement",
+      summary: "/ɡ/ after a reaction describes it (*big surprise*)",
+      at: ["turn"],
+      placement: {
+        scope: "sentence",
+        positions: [
+          { name: "reaction", slot: { letters: ["y"] }, min: 1, max: 1 },
+          { name: "adjectives", slot: { letters: ["g"] }, min: 1 },
+        ],
+      },
+      reads: { class: "frame:attitude", classKey: "edge:interjection" },
+      status: "allowed",
+      cite: [
+        { anchor: "speech-moves.md#interjections-reactions", quote: "A `/ɡ/` word right after a reaction describes it, as one after a call describes the person called." },
+        { anchor: "speech-moves.md#interjections-reactions", quote: "That's still one reaction, and it doesn't say that anything is big." },
+      ],
+      accept: ["yemel gelazem."],
+      reject: [],
+      differ: [["yemel gelazem.", "yemel. zodozel gelazem."]],
+      prefer: { preferSlot: "afterHost" },
     },
     {
       id: "token.yInterjection",

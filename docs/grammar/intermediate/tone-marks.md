@@ -37,7 +37,7 @@ Page shape read by code:
 - movedFrom entries (9): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #tone-marks-sitting: 1 grammar row cite (src/grammar/)
-- #showing-your-tone: 11 construction homes, 3 rejections, 1 interpreter class, 1 frame key, 1 pair-table rule, 5 boundary cells, 40 grammar row cites (src/grammar/)
+- #showing-your-tone: 11 construction homes, 3 rejections, 1 interpreter class, 1 frame key, 1 pair-table rule, 5 boundary cells, 41 grammar row cites (src/grammar/)
 - #emphasis-and-clefts: 2 grammar row cites (src/grammar/)
 - #speech-manner: 1 grammar row cite (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
@@ -51,7 +51,7 @@ In speech your voice shows how you feel; in writing, a mark in front of a word o
 ### Showing your tone with a mark {#showing-your-tone}
 <!-- Agent summary: tone mark = `!` strong feeling, `?` rising voice, open and not settled (unsure on a claim; in a question, how asking sounds), `%` joking, `&` contrast, `;` warm. Voice only: never changes the speech act (`yel` asks; `?` only raises the voice), and the sentence still ends in a period. Never required; adds nothing when the words already say the tone. Written before what it applies to. Attached to a word → that word, any word, act words too (`?zazozon vowurol.`); attached to a span → the whole span, by the same reach as a word: the span is one box, so a mark before its bracket covers the box (before the bracket = your tone; inside = the quoted speaker's: `zazozon d[?azozon] vezuyol.`); free-standing + space → the words after it, up to the period or the next free-standing mark (`? zazozon vowurol.`). An attached mark overrides the sentence's or span's mark for that word (`! zazozon ?vowurol.`); to mix tones on one word, stack them there. Stack = marks with no space, any order (`?!` = `!?`), each at most twice: doubled → stronger, two marks → mixed; `!!!` and marks separated by a space are rejected. `&` = the only way to single out a word. Speech: no added syllables; `?` raises the whole word's pitch and its vowel pitches keep their order; `!` louder, `;` soft, `&` stressed and slowed, `%` voice quality. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #showing-your-tone | rows a91123ed7bc9 | prose 5cd4b07ac863 | first stamp by agent 2026-12-12
+stamp: #showing-your-tone | rows 04b39251c3cc | prose a6cf8d35fd78 | confirmed by agent 2026-12-16, prose changed
 rows: 16 (src/grammar/speech/tone.ts)
 row tone.mark.strong | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
@@ -91,7 +91,7 @@ row tone.mark.warm2 | word | allowed
   accept: ;;zalazun dodozel vayebel.
 row tone.mark.stack | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
-  also cites: tone-marks.md#showing-your-tone, tone-marks.md#showing-your-tone
+  also cites: tone-marks.md#showing-your-tone, tone-marks.md#showing-your-tone, tone-marks.md#showing-your-tone
   accept: ?! zalazun dodozel vayebel.
 row tone.scope.span | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
@@ -124,7 +124,7 @@ row reserved.newToneMark | word | open
   no spelling: the rule rejects a shape, so the row has no witness
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #showing-your-tone | rows 268566517227 | prose 5cd4b07ac863 | first stamp by agent 2026-12-12
+stamp: #showing-your-tone | rows 268566517227 | prose a6cf8d35fd78 | confirmed by agent 2026-12-16, prose changed
 rows: 1 (src/grammar/spans/islands.ts)
 row tone.scope.island | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone

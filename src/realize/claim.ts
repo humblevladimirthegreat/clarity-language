@@ -379,7 +379,7 @@ function toneMarked(slots: FrameSlots, said: LinkWords, body: readonly string[],
   const { front, polar, linkers, topics } = said;
   const words: Partial<Record<OpeningPosition, readonly string[]>> = { polar, linker: linkers, topic: topics, body };
   // The calls and reactions, the discourse hook and the act words go where their rows place them.
-  placeAt(words, OPENING_POSITIONS, ["sentence.leftEdge.turnWord"], opening);
+  placeAt(words, OPENING_POSITIONS, ["sentence.leftEdge.turnWord", "sentence.leftEdge.reaction"], opening);
   placeAt(words, OPENING_POSITIONS, ["sentence.leftEdge.Hook"], front);
   placeAt(words, OPENING_POSITIONS, ["sentence.leftEdge.Force"], actWords);
   const pieces = OPENING_ORDER.flatMap((position) => words[position] ?? []);

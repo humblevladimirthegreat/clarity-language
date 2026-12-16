@@ -663,8 +663,9 @@ export function enforceDirectiveRemarks(result: ParseResult): void {
 
 /**
  * `/w/` grades a reaction, never a call; a number cheer or a `/y/` span takes no describing words at all
- * (more-turn-words.md#describe-turn-word). The call half is the row `turnWordModifier`, a forbidden partner after the
- * `/w/`: the `/w/` words of a call stand right before it, so the last one is the word before the call.
+ * (more-turn-words.md#describe-turn-word). The call's rule is the row `turnWordModifier`, a forbidden partner after the
+ * `/w/`: the `/w/` words of a call stand right before it, so the last one is the word before the call. The cheer's and
+ * the span's is `turnWordBare`.
  */
 export function enforceTurnWordMods(left: LeftEdge, tables: ClassifyTables): void {
   left.vocativeAdjs?.forEach((mods, i) => {
@@ -676,7 +677,7 @@ export function enforceTurnWordMods(left: LeftEdge, tables: ClassifyTables): voi
     const word = left.interjections[i]!;
     const described = mods.glAdjs.length > 0 || mods.w || mods.adjs.length > 0;
     if (described && (word.family.kind === "number" || word.family.kind === "writingSpan")) {
-      throw new ConstructionError("turnWordModifier", word.raw);
+      throw new ConstructionError("turnWordBare", word.raw);
     }
   });
 }
