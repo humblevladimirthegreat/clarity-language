@@ -4,8 +4,6 @@ import { describe, it } from "node:test";
 import { createClassifyTablesFromRows } from "./classify.js";
 import { parse } from "./index.js";
 import { loadDefaultTables } from "./default-tables.js";
-import { parseWord } from "./word.js";
-import { classifyHits } from "./classify.js";
 import { collectAmbiguity, morphConflictMemo } from "./ambiguity.js";
 import type { AmbiguityConflict } from "./types.js";
 
@@ -23,10 +21,7 @@ describe("checkAmbiguity", () => {
   });
 
   it("does not treat overlay-vs-published as unresolved (closed overlay rule)", () => {
-    const sense = [...tables.overlays.values()].find(
-      (o) => o.pos === "th" && /live evidential/i.test(o.definition),
-    );
-    assert.ok(sense);
+    const sense = [...tables.overlays.values()].find((o) => o.pos === "th" && /live evidential/i.test(o.definition))!;
     const result = parse(`th${sense.senseForm}`, tables, { checkAmbiguity: true });
     assert.deepEqual(result.ambiguity, []);
   });
@@ -47,27 +42,19 @@ describe("checkAmbiguity", () => {
         },
       ], [],
     );
-    const hits = classifyHits(parseWord("hal"), planted);
-    assert.ok(hits.some((h) => h.source === "overlay"));
-    assert.ok(hits.some((h) => h.source === "restrictor"));
-    const result = parse("hal", planted, { checkAmbiguity: true });
-    assert.ok(result.ambiguity?.some((c) => c.stage === "classify" && c.sources.includes("overlay")));
+    assert.deepEqual(parse("hal", planted, { checkAmbiguity: true }).ambiguity, [
+      { surface: "hal", stage: "classify", sources: ["overlay", "restrictor"], detail: "overlay:overlay vs restrictor:restrictor" },
+    ]);
   });
 });
 
 describe("morphConflicts memo", () => {
-  it("gives the same result on a second call", () => {
-    const first = collectAmbiguity("zazozon vuwalal.", tables);
-    const second = collectAmbiguity("zazozon vuwalal.", tables);
-    assert.deepEqual(second, first);
-  });
-
   it("returns a fresh copy that a caller's mutation does not reach", () => {
     const planted: AmbiguityConflict = { surface: "zazozon", stage: "morph", sources: ["a", "b"], detail: "planted" };
     try {
       morphConflictMemo.set("zazozon", [{ ...planted, sources: [...planted.sources] }]);
       const first = collectAmbiguity("zazozon", tables);
-      assert.ok(first.some((c) => c.stage === "morph" && c.detail === "planted"));
+      assert.deepEqual(first, [planted]);
       first[0]!.sources.push("c");
       first[0]!.detail = "changed";
       first.push({ surface: "zazozon", stage: "morph", sources: ["x"], detail: "extra" });

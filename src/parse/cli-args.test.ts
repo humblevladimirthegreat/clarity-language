@@ -1,32 +1,38 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { it } from "node:test";
 
 import { parseCliArgs } from "./cli-args.js";
 
-describe("parseCliArgs", () => {
-  it("keeps Ageben inputs and known flags", () => {
-    const parsed = parseCliArgs(["--check-lexicon", "zazozon vowurol.", "zalazun veruvol."]);
-    assert.equal(parsed.checkLexicon, true);
-    assert.deepEqual(parsed.args, ["zazozon vowurol.", "zalazun veruvol."]);
-  });
+it("parseCliArgs reads the flags and keeps the Ageben inputs", () => {
+  assert.deepEqual(
+    [
+      parseCliArgs(["--check-lexicon", "--rejections", "--constructions", "--at", "clause#adverbs-h", "zazozon vowurol.", "-"]),
+      parseCliArgs(["--llm-prompt", "--loose", "--examples", "3", "zal."]),
+      parseCliArgs(["--json", "--check-ambiguity", "zal."]),
+    ],
+    [
+      { checkAmbiguity: false, constructions: true, checkLexicon: true, llmPrompt: false, loose: false, examples: undefined, json: false, rejections: true, at: "clause#adverbs-h", args: ["zazozon vowurol.", "-"] },
+      { checkAmbiguity: false, constructions: false, checkLexicon: false, llmPrompt: true, loose: true, examples: 3, json: false, rejections: false, at: undefined, args: ["zal."] },
+      { checkAmbiguity: true, constructions: false, checkLexicon: false, llmPrompt: false, loose: false, examples: undefined, json: true, rejections: false, at: undefined, args: ["zal."] },
+    ],
+  );
+});
 
-  it("reads --json, which does not combine with --llm-prompt", () => {
-    assert.equal(parseCliArgs(["--json", "zazozon vowurol."]).json, true);
-    assert.equal(parseCliArgs(["zazozon vowurol."]).json, false);
-    assert.throws(() => parseCliArgs(["--json", "--llm-prompt", "zal."]), /does not combine/);
-  });
-
-  it("reads --at and its point, which stays off --json and --llm-prompt", () => {
-    const parsed = parseCliArgs(["--check-lexicon", "--at", "clause#adverbs-h", "-"]);
-    assert.equal(parsed.at, "clause#adverbs-h");
-    assert.deepEqual(parsed.args, ["-"]);
-    assert.equal(parseCliArgs(["zal."]).at, undefined);
-    assert.throws(() => parseCliArgs(["--at", "clause", "--json", "zal."]), /does not combine/);
-  });
-
-  it("reads --rejections, which does not combine with --llm-prompt", () => {
-    assert.equal(parseCliArgs(["--rejections", "hanurul."]).rejections, true);
-    assert.equal(parseCliArgs(["hanurul."]).rejections, false);
-    assert.throws(() => parseCliArgs(["--rejections", "--llm-prompt", "zal."]), /goes with the gloss report/);
-  });
+it("parseCliArgs refuses --json or --rejections with --llm-prompt, --loose without it, --at with --json, and --examples that is no whole number", () => {
+  const refusal = (raw: string[]): string => {
+    try {
+      parseCliArgs([...raw, "zal."]);
+    } catch (error) {
+      return (error as Error).message;
+    }
+    return "no refusal";
+  };
+  const refused = [["--json", "--llm-prompt"], ["--loose"], ["--at", "clause", "--json"], ["--rejections", "--llm-prompt"], ["--llm-prompt", "--examples", "x"]].map(refusal);
+  assert.deepEqual(refused, [
+    "--llm-prompt prints text; it does not combine with --constructions, --check-ambiguity, or --json",
+    "--loose and --examples go with --llm-prompt",
+    "--at adds lines to the gloss report; it does not combine with --llm-prompt or --json",
+    "--rejections goes with the gloss report or --json, not --llm-prompt",
+    '--examples wants a whole number, not "x"',
+  ]);
 });
