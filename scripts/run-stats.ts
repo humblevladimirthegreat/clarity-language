@@ -1,6 +1,6 @@
 /**
- * What the runs cost: dollars, 7-day points, dollars per phase (per phase owner model, and an old run's per unit and
- * conductor), per line, overhead and outcomes, from
+ * What the runs cost: dollars, 7-day points, dollars per phase (per phase owner model, per launch transport, and an
+ * old run's per unit and conductor), per line, overhead and outcomes, from
  * `tmp/state/full-runs.jsonl` and the usage-window readings in `tmp/state/rate-limits.jsonl`; and the backfill of
  * the schema 2 fields older lines can still give.
  *
@@ -22,7 +22,7 @@ import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { parseRunLine, phaseLabel, readRunLines, type RunLine } from "./lib/full-runs-line.ts";
 import { phaseUnitIds, planAt, planPhases } from "./lib/old-plans.ts";
 import { backfill } from "./lib/run-stats-backfill.ts";
-import { runStats, selectLines, type KindRate, type RunStats, type Selection } from "./lib/run-stats.ts";
+import { runStats, selectLines, TRANSPORTS, type KindRate, type OwnerFigure, type RunStats, type Selection } from "./lib/run-stats.ts";
 import { agentsByType, conductorUsd, sessionSubagents, unitCosts } from "./lib/session-agents.ts";
 import { readHeavyRuns } from "./lib/token-report-story.ts";
 import { history } from "./lib/usage-window-deltas.ts";
@@ -64,6 +64,20 @@ const kind = (r: KindRate): string =>
   `${rate(r.perDollar)} per $ (${r.added} added), ${rate(r.perDollarExMoved)} per $ without moved (${r.addedExMoved})`;
 const when = (epochS: number): string => new Date(epochS * 1000).toISOString().replace(/\.\d+Z$/, "Z");
 
+/** One transport's figure: dollars per phase, then its phases, dollars and handoff fixes. */
+const perPhase = (o: OwnerFigure): string => `${dollars(o.perPhase)} (${o.phases} phases, ${dollars(o.dollars)}, ${o.handoffFixes} handoff fixes)`;
+
+/** The transport block: each transport's total, then per phase owner model the transports side by side. */
+function formatTransports(t: RunStats["transports"]): string[] {
+  const out = [`phase dollars per phase by transport: ${TRANSPORTS.map((k) => `${k} ${perPhase(t[k])}`).join("; ")}`];
+  const models = [...new Set(TRANSPORTS.flatMap((k) => Object.keys(t[k].owners)))].sort();
+  const none: OwnerFigure = { phases: 0, dollars: 0, perPhase: null, handoffFixes: 0 };
+  for (const model of models)
+    // fallback: a model with no phase under one transport shows that transport as zero phases
+    out.push(`  ${model}: ${TRANSPORTS.map((k) => `${k} ${perPhase(t[k].owners[model] ?? none)}`).join("; ")}`);
+  return out;
+}
+
 function format(s: RunStats): string[] {
   const out = [
     `lines: ${s.lines} in ${s.runs} run(s)`,
@@ -86,6 +100,7 @@ function format(s: RunStats): string[] {
   if (ld.missing) out.push(`lines with no line counts: ${ld.missing}`);
   for (const [model, o] of Object.entries(s.owners))
     out.push(`phase owner dollars per phase, ${model}: ${dollars(o.perPhase)} (${o.phases} phases, ${o.handoffFixes} handoff fixes)`);
+  out.push(...formatTransports(s.transports));
   for (const [model, p] of Object.entries(s.perPlannedUnit)) out.push(`old runs, dollars per planned unit, ${model}: ${dollars(p.perUnit)} (${p.units} units in ${p.phases} phases, ${dollars(p.dollars)})`);
   for (const [model, u] of Object.entries(s.unitCosts))
     out.push(`old runs, unit dollars, ${model}: ${u.units} units, mean ${dollars(u.mean)}, median ${dollars(u.median)}, p90 ${dollars(u.p90)}, ${u.continued} continued`);
