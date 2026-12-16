@@ -233,6 +233,9 @@ const ROWS: Row[] = [
   { invalid: "zazozon vowurol thohem burl zalazun vezuvel.", rejection: "standInHost", valid: "zazozon vowurol thevemem barl zalazun vezuvel." },
   { invalid: "zalazun vehohel. zazozon varth.", rejection: "standInRole", valid: "zalazun vehohel. zazozon vezuyol darth." },
   { invalid: "zazozon varl zalazun vehohel.", rejection: "standInRole", valid: "zazozon varn zalazun vehohel." },
+  // `/y/` and `/x/` mark no role, so neither takes a stand-in ending (D-82).
+  { invalid: "yarl zazozon vowurol.", rejection: "standInRole", valid: "yal zazozon vowurol." },
+  { invalid: "zazozon vowurol. xarth zalazun vehohel.", rejection: "standInRole", valid: "zazozon vowurol. xal zalazun vehohel." },
   {
     invalid: "zazozon vowurol thahum blurl zalazun vezuvel.",
     rejection: "standInHostUndo",

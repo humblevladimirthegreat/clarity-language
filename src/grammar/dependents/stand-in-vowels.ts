@@ -65,8 +65,8 @@ export const grammar = {
     // ---- stand-in-vowels.md#stand-in-back: the letters a stand-in takes ----
     // A stand-in on `/ɡ/` `/h/` `/w/` `/th/`, or a forward or back one on `/v/` (`enforceStandIn`,
     // src/parse/enforce-word.ts): split by status, `/ɡ/` closed (D-32), `/h/` `/w/` `/th/` and `/v/` open. On `/v/`
-    // only the named `-rn` has a reading (`word.ending.rn`). The hand entry's `/y/` and `/x/` spellings are accepted
-    // by the parser (run-state R8, Differences) and stay a hand entry.
+    // only the named `-rn` has a reading (`word.ending.rn`). Any stand-in ending on `/y/`, and the back and named ones
+    // on `/x/`, are closed with the forward `/x/` stand-in (D-82, `reserved.standInRole.yx`): neither letter marks a role.
     {
       id: "standInRole",
       shape: "word",
@@ -76,7 +76,7 @@ export const grammar = {
       status: "closed",
       decision: "D-32",
       advice: "For *such*, use whole-stem `-r`; for *like that*, `hewem blarth`.",
-      message: "stand-ins (-rl -rm -rth -rn) fill /z/ /d/ /b/ only; there is no stand-in on /ɡ/ /h/ /w/ /th/, and none on /v/ but a named -rn verb (such is whole-stem -r, like that is `hewem blarth`)",
+      message: "stand-ins (-rl -rm -rth -rn) fill /z/ /d/ /b/ only; there is no stand-in on /ɡ/ /h/ /w/ /th/ /x/ /y/, and none on /v/ but a named -rn verb (such is whole-stem -r, like that is `hewem blarth`)",
       cite: [
         { anchor: "stand-in-vowels.md#stand-in-back", quote: "A stand-in fills a participant's place, so it takes only the letters that [hold a participant](/pronouns#role-pointers) (`/z/`, `/d/`, `/b/`), for the same reason as a pointer." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in fills a role in the main sentence, either the subject, the object, or the `bl-` word after a hinge." },
@@ -112,6 +112,24 @@ export const grammar = {
       cite: { anchor: "stand-in-vowels.md#stand-in-back", quote: "A verb holds no participant, so `/v/` takes no `-rl`, `-rm` or `-rth`: `varl`, `varm` and `varth` are not words." },
       accept: ["zazozon vezuyol darth."],
       reject: ["varl", "varm", "varth", "vorl", "verth", "vaorl", "zalazun vehohel. zazozon varth."],
+    },
+    // Before this row the parser read each spelling with its ending dropped, as the act word (`yarl` as `yal`) or the
+    // clause join (`xarth` as `xal`). A hooked `/x/` join never reaches it (`enforceStandIn`).
+    {
+      id: "reserved.standInRole.yx",
+      shape: "word",
+      rejection: "standInRole",
+      slots: [
+        { letters: ["y"], set: "parser.JOIN_SERIES", endings: ["rl", "rm", "rth", "rn"] },
+        { letters: ["x"], set: "parser.JOIN_SERIES", endings: ["rth", "rn"] },
+      ],
+      slotsList: "rejected",
+      status: "closed",
+      decision: "D-82",
+      advice: "To open a sentence, use the act word (`yal`) or the clause join (`xal`); to point back at what was said, a stand-in on `/z/` `/d/` `/b/` (`zazozon vezuyol darth.`).",
+      cite: { anchor: "stand-in-vowels.md#stand-in-back", quote: "`/y/` and `/x/` words fill no role in a sentence, so they take no stand-in ending either: `yarl`, `yarth` and `xarth` are not words." },
+      accept: ["yal zazozon vowurol.", "zazozon vowurol xal zalazun vehohel.", "zazozon vezuyol darth."],
+      reject: ["yarl", "yarth", "yarn", "xarth", "xarn", "xurth", "yarm", "yorl", "xaorn", "yarl zazozon vowurol.", "zazozon vowurol. xarth zalazun vehohel."],
     },
     // A forward stand-in on `/x/` (`enforceClauseStandIn`, src/parse/enforce-word.ts).
     {

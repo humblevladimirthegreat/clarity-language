@@ -411,14 +411,13 @@ Source: [dependents.md](/stand-in-vowels#stand-in)
 - **closed ([D-32](design-decisions.md)):** For *such*, use whole-stem `-r`; for *like that*, `hewem blarth`. Spellings: `garl`, `garth`, `garm`, `garn`; parser: `standInRole`. Row `standInRole`.
 - **open:** Not guessable: a sentence filling an adverb slot could be its manner, its time, or its condition. For *such*, use whole-stem `-r`; for *like that*, `hewem blarth`. Spellings: `harth`, `tharn`, `warl`, `harl`, `thorm`, `hurm`, `worth`, `thern`; parser: `standInRole`. Row `reserved.standInRole.hwth`.
 - **open:** Not guessable: a verb standing for a sentence could be *does so*, *says so* or *is so*. For *does so*, say the verb again; for *says so*, a say verb with `darth` (`zazozon vezuyol darth.`). Spellings: `varl`, `varm`, `varth`, `vorl`, `verth`, `vaorl`, `zalazun vehohel. zazozon varth.`; parser: `standInRole`. Row `reserved.standInRole.v`.
+- **closed ([D-82](design-decisions.md)):** To open a sentence, use the act word (`yal`) or the clause join (`xal`); to point back at what was said, a stand-in on `/z/` `/d/` `/b/` (`zazozon vezuyol darth.`). Spellings: `yarl`, `yarth`, `yarn`, `xarth`, `xarn`, `xurth`, `yarm`, `yorl`, `xaorn`, `yarl zazozon vowurol.`, `zazozon vowurol. xarth zalazun vehohel.`; parser: `standInRole`. Row `reserved.standInRole.yx`.
 - **closed ([D-82](design-decisions.md)):** For clause *and*, use the clause join `xal` or `xan` (`zazozon vowurol xal zalazun vehohel.`). Spellings: `xarl`, `xorl`, `xerl`, `xurl`, `xarm`, `xorm`, `xerm`, `xurm`; parser: `standInClause`. Row `standInClause`.
 <!-- /generated -->
 
 <!-- generated:unassigned-rows causation -->
 - **open:** Two hinges in a row before a stand-in, other than `thebem thahum` (*only because*) and `thezem thohem` (*even if*): no page says what such a stack means yet. Stack only `thebem thahum` (*only because*) or `thezem thohem` (*even if*). Spellings: `zazozon vowurol thahum thebem blarl zalazun vezuvel.`, `zazozon vowurol thohem thahum blarl zalazun vezuvel.`, `zazozon vowurol thebem thohem blarl zalazun vezuvel.`, `zazozon vowurol thohel thahum blarl zalazun vezuvel.`, `zazozon vowurol herol thahum blarl zalazun vezuvel.`, `zazozon vowurol thahum theyom blarl zalazun vezuvel.`; parser: `hingeStack`. Row `hingeStack`.
 <!-- /generated -->
-
-- **open:** forward, back and named stand-ins (`-rl` `-rm` `-rth` `-rn`) on `/y/`, and back and named stand-ins (`-rth` `-rn`) on `/x/`. Not guessable: `/x/` and `/y/` words already open sentences. *Such* is whole-stem **-r** and *like that* is `hewem blarth`.
 
 ## Sentence linkers (`/x/`)
 
