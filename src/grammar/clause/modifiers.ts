@@ -202,10 +202,11 @@ export const grammar = {
       same: [["glonumul zodozel vowurol.", "zodozel gonumul vowurol."], ["glonumul glelazem zodozel vowurol.", "zodozel gonumul gelazem vowurol."]],
       differ: [["zodozel glonumul dogozel vayebel.", "zodozel gonumul dogozel vayebel."]],
     },
+    // A `gl-` adjective before a call; a reaction's is `sentence.reaction.glAdj` (src/grammar/speech/more-turns.ts).
     {
       id: "sentence.turnWord.glAdj",
       shape: "placement",
-      summary: "gl- adjective before a call or reaction",
+      summary: "gl- adjective before a call",
       taughtAt: "left-bound-adjectives.md#left-bound-adjectives",
       at: ["turn"],
       placement: {
@@ -221,7 +222,7 @@ export const grammar = {
         { anchor: "speech-moves.md#vocative", quote: "The call can be the whole turn or come before a clause." },
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "That noun can also be a [call](speech-moves.md#vocative), the word you address someone with:" },
       ],
-      accept: ["glonumul yodozel.", "glonumul yodozel. zazozon vowurol.", "glonumul glelazem yalon."],
+      accept: ["glonumul yalazun.", "glonumul yalazun. zazozon vowurol.", "glonumul glelazem yalon."],
       reject: [],
     },
     // A plain `/ɡ/` that opens a clause with a verb: the clause's first predicate, noun or verb unit (past stance words,

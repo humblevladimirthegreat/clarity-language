@@ -5469,7 +5469,7 @@
     "tracked": true
   },
   "src/parse/construction-registry.test.ts": {
-    "hash": "4b0cfd46a05a",
+    "hash": "80ff28892ab1",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5620,7 +5620,7 @@
     "tracked": true
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "4275aba2b6ff",
+    "hash": "a99604f3b260",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5890,7 +5890,7 @@
     "tracked": true
   },
   "src/realize/claim.test.ts": {
-    "hash": "1be64e319e0a",
+    "hash": "1f38abab6112",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

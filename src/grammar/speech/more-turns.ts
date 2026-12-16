@@ -129,15 +129,15 @@ export const grammar = {
 
     // ---- a call or reaction described (more-turn-words.md#describe-turn-word) ----
     // `/w/` right before a reaction: a `/y/` word that is not a call, an act word or a polar word, which no slot names
-    // (the parser's `turnWord` rule picks it out).
+    // (the parser's `turnWord` rule picks it out; the trace names a reaction's node `reaction`).
     {
-      id: "sentence.turnWord.W",
+      id: "sentence.reaction.W",
       shape: "partner",
       summary: "/w/ degree right before a reaction",
       slots: [{ letters: ["y"] }],
       partner: { side: "before", need: "optional", adjacent: true, slot: { letters: ["w"] } },
       predicate: "turnWord",
-      reads: { class: "structure", classKey: "edge:vocative" },
+      reads: { class: "frame:attitude", classKey: "edge:interjection" },
       status: "allowed",
       cite: [
         { anchor: "more-turn-words.md#describe-turn-word", quote: "A reaction can also take a [degree word](/very-and-slightly#grading-a-quality) right before it, to say how strongly it holds." },
@@ -148,6 +148,28 @@ export const grammar = {
       // A house-cast root on `-r` is written by the name (`thingLeaf`, src/realize/terms.ts).
       prefer: { preferSlot: "beforeHost", realize: "thingLeaf" },
       differ: [["yemem.", "welazem yemem."]],
+    },
+    // A `gl-` adjective before a reaction; a call's is `sentence.turnWord.glAdj` (src/grammar/clause/modifiers.ts).
+    {
+      id: "sentence.reaction.glAdj",
+      shape: "placement",
+      summary: "gl- adjective before a reaction",
+      at: ["turn"],
+      placement: {
+        scope: "sentence",
+        positions: [
+          { name: "adjectives", slot: { letters: ["g"] }, min: 1 },
+          { name: "reaction", slot: { letters: ["y"] }, min: 1, max: 1 },
+        ],
+      },
+      reads: { class: "frame:attitude", classKey: "edge:interjection" },
+      status: "allowed",
+      cite: [
+        { anchor: "more-turn-words.md#describe-turn-word", quote: "In Ageben, a call or a reaction takes an adjective *before* it, with [`gl-`](/left-bound-adjectives#left-bound-adjectives), the way a noun does." },
+        { anchor: "more-turn-words.md#describe-turn-word", quote: "A `gl-` adjective describes the noun that follows it, and here the call or the reaction stands where that noun would." },
+      ],
+      accept: ["glugomam yuburol.", "welazem glugomam yuburol.", "glonumul yodozel."],
+      reject: [],
     },
     // `turnWordModifier`'s call half: `enforceTurnWordMods` (src/parse/enforce-structure.ts) runs it by `enforceAfterRow`
     // on the last `/w/` before each call of the parsed left edge.
@@ -160,23 +182,26 @@ export const grammar = {
       status: "open",
       note: "The person called is not more or less called.",
       advice: "Grade a reaction with `/w/`; a call takes no degree word (`yalazun.`, or an adjective with `gl-`: `glolamam yalazun.`).",
-      message: "/w/ goes before a reaction, not a call; a number cheer or a span under /y/ takes no gl-, /ɡ/, or /w/",
+      message: "/w/ goes before a reaction, not a call",
       cite: [
         { anchor: "more-turn-words.md#describe-turn-word", quote: "A call takes none: the person you call is not more or less called." },
       ],
       accept: ["welazem glolamam yalazun.", "welazem yemem."],
       reject: ["welazem yalazun."],
     },
-    // The number-cheer and span half: no slot names a number word or a writing span.
+    // A number cheer or a span under `/y/` takes no describing word at all, a rule of its own with an id of its own,
+    // since a message about calls misleads there: no slot names a number word or a writing span, so
+    // `enforceTurnWordMods` raises it.
     {
-      id: "reserved.turnWordModifier.numberOrSpan",
+      id: "turnWordBare",
       shape: "word",
-      rejection: "turnWordModifier",
+      rejection: "turnWordBare",
       slots: [{ letters: ["y"] }],
       predicate: "enforceTurnWordMods",
       status: "open",
       note: "A number cheer already carries its own size, and a span's inside is not graded.",
       advice: "Leave a number cheer or a `/y/` span bare.",
+      message: "a number cheer or a span under /y/ takes no gl-, /ɡ/, or /w/",
       cite: { anchor: "more-turn-words.md#describe-turn-word", quote: "A reaction can also take a [degree word](/very-and-slightly#grading-a-quality) right before it, to say how strongly it holds." },
       accept: [],
       reject: ["yrawagel gelazem.", "glolamam yrawagel.", "welazem yrawagel.", "welazem y<abc>.", "y<abc> gelazem."],
@@ -196,8 +221,7 @@ export const grammar = {
       accept: [],
       reject: ["welazem yel zazozon vowurol.", "welazem yaol."],
     },
-    // Anything between two stacked act words (D-59): the parse stops at the second act word. D-59's third opening act
-    // word (`yul yul yul`) fails in the sentence grammar with no rejection id and stays a hand entry.
+    // Anything between two stacked act words (D-59): the parse stops at the second act word.
     {
       id: "reserved.betweenStackedActs",
       shape: "predicate",
@@ -210,6 +234,38 @@ export const grammar = {
       cite: { anchor: "more-turn-words.md#stacked-acts", quote: "A stack has two act words at most, with nothing between them." },
       accept: [],
       reject: ["yel al yol zazozon vowurol."],
+    },
+    // A third opening act word (D-59): the parse stops at it, right after the two of the stack (`diagnoseParseError`,
+    // src/parse/enforce.ts). `turnMidSentence`'s message would mislead here, since no body stands before the word.
+    {
+      id: "actStackThird",
+      shape: "predicate",
+      rejection: "actStackThird",
+      slots: [{ letters: ["y"] }, { letters: ["y"] }, { letters: ["y"] }],
+      onFailure: { at: ["Force"], before: [{ tokens: ["Force"] }, { tokens: ["Force"] }] },
+      status: "closed",
+      decision: "D-59",
+      advice: "Keep two act words: the real act, then how it sounds (`yul yul vowurol.`).",
+      message: "a stack has two act words at most: the first is the real act and the second how it sounds, so a third has nothing left to say",
+      cite: { anchor: "more-turn-words.md#stacked-acts", quote: "A stack has two act words at most, with nothing between them." },
+      accept: ["yul yul vowurol.", "yol yel vabuvul dubogal zawan."],
+      reject: ["yul yul yul vowurol.", "yel yol yal zazozon vowurol."],
+    },
+    // A `/b/` right after a call or a reaction (D-43) is not hosted by it: it starts the body as the one who receives,
+    // and a body of that one noun, with no sentence before it, is a short reply with nothing to answer
+    // (`enforceVerbless`, the row `shortReplyNoSentence` of src/grammar/fill-ask.ts).
+    {
+      id: "reserved.bOnTurnWord",
+      shape: "predicate",
+      rejection: "shortReplyNoSentence",
+      slots: [{ letters: ["y"] }, { letters: ["b"] }],
+      predicate: "enforceVerbless",
+      status: "closed",
+      decision: "D-43",
+      advice: "Say who or what you react to with a hook and `/b/` (`yohumal ol blazozon.`); a `/b/` right after a call or a reaction starts the body as the one who receives (`yalazun bazozon vezuyol.`).",
+      cite: { anchor: "more-turn-words.md#describe-turn-word", quote: "A bare `/b/` there would start the body as the person who receives." },
+      accept: [],
+      reject: ["yohumal bazozon.", "yalazun bazozon."],
     },
   ],
   prose: {

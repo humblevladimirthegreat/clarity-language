@@ -101,11 +101,11 @@ A noun must come after a `gl-` word. With no noun after it, write a plain `/ɡ/`
 
 That noun can also be a [call](speech-moves.md#vocative), the word you address someone with:
 
-> `glonumul yodozel.`
+> `glonumul yalazun.`
 >
-> [gl-angry | y-dog]
+> [gl-angry | y-Alazun]
 >
-> "Angry dog!" (calling)
+> "Angry Alazun!" (calling)
 
 **Compare with:** on `/b/`, a second-letter `l` is a different job, not a different order. [`bl-`](clause.md#extra-nouns) marks the second person or thing of a relation word and goes right after that word.
 

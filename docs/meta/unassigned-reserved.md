@@ -448,9 +448,11 @@ Source: [speech-moves.md](/firm-soft#firm-or-soft-act), [stacked act words](/mor
 - **closed ([closed root endings](design-decisions.md#closed-root-endings)):** On `/y/`, `-n` calls someone: give the act word `-l`, `-m` or `-r`. Spellings: `yan.`, `yen.`, `yon.`, `yun.`, `yaon.`; parser: `turnSeriesCall`. Row `turnSeriesCall`.
 - **closed ([closed root endings](design-decisions.md#closed-root-endings)):** Ask with `yel` and give both bodies, or use a for-now act word (`yar`, `yer`, `yor`, `yur`). No spelling: the rule rejects a shape. Row `actFillAsk`.
 - **open:** The person called is not more or less called. Grade a reaction with `/w/`; a call takes no degree word (`yalazun.`, or an adjective with `gl-`: `glolamam yalazun.`). Spellings: `welazem yalazun.`; parser: `turnWordModifier`. Row `turnWordModifier`.
-- **open:** A number cheer already carries its own size, and a span's inside is not graded. Leave a number cheer or a `/y/` span bare. Spellings: `yrawagel gelazem.`, `glolamam yrawagel.`, `welazem yrawagel.`, `welazem y<abc>.`, `y<abc> gelazem.`; parser: `turnWordModifier`. Row `reserved.turnWordModifier.numberOrSpan`.
+- **open:** A number cheer already carries its own size, and a span's inside is not graded. Leave a number cheer or a `/y/` span bare. Spellings: `yrawagel gelazem.`, `glolamam yrawagel.`, `welazem yrawagel.`, `welazem y<abc>.`, `y<abc> gelazem.`; parser: `turnWordBare`. Row `turnWordBare`.
 - **open:** Firm and soft already grade the act, and the polar word has its own strengths. Grade the act with its ending (`yom`, `yor`), not with `/w/`. Spellings: `welazem yel zazozon vowurol.`, `welazem yaol.`; parser: `turnMidSentence`. Row `reserved.wOnActOrPolar`.
 - **closed ([D-59](design-decisions.md)):** Put nothing between the two act words; a call, a reaction or a hook goes before the first. Spellings: `yel al yol zazozon vowurol.`; parser: `turnMidSentence`. Row `reserved.betweenStackedActs`.
+- **closed ([D-59](design-decisions.md)):** Keep two act words: the real act, then how it sounds (`yul yul vowurol.`). Spellings: `yul yul yul vowurol.`, `yel yol yal zazozon vowurol.`; parser: `actStackThird`. Row `actStackThird`.
+- **closed ([D-43](design-decisions.md)):** Say who or what you react to with a hook and `/b/` (`yohumal ol blazozon.`); a `/b/` right after a call or a reaction starts the body as the one who receives (`yalazun bazozon vezuyol.`). Spellings: `yohumal bazozon.`, `yalazun bazozon.`; parser: `shortReplyNoSentence`. Row `reserved.bOnTurnWord`.
 <!-- /generated -->
 
 <!-- generated:unassigned-rows questions -->
@@ -460,12 +462,10 @@ Source: [speech-moves.md](/firm-soft#firm-or-soft-act), [stacked act words](/mor
 <!-- /generated -->
 
 <!-- generated:unassigned-rows spans -->
-- **open:** A mention or an aside under `/y/`: a mention talks about a word and an aside comments on the sentence, so neither calls nor reacts. Call or react with an opaque span or a cite (`y<Wow>.`, `y[odoze].`). Spellings: `y(odoze).`, `y(zalazun vezuvel).`, `glegol y[odoze].`; parser: `ySpanType`, `turnWordModifier`. Row `ySpanType`.
+- **open:** A mention or an aside under `/y/`: a mention talks about a word and an aside comments on the sentence, so neither calls nor reacts. Call or react with an opaque span or a cite (`y<Wow>.`, `y[odoze].`). Spellings: `y(odoze).`, `y(zalazun vezuvel).`, `glegol y[odoze].`; parser: `ySpanType`, `turnWordBare`. Row `ySpanType`.
 <!-- /generated -->
 
-- **closed (D-59):** a third opening act word (`yul yul yul`).
 - **closed (D-77):** MIRATIVE on the clause of a command, request or prohibition (`themem`, `themel`, `themer` after `yol` / `yom` / `yor` / `yul` / `yum`). An order is not news. Parser: `directiveMirative`.
-- **closed (D-43):** a `/b/` hosted by a call or reaction; `yohumal bazozon` is a reaction and then a body with a recipient.
 
 ## Spans
 

@@ -79,10 +79,11 @@ export function actOrder(acts: readonly MeaningFrame[]): ActOrder {
 
 /**
  * A call's or a reaction's own describing words (speech-moves.md#vocative, more-turn-words.md#describe-turn-word):
- * each on the side of the `/y/` word its row places it (`sentence.turnWord.W`, `sentence.turnWord.gPackage`): `/w/`
- * words before it, `/ɡ/` words after it. A `gl-` word before it reads as the `/ɡ/` word after it, so it is written so.
+ * each on the side of the `/y/` word its row places it (`sentence.reaction.W`, and `sentence.turnWord.gPackage` or
+ * `sentence.reaction.gPackage` by `rule`, the trace name of the call or the reaction): `/w/` words before it, `/ɡ/`
+ * words after it. A `gl-` word before it reads as the `/ɡ/` word after it, so it is written so.
  */
-function described(head: string, details: readonly MeaningDetail[] | undefined, tables: ClassifyTables): string {
+function described(rule: "turnWord" | "reaction", head: string, details: readonly MeaningDetail[] | undefined, tables: ClassifyTables): string {
   const before: string[] = [];
   const after: string[] = [];
   /** The words on the side of the head that row `id` places its word on (`preferSlot`). */
@@ -93,12 +94,15 @@ function described(head: string, details: readonly MeaningDetail[] | undefined, 
     throw new Error(`realizer rows: ${id} places a turn word's describing word at ${slot ?? "no position"}, not beside it`);
   };
   for (const detail of details ?? []) {
-    if (detail.key === "slot:w") side("sentence.turnWord.W").push(plainWord(detail, "w", detail.values["root"], tables));
-    else if (detail.key === "slot:adj" && detail.values["ending"] === "n" && detail.values["root"] && !detail.details?.length) {
+    if (detail.key === "slot:w") {
+      // A call takes no `/w/` (`turnWordModifier`, more-turn-words.md#describe-turn-word).
+      if (rule !== "reaction") throw noRule("slot:w on a call");
+      side("sentence.reaction.W").push(plainWord(detail, "w", detail.values["root"], tables));
+    } else if (detail.key === "slot:adj" && detail.values["ending"] === "n" && detail.values["root"] && !detail.details?.length) {
       // A name after a name (`yalon golowon`, a family name): its gloss is the name itself (glosses.md#word-shape).
       const root = detail.values["root"];
-      side("sentence.turnWord.gPackage").push(leaf("g", root, "n", tables) ?? `g-${root.charAt(0).toUpperCase()}${root.slice(1)}n`);
-    } else if (detail.key === "slot:adj") side("sentence.turnWord.gPackage").push(plainWord(detail, "g", detail.values["root"], tables));
+      side(`sentence.${rule}.gPackage`).push(leaf("g", root, "n", tables) ?? `g-${root.charAt(0).toUpperCase()}${root.slice(1)}n`);
+    } else if (detail.key === "slot:adj") side(`sentence.${rule}.gPackage`).push(plainWord(detail, "g", detail.values["root"], tables));
     else throw noRule(`${detail.key} on a /y/ word`);
   }
   return unit([...before, head, ...after]);
@@ -126,11 +130,11 @@ export function callGloss(frame: MeaningFrame, tables: ClassifyTables): string {
   if (frame.inner?.length || frame.content || frame.hosted) throw noRule("a call with its own frame");
   const { stanceVowel } = frame.values;
   const head = withPlural(thingLeaf(party, "y", undefined, tables), party.values);
-  if (stanceVowel === undefined) return described(head, frame.details, tables);
+  if (stanceVowel === undefined) return described("turnWord", head, frame.details, tables);
   if (!party.named || party.values?.["plural"]) throw noRule("a talk length on a call that is not one name");
   const length = TALK_LENGTH[stanceVowel];
   if (!length) throw noRule(`a call with the stance vowel ${stanceVowel}`);
-  return described(`${head}-${length}`, frame.details, tables);
+  return described("turnWord", `${head}-${length}`, frame.details, tables);
 }
 
 /**
@@ -147,13 +151,13 @@ export function interjectionGloss(frame: MeaningFrame, tables: ClassifyTables): 
     const { number, marker, ending, ...rest } = frame.values;
     void marker;
     if (Object.keys(rest).length || ownFrames(frame.inner).length || frame.content || frame.hosted || frame.party) throw noRule("a reaction with its own frame");
-    return described(marked(frame.inner, reactionNumberLeaf(number, ending)), frame.details, tables);
+    return described("reaction", marked(frame.inner, reactionNumberLeaf(number, ending)), frame.details, tables);
   }
   const { root, ending, ...rest } = frame.values;
   if (Object.keys(rest).length || ownFrames(frame.inner).length || frame.content || frame.hosted || frame.party) throw noRule("a reaction with its own frame");
   if (!root) throw new Unrealized("missingValue", "a reaction with no root in the view");
   if (ending !== "l" && ending !== "m") throw noRule(`a reaction on -${ending ?? "?"}`);
-  return described(marked(frame.inner, leafOf("y", root, ending, tables)), frame.details, tables);
+  return described("reaction", marked(frame.inner, leafOf("y", root, ending, tables)), frame.details, tables);
 }
 
 /**
