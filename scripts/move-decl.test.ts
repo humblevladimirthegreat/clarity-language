@@ -181,6 +181,25 @@ describe("move-decl", () => {
     }
   });
 
+  it("copies a named import of a module a package re-exports whole (zod's `z`) to TO by the package's name", () => {
+    const pkg = {
+      "node_modules/ns/package.json": JSON.stringify({ name: "ns", types: "index.d.ts" }),
+      "node_modules/ns/index.d.ts": lines('import * as z from "./external.js";', "export { z, z as default };"),
+      "node_modules/ns/external.d.ts": lines("export declare function object<T>(shape: T): { shape: T };", "export type infer<T> = T extends { shape: infer S } ? S : never;"),
+      "package.json": JSON.stringify({ type: "module" }),
+    };
+    const from = (otherBody: string): string =>
+      lines('import { z } from "ns";', "", "const schema = z.object({ a: 1 });", "", "export function make(): z.infer<typeof schema> {", "  return schema.shape;", "}", "", "export function other(): number {", `  ${otherBody}`, "  return 1;", "}");
+    const gone = move(project({ ...pkg, "src/f.ts": from("// no z") }), "src/f.ts", "schema,make", "src/g.ts");
+    assert.ok(!Array.isArray(gone), String(gone));
+    assert.equal(gone["src/g.ts"], lines('import { z } from "ns";', "", "const schema = z.object({ a: 1 });", "", "export function make(): z.infer<typeof schema> {", "  return schema.shape;", "}"));
+    assert.equal(gone["src/f.ts"], lines("export function other(): number {", "  // no z", "  return 1;", "}"));
+    const kept = move(project({ ...pkg, "src/f.ts": from("z.object({});") }), "src/f.ts", "schema,make", "src/g.ts");
+    assert.ok(!Array.isArray(kept), String(kept));
+    assert.equal(kept["src/g.ts"], gone["src/g.ts"]);
+    assert.match(kept["src/f.ts"]!, /^import \{ z \} from "ns";\n/);
+  });
+
   it("moves a declaration with a multi-line doc comment first into a new file, the comment with it", () => {
     const M = lines("export const k = 1;", "", "/**", " * Doc of f,", " * on two lines.", " */", "export function f(): number {", "  return 2;", "}");
     const out = move(project({ "src/m.ts": M }), "src/m.ts", "f", "src/n.ts");

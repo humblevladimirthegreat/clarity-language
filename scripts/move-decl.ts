@@ -316,6 +316,9 @@ function importNames(s: ts.ImportDeclaration): ts.Identifier[] {
  *   symbol for a module).
  * - a default import of a module declared with `export =` (`import assert from "node:assert/strict"`). The
  *   refactor writes it into TO as `import type`, even where the moved code uses it as a value.
+ * - a named import, by a package's name, of a whole module the package re-exports (zod's `import { z } from "zod"`,
+ *   whose `index.d.cts` has `import * as z from "./v4/classic/external.cjs"; export { z }`). The refactor imports
+ *   `{ z }` from the module's own declaration file, which exports no `z`, and as `import type`.
  */
 function hiddenImports(service: ts.LanguageService, file: string, pos: number, end: number): HiddenImport[] {
   const program = service.getProgram();
@@ -343,9 +346,20 @@ function hiddenImports(service: ts.LanguageService, file: string, pos: number, e
       // The unknown symbol (an unresolved import) has no declarations.
       return !!target.declarations?.length && !(target as ts.Symbol & { parent?: ts.Symbol }).parent && !(target.flags & ts.SymbolFlags.Module);
     });
+    const bindings = s.importClause?.namedBindings;
+    const wholeModule =
+      !s.importClause?.isTypeOnly &&
+      ts.isStringLiteral(s.moduleSpecifier) &&
+      !s.moduleSpecifier.text.startsWith(".") &&
+      !!bindings &&
+      ts.isNamedImports(bindings) &&
+      bindings.elements.some((e) => {
+        const sym = !e.isTypeOnly && isUsedAlias(e.name);
+        return !!sym && !!(checker.getAliasedSymbol(sym).flags & ts.SymbolFlags.Module);
+      });
     const name = s.importClause?.name;
     const exportEquals = !!name && !s.importClause.isTypeOnly && !!isUsedAlias(name) && !!checker.getSymbolAtLocation(s.moduleSpecifier)?.exports?.has(ts.InternalSymbolName.ExportEquals);
-    if (unparented || exportEquals) out.push({ text: s.getText(sf), names: ids.map((id) => id.text), start: s.getStart(sf), end: s.end });
+    if (unparented || exportEquals || wholeModule) out.push({ text: s.getText(sf), names: ids.map((id) => id.text), start: s.getStart(sf), end: s.end });
   }
   return out;
 }
@@ -355,16 +369,18 @@ function blankSpans(text: string, spans: { start: number; end: number }[]): stri
   return [...spans].sort((a, b) => b.start - a.start).reduce((t, s) => t.slice(0, s.start) + t.slice(s.start, s.end).replace(/[^\n]/g, " ") + t.slice(s.end), text);
 }
 
-/** Add the hidden imports TO does not already bind, verbatim, before TO's first import (or its first statement). */
+/** Add the hidden imports TO does not already bind, verbatim, before TO's first import (or its first statement, after a blank line). */
 function addHiddenImports(file: string, text: string, hidden: HiddenImport[]): string {
   const sf = parse(file, text);
   const have = topNames(sf);
   const add = hidden.filter((h) => !h.names.some((n) => have.has(n))).map((h) => h.text);
   if (!add.length) return text;
-  const first = sf.statements.find(ts.isImportDeclaration) ?? sf.statements[0];
+  const firstImport = sf.statements.find(ts.isImportDeclaration);
+  const first = firstImport ?? sf.statements[0];
   if (!first) return `${text.trimEnd()}${text.trim() ? "\n" : ""}${add.join("\n")}\n`;
   const at = first.getStart(sf);
-  return `${text.slice(0, at)}${add.join("\n")}\n${text.slice(at)}`;
+  // Above TO's code, with no import of its own to join, a blank line parts the imports from it.
+  return `${text.slice(0, at)}${add.join("\n")}\n${firstImport ? "" : "\n"}${text.slice(at)}`;
 }
 
 /** Drop from FROM each hidden import none of whose names its remaining code uses. */
@@ -782,7 +798,8 @@ export function planMove(opts: MoveOptions): MoveResult {
   if (toExists) next.set(to, dropSelfImports(to, next.get(to)!, options));
   if (hidden.length) {
     next.set(to, addHiddenImports(to, next.get(to)!, hidden));
-    next.set(from, dropUnusedHidden(from, next.get(from)!, hidden));
+    // As above: the blank line after a dropped hidden import that was FROM's only one goes with it.
+    next.set(from, dropUnusedHidden(from, next.get(from)!, hidden).replace(/^\n+/, ""));
   }
   // A file with no relative specifier of its own: a new TO takes its folder's, an existing TO FROM's.
   const fromEnding = specifierEnding(fromText, from) ?? folderEnding(from, root);
