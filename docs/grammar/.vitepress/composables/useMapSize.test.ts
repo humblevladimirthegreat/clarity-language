@@ -9,11 +9,9 @@ describe('useMapSize', () => {
     size.grow()
     assert.equal(size.scale.value, 1.25)
     for (const _ of MAP_SIZES) size.grow()
-    assert.equal(size.scale.value, 2)
-    assert.equal(size.canGrow.value, false)
+    assert.deepEqual([size.scale.value, size.canGrow.value], [2, false])
     for (const _ of MAP_SIZES) size.shrink()
-    assert.equal(size.scale.value, 0.8)
-    assert.equal(size.canShrink.value, false)
+    assert.deepEqual([size.scale.value, size.canShrink.value], [0.8, false])
   })
 
   it('steps from a size between two steps to the next one', () => {
@@ -40,7 +38,6 @@ describe('useMapSize', () => {
     size.onWheel(wheel(-100, false))
     assert.equal(size.scale.value, 1)
     size.onWheel(wheel(-100, true))
-    assert.ok(size.scale.value > 1)
-    assert.equal(stopped, 1)
+    assert.deepEqual([size.scale.value, stopped], [1.22, 1])
   })
 })

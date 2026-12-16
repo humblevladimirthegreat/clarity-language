@@ -54,8 +54,7 @@ describe('isRootsUsedTable', () => {
   it('requires English and Ageben headers', () => {
     const document = docWith(rootsTable)
     const tables = [...document.querySelectorAll('table')] as HTMLTableElement[]
-    assert.equal(isRootsUsedTable(tables[0]!), true)
-    assert.equal(isRootsUsedTable(tables[1]!), false)
+    assert.deepEqual(tables.map(isRootsUsedTable), [true, false])
   })
 })
 
@@ -72,7 +71,10 @@ describe('enhanceRootsTables', () => {
     const tables = [...document.querySelectorAll('table')] as HTMLTableElement[]
     const roots = tables[0]!
     const other = tables[1]!
-    assert.equal(roots.querySelectorAll('button.roots-sort-btn').length, 2)
+    assert.deepEqual(
+      [...roots.querySelectorAll('button.roots-sort-btn')].map((b) => b.getAttribute('aria-label')),
+      ['Sort by English', 'Sort by Ageben'],
+    )
     assert.equal(other.querySelector('button'), null)
     const labels = [...roots.querySelectorAll('th')].map((th) => th.textContent)
     assert.deepEqual(labels, ['English', 'Ageben', 'Same root as', 'Cue'])

@@ -111,16 +111,12 @@ describe('layoutMap', () => {
 
   it('spans a bracket over its members', () => {
     const { nodes, brackets } = layoutMap(root, new Set(), sizes, { bracketLabelHeight: 18 })
-    assert.equal(brackets.length, 1)
-    const b = brackets[0]!
-    const o1 = nodes.find((p) => p.id === 'o1')!
-    const o2 = nodes.find((p) => p.id === 'o2')!
-    assert.equal(b.parent, 'c1')
-    assert.equal(b.top, o1.y)
-    assert.equal(b.bottom, o2.y + o2.height)
-    assert.ok(b.x < o1.x)
-    const a = nodes.find((p) => p.id === 'a')!
-    assert.ok(a.y + a.height <= b.labelY, 'the label strip sits below the node above')
+    const [o1, o2, a] = ['o1', 'o2', 'a'].map((id) => nodes.find((p) => p.id === id)!) as [PlacedNode, PlacedNode, PlacedNode]
+    // The label strip sits below the node above.
+    assert.deepEqual(
+      brackets.map((b) => [b.parent, b.top, b.bottom, b.x < o1.x, a.y + a.height <= b.labelY]),
+      [['c1', o1.y, o2.y + o2.height, true, true]],
+    )
 
     assert.equal(layoutMap(root, new Set(['c1']), sizes).brackets.length, 0)
   })
@@ -175,11 +171,11 @@ describe('layoutMap', () => {
     const open = layoutMap(passage(named), new Set(), wide, options)
     assert.equal(open.brackets.length, 1)
     const b = open.brackets[0]!
-    assert.equal(open.crossLines.length, 1)
+    assert.deepEqual(
+      open.crossLines.map((l) => [l.from, l.to, l.folded, l.x2, l.y2]),
+      [['r', 'c1', false, b.x, (b.top + b.bottom) / 2]],
+    )
     const line = open.crossLines[0]!
-    assert.deepEqual([line.from, line.to, line.folded], ['r', 'c1', false])
-    assert.equal(line.x2, b.x)
-    assert.equal(line.y2, (b.top + b.bottom) / 2)
     const r = open.nodes.find((p) => p.id === 'r')!
     assert.ok(line.x1 >= r.x && line.x1 <= r.x + r.width && line.y1 >= r.y && line.y1 <= r.y + r.height, 'the line leaves the pronoun card')
     assert.deepEqual(crossings(line, open.brackets), [['c1', line.y2]], 'the line meets the bracket only at its end')
@@ -210,16 +206,22 @@ describe('alsoIn', () => {
   const link = root.children[1]!.children[0]!.crossLinks[0]!
 
   it('names the path to a folded-away target, and nothing while it shows', () => {
-    assert.equal(alsoIn(root, new Set(), link), null)
-    assert.equal(alsoIn(root, new Set(['c2']), link), null)
-    assert.deepEqual(alsoIn(root, new Set(['d']), link), ['c1', 'd'])
-    assert.deepEqual(alsoIn(root, new Set(['c1']), link), ['c1', 'd'])
+    assert.deepEqual(
+      [[], ['c2'], ['d'], ['c1']].map((folded) => alsoIn(root, new Set(folded), link)),
+      [null, null, ['c1', 'd'], ['c1', 'd']],
+    )
   })
 
   it('names the path to a target outside the branch shown', () => {
-    assert.deepEqual(alsoIn(root, new Set(), link, 'c2'), ['c1', 'd'])
-    assert.equal(alsoIn(root, new Set(), link, 'c1'), null)
-    assert.deepEqual(alsoIn(root, new Set(['d']), link, 'c1'), ['c1', 'd'])
+    const rows: [string[], string][] = [
+      [[], 'c2'],
+      [[], 'c1'],
+      [['d'], 'c1'],
+    ]
+    assert.deepEqual(
+      rows.map(([folded, shown]) => alsoIn(root, new Set(folded), link, shown)),
+      [['c1', 'd'], null, ['c1', 'd']],
+    )
   })
 })
 
@@ -227,34 +229,48 @@ describe('linkView', () => {
   it('labels a link with its own label, and names where a fold hides the target', () => {
     const root = sample()
     const link = root.children[1]!.children[0]!.crossLinks[0]!
-    assert.deepEqual(linkView(root, new Set(), link), { label: 'it', alsoIn: null })
-    assert.deepEqual(linkView(root, new Set(['d']), link), { label: 'it', alsoIn: ['c1', 'd'] })
+    assert.deepEqual(
+      [[], ['d']].map((folded) => linkView(root, new Set(folded), link)),
+      [
+        { label: 'it', alsoIn: null },
+        { label: 'it', alsoIn: ['c1', 'd'] },
+      ],
+    )
   })
 })
 
 describe('pathTo', () => {
   it('runs from the root to the node, or is null for an id not in the tree', () => {
     const root = sample()
-    assert.deepEqual(pathTo(root, 'd3a')?.map((n) => n.id), ['root', 'c1', 'd', 'd3', 'd3a'])
-    assert.deepEqual(pathTo(root, 'root')?.map((n) => n.id), ['root'])
-    assert.equal(pathTo(root, 'nope'), null)
+    assert.deepEqual(
+      ['d3a', 'root', 'nope'].map((id) => pathTo(root, id)?.map((n) => n.id) ?? null),
+      [['root', 'c1', 'd', 'd3', 'd3a'], ['root'], null],
+    )
   })
 })
 
 describe('foldedBelow', () => {
   it('counts layers from the node the view starts at', () => {
     const root = sample()
-    assert.deepEqual([...foldedBelow(root, 2)].sort(), ['d', 'd3'])
     const c1 = root.children[0]!
-    assert.deepEqual([...foldedBelow(c1, 1)].sort(), ['d', 'd3'])
-    assert.deepEqual([...foldedBelow(c1, 2)].sort(), ['d3'])
+    const rows: [MapNode, number][] = [
+      [root, 2],
+      [c1, 1],
+      [c1, 2],
+    ]
+    assert.deepEqual(
+      rows.map(([from, layers]) => [...foldedBelow(from, layers)].sort()),
+      [['d', 'd3'], ['d', 'd3'], ['d3']],
+    )
   })
 })
 
 describe('bracketTitle', () => {
   it('names the join, its kind and what every item shares', () => {
     const bracket: Bracket = { from: 0, to: 1, join: 'and', badges: ['set'], shared: [] }
-    assert.equal(bracketTitle(bracket), 'A list joined by and (set)')
-    assert.equal(bracketTitle({ ...bracket, badges: [], shared: [node('dog')] }), 'A list joined by and; every item takes dog')
+    assert.deepEqual(
+      [bracket, { ...bracket, badges: [], shared: [node('dog')] }].map(bracketTitle),
+      ['A list joined by and (set)', 'A list joined by and; every item takes dog'],
+    )
   })
 })

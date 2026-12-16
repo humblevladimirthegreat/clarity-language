@@ -16,18 +16,22 @@ const G = `${SITE_ORIGIN}/grammar/`
 
 describe('llms-txt', () => {
   it('maps sidebar links to public slugs', () => {
-    assert.equal(linkSlug('/'), 'index')
-    assert.equal(linkSlug('/claritish/'), 'claritish/index')
-    assert.equal(linkSlug('/clause#role-letters'), 'clause')
+    assert.deepEqual(['/', '/claritish/', '/clause#role-letters'].map(linkSlug), ['index', 'claritish/index', 'clause'])
   })
 
   it('resolves page links to absolute HTML URLs', () => {
-    assert.equal(resolveLink('/clause#x', 'joins'), `${G}clause.html#x`)
-    assert.equal(resolveLink('word-endings.md', 'clause'), `${G}word-endings.html`)
-    assert.equal(resolveLink('could-be.md', 'claritish/labels'), `${G}claritish/could-be.html`)
-    assert.equal(resolveLink('../clause.md#a', 'claritish/labels'), `${G}clause.html#a`)
-    assert.equal(resolveLink('#here', 'joins'), `${G}joins.html#here`)
-    assert.equal(resolveLink('https://example.org/a', 'joins'), 'https://example.org/a')
+    const rows = [
+      ['/clause#x', 'joins'],
+      ['word-endings.md', 'clause'],
+      ['could-be.md', 'claritish/labels'],
+      ['../clause.md#a', 'claritish/labels'],
+      ['#here', 'joins'],
+      ['https://example.org/a', 'joins'],
+    ] as const
+    assert.deepEqual(
+      rows.map(([href, from]) => resolveLink(href, from)),
+      [`${G}clause.html#x`, `${G}word-endings.html`, `${G}claritish/could-be.html`, `${G}clause.html#a`, `${G}joins.html#here`, 'https://example.org/a'],
+    )
   })
 
   it('strips site-only markup and keeps fenced code as written', () => {
@@ -120,15 +124,18 @@ describe('llms-txt', () => {
 
   it('carries the Rules lines into the full and section files', () => {
     const sections = llmsSections()
-    const section = sections.find((s) => s.pages.some((p) => p.slug === 'roles'))
-    const page = section?.pages.find((p) => p.slug === 'roles')
-    assert.ok(section && page)
-    const rules = page.markdown.split('\n').filter((line) => /^> (?:Rules: |form |family )/.test(line))
-    assert.ok(rules.some((line) => line.startsWith('> Rules: ')))
-    assert.ok(rules.some((line) => line.startsWith('> form ')))
+    const section = sections.find((s) => s.pages.some((p) => p.slug === 'roles'))!
+    const page = section.pages.find((p) => p.slug === 'roles')!
+    const lines = page.markdown.split('\n')
+    assert.deepEqual(
+      ['> Rules: ', '> form '].map((start) => lines.some((line) => line.startsWith(start))),
+      [true, true],
+    )
     assert.doesNotMatch(page.markdown, /<!--|^row /m)
-    assert.ok(llmsFull(sections).includes(page.markdown))
-    assert.ok(llmsSectionFile(section).includes(page.markdown))
+    assert.deepEqual(
+      [llmsFull(sections), llmsSectionFile(section)].map((file) => file.includes(page.markdown)),
+      [true, true],
+    )
   })
 
   it('loads every sidebar page with no Vue components left', () => {

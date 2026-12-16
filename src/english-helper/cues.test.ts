@@ -37,21 +37,21 @@ const entries = collectEnglishEntries(page, "docs/grammar/english.md", loadDefau
 const index = buildCueIndex(entries, cueWords);
 
 describe("buildCueIndex", () => {
-  it("lists a heading cue's jobs in table order, linked to Teach", () => {
-    const by = index.get("by")!;
-    assert.deepEqual(by.map((j) => [j.form, j.link]), [["ael + /b/", "hooks.md#extra-noun"], ["om + /b/", "hooks.md#extra-noun"]]);
-    assert.equal(by[0]!.itch, "tool (writes by a hammer)");
-  });
-
-  it("reads cues from an English cell's italics before its parenthesis", () => {
-    assert.equal(index.get("next to")![0]!.link, "hooks.md#deixis");
-    assert.ok(index.has("beside"));
-    assert.ok(!index.has("sits beside me"));
-  });
-
-  it("skips placeholder cues and practice word banks", () => {
-    assert.ok(![...index.keys()].some((k) => k.includes("respectively")));
-    assert.ok(!index.has("dog"));
+  it("lists each cue's jobs in table order, linked to Teach, from an English cell's italics, skipping placeholders and word banks", () => {
+    assert.deepEqual(
+      [...index].map(([cue, jobs]) => [cue, jobs.map((j) => [j.form, j.link, j.itch])]),
+      [
+        [
+          "by",
+          [
+            ["ael + /b/", "hooks.md#extra-noun", "tool (writes by a hammer)"],
+            ["om + /b/", "hooks.md#extra-noun", "place (by the station)"],
+          ],
+        ],
+        ["next to", [["om + /b/", "hooks.md#deixis", "next to / beside (sits beside me)"]]],
+        ["beside", [["om + /b/", "hooks.md#deixis", "next to / beside (sits beside me)"]]],
+      ],
+    );
   });
 });
 

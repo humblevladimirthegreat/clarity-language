@@ -14,8 +14,14 @@ describe("detector table", () => {
 
 describe("hookedJoinSpelling", () => {
   it("spells a time-bounded restrictor from its preposition", () => {
-    assert.equal(hookedJoinSpelling("never", "since", "h"), "huxal");
-    assert.equal(hookedJoinSpelling("always", "throughout", "h"), "huexual");
-    assert.equal(hookedJoinSpelling("always", "around", "h"), "hemxual");
+    const rows = [
+      ["never", "since"],
+      ["always", "throughout"],
+      ["always", "around"],
+    ] as const;
+    assert.deepEqual(
+      rows.map(([join, preposition]) => hookedJoinSpelling(join, preposition, "h")),
+      ["huxal", "huexual", "hemxual"],
+    );
   });
 });

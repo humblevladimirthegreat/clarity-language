@@ -15,12 +15,12 @@ After.`
 
 test('reads each letter, ɡ as g, and cuts the name at its first gloss', () => {
   const letters = parseRoleLetters(TABLE)
-  assert.deepEqual(Object.keys(letters), ['d', 'g', 'b'])
-  assert.equal(letters['d']!.name, 'direct object')
-  assert.equal(letters['b']!.name, 'extra noun')
-  assert.equal(letters['b']!.use, 'extra noun: recipient of the verb; with bl-, the piece after a relation word')
-  assert.equal(roleTitle(letters, 'g'), '/ɡ/: adjective (a property of the noun)')
-  assert.equal(roleTitle(letters, 'y'), '/y/')
+  assert.deepEqual(letters, {
+    d: { form: 'd', name: 'direct object', use: 'direct object (who is acted on)' },
+    g: { form: 'ɡ', name: 'adjective', use: 'adjective (a property of the noun)' },
+    b: { form: 'b', name: 'extra noun', use: 'extra noun: recipient of the verb; with bl-, the piece after a relation word' },
+  })
+  assert.deepEqual([roleTitle(letters, 'g'), roleTitle(letters, 'y')], ['/ɡ/: adjective (a property of the noun)', '/y/'])
 })
 
 test('throws when the table is missing', () => {
@@ -29,5 +29,5 @@ test('throws when the table is missing', () => {
 
 test('clause.md names every noun-role letter the map draws', () => {
   const letters = parseRoleLetters(readFileSync(new URL('../../beginner/clause.md', import.meta.url), 'utf8'))
-  for (const letter of ['z', 'd', 'b', 'v', 'g', 'w', 'h', 'th']) assert.ok(letters[letter], letter)
+  assert.deepEqual(['z', 'd', 'b', 'v', 'g', 'w', 'h', 'th'].filter((letter) => !letters[letter]), [])
 })

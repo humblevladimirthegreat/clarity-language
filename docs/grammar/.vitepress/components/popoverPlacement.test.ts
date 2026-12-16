@@ -9,25 +9,16 @@ function rect(left: number, top: number, width: number, height: number): RectLik
 
 describe('computePopoverPlacement', () => {
   it('places below when there is room', () => {
-    const placement = computePopoverPlacement(rect(100, 100, 80, 24), 240, 120, 8, 800, 600)
-    assert.equal(placement.placement, 'below')
-    assert.equal(placement.top, 132)
-    assert.equal(placement.left, 20)
+    assert.deepEqual(computePopoverPlacement(rect(100, 100, 80, 24), 240, 120, 8, 800, 600), { top: 132, left: 20, placement: 'below' })
   })
 
   it('flips above when below is too tight', () => {
-    const placement = computePopoverPlacement(rect(100, 520, 80, 24), 240, 120, 8, 800, 600)
-    assert.equal(placement.placement, 'above')
-    assert.equal(placement.top, 392)
+    assert.deepEqual(computePopoverPlacement(rect(100, 520, 80, 24), 240, 120, 8, 800, 600), { top: 392, left: 20, placement: 'above' })
   })
 })
 
 describe('unionRect', () => {
   it('wraps multiple token boxes', () => {
-    const merged = unionRect([rect(10, 20, 40, 16), rect(60, 18, 50, 18)])
-    assert.equal(merged.left, 10)
-    assert.equal(merged.top, 18)
-    assert.equal(merged.width, 100)
-    assert.equal(merged.height, 18)
+    assert.deepEqual(unionRect([rect(10, 20, 40, 16), rect(60, 18, 50, 18)]), rect(10, 18, 100, 18))
   })
 })

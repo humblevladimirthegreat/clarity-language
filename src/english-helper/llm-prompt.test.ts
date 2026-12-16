@@ -25,6 +25,8 @@ const tables = loadDefaultTables();
 const data = loadHelperData();
 const context = loadPromptContext(tables);
 
+const headings = (prompt: string) => prompt.match(/^## .+$/gm);
+
 function examplesIn(prompt: string): string[] {
   return [...prompt.matchAll(/^AGEBEN: (.+)$/gm)].map((m) => m[1]!).filter((line) => !line.startsWith("<"));
 }
@@ -33,9 +35,7 @@ describe("English helper prompt", () => {
   it("carries the skeleton, the rules, doc examples, and the English", () => {
     const english = "My sister could not come.";
     const prompt = promptForEnglish([english], data, context);
-    for (const heading of ["## How to write Ageben", "## How to read the gloss", "## Analysis", "## Examples", "## Task", "## English"]) {
-      assert.ok(prompt.includes(heading), heading);
-    }
+    assert.deepEqual(headings(prompt), ["## How to write Ageben", "## How to read the gloss", "## Tags and constructions used here", "## Closed forms", "## Section rules", "## Analysis", "## Examples", "## Task", "## English"]);
     assert.ok(prompt.trimEnd().endsWith(english));
     assert.ok(prompt.includes('clause 1  "My sister could not come."'));
     const examples = examplesIn(prompt);
@@ -51,10 +51,8 @@ describe("English helper prompt", () => {
   it("warns about the syntax errors model drafts made", () => {
     const prompt = promptForEnglish(["The dog and the cat sleep, then they eat."], data, context);
     const rules = prompt.slice(prompt.indexOf("## How to write Ageben"), prompt.indexOf("## How to read the gloss"));
-    assert.ok(rules.includes("### Common mistakes"));
-    for (const phrase of ["never its vowel on its own", "never write the notation", "No commas between words"]) {
-      assert.ok(rules.includes(phrase), phrase);
-    }
+    const phrases = ["### Common mistakes", "never its vowel on its own", "never write the notation", "No commas between words"];
+    assert.deepEqual(phrases.filter((phrase) => !rules.includes(phrase)), []);
   });
 
   it("explains only the constructions its examples use", () => {
@@ -160,23 +158,23 @@ describe("selectHelperExamples", () => {
       ["root:bbbb", 1],
       ["c:rare.construction", 1],
     ]);
-    const picked = selectHelperExamples(wanted, pool, 6).map((p) => p.ageben);
-    assert.equal(picked.length, 2);
-    assert.ok(picked.includes("zeeeel veeeel."));
-    assert.ok(picked.some((a) => a.includes("aaaa") || a.includes("bbbb")));
+    assert.deepEqual(
+      selectHelperExamples(wanted, pool, 6).map((p) => p.ageben),
+      ["zaaaal vbbbbl.", "zeeeel veeeel."],
+    );
   });
 
   it("shows a fragment only for a feature no sentence has", () => {
     const withFragments = [...pool, pair("hgggm baaaal", "until one"), pair("hhhhhm bkkkkl", "before rain")];
     const picked = selectHelperExamples(new Map([["root:aaaa", 1], ["root:kkkk", 1]]), withFragments, 6).map((p) => p.ageben);
-    assert.ok(!picked.includes("hgggm baaaal"));
-    assert.ok(picked.includes("hhhhhm bkkkkl"));
-    assert.ok(picked.some((a) => a.includes("aaaa") && a.endsWith(".")));
+    assert.deepEqual(picked, ["hhhhhm bkkkkl", "zaaaal vcccl."]);
   });
 
   it("matches an English lemma against its inflections", () => {
-    const picked = selectHelperExamples(new Map([["en:walk", 1]]), pool, 6).map((p) => p.sentence);
-    assert.ok(picked.includes("One walks."));
+    assert.deepEqual(
+      selectHelperExamples(new Map([["en:walk", 1]]), pool, 6).map((p) => p.sentence),
+      ["One walks.", "Two walk."],
+    );
   });
 });
 
@@ -184,8 +182,7 @@ describe("verifyDraft", () => {
   it("passes a doc sentence and reports a broken one", () => {
     const doc = context.index.find((p) => p.note == null && !p.ageben.includes("<"))!;
     const ok = verifyDraft(doc.sentence, doc.ageben, tables);
-    assert.equal(ok.error, undefined);
-    assert.equal(ok.gloss, doc.gloss);
+    assert.deepEqual([ok.error, ok.gloss], [undefined, doc.gloss]);
     const broken = verifyDraft(doc.sentence, `${doc.ageben.replace(/\.$/, "")}q.`, tables);
     assert.ok(broken.error);
   });
@@ -219,8 +216,10 @@ describe("verifyDraft", () => {
       .find((s) => s.text === "wheel")!
       .suggestions.find((s): s is RootSuggestion => s.kind === "lexicon" && s.tier === "root")!.form;
     // One word with no end mark, a phrase: with a period it would be a short reply with nothing to answer.
-    assert.equal(verifyDraft(english, `z${wheel}l`, tables, data).words![0]!.check, undefined);
-    assert.equal(verifyDraft(english, `z${wheel}m`, tables, data).words![0]!.check, "other-side");
+    assert.deepEqual(
+      ["l", "m"].map((ending) => verifyDraft(english, `z${wheel}${ending}`, tables, data).words![0]!.check),
+      [undefined, "other-side"],
+    );
   });
 });
 
@@ -233,10 +232,9 @@ describe("closed forms", () => {
   const block = (sheet: string, heading: string, rows: ParadigmBlock["rows"]): ParadigmBlock => ({ sheet: `cheat-sheets/${sheet}.md`, heading, rows });
   const withBlocks = (paradigms: ParadigmBlock[]) => ({ ...data, paradigms, canonical: new Map<string, string>() });
 
-  it("goes before the analysis, and only when a linked section reaches a sheet", () => {
-    const prompt = buildHelperPrompt(input, data, context);
+  it("goes before the section rules and the analysis, and only when a linked section reaches a sheet", () => {
     assert.ok(linked, "the and-list links a joins section");
-    assert.ok(prompt.indexOf("## Closed forms") > 0 && prompt.indexOf("## Closed forms") < prompt.indexOf("## Analysis"));
+    assert.deepEqual(headings(buildHelperPrompt(input, data, context)), ["## How to write Ageben", "## How to read the gloss", "## Tags and constructions used here", "## Closed forms", "## Section rules", "## Analysis", "## Examples", "## Task", "## English"]);
     assert.ok(!promptForEnglish(["A dog sleeps."], data, context).includes("## Closed forms"));
   });
 
@@ -266,15 +264,19 @@ describe("closed forms", () => {
 
   it("shows a line shared by two tables once", () => {
     const lines = closedFormLines(input, withBlocks([block("a", "One", [row("zal", [linked])]), block("a", "Two", [row("zal", [linked]), row("zam", [linked])])]));
-    assert.equal(lines.filter((l) => l.includes("`zal`")).length, 1);
+    assert.deepEqual(lines, ["### One", "- `zal` — zal", "### Two", "- `zam` — zam"]);
   });
 
   it("drops rows past the band of a staged analysis", () => {
     const paradigms = [block("a", "Join", [row("zal", [linked], "beginner"), row("zam", [linked], "advanced")])];
     const staged = [{ english, analysis: analyzeEnglish(data, english, { stage: "beginner" }) }];
-    assert.ok(closedFormLines(input, withBlocks(paradigms)).some((l) => l.includes("`zam`")));
-    assert.ok(!closedFormLines(staged, withBlocks(paradigms)).some((l) => l.includes("`zam`")));
-    assert.ok(closedFormLines(staged, withBlocks(paradigms)).some((l) => l.includes("`zal`")));
+    assert.deepEqual(
+      [input, staged].map((i) => closedFormLines(i, withBlocks(paradigms))),
+      [
+        ["### Join", "- `zal` — zal", "- `zam` — zam"],
+        ["### Join", "- `zal` — zal"],
+      ],
+    );
   });
 });
 
@@ -284,12 +286,6 @@ describe("section rules", () => {
   const links = [...promptLinks(input)];
   const withSummaries = (entries: [string, SectionSummary][]) => ({ ...data, summaries: new Map(entries), canonical: new Map<string, string>() });
   const prompt = (d: HelperData, options = {}) => buildHelperPrompt(input, d, context, { examples: 0, ...options });
-
-  it("goes after the closed forms and before the analysis", () => {
-    const text = buildHelperPrompt(input, data, context);
-    const at = text.indexOf("## Section rules");
-    assert.ok(at > text.indexOf("## Closed forms") && at < text.indexOf("## Analysis"));
-  });
 
   it("lists the linked sections' summaries and form lines, in link order", () => {
     assert.ok(links.length >= 2, "the and-list links two sections");

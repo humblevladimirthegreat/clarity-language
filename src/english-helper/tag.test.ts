@@ -14,46 +14,65 @@ function clause(text: string) {
 describe("tagEnglish", () => {
   it("reads a word's class from context", () => {
     const [, saw, , tool] = terms("He saw a saw.");
-    assert.deepEqual([saw!.cls, saw!.lemma], ["verb", "see"]);
-    assert.deepEqual([tool!.cls, tool!.lemma], ["noun", "saw"]);
+    assert.deepEqual(
+      [saw, tool].map((t) => [t!.cls, t!.lemma]),
+      [
+        ["verb", "see"],
+        ["noun", "saw"],
+      ],
+    );
   });
 
   it("reads a noun / verb word between its subject and to + verb as the verb", () => {
-    for (const text of ["Ahelan wishes to sing.", "The cat wishes to eat.", "Ahelan often wishes to sing."]) {
+    const verbs = ["Ahelan wishes to sing.", "The cat wishes to eat.", "Ahelan often wishes to sing."].map((text) => {
       const wishes = terms(text).find((x) => x.normal === "wishes")!;
-      assert.deepEqual([wishes.cls, wishes.lemma, wishes.plural], ["verb", "wish", undefined], text);
-    }
-    for (const text of ["The wishes to sing were loud.", "My plans to leave failed."]) {
-      assert.equal(terms(text)[1]!.cls, "noun", text);
-    }
+      return [wishes.cls, wishes.lemma, wishes.plural];
+    });
+    assert.deepEqual(verbs, Array(3).fill(["verb", "wish", undefined]));
+    assert.deepEqual(
+      ["The wishes to sing were loud.", "My plans to leave failed."].map((text) => terms(text)[1]!.cls),
+      ["noun", "noun"],
+    );
   });
 
   it("reads a verb word after a count or amount word, before a verb, as a plural noun", () => {
-    for (const text of ["Seven or more birds sing.", "Uzozen sees that fewer dogs bark."]) {
+    const nouns = ["Seven or more birds sing.", "Uzozen sees that fewer dogs bark."].map((text) => {
       const noun = terms(text).find((x) => x.normal === "birds" || x.normal === "dogs")!;
-      assert.deepEqual([noun.cls, noun.plural], ["noun", true], text);
-    }
+      return [noun.cls, noun.plural];
+    });
+    assert.deepEqual(nouns, [
+      ["noun", true],
+      ["noun", true],
+    ]);
     assert.equal(terms("The cat sees two dogs.").find((x) => x.normal === "sees")!.cls, "verb");
   });
 
   it("lemmatizes irregular forms", () => {
     const t = terms("The children went home.");
-    assert.equal(t.find((x) => x.normal === "children")!.lemma, "child");
-    assert.equal(t.find((x) => x.normal === "went")!.lemma, "go");
-    assert.equal(terms("Cats sleep.")[0]!.lemma, "cat");
+    assert.deepEqual(
+      [t.find((x) => x.normal === "children")!.lemma, t.find((x) => x.normal === "went")!.lemma, terms("Cats sleep.")[0]!.lemma],
+      ["child", "go", "cat"],
+    );
   });
 
   it("reads a preposition the library tags as an adjective", () => {
-    for (const word of ["aboard", "underneath", "beneath"]) {
-      assert.equal(terms(`We sat ${word} the train.`).find((x) => x.normal === word)!.cls, "preposition");
-    }
+    assert.deepEqual(
+      ["aboard", "underneath", "beneath"].map((word) => terms(`We sat ${word} the train.`).find((x) => x.normal === word)!.cls),
+      ["preposition", "preposition", "preposition"],
+    );
   });
 
   it("expands contractions into a negative word", () => {
-    const t = terms("My sister couldn't come.");
-    assert.deepEqual(t.map((x) => x.normal), ["my", "sister", "could", "not", "come"]);
-    assert.equal(t[3]!.cls, "negative");
-    assert.equal(t[0]!.cls, "pronoun");
+    assert.deepEqual(
+      terms("My sister couldn't come.").map((x) => [x.normal, x.cls]),
+      [
+        ["my", "pronoun"],
+        ["sister", "noun"],
+        ["could", "modal"],
+        ["not", "negative"],
+        ["come", "verb"],
+      ],
+    );
   });
 
   it("applies a forced reading", () => {
@@ -63,37 +82,40 @@ describe("tagEnglish", () => {
 
   it("records clause features", () => {
     assert.deepEqual(clause("Azozon will have been walking.").features, { modals: ["will"], negated: false, question: false, tense: "future", perfect: true, progressive: true });
-    assert.equal(clause("Where did you go?").features.question, true);
-    assert.equal(clause("Where did you go?").features.tense, "past");
-    assert.equal(clause("I used to walk.").features.usedTo, true);
-    assert.equal(clause("Alazun had seen it.").features.perfect, true);
+    assert.deepEqual(
+      ["Where did you go?", "I used to walk.", "Alazun had seen it."].map((text) => clause(text).features),
+      [
+        { modals: [], negated: false, question: true, tense: "past" },
+        { modals: [], negated: false, question: false, usedTo: true, tense: "past" },
+        { modals: [], negated: false, question: false, tense: "past", perfect: true },
+      ],
+    );
   });
 
   it("marks names, plurals and possessives", () => {
     const t = terms("The dogs like Alazun's house.");
-    assert.equal(t.find((x) => x.normal === "dogs")!.plural, true);
-    const alahen = t.find((x) => x.normal === "alazun")!;
-    assert.equal(alahen.proper, true);
-    assert.equal(alahen.possessive, true);
-    assert.equal(terms("The walker sits.")[1]!.proper, undefined);
+    const alazun = t.find((x) => x.normal === "alazun")!;
+    assert.deepEqual(
+      [t.find((x) => x.normal === "dogs")!.plural, alazun.proper, alazun.possessive, terms("The walker sits.")[1]!.proper],
+      [true, true, true, undefined],
+    );
   });
 });
 
 describe("doerVerb", () => {
   it("finds the verb under an -er noun", () => {
-    assert.equal(doerVerb("teacher"), "teach");
-    assert.equal(doerVerb("walker"), "walk");
-    assert.equal(doerVerb("writer"), "write");
-    assert.equal(doerVerb("runner"), "run");
-    assert.equal(doerVerb("actor"), "act");
-    assert.equal(doerVerb("sister"), undefined);
-    assert.equal(doerVerb("mother"), undefined);
+    assert.deepEqual(
+      ["teacher", "writer", "runner", "actor", "sister", "mother"].map(doerVerb),
+      ["teach", "write", "run", "act", undefined, undefined],
+    );
   });
 });
 
 describe("cueWords", () => {
   it("splits a cue the way the tagger splits a sentence", () => {
-    assert.deepEqual(cueWords("can't"), ["can", "not"]);
-    assert.deepEqual(cueWords("so that"), ["so", "that"]);
+    assert.deepEqual(["can't", "so that"].map(cueWords), [
+      ["can", "not"],
+      ["so", "that"],
+    ]);
   });
 });

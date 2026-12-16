@@ -57,12 +57,16 @@ describe("verifyDraft: a helper bug", () => {
 
   it("still reports a draft the parser rejects as its error", () => {
     const out = verifyDraft("Alazun walks.", "xqq", tables);
-    assert.ok(out.error && !out.gloss, JSON.stringify(out).slice(0, 200));
+    assert.deepEqual({ ...out, error: out.error!.length > 0 }, { english: "Alazun walks.", ageben: "xqq", error: true, unknown: [] });
   });
 
   it("reports a word the parse takes but the gloss cannot read as the draft's error", () => {
-    const out = verifyDraft("Azozon walks.", "zazozon vowurom.", tables);
-    assert.match(out.error ?? "", /unknown word: vowurom/);
+    assert.deepEqual(verifyDraft("Azozon walks.", "zazozon vowurom.", tables), {
+      english: "Azozon walks.",
+      ageben: "zazozon vowurom.",
+      error: "unknown word: vowurom",
+      unknown: [],
+    });
   });
 });
 
