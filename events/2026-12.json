@@ -48600,5 +48600,384 @@
       "id": "rulings-spans-causation",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-16T23:27:57.666Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:27:57.661Z",
+      "id": "rulings-sakes-restrictors",
+      "kind": "taken-up"
+    },
+    "seq": 2739,
+    "subject": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:27:59.446Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 2740,
+    "subject": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:27:59.461Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "run-started"
+    },
+    "seq": 2741,
+    "subject": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:38:06.309Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "phase-started"
+    },
+    "seq": 2742,
+    "subject": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:38:21.647Z",
+    "by": "runner",
+    "command": {
+      "id": "verify-changed-parallel-lints",
+      "kind": "phase-started"
+    },
+    "seq": 2743,
+    "subject": {
+      "id": "verify-changed-parallel-lints",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:38:23.218Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.37
+      },
+      "finished": "1",
+      "id": "verify-changed-parallel-lints",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 32
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 31
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.37
+      }
+    },
+    "seq": 2744,
+    "subject": {
+      "id": "verify-changed-parallel-lints",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:38:23.370Z",
+    "by": "runner",
+    "command": {
+      "id": "verify-changed-parallel-lints",
+      "kind": "finishing"
+    },
+    "seq": 2745,
+    "subject": {
+      "id": "verify-changed-parallel-lints",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:38:23.400Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:38:23.393Z",
+      "id": "verify-changed-parallel-lints",
+      "kind": "step-begun",
+      "main": "7a95ea866db69b5c6dd65e17e2349ee6d9dc8f87",
+      "step": "retro",
+      "tip": "78ea804bb64fa99be18848b9fc4887dc45bc4e5d"
+    },
+    "seq": 2746,
+    "subject": {
+      "id": "verify-changed-parallel-lints",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:38:24.903Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.7
+      },
+      "finished": "1",
+      "id": "rulings-sakes-restrictors",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 32
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 31
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.7
+      }
+    },
+    "seq": 2747,
+    "subject": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:38:30.799Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 32
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 32
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 2748,
+    "subject": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:39:09.714Z",
+    "by": "ui",
+    "command": {
+      "id": "parse-hot-memos",
+      "key": "forceNext",
+      "kind": "settings-mark",
+      "on": true
+    },
+    "seq": 2749,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T23:42:41.415Z",
+    "by": "runner",
+    "command": {
+      "id": "verify-changed-parallel-lints",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 32
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 32
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.71
+      }
+    },
+    "seq": 2750,
+    "subject": {
+      "id": "verify-changed-parallel-lints",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:42:41.442Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:42:41.434Z",
+      "id": "verify-changed-parallel-lints",
+      "kind": "step-begun",
+      "main": "7a95ea866db69b5c6dd65e17e2349ee6d9dc8f87",
+      "step": "rebase",
+      "tip": "03a2ebe1fecd1639beb9e7e9f7288e970981b23f"
+    },
+    "seq": 2751,
+    "subject": {
+      "id": "verify-changed-parallel-lints",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:42:41.535Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:42:41.526Z",
+      "id": "verify-changed-parallel-lints",
+      "kind": "step-begun",
+      "main": "7a95ea866db69b5c6dd65e17e2349ee6d9dc8f87",
+      "step": "rebase",
+      "tip": "f8211b102c9c25f753cf4b44d1accfe687bce9ae"
+    },
+    "seq": 2752,
+    "subject": {
+      "id": "verify-changed-parallel-lints",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:42:43.146Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:42:43.140Z",
+      "id": "verify-changed-parallel-lints",
+      "kind": "step-begun",
+      "main": "7a95ea866db69b5c6dd65e17e2349ee6d9dc8f87",
+      "step": "verify",
+      "tip": "ca47b080ae7752af08bdb8b1da7f89e73512c054"
+    },
+    "seq": 2753,
+    "subject": {
+      "id": "verify-changed-parallel-lints",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:44:19.719Z",
+    "by": "runner",
+    "command": {
+      "id": "verify-changed-parallel-lints",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 32
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 32
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 2754,
+    "subject": {
+      "id": "verify-changed-parallel-lints",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:44:19.779Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:44:19.766Z",
+      "id": "verify-changed-parallel-lints",
+      "kind": "step-begun",
+      "main": "7a95ea866db69b5c6dd65e17e2349ee6d9dc8f87",
+      "step": "merge",
+      "tip": "ca47b080ae7752af08bdb8b1da7f89e73512c054"
+    },
+    "seq": 2755,
+    "subject": {
+      "id": "verify-changed-parallel-lints",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:44:20.035Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:44:20.010Z",
+      "id": "verify-changed-parallel-lints",
+      "kind": "step-begun",
+      "main": "91841041c99417919ed6e38d96ba79a83fccf408",
+      "step": "fold",
+      "tip": "ca47b080ae7752af08bdb8b1da7f89e73512c054"
+    },
+    "seq": 2756,
+    "subject": {
+      "id": "verify-changed-parallel-lints",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:44:20.831Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:44:20.823Z",
+      "id": "verify-changed-parallel-lints",
+      "kind": "step-begun",
+      "main": "91841041c99417919ed6e38d96ba79a83fccf408",
+      "step": "cleanup",
+      "tip": "ca47b080ae7752af08bdb8b1da7f89e73512c054"
+    },
+    "seq": 2757,
+    "subject": {
+      "id": "verify-changed-parallel-lints",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:44:21.253Z",
+    "by": "runner",
+    "command": {
+      "id": "verify-changed-parallel-lints",
+      "kind": "done"
+    },
+    "seq": 2758,
+    "subject": {
+      "id": "verify-changed-parallel-lints",
+      "kind": "story"
+    }
   }
 ]
