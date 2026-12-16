@@ -1,6 +1,6 @@
 # Handoff: rulings-predication-questions
 
-**Status:** IN PROGRESS, 2026-12-16, phase 2 done: C1 (identity) and C2 (polar words and check-backs) are committed; C3 is left.
+**Status:** IN PROGRESS, 2026-12-16, phase 3 done: C1 (identity), C2 (polar words and check-backs) and C3 (fill-ask and replies) are committed, and the full `verify` passes; the close (the style tail and the landing) is left.
 
 Story `rulings-predication-questions.md`; design `grammar-rulings.md#predication-questions`, worked as `grammar-rulings.md#how` says, with decisions 5 and 8 of `grammar-rulings.md#open-decisions`. The baseline and the `engine-diff` start record were taken at `f88ab8849` (the branch's fork from `main`).
 
@@ -14,22 +14,22 @@ Items are the epic's (`grammar-rulings.md#predication-questions`); clusters are 
 - D4 (item 3, the `/z/` and `/d/` second label): C1, holds.
 - D5 (item 4, `sentence.gPackage.B` and its key on one section): C1, holds.
 - D6 (item 5, `yel xazozon.` rejected): C2, holds.
-- D7 (item 7, `yel zar vowurol. zar.`): C3, open.
-- D8 (item 9, `yel zazozon dar vayebel.`): C3, open.
-- D9 (item 12, a lone `vul` reply traces `reading.shortReply`): C3, open.
-- D10 (item 13, a reply does not reach past a quote): C3, open.
-- D11 (item 14, D-80's advice): C3, open.
-- D12 (item 15, Fix it 1): C3, open.
-- D13 (item 16, `reading.bareQuestion`'s summary): C3, open.
+- D7 (item 7, `yel zar vowurol. zar.`): C3, holds.
+- D8 (item 9, `yel zazozon dar vayebel.`): C3, holds.
+- D9 (item 12, a lone `vul` reply traces `reading.shortReply`): C3, holds.
+- D10 (item 13, a reply does not reach past a quote): C3, holds.
+- D11 (item 14, D-80's advice): C3, holds.
+- D12 (item 15, Fix it 1): C3, holds.
+- D13 (item 16, `reading.bareQuestion`'s summary): C3, holds.
 - D14 (decision 5, check-backs with any act word): C2, holds.
-- D15 (decision 8, citation answers to blanks): C3, open.
-- D16 (`grammar-rows --check` for the three row paths, `unassigned-rows --write` with no diff): each cluster, then the last phase.
-- D17 (stamps confirmed): each cluster.
-- D18 (`find.mjs --from REV` lists no broken doc example): C2 and C3, the clusters that change the parser.
-- D19 (`engine-diff --diff` shows only the settled items): each cluster, then the last phase.
-- D20 (the phase report names each item's rule; item 6 confirmed unchanged): the last phase; item 6 is confirmed under **Facts**.
-- D21 (`npm run verify -- --changed` passes): each cluster.
-- D22 (`npm run build` is clean): the last phase.
+- D15 (decision 8, citation answers to blanks): C3, holds.
+- D16 (`grammar-rows --check` for the three row paths, `unassigned-rows --write` with no diff): holds after C3; the close runs it again after the style tail.
+- D17 (stamps confirmed): holds after C3; the close confirms again each section the style tail changes.
+- D18 (`find.mjs --from REV` lists no broken doc example): holds after C3.
+- D19 (`engine-diff --diff` shows only the settled items): holds after C3; the close reads it once more.
+- D20 (the phase report names each item's rule; item 6 confirmed unchanged): the last phase, from **Each item's rule** under **Facts**.
+- D21 (`npm run verify -- --changed` passes): holds after C3 (the full `verify` passed); the close runs it after the style tail.
+- D22 (`npm run build` is clean): the full `verify` of phase 3 built clean; the close builds again after the style tail.
 
 ## Done items that hold
 
@@ -40,48 +40,51 @@ Items are the epic's (`grammar-rulings.md#predication-questions`); clusters are 
 - D5: phase 1, Text. `sentence.gPackage.B` has no `taughtAt`, so it is homed on its first cite, `clause.md#extra-nouns`, its key's anchor.
 - D6: phase 2, rule 3. `yel xazozon.` is a reject witness of `reserved.topicOnlyQuestion` (`closed`, D-31), which raises the new rejection id `topicOnlyQuestion`; `grammar-rows --check src/grammar/questions/polar.ts` passes, and `src/parse/invalid-forms.test.ts` holds the form.
 - D14: phase 2, rules 6 and 7. The row `reading.checkBack` states the check-back for every act word, with its key `edge:force`; `polar-inventory.md#check-backs` teaches `yal`, `yol` and `yul`; `src/parse/scope.test.ts` and `src/parse/construction-registry.test.ts` hold it.
+- D7: phase 3, rule 1's intuitive branch (ledger line `rulings-predication-questions-2`). `yel zar vowurol. zar.` is an accept witness of `reading.blankAnswer`, with a `differ` pair against the question said again; `questions.md#fill-ask` says the reply's `-r` is *someone*.
+- D8: phase 3, rule 1's intuitive branch (ledger line `rulings-predication-questions-3`). `yel zazozon dar vayebel. dodozel.` is an accept witness of `reading.blankAnswer`, with the `same` pair `yel zazozon dar vayebel.` / `yel dar zazozon vayebel.`; `questions.md#fill-all` allows it.
+- D9: phase 3, rule 6. `zodozer gelazem. vul.` traces `reading.shortReply` (`src/parse/construction-registry.test.ts`), an accept witness of the row, which now cites the three lone-`vul` sentences.
+- D10: phase 3, rule 1 with no engine change. The `differ` pair `zazozon vowurol. zalazun d[hal.] varuyol.` / `zazozon vowurol. zalazun d[zazozon vowurol hal.] varuyol.` on `reading.shortReply`, the accept witness `zalazun d[zazozon vozuyel] varuyol. hal.`, and the test *a reply never reaches past a quote* in `src/interpret/read-reply.test.ts`.
+- D11: phase 3, Text. The advice of `wReplyHostless` reads `zodozel vowurol. wal guzemel.`, and D-80's entry `zodozel vowurol. welazem gelazem.`
+- D12: phase 3, rule 2. Fix it 1 of `fill-ask-jobs.md#beginner-fix-it` is `yel bar zalazun vezuvel.`, and its answer says what the wrong form means; `lint ageben` passes it (a Fix it wrong form keeps `lint: error` whether or not it parses, and one that parses must read differently from the correction).
+- D13: phase 3, Text.
+- D15: phase 3, rules 1 and 6. A one-noun citation after `zar`, `dar` or `bar` gets the answer link and traces `reading.blankAnswer`, never `reading.greeting`; `questions.md#fill-ask` and `fill-ask-jobs.md#what-kind` drop the `zar` / `dar` limit.
+- D16, D17, D18, D19, D21, D22: phase 3's end. `grammar-rows --check` on `src/grammar/predication/core.ts`, `src/grammar/questions/core.ts`, `src/grammar/questions/polar.ts` and `src/grammar/fill-ask.ts`: 0 findings; `unassigned-rows --write`: unchanged; `find.mjs --from c1dae6d98 --count`: 0; `engine-diff --diff`: the 17 changed outputs are C2's check-backs, the rest added; the full `verify`: PASS, 0 new.
 
 ## Closed files
 
-- `src/grammar/predication/core.ts`
-- `src/grammar/joins/lists.ts`
+The grammar pages and row files the style tail may reword are under **Open files**.
+
 - `src/realize/details-likeness.ts`
-- `docs/grammar/beginner/predication.md`
-- `docs/grammar/intermediate/collectives.md`
 - `docs/grammar/beginner/joins.md`
 - `docs/grammar/beginner/clause.md`
-- `src/grammar/questions/polar.ts`
 - `src/grammar/render-reserved.ts`
 - `src/parse/scope.ts`
 - `src/parse/scope.test.ts`
 - `src/parse/invalid-forms.test.ts`
-- `docs/grammar/intermediate/polar-inventory.md`
-- `docs/grammar/intermediate/topic.md`
+- `src/parse/construction-trace.ts`
+- `src/parse/resolve.ts`
+- `src/parse/resolve.test.ts`
+- `src/parse/verbless.ts`
+- `src/parse/enforce-structure.ts`
+- `src/parse/construction-registry.test.ts`
+- `src/interpret/read-reply.ts`
+- `src/interpret/read-reply.test.ts`
+- `docs/meta/design-decisions.md`
+- `docs/meta/unassigned-reserved.md`
+- `docs/backlog/agent-decisions.tsv`
+- `docs/backlog/follow-ups.md`
 
 ## Clusters left
 
-In order. Each commit names its cluster (`rulings-predication-questions C3: …`).
-
-1. **C3, fill-ask and replies (items 7, 9, 12, 13, 14, 15 and 16, decision 8; D7, D8, D9, D10, D11, D12, D13, D15).** About 90k; split at the seam between the reply engine (items 7, 12, 13, decision 8) and the text items (9, 14, 15, 16) if it will not fit, the engine half first.
-   - `src/grammar/questions/core.ts`: `link.answer`, `reading.blankAnswer`, `reading.bareQuestion` (summary, line 60), the two `prose.pending` entries.
-   - `src/grammar/fill-ask.ts`: `reading.shortReply`, `wReplyHostless` (advice), `shortReplyNoSentence` (the quote cite's witness), the `prose.pending` entries on `#what-kind` and a lone `vul`.
-   - Parser and reader: `src/parse/construction-trace.ts` (`addReadingConstructions`, lines 513 to 540), `src/parse/resolve.ts` (`fillAnswers`, line 1316), `src/parse/verbless.ts`, `src/interpret/read-reply.ts`, `src/parse/construction-registry.test.ts`.
-   - `docs/grammar/beginner/questions.md` (`#fill-ask`, lines 121 to 291; `#fill-all`, lines 330 to 362); `docs/grammar/beginner/fill-ask-jobs.md` (`#what-kind`, `#short-replies`, `#beginner-fix-it`).
-   - `docs/meta/design-decisions.md` (D-80's example), `docs/meta/unassigned-reserved.md` (generated), `docs/backlog/agent-decisions.tsv` (item 9, and item 7 if it takes the intuitive branch).
-2. **The close (D16, D17, D18, D19, D20, D21, D22).** `grammar-rows --check` on the three row paths, `unassigned-rows --write`, `engine-diff --diff`, `find.mjs --from REV`, the full `verify`, `npm run build`, a style tail over the grammar prose the story changed (`predication.md#identity`, `collectives.md#adjectives-g`, `topic.md#topic`, `polar-inventory.md#check-backs`, and C3's sections), and the follow-up under **Facts**.
+1. **The close (D16, D17, D18, D19, D20, D21, D22).** No code is left. In order:
+   - A style tail (`style-editor`) over the grammar prose the story changed: `predication.md#identity`, `collectives.md#adjectives-g`, `topic.md#topic`, `polar-inventory.md#check-backs`, `questions.md#fill-ask` and `#fill-all`, `fill-ask-jobs.md#what-kind`, `#short-replies` and the Fix it 1 answer of `#beginner-fix-it`. Give it the sentences the rows quote (below), since a reworded one needs its cite changed with it.
+   - After it: each cite whose sentence changed, `grammar-rows --check` on the four row files, `grammar-rows -- --prose` on the pages, `grammar-rows --render --write`, `unassigned-rows --write`, `page-readers --write`, `grammar-rows --confirm` for each section `--render` names, `lint:ageben` and `lint:agent-summaries`.
+   - `engine-diff --diff`, `find.mjs --from c1dae6d98 --count`, the full `verify`, then the landing (`land-story`), whose report names each item's rule from **Each item's rule**.
 
 ## Open files
 
-- `src/grammar/fill-ask.ts`: C1 added the reject witness `zalazun gorel dazozon.` and a cite on the identity section to `shortReplyNoSentence`. C3's edits remain: `reading.shortReply`, `wReplyHostless` (advice), the quote witness, the `prose.pending` entries.
-- `docs/grammar/beginner/fill-ask-jobs.md`: C1 only re-rendered the `#short-replies` block and confirmed its stamp. C3's edits remain (`#what-kind`, `#short-replies`, `#beginner-fix-it`).
-- `docs/grammar/beginner/questions.md`: C2 re-rendered the `#polar-particle` block (the row `reading.checkBack` is homed there, `reserved.topicOnlyQuestion` left it), confirmed its stamp, and rewrote Ageben → English item 1 of `#beginner-practice` as a bare question (`zahelan dogobal vayebel. yem.`). C3's edits remain: `#fill-ask` (lines 121 to 291), `#fill-all` (lines 330 to 362).
-- `src/parse/construction-trace.ts`: C2 changed line 516 only (`reading.checkBack` before `reading.bareQuestion`). C3's edits remain in the same function: `reading.blankAnswer` for a citation answer (the `isGreeting` branch) and `reading.shortReply` for a lone `vul` (the `isLoneDenial` branch).
-- `src/parse/verbless.ts`: C2 only exported `isLoneTopic`. C3's edits remain.
-- `src/parse/enforce-structure.ts`: C2 added the `topicOnlyQuestion` check at the top of `enforceVerbless`'s body loop (line 762). C3 edits it only if item 7 or decision 8 adds a rejection there.
-- `src/parse/construction-registry.test.ts`: C2 added the sample `["zazozon vowurol. yal yaol.", "reading.checkBack"]`. C3 adds its samples (a lone `vul`, a citation answer).
-- `docs/meta/design-decisions.md`: C2 changed D-31's *Parser:* ids. C3's edit remains (D-80's example).
-- `docs/meta/unassigned-reserved.md`: generated; C3 writes it again.
-- `docs/backlog/agent-decisions.tsv`: line `rulings-predication-questions-1`; C3 appends item 9's, and item 7's if it is allowed.
+- `docs/grammar/beginner/questions.md`, `docs/grammar/beginner/fill-ask-jobs.md`, `docs/grammar/beginner/predication.md`, `docs/grammar/intermediate/collectives.md`, `docs/grammar/intermediate/topic.md`, `docs/grammar/intermediate/polar-inventory.md`: wording only, from the style tail; no form, example or rule changes.
+- `src/grammar/questions/core.ts`, `src/grammar/questions/polar.ts`, `src/grammar/fill-ask.ts`, `src/grammar/predication/core.ts`, `src/grammar/joins/lists.ts`: a cite's `quote` only, where the style tail rewords its sentence.
 
 ## Facts
 
@@ -122,6 +125,19 @@ In order. Each commit names its cluster (`rulings-predication-questions C3: …`
 - `node scripts/find.mjs --from HEAD --count` before C2's commit: 0. `REV` for D18 is `c1dae6d98`'s rebased twin, the commit *rulings-predication-questions: handoff after phase 1 (C1 done)*, the last before the first parser change.
 - For `docs/backlog/follow-ups.md`, written at this phase's end: the answer to a check-back is not used by the solver.
 
+**Phase 3, what C3 found and settled:**
+
+- **Decision 8.** `fillAnswers` (`src/parse/resolve.ts`) ties a one-noun citation to one blank that asks for a noun and stands alone: `zar`, `dar`, `bar`, or a range blank between two nouns. A blank with `bl` set (the `blar` after a hook) and an adjective, `/h/`, `/w/` or verb blank take none, and a citation there reads as before (a named one as a greeting). `citedLetter` and `cite` (`src/interpret/read-reply.ts`) fill `/b/` too. The trace gives `reading.blankAnswer` for every answer of form `citation`, with or without `yal`; `yel azozon.` (a guess) and `yul azozon.` get none.
+- **Item 12.** `verblessClaim(clause, shared)` is exported from `src/parse/verbless.ts` and returns `"g"`, `"place"` or `undefined`; the trace gives a lone `vul` `reading.shortReply` after a sentence with a verb, after a short reply, and after a claim of kind `"g"` (`zodozer gelazem. vul.`, `zalazun gorel blazozon. vul.`), not after a place claim (`zodozel al blohahal. vul.`), which the reader does not rebuild.
+- **Item 13.** A quote whose first sentence is a short reply does not parse as a cite's words, so the reader leaves the quote unread (`unread … (quoteParse)`, the quote term's `readings` empty) and nothing is carried from the sentence before it.
+- **Item 15.** The prompt was `yol bar zalazun vezuvel.`, with a command word its answer never explained; it is now `yel bar zalazun vezuvel.`, one error, which the answer names (*for whom?*, not *where?*).
+- **Pairs that do not read the same**, each a follow-up: a citation answer and the lettered one (`yel zar vowurol. azozon.` / `… zazozon.`); a reply rebuilt on a sentence with a quote and that sentence said whole; `zodozer gelazem. vul.` and `zodozer gelazem. zodozer gelazem gul.` (the pronoun binds differently, so the row's pair is `zazozon gamahum. vul.` / `zazozon gamahum. zazozon gamahum gul.`).
+- **Sentences the rows quote in the sections the style tail reads** (`grammar-rows -- --prose PAGE` lists a judged sentence left with no verdict): in `questions.md#fill-ask`, *If the blank asks for a noun, as `zar` and `dar` do, and the reply is one noun …*, *The blank already gives the role, so the noun needs no letter.*, *It asks for a noun too, so one noun can be a citation again: …*, *A join `-r` in a reply is not a blank.*, *As in any statement, it stands for one you aren't naming, so in `yel zar vowurol. zar.` the reply is \*Someone.\**; in `#fill-all`, *To ask \*who sees what?\*, put join `-r` in every role you want filled.* and *A blank can also stay where its word sits in a statement, after a known word: …*; in `fill-ask-jobs.md#what-kind`, *It keeps its `g`: a [citation](questions.md#fill-ask) with no letter is a noun, so it answers only a blank that asks for a noun.*; in `#short-replies`, the three lone-`vul` sentences and *A goodbye ends the conversation, and a quote is someone else's words, so a reply never reaches past either.*
+- An agent summary names only forms its own section holds: `fill-ask-jobs.md#what-kind` has no `dar` or `bar`, and `#short-replies` no `dar`.
+- `engine-diff --diff` after C3: 17 changed outputs (10 `read`, 7 `solve`), every one a check-back of C2; C3 changes no recorded output and adds its witnesses and examples.
+
+**Each item's rule** (for the last phase's report, D20): item 1, rule 3 (`allowed`, the row gone); item 2, rule 3 (`closed` under D-33, `noSpelling`); item 3, rule 4; item 4, Text; item 5, rule 3 (`closed` under D-31, the new id `topicOnlyQuestion`); item 6, no change, confirmed; item 7, rule 1, the intuitive branch (allowed); item 8, decision 8, rules 1 and 6; item 9, rule 1, the intuitive branch (allowed); item 10, decision 5, rules 6 and 7; item 11, decision 8; item 12, rule 6; item 13, rule 1, already so in the engine, with its witness; item 14, Text; item 15, rule 2; item 16, Text.
+
 **Other facts:**
 
 - The deleted rulings idea is `git show 4a88e3b3c^:docs/backlog/ideas/grammar-tables/grammar-tables-predication-questions-rulings.md`.
@@ -138,9 +154,10 @@ In order. Each commit names its cluster (`rulings-predication-questions C3: …`
 - **Decision 5, the reader's key** (autonomous, *Following the grammar*): every act word of a check-back is `edge:force`, so the four acts read by one rule; the user decision's readings are on the row's summary and cites.
 - **Decision 5, the home** (autonomous, *Pages and tools in line*): `questions.md#polar-particle`, which first teaches the check-back.
 
-Still open, none of them the user's:
-
-1. **Item 7, a join `-r` in the answer: rejected or allowed.** Review later if allowed (*New learning*); autonomous if rejected (rule 1 as written). Settled in C3, from what a join `-r` means outside a question.
-2. **Item 9, a blank after a known word: allowed.** Review later (rule 1's intuitive branch, as the epic expects), with its ledger line.
-3. **Decision 8, which blanks a one-noun citation can fill.** Autonomous (*Following the grammar*): C3 states the test from what a noun's letters are.
-4. **Item 13, the witness.** Autonomous: the engine already keeps a reply inside its quote, so C3 picks the witness that shows it.
+- **Item 7, a join `-r` in the reply is allowed** (review later, medium; ledger line `rulings-predication-questions-2`): it reads as it does in any statement, and `fill-ask-jobs.md#when` already teaches `har.` as an answer.
+- **Item 9, a blank after a known word is allowed** (review later, medium; ledger line `rulings-predication-questions-3`): blank-first stays the usual order.
+- **Decision 8, which blanks a citation fills** (autonomous, *Following the grammar*): a citation is a noun, so it fills a blank that asks for a noun and stands alone; `fill-ask-jobs.md#where` and `#whose` teach the reply to a hooked `blar` as the hook and the `bl-` word, so a citation there fills nothing, as before.
+- **Item 12, which claims** (autonomous, *Following the grammar*): the page teaches the lone `vul` after a claim for its `/ɡ/` word, and the reader rebuilds only that, so the trace follows the reader.
+- **Item 13, the witness** (autonomous): a `differ` pair and a reader test, since no reject witness can name a sentence inside a quote.
+- **Item 14, D-80's entry** (autonomous, *Writing*): its example shows the reply after a sentence too; the row's `message` is unchanged.
+- **Item 15, the prompt** (autonomous, *Writing*): one error, the one the page teaches.
