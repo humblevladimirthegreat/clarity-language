@@ -38,10 +38,7 @@ const index = buildExampleIndex(grammarDir, tables);
 
 describe("translation prompt core", () => {
   it("explains every prefix the morph line prints", () => {
-    for (const prefix of ["y", "z", "d", "b", "v", "g", "gl", "w", "h", "th", "x", ""]) {
-      assert.ok(GLOSS_READER.prefixes[prefix], `no core line for prefix "${prefix}"`);
-    }
-    const seen = new Set<string>();
+    const seen = new Set<string>(["y", "z", "d", "b", "v", "g", "gl", "w", "h", "th", "x", ""]);
     for (const pair of index) {
       const flat = pair.gloss.replace(/"(?:[^"]|"")*"/g, '""');
       for (const m of flat.matchAll(/(?:^|[\s[|!?%&;])([a-z]{1,2})-(?=[A-Za-z←_0-9"[])/g)) seen.add(m[1]!);
@@ -80,10 +77,14 @@ describe("translation prompt core", () => {
 
   it("writes reader notes in gloss notation, not maintainer slash notation", () => {
     const readers = constructionReaders(tables);
-    for (const id of ["word.xFamily.holder", "number.calendar", "join.o", "sentence.zCoordPart.bar"]) {
-      assert.ok(readers.has(id), `${id} has a reader note`);
-    }
-    for (const [id, text] of readers) assert.doesNotMatch(text, /\/[a-zɡ]{1,2}\//, id);
+    assert.deepEqual(
+      ["word.xFamily.holder", "number.calendar", "join.o", "sentence.zCoordPart.bar"].filter((id) => !readers.has(id)),
+      [],
+    );
+    assert.deepEqual(
+      [...readers].filter(([, text]) => /\/[a-zɡ]{1,2}\//.test(text)).map(([id]) => id),
+      [],
+    );
   });
 });
 
@@ -109,9 +110,8 @@ describe("doc examples", () => {
 
   it("keeps parentheses inside the quotes only for an aside span", () => {
     const plain = examplePair({ ageben: "zazozon vowurol.", free: '"Azozon walks (quietly)."', line: 1 }, "x.md:1", tables);
-    assert.equal(plain, null);
     const aside = examplePair({ ageben: "zazozon vowurol th(hugowul).", free: '"Azozon walks (quietly)."', line: 1 }, "x.md:1", tables);
-    assert.ok(aside?.gloss.includes("ASIDE["));
+    assert.deepEqual([plain, aside?.gloss, aside?.sentence], [null, "z-Azozon | v-walk | th-ASIDE[h-quiet]", "Azozon walks (quietly)."]);
   });
 
   it("reads table rows with italic English", () => {
@@ -122,16 +122,18 @@ describe("doc examples", () => {
   });
 
   it("reads Ageben → English checkpoint answers as the test set", () => {
-    const answers = checkpointAnswers(PRACTICE);
-    assert.equal(answers.length, 3);
-    assert.ok(answers.every((answer) => answer.delimiter === "*" && answer.free.startsWith("*")));
+    assert.deepEqual(checkpointAnswers(PRACTICE), [
+      { ageben: "zalazun dahelan vayebel.", free: "*Alazun sees Ahelan.*", line: 51, delimiter: "*" },
+      { ageben: "zahelan vehohel.", free: "*Ahelan sits.*", line: 59, delimiter: "*" },
+      { ageben: "zahelan vowurol.", free: "*Ahelan walks.*", line: 67, delimiter: "*" },
+    ]);
     const testSet = buildTestSet(grammarDir, tables);
     assert.ok(testSet.length > 250, `test set has ${testSet.length} answers`);
   });
 
   it("fills a SELF slot with the speaker", () => {
     const self = examplePair({ ageben: "SELFxan.", free: '"I have time; we can stay."', line: 1 }, "x.md:1", tables);
-    assert.match(self?.gloss ?? "", /^speaker/);
+    assert.equal(self?.gloss, "speaker-presence");
   });
 
   it("indexes doc examples with their constructions and labels", () => {
@@ -163,24 +165,22 @@ describe("selectExamples", () => {
 
   it("never picks the input's own gloss", () => {
     const picked = selectExamples({ constructions: common, labels: [] }, pool, { count: 5, exclude: ["z-dog  |  v-walk"] });
-    assert.ok(!picked.some((p) => p.gloss === "z-dog | v-walk"));
+    assert.deepEqual(picked.map((p) => p.gloss), ["z-cat | v-walk", "[z-A | z-B | z-rank/more | g-big]"]);
   });
 
   it("shows an example with a note when one shares something rare, and one without", () => {
     const picked = selectExamples({ constructions: [...common, "word.xFamily.holder"], labels: [] }, pool, { count: 2 });
-    assert.ok(picked.some((p) => p.note != null));
-    assert.ok(picked.some((p) => p.note == null));
+    assert.deepEqual(picked.map((p) => p.gloss), ["z-Azozon | th-CLUES-Alazun | v-walk", "z-dog | v-walk"]);
   });
 
   it("does not force in a note example that shares nothing rare", () => {
     const picked = selectExamples({ constructions: common, labels: [] }, pool, { count: 4 });
-    assert.ok(!picked.some((p) => p.note != null));
+    assert.deepEqual(picked.map((p) => p.gloss), ["z-dog | v-walk", "z-cat | v-walk"]);
   });
 
   it("stops at the minimum when nothing else shares a rare feature", () => {
     const picked = selectExamples({ constructions: [...common, "join.o"], labels: [] }, pool, { count: 4 });
-    assert.equal(picked.length, 2);
-    assert.equal(picked[0]!.gloss, "[z-A | z-B | z-rank/more | g-big]");
+    assert.deepEqual(picked.map((p) => p.gloss), ["[z-A | z-B | z-rank/more | g-big]", "z-dog | v-walk"]);
   });
 
   it("picks none for count 0", () => {
@@ -228,7 +228,6 @@ describe("promptForPassage", () => {
 
   it("numbers one gloss line per input and adds the final stop", () => {
     const glosses = passageGlosses(["zazozon vowurol.", "zazozon vowurol"], tables);
-    assert.equal(glosses.length, 2);
     const prompt = promptForPassage(["zazozon vowurol.", "zazozon vowurol"], tables, context);
     assert.ok(prompt.trimEnd().endsWith(`## Gloss lines\n\n1 ${glosses[0]}\n2 ${glosses[1]}`));
   });

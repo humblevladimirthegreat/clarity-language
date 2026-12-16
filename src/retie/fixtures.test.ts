@@ -21,20 +21,20 @@ const FIXTURE = [
 describe("solver fixtures as Markdown", () => {
   it("wraps Ageben lines in code spans, escapes comments, and round-trips", () => {
     const md = fixtureToMarkdown(FIXTURE);
-    assert.equal(md.split("\n")[0], "\\# Names: Azozon stands for Pingu. \"Fly\" is v-wing (`vewobol`).");
-    assert.equal(md.split("\n")[3], "`zul gawozal vewobol.`");
-    assert.equal(md.split("\n")[6], "Sam: `zalazun bazozon varal.`");
+    assert.equal(
+      md,
+      "\\# Names: Azozon stands for Pingu. \"Fly\" is v-wing (`vewobol`).\n\n@ s2\n`zul gawozal vewobol.`\n= Penguins never fly.\n\nSam: `zalazun bazozon varal.`\n",
+    );
     assert.equal(fixtureFromMarkdown(md, FIXTURE), FIXTURE);
   });
 
   it("reties the Ageben lines and the comment's code, never the labels or English", () => {
     const map = new Map([["awoza", "oboza"], ["ewobo", "ezebo"]]);
     const { text } = rewriteMarkdown(fixtureToMarkdown(FIXTURE), map);
-    const out = fixtureFromMarkdown(text, FIXTURE);
-    assert.match(out, /^zul gobozal vezebol\.$/m);
-    assert.match(out, /\(`vezebol`\)/);
-    assert.match(out, /^@ s2$/m);
-    assert.match(out, /^= Penguins never fly\.$/m);
+    assert.equal(
+      fixtureFromMarkdown(text, FIXTURE),
+      FIXTURE.replace("(`vewobol`)", "(`vezebol`)").replace("zul gawozal vewobol.", "zul gobozal vezebol."),
+    );
   });
 
   it("names the golden only for solve-* fixtures", () => {
@@ -65,20 +65,17 @@ describe("Spec fixtures", () => {
     assert.deepEqual(listFixtures(dir, ".spec.ab"), [file]);
     assert.deepEqual(listFixtures(dir), []);
     assert.deepEqual(listFixtures(join(dir, "missing"), ".spec.ab"), []);
-    assert.equal(goldenOf(file), null);
   });
 
   it("reties questions and turns, never the case label, and round-trips", () => {
     const raw = readFileSync(file, "utf8");
     const md = fixtureToMarkdown(raw);
-    assert.equal(md.split("\n")[1], "---lending");
-    assert.equal(md.split("\n")[5], "? `zalazun bazozon varal.`");
-    assert.equal(md.split("\n")[6], "?~ `gawozal vewobol.`");
+    assert.equal(
+      md,
+      "\\# A lending rule.\n---lending\n@ r1\n`zul gawozal vewobol.`\n= Penguins never fly.\n? `zalazun bazozon varal.`\n?~ `gawozal vewobol.`\nSam: `zalazun bazozon varal.`\n",
+    );
     assert.equal(fixtureFromMarkdown(md, raw), raw);
     const map = new Map([["awoza", "oboza"], ["ewobo", "ezebo"]]);
-    const out = fixtureFromMarkdown(rewriteMarkdown(md, map).text, raw);
-    assert.match(out, /^zul gobozal vezebol\.$/m);
-    assert.match(out, /^\?~ gobozal vezebol\.$/m);
-    assert.match(out, /^---lending$/m);
+    assert.equal(fixtureFromMarkdown(rewriteMarkdown(md, map).text, raw), raw.replaceAll("gawozal vewobol.", "gobozal vezebol."));
   });
 });

@@ -32,9 +32,7 @@ describe("sourceComments", () => {
 
   it("reads only the script blocks of a Vue file", () => {
     const source = "<template><!-- `zazawan` --></template>\n<script setup lang=\"ts\">\n// `zazawan`\n</script>\n";
-    const [comment] = sourceComments(source, "X.vue");
-    assert.equal(comment?.text, "// `zazawan`");
-    assert.equal(source.slice(comment!.index, comment!.index + comment!.text.length), comment!.text);
+    assert.deepEqual(sourceComments(source, "X.vue"), [{ index: source.indexOf("// `"), text: "// `zazawan`" }]);
   });
 });
 
@@ -53,7 +51,10 @@ describe("rewriteSourceComments", () => {
       text,
       source.replace("`zazawan vawalal.`", "`zululon vawalal.`").replace("`zazawan`", "`zululon`"),
     );
-    assert.equal(changes.length, 2);
+    assert.deepEqual(changes, [
+      { from: "zazawan", to: "zululon", index: 20 },
+      { from: "zazawan", to: "zululon", index: 85 },
+    ]);
   });
 
   it("keeps a test's own fixture root in its comments", () => {

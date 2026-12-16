@@ -45,20 +45,14 @@ function place(...[rows, overlays, options]: Parameters<typeof placePublishedRoo
 
 describe("frequency priority", () => {
   it("ranks a word by its first line and skips a repeat", () => {
-    const ranks = parseFrequencyRanks("the 100\nof 90\n\nthe 5\n");
-    assert.equal(ranks.get("the"), 1);
-    assert.equal(ranks.get("of"), 2);
-    assert.equal(ranks.size, 2);
+    assert.deepEqual(parseFrequencyRanks("the 100\nof 90\n\nthe 5\n"), new Map([["the", 1], ["of", 2]]));
   });
 
-  it("ranks a common word ahead of an unlisted one", () => {
-    assert.ok(englishRank("the", RANKS) < englishRank("notawordzz", RANKS));
-    assert.equal(englishRank("notawordzz", RANKS), 50001);
-  });
-
-  it("uses the rarest word of a multi-word label", () => {
-    assert.equal(englishRank("the notawordzz", RANKS), englishRank("notawordzz", RANKS));
-    assert.equal(englishRank("The Book", RANKS), englishRank("book", RANKS));
+  it("ranks a listed word by its line, an unlisted one last, and a multi-word label by its rarest word", () => {
+    assert.deepEqual(
+      ["the", "notawordzz", "the notawordzz", "The Book"].map((label) => englishRank(label, RANKS)),
+      [1, 50001, 50001, 5],
+    );
   });
 });
 
@@ -76,8 +70,8 @@ describe("placement", () => {
 
   it("ranks a row by its most frequent sense", () => {
     const grin = { emoji: "😀", concrete: "grin", abstract: "delight", englishByPos: "" };
-    assert.equal(rowPriority(grin, RANKS), englishRank("delight", RANKS));
-    assert.ok(englishRank("delight", RANKS) < englishRank("grin", RANKS));
+    // delight ranks 8th, grin 9th.
+    assert.equal(rowPriority(grin, RANKS), 8);
   });
 
   it("anneals an eligible row to three letters and gives an ordinary row its tail", async () => {
@@ -89,12 +83,10 @@ describe("placement", () => {
       [overlay],
       { annealRestarts: 1, annealSteps: 20, tailSteps: 100 },
     );
-    const ballot = placed.find((row) => row.emoji === "🗳️")!;
-    const grin = placed.find((row) => row.emoji === "😀")!;
-    assert.equal(ballot.length, 3);
-    assert.equal(ballot.root.length, 3);
-    assert.equal(grin.length, 5);
-    assert.match(grin.root, /^[aeou][bdghylmnrvwz][aeou]ma$/);
+    assert.deepEqual(placed, [
+      { emoji: "🗳️", concrete: "ballot", root: "ana", length: 3 },
+      { emoji: "😀", concrete: "grin", root: "uwoma", length: 5 },
+    ]);
   });
 
   it("keeps a row's root length, and the other five-letter roots out of a re-placed row's way", async () => {
@@ -103,9 +95,8 @@ describe("placement", () => {
       [overlay],
       { kept: [{ emoji: "😀", root: "egema" }], tailSteps: 100 },
     );
-    assert.equal(placed[0]!.length, 5);
-    assert.match(placed[0]!.root, /^[aeou][bdghylmnrvwz][aeou]me$/);
-    assert.notEqual(placed[0]!.root.slice(0, 2), "eg");
+    // Not `eg…`, which the kept `egema` holds.
+    assert.deepEqual(placed, [{ emoji: "🗳️", concrete: "ballot", root: "uwome", length: 5 }]);
   });
 
   it("refuses a five-letter row with no kind", async () => {
@@ -122,9 +113,8 @@ describe("placement", () => {
       [overlay, compass],
       { blocked: ["aba"], kept: [{ emoji: "🗳️", root: "aba" }], annealRestarts: 1, annealSteps: 20_000 },
     );
-    const root = placed[0]!.root;
-    assert.notEqual(root.slice(0, 2), "ab", root);
-    assert.match(root, /^[aeou]be$/);
+    // Not `ab…`, which the kept `aba` holds.
+    assert.deepEqual(placed, [{ emoji: "🧭", concrete: "compass", root: "obe", length: 3 }]);
   });
 
   it("never spells a root with an English word the doc lint reads as English", async () => {
@@ -209,8 +199,8 @@ describe("placement", () => {
       overlays: [],
       compounds: [compound("eho", "l", "arewo")],
     });
-    assert.ok(guards.conflicts.some((c) => c.form === "awa" && c.other === "ewo"), JSON.stringify(guards.conflicts));
-    assert.notDeepEqual(anneal(guards), ["awa", "ewo"]);
+    assert.deepEqual(guards.conflicts, [{ item: 0, form: "awa", other: "ewo", stem: "awalarewo" }]);
+    assert.deepEqual(anneal(guards), ["awa", "ogo"]);
   });
 
   it("refuses a kind + shape with more short rows than free forms of its tail", async () => {

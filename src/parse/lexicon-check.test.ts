@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { it } from "node:test";
 
 import { parse } from "./index.js";
 import { loadDefaultTables } from "./default-tables.js";
-import { unknownWords } from "./lexicon-check.js";
+import { type UnknownWord, unknownWords } from "./lexicon-check.js";
 
 // Roots are picked from the lexicon, so a retie that respells them leaves these cases standing.
 const tables = loadDefaultTables();
@@ -26,45 +26,24 @@ const listedStem = [...tables.compounds.keys()][0]!;
 /** A root-shaped spelling with no join letter (so no split) that the lexicon does not publish. */
 const nonsense = ["ababa", "ebebe", "ododo", "ugugu"].find((root) => !tables.published.has(root))!;
 
-describe("unknownWords", () => {
-  it("reports a stem that parses but is not a lexicon word, with its compound split", () => {
-    const words = unknownWords(parse(`z${unlisted.stem}l vowurol.`));
-    assert.equal(words.length, 1);
-    assert.equal(words[0]!.raw, `z${unlisted.stem}l`);
-    assert.deepEqual(words[0]!.maybeCompound, [`${unlisted.left}+l+${unlisted.right}`]);
-  });
-
-  it("does not report a listed compound stem or a published root", () => {
-    assert.deepEqual(unknownWords(parse(`z${listedStem}l vowurol.`)), []);
-  });
-
-  it("does not report a role compound on a listed compound stem", () => {
-    assert.deepEqual(unknownWords(parse(`zwuz${listedStem}l varuyol.`)), []);
-  });
-
-  it("does not report a role compound on an ordinary compound of listed roots", () => {
-    assert.deepEqual(unknownWords(parse(`zwuz${fives[0]}x${fives[1]}l varuyol.`)), []);
-  });
-
-  it("still reports a role compound on an unlisted compound stem", () => {
-    const words = unknownWords(parse(`zwuz${unlisted.stem}l varuyol.`));
-    assert.equal(words.length, 1);
-    assert.equal(words[0]!.raw, `zwuz${unlisted.stem}l`);
-  });
-
-  it("reports a nonsense root with no split", () => {
-    const words = unknownWords(parse(`z${nonsense}l vowurol.`));
-    assert.equal(words.length, 1);
-    assert.deepEqual(words[0]!.maybeCompound, []);
-  });
-
-  it("skips an opaque span", () => {
-    assert.deepEqual(unknownWords(parse("zazozon d<kimchi> vowurol.")), []);
-  });
-
-  it("checks the words inside a cite, not the cite as a whole", () => {
-    assert.deepEqual(unknownWords(parse("zazozon d[zalazun vozuyel. zahelan vowurol.] vezuyol.")), []);
-    const words = unknownWords(parse(`zazozon d[z${nonsense}l vowurol] vezuyol.`));
-    assert.deepEqual(words.map((word) => word.raw), [`z${nonsense}l`]);
-  });
+it("unknownWords reports each word the lexicon does not know, with its compound split", () => {
+  const { left, right, stem } = unlisted;
+  const cases: [string, UnknownWord[]][] = [
+    [`z${stem}l vowurol.`, [{ raw: `z${stem}l`, maybeCompound: [`${left}+l+${right}`] }]],
+    // A listed compound stem, or a role compound on one or on an ordinary compound of listed roots, is known.
+    [`z${listedStem}l vowurol.`, []],
+    [`zwuz${listedStem}l varuyol.`, []],
+    [`zwuz${fives[0]}x${fives[1]}l varuyol.`, []],
+    [`zwuz${stem}l varuyol.`, [{ raw: `zwuz${stem}l`, maybeCompound: [] }]],
+    // A nonsense root splits nowhere.
+    [`z${nonsense}l vowurol.`, [{ raw: `z${nonsense}l`, maybeCompound: [] }]],
+    // An opaque span is skipped; a cite is checked by its words, not as a whole.
+    ["zazozon d<kimchi> vowurol.", []],
+    ["zazozon d[zalazun vozuyel. zahelan vowurol.] vezuyol.", []],
+    [`zazozon d[z${nonsense}l vowurol] vezuyol.`, [{ raw: `z${nonsense}l`, maybeCompound: [] }]],
+  ];
+  assert.deepEqual(
+    cases.map(([text]) => [text, unknownWords(parse(text))]),
+    cases,
+  );
 });

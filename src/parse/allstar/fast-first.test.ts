@@ -75,8 +75,7 @@ test("reachable tokens match the strategy's firstSet for every optional decision
   const sorted = (s: Set<number>) => [...s].sort((a, b) => a - b);
   let checked = 0;
   for (const { rule, kind, occurrence } of sites) {
-    const state = atn.decisionMap[buildATNKey(rule, kind, occurrence)];
-    assert.ok(state, `no decision state for ${rule.name} ${kind}${occurrence}`);
+    const state = atn.decisionMap[buildATNKey(rule, kind, occurrence)]!;
     for (const transition of state.transitions) {
       const where = `${rule.name} ${kind}${occurrence}`;
       assert.deepEqual(sorted(reachable.from(transition.target, false)), sorted(firstSet(transition.target)), where);

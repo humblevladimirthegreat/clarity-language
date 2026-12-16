@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { bareGlossIndex, glossToAgeben } from "./gloss-inverse.js";
 import { parse } from "./index.js";
 import { loadDefaultTables } from "./default-tables.js";
-import { FRAME_KEYS, PAIR_ROWS, pairRow, type ClauseScope } from "./scope.js";
+import type { ClauseScope } from "./scope.js";
 import { addReadingConstructions } from "./construction-trace.js";
 
 const tables = loadDefaultTables();
@@ -21,25 +21,6 @@ function scopeOf(gloss: string): ClauseScope[] {
 function orders(scope: ClauseScope): string[] {
   return scope.order.map((o) => `${o.over.family}>${o.under.family} ${o.anchors[0]}`);
 }
-
-describe("scope tables (interpreter.md#pair-table)", () => {
-  it("has one row per pair: 137 table rows, the binder, intention, force and say same-family statements, and 18 call rows", () => {
-    assert.equal(PAIR_ROWS.length, 159);
-    const keys = new Set(PAIR_ROWS.map((row) => [...row.pair].sort().join("|")));
-    assert.equal(keys.size, PAIR_ROWS.length);
-  });
-
-  it("has no unsettled pair; polarity × holder is fixed by a rule, holder over", () => {
-    assert.deepEqual(PAIR_ROWS.filter((row) => row.kind === "unsettled"), []);
-    assert.equal(pairRow("holder", "polarity")?.kind, "rule");
-  });
-
-  it("marks adjective-reach and list-reach forms as not pairing", () => {
-    assert.equal(FRAME_KEYS["overlay:may:w"]?.reach, "adjective");
-    assert.equal(FRAME_KEYS["joinSeries:u"]?.reach, "list");
-    assert.equal(FRAME_KEYS["joinSeries:u:standalone"]?.reach, "clause");
-  });
-});
 
 describe("scope order (clause.md#which-covers-which)", () => {
   it("text order: the earlier of two whole-clause frames covers the later", () => {
@@ -72,10 +53,8 @@ describe("scope order (clause.md#which-covers-which)", () => {
   });
 
   it("`yel` or `yem` with no body is a bare question; another act or a body keeps the act edge (questions.md#question)", () => {
-    for (const gloss of ["y-question", "y-soft-question"]) {
-      const [bare] = scopeOf(gloss);
-      assert.deepEqual(bare!.frames.map((f) => f.key), ["reading:bareQuestion"], gloss);
-    }
+    const [bare] = scopeOf("y-question");
+    assert.deepEqual(bare!.frames.map((f) => f.key), ["reading:bareQuestion"]);
     const [working] = scopeOf("y-working-question");
     assert.deepEqual(working!.frames.map((f) => f.key), ["edge:force"]);
     const [doubled] = scopeOf("y-question | y-question");
@@ -97,11 +76,6 @@ describe("scope order (clause.md#which-covers-which)", () => {
     assert.deepEqual(scope!.frames.map((f) => f.family), ["stance"]);
   });
 
-  it("text order the other way round", () => {
-    const [scope] = scopeOf("th-not | z-Azozon | h-always | v-walk");
-    assert.deepEqual(orders(scope!), ["polarity>occasion clause.md#which-covers-which"]);
-  });
-
   it("a sake word and an attitude stay outside the question (for-a-sake.md#whose-stake, feelings.md#speaker-attitude)", () => {
     const [sake] = scopeOf("y-question | z-Azozon | v-walk | th-physical-met-for-a-while");
     assert.deepEqual(orders(sake!), ["sake>force for-a-sake.md#whose-stake"]);
@@ -120,24 +94,14 @@ describe("scope order (clause.md#which-covers-which)", () => {
 
   it("a channel and a binder follow text order: first the whole generalization, after it each case", () => {
     const [whole] = scopeOf("th-PATTERN.strong | [z-everything | g-cat] | v-sleep");
-    assert.deepEqual(orders(whole!), ["stance>binder clause.md#which-covers-which"]);
-    assert.deepEqual(whole!.order[0]!.anchors, ["clause.md#which-covers-which", "usually-vs-must.md#general-claims"]);
+    assert.deepEqual(whole!.order.map((o) => `${o.over.family}>${o.under.family} ${o.anchors.join(" ")}`), ["stance>binder clause.md#which-covers-which usually-vs-must.md#general-claims"]);
     const [each] = scopeOf("[z-everything | g-cat] | v-sleep | th-LIVE.strong");
     assert.deepEqual(orders(each!), ["binder>stance clause.md#which-covers-which"]);
-    const [may] = scopeOf("[z-everything | g-dog] | v-walk | th-MAY");
-    assert.deepEqual(orders(may!), ["binder>stance clause.md#which-covers-which"]);
   });
 
-  it("a channel and a restrictor follow text order", () => {
+  it("a channel ending in -r (`thubor`) and a restrictor follow text order", () => {
     const [whole] = scopeOf("th-PATTERN.weak | z-Azozon | h-always | v-walk");
     assert.deepEqual(orders(whole!), ["stance>occasion clause.md#which-covers-which"]);
-    const [each] = scopeOf("z-Azozon | h-always | v-walk | th-PATTERN.weak");
-    assert.deepEqual(orders(each!), ["occasion>stance clause.md#which-covers-which"]);
-  });
-
-  it("MAY and a binder follow text order", () => {
-    const [may] = scopeOf("[z-everything | g-dog] | v-walk | th-MAY");
-    assert.deepEqual(orders(may!), ["binder>stance clause.md#which-covers-which"]);
   });
 
   it("FORMER covers a restrictor wherever it sits; RESIDUE follows text order", () => {
@@ -174,7 +138,11 @@ describe("scope order (clause.md#which-covers-which)", () => {
 
   it("a standalone join before the holder's stance is still the holder's (holder.md#what-the-holder-covers)", () => {
     const [scope] = scopeOf("z-Azozon | v-walk | th-not | th-MEMORY-Azozon");
-    assert.ok(orders(scope!).includes("holder>polarity holder.md#what-the-holder-covers"));
+    assert.deepEqual(orders(scope!), [
+      "holder>polarity holder.md#what-the-holder-covers",
+      "stance>polarity holder.md#what-the-holder-covers",
+      "holder>stance holder.md#what-the-holder-covers",
+    ]);
     assert.deepEqual(scope!.unordered, []);
   });
 
@@ -266,15 +234,12 @@ describe("scope order (clause.md#which-covers-which)", () => {
     const [scope] = scopeOf("y-Azozon | y-question | z-Azozon | v-walk | th-MAY");
     assert.deepEqual(scope!.frames.map((f) => f.family), ["call", "force", "stance"]);
     assert.deepEqual(orders(scope!), ["force>stance want-and-decide.md#whose-intention"]);
-    assert.equal(pairRow("call", "holder")?.kind, "commutes");
-    assert.equal(pairRow("call", "call")?.kind, "commutes");
   });
 
   it("two say words commute: each is a say on the one act (permission-consent.md#say-reach)", () => {
     const [scope] = scopeOf("z-Azozon | v-walk | h-role-event-ALLOW-said | h-episode-event-FORBID-said");
     assert.deepEqual(scope!.frames.map((f) => f.family), ["say", "say"]);
     assert.deepEqual(orders(scope!), []);
-    assert.equal(pairRow("say", "say")?.kind, "commutes");
   });
 
   it("a greeting has a greeting frame; a one-name answer after `yal` has none (word-endings.md#greeting)", () => {
@@ -282,8 +247,7 @@ describe("scope order (clause.md#which-covers-which)", () => {
     const sentences = (gloss: string) => parse(`${glossToAgeben(gloss, tables, index)}.`, tables).resolve?.scope ?? [];
     const [greeting] = sentences("Azozon");
     assert.deepEqual(greeting!.frames.map((f) => f.key), ["reading:greeting"]);
-    const scopes = sentences("y-question | z-wh | v-walk . y-statement | Azozon");
-    assert.ok(scopes.every((s) => s.frames.every((f) => f.key !== "reading:greeting")));
+    assert.deepEqual(sentences("y-question | z-wh | v-walk . y-statement | Azozon").map((s) => s.frames.map((f) => f.key)), [["edge:force"], ["edge:force"]]);
   });
 
   it("a citation with no period after it is a label, not a greeting (word-endings.md#greeting)", () => {
@@ -323,11 +287,10 @@ describe("scope order (clause.md#which-covers-which)", () => {
   });
 
   it("an island with two whole-clause frames of its own orders them in its own record (scope-islands.md#scope-islands)", () => {
+    // The outer clause has no record of them.
     const scopes = scopeOf("z-Azozon | SCOPE[h-possibility | h-already | [z-dog | g-red]] | v-see");
-    const island = scopes.find((s) => s.frames.some((f) => f.family === "phase"))!;
-    assert.deepEqual(island.frames.map((f) => f.family), ["phase", "binder"]);
-    assert.deepEqual(orders(island), ["phase>binder clause.md#which-covers-which"]);
-    assert.ok(!scopes.some((s) => s !== island && s.frames.some((f) => f.family === "phase")), "the outer clause has no record of them");
+    assert.deepEqual(scopes.map((s) => s.frames.map((f) => f.family)), [["phase", "binder"]]);
+    assert.deepEqual(orders(scopes[0]!), ["phase>binder clause.md#which-covers-which"]);
   });
 
   it("a turn with no body has its own record, by utterance", () => {

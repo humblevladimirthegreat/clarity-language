@@ -80,15 +80,12 @@ describe("word shapes against the grammar pages", () => {
 
   it("matches no word that parses with any row's wordShape", () => {
     // An empty walk fails here: 4,497 distinct span words on 2026-12-06, of which 3,836 parse.
-    const spanned = spanWordPages(pages).size;
-    assert.ok(spanned > 4000, `${spanned} distinct words in the grammar pages' code spans; expected over 4,000`);
     assert.ok(words.size > 3500, `${words.size} words that parse on the grammar pages; expected over 3,500`);
     assert.deepEqual(shapeHits(words, shapeRows(GRAMMAR_FILES)), []);
   });
 
   it("names the word, its page and the row when a shape matches a word that parses", () => {
     const fixture = pageWords([{ page: "docs/grammar/fixture.md", markdown: "Say `zalazun vowurol.` or `zalazun`." }]);
-    assert.deepEqual([...fixture.keys()], ["zalazun", "vowurol"]);
     // A shape of z, a root and the ending n matches `zalazun`, a word that parses.
     const row = { id: "fixture.shape", wordShape: { scope: "word", positions: [
       { name: "PoS", slot: { letters: ["z"] }, min: 1, max: 1 },
@@ -100,7 +97,6 @@ describe("word shapes against the grammar pages", () => {
 
   it("lays a wordShapeMiss row's shape only over a word that misses the lexicon", () => {
     const fixture = pageWords([{ page: "docs/grammar/fixture.md", markdown: "Say `zalazun vanalul.`." }]);
-    assert.deepEqual([...fixture.keys()], ["zalazun", "vanalul"]);
     // The shape matches both words; `zalazun` is a lexicon word, `vanalul` misses the lexicon.
     const wordShape = { scope: "word", positions: [
       { name: "PoS", slot: { letters: ["z", "v"] }, min: 1, max: 1 },

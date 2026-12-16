@@ -5,47 +5,59 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { BOUNDARIES, BOUNDARY_COLUMNS, boundaryCells, cellLabel, crosses, NESTED_KINDS } from "./boundaries.js";
+import { type BoundaryColumn, type BoundaryVia, BOUNDARIES, boundaryCell, boundaryCells, cellLabel, crosses, NESTED_KINDS, type NestedKind } from "./boundaries.js";
 
 describe("boundary table", () => {
-  it("has one row per nested kind and one cell per column", () => {
+  it("has one row per nested kind", () => {
     assert.deepEqual(
       BOUNDARIES.map((row) => row.kind),
       NESTED_KINDS,
     );
-    for (const row of BOUNDARIES) assert.deepEqual(Object.keys(row.cells).sort(), Object.keys(BOUNDARY_COLUMNS).sort(), row.kind);
   });
 
   it("cites a section for every stated cell, and none for an unstated one", () => {
-    for (const { kind, column, cell } of boundaryCells()) {
-      if (cell.verdict === "unstated") assert.equal(cell.anchor, "", `${kind} ${column}`);
-      else assert.match(cell.anchor, /^[a-z-]+\.md#[a-z0-9-]+$/, `${kind} ${column}`);
-    }
+    const wrong = boundaryCells().filter(({ cell }) => (cell.verdict === "unstated" ? cell.anchor !== "" : !/^[a-z-]+\.md#[a-z0-9-]+$/.test(cell.anchor)));
+    assert.deepEqual(
+      wrong.map(({ kind, column }) => `${kind} ${column}`),
+      [],
+    );
   });
 
   it("keeps today's behavior where the code consults it", () => {
-    // Scope records: a clause-join member holds the turn's edge frames and the rest-of-sentence tones; a dependent neither.
-    assert.equal(crosses("member", "outerFrames", "copy"), true);
-    assert.equal(crosses("member", "tone", "copy"), true);
-    for (const kind of ["standInDependent", "slotDependent"] as const) {
-      assert.equal(crosses(kind, "outerFrames", "copy"), false);
-      assert.equal(crosses(kind, "tone", "copy"), false);
-    }
-    // A binder reaches the `blarl` grounds by link and a later clause-join member by copy (joins.md#everything-ua).
-    assert.equal(crosses("member", "binder", "copy"), true);
-    assert.equal(crosses("grounds", "binder", "link"), true);
-    // A bound tag's reach runs on into the sentence a final stand-in points to (universals-domains.md#bound-tags).
-    assert.equal(crosses("grounds", "boundTag", "resolve"), true);
-    // An aside's words see the tags as they are once the reach ends (spans.md#asides-th).
-    assert.equal(crosses("aside", "boundTag", "resolve"), false);
+    const consulted: [NestedKind, BoundaryColumn, BoundaryVia, boolean][] = [
+      // Scope records: a clause-join member holds the turn's edge frames and the rest-of-sentence tones; a dependent neither.
+      ["member", "outerFrames", "copy", true],
+      ["member", "tone", "copy", true],
+      ["standInDependent", "outerFrames", "copy", false],
+      ["standInDependent", "tone", "copy", false],
+      ["slotDependent", "outerFrames", "copy", false],
+      ["slotDependent", "tone", "copy", false],
+      // A binder reaches the `blarl` grounds by link and a later clause-join member by copy (joins.md#everything-ua).
+      ["member", "binder", "copy", true],
+      ["grounds", "binder", "link", true],
+      // A bound tag's reach runs on into the sentence a final stand-in points to (universals-domains.md#bound-tags).
+      ["grounds", "boundTag", "resolve", true],
+      // An aside's words see the tags as they are once the reach ends (spans.md#asides-th).
+      ["aside", "boundTag", "resolve", false],
+    ];
+    assert.deepEqual(
+      consulted.map(([kind, column, via]) => crosses(kind, column, via)),
+      consulted.map((row) => row[3]),
+    );
     // Carried frames: only the main clause starts or ends one, and no nested reading takes a link of its own.
-    for (const kind of NESTED_KINDS) {
-      for (const column of ["carryStart", "carryEnd", "carried"] as const) assert.equal(crosses(kind, column, "link"), false, `${kind} ${column}`);
-    }
-    for (const kind of ["member", "standInDependent", "slotDependent"] as const) {
-      assert.equal(cellLabel(BOUNDARIES.find((r) => r.kind === kind)!.cells.carryStart), "blocks");
-      assert.equal(cellLabel(BOUNDARIES.find((r) => r.kind === kind)!.cells.carryEnd), "blocks");
-    }
+    const carry = ["carryStart", "carryEnd", "carried"] as const;
+    assert.deepEqual(
+      NESTED_KINDS.flatMap((kind) => carry.filter((column) => crosses(kind, column, "link")).map((column) => `${kind} ${column}`)),
+      [],
+    );
+    assert.deepEqual(
+      (["member", "standInDependent", "slotDependent"] as const).map((kind) => [cellLabel(boundaryCell(kind, "carryStart")), cellLabel(boundaryCell(kind, "carryEnd"))]),
+      [
+        ["blocks", "blocks"],
+        ["blocks", "blocks"],
+        ["blocks", "blocks"],
+      ],
+    );
   });
 
   it("lists the unstated cells and the stated cells the code does not follow yet", () => {

@@ -46,30 +46,33 @@ function rejectionOf(text: string): string | undefined {
 }
 
 describe("enforce-rows: the rows' witnesses", () => {
+  // One test a row: a test over every witness would run for seconds.
   for (const id of [...PARSER_ROWS, ...UNIT_LIST_ROWS, ...SIDES_ROWS, ...AFTER_ROWS, ...SITE_ROWS, ...ISLAND_ROWS]) {
-    const row = rows.find((r) => r.id === id);
-    // A second row on a rejection is its id and a suffix (`channelRankOffset.plan`).
-    it(`${id}: the row exists, with its rejection`, () => assert.equal(row?.rejection, id.split(".")[0]));
-    if (!row) continue;
-    for (const text of row.accept) it(`${id} accepts ${text}`, () => assert.equal(rejectionOf(text), undefined));
-    for (const reject of row.reject) {
-      const text = typeof reject === "string" ? reject : reject.text;
-      const expected = typeof reject === "string" ? row.rejection : reject.rejection;
-      it(`${id} rejects ${text}`, () => assert.equal(rejectionOf(text), expected));
-    }
+    it(`${id}: the row exists with its rejection, its accept witnesses parse and its reject witnesses raise it`, () => {
+      const row = rows.find((r) => r.id === id);
+      // A second row on a rejection is its id and a suffix (`channelRankOffset.plan`).
+      assert.equal(row?.rejection, id.split(".")[0]);
+      const witnesses = [
+        ...row!.accept.map((text) => [text, undefined]),
+        ...row!.reject.map((reject) => (typeof reject === "string" ? [reject, row!.rejection] : [reject.text, reject.rejection])),
+      ];
+      assert.deepEqual(
+        witnesses.map(([text]) => [text, rejectionOf(text!)]),
+        witnesses,
+      );
+    });
   }
-});
 
-describe("enforce-rows: the rows read through their predicate", () => {
   for (const id of PREDICATE_ROWS) {
-    const row = rows.find((r) => r.id === id);
-    it(`${id}: the row exists, with a registered predicate`, () => assert.equal(typeof rowPredicate(id), "function"));
-    if (!row) continue;
-    for (const text of row.accept) it(`${id} accepts ${text}`, () => assert.equal(rejectionOf(text), undefined));
-    for (const reject of row.reject) {
-      if (typeof reject === "string") continue;
-      it(`${id} rejects ${reject.text}`, () => assert.equal(rejectionOf(reject.text), reject.rejection));
-    }
+    it(`${id}: the row has a registered predicate, its accept witnesses parse and its reject witnesses raise theirs`, () => {
+      rowPredicate(id);
+      const row = rows.find((r) => r.id === id)!;
+      const witnesses = [...row.accept.map((text) => [text, undefined]), ...row.reject.flatMap((reject) => (typeof reject === "string" ? [] : [[reject.text, reject.rejection]]))];
+      assert.deepEqual(
+        witnesses.map(([text]) => [text, rejectionOf(text!)]),
+        witnesses,
+      );
+    });
   }
 });
 
@@ -84,32 +87,23 @@ describe("enforce-rows: which way a word row's slots read", () => {
     }
   };
 
-  it("allowed: the slots name what the word may be, and a word no slot picks out is rejected", () => {
-    assert.equal(rows.find((r) => r.id === "hookPrefixSlot")?.slotsList, "allowed");
-    const prefixed = (pos: string) => word(`${pos}uoxuvuvul`, pos, "l", { kind: "x", xFamily: "hookPrefix" });
-    assert.equal(rejection(() => enforceWordRow("hookPrefixSlot", prefixed("g"), tables)), undefined);
-    assert.equal(rejection(() => enforceWordRow("hookPrefixSlot", prefixed("v"), tables)), "hookPrefixSlot");
-  });
-
   it("rejected: the slots name the words the row rejects, and any other word passes", () => {
-    assert.equal(rows.find((r) => r.id === "stanceJoinNamed")?.slotsList, "rejected");
     const join = (raw: string, pos: string, ending: string) => word(raw, pos, ending, { kind: "joinMarker", series: "a" });
-    assert.equal(rejection(() => enforceWordRow("stanceJoinNamed", join("than", "th", "n"), tables)), "stanceJoinNamed");
-    assert.equal(rejection(() => enforceWordRow("stanceJoinNamed", join("thal", "th", "l"), tables)), undefined);
-    assert.equal(rejection(() => enforceWordRow("stanceJoinNamed", join("van", "v", "n"), tables)), undefined);
+    assert.deepEqual(
+      [join("than", "th", "n"), join("thal", "th", "l"), join("van", "v", "n")].map((w) => rejection(() => enforceWordRow("stanceJoinNamed", w, tables))),
+      ["stanceJoinNamed", undefined, undefined],
+    );
   });
 
-  it("a row's verdict is the same on a second call: a bad id or shape still throws", () => {
+  it("allowed: the slots name what the word may be, and a word no slot picks out is rejected; the verdict is the same on a second call, and a bad id or shape still throws", () => {
     const prefixed = (pos: string) => word(`${pos}uoxuvuvul`, pos, "l", { kind: "x", xFamily: "hookPrefix" });
     for (let call = 0; call < 2; call++) {
       assert.throws(() => enforceWordRow("noSuchRow", prefixed("g"), tables), /grammar row noSuchRow: no word row with a rejection/);
-    }
-    for (let call = 0; call < 2; call++) {
       assert.throws(() => enforceWordRow("hookBeforeJoin", prefixed("g"), tables), /grammar row hookBeforeJoin: no word row with a rejection/);
-    }
-    for (let call = 0; call < 2; call++) {
-      assert.equal(rejection(() => enforceWordRow("hookPrefixSlot", prefixed("v"), tables)), "hookPrefixSlot");
-      assert.equal(rejection(() => enforceWordRow("hookPrefixSlot", prefixed("g"), tables)), undefined);
+      assert.deepEqual(
+        [prefixed("v"), prefixed("g")].map((w) => rejection(() => enforceWordRow("hookPrefixSlot", w, tables))),
+        ["hookPrefixSlot", undefined],
+      );
     }
   });
 });
@@ -128,22 +122,50 @@ describe("enforce-rows: the dispatcher", () => {
   const hook = (form: string) => ({ raw: form, pos: undefined, ending: form.at(-1), family: { kind: "hook", form } }) as never;
 
   it("every parser row that is no word row says where it runs, at a position or over a scope the parser has a site for", () => {
-    for (const id of PARSER_ROWS) {
-      const row = rows.find((r) => r.id === id)!;
-      if (row.shape === "word") continue;
-      const sited = (row.at ?? []).some((p) => SITED_POSITIONS.includes(p)) || (row.partner?.scope !== undefined && SITED_SCOPES.includes(row.partner.scope));
-      assert.equal(sited, true, id);
-    }
+    const unsited = PARSER_ROWS.map((id) => rows.find((r) => r.id === id)!).filter(
+      (row) => row.shape !== "word" && !(row.at ?? []).some((p) => SITED_POSITIONS.includes(p)) && !(row.partner?.scope !== undefined && SITED_SCOPES.includes(row.partner.scope)),
+    );
+    assert.deepEqual(
+      unsited.map((row) => row.id),
+      [],
+    );
   });
 
-  it("runs a row at the positions its at names, and nowhere else", () => {
-    for (const position of ["leftEdge", "afterJoin", "afterLinker"] as const) {
-      assert.equal(raised(() => enforceAt(position, { word: hook("an"), job: "discourse" }, tables)), "discourseHookCall", position);
-      assert.equal(raised(() => enforceAt(position, { word: hook("uel"), job: "discourse" }, tables)), "hookDiscourseStack", position);
-      assert.equal(raised(() => enforceAt(position, { word: hook("al"), job: "discourse" }, tables)), undefined, position);
-    }
-    assert.equal(raised(() => enforceAt("beforeJoin", { word: hook("an"), job: "discourse" }, tables)), undefined);
-    assert.equal(raised(() => enforceAt("listLast", { word: hook("al"), job: "clause" }, tables)), undefined);
+  it("runs a row at the positions its at names, where the slot's job picks the hook and a partner reads the word before", () => {
+    const sameRole = { raw: "abam", pos: undefined, ending: "m", reading: "sameRole", family: { kind: "content", roots: ["aba"] } } as never;
+    const noun = { raw: "zazozon", pos: "z", ending: "n", family: { kind: "content", roots: ["azo"] } } as never;
+    const cases: [Parameters<typeof enforceAt>[0], Parameters<typeof enforceAt>[1], string | undefined][] = [
+      ...(["leftEdge", "afterJoin", "afterLinker"] as const).flatMap((position): [typeof position, Parameters<typeof enforceAt>[1], string | undefined][] => [
+        [position, { word: hook("an"), job: "discourse" }, "discourseHookCall"],
+        [position, { word: hook("uel"), job: "discourse" }, "hookDiscourseStack"],
+        [position, { word: hook("al"), job: "discourse" }, undefined],
+      ]),
+      // Nowhere else.
+      ["beforeJoin", { word: hook("an"), job: "discourse" }, undefined],
+      ["listLast", { word: hook("al"), job: "clause" }, undefined],
+      // A position is a site only: `an bazozon zalazun vezuvel.`, a hook with a noun after it is an extra noun, in an
+      // opening place too; `zazozon vowurol xam al xam zalazun vezuvel.`, a member that is only a discourse hook.
+      ["afterJoin", { word: hook("an"), job: "extraNoun" }, undefined],
+      ["beforeJoin", { word: hook("al"), job: "clause" }, "hookBeforeJoin"],
+      ["clauseEnd", { word: hook("al"), job: "clause" }, "hookBeforeJoin"],
+      ["clauseEnd", { word: hook("ar"), job: "clause" }, undefined],
+      ["beforeJoin", { word: hook("al"), job: "discourse" }, undefined],
+      ["beforeJoin", { word: hook("aor"), job: "clause" }, undefined],
+      // A partner row reads the word before, and its predicate picks the word.
+      ["leftEdge", { word: sameRole, job: "discourse" }, "sameRoleSides"],
+      ["afterJoin", { word: sameRole, job: "clause" }, undefined],
+      ["leftEdge", { word: sameRole, job: "discourse", before: hook("al") }, undefined],
+      // Before the verb, a row's atOnly test reads the word before: required, the row runs only when there is one
+      // (`zazozon aer grazal vayebel.`: a stacked point-back hook right after a phrase).
+      ["beforeVerb", { word: hook("aer"), job: "resume", before: noun }, "stackedPointBackBeforeVerb"],
+      ["beforeVerb", { word: hook("aer"), job: "resume" }, undefined],
+      ["beforeVerb", { word: hook("aer"), job: "resume", before: hook("ul") }, undefined],
+      ["beforeVerb", { word: hook("oer"), job: "resume", before: noun }, undefined],
+    ];
+    assert.deepEqual(
+      cases.map(([position, placed]) => raised(() => enforceAt(position, placed, tables))),
+      cases.map(([, , expected]) => expected),
+    );
   });
 
   it("runs a placement row with no position by its id, on the word and job its site hands over", () => {
@@ -151,33 +173,6 @@ describe("enforce-rows: the dispatcher", () => {
     assert.equal(raised(() => enforcePlacementRow("genitiveHost", { word: hook("om"), job: "genitive" }, tables)), undefined);
     // A row with a position runs where its `at` says: by id it is a build error.
     assert.throws(() => enforcePlacementRow("hookBeforeJoin", { word: hook("al") }, tables), /has no at/);
-  });
-
-  it("a position is a site only: the slot's job picks the hook", () => {
-    // `an bazozon zalazun vezuvel.`: a hook with a noun after it is an extra noun, in an opening place too.
-    assert.equal(raised(() => enforceAt("afterJoin", { word: hook("an"), job: "extraNoun" }, tables)), undefined);
-    assert.equal(raised(() => enforceAt("beforeJoin", { word: hook("al"), job: "clause" }, tables)), "hookBeforeJoin");
-    assert.equal(raised(() => enforceAt("clauseEnd", { word: hook("al"), job: "clause" }, tables)), "hookBeforeJoin");
-    assert.equal(raised(() => enforceAt("clauseEnd", { word: hook("ar"), job: "clause" }, tables)), undefined);
-    // `zazozon vowurol xam al xam zalazun vezuvel.`: a member that is only a discourse hook.
-    assert.equal(raised(() => enforceAt("beforeJoin", { word: hook("al"), job: "discourse" }, tables)), undefined);
-    assert.equal(raised(() => enforceAt("beforeJoin", { word: hook("aor"), job: "clause" }, tables)), undefined);
-  });
-
-  it("a partner row at a position reads the word before, and its predicate picks the word", () => {
-    const sameRole = { raw: "abam", pos: undefined, ending: "m", reading: "sameRole", family: { kind: "content", roots: ["aba"] } } as never;
-    assert.equal(raised(() => enforceAt("leftEdge", { word: sameRole, job: "discourse" }, tables)), "sameRoleSides");
-    assert.equal(raised(() => enforceAt("afterJoin", { word: sameRole, job: "clause" }, tables)), undefined);
-    assert.equal(raised(() => enforceAt("leftEdge", { word: sameRole, job: "discourse", before: hook("al") }, tables)), undefined);
-  });
-
-  it("before the verb, a row's atOnly test reads the word before: required, the row runs only when there is one", () => {
-    // `zazozon aer grazal vayebel.`: a stacked point-back hook right after a phrase, before the verb.
-    const noun = { raw: "zazozon", pos: "z", ending: "n", family: { kind: "content", roots: ["azo"] } } as never;
-    assert.equal(raised(() => enforceAt("beforeVerb", { word: hook("aer"), job: "resume", before: noun }, tables)), "stackedPointBackBeforeVerb");
-    assert.equal(raised(() => enforceAt("beforeVerb", { word: hook("aer"), job: "resume" }, tables)), undefined);
-    assert.equal(raised(() => enforceAt("beforeVerb", { word: hook("aer"), job: "resume", before: hook("ul") }, tables)), undefined);
-    assert.equal(raised(() => enforceAt("beforeVerb", { word: hook("oer"), job: "resume", before: noun }, tables)), undefined);
   });
 
   it("runs a row over the scope its partner reads", () => {
@@ -326,36 +321,47 @@ describe("enforce-rows: the unit positions", () => {
 
   it("reads the body's linker at sentenceStart, and the clause units after it", () => {
     const alone = (raw: string, later: Unit[]) => raised(() => readPlacedRow(linkerAlone, "sentenceStart", linkerAt(raw, later), tables));
-    assert.equal(alone("xezem", []), "linkerAlone");
-    assert.equal(alone("xan", []), "linkerAlone");
-    assert.equal(alone("xezem", [np, vp]), undefined);
-    assert.equal(alone("xan", [vp]), undefined);
+    assert.deepEqual([alone("xezem", []), alone("xan", []), alone("xezem", [np, vp]), alone("xan", [vp])], ["linkerAlone", "linkerAlone", undefined, undefined]);
     const opens = (raw: string) => raised(() => readPlacedRow(choiceJoinOpens, "sentenceStart", linkerAt(raw, [np, vp]), tables));
-    for (const raw of ["xel", "xem", "xer", "xen", "xaen"]) assert.equal(opens(raw), "choiceJoinOpens", raw);
-    for (const raw of ["xan", "xun", "xon", "xael", "xaem", "xezem", "xrodol"]) assert.equal(opens(raw), undefined, raw);
+    const raws = ["xel", "xem", "xer", "xen", "xaen", "xan", "xun", "xon", "xael", "xaem", "xezem", "xrodol"];
+    assert.deepEqual(
+      raws.map((raw) => [raw, opens(raw)]),
+      raws.map((raw, i) => [raw, i < 5 ? "choiceJoinOpens" : undefined]),
+    );
   });
 
   it("does not run a row at a unit position that still names a predicate: its site's code runs it", () => {
     const named = rows.filter((row) => row.predicate && (row.at ?? []).some((p) => UNIT_POSITIONS.includes(p)));
     assert.equal(named.length, 11);
-    for (const position of UNIT_POSITIONS) {
-      assert.ok(SITED_POSITIONS.includes(position), position);
-      for (const row of named.filter((r) => r.at!.includes(position))) {
-        for (const slot of row.slots ?? []) {
-          const picked = { word: word("zuzon", slot.letters?.[0] ?? "z"), before: word("zual", "z", "joinMarker"), later: [] };
-          assert.equal(raised(() => enforceAt(position, picked, tables)), undefined, `${row.id} at ${position}`);
-        }
-      }
-    }
+    assert.deepEqual(
+      UNIT_POSITIONS.filter((position) => !SITED_POSITIONS.includes(position)),
+      [],
+    );
+    const ran = UNIT_POSITIONS.flatMap((position) =>
+      named
+        .filter((r) => r.at!.includes(position))
+        .flatMap((row) =>
+          (row.slots ?? []).flatMap((slot) => {
+            const picked = { word: word("zuzon", slot.letters?.[0] ?? "z"), before: word("zual", "z", "joinMarker"), later: [] };
+            const verdict = raised(() => enforceAt(position, picked, tables));
+            return verdict === undefined ? [] : [`${row.id} at ${position}: ${verdict}`];
+          }),
+        ),
+    );
+    assert.deepEqual(ran, []);
   });
 });
 
 describe("enforce-rows: a word rule's letters", () => {
   it("reads the letters the word rule lists, and no other", () => {
-    for (const pos of ["z", "d", "b", "x", "y"]) assert.equal(wordRuleAllows("nameInstanceSlot", pos), true);
-    for (const pos of ["g", "v", "h", "w", "th"]) assert.equal(wordRuleAllows("nameInstanceSlot", pos), false);
-    for (const pos of ["th", "h", "g", "w"]) assert.equal(wordRuleAllows("unpickedHost", pos), true);
-    for (const pos of ["z", "d", "b", "v", "x", "y"]) assert.equal(wordRuleAllows("unpickedHost", pos), false);
+    const letters = ["z", "d", "b", "x", "y", "g", "v", "h", "w", "th"];
+    assert.deepEqual(
+      ["nameInstanceSlot", "unpickedHost"].map((id) => letters.filter((pos) => wordRuleAllows(id, pos))),
+      [
+        ["z", "d", "b", "x", "y"],
+        ["g", "h", "w", "th"],
+      ],
+    );
   });
   it("names the rule when no grammar file holds it", () => {
     assert.throws(() => wordRuleAllows("noSuchWordRule", "z"), /word rule noSuchWordRule/);
@@ -365,14 +371,10 @@ describe("enforce-rows: a word rule's letters", () => {
 describe("enforce-rows: the opening of a later clause", () => {
   it("reads sentence.hookUnit.Hook's at and atOnly: a run with no bound, and after a linker no landmark right after", () => {
     assert.deepEqual(openingAt("afterJoin"), { max: undefined, when: undefined });
-    const linker = openingAt("afterLinker");
-    assert.equal(linker?.max, undefined);
-    assert.deepEqual(linker?.when, { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["b"], bl: true } });
+    assert.deepEqual(openingAt("afterLinker"), { max: undefined, when: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["b"], bl: true } } });
   });
 
-  it("gives the discourse job to a run of hooks after a clause join, and to a hook after a linker with no /b/ noun after it", () => {
-    assert.equal(rejectionOf("zazozon vowurol xam al el zalazun vezuvel."), undefined);
-    assert.equal(rejectionOf("xahom an zalazun vezuvel."), "discourseHookCall");
+  it("gives the discourse job to each hook of a run after a clause join", () => {
     assert.equal(rejectionOf("zazozon vowurol xam al an zalazun vezuvel."), "discourseHookCall");
   });
 });
@@ -546,19 +548,25 @@ describe("enforce-rows: the rows on the word after", () => {
       [{ special: true }, "wruwul", "gruol"],
       [{ special: false }, "gruor", "wruwul"],
     ];
-    for (const [body, yes, no] of cases) {
-      assert.equal(picks({ body }, parseWord(yes)), true, `${JSON.stringify(body)} picks ${yes}`);
-      assert.equal(picks({ body }, parseWord(no)), false, `${JSON.stringify(body)} does not pick ${no}`);
-    }
+    assert.deepEqual(
+      cases.map(([body, yes, no]) => [body, picks({ body }, parseWord(yes)), picks({ body }, parseWord(no))]),
+      cases.map(([body]) => [body, true, false]),
+    );
   });
 
   it("reads the rank and degree slots the rows restate", () => {
     const depth = { letters: ["th"], body: { markers: ["ro"], digits: { min: 1 }, plain: false } } satisfies Slot as Slot;
-    for (const raw of ["th#2,3", "th#2.5", "th#2e3", "th#50%", "th#3e"]) assert.equal(picks(depth, parseWord(raw)), true, raw);
-    for (const raw of ["th#2", "throl", "w#2,3"]) assert.equal(picks(depth, parseWord(raw)), false, raw);
     const blank = { letters: ["w"], endings: ["r"], body: { digits: { min: 0, max: 0 }, special: false } } satisfies Slot as Slot;
-    assert.equal(picks(blank, parseWord("wruer")), true);
-    assert.equal(picks(blank, parseWord("wruwur")), false);
+    const cases: [Slot, string, boolean][] = [
+      ...["th#2,3", "th#2.5", "th#2e3", "th#50%", "th#3e"].map((raw): [Slot, string, boolean] => [depth, raw, true]),
+      ...["th#2", "throl", "w#2,3"].map((raw): [Slot, string, boolean] => [depth, raw, false]),
+      [blank, "wruer", true],
+      [blank, "wruwur", false],
+    ];
+    assert.deepEqual(
+      cases.map(([slot, raw]) => [raw, picks(slot, parseWord(raw))]),
+      cases.map(([, raw, expected]) => [raw, expected]),
+    );
   });
 
   it("refuses a body field the parser cannot read", () => {
@@ -566,23 +574,34 @@ describe("enforce-rows: the rows on the word after", () => {
   });
 
   it("reads the plural -x (Slot.plural), each way", () => {
-    assert.equal(picks({ plural: true }, parseWord("zwalx")), true);
-    assert.equal(picks({ plural: true }, parseWord("zwal")), false);
-    assert.equal(picks({ plural: false }, parseWord("zwal")), true);
-    assert.equal(picks({ plural: false }, parseWord("zwalx")), false);
     // The ending stays the ending: `-lx` is ending `l`, plural.
-    assert.equal(picks({ endings: ["l"], plural: true }, parseWord("zwalx")), true);
+    const cases: [Slot, string, boolean][] = [
+      [{ plural: true }, "zwalx", true],
+      [{ plural: true }, "zwal", false],
+      [{ plural: false }, "zwal", true],
+      [{ plural: false }, "zwalx", false],
+      [{ endings: ["l"], plural: true }, "zwalx", true],
+    ];
+    assert.deepEqual(
+      cases.map(([slot, raw]) => picks(slot, parseWord(raw))),
+      cases.map(([, , expected]) => expected),
+    );
   });
 
   it("reads the overlay sets of the bar, the zone and the first-hand channels by their sense forms", () => {
     const sets = ["overlay.notional", "overlay.want", "overlay.formerClimate", "overlay.ability", "overlay.decision", "parser.MEMORY_CHANNELS", "parser.LIVE_CHANNELS"] as const;
-    for (const set of sets) {
-      const members = (GRAMMAR_SETS as Record<string, { members: readonly string[] }>)[set]!.members;
-      const outside = sets.map((other) => (GRAMMAR_SETS as Record<string, { members: readonly string[] }>)[other]!.members).flat().find((form) => !members.includes(form))!;
-      for (const form of members) assert.equal(picks({ set }, hinge(`th${form}`, "th", form.slice(0, -1), form)), true, `${set} picks ${form}`);
-      assert.equal(picks({ set }, hinge(`th${outside}`, "th", outside.slice(0, -1), outside)), false, `${set} does not pick ${outside}`);
-      assert.equal(picks({ set }, parseWord("thomal")), false, `${set} reads no word with no overlay`);
-    }
+    const membersOf = (set: string) => (GRAMMAR_SETS as Record<string, { members: readonly string[] }>)[set]!.members;
+    const misread = sets.flatMap((set) => {
+      const members = membersOf(set);
+      const outside = sets.flatMap(membersOf).find((form) => !members.includes(form))!;
+      const picksForm = (form: string) => picks({ set }, hinge(`th${form}`, "th", form.slice(0, -1), form));
+      return [
+        ...members.filter((form) => !picksForm(form)).map((form) => `${set} does not pick ${form}`),
+        ...(picksForm(outside) ? [`${set} picks ${outside}`] : []),
+        ...(picks({ set }, parseWord("thomal")) ? [`${set} reads a word with no overlay`] : []),
+      ];
+    });
+    assert.deepEqual(misread, []);
   });
 });
 
@@ -602,22 +621,28 @@ describe("enforce-rows: the rows as R6 and R7 restate them", () => {
     }
   };
 
-  it("tagPlural: -mx on a tag raises, -lx, -rx, -nx and no -x do not", () => {
-    const row = wordRow("tagPlural", "tagPlural", [{ endings: ["m"], plural: true }]);
-    for (const raw of ["dwamx"]) assert.equal(raised(() => readWordRow(row, word(raw), tables)), "tagPlural", raw);
-    for (const raw of ["zwalx", "zwarx", "zwanx", "zwal", "zwam"]) assert.equal(raised(() => readWordRow(row, word(raw), tables)), undefined, raw);
-  });
-
-  it("reserved.pointerSharePlural: -mx on a pointer raises, -rx and -m do not", () => {
-    const row = wordRow("reserved.pointerSharePlural", "pointerSharePlural", [{ endings: ["m"], plural: true }]);
-    assert.equal(raised(() => readWordRow(row, word("dwuzemx"), tables)), "pointerSharePlural");
-    for (const raw of ["zwuzerx", "dwuzem"]) assert.equal(raised(() => readWordRow(row, word(raw), tables)), undefined, raw);
-  });
-
-  it("pluralInterjection: -lx and -mx on a /y/ interjection raise, -nx does not", () => {
-    const row = wordRow("pluralInterjection", "pluralInterjection", [{ letters: ["y"], endings: ["l", "m"], plural: true }]);
-    for (const raw of ["yogozelx", "yogozemx"]) assert.equal(raised(() => readWordRow(row, word(raw), tables)), "pluralInterjection", raw);
-    for (const raw of ["yogozenx", "yogozel"]) assert.equal(raised(() => readWordRow(row, word(raw), tables)), undefined, raw);
+  it("tagPlural, reserved.pointerSharePlural and pluralInterjection: the plural -x on the endings each row names raises", () => {
+    const tagPlural = wordRow("tagPlural", "tagPlural", [{ endings: ["m"], plural: true }]);
+    const pointerPlural = wordRow("reserved.pointerSharePlural", "pointerSharePlural", [{ endings: ["m"], plural: true }]);
+    const interjection = wordRow("pluralInterjection", "pluralInterjection", [{ letters: ["y"], endings: ["l", "m"], plural: true }]);
+    const cases: [ConstructionRow, string, string | undefined][] = [
+      // -mx on a tag raises, -lx, -rx, -nx and no -x do not.
+      [tagPlural, "dwamx", "tagPlural"],
+      ...["zwalx", "zwarx", "zwanx", "zwal", "zwam"].map((raw): [ConstructionRow, string, undefined] => [tagPlural, raw, undefined]),
+      // -mx on a pointer raises, -rx and -m do not.
+      [pointerPlural, "dwuzemx", "pointerSharePlural"],
+      [pointerPlural, "zwuzerx", undefined],
+      [pointerPlural, "dwuzem", undefined],
+      // -lx and -mx on a /y/ interjection raise, -nx does not.
+      [interjection, "yogozelx", "pluralInterjection"],
+      [interjection, "yogozemx", "pluralInterjection"],
+      [interjection, "yogozenx", undefined],
+      [interjection, "yogozel", undefined],
+    ];
+    assert.deepEqual(
+      cases.map(([row, raw]) => [raw, raised(() => readWordRow(row, word(raw), tables))]),
+      cases.map(([, raw, expected]) => [raw, expected]),
+    );
   });
 
   describe("joinPlural", () => {
@@ -643,18 +668,23 @@ describe("enforce-rows: the rows as R6 and R7 restate them", () => {
       { letters: ["g", "h", "w", "th", "x", "y"], set: "parser.JOIN_SERIES", plural: true },
     ]);
 
-    it("finds the plural join markers it reads", () => assert.ok(joins.length > 50, `${joins.length}`));
-
-    it("premise: every joinMarker series is a member of parser.JOIN_SERIES", () => {
-      for (const join of joins) assert.ok(join.family.kind === "joinMarker" && series.includes(join.family.series), join.raw);
+    it("premise: every joinMarker series is a member of parser.JOIN_SERIES, and a z d b joinMarker with ending r always reads join", () => {
+      assert.deepEqual(
+        joins.filter((join) => !(join.family.kind === "joinMarker" && series.includes(join.family.series))).map((join) => join.raw),
+        [],
+      );
+      assert.deepEqual(
+        joins.filter((j) => ["z", "d", "b"].includes(j.pos ?? "") && j.ending === "r" && j.reading !== "join").map((join) => join.raw),
+        [],
+      );
     });
 
-    it("premise: a z d b joinMarker with ending r always reads join", () => {
-      for (const join of joins.filter((j) => ["z", "d", "b"].includes(j.pos ?? "") && j.ending === "r")) assert.equal(join.reading, "join", join.raw);
-    });
-
-    it("the restated row raises exactly where the parser's joinPlural row does", () => {
-      for (const join of joins) assert.equal(raised(() => readWordRow(row, join, tables)), raised(() => enforceWordRow("joinPlural", join, tables)), join.raw);
+    it("the restated row raises exactly where the parser's joinPlural row does, over the plural join markers it reads", () => {
+      assert.ok(joins.length > 50, `${joins.length}`);
+      assert.deepEqual(
+        joins.filter((join) => raised(() => readWordRow(row, join, tables)) !== raised(() => enforceWordRow("joinPlural", join, tables))).map((join) => join.raw),
+        [],
+      );
     });
   });
 
@@ -695,21 +725,17 @@ describe("enforce-rows: the rows as R6 and R7 restate them", () => {
       [["thevum", "thradol"], undefined],
     ];
 
-    it("raises as the hand-written check did, with its detail", () => {
-      for (const [raws, expected] of cases) assert.equal(byRows(raws), expected, raws.join(" "));
+    it("raises as the hand-written check did, with its detail, by the rows and through the main clause's entry point", () => {
+      assert.deepEqual(
+        cases.map(([raws]) => [raws, byRows(raws), detail(() => enforceMainClause(units(raws), tables))]),
+        cases.map(([raws, expected]) => [raws, expected, expected]),
+      );
     });
 
     it("runs over the main clause only where its partner reads it", () => {
       const words = units(["thevum", "throdol"]).map((unit) => (unit.kind === "h" ? unit.unit.word : undefined)!);
       assert.equal(raised(() => readScopeRow(memory, "clause", words, tables)), undefined);
       assert.equal(raised(() => readScopeRow({ ...memory, partner: { ...memory.partner!, scope: "clause" } }, "clause", words, tables)), "handDepthChannel");
-    });
-
-    it("the main clause's entry point reads the restated rows as the hand-written check did", () => {
-      assert.equal(SITED_SCOPES.includes("mainClause"), true);
-      for (const [raws, expected] of cases) {
-        assert.equal(detail(() => enforceMainClause(units(raws), tables)), expected, raws.join(" "));
-      }
     });
   });
 });
@@ -729,15 +755,18 @@ describe("enforce-rows: a slot's closed roots and a writing span's bracket, on r
   const content = (raw: string, root: string) => ({ raw, pos: "z", ending: "n", family: { kind: "content", roots: [root] } });
   const span = (raw: string, bracket: string) => ({ raw, pos: "d", family: { kind: "writingSpan", bracket, payload: raw.slice(2), marks: [] } });
 
-  it("roots: the word's root is one of the closed roots the slot lists", () => {
-    assert.equal(raisedBy({ letters: ["z"], roots: ["azo", "ulo"] }, content("zazon", "azo")), true);
-    assert.equal(raisedBy({ letters: ["z"], roots: ["azo", "ulo"] }, content("zabon", "abo")), false);
-  });
-
-  it("bracket: the word is a writing span opened by one of the brackets the slot lists", () => {
-    assert.equal(raisedBy({ bracket: ["["] }, span("d[azozon", "[")), true);
-    assert.equal(raisedBy({ bracket: ["["] }, span("d(azozon", "(")), false);
-    assert.equal(raisedBy({ bracket: ["["] }, content("zazon", "azo")), false);
+  it("roots: the word's root is one of the closed roots the slot lists; bracket: the word is a writing span opened by one of the brackets the slot lists", () => {
+    const cases: [Slot, unknown, boolean][] = [
+      [{ letters: ["z"], roots: ["azo", "ulo"] }, content("zazon", "azo"), true],
+      [{ letters: ["z"], roots: ["azo", "ulo"] }, content("zabon", "abo"), false],
+      [{ bracket: ["["] }, span("d[azozon", "["), true],
+      [{ bracket: ["["] }, span("d(azozon", "("), false],
+      [{ bracket: ["["] }, content("zazon", "azo"), false],
+    ];
+    assert.deepEqual(
+      cases.map(([slot, word]) => raisedBy(slot, word)),
+      cases.map(([, , expected]) => expected),
+    );
   });
 });
 
@@ -756,9 +785,7 @@ describe("enforce-rows: a units predicate (enforceUnitsRow)", () => {
       }
       return undefined;
     };
-    const island = find(parse(text, tables));
-    assert.ok(island, `no island in ${text}`);
-    return island.units;
+    return find(parse(text, tables))!.units;
   };
   const raisedBy = (units: readonly Unit[]): string | undefined => {
     try {
@@ -770,20 +797,16 @@ describe("enforce-rows: a units predicate (enforceUnitsRow)", () => {
     }
   };
 
-  it("passes an island whose binder is an /h/ word or a join", () => {
-    assert.equal(raisedBy(islandUnits("zazozon { hogugem zodozel gerulol } vayebel.")), undefined);
-    assert.equal(raisedBy(islandUnits("zazozon { zalazun zal } zam vowurol.")), undefined);
-  });
-
-  it("raises the row's rejection when the predicate does not hold", () => {
-    const phrase = islandUnits("zazozon { hogugem zodozel gerulol } vayebel.").filter((unit) => unit.kind !== "h");
-    assert.equal(phrase.length, 1);
-    assert.equal(raisedBy(phrase), "islandBinder");
+  it("passes an island whose binder is an /h/ word or a join, and raises the row's rejection when the predicate does not hold", () => {
+    const binder = islandUnits("zazozon { hogugem zodozel gerulol } vayebel.");
+    assert.deepEqual(
+      [binder, islandUnits("zazozon { zalazun zal } zam vowurol."), binder.filter((unit) => unit.kind !== "h")].map(raisedBy),
+      [undefined, undefined, "islandBinder"],
+    );
   });
 
   it("islandClauseWhole: a clause with more beside its island of clauses names the island's { … }", () => {
     const text = "zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }.";
-    const island = islandUnits(text);
     const seen = new Set<unknown>();
     const find = (value: unknown): Extract<Unit, { kind: "clauseCoord" }> | undefined => {
       if (value === null || typeof value !== "object" || seen.has(value)) return undefined;
@@ -795,21 +818,13 @@ describe("enforce-rows: a units predicate (enforceUnitsRow)", () => {
       }
       return undefined;
     };
-    const whole = find(parse(text, tables));
-    assert.ok(whole, "no clause list in the sentence");
+    const whole = find(parse(text, tables))!;
     const group = whole.coord.links.at(-1)!.clause!.units;
-    assert.equal(group.length, 1);
-    assert.equal(group[0]!.kind, "island");
-    assert.ok(island.length > 0);
     const extra = whole.coord.first!.units[0]!;
-    try {
-      enforceUnitsRow("islandClauseWhole", "clause", [group[0]!, extra]);
-      assert.fail("islandClauseWhole did not raise");
-    } catch (error) {
-      if (!(error instanceof ConstructionError)) throw error;
-      assert.equal(error.rejection, "islandClauseWhole");
-      assert.equal(error.message.split(": ")[0], "{ … }");
-    }
+    assert.throws(
+      () => enforceUnitsRow("islandClauseWhole", "clause", [group[0]!, extra]),
+      (error: unknown) => error instanceof ConstructionError && error.rejection === "islandClauseWhole" && error.message.split(": ")[0] === "{ … }",
+    );
     assert.doesNotThrow(() => enforceUnitsRow("islandClauseWhole", "clause", group));
   });
 

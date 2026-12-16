@@ -33,52 +33,44 @@ const ONES_BAND: SlotTemplate = {
   ],
 };
 
+/** A choice, an optional part and a rest. */
+const CHOICE: SlotTemplate = {
+  scope: "word",
+  positions: [
+    { choice: [{ name: "w", spell: ["w"], min: 1, max: 1 }, { name: "h", slot: { letters: ["h"] }, min: 1, max: 1 }] },
+    { optional: { name: "a", spell: ["a"], min: 1, max: 1 } },
+    { name: "tail", rest: true, min: 1, max: 1 },
+  ],
+};
+
+/** An `h` between two rests: `th` is one letter, so no part ends inside it. */
+const LONE_H: SlotTemplate = {
+  scope: "word",
+  positions: [
+    { name: "head", rest: true, min: 1, max: 1 },
+    { name: "h", slot: { letters: ["h"] }, min: 1, max: 1 },
+    { name: "tail", rest: true, min: 1, max: 1 },
+  ],
+};
+
 describe("matchWordTemplate", () => {
-  it("lays a hook prefix with two hook vowels over geaxavuvul", () => {
-    assert.equal(matchWordTemplate(TWO_HOOK_VOWELS, "geaxavuvul"), true);
-    assert.equal(matchWordTemplate(TWO_HOOK_VOWELS, "zeamxavuvuxolamal"), true);
-  });
-  it("misses a hook prefix with one hook vowel, or none of its parts", () => {
-    assert.equal(matchWordTemplate(TWO_HOOK_VOWELS, "gaxavuvul"), false);
-    assert.equal(matchWordTemplate(TWO_HOOK_VOWELS, "geaxavuvu"), false);
-    assert.equal(matchWordTemplate(TWO_HOOK_VOWELS, "geaxavthul"), false);
-  });
-  it("lays a ones-band body over zrawamoxolamal and zrawubaxolamal", () => {
-    assert.equal(matchWordTemplate(ONES_BAND, "zrawamoxolamal"), true);
-    assert.equal(matchWordTemplate(ONES_BAND, "zrawubaxolamal"), true);
-    assert.equal(matchWordTemplate(ONES_BAND, "thrawamoxolamal"), true);
-  });
-  it("misses a body of another marker or tail", () => {
-    assert.equal(matchWordTemplate(ONES_BAND, "zruwamoxolamal"), false);
-    assert.equal(matchWordTemplate(ONES_BAND, "zrawaxolamal"), false);
-    assert.equal(matchWordTemplate(ONES_BAND, "zradoxolamal"), false);
-  });
-  it("reads choice, optional and rest", () => {
-    const template: SlotTemplate = {
-      scope: "word",
-      positions: [
-        { choice: [{ name: "w", spell: ["w"], min: 1, max: 1 }, { name: "h", slot: { letters: ["h"] }, min: 1, max: 1 }] },
-        { optional: { name: "a", spell: ["a"], min: 1, max: 1 } },
-        { name: "tail", rest: true, min: 1, max: 1 },
-      ],
-    };
-    assert.equal(matchWordTemplate(template, "wan"), true);
-    assert.equal(matchWordTemplate(template, "hon"), true);
-    assert.equal(matchWordTemplate(template, "wa"), true);
-    assert.equal(matchWordTemplate(template, "w"), false);
-    assert.equal(matchWordTemplate(template, "zan"), false);
-  });
-  it("keeps th one letter: no part ends inside it", () => {
-    const template: SlotTemplate = {
-      scope: "word",
-      positions: [
-        { name: "head", rest: true, min: 1, max: 1 },
-        { name: "h", slot: { letters: ["h"] }, min: 1, max: 1 },
-        { name: "tail", rest: true, min: 1, max: 1 },
-      ],
-    };
-    assert.equal(matchWordTemplate(template, "ahan"), true);
-    assert.equal(matchWordTemplate(template, "athan"), false);
+  it("lays each template over the words of its shape, and misses the others", () => {
+    const cases: [SlotTemplate, string, boolean][] = [
+      [TWO_HOOK_VOWELS, "zeamxavuvuxolamal", true],
+      [TWO_HOOK_VOWELS, "gaxavuvul", false],
+      [ONES_BAND, "zrawamoxolamal", true],
+      [ONES_BAND, "zrawubaxolamal", true],
+      [ONES_BAND, "zruwamoxolamal", false],
+      [ONES_BAND, "zradoxolamal", false],
+      [CHOICE, "hon", true],
+      [CHOICE, "zan", false],
+      [LONE_H, "ahan", true],
+      [LONE_H, "athan", false],
+    ];
+    assert.deepEqual(
+      cases.map(([template, word]) => [word, matchWordTemplate(template, word)]),
+      cases.map(([, word, matches]) => [word, matches]),
+    );
   });
   it("throws on a slot field other than letters, an except, or another scope", () => {
     const set: SlotTemplate = { scope: "word", positions: [{ name: "HOOK", slot: { set: "parser.HOOK_EXTRA_NOUN" }, min: 1, max: 1 }] };

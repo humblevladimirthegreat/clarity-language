@@ -30,42 +30,46 @@ describe('applyHashRedirect', () => {
   })
 
   it('keeps the section when a row names toHash (an H3 that moved pages)', () => {
-    const moved: HashRedirect[] = [
-      { page: 'rank-joins.md', hash: 'respectively', to: 'list-structure.md', toHash: 'respectively' },
-      { page: 'sentence-linkers.md', hash: 'old-id', to: 'sentence-linkers.md', toHash: 'new-id' },
-    ]
+    const moved: HashRedirect[] = [{ page: 'rank-joins.md', hash: 'respectively', to: 'list-structure.md', toHash: 'respectively' }]
     assert.deepEqual(applyHashRedirect('/rank-joins.html', '#respectively', moved), {
       path: '/list-structure.html',
       hash: 'respectively',
     })
-    assert.deepEqual(applyHashRedirect('/sentence-linkers.html', '#old-id', moved), {
-      path: '/sentence-linkers.html',
-      hash: 'new-id',
-    })
   })
 
   it('leaves unknown hashes and empty hashes alone', () => {
-    assert.equal(applyHashRedirect('/joins.html', '#clause-joins', map), undefined)
-    assert.equal(applyHashRedirect('/joins.html', '', map), undefined)
-    assert.equal(applyHashRedirect('/clause.html', '#intermediate', map), undefined)
-    assert.equal(applyHashRedirect('/joins.html', undefined, map), undefined)
-    assert.equal(applyHashRedirect(undefined, '#intermediate', map), undefined)
+    const rows: [string | undefined, string | undefined][] = [
+      ['/joins.html', '#clause-joins'],
+      ['/joins.html', ''],
+      ['/joins.html', undefined],
+      [undefined, '#intermediate'],
+    ]
+    assert.deepEqual(
+      rows.map(([path, hash]) => applyHashRedirect(path, hash, map)),
+      [undefined, undefined, undefined, undefined],
+    )
   })
 })
 
 describe('route path round-trip', () => {
   it('maps VitePress paths to page files', () => {
-    assert.equal(routePathToPage('/joins.html'), 'joins.md')
-    assert.equal(routePathToPage('/'), 'index.md')
-    assert.equal(pageToRoutePath('rank-joins.md'), '/rank-joins.html')
-    assert.equal(pageToRoutePath('index.md'), '/')
+    assert.deepEqual(
+      [routePathToPage('/joins.html'), routePathToPage('/'), pageToRoutePath('rank-joins.md'), pageToRoutePath('index.md')],
+      ['joins.md', 'index.md', '/rank-joins.html', '/'],
+    )
   })
 
   it('strips the site base from a browser route path', () => {
-    assert.equal(stripSiteBase('/grammar/spans.html', '/grammar/'), '/spans.html')
-    assert.equal(stripSiteBase('/grammar/', '/grammar/'), '/')
-    assert.equal(stripSiteBase('/spans.html', '/'), '/spans.html')
-    assert.equal(stripSiteBase('/spans.html', '/grammar/'), '/spans.html')
+    const rows = [
+      ['/grammar/spans.html', '/grammar/'],
+      ['/grammar/', '/grammar/'],
+      ['/spans.html', '/'],
+      ['/spans.html', '/grammar/'],
+    ] as const
+    assert.deepEqual(
+      rows.map(([path, base]) => stripSiteBase(path, base)),
+      ['/spans.html', '/', '/spans.html', '/spans.html'],
+    )
     assert.deepEqual(
       applyHashRedirect(stripSiteBase('/grammar/joins.html', '/grammar/'), 'intermediate', map),
       { path: '/rank-joins.html', hash: '' },

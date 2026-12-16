@@ -134,7 +134,6 @@ describe("editor data", () => {
 
   it("fails on a cue that names a word list that does not exist", () => {
     const csv = sources.triggersCsv.replace("@trait", "@traits");
-    assert.notEqual(csv, sources.triggersCsv);
     const result = buildEditorData({ ...lean, triggersCsv: csv });
     assert.ok(result.problems.some((p) => /no word list `traits`/.test(p)), result.problems.join("\n"));
   });
@@ -158,7 +157,6 @@ describe("editor data", () => {
 
   it("fails on a flow that names a cell the sheet does not have", () => {
     const broken = sources.flowsJson.replace('"row": "could be"', '"row": "might be"');
-    assert.notEqual(broken, sources.flowsJson);
     const result = buildEditorData({ ...lean, flowsJson: broken });
     assert.ok(result.problems.some((p) => /might be/.test(p)), result.problems.join("\n"));
   });
@@ -176,7 +174,6 @@ describe("editor data", () => {
 
   it("fails on a command that presets an answer its flow lacks", () => {
     const broken = sources.flowsJson.replace(/("plan": \{\s*"kind": )"planned"/, '$1"hoped"');
-    assert.notEqual(broken, sources.flowsJson);
     const result = buildEditorData({ ...lean, flowsJson: broken });
     assert.ok(result.problems.some((p) => /\/plan: `kind=hoped`/.test(p)), result.problems.join("\n"));
   });
@@ -209,9 +206,9 @@ describe("editor data", () => {
     const outcome = outcomeFor(flow, { stance: "unmet", urge: "push back", duration: "-l", sake: "autonomy", ending: "-m" })!;
     const header = tables(sources.sheet).find((t) => t.section === "feelings")!.header;
     const parts = cells(header).flatMap((c) => spans(c));
+    const questions = ["sake", "stance", "ending", "urge", "duration"];
     assert.equal(outcome.form, parts.join(""));
-    assert.deepEqual(outcome.breakdown!.map((p) => p.text), parts);
-    assert.deepEqual(outcome.breakdown!.map((p) => p.question), ["sake", "stance", "ending", "urge", "duration"]);
+    assert.deepEqual(outcome.breakdown, parts.map((text, i) => ({ text, question: questions[i] })));
   });
 
   it("gives a feeling word from the first two answers and the defaults", () => {
@@ -224,10 +221,11 @@ describe("editor data", () => {
 
   it("puts `thomam` before the feeling word for a cost that may come", () => {
     const flow = data.flows["feeling"]!;
-    const outcome = outcomeFor(flow, { stance: "unmet", urge: "move off", duration: "-r", cause: "it may", sake: "competence", ending: "-m" })!;
-    assert.equal(outcome.form, "thomam thuwathumur");
-    assert.equal(outcome.breakdown![0]!.text, "thomam");
-    assert.ok(outcome.gloss.includes("could be"), outcome.gloss.join(", "));
+    assert.deepEqual(outcomeFor(flow, { stance: "unmet", urge: "move off", duration: "-r", cause: "it may", sake: "competence", ending: "-m" }), {
+      form: "thomam thuwathumur",
+      gloss: ["could be", "competence", "unmet", "middle", "move off", "a wave that will pass"],
+      breakdown: [{ text: "thomam" }, { text: "thuwa", question: "sake" }, { text: "thu", question: "stance" }, { text: "m", question: "ending" }, { text: "u", question: "urge" }, { text: "r", question: "duration" }],
+    });
   });
 
   it("can insert every cheat sheet form from a card or a command", () => {
@@ -276,28 +274,29 @@ describe("editor data", () => {
 });
 
 describe("lesson round-trip", () => {
-  for (const id of lessonIds) {
-    const markdown = sources.lessons.get(id)!;
-
-    it(`${id}: every drop-in in the examples and practice can be built from a card`, () => {
+  it("every lesson: every drop-in in the examples and practice can be built from a card", () => {
+    for (const id of lessonIds) {
+      const markdown = sources.lessons.get(id)!;
       const lines = [...examples(markdown), ...lessonPractice(markdown).map((p) => p.answer)];
-      assert.ok(lines.length > 0);
-      for (const line of lines) for (const form of dropIns(line)) assert.ok(insertable.has(form), `${form} in “${line}”`);
-    });
+      assert.ok(lines.length > 0, id);
+      for (const line of lines) for (const form of dropIns(line)) assert.ok(insertable.has(form), `${id}: ${form} in “${line}”`);
+    }
+  });
 
-    it(`${id}: an example's English raises cues only from its own lesson`, () => {
-      for (const line of examples(markdown)) {
+  it("every lesson: an example's English raises cues only from its own lesson", () => {
+    for (const id of lessonIds) {
+      for (const line of examples(sources.lessons.get(id)!)) {
         for (const mark of scanner(english(line), ALL)) {
-          for (const cue of [mark.cue, ...mark.also]) assert.equal(cue.lesson, id, `“${english(line)}” raised ${cue.trigger}`);
+          for (const cue of [mark.cue, ...mark.also]) assert.equal(cue.lesson, id, `${id}: “${english(line)}” raised ${cue.trigger}`);
         }
       }
-    });
-  }
+    }
+  });
 
   /** A cue in front of each practice prompt that has none of its own. */
   const prefixes: Record<string, string> = { "could-be": "I think", "how-you-know": "Apparently", "thanks-and-sorry": "Sorry," };
-  for (const id of lessonIds) {
-    it(`${id}: a practice prompt's cue, or a command, places the answer's form as the lesson does`, () => {
+  it("every lesson: a practice prompt's cue, or a command, places the answer's form as the lesson does", () => {
+    for (const id of lessonIds) {
       for (const item of data.practice[id]!) {
         const [form] = item.forms;
         // A thanks answer is a new sentence with no English cue to place against; a sorry answer replaces *Sorry*.
@@ -306,14 +305,14 @@ describe("lesson round-trip", () => {
         const text = own || !prefixes[id] ? item.prompt : `${prefixes[id]} ${item.prompt[0]!.toLowerCase()}${item.prompt.slice(1)}`;
         const [mark] = own ? [own] : prefixes[id] ? scanner(text, ALL) : [];
         const placed = mark ? byCue(text, mark, form!) : byCommand(item.answer, form!);
-        assertPlaced(placed, text, item.answer, form!, `“${item.prompt}”: ${placedBy(mark)}`);
+        assertPlaced(placed, text, item.answer, form!, `${id}: “${item.prompt}”: ${placedBy(mark)}`);
       }
-    });
-  }
+    }
+  });
 
   /** Lessons whose examples each say one drop-in per sentence, with the English cue left in. */
-  for (const id of ["labels", "what-a-feeling-wants"]) {
-    it(`${id}: each example sentence's cue, or a command, places its drop-in as the lesson does`, () => {
+  it("labels, what-a-feeling-wants: each example sentence's cue, or a command, places its drop-in as the lesson does", () => {
+    for (const id of ["labels", "what-a-feeling-wants"]) {
       for (const line of examples(sources.lessons.get(id)!)) {
         for (const sentence of line.split(/(?<=[.!?])\s+/)) {
           const [form, more] = dropIns(sentence);
@@ -321,11 +320,11 @@ describe("lesson round-trip", () => {
           const answer = sentence.replace(/`/g, "");
           const prompt = english(sentence);
           const mark = scanner(prompt, ALL).find((m) => m.cue.lesson === id);
-          assert.equal(mark ? byCue(prompt, mark, form) : byCommand(answer, form), answer, `“${prompt}”: ${placedBy(mark)}. ${PLACEMENT_RULE}`);
+          assert.equal(mark ? byCue(prompt, mark, form) : byCommand(answer, form), answer, `${id}: “${prompt}”: ${placedBy(mark)}. ${PLACEMENT_RULE}`);
         }
       }
-    });
-  }
+    }
+  });
 
   it("feelings: every example drop-in, `thomam` included, comes from a card or a command", () => {
     const forms = examples(sources.lessons.get("feelings")!).flatMap((line) => dropIns(line)).flatMap((span) => span.split(" "));

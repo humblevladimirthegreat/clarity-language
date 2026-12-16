@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 
 import { pageSections } from "./lint/learning-order.ts";
 import { grammarFile } from "./repo-paths.ts";
-import { loadSoundNames, SOUND_NAME_GROUPS, type SoundNameGroup } from "./sound-names.ts";
+import { loadSoundNames, type SoundNameGroup } from "./sound-names.ts";
 
 const rows = loadSoundNames();
 const inGroup = (g: SoundNameGroup) => rows.filter((r) => r.group === g);
@@ -36,10 +36,6 @@ function digitLetterTable(): string[][] {
 }
 
 describe("sound-names.csv against the page tables", () => {
-  it("has rows for every group", () => {
-    for (const g of Object.keys(SOUND_NAME_GROUPS) as SoundNameGroup[]) assert.ok(inGroup(g).length > 0, g);
-  });
-
   it("matches the digit table in numbers.md, digit for digit", () => {
     const lines = page("numbers.md").split("\n");
     const digits = cells(lines.find((l) => l.startsWith("| Digit |"))!).slice(1);

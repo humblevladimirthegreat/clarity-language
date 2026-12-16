@@ -148,10 +148,10 @@ Notified is none until the first notice.
 ### test-leaf-cap-serializes-waves
 
 - **Cause:** at most two test-running leaves may run at once (`conducting.md#running-with-subagents`, rule 1), so a phase of many leaves that each run only scoped tests and coverage runs goes in waves of two; in `lean-tests-trim-engine.md` nine leaves went in about five waves, the owner waited in 9 gaps of 2.4 to 14.7 minutes (about 45 minutes), the heavy lock was never waited on, and the phase took 73 minutes against a 32-minute critical path (the cap is a spending rule)
-- **Estimate:** about 25 critical-path minutes per run for a phase of eight or more test-running leaves, 1 retro, about 25 critical-path minutes in total
+- **Estimate:** about 25 to 30 critical-path minutes per run for a phase of seven or more test-running leaves, 2 retros, about 55 critical-path minutes in total
 - **Fix size:** medium, the cap in `conducting.md#running-with-subagents` (a leaf whose tests are scoped to its own files may not count against it the way a full `npm test` does), and the OPT-085 nudge that counts leaves
-- **Source:** `tips-from_lean-tests-trim-engine.md`
-- **Notified:** 2026-12-15, about 25 critical-path minutes
+- **Source:** `tips-from_lean-tests-trim-engine.md`, `tips-from_lean-tests-trim-language.md`
+- **Notified:** 2026-12-15, about 55 critical-path minutes
 - **Status:** open
 
 ## Entries
@@ -485,6 +485,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, no Bash call ran to its timeout in either owner session or the three leaves
   - hygiene-untangle-parse 2026-12-15: not exercised, no Bash call ran to its timeout; the probe matched only two heredoc scratch edits (calls 9, 13), and the phase had no gap over 2 min
   - lean-tests-trim-engine 2026-12-15: not exercised, no owner Bash call hit its timeout among 88 calls; the matches were `$f`/`$W` variables that held values
+  - lean-tests-trim-language 2026-12-15: not exercised, no owner Bash call ran to its timeout and P1's last call came at its end (67 min)
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -901,6 +902,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -973,6 +975,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1048,6 +1051,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1118,6 +1122,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1439,6 +1444,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1492,6 +1498,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1544,6 +1551,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -1664,6 +1672,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -1712,6 +1721,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -1824,6 +1834,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: no effect, 3 `diagnose-background` fires, each on a baseline or full verify the owner started in the background on purpose and then read once (6dc7149a calls 10, 54); 0 `deny-stdin-read` fires, and none of the ~20 heredoc calls ran to its timeout
   - hygiene-untangle-parse 2026-12-15: helped, `diagnose-background` fired once (P1, 23:04:48) on the baseline verify of call 2; the owner read the saved output with one `tail` at call 5 (7k), with no poll or rerun; its 5 heredoc edits (calls 9, 13, 15, 18, 20) ran without a timeout; no `deny-stdin-read` fire
   - lean-tests-trim-engine 2026-12-15: helped, diagnose-background fired 6 times (4 owner, 2 C9) and each was followed by work in parallel and one read of the output when done, with no rerun; deny-stdin-read 0 fires
+  - lean-tests-trim-language 2026-12-15: harm, `deny-stdin-read` denied C4's (`ad5da1b9`) `f=src/parse/gloss-inverse.test.ts && { sed -n 1,58p $f; cat <<'EOF'…`, whose `$f` was set earlier in the same command, so it could not block (one retry); the 4 `diagnose-background` fires in P1 (two sleeps, the baseline verify) were right
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -1913,6 +1924,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-056 The planner gathers its own reads into one call
 
@@ -2004,6 +2016,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, no owner's scoped verify failed a meta-docs key; the owner ran `lint:meta-docs` once before its one full verify (6dc7149a call 52)
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-060 follow-ups-prune --stale lists deleted-path and repeated items
 
@@ -2047,6 +2060,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, no follow-ups refill; the owner read the top of `follow-ups.md` only for its item format (6dc7149a call 14)
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -2120,6 +2134,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -2179,6 +2194,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: no verdict, mean ratio 55.03 over 2 spans in 1 phase (C1 3.1 on 23k read; C3 107.0 is the owner moving five entries with 0k read) against 2.5. C2 and C4 had no file read; only C1 is an owner-built span
   - hygiene-untangle-parse 2026-12-15: no verdict, mean ratio 5.13 over 1 span (C1+C2+C3+C4+C5, 8k read, 43k growth) in 1 phase, against CLUSTER_FACTOR 2.5; the 3 `context-threshold` fires were post-commit reports, so the owner never passed the threshold
   - lean-tests-trim-engine 2026-12-15: no effect, Cluster growth mean ratio 4.92 over 1 span in 1 phase against CLUSTER_FACTOR 2.5 (C10 only; C1-C9 and C11 read no files themselves)
+  - lean-tests-trim-language 2026-12-15: no effect, Cluster growth mean ratio 3.87 over 1 span in 1 phase against CLUSTER_FACTOR 2.5 (C8 only; C1–C7 were leaves and read no files in the owner)
 
 ### OPT-065 Nudge a phase owner's lookup chains into one turn
 
@@ -2219,6 +2235,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: no effect, 27d21c94 still made one-lookup chains of 113k weighted after its 17:33:57 `lookup-chain` fire (calls 19 to 21, 32k; 26 to 28, 81k); 6dc7149a had no flagged chain after its 22:30:15 fire
   - hygiene-untangle-parse 2026-12-15: no effect, `lookup-chain` fired once (P1, 23:05:16, after calls 3–5); after it the owner chained call 6 and ran calls 16–17 in parallel, but still made a 3-turn one-lookup chain at calls 10–12 (`sed -n` slices of `morph-gloss-labels.ts`, about 36k)
   - lean-tests-trim-engine 2026-12-15: no effect, lookup-chain fired once early in P1 (about call 10), yet the owner later made one-lookup chains at calls 76-79 (about 87k) and 81-84 (about 73k)
+  - lean-tests-trim-language 2026-12-15: helped, `lookup-chain` fired once in P1 after calls 17–19; the owner's next 60 calls had no one-lookup chain of three or more
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -2257,6 +2274,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -2316,6 +2334,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-069 move-heading lists the steps to retire an emptied page
 
@@ -2352,6 +2371,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -2411,6 +2431,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: promote, 27d21c94's one-lookup chains after its 17:33:57 `lookup-chain` fire cost 113k weighted (calls 19 to 21, 26 to 28), over the 50k trigger; not applied: a second fire per agent is outside the *Unattended* envelope (*at most once per agent*), so it stays deferred for the user
   - hygiene-untangle-parse 2026-12-15: no effect, after the one `lookup-chain` fire (P1) the one-lookup chains of 3 or more turns cost about 36k (calls 10–12), under the 50k trigger
   - lean-tests-trim-engine 2026-12-15: promote, after the P1 lookup-chain fire the owner's one-lookup chains of 3 or more turns cost about 160k (calls 76-79, 81-84), over the 50k trigger; not applied: a second fire per agent is outside the *Unattended* envelope (*at most once per agent*), so it stays deferred for the user
+  - lean-tests-trim-language 2026-12-15: not exercised, trigger not met: 0 tokens of owner one-lookup chains after P1's fire
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -2445,6 +2466,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -2479,6 +2501,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -2512,6 +2535,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -2545,6 +2569,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -2598,6 +2623,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: no effect, the `grammar-markdown` warning fired once, on C1's (`ab5b688d`) script that edited only `src/grammar` tests whose string literals name `docs/grammar/fixture.md`; no leaf edited `docs/grammar/` Markdown
 
 ### OPT-078 grammar-markdown warning names the per-page checks
 
@@ -2670,6 +2696,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -2700,6 +2727,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -2730,6 +2758,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -2760,6 +2789,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -2788,6 +2818,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -2816,6 +2847,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: no effect, the owner started 3 test-running workers in one message (6dc7149a calls 33 to 35) and no nudge fired; the heavy lock wait was 0.0 min over 2 runs
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, the owner never started a third worker while two ran (two at a time over 11 leaves)
+  - lean-tests-trim-language 2026-12-15: not exercised, the owner never started a third worker while two ran (two at a time over 9 workers)
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -2844,6 +2876,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -2871,6 +2904,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -2898,6 +2932,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -2925,6 +2960,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -2951,6 +2987,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -2993,6 +3030,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, each `verify -- --changed` (owner and leaves C2, C3, C4) ran on an uncommitted tree
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, each worker's `verify --changed` ran on an edited tree before the owner committed
+  - lean-tests-trim-language 2026-12-15: not exercised, every `verify --changed` ran in a leaf worktree with uncommitted edits
 
 ### OPT-093 Main's full-runs line wins over a worktree's stale copy
 
@@ -3018,6 +3056,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -3036,6 +3075,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -3053,6 +3093,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -3070,6 +3111,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-decision-ledger 2026-12-15: not exercised, the owner's `Decided by agent` greps looked for entries for this story to migrate, not for the old entry format; no landing moved an entry into an epic
   - hygiene-untangle-parse 2026-12-15: not exercised, probe matched nothing
   - lean-tests-trim-engine 2026-12-15: not exercised, probe matched nothing
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -3082,4 +3124,31 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a large leaf started early that depends on a cluster a smaller leaf settles, so it stops on a blocker or redoes work
 - **Probe:** `phase-owner: bash /unit-worktree -- add C\d+ C\d+ C\d+/`
 - **Status:** trial
+- **Runs:**
+  - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
+
+### OPT-098 Size a test-rewriting leaf at a quarter of the split size
+
+- **Tier:** unattended
+- **Applied:** 2026-12-15, `6367c0620`, `tips-from_lean-tests-trim-language.md` #1
+- **Cause:** in `lean-tests-trim-language` test-trimming leaves sized at about 40k to 46k by `outline --cluster` peaked at 175k to 213k context, since a trimming leaf also reads the sources, probes values and runs coverage; three passed their context threshold and two needed a second worker, about 1M weighted tokens (medium confidence)
+- **Change:** `.claude/agents/phase-owner.md` (one sentence in *Hand off leaves*)
+- **Expected:** about 400k to 1M weighted tokens per run with test-trimming or test-rewriting leaves
+- **Watch:** phase owners that hand test-trimming or test-rewriting clusters to leaves: the `outline --cluster` size of each such leaf, its peak context, and whether any passed its context threshold or needed a continuation worker
+- **Harm:** more serial waves under the cap on test-running leaves, adding more critical-path minutes than the continuations saved; or leaves split so small that each re-reads shared sources
+- **Probe:** `report /context threshold/i`
+- **Status:** trial
+- **Runs:**
+
+### OPT-099 A shared coverage-diff script that controls build caches
+
+- **Tier:** unattended
+- **Applied:** 2026-12-15, `2f7ccd516`, `tips-from_lean-tests-trim-language.md` #2
+- **Cause:** in `lean-tests-trim-language` the owner rewrote its coverage guard (about 160k weighted), and a leaf saw lines as lost that `dist/` caches built by the before run had served (about 140k weighted and 4 critical-path minutes)
+- **Change:** promote `tmp/scratch/ltl/cov.ts` to `scripts/coverage-diff.ts` with an `npm run coverage-diff` entry, as `tips-from_lean-tests-trim-engine.md` sketch 1 says; its `run NAME FILE…` moves `dist/parse/llm-examples.json`, `dist/find/docs-grammar-entries.json` and any other `dist/` cache a covered module builds on first use aside for the run and back after; one sentence in `docs/meta/testing.md#lean-tests` names it
+- **Expected:** about 280k weighted tokens and 4 critical-path minutes per run that compares coverage before and after
+- **Watch:** stories that compare coverage before and after: whether the owner or a leaf writes its own coverage guard, and whether a compare reports lines lost only to a `dist/` cache
+- **Harm:** a compare that hides a real coverage loss, or a `dist/` cache left moved aside after a run
+- **Probe:** `bash /experimental-test-coverage/`
+- **Status:** deferred: a later story whose Definition of Done compares coverage before and after
 - **Runs:**

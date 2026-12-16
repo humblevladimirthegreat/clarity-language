@@ -22,15 +22,25 @@ describe("splitSenses", () => {
 
 describe("buildLexiconIndex", () => {
   it("indexes senses with their side and english_by_pos roles", () => {
-    assert.deepEqual(lookupLexicon(index, ["grin"]).map((s) => [s.tier, s.form, s.side]), [["root", "egevo", "concrete"]]);
-    assert.deepEqual(lookupLexicon(index, ["delight"])[0]!.side, "abstract");
-    assert.deepEqual(lookupLexicon(index, ["smile"])[0]!.roles, ["v"]);
+    assert.deepEqual(
+      ["grin", "delight", "smile"].flatMap((w) => lookupLexicon(index, [w])),
+      [
+        { tier: "root", form: "egevo", emoji: "😀", side: "concrete", sense: "grin" },
+        { tier: "root", form: "egevo", emoji: "😀", side: "abstract", sense: "delight" },
+        { tier: "root", form: "egevo", emoji: "😀", side: "concrete", roles: ["v"], sense: "smile" },
+      ],
+    );
   });
 
   it("keeps aliases, compounds and overlays in their own tiers", () => {
-    assert.equal(lookupLexicon(index, ["glad"])[0]!.tier, "alias");
-    assert.equal(lookupLexicon(index, ["glad walk"])[0]!.tier, "compound");
-    assert.deepEqual(lookupLexicon(index, ["autonomy"]).map((s) => [s.tier, s.pos, s.anchor]), [["overlay", "th", "sakes.md#word-shape"]]);
+    assert.deepEqual(
+      ["glad", "glad walk", "autonomy"].flatMap((w) => lookupLexicon(index, [w])),
+      [
+        { tier: "alias", form: "egevo", emoji: "😀", senses: { concrete: "grin", abstract: "delight" }, sense: "glad" },
+        { tier: "compound", form: "owogalegevo", emoji: "", side: "concrete", sense: "glad walk" },
+        { tier: "overlay", form: "ahum", emoji: "🗳️", pos: "th", anchor: "sakes.md#word-shape", overlayKind: "sake", sense: "autonomy" },
+      ],
+    );
   });
 
   it("ranks a root sense of any form above an alias of the lemma", () => {

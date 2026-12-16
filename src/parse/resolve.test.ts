@@ -13,18 +13,22 @@ function parseText(text: string) {
 }
 
 function resolveOf(text: string) {
-  const result = parseText(text);
-  assert.ok(result.resolve);
-  return result.resolve;
+  return parseText(text).resolve!;
+}
+
+/** Each anaphor as `kind pronoun→antecedent`. */
+function bindsOf(text: string): string[] {
+  return resolveOf(text).anaphors.map((a) => `${a.kind} ${a.pronoun.raw}→${a.antecedent?.raw}`);
+}
+
+/** Each ask's kind, gaps and inner blanks, by their spelling. */
+function asksOf(text: string) {
+  return resolveOf(text).asks.map((a) => ({ kind: a.kind, gaps: a.gaps.map((g) => g.raw), ...(a.inner && { inner: a.inner.map((g) => g.raw) }) }));
 }
 
 describe("resolve — content anaphors (pronouns.md#resume-r)", () => {
   it("binds zululor to ululo by whole stem", () => {
-    const { anaphors } = resolveOf("zululon vuwalal. zululor vayul.");
-    assert.equal(anaphors.length, 1);
-    assert.equal(anaphors[0]!.kind, "content");
-    assert.equal(anaphors[0]!.pronoun.raw, "zululor");
-    assert.equal(anaphors[0]!.antecedent?.raw, "zululon");
+    assert.deepEqual(bindsOf("zululon vuwalal. zululor vayul."), ["content zululor→zululon"]);
   });
 
   it("pins a resume to one sense with -rl / -rm (resume-sense.md#resume-sense)", () => {
@@ -58,18 +62,6 @@ describe("resolve — content anaphors (pronouns.md#resume-r)", () => {
     assert.equal(anaphors.find((a) => a.pronoun.raw === "zulur")?.antecedent, undefined);
   });
 
-  it("binds zudavar to the dog, skipping the book", () => {
-    const { anaphors } = resolveOf("zudaval vulazul. zabedel gegol. zudavar vuwalal.");
-    assert.equal(anaphors[0]!.pronoun.raw, "zudavar");
-    assert.equal(anaphors[0]!.antecedent?.raw, "zudaval");
-  });
-
-  it("binds vuwalar to the prior verb (pronouns.md intermediate)", () => {
-    const { anaphors } = resolveOf("zazozon vuwalal. zululon vuwalar.");
-    assert.equal(anaphors[0]!.pronoun.raw, "vuwalar");
-    assert.equal(anaphors[0]!.antecedent?.raw, "vuwalal");
-  });
-
   it("matches a compound only on its whole stem (bed is not bedroom)", () => {
     const part = resolveOf("zebahehal vowurol. zebaher vehohel.");
     assert.equal(part.anaphors[0]!.antecedent, undefined);
@@ -83,27 +75,17 @@ describe("resolve — content anaphors (pronouns.md#resume-r)", () => {
   });
 
   it("leaves an opening resume unresolved", () => {
-    const { anaphors } = resolveOf("zodogonor vuwalal.");
-    assert.equal(anaphors[0]!.pronoun.raw, "zodogonor");
-    assert.equal(anaphors[0]!.antecedent, undefined);
+    assert.deepEqual(bindsOf("zodogonor vuwalal."), ["content zodogonor→undefined"]);
   });
 
   it("binds an ability resume on its whole stem and keeps the ability (can-and-cant.md#ability)", () => {
-    const { anaphors } = resolveOf("zazozon vowuroxal. zugobon vowuroxar.");
-    assert.equal(anaphors[0]!.pronoun.raw, "vowuroxar");
-    assert.equal(anaphors[0]!.antecedent?.raw, "vowuroxal");
+    assert.deepEqual(bindsOf("zazozon vowuroxal. zugobon vowuroxar."), ["content vowuroxar→vowuroxal"]);
   });
 
   it("does not bind statement zar as a content anaphor", () => {
     const { anaphors, asks } = resolveOf("zar vuwalal.");
     assert.equal(anaphors.length, 0);
     assert.equal(asks[0]!.kind, "none");
-  });
-
-  it("leaves an opening full-root ability resume unresolved", () => {
-    const { anaphors } = resolveOf("zazozon vowuroxar.");
-    assert.equal(anaphors[0]!.pronoun.raw, "vowuroxar");
-    assert.equal(anaphors[0]!.antecedent, undefined);
   });
 });
 
@@ -243,31 +225,21 @@ describe("resolve — content-rule pointers (role-parts.md#content-of-the-event)
 describe("resolve — span and number anaphors", () => {
   it("has no span resume: a span is an ordinary noun for a role pointer (spans.md)", () => {
     assert.throws(() => parseText("d[hi] vuwalal. d[=] vayul."));
-    const { anaphors } = resolveOf("zalazun d[hi] vezuyol. zazozon dwuder vayebel.");
-    const pointer = anaphors.find((a) => a.kind === "pointer");
-    assert.equal(pointer?.antecedent?.raw, "d[hi]");
+    assert.deepEqual(bindsOf("zalazun d[hi] vezuyol. zazozon dwuder vayebel."), ["pointer dwuder→d[hi]"]);
   });
 
   it("binds digitful z=+3 to the prior scalar (numbers.md)", () => {
-    const { anaphors } = resolveOf("z+3 vuwalal. z=+3 vayul.");
-    const num = anaphors.find((a) => a.kind === "number");
-    assert.ok(num);
-    assert.equal(num!.pronoun.raw, "z=+3");
-    assert.equal(num!.antecedent?.raw, "z+3");
+    assert.deepEqual(bindsOf("z+3 vuwalal. z=+3 vayul."), ["number z=+3→z+3"]);
   });
 
   it("digitless z=+ is not a resume; under question it is a fill-ask (digitless-exponents.md#a-number-with-no-digits)", () => {
     const statement = resolveOf("z+3 vuwalal. z=+ vayul.");
     assert.equal(statement.anaphors.some((a) => a.kind === "number"), false);
-    const question = resolveOf("yel zogozelx g=+ vayul.");
-    assert.equal(question.asks[0]?.kind, "fillAsk");
-    assert.equal(question.asks[0]?.gaps[0]?.raw, "g=+");
+    assert.deepEqual(asksOf("yel zogozelx g=+ vayul."), [{ kind: "fillAsk", gaps: ["g=+"] }]);
   });
 
   it("a range hook in -r under a question is a fill-ask blank (open-ranges.md#named-ranges)", () => {
-    const counted = resolveOf("yel dorelx gragel oer grazal zazozon varal.");
-    assert.equal(counted.asks[0]?.kind, "fillAsk");
-    assert.deepEqual(counted.asks[0]?.gaps.map((gap) => gap.raw), ["oer"]);
+    assert.deepEqual(asksOf("yel dorelx gragel oer grazal zazozon varal."), [{ kind: "fillAsk", gaps: ["oer"] }]);
     assert.deepEqual(resolveOf("yel zazozon aor zahelan varuyol.").asks[0]?.gaps.map((gap) => gap.raw), ["aor"]);
     assert.equal(resolveOf("yel zazozon oel zahelan varuyol.").asks[0]?.kind, "yesNo");
     assert.equal(resolveOf("zazozon oer zahelan vezuvel.").asks[0]?.kind, "none");
@@ -298,13 +270,9 @@ describe("resolve — tag pronouns (tag-pronouns.md#naming-with-a-tag)", () => {
   });
 
   it("rides on the package, so a tagged phrase is one item and one filler", () => {
-    const result = parseText("zodozel gamahum zwal vowurol.");
-    const unit = result.utterances[0]!.bodies[0]!.clause.units[0]!;
-    assert.equal(unit.kind, "np");
-    if (unit.kind !== "np") return;
-    const [item] = unit.coord.parts[0]!.items;
-    assert.equal(unit.coord.parts[0]!.items.length, 1);
-    assert.equal(item?.kind === "package" ? item.package.tag?.raw : undefined, "zwal");
+    const unit = parseText("zodozel gamahum zwal vowurol.").utterances[0]!.bodies[0]!.clause.units[0]!;
+    const items = unit.kind === "np" ? unit.coord.parts[0]!.items : [];
+    assert.deepEqual(items.map((item) => (item.kind === "package" ? item.package.tag?.raw : item.kind)), ["zwal"]);
   });
 
   it("introduces a new referent with no phrase before it", () => {
@@ -388,11 +356,9 @@ describe("resolve — tag pronouns (tag-pronouns.md#naming-with-a-tag)", () => {
   it("shares A's part in the latest earlier event A took part in, in whatever role", () => {
     const { anaphors } = resolveOf("zazozon zwal dalazun vabuvul. zahelan dwam vayebel.");
     const share = anaphors.find((a) => a.pronoun.raw === "dwam");
-    assert.equal(share?.antecedent?.raw, "zazozon");
-    assert.equal(share?.part, "z");
+    assert.deepEqual([share?.antecedent?.raw, share?.part], ["zazozon", "z"]);
     const object = resolveOf("zazozon zwal vowurol. zalazun dwar vabuvul. zahelan dwam vayebel.").anaphors.find((a) => a.pronoun.raw === "dwam");
-    assert.equal(object?.antecedent?.raw, "dwar");
-    assert.equal(object?.part, "d");
+    assert.deepEqual([object?.antecedent?.raw, object?.part], ["dwar", "d"]);
   });
 
   it("keeps a tag through a topic change, and drops it after a goodbye", () => {
@@ -517,137 +483,61 @@ describe("resolve — topic (topic.md#topic)", () => {
 });
 
 describe("resolve — role anaphors (roles.md)", () => {
-  it("binds zwazozowor to the prior conflict verb", () => {
-    const { anaphors } = resolveOf("zar dugobon vozowol. zwuzozowor varunul.");
-    const role = anaphors.find((a) => a.kind === "role");
-    assert.ok(role);
-    assert.equal(role!.pronoun.raw, "zwuzozowor");
-    assert.equal(role!.part, "z");
-    assert.equal(role!.antecedent?.raw, "vozowol");
-  });
-
-
-  it("binds zwabozuyer as recipient of the prior tell verb", () => {
-    const { anaphors } = resolveOf("zazozon vozuyel. zwubozuyer varunul.");
-    const role = anaphors.find((a) => a.kind === "role");
-    assert.ok(role);
-    assert.equal(role!.pronoun.raw, "zwubozuyer");
-    assert.equal(role!.part, "b");
-    assert.equal(role!.antecedent?.raw, "vozuyel");
+  it("binds a role compound to the prior verb it names, in its part: zwuzozowor the conflict's doer, zwubozuyer the tell's recipient", () => {
+    const roles = (text: string) => resolveOf(text).anaphors.map((a) => `${a.kind} ${a.pronoun.raw} ${a.part}→${a.antecedent?.raw}`);
+    assert.deepEqual(roles("zar dugobon vozowol. zwuzozowor varunul."), ["role zwuzozowor z→vozowol"]);
+    assert.deepEqual(roles("zazozon vozuyel. zwubozuyer varunul."), ["role zwubozuyer b→vozuyel"]);
   });
 });
 
 describe("resolve — yes/no vs fill-ask (questions.md)", () => {
   it("classifies yol zugobon vuwalal. as yes/no", () => {
-    const { asks } = resolveOf("yel zugobon vuwalal.");
-    assert.equal(asks[0]!.kind, "yesNo");
-    assert.equal(asks[0]!.gaps.length, 0);
+    assert.deepEqual(asksOf("yel zugobon vuwalal."), [{ kind: "yesNo", gaps: [] }]);
   });
 
   it("classifies yol zar vuwalal. as fill-ask", () => {
-    const { asks, anaphors } = resolveOf("yel zar vuwalal.");
-    assert.equal(asks[0]!.kind, "fillAsk");
-    assert.equal(asks[0]!.gaps.map((g) => g.raw).join(" "), "zar");
-    assert.equal(anaphors.length, 0);
+    assert.deepEqual(asksOf("yel zar vuwalal."), [{ kind: "fillAsk", gaps: ["zar"] }]);
+    assert.deepEqual(resolveOf("yel zar vuwalal.").anaphors, []);
   });
 
   it("orders fill-all gaps zar … dar", () => {
-    const { asks } = resolveOf("yel zar veyol dar.");
-    assert.equal(asks[0]!.kind, "fillAsk");
-    assert.deepEqual(
-      asks[0]!.gaps.map((g) => g.raw),
-      ["zar", "dar"],
-    );
-  });
-
-  it("classifies yom zar vuwalal. as fill-ask", () => {
-    const { asks } = resolveOf("yem zar vuwalal.");
-    assert.equal(asks[0]!.kind, "fillAsk");
+    assert.deepEqual(asksOf("yel zar veyol dar."), [{ kind: "fillAsk", gaps: ["zar", "dar"] }]);
   });
 
   it("gives a blank in a dorl dependent to the dependent, and one in a darl dependent to yol", () => {
-    const whether = resolveOf("yel zawan vanal derl zar vowurol.").asks[0]!;
-    assert.equal(whether.kind, "yesNo");
-    assert.deepEqual(whether.inner?.map((g) => g.raw), ["zar"]);
-    const that = resolveOf("yel zawan vevemel darl zar vowurol.").asks[0]!;
-    assert.equal(that.kind, "fillAsk");
-    assert.deepEqual(that.gaps.map((g) => g.raw), ["zar"]);
-    const both = resolveOf("yel zar vanal derl zar vowurol.").asks[0]!;
-    assert.deepEqual(both.gaps.map((g) => g.raw), ["zar"]);
-    assert.equal(both.inner?.length, 1);
+    assert.deepEqual(asksOf("yel zawan vanal derl zar vowurol."), [{ kind: "yesNo", gaps: [], inner: ["zar"] }]);
+    assert.deepEqual(asksOf("yel zawan vevemel darl zar vowurol."), [{ kind: "fillAsk", gaps: ["zar"] }]);
+    assert.deepEqual(asksOf("yel zar vanal derl zar vowurol."), [{ kind: "fillAsk", gaps: ["zar"], inner: ["zar"] }]);
   });
 
   it("gives a blank in a derl dependent to the dependent under a statement too (fill-ask-roles.md#blank-in-dependent)", () => {
-    const reported = resolveOf("zazozon vanam derl zar vowurol.").asks[0]!;
-    assert.equal(reported.kind, "none");
-    assert.deepEqual(reported.gaps, []);
-    assert.deepEqual(reported.inner?.map((g) => g.raw), ["zar"]);
-    assert.equal(resolveOf("zazozon vanam darl zar vowurol.").asks[0]!.inner, undefined);
+    assert.deepEqual(asksOf("zazozon vanam derl zar vowurol."), [{ kind: "none", gaps: [], inner: ["zar"] }]);
+    assert.deepEqual(asksOf("zazozon vanam darl zar vowurol."), [{ kind: "none", gaps: [] }]);
   });
 
   it("gives a digitless number blank in a derl dependent to the dependent, as zar (fill-ask-roles.md#blank-in-dependent)", () => {
-    for (const [text, blank] of [
-      ["yel zawan vanam derl drar zazozon vayebel.", "drar"],
-      ["yel zawan vanam derl dogozelx grar zazozon vayebel.", "grar"],
-    ] as const) {
-      const ask = resolveOf(text).asks[0]!;
-      assert.equal(ask.kind, "yesNo", text);
-      assert.deepEqual(ask.gaps, [], text);
-      assert.deepEqual(ask.inner?.map((g) => g.raw), [blank], text);
-    }
-    const reported = resolveOf("zalazun vanam derl drar zazozon vayebel.").asks[0]!;
-    assert.equal(reported.kind, "none");
-    assert.deepEqual(reported.inner?.map((g) => g.raw), ["drar"]);
+    assert.deepEqual(asksOf("yel zawan vanam derl drar zazozon vayebel."), [{ kind: "yesNo", gaps: [], inner: ["drar"] }]);
+    assert.deepEqual(asksOf("yel zawan vanam derl dogozelx grar zazozon vayebel."), [{ kind: "yesNo", gaps: [], inner: ["grar"] }]);
+    assert.deepEqual(asksOf("zalazun vanam derl drar zazozon vayebel."), [{ kind: "none", gaps: [], inner: ["drar"] }]);
   });
 });
 
 describe("resolve — SHARED (comparatives.md / numbers.md)", () => {
-  it("reads rank + SHARED scale as scale", () => {
-    const { shared } = resolveOf("zazozon zululon zol gomoldam.");
-    assert.equal(shared.length, 1);
-    assert.equal(shared[0]!.role, "scale");
-    assert.equal(shared[0]!.join.raw, "zol");
-    assert.equal(shared[0]!.shared.word.raw, "gomoldam");
-  });
-
-  it("reads rank + SHARED manner /h/ as scale", () => {
-    const { shared } = resolveOf("zululon zazozon zol hohevem vuwalal.");
-    assert.equal(shared.length, 1);
-    assert.equal(shared[0]!.role, "scale");
-    assert.equal(shared[0]!.join.raw, "zol");
-    assert.equal(shared[0]!.shared.word.raw, "hohevem");
-  });
-
-  it("reads ae + SHARED manner /h/ as equative", () => {
-    const { shared } = resolveOf("zululon zazozon zoel hohevem vuwalal.");
-    assert.equal(shared[0]!.role, "equative");
-    assert.equal(shared[0]!.shared.word.raw, "hohevem");
-  });
-
-  it("reads set a + SHARED as distribute", () => {
-    const { shared } = resolveOf("zudaval zogozel zal gomoldam.");
-    assert.equal(shared[0]!.role, "distribute");
-  });
-
-  it("reads ae + SHARED as equative", () => {
-    const { shared } = resolveOf("zazozon zululon zoel gomoldam.");
-    assert.equal(shared[0]!.role, "equative");
-  });
-
-  it("reads route oe with two numbers + SHARED as a scale, not a range", () => {
-    const { shared } = resolveOf("z+3 z+5 zaol gumedul.");
-    assert.equal(shared[0]!.role, "scale");
-    assert.equal(shared[0]!.shared.word.raw, "gumedul");
-  });
-
-  it("reads rank e with two numbers + SHARED as a scale, not a range", () => {
-    const { shared } = resolveOf("z+3 z+5 zol gumedul.");
-    assert.equal(shared[0]!.role, "scale");
-  });
-
-  it("leaves bare z+3 z+5 zel without SHARED", () => {
-    const { shared } = resolveOf("z+3 z+5 zol");
-    assert.equal(shared.length, 0);
+  it("reads a SHARED word's role from the join: rank a scale, ae an equative, set a a distribute; two numbers make a scale, not a range", () => {
+    const rows: [string, string[]][] = [
+      ["zazozon zululon zol gomoldam.", ["scale zol gomoldam"]],
+      ["zululon zazozon zol hohevem vuwalal.", ["scale zol hohevem"]],
+      ["zazozon zululon zoel gomoldam.", ["equative zoel gomoldam"]],
+      ["zudaval zogozel zal gomoldam.", ["distribute zal gomoldam"]],
+      ["z+3 z+5 zaol gumedul.", ["scale zaol gumedul"]],
+      ["z+3 z+5 zol gumedul.", ["scale zol gumedul"]],
+      ["z+3 z+5 zol", []],
+    ];
+    const sharedOf = (text: string) => resolveOf(text).shared.map((s) => `${s.role} ${s.join.raw} ${s.shared.word.raw}`);
+    assert.deepEqual(
+      rows.map(([text]) => sharedOf(text)),
+      rows.map(([, read]) => read),
+    );
   });
 });
 

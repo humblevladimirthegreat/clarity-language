@@ -53,12 +53,9 @@ describe("parseAnswers", () => {
   it("lists an answer the parser rejects, with its message, and parses the rest", () => {
     const out = parseAnswers(["xqq", "zazozon geyel."], tables);
     assert.deepEqual(
-      out.parsed.map((p) => p.answer),
-      ["zazozon geyel."],
+      [out.parsed.map((p) => p.answer), out.rejected.map((r) => [r.answer, r.error.length > 0])],
+      [["zazozon geyel."], [["xqq", true]]],
     );
-    assert.equal(out.rejected.length, 1);
-    assert.equal(out.rejected[0]!.answer, "xqq");
-    assert.ok(out.rejected[0]!.error.length > 0);
   });
 
   it("throws a TypeError from the parser instead of listing the answer as rejected", () => {

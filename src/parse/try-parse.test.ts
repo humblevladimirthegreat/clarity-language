@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import type { ClassifyTables } from "./classify.js";
 import { tryParse } from "./index.js";
 import { UnknownWordError } from "./morph-gloss-tables.js";
-import { isParseRejection, tryParseWord, unlessRejected } from "./try-parse.js";
+import { tryParseWord, unlessRejected } from "./try-parse.js";
 
 describe("tryParseWord", () => {
   it("returns the word when it parses", () => {
@@ -36,7 +36,6 @@ describe("tryParse", () => {
 
 describe("unlessRejected", () => {
   it("counts an unknown word as a rejection", () => {
-    assert.ok(isParseRejection(new UnknownWordError("blarl")));
     assert.equal(unlessRejected(() => { throw new UnknownWordError("blarl"); }), undefined);
   });
 

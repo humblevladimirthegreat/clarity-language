@@ -34,7 +34,7 @@ describe("registry fields", () => {
 
   it("taughtAt: the entry's anchor in place of the first cite's", () => {
     const { constructions } = registryOf([file([row({ summary: "a fixture line", taughtAt: "fixture.md#taught" })])]);
-    assert.equal(constructions.get("fixture.row")?.anchor, "fixture.md#taught");
+    assert.deepEqual(constructions.get("fixture.row"), { anchor: "fixture.md#taught", summary: "a fixture line" });
   });
 
   it("reader: the entry's reader note", () => {
@@ -49,7 +49,7 @@ describe("registry fields", () => {
 
   it("messageAt: the rejection's anchor in place of the first cite's", () => {
     const { rejections } = registryOf([file([row({ rejection: "polarOrder", message: "one polar word", messageAt: "fixture.md#taught" })])]);
-    assert.equal(rejections["polarOrder"]?.anchor, "fixture.md#taught");
+    assert.deepEqual(rejections, { polarOrder: { anchor: "fixture.md#taught", summary: "one polar word" } });
   });
 
   it("message and messageAt on a word rule", () => {
@@ -108,7 +108,7 @@ describe("registry field check", () => {
     assert.deepEqual(findings(file([row({ rejection: "pointerOtherState" })]), at("pointerOtherState")), [
       "pointerOtherState [registry] src/grammar/fixture.ts fixture.row carries rejection id pointerOtherState: its message goes on that row, not in unruledMessages",
     ]);
-    assert.equal(findings(at("pointerOtherState", "fixture.md#nowhere")).length, 1);
+    assert.deepEqual(findings(at("pointerOtherState", "fixture.md#nowhere")), ["pointerOtherState [registry] messageAt fixture.md#nowhere: no such anchor on fixture.md"]);
   });
 
   it("fails two rows that give one construction id a summary", () => {

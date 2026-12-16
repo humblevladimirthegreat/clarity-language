@@ -183,32 +183,28 @@ describe("family profiles", () => {
   });
 
   it("name the rule that decided a pair", () => {
-    assert.equal(explainPair("call", "holder"), "call");
-    assert.equal(explainPair("force", "say"), "edge");
-    assert.equal(explainPair("say", "say"), "self:say");
-    assert.equal(explainPair("force", "sake"), "escape:force");
-    assert.equal(explainPair("force", "contrary"), "escape:force");
-    assert.equal(explainPair("holder", "attitude"), "escape:holder");
-    assert.equal(explainPair("mirative", "contrary"), "escape:each-other");
-    assert.equal(explainPair("holder", "occasion"), "covers:holder");
-    assert.equal(explainPair("sake", "holder"), "covers:holder");
-    assert.equal(explainPair("hinge", "holder"), "covers:holder");
-    assert.equal(explainPair("stance", "holder"), "seam:holder");
-    assert.equal(explainPair({ family: "stance", member: "channel" }, "hinge"), "member:channel");
-    assert.equal(explainPair({ family: "stance", member: "may" }, "hinge"), "text");
-    assert.equal(explainPair({ family: "stance", member: "channel", holderHost: true }, "sake"), "seam-word");
-    assert.equal(explainPair({ family: "notional", holderHost: true }, "sake"), "seam-word");
-    assert.equal(explainPair({ family: "stance", member: "channel", holderHost: true }, { family: "stance", member: "may" }), "seam-word");
-    assert.equal(explainPair({ family: "stance", member: "channel", holderHost: true }, "polarity"), "seam-word");
-    assert.equal(explainPair({ family: "stance", member: "channel", holderHost: true }, "occasion"), "seam-word");
-    assert.equal(explainPair({ family: "stance", member: "channel", holderHost: true }, "mirative"), "seam-word");
-    assert.equal(explainPair({ family: "stance", member: "channel", holderHost: true }, "attitude"), "member:channel");
-    assert.equal(explainPair({ family: "stance", member: "channel" }, "sake"), "member:channel");
-    assert.equal(explainPair("hinge", "occasion"), "exception:hinge-occasion");
-    assert.equal(explainPair("stance", "contrary"), "operand:contrary");
-    assert.equal(explainPair({ family: "stance", member: "channel", holderHost: true }, "contrary"), "operand:contrary");
-    assert.equal(explainPair("contrary", "intention"), "operand:contrary");
-    assert.equal(explainPair("bar", "stance"), "never");
+    const channel = { family: "stance", member: "channel" } as const;
+    const cases: [Parameters<typeof explainPair>[0], Parameters<typeof explainPair>[1], string][] = [
+      ["call", "holder", "call"],
+      ["force", "say", "edge"],
+      ["say", "say", "self:say"],
+      ["force", "sake", "escape:force"],
+      ["holder", "attitude", "escape:holder"],
+      ["mirative", "contrary", "escape:each-other"],
+      ["holder", "occasion", "covers:holder"],
+      ["stance", "holder", "seam:holder"],
+      [channel, "hinge", "member:channel"],
+      [{ family: "stance", member: "may" }, "hinge", "text"],
+      [{ ...channel, holderHost: true }, "sake", "seam-word"],
+      [channel, "sake", "member:channel"],
+      ["hinge", "occasion", "exception:hinge-occasion"],
+      ["stance", "contrary", "operand:contrary"],
+      ["bar", "stance", "never"],
+    ];
+    assert.deepEqual(
+      cases.map(([a, b]) => explainPair(a, b)),
+      cases.map(([, , rule]) => rule),
+    );
   });
 
   it("list the text-order anchor once when a profile's text cites it", () => {

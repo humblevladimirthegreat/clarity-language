@@ -19,40 +19,38 @@ const cmu = parseCmuDict([
 ].join("\n"));
 const rows = parsePublishedCsv(readFileSync(dataPath("lexicon-published.csv"), "utf8"));
 
+/** The result with its published row cut to the row's root. */
+function respell(name: string, dict: typeof cmu | null) {
+  const result = respellEnglishName(name, dict, rows);
+  return { ...result, published: result.published?.root ?? null };
+}
+
+const spelled = (source: string, root: string, via = "cmu") => ({ source, root, citation: `${root}n`, via });
+
 describe("respellEnglishName", () => {
   it("matches convert-word --kind named for a country already in the lexicon", () => {
-    const result = respellEnglishName("Japan", cmu, rows);
-    assert.equal(result.whole.root, "azabana");
-    assert.equal(result.whole.via, "cmu");
-    assert.equal(result.published?.root, "azabana");
-    assert.equal(result.fullName, undefined);
+    assert.deepEqual(respell("Japan", cmu), { query: "Japan", whole: spelled("Japan", "azabana"), fullName: undefined, published: "azabana" });
   });
 
   it("respells a person name that is not in the lexicon", () => {
-    const result = respellEnglishName("Sam", cmu, rows);
-    assert.equal(result.whole.root, "azamana");
-    assert.equal(result.whole.citation, "azamanan");
-    assert.equal(result.published, null);
+    assert.deepEqual(respell("Sam", cmu), { query: "Sam", whole: spelled("Sam", "azamana"), fullName: undefined, published: null });
   });
 
   it("offers given + family when the input is two words and not a published place", () => {
-    const result = respellEnglishName("Alan Owen", cmu, rows);
-    assert.equal(result.whole.root, "alanowana");
-    assert.equal(result.fullName?.given.citation, "alananan");
-    assert.equal(result.fullName?.family[0]?.citation, "owananan");
+    assert.deepEqual(respell("Alan Owen", cmu), {
+      query: "Alan Owen",
+      whole: spelled("Alan Owen", "alanowana"),
+      fullName: { given: spelled("Alan", "alanana"), family: [spelled("Owen", "owanana")] },
+      published: null,
+    });
   });
 
   it("joins New Zealand as one published place, not a full name", () => {
-    const result = respellEnglishName("New Zealand", cmu, rows);
-    assert.equal(result.whole.root, "unuzelanda");
-    assert.equal(result.published?.root, "unuzelanda");
-    assert.equal(result.fullName, undefined);
+    assert.deepEqual(respell("New Zealand", cmu), { query: "New Zealand", whole: spelled("New Zealand", "unuzelanda"), fullName: undefined, published: "unuzelanda" });
   });
 
   it("falls back to letters when CMU is missing", () => {
-    const result = respellEnglishName("Sam", null, rows);
-    assert.equal(result.whole.via, "letters");
-    assert.equal(result.whole.root, "azamana");
+    assert.deepEqual(respell("Sam", null), { query: "Sam", whole: spelled("Sam", "azamana", "letters"), fullName: undefined, published: null });
   });
 });
 

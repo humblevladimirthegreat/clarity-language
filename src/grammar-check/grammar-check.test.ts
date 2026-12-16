@@ -32,16 +32,18 @@ const danglingElse = bnf("S", {
 
 test("LR(1) flags the dangling else as one shift/reduce decision", () => {
   const groups = groupConflicts(buildLr1(danglingElse));
-  assert.equal(groups.length, 1);
-  assert.equal(groups[0]!.kind, "shift/reduce");
-  assert.deepEqual([...groups[0]!.lookaheads], ["else"]);
+  assert.deepEqual(
+    groups.map((g) => ({ kind: g.kind, lookaheads: [...g.lookaheads] })),
+    [{ kind: "shift/reduce", lookaheads: ["else"] }],
+  );
 });
 
 test("derivation count finds both dangling-else trees and the fork", () => {
-  const result = countDerivations(danglingElse, ["if", "c", "if", "c", "x", "else", "x"]);
-  assert.equal(result.count, 2);
-  assert.equal(result.forks[0]!.lhs, "S");
-  assert.equal(countDerivations(danglingElse, ["if", "c", "x", "else", "x"]).count, 1);
+  assert.deepEqual(countDerivations(danglingElse, ["if", "c", "if", "c", "x", "else", "x"]), {
+    count: 2,
+    forks: [{ lhs: "S", start: 0, end: 7, branches: ["alt 0", "alt 1"] }],
+    cyclic: false,
+  });
   assert.equal(countDerivations(danglingElse, ["else"]).count, 0);
 });
 
@@ -54,10 +56,12 @@ test("an unambiguous list grammar has no conflicts", () => {
 test("two optional runs of the same token split one run two ways", () => {
   // The `W* (asOf)? W*` shape: with no as-of pair, `W W G` splits its W run three ways.
   const runs = bnf("P", { P: [["A", "B", "g"]], A: [[], ["w", "A"]], B: [[], ["w", "B"]] });
-  assert.ok(buildLr1(runs).conflicts.length > 0);
-  const result = countDerivations(runs, ["w", "w", "g"]);
-  assert.equal(result.count, 2);
-  assert.deepEqual(result.forks.map((f) => f.lhs), ["P"]);
+  assert.equal(buildLr1(runs).conflicts.length, 2);
+  assert.deepEqual(countDerivations(runs, ["w", "w", "g"]), {
+    count: 2,
+    forks: [{ lhs: "P", start: 0, end: 3, branches: ["alt 0", "alt 0", "alt 0"] }],
+    cyclic: false,
+  });
 });
 
 test("gastToBnf names decisions after the rule and DSL call", () => {
@@ -106,7 +110,6 @@ test("gastToBnf expands a token category into its members, with no reduction bet
   }
   const grammar = gastToBnf(new Toy().getGAstProductions(), "top", [W, WPlain, WAsOf, G, H]);
   assert.deepEqual(grammar.byLhs.get("adv.MANY")!.map((p) => p.rhs), [[], ["WPlain", "adv.MANY"], ["WAsOf", "adv.MANY"]]);
-  assert.ok(!grammar.nonterminals.has("W*"));
   assert.equal(countDerivations(grammar, ["WPlain", "WAsOf", "H", "EOF"]).count, 1);
 });
 

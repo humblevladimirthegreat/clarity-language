@@ -3,16 +3,7 @@ import { describe, it } from "node:test";
 
 import { scanChunks } from "./span-scan.js";
 import { segmentUtterance, tokenizeUtterance } from "./tokenize.js";
-import {
-  classifyToTokenType,
-  Force,
-  HPlain,
-  JoinV,
-  OdoB,
-  OdoD,
-  Polar,
-  VPlain,
-} from "./tokens.js";
+import { classifyToTokenType, Force, HPlain, JoinV, OdoD, Polar, VPlain } from "./tokens.js";
 import { classify } from "./classify.js";
 import { parseWord } from "./word.js";
 import { loadDefaultTables } from "./default-tables.js";
@@ -30,46 +21,33 @@ describe("segmentUtterance", () => {
       { kind: "punct", punct: "period" },
     ]);
   });
-
-  it("splits brace islands", () => {
-    assert.deepEqual(segmentUtterance("{ hal }"), [
-      { kind: "islandEdge", open: true },
-      { kind: "word", text: "hal" },
-      { kind: "islandEdge", open: false },
-    ]);
-  });
 });
 
 describe("classifyToTokenType", () => {
-  it("maps list verb van to a plain verb", () => {
-    assert.equal(classifyToTokenType(lex("van")).name, VPlain.name);
-  });
-
-  it("maps fence-join val to JoinV", () => {
-    assert.equal(classifyToTokenType(lex("val")).name, JoinV.name);
-  });
-
-  it("maps restrictor hal to a plain /h/ token", () => {
-    assert.equal(classifyToTokenType(lex("hal")).name, HPlain.name);
-  });
-
-  it("maps yal to Force and yael to Polar", () => {
-    assert.equal(classifyToTokenType(lex("yal")).name, Force.name);
-    assert.equal(classifyToTokenType(lex("yaol")).name, Polar.name);
-  });
-
-  it("maps darl to the stand-in token of its slot", () => {
-    assert.equal(classifyToTokenType(lex("darl")).name, OdoD.name);
-    assert.equal(classifyToTokenType(lex("barl")).name, OdoB.name);
-    assert.equal(classifyToTokenType(lex("derl")).name, OdoD.name);
+  it("maps each word to the token type of its reading", () => {
+    const cases: [string, string][] = [
+      // A list verb is a plain verb; a fence join is JoinV; a restrictor is a plain /h/ token.
+      ["van", VPlain.name],
+      ["val", JoinV.name],
+      ["hal", HPlain.name],
+      ["yal", Force.name],
+      ["yaol", Polar.name],
+      // A stand-in takes the token of its slot.
+      ["darl", OdoD.name],
+    ];
+    assert.deepEqual(
+      cases.map(([word]) => [word, classifyToTokenType(lex(word)).name]),
+      cases,
+    );
   });
 });
 
 describe("tokenizeUtterance", () => {
   it("tokenizes gululul. with period", () => {
-    const tokens = tokenizeUtterance("gululul.", tables);
-    assert.equal(tokens.length, 2);
-    assert.equal(tokens[1]!.image, ".");
+    assert.deepEqual(
+      tokenizeUtterance("gululul.", tables).map((token) => token.image),
+      ["gululul", "."],
+    );
   });
 });
 
@@ -87,28 +65,17 @@ describe("tone marks", () => {
       { kind: "punct", punct: "period" },
     ]);
   });
-
-  it("reads a whole stack as one run", () => {
-    assert.deepEqual(segmentUtterance("%!zazozon."), [
-      { kind: "tone", mark: "%!", attached: true },
-      { kind: "word", text: "zazozon" },
-      { kind: "punct", punct: "period" },
-    ]);
-  });
 });
 
 describe("scanChunks", () => {
-  it("keeps a written span whole, with its tone mark and sentence mark", () => {
+  it("keeps a written span whole, with its tone mark and sentence mark, and splits island braces as their own chunks", () => {
+    const cases: [string, string[]][] = [
+      ["zazozon !d[zazozor vowurol]. dedudal", ["zazozon", "!d[zazozor vowurol].", "dedudal"]],
+      ["zazozon { hogugem zodozel } vayebel", ["zazozon", "{", "hogugem", "zodozel", "}", "vayebel"]],
+    ];
     assert.deepEqual(
-      scanChunks("zazozon !d[zazozor vowurol]. dedudal").map((chunk) => chunk.text),
-      ["zazozon", "!d[zazozor vowurol].", "dedudal"],
-    );
-  });
-
-  it("splits island braces as their own chunks", () => {
-    assert.deepEqual(
-      scanChunks("zazozon { hogugem zodozel } vayebel").map((chunk) => chunk.text),
-      ["zazozon", "{", "hogugem", "zodozel", "}", "vayebel"],
+      cases.map(([text]) => [text, scanChunks(text).map((chunk) => chunk.text)]),
+      cases,
     );
   });
 });

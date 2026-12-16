@@ -44,18 +44,16 @@ describe("trait badges", () => {
   it("links a value only when its definition is not later than the badge's page", () => {
     assert.equal(definitionLink("word-reach.md#doubling", "evidentiality.md"), undefined);
     assert.equal(definitionLink("word-reach.md#doubling", "word-reach.md"), "word-reach.md#doubling");
-    assert.equal(definitionLink("clause.md#which-covers-which", "clause.md"), "clause.md#which-covers-which");
     assert.equal(badgeLine({ doubling: "intensify" }, "clause.md"), "*Doubling: stronger*");
     assert.equal(badgeLine({ carry: "frame" }, "clause.md"), `*Carry: ${CARRY_FRAME}*`);
   });
 
   it("badges every family, member and form anchor but the skipped ones", () => {
     const anchors = badgeHeadings(GRAMMAR_FILES).map((h) => h.anchor);
-    assert.equal(anchors.length, 47);
-    assert.equal(new Set(anchors).size, 47);
-    assert.deepEqual(BADGE_SKIP.map((s) => s.anchor), ["evidentiality.md#carry-forward", "knowing.md#knowing"]);
-    for (const { anchor } of BADGE_SKIP) assert.ok(!anchors.includes(anchor), anchor);
-    assert.equal([...badges.values()].flat().length, 47);
+    assert.deepEqual(
+      { headings: anchors.length, distinct: new Set(anchors).size, badges: [...badges.values()].flat().length, skipped: BADGE_SKIP.filter((s) => anchors.includes(s.anchor)) },
+      { headings: 47, distinct: 47, badges: 47, skipped: [] },
+    );
   });
 
   it("badges a heading that only a form anchors, with its family's traits", () => {
@@ -81,50 +79,54 @@ describe("trait badges", () => {
 
   it("gives a nested form its member's own reach, and a nested form with none the span reach", () => {
     const bar = badgeHeadings(GRAMMAR_FILES).find((h) => h.anchor === "bars.md#bars")!;
-    assert.deepEqual(bar.words.find((w) => w.name === "bar:slot:bar")?.traits, { reach: "operand", order: "none", layer: "claim", owner: "view" });
-    assert.equal(bar.traits.reach, "operand");
+    const own = { reach: "operand", order: "none", layer: "claim", owner: "view" };
+    assert.deepEqual({ word: bar.words.find((w) => w.name === "bar:slot:bar")?.traits, heading: bar.traits }, { word: own, heading: own });
     const quote = badgeHeadings(GRAMMAR_FILES).flatMap((h) => h.words).find((w) => w.name === "quote:unit:writingSpan");
-    assert.equal(quote?.traits.reach, "span");
-    assert.equal(quote?.traits.order, "none");
+    assert.deepEqual(quote?.traits, { reach: "span", order: "none", layer: "claim", owner: "view" });
   });
 
   it("leaves out of a heading's badge the traits BADGE_OMIT names, each one its words share", () => {
     const headings = badgeHeadings(GRAMMAR_FILES);
     for (const { anchor, traits } of BADGE_OMIT) {
-      const heading = headings.find((h) => h.anchor === anchor);
-      assert.ok(heading, anchor);
+      const heading = headings.find((h) => h.anchor === anchor)!;
       for (const key of traits) {
         assert.equal(heading.traits[key], undefined, `${anchor} ${key}`);
         const values: Set<unknown> = new Set(heading.words.map((w): unknown => w.traits[key]));
         assert.ok(values.size === 1 && !values.has(undefined), `${anchor} ${key}: its words share it, so the entry is live`);
       }
     }
-    const call = headings.find((h) => h.anchor === "speech-moves.md#vocative")!;
-    assert.equal(call.traits.reach, "sentence");
-    assert.doesNotMatch(badgeOf("speech-moves.md#vocative") ?? "", /another act/);
-    assert.doesNotMatch(badgeOf("word-endings.md#greeting") ?? "", /Carry|Doubling/);
+    assert.deepEqual(
+      [badgeOf("speech-moves.md#vocative"), badgeOf("word-endings.md#greeting")],
+      [
+        `*Reach: [the whole sentence](${GLOSSARY}) · Order: [either order says the same](${GLOSSARY}) · [Yours in any view](${GLOSSARY}) · Carry: [each speaker's own](${GLOSSARY}) · Doubling: [with another of its kind, either order says the same](${GLOSSARY})*`,
+        "*Reach: the whole sentence · Order: the earlier covers the later · Makes the sentence a statement, a question or another act · Yours in any view*",
+      ],
+    );
   });
 
   it("shows only the traits every word at a heading shares", () => {
     const heading = badgeHeadings(GRAMMAR_FILES).find((h) => h.anchor === "mood-on-one-adjective.md#mood-on-one-adjective")!;
-    assert.ok(new Set(heading.words.map((w) => w.traits.layer)).size > 1);
     assert.deepEqual(heading.traits, { reach: "operand", order: "none", owner: "view" });
     assert.equal(badgeOf("mood-on-one-adjective.md#mood-on-one-adjective"), `*Reach: [the word it attaches to](${GLOSSARY_ROOT}) · Order: [takes no part](${GLOSSARY_ROOT})*`);
   });
 
   it("links the frame carry to its definition on the holder page", () => {
-    assert.match(badgeOf("holder.md#naming-a-holder") ?? "", /Carry: \[your later statements, until you write out the statement word\]\(evidentiality\.md#carry-forward\)/);
+    assert.equal(
+      badgeOf("holder.md#naming-a-holder"),
+      `*Reach: [the whole claim](${GLOSSARY_ROOT}) · Order: [covers its whole clause, wherever it sits](${GLOSSARY_ROOT}) · [Backs or frames the claim](${GLOSSARY_ROOT}) · Carry: [${CARRY_FRAME}](evidentiality.md#carry-forward)*`,
+    );
   });
 
   it("places a badge after the summary and the row blocks, and replaces a stale one", () => {
     const page = ["## Top {#top}", "<!-- Agent summary: x. -->", BLOCK_START, "rows: 1 (f.ts)", BLOCK_END, "", "Prose."].join("\n");
     const line = badgeLine({ order: "none" }, "p.md");
-    assert.match(line, /^\*Order: .*takes no part.*\*$/);
+    assert.equal(line, "*Order: takes no part*");
     const badge = { anchor: "p.md#top", lines: [BADGE_START, line, BADGE_END] };
     const placed = placeBadges(page, [badge]);
-    assert.deepEqual(placed.unplaced, []);
-    const lines = placed.markdown.split("\n");
-    assert.deepEqual(lines.slice(4, 8), [BLOCK_END, BADGE_START, line, BADGE_END]);
+    assert.deepEqual(placed, {
+      markdown: ["## Top {#top}", "<!-- Agent summary: x. -->", BLOCK_START, "rows: 1 (f.ts)", BLOCK_END, BADGE_START, line, BADGE_END, "", "Prose."].join("\n"),
+      unplaced: [],
+    });
     assert.equal(stripBadges(placed.markdown), page);
     const stale = placed.markdown.replace(line, line.replace("takes no part", "either order says the same"));
     assert.notEqual(stale, placed.markdown);

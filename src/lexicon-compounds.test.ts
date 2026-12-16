@@ -7,6 +7,7 @@ import { describe, it } from "node:test";
 import { CLOSED } from "./closed-roots.js";
 import {
   factorizationsForStem,
+  type CompoundRow,
   parseCompoundCsv,
   remapTailSuffixVowels,
   retieCompoundRows,
@@ -29,188 +30,108 @@ describe("lexicon-compounds", () => {
     assert.equal(errors.length, 0, errors.map((e) => e.reason).join("; "));
   });
 
-  it("rejects stem that is already a published root", () => {
-    const stem = [...publishedRoots][0]!;
-    const errors = validateCompoundRows(
-      [
-        {
-          stem,
-          left: stem.slice(0, 3),
-          join: "l",
-          right: "abede",
-          concrete: "bad",
-          abstract: "",
-          mnemonic: "note",
-        },
-      ],
-      publishedRoots,
-    );
-    assert.ok(errors.some((e) => /published simple root/.test(e.reason)));
-  });
-
-  it("rejects ambiguous factorization (sunlight-style)", () => {
-    const published = new Set(["unu", "uluhu", "unulu", "uhu"]);
-    const errors = validateCompoundRows(
-      [
-        {
-          stem: "unululuhu",
-          left: "unu",
-          join: "l",
-          right: "uluhu",
-          concrete: "sunlight",
-          abstract: "",
-          mnemonic: "note",
-        },
-      ],
-      published,
-    );
-    assert.ok(errors.some((e) => /ambiguous factorization/.test(e.reason)));
-    const alts = factorizationsForStem("unululuhu", published);
-    assert.ok(alts.length >= 2);
-  });
-
-  const suffixRow = (stem: string, left: string, right: string, join: "" | "l" = "") => ({
+  const compound = (stem: string, left: string, right: string, join: "" | "l" = "", mnemonic = "note"): CompoundRow => ({
     stem,
     left,
     join,
     right,
+    concrete: "bedroom",
+    abstract: "",
+    mnemonic,
+  });
+
+  it("accepts tail suffixes and a hook right member; rejects each broken shape with its reason", () => {
+    const cases: [row: CompoundRow, published: ReadonlySet<string>, glosses: ReadonlySet<string> | undefined, reasons: string[]][] = [
+      [compound("ahuyayo", "ahuya", "yo"), new Set(["ahuya"]), undefined, []],
+      [compound("ahuyano", "ahuya", "no"), new Set(["ahuya"]), undefined, []],
+      [compound(`${CLOSED.walk}lul`, CLOSED.walk, "ul", "l"), publishedRoots, undefined, []],
+      [compound("ahuyayo", "ahuya", "yo"), new Set(["ahuya", "ahuyayo"]), undefined, ["stem is already a published simple root"]],
+      [compound("ahuyayo", "ahuye", "yo"), new Set(["ahuya"]), undefined, ["stem must equal left+join+right (ahuyeyo)", "left root not published: ahuye"]],
+      [
+        compound("unululuhu", "unu", "uluhu", "l"),
+        new Set(["unu", "uluhu", "unulu", "uhu"]),
+        undefined,
+        ["ambiguous factorization (unu+l+uluhu, unulu+l+uhu)"],
+      ],
+      [compound("anayo", "ana", "yo"), new Set(["ana"]), undefined, ["a tail suffix takes a five-letter left root (got ana)"]],
+      [
+        compound("ahuyalo", "ahuya", "lo"),
+        new Set(["ahuya"]),
+        undefined,
+        [
+          "join must be l, m, n, or r (got (empty))",
+          "right root not published: lo",
+          "right is not a content root: lo",
+          "no legal published-root factorization",
+        ],
+      ],
+      [
+        compound("analobe", "ana", "obe", "l"),
+        new Set(["ana", "obe"]),
+        undefined,
+        ["3 + join + 3 is not a listed shape (use a tail suffix or a five-letter member)"],
+      ],
+      [
+        compound("abedelohohu", "abede", "ohohu", "l", ""),
+        new Set(["abede", "ohohu"]),
+        new Set(["bedroom"]),
+        ["missing mnemonic", 'gloss "bedroom" is already a published sense'],
+      ],
+      [compound("abedelabede", "abede", "abede", "l", "m"), new Set(["abede"]), undefined, ["left and right are the same root (abede)"]],
+    ];
+    assert.deepEqual(
+      cases.map(([row, published, glosses]) => validateCompoundRows([row], published, glosses)),
+      cases.map(([row, , , reasons]) => reasons.map((reason) => ({ row: 2, stem: row.stem, reason }))),
+    );
+  });
+
+  it("lists every factorization of a stem", () => {
+    assert.deepEqual(factorizationsForStem("unululuhu", new Set(["unu", "uluhu", "unulu", "uhu"])), [
+      { left: "unu", join: "l", right: "uluhu" },
+      { left: "unulu", join: "l", right: "uhu" },
+    ]);
+  });
+
+  const friend: CompoundRow = {
+    stem: "ahuyayo",
+    left: "ahuya",
+    join: "",
+    right: "yo",
     concrete: "friend",
     abstract: "",
-    mnemonic: "note",
-  });
+    mnemonic: "hug + yo (a person characterized by it) is a friend",
+  };
 
-  it("accepts a tail suffix on a five-letter left", () => {
-    const errors = validateCompoundRows([suffixRow("ahuyayo", "ahuya", "yo")], new Set(["ahuya"]));
-    assert.deepEqual(errors, []);
-    const title = validateCompoundRows([suffixRow("ahuyano", "ahuya", "no")], new Set(["ahuya"]));
-    assert.deepEqual(title, []);
-  });
-
-  it("rejects a tail suffix on a three-letter left or with a banned consonant", () => {
-    const short = validateCompoundRows([suffixRow("anayo", "ana", "yo")], new Set(["ana"]));
-    assert.ok(short.some((e) => /five-letter left/.test(e.reason)));
-    const nature = validateCompoundRows([suffixRow("ahuyalo", "ahuya", "lo")], new Set(["ahuya"]));
-    assert.ok(nature.some((e) => /join must be/.test(e.reason)));
-  });
-
-  it("rejects 3 + join + 3 two-root compounds", () => {
-    const errors = validateCompoundRows([suffixRow("analobe", "ana", "obe", "l")], new Set(["ana", "obe"]));
-    assert.ok(errors.some((e) => /3 \+ join \+ 3/.test(e.reason)));
-  });
-
-  it("accepts extra-noun hook as the right member", () => {
-    const errors = validateCompoundRows(
-      [
-        {
-          stem: `${CLOSED.walk}lul`,
-          left: CLOSED.walk,
-          join: "l",
-          right: "ul",
-          concrete: "leave",
-          abstract: "",
-          mnemonic: "note",
-        },
-      ],
-      publishedRoots,
-    );
-    assert.equal(errors.length, 0, errors.map((e) => e.reason).join("; "));
-  });
-
-  it("leaves a tail suffix put when the vowel already matches SHAPE_VOWELS", () => {
-    const { rows, changes } = remapTailSuffixVowels(
-      [
-        {
-          stem: "ahuyayo",
-          left: "ahuya",
-          join: "",
-          right: "yo",
-          concrete: "friend",
-          abstract: "",
-          mnemonic: "hug + yo (a person characterized by it) is a friend",
-        },
-      ],
-      new Map([["e", "one"], ["o", "order"], ["a", "holds"], ["u", "takes-away"]]),
-    );
-    assert.equal(rows[0]?.right, "yo");
-    assert.equal(changes.length, 0);
+  it("leaves a tail suffix put when its vowel already matches SHAPE_VOWELS", () => {
+    assert.deepEqual(remapTailSuffixVowels([friend], new Map([["e", "one"], ["o", "order"], ["a", "holds"], ["u", "takes-away"]])), {
+      rows: [friend],
+      changes: [],
+    });
   });
 
   it("remaps a tail suffix last vowel from a learned shape map", () => {
-    const { rows, changes } = remapTailSuffixVowels(
-      [
-        {
-          stem: "ahuyayo",
-          left: "ahuya",
-          join: "",
-          right: "yo",
-          concrete: "friend",
-          abstract: "",
-          mnemonic: "hug + yo (a person characterized by it) is a friend",
-        },
+    assert.deepEqual(remapTailSuffixVowels([friend], new Map([["o", "one"], ["e", "order"]])), {
+      rows: [{ ...friend, stem: "ahuyaye", right: "ye", mnemonic: "hug + ye (a person characterized by it) is a friend" }],
+      changes: [
+        { row: 2, field: "right", from: "yo", to: "ye" },
+        { row: 2, field: "stem", from: "ahuyayo", to: "ahuyaye" },
       ],
-      new Map([["o", "one"], ["e", "order"]]),
-    );
-    assert.equal(rows[0]?.right, "ye");
-    assert.equal(rows[0]?.stem, "ahuyaye");
-    assert.match(rows[0]?.mnemonic ?? "", /\+ ye /);
-    assert.equal(changes.some((c) => c.field === "right" && c.to === "ye"), true);
+    });
   });
 
   it("does not retie a hook right member", () => {
-    const { rows } = retieCompoundRows(
-      [
-        {
-          stem: "awalalul",
-          left: "awala",
-          join: "l",
-          right: "ul",
-          concrete: "leave",
-          abstract: "",
-          mnemonic: "note",
-        },
-      ],
-      new Map([["ul", "ogogo"]]),
-    );
-    assert.equal(rows[0]?.right, "ul");
-    assert.equal(rows[0]?.stem, "awalalul");
+    const row: CompoundRow = { stem: "awalalul", left: "awala", join: "l", right: "ul", concrete: "leave", abstract: "", mnemonic: "note" };
+    assert.deepEqual(retieCompoundRows([row], new Map([["ul", "ogogo"]])), { rows: [row], changes: [] });
   });
 
   it("reties left/right and recomputes stem", () => {
-    const { rows, changes } = retieCompoundRows(
-      [
-        {
-          stem: "ebedaluruhe",
-          left: "abede",
-          join: "l",
-          right: "ohohu",
-          concrete: "bedroom",
-          abstract: "",
-          mnemonic: "note",
-        },
+    const row: CompoundRow = { stem: "ebedaluruhe", left: "abede", join: "l", right: "ohohu", concrete: "bedroom", abstract: "", mnemonic: "note" };
+    assert.deepEqual(retieCompoundRows([row], new Map([["ohohu", "ahaha"]])), {
+      rows: [{ ...row, stem: "abedelahaha", right: "ahaha" }],
+      changes: [
+        { row: 2, field: "right", from: "ohohu", to: "ahaha" },
+        { row: 2, field: "stem", from: "ebedaluruhe", to: "abedelahaha" },
       ],
-      new Map([["ohohu", "ahaha"]]),
-    );
-    assert.equal(rows[0]?.stem, "abedelahaha");
-    assert.equal(rows[0]?.left, "abede");
-    assert.equal(rows[0]?.right, "ahaha");
-    assert.equal(changes.some((c) => c.field === "stem" && c.to === "abedelahaha"), true);
-  });
-
-  it("rejects a compound with no mnemonic, a repeated root, or a gloss the lexicon already has", () => {
-    const [a, b] = [...publishedRoots];
-    const row = {
-      stem: `${a}l${b}`,
-      left: a!,
-      join: "l" as const,
-      right: b!,
-      concrete: "bedroom",
-      abstract: "",
-      mnemonic: "",
-    };
-    const reasons = validateCompoundRows([row], publishedRoots, new Set(["bedroom"])).map((e) => e.reason);
-    assert.ok(reasons.includes("missing mnemonic"));
-    assert.ok(reasons.some((r) => r.includes("already a published sense")));
-    const same = validateCompoundRows([{ ...row, stem: `${a}l${a}`, right: a!, mnemonic: "m" }], publishedRoots);
-    assert.ok(same.some((e) => e.reason.includes("same root")));
+    });
   });
 });

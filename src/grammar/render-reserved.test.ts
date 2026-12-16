@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { expandFiles } from "./expand.js";
 import { GRAMMAR_FILES } from "./index.js";
-import { decisionLink, entryLine, familyOf, RESERVED_END, reservedBlocks, reservedEntries, stripBlocks, takenBy, writeBlocks } from "./render-reserved.js";
+import { decisionLink, entryLine, RESERVED_END, reservedBlocks, reservedEntries, stripBlocks, takenBy, writeBlocks } from "./render-reserved.js";
 import type { GrammarFile } from "./types.js";
 
 const file: GrammarFile = {
@@ -59,37 +59,37 @@ describe("render-reserved", () => {
   });
 
   it("writes one bullet per row: status, decision link or note, spellings and the parser's outcome", () => {
-    const [rule, exception, open, shape, seam] = reservedEntries([file]);
-    assert.equal(entryLine(rule!), "- **closed ([D-58](design-decisions.md)):** Spellings: `zolamalrawal vayebel.`; parser: no word. Row `fixture.rule`.");
-    assert.equal(entryLine(exception!), "- **open:** No job yet. Slot `z -l`. Parser: no word. Row `fixture.rule.x`.");
-    assert.equal(
-      entryLine(open!),
+    assert.deepEqual(reservedEntries([file]).map(entryLine), [
+      "- **closed ([D-58](design-decisions.md)):** Spellings: `zolamalrawal vayebel.`; parser: no word. Row `fixture.rule`.",
+      "- **open:** No job yet. Slot `z -l`. Parser: no word. Row `fixture.rule.x`.",
       "- **open:** No guess. Spellings: `aor zazozon vowurol.`, `uor zazozon vowurol.`; parser: `hookDiscourseStack`, `stackedHookResume`. Row `reserved.fixture`.",
-    );
-    assert.equal(entryLine(shape!), "- **open:** A shape. No spelling: the rule rejects a shape. Row `reserved.shape`.");
-    assert.match(entryLine(seam!), /^- \*\*closed \(\[pointers in a seam\]\(design-decisions\.md#pointers-in-a-seam\)\):\*\* /);
+      "- **open:** A shape. No spelling: the rule rejects a shape. Row `reserved.shape`.",
+      "- **closed ([pointers in a seam](design-decisions.md#pointers-in-a-seam)):** Spellings: `zalazun howuhethwuzer vudurul.`; parser: no word. Row `reserved.seam`.",
+    ]);
     assert.equal(decisionLink("#hooked-joins"), "[hooked joins](design-decisions.md#hooked-joins)");
   });
 
   it("places groups by family and site, with the family's `*` key as the fallback, and names unplaced rows", () => {
     const { blocks, unplaced } = reservedBlocks([file], placement);
     assert.deepEqual(
-      blocks.map((b) => `${b.heading}: ${b.entries.map((e) => e.id).join(", ")}`),
-      ["Joins: fixture.rule, fixture.rule.x, reserved.fixture, reserved.shape", "Role pointers: reserved.seam"],
+      { blocks: blocks.map((b) => `${b.heading}: ${b.entries.map((e) => e.id).join(", ")}`), unplaced },
+      { blocks: ["Joins: fixture.rule, fixture.rule.x, reserved.fixture, reserved.shape", "Role pointers: reserved.seam"], unplaced: [] },
     );
-    assert.equal(unplaced.length, 0);
-    assert.equal(reservedBlocks([file], {}).unplaced.length, 5);
+    assert.deepEqual(
+      reservedBlocks([file], {}).unplaced.map((e) => e.id),
+      ["fixture.rule", "fixture.rule.x", "reserved.fixture", "reserved.shape", "reserved.seam"],
+    );
   });
 
   it("writes each block after the Source line (else the heading), and writing twice gives the same page", () => {
     const { blocks } = reservedBlocks([file], placement);
     const once = writeBlocks(page, blocks);
-    const lines = once.split("\n");
-    assert.equal(lines[6], "<!-- generated:unassigned-rows fixture-family -->");
-    assert.equal(lines[11], RESERVED_END);
-    assert.equal(lines[13], "- **open:** by hand.");
-    const pointers = lines.indexOf("## Role pointers {#role-pointers}");
-    assert.equal(lines[pointers + 2], "<!-- generated:unassigned-rows fixture-family -->");
+    const bullets = reservedEntries([file]).map(entryLine);
+    const opener = "<!-- generated:unassigned-rows fixture-family -->";
+    assert.deepEqual(once.split("\n"), [
+      "# Page", "", "## Joins", "", "Source: [joins.md](/joins)", "", opener, ...bullets.slice(0, 4), RESERVED_END, "", "- **open:** by hand.", "",
+      "## Role pointers {#role-pointers}", "", opener, bullets[4], RESERVED_END, "", "- **closed:** by hand.", "",
+    ]);
     assert.equal(writeBlocks(once, blocks), once);
     assert.equal(stripBlocks(once), page);
     assert.throws(() => writeBlocks(page, [{ ...blocks[0]!, heading: "Nowhere" }]), /no heading/);
@@ -122,16 +122,10 @@ describe("render-reserved", () => {
         { id: "reserved.ruled", shape: "word", status: "closed", decision: "D-58", advice: "Write the root last.", noWord: true, accept: [], reject: ["zolamalrawal vayebel."] },
       ],
     };
-    const [advised, ruled] = reservedEntries([folder]);
-    assert.equal(familyOf(folder), "hooks");
-    assert.equal(familyOf(file), "fixture-family");
-    assert.equal(advised!.family, "hooks");
-    assert.equal(advised!.site, "ranges.md#spans");
-    assert.equal(
-      entryLine(advised!),
+    assert.deepEqual(reservedEntries([folder]).map(entryLine), [
       "- **open:** No guess. Write the plain hook. Spellings: `aor zazozon vowurol.`; parser: `hookDiscourseStack`. Row `reserved.advised`.",
-    );
-    assert.equal(entryLine(ruled!), "- **closed ([D-58](design-decisions.md)):** Write the root last. Spellings: `zolamalrawal vayebel.`; parser: no word. Row `reserved.ruled`.");
+      "- **closed ([D-58](design-decisions.md)):** Write the root last. Spellings: `zolamalrawal vayebel.`; parser: no word. Row `reserved.ruled`.",
+    ]);
     assert.deepEqual(reservedBlocks([folder], { "hooks|ranges.md#spans": "Ranges", "hooks|*": "Hooks" }).blocks.map((b) => `${b.heading}: ${b.family}`), ["Ranges: hooks", "Hooks: hooks"]);
   });
 

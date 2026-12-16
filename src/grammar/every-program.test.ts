@@ -10,7 +10,6 @@ function genericLines(switches: Record<string, boolean>): string[] {
   const { program } = translate({ readings: [] }, { switches });
   const lines = program.split("\n");
   const own = ownProgram(program).split("\n");
-  assert.notEqual(own.length, lines.length, "the program starts with the generic block");
   return lines.slice(0, lines.length - own.length);
 }
 
@@ -18,13 +17,12 @@ const text = (r: SolverRule) => `${r.head} :- ${r.body.join(", ")}.`;
 const isTwin = (line: string) => line.startsWith("fired(") || line.startsWith("used(");
 
 describe("every-program rows", () => {
-  for (const switches of [{}, { widen: true, defaults: true, closed: true }] as Record<string, boolean>[]) {
-    it(`join, in order, to the solver's generic rules (switches ${Object.keys(switches).join(",") || "none"})`, () => {
-      const generic = genericLines(switches);
-      const rules = generic.filter((l) => l !== "" && !l.startsWith("%") && !isTwin(l));
-      assert.deepEqual(grammar.everyProgram.map((r) => text(r.rule)), rules);
-    });
-  }
+  it("join, in order, to the solver's generic rules, with or without switches", () => {
+    for (const switches of [{}, { widen: true, defaults: true, closed: true }] as Record<string, boolean>[]) {
+      const rules = genericLines(switches).filter((l) => l !== "" && !l.startsWith("%") && !isTwin(l));
+      assert.deepEqual(grammar.everyProgram.map((r) => text(r.rule)), rules, Object.keys(switches).join(",") || "no switches");
+    }
+  });
 
   it("give each fired / used twin a row with its trace id, head and body", () => {
     // The twins are not rows: each follows from a row's `trace`, head and body.

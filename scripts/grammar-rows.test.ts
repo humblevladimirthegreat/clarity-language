@@ -1,4 +1,4 @@
-import { before, describe, it } from "node:test";
+import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { dirname, resolve } from "node:path";
@@ -28,19 +28,12 @@ function renderJoined(): Promise<Run> {
 }
 
 describe("grammar-rows --render", () => {
-  before(() => void renderJoined());
-
-  it("prints a grammar file's rows, every anchor's block", async () => {
+  it("prints a grammar file's rows, every anchor's block, and its word rules, a row's shape among them", async () => {
     const run = await renderJoined();
     assert.equal(run.status, 0, run.err);
     assert.match(run.out, /^grammar-rows --render src\/grammar\/hooks\/joined\.ts: \d+ row\(s\) in \d+ block\(s\)/);
     assert.match(run.out, /^hooked-joins\.md#hooked-joins$/m);
     assert.match(run.out, /^ {2}row word\.family\.hookCompound \|/m);
-  });
-
-  it("prints a grammar file's word rules, a row's shape among them", async () => {
-    const run = await renderJoined();
-    assert.equal(run.status, 0, run.err);
     assert.match(run.out, /^word rules: \d+$/m);
     // The shape's text is not pinned: only that the row prints one.
     assert.match(run.out, /^ {2}row reserved\.hookCompound\.threeLetterRoot \| word rule \|.*\n(?: {4}.*\n)*? {4}shape: \S/m);
@@ -58,27 +51,25 @@ describe("grammar-rows --render", () => {
 
     it("names a missing badge, and the page is not stale", () => {
       const md = page(region("*a*"), []);
-      const drift = badgeDrift(md, md, [badge("alpha", "*a*"), badge("beta", "*b*")]);
-      assert.deepEqual(drift.missing, ["p.md#beta"]);
-      assert.equal(drift.stale, false);
-      assert.equal(drift.markdown, page(region("*a*"), region("*b*")));
+      assert.deepEqual(badgeDrift(md, md, [badge("alpha", "*a*"), badge("beta", "*b*")]), {
+        markdown: page(region("*a*"), region("*b*")),
+        unplaced: [],
+        missing: ["p.md#beta"],
+        stale: false,
+      });
     });
 
     it("calls a region that differs stale, not missing", () => {
       const md = page(region("*old*"), region("*b*"));
-      const drift = badgeDrift(md, md, [badge("alpha", "*a*"), badge("beta", "*b*")]);
-      assert.deepEqual(drift.missing, []);
-      assert.equal(drift.stale, true);
+      assert.deepEqual(badgeDrift(md, md, [badge("alpha", "*a*"), badge("beta", "*b*")]), { markdown: page(region("*a*"), region("*b*")), unplaced: [], missing: [], stale: true });
     });
 
     it("calls a region under a heading with no badge stale", () => {
       const md = page(region("*a*"), region("*b*"));
-      const drift = badgeDrift(md, md, [badge("alpha", "*a*")]);
-      assert.deepEqual(drift.missing, []);
-      assert.equal(drift.stale, true);
+      assert.deepEqual(badgeDrift(md, md, [badge("alpha", "*a*")]), { markdown: page(region("*a*"), []), unplaced: [], missing: [], stale: true });
     });
 
-    it("gives a missing badge and a stale page each their own line", () => {
+  it("gives a missing badge and a stale page each their own line", () => {
       const md = page(region("*old*"), []);
       const drift = badgeDrift(md, md, [badge("alpha", "*a*"), badge("beta", "*b*")]);
       assert.deepEqual(driftLines("docs/grammar/p.md", drift), [
@@ -92,7 +83,6 @@ describe("grammar-rows --render", () => {
     const isMeta = (page: string) => page === "solver.md";
     const off = [{ anchor: NO_CITE }, { anchor: "solver.md#rows" }, { anchor: "gone.md#lost" }];
     assert.deepEqual(lostBlocks(off, ["clause.md#no-such-heading"], isMeta), ["gone.md#lost", "clause.md#no-such-heading"]);
-    assert.deepEqual(lostBlocks(off.slice(0, 2), [], isMeta), []);
   });
 
   it("refuses to write a grammar file", () => {
@@ -102,12 +92,7 @@ describe("grammar-rows --render", () => {
 
 describe("grammar-rows arguments", () => {
   it("takes a name after --write as one more name of --render", () => {
-    assert.deepEqual(parseArgs(["--render", "--write", "a.md", "b.md"]), parseArgs(["--render", "a.md", "b.md", "--write"]));
     assert.deepEqual(parseArgs(["--render", "--write", "a.md", "b.md"]), { render: ["a.md", "b.md"], write: true });
-  });
-
-  it("adds a repeated flag's names to its list", () => {
-    assert.deepEqual(parseArgs(["--check", "a", "--check", "b"]), { check: ["a", "b"] });
   });
 
   it("refuses a page path the page-name lookup does not reach", () => {

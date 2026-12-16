@@ -15,9 +15,7 @@ const BROKEN = `Say \`${SWAN} vozqzqol.\` here.\n`;
 describe("rootsInUse", () => {
   it("collects content roots of non-resume words in code spans", () => {
     const roots = rootsInUse([`Say \`${SWAN} v${CLOSED.walk}l.\` and \`z${CLOSED.swan}r\`.`, `\`th${CLOSED.glasses}m\``]);
-    assert.ok(roots.has(CLOSED.swan));
-    assert.ok(roots.has(CLOSED.glasses));
-    assert.ok(!roots.has(`z${CLOSED.swan}r`));
+    assert.deepEqual(roots, new Set([CLOSED.swan, CLOSED.walk, CLOSED.glasses]));
   });
 
   it("skips English in code spans", () => {
@@ -31,9 +29,9 @@ describe("lintPage", () => {
   });
 
   it("reports findings with the page path and line", () => {
-    const findings = lintPage("p.md", `Intro.\n\n${BROKEN}`, tables);
-    assert.ok(findings.length > 0);
-    assert.ok(findings.every((f) => f.startsWith("p.md:3  ")));
+    assert.deepEqual(lintPage("p.md", `Intro.\n\n${BROKEN}`, tables), [
+      `p.md:3  \`${SWAN} vozqzqol.\`  sentence  (Expected [aeou], [aeouhwdybgzmnvlr], or [hwdybgzmnvlr] but "q" found.)`,
+    ]);
   });
 });
 

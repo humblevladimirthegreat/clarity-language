@@ -33,51 +33,53 @@ describe("paradigm blocks", () => {
   });
 
   it("reads site links as grammar pages", () => {
-    assert.equal(siteLink("/comparatives#equatives"), "comparatives.md#equatives");
-    assert.equal(siteLink("/hooks"), "hooks.md");
-    assert.equal(siteLink("/cheat-sheets/numbers#x"), undefined);
-    assert.equal(siteLink("https://example.com"), undefined);
-  });
-
-  it("reads one block per table, links resolved, the Stage column dropped", () => {
     assert.deepEqual(
-      blocks.map((b) => [b.heading, b.rows.length]),
-      [
-        ["Ranks", 2],
-        ["Ranks", 1],
-        ["Other", 1],
-      ],
+      ["/comparatives#equatives", "/hooks", "/cheat-sheets/numbers#x", "https://example.com"].map(siteLink),
+      ["comparatives.md#equatives", "hooks.md", undefined, undefined],
     );
-    assert.deepEqual(blocks[0]!.rows[1]!.links, ["comparatives.md#equatives"]);
-    assert.equal(blocks[0]!.rows[0]!.line, "- Rank `o` (`zol`) — rank — more … than");
-    assert.equal(blocks[0]!.rows[0]!.lean, "- `o` / `zol` — more … than");
-    assert.equal(blocks[2]!.rows[0]!.lean, "- `a|b`");
   });
 
-  it("reads the Stage column as each row's band", () => {
-    assert.deepEqual(blocks.map((b) => b.rows.map((r) => r.band)), [["beginner", "beginner"], ["intermediate"], [undefined]]);
+  it("reads one block per table, links resolved, the Stage column read as each row's band", () => {
+    const sheet = "cheat-sheets/test.md";
+    assert.deepEqual(blocks, [
+      {
+        sheet,
+        heading: "Ranks",
+        rows: [
+          { links: ["comparatives.md#comparatives"], line: "- Rank `o` (`zol`) — rank — more … than", lean: "- `o` / `zol` — more … than", band: "beginner" },
+          { links: ["comparatives.md#equatives"], line: "- Tie `oe` (`zoel`) — tie — as … as", lean: "- `oe` / `zoel` — as … as", band: "beginner" },
+        ],
+      },
+      {
+        sheet,
+        heading: "Ranks",
+        rows: [{ links: ["comparative-arity.md#amount-scale"], line: "- Amount — `zogozelx zodozelx zol gral.`", lean: "- `zogozelx zodozelx zol gral.`", band: "intermediate" }],
+      },
+      { sheet, heading: "Other", rows: [{ links: ["hooks.md#hooks"], line: "- `a|b` — pipe", lean: "- `a|b`" }] },
+    ]);
   });
 
   it("leaves notation out of the lean line, and a row with no form left out of the section", () => {
     const formsOnly = parseParadigmBlocks("cheat-sheets/test.md", SHEET, canonical, (span) => span.startsWith("z"));
-    assert.equal(formsOnly[0]!.rows[0]!.lean, "- `zol` — more … than");
-    assert.equal(formsOnly[2]!.rows[0]!.lean, "");
+    assert.deepEqual(formsOnly.map((b) => b.rows.map((r) => r.lean)), [["- `zol` — more … than", "- `zoel` — as … as"], ["- `zogozelx zodozelx zol gral.`"], [""]]);
     assert.deepEqual(paradigmLines(formsOnly, ["hooks.md#hooks"], "rows", "lean"), []);
   });
 
   it("widens with the reach", () => {
-    const lean = (reach: Parameters<typeof paradigmLines>[2]) => paradigmLines(blocks, ["comparatives.md#equatives"], reach, "lean").filter((l) => l.startsWith("- "));
-    assert.deepEqual(lean("rows"), ["- `oe` / `zoel` — as … as"]);
-    assert.equal(lean("table").length, 2);
-    assert.equal(lean("page").length, 2);
-    assert.equal(lean("sheet").length, 4);
+    const ranks = ["### Ranks", "- `o` / `zol` — more … than", "- `oe` / `zoel` — as … as"];
+    assert.deepEqual(
+      (["rows", "table", "page", "sheet"] as const).map((reach) => paradigmLines(blocks, ["comparatives.md#equatives"], reach, "lean")),
+      [["### Ranks", "- `oe` / `zoel` — as … as"], ranks, ranks, [...ranks, "### Ranks", "- `zogozelx zodozelx zol gral.`", "### Other", "- `a|b`"]],
+    );
     assert.deepEqual(paradigmLines(blocks, [], "sheet"), []);
   });
 
   it("fills a cap nearest first", () => {
-    const capped = paradigmLines(blocks, ["comparatives.md#equatives"], "sheet", "lean", 80, "nearest");
-    assert.ok(capped.includes("- `oe` / `zoel` — as … as"));
-    assert.ok(!capped.some((l) => l.includes("gral")));
+    assert.deepEqual(paradigmLines(blocks, ["comparatives.md#equatives"], "sheet", "lean", 80, "nearest"), [
+      "### Ranks",
+      "- `o` / `zol` — more … than",
+      "- `oe` / `zoel` — as … as",
+    ]);
   });
 
   it("indexes every cheat sheet", () => {

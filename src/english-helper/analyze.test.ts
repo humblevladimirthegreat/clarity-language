@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { analyzeEnglish, slotTier, type ClassSuggestion, type JobSuggestion, type LiveSuggestion, type RoleSuggestion, type RootSuggestion, type Slot } from "./analyze.js";
+import { analyzeEnglish, slotTier, type ClassSuggestion, type DetectorSuggestion, type JobSuggestion, type LiveSuggestion, type RoleSuggestion, type RootSuggestion, type Slot } from "./analyze.js";
 import { checkCase, parseCases } from "./cases.js";
 import { CLOSED } from "../closed-roots.js";
 import { holderHost } from "./detectors.js";
@@ -51,35 +51,34 @@ describe("analyzeEnglish on the real docs and lexicon", () => {
 
   it("suggests a root with the word its role spells", () => {
     const dog = slots("Azozon sees a dog.").find((s) => s.text === "dog")!;
-    const root = dog.suggestions.find((s): s is RootSuggestion => s.kind === "lexicon")!;
-    assert.equal(root.tier, "root");
-    assert.equal(root.role, "d");
-    assert.equal(root.word, `d${root.form}l`);
-    assert.equal(root.roleLink, "clause.md#direct-object-d");
+    const { tier, role, word, roleLink, form } = dog.suggestions.find((s): s is RootSuggestion => s.kind === "lexicon")!;
+    assert.deepEqual({ tier, role, word, roleLink }, { tier: "root", role: "d", word: `d${form}l`, roleLink: "clause.md#direct-object-d" });
   });
 
   it("builds a house-cast name on its root with -n", () => {
     const name = slots("Azozon walks.")[0]!;
-    const root = name.suggestions.find((s): s is RootSuggestion => s.kind === "lexicon")!;
-    assert.equal(root.name, true);
-    assert.equal(root.word, "zazozon");
-    assert.ok(name.suggestions.some((s) => s.kind === "detector" && s.id === "proper-name"));
+    assert.deepEqual(
+      name.suggestions.map((s) => (s.kind === "lexicon" ? [s.name, s.word] : s.kind === "detector" && s.id)),
+      [[true, "zazozon"], "proper-name"],
+    );
   });
 
   it("builds role compounds for a doer noun, practiced role first", () => {
     const teacher = slots("The teacher sings.").find((s) => s.text === "teacher")!;
-    const roles = teacher.suggestions.filter((s): s is RoleSuggestion => s.kind === "role");
-    assert.deepEqual(roles.map((r) => [r.practiced, r.link]), [[true, "roles.md#one-time-or-a-practice"], [false, "roles.md#role-compounds"]]);
-    assert.equal(roles[0]!.form, `zwoz${roles[0]!.root}l`);
-    assert.equal(roles[1]!.form, `zwuz${roles[0]!.root}l`);
-    assert.equal(teacher.suggestions[0]!.kind, "role");
+    const root = teacher.suggestions.find((s): s is RoleSuggestion => s.kind === "role")!.root;
+    assert.deepEqual(
+      teacher.suggestions.slice(0, 2).map((r) => r.kind === "role" && [r.practiced, r.link, r.form]),
+      [
+        [true, "roles.md#one-time-or-a-practice", `zwoz${root}l`],
+        [false, "roles.md#role-compounds", `zwuz${root}l`],
+      ],
+    );
   });
 
   it("stacks the noun before a doer into the stem", () => {
     const walker = slots("Azozon sees a dog walker.").find((s) => s.text === "walker")!;
     const stacked = walker.suggestions.find((s): s is RoleSuggestion => s.kind === "role" && !!s.modifier)!;
-    assert.equal(stacked.modifier!.english, "dog");
-    assert.equal(stacked.form, `dwoz${stacked.modifier!.root}x${stacked.root}l`);
+    assert.deepEqual([stacked.modifier!.english, stacked.form], ["dog", `dwoz${stacked.modifier!.root}x${stacked.root}l`]);
   });
 
   it("lists every job of a multi-job word, in table order", () => {
@@ -112,14 +111,13 @@ describe("analyzeEnglish on the real docs and lexicon", () => {
   it("spells an alias both ways", () => {
     const lucky = slots("I am lucky.").find((s) => s.text === "lucky")!;
     const alias = lucky.suggestions.find((s): s is RootSuggestion => s.kind === "lexicon" && s.tier === "alias")!;
-    assert.equal(alias.word, undefined);
-    assert.deepEqual(
-      alias.sideWords!.map((w) => [w.side, w.word]),
+    assert.deepEqual([alias.word, alias.sideWords!.map((w) => [w.side, w.word])], [
+      undefined,
       [
         ["concrete", `g${alias.form}l`],
         ["abstract", `g${alias.form}m`],
       ],
-    );
+    ]);
   });
 
   it("spells no number word for one of several number words", () => {
@@ -129,19 +127,16 @@ describe("analyzeEnglish on the real docs and lexicon", () => {
 
   it("shows a doc example for a detector, through a recipe row's teach link", () => {
     const my = slots("My cat runs.").find((s) => s.text === "My")!;
-    const possessive = my.suggestions.find((s) => s.kind === "detector" && s.id === "possessive-pronoun");
-    assert.ok(possessive?.kind === "detector" && possessive.example);
-    assert.equal(possessive.example.link, "social-ties.md#genitive");
-    assert.match(possessive.example.english, /\bmy\b/i);
+    const { example } = my.suggestions.find((s) => s.kind === "detector" && s.id === "possessive-pronoun") as DetectorSuggestion;
+    assert.deepEqual([example!.link, /\bmy\b/i.test(example!.english)], ["social-ties.md#genitive", true]);
   });
 
   it("shows a doc example for a grammar row whose form is only a pattern", () => {
-    const that = slots("Azozon is tired, and Alazun is that too.").flatMap((s) => s.suggestions);
-    const patterns = that.filter((s): s is JobSuggestion => s.kind === "job" && /^\/[ɡw]\//.test(s.form));
-    assert.ok(patterns.length > 0);
-    assert.ok(patterns.every((j) => j.example));
-    const spelled = that.filter((s): s is JobSuggestion => s.kind === "job" && /^[a-z]+$/.test(s.form));
-    assert.ok(spelled.every((j) => !j.example));
+    const jobs = slots("Azozon is tired, and Alazun is that too.")
+      .flatMap((s) => s.suggestions)
+      .filter((s): s is JobSuggestion => s.kind === "job");
+    const exampled = (form: RegExp) => [...new Set(jobs.filter((j) => form.test(j.form)).map((j) => !!j.example))];
+    assert.deepEqual([exampled(/^\/[ɡw]\//), exampled(/^[a-z]+$/)], [[true], [false]]);
   });
 });
 
@@ -165,11 +160,8 @@ describe("WordNet tiers and routes", () => {
   const lexical = (slot: Slot) => slot.suggestions.filter((s): s is RootSuggestion => s.kind === "lexicon");
 
   it("falls back to a WordNet synonym, labeled with its lead", () => {
-    const [lead] = lexical(slotsOf("Azozon sees the automobile.").find((s) => s.text === "automobile")!);
-    assert.equal(lead!.tier, "synonym");
-    assert.equal(lead!.lead, "car");
-    assert.equal(lead!.form, root("car"));
-    assert.equal(lead!.word, `d${root("car")}l`);
+    const { tier, lead, form, word } = lexical(slotsOf("Azozon sees the automobile.").find((s) => s.text === "automobile")!)[0]!;
+    assert.deepEqual({ tier, lead, form, word }, { tier: "synonym", lead: "car", form: root("car"), word: `d${root("car")}l` });
   });
 
   it("joins a run on a WordNet phrase lead only when its last noun has no lexicon sense", () => {
@@ -185,20 +177,23 @@ describe("WordNet tiers and routes", () => {
 
   it("routes a kin term to the kin sections, unless a cue row already does", () => {
     const cousin = slotsOf("My cousin walks.").find((s) => s.text === "cousin")!;
-    const route = cousin.suggestions.find((s): s is ClassSuggestion => s.kind === "class")!;
-    assert.equal(route.class, "kin");
-    assert.ok(route.links.includes("generations.md#kin-generations"));
+    assert.deepEqual(
+      cousin.suggestions.filter((s) => s.kind === "class"),
+      [{ kind: "class", tier: "route", class: "kin", links: ["generations.md#kin-generations", "say-people-places.md#kin-words"] }],
+    );
     const sister = slotsOf("My sister walks.").find((s) => s.text === "sister")!;
     assert.ok(!sister.suggestions.some((s) => s.kind === "class"));
   });
 
   it("says a young animal as the animal's root plus a /ɡ/ word", () => {
     const route = slotsOf("Azozon sees a piglet.").find((s) => s.text === "piglet")!.suggestions.find((s): s is ClassSuggestion => s.kind === "class")!;
-    assert.equal(route.class, "young");
-    assert.equal(route.animal!.form, root("dog"));
-    assert.equal(route.qualifier!.form, root("child"));
-    assert.equal(route.phrase, `d${root("dog")}l g${root("child")}l`);
-    assert.equal(route.links[0], "say-people-places.md#young-animals");
+    assert.deepEqual([route.class, route.animal!.form, route.qualifier!.form, route.phrase, route.links], [
+      "young",
+      root("dog"),
+      root("child"),
+      `d${root("dog")}l g${root("child")}l`,
+      ["say-people-places.md#young-animals", "clause.md#adjectives-ɡ"],
+    ]);
   });
 });
 
@@ -239,9 +234,10 @@ describe("hooks", () => {
 describe("could not", () => {
   it("lists both couldn't jobs for the modal and its negative", () => {
     const slot = slots("She could not swim.").find((s) => s.text === "could not")!;
-    const links = slot.suggestions.filter((s): s is JobSuggestion => s.kind === "job").map((j) => j.form);
-    assert.ok(links.some((f) => f.includes("helam")));
-    assert.ok(links.some((f) => f.includes("howam")));
+    assert.deepEqual(
+      slot.suggestions.map((s) => s.kind === "job" && s.form),
+      ["xe / xo / xu / helam", "howam"],
+    );
   });
 });
 
@@ -250,18 +246,15 @@ describe("compounds", () => {
 
   it("shows the listed compound first when two words' roots are its parts", () => {
     const book = slots("She read a school book.").find((s) => s.text === "book")!;
-    const [first] = book.suggestions;
-    assert.equal(first?.kind === "lexicon" && first.tier, "compound");
-    assert.deepEqual(first?.kind === "lexicon" && first.fromParts, { left: "school", head: "book" });
+    const first = book.suggestions[0] as RootSuggestion;
+    assert.deepEqual([first.tier, first.fromParts], ["compound", { left: "school", head: "book" }]);
   });
 
   it("builds a live x compound from two nouns with roots, ranked last", () => {
     const shop = slots("The cat sat in the tea shop.").find((s) => s.text === "shop")!;
-    const live = shop.suggestions.at(-1) as LiveSuggestion;
-    assert.equal(live.kind, "live");
-    assert.equal(live.stem, `${root("tea")}x${root("shop")}`);
-    assert.equal(live.form, `b${live.stem}l`);
-    assert.equal(live.link, "compound-families.md#ordinary-compound-order");
+    const { kind, stem, form, link } = shop.suggestions.at(-1) as LiveSuggestion;
+    const built = `${root("tea")}x${root("shop")}`;
+    assert.deepEqual({ kind, stem, form, link }, { kind: "live", stem: built, form: `b${built}l`, link: "compound-families.md#ordinary-compound-order" });
   });
 
   it("keeps an adjective and a noun as two words", () => {

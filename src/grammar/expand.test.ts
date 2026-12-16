@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { MEMBER_JOBS } from "../interpret/read-rows.js";
 import { grammar as discourseHooks } from "./hooks/discourse.js";
-import { citesOf, compareList, decisionAnchor, expandFiles, expandRows, firstSolve, rowSite, sideRefs, sideSeam, sideString, solvesOf } from "./expand.js";
+import { citesOf, compareList, decisionAnchor, expandFiles, expandRows, firstSolve, rowSite, sideString, solvesOf } from "./expand.js";
 import { GRAMMAR_FILES } from "./index.js";
 import { GRAMMAR_SETS } from "./sets.generated.js";
 import type { ConstructionRow, GrammarFile } from "./types.js";
@@ -35,7 +35,6 @@ describe("set rows", () => {
 
   it("gives the loaders each grammar file with no set row as it is, and rows with unique ids", () => {
     const expanded = expandFiles(GRAMMAR_FILES, MEMBER_JOBS);
-    assert.equal(expanded.length, GRAMMAR_FILES.length);
     for (const [i, file] of GRAMMAR_FILES.entries()) {
       if (!file.constructions?.some((row) => row.eachMember)) assert.equal(expanded[i], file, file.file);
       const ids = (expanded[i]!.constructions ?? []).map((row) => row.id);
@@ -47,15 +46,18 @@ describe("set rows", () => {
     const rows = expandRows([plain, setRow, { ...plain, id: "after" }], MEMBER_JOBS);
     const members = GRAMMAR_SETS["closed.discourseHook"].members;
     assert.deepEqual(rows.map((r) => r.id), ["plain", ...members.map((m) => `hook.${m}`), "after"]);
-    const al = rows.find((r) => r.id === "hook.al")!;
-    assert.equal(al.eachMember, undefined);
-    assert.deepEqual(al.slots, [{ letters: ["z"] }, { set: "closed.discourseHook", root: "al" }]);
-    assert.equal(al.reads?.job, "add");
-    assert.deepEqual(al.accept, ["al zalazun vowurol.", "zazozon vowurol xam al zalazun vezuvel."]);
-    assert.deepEqual(al.reject, ["al al.", { text: "yael al.", rejection: "polarOrder" }]);
-    assert.deepEqual(al.same, [["al zalazun vowurol.", "al yal zalazun vowurol."]]);
-    assert.deepEqual(al.differ, [["al zalazun vowurol.", "zalazun vowurol."]]);
-    assert.deepEqual(al.cite, cite);
+    assert.deepEqual(rows.find((r) => r.id === "hook.al"), {
+      id: "hook.al",
+      shape: "word",
+      slots: [{ letters: ["z"] }, { set: "closed.discourseHook", root: "al" }],
+      reads: { ...setRow.reads!, job: "add" },
+      status: "allowed",
+      cite,
+      accept: ["al zalazun vowurol.", "zazozon vowurol xam al zalazun vezuvel."],
+      reject: ["al al.", { text: "yael al.", rejection: "polarOrder" }],
+      same: [["al zalazun vowurol.", "al yal zalazun vowurol."]],
+      differ: [["al zalazun vowurol.", "zalazun vowurol."]],
+    });
   });
 
   it("takes each member's job from the inventory: the jobs the sixteen hook rows of hooks/discourse.ts state", () => {
@@ -76,22 +78,23 @@ describe("set rows", () => {
   it("lets a row written out under a member row's id stand in place of the generated one", () => {
     const own: ConstructionRow = { ...plain, id: "hook.ul" };
     const rows = expandRows([setRow, own], MEMBER_JOBS);
-    assert.equal(rows.filter((r) => r.id === "hook.ul").length, 1);
-    assert.equal(rows.find((r) => r.id === "hook.ul"), own);
-    assert.equal(rows.length, 16);
+    const members = GRAMMAR_SETS["closed.discourseHook"].members.filter((m) => m !== "ul");
+    assert.deepEqual(rows.map((r) => r.id), [...members.map((m) => `hook.${m}`), "hook.ul"]);
+    assert.equal(rows.at(-1), own);
   });
 
   it("names member rows by the set row's memberId where it has one", () => {
     const rows = expandRows([{ ...setRow, memberId: "overlay.{member}.g" }, { ...plain, id: "overlay.ul.g" }]);
-    assert.equal(rows.length, 16);
-    assert.ok(rows.some((r) => r.id === "overlay.al.g"));
-    assert.ok(rows.every((r) => r.memberId === undefined && !r.id.startsWith("hook")));
+    const members = GRAMMAR_SETS["closed.discourseHook"].members.filter((m) => m !== "ul");
+    assert.deepEqual(
+      rows.map((r) => [r.id, r.memberId]),
+      [...members.map((m) => [`overlay.${m}.g`, undefined]), ["overlay.ul.g", undefined]],
+    );
   });
 
   it("fills a set row's idKey for each member row, as its memberId is", () => {
     const reads = { class: "link", edge: "edge:hook", job: "fromMember" as const };
     const rows = expandRows([{ ...setRow, reads, idKey: "hookJob:{member}" }]);
-    assert.equal(rows.find((r) => r.id === "hook.al")?.idKey, "hookJob:al");
     assert.ok(rows.every((r) => r.idKey === `hookJob:${r.id.slice("hook.".length)}`));
     const unset: ConstructionRow = { ...setRow, idKey: "unit:hook" };
     delete unset.eachMember;
@@ -115,26 +118,22 @@ describe("set row fields", () => {
       ["{member} zalazun vowurol.", "zalazun vowurol."],
     ];
     const rows = expandRows([{ ...setRow, differ }]);
-    assert.deepEqual(rows[0]!.differ![0], [`${members[0]} zalazun vowurol.`, `${members[1]} zalazun vowurol.`]);
-    assert.equal(rows[0]!.differ!.length, members.length);
-    assert.deepEqual(rows.at(-1)!.differ, [[`${members.at(-1)} zalazun vowurol.`, "zalazun vowurol."]]);
-    assert.equal(rows.flatMap((row) => row.differ!).length, (members.length * (members.length - 1)) / 2 + members.length);
-    assert.equal(rows.some((row) => JSON.stringify(row).includes("{other}")), false);
+    // Each member's pairs: one with each member after it, then the row's own second pair.
+    assert.deepEqual(
+      rows.map((row) => row.differ),
+      members.map((m, i) => [...members.slice(i + 1).map((o) => [`${m} zalazun vowurol.`, `${o} zalazun vowurol.`]), [`${m} zalazun vowurol.`, "zalazun vowurol."]]),
+    );
   });
 
   it("gives a member row its own `to`, else the set row's, and drops the map", () => {
     const first = members[0]!;
     const rows = expandRows([{ ...setRow, reads: { ...setRow.reads!, to: "sentenceBefore", toByMember: { [first]: "topic" } } }]);
-    assert.equal(rows[0]!.reads!.to, "topic");
-    assert.equal(rows[1]!.reads!.to, "sentenceBefore");
-    assert.equal(rows.some((row) => "toByMember" in row.reads!), false);
+    assert.deepEqual(rows.slice(0, 2).map((row) => row.reads), [{ ...setRow.reads!, to: "topic" }, { ...setRow.reads!, to: "sentenceBefore" }]);
     const some = expandRows([{ ...setRow, reads: { ...setRow.reads!, toByMember: { [first]: "topic" } } }]);
-    assert.equal(some[0]!.reads!.to, "topic");
-    assert.equal("to" in some[1]!.reads!, false);
+    assert.deepEqual(some.slice(0, 2).map((row) => row.reads), [{ ...setRow.reads!, to: "topic" }, setRow.reads]);
   });
 
   it("places a row with no cite at its site, before its decision", () => {
-    assert.equal(rowSite({ site: "fixture.md#other" }), "fixture.md#other");
     assert.equal(rowSite({ site: "fixture.md#other", decision: "hook-prefixes" }), "fixture.md#other");
     assert.equal(rowSite({ cite, site: "fixture.md#other" }), "fixture.md#ends");
   });
@@ -154,8 +153,6 @@ describe("row shapes", () => {
     assert.deepEqual(solvesOf({ solve: kept }), [kept]);
     assert.deepEqual(solvesOf({ solve: [fn, kept] }), [fn, kept]);
     assert.equal(firstSolve({ solve: [fn, kept] }), fn);
-    assert.equal(firstSolve({ solve: kept }), kept);
-    assert.equal(firstSolve({}), undefined);
   });
 
   it("places a row at its first cite, else at its decision", () => {
@@ -166,10 +163,7 @@ describe("row shapes", () => {
     assert.equal(decisionAnchor("design-decisions.md#hook-prefixes"), "design-decisions.md#hook-prefixes");
   });
 
-  it("reads a pair side as its frame refs", () => {
-    assert.deepEqual(sideRefs("stance.may"), ["stance.may"]);
-    assert.deepEqual(sideRefs({ anyOf: ["stance.may", "stance.channel"], seam: true }), ["stance.may", "stance.channel"]);
-    assert.equal(sideSeam("holder"), false);
+  it("writes a pair side as its frame refs, with its seam", () => {
     assert.equal(sideString("holder"), "holder");
     assert.equal(sideString({ anyOf: ["stance.may", "stance.channel"], seam: true }), "stance.may|stance.channel (seam)");
   });

@@ -3,43 +3,39 @@ import { describe, it } from "node:test";
 
 import type { Letter, SlotTemplate } from "../grammar/types.js";
 import { describeError, reportInput } from "./cli-report.js";
-import { ConstructionError } from "./enforce.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { SentenceParseError } from "./sentence-shapes.js";
 import { describeShape, type WordShapeRow, withWordShapeRows } from "./word-shape-rows.js";
 
 const plain = { checkAmbiguity: false, constructions: false, checkLexicon: false };
+/** An error line up to its message, which the word grammar or the rejection's row words. */
+const upToMessage = (line: string) => line.replace(/^( {2}ERROR [^:]*: ).*$/, "$1…");
 
 describe("reportInput", () => {
   const tables = loadDefaultTables();
 
   it("prints the input, then its morph gloss", () => {
     const report = reportInput("zahelan howar voguvol.", tables, plain);
-    assert.deepEqual(report.lines, ["zahelan howar voguvol.", "  z-Ahelan | h-ATTEMPT-trial | v-climb"]);
-    assert.equal(report.failed, false);
+    assert.deepEqual(report, { lines: ["zahelan howar voguvol.", "  z-Ahelan | h-ATTEMPT-trial | v-climb"], failed: false });
   });
 
   it("names the word a word-level error comes from, on one line", () => {
     const report = reportInput("zahelan howr voguvol.", tables, plain);
-    assert.equal(report.lines.length, 2);
-    assert.match(report.lines[1]!, /^ {2}ERROR word "howr": /);
-    assert.equal(report.failed, true);
+    assert.deepEqual({ ...report, lines: report.lines.map(upToMessage) }, { lines: ["zahelan howr voguvol.", '  ERROR word "howr": …'], failed: true });
   });
 
   it("prints a construction error's rejection id only with rejections", () => {
     const flagged = reportInput("hanurul.", tables, { ...plain, rejections: true });
-    assert.match(flagged.lines[1]!, /^ {2}ERROR \[shortReplyNoSentence\] hanurul: /);
     const bare = reportInput("hanurul.", tables, plain);
     assert.equal(bare.lines[1], flagged.lines[1]!.replace("[shortReplyNoSentence] ", ""));
+    // A word error has no rejection id to print.
     const word = reportInput("zahelan howr voguvol.", tables, { ...plain, rejections: true });
-    assert.match(word.lines[1]!, /^ {2}ERROR word "howr": /);
-    assert.ok(describeError(new ConstructionError("shortReplyNoSentence", "x"), { rejections: true }).startsWith("ERROR [shortReplyNoSentence] x: "));
+    assert.deepEqual([flagged.lines[1]!, word.lines[1]!].map(upToMessage), ["  ERROR [shortReplyNoSentence] hanurul: …", '  ERROR word "howr": …']);
   });
 
   it("lists an unlisted stem, and fails on it only with checkLexicon", () => {
     const loose = reportInput("zahelan vayebel dugugul.", tables, plain);
-    assert.deepEqual(loose.lines.slice(1), ["  not in the lexicon: dugugul"]);
-    assert.equal(loose.failed, false);
+    assert.deepEqual(loose, { lines: ["zahelan vayebel dugugul.", "  not in the lexicon: dugugul"], failed: false });
     assert.equal(reportInput("zahelan vayebel dugugul.", tables, { ...plain, checkLexicon: true }).failed, true);
   });
 
@@ -69,9 +65,11 @@ describe("a failed word's reservation row", () => {
   const tables = loadDefaultTables();
 
   it("gives the id and status, the note or the decision's anchor, and the advice", () => {
-    assert.equal(describeShape(ROWS[0]!), "reserved shape fixture.h (open): no reading yet. Instead: Write the hook in full.");
-    assert.equal(describeShape(ROWS[1]!), "reserved shape fixture.d (closed): design-decisions.md#D-1");
-    assert.equal(describeShape({ id: "fixture.bare", note: "No reading yet.", advice: "Say it another way." }), "reserved shape fixture.bare: No reading yet. Instead: Say it another way.");
+    assert.deepEqual([ROWS[0]!, ROWS[1]!, { id: "fixture.bare", note: "No reading yet.", advice: "Say it another way." }].map(describeShape), [
+      "reserved shape fixture.h (open): no reading yet. Instead: Write the hook in full.",
+      "reserved shape fixture.d (closed): design-decisions.md#D-1",
+      "reserved shape fixture.bare: No reading yet. Instead: Say it another way.",
+    ]);
   });
 
   it("follows a word error, a lexicon miss and a sentence error, and says nothing with no hit", () => {

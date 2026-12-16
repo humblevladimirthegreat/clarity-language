@@ -28,75 +28,48 @@ function unlistedStem(): { left: string; right: string; stem: string } {
 describe("inspectText", () => {
   it("tokenizes zazozon with PoS, named ending, and published gloss", () => {
     const result = inspectText("zazozon vowurol.", tables);
-    const first = result.tokens[0];
-    assert.equal(first?.kind, "word");
-    if (first?.kind !== "word") return;
-    assert.equal(first.raw, "zazozon");
-    assert.equal(first.word.pos, "z");
-    assert.equal(first.word.ending, "n");
-    assert.ok(first.gloss.length > 0);
-    assert.ok(first.chips.some((chip) => chip.startsWith("/z/")));
-    assert.ok(first.chips.some((chip) => chip.includes("-n")));
-    assert.equal(result.sentenceWarning, undefined);
-
-    const punct = result.tokens.at(-1);
-    assert.equal(punct?.kind, "punct");
-    if (punct?.kind === "punct") assert.equal(punct.punct, "period");
+    const [first] = result.tokens;
+    assert.ok(first?.kind === "word");
+    assert.deepEqual(
+      { pos: first.word.pos, ending: first.word.ending, gloss: first.gloss, chips: first.chips, punct: result.tokens.at(-1), sentenceWarning: result.sentenceWarning },
+      { pos: "z", ending: "n", gloss: "Azozon", chips: ["/z/", "-n named", "stem azozo", "ordinary"], punct: { kind: "punct", raw: ".", start: 15, end: 16, punct: "period" }, sentenceWarning: undefined },
+    );
   });
 
   it("uses overlay definition for closed mood", () => {
-    const witnessed = [...tables.overlays.values()].find(
-      (o) => o.pos === "th" && /memory evidential/i.test(o.definition),
-    );
-    assert.ok(witnessed);
-    const result = inspectText(`th${witnessed.senseForm}`, tables);
-    const token = result.tokens[0];
-    assert.equal(token?.kind, "word");
-    if (token?.kind !== "word") return;
-    assert.equal(token.word.reading, "overlay");
-    assert.equal(token.gloss, "MEMORY");
+    const witnessed = [...tables.overlays.values()].find((o) => o.pos === "th" && /memory evidential/i.test(o.definition))!;
+    const token = inspectText(`th${witnessed.senseForm}`, tables).tokens[0];
+    assert.ok(token?.kind === "word");
+    assert.deepEqual([token.word.reading, token.gloss], ["overlay", "MEMORY"]);
   });
 
   it("marks unknown foreign payloads", () => {
-    const result = inspectText("d<english>l", tables);
-    const token = result.tokens[0];
-    assert.equal(token?.kind, "word");
-    if (token?.kind !== "word") return;
-    assert.equal(token.word.reading, "unknown");
-    assert.equal(token.gloss, "unknown root");
+    const token = inspectText("d<english>l", tables).tokens[0];
+    assert.ok(token?.kind === "word");
+    assert.deepEqual([token.word.reading, token.gloss], ["unknown", "unknown root"]);
   });
 
   it("shows potential dictionary compounds for an unlisted stem", () => {
     const { left, right, stem } = unlistedStem();
-    const result = inspectText(`z${stem}l.`, tables);
-    const token = result.tokens[0];
-    assert.equal(token?.kind, "word");
-    if (token?.kind !== "word") return;
-    assert.equal(token.word.reading, "unknown");
-    assert.deepEqual(
-      token.word.potentialCompounds?.map(({ left, join, right }) => [left, join, right]),
-      [[left, "l", right]],
-    );
+    const token = inspectText(`z${stem}l.`, tables).tokens[0];
+    assert.ok(token?.kind === "word");
     // A split on -l glosses each root by its concrete sense.
-    assert.equal(token.gloss, `unknown root (maybe ${tables.published.get(left)!.concrete}-l ${tables.published.get(right)!.concrete})`);
-    assert.ok(token.chips.includes("potential compound"));
+    assert.deepEqual(
+      [token.word.reading, token.word.potentialCompounds?.map(({ left, join, right }) => [left, join, right]), token.gloss, token.chips.includes("potential compound")],
+      ["unknown", [[left, "l", right]], `unknown root (maybe ${tables.published.get(left)!.concrete}-l ${tables.published.get(right)!.concrete})`, true],
+    );
 
     const listed = inspectText(`z${[...tables.compounds.keys()][0]}l.`, tables).tokens[0];
-    assert.equal(listed?.kind, "word");
-    if (listed?.kind !== "word") return;
+    assert.ok(listed?.kind === "word");
     assert.equal(listed.word.potentialCompounds, undefined);
   });
 
   it("keeps a Peggy failure as an error token beside valid words", () => {
     const result = inspectText("zazozon zolovexrabal vowurol.", tables);
-    const kinds = result.tokens.map((token) => token.kind);
-    assert.deepEqual(kinds, ["word", "error", "word", "punct"]);
-    const err = result.tokens[1];
-    assert.equal(err?.kind, "error");
-    if (err?.kind !== "error") return;
-    assert.equal(err.raw, "zolovexrabal");
-    assert.ok(err.error.message.length > 0);
-    assert.equal(result.sentenceWarning, undefined);
+    assert.deepEqual(
+      [result.tokens.map((token) => [token.kind, token.raw]), result.sentenceWarning],
+      [[["word", "zazozon"], ["error", "zolovexrabal"], ["word", "vowurol"], ["punct", "."]], undefined],
+    );
   });
 
   it("follows a failed word's error and an unknown root's gloss with the row its shape matches", () => {
@@ -131,15 +104,15 @@ describe("inspectText", () => {
 
   it("surfaces a sentence warning when words parse but the clause does not", () => {
     const result = inspectText("zazozon vowurol yol.", tables);
-    assert.ok(result.tokens.some((token) => token.kind === "word"));
-    assert.ok(result.sentenceWarning);
-    assert.equal(result.constructions.length, 0);
+    assert.deepEqual(
+      [result.sentenceWarning, result.constructions],
+      ["vowurol yol: a /y/ word starts a turn, before its body; end the sentence before it with a period — speech-moves.md#turn-y", []],
+    );
   });
 
   it("glosses a hook with only an extra-noun reading on its word card and parses the sentence", () => {
     const plan = [...tables.overlays.values()].find((row) => row.gloss === "plan-itinerary")!;
     const result = inspectText(`z${fives[0]}n v${fives[1]}l uom ${plan.pos}${plan.senseForm}.`, tables);
-    assert.deepEqual(result.tokens.filter((token) => token.kind === "error"), []);
     const hook = result.tokens.find((token) => token.raw === "uom");
     assert.equal(hook?.kind === "word" && hook.gloss, "contrary-to");
     assert.ok(result.parsed);
@@ -147,56 +120,38 @@ describe("inspectText", () => {
 
   it("groups a right-close join as a construction", () => {
     const result = inspectText("zezedel zogozel zam", tables);
-    const zam = result.tokens.find((token) => token.kind === "word" && token.raw === "zam");
-    assert.equal(zam?.kind, "word");
-    if (zam?.kind !== "word") return;
-    assert.equal(zam.gloss, "and.open");
-    const join = result.constructions.find((group) => group.kind === "join");
-    assert.ok(join);
-    const raws = join!.tokenIndices.map((i) => result.tokens[i]!.raw);
-    assert.deepEqual(raws, ["zezedel", "zogozel", "zam"]);
-    const zamIdx = result.tokens.findIndex((token) => token.raw === "zam");
-    assert.ok(join!.triggerIndices.includes(zamIdx));
+    const zam = result.tokens[2];
+    assert.deepEqual(
+      [zam?.kind === "word" && zam.gloss, result.constructions],
+      ["and.open", [{ kind: "join", label: "join a", tokenIndices: [0, 1, 2], triggerIndices: [2] }]],
+    );
   });
 
   it("reads the mention marker before a span", () => {
-    const result = inspectText("glegol z<kimchi> gamezem.", tables);
-    const marker = result.tokens.find((token) => token.kind === "word" && token.raw === "glegol");
+    const marker = inspectText("glegol z<kimchi> gamezem.", tables).tokens[0];
     assert.ok(marker?.kind === "word");
     assert.equal(marker.word.reading, "mention");
   });
 
-  it("links -r to its antecedent", () => {
+  it("links -r to its antecedent and the antecedent to it", () => {
     const result = inspectText("zalazun vowurol. zalazur vehohel.", tables);
-    const pronoun = result.tokens.find((token) => token.kind === "word" && token.raw === "zalazur");
-    assert.equal(pronoun?.kind, "word");
-    if (pronoun?.kind !== "word") return;
-    const ant = pronoun.related?.find((rel) => rel.label === "antecedent");
-    assert.equal(ant?.raw, "zalazun");
-    assert.equal(result.tokens[ant!.tokenIndex]?.raw, "zalazun");
+    assert.deepEqual(
+      result.tokens.map((token) => token.kind === "word" && token.related),
+      [[{ label: "anaphor", raw: "zalazur", tokenIndex: 3 }], undefined, false, [{ label: "antecedent", raw: "zalazun", tokenIndex: 0 }], undefined, false],
+    );
   });
 
-  it("Why links hook compounds", () => {
-    const token = inspectText("vowurolul", tables).tokens[0];
-    assert.equal(token?.kind, "word");
-    if (token?.kind !== "word") return;
-    assert.equal(token.why?.line, "hook compound");
-    assert.equal(token.why?.href, "hook-compounds.html#hook-compounds");
-    assert.match(token.gloss, /leave/i);
-  });
-
-  it("Why distinguishes sakes from role compounds", () => {
-    const sake = inspectText("thunathal", tables).tokens[0];
-    assert.equal(sake?.kind, "word");
-    if (sake?.kind !== "word") return;
-    assert.equal(sake.why?.line, "sakes (sake + th)");
-    assert.equal(sake.why?.href, "sakes.html");
-
-    const role = inspectText("zwuzozulal", tables).tokens[0];
-    assert.equal(role?.kind, "word");
-    if (role?.kind !== "word") return;
-    assert.equal(role.why?.line, "role compound");
-    assert.equal(role.why?.href, "roles.html#role-compounds");
+  it("Why names hook compounds, sakes and role compounds", () => {
+    const tokens = ["vowurolul", "thunathal", "zwuzozulal"].map((text) => inspectText(text, tables).tokens[0]!);
+    assert.deepEqual(
+      tokens.map((token) => token.kind === "word" && token.why),
+      [
+        { line: "hook compound", href: "hook-compounds.html#hook-compounds" },
+        { line: "sakes (sake + th)", href: "sakes.html" },
+        { line: "role compound", href: "roles.html#role-compounds" },
+      ],
+    );
+    assert.equal(tokens[0]!.kind === "word" && tokens[0]!.gloss, "leave");
   });
 });
 
@@ -214,8 +169,7 @@ describe("inspectText — phrase brackets", () => {
   });
 
   it("brackets a mention marker with its span", () => {
-    const tokens = inspectText("glegol z<kimchi> gamezem.", tables).tokens;
-    const marker = tokens.find((token) => token.raw === "glegol");
+    const marker = inspectText("glegol z<kimchi> gamezem.", tables).tokens[0];
     assert.ok(marker?.kind === "word");
     assert.deepEqual(marker.brackets?.open, ["["]);
   });

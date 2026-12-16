@@ -17,36 +17,31 @@ const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const publishedPath = join(rootDir, "data", "lexicon-published.csv");
 
 describe("englishCitationForms", () => {
-  it("includes inflectional alternates on the whole lemma", () => {
-    const forms = englishCitationForms("stressed");
-    assert.ok(forms.has("stressed"));
-    assert.ok(forms.has("stress"));
-  });
-
-  it("does not expand hyphen segments into separate citation forms", () => {
-    const forms = englishCitationForms("credit-card");
-    assert.ok(forms.has("credit-card"));
-    assert.equal(forms.has("credit"), false);
-    assert.equal(forms.has("card"), false);
+  it("includes inflectional alternates on the whole lemma, and never splits a hyphenated one", () => {
+    assert.deepEqual(englishCitationForms("stressed"), new Set(["stressed", "stress"]));
+    assert.deepEqual(englishCitationForms("credit-card"), new Set(["credit-card"]));
   });
 });
 
 describe("concreteAbstractCollide", () => {
-  it("allows distinct literal and metaphor", () => {
-    assert.equal(concreteAbstractCollide("glasses", "clarity"), null);
-    assert.equal(concreteAbstractCollide("quiet", "volume"), null);
-    assert.equal(concreteAbstractCollide("playground", "play"), null);
-  });
-
-  it("flags exact and related collisions", () => {
-    assert.deepEqual(concreteAbstractCollide("passion", "passion"), { kind: "exact" });
-    assert.deepEqual(concreteAbstractCollide("stressed", "stress"), { kind: "related" });
-    assert.equal(concreteAbstractCollide("credit-card", "credit"), null);
-    assert.equal(concreteAbstractCollide("south-africa", "south-african"), null);
+  it("allows distinct literal and metaphor, and flags exact and related collisions", () => {
+    const cases: [concrete: string, abstract: string, expected: ReturnType<typeof concreteAbstractCollide>][] = [
+      ["glasses", "clarity", null],
+      ["quiet", "volume", null],
+      ["playground", "play", null],
+      ["passion", "passion", { kind: "exact" }],
+      ["stressed", "stress", { kind: "related" }],
+      ["credit-card", "credit", null],
+      ["south-africa", "south-african", null],
+    ];
+    assert.deepEqual(
+      cases.map(([concrete, abstract]) => [concrete, abstract, concreteAbstractCollide(concrete, abstract)]),
+      cases,
+    );
   });
 
   it("ignores empty abstract", () => {
-    assert.equal(
+    assert.deepEqual(
       validatePublishedSenseSeparation([
         {
           emoji: "x",
@@ -57,8 +52,8 @@ describe("concreteAbstractCollide", () => {
           englishByPos: "",
           posEnglish: { concrete: {}, abstract: {} },
         },
-      ]).length,
-      0,
+      ]),
+      [],
     );
   });
 });
@@ -84,8 +79,9 @@ describe("glossCollisions", () => {
     const published = new Map([stem!, "enuro", "ohohu"].map((root) => [root, tables.published.get(root)!]));
     published.set("enuro", { ...published.get("enuro")!, concrete: "infinity" });
     published.set("ohohu", { ...published.get("ohohu")!, abstract: "by" });
-    const clashes = glossCollisions({ ...tables, published, compounds: new Map() }).map((c) => c.gloss);
-    assert.ok(clashes.includes("infinity"), clashes.join(", "));
-    assert.ok(clashes.includes("by"), clashes.join(", "));
+    assert.deepEqual(glossCollisions({ ...tables, published, compounds: new Map() }), [
+      { gloss: "by", forms: ["glohohum", `zaomx${stem}l`] },
+      { gloss: "infinity", forms: ["glenurol", `zrawax${stem}l`] },
+    ]);
   });
 });

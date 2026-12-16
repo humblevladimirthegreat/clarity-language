@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { placeBlocks, renderBlocks, type Block } from "./render.js";
-import { blockWithStamp, pageBlocksOf, parseStamp, proseHash, rowsDump, rowsHash, stampBlocks, stampLine, stampReport, staleStamps, type Stamp } from "./stamp.js";
+import { blockWithStamp, pageBlocksOf, parseStamp, proseHash, rowsHash, stampBlocks, stampLine, stampReport, staleStamps, type Stamp } from "./stamp.js";
 import type { ConstructionRow, GrammarFile } from "./types.js";
 
 const row: ConstructionRow = {
@@ -29,7 +29,6 @@ describe("rowsDump", () => {
     const base = hashOf(row);
     assert.equal(hashOf({ ...row, cite: { anchor: "fixture.md#elsewhere", quote: "Another sentence." } }), base);
     assert.equal(hashOf({ ...row, note: "other words" }), base);
-    assert.doesNotMatch(rowsDump(blockOf(row).content), /fixture\.md|a fixture/);
   });
 
   it("reads the rows, never the block's lines, so a change to the format changes no hash", () => {
@@ -81,11 +80,14 @@ describe("a section's stamp, from a row's change to its confirm", () => {
     const stale = staleStamps(rewritten, [blockOf(edited)]);
     assert.equal(stale.length, 1);
     const old = blockWithStamp(first, stale[0]!.stampLine);
-    const report = stampReport("docs/grammar/fixture.md", rewritten, stale[0]!, old);
-    assert.match(report[0]!, /^docs\/grammar\/fixture\.md#ends \(src\/grammar\/fixture\.ts\): the rows changed since the stamp \(first stamp by agent 2026-12-12\)$/);
-    assert.ok(report.includes("  changed row placement.fixture: template"), report.join("\n"));
-    assert.ok(report.includes('  placement.fixture: "A hook opens the clause." (#ends)'), report.join("\n"));
-    assert.ok(report.includes("  <!-- Agent summary: a hook opens the clause. -->"), report.join("\n"));
+    assert.deepEqual(stampReport("docs/grammar/fixture.md", rewritten, stale[0]!, old), [
+      "docs/grammar/fixture.md#ends (src/grammar/fixture.ts): the rows changed since the stamp (first stamp by agent 2026-12-12)",
+      "  changed row placement.fixture: template",
+      " sentences those rows quote:",
+      '  placement.fixture: "A hook opens the clause." (#ends)',
+      " agent summary:",
+      "  <!-- Agent summary: a hook opens the clause. -->",
+    ]);
 
     // The confirm, with the prose read and left as it is.
     const confirmed = write(rewritten, edited, true);
@@ -94,7 +96,6 @@ describe("a section's stamp, from a row's change to its confirm", () => {
 
     // A later confirm after the summary is edited says the prose changed.
     const reworded = confirmed.replace("a hook opens the clause. -->", "a hook opens the clause, first. -->");
-    assert.notEqual(proseHash(reworded, "ends"), proseHash(confirmed, "ends"));
     assert.equal(pageBlocksOf(write(reworded, edited, true))[0]!.stamp!.kind, "proseChanged");
   });
 

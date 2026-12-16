@@ -9,15 +9,18 @@ import { unreadableOldRoot } from "./unreadable.js";
 const map = new Map([["aheha", "awaha"]]);
 
 describe("unreadableOldRoot", () => {
-  it("names the old root in a form the word grammar rejects", () => {
-    assert.equal(unreadableOldRoot("gorxahehal", map), "aheha");
-  });
-
-  it("leaves words the retie can rewrite, bare stems and English", () => {
-    assert.equal(unreadableOldRoot("aheha", map), undefined);
-    assert.equal(unreadableOldRoot("bahehal", map), undefined);
-    assert.equal(unreadableOldRoot("ebaheha", map), undefined);
-    assert.equal(unreadableOldRoot("theahehas", map), undefined);
+  it("names the old root in a form the word grammar rejects, and leaves words the retie can rewrite, bare stems and English", () => {
+    const cases: [string, string | undefined][] = [
+      ["gorxahehal", "aheha"],
+      ["aheha", undefined],
+      ["bahehal", undefined],
+      ["ebaheha", undefined],
+      ["theahehas", undefined],
+    ];
+    assert.deepEqual(
+      cases.map(([core]) => [core, unreadableOldRoot(core, map)]),
+      cases,
+    );
   });
 });
 
@@ -43,8 +46,13 @@ describe("retie review for forms that do not parse", () => {
     const source = 'const rejected = "gorxahehal";\n';
     const { text, reviews } = rewriteSourceLiterals(source, "x.ts", ctx);
     assert.equal(text, source);
-    assert.equal(reviews.length, 1);
-    assert.match(reviews[0]!.reason, /spells old root aheha \(now awaha\) in a form that does not parse/);
+    assert.deepEqual(reviews, [
+      {
+        text: "gorxahehal",
+        index: 18,
+        reason: 'string literal "gorxahehal" spells old root aheha (now awaha) in a form that does not parse',
+      },
+    ]);
   });
 });
 

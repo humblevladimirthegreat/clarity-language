@@ -305,14 +305,18 @@ describe("markup walk against the frozen reference", () => {
     }
   });
 
-  it("finds the same code spans on a fixture of every markup shape", () => {
-    const actual = collectSpans(FIXTURE);
-    const expected = referenceSpans(FIXTURE);
-    assert.ok(expected.length >= 8, `fixture holds only ${expected.length} spans`);
-    assert.ok(expected.some((span) => span.kind === "fence" && span.info === "text extra" && span.marker === "fence marker"));
-    assert.ok(expected.some((span) => span.kind === "fence" && span.info === "js whatever"));
-    assert.ok(expected.some((span) => span.index === 1 && span.text === "first"));
-    assert.equal(firstSpanDifference(actual, expected), "");
+  it("finds the code spans of a fixture of every markup shape", () => {
+    assert.deepEqual(collectSpans(FIXTURE), [
+      { kind: "inline", info: "", marker: undefined, text: "first", index: 1 },
+      { kind: "fence", info: "text extra", marker: "fence marker", text: "fence body `with ticks` inside", index: 83 },
+      { kind: "inline", info: "", marker: "inline marker", text: "after a comment", index: 154 },
+      { kind: "inline", info: "", marker: undefined, text: "plain", index: 176 },
+      { kind: "fence", info: "", marker: undefined, text: "tilde body", index: 218 },
+      { kind: "inline", info: "", marker: undefined, text: "code", index: 248 },
+      { kind: "inline", info: "", marker: undefined, text: "code", index: 322 },
+      { kind: "fence", info: "", marker: undefined, text: "> quoted fence", index: 348 },
+      { kind: "fence", info: "js whatever", marker: undefined, text: "unclosed fence\nstill open", index: 439 },
+    ]);
   });
 
   it("calls the code callback the same way with summaries on", () => {
@@ -336,18 +340,6 @@ describe("markup walk against the frozen reference", () => {
       );
       return { spans, prose, out };
     };
-    const actual = run(transformMarkdown);
-    const expected = run(referenceTransformMarkdown);
-    assert.ok(
-      expected.spans.some((span) => span.text === "code span"),
-      "the summary's code span is not walked",
-    );
-    assert.equal(firstSpanDifference(actual.spans, expected.spans), "");
-    assert.equal(actual.out === input && expected.out === input, true, "an identity walk changed the text");
-    const proseAt = actual.prose.findIndex((entry, at) => entry !== expected.prose[at]);
-    assert.ok(
-      actual.prose.length === expected.prose.length && proseAt < 0,
-      `prose chunk ${proseAt} of ${actual.prose.length} vs ${expected.prose.length}: got ${actual.prose[proseAt]}, want ${expected.prose[proseAt]}`,
-    );
+    assert.deepEqual(run(transformMarkdown), { ...run(referenceTransformMarkdown), out: input });
   });
 });

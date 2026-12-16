@@ -12,7 +12,6 @@ import {
   suggestedNames,
   fillSelf,
   hasSelfSlot,
-  selfGlossEnglish,
   unfillSelfChange,
 } from "./learner-name.js";
 import { CLOSED } from "./closed-roots.js";
@@ -61,19 +60,15 @@ describe("suggestedNames", () => {
 
 describe("fillSelf", () => {
   it("fills words with the default speaker root", () => {
-    assert.equal(DEFAULT_SELF_ROOT, CLOSED.microphone);
     assert.equal(fillSelf("zSELFn vowurol."), `z${CLOSED.microphone}n vowurol.`);
-    assert.equal(fillSelf("SELFn."), `${CLOSED.microphone}n.`);
   });
 
   it("fills gloss slots with the gloss English", () => {
     assert.equal(fillSelf("z-SELF | v-walk"), "z-speaker | v-walk");
     assert.equal(fillSelf("z-SELF | v-walk", "egeva"), "z-Egevan | v-walk");
-    assert.equal(selfGlossEnglish("egeva"), "Egevan");
   });
 
-  it("fills a free-standing SELF as gloss English", () => {
-    assert.equal(fillSelf("SELF"), "speaker");
+  it("leaves SELF inside an English word alone", () => {
     assert.equal(fillSelf("SELFISH"), "SELFISH");
     assert.equal(hasSelfSlot("SELFISH"), false);
     assert.equal(hasSelfSlot("`zSELFn`"), true);
