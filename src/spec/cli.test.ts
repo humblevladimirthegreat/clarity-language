@@ -2,10 +2,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, it } from "node:test";
+import { before, describe, it } from "node:test";
 import { format } from "node:util";
 
 import { main } from "./cli.js";
+import { warmSolver } from "../interpret/solve-warm.js";
+
+// The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
+before(warmSolver);
 
 const fixture = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "ir.spec.ab");
 

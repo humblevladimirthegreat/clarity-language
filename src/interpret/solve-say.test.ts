@@ -3,12 +3,16 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, it } from "node:test";
+import { before, describe, it } from "node:test";
 
 import { createClassifyTables } from "../parse/classify.js";
 import { buildLog } from "./log.js";
 import { readText } from "./read.js";
 import { entryOf, sayStands, verdictOf } from "./solve-say.js";
+import { warmSolver } from "./solve-warm.js";
+
+// The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
+before(warmSolver);
 
 const here = dirname(fileURLToPath(import.meta.url));
 const rootDir = join(here, "..", "..");

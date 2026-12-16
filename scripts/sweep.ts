@@ -9,8 +9,6 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 import { defineCli } from "../src/define-cli.mjs";
-import { walkAccounting, writeSnapshot } from "../src/interpret/accounting-walk.js";
-import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { TMP_ROOT, tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { harnessLockPath, hasFlock, holdHarnessLock, recordHarnessRun, unitOwner, waitHarnessRun } from "./lib/heavy-lock.mjs";
 import { countWalk, diffCounts, formatCounts, formatDiff, formatTexts, sweepSaveFile, textsFor, type SweepCounts } from "./lib/sweep.ts";
@@ -60,6 +58,9 @@ if (flags.wait) {
   await waitHarnessRun(ROOT, "sweep", RUN_FILE);
   process.exit(0);
 }
+// Loaded after --wait, which needs neither: the interpreter and the parser take seconds to load.
+const { walkAccounting, writeSnapshot } = await import("../src/interpret/accounting-walk.js");
+const { loadDefaultTables } = await import("../src/parse/default-tables.js");
 if (flags.texts) {
   if (given.length > 1) cli.refuse("--texts takes one or more keys and no other flag");
   const textKeys = flags.texts;

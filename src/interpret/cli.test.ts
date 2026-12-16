@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, it, mock } from "node:test";
+import { before, describe, it, mock } from "node:test";
 import { format } from "node:util";
 
 import clingo from "clingo-wasm";
@@ -15,6 +15,10 @@ import { conversationLog, formatLog, formatMatch, formatReadings, main, parseCon
 import { parseProbe } from "./probe.js";
 import { readText } from "./read.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
+import { warmSolver } from "./solve-warm.js";
+
+// The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
+before(warmSolver);
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const tables = loadDefaultTables();

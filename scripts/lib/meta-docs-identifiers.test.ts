@@ -238,11 +238,10 @@ describe("IDENTIFIER_ALLOW", () => {
 });
 
 describe("loadDeclared", () => {
-  it("reads the tree's sources", () => {
+  // Reading every source of the tree is lint:meta-docs's own run; the test below reads a tree of its own.
+  it("lists the tree's sources, its grammar files included", () => {
     const files = listSources(REPO_ROOT);
     assert.ok(files.includes("scripts/lib/meta-docs-identifiers.ts") && files.includes("src/parse/word.peggy"));
-    const d = loadDeclared(REPO_ROOT);
-    assert.ok(d.names.has("loadDeclared") && d.names.has("IDENTIFIER_ALLOW") && d.members.has("libraries"));
   });
 
   it("keeps each source's sets in a cache file and returns the same sets cold, warm, and after a source changes", () => {

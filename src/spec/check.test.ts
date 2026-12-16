@@ -1,11 +1,15 @@
 import assert from "node:assert/strict";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, it } from "node:test";
+import { before, describe, it } from "node:test";
 
 import { runChecks } from "./check.js";
 import { readSpec } from "./file.js";
 import { specRecords } from "./ir.js";
+import { warmSolver } from "../interpret/solve-warm.js";
+
+// The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
+before(warmSolver);
 
 const here = dirname(fileURLToPath(import.meta.url));
 const spec = readSpec(join(here, "fixtures", "ir.spec.ab"));

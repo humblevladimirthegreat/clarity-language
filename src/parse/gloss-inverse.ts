@@ -266,19 +266,23 @@ export function indexLineForms(index: GlossIndex, lines: readonly string[], tabl
  */
 export function glossCollisions(tables: ClassifyTables): GlossCollision[] {
   const forms = new Map<string, Set<string>>();
+  // Each root + ending surface's gloss, read once here and again by builtFrontClashes.
+  const glosses = new Map<string, string>();
   const roots = new Set<string>([...tables.published.keys(), ...tables.compounds.keys()]);
   for (const root of roots) {
     for (const ending of ENDINGS) {
       for (const prefix of [...POS, "gl"]) {
         const surface = `${prefix}${root}${ending}`;
         const gloss = glossOne(surface, tables, {});
-        if (gloss) add(forms, gloss, surface);
+        if (!gloss) continue;
+        glosses.set(surface, gloss);
+        add(forms, gloss, surface);
       }
     }
   }
   return [
     ...[...forms].filter(([, set]) => set.size > 1).map(([gloss, set]) => ({ gloss, forms: [...set].sort() })),
-    ...builtFrontClashes(tables, roots),
+    ...builtFrontClashes(tables, roots, glosses),
   ].sort((a, b) => a.gloss.localeCompare(b.gloss));
 }
 
@@ -300,9 +304,13 @@ const LABELED_BODIES = [
  * A built word's front label read as a sense: a number body's kind label (`z-infinity-x-love`, `z-total-null-x-love`,
  * numeric-derivation.md) or a hook prefix's label (`z-by-x-love`) that is also a root's sense would name two words,
  * `LABEL-x-STEM`, so no root sense may equal one. Overlay senses (lexicon-overlays.csv) are grammar labels, not
- * root senses, and are left out.
+ * root senses, and are left out. `glosses` holds each `prefix + root + ending` surface's gloss.
  */
-function builtFrontClashes(tables: ClassifyTables, roots: ReadonlySet<string>): GlossCollision[] {
+function builtFrontClashes(
+  tables: ClassifyTables,
+  roots: ReadonlySet<string>,
+  glosses: ReadonlyMap<string, string>,
+): GlossCollision[] {
   const stem = [...tables.published.keys()][0];
   if (!stem) return [];
   const fronts = new Map<string, string>();
@@ -325,7 +333,7 @@ function builtFrontClashes(tables: ClassifyTables, roots: ReadonlySet<string>): 
       for (const prefix of [...POS, "gl"]) {
         if (tables.overlays.has(overlayKey(prefix === "gl" ? "g" : prefix, `${root}${ending}`))) continue;
         const surface = `${prefix}${root}${ending}`;
-        const body = glossOne(surface, tables, {})?.replace(/^(?:th|gl|bl|[zdbvgwhxy])-/, "");
+        const body = glosses.get(surface)?.replace(/^(?:th|gl|bl|[zdbvgwhxy])-/, "");
         if (body) senses.set(body, surface);
       }
     }
