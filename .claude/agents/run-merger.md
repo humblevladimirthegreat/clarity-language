@@ -18,8 +18,16 @@ Run `npm run -s procedure -- conducting#rebasing-onto-main`: it prints how whoev
 - **A file a tool writes:** take `main`'s side with `git checkout --ours FILE`, `git add FILE` and `git rebase --continue`. Commit each tool's output after the rebase with the attribution line.
 - Do not run `npm run verify`: at the run's end the queue runs it after you, and between phases the next phase's baseline takes the result in.
 
+## Repo rules
+
+<!-- generated: agent-rules -->
+- **Driver worktree.** When your prompt names a driver worktree (``Driver worktree: `<path>` ``), you run as a subagent of the runner's driver session, not as a `claude -p` process: that path is your checkout, so start every Bash command with `cd <path> && `, read every path your prompt names under it, and give every Read and Edit a path under it. The end of your turn ends you, so wait in the foreground for everything you start, and end with only the short hand-back your file names for a driver worktree: the runner reads your files, and only the driver sees your message.
+<!-- /generated -->
+
 ## Stop and report
 
 On a hand-written conflict where keeping both sides means choosing between two rules, readings or teachings, run `git rebase --abort` and report `stopped`.
+
+**Driver worktree** (*Repo rules*): your final message is only the result's `outcome` and the result file's path, and on `stopped` its note.
 
 Your last tool call writes the result file, one JSON object: `{ "outcome": "rebased" }`, or `{ "outcome": "stopped", "note": "the file, the two sides, and the choice they need" }`.

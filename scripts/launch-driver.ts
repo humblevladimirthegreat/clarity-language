@@ -1,10 +1,12 @@
 // The driver command: what the driver session runs to start the runner's agents as its subagents, under the run key
 // `transport` `session` (docs/meta/procedures/queues.md#the-driver-session). `wait` claims the next launch request
-// and prints it; the session starts the agent it names with the Agent tool, in the background. `done` records how a
+// and prints it, its prompt a one-line pointer to the prompt file the runner wrote beside the request; the session
+// starts the agent it names with the Agent tool, in the background. `done` records how a
 // launch ended once its agent has finished: its cost, read from the transcripts (scripts/lib/launch-cost.ts), on its
 // launch-log line, and the response the runner is waiting for. The request format is scripts/lib/launch-requests.ts.
 // It is a script of its own, not a mode of `run-queue`, so the hook that keeps sessions from driving the runner
 // (scripts/hooks/deny-run-queue.mjs) lets it through.
+import { rmSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 import { defineCli } from "../src/define-cli.mjs";
@@ -14,12 +16,16 @@ import { agentTree, findAgent } from "./lib/agent-tree.ts";
 import { sessionLineStats } from "./lib/git-line-stats.ts";
 import type { GitRun } from "./lib/git-run.ts";
 import { treeCost } from "./lib/launch-cost.ts";
-import { answerableRequest, beat, claim, launchesDir, LaunchRefusal, openRequests, POLL_MS, requestText, writeResponse, type LaunchClock, type LaunchRequest } from "./lib/launch-requests.ts";
+import { answerableRequest, beat, claim, launchesDir, LaunchRefusal, openRequests, POLL_MS, promptPath, requestText, withPromptFile, writeResponse, type LaunchClock, type StoredRequest } from "./lib/launch-requests.ts";
 import { endFields } from "./lib/run-line.ts";
 import { mainCheckoutRoot, repoProjectDirs } from "./lib/token-report-story.ts";
 
-/** How long `wait` waits for a request by default: well under the two hours after which a session's Bash call is killed. */
-export const WAIT_MINUTES = 50;
+/**
+ * How long `wait` waits for a request by default: just under the two hours after which a session's Bash call is
+ * killed. Its polls beat the heartbeat all along, so a long wait never lets a request go untaken; it only spares the
+ * driver a turn each time it returns with none.
+ */
+export const WAIT_MINUTES = 110;
 
 export const cli = defineCli({
   summary:
@@ -31,7 +37,7 @@ export const cli = defineCli({
       summary:
         "Claims the next launch request and prints it.\n" +
         "Prints the request's id, the agent file, model, effort, description and the agent to resume (or none),\n" +
-        "then the prompt, word for word, to the end of the output.\n" +
+        "then the prompt to pass: one line naming the request and the prompt file beside it, which the agent reads.\n" +
         "Prints `launch-driver: no request` when none came within the time; run it again. Each poll keeps the\n" +
         "driver's heartbeat, which the runner reads before it writes a request.",
       flags: {
@@ -65,12 +71,12 @@ export const cli = defineCli({
  * Claims the oldest open request in `dir`, polling until `timeoutMs` has passed, and beating the heartbeat at each
  * poll; null when none came. `clock` and `pid` stand in for the real ones in a test.
  */
-export async function waitForRequest(dir: string, timeoutMs: number, clock: LaunchClock, pid = process.pid): Promise<LaunchRequest | null> {
+export async function waitForRequest(dir: string, timeoutMs: number, clock: LaunchClock, pid = process.pid): Promise<(StoredRequest & { promptFile: string }) | null> {
   const deadline = clock.now() + timeoutMs;
   for (;;) {
     const now = new Date(clock.now());
     beat(dir, now, pid);
-    for (const request of openRequests(dir)) if (claim(dir, request.id, now, pid)) return request;
+    for (const request of openRequests(dir)) if (claim(dir, request.id, now, pid)) return withPromptFile(dir, request);
     if (clock.now() >= deadline) return null;
     await clock.sleep(POLL_MS);
   }
@@ -84,7 +90,8 @@ export type FinishEnv = { now: Date; projects: readonly string[]; mainRoot: stri
  * with the end fields a `claude -p` launch's line gets, its `session` the agent id, `transport` `session`, the driver
  * session, `exit` 1 when `error` is given (else 0), the cost of the agent's transcript tree (`treeCost`, none when no
  * transcript is found), the line counts from the request's `headStart`, and `endFields` from its `start`; then writes
- * the response. Returns the line's fields and whether the transcript was found. Throws a `LaunchRefusal`, writing
+ * the response. The prompt file `wait` wrote for a request from before prompt files goes then, since that runner
+ * does not know to remove it. Returns the line's fields and whether the transcript was found. Throws a `LaunchRefusal`, writing
  * nothing, for a request the driver may not answer.
  */
 export function finishLaunch(dir: string, id: string, agent: string, error: string | null, env: FinishEnv): { fields: Record<string, unknown>; found: boolean } {
@@ -116,6 +123,7 @@ export function finishLaunch(dir: string, id: string, agent: string, error: stri
   };
   recordEnd(request.runs, request.line, fields);
   writeResponse(dir, { schema: 1, id, agent, driverSession: home?.session ?? null, end: env.now.toISOString(), error });
+  if (request.prompt !== undefined) rmSync(promptPath(dir, id), { force: true });
   return { fields, found: home !== null };
 }
 

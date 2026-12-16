@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
-import { awaitDriver, beat, claim, openRequests, requestLaunch, writeResponse, type LaunchClock, type LaunchRequest } from "./launch-requests.ts";
+import { awaitDriver, beat, claim, openRequests, promptPath, requestLaunch, writeResponse, type LaunchClock, type LaunchRequest } from "./launch-requests.ts";
 
 const T0 = Date.parse("2026-12-16T12:00:00.000Z");
 const MIN = 60_000;
@@ -65,7 +65,9 @@ describe("launch requests", () => {
       if (answered) return;
       const [open] = openRequests(dir);
       if (!open) return;
-      assert.deepEqual(open, sampleRequest("alpha-p2-x1"), "the request holds every field as written");
+      const { prompt, ...fields } = sampleRequest("alpha-p2-x1");
+      assert.deepEqual(open, { ...fields, promptFile: promptPath(dir, open.id) }, "the request holds every field as written, the prompt's file in place of the prompt");
+      assert.equal(readFileSync(promptPath(dir, open.id), "utf8"), prompt, "the prompt file holds the whole prompt");
       assert.equal(claim(dir, open.id, new Date(now)), true);
       assert.equal(claim(dir, open.id, new Date(now)), false, "a second claim loses");
       writeResponse(dir, { schema: 1, id: open.id, agent: "a1b2c3", driverSession: "s-1", end: new Date(now).toISOString(), error: null });

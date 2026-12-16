@@ -1,7 +1,8 @@
 // Launch requests: how the runner, under the run key `transport` `session`, has a driver session start each of its
 // agents as a subagent (docs/meta/procedures/queues.md#the-driver-session). The runner's side (`conduct` for a phase
 // owner, `runAgent` for the others) writes a request into the main checkout's tmp/state/queues/launches/ and waits for
-// its response. The driver command (scripts/launch-driver.ts) claims a request, prints it for the driver session, and
+// its response, the agent's prompt in a file beside the request. The driver command (scripts/launch-driver.ts) claims
+// a request, prints it for the driver session with a one-line prompt that points to that file, and
 // writes the response once the agent has finished. Each of the driver's waits keeps a heartbeat, so the runner never
 // leaves a request for a driver that is gone: it refuses to write one, and fails a launch whose driver goes quiet.
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
@@ -9,6 +10,7 @@ import { join } from "node:path";
 
 import { z } from "zod";
 
+import { invariant } from "../../src/assert.ts";
 import { tmpRel } from "../../src/tmp-paths.ts";
 
 /** The schema every request and response carries. */
@@ -36,18 +38,8 @@ export function launchesDir(mainRoot: string): string {
   return join(mainRoot, tmpRel("state", "queues", "launches"));
 }
 
-/**
- * A launch request: everything a `claude -p` launch's flags and environment carry. `role` is the runner's step
- * (`phase-owner`, `run-merger`, `retro`, `auditor`, `optimization-applier`) and `agent` the agent file the subagent runs.
- * `prompt` is what the driver passes as the Agent tool's prompt, word for word, and `description` its description.
- * `cwd` is the checkout the agent works in, which its prompt names, and `addDirs` the folders a `-p` launch adds.
- * `contextThreshold` and `fableOverride` stand in for `PHASE_OWNER_CONTEXT` and `FABLE_OVERRIDE`: the hooks read them
- * from this file (null threshold: the role gets no context warning). `result` is the result or report file the runner
- * reads once the agent has finished. `resume` is the agent id of an earlier launch to go on with, by `SendMessage` from
- * the session that started it, else as a fresh agent on `prompt`. `runs` is the launch log and `line` the `session` key
- * its line had at the launch; `headStart` is `cwd`'s HEAD then and `start` the launch's time, which `done` measures from.
- */
-export const launchRequestSchema = z.strictObject({
+/** The fields every launch request holds, whether the runner is building it or it is stored in its file. */
+const requestFields = {
   schema: z.literal(LAUNCH_SCHEMA),
   id: z.string().regex(REQUEST_ID),
   role: z.string().min(1),
@@ -55,7 +47,6 @@ export const launchRequestSchema = z.strictObject({
   story: z.string().min(1),
   phase: z.string().nullable(),
   description: z.string().min(1),
-  prompt: z.string().min(1),
   cwd: z.string().min(1),
   addDirs: z.array(z.string()),
   model: z.string().min(1),
@@ -68,8 +59,32 @@ export const launchRequestSchema = z.strictObject({
   line: z.string().min(1),
   headStart: z.string().nullable(),
   start: z.string().min(1),
-});
+};
+
+/**
+ * A launch request as the runner builds it: everything a `claude -p` launch's flags and environment carry. `role` is
+ * the runner's step (`phase-owner`, `run-merger`, `retro`, `auditor`, `optimization-applier`) and `agent` the agent
+ * file the subagent runs. `prompt` is the agent's whole prompt, which `requestLaunch` writes to a file of its own
+ * (`promptPath`), so the driver passes only a pointer to it (`driverPrompt`); `description` is the Agent tool's.
+ * `cwd` is the checkout the agent works in, which its prompt names, and `addDirs` the folders a `-p` launch adds.
+ * `contextThreshold` and `fableOverride` stand in for `PHASE_OWNER_CONTEXT` and `FABLE_OVERRIDE`: the hooks read them
+ * from this file (null threshold: the role gets no context warning). `result` is the result or report file the runner
+ * reads once the agent has finished. `resume` is the agent id of an earlier launch to go on with, by `SendMessage` from
+ * the session that started it, else as a fresh agent on `prompt`. `runs` is the launch log and `line` the `session` key
+ * its line had at the launch; `headStart` is `cwd`'s HEAD then and `start` the launch's time, which `done` measures from.
+ */
+export const launchRequestSchema = z.strictObject({ ...requestFields, prompt: z.string().min(1) });
 export type LaunchRequest = z.infer<typeof launchRequestSchema>;
+
+/**
+ * A launch request as its file holds it: the prompt's file `promptFile` in place of the prompt. A request written by
+ * a runner from before prompt files (a runner not yet reloaded) holds `prompt` itself instead; `wait` writes that to
+ * the prompt file when it claims the request (`withPromptFile`).
+ */
+export const storedRequestSchema = z
+  .strictObject({ ...requestFields, promptFile: z.string().min(1).optional(), prompt: z.string().min(1).optional() })
+  .refine((r) => (r.promptFile === undefined) !== (r.prompt === undefined), "a request holds exactly one of `promptFile` and `prompt`");
+export type StoredRequest = z.infer<typeof storedRequestSchema>;
 
 /**
  * A launch's response, which `done` writes: the subagent's agent id, the driver session's id when its transcript
@@ -91,6 +106,11 @@ const stampSchema = z.strictObject({ pid: z.number().int(), at: z.string().min(1
 const requestFile = (dir: string, id: string) => join(dir, `${id}.request.json`);
 const claimFile = (dir: string, id: string) => join(dir, `${id}.claim.json`);
 const responseFile = (dir: string, id: string) => join(dir, `${id}.response.json`);
+
+/** Where request `id`'s prompt goes, beside its request file in the launches folder `dir` (`launchesDir`). */
+export function promptPath(dir: string, id: string): string {
+  return join(dir, `${id}.prompt.md`);
+}
 const heartbeatFile = (dir: string) => join(dir, "driver.json");
 const minutes = (ms: number): string => `${Math.round(ms / 60_000)} min`;
 
@@ -98,6 +118,13 @@ const minutes = (ms: number): string => `${Math.round(ms / 60_000)} min`;
 function writeAtomic(file: string, value: unknown): void {
   const temp = `${file}.${process.pid}.tmp`;
   writeFileSync(temp, `${JSON.stringify(value, null, 2)}\n`);
+  renameSync(temp, file);
+}
+
+/** Writes `text` to `file` whole. */
+function writeTextAtomic(file: string, text: string): void {
+  const temp = `${file}.${process.pid}.tmp`;
+  writeFileSync(temp, text);
   renameSync(temp, file);
 }
 
@@ -110,16 +137,19 @@ function readJson<T>(file: string, schema: z.ZodType<T>): T {
 
 /**
  * What a request's prompt puts before the prompt a `claude -p` launch gets: its request id, in the sentence the hooks
- * find it by (`scripts/hooks/launch-of.mjs`, which reads only the transcript's head, hence first), and that the agent
- * is a subagent working in checkout `cwd`.
+ * find it by (`scripts/hooks/launch-of.mjs`), and the checkout `cwd` the agent works in. What a driver worktree asks of
+ * the agent is its agent file's rule (**Driver worktree**), not the prompt's.
  */
 export function launchNote(cwd: string, id: string): string {
-  return (
-    `Your launch request is \`${id}\`. You run as a subagent of the runner's driver session, not as a \`claude -p\`` +
-    ` process: your checkout is \`${cwd}\`, so start every Bash command with \`cd ${cwd} && \`, read every path this prompt` +
-    " names under it, and give every Read and Edit a path under it. The end of your turn ends you: wait for what you start" +
-    " as your agent file's rule for a subagent says, or, with none, in the foreground.\n\n"
-  );
+  return `Your launch request is \`${id}\`. Driver worktree: \`${cwd}\`.\n\n`;
+}
+
+/**
+ * The one line the driver passes as the Agent tool's prompt: the request id first, in the sentence the hooks find it
+ * by in the transcript's head, then the prompt file to read and follow.
+ */
+export function driverPrompt(id: string, promptFile: string): string {
+  return `Your launch request is \`${id}\`. Read \`${promptFile}\` and follow it word for word as your task.`;
 }
 
 /** A request id for story `story`'s `role`, with its phase or tag: readable in a prompt, unique by its random part. */
@@ -154,13 +184,13 @@ export function driverQuiet(dir: string, now: number, staleMs = HEARTBEAT_STALE_
 }
 
 /** The requests in `dir` that no driver has claimed and that have no response, oldest first. */
-export function openRequests(dir: string): LaunchRequest[] {
+export function openRequests(dir: string): StoredRequest[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((name) => name.endsWith(".request.json"))
     .map((name) => name.slice(0, -".request.json".length))
     .filter((id) => !existsSync(claimFile(dir, id)) && !existsSync(responseFile(dir, id)))
-    .map((id) => readJson(requestFile(dir, id), launchRequestSchema))
+    .map((id) => readJson(requestFile(dir, id), storedRequestSchema))
     .sort((a, b) => a.start.localeCompare(b.start));
 }
 
@@ -186,12 +216,12 @@ export class LaunchRefusal extends Error {}
  * Request `id` as its file holds it, when the driver may answer it; throws a `LaunchRefusal` when there is no such
  * request (the runner took it back, or it never was), when it has a response already, or when it was never claimed.
  */
-export function answerableRequest(dir: string, id: string): LaunchRequest {
+export function answerableRequest(dir: string, id: string): StoredRequest {
   const file = requestFile(dir, id);
   if (!existsSync(file)) throw new LaunchRefusal(`no launch request ${id} in ${dir}: the runner took it back or it never was`);
   if (existsSync(responseFile(dir, id))) throw new LaunchRefusal(`launch request ${id} has a response already`);
   if (!existsSync(claimFile(dir, id))) throw new LaunchRefusal(`launch request ${id} was never claimed: run \`wait\` to take it`);
-  return readJson(file, launchRequestSchema);
+  return readJson(file, storedRequestSchema);
 }
 
 /** Writes the response of a request the driver may answer (`answerableRequest`, whose refusals it throws). */
@@ -200,8 +230,24 @@ export function writeResponse(dir: string, response: LaunchResponse): void {
   writeAtomic(responseFile(dir, response.id), launchResponseSchema.parse(response));
 }
 
-/** What `wait` prints for a claimed request: the lines the driver session starts its agent from. */
-export function requestText(request: LaunchRequest): string {
+/**
+ * A claimed request with its prompt in its file: one that holds `prompt` itself (a runner from before prompt files)
+ * gets it written to `promptPath`, which `finishLaunch` removes; the request file is left as it is.
+ */
+export function withPromptFile(dir: string, request: StoredRequest): StoredRequest & { promptFile: string } {
+  if (request.promptFile !== undefined) return { ...request, promptFile: request.promptFile };
+  const { prompt, ...rest } = request;
+  invariant(prompt !== undefined, `launch request ${request.id} holds neither \`promptFile\` nor \`prompt\``);
+  const promptFile = promptPath(dir, request.id);
+  writeTextAtomic(promptFile, prompt);
+  return { ...rest, promptFile };
+}
+
+/**
+ * What `wait` prints for a claimed request: the lines the driver session starts its agent from, the prompt a one-line
+ * pointer to its file (`driverPrompt`), so the whole prompt never passes through the driver's context.
+ */
+export function requestText(request: StoredRequest & { promptFile: string }): string {
   return [
     `launch-driver: request ${request.id}`,
     `  agent: ${request.agent}`,
@@ -209,8 +255,7 @@ export function requestText(request: LaunchRequest): string {
     `  effort: ${request.effort}`,
     `  description: ${request.description}`,
     `  resume: ${request.resume ?? "none"}`,
-    "  prompt:",
-    request.prompt,
+    `  prompt: ${driverPrompt(request.id, request.promptFile)}`,
   ].join("\n");
 }
 
@@ -229,13 +274,14 @@ const realClock: LaunchClock = { now: () => Date.now(), sleep: (ms) => new Promi
  */
 export type LaunchOutcome = { ok: true; response: LaunchResponse } | { ok: false; reason: string };
 
-/** Takes request `id` back: its request and claim files go, so no driver starts it later. */
+/** Takes request `id` back: its request, prompt and claim files go, so no driver starts it later. */
 function withdraw(dir: string, id: string): void {
-  for (const file of [requestFile(dir, id), claimFile(dir, id)]) rmSync(file, { force: true });
+  for (const file of [requestFile(dir, id), promptPath(dir, id), claimFile(dir, id)]) rmSync(file, { force: true });
 }
 
 /**
- * Writes `request` into `dir` and waits for its response. Refuses at once, writing nothing, when no driver's
+ * Writes `request` into `dir`, its prompt to its own file (`promptPath`) and the request file naming it, and waits
+ * for its response. Refuses at once, writing nothing, when no driver's
  * heartbeat is younger than `staleMs`. Takes the request back and fails when no driver claims it within `takeMs` of
  * its writing, or when, claimed, the driver's heartbeat goes older than `staleMs`: the agent is taken to have died with
  * its session. On a response, removes the request's files and returns it.
@@ -252,13 +298,17 @@ export async function requestLaunch(
   const gone = quiet();
   if (gone !== null) return { ok: false, reason: `launch ${request.id} not written: ${gone} (queues.md#the-driver-session)` };
   mkdirSync(dir, { recursive: true });
-  writeAtomic(requestFile(dir, launchRequestSchema.parse(request).id), request);
+  const { prompt, ...fields } = launchRequestSchema.parse(request);
+  const promptFile = promptPath(dir, request.id);
+  // The prompt first: a driver that sees the request file can read its prompt.
+  writeTextAtomic(promptFile, prompt);
+  writeAtomic(requestFile(dir, request.id), { ...fields, promptFile } satisfies StoredRequest);
   const written = clock.now();
   for (;;) {
     const response = responseFile(dir, request.id);
     if (existsSync(response)) {
       const read = readJson(response, launchResponseSchema);
-      for (const file of [requestFile(dir, request.id), claimFile(dir, request.id), response]) rmSync(file, { force: true });
+      for (const file of [requestFile(dir, request.id), promptFile, claimFile(dir, request.id), response]) rmSync(file, { force: true });
       return { ok: true, response: read };
     }
     if (!existsSync(claimFile(dir, request.id))) {

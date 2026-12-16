@@ -316,6 +316,17 @@
         "phase-owner",
         "worker"
       ]
+    },
+    {
+      "id": "driver-worktree",
+      "text": "**Driver worktree.** When your prompt names a driver worktree (``Driver worktree: `<path>` ``), you run as a subagent of the runner's driver session, not as a `claude -p` process: that path is your checkout, so start every Bash command with `cd <path> && `, read every path your prompt names under it, and give every Read and Edit a path under it. The end of your turn ends you, so wait in the foreground for everything you start, and end with only the short hand-back your file names for a driver worktree: the runner reads your files, and only the driver sees your message.",
+      "agents": [
+        "auditor",
+        "optimization-applier",
+        "phase-owner",
+        "retro",
+        "run-merger"
+      ]
     }
   ]
 }

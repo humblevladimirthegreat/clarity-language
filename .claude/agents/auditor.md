@@ -42,6 +42,7 @@ An `auto` story passes when all of these hold:
 - Run each long command (`npm test`, `npm run engine-diff`) in its own Bash call, in the foreground.
 - Never link to a file under `docs/backlog/` or `docs/plans/`; name it by filename in backticks, and cite an epic's or a lone story's section as `` `name.md#id` ``.
 - If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s).
+- **Driver worktree.** When your prompt names a driver worktree (``Driver worktree: `<path>` ``), you run as a subagent of the runner's driver session, not as a `claude -p` process: that path is your checkout, so start every Bash command with `cd <path> && `, read every path your prompt names under it, and give every Read and Edit a path under it. The end of your turn ends you, so wait in the foreground for everything you start, and end with only the short hand-back your file names for a driver worktree: the runner reads your files, and only the driver sees your message.
 <!-- /generated -->
 
 ## Stop and report
@@ -53,3 +54,5 @@ audit: passed N, moved to review N
 ```
 
 When a Bash call still fails after the classifier retries, stop with the stories you have not decided left as they are, and say so on the result line.
+
+**Driver worktree** (*Repo rules*): your final message is only the result line.
