@@ -3083,3 +3083,29 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /unit-worktree -- add C\d+ C\d+ C\d+/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-098 Size a test-rewriting leaf at a quarter of the split size
+
+- **Tier:** unattended
+- **Applied:** 2026-12-15, `6367c0620`, `tips-from_lean-tests-trim-language.md` #1
+- **Cause:** in `lean-tests-trim-language` test-trimming leaves sized at about 40k to 46k by `outline --cluster` peaked at 175k to 213k context, since a trimming leaf also reads the sources, probes values and runs coverage; three passed their context threshold and two needed a second worker, about 1M weighted tokens (medium confidence)
+- **Change:** `.claude/agents/phase-owner.md` (one sentence in *Hand off leaves*)
+- **Expected:** about 400k to 1M weighted tokens per run with test-trimming or test-rewriting leaves
+- **Watch:** phase owners that hand test-trimming or test-rewriting clusters to leaves: the `outline --cluster` size of each such leaf, its peak context, and whether any passed its context threshold or needed a continuation worker
+- **Harm:** more serial waves under the cap on test-running leaves, adding more critical-path minutes than the continuations saved; or leaves split so small that each re-reads shared sources
+- **Probe:** `report /context threshold/i`
+- **Status:** trial
+- **Runs:**
+
+### OPT-099 A shared coverage-diff script that controls build caches
+
+- **Tier:** unattended
+- **Applied:** 2026-12-15, `2f7ccd516`, `tips-from_lean-tests-trim-language.md` #2
+- **Cause:** in `lean-tests-trim-language` the owner rewrote its coverage guard (about 160k weighted), and a leaf saw lines as lost that `dist/` caches built by the before run had served (about 140k weighted and 4 critical-path minutes)
+- **Change:** promote `tmp/scratch/ltl/cov.ts` to `scripts/coverage-diff.ts` with an `npm run coverage-diff` entry, as `tips-from_lean-tests-trim-engine.md` sketch 1 says; its `run NAME FILE…` moves `dist/parse/llm-examples.json`, `dist/find/docs-grammar-entries.json` and any other `dist/` cache a covered module builds on first use aside for the run and back after; one sentence in `docs/meta/testing.md#lean-tests` names it
+- **Expected:** about 280k weighted tokens and 4 critical-path minutes per run that compares coverage before and after
+- **Watch:** stories that compare coverage before and after: whether the owner or a leaf writes its own coverage guard, and whether a compare reports lines lost only to a `dist/` cache
+- **Harm:** a compare that hides a real coverage loss, or a `dist/` cache left moved aside after a run
+- **Probe:** `bash /experimental-test-coverage/`
+- **Status:** deferred: a later story whose Definition of Done compares coverage before and after
+- **Runs:**
