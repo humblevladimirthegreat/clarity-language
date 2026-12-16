@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { finishLaunch, waitForRequest } from "./launch-driver.ts";
 import { mockGit } from "./lib/git-mock.ts";
-import { agentTree, findAgent } from "./lib/launch-cost.ts";
+import { agentTree, findAgent } from "./lib/agent-tree.ts";
 import { claim, heartbeatAge, launchesDir, type LaunchRequest } from "./lib/launch-requests.ts";
 import { priceTranscript, repoProjectDirs } from "./lib/token-report-story.ts";
 

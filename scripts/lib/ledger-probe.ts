@@ -24,7 +24,7 @@ import path from "node:path";
 import { tmpRel } from "../../src/tmp-paths.ts";
 import { clipTo } from "./build-output.ts";
 import { PHASE_OWNER } from "./full-runs-line.ts";
-import { hookFiresIn, type Analysis } from "./token-report-parse.ts";
+import { hookFiresIn, hookKeys, type Analysis } from "./token-report-parse.ts";
 import type { StoryRun } from "./token-report-story.ts";
 
 /** The clause kinds, in the order the grammar lists them. */
@@ -249,7 +249,7 @@ export function storyEvidence(run: StoryRun, analyses: Analysis[], mainRoot: str
       else if ((call.name === "Edit" || call.name === "Write" || call.name === "NotebookEdit") && file) evidence.edits.push({ path: repoPath(file, mainRoot), agentType });
     }
   }
-  const sessions = run.sessions.map((s) => s.id);
+  const sessions = hookKeys(run);
   if (sessions.length) {
     for (const f of hookFiresIn(hookLogs, sessions)) {
       evidence.hooks.push({ hook: f.hook, agentType: f.agentType || (f.agent ? null : (roleOf.get(f.session) ?? null)) });

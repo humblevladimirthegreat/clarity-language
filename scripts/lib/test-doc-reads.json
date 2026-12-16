@@ -549,7 +549,7 @@
     "tracked": true
   },
   "scripts/launch-driver.test.ts": {
-    "hash": "a85b004f6a57",
+    "hash": "9ccd699ef503",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2621,7 +2621,7 @@
     "tracked": true
   },
   "scripts/lib/token-report.test.ts": {
-    "hash": "18894590a3a3",
+    "hash": "ef30af844063",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",

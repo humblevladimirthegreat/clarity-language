@@ -7,6 +7,7 @@ import { readRequired } from "../../src/fs-required.ts";
 import { clipTo } from "./build-output.ts";
 import { jsonlEntries, readJsonl } from "./jsonl.ts";
 import { BACKLOG_ROOT, PLANS_ROOT } from "./plan-paths.ts";
+import type { StoryRun } from "./token-report-story.ts";
 
 /** The token counts of one API call, as a transcript's `message.usage` records them. */
 export type Usage = {
@@ -716,10 +717,19 @@ function gapsOf(order: string[], stamps: Map<string, number>, callList: CallReco
 
 // ── Hook fires ──
 
-/** The hook fires (hook-fires.jsonl: { t, hook, kind, session, agent, agentType }) of the sessions whose id starts with a prefix; [] when the file is missing. */
+/**
+ * The hook fires (hook-fires.jsonl: { t, hook, kind, session, agent, agentType }) of the sessions whose id starts with
+ * a prefix, and of the agents a prefix names whole (a driver session's subagents, whose `session` is the driver's);
+ * [] when the file is missing.
+ */
 export function hookFires(file: string, prefixes: string[]): HookFire[] {
   if (!fs.existsSync(file)) return [];
-  return readJsonl<HookFire>(file).filter((f) => typeof f.session === "string" && prefixes.some((p) => f.session.startsWith(p)));
+  return readJsonl<HookFire>(file).filter((f) => typeof f.session === "string" && prefixes.some((p) => f.session.startsWith(p) || f.agent === p));
+}
+
+/** The ids the run's hook fires are found by (`hookFiresIn`): each session's, and each agent a driver's subagent started. */
+export function hookKeys(run: StoryRun): string[] {
+  return run.sessions.flatMap((s) => [s.id, ...(s.agents ?? [])]);
 }
 
 /**

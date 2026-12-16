@@ -2,64 +2,10 @@
 // own transcript and the transcript of every subagent under it, priced as `token-report` prices them
 // (`billedTokens` at `INPUT_USD_PER_TOKEN`), as the launch-log fields a `claude -p` result gives (`parseResult` of
 // scripts/conduct.ts). A subagent reports no cost of its own, and a hook sees only its last request, so the
-// transcripts are the only record: `<project>/<driver session>/subagents/agent-<id>.jsonl`, each beside a
-// `.meta.json` whose `parentAgentId` names the agent that started it.
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-
-import { z } from "zod";
-
+// transcripts are the only record (`agentTree` of scripts/lib/agent-tree.ts finds them).
 import { agentsByType, type PricedSubagent } from "./session-agents.ts";
-import { firstTimestamp, isPriced, readTranscriptLines, type Transcript, type Usage } from "./token-report-parse.ts";
+import { isPriced, type Transcript, type Usage } from "./token-report-parse.ts";
 import { billedTokens, INPUT_USD_PER_TOKEN, modelFamily, priceTranscript } from "./token-report-story.ts";
-
-/** Where agent `agent`'s transcript is: the project folder and the session (the driver's) whose subagents hold it. */
-export type AgentHome = { dir: string; session: string };
-
-/** The session folder of the first of project folders `dirs` whose subagents hold agent `agent`'s transcript; null when none does. */
-export function findAgent(dirs: readonly string[], agent: string): AgentHome | null {
-  for (const dir of dirs) {
-    if (!existsSync(dir)) continue;
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
-      if (entry.isDirectory() && existsSync(join(dir, entry.name, "subagents", `agent-${agent}.jsonl`))) return { dir, session: entry.name };
-    }
-  }
-  return null;
-}
-
-/** A subagent transcript's `.meta.json`, the fields read here; Claude Code writes it, and other keys are dropped. */
-const metaSchema = z.object({ agentType: z.string().optional(), description: z.string().optional(), parentAgentId: z.string().optional(), spawnDepth: z.number().optional() });
-
-/**
- * Agent `agent`'s transcript and those of every agent under it, by the `parentAgentId` of each `.meta.json` in the
- * session's subagents folder, the agent first. A transcript with no meta file has no known parent and is left out,
- * unless it is the agent's own; a meta file that is not JSON throws, naming it.
- */
-export function agentTree(home: AgentHome, agent: string): Transcript[] {
-  const folder = join(home.dir, home.session, "subagents");
-  const metas = new Map<string, z.infer<typeof metaSchema>>();
-  for (const name of readdirSync(folder)) {
-    const m = /^agent-(.+)\.meta\.json$/.exec(name);
-    if (!m) continue;
-    const file = join(folder, name);
-    let raw: unknown;
-    try {
-      raw = JSON.parse(readFileSync(file, "utf8"));
-    } catch (e) {
-      throw new Error(`${file} is not JSON: ${(e as Error).message}`, { cause: e });
-    }
-    metas.set(m[1]!, metaSchema.parse(raw));
-  }
-  const ids = [agent];
-  for (let i = 0; i < ids.length; i++) for (const [id, meta] of metas) if (meta.parentAgentId === ids[i] && !ids.includes(id)) ids.push(id);
-  return ids
-    .filter((id) => existsSync(join(folder, `agent-${id}.jsonl`)))
-    .map((id) => {
-      const lines = readTranscriptLines(join(folder, `agent-${id}.jsonl`));
-      const meta = metas.get(id) ?? {};
-      return { session: home.session, sub: true, lines, start: firstTimestamp(lines), id, desc: meta.description ?? "", type: meta.agentType ?? "", parent: meta.parentAgentId ?? null, depth: meta.spawnDepth ?? 1 };
-    });
-}
 
 /** Each API call of a transcript, once by message id (its last line holds its usage): its usage and model. */
 function calls(t: Transcript): { usage: unknown; model: string }[] {

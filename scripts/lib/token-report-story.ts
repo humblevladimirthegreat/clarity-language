@@ -9,9 +9,10 @@ import { stateOf, storeFor } from "./backlog-store-for.ts";
 import { PHASE_OWNER, phaseLabel, readRunLines, sessionRole, type RunLine } from "./full-runs-line.ts";
 import { git, type GitRun } from "./git-run.ts";
 import { jsonlEntries, readJsonl } from "./jsonl.ts";
+import { agentTree, agentTreeIds, findAgent, type AgentHome } from "./agent-tree.ts";
 import { runStateDir, storyFile, storyStateFile, storyId } from "./plan-paths.ts";
 import { stepPoints } from "./step-readings.ts";
-import { analyse, isPriced, listTranscripts, weight, type Analysis, type Transcript, type Usage } from "./token-report-parse.ts";
+import { agentType, analyse, isPriced, listTranscripts, weight, type Analysis, type Transcript, type Usage } from "./token-report-parse.ts";
 import { history, windowDeltas, type Reading, type WindowDelta } from "./usage-window-deltas.ts";
 import { parseWorktrees } from "./worktree-gc.ts";
 import type { Checkout } from "./checkouts.ts";
@@ -34,6 +35,13 @@ export type StorySession = {
   effort: string | null;
   /** The model a phase owner ran on, from its run line's `owner_model`; null when the line keeps none (an older line, a session build's). */
   ownerModel: string | null;
+  /**
+   * Where the transcript is when the session ran as a subagent of a driver session (its `session` an agent id): the
+   * project folder and the driver session. Absent for a session of its own.
+   */
+  home?: AgentHome;
+  /** The agents a driver's subagent started, at any depth, by their transcripts' `.meta.json`; absent for a session of its own. */
+  agents?: string[];
 };
 
 /** A story's run, as `resolveStory` reads it from the main checkout and the project folders. */
@@ -167,9 +175,10 @@ export function resolveStory(mainRoot: Checkout, id: string, projects?: string, 
     const lines = fullRuns.filter((l) => l.session === sid);
     const line = lines.find((l) => l.end) ?? lines[0];
     const dir = dirs.find((d) => fs.existsSync(path.join(d, `${sid}.jsonl`)));
+    const home = dir ? null : driverHome(dirs, sid, lines);
     return {
       id: sid,
-      file: dir ? path.join(dir, `${sid}.jsonl`) : null,
+      file: dir ? path.join(dir, `${sid}.jsonl`) : home ? path.join(home.dir, home.session, "subagents", `agent-${sid}.jsonl`) : null,
       role: !line ? "unknown" : sessionRole(line),
       phase: line?.phase === undefined || line.phase === null ? null : String(line.phase),
       tag: line?.tag ?? null,
@@ -179,6 +188,7 @@ export function resolveStory(mainRoot: Checkout, id: string, projects?: string, 
       exit: typeof line?.exit === "number" ? line.exit : null,
       effort: line?.effort ?? null,
       ownerModel: line?.owner_model ?? null,
+      ...(home ? { home, agents: agentTreeIds(home, sid).slice(1) } : {}),
     };
   });
   for (const r of runners) sessions.push({ id: r.id, file: r.file, role: RUNNER, phase: null, tag: null, start: null, end: null, costUsd: null, exit: null, effort: null, ownerModel: null });
@@ -197,6 +207,19 @@ export function resolveStory(mainRoot: Checkout, id: string, projects?: string, 
   }
   const reports = [...byName.values()].sort();
   return { id, state, storyFile: file, epic: typeof epic === "string" ? epic : null, fullRuns, sessions, missing: sessions.filter((s) => !s.file).map((s) => s.id), reports };
+}
+
+/**
+ * Where agent `sid`'s transcript is when it ran as a subagent of a driver session: under the `driver_session` its run
+ * `lines` name, in the first of `dirs` that holds it, else in any session folder of `dirs` (`findAgent`, for an id that
+ * no line names); null when it is in none.
+ */
+function driverHome(dirs: string[], sid: string, lines: RunLine[]): AgentHome | null {
+  for (const session of new Set(lines.flatMap((l) => (l.driver_session ? [l.driver_session] : [])))) {
+    const dir = dirs.find((d) => fs.existsSync(path.join(d, session, "subagents", `agent-${sid}.jsonl`)));
+    if (dir) return { dir, session };
+  }
+  return findAgent(dirs, sid);
 }
 
 /** The role of a runner session ([runs.md](../../docs/meta/procedures/runs.md)): the session that launched a story's phase owners. */
@@ -246,16 +269,32 @@ function bashCommands(o: TranscriptRecord): string[] {
   );
 }
 
-/** The transcripts of the run's sessions (each main transcript followed by its subagents), read with `listTranscripts`. */
+/**
+ * The transcripts of the run's sessions, each main transcript followed by its subagents, read with `listTranscripts`.
+ * A driver's subagent (`home`) is read with `agentTree` and shaped as a session of its own: its transcript the main one
+ * (`sub` false, under its own id), the agents under it its subagents, those it started directly with no parent.
+ */
 export function storyTranscripts(run: StoryRun): Transcript[] {
   return run.sessions.flatMap((s) => {
     if (!s.file) return [];
+    if (s.home) return driverTranscripts(s.id, s.home);
     const dir = path.dirname(s.file);
     const skip = fs
       .readdirSync(dir)
       .filter((f) => f.endsWith(".jsonl") && f !== `${s.id}.jsonl`)
       .map((f) => f.slice(0, -6));
     return listTranscripts(dir, { since: null, until: null, skip });
+  });
+}
+
+/** Agent `agent`'s transcripts under driver session `home` (`agentTree`), shaped as session `agent`'s, as `storyTranscripts` says. */
+function driverTranscripts(agent: string, home: AgentHome): Transcript[] {
+  const depth = new Map([[agent, 0]]);
+  return agentTree(home, agent).map((t, i) => {
+    if (i === 0) return { ...t, session: agent, sub: false, id: "", desc: "", type: "", parent: null, depth: 0 };
+    // `agentTree` lists each agent after the one that started it.
+    depth.set(t.id, (depth.get(t.parent ?? "") ?? 0) + 1);
+    return { ...t, session: agent, type: agentType(t.type), parent: t.parent === agent ? null : t.parent, depth: depth.get(t.id)! };
   });
 }
 

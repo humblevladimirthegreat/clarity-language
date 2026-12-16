@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "34f40b6d983c0be5",
+  "sceneHash": "34ebba1996d7b2b8",
   "scenes": {
     "units": {
       "tree": {
@@ -743,6 +743,88 @@
           "ok": true,
           "out": "",
           "tree": "0f08f7043343a861"
+        }
+      ]
+    },
+    "driver": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "8f76024619b522b5"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>",
+          "tree": "8f76024619b522b5"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--all",
+            "--abbrev=10",
+            "--format=%h%x00%aI%x00%s",
+            "--since=2025-12-31T10:00:00.000Z"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "8f76024619b522b5"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "8f76024619b522b5"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>",
+          "tree": "8f76024619b522b5"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--all",
+            "--abbrev=10",
+            "--format=%h%x00%aI%x00%s",
+            "--since=2025-12-31T10:00:00.000Z"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "8f76024619b522b5"
         }
       ]
     },

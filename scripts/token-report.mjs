@@ -72,7 +72,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { git as realGit, gitInput as realGitInput, gitRaw as realGitRaw } from "./lib/git-run.ts";
-import { agentType, analyse, hookFiresIn, lastTimestamp, listTranscripts } from "./lib/token-report-parse.ts";
+import { agentType, analyse, hookFiresIn, hookKeys, lastTimestamp, listTranscripts } from "./lib/token-report-parse.ts";
 import { sharedReadLines } from "./lib/token-report-closure.ts";
 import { cacheGapLines, callLines, carryLines, flagLines, gapLines, hookLines, largestLines, shapeLines, showLines, skillLines, spendLines, subagentLines, sum, totalCost } from "./lib/token-report-sections.ts";
 import { CliRefusal, defineCli } from "../src/define-cli.mjs";
@@ -417,7 +417,7 @@ export async function tokenReport(argv, io = {}) {
 
   const mains = all.filter((x) => !x.sub);
   const subs = all.filter((x) => x.sub);
-  const storySessions = run ? run.sessions.map((s) => s.id) : [];
+  const storySessions = run ? hookKeys(run) : [];
 
   out(
     opts.story
