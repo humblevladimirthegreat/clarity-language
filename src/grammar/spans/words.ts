@@ -130,6 +130,38 @@ export const grammar = {
         ["zahelan d@[onuren alazun] vayebel.", "zahelan d^@[onuren alazun] vayebel."],
       ],
     },
+
+    // ---- a topic word inside an aside (`enforceAsideTopics`, enforce.ts) ----
+    // The outer parse reads a span as one word, so the rule reads each aside's words after the sentence is resolved, at
+    // any depth of asides; a cite's words are the quoted speaker's, and are not read for it. A topic word is an `/x/`
+    // word that sets a topic (an introduce or a return, topic.md#topic): a sentence linker, a clause join and the topic
+    // pronoun stay allowed inside, and so do *next* and *by the way*, which set none.
+    {
+      id: "asideTopic",
+      shape: "predicate",
+      rejection: "asideTopic",
+      predicate: "enforceAsideTopics",
+      status: "allowed",
+      message: "an aside starts with your topic and takes no topic word of its own: set a topic at the start of your own sentence",
+      cite: [{ anchor: "quote-contents.md#topic-quotes", quote: "It starts with your topic, and a topic word is not allowed inside it." }],
+      accept: [
+        "xodozel zazozon vowurol th(zalen gamezem).",
+        "zazozon vowurol th(xugorom zalazun vezuvel).",
+        "zazozon vowurol th(xromowal zalazun vezuvel).",
+        "zazozon vowurol th(zalazun vezuvel xal zahelan vowurol).",
+        "zalazun d[xodozel zalen gamezem] vezuyol.",
+      ],
+      reject: [
+        "zazozon vowurol th(xodozel zalen gamezem).",
+        "zazozon vowurol th(xodozel).",
+        "zazozon vowurol th(x[odoze] zalen gamezem).",
+        "zazozon vowurol th(glegol x[odoze] zalen gamezem).",
+        "zazozon vowurol th(zalazun vezuvel. xodozel zalen gamezem).",
+        "zodozel g(xodozel zalen gamezem) vowurol.",
+        "zazozon dodozel vayebel th(xodozer zalen gamezem).",
+        "zazozon vowurol th(zemem th(xodozel zalen gamezem) gelazem).",
+      ],
+    },
   ],
   prose: {
     judged: ["spans-as-words.md", "quote-contents.md"],

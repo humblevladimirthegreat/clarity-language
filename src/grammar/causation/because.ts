@@ -38,16 +38,17 @@ export const grammar = {
       differ: [["zerulal gewum blugalal.", "zerulal gohem blugalal."]],
     },
     {
-      // A hinge with no `/b/` right before a hinge (or a grounds channel) that hosts a stand-in, except the gloss
-      // pairs only-if + because.* and although + if (enforceHostedStandIn, enforce-structure.ts). No field says
-      // *hosts a stand-in*, and `except` lists roots, not glosses, so the rule stays the named predicate. The same
-      // stacks with a plain `bl-` noun parse (`thahum thebem blerulal`): see the run-state file's Differences.
+      // A hinge with no `/b/` right before another hinge, whatever the second one hosts (a noun, a stand-in, nothing),
+      // on `/th/`, `/h/` or `/ɡ/`, except the gloss pairs only-if + because.* and although + if (enforceHingeStack,
+      // enforce-structure.ts). `except` lists roots, not glosses, so the rule stays the named predicate. A hinge before
+      // a grounds channel that hosts a stand-in raises the same id from enforceHostedStandIn. An as-of word is no hinge
+      // here, before or after one: its own rows count it (as-of.md#as-of).
       id: "hingeStack",
       shape: "predicate",
       rejection: "hingeStack",
-      predicate: "enforceHostedStandIn",
+      predicate: "enforceHingeStack",
       status: "open",
-      note: "Two hinges in a row before a stand-in, other than `thebem thahum` (*only because*) and `thezem thohem` (*even if*): no page says what such a stack means yet.",
+      note: "Two hinges in a row, other than `thebem thahum` (*only because*) and `thezem thohem` (*even if*), whatever follows the second: no page says what such a stack means yet.",
       advice: "Stack only `thebem thahum` (*only because*) or `thezem thohem` (*even if*).",
       message: "hinge stacks are `thebem thahum` (only because) and `thezem thohem` (even if)",
       cite: { anchor: "because-and-iff.md#choosing-a-hinge", quote: "Ageben uses two hinges in a row for it, `thebem` and then `thahum` with the condition:" },
@@ -57,6 +58,11 @@ export const grammar = {
         "zazozon vowurol thebem thahur blarl zalazun vezuvel.",
         "zazozon vowurol thezem thohem blarl zalazun vezuvel.",
         "zazozon vowurol thewom thahum blarl zalazun vezuvel.",
+        "zazozon vowurol thebem thahum blerulal.",
+        "zazozon vowurol thezem thohem blerulal.",
+        "zerulal gebem gahum blugalal.",
+        "zalazun henam bl_#22,7 vudurul. xazozon henar thahum blerulal vowurol.",
+        "zalazun thohem henam bl_#22,7 haram vudurul.",
       ],
       reject: [
         "zazozon vowurol thahum thebem blarl zalazun vezuvel.",
@@ -65,6 +71,11 @@ export const grammar = {
         "zazozon vowurol thohel thahum blarl zalazun vezuvel.",
         "zazozon vowurol herol thahum blarl zalazun vezuvel.",
         "zazozon vowurol thahum theyom blarl zalazun vezuvel.",
+        "zazozon vowurol thahum thebem blerulal.",
+        "zazozon vowurol thohem thebem blerulal.",
+        "zazozon vowurol herol thahum blerulal.",
+        "zazozon vowurol thahum thebem.",
+        "zerulal gahum gebem blugalal.",
       ],
     },
     // ---- closed hinges (because-and-iff.md#closed-hinges) ----
@@ -77,9 +88,15 @@ export const grammar = {
       cite: [
         { anchor: "because-and-iff.md#closed-hinges", quote: "`thohel` says B is enough and no other route leads there:" },
         { anchor: "because-and-iff.md#closed-hinges", quote: "A hinge with `-l` keeps its own reading and adds *and B is the only one*." },
+        { anchor: "because-and-iff.md#closed-hinges", quote: "`thohel` and `thebel` make the same claim as `thewum`, so you have three ways to say *if and only if*." },
+        { anchor: "because-and-iff.md#closed-hinges", quote: "Closing *if* gives *if and only if*, because `thohel` still says B is enough." },
       ],
       accept: ["zazozon vowurol thohel blarl zalazun vezuvel."],
       reject: [],
+      same: [
+        ["zazozon vowurol thohel blarl zalazun vezuvel.", "zazozon vowurol thewum blarl zalazun vezuvel."],
+        ["zazozon vudurul thohel blerulal.", "zazozon vudurul thewum blerulal."],
+      ],
       differ: [["zazozon vowurol thohel blarl zalazun vezuvel.", "zazozon vowurol thohem blarl zalazun vezuvel."]],
     },
     {
@@ -102,9 +119,14 @@ export const grammar = {
       cite: [
         { anchor: "because-and-iff.md#closed-hinges", quote: "`thebel` says B is the only requirement, which English puts as *all it takes*:" },
         { anchor: "because-and-iff.md#closed-hinges", quote: "A hinge with `-l` keeps its own reading and adds *and B is the only one*." },
+        { anchor: "because-and-iff.md#closed-hinges", quote: "`thohel` and `thebel` make the same claim as `thewum`, so you have three ways to say *if and only if*." },
       ],
       accept: ["zazozon vowurol thebel blarl zalazun vezuvel."],
       reject: [],
+      same: [
+        ["zazozon vowurol thebel blarl zalazun vezuvel.", "zazozon vowurol thewum blarl zalazun vezuvel."],
+        ["zazozon vowurol thebel blarl zalazun vezuvel.", "zazozon vowurol thohel blarl zalazun vezuvel."],
+      ],
       differ: [["zazozon vowurol thebel blarl zalazun vezuvel.", "zazozon vowurol thebem blarl zalazun vezuvel."]],
     },
     {
@@ -184,8 +206,16 @@ export const grammar = {
         { anchor: "fault.md#fault", quote: "In Ageben you say both with the *because* [hinge](dependents.md#hinges), the word that links a reason to the main sentence, and you change only its ending." },
         { anchor: "because-and-iff.md#closed-hinges", quote: "You met it under [fault](/fault#fault) as *because* where the reason broke a rule, and it keeps that reading, so *only because* stays `thebem thahum`." },
         { anchor: "review.md#beginner-pick-one", quote: "**`-l`** says the speaking broke a rule Alazun could have kept; **`-m`** is a plain cause, with no fault claimed." },
+        { anchor: "fault.md#fault", quote: "A name right after the hinge doesn't blame the person: `zazozon vudurul thahul blalazun.` reads Alazun as a named event or place, such as a storm called Alazun." },
+        { anchor: "fault.md#fault", quote: "That is also why `thahul` with a thing noun contradicts itself: `zazozon vudurul thahul blerulal.` claims that the rain broke a rule nobody could have kept, which is no fault at all." },
       ],
-      accept: ["zazozon vudurul thahul blarl zalazun vezuyol.", "zazozon vudurul thomam thahul blarl zalazun vezuyol."],
+      // A name or a thing noun after `thahul` parses: what the noun means is not the parser's to tell (a person, a storm).
+      accept: [
+        "zazozon vudurul thahul blarl zalazun vezuyol.",
+        "zazozon vudurul thomam thahul blarl zalazun vezuyol.",
+        "zazozon vudurul thahul blalazun.",
+        "zazozon vudurul thahul blerulal.",
+      ],
       reject: [],
       differ: [
         ["zazozon vudurul thahul blarl zalazun vezuyol.", "zazozon vudurul thahum blarl zalazun vezuyol."],
@@ -244,12 +274,6 @@ export const grammar = {
       { anchor: "because-and-iff.md#choosing-a-hinge", quote: "That rules out a walk while Alazun is awake, and it rules out Alazun asleep with no walk.", why: "a reading the solver gives (row 7); no word row states a reading" },
       { anchor: "because-and-iff.md#choosing-a-hinge", quote: "English *only because* says two things at once: the outcome needs the condition, and the condition is a fact.", why: "a reading the solver gives (row 6, and row 10 through the `hinge.only-if` over `hinge.because` pair in hinge.ts); no word row states a reading" },
       { anchor: "because-and-iff.md#choosing-a-hinge", quote: "Without `thahum`, `zazozon vowurol thebem blerulal.` is *Azozon walks only if it rains*, which leaves open whether it's raining.", why: "a reading the solver gives (row 6); no word row states a reading" },
-      { anchor: "because-and-iff.md#choosing-a-hinge", quote: "A name right after the hinge is a named event or place (a storm, a city), so `thahum blalazun` never means the person Alazun.", why: "the engine reads `zazozon vudurul thahum blalazun.` as `[th-because | bl-Alazun]`; no field states what a name after a hinge reads as" },
-      { anchor: "because-and-iff.md#closed-hinges", quote: "Closing *if* gives *if and only if*, because `thohel` still says B is enough.", why: "the solver reads `iff.enough` as `iff` (translate-helpers.ts); no word row states a reading" },
-      { anchor: "because-and-iff.md#closed-hinges", quote: "`thohel` and `thebel` make the same claim as `thewum`, so you have three ways to say *if and only if*.", why: "a `same` pair of `thohel blarl` or `thebel blarl` with `thewum blarl` reads differently in the reading check (glosses `iff.enough`, `iff.needed`, `iff`)" },
-      // fault.md
-      { anchor: "fault.md#fault", quote: "In Ageben you name what Alazun did: `thahul blarl zalazun vezuyol` *Alazun's speaking is to blame*, never `thahul blalazun`.", why: "the engine accepts `zazozon vudurul thahul blalazun.` (`[th-because.fault | bl-Alazun]`); no field rules out a person after the hinge" },
-      { anchor: "fault.md#fault", quote: "That is also why `thahul` with a thing noun contradicts itself: `zazozon vudurul thahul blerulal.` claims that the rain broke a rule nobody could have kept, which is no fault at all.", why: "a reading claim the solver's `because` marker (row 12) does not check; the engine accepts `zazozon vudurul thahul blerulal.`" },
     ],
   },
 } satisfies GrammarFile;

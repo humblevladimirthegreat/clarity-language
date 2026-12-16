@@ -1,0 +1,23 @@
+# Solver fixture: an aside, a side comment the sentence means the same without (row 65; spans.md#asides-th).
+# Format: each entry is a label line "@ <id>", then one Ageben sentence, then "= <English>". Lines starting with # are comments; blank lines separate entries.
+# Each is the row of the sentence with the aside dropped, the aside in the notes: ? zazozon vowurol. -> yes because as1; ? zalazun vezuvel. -> unknown.
+
+@ as1
+zazozon vowurol th(zalazun vezuvel).
+= Azozon walks (Alazun is asleep).
+
+@ as2
+zahelan vozuyel h(hugowul).
+= Ahelan sings (quietly).
+
+@ as3
+zodozel g(gerulol) vezuvel.
+= The dog (it is red) sleeps.
+
+@ as4
+zogozel w(zazozon vezuyol) gerulol vudurol.
+= A (so Azozon says) red cat leaves.
+
+@ as5
+zalazun vudurol th(yel zahelan vezuvel).
+= Alazun leaves (is Ahelan asleep?).

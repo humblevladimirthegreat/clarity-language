@@ -25,16 +25,16 @@ Inbound links: npm run page-refs -- fault.md
 # Fault {#fault-sitting}
 
 ### Fault {#fault}
-<!-- Agent summary: the ending on the *because* hinge says how much you claim about the reason. `thahum` (`-m`): plain cause, no fault claimed, the ordinary case. `thahul` (`-l`): fault = the reason broke a rule and whoever acted could have done otherwise (both needed). `thahur` (`-r`): one share among others (*partly because*). Contrast set: `zazozon vudurul thahul blarl zalazun vezuyol.`, `zazozon vudurul thahum blarl zalazun vezuyol.`, `zazozon vudurul thahur blarl zalazun vezuyol.` The endings keep their traits (knowing#ending-traits), graded on this hinge: pinned `-l` the firmest claim (fault), open `-m` plain cause, displaced `-r` one share (an unnamed member among other reasons). Thing or circumstance → a `bl-` noun in place of `blarl` (`zazozon vudurul thahur blerulal.`), no person to blame; after `thahul` a thing noun is self-defeating (`zazozon vudurul thahul blerulal.` claims a broken rule nobody could have kept) → `-m` or `-r`. Cause is something a person did → the act goes in the `bl-` word (`blarl` + clause), not the person: never `thahul blalazun`; fault belongs to the act (*did a wrong thing* ≠ *is bad*). Could not have done otherwise (slipped, never told the rule) → `-m` or `-r`. Hindsight makes an outcome look avoidable → ask whether it was before `-l`, for your own acts too. Unsure whether there was fault → `thahum` (#when-unsure). Fault is a claim → hedge with MAY right before the hinge, covering the whole claim (clause#which-covers-which) (`zazozon vudurul thomam thahul blarl zalazun vezuyol.`). -->
+<!-- Agent summary: the ending on the *because* hinge says how much you claim about the reason. `thahum` (`-m`): plain cause, no fault claimed, the ordinary case. `thahul` (`-l`): fault = the reason broke a rule and whoever acted could have done otherwise (both needed). `thahur` (`-r`): one share among others (*partly because*). Contrast set: `zazozon vudurul thahul blarl zalazun vezuyol.`, `zazozon vudurul thahum blarl zalazun vezuyol.`, `zazozon vudurul thahur blarl zalazun vezuyol.` The endings keep their traits (knowing#ending-traits), graded on this hinge: pinned `-l` the firmest claim (fault), open `-m` plain cause, displaced `-r` one share (an unnamed member among other reasons). Thing or circumstance → a `bl-` noun in place of `blarl` (`zazozon vudurul thahur blerulal.`), no person to blame; after `thahul` a thing noun is self-defeating (`zazozon vudurul thahul blerulal.` claims a broken rule nobody could have kept) → `-m` or `-r`. Cause is something a person did → the act goes in the `bl-` word (`blarl` + clause), not the person; a name right after the hinge reads as a named event or place, not the person (`zazozon vudurul thahul blalazun.` = a storm called Alazun, say); fault belongs to the act (*did a wrong thing* ≠ *is bad*). Could not have done otherwise (slipped, never told the rule) → `-m` or `-r`. Hindsight makes an outcome look avoidable → ask whether it was before `-l`, for your own acts too. Unsure whether there was fault → `thahum` (#when-unsure). Fault is a claim → hedge with MAY right before the hinge, covering the whole claim (clause#which-covers-which) (`zazozon vudurul thomam thahul blarl zalazun vezuyol.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #fault | rows 7bbe530c2f39 | prose b9868d6d354e | confirmed by agent 2026-12-14, prose changed
+stamp: #fault | rows afd88e43386e | prose fc87eeadbe74 | confirmed by agent 2026-12-16, prose changed
 rows: 2 (src/grammar/causation/because.ts)
 form thahul = because.fault | set overlay.clauseHinge
 form thahur = because.share | set overlay.clauseHinge
 row overlay.ahul.th | word | allowed
   slot: th root ahul {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
-  also cites: fault.md#fault, because-and-iff.md#closed-hinges, review.md#beginner-pick-one
+  also cites: fault.md#fault, because-and-iff.md#closed-hinges, review.md#beginner-pick-one, fault.md#fault, fault.md#fault
   accept: zazozon vudurul thahul blarl zalazun vezuyol.
 row overlay.ahur.th | word | allowed
   slot: th root ahur {overlay.clauseHinge}
@@ -82,7 +82,9 @@ The `bl-` word after the hinge doesn't have to be `blarl` with a clause. A thing
 >
 > "The rain is part of why Azozon left."
 
-When the cause is something a person did, put the act in the `bl-` word. English says *it's Alazun's fault* and names Alazun. In Ageben you name what Alazun did: `thahul blarl zalazun vezuyol` *Alazun's speaking is to blame*, never `thahul blalazun`. The fault then belongs to the act, so you can say *Alazun did a wrong thing* without saying *Alazun is bad*. The rain can be a noun there because there's no person in it to blame.
+When the cause is something a person did, put the act in the `bl-` word. English says *it's Alazun's fault* and names Alazun. In Ageben you name what Alazun did: `thahul blarl zalazun vezuyol` *Alazun's speaking is to blame*. The fault then belongs to the act, so you can say *Alazun did a wrong thing* without saying *Alazun is bad*.
+
+A name right after the hinge doesn't blame the person: `zazozon vudurul thahul blalazun.` reads Alazun as a named event or place, such as a storm called Alazun. The rain can be a noun there because there's no person in it to blame.
 
 That is also why `thahul` with a thing noun contradicts itself: `zazozon vudurul thahul blerulal.` claims that the rain broke a rule nobody could have kept, which is no fault at all. A thing or a circumstance takes `-m` or `-r`.
 

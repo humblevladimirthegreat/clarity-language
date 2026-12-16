@@ -19,7 +19,7 @@ import { parseWordStream } from "./word.js";
 /** One piece of a split utterance: a word's text, an island edge `{` / `}`, a tone mark, or an end mark. */
 export type TokenizeSegment =
   | { kind: "word"; text: string }
-  | { kind: "islandEdge"; open: boolean }
+  | { kind: "islandEdge"; open: boolean; /** A role letter written against the brace, with no space (`z{`, `}z`). */ letter?: string }
   | { kind: "tone"; mark: string; attached: boolean }
   | { kind: "punct"; punct: PunctKind };
 
@@ -41,6 +41,9 @@ function peelTrailingPunct(raw: string): { word: string; punct?: PunctKind } {
   return { word: raw };
 }
 
+/** A role letter alone, as one written against an island's brace is. */
+const ROLE_LETTER = /^(?:th|gl|[zdbvghwxy])$/;
+
 /** Split utterance text into Peggy words and peeled surface atoms. */
 export function segmentUtterance(text: string): TokenizeSegment[] {
   const trimmed = lowerNative(text.trim());
@@ -48,13 +51,20 @@ export function segmentUtterance(text: string): TokenizeSegment[] {
 
   const segments: TokenizeSegment[] = [];
   let i = 0;
+  let end = -1;
   while (i < trimmed.length) {
     while (i < trimmed.length && /\s/.test(trimmed[i]!)) i += 1;
     if (i >= trimmed.length) break;
 
+    // Where the last segment ended is where this one starts: the two are written with no space between.
+    const last = segments.at(-1);
+    const glued = last !== undefined && i === end;
     if (trimmed[i] === "{" || trimmed[i] === "}") {
-      segments.push({ kind: "islandEdge", open: trimmed[i] === "{" });
+      const open = trimmed[i] === "{";
+      const letter = open && glued && last.kind === "word" && ROLE_LETTER.test(last.text) ? last.text : undefined;
+      segments.push({ kind: "islandEdge", open, ...(letter ? { letter } : {}) });
       i += 1;
+      end = i;
       continue;
     }
 
@@ -64,6 +74,7 @@ export function segmentUtterance(text: string): TokenizeSegment[] {
       const next = trimmed[i + tone];
       segments.push({ kind: "tone", mark: trimmed.slice(i, i + tone), attached: next !== undefined && !/\s/.test(next) });
       i += tone;
+      end = i;
       continue;
     }
 
@@ -71,6 +82,7 @@ export function segmentUtterance(text: string): TokenizeSegment[] {
     if (spanEnd !== undefined) {
       segments.push({ kind: "word", text: trimmed.slice(i, spanEnd) });
       i = spanEnd;
+      end = i;
       continue;
     }
 
@@ -79,9 +91,11 @@ export function segmentUtterance(text: string): TokenizeSegment[] {
       j += 1;
     }
     const { word, punct } = peelTrailingPunct(trimmed.slice(i, j));
+    if (glued && last.kind === "islandEdge" && !last.open && ROLE_LETTER.test(word)) last.letter = word;
     if (word) segments.push({ kind: "word", text: word });
     if (punct) segments.push({ kind: "punct", punct });
     i = j;
+    end = i;
   }
 
   return segments;

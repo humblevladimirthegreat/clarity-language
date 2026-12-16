@@ -18,6 +18,7 @@ import { REJECTIONS } from "../grammar/registry.js";
 import { isSequenceLinker, topicEffect } from "./linkers.js";
 import { isVerbListAt, markContext } from "./mark-context.js";
 import { SentenceParseError } from "./sentence-shapes.js";
+import { spanInside } from "./span-scan.js";
 import { segmentUtterance } from "./tokenize.js";
 import {
   B,
@@ -66,7 +67,8 @@ import {
 } from "./tokens.js";
 import { visitResult, visitUnit } from "./ast-walk.js";
 import { actWord } from "./series.js";
-import type { LexWord, ParseResult, Unit } from "./types.js";
+import type { AnaphorBind, LexWord, ParseResult, Unit } from "./types.js";
+import type { AsideContext } from "./resolve.js";
 import { enforceAt, enforceMainClause, enforceSidesRow, type Sides } from "./enforce-rows.js";
 import { failureRow } from "./enforce-failure.js";
 import { enforceWord, enforceUnpicked, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
@@ -151,6 +153,52 @@ function tokenSides(tokens: IToken[], i: number): Sides {
     return out;
   };
   return { before: words(i - 1, -1), after: words(i + 1, 1) };
+}
+
+/**
+ * An island's braces take no role letter (scope-islands.md#scope-islands): a letter written against one (`z{ … }`,
+ * `{ … }z`) is no word of its own. Runs on the text, before its words are read.
+ */
+export function enforceIslandEdges(text: string): void {
+  for (const segment of segmentUtterance(text)) {
+    if (segment.kind === "islandEdge" && segment.letter) {
+      throw new ConstructionError("islandEdgeLetter", segment.open ? `${segment.letter}{` : `}${segment.letter}`);
+    }
+  }
+}
+
+/**
+ * Whether a body's opening `/x/` word sets a topic: an introduce, or a return to anything but a sentence linker, which
+ * is only that linker again (topic.md#topic; `considerLinker`, resolve.ts). *Next* and *by the way* clear the topic and
+ * set none.
+ */
+function setsTopic(linker: LexWord, binds: readonly AnaphorBind[], linkerReturns: ReadonlySet<LexWord>): boolean {
+  const effect = topicEffect(linker);
+  if (effect !== "return") return effect === "introduce";
+  const antecedent = binds.find((bind) => bind.pronoun === linker)?.antecedent;
+  if (!antecedent || antecedent.pos !== "x") return true;
+  return !linkerReturns.has(antecedent) && setsTopic(antecedent, binds, linkerReturns);
+}
+
+/**
+ * An aside starts with the speaker's topic and takes no topic word of its own (quote-contents.md#topic-quotes). The
+ * outer parse reads a span as one word, so this reads each aside's words as the reader does, with what passes into the
+ * aside (`ResolveInfo.asides`), through `parseInside`: `undefined` for words that do not parse, which stay the
+ * reader's to report. A sentence linker, *next* or *by the way* inside an aside sets no topic and stays allowed.
+ */
+export function enforceAsideTopics(result: ParseResult, parseInside: (text: string, aside: AsideContext) => ParseResult | undefined): void {
+  for (const [word, passing] of result.resolve?.asides ?? []) {
+    if (word.family.kind !== "writingSpan") continue;
+    const text = spanInside(word.family.payload).text;
+    const inside = text ? parseInside(text, passing) : undefined;
+    if (!inside) continue;
+    const binds = inside.resolve?.anaphors ?? [];
+    for (const { bodies } of inside.utterances) {
+      for (const { linker } of bodies) {
+        if (linker && setsTopic(linker, binds, passing.linkerReturns)) throw new ConstructionError("asideTopic", linker.raw);
+      }
+    }
+  }
 }
 
 /** Clause- and discourse-level checks on a parsed and resolved result. */

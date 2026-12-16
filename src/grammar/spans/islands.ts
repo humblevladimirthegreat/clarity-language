@@ -7,9 +7,11 @@
 // `islandClauseWhole` runs on every clause. Otherwise `enforceIsland`
 // (enforce-structure.ts) checks each island's own top-level units in this order, and the order shows in output:
 // `emptyIsland`, then `islandBinder` (`islandHasBinder`, which stays code), then `islandSlotRole` and `islandOneSlot`.
-// So `zazozon { al } vayebel.` and `zazozon { dodozel vayebel }.` raise `islandBinder`, not a count's id. The brace
+// So `zazozon { al } vayebel.` and `zazozon { dodozel vayebel }.` raise `islandBinder`, not a count's id. The count of
+// islands in a clause (`islandPerClause`) runs as the walk leaves the clause, after each island's own checks. The brace
 // pairing (`islandUnclosed`, `islandStrayClose`) is a token walk in `diagnoseParseError` (enforce.ts), run only after
-// the sentence parser fails, so it stays code.
+// the sentence parser fails, so it stays code; a letter on a brace (`islandEdgeLetter`) is found on the text, before
+// any word is read.
 import type { GrammarFile } from "../types.js";
 
 export const grammar = {
@@ -188,6 +190,8 @@ export const grammar = {
       cite: [
         { anchor: "scope-islands.md#scope-islands", quote: "After its binder, an island holds at most one phrase: a `/z/`, `/d/`, or `/b/` noun phrase, a `/v/` verb phrase, or a `/ɡ/` stack, with that phrase’s own adjectives, `/w/` detail, and join." },
         { anchor: "scope-islands.md#scope-islands", quote: "An `/h/` word is a binder, never the phrase." },
+        // An island nested as the outer one's only content leaves the outer one no phrase of its own.
+        { anchor: "scope-islands.md#scope-islands", quote: "A clause has at most one island, and islands do not nest." },
       ],
       accept: ["zazozon { hogugem dodozel } vayebel.", "zodozel gerulol { gamezem gul } gal vowurol."],
       reject: ["zazozon { hogugem } vayebel.", "zazozon { hogugem { hogugem dodozel } } vayebel."],
@@ -204,6 +208,21 @@ export const grammar = {
       ],
       accept: ["zazozon { hogugem balazun } vezuyol."],
       reject: ["zazozon { hogugem dodozel vayebel }."],
+    },
+    // One island in a clause, counted at any depth of the clause's own units (a clause inside counts its own), so a
+    // second island beside the first and one nested beside the outer island's phrase both raise it. It runs as the walk
+    // leaves the clause (`structureVisitor`'s `exit`), after each island's own checks, so an island nested as the outer
+    // one's only content keeps `islandSlotRole`.
+    {
+      id: "islandPerClause",
+      shape: "predicate",
+      rejection: "islandPerClause",
+      predicate: "clauseHasOneIsland",
+      status: "allowed",
+      message: "a clause has at most one scope island, and islands do not nest",
+      cite: [{ anchor: "scope-islands.md#scope-islands", quote: "A clause has at most one island, and islands do not nest." }],
+      accept: ["zazozon { hogugem dodozel } vayebel.", "zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }."],
+      reject: ["{ hogugem zazozon } { hogugem dodozel } vayebel.", "{ hogugem { hogugem zazozon } dodozel } vayebel."],
     },
 
     // ---- an island that holds a clause group (`islandClauseGroup`, enforce-rows.ts) ----
@@ -254,6 +273,20 @@ export const grammar = {
       reject: ["zazozon vowurol xol { zalazun { hogugem dodozel } vayebel xel zahelan vezuvel }."],
     },
 
+    // ---- a role letter written against a brace (`enforceIslandEdges`, enforce.ts: on the text, before any word exists) ----
+    // The letter alone is no word, so the word grammar would fail on it with no id.
+    {
+      id: "islandEdgeLetter",
+      shape: "predicate",
+      rejection: "islandEdgeLetter",
+      predicate: "enforceIslandEdges",
+      status: "allowed",
+      message: "a scope island's braces take no role letter: the words inside keep their own",
+      cite: [{ anchor: "scope-islands.md#scope-islands", quote: "- No role letter on the edges." }],
+      accept: ["zazozon { hogugem dodozel } vayebel."],
+      reject: ["z{ hogugem zazozon } vayebel.", "{ hogugem zazozon }z vayebel.", "zazozon th{ hogugem dodozel } vayebel."],
+    },
+
     // ---- braces pair within one sentence (the token walk in `diagnoseParseError`, enforce.ts) ----
     {
       id: "islandUnclosed",
@@ -291,8 +324,6 @@ export const grammar = {
       { anchor: "scope-islands.md#scope-islands", quote: "Because an island never runs past one phrase, a listener who misses the closing break is off by at most part of that phrase.", why: "how an island is heard; the rule is `islandOneSlot`'s" },
       { anchor: "scope-islands.md#intermediate-pick-one", quote: "Inside braces, **`hogugem`** reaches only that chunk; outside, it applies to the whole seeing. :::", why: "a practice answer's reading (`zazozon { hogugem denumul } vayebel.`, a `sentence.islandUnit.unit` witness); no form is ruled out" },
     ],
-    pending: [
-      { anchor: "scope-islands.md#scope-islands", quote: "- No role letter on the edges.", why: "a letter written on a brace (`zazozon z{ hogugem dodozel } vayebel.`) fails in the word grammar as the word `z`, with no rejection id, and no row states it" },
-    ],
+    pending: [],
   },
 } satisfies GrammarFile;

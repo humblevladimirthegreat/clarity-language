@@ -24,6 +24,15 @@ describe("match", () => {
     assert.equal(match(generic, claim("z-Azozon | v-departure")), undefined);
   });
 
+  it("spans.md#asides-th: an aside in the query asks nothing, on the claim, on a noun or on a describing word", () => {
+    const stated = (text: string): Claim => readText(text, tables)[0]!.claim;
+    const plain = stated("zodozel gerulol vowurol.");
+    for (const query of ["zodozel gerulol vowurol th(zalazun vezuvel).", "zodozel gerulol g(zodozer vezuvel) vowurol.", "zodozel w(zazozon vezuyol) gerulol vowurol.", "zodozel gerulol vowurol h(hugowul)."]) {
+      assert.ok(match(stated(query), plain), query);
+    }
+    assert.equal(match(stated("zodozel gerulol vowurol hugowul."), plain), undefined, "a plain word is part of the claim");
+  });
+
   it("a role the query leaves out matches anything; the verb matches by root", () => {
     assert.ok(match(claim("z-Azozon | v-pay"), claim("z-Azozon | b-Alazun | v-pay")));
     assert.equal(match(claim("z-Azozon | v-walk"), claim("z-Azozon | v-pay")), undefined);

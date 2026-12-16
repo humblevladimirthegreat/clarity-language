@@ -173,6 +173,7 @@ export const grammar = {
         "zazozon vowurol thewom thahum blarl zalazun vezuvel.",
         "zazozon vowurol thewom thohem blerulal.",
         "zalazun vezuyol thewom blazozon.",
+        "zuwovol vezohul thewom thahum blalazun.",
       ],
       reject: [],
       differ: [
@@ -225,7 +226,7 @@ export const grammar = {
       { anchor: "cause.md#mechanism", quote: "**Compare with:** *always* (`hual`) says the act holds at every time, with no trigger:", why: "a contrast with `hual`, which other pages own; no form is ruled out" },
       { anchor: "cause.md#mechanism", quote: "*Only when it rains* (`herulal hal`) says when the walking counts, not that rain produces it:", why: "a contrast with `herulal hal`, which other pages own; no form is ruled out" },
       { anchor: "cause.md#make", quote: "This reports the instruction only.", why: "a reading claim about the `dorl` stand-in, which stand-in-vowels.md owns; no form is ruled out" },
-      { anchor: "cause.md#intermediate-fix-it", quote: "For *make*, the causer comes right after **`thewom`** with no hinge; a because hinge takes an act or a thing, not a person.", why: "a practice answer; `overlay.ewom.th` quotes the rule in #make" },
+      { anchor: "cause.md#intermediate-fix-it", quote: "For *make*, the causer comes right after **`thewom`** with no hinge.", why: "a practice answer; `overlay.ewom.th` quotes the rule in #make, and the wrong form parses, an `accept` witness of that row" },
     ],
     pending: [
       { anchor: "causation.md#if", quote: "*If* doesn't say the condition is the only case where the outcome holds, so Azozon may walk on dry days too.", why: "a reading the solver gives (row 5: other routes stay open); no word row states a reading" },

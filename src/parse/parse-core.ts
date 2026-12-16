@@ -6,7 +6,7 @@
 
 import { withLexiconClosedRoots } from "../closed-roots.js";
 import { collectAmbiguity } from "./ambiguity.js";
-import { diagnoseParseError, enforceResult, enforceSpanClosers, enforceTokens } from "./enforce.js";
+import { ConstructionError, diagnoseParseError, enforceAsideTopics, enforceIslandEdges, enforceResult, enforceSpanClosers, enforceTokens } from "./enforce.js";
 import { enforceTones } from "./enforce-word.js";
 import type { ClassifyTables } from "./classify.js";
 import { resolve } from "./resolve.js";
@@ -17,7 +17,7 @@ import { tokenizeUtterance } from "./tokenize.js";
 import type { ParseOptions, ParseResult } from "./types.js";
 import { WordParseError } from "./word.js";
 import { wordShapeHit } from "./word-shape-rows.js";
-import { unlessRejected } from "./try-parse.js";
+import { isParseRejection, unlessRejected } from "./try-parse.js";
 
 /** End-to-end parse with caller-supplied lexicon tables (browser-safe). Closed roots read as `tables` spell them. */
 export function parseWithTables(
@@ -42,6 +42,7 @@ export function parseWithTables(
 
 function parseIn(text: string, tables: ClassifyTables, options: ParseOptions): ParseResult {
   enforceSpanClosers(text);
+  enforceIslandEdges(text);
   const toned = enforceTones(tokenizeUtterance(text, tables));
   const tokens = toned.tokens;
   enforceTokens(tokens, tables);
@@ -73,6 +74,16 @@ function parseIn(text: string, tables: ClassifyTables, options: ParseOptions): P
 
   let result = resolve({ utterances }, tables, toned.tones, options.speakers, options.aside, options.cite);
   enforceResult(result, tables, options.cite);
+  // An aside's words, read as the reader reads them: a rejection of theirs is the reader's to report, but a topic
+  // word in an aside, at any depth, fails the sentence (quote-contents.md#topic-quotes).
+  enforceAsideTopics(result, (inside, aside) => {
+    try {
+      return parseIn(inside, tables, { aside });
+    } catch (error) { // fallback: user input, which the reader reports as unread (`quoteParse`)
+      if (!isParseRejection(error) || (error instanceof ConstructionError && error.rejection === "asideTopic")) throw error;
+      return undefined;
+    }
+  });
   if (constructions) {
     addResolveConstructions(result.resolve, constructions);
     addReadingConstructions(result, constructions, options.cite);

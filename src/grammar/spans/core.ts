@@ -25,8 +25,11 @@ export const grammar = {
       cite: [
         { anchor: "spans.md#writing", quote: "To quote wording (what someone said, a title, a proverb as words), write the role letter, then square brackets around the quoted words." },
         { anchor: "spans.md#writing", quote: "That span is a **cite**, and the whole of it fills one role: *said “…”* is built like *said something*, with the quote where the object goes." },
+        // The reader parses a cite's words from nothing (`quoteReadings`, read-terms.ts), so the `-r` in the last accept
+        // witness has no antecedent (read.test.ts); no pair can show it, since a resume never compares as its antecedent.
+        { anchor: "quote-contents.md#topic-quotes", quote: "A `-r` inside a cite can't point back to a word outside it, because the quoted words were said before the surrounding sentence existed." },
       ],
-      accept: ["zazozon d[azozon] vezuyol.", "zazozon d<kimchi> vayebel.", "zazozon d[zalazun vezuvel] vezuyol."],
+      accept: ["zazozon d[azozon] vezuyol.", "zazozon d<kimchi> vayebel.", "zazozon d[zalazun vezuvel] vezuyol.", "xazozon zalazun d[zazozor vowurol] vezuyol."],
       reject: [],
       prefer: { realize: "quoteRoleWord" },
     },
@@ -54,7 +57,19 @@ export const grammar = {
       cite: [
         { anchor: "spans.md#writing", quote: "To quote wording (what someone said, a title, a proverb as words), write the role letter, then square brackets around the quoted words." },
         { anchor: "spans.md#asides-th", quote: "To add a side comment in parentheses, write a role letter, then **`(`** … **`)`**." },
+        { anchor: "spans.md#asides-th", quote: "That’s why you can drop the aside and the sentence means the same." },
       ],
+      solve: {
+        fn: "dropAsides",
+        takes: ["unit:writingSpan"],
+        table: {
+          row: 65,
+          title: "An aside: a side comment, which the sentence means the same without",
+          keys: "`unit:writingSpan` (detail `aside`: `th(…)`, `h(…)`, `ɡ(…)`, `gl(…)`, `w(…)`)",
+          anchors: "`spans.md#asides-th`",
+          program: "The rows of the sentence with the aside dropped, with the same lines (`zazozon vowurol th(zalazun vezuvel).`: `holds(owuro(z(azozo))) :- on(\"t:0.0\").`); the aside's own words derive nothing, and the aside goes to `Translation.notes`. `translate()` takes every aside out of the log's readings before the first row and puts them back after the last, and `match()` asks nothing for an aside in a query. An aside that is the clause's predicate (`zodozel g(gerulol).`), an aside whose words do not parse, and every cite stay left",
+        },
+      },
       accept: ["zazozon vezuvel th(odoze).", "zazozon w(zazozon vezuyol) gerulol dodozel vayebel.", "zodozel g(gerulol) vowurol."],
       reject: [],
     },
@@ -124,9 +139,16 @@ export const grammar = {
       summary: "foreign / opaque payload",
       reads: { class: "label", classKey: "wordFamily:foreign", classNote: "A loan or opaque payload: a `literal` term" },
       status: "allowed",
-      cite: { anchor: "spans.md#loans", quote: "That span is **opaque**: the inside is taken exactly as spelled and isn’t read as Ageben words." },
-      accept: ["zazozon d<kimchi> vayebel.", "zazozon d@<Sam> vayebel."],
+      cite: [
+        { anchor: "spans.md#loans", quote: "That span is **opaque**: the inside is taken exactly as spelled and isn’t read as Ageben words." },
+        // `lowerNative` (span-scan.ts) lowers every capital outside `<…>` before a word is read, as phonology.md teaches.
+        { anchor: "spans.md#loans", quote: "A capital there is read as the same letter in lowercase, as it is everywhere: <code>D&lt;kimchi&gt;</code> is <code>d&lt;kimchi&gt;</code>." },
+      ],
+      accept: ["zazozon d<kimchi> vayebel.", "zazozon d@<Sam> vayebel.", "zazozon D<kimchi> vayebel."],
       reject: [],
+      same: [["zazozon D<kimchi> vayebel.", "zazozon d<kimchi> vayebel."]],
+      // the capitals inside the brackets are the spelling
+      differ: [["zazozon d<Kimchi> vayebel.", "zazozon d<kimchi> vayebel."]],
     },
 
     // ---- which letter a span goes under (`enforceSpanSlot`, enforce-word.ts) ----
@@ -239,7 +261,9 @@ export const grammar = {
     },
 
     // ---- a span under `/y/` (`enforceWord`, enforce-word.ts: a `/y/` span whose bracket is `(`) ----
-    // A described cite, `glegol y[odoze].`, fails `turnWordBare`, the rule that a span under `/y/` takes no describing word.
+    // No slot names the word before a span, so a mention marker before a `/y/` span is raised by `enforceTurnWordMods`
+    // (enforce-structure.ts), on a call or a reaction, before `turnWordBare`: that rule's message, about describing words,
+    // would mislead. A described cite with no marker (`welazem y[odoze].`) stays `turnWordBare`'s.
     {
       id: "ySpanType",
       shape: "word",
@@ -253,9 +277,10 @@ export const grammar = {
       cite: [
         { anchor: "spans.md#y-spans", quote: "Only an opaque <code>&lt;…&gt;</code> or a cite `[…]` goes there, and it takes the slot of a call or a reaction in the [opening of a turn](speech-moves.md#turn-edge), before the act word (the word that names a statement, question, or command)." },
         { anchor: "spans.md#asides-th", quote: "An aside comments. It doesn’t call anyone or react, so it never goes under `/y/`, and it fills no role of the verb, so it never goes under `/z/`, `/d/`, `/b/`, or `/v/`." },
+        { anchor: "spans-as-words.md#mention", quote: "A mention marker does not go under `/y/`, because a call or a reaction is not about a spelling." },
       ],
       accept: ["y<Wow>.", "y[odoze].", "y@[azozon alazun]."],
-      reject: ["y(odoze).", "y(zalazun vezuvel).", { text: "glegol y[odoze].", rejection: "turnWordBare" }],
+      reject: ["y(odoze).", "y(zalazun vezuvel).", "glegol y[odoze].", "glegon y[odoze].", "glegol y<abc>.", "glegol y@<Sam>.", "glegon y@[azozon alazun].", "welazem glegol y[odoze]."],
     },
 
     // ---- the close-all `|` (`enforceSpanClosers`, enforce.ts: on the text, before any word exists) ----
@@ -324,11 +349,10 @@ export const grammar = {
       { anchor: "span-nesting.md#advanced-what-changes", quote: "Both quotes trail off; with **`|`**, the closer also shuts every span still open. :::", why: "a practice answer; the rule is `closedSpanBracket`" },
     ],
     pending: [
-      { anchor: "spans.md#exact-approximate-proper", quote: "With no mark, you claim the **exact** words as they were said.", why: "a reading of the bare span: the solver leaves every turn with a span (`noRow unit:writingSpan`), so no row reads it" },
-      { anchor: "spans.md#exact-approximate-proper", quote: "You claim its whole meaning, and its words only roughly.", why: "a reading of `~`: the solver leaves every turn with a span (`noRow unit:writingSpan`), so no row reads it" },
+      { anchor: "spans.md#exact-approximate-proper", quote: "With no mark, you claim the **exact** words as they were said.", why: "a reading of the bare cite: the solver leaves every turn with a cite (`noRow unit:writingSpan`), so no row reads it" },
+      { anchor: "spans.md#exact-approximate-proper", quote: "You claim its whole meaning, and its words only roughly.", why: "a reading of `~`: the solver leaves every turn with a cite (`noRow unit:writingSpan`), so no row reads it" },
       { anchor: "spans.md#loans", quote: "Write no letter after the closing `>`.", why: "`zazozon d<kimchi>l vayebel.` fails in the word grammar with no rejection id, so no row can name it" },
-      { anchor: "spans.md#loans", quote: "Ageben letters outside the brackets are always [lowercase](phonology.md).", why: "the engine accepts `zazozon D<kimchi> vayebel.` (run-state R1, Differences)" },
-      { anchor: "spans.md#asides-th", quote: "Put it in a `w(…)` aside before `gerulol`, and only the color is what Azozon says:", why: "a reading of a `w(…)` aside: the solver leaves the turn (`noRow unit:writingSpan`), so no row reads it" },
+      { anchor: "spans.md#asides-th", quote: "Put it in a `w(…)` aside before `gerulol`, and only the color is what Azozon says:", why: "what a `w(…)` aside comments on: the solver drops every aside (translation row 65), so no row reads which word one is about" },
       { anchor: "spans.md#writing", quote: "A word in your sentence applies to the quote as a whole, never to the words inside it, and nothing inside the brackets applies to your sentence.", why: "the quote box's traits (word-reach.md#boxes): the scope stage's quote cells (`QUOTE_ACTS`, `QUOTE_TOPICS`, boundaries.ts) run it; no row field states what a box lets in" },
       { anchor: "spans.md#loans", quote: "Like a cite, it is a closed box: a word in your sentence applies to the span as a whole, never to the spelling inside it.", why: "the inside of an opaque span is no Ageben (`word.family.foreign`), so nothing can reach it; no row field states what a box lets in" },
       { anchor: "spans.md#asides-th", quote: "Only a pronoun or other pointer reaches in: it may point back to the outer sentence or to the sentences before it.", why: "the aside box's traits (word-reach.md#boxes): the holder family's `aside` boundary cell (knowing/holder.ts) blocks the rest; no row field states what a box lets in" },

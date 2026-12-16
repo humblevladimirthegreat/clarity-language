@@ -160,9 +160,12 @@ function numberBlank(query: Detail, target: Detail, state: State, at: string): b
   return true;
 }
 
-/** Every query detail has a matching target detail. */
+/**
+ * Every query detail has a matching target detail. An aside asks nothing (spans.md#asides-th: "you can drop the aside
+ * and the sentence means the same"), so a query's aside needs no match.
+ */
 function detailsSubset(query: readonly Detail[], target: readonly Detail[], state: State, at: string): boolean {
-  return query.every((q, i) => target.some((t) => tryIn(state, () => detailMatch(q, t, state, `${at}/detail.${i}`))));
+  return query.every((q, i) => q.kind === "aside" || target.some((t) => tryIn(state, () => detailMatch(q, t, state, `${at}/detail.${i}`))));
 }
 
 /**

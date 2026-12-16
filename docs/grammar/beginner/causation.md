@@ -362,14 +362,14 @@ y-command | v-find | d-bucket | h-haste | [th-if | bl-rain]
 
 #### Fix it {#beginner-fix-it}
 
-**1.** *Ahelan sings only if there is sun.* <!-- lint: error -->`zahelan vozuyel gebem bezalol.`
+**1.** *Ahelan sings only if there is sun.* <!-- lint: error -->`zahelan vozuyel gebem blezalol.`
 
 ::: details Show answer
 `zahelan vozuyel thebem blezalol.`
 
 z-Ahelan | v-sing | [th-only-if | bl-sun]
 
-The outcome is the singing, an event, so the hinge is **`thebem`**; **`gebem`** would hang it on a noun.
+The outcome is the singing, an event, so the hinge is **`thebem`**. **`gebem`** hangs the condition on a noun, here Ahelan, so the wrong sentence makes the sun a condition on Ahelan and leaves the singing without one.
 :::
 
 **2.** *Alazun sees whether Azozon sings.* <!-- lint: error -->`zalazun vayebel thohem blarl zazozon vozuyel.`

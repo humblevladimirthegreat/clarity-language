@@ -31,12 +31,15 @@ export const grammar = {
       cite: [
         { anchor: "dependents.md#hinges", quote: "The pair goes last in the main sentence for the same reason [`darl` does](#dependent-clauses): the sentence `blarl` stands for comes right after it." },
         { anchor: "dependents.md#hinges", quote: "A hinge takes its place in the order from the sentence it links, and that sentence comes right after `blarl`, so the pair counts as last and any other word about the whole claim comes before it." },
+        { anchor: "because-and-iff.md#choosing-a-hinge", quote: "A name right after the hinge is a named event or place (a storm, a city), so `thahum blalazun` never means the person Alazun." },
       ],
       accept: [
         "zazozon vozuyel thahum blarl zalazun vowurol.",
         "zazozon vowurol thahum blarl zalazun veruvol.",
         "thevemem zazozon vozuyel thahum blarl zalazun vowurol.",
         "zalazun vehohel thahum blarl thevemem zazozon vowurol.",
+        // A name after the hinge parses; the page says what it is read as (a named event or place).
+        "zazozon vudurul thahum blalazun.",
       ],
       reject: [],
       differ: [

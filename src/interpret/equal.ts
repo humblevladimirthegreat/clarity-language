@@ -220,6 +220,13 @@ const isOpeningHook = (link: MeaningLink): boolean => link.kind === "discourse" 
 /** A range whose two ends are treated alike (`oel`, `uol`, `ual`); `uel` and `aol` keep their order (ranges.md#ranges). */
 const isEvenRange = (detail: MeaningDetail): boolean => detail.kind === "range" && ["oe", "uo", "ua"].includes(detail.values["series"] ?? "") && detail.hosted !== undefined;
 
+/**
+ * The closed *if* and *only if* hinges by gloss: "`thohel` and `thebel` make the same claim as `thewum`"
+ * (because-and-iff.md#closed-hinges), so each compares as `thewum`, the plain *iff* hinge on `-m`.
+ */
+const IFF_CLOSED: ReadonlySet<string> = new Set(["iff.enough", "iff.needed"]);
+const iffValues = (values: Record<string, string | undefined>): Obj => (IFF_CLOSED.has(values["gloss"] ?? "") ? { ...values, gloss: "iff", ending: "m" } : { ...values });
+
 class Canon {
   /** Each view object's top-level sentence, so a referent names the sentence it was met in. */
   private readonly sentenceOf = new Map<object, number>();
@@ -361,7 +368,7 @@ class Canon {
     const value: Json = {
       family: frame.family,
       key: frame.key,
-      values: { ...frame.values },
+      values: iffValues(frame.values),
       party: frame.party ? this.term(frame.party) : undefined,
       // A quote frame's content is talk with its own act word; other content is a nested clause.
       content: this.readings(frame.content, frame.family === "quote"),
@@ -403,7 +410,7 @@ class Canon {
     return {
       kind: detail.kind,
       key: detail.key,
-      values: { ...detail.values },
+      values: iffValues(detail.values),
       content: this.readings(detail.content, false),
       hosted: detail.hosted ? this.term(detail.hosted) : undefined,
       details: detail.details ? this.details(detail.details) : undefined,

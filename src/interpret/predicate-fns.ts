@@ -10,13 +10,14 @@ import { isBarStance, isHolderSeamW, isNonHostSeam, isZoneStance, markMentions }
 import { addFeelingHost, covaryingScales } from "../parse/construction-trace.js";
 import { stackKind } from "../parse/enforce-act.js";
 import { enforcePointer } from "../parse/enforce-binding.js";
-import { islandGroupHasNoDependent, islandGroupHasNoIsland, islandGroupIsWholeClause, islandHasBinder, PREDICATES, SIDE_PREDICATES } from "../parse/enforce-rows.js";
+import { clauseHasOneIsland, islandGroupHasNoDependent, islandGroupHasNoIsland, islandGroupIsWholeClause, islandHasBinder, PREDICATES, SIDE_PREDICATES } from "../parse/enforce-rows.js";
 import {
   enforceBars,
   enforceDependentContent,
   enforceDirectiveRemarks,
   enforceFenceTag,
   enforceForcePair,
+  enforceHingeStack,
   enforceHostedStandIn,
   enforceKindSingular,
   enforceOffsets,
@@ -32,7 +33,7 @@ import {
   wReplyHost,
 } from "../parse/enforce-structure.js";
 import { enforceLocks, enforceSameRoleEndings, enforceThousandsGroups, enforceTones, enforceUnpicked, enforceWord, isUnpickedJoinHost } from "../parse/enforce-word.js";
-import { diagnoseParseError, enforceCitationSentences, enforceOnePerRole, enforceResult, enforceSpanClosers, enforceTokens } from "../parse/enforce.js";
+import { diagnoseParseError, enforceAsideTopics, enforceCitationSentences, enforceIslandEdges, enforceOnePerRole, enforceResult, enforceSpanClosers, enforceTokens } from "../parse/enforce.js";
 import { hookJob } from "../parse/hook-jobs.js";
 import { classifySharedRole, fillAnswers, isQuestionForce, resolveVisitor } from "../parse/resolve.js";
 import { verblessKind } from "../parse/verbless.js";
@@ -90,6 +91,7 @@ export const PREDICATE_FNS: Readonly<Record<string, PredicateEntry>> = {
   enforceDirectiveRemarks: { fn: enforceDirectiveRemarks, stays: "field", why: "a slot that leaves out a holder's host (F2)" },
   enforceFenceTag: { fn: enforceFenceTag, stays: "field", why: "a partner slot for the quantifier fence set and the previous list part's join" },
   enforceForcePair: { fn: enforceForcePair, stays: "field", why: "a count and an order on the left edge" },
+  enforceHingeStack: { fn: enforceHingeStack, stays: "field", why: "a partner slot for the word right before, and an `except` that reads a gloss pair, not roots" },
   enforceHostedStandIn: { fn: enforceHostedStandIn, stays: "field", why: "a parser set of stand-in host kinds, and a slot that says *hosts a stand-in*" },
   enforceKindSingular: { fn: enforceKindSingular, stays: "field", why: "a field that relates a clause's subject, verb and predicate" },
   enforceLocks: { fn: enforceLocks, stays: "field", why: "a partner slot for a `bl-` host that takes a hooked join and a reach-seam word, and a hosted list closed by a `/b/` join" },
@@ -103,6 +105,8 @@ export const PREDICATE_FNS: Readonly<Record<string, PredicateEntry>> = {
   enforceSayHost: { fn: enforceSayHost, stays: "field", why: "a slot field for the say family's part and its reach" },
   enforceSaySpeaker: { fn: enforceSaySpeaker, stays: "field", why: "a slot for the say family's `v` part, and a scope for a statement with the speaker in its clause" },
   enforceShared: { fn: enforceShared, stays: "field", why: "a slot field for *not a scale number*" },
+  enforceAsideTopics: { fn: enforceAsideTopics, stays: "field", why: "a field for the words inside an aside, which the outer parse reads as one word" },
+  enforceIslandEdges: { fn: enforceIslandEdges, stays: "field", why: "a text-level field: a letter written against a brace, before any word exists" },
   enforceSpanClosers: { fn: enforceSpanClosers, stays: "field", why: "a text-level field: the raw text after a close-all `|`" },
   enforceTagHost: { fn: enforceTagHost, stays: "field", why: "a slot on the package head that names a topic pronoun or a tag" },
   enforceThousandsGroups: { fn: enforceThousandsGroups, stays: "field", why: "a group-length field over a run of number groups" },
@@ -119,6 +123,7 @@ export const PREDICATE_FNS: Readonly<Record<string, PredicateEntry>> = {
   isSameRoleWord: { fn: PREDICATES["isSameRoleWord"]!, stays: "field", why: "a slot field that names a word's reading" },
   isUnpickedJoinHost: { fn: isUnpickedJoinHost, stays: "field", why: "a slot that names a hooked join or the tie on `-m`" },
   isZoneStance: { fn: isZoneStance, stays: "field", why: "a slot over overlay kinds, a say word's answer and a reading" },
+  clauseHasOneIsland: { fn: clauseHasOneIsland, stays: "field", why: "a count of islands at any depth of a clause's own units, run as the walk leaves the clause" },
   islandGroupHasNoDependent: { fn: islandGroupHasNoDependent, stays: "field", why: "a field for a stand-in's dependent in any clause of an island's clause group" },
   islandGroupHasNoIsland: { fn: islandGroupHasNoIsland, stays: "field", why: "a field for an island at any depth of an island's clause group" },
   islandGroupIsWholeClause: { fn: islandGroupIsWholeClause, stays: "field", why: "a field for which island holds a clause group, beside a count over the clause's units" },

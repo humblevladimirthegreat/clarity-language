@@ -226,6 +226,12 @@ const ROWS: Row[] = [
   { invalid: "zazozon b(hugowul) vezuyol.", rejection: "spanSlot", valid: "zazozon vezuyol h(hugowul)." },
   { invalid: "x(hugowul) zalen vowurol.", rejection: "spanSlot", valid: "x@<Sam> zalen vowurol." },
   { invalid: "y(hugowul).", rejection: "ySpanType", valid: "y[azozon]." },
+  // A mention marker before a `/y/` span, on a reaction or a call (spans-as-words.md#mention).
+  { invalid: "glegol y[odoze].", rejection: "ySpanType", valid: "y[odoze]." },
+  { invalid: "glegol y@<Sam>.", rejection: "ySpanType", valid: "y@<Sam>." },
+  // A topic word inside an aside, at any depth; a sentence linker there is none (quote-contents.md#topic-quotes).
+  { invalid: "zazozon vowurol th(xodozel zalen gamezem).", rejection: "asideTopic", valid: "xodozel zazozon vowurol th(zalen gamezem)." },
+  { invalid: "zazozon vowurol th(zemem th(xodozel) gelazem).", rejection: "asideTopic", valid: "zazozon vowurol th(xugorom zalazun vezuvel)." },
   {
     invalid: "zazozon vowurol hodogonom blarl zalazun vezuvel.",
     rejection: "standInHost",
@@ -264,6 +270,15 @@ const ROWS: Row[] = [
     invalid: "zazozon vowurol thahum thezem blarl zalazun vezuvel.",
     rejection: "hingeStack",
     valid: "zazozon vowurol thebem thahum blarl zalazun vezuvel.",
+  },
+  // A hinge stack is rejected whatever the second hinge hosts, on `/ɡ/` too (because-and-iff.md#choosing-a-hinge).
+  { invalid: "zazozon vowurol thahum thebem blerulal.", rejection: "hingeStack", valid: "zazozon vowurol thebem thahum blerulal." },
+  { invalid: "zerulal gahum gebem blugalal.", rejection: "hingeStack", valid: "zerulal gebem gahum blugalal." },
+  // An as-of word beside a hinge is no stack: its resume keeps its own id.
+  {
+    invalid: "zalazun vobuvul thenar thahum blegewam.",
+    rejection: "asOfResumeUnbound",
+    valid: "zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thahum blerulal vowurol.",
   },
   { invalid: "zazozon vowurol azozol.", rejection: "citationInClause", valid: "azozon." },
   { invalid: "yalazun azozon vowurol.", rejection: "citationInClause", valid: "yalazun azozon." },
@@ -332,6 +347,11 @@ const ROWS: Row[] = [
   { invalid: "zazozon vowurol yazozon.", rejection: "turnMidSentence", valid: "zazozon vowurol. yazozon." },
   { invalid: "zazozon { hogugem dodozel vayebel }.", rejection: "islandOneSlot", valid: "zazozon { hogugem dodozel } vayebel." },
   { invalid: "{ hogugem zazozon vowurol }.", rejection: "islandOneSlot", valid: "{ hogugem zazozon } vowurol." },
+  // One island in a clause, at any depth, and no role letter on a brace (scope-islands.md#scope-islands).
+  { invalid: "{ hogugem zazozon } { hogugem dodozel } vayebel.", rejection: "islandPerClause", valid: "{ hogugem zazozon } dodozel vayebel." },
+  { invalid: "{ hogugem { hogugem zazozon } dodozel } vayebel.", rejection: "islandPerClause", valid: "{ hogugem zazozon } dodozel vayebel." },
+  { invalid: "z{ hogugem zazozon } vayebel.", rejection: "islandEdgeLetter", valid: "{ hogugem zazozon } vayebel." },
+  { invalid: "{ hogugem zazozon }z vayebel.", rejection: "islandEdgeLetter", valid: "{ hogugem zazozon } vayebel." },
   { invalid: "zazozon { hogugem hahunom } vowurol.", rejection: "islandSlotRole", valid: "zazozon { hogugem zodozel } vayebel." },
   // An edge between a host and its `bl-` word leaves the `bl-` word with no host; a plain `/b/` is the recipient either side.
   { invalid: "zalazun { hogugem gorel } blazozon.", rejection: "blNoHost", valid: "zalazun { hogugem gorel } bazozon" },

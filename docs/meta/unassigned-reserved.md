@@ -401,7 +401,7 @@ Source: [dependents.md](/stand-in-vowels#stand-in)
 <!-- /generated -->
 
 <!-- generated:unassigned-rows causation -->
-- **open:** Two hinges in a row before a stand-in, other than `thebem thahum` (*only because*) and `thezem thohem` (*even if*): no page says what such a stack means yet. Stack only `thebem thahum` (*only because*) or `thezem thohem` (*even if*). Spellings: `zazozon vowurol thahum thebem blarl zalazun vezuvel.`, `zazozon vowurol thohem thahum blarl zalazun vezuvel.`, `zazozon vowurol thebem thohem blarl zalazun vezuvel.`, `zazozon vowurol thohel thahum blarl zalazun vezuvel.`, `zazozon vowurol herol thahum blarl zalazun vezuvel.`, `zazozon vowurol thahum theyom blarl zalazun vezuvel.`; parser: `hingeStack`. Row `hingeStack`.
+- **open:** Two hinges in a row, other than `thebem thahum` (*only because*) and `thezem thohem` (*even if*), whatever follows the second: no page says what such a stack means yet. Stack only `thebem thahum` (*only because*) or `thezem thohem` (*even if*). Spellings: `zazozon vowurol thahum thebem blarl zalazun vezuvel.`, `zazozon vowurol thohem thahum blarl zalazun vezuvel.`, `zazozon vowurol thebem thohem blarl zalazun vezuvel.`, `zazozon vowurol thohel thahum blarl zalazun vezuvel.`, `zazozon vowurol herol thahum blarl zalazun vezuvel.`, `zazozon vowurol thahum theyom blarl zalazun vezuvel.`, `zazozon vowurol thahum thebem blerulal.`, `zazozon vowurol thohem thebem blerulal.`, `zazozon vowurol herol thahum blerulal.`, `zazozon vowurol thahum thebem.`, `zerulal gahum gebem blugalal.`; parser: `hingeStack`. Row `hingeStack`.
 <!-- /generated -->
 
 ## Sentence linkers (`/x/`)
@@ -443,7 +443,7 @@ Source: [speech-moves.md](/firm-soft#firm-or-soft-act), [stacked act words](/mor
 <!-- /generated -->
 
 <!-- generated:unassigned-rows spans -->
-- **open:** A mention or an aside under `/y/`: a mention talks about a word and an aside comments on the sentence, so neither calls nor reacts. Call or react with an opaque span or a cite (`y<Wow>.`, `y[odoze].`). Spellings: `y(odoze).`, `y(zalazun vezuvel).`, `glegol y[odoze].`; parser: `ySpanType`, `turnWordBare`. Row `ySpanType`.
+- **open:** A mention or an aside under `/y/`: a mention talks about a word and an aside comments on the sentence, so neither calls nor reacts. Call or react with an opaque span or a cite (`y<Wow>.`, `y[odoze].`). Spellings: `y(odoze).`, `y(zalazun vezuvel).`, `glegol y[odoze].`, `glegon y[odoze].`, `glegol y<abc>.`, `glegol y@<Sam>.`, `glegon y@[azozon alazun].`, `welazem glegol y[odoze].`; parser: `ySpanType`. Row `ySpanType`.
 <!-- /generated -->
 
 - **closed (D-77):** MIRATIVE on the clause of a command, request or prohibition (`themem`, `themel`, `themer` after `yol` / `yom` / `yor` / `yul` / `yum`). An order is not news. Parser: `directiveMirative`.

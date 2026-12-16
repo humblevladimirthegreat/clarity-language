@@ -8,7 +8,7 @@ import { invariant } from "../assert.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { CLOSED } from "../closed-roots.js";
 import type { AtPosition, ConstructionRow, Count, Partner, Position, Scope, Slot, WordRule } from "../grammar/types.js";
-import { islandClauseGroup, visitClause, visitUnit } from "./ast-walk.js";
+import { islandClauseGroup, SKIP, visitClause, visitUnit } from "./ast-walk.js";
 import { type ClassifyTables, isHolderSeamW, isNonHostSeam, isZoneStance } from "./classify.js";
 import type { RejectionId } from "../grammar/ids.generated.js";
 import { ConstructionError } from "./enforce.js";
@@ -572,7 +572,7 @@ export function unitRole(unit: Unit): string | undefined {
  */
 const COUNT_DETAIL: Partial<Record<Scope, (units: readonly Unit[], roles: readonly string[]) => string | undefined>> = {
   island: (units, roles) => (units.length === 0 ? "{ }" : roles.length > 1 ? `{ … } (${roles.join(" + ")})` : "{ … }"),
-  clause: (units) => (units.some((unit) => unit.kind === "island" && islandClauseGroup(unit.island.units)) ? "{ … }" : undefined),
+  clause: (units) => (units.some((unit) => unit.kind === "island" && islandClauseGroup(unit.island.units)) || !clauseHasOneIsland(units) ? "{ … }" : undefined),
 };
 
 /**
@@ -840,6 +840,24 @@ export function islandGroupHasNoIsland(units: readonly Unit[]): boolean {
   return !nested;
 }
 
+/**
+ * A clause's own units hold at most one island, at any depth (scope-islands.md#scope-islands). A clause inside them (a
+ * clause of an island's group) counts its own.
+ */
+export function clauseHasOneIsland(units: readonly Unit[]): boolean {
+  let islands = 0;
+  for (const unit of units) {
+    visitUnit(unit, {
+      enter: (node) => {
+        if (node.kind === "clause") return SKIP;
+        if (node.kind === "island") islands += 1;
+        return undefined;
+      },
+    });
+  }
+  return islands <= 1;
+}
+
 /** The named predicates over a scope's units, by the id a row's `predicate` gives: each says what the scope needs. */
 const UNITS_PREDICATES: Record<string, UnitsPredicate> = {
   // An island needs a binder inside it (scope-islands.md#scope-islands).
@@ -848,6 +866,8 @@ const UNITS_PREDICATES: Record<string, UnitsPredicate> = {
   islandGroupIsWholeClause,
   islandGroupHasNoDependent,
   islandGroupHasNoIsland,
+  // A clause has at most one island (scope-islands.md#scope-islands).
+  clauseHasOneIsland,
 };
 
 /**
