@@ -3,7 +3,8 @@
   "epic": "grammar-rulings.md",
   "after": [],
   "related": [],
-  "effort": "xhigh",
+  "effort": "high",
+  "model": "fable",
   "size": 4,
   "defer_until": null
 }
@@ -34,3 +35,14 @@ Save an `engine-diff` record before the first change. Measure each rejection's d
 - The phase report names, for each item, the rule that settled it, or that it was already settled.
 - `npm run verify -- --changed` passes.
 - `npm run build` is clean.
+
+## Open decisions
+
+1. **Item 3: the `?` after two stacked act words.** No page calls `yol yel vabuvul dubogal zawan.` and `yol yel ? vabuvul dubogal zawan.` the same any more (the sentence was cut on 2026-12-11 by `7c4e82a78`, before the epic was written from the older rulings idea), so rule 5 has no sentence to rest on, while the Definition of Done still asks for the `same` pair. The reader gives the second sentence a tone frame, as it gives `yel ? zazozon vowurol.`, an accept witness of `tone.mark.unsure`.
+   - (a) Record item 3 as settled by the tree: no page and engine disagree, the tone frame is the raised voice the mark shows (as on `yel ? zazozon vowurol.`), and nothing is built.
+   - (b) Build it as written: `more-turn-words.md#stacked-acts` gains the sentence again, the row `sentence.leftEdge.ForceStack` gets the `same` pair, and the reader drops a free-standing `?` after a stack that holds a question word; a plain `yel ? …` then still reads its tone frame, unless the questions family follows.
+
+   **Class:** blocking, Scope.
+   **Recommendation (high):** (a). The frame is how every tone mark reads, and (b) makes the stack differ from the plain question it was said to follow.
+
+   **User decision (2026-12-16):** (a). The frame is how every tone mark reads, and (b) makes the stack differ from the plain question it was said to follow.
