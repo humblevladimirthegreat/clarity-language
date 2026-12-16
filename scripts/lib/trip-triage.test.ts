@@ -14,6 +14,7 @@ describe("round-trip triage", () => {
       [trip("gap:noSpell", "claim", "z-dog | g-big-able: no Ageben form glosses as g-big-able"), "no Ageben form glosses as …"],
       [trip("gap:noParse", "claim", "z-←tag.A | g-x → zwar guzemel: does not parse (zwar: a tag needs"), "does not parse (…: a tag needs"],
       [trip("ok", "edge:force"), "(ok)"],
+      [trip("gap:noRule", "claim", "no frame"), "no frame"],
     ];
     assert.deepEqual(
       cases.map(([t]) => tripReason(t)),
