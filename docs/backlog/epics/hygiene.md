@@ -8,7 +8,7 @@
 ## Charter
 <a id="charter"></a>
 
-Clear the findings of `npm run hygiene` in bulk. A hygiene finding blocks nothing, and no session fixes one in passing ([hygiene checks](../../meta/hygiene-checks.md#why)), so this epic's stories are where they are fixed. It covers the checks the command runs, and a check it gains from the first refill after that check lands:
+Clear the findings of `npm run hygiene` in bulk. A hygiene finding blocks nothing, and no session fixes one in passing ([hygiene checks](../../meta/hygiene-checks.md#why)), so this epic's stories are where they are fixed. It owns the code's structure: splitting files, section banners, moving declarations between files, and deleting dead code (exports, functions and files that nothing imports or calls); `optimization.md` proposes none of these. It covers the checks the command runs, and a check it gains from the first refill after that check lands:
 
 - **`source-size`:** split a file over the 1500-line ceiling at clean points.
 - **`soft-target`:** mark the sections of a file over the 800-line soft target with `// ── Title ──` banners, so `outline` and `deps` see its seams.
@@ -28,6 +28,7 @@ A story is `auto` only when its kind's tier is `auto`, it meets its kind's rules
 | Kind | Tier | Rules |
 |------|------|-------|
 | `split` | auto | `source-size` files, split per [code layout](../../meta/code-layout.md#splitting-a-file): groups from `npm run -s deps -- FILE`, moves by `npm run move-decl`; importers change only their import lines; about 3 files at most; output unchanged |
+| `dead-code` | auto | deletes exports, functions or files that nothing imports or calls: `npm run -s deps -- --uses NAME` finds no reference outside the declaration, and no page under `docs/` outside `docs/plans/` names it; importers change only their import lines; about 6 files at most; output unchanged |
 | `banners` | auto | `soft-target` files: adds `// ── Title ──` comment lines above existing groups of declarations and changes no other line; about 12 files at most |
 | `trim` | review | `meta-size` findings: each page split, its sections moved to a page of their own with a pointer row where they were, or trimmed by cutting, moving or linking, adding no rule and dropping none; the story names which, page by page, and why; a record raised only with its reason; about 6 pages at most; `npm run lint:meta-docs` passes |
 | `meta-doc` | auto | `meta-content` findings on pages under `docs/meta/`, never `AGENTS.md` or a procedure step: a sentence reworded, cut, or replaced by a link to the page that keeps it, adding no rule; about 8 pages at most; `npm run lint:meta-docs` passes |
@@ -39,7 +40,7 @@ A story is `auto` only when its kind's tier is `auto`, it meets its kind's rules
 
 **Always review:** a change to any output, the runner's machinery (`scripts/run-queue.ts`, `scripts/lib/run-queue-*.ts`, `scripts/conduct.ts`, `scripts/lib/plan-paths.ts`, `scripts/optimize.ts`, `scripts/runner-ui.ts`, `scripts/runner-ui/`, `scripts/lib/runner-lock.ts`, `scripts/lib/runner-status.ts`, `scripts/lib/runner-launch.ts`), spending (models, efforts, workers, budgets), `data/`, `docs/grammar/`, a new dependency, and removing or weakening a check.
 
-A story's proof commands are its Definition of Done: its phase owner runs each before it reports `DONE`. A `split`, `dedupe`, `smell` or `untangle` story under `src/` runs `npm run engine-diff -- --save --reuse` before and `npm run engine-diff -- --diff` after, `npm run round-trip -- --check` and `npm test`.
+A story's proof commands are its Definition of Done: its phase owner runs each before it reports `DONE`. A `split`, `dead-code`, `dedupe`, `smell` or `untangle` story under `src/` runs `npm run engine-diff -- --save --reuse` before and `npm run engine-diff -- --diff` after, `npm run round-trip -- --check` and `npm test`.
 
 ## Turned down
 <a id="turned-down"></a>

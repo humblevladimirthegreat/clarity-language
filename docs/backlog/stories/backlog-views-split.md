@@ -1,6 +1,6 @@
 ---
 {
-  "epic": "optimization.md",
+  "epic": "hygiene.md",
   "after": [],
   "related": [],
   "effort": "medium",
@@ -10,11 +10,15 @@
   "areas": [
     "workflow"
   ],
-  "kind": "move",
+  "kind": "split",
   "audit": "auto"
 }
 ---
-Move the read-only views of the `backlog` CLI (`next`, `show`, `graph`, as lines) out of `scripts/backlog.ts` into a new `scripts/lib/backlog-views.ts` with `move-decl`, taking `scripts/backlog.ts` from 1765 lines, past the 1500-line ceiling ([code layout](../../meta/code-layout.md#splitting-a-file)), to about 1425.
+Move the read-only views of the `backlog` CLI (`next`, `show`, `graph`, as lines) out of `scripts/backlog.ts` into a new `scripts/lib/backlog-views.ts` with `move-decl`, taking `scripts/backlog.ts` from 1765 lines, past the 1500-line ceiling ([code layout](../../meta/code-layout.md#splitting-a-file)), to about 1425. `backlog-cli-split` then moves its command line out.
+
+**Findings:**
+
+- `source-size: scripts/backlog.ts:1501: 1765 lines, over the 1500-line ceiling; split it at a clean point (docs/meta/code-layout.md#splitting-a-file)`
 
 ## Evidence
 
@@ -35,6 +39,7 @@ Run `npm run -s move-decl -- scripts/backlog.ts shownPhase,md,p,where,nextLines,
 
 - `npm run -s deps -- --check-move HEAD:scripts/backlog.ts scripts/backlog.ts scripts/lib/backlog-views.ts` prints nothing.
 - `npm run typecheck` passes.
+- `npm run -s hygiene -- --check source-size` lists no file of this story.
 - `npm run -s backlog -- next`, `npm run -s backlog -- show optimization-refill-2026-12-16` and `npm run -s backlog -- graph --epic optimization.md` print the same before and after the move (`cmp`).
 - `npm test` passes.
 - `npm run verify -- --changed` passes, then the full `npm run verify`.
