@@ -3343,3 +3343,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: hook guard-long-read`
 - **Status:** trial
 - **Runs:**
+
+### OPT-101 Say what a parked handoff holds and that ids are named one by one
+
+- **Tier:** unattended
+- **Applied:** 2026-12-16, `3ed8e1b23`, `tips-from_rulings-stand-ins.md` #1
+- **Cause:** in `rulings-stand-ins` the P1 preflight owner, parking, searched `git log` for an earlier handoff to copy and grepped `handoff-check`'s source for its sections, then failed the check on a `D10 to D16` range, about 100k weighted where about 20k was needed (medium confidence)
+- **Change:** `docs/meta/procedures/conducting.md` (`#consolidate`: the `Work map` row asks for each id by name, and a sentence says a parking preflight writes the same handoff with `Decisions for the user`, from the table, checked as a draft)
+- **Expected:** about 80k weighted tokens per run whose preflight parks
+- **Watch:** phase owners that write a parked preflight handoff: whether they search `git log` or `docs/plans/active/` for an earlier handoff, or grep `handoff-check`'s source, and whether `handoff-check` fails on an id range
+- **Harm:** an owner that writes the parked handoff without running `handoff-check` on its draft, so the runner's check fails it later
+- **Probe:** `phase-owner: bash /git (?:log|show)\b[^;&|]*docs\/plans\/active/` or `phase-owner: bash /grep[^;&|]*handoff-check[^;&|]*scripts/`
+- **Status:** trial
+- **Runs:**
