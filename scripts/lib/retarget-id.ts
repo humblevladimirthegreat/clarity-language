@@ -122,7 +122,7 @@ export function findPageReferences(text: string, file: string, page: string): Pa
   const markdown = file.endsWith(".md");
   const bare = !isNoLinkPath(relative(REPO_ROOT, file));
   const out: PageReference[] = [];
-  text.split("\n").forEach((lineText, i) => {
+  scannedText(text, file).split("\n").forEach((lineText, i) => {
     const found: { at: number; ref: PageReference }[] = [];
     const add = (at: number, length: number, id: string | undefined, linkText: string | undefined) =>
       found.push({ at, ref: { line: i + 1, id, linkText, context: contextAt(lineText, at, length) } });

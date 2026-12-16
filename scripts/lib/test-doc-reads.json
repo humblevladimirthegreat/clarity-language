@@ -1601,7 +1601,7 @@
     "tracked": true
   },
   "scripts/lib/retarget-id.test.ts": {
-    "hash": "396afc6bc593",
+    "hash": "5d6636273ecc",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -2808,7 +2808,7 @@
     "tracked": true
   },
   "scripts/page-refs.test.ts": {
-    "hash": "34e60db144a6",
+    "hash": "62826b19f7ff",
     "reads": [
       "package.json",
       "tsconfig.json"
