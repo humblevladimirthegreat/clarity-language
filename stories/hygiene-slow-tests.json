@@ -1,12 +1,39 @@
 {
   "created": "2026-12-14T18:41:23.092Z",
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "5b5aa36f-2626-4672-a9fb-f92d14e98a72"
+    ],
+    "status": "running",
+    "takenUp": "2026-12-16T03:10:42.038Z"
   },
   "priority": {
     "at": "2026-12-14T18:41:23.092Z",
     "by": "agent",
     "value": 6
+  },
+  "sessionBuild": {
+    "claimed": "2026-12-16T03:10:42.038Z",
+    "forced": {
+      "by": [
+        "hygiene-dedupe-engine"
+      ],
+      "why": "user confirmed it does not overlap with hygiene-dedupe-engine"
+    },
+    "reading": {
+      "resets_at": "2026-12-22T03:00:00.000Z",
+      "used": 13
+    },
+    "sessions": [
+      "5b5aa36f-2626-4672-a9fb-f92d14e98a72"
+    ],
+    "worktree": ".claude/worktrees/hygiene-slow-tests"
   },
   "skipRetro": false,
   "staged": {}

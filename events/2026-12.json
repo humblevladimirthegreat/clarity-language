@@ -41686,5 +41686,363 @@
       "id": "lean-tests-trim-language",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-16T01:46:41.431Z",
+    "by": "runner",
+    "command": {
+      "id": "lean-tests-trim-language",
+      "key": "stopAfter",
+      "kind": "settings-mark",
+      "on": false
+    },
+    "seq": 2366,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T03:08:56.345Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-16T03:08:56.244Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "hygiene-dedupe-engine",
+        "kind": "story"
+      },
+      "text": "(a). One table of hook labels, and the entry names only that table, so the allowlist still keeps readings out; (b) widens nothing on paper but routes around the rule."
+    },
+    "seq": 2367,
+    "subject": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T03:09:18.313Z",
+    "by": "user",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-16T03:09:18.302Z",
+      "reloaded": false,
+      "resumed": true,
+      "runCeiling": 33,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 2368,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T03:09:20.659Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "park-cleared"
+    },
+    "seq": 2369,
+    "subject": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T03:09:22.511Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 13
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 13
+        },
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 2370,
+    "subject": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T03:10:42.038Z",
+    "by": "session",
+    "command": {
+      "forced": {
+        "by": [
+          "hygiene-dedupe-engine"
+        ],
+        "why": "user confirmed it does not overlap with hygiene-dedupe-engine"
+      },
+      "id": "hygiene-slow-tests",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-22T03:00:00.000Z",
+        "used": 13
+      },
+      "session": "5b5aa36f-2626-4672-a9fb-f92d14e98a72",
+      "worktree": ".claude/worktrees/hygiene-slow-tests"
+    },
+    "seq": 2371,
+    "subject": {
+      "id": "hygiene-slow-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T03:10:48.003Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 1,
+      "when": "after-story"
+    },
+    "seq": 2372,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T03:18:17.513Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "phase-started",
+      "session": "28ad15d3-8278-4d3e-8541-02c1ddf86810"
+    },
+    "seq": 2373,
+    "subject": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T03:18:19.415Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 0.58
+      },
+      "finished": "1",
+      "id": "hygiene-dedupe-engine",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 13
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 13
+        },
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 0.58
+      }
+    },
+    "seq": 2374,
+    "subject": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T03:18:19.614Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "finishing"
+    },
+    "seq": 2375,
+    "subject": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T03:18:19.655Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T03:18:19.642Z",
+      "id": "hygiene-dedupe-engine",
+      "kind": "step-begun",
+      "main": "0c676c81b2c4a098446fa22fac989b7bf08a705f",
+      "step": "retro",
+      "tip": "591eeb5df66855806fb299e7f816fdfe816789ec"
+    },
+    "seq": 2376,
+    "subject": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T03:20:35.019Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 13
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 13
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 0.76
+      }
+    },
+    "seq": 2377,
+    "subject": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T03:20:35.048Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T03:20:35.036Z",
+      "id": "hygiene-dedupe-engine",
+      "kind": "step-begun",
+      "main": "0c676c81b2c4a098446fa22fac989b7bf08a705f",
+      "step": "optimize",
+      "tip": "11ac0ce0460e424d8df39a4b2a22f8d2441d0515"
+    },
+    "seq": 2378,
+    "subject": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T03:21:17.024Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 13
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 13
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 2379,
+    "subject": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T03:21:17.090Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T03:21:17.066Z",
+      "id": "hygiene-dedupe-engine",
+      "kind": "step-begun",
+      "main": "0c676c81b2c4a098446fa22fac989b7bf08a705f",
+      "step": "rebase",
+      "tip": "1d25c5175af6fbfb8c20d757843a2db4845dd709"
+    },
+    "seq": 2380,
+    "subject": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T03:21:17.300Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T03:21:17.287Z",
+      "id": "hygiene-dedupe-engine",
+      "kind": "step-begun",
+      "main": "0c676c81b2c4a098446fa22fac989b7bf08a705f",
+      "step": "merge",
+      "tip": "9d4a16cabdeb119ff038f99815128c6e6c1ca659"
+    },
+    "seq": 2381,
+    "subject": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T03:21:17.632Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T03:21:17.619Z",
+      "id": "hygiene-dedupe-engine",
+      "kind": "step-begun",
+      "main": "d4795029d1b633dc5243729997b82c4c581ad0be",
+      "step": "fold",
+      "tip": "9d4a16cabdeb119ff038f99815128c6e6c1ca659"
+    },
+    "seq": 2382,
+    "subject": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T03:21:18.257Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T03:21:18.245Z",
+      "id": "hygiene-dedupe-engine",
+      "kind": "step-begun",
+      "main": "d4795029d1b633dc5243729997b82c4c581ad0be",
+      "step": "cleanup",
+      "tip": "9d4a16cabdeb119ff038f99815128c6e6c1ca659"
+    },
+    "seq": 2383,
+    "subject": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T03:21:18.652Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "done"
+    },
+    "seq": 2384,
+    "subject": {
+      "id": "hygiene-dedupe-engine",
+      "kind": "story"
+    }
   }
 ]
