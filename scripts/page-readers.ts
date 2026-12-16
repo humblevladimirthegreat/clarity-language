@@ -233,6 +233,18 @@ function newReaders(): string[] {
 const problems: string[] = [];
 
 /**
+ * A page's published ids (`pageIds`), read once per page and slug style: thousands of registry anchors name about a
+ * hundred pages. Every read runs in `registryRefs`, before `--write` writes any page, so no cached set goes stale.
+ */
+const pageIdCache = new Map<string, Set<string>>();
+function idsOf(path: string, github: boolean): Set<string> {
+  const key = `${github} ${path}`;
+  let ids = pageIdCache.get(key);
+  if (!ids) pageIdCache.set(key, (ids = pageIds(readFileSync(path, "utf8"), github)));
+  return ids;
+}
+
+/**
  * `page.md#id` → page key and id, checked against the page's published ids. With `siblingDir`, a
  * page found there instead (a docs/meta table naming a meta page) is checked with GitHub slugs and
  * counted on no grammar page.
@@ -244,13 +256,13 @@ function anchorRef(registry: string, anchor: string, where: string, siblingDir?:
   if (!page || !file || !existsSync(file)) {
     const sibling = siblingDir && join(REPO_ROOT, siblingDir, anchor.replace(/#.*$/, ""));
     if (sibling && existsSync(sibling)) {
-      if (id && !pageIds(readFileSync(sibling, "utf8"), true).has(id)) problems.push(`${where}: anchor \`${anchor}\` resolves to no id`);
+      if (id && !idsOf(sibling, true).has(id)) problems.push(`${where}: anchor \`${anchor}\` resolves to no id`);
       return;
     }
     problems.push(`${where}: anchor \`${anchor}\` names no grammar page`);
     return;
   }
-  if (id && !pageIds(readFileSync(file, "utf8")).has(id)) {
+  if (id && !idsOf(file, false).has(id)) {
     problems.push(`${where}: anchor \`${anchor}\` resolves to no id on ${page}`);
     return;
   }
