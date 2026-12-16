@@ -1,6 +1,6 @@
 # Handoff: rulings-predication-questions
 
-**Status:** IN PROGRESS, 2026-12-16, phase 1 done: C1 (identity) is committed; C2 and C3 are left.
+**Status:** IN PROGRESS, 2026-12-16, phase 2 done: C1 (identity) and C2 (polar words and check-backs) are committed; C3 is left.
 
 Story `rulings-predication-questions.md`; design `grammar-rulings.md#predication-questions`, worked as `grammar-rulings.md#how` says, with decisions 5 and 8 of `grammar-rulings.md#open-decisions`. The baseline and the `engine-diff` start record were taken at `f88ab8849` (the branch's fork from `main`).
 
@@ -13,7 +13,7 @@ Items are the epic's (`grammar-rulings.md#predication-questions`); clusters are 
 - D3 (item 2, `reserved.identityEnding`): C1, holds.
 - D4 (item 3, the `/z/` and `/d/` second label): C1, holds.
 - D5 (item 4, `sentence.gPackage.B` and its key on one section): C1, holds.
-- D6 (item 5, `yel xazozon.` rejected): C2, open.
+- D6 (item 5, `yel xazozon.` rejected): C2, holds.
 - D7 (item 7, `yel zar vowurol. zar.`): C3, open.
 - D8 (item 9, `yel zazozon dar vayebel.`): C3, open.
 - D9 (item 12, a lone `vul` reply traces `reading.shortReply`): C3, open.
@@ -21,7 +21,7 @@ Items are the epic's (`grammar-rulings.md#predication-questions`); clusters are 
 - D11 (item 14, D-80's advice): C3, open.
 - D12 (item 15, Fix it 1): C3, open.
 - D13 (item 16, `reading.bareQuestion`'s summary): C3, open.
-- D14 (decision 5, check-backs with any act word): C2, open.
+- D14 (decision 5, check-backs with any act word): C2, holds.
 - D15 (decision 8, citation answers to blanks): C3, open.
 - D16 (`grammar-rows --check` for the three row paths, `unassigned-rows --write` with no diff): each cluster, then the last phase.
 - D17 (stamps confirmed): each cluster.
@@ -34,11 +34,12 @@ Items are the epic's (`grammar-rulings.md#predication-questions`); clusters are 
 ## Done items that hold
 
 - D1: phase 1 ran one `parse.mjs` call, one `rejection-of` call and one `reading.mjs` call over every item's repro. No item is already settled but item 6, which the epic marks *no change*.
-
 - D2: phase 1, rule 3. `-x` on `gorel` is `allowed`; `grammar-rows --check` passes with `zalazun zazozon zal gorelx blagayulx.` an accept witness of `overlay.orel.g`. The row `reserved.identityPlural` is gone, not `allowed` as the Done item words it (see **Facts**).
 - D3: phase 1, rule 3. `reserved.identityEnding` is `closed` under D-33 with `noSpelling`, and two `differ` pairs show `goren` and `gorer` do not read as IDENTITY.
 - D4: phase 1, rule 4. `zalazun gorel zazozon.` is a reject witness of `joinlessRun` and `zalazun gorel dazozon.` of `shortReplyNoSentence`; `reserved.identityLabelLetter` is gone.
 - D5: phase 1, Text. `sentence.gPackage.B` has no `taughtAt`, so it is homed on its first cite, `clause.md#extra-nouns`, its key's anchor.
+- D6: phase 2, rule 3. `yel xazozon.` is a reject witness of `reserved.topicOnlyQuestion` (`closed`, D-31), which raises the new rejection id `topicOnlyQuestion`; `grammar-rows --check src/grammar/questions/polar.ts` passes, and `src/parse/invalid-forms.test.ts` holds the form.
+- D14: phase 2, rules 6 and 7. The row `reading.checkBack` states the check-back for every act word, with its key `edge:force`; `polar-inventory.md#check-backs` teaches `yal`, `yol` and `yul`; `src/parse/scope.test.ts` and `src/parse/construction-registry.test.ts` hold it.
 
 ## Closed files
 
@@ -49,30 +50,37 @@ Items are the epic's (`grammar-rulings.md#predication-questions`); clusters are 
 - `docs/grammar/intermediate/collectives.md`
 - `docs/grammar/beginner/joins.md`
 - `docs/grammar/beginner/clause.md`
+- `src/grammar/questions/polar.ts`
+- `src/grammar/render-reserved.ts`
+- `src/parse/scope.ts`
+- `src/parse/scope.test.ts`
+- `src/parse/invalid-forms.test.ts`
+- `docs/grammar/intermediate/polar-inventory.md`
+- `docs/grammar/intermediate/topic.md`
 
 ## Clusters left
 
-In order. Each commit names its cluster (`rulings-predication-questions C1: …`).
+In order. Each commit names its cluster (`rulings-predication-questions C3: …`).
 
-1. **C2, polar words and check-backs (items 5 and 6, decision 5; D6, D14).** About 45k.
-   - `src/grammar/questions/polar.ts`: `reserved.topicOnlyQuestion` gains a rejection, a message and reject witnesses; a row for the check-back states each act's reading and its classification key; `checkBackBody`'s message no longer names only `yel`.
-   - Parser: the topic-only question is rejected where `isLoneTopic` keeps a lone topic (`src/parse/verbless.ts:130`, `enforceVerbless` in `src/parse/enforce-structure.ts:760`); `src/parse/grammar/clause-rules.ts:114` (`leftEdgeTag`) already takes every act word.
-   - Reader and solver: the check-back's act applied to the polar answer (`src/interpret/classes.ts`, `src/interpret/translate-links.ts` `talkOf`, the reader's link for `edge:polar`).
-   - `docs/grammar/beginner/questions.md` (`#polar-particle`, lines 363 to 494); `docs/grammar/intermediate/polar-inventory.md` (`#check-backs`, lines 294 to 393).
-   - `docs/meta/design-decisions.md` (D-31's *Parser:* id), `docs/meta/unassigned-reserved.md` (generated), the doc examples `find.mjs --from REV` lists.
-2. **C3, fill-ask and replies (items 7, 9, 12, 13, 14, 15 and 16, decision 8; D7, D8, D9, D10, D11, D12, D13, D15).** About 90k; split at the seam between the reply engine (items 7, 12, 13, decision 8) and the text items (9, 14, 15, 16) if it will not fit, the engine half first.
-   - `src/grammar/questions/core.ts`: `link.answer`, `reading.blankAnswer`, `reading.bareQuestion` (summary), the two `prose.pending` entries.
+1. **C3, fill-ask and replies (items 7, 9, 12, 13, 14, 15 and 16, decision 8; D7, D8, D9, D10, D11, D12, D13, D15).** About 90k; split at the seam between the reply engine (items 7, 12, 13, decision 8) and the text items (9, 14, 15, 16) if it will not fit, the engine half first.
+   - `src/grammar/questions/core.ts`: `link.answer`, `reading.blankAnswer`, `reading.bareQuestion` (summary, line 60), the two `prose.pending` entries.
    - `src/grammar/fill-ask.ts`: `reading.shortReply`, `wReplyHostless` (advice), `shortReplyNoSentence` (the quote cite's witness), the `prose.pending` entries on `#what-kind` and a lone `vul`.
-   - Parser and reader: `src/parse/construction-trace.ts` (lines 516 to 535, `addReadingConstructions`), `src/parse/resolve.ts` (`fillAnswers`, line 1316), `src/parse/verbless.ts`, `src/interpret/read-reply.ts`, `src/parse/construction-registry.test.ts`.
+   - Parser and reader: `src/parse/construction-trace.ts` (`addReadingConstructions`, lines 513 to 540), `src/parse/resolve.ts` (`fillAnswers`, line 1316), `src/parse/verbless.ts`, `src/interpret/read-reply.ts`, `src/parse/construction-registry.test.ts`.
    - `docs/grammar/beginner/questions.md` (`#fill-ask`, lines 121 to 291; `#fill-all`, lines 330 to 362); `docs/grammar/beginner/fill-ask-jobs.md` (`#what-kind`, `#short-replies`, `#beginner-fix-it`).
    - `docs/meta/design-decisions.md` (D-80's example), `docs/meta/unassigned-reserved.md` (generated), `docs/backlog/agent-decisions.tsv` (item 9, and item 7 if it takes the intuitive branch).
-3. **The close (D16, D17, D18, D19, D20, D21, D22).** `grammar-rows --check` on the three row paths, `unassigned-rows --write`, `engine-diff --diff`, `find.mjs --from REV`, the full `verify`, `npm run build`, and a style tail over the grammar prose the story changed.
+2. **The close (D16, D17, D18, D19, D20, D21, D22).** `grammar-rows --check` on the three row paths, `unassigned-rows --write`, `engine-diff --diff`, `find.mjs --from REV`, the full `verify`, `npm run build`, a style tail over the grammar prose the story changed (`predication.md#identity`, `collectives.md#adjectives-g`, `topic.md#topic`, `polar-inventory.md#check-backs`, and C3's sections), and the follow-up under **Facts**.
 
 ## Open files
 
 - `src/grammar/fill-ask.ts`: C1 added the reject witness `zalazun gorel dazozon.` and a cite on the identity section to `shortReplyNoSentence`. C3's edits remain: `reading.shortReply`, `wReplyHostless` (advice), the quote witness, the `prose.pending` entries.
 - `docs/grammar/beginner/fill-ask-jobs.md`: C1 only re-rendered the `#short-replies` block and confirmed its stamp. C3's edits remain (`#what-kind`, `#short-replies`, `#beginner-fix-it`).
-- `docs/meta/unassigned-reserved.md`: generated; C2 and C3 write it again.
+- `docs/grammar/beginner/questions.md`: C2 re-rendered the `#polar-particle` block (the row `reading.checkBack` is homed there, `reserved.topicOnlyQuestion` left it), confirmed its stamp, and rewrote Ageben → English item 1 of `#beginner-practice` as a bare question (`zahelan dogobal vayebel. yem.`). C3's edits remain: `#fill-ask` (lines 121 to 291), `#fill-all` (lines 330 to 362).
+- `src/parse/construction-trace.ts`: C2 changed line 516 only (`reading.checkBack` before `reading.bareQuestion`). C3's edits remain in the same function: `reading.blankAnswer` for a citation answer (the `isGreeting` branch) and `reading.shortReply` for a lone `vul` (the `isLoneDenial` branch).
+- `src/parse/verbless.ts`: C2 only exported `isLoneTopic`. C3's edits remain.
+- `src/parse/enforce-structure.ts`: C2 added the `topicOnlyQuestion` check at the top of `enforceVerbless`'s body loop (line 762). C3 edits it only if item 7 or decision 8 adds a rejection there.
+- `src/parse/construction-registry.test.ts`: C2 added the sample `["zazozon vowurol. yal yaol.", "reading.checkBack"]`. C3 adds its samples (a lone `vul`, a citation answer).
+- `docs/meta/design-decisions.md`: C2 changed D-31's *Parser:* ids. C3's edit remains (D-80's example).
+- `docs/meta/unassigned-reserved.md`: generated; C3 writes it again.
 - `docs/backlog/agent-decisions.tsv`: line `rulings-predication-questions-1`; C3 appends item 9's, and item 7's if it is allowed.
 
 ## Facts
@@ -103,17 +111,32 @@ In order. Each commit names its cluster (`rulings-predication-questions C1: …`
 - `engine-diff --diff` after C1: 62 differences, every one `added` (the new witness and example sentences); none changed.
 - A changed row needs `grammar-rows --render --write`, `unassigned-rows --write`, `page-readers --write`, then `grammar-rows --confirm` for each section `--render` names.
 
+**Phase 2, what C2 found and settled:**
+
+- **Item 5.** The rejection id is `topicOnlyQuestion`, raised in `enforceVerbless` when the turn's act word (`actWord`, the outer of two stacked) is of series `e` (`yel`, `yem`, `yer`) and the first body is a lone topic (`isLoneTopic`, now exported from `src/parse/verbless.ts`), with an end mark. Rejected: `yel xazozon.`, `yem xazozon.`, `yer xazozon.`, `yel xazozor.`, `yel xevewom.`, `yel yal xazozon.`, `zahelan vowurol. yel xazozon.`. Still accepted: `xazozon.`, `yal xazozon.`, `yol xazozon.`, `yal yel xazozon.`, `yel xazozon zalen vowurol.`, `yel zazozon vowurol. xalazun.`. No doc example was a topic-only question (`find.mjs --seq 'raw=ye[lmr]' role=x`: 3 hits, each with a body). The row's first cite is `topic.md#topic`, so its block sits there, and `PLACEMENT` (`src/grammar/render-reserved.ts`) has the key `questions|topic.md#topic`.
+- **Decision 5.** The solver already read each act as the decision says: `yal yaol.` gives the verdict of row 34, and `yel`, `yem`, `yol` and `yul` before a polar word stay left, as every question and command does. What changed is the reader and the trace: before a polar word `yel` / `yem` is an `edge:force` frame, no longer `reading:bareQuestion` (`edgeFrames`, `src/parse/scope.ts`), and the trace gives `reading.checkBack` for an act word and polar words with no body, `reading.bareQuestion` only with neither a body nor a polar word. `yal yaol.` and a bare `yaol.` are no `same` pair and no `differ` pair: equal readings leave out a written `yal`, so the check reads them alike.
+- **A construction is homed where it is first used.** `reading.checkBack` with its first cite on `polar-inventory.md#check-backs` failed `lint ageben` (*learning order*: `questions.md`'s practice uses `yel yaol.`), so its first cite is `questions.md#polar-particle`.
+- **Drill coverage follows the trace.** Once `yel yaol.` stopped tracing `reading.bareQuestion`, the beginner drill of `questions.md` no longer practiced it; the checkpoint was at its item cap, so one item was rewritten, not added. A C3 change to which sentences trace `reading.shortReply`, `reading.blankAnswer` or `reading.greeting` can do the same: read `lint ageben`'s *Drill coverage* in the scoped verify.
+- **A two-word span must parse alone.** `yel zazozon zam.` in prose fails `lint ageben` (a short reply with no sentence), so the page writes `zalazun vowurol. yel zazozon zam.`
+- `engine-diff --diff` after C2: 250 differences. Changed: 10 `read` and 7 `solve` outputs, every one a doc example with a `yel` / `yem` check-back (`reading:bareQuestion` → `edge:force`). The rest are `added` (new witnesses and examples) and 2 `sub: removed` (`yom vowurol zayan. yol yael.`, `zazozon vowurol. yal yaol.`, now sentences of the main corpus).
+- `node scripts/find.mjs --from HEAD --count` before C2's commit: 0. `REV` for D18 is `c1dae6d98`'s rebased twin, the commit *rulings-predication-questions: handoff after phase 1 (C1 done)*, the last before the first parser change.
+- For `docs/backlog/follow-ups.md`, written at this phase's end: the answer to a check-back is not used by the solver.
+
 **Other facts:**
 
 - The deleted rulings idea is `git show 4a88e3b3c^:docs/backlog/ideas/grammar-tables/grammar-tables-predication-questions-rulings.md`.
 - `sentenceBeforeReply` is in `src/parse/verbless.ts:46`, not `resolve.ts`; its callers are `verbless.ts`, `resolve.ts:1354`, `enforce-structure.ts`, `construction-trace.ts` and `src/interpret/read-reply.ts:444`.
-- `checkBackBody` already holds `zazozon vowurol. yol yael.` as an accept witness, and its message names `yel`.
 
 ## Decisions settled
 
 - **Item 1, `gorelx` is `allowed`** (review later, medium; ledger line `rulings-predication-questions-1`): the collective `-x` on `/ɡ/` applied to IDENTITY, taught at `collectives.md#adjectives-g`.
 - **Item 3, the page sentence** (autonomous, *Writing*): `predication.md#identity` says to keep the `bl-` on the second label, and both rows cite it.
 - **Item 4, the home** (autonomous, *Pages and tools in line*): `clause.md#extra-nouns`, the section that teaches a hosted `bl-` word after any host.
+
+- **Item 5, which act words** (autonomous, *Following the grammar*): the question series only, since D-31 names a question; a statement or command word before a lone topic was not ruled on and stays.
+- **Item 5, the page** (autonomous, *Writing*): `topic.md#topic` teaches it, where the lone topic word is taught; `questions.md#polar-particle` is Beginner and has no topic word yet.
+- **Decision 5, the reader's key** (autonomous, *Following the grammar*): every act word of a check-back is `edge:force`, so the four acts read by one rule; the user decision's readings are on the row's summary and cites.
+- **Decision 5, the home** (autonomous, *Pages and tools in line*): `questions.md#polar-particle`, which first teaches the check-back.
 
 Still open, none of them the user's:
 
