@@ -51,6 +51,52 @@ export const grammar = {
       reject: [],
       differ: [["zogozelx g+25 vehohel.", "zogozelx g+25% vehohel."]],
     },
+    // Percent on any marker but `ra` and `ru`: a rank from either end, a label below zero, a plus-or-minus bound and a
+    // calendar date (`_#`, whose marker reads `re`; a plain `_` code with `%` is no word). The slots name no letter, so
+    // they read a numeric prefix's body too, where the word grammar already gives no word (`zrogeyoxezuyol`).
+    {
+      id: "number.percentMarker",
+      shape: "word",
+      rejection: "percentMarker",
+      slotsList: "rejected",
+      slots: [{ body: { markers: ["ro", "ruo", "rua", "rue", "re"], percent: true } }, { body: { markers: ["ro", "ruo", "rua", "rue", "re"], percentPoints: true } }],
+      status: "allowed",
+      message: "only a `ra` or `ru` number takes `yo` or `yu` (`g+25%`, `gradozayol`); a rank, a label or a plus-or-minus number takes neither",
+      cite: { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "Only a `ra` or `ru` number takes `yo` or `yu`." },
+      accept: ["zogozelx g+25% vehohel.", "zogozelx g-25%* vehohel.", "zogozelx g#25 vehohel."],
+      reject: [
+        "zogozelx g#25% vehohel.",
+        "zogozelx grodozayol vehohel.",
+        "zogozelx g#25%* vehohel.",
+        "zogozelx g#-25% vehohel.",
+        "zogozelx g+-25% vehohel.",
+        "zogozelx gruadozayul vehohel.",
+        "zogozelx g_-25% vehohel.",
+        "zogozelx g_#25% vehohel.",
+      ],
+    },
+    // An exponent with digits in a word that has `yo` or `yu`, on its own group or on another (`g+2e3,5%`). The slots
+    // name no letter, so they read a numeric prefix's body too.
+    {
+      id: "number.percentExponent",
+      shape: "word",
+      rejection: "percentExponent",
+      slotsList: "rejected",
+      slots: [{ body: { percent: true, exponent: {} } }, { body: { percentPoints: true, exponent: {} } }],
+      status: "allowed",
+      message: "a number with `yo` or `yu` takes no exponent (`wa`, `wu`); say the digits you mean (`g+2000%`)",
+      cite: { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "you leave the exponent syllables `wa` and `wu` off it" },
+      accept: ["zogozelx g+2000% vehohel.", "zogozelx g+2e3 vehohel."],
+      reject: [
+        "zogozelx g+2e3% vehohel.",
+        "zogozelx grawageyadoyol vehohel.",
+        "zogozelx g+2e3%* vehohel.",
+        "zogozelx g-2e-3% vehohel.",
+        "zogozelx g+e3% vehohel.",
+        "zogozelx g+2e3,5% vehohel.",
+        "zrawageyabayoxezuyol vayebel.",
+      ],
+    },
     // A `bl-` word after a hosted measure amount. Raised after the parse fails (`diagnoseParseError`, enforce.ts): the
     // parse stopped on a `HostedB` or `HostedOdo`, which mark-context.ts gives a `bl-` word after `Amount`, `Factor`,
     // `HScale` or `HZone`. That site still runs its code; `onFailure` states it on the failed stream. The equative's
@@ -68,6 +114,28 @@ export const grammar = {
       cite: { anchor: "measures-and-percent.md#measure-phrases", quote: "The amount itself hosts nothing, so no `bl-` word comes after it." },
       accept: ["zazozon thevum blugorum grugel vowurol bahelan.", "zazozon duberem grazal balazun varal."],
       reject: ["zazozon thevum blugorum grugel blahelan vowurol."],
+    },
+    // The same rule on a unit that is not hosted (`/z/`, `/d/`, a plain `/b/`): any other `/ɡ/` number hosts a `bl-`
+    // word, so the parse would not fail, and `enforceLocks` (`enforceUnitAmountHost`, enforce-word.ts) raises it before
+    // the parse. The amount is the `ra` or `ru` number right after a stock unit's `-m` word (stock-units.ts), and the
+    // fraction after that count; no field or set names a stock unit.
+    {
+      id: "slotlessHost.unit",
+      shape: "predicate",
+      rejection: "slotlessHost",
+      slots: [{ letters: ["b"], bl: true }],
+      predicate: "enforceLocks",
+      status: "closed",
+      decision: "D-45",
+      advice: "A plain `/b/` word after the amount is the recipient (`zazozon duberem grazal balazun varal.`).",
+      cite: { anchor: "measures-and-percent.md#measure-phrases", quote: "The amount itself hosts nothing, so no `bl-` word comes after it." },
+      accept: ["zazozon duberem grazal balazun varal.", "zazozon danal gragel blalazun vayebel."],
+      reject: [
+        "zazozon duberem grazal blalazun varal.",
+        "zazozon bozerom gradol blalazun vowurol.",
+        "zazerom gragel blalazun vuzuvem.",
+        "zazozon vowurol bugorum grabal grugel blalazun.",
+      ],
     },
   ],
   prose: {
@@ -146,11 +214,6 @@ export const grammar = {
       },
     ],
     pending: [
-      {
-        anchor: "measures-and-percent.md#percent-and-percentage-points",
-        quote: "Only a `ra` or `ru` number takes `yo` or `yu`.",
-        why: "the parser accepts a rank with percent (`g#25%`, `grodozayol`); run-state R6, Differences",
-      },
       {
         anchor: "measures-and-percent.md#fractions",
         quote: "`g-N` right after a noun divides, unless the noun is a [measure](#measure-phrases) unit, which can take a negative amount",

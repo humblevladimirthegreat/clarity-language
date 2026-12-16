@@ -11,7 +11,8 @@ import { type Here, link, thing, termValues, unread, frameOf, detailOf, wordDeta
 import { listFrames, noKindBinder, joinModifiers } from "./read-joins.js";
 import { readParse, readDependent, holderFrame, holderParty, readIsland, readUnit } from "./read.js";
 import type { Term, Reading, Detail, Link, Frame } from "./types.js";
-import { detailNumber, isUnitWord } from "./value.js";
+import { detailNumber } from "./value.js";
+import { isUnitWord } from "../parse/stock-units.js";
 
 /**
  * A pronoun term. Its antecedent is the word the resolver's bind names: the term already read from that word, whatever

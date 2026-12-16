@@ -180,7 +180,7 @@ export const grammar = {
       ],
       accept: [
         "zazozon zol wrodol gelazem.", "zazozon zol wrar gelazem.", "zazozon zol wrer gelazem.", "zazozon zol wrawul gelazem.",
-        "zazozon zol w_-r gelazem.",
+        "zazozon zol w=_- gelazem.",
       ],
       reject: [
         "zazozon zol wragel gelazem.", "zazozon zol wrugel gelazem.", "zazozon zol wregel gelazem.", "zazozon zol w+3 gelazem.",
@@ -191,7 +191,7 @@ export const grammar = {
     {
       // The rank half, which the `/w/` number site (enforce-word.ts) runs as this row: `w#1`, a `w#` with digits
       // that is no plain count, and `w#-N`. `w#N` outside a single-name `zol` / `zuol` frame is `degreePlaceShape`
-      // (enforce.ts), the comparatives batch's, and stays in the hand entry.
+      // (enforce.ts): the row `reserved.degreePlaceShape` (comparatives/arity.ts), which cites this section too.
       id: "number.reserved.degreeRank",
       shape: "word",
       rejection: "degreeNumber",

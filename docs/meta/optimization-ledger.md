@@ -488,6 +488,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, no owner Bash call ran to its timeout and P1's last call came at its end (67 min)
   - hygiene-dedupe-engine 2026-12-15: not exercised, the probe matched a heredoc's `${…}`; no Bash call ran to a timeout and both owners exited at their report
   - rulings-speech-dependents 2026-12-16: not exercised, no Bash call ran to a timeout and no phase owner left a background task running; the probe matched only `$var` uses in commands that finished
+  - rulings-numbers 2026-12-16: not exercised, no Bash call ran to its timeout and no owner was left waiting at exit; the probe matched `$` in heredoc edit scripts
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -907,6 +908,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -982,6 +984,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1060,6 +1063,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1133,6 +1137,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1457,6 +1462,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1513,6 +1519,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1568,6 +1575,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -1691,6 +1699,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -1742,6 +1751,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -1857,6 +1867,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: harm, `deny-stdin-read` denied C4's (`ad5da1b9`) `f=src/parse/gloss-inverse.test.ts && { sed -n 1,58p $f; cat <<'EOF'…`, whose `$f` was set earlier in the same command, so it could not block (one retry); the 4 `diagnose-background` fires in P1 (two sleeps, the baseline verify) were right
   - hygiene-dedupe-engine 2026-12-15: helped, diagnose-background fired twice (once per launch, on the backgrounded baseline); both owners kept working beside it, the second waited with `verify --wait`, and no heredoc call ran to its timeout (9 heredoc calls, 0 deny-stdin-read fires)
   - rulings-speech-dependents 2026-12-16: helped, 6 `diagnose-background` fires (P1 1, P2 2, P3 3) on a baseline, `engine-diff --diff` and `verify`; each owner kept working, then waited with `engine-diff --wait`, `verify --wait` or `tail --pid` (P2 calls 63-70, P3 calls 47-55); no heredoc ran to its timeout, no `deny-stdin-read` fire
+  - rulings-numbers 2026-12-16: helped, 4 `diagnose-background` fires (one per owner, on the start baseline moved to the background) each reported the verify still running, and each owner went on mapping with no rerun or kill; 0 `deny-stdin-read` fires
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -1949,6 +1960,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-056 The planner gathers its own reads into one call
 
@@ -2043,6 +2055,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-060 follow-ups-prune --stale lists deleted-path and repeated items
 
@@ -2089,6 +2102,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -2165,6 +2179,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -2227,6 +2242,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: no effect, Cluster growth mean ratio 3.87 over 1 span in 1 phase against CLUSTER_FACTOR 2.5 (C8 only; C1–C7 were leaves and read no files in the owner)
   - hygiene-dedupe-engine 2026-12-15: no effect, Cluster growth mean ratio 13.19 over 3 spans in 1 phase (3.5, 19.9, 16.2 against CLUSTER_FACTOR 2.5); the C3 spans read only ~1k of file tokens through sed slices and scripted edits, so their ratios overstate growth
   - rulings-speech-dependents 2026-12-16: no effect, mean ratio 3.30 over 3 spans in 3 phases (C1a 0.9, C1 4.3, C2 4.7) against `CLUSTER_FACTOR` 2.5; C1a falls under half the mean
+  - rulings-numbers 2026-12-16: no effect, mean ratio 3.34 over 4 spans in 3 phases (P1 C1 2.0, P2 C2 4.1, P3 C3 3.2, C4 4.0) against `CLUSTER_FACTOR` 2.5; P1's context passed the threshold during C1 (fires from 16:13), and it handed off with C2 untouched
 
 ### OPT-065 Nudge a phase owner's lookup chains into one turn
 
@@ -2270,6 +2286,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: helped, `lookup-chain` fired once in P1 after calls 17–19; the owner's next 60 calls had no one-lookup chain of three or more
   - hygiene-dedupe-engine 2026-12-15: no effect, lookup-chain fired in c4f41292 after call 22, then calls 25-31 still came one lookup a turn (7 turns, ~67k weighted); in 28ad15d3 it fired at call 13 with no lookup after it
   - rulings-speech-dependents 2026-12-16: helped, 3 `lookup-chain` fires (one per owner, early); afterward each owner's lookups came 3-6 commands to a turn (P2 calls 20-35, P3 calls 29-35); P3's two flagged chains (79k, 43k) were batched, dependent turns, not one-lookup turns
+  - rulings-numbers 2026-12-16: no effect, one fire per owner (P1 call 19, P2 about call 33, P3 call 19, the preflight near its end); P1 batched its next reads (calls 20 to 23, 28 to 31) but chained again at 40 to 43 (121k), and P2 went on one per turn at 33 to 36 (105k)
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -2311,6 +2328,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -2373,6 +2391,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-069 move-heading lists the steps to retire an emptied page
 
@@ -2412,6 +2431,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -2474,6 +2494,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, trigger not met: 0 tokens of owner one-lookup chains after P1's fire
   - hygiene-dedupe-engine 2026-12-15: promote, after its lookup-chain fire c4f41292 ran a one-lookup chain of 7 turns, calls 25-31, ~67k weighted (most of it dependent greps of verify's log); not applied: a second fire per agent is outside the *Unattended* envelope (*at most once per agent*), so it stays deferred for the user
   - rulings-speech-dependents 2026-12-16: no effect, trigger not met: after the fire, no phase owner had a chain of one-lookup turns; P3's flagged chains (calls 32-35, 40-42; 122k) held 3-4 lookups a turn
+  - rulings-numbers 2026-12-16: promote, one-lookup chains after the fire of 121k (P1 calls 40 to 43) and 105k (P2 calls 33 to 36), over the 50k trigger; not applied: a second fire per agent is outside the *Unattended* envelope (*at most once per agent*), so it stays deferred for the user
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -2511,6 +2532,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -2548,6 +2570,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -2584,6 +2607,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -2620,6 +2644,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -2751,6 +2776,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -2784,6 +2810,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -2817,6 +2844,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -2850,6 +2878,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -2881,6 +2910,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -2912,6 +2942,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, the owner never started a third worker while two ran (two at a time over 9 workers)
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -2943,6 +2974,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -2973,6 +3005,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -3003,6 +3036,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -3033,6 +3067,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -3062,6 +3097,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -3107,6 +3143,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, every `verify --changed` ran in a leaf worktree with uncommitted edits
   - hygiene-dedupe-engine 2026-12-15: helped, 28ad15d3 call 13 ran `verify --changed` on a clean tree after a passing full verify; it read the FAIL as nothing to check and landed, with no rerun (1 call, ~7k)
   - rulings-speech-dependents 2026-12-16: helped, P1 call 57 ran `verify --changed` after committing and got the clean-tree FAIL; the owner did not rerun it or read it as a broken change, and went on to `engine-diff` and the full verify (calls 58-59)
+  - rulings-numbers 2026-12-16: not exercised, each `verify --changed` ran on a dirty tree (P1 call 65, P2 call 49, P3 call 28)
 
 ### OPT-093 Main's full-runs line wins over a worktree's stale copy
 
@@ -3135,6 +3172,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -3156,6 +3194,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -3176,6 +3215,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -3196,6 +3236,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -3212,6 +3253,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -3227,6 +3269,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -3242,3 +3285,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
+  - rulings-numbers 2026-12-16: not exercised, probe matched nothing

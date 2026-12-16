@@ -52,19 +52,16 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 - **closed ([D-61](design-decisions.md)):** A code takes no exponent and no percent: write the amount with `+` (`g+5%`). Spellings: `zazozon debebul g_e- vozedal.`, `zazozon debebul g_5% vozedal.`, `zazozon debebul g_5%* vozedal.`; parser: no word. Row `number.reserved.codeExponent`.
 - **closed ([D-62](design-decisions.md)):** Only `_` takes letters: write the code with `_` (`g_b12`). Spellings: `zazozon debebul g+b12 vozedal.`, `zazozon debebul g-b12 vozedal.`, `zazozon debebul g#b vozedal.`, `zazozon debebul g#-b vozedal.`, `zazozon debebul g_-b vozedal.`, `zazozon debebul g+-b vozedal.`, `zazozon debebul g_#b vozedal.`, `zazozon debebul grabubadol vozedal.`, `zazozon debebul grobul vozedal.`; parser: no word. Row `number.reserved.letterMarker`.
 - **closed ([D-45](design-decisions.md)):** A plain `/b/` word after the amount is the recipient (`zazozon duberem grazal balazun varal.`). Spellings: `zazozon thevum blugorum grugel blahelan vowurol.`; parser: `slotlessHost`. Row `slotlessHost`.
+- **closed ([D-45](design-decisions.md)):** A plain `/b/` word after the amount is the recipient (`zazozon duberem grazal balazun varal.`). Spellings: `zazozon duberem grazal blalazun varal.`, `zazozon bozerom gradol blalazun vowurol.`, `zazerom gragel blalazun vuzuvem.`, `zazozon vowurol bugorum grabal grugel blalazun.`; parser: `slotlessHost`. Row `slotlessHost.unit`.
 <!-- /generated -->
 
 <!-- generated:unassigned-rows comparatives -->
-- **open:** `w#N` needs one name before the fence to rank within. Write a place on a scale with one name before `zol` or `zuol` (`zazozon zol wrodol gelazem.`). Spellings: `zazozon zalazun zol wrodol gelazem.`, `zazozon zalazun zol wrogel gelazem.`, `zol wrodol gelazem.`, `zazozon wrodol gelazem.`, `zazozon zalazun zal wrodol gelazem.`, `zazozon zoel wrodol gelazem.`; parser: `degreePlaceShape`, `tieDegree`. Row `reserved.degreePlaceShape`.
+- **open:** `w#N` needs one name before the fence to rank within. Write a place on a scale with one name before `zol` or `zuol` (`zazozon zol wrodol gelazem.`). Spellings: `zazozon zalazun zol wrodol gelazem.`, `zazozon zalazun zol wrogel gelazem.`, `zol wrodol gelazem.`, `zazozon wrodol gelazem.`, `zazozon w#3 gelazem.`, `zazozon zalazun zol w#3 gelazem.`, `zazozon zalazun zal wrodol gelazem.`, `zazozon zoel wrodol gelazem.`; parser: `degreePlaceShape`, `tieDegree`. Row `reserved.degreePlaceShape`.
 <!-- /generated -->
 
 ### Ordinal `#0e0`
 
 - Ordinal **`#0e0`** (and its overlays): a rank with mantissa **`0`** and named exp **`0`**. A free **`±0e0`** reads as any **`±0eK`** does, zero measured to the ones place ([zero × exponent](/special-values#zero-exponent)); a rank at zero with the ones place written out has no job yet.
-
-### Codes (`_`)
-
-- **closed (D-61):** an exponent on **`_`** that the parser reads as letters (`_e`, `_1e`, `_5e3`, zero×exp, in free words and numeric prefixes). In a code `e` is the vowel letter, `wa` is the letter `w`, and `yu` is the letter `y`.
 
 ### Overlay `/y/` — no-mantissa digitless exp
 

@@ -232,6 +232,15 @@ describe("resolve — span and number anaphors", () => {
     assert.deepEqual(bindsOf("z+3 vuwalal. z=+3 vayul."), ["number z=+3→z+3"]);
   });
 
+  it("a number resume repeats the digits of the number it points back to, written or spoken (number-markers.md#number-endings)", () => {
+    // The latest earlier number with the same marker and the same body, past a nearer number with other digits.
+    assert.deepEqual(bindsOf("zazozon d_7 vayebel. zahelan d_8 vayebel. zalazun d=_7 vayebel."), ["number d=_7→d_7"]);
+    assert.deepEqual(bindsOf("zazozon d+12 vayebel. zalazun drabador vayebel."), ["number drabador→d+12"]);
+    assert.deepEqual(bindsOf("zazozon d+1e3 vayebel. zalazun drawageyabar vayebel."), ["number drawageyabar→d+1e3"]);
+    assert.deepEqual(bindsOf("zazozon d_b12 vayebel. zalazun d=_b12 vayebel."), ["number d=_b12→d_b12"]);
+    // Other digits, or the same digits under another marker, find nothing: `numberResumeUnbound` (invalid-forms.test.ts).
+  });
+
   it("digitless z=+ is not a resume; under question it is a fill-ask (digitless-exponents.md#a-number-with-no-digits)", () => {
     const statement = resolveOf("z+3 vuwalal. z=+ vayul.");
     assert.equal(statement.anaphors.some((a) => a.kind === "number"), false);

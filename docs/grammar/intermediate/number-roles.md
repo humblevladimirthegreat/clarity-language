@@ -22,7 +22,7 @@ Sections named by data:
 - #number-as-adverb-by-marker: 2 grammar row cites (src/grammar/)
 - #number-as-interjection-by-marker: 1 construction home, 1 grammar row cite (src/grammar/)
 - #number-as-discourse-marker-by-marker: 1 construction home, 1 grammar row cite (src/grammar/)
-- #number-as-degree: 1 rejection, 3 grammar row cites (src/grammar/)
+- #number-as-degree: 1 rejection, 4 grammar row cites (src/grammar/)
 - #number-as-stance-by-marker: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 6 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- number-roles.md
@@ -217,9 +217,9 @@ The endings still apply. `-l` is a newly stated item, and `-r` with a digit is *
 
 ### A number as a place on a scale {#number-as-degree}
 <a id="place-on-a-scale"></a>
-<!-- Agent summary: number on `/w/` = degree position right before an adjective or adverb. Only the ordinal marker gives a new reading: `w#N` (N from 2) = Nth place on that scale, in superlative shape: `zazozon zol gelazem.` the biggest → `zazozon zol wrodol gelazem.` the second biggest. Rank from 2 on any role with its own word for first place; on `/w/` that is the superlative itself (`zazozon zol gelazem`, no number). Count or fraction on `/w/` (`w+3`) not used; *twice as big* = the factor, the `/h/` number `hradol`, placed after the adjective of an equative (taught later, with the factor). -->
+<!-- Agent summary: number on `/w/` = degree position right before an adjective or adverb. Only the ordinal marker gives a new reading: `w#N` (N from 2) = Nth place on that scale, in superlative shape: `zazozon zol gelazem.` the biggest → `zazozon zol wrodol gelazem.` the second biggest. `w#N` only in this shape, one name before `zol` or `zuol`. Rank from 2 on any role with its own word for first place; on `/w/` that is the superlative itself (`zazozon zol gelazem`, no number). Count or fraction on `/w/` (`w+3`) not used; *twice as big* = the factor, the `/h/` number `hradol`, placed after the adjective of an equative (taught later, with the factor). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #number-as-degree | rows b1fd4afd774f | prose bd65feabf60f | first stamp by agent 2026-12-12
+stamp: #number-as-degree | rows 7af5b08a5d1c | prose 81f3a96637fb | confirmed by agent 2026-12-16, prose changed
 rows: 2 (src/grammar/numbers/roles.ts)
 row number.reserved.degreeCount | word | open | rejects degreeNumber
   slot: w body(markers ro|ruo) ; w -r body(tails none, groups ..0) ; w body(markers ra|ru, digits 0, tails wu, groups ..0)
@@ -242,6 +242,8 @@ On `/w/`, a number sits in the degree position right before an adjective or adve
 > [z-Azozon | z-rank/more | [w-2nd | g-big]]
 >
 > "Azozon is the second biggest."
+
+`w#N` is used only in this shape, with one name before `zol` or `zuol`.
 
 Where a role has its own word for first place, a rank number on that role counts from 2. On `/w/`, first place is the superlative itself: `zazozon zol gelazem`, with no number.
 

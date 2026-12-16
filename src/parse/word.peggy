@@ -101,6 +101,18 @@ function foldDigitlessTail(stem, digitless) {
   } else stem.digitlessExp = digitless;
 }
 
+// A code's fields (number-markers.md#letter-codes): no comma, spoken `the`, stands between a letter and a digit, in
+// either order (`_b,12`, `_1,b`), since the switch is audible; one between two digits or two letters splits two fields.
+function codeFieldsOk(groups) {
+  const isDigit = (c) => c >= "0" && c <= "9";
+  for (let i = 1; i < groups.length; i++) {
+    const left = groups[i - 1].code ?? groups[i - 1].mantissa;
+    const right = groups[i].code ?? groups[i].mantissa;
+    if (isDigit(left[left.length - 1]) !== isDigit(right[0])) return false;
+  }
+  return true;
+}
+
 // A numeric prefix's body (numeric-derivation.md, unassigned-reserved.md#numeric-prefixes): no percentage points
 // (`yu`), and none of the open cells: `+e0`, `+0e0`, `±Ne0`, `±0e-0`, `#0e0`, `-e-0`, `-e-N` past two,
 // the bare `+e-N` (a kind has no band below tens), `-eN`, `-N%`, and a rank (`#`, `#-`) with exponent digits,
@@ -371,9 +383,11 @@ OpaqueIsland
 
 // ── Free number words (writing + speech) ────────────────────────────────────
 
-// Plural **-x** parses on any number; enforce keeps it to plural labels (numbers.md § Labels).
+// Plural **-x** parses on any number; enforce keeps it to plural labels (numbers.md § Labels). A written word with
+// nothing after its marker symbol stops there (`g+`, `g~+`), with no ending letter (number-markers.md#body).
 freeNumber
-  = role:RolePrefix mark:WritingEndingMark? stem:WritingNumberStem ending:Ending? plural:PluralSuffix? {
+  = role:RolePrefix mark:WritingEndingMark? stem:WritingNumberStem ending:Ending?
+    &{ return !ending || stem.groups.length > 0 || !!stem.digitlessExp; } plural:PluralSuffix? {
       return makeWord(text(), {
         ...role,
         ending: endingFromWritingMark(mark, ending || "l"),
@@ -417,7 +431,8 @@ WritingMarker
 // A code (`_`, number-markers.md#letter-codes): fields of digits and letters, no exponent or percent. Letters are
 // always characters, so the ending comes from the mark (`z@_nl`), never a trailing letter.
 WritingCodeBody
-  = head:WritingCodeField tail:("," f:WritingCodeField { return f; })* &(PluralSuffix EOF / WS / EOF) {
+  = head:WritingCodeField tail:("," f:WritingCodeField { return f; })* &(PluralSuffix EOF / WS / EOF)
+    &{ return codeFieldsOk([head, ...tail]); } {
       return [head, ...tail];
     }
 
@@ -521,7 +536,7 @@ SpeechDigitGroups
 
 // A spoken code: one syllable per character, fields split by `the`. A vowel character follows a break `'`.
 SpeechCodeBody
-  = head:SpeechCodeField tail:("the" f:SpeechCodeField { return f; })* { return [head, ...tail]; }
+  = head:SpeechCodeField tail:("the" f:SpeechCodeField { return f; })* &{ return codeFieldsOk([head, ...tail]); } { return [head, ...tail]; }
   / "" { return []; }
 
 SpeechCodeField
@@ -983,7 +998,7 @@ citation
 numberCitation
   = mark:WritingEndingMark? stem:WritingNumberStem
     &{ return stem.groups.length > 0 || !!stem.digitlessExp || mark === "="; }
-    ending:Ending? plural:PluralSuffix? WordEnd {
+    ending:Ending? &{ return !ending || stem.groups.length > 0 || !!stem.digitlessExp; } plural:PluralSuffix? WordEnd {
       return makeWord(text(), {
         ending: endingFromWritingMark(mark, ending || "l"),
         plural: !!plural,

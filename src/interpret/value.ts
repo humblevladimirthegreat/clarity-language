@@ -16,6 +16,7 @@
  * (special-values.md#zero-exponent), so it has no point value. `+0eK` is the scalar `0`, zero to the 10^K place.
  */
 import { numberMarkerIdentity } from "../parse/resolve.js";
+import { isUnitWord } from "../parse/stock-units.js";
 import type { LexWord, NumberGroup, NumberStem } from "../parse/types.js";
 import type { Detail, Term } from "./types.js";
 
@@ -149,21 +150,6 @@ export function termNumber(term: Term): LexWord | undefined {
 export function termValue(term: Term): NumberValue | undefined {
   const word = termNumber(term);
   return word ? wordValue(word) : undefined;
-}
-
-/**
- * The stock units' roots (measures-and-percent.md#stock-units): on **-m** each names a unit; quantity words (`arolem`)
- * are not units. Neither the lexicon nor the measure rows mark a root as a stock unit, so the list is kept here and
- * `value.test.ts` checks it against the page's table.
- */
-export const STOCK_UNIT_ROOTS: ReadonlySet<string> = new Set([
-  "ozero", "ubere", "azero", "umuro", "umuda", "ogava", "uzule", "omowe", "owe", "ugoru",
-  "azuro", "ogoro", "amalo", "ovuva", "ebuvu", "evobo", "unoba", "awoba", "overo", "oduru",
-]);
-
-/** A stock unit word: a stock unit's root on **-m** (`ozerom`, *meter*; measures-and-percent.md#stock-units). */
-export function isUnitWord(word: LexWord): boolean {
-  return word.ending === "m" && word.reading === "ordinary" && word.family.kind === "content" && STOCK_UNIT_ROOTS.has(word.family.roots.join(""));
 }
 
 /**

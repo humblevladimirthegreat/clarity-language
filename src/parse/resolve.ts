@@ -18,6 +18,7 @@ import type {
   MorphWord,
   NpCoord,
   NumberMarker,
+  NumberStem,
   PairingRecord,
   ParseResult,
   PointerVowel,
@@ -51,7 +52,7 @@ const ROLE_FRAME_POS = new Set(["z", "d", "b", "v", "g", "h", "th"]);
  */
 export type Antecedent =
   | { kind: "content"; word: LexWord; stem: string; sense?: "l" | "m" | undefined }
-  | { kind: "number"; word: LexWord; identity: string }
+  | { kind: "number"; word: LexWord; identity: string; body: string }
   | { kind: "roleFrame"; word: LexWord; stem: string };
 
 /** A slot's filler: one word, or a joined group closed by its join word (pronouns.md#role-pointers). */
@@ -181,6 +182,16 @@ export function numberMarkerIdentity(marker: NumberMarker): string {
   if (marker === "_-" || marker === "rue") return "negativeLabel";
   if (marker === "+-" || marker === "rua") return "errorBound";
   return "label";
+}
+
+/**
+ * A number's whole body, the same for its written and its spoken form (`+12`, `rabado`): each group's exponent,
+ * mantissa, percent and code, then a digitless exponent and the calendar-ordinal reading. A number **-r** resumes only
+ * a number with the same body (number-markers.md#number-endings).
+ */
+export function numberBodyKey(stem: NumberStem): string {
+  const groups = stem.groups.map((g) => [g.exponentSign, g.exponentDigits, g.mantissa, g.percent, g.code].map((part) => part ?? "").join(":"));
+  return [groups.join(","), stem.digitlessExp ?? "", stem.calendarOrdinal ? "#" : ""].join("|");
 }
 
 /**
@@ -336,9 +347,10 @@ function bindNumber(ctx: Ctx, pronoun: LexWord): void {
   const family = pronoun.family;
   if (family.kind !== "number") return;
   const identity = numberMarkerIdentity(family.stem.marker);
+  const body = numberBodyKey(family.stem);
   const antecedent = bindLatest(
     ctx.antecedents,
-    (item) => item.kind === "number" && item.identity === identity,
+    (item) => item.kind === "number" && item.identity === identity && item.body === body,
   );
   ctx.anaphors.push({ pronoun, kind: "number", antecedent });
 }
@@ -966,6 +978,7 @@ function harvest(ctx: Ctx, word: LexWord): void {
       kind: "number",
       word,
       identity: numberMarkerIdentity(word.family.stem.marker),
+      body: numberBodyKey(word.family.stem),
     });
   }
 
