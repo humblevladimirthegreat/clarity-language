@@ -166,6 +166,20 @@
     "loop": "user-invocable-only",
     "schedule": "user-invocable-only",
     "plugin-authoring": "user-invocable-only",
-    "security-review": "name-only"
+    "security-review": "name-only",
+    "anthropic-skills:android-widget-builder": "user-invocable-only",
+    "anthropic-skills:iphone-widget-builder": "user-invocable-only",
+    "claude-approvals": "user-invocable-only",
+    "eval-builder": "user-invocable-only",
+    "fewer-permission-prompts": "user-invocable-only",
+    "workflow-authoring": "user-invocable-only",
+    "run": "user-invocable-only",
+    "init": "user-invocable-only",
+    "simplify": "user-invocable-only",
+    "code-review": "user-invocable-only",
+    "update-config": "user-invocable-only"
+  },
+  "env": {
+    "ENABLE_CLAUDEAI_MCP_SERVERS": "false"
   }
 }

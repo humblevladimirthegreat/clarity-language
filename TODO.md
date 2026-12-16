@@ -11,6 +11,8 @@ npm run run-queue -- --ceiling 99
 npm run run-queue -- --resume
 npm run runner-ui
 npm run release
+begin a driver session
+/compact we don't need to keep any info about past completed stories. We only need the instructions for how to continue the workflow
 
 # TODO
 -change banner from Ageben Grammar to Ageben Language, and make it non-sticky
@@ -30,7 +32,9 @@ npm run release
 -epic auditor
 -remove start/resume from runner UI
 -retire model selection and effort for planning in runner settings
--runner-ui: stop after should always show in story row. Suggest whether the "stop" run in runner stats is necessary. fix bug where can't set stop after story if stop after step is chosen.
+-runner-ui: "stop after" should always show in story row. Suggest whether the "stop" run in runner stats is necessary. fix bug where can't set stop after story if stop after step is chosen. "next" badge should understand parked stories. remove "mapping" from p1 status.
+-do reloads need to wait if transport=session?
+-open opportunities and ideas/agent-created should have refill?
 -investigate botched small-stories-skip-retro
 -clearer view on what optimize is doing
 -view past stories, can view retro/tips if there was one otherwise have button to start retro. stories that were done more than 20 stories ago are auto deleted
@@ -38,6 +42,7 @@ npm run release
 -runner-ui restart button
 -make the dev tooling model-agnostic
 -needs decision stories should have the same accept recommendation buttons as parked stories
+-review suspicious use of regex (likely means we need better structure)
 -migrate to ts 7.1 once stable and lints support it, revise effect v4 epic accordingly
 
 epic order (used later by):
