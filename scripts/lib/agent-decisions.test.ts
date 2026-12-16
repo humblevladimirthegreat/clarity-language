@@ -68,7 +68,7 @@ describe("agent decisions ledger", () => {
     assert.deepEqual(
       problemsOf(
         line("a", 1, { confidence: "sure" }),
-        line("a", 2, { class: "blocking" }),
+        line("a", 2, { class: "user" }),
         line("a", 3, { marks: "tentative" }),
         line("a", 4, { marks: "flagged,flagged" }),
         line("a", 5, { reviewed: "2026-12-15 user", verdict: "maybe" }),

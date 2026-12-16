@@ -5,8 +5,11 @@
  * appended or have their review cells filled, and their order carries no meaning.
  */
 
-/** A decision's class: `review-later`, or `autonomous` for a flagged autonomous decision (conducting.md#decision-classes). */
-export const DECISION_CLASSES = ["review-later", "autonomous"] as const;
+/**
+ * A decision's class: `review-later`, `autonomous` for a flagged autonomous decision, or `blocking` for one a phase owner
+ * accepted at high confidence (conducting.md#decision-classes, conducting.md#high-confidence-blocking).
+ */
+export const DECISION_CLASSES = ["review-later", "autonomous", "blocking"] as const;
 export type DecisionClass = (typeof DECISION_CLASSES)[number];
 export const DECISION_CONFIDENCES = ["high", "medium", "low"] as const;
 export type DecisionConfidence = (typeof DECISION_CONFIDENCES)[number];
