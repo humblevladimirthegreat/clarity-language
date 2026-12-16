@@ -220,6 +220,7 @@ The rules, each pinned by `src/interpret/equal.test.ts`:
 - **Unsettled pairs:** an `unordered` pair in different text order gives `unsettled`.
 - **The omitted act word:** a sentence with no `force` frame takes the statement act. This is a comparison rule; the reader still leaves the frame out (reader rule 4).
 - **Can on one adjective by its vowel:** *can* built into an adjective or a role word (`guzemexam`, `gwuzaruyoxam`) compares as `oda` on `/w/` before the plain word (`wodaxam guzemem`), which takes "the same `x`, vowel, and ending" ([ability fallback](../grammar/beginner/can-and-cant.md#ability-fallback)).
+- **The closed *iff* hinges as `thewum`:** `thohel` and `thebel` "make the same claim as `thewum`" ([closed hinges](../grammar/intermediate/because-and-iff.md#closed-hinges)), on `/th/` and on a noun's `/ɡ/` word; as a `/ɡ/` predicate the word still compares by its own root.
 - **Pronouns by referent.**
 - **Unread constructions** by construction, key, reason and word.
 - **Nested readings** recursively, in place.

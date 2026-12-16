@@ -120,8 +120,8 @@ export function enforceKindSingular(clause: Clause): void {
 
 /**
  * Checks a stand-in in an `/h/` unit's hosted `/b/` slot: an evidence channel takes `blarl` (evidentiality.md#evidence-clause),
- * a likeness or a hooked join may take `blarl`, and otherwise only a clause hinge hosts one, in the stacks it allows.
- * Throws `standInHost` or `hingeStack`.
+ * a likeness or a hooked join may take `blarl`, and otherwise only a clause hinge hosts one. Throws `standInHost`, or
+ * `hingeStack` for a hinge right before the channel; a hinge before a hinge is {@link enforceHingeStack}'s.
  */
 export function enforceHostedStandIn(units: Unit[], index: number, unit: HUnit, tables: ClassifyTables): void {
   const hosted = unit.hosted!;
@@ -144,13 +144,18 @@ export function enforceHostedStandIn(units: Unit[], index: number, unit: HUnit, 
   // A `u` stand-in only on `/b/`, after the so-that or the if hinge (row `standInHostUndo`); any other is `blarl`.
   enforceAfterRow("standInHostUndo", { word: host, after: bound }, tables);
   if (!bound.bl || (s !== "u" && s !== "a")) throw new ConstructionError("standInHost", `${host.raw} ${bound.raw}`);
-  const prev = units[index - 1];
-  if (prev?.kind === "h" && !prev.unit.hosted && isHinge(prev.unit.word)) {
-    const stack = `${prev.unit.word.overlay!.gloss} ${host.overlay!.gloss.replace(/^because\..*/, "because")}`;
-    if (stack !== "only-if because" && stack !== "although if") {
-      throw new ConstructionError("hingeStack", `${prev.unit.word.raw} ${host.raw}`);
-    }
-  }
+}
+
+/**
+ * A hinge with no `/b/` of its own right before another hinge is a stack, whatever the second one hosts (a noun, a
+ * stand-in, nothing). Two stacks have a reading: *only because* (`thebem thahum`, `gebem gahum`,
+ * because-and-iff.md#choosing-a-hinge) and *even if* (`thezem thohem`, because-and-iff.md#unless-and-even-if). Throws
+ * `hingeStack` for any other.
+ */
+export function enforceHingeStack(lead: { word: LexWord; hosted?: unknown } | undefined, hinge: LexWord): void {
+  if (!lead || lead.hosted || !isHinge(lead.word) || !isHinge(hinge)) return;
+  const stack = `${lead.word.overlay!.gloss} ${hinge.overlay!.gloss.replace(/^because\..*/, "because")}`;
+  if (stack !== "only-if because" && stack !== "although if") throw new ConstructionError("hingeStack", `${lead.word.raw} ${hinge.raw}`);
 }
 
 /** `+` / `-` of a signed offset in a hosted `/b/` (digitless `brul`, or a measure amount); zero has no sign. */
@@ -421,6 +426,10 @@ export function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
     if (unit.kind === "h" && hosted && (isStandIn(hosted.bound) || (hosted.grounds && isStandIn(hosted.grounds)))) {
       enforceHostedStandIn(units, i, unit.unit, tables);
     }
+    if (unit.kind === "h") {
+      const prev = units[i - 1];
+      enforceHingeStack(prev?.kind === "h" ? prev.unit : undefined, unit.unit.word);
+    }
     if (unit.kind === "h") enforceSayHost(unit.unit);
     if (unit.kind === "h" && isAsOfOverlay(unit.unit.word)) {
       if (unit.unit.word.pos === "th") thAsOf += 1;
@@ -532,6 +541,7 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
         case "npPackage":
           // A noun takes at most one as-of word, a pair or a resume (as-of.md#as-of).
           if (node.pkg.adjs.filter((adj) => isAsOfOverlay(adj.word)).length > 1) throw new ConstructionError("asOfPerHost", "two as-of pairs on one noun");
+          node.pkg.adjs.forEach((adj, i) => enforceHingeStack(node.pkg.adjs[i - 1], adj.word));
           return;
         case "hUnit":
           enforceAfterRow("hookedJoinPointBackLandmark", { word: node.unit.word, after: node.unit.hosted?.bound }, tables);

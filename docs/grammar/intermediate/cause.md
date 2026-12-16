@@ -31,7 +31,7 @@ English *makes it happen* can name how a result comes about or the one who makes
 ### What makes it happen {#mechanism}
 <!-- Agent summary: CAUSE = root `ewo` as a stance word. `thewom` right before a hinge: the hinge still names the condition (its `bl-` word), and CAUSE says that condition is how the result is produced (the mechanism). Contrast: `zalazun vobuvul thahum blavulul.` (fire named as the reason; plain `thahum` leaves the mechanism unstated) vs `zalazun vobuvul thewom thahum blavulul.` (fire is what makes Alazun pour). English *habit* / *triggered by*, when the trigger is how the act is produced = this same stack: trigger in the hinge's `/b/`, verb stays the ordinary act; `thahum` = trigger claimed as a fact (`zazozon vowurol thewom thahum blerulal.`), `thohem` = not claimed (`zazozon vowurol thewom thohem blerulal.`). ≠ `hual` *always* (the act holds at every time, no trigger: `zazozon vowurol hual.`); ≠ `herulal hal` *only when it rains* (when the walking counts, not that rain produces it: `zazozon vowurol herulal hal.`). `wewom` right before an adjective → CAUSE applies only to that adjective: the mechanism produces that one property (`zazozon wewom gelunem vowurol.`). Plain words: `zewol` a machine, `vewol` to operate / engage. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #mechanism | rows 0cc4ee59e9fb | prose e57053e9651b | confirmed by agent 2026-12-14, prose changed
+stamp: #mechanism | rows 29add6c51d53 | prose e57053e9651b | confirmed by agent 2026-12-16, prose unchanged
 rows: 2 (src/grammar/causation/core.ts)
 form thewom / wewom = CAUSE | set overlay.cause
 row overlay.ewom.th | word | allowed
@@ -236,5 +236,5 @@ The one who pours stays the subject; the one who makes it happen goes in the `bl
 
 z-wheel | v-stop | [th-CAUSE | bl-Alazun]
 
-For *make*, the causer comes right after **`thewom`** with no hinge; a because hinge takes an act or a thing, not a person.
+For *make*, the causer comes right after **`thewom`** with no hinge. With **`thahum`** between them, the name reads as a named event or place that is the mechanism, such as a storm called Alazun, and not as the person who makes the wheel stop.
 :::

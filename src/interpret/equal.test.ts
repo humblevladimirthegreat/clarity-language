@@ -174,6 +174,13 @@ describe("sameReadings: the default tables", () => {
       ["zazozon dogozel guzemexam vayebel.", "zazozon dogozel wodaxam guzemem vayebel.", "same"],
       ["zalazun gwuzaruyoxam.", "zalazun gwuzaruyoxom.", "different"],
       ["zazozon dogozel guzemexam vayebel.", "zazozon dogozel gozuyexam vayebel.", "different"],
+      // The closed *if* and *only if* hinges make the same claim as thewum (because-and-iff.md#closed-hinges), on /th/
+      // and on a noun's /ɡ/ word; a closed time hinge keeps its own reading.
+      ["zazozon vowurol thohel blarl zalazun vezuvel.", "zazozon vowurol thewum blarl zalazun vezuvel.", "same"],
+      ["zazozon vowurol thebel blerulal.", "zazozon vowurol thohel blerulal.", "same"],
+      ["zalazun dowurol gohel blozulul vayebel.", "zalazun dowurol gewum blozulul vayebel.", "same"],
+      ["zazozon vowurol thohel blerulal.", "zazozon vowurol thohem blerulal.", "different"],
+      ["zazozon vowurol herol blozulul.", "zazozon vowurol herom blozulul.", "different"],
       // On the meaning view, a join word compares by the values it is read with (clause-sequence.md#clause-sequence).
       ["zazozon vehohel xun zazozor vowurol.", "zazozon vehohel xan zazozor vowurol vul.", "same"],
       // A tag pair names both tags, not the first alone (tag-pronouns.md#tag-pairs).

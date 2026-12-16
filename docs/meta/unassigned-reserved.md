@@ -401,7 +401,7 @@ Source: [dependents.md](/stand-in-vowels#stand-in)
 <!-- /generated -->
 
 <!-- generated:unassigned-rows causation -->
-- **open:** Two hinges in a row before a stand-in, other than `thebem thahum` (*only because*) and `thezem thohem` (*even if*): no page says what such a stack means yet. Stack only `thebem thahum` (*only because*) or `thezem thohem` (*even if*). Spellings: `zazozon vowurol thahum thebem blarl zalazun vezuvel.`, `zazozon vowurol thohem thahum blarl zalazun vezuvel.`, `zazozon vowurol thebem thohem blarl zalazun vezuvel.`, `zazozon vowurol thohel thahum blarl zalazun vezuvel.`, `zazozon vowurol herol thahum blarl zalazun vezuvel.`, `zazozon vowurol thahum theyom blarl zalazun vezuvel.`; parser: `hingeStack`. Row `hingeStack`.
+- **open:** Two hinges in a row, other than `thebem thahum` (*only because*) and `thezem thohem` (*even if*), whatever follows the second: no page says what such a stack means yet. Stack only `thebem thahum` (*only because*) or `thezem thohem` (*even if*). Spellings: `zazozon vowurol thahum thebem blarl zalazun vezuvel.`, `zazozon vowurol thohem thahum blarl zalazun vezuvel.`, `zazozon vowurol thebem thohem blarl zalazun vezuvel.`, `zazozon vowurol thohel thahum blarl zalazun vezuvel.`, `zazozon vowurol herol thahum blarl zalazun vezuvel.`, `zazozon vowurol thahum theyom blarl zalazun vezuvel.`, `zazozon vowurol thahum thebem blerulal.`, `zazozon vowurol thohem thebem blerulal.`, `zazozon vowurol herol thahum blerulal.`, `zazozon vowurol thahum thebem.`, `zerulal gahum gebem blugalal.`; parser: `hingeStack`. Row `hingeStack`.
 <!-- /generated -->
 
 ## Sentence linkers (`/x/`)

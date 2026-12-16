@@ -189,7 +189,7 @@ row dependentStanceOnly | predicate | open | rejects dependentStanceOnly
   reject: zazozon vowurol thezem blarl hwavul.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hinges | rows 8f45ddebcf81 | prose 2388f6168c19 | confirmed by agent 2026-12-16, prose unchanged
+stamp: #hinges | rows 1e68d3990b69 | prose 2388f6168c19 | confirmed by agent 2026-12-16, prose unchanged
 rows: 15 (src/grammar/dependents/hinges.ts)
 form thahum = because | set overlay.clauseHinge
 form thezem = although | set overlay.clauseHinge
@@ -205,7 +205,7 @@ row overlay.ahum.th | word | allowed
   slot: th root ahum {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
   solve: fn nounCondition
-  also cites: dependents.md#hinges
+  also cites: dependents.md#hinges, because-and-iff.md#choosing-a-hinge
   accept: zazozon vozuyel thahum blarl zalazun vowurol.
 row overlay.ezem.th | word | allowed
   slot: th root ezem {overlay.clauseHinge}
