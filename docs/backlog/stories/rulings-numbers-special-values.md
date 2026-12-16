@@ -35,3 +35,16 @@ Save an `engine-diff` record before the first change. Measure each rejection's d
 - The phase report names, for each item, the rule that settled it, or that it was already settled; item 12 is confirmed unchanged.
 - `npm run verify -- --changed` passes.
 - `npm run build` is clean.
+
+## Open decisions
+
+1. **A rank with a zero mantissa and an exponent with digits (items 11 and 13).** The story has item 13 reject `g#0e-1` by rule 1, and item 11 allow `g#0e0` with the zero-to-the-ones-place reading. Rule 1 needs a page sentence that rules the form out, and the one the item rests on (*Only amounts take the engineering null `±0e-1`*) left `special-values.md` on 2026-12-09 with the engineering null itself (D-94), so no sentence rules `g#0e-1` out. And on a rank an exponent with digits is a generation, not a place (`generations.md#generation-counting`), so neither form reads as zero to a place: both compose as the zeroth member of generation K, `#0` being *numbered zeroth, still a place in the series*. The parser accepts every `g#0eK`.
+   - (a) Every `#0eK` stays accepted with the generation reading: `g#0e0` is the zeroth of the current generation and `g#0e-1` the zeroth of the generation above. Both become accept witnesses of `number.exp.zero`, `special-values.md#zero-exponent` gains a sentence that sends a rank's exponent to generations, the hand entry *Ordinal `#0e0`* goes, and item 13 rejects nothing.
+   - (b) Only an amount takes a zero mantissa before an exponent with digits: every `#0eK` (`g#0e0`, `g#0e-1`, `g#0e3`, `x#0e1`) is `closed` under a new design decision and rejected, item 11's `g#0e0` with them.
+   - (c) The story's letter: `g#0e0` is `allowed` and `g#0e-1` is rejected, with a rule stated for which exponents a zero rank takes.
+
+   **Class:** blocking, Scope.
+   **Recommendation (medium):** (a). A learner who knows the generations page and `#0` reads `g#0e-1` with no new rule, and no page gives a cost for the form; (b) and (c) each add an exception the learner must learn, and (c) has no rule behind where it draws the line.
+   **Settled by:** whether a zero-numbered member of a generation is wanted at all (a version 0 one level down, a point 0 under the current point); if it is not, (b) is the one consistent rejection.
+
+   **User decision (2026-12-16):** (a). A learner who knows the generations page and `#0` reads `g#0e-1` with no new rule, and no page gives a cost for the form; (b) and (c) each add an exception the learner must learn, and (c) has no rule behind where it draws the line.
