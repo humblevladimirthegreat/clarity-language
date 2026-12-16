@@ -228,6 +228,11 @@ const ROWS: Row[] = [
     rejection: "standInHost",
     valid: "thahum blarl zazozon vehohel",
   },
+  // A plain `/b/` stand-in right after a clause hinge is the hinge's, and a hinge's stand-in is `bl-`.
+  { invalid: "zalazun vebumol thezem barl zagayul.", rejection: "standInHost", valid: "zalazun vebumol thezem blarl zagayul." },
+  { invalid: "zazozon vowurol thohem burl zalazun vezuvel.", rejection: "standInHost", valid: "zazozon vowurol thevemem barl zalazun vezuvel." },
+  { invalid: "zalazun vehohel. zazozon varth.", rejection: "standInRole", valid: "zalazun vehohel. zazozon vezuyol darth." },
+  { invalid: "zazozon varl zalazun vehohel.", rejection: "standInRole", valid: "zazozon varn zalazun vehohel." },
   {
     invalid: "zazozon vowurol thahum blurl zalazun vezuvel.",
     rejection: "standInHostUndo",

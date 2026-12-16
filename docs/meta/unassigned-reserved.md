@@ -125,7 +125,7 @@ Source: [restrictors.md](/restrictors)
 Source: [joins.md](/joins), [verb-and-stance-joins.md](/verb-and-stance-joins#stance-joins)
 
 <!-- generated:unassigned-rows joins -->
-- **open:** On an empty set **-x** contradicts the **-l** (*several nobodies*), and on a universal it repeats it; a named package with associates has no job yet. Spellings: `zalx vowurol.`, `zamx vowurol.`, `zanx vowurol.`; parser: `joinPlural`. Row `joinPlural`.
+- **open:** On an empty set **-x** contradicts the **-l** (*several nobodies*), and on a universal it repeats it; a named package with associates has no job yet. Spellings: `zalx vowurol.`, `zamx vowurol.`, `zanx vowurol.`, `darlx`; parser: `joinPlural`. Row `joinPlural`.
 - **closed ([D-69](design-decisions.md)):** For *someone*, use `zeyel zar`, or the tag `zwal` when you will return to them. Spellings: `zumen vowurol.`, `zazozon dumen vayebel.`, `xumen.`, `zumenx vowurol.`; parser: `retiredSomeone`. Row `retiredSomeone`.
 - **closed ([D-39](design-decisions.md)):** To deny or single out one clause, put the join on its verb or noun (`vowurol vul`, `zazozon zal`). Spellings: `zazozon vowurol xul.`, `zazozon vowurol xal.`; parser: `clauseSingleItem`. Row `clauseSingleItem`.
 - **open:** No reading is guessable: `xon` and `xaon` put rank or order into a sequence that is already ordered, `xoen` could be *at the same time* or *in either order*, and `xuan` / `xuen` (*everything but* / *anything but*) have no clause job. `xon` is also a departure mark after a name. For *and then*, use `xan`. Spellings: `zazozon vehohel xon zazozor vowurol.`, `zazozon vehohel xuan zazozor vowurol.`, `zazozon vehohel xuen zazozor vowurol.`, `zazozon vehohel xaon zazozor vowurol.`, `zazozon vehohel xoen zazozor vowurol.`; parser: `sequenceSeries`. Row `sequenceSeries`.
@@ -385,7 +385,7 @@ Source: [causation.md](/because-and-iff#choosing-a-hinge), [relations.md](/relat
 
 <!-- generated:unassigned-rows knowing -->
 - **closed ([D-85](design-decisions.md)):** Spellings: `zazozon wohevem yamul.`, `zalazun wohevem vudurum.`; parser: `unpickedHost`. Row `unpickedHost`.
-- **closed ([D-87](design-decisions.md)):** Spellings: `zahelan wohevem thomal vagamul.`, `zahelan wohevem thomar vagamul.`; parser: `unpickedEnding`. Row `unpickedEnding`.
+- **closed ([D-87](design-decisions.md)):** Spellings: `zahelan wohevem thomal vagamul.`, `zahelan wohevem thomar vagamul.`, `zazozon vezuyol darl gohevem zalazun vehohel.`; parser: `unpickedEnding`. Row `unpickedEnding`.
 - **closed ([D-86](design-decisions.md)):** Spellings: `zalazun wohevem welazem gonumul.`, `zalazun wohevem gonumum.`; parser: `unpickedContent`. Row `unpickedContent`.
 <!-- /generated -->
 
@@ -410,6 +410,7 @@ Source: [dependents.md](/stand-in-vowels#stand-in)
 - **closed ([D-76](design-decisions.md)):** *Despite* + a noun is `thezem` + a `bl-` noun (`zazozon vowurol thezem blalazun.`); `hezem blarl` is *whereas*. Spellings: `zazozon vowurol hezem blalazun.`, `zazozon vowurol hezem blozulul.`; parser: `retiredDespiteHinge`. Row `retiredDespiteHinge`.
 - **closed ([D-32](design-decisions.md)):** For *such*, use whole-stem `-r`; for *like that*, `hewem blarth`. Spellings: `garl`, `garth`, `garm`, `garn`; parser: `standInRole`. Row `standInRole`.
 - **open:** Not guessable: a sentence filling an adverb slot could be its manner, its time, or its condition. For *such*, use whole-stem `-r`; for *like that*, `hewem blarth`. Spellings: `harth`, `tharn`, `warl`, `harl`, `thorm`, `hurm`, `worth`, `thern`; parser: `standInRole`. Row `reserved.standInRole.hwth`.
+- **open:** Not guessable: a verb standing for a sentence could be *does so*, *says so* or *is so*. For *does so*, say the verb again; for *says so*, a say verb with `darth` (`zazozon vezuyol darth.`). Spellings: `varl`, `varm`, `varth`, `vorl`, `verth`, `vaorl`, `zalazun vehohel. zazozon varth.`; parser: `standInRole`. Row `reserved.standInRole.v`.
 - **closed ([D-82](design-decisions.md)):** For clause *and*, use the clause join `xal` or `xan` (`zazozon vowurol xal zalazun vehohel.`). Spellings: `xarl`, `xorl`, `xerl`, `xurl`, `xarm`, `xorm`, `xerm`, `xurm`; parser: `standInClause`. Row `standInClause`.
 <!-- /generated -->
 
@@ -418,7 +419,6 @@ Source: [dependents.md](/stand-in-vowels#stand-in)
 <!-- /generated -->
 
 - **open:** forward, back and named stand-ins (`-rl` `-rm` `-rth` `-rn`) on `/y/`, and back and named stand-ins (`-rth` `-rn`) on `/x/`. Not guessable: `/x/` and `/y/` words already open sentences. *Such* is whole-stem **-r** and *like that* is `hewem blarth`.
-- **open:** **-x** on a stand-in. A stand-in stands for what a sentence says, which is not a group.
 
 ## Sentence linkers (`/x/`)
 
@@ -528,7 +528,7 @@ Source: [clause.md](/clause)
 <!-- generated:unassigned-rows fill-ask -->
 - **closed ([D-79](design-decisions.md)):** A blank answer keeps its blank's letter. Spellings: `yel bar zahelan vowurol. zazozon.`, `yel war guzemel zazozon. hanurul.`, `yel war guzemel zazozon. hal.`; parser: `replyLetterMismatch`. Row `replyLetterMismatch`.
 - **closed ([D-80](design-decisions.md)):** The host is written after it (`wal guzemel.`). Spellings: `welazem.`, `yel zazozon vowurol. welazem.`, `yel zazozon guzemel gelazem vowurol. wal.`; parser: `wReplyHostless`. Row `wReplyHostless`.
-- **closed ([D-81](design-decisions.md)):** Give it the sentence it answers, a verb, or a subject + predicate. Spellings: `hanurul.`, `zevelal thohem blerulal.`, `wal guzemel.`, `zazozon vowurol. azozon. azozon. hanurul.`; parser: `shortReplyNoSentence`. Row `shortReplyNoSentence`.
+- **closed ([D-81](design-decisions.md)):** Give it the sentence it answers, a verb, or a subject + predicate. Spellings: `hanurul.`, `zevelal thohem blerulal.`, `wal guzemel.`, `zazozon vowurol. azozon. azozon. hanurul.`, `zazozon balazun darl vezuyol zagayul veruvol.`; parser: `shortReplyNoSentence`. Row `shortReplyNoSentence`.
 - **open:** A lone `/b/` noun with nothing before it (as on a gift tag: *For Azozon.*) has no reading of its own yet: it is rejected as a short reply with no sentence. Spellings: `bazozon.`; parser: `shortReplyNoSentence`. Row `reserved.loneBNoun`.
 <!-- /generated -->
 

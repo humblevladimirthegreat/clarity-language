@@ -487,8 +487,10 @@ function hostedType(token: IToken, before: IToken[], after: IToken[]): TokenType
     if (!isScopeThoVerb(host) && joinClosesAhead(after)) return HostedBJoined;
     return (token.payload as LexWord | undefined)?.family.kind === "number" ? HostedBNumber : HostedBNoun;
   }
-  // A `/z/` or `/d/` stand-in there is still read as hosted, so `standInHost` names the slip (`thahum blarl`).
-  const lockable = locked || (token.payload as LexWord | undefined)?.pos !== "b";
+  // A `/z/` or `/d/` stand-in there is still read as hosted, so `standInHost` names the slip (`thahum blarl`). So is
+  // a plain `/b/` one right after a clause hinge (`thezem barl`): a hinge's stand-in is `blarl` (dependents.md#hinges).
+  const afterHinge = (host.payload as LexWord | undefined)?.overlay?.kind === "clause_hinge";
+  const lockable = locked || afterHinge || (token.payload as LexWord | undefined)?.pos !== "b";
   if (lockable && tokenIs(token, Odo) && tokenIs(host, H, Factor, HScale, HZone)) return HostedOdo;
   if (locked && token.tokenType === OdoB && isLateOdoAt(before)) return LateOdo;
   if (isAmountAt(token, before)) return Amount;

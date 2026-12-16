@@ -21,11 +21,12 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #which-noun: 2 grammar row cites (src/grammar/)
-- #dependent-clauses: 7 construction homes, 1 rejection, 3 interpreter classes, 2 boundary cells, 21 grammar row cites (src/grammar/)
-- #hinges: 2 rejections, 9 overlay rows, 6 interpreter classes, 1 frame key, 13 pair-table rules, 23 grammar row cites (src/grammar/)
+- #dependent-clauses: 7 construction homes, 1 rejection, 3 interpreter classes, 2 boundary cells, 23 grammar row cites (src/grammar/)
+- #hinges: 2 rejections, 9 overlay rows, 6 interpreter classes, 1 frame key, 13 pair-table rules, 24 grammar row cites (src/grammar/)
 - #time-hinges: 6 grammar row cites (src/grammar/)
 - #so-that: 1 rejection, 3 grammar row cites (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
+- #beginner-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- dependents.md
 -->
 
@@ -57,9 +58,9 @@ You need a second sentence only when the description is a clause. A later lesson
 **Compare with:** English *that* has a second job. In *Azozon tells Alazun **that** a dog runs*, the part after *that* is what Azozon tells, and it doesn't describe the dog. That's a dependent clause (next section).
 
 ### Dependent clauses {#dependent-clauses}
-<!-- Agent summary: a whole sentence fills one role in another = dependent clause; a stand-in holds its place in the main sentence. `darl` (`d` + `a` + `-rl`) = *that …* as direct object; `derl` (vowel `e`) = *whether …*, a yes or no left open; English *if* is `derl` when *whether* fits in its place with the same meaning. Stand-in ends its sentence because the sentence it stands for comes right after it (the next full sentence is its content); the words before it go in any order, and the person told is plain `/b/` before it. Inner sentence: no `/y/`; names its own `/z/` even where English drops it (*wants to walk*). Outer sentence stays a statement → period, also after `derl`. Main sentence's act word and `/th/` stance words are about the main claim only (`thevemem zazozon vezuyol balazun darl …` = you doubt the telling). Near misses: *the dog that runs* = a description of the dog (#which-noun), never `darl` on a noun; *because …* = hinge + stand-in. -->
+<!-- Agent summary: a whole sentence fills one role in another = dependent clause; a stand-in holds its place in the main sentence. `darl` (`d` + `a` + `-rl`) = *that …* as direct object; `derl` (vowel `e`) = *whether …*, a yes or no left open; English *if* is `derl` when *whether* fits in its place with the same meaning. Stand-in ends its sentence because the sentence it stands for comes right after it (the next full sentence is its content); the words before it go in any order, and the person told is plain `/b/` before it. Inner sentence: no `/y/`; where English drops who does its verb (*wants to walk*), write the name again as its `/z/`; with no `/z/` word it says nothing about who does it, like any sentence (no-subject.md#no-subject). Outer sentence stays a statement → period, also after `derl`. Main sentence's act word and `/th/` stance words are about the main claim only (`thevemem zazozon vezuyol balazun darl …` = you doubt the telling). Near misses: *the dog that runs* = a description of the dog (#which-noun), never `darl` on a noun; *because …* = hinge + stand-in. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows 7dbfb80b2e10 | prose 76fd60494446 | confirmed by agent 2026-12-16, prose unchanged
+stamp: #dependent-clauses | rows a5677da15b9c | prose d869cb9687ca | confirmed by agent 2026-12-16, prose changed
 rows: 8 (src/grammar/dependents/stand-ins.ts)
 form a / e | set parser.STAND_IN_CONSTRUCTIONS
 row token.standIn | word | allowed
@@ -92,7 +93,7 @@ row standIn.e | word | allowed
 row sentence.npPackage.Odo | placement | allowed
   template: [clause] standIn:-rl|rm|rn
   reads: structure | key slot:dependent
-  also cites: dependents.md#dependent-clauses, dependents.md#dependent-clauses
+  also cites: dependents.md#dependent-clauses, dependents.md#dependent-clauses, dependents.md#dependent-clauses
   accept: zazozon vezuyol balazun darl zodozel veruvol.
   reject: zazozon vayebel dodozel darl zodozel veruvol. (joinlessRun)
 row sentence.hUnitRule.Odo | placement | allowed
@@ -103,18 +104,18 @@ row sentence.hUnitRule.Odo | placement | allowed
 row standInHost | predicate | allowed | rejects standInHost
   slot: h|th ; -rl|rm
   predicate: enforceHostedStandIn (kept as code)
-  also cites: dependents.md#hinges
+  also cites: dependents.md#hinges, dependents.md#hinges, dependents.md#beginner-fix-it
   accept: zazozon vowurol thahum blarl zalazun veruvol.
   reject: zazozon vowurol thahum darl zalazun veruvol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows fb3cb1433b2f | prose 76fd60494446 | confirmed by agent 2026-12-16, prose unchanged
+stamp: #dependent-clauses | rows 25f7e1287f07 | prose d869cb9687ca | confirmed by agent 2026-12-16, prose changed
 rows: 2 (src/grammar/dependents/stand-in-vowels.ts)
 form o / u | set parser.STAND_IN_CONSTRUCTIONS
 row standIn.o | word | allowed
   slot: z|d|b root o {parser.STAND_IN_CONSTRUCTIONS} -rl|rm
   reads: link | key lexReading:standIn
-  also cites: stand-in-vowels.md#stand-in
+  also cites: stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in
   accept: zazozon vezuyol balazun dorl vehohel.
 row standIn.u | word | allowed
   slot: z|d|b root u {parser.STAND_IN_CONSTRUCTIONS} -rl|rm
@@ -123,7 +124,7 @@ row standIn.u | word | allowed
   accept: zazozon vezuyol balazun durl vehohel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows e1e41004ff9a | prose 76fd60494446 | confirmed by agent 2026-12-16, prose unchanged
+stamp: #dependent-clauses | rows e1e41004ff9a | prose d869cb9687ca | confirmed by agent 2026-12-16, prose changed
 rows: 1 (src/grammar/fill-ask.ts)
 form e | set parser.STAND_IN_CONSTRUCTIONS
 row standIn.e.blank | word | allowed
@@ -144,7 +145,7 @@ Sometimes a whole sentence fills one role in another sentence. In *Azozon tells 
 
 Alazun is the person told, a plain `/b/` word in the main sentence, so `balazun` comes before `darl`. The words before `darl` can go in any order: `zazozon balazun vezuyol darl zodozel veruvol.` says the same thing.
 
-You write the inner sentence like any other, with two things to watch. Don't open it with `/y/`, because it isn't a new turn, and the stand-in's vowel already says what kind of content it is (`a` for *that …*). And it names who does its verb with a `/z/` word, even where English drops that person (*wants to walk*): write the name again.
+You write the inner sentence like any other, with two things to watch. Don't open it with `/y/`, because it isn't a new turn, and the stand-in's vowel already says what kind of content it is (`a` for *that …*). And where English drops the person who does its verb (*wants to walk*), write the name again as a `/z/` word. Like any sentence, an inner sentence with no `/z/` word [says nothing about who does it](no-subject.md#no-subject).
 
 For English *whether*, change the stand-in's vowel to `e`: **`derl`**. Watch the vowel in this pair:
 
@@ -639,7 +640,7 @@ z-Alazun | v-see | d-whether-clause | z-Azozon | v-run
 
 z-Alazun | v-peek | [th-although | bl-guard]
 
-*Despite* takes a noun: put the guard in a `bl-` word right after **`thezem`**. With **`blarl`**, `zagayul` becomes a whole sentence of its own.
+*Despite* takes a noun: put the guard in a `bl-` word right after **`thezem`**. A hinge's stand-in is **`blarl`**, never plain `barl`, and with **`blarl`**, `zagayul` becomes a whole sentence of its own.
 :::
 
 **2.** *Azozon tells Alazun that a guard runs.* <!-- lint: error -->`zazozon balazun darl vezuyol zagayul veruvol.`

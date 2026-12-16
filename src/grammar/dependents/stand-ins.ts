@@ -106,8 +106,10 @@ export const grammar = {
         { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
         { anchor: "dependents.md#dependent-clauses", quote: "The words before `darl` can go in any order: `zazozon balazun vezuyol darl zodozel veruvol.` says the same thing." },
         { anchor: "dependents.md#dependent-clauses", quote: "**Compare with:** in *the dog that runs*, *that* says which dog, so it [describes the dog](#which-noun), and `darl` never goes on the noun." },
+        { anchor: "dependents.md#dependent-clauses", quote: "Like any sentence, an inner sentence with no `/z/` word [says nothing about who does it](no-subject.md#no-subject)." },
       ],
-      accept: ["zazozon vezuyol balazun darl zodozel veruvol.", "zazozon balazun vezuyol darl zodozel veruvol.", "zazozon vayebel derl zalazun vowurol."],
+      // The dependent with no `/z/` is any sentence with none (no-subject.md#no-subject): nothing is said of who does it.
+      accept: ["zazozon vezuyol balazun darl zodozel veruvol.", "zazozon balazun vezuyol darl zodozel veruvol.", "zazozon vayebel derl zalazun vowurol.", "zazozon vezuyol balazun darl vehohel."],
       reject: [{ text: "zazozon vayebel dodozel darl zodozel veruvol.", rejection: "joinlessRun" }],
       same: [["zazozon vezuyol balazun darl zodozel veruvol.", "zazozon balazun vezuyol darl zodozel veruvol."]],
     },
@@ -130,13 +132,14 @@ export const grammar = {
         { anchor: "dependents.md#dependent-clauses", quote: "*Because Alazun walks* gives a reason and fills no role, so its stand-in needs a hinge word in front of it (next section)." },
         { anchor: "dependents.md#hinges", quote: "The pair goes last in the main sentence for the same reason [`darl` does](#dependent-clauses): the sentence `blarl` stands for comes right after it." },
       ],
-      accept: ["zazozon vowurol thahum blarl zalazun veruvol.", "zazozon vozuyel herom blarl zalazun vowurol.", "zodozel vezuvel hewem blarl zalazun vowurol."],
+      accept: ["zazozon vowurol thahum blarl zalazun veruvol.", "zazozon vozuyel herom blarl zalazun vowurol.", "zodozel vezuvel hewem blarl zalazun vowurol.", "zazozon vowurol thahum blarl vehohel."],
       reject: [],
     },
     // A stand-in after a host is `blarl` (or the host's own stand-in), on a listed hinge, a grounds channel, likeness
     // `hewem` or an `/h/` hooked join (`enforceHostedStandIn`, and `enforceZone` for a stand-in after `uom` + stance,
-    // src/parse/enforce-structure.ts). The host kinds are no parser set, so the rule stays the predicate (run-state R5,
-    // Fields).
+    // src/parse/enforce-structure.ts). A stand-in right after a clause hinge is read as hosted whatever its letter
+    // (`hostedType`, src/parse/mark-context.ts), so a plain `/b/` one (`thezem barl`) fails here too. The host kinds are
+    // no parser set, so the rule stays the predicate (run-state R5, Fields).
     {
       id: "standInHost",
       shape: "predicate",
@@ -148,9 +151,11 @@ export const grammar = {
       cite: [
         { anchor: "dependents.md#dependent-clauses", quote: "*Because Alazun walks* gives a reason and fills no role, so its stand-in needs a hinge word in front of it (next section)." },
         { anchor: "dependents.md#hinges", quote: "The pair goes last in the main sentence for the same reason [`darl` does](#dependent-clauses): the sentence `blarl` stands for comes right after it." },
+        { anchor: "dependents.md#hinges", quote: "Ageben uses two words for this, kept together: a **hinge** word that names the link, then the stand-in **`blarl`**." },
+        { anchor: "dependents.md#beginner-fix-it", quote: "A hinge's stand-in is **`blarl`**, never plain `barl`, and with **`blarl`**, `zagayul` becomes a whole sentence of its own." },
       ],
       accept: ["zazozon vowurol thahum blarl zalazun veruvol.", "zodozel vezuvel hewem blarl zalazun vowurol."],
-      reject: ["zazozon vowurol thahum darl zalazun veruvol.", "zodozel vezuvel hewem darl zalazun vowurol."],
+      reject: ["zazozon vowurol thahum darl zalazun veruvol.", "zodozel vezuvel hewem darl zalazun vowurol.", "zalazun vebumol thezem barl zagayul.", "zazozon vowurol thohem burl zalazun veruvol."],
     },
 
     // ---- reservation rows ----

@@ -73,6 +73,7 @@ export const PLACEMENT: Readonly<Record<string, string>> = {
   "dependents|dependents.md#hinges": "Stand-ins and dependents",
   "dependents|dependents.md#so-that": "Stand-ins and dependents",
   "dependents|stand-in-vowels.md#stand-in": "Stand-ins and dependents",
+  "dependents|stand-in-vowels.md#stand-in-back": "Stand-ins and dependents",
   "dependents|sentence-linkers.md#sentence-linkers": "Sentence linkers (`/x/`)",
   "dependents|sentence-linkers.md#continue-x-overview": "Sentence linkers (`/x/`)",
   "compounds|conversation-length.md#conversation-length": "Role compounds",
