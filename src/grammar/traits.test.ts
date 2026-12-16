@@ -1,5 +1,5 @@
 // The agreement test of the scope traits (traits.ts): every family row and member row that states traits agrees with
-// today's fields (`seat`, `order`, `operand`, `forms[].reach`, `remark`, `escapes`, `carries`, `asks`), one test per rule;
+// today's fields (`seat`, `order`, `operand`, `forms[].reach`, `remark`, `escapes`, `carries`, `asks`), one test over the rules;
 // a member is held by its effective traits (its own over its family's). Each rule also has a fixture: a real family
 // row given traits that agree passes, and the same row with one field changed fails with a message naming both fields.
 import assert from "node:assert/strict";
@@ -140,11 +140,12 @@ function withTraits(name: string, traits: Traits, members: Record<string, Partia
 const rule = (n: number) => RULES[n - 1]!;
 
 describe("scope traits agree with the row fields", () => {
-  for (const r of RULES) {
-    it(r.title, () => {
-      assert.deepEqual(failures(r, ALL_FAMILIES), []);
-    });
-  }
+  it("every rule holds on every row that states traits", () => {
+    assert.deepEqual(
+      RULES.map((r) => [r.title, failures(r, ALL_FAMILIES)]),
+      RULES.map((r) => [r.title, []]),
+    );
+  });
 
   it("rule 1 fails a reach that disagrees with the seat", () => {
     const force = withTraits("force", { reach: "sentence", order: "text", layer: "act", owner: "speaker", carry: "thread", doubling: "intensify" });

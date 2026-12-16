@@ -87,7 +87,7 @@ describe("grammar block render", () => {
   it("writes a row's realizer gap, its kind and why", () => {
     const row = { ...file.constructions![0]!, prefer: { gap: { kind: "noRule" as const, why: "The realizer writes no rule for this key yet." } } };
     const lines = renderBlocks({ file: file.file, constructions: [row] }, inventory)[0]!.lines;
-    assert.ok(lines.includes("  prefer: realizer gap noRule: The realizer writes no rule for this key yet."));
+    assert.equal(lines.find((l) => l.startsWith("  prefer:")), "  prefer: realizer gap noRule: The realizer writes no rule for this key yet.");
   });
 
   it("writes a solve list one line per entry, a function with what it takes, and no table cell", () => {
@@ -112,17 +112,17 @@ describe("grammar block render", () => {
 
   it("writes a row's bind as its kind and its state", () => {
     const row: ConstructionRow = { id: "tagBoundRebind", shape: "reach", rejection: "tagBoundRebind", status: "open", note: "n", cite: { anchor: "fixture.md#ends", quote: "q" }, accept: [], reject: [] };
-    const lines = (bind: BindCondition) => renderBlocks({ file: "src/grammar/fixture.ts", constructions: [{ ...row, bind }] }, inventory)[0]!.lines;
-    assert.ok(lines({ kind: "tag", state: "rebind" }).includes("  bind: tag rebind"));
-    assert.ok(lines({ kind: "number" }).includes("  bind: number"));
+    const lines = (bind: BindCondition) => renderBlocks({ file: "src/grammar/fixture.ts", constructions: [{ ...row, bind }] }, inventory)[0]!.lines.slice(3, -2);
+    assert.deepEqual([lines({ kind: "tag", state: "rebind" }), lines({ kind: "number" })], [["  bind: tag rebind"], ["  bind: number"]]);
   });
 
   it("writes a row's act-word condition: the act word, the word it is not, the inner one, and agreement", () => {
     const row: ConstructionRow = { id: "directiveMay", shape: "word", rejection: "directiveMay", slotsList: "rejected", slots: [{ letters: ["th"] }], status: "open", note: "n", cite: { anchor: "fixture.md#ends", quote: "q" }, accept: [], reject: [] };
-    const lines = (whenAct: NonNullable<ConstructionRow["whenAct"]>) => renderBlocks({ file: "src/grammar/fixture.ts", constructions: [{ ...row, whenAct }] }, inventory)[0]!.lines;
-    const act = { letters: ["y" as const], roots: ["a"] };
-    assert.ok(lines({ act, notAct: { roots: ["e"] }, inner: { roots: ["o"] } }).includes(`  act: when act ${slotString(act)}, unless act ${slotString({ roots: ["e"] })}, inner ${slotString({ roots: ["o"] })}`));
-    assert.ok(lines({ agree: "word" }).includes("  act: agree word"));
+    const lines = (whenAct: NonNullable<ConstructionRow["whenAct"]>) => renderBlocks({ file: "src/grammar/fixture.ts", constructions: [{ ...row, whenAct }] }, inventory)[0]!.lines.slice(4, -2);
+    assert.deepEqual(
+      [lines({ act: { letters: ["y"], roots: ["a"] }, notAct: { roots: ["e"] }, inner: { roots: ["o"] } }), lines({ agree: "word" })],
+      [["  act: when act y root a, unless act root e, inner root o"], ["  act: agree word"]],
+    );
   });
 
   it("writes a slot and a template as one string each", () => {
@@ -340,10 +340,12 @@ describe("grammar block render", () => {
     const mark = { ...blocks[0]!, anchor: "fixture.md#end-mark" };
     const lost = { ...blocks[1]!, anchor: "fixture.md#gone" };
     const { markdown, unplaced } = placeBlocks(page, [blocks[0]!, mark, lost]);
-    const lines = markdown.split("\n");
-    assert.deepEqual(lines.slice(0, 6), ["# Page", "", "## Ends {#ends}", '<a id="end-mark"></a>', "<!-- Agent summary: a period ends it. -->", BLOCK_START]);
-    assert.equal(lines.filter((l) => l === BLOCK_START).length, 2, "an <a id> under the heading puts its block at the same place");
-    assert.deepEqual(unplaced, ["fixture.md#gone"]);
+    // An <a id> under the heading puts its block at the same place.
+    const pageLines = page.split("\n");
+    assert.deepEqual(
+      { lines: markdown.split("\n"), unplaced },
+      { lines: [...pageLines.slice(0, 5), ...blocks[0]!.lines, ...mark.lines, ...pageLines.slice(5)], unplaced: ["fixture.md#gone"] },
+    );
     assert.equal(stripBlocks(markdown), page);
     assert.equal(placeBlocks(markdown, [blocks[0]!, mark]).markdown, markdown, "placing again changes nothing");
     assert.equal(placeBlocks(markdown, []).markdown, page, "no blocks: the old ones go");
@@ -383,9 +385,13 @@ describe("grammar count and failure render", () => {
 describe("grammar word rule render", () => {
   it("prints a word rule's row line, its shape after a lexicon-miss scope, and its witnesses", () => {
     const wordShape = { scope: "word" as const, positions: [{ name: "PoS", slot: { letters: ["z" as const] }, min: 1, max: 1 }] };
-    const lines = wordRuleLines({ id: "reserved.x.y", feature: "a feature", status: "closed", decision: "D-1", noWord: true, wordShape, wordShapeMiss: true, accept: ["a."], reject: ["b."] });
-    assert.equal(lines[0], "row reserved.x.y | word rule | closed | gives no word");
-    assert.ok(lines.includes(`  shape: ${templateString(wordShape).replace(/^\[word\]/, "[word, lexicon miss]")}`), lines.join("\n"));
-    assert.ok(lines.includes("  accept: a.") && lines.includes("  reject: b."), lines.join("\n"));
+    assert.deepEqual(wordRuleLines({ id: "reserved.x.y", feature: "a feature", status: "closed", decision: "D-1", noWord: true, wordShape, wordShapeMiss: true, accept: ["a."], reject: ["b."] }), [
+      "row reserved.x.y | word rule | closed | gives no word",
+      "  feature: a feature",
+      "  shape: [word, lexicon miss] PoS:z",
+      "  decision: D-1",
+      "  accept: a.",
+      "  reject: b.",
+    ]);
   });
 });

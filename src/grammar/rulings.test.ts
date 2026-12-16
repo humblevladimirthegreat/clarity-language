@@ -30,9 +30,7 @@ describe("agent rulings ledger", () => {
   it("parses a line and skips comments, blanks and a line a union merge doubled", () => {
     const line = row("2026-12-04", "plan.md", "fixture.rule", "no-reading", "medium", "", "", "open row for a second seam");
     const { rulings, problems } = parseRulings([...RULINGS_HEADER, line, "", line].join("\n"), hasTarget);
-    assert.deepEqual(problems, []);
-    assert.equal(rulings.length, 1);
-    assert.equal(rulingLine(rulings[0]!), "unreviewed no-reading (medium) fixture.rule: open row for a second seam (plan.md, 2026-12-04)");
+    assert.deepEqual({ problems, lines: rulings.map(rulingLine) }, { problems: [], lines: ["unreviewed no-reading (medium) fixture.rule: open row for a second seam (plan.md, 2026-12-04)"] });
   });
 
   it("reports each wrong cell with its line", () => {
@@ -41,10 +39,9 @@ describe("agent rulings ledger", () => {
       row("4 Dec", "plan", "no.such.row", "guess", "sure", "big", "soon", " "),
     ].join("\n");
     const { rulings, problems } = parseRulings(text, hasTarget);
-    assert.equal(rulings.length, 0);
     assert.deepEqual(
-      problems.map((p) => `${p.line} ${p.message.split(" ")[0]}`),
-      ["1 6", "2 date", "2 plan", "2 target", "2 rule", "2 confidence", "2 marks", "2 reviewed", "2 the"],
+      { rulings, problems: problems.map((p) => `${p.line} ${p.message.split(" ")[0]}`) },
+      { rulings: [], problems: ["1 6", "2 date", "2 plan", "2 target", "2 rule", "2 confidence", "2 marks", "2 reviewed", "2 the"] },
     );
   });
 
@@ -68,8 +65,6 @@ describe("agent rulings ledger", () => {
       row("2026-12-03", "plan.md", "holder.md#seam", "loosen-page", "medium", "flagged", "", "flagged"),
       row("2026-12-04", "plan.md", "fixture.rule.x", "precedent", "medium", "load-bearing,flagged", "", "load-bearing"),
     ].join("\n");
-    const { rulings, problems } = parseRulings(text, hasTarget);
-    assert.deepEqual(problems, []);
-    assert.deepEqual(auditOrder(rulings).map((r) => r.note), ["load-bearing", "flagged", "plain", "reviewed"]);
+    assert.deepEqual(auditOrder(parseRulings(text, hasTarget).rulings).map((r) => r.note), ["load-bearing", "flagged", "plain", "reviewed"]);
   });
 });

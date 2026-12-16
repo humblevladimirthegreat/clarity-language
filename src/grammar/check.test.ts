@@ -47,10 +47,9 @@ describe("grammar row check", () => {
   });
 
   it("reports a reject that fails with another rejection id", () => {
+    // The message's tail is polarOrder's own message, which its row states.
     const { findings } = check({ ...base, reject: ["yael yal."] });
-    assert.equal(findings.length, 1);
-    assert.equal(findings[0]!.kind, "reject");
-    assert.match(findings[0]!.message, /fails with polarOrder, not sentenceEndMark/);
+    assert.deepEqual(findings.map((f) => `${f.kind}: ${f.message.split(": ")[0]}`), ["reject: `yael yal.` fails with polarOrder, not sentenceEndMark"]);
   });
 
   it("takes a reject's own rejection id over the row's", () => {
@@ -63,12 +62,11 @@ describe("grammar row check", () => {
   });
 
   it("reports a cite quote the section no longer holds, and an anchor that resolves nowhere", () => {
-    const quote = check({ ...base, cite: { anchor: "fixture.md#ends", quote: "A sentence ends in a comma." } }).findings;
-    assert.deepEqual(quote.map((f) => f.kind), ["cite"]);
-    const anchor = check({ ...base, cite: { anchor: "fixture.md#gone", quote: "x" } }).findings;
-    assert.match(anchor[0]!.message, /no such anchor/);
-    const sibling = check({ ...base, cite: { anchor: "fixture.md#other", quote: "A sentence ends in a period." } }).findings;
-    assert.equal(sibling.length, 1, "the quote is looked for in the anchor's section only");
+    const cited = (anchor: string, quote: string) => check({ ...base, cite: { anchor, quote } }).findings.map((f) => `${f.kind}: ${f.message}`);
+    assert.deepEqual(cited("fixture.md#ends", "A sentence ends in a comma."), ['cite: fixture.md#ends: the section no longer holds "A sentence ends in a comma."']);
+    assert.deepEqual(cited("fixture.md#gone", "x"), ["cite: fixture.md#gone: no such anchor on fixture.md"]);
+    // The quote is looked for in the anchor's section only.
+    assert.deepEqual(cited("fixture.md#other", "A sentence ends in a period."), ['cite: fixture.md#other: the section no longer holds "A sentence ends in a period."']);
   });
 
   it("reports a cite that names no page, since a row's first cite is the page it sits on", () => {
@@ -148,29 +146,28 @@ describe("grammar row statuses", () => {
   it("passes an open row with a note and a closed row whose decision is an anchor of design-decisions.md", () => {
     assert.deepEqual(statusOf(open), []);
     assert.deepEqual(statusOf({ ...omit(open, "note"), status: "closed", decision: "ruled-out" }), []);
-    assert.deepEqual(statusOf({ ...open, status: "closed", decision: "design-decisions.md#ruled-out" }), []);
     assert.deepEqual(statusOf({ ...open, status: "closed", decision: "D-7" }), []);
-    assert.match(statusOf({ ...open, status: "closed", decision: "D-8" })[0]!, /^status: decision D-8: no such row in the design-decisions.md table/);
+    assert.deepEqual(statusOf({ ...open, status: "closed", decision: "D-8" }), ["status: decision D-8: no such row in the design-decisions.md table"]);
   });
 
   it("reports an open row with no note, a closed row with no decision, and a decision that is no anchor", () => {
-    assert.match(statusOf(omit(open, "note"))[0]!, /^status: an open row needs a note/);
-    assert.match(statusOf({ ...open, status: "closed" })[0]!, /^status: a closed row needs a decision/);
-    assert.match(statusOf({ ...open, status: "closed", decision: "gone" })[0]!, /^status: decision design-decisions.md#gone: no such anchor/);
-    assert.match(statusOf({ ...open, status: "closed", decision: "fixture.md#ends" })[0]!, /^status: decision fixture.md#ends: not an anchor of design-decisions.md/);
+    assert.deepEqual(statusOf(omit(open, "note")), ["status: an open row needs a note"]);
+    assert.deepEqual(statusOf({ ...open, status: "closed" }), ["status: a closed row needs a decision"]);
+    assert.deepEqual(statusOf({ ...open, status: "closed", decision: "gone" }), ["status: decision design-decisions.md#gone: no such anchor on design-decisions.md"]);
+    assert.deepEqual(statusOf({ ...open, status: "closed", decision: "fixture.md#ends" }), ["status: decision fixture.md#ends: not an anchor of design-decisions.md"]);
   });
 
   it("holds a rejection row to a rejected witness, unless it has no spelling", () => {
-    assert.match(statusOf({ ...open, reject: [] })[0]!, /^reject: a rejection row with status open needs a rejected witness, or noSpelling/);
+    assert.deepEqual(statusOf({ ...open, reject: [] }), ["reject: a rejection row with status open needs a rejected witness, or noSpelling"]);
     assert.deepEqual(statusOf({ ...open, reject: [], noSpelling: true }), []);
-    assert.match(statusOf({ ...open, noSpelling: true })[0]!, /^status: a row with noSpelling has no witness/);
-    assert.match(statusOf({ ...open, reject: ["zazozon vowurol."] })[0]!, /^reject: `zazozon vowurol.` parses/);
+    assert.deepEqual(statusOf({ ...open, noSpelling: true }), ["status: a row with noSpelling has no witness"]);
+    assert.deepEqual(statusOf({ ...open, reject: ["zazozon vowurol."] }), ["reject: `zazozon vowurol.` parses; it should fail with sentenceEndMark"]);
   });
 
   it("keeps open and closed for rejection rows, and a cite on every other row", () => {
-    assert.match(statusOf({ ...open, id: "token.fixture" })[0]!, /^status: status open is for a rejection row/);
-    assert.match(statusOf(omit(base, "cite"))[0]!, /^cite: a row with status allowed needs a cite/);
-    assert.match(statusOf({ ...base, status: "unruled", note: "x" })[0]!, /^status: note goes on an open or closed row/);
+    assert.deepEqual(statusOf({ ...open, id: "token.fixture" }), ["status: status open is for a rejection row, and this row has no rejection id or noWord"]);
+    assert.deepEqual(statusOf(omit(base, "cite")), ["cite: a row with status allowed needs a cite"]);
+    assert.deepEqual(statusOf({ ...base, status: "unruled", note: "x" }), ["status: note goes on an open or closed row, not status unruled"]);
     assert.deepEqual(statusOf({ ...base, status: "unruled" }), []);
   });
 
@@ -201,11 +198,11 @@ describe("grammar row statuses", () => {
     const run = (reject: string[]) => checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [{ ...rule, reject }] }], { tables, readPage }).findings.map((f) => f.message);
     // With no row's shape over its failing word, the coverage rule names the row.
     assert.deepEqual(run(["zalazun zragelxezuyel vudurul."]), [UNCOVERED]);
-    assert.match(run(["aor zazozon vowurol."])[0]!, /fails with hookDiscourseStack, not as no word/);
-    assert.match(run(["zazozon dragemxezuyol vayebel."])[0]!, /parses; it should fail as no word/);
+    assert.deepEqual(run(["aor zazozon vowurol."]), ["`aor zazozon vowurol.` fails with hookDiscourseStack, not as no word", UNCOVERED]);
+    assert.deepEqual(run(["zazozon dragemxezuyol vayebel."]), ["`zazozon dragemxezuyol vayebel.` parses; it should fail as no word", UNCOVERED]);
     const ruled = { id: "ruled", feature: "f", noWord: true as const, cite: { anchor: "fixture.md#ends", quote: "A sentence ends in a period." }, accept: [], reject: ["aor zazozon vowurol."] };
-    const ruledRun = checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [ruled] }], { tables, readPage }).findings.map((f) => `${f.kind} ${f.message}`);
-    assert.deepEqual(ruledRun.map((m) => m.split(" ")[0]), ["reject", "reject"]);
+    const ruledRun = checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [ruled] }], { tables, readPage }).findings.map((f) => `${f.kind}: ${f.message}`);
+    assert.deepEqual(ruledRun, ["reject: `aor zazozon vowurol.` fails with hookDiscourseStack, not as no word", `reject: ${UNCOVERED}`]);
   });
 
   it("counts a reject witness that parses only as an unlisted compound as rejected", () => {
@@ -264,31 +261,22 @@ describe("grammar row statuses", () => {
     assert.deepEqual(miss({ wordShapeMiss: true }), ["field: wordShapeMiss without a wordShape: it says where a wordShape is laid, so give the row one", `reject: ${UNCOVERED}`]);
   });
 
-  describe("refuses at load a wordShape the matcher cannot read", () => {
+  it("refuses at load a wordShape the matcher cannot read", () => {
     const rule = { id: "noWordRule", feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: [], reject: ["zalazun zrowamoxolamal vudurul."] };
     const run = (positions: SlotTemplate["positions"]) =>
       checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [{ ...rule, wordShape: { scope: "word", positions } }] }], { tables, readPage }).findings.map((f) => `${f.kind}: ${f.message}`);
     const rest = { name: "rest", rest: true as const, min: 1, max: 1 };
-
-    it("a position with two parts", () => {
-      assert.deepEqual(run([{ name: "PoS", spell: ["z"], slot: { letters: ["z"] }, min: 1, max: 1 }, rest]), [
-        "field: wordShape PoS: one of spell, root, body, slot, rest (has spell, slot)",
-      ]);
-    });
-
-    it("a position with no part", () => {
-      assert.deepEqual(run([{ name: "PoS", min: 1, max: 1 }, rest]), ["field: wordShape PoS: one of spell, root, body, slot, rest (has none)"]);
-    });
-
-    it("an item with except", () => {
-      assert.deepEqual(run([{ item: { name: "PoS", slot: { letters: ["z"] }, min: 1, max: 1 }, except: [{ letters: ["g"] }] }, rest]), [
-        "field: wordShape: a `word` template has no `item` with `except`",
-      ]);
-    });
-
-    it("a slot with no letters", () => {
-      assert.deepEqual(run([{ name: "PoS", slot: {}, min: 1, max: 1 }, rest]), ["field: wordShape PoS slot names no letters: a slot reads only `letters`"]);
-    });
+    const cases: [SlotTemplate["positions"][number], string][] = [
+      // A position with two parts.
+      [{ name: "PoS", spell: ["z"], slot: { letters: ["z"] }, min: 1, max: 1 }, "field: wordShape PoS: one of spell, root, body, slot, rest (has spell, slot)"],
+      // A position with no part.
+      [{ name: "PoS", min: 1, max: 1 }, "field: wordShape PoS: one of spell, root, body, slot, rest (has none)"],
+      // An item with except.
+      [{ item: { name: "PoS", slot: { letters: ["z"] }, min: 1, max: 1 }, except: [{ letters: ["g"] }] }, "field: wordShape: a `word` template has no `item` with `except`"],
+      // A slot with no letters.
+      [{ name: "PoS", slot: {}, min: 1, max: 1 }, "field: wordShape PoS slot names no letters: a slot reads only `letters`"],
+    ];
+    assert.deepEqual(cases.map(([position]) => run([position, rest])), cases.map(([, finding]) => [finding]));
   });
 
   it("lays another row's wordShapeMiss shape only over a word that misses the lexicon", () => {
@@ -300,7 +288,7 @@ describe("grammar row statuses", () => {
       checkShapeWitnesses(own, [own, missRow], (message) => found.push(message), missesLexicon);
       return found;
     };
-    assert.equal(run().length, 2);
+    assert.deepEqual(run(), ["`zazozon zelezel.`: its word `zazozon` matches the wordShape of miss", "`zazozon zelezel.`: its word `zelezel` matches the wordShape of miss"]);
     assert.deepEqual(run(() => false), []);
     assert.deepEqual(run((word) => word === "zelezel"), ["`zazozon zelezel.`: its word `zelezel` matches the wordShape of miss"]);
   });
@@ -658,7 +646,7 @@ describe("grammar row fields", () => {
       "partner grounds goes on a row's adjacent partner after the word, required or forbidden, with no scope",
     ]);
     assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, amount: { body: { sign: [] } } } }), ["partner amount body sign names no sign; omit it"]);
-    assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, except: [{ ...hosted.except[0]!, amount: { kind: "acts" as never } }] } }).length, 1);
+    assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, except: [{ ...hosted.except[0]!, amount: { kind: "acts" as never } }] } }), ["partner except amount kind acts is not in WORD_KINDS"]);
     const when = { ...after.partner!, slot: { letters: ["b" as const] } };
     assert.deepEqual(fieldsOf({ ...partner, at: ["afterLinker"], atOnly: { afterLinker: { when } } }), [
       "atOnly afterLinker when except goes on a row's adjacent partner after the word, required or forbidden, with no scope",

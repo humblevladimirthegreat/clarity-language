@@ -14,24 +14,28 @@ function print(source: string): string {
 }
 
 describe("the scope-profiles block", () => {
-  const rows = print("scope-profiles").split("\n");
-  const textOrder = rows.find((r) => r.includes("| The earlier covers the later |"));
-  const contrary = rows.filter((r) => r.startsWith("| *Contrary to* with its stance |"));
+  const rows = print("scope-profiles")
+    .split("\n")
+    .filter((r) => r.startsWith("| "))
+    .map((r) => r.slice(2, -2).split(" | "));
 
   it("leaves a family with an operand off the text-order row", () => {
-    assert.ok(textOrder, "no text-order row");
-    assert.doesNotMatch(textOrder, /contrary to/i);
-    assert.match(textOrder, /a stance word/);
+    assert.deepEqual(
+      rows.filter((r) => r[1] === "The earlier covers the later").map((r) => r[0]),
+      [
+        "The act word; a stance word; a *because* or *if* hinge; *not*; MIRATIVE; your attitude; a sake word on the clause; a say word; a want, plan, decision, or try; *can*; *already*, *still*, or *yet*; RESIDUE or FORMER; NOTIONAL; a restrictor; an *every* phrase or a newly mentioned noun",
+      ],
+    );
   });
 
   it("gives *contrary to* its text order against the families its row names, and none against an operand family", () => {
-    assert.ok(
-      contrary.some((r) => r.includes("| Against *can*; *already*, *still*, or *yet*; RESIDUE or FORMER; or a restrictor: the earlier covers the later |")),
-      contrary.join("\n"),
-    );
-    assert.ok(
-      contrary.some((r) => r.includes("| Its order with a stance word or a want, plan, decision, or try elsewhere in the clause changes nothing |")),
-      contrary.join("\n"),
+    assert.deepEqual(
+      rows.filter((r) => r[0] === "*Contrary to* with its stance").map((r) => r[1]),
+      [
+        "Against *can*; *already*, *still*, or *yet*; RESIDUE or FORMER; or a restrictor: the earlier covers the later",
+        "Its order with a stance word or a want, plan, decision, or try elsewhere in the clause changes nothing",
+        "A remark: stays yours and outside what is asked",
+      ],
     );
   });
 });
