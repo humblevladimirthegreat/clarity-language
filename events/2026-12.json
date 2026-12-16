@@ -42282,5 +42282,866 @@
       "id": "hygiene-slow-tests",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-16T14:04:08.555Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "ceiling": 80
+      },
+      "kind": "settings-set"
+    },
+    "seq": 2400,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T14:04:20.163Z",
+    "by": "user",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-16T14:04:20.149Z",
+      "reloaded": false,
+      "resumed": false,
+      "runCeiling": 34,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 2401,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T14:04:22.572Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T14:04:22.566Z",
+      "id": "rulings-speech-dependents",
+      "kind": "taken-up"
+    },
+    "seq": 2402,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T14:04:24.616Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-speech-dependents",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 2403,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T14:04:24.730Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-speech-dependents",
+      "kind": "run-started"
+    },
+    "seq": 2404,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T14:05:15.475Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "ceiling": 60
+      },
+      "kind": "settings-set"
+    },
+    "seq": 2405,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T14:08:52.121Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 1,
+      "when": "after-story"
+    },
+    "seq": 2406,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T14:09:25.350Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 1,
+      "when": "clear"
+    },
+    "seq": 2407,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T14:14:43.625Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-speech-dependents",
+      "kind": "phase-started",
+      "session": "da15c1ce-2676-4f36-a7be-c456ae4af95d"
+    },
+    "seq": 2408,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T14:14:59.286Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.53
+      },
+      "finished": "1",
+      "id": "rulings-speech-dependents",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 15
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 14
+        },
+        "model": "fable",
+        "step": "phase 1",
+        "usd": 5.53
+      }
+    },
+    "seq": 2409,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T14:30:58.969Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-speech-dependents",
+      "kind": "phase-started",
+      "session": "22458b54-42a3-44cd-8669-ca24faad5662"
+    },
+    "seq": 2410,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T14:31:12.445Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "2",
+        "units": 0,
+        "usd": 7.66
+      },
+      "finished": "2",
+      "id": "rulings-speech-dependents",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 15
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 15
+        },
+        "model": "fable",
+        "step": "phase 2",
+        "usd": 7.66
+      }
+    },
+    "seq": 2411,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T14:42:19.713Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-speech-dependents",
+      "kind": "phase-started",
+      "session": "b4df6e9a-80b7-422c-bd68-d1f98cbe2c23"
+    },
+    "seq": 2412,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T14:42:21.398Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "3",
+        "units": 0,
+        "usd": 5.97
+      },
+      "id": "rulings-speech-dependents",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 15
+        },
+        "model": "fable",
+        "step": "phase 3",
+        "usd": 5.97
+      }
+    },
+    "seq": 2413,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T14:42:21.432Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-16T14:42:21.403Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "high",
+            "n": 1,
+            "recommendation": "(a). The frame is how every tone mark reads, and (b) makes the stack differ from the plain question it was said to follow.",
+            "text": "**Item 3: the `?` after two stacked act words.** No page calls `yol yel vabuvul dubogal zawan.` and `yol yel ? vabuvul dubogal zawan.` the same any more (the sentence was cut on 2026-12-11 by `7c4e82a78`, before the epic was written from the older rulings idea), so rule 5 has no sentence to rest on, while the Definition of Done still asks for the `same` pair. The reader gives the second sentence a tone frame, as it gives `yel ? zazozon vowurol.`, an accept witness of `tone.mark.unsure`.\n   - (a) Record item 3 as settled by the tree: no page and engine disagree, the tone frame is the raised voice the mark shows (as on `yel ? zazozon vowurol.`), and nothing is built.\n   - (b) Build it as written: `more-turn-words.md#stacked-acts` gains the sentence again, the row `sentence.leftEdge.ForceStack` gets the `same` pair, and the reader drops a free-standing `?` after a stack that holds a question word; a plain `yel ? …` then still reads its tone frame, unless the questions family follows.\n\n   **Class:** blocking, Scope.\n   **Recommendation (high):** (a). The frame is how every tone mark reads, and (b) makes the stack differ from the plain question it was said to follow."
+          }
+        ],
+        "phase": "3"
+      },
+      "subject": {
+        "id": "rulings-speech-dependents",
+        "kind": "story"
+      }
+    },
+    "seq": 2414,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T14:42:22.861Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T14:42:22.855Z",
+      "id": "rulings-numbers",
+      "kind": "taken-up"
+    },
+    "seq": 2415,
+    "subject": {
+      "id": "rulings-numbers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T14:42:23.650Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-numbers",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 2416,
+    "subject": {
+      "id": "rulings-numbers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T14:42:23.667Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-numbers",
+      "kind": "run-started"
+    },
+    "seq": 2417,
+    "subject": {
+      "id": "rulings-numbers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T14:50:43.285Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-numbers",
+      "kind": "phase-started",
+      "session": "892075f7-205a-40d6-8202-2456810d071a"
+    },
+    "seq": 2418,
+    "subject": {
+      "id": "rulings-numbers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T14:50:44.952Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.34
+      },
+      "id": "rulings-numbers",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 16
+        },
+        "model": "fable",
+        "step": "phase 1",
+        "usd": 4.34
+      }
+    },
+    "seq": 2419,
+    "subject": {
+      "id": "rulings-numbers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T14:50:44.989Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-16T14:50:44.957Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "high",
+            "n": 1,
+            "recommendation": "(a). The page's own example makes no mark the `-l` ending, the parser already reads a final letter as a character, and (b) or (c) would take away the shorthand the section exists to teach.",
+            "text": "**Item 7: what a letter code with no mark is.** The story's Definition of Done says *a code with a letter and no mark for its ending is rejected*, by rule 1. The sentence it rests on (`number-markers.md#letter-codes`) reads: *A letter at the end of a code is a character, not the ending. A code with a letter always shows its ending by a mark: `z_nl` is `-l`, `z@_nl` is `-n`, `z=_nl` is `-r`.* Its own first example, `z_nl`, has no mark and is `-l`, as the ending-marks table gives *(none)* for `-l`. The parser does what the sentence says: `g_nl` → `g-_nl` (the code *nl*, `-l`), `g@_nl` → `g-_nl.named`, `g_12m` → `g-_12m` (the `m` a character, not `-m`), `g_n` → `g-_n`. So the sentence rules out no spelling the parser accepts, rule 1 has nothing to reject, and the item as written would reject `g_b12`, the section's own taught example and a witness of `number.code` (25 doc examples hold a markless code with a letter).\n   - (a) Nothing is rejected. The sentence becomes a cite of `number.code`, with `g_nl`, `g@_nl` and `g_12m` as accept witnesses, and its `pending` verdict goes; the page gains *no mark is `-l`* in that sentence so it cannot be read as *a mark is required*. The Definition of Done item is met as *already in line*.\n   - (b) A markless code that ends in `l`, `m`, `n` or `r` is rejected (`g_n`, `g_nl`, `g_12m`), since it looks like a written ending; the page's `z_nl` example goes, and such a code in `-l` has no shorthand and is spelled (`zrenulal`). 3 doc examples change.\n   - (c) Every markless code with a letter is rejected, as the item reads word for word; `g_b12` and the section's table go to spelled forms, and 25 doc examples change.\n\n   **Class:** blocking, Scope.\n   **Recommendation (high):** (a). The page's own example makes no mark the `-l` ending, the parser already reads a final letter as a character, and (b) or (c) would take away the shorthand the section exists to teach."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "rulings-numbers",
+        "kind": "story"
+      }
+    },
+    "seq": 2420,
+    "subject": {
+      "id": "rulings-numbers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T14:50:46.457Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T14:50:46.452Z",
+      "id": "rulings-comparatives-relations",
+      "kind": "taken-up"
+    },
+    "seq": 2421,
+    "subject": {
+      "id": "rulings-comparatives-relations",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T14:50:47.253Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-comparatives-relations",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 2422,
+    "subject": {
+      "id": "rulings-comparatives-relations",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T14:50:47.272Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-comparatives-relations",
+      "kind": "run-started"
+    },
+    "seq": 2423,
+    "subject": {
+      "id": "rulings-comparatives-relations",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T14:51:20.126Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 1,
+      "when": "after-story"
+    },
+    "seq": 2424,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T14:54:15.262Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-16T14:54:15.227Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "rulings-speech-dependents",
+        "kind": "story"
+      },
+      "text": "(a). The frame is how every tone mark reads, and (b) makes the stack differ from the plain question it was said to follow."
+    },
+    "seq": 2425,
+    "subject": {
+      "id": "rulings-speech-dependents",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T14:55:01.980Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-16T14:55:01.944Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "rulings-numbers",
+        "kind": "story"
+      },
+      "text": "(a). The page's own example makes no mark the `-l` ending, the parser already reads a final letter as a character, and (b) or (c) would take away the shorthand the section exists to teach."
+    },
+    "seq": 2426,
+    "subject": {
+      "id": "rulings-numbers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T14:56:00.898Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 1,
+      "when": "now"
+    },
+    "seq": 2427,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T14:57:20.092Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 1,
+      "when": "after-story"
+    },
+    "seq": 2428,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T14:57:24.720Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 1,
+      "when": "after-story"
+    },
+    "seq": 2429,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T14:57:30.208Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 1,
+      "when": "clear"
+    },
+    "seq": 2430,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T14:57:30.780Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 1,
+      "when": "after-story"
+    },
+    "seq": 2431,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T14:58:19.260Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "runner-session-transport",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 2432,
+    "subject": {
+      "id": "runner-session-transport",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T15:01:27.028Z",
+    "by": "session",
+    "command": {
+      "id": "runner-session-transport",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-22T03:00:00.000Z",
+        "used": 17
+      },
+      "session": "1a7894e0-733b-4145-8d73-9a6686b9a378",
+      "worktree": ".claude/worktrees/runner-session-transport"
+    },
+    "seq": 2433,
+    "subject": {
+      "id": "runner-session-transport",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T15:03:06.371Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 1,
+      "when": "now"
+    },
+    "seq": 2434,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T15:03:07.795Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 1,
+      "when": "after-story"
+    },
+    "seq": 2435,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T15:05:10.781Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-comparatives-relations",
+      "kind": "phase-started",
+      "session": "78e9a8a3-45a0-4f0d-8a27-e3a6a3e6e663"
+    },
+    "seq": 2436,
+    "subject": {
+      "id": "rulings-comparatives-relations",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T15:05:23.810Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.85
+      },
+      "finished": "1",
+      "id": "rulings-comparatives-relations",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 17
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 16
+        },
+        "model": "fable",
+        "step": "phase 1",
+        "usd": 5.85
+      }
+    },
+    "seq": 2437,
+    "subject": {
+      "id": "rulings-comparatives-relations",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T15:14:34.968Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "haltOnPark": true
+      },
+      "kind": "settings-set"
+    },
+    "seq": 2438,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T15:51:04.072Z",
+    "by": "session",
+    "command": {
+      "id": "runner-session-transport",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 17
+        },
+        "sessionBuild": true,
+        "step": "phase 1"
+      }
+    },
+    "seq": 2439,
+    "subject": {
+      "id": "runner-session-transport",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T15:51:04.125Z",
+    "by": "session",
+    "command": {
+      "id": "runner-session-transport",
+      "kind": "finishing"
+    },
+    "seq": 2440,
+    "subject": {
+      "id": "runner-session-transport",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T15:51:04.157Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-16T15:51:04.145Z",
+      "id": "runner-session-transport",
+      "kind": "step-begun",
+      "main": "f63a5c279ed73b436522588de0dac530091e4f40",
+      "step": "rebase",
+      "tip": "72c40bfc0d68189d29d5a352f43a6a3c93bd9f4b"
+    },
+    "seq": 2441,
+    "subject": {
+      "id": "runner-session-transport",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T15:51:04.184Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-16T15:51:04.177Z",
+      "id": "runner-session-transport",
+      "kind": "session-landing-begun",
+      "main": "f63a5c279ed73b436522588de0dac530091e4f40",
+      "step": "merged",
+      "tip": "72c40bfc0d68189d29d5a352f43a6a3c93bd9f4b"
+    },
+    "seq": 2442,
+    "subject": {
+      "id": "runner-session-transport",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T15:51:04.214Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-16T15:51:04.206Z",
+      "id": "runner-session-transport",
+      "kind": "step-begun",
+      "main": "f63a5c279ed73b436522588de0dac530091e4f40",
+      "step": "rebase",
+      "tip": "72c40bfc0d68189d29d5a352f43a6a3c93bd9f4b"
+    },
+    "seq": 2443,
+    "subject": {
+      "id": "runner-session-transport",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T15:51:04.287Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-16T15:51:04.280Z",
+      "id": "runner-session-transport",
+      "kind": "step-begun",
+      "main": "f63a5c279ed73b436522588de0dac530091e4f40",
+      "step": "merge",
+      "tip": "223bd7182e06894280cf750abd3652f1b20576df"
+    },
+    "seq": 2444,
+    "subject": {
+      "id": "runner-session-transport",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T15:51:04.528Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-16T15:51:04.520Z",
+      "id": "runner-session-transport",
+      "kind": "step-begun",
+      "main": "963617f9cf4868791197cd20c2376288b05c8b43",
+      "step": "fold",
+      "tip": "223bd7182e06894280cf750abd3652f1b20576df"
+    },
+    "seq": 2445,
+    "subject": {
+      "id": "runner-session-transport",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T15:51:04.953Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-16T15:51:04.947Z",
+      "id": "runner-session-transport",
+      "kind": "step-begun",
+      "main": "963617f9cf4868791197cd20c2376288b05c8b43",
+      "step": "cleanup",
+      "tip": "223bd7182e06894280cf750abd3652f1b20576df"
+    },
+    "seq": 2446,
+    "subject": {
+      "id": "runner-session-transport",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T15:51:05.299Z",
+    "by": "session",
+    "command": {
+      "id": "runner-session-transport",
+      "kind": "done"
+    },
+    "seq": 2447,
+    "subject": {
+      "id": "runner-session-transport",
+      "kind": "story"
+    }
   }
 ]
