@@ -16,6 +16,7 @@ const storiesInput = byId<HTMLInputElement>("stories");
 const parallelSelect = byId<HTMLSelectElement>("parallel");
 const prioritizeSelect = byId<HTMLSelectElement>("prioritize");
 const skipRetroInput = byId<HTMLInputElement>("skip-retro");
+const transportSelect = byId<HTMLSelectElement>("transport");
 const fableOverrideInput = byId<HTMLInputElement>("fable-override");
 const haltOnParkInput = byId<HTMLInputElement>("halt-on-park");
 const stopAtInput = byId<HTMLInputElement>("stop-at");
@@ -36,6 +37,7 @@ export const settingsInputs: Record<SettingsField, HTMLInputElement | HTMLSelect
   parallel: parallelSelect,
   prioritize: prioritizeSelect,
   skipRetro: skipRetroInput,
+  transport: transportSelect,
   fableOverride: fableOverrideInput,
   haltOnPark: haltOnParkInput,
   stopAt: stopAtInput,

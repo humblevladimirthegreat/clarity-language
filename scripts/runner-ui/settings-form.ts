@@ -10,7 +10,7 @@
 import { nextTimeOfDay } from "../lib/runner-stops.ts";
 
 /** The form's fields, each the settings key it writes. */
-export const SETTINGS_FIELDS = ["ceiling", "stories", "parallel", "prioritize", "skipRetro", "fableOverride", "haltOnPark", "stopAt", "phaseCap", "contextThreshold", "owner", "checker"] as const;
+export const SETTINGS_FIELDS = ["ceiling", "stories", "parallel", "prioritize", "skipRetro", "transport", "fableOverride", "haltOnPark", "stopAt", "phaseCap", "contextThreshold", "owner", "checker"] as const;
 export type SettingsField = (typeof SETTINGS_FIELDS)[number];
 
 /** What an input holds: its text (a number input or a select) and whether it is checked (the checkbox). */
@@ -47,6 +47,9 @@ export function settingsBody(field: SettingsField, input: InputState, now = new 
       return { prioritize: input.value === "" ? null : input.value };
     case "skipRetro":
       return { skipRetro: input.checked };
+    case "transport":
+      // The select's options are `process` and `session`; any other value goes to the server's parser as given.
+      return { transport: input.value };
     case "fableOverride":
     case "haltOnPark":
       return { [field]: input.checked };
@@ -108,6 +111,9 @@ function shown(field: SettingsField, settings: Record<string, unknown> | null, n
       return { value: typeof settings?.["prioritize"] === "string" ? settings["prioritize"] : "", checked: false };
     case "skipRetro":
       return { value: "", checked: settings?.["skipRetro"] === true };
+    case "transport":
+      // Unset is the default, `process`: the settings module's `DEFAULT_TRANSPORT`, which the page cannot import, since that module reads files.
+      return { value: typeof settings?.["transport"] === "string" ? settings["transport"] : "process", checked: false };
     case "fableOverride":
     case "haltOnPark":
       return { value: "", checked: settings?.[field] === true };

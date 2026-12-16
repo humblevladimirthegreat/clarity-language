@@ -36,6 +36,7 @@
               <summary>Show more</summary>
               <div class="control-row">
                 <label title="Skip each merge's retro and optimize"><input id="skip-retro" type="checkbox" /> skip retro</label>
+                <label title="How the runner starts each agent: process runs each as its own claude -p process, and session runs each as a subagent of the driver session, which must be open">transport <select id="transport"><option value="process">process</option><option value="session">session</option></select></label>
                 <label title="Run every opus launch on fable instead (an explicit owner or checker setting stays as it is)"><input id="fable-override" type="checkbox" /> Fable override</label>
                 <label title="When a story parks on a blocking decision, start no new story: the stories under way finish, then the runner exits"><input id="halt-on-park" type="checkbox" /> halt on park</label>
               </div>

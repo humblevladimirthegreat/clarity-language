@@ -341,7 +341,7 @@ const decideSchema = z
 /** Each write's body schema, by action. */
 const ACTION_SCHEMAS = {
   /**
-   * The run keys `ceiling`, `stories`, `skipRetro` and `stopAt` (an ISO timestamp) and the standing keys `parallel`,
+   * The run keys `ceiling`, `stories`, `skipRetro`, `transport` and `stopAt` (an ISO timestamp) and the standing keys `parallel`,
    * `prioritize`, `fableOverride`, `haltOnPark`, `phaseCap`, `contextThreshold`, `owner` and `checker` (each a
    * `MODEL/EFFORT` word): an absent key keeps the stored value and `null` clears it. Each is taken as given: the store
    * checks the values and names a bad one (a 409).
@@ -350,6 +350,7 @@ const ACTION_SCHEMAS = {
     ceiling: z.unknown().optional(),
     stories: z.unknown().optional(),
     skipRetro: z.unknown().optional(),
+    transport: z.unknown().optional(),
     stopAt: z.unknown().optional(),
     parallel: z.unknown().optional(),
     prioritize: z.unknown().optional(),

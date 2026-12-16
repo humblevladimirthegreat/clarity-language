@@ -189,12 +189,12 @@ describe("runner-ui server", () => {
     };
     await post({ ceiling: 80, stories: 1 });
     const asked = storedSettings(root)!;
-    await post({ parallel: 3, skipRetro: true });
+    await post({ parallel: 3, skipRetro: true, transport: "session" });
     assert.match(await post({ fableOverride: true }), /set fableOverride: fableOverride on$/);
     assert.match(await post({ prioritize: "largest" }), /set prioritize: prioritize largest$/);
     await post({ stopAt: "2026-12-08T18:00:00.000Z" });
     await post({ ceiling: 70 });
-    const all = { ...asked, parallel: 3, skipRetro: true, fableOverride: true, prioritize: "largest" as const, stopAt: "2026-12-08T18:00:00.000Z", ceiling: 70 };
+    const all = { ...asked, parallel: 3, skipRetro: true, transport: "session" as const, fableOverride: true, prioritize: "largest" as const, stopAt: "2026-12-08T18:00:00.000Z", ceiling: 70 };
     assert.deepEqual(storedSettings(root), all, "each key alone keeps the others");
     assert.match(await post({ prioritize: null }), /prioritize priority \(default\)$/);
     assert.match(await post({ owner: " opus ", phaseCap: 3 }), /set phaseCap and owner: phaseCap 3, owner opus$/);
@@ -212,6 +212,7 @@ describe("runner-ui server", () => {
     for (const [body, why] of [
       [{ ceiling: 150, stories: null }, "ceiling must be null or a percentage above 0 and at most 100"],
       [{ skipRetro: "yes" }, "skipRetro must be true or false"],
+      [{ transport: "pipe" }, `transport must be null, "process" or "session"`],
       [{ prioritize: "smallest" }, `prioritize must be null, "largest" or "widest"`],
       [{ parallel: 0 }, "parallel must be 1, 2, 3, 4 or 5, not 0"],
       [{ parallel: 6 }, "parallel must be 1, 2, 3, 4 or 5, not 6"],
@@ -1164,6 +1165,7 @@ describe("runner-ui page", () => {
     assert.deepEqual(settingsBody("prioritize", typed("widest")), { prioritize: "widest" });
     assert.deepEqual(settingsBody("prioritize", typed("")), { prioritize: null }, "the priority option clears it");
     assert.deepEqual(settingsBody("skipRetro", typed("", true)), { skipRetro: true });
+    assert.deepEqual(settingsBody("transport", typed("session")), { transport: "session" });
     assert.deepEqual(settingsBody("fableOverride", typed("", true)), { fableOverride: true });
     assert.deepEqual(settingsBody("fableOverride", typed("", false)), { fableOverride: false });
     assert.deepEqual(settingsBody("phaseCap", typed("4")), { phaseCap: 4 });
@@ -1177,7 +1179,7 @@ describe("runner-ui page", () => {
   });
 
   it("bug K: a poll refreshes every settings input but the ones being edited, so a refused edit comes back to the server's value", () => {
-    const settings = { ceiling: 80, stories: 1, parallel: 2, skipRetro: true, fableOverride: true };
+    const settings = { ceiling: 80, stories: 1, parallel: 2, skipRetro: true, transport: "session", fableOverride: true };
     const all = refreshedInputs(settings, new Set());
     assert.deepEqual([...all.keys()], [...SETTINGS_FIELDS]);
     assert.deepEqual(Object.fromEntries(all), {
@@ -1186,6 +1188,7 @@ describe("runner-ui page", () => {
       parallel: typed("2"),
       prioritize: typed(""),
       skipRetro: typed("", true),
+      transport: typed("session"),
       fableOverride: typed("", true),
       haltOnPark: typed(""),
       stopAt: typed(""),
@@ -1201,7 +1204,7 @@ describe("runner-ui page", () => {
     assert.deepEqual(refreshedInputs({ ...settings, haltOnPark: true }, new Set()).get("haltOnPark"), { value: "", checked: true }, "the checkbox shows the file's haltOnPark");
     assert.deepEqual(refreshedInputs({ ...settings, prioritize: "largest" }, new Set()).get("prioritize"), typed("largest"), "the select shows the file's prioritize");
     const none = refreshedInputs(null, new Set());
-    assert.deepEqual([none.get("ceiling"), none.get("stories"), none.get("parallel"), none.get("skipRetro"), none.get("fableOverride"), none.get("stopAt")], [typed(""), typed(""), typed("1"), typed(""), typed(""), typed("")]);
+    assert.deepEqual([none.get("ceiling"), none.get("stories"), none.get("parallel"), none.get("skipRetro"), none.get("transport"), none.get("fableOverride"), none.get("stopAt")], [typed(""), typed(""), typed("1"), typed(""), typed("process"), typed(""), typed("")]);
   });
 
   it("shows a stopAt in the time picker as its local time while it has not passed, and empty once it has or while unset", () => {
