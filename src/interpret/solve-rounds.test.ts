@@ -621,6 +621,14 @@ describe("solve: links that point back (R4d-6 to R4d-8, R4d decisions O-2, O-3)"
     assert.equal(await said(lk("lk33"), "yel zalazun valom durl vehohel."), "yes");
   });
 
+  it("row 64: lk50, lk51, a speech-act verb holds the sentence after it, which is not claimed", async () => {
+    assert.equal(await said(lk("lk50"), "yel zazozon varn zalazun vehohel."), "yes");
+    assert.equal(await said(lk("lk50"), "yel zazozon varn zahelan vehohel."), "unknown");
+    assert.equal(await said(lk("lk50"), "yel zazozon vuorn zalazun vehohel."), "unknown");
+    assert.equal(await said(lk("lk50"), "yel zalazun vehohel."), "unknown");
+    assert.equal(await said(lk("lk51"), "yel zazozon vuorn zalazun vehohel."), "yes");
+  });
+
   it("O-2: lk37, lk38, el and ur withdraw the claim before them; the hook is a note", async () => {
     assert.equal(await said(lk("lk37"), "yel zalazun veruvol."), "unknown");
     assert.equal(await said(lk("lk37"), "yel zalazun vezuvel."), "yes");

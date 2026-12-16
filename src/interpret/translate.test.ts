@@ -159,6 +159,17 @@ describe("translate: encoding", () => {
     assert.doesNotMatch(program("zazozon vowurol thohem blarl zalazun vezuvel.").program, /neg\(c\(/);
   });
 
+  it("row 64: the sentence after a speech-act verb is its object, as the verb with `darth` writes it", () => {
+    const t = program("zazozon varn zalazun vehohel.");
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^holds\(varn\(z\(azozo\),d\(cl\(ehohe\(z\(alazu\)\)\)\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.doesNotMatch(t.program, /^holds\(ehohe\(/m, "the content is not claimed");
+    assert.match(program("zalazun vehohel.", "zazozon varn darth.").program, /^holds\(varn\(z\(azozo\),d\(cl\(ehohe\(z\(alazu\)\)\)\)\)\) :- on\("t:0\.1"\)\.$/m);
+    assert.match(program("zazozon balazun vorn zahelan vehohel.").program, /^holds\(vorn\(z\(azozo\),d\(cl\(ehohe\(z\(ahela\)\)\)\),b\(alazu\)\)\) :- /m);
+    // A `/d/` of its own beside the content has no row.
+    assert.deepEqual(program("zazozon dodozel varn zalazun vehohel.").left.map((l) => `${l.reason} ${l.key}`), ["noRow slot:dependent"]);
+  });
+
   it("R1-2: no K with a verb denies the head; with no verb the kind itself clashes", () => {
     const t = program("zul gobozal vewobol.", "zul godozel vuzuvem.");
     assert.match(t.program, /^holds\(neg\(ewobo\(z\(X\)\)\)\) :- holds\(isa\(X,oboza\)\), on\("t:0\.0"\)\.$/m);

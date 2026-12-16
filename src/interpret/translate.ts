@@ -19,7 +19,7 @@
  */
 import type { LexWord } from "../parse/types.js";
 import { turnPersons, youOf, type Log, type LogEntry, type TurnPersons } from "./log.js";
-import { match, type TermSite } from "./match.js";
+import { match, verbContent, type TermSite } from "./match.js";
 import { allReadings } from "./read.js";
 import { thing } from "./read-context.js";
 import { asMember, claimMemberLists, collective, compoundHeads, memberList, throughAntecedent, universalInstance, type ListTerm } from "./steps.js";
@@ -389,7 +389,11 @@ export class Translator {
 
   /** A claim as one term: `isa(Z, K)` for a classification, `<verb root>(z(..), d(..), b(..), g(..), w(..))` otherwise. */
   claim(claim: Claim, ctx: Ctx): string {
-    const roles = (["z", "d", "b"] as const).filter((r) => claim.roles[r]).map((r) => `${r}(${this.term(claim.roles[r]!, r, ctx)})`);
+    // Row 64 (stand-in-roles.md#speech-act-verbs): the sentence after a speech-act verb is its object, written as a
+    // stand-in's dependent is; with a `/d/` of its own the clause has no row (`unrowed`).
+    const content = verbContent(claim);
+    const role = (r: "z" | "d" | "b"): Term | undefined => claim.roles[r] ?? (r === "d" && content ? { kind: "clause", reading: content.content![0]! } : undefined);
+    const roles = (["z", "d", "b"] as const).filter((r) => role(r)).map((r) => `${r}(${this.term(role(r)!, r, ctx)})`);
     const kinds = claim.predicate.map((p, i) => this.kind(p, claim.predicate.length > 1 ? `g${i + 1}` : "g", ctx));
     const all = [...claim.details, ...resumedDetails(this, claim, ctx.reading)];
     const details = all.length ? [`w(${all.map((d) => this.detail(d, ctx)).join(",")})`] : [];
@@ -469,7 +473,7 @@ export class Translator {
       // R4c-3 (D7): `ue` with a verb denies each listed item, as `u` does.
       // Row 61: the ability vowel in the verb, and `oda` on `/w/` before an adjective.
       for (const f of termFrames(t)) if (!(t.kind === "list" && (f.key === "joinSeries:u" || (f.key === "joinSeries:ue" && reading.claim.verb))) && !abilityTermFrame(reading, t, f)) return { construction: f.construction, key: f.key, reason: "noRow" };
-      for (const d of termDetails(t)) if ((d.frames?.length && !detailAbility(d)) || d.content?.length) return { construction: d.construction, key: d.key, reason: "noRow" };
+      for (const d of termDetails(t)) if ((d.frames?.length && !detailAbility(d)) || (d.content?.length && d !== verbContent(reading.claim))) return { construction: d.construction, key: d.key, reason: "noRow" };
     }
     for (const d of reading.claim.details) if (d.frames?.length || d.content?.length) return { construction: d.construction, key: d.key, reason: "noRow" };
     return undefined;

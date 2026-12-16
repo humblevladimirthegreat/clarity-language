@@ -323,6 +323,16 @@ export const grammar = {
       summary: "-rn named stand-in",
       slots: [{ letters: ["z", "d", "b", "v"], set: "parser.JOIN_SERIES", endings: ["rn"] }],
       reads: { class: "link", classKey: "ending:rn" },
+      solve: {
+        fn: "Translator.claim",
+        table: {
+          row: 64,
+          title: "A speech-act verb holds the sentence after it",
+          keys: "`slot:dependent` (structure) on a `/v/` word in `-rn` (`varn`, `vorn`, `vaorn`)",
+          anchors: "`stand-in-roles.md#speech-act-verbs`",
+          program: "The reader nests the sentence after the verb on the verb's term. The translator writes it as the claim's `/d/`, a nested clause `cl(T)` that is not asserted, as a stand-in's dependent and the verb with `darth` are written, and the verb's atom is its spelling (`zazozon varn zalazun vehohel.`: `varn(z(azozo), d(cl(ehohe(z(alazu)))))`). `match()` fits the content as it fits the sentence after `darl`, so the verb with another sentence does not fit. A clause that also names a `/d/` of its own has no row",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "stand-in-roles.md#speech-act-verbs", quote: "On `/v/`, that ending makes a verb that takes the following sentence as its content, so you can make that speech act or report it." },

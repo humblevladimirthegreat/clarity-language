@@ -26,6 +26,7 @@ const methods = Translator.prototype;
 export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   "Translator.asOne": methods["asOne"],
   "Translator.body": methods["body"],
+  "Translator.claim": methods["claim"],
   "Translator.finish": methods["finish"],
   "Translator.firstMention": methods["firstMention"],
   "Translator.members": methods["members"],
