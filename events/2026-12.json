@@ -47580,5 +47580,396 @@
       "id": "doc-tools-and-hook-fixes",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-16T22:38:41.028Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T22:38:41.024Z",
+      "id": "test-run-slots",
+      "kind": "taken-up"
+    },
+    "seq": 2684,
+    "subject": {
+      "id": "test-run-slots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:38:41.657Z",
+    "by": "runner",
+    "command": {
+      "id": "test-run-slots",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 2685,
+    "subject": {
+      "id": "test-run-slots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:38:41.673Z",
+    "by": "runner",
+    "command": {
+      "id": "test-run-slots",
+      "kind": "run-started"
+    },
+    "seq": 2686,
+    "subject": {
+      "id": "test-run-slots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:53:14.226Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-spans-causation",
+      "kind": "phase-started"
+    },
+    "seq": 2687,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:53:55.650Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "3",
+        "units": 0,
+        "usd": 6.84
+      },
+      "finished": "3",
+      "id": "rulings-spans-causation",
+      "kind": "phase-ended",
+      "next": "4",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 30
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 29
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 6.84
+      }
+    },
+    "seq": 2688,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:54:00.047Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-spans-causation",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 30
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 30
+        },
+        "shared": true,
+        "step": "rebase before phase 4",
+        "usd": 0
+      }
+    },
+    "seq": 2689,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:54:29.839Z",
+    "by": "runner",
+    "command": {
+      "id": "test-run-slots",
+      "kind": "phase-started"
+    },
+    "seq": 2690,
+    "subject": {
+      "id": "test-run-slots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:54:31.538Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "1",
+        "units": 0,
+        "usd": 7.1
+      },
+      "finished": "1",
+      "id": "test-run-slots",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 30
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 29
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 7.1
+      }
+    },
+    "seq": 2691,
+    "subject": {
+      "id": "test-run-slots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:54:31.768Z",
+    "by": "runner",
+    "command": {
+      "id": "test-run-slots",
+      "kind": "finishing"
+    },
+    "seq": 2692,
+    "subject": {
+      "id": "test-run-slots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:54:31.800Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T22:54:31.790Z",
+      "id": "test-run-slots",
+      "kind": "step-begun",
+      "main": "4aef3cd74c38c305d525ec68b7fe97fc3a0b1d88",
+      "step": "retro",
+      "tip": "e9412cd21782345e3acb3d68e7f49859c0eb7c17"
+    },
+    "seq": 2693,
+    "subject": {
+      "id": "test-run-slots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:57:21.989Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-reload",
+      "on": true,
+      "reason": "manual"
+    },
+    "seq": 2694,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T23:00:29.108Z",
+    "by": "runner",
+    "command": {
+      "id": "test-run-slots",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 31
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 30
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.07
+      }
+    },
+    "seq": 2695,
+    "subject": {
+      "id": "test-run-slots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:00:29.140Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:00:29.128Z",
+      "id": "test-run-slots",
+      "kind": "step-begun",
+      "main": "e0c8fa46a6991a4c052e9cb2fd064a8937861640",
+      "step": "rebase",
+      "tip": "9c3f05cf2d3ec2ec56f4e8deca0ca5aad06a914e"
+    },
+    "seq": 2696,
+    "subject": {
+      "id": "test-run-slots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:00:29.264Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:00:29.257Z",
+      "id": "test-run-slots",
+      "kind": "step-begun",
+      "main": "e0c8fa46a6991a4c052e9cb2fd064a8937861640",
+      "step": "rebase",
+      "tip": "008b962509f57b5e398054d0465ddd18ad1b0c10"
+    },
+    "seq": 2697,
+    "subject": {
+      "id": "test-run-slots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:00:31.022Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:00:31.013Z",
+      "id": "test-run-slots",
+      "kind": "step-begun",
+      "main": "e0c8fa46a6991a4c052e9cb2fd064a8937861640",
+      "step": "verify",
+      "tip": "dccd1eb8a8e7bfb08e31dbe1ba0d304333bc3233"
+    },
+    "seq": 2698,
+    "subject": {
+      "id": "test-run-slots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:01:15.706Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-reload",
+      "on": false
+    },
+    "seq": 2699,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T23:01:19.092Z",
+    "by": "runner",
+    "command": {
+      "id": "test-run-slots",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 31
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 31
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 2700,
+    "subject": {
+      "id": "test-run-slots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:01:19.133Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:01:19.119Z",
+      "id": "test-run-slots",
+      "kind": "step-begun",
+      "main": "e0c8fa46a6991a4c052e9cb2fd064a8937861640",
+      "step": "merge",
+      "tip": "dccd1eb8a8e7bfb08e31dbe1ba0d304333bc3233"
+    },
+    "seq": 2701,
+    "subject": {
+      "id": "test-run-slots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:01:19.339Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:01:19.324Z",
+      "id": "test-run-slots",
+      "kind": "step-begun",
+      "main": "10a7d705f26a190688a8a4dde4fb35233b707c7f",
+      "step": "fold",
+      "tip": "dccd1eb8a8e7bfb08e31dbe1ba0d304333bc3233"
+    },
+    "seq": 2702,
+    "subject": {
+      "id": "test-run-slots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:01:22.590Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:01:22.582Z",
+      "id": "test-run-slots",
+      "kind": "step-begun",
+      "main": "10a7d705f26a190688a8a4dde4fb35233b707c7f",
+      "step": "cleanup",
+      "tip": "dccd1eb8a8e7bfb08e31dbe1ba0d304333bc3233"
+    },
+    "seq": 2703,
+    "subject": {
+      "id": "test-run-slots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:01:22.960Z",
+    "by": "runner",
+    "command": {
+      "id": "test-run-slots",
+      "kind": "done"
+    },
+    "seq": 2704,
+    "subject": {
+      "id": "test-run-slots",
+      "kind": "story"
+    }
   }
 ]
