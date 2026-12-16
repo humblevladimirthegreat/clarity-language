@@ -519,11 +519,19 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
           return;
         case "gPackage":
           enforceBoundRows({ word: node.pkg.word, after: node.pkg.hosted?.bound }, tables);
+          // A noun's as-of pair takes no offset either: the `/ɡ/` word hosts its snapshot (as-of.md#as-of).
+          if (node.pkg.hosted && isAsOfOverlay(node.pkg.word)) {
+            enforceAfterRow("asOfOffset", { ...hostedPlaced(node.pkg.word, node.pkg.hosted), detail: offsetDetail(node.pkg.word, node.pkg.hosted) }, tables);
+          }
           if (node.pkg.asOf) {
             enforceBoundRows({ word: node.pkg.asOf.word, after: node.pkg.asOf.bound }, tables);
             enforceAfterRow("asOfOffset", { word: node.pkg.asOf.word, after: node.pkg.asOf.bound }, tables);
           }
           if (node.pkg.likeness) enforceAfterRow("likenessIntroduceModel", { word: node.pkg.likeness.word, after: node.pkg.likeness.bound }, tables);
+          return;
+        case "npPackage":
+          // A noun takes at most one as-of word, a pair or a resume (as-of.md#as-of).
+          if (node.pkg.adjs.filter((adj) => isAsOfOverlay(adj.word)).length > 1) throw new ConstructionError("asOfPerHost", "two as-of pairs on one noun");
           return;
         case "hUnit":
           enforceAfterRow("hookedJoinPointBackLandmark", { word: node.unit.word, after: node.unit.hosted?.bound }, tables);

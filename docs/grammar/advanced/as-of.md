@@ -17,7 +17,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #as-of: 4 construction homes, 5 rejections, 12 overlay rows, 4 interpreter classes, 8 discourse slot cells, 48 grammar row cites (src/grammar/)
+- #as-of: 4 construction homes, 5 rejections, 12 overlay rows, 4 interpreter classes, 8 discourse slot cells, 51 grammar row cites (src/grammar/)
 - #stance-as-of: 4 overlay rows, 1 discourse slot cell, 11 grammar row cites (src/grammar/)
 - #advanced-what-changes: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- as-of.md
@@ -30,9 +30,9 @@ English *as of Friday* and *I was sure then* measure a sentence from a moment ot
 ### As-of (whose now) {#as-of}
 <a id="as-of-ledger"></a>
 <a id="as-of-bookmark"></a>
-<!-- Agent summary: whose-now = the "now" a clause is measured from; default speech-now. As-of pair = as-of word + the snapshot in `/b/` right after it. `henam` = snapshot claimed as real (a dated entry); `hunom` = placeholder you don't claim (English *would*, *if he had*): `zazozon henam bl_#22,7 vehohel al blohahal.` vs `zazozon hunom bl_#22,7 vehohel al blohahal.` A date that has come or an event already said to have happened = `henam`; a moment that didn't happen or may never come = `hunom`; unsure whether to claim the moment = `hunom` (unclaimed, not unreal). The pair covers its own clause; resume in a later clause = same word with `-r`, no `/b/` (`henar`, `hunor`), the displaced `-r` of knowing#ending-traits (the snapshot was said earlier): `zalazun haram henam bl_#22,7 vudurul. xazozon haram henar vowurol.` A resume takes the latest pair of its letter (`henam` or `hunom`), in any earlier sentence, by either speaker, until a new pair of that letter or a goodbye; it goes on every clause it covers, and a clause with none is at speech-now (`zalazun haram henam bl_#22,7 vudurul. zazozon vowurol. zahelan haram henar vehohel.`). A resume with no earlier pair of its letter = not a sentence (say `henam` + `/b/` first). A new pair with its own `/b/` replaces whose-now. At most one pair per clause, noun or adjective. Role letter = what the snapshot applies to: `/h/` the clause; `/ɡ/` one noun (`genam`, `gunom`; resume `genar`, `gunor`); `/w/` the `/ɡ/` adjective right after the pair (`wenam`, `wunom`; resume `wenar`, `wunor`). A clause snapshot and an adjective snapshot may co-occur; a noun or adjective snapshot does not reach the verb. Snapshot = clock time or date, event noun (`bludurul`), `blarl` + the next sentence (pair goes last: `zalazun haram vudurul henam blarl zalazun vezuyol.`), or `-r` back to a time already said (`=` on a date). Never an offset from speech-now; never a bare person (a person after `hanem` = proxy). No separate `h_#22,7` for the same snapshot; a bare `h_#…` with no pair dates the event. A clock time, *before* or *after* may sit beside the pair. Counted from whose-now: forecast `blral`, signed offset, RESIDUE, FORMER, a bare verb (`zalazun thebam blazurom grugel henam bl_#22,7 vudurul.` = three days before 22 July; `zazozon hual vozuyel helam henam bl_#22,7.` = the pattern was over by 22 July). The pair right before `hual` is not one of the restrictor's occasions: it keeps whose-now, as after the verb. Still from speech-now: MAY, CAUSE, every other stance, and channel words (apart from LIVE at the snapshot). ≠ `halam`, `el` (place the event); ≠ `thohem` (condition judged at speech-now); ≠ NOTIONAL (pretend); scope islands don't stretch a pair past its own clause. -->
+<!-- Agent summary: whose-now = the "now" a clause is measured from; default speech-now. As-of pair = as-of word + the snapshot in `/b/` right after it. `henam` = snapshot claimed as real (a dated entry); `hunom` = placeholder you don't claim (English *would*, *if he had*): `zazozon henam bl_#22,7 vehohel al blohahal.` vs `zazozon hunom bl_#22,7 vehohel al blohahal.` A date that has come or an event already said to have happened = `henam`; a moment that didn't happen or may never come = `hunom`; unsure whether to claim the moment = `hunom` (unclaimed, not unreal). The pair covers its own clause; resume in a later clause = same word with `-r`, no `/b/` (`henar`, `hunor`), the displaced `-r` of knowing#ending-traits (the snapshot was said earlier): `zalazun haram henam bl_#22,7 vudurul. xazozon haram henar vowurol.` A resume takes the latest pair of its letter (`henam` or `hunom`), in any earlier sentence, by either speaker, until a new pair of that letter or a goodbye; it goes on every clause it covers, and a clause with none is at speech-now (`zalazun haram henam bl_#22,7 vudurul. zazozon vowurol. zahelan haram henar vehohel.`). A resume with no earlier pair of its letter = not a sentence (say `henam` + `/b/` first). A new pair with its own `/b/` replaces whose-now. At most one pair per clause, noun or adjective (a second as-of word on one noun, pair or resume = not a sentence). Role letter = what the snapshot applies to: `/h/` the clause; `/ɡ/` one noun (`genam`, `gunom`; resume `genar`, `gunor`); `/w/` the `/ɡ/` adjective right after the pair (`wenam`, `wunom`; resume `wenar`, `wunor`). A clause snapshot and an adjective snapshot may co-occur; a noun or adjective snapshot does not reach the verb. Snapshot = clock time or date, event noun (`bludurul`), `blarl` + the next sentence (pair goes last: `zalazun haram vudurul henam blarl zalazun vezuyol.`), or `-r` back to a time already said (`=` on a date). Never an offset from speech-now, on `/h/`, `/ɡ/` or `/w/` (not a sentence). A bare person as the snapshot parses but is odd: a person is not a moment (`zazozon henam blalazun vehohel.` leaves open which moment; a person after `hanem` = proxy). A separate `h_#22,7` beside the pair repeats the date (`zazozon henam bl_#22,7 h_#22,7 vehohel.`); a bare `h_#…` with no pair dates the event. A clock time, *before* or *after* may sit beside the pair. Counted from whose-now: forecast `blral`, signed offset, RESIDUE, FORMER, a bare verb (`zalazun thebam blazurom grugel henam bl_#22,7 vudurul.` = three days before 22 July; `zazozon hual vozuyel helam henam bl_#22,7.` = the pattern was over by 22 July). The pair right before `hual` is not one of the restrictor's occasions: it keeps whose-now, as after the verb. Still from speech-now: MAY, CAUSE, every other stance, and channel words (apart from LIVE at the snapshot). ≠ `halam`, `el` (place the event); ≠ `thohem` (condition judged at speech-now); ≠ NOTIONAL (pretend); scope islands don't stretch a pair past its own clause. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #as-of | rows a8d940e290cd | prose 64419fb91fe1 | first stamp by agent 2026-12-12
+stamp: #as-of | rows 2f66e93dca68 | prose ca078bc2e7b8 | confirmed by agent 2026-12-16, prose unchanged
 rows: 25 (src/grammar/relations/as-of.ts)
 form henam / genam / wenam / thenam = as-of.ledger | set overlay.clauseHinge
 form henar / genar / wenar / thenar = as-of.ledger | set overlay.clauseHinge
@@ -74,7 +74,7 @@ row sentence.gPackage.asOfWPair | placement | allowed
 row overlay.enam.h | word | allowed
   slot: h root enam {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
-  also cites: as-of.md#as-of
+  also cites: as-of.md#as-of, as-of.md#as-of, as-of.md#as-of
   accept: zazozon henam bl_#22,7 vehohel al blohahal.
 row overlay.enam.g | word | allowed
   slot: g root enam {overlay.clauseHinge}
@@ -90,7 +90,7 @@ row overlay.enam.w | word | allowed
 row overlay.enam.th | word | allowed
   slot: th root enam {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
-  also cites: as-of.md#stance-as-of, as-of.md#stance-as-of, as-of.md#stance-as-of
+  also cites: as-of.md#stance-as-of, as-of.md#stance-as-of, as-of.md#stance-as-of, as-of.md#as-of
   accept: zalazun thenam bl_#22,7 thomam vudurul.
 row overlay.enar.h | word | allowed
   slot: h root enar {overlay.clauseHinge}
@@ -114,6 +114,7 @@ row overlay.enar.th | word | allowed
 row overlay.unom.h | word | allowed
   slot: h root unom {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.bookmark
+  also cites: as-of.md#as-of
   accept: zazozon hunom bl_#22,7 vehohel al blohahal.
 row overlay.unom.g | word | allowed
   slot: g root unom {overlay.clauseHinge}
@@ -172,13 +173,13 @@ row resolve.asOf.bound | reach | allowed
   also cites: as-of.md#as-of
   accept: zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.
 row asOfPerHost | predicate | allowed | rejects asOfPerHost
-  slot: h|th {overlay.clauseHinge}
+  slot: h|th {overlay.clauseHinge} ; g root ena {overlay.clauseHinge} ; g root uno {overlay.clauseHinge}
   predicate: enforceUnitList (kept as code)
   also cites: as-of.md#stance-as-of
   accept: zalazun thenam bl_#22,7 thomam henam bl_#22,7 vudurul.
-  reject: zazozon henam bl_#22,7 hunom bl_#23,7 vehohel. (asOfPerHost)
+  reject: zalazun dohahal genam bl_#22,7 gunom bl_#23,7 vudurul. (asOfPerHost)
 row asOfOffset | partner | allowed | rejects asOfOffset
-  slot: h|w root ena|uno -m|r
+  slot: h|g|w root ena|uno -m|r
   partner: after body(sign +|-) [forbidden, adjacent, or amount body(sign +|-)]
   also cites: as-of.md#stance-as-of
   accept: zalazun thenam blazurom grugel thomam vudurul.
@@ -348,9 +349,9 @@ When the date was said a moment ago, `=` points back to it:
 >
 > "Alazun walked on 22 July. As of that day, Alazun had left and was still gone."
 
-The snapshot is never an offset from speech-now such as *three hours ago*: that would date the event without saying how you know the date. It is never a bare person either, to mean “from Alazun’s now.” A person after `hanem` is [proxy](/relations#proxy), the person someone acts on behalf of. To mean *as of when Alazun told it*, use `blarl` and a sentence, as in the example above: `henam blarl zalazun vezuyol`.
+The snapshot is never an offset from speech-now such as *three hours ago*: that would date the event without saying how you know the date. A bare person as the snapshot is odd, because a person is not a moment: `zazozon henam blalazun vehohel.` leaves open which moment of Alazun's is meant. A person after `hanem` is [proxy](/relations#proxy), the person someone acts on behalf of. To mean *as of when Alazun told it*, use `blarl` and a sentence, as in the example above: `henam blarl zalazun vezuyol`.
 
-The *as-of* word already carries the date, so don't also write a separate `h_#22,7` for the same snapshot. A bare `h_#…` with no pair dates the event itself ([time](/digit-strings#time)) and leaves whose-now at speech-now: `zazozon h_#22,7 vehohel al blohahal.` is *On 22 July Azozon sits in a house*.
+The *as-of* word already carries the date, so a separate `h_#22,7` beside the pair repeats it: `zazozon henam bl_#22,7 h_#22,7 vehohel.` says 22 July twice, once as whose-now and once as the day of the sitting. A bare `h_#…` with no pair dates the event itself ([time](/digit-strings#time)) and leaves whose-now at speech-now: `zazozon h_#22,7 vehohel al blohahal.` is *On 22 July Azozon sits in a house*.
 
 Because whose-now and the time of the event are two separate times, a clock time, *before*, or *after* may sit beside an *as-of* pair:
 

@@ -77,8 +77,11 @@ export const grammar = {
       cite: [
         { anchor: "as-of.md#as-of", quote: "Use **`henam`** when you claim that moment as real, a dated entry in the record." },
         { anchor: "as-of.md#as-of", quote: "The pair covers only its own clause." },
+        // A meaning rule the parser cannot see: a person as the snapshot parses, and the page says why it is odd.
+        { anchor: "as-of.md#as-of", quote: "A bare person as the snapshot is odd, because a person is not a moment: `zazozon henam blalazun vehohel.` leaves open which moment of Alazun's is meant." },
+        { anchor: "as-of.md#as-of", quote: "The *as-of* word already carries the date, so a separate `h_#22,7` beside the pair repeats it: `zazozon henam bl_#22,7 h_#22,7 vehohel.` says 22 July twice, once as whose-now and once as the day of the sitting." },
       ],
-      accept: ["zazozon henam bl_#22,7 vehohel al blohahal."],
+      accept: ["zazozon henam bl_#22,7 vehohel al blohahal.", "zazozon henam blalazun vehohel.", "zazozon henam bl_#22,7 h_#22,7 vehohel."],
       reject: [],
       differ: [["zazozon henam bl_#22,7 vehohel al blohahal.", "zazozon hunom bl_#22,7 vehohel al blohahal."]],
     },
@@ -122,8 +125,9 @@ export const grammar = {
         { anchor: "as-of.md#stance-as-of", quote: "To date it, put the same *as-of* pair on `/th/`: **`thenam`** for a real now, **`thunom`** for a now you are not claiming, then the snapshot in `/b/`." },
         { anchor: "as-of.md#stance-as-of", quote: "Every stance word in the clause, including MAY, WANT, CAUSE, sakes, and feelings, then counts from that now, so you can say what you thought then without a claim about what you think now." },
         { anchor: "as-of.md#stance-as-of", quote: "`/th/` *as-of* dates only the stances, and `/h/` *as-of* sets the now the event is measured from." },
+        { anchor: "as-of.md#as-of", quote: "A bare person as the snapshot is odd, because a person is not a moment: `zazozon henam blalazun vehohel.` leaves open which moment of Alazun's is meant." },
       ],
-      accept: ["zalazun thenam bl_#22,7 thomam vudurul."],
+      accept: ["zalazun thenam bl_#22,7 thomam vudurul.", "zazozon thenam blalazun thomam vehohel."],
       reject: [],
     },
     {
@@ -181,8 +185,11 @@ export const grammar = {
       slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "unom" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark", classNote: "as-of, any PoS; on `/th/` it dates the stance" },
       status: "allowed",
-      cite: { anchor: "as-of.md#as-of", quote: "Use **`hunom`** when the moment is only a placeholder you are not claiming." },
-      accept: ["zazozon hunom bl_#22,7 vehohel al blohahal."],
+      cite: [
+        { anchor: "as-of.md#as-of", quote: "Use **`hunom`** when the moment is only a placeholder you are not claiming." },
+        { anchor: "as-of.md#as-of", quote: "A bare person as the snapshot is odd, because a person is not a moment: `zazozon henam blalazun vehohel.` leaves open which moment of Alazun's is meant." },
+      ],
+      accept: ["zazozon hunom bl_#22,7 vehohel al blohahal.", "zazozon hunom blalazun vehohel."],
       reject: [],
       differ: [["zazozon hunom bl_#22,7 vehohel al blohahal.", "zazozon henam bl_#22,7 vehohel al blohahal."]],
     },
@@ -339,9 +346,13 @@ export const grammar = {
         "zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.",
         "zalazun haram henam bl_#22,7 vudurul. zazozon vowurol. zahelan haram henar vehohel.",
         "zalazun hunom bl_#22,7 vudurul. xazozon henar vowurol.",
+        "zalazun henam bl_#22,7 vudurul. xazozon hunor vowurol.",
       ],
       reject: [
         "zazozon henar vowurol.",
+        "zalazun henar vudurul.",
+        "zalazun thunor thomam vudurul.",
+        "zalazun wenar gamahum vudurul.",
         "zazozon dohahal genar vayebel.",
         "zalazun thenar thomam vudurul.",
         "zalazun henam bl_#22,7 vudurul. xazozon thenar thomam vowurol.",
@@ -364,38 +375,46 @@ export const grammar = {
       reject: [],
     },
     // `enforceUnitList` (enforce-structure.ts) counts the as-of words per letter over a clause's unit list: at most one
-    // on `/h/` and one on `/th/`. A noun's pairs are not counted (run-state R5, Differences D2).
+    // on `/h/` and one on `/th/`. `structureVisitor`'s `npPackage` case counts a noun's `/ɡ/` as-of words, a pair or a
+    // resume: at most one.
     {
       id: "asOfPerHost",
       shape: "predicate",
       rejection: "asOfPerHost",
       predicate: "enforceUnitList",
-      slots: [{ letters: ["h", "th"], set: "overlay.clauseHinge" }],
+      slots: [{ letters: ["h", "th"], set: "overlay.clauseHinge" }, { letters: ["g"], set: "overlay.clauseHinge", root: "ena" }, { letters: ["g"], set: "overlay.clauseHinge", root: "uno" }],
       status: "allowed",
-      message: "a clause takes at most one /h/ and one /th/ as-of pair",
+      message: "a clause takes at most one /h/ and one /th/ as-of pair, and a noun at most one /ɡ/ as-of pair",
       cite: [
         { anchor: "as-of.md#as-of", quote: "A clause (or a noun or adjective, below) takes at most one *as-of* pair." },
         { anchor: "as-of.md#stance-as-of", quote: "A clause may take one of each, so a stance you held then can be about an event measured from then:" },
       ],
-      accept: ["zalazun thenam bl_#22,7 thomam henam bl_#22,7 vudurul."],
+      accept: [
+        "zalazun thenam bl_#22,7 thomam henam bl_#22,7 vudurul.",
+        "zazozon henam bl_#22,7 dohahal genam bl_#22,7 vayebel.",
+        "zazozon genam bl_#22,7 dohahal gunom bl_#23,7 vayebel.",
+      ],
       reject: [
+        { text: "zalazun dohahal genam bl_#22,7 gunom bl_#23,7 vudurul.", rejection: "asOfPerHost" },
+        { text: "zalazun dohahal genam bl_#22,7 genam bl_#23,7 vudurul.", rejection: "asOfPerHost" },
+        { text: "zalazun dohahal genam bl_#22,7 gunor vudurul.", rejection: "asOfPerHost" },
         { text: "zazozon henam bl_#22,7 hunom bl_#23,7 vehohel.", rejection: "asOfPerHost" },
         { text: "zazozon henam bl_#22,7 henam bl_#23,7 vehohel.", rejection: "asOfPerHost" },
         { text: "zalazun thenam bl_#22,7 thunom bl_#23,7 thomam vudurul.", rejection: "asOfPerHost" },
         { text: "zalazun henam bl_#22,7 hunom bl_#23,7 thomam vudurul.", rejection: "asOfPerHost" },
       ],
     },
-    // `enforceOffsets` (enforce-structure.ts, `/h/` units only, not `/th/`) and, for the `/w/` pair, `structureVisitor`'s
-    // `gPackage` case: `offsetSign` on the hosted `/b/` (a signed time measure or a sign word such as `blrul`). A `/ɡ/`
-    // as-of word's `/b/` is not checked (run-state R5, Differences D1).
+    // `enforceOffsets` (enforce-structure.ts, `/h/` units only, not `/th/`) and, for a noun's `/ɡ/` pair and the `/w/`
+    // pair, `structureVisitor`'s `gPackage` case: `offsetSign` on the hosted `/b/` (a signed time measure or a sign word
+    // such as `blrul`).
     {
       id: "asOfOffset",
       shape: "partner",
       rejection: "asOfOffset",
-      slots: [{ letters: ["h", "w"], roots: ["ena", "uno"], endings: ["m", "r"] }],
+      slots: [{ letters: ["h", "g", "w"], roots: ["ena", "uno"], endings: ["m", "r"] }],
       partner: { side: "after", need: "forbidden", adjacent: true, slot: { body: { sign: ["+", "-"] } }, amount: { body: { sign: ["+", "-"] } } },
       status: "allowed",
-      message: "a signed offset in as-of /b/ goes only on stance as-of (/th/); an event or adjective past needs a channel",
+      message: "a signed offset in as-of /b/ goes only on stance as-of (/th/); an event, noun or adjective past needs a channel",
       cite: [
         { anchor: "as-of.md#as-of", quote: "The snapshot is never an offset from speech-now such as *three hours ago*: that would date the event without saying how you know the date." },
         { anchor: "as-of.md#stance-as-of", quote: "Unlike the event pair, stance *as-of* also takes a signed offset from speech-now in its `/b/`, an amount of time earlier or later than now, because it dates only your stance." },
@@ -406,6 +425,8 @@ export const grammar = {
         "zazozon henam bl_#22,7 vehohel al blohahal.",
         "zazozon zalazun zol wenam b_#22,7 gamahum.",
         "zalazun henam blazurom vudurul.",
+        "zalazun dohahal genam bl_#22,7 vudurul.",
+        "zalazun dohahal genam blazurom vudurul.",
       ],
       reject: [
         { text: "zalazun henam blazurom grugel vudurul.", rejection: "asOfOffset" },
@@ -414,6 +435,9 @@ export const grammar = {
         { text: "zalazun hunom blrul vudurul.", rejection: "asOfOffset" },
         { text: "zalazun wenam brul gamahum vudurul.", rejection: "asOfOffset" },
         { text: "zalazun wunom brul gamahum vudurul.", rejection: "asOfOffset" },
+        { text: "zalazun dohahal genam blrul vudurul.", rejection: "asOfOffset" },
+        { text: "zalazun dohahal genam blazurom grugel vudurul.", rejection: "asOfOffset" },
+        { text: "zalazun dohahal gunom blral vudurul.", rejection: "asOfOffset" },
       ],
     },
   ],
@@ -433,8 +457,6 @@ export const grammar = {
       { anchor: "as-of.md#stance-as-of", quote: "That's how you report a change of mind: *I was fairly sure on the 22nd* takes `thenam`, *I'm unsure now* takes no pair, and both are true.", why: "It is usage advice on one example; it states no rule on forms." },
       { anchor: "as-of.md#advanced-what-changes", quote: "**`henam`** claims 22 July as a real dated entry (*as of 22 July, Azozon sits*); **`hunom`** only takes it as a placeholder now (*taking 22 July as now, Azozon would sit*).", why: "It is a practice summary restating the as-of words' readings, which the overlay rows state." },
     ],
-    pending: [
-      { anchor: "as-of.md#as-of", quote: "It is never a bare person either, to mean “from Alazun’s now.”", why: "the parser accepts a bare person as the snapshot (`zazozon henam blalazun vehohel.`; run-state R5, Differences D3)" },
-    ],
+    pending: [],
   },
 } satisfies GrammarFile;
