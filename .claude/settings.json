@@ -179,7 +179,5 @@
     "code-review": "user-invocable-only",
     "update-config": "user-invocable-only"
   },
-  "env": {
-    "ENABLE_CLAUDEAI_MCP_SERVERS": "false"
-  }
+  "disableClaudeAiConnectors": true
 }
