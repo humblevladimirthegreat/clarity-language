@@ -4509,7 +4509,7 @@
     "tracked": true
   },
   "src/interpret/match.test.ts": {
-    "hash": "2a5a89036f8c",
+    "hash": "e4b30fde8eb3",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4932,7 +4932,7 @@
     "tracked": true
   },
   "src/interpret/translate.test.ts": {
-    "hash": "0a1ffb7c9b35",
+    "hash": "e05a29481ddf",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4944,7 +4944,7 @@
     "tracked": true
   },
   "src/interpret/value.test.ts": {
-    "hash": "b6f31eebb752",
+    "hash": "8afb9a66479d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5968,7 +5968,7 @@
     "tracked": true
   },
   "src/realize/frames-binder.test.ts": {
-    "hash": "efc19992a8e7",
+    "hash": "6b41a9a38456",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6351,7 +6351,7 @@
     "tracked": true
   },
   "src/realize/terms-loan-predicate.test.ts": {
-    "hash": "51035ef90782",
+    "hash": "2f7db6aa9976",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6373,7 +6373,7 @@
     "tracked": true
   },
   "src/realize/terms-pronoun.test.ts": {
-    "hash": "6023605114ee",
+    "hash": "03711e62c1ae",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
