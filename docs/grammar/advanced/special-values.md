@@ -518,7 +518,7 @@ With `ru`, `yrumowal` is *Residue stands!* In shorthand, the exclamations are th
 #### Ordinal rank annihilated (`#0e`)
 <a id="rank-annihilated"></a>
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #rank-annihilated | rows f541fc2c9a31 | prose 8e206bc7126e | first stamp by agent 2026-12-16
+stamp: #ordinal-rank-annihilated-0e | rows f541fc2c9a31 | prose 8e206bc7126e | first stamp by agent 2026-12-16
 rows: 1 (src/grammar/numbers/special-values.ts)
 row number.reserved.discourseZeroAmount | word | closed | rejects discourseZeroAmount
   slot: x body(markers ra|ru, tails mowa|mowu)
