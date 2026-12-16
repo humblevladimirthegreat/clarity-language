@@ -106,6 +106,12 @@ describe("enforce-rows: which way a word row's slots read", () => {
       );
     }
   });
+
+  it("a row checked under its own shape still throws when looked up under another", () => {
+    const prefixed = word("vuoxuvuvul", "v", "l", { kind: "x", xFamily: "hookPrefix" });
+    assert.equal(rejection(() => enforceWordRow("hookPrefixSlot", prefixed, tables)), "hookPrefixSlot");
+    assert.throws(() => enforcePlacementRow("hookPrefixSlot", { word: prefixed }, tables), /grammar row hookPrefixSlot: no placement row with a rejection/);
+  });
 });
 
 /** What a dispatcher call raises: the rejection id, or nothing. */

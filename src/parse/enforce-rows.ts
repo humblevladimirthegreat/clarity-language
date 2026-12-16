@@ -68,7 +68,8 @@ type RejectionRow = ConstructionRow & { rejection: RejectionId };
 // A set row comes in as its member rows (expand.ts).
 const ROWS = new Map<string, ConstructionRow>(expandFiles(GRAMMAR_FILES).flatMap((file) => (file.constructions ?? []).map((row) => [row.id, row] as const)));
 
-// The rows that passed `rejectionRow`'s checks, by `${shape} ${id}`: `ROWS` never changes during a run.
+// The rows that passed `rejectionRow`'s checks, by id: `ROWS` is keyed by id and never changes during a run, so an id
+// names one row; a hit still checks the asked shape, since a string key built per call cost a hot path.
 const CHECKED = new Map<string, RejectionRow>();
 
 // The word rules of the grammar files (`wordRules`): the letters a feature goes on.
@@ -86,15 +87,14 @@ export const grammarRow = (id: string): ConstructionRow | undefined => ROWS.get(
 
 /** The row the parser runs under `id`, with its rejection id: a missing row or rejection is a build error, not a pass. */
 function rejectionRow(id: string, shape: ConstructionRow["shape"]): RejectionRow {
-  const key = `${shape} ${id}`;
-  const cached = CHECKED.get(key);
-  if (cached) return cached;
+  const cached = CHECKED.get(id);
+  if (cached && cached.shape === shape) return cached;
   const row = ROWS.get(id);
   if (!row || row.shape !== shape || !row.rejection) throw new Error(`grammar row ${id}: no ${shape} row with a rejection`);
   // A row with a predicate is read through it, so its slots stay what they are there: a description of the word.
   const read = row.predicate ? [] : (row.slots ?? []);
   for (const slot of [...read, ...(row.partner ? [row.partner.slot] : [])]) checkSlot(id, slot);
-  CHECKED.set(key, row as RejectionRow);
+  CHECKED.set(id, row as RejectionRow);
   return row as RejectionRow;
 }
 

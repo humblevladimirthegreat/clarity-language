@@ -172,7 +172,7 @@ function addToken(token: IToken, out: Set<string>): void {
  * Noun-phrase rules come one per slot. Lists and their parts keep the slot in their trace names (`zCoord.zCoordPart`),
  * because each slot is taught in its own section; a noun package and a join close are one lesson at every slot.
  */
-function traceRule(name: string): string {
+function traceRuleOf(name: string): string {
   if (/^[zdb](Package|Noun|NounTagged|StandIn|StandInTagged|Tag)$/.test(name) || name === "citation") return "npPackage";
   if (/^unit(After[A-Z](Free)?)?(Open|Shared|Bare)?$/.test(name) || /^(hookChain|unitAfterCross|unitNoGlue|unitAfterTurn)$/.test(name)) return "unit";
   if (/^clause(AfterCross|NoGlue|AfterTurn)$/.test(name)) return "clause";
@@ -195,6 +195,18 @@ function traceRule(name: string): string {
   if (/^[zdb]Coord(Part)?(Rest|Free)?(Grounds)?(Open|Closed|Shared|Bare|Tagged)$/.test(name)) return name.replace(/(Rest|Free)?(Grounds)?(Open|Closed|Shared|Bare|Tagged)$/, "");
   if (/^[zdb]JoinClose(Open|Closed|Shared|Bare)$/.test(name)) return "npJoinClose";
   return name;
+}
+
+// `traceRuleOf` by rule name: rule names come from the fixed grammar, so the map holds at most those.
+const TRACE_RULES = new Map<string, string>();
+
+/** A CST rule's trace name (`traceRuleOf`), memoized: it runs for every node of every traced sentence. */
+function traceRule(name: string): string {
+  const cached = TRACE_RULES.get(name);
+  if (cached !== undefined) return cached;
+  const rule = traceRuleOf(name);
+  TRACE_RULES.set(name, rule);
+  return rule;
 }
 
 /**
