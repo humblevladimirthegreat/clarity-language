@@ -269,7 +269,7 @@ Write the first label, then the special adjective `gorel` (English name **IDENTI
 >
 > "The guard is Azozon."
 
-The second label goes on `bl-` whatever it is: a common noun or a pronoun works as well as a name.
+The second label goes on `bl-` whatever it is: a common noun or a pronoun works as well as a name. Keep the `bl-` on the second label: with `z` or `d` in its place, the word is a second subject or an object and not a label, so <!-- lint: error -->`zalazun gorel zazozon.` and <!-- lint: error -->`zalazun gorel dazozon.` are not sentences.
 
 > `zagayul gorel blebayol.`
 >

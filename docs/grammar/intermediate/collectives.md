@@ -274,6 +274,14 @@ After nouns joined into a list with `a` ([joins](/joins)), one plain `/ɡ/` word
 
 With `-x`, it applies to the list as one unit: `zavonal zuwal zal garolemx.` is *the file-box and the tool are heavy together*.
 
+`-x` on `gorel` ([identity](/predication#identity)) works the same way: the group as one unit is the one that the `bl-` word names.
+
+> `zalazun zazozon zal gorelx blagayulx.`
+>
+> [z-Alazun | z-Azozon | z-and | [g-IDENTITY-x | bl-guard-x]]
+>
+> "Alazun and Azozon together are the guards."
+
 <!-- cheat-sheet: people-pointing -->
 | Ageben | English |
 |--------|---------|
