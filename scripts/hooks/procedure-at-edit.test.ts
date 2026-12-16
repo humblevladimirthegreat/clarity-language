@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
@@ -30,6 +30,26 @@ describe("procedure-at-edit", () => {
   it("reads the npm scripts a Bash command runs", () => {
     assert.deepEqual(runNames("cd wt && npm run -s things-check -- --x && npm run build; npm test"), ["things-check", "build"]);
     assert.deepEqual(runNames(undefined), []);
+    assert.deepEqual(runNames("npm run -s run-queue -- --status; npm run -s procedure -- session-builds"), ["procedure"], "a status read is no runner call");
+    assert.deepEqual(runNames("npm run -s run-queue -- --status && npm run -s run-queue"), ["run-queue"]);
+    assert.deepEqual(runNames("npm run -s run-queue -- --status --parallel 2"), ["run-queue"], "another flag makes it a runner call");
+  });
+
+  it("reports a Bash write by absolute path into another checkout against that checkout", () => {
+    // checkoutOf walks up to a folder that exists before it asks git, so the folders are real and git is fake.
+    const top = mkdtempSync(join(tmpdir(), "procedure-at-edit-"));
+    try {
+      const main = join(top, "main");
+      const wt = join(main, "tmp", "worktrees", "x");
+      mkdirSync(join(wt, "docs", "meta"), { recursive: true });
+      const run = mockGit({ "rev-parse": (_args: string[], cwd: string) => (cwd === wt || cwd.startsWith(`${wt}/`) ? wt : main) });
+      const bash = (command: string) => ({ tool_name: "Bash", tool_input: { command }, cwd: main });
+      assert.deepEqual(callOf(bash(`cat > ${wt}/docs/meta/a.md <<EOF\nx\nEOF`), run), { root: wt, edits: ["docs/meta/a.md"], runs: [] });
+      assert.deepEqual(callOf(bash(`echo x >> docs/b.md; echo y > ${wt}/docs/meta/a.md`), run), { root: wt, edits: ["docs/meta/a.md"], runs: [] }, "the written path's checkout wins");
+      assert.deepEqual(callOf(bash(`cat ${wt}/docs/meta/a.md | grep x`), run), null, "a read is no edit");
+    } finally {
+      rmSync(top, { recursive: true, force: true });
+    }
   });
 
   it("takes an edit's path relative to its checkout, and leaves other tools and paths outside a checkout", () => {

@@ -175,10 +175,20 @@ export const WARNINGS = [
   },
 ];
 
-/** The `npm run` script names a Bash command runs. */
+/**
+ * The `npm run` script names a Bash command runs. `run-queue` is left out when every call of it is a status read
+ * (`-- --status` and no other flag before the next `;`, `&&`, `|` or the end), which gets none of the runner's sections.
+ */
 export function runNames(command) {
   if (typeof command !== "string") return [];
-  return [...new Set([...command.matchAll(/\bnpm\s+run(?:-script)?\s+(?:(?:-s|--silent)\s+)*([A-Za-z0-9:_.-]+)/g)].map((m) => m[1]))];
+  const calls = [...command.matchAll(/\bnpm\s+run(?:-script)?\s+(?:(?:-s|--silent)\s+)*([A-Za-z0-9:_.-]+)/g)];
+  const status = (m) => {
+    const words = command.slice(m.index + m[0].length).split(/;|&&|\|/)[0].trim().split(/\s+/);
+    return words[0] === "--" && words.includes("--status") && words.slice(1).every((w) => w === "--status" || !w.startsWith("-"));
+  };
+  const queued = calls.filter((m) => m[1] === "run-queue");
+  const names = calls.map((m) => m[1]).filter((name) => name !== "run-queue" || !queued.every(status));
+  return [...new Set(names)];
 }
 
 /** Whether a Bash command writes files: `sed -i`, `perl -i`, `writeFileSync`, `open(…, 'w')`, or a `>` / `tee` into a relative path or `root`. */
@@ -188,11 +198,22 @@ function writes(command, root) {
   return targets.some((t) => !/^[/~$&]/.test(t) || t.startsWith(`${root}/`));
 }
 
-/** The repo-relative paths under docs/, src/, data/ or scripts/ that a Bash command writes, with the checkout `root` its cwd is in. */
+/**
+ * The relative paths under docs/, src/, data/ or scripts/ that a Bash command writes, with the checkout `root` its
+ * cwd is in; `absoluteWrites` gives the absolute ones.
+ */
 export function bashEdits(command, root) {
   if (typeof command !== "string" || !writes(command, root)) return [];
-  const text = command.split(`${root}/`).join("");
-  return [...new Set([...text.matchAll(/(?<![\w./-])(?:\.\/)?((?:docs|src|data|scripts)\/[\w./-]*\w)/g)].map((m) => m[1]))];
+  return [...new Set([...command.matchAll(/(?<![\w./-])(?:\.\/)?((?:docs|src|data|scripts)\/[\w./-]*\w)/g)].map((m) => m[1]))];
+}
+
+/**
+ * The absolute paths a Bash command names that have a docs/, src/, data/ or scripts/ folder on them, each a candidate
+ * write: `callOf` finds each one's checkout and keeps those under one of the four folders there.
+ */
+export function absoluteWrites(command) {
+  if (typeof command !== "string") return [];
+  return [...new Set([...command.matchAll(/(?<![\w./~$-])\/[\w./-]*\/(?:docs|src|data|scripts)\/[\w./-]*\w/g)].map((m) => m[0]))];
 }
 
 /**
@@ -226,17 +247,35 @@ function checkoutOf(path, run) {
 
 /**
  * What hook input `input` edits and runs, in which checkout: `{ root, edits, runs }`, with `edits` repo-relative;
- * null for any other call, or one outside a checkout. `run` runs git.
+ * null for any other call, or one outside a checkout. `run` runs git. A Bash call that writes by absolute path into
+ * another checkout (a worktree, with no leading `cd` into it) is reported against that checkout, since the sections go
+ * with the file edited.
  */
 export function callOf(input, run = git) {
   const tool = input?.tool_name;
   const args = input?.tool_input ?? {};
   if (tool === "Bash") {
-    const runs = runNames(args.command);
-    const cwd = commandDir(String(args.command), typeof input?.cwd === "string" ? input.cwd : process.cwd());
-    const named = typeof args.command === "string" && /\b(?:docs|src|data|scripts)\//.test(args.command);
+    const { command } = args;
+    const runs = runNames(command);
+    const cwd = commandDir(String(command), typeof input?.cwd === "string" ? input.cwd : process.cwd());
+    const named = typeof command === "string" && /\b(?:docs|src|data|scripts)\//.test(command);
     const root = runs.length || named ? checkoutOf(cwd, run) : null;
-    const edits = root ? bashEdits(args.command, root) : [];
+    const edits = root ? bashEdits(command, root) : [];
+    const elsewhere = new Map();
+    const tracked = /^(?:docs|src|data|scripts)\//;
+    // writes(command, "") counts any absolute target, so a command that writes nothing asks git nothing.
+    for (const path of named && writes(command, "") ? absoluteWrites(command) : []) {
+      const own = root !== null && path.startsWith(`${root}/`) && tracked.test(path.slice(root.length + 1));
+      const top = own ? root : checkoutOf(dirname(path), run);
+      if (!top || !writes(command, top)) continue;
+      const rel = relative(top, path).split("\\").join("/");
+      if (!tracked.test(rel)) continue;
+      if (top !== root && !elsewhere.has(top)) elsewhere.set(top, []);
+      const list = top === root ? edits : elsewhere.get(top);
+      if (!list.includes(rel)) list.push(rel);
+    }
+    const [other] = elsewhere;
+    if (other) return { root: other[0], edits: other[1], runs };
     return root && (runs.length || edits.length) ? { root, edits, runs } : null;
   }
   if (!["Edit", "Write", "MultiEdit"].includes(tool) || typeof args.file_path !== "string") return null;
