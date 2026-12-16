@@ -10,6 +10,7 @@ export type RejectionId =
   | "asOfPerHost"
   | "asOfResumeBound"
   | "asOfResumeUnbound"
+  | "asideTopic"
   | "barCount"
   | "barKind"
   | "blListItem"
@@ -180,9 +181,9 @@ export type RejectionId =
 /** Every rejection id, sorted by code point. */
 export const REJECTION_IDS = [
   "abilitySlot", "actStackThird", "asOfIntroduceBound", "asOfOffset", "asOfPerHost", "asOfResumeBound",
-  "asOfResumeUnbound", "barCount", "barKind", "blListItem", "blNoHost", "channelOffsetSign", "channelRankOffset",
-  "checkBackBody", "choiceJoinOpens", "citationFragmentOnePhrase", "citationInClause", "citationTurn",
-  "clauseSingleItem", "closedSpanBracket", "degreeNumber", "degreePlaceShape", "dependentStanceOnly",
+  "asOfResumeUnbound", "asideTopic", "barCount", "barKind", "blListItem", "blNoHost", "channelOffsetSign",
+  "channelRankOffset", "checkBackBody", "choiceJoinOpens", "citationFragmentOnePhrase", "citationInClause",
+  "citationTurn", "clauseSingleItem", "closedSpanBracket", "degreeNumber", "degreePlaceShape", "dependentStanceOnly",
   "directiveChannel", "directiveMay", "directiveMirative", "discourseAmountLandmark", "discourseHookCall",
   "discourseZeroAmount", "emotionTail", "emptyIsland", "feelingNounNoVerb", "genericPlural", "genitiveHost", "glNoNoun",
   "handDepth", "handDepthChannel", "hingeOffsetWarrant", "hingeStack", "holderHost", "holderSeamSpeaker", "holderSeamW",

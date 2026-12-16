@@ -11,7 +11,7 @@ import { rolePronounRoots, isTopicPronoun, isGenericPronoun } from "./resolve.js
 import { isLoneTopic, sentenceBeforeReply, verblessKind, type VerblessContext } from "./verbless.js";
 import { joinHook, RANK_SERIES, RESPECTIVELY_ENDINGS, actWord } from "./series.js";
 import type { Position } from "../grammar/types.js";
-import type { LexWord, Unit, CoordShared, HUnit, Hosted, NpCoord, ParseResult, Clause, LeftEdge, IslandUnit } from "./types.js";
+import type { LexWord, Unit, CoordShared, HUnit, Hosted, NpCoord, ParseResult, Clause, LeftEdge, IslandUnit, TurnWordMods } from "./types.js";
 import { doubledVerbSlot } from "./verb-items.js";
 import { hingeSense } from "./scope.js";
 import { unitWord } from "./slot-match.js";
@@ -690,16 +690,22 @@ export function enforceDirectiveRemarks(result: ParseResult): void {
  * `/w/` grades a reaction, never a call; a number cheer or a `/y/` span takes no describing words at all
  * (more-turn-words.md#describe-turn-word). The call's rule is the row `turnWordModifier`, a forbidden partner after the
  * `/w/`: the `/w/` words of a call stand right before it, so the last one is the word before the call. The cheer's and
- * the span's is `turnWordBare`.
+ * the span's is `turnWordBare`. A mention marker before a `/y/` span is the row `ySpanType`'s, raised first: a mention
+ * talks about a word, so it neither calls nor reacts (spans-as-words.md#mention).
  */
 export function enforceTurnWordMods(left: LeftEdge, tables: ClassifyTables): void {
+  const mentioned = (mods: TurnWordMods, span: LexWord): void => {
+    if (mods.glAdjs.some((adj) => adj.word.reading === "mention")) throw new ConstructionError("ySpanType", span.raw);
+  };
   left.vocativeAdjs?.forEach((mods, i) => {
     const call = left.vocatives[i]!;
+    mentioned(mods, call);
     const w = mods.w?.at(-1);
     if (w) enforceAfterRow("turnWordModifier", { word: w, after: call, detail: call.raw }, tables);
   });
   left.interjectionMods?.forEach((mods, i) => {
     const word = left.interjections[i]!;
+    mentioned(mods, word);
     const described = mods.glAdjs.length > 0 || mods.w || mods.adjs.length > 0;
     if (described && (word.family.kind === "number" || word.family.kind === "writingSpan")) {
       throw new ConstructionError("turnWordBare", word.raw);

@@ -443,7 +443,7 @@ Source: [speech-moves.md](/firm-soft#firm-or-soft-act), [stacked act words](/mor
 <!-- /generated -->
 
 <!-- generated:unassigned-rows spans -->
-- **open:** A mention or an aside under `/y/`: a mention talks about a word and an aside comments on the sentence, so neither calls nor reacts. Call or react with an opaque span or a cite (`y<Wow>.`, `y[odoze].`). Spellings: `y(odoze).`, `y(zalazun vezuvel).`, `glegol y[odoze].`; parser: `ySpanType`, `turnWordBare`. Row `ySpanType`.
+- **open:** A mention or an aside under `/y/`: a mention talks about a word and an aside comments on the sentence, so neither calls nor reacts. Call or react with an opaque span or a cite (`y<Wow>.`, `y[odoze].`). Spellings: `y(odoze).`, `y(zalazun vezuvel).`, `glegol y[odoze].`, `glegon y[odoze].`, `glegol y<abc>.`, `glegol y@<Sam>.`, `glegon y@[azozon alazun].`, `welazem glegol y[odoze].`; parser: `ySpanType`. Row `ySpanType`.
 <!-- /generated -->
 
 - **closed (D-77):** MIRATIVE on the clause of a command, request or prohibition (`themem`, `themel`, `themer` after `yol` / `yom` / `yor` / `yul` / `yum`). An order is not news. Parser: `directiveMirative`.

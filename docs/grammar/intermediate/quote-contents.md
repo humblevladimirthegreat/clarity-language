@@ -24,7 +24,7 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #quote-acts: 3 boundary cells, 2 grammar row cites (src/grammar/)
-- #topic-quotes: 1 boundary cell, 1 discourse slot cell, 4 grammar row cites (src/grammar/)
+- #topic-quotes: 1 rejection, 1 boundary cell, 1 discourse slot cell, 6 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- quote-contents.md
 -->
 
@@ -69,6 +69,14 @@ Inside the cite, the same word is part of what Azozon said: `zazozon d[thevemem 
 
 ### Topics in a quote {#topic-quotes}
 <!-- Agent summary: a cite is a closed box, so a topic never carries into it or out of it. Inside a cite: no topic at the start, no tags, its own targets for role pointers; it may open with a topic word of its own (`zalazun d[xodozel zalen gamezem] vezuyol.` = Alazun said, "Now, about the dog: it is small."); a `zalen` in a cite with no `/x/` word = the quoted speaker's unshown topic (`zalazun d[zalen gamezem] vezuyol.` = Alazun said, "It is small.", never your topic); an `/x/` word in front of your sentence does not set the quoted topic. When the cite ends, your own topic and tags are as they were. A `-r` inside a cite cannot point back to a word outside it. Aside: starts with your topic, no topic words inside. A cite or opaque span can itself be a topic word under `/x/`: a titled work (`x@[onuren alazun] dalen vozuyel.`), a word as spelling with the mention marker before it (`glegol x[odoze] zalen gamezem.`), or a foreign name. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #topic-quotes | rows 487ad47abd3b | prose ce43656628dc | first stamp by agent 2026-12-16
+rows: 1 (src/grammar/spans/words.ts)
+row asideTopic | predicate | allowed | rejects asideTopic
+  predicate: enforceAsideTopics (kept as code)
+  accept: xodozel zazozon vowurol th(zalen gamezem).
+  reject: zazozon vowurol th(xodozel zalen gamezem).
+-->
 
 A [topic](topic.md#topic) is set by an `/x/` word at the start of a sentence. A cite is a closed box, so a topic never carries into it or out of it. The inside of a cite starts with no topic, no [tags](tag-pronouns.md#naming-with-a-tag), and its own targets for [role pointers](/pronouns#role-pointers), and may open with a topic word of its own:
 

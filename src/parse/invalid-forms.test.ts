@@ -226,6 +226,12 @@ const ROWS: Row[] = [
   { invalid: "zazozon b(hugowul) vezuyol.", rejection: "spanSlot", valid: "zazozon vezuyol h(hugowul)." },
   { invalid: "x(hugowul) zalen vowurol.", rejection: "spanSlot", valid: "x@<Sam> zalen vowurol." },
   { invalid: "y(hugowul).", rejection: "ySpanType", valid: "y[azozon]." },
+  // A mention marker before a `/y/` span, on a reaction or a call (spans-as-words.md#mention).
+  { invalid: "glegol y[odoze].", rejection: "ySpanType", valid: "y[odoze]." },
+  { invalid: "glegol y@<Sam>.", rejection: "ySpanType", valid: "y@<Sam>." },
+  // A topic word inside an aside, at any depth; a sentence linker there is none (quote-contents.md#topic-quotes).
+  { invalid: "zazozon vowurol th(xodozel zalen gamezem).", rejection: "asideTopic", valid: "xodozel zazozon vowurol th(zalen gamezem)." },
+  { invalid: "zazozon vowurol th(zemem th(xodozel) gelazem).", rejection: "asideTopic", valid: "zazozon vowurol th(xugorom zalazun vezuvel)." },
   {
     invalid: "zazozon vowurol hodogonom blarl zalazun vezuvel.",
     rejection: "standInHost",

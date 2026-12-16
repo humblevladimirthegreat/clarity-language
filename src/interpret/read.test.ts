@@ -1045,6 +1045,11 @@ describe("reader: links that point back past a period", () => {
     // `er` in the quote does not take the landmark named before it.
     const [resume] = quoted("zazozon vehohel el blohahal. zahelan d[ zalazun vehohel er ] varuyol.", "hookResume");
     assert.equal(resume!.to, undefined);
+    // A `-r` in the quote binds no word outside it (quote-contents.md#topic-quotes); the same word after the quote does.
+    const binds = allReadings(readText("xazozon zalazun d[zazozor vowurol] vezuyol. zazozor vezuvel.", tables)).flatMap((r) =>
+      r.links.filter((l) => l.kind === "anaphor").map((l) => [r.id.includes("/q"), l.bind?.antecedent?.raw]),
+    );
+    assert.deepEqual(binds, [[true, undefined], [false, "xazozon"]]);
   });
 
   // A goodbye is a greeting from a name that already greeted (word-endings.md#greeting), so each text opens with one.

@@ -33,7 +33,7 @@ import {
   wReplyHost,
 } from "../parse/enforce-structure.js";
 import { enforceLocks, enforceSameRoleEndings, enforceThousandsGroups, enforceTones, enforceUnpicked, enforceWord, isUnpickedJoinHost } from "../parse/enforce-word.js";
-import { diagnoseParseError, enforceCitationSentences, enforceIslandEdges, enforceOnePerRole, enforceResult, enforceSpanClosers, enforceTokens } from "../parse/enforce.js";
+import { diagnoseParseError, enforceAsideTopics, enforceCitationSentences, enforceIslandEdges, enforceOnePerRole, enforceResult, enforceSpanClosers, enforceTokens } from "../parse/enforce.js";
 import { hookJob } from "../parse/hook-jobs.js";
 import { classifySharedRole, fillAnswers, isQuestionForce, resolveVisitor } from "../parse/resolve.js";
 import { verblessKind } from "../parse/verbless.js";
@@ -105,6 +105,7 @@ export const PREDICATE_FNS: Readonly<Record<string, PredicateEntry>> = {
   enforceSayHost: { fn: enforceSayHost, stays: "field", why: "a slot field for the say family's part and its reach" },
   enforceSaySpeaker: { fn: enforceSaySpeaker, stays: "field", why: "a slot for the say family's `v` part, and a scope for a statement with the speaker in its clause" },
   enforceShared: { fn: enforceShared, stays: "field", why: "a slot field for *not a scale number*" },
+  enforceAsideTopics: { fn: enforceAsideTopics, stays: "field", why: "a field for the words inside an aside, which the outer parse reads as one word" },
   enforceIslandEdges: { fn: enforceIslandEdges, stays: "field", why: "a text-level field: a letter written against a brace, before any word exists" },
   enforceSpanClosers: { fn: enforceSpanClosers, stays: "field", why: "a text-level field: the raw text after a close-all `|`" },
   enforceTagHost: { fn: enforceTagHost, stays: "field", why: "a slot on the package head that names a topic pronoun or a tag" },
