@@ -16,7 +16,10 @@
 // BUILD_VERBOSE=1 prints every shard's full output instead; TEST_REPORT=raw (set by build.mjs)
 // prints failing shards' full output, so the build log keeps it for `npm run verify`.
 // TEST_SHARDS sets the shard count (a positive integer; otherwise 4).
-// A full run takes this checkout's heavy lock (scripts/lib/heavy-lock.mjs); a run of named files never waits.
+// A full run takes this checkout's heavy lock (scripts/lib/heavy-lock.mjs). A run of named files never waits for that
+// lock: it holds one of the machine's TEST_SLOTS test slots (default 2) from before its first shard to its exit, and
+// waits for one, saying so on stderr, while that many named runs are under way on the machine. Its shards get
+// TEST_SLOT_HELD=1, so nothing a test starts asks for a second slot.
 // A full run skips each test file whose inputs are unchanged since it last passed, and carries its times over
 // (scripts/lib/test-cache.ts, docs/meta/testing.md#result-cache); --no-cache runs every file.
 import { spawn } from "node:child_process";
@@ -26,7 +29,7 @@ import { fileURLToPath } from "node:url";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { testFailureClose, testFailureLines } from "./lib/build-output.ts";
-import { holdHeavyLock } from "./lib/heavy-lock.mjs";
+import { holdHeavyLock, holdTestSlot } from "./lib/heavy-lock.mjs";
 import { guardJob } from "./lib/mem-guard.mjs";
 import { TEST_PATTERNS, expandTestArgs } from "./lib/test-files.ts";
 import { parserFilesOf, readParserFiles } from "./lib/test-imports.ts";
@@ -44,6 +47,9 @@ const cli = defineCli({
     "parser packed apart from the rest), and one more for the files\n" +
     "marked `// test-process: own`, each in a process of its own. With no FILE, every test\n" +
     "file: that takes this checkout's heavy lock, and refuses in a unit worktree (FULL_RUN_IN_WORKTREE=1 overrides).\n" +
+    "With FILEs, the run holds one of the machine's test slots (TEST_SLOTS, default 2; shared by every checkout of the\n" +
+    "clone): while that many named runs are under way it waits, printing `waiting for a test slot` on stderr. A run that\n" +
+    "holds its slot past TEST_RUN_TIMEOUT_MS (default 15 minutes; 0: no cap) is stopped and exits 124.\n" +
     "Env vars (UPDATE_GOLDEN=1) pass through to the tests.\n\n" +
     "A full run skips each test file whose inputs (its imports, the files it is recorded as reading, and what every test\n" +
     "shares) are unchanged since it last passed, and carries its times over; the files that ran and why are in\n" +
@@ -80,13 +86,14 @@ const cli = defineCli({
       name: "FILE",
       optional: true,
       variadic: true,
-      help: "only these test files, as paths from the repo root (a directory stands for the test files under it); never waits for the lock",
+      help: "only these test files, as paths from the repo root (a directory stands for the test files under it); never waits for the heavy lock, only for a test slot",
     },
   ],
   exits: {
     0: "every test passed",
     1: ["a test failed", "a full run asked for in a unit worktree"],
     2: ["a bad argument", "a named directory holds no test file", "a full run given a flag that changes its process plan"],
+    124: "a run of named files held its test slot past TEST_RUN_TIMEOUT_MS and was stopped",
   },
 });
 
@@ -121,6 +128,8 @@ if (refusal) {
 // Before any process starts: the guard stops the run, and everything it started, if it runs away (scripts/lib/mem-guard.mjs).
 guardJob(named.length ? `npm test -- ${named.join(" ")}` : "npm test", tmpPath("logs", "mem-guard.log"));
 if (!named.length) await holdHeavyLock(root);
+// A run of named files waits here for a test slot, and runs again under it; under a slot already, it goes on.
+else await holdTestSlot(root);
 
 sweepScratch();
 
@@ -247,7 +256,8 @@ function runShard(index) {
       // A cloud session's CLAUDE_CODE_REMOTE is dropped, so a test reads the same there as here; one that needs it sets it.
       // So is a reloaded runner's RUN_QUEUE_RELOADED, which its phases inherit: with it, `isRunning` reads a lock held
       // by the test's parent as a reload's launcher, not as a live runner.
-      env: { ...process.env, CLAUDE_CODE_REMOTE: undefined, RUN_QUEUE_RELOADED: undefined, FORCE_COLOR: process.stdout.isTTY ? "1" : "0", ...processEnv(index) },
+      // TEST_SLOT_HELD: a test's own `npm test -- FILE` or scoped check runs under this run's slot, a test or a heavy one.
+      env: { ...process.env, CLAUDE_CODE_REMOTE: undefined, RUN_QUEUE_RELOADED: undefined, TEST_SLOT_HELD: "1", FORCE_COLOR: process.stdout.isTTY ? "1" : "0", ...processEnv(index) },
     });
     let out = "";
     child.stdout.on("data", (d) => (out += d));

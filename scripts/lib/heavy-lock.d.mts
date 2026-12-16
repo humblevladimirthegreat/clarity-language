@@ -31,7 +31,7 @@ export interface HarnessRunProcess {
   on(event: "exit", listener: (code: number) => void): unknown;
 }
 export const UNIT_OWNER_FILE: string;
-/** The exit code of a heavy run stopped at HEAVY_RUN_TIMEOUT_MS. */
+/** The exit code of a heavy run stopped at HEAVY_RUN_TIMEOUT_MS, or a run of named test files stopped at TEST_RUN_TIMEOUT_MS. */
 export const TIMED_OUT: number;
 /** The exit code of a heavy run that gave up waiting for memory: it never started. */
 export const LOW_MEMORY: number;
@@ -50,10 +50,19 @@ export function mainCheckoutRoot(root: string, run?: GitRun): string | null;
 export function hasFlock(sys?: Pick<HeavyLockSys, "spawnSync">): boolean;
 export function heavySlotCount(env?: NodeJS.ProcessEnv): number;
 export function heavySlotsDir(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
+/** How many runs of named test files the machine holds at once: TEST_SLOTS, else 2. */
+export function testSlotCount(env?: NodeJS.ProcessEnv): number;
+/** The folder of test-slot files: TEST_SLOTS_DIR, else `test-slots/` in the common git directory; null outside git. */
+export function testSlotsDir(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
 export function heldHeavySlots(root: string, env?: NodeJS.ProcessEnv): number | null;
 export function heavyRunLogPath(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
 /** `run` runs git, for the lock and slot paths. */
 export function holdHeavyLock(root: string, options?: HoldOptions & { run?: GitRun }): Promise<void>;
+/**
+ * Takes a test slot for the calling script, a run of named test files: returns when TEST_SLOT_HELD=1 or there is no
+ * slot to take, else re-runs the script under the first test slot that frees and exits with its code.
+ */
+export function holdTestSlot(root: string, options?: Omit<HoldOptions, "shared"> & { run?: GitRun }): Promise<void>;
 export function recallLockPath(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
 export function holdRecallLock(root: string, options?: HoldOptions): Promise<void>;
 export function harnessLockPath(root: string, name: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;

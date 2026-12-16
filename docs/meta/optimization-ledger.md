@@ -152,7 +152,7 @@ Notified is none until the first notice.
 - **Fix size:** medium, the cap in `conducting.md#running-with-subagents` (a leaf whose tests are scoped to its own files may not count against it the way a full `npm test` does), and the OPT-085 nudge that counts leaves
 - **Source:** `tips-from_lean-tests-trim-engine.md`, `tips-from_lean-tests-trim-language.md`
 - **Notified:** 2026-12-15, about 55 critical-path minutes
-- **Status:** queued: test-run-slots
+- **Status:** done
 
 ### scoped-verify-before-full-verify
 
@@ -3055,12 +3055,12 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Tier:** unattended
 - **Applied:** 2026-12-15, `d6babb1b7`, `tips-from_lean-tests-trim-workflow.md` #2 (sketch 2), promoted by `tips-from_urgent-follow-ups.md`
 - **Cause:** a phase owner started eight test-running worker leaves in one message; their scoped verifies ran over 5 minutes each and the container crashed, costing about 1.5M weighted tokens to resume and a 15.8-hour outage; the *two at a time* rule (`planning.md#the-unit-cap`, 12cadc8e8) landed after the crash
-- **Change:** `scripts/hooks/nudge-leaf-cap.mjs` (an advisory `PreToolUse` hook on `Agent`: when a background `worker` launch finds two earlier background `worker` launches in the transcript with no completion notice, it adds context naming the *two at a time* rule; it never denies, fires once per agent, and logs the fire as `nudge-leaf-cap`), `.claude/settings.json`
+- **Change:** `scripts/hooks/nudge-leaf-cap.mjs` (an advisory `PreToolUse` hook on `Agent`: when a background `worker` launch finds two earlier background `worker` launches in the transcript with no completion notice, it adds context naming the *two at a time* rule; it never denies, fires once per agent, and logs the fire as `nudge-leaf-cap`), `.claude/settings.json`; retargeted by `test-run-slots.md`: named test runs now share `TEST_SLOTS` test slots (`scripts/lib/heavy-lock.mjs`), the *two at a time* rule is gone, and the hook fires at a background `worker` launch while the leaf cap (`npm run -s unit-cap`) of others still run
 - **Expected:** about 1.5M weighted tokens and the outage per run whose owner would otherwise start more test-running leaves than the cap
-- **Watch:** phase owners and sessions that start a third `worker` while two are still running: whether they ran tests, and whether it was on purpose for short checks
-- **Harm:** a nudge on leaves that run no tests, or an owner it makes serialize short checks that could run together
+- **Watch:** phase owners and sessions that start a background `worker` while the leaf cap of others still run: whether the nudge fired, and whether the machine ran short of memory
+- **Harm:** a nudge under the leaf cap, or an owner it makes serialize leaves that could run together
 - **Probe:** `agent worker`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - lean-tests-recorded-git 2026-12-13: not exercised, trigger not met: across 23 leaves, never more than two ran at once
   - lean-tests-shard-load 2026-12-14: not exercised, trigger not met: one worker leaf (C3), never more than one at once

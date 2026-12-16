@@ -22,10 +22,13 @@ import {
   heldHeavySlots,
   holdHeavyLock,
   holdRecallLock,
+  holdTestSlot,
   type HeavyLockSys,
   LOW_MEMORY,
   memoryCheck,
   recordHarnessRun,
+  testSlotCount,
+  testSlotsDir,
   TIMED_OUT,
   waitForMemory,
 } from "./heavy-lock.mjs";
@@ -343,6 +346,7 @@ describe("heavy lock on a fake flock", () => {
       const [run] = f.spawned();
       assert.deepEqual(run!.args.slice(0, 4), ["-n", "-E", "75", slot(0)]);
       assert.equal(run!.env?.["HEAVY_LOCK_HELD"], "1");
+      assert.equal(run!.env?.["TEST_SLOT_HELD"], "1", "a run under a heavy slot asks for no test slot");
       assert.equal(run!.env?.["HEAVY_CHECKOUT_HELD"], undefined);
       assert.deepEqual(JSON.parse(readFileSync(holderFile(0), "utf8")).pid, process.pid);
       await advance(t, 4000);
@@ -569,6 +573,116 @@ describe("heavy lock on a fake flock", () => {
       run.end(0);
       await done;
       assert.deepEqual(errors, []);
+    });
+  });
+
+  // A run of named test files takes a test slot and no checkout lock: the heavy slots' code, on its own folder.
+  describe("test slots", () => {
+    let slotsDir = "";
+    /** A memory reading fails the test: the test-slot wait takes none. */
+    const noMemory = (): string => assert.fail("the test-slot wait read the memory");
+    const testEnv = (slots = 2, more: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv => ({ TEST_SLOTS_DIR: slotsDir, TEST_SLOTS: String(slots), ...more });
+    const slot = (i: number) => join(slotsDir, `${i}.lock`);
+    const fresh = () => {
+      slotsDir = mkdtempSync(join(dir, "test-slots-"));
+    };
+    const tickets = () => readdirSync(slotsDir).filter((name) => name.startsWith("wait-"));
+
+    it("a third run waits, saying so, until one of two slots frees; it runs with TEST_SLOT_HELD=1, reads no memory and logs no heavy run", async (t) => {
+      fresh();
+      const errors = setup(t);
+      const f = fakeFlock();
+      const held = [f.hold(slot(0)), f.hold(slot(1))];
+      writeFileSync(join(slotsDir, "1.holder.json"), JSON.stringify({ pid: process.pid, checkout: "/co/b", command: "scripts/test.mjs a.test.ts", started: new Date(NOW - 10_000).toISOString() }));
+      const done = holdTestSlot(dir, { env: testEnv(), sys: { ...f.sys, meminfo: noMemory } });
+      await settle();
+      assert.deepEqual(errors, [`waiting for a test slot (2 of 2 in use, ${slotsDir}): slot 0 held by an unknown run; slot 1 held by /co/b (scripts/test.mjs a.test.ts), running 10s`]);
+      assert.deepEqual(f.spawned(), [], "no try while both slots are taken");
+      assert.deepEqual(tickets(), [`wait-${NOW}-${process.pid}.json`]);
+      await advance(t, REPORT_MS);
+      assert.match(errors[1]!, /^still waiting after 5 min for a test slot \(2 of 2 in use, /);
+      held[0]!.end(0);
+      await advance(t, POLL_MS);
+      const [run] = f.spawned();
+      assert.deepEqual(run!.args.slice(0, 4), ["-n", "-E", "75", slot(0)]);
+      assert.equal(run!.env?.["TEST_SLOT_HELD"], "1");
+      assert.equal(run!.env?.["HEAVY_LOCK_HELD"], undefined, "a test slot is no heavy lock");
+      assert.equal(JSON.parse(readFileSync(join(slotsDir, "0.holder.json"), "utf8")).pid, process.pid);
+      assert.deepEqual(tickets(), [], "the ticket goes once the run starts");
+      run!.end(1);
+      await done;
+      assert.deepEqual(f.exits, [1], "the run's own code");
+      assert.deepEqual(readdirSync(slotsDir).sort(), ["0.lock", "1.holder.json", "1.lock"], "its holder file goes, and no heavy-runs.jsonl is written");
+      held[1]!.end(0);
+    });
+
+    it("keeps its turn behind a live ticket, and drops a dead waiter's", async (t) => {
+      fresh();
+      const errors = setup(t);
+      const f = fakeFlock();
+      const ticket = (pid: number) => {
+        const name = `wait-${NOW - 1000}-${pid}.json`;
+        writeFileSync(join(slotsDir, name), JSON.stringify({ pid, asked: NOW - 1000, checkout: "/co/a", command: "scripts/test.mjs b.test.ts" }));
+        return name;
+      };
+      const live = ticket(4242);
+      ticket(4243);
+      f.dead.add(4243);
+      const done = holdTestSlot(dir, { env: testEnv(1), sys: f.sys });
+      await settle();
+      assert.deepEqual(errors, [`waiting for a test slot (0 of 1 in use, ${slotsDir}): behind /co/a (scripts/test.mjs b.test.ts), waiting 1s`]);
+      assert.deepEqual(tickets().sort(), [live, `wait-${NOW}-${process.pid}.json`].sort(), "the dead waiter's ticket is removed");
+      assert.deepEqual(f.spawned(), [], "the free slot is the earlier waiter's");
+      rmSync(join(slotsDir, live)); // the earlier waiter's run started and ended
+      await advance(t, POLL_MS);
+      f.spawned()[0]!.end(0);
+      await done;
+      assert.deepEqual(f.exits, [0]);
+    });
+
+    it("stops a run past TEST_RUN_TIMEOUT_MS and exits 124; the cap is 15 minutes by default, and 0 sets none", async (t) => {
+      for (const [cap, stoppedAt] of [["500", 500], [undefined, CAP_MS], ["0", null]] as const) {
+        fresh();
+        const errors = setup(t);
+        const f = fakeFlock();
+        // The heavy runs' cap is not the test runs': a HEAVY_RUN_TIMEOUT_MS of 1 ms stops nothing here.
+        const done = holdTestSlot(dir, { env: testEnv(1, { HEAVY_RUN_TIMEOUT_MS: "1", HEAVY_RUN_KILL_GRACE_MS: "200", ...(cap === undefined ? {} : { TEST_RUN_TIMEOUT_MS: cap }) }), sys: f.sys });
+        await settle();
+        const [run] = f.spawned();
+        run!.ignoreTerm = true;
+        await advance(t, (stoppedAt ?? CAP_MS) - 1, (stoppedAt ?? CAP_MS) - 1);
+        assert.deepEqual(f.kills, [], String(cap));
+        await advance(t, 1, 1);
+        if (stoppedAt === null) {
+          assert.deepEqual(f.kills, [], "no cap");
+          run!.end(0);
+        } else {
+          assert.deepEqual(f.kills, [[-run!.pid, "SIGTERM"]], String(cap));
+          assert.match(errors[0]!, /^test run passed its (1s|15 min) cap \(TEST_RUN_TIMEOUT_MS\): stopping .* to free slot 0$/);
+          await advance(t, 200, 200);
+        }
+        await done;
+        assert.deepEqual(f.exits, [stoppedAt === null ? 0 : TIMED_OUT], String(cap));
+        assert.deepEqual(readdirSync(slotsDir), ["0.lock"], "neither a holder file nor a heavy-run log is left");
+        t.mock.timers.reset();
+        t.mock.restoreAll();
+      }
+    });
+
+    it("takes no slot under one (TEST_SLOT_HELD=1) or without flock, and the caller goes on", async () => {
+      fresh();
+      const f = fakeFlock();
+      await holdTestSlot(dir, { env: testEnv(2, { TEST_SLOT_HELD: "1" }), sys: f.sys });
+      const noFlock = { ...f.sys, spawnSync: (() => ({ error: new Error("ENOENT") })) as unknown as HeavyLockSys["spawnSync"] };
+      await holdTestSlot(dir, { env: testEnv(), sys: noFlock });
+      assert.deepEqual([f.spawned(), f.exits, readdirSync(slotsDir)], [[], [], []]);
+    });
+
+    it("reads TEST_SLOTS as HEAVY_SLOTS is read, with 2 for 1, and TEST_SLOTS_DIR as the slots folder", () => {
+      assert.equal(testSlotCount({}), 2);
+      assert.equal(testSlotCount({ TEST_SLOTS: "3", HEAVY_SLOTS: "5" }), 3);
+      for (const bad of ["0", "-1", "1.5", "two", ""]) assert.equal(testSlotCount({ TEST_SLOTS: bad }), 2, bad);
+      assert.equal(testSlotsDir(dir, { TEST_SLOTS_DIR: "/tmp/elsewhere", HEAVY_SLOTS_DIR: "/tmp/heavy" }), "/tmp/elsewhere");
     });
   });
 });
