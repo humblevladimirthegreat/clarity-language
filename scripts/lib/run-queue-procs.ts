@@ -14,6 +14,8 @@ import { z } from "zod";
 
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { finishOutput, recordEnd, recordStart, resultJsonPath, sessionCosts, sessionField } from "../conduct.ts";
+import { launchesDir, launchNote, requestId, requestLaunch, type LaunchRequest } from "./launch-requests.ts";
+import type { Transport } from "./run-queue-settings.ts";
 import type { UsageReading } from "./full-runs-line.ts";
 import { gitHead, sessionLineStats } from "./git-line-stats.ts";
 import { gateRel } from "./phase-gate.ts";
@@ -58,8 +60,12 @@ export function childEnv(): NodeJS.ProcessEnv {
 
 export type AgentRun = { session: string; exit: number; result: unknown | null; log: string };
 
-/** What runAgent reaches outside the process: the spawn of `claude`, and the clock its start and end are read from. */
-export type AgentSys = { spawn: typeof spawn; now: () => Date };
+/**
+ * What runAgent reaches outside the process: the spawn of `claude`, the clock its start and end are read from, and,
+ * under the session transport, the launch request's wait (`requestLaunch`) and its folder (`launchesDir` of the main
+ * checkout by default).
+ */
+export type AgentSys = { spawn: typeof spawn; now: () => Date; request?: typeof requestLaunch; launches?: string };
 
 /**
  * The child processes running now. Each starts in a process group of its own (`detached`), so a Ctrl-C in the
@@ -98,8 +104,11 @@ export type AgentLaunch = {
   cwd: string;
   /**
    * A session of the same role, model and checkout to go on with (`--resume`): the run keeps that session's id and its launch-log line, whose end and exit it then updates.
+   * Under the session transport, the agent id of the earlier launch, which the driver resumes by `SendMessage`.
    */
   resume?: string | undefined;
+  /** How it is launched: `session` through a launch request to the driver session (`runAgentInSession`); absent or `process`, as a `claude -p` process. */
+  transport?: Transport | undefined;
 };
 
 /** Where an agent's result file goes in its checkout. */
@@ -143,6 +152,7 @@ export function agentArgs(launch: AgentLaunch, session: string): string[] {
  * `sys` swaps the spawn and the clock (a test passes fakes).
  */
 export async function runAgent(launch: AgentLaunch, run?: GitRun, sys: Partial<AgentSys> = {}): Promise<AgentRun> {
+  if (launch.transport === "session") return runAgentInSession(launch, run, sys);
   const { spawn: startChild, now }: AgentSys = { spawn, now: () => new Date(), ...sys };
   const session = launch.resume ?? randomUUID();
   const log = agentLogPath(launch);
@@ -193,6 +203,77 @@ export async function runAgent(launch: AgentLaunch, run?: GitRun, sys: Partial<A
   return { session, exit, result: parsed, log };
 }
 
+/** The result file a launch wrote during it (its mtime no earlier than `start` less the slack), parsed; null when there is none or it is not JSON. */
+function launchResult(file: string, start: Date): unknown | null {
+  if (!existsSync(file) || statSync(file).mtimeMs < start.getTime() - RESULT_MTIME_SLACK_MS) return null;
+  try {
+    return JSON.parse(readFileSync(file, "utf8"));
+    // fallback: the result file is model output; one that is not JSON reads as no result, which the caller stops on with the log's path
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The launch request of a queue agent under the session transport (queues.md#the-driver-session): its prompt after
+ * `launchNote`, no context threshold and no Fable override (a `-p` launch of these roles sets neither variable), its
+ * result file and launch-log line, and the agent to resume.
+ */
+export function agentRequest(launch: AgentLaunch, o: { id: string; runs: string; line: string; headStart: string | null; start: Date }): LaunchRequest {
+  return {
+    schema: 1,
+    id: o.id,
+    role: launch.role,
+    agent: AGENT_FILE[launch.role],
+    story: launch.id,
+    phase: null,
+    description: `${launch.role} ${launch.id}${launch.tag ? ` ${launch.tag}` : ""}`,
+    prompt: `${launchNote(launch.cwd, o.id)}${launch.prompt}`,
+    cwd: launch.cwd,
+    addDirs: [],
+    model: launch.model,
+    effort: launch.effort,
+    contextThreshold: null,
+    fableOverride: false,
+    result: resultPath(launch.cwd, launch),
+    resume: launch.resume ?? null,
+    runs: o.runs,
+    line: o.line,
+    headStart: o.headStart,
+    start: o.start.toISOString(),
+  };
+}
+
+/**
+ * `runAgent` under the session transport: writes the launch's line (a resume keeps its first), then a launch request
+ * (`agentRequest`), and waits for its response; the driver's `done` writes the line's end, cost and agent id
+ * (scripts/launch-driver.ts). The log holds one line: the agent the driver ran, or why the launch failed. A launch that
+ * fails (no driver, not taken, a driver gone) exits 1 with no result, its line ended as a dead `-p` launch's is.
+ */
+async function runAgentInSession(launch: AgentLaunch, run: GitRun | undefined, sys: Partial<AgentSys>): Promise<AgentRun> {
+  const now = sys.now ?? (() => new Date());
+  const request = sys.request ?? requestLaunch;
+  const log = agentLogPath(launch);
+  const runs = runsPath(launch.cwd);
+  for (const file of [log, resultPath(launch.cwd, launch), runs]) mkdirSync(dirname(file), { recursive: true });
+  const start = now();
+  const id = requestId(launch.id, launch.role, launch.tag ?? null, randomUUID().slice(0, 8));
+  const line = launch.resume ?? id;
+  const headStart = launch.resume ? sessionField(runs, line, "head_start") : gitHead(launch.cwd, run);
+  if (!launch.resume) recordStart(runs, { ...startFields(checkoutAt(launch.cwd), launch.id, launch.role), proposal: `${launch.id}.md`, tag: launch.tag, session: line, start: start.toISOString(), head_start: headStart, transport: "session" });
+  const outcome = await request(sys.launches ?? launchesDir(mainCheckoutRoot(launch.cwd, run)), agentRequest(launch, { id, runs, line, headStart, start }));
+  if (!outcome.ok) {
+    writeFileSync(log, `run-queue: ${outcome.reason}\n`);
+    const end = now();
+    const lineStats = sessionLineStats(launch.cwd, headStart, run);
+    const headEnd = typeof lineStats["head_end"] === "string" ? lineStats["head_end"] : null;
+    recordEnd(runs, line, { end: end.toISOString(), exit: 1, ...lineStats, ...endFields({ cwd: launch.cwd, session: line, start, end, headStart, headEnd, mainRoot: mainCheckoutRoot(launch.cwd, run), ...(run ? { git: run } : {}) }) });
+    return { session: line, exit: 1, result: null, log };
+  }
+  const { agent, error, driverSession } = outcome.response;
+  writeFileSync(log, `run-queue: launch ${id} ran as agent ${agent} of driver session ${driverSession ?? "(not found)"}${error ? `, ending in an error: ${error}` : ""}\n`);
+  return { session: agent, exit: error ? 1 : 0, result: launchResult(resultPath(launch.cwd, launch), start), log };
+}
 
 /** One subagent a queue agent's session started: its agent type, its description, and when its transcript begins and ends. */
 export type SubagentSpan = { type: string; description: string; start: Date; end: Date };
@@ -250,8 +331,9 @@ export type PhaseRun = { ok: boolean; exit: number; session: string | null; repo
 /**
  * Runs `conduct` in the run worktree for story `id`'s phase `phase` and waits for it; `report` is the report's text
  * when it was written. `launch` gives the owner's model and effort, `--rest`, `--fable-override` (which turns its
- * subagents' `opus` into `fable`), the context threshold, and `--fix-handoff` for the one fix of a failed handoff,
- * or `--fix-gate` for the one fix of a failed gate, whose issues it first writes where `conduct` reads them (`gateRel`).
+ * subagents' `opus` into `fable`), the context threshold, `--transport session` under the session transport, and
+ * `--fix-handoff` for the one fix of a failed handoff, or `--fix-gate` for the one fix of a failed gate, whose issues it
+ * first writes where `conduct` reads them (`gateRel`).
  */
 export async function runPhase(cwd: string, id: string, phase: string, launch: PhaseLaunch): Promise<PhaseRun> {
   if (launch.gate?.length) {
@@ -260,7 +342,7 @@ export async function runPhase(cwd: string, id: string, phase: string, launch: P
     writeFileSync(gate, `${launch.gate.join("\n")}\n`);
   }
   const fixes = [...(launch.fix?.length ? ["--fix-handoff"] : []), ...(launch.gate?.length ? ["--fix-gate"] : [])];
-  const flags = [...(launch.rest ? ["--rest"] : []), ...(launch.fableOverride ? ["--fable-override"] : []), ...fixes];
+  const flags = [...(launch.rest ? ["--rest"] : []), ...(launch.fableOverride ? ["--fable-override"] : []), ...(launch.transport === "session" ? ["--transport", "session"] : []), ...fixes];
   const args = ["--no-install", "tsx", "scripts/conduct.ts", id, phase, "--model", launch.model, "--effort", launch.effort, "--context", String(launch.contextThreshold), ...flags];
   const child = track(spawn("npx", args, { cwd, env: childEnv(), stdio: ["ignore", "pipe", "inherit"], detached: true }));
   let out = "";

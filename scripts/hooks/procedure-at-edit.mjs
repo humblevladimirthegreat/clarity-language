@@ -23,6 +23,7 @@
  * was given is kept under tmp/cache/procedure-at-edit/. A crash blocks the call (`failClosed`).
  */
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -195,6 +196,17 @@ export function bashEdits(command, root) {
 }
 
 /**
+ * The folder Bash command `command` works in: the one a leading `cd DIR &&` enters, resolved against the call's
+ * `cwd`, else `cwd`. A subagent's `cd` does not persist, so a phase owner that runs as one (its session's folder the
+ * main checkout) starts each command in its run worktree with `cd <run worktree> && …`, and a leaf in its unit
+ * worktree, where a `-p` owner's session already runs in its run worktree.
+ */
+export function commandDir(command, cwd) {
+  const m = /^\s*cd\s+(?:--\s+)?(?:'([^']*)'|"([^"]*)"|([^\s'";&|()]+))\s*&&/.exec(command);
+  return m ? resolve(cwd, (m[1] ?? m[2] ?? m[3]).replace(/^~(?=\/|$)/, homedir())) : cwd;
+}
+
+/**
  * The git checkout holding `path` (a file or folder, which need not exist yet), or null when git finds none. Throws
  * when git cannot be started. `run` runs git: the real one, or a fake in a test.
  */
@@ -221,7 +233,7 @@ export function callOf(input, run = git) {
   const args = input?.tool_input ?? {};
   if (tool === "Bash") {
     const runs = runNames(args.command);
-    const cwd = typeof input?.cwd === "string" ? input.cwd : process.cwd();
+    const cwd = commandDir(String(args.command), typeof input?.cwd === "string" ? input.cwd : process.cwd());
     const named = typeof args.command === "string" && /\b(?:docs|src|data|scripts)\//.test(args.command);
     const root = runs.length || named ? checkoutOf(cwd, run) : null;
     const edits = root ? bashEdits(args.command, root) : [];

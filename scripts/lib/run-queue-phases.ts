@@ -21,7 +21,7 @@ import { JOURNAL_STEPS, type JournalStep, phaseStep, rebaseStep, type SpentStep 
 import { awaitClean } from "./run-queue-dirty.ts";
 import { changedFiles, resultPath, statusEntries } from "./run-queue-procs.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt, verifyFixPrompt } from "./run-queue-prompts.ts";
-import { type RunnerSettings, countedMerge, resolveModel } from "./run-queue-settings.ts";
+import { type RunnerSettings, countedMerge, resolveModel, type Transport } from "./run-queue-settings.ts";
 import { changesBy, closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
 import { type Outcome, blockingDirtyPaths, EFFORTS, reportOutcome, reportIncidents, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
 import { blocked } from "./run-queue-park.ts";
@@ -85,7 +85,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     const model = story.spec.model ?? s.owner.model;
     tr.begin(id, cwd, phaseStep(phase), before);
     // The owner runs at the story's own `effort`; a story with none stopped above.
-    const launch: PhaseLaunch = { rest, model, effort: story.spec.effort, fableOverride: s.fableOverride, contextThreshold: s.contextThreshold };
+    const launch: PhaseLaunch = { rest, model, effort: story.spec.effort, fableOverride: s.fableOverride, contextThreshold: s.contextThreshold, ...sessionTransport(tr) };
     // The owner's own session has no step: one a resumed phase left in the lock (a gate, a fix) goes.
     tr.deps.step(id, null);
     const run = await tr.deps.phase(cwd, id, phase, launch);
@@ -172,6 +172,14 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
   }
 }
 
+/**
+ * The transport field of a launch, read from the run keys at the launch: `{ transport: "session" }` under the session
+ * transport, else nothing, so a `claude -p` launch's fields are what they were before the key.
+ */
+export function sessionTransport(tr: Pick<QueueRun, "refreshLimits">): { transport?: "session" } {
+  return tr.refreshLimits().transport === "session" ? { transport: "session" } : {};
+}
+
 /** What `deps.phase` launches: the owner's model and effort (the story's own `effort`), the context threshold, and a fix of a failed handoff. */
 export type PhaseLaunch = {
   /** The phase was started before (`--rest`). */
@@ -181,6 +189,8 @@ export type PhaseLaunch = {
   fableOverride: boolean;
   /** The context hook's threshold for the owner's session, in tokens (`PHASE_OWNER_CONTEXT`). */
   contextThreshold: number;
+  /** `session` to launch the owner through the driver session (`conduct --transport session`); absent, a `claude -p` process. */
+  transport?: Transport | undefined;
   /** The handoff check's issues, for the one fresh session that fixes the handoff. */
   fix?: string[] | undefined;
   /** The gate's issues (`phaseGate`), for the one fresh session that fixes what the full `npm test` or verify found. */
@@ -655,7 +665,7 @@ async function verifyAfterRebase(tr: QueueRun, id: string, cwd: string): Promise
   const launch = { role: "run-merger", id, tag: "verify" } as const;
   const result = resultPath(cwd, launch);
   const s = tr.settings;
-  const run = await tr.deps.agent({ ...launch, model: s.checker.model, effort: s.checker.effort, cwd, prompt: verifyFixPrompt(id, cwd, result) });
+  const run = await tr.deps.agent({ ...launch, model: s.checker.model, effort: s.checker.effort, cwd, prompt: verifyFixPrompt(id, cwd, result), ...sessionTransport(tr) });
   queueRunSession(tr, id, run.session);
   if (run.result === null) return tr.stop(id, `${failed}, and the run merger's fix wrote no result; ${see}, and ${run.log}`, "story");
   const parsed = verifyFixSchema.safeParse(run.result);
@@ -707,7 +717,7 @@ export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step
   tr.deps.log(`run-queue: ${id} rebase conflicted; the run-merger agent takes over`);
   const result = resultPath(cwd, { id, role: "run-merger" });
   const s = tr.settings;
-  const run = await tr.deps.agent({ role: "run-merger", id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: mergerPrompt(id, cwd, result) });
+  const run = await tr.deps.agent({ role: "run-merger", id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: mergerPrompt(id, cwd, result), ...sessionTransport(tr) });
   queueRunSession(tr, id, run.session);
   if (run.result === null) return tr.stop(id, `the rebase onto main needs the user: see ${run.log}`, "story");
   const parsed = mergerResultSchema.safeParse(run.result);
@@ -778,7 +788,7 @@ async function audit(tr: QueueRun, id: string, cwd: RunCheckout): Promise<void> 
     await tr.checkStop(id, "the audit");
     tr.deps.step(id, "audit");
     tr.begin(id, cwd, "audit");
-    const run = await tr.deps.agent({ role: "auditor", id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: auditorPrompt(story.spec.standing ?? story.spec.epic ?? "", id, added, cwd) });
+    const run = await tr.deps.agent({ role: "auditor", id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: auditorPrompt(story.spec.standing ?? story.spec.epic ?? "", id, added, cwd), ...sessionTransport(tr) });
     queueRunSession(tr, id, run.session);
     tr.deps.log(`run-queue: ${auditLogLine(id, run)}`);
     tr.spend(id);
@@ -834,7 +844,7 @@ async function retro(tr: QueueRun, id: string, cwd: string): Promise<RetroRun> {
   tr.begin(id, cwd, "retro");
   const pack = await retroPack(tr, id, cwd);
   const prompt = retroPrompt(id, tr.get(id).life.sessions ?? [], inefficient, spentLine(tr, id), pack, s.fableOverride);
-  const run = await tr.deps.agent({ role: "retro", id, model: s.checker.model, effort: "medium", cwd, prompt });
+  const run = await tr.deps.agent({ role: "retro", id, model: s.checker.model, effort: "medium", cwd, prompt, ...sessionTransport(tr) });
   tr.deps.log(`run-queue: retro for ${id} exit ${run.exit}, log ${run.log}`);
   // One write, the retro's entry with its exit, which tells a later pass (a resume, the landing) whether to optimize.
   const { entry } = tr.spend(id, false);
@@ -887,7 +897,8 @@ async function optimize(tr: QueueRun, id: string, cwd: string, retro: RetroRun):
   tr.begin(id, cwd, "optimize");
   tr.deps.log(`run-queue: optimize for ${id} started in ${relative(root, cwd)}, log ${log}`);
   const model = resolveModel("opus", tr.settings);
-  const exit = await tr.deps.runLogged(cwd, logFile, "npm", ["run", "-s", "optimize", "--", "--model", model, "--in-place", id]);
+  const transport = sessionTransport(tr).transport ? ["--transport", "session"] : [];
+  const exit = await tr.deps.runLogged(cwd, logFile, "npm", ["run", "-s", "optimize", "--", "--model", model, ...transport, "--in-place", id]);
   tr.deps.log(exit === null ? `run-queue: optimize for ${id} did not start` : `run-queue: optimize for ${id} exit ${exit}, log ${log}`);
   tr.spend(id);
   tr.deps.log(`run-queue: ${spentLine(tr, id)}`);

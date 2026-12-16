@@ -13,7 +13,7 @@
 // story in a slot of the running runner, its open `claude -p` session and that session's last turns (scripts/lib/live-log.ts);
 // writes as `POST /api/control/{settings,stop,reload,reload-command,start,resume,priority,skip-retro,stop-after,force-next,refill,decide,cloud,cancel,release,move-story,story-flag}`, each answering
 // `{ ok, message }` (200, 409 for a refusal, or 400 with the first issue for a body its schema refuses); `settings` writes only the keys its body gives: the run keys `ceiling`,
-// `stories`, `skipRetro` and `stopAt` (an ISO timestamp) and the standing keys `parallel`, `prioritize`, `fableOverride`, `haltOnPark`, `phaseCap`,
+// `stories`, `skipRetro`, `transport` (`process` or `session`) and `stopAt` (an ISO timestamp) and the standing keys `parallel`, `prioritize`, `fableOverride`, `haltOnPark`, `phaseCap`,
 // `contextThreshold`, `owner` (a `MODEL` word) and `checker` (a `MODEL/EFFORT` word), where an
 // absent key keeps the stored value and `null` clears it, in one settings command; `stop` with `{ when }`, one of `now`, `after-story` or `clear`, sets
 // `stories` as `run-queue --stop` does; `reload` with `{ on: false }` takes a reload back; `reload-command` (`{ command }`, a
@@ -269,14 +269,15 @@ const AGENT_SHAPES = {
 
 /**
  * Sets only the keys the body gives, with one settings command as the writer `ui` (`settings-set`): the run keys
- * `ceiling`, `stories` and `skipRetro`, the standing keys `parallel`, `prioritize`, `fableOverride`, `haltOnPark`,
+ * `ceiling`, `stories`, `skipRetro` and `transport` (`process` or `session`), the standing keys `parallel`, `prioritize`, `fableOverride`, `haltOnPark`,
  * `phaseCap`, `contextThreshold`, `owner` (a `MODEL` word) and `checker` (a `MODEL/EFFORT` word), each blank for the default, and `stopAt`, an ISO timestamp the page resolved from its time picker. An absent key keeps the stored value and a
  * `null` one clears it, so the page can send the one field the user changed, and a `stories` a merge counted down
  * since the page last read it is never written back. A value the settings' schema refuses (a bad `parallel` or
- * `prioritize`, a non-boolean `fableOverride`, `haltOnPark` or `skipRetro`) changes nothing and answers its message.
+ * `prioritize`, a non-boolean `fableOverride`, `haltOnPark` or `skipRetro`, a `transport` other than `process` or
+ * `session`) changes nothing and answers its message.
  */
 function settings(root: Checkout, body: ActionBody<"settings">): Answer {
-  const runKeys = (["ceiling", "stories", "skipRetro", "stopAt"] as const).filter((k) => k in body);
+  const runKeys = (["ceiling", "stories", "skipRetro", "transport", "stopAt"] as const).filter((k) => k in body);
   const standingKeys = (["parallel", "prioritize", "fableOverride", "haltOnPark", "phaseCap", "contextThreshold", "owner", "checker"] as const).filter((k) => k in body);
   // A value of the wrong type goes to the store as given, whose schema names it; an absent key is left out, so it keeps the stored value.
   const given = (k: string): unknown => (body as Record<string, unknown>)[k] ?? null;

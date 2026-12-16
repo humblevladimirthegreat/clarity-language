@@ -21,6 +21,13 @@
 // `effort` (`launchEffort`), which the start line records as `effort`; a story with neither is refused. It runs on
 // `--model` when given, else on the story file's own `model`, else on `opus` through `--fable-override` (`launchModel`). Before it starts the process, the launcher checks `claude --version` against MIN_CLAUDE, since
 // an older Agent tool takes no `effort`.
+//
+// With `--transport session` (the runner's run key `transport`, queues.md#the-driver-session) it starts no process:
+// it writes a launch request (`phaseRequest`, scripts/lib/launch-requests.ts) into the main checkout and waits for the
+// driver session to run the owner as a subagent and answer. The start line then carries `transport` `session` and
+// the request id as its `session`; the driver's `done` (scripts/launch-driver.ts) rewrites the line with the end,
+// cost, line counts and agents and the agent id as its `session`, and this launcher adds the report's fields. A launch
+// no driver takes ends as a dead process's does. The version check is the driver session's own claude, so it is skipped.
 import { spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -44,6 +51,8 @@ import { DEFAULT_OWNER, EFFORTS, reportOutcome } from "./lib/run-queue-state.js"
 import { mainCheckoutRoot } from "./lib/token-report-story.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { checkoutAt } from "./lib/checkouts.ts";
+import { launchesDir, launchNote, requestId, requestLaunch, type LaunchRequest } from "./lib/launch-requests.ts";
+import { TRANSPORTS, type Transport } from "./lib/run-queue-settings.ts";
 
 /** The oldest `claude` whose Agent tool takes `effort` in a `-p` process (2.1.285 does not), so subagents run at the effort asked. */
 export const MIN_CLAUDE = "2.1.332";
@@ -68,7 +77,7 @@ export function versionAtLeast(text: string, min: string): boolean {
  * The launcher's arguments; `effort` is `--effort` and `model` is `--model`, each null when it is not given (the
  * story's own then, `launchEffort` and `launchModel`).
  */
-export type ConductArgs = { name: string; phase: string; rest: boolean; fixHandoff: boolean; fixGate: boolean; model: string | null; effort: string | null; context: number; fableOverride: boolean };
+export type ConductArgs = { name: string; phase: string; rest: boolean; fixHandoff: boolean; fixGate: boolean; model: string | null; effort: string | null; context: number; fableOverride: boolean; transport?: Transport };
 
 /** The arguments of a launch whose effort and model are resolved (`launchEffort`, `launchModel`). */
 export type LaunchArgs = ConductArgs & { effort: string; model: string };
@@ -140,6 +149,16 @@ export const cli = defineCli({
       type: "boolean",
       help: "set FABLE_OVERRIDE=1 for the process, so the Agent-tool hook runs `opus` subagents as `fable`",
     },
+    transport: {
+      type: "string",
+      value: "KIND",
+      choices: TRANSPORTS,
+      default: "process",
+      help:
+        "`process` starts the owner as a `claude -p` process; `session` writes a launch request and waits for the\n" +
+        "driver session to run it as a subagent (queues.md#the-driver-session), the context and Fable override\n" +
+        "carried in the request instead of the environment",
+    },
   },
   exits: {
     0: "the owner wrote its report during this run and the process exited 0",
@@ -170,6 +189,8 @@ function conductArgs({ args, flags }: Parsed): ConductArgs {
     effort: flags.effort ?? null,
     context: Number(flags.context),
     fableOverride: flags["fable-override"],
+    // Only a session launch carries it, so a process launch's arguments are what they were before the flag.
+    ...(flags.transport === "session" ? { transport: "session" as const } : {}),
   };
 }
 
@@ -267,6 +288,37 @@ export function claudeArgs(args: LaunchArgs, session: string, started: Date = ne
     session,
     ...(units ? ["--add-dir", units] : []),
   ];
+}
+
+/**
+ * The launch request of a phase owner under the session transport: `buildPrompt`'s prompt after `launchNote`, its
+ * session id the request id; the run worktree `cwd` and the unit worktrees' folder `units` (`--add-dir` of a `-p`
+ * launch); the model and effort; the context threshold and the Fable override in place of their variables; the
+ * report's path, the launch log and the line's key (the request id), and the HEAD at the launch.
+ */
+export function phaseRequest(args: LaunchArgs, o: { id: string; cwd: string; units: string; started: Date; issues: string[]; report: string; runs: string; headStart: string | null }): LaunchRequest {
+  return {
+    schema: 1,
+    id: o.id,
+    role: "phase-owner",
+    agent: "phase-owner",
+    story: args.name,
+    phase: args.phase,
+    description: `${args.name} phase ${args.phase}`,
+    prompt: `${launchNote(o.cwd, o.id)}${buildPrompt(args, o.id, o.started, o.issues)}`,
+    cwd: o.cwd,
+    addDirs: [o.units],
+    model: args.model,
+    effort: args.effort,
+    contextThreshold: args.context,
+    fableOverride: args.fableOverride,
+    result: o.report,
+    resume: null,
+    runs: o.runs,
+    line: o.id,
+    headStart: o.headStart,
+    start: o.started.toISOString(),
+  };
 }
 
 /**
@@ -465,20 +517,20 @@ async function main(): Promise<void> {
     : args.fixGate && existsSync(gate)
       ? readFileSync(gate, "utf8").split("\n").filter((l) => l.trim())
       : [];
-  const version = spawnSync("claude", ["--version"], { encoding: "utf8" });
-  if (version.error || !versionAtLeast(version.stdout ?? "", MIN_CLAUDE)) {
-    const have = version.error ? `could not run claude (${version.error.message})` : `claude is ${(version.stdout ?? "").trim() || "of unknown version"}`;
-    console.error(`conduct: ${have}; a run needs ${MIN_CLAUDE} or later, whose Agent tool takes \`effort\`. Upgrade the claude on PATH, then launch again.`);
-    process.exit(2);
+  const inSession = args.transport === "session";
+  if (!inSession) {
+    const version = spawnSync("claude", ["--version"], { encoding: "utf8" });
+    if (version.error || !versionAtLeast(version.stdout ?? "", MIN_CLAUDE)) {
+      const have = version.error ? `could not run claude (${version.error.message})` : `claude is ${(version.stdout ?? "").trim() || "of unknown version"}`;
+      console.error(`conduct: ${have}; a run needs ${MIN_CLAUDE} or later, whose Agent tool takes \`effort\`. Upgrade the claude on PATH, then launch again.`);
+      process.exit(2);
+    }
   }
-  const session = randomUUID();
+  const session = inSession ? requestId(args.name, "phase-owner", `p${args.phase}`, randomUUID().slice(0, 8)) : randomUUID();
   const report = tmpPath("state", "full-runs", `${args.name}-phase-${args.phase}.md`);
   const log = tmpPath("logs", `conduct-${args.name}-phase-${args.phase}.log`);
   mkdirSync(dirname(report), { recursive: true });
   mkdirSync(dirname(log), { recursive: true });
-  const logFd = openSync(log, "w");
-  const json = resultJsonPath(log);
-  const jsonFd = openSync(json, "w");
   const start = new Date();
   const runs = tmpPath("state", "full-runs.jsonl");
   const headStart = gitHead(REPO_ROOT);
@@ -494,9 +546,48 @@ async function main(): Promise<void> {
     session,
     start: start.toISOString(),
     head_start: headStart,
+    ...(inSession ? { transport: "session" } : {}),
   });
   const units = unitWorktreesDir(REPO_ROOT);
   mkdirSync(units, { recursive: true });
+  const launched = inSession
+    ? await launchInSession(phaseRequest(args, { id: session, cwd: REPO_ROOT, units, started: start, issues, report, runs, headStart }), log)
+    : await launchProcess(args, session, start, units, issues, log);
+  const end = new Date();
+  const ok = existsSync(report) && statSync(report).mtimeMs >= start.getTime();
+  const reportOut = { report: reportRel(args.name, args.phase), ...reportFields(ok ? readFileSync(report, "utf8") : null) };
+  if (launched.ended) {
+    // The driver's `done` wrote the line's end, exit, cost, line counts and agents, and its agent id as its key.
+    recordEnd(runs, launched.session, reportOut);
+  } else {
+    const lineStats = sessionLineStats(REPO_ROOT, headStart);
+    const headEnd = typeof lineStats["head_end"] === "string" ? lineStats["head_end"] : null;
+    const ends = endFields({ cwd: REPO_ROOT, session: launched.session, start, end, headStart, headEnd, mainRoot: mainCheckoutRoot(REPO_ROOT) });
+    recordEnd(runs, launched.session, {
+      end: end.toISOString(),
+      exit: launched.exit,
+      report: reportOut.report,
+      ...launched.output,
+      ...lineStats,
+      ...ends,
+      ...reportFields(ok ? readFileSync(report, "utf8") : null),
+    });
+  }
+  console.log(resultLine(reportRel(args.name, args.phase), ok, launched.exit, launched.session));
+  process.exit(ok ? launched.exit : launched.exit || 1);
+}
+
+/** How a launch ended: its exit, the line's key now, whether the driver ended the line, and a process's cost fields. */
+type Launched = { exit: number; session: string; ended: boolean; output: Record<string, unknown> };
+
+/**
+ * Starts the owner as a `claude -p` process and waits for it: its stdout (the JSON result) beside `log`, its stderr and
+ * final text in `log`; a signal to this launcher reaches it.
+ */
+async function launchProcess(args: LaunchArgs, session: string, start: Date, units: string, issues: string[], log: string): Promise<Launched> {
+  const logFd = openSync(log, "w");
+  const json = resultJsonPath(log);
+  const jsonFd = openSync(json, "w");
   const child = spawn("claude", claudeArgs(args, session, start, units, issues), { cwd: REPO_ROOT, env: claudeEnv(process.env, args.fableOverride, args.context), stdio: ["ignore", jsonFd, logFd] });
   for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => child.kill(signal));
   const exit = await new Promise<number>((resolve) => {
@@ -508,23 +599,23 @@ async function main(): Promise<void> {
   });
   closeSync(logFd);
   closeSync(jsonFd);
-  const end = new Date();
-  const ok = existsSync(report) && statSync(report).mtimeMs >= start.getTime();
-  const lineStats = sessionLineStats(REPO_ROOT, headStart);
-  const headEnd = typeof lineStats["head_end"] === "string" ? lineStats["head_end"] : null;
-  const output = finishOutput(json, log);
-  const ends = endFields({ cwd: REPO_ROOT, session, start, end, headStart, headEnd, mainRoot: mainCheckoutRoot(REPO_ROOT) });
-  recordEnd(runs, session, {
-    end: end.toISOString(),
-    exit,
-    report: reportRel(args.name, args.phase),
-    ...output,
-    ...lineStats,
-    ...ends,
-    ...reportFields(ok ? readFileSync(report, "utf8") : null),
-  });
-  console.log(resultLine(reportRel(args.name, args.phase), ok, exit, session));
-  process.exit(ok ? exit : exit || 1);
+  return { exit, session, ended: false, output: finishOutput(json, log) };
+}
+
+/**
+ * Writes the owner's launch request into the main checkout and waits for the driver's answer (`requestLaunch`). The
+ * log gets one line: the agent the driver ran, or why the launch failed, which stderr gets too. A failed launch exits 1.
+ */
+async function launchInSession(request: LaunchRequest, log: string): Promise<Launched> {
+  const outcome = await requestLaunch(launchesDir(mainCheckoutRoot(REPO_ROOT)), request);
+  if (!outcome.ok) {
+    writeFileSync(log, `conduct: ${outcome.reason}\n`);
+    console.error(`conduct: ${outcome.reason}`);
+    return { exit: 1, session: request.id, ended: false, output: {} };
+  }
+  const { agent, error, driverSession } = outcome.response;
+  writeFileSync(log, `conduct: launch ${request.id} ran as agent ${agent} of driver session ${driverSession ?? "(not found)"}${error ? `, ending in an error: ${error}` : ""}\n`);
+  return { exit: error ? 1 : 0, session: agent, ended: true, output: {} };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) void main();

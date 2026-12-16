@@ -71,7 +71,7 @@ The runner itself must stay a process started from a terminal: a session's Bash 
 - The roles of `NO_AGENTS_MD` run as decision 2 says.
 - The 1-hour subagent cache is set as decision 3 says.
 - `queues.md` has the driver procedure as a task of its task table, and its settings, loop, phase owner, and sessions and costs sections name the session transport; `runs.md`'s Roles table and `conducting.md` say what changes for an owner that is a subagent; `.claude/agents/phase-owner.md` carries the waiting rule.
-- One story of the queue runs end to end with `transport` `session`, through its merge, and its phase lines in `tmp/state/full-runs.jsonl` carry `transport: "session"` and a cost; the handoff records the comparison with the same story kind's `-p` phases from `run-stats`.
+- **Dropped by the user's decision (2026-12-16), with no follow-up.** One story of the queue runs end to end with `transport` `session`, through its merge, and its phase lines in `tmp/state/full-runs.jsonl` carry `transport: "session"` and a cost; the handoff records the comparison with the same story kind's `-p` phases from `run-stats`.
 - `npm run verify -- --since origin/main` reports no new error.
 
 ## Open decisions

@@ -9,6 +9,14 @@ import { z } from "zod";
 
 import { parseJsonl } from "./jsonl.ts";
 
+/**
+ * How an agent is launched, the runner's run key `transport` (scripts/lib/run-queue-settings.ts) and a line's
+ * `transport`: `process`, as a `claude -p` process of its own; `session`, as a subagent of a driver session, through a
+ * launch request (scripts/lib/launch-requests.ts). Kept here, where plain node may load it, and named by both.
+ */
+export const TRANSPORTS = ["process", "session"] as const;
+export type Transport = (typeof TRANSPORTS)[number];
+
 /** The schema a line written today carries in `schema`; a line with no `schema` is schema 1. */
 export const RUN_LINE_SCHEMA = 2;
 
@@ -122,6 +130,15 @@ export const runLineSchema = z.looseObject({
   effort: z.string().optional(),
   /** Set on the line of a session launched to fix a handoff that failed the handoff check. */
   handoff_fix: z.boolean().optional(),
+  // A launch's transport
+  /**
+   * How the agent was launched (`TRANSPORTS` of run-queue-settings.ts): `session` on a launch through the driver
+   * session, whose line's `session` is then the subagent's agent id; missing on a `claude -p` line, which reads as
+   * `process` (`lineTransport`).
+   */
+  transport: z.enum(TRANSPORTS).optional(),
+  /** On a `session` line: the driver session whose subagents folder holds the agent's transcript, when `done` found it. */
+  driver_session: z.string().optional(),
 });
 
 /** One line of `full-runs.jsonl`, as `runLineSchema` reads it; a key it does not name is kept as unknown. */
@@ -145,6 +162,9 @@ export function lineRole(line: Pick<RunLine, "role" | "phase">): string {
   if (typeof line.role === "string" && line.role) return line.role;
   return line.phase !== undefined && line.phase !== null && line.phase !== "" ? "phase" : "unknown";
 }
+
+/** How the line's agent was launched: its `transport`, else `process`, as every line before the session transport was. */
+export const lineTransport = (line: Pick<RunLine, "transport">): Transport => line.transport ?? "process";
 
 /** A phase session's role: an old run's conductor reads as one too, so old and new runs group alike. */
 export const PHASE_OWNER = "phase-owner";

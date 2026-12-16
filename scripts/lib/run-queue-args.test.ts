@@ -18,6 +18,12 @@ describe("run-queue args", () => {
     assert.equal(parseArgs(["--no-fable-override", "--fable-override"]).fableOverride, true);
   });
 
+  it("--transport takes process or session", () => {
+    assert.equal(parseArgs(["--transport", "session"]).transport, "session");
+    assert.equal(parseArgs(["--transport", "process"]).transport, "process");
+    assert.throws(() => parseArgs(["--transport", "pipe"]), { name: "Error" });
+  });
+
   it("each number or time flag refuses a value it cannot read, naming what it wanted", () => {
     const refusals: [string[], RegExp][] = [
       [["--ceiling", "0"], /^--ceiling wants a percentage of the 7-day window, above 0 and at most 100, not "0"$/],

@@ -200,4 +200,21 @@ describe("run stats", () => {
     assert.deepEqual(Object.values(s.perPlannedUnit), [{ phases: 1, units: 2, dollars: 8, perUnit: 4 }]);
     assert.deepEqual(s.outcomes, { planner: { done: 1 }, phase: { done: 2, handoff: 2, parked: 1 } });
   });
+
+  it("splits phase dollars by transport, a line with no transport counting as process", () => {
+    const run = { run_id: "t@x", story: "t", proposal: "t.md", role: "phase" as const };
+    const s = runStats(
+      [
+        line(0, 100, { ...run, phase: "P1", step: "phase P1", cost_usd: 6, owner_model: "opus", transport: "process" }),
+        line(100, 200, { ...run, phase: "P2", step: "phase P2", cost_usd: 2, owner_model: "opus" }),
+        line(200, 300, { ...run, phase: "P3", step: "phase P3", cost_usd: 3, owner_model: "opus", transport: "session", handoff_fix: true }),
+        line(300, 400, { ...run, phase: "P4", step: "phase P4", owner_model: "opus", transport: "session" }),
+      ],
+      [],
+    );
+    assert.deepEqual(s.transports, {
+      process: { phases: 2, dollars: 8, perPhase: 4, handoffFixes: 0, owners: { opus: { phases: 2, dollars: 8, perPhase: 4, handoffFixes: 0 } } },
+      session: { phases: 1, dollars: 3, perPhase: 3, handoffFixes: 1, owners: { opus: { phases: 1, dollars: 3, perPhase: 3, handoffFixes: 1 } } },
+    });
+  });
 });

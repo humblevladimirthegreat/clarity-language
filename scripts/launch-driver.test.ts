@@ -1,0 +1,125 @@
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, it } from "node:test";
+
+import { finishLaunch, waitForRequest } from "./launch-driver.ts";
+import { mockGit } from "./lib/git-mock.ts";
+import { agentTree, findAgent } from "./lib/launch-cost.ts";
+import { claim, heartbeatAge, launchesDir, type LaunchRequest } from "./lib/launch-requests.ts";
+import { priceTranscript, repoProjectDirs } from "./lib/token-report-story.ts";
+
+const T0 = Date.parse("2026-12-16T12:00:00.000Z");
+const at = (ms: number) => new Date(T0 + ms).toISOString();
+
+/** A request of story `alpha`'s phase 2, written `startMs` after T0, its line in `runs`. */
+function request(id: string, startMs: number, runs: string): LaunchRequest {
+  return {
+    schema: 1,
+    id,
+    role: "phase-owner",
+    agent: "phase-owner",
+    story: "alpha",
+    phase: "2",
+    description: `runner ${id}`,
+    prompt: `Carry out phase 2. Your launch request is \`${id}\`.`,
+    cwd: "/repo/main/.claude/worktrees/alpha",
+    addDirs: [],
+    model: "opus",
+    effort: "high",
+    contextThreshold: 200000,
+    fableOverride: false,
+    result: "/repo/main/.claude/worktrees/alpha/tmp/state/full-runs/alpha-phase-2.md",
+    resume: null,
+    runs,
+    line: id,
+    headStart: null,
+    start: at(startMs),
+  };
+}
+
+/** One assistant call of a transcript: its message id, model, timestamp and usage. */
+const call = (id: string, model: string, ms: number, usage: Record<string, number>) => JSON.stringify({ type: "assistant", timestamp: at(ms), message: { id, model, usage } });
+
+describe("launch-driver", () => {
+  let root: string;
+  let dir: string;
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), "launch-driver-"));
+    dir = launchesDir(join(root, "main"));
+    mkdirSync(dir, { recursive: true });
+  });
+  afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+  it("wait claims the oldest open request, beating at each poll, and returns null once its time is out", async () => {
+    const runs = join(root, "runs.jsonl");
+    for (const r of [request("alpha-p2-new", 2000, runs), request("alpha-p2-old", 1000, runs), request("alpha-p2-taken", 0, runs)]) writeFileSync(join(dir, `${r.id}.request.json`), JSON.stringify(r));
+    claim(dir, "alpha-p2-taken", new Date(T0));
+    let now = T0;
+    const clock = { now: () => now, sleep: async (ms: number) => void (now += ms) };
+    assert.equal((await waitForRequest(dir, 60_000, clock, 7))?.id, "alpha-p2-old");
+    assert.equal((await waitForRequest(dir, 60_000, clock, 7))?.id, "alpha-p2-new");
+    assert.equal(await waitForRequest(dir, 60_000, clock, 7), null);
+    assert.equal(now, T0 + 60_000);
+    assert.equal(heartbeatAge(dir, now), 0, "the last poll beat");
+  });
+
+  it("done writes the launch's line, its cost the agent's transcript tree priced as token-report prices it, and the response", () => {
+    const mainRoot = join(root, "main");
+    const projects = join(root, "projects");
+    const subs = join(projects, mainRoot.replace(/[^A-Za-z0-9]/g, "-"), "drv-1", "subagents");
+    mkdirSync(subs, { recursive: true });
+    const write = (agent: string, meta: Record<string, unknown>, lines: string[]) => {
+      writeFileSync(join(subs, `agent-${agent}.meta.json`), JSON.stringify(meta));
+      writeFileSync(join(subs, `agent-${agent}.jsonl`), `${lines.join("\n")}\n`);
+    };
+    const second = call("m2", "claude-opus-5-5", 3000, { input_tokens: 5, cache_read_input_tokens: 1000, cache_creation_input_tokens: 200, output_tokens: 50 });
+    // The owner, its call m2 written twice as a transcript does; its leaf; and another owner's leaf, left out.
+    write("aowner", { agentType: "phase-owner", spawnDepth: 1 }, [call("m1", "claude-opus-5-5", 2000, { input_tokens: 10, cache_creation_input_tokens: 1000, output_tokens: 100 }), second, second]);
+    write("bleaf", { agentType: "worker", parentAgentId: "aowner", spawnDepth: 2 }, [call("m3", "claude-sonnet-5-5", 2500, { input_tokens: 20, cache_creation_input_tokens: 500, output_tokens: 30 })]);
+    write("cother", { agentType: "worker", parentAgentId: "zother", spawnDepth: 2 }, [call("m4", "claude-opus-5-5", 2600, { input_tokens: 999, output_tokens: 999 })]);
+    const runs = join(root, "runs.jsonl");
+    writeFileSync(runs, `${JSON.stringify({ schema: 2, role: "phase", story: "alpha", proposal: "alpha.md", phase: "P2", session: "alpha-p2-x", start: at(0), head_start: null })}\n`);
+    writeFileSync(join(dir, "alpha-p2-x.request.json"), JSON.stringify(request("alpha-p2-x", 0, runs)));
+    claim(dir, "alpha-p2-x", new Date(T0));
+    // No repo: `done` reads only HEAD from git here, and git-line-stats' and run-line's own tests cover the line counts.
+    const git = mockGit({}, { ok: false, out: "fatal: not a git repository", reason: "other" });
+    const dirs = repoProjectDirs(mainRoot, projects);
+
+    const { found } = finishLaunch(dir, "alpha-p2-x", "aowner", null, { now: new Date(T0 + 10_000), projects: dirs, mainRoot, git, projectsRoot: projects });
+
+    const home = findAgent(dirs, "aowner")!;
+    const priced = agentTree(home, "aowner").reduce((sum, t) => sum + priceTranscript(t).usd!, 0);
+    const line = JSON.parse(readFileSync(runs, "utf8"));
+    assert.equal(found, true);
+    assert.equal(line.cost_usd, Math.round(priced * 1e6) / 1e6, "the owner's and its leaf's dollars, as token-report prices each");
+    assert.deepEqual(
+      { ...line, cost_usd: undefined, models: Object.keys(line.models), agents: line.agents.map((a: { type: string; count: number }) => [a.type, a.count]) },
+      {
+        schema: 2,
+        role: "phase",
+        story: "alpha",
+        proposal: "alpha.md",
+        phase: "P2",
+        session: "aowner",
+        start: at(0),
+        head_start: null,
+        transport: "session",
+        driver_session: "drv-1",
+        end: at(10_000),
+        exit: 0,
+        cost_usd: undefined,
+        turns: 2,
+        input_tokens: 35,
+        output_tokens: 180,
+        cache_read_tokens: 1000,
+        cache_write_tokens: 1700,
+        models: ["claude-opus-5-5", "claude-sonnet-5-5"],
+        agents: [["worker", 1]],
+        wall_ms: 10_000,
+      },
+    );
+    assert.deepEqual(JSON.parse(readFileSync(join(dir, "alpha-p2-x.response.json"), "utf8")), { schema: 1, id: "alpha-p2-x", agent: "aowner", driverSession: "drv-1", end: at(10_000), error: null });
+  });
+});

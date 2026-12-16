@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { tmpPath } from "../../src/tmp-paths.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { CHAIN_TEXT, chainDue, commitDue, DEFAULT_THRESHOLD, due, isCommit, lookupChain, threshold, THRESHOLD_ENV, warning } from "./context-threshold.mjs";
+import { CHAIN_TEXT, chainDue, commitDue, commitReport, DEFAULT_THRESHOLD, due, isCommit, lookupChain, threshold, THRESHOLD_ENV, warning } from "./context-threshold.mjs";
 
 const hook = join(dirname(fileURLToPath(import.meta.url)), "context-threshold.mjs");
 
@@ -27,6 +27,20 @@ const replay: [string, object, number][] = [
   ["Bash", { command: String.raw`grep -n '| D-40 \|role-reach-at-the-front' docs/meta/design-decisions.md | head -3; grep -n '^### Role reach at the front' -A4 docs/meta/design-decisions.md | cut -c1-500` }, 1074],
   ["Bash", { command: String.raw`grep -rn "role-parts.md#reach\b\|role-parts.md#reach\"" src/grammar | head; grep -rn "roles.md#one-time-or-a-practice" src/grammar | head; grep -rn "compound-families.md#which-family-is-this\|compound-families.md#decision-order" src/grammar | head` }, 2756],
 ];
+
+/**
+ * Phase owner `agent` as a subagent of a driver session under main checkout `root`: its launch request `id` with
+ * `fields`, and its own transcript, started on a prompt that names the request. Gives the hook input of its calls.
+ */
+const launched = (root: string, agent: string, id: string, fields: object) => {
+  const launches = join(root, "tmp", "state", "queues", "launches");
+  mkdirSync(launches, { recursive: true });
+  writeFileSync(join(launches, `${id}.request.json`), JSON.stringify({ id, ...fields }));
+  mkdirSync(join(root, "driver", "subagents"), { recursive: true });
+  const prompt = { type: "user", message: { role: "user", content: `Carry out phase 2 of story \`x\`. Your launch request is \`${id}\`.` } };
+  writeFileSync(join(root, "driver", "subagents", `agent-${agent}.jsonl`), `${JSON.stringify(prompt)}\n`);
+  return { session_id: "driver", transcript_path: join(root, "driver.jsonl"), agent_id: agent, agent_type: "phase-owner" };
+};
 
 /** The transcript lines of calls `calls`, each its own turn; the last one's result is left out when `pending`. */
 const turns = (calls: [string, object, number][], pending = false): string =>
@@ -148,6 +162,36 @@ describe("context-threshold", () => {
       assert.equal(chainDue(input({ session_id: "s2" }), dir, upTo(5)), CHAIN_TEXT);
     } finally {
       rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("warns, reports and nudges a phase-owner subagent by its request's threshold, keyed by its agent id", () => {
+    const root = mkdtempSync(join(tmpdir(), "context-threshold-"));
+    const dir = join(root, "markers");
+    try {
+      const env = { CLAUDE_PROJECT_DIR: root };
+      const a1 = launched(root, "a1", "x-p2-a", { contextThreshold: 1000 });
+      const a2 = launched(root, "a2", "y-p1-b", { contextThreshold: 1000 });
+      const quiet = launched(root, "a3", "z-p1-c", { contextThreshold: null });
+      const read: string[] = [];
+      const context = (file: string) => (read.push(file), 1000);
+      assert.match(due(a1, env, dir, context), /Hand off/);
+      assert.deepEqual(read, [join(root, "driver", "subagents", "agent-a1.jsonl")]);
+      assert.equal(due(a1, env, dir, context), null, "once per owner");
+      assert.match(due(a2, env, dir, context), /Hand off/, "another owner of the same driver session");
+      assert.equal(due(quiet, env, dir, context), null, "a null threshold gives no notes");
+      assert.equal(due({ ...a1, agent_type: "worker" }, env, dir, context), null, "a leaf of the driver session");
+      const commit = { ...a1, tool_name: "Bash", tool_input: { command: "git commit -m x" } };
+      assert.equal(commitDue(commit, env, () => 400), commitReport(400, 1000));
+      rmSync(join(root, "tmp", "state", "queues", "launches", "x-p2-a.request.json"));
+      assert.equal(commitDue(commit, env, () => 400), null, "a launch that has ended");
+      const upTo4 = () => turns(replay.slice(0, 4));
+      const chains = join(root, "chains");
+      assert.equal(chainDue(a1, chains, upTo4), CHAIN_TEXT);
+      assert.equal(chainDue(a1, chains, upTo4), null);
+      assert.equal(chainDue(a2, chains, upTo4), CHAIN_TEXT);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
     }
   });
 });

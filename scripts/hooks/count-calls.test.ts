@@ -77,6 +77,34 @@ describe("count-calls", () => {
     assert.equal(workerThreshold({ [THRESHOLD_ENV]: "lots" }), DEFAULT_THRESHOLD);
   });
 
+  it("gives a leaf of a phase-owner subagent its owner's launch request threshold, unless the environment sets one", () => {
+    const root = mkdtempSync(join(tmpdir(), "worker-threshold-"));
+    try {
+      const launches = join(root, "tmp", "state", "queues", "launches");
+      const agents = join(root, "driver", "subagents");
+      mkdirSync(launches, { recursive: true });
+      mkdirSync(agents, { recursive: true });
+      writeFileSync(join(launches, "x-p2-a.request.json"), JSON.stringify({ id: "x-p2-a", contextThreshold: 250_000 }));
+      const prompt = { type: "user", message: { role: "user", content: "Carry out phase 2 of story `x`. Your launch request is `x-p2-a`." } };
+      writeFileSync(join(agents, "agent-own.jsonl"), `${JSON.stringify(prompt)}\n`);
+      const leaf = (agent: string, parent: string | null) => {
+        writeFileSync(join(agents, `agent-${agent}.meta.json`), JSON.stringify({ agentType: "worker", ...(parent ? { parentAgentId: parent } : {}) }));
+        return { agent_id: agent, agent_type: "worker", transcript_path: join(root, "driver.jsonl") };
+      };
+      assert.deepEqual(
+        [
+          workerThreshold({}, leaf("w1", "own"), root),
+          workerThreshold({ [THRESHOLD_ENV]: "300000" }, leaf("w1", "own"), root),
+          workerThreshold({}, leaf("w2", null), root),
+          workerThreshold({}, leaf("w3", "gone"), root),
+        ],
+        [250_000, 300_000, DEFAULT_THRESHOLD, DEFAULT_THRESHOLD],
+      );
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it("warns a worker once past the threshold, never before, and never another agent type", () => {
     const dir = mkdtempSync(join(tmpdir(), "worker-context-"));
     const worker = { agent_id: "w1", agent_type: "worker", transcript_path: "/p/s.jsonl" };

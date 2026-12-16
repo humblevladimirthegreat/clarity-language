@@ -117,6 +117,14 @@ describe("run-queue arguments", () => {
 });
 
 describe("run-queue loop", () => {
+  it("launches the owner and the runner's agents through the driver session while the run key transport says session", async () => {
+    const w = world(["alpha"]);
+    w.usage = [10];
+    w.limits = limitsOf({ stories: 1, transport: "session" });
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.deepEqual([...w.owners.map((o) => o.transport), ...w.agents.map((a) => `${a.role} ${a.transport}`)], ["session", "session", "retro session"], "each phase's owner and the retro");
+  });
+
   it("runs one phase owner a phase until one reports DONE, each handoff moving the story to the next phase, merges, then starts the retro", async () => {
     const w = world(["alpha"], { phases: 3 });
     w.usage = [10];
@@ -568,7 +576,7 @@ describe("run-queue loop", () => {
       ["done", "done", "todo"],
     );
     assert.deepEqual(w.merges, ["alpha", "beta"], "each merge reports its story's id");
-    assert.deepEqual(w.limits, { ...settingsOf(), ceiling: 90, stories: 0, reload: false, skipRetro: false, stopAt: null, stopAfter: null, forceNext: null }, "the standing settings stand too");
+    assert.deepEqual(w.limits, { ...settingsOf(), ceiling: 90, stories: 0, reload: false, skipRetro: false, stopAt: null, stopAfter: null, forceNext: null, transport: "process" }, "the standing settings stand too");
     assert.ok(lines.includes("run-queue: stories limit: 1 more story may merge in this run"));
     assert.ok(lines.includes("run-queue: 3 stories merged, no story left in the stories limit; gamma is next"));
   });

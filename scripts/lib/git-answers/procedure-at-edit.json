@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "2c3aa4694ce429c1",
+  "sceneHash": "0ed5e9e6490dff49",
   "scenes": {
     "calls": {
       "tree": {
@@ -193,6 +193,63 @@
           "ok": true,
           "out": "docs/meta/procedures/things.md\u0000",
           "tree": "6beff86c4009f8c2"
+        }
+      ]
+    },
+    "worktree": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".claude/worktrees/r/.git": "gitdir: <root>/.git/worktrees/r\n",
+          ".claude/worktrees/r/.gitignore": ".claude/worktrees/\n",
+          ".claude/worktrees/r/data/a.json": "x\n",
+          ".claude/worktrees/r/docs/grammar/a.md": "x\n",
+          ".claude/worktrees/r/docs/meta/procedures/things.md": "# Things\n\nThe core.\n\n## Editing things\n<!-- when: edits=src/things/**; runs=things-check -->\n\nRun the things check.\n\n### A detail\n\nMind the detail.\n\n## Untagged\n\nNever matched.\n",
+          ".claude/worktrees/r/src/other.ts": "x\n",
+          ".claude/worktrees/r/src/things/a.ts": "x\n",
+          ".claude/worktrees/r/src/x.test.ts": "x\n",
+          ".gitignore": ".claude/worktrees/\n",
+          "data/a.json": "x\n",
+          "docs/grammar/a.md": "x\n",
+          "docs/meta/procedures/things.md": "# Things\n\nThe core.\n\n## Editing things\n<!-- when: edits=src/things/**; runs=things-check -->\n\nRun the things check.\n\n### A detail\n\nMind the detail.\n\n## Untagged\n\nNever matched.\n",
+          "src/other.ts": "x\n",
+          "src/things/a.ts": "x\n",
+          "src/x.test.ts": "x\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/r",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>/.claude/worktrees/r",
+          "tree": "ae70cc3e9ce50db1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/r",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>/.claude/worktrees/r",
+          "tree": "ae70cc3e9ce50db1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/r/src/things",
+          "args": [
+            "rev-parse",
+            "--show-toplevel"
+          ],
+          "ok": true,
+          "out": "<root>/.claude/worktrees/r",
+          "tree": "ae70cc3e9ce50db1"
         }
       ]
     },

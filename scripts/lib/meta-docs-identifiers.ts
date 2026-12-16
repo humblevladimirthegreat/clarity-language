@@ -55,6 +55,8 @@ export const IDENTIFIER_ALLOW: readonly IdentifierAllow[] = [
   { span: "performSelfAnalysis(", why: "Chevrotain's parser method: the code calls it and does not declare it" },
   { span: "getSerializedGastProductions(", why: "Chevrotain's parser method, named as the library's" },
   { span: "json.dumps", why: "Python's standard library, named beside its JavaScript counterpart" },
+  { span: "CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL", file: "docs/meta/procedures/queues.md", why: "Claude Code's environment variable for the subagent prompt cache" },
+  { span: "experimental.cacheTtl", file: "docs/meta/procedures/queues.md", why: "Claude Code's agent-file frontmatter key" },
   { span: "xOf(", file: "docs/meta/solver.md", why: "a placeholder for a row's finder function (`duringOf`, `sakeOf`)" },
   { span: "xRow(", file: "docs/meta/solver.md", why: "a placeholder for a row's writer function (`sakeRow`)" },
   { span: "CITE.about", why: "a gloss the realizer prints, not a name in the code" },

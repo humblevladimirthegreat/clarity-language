@@ -1212,7 +1212,7 @@ async function main(): Promise<void> {
     console.log(asked.message);
     return;
   }
-  const flags: LaunchFlags = { ceiling: args.ceiling, stories: args.stories, skipRetro: args.skipRetro, parallel: args.parallel, owner: args.owner, checker: args.checker, fableOverride: args.fableOverride };
+  const flags: LaunchFlags = { ceiling: args.ceiling, stories: args.stories, skipRetro: args.skipRetro, transport: args.transport, parallel: args.parallel, owner: args.owner, checker: args.checker, fableOverride: args.fableOverride };
   const refusal = launchRefusal(REPO_ROOT, flags, reloaded);
   if (refusal) {
     console.error(refusal);

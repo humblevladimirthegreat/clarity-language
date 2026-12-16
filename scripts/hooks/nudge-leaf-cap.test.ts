@@ -49,6 +49,11 @@ describe("nudge-leaf-cap", () => {
       assert.equal(nudgeDue({ ...input, session_id: "s2", tool_use_id: "c3a" }, dir, two), false, "the second worker passes");
       assert.equal(nudgeDue({ ...input, session_id: "s3", tool_input: { ...worker, run_in_background: false } }, dir), false);
       assert.equal(nudgeDue({ ...input, session_id: "s4" }, dir), true);
+      // A phase owner that runs as a subagent: its own transcript holds its launches, not its session's.
+      const read: string[] = [];
+      const own = (file: string) => (read.push(file), [launch("c4", worker), launch("c3a", worker)].join("\n"));
+      assert.equal(nudgeDue({ ...input, agent_id: "a1", agent_type: "phase-owner", transcript_path: join(dir, "driver.jsonl"), tool_use_id: "x" }, dir, own), true);
+      assert.deepEqual(read, [join(dir, "driver", "subagents", "agent-a1.jsonl")]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

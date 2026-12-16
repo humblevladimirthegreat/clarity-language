@@ -24,6 +24,7 @@ import {
   stopLimits,
   STOP_WHENS,
   type StoryStanding,
+  TRANSPORTS,
 } from "./run-queue-settings.ts";
 
 /** The reason a manual reload is asked for with, from `--reload` or the runner UI. */
@@ -46,6 +47,7 @@ const launchFlagsSchema = z.strictObject({
   ceiling: z.number().optional(),
   stories: z.number().optional(),
   skipRetro: z.boolean().optional(),
+  transport: z.enum(TRANSPORTS).optional(),
   parallel: z.number().optional(),
   owner: ownerSettingSchema.optional(),
   checker: agentSettingSchema.optional(),

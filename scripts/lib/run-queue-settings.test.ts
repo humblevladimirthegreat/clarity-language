@@ -98,6 +98,14 @@ describe("run-queue settings", () => {
     assert.equal(launchSettings(skipping, {}, true)!.skipRetro, true, "a reload keeps it");
     assert.equal(launchSettings({ ...skipping, skipRetro: false }, { skipRetro: true })!.skipRetro, true, "--skip-retro sets it");
     assert.equal(launchSettings(null, { stories: 1, skipRetro: true })!.skipRetro, true);
+    const session = settingsOf({ ceiling: 90, transport: "session" });
+    assert.equal(launchSettings(session, {})!.transport, "process", "a fresh start clears transport to the default");
+    assert.equal(launchSettings(session, { stories: 1 }, false, true)!.transport, "session", "--resume keeps it, flags or not");
+    assert.equal(launchSettings(session, {}, true)!.transport, "session", "a reload keeps it");
+    assert.equal(launchSettings(settingsOf({ ceiling: 90 }), { transport: "session" })!.transport, "session", "--transport sets it");
+    assert.equal(launchSettings(null, { stories: 1, transport: "session" })!.transport, "session");
+    assert.equal(parseSettingsValue({ transport: "pipe" }), 'transport must be null, "process" or "session"');
+    assert.equal((parseSettingsValue({}) as { transport: string }).transport, "process", "unset reads as the default");
   });
 
   it("a plain or --resume launch that finds stories 0 sets it to null, --stories 2 sets 2, and a reload's launch keeps 0", () => {
@@ -128,6 +136,7 @@ describe("run-queue settings", () => {
   it("prints the limits", () => {
     const skipping = settingsOf({ ceiling: 90, skipRetro: true });
     assert.equal(limitsLine(skipping), "ceiling 90%, stories no cap, retro skipped");
+    assert.equal(limitsLine(settingsOf({ ceiling: 90, transport: "session" })), "ceiling 90%, stories no cap, transport session");
     assert.equal(limitsLine(settingsOf({ stories: 0 }), 70), "ceiling 70% (default), stories 0 left");
     assert.equal(limitsLine(settingsOf({ stories: 2 })), "ceiling default (use at launch + 20, at most 98%), stories 2 left");
     assert.equal(limitsLine(settingsOf({ ceiling: 90, reload: true })), "ceiling 90%, stories no cap, reload asked");

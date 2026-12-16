@@ -5,7 +5,7 @@
 // `sessionBuilds`: a session's cost there may
 // hold conversation that is not the build, so they are in no other figure, dollars per point least of all.
 import { calculatedPoints } from "./calculated-points.ts";
-import { lineRole, lineStory, phaseLabel, type RunLine } from "./full-runs-line.ts";
+import { lineRole, lineStory, lineTransport, phaseLabel, TRANSPORTS, type RunLine, type Transport } from "./full-runs-line.ts";
 import { windowPoints, type Reading } from "./usage-window-deltas.ts";
 
 /** What `selectLines` keeps. Dates are ISO strings; a bare `YYYY-MM-DD` `until` takes in the whole day. */
@@ -92,6 +92,27 @@ export function ownerFigures(phaseLines: RunLine[]): RunStats["owners"] {
   return owners;
 }
 
+/**
+ * Per launch transport (`TRANSPORTS`, in its order; `lineTransport`: a line with no `transport` is a `process` one), the phase lines with a
+ * `cost_usd`: their phases, dollars, dollars per phase and handoff fixes, and per phase owner model the same
+ * (`ownerFigures`). Both transports are always present, so a report with no `session` line says so.
+ */
+export function transportFigures(phaseLines: RunLine[]): RunStats["transports"] {
+  const out = {} as RunStats["transports"];
+  for (const t of TRANSPORTS) {
+    const own = phaseLines.filter((l) => lineTransport(l) === t && num(l.cost_usd));
+    const dollars = own.reduce((sum, l) => sum + cost(l), 0);
+    out[t] = {
+      phases: own.length,
+      dollars,
+      perPhase: ratio(dollars, own.length),
+      handoffFixes: own.filter((l) => l.handoff_fix === true).length,
+      owners: ownerFigures(own),
+    };
+  }
+  return out;
+}
+
 /** Per-model figures of an old run's phase units and conductor (`perPlannedUnit`, `unitCosts`, `conductors`). */
 export function unitFigures(phaseLines: RunLine[]): Pick<RunStats, "perPlannedUnit" | "unitCosts" | "conductors"> {
   const perPlannedUnit: RunStats["perPlannedUnit"] = {};
@@ -144,6 +165,9 @@ const SESSION_BUILD_ROLES: ReadonlySet<string> = new Set(["session-build", "inte
 /** Whether the line is a session build's, which every figure but `sessionBuilds` leaves out. */
 export const isSessionBuild = (line: RunLine): boolean => SESSION_BUILD_ROLES.has(lineRole(line));
 
+/** A phase owner model's phase lines with dollars: their phases, dollars, dollars per phase and handoff fixes. */
+export type OwnerFigure = { phases: number; dollars: number; perPhase: number | null; handoffFixes: number };
+
 export type RunStats = {
   /** The runner's and `conduct`'s lines: every line but the session builds'. */
   lines: number;
@@ -177,7 +201,12 @@ export type RunStats = {
     total: KindRate;
   };
   /** Per phase owner model (`owner_model`), phase lines with dollars: their dollars over their phases, and the handoff fixes among them. */
-  owners: Record<string, { phases: number; dollars: number; perPhase: number | null; handoffFixes: number }>;
+  owners: Record<string, OwnerFigure>;
+  /**
+   * Per launch transport (`process`, or `session` for an agent launched by a driver session), phase lines with dollars:
+   * their phases, dollars, dollars per phase and handoff fixes, and per phase owner model as `owners` counts them.
+   */
+  transports: Record<Transport, OwnerFigure & { owners: Record<string, OwnerFigure> }>;
   /** Old runs: per conductor model, phase lines with `units_planned` and dollars: their dollars over their planned units. */
   perPlannedUnit: Record<string, { phases: number; units: number; dollars: number; perUnit: number | null }>;
   /** Old runs: per unit model, the units of `units` records that a worker ran and that are priced: their dollars, spread and continuations. */
@@ -365,6 +394,7 @@ export function runStats(selected: RunLine[], readings: Reading[]): RunStats {
     overheadShare: ratio(dollars - phaseDollars, dollars),
     linesPerDollar: { dollars: linedDollars, missing, byKind, total: kindRate(allAdded, allMoved, linedDollars) },
     owners: ownerFigures(phaseLines),
+    transports: transportFigures(phaseLines),
     ...unitFigures(phaseLines),
     forecasts,
     outcomes,

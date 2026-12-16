@@ -249,13 +249,14 @@
     "tracked": true
   },
   "scripts/conduct.test.ts": {
-    "hash": "fb7f32003755",
+    "hash": "f7704b8f5a6f",
     "reads": [
       "package.json",
       "scripts/hooks/context-threshold.mjs",
       "scripts/hooks/count-calls.mjs",
       "scripts/hooks/fail-closed.mjs",
       "scripts/hooks/fire-log.mjs",
+      "scripts/hooks/launch-of.mjs",
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/git-answers/conduct.json",
       "tsconfig.json"
@@ -323,7 +324,7 @@
     "tracked": true
   },
   "scripts/hooks/count-calls.test.ts": {
-    "hash": "34252bc8c4ec",
+    "hash": "03d16a8f1e68",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -543,6 +544,15 @@
       "data/lexicon-overlays.csv",
       "package.json",
       "src/interpret/inventory-jobs.generated.ts",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/launch-driver.test.ts": {
+    "hash": "a85b004f6a57",
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -1127,6 +1137,14 @@
     ],
     "tracked": true
   },
+  "scripts/lib/launch-requests.test.ts": {
+    "hash": "ddce4c64eb9d",
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/ledger-probe.test.ts": {
     "hash": "4469f213908d",
     "reads": [
@@ -1655,7 +1673,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-args.test.ts": {
-    "hash": "f43e3683d37b",
+    "hash": "24f01a4d3dce",
     "reads": [
       "tsconfig.json"
     ],
@@ -1753,7 +1771,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-procs.test.ts": {
-    "hash": "72e3412f0732",
+    "hash": "5eaa85607603",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -1811,7 +1829,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-settings.test.ts": {
-    "hash": "358d264c74c9",
+    "hash": "646c6d798524",
     "reads": [
       "tsconfig.json"
     ],
@@ -1911,7 +1929,7 @@
     "tracked": true
   },
   "scripts/lib/run-stats.test.ts": {
-    "hash": "4e1210078ee9",
+    "hash": "c98dc181dac0",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -2042,7 +2060,7 @@
     "tracked": true
   },
   "scripts/lib/runner-launch.test.ts": {
-    "hash": "29d9729c3bba",
+    "hash": "95b5aaf87c85",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2888,7 +2906,7 @@
     "tracked": true
   },
   "scripts/run-queue.test.ts": {
-    "hash": "89fd076c905f",
+    "hash": "0eb44f2b308c",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
