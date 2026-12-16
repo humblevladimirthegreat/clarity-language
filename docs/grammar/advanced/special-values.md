@@ -56,7 +56,7 @@ In writing, `e` stands for spoken `wa`, and `e-` for spoken `wu`. Digitless mean
 <!-- Agent summary: No mantissa + digitless `wa`/`wu` = special value; marker × exponent gives six: `grawal` +∞, `gruwal` −∞, `growal` last place, `grawul` arbitrarily small but finite (a hair over zero), `gruwul` just short (a hair under; *almost* against a target), `growul` start place (onset first; numbered 1st = `grobal`). `wa` far / `wu` near, stated once here for all three classes: landmark far / near end, zero × exponent total / seed scale, hyperbole huge / tiny or late / early. Same on `/z/` `/d/` `/b/`. Endings: `-l` exact (default); `-m` on `wa` → arbitrarily large but finite / near last place; `-m` on `wu` → soft small / *nearly* / near first place; unsure whether you mean the extreme itself → `-m` (knowing.md#when-unsure); `-n` named; `-r` resume (same marker + exponent polarity). Time offset after a channel word: `blruwul` *just*, `blrawul` *about to*, `blrawum` *soon*, `blruwum` *recently*. `/v/` `/h/`: `vrawal` / `vruwal` increase / decrease without bound, `vrawul` / `vruwul` nudge up / down; `hrawal` unboundedly many times; `hrawul` *barely* vs `hruwul` *almost* (margin by a hair), `hrawum` / `hruwum` = felt effort; `vrowal` come in last, `hrowal` for the last time, `hrowul` for the first time (onset; counted first = `hrobal`). `/w/` before adjective / adverb: `wrawul` *barely*, `wruwul` *almost*. `/th/`: `thruwul` *virtually* (claim a hair short of exact; `hruwul` = event fell short), `thruwum` *more or less*. `/y/` cheers: `yrawal`, `yruwal` *Down without end!* (a drop with no floor), `yrowal` *Finally!*, `yrowul` onset, `yruwul` *So close!*, `yrawul` *Just made it!*, each with a soft `-m` form; `-n` = a call to the one named by the value (`yrawan`), `-r` = an earlier cheer's value again (`yrawar`, after a number to resume). `/x/`: `xrowal` *Finally:*, `xrowul` *Starting with:*, `xruwul` *just before that:* (the one amount landmark under `/x/`: `xrawal`, `xruwal`, `xrawul` are not words, an unbounded or hair-over amount places no point); numbered *firstly* = `xrobal`; marker with no number: `xral` = a corroborating point (backs up an earlier one), `xrul` = an independent point (a new line of support) (`xral zazozon veruvol.` = Corroborating: Azozon runs.); extra items → hook `al`; digitful exponent on `#` under `/x/` counts outline levels (`x#3e2`; taught on the later generations page, named in words, no link). Pretend *as if* is not these: mood `eyu`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #special-values | rows 0ed3b9c55979 | prose 83fe1dd6ca59 | first stamp by agent 2026-12-12
-rows: 2 (src/grammar/numbers/special-values.ts)
+rows: 3 (src/grammar/numbers/special-values.ts)
 form exp.landmark | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.landmark | word | allowed
   slot: root exp.landmark {parser.NUMBER_FEATURE_CONSTRUCTIONS}
@@ -69,6 +69,12 @@ row number.reserved.fromEndSpecial | word | open | rejects specialValueMarker
   advice: Count from the end with digits (`g#-3e3`), or use the special value on `ra`, `ru` or `ro` (`growal`).
   accept: zazozon g#-3e3 vayebel.
   reject: zazozon gruowal vayebel.
+row number.reserved.negativeLabelSpecial | word | closed | rejects specialValueMarker
+  slot: body(markers rue, special)
+  decision: D-61
+  advice: Write the label below zero with its digits alone (`g_-1`), or the special value on `ra`, `ru` or `ro` (`growal`).
+  accept: zazozon debebul g_-1 vozedal.
+  reject: xruewal zazozon vayebel.
 -->
 
 With nothing before the empty exponent, the number names a special value: plus or minus infinity, last place, the start place, or an amount a hair over or under. One number word then says *infinitely many* or *last place*.
@@ -360,13 +366,19 @@ The marker vowel tells the last two apart, `ru` when you fall short and `ra` whe
 #### Number as discourse {#special-number-as-discourse}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #special-number-as-discourse | rows 9cba84746964 | prose 34cd1328840a | first stamp by agent 2026-12-12
-rows: 1 (src/grammar/numbers/special-values.ts)
+rows: 2 (src/grammar/numbers/special-values.ts)
 row number.reserved.discourseFromEnd | word | open | rejects specialValueMarker
   slot: x body(markers ruo, digits 0, special)
   note: Counting from the end has no far landmark of its own: the two ends are `#e` and `#e-`.
   advice: Mark the last or the starting point with `xrowal` or `xrowul`, or count from the end with digits (`xruobal`).
   accept: xrowal zazozon vayebel.
   reject: xruowal zazozon vayebel.
+row number.reserved.discourseAmountLandmark | word | closed | rejects discourseAmountLandmark
+  slot: x body(markers ra, digits 0, tails wa|wu) ; x body(markers ru, digits 0, tails wa)
+  decision: D-97
+  advice: Mark the last or the starting point with `xrowal` or `xrowul`, a step back with `xruwul`, or number the point (`xrobal`).
+  accept: xruwul zodozel vowurol.
+  reject: xrawal zazozon vayebel.
 -->
 
 As discourse, last place and the start place mark the last point and the starting point of what you are telling:
@@ -411,6 +423,7 @@ rows: 1 (src/grammar/numbers/special-values.ts)
 form exp.zero | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.zero | word | allowed
   slot: root exp.zero {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  also cites: special-values.md#zero-exponent, special-values.md#zero-exponent
   accept: zogozelx gramowal vuzuvem.
 -->
 
@@ -504,6 +517,16 @@ With `ru`, `yrumowal` is *Residue stands!* In shorthand, the exclamations are th
 
 #### Ordinal rank annihilated (`#0e`)
 <a id="rank-annihilated"></a>
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #rank-annihilated | rows f541fc2c9a31 | prose 8e206bc7126e | first stamp by agent 2026-12-16
+rows: 1 (src/grammar/numbers/special-values.ts)
+row number.reserved.discourseZeroAmount | word | closed | rejects discourseZeroAmount
+  slot: x body(markers ra|ru, tails mowa|mowu)
+  decision: D-96
+  advice: Mark a struck point with `xromowal`, or number the point (`xrobal`).
+  accept: xromowal zazozon vayebel.
+  reject: xramowal zazozon vayebel.
+-->
 
 To say a place in a ranking is wiped out, as in *disqualified*, put mantissa `0` and a digitless `wa` under the forward ordinal `ro` / `#`:
 
