@@ -48288,5 +48288,317 @@
       "id": "verify-job-speedups",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-16T23:16:23.436Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "4",
+        "units": 0,
+        "usd": 8.97
+      },
+      "finished": "4",
+      "id": "rulings-spans-causation",
+      "kind": "phase-ended",
+      "next": "5",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 31
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 30
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 8.97
+      }
+    },
+    "seq": 2723,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:16:24.735Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-16T23:16:24.724Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 48,
+      "standings": {
+        "grammar-exceptions-audit": "open"
+      },
+      "stopAt": null
+    },
+    "seq": 2724,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T23:16:25.527Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:16:25.519Z",
+      "id": "verify-changed-parallel-lints",
+      "kind": "taken-up"
+    },
+    "seq": 2725,
+    "subject": {
+      "id": "verify-changed-parallel-lints",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:16:28.326Z",
+    "by": "runner",
+    "command": {
+      "id": "verify-changed-parallel-lints",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 2726,
+    "subject": {
+      "id": "verify-changed-parallel-lints",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:16:29.755Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-spans-causation",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 31
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 31
+        },
+        "shared": true,
+        "step": "rebase before phase 5",
+        "usd": 0
+      }
+    },
+    "seq": 2727,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:16:31.100Z",
+    "by": "runner",
+    "command": {
+      "id": "verify-changed-parallel-lints",
+      "kind": "run-started"
+    },
+    "seq": 2728,
+    "subject": {
+      "id": "verify-changed-parallel-lints",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:22:56.711Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-spans-causation",
+      "kind": "phase-started"
+    },
+    "seq": 2729,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:22:58.278Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "5",
+        "units": 0,
+        "usd": 1.62
+      },
+      "finished": "5",
+      "id": "rulings-spans-causation",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 31
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 31
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 5",
+        "usd": 1.62
+      }
+    },
+    "seq": 2730,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:22:58.519Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-spans-causation",
+      "kind": "finishing"
+    },
+    "seq": 2731,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:22:58.552Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:22:58.545Z",
+      "id": "rulings-spans-causation",
+      "kind": "step-begun",
+      "main": "8f7ab294b3ef42d14f90295493680d47c01752fc",
+      "step": "retro",
+      "tip": "eb3f3b505610602baad81c26e1641dd9ffa98c31"
+    },
+    "seq": 2732,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:27:52.313Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-spans-causation",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 31
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 31
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.79
+      }
+    },
+    "seq": 2733,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:27:52.338Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:27:52.331Z",
+      "id": "rulings-spans-causation",
+      "kind": "step-begun",
+      "main": "8f7ab294b3ef42d14f90295493680d47c01752fc",
+      "step": "rebase",
+      "tip": "5eb18b9c3895b481a52cb46939db5d0075248593"
+    },
+    "seq": 2734,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:27:52.418Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:27:52.411Z",
+      "id": "rulings-spans-causation",
+      "kind": "step-begun",
+      "main": "8f7ab294b3ef42d14f90295493680d47c01752fc",
+      "step": "merge",
+      "tip": "9fed58c3512d75395dd7d67ee815d87c9f37b568"
+    },
+    "seq": 2735,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:27:52.614Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:27:52.607Z",
+      "id": "rulings-spans-causation",
+      "kind": "step-begun",
+      "main": "8c9a35d52b8fe0ce9fc03f5eb3b219037b2c4ec5",
+      "step": "fold",
+      "tip": "9fed58c3512d75395dd7d67ee815d87c9f37b568"
+    },
+    "seq": 2736,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:27:52.915Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:27:52.910Z",
+      "id": "rulings-spans-causation",
+      "kind": "step-begun",
+      "main": "8c9a35d52b8fe0ce9fc03f5eb3b219037b2c4ec5",
+      "step": "cleanup",
+      "tip": "9fed58c3512d75395dd7d67ee815d87c9f37b568"
+    },
+    "seq": 2737,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:27:53.181Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-spans-causation",
+      "kind": "done"
+    },
+    "seq": 2738,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
   }
 ]
