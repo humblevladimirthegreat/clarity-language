@@ -148,7 +148,7 @@ export const grammar = {
       decision: "D-96",
       advice: "Mark a struck point with `xromowal`, or number the point (`xrobal`).",
       message: "under /x/ a zero with a digitless exponent is the struck point (xromowal); a wiped amount (xramowal, xrumowul) numbers no point",
-      cite: { anchor: "special-values.md#rank-annihilated", quote: "Under `/x/`, the struck point is the one zero with a digitless exponent: the amount forms `xramowal` and `xrumowul` are not words there, because a wiped amount numbers no item." },
+      cite: { anchor: "special-values.md#ordinal-rank-annihilated-0e", quote: "Under `/x/`, the struck point is the one zero with a digitless exponent: the amount forms `xramowal` and `xrumowul` are not words there, because a wiped amount numbers no item." },
       accept: ["xromowal zazozon vayebel.", "xrawubayamol zazozon vayebel.", "xramol zazozon vayebel."],
       reject: ["xramowal zazozon vayebel.", "xrumowal zazozon vayebel.", "xramowul zazozon vayebel.", "xrumowul zazozon vayebel.", "xramowam zazozon vayebel.", "x+0e zazozon vayebel."],
     },

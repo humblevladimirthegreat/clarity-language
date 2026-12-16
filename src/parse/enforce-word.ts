@@ -347,7 +347,7 @@ export function enforceWord(word: LexWord, tables: ClassifyTables, afterHook = f
   if (word.family.kind === "number") enforceWordRow("number.reserved.fromEndSpecial", word, tables);
   // Nor from `rue`, the label below zero: a label has no magnitude (D-61, special-values.md#special-values).
   if (word.family.kind === "number") enforceWordRow("number.reserved.negativeLabelSpecial", word, tables);
-  // Under `/x/` a wiped amount numbers no point (D-96, special-values.md#rank-annihilated); the struck point is `xromowal`.
+  // Under `/x/` a wiped amount numbers no point (D-96, special-values.md#ordinal-rank-annihilated-0e); the struck point is `xromowal`.
   if (word.family.kind === "number") enforceWordRow("number.reserved.discourseZeroAmount", word, tables);
   // Nor does an unbounded or hair-over amount (D-97, special-values.md#special-number-as-discourse); `xruwul` stays.
   if (word.family.kind === "number") enforceWordRow("number.reserved.discourseAmountLandmark", word, tables);
