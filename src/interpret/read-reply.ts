@@ -17,7 +17,7 @@
  * - A reply of `/w/` words alone (D6) puts them on its host, the one `wReplyHost` finds: the blank it answers, the
  *   predicate adjective of a verbless claim, or the one gradable word, as if said before that word. In a clause join it
  *   applies to the member that holds that word; with no single host (D-80) the reply stays as it was read.
- * - A citation tied to a `zar` or `dar` blank (questions.md#fill-ask), or to a range blank whose ends are `/z/` or `/d/`
+ * - A citation tied to a `zar`, `dar` or `bar` blank (questions.md#fill-ask), or to a range blank whose ends are nouns
  *   (ranges.md#ranges), fills that blank's role and carries the rest.
  *
  * Carried terms and details are the earlier reading's own objects (pointers, never copies); a nested reading the reply
@@ -389,22 +389,22 @@ function thFrame(readings: readonly Reading[], host: WReplyHost | undefined): Fr
 }
 
 /**
- * The letter a citation answer's one blank fills: a who/what blank's own on `/z/` or `/d/` (questions.md#fill-ask), or
+ * The letter a citation answer's one blank fills: a noun blank's own, `/z/`, `/d/` or `/b/` (questions.md#fill-ask), or
  * a range blank's ends' role (ranges.md#ranges), which its span detail keeps in `values.part`.
  */
-function citedLetter(base: Reading, blanks: readonly LexWord[]): "z" | "d" | undefined {
+function citedLetter(base: Reading, blanks: readonly LexWord[]): "z" | "d" | "b" | undefined {
   const blank = blanks.length === 1 ? blanks[0]! : undefined;
   if (!blank) return undefined;
   const span = blank.family.kind === "hook" ? holderOf(base, blank)?.claim.details.find((d) => d.words[0] === blank) : undefined;
   const letter = span ? span.values["part"] : blank.pos;
-  return letter === "z" || letter === "d" ? letter : undefined;
+  return letter === "z" || letter === "d" || letter === "b" ? letter : undefined;
 }
 
 /**
- * A citation that answers a `zar` or `dar` blank (questions.md#fill-ask) fills it: its noun moves to the blank's letter,
- * and a bare name answering a blank is no greeting.
+ * A citation that answers a `zar`, `dar` or `bar` blank (questions.md#fill-ask) fills it: its noun moves to the blank's
+ * letter, and a bare name answering a blank is no greeting.
  */
-function cite(reply: Reading, letter: "z" | "d"): void {
+function cite(reply: Reading, letter: "z" | "d" | "b"): void {
   const term = reply.claim.roles.z;
   if (!term) return;
   reply.frames = reply.frames.filter((f) => !(f.key === "reading:greeting" && f.hosted === term));

@@ -1306,8 +1306,9 @@ function goodbyeSentences(utterances: readonly Utterance[], goodbyes: ReadonlySe
 
 /**
  * Tie each reply to the fill-ask it answers (questions.md#fill-ask). A bare citation right after the question fills one
- * blank: a noun for a `/z/` or `/d/` blank (the reader fills no `/b/` blank from one), a number (`ragel`) or a counted noun (`orelx gradol`) for a number blank (`grar`, a
- * range of numbers). A short reply (fill-ask-jobs.md#short-replies) reaches back to the sentence before it (the
+ * blank: a noun for a blank that asks for a noun and stands alone (`zar`, `dar`, `bar`; a `bl-` blank after a hook is
+ * answered with its hook, fill-ask-jobs.md#where), a number (`ragel`) or a counted noun (`orelx gradol`) for a number
+ * blank (`grar`, a range of numbers). A short reply (fill-ask-jobs.md#short-replies) reaches back to the sentence before it (the
  * `sentenceBefore` window: a call, a polar word or an interjection is skipped) and fills the blanks when it holds a word
  * of each blank's letter, wherever the blank sits; after a `var` blank, a lone verb fills it. A range between two nouns
  * is a blank of their role (`yel zazozon aor zahelan varuyol. yal alazun.`). A reply with no word of a blank's letter
@@ -1343,7 +1344,7 @@ export function fillAnswers(
       const only = roles.length === 1 ? roles[0] : undefined;
       const unit = body.clause.units[0];
       const head = unit?.kind === "np" ? unit.coord.parts[0]?.items[0] : undefined;
-      if (!only || only === "b" || head?.kind !== "package") return;
+      if (!only || blanks[0]!.bl || head?.kind !== "package") return;
       const isNumber = head.package.head.family.kind === "number";
       const counted = head.package.adjs.some((adj) => adj.word.family.kind === "number");
       if (only === "number" ? isNumber || counted : !isNumber) {

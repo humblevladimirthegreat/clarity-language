@@ -13,7 +13,7 @@ import { stackKind } from "./enforce-act.js";
 import { isGreeting, isKindReference, isScaleShared, SKIP, visitClause, visitResult, vpUnitLists } from "./ast-walk.js";
 import { greetingHead } from "./scope.js";
 import { numberMarkerIdentity } from "./resolve.js";
-import { sentenceBeforeReply, verblessKind, type VerblessContext } from "./verbless.js";
+import { sentenceBeforeReply, verblessClaim, verblessKind, type VerblessContext } from "./verbless.js";
 import type { BodyClause, Clause, ClauseCoord, Hosted, LexWord, NumberStem, ParseResult, ResolveInfo } from "./types.js";
 
 /** `overlay.<sense_form>.<pos>` for one lexicon-overlays.csv row. */
@@ -522,8 +522,11 @@ export function addReadingConstructions(result: ParseResult, out: Set<string>, c
     const [answer, qualifier] = utterance.left.polars;
     if (answer && qualifier) out.add(answer.raw === qualifier.raw ? "polar.doubled" : "polar.pair");
     utterance.bodies.forEach((body, bodyIndex) => {
+      // A citation that fills the blank of the question before is a blank answer, a name included (questions.md#fill-ask).
+      const cited = bodyIndex === 0 && result.resolve?.answers?.some((answer) => answer.utteranceIndex === utteranceIndex && answer.form === "citation");
+      if (cited) out.add("reading.blankAnswer");
       // A one-name reply after an act word is an answer, not a greeting (questions.md#fill-ask).
-      if (isGreeting(body.clause)) {
+      else if (isGreeting(body.clause)) {
         if (greetingHead(utterance.left, body, cite)) out.add("reading.greeting");
         // A phrase (no end mark) is no sentence, so it replies to nothing.
       } else if (body.punct && verblessKind(result.utterances, verbless, utteranceIndex, bodyIndex) === "shortReply") {
@@ -532,10 +535,12 @@ export function addReadingConstructions(result: ParseResult, out: Set<string>, c
         if (fills) out.add("reading.blankAnswer");
         else if (sentenceBeforeReply(result.utterances, verbless.goodbyes, utteranceIndex, bodyIndex)) out.add("reading.shortReply");
       } else if (body.punct && isLoneDenial(body)) {
-        // A lone `vul` denies the sentence before when that sentence has a verb (or is a short reply rebuilt with one).
+        // A lone `vul` denies the sentence before: its verb (or that of a short reply rebuilt with one), or the `/ɡ/` word
+        // a claim with no verb says of its subject (fill-ask-jobs.md#short-replies).
         const before = sentenceBeforeReply(result.utterances, verbless.goodbyes, utteranceIndex, bodyIndex);
         const kind = before && verblessKind(result.utterances, verbless, before.utteranceIndex, before.bodyIndex ?? 0);
-        if (before && (kind === undefined || kind === "shortReply")) out.add("reading.shortReply");
+        const saysG = before && kind === "claim" && verblessClaim(result.utterances[before.utteranceIndex]!.bodies[before.bodyIndex ?? 0]!.clause, verbless.shared) === "g";
+        if (before && (kind === undefined || kind === "shortReply" || saysG)) out.add("reading.shortReply");
       }
     });
   });

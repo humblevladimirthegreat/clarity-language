@@ -64,6 +64,8 @@ describe("construction registry", () => {
       ["zodozel vuzuvem.", "reading.existence"],
       ["zahelan vowurol. hal.", "reading.shortReply"],
       ["yel har zahelan vowurol. hal.", "reading.blankAnswer"],
+      ["yel bar zazozon vezuyol. alazun.", "reading.blankAnswer"],
+      ["zodozer gelazem. vul.", "reading.shortReply"],
       ["zuan gogozel guzemel.", "reading.kind"],
       ["yel.", "reading.bareQuestion"],
       ["zazozon vowurol. yal yaol.", "reading.checkBack"],
@@ -177,12 +179,24 @@ describe("construction registry", () => {
       // A reply that fills a blank is a blank answer.
       ["yel war guzemel zazozon. wal.", ["reading.blankAnswer"]],
       ["yel zar vowurol. zazozon.", ["reading.blankAnswer"]],
+      // A one-noun citation after a blank that asks for a noun is a blank answer too, with or without a statement word.
+      ["yel zar vowurol. azozon.", ["reading.blankAnswer"]],
+      ["yel zar vowurol. yal azozon.", ["reading.blankAnswer"]],
+      ["yel dar zazozon vayebel. odozel.", ["reading.blankAnswer"]],
+      ["yel bar zazozon vezuyol. alazun.", ["reading.blankAnswer"]],
+      // A citation that cannot fill the blank, or a guess that leaves it open, is none.
+      ["yel gar zodozel. azozon.", []],
+      ["yel zodozel om blar vowurol. alazun.", []],
+      ["yel zar vowurol. yel azozon.", []],
       // A phrase with no end mark is no sentence.
       ["zexual blohahal", []],
-      // A lone `vul` after a sentence with a verb denies it; after a verbless claim, or as the sentence's own denial, it is no reply.
+      // A lone `vul` after a sentence with a verb denies it, and after a verbless claim its `/ɡ/` word; after a claim
+      // with no `/ɡ/` word, or as the sentence's own denial, it is no reply.
       ["yel zahelan vowurol. vul.", reply],
       ["zazozon vowurol vul. vul.", reply],
-      ["zodozel gelazem. vul.", []],
+      ["zodozel gelazem. vul.", reply],
+      ["zalazun gorel blazozon. vul.", reply],
+      ["zodozel al blohahal. vul.", []],
       ["zazozon vowurol vul.", []],
     ];
     assert.deepEqual(
