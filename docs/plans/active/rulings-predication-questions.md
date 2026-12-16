@@ -1,6 +1,6 @@
 # Handoff: rulings-predication-questions
 
-**Status:** IN PROGRESS, 2026-12-16, phase 1 (preflight: the work map, no edit yet).
+**Status:** IN PROGRESS, 2026-12-16, phase 1 done: C1 (identity) is committed; C2 and C3 are left.
 
 Story `rulings-predication-questions.md`; design `grammar-rulings.md#predication-questions`, worked as `grammar-rulings.md#how` says, with decisions 5 and 8 of `grammar-rulings.md#open-decisions`. The baseline and the `engine-diff` start record were taken at `f88ab8849` (the branch's fork from `main`).
 
@@ -9,10 +9,10 @@ Story `rulings-predication-questions.md`; design `grammar-rulings.md#predication
 Items are the epic's (`grammar-rulings.md#predication-questions`); clusters are below.
 
 - D1 (every repro ran first, already-settled items recorded): holds, phase 1; outputs under **Facts**.
-- D2 (item 1, `reserved.identityPlural`): C1, open.
-- D3 (item 2, `reserved.identityEnding`): C1, open.
-- D4 (item 3, the `/z/` and `/d/` second label): C1, open.
-- D5 (item 4, `sentence.gPackage.B` and its key on one section): C1, open.
+- D2 (item 1, `reserved.identityPlural`): C1, holds.
+- D3 (item 2, `reserved.identityEnding`): C1, holds.
+- D4 (item 3, the `/z/` and `/d/` second label): C1, holds.
+- D5 (item 4, `sentence.gPackage.B` and its key on one section): C1, holds.
 - D6 (item 5, `yel xazozon.` rejected): C2, open.
 - D7 (item 7, `yel zar vowurol. zar.`): C3, open.
 - D8 (item 9, `yel zazozon dar vayebel.`): C3, open.
@@ -35,40 +35,45 @@ Items are the epic's (`grammar-rulings.md#predication-questions`); clusters are 
 
 - D1: phase 1 ran one `parse.mjs` call, one `rejection-of` call and one `reading.mjs` call over every item's repro. No item is already settled but item 6, which the epic marks *no change*.
 
+- D2: phase 1, rule 3. `-x` on `gorel` is `allowed`; `grammar-rows --check` passes with `zalazun zazozon zal gorelx blagayulx.` an accept witness of `overlay.orel.g`. The row `reserved.identityPlural` is gone, not `allowed` as the Done item words it (see **Facts**).
+- D3: phase 1, rule 3. `reserved.identityEnding` is `closed` under D-33 with `noSpelling`, and two `differ` pairs show `goren` and `gorer` do not read as IDENTITY.
+- D4: phase 1, rule 4. `zalazun gorel zazozon.` is a reject witness of `joinlessRun` and `zalazun gorel dazozon.` of `shortReplyNoSentence`; `reserved.identityLabelLetter` is gone.
+- D5: phase 1, Text. `sentence.gPackage.B` has no `taughtAt`, so it is homed on its first cite, `clause.md#extra-nouns`, its key's anchor.
+
 ## Closed files
 
-None yet.
+- `src/grammar/predication/core.ts`
+- `src/grammar/joins/lists.ts`
+- `src/realize/details-likeness.ts`
+- `docs/grammar/beginner/predication.md`
+- `docs/grammar/intermediate/collectives.md`
+- `docs/grammar/beginner/joins.md`
+- `docs/grammar/beginner/clause.md`
 
 ## Clusters left
 
 In order. Each commit names its cluster (`rulings-predication-questions C1: …`).
 
-1. **C1, identity (items 1 to 4; D2, D3, D4, D5).** About 20k by `outline --cluster`.
-   - `src/grammar/predication/core.ts`: the rows `reserved.identityPlural`, `reserved.identityEnding`, `reserved.identityLabelLetter`, `sentence.gPackage.B`.
-   - `src/grammar/joins/lists.ts`: the row `joinlessRun` (line 622) gains the reject witness `zalazun gorel zazozon.` and a cite on `predication.md#identity`.
-   - `src/grammar/fill-ask.ts`: the row `shortReplyNoSentence` gains the reject witness `zalazun gorel dazozon.` and a cite on `predication.md#identity`. The file stays open for C3.
-   - `docs/grammar/beginner/predication.md` (`#identity`, lines 223 to 309), and the page that teaches item 1's reading (`docs/grammar/intermediate/label-reach.md#identity-endings` or `docs/grammar/intermediate/collectives.md#adjectives-g`).
-   - `docs/grammar/beginner/clause.md` (`#extra-nouns`): the generated block of `sentence.gPackage.B` moves here when its home does.
-   - `docs/grammar/intermediate/joins.md` (`#right-close`): the generated block of `joinlessRun`, its stamp.
-   - Generated: `docs/meta/unassigned-reserved.md`, `docs/meta/grammar-exceptions.md` if it changes.
-   - `docs/backlog/agent-decisions.tsv`: a line when item 1 is settled `allowed`.
-2. **C2, polar words and check-backs (items 5 and 6, decision 5; D6, D14).** About 45k.
+1. **C2, polar words and check-backs (items 5 and 6, decision 5; D6, D14).** About 45k.
    - `src/grammar/questions/polar.ts`: `reserved.topicOnlyQuestion` gains a rejection, a message and reject witnesses; a row for the check-back states each act's reading and its classification key; `checkBackBody`'s message no longer names only `yel`.
    - Parser: the topic-only question is rejected where `isLoneTopic` keeps a lone topic (`src/parse/verbless.ts:130`, `enforceVerbless` in `src/parse/enforce-structure.ts:760`); `src/parse/grammar/clause-rules.ts:114` (`leftEdgeTag`) already takes every act word.
    - Reader and solver: the check-back's act applied to the polar answer (`src/interpret/classes.ts`, `src/interpret/translate-links.ts` `talkOf`, the reader's link for `edge:polar`).
    - `docs/grammar/beginner/questions.md` (`#polar-particle`, lines 363 to 494); `docs/grammar/intermediate/polar-inventory.md` (`#check-backs`, lines 294 to 393).
    - `docs/meta/design-decisions.md` (D-31's *Parser:* id), `docs/meta/unassigned-reserved.md` (generated), the doc examples `find.mjs --from REV` lists.
-3. **C3, fill-ask and replies (items 7, 9, 12, 13, 14, 15 and 16, decision 8; D7, D8, D9, D10, D11, D12, D13, D15).** About 90k; split at the seam between the reply engine (items 7, 12, 13, decision 8) and the text items (9, 14, 15, 16) if it will not fit, the engine half first.
+2. **C3, fill-ask and replies (items 7, 9, 12, 13, 14, 15 and 16, decision 8; D7, D8, D9, D10, D11, D12, D13, D15).** About 90k; split at the seam between the reply engine (items 7, 12, 13, decision 8) and the text items (9, 14, 15, 16) if it will not fit, the engine half first.
    - `src/grammar/questions/core.ts`: `link.answer`, `reading.blankAnswer`, `reading.bareQuestion` (summary), the two `prose.pending` entries.
    - `src/grammar/fill-ask.ts`: `reading.shortReply`, `wReplyHostless` (advice), `shortReplyNoSentence` (the quote cite's witness), the `prose.pending` entries on `#what-kind` and a lone `vul`.
    - Parser and reader: `src/parse/construction-trace.ts` (lines 516 to 535, `addReadingConstructions`), `src/parse/resolve.ts` (`fillAnswers`, line 1316), `src/parse/verbless.ts`, `src/interpret/read-reply.ts`, `src/parse/construction-registry.test.ts`.
    - `docs/grammar/beginner/questions.md` (`#fill-ask`, lines 121 to 291; `#fill-all`, lines 330 to 362); `docs/grammar/beginner/fill-ask-jobs.md` (`#what-kind`, `#short-replies`, `#beginner-fix-it`).
    - `docs/meta/design-decisions.md` (D-80's example), `docs/meta/unassigned-reserved.md` (generated), `docs/backlog/agent-decisions.tsv` (item 9, and item 7 if it takes the intuitive branch).
-4. **The close (D16, D17, D18, D19, D20, D21, D22).** `grammar-rows --check` on the three row paths, `unassigned-rows --write`, `engine-diff --diff`, `find.mjs --from REV`, the full `verify`, `npm run build`, and a style tail over the grammar prose the story changed.
+3. **The close (D16, D17, D18, D19, D20, D21, D22).** `grammar-rows --check` on the three row paths, `unassigned-rows --write`, `engine-diff --diff`, `find.mjs --from REV`, the full `verify`, `npm run build`, and a style tail over the grammar prose the story changed.
 
 ## Open files
 
-None yet: no file has been edited.
+- `src/grammar/fill-ask.ts`: C1 added the reject witness `zalazun gorel dazozon.` and a cite on the identity section to `shortReplyNoSentence`. C3's edits remain: `reading.shortReply`, `wReplyHostless` (advice), the quote witness, the `prose.pending` entries.
+- `docs/grammar/beginner/fill-ask-jobs.md`: C1 only re-rendered the `#short-replies` block and confirmed its stamp. C3's edits remain (`#what-kind`, `#short-replies`, `#beginner-fix-it`).
+- `docs/meta/unassigned-reserved.md`: generated; C2 and C3 write it again.
+- `docs/backlog/agent-decisions.tsv`: line `rulings-predication-questions-1`; C3 appends item 9's, and item 7's if it is allowed.
 
 ## Facts
 
@@ -90,6 +95,14 @@ None yet: no file has been edited.
 - Item 15: `yol bar zalazun vezuvel.` → accept, `y-command | b-something | z-Alazun | v-sleep`. The item is Fix it 1 of `fill-ask-jobs.md#beginner-fix-it` (line 468), not of `questions.md#beginner-fix-it` as the story's Done item names it: `questions.md`'s Fix it 1 is `yol zazozon vumewel dogobal. yael.`
 - Item 16: the summary of `reading.bareQuestion` reads `yol. / yom. with no body: Huh? / Hm?`.
 
+**Phase 1, what C1 found:**
+
+- An `allowed` row with the id `reserved.identityPlural` becomes a construction family no trace emits, and `lint ageben` fails it (*used nowhere*, no drill). So a reserved spelling that turns `allowed` loses its row, and its witnesses and cite go on the row that reads it, as `grammar-tables.md#changing` allows.
+- `<!-- lint: error -->` is only for a Fix it prompt, so a prose sentence that teaches a rejection names no rejected spelling.
+- The realizer dropped the collective `-x` on a relation word; `relationWord` (`src/realize/details-likeness.ts`) now writes it, and the `collectives.md` example round-trips. Still open, for `docs/backlog/follow-ups.md` at the close: `zagayulx gorelx bluvayal.` (a predicate `gorelx`, no list) realizes as `gorel` (`trip: different slot:newMember`, path `claim.predicate.0.details.0.values.plural`); no page example uses it.
+- `engine-diff --diff` after C1: 62 differences, every one `added` (the new witness and example sentences); none changed.
+- A changed row needs `grammar-rows --render --write`, `unassigned-rows --write`, `page-readers --write`, then `grammar-rows --confirm` for each section `--render` names.
+
 **Other facts:**
 
 - The deleted rulings idea is `git show 4a88e3b3c^:docs/backlog/ideas/grammar-tables/grammar-tables-predication-questions-rulings.md`.
@@ -98,10 +111,13 @@ None yet: no file has been edited.
 
 ## Decisions settled
 
-None yet. Open at preflight, none of them the user's:
+- **Item 1, `gorelx` is `allowed`** (review later, medium; ledger line `rulings-predication-questions-1`): the collective `-x` on `/ɡ/` applied to IDENTITY, taught at `collectives.md#adjectives-g`.
+- **Item 3, the page sentence** (autonomous, *Writing*): `predication.md#identity` says to keep the `bl-` on the second label, and both rows cite it.
+- **Item 4, the home** (autonomous, *Pages and tools in line*): `clause.md#extra-nouns`, the section that teaches a hosted `bl-` word after any host.
 
-1. **Item 1, `gorelx`: `allowed` or `closed`.** Review later (*Meanings*: a reading for an open spelling). Leaning `allowed`: the collective `-x` on `/ɡ/` and IDENTITY are both taught, and the two together read as *the group, as one unit, is the same as the label*.
-2. **Item 7, a join `-r` in the answer: rejected or allowed.** Review later if allowed (*New learning*); autonomous if rejected (rule 1 as written). Settled in C3, from what a join `-r` means outside a question.
-3. **Item 9, a blank after a known word: allowed.** Review later (rule 1's intuitive branch, as the epic expects), with its ledger line.
-4. **Decision 8, which blanks a one-noun citation can fill.** Autonomous (*Following the grammar*): the user's decision says *any blank whose role it can fill*; C3 states the test for that from what a noun's letters are.
-5. **Item 13, the witness.** Autonomous: the engine already keeps a reply inside its quote, so C3 picks the witness that shows it.
+Still open, none of them the user's:
+
+1. **Item 7, a join `-r` in the answer: rejected or allowed.** Review later if allowed (*New learning*); autonomous if rejected (rule 1 as written). Settled in C3, from what a join `-r` means outside a question.
+2. **Item 9, a blank after a known word: allowed.** Review later (rule 1's intuitive branch, as the epic expects), with its ledger line.
+3. **Decision 8, which blanks a one-noun citation can fill.** Autonomous (*Following the grammar*): C3 states the test from what a noun's letters are.
+4. **Item 13, the witness.** Autonomous: the engine already keeps a reply inside its quote, so C3 picks the witness that shows it.
