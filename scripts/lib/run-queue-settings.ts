@@ -6,6 +6,7 @@
 import { z } from "zod";
 
 import type { Backlog } from "./backlog.ts";
+import { TRANSPORTS, type Transport } from "./full-runs-line.ts";
 import { STOP_WHENS } from "./runner-api.ts";
 import { DEFAULT_CEILING_HEADROOM, DEFAULT_CEILING_MAX, DEFAULT_CHECKER, DEFAULT_OWNER, validCeiling, type AgentSetting, type OwnerSetting } from "./run-queue-state.ts";
 
@@ -32,12 +33,9 @@ export function logStamp(at = new Date()): string {
 export { STOP_WHENS };
 export type StopWhen = (typeof STOP_WHENS)[number];
 
-/**
- * The values of the run key `transport`, how the runner starts its agents: `process`, each as a `claude -p` process of
- * its own; `session`, each as a subagent of a driver session, through a launch request (`launch-requests.ts`).
- */
-export const TRANSPORTS = ["process", "session"] as const;
-export type Transport = (typeof TRANSPORTS)[number];
+/** The values of the run key `transport`, how the runner starts its agents (`TRANSPORTS` of full-runs-line.ts). */
+export { TRANSPORTS };
+export type { Transport };
 /** The transport with no `transport` set: `process`, so the runner works unattended with no driver session open. */
 export const DEFAULT_TRANSPORT: Transport = "process";
 

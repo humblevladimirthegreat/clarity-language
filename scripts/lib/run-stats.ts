@@ -5,7 +5,7 @@
 // `sessionBuilds`: a session's cost there may
 // hold conversation that is not the build, so they are in no other figure, dollars per point least of all.
 import { calculatedPoints } from "./calculated-points.ts";
-import { lineRole, lineStory, lineTransport, phaseLabel, type RunLine } from "./full-runs-line.ts";
+import { lineRole, lineStory, lineTransport, phaseLabel, TRANSPORTS, type RunLine, type Transport } from "./full-runs-line.ts";
 import { windowPoints, type Reading } from "./usage-window-deltas.ts";
 
 /** What `selectLines` keeps. Dates are ISO strings; a bare `YYYY-MM-DD` `until` takes in the whole day. */
@@ -92,11 +92,8 @@ export function ownerFigures(phaseLines: RunLine[]): RunStats["owners"] {
   return owners;
 }
 
-/** The launch transports `transportFigures` always shows, in its order. */
-export const TRANSPORTS = ["process", "session"] as const;
-
 /**
- * Per launch transport (`lineTransport`: a line with no `transport` is a `process` one), the phase lines with a
+ * Per launch transport (`TRANSPORTS`, in its order; `lineTransport`: a line with no `transport` is a `process` one), the phase lines with a
  * `cost_usd`: their phases, dollars, dollars per phase and handoff fixes, and per phase owner model the same
  * (`ownerFigures`). Both transports are always present, so a report with no `session` line says so.
  */
@@ -209,7 +206,7 @@ export type RunStats = {
    * Per launch transport (`process`, or `session` for an agent launched by a driver session), phase lines with dollars:
    * their phases, dollars, dollars per phase and handoff fixes, and per phase owner model as `owners` counts them.
    */
-  transports: Record<(typeof TRANSPORTS)[number], OwnerFigure & { owners: Record<string, OwnerFigure> }>;
+  transports: Record<Transport, OwnerFigure & { owners: Record<string, OwnerFigure> }>;
   /** Old runs: per conductor model, phase lines with `units_planned` and dollars: their dollars over their planned units. */
   perPlannedUnit: Record<string, { phases: number; units: number; dollars: number; perUnit: number | null }>;
   /** Old runs: per unit model, the units of `units` records that a worker ran and that are priced: their dollars, spread and continuations. */
