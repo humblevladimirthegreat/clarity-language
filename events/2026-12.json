@@ -44498,5 +44498,538 @@
       "id": "rulings-comparatives-relations",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-16T17:41:42.166Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T17:41:42.160Z",
+      "id": "rulings-stand-ins",
+      "kind": "taken-up"
+    },
+    "seq": 2520,
+    "subject": {
+      "id": "rulings-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T17:41:43.840Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-stand-ins",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 2521,
+    "subject": {
+      "id": "rulings-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T17:41:43.870Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-stand-ins",
+      "kind": "run-started"
+    },
+    "seq": 2522,
+    "subject": {
+      "id": "rulings-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T17:55:29.417Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-stand-ins",
+      "kind": "phase-started"
+    },
+    "seq": 2523,
+    "subject": {
+      "id": "rulings-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T17:55:31.086Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "1",
+        "units": 0,
+        "usd": 6.86
+      },
+      "id": "rulings-stand-ins",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 21
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 21
+        },
+        "model": "fable",
+        "step": "phase 1",
+        "usd": 6.86
+      }
+    },
+    "seq": 2524,
+    "subject": {
+      "id": "rulings-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T17:55:31.130Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-16T17:55:31.093Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(b). A learner who knows `no-subject.md` writes *if it rains* and *if it is opened* this way unprompted, the engine already reads it as that page says, and no page gives a cost for it; (a) takes the passive out of every dependent to catch one slip, and (c) keeps most of the gain of (a) but still rejects *wishes it to be opened*.",
+            "text": "**A dependent clause with no `/z/` outside the told-to instruction.** Item 10 and the Definition of Done reject it everywhere but after `dorl` / `durl` in the outer `/d/` with one plain `/b/`. The repro confirms the parser accepts it, but the form is not only a slip: it is how the tree says *if it rains* (`thohem blarl verulal`), *only if it can be opened* (`thebem blarl dwor vohexal`, four action descriptions of the wizard fixtures) and *needs no one's support* (`say-people-places.md`), the reading `no-subject.md` teaches for any sentence. About 28 engine sentences and one page example use it.\n   - (a) Reject it as the Definition of Done says. A dependent then always names its `/z/`; a passive or weather dependent needs a doer written in, the wizard's action descriptions change what they say (*only if someone can open it*), and the fixtures, the ratchet lines and the page example are rewritten.\n   - (b) Rule 1's intuitive branch: the form stays, read as `no-subject.md` reads it (nothing said about who acts), and only the told-to shape reads the one told. `stand-in-vowels.md#stand-in` and `dependents.md#dependent-clauses` say so, with *write the name again* kept as advice for *wants to walk*; the rows gain the accept witnesses, the first and third `pending` entries of `stand-in-vowels.ts` go, and the Definition of Done's rejection for item 10 is dropped.\n   - (c) Reject it only after `dorl` / `durl` outside the told-to shape (`zazozon valom dorl vehohel.`), where an instruction names neither a doer nor a person told, and keep it after `darl`, `derl` and a hinge.\n\n   **Class:** blocking, Scope.\n   **Recommendation (medium):** (b). A learner who knows `no-subject.md` writes *if it rains* and *if it is opened* this way unprompted, the engine already reads it as that page says, and no page gives a cost for it; (a) takes the passive out of every dependent to catch one slip, and (c) keeps most of the gain of (a) but still rejects *wishes it to be opened*."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "rulings-stand-ins",
+        "kind": "story"
+      }
+    },
+    "seq": 2525,
+    "subject": {
+      "id": "rulings-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T18:37:43.037Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-16T18:37:42.985Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "rulings-stand-ins",
+        "kind": "story"
+      },
+      "text": "(b). A learner who knows `no-subject.md` writes *if it rains* and *if it is opened* this way unprompted, the engine already reads it as that page says, and no page gives a cost for it; (a) takes the passive out of every dependent to catch one slip, and (c) keeps most of the gain of (a) but still rejects *wishes it to be opened*."
+    },
+    "seq": 2526,
+    "subject": {
+      "id": "rulings-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T18:37:49.974Z",
+    "by": "user",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-16T18:37:49.963Z",
+      "reloaded": false,
+      "resumed": true,
+      "runCeiling": 41,
+      "standings": {
+        "grammar-exceptions-audit": "open"
+      },
+      "stopAt": null
+    },
+    "seq": 2527,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T18:37:54.683Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-stand-ins",
+      "kind": "park-cleared"
+    },
+    "seq": 2528,
+    "subject": {
+      "id": "rulings-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T18:37:56.020Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "haltOnPark": false
+      },
+      "kind": "settings-set"
+    },
+    "seq": 2529,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T18:37:56.233Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-stand-ins",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 21
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 21
+        },
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 2530,
+    "subject": {
+      "id": "rulings-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T18:54:42.903Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-stand-ins",
+      "kind": "phase-started"
+    },
+    "seq": 2531,
+    "subject": {
+      "id": "rulings-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T18:55:00.606Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "1",
+        "units": 0,
+        "usd": 8.16
+      },
+      "finished": "1",
+      "id": "rulings-stand-ins",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 22
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 21
+        },
+        "model": "fable",
+        "step": "phase 1",
+        "usd": 8.16
+      }
+    },
+    "seq": 2532,
+    "subject": {
+      "id": "rulings-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T19:08:27.650Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-stand-ins",
+      "kind": "phase-started"
+    },
+    "seq": 2533,
+    "subject": {
+      "id": "rulings-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T19:08:42.224Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "2",
+        "units": 0,
+        "usd": 6.6
+      },
+      "finished": "2",
+      "id": "rulings-stand-ins",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 22
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 22
+        },
+        "model": "fable",
+        "step": "phase 2",
+        "usd": 6.6
+      }
+    },
+    "seq": 2534,
+    "subject": {
+      "id": "rulings-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T19:24:30.206Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-stand-ins",
+      "kind": "phase-started"
+    },
+    "seq": 2535,
+    "subject": {
+      "id": "rulings-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T19:24:31.827Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "3",
+        "units": 0,
+        "usd": 7.81
+      },
+      "finished": "3",
+      "id": "rulings-stand-ins",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 23
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 22
+        },
+        "model": "fable",
+        "step": "phase 3",
+        "usd": 7.81
+      }
+    },
+    "seq": 2536,
+    "subject": {
+      "id": "rulings-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T19:24:31.938Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-stand-ins",
+      "kind": "finishing"
+    },
+    "seq": 2537,
+    "subject": {
+      "id": "rulings-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T19:24:31.968Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T19:24:31.960Z",
+      "id": "rulings-stand-ins",
+      "kind": "step-begun",
+      "main": "4d9373fb5ce38f33a45170f3a3801c69f3b3c575",
+      "step": "retro",
+      "tip": "592bcfad46b591de5f72c16fd7f98aeca0ce6690"
+    },
+    "seq": 2538,
+    "subject": {
+      "id": "rulings-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T19:29:47.394Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-stand-ins",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 23
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 23
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 2.02
+      }
+    },
+    "seq": 2539,
+    "subject": {
+      "id": "rulings-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T19:29:47.416Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T19:29:47.409Z",
+      "id": "rulings-stand-ins",
+      "kind": "step-begun",
+      "main": "4d9373fb5ce38f33a45170f3a3801c69f3b3c575",
+      "step": "optimize",
+      "tip": "92269adf39ecb2aa45342922c8a68d4c846a925f"
+    },
+    "seq": 2540,
+    "subject": {
+      "id": "rulings-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T19:32:15.829Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-stand-ins",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 23
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 23
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 2541,
+    "subject": {
+      "id": "rulings-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T19:32:15.851Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T19:32:15.846Z",
+      "id": "rulings-stand-ins",
+      "kind": "step-begun",
+      "main": "4d9373fb5ce38f33a45170f3a3801c69f3b3c575",
+      "step": "rebase",
+      "tip": "c118ea88ba606a186f7cc499c06c79c4dfc0499e"
+    },
+    "seq": 2542,
+    "subject": {
+      "id": "rulings-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T19:32:15.925Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T19:32:15.919Z",
+      "id": "rulings-stand-ins",
+      "kind": "step-begun",
+      "main": "4d9373fb5ce38f33a45170f3a3801c69f3b3c575",
+      "step": "merge",
+      "tip": "dbb33082260f72d34b8e9002b6cbc6c59a24259f"
+    },
+    "seq": 2543,
+    "subject": {
+      "id": "rulings-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T19:32:16.099Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T19:32:16.091Z",
+      "id": "rulings-stand-ins",
+      "kind": "step-begun",
+      "main": "f88ab88492302fad796f909961dc4b57c516d429",
+      "step": "fold",
+      "tip": "dbb33082260f72d34b8e9002b6cbc6c59a24259f"
+    },
+    "seq": 2544,
+    "subject": {
+      "id": "rulings-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T19:32:16.492Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T19:32:16.487Z",
+      "id": "rulings-stand-ins",
+      "kind": "step-begun",
+      "main": "f88ab88492302fad796f909961dc4b57c516d429",
+      "step": "cleanup",
+      "tip": "dbb33082260f72d34b8e9002b6cbc6c59a24259f"
+    },
+    "seq": 2545,
+    "subject": {
+      "id": "rulings-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T19:32:16.826Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-stand-ins",
+      "kind": "done"
+    },
+    "seq": 2546,
+    "subject": {
+      "id": "rulings-stand-ins",
+      "kind": "story"
+    }
   }
 ]
