@@ -204,7 +204,7 @@ row shortReplyNoSentence | predicate | closed | rejects shortReplyNoSentence
   predicate: enforceVerbless (kept as code)
   decision: D-81
   advice: Give it the sentence it answers, a verb, or a subject + predicate.
-  also cites: fill-ask-jobs.md#short-replies, sentence-linkers.md#past-a-period, word-reach.md#past-the-period, dependents.md#dependent-clauses
+  also cites: fill-ask-jobs.md#short-replies, sentence-linkers.md#past-a-period, word-reach.md#past-the-period, dependents.md#dependent-clauses, predication.md#identity
   accept: yel zahelan vowurol. har.
   reject: hanurul.
 row reserved.loneBNoun | predicate | open | rejects shortReplyNoSentence

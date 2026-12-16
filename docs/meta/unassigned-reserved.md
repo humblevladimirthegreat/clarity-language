@@ -375,8 +375,6 @@ Source: [predication.md](/predication)
 <!-- generated:unassigned-rows predication -->
 - **closed ([D-33](design-decisions.md)):** Say the state in its own sentence (`zalazun gadamul. zalazur vudurul.`), with `herom blarl`, or with the adjective as a verb under `thewom`. Spellings: `zalazun vudurul gadamul.`, `zodozel vudurul gadamul.`, `zalazun vudurul or gadamul.`; parser: `predicateAfterVerb`. Row `predicateAfterVerb`.
 - **closed ([D-33](design-decisions.md)):** Write `gorel` (or `gorem` for basically the same). No spelling: the rule rejects a shape. Row `reserved.identityEnding`.
-- **open:** No guessable reading (*the same as a group*?). On a joined subject plain `gorel` already compares the members. No spelling: the rule rejects a shape. Row `reserved.identityPlural`.
-- **open:** The label is a hosted `/b/`; a `/z/` or `/d/` there is a new participant. Put the second label on `bl-` (`zalazun gorel blazozon.`). Spellings: `zalazun gorel zazozon.`, `zalazun gorel dazozon.`; parser: `joinlessRun`, `shortReplyNoSentence`. Row `reserved.identityLabelLetter`.
 <!-- /generated -->
 
 ## Closed-root endings
@@ -527,7 +525,7 @@ Source: [clause.md](/clause)
 <!-- generated:unassigned-rows fill-ask -->
 - **closed ([D-79](design-decisions.md)):** A blank answer keeps its blank's letter. Spellings: `yel bar zahelan vowurol. zazozon.`, `yel war guzemel zazozon. hanurul.`, `yel war guzemel zazozon. hal.`; parser: `replyLetterMismatch`. Row `replyLetterMismatch`.
 - **closed ([D-80](design-decisions.md)):** The host is written after it (`wal guzemel.`). Spellings: `welazem.`, `yel zazozon vowurol. welazem.`, `yel zazozon guzemel gelazem vowurol. wal.`; parser: `wReplyHostless`. Row `wReplyHostless`.
-- **closed ([D-81](design-decisions.md)):** Give it the sentence it answers, a verb, or a subject + predicate. Spellings: `hanurul.`, `zevelal thohem blerulal.`, `wal guzemel.`, `zazozon vowurol. azozon. azozon. hanurul.`, `zazozon balazun darl vezuyol zagayul veruvol.`; parser: `shortReplyNoSentence`. Row `shortReplyNoSentence`.
+- **closed ([D-81](design-decisions.md)):** Give it the sentence it answers, a verb, or a subject + predicate. Spellings: `hanurul.`, `zevelal thohem blerulal.`, `wal guzemel.`, `zazozon vowurol. azozon. azozon. hanurul.`, `zazozon balazun darl vezuyol zagayul veruvol.`, `zalazun gorel dazozon.`; parser: `shortReplyNoSentence`. Row `shortReplyNoSentence`.
 - **open:** A lone `/b/` noun with nothing before it (as on a gift tag: *For Azozon.*) has no reading of its own yet: it is rejected as a short reply with no sentence. Spellings: `bazozon.`; parser: `shortReplyNoSentence`. Row `reserved.loneBNoun`.
 <!-- /generated -->
 

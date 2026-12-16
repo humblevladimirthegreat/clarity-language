@@ -224,7 +224,7 @@ With a name (`-n`) or a resumed noun (`-r`), the listener already knows the thin
 <!-- Agent summary: two labels for one individual = first label + `gorel` (IDENTITY, root `ore`) + the other label on `bl-` right after `gorel`: `zalazun gorel blazozon.` = Alazun is Azozon. The `bl-` label may be a name, a common noun or a pronoun (`zagayul gorel bluwen.` = the guard is me). A kind word on `/ɡ/` is kind / role instead: `zazozon gebayol.` = Azozon is a police officer; `zazozon gorel blebayol.` = Azozon is the police officer. No `bl-` word → `gorel` after a noun = the same one already mentioned (`danal gorel` = the same book). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #identity | rows 8b11129c43b5 | prose dc4ac0441283 | first stamp by agent 2026-12-12
-rows: 5 (src/grammar/predication/core.ts)
+rows: 3 (src/grammar/predication/core.ts)
 form gorel = IDENTITY | set overlay.identity
 row sentence.unit.predicate | placement | allowed
   template: [clause] subject:z predicate:g
@@ -242,15 +242,6 @@ row reserved.identityEnding | word | closed
   decision: D-33
   advice: Write `gorel` (or `gorem` for basically the same).
   no spelling: the rule rejects a shape, so the row has no witness
-row reserved.identityPlural | word | open
-  note: No guessable reading (*the same as a group*?).
-  advice: On a joined subject plain `gorel` already compares the members.
-  no spelling: the rule rejects a shape, so the row has no witness
-row reserved.identityLabelLetter | word | open
-  note: The label is a hosted `/b/`; a `/z/` or `/d/` there is a new participant.
-  advice: Put the second label on `bl-` (`zalazun gorel blazozon.`).
-  accept: zalazun gorel blazozon.
-  reject: zalazun gorel zazozon. (joinlessRun)
 -->
 
 When two names pick out the same person or thing (*Alazun is Azozon*), you aren't putting Alazun in a kind: you're saying the two labels match, and they are one individual. This is called **identity**.
