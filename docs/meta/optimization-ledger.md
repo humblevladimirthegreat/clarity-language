@@ -163,6 +163,15 @@ Notified is none until the first notice.
 - **Notified:** none
 - **Status:** open
 
+### design-decision-row-order
+
+- **Cause:** no tool adds a D-row to `design-decisions.md`, so an owner that settles a rejection writes its own insert; in `rulings-numbers-special-values` the P1 owner's scratch insert put a new row out of numeric order twice, and each time it wrote another script to move it, at 157k–171k of context (low confidence that it recurs at this size)
+- **Estimate:** about 60k weighted tokens per run that settles two or more rejections, 1 retro, about 60k weighted tokens in total
+- **Fix size:** small, a flag on an existing script that writes a D-row at its numeric place given its id and cells, or a sentence in `conducting.md#settling-a-decision` on where a D-row goes
+- **Source:** `tips-from_rulings-numbers-special-values.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
