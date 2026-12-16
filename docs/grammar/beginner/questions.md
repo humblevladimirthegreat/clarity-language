@@ -362,7 +362,7 @@ If only one role is unknown, put join `-r` only there. Write the known thing as 
 >
 > "Azozon."
 
-A blank can also stay where its word sits in a statement, after a known word: `yel zazozon dar vayebel.` asks *What does Azozon see?*, as `yel dar zazozon vayebel.` does.
+A blank can also stay where its word sits in a statement, after a known word: `yel zazozon dar vayebel.` asks *What does Azozon see?*, as `yel dar zazozon vayebel.` does. The two orders ask the same question, so keep the statement order whenever it comes to you more easily.
 
 ### Polar particle (*yes* / *no* / *sure*) {#polar-particle}
 <a id="answers"></a>
