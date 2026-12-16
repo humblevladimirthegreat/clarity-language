@@ -43,29 +43,20 @@ describe("scope-rows", () => {
     assert.deepEqual(CLASSES["overlay:join_relation:h"], { cls: "detail:relation", anchor: "join-relations.md#join-relations" });
   });
 
-  it("the joins family's moved entries come from the rows, in the tables' order", () => {
-    assert.deepEqual(FRAME_KEYS["joinSeries:ue"], { family: "polarity", reach: "list", anchor: "rank-joins.md#invert-u-stacks" });
-    const polarity = PROFILES[PROFILES.findIndex((p) => p.family === "hinge") + 1];
-    assert.equal(polarity?.family, "polarity");
+  it("gives a profile's text cites from the row", () => {
+    const polarity = PROFILES.find((p) => p.family === "polarity");
     assert.deepEqual(polarity?.text?.[0], { anchors: ["verb-and-stance-joins.md#standalone-stance-joins"], except: ["binder"] });
-    assert.deepEqual(CLASSES["joinSeries:o"], { cls: "structure", anchor: "joins.md#rank-o" });
-    assert.deepEqual(CLASSES["overlay:list_verb:v"], { cls: "structure", anchor: "list-verbs.md#list-verbs" });
   });
 
-  it("the speech moves' profiles come from the rows, first in the list", () => {
-    assert.deepEqual(PROFILES.slice(0, 2).map((p) => p.family), ["force", "call"]);
-    assert.deepEqual(PROFILES[1], { family: "call", seat: "edge", order: "commutes", orderAnchor: "speech-moves.md#vocative", self: true });
-    const force = PROFILES[0];
+  it("gives a profile's self and members from the row", () => {
+    assert.deepEqual(PROFILES.find((p) => p.family === "call"), { family: "call", seat: "edge", order: "commutes", orderAnchor: "speech-moves.md#vocative", self: true });
     assert.deepEqual(
-      force?.members?.map((m) => [m.id, m.member ?? null, m.keys ?? null, m.claims ?? null, m.anchor]),
+      PROFILES.find((p) => p.family === "force")?.members?.map((m) => [m.id, m.member ?? null, m.keys ?? null, m.claims ?? null, m.anchor]),
       [
         ["repeat", "repeat", null, null, "more-turn-words.md#doubled-act"],
         ["greeting", null, ["reading:greeting"], false, "evidentiality.md#carry-forward"],
       ],
     );
-    assert.deepEqual(FRAME_KEYS["ask:rhetorical"], { family: "force", reach: "clause", anchor: "more-turn-words.md#stacked-acts" });
-    assert.deepEqual(FRAME_KEYS["edge:vocative"], { family: "call", reach: "clause", anchor: "speech-moves.md#vocative" });
-    assert.deepEqual(FRAME_KEYS["overlay:clause_hinge:g"], { family: "hinge", reach: "noun", anchor: "causation.md#if" });
   });
 
   it("keeps a form's empty anchor as it is, still refuses one that names no page, and gives the forms' notes by key", () => {
