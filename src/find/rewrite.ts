@@ -342,6 +342,31 @@ export type ExampleRewrite = {
   reviews: { raw: string; message: string }[];
 };
 
+/**
+ * Patch planned word replacements into a span from its end, so earlier positions stay put. A change the span text
+ * does not hold becomes a review. `patch` defaults to `replacePositionCore`; the replacements come back in position order.
+ */
+export function patchWordsFromEnd(
+  source: string,
+  planned: WordReplacement[],
+  reviews: ExampleRewrite["reviews"],
+  patch: (text: string, change: WordReplacement) => string | null = (text, change) =>
+    replacePositionCore(text, change.position, change.from, change.to),
+): { nextSource: string; replacements: WordReplacement[] } {
+  let nextSource = source;
+  const replacements: WordReplacement[] = [];
+  for (const change of [...planned].sort((a, b) => b.position - a.position)) {
+    const patched = patch(nextSource, change);
+    if (patched === null) {
+      reviews.push({ raw: change.from, message: "span text does not hold the parsed word" });
+      continue;
+    }
+    nextSource = patched;
+    replacements.push(change);
+  }
+  return { nextSource, replacements: replacements.sort((a, b) => a.position - b.position) };
+}
+
 /** Apply maps to highlighted words in one example. Patches `source` (the stored span). */
 export function rewriteExample(example: Example, hitIndexes: number[], maps: FieldMaps): ExampleRewrite {
   const reviews: { raw: string; message: string }[] = [];
@@ -362,18 +387,7 @@ export function rewriteExample(example: Example, hitIndexes: number[], maps: Fie
     if (outcome.kind === "same") continue;
     planned.push({ from: raw, to: outcome.raw, position: item.position });
   }
-  let nextSource = example.source;
-  const replacements: WordReplacement[] = [];
-  for (const change of [...planned].sort((a, b) => b.position - a.position)) {
-    const patched = replacePositionCore(nextSource, change.position, change.from, change.to);
-    if (patched === null) {
-      reviews.push({ raw: change.from, message: "span text does not hold the parsed word" });
-      continue;
-    }
-    nextSource = patched;
-    replacements.push(change);
-  }
-  replacements.sort((a, b) => a.position - b.position);
+  const { nextSource, replacements } = patchWordsFromEnd(example.source, planned, reviews);
   if (example.fixed) return refuseFixed(example, [...replacements.map((r) => r.from), ...reviews.map((r) => r.raw)]);
   return { nextSource, replacements, reviews };
 }
@@ -394,6 +408,32 @@ export type FileRewrite = {
   rejectedGloss: { ageben: string; line: number }[];
 };
 
+type SpanPatch = { example: Example; nextSource: string };
+
+/**
+ * The patches to write: each one that changes its span and whose new text still parses. A deliberately wrong
+ * example (`fixed`) is never written, whatever edit planned it; a patch that no longer parses goes to `parseErrors`.
+ */
+function parsingPatches(
+  patches: SpanPatch[],
+  tables: ClassifyTables,
+  checkAmbiguity: boolean,
+  parseErrors: FileRewrite["parseErrors"],
+  lineOf: (index: number) => number,
+): SpanPatch[] {
+  const applied: SpanPatch[] = [];
+  for (const patch of patches) {
+    if (patch.example.fixed || patch.nextSource === patch.example.source) continue;
+    const reason = reparseSpan(patch.nextSource, patch.example.cls, tables, checkAmbiguity);
+    if (reason) {
+      parseErrors.push({ span: patch.nextSource, line: lineOf(patch.example.index), reason });
+      continue;
+    }
+    applied.push(patch);
+  }
+  return applied;
+}
+
 /**
  * Patch spans (from the end of the file), reparse, then regenerate morph lines
  * whose Ageben is one of the new span texts. A span that does not reparse is
@@ -408,17 +448,7 @@ export function rewriteMarkdownSpans(
 ): FileRewrite {
   const parseErrors: FileRewrite["parseErrors"] = [];
   const lineOf = (index: number) => markdown.slice(0, index).split("\n").length;
-  const applied: { example: Example; nextSource: string }[] = [];
-  for (const patch of patches) {
-    // A deliberately wrong example (`fixed`) is never written, whatever edit planned it.
-    if (patch.example.fixed || patch.nextSource === patch.example.source) continue;
-    const reason = reparseSpan(patch.nextSource, patch.example.cls, tables, checkAmbiguity);
-    if (reason) {
-      parseErrors.push({ span: patch.nextSource, line: lineOf(patch.example.index), reason });
-      continue;
-    }
-    applied.push(patch);
-  }
+  const applied = parsingPatches(patches, tables, checkAmbiguity, parseErrors, lineOf);
   const nextTexts = new Set(applied.map((p) => p.nextSource.trim()));
   const text = applySpanPatches(
     markdown,
@@ -446,17 +476,7 @@ export function rewritePlainSpans(
 ): FileRewrite {
   const parseErrors: FileRewrite["parseErrors"] = [];
   const lineOf = (index: number) => source.slice(0, index).split("\n").length;
-  const applied: { example: Example; nextSource: string }[] = [];
-  for (const patch of patches) {
-    // A deliberately wrong example (`fixed`) is never written, whatever edit planned it.
-    if (patch.example.fixed || patch.nextSource === patch.example.source) continue;
-    const reason = reparseSpan(patch.nextSource, patch.example.cls, tables, checkAmbiguity);
-    if (reason) {
-      parseErrors.push({ span: patch.nextSource, line: lineOf(patch.example.index), reason });
-      continue;
-    }
-    applied.push(patch);
-  }
+  const applied = parsingPatches(patches, tables, checkAmbiguity, parseErrors, lineOf);
   const text = applySpanPatches(
     source,
     applied.map((p) => ({ index: p.example.index, length: p.example.source.length, next: p.nextSource })),

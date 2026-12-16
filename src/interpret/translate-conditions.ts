@@ -2,7 +2,7 @@
 import { throughAntecedent, type ListTerm } from "./steps.js";
 import type { Claim, Frame, Reading, Term } from "./types.js";
 import { wrapText, type Conditional, type Ctx, type Frames, type Literal, type MayOver, type Why } from "./translate-types.js";
-import { CONDITIONAL, becauseDenied, claimTerms, denied, held, hingeDenied, isOrList, name, orRow, plainView, str, termFrames, type NounHinge } from "./translate-helpers.js";
+import { CONDITIONAL, accountReading, becauseDenied, claimTerms, denied, held, hingeDenied, isOrList, name, orRow, plainView, str, termFrames, type NounHinge } from "./translate-helpers.js";
 import { pooled } from "./translate-links.js";
 import { thingKind } from "./translate-numeric.js";
 import { conditionRule } from "./translate-pairs.js";
@@ -401,9 +401,7 @@ export function nounHinge(tr: Translator, reading: Reading, g: NounHinge): void 
   }
   tr.use(g.frame, g.detail, g.stack?.frame, g.stack?.detail, ...reading.frames);
   const parts = readingParts(reading);
-  const unused = parts.filter((p) => !tr.used.has(p.of));
-  if (unused.length) return tr.leave(reading, { construction: unused[0]!.key, key: unused[0]!.key, reason: "unused", unused: unused.map((p) => p.text) });
-  tr.accounting.set(reading.id, { parts, used: tr.used });
+  if (!accountReading(tr, reading, parts)) return;
   tr.readings.push(reading.id);
   tr.lines.push(`% ${reading.id}`, `on(${id}).`, ...out);
 }

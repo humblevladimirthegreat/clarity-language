@@ -4,7 +4,7 @@ import { isZoneHope } from "../parse/classify.js";
 import { throughAntecedent } from "./steps.js";
 import type { Frame, Reading } from "./types.js";
 import { wrapText, type Ctx, type Frames, type SayWrap, type Why, type Wrap } from "./translate-types.js";
-import { CONDITIONAL, ZONE_INTENTIONS, holderId, isNotionalHolder, notionalHolder, claimTerms, isEmptyClaim, isOrList, name, over, str, termFrames } from "./translate-helpers.js";
+import { CONDITIONAL, ZONE_INTENTIONS, accountReading, holderId, isNotionalHolder, notionalHolder, claimTerms, isEmptyClaim, isOrList, name, over, str, termFrames } from "./translate-helpers.js";
 import { condition, nounCondition } from "./translate-conditions.js";
 import { thingKind } from "./translate-numeric.js";
 import { pairException, pairFrame } from "./translate-pairs.js";
@@ -51,9 +51,7 @@ export function sayData(tr: Translator, reading: Reading, frames: Frames, inner:
   tr.rule(ctx, wrapText(say, d), []);
   for (const v of tr.visited) tr.use(...v.frames.filter((f) => f.key === "slot:newMember"));
   const parts = tr.visited.flatMap((v) => readingParts(v, v === reading));
-  const unused = parts.filter((p) => !tr.used.has(p.of));
-  if (unused.length) return tr.leave(reading, { construction: unused[0]!.key, key: unused[0]!.key, reason: "unused", unused: unused.map((p) => p.text) });
-  tr.accounting.set(reading.id, { parts, used: tr.used });
+  if (!accountReading(tr, reading, parts)) return;
   tr.wraps.set(reading.id, say);
   if (inner === frames.may) tr.notes.push({ reading: reading.id, frame: inner });
   tr.readings.push(reading.id);
@@ -88,9 +86,7 @@ export function sayNoLonger(tr: Translator, reading: Reading, phase: Frame): voi
   tr.use(phase);
   for (const v of tr.visited) tr.use(...v.frames.filter((f) => f.key === "slot:newMember"));
   const parts = tr.visited.flatMap((v) => readingParts(v, v === reading));
-  const unused = parts.filter((p) => !tr.used.has(p.of));
-  if (unused.length) return tr.leave(reading, { construction: unused[0]!.key, key: unused[0]!.key, reason: "unused", unused: unused.map((p) => p.text) });
-  tr.accounting.set(reading.id, { parts, used: tr.used });
+  if (!accountReading(tr, reading, parts)) return;
   tr.readings.push(reading.id);
   tr.lines.push(`% ${reading.id}`, `on(${ctx.id}).`, ...out);
 }
