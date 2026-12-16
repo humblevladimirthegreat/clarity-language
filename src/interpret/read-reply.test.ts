@@ -253,7 +253,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     // takes nothing from the sentence before the quote.
     const inside = readParse(parse("zazozon vowurol. zalazun d[hal.] varuyol.", tables));
     const quote = inside[1]!.claim.roles.d;
-    assert.deepEqual([quote?.kind, quote?.kind === "quote" && quote.content, inside[1]!.unread.map((u) => u.reason)], ["quote", undefined, ["quoteParse"]]);
+    assert.deepEqual([quote?.kind, quote?.kind === "quote" && quote.readings, inside[1]!.unread.map((u) => u.reason)], ["quote", [], ["quoteParse"]]);
     // After a sentence that holds a quote, a reply adds to that sentence, not to the quoted words.
     assert.equal(shape(last("zalazun d[zazozon vozuyel] varuyol. hal.")), "[hal] [d[zazozon vozuyel]] v:varuyol z:zalazun d:d[zazozon vozuyel]");
   });
