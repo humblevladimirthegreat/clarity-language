@@ -7,6 +7,7 @@ import { logStamp } from "./run-queue-args.ts";
 import { realNpmCi } from "./node-modules-sync.ts";
 import { capture, makeWorktree, npmRun, pause, readCosts, readUsage, runAgent, runLogged, runPhase, subagentSpans, tick, worktreePath } from "./run-queue-procs.ts";
 import { git, gitRaw } from "./git-run.ts";
+import { driverQuiet, launchesDir } from "./launch-requests.ts";
 import { runnerCode } from "./run-queue-reload.ts";
 import type { RunStep } from "./story-stage.ts";
 import type { RunnerSettings } from "./run-queue-settings.ts";
@@ -69,5 +70,6 @@ export function queueDeps(root: MainCheckout, opts: QueueDepsOptions): Deps {
     staleCode: opts.staleCode,
     stopAfter: opts.stopAfter,
     runnerCode: () => runnerCode(root),
+    driver: () => driverQuiet(launchesDir(root), Date.now()),
   };
 }

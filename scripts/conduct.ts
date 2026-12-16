@@ -51,7 +51,7 @@ import { DEFAULT_OWNER, EFFORTS, reportOutcome } from "./lib/run-queue-state.js"
 import { mainCheckoutRoot } from "./lib/token-report-story.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { checkoutAt } from "./lib/checkouts.ts";
-import { launchesDir, launchNote, requestId, requestLaunch, type LaunchRequest } from "./lib/launch-requests.ts";
+import { DRIVER_EXIT, launchesDir, launchNote, requestId, requestLaunch, type LaunchRequest } from "./lib/launch-requests.ts";
 import { TRANSPORTS, type Transport } from "./lib/run-queue-settings.ts";
 
 /** The oldest `claude` whose Agent tool takes `effort` in a `-p` process (2.1.285 does not), so subagents run at the effort asked. */
@@ -170,6 +170,7 @@ export const cli = defineCli({
       `the claude on PATH is older than ${MIN_CLAUDE} or could not run`,
       "the process exited 2",
     ],
+    [DRIVER_EXIT]: "under --transport session, the launch was given up on the driver session's side: none there, its heartbeat gone quiet, or the request not taken (queues.md#the-driver-session)",
     127: "claude could not start",
     128: "the process was ended by a signal",
   },
@@ -604,14 +605,15 @@ async function launchProcess(args: LaunchArgs, session: string, start: Date, uni
 
 /**
  * Writes the owner's launch request into the main checkout and waits for the driver's answer (`requestLaunch`). The
- * log gets one line: the agent the driver ran, or why the launch failed, which stderr gets too. A failed launch exits 1.
+ * log gets one line: the agent the driver ran, or why the launch failed, which stderr gets too. A launch the driver's
+ * side gave up exits `DRIVER_EXIT`, and an agent that ended in an error 1.
  */
 async function launchInSession(request: LaunchRequest, log: string): Promise<Launched> {
   const outcome = await requestLaunch(launchesDir(mainCheckoutRoot(REPO_ROOT)), request);
   if (!outcome.ok) {
     writeFileSync(log, `conduct: ${outcome.reason}\n`);
     console.error(`conduct: ${outcome.reason}`);
-    return { exit: 1, session: request.id, ended: false, output: {} };
+    return { exit: DRIVER_EXIT, session: request.id, ended: false, output: {} };
   }
   const { agent, error, driverSession } = outcome.response;
   writeFileSync(log, `conduct: launch ${request.id} ran as agent ${agent} of driver session ${driverSession ?? "(not found)"}${error ? `, ending in an error: ${error}` : ""}\n`);

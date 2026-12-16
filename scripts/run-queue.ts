@@ -118,6 +118,7 @@ import { runReloadCommand } from "./lib/reload-command.ts";
 import { runnerLine, runnerStatus } from "./lib/runner-status.ts";
 import { plan, startRun } from "./lib/run-queue-planning.ts";
 import { countMerge, type PhaseLaunch, runPhases } from "./lib/run-queue-phases.ts";
+import { awaitDriver, DRIVER_FIX, DRIVER_WAIT_MS, launchesDir } from "./lib/launch-requests.ts";
 import { type QueueArgs, QUEUE_SPEC, queueArgs, logStamp } from "./lib/run-queue-args.ts";
 import { CliRefusal, defineCli } from "../src/define-cli.mjs";
 import { carryDecision, clearParkedStops, openPark, parkLine, moveRunState } from "./lib/run-queue-park.ts";
@@ -177,6 +178,11 @@ export type Deps = {
   subagents(cwd: string, session: string, since: Date): SubagentSpan[];
   /** The runner's own code, as paths relative to `root` (`runnerCode` of run-queue-reload.ts), read once at launch. */
   runnerCode(): string[];
+  /**
+   * Why no driver session is there now to take a launch request in `root` (`driverQuiet`), null while one is: read
+   * under the session transport before each phase (queues.md#the-driver-session).
+   */
+  driver(): string | null;
 };
 
 /** `n` stories, as the merged count of a log line: `1 story`, `2 stories`. */
@@ -348,7 +354,8 @@ export class QueueRun {
   /**
    * `base` with every agent and npm run announced when it starts and when it ends, with its log path and elapsed
    * time, so a long step shows what is running. Every checker, merger and retro launch, and the verify,
-   * pass through here. An agent that started subagents then has them listed.
+   * pass through here. An agent that started subagents then has them listed. An agent whose launch the driver
+   * session's side gave up (`AgentRun.driver`) stops the runner here, whatever step launched it.
    */
   logged(base: Deps): Deps {
     const elapsed = (since: Date) => duration(base.now().getTime() - since.getTime());
@@ -366,6 +373,8 @@ export class QueueRun {
         log(`run-queue: ${what} starts (${launch.model}, ${launch.effort}), log ${relative(base.root, agentLogPath(launch, base.root))}`);
         const run = await base.agent(launch);
         log(`run-queue: ${what} finished, exit ${run.exit}${run.result === null ? ", no result file" : ""}, ${elapsed(since)}`);
+        // A launch the driver session's side gave up is no fault of the story's: every launch after it would fail too.
+        if (run.driver !== undefined) return this.stop(launch.id, `the ${launch.role} was not launched: ${run.driver}; ${DRIVER_FIX}`, "runner");
         this.logSubagents(out, what, since, base.subagents(launch.cwd, run.session, since));
         return run;
       },
@@ -1327,6 +1336,16 @@ async function main(): Promise<void> {
   }
   console.log(`run-queue: settings: ${standingLine(sent.settings)}`);
   console.log(`run-queue: limits: ${limitsLine(sent.settings, runCeiling)}`);
+  // Under the session transport every agent is the driver session's to start: the run waits for its heartbeat a while,
+  // then refuses, so no story is stopped for a driver that was never opened (queues.md#the-driver-session).
+  if (sent.settings.transport === "session") {
+    const quiet = await awaitDriver(launchesDir(REPO_ROOT), { onWait: (why) => console.log(`run-queue: transport session: ${why}; waiting up to ${DRIVER_WAIT_MS / 60_000} min for its heartbeat`) });
+    if (quiet !== null) {
+      console.error(`run-queue: transport session: ${quiet}; ${DRIVER_FIX}, then launch again`);
+      rmSync(lock, { force: true });
+      process.exit(2);
+    }
+  }
   let asked = false;
   // Set once the sampler starts, just before the run.
   let stopSampler = (): void => {};

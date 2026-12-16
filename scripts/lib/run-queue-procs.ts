@@ -14,7 +14,7 @@ import { z } from "zod";
 
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { finishOutput, recordEnd, recordStart, resultJsonPath, sessionCosts, sessionField } from "../conduct.ts";
-import { launchesDir, launchNote, requestId, requestLaunch, type LaunchRequest } from "./launch-requests.ts";
+import { DRIVER_EXIT, launchesDir, launchNote, requestId, requestLaunch, type LaunchRequest } from "./launch-requests.ts";
 import type { Transport } from "./run-queue-settings.ts";
 import type { UsageReading } from "./full-runs-line.ts";
 import { gitHead, sessionLineStats } from "./git-line-stats.ts";
@@ -58,7 +58,11 @@ export function childEnv(): NodeJS.ProcessEnv {
   return env;
 }
 
-export type AgentRun = { session: string; exit: number; result: unknown | null; log: string };
+/**
+ * How a queue agent's launch ended. `driver`, under the session transport only, is why the launch was given up on the
+ * driver session's side (`LaunchOutcome`): the runner stops itself on it, not the story.
+ */
+export type AgentRun = { session: string; exit: number; result: unknown | null; log: string; driver?: string };
 
 /**
  * What runAgent reaches outside the process: the spawn of `claude`, the clock its start and end are read from, and,
@@ -248,7 +252,8 @@ export function agentRequest(launch: AgentLaunch, o: { id: string; runs: string;
  * `runAgent` under the session transport: writes the launch's line (a resume keeps its first), then a launch request
  * (`agentRequest`), and waits for its response; the driver's `done` writes the line's end, cost and agent id
  * (scripts/launch-driver.ts). The log holds one line: the agent the driver ran, or why the launch failed. A launch that
- * fails (no driver, not taken, a driver gone) exits 1 with no result, its line ended as a dead `-p` launch's is.
+ * fails (no driver, not taken, a driver gone) exits 1 with no result and its reason as `driver`, its line ended as a
+ * dead `-p` launch's is.
  */
 async function runAgentInSession(launch: AgentLaunch, run: GitRun | undefined, sys: Partial<AgentSys>): Promise<AgentRun> {
   const now = sys.now ?? (() => new Date());
@@ -268,7 +273,7 @@ async function runAgentInSession(launch: AgentLaunch, run: GitRun | undefined, s
     const lineStats = sessionLineStats(launch.cwd, headStart, run);
     const headEnd = typeof lineStats["head_end"] === "string" ? lineStats["head_end"] : null;
     recordEnd(runs, line, { end: end.toISOString(), exit: 1, ...lineStats, ...endFields({ cwd: launch.cwd, session: line, start, end, headStart, headEnd, mainRoot: mainCheckoutRoot(launch.cwd, run), ...(run ? { git: run } : {}) }) });
-    return { session: line, exit: 1, result: null, log };
+    return { session: line, exit: 1, result: null, log, driver: outcome.reason };
   }
   const { agent, error, driverSession } = outcome.response;
   writeFileSync(log, `run-queue: launch ${id} ran as agent ${agent} of driver session ${driverSession ?? "(not found)"}${error ? `, ending in an error: ${error}` : ""}\n`);
@@ -326,7 +331,11 @@ export function subagentSpans(cwd: string, session: string, since: Date): Subage
   return spans.sort((a, b) => a.start.getTime() - b.start.getTime());
 }
 
-export type PhaseRun = { ok: boolean; exit: number; session: string | null; report: string | null; line: string };
+/**
+ * How a phase's `conduct` ended: `line` its result line. `driver` is true when, under the session transport, its launch
+ * was given up on the driver session's side (`DRIVER_EXIT`), which stops the runner, not the story.
+ */
+export type PhaseRun = { ok: boolean; exit: number; session: string | null; report: string | null; line: string; driver?: boolean };
 
 /**
  * Runs `conduct` in the run worktree for story `id`'s phase `phase` and waits for it; `report` is the report's text
@@ -356,7 +365,7 @@ export async function runPhase(cwd: string, id: string, phase: string, launch: P
   const ok = !line.includes("FAIL") && exit === 0;
   const path = /^conduct: (?:FAIL report missing )?(\S+)/.exec(line)?.[1];
   const report = ok && path && existsSync(join(cwd, path)) ? readFileSync(join(cwd, path), "utf8") : null;
-  return { ok, exit, session, report, line };
+  return { ok, exit, session, report, line, ...(launch.transport === "session" && exit === DRIVER_EXIT ? { driver: true } : {}) };
 }
 
 /** The checkout `cwd`'s session records, one line per `claude -p` session its agents and phase owners ran. */

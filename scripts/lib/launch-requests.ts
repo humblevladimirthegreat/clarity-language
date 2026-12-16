@@ -19,6 +19,15 @@ export const TAKE_LIMIT_MS = 10 * 60_000;
 export const HEARTBEAT_STALE_MS = 10 * 60_000;
 /** How often the runner looks for a response, and the driver's wait for a request. */
 export const POLL_MS = 2_000;
+/**
+ * `conduct`'s exit when its launch request was given up on the driver session's side (`LaunchOutcome`): the runner
+ * stops itself on it, not the story.
+ */
+export const DRIVER_EXIT = 3;
+/** What a runner stop on a missing driver session asks of the user, before a resume. */
+export const DRIVER_FIX = "open the driver session and keep its `npm run launch-driver -- wait` running (queues.md#the-driver-session)";
+/** How long a runner's start or resume waits for a driver session's heartbeat before it refuses: 5 minutes. */
+export const DRIVER_WAIT_MS = 5 * 60_000;
 /** A request id: the story, the role, a phase or tag, and a random part; what file names and prompts carry. */
 export const REQUEST_ID = /^[a-z0-9][a-z0-9._-]*$/i;
 
@@ -83,6 +92,7 @@ const requestFile = (dir: string, id: string) => join(dir, `${id}.request.json`)
 const claimFile = (dir: string, id: string) => join(dir, `${id}.claim.json`);
 const responseFile = (dir: string, id: string) => join(dir, `${id}.response.json`);
 const heartbeatFile = (dir: string) => join(dir, "driver.json");
+const minutes = (ms: number): string => `${Math.round(ms / 60_000)} min`;
 
 /** Writes `value` as JSON to `file` whole: a reader never sees half of it. */
 function writeAtomic(file: string, value: unknown): void {
@@ -130,6 +140,17 @@ export function heartbeatAge(dir: string, now: number): number | null {
   const file = heartbeatFile(dir);
   if (!existsSync(file)) return null;
   return now - Date.parse(readJson(file, stampSchema).at);
+}
+
+/**
+ * Why no driver session is there to take a request in `dir` at `now`: none has ever beaten here, or its heartbeat is
+ * older than `staleMs`; null while one is there. The runner checks it at its start and before each phase, and
+ * `requestLaunch` before it writes a request and while one is claimed.
+ */
+export function driverQuiet(dir: string, now: number, staleMs = HEARTBEAT_STALE_MS): string | null {
+  const age = heartbeatAge(dir, now);
+  if (age === null) return "no driver session has run `npm run launch-driver -- wait` here";
+  return age > staleMs ? `the driver session's heartbeat is ${minutes(age)} old` : null;
 }
 
 /** The requests in `dir` that no driver has claimed and that have no response, oldest first. */
@@ -198,10 +219,15 @@ export function requestText(request: LaunchRequest): string {
 /** What the runner's wait reaches outside: the clock and a pause. */
 export type LaunchClock = { now: () => number; sleep: (ms: number) => Promise<void> };
 
-/** How a launch request ended: its response, or why the runner gave it up. */
-export type LaunchOutcome = { ok: true; response: LaunchResponse } | { ok: false; reason: string };
+/** The real clock and pause. */
+const realClock: LaunchClock = { now: () => Date.now(), sleep: (ms) => new Promise<void>((resolve) => setTimeout(resolve, ms)) };
 
-const minutes = (ms: number): string => `${Math.round(ms / 60_000)} min`;
+/**
+ * How a launch request ended: its response, or why the runner gave it up. Every way to give one up is the driver
+ * session's (none there, a request it never took, a heartbeat gone quiet), never the story's: the runner stops itself
+ * on one, not the story (queues.md#stops).
+ */
+export type LaunchOutcome = { ok: true; response: LaunchResponse } | { ok: false; reason: string };
 
 /** Takes request `id` back: its request and claim files go, so no driver starts it later. */
 function withdraw(dir: string, id: string): void {
@@ -219,14 +245,10 @@ export async function requestLaunch(
   request: LaunchRequest,
   o: { clock?: LaunchClock; takeMs?: number; staleMs?: number; pollMs?: number } = {},
 ): Promise<LaunchOutcome> {
-  const clock = o.clock ?? { now: () => Date.now(), sleep: (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)) };
+  const clock = o.clock ?? realClock;
   const takeMs = o.takeMs ?? TAKE_LIMIT_MS;
   const staleMs = o.staleMs ?? HEARTBEAT_STALE_MS;
-  const quiet = (): string | null => {
-    const age = heartbeatAge(dir, clock.now());
-    if (age === null) return "no driver session has run `npm run launch-driver -- wait` here";
-    return age > staleMs ? `the driver session's heartbeat is ${minutes(age)} old` : null;
-  };
+  const quiet = (): string | null => driverQuiet(dir, clock.now(), staleMs);
   const gone = quiet();
   if (gone !== null) return { ok: false, reason: `launch ${request.id} not written: ${gone} (queues.md#the-driver-session)` };
   mkdirSync(dir, { recursive: true });
@@ -253,4 +275,26 @@ export async function requestLaunch(
     }
     await clock.sleep(o.pollMs ?? POLL_MS);
   }
+}
+
+/**
+ * Waits for a driver session in `dir`, as a runner's start or resume under the session transport does: null as soon as
+ * one is there (`driverQuiet`), else, once `waitMs` has passed with none, why not. `onWait` is told the reason once,
+ * when the first look finds none.
+ */
+export async function awaitDriver(
+  dir: string,
+  o: { clock?: LaunchClock; waitMs?: number; staleMs?: number; pollMs?: number; onWait?: (reason: string) => void } = {},
+): Promise<string | null> {
+  const clock = o.clock ?? realClock;
+  const until = clock.now() + (o.waitMs ?? DRIVER_WAIT_MS);
+  let quiet = driverQuiet(dir, clock.now(), o.staleMs);
+  if (quiet === null) return null;
+  o.onWait?.(quiet);
+  while (clock.now() < until) {
+    await clock.sleep(o.pollMs ?? POLL_MS);
+    quiet = driverQuiet(dir, clock.now(), o.staleMs);
+    if (quiet === null) return null;
+  }
+  return quiet;
 }
