@@ -71,6 +71,12 @@ describe("compareRecordings", () => {
     assert.deepEqual(compareRecordings("demo", recorded, changed), ['demo, scene "read", call 1: git status --porcelain (in <root>): the files on disk before it differ']);
   });
 
+  it("names a scene file changed since its recording, though its scenes are equal", () => {
+    const changed = structuredClone(recorded);
+    changed.sceneHash = sceneHash("other scene text");
+    assert.deepEqual(compareRecordings("demo", recorded, changed), ["demo: its scene file changed since it was recorded"]);
+  });
+
   it("names a changed output with the call and both answers, and another git version with both", () => {
     const changed = structuredClone(recorded);
     changed.scenes["read"]!.calls[0]!.out = "?? other/";

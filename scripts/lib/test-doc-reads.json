@@ -464,7 +464,7 @@
     "tracked": true
   },
   "scripts/hooks/procedure-at-edit.test.ts": {
-    "hash": "ef68fd88df15",
+    "hash": "7f13f2835862",
     "reads": [
       ".claude/agents/auditor.md",
       ".claude/agents/checkpoint-writer.md",
@@ -1062,7 +1062,7 @@
     "tracked": true
   },
   "scripts/lib/git-record.test.ts": {
-    "hash": "c2ce687a28c2",
+    "hash": "3ec3f3f350c5",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -2506,7 +2506,7 @@
     "tracked": true
   },
   "scripts/lib/token-report-parse.test.ts": {
-    "hash": "816be0fc06a1",
+    "hash": "bba87e2af48d",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -2798,7 +2798,7 @@
     "tracked": true
   },
   "scripts/outline.test.ts": {
-    "hash": "8491aa9bdde5",
+    "hash": "bc81f2ce9020",
     "reads": [
       "docs/grammar/terminology.md",
       "package.json",
