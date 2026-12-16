@@ -46,3 +46,15 @@ Move six blocks of code repeated under `src/` into one function or table each, a
 - `npm run round-trip -- --check` passes.
 - `npm test` passes.
 - `npm run verify -- --changed` passes, run once, last.
+
+## Open decisions
+
+1. **The realizer's import of the parser's extra-noun table.** Item 6 has `src/realize/details.ts` import the extra-noun labels from `src/parse/morph-gloss-tables.ts`. The realizer's import allowlist (`REALIZE_IMPORTS` in `src/realize/meaning.test.ts`, `docs/meta/realizer.md#meaning-view`) does not name that file, and adding to an allowlist is the user's call.
+   - (a) Add `"src/parse/morph-gloss-tables.ts": { names: ["EXTRA_NOUN"] }` to `REALIZE_IMPORTS`, and say on `realizer.md` that the realizer reads the parser's hook labels.
+   - (b) Re-export `EXTRA_NOUN` from `src/parse/gloss-inverse.ts`, which the allowlist already lets the realizer import whole; no allowlist change.
+   - (c) Keep the realizer's own copy with a test that holds the two equal (the keep-a-copy rule of `realizer.md`), and leave this pair out of the hygiene item.
+
+   **Class:** blocking, Weaker checks.
+   **Recommendation (medium):** (a). One table of hook labels, and the entry names only that table, so the allowlist still keeps readings out; (b) widens nothing on paper but routes around the rule.
+
+   **User decision (2026-12-16):** (a). One table of hook labels, and the entry names only that table, so the allowlist still keeps readings out; (b) widens nothing on paper but routes around the rule.
