@@ -47,6 +47,9 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 - **closed ([D-91](design-decisions.md)):** For *1.5* write the decimal point, `g+1.5`; a thousands group has three digits (`g+5,860`). Spellings: `zogozelx g+1,5 vuzuvem.`, `zogozelx g-1,5 vuzuvem.`; parser: `thousandsGroup`. Row `number.reserved.shortGroup`.
 - **open:** Counting from the end flips which landmark the form points at, so no reading is guessable. Count from the end with digits (`g#-3e3`), or use the special value on `ra`, `ru` or `ro` (`growal`). Spellings: `zazozon gruowal vayebel.`, `zazozon gruowul vayebel.`, `zazozon g#-e vayebel.`, `zazozon g~#-e- vayebel.`, `yruowul.`, `vruomowal.`, `zazozon gruowamol vayebel.`, `zazozon g#-e3 vayebel.`, `zazozon gruobawal vayebel.`; parser: `specialValueMarker`. Row `number.reserved.fromEndSpecial`.
 - **open:** Counting from the end has no far landmark of its own: the two ends are `#e` and `#e-`. Mark the last or the starting point with `xrowal` or `xrowul`, or count from the end with digits (`xruobal`). Spellings: `xruowal zazozon vayebel.`, `x#-e zazozon vayebel.`; parser: `specialValueMarker`. Row `number.reserved.discourseFromEnd`.
+- **closed ([D-61](design-decisions.md)):** Write the label below zero with its digits alone (`g_-1`), or the special value on `ra`, `ru` or `ro` (`growal`). Spellings: `xruewal zazozon vayebel.`, `x_-e zazozon vayebel.`, `zazozon gruewal vayebel.`, `zazozon g_-e vayebel.`, `zazozon g_-e- vayebel.`, `zazozon g_-0e vayebel.`, `zazozon g_-1e vayebel.`, `y_-e.`; parser: `specialValueMarker`. Row `number.reserved.negativeLabelSpecial`.
+- **closed ([D-96](design-decisions.md)):** Mark a struck point with `xromowal`, or number the point (`xrobal`). Spellings: `xramowal zazozon vayebel.`, `xrumowal zazozon vayebel.`, `xramowul zazozon vayebel.`, `xrumowul zazozon vayebel.`, `xramowam zazozon vayebel.`, `x+0e zazozon vayebel.`; parser: `discourseZeroAmount`. Row `number.reserved.discourseZeroAmount`.
+- **closed ([D-97](design-decisions.md)):** Mark the last or the starting point with `xrowal` or `xrowul`, a step back with `xruwul`, or number the point (`xrobal`). Spellings: `xrawal zazozon vayebel.`, `x+e zazozon vayebel.`, `xruwal zazozon vayebel.`, `x-e zazozon vayebel.`, `xrawul zazozon vayebel.`, `xrawam zazozon vayebel.`, `xruwam zazozon vayebel.`, `xrawan zazozon vayebel.`; parser: `discourseAmountLandmark`. Row `number.reserved.discourseAmountLandmark`.
 - **closed ([D-92](design-decisions.md)):** The label below zero is written `_-` (`g_-1`). Spellings: `zazozon debebul g#_1 vozedal.`; parser: no word. Row `number.reserved.labelStackReversed`.
 - **closed ([D-60](design-decisions.md)):** Write the code without `x`; `x` after a code is plural `-x` or a numeric prefix. Spellings: `zazozon debebul g_1xzy vozedal.`; parser: no word. Row `number.reserved.codeX`.
 - **closed ([D-61](design-decisions.md)):** A code takes no exponent and no percent: write the amount with `+` (`g+5%`). Spellings: `zazozon debebul g_e- vozedal.`, `zazozon debebul g_5% vozedal.`, `zazozon debebul g_5%* vozedal.`; parser: no word. Row `number.reserved.codeExponent`.
@@ -59,25 +62,9 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 - **open:** `w#N` needs one name before the fence to rank within. Write a place on a scale with one name before `zol` or `zuol` (`zazozon zol wrodol gelazem.`). Spellings: `zazozon zalazun zol wrodol gelazem.`, `zazozon zalazun zol wrogel gelazem.`, `zol wrodol gelazem.`, `zazozon wrodol gelazem.`, `zazozon w#3 gelazem.`, `zazozon zalazun zol w#3 gelazem.`, `zazozon zalazun zal wrodol gelazem.`, `zazozon zoel wrodol gelazem.`; parser: `degreePlaceShape`, `tieDegree`. Row `reserved.degreePlaceShape`.
 <!-- /generated -->
 
-### Ordinal `#0e0`
-
-- Ordinal **`#0e0`** (and its overlays): a rank with mantissa **`0`** and named exp **`0`**. A free **`±0e0`** reads as any **`±0eK`** does, zero measured to the ones place ([zero × exponent](/special-values#zero-exponent)); a rank at zero with the ones place written out has no job yet.
-
 ### Overlay `/y/` — no-mantissa digitless exp
 
-- **open:** **`y-e`** (`yruwal`) and soft **`y~-e`**, a cheer at −∞ or at a huge deficit. Readers' guesses pull apart: *never!*, *rock bottom!*, *down forever!*
 - **open:** **`y_…`**. In a code `e` is a letter, not an exponent (D-61), so there is no special value to cheer with.
-- **open:** the rest beyond the defined table (the `-n` and `-r` endings on `/y/`, …). A named or resumed special value is a thing to point at, and a cheer points at nothing; no cheer has needed them.
-
-### Overlay `/y/` — zero-exp
-
-- Beyond the defined zero×exp table (**`y-0e-`**, …): no cheer job.
-
-### Overlay `/x/`
-
-- No-mantissa digitless-exp beyond start / last / *just before that*: **`x+e`**, **`x-e`**, … (**`x-e-`** *just before that:* is defined). No discourse job for an unbounded list item.
-- Zero×exp under `/x/` (**`x+0e`**, **`x±0e-1`**, …). No discourse job; discourse nesting uses [generation](/generations#generation-counting).
-- Ordinal zero×digitless under `/x/` (**`x#0e`**, *struck point*; its twins on other hosts are defined). No list has needed a struck item: a dropped point is `ur …`.
 
 ## Numbers — numeric prefixes {#numeric-prefixes}
 

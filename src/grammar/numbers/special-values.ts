@@ -21,7 +21,7 @@ export const grammar = {
         { anchor: "special-values.md#infinity-zero-and-hyperbole", quote: "A word has only one such group, and that group takes no percent closer." },
         { anchor: "special-values.md#the-umpteenth-place-toward-the-end-or-the-start", quote: "Digitless `e` / `e-` sits in its own group, and no `ye` / `yo` / `yu` is stacked in that group." },
       ],
-      accept: ["zogozelx grawal vuzuvem.", "zazozon growal vayebel."],
+      accept: ["zogozelx grawal vuzuvem.", "zazozon growal vayebel.", "yruwal.", "yruwam.", "yrawan.", "yrawal. yrawar."],
       reject: ["zazozon grawayol vayebel.", "zazozon grawayezal vayebel."],
     },
     {
@@ -31,8 +31,26 @@ export const grammar = {
       summary: "zero × exponent 0e / ±0eK",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "exp.zero" }],
       status: "allowed",
-      cite: { anchor: "special-values.md#zero-exponent", quote: "In Ageben you pair the **mantissa `0`** with an exponent: a digitless one, or an exponent with digits." },
-      accept: ["zogozelx gramowal vuzuvem.", "zogozelx grawubayamol vuzuvem.", "vramowal.", "zogozelx g+0e-2 vuzuvem."],
+      cite: [
+        { anchor: "special-values.md#zero-exponent", quote: "In Ageben you pair the **mantissa `0`** with an exponent: a digitless one, or an exponent with digits." },
+        { anchor: "special-values.md#zero-exponent", quote: "Whatever its role letter, such a word reads as the number zero reads there, with its place stated." },
+        { anchor: "special-values.md#zero-exponent", quote: "So `g#0e0` is the zeroth of the current generation, and `g#0e-1` the zeroth of the generation above." },
+      ],
+      accept: [
+        "zogozelx gramowal vuzuvem.",
+        "zogozelx grawubayamol vuzuvem.",
+        "vramowal.",
+        "zogozelx g+0e-2 vuzuvem.",
+        "zazozon g+0e0 vayebel.",
+        "zazozon v+0e0.",
+        "zazozon vayebel h+0e0.",
+        "y+0e0.",
+        "yrumowul.",
+        "xromowal zazozon vayebel.",
+        "xrawubayamol zazozon vayebel.",
+        "zazozon g#0e0 vayebel.",
+        "zazozon g#0e-1 vayebel.",
+      ],
       reject: [],
     },
     {
@@ -72,7 +90,7 @@ export const grammar = {
       status: "open",
       note: "Counting from the end flips which landmark the form points at, so no reading is guessable.",
       advice: "Count from the end with digits (`g#-3e3`), or use the special value on `ra`, `ru` or `ro` (`growal`).",
-      message: "a special value (no digits, then `wa` or `wu`) takes the marker `ra`, `ru` or `ro` (`grawal`, `gruwul`, `growal`); with `ruo` (`gruowal`, `g#-e`, `gruowamol`, `vruomowal`, `gruobawal`) it has no reading",
+      message: "a special value (no digits, then `wa` or `wu`) takes the marker `ra`, `ru` or `ro` (`grawal`, `gruwul`, `growal`); with `ruo` (`gruowal`, `g#-e`, `gruowamol`, `vruomowal`, `gruobawal`) or `rue` (`gruewal`, `g_-e`) it has no reading",
       cite: { anchor: "special-values.md#special-values", quote: "With nothing before the empty exponent, the number names a special value: plus or minus infinity, last place, the start place, or an amount a hair over or under." },
       accept: ["zazozon g#-3e3 vayebel.", "zazozon gruowamoyabal vayebel.", "zazozon gruol vayebel.", "zazozon gruor vayebel."],
       reject: [
@@ -88,8 +106,8 @@ export const grammar = {
       ],
     },
     {
-      // The `/x/` half of the hand entry on `#-` / `rue`; the `rue` half (`xruewal`, accepted as a negative label)
-      // stays by hand. The same code as the row above.
+      // The `/x/` half of the hand entry on `#-` / `rue`; the `rue` half (`xruewal`) is the row
+      // `number.reserved.negativeLabelSpecial` below. The same code as the row above.
       id: "number.reserved.discourseFromEnd",
       shape: "word",
       rejection: "specialValueMarker",
@@ -101,6 +119,57 @@ export const grammar = {
       cite: { anchor: "special-values.md#special-number-as-discourse", quote: "End-relative discourse points use `x#-N`" },
       accept: ["xrowal zazozon vayebel.", "xruobal zazozon vayebel."],
       reject: ["xruowal zazozon vayebel.", "x#-e zazozon vayebel."],
+    },
+    {
+      // D-61, widened to the label below zero: a digitless exponent on `_-` (`_-e`, `_-e-`, `_-0e`, `_-1e`, `_-e3`), on
+      // any role letter; a hyperbole with other digits (`_-3e`) keeps its digit group and still parses. `_-` takes no letters (D-62), so its `e` is no code character either.
+      id: "number.reserved.negativeLabelSpecial",
+      shape: "word",
+      rejection: "specialValueMarker",
+      slotsList: "rejected",
+      slots: [{ body: { markers: ["rue"], special: true } }],
+      status: "closed",
+      decision: "D-61",
+      advice: "Write the label below zero with its digits alone (`g_-1`), or the special value on `ra`, `ru` or `ro` (`growal`).",
+      cite: { anchor: "special-values.md#special-values", quote: "The label below zero, `rue`, takes neither an exponent nor a letter, so `gruewal` is not a word." },
+      accept: ["zazozon debebul g_-1 vozedal.", "zazozon debebul g_e vozedal."],
+      reject: ["xruewal zazozon vayebel.", "x_-e zazozon vayebel.", "zazozon gruewal vayebel.", "zazozon g_-e vayebel.", "zazozon g_-e- vayebel.", "zazozon g_-0e vayebel.", "zazozon g_-1e vayebel.", "y_-e."],
+    },
+    // ---- `/x/` amounts that number no point (the free-number site, enforce-word.ts) ----
+    {
+      // D-96: a wiped amount under `/x/` (`x+0e`, `x-0e`, `x+0e-`, `x-0e-`), on any ending. The rank annihilated
+      // (`xromowal`) and a zero with exponent digits (`x+0e-1`) are witnesses of `number.exp.zero`.
+      id: "number.reserved.discourseZeroAmount",
+      shape: "word",
+      rejection: "discourseZeroAmount",
+      slotsList: "rejected",
+      slots: [{ letters: ["x"], body: { markers: ["ra", "ru"], tails: ["mowa", "mowu"] } }],
+      status: "closed",
+      decision: "D-96",
+      advice: "Mark a struck point with `xromowal`, or number the point (`xrobal`).",
+      message: "under /x/ a zero with a digitless exponent is the struck point (xromowal); a wiped amount (xramowal, xrumowul) numbers no point",
+      cite: { anchor: "special-values.md#ordinal-rank-annihilated-0e", quote: "Under `/x/`, the struck point is the one zero with a digitless exponent: the amount forms `xramowal` and `xrumowul` are not words there, because a wiped amount numbers no item." },
+      accept: ["xromowal zazozon vayebel.", "xrawubayamol zazozon vayebel.", "xramol zazozon vayebel."],
+      reject: ["xramowal zazozon vayebel.", "xrumowal zazozon vayebel.", "xramowul zazozon vayebel.", "xrumowul zazozon vayebel.", "xramowam zazozon vayebel.", "x+0e zazozon vayebel."],
+    },
+    {
+      // D-97: an amount landmark under `/x/` (`x+e`, `x-e`, `x+e-`), on any ending; `x-e-` (`xruwul`, *just before
+      // that:*) is the one that stays, and a band (`x+e3`) or a hyperbole (`x+1e`) has another tail.
+      id: "number.reserved.discourseAmountLandmark",
+      shape: "word",
+      rejection: "discourseAmountLandmark",
+      slotsList: "rejected",
+      slots: [
+        { letters: ["x"], body: { markers: ["ra"], digits: { min: 0, max: 0 }, tails: ["wa", "wu"] } },
+        { letters: ["x"], body: { markers: ["ru"], digits: { min: 0, max: 0 }, tails: ["wa"] } },
+      ],
+      status: "closed",
+      decision: "D-97",
+      advice: "Mark the last or the starting point with `xrowal` or `xrowul`, a step back with `xruwul`, or number the point (`xrobal`).",
+      message: "under /x/ a special value marks the last point (xrowal), the starting point (xrowul) or a step back (xruwul); an unbounded or hair-over amount (xrawal, xruwal, xrawul) places no point",
+      cite: { anchor: "special-values.md#special-number-as-discourse", quote: "It is the one amount landmark with a discourse form: `xrawal`, `xruwal` and `xrawul` are not words, because a list label places one point, and an unbounded or hair-over amount places no point." },
+      accept: ["xruwul zodozel vowurol.", "xrowal zazozon vayebel.", "xrabawal zazozon vayebel."],
+      reject: ["xrawal zazozon vayebel.", "x+e zazozon vayebel.", "xruwal zazozon vayebel.", "x-e zazozon vayebel.", "xrawul zazozon vayebel.", "xrawam zazozon vayebel.", "xruwam zazozon vayebel.", "xrawan zazozon vayebel."],
     },
   ],
   prose: {

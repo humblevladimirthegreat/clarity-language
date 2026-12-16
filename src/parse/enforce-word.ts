@@ -345,6 +345,12 @@ export function enforceWord(word: LexWord, tables: ClassifyTables, afterHook = f
   // A special value comes from `ra`, `ru` or `ro`, never `ruo` (special-values.md#special-values). The row names no
   // letter, so it also covers the `/x/` words of `number.reserved.discourseFromEnd`, with the same rejection.
   if (word.family.kind === "number") enforceWordRow("number.reserved.fromEndSpecial", word, tables);
+  // Nor from `rue`, the label below zero: a label has no magnitude (D-61, special-values.md#special-values).
+  if (word.family.kind === "number") enforceWordRow("number.reserved.negativeLabelSpecial", word, tables);
+  // Under `/x/` a wiped amount numbers no point (D-96, special-values.md#ordinal-rank-annihilated-0e); the struck point is `xromowal`.
+  if (word.family.kind === "number") enforceWordRow("number.reserved.discourseZeroAmount", word, tables);
+  // Nor does an unbounded or hair-over amount (D-97, special-values.md#special-number-as-discourse); `xruwul` stays.
+  if (word.family.kind === "number") enforceWordRow("number.reserved.discourseAmountLandmark", word, tables);
   // The generic pronoun (`zeyen`) takes no -x, as a noun or a holder's right root (pronouns.md#generic-pronoun).
   enforceWordRow("genericPlural", word, tables);
   // Only a digit-string label with digits takes -x on a number: `z_90x` *the ’90s* (digit-strings.md#plural-labels).

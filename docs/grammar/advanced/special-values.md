@@ -22,12 +22,13 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #infinity-zero-and-hyperbole: 4 grammar row cites (src/grammar/)
-- #special-values: 1 construction home, 1 rejection, 2 grammar row cites (src/grammar/)
+- #special-values: 1 construction home, 1 rejection, 3 grammar row cites (src/grammar/)
 - #special-referential: 1 construction home, 3 grammar row cites (src/grammar/)
 - #special-number-as-verb-and-adverb: 2 grammar row cites (src/grammar/)
-- #special-number-as-discourse: 2 grammar row cites (src/grammar/)
-- #zero-exponent: 1 construction home, 1 grammar row cite (src/grammar/)
+- #special-number-as-discourse: 1 rejection, 3 grammar row cites (src/grammar/)
+- #zero-exponent: 1 construction home, 3 grammar row cites (src/grammar/)
 - #zero-exponent-number-as-verb-and-adverb: 1 grammar row cite (src/grammar/)
+- #ordinal-rank-annihilated-0e: 1 rejection, 1 grammar row cite (src/grammar/)
 - #hyperbole: 1 construction home, 2 grammar row cites (src/grammar/)
 - #the-umpteenth-place-toward-the-end-or-the-start: 2 grammar row cites (src/grammar/)
 - #special-number-as-stance: 2 grammar row cites (src/grammar/)
@@ -53,10 +54,10 @@ In writing, `e` stands for spoken `wa`, and `e-` for spoken `wu`. Digitless mean
 <a id="extremum-digitless"></a>
 <a id="infinity"></a>
 <a id="special-numeric-values"></a>
-<!-- Agent summary: No mantissa + digitless `wa`/`wu` = special value; marker × exponent gives six: `grawal` +∞, `gruwal` −∞, `growal` last place, `grawul` arbitrarily small but finite (a hair over zero), `gruwul` just short (a hair under; *almost* against a target), `growul` start place (onset first; numbered 1st = `grobal`). `wa` far / `wu` near, stated once here for all three classes: landmark far / near end, zero × exponent total / seed scale, hyperbole huge / tiny or late / early. Same on `/z/` `/d/` `/b/`. Endings: `-l` exact (default); `-m` on `wa` → arbitrarily large but finite / near last place; `-m` on `wu` → soft small / *nearly* / near first place; unsure whether you mean the extreme itself → `-m` (knowing.md#when-unsure); `-n` named; `-r` resume (same marker + exponent polarity). Time offset after a channel word: `blruwul` *just*, `blrawul` *about to*, `blrawum` *soon*, `blruwum` *recently*. `/v/` `/h/`: `vrawal` / `vruwal` increase / decrease without bound, `vrawul` / `vruwul` nudge up / down; `hrawal` unboundedly many times; `hrawul` *barely* vs `hruwul` *almost* (margin by a hair), `hrawum` / `hruwum` = felt effort; `vrowal` come in last, `hrowal` for the last time, `hrowul` for the first time (onset; counted first = `hrobal`). `/w/` before adjective / adverb: `wrawul` *barely*, `wruwul` *almost*. `/th/`: `thruwul` *virtually* (claim a hair short of exact; `hruwul` = event fell short), `thruwum` *more or less*. `/y/` cheers: `yrawal`, `yrowal` *Finally!*, `yrowul` onset, `yruwul` *So close!*, `yrawul` *Just made it!*, each with a soft `-m` form. `/x/`: `xrowal` *Finally:*, `xrowul` *Starting with:*, `xruwul` *just before that:*; numbered *firstly* = `xrobal`; marker with no number: `xral` = a corroborating point (backs up an earlier one), `xrul` = an independent point (a new line of support) (`xral zazozon veruvol.` = Corroborating: Azozon runs.); extra items → hook `al`; digitful exponent on `#` under `/x/` counts outline levels (`x#3e2`; taught on the later generations page, named in words, no link). Pretend *as if* is not these: mood `eyu`. -->
+<!-- Agent summary: No mantissa + digitless `wa`/`wu` = special value; marker × exponent gives six: `grawal` +∞, `gruwal` −∞, `growal` last place, `grawul` arbitrarily small but finite (a hair over zero), `gruwul` just short (a hair under; *almost* against a target), `growul` start place (onset first; numbered 1st = `grobal`). `wa` far / `wu` near, stated once here for all three classes: landmark far / near end, zero × exponent total / seed scale, hyperbole huge / tiny or late / early. Same on `/z/` `/d/` `/b/`. Endings: `-l` exact (default); `-m` on `wa` → arbitrarily large but finite / near last place; `-m` on `wu` → soft small / *nearly* / near first place; unsure whether you mean the extreme itself → `-m` (knowing.md#when-unsure); `-n` named; `-r` resume (same marker + exponent polarity). Time offset after a channel word: `blruwul` *just*, `blrawul` *about to*, `blrawum` *soon*, `blruwum` *recently*. `/v/` `/h/`: `vrawal` / `vruwal` increase / decrease without bound, `vrawul` / `vruwul` nudge up / down; `hrawal` unboundedly many times; `hrawul` *barely* vs `hruwul` *almost* (margin by a hair), `hrawum` / `hruwum` = felt effort; `vrowal` come in last, `hrowal` for the last time, `hrowul` for the first time (onset; counted first = `hrobal`). `/w/` before adjective / adverb: `wrawul` *barely*, `wruwul` *almost*. `/th/`: `thruwul` *virtually* (claim a hair short of exact; `hruwul` = event fell short), `thruwum` *more or less*. `/y/` cheers: `yrawal`, `yruwal` *Down without end!* (a drop with no floor), `yrowal` *Finally!*, `yrowul` onset, `yruwul` *So close!*, `yrawul` *Just made it!*, each with a soft `-m` form; `-n` = a call to the one named by the value (`yrawan`), `-r` = an earlier cheer's value again (`yrawar`, after a number to resume). `/x/`: `xrowal` *Finally:*, `xrowul` *Starting with:*, `xruwul` *just before that:* (the one amount landmark under `/x/`: `xrawal`, `xruwal`, `xrawul` are not words, an unbounded or hair-over amount places no point); numbered *firstly* = `xrobal`; marker with no number: `xral` = a corroborating point (backs up an earlier one), `xrul` = an independent point (a new line of support) (`xral zazozon veruvol.` = Corroborating: Azozon runs.); extra items → hook `al`; digitful exponent on `#` under `/x/` counts outline levels (`x#3e2`; taught on the later generations page, named in words, no link). Pretend *as if* is not these: mood `eyu`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #special-values | rows 0ed3b9c55979 | prose 83fe1dd6ca59 | first stamp by agent 2026-12-12
-rows: 2 (src/grammar/numbers/special-values.ts)
+stamp: #special-values | rows 4a24f78bff38 | prose bb2cd298b0b3 | confirmed by agent 2026-12-16, prose changed
+rows: 3 (src/grammar/numbers/special-values.ts)
 form exp.landmark | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.landmark | word | allowed
   slot: root exp.landmark {parser.NUMBER_FEATURE_CONSTRUCTIONS}
@@ -69,6 +70,12 @@ row number.reserved.fromEndSpecial | word | open | rejects specialValueMarker
   advice: Count from the end with digits (`g#-3e3`), or use the special value on `ra`, `ru` or `ro` (`growal`).
   accept: zazozon g#-3e3 vayebel.
   reject: zazozon gruowal vayebel.
+row number.reserved.negativeLabelSpecial | word | closed | rejects specialValueMarker
+  slot: body(markers rue, special)
+  decision: D-61
+  advice: Write the label below zero with its digits alone (`g_-1`), or the special value on `ra`, `ru` or `ro` (`growal`).
+  accept: zazozon debebul g_-1 vozedal.
+  reject: xruewal zazozon vayebel.
 -->
 
 With nothing before the empty exponent, the number names a special value: plus or minus infinity, last place, the start place, or an amount a hair over or under. One number word then says *infinitely many* or *last place*.
@@ -78,7 +85,7 @@ With nothing before the empty exponent, the number names a special value: plus o
 >
 > "There are infinitely many cats."
 
-Three markers and two exponent marks give six special values. With `wa`, `ra` is plus infinity, `ru` is minus infinity, and `ro` is last place. With `wu`, `ra` is a hair over zero, `ru` is a hair short, and `ro` is the start place.
+Three markers and two exponent marks give six special values. With `wa`, `ra` is plus infinity, `ru` is minus infinity, and `ro` is last place. With `wu`, `ra` is a hair over zero, `ru` is a hair short, and `ro` is the start place. The label below zero, `rue`, takes neither an exponent nor a letter, so `gruewal` is not a word.
 
 Across this page, `wa` means toward the far end and `wu` toward the near end. On these special values, that is the far or near end of what the marker measures. On zero × exponent, it is a total wipe or a wipe at the scale of the seed. On hyperbole, it is a comically huge or tiny amount, or a comically late or early place on a rank.
 
@@ -94,7 +101,7 @@ The table spells the landmarks as you say them. Zero × exponent and hyperbole a
 |-------|-------|-------|-------|-------|-------|--------|
 | Landmark with `wa` | `grawal` +∞ | `vrawal` *increase without bound* | `hrowal` *for the last time* | `yrowal` *Finally!* | `xrowal` *Finally:* | `thrawal` *certain* |
 | Landmark with `wu` | `growul` the start place | `vrawul` *nudge up* | `hrawul` *barely* | `yrawul` *Just made it!* | `xrowul` *Starting with:* | *virtually* |
-| Zero × digitless exponent | absolute zero | *annihilate* | *zero times, totally* | *Annihilate!* | not covered | *no chance at all* |
+| Zero × digitless exponent | absolute zero | *annihilate* | *zero times, totally* | *Annihilate!* | *Struck:* (the rank) | *no chance at all* |
 | Hyperbole | *one gazillion* | *add a gazillion* | *a gazillion times* | *a gazillion more!* | *umpteenth point:* | *a gazillion percent sure* |
 
 A few cells mean more than the value and the role together predict, such as `hrawul`, which is measured against one full time. The section for each one says how, and a table just before the practice lists them together.
@@ -335,12 +342,13 @@ On `/y/`, the special values are cheers:
 In shorthand, the cheers are these:
 
 - `y+e` *To infinity!*, with soft `y~+e` *To a huge (but finite) amount!*
+- `y-e` *Down without end!*, the cry at a bottomless drop, with soft `y~-e` *Down a huge (but finite) way!*
 - `y#e` *Finally!*, the cheer at the end, and soft `y~#e` *Almost finally!* In discourse, `x#e` is *Finally:*
 - `y#e-` *(finally, we're) starting!*, the onset cheer, and its soft form `y~#e-`. In discourse, `x#e-` is *Starting with:*
 - `y-e-` *So close!* or *Almost!*, the near-miss cheer, with soft `y~-e-` *nearly!*
 - `y+e-` *Just made it!*, for a target cleared by a hair: the matching word to `y-e-` on the other side of zero. Soft `y~+e-` is *just about made it!*
 
-The cheers fall into three groups: infinity, the two ends of a series, and the two sides of a target. `yrawal` cheers toward infinity. `yrowal` is the cheer when the end comes, and `yrowul` the cheer when something starts. `yruwul` and `yrawul` are for a target missed by a hair and a target cleared by a hair. Each of the five has a soft form on `-m`.
+The cheers fall into three groups: the two infinities, the two ends of a series, and the two sides of a target. `yrawal` cheers toward infinity, and `yruwal` is the cry at a bottomless drop, the cheer that matches `vruwal`, *decrease without bound*. `yrowal` is the cheer when the end comes, and `yrowul` the cheer when something starts. `yruwul` and `yrawul` are for a target missed by a hair and a target cleared by a hair. Each of the six has a soft form on `-m`. The other two endings work as on any other `/y/` number: named `yrawan` is a call to the one who goes by that value's name, and resume `yrawar` says an earlier cheer's value again, as in `yrawal. yrawar.`
 
 The marker vowel tells the last two apart, `ru` when you fall short and `ra` when you clear it:
 
@@ -358,14 +366,20 @@ The marker vowel tells the last two apart, `ru` when you fall short and `ra` whe
 
 #### Number as discourse {#special-number-as-discourse}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #special-number-as-discourse | rows 9cba84746964 | prose 34cd1328840a | first stamp by agent 2026-12-12
-rows: 1 (src/grammar/numbers/special-values.ts)
+stamp: #special-number-as-discourse | rows d934747d3e7f | prose 18cfdec5ccde | confirmed by agent 2026-12-16, prose changed
+rows: 2 (src/grammar/numbers/special-values.ts)
 row number.reserved.discourseFromEnd | word | open | rejects specialValueMarker
   slot: x body(markers ruo, digits 0, special)
   note: Counting from the end has no far landmark of its own: the two ends are `#e` and `#e-`.
   advice: Mark the last or the starting point with `xrowal` or `xrowul`, or count from the end with digits (`xruobal`).
   accept: xrowal zazozon vayebel.
   reject: xruowal zazozon vayebel.
+row number.reserved.discourseAmountLandmark | word | closed | rejects discourseAmountLandmark
+  slot: x body(markers ra, digits 0, tails wa|wu) ; x body(markers ru, digits 0, tails wa)
+  decision: D-97
+  advice: Mark the last or the starting point with `xrowal` or `xrowul`, a step back with `xruwul`, or number the point (`xrobal`).
+  accept: xruwul zodozel vowurol.
+  reject: xrawal zazozon vayebel.
 -->
 
 As discourse, last place and the start place mark the last point and the starting point of what you are telling:
@@ -398,16 +412,19 @@ A point can also carry its marker with no number. `xral` opens a point that back
 
 The shortfall has a discourse form too. **`xruwul`** is *just before that:*, a step back by a moment in the telling, so `xruwul zodozel vowurol.` is *Just before that: the dog walks.* Its soft form is `xruwum`, its named form `xruwun`, and its resume form `xruwur`.
 
+It is the one amount landmark with a discourse form: `xrawal`, `xruwal` and `xrawul` are not words, because a list label places one point, and an unbounded or hair-over amount places no point.
+
 ### Zero × exponent {#zero-exponent}
 <a id="zero-exponential"></a>
 <a id="annihilate"></a>
-<!-- Agent summary: Mantissa `0` + digitless exponent = stressed zero, stronger than plain `gramol`. Marker: `ra` wipe, `ru` residue that will not wipe. Exponent: digitless `wa` total, digitless `wu` at seed / grain scale. `gramowal` absolute zero, `gramowul` sterile, `grumowal` absolute residue, `grumowul` micro-residue; same on `/z/` `/d/` `/b/`. Mantissa `0` + exponent with digits (`g+0eK`, `g-0eK`) = an ordinary number: `+0eK` zero measured to the 10ᴷ place (`g+0e-1` zero to the tenths), `-0eK` residue at that precision, not zero but too small for that place to show (`g-0e-1`); on any role letter it reads as zero reads there, with its place stated. `/v/`: `vramowal` annihilate, `vrumowal` leave irreducible residue. `/h/`: `hramowal` zero times, totally; applicability *never* = restrictor `hal`. `/y/`: `yramowal` *Annihilate!*, `yrumowal` *Residue stands!*. Rank: `gromowal` rank annihilated / disqualified, unplaceable (not `gromol` numbered zeroth, `#e-` origin landmark, `#e0` current generation, `+0e` scalar absolute zero); `v#0e` disqualify, `h#0e` for a struck turn, `y#0e` *Disqualified!*. Near miss: `grawamol` (`mo` after `wa`) = ones decade band, ordinary bare OoM. Soft `-m` hedges; `-n` / `-r` as on special values. -->
+<!-- Agent summary: Mantissa `0` + digitless exponent = stressed zero, stronger than plain `gramol`. Marker: `ra` wipe, `ru` residue that will not wipe. Exponent: digitless `wa` total, digitless `wu` at seed / grain scale. `gramowal` absolute zero, `gramowul` sterile, `grumowal` absolute residue, `grumowul` micro-residue; same on `/z/` `/d/` `/b/`. Mantissa `0` + exponent with digits (`g+0eK`, `g-0eK`) = an ordinary number: `+0eK` zero measured to the 10ᴷ place (`g+0e-1` zero to the tenths, `g+0e0` zero to the ones), `-0eK` residue at that precision, not zero but too small for that place to show (`g-0e-1`); on any role letter it reads as zero reads there, with its place stated. On a rank the exponent with digits is a generation, not a place (generations page, later; named in words, no link): mantissa `0` = zeroth member of that generation (`g#0e0` zeroth of the current generation, `g#0e-1` zeroth of the generation above). `/v/`: `vramowal` annihilate, `vrumowal` leave irreducible residue. `/h/`: `hramowal` zero times, totally; applicability *never* = restrictor `hal`. `/y/`: `yramowal` *Annihilate!*, `yrumowal` *Residue stands!*, `yrumowul` *A trace remains!* (micro-residue). Rank: `gromowal` rank annihilated / disqualified, unplaceable (not `gromol` numbered zeroth, `#e-` origin landmark, `#e0` current generation, `+0e` scalar absolute zero); `v#0e` disqualify, `h#0e` for a struck turn, `y#0e` *Disqualified!*, `x#0e` (`xromowal`) *Struck:* = a point taken off the list (drop the point just made = hook `ur`); under `/x/` it is the one zero with a digitless exponent: the amounts `xramowal`, `xrumowul` are not words (a wiped amount numbers no item). Near miss: `grawamol` (`mo` after `wa`) = ones decade band, ordinary bare OoM. Soft `-m` hedges; `-n` / `-r` as on special values. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #zero-exponent | rows 8beb1cf7d2fc | prose b22d7716179e | first stamp by agent 2026-12-12
+stamp: #zero-exponent | rows fe3e1092db53 | prose d38e280e7dbb | confirmed by agent 2026-12-16, prose changed
 rows: 1 (src/grammar/numbers/special-values.ts)
 form exp.zero | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.zero | word | allowed
   slot: root exp.zero {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  also cites: special-values.md#zero-exponent, special-values.md#zero-exponent
   accept: zogozelx gramowal vuzuvem.
 -->
 
@@ -437,7 +454,9 @@ The second is the stronger statement: an absolute zero, a total null. The marker
 
 The exponent says at what scale, with `wa` at the far end and `wu` at the near end, as [on the special values](#special-values). Digitless `wa` is total. Digitless `wu` is at the scale of the seed or grain, so `gramowul` is a sterile amount, empty at the seed, and `grumowul` is a micro-residue. Soft, named, and resume endings (`~` / `@` / `=`) work as on the other special values.
 
-An exponent with digits names a place instead, as in any number with an exponent, and the word is an ordinary number. `+0eK` is zero measured to the 10ᴷ place: `grawubayamol` (`g+0e-1`) is zero to the tenths, and `g+0e-2` zero to the hundredths. With `ru`, `-0eK` is a residue at that precision: `gruwubayamol` (`g-0e-1`) is not zero, but too small for the tenths to show. Whatever its role letter, such a word reads as the number zero reads there, with its place stated.
+An exponent with digits names a place instead, as in any number with an exponent, and the word is an ordinary number. `+0eK` is zero measured to the 10ᴷ place: `grawubayamol` (`g+0e-1`) is zero to the tenths, `g+0e-2` zero to the hundredths, and `g+0e0` zero to the ones. With `ru`, `-0eK` is a residue at that precision: `gruwubayamol` (`g-0e-1`) is not zero, but too small for the tenths to show. Whatever its role letter, such a word reads as the number zero reads there, with its place stated.
+
+On a rank, an exponent with digits is a generation, not a place (a later lesson teaches generations). The mantissa `0` is then the zeroth member of that generation. So `g#0e0` is the zeroth of the current generation, and `g#0e-1` the zeroth of the generation above.
 
 #### Referential (`/ɡ/` `/z/` `/d/` `/b/`) {#zero-exponent-referential}
 
@@ -493,12 +512,22 @@ On `/y/`, each zero is an exclamation: `yramowal. zalazun degewam vramowal.` is 
 With `ru`, `yrumowal` is *Residue stands!* In shorthand, the exclamations are these:
 
 - `y+0e` *Annihilate!* or *Wipe it!*, and `y-0e` *Residue stands!* or *Won’t totally wipe!*
-- `y+0e-` *Sterilize!* or *Null the seed!*
+- `y+0e-` *Sterilize!* or *Null the seed!*, and `y-0e-` *A trace remains!*, spelled `yrumowul`: the cry at a micro-residue
 
 **`yrawamol`**, with `mo` after `wa`, is the ones-band cheer, an ordinary bare OoM.
 
 #### Ordinal rank annihilated (`#0e`)
 <a id="rank-annihilated"></a>
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #ordinal-rank-annihilated-0e | rows f541fc2c9a31 | prose 8e206bc7126e | first stamp by agent 2026-12-16
+rows: 1 (src/grammar/numbers/special-values.ts)
+row number.reserved.discourseZeroAmount | word | closed | rejects discourseZeroAmount
+  slot: x body(markers ra|ru, tails mowa|mowu)
+  decision: D-96
+  advice: Mark a struck point with `xromowal`, or number the point (`xrobal`).
+  accept: xromowal zazozon vayebel.
+  reject: xramowal zazozon vayebel.
+-->
 
 To say a place in a ranking is wiped out, as in *disqualified*, put mantissa `0` and a digitless `wa` under the forward ordinal `ro` / `#`:
 
@@ -515,6 +544,7 @@ Keep it apart from these nearby forms:
 | `#0` | numbered zeroth, still a place in the series |
 | `#e-` | origin landmark |
 | `#e0` | current generation |
+| `#0e0` | zeroth of the current generation |
 | `+0e` | scalar absolute zero |
 
 Take `#0`: `zodozel gromol vowurol.` is *the zeroth dog walks*, and that dog still has a place in the series. The disqualified dog can't be placed in it.
@@ -525,6 +555,9 @@ In shorthand, `g#0e` is the rank annihilated: *disqualified*, the place wiped, u
 - `v#0e` is *disqualify*, to take an annihilated place
 - `h#0e` is *for a disqualified turn* or *for a struck turn*
 - `y#0e` is *Disqualified!* or *Rank wiped!*
+- `x#0e` is *Struck:*, a point taken off the list: `xromowal zazozon vayebel.` is *Struck: Azozon sees.*
+
+Under `/x/`, the struck point is the one zero with a digitless exponent: the amount forms `xramowal` and `xrumowul` are not words there, because a wiped amount numbers no item. `xromowal` marks the point it opens as struck. To drop the point you just made, say `ur` instead, the hook that [drops the last point](/discourse-hooks#discourse).
 
 Soft `-m` hedges (*near-disqualified*, …).
 
