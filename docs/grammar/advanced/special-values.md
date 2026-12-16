@@ -78,7 +78,7 @@ With nothing before the empty exponent, the number names a special value: plus o
 >
 > "There are infinitely many cats."
 
-Three markers and two exponent marks give six special values. With `wa`, `ra` is plus infinity, `ru` is minus infinity, and `ro` is last place. With `wu`, `ra` is a hair over zero, `ru` is a hair short, and `ro` is the start place.
+Three markers and two exponent marks give six special values. With `wa`, `ra` is plus infinity, `ru` is minus infinity, and `ro` is last place. With `wu`, `ra` is a hair over zero, `ru` is a hair short, and `ro` is the start place. The label below zero, `rue`, takes neither an exponent nor a letter, so `gruewal` is not a word.
 
 Across this page, `wa` means toward the far end and `wu` toward the near end. On these special values, that is the far or near end of what the marker measures. On zero × exponent, it is a total wipe or a wipe at the scale of the seed. On hyperbole, it is a comically huge or tiny amount, or a comically late or early place on a rank.
 

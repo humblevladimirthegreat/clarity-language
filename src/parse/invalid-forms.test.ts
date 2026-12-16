@@ -147,6 +147,8 @@ const ROWS: Row[] = [
   { invalid: "xrumowul zazozon vayebel.", rejection: "discourseZeroAmount", valid: "xrawubayamol zazozon vayebel." },
   { invalid: "xrawal zazozon vayebel.", rejection: "discourseAmountLandmark", valid: "xrowal zazozon vayebel." },
   { invalid: "xruwal zazozon vayebel.", rejection: "discourseAmountLandmark", valid: "xruwul zazozon vayebel." },
+  { invalid: "zazozon gruewal vayebel.", rejection: "specialValueMarker", valid: "zazozon debebul g_-1 vozedal." },
+  { invalid: "xruewal zazozon vayebel.", rejection: "specialValueMarker", valid: "xrowal zazozon vayebel." },
   { invalid: "zruowaxobewom vayebel.", rejection: "specialValueMarker", valid: "zruobaxobewom vayebel." },
   { invalid: "zruobawaxobewom vayebel.", rejection: "specialValueMarker", valid: "zruobaxobewom vayebel." },
   { invalid: "zruobadowaxazulam vayebel.", rejection: "specialValueMarker", valid: "zrobadowaxazulam vayebel." },
