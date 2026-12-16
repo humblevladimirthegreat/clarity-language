@@ -328,6 +328,20 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     assert.ok(alone?.hosted?.kind === "thing" && alone.hosted.root === "alazu");
   });
 
+  it("relations.md#likeness: a hosted `/h/` relation with no `bl-` word after a joined subject is each member's to the others", () => {
+    const role = (text: string): (string | undefined)[] => readText(text, tables)[0]!.claim.details.map((d) => `${d.key} ${d.values["role"]}`);
+    // The word may sit anywhere in the clause; exchange and proxy follow the rule.
+    for (const text of ["zazozon zalazun zal hewem vowurol.", "zazozon zalazun zal vowurol hewem.", "hewem zazozon zalazun zal vowurol."]) {
+      assert.deepEqual(role(text), ["overlay:likeness:h distribute"], text);
+    }
+    assert.deepEqual(role("zazozon zalazun zal heham vowurol."), ["overlay:exchange:h distribute"]);
+    assert.deepEqual(role("zazozon zalazun zal hanem vowurol."), ["overlay:proxy:h distribute"]);
+    // A `bl-` word names the model, and one subject or a joined object has no other members to be it.
+    for (const text of ["zazozon zalazun zal hewem bladozal vowurol.", "zazozon hewem vowurol.", "zazozon dalazun dahelan dal hewem vayebel."]) {
+      assert.deepEqual(role(text), ["overlay:likeness:h undefined"], text);
+    }
+  });
+
   it("list-structure.md#a-word-for-the-whole-list: a hook right after the join word is SHARED, each item's", () => {
     const reading = readText("zodozel zogozel zal om blahelan vowurol.", tables)[0]!;
     const z = reading.claim.roles.z;

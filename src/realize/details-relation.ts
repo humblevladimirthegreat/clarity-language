@@ -28,8 +28,9 @@ export function relationDetail(detail: MeaningDetail, out: PlacedDetails, contex
   if (!gloss) throw noRule(`${detail.key} with no gloss`);
   if (detail.details?.length) throw noRule(`${detail.key} with its own detail`);
   // A join-relation with no `/b/` word leaves the extra thing unstated (join-relations.md: `zazozon han vowurol.`):
-  // its `/h/` word alone.
-  if (detail.key === "lexReading:joinRelation" && !detail.hosted && !detail.content && !detail.frames?.length) {
+  // its `/h/` word alone. So does a hosted relation after a joined subject, whose model is the other members
+  // (relations.md#likeness: "Every hosted relation follows this rule."; the reader's role `distribute`).
+  if ((detail.key === "lexReading:joinRelation" || detail.values["role"] === "distribute") && !detail.hosted && !detail.content && !detail.frames?.length) {
     place.push(`h-${gloss}`);
     return true;
   }

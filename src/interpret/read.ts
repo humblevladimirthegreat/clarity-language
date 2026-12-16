@@ -408,6 +408,24 @@ function sharedHookList(word: LexWord, here: Here): Extract<Term, { kind: "list"
   return undefined;
 }
 
+/** The hosted relations on `/h/` (relations.md): likeness, exchange and proxy. */
+const H_RELATION_KEYS: ReadonlySet<string> = new Set(["overlay:likeness:h", "overlay:exchange:h", "overlay:proxy:h"]);
+
+/**
+ * A hosted relation on `/h/` with no `bl-` word, in a clause whose subject is a joined list (relations.md#likeness):
+ * "When the subject is a joined list and no `bl-` word follows, the model is the other members: each one resembles
+ * the others." The detail stays the claim's, an adverb, and takes the role a SHARED `/ɡ/` relation word after an `a`
+ * join has (`distribute`, resolve.ts `sharedRole`): each member to each other member. A `-r` word is a resume
+ * (`unit:h`), with the model of the pair it resumes.
+ */
+function eachOtherRelations(reading: Reading): void {
+  const z = reading.claim.roles.z;
+  if (z?.kind !== "list" || !z.join || z.values["series"] !== "a") return;
+  for (const detail of reading.claim.details) {
+    if (H_RELATION_KEYS.has(detail.key) && !detail.hosted) detail.values["role"] = "distribute";
+  }
+}
+
 function setRole(level: "z" | "d" | "b", term: Term, here: Here, word?: LexWord): void {
   if (here.reading.claim.roles[level]) {
     unread(here, "unplaced", "unit:np", word);
@@ -470,6 +488,7 @@ function readUnits(units: Unit[], here: Here, clause: Clause): void {
     if (countedRange(units, i, here, clause)) i++;
     else readUnit(units[i]!, here, clause);
   }
+  eachOtherRelations(here.reading);
 }
 
 export function readUnit(unit: Unit, here: Here, clause: Clause): void {

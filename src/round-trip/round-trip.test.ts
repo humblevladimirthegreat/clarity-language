@@ -90,6 +90,9 @@ describe("round trip", () => {
       ["zazozon vehohel el blohahal. zalazun vehohel er.", ["zazozon vehohel el blohahal.", "zalazun vehohel er."]],
       ["zazozon vowurol. al zalazun vowurol.", ["zazozon vowurol.", "al zalazun vowurol."]],
       ["zazozon hanem blalazun vezuyol.", ["zazozon hanem blalazun vezuyol."]],
+      // A hosted `/h/` relation with no `bl-` word after a joined subject: its word alone (relations.md#likeness).
+      ["zazozon zalazun zal hewem vowurol.", ["zazozon zalazun zal hewem vowurol."]],
+      ["zazozon zalazun zal hanem vowurol.", ["zazozon zalazun zal hanem vowurol."]],
       ["zazozon vowurol uom thagom.", ["zazozon vowurol uom thagom."]],
       // An unnamed relation landmark on its own ending.
       ["zazozon vowurol hohom blezahol.", ["zazozon hohom blezahol vowurol."]],
