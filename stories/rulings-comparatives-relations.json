@@ -7,17 +7,38 @@
         "phase": "1",
         "units": 0,
         "usd": 5.85
+      },
+      {
+        "model": "fable",
+        "phase": "2",
+        "units": 0,
+        "usd": 8.11
+      },
+      {
+        "model": "fable",
+        "phase": "3",
+        "units": 0,
+        "usd": 7.77
+      },
+      {
+        "model": "fable",
+        "phase": "4",
+        "units": 0,
+        "usd": 1.9
       }
     ],
     "finished": [
-      "1"
+      "1",
+      "2",
+      "3",
+      "4"
     ],
-    "phase": "2",
     "phases": [
       "1",
-      "2"
+      "2",
+      "3",
+      "4"
     ],
-    "rest": false,
     "sessions": [
       "78e9a8a3-45a0-4f0d-8a27-e3a6a3e6e663"
     ],
@@ -35,9 +56,91 @@
         "model": "fable",
         "step": "phase 1",
         "usd": 5.85
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 19
+        },
+        "id": "runner-2",
+        "step": "rebase before phase 2",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 20
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 19
+        },
+        "id": "runner-3",
+        "model": "fable",
+        "step": "phase 2",
+        "usd": 8.11
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 21
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 20
+        },
+        "id": "runner-4",
+        "model": "fable",
+        "step": "phase 3",
+        "usd": 7.77
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 21
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 21
+        },
+        "id": "runner-5",
+        "model": "fable",
+        "step": "phase 4",
+        "usd": 1.9
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 21
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 21
+        },
+        "exit": 0,
+        "id": "runner-6",
+        "step": "retro",
+        "usd": 1.73
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 21
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 21
+        },
+        "id": "runner-7",
+        "step": "optimize",
+        "usd": 0
       }
     ],
-    "status": "running",
+    "status": "done",
     "takenUp": "2026-12-16T14:50:46.452Z"
   },
   "priority": {

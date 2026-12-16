@@ -44153,5 +44153,350 @@
       "id": "rulings-numbers",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-16T16:54:34.999Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-comparatives-relations",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 19
+        },
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 2503,
+    "subject": {
+      "id": "rulings-comparatives-relations",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T17:13:13.448Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-comparatives-relations",
+      "kind": "phase-started"
+    },
+    "seq": 2504,
+    "subject": {
+      "id": "rulings-comparatives-relations",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T17:13:31.108Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "2",
+        "units": 0,
+        "usd": 8.11
+      },
+      "finished": "2",
+      "id": "rulings-comparatives-relations",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 20
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 19
+        },
+        "model": "fable",
+        "step": "phase 2",
+        "usd": 8.11
+      }
+    },
+    "seq": 2505,
+    "subject": {
+      "id": "rulings-comparatives-relations",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T17:30:01.949Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-comparatives-relations",
+      "kind": "phase-started"
+    },
+    "seq": 2506,
+    "subject": {
+      "id": "rulings-comparatives-relations",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T17:30:19.145Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "3",
+        "units": 0,
+        "usd": 7.77
+      },
+      "finished": "3",
+      "id": "rulings-comparatives-relations",
+      "kind": "phase-ended",
+      "next": "4",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 21
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 20
+        },
+        "model": "fable",
+        "step": "phase 3",
+        "usd": 7.77
+      }
+    },
+    "seq": 2507,
+    "subject": {
+      "id": "rulings-comparatives-relations",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T17:33:55.737Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-comparatives-relations",
+      "kind": "phase-started"
+    },
+    "seq": 2508,
+    "subject": {
+      "id": "rulings-comparatives-relations",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T17:33:57.443Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "4",
+        "units": 0,
+        "usd": 1.9
+      },
+      "finished": "4",
+      "id": "rulings-comparatives-relations",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 21
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 21
+        },
+        "model": "fable",
+        "step": "phase 4",
+        "usd": 1.9
+      }
+    },
+    "seq": 2509,
+    "subject": {
+      "id": "rulings-comparatives-relations",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T17:33:57.579Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-comparatives-relations",
+      "kind": "finishing"
+    },
+    "seq": 2510,
+    "subject": {
+      "id": "rulings-comparatives-relations",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T17:33:57.613Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T17:33:57.607Z",
+      "id": "rulings-comparatives-relations",
+      "kind": "step-begun",
+      "main": "b276972a29bfb170939ba89956c761a57f71cef2",
+      "step": "retro",
+      "tip": "7a394c8959cc2d5dd1e4f9aca2e06ed3b4555332"
+    },
+    "seq": 2511,
+    "subject": {
+      "id": "rulings-comparatives-relations",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T17:38:43.524Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-comparatives-relations",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 21
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 21
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 1.73
+      }
+    },
+    "seq": 2512,
+    "subject": {
+      "id": "rulings-comparatives-relations",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T17:38:43.550Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T17:38:43.543Z",
+      "id": "rulings-comparatives-relations",
+      "kind": "step-begun",
+      "main": "b276972a29bfb170939ba89956c761a57f71cef2",
+      "step": "optimize",
+      "tip": "42b4cd90d5d1dfc5d45ca3a345a910397f3b2f28"
+    },
+    "seq": 2513,
+    "subject": {
+      "id": "rulings-comparatives-relations",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T17:41:32.779Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-comparatives-relations",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 21
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 21
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 2514,
+    "subject": {
+      "id": "rulings-comparatives-relations",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T17:41:32.806Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T17:41:32.799Z",
+      "id": "rulings-comparatives-relations",
+      "kind": "step-begun",
+      "main": "b276972a29bfb170939ba89956c761a57f71cef2",
+      "step": "rebase",
+      "tip": "419a00828bf2b3034d91b477823fb66fd770a0ba"
+    },
+    "seq": 2515,
+    "subject": {
+      "id": "rulings-comparatives-relations",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T17:41:32.885Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T17:41:32.879Z",
+      "id": "rulings-comparatives-relations",
+      "kind": "step-begun",
+      "main": "b276972a29bfb170939ba89956c761a57f71cef2",
+      "step": "merge",
+      "tip": "dc8772488c67ba2b383f3012dde05b3394683c10"
+    },
+    "seq": 2516,
+    "subject": {
+      "id": "rulings-comparatives-relations",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T17:41:33.055Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T17:41:33.049Z",
+      "id": "rulings-comparatives-relations",
+      "kind": "step-begun",
+      "main": "4b5aa56a60f1a71b1611140d8aa9b4f05704b303",
+      "step": "fold",
+      "tip": "dc8772488c67ba2b383f3012dde05b3394683c10"
+    },
+    "seq": 2517,
+    "subject": {
+      "id": "rulings-comparatives-relations",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T17:41:33.325Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T17:41:33.319Z",
+      "id": "rulings-comparatives-relations",
+      "kind": "step-begun",
+      "main": "4b5aa56a60f1a71b1611140d8aa9b4f05704b303",
+      "step": "cleanup",
+      "tip": "dc8772488c67ba2b383f3012dde05b3394683c10"
+    },
+    "seq": 2518,
+    "subject": {
+      "id": "rulings-comparatives-relations",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T17:41:33.660Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-comparatives-relations",
+      "kind": "done"
+    },
+    "seq": 2519,
+    "subject": {
+      "id": "rulings-comparatives-relations",
+      "kind": "story"
+    }
   }
 ]
