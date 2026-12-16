@@ -61,7 +61,7 @@ export const grammar = {
         { anchor: "questions.md#polar-particle", quote: "A short question like this after a statement is a **check-back**." },
         { anchor: "polar-inventory.md#check-backs", quote: "Every polar word works as a check-back the same way: finish your sentence with its period, then write `yel` and the polar word as a turn of their own." },
         { anchor: "polar-inventory.md#check-backs", quote: "Any [act word](speech-moves.md#speech-act-beginner) can open a check-back, and it does its usual act to the answer the polar word names." },
-        { anchor: "polar-inventory.md#check-backs", quote: "`yel` and `yem` ask the listener for that answer, `yal` states it yourself, `yol` orders the listener to give it, and `yul` forbids them to give it." },
+        { anchor: "polar-inventory.md#check-backs", quote: "With `yel` or `yem` you ask the listener for that answer, with `yal` you state it yourself, with `yol` you order the listener to give it, and with `yul` you forbid them to give it." },
         { anchor: "polar-inventory.md#check-backs", quote: "It is stronger than `yaol.` alone, which backs the statement up." },
       ],
       accept: ["zazozon vowurol. yel yaol.", "zazozon vowurol. yem yaol.", "zazozon vowurol. yal yaol.", "yom vowurol zayan. yol yael.", "yom vowurol zayan. yul yuel.", "zazozon vowurol. yel yaol yuol."],

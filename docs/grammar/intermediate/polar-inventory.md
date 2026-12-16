@@ -391,7 +391,7 @@ A check-back can hold [two polar words](#polar-pairs) as well, and it asks about
 
 **Compare with:** the answer itself is the polar word alone (`yael.` *sure*). The check-back puts `yel` first, so it asks for that answer instead of giving it.
 
-Any [act word](speech-moves.md#speech-act-beginner) can open a check-back, and it does its usual act to the answer the polar word names. `yel` and `yem` ask the listener for that answer, `yal` states it yourself, `yol` orders the listener to give it, and `yul` forbids them to give it.
+Any [act word](speech-moves.md#speech-act-beginner) can open a check-back, and it does its usual act to the answer the polar word names. With `yel` or `yem` you ask the listener for that answer, with `yal` you state it yourself, with `yol` you order the listener to give it, and with `yul` you forbid them to give it.
 
 `yal yaol.` after your own statement says *surely that's true*. It is stronger than `yaol.` alone, which backs the statement up.
 

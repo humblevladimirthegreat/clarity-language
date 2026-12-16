@@ -245,7 +245,7 @@ A short reply does one of three jobs. It fills a question's blank, as the answer
 >
 > "Azozon walks." "Quickly."
 
-A reply that fills a blank keeps the blank's letter. A `bar` blank takes a `/b/` noun, and a `har` blank takes an `/h/` word. A noun that keeps a letter after `bar` is on `/b/`, and an `/h/` word after `bar` answers nothing. Keeping the letter is right after any blank: `yel zar vowurol. zazozon.` answers as well as `yel zar vowurol. azozon.`
+A reply that fills a blank keeps the blank's letter. A `bar` blank takes a `/b/` noun, and a `har` blank takes an `/h/` word. A noun reply to `bar` that keeps its letter is on `/b/`, and an `/h/` reply to `bar` answers nothing. Keeping the letter is right after any blank: `yel zar vowurol. zazozon.` answers as well as `yel zar vowurol. azozon.`
 
 > `yel bar zahelan vowurol. bazozon.`
 >
