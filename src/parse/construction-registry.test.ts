@@ -66,6 +66,7 @@ describe("construction registry", () => {
       ["yel har zahelan vowurol. hal.", "reading.blankAnswer"],
       ["zuan gogozel guzemel.", "reading.kind"],
       ["yel.", "reading.bareQuestion"],
+      ["zazozon vowurol. yal yaol.", "reading.checkBack"],
       ["yuol yuol.", "polar.doubled"],
       ["yaol yuom.", "polar.pair"],
       ["zazozon vowurol thomam.", "overlay.omam.th"],

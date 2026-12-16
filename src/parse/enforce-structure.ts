@@ -8,7 +8,7 @@ import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError } from "./enforce.js";
 import { nextUnit } from "./hook-jobs.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun } from "./resolve.js";
-import { sentenceBeforeReply, verblessKind, type VerblessContext } from "./verbless.js";
+import { isLoneTopic, sentenceBeforeReply, verblessKind, type VerblessContext } from "./verbless.js";
 import { joinHook, RANK_SERIES, RESPECTIVELY_ENDINGS, actWord } from "./series.js";
 import type { Position } from "../grammar/types.js";
 import type { LexWord, Unit, CoordShared, HUnit, NpCoord, ParseResult, Clause, LeftEdge, IslandUnit } from "./types.js";
@@ -755,13 +755,17 @@ function clauseText(clause: Clause): string {
 /**
  * Nouns with a feeling word and no verb are no claim and no short reply (fill-ask-jobs.md#short-replies): existence
  * takes `vuzuvem` (predication.md#existence). A short reply rebuilds the sentence before it, so with none it says
- * nothing (fill-ask-jobs.md#short-replies). A phrase (no end mark) is no sentence, so it is never checked.
+ * nothing (fill-ask-jobs.md#short-replies). A phrase (no end mark) is no sentence, so it is never checked. A lone topic
+ * word announces a topic and asks nothing, so a question word before it is no question (topic.md#topic, D-31).
  */
 export function enforceVerbless(result: ParseResult): void {
   const context = { shared: result.resolve?.shared ?? [], goodbyes: result.resolve?.goodbyes ?? [] };
   result.utterances.forEach((utterance, utteranceIndex) => {
     utterance.bodies.forEach((body, bodyIndex) => {
       if (body.wReply) wReplyHost(result, context, utteranceIndex, bodyIndex, body.wReply);
+      const act = actWord(utterance.left);
+      if (body.punct && bodyIndex === 0 && act?.family.kind === "joinMarker" && act.family.series === "e" && isLoneTopic(body))
+        throw new ConstructionError("topicOnlyQuestion", `${act.raw} ${body.linker!.raw}`);
       if (!body.punct || verblessKind(result.utterances, context, utteranceIndex, bodyIndex) !== "shortReply") return;
       const { units } = body.clause;
       const feeling = units.some((unit) => unit.kind === "h" && unit.unit.word.pos === "th" && unit.unit.word.family.kind === "x" && unit.unit.word.family.xFamily === "sake");

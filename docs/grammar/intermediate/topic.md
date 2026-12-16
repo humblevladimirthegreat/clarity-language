@@ -19,7 +19,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #topic: 1 interpreter class, 7 discourse slot cells, 11 grammar row cites (src/grammar/)
+- #topic: 1 rejection, 1 interpreter class, 7 discourse slot cells, 13 grammar row cites (src/grammar/)
 - #topic-pronoun: 1 construction home, 2 rejections, 1 closed word, 1 interpreter class, 1 discourse slot cell, 10 grammar row cites (src/grammar/)
 - #topic-resets: 1 grammar row cite (src/grammar/)
 - #topic-return: 4 grammar row cites (src/grammar/)
@@ -34,7 +34,18 @@ Inbound links: npm run page-refs -- topic.md
 English *now, about Azozon…*, *speaking of dogs…*, and *so, back to Azozon…* say what the talk is about from here on, and a later *he* or *it* is taken to mean that person or thing. Ageben marks this with a word of its own, and what the talk is about is called the **topic**. This page shows how to set, return to, and clear a topic, the one pronoun that means it, what a change of topic resets, and how a topic works with groups, dependent clauses, and questions. Pointing back at someone already named, without setting what the talk is about, is in [pronouns](/pronouns).
 
 ### Topic {#topic}
-<!-- Agent summary: topic = set only by an `/x/` word opening a sentence (`/x/` + noun + its ending); named first, subject, *as for* set none (`zazozon vowurol.` sets none, `xazozon zazozon vowurol.` sets Azozon). Conversation starts with none. Introduce: `/x/` word on `-l` / `-m` / `-n` / `-ln`, not one of the six sentence linkers (`xazozon`, `xodozel`, `xazozoln`): a first mention, the noun's ending picks its reading as on any content word; any compound (`xazozoxalazun`, `xuwedaxubudal`, `xwuzeduyol`), adjectives and hooks (`xodozel om blazozon`); may stand alone (`xazozon.`). Return: `/x/` + whole stem of an earlier word + `-r` (`xazozor`, `xwuzeduyor`), the displaced `-r` of knowing.md#ending-traits (already in play); the earlier word need not be a noun: after a verb, adjective, `/w/` word or adverb the return makes that doing, quality, degree or manner the topic (`zazozon vowurol. zalazun veruvol. xowuror zazozon dodozel vayebel.` = back to that walk). Clear: `xevewom` / `xavedam` → no topic until the next introduce or return. Persists through clause joins, other linkers, agenda numbering; a goodbye clears. Place: sentence start in your own talk or a quote; never after a clause join, in a dependent or an aside. One topic at a time: ending a side topic or new frame doesn't restore the old one → return with `xazozor`. Person topics `xuwen`, `xawan`, `xayan`, `xeyen`: fixed to that person (or the address set) when set. Topic word needs no voice of its own; speech move unchanged. -->
+<!-- Agent summary: topic = set only by an `/x/` word opening a sentence (`/x/` + noun + its ending); named first, subject, *as for* set none (`zazozon vowurol.` sets none, `xazozon zazozon vowurol.` sets Azozon). Conversation starts with none. Introduce: `/x/` word on `-l` / `-m` / `-n` / `-ln`, not one of the six sentence linkers (`xazozon`, `xodozel`, `xazozoln`): a first mention, the noun's ending picks its reading as on any content word; any compound (`xazozoxalazun`, `xuwedaxubudal`, `xwuzeduyol`), adjectives and hooks (`xodozel om blazozon`); may stand alone (`xazozon.`), with no question word (`yel`, `yem`) before it: a lone topic word announces and does not ask (*And Azozon?* → `zalazun vowurol. yel zazozon zam.`, topic unchanged). Return: `/x/` + whole stem of an earlier word + `-r` (`xazozor`, `xwuzeduyor`), the displaced `-r` of knowing.md#ending-traits (already in play); the earlier word need not be a noun: after a verb, adjective, `/w/` word or adverb the return makes that doing, quality, degree or manner the topic (`zazozon vowurol. zalazun veruvol. xowuror zazozon dodozel vayebel.` = back to that walk). Clear: `xevewom` / `xavedam` → no topic until the next introduce or return. Persists through clause joins, other linkers, agenda numbering; a goodbye clears. Place: sentence start in your own talk or a quote; never after a clause join, in a dependent or an aside. One topic at a time: ending a side topic or new frame doesn't restore the old one → return with `xazozor`. Person topics `xuwen`, `xawan`, `xayan`, `xeyen`: fixed to that person (or the address set) when set. Topic word needs no voice of its own; speech move unchanged. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #topic | rows 547ab45f25c2 | prose d61ae1985031 | first stamp by agent 2026-12-16
+rows: 1 (src/grammar/questions/polar.ts)
+row reserved.topicOnlyQuestion | predicate | closed | rejects topicOnlyQuestion
+  predicate: enforceVerbless (kept as code)
+  decision: D-31
+  advice: For a throwaway *And you?* after a sentence, ask `yel zazozon zam.`, which leaves the topic where it was.
+  also cites: topic.md#topic
+  accept: xazozon.
+  reject: yel xazozon.
+-->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #topic | rows 155fc1f9be15 | prose 80ea6cb7d323 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/spans/words.ts)
@@ -111,6 +122,8 @@ A topic word may also stand alone as a whole sentence, to announce a topic befor
 > x-Azozon
 >
 > "Now, about Azozon."
+
+A lone topic word announces and does not ask, so don't put a question word (`yel`, `yem`) before it. To ask *And Azozon?* after a sentence, name Azozon with the join `zam` in a question of its own, as in [`zalazun vowurol. yel zazozon zam.`](polar-inventory.md#yes-no-with-single-item-standalone), which leaves the topic where it was.
 
 `/x/` takes the speaker, listener, interlocutors, or people in general like any noun: `xuwen` *now, about me*, `xawan` *now, about you*, `xayan` *now, about the two of us*, `xeyen` *now, about people in general*. The topic is fixed to that person (or the address set) at the moment it is set, so it is still the same person when the other speaker takes a turn.
 

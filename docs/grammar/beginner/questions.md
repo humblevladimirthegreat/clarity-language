@@ -25,7 +25,7 @@ Sections named by data:
 - #fill-ask: 1 construction home, 3 rejections, 3 interpreter classes, 1 frame key, 8 discourse slot cells, 19 grammar row cites (src/grammar/)
 - #question-tone: 3 construction homes, 4 grammar row cites (src/grammar/)
 - #fill-all: 4 grammar row cites (src/grammar/)
-- #polar-particle: 5 construction homes, 1 rejection, 6 closed words, 1 interpreter class, 1 discourse slot cell, 16 grammar row cites (src/grammar/)
+- #polar-particle: 6 construction homes, 1 rejection, 6 closed words, 1 interpreter class, 1 discourse slot cell, 18 grammar row cites (src/grammar/)
 - #embedded-whether: 2 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-pick-one: 2 grammar row cites (src/grammar/)
@@ -364,7 +364,7 @@ If only one role is unknown, put join `-r` only there. Write the known thing as 
 <a id="answers"></a>
 <!-- Agent summary: polar particle = `y` + two vowels + `-l` (firm) or `-m` (softer). Stands alone as a whole turn, or opens a turn before a sentence body (then no `yal` as well: `yaol zazozon vowurol.`). `yaol` / `yaom` = the claim matches, or *got it*; `yuol` / `yuom` = the claim does not match; `yael` / `yaem` = take up an offered option, *sure*. At most two polar words, side by side, none before an act word: the same word twice insists (`yuol yuol.` *No, no!*); in two different words the first is the answer and the second qualifies it (`yaol yuol.` *Yes, but partly no*). `yaol.` as its own turn after your own statement backs it up. Check-back: `yel yaol.` after a statement = *…, right?*; soft `yem yaol.` = *…, isn't it?* `yul` forbids (*don't*); *not X* inside the clause is the join `zul` / `vul`; neither is a polar word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #polar-particle | rows daa91064e758 | prose 36e2985ab263 | confirmed by agent 2026-12-12, prose unchanged
+stamp: #polar-particle | rows 376b5f67fb11 | prose 36e2985ab263 | confirmed by agent 2026-12-16, prose unchanged
 rows: 7 (src/grammar/questions/polar.ts)
 form fuller / starter | set parser.POLAR_CONSTRUCTIONS
 row sentence.leftEdge.Polar | placement | allowed
@@ -374,6 +374,12 @@ row sentence.leftEdge.Polar | placement | allowed
   prefer: slot polar
   also cites: questions.md#polar-particle, questions.md#polar-particle, questions.md#polar-particle, polar-inventory.md#polar-pairs
   accept: yaol.
+row reading.checkBack | placement | allowed
+  template: [sentence] calls:(y -n)* act:act{1,2} polar:{parser.POLAR_CONSTRUCTIONS}{1,2} body:…{0,0}
+  at: turn
+  reads: frame:force | key edge:force
+  also cites: questions.md#polar-particle, polar-inventory.md#check-backs, polar-inventory.md#check-backs, polar-inventory.md#check-backs, polar-inventory.md#check-backs
+  accept: zazozon vowurol. yel yaol.
 row polar.doubled | word | allowed
   slot: {parser.POLAR_CONSTRUCTIONS}
   also cites: polar-inventory.md#polar-pairs
@@ -401,10 +407,6 @@ row polarOrder | predicate | closed | rejects polarOrder
   also cites: questions.md#polar-particle, questions.md#polar-particle, polar-inventory.md#answer-command, polar-inventory.md#answer-command, polar-inventory.md#polar-pairs
   accept: yaol. yel zazozon vowurol.
   reject: yael yal.
-row reserved.topicOnlyQuestion | word | closed
-  decision: D-31
-  advice: For a throwaway *And you?* after a sentence, ask `yel zazozon zam.`, which leaves the topic where it was.
-  no spelling: the rule rejects a shape, so the row has no witness
 -->
 
 After a *yes* / *no* question, you often answer with a short word that means *yes*, *no*, or *I’ll take that*. That answer is a **polar particle**. Write `y`, then two vowels, then `-l` (firm) or `-m` (softer). It can stand alone as a whole turn, or it can sit at the start of a turn before a sentence body.
@@ -595,12 +597,12 @@ y-question | z-wh | d-coat | v-find . y-question | Ahelan
 
 #### Ageben → English {#beginner-ageben-to-english}
 
-**1.** `yem zahelan vayebel dogobal.`
+**1.** `zahelan dogobal vayebel. yem.`
 
 ::: details Show answer
-y-soft-question | z-Ahelan | v-see | d-coat
+z-Ahelan | d-coat | v-see . y-soft-question
 
-*Is Ahelan seeing the coat, I wonder?*
+*Ahelan sees the coat.* *Hm?* (a gentle question about what was just said)
 :::
 
 **2.** `yel zur derewul vumewel. zahelan zalazun zal.`

@@ -156,6 +156,7 @@ export type RejectionId =
   | "toneStack"
   | "toneTarget"
   | "topicOfTopic"
+  | "topicOnlyQuestion"
   | "topicUnbound"
   | "turnMidSentence"
   | "turnSeriesCall"
@@ -200,7 +201,7 @@ export const REJECTION_IDS = [
   "stackedPointBackBeforeVerb", "stanceJoinNamed", "stanceNumber", "standInClause", "standInHost", "standInHostUndo",
   "standInRole", "tagBoundExpired", "tagBoundRebind", "tagConstantBound", "tagEnding", "tagNegatedEvery",
   "tagPairAssign", "tagPlural", "tagPronoun", "tagSlot", "tagUnbound", "thousandsGroup", "tieDegree", "toneStack",
-  "toneTarget", "topicOfTopic", "topicUnbound", "turnMidSentence", "turnSeriesCall", "turnWordBare", "turnWordModifier",
-  "unpickedContent", "unpickedEnding", "unpickedHost", "unpickedJoin", "unpickedStandIn", "verbSharedOwn", "wNoHost",
-  "wReplyHostless", "ySpanType", "zoneKind",
+  "toneTarget", "topicOfTopic", "topicOnlyQuestion", "topicUnbound", "turnMidSentence", "turnSeriesCall",
+  "turnWordBare", "turnWordModifier", "unpickedContent", "unpickedEnding", "unpickedHost", "unpickedJoin",
+  "unpickedStandIn", "verbSharedOwn", "wNoHost", "wReplyHostless", "ySpanType", "zoneKind",
 ] as const satisfies readonly RejectionId[];

@@ -61,6 +61,9 @@ describe("scope order (clause.md#which-covers-which)", () => {
     assert.deepEqual(doubled!.frames.map((f) => `${f.key} ${f.member ?? ""}`), ["reading:bareQuestion repeat", "edge:force repeat"]);
     const [asked] = scopeOf("y-question | z-Azozon | v-walk");
     assert.deepEqual(asked!.frames.map((f) => f.key), ["edge:force"]);
+    // Before a polar word the act word is a check-back's, whatever the act (polar-inventory.md#check-backs).
+    const [checkBack] = scopeOf("y-question | y-yes");
+    assert.deepEqual(checkBack!.frames.map((f) => f.key), ["edge:force"]);
   });
 
   it("a standalone /th/ join and MAY pair by text order, both ways (the stance text-order rows)", () => {

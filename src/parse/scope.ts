@@ -574,7 +574,8 @@ export function turnEnded(utterance: Utterance, cite = false): boolean {
 }
 
 /**
- * `bodiless`: the turn has no body, so a `yel` or `yem` act is a bare question (questions.md#question). `ended`: the
+ * `bodiless`: the turn has no body, so a `yel` or `yem` act with no polar word is a bare question (questions.md#question);
+ * before a polar word it is a check-back's act, as any act word is (polar-inventory.md#check-backs). `ended`: the
  * turn's period ends it ({@link turnEnded}), so a bid greets.
  */
 function edgeFrames(left: LeftEdge, bodiless: boolean, ended: boolean): ScopeFrame[] {
@@ -589,11 +590,11 @@ function edgeFrames(left: LeftEdge, bodiless: boolean, ended: boolean): ScopeFra
   }
   // Each act word is a frame of its own: a stack's first word is the act, the second how it sounds
   // (more-turn-words.md#stacked-acts); a doubled word repeats the act (more-turn-words.md#doubled-act).
-  // With no body, `yel` / `yem` as the act is a bare question, *Huh?* / *Hm?* (questions.md#question): the same test
+  // With no body and no polar word, `yel` / `yem` as the act is a bare question, *Huh?* / *Hm?* (questions.md#question): the same test
   // as `addReadingConstructions` (construction-trace.ts).
   const repeat = stackKind(left.leadForce, left.force) === "emphatic" ? "repeat" : undefined;
   const act = actWord(left);
-  const bare = bodiless && (act?.raw === "yel" || act?.raw === "yem") ? act : undefined;
+  const bare = bodiless && left.polars.length === 0 && (act?.raw === "yel" || act?.raw === "yem") ? act : undefined;
   for (const word of [left.leadForce, left.force]) {
     const found = word ? frame(word === bare ? "reading:bareQuestion" : "edge:force", word, repeat) : undefined;
     if (found) frames.push(found);

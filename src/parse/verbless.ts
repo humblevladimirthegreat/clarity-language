@@ -127,7 +127,7 @@ function isLoneSake(clause: Clause): boolean {
  * A lone topic word: `/x/` on a name or noun with no clause after it, a sentence of its own (topic.md): a content word,
  * a compound (`xwuzeduyol`, `xazozoxalazun`), or a marked span (`glegol x<kimchi>`).
  */
-function isLoneTopic(body: BodyClause): boolean {
+export function isLoneTopic(body: BodyClause): boolean {
   const word = body.linker;
   if (body.clause.units.length > 0 || word?.pos !== "x") return false;
   return word.family.kind === "content" || isTopicCompound(word) || isTopicSpan(word);

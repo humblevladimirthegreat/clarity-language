@@ -210,6 +210,8 @@ const ROWS: Row[] = [
   { invalid: "zalazun zazozoxon vowurol.", rejection: "abilitySlot", valid: "azozoxen." },
   { invalid: "zodozexal vowurol.", rejection: "abilitySlot", valid: "zalazun vowuroxal." },
   { invalid: "yael yal.", rejection: "polarOrder", valid: "yaol." },
+  { invalid: "yel xazozon.", rejection: "topicOnlyQuestion", valid: "yel xazozon zalen vowurol." },
+  { invalid: "yel yal xazozon.", rejection: "topicOnlyQuestion", valid: "yal yel xazozon." },
   { invalid: "yael yol zar vowurol.", rejection: "polarOrder", valid: "yaol. yel zar vowurol." },
   { invalid: "yael yuel yaol.", rejection: "polarOrder", valid: "yael yuel." },
   { invalid: "yaol yalazun yuol.", rejection: "polarOrder", valid: "yalazun yaol yuol." },

@@ -513,7 +513,10 @@ export function addReadingConstructions(result: ParseResult, out: Set<string>, c
   const verbless: VerblessContext = { shared: result.resolve?.shared ?? [], goodbyes: result.resolve?.goodbyes ?? [] };
   result.utterances.forEach((utterance, utteranceIndex) => {
     const force = actWord(utterance.left)?.raw;
-    if (utterance.bodies.length === 0 && (force === "yel" || force === "yem")) out.add("reading.bareQuestion");
+    // An act word and a polar word with no body are a check-back, the act applied to that answer
+    // (polar-inventory.md#check-backs); `yel` / `yem` with neither a body nor a polar word is a bare question.
+    if (utterance.bodies.length === 0 && force && utterance.left.polars.length > 0) out.add("reading.checkBack");
+    else if (utterance.bodies.length === 0 && (force === "yel" || force === "yem")) out.add("reading.bareQuestion");
     // Two polar words side by side (questions.md#polar-particle): the same word twice insists, two different ones are
     // the answer and a qualifier. Enforce allows no third.
     const [answer, qualifier] = utterance.left.polars;

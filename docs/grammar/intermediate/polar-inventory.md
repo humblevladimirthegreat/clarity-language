@@ -25,7 +25,7 @@ Sections named by data:
 - #polar-endings: 9 closed words, 3 grammar row cites (src/grammar/)
 - #answer-command: 7 grammar row cites (src/grammar/)
 - #polar-pairs: 7 grammar row cites (src/grammar/)
-- #check-backs: 1 rejection, 2 grammar row cites (src/grammar/)
+- #check-backs: 1 rejection, 6 grammar row cites (src/grammar/)
 - #confirming-a-negative: 1 grammar row cite (src/grammar/)
 - #yes-no-with-single-item-standalone: 4 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 2 grammar row cites (src/grammar/)
@@ -292,16 +292,16 @@ Or the second word can answer another point: `yaol yuel` is *true, but no thanks
 Each word takes its own ending, so `yaol yuom.` is a firm *yes* with a soft *but maybe partly not*.
 
 ### Check-backs: asking for an answer {#check-backs}
-<!-- Agent summary: check-back = `yel` + a polar word as a turn of its own, after your sentence and its period; it asks the listener for that answer, so name the answer you want to make easy to give. After a claim: `yel yaol.` *…, right?* (leans toward agreement), `yel yuol.` *…, or am I wrong?* (invites a correction), `yel yaor.` *…, can we go with that for now?* After a request or a suggestion: `yel yael.` *…, okay?* / *…, deal?*, `yel yuel.` *…, or would you rather not?* After a question: `yel yoem.` *…, or would you rather not say?* Soft `yem` asks more gently (`yem yael.` *…, if that's okay?*); the other polar words and endings make check-backs the same way. After two stacked act words the check-back asks about the first, the real act: `yol yem vowurol zawan. yel yael.` is an order; `yom vowurol zawan. yel yael.` is a real request the listener may turn down. Two polar words in a check-back (`yel yaol yuol.`): it asks about the first. Polar word alone (`yael.`) = the answer itself; `yel` first = asks for that answer. -->
+<!-- Agent summary: check-back = an act word (most often `yel`) + a polar word as a turn of its own, after your sentence and its period; with `yel` it asks the listener for that answer, so name the answer you want to make easy to give. After a claim: `yel yaol.` *…, right?* (leans toward agreement), `yel yuol.` *…, or am I wrong?* (invites a correction), `yel yaor.` *…, can we go with that for now?* After a request or a suggestion: `yel yael.` *…, okay?* / *…, deal?*, `yel yuel.` *…, or would you rather not?* After a question: `yel yoem.` *…, or would you rather not say?* Soft `yem` asks more gently (`yem yael.` *…, if that's okay?*); the other polar words and endings make check-backs the same way. After two stacked act words the check-back asks about the first, the real act: `yol yem vowurol zawan. yel yael.` is an order; `yom vowurol zawan. yel yael.` is a real request the listener may turn down. Two polar words in a check-back (`yel yaol yuol.`): it asks about the first. Polar word alone (`yael.`) = the answer itself; `yel` first = asks for that answer. Any act word opens a check-back and does its usual act to the answer the polar word names: `yel` / `yem` ask for it; `yal` states it yourself (`zazozon vowurol. yal yaol.` *surely that's true*, stronger than `yaol.` alone, which backs your statement up); `yol` orders the listener to give it (`yol yael.` *say yes!*); `yul` forbids them to give it (`yul yuel.` *don't say no*). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #check-backs | rows 429650c15360 | prose 230ceb2e3b8a | first stamp by agent 2026-12-12
+stamp: #check-backs | rows 429650c15360 | prose 34162a3f07c4 | confirmed by agent 2026-12-16, prose unchanged
 rows: 1 (src/grammar/questions/polar.ts)
 form fuller / starter | set parser.POLAR_CONSTRUCTIONS
 row checkBackBody | predicate | open | rejects checkBackBody
   slot: {parser.POLAR_CONSTRUCTIONS}
   on failure: after Force, Polar…
   note: The check-back asks about the sentence before it and is a turn of its own; a body after it would be a second move in the same turn, and no question has asked for one.
-  advice: End the check-back with a period (`zazozon vowurol. yol yael.`).
+  advice: End the check-back with a period (`zazozon vowurol. yel yaol.`).
   also cites: polar-inventory.md#yes-no-and-not-that, questions.md#polar-particle
   accept: zazozon vowurol. yel yaol.
   reject: yol yael zazozon vowurol.
@@ -390,6 +390,30 @@ A check-back can hold [two polar words](#polar-pairs) as well, and it asks about
 > "Azozon walks, right? Or partly not?"
 
 **Compare with:** the answer itself is the polar word alone (`yael.` *sure*). The check-back puts `yel` first, so it asks for that answer instead of giving it.
+
+Any [act word](speech-moves.md#speech-act-beginner) can open a check-back, and it does its usual act to the answer the polar word names. `yel` and `yem` ask the listener for that answer, `yal` states it yourself, `yol` orders the listener to give it, and `yul` forbids them to give it.
+
+`yal yaol.` after your own statement says *surely that's true*. It is stronger than `yaol.` alone, which backs the statement up.
+
+> `zazozon vowurol. yal yaol.`
+>
+> z-Azozon | v-walk . y-statement | y-yes
+>
+> "Azozon walks. Surely that's true."
+
+After a request, `yol yael.` presses the listener to accept it, and `yul yuel.` tells them not to turn it down:
+
+> `yom vowurol zayan. yol yael.`
+>
+> y-request | v-walk | z-interlocutors . y-command | y-sure
+>
+> "Let's walk. Say yes!"
+
+> `yom vowurol zayan. yul yuel.`
+>
+> y-request | v-walk | z-interlocutors . y-prohibition | y-refuse-option
+>
+> "Let's walk. Don't say no."
 
 ### Confirming a negative {#confirming-a-negative}
 <!-- Agent summary: question that already contains *not* → `yaol` / `yuol` still say whether that negative claim matches: `yaol` confirms the denial (*true: they didn't*), `yuol` says the denial is false (*they did*). Contrast: `yel zazozon veruvol vul. yaol.` vs `yel zazozon veruvol vul. yuol.` Restate the body after the polar word to make the answer unmistakable (`yaol veruvol vul.`). Offer words `yael` / `yuel` still answer *take this?*, not true/false. -->
