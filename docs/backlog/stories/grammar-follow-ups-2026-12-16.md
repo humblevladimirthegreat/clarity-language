@@ -7,7 +7,8 @@
     "rulings-pages-and-data"
   ],
   "related": [],
-  "effort": "xhigh",
+  "effort": "high",
+  "model": "fable",
   "size": 1,
   "defer_until": null,
   "areas": [
@@ -17,7 +18,7 @@
   "audit": "review"
 }
 ---
-Fixes a link and a bolding on two grammar pages, and rejects the number forms two pages already rule out (a second percent group, an exponent on the label below zero). It runs at `xhigh` because the number rows are grammar row changes with their parser, page and `unassigned-reserved.md` edits.
+Fixes a link and a bolding on two grammar pages, and rejects the number forms two pages already rule out (a second percent group, an exponent on the label below zero). It runs on `fable` at `high` because the number rows are grammar row changes with their parser, page and `unassigned-reserved.md` edits.
 
 Parts, in order: 1, Grammar page fixes (links and bolding); 2, Number rows (percent groups and the label below zero). The cheat-sheet print breaks are the story `cheat-sheet-print-breaks`.
 

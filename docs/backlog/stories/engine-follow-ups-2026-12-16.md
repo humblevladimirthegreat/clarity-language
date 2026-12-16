@@ -8,7 +8,8 @@
     "rulings-compounds-pronouns"
   ],
   "related": [],
-  "effort": "xhigh",
+  "effort": "high",
+  "model": "fable",
   "size": 2,
   "defer_until": null,
   "cloud": true,
@@ -20,7 +21,7 @@
   "audit": "review"
 }
 ---
-Closes engine gaps the rulings stories found: four solver rows, three reader fixes for short replies and turn pointers, two round-trip fixes, three parser messages, and one duplicated test. It runs at `xhigh` because the solver rows are solver encodings whose mistakes the checks may not show.
+Closes engine gaps the rulings stories found: four solver rows, three reader fixes for short replies and turn pointers, two round-trip fixes, three parser messages, and one duplicated test. It runs on `fable` at `high` because the solver rows are solver encodings whose mistakes the checks may not show.
 
 Parts, in order: 1, Solver rows; 2, Reader: short replies and turn pointers; 3, Round trip: equal readings and the realizer; 4, Parser messages and word-shape hits; 5, Tests: view access.
 
