@@ -148,7 +148,7 @@ In every other case, an inner sentence with no `/z/` word [says nothing about wh
 >
 > "Azozon walks because Alazun is seen."
 
-In the same way, `zazozon valom dorl vehohel.` says that Azozon wishes for sitting, whoever sits. To say *wishes to sit*, name the sitter. Here the outer sentence has no plain `/b/`, so you write the sitter:
+In the same way, `zazozon valom dorl vehohel.` says that Azozon wishes for sitting, whoever sits. Here the outer sentence has no plain `/b/`, so you write the sitter:
 
 > `zazozon valom dorl zazozon vehohel.`
 >

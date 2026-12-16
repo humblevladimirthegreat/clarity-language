@@ -42,7 +42,7 @@ The vowel is the kind of content, the same four vowels as the act words. `-rl` i
 
 The vowels match the act words: `yal` statement, `yol` command, `yel` question, `yul` avoid.
 
-After `dorl` / `dorm` or `durl` / `durm` filling `/d/`, when the outer sentence has one plain `/b/` (the person told), a clause with no `/z/` is done by the one told. Everywhere else, a clause with no `/z/` says nothing about who does it, so write the `/z/` to say who. The clause runs to the end of the written sentence.
+After `dorl` / `dorm` or `durl` / `durm` filling `/d/`, when the outer sentence has one plain `/b/` (the person told), the one told is the doer of a clause with no `/z/`. Everywhere else, a clause with no `/z/` says nothing about who does it, so write the `/z/` to say who. The clause runs to the end of the written sentence.
 
 ### Pointing back {#back}
 
