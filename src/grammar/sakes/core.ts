@@ -37,8 +37,7 @@ export const grammar = {
   ],
   constructions: [
     // ---- the sake word (`enforceWord`, enforce-word.ts, runs these three rows in this order) ----
-    // The guard (a sake word with a letter) stays in `enforceWord`. No sentence of #sake-inventory states the three
-    // slots; #word-shape and #personal-possession teach them.
+    // The guard (a sake word with a letter) stays in `enforceWord`.
     {
       id: "sakeSlot",
       shape: "word",
@@ -47,7 +46,6 @@ export const grammar = {
       slotsList: "allowed",
       status: "allowed",
       message: "a sake form goes on /ɡ/, /th/, or /w/ only",
-      messageAt: "sakes.md#sake-inventory",
       cite: [
         { anchor: "sakes.md#word-shape", quote: "The same word goes in two places." },
         { anchor: "sakes.md#personal-possession", quote: "Put the same met or unmet word you would use on `/ɡ/` on `/w/` immediately before `goyom`, as extra detail on it." },
@@ -66,23 +64,26 @@ export const grammar = {
       note: "A sake stance is one vowel, and two vowels after `th` have no reading as a stance.",
       advice: "Write one stance vowel after `th`: `a` for serves, `u` for detracts from.",
       message: "a sake stance is one vowel; stacked vowels after th are the emotion urge after the horizon letter",
-      cite: { anchor: "sakes.md#word-shape", quote: "Every sake word has the same four parts: a sake root, mid-word `th`, a stance vowel, and an ending." },
+      cite: [
+        { anchor: "sakes.md#word-shape", quote: "The stance is one vowel, so two vowels in a row after `th` make no sake word." },
+        { anchor: "sakes.md#word-shape", quote: "Every sake word has the same four parts: a sake root, mid-word `th`, a stance vowel, and an ending." },
+      ],
       accept: ["zazozon guwatham."],
       reject: ["zazozon guwathaol.", "zazozon vezuyol thuwathaom."],
     },
-    // The engine tests the ending `n` only, so `-rl`, `-rm` and `-rn` are accepted on a sake word. A lateral whose
-    // left root is a sake root (`zewal gawethawer.`) raises this id too, in code.
+    // The page's list of endings is `-l`, `-m` or `-r`, so `-n` and the three `-r` + letter endings are out. A lateral
+    // whose left root is a sake root (`zewal gawethawer.`) raises this id too, in code.
     {
       id: "sakeEnding",
       shape: "word",
       rejection: "sakeEnding",
-      slots: [{ endings: ["n"] }],
+      slots: [{ endings: ["n", "rl", "rm", "rn"] }],
       slotsList: "rejected",
       status: "allowed",
       message: "a sake word ends in -l / -m / -r (its stance's ending table), with or without an emotion tail",
       cite: { anchor: "sakes.md#word-shape", quote: "The ending is `-l`, `-m`, or `-r`, on the one scale of how long the effect lasts, and never `-n`." },
       accept: ["zazozon vezuyol thuwatham.", "zewal gawethal.", "zewal gawethar.", "zewal wawethal goyom."],
-      reject: ["zazozon vezuyol thuwathan.", "zewal gawethan.", "zewal wawethan goyom."],
+      reject: ["zazozon vezuyol thuwathan.", "zewal gawethan.", "zewal wawethan goyom.", "zazozon vezuyol thuwatharn.", "zazozon vezuyol thuwatharl.", "zazozon vezuyol thuwatharm.", "zewal gawetharl."],
     },
     // ---- the sake inventory and the sake reading ----
     {
@@ -319,7 +320,7 @@ export const grammar = {
       status: "open",
       note: "A sake word is a stance on a belonging, an unowned noun, or the clause, and these slots are none of those.",
       advice: "For *walks healthily*, use the clause stance (`thobatham`).",
-      site: "sakes.md#sake-inventory",
+      site: "sakes.md#word-shape",
       accept: ["zewal gawethal.", "zazozon vezuyol thuwatham."],
       reject: ["zuwatham vezuyol.", "zazozon vezuyol duwatham.", "zazozon vezuyol buwatham.", "zazozon vuwatham.", "zazozon vezuyol huwatham.", "xuwatham zazozon vezuyol.", "yawetham zazozon vowurol."],
     },
@@ -335,6 +336,20 @@ export const grammar = {
       cite: { anchor: "sakes.md#word-shape", quote: "The ending is `-l`, `-m`, or `-r`, on the one scale of how long the effect lasts, and never `-n`." },
       accept: ["zewal gawethal."],
       reject: ["zazozon vezuyol thuwathan.", "zewal gawethan.", "zewal wawethan goyom."],
+    },
+    // The `-r` + letter endings: the page's list leaves them out, and no reading is ruled out for good.
+    {
+      id: "reserved.sakeEndingAfterR",
+      shape: "word",
+      rejection: "sakeEnding",
+      slots: [{ endings: ["rl", "rm", "rn"] }],
+      slotsList: "rejected",
+      status: "open",
+      note: "A sake word's ending is one letter on the scale of how long the effect lasts, and `-rl`, `-rm` and `-rn` name no step of it.",
+      advice: "End the sake word in `-l`, `-m` or `-r`.",
+      site: "sakes.md#word-shape",
+      accept: ["zewal gawethar."],
+      reject: ["zazozon vezuyol thuwatharn.", "zazozon vezuyol thuwatharl.", "zazozon vezuyol thuwatharm.", "zewal gawetharl."],
     },
   ],
   prose: {

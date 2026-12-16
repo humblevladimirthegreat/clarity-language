@@ -123,6 +123,7 @@ export const grammar = {
         { anchor: "bars.md#bars", quote: "A stance that sets no value can't be a bar." },
         { anchor: "bars.md#bars", quote: "None of them fixes a level to rank against." },
         { anchor: "bars.md#channel-bars", quote: "MAY sets [no value](#bars), so it is never a bar." },
+        { anchor: "bars.md#sake-bars", quote: "Of the sake words, only a met one stands for what the sake needs. An unmet word (`thu`), a word of advice (`the`) and a motive word (`tho`) set no level, so none of them can be a bar." },
       ],
       accept: [
         "zazozon thagom zol bral vavurol.",
@@ -135,6 +136,8 @@ export const grammar = {
         { text: "zazozon thomal zol bral vavurol.", rejection: "barKind" },
         { text: "zazozon hwuvul zol bral vavurol.", rejection: "barKind" },
         { text: "zazozon thobathum zol bral vavurol.", rejection: "barKind" },
+        { text: "zazozon thobathem zol bral vavurol.", rejection: "barKind" },
+        { text: "zazozon thobathom zol bral vavurol.", rejection: "barKind" },
       ],
     },
     {
@@ -143,7 +146,7 @@ export const grammar = {
       rejection: "barKind",
       predicate: "isBarStance",
       status: "open",
-      note: "A stance that sets no value as a bar: clause hinges, MAY, MIRATIVE, DECISION, ATTEMPT, RESIDUE, CAUSE, and a say word's no or *their call*. None sets a level to rank against: a decision or an attempt commits to an act, a ban or a refusal only says no, and *their call* sets nothing.",
+      note: "A stance that sets no value as a bar: clause hinges, MAY, MIRATIVE, DECISION, ATTEMPT, RESIDUE, CAUSE, a say word's no or *their call*, and an unmet, prescription or motive sake word. None sets a level to rank against: a decision or an attempt commits to an act, a ban or a refusal only says no, *their call* sets nothing, and of the sake words only a met one stands for what the sake needs.",
       advice: "*Than decided* is PLAN (`thagom`).",
       site: "bars.md#bars",
       accept: ["zazozon thagom zol bral vavurol."],
@@ -156,6 +159,8 @@ export const grammar = {
         { text: "zazozon thogel zol bral vavurol.", rejection: "barKind" },
         { text: "zazozon thewom zol bral vavurol.", rejection: "barKind" },
         { text: "zazozon thobathum zol bral vavurol.", rejection: "barKind" },
+        { text: "zazozon thobathem zol bral vavurol.", rejection: "barKind" },
+        { text: "zazozon thobathom zol bral vavurol.", rejection: "barKind" },
       ],
     },
 
@@ -176,6 +181,8 @@ export const grammar = {
         { anchor: "bars.md#bars", quote: "So a holder word right before a PLAN or WANT bar is not a second bar: it is that bar's owner" },
       ],
       accept: ["zazozon thagom zol bral vavurol.", "zazozon theyomalazun thagom zol bral vavurol.", "zazozon thagom zol bral vavurol thagom."],
+      // The holder word makes the plan Alazun's: the bar reads with a holder frame inside it.
+      differ: [["zazozon theyomalazun thagom zol bral vavurol.", "zazozon thagom zol bral vavurol."]],
       reject: [
         { text: "zazozon thagom thubom zol bral vavurol.", rejection: "barCount" },
         { text: "zazozon zalazun thagom zol bral vavurol.", rejection: "barCount" },

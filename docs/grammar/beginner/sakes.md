@@ -24,12 +24,12 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #sake-inventory: 1 rejection, 2 grammar row cites (src/grammar/)
+- #sake-inventory: 2 grammar row cites (src/grammar/)
 - #which-sake: 3 grammar row cites (src/grammar/)
 - #met: 5 construction homes, 4 grammar row cites (src/grammar/)
 - #time-horizon-endings-on-met: 2 construction homes, 2 grammar row cites (src/grammar/)
 - #unmet-thu-detracts-from-the-sake: 4 construction homes, 6 grammar row cites (src/grammar/)
-- #word-shape: 2 rejections, 9 overlay rows, 3 interpreter classes, 3 frame keys, 12 grammar row cites (src/grammar/)
+- #word-shape: 3 rejections, 9 overlay rows, 3 interpreter classes, 3 frame keys, 13 grammar row cites (src/grammar/)
 - #personal-possession: 10 overlay rows, 2 interpreter classes, 2 frame keys, 8 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- sakes.md
 -->
@@ -43,16 +43,6 @@ Put the sake word on `/ɡ/` after the noun for something you keep, to say how th
 
 ### Sake inventory {#sake-inventory}
 <!-- Agent summary: Nine sake roots, a closed set; no other root takes the sake form: `una` autonomy, `uwa` competence, `owe` understanding, `uro` purpose, `awe` relatedness, `ewa` beneficence, `ode` pleasure, `oba` physical, `uda` unspecified (a sake without picking among the eight). Sake reading only with mid-word `th` + stance vowel; without it the root is its everyday object: `zunal` ballot, `gunal` ballot-like. Memory aid: four about your own activity (`una`, `uwa`, `owe`, `uro`), two about other people (`awe`, `ewa`), two about feeling good and being well (`ode`, `oba`), then `uda`. -->
-<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #sake-inventory | rows 80ecbcbd8634 | prose a4a406cd6933 | first stamp by agent 2026-12-12
-rows: 1 (src/grammar/sakes/core.ts)
-row reserved.sakeSlot | word | open | rejects sakeSlot
-  slot: z|d|b|v|h|x|y
-  note: A sake word is a stance on a belonging, an unowned noun, or the clause, and these slots are none of those.
-  advice: For *walks healthily*, use the clause stance (`thobatham`).
-  accept: zewal gawethal.
-  reject: zuwatham vezuyol.
--->
 
 Nine roots are the sakes you can name, and no other root takes the sake form. Each of them is also the root of an everyday object, shown under **Same root as**. The root means the sake in the English column only when it has mid-word `th` and a stance vowel after it (the vowel for *serves* or *detracts from*, taught below).
 
@@ -253,10 +243,10 @@ One noun can take both a `tha` word and a `thu` word. The pair can go either way
 
 ### Word shape {#word-shape}
 <a id="sake-stake"></a>
-<!-- Agent summary: Sake word = sake root + mid-word `th` + stance vowel + ending. Stance vowel: `a` serves (met), `u` detracts from (unmet); memory aid: how much of the sake is in (`a` the payoff, `u` none). Ending `-l`, `-m` or `-r` on the one *how long the effect lasts* scale, never `-n`. Slot: on `/ɡ/` it describes a noun you keep; on `/th/` it says how the event itself stands toward the sake: `zazozon vezuyol thuwatham.` (the talking serves my competence) vs `zazozon vezuyol thuwathum.` (detracts from it). On `/ɡ/` after `zazozon` it would describe Azozon. Any sake root works on `/th/`, and two `/th/` sake words can stand together: `zuwen vudurol thunatham thodethar.` Without mid-word `th` the root keeps its everyday sense: `gunal` ballot-like, `hodel` adverb from strawberry. -->
+<!-- Agent summary: Sake word = sake root + mid-word `th` + stance vowel + ending. Stance vowel: `a` serves (met), `u` detracts from (unmet); memory aid: how much of the sake is in (`a` the payoff, `u` none). The stance is one vowel: two vowels in a row after `th` make no sake word. Ending `-l`, `-m` or `-r` on the one *how long the effect lasts* scale, never `-n`. Slot: on `/ɡ/` it describes a noun you keep; on `/th/` it says how the event itself stands toward the sake: `zazozon vezuyol thuwatham.` (the talking serves my competence) vs `zazozon vezuyol thuwathum.` (detracts from it). On `/ɡ/` after `zazozon` it would describe Azozon. Any sake root works on `/th/`, and two `/th/` sake words can stand together: `zuwen vudurol thunatham thodethar.` Without mid-word `th` the root keeps its everyday sense: `gunal` ballot-like, `hodel` adverb from strawberry. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #word-shape | rows 44a698514e8e | prose 0a549db3a3a0 | confirmed by agent 2026-12-14, prose changed
-rows: 8 (src/grammar/sakes/core.ts)
+stamp: #word-shape | rows f58ad1c99b0a | prose 6ac2e4a05abd | confirmed by agent 2026-12-16, prose changed
+rows: 10 (src/grammar/sakes/core.ts)
 form sake | set parser.WORD_XFAMILY_CONSTRUCTIONS
 form thunam = autonomy | set overlay.sake
 form thuwam = competence | set overlay.sake
@@ -279,10 +269,11 @@ row sakeStackedVowel | word | open | rejects sakeStackedVowel
   slot: stance 2 letters
   note: A sake stance is one vowel, and two vowels after `th` have no reading as a stance.
   advice: Write one stance vowel after `th`: `a` for serves, `u` for detracts from.
+  also cites: sakes.md#word-shape
   accept: zazozon guwatham.
   reject: zazozon guwathaol.
 row sakeEnding | word | allowed | rejects sakeEnding
-  slot: -n
+  slot: -n|rl|rm|rn
   accept: zazozon vezuyol thuwatham.
   reject: zazozon vezuyol thuwathan.
 row word.xFamily.sake | word | allowed
@@ -301,18 +292,30 @@ row overlay.sake.th | word | allowed | each member of overlay.sake
   slot: th {overlay.sake}
   reads: frame:sake | family sake | reach clause | key overlay:sake:th
   accept: zuwen vudurol thunatham thodethar.
+row reserved.sakeSlot | word | open | rejects sakeSlot
+  slot: z|d|b|v|h|x|y
+  note: A sake word is a stance on a belonging, an unowned noun, or the clause, and these slots are none of those.
+  advice: For *walks healthily*, use the clause stance (`thobatham`).
+  accept: zewal gawethal.
+  reject: zuwatham vezuyol.
 row reserved.sakeEnding | word | closed | rejects sakeEnding
   slot: -n
   decision: D-36
   advice: End the sake word in `-l`, `-m` or `-r`.
   accept: zewal gawethal.
   reject: zazozon vezuyol thuwathan.
+row reserved.sakeEndingAfterR | word | open | rejects sakeEnding
+  slot: -rl|rm|rn
+  note: A sake word's ending is one letter on the scale of how long the effect lasts, and `-rl`, `-rm` and `-rn` name no step of it.
+  advice: End the sake word in `-l`, `-m` or `-r`.
+  accept: zewal gawethar.
+  reject: zazozon vezuyol thuwatharn.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *Reach: [the whole claim](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Your own comment, outside what a question asks](clause.md#which-covers-which) · Doubling: [with another of its kind, either order says the same](clause.md#which-covers-which)*
 <!-- /trait-badge -->
 
-Every sake word has the same four parts: a sake root, mid-word `th`, a stance vowel, and an ending. The stance vowel is `a` when the thing pays the sake off and `u` when it subtracts from it. The ending is `-l`, `-m`, or `-r`, on the one scale of how long the effect lasts, and never `-n`.
+Every sake word has the same four parts: a sake root, mid-word `th`, a stance vowel, and an ending. The stance vowel is `a` when the thing pays the sake off and `u` when it subtracts from it. The stance is one vowel, so two vowels in a row after `th` make no sake word. The ending is `-l`, `-m`, or `-r`, on the one scale of how long the effect lasts, and never `-n`.
 
 <!-- cheat-sheet: why-allowed -->
 | Ageben | Use | English | Cue |
