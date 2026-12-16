@@ -39,10 +39,13 @@ Check with `npm run verify -- --changed` only, never the full `npm run verify`, 
 - Never link to a file under `docs/backlog/` or `docs/plans/`; name it by filename in backticks, and cite an epic's or a lone story's section as `` `name.md#id` ``.
 - Commit only the paths you changed: `git add <paths>` and `git commit -m "<message>" -- <paths>`, the message ending with the attribution lines the session gives you, if any. Never commit files under `tmp/`.
 - If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s).
+- **Driver worktree.** When your prompt names a driver worktree (``Driver worktree: `<path>` ``), you run as a subagent of the runner's driver session, not as a `claude -p` process: that path is your checkout, so start every Bash command with `cd <path> && `, read every path your prompt names under it, and give every Read and Edit a path under it. The end of your turn ends you, so wait in the foreground for everything you start, and end with only the short hand-back your file names for a driver worktree: the runner reads your files, and only the driver sees your message.
 <!-- /generated -->
 
 ## Stop and report
 
 Write the result file (step 7, *Result*) as your last tool call, even when you applied nothing or stopped on a failure. When a Bash call still fails after its classifier retries, write the result file with what landed so far and stop.
+
+**Driver worktree** (*Repo rules*): your final message is only the result file's path, in place of the one below.
 
 Final message, at most about 60 words: the ids applied and reverted, the sketches left as `needs-user` with their reasons in a few words each, the opportunities marked to notify, and anything wasteful in your own run, or none.

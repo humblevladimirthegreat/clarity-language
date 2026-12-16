@@ -47,7 +47,7 @@ The handoff is `docs/plans/active/<id>.md` on the run branch. Phase 1's prefligh
 
 ## Phase report
 
-Write the report to the path your prompt names as your last tool call, after your last commit, then return it as your final message. A missing report fails the phase. It holds these lines, in about 150 words, and on `PARKED` the section below, which the limit does not count:
+Write the report to the path your prompt names as your last tool call, after your last commit, then return it as your final message (under a driver worktree, only its first lines: **Harness**). A missing report fails the phase. It holds these lines, in about 150 words, and on `PARKED` the section below, which the limit does not count:
 
 - the first line: `DONE` (the Definition of Done holds and the handoff is deleted), `HANDOFF` (a next phase goes on from your handoff) or `PARKED` (a decision is the user's, or a Bash failure stopped you);
 - `- Incidents:` each leaf that failed or was started again, each handoff you had to fix, each closed file you fixed, any mismatch, or `none`; the line is required;
@@ -63,11 +63,12 @@ On `PARKED` the report ends with an `## Open decisions` section in the shape of 
 - Never `cd` into a worktree: a bare `cd` moves your whole session there, and a hook refuses it. Use `git -C <wt>` or a subshell (`( cd <wt> && … )`).
 - The shell is zsh: an unquoted glob that matches nothing fails the whole command (`no matches found`), so quote every glob you pass to a tool (`--include='*.ts'`) and check that a path glob matches before you use it. An unquoted `$VAR` holding several paths is one argument; write the paths inline.
 - The stash stack is shared by the main checkout and every worktree, so never run `git stash`. To set changes aside, copy the files under `tmp/scratch/` and copy them back.
+- **Driver worktree.** When your prompt names a driver worktree (``Driver worktree: `<path>` ``), you run as a subagent of the runner's driver session, not as a `claude -p` process: that path is your checkout, so start every Bash command with `cd <path> && `, read every path your prompt names under it, and give every Read and Edit a path under it. The end of your turn ends you, so wait in the foreground for everything you start, and end with only the short hand-back your file names for a driver worktree: the runner reads your files, and only the driver sees your message.
 <!-- /generated -->
 
 ## Harness
 
 - Choose each subagent's `model` and `effort` by **Model and effort** in `run-leaf`. Under the runner's `fableOverride`, a hook runs an Agent call on `fable` when its `model` is `opus`. Pass the model you chose regardless; never write `fable` yourself.
-- **As a subagent of the driver session** (your prompt opens with your launch request), no completion notice reaches you once your turn ends, since that ends you: never end your turn to wait, and never start a leaf with `run_in_background`. Wait for leaves and long checks in the foreground, as quiet verification in `conducting.md` says for an owner that is a subagent.
+- **Driver worktree** (*Repo rules*): no completion notice reaches you once your turn ends: never end your turn to wait, and never start a leaf with `run_in_background`. Wait for leaves and long checks in the foreground, as quiet verification in `conducting.md` says for an owner that is a subagent. Your final message is then only your report's first line and the report's path, the runner reading the file; on `PARKED`, add the `## Open decisions` section or the `- Blocked:` line, and when your final verify failed, the `- Checks:` line.
 - A command whose file list is a variable (`grep … $f`) reads stdin when the variable is empty and hangs until the Bash timeout: guard it with `[ -n "$f" ] &&`, or add `</dev/null`. A call that times out moves to the background: stop it by the ID in the timeout message, or it keeps your process alive after your report.
 - When a Bash call still fails after the classifier retries of `AGENTS.md`, stop where you are, even mid-cluster, and leave uncommitted work as it is: report `PARKED` with a `- Blocked:` line naming the failing command, the cluster you were in and what is uncommitted, instead of an `## Open decisions` section. The runner parks the story on it for the user.

@@ -62,11 +62,14 @@ When the report's output is long, it saves it to a file; grep or slice that file
 - Files under `tmp/` go in a tier folder; scratch scripts and probes go in `tmp/scratch/`.
 - Never link to a file under `docs/backlog/` or `docs/plans/`; name it by filename in backticks, and cite an epic's or a lone story's section as `` `name.md#id` ``.
 - If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s).
+- **Driver worktree.** When your prompt names a driver worktree (``Driver worktree: `<path>` ``), you run as a subagent of the runner's driver session, not as a `claude -p` process: that path is your checkout, so start every Bash command with `cd <path> && `, read every path your prompt names under it, and give every Read and Edit a path under it. The end of your turn ends you, so wait in the foreground for everything you start, and end with only the short hand-back your file names for a driver worktree: the runner reads your files, and only the driver sees your message.
 <!-- /generated -->
 
 ## Stop and report
 
 When a Bash call still fails after its classifier retries, stop and report it.
+
+**Driver worktree** (*Repo rules*): your final message is only the tips file's path and its commit hash, or *no findings*, in place of the report below.
 
 At most about 100 words:
 

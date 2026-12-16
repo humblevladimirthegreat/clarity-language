@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import { finishLaunch, waitForRequest } from "./launch-driver.ts";
 import { mockGit } from "./lib/git-mock.ts";
 import { agentTree, findAgent } from "./lib/agent-tree.ts";
-import { claim, heartbeatAge, launchesDir, type LaunchRequest } from "./lib/launch-requests.ts";
+import { beat, claim, heartbeatAge, launchesDir, launchNote, promptPath, requestLaunch, requestText, type LaunchRequest } from "./lib/launch-requests.ts";
 import { priceTranscript, repoProjectDirs } from "./lib/token-report-story.ts";
 
 const T0 = Date.parse("2026-12-16T12:00:00.000Z");
@@ -63,6 +63,57 @@ describe("launch-driver", () => {
     assert.equal(await waitForRequest(dir, 60_000, clock, 7), null);
     assert.equal(now, T0 + 60_000);
     assert.equal(heartbeatAge(dir, now), 0, "the last poll beat");
+  });
+
+  it("wait prints a request in its short form, the prompt a one-line pointer to the file that holds it whole", async () => {
+    const runs = join(root, "runs.jsonl");
+    const whole = request("alpha-p2-dry", 0, runs);
+    const prompt = `${launchNote(whole.cwd, whole.id)}Carry out phase 2 of story alpha.\n\nA long prompt the driver never reads.`;
+    beat(dir, new Date(T0));
+    let now = T0;
+    let printed = "";
+    // The runner writes the request; the driver's wait, at the runner's first poll, claims it and prints it.
+    const clock = {
+      now: () => now,
+      sleep: async (ms: number) => {
+        now += ms;
+        if (printed) return;
+        const claimed = await waitForRequest(dir, 60_000, { now: () => now, sleep: async () => {} }, 7);
+        assert.ok(claimed);
+        printed = requestText(claimed);
+        writeFileSync(join(dir, `${claimed.id}.response.json`), JSON.stringify({ schema: 1, id: claimed.id, agent: "a1", driverSession: null, end: at(now - T0), error: null }));
+      },
+    };
+    await requestLaunch(dir, { ...whole, prompt }, { clock });
+    const file = promptPath(dir, "alpha-p2-dry");
+    assert.equal(
+      printed,
+      [
+        "launch-driver: request alpha-p2-dry",
+        "  agent: phase-owner",
+        "  model: opus",
+        "  effort: high",
+        "  description: runner alpha-p2-dry",
+        "  resume: none",
+        `  prompt: Your launch request is \`alpha-p2-dry\`. Read \`${file}\` and follow it word for word as your task.`,
+      ].join("\n"),
+    );
+    assert.equal(existsSync(file), false, "the runner removes the prompt file with the request's");
+  });
+
+  it("wait writes the prompt file of a request from a runner before prompt files, and done removes it", async () => {
+    const runs = join(root, "runs.jsonl");
+    writeFileSync(runs, `${JSON.stringify({ schema: 2, role: "phase", story: "alpha", proposal: "alpha.md", phase: "P2", session: "alpha-p2-old", start: at(0), head_start: null })}\n`);
+    writeFileSync(join(dir, "alpha-p2-old.request.json"), JSON.stringify(request("alpha-p2-old", 0, runs)));
+    const clock = { now: () => T0, sleep: async () => {} };
+    const claimed = await waitForRequest(dir, 0, clock, 7);
+    const file = promptPath(dir, "alpha-p2-old");
+    assert.equal(claimed?.promptFile, file);
+    assert.equal(readFileSync(file, "utf8"), "Carry out phase 2. Your launch request is `alpha-p2-old`.");
+    assert.doesNotMatch(requestText(claimed!), /Carry out/, "the printed form never holds the prompt");
+    const git = mockGit({}, { ok: false, out: "fatal: not a git repository", reason: "other" });
+    finishLaunch(dir, "alpha-p2-old", "a1", null, { now: new Date(T0 + 1000), projects: [], mainRoot: join(root, "main"), git });
+    assert.equal(existsSync(file), false);
   });
 
   it("done writes the launch's line, its cost the agent's transcript tree priced as token-report prices it, and the response", () => {
