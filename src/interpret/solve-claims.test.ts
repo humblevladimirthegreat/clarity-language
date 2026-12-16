@@ -1,6 +1,6 @@
 /** Solver tests: what a named thing's words claim (row 14), a graded adjective (relations.md#likeness), always-except (restrictors.md#always-hual) and verdicts on a negative question (row 34). */
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { before, describe, it } from "node:test";
 
 import { buildLog } from "./log.js";
 import { readText } from "./read.js";
@@ -8,6 +8,10 @@ import { clashes, type SolveOptions } from "./solve.js";
 import { follows } from "./solve-questions.js";
 import type { Reading } from "./types.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
+import { warmSolver } from "./solve-warm.js";
+
+// The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
+before(warmSolver);
 
 const tables = loadDefaultTables();
 const q = (text: string): Reading => readText(text, tables)[0]!;

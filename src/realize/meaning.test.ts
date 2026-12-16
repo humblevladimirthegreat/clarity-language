@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, it } from "node:test";
+import { before, describe, it } from "node:test";
 
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { buildLog, readQuestion } from "../interpret/log.js";
@@ -19,6 +19,9 @@ import { Projector, project, type MeaningLink, type MeaningReading, type Meaning
 import { type CorpusEntry, corpus } from "../round-trip/corpus.js";
 
 // test-shard-group: doc-example-index
+
+// The doc examples read and projected, once per shard: setup, not the first test's time.
+before(() => void corpus());
 
 const here = dirname(fileURLToPath(import.meta.url));
 const rootDir = join(here, "..", "..");

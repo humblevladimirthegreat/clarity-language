@@ -1,10 +1,14 @@
 /** Solver tests: a short reply's carried person terms keep the people of their own turn (fill-ask-jobs.md#short-replies). */
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { before, describe, it } from "node:test";
 
 import { buildLog } from "./log.js";
 import { clashes, type SolveOptions } from "./solve.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
+import { warmSolver } from "./solve-warm.js";
+
+// The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
+before(warmSolver);
 
 const tables = loadDefaultTables();
 const base: SolveOptions = { lexicon: tables };
