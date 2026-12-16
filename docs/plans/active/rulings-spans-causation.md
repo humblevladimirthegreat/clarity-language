@@ -1,6 +1,6 @@
 # Handoff: rulings-spans-causation
 
-**Status:** IN PROGRESS, 2026-12-16, phase 2 done: C1, C1b (the as-of words) and C2a (islands, items 6 to 8) are committed and green, the full `verify` passed; C2b (spans, items 1, 2, 4, 5), C3 and C4 are left. Decision 1 is the user's, (a).
+**Status:** IN PROGRESS, 2026-12-16, phase 3 done: C1, C1b, C2a and C2b (spans, items 1, 2, 4, 5) are committed and green, the full `verify` passed; C3 (item 3, the solver's aside row) and C4 (the close) are left. Decision 1 is the user's, (a).
 
 Story `rulings-spans-causation.md`; design `grammar-rulings.md#spans-causation`, worked as `grammar-rulings.md#how` says, with decision 4 of `grammar-rulings.md#open-decisions`.
 
@@ -9,11 +9,11 @@ Story `rulings-spans-causation.md`; design `grammar-rulings.md#spans-causation`,
 Clusters: **C1** causation (rows, pages, the hinge stack, the closed-hinge `same` pairs), **C2a** islands, **C2b** spans parser (rows, pages, `/y/` spans, loans, topics in an aside, the cite's `-r`), **C3** the solver's aside row, **C4** the close (views, stamps, diffs, full checks).
 
 - D1 (every repro ran first, already-settled items recorded): holds, phase 1; the outputs are under Facts.
-- D2 (item 1, rule 4, `glegol y[odoze].` fails with `ySpanType`): C2b, open. Today it fails `turnWordBare`.
-- D3 (item 2, rule 1, `zazozon D<kimchi> vayebel.`): C2b, open; by the user's decision 1 (a) it holds by an accept witness and a `same` pair, with no parser change.
+- D2 (item 1, rule 4, `glegol y[odoze].` fails with `ySpanType`): C2b, holds, phase 3.
+- D3 (item 2, rule 1, `zazozon D<kimchi> vayebel.`): C2b, holds, phase 3; by the user's decision 1 (a) it holds by an accept witness and a `same` pair, with no parser change.
 - D4 (item 3, rule 6, a turn with an aside is read and `? zazozon vezuvel.` answered): C3, open.
-- D5 (item 4, rule 1, a topic word inside an aside is rejected): C2b, open.
-- D6 (item 5, rule 1, a `-r` inside a cite binds nothing outside it, with a witness): C2b, open. Already settled in the reader (Facts); only the witness is left.
+- D5 (item 4, rule 1, a topic word inside an aside is rejected): C2b, holds, phase 3.
+- D6 (item 5, rule 1, a `-r` inside a cite binds nothing outside it, with a witness): C2b, holds, phase 3 (already settled in the reader; the witness and a reader test were added).
 - D7 (item 6, rule 1, a clause with two islands is rejected): C2a, holds, phase 2.
 - D8 (item 7, rule 4, a nested island is a reject witness of `islandSlotRole`, the section a further cite): C2a, holds, phase 2.
 - D9 (item 8, rule 4, a role letter on an island's edge fails with a rejection id): C2a, holds, phase 2.
@@ -44,37 +44,31 @@ Clusters: **C1** causation (rows, pages, the hinge stack, the closed-hinge `same
 - D8: `islandSlotRole` cites *A clause has at most one island, and islands do not nest.* and keeps its nested reject witness (rule 4).
 - D9: `z{ hogugem zazozon } vayebel.`, `{ hogugem zazozon }z vayebel.` and `zazozon th{ … } vayebel.` are reject witnesses of the new row `islandEdgeLetter` (rule 4: a new id, since the word grammar's error names no rule); the pending verdict is gone.
 - D16: `npm run engine-diff -- --diff` after C1b shows 294 differences, all in `sub`: 207 accept to `reject hingeStack`, 10 `shortReplyNoSentence` to `hingeStack`, 77 added (the substitutions of C1's new doc examples). No as-of word is in any of them.
+- D2: `glegol y[odoze].`, `glegon y[odoze].`, `glegol y<abc>.`, `glegol y@<Sam>.`, `glegon y@[azozon alazun].` and `welazem glegol y[odoze].` are reject witnesses of `ySpanType` (rule 4), which also cites `spans-as-words.md#mention`; `src/parse/invalid-forms.test.ts`.
+- D3: `zazozon D<kimchi> vayebel.` is an accept witness of `word.family.foreign`, with a `same` pair against the lowercase spelling, citing the reworded sentence of `spans.md#loans` (rule 1's intuitive branch, the user's decision 1 (a)).
+- D5: the new row `asideTopic` (`src/grammar/spans/words.ts`) has eight reject witnesses, `zazozon vowurol th(xodozel zalen gamezem).` first (rule 1); `src/parse/invalid-forms.test.ts`.
+- D6: `xazozon zalazun d[zazozor vowurol] vezuyol.` is an accept witness of `sentence.npPackage.WritingSpan`, which cites the `-r` sentence of `quote-contents.md#topic-quotes`; `src/interpret/read.test.ts` (*a point-back inside a quote looks only within the quote*) asserts that the `-r` has no antecedent.
 
 ## Closed files
 
-`src/grammar/causation/because.ts`, `src/grammar/causation/core.ts`, `src/grammar/dependents/hinges.ts`, `src/interpret/equal.ts`, `src/interpret/equal.test.ts`, `docs/meta/interpreter.md` (C3 may edit its classification note), `docs/grammar/beginner/fault.md`, `docs/grammar/beginner/causation.md`, `docs/grammar/intermediate/cause.md`, `docs/grammar/intermediate/because-and-iff.md`, `docs/grammar/beginner/dependents.md` (its `#hinges` stamp only), `src/grammar/spans/islands.ts`, `docs/grammar/intermediate/scope-islands.md`, `src/parse/enforce-rows.ts`, `src/parse/tokenize.ts`, `src/parse/parse-core.ts` (C2b may add one call beside `enforceIslandEdges`, see Facts). Every section whose rows changed so far has its stamp confirmed (`#choosing-a-hinge`, `#scope-islands` in phase 2).
+`src/grammar/causation/because.ts`, `src/grammar/causation/core.ts`, `src/grammar/dependents/hinges.ts`, `src/interpret/equal.ts`, `src/interpret/equal.test.ts`, `docs/meta/interpreter.md` (C3 may edit its classification note), `docs/grammar/beginner/fault.md`, `docs/grammar/beginner/causation.md`, `docs/grammar/intermediate/cause.md`, `docs/grammar/intermediate/because-and-iff.md`, `docs/grammar/beginner/dependents.md` (its `#hinges` stamp only), `src/grammar/spans/islands.ts`, `docs/grammar/intermediate/scope-islands.md`, `src/parse/enforce-rows.ts`, `src/parse/tokenize.ts`, `src/parse/parse-core.ts`, `src/parse/enforce.ts`, `src/parse/enforce-structure.ts`, `src/grammar/spans/words.ts`, `docs/grammar/intermediate/quote-contents.md`, `docs/grammar/intermediate/spans-as-words.md` (its read-by block only), `src/parse/invalid-forms.test.ts`, `src/interpret/read.test.ts`. Every section whose rows changed so far has its stamp confirmed (`#choosing-a-hinge`, `#scope-islands` in phase 2; `#writing`, `#loans` and `#y-spans` of the spans page in phase 3, where `#topic-quotes` got its first stamp).
 
 ## Clusters left
 
 In order.
 
-1. **C2b, spans parser** (D2, D3, D5, D6; ~40k).
-   - `src/grammar/spans/core.ts:241-259` (`ySpanType`: the comment at `:242` and the witness `{ text: "glegol y[odoze].", rejection: "turnWordBare" }` at `:258`, which becomes a plain reject witness, with `glegon y[odoze].` and `glegol y<abc>.`), `:121-130` (`word.family.foreign`, homed on `#loans`: item 2's cite, the accept witness `zazozon D<kimchi> vayebel.` and a `same` pair with the lowercase spelling go here, or on a new row), `:326-335` (pending verdicts; `:330` is item 2's and goes)
-   - `src/grammar/spans/words.ts:141-148` (the `quote-contents.md` pending verdicts): a new rejection row for item 4 citing *It starts with your topic, and a topic word is not allowed inside it.* (`quote-contents.md#topic-quotes`), and item 5's accept witness `xazozon zalazun d[zazozor vowurol] vezuyol.` on a row that cites *A `-r` inside a cite can't point back to a word outside it, because the quoted words were said before the surrounding sentence existed.*
-   - `src/parse/enforce-structure.ts` (`enforceTurnWordMods`, about `:694-707`): item 1, raise `ySpanType` when the `gl-` word right before a `/y/` span is a mention marker (`markMentions`, `src/parse/classify.ts:884`, marks it), before `turnWordBare`; `welazem y<abc>.` and `y<abc> gelazem.` keep `turnWordBare`
-   - `src/grammar/speech/more-turns.ts:192-208` (`turnWordBare`: its comment and note name the span case; its witnesses have no mention, so they stay)
-   - item 4's engine: see Facts, *Item 4, how the outer parse can reject*
-   - `docs/grammar/beginner/spans.md:194` (`#loans`: the sentence *Ageben letters outside the brackets are always [lowercase](phonology.md).* is reworded per decision 1, and its agent summary at `:169`), `:202-251` (`#y-spans`: say that the mention marker does not go before a `/y/` span, if the page is to teach item 1's rejection; the row's note already says a mention neither calls nor reacts)
-   - `docs/grammar/intermediate/quote-contents.md:89-96` (`#topic-quotes`: prose already states items 4 and 5; only the block and stamp)
-   - `src/parse/invalid-forms.test.ts`, `src/grammar/ids.generated.ts` (`npm run grammar-sets -- --write` after a new rejection row), `src/interpret/predicate-fns.ts` (a key for each new `predicate`), `docs/meta/unassigned-reserved.md` (generated; only if a reservation row changes)
-2. **C3, the solver's aside row** (D4; ~29k before its test and fixture).
+1. **C3, the solver's aside row** (D4; ~29k before its test and fixture). Run `npm run sweep -- --save` before its first edit.
    - `src/interpret/translate.ts` (the dispatch in `Translator.reading()`), `src/interpret/translate-links.ts:255-290` (row 52, which names an aside), a new `src/interpret/translate-aside.ts` with its test
-   - `src/grammar/spans/core.ts:132-153` (`spanSlot.aside`, or `token.writingSpanSlot` at `:47-60`: the row that takes the `solve` entry and its `table` line), `:327-331` (the pending verdicts on a span's reading)
-   - `docs/grammar/beginner/spans.md:252-346` (`#asides-th`, read for the meaning; edited only if the stamp's comparison asks)
+   - `src/grammar/spans/core.ts` (`spanSlot.aside`, or `token.writingSpanSlot`: the row that takes the `solve` entry and its `table` line; the pending verdicts on a span's reading, whose `why` is *the solver leaves every turn with a span (`noRow unit:writingSpan`)*)
+   - `docs/grammar/beginner/spans.md` (`#asides-th`, read for the meaning; edited only if the stamp's comparison asks)
    - `docs/meta/solver.md` (the translation table's generated line), `docs/meta/interpreter.md` if the classification note changes
-   - C3 reopens `src/grammar/spans/core.ts` after C2b; take it in the same phase, or list the file as open.
-3. **C4, the close** (D17, D18, D19, D20, D21, D22, D23): `npm run grammar-rows -- --render --write`, `npm run unassigned-rows -- --write`, `npm run page-readers -- --write` (a page whose block changed fails `page readers` until it runs), `npm run grammar-rows -- --confirm` for each section whose stamp fails, `node scripts/find.mjs --from 35ebf95c6 --count`, `npm run engine-diff -- --diff`, the full `verify`, `npm run build`.
+2. **C4, the close** (D17, D18, D19, D20, D21, D22, D23): `npm run grammar-rows -- --render --write`, `npm run unassigned-rows -- --write`, `npm run page-readers -- --write` (a page whose block changed fails `page readers` until it runs), `npm run grammar-rows -- --confirm` for each section whose stamp fails, `node scripts/find.mjs --from REV --count` (REV under Facts), `npm run engine-diff -- --diff`, the full `verify`, `npm run build`. After C2b all of these were run and are clean; C4 repeats them after C3.
 
 ## Open files
 
-- `src/parse/enforce-structure.ts`: C2b edits `enforceTurnWordMods` only. `enforceHingeStack`, `enforceUnitList`, `enforceIsland` and `structureVisitor` are done.
-- `src/parse/enforce.ts`: C2a added `enforceIslandEdges`; C2b adds here only if item 4's check lands beside it.
-- `src/interpret/predicate-fns.ts`, `src/parse/invalid-forms.test.ts`, `src/grammar/ids.generated.ts` (generated): each cluster adds its lines.
+- `src/grammar/spans/core.ts`: C3 adds the `solve` entry and drops the pending verdicts it settles; its C2b edits (`ySpanType`, `word.family.foreign`, `sentence.npPackage.WritingSpan`) are done.
+- `docs/grammar/beginner/spans.md`: `#loans` is done; C3 touches `#asides-th` only if its stamp asks.
+- `src/interpret/predicate-fns.ts`, `src/grammar/ids.generated.ts` (generated): each cluster adds its lines.
 - `docs/meta/unassigned-reserved.md` (generated), `scripts/lib/test-doc-reads.json` (record each test you edit with `npm run test-doc-reads -- --write FILE`).
 
 ## Facts
@@ -127,10 +121,16 @@ In order.
 - `islandPerClause`: row in `spans/islands.ts`, predicate `clauseHasOneIsland(units)` (`src/parse/enforce-rows.ts`, a key of `UNITS_PREDICATES` and `PREDICATE_FNS`), run by `structureVisitor`'s new `exit` on a clause. It counts islands at any depth of the clause's own units and skips a clause inside, so `zazozon { … } vayebel xal zalazun { … } vayebel.` parses.
 - `islandEdgeLetter`: `segmentUtterance` (`src/parse/tokenize.ts`) sets `letter` on an `islandEdge` segment when a bare role letter (`th`, `gl`, or one of `z d b v g h w x y`) is written against the brace; `enforceIslandEdges(text)` (`src/parse/enforce.ts`) throws, called in `parseWithTables` (`src/parse/parse-core.ts`) right after `enforceSpanClosers(text)`.
 - `find.mjs --from 35ebf95c6 --count` after C2a: 0. No doc example or substitution meets either island rule (the engine diff did not change).
-- **Item 4, how the outer parse can reject.** The outer parse never reads a span's inside: `zazozon vowurol th(zzzz).` and `zazozon d[zazozon d(odoze) vayebel] vezuyol.` are accepted, and only the reader parses the words (`quoteReadings`, `src/interpret/read-terms.ts:75-99`: `tryParseWithTables(text, tables, aside ? (passing ? { aside: passing } : {}) : { cite: true })`, `passing` from `result.resolve?.asides?.get(word)`, `text` from `spanInside(payload).text`). So the rejection needs a new step in `parseWithTables` after `enforceResult`: for each aside word (`family.kind === "writingSpan"`, `bracket === "("`), parse its words the same way; skip a text that is itself rejected (catch only a parse rejection, and rethrow the new id so an aside nested in an aside is reached), and throw the new id when a body's `linker` has `topicEffect(linker) !== "none"` (`src/parse/linkers.ts`: `introduce`, `return` or `clear`; a published linker and a clause join are `none`, and a sequence linker `xan` is `clear`, so decide it by the page) or the body has a `topicMarker`. Probed today, all accepted: `th(xodozel zalen gamezem)`, `th(x[odoze] zalen gamezem)`, `th(glegol x[odoze] zalen gamezem)`, `th(zalazun vezuvel. xodozel zalen gamezem)`, `g(xodozel zalen gamezem)`; `th(xugorom zalazun vezuvel)` and `th(xromowal zalazun vezuvel)` must stay accepted. An aside inside a cite is not reached, since a cite's words are not parsed by the outer parse.
-- **Item 5.** No row cites the `-r` sentence yet; every `#topic-quotes` sentence is a pending verdict in `spans/words.ts` (*no row field states where a topic reaches*). A row needs a construction or rejection id; if none fits, the witness can go on `sentence.npPackage.WritingSpan` (`spans/core.ts:15-32`) as a further cite.
-- **Item 2.** Check with `grammar-rows --check` that the `same` pair reads alike before choosing the row; `lowerNative` lowers the letter before any word is read.
 - A rejection row whose rule is code is `shape: "predicate"` with `rejection`, `predicate` (a key of `PREDICATE_FNS`, `src/interpret/predicate-fns.ts`, with `stays` and `why`), `status: "allowed"`, `message` and a `cite`; `closedSpanBracket` and `islandEdgeLetter` are text-level models.
+
+**Phase 3.**
+
+- **REV for D19 is the fork from `main`** (`git merge-base HEAD main`, `fb759dd68` in phase 3): the runner rebases the branch between phases, so `35ebf95c6` is no longer on it. `node scripts/find.mjs --from fb759dd68 --count` after C2b: 0.
+- `npm run engine-diff -- --diff` after C2b: the same 294 differences as after C1b (207 accept to `reject hingeStack`, 10 `shortReplyNoSentence` to `hingeStack`, 77 added), so C2b changed no doc example or substitution. The phase's baseline kept the start record of `487ad823` (its engine inputs match the fork).
+- `enforceTurnWordMods` (`src/parse/enforce-structure.ts`) throws `ySpanType` when a call's or a reaction's `glAdjs` hold a word with `reading === "mention"`, before `turnWordModifier` and `turnWordBare`; `welazem y[odoze].`, `welazem y<abc>.` and `y<abc> gelazem.` keep `turnWordBare`. `spans-as-words.md#mention` already taught it (*A mention marker does not go under `/y/`, because a call or a reaction is not about a spelling.*), so no page changed for item 1.
+- `enforceAsideTopics(result, parseInside)` (`src/parse/enforce.ts`, a key of `PREDICATE_FNS`): for each aside of `result.resolve.asides` it parses the aside's words with `{ aside }` (`parseIn` in `parse-core.ts`, right after `enforceResult`, so an aside in an aside is reached) and throws `asideTopic` on a body whose `linker` introduces a topic or returns to anything but a sentence linker. Words that do not parse are skipped, the reader's to report. Still accepted inside an aside: a published linker (`xugorom`), a number linker (`xromowal`), `xan`, `xevewom`, `xavedam`, a clause join, `zalen`, a return to a linker (`xugoror` after `xugorom`); an aside inside a cite is not read.
+- `sameReadings` never reads a resume as its antecedent (`zazozon vayebel xal zazozor vowurol.` differs from the same sentence with `zazozon`), so no `same` or `differ` pair can witness item 5; the reader test does.
+- `topic.md#topic`'s sentence *It never follows a clause join and never sits inside a dependent or an aside.* is still a pending verdict of `src/grammar/topic.ts`, whose `why` names `linkerMidSentence`; `asideTopic` now runs its aside part. That file is the story of `grammar-rulings.md`'s topic family, not this one.
 
 **Engine facts.**
 
@@ -155,4 +155,9 @@ In order.
 - **The as-of words are left out of the stack rule only where no dependent opens** (autonomous, *Following the grammar*): `as-of.md#as-of` puts a pair or a resume beside the clause's other words and counts it by its own rows, and decision 4 is about condition and cause hinges; a second word that hosts a stand-in was a stack before C1 and stays one, so the engine diff holds only the decision's changes.
 - **Item 6 counts per clause, not per sentence** (autonomous, *Following the grammar*): the page says *a clause has at most one island*, so two joined clauses may each hold one, and a clause of an island's group stays `islandClauseNested`'s.
 - **Item 8 gets a new id, `islandEdgeLetter`** (autonomous, *Following the grammar*, rule 4's last sentence): the word grammar's error for the lone letter names no rule, so its message would mislead; only a bare role letter glued to a brace raises it (`zazozon {hogugem dodozel} vayebel.` still parses).
+- **A mention marker before a `/y/` call is rejected too** (autonomous, *Following the grammar*): `ySpanType`'s row says a mention under `/y/` neither calls nor reacts, and `spans-as-words.md#mention` says the marker does not go under `/y/`, so `glegol y@<Sam>.` and `glegon y@[azozon alazun].`, which parsed, fail with `ySpanType` as the reaction does. No doc example or substitution held one (`find.mjs --seq overlayKind=mention role=y --count` is 0).
+- **Item 4 gets a new id, `asideTopic`** (autonomous, *Following the grammar*, rule 4's last sentence): `linkerMidSentence`'s message, *comes only at the start of a sentence*, would mislead, since the topic word opens the aside's own sentence.
+- **Item 4, a topic word is one that sets a topic** (autonomous, *Following the grammar*): an introduce or a return of `topic.md#topic`. *Next* and *by the way* (`xan`, `xevewom`, `xavedam`) clear the aside's own copy of the topic and set none, so *(by the way, …)* stays sayable in an aside; nothing an aside binds reaches back out.
+- **Item 4 does not read a cite's words** (autonomous, *Following the grammar*): a cite holds the quoted speaker's exact words, and the outer parse rejects nothing inside one.
+- **Item 5's witness sits on `sentence.npPackage.WritingSpan`** (autonomous, *Code shape*): no row is about a cite's inside, and that row is the cite as one role of the outer sentence.
 - **C2 is split into C2a (islands) and C2b (spans)** (autonomous, *Code shape*): the two share no row file or page, and C2a fit the context left in phase 2.
