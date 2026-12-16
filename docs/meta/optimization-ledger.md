@@ -2566,7 +2566,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-numbers 2026-12-16: promote, one-lookup chains after the fire of 121k (P1 calls 40 to 43) and 105k (P2 calls 33 to 36), over the 50k trigger; not applied: a second fire per agent is outside the *Unattended* envelope (*at most once per agent*), so it stays deferred for the user
   - rulings-comparatives-relations 2026-12-16: promote, one-lookup chains after the fire cost 46k in P2 (calls 58 to 60) and 93k in P3 (calls 39 to 41, 52 to 54), 139k against the 50k trigger. Not applied: a second fire per agent is outside the *Unattended* envelope (*at most once per agent*), so it stays deferred for the user.
   - rulings-stand-ins 2026-12-16: promote, trigger met: after their `lookup-chain` fires, the P1 preflight owner's one-lookup chains cost 141k (calls 31 to 34 and 45 to 48) and P2's 87k (calls 44 to 48), each over 50k; not applied: a second fire per session is outside the *Unattended* envelope (a nudge fires at most once per agent), so it stays deferred for the user
-  - rulings-predication-questions 2026-12-16: promote, P1's chains after its 19:46 fire cost 168k (calls 21-23 66k, 28-30 57k, 55-57 45k), and P3's chain at calls 33-35 after its fire cost 62k, each over the 50k trigger
+  - rulings-predication-questions 2026-12-16: promote, P1's chains after its 19:46 fire cost 168k (calls 21-23 66k, 28-30 57k, 55-57 45k), and P3's chain at calls 33-35 after its fire cost 62k, each over the 50k trigger; not applied: a second fire per agent is outside the *Unattended* envelope (*at most once per agent*), so it stays deferred for the user
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
