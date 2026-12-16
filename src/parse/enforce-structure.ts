@@ -11,7 +11,7 @@ import { rolePronounRoots, isTopicPronoun, isGenericPronoun } from "./resolve.js
 import { isLoneTopic, sentenceBeforeReply, verblessKind, type VerblessContext } from "./verbless.js";
 import { joinHook, RANK_SERIES, RESPECTIVELY_ENDINGS, actWord } from "./series.js";
 import type { Position } from "../grammar/types.js";
-import type { LexWord, Unit, CoordShared, HUnit, NpCoord, ParseResult, Clause, LeftEdge, IslandUnit } from "./types.js";
+import type { LexWord, Unit, CoordShared, HUnit, Hosted, NpCoord, ParseResult, Clause, LeftEdge, IslandUnit } from "./types.js";
 import { doubledVerbSlot } from "./verb-items.js";
 import { hingeSense } from "./scope.js";
 import { unitWord } from "./slot-match.js";
@@ -150,12 +150,15 @@ export function enforceHostedStandIn(units: Unit[], index: number, unit: HUnit, 
  * A hinge with no `/b/` of its own right before another hinge is a stack, whatever the second one hosts (a noun, a
  * stand-in, nothing). Two stacks have a reading: *only because* (`thebem thahum`, `gebem gahum`,
  * because-and-iff.md#choosing-a-hinge) and *even if* (`thezem thohem`, because-and-iff.md#unless-and-even-if). Throws
- * `hingeStack` for any other.
+ * `hingeStack` for any other. An as-of word beside a hinge is no stack, since its resume has no `/b/` and its own rows
+ * count it (`asOfPerHost`, `asOfResumeUnbound`, as-of.md#as-of), unless the second word opens a stand-in's dependent.
  */
-export function enforceHingeStack(lead: { word: LexWord; hosted?: unknown } | undefined, hinge: LexWord): void {
-  if (!lead || lead.hosted || !isHinge(lead.word) || !isHinge(hinge)) return;
-  const stack = `${lead.word.overlay!.gloss} ${hinge.overlay!.gloss.replace(/^because\..*/, "because")}`;
-  if (stack !== "only-if because" && stack !== "although if") throw new ConstructionError("hingeStack", `${lead.word.raw} ${hinge.raw}`);
+export function enforceHingeStack(lead: { word: LexWord; hosted?: unknown } | undefined, hinge: { word: LexWord; hosted?: Hosted | undefined }): void {
+  if (!lead || lead.hosted || !isHinge(lead.word) || !isHinge(hinge.word)) return;
+  const dependent = hinge.hosted !== undefined && isStandIn(hinge.hosted.grounds ?? hinge.hosted.bound);
+  if (!dependent && (isAsOfOverlay(lead.word) || isAsOfOverlay(hinge.word))) return;
+  const stack = `${lead.word.overlay!.gloss} ${hinge.word.overlay!.gloss.replace(/^because\..*/, "because")}`;
+  if (stack !== "only-if because" && stack !== "although if") throw new ConstructionError("hingeStack", `${lead.word.raw} ${hinge.word.raw}`);
 }
 
 /** `+` / `-` of a signed offset in a hosted `/b/` (digitless `brul`, or a measure amount); zero has no sign. */
@@ -428,7 +431,7 @@ export function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
     }
     if (unit.kind === "h") {
       const prev = units[i - 1];
-      enforceHingeStack(prev?.kind === "h" ? prev.unit : undefined, unit.unit.word);
+      enforceHingeStack(prev?.kind === "h" ? prev.unit : undefined, unit.unit);
     }
     if (unit.kind === "h") enforceSayHost(unit.unit);
     if (unit.kind === "h" && isAsOfOverlay(unit.unit.word)) {
@@ -541,7 +544,7 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
         case "npPackage":
           // A noun takes at most one as-of word, a pair or a resume (as-of.md#as-of).
           if (node.pkg.adjs.filter((adj) => isAsOfOverlay(adj.word)).length > 1) throw new ConstructionError("asOfPerHost", "two as-of pairs on one noun");
-          node.pkg.adjs.forEach((adj, i) => enforceHingeStack(node.pkg.adjs[i - 1], adj.word));
+          node.pkg.adjs.forEach((adj, i) => enforceHingeStack(node.pkg.adjs[i - 1], adj));
           return;
         case "hUnit":
           enforceAfterRow("hookedJoinPointBackLandmark", { word: node.unit.word, after: node.unit.hosted?.bound }, tables);

@@ -41,7 +41,8 @@ export const grammar = {
       // A hinge with no `/b/` right before another hinge, whatever the second one hosts (a noun, a stand-in, nothing),
       // on `/th/`, `/h/` or `/ɡ/`, except the gloss pairs only-if + because.* and although + if (enforceHingeStack,
       // enforce-structure.ts). `except` lists roots, not glosses, so the rule stays the named predicate. A hinge before
-      // a grounds channel that hosts a stand-in raises the same id from enforceHostedStandIn.
+      // a grounds channel that hosts a stand-in raises the same id from enforceHostedStandIn. An as-of word is no hinge
+      // here, before or after one: its own rows count it (as-of.md#as-of).
       id: "hingeStack",
       shape: "predicate",
       rejection: "hingeStack",
@@ -60,6 +61,8 @@ export const grammar = {
         "zazozon vowurol thebem thahum blerulal.",
         "zazozon vowurol thezem thohem blerulal.",
         "zerulal gebem gahum blugalal.",
+        "zalazun henam bl_#22,7 vudurul. xazozon henar thahum blerulal vowurol.",
+        "zalazun thohem henam bl_#22,7 haram vudurul.",
       ],
       reject: [
         "zazozon vowurol thahum thebem blarl zalazun vezuvel.",
