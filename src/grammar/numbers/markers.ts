@@ -34,7 +34,16 @@ export const grammar = {
         { anchor: "number-markers.md#letter-codes", quote: "A `_` code may hold letters too, so you can write and say names like these in Ageben." },
         { anchor: "number-markers.md#letter-codes", quote: "In a code, `e` is always the vowel letter, never an exponent." },
       ],
-      accept: ["zazozon debebul g_b12 vozedal.", "zazozon debebul grebubadol vozedal.", "zazozon debebul g_1e vozedal."],
+      accept: [
+        "zazozon debebul g_b12 vozedal.",
+        "zazozon debebul grebubadol vozedal.",
+        // D-61: on `_` an `e` is the vowel letter, so what would be an exponent on an amount is a letter code.
+        "zazozon debebul g_1e vozedal.",
+        "zazozon debebul g_e vozedal.",
+        "zazozon debebul g_5e3 vozedal.",
+        "zazozon debebul g_0e vozedal.",
+        "zazozon debebul g_0e0 vozedal.",
+      ],
       reject: [],
     },
     {
@@ -197,7 +206,7 @@ export const grammar = {
       accept: ["zazozon debebul g_-1 vozedal."],
       reject: ["zazozon debebul g#_1 vozedal."],
     },
-    // ---- the hand entries of unassigned-reserved.md § Numbers — free forms, ### Codes (`_`), that a row now states ----
+    // ---- the reservations of codes (`_`), in unassigned-reserved.md § Numbers — free forms ----
     {
       // D-60: `x` after a code is plural `-x` or a numeric prefix, never a character.
       id: "number.reserved.codeX",
@@ -235,8 +244,8 @@ export const grammar = {
       reject: ["zazozon debebul g_1xzy vozedal."],
     },
     {
-      // D-61, the spellings the word grammar gives no word for. The accepted `_e`, `_1e`, `_5e3`, `_0e` read as letter
-      // codes (`e` is the vowel letter) and stay in the hand entry.
+      // D-61, the spellings the word grammar gives no word for. `_e`, `_1e`, `_5e3` and `_0e` are letter codes (`e` is
+      // the vowel letter), accept witnesses of number.code.
       id: "number.reserved.codeExponent",
       shape: "word",
       slots: [{ body: { markers: ["re"] } }],
