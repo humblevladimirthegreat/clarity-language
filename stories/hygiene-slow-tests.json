@@ -32,29 +32,6 @@
     "by": "agent",
     "value": 6
   },
-  "sessionBuild": {
-    "claimed": "2026-12-16T03:10:42.038Z",
-    "forced": {
-      "by": [
-        "hygiene-dedupe-engine"
-      ],
-      "why": "user confirmed it does not overlap with hygiene-dedupe-engine"
-    },
-    "landingBegun": {
-      "at": "2026-12-16T03:29:24.962Z",
-      "main": "d4795029d1b633dc5243729997b82c4c581ad0be",
-      "step": "merged",
-      "tip": "01231296278b2b6cd3f3809ea204bde224ece752"
-    },
-    "reading": {
-      "resets_at": "2026-12-22T03:00:00.000Z",
-      "used": 13
-    },
-    "sessions": [
-      "5b5aa36f-2626-4672-a9fb-f92d14e98a72"
-    ],
-    "worktree": ".claude/worktrees/hygiene-slow-tests"
-  },
   "skipRetro": false,
   "staged": {}
 }
