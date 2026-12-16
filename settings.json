@@ -6,7 +6,7 @@
   "forceNext": null,
   "haltOnPark": false,
   "owner": null,
-  "parallel": 1,
+  "parallel": 2,
   "phaseCap": null,
   "prioritize": null,
   "reload": false,

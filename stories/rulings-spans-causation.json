@@ -1,7 +1,51 @@
 {
   "created": "2026-12-15T13:19:27.618Z",
   "life": {
-    "status": "todo"
+    "costs": [
+      {
+        "model": "fable",
+        "phase": "1",
+        "units": 0,
+        "usd": 6.33
+      }
+    ],
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 28
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 27
+        },
+        "id": "runner-1",
+        "model": "fable",
+        "step": "phase 1",
+        "usd": 6.33
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 28
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 28
+        },
+        "id": "runner-2",
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    ],
+    "status": "running",
+    "takenUp": "2026-12-16T21:42:20.542Z"
   },
   "priority": {
     "at": "2026-12-15T13:19:27.618Z",

@@ -46304,5 +46304,618 @@
       "id": "rulings-numbers-special-values",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-16T21:42:20.547Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T21:42:20.542Z",
+      "id": "rulings-spans-causation",
+      "kind": "taken-up"
+    },
+    "seq": 2614,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:42:21.762Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-spans-causation",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 2615,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:42:21.777Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-spans-causation",
+      "kind": "run-started"
+    },
+    "seq": 2616,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:43:08.132Z",
+    "by": "session",
+    "command": {
+      "forced": {
+        "by": [
+          "rulings-spans-causation"
+        ],
+        "why": "the next story will take awhile to finish so refill should finish long before it writes to followups"
+      },
+      "id": "follow-ups-refill-2026-12-16",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-22T03:00:00.000Z",
+        "used": 27
+      },
+      "session": "7ed528f0-ede4-4399-ae1a-a9bdc775e8cc",
+      "worktree": ".claude/worktrees/follow-ups-refill-2026-12-16"
+    },
+    "seq": 2617,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-16",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:48:07.670Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "optimization.md",
+        "kind": "epic"
+      },
+      "value": 3
+    },
+    "seq": 2618,
+    "subject": {
+      "id": "optimization.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-16T21:49:10.936Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "backlog-views-split",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 2619,
+    "subject": {
+      "id": "backlog-views-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:49:11.655Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-dead-exports",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 2620,
+    "subject": {
+      "id": "hygiene-dead-exports",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:49:12.425Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "translate-split",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 2621,
+    "subject": {
+      "id": "translate-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:49:13.145Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "backlog-cli-split",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 2622,
+    "subject": {
+      "id": "backlog-cli-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:49:13.878Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-dead-exports-check",
+        "kind": "story"
+      },
+      "value": 5
+    },
+    "seq": 2623,
+    "subject": {
+      "id": "hygiene-dead-exports-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:49:14.622Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "test-run-slots",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 2624,
+    "subject": {
+      "id": "test-run-slots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:49:15.429Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "parse-hot-memos",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 2625,
+    "subject": {
+      "id": "parse-hot-memos",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:49:16.218Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "verify-job-speedups",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 2626,
+    "subject": {
+      "id": "verify-job-speedups",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:49:16.995Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "verify-changed-parallel-lints",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 2627,
+    "subject": {
+      "id": "verify-changed-parallel-lints",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:50:37.113Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "parallel": 2
+      },
+      "kind": "settings-set"
+    },
+    "seq": 2628,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T21:51:25.656Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "grammar-rulings.md",
+        "kind": "epic"
+      },
+      "value": 2
+    },
+    "seq": 2629,
+    "subject": {
+      "id": "grammar-rulings.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-16T21:51:50.348Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "idea-rulings.md",
+        "kind": "epic"
+      },
+      "value": 2.5
+    },
+    "seq": 2630,
+    "subject": {
+      "id": "idea-rulings.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-16T21:52:06.083Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "idea-rulings.md",
+        "kind": "epic"
+      },
+      "value": 6
+    },
+    "seq": 2631,
+    "subject": {
+      "id": "idea-rulings.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-16T21:54:49.624Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-spans-causation",
+      "kind": "phase-started"
+    },
+    "seq": 2632,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:54:51.286Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "1",
+        "units": 0,
+        "usd": 6.33
+      },
+      "id": "rulings-spans-causation",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 28
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 27
+        },
+        "model": "fable",
+        "step": "phase 1",
+        "usd": 6.33
+      }
+    },
+    "seq": 2633,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:54:51.333Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-16T21:54:51.300Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "high",
+            "n": 1,
+            "recommendation": "(a). The owning page already teaches the reading and the parser follows it, so the learner loses nothing; (b) turns a harmless habit of English typing into an error, and (c) adds an exception with no gain.",
+            "text": "**Capitals outside a span's brackets.** Item 2's Done line has `zazozon D<kimchi> vayebel.` rejected under rule 1, from the sentence of `spans.md#loans` *Ageben letters outside the brackets are always lowercase*. But `phonology.md`, which owns the orthography, teaches: *Write native Ageben in lowercase. A capital means nothing extra, so read it as the same letter in lowercase.* The parser does that on purpose (`lowerNative`, `src/parse/span-scan.ts`, which cites the page): `Zazozon vayebel.`, `zazozon dodozeL vayebel.` and `zazozon D[azozon] vezuyol.` parse as their lowercase spellings do. So the two pages agree on how to write, and rejecting the capital would change what `phonology.md` teaches about reading one.\n   - (a) Keep the capital read as lowercase, rule 1's intuitive branch: `spans.md#loans` says to write the letters outside the brackets in lowercase and that a capital there reads as its lowercase letter, as everywhere; the row that cites the sentence is `allowed`, with `zazozon D<kimchi> vayebel.` an accept witness and a `same` pair with the lowercase spelling. No parser change; the Done line for item 2 holds by the accept witness, not a reject witness.\n   - (b) Reject every capital outside `<…>`: `phonology.md` changes to say a capital is no Ageben letter, the tokenizer rejects it under a new id, and text whose first letter a phone capitalised fails in every tool that parses typed Ageben.\n   - (c) Reject a capital only on a span's own letter and marks, and keep reading every other capital as lowercase.\n\n   **Class:** blocking, Language goals.\n   **Recommendation (high):** (a). The owning page already teaches the reading and the parser follows it, so the learner loses nothing; (b) turns a harmless habit of English typing into an error, and (c) adds an exception with no gain."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "rulings-spans-causation",
+        "kind": "story"
+      }
+    },
+    "seq": 2634,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:55:18.946Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-16T21:55:18.897Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "rulings-spans-causation",
+        "kind": "story"
+      },
+      "text": "(a). The owning page already teaches the reading and the parser follows it, so the learner loses nothing; (b) turns a harmless habit of English typing into an error, and (c) adds an exception with no gain."
+    },
+    "seq": 2635,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:55:29.178Z",
+    "by": "user",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-16T21:55:29.148Z",
+      "reloaded": false,
+      "resumed": true,
+      "runCeiling": 48,
+      "standings": {
+        "grammar-exceptions-audit": "open"
+      },
+      "stopAt": null
+    },
+    "seq": 2636,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-16T21:55:32.228Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-spans-causation",
+      "kind": "park-cleared"
+    },
+    "seq": 2637,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T21:55:33.985Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-spans-causation",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 28
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 28
+        },
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 2638,
+    "subject": {
+      "id": "rulings-spans-causation",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:02:56.685Z",
+    "by": "session",
+    "command": {
+      "id": "follow-ups-refill-2026-12-16",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 28
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 27
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 12.0108948
+      }
+    },
+    "seq": 2639,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-16",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:02:56.729Z",
+    "by": "session",
+    "command": {
+      "id": "follow-ups-refill-2026-12-16",
+      "kind": "finishing"
+    },
+    "seq": 2640,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-16",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:02:56.753Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-16T22:02:56.745Z",
+      "id": "follow-ups-refill-2026-12-16",
+      "kind": "step-begun",
+      "main": "2def21dc23ecaf8381a6b982e7bfb312274eefce",
+      "step": "rebase",
+      "tip": "17506bc7c55ced059ca96249efb56713975893f7"
+    },
+    "seq": 2641,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-16",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:02:56.777Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-16T22:02:56.767Z",
+      "id": "follow-ups-refill-2026-12-16",
+      "kind": "session-landing-begun",
+      "main": "2def21dc23ecaf8381a6b982e7bfb312274eefce",
+      "step": "merged",
+      "tip": "17506bc7c55ced059ca96249efb56713975893f7"
+    },
+    "seq": 2642,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-16",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:02:56.797Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-16T22:02:56.791Z",
+      "id": "follow-ups-refill-2026-12-16",
+      "kind": "step-begun",
+      "main": "2def21dc23ecaf8381a6b982e7bfb312274eefce",
+      "step": "rebase",
+      "tip": "17506bc7c55ced059ca96249efb56713975893f7"
+    },
+    "seq": 2643,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-16",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:02:56.849Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-16T22:02:56.844Z",
+      "id": "follow-ups-refill-2026-12-16",
+      "kind": "step-begun",
+      "main": "2def21dc23ecaf8381a6b982e7bfb312274eefce",
+      "step": "merge",
+      "tip": "aaf9f804253cf5180dcf5ec98a09de7870be88d4"
+    },
+    "seq": 2644,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-16",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:02:56.949Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-16T22:02:56.944Z",
+      "id": "follow-ups-refill-2026-12-16",
+      "kind": "step-begun",
+      "main": "d696e84e35aa320fdf82d2c323ac09c531eddd9d",
+      "step": "fold",
+      "tip": "aaf9f804253cf5180dcf5ec98a09de7870be88d4"
+    },
+    "seq": 2645,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-16",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:02:57.280Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-16T22:02:57.275Z",
+      "id": "follow-ups-refill-2026-12-16",
+      "kind": "step-begun",
+      "main": "d696e84e35aa320fdf82d2c323ac09c531eddd9d",
+      "step": "cleanup",
+      "tip": "aaf9f804253cf5180dcf5ec98a09de7870be88d4"
+    },
+    "seq": 2646,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-16",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T22:03:00.241Z",
+    "by": "session",
+    "command": {
+      "id": "follow-ups-refill-2026-12-16",
+      "kind": "done"
+    },
+    "seq": 2647,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-16",
+      "kind": "story"
+    }
   }
 ]
