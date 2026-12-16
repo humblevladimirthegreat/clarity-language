@@ -4,9 +4,10 @@
  * the event; no rule derives anything from the marker, and it clashes with nothing. A holder right before `thezem`
  * (its frame marked `values.reach: "expectation"` when the reading copies its scope) takes only the marker,
  * `view(H, although(Cond, Out))`, and the event and the obstacle stay your claim (holder.md#what-the-holder-covers); a
- * holder elsewhere in the clause wraps all three.
+ * holder elsewhere in the clause wraps all three. A `bl-` name as the obstacle (`thezem blalazun`, *despite Alazun*) is
+ * the named one: the event and the marker are claimed, and nothing says the name is there, which no row claims of a name.
  */
-import type { Claim, Reading } from "./types.js";
+import type { Claim, Frame, Reading, Term } from "./types.js";
 import type { Ctx, Frames, Literal, Why } from "./translate-types.js";
 import { claimTerms, isOrList, termFrames } from "./translate-helpers.js";
 import { condition, nounCondition, pool } from "./translate-conditions.js";
@@ -23,6 +24,13 @@ export function expectationHolder(frames: Frames): boolean {
   return !!frames.although && frames.holder?.values["reach"] === "expectation";
 }
 
+/** A `bl-` name as the obstacle (`thezem blalazun`); one of a name (`-ln`), a kind named as one and a described name have no row. */
+function namedObstacle(frame: Frame): Term | undefined {
+  const t = frame.hosted;
+  if (t?.kind !== "thing" || !t.named || t.details.length || t.values?.["ending"] === "ln" || t.values?.["reading"] === "kind") return undefined;
+  return t;
+}
+
 /** Row 59's rules into `ctx.out`; true, or why the reading is left out. */
 export function although(tr: Translator, reading: Reading, frames: Frames, heads: { text: string; claim: Claim; sign: 1 | -1; body?: Literal[] }[], body: Literal[], ctx: Ctx): true | Why {
   const frame = frames.although!;
@@ -32,18 +40,19 @@ export function although(tr: Translator, reading: Reading, frames: Frames, heads
   if (frame.values["gloss"] !== "although" || !althoughAlone(frames) || (wrap && (!frames.holder || wrap.kind !== "view" || wrap.say || wrap.may))) return bad;
   if (heads.length !== 1 || heads[0]!.sign < 0 || heads[0]!.body?.length || body.length || ctx.deny || ctx.choice || ctx.gate || reading.stanceLists?.length) return bad;
   const noun = nounCondition(tr, frame);
-  const cond = noun ? undefined : condition(tr, reading, frame);
-  if (!noun && (!cond || tr.unrowed(cond) || cond.stanceLists?.length || cond.frames.some((f) => f.key !== "slot:newMember") || claimTerms(cond.claim).some((t) => termFrames(t).length || isOrList(t)))) return bad;
-  const condText = noun?.text ?? tr.claim(cond!.claim, { ...ctx, reading: cond!, asserted: false });
+  const named = noun ? undefined : namedObstacle(frame);
+  const cond = noun || named ? undefined : condition(tr, reading, frame);
+  if (!noun && !named && (!cond || tr.unrowed(cond) || cond.stanceLists?.length || cond.frames.some((f) => f.key !== "slot:newMember") || claimTerms(cond.claim).some((t) => termFrames(t).length || isOrList(t)))) return bad;
+  const condText = noun?.text ?? (named ? tr.term(named, "bl", ctx) : tr.claim(cond!.claim, { ...ctx, reading: cond!, asserted: false }));
   if (/\bX\b/.test(condText)) return bad;
   const h = heads[0]!;
   const w = (t: string): string => tr.w(ctx, t);
   const own = expectationHolder(frames) ? (t: string): string => t : w;
   tr.use(frame);
-  pool(tr, cond ?? reading, condText, noun?.claim ?? cond!.claim, 1);
+  if (!named) pool(tr, cond ?? reading, condText, noun?.claim ?? cond!.claim, 1);
   pool(tr, reading, h.text, h.claim, h.sign);
   tr.rule(ctx, own(h.text), []);
-  tr.rule(ctx, own(condText), []);
+  if (!named) tr.rule(ctx, own(condText), []);
   tr.rule(ctx, w(`although(${condText},${h.text})`), []);
   return true;
 }

@@ -4880,7 +4880,7 @@
     "tracked": true
   },
   "src/interpret/translate-although.test.ts": {
-    "hash": "55e551f9773c",
+    "hash": "1e0bf78564c4",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

@@ -43,6 +43,15 @@ describe("translate: row 59, *although* (dependents.md#hinges, holder.md#what-th
     assert.equal(await ask(["zazozon theyomalazun vowurol thezem blerulal."], "zazozon vowurol theyomalazun."), "yes");
   });
 
+  it("a name as the obstacle is the named one: the event and the marker, and no claim that the name is there", () => {
+    const t = translate(logOf("zazozon vowurol thezem blalazun."), { lexicon: tables });
+    assert.deepEqual(t.left, []);
+    for (const head of ["owuro(z(azozo))", "although(alazu,owuro(z(azozo)))"]) assert.match(t.program, rule(head));
+    assert.doesNotMatch(t.program, rule("alazu"));
+    // One of a name is a new mention, which the row does not write.
+    assert.deepEqual(translate(logOf("zazozon vowurol thezem blalazuln."), { lexicon: tables }).left.map((l) => l.key), ["overlay:clause_hinge:th"]);
+  });
+
   it("MAY right before `thezem` stays left", () => {
     const t = translate(logOf("zazozon vowurol thomam thezem blerulal."), { lexicon: tables });
     assert.deepEqual(t.left.map((l) => l.key), ["overlay:clause_hinge:th"]);
