@@ -21,7 +21,7 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #which-noun: 2 grammar row cites (src/grammar/)
-- #dependent-clauses: 7 construction homes, 1 rejection, 3 interpreter classes, 2 boundary cells, 20 grammar row cites (src/grammar/)
+- #dependent-clauses: 7 construction homes, 1 rejection, 3 interpreter classes, 2 boundary cells, 21 grammar row cites (src/grammar/)
 - #hinges: 2 rejections, 9 overlay rows, 6 interpreter classes, 1 frame key, 13 pair-table rules, 23 grammar row cites (src/grammar/)
 - #time-hinges: 6 grammar row cites (src/grammar/)
 - #so-that: 1 rejection, 3 grammar row cites (src/grammar/)
@@ -59,7 +59,7 @@ You need a second sentence only when the description is a clause. A later lesson
 ### Dependent clauses {#dependent-clauses}
 <!-- Agent summary: a whole sentence fills one role in another = dependent clause; a stand-in holds its place in the main sentence. `darl` (`d` + `a` + `-rl`) = *that …* as direct object; `derl` (vowel `e`) = *whether …*, a yes or no left open; English *if* is `derl` when *whether* fits in its place with the same meaning. Stand-in ends its sentence because the sentence it stands for comes right after it (the next full sentence is its content); the words before it go in any order, and the person told is plain `/b/` before it. Inner sentence: no `/y/`; names its own `/z/` even where English drops it (*wants to walk*). Outer sentence stays a statement → period, also after `derl`. Main sentence's act word and `/th/` stance words are about the main claim only (`thevemem zazozon vezuyol balazun darl …` = you doubt the telling). Near misses: *the dog that runs* = a description of the dog (#which-noun), never `darl` on a noun; *because …* = hinge + stand-in. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows 8f367f9106fd | prose 76fd60494446 | confirmed by agent 2026-12-15, prose changed
+stamp: #dependent-clauses | rows 7dbfb80b2e10 | prose 76fd60494446 | confirmed by agent 2026-12-16, prose unchanged
 rows: 8 (src/grammar/dependents/stand-ins.ts)
 form a / e | set parser.STAND_IN_CONSTRUCTIONS
 row token.standIn | word | allowed
@@ -94,7 +94,7 @@ row sentence.npPackage.Odo | placement | allowed
   reads: structure | key slot:dependent
   also cites: dependents.md#dependent-clauses, dependents.md#dependent-clauses
   accept: zazozon vezuyol balazun darl zodozel veruvol.
-  reject: zazozon vayebel dodozel darl zodozel veruvol.
+  reject: zazozon vayebel dodozel darl zodozel veruvol. (joinlessRun)
 row sentence.hUnitRule.Odo | placement | allowed
   template: [word] host:h|th standIn:(b -rl|rm)
   reads: structure | key slot:dependent
@@ -108,7 +108,7 @@ row standInHost | predicate | allowed | rejects standInHost
   reject: zazozon vowurol thahum darl zalazun veruvol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows fb3cb1433b2f | prose 76fd60494446 | confirmed by agent 2026-12-15, prose changed
+stamp: #dependent-clauses | rows fb3cb1433b2f | prose 76fd60494446 | confirmed by agent 2026-12-16, prose unchanged
 rows: 2 (src/grammar/dependents/stand-in-vowels.ts)
 form o / u | set parser.STAND_IN_CONSTRUCTIONS
 row standIn.o | word | allowed
@@ -123,7 +123,7 @@ row standIn.u | word | allowed
   accept: zazozon vezuyol balazun durl vehohel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows e1e41004ff9a | prose 76fd60494446 | confirmed by agent 2026-12-15, prose changed
+stamp: #dependent-clauses | rows e1e41004ff9a | prose 76fd60494446 | confirmed by agent 2026-12-16, prose unchanged
 rows: 1 (src/grammar/fill-ask.ts)
 form e | set parser.STAND_IN_CONSTRUCTIONS
 row standIn.e.blank | word | allowed
@@ -177,7 +177,7 @@ The inner sentence only fills a role. The main sentence's act word (the word tha
 ### Because, although (hinges) {#hinges}
 <!-- Agent summary: *because*, *although*, time links = a pair kept together: hinge word (names the link, ends `-m`: abstract sense of its root) + stand-in `blarl`; pair last in the main sentence for the same reason as `darl` (the sentence `blarl` stands for comes right after it; cites #dependent-clauses). `blarl` = the hinge's hosted `bl-` extra noun (hinge = relation word; a clause completes it). Hinge letter: `/th/` = speaker's stance (`thahum` because = why the claim holds; `thovam` so that = speaker's aim; `thezem` although = speaker's expectation that the obstacle would normally have stopped the event); `/h/` = describes the event (`herom` while, `harum` until, `huvahum` by the time, `habam` before, `halam` after). Hinge orders at the place of the sentence it links → pair counts as last → an earlier whole-claim word covers it (`thevemem … thahum blarl …` = the doubt covers the *because*). *Despite* + noun = `thezem` + `bl-` noun in place of `blarl` (`thezem blalazun`); obstacle taken as fact, no second word. *Whereas* = `hezem blarl`: two facts side by side, no expectation, always with a sentence. Sentence after `blarl` needs a noun or a verb; a stance word alone does not fill it; give it a claim with a verb (`zalazun vehohel thahum blarl thevemem zazozon vowurol.`). *since* as *because* = `thahum blarl`; the time sense comes later with the hooks (no link). *However* / *therefore* start a new sentence after a finished claim ≠ *although*. Root's ordinary word unchanged (`zezel` = a zebra). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hinges | rows c255481b897b | prose 2388f6168c19 | first stamp by agent 2026-12-12
+stamp: #hinges | rows c255481b897b | prose 2388f6168c19 | confirmed by agent 2026-12-16, prose unchanged
 rows: 1 (src/grammar/dependents/stand-ins.ts)
 row dependentStanceOnly | predicate | open | rejects dependentStanceOnly
   slot: b -rl|rm ; th|h
@@ -188,7 +188,7 @@ row dependentStanceOnly | predicate | open | rejects dependentStanceOnly
   reject: zazozon vowurol thezem blarl hwavul.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hinges | rows d37392907d0c | prose 2388f6168c19 | first stamp by agent 2026-12-12
+stamp: #hinges | rows 8f45ddebcf81 | prose 2388f6168c19 | confirmed by agent 2026-12-16, prose unchanged
 rows: 15 (src/grammar/dependents/hinges.ts)
 form thahum = because | set overlay.clauseHinge
 form thezem = although | set overlay.clauseHinge
@@ -433,8 +433,8 @@ Ageben verbs have no past or future form. *Before*, *after*, *while*, and *until
 ### So that (*in order to*) {#so-that}
 <!-- Agent summary: *so that* = hinge `thovam` + `blarl`, same pair shape as *because*; the outcome goes in the sentence after `blarl`. Unlike `thahum`, it does not claim the outcome happened. *In order to*: English drops who does the inner verb; the inner `/z/` still names them (`zuwen vowurol thovam blarl zuwen vehohel.` = I walk in order to sit). `/th/` stance → the aim is the speaker's: with another subject it is the speaker's aim for their act (`zazozon vowurol thovam blarl zalazun vehohel.` = Azozon walks, and my aim is for Alazun to sit), never *Azozon wants* / *intends*. Ordinary `zoval` = a goal (the net). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #so-that | rows 6cb3a4b1e032 | prose 9b692aa2bd12 | first stamp by agent 2026-12-12
-rows: 1 (src/grammar/dependents/hinges.ts)
+stamp: #so-that | rows ea0b44a6d04f | prose 9b692aa2bd12 | confirmed by agent 2026-12-16, prose unchanged
+rows: 2 (src/grammar/dependents/hinges.ts)
 form ova
 row retiredPurposeHinge | word | closed | rejects retiredPurposeHinge
   slot: h root ova -m
@@ -442,6 +442,11 @@ row retiredPurposeHinge | word | closed | rejects retiredPurposeHinge
   advice: Purpose is the `/th/` hinge `thovam` (`zazozon vowurol thovam blarl zalazun vehohel.`).
   accept: zazozon vowurol thovam blarl zalazun vehohel.
   reject: zazozon vowurol hovam blarl zalazun vehohel.
+row reserved.sameRolePurpose | word | closed | rejects citationInClause
+  note: A letterless same-role `ovam`: the letter of a `/th/` relation says whose aim it is, so a form without it drops the meaning
+  decision: D-64
+  advice: Purpose is `thovam` (`zazozon vowurol thovam blarl zalazun vehohel.`).
+  reject: zazozon ovam vowurol. (citationInClause)
 -->
 
 <a id="event-purpose"></a>

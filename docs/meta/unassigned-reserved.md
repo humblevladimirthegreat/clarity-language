@@ -409,6 +409,7 @@ Source: [dependents.md](/stand-in-vowels#stand-in)
 <!-- generated:unassigned-rows dependents -->
 - **open:** The sentence after a stand-in needs a noun or a verb, except a lone sake word: a lone stance there adds nothing (`thezem blarl hwavul` says what `uom hwuvul` says). Give the dependent a claim with a verb (`zalazun vehohel thahum blarl thevemem zazozon vowurol.`). Spellings: `zazozon vowurol thezem blarl hwavul.`, `zazozon vowurol thahum blarl thevemem.`; parser: `dependentStanceOnly`. Row `dependentStanceOnly`.
 - **closed ([D-64](design-decisions.md)):** Purpose is the `/th/` hinge `thovam` (`zazozon vowurol thovam blarl zalazun vehohel.`). Spellings: `zazozon vowurol hovam blarl zalazun vehohel.`, `zazozon vowurol hovam blozulul.`; parser: `retiredPurposeHinge`. Row `retiredPurposeHinge`.
+- **closed ([D-64](design-decisions.md)):** A letterless same-role `ovam`: the letter of a `/th/` relation says whose aim it is, so a form without it drops the meaning. Purpose is `thovam` (`zazozon vowurol thovam blarl zalazun vehohel.`). Spellings: `zazozon ovam vowurol.`; parser: `citationInClause`. Row `reserved.sameRolePurpose`.
 - **closed ([D-76](design-decisions.md)):** *Despite* + a noun is `thezem` + a `bl-` noun (`zazozon vowurol thezem blalazun.`); `hezem blarl` is *whereas*. Spellings: `zazozon vowurol hezem blalazun.`, `zazozon vowurol hezem blozulul.`; parser: `retiredDespiteHinge`. Row `retiredDespiteHinge`.
 - **closed ([D-32](design-decisions.md)):** For *such*, use whole-stem `-r`; for *like that*, `hewem blarth`. Spellings: `garl`, `garth`, `garm`, `garn`; parser: `standInRole`. Row `standInRole`.
 - **open:** Not guessable: a sentence filling an adverb slot could be its manner, its time, or its condition. For *such*, use whole-stem `-r`; for *like that*, `hewem blarth`. Spellings: `harth`, `tharn`, `warl`, `harl`, `thorm`, `hurm`, `worth`, `thern`; parser: `standInRole`. Row `reserved.standInRole.hwth`.
@@ -421,7 +422,6 @@ Source: [dependents.md](/stand-in-vowels#stand-in)
 
 - **open:** forward, back and named stand-ins (`-rl` `-rm` `-rth` `-rn`) on `/y/`, and back and named stand-ins (`-rth` `-rn`) on `/x/`. Not guessable: `/x/` and `/y/` words already open sentences. *Such* is whole-stem **-r** and *like that* is `hewem blarth`.
 - **open:** **-x** on a stand-in. A stand-in stands for what a sentence says, which is not a group.
-- **closed (D-64):** a letterless same-role `ovam` (`zazozon ovam vowurol.`). Purpose is `thovam`.
 
 ## Sentence linkers (`/x/`)
 
@@ -429,11 +429,11 @@ Source: [dependents.md](/sentence-linkers#sentence-linkers)
 
 <!-- generated:unassigned-rows dependents -->
 - **open:** A linker with no clause after it: a linker joins the last sentence to the one it starts, so alone it links to nothing, and *however* as a reply of its own has not come up. The clearing linkers `xevewom` and `xavedam` stand alone, since clearing the topic is a move of its own. Follow the linker with the clause it links (`zalazun veruvol. xezem zazozon vowurol.`). Spellings: `zalazun veruvol. xezem.`, `zalazun veruvol. xrodol.`; parser: `linkerAlone`. Row `linkerAlone`.
+- **open:** Firm `-l` on *meanwhile*, *next* and *by the way*. Not guessable: firmness fits a link that can hold more or less surely (*it follows that*, *nevertheless*, *on the contrary*), and these three claim no such link. Their `-l` spellings (`xugorol`, `xevewol`, `xavedal`) are topic words, as `-l` is on any other root. Keep `-m` on these three (`xugorom`, `xevewom`, `xavedam`). No spelling: the rule rejects a shape. Row `reserved.firmLinker`.
 - **closed ([D-90](design-decisions.md)):** Join the clauses in one sentence, the joined clause first when a stand-in comes before: `zahelan veruvol xel zazozon vowurol.`. Spellings: `zazozon vowurol. xel zalazun veruvol.`, `zazozon vowurol. xem zalazun veruvol.`, `zazozon vowurol. xer zalazun veruvol.`, `zazozon vowurol. xen zazozor veruvol.`, `zazozon vowurol. xaen zazozor veruvol.`; parser: `choiceJoinOpens`. Row `choiceJoinOpens`.
 <!-- /generated -->
 
 - **closed (D-32):** a linker and a topic word in one sentence (`xezem xazozon …`).
-- **open:** firm **-l** on *meanwhile* (`xugorol`), *next* (`xevewol`), and *by the way* (`xavedal`). Not guessable: firmness fits a link that can hold more or less surely (*it follows that*, *nevertheless*, *on the contrary*), and *meanwhile*, *next* and *by the way* claim no such link. The parser rejects them.
 
 ## Turn words (`/y/`)
 
