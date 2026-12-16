@@ -138,8 +138,10 @@ export const grammar = {
       cite: [
         { anchor: "clause.md#extra-nouns", quote: "Put the relation word in `/ɡ/`, `/h/`, or `/th/`, then put the other noun right after it, with `l` after the `b`." },
         { anchor: "predication.md#identity", quote: "A `bl-` word goes right after the word it completes, so keep it next to `gorel`." },
+        // A person before `gegunum` + its `bl-` word is a meaning the parser cannot see (grammar-tables.md#settling, rule 2).
+        { anchor: "social-ties.md#genitive", quote: "`gegunum` after a person is odd in the same way: `zazozon gegunum blalazun vowurol.` says that Alazun owns Azozon, and people are not owned." },
       ],
-      accept: ["zalazun gorel blazozon.", "zazozon gorel blebayol.", "zalazun gorem blazozon."],
+      accept: ["zalazun gorel blazozon.", "zazozon gorel blebayol.", "zalazun gorem blazozon.", "zazozon gegunum blalazun vowurol."],
       reject: [],
     },
 

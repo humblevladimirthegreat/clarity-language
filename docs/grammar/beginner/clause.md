@@ -420,7 +420,7 @@ Doubling is what two words of the same kind do:
 ### Extra nouns (`/b/`) {#extra-nouns}
 <!-- Agent summary: extra noun beyond subject and object = `/b/`; the letter after `b` sets its job. Plain `b` = who receives what the verb passes on (who is paid, who is told); the thing given or said stays `/d/` (`zazozon daral varal balazun.` = Azozon pays Alazun money); at most one receiver per verb, usually right after the verb (S – D – V – B). `bl` = the second person or thing of a relation word (its host) in `/ɡ/`, `/h/` or `/th/`, right after the host: `hewem blazozon` = like Azozon; `/w/` goes before the host (`welazem hewem blazozon`). `/h/` host → the relation describes the action (`zodozel vezuvel hewem blazozon.` = a dog sleeps like Azozon). A `bl-` word not right after its host is not a sentence; plain `b` may stand next to any word (`hadurom balazun` = still the one paid). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows f75af95f76bf | prose 0045ac2eafed | first stamp by agent 2026-12-12
+stamp: #extra-nouns | rows f75af95f76bf | prose 0045ac2eafed | confirmed by agent 2026-12-16, prose unchanged
 rows: 8 (src/grammar/clause/core.ts)
 form hewem = like | set overlay.likeness
 row sentence.unit.bCoord | placement | allowed
@@ -474,17 +474,17 @@ row blListItem | word | open | rejects blListItem
   reject: hazam blodahal bozedel bal
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows 417480c447a9 | prose 0045ac2eafed | first stamp by agent 2026-12-12
+stamp: #extra-nouns | rows 652064f45604 | prose 0045ac2eafed | confirmed by agent 2026-12-16, prose unchanged
 rows: 1 (src/grammar/predication/core.ts)
 row sentence.gPackage.B | placement | allowed
   template: [clause] host:g label:b
   at: hosted
   reads: structure | key slot:hosted
-  also cites: predication.md#identity
+  also cites: predication.md#identity, social-ties.md#genitive
   accept: zalazun gorel blazozon.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows ad404703121a | prose 0045ac2eafed | first stamp by agent 2026-12-12
+stamp: #extra-nouns | rows ad404703121a | prose 0045ac2eafed | confirmed by agent 2026-12-16, prose unchanged
 rows: 1 (src/grammar/numbers/measures.ts)
 row sentence.hUnitRule.G | placement | allowed
   template: [word] host:h|th hosted:b amount:(g body(markers ra|ru))
@@ -493,7 +493,7 @@ row sentence.hUnitRule.G | placement | allowed
   accept: zazozon danal heham bluberem grazal veham.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows d36c56765e21 | prose 0045ac2eafed | first stamp by agent 2026-12-12
+stamp: #extra-nouns | rows d36c56765e21 | prose 0045ac2eafed | confirmed by agent 2026-12-16, prose unchanged
 rows: 1 (src/grammar/relations/core.ts)
 form hewel = like.closed | set overlay.likeness
 row overlay.ewel.h | word | allowed

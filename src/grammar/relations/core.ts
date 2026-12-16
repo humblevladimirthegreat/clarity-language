@@ -276,8 +276,10 @@ export const grammar = {
       cite: [
         { anchor: "social-ties.md#genitive", quote: "Put **`om`** right after the noun, then the user as a `bl-` word (call that person B)." },
         { anchor: "social-ties.md#genitive", quote: "With no verb, the same order is a sentence." },
+        // A person on the left is a meaning the parser cannot see (grammar-tables.md#settling, rule 2): the form reads as after a thing.
+        { anchor: "social-ties.md#genitive", quote: "After a person, `om` says what it says after a thing: `zazozon om blalazun vowurol.` is *Azozon, who is in Alazun's use, walks.*" },
       ],
-      accept: ["zodozel om blazozon veruvol.", "zodozel gelazem om bluwen vezuvel.", "zodozel gelazem om bluwen.", "zodozel om blazozor zal vowurol."],
+      accept: ["zodozel om blazozon veruvol.", "zodozel gelazem om bluwen vezuvel.", "zodozel gelazem om bluwen.", "zodozel om blazozor zal vowurol.", "zazozon om blalazun vowurol."],
       reject: [],
     },
     // With no host the job is `stray` (bare `om` + `/b/` alone is `extraNoun`), and `enforceUnitList`
@@ -346,23 +348,8 @@ export const grammar = {
       },
       {
         anchor: "social-ties.md#genitive",
-        quote: "`om` never takes a person on the left: a person is not something someone uses.",
-        why: "The engine accepts `om` after a person (`zazozon om blalazun vowurol.`), and no slot field names a person class of the host noun.",
-      },
-      {
-        anchor: "social-ties.md#genitive",
-        quote: "`gegunum` never does either, because no one owns a person.",
-        why: "The engine accepts `gegunum` after a person (`zazozon gegunum blalazun vowurol.`), and no slot field names a person class of the host noun.",
-      },
-      {
-        anchor: "social-ties.md#genitive",
         quote: "`om` never names a feeling or trait either: a feeling or trait is something B has, not something B uses.",
         why: "No slot field names a semantic class (feeling or trait) of the host noun.",
-      },
-      {
-        anchor: "social-ties.md#social-relations",
-        quote: "English *'s* also names a social tie (*Azozon's friend*, *Azozon's boss*), and there you can't use `om`, which never takes a person on its left.",
-        why: "The engine accepts `om` after a person (`zazozon om blalazun vowurol.`), and no slot field names a person class of the host noun.",
       },
       {
         anchor: "social-ties.md#social-relations",
