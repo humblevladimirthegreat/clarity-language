@@ -30,8 +30,7 @@ describe("topicStretches", () => {
   it("keeps one topic over the sentences after it", () => {
     const stretches = stretchesOf("xazozon zalen vowurol. zalazun veruvol. zalen vehohel.");
     assert.deepEqual(summary(stretches), [["xazozon", ["t:0.0", "t:0.1", "t:0.2"], ["zalen", "zalen"]]]);
-    assert.equal(stretches[0]!.topic!.root, "azozo");
-    assert.equal(stretches[0]!.topic!.link.key, "unit:linker");
+    assert.deepEqual([stretches[0]!.topic!.root, stretches[0]!.topic!.link.key], ["azozo", "unit:linker"]);
   });
 
   it("opens a stretch with no topic at a clearing linker", () => {
@@ -72,9 +71,7 @@ describe("topicStretches", () => {
       [null, ["t:0.0", "t:0.1"], []],
       ["xowuror", ["t:0.2"], []],
     ]);
-    const topic = stretches[1]!.topic!;
-    assert.equal(topic.root, "owuro");
-    assert.equal(topic.label, "walk");
+    assert.deepEqual([stretches[1]!.topic!.root, stretches[1]!.topic!.label], ["owuro", "walk"]);
   });
 
   it("sets no topic on a return that resumes a sentence linker", () => {
@@ -84,11 +81,10 @@ describe("topicStretches", () => {
   });
 
   it("opens a topic span's stretch on its span word", () => {
-    const stretches = stretchesOf("glegol x[odoze] zalen gamezem.");
-    assert.equal(stretches.length, 1);
-    assert.equal(stretches[0]!.topic!.link.key, "unit:linker");
-    assert.equal(stretches[0]!.topic!.link.values?.["payload"], "odoze");
-    assert.equal(stretches[0]!.pronouns.length, 1);
+    assert.deepEqual(
+      stretchesOf("glegol x[odoze] zalen gamezem.").map((s) => [s.topic?.link.key, s.topic?.link.values?.["payload"], s.pronouns.length]),
+      [["unit:linker", "odoze", 1]],
+    );
   });
 
   it("holds each topic pronoun bound to the stretch's topic", () => {

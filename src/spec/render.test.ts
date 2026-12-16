@@ -39,13 +39,19 @@ describe("renderSpec", () => {
     );
   });
 
-  it("shows each sentence's id, Ageben, gloss and English", () => {
-    const q1 = section(html, "q1");
-    assert.match(q1, /<a class="id" href="#s-q1">q1<\/a>/);
-    assert.match(q1, /<p class="ageben" lang="x-ageben">yel dar zahelan vayebel\.<\/p>/);
-    assert.match(q1, /<p class="gloss">y-question \| d-wh \| z-Ahelan \| v-see<\/p>/);
-    assert.match(q1, /<p class="english">What does Ahelan see\?<\/p>/);
-    assert.match(q1, /<span class="kind">question<\/span>/);
+  it("shows each sentence's id, line, kind, Ageben, gloss, English and findings, escaped", () => {
+    assert.equal(
+      section(html, "q1"),
+      [
+        '<section class="sentence" id="s-q1">',
+        '<p class="head"><a class="id" href="#s-q1">q1</a> <span class="line">line 6</span> <span class="kind">question</span></p>',
+        '<p class="ageben" lang="x-ageben">yel dar zahelan vayebel.</p>',
+        '<p class="gloss">y-question | d-wh | z-Ahelan | v-see</p>',
+        '<p class="english">What does Ahelan see?</p>',
+        '<ul class="findings"><li class="finding warn"><span class="level">warn</span> <code>question</code>: An open question &lt;still&gt; asked &amp; unanswered.</li></ul>',
+        "</section>",
+      ].join("\n"),
+    );
   });
 
   it("groups the sentences by topic, the untopicked first", () => {
@@ -56,12 +62,13 @@ describe("renderSpec", () => {
       "Not in any sentence read",
     ]);
     const topicGroup = html.slice(html.indexOf("Topic <code"), html.indexOf("Not in any sentence read"));
-    for (const id of ["tp1", "L45", "o1"]) assert.ok(topicGroup.includes(`id="s-${id}"`), id);
-    assert.ok(!topicGroup.includes(`id="s-f1"`));
+    assert.deepEqual(
+      [...topicGroup.matchAll(/ id="s-([^"]+)"/g)].map((m) => m[1]),
+      ["tp1", "L45", "o1"],
+    );
   });
 
   it("puts each finding under every sentence it names, the others it names beside it", () => {
-    assert.match(section(html, "q1"), /<li class="finding warn"><span class="level">warn<\/span> <code>question<\/code>/);
     assert.match(section(html, "n1"), /<code>clash<\/code>: These two clash\. <span class="ids">\(t1\)<\/span>/);
     assert.match(section(html, "t1"), /<code>clash<\/code>: These two clash\. <span class="ids">\(n1\)<\/span>/);
     assert.doesNotMatch(section(html, "f1"), /class="findings"/);
@@ -74,7 +81,6 @@ describe("renderSpec", () => {
   });
 
   it("escapes every text", () => {
-    assert.match(section(html, "q1"), /An open question &lt;still&gt; asked &amp; unanswered\./);
     const hostile: SpecRecord = {
       ...records[0]!,
       id: `a"b`,

@@ -25,31 +25,25 @@ describe("reader (C15): values the realizer reads", () => {
   it("sentence-linkers.md: a force a linker carries past the period says so, with the turn's question type", () => {
     const [, second] = read("yel zodozel vowurol. xezem zogozel veruvol.");
     const force = second!.frames.find((f) => f.key === "edge:force");
-    assert.equal(force?.values["carried"], "linker");
-    assert.equal(force?.values["ask"], "yesNo");
+    assert.deepEqual([force?.values["carried"], force?.values["ask"]], ["linker", "yesNo"]);
   });
 
   it("sentence-linkers.md: a `-r` linker resuming a published one keeps the resumed linker's gloss", () => {
     const [, , third] = read("zalazun vuvuvul. xahom zazozon veruvol. xahor zahelan vehohel.");
     const linker = third!.links.find((l) => l.kind === "linker");
-    assert.equal(linker?.values?.["gloss"], "therefore");
-    assert.equal(linker?.values?.["ending"], "r");
-    assert.equal(linker?.values?.["root"], undefined);
+    assert.deepEqual([linker?.values?.["gloss"], linker?.values?.["ending"], linker?.values?.["root"]], ["therefore", "r", undefined]);
   });
 
   it("spans.md: a span word keeps its bracket, marks, editorial close and letter; an opaque span its payload", () => {
     const literal = read("zahelan d@[onuren alazun] vozuyel.")[0]!.claim.roles.d;
     assert.ok(literal?.kind === "literal");
-    assert.equal(literal.values?.["bracket"], "[");
-    assert.equal(literal.values?.["marks"], "@");
+    assert.deepEqual([literal.values?.["bracket"], literal.values?.["marks"]], ["[", "@"]);
     const aside = read("zazozon vowurol th(zemem gelazem).")[0]!.claim.details.find((d) => d.values["bracket"] === "(");
     assert.equal(aside?.values["pos"], "th");
     const [closed] = keyed(read("zazozon d[abezum#] vezuyol."), "unit:writingSpan") as Frame[];
     assert.equal(closed?.values["close"], "#");
     const [loan] = keyed(read("zazozon h<allegro> vowurol."), "unit:writingSpan") as Frame[];
-    assert.equal(loan?.values["payload"], "allegro");
-    assert.equal(loan?.values["bracket"], "<");
-    assert.equal(loan?.values["pos"], "h");
+    assert.deepEqual([loan?.values["payload"], loan?.values["bracket"], loan?.values["pos"]], ["allegro", "<", "h"]);
   });
 
   it("extra-noun-hooks.md: a hook on the left of its landmark is a detail of the term it follows", () => {
@@ -62,9 +56,7 @@ describe("reader (C15): values the realizer reads", () => {
     const [reading] = read("zodozel gelazem om bluwen vezuvel.");
     const term = reading!.claim.roles.z;
     const details = term && "details" in term ? term.details : undefined;
-    assert.deepEqual(details?.map((d) => d.key), ["slot:adj", "hookJob:genitive"]);
-    assert.equal(details?.[1]?.values["onLeft"], "true");
-    assert.equal(reading!.claim.details.length, 0);
+    assert.deepEqual([details?.map((d) => [d.key, d.values["onLeft"]]), reading!.claim.details], [[["slot:adj", undefined], ["hookJob:genitive", "true"]], []]);
   });
 
   it("proper-names.md#titled-phrases: a hook on -n names the unit it titles with its landmark", () => {
@@ -77,20 +69,16 @@ describe("reader (C15): values the realizer reads", () => {
   it("conversation-length.md: a talk-length greeting hosts the name it greets with", () => {
     const [named] = read("alazuxen.");
     const greeting = named!.frames.find((f) => f.key === "reading:greeting");
-    assert.ok(greeting?.hosted?.kind === "thing" && greeting.hosted.root === "alazu");
+    assert.deepEqual([greeting?.hosted?.kind, greeting?.hosted?.kind === "thing" && greeting.hosted.root], ["thing", "alazu"]);
     const [speaker] = read("uwexun.");
     assert.equal(speaker!.frames.find((f) => f.key === "reading:greeting")?.hosted?.kind, "speaker");
   });
 
   it("viewpoint.md: a lateral word keeps its arrow root and anchor; facing a landmark, its reach and the landmark", () => {
     const [plain] = keyed(read("yol vowurol hewuhothazozon."), "unit:h");
-    assert.equal(plain?.values["built"], "lateral");
-    assert.equal(plain?.values["root"], "ewuho");
-    assert.equal(plain?.values["anchor"], "azozo");
+    assert.deepEqual([plain?.values["built"], plain?.values["root"], plain?.values["anchor"]], ["lateral", "ewuho", "azozo"]);
     const [facing] = keyed(read("zazozon vowurol honuhothel blohel."), "unit:h");
-    assert.equal(facing?.values["built"], "lateral");
-    assert.equal(facing?.values["landmark"], "true");
-    assert.ok(facing?.hosted);
+    assert.deepEqual([facing?.values["built"], facing?.values["landmark"], facing?.hosted !== undefined], ["lateral", "true", true]);
   });
 
   it("numeric-derivation.md: a numeric prefix keys xFamily:numeric, on /th/ a stance word, each body its own number", () => {
@@ -99,18 +87,14 @@ describe("reader (C15): values the realizer reads", () => {
     const [stance] = keyed(read("thragexezuyol vuzuvem."), "slot:th");
     assert.deepEqual([stance?.values["built"], stance?.values["number"], stance?.values["root"]], ["numeric", "+3", "ezuyo"]);
     const body = (text: string) => (read(text)[0]!.claim.roles.z as { values?: Record<string, string> } | undefined)?.values?.["number"];
-    assert.equal(body("zragewaxazulam vayebel."), "+3e");
-    assert.equal(body("zrawagexolamal vayebel."), "+e3");
+    assert.deepEqual([body("zragewaxazulam vayebel."), body("zrawagexolamal vayebel.")], ["+3e", "+e3"]);
   });
 
   it("number-markers.md: a number word keeps its marker apart from its number", () => {
     const [stance] = keyed(read("zalazun vowurol th+70."), "lexReading:number:th");
-    assert.equal(stance?.values["number"], "+70");
-    assert.equal(stance?.values["marker"], "+");
+    assert.deepEqual([stance?.values["number"], stance?.values["marker"]], ["+70", "+"]);
     const verb = read("zazozon vrawal.")[0]!.claim.verb;
-    const values = verb && "values" in verb ? (verb.values as Record<string, string> | undefined) : undefined;
-    assert.equal(values?.["marker"], "+");
-    assert.ok(values?.["number"]);
+    assert.deepEqual(verb && "values" in verb ? verb.values : undefined, { number: "+e", marker: "+", ending: "l" });
   });
 });
 
@@ -118,14 +102,12 @@ describe("reader (U19): values the realizer reads", () => {
   it("sentence-linkers.md#continue-x: a sentence-initial xun marks its denial as the linker's", () => {
     const [, second] = read("zazozon vehohel. xun zazozor vowurol.");
     const verb = second!.claim.verb;
-    assert.equal(verb?.kind, "list");
-    assert.equal(verb?.kind === "list" ? verb.frames?.[0]?.values["from"] : undefined, "linker");
+    assert.equal(verb?.kind === "list" ? verb.frames?.[0]?.values["from"] : verb?.kind, "linker");
   });
 
   it("clause-sequence.md#clause-sequence: an in-sentence xun's denial has no linker mark", () => {
     const [denial] = keyed(read("zazozon vehohel xun zazozor vowurol."), "joinSeries:u");
-    assert.ok(denial);
-    assert.equal(denial.values["from"], undefined);
+    assert.equal(denial!.values["from"], undefined);
   });
 
   it("evidentiality.md#carry-forward: a written yal that ends a carried channel says so", () => {
@@ -171,10 +153,8 @@ describe("reader (U19): values the realizer reads", () => {
     const [reading] = read("zalazun vezuyol varal val bazozon hahunom.");
     const links = reading!.links.filter((l) => l.kind === "verbShared");
     assert.deepEqual(links.map((l) => l.values), [{ part: "b" }, { part: "h" }]);
-    const adverb = reading!.claim.details.find((d) => d.key === "unit:h");
-    assert.ok(adverb);
-    assert.deepEqual(links[1]!.details, [adverb]);
-    assert.equal(links[1]!.details![0], adverb);
+    const adverb = reading!.claim.details.find((d) => d.key === "unit:h")!;
+    assert.deepEqual(links[1]!.details!.map((d) => d === adverb), [true]);
     const [front] = read("hahunom zalazun vezuyol varal val bazozon.");
     assert.deepEqual(front!.links.filter((l) => l.kind === "verbShared").map((l) => l.values), [{ part: "b" }]);
   });
@@ -182,45 +162,36 @@ describe("reader (U19): values the realizer reads", () => {
   it("spans.md#pos: a cite in the verb slot is a quote term with its readings", () => {
     const [reading] = read("zazozon v[vezohul].");
     const verb = reading!.claim.verb;
-    assert.equal(verb?.kind, "quote");
-    assert.equal(verb?.kind === "quote" ? verb.readings.length : 0, 1);
+    assert.deepEqual([verb?.kind, verb?.kind === "quote" && verb.readings.length], ["quote", 1]);
   });
 });
 
 describe("reader (C19): values the realizer reads", () => {
   it("spans-as-words.md#gl-spans: a /ɡ/ span before its noun has side gl; one after it has no side", () => {
     const [before] = keyed(read("gl(gerulol) zodozel vowurol."), "unit:writingSpan") as Frame[];
-    assert.equal(before?.values["side"], "gl");
-    assert.equal(before?.values["pos"], "g");
+    assert.deepEqual([before?.values["side"], before?.values["pos"]], ["gl", "g"]);
     const [after] = keyed(read("zodozel g(gerulol) vowurol."), "unit:writingSpan") as Frame[];
-    assert.equal(after?.values["side"], undefined);
-    assert.equal(after?.values["pos"], "g");
+    assert.deepEqual([after?.values["side"], after?.values["pos"]], [undefined, "g"]);
   });
 
   it("spans-as-words.md#mention: the topic link carries the mention marker's root, ending and gloss", () => {
     const [reading] = read("glegol x[odoze] zalen gamezem.");
     const topic = reading!.links.find((l) => l.kind === "topic");
-    assert.equal(topic?.values?.["root"], "ego");
-    assert.equal(topic?.values?.["ending"], "l");
-    assert.equal(topic?.values?.["gloss"], "MENTION");
+    assert.deepEqual([topic?.values?.["root"], topic?.values?.["ending"], topic?.values?.["gloss"]], ["ego", "l", "MENTION"]);
   });
 
   it("verb-and-stance-joins.md#standalone-stance-joins: an asked standalone -r join of any vowel is the fill-ask blank", () => {
     for (const [text, key] of [["yel thar zazozon vowurol.", "joinSeries:a"], ["yel thuar zazozon vowurol.", "joinSeries:ua"], ["yel thuor zazozon vowurol.", "joinSeries:uo"]] as const) {
       const [reading] = read(text);
-      assert.deepEqual(reading!.unread, [], text);
       const blank = reading!.claim.details.find((d) => d.key === key);
-      assert.equal(blank?.values["ask"], "fillAsk", text);
-      assert.equal(blank?.values["pos"], "th", text);
+      assert.deepEqual([reading!.unread, blank?.values["ask"], blank?.values["pos"]], [[], "fillAsk", "th"], text);
     }
   });
 
   it("list-verbs.md#list-verbs: a list verb is no name, and its gloss is the act its vowel names", () => {
     const verb = read("zazozon daledel van.")[0]!.claim.verb;
     assert.ok(verb?.kind === "thing");
-    assert.equal(verb.named, false);
-    assert.equal(verb.values?.["gloss"], "includes");
-    assert.equal(verb.values?.["ending"], "n");
+    assert.deepEqual([verb.named, verb.values?.["gloss"], verb.values?.["ending"]], [false, "includes", "n"]);
   });
   it("pronouns.md#resume-r: a topic word on -r carries the label of the most recent word with its stem", () => {
     for (const [text, label] of [
@@ -229,22 +200,18 @@ describe("reader (C19): values the realizer reads", () => {
       ["zazozon vabuvul. xazozor vozumul.", "Azozon"],
     ] as const) {
       const link = read(text).at(-1)!.links.find((l) => l.key === "unit:linker");
-      assert.equal(link?.values?.["label"], label, text);
-      assert.equal(link?.values?.["ending"], "r", text);
+      assert.deepEqual([link?.values?.["label"], link?.values?.["ending"]], [label, "r"], text);
     }
   });
   it("spans-as-words.md#mention: a mention's cite is a literal whose content is its words' reading; an opaque one has none", () => {
     const cite = read("glegol z[zazozon vozuyel] gamezem.")[0]!.claim.roles.z;
     assert.ok(cite?.kind === "literal");
-    assert.equal(cite.payload, "zazozon vozuyel");
     const verb = cite.content?.[0]?.claim.verb;
-    assert.ok(verb?.kind === "thing" && verb.head.raw === "vozuyel");
+    assert.deepEqual([cite.payload, verb?.kind === "thing" && verb.head.raw], ["zazozon vozuyel", "vozuyel"]);
     for (const text of ["glegol z<kimchi> gamezem.", "glegol z[odoze] gamezem."]) {
       const reading = read(text)[0]!;
       const bare = reading.claim.roles.z;
-      assert.ok(bare?.kind === "literal", text);
-      assert.equal(bare.content, undefined, text);
-      assert.deepEqual(reading.unread, [], text);
+      assert.deepEqual([bare?.kind, bare?.kind === "literal" && bare.content, reading.unread], ["literal", undefined, []], text);
     }
   });
 
@@ -252,8 +219,7 @@ describe("reader (C19): values the realizer reads", () => {
     const [, mic] = read("zalazun hewem blazozon vemowul. zuzewel gewer.");
     const predicate = mic!.claim.predicate[0];
     assert.ok(predicate?.kind === "thing");
-    assert.equal(predicate.values?.["gloss"], "like");
-    assert.equal(predicate.details?.[0]?.values["gloss"], "like");
+    assert.deepEqual([predicate.values?.["gloss"], predicate.details?.[0]?.values["gloss"]], ["like", "like"]);
     const [, radio] = read("zalazun hewem blazozon vemowul. zarowel wewer gelazem.");
     assert.equal(keyed(radio, "slot:w")[0]?.values["gloss"], "like");
     const [, broadcast] = read("zalazun hewem blazozon vemowul. zahelan hewer varowem.");

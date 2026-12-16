@@ -40,20 +40,12 @@ function realized(text: string): { out: string[]; kinds: Set<string> } {
 
 describe("realizer: a thing term entry", () => {
   it("is the term table's realizer for each of its kinds", () => {
-    assert.ok(THING_TERMS.keys.length);
-    for (const kind of THING_TERMS.keys) assert.equal(termRealizers()[kind], THING_TERMS.value, kind);
+    assert.deepEqual(THING_TERMS.keys, ["thing"]);
+    assert.equal(termRealizers()["thing"], THING_TERMS.value);
   });
 
-  it("spells a thing term in a role as it reads, through this entry", () => {
-    for (const text of ["zodozel vuzuvem.","zazozon vowurol.","zazozon dragel vozedal.","zanaxalazun vezuyol."]) {
-      const { out, kinds } = realized(text);
-      assert.equal(out.join(" "), text, text);
-      assert.ok(THING_TERMS.keys.some((kind) => kinds.has(kind)), text);
-    }
-  });
-
-  it("spells the kind itself as `zuan` and its kind word, under the role's letter", () => {
-    for (const text of ["zuan gedozel gedozem.", "zuan guwozul guyazum.", "zar duan gamowol vebuyom."]) {
+  it("spells a thing term in a role as it reads, through this entry, and the kind itself as `zuan` and its kind word under the role's letter", () => {
+    for (const text of ["zodozel vuzuvem.", "zazozon vowurol.", "zazozon dragel vozedal.", "zanaxalazun vezuyol.", "zuan gedozel gedozem.", "zuan guwozul guyazum.", "zar duan gamowol vebuyom."]) {
       const { out, kinds } = realized(text);
       assert.equal(out.join(" "), text, text);
       assert.ok(kinds.has("thing"), text);

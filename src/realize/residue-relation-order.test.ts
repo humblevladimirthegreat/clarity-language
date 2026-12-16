@@ -21,30 +21,27 @@ function realized(text: string): string[] {
   });
 }
 
-const same = (text: string): void => assert.deepEqual(realized(text), [text], text);
-
-describe("realizer: a role word on -r as the predicate (roles.md#this-instance-r)", () => {
-  it("writes the one doing the event", () =>
-    assert.deepEqual(realized("zahelan duvuvul vayebel. zazozon gwuzuvuvur."), ["zahelan duvuvul vayebel.", "zazozon gwuzuvuvur."]));
-});
-
-describe("realizer: relation words before a noun (longer-chains.md#complex-chaining)", () => {
-  it("writes the subject's identity overlay before it when a /ɡ/ predicate follows", () => same("glorel blazozon zagayul gorel blebayol."));
-  it("writes the first of two relation words on one noun before it", () => same("zazozon glehugom blezahem dugewel guvam blodozel vayebel."));
-});
-
-describe("realizer: a feeling's stimulus as the predicate (how-you-feel.md#feeling-word)", () => {
-  it("packages it with its subject before a hinge", () => same("zezuyol wawethumel goyom thenam blezuyol."));
-  it("packages it with its bl- word too", () => same("zezuyol wawethumem goyom blazozon thahum blerulal."));
-});
-
-describe("realizer: an object every joined verb shares, before the subject (verb-and-stance-joins.md#vp-clause-forms)", () => {
-  it("keeps it before the subject", () => same("dabedal zazozon vugudol vozedal val."));
-  it("keeps one after the join there", () => same("zazozon vugudol vozedal val dabedal."));
-});
-
-describe("realizer: a verb list's item ends at its verb (verb-and-stance-joins.md#vp-clause-forms)", () => {
-  it("writes an item's recipient before its verb", () => same("zazozon vowurol bahelan vezuyol val."));
-  it("writes each item's recipient before its verb", () => same("zalazun bahelan vezuyol bazozon varal val."));
-  it("writes an item's hook and its /b/ before its verb", () => same("zazozon vowurol al blahaham vezuvel val."));
+describe("realizer: role words, relation words, a feeling's stimulus, a shared object, a verb list's items", () => {
+  it("writes each text as itself", () => {
+    for (const text of [
+      // A role word on -r as the predicate: the one doing the event (roles.md#this-instance-r).
+      "zahelan duvuvul vayebel. zazozon gwuzuvuvur.",
+      // Relation words before a noun (longer-chains.md#complex-chaining): the subject's identity overlay before it when
+      // a /ɡ/ predicate follows, and the first of two relation words on one noun.
+      "glorel blazozon zagayul gorel blebayol.",
+      "zazozon glehugom blezahem dugewel guvam blodozel vayebel.",
+      // A feeling's stimulus as the predicate, packaged with its subject before a hinge and with its bl- word (how-you-feel.md#feeling-word).
+      "zezuyol wawethumel goyom thenam blezuyol.",
+      "zezuyol wawethumem goyom blazozon thahum blerulal.",
+      // An object every joined verb shares, kept before the subject and after the join (verb-and-stance-joins.md#vp-clause-forms).
+      "dabedal zazozon vugudol vozedal val.",
+      "zazozon vugudol vozedal val dabedal.",
+      // A verb list's item ends at its verb: an item's recipient, each item's recipient, an item's hook and its /b/.
+      "zazozon vowurol bahelan vezuyol val.",
+      "zalazun bahelan vezuyol bazozon varal val.",
+      "zazozon vowurol al blahaham vezuvel val.",
+    ]) {
+      assert.deepEqual(realized(text).join(" "), text, text);
+    }
+  });
 });

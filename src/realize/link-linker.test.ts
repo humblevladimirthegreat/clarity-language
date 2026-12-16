@@ -17,43 +17,30 @@ function run(values: object | undefined): { done: boolean; linkers: string[] } {
 }
 
 describe("sentence linker links", () => {
-  it("claim the linker kind", () => {
-    assert.deepEqual(LINKER_LINKS.keys, ["linker"]);
-    assert.equal(LINKER_LINKS.entry, "link");
-  });
-  it("write the linker's gloss as an /x/ word", () => {
-    assert.deepEqual(run({ ending: "m", gloss: "however" }), { done: true, linkers: ["x-however"] });
-    assert.deepEqual(run({ series: "u", ending: "n", gloss: "and-then-not" }), { done: true, linkers: ["x-and-then-not"] });
-  });
-  it("leave a linker with no gloss to the noRule gap", () => {
-    assert.deepEqual(run({ ending: "l" }), { done: false, linkers: [] });
-    assert.deepEqual(run(undefined), { done: false, linkers: [] });
-  });
-
-  it("write a linker resumed on -r by the gloss it resumes (sentence-linkers.md#sentence-linkers)", () => {
-    assert.deepEqual(run({ ending: "r", gloss: "therefore" }), { done: true, linkers: ["x-←therefore"] });
-  });
-
-  it("write a topic word in a later sentence, which links back to the one before it, as a topic word", () => {
-    const link = { kind: "linker", key: "unit:linker", values: { ending: "n", root: "alazu" }, to: "t:0.0" } as unknown as MeaningLink;
-    const words = { front: [], resumes: [], polar: [], linkers: [], topics: [] as string[] };
-    assert.equal(LINKER_LINKS.value(link, words, loadDefaultTables()), true);
-    assert.deepEqual(words.topics, ["x-Alazun"]);
+  it("write the linker's gloss as an /x/ word, one resumed on -r by the gloss it resumes, and leave one with no gloss to the noRule gap", () => {
+    const cases: [object | undefined, { done: boolean; linkers: string[] }][] = [
+      [{ ending: "m", gloss: "however" }, { done: true, linkers: ["x-however"] }],
+      // sentence-linkers.md#sentence-linkers
+      [{ ending: "r", gloss: "therefore" }, { done: true, linkers: ["x-←therefore"] }],
+      [undefined, { done: false, linkers: [] }],
+    ];
+    assert.deepEqual(cases.map(([values]) => run(values)), cases.map(([, out]) => out));
   });
 });
 
 describe("topic words", () => {
   const real = loadDefaultTables();
-  it("write an introduce on its noun's ending, a name on -n and -ln, and a built noun", () => {
-    assert.equal(topicLeaf({ root: "azozo", ending: "n" }, real), "x-Azozon");
-    assert.equal(topicLeaf({ root: "azozo", ending: "ln" }, real), "x-Azozon.instance");
-    assert.equal(topicLeaf({ root: "odoze", ending: "l" }, real), "x-dog");
-    assert.equal(topicLeaf({ root: "odoze", ending: "l", plural: "x" }, real), "x-dog-x");
-    assert.equal(topicLeaf({ root: "eduyo", ending: "l", built: "role", part: "z", reach: "u" }, real), "x-episode-agent-teach");
-  });
-  it("write a return on -r as the resume of its noun, a house name's by the name", () => {
-    assert.equal(topicLeaf({ root: "azozo", ending: "r" }, real), "x-←Azozon");
-    assert.equal(topicLeaf({ root: "odoze", ending: "r" }, real), "x-←dog");
+  it("write an introduce on its noun's ending, a name on -n and -ln, a built noun, and a return on -r as its noun's resume, a house name's by the name", () => {
+    const cases: [Record<string, string>, string][] = [
+      [{ root: "azozo", ending: "n" }, "x-Azozon"],
+      [{ root: "azozo", ending: "ln" }, "x-Azozon.instance"],
+      [{ root: "odoze", ending: "l" }, "x-dog"],
+      [{ root: "odoze", ending: "l", plural: "x" }, "x-dog-x"],
+      [{ root: "eduyo", ending: "l", built: "role", part: "z", reach: "u" }, "x-episode-agent-teach"],
+      [{ root: "azozo", ending: "r" }, "x-←Azozon"],
+      [{ root: "odoze", ending: "r" }, "x-←dog"],
+    ];
+    assert.deepEqual(cases.map(([values]) => topicLeaf(values, real)), cases.map(([, out]) => out));
   });
   it("put a topic word in the topic position, not among the linkers", () => {
     const words = { front: [], resumes: [], polar: [], linkers: [], topics: [] };

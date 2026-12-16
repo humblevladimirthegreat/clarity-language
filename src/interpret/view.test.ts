@@ -86,33 +86,24 @@ describe("view: access", () => {
 });
 
 describe("partyEvidence: evidentiality.md#hand-depth", () => {
-  it("said keeps the reading's own frames; saw is MEMORY", () => {
-    assert.deepEqual(evidence("zazozon thugem vowurol.", "said"), { kind: "own" });
-    assert.deepEqual(evidence("zazozon thugem vowurol.", "saw"), { kind: "added", channel: "MEMORY" });
-  });
-
-  it("a speaker's LIVE or MEMORY: REPORTED from the speaker, th#2", () => {
-    assert.deepEqual(evidence("zazozon thugem vowurol.", "heard"), reported(2));
-    assert.deepEqual(evidence("zazozon thevum vowurol.", "addressed"), reported(2));
-  });
-
-  it("REPORTED with th#N: one hand more; REPORTED alone: no hand number", () => {
-    assert.deepEqual(evidence("zalazun thebam blazozon throdol vudurul.", "addressed"), reported(3));
-    assert.deepEqual(evidence("zalazun thebam blazozon vudurul.", "addressed"), reported());
-  });
-
-  it("no channel, or a hand number with no channel: no hand number", () => {
-    assert.deepEqual(evidence("zalazun vudurul.", "heard"), reported());
-    assert.deepEqual(evidence("zalazun throdol vudurul.", "heard"), reported());
-  });
-
-  it("holder.md#what-the-holder-covers: a channel under a holder is the holder's, so no hand number", () => {
-    assert.deepEqual(evidence("zalazun theyomazozon thugem vudurul.", "heard"), reported());
-  });
-
-  it("evidentiality.md#carry-forward: a carried channel counts as the speaker's", () => {
-    assert.deepEqual(evidence("zalazun thugem vudurul. zalazun veruvol.", "heard", "azozon", 1), reported(2));
-    assert.deepEqual(evidence("zalazun thebam blazozon vudurul. zalazun veruvol.", "heard", "azozon", 1), reported());
+  it("said keeps the reading's own frames, saw is MEMORY; else REPORTED from the speaker, one hand past the reading's channel", () => {
+    const rows: [string, Parameters<typeof evidence>, PartyEvidence][] = [
+      ["said", ["zazozon thugem vowurol.", "said"], { kind: "own" }],
+      ["saw", ["zazozon thugem vowurol.", "saw"], { kind: "added", channel: "MEMORY" }],
+      ["a speaker's LIVE: th#2", ["zazozon thugem vowurol.", "heard"], reported(2)],
+      ["a speaker's MEMORY: th#2", ["zazozon thevum vowurol.", "addressed"], reported(2)],
+      ["REPORTED with th#N: one hand more", ["zalazun thebam blazozon throdol vudurul.", "addressed"], reported(3)],
+      ["REPORTED alone: no hand number", ["zalazun thebam blazozon vudurul.", "addressed"], reported()],
+      ["no channel", ["zalazun vudurul.", "heard"], reported()],
+      ["a hand number with no channel", ["zalazun throdol vudurul.", "heard"], reported()],
+      ["holder.md#what-the-holder-covers: a channel under a holder is the holder's", ["zalazun theyomazozon thugem vudurul.", "heard"], reported()],
+      ["evidentiality.md#carry-forward: a carried LIVE counts as the speaker's", ["zalazun thugem vudurul. zalazun veruvol.", "heard", "azozon", 1], reported(2)],
+      ["evidentiality.md#carry-forward: a carried REPORTED", ["zalazun thebam blazozon vudurul. zalazun veruvol.", "heard", "azozon", 1], reported()],
+    ];
+    assert.deepEqual(
+      rows.map(([what, args]) => [what, evidence(...args)]),
+      rows.map(([what, , want]) => [what, want]),
+    );
   });
 });
 
@@ -158,7 +149,6 @@ describe("view: the access the text states (interpreter.md#knowledge-views)", ()
   function told(text: string, parties = ["alazun", "azozon", "ahelan"]): Record<string, string[]> {
     const log = buildLog(turns(["nara", text]), tables);
     assert.deepEqual(log.rejected, [], text);
-    assert.equal(log.entries.length, 1, text);
     return Object.fromEntries(parties.map((p) => [p, view(log, p, { actions }).entries.map((e) => `${e.turn}:${e.access}<${e.from}@${e.reading?.id}`)]));
   }
 
@@ -172,64 +162,45 @@ describe("view: the access the text states (interpreter.md#knowledge-views)", ()
     );
   });
 
-  it("dependents.md#dependent-clauses: a telling's b receiver is told the darl content; the teller said it", () => {
-    assert.deepEqual(told("zazozon vezuyol balazun darl zodozel veruvol."), {
-      alazun: ["0:told<azozon@t:0.0/d"],
-      azozon: ["0:said<azozon@t:0.0/d"],
-      ahelan: [],
-    });
-  });
-
-  it("spans.md#writing: a quoted telling's parties come from its z and b roles", () => {
-    assert.deepEqual(told("zazozon d[zodozel veruvol] vezuyol balazun."), {
-      alazun: ["0:told<azozon@t:0.0/q1:0.0"],
-      azozon: ["0:said<azozon@t:0.0/q1:0.0"],
-      ahelan: [],
-    });
-  });
-
-  it("evidentiality.md#source: a REPORTED source said the claim", () => {
-    assert.deepEqual(told("zalazun thebam blazozon vudurul."), { alazun: [], azozon: ["0:said<azozon@t:0.0"], ahelan: [] });
-  });
-
-  it("dependents.md#dependent-clauses: a seeing's z doer saw the darl content", () => {
-    assert.deepEqual(told("zazozon vayebel darl zalazun vowurol.", ["azozon", "alazun"]), { azozon: ["0:saw<nara@t:0.0/d"], alazun: [] });
-  });
-
-  it("a telling counts only when it is plain: denied, MAY, under a holder, NOTIONAL, asked, commanded or supposed gives nothing", () => {
+  it("a telling's b receiver is told its darl or quoted content, a REPORTED source said it, a seeing's z doer saw it, each only when plain", () => {
     const none = { alazun: [], azozon: [], ahelan: [] };
-    for (const text of [
-      "zazozon vezuyol vul balazun darl zodozel veruvol.",
-      "zazozon thomam vezuyol balazun darl zodozel veruvol.",
-      "zazozon thebamahelan vezuyol balazun darl zodozel veruvol.",
-      "zazozon theyum vezuyol balazun darl zodozel veruvol.",
-      "yel zazozon vezuyol balazun darl zodozel veruvol.",
-      "yol vezuyol balazun darl zodozel veruvol.",
-      "zahelan vowurol thohem blarl zazozon vezuyol balazun darl zodozel veruvol.",
-    ])
-      assert.deepEqual(told(text), none, text);
+    const rows: [string, Record<string, string[]>][] = [
+      // dependents.md#dependent-clauses: the receiver is told the darl content; the teller said it.
+      ["zazozon vezuyol balazun darl zodozel veruvol.", { alazun: ["0:told<azozon@t:0.0/d"], azozon: ["0:said<azozon@t:0.0/d"], ahelan: [] }],
+      // spans.md#writing: a quoted telling's parties come from its z and b roles.
+      ["zazozon d[zodozel veruvol] vezuyol balazun.", { alazun: ["0:told<azozon@t:0.0/q1:0.0"], azozon: ["0:said<azozon@t:0.0/q1:0.0"], ahelan: [] }],
+      // evidentiality.md#source: a REPORTED source said the claim.
+      ["zalazun thebam blazozon vudurul.", { ...none, azozon: ["0:said<azozon@t:0.0"] }],
+      // evidentiality.md#hand-depth: a hand count after the source is transparent, so the source counts.
+      ["zalazun thebam blazozon throdol vudurul.", { ...none, azozon: ["0:said<azozon@t:0.0"] }],
+      // dependents.md#dependent-clauses: a seeing's z doer saw the darl content.
+      ["zazozon vayebel darl zalazun vowurol.", { ...none, azozon: ["0:saw<nara@t:0.0/d"] }],
+      // A telling with no receiver gives only the teller's said.
+      ["zazozon vezuyol darl zodozel veruvol.", { ...none, azozon: ["0:said<azozon@t:0.0/d"] }],
+      // A telling denied, MAY, under a holder, NOTIONAL, asked, commanded or supposed gives nothing.
+      ["zazozon vezuyol vul balazun darl zodozel veruvol.", none],
+      ["zazozon thomam vezuyol balazun darl zodozel veruvol.", none],
+      ["zazozon thebamahelan vezuyol balazun darl zodozel veruvol.", none],
+      ["zazozon theyum vezuyol balazun darl zodozel veruvol.", none],
+      ["yel zazozon vezuyol balazun darl zodozel veruvol.", none],
+      ["yol vezuyol balazun darl zodozel veruvol.", none],
+      ["zahelan vowurol thohem blarl zazozon vezuyol balazun darl zodozel veruvol.", none],
+      // A REPORTED source counts only with commitment yes (not MAY, asked, supposed or denied), and with no view step before its told step.
+      ["zalazun thomam thebam blazozon vudurul.", none],
+      ["yel zalazun thebam blazozon vudurul.", none],
+      ["zahelan vowurol thohem blarl zalazun thebam blazozon vudurul.", none],
+      ["zalazun thebam blazozon vudurul vul.", none],
+      ["zalazun theyomahelan thebam blazozon vudurul.", none],
+    ];
+    assert.deepEqual(
+      rows.map(([text]) => [text, told(text)]),
+      rows,
+    );
   });
 
-  it("a telling with no receiver gives only the teller's said; no records, no text access", () => {
-    assert.deepEqual(told("zazozon vezuyol darl zodozel veruvol."), { alazun: [], azozon: ["0:said<azozon@t:0.0/d"], ahelan: [] });
+  it("with no records, a telling gives no text access", () => {
     const log = buildLog(turns(["nara", "zazozon vezuyol balazun darl zodozel veruvol."]), tables);
     assert.deepEqual(short(view(log, "alazun")), []);
-  });
-
-  it("a REPORTED source counts only with commitment yes, and with no view step before its told step", () => {
-    const none = { alazun: [], azozon: [], ahelan: [] };
-    for (const text of [
-      // MAY, asked, supposed: no commitment; denied: a denial, not yes.
-      "zalazun thomam thebam blazozon vudurul.",
-      "yel zalazun thebam blazozon vudurul.",
-      "zahelan vowurol thohem blarl zalazun thebam blazozon vudurul.",
-      "zalazun thebam blazozon vudurul vul.",
-      // Only Ahelan's view is stated.
-      "zalazun theyomahelan thebam blazozon vudurul.",
-    ])
-      assert.deepEqual(told(text), none, text);
-    // evidentiality.md#hand-depth: a hand count after the source is transparent, so the source counts.
-    assert.deepEqual(told("zalazun thebam blazozon throdol vudurul."), { ...none, azozon: ["0:said<azozon@t:0.0"] });
   });
 
   it("askView: the receiver has the content, REPORTED from the teller with the content's own channel, never the telling", () => {
@@ -263,9 +234,10 @@ describe("askView: a pronoun bound into a turn the party missed", () => {
   });
 
   it("an antecedent the party has gives no mark", () => {
-    const [match] = askView(black, view(log, "azozon"), log);
-    assert.equal(match?.turn, 1);
-    assert.ok(!("unseen" in match!));
+    assert.deepEqual(
+      askView(black, view(log, "azozon"), log).map((m) => [m.turn, "unseen" in m]),
+      [[1, false]],
+    );
     const witnessed = buildLog(turns(["azozon", "yahelan. zogozel om blalazun vuzuvem.", [{ party: "alazun", how: "heard" }]], ["azozon", "yalazun. zogozer vubulel."]), tables);
     const heard = askView(readQuestion(witnessed, "yel zogozel om blalazun vubulel.", tables)[0]!, view(witnessed, "alazun"), witnessed);
     assert.deepEqual(

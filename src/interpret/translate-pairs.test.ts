@@ -4,7 +4,7 @@ import { pairRule, type PairFrame } from "./translate-pairs.js";
 
 const ref = (r: string, seam = false): PairFrame => ({ ref: r as PairFrame["ref"], seam });
 
-test("the pairs among the holder, MAY, the say words and the hinges, by the rows", () => {
+test("the pairs among the holder, MAY, the say words and the hinges, and the residue pairs, by their rows", () => {
   const cases: [PairFrame, PairFrame, string][] = [
     [ref("holder"), ref("say"), "composes"],
     [ref("holder"), ref("hinge.if"), "composes"],
@@ -31,12 +31,6 @@ test("the pairs among the holder, MAY, the say words and the hinges, by the rows
     [ref("hinge.because"), ref("hinge.only-if"), "noRow"],
     [ref("stance.may", true), ref("hinge.if"), "noRow"],
     [ref("stance.may", true), ref("hinge.because"), "noRow"],
-  ];
-  for (const [o, u, want] of cases) assert.equal(pairRule(o, u), want, `${o.ref}${o.seam ? " (seam)" : ""} over ${u.ref}`);
-});
-
-test("the residue pairs, by the residue rows", () => {
-  const cases: [PairFrame, PairFrame, string][] = [
     [ref("contrary"), ref("stance.may"), "composes"],
     [ref("stance.may"), ref("contrary"), "composes"],
     [ref("contrary"), ref("force"), "noRow"],
@@ -47,5 +41,9 @@ test("the residue pairs, by the residue rows", () => {
     [ref("attitude"), ref("sake"), "noRow"],
     [ref("residue"), ref("holder"), "noRow"],
   ];
-  for (const [o, u, want] of cases) assert.equal(pairRule(o, u), want, `${o.ref} over ${u.ref}`);
+  const name = ([o, u]: [PairFrame, PairFrame, string]) => `${o.ref}${o.seam ? " (seam)" : ""} over ${u.ref}`;
+  assert.deepEqual(
+    cases.map((c) => `${name(c)}: ${pairRule(c[0], c[1])}`),
+    cases.map((c) => `${name(c)}: ${c[2]}`),
+  );
 });

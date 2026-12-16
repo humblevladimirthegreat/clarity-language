@@ -20,18 +20,13 @@ function objectDetails(text: string): { key: string; details: string[] }[] {
 }
 
 describe("reader: a `/ɡ/` unit's amount", () => {
-  it("measures-and-percent.md#measure-phrases: a number word after the unit is the unit's detail", () => {
-    assert.deepEqual(objectDetails("zazozon dodozel gozerom gradol vayebel."), [{ key: "slot:adj", details: ["lexReading:number"] }]);
-  });
-
-  it("measures-and-percent.md#measure-phrases: so is a digit number", () => {
-    assert.deepEqual(objectDetails("zazozon dodozel gozerom g+2 vayebel."), [{ key: "slot:adj", details: ["lexReading:number"] }]);
-  });
-
-  it("measures-and-percent.md#stock-units: a number after a quantity word, not a unit, stays the noun's", () => {
-    assert.deepEqual(objectDetails("zazozon dodozel garolem gradol vayebel."), [
-      { key: "slot:adj", details: [] },
-      { key: "lexReading:number", details: [] },
-    ]);
+  it("nests a number word or a digit after a unit as the unit's detail; after a quantity word it stays the noun's", () => {
+    const unitAmount = [{ key: "slot:adj", details: ["lexReading:number"] }];
+    const rows: [text: string, details: ReturnType<typeof objectDetails>][] = [
+      ["zazozon dodozel gozerom gradol vayebel.", unitAmount],
+      ["zazozon dodozel gozerom g+2 vayebel.", unitAmount],
+      ["zazozon dodozel garolem gradol vayebel.", [{ key: "slot:adj", details: [] }, { key: "lexReading:number", details: [] }]],
+    ];
+    for (const [text, details] of rows) assert.deepEqual(objectDetails(text), details, text);
   });
 });

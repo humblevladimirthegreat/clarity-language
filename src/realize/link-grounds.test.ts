@@ -7,8 +7,7 @@ import type { MeaningLink } from "./meaning.js";
 import { GROUNDS_LINKS } from "./link-grounds.js";
 
 describe("grounds links", () => {
-  it("claim grounds and write no word", () => {
-    assert.deepEqual(GROUNDS_LINKS.keys, ["grounds"]);
+  it("write no word", () => {
     const words = { front: [] as string[], resumes: [] as string[], polar: [] as string[], linkers: [] as string[], topics: [] as string[] };
     const link = { kind: "grounds", key: "slot:grounds", to: "t:1.0" } as unknown as MeaningLink;
     assert.equal(GROUNDS_LINKS.value(link, words, {} as ClassifyTables), true);

@@ -21,18 +21,9 @@ function realized(text: string): string[] {
 }
 
 describe("realizer: a digitless rua and rue", () => {
-  it("writes a bare rua on a channel back as itself", () => {
-    const text = "zalazun thebamazozon blrual vudurul.";
-    assert.deepEqual(realized(text), [text]);
-  });
-
-  it("writes a bare rue on a channel back as itself", () => {
-    const text = "zalazun thebamazozon blruel vudurul.";
-    assert.deepEqual(realized(text), [text]);
-  });
-
-  it("writes a rua with a digitless exponent back as itself", () => {
-    const text = "theguyom thaber blruawum huvum verulal.";
-    assert.deepEqual(realized(text), [text]);
+  it("writes a bare rua and rue on a channel, and a rua with a digitless exponent, back as themselves", () => {
+    for (const text of ["zalazun thebamazozon blrual vudurul.", "zalazun thebamazozon blruel vudurul.", "theguyom thaber blruawum huvum verulal."]) {
+      assert.deepEqual(realized(text), [text]);
+    }
   });
 });

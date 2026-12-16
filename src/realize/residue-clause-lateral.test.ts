@@ -21,21 +21,23 @@ function realized(text: string): string[] {
   });
 }
 
-const same = (text: string): void => assert.deepEqual(realized(text), [text], text);
-
-describe("realizer: spans among a noun's words (spans.md#pos)", () => {
-  it("writes a loan word before its noun on /ɡl/", () => same("gl<rouge> zodozel vowurol."));
-  it("writes an aside on /w/ before its adjective", () => same("zodozel w(zazozon vezuyol) gerulol vowurol."));
-});
-
-describe("realizer: predicates that host a party", () => {
-  it("writes the identity overlay's degree word (longer-chains.md)", () => same("zagayul welazem gorel blazozon."));
-  it("writes a named lateral's hosted party (viewpoint.md#a-side-of-a-facing-person)", () => same("zanal gewuhothazozon bledalol."));
-  it("writes a rank's party (generations.md)", () => same("zeyel guvugel growamol blazozon."));
-});
-
-describe("realizer: lists (joins.md, scope-islands.md#scope-islands)", () => {
-  it("writes an unspecified member of names", () => same("zazozon zalazun zahelan zarx vowurol."));
-  it("writes a scope island as a role list's member", () => same("zazozon { zalazun zal } zam vowurol."));
-  it("writes a scope island as a predicate list's member", () => same("zodozel gerulol { gamezem gul } gal vowurol."));
+describe("realizer: spans among a noun's words, predicates that host a party, lists", () => {
+  it("writes each text as itself", () => {
+    for (const text of [
+      // A loan word before its noun on /ɡl/, and an aside on /w/ before its adjective (spans.md#pos).
+      "gl<rouge> zodozel vowurol.",
+      "zodozel w(zazozon vezuyol) gerulol vowurol.",
+      // The identity overlay's degree word (longer-chains.md), a named lateral's hosted party
+      // (viewpoint.md#a-side-of-a-facing-person) and a rank's party (generations.md).
+      "zagayul welazem gorel blazozon.",
+      "zanal gewuhothazozon bledalol.",
+      "zeyel guvugel growamol blazozon.",
+      // An unspecified member of names, and a scope island as a role list's and a predicate list's member (joins.md, scope-islands.md#scope-islands).
+      "zazozon zalazun zahelan zarx vowurol.",
+      "zazozon { zalazun zal } zam vowurol.",
+      "zodozel gerulol { gamezem gul } gal vowurol.",
+    ]) {
+      assert.deepEqual(realized(text), [text], text);
+    }
+  });
 });

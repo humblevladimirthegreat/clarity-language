@@ -19,11 +19,30 @@ const join_ = (senseForm: string, pos: string, gloss: string, job?: string): Ove
 describe("renderInventoryJobs", () => {
   it("writes each table sorted by key, from the rows with a job", () => {
     const text = renderInventoryJobs([hook("ol", "reword"), hook("al", "add"), hook("an")], [join_("un", "h", "refusing", "against"), join_("un", "g", "against", "against"), join_("an", "g", "including", "include")]);
-    assert.match(text, /HOOK_JOBS = \{\n {2}"al": "add",\n {2}"ol": "reword",\n\} as const;/);
-    assert.match(text, /HOOK_JOB_FORMS = \{\n {2}"add": "al",\n {2}"reword": "ol",\n\} as const;/);
-    assert.match(text, /JOIN_RELATION_JOBS = \{\n {2}"an": "include",\n {2}"un": "against",\n\} as const;/);
-    assert.match(text, /"against": \{ g: "against", h: "refusing" \},/);
-    assert.doesNotMatch(text, /HOOK_JOBS = \{[^}]*"an"/);
+    // The code lines, without the header and the doc comments.
+    const code = text.split("\n").filter((line) => line && !line.startsWith("//") && !line.startsWith("/**"));
+    assert.deepEqual(code, [
+      "export const HOOK_JOBS = {",
+      '  "al": "add",',
+      '  "ol": "reword",',
+      "} as const;",
+      "export const HOOK_JOB_FORMS = {",
+      '  "add": "al",',
+      '  "reword": "ol",',
+      "} as const;",
+      "export const HOOK_JOB_GLOSSES = {",
+      '  "add": "additionally",',
+      '  "reword": "in.other.words",',
+      "} as const;",
+      "export const JOIN_RELATION_JOBS = {",
+      '  "an": "include",',
+      '  "un": "against",',
+      "} as const;",
+      "export const JOIN_RELATION_GLOSSES = {",
+      '  "against": { g: "against", h: "refusing" },',
+      '  "include": { g: "including" },',
+      "} as const;",
+    ]);
   });
 
   it("refuses a job shared by two forms, and a job on a row no reader reads by one", () => {

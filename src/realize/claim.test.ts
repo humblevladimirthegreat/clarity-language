@@ -26,34 +26,27 @@ function realized(text: string): string[] {
 }
 
 describe("realizer: a lone noun and its /ɡ/ predicate", () => {
-  it("spells the bare clause, after act words too, and a noun with its own /ɡ/ words (predication.md#property-is-adj)", () => {
-    for (const text of ["zazozon guzemel.", "zodozel gonumul gelazem.", "yel zodozel gelazem."]) {
-      assert.deepEqual(realized(text), [text], text);
-    }
-  });
-
-  it("spells the package with words after it (predication.md#property-is-adj)", () => {
-    for (const text of ["zazozon guzemel hwuzel.", "zodozel gonumul gelazem hwuzel.", "zazozon guzemel thahum blarl zalazun vowurol."]) {
-      assert.deepEqual(realized(text), [text], text);
-    }
-  });
-
-  it("spells the package as a dependent clause (dependents.md#dependent-clauses)", () => {
-    for (const text of ["zalazun vowurol thahum blarl zazozon guzemel.", "zual gogozel vezuvel thewom thohem blarl zogozer guzemel."]) {
-      assert.deepEqual(realized(text), [text], text);
-    }
-  });
-
-  it("keeps a universal's restriction package closed, the predicate after it (universals-domains.md)", () => {
-    for (const text of ["zual gavulul gohamul.", "zuan gedozel gedozem.", "zual geyel gwozeduyol thewum blarl zeyer veduyol."]) {
-      assert.deepEqual(realized(text), [text], text);
-    }
-  });
-});
-
-describe("realizer: a predicate whose degree word is the blank", () => {
-  it("writes it first, as a blank predicate (questions.md#fill-ask, digitless-exponents.md)", () => {
-    assert.deepEqual(realized("yel wrar gelazem zodozel."), ["yel wrar gelazem zodozel."]);
+  it("spells the bare clause and the package with words after it, as a dependent clause and as a universal's restriction", () => {
+    const texts = [
+      // The bare clause, after act words too, and a noun with its own /ɡ/ words (predication.md#property-is-adj).
+      "zazozon guzemel.",
+      "zodozel gonumul gelazem.",
+      "yel zodozel gelazem.",
+      // The package with words after it (predication.md#property-is-adj).
+      "zazozon guzemel hwuzel.",
+      "zodozel gonumul gelazem hwuzel.",
+      "zazozon guzemel thahum blarl zalazun vowurol.",
+      // The package as a dependent clause (dependents.md#dependent-clauses).
+      "zalazun vowurol thahum blarl zazozon guzemel.",
+      "zual gogozel vezuvel thewom thohem blarl zogozer guzemel.",
+      // A universal's restriction package stays closed, the predicate after it (universals-domains.md).
+      "zual gavulul gohamul.",
+      "zuan gedozel gedozem.",
+      "zual geyel gwozeduyol thewum blarl zeyer veduyol.",
+      // A degree word that is the blank goes first, as a blank predicate (questions.md#fill-ask, digitless-exponents.md).
+      "yel wrar gelazem zodozel.",
+    ];
+    for (const text of texts) assert.deepEqual(realized(text), [text], text);
   });
 });
 

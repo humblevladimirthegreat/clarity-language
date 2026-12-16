@@ -14,10 +14,15 @@ describe("engine-diff run", { concurrency: false }, () => {
     const ok = "zazozon vehohel el bledohel.";
     const bad = "zazozon vehohel el bledohel?";
     const run = await runEngines(["parse", "read"], [ok, bad]);
-    assert.equal(run.records.parse!.get(sentenceKey(ok)), "accept z-Azozon | v-sit | [at | bl-table]");
-    assert.equal(run.records.parse!.get(sentenceKey(bad)), "reject sentenceEndMark");
+    assert.deepEqual(
+      run.records.parse,
+      new Map([
+        [sentenceKey(ok), "accept z-Azozon | v-sit | [at | bl-table]"],
+        [sentenceKey(bad), "reject sentenceEndMark"],
+      ]),
+    );
     assert.match(run.records.read!.get(sentenceKey(ok))!, /^#[0-9a-f]{12}$/);
-    assert.match(run.records.read!.get(sentenceKey(bad))!, /^error /);
+    assert.match(run.records.read!.get(sentenceKey(bad))!, /^error #[0-9a-f]{12}$/);
     assert.equal(run.texts.get(sentenceKey(ok)), ok);
   });
 
@@ -28,8 +33,7 @@ describe("engine-diff run", { concurrency: false }, () => {
     // Both at once: the two child processes of the run with 2 jobs build their engines while this one realizes.
     const runs = await Promise.all([2, 1].map((jobs) => runEngines(["realize"], [], jobs, () => [{ ageben: text, meanings }])));
     for (const run of runs) {
-      assert.deepEqual([...run.records.realize!.keys()], [sentenceKey(text)]);
-      assert.match(run.records.realize!.get(sentenceKey(text))!, /^realized \S.* = \S/);
+      assert.deepEqual(run.records.realize, new Map([[sentenceKey(text), "realized zazozon vehohel el bledohel. = z-Azozon | v-sit | [at | bl-table]"]]));
       assert.equal(run.texts.get(sentenceKey(text)), text);
     }
   });

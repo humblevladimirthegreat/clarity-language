@@ -24,18 +24,14 @@ describe("coverage: every word lands in exactly one place", () => {
   it("a plain clause: every word is placed once", () => {
     const { result, readings } = read("z-Azozon | v-walk");
     const cover = coverage(result, readings);
-    assert.equal(cover.words.length, 2);
-    assert.deepEqual(raws(cover.missing), []);
-    assert.deepEqual(raws(cover.doubled), []);
+    assert.deepEqual([raws(cover.words), raws(cover.missing), raws(cover.doubled)], [["zazozon", "vowurol"], [], []]);
   });
 
   it("a dropped word is missing", () => {
     const { result, readings } = read("z-Azozon | v-walk");
-    const subject = readings[0]!.claim.roles.z;
-    assert.equal(subject?.kind, "thing");
     delete readings[0]!.claim.roles.z;
     const cover = coverage(result, readings);
-    assert.deepEqual(raws(cover.missing), [subject.kind === "thing" ? subject.head.raw : ""]);
+    assert.deepEqual(raws(cover.missing), ["zazozon"]);
   });
 
   it("a word placed twice is doubled, with both places", () => {
@@ -43,10 +39,9 @@ describe("coverage: every word lands in exactly one place", () => {
     const claim = readings[0]!.claim;
     claim.predicate.push(claim.verb!);
     const cover = coverage(result, readings);
-    assert.equal(cover.doubled.length, 1);
     assert.deepEqual(
-      cover.doubled[0]!.places.map((p) => p.place),
-      ["term:thing", "term:thing"],
+      cover.doubled.map((d) => [d.word.raw, d.places.map((p) => p.place)]),
+      [["vowurol", ["term:thing", "term:thing"]]],
     );
   });
 
@@ -71,8 +66,11 @@ describe("coverage: every word lands in exactly one place", () => {
 
   it("a holder seam on its stance is one word in two fixed slots: one place", () => {
     const { result, readings } = read("z-Azozon | v-walk | th-not | th-MEMORY-Azozon");
-    const reading = readings[0]!;
-    assert.ok(reading.order.some((o) => o.kind === "wordShape"), "the holder over its stance by word shape");
+    // The holder over its stance by word shape.
+    assert.deepEqual(
+      readings[0]!.order.map((o) => `${o.kind} ${o.over.family}>${o.under.family}`),
+      ["rule holder>polarity", "rule stance>polarity", "wordShape holder>stance"],
+    );
     const cover = coverage(result, readings);
     assert.deepEqual(raws(cover.missing), []);
     assert.deepEqual(raws(cover.doubled), []);

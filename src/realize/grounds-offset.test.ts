@@ -20,23 +20,18 @@ function realized(text: string): string[] {
   });
 }
 
-describe("realizer: a forecast channel with grounds", () => {
-  it("keeps the offset and puts the grounds after it (evidentiality.md#evidence-clause)", () => {
-    for (const text of ["verulal thubol blral blarl zugalal gagulel.", "verulal theyol blarl zugalal gagulel."]) {
-      assert.deepEqual(realized(text), [text], text);
-    }
-  });
-});
-
-describe("realizer: a date on a channel", () => {
-  it("writes the claim's date as the channel's label (dated-channel.md#counting-from-now)", () => {
-    for (const text of ["zazozon thebam bl_#22,7 vowurol.", "zazozon thebam bl_ vowurol.", "zazozon thebam h_#22,7 vowurol."]) {
-      assert.deepEqual(realized(text), [text], text);
-    }
-  });
-
-  it("writes a forecast channel's date and its grounds both (dated-channel.md#counting-from-now)", () => {
-    const text = "verulal thubol bl_ blarl zugalal gagulel.";
-    assert.deepEqual(realized(text), [text]);
+describe("realizer: a forecast channel with grounds, and a date on a channel", () => {
+  it("keeps the offset with the grounds after it, and writes the claim's date as the channel's label", () => {
+    const texts = [
+      // The offset, then the grounds (evidentiality.md#evidence-clause).
+      "verulal thubol blral blarl zugalal gagulel.",
+      // The claim's date as the channel's label (dated-channel.md#counting-from-now).
+      "zazozon thebam bl_#22,7 vowurol.",
+      "zazozon thebam bl_ vowurol.",
+      "zazozon thebam h_#22,7 vowurol.",
+      // A forecast channel's date and its grounds both (dated-channel.md#counting-from-now).
+      "verulal thubol bl_ blarl zugalal gagulel.",
+    ];
+    for (const text of texts) assert.deepEqual(realized(text), [text], text);
   });
 });

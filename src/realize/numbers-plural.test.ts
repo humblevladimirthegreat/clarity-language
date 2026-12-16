@@ -21,12 +21,10 @@ function realized(text: string): string[] {
 }
 
 describe("realizer: a number word's plural -x (digit-strings.md#plural-labels)", () => {
-  it("writes the plural label of a hosted number", () => {
-    assert.deepEqual(realized("zazozon vowurol herom bl_90x."), ["z-Azozon | v-walk | [h-while | bl-_90-x] → zazozon vowurol herom bl_90x."]);
-  });
-
-  it("writes the plural label of a number in a role, and none on the bare one", () => {
-    assert.deepEqual(realized("z_90x vowurol."), ["z-_90-x | v-walk → z_90x vowurol."]);
-    assert.deepEqual(realized("z_90 vowurol."), ["z-_90 | v-walk → z_90 vowurol."]);
+  it("writes the plural label of a hosted number and of one in a role, and none on the bare one", () => {
+    assert.deepEqual(
+      ["zazozon vowurol herom bl_90x.", "z_90x vowurol.", "z_90 vowurol."].flatMap(realized),
+      ["z-Azozon | v-walk | [h-while | bl-_90-x] → zazozon vowurol herom bl_90x.", "z-_90-x | v-walk → z_90x vowurol.", "z-_90 | v-walk → z_90 vowurol."],
+    );
   });
 });

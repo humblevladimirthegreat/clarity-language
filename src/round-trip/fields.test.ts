@@ -16,11 +16,9 @@ const row = (key: string, field: string) => report.rows.find((r) => r.key === ke
 
 describe("reader fields", () => {
   it("counts a field the part's view drops, with its values and a sample", () => {
-    const horizon = row("term:thing", "horizon");
-    assert.ok(horizon, "a sake word used as a predicate keeps its horizon out of its term's values");
-    assert.equal(horizon.sample, "zobewom guwathamam.");
-    assert.ok(horizon.values.length > 0);
-    assert.ok(row("anaphor:pointer", "pointer"), "the pointer link drops its word's pointer vowel");
+    const sample = "zobewom guwathamam.";
+    assert.deepEqual(row("term:thing", "horizon"), { key: "term:thing", field: "horizon", count: 1, carried: 0, inKey: 0, elsewhere: 1, values: ["m"], sample });
+    assert.equal(row("anaphor:pointer", "pointer")?.values[0], "e", "the pointer link drops its word's pointer vowel");
   });
 
   it("takes an overlay word's values.gloss as carrying its root, and its ending as carried by name", () => {
@@ -29,8 +27,6 @@ describe("reader fields", () => {
   });
 
   it("marks a value the part key holds", () => {
-    const xFamily = row("lexReading:sake:g", "xFamily");
-    assert.ok(xFamily && xFamily.count > 0);
-    assert.equal(xFamily.inKey, xFamily.count);
+    assert.deepEqual(row("lexReading:sake:g", "xFamily"), { key: "lexReading:sake:g", field: "xFamily", count: 2, carried: 0, inKey: 2, elsewhere: 0, values: ["sake"], sample: "zobewom guwathamam." });
   });
 });

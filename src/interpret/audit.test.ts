@@ -75,10 +75,9 @@ describe("audit: roles", () => {
 
 describe("audit: pronouns across sentences", () => {
   it("A03 pronouns.md#resume-r: a chain of resumes binds to the first naming (after pronouns.md:15)", () => {
-    const [m, ...rest] = asked(passage("z-Azozon | v-walk", "z-←Azozon | v-sit", "z-←Azozon | v-sleep"), "y-question | z-wh | v-sleep");
-    assert.equal(rest.length, 0);
-    assert.equal(summary(m!), "2:A [z=azozo] {}");
-    const said = m!.binding.blanks[0]!.term;
+    const matches = asked(passage("z-Azozon | v-walk", "z-←Azozon | v-sit", "z-←Azozon | v-sleep"), "y-question | z-wh | v-sleep");
+    assert.deepEqual(matches.map(summary), ["2:A [z=azozo] {}"]);
+    const said = matches[0]!.binding.blanks[0]!.term;
     assert.ok(said.kind === "pronoun" && said.antecedent?.kind === "pronoun", "the third sentence resumes the second");
   });
 
@@ -98,9 +97,7 @@ describe("audit: negation", () => {
     () => {
       // The reading's verb is a one-member `u` list over *walk*; the matcher design gives a denied claim its match with
       // the denial on the path (*Ana says Lee never paid her*).
-      const ms = asked(passage("zazozon vowurol vul."), "y-question | z-Azozon | v-walk");
-      assert.equal(ms.length, 1);
-      assert.ok(ms[0]!.path.frames.some((pf) => pf.frame.family === "polarity" || pf.lists.some((l) => l.standing === "denied")));
+      assert.deepEqual(found(passage("zazozon vowurol vul."), "y-question | z-Azozon | v-walk"), ["0:A [] {polarity}"]);
     },
   );
 
@@ -157,10 +154,10 @@ describe("audit: carried evidential frames", () => {
     const plan = passage("zalazun thebam vudurul. zuwen thagom vowurol. zalazun veruvol.");
     assert.deepEqual(found(plan, "y-question | z-wh | v-walk"), ["1:A [z=speaker] {intention}"]);
     assert.deepEqual(found(plan, "y-question | z-Alazun | v-run"), ["2:A [] {carried stance}"]);
-    const [m, ...rest] = asked(passage("zalazun thebam vudurul. zalazun thonumum veruvol."), "y-question | z-Alazun | v-run");
-    assert.equal(rest.length, 0);
-    assert.equal(summary(m!), "1:A [] {attitude, carried stance}");
-    assert.deepEqual(m!.path.frames[1]!.coveredBy, [m!.path.frames[0]!.frame]);
+    const matches = asked(passage("zalazun thebam vudurul. zalazun thonumum veruvol."), "y-question | z-Alazun | v-run");
+    assert.deepEqual(matches.map(summary), ["1:A [] {attitude, carried stance}"]);
+    const { frames } = matches[0]!.path;
+    assert.deepEqual(frames[1]!.coveredBy, [frames[0]!.frame]);
   });
 });
 
@@ -186,11 +183,12 @@ describe("audit: stance lists", () => {
   );
 
   it("A15 verb-and-stance-joins.md#stance-join-reach: MAY then a standalone join; nothing denied, MAY covers the join (verb-and-stance-joins.md:252)", () => {
-    const [m, ...rest] = asked(passage("thomam zazozon vowurol thul."), "y-question | z-Azozon | v-walk");
-    assert.equal(rest.length, 0);
-    assert.equal(summary(m!), "0:A [] {stance, polarity}");
-    const order = m!.path.readings[0]!.order.map((o) => `${o.over.family}>${o.under.family}`);
-    assert.ok(order.includes("stance>polarity"), order.join(" "));
+    const matches = asked(passage("thomam zazozon vowurol thul."), "y-question | z-Azozon | v-walk");
+    assert.deepEqual(matches.map(summary), ["0:A [] {stance, polarity}"]);
+    assert.deepEqual(
+      matches[0]!.path.readings[0]!.order.map((o) => `${o.over.family}>${o.under.family}`),
+      ["stance>polarity"],
+    );
   });
 });
 
@@ -204,8 +202,7 @@ describe("audit: scope island", () => {
     const matches = asked(said, "y-question | z-Azozon | b-Alazun | v-tell");
     assert.deepEqual(matches.map(summary), ["0:A [] {}"]);
     // The island, with its *possibly*, is on the match's path.
-    const island = matches[0]!.path.islands?.[0];
-    assert.ok(island, "the island reading is on the path");
+    const island = matches[0]!.path.islands![0]!;
     assert.deepEqual(island.claim.details.map((d) => d.words.map((w) => w.raw).join(" ")), ["hogugem"]);
   });
 });

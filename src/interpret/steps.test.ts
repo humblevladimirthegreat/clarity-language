@@ -20,14 +20,14 @@ const rootOf = (gloss: string): string => {
 describe("steps: widen", () => {
   it("compounds.md#two-roots-one-word: a dictionary compound's head is its right root, in turn; a plain root has none", () => {
     assert.deepEqual(compoundHeads(role("z-Azozon | d-doorbell | v-see", "d"), tables), [rootOf("bell")]);
-    assert.ok(compoundHeads(role("z-Azozon | d-firehouse | v-see", "d"), tables).includes(rootOf("house")));
+    assert.deepEqual(compoundHeads(role("z-Azozon | d-firehouse | v-see", "d"), tables), [rootOf("house")]);
     assert.deepEqual(compoundHeads(role("z-Azozon | d-bell | v-see", "d"), tables), []);
   });
 
   it("compounds.md: an x compound's head is its last root; a tail suffix is no head", () => {
     const x = readText("zazozon duwedaxubudal vayebel.", tables)[0]!.claim.roles.d!;
-    assert.deepEqual(compoundHeads(x, tables).slice(0, 1), [rootOf("butter")]);
-    assert.ok(!compoundHeads(role("z-Azozon | d-bedroom | v-see", "d"), tables).includes(rootOf("house")));
+    assert.deepEqual(compoundHeads(x, tables), [rootOf("butter")]);
+    assert.deepEqual(compoundHeads(role("z-Azozon | d-bedroom | v-see", "d"), tables), []);
   });
 });
 

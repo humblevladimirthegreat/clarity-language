@@ -41,9 +41,8 @@ describe("editDistance", () => {
 
 describe("nearMisses", () => {
   it("puts the whole-input readings in tier 0", () => {
-    const misses = nearMisses("Zudozol vowurol.", "word", options());
-    assert.equal(misses[0]?.ageben, "zudozol vowurol.");
-    assert.equal(misses[0]?.tier, 0);
+    const [first] = nearMisses("Zudozol vowurol.", "word", options());
+    assert.deepEqual([first?.ageben, first?.tier], ["zudozol vowurol.", 0]);
   });
 
   it("swaps an ending, a role letter, or a root one edit away", () => {

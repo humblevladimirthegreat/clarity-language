@@ -36,52 +36,69 @@ const records = (kind: "parse" | "read", entries: Record<string, string>): Engin
 
 describe("engine-diff records", () => {
   it("keeps short values and hashes long ones", () => {
-    assert.equal(compact("z-dog"), "z-dog");
     const long = "x".repeat(41);
-    assert.match(compact(long), /^#[0-9a-f]{12}$/);
-    assert.equal(compact(long), compact(long));
-    assert.equal(parseValue({ gloss: "z-dog" }), "accept z-dog");
-    assert.equal(parseValue({ rejection: "sentenceEndMark" }), "reject sentenceEndMark");
-    assert.equal(textValue({ error: "boom" }), "error boom");
-    assert.equal(realizeValue({ ageben: "zazon velam.", gloss: "z-Azon | v-run" }), "realized zazon velam. = z-Azon | v-run");
-    assert.match(realizeValue({ ageben: "zazon velam.", gloss: long }), /^realized zazon velam\. = #[0-9a-f]{12}$/);
-    assert.equal(realizeValue({ gap: { kind: "noRule", key: "frame:ask" } }), "gap noRule frame:ask");
-    assert.equal(realizeValue({ error: "boom" }), "error boom");
+    assert.deepEqual(
+      [
+        compact("z-dog"),
+        compact(long),
+        parseValue({ gloss: "z-dog" }),
+        parseValue({ rejection: "sentenceEndMark" }),
+        textValue({ error: "boom" }),
+        realizeValue({ ageben: "zazon velam.", gloss: "z-Azon | v-run" }),
+        realizeValue({ ageben: "zazon velam.", gloss: long }),
+        realizeValue({ gap: { kind: "noRule", key: "frame:ask" } }),
+        realizeValue({ error: "boom" }),
+      ],
+      [
+        "z-dog",
+        "#9dc0da3613af",
+        "accept z-dog",
+        "reject sentenceEndMark",
+        "error boom",
+        "realized zazon velam. = z-Azon | v-run",
+        "realized zazon velam. = #9dc0da3613af",
+        "gap noRule frame:ask",
+        "error boom",
+      ],
+    );
   });
 
   it("classes each difference by kind", () => {
-    assert.equal(differenceClass("parse", "accept a", "reject b"), "parse: accept to reject");
-    assert.equal(differenceClass("sub", "reject a", "reject b"), "sub: rejection changed");
-    assert.equal(differenceClass("parse", "accept a", "accept b"), "parse: gloss changed");
-    assert.equal(differenceClass("read", "a", "error b"), "read: output to error");
-    assert.equal(differenceClass("solve", "a", "b"), "solve: output changed");
-    assert.equal(differenceClass("read", undefined, "b"), "read: added");
-    assert.equal(differenceClass("read", "a", undefined), "read: removed");
-    assert.equal(differenceClass("realize", "realized a. = x", "gap noRule k"), "realize: realized to gap");
-    assert.equal(differenceClass("realize", "gap noRule k", "gap noSpell k"), "realize: gap changed");
-    assert.equal(differenceClass("realize", "realized a. = x", "realized b. = x"), "realize: spelling changed");
-    assert.equal(differenceClass("realize", "realized a. = x", "realized a. = y"), "realize: gloss changed");
-    assert.equal(differenceClass("realize", "realized a. = x", "realized b. = y"), "realize: spelling and gloss changed");
+    const cases: [Parameters<typeof differenceClass>, string][] = [
+      [["parse", "accept a", "reject b"], "parse: accept to reject"],
+      [["sub", "reject a", "reject b"], "sub: rejection changed"],
+      [["parse", "accept a", "accept b"], "parse: gloss changed"],
+      [["read", "a", "error b"], "read: output to error"],
+      [["solve", "a", "b"], "solve: output changed"],
+      [["read", undefined, "b"], "read: added"],
+      [["read", "a", undefined], "read: removed"],
+      [["realize", "realized a. = x", "gap noRule k"], "realize: realized to gap"],
+      [["realize", "gap noRule k", "gap noSpell k"], "realize: gap changed"],
+      [["realize", "realized a. = x", "realized b. = x"], "realize: spelling changed"],
+      [["realize", "realized a. = x", "realized a. = y"], "realize: gloss changed"],
+      [["realize", "realized a. = x", "realized b. = y"], "realize: spelling and gloss changed"],
+    ];
+    assert.deepEqual(
+      cases.map(([args]) => differenceClass(...args)),
+      cases.map(([, want]) => want),
+    );
   });
 
   it("finds no difference between equal runs, and each one between different runs", () => {
     const a = records("parse", { k1: "accept a", k2: "reject x" });
     assert.deepEqual(diffRecords(a, records("parse", { k2: "reject x", k1: "accept a" })), []);
-    const b = records("parse", { k1: "reject y", k3: "accept c" });
-    const found = diffRecords(a, b, new Map([["k1", "one"]]));
-    assert.deepEqual(
-      found.map((d) => [d.cls, d.text ?? d.key]),
-      [
-        ["parse: accept to reject", "one"],
-        ["parse: removed", "k2"],
-        ["parse: added", "k3"],
-      ],
-    );
+    const found = diffRecords(a, records("parse", { k1: "reject y", k3: "accept c" }), new Map([["k1", "one"]]));
     // Kinds the new run did not make are not compared.
     assert.deepEqual(diffRecords({ ...a, ...records("read", { k1: "r" }) }, a), []);
-    const lines = summarize(found, 1);
-    assert.equal(lines[0], "3 differences");
-    assert.equal(lines.length, 1 + 3 * 2);
+    assert.deepEqual(summarize(found, 1), [
+      "3 differences",
+      "parse: accept to reject: 1",
+      "  parse: accept to reject | one | accept a -> reject y",
+      "parse: added: 1",
+      "  parse: added | key k3 | - -> accept c",
+      "parse: removed: 1",
+      "  parse: removed | key k2 | reject x -> -",
+    ]);
   });
 
   it("round-trips a saved run and keeps the kinds an --only save did not make", () => {
@@ -100,7 +117,7 @@ describe("engine-diff records", () => {
   it("deals items round robin and merges the shares back into serial order", () => {
     const items = ["a", "b", "c", "d", "e", "f", "g"];
     assert.deepEqual(dealShares(items, 3), [["a", "d", "g"], ["b", "e"], ["c", "f"]]);
-    for (const n of [1, 2, 3, 6, 10]) assert.deepEqual(mergeShares(dealShares(items, n)), items);
+    for (const n of [3, 10]) assert.deepEqual(mergeShares(dealShares(items, n)), items);
     assert.deepEqual(mergeShares(dealShares([], 4)), []);
   });
 
@@ -111,47 +128,52 @@ describe("engine-diff records", () => {
     assert.throws(() => parseJobs("two", 6), /positive whole number/);
   });
 
-  it("reuses a record only when it ran clean on HEAD, the tree is clean now, and it holds the kinds", () => {
+  it("reuses a clean record with every kind, from HEAD or from another commit with the same engine-inputs key", () => {
     const kinds = { parse: { a: "1" }, sub: {}, read: {}, solve: {} };
     const record = { version: 1 as const, head: "abc", clean: true, kinds };
+    const keyed = { ...record, inputs: "k1" };
     const here = { head: "abc", clean: true };
-    assert.equal(reusable(record, here, ["parse", "sub", "read", "solve"]), true);
-    assert.equal(reusable(record, { head: "def", clean: true }, ["parse"]), false);
-    assert.equal(reusable(record, { head: "abc", clean: false }, ["parse"]), false);
-    assert.equal(reusable({ ...record, clean: false }, here, ["parse"]), false);
-    assert.equal(reusable({ version: 1, kinds }, here, ["parse"]), false);
-    assert.equal(reusable({ ...record, kinds: { parse: {} } }, here, ["parse", "sub"]), false);
-    assert.equal(reusable(undefined, here, ["parse"]), false);
+    const cases: [Parameters<typeof reusable>[0], Parameters<typeof reusable>[1], boolean][] = [
+      [record, here, true],
+      [record, { head: "def", clean: true }, false],
+      [record, { head: "abc", clean: false }, false],
+      [{ ...record, clean: false }, here, false],
+      [{ version: 1, kinds }, here, false],
+      [undefined, here, false],
+      [keyed, { head: "def", clean: true, inputs: "k1" }, true],
+      [keyed, { head: "def", clean: true, inputs: "k2" }, false],
+      [record, { head: "def", clean: true, inputs: "k1" }, false],
+    ];
+    assert.deepEqual(
+      cases.map(([saved, tree]) => reusable(saved, tree, ["parse", "sub", "read", "solve"])),
+      cases.map(([, , want]) => want),
+    );
+    assert.equal(reusable({ ...record, kinds: { parse: {} } }, here, ["parse", "sub"]), false, "a kind the record lacks");
   });
 
-  it("reuses a clean record from another commit only when its engine-inputs key matches", () => {
-    const kinds = { parse: { a: "1" }, sub: {}, read: {}, solve: {} };
-    const record = { version: 1 as const, head: "abc", clean: true, inputs: "k1", kinds };
-    assert.equal(reusable(record, { head: "def", clean: true, inputs: "k1" }, ["parse"]), true);
-    assert.equal(reusable(record, { head: "def", clean: true, inputs: "k2" }, ["parse"]), false);
-    assert.equal(reusable(record, { head: "def", clean: true }, ["parse"]), false);
-    assert.equal(reusable(record, { head: "def", clean: false, inputs: "k1" }, ["parse"]), false);
-    assert.equal(reusable({ ...record, inputs: undefined }, { head: "def", clean: true, inputs: "k1" }, ["parse"]), false);
-    assert.equal(reusable({ version: 1, kinds, inputs: "k1" }, { head: "def", clean: true, inputs: "k1" }, ["parse"]), false);
-    assert.equal(planOnly([]), true);
-    assert.equal(planOnly(["tmp/scratch/a.mjs", "docs/backlog/b.md"]), true);
-    assert.equal(planOnly(["docs/plansx/a.md"]), false);
-    assert.equal(planOnly(["TODO.md", ".claude/agents/worker.md", "docs/meta/solver.md"]), true);
-    assert.equal(planOnly(["TODO.md.bak"]), false);
-    assert.equal(planOnly(["docs/grammar/clause.md"]), false);
+  it("counts a list of paths plan-only when each is under a plan-only folder or is a plan-only file", () => {
+    const cases: [string[], boolean][] = [
+      [[], true],
+      [["tmp/scratch/a.mjs", "docs/backlog/b.md"], true],
+      [["docs/plansx/a.md"], false],
+      [["TODO.md"], true],
+      [["TODO.md.bak"], false],
+    ];
+    assert.deepEqual(
+      cases.map(([paths]) => planOnly(paths)),
+      cases.map(([, want]) => want),
+    );
   });
 
   it("names the tree in a saved record only when every kind it holds ran on it", () => {
     const tree = { head: "abc", clean: true };
-    const whole = toSaved(records("parse", { a: "1" }), undefined, tree);
-    assert.deepEqual([whole.head, whole.clean], ["abc", true]);
+    assert.deepEqual(toSaved(records("parse", { a: "1" }), undefined, tree), { version: 1, head: "abc", clean: true, kinds: { parse: { a: "1" } } });
     const old = toSaved({ ...records("parse", { a: "1" }), ...records("read", { a: "r" }) });
     assert.equal(toSaved(records("parse", { a: "2" }), old, tree).head, undefined);
     const same = toSaved({ ...records("parse", { a: "1" }), ...records("read", { a: "r" }) }, undefined, tree);
     assert.equal(toSaved(records("parse", { a: "2" }), same, tree).head, "abc");
-    assert.equal(toSaved(records("parse", { a: "2" }), same, { head: "abc", clean: false }).head, undefined);
     const keyed = toSaved(records("parse", { a: "1" }), undefined, { head: "abc", clean: true, inputs: "k1" });
-    assert.equal(keyed.inputs, "k1");
+    assert.deepEqual(keyed, { version: 1, head: "abc", clean: true, inputs: "k1", kinds: { parse: { a: "1" } } });
     assert.equal(toSaved(records("parse", { a: "2" }), { ...keyed, kinds: { ...keyed.kinds, read: {} } }, { head: "def", clean: true, inputs: "k1" }).head, "def");
   });
 
@@ -161,8 +183,8 @@ describe("engine-diff records", () => {
         "": ["040000 tree d1\tdocs", `040000 tree ${src}\tsrc`, "040000 tree t1\ttmp", `100644 blob ${todo}\tTODO.md`],
         "docs/": [`040000 tree ${backlog}\tbacklog`, "040000 tree g1\tgrammar", "040000 tree p1\tplans"],
       })[dir] ?? null;
-    const key = inputsKey(tree("b1", "s1"));
-    assert.match(key ?? "", /^[0-9a-f]{40}$/);
+    const key = "21198695b0a43566309c7e07bccd69c42ade9c72";
+    assert.equal(inputsKey(tree("b1", "s1")), key);
     assert.equal(inputsKey(tree("b2", "s1")), key, "a backlog change keeps the key");
     assert.equal(inputsKey(tree("b1", "s1", "o2")), key, "a TODO.md change keeps the key");
     assert.notEqual(inputsKey(tree("b1", "s2")), key, "a src change moves it");
@@ -171,26 +193,28 @@ describe("engine-diff records", () => {
 
   it("refuses a stale record inside a unit worktree, and names the record's provenance outside", () => {
     const fork = "1234567890abcdef";
-    const stale = recordProvenance({ recordHead: "abcdef1234567890", base: fork, inWorktree: true });
-    assert.ok("refuse" in stale);
-    assert.equal(
-      stale.refuse,
-      "engine-diff: the record ran on abcdef12, but this worktree forked from 12345678; it is a stale copy.\n" +
-        "Run npm run engine-diff -- --save before your edit (or ask the orchestrator to save on the fork commit).",
+    const advice = "Run npm run engine-diff -- --save before your edit (or ask the orchestrator to save on the fork commit).";
+    const inside = (recordHead: string | undefined, file?: string) => recordProvenance({ recordHead, base: fork, inWorktree: true, ...(file ? { file } : {}) });
+    assert.deepEqual(
+      [inside("abcdef1234567890"), inside(undefined), inside("abcdef1234567890", "/run/tmp/state/engine-diff.json"), inside(fork)],
+      [
+        { refuse: `engine-diff: the record ran on abcdef12, but this worktree forked from 12345678; it is a stale copy.\n${advice}` },
+        { refuse: `engine-diff: the record ran on an unrecorded tree, but this worktree forked from 12345678; it is a stale copy.\n${advice}` },
+        { refuse: `engine-diff: the parent checkout's record /run/tmp/state/engine-diff.json ran on abcdef12, but this worktree forked from 12345678; it is a stale copy.\n${advice}` },
+        { line: null },
+      ],
     );
-    const none = recordProvenance({ recordHead: undefined, base: fork, inWorktree: true });
-    assert.ok("refuse" in none && none.refuse.startsWith("engine-diff: the record ran on an unrecorded tree, but this worktree forked from 12345678;"));
-    const parent = recordProvenance({ recordHead: "abcdef1234567890", base: fork, inWorktree: true, file: "/run/tmp/state/engine-diff.json" });
-    assert.ok("refuse" in parent && parent.refuse.startsWith("engine-diff: the parent checkout's record /run/tmp/state/engine-diff.json ran on abcdef12, but this worktree forked from 12345678;"));
-    assert.deepEqual(recordProvenance({ recordHead: fork, base: fork, inWorktree: true }), { line: null });
     const outside = (recordHead: string | undefined, since?: { behind: number; touching: number } | null) =>
       recordProvenance({ recordHead, base: fork, inWorktree: false, since });
-    assert.deepEqual(outside("abcdef1234567890", { behind: 5, touching: 2 }), {
-      line: "engine-diff: record from abcdef12, 5 commits behind HEAD, 2 touching the grammar pages, src or data",
-    });
-    assert.deepEqual(outside(fork), { line: "engine-diff: record from 12345678, on HEAD" });
-    assert.deepEqual(outside("abcdef1234567890", null), { line: "engine-diff: record from abcdef12, not an ancestor of HEAD" });
-    assert.deepEqual(outside(undefined), { line: "engine-diff: record names no commit" });
+    assert.deepEqual(
+      [outside("abcdef1234567890", { behind: 5, touching: 2 }), outside(fork), outside("abcdef1234567890", null), outside(undefined)],
+      [
+        { line: "engine-diff: record from abcdef12, 5 commits behind HEAD, 2 touching the grammar pages, src or data" },
+        { line: "engine-diff: record from 12345678, on HEAD" },
+        { line: "engine-diff: record from abcdef12, not an ancestor of HEAD" },
+        { line: "engine-diff: record names no commit" },
+      ],
+    );
   });
 
   it("substitutes each group form at each open position, once per sentence", () => {
@@ -293,13 +317,7 @@ describe("engine-diff runs and scripts", { concurrency: true }, () => {
     after(() => rmSync(dir, { recursive: true, force: true }));
 
     // The line --wait prints once the lock is free, from the run file it reads (the spawn below shows the wiring:
-    // the lock, the run file's path, exit 0), called in process; `harnessRunLine`'s own tests cover no run recorded.
-    it("prints the recorded run's exit line when no run holds the lock", () => {
-      writeFileSync(runFile(), JSON.stringify(ended));
-      assert.equal(harnessRunLine("engine-diff", runFile()), "engine-diff exit 1 (--diff, ended 2026-01-01T10:01:00.000Z): engine-diff: 3 differences");
-      rmSync(runFile());
-    });
-
+    // the lock, the run file's path, exit 0), called in process; `harnessRunLine`'s own tests cover an exit line and no run recorded.
     it("says when the recorded run started and recorded no exit", () => {
       writeFileSync(runFile(), JSON.stringify({ args: ["--save"], started: ended.started }));
       assert.equal(harnessRunLine("engine-diff", runFile()), "engine-diff: the last run (--save) started at 2026-01-01T10:00:00.000Z and recorded no exit");

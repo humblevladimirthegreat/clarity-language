@@ -3,39 +3,22 @@ import { describe, it } from "node:test";
 
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { buildGateData, readPage, ruleFromFix } from "./build.js";
+import type { RecastRule } from "./recast.js";
 
 // Made-up roots: only the word shape matters here.
 const fix = (wrong: string, right: string) => ruleFromFix(wrong, right, "why", "page.md#fix", "kind");
 
 describe("ruleFromFix", () => {
-  it("reads a role-letter slip", () => {
-    assert.deepEqual(fix("zababal vowowol el dababal.", "zababal vowowol el blababal."), {
-      kind: "prefix",
-      from: "d",
-      to: "bl",
-      errorKind: "kind",
-      source: "page.md#fix",
-      why: "why",
-    });
-  });
-
-  it("reads an ending slip", () => {
-    assert.equal(fix("ababal", "ababam")?.kind, "ending");
-  });
-
-  it("reads one word for another", () => {
-    assert.deepEqual(
-      [fix("zababal yol vowowol.", "zababal yul vowowol.")?.kind, fix("zababal yol vowowol.", "zababal yul vowowol.")?.from],
-      ["word", "yol"],
-    );
-  });
-
-  it("reads a turn word moved to the front", () => {
-    assert.equal(fix("zababal vowowol yel.", "yel zababal vowowol.")?.kind, "front");
-  });
-
-  it("skips a slip that is not one edit", () => {
-    assert.equal(fix("zababal vowowol.", "zababal dububul vowowol."), undefined);
+  it("reads a role-letter, ending, word or front slip, and skips one that is not one edit", () => {
+    const rule = (kind: RecastRule["kind"], from: string, to: string): RecastRule => ({ kind, from, to, errorKind: "kind", source: "page.md#fix", why: "why" });
+    const table: [string, string, ReturnType<typeof fix>][] = [
+      ["zababal vowowol el dababal.", "zababal vowowol el blababal.", rule("prefix", "d", "bl")],
+      ["ababal", "ababam", rule("ending", "l", "m")],
+      ["zababal yol vowowol.", "zababal yul vowowol.", rule("word", "yol", "yul")],
+      ["zababal vowowol yel.", "yel zababal vowowol.", rule("front", "y", "")],
+      ["zababal vowowol.", "zababal dububul vowowol.", undefined],
+    ];
+    for (const [wrong, right, want] of table) assert.deepEqual(fix(wrong, right), want, wrong);
   });
 });
 

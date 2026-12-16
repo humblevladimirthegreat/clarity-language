@@ -38,34 +38,29 @@ function written(lines: Line[]): string[] {
 }
 
 describe("walkthroughs", () => {
+  // One test a quest, not one over all: together they pass the per-test time budget.
   for (const quest of QUESTS) {
-    quest.walkthroughs.forEach((script, n) => {
-      it(`${quest.id} #${n + 1} reaches its goal`, async () => {
+    it(`${quest.id}: each walkthrough reaches its goal, and the first writes only Ageben that parses one way`, async () => {
+      for (const [n, script] of quest.walkthroughs.entries()) {
         const engine = fresh();
-        for (const result of await play(engine, ...script)) assert.equal(result.outcome, "ok", `${result.input}: ${JSON.stringify(result.lines)}`);
-        assert.ok(quest.goal(engine.world));
-        assert.ok(engine.world.facts.includes(`quest:${quest.id}`));
-      });
+        const opening = engine.opening();
+        const results = await play(engine, ...script);
+        for (const result of results) assert.equal(result.outcome, "ok", `${result.input}: ${JSON.stringify(result.lines)}`);
+        assert.ok(quest.goal(engine.world), `#${n + 1}`);
+        assert.ok(engine.world.facts.includes(`quest:${quest.id}`), `#${n + 1}`);
+        if (n > 0) continue;
+        for (const ageben of written([...opening, ...results.flatMap((result) => result.lines)])) {
+          assert.deepEqual(parseWithTables(ageben, tables, { checkAmbiguity: true }).ambiguity, [], ageben);
+        }
+      }
     });
   }
-
-  it("writes only Ageben that parses one way", async () => {
-    for (const quest of QUESTS) {
-      const engine = fresh();
-      const lines = [...engine.opening(), ...(await play(engine, ...quest.walkthroughs[0]!)).flatMap((result) => result.lines)];
-      for (const ageben of written(lines)) {
-        const result = parseWithTables(ageben, tables, { checkAmbiguity: true });
-        assert.deepEqual(result.ambiguity, [], ageben);
-      }
-    }
-  });
 });
 
 describe("the three failures", () => {
   it("a sentence that does not parse", async () => {
     const result = await fresh().turn("qqq zzz.");
-    assert.equal(result.outcome, "parse");
-    assert.ok(kinds(result).includes("confused"));
+    assert.deepEqual([result.outcome, kinds(result)], ["parse", ["player", "confused"]]);
   });
 
   it("a word whose shape a reservation row states names the row, and links its page", async () => {
@@ -91,14 +86,12 @@ describe("the three failures", () => {
 
   it("a verb with no handler is beyond the game, not wrong", async () => {
     const result = await fresh().turn(spell("z-speaker | d-dog | v-think"));
-    assert.equal(result.outcome, "beyond");
-    assert.ok(kinds(result).includes("beyond"));
+    assert.deepEqual([result.outcome, kinds(result)], ["beyond", ["player", "beyond"]]);
   });
 
   it("a command with no one listening is refused", async () => {
     const result = await fresh().turn(spell("y-command | v-open | d-door"));
-    assert.equal(result.outcome, "refused");
-    assert.ok(kinds(result).includes("refusal"));
+    assert.deepEqual([result.outcome, kinds(result)], ["refused", ["player", "refusal"]]);
   });
 
   it("grammar the engine cannot read yet is beyond the game", async () => {

@@ -29,7 +29,7 @@ describe("unparsed", () => {
       ],
     );
     assert.match(findings[0]!.message, /^does not read: zazozon zalazun: two nouns of one role/);
-    assert.match(findings[1]!.message, /^unread `zoyel`: .* \(unknownWord\)$/);
+    assert.equal(findings[1]!.message, "unread `zoyel`: word.reading.unknown (unknownWord)");
   });
 
   it("fails a reading whose unordered holds a pair", async () => {

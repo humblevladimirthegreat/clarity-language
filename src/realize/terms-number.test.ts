@@ -41,55 +41,49 @@ function realized(text: string): { out: string[]; kinds: Set<string> } {
 
 describe("realizer: the number term entry", () => {
   it("is the term table's realizer for each of its kinds", () => {
-    assert.ok(NUMBER_TERMS.keys.length);
-    for (const kind of NUMBER_TERMS.keys) assert.equal(termRealizers()[kind], NUMBER_TERMS.value, kind);
+    assert.deepEqual(NUMBER_TERMS.keys, ["number"]);
+    assert.equal(termRealizers()["number"], NUMBER_TERMS.value);
   });
 
   it("spells a number term in a role as it reads, through this entry", () => {
     for (const text of ["zragel vowurol.","zragel oel zrazal vowurol."]) {
       const { out, kinds } = realized(text);
       assert.equal(out.join(" "), text, text);
-      assert.ok(NUMBER_TERMS.keys.some((kind) => kinds.has(kind)), text);
+      assert.ok(kinds.has("number"), text);
     }
   });
 
-  // measures-and-percent.md#measure-phrases: the amount the reader nests under a `/ɡ/` unit is written right after it.
-  it("spells a `/ɡ/` unit's amount after the unit", () => {
-    assert.deepEqual(realized("zazozon dodozel gozerom gradol vayebel.").out, ["zazozon dodozel gozerom gradol vayebel."]);
-    assert.deepEqual(realized("zazozon dodozel gozerom g+2 vayebel.").out, ["zazozon dodozel gozerom gradol vayebel."]);
-  });
-
-  // digit-strings.md, initials.md, measures-and-percent.md#percent-and-percentage-points, special-values.md, generations.md.
-  it("spells digit strings, codes, percents, exponents, rays, places and a rank's party as they read", () => {
-    const texts = [
-      "zazozon d_555,123,4567 vayebel.",
-      "zazozon d@_7 vayebel.",
-      "z@_nl vezuyol.",
-      "zazozon h~_15,30 vowurol.",
-      "zogozelx g+25% vowurol.",
-      "zuzohel g#2,3 vuzuvem.",
-      "zogozelx grawal vuzuvem.",
-      "zodozel growul vowurol.",
-      "zanal gruodol vuzuvem.",
-      "zalelx gramowal vuzuvem.",
-      "zohoyol g#2e1 blazozon vowurol.",
-      "zalazun growamol bleyel g#1e-1 blazozon vowurol.",
+  it("spells each number form as it reads", () => {
+    /** Each text with what it realizes as, when that is not the text itself. */
+    const cases: [string, string?][] = [
+      // measures-and-percent.md#measure-phrases: the amount the reader nests under a `/ɡ/` unit is written right after it.
+      ["zazozon dodozel gozerom gradol vayebel."],
+      ["zazozon dodozel gozerom g+2 vayebel.", "zazozon dodozel gozerom gradol vayebel."],
+      // Digit strings, codes, percents, exponents, rays, places and a rank's party (digit-strings.md, initials.md,
+      // measures-and-percent.md#percent-and-percentage-points, special-values.md, generations.md).
+      ["zazozon d_555,123,4567 vayebel."],
+      ["zazozon d@_7 vayebel."],
+      ["z@_nl vezuyol."],
+      ["zazozon h~_15,30 vowurol."],
+      ["zogozelx g+25% vowurol."],
+      ["zuzohel g#2,3 vuzuvem."],
+      ["zogozelx grawal vuzuvem."],
+      ["zodozel growul vowurol."],
+      ["zanal gruodol vuzuvem."],
+      ["zalelx gramowal vuzuvem."],
+      ["zohoyol g#2e1 blazozon vowurol."],
+      ["zalazun growamol bleyel g#1e-1 blazozon vowurol."],
+      // A counted hyperbole apart from a bare order of magnitude down or up (special-values.md#hyperbole, #bare-oom).
+      ["zazozon dadowemx gragewal vebal."],
+      ["zazozon dadowemx grawugel vebal."],
+      ["zazozon dadowemx grawagel vebal."],
+      // A digitless number on -r as some amount, and a count blank on a noun as how many
+      // (digitless-exponents.md#a-number-with-no-digits, #how-many); the realizer writes the object after the verb there,
+      // and the text reads the same (its round trip is `ok`).
+      ["zazozon drar vayebel."],
+      ["yel dogozelx grar zazozon vayebel.", "yel zazozon vayebel dogozelx grar."],
     ];
-    for (const text of texts) assert.equal(realized(text).out.join(" "), text, text);
-  });
-
-  // special-values.md#hyperbole, #bare-oom: a counted hyperbole, a bare order of magnitude down or up.
-  it("spells a counted hyperbole apart from a bare order of magnitude", () => {
-    for (const text of ["zazozon dadowemx gragewal vebal.", "zazozon dadowemx grawugel vebal.", "zazozon dadowemx grawagel vebal."]) {
-      assert.equal(realized(text).out.join(" "), text, text);
-    }
-  });
-
-  // digitless-exponents.md#a-number-with-no-digits, #how-many.
-  it("spells a digitless number on -r as some amount, and a count blank on a noun as how many", () => {
-    assert.equal(realized("zazozon drar vayebel.").out.join(" "), "zazozon drar vayebel.");
-    // The realizer writes the object after the verb here; the text reads the same (its round trip is `ok`).
-    assert.equal(realized("yel dogozelx grar zazozon vayebel.").out.join(" "), "yel zazozon vayebel dogozelx grar.");
+    for (const [text, want = text] of cases) assert.deepEqual(realized(text).out, [want], text);
   });
 
   // code-layout.md#fail-loudly: a marker neither written nor spoken is a bug, not a gloss.

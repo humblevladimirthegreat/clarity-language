@@ -24,43 +24,38 @@ function realized(text: string): string[] {
   });
 }
 
-const SAME: readonly string[] = [
-  "zazozon thruwul vehohel.",
-  "zalazun th+70 vowurol.",
-  "yel drar zazozon vayebel.",
-  "yel el blror zalazun vehohel.",
-  "xrowal zazozon vowurol.",
-  "xrowul zazozon vowurol.",
-  "zazozon vrawal.",
-  "zazozon v[vezohul].",
-  "zahelan d@[onuren alazun] vozuyel.",
-  "zazozon d<kimchi> vayebel.",
-  "zalazun d^@<iPhone> vayebel.",
-  "zalazun d~[zazozon vozuyel] varuyol.",
-  "zazozon d[abezum#] vezuyol.",
-  "zazozon vowurol h<allegro>.",
-  "y<Wow>.",
-  "y@[azozon alazun].",
-  "y~@[azozon alazun].",
-  "yrobal zahelan vrobal.",
-  "yrowal.",
-  "yrobal yel zahelan vrobal.",
-  "zalazun ?d[azozon] vezuyol.",
-  "zazozon glegon d[onuren] vegugum.",
+/** Each text with what it realizes as: itself unless a second spelling is given. */
+const CASES: readonly (readonly [string, string?])[] = [
+  ["zazozon thruwul vehohel."],
+  ["zalazun th+70 vowurol."],
+  ["yel drar zazozon vayebel."],
+  ["yel el blror zalazun vehohel."],
+  ["xrowal zazozon vowurol."],
+  ["xrowul zazozon vowurol."],
+  ["zazozon vrawal."],
+  ["zazozon v[vezohul]."],
+  ["zahelan d@[onuren alazun] vozuyel."],
+  ["zazozon d<kimchi> vayebel."],
+  ["zalazun d^@<iPhone> vayebel."],
+  ["zalazun d~[zazozon vozuyel] varuyol."],
+  ["zazozon d[abezum#] vezuyol."],
+  ["zazozon vowurol h<allegro>."],
+  ["y<Wow>."],
+  ["y@[azozon alazun]."],
+  ["y~@[azozon alazun]."],
+  ["yrobal zahelan vrobal."],
+  ["yrowal."],
+  ["yrobal yel zahelan vrobal."],
+  ["zalazun ?d[azozon] vezuyol."],
+  ["zazozon glegon d[onuren] vegugum."],
+  // A statement act over a span is left out: it is never in a pair.
+  ["yal zalazun v[vezohul].", "zalazun v[vezohul]."],
+  // An unnamed amount on -r in a statement.
+  ["yal dogozelx grar zazozon vayebel.", "zazozon dogozelx grar vayebel."],
 ];
 
 describe("numbers and literal spans", () => {
-  for (const text of SAME) {
-    it(`writes ${text} as written`, () => {
-      assert.deepEqual(realized(text), [text]);
-    });
-  }
-
-  it("leaves out a statement act over a span, which is never in a pair", () => {
-    assert.deepEqual(realized("yal zalazun v[vezohul]."), ["zalazun v[vezohul]."]);
-  });
-
-  it("writes an unnamed amount on -r in a statement", () => {
-    assert.deepEqual(realized("yal dogozelx grar zazozon vayebel."), ["zazozon dogozelx grar vayebel."]);
+  it("writes each sentence as it reads", () => {
+    for (const [text, want = text] of CASES) assert.deepEqual(realized(text), [want], text);
   });
 });

@@ -57,36 +57,36 @@ describe("placeLinks", () => {
     assert.deepEqual(pronoun.crossLinks, [{ kind: "anaphor", to: topic.id, label: "xodozel", path: [topic.id] }]);
   });
 
-  it("points a pronoun whose antecedent is a list's join word at the list, worded as the list", () => {
+  it("points a pronoun whose antecedent is a list's join word at the list, worded as the list, naming its bracket", () => {
     const map = place("zazozon zahelan zal vowurol. zwuzer vehohel.");
     assert.deepEqual(map.markers(), ["anaphor zazozon zahelan zal -> zazozon zahelan zal [passage / vowurol]"]);
-  });
-
-  it("names the list's bracket on a link to a list's join word, and none on a link to a node", () => {
-    const map = place("zazozon zahelan zal vowurol. zwuzer vehohel.");
     const first = map.root.children[0]!;
     const link = map.all.flatMap((n) => n.crossLinks)[0]!;
-    assert.equal(link.to, first.id);
-    assert.equal(link.bracket, 0);
+    assert.deepEqual([link.to, link.bracket], [first.id, 0]);
     assert.deepEqual([first.brackets[0]!.join, first.brackets[0]!.from, first.brackets[0]!.to], ["zal", 0, 1]);
+  });
+
+  it("names no bracket on a link to a node", () => {
     const plain = place("xodozel zalen vowurol. zodozel zwal dugedel dwol vayebel. zwar vowurol.");
-    assert.ok(plain.all.flatMap((n) => n.crossLinks).every((l) => !("bracket" in l)));
+    assert.deepEqual(
+      plain.all.flatMap((n) => n.crossLinks).map((l) => "bracket" in l),
+      [false, false],
+    );
   });
 
   it("moves a shared item onto its join's bracket with its badge, drawn once", () => {
     const map = place("zodozel zogozel zal garolemx.");
     const clause = map.root.children[0]!;
-    assert.deepEqual(clause.children.map((c) => c.label), ["zodozel", "zogozel"]);
-    assert.equal(clause.brackets.length, 1);
-    const bracket = clause.brackets[0]!;
-    assert.deepEqual([bracket.from, bracket.to, bracket.join], [0, 1, "zal"]);
-    assert.deepEqual(bracket.shared.map((s) => s.label), ["garolemx"]);
-    assert.ok(bracket.badges.includes("collective"));
+    assert.deepEqual(
+      clause.brackets.map((b) => [b.from, b.to, b.join, b.badges, b.shared.map((n) => [n.label, n.depth])]),
+      [[0, 1, "zal", ["set", "collective"], [["garolemx", 2]]]],
+    );
+    // The verbless clause is worded by it.
+    assert.deepEqual(
+      [clause.label, clause.children.map((c) => c.label), clause.count, map.root.count],
+      ["garolemx", ["zodozel", "zogozel"], 3, 4],
+    );
     assert.equal(map.all.filter((n) => n.label === "garolemx" && n.kind === "detail").length, 1);
-    assert.equal(clause.label, "garolemx"); // the verbless clause is worded by it
-    assert.equal(clause.count, 3);
-    assert.equal(map.root.count, 4);
-    assert.equal(bracket.shared[0]!.depth, 2);
   });
 
   it("puts pair markers on both lists' members", () => {

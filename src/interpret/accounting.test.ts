@@ -29,79 +29,75 @@ describe("accounting guard: grammar examples", () => {
 describe("accounting guard: the drops it catches", () => {
   const left = (...texts: string[]) => program(...texts).left.map((l) => `${l.reason} ${l.key ?? l.construction}`);
 
-  it("R4a-11: a say word over an and list uses the list, a rule for each member whatever its answer", () => {
-    assert.deepEqual(left("zazozon zalazun zal vowurol hwuval."), []);
-    assert.deepEqual(left("zazozon zalazun zal vowurol hwuvul."), []);
-  });
-
-  it("row 62: an *and* group as an item of `xel`, and `xual`, `xuel` or `xar` with clause items, stay left with no row", () => {
-    assert.deepEqual(left("zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }."), ["noRow clauseJoin"]);
-    assert.deepEqual(left("zalazun veruvol xal zahelan vezuvel xel zazozon vowurol."), ["noRow clauseJoin"]);
-    assert.deepEqual(left("zazozon vowurol xual zalazun veruvol."), ["noRow clauseJoin"]);
-    assert.deepEqual(left("zazozon vowurol xuel zalazun veruvol."), ["noRow clauseJoin"]);
-    assert.deepEqual(left("zazozon vowurol xar zalazun veruvol."), ["noRow clauseJoin"]);
-  });
-
-  it("R4c-1, R4c-2: a tie and a superlative use their SHARED word; a denied tie, an open tie with a factor and a place from the bottom stay left; D22, a place uses it", () => {
-    assert.deepEqual(left("zazozon zalazun zoel gamahum."), []);
-    assert.deepEqual(left("zahelan zol guzemel."), []);
-    assert.deepEqual(left("zazozon zalazun zoel gamahum thul."), ["unused shared:equative"]);
-    assert.deepEqual(left("zazozon zalazun zoem gelazem hradol."), ["unused shared:equative"]);
-    assert.deepEqual(left("zahelan zol wrogel gelazem."), []);
-    assert.deepEqual(left("zahelan zuol wrodol gelazem."), ["noRow joinSeries:uo"]);
-  });
-
-  it("R4b-16, R4b-17: a resume pronoun under a universal hinge is the member; a denied one stays left (R4e decision 2)", () => {
-    assert.deepEqual(left("zual geyel gwozeduyol thewum blarl zeyer veduyol."), []);
-    assert.deepEqual(left("zual gogozel vezuvel thohem thul blarl zogozer guzemel."), ["noRow overlay:clause_hinge:th"]);
-  });
-
-  it("a person as a /ɡ/ hinge's outcome is left (R4e-7, D15)", () => {
-    assert.deepEqual(left("zazozon gohem blerulal."), ["noRow overlay:clause_hinge:g"]);
-    // R4b-8 (D15): a person's name as the outcome of `gahum` or the `gebem gahum` stack stays left too.
-    assert.deepEqual(left("zazozon gahum blerulal."), ["noRow overlay:clause_hinge:g"]);
-    assert.deepEqual(left("zazozon gebem gahum blerulal."), ["noRow overlay:clause_hinge:g"]);
+  it("each construction's parts are used, or the reading is left with the reason", () => {
+    const cases: [string[], string[]][] = [
+      // A plain and list, a hinge, and a resumed pronoun are kept.
+      [["zazozon zalazun zal vowurol."], []],
+      [["zual gogozel vowurol."], []],
+      [["zazozon vowurol.", "zazozorx vehohel."], []],
+      // R4a-11: a say word over an and list uses the list, a rule for each member whatever its answer.
+      [["zazozon zalazun zal vowurol hwuval."], []],
+      [["zazozon zalazun zal vowurol hwuvul."], []],
+      // Row 62: an *and* group as an item of `xel`, and `xual`, `xuel` or `xar` with clause items, stay left with no row.
+      [["zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }."], ["noRow clauseJoin"]],
+      [["zalazun veruvol xal zahelan vezuvel xel zazozon vowurol."], ["noRow clauseJoin"]],
+      [["zazozon vowurol xual zalazun veruvol."], ["noRow clauseJoin"]],
+      [["zazozon vowurol xuel zalazun veruvol."], ["noRow clauseJoin"]],
+      [["zazozon vowurol xar zalazun veruvol."], ["noRow clauseJoin"]],
+      // R4c-1, R4c-2: a tie and a superlative use their SHARED word; a denied tie, an open tie with a factor and a
+      // place from the bottom stay left; D22, a place uses it.
+      [["zazozon zalazun zoel gamahum."], []],
+      [["zahelan zol guzemel."], []],
+      [["zazozon zalazun zoel gamahum thul."], ["unused shared:equative"]],
+      [["zazozon zalazun zoem gelazem hradol."], ["unused shared:equative"]],
+      [["zahelan zol wrogel gelazem."], []],
+      [["zahelan zuol wrodol gelazem."], ["noRow joinSeries:uo"]],
+      // R4b-16, R4b-17: a resume pronoun under a universal hinge is the member; a denied one stays left (R4e decision 2).
+      [["zual geyel gwozeduyol thewum blarl zeyer veduyol."], []],
+      [["zual gogozel vezuvel thohem thul blarl zogozer guzemel."], ["noRow overlay:clause_hinge:th"]],
+      // R4e-7, R4b-8 (D15): a person as a /ɡ/ hinge's outcome, or of `gahum` or the `gebem gahum` stack, is left.
+      [["zazozon gohem blerulal."], ["noRow overlay:clause_hinge:g"]],
+      [["zazozon gahum blerulal."], ["noRow overlay:clause_hinge:g"]],
+      [["zazozon gebem gahum blerulal."], ["noRow overlay:clause_hinge:g"]],
+      // R4c-5: a hosting /ɡ/ word and a hook after a noun join, and a verb join's /h/ or /d/, use their SHARED parts.
+      [["zalazun degodel dededel dal gegunum blahelan vozedal."], []],
+      [["zodozel zogozel zal om blahelan vowurol."], []],
+      [["zazozon vowurol veruvol val hahunom."], []],
+      [["zazozon vozedal vayebel val dobodel."], []],
+      // R4d-9: a verb list is a part; a closed val list and an open vam list claim each verb.
+      [["zazozon vowurol veruvol val."], []],
+      [["zazozon zalazun zal vowurol veruvol wubam val."], []],
+      [["zazozon vowurol veruvol vam."], []],
+      [["zazozon dabedal vugudol vehohel val."], []],
+      // Two verbs' own first mentions are nm(Id, d1) and nm(Id, d2); a verb whose own object is a list of first
+      // mentions has no row yet.
+      [["zazozon dabedal vugudol daledel vozedal val."], []],
+      [["zazozon zalazun zal dogozel dodozel dal vayebel vozedal val."], ["unused joinSeries:a"]],
+      // R4c-8: a carried channel is used on a bare sentence.
+      [["zalazun thebam throgel vudurul.", "zalazun vudurul vul."], []],
+      // R4d-1: lk6, a linker on a question keeps the question's act, so both readings stay left only for edge:force;
+      // R4d-2: a verdict on a fill question stays unused.
+      [["yel zawan vowurol. xahom zawan veruvol."], ["noRow edge:force", "noRow edge:force"]],
+      [["yel zar vowurol.", "yaol."], ["noRow edge:force", "unused edge:polar"]],
+      // B6b: a hook alone is left as a fragment.
+      [["ul ul."], ["fragment edge:hook"]],
+    ];
+    assert.deepEqual(
+      cases.map(([texts]) => left(...texts)),
+      cases.map(([, want]) => want),
+    );
   });
 
   it("a range end with no value does not order (open-ranges.md), and translate() does not throw", () => {
     assert.doesNotThrow(() => program("zazozon dugavalx grodol oel growal vayebel."));
   });
 
-  it("R4c-5: a hosting /ɡ/ word and a hook after a noun join, and a verb join's /h/ or /d/, use their SHARED parts", () => {
-    assert.deepEqual(left("zalazun degodel dededel dal gegunum blahelan vozedal."), []);
-    assert.deepEqual(left("zodozel zogozel zal om blahelan vowurol."), []);
-    assert.deepEqual(left("zazozon vowurol veruvol val hahunom."), []);
-    assert.deepEqual(left("zazozon vozedal vayebel val dobodel."), []);
-  });
-
-  it("R4d-9: a verb list is a part; a closed val list and an open vam list claim each verb", () => {
-    assert.deepEqual(left("zazozon vowurol veruvol val."), []);
-    assert.deepEqual(left("zazozon zalazun zal vowurol veruvol wubam val."), []);
-    assert.deepEqual(left("zazozon vowurol veruvol vam."), []);
-    assert.deepEqual(left("zazozon dabedal vugudol vehohel val."), []);
-    // Two verbs' own first mentions are nm(Id, d1) and nm(Id, d2); a verb whose own object is a list of first mentions has no row yet.
-    assert.deepEqual(left("zazozon dabedal vugudol daledel vozedal val."), []);
-    assert.deepEqual(left("zazozon zalazun zal dogozel dodozel dal vayebel vozedal val."), ["unused joinSeries:a"]);
-  });
-
-  it("R4c-8: a carried channel is used on a bare sentence", () => {
-    assert.deepEqual(left("zalazun thebam throgel vudurul.", "zalazun vudurul vul."), []);
-  });
-
-  it("R4d-1: lk6, a linker on a question keeps the question's act, so both readings stay left only for edge:force; R4d-2: a verdict on a fill question stays unused", () => {
-    assert.deepEqual(left("yel zawan vowurol. xahom zawan veruvol."), ["noRow edge:force", "noRow edge:force"]);
-    assert.deepEqual(left("yel zar vowurol.", "yaol."), ["noRow edge:force", "unused edge:polar"]);
-  });
-  it("B6b: a table fragment, or the period form of a hinge condition, with no sentence before is not well formed; a hook alone is left as a fragment", () => {
-    for (const text of ["herom blarl.", "huxal blarl.", "zarx ar."]) assert.equal(logOf([text]).rejected.length, 1, text);
-    assert.deepEqual(left("ul ul."), ["fragment edge:hook"]);
-    assert.equal(logOf(["thohem blarl. zalazun vezuyol."]).rejected.length, 1);
-  });
-
-  it("a plain and list, a hinge, and a resumed pronoun are kept", () => {
-    assert.deepEqual(left("zazozon zalazun zal vowurol."), []);
-    assert.deepEqual(left("zual gogozel vowurol."), []);
-    assert.deepEqual(left("zazozon vowurol.", "zazozorx vehohel."), []);
+  it("B6b: a table fragment, or the period form of a hinge condition, with no sentence before is not well formed", () => {
+    const texts = ["herom blarl.", "huxal blarl.", "zarx ar.", "thohem blarl. zalazun vezuyol."];
+    assert.deepEqual(
+      texts.map((text) => logOf([text]).rejected.length),
+      [1, 1, 1, 1],
+    );
   });
 
   it("a fill question's blank is unused (the solver strips the force frame, as here)", () => {

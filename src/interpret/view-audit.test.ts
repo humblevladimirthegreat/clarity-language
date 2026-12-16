@@ -58,149 +58,130 @@ function matchOf(label: string, party: string, n: number, access?: ViewMatch["ac
 }
 
 describe("view audit: dialogue access", () => {
-  it("call: each call's claim reaches only the party called", () => {
-    assert.deepEqual(summary("call:"), [
-      "azozon ?1 t:1.0 [0] said from azozon, evidence own",
-      "azozon ?2 t:3.0 [1] said from azozon, evidence own",
-      "alazun ?1 t:1.0 [0] addressed from azozon, evidence REPORTED from azozon",
-      "ahelan ?2 t:3.0 [1] addressed from azozon, evidence REPORTED from azozon",
-    ]);
-  });
-
-  it("carried call: past a period and into the speaker's next turn", () => {
-    assert.deepEqual(summary("carried call"), [
-      "azozon ?1 t:1.1 [0] said from azozon, evidence own",
-      "azozon ?2 t:1.2 [1] said from azozon, evidence own",
-      "alazun ?1 t:1.1 [0] addressed from azozon, evidence REPORTED from azozon",
-      "alazun ?2 t:1.2 [1] addressed from azozon, evidence REPORTED from azozon",
-    ]);
-  });
-
-  it("two speakers, no call: the first turn is no one's but its speaker's, then each turn goes to the other", () => {
-    assert.deepEqual(summary("two speakers"), [
-      "azozon ?1 t:0.0 [0] said from azozon, evidence own",
-      "azozon ?2 t:0.1 [1] addressed from alazun, evidence REPORTED from alazun",
-      "azozon ?3 t:0.2 [2] said from azozon, evidence own",
-      "alazun ?2 t:0.1 [1] said from alazun, evidence own",
-      "alazun ?3 t:0.2 [2] addressed from azozon, evidence REPORTED from azozon",
-    ]);
-  });
-
-  it("three speakers, no call: the third speaker's turn is theirs alone", () => {
-    assert.deepEqual(summary("three speakers"), ["ahelan ?1 t:0.2 [2] said from ahelan, evidence own"]);
-  });
-
-  it("group call: the named party is addressed; an associate has only what the host lists them as hearing", () => {
-    assert.deepEqual(summary("group call"), [
-      "azozon ?1 t:1.0 [0] addressed from alazun, evidence REPORTED from alazun",
-      "azozon ?2 t:1.1 [1] addressed from alazun, evidence REPORTED from alazun",
-      "alazun ?1 t:1.0 [0] said from alazun, evidence own",
-      "alazun ?2 t:1.1 [1] said from alazun, evidence own",
-      "abodun ?2 t:1.1 [1] heard from alazun, evidence REPORTED from alazun",
-    ]);
-  });
-
-  it("witnesses: heard a LIVE claim is REPORTED th#2, saw is MEMORY", () => {
-    assert.deepEqual(summary("witnesses"), [
-      "azozon ?1 t:1.0 [0] said from azozon, evidence own",
-      "alazun ?1 t:1.0 [0] addressed from azozon, evidence REPORTED from azozon #2",
-      "ahelan ?1 t:1.0 [0] saw from azozon, evidence MEMORY",
-      "abodun ?1 t:1.0 [0] heard from azozon, evidence REPORTED from azozon #2",
-    ]);
-  });
-
-  it("channel chain: each retelling is one hand deeper", () => {
-    assert.deepEqual(summary("channel chain"), [
-      "azozon ?1 t:1.0 [0] said from azozon, evidence own",
-      "azozon ?1 t:3.0 [1] said from azozon, evidence own",
-      "alazun ?1 t:1.0 [0] addressed from azozon, evidence REPORTED from azozon #2",
-      "alazun ?1 t:3.0 [1] said from alazun, evidence own",
-      "alazun ?1 t:5.0 [2] said from alazun, evidence own",
-      "ahelan ?1 t:3.0 [1] addressed from alazun, evidence REPORTED from alazun #3",
-      "ahelan ?1 t:5.0 [2] said from ahelan, evidence own",
-      "abodun ?1 t:5.0 [2] addressed from ahelan, evidence REPORTED from ahelan #4",
-    ]);
-  });
-
-  it("carried channel: a carried LIVE counts as LIVE; a reply does not inherit it", () => {
-    assert.deepEqual(summary("carried channel"), [
-      "azozon ?1 t:1.1 [0] said from azozon, evidence own",
-      "azozon ?2 t:1.2 [1] addressed from alazun, evidence REPORTED from alazun",
-      "azozon ?3 t:1.3 [2] said from azozon, evidence own",
-      "alazun ?1 t:1.1 [0] addressed from azozon, evidence REPORTED from azozon #2",
-      "alazun ?2 t:1.2 [1] said from alazun, evidence own",
-      "alazun ?3 t:1.3 [2] addressed from azozon, evidence REPORTED from azozon #2",
-    ]);
-  });
-
-  it("false belief: the holder's view and the holder claims are apart; a holder's channel adds no hand", () => {
-    assert.deepEqual(summary("false belief"), [
-      "azozon ?1 t:1.0 [0] said from azozon, evidence own",
-      "azozon ?2 t:3.0 [1] addressed from abodun, evidence REPORTED from abodun",
-      "azozon ?3 t:3.1 [2] addressed from abodun, evidence REPORTED from abodun",
-      "alazun ?1 t:1.0 [0] addressed from azozon, evidence REPORTED from azozon",
-      "abodun ?2 t:3.0 [1] said from abodun, evidence own",
-      "abodun ?3 t:3.1 [2] said from abodun, evidence own",
-    ]);
-  });
-
-  it("unseen: the reply's pronoun keeps the log's binding, marked with the missed turn", () => {
-    assert.deepEqual(summary("unseen"), [
-      "azozon ?1 t:3.0 [1] said from azozon, evidence own",
-      "alazun ?1 t:3.0 [1] addressed from azozon, evidence REPORTED from azozon, unseen 0",
-    ]);
+  it("each case's matches, party by party", () => {
+    const expected: Record<string, string[]> = {
+      // call: each call's claim reaches only the party called
+      "call:": [
+        "azozon ?1 t:1.0 [0] said from azozon, evidence own",
+        "azozon ?2 t:3.0 [1] said from azozon, evidence own",
+        "alazun ?1 t:1.0 [0] addressed from azozon, evidence REPORTED from azozon",
+        "ahelan ?2 t:3.0 [1] addressed from azozon, evidence REPORTED from azozon",
+      ],
+      // carried call: past a period and into the speaker's next turn
+      "carried call": [
+        "azozon ?1 t:1.1 [0] said from azozon, evidence own",
+        "azozon ?2 t:1.2 [1] said from azozon, evidence own",
+        "alazun ?1 t:1.1 [0] addressed from azozon, evidence REPORTED from azozon",
+        "alazun ?2 t:1.2 [1] addressed from azozon, evidence REPORTED from azozon",
+      ],
+      // two speakers, no call: the first turn is no one's but its speaker's, then each turn goes to the other
+      "two speakers": [
+        "azozon ?1 t:0.0 [0] said from azozon, evidence own",
+        "azozon ?2 t:0.1 [1] addressed from alazun, evidence REPORTED from alazun",
+        "azozon ?3 t:0.2 [2] said from azozon, evidence own",
+        "alazun ?2 t:0.1 [1] said from alazun, evidence own",
+        "alazun ?3 t:0.2 [2] addressed from azozon, evidence REPORTED from azozon",
+      ],
+      // three speakers, no call: the third speaker's turn is theirs alone
+      "three speakers": ["ahelan ?1 t:0.2 [2] said from ahelan, evidence own"],
+      // group call: the named party is addressed; an associate has only what the host lists them as hearing
+      "group call": [
+        "azozon ?1 t:1.0 [0] addressed from alazun, evidence REPORTED from alazun",
+        "azozon ?2 t:1.1 [1] addressed from alazun, evidence REPORTED from alazun",
+        "alazun ?1 t:1.0 [0] said from alazun, evidence own",
+        "alazun ?2 t:1.1 [1] said from alazun, evidence own",
+        "abodun ?2 t:1.1 [1] heard from alazun, evidence REPORTED from alazun",
+      ],
+      // witnesses: heard a LIVE claim is REPORTED th#2, saw is MEMORY
+      "witnesses": [
+        "azozon ?1 t:1.0 [0] said from azozon, evidence own",
+        "alazun ?1 t:1.0 [0] addressed from azozon, evidence REPORTED from azozon #2",
+        "ahelan ?1 t:1.0 [0] saw from azozon, evidence MEMORY",
+        "abodun ?1 t:1.0 [0] heard from azozon, evidence REPORTED from azozon #2",
+      ],
+      // channel chain: each retelling is one hand deeper
+      "channel chain": [
+        "azozon ?1 t:1.0 [0] said from azozon, evidence own",
+        "azozon ?1 t:3.0 [1] said from azozon, evidence own",
+        "alazun ?1 t:1.0 [0] addressed from azozon, evidence REPORTED from azozon #2",
+        "alazun ?1 t:3.0 [1] said from alazun, evidence own",
+        "alazun ?1 t:5.0 [2] said from alazun, evidence own",
+        "ahelan ?1 t:3.0 [1] addressed from alazun, evidence REPORTED from alazun #3",
+        "ahelan ?1 t:5.0 [2] said from ahelan, evidence own",
+        "abodun ?1 t:5.0 [2] addressed from ahelan, evidence REPORTED from ahelan #4",
+      ],
+      // carried channel: a carried LIVE counts as LIVE; a reply does not inherit it
+      "carried channel": [
+        "azozon ?1 t:1.1 [0] said from azozon, evidence own",
+        "azozon ?2 t:1.2 [1] addressed from alazun, evidence REPORTED from alazun",
+        "azozon ?3 t:1.3 [2] said from azozon, evidence own",
+        "alazun ?1 t:1.1 [0] addressed from azozon, evidence REPORTED from azozon #2",
+        "alazun ?2 t:1.2 [1] said from alazun, evidence own",
+        "alazun ?3 t:1.3 [2] addressed from azozon, evidence REPORTED from azozon #2",
+      ],
+      // false belief: the holder's view and the holder claims are apart; a holder's channel adds no hand
+      "false belief": [
+        "azozon ?1 t:1.0 [0] said from azozon, evidence own",
+        "azozon ?2 t:3.0 [1] addressed from abodun, evidence REPORTED from abodun",
+        "azozon ?3 t:3.1 [2] addressed from abodun, evidence REPORTED from abodun",
+        "alazun ?1 t:1.0 [0] addressed from azozon, evidence REPORTED from azozon",
+        "abodun ?2 t:3.0 [1] said from abodun, evidence own",
+        "abodun ?3 t:3.1 [2] said from abodun, evidence own",
+      ],
+      // unseen: the reply's pronoun keeps the log's binding, marked with the missed turn
+      "unseen": [
+        "azozon ?1 t:3.0 [1] said from azozon, evidence own",
+        "alazun ?1 t:3.0 [1] addressed from azozon, evidence REPORTED from azozon, unseen 0",
+      ],
+    };
+    assert.deepEqual(Object.fromEntries(Object.keys(expected).map((label) => [label, summary(label)])), expected);
   });
 });
 
 describe("view audit: the access the text states", () => {
-  it("told: a telling's darl clause reaches its receiver, the teller has it as said", () => {
-    assert.deepEqual(summary("told: a telling with a darl"), [
-      "azozon ?1 t:0.0/d [0] said from azozon, evidence own",
-      "alazun ?1 t:0.0/d [0] told from azozon, evidence REPORTED from azozon",
-      "narrator ?1 t:0.0/d [0] said from narrator, evidence own",
-    ]);
-  });
-
-  it("told: a quoted telling reaches its receiver", () => {
-    assert.deepEqual(summary("told: a telling with a quote"), [
-      "azozon ?1 t:0.0/q1:0.0 [0] said from azozon, evidence own",
-      "alazun ?1 t:0.0/q1:0.0 [0] told from azozon, evidence REPORTED from azozon",
-      "narrator ?1 t:0.0/q1:0.0 [0] said from narrator, evidence own",
-    ]);
+  it("each case's matches, party by party", () => {
+    const expected: Record<string, string[]> = {
+      // told: a telling's darl clause reaches its receiver, the teller has it as said
+      "told: a telling with a darl": [
+        "azozon ?1 t:0.0/d [0] said from azozon, evidence own",
+        "alazun ?1 t:0.0/d [0] told from azozon, evidence REPORTED from azozon",
+        "narrator ?1 t:0.0/d [0] said from narrator, evidence own",
+      ],
+      // told: a quoted telling reaches its receiver
+      "told: a telling with a quote": [
+        "azozon ?1 t:0.0/q1:0.0 [0] said from azozon, evidence own",
+        "alazun ?1 t:0.0/q1:0.0 [0] told from azozon, evidence REPORTED from azozon",
+        "narrator ?1 t:0.0/q1:0.0 [0] said from narrator, evidence own",
+      ],
+      // REPORTED source: the source has the claim as said; not under MAY or a holder
+      "REPORTED source": [
+        "azozon ?1 t:0.0 [0] said from azozon, evidence own",
+        "narrator ?1 t:0.0 [0] said from narrator, evidence own",
+        "narrator ?2 t:0.1 [1] said from narrator, evidence own",
+        "narrator ?3 t:0.2 [2] said from narrator, evidence own",
+      ],
+      // see: the seer saw the content (MEMORY); a denied seeing gives nothing
+      "see": [
+        "azozon ?1 t:0.0/d [0] saw from narrator, evidence MEMORY",
+        "narrator ?1 t:0.0/d [0] said from narrator, evidence own",
+        "narrator ?2 t:0.1/d [1] said from narrator, evidence own",
+      ],
+    };
+    assert.deepEqual(Object.fromEntries(Object.keys(expected).map((label) => [label, summary(label)])), expected);
   });
 
   it("told counter-cases: a denied, MAY, NOTIONAL or asked telling, or a denied quote, gives no one access", () => {
     // The denied quote's reading id carries the quote's number, which moves with the case file: match it by shape.
-    const rows = summary("told counter");
     assert.deepEqual(
-      rows.filter((row) => !row.startsWith("narrator ?5 ")),
+      summary("told counter").map((row) => row.replace(/ t:\d+\.\d+\/q\d+:\S+ /, " QUOTE ")),
       [
         "narrator ?1 t:0.0/d [0] said from narrator, evidence own",
         "narrator ?2 t:0.1/d [1] said from narrator, evidence own",
         "narrator ?3 t:0.2/d [2] said from narrator, evidence own",
         "narrator ?4 t:1.0/d [3] said from narrator, evidence own",
+        "narrator ?5 QUOTE [4] said from narrator, evidence own",
       ],
     );
-    const quote = matchOf("told counter", "narrator", 5);
-    assert.deepEqual([quote.turn, quote.access, quote.from, evidenceText(quote.evidence)], [4, "said", "narrator", "own"]);
-    assert.match(quote.reading.id, /^t:\d+\.\d+\/q\d+:/);
-  });
-
-  it("REPORTED source: the source has the claim as said; not under MAY or a holder", () => {
-    assert.deepEqual(summary("REPORTED source"), [
-      "azozon ?1 t:0.0 [0] said from azozon, evidence own",
-      "narrator ?1 t:0.0 [0] said from narrator, evidence own",
-      "narrator ?2 t:0.1 [1] said from narrator, evidence own",
-      "narrator ?3 t:0.2 [2] said from narrator, evidence own",
-    ]);
-  });
-
-  it("see: the seer saw the content (MEMORY); a denied seeing gives nothing", () => {
-    assert.deepEqual(summary("see"), [
-      "azozon ?1 t:0.0/d [0] saw from narrator, evidence MEMORY",
-      "narrator ?1 t:0.0/d [0] said from narrator, evidence own",
-      "narrator ?2 t:0.1/d [1] said from narrator, evidence own",
-    ]);
   });
 });
 
@@ -211,36 +192,29 @@ describe("view audit: spell-back", () => {
     return "decline" in out ? `decline ${out.decline.reason}` : out.ageben;
   };
 
-  it("a carried call, addressed: REPORTED from the speaker", () => {
-    assert.equal(spell("carried call", "alazun", 2), "zalazun thebam blazozon vozuyel.");
-  });
-
-  it("witnesses: heard LIVE is th#2, saw is MEMORY", () => {
-    assert.equal(spell("witnesses", "abodun", 1), "zahelan thebam blazozon throdol vowurol.");
-    assert.equal(spell("witnesses", "ahelan", 1), "zahelan thevum vowurol.");
-  });
-
-  it("channel chain: the retold th#2 spells as th#3 from the reteller", () => {
-    assert.equal(spell("channel chain", "ahelan", 1, "addressed"), "zahelan thebam blalazun throgel vowurol.");
-  });
-
-  it("carried channel: the carried LIVE spells as th#2", () => {
-    assert.equal(spell("carried channel", "alazun", 3), "zalazun thebam blazozon throdol vozuyel.");
-  });
-
-  it("declines: a holder claim, a told content (nested)", () => {
-    assert.equal(spell("false belief", "azozon", 2), "decline holder");
-    assert.equal(spell("told: a telling with a darl", "alazun", 1), "decline nested");
-  });
-
-  it("more spelled lines: th#4 at the chain's end, said keeps its own frames, a reply to the other speaker, an unseen pronoun", () => {
-    assert.equal(spell("channel chain", "abodun", 1), "zahelan thebam blahelan throhul vowurol.");
-    assert.equal(spell("REPORTED source", "azozon", 1), "zalazun thebam blazozon vudurul.");
-    assert.equal(spell("two speakers", "azozon", 2), "zodozel thebam blalazun veruvol.");
-    assert.equal(spell("unseen", "alazun", 1), "zogozer thebam blazozon vubulel.");
-  });
-
-  it("declines: a seen content (nested)", () => {
-    assert.equal(spell("see", "azozon", 1), "decline nested");
+  it("spells each chosen match, or names why it declines", () => {
+    const rows: [string, string, number, ViewMatch["access"] | undefined, string][] = [
+      // A carried call, addressed: REPORTED from the speaker.
+      ["carried call", "alazun", 2, undefined, "zalazun thebam blazozon vozuyel."],
+      // Heard LIVE is th#2, saw is MEMORY.
+      ["witnesses", "abodun", 1, undefined, "zahelan thebam blazozon throdol vowurol."],
+      ["witnesses", "ahelan", 1, undefined, "zahelan thevum vowurol."],
+      // The retold th#2 spells as th#3 from the reteller, th#4 at the chain's end.
+      ["channel chain", "ahelan", 1, "addressed", "zahelan thebam blalazun throgel vowurol."],
+      ["channel chain", "abodun", 1, undefined, "zahelan thebam blahelan throhul vowurol."],
+      // The carried LIVE spells as th#2.
+      ["carried channel", "alazun", 3, undefined, "zalazun thebam blazozon throdol vozuyel."],
+      // Said keeps its own frames; a reply to the other speaker; an unseen pronoun.
+      ["REPORTED source", "azozon", 1, undefined, "zalazun thebam blazozon vudurul."],
+      ["two speakers", "azozon", 2, undefined, "zodozel thebam blalazun veruvol."],
+      ["unseen", "alazun", 1, undefined, "zogozer thebam blazozon vubulel."],
+      // Declines: a holder claim, a told content (nested).
+      ["false belief", "azozon", 2, undefined, "decline holder"],
+      ["told: a telling with a darl", "alazun", 1, undefined, "decline nested"],
+    ];
+    assert.deepEqual(
+      rows.map(([label, party, n, access]) => [label, party, n, access, spell(label, party, n, access)]),
+      rows,
+    );
   });
 });

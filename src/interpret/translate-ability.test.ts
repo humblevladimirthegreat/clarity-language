@@ -76,7 +76,7 @@ describe("translate: the ability row (row 61, can-and-cant.md#ability, #ability-
   });
 
   it("an ability beside another frame stays left", () => {
-    assert.equal(tr("zazozon thomam vozuyexal.").left.length, 1);
-    assert.equal(tr("zazozon thomam hodaxal dodozel vowurol.").left.length, 1);
+    assert.deepEqual(tr("zazozon thomam vozuyexal.").left.map((l) => l.key), ["xFamily:ability"]);
+    assert.deepEqual(tr("zazozon thomam hodaxal dodozel vowurol.").left.map((l) => l.key), ["overlay:ability:h"]);
   });
 });

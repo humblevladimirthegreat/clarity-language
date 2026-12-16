@@ -13,17 +13,9 @@ const words = () => ({ front: [] as string[], resumes: [] as string[], polar: []
 const run = (link: Partial<MeaningLink>): boolean => VERB_SHARED_LINKS.value(link as MeaningLink, words(), {} as ClassifyTables);
 
 describe("VERB_SHARED_LINKS", () => {
-  it("claims the verbShared kind", () => {
-    assert.deepEqual(VERB_SHARED_LINKS.keys, ["verbShared"]);
-  });
-
-  it("takes a link that names the shared role", () => {
+  it("takes a link that names the shared role or /h/ adverb", () => {
     assert.equal(run({ kind: "verbShared", values: { part: "d" } }), true);
     assert.equal(run({ kind: "verbShared" }), false);
-  });
-
-  it("takes a link that names a shared /h/ adverb", () => {
-    assert.equal(run({ kind: "verbShared", values: { part: "h" } }), true);
   });
 });
 

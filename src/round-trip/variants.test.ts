@@ -28,10 +28,9 @@ describe("variant corpus", () => {
   it("changes one word's slot to each other value in its domain, marking the change in the source", () => {
     const variants = exampleVariants(entryOf("zexual blohahal vezuvel."), domains, tables);
     assert.deepEqual(
-      variants.map((v) => [v.ageben, v.source, v.original]),
-      [["zexal blohahal vezuvel.", "t (zexual series ua→a)", "zexual blohahal vezuvel."]],
+      variants.map((v) => [v.ageben, v.source, v.original, v.gloss, v.meanings.length]),
+      [["zexal blohahal vezuvel.", "t (zexual series ua→a)", "zexual blohahal vezuvel.", "[z-at-x-none | bl-house] | v-sleep", 1]],
     );
-    assert.ok(variants[0]!.gloss && variants[0]!.meanings.length);
   });
 
   it("keeps a gloss once, and at most the cap per example", () => {

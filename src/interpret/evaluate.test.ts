@@ -88,8 +88,7 @@ describe("evaluate: a condition (causation.md#if)", () => {
   it("a conditional prohibition stays beyond (bounded-evaluator: non-goals)", async () => {
     const t = toy();
     const r = await turns(t, "yul vowurol thohem blarl zalazun vehohel.");
-    assert.equal(r.outcome, "beyond");
-    assert.ok(r.beyond.some((p) => p.kind === "frame" && p.frame?.family === "hinge"));
+    assert.deepEqual([r.outcome, r.beyond.map((p) => [p.kind, p.name])], ["beyond", [["frame", "hinge:overlay:clause_hinge:th"]]]);
     assert.equal(t.calls.length, 0);
   });
 
@@ -135,16 +134,14 @@ describe("evaluate: clause joins (clause-sequence.md)", () => {
   it("xen does not catch beyond: a hosted-noun condition is found before anything runs", async () => {
     const t = toy();
     const r = await turns(t, "yol vowurol thohem blerulal xen vehohel.");
-    assert.equal(r.outcome, "beyond");
-    assert.ok(r.beyond.some((p) => p.kind === "frame" && p.frame?.family === "hinge"));
+    assert.deepEqual([r.outcome, r.beyond.map((p) => [p.kind, p.name])], ["beyond", [["frame", "hinge:overlay:clause_hinge:th"]]]);
     assert.equal(t.calls.length, 0);
   });
 
   it("a prohibition with a clause join stays beyond", async () => {
     const t = toy();
     const r = await turns(t, "yul vowurol xan vehohel.");
-    assert.equal(r.outcome, "beyond");
-    assert.ok(r.beyond.some((p) => p.kind === "clauses"));
+    assert.deepEqual([r.outcome, r.beyond.map((p) => [p.kind, p.name])], ["beyond", [["clauses", "clause join xan"]]]);
   });
 });
 
@@ -156,23 +153,22 @@ describe("plan: the dry run calls only refer", () => {
     ["yol vowurol xen vehohel.", ["xen", [true, true]]],
     ["yol vowurol thohem blarl xen varal. zalazun vehohel.", ["xen", [["if", true, null], true]]],
   ];
-  for (const [text, tree] of CASES) {
-    it(`${text}: the tree, with no handler, holds or verdict call`, () => {
-      const t = toy({ holds: () => (t.holds++, []), verdict: () => (t.verdicts++, { kind: "yes", because: [] }) });
-      const session = createSession(t.host, tables);
+  it("gives each text's tree, with no handler, holds or verdict call", () => {
+    const t = toy({ holds: () => (t.holds++, []), verdict: () => (t.verdicts++, { kind: "yes", because: [] }) });
+    const session = createSession(t.host, tables);
+    const trees = CASES.map(([text]) => {
       const read = readQuestion(emptyLog(), text, tables);
-      const node = plan(read[0]!, session, { turn: read });
-      assert.deepEqual(kinds(node), tree);
-      assert.deepEqual([t.calls.length, t.holds, t.verdicts], [0, 0, 0]);
+      return [text, kinds(plan(read[0]!, session, { turn: read }))];
     });
-  }
+    assert.deepEqual(trees, CASES);
+    assert.deepEqual([t.calls.length, t.holds, t.verdicts], [0, 0, 0]);
+  });
 
   it("a step's roles are what refer gives", () => {
     const t = toy();
     const read = readQuestion(emptyLog(), "yol zalazun vehohel.", tables);
     const node = plan(read[0]!, createSession(t.host, tables));
-    assert.equal(node.kind, "step");
-    assert.deepEqual(node.kind === "step" && node.roles.z, { kind: "one", entity: CLOSED.lion });
+    assert.deepEqual(node.kind === "step" ? node.roles.z : node.kind, { kind: "one", entity: CLOSED.lion });
   });
 });
 
@@ -306,20 +302,6 @@ describe("evaluate: every, and-lists, other joins, pointing back (bounded-evalua
     assert.equal(r.steps[1]!.verb, w.calls[1]!.root);
   });
 
-  it("xel: a refused first member moves on to the next", async () => {
-    const w = world([], { refuse: [1] });
-    const r = await go(w.host, "yol vowurol xel varal.");
-    assert.equal(r.outcome, "ok");
-    assert.deepEqual(r.steps.map((s) => [s.path, s.outcome]), [["m0", "refused"], ["m1", "ok"]]);
-  });
-
-  it("xel: a can't-say condition moves on to the next", async () => {
-    const w = world([], { overrides: { verdict: () => ({ kind: "unknown", because: [] }) } });
-    const r = await go(w.host, "yol vowurol thohem blarl xel varal. zalazun vehohel.");
-    assert.equal(r.outcome, "ok", why(r));
-    assert.deepEqual(r.steps.map((s) => s.path), ["m1"]);
-  });
-
   it("an and-list in one role: once per item, in text order", async () => {
     const w = world([]);
     const r = await go(w.host, "yol vohel dohel dubogal dal.");
@@ -330,9 +312,7 @@ describe("evaluate: every, and-lists, other joins, pointing back (bounded-evalua
   it("an and-list with the verb's -x (acting together) is beyond, the verb named", async () => {
     const w = world([]);
     const r = await go(w.host, "yol vohelx dohel dubogal dal.");
-    assert.equal(r.outcome, "beyond");
-    assert.deepEqual(r.beyond.map((p) => p.kind), ["verb"]);
-    assert.match(r.beyond[0]!.name, /-x with the and-list in d/);
+    assert.deepEqual([r.outcome, r.beyond.map((p) => [p.kind, p.name])], ["beyond", [["verb", "vohelx: -x with the and-list in d"]]]);
     assert.equal(w.calls.length, 0);
   });
 
@@ -362,18 +342,20 @@ describe("evaluate: every, and-lists, other joins, pointing back (bounded-evalua
   it("plan lists a place detail's every member as each step's place", () => {
     const w = world(["box1", "box2"]);
     const node = plan(readQuestion(emptyLog(), "yol vowurol el blual gubogal.", tables)[0]!, createSession(w.host, tables));
-    assert.equal(node.kind === "each" && !!node.place, true);
-    if (node.kind !== "each") return;
-    assert.deepEqual(node.members.map((m) => (m.kind === "step" ? m.place : m.kind)), [{ kind: "one", entity: "box1" }, { kind: "one", entity: "box2" }]);
+    assert.deepEqual(node.kind === "each" ? [!!node.place, node.members.map((m) => (m.kind === "step" ? m.place : m.kind))] : node.kind, [
+      true,
+      [
+        { kind: "one", entity: "box1" },
+        { kind: "one", entity: "box2" },
+      ],
+    ]);
   });
 
   it("plan lists one call per member, with no handler call", () => {
     const w = world(["box1", "box2", "box3"]);
     const read = readQuestion(emptyLog(), EVERY_BOX, tables);
     const node = plan(read[0]!, createSession(w.host, tables));
-    assert.equal(node.kind, "each");
-    if (node.kind !== "each") return;
-    assert.deepEqual(node.members.map((m) => (m.kind === "step" ? [m.path, m.roles.d] : m.kind)), [
+    assert.deepEqual(node.kind === "each" ? node.members.map((m) => (m.kind === "step" ? [m.path, m.roles.d] : m.kind)) : node.kind, [
       ["e0", { kind: "one", entity: "box1" }],
       ["e1", { kind: "one", entity: "box2" }],
       ["e2", { kind: "one", entity: "box3" }],

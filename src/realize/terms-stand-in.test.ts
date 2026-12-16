@@ -21,15 +21,9 @@ function realized(text: string): string[] {
 }
 
 describe("realizer: stand-in words with no clause in their sentence", () => {
-  it("writes blarl as its stand-in word when its clause is the next sentence (joins.md:284) or it follows a restrictor", () => {
-    for (const text of ["zual gogozel vezuvel thahum blarl. zogozer guzemel.", "zazozon vowurol huxal blarl."]) {
-      assert.deepEqual(realized(text).join(" "), text, text);
-    }
-  });
-
-  it("writes a bare named stand-in in a role right after the verb", () => {
-    for (const text of ["zazozon vayebel dorn.", "zazozon vayebel dorl.", "zazozon vayebel duern."]) {
-      assert.deepEqual(realized(text).join(" "), text, text);
+  it("writes blarl as its stand-in word when its clause is the next sentence (joins.md:284) or it follows a restrictor, and a bare named stand-in in a role right after the verb", () => {
+    for (const text of ["zual gogozel vezuvel thahum blarl. zogozer guzemel.", "zazozon vowurol huxal blarl.", "zazozon vayebel dorn.", "zazozon vayebel dorl.", "zazozon vayebel duern."]) {
+      assert.equal(realized(text).join(" "), text, text);
     }
   });
 });

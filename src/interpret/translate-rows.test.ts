@@ -17,10 +17,14 @@ const view = (t: string): string => `view(azozo,${t})`;
 
 describe("translate-rows", () => {
   it("sorts every discourse hook with a job into one action", () => {
-    const [kept, withdraw, except] = (["kept", "withdraw", "except"] as const).map((a) => [...hookJobs(a)]);
-    assert.equal(kept!.length + withdraw!.length + except!.length, 16);
-    assert.deepEqual(except!.sort(), ["except", "exceptOpen"]);
-    assert.deepEqual(withdraw!.sort(), ["dropLast", "replace", "replaceOpen"]);
+    assert.deepEqual(
+      (["kept", "withdraw", "except"] as const).map((a) => [...hookJobs(a)].sort()),
+      [
+        ["add", "addOpen", "addToEarlier", "backToMain", "goFurther", "goFurtherOpen", "instance", "instanceOpen", "restate", "reword", "rewordOpen"],
+        ["dropLast", "replace", "replaceOpen"],
+        ["except", "exceptOpen"],
+      ],
+    );
   });
 
   it("gives the generic clashes inside a view as the every-program view rows state them", () => {

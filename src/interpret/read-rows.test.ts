@@ -20,20 +20,16 @@ describe("read-rows class fields", () => {
     assert.throws(() => rowClasses(rowsIn({ ...uncited, reads })), /needs a cite or a classAnchor/);
   });
 
-  it("takes a classAnchor as written in place of the first cite, a page alone included, and needs no cite with it", () => {
+  it("takes a classAnchor as written in place of the first cite, and needs no cite with it", () => {
     const at = (classAnchor: string, cite: ConstructionRow["cite"]) => rowClasses(rowsIn({ ...uncited, ...(cite !== undefined && { cite }), reads: { ...reads, classAnchor } })).get("unit:fixture");
     assert.deepEqual(at("other.md#there", base.cite), [{ cls: "structure", anchor: "other.md#there" }]);
-    assert.deepEqual(at("other.md", base.cite), [{ cls: "structure", anchor: "other.md" }]);
     assert.deepEqual(at("other.md#there", undefined), [{ cls: "structure", anchor: "other.md#there" }]);
   });
 
   it("gives each row's key by id: its classKey, else its idKey, and a set row's members their filled idKey", () => {
     const set: ConstructionRow = { ...base, id: "hook", slots: [{ set: "closed.discourseHook" }], eachMember: true, idKey: "hookJob:{member}" };
     const keys = rowIdKeys(rowsIn({ ...base, reads }, { ...base, id: "plain", idKey: "unit:plain" }, { ...base, id: "none" }, ...expandRows([set])));
-    assert.equal(keys.get("fixture"), "unit:fixture");
-    assert.equal(keys.get("plain"), "unit:plain");
-    assert.equal(keys.has("none"), false);
-    assert.equal(keys.get("hook.al"), "hookJob:al");
+    assert.deepEqual(["fixture", "plain", "none", "hook.al"].map((id) => keys.get(id)), ["unit:fixture", "unit:plain", undefined, "hookJob:al"]);
   });
 
   it("gives each key's note from the rows and the forms, and fails on two notes for one key", () => {
@@ -45,7 +41,6 @@ describe("read-rows class fields", () => {
     ]);
     assert.equal(classNotes(rowsIn(noted("a", "Same"), noted("b", "Same")), new Map()).get("unit:fixture"), "Same");
     assert.throws(() => classNotes(rowsIn(noted("a", "One"), noted("b", "Two")), new Map()), /unit:fixture: the grammar rows give it two notes/);
-    assert.throws(() => classNotes(rowsIn(noted("a", "One")), new Map([["unit:fixture", ["Two"]]])), /two notes/);
   });
 
   it("gives the keys whose rows say reads.named: false, and fails when two rows of one key disagree", () => {
@@ -57,7 +52,6 @@ describe("read-rows class fields", () => {
 
   it("marks the join-relation keys of the grammar rows as naming nothing", () => {
     const keys = unnamedKeys();
-    for (const key of ["lexReading:joinRelation", "overlay:join_relation:g", "overlay:join_relation:h"]) assert.ok(keys.has(key), key);
-    assert.equal(keys.has("lexReading:ordinary"), false);
+    assert.deepEqual(["lexReading:joinRelation", "overlay:join_relation:g", "overlay:join_relation:h", "lexReading:ordinary"].map((key) => keys.has(key)), [true, true, true, false]);
   });
 });

@@ -19,41 +19,33 @@ async function run(check: Check, name: string): Promise<Finding[]> {
   return check(spec, specRecords(spec));
 }
 
+const finding = (check: Finding["check"], level: Finding["level"], id: string, message: string): Finding => ({ check, level, ids: [id], message });
+
 describe("question", () => {
   it("fails each question and each `thomal`, never a statement or `thomam`", async () => {
-    const findings = await run(question, "question");
-    assert.deepEqual(
-      findings.map((f) => [f.ids, f.level]),
-      [
-        [["q1"], "fail"],
-        [["q2"], "fail"],
-      ],
-    );
-    assert.ok(findings.every((f) => f.check === "question" && /question/.test(f.message)));
+    const answer = "answer it before the spec is ready to implement";
+    assert.deepEqual(await run(question, "question"), [
+      finding("question", "fail", "q1", `q1 is a question, not a statement: \`yel dar zahelan vayebel.\` (What does Ahelan see?); ${answer}`),
+      finding("question", "fail", "q2", `q2 is a question, not a statement: \`zahelan vowurol thomal.\` (Ahelan may walk; I will find out.); ${answer}`),
+    ]);
   });
 });
 
 describe("thinEvidence", () => {
   it("warns on a closed universal backed only by `-r`, never one with none, a strong one, or an open universal", async () => {
-    const findings = await run(thinEvidence, "thin");
-    assert.deepEqual(
-      findings.map((f) => [f.ids, f.level]),
-      [
-        [["t1"], "warn"],
-        [["t2"], "warn"],
-      ],
-    );
-    assert.ok(findings.every((f) => f.check === "thinEvidence"));
+    const weak = "allows no exceptions on weak (`-r`) evidence only";
+    const fix = "give stronger evidence or leave exceptions open (`-m`)";
+    assert.deepEqual(await run(thinEvidence, "thin"), [
+      finding("thinEvidence", "warn", "t1", `t1 ${weak}: \`thubor zazozon hual vowurol.\` (Azozon always walks, as far as I can tell from a pattern.); ${fix}`),
+      finding("thinEvidence", "warn", "t2", `t2 ${weak}: \`zual gogozel zwal vezuvel hual thubor.\` (Every cat always sleeps, from a weak pattern.); ${fix}`),
+    ]);
   });
 });
 
 describe("noChannel", () => {
   it("warns on a fact with no channel, never one with a channel, a question or a task", async () => {
-    const findings = await run(noChannel, "channel");
-    assert.deepEqual(
-      findings.map((f) => [f.ids, f.level]),
-      [[["c1"], "warn"]],
-    );
-    assert.ok(findings.every((f) => f.check === "noChannel"));
+    assert.deepEqual(await run(noChannel, "channel"), [
+      finding("noChannel", "warn", "c1", "c1 states a fact with no evidence channel: `zahelan vowurol.` (Ahelan walks.); say how it is known"),
+    ]);
   });
 });

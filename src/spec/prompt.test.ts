@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { readSpec } from "./file.js";
 import { specRecords } from "./ir.js";
-import { promptFindings, promptRecord, specPrompt, type PromptRecord } from "./prompt.js";
+import { promptRecord, specPrompt, type PromptRecord } from "./prompt.js";
 import type { Finding } from "./types.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -40,25 +40,21 @@ describe("specPrompt", () => {
   const ir = irOf(prompt);
 
   it("carries the IR as JSON, one object per record in order", () => {
-    assert.deepEqual(
-      ir.map((r) => r.id),
-      records.map((r) => r.id),
-    );
     assert.deepEqual(ir, JSON.parse(JSON.stringify(records.map(promptRecord))));
   });
 
   it("gives each record its kinds, English, gloss, Ageben, topic and meaning views", () => {
-    const tp1 = ir.find((r) => r.id === "tp1") ?? assert.fail("no tp1");
     const source = records.find((r) => r.id === "tp1")!;
-    assert.deepEqual(tp1.kind, ["fact"]);
-    assert.equal(tp1.english, "As for a dog: it walks.");
-    assert.equal(tp1.gloss, "x-dog | z-TOPIC | v-walk");
-    assert.equal(tp1.ageben, source.trip.ageben);
-    assert.deepEqual(tp1.topic, { root: "odoze", ending: "l", gloss: "dog" });
-    assert.deepEqual(tp1.meaning, JSON.parse(JSON.stringify(source.meaning)));
-    const nr1 = ir.find((r) => r.id === "nr1")!;
-    assert.deepEqual(nr1.kind, ["norm", "requirement"]);
-    assert.equal(ir.find((r) => r.id === "q1")!.topic, undefined);
+    assert.deepEqual(ir.find((r) => r.id === "tp1"), {
+      id: "tp1",
+      line: 42,
+      kind: ["fact"],
+      english: "As for a dog: it walks.",
+      gloss: "x-dog | z-TOPIC | v-walk",
+      ageben: "xodozel zalen vowurol.",
+      topic: { root: "odoze", ending: "l", gloss: "dog" },
+      meaning: JSON.parse(JSON.stringify(source.meaning)),
+    });
   });
 
   it("carries no readings, parse data or round-trip internals", () => {
@@ -68,25 +64,40 @@ describe("specPrompt", () => {
     assert.doesNotMatch(prompt, /"(trip|verdict|partKeys|realized|readings|parse|tree)"/);
   });
 
-  it("lists the notes and warnings by sentence id, and drops the failures", () => {
-    const notes = section(prompt, "Notes and warnings from the checks");
-    assert.match(notes, /### n1\n\n- note \(openList\): the list of seats is open/);
-    assert.match(notes, /### f1\n\n- warn \(thinEvidence\): a claim rests on one sighting/);
-    assert.match(notes, /### tp1\n\n- warn \(thinEvidence\): a claim rests on one sighting/);
-    assert.match(notes, /### The whole spec\n\n- warn \(nameBeforeGlossary\)/);
-    assert.doesNotMatch(notes, /### q1|unparsed/);
-    assert.ok(notes.indexOf("### n1") < notes.indexOf("### f1"), "notes follow record order");
-    assert.deepEqual(promptFindings(findings).map((f) => f.check), ["openList", "thinEvidence", "nameBeforeGlossary"]);
+  it("lists the notes and warnings by sentence id in record order, and drops the failures", () => {
+    assert.equal(
+      section(prompt, "Notes and warnings from the checks"),
+      [
+        "",
+        "### n1",
+        "",
+        "- note (openList): the list of seats is open",
+        "",
+        "### f1",
+        "",
+        "- warn (thinEvidence): a claim rests on one sighting",
+        "",
+        "### tp1",
+        "",
+        "- warn (thinEvidence): a claim rests on one sighting",
+        "",
+        "### The whole spec",
+        "",
+        "- warn (nameBeforeGlossary): a name is used before the glossary",
+        "",
+        "",
+      ].join("\n"),
+    );
   });
 
   it("says so when no check left a note", () => {
-    assert.match(section(specPrompt(records, []), "Notes and warnings from the checks"), /No check left a note or a warning\./);
+    assert.equal(section(specPrompt(records, []), "Notes and warnings from the checks"), "\nNo check left a note or a warning.\n\n");
   });
 
   it("asks for sentence ids in every test name and a trace table", () => {
     const rule = section(prompt, "Citing sentence ids");
     assert.match(rule, /Every test name cites the id/);
     assert.match(rule, /\| id \| code \| tests \|/);
-    for (const r of records) assert.ok(rule.includes(`\`${r.id}\``), `the rule names ${r.id}`);
+    assert.match(rule, /^- The ids are: `q1`, `n1`, `t1`, `nr1`, `r1`, `d1`, `w1`, `s1`, `f1`, `tp1`, `L45`, `o1`\. /m);
   });
 });

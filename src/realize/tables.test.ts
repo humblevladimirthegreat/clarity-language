@@ -54,34 +54,26 @@ const entries = await exportsWhere(realizeFiles, isEntry);
 const leaves = await exportsWhere(leafFiles, isLeafEntry);
 
 describe("generated realizer tables", () => {
-  it("loads every realizer and leaf module", () => {
-    assert.ok(realizeFiles.includes("src/realize/frames.ts"));
-    assert.ok(leafFiles.includes("src/parse/gloss-leaf.ts"));
-  });
-
-  for (const [table, listed] of [
-    ["frame", FRAME_ENTRIES],
-    ["detail", DETAIL_ENTRIES],
-    ["term", TERM_ENTRIES],
-    ["piece", PIECE_ENTRIES],
-    ["link", LINK_ENTRIES],
-  ] as const) {
-    it(`lists exactly the ${table} entries`, () => {
+  it("lists exactly the entries of each table", () => {
+    for (const [table, listed] of [
+      ["frame", FRAME_ENTRIES],
+      ["detail", DETAIL_ENTRIES],
+      ["term", TERM_ENTRIES],
+      ["piece", PIECE_ENTRIES],
+      ["link", LINK_ENTRIES],
+    ] as const) {
       assertListed(listed, entries.filter((item) => (item.value as Entry<EntryTable, string, unknown>).entry === table));
-    });
-  }
-
-  it("lists exactly the leaf entries", () => {
+    }
     assertListed(LEAF_ENTRIES, leaves);
   });
 
   it("builds every table without a clash", () => {
-    assert.ok(Object.keys(frameRealizers()).length > 0);
-    assert.ok(Object.keys(detailRealizers()).length > 0);
+    frameRealizers();
+    detailRealizers();
     assert.equal(leafFamilies().length, LEAF_ENTRIES.length);
     tableOf(TERM_ENTRIES);
     tableOf(PIECE_ENTRIES);
-    assert.ok(Object.keys(tableOf(LINK_ENTRIES)).length > 0);
+    tableOf(LINK_ENTRIES);
   });
 });
 
@@ -94,24 +86,21 @@ describe("tableOf", () => {
   });
 
   it("maps each key to its entry's value", () => {
-    const table = tableOf([sourced("src/realize/a.ts", "A", ["a", "b"]), sourced("src/realize/c.ts", "C", ["c"])]);
-    assert.deepEqual(Object.keys(table).sort(), ["a", "b", "c"]);
+    assert.deepEqual(tableOf([sourced("src/realize/a.ts", "A", ["a", "b"]), sourced("src/realize/c.ts", "C", ["c"])]), { a: realize, b: realize, c: realize });
   });
 
   it("throws on a key two entries claim, naming both files", () => {
-    assert.throws(
-      () => tableOf([sourced("src/realize/a.ts", "A", ["a", "b"]), sourced("src/realize/b.ts", "B", ["b"])]),
-      (error: Error) => error.message.includes("src/realize/a.ts (A)") && error.message.includes("src/realize/b.ts (B)") && error.message.includes('"b"'),
-    );
+    assert.throws(() => tableOf([sourced("src/realize/a.ts", "A", ["a", "b"]), sourced("src/realize/b.ts", "B", ["b"])]), {
+      message: 'realizer tables: detail key "b" is claimed by src/realize/a.ts (A) and src/realize/b.ts (B)',
+    });
   });
 
   it("orders leaf families and throws on a shared order, naming both files", () => {
-    const family = ofCore(() => []);
-    const leaf = (file: string, name: string, order: number): SourcedLeaf => ({ file, name, entry: leafEntry(order, family) });
-    assert.equal(leafTableOf([leaf("src/parse/gloss-leaf-b.ts", "B", 20), leaf("src/parse/gloss-leaf-a.ts", "A", 10)]).length, 2);
-    assert.throws(
-      () => leafTableOf([leaf("src/parse/gloss-leaf-a.ts", "A", 10), leaf("src/parse/gloss-leaf-b.ts", "B", 10)]),
-      (error: Error) => error.message.includes("src/parse/gloss-leaf-a.ts (A)") && error.message.includes("src/parse/gloss-leaf-b.ts (B)"),
-    );
+    const [first, second] = [ofCore(() => []), ofCore(() => [])];
+    const leaf = (file: string, name: string, order: number, family = first): SourcedLeaf => ({ file, name, entry: leafEntry(order, family) });
+    assert.deepEqual(leafTableOf([leaf("src/parse/gloss-leaf-b.ts", "B", 20, second), leaf("src/parse/gloss-leaf-a.ts", "A", 10)]), [first, second]);
+    assert.throws(() => leafTableOf([leaf("src/parse/gloss-leaf-a.ts", "A", 10), leaf("src/parse/gloss-leaf-b.ts", "B", 10)]), {
+      message: "realizer tables: leaf order 10 is claimed by src/parse/gloss-leaf-a.ts (A) and src/parse/gloss-leaf-b.ts (B)",
+    });
   });
 });

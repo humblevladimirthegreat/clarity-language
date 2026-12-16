@@ -43,8 +43,7 @@ describe("mindMap", () => {
       "  clause vowurol",
       "    role z zodozel -> zodozel",
     ]);
-    assert.equal(map.gloss, "dog");
-    assert.equal(map.count, 7);
+    assert.deepEqual([map.gloss, map.count], ["dog", 7]);
     const antecedent = map.children[1]!.children[0]!;
     assert.deepEqual(map.children[2]!.children[0]!.crossLinks[0]!.path, [map.id, map.children[1]!.id, antecedent.id]);
     assert.deepEqual(mindMap(text, undefined, { tables }), map);

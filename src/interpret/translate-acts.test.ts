@@ -21,8 +21,8 @@ describe("translate: a written statement act word (row 52)", () => {
       assert.deepEqual(t.left, [], act);
       assert.equal(t.program, bare.program, act);
       assert.deepEqual(t.notes.map((n) => `${n.reading} ${n.frame.key} ${n.frame.values?.["series"]}${n.frame.values?.["ending"]}`), [`t:0.0 edge:force ${act.slice(1)}`]);
-      assert.equal(await ask([`${act} zazozon vowurol.`], "yel zazozon vowurol."), "yes", act);
     }
+    assert.equal(await ask(["yal zazozon vowurol."], "yel zazozon vowurol."), "yes");
   });
 
   it("every other act word in a log stays left", async () => {
@@ -44,18 +44,14 @@ describe("translate: a written statement act word (row 52)", () => {
     const t = program("yal zazozon vehohel xan zazozor vowurol.");
     assert.deepEqual(t.left, []);
     assert.equal(t.program, program("zazozon vehohel xan zazozor vowurol.").program);
-    assert.equal(await ask(["yal zazozon vehohel xan zazozor vowurol."], "yel zazozon vehohel xan zazozor vowurol."), "yes");
   });
 });
 
 describe("solve: a sequence question with its act word written out (row 50)", () => {
-  it("`yel` asks the members and the `xan` steps as the bare sequence question does", async () => {
+  it("`yel` asks the members and the `xan` steps as the bare sequence question does (translate-clauses.test.ts asks the rest)", async () => {
     const said = ["zazozon vehohel xan zazozor vowurol."];
     assert.equal(await ask(said, "yel zazozon vehohel xan zazozor vowurol."), "yes");
     assert.equal(await ask(said, "yel zazozon vowurol xan zazozor vehohel."), "unknown");
-    assert.equal(await ask(["zazozon vehohel.", "zazozon vowurol."], "yel zazozon vehohel xan zazozor vowurol."), "unknown");
-    assert.equal(await ask(["zazozon vehohel xun zazozor vowurol."], "yel zazozon vehohel xun zazozor vowurol."), "yes");
-    assert.equal(await ask(["zazozon vehohel xun zazozor vowurol."], "yel zazozon vehohel xan zazozor vowurol."), "no");
   });
 
   it("with first mentions in the members", async () => {

@@ -52,27 +52,34 @@ function toy(refuse: number[] = [], window?: number) {
 const fired = (r: TurnResult): number => r.firings.length;
 
 describe("standing orders: given (bounded-evaluator.md#standing-orders)", () => {
-  for (const text of [IF_SITS, WHILE_SITS, ALWAYS, RAIN, BUT_RAIN]) {
-    it(`${text}: ok and logged, not run when given, even when its trigger holds`, async () => {
+  it("ok and logged, not run when given, even when its trigger holds", async () => {
+    const given = [IF_SITS, WHILE_SITS, ALWAYS, RAIN, BUT_RAIN];
+    const got = [];
+    for (const text of given) {
       const t = toy();
       t.world.sits = t.world.rain = true;
       const r = await t.say(text);
-      assert.equal(r.outcome, "ok", r.beyond.map((p) => p.name).join(", "));
-      assert.deepEqual([t.calls.length, fired(r), r.steps.length], [0, 0, 0]);
-      assert.equal(t.session.log.entries.length, 1);
-      assert.equal(standingOrders(t.session).length, 1);
-    });
-  }
+      got.push([text, r.outcome, r.beyond.map((p) => p.name), t.calls.length, fired(r), r.steps.length, t.session.log.entries.length, standingOrders(t.session).length]);
+    }
+    assert.deepEqual(
+      got,
+      given.map((text) => [text, "ok", [], 0, 0, 0, 1, 1]),
+    );
+  });
 
-  for (const text of ["yol vowurol huam.", "yol vowurol herulal huam.", "yol vowurol herulal hozulal hael."]) {
-    it(`${text}: no section gives it a command reading, so it stays beyond and names the restrictor`, async () => {
+  it("no section gives it a command reading, so it stays beyond and names the restrictor", async () => {
+    const texts = ["yol vowurol huam.", "yol vowurol herulal huam.", "yol vowurol herulal hozulal hael."];
+    const got = [];
+    for (const text of texts) {
       const t = toy();
       const r = await t.say(text);
-      assert.equal(r.outcome, "beyond");
-      assert.deepEqual(r.beyond.map((p) => p.name), ["occasion:lexReading:restrictor"]);
-      assert.equal(t.calls.length, 0);
-    });
-  }
+      got.push([text, r.outcome, r.beyond.map((p) => p.name), t.calls.length]);
+    }
+    assert.deepEqual(
+      got,
+      texts.map((text) => [text, "beyond", ["occasion:lexReading:restrictor"], 0]),
+    );
+  });
 });
 
 describe("standing orders: fired when the trigger comes true (bounded-evaluator.md#standing-orders)", () => {
@@ -197,20 +204,24 @@ describe("standing orders: past the log's window (window 1)", () => {
     assert.equal(standingOrders(t.session).length, 1);
   });
 
-  for (const [when, turns] of [
-    ["while the order's turn is in the window", ["yul vowurol.", NEXT, NEXT]],
-    ["after the order's turn has left it", [NEXT, "yul vowurol.", NEXT]],
-  ] as const) {
-    it(`withdrawn by a later prohibition ${when}: it fires no more`, async () => {
+  it("withdrawn by a later prohibition while the order's turn is in the window, or after it has left: it fires no more", async () => {
+    for (const turns of [
+      ["yul vowurol.", NEXT, NEXT],
+      [NEXT, "yul vowurol.", NEXT],
+    ]) {
       const t = toy([], 1);
       await t.say(IF_SITS);
-      for (const text of turns) assert.equal((await t.say(text)).outcome, "ok");
+      const outcomes = [];
+      for (const text of turns) outcomes.push((await t.say(text)).outcome);
       t.world.sits = true;
-      assert.equal(fired(await t.say(NEXT)), 0);
-      assert.deepEqual(t.calls.map((c) => c.prohibition), [true]);
-      assert.deepEqual(standingOrders(t.session), []);
-    });
-  }
+      const last = fired(await t.say(NEXT));
+      assert.deepEqual(
+        [outcomes, last, t.calls.map((c) => c.prohibition), standingOrders(t.session)],
+        [["ok", "ok", "ok"], 0, [true], []],
+        turns[0],
+      );
+    }
+  });
 
   // A turn found beyond before it is logged gives no order; one found beyond once logged (a step's handler gone when it
   // runs: here varal's, pay, is there when the turn is read and gone when its step runs) keeps the turn in the log.
@@ -233,17 +244,21 @@ describe("standing orders: past the log's window (window 1)", () => {
 });
 
 describe("standing orders: plan", () => {
-  for (const text of [IF_SITS, WHILE_SITS, ALWAYS, RAIN]) {
-    it(`${text}: plan shows the body that a firing runs, with no condition node and no holds call`, () => {
+  it("plan shows the body that a firing runs, with no condition node and no holds call", () => {
+    const texts = [IF_SITS, WHILE_SITS, ALWAYS, RAIN];
+    const got = texts.map((text) => {
       let holds = 0;
       const t = toy();
       const session = createSession({ ...t.session.host, holds: () => (holds++, []) }, tables);
       const read = readQuestion(emptyLog(), text, tables);
       const node = plan(read[0]!, session, { turn: read });
-      assert.equal(node.kind, "step");
-      assert.deepEqual([t.calls.length, holds], [0, 0]);
+      return [text, node.kind, t.calls.length, holds];
     });
-  }
+    assert.deepEqual(
+      got,
+      texts.map((text) => [text, "step", 0, 0]),
+    );
+  });
 });
 
 // owuro walk, ehohe sit (chair), ara pay (money), ohe open (door): the handler roots.

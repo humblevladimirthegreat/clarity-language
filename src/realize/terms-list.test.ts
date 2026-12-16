@@ -40,22 +40,22 @@ function realized(text: string): { out: string[]; kinds: Set<string> } {
 
 describe("realizer: the list term entry", () => {
   it("is the term table's realizer for each of its kinds", () => {
-    assert.ok(LIST_TERMS.keys.length);
-    for (const kind of LIST_TERMS.keys) assert.equal(termRealizers()[kind], LIST_TERMS.value, kind);
+    assert.deepEqual(LIST_TERMS.keys, ["list"]);
+    assert.equal(termRealizers()["list"], LIST_TERMS.value);
   });
 
   it("spells a list term in a role as it reads, through this entry", () => {
-    for (const text of ["zazozon zalazun zal vowurol."]) {
-      const { out, kinds } = realized(text);
-      assert.equal(out.join(" "), text, text);
-      assert.ok(LIST_TERMS.keys.some((kind) => kinds.has(kind)), text);
-    }
+    const { out, kinds } = realized("zazozon zalazun zal vowurol.");
+    assert.deepEqual(out, ["zazozon zalazun zal vowurol."]);
+    assert.ok(kinds.has("list"));
   });
 
   it("writes a scale word's `bl-` word on the side `reading.amountScale` names (rows.ts)", () => {
     const text = "zogozelx zodozelx zol gral blragel vuzuvem.";
     assert.equal(realized(text).out.join(" "), text);
     const before = preferRows().map((row) => (row.id === "reading.amountScale" ? { ...row, prefer: { ...row.prefer, preferSlot: "beforeHost" as const } } : row));
-    assert.match(withPreferRows(before, () => realized(text).out.join(" ")), /\[bl-three \| g-amount\]/);
+    assert.deepEqual(withPreferRows(before, () => realized(text).out), [
+      "[z-cat-x | z-dog-x | z-rank/more | [bl-three | g-amount]] | v-exist: gloss does not round-trip: [z-cat-x | z-dog-x | z-rank/more | [bl-three | g-amount]] | v-exist",
+    ]);
   });
 });

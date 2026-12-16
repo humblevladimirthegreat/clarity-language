@@ -20,39 +20,19 @@ async function run(check: Check, fixture: string): Promise<Finding[]> {
 }
 
 describe("frame checks", () => {
-  it("openList notes an open occasion list or binder once per sentence, not a closed or some-member one", async () => {
-    const found = await run(openList, "check-frames-open-list.spec.ab");
-    assert.deepEqual(
-      found.map((f) => f.ids),
-      [["open1"], ["open2"], ["open3"]],
-    );
-    assert.ok(found.every((f) => f.check === "openList" && f.level === "note"));
-  });
-
-  it("revisable notes a decision for now, not a modifiable or final one", async () => {
-    const found = await run(revisable, "check-frames-revisable.spec.ab");
-    assert.deepEqual(
-      found.map((f) => [f.check, f.level, f.ids]),
-      [["revisable", "note", ["now1"]]],
-    );
-    assert.match(found[0]!.message, /interface/);
-  });
-
-  it("sketch notes a sketch plan, not an itinerary or one with backups", async () => {
-    const found = await run(sketch, "check-frames-sketch.spec.ab");
-    assert.deepEqual(
-      found.map((f) => [f.check, f.level, f.ids]),
-      [["sketch", "note", ["sketch1"]]],
-    );
-    assert.match(found[0]!.message, /designs the details/);
-  });
-
-  it("assumedConsent warns of an assumed yes from an affected person, not a said one, the doer's own or a convention", async () => {
-    const found = await run(assumedConsent, "check-frames-assumed-consent.spec.ab");
-    assert.deepEqual(
-      found.map((f) => f.ids),
-      [["assumed1"], ["assumed2"], ["assumed3"]],
-    );
-    assert.ok(found.every((f) => f.check === "assumedConsent" && f.level === "warn"));
+  it("each check flags its frame once per sentence, and no near miss in its fixture", async () => {
+    // openList: an open occasion list or binder, not a closed or some-member one. revisable: a decision for now, not a
+    // modifiable or final one. sketch: a sketch plan, not an itinerary or one with backups. assumedConsent: an assumed
+    // yes from an affected person, not a said one, the doer's own or a convention.
+    const table: [Check, string, Finding["check"], Finding["level"], string[], string][] = [
+      [openList, "open-list", "openList", "note", ["open1", "open2", "open3"], "an open list (-m): the cases listed may not be all; say what holds in the rest, or close the list (-l)"],
+      [revisable, "revisable", "revisable", "note", ["now1"], "a decision for now (thoger): isolate it behind an interface so it can change"],
+      [sketch, "sketch", "sketch", "note", ["sketch1"], "a sketch plan (thagor): the implementer designs the details and reports them"],
+      [assumedConsent, "assumed-consent", "assumedConsent", "warn", ["assumed1", "assumed2", "assumed3"], "consent is assumed (-r), not asked: confirm the affected person may be assumed to agree"],
+    ];
+    for (const [check, fixture, name, level, ids, message] of table) {
+      const want: Finding[] = ids.map((id) => ({ check: name, level, ids: [id], message: `${id}: ${message}` }));
+      assert.deepEqual(await run(check, `check-frames-${fixture}.spec.ab`), want, name);
+    }
   });
 });

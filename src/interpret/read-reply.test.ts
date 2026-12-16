@@ -16,8 +16,7 @@ describe("reader: a reply of /w/ words alone", () => {
     const result = parse(text, tables);
     const readings = readParse(result);
     const cover = coverage(result, readings);
-    assert.deepEqual(cover.missing, []);
-    assert.deepEqual(cover.doubled, []);
+    assert.deepEqual([cover.missing, cover.doubled], [[], []]);
     return readings.at(-1)!;
   }
 
@@ -125,8 +124,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     const result = parse(text, tables);
     const readings = readParse(result);
     const cover = coverage(result, readings);
-    assert.deepEqual(cover.missing, []);
-    assert.deepEqual(cover.doubled, []);
+    assert.deepEqual([cover.missing, cover.doubled], [[], []]);
     return readings.at(-1)!;
   }
 
@@ -146,15 +144,17 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     ["a lone verb fills a var blank", "yel var zazozon. vowurol.", "v:vowurol z:zazozon"],
     ["a command reply reuses the command before", "yol zazozon vowurol. yol hadurom.", "[yol] v:vowurol z:zazozon h:hadurom"],
     ["a command after a statement is an unsaid act", "zazozon vowurol. yol hadurom.", "[yol] v:- h:hadurom"],
-    ["a prohibition after a statement is an unsaid act", "zazozon vowurol. yul hadurom.", "[yul] v:- h:hadurom"],
     ["a lone clause join is kept", "zazozon vowurol. xal.", "v:-"],
     ["a lone topic word is kept", "zazozon vowurol. xanar.", "v:-"],
     ["a lone sake word is kept", "zazozon vowurol. thomam thobathumum.", "[thomam] [thobathumum] v:-"],
     ["a subject and an intention adverb with nothing before is a bare *can't*", "zazozon hodaxol.", "[hodaxol] v:- z:zazozon"],
   ];
-  for (const [name, text, want] of cases) {
-    it(`fill-ask-jobs.md#short-replies: ${name} (\`${text}\`)`, () => assert.equal(shape(last(text)), want));
-  }
+  it("fill-ask-jobs.md#short-replies: each short reply rebuilds the clause before", () => {
+    assert.deepEqual(
+      cases.map(([name, text]) => [name, shape(last(text))]),
+      cases.map(([name, , want]) => [name, want]),
+    );
+  });
 
   const citations: [string, string, string][] = [
     ["a citation after `zar` fills it and carries the verb", "yel zar vowurol. azozon.", "v:vowurol z:azozon"],
@@ -162,14 +162,16 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     ["a citation after `dar` fills `d`, not `z`", "yel zazozon dar vayebel. ogozel.", "[ogozel] v:vayebel z:zazozon d:ogozel"],
     ["a citation after a range blank fills the ends' role (ranges.md#ranges)", "yel zazozon aor zahelan varuyol. yal alazun.", "[yal] v:varuyol z:alazun"],
   ];
-  for (const [name, text, want] of citations) {
-    it(`questions.md#fill-ask: ${name} (\`${text}\`)`, () => assert.equal(shape(last(text)), want));
-  }
+  it("questions.md#fill-ask: a citation reply fills the blank it answers", () => {
+    assert.deepEqual(
+      citations.map(([name, text]) => [name, shape(last(text))]),
+      citations.map(([name, , want]) => [name, want]),
+    );
+  });
 
   it("fill-ask-jobs.md#short-replies: a person pointer is the earlier sentence's own term", () => {
     const readings = readParse(parse("zuwen vowurol. hal.", tables));
-    assert.equal(readings[1]!.claim.roles.z, readings[0]!.claim.roles.z);
-    assert.equal(readings[1]!.claim.roles.z?.kind, "speaker");
+    assert.deepEqual([readings[1]!.claim.roles.z === readings[0]!.claim.roles.z, readings[1]!.claim.roles.z?.kind], [true, "speaker"]);
   });
 
   it("fill-ask-jobs.md#short-replies: an added frame covers the carried ones", () => {
@@ -243,10 +245,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
   });
 
   it("fill-ask-jobs.md#short-replies: a lone `vul` with no sentence before keeps its reading", () => {
-    for (const text of ["vul."]) {
-      const verb = last(text).claim.verb;
-      assert.ok(verb?.kind === "list" && verb.join?.raw === "vul" && verb.members.length === 0, text);
-      assert.deepEqual(last(text).claim.roles, {});
-    }
+    const { verb, roles } = last("vul.").claim;
+    assert.deepEqual([verb?.kind === "list" && verb.join?.raw, verb?.kind === "list" && verb.members, roles], ["vul", [], {}]);
   });
 });

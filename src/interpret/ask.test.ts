@@ -65,7 +65,7 @@ describe("ask: who paid Ana?", () => {
       ],
     );
     const reported = matches[1]!.path.readings[0]!.order.map((o) => `${o.over.family}>${o.under.family}`);
-    assert.ok(reported.includes("holder>occasion"), reported.join(" "));
+    assert.deepEqual(reported, ["holder>occasion", "stance>occasion", "holder>stance"]);
     assert.equal(matches[2]!.path.readings.length, 2);
     assert.equal(matches[2]!.path.via[0]!.frame?.family, "hinge");
   });
@@ -79,8 +79,10 @@ describe("ask: who paid Ana?", () => {
 
   it("a frame on the question filters: only what was heard by REPORTED with no holder", () => {
     const heard = ask(question("y-question | z-wh | b-Azozon | v-pay | th-REPORTED"), log);
-    assert.ok(heard.some((m) => m.entry?.at === 3));
-    assert.ok(!heard.some((m) => m.entry?.at === 0));
+    assert.deepEqual(
+      heard.map((m) => m.entry?.at),
+      [3],
+    );
   });
 
   it("a holder seam's channel filters: CLUES and REPORTED each match their own claim, and the holder must match", () => {
@@ -110,7 +112,10 @@ describe("ask: who paid Ana?", () => {
 
   it("the host's referent wins when both sides resolve", () => {
     const sameAll = ask(question("y-question | z-wh | b-Azozon | v-pay"), log, { referent: () => "one" });
-    assert.equal(sameAll.length, 5);
+    assert.deepEqual(
+      sameAll.map((m) => m.entry?.at),
+      [0, 1, 2, 3, 4],
+    );
   });
 
   it("switches are off by default; widening needs the lexicon", () => {
@@ -285,7 +290,7 @@ describe("ask: say words on `v`", () => {
     assert.deepEqual(at("y-question | z-Azozon | v-walk | [h-episode-event-ALLOW-rule | bl-Alazun]"), [1]);
   });
 
-  it("permission-consent.md#say-words: the ending still counts when the say word has a party", () => {
+  it("permission-consent.md#say-words: the ending tells a said permission from a rule", () => {
     const said = buildLog(turns("z-Azozon | v-walk | h-episode-event-ALLOW-said", "z-Azozon | v-walk | h-episode-event-ALLOW-rule"), tables);
     const at = (gloss: string): number[] => ask(question(gloss), said).map((m) => m.entry?.at ?? -1);
     assert.deepEqual(at("y-question | z-Azozon | v-walk | h-episode-event-ALLOW-said"), [0]);
