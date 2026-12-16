@@ -56,7 +56,7 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 <!-- /generated -->
 
 <!-- generated:unassigned-rows comparatives -->
-- **open:** `w#N` needs one name before the fence to rank within. Write a place on a scale with one name before `zol` or `zuol` (`zazozon zol wrodol gelazem.`). Spellings: `zazozon zalazun zol wrodol gelazem.`, `zazozon zalazun zol wrogel gelazem.`, `zol wrodol gelazem.`, `zazozon wrodol gelazem.`, `zazozon zalazun zal wrodol gelazem.`, `zazozon zoel wrodol gelazem.`; parser: `degreePlaceShape`, `tieDegree`. Row `reserved.degreePlaceShape`.
+- **open:** `w#N` needs one name before the fence to rank within. Write a place on a scale with one name before `zol` or `zuol` (`zazozon zol wrodol gelazem.`). Spellings: `zazozon zalazun zol wrodol gelazem.`, `zazozon zalazun zol wrogel gelazem.`, `zol wrodol gelazem.`, `zazozon wrodol gelazem.`, `zazozon w#3 gelazem.`, `zazozon zalazun zol w#3 gelazem.`, `zazozon zalazun zal wrodol gelazem.`, `zazozon zoel wrodol gelazem.`; parser: `degreePlaceShape`, `tieDegree`. Row `reserved.degreePlaceShape`.
 <!-- /generated -->
 
 ### Ordinal `#0e0`
