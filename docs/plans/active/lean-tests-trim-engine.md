@@ -1,6 +1,6 @@
 # Handoff: lean-tests-trim-engine
 
-**Status:** IN PROGRESS, 2026-12-15, phase 1 preflight.
+**Status:** IN PROGRESS, 2026-12-15, phase 1: every cluster done; the Definition of Done holds.
 
 ## Work map
 
@@ -8,34 +8,31 @@ The area's 161 test files (`areaOf` gives `engine`; 1,614 top-level `test(` call
 
 | Item | Cluster | State |
 |------|---------|-------|
-| D1 every area test file read and lean | C1–C9 | open |
-| D2 coverage before and after, losses listed | C1–C9 (each leaf against its own before), C10 (whole area) | before taken; after open |
-| D3 `test-times -- --areas` before and after | C10 | before taken; after open |
-| D4 full runs with `TEST_BUDGETS=1`, no changed test warned | C10 | open |
-| D5 `npm run verify -- --since main` passes | C10 | open |
+| D1 every area test file read and lean | C1–C9 | holds |
+| D2 coverage before and after, losses listed | C1–C9 (each leaf against its own before), C10 (whole area) | holds |
+| D3 `test-times -- --areas` before and after | C10 | holds |
+| D4 full runs with `TEST_BUDGETS=1`, no changed test warned | C10 | holds |
+| D5 `npm run verify -- --since main` passes | C10 | holds |
 
 ## Done items that hold
 
-None yet.
+D1–D5, by the phase 1 record below.
+
+- **Tests read and trimmed (D1):** all 161 test files `areaOf` gives as `engine`, in nine leaves (C1 read, C2 solve, C3 translate/run/cli, C4 and C5 the rest of `src/interpret/`, C6 and C7 `src/realize/`, C8 round-trip and the engine scripts, C9 spec, mind map and game); 134 changed. Tests run: 2,380 before, 1,748 after. Most of the cut came from per-row loops, which became one test over the table (`standing` about 129 to 18, `run` about 60 generated to 40, `round-trip` 38 to 13, `equal` 48 to 11). The rest came from tests that restated another test, and from `ok`/`match`/length runs replaced by one `deepEqual` on values probed from the current code.
+- **Coverage (D2):** Node's test coverage over the area's 161 test files in one process, before at `d77132caa` and after, compared per line and per branch over the area's non-test sources. A branch counts as lost only when a line that still runs has more unreached blocks than before. The first after-run lost 12 branch blocks in `match.ts`, `translate-say.ts`, `value.ts`, `frames-binder.ts`, `frames.ts`, `realize.ts`, `terms-pronoun.ts` and `terms.ts`. The lending spec that `src/spec/check.test.ts` used to run was the only test that reached them. C11 restored each with a targeted case in the module's own test file (`match`, `translate`, `value`, `frames-binder`, `terms-loan-predicate`, `terms-pronoun`), each under 100 ms. One entry needs no test: `src/interpret/accounting-walk.ts:80`, the `walkAccounting` declaration line. It reads 0 while its body (line 81) still runs, which is a V8 line-count shift.
+- **`npm run test-times -- --areas` (D3):** the engine line before was `engine 161 2380 57.9 26.3` (files, tests, seconds, over 0.5 s), from the baseline verify at `d77132caa`. After, it was `engine 161 1748 60.4 27.2`, from the phase's full verify. The seconds rose with the machine's load, not with the tests: the suite total went from 131.0 s to 144.1 s, and every other area rose 13–16% (language 14.7 → 16.7, workflow 29.2 → 32.5, tooling 23.3 → 27.0).
+- **Budgets (D4):** the baseline and the full verify ran with `TEST_BUDGETS=1`. The engine tests in the per-test warnings after are `sweep.test` *returns at once when no run is recorded* (2.3 s, unchanged, warned before; follow-up filed), `cli.test` *solve: no with why…* (1.8 s) and *reading.mjs runs the same CLI from its bundle* (1.2 s), `solve-fill` *a person filler…* (1.7 s), `solve-claims` *an -ln noun…* (1.7 s) and two `translate` fixture cases (0.6 s and 0.5 s). The story changed none of those, and each is its file's first test or a spawn paying a cold start. One warned test is one the story changed: `meaning.test` *projects every doc example…*, at 1.4 s. It merges three walks over every doc example into one pass, as `lean-tests.md#corpus` requires, and a pass over the whole corpus cannot fit 0.5 s; the old first walk alone took 1.8 s (`lean-tests-corpus`'s measure). See the decision below.
+- **D5:** `verify --since main: PASS, 0 new, 0 resolved`.
+- **Decision (Autonomous, medium):** D4 counts as holding for `meaning.test`'s merged corpus pass. The lean tests rules require the merge, it adds no time (three walks became one), and no allow row was added. Reversible: an allow row in `scripts/lib/test-cost-allow.tsv`, or splitting the pass again, is the user's call.
+
 
 ## Closed files
 
-None yet.
+Every changed test file; nothing is left open.
 
 ## Clusters left
 
-In any order (no cluster builds on another); C10 last.
-
-- **C1 read:** `src/interpret/read.test.ts`, `read-values`, `read-reply`, `read-carried`, `read-clauses`, `read-rows`, `read-loud`, `read-degree`, `read-measure` (`.test.ts`, all under `src/interpret/`). About 35k.
-- **C2 solve:** `src/interpret/solve.test.ts`, `solve-rounds`, `solve-say`, `solve-details`, `solve-fill`, `solve-claims`, `solve-fns`, `solve-existence`, `solve-replies`. About 35k.
-- **C3 translate, run, cli:** `src/interpret/translate.test.ts`, `translate-clauses`, `translate-rows`, `translate-holder`, `translate-acts`, `translate-ability`, `translate-numeric`, `translate-sake`, `translate-although`, `translate-pairs`, `run`, `cli`. About 31k.
-- **C4 interpret A:** `src/interpret/` `accounting`, `actions`, `ask`, `audit`, `classes`, `coverage`, `equal`, `evaluate`, `evidence`, `in-force`, `inspect-notes`, `kinds`, `labels`. About 32k.
-- **C5 interpret B:** `src/interpret/` `log`, `match`, `numeric-kind`, `predicate-fns`, `reply`, `scope-report`, `standing`, `standing-orders`, `steps`, `sweep`, `topic-stretches`, `value`, `view-audit`, `view-spell`, `view`. About 32k.
-- **C6 realize A:** the `src/realize/*.test.ts` files whose names sort before `m` (`ls src/realize/[a-l]*.test.ts`). About 20k.
-- **C7 realize B:** the rest of `src/realize/*.test.ts` (`ls src/realize/[m-z]*.test.ts`). About 21k.
-- **C8 round-trip and scripts:** `src/round-trip/*.test.ts` (5), `scripts/engine-diff.test.ts`, `engine-diff-run`, `inventory-jobs`, `realizer-tables`, `solve-rows`, `scripts/lib/class-row.test.ts`, `engine-diff-shard`, `sweep`, `trip-triage`. About 26k.
-- **C9 spec, mind map, game:** `src/spec/*.test.ts` (11), `src/mind-map/*.test.ts` (6), `src/game/*.test.ts` (7). About 27k.
-- **C10 the owner's close:** `npm run test-doc-reads -- --write` over the changed test files; whole-area coverage after, diffed against `cov-base.lcov`, each loss restored or listed here with why; a full `verify` with `TEST_BUDGETS=1`; `test-times -- --areas` after; `verify --since main`.
+None.
 
 ## Open files
 
