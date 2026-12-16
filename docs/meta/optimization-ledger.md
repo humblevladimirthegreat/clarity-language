@@ -154,6 +154,15 @@ Notified is none until the first notice.
 - **Notified:** 2026-12-15, about 55 critical-path minutes
 - **Status:** open
 
+### scoped-verify-before-full-verify
+
+- **Cause:** `conducting.md#quiet-verification` asks for `verify --changed` before each cluster's commit and one full `verify` at the phase's end, so the phase's last cluster is checked twice; the scoped runs also fail first on a stale read-by block that only `page-readers --write` refreshes, so owners run it again after the `--write`
+- **Estimate:** about 6 to 8.5 critical-path minutes per run, 2 retros, about 14.5 critical-path minutes in total
+- **Fix size:** small, `conducting.md#quiet-verification` (drop `--changed` for the last cluster when the full `verify` comes next, and run every `--write` the change touches before `verify --changed`); it removes a check run, so the first sketch is the user's
+- **Source:** `tips-from_rulings-comparatives-relations.md`, `tips-from_rulings-stand-ins.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
@@ -490,6 +499,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, no Bash call ran to a timeout and no phase owner left a background task running; the probe matched only `$var` uses in commands that finished
   - rulings-numbers 2026-12-16: not exercised, no Bash call ran to its timeout and no owner was left waiting at exit; the probe matched `$` in heredoc edit scripts
   - rulings-comparatives-relations 2026-12-16: not exercised, the probe matched only `f=` path variables in heredoc edit scripts; no Bash call ran to its timeout, and the phase owners are driver subagents with no process of their own to exit
+  - rulings-stand-ins 2026-12-16: not exercised, no phase owner's Bash call ran to its timeout and each owner ended at its handback; the probe matched only commands holding a `$var`
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -911,6 +921,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -988,6 +999,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1068,6 +1080,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1143,6 +1156,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1469,6 +1483,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1527,6 +1542,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1584,6 +1600,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -1666,7 +1683,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** workers that run `lint:cheat-sheet-print` with `--json`: whether they save it to a file with `-s` and query it, or pipe it through `tail`, and whether they rerun the lint with no edit between
 - **Harm:** a worker that reads a stale saved report after an edit instead of running the lint again, and so misjudges a split
 - **Probe:** `bash /lint:cheat-sheet-print.*--json/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, probe matched nothing
   - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
@@ -1709,6 +1726,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -1762,6 +1780,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -1879,6 +1898,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: helped, 6 `diagnose-background` fires (P1 1, P2 2, P3 3) on a baseline, `engine-diff --diff` and `verify`; each owner kept working, then waited with `engine-diff --wait`, `verify --wait` or `tail --pid` (P2 calls 63-70, P3 calls 47-55); no heredoc ran to its timeout, no `deny-stdin-read` fire
   - rulings-numbers 2026-12-16: helped, 4 `diagnose-background` fires (one per owner, on the start baseline moved to the background) each reported the verify still running, and each owner went on mapping with no rerun or kill; 0 `deny-stdin-read` fires
   - rulings-comparatives-relations 2026-12-16: helped, 5 `diagnose-background` fires and 0 `deny-stdin-read`. P2, P3 and P4 each read the baseline's saved output once after their fire, with no poll or rerun. P1 (2 fires) kept `engine-diff` in the background at call 59 against the advice, but polled nothing. No heredoc call timed out.
+  - rulings-stand-ins 2026-12-16: helped, 4 `diagnose-background` fires, one per owner, each on the baseline `verify --baseline --reuse --snapshot --harness` moved to the background; each owner was told it was still running and went on working with no poll or rerun; no `deny-stdin-read` fire
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -1973,6 +1993,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-056 The planner gathers its own reads into one call
 
@@ -2069,6 +2090,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-060 follow-ups-prune --stale lists deleted-path and repeated items
 
@@ -2117,6 +2139,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -2195,6 +2218,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -2259,6 +2283,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: no effect, mean ratio 3.30 over 3 spans in 3 phases (C1a 0.9, C1 4.3, C2 4.7) against `CLUSTER_FACTOR` 2.5; C1a falls under half the mean
   - rulings-numbers 2026-12-16: no effect, mean ratio 3.34 over 4 spans in 3 phases (P1 C1 2.0, P2 C2 4.1, P3 C3 3.2, C4 4.0) against `CLUSTER_FACTOR` 2.5; P1's context passed the threshold during C1 (fires from 16:13), and it handed off with C2 untouched
   - rulings-comparatives-relations 2026-12-16: no effect, mean ratio 3.09 over 4 spans in 3 phases (P1 C1 3.3, P2 C2 5.0, P2 C3 1.5, P3 C4 2.5) against `CLUSTER_FACTOR` 2.5. C3 is under half the mean, and every phase owner passed the context threshold near its end (10 `context-threshold` fires).
+  - rulings-stand-ins 2026-12-16: no effect, mean ratio 3.84 over 3 spans in 3 phases (P1 C1+C2 4.1, P2 C3 1.3, P3 C3b 6.1; C4 read 0k, no ratio) against `CLUSTER_FACTOR` 2.5; C3 is under half the mean
 
 ### OPT-065 Nudge a phase owner's lookup chains into one turn
 
@@ -2304,6 +2329,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: helped, 3 `lookup-chain` fires (one per owner, early); afterward each owner's lookups came 3-6 commands to a turn (P2 calls 20-35, P3 calls 29-35); P3's two flagged chains (79k, 43k) were batched, dependent turns, not one-lookup turns
   - rulings-numbers 2026-12-16: no effect, one fire per owner (P1 call 19, P2 about call 33, P3 call 19, the preflight near its end); P1 batched its next reads (calls 20 to 23, 28 to 31) but chained again at 40 to 43 (121k), and P2 went on one per turn at 33 to 36 (105k)
   - rulings-comparatives-relations 2026-12-16: no effect, 4 `lookup-chain` fires, one per owner. After its fire, P2 still ran a one-lookup chain at calls 58 to 60 (46k), and P3 ran two, at calls 39 to 41 and 52 to 54 (93k). P1 and P4 had no chain after theirs.
+  - rulings-stand-ins 2026-12-16: no effect, `lookup-chain` fired in every owner within about 1.5 to 3 minutes of its start; later one-lookup chains still cost the P1 preflight 141k (calls 31 to 34, 79k; 45 to 48, 62k) and P2 87k (calls 44 to 48); the resumed P1 and P3 made no flagged chain
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -2347,6 +2373,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -2411,6 +2438,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-069 move-heading lists the steps to retire an emptied page
 
@@ -2452,6 +2480,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -2516,6 +2545,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: no effect, trigger not met: after the fire, no phase owner had a chain of one-lookup turns; P3's flagged chains (calls 32-35, 40-42; 122k) held 3-4 lookups a turn
   - rulings-numbers 2026-12-16: promote, one-lookup chains after the fire of 121k (P1 calls 40 to 43) and 105k (P2 calls 33 to 36), over the 50k trigger; not applied: a second fire per agent is outside the *Unattended* envelope (*at most once per agent*), so it stays deferred for the user
   - rulings-comparatives-relations 2026-12-16: promote, one-lookup chains after the fire cost 46k in P2 (calls 58 to 60) and 93k in P3 (calls 39 to 41, 52 to 54), 139k against the 50k trigger. Not applied: a second fire per agent is outside the *Unattended* envelope (*at most once per agent*), so it stays deferred for the user.
+  - rulings-stand-ins 2026-12-16: promote, trigger met: after their `lookup-chain` fires, the P1 preflight owner's one-lookup chains cost 141k (calls 31 to 34 and 45 to 48) and P2's 87k (calls 44 to 48), each over 50k; not applied: a second fire per session is outside the *Unattended* envelope (a nudge fires at most once per agent), so it stays deferred for the user
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -2555,6 +2585,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -2594,6 +2625,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -2632,6 +2664,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -2670,6 +2703,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -2803,6 +2837,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -2838,6 +2873,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -2873,6 +2909,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -2908,6 +2945,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -2941,6 +2979,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -2974,6 +3013,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -3007,6 +3047,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -3039,6 +3080,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -3071,6 +3113,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -3103,6 +3146,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -3134,6 +3178,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -3181,6 +3226,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: helped, P1 call 57 ran `verify --changed` after committing and got the clean-tree FAIL; the owner did not rerun it or read it as a broken change, and went on to `engine-diff` and the full verify (calls 58-59)
   - rulings-numbers 2026-12-16: not exercised, each `verify --changed` ran on a dirty tree (P1 call 65, P2 call 49, P3 call 28)
   - rulings-comparatives-relations 2026-12-16: not exercised, each `verify --changed` ran on a dirty tree before its cluster's commit (P1 calls 60 and 62, P2 calls 27 and 76, P3 call 66)
+  - rulings-stand-ins 2026-12-16: not exercised, every `verify --changed` (P1 calls 61 and 62, P2 two runs, P3 call 57) ran on uncommitted edits, so none hit the clean-tree FAIL
 
 ### OPT-093 Main's full-runs line wins over a worktree's stale copy
 
@@ -3211,6 +3257,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -3234,6 +3281,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, the 2 `guard-long-read` fires were the phase-owner page nudge of OPT-100 on ranged reads, not a refused saved tool output
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -3245,7 +3293,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** session builds past 150k context: whether their lookups come in parallel calls or chained commands, and whether multi-step code questions go to an `Explore` subagent
 - **Harm:** a session build starts `Explore` subagents for questions one or two lookups would answer, or their answers miss what it needed and it looks again by hand
 - **Probe:** `bash /procedure -- session-builds/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
@@ -3256,6 +3304,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -3278,6 +3327,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -3296,6 +3346,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -3313,6 +3364,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -3330,6 +3382,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-speech-dependents 2026-12-16: not exercised, probe matched nothing
   - rulings-numbers 2026-12-16: not exercised, probe matched nothing
   - rulings-comparatives-relations 2026-12-16: not exercised, probe matched nothing
+  - rulings-stand-ins 2026-12-16: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -3341,5 +3394,19 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners the `guard-long-read` nudge fired for: whether their later reads of long pages under `docs/` take the outline and a ranged section, and the carry of their long reads before and after the fire
 - **Harm:** an owner that splits a page it does need whole into many small reads, costing more turns than the whole read
 - **Probe:** `phase-owner: hook guard-long-read`
+- **Status:** trial
+- **Runs:**
+  - rulings-stand-ins 2026-12-16: helped, it fired twice, both on ranged reads of `stand-in-vowels.md` (preflight call 26, lines 23 to 262, 24k carry; resumed P1 call 28, lines 104 to 263, 19k, beside call 29 in the same turn); after each fire the owner read pages by grep or in ranges of 72 lines or fewer, and read no long page whole
+
+### OPT-101 Say what a parked handoff holds and that ids are named one by one
+
+- **Tier:** unattended
+- **Applied:** 2026-12-16, `3ed8e1b23`, `tips-from_rulings-stand-ins.md` #1
+- **Cause:** in `rulings-stand-ins` the P1 preflight owner, parking, searched `git log` for an earlier handoff to copy and grepped `handoff-check`'s source for its sections, then failed the check on a `D10 to D16` range, about 100k weighted where about 20k was needed (medium confidence)
+- **Change:** `docs/meta/procedures/conducting.md` (`#consolidate`: the `Work map` row asks for each id by name, and a sentence says a parking preflight writes the same handoff with `Decisions for the user`, from the table, checked as a draft)
+- **Expected:** about 80k weighted tokens per run whose preflight parks
+- **Watch:** phase owners that write a parked preflight handoff: whether they search `git log` or `docs/plans/active/` for an earlier handoff, or grep `handoff-check`'s source, and whether `handoff-check` fails on an id range
+- **Harm:** an owner that writes the parked handoff without running `handoff-check` on its draft, so the runner's check fails it later
+- **Probe:** `phase-owner: bash /git (?:log|show)\b[^;&|]*docs\/plans\/active/` or `phase-owner: bash /grep[^;&|]*handoff-check[^;&|]*scripts/`
 - **Status:** trial
 - **Runs:**

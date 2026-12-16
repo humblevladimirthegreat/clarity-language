@@ -107,7 +107,8 @@ export const grammar = {
     },
     // A short reply with no sentence before it (`enforceVerbless` after `verblessKind` and `sentenceBeforeReply`): no
     // position names the sentence before (run-state R4, Fields). Two rows on the one rejection: this and the lone `/b/`
-    // noun below.
+    // noun below. A stand-in before the verb ends its sentence there (dependents.md#dependent-clauses), so the words
+    // before it are a body with no verb, which fails here (`zazozon balazun darl vezuyol …`).
     {
       id: "shortReplyNoSentence",
       shape: "predicate",
@@ -128,9 +129,13 @@ export const grammar = {
           anchor: "word-reach.md#past-the-period",
           quote: "The sentence before has no fallback either: with none there, a linker or a polar word has nothing to read, and a short reply is not a sentence.",
         },
+        {
+          anchor: "dependents.md#dependent-clauses",
+          quote: "A stand-in ends its sentence because the sentence it stands for comes right after it: the main sentence stops after `darl`, and the next full sentence is the content that `darl` stands for.",
+        },
       ],
       accept: ["yel zahelan vowurol. har.", "zodozel gelazem.", "zazozon vowurol. azozon. hanurul."],
-      reject: ["hanurul.", "zevelal thohem blerulal.", "wal guzemel.", "zazozon vowurol. azozon. azozon. hanurul."],
+      reject: ["hanurul.", "zevelal thohem blerulal.", "wal guzemel.", "zazozon vowurol. azozon. azozon. hanurul.", "zazozon balazun darl vezuyol zagayul veruvol."],
     },
     {
       id: "reserved.loneBNoun",

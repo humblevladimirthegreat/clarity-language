@@ -143,7 +143,7 @@ export function enforceHostedStandIn(units: Unit[], index: number, unit: HUnit, 
   if (hosted.grounds || !isHinge(host)) throw new ConstructionError("standInHost", `${host.raw} ${bound.raw}`);
   // A `u` stand-in only on `/b/`, after the so-that or the if hinge (row `standInHostUndo`); any other is `blarl`.
   enforceAfterRow("standInHostUndo", { word: host, after: bound }, tables);
-  if (s !== "u" && (bound.pos !== "b" || s !== "a")) throw new ConstructionError("standInHost", `${host.raw} ${bound.raw}`);
+  if (!bound.bl || (s !== "u" && s !== "a")) throw new ConstructionError("standInHost", `${host.raw} ${bound.raw}`);
   const prev = units[index - 1];
   if (prev?.kind === "h" && !prev.unit.hosted && isHinge(prev.unit.word)) {
     const stack = `${prev.unit.word.overlay!.gloss} ${host.overlay!.gloss.replace(/^because\..*/, "because")}`;

@@ -413,9 +413,31 @@ function genitiveOnZ(claim: Claim): Claim {
   return { ...claim, roles: { ...claim.roles, z: { ...z, details: [...z.details, ...genitives] } }, details: claim.details.filter((d) => !genitives.includes(d)) };
 }
 
+/**
+ * The sentence after a speech-act verb (`varn`, `vaorn`; stand-in-roles.md#speech-act-verbs), which the reader nests
+ * on the verb's term under the verb's own word (read.ts `readClause`). Undefined when the clause names a `/d/` of its
+ * own.
+ */
+export function verbContent(claim: Claim): Detail | undefined {
+  const verb = claim.verb;
+  if (verb?.kind !== "thing" || claim.roles.d) return undefined;
+  return verb.details.find((d) => d.key === "slot:dependent" && d.words[0] === verb.head && d.content?.length === 1);
+}
+
+/**
+ * A speech-act verb's content as the claim's `/d/`, a content clause: the verb with its sentence then fits the verb
+ * with `darth` (stand-in-roles.md#speech-act-verbs), and two contents are compared as two sentences after `darl` are.
+ */
+function contentOnD(claim: Claim): Claim {
+  const content = verbContent(claim);
+  const verb = claim.verb;
+  if (!content || verb?.kind !== "thing") return claim;
+  return { ...claim, verb: { ...verb, details: verb.details.filter((d) => d !== content) }, roles: { ...claim.roles, d: { kind: "clause", reading: content.content![0]! } } };
+}
+
 function claimMatch(queryClaim: Claim, targetClaim: Claim, state: State, at: string, targetReading?: Reading): boolean {
-  const query = genitiveOnZ(queryClaim);
-  const target = genitiveOnZ(targetClaim);
+  const query = contentOnD(genitiveOnZ(queryClaim));
+  const target = contentOnD(genitiveOnZ(targetClaim));
   const prefix = at ? `${at}/` : "";
   if (switchOn(state, "infer")) {
     for (const [list, group] of claimMemberLists(target, targetReading)) state.memberLists.set(list, group);

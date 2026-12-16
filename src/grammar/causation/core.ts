@@ -30,8 +30,8 @@ export const grammar = {
             row: 5,
             title: "If: the outcome holds whenever the condition does; the condition is not claimed. The conditional is a claim term (R4e-1)",
             keys: "`overlay:clause_hinge:th`, `overlay:clause_hinge:g` (frame:hinge)",
-            anchors: "`causation.md#if`",
-            program: "`holds(if(c(Id), o(Id))) :- on(Id).` (`neg(o(Id))` for a denied outcome), then `holds(Out) :- holds(if(c(Id), o(Id))), fits(c(Id), P), holds(P), on(Id).` and back, `holds(neg(Cond)) :- holds(if(c(Id), o(Id))), fits(P, o(Id)), holds(neg(P)), on(Id).` Each rule's twins add `used(Id, Out, if(c(Id), o(Id)))`, so *why* walks through the conditional",
+            anchors: "`causation.md#if`, `stand-in-vowels.md#stand-in`",
+            program: "`holds(if(c(Id), o(Id))) :- on(Id).` (`neg(o(Id))` for a denied outcome), then `holds(Out) :- holds(if(c(Id), o(Id))), fits(c(Id), P), holds(P), on(Id).` and back, `holds(neg(Cond)) :- holds(if(c(Id), o(Id))), fits(P, o(Id)), holds(neg(P)), on(Id).` Each rule's twins add `used(Id, Out, if(c(Id), o(Id)))`, so *why* walks through the conditional. *Unless* (`thohem blurl`, the hinge's stand-in on `u`): the sentence after `blurl` is the condition that must not hold, so the term is `if(neg(c(Id)), o(Id))`, the outcome's rule takes the condition's pair swapped, `holds(Out) :- holds(if(neg(c(Id)), o(Id))), fits(P, c(Id)), holds(neg(P)), on(Id).`, and the back rule gives the condition, `holds(Cond) :- …, fits(P, o(Id)), holds(neg(P)), on(Id).` An *unless* meets only another *unless* (R4e-2), and MAY inside its condition has no row",
           },
         },
         {

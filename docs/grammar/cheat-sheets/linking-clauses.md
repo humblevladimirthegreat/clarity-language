@@ -17,7 +17,7 @@ This sheet summarizes [dependents](/dependents) and [relations](/relations). Not
 
 ## A sentence that fills a role {#dependents}
 
-Ageben has no *who / that / which*. For a noun, write [two sentences](/pronouns#resume-r). For a whole clause in a role, end the main sentence on a **stand-in** and write the clause right after it. Don't open that clause with `/y/`; it names its own `/z/`.
+Ageben has no *who / that / which*. For a noun, write [two sentences](/pronouns#resume-r). For a whole clause in a role, end the main sentence on a **stand-in** and write the clause right after it. Don't open that clause with `/y/`. With no `/z/` word, it [says nothing about who does it](/no-subject#no-subject).
 
 ### Stand-ins {#stand-ins}
 
@@ -42,7 +42,7 @@ The vowel is the kind of content, the same four vowels as the act words. `-rl` i
 
 The vowels match the act words: `yal` statement, `yol` command, `yel` question, `yul` avoid.
 
-Drop the inner `/z/` only after `dorl` / `dorm` or `durl` / `durm` filling `/d/`, when the outer sentence has one plain `/b/` (the person told). Everywhere else, write it. The clause runs to the end of the written sentence.
+After `dorl` / `dorm` or `durl` / `durm` filling `/d/`, when the outer sentence has one plain `/b/` (the person told), the one told is the doer of a clause with no `/z/`. Everywhere else, a clause with no `/z/` says nothing about who does it, so write the `/z/` to say who. The clause runs to the end of the written sentence.
 
 ### Pointing back {#back}
 

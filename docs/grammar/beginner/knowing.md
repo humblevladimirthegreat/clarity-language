@@ -183,7 +183,7 @@ With MAY, it asks whether it could be so. With `thomal`, it also says you're ask
 ### When you're not sure {#when-unsure}
 <!-- Agent summary: what to say when unsure. (1) An optional word (such as degree `welazem` *very*): leave it out, and its point stays unstated: `zalazun gonumul.` claims the anger, how strong unstated. (2) An ending chosen from the `-l` / `-m` / `-r` set: use `-m`. On a scale such as settled-to-passing, `-m` is the middle and the likeliest value, so it's the best guess: `zazozon thomam vudurul.` (may be leaving, we'll see). On a set with no middle, `-m` is the member that set's page names as the everyday one. Pages that own an ending set state this for their set and link here. (3) Not claiming even the `-m` reading: put the unpicked marker `wohevem` (`w` + joker root `oheve` + `-m`, abstract *wildcard*; gloss UNPICKED; cue: a joker stands in for any card) right before a `/th/`, `/h/`, `/ɡ/` or `/w/` word on `-m` whose ending picks from a set: `zahelan wohevem thomam vagamul.` = Ahelan may be crying, follow-up not said. Never before a `/y/` act word (how firmly you hold your act is yours to set), an ordinary noun or adjective such as `welazem` (`unpickedContent`: the ending picks a sense), or a word not on `-m` (`unpickedEnding`: the marker sits on the placeholder member). Plain `-m` stays the form when simply unsure. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #when-unsure | rows 9e1d0269271f | prose bff93d8eb7e6 | first stamp by agent 2026-12-12
+stamp: #when-unsure | rows 045518b4e21c | prose bff93d8eb7e6 | confirmed by agent 2026-12-16, prose unchanged
 rows: 3 (src/grammar/knowing/core.ts)
 form wohevem = UNPICKED | set overlay.unpicked
 row overlay.ohevem.w | word | allowed
@@ -195,6 +195,7 @@ row unpickedEnding | partner | closed | rejects unpickedEnding
   slot: w {overlay.unpicked}
   partner: after th|h|g|w !-m [forbidden, adjacent]
   decision: D-87
+  also cites: stand-in-vowels.md#stand-in
   accept: zahelan wohevem thomam vagamul.
   reject: zahelan wohevem thomal vagamul.
 row unpickedContent | partner | closed | rejects unpickedContent

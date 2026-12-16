@@ -18,10 +18,18 @@ export const grammar = {
       cite: [
         { anchor: "dependents.md#dependent-clauses", quote: "In the main sentence, a **stand-in** holds its place: here **`darl`**, the direct-object letter `d`, then `a`, then `-rl`." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in's vowel says which of these kinds the next sentence is, with the same four vowels as the [act words](/speech-moves#speech-act-beginner) `yal`, `yol`, `yel` and `yul`: `a` a statement, `o` an instruction, `e` a question, `u` something to avoid." },
+        {
+          anchor: "stand-in-vowels.md#stand-in",
+          quote: "In every other case, an inner sentence with no `/z/` word [says nothing about who does it](/no-subject#no-subject), like any sentence: after `darl` / `derl`, after any hinge (`blarl` / `blurl`), and when the outer sentence has no plain `/b/`.",
+        },
       ],
-      accept: ["zazozon vezuyol balazun dorl vehohel.", "zazozon vezuyol balazun dorm vehohel.", "zazozon valom dorl zazozon vehohel."],
+      // With no `/z/` the dependent says nothing about who does it, in the told-to shape or out of it (no-subject.md).
+      accept: ["zazozon vezuyol balazun dorl vehohel.", "zazozon vezuyol balazun dorm vehohel.", "zazozon valom dorl zazozon vehohel.", "zazozon valom dorl vehohel."],
       reject: [],
-      differ: [["zazozon vezuyol balazun dorl vehohel.", "zazozon vezuyol balazun durl vehohel."]],
+      differ: [
+        ["zazozon vezuyol balazun dorl vehohel.", "zazozon vezuyol balazun durl vehohel."],
+        ["zazozon valom dorl vehohel.", "zazozon valom dorl zazozon vehohel."],
+      ],
     },
     {
       id: "standIn.u",
@@ -54,9 +62,11 @@ export const grammar = {
       reject: [],
       differ: [["zazozon vezuyol balazun dorl vehohel.", "zazozon vezuyol balazun dorm vehohel."]],
     },
-    // A stand-in on `/ɡ/` `/h/` `/w/` `/th/` (`enforceStandInRole`, src/parse/enforce-word.ts): split by status, `/ɡ/`
-    // closed (D-32), `/h/` `/w/` `/th/` open. The hand entry's `/y/` and `/x/` spellings are accepted by the parser
-    // (run-state R8, Differences) and stay a hand entry.
+    // ---- stand-in-vowels.md#stand-in-back: the letters a stand-in takes ----
+    // A stand-in on `/ɡ/` `/h/` `/w/` `/th/`, or a forward or back one on `/v/` (`enforceStandIn`,
+    // src/parse/enforce-word.ts): split by status, `/ɡ/` closed (D-32), `/h/` `/w/` `/th/` and `/v/` open. On `/v/`
+    // only the named `-rn` has a reading (`word.ending.rn`). Any stand-in ending on `/y/`, and the back and named ones
+    // on `/x/`, are closed with the forward `/x/` stand-in (D-82, `reserved.standInRole.yx`): neither letter marks a role.
     {
       id: "standInRole",
       shape: "word",
@@ -66,10 +76,10 @@ export const grammar = {
       status: "closed",
       decision: "D-32",
       advice: "For *such*, use whole-stem `-r`; for *like that*, `hewem blarth`.",
-      message: "stand-ins (-rl -rm -rth -rn) fill /z/ /d/ /b/ only; there is no stand-in on /ɡ/ /h/ /w/ /th/ (such is whole-stem -r, like that is `hewem blarth`)",
+      message: "stand-ins (-rl -rm -rth -rn) fill /z/ /d/ /b/ only; there is no stand-in on /ɡ/ /h/ /w/ /th/ /x/ /y/, and none on /v/ but a named -rn verb (such is whole-stem -r, like that is `hewem blarth`)",
       cite: [
-        { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in fills a role in the main sentence, either the subject, the object, or the `bl-` word after a hinge." },
         { anchor: "stand-in-vowels.md#stand-in-back", quote: "A stand-in fills a participant's place, so it takes only the letters that [hold a participant](/pronouns#role-pointers) (`/z/`, `/d/`, `/b/`), for the same reason as a pointer." },
+        { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in fills a role in the main sentence, either the subject, the object, or the `bl-` word after a hinge." },
       ],
       accept: ["zazozon vowurol. zalazun vowurol hewem blarth."],
       reject: ["garl", "garth", "garm", "garn"],
@@ -84,11 +94,42 @@ export const grammar = {
       note: "Not guessable: a sentence filling an adverb slot could be its manner, its time, or its condition.",
       advice: "For *such*, use whole-stem `-r`; for *like that*, `hewem blarth`.",
       cite: [
-        { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in fills a role in the main sentence, either the subject, the object, or the `bl-` word after a hinge." },
         { anchor: "stand-in-vowels.md#stand-in-back", quote: "A stand-in fills a participant's place, so it takes only the letters that [hold a participant](/pronouns#role-pointers) (`/z/`, `/d/`, `/b/`), for the same reason as a pointer." },
+        { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in fills a role in the main sentence, either the subject, the object, or the `bl-` word after a hinge." },
       ],
       accept: [],
       reject: ["harth", "tharn", "warl", "harl", "thorm", "hurm", "worth", "thern"],
+    },
+    {
+      id: "reserved.standInRole.v",
+      shape: "word",
+      rejection: "standInRole",
+      slots: [{ letters: ["v"], set: "parser.JOIN_SERIES", endings: ["rl", "rm", "rth"] }],
+      slotsList: "rejected",
+      status: "open",
+      note: "Not guessable: a verb standing for a sentence could be *does so*, *says so* or *is so*.",
+      advice: "For *does so*, say the verb again; for *says so*, a say verb with `darth` (`zazozon vezuyol darth.`).",
+      cite: { anchor: "stand-in-vowels.md#stand-in-back", quote: "A verb holds no participant, so `/v/` takes no `-rl`, `-rm` or `-rth`: `varl`, `varm` and `varth` are not words." },
+      accept: ["zazozon vezuyol darth."],
+      reject: ["varl", "varm", "varth", "vorl", "verth", "vaorl", "zalazun vehohel. zazozon varth."],
+    },
+    // Before this row the parser read each spelling with its ending dropped, as the act word (`yarl` as `yal`) or the
+    // clause join (`xarth` as `xal`). A hooked `/x/` join never reaches it (`enforceStandIn`).
+    {
+      id: "reserved.standInRole.yx",
+      shape: "word",
+      rejection: "standInRole",
+      slots: [
+        { letters: ["y"], set: "parser.JOIN_SERIES", endings: ["rl", "rm", "rth", "rn"] },
+        { letters: ["x"], set: "parser.JOIN_SERIES", endings: ["rth", "rn"] },
+      ],
+      slotsList: "rejected",
+      status: "closed",
+      decision: "D-82",
+      advice: "To open a sentence, use the act word (`yal`) or the clause join (`xal`); to point back at what was said, a stand-in on `/z/` `/d/` `/b/` (`zazozon vezuyol darth.`).",
+      cite: { anchor: "stand-in-vowels.md#stand-in-back", quote: "`/y/` and `/x/` words fill no role in a sentence, so they take no stand-in ending either: `yarl`, `yarth` and `xarth` are not words." },
+      accept: ["yal zazozon vowurol.", "zazozon vowurol xal zalazun vehohel.", "zazozon vezuyol darth."],
+      reject: ["yarl", "yarth", "yarn", "xarth", "xarn", "xurth", "yarm", "yorl", "xaorn", "yarl zazozon vowurol.", "zazozon vowurol. xarth zalazun vehohel."],
     },
     // A forward stand-in on `/x/` (`enforceClauseStandIn`, src/parse/enforce-word.ts).
     {
@@ -130,7 +171,10 @@ export const grammar = {
       cite: [
         { anchor: "stand-in-vowels.md#stand-in", quote: "There are two exceptions, both with **`blurl`**: `thovam blurl` (*so that … not*) and `thohem blurl` (*unless*)." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "English *unless* is *if … not*: keep the *if* hinge `thohem` and use `blurl` after it in the same way." },
+        { anchor: "stand-in-vowels.md#stand-in", quote: "The sentence after `blurl` is the condition that must not hold:" },
       ],
+      // After the if hinge the solver writes the condition negated, `if(neg(c(Id)), o(Id))` (translation row 5, `hinge`).
+      differ: [["zazozon vowurol thohem blurl zalazun vezuvel.", "zazozon vowurol thohem blarl zalazun vezuvel."]],
       accept: [
         "zazozon vowurol thovam blurl zalazun vezuvel.",
         "zazozon vowurol thohem blurl zalazun vezuvel.",
@@ -185,7 +229,6 @@ export const grammar = {
       reject: [
         "zazozon vezuyol wohevem darm zalazun vehohel.",
         "zodozel gohevem veruvol.",
-        { text: "zazozon vezuyol darl gohevem zalazun vehohel.", rejection: "unpickedEnding" },
       ],
     },
 
@@ -280,6 +323,16 @@ export const grammar = {
       summary: "-rn named stand-in",
       slots: [{ letters: ["z", "d", "b", "v"], set: "parser.JOIN_SERIES", endings: ["rn"] }],
       reads: { class: "link", classKey: "ending:rn" },
+      solve: {
+        fn: "Translator.claim",
+        table: {
+          row: 64,
+          title: "A speech-act verb holds the sentence after it",
+          keys: "`slot:dependent` (structure) on a `/v/` word in `-rn` (`varn`, `vorn`, `vaorn`)",
+          anchors: "`stand-in-roles.md#speech-act-verbs`",
+          program: "The reader nests the sentence after the verb on the verb's term. The translator writes it as the claim's `/d/`, a nested clause `cl(T)` that is not asserted, as a stand-in's dependent and the verb with `darth` are written, and the verb's atom is its spelling (`zazozon varn zalazun vehohel.`: `varn(z(azozo), d(cl(ehohe(z(alazu)))))`). `match()` fits the content as it fits the sentence after `darl`, so the verb with another sentence does not fit. A clause that also names a `/d/` of its own has no row",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "stand-in-roles.md#speech-act-verbs", quote: "On `/v/`, that ending makes a verb that takes the following sentence as its content, so you can make that speech act or report it." },
@@ -304,9 +357,8 @@ export const grammar = {
       { anchor: "stand-in-roles.md#advanced-pick-one", quote: "**`vorn`** takes the next sentence as an instruction; **`varn`** only states that Alazun sits.", why: "a practice answer on the meaning of `vorn` and `varn`; no form is ruled out" },
     ],
     pending: [
-      { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in gives the person told an instruction only when all three of these hold:", why: "the parser accepts a dependent with no `/z/` after any stand-in (`zazozon vezuyol balazun darl vehohel.`), and no field states when a dependent may lack its `/z/` (run-state R8, Differences 1)" },
+      { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in gives the person told an instruction only when all three of these hold:", why: "the reading leaves the dependent's subject empty whether or not the three hold (`d(cl(ehohe))`), so no row states when the one told fills it (run-state R8, Differences 1)" },
       { anchor: "stand-in-vowels.md#stand-in", quote: "When a stand-in gives the person told an instruction, you may leave out the inner `/z/`, and the one who is to do it is then the one told, never the listener and never the outer `/z/`.", why: "the reading leaves the dependent's subject empty (`d(cl(ehohe))`), and no field states which role fills it (run-state R8, Differences 1)" },
-      { anchor: "stand-in-vowels.md#stand-in", quote: "In every other case, write the inner `/z/`: after `darl` / `derl`, after any hinge (`blarl` / `blurl`), and when the outer sentence has no plain `/b/` (*wishes to sit*).", why: "the parser accepts a dropped `/z/` in each of these cases (`zazozon valom dorl vehohel.`, `zazozon vowurol thahum blarl vehohel.`; run-state R8, Differences 1)" },
       { anchor: "stand-in-vowels.md#stand-in-back", quote: "Inside a [quote](/spans#writing), the content has to be within the quoted words: `-rth` there never stands for something said before the quote.", why: "a reader scope rule (`earlierFor`, read.ts) that no row field states (run-state R8, Fields)" },
       { anchor: "stand-in-vowels.md#stand-in-back", quote: "A [goodbye](/word-endings#greeting) ends the conversation: `-rth` after one never points to the goodbye or to anything said before it.", why: "a reader scope rule (`earlierFor`, read.ts) that no row field states (run-state R8, Fields)" },
     ],

@@ -29,6 +29,15 @@ describe("match", () => {
     assert.equal(match(claim("z-Azozon | v-walk"), claim("z-Azozon | v-pay")), undefined);
   });
 
+  it("stand-in-roles.md#speech-act-verbs: a speech-act verb's sentence is matched as its content, as the sentence after `darl` is", () => {
+    const stated = (text: string): Claim => readText(text, tables).at(-1)!.claim;
+    const query = stated("zazozon varn zalazun vehohel.");
+    assert.ok(match(query, stated("zazozon varn zalazun vehohel.")));
+    assert.equal(match(query, stated("zazozon varn zahelan vehohel.")), undefined);
+    assert.equal(match(query, stated("zazozon vaorn zalazun vehohel.")), undefined);
+    assert.ok(match(stated("zazozon varn darl zalazun vehohel."), query), "the verb with `darl` and its sentence is the same claim");
+  });
+
   it("a role the target lacks is looked for only in its scope islands, never in another detail", () => {
     const [query, target] = ["zazozon dodozel balazun vayebel.", "zazozon dodozel aol blalazun vayebel."].map((text) => readText(text, tables)[0]!.claim);
     assert.equal(match(query!, target!), undefined);

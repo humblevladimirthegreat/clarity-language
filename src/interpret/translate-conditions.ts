@@ -173,7 +173,9 @@ export function because(tr: Translator, reading: Reading, frames: Frames, claim:
  * takes it in its body. R4e-3: a denied conditional (`thohem thul blarl`) claims `neg(T)` and runs no rule. A hinge on
  * a universal keeps its rules with no term. R4e-6: MAY over the hinge makes the term a choice; MAY on the condition or
  * under the hinge wraps that slot of the term in `may(..)`. R4b-1: a `bl-` noun
- * condition reads as its kind.
+ * condition reads as its kind. *Unless* (`thohem blurl`, stand-in-vowels.md#stand-in): the sentence after `blurl` is the
+ * condition that must not hold, so the term is `if(neg(c(Id)), o(Id))`, and each rule takes the condition's truth pair
+ * swapped and its `Cond` head with the other sign, as a denied outcome's are.
  */
 export function hinge(tr: Translator, reading: Reading, frame: Frame, heads: { text: string; claim: Claim; sign: 1 | -1 }[], body: Literal[], ctx: Ctx, mayOver?: MayOver, because = false, zone?: { term: string; first: boolean }): true | Why {
   const bad = { construction: frame.construction, key: frame.key, reason: "noRow" };
@@ -183,6 +185,9 @@ export function hinge(tr: Translator, reading: Reading, frame: Frame, heads: { t
   const condFrames = cond?.frames.filter((f) => f.key !== "slot:newMember") ?? [];
   // R3-5: MAY inside the condition makes the condition a chance (causation.md#if): the hinge rows' `in: "condition"` pairs.
   const mayCond = condFrames.length === 1 && conditionRule(tr.readingFrames(reading), frame, tr.readingFrames(cond!), condFrames[0]!) === "rules";
+  // *Unless*: the hinge's forward stand-in on `u` (`blurl`, `blurm`). MAY inside such a condition has no row.
+  const unless = !!cond && reading.links.some((l) => l.kind === "standIn" && l.to === cond.id && l.values?.["series"] === "u");
+  if (unless && mayCond) return bad;
   if (heads.length !== 1 || (!noun && (!cond || (condFrames.length && !mayCond) || tr.unrowed(cond) || claimTerms(cond.claim).some((t) => termFrames(t).length || isOrList(t))))) return bad;
   if (claimTerms(heads[0]!.claim, false).some(isOrList)) return bad;
   const gloss = frame.values["gloss"] ?? "";
@@ -230,6 +235,8 @@ export function hinge(tr: Translator, reading: Reading, frame: Frame, heads: { t
   const out = w(h.sign < 0 ? `neg(${h.text})` : h.text);
   const notOut = sayOut && h.sign > 0 ? `neg(${w(h.text)})` : w(h.sign < 0 ? h.text : `neg(${h.text})`);
   const outTrue = (n: string): Literal[] => (h.sign < 0 ? falsity(o, n) : truth(o, n));
+  const condTrue = (n: string): Literal[] => (unless ? falsity(c, n) : truth(c, n));
+  const condFalse = (n: string): Literal[] => (unless ? truth(c, n) : falsity(c, n));
   if (!universal) {
     tr.slots.set(o, { reading: reading.id, claim: h.claim });
     pool(tr, reading, h.text, h.claim, 1);
@@ -241,12 +248,13 @@ export function hinge(tr: Translator, reading: Reading, frame: Frame, heads: { t
   const termed = !sayOut;
   const shape = (cs: string, os: string): string => {
     const oSlot = h.sign < 0 ? `neg(${os})` : os;
-    return `${termName}(${mayCond ? `may(${cs})` : cs},${mayOutcome ? `may(${oSlot})` : oSlot})`;
+    const cSlot = unless ? `neg(${cs})` : cs;
+    return `${termName}(${mayCond ? `may(${cSlot})` : cSlot},${mayOutcome ? `may(${oSlot})` : oSlot})`;
   };
   const term = shape(`c(${ctx.id})`, `o(${ctx.id})`);
   const member = shape(c, o);
   const may: Conditional["may"] = mayCond ? "cond" : mayOutcome ? "out" : undefined;
-  const conditional = { reading: reading.id, name: termName, negOut: h.sign < 0, denied, ...(may ? { may } : {}) };
+  const conditional = { reading: reading.id, name: termName, negOut: h.sign < 0, denied, ...(unless ? { negCond: true as const } : {}), ...(may ? { may } : {}) };
   if (termed && !universal) tr.conditionals.set(term, { ...conditional, id: ctx.id });
   if (universal) tr.everyHinges.push({ reading, condSite, ctx, cond: condClaim, bound, out: h.claim, list: every!.list, kind: every!.kind, member, conditional });
   if (denied) {
@@ -291,11 +299,12 @@ export function hinge(tr: Translator, reading: Reading, frame: Frame, heads: { t
     // R3-1 row 6: a hinge over MAY makes the outcome only possible: a choice, and no backward rule. R4b-26 (D5, R4b
     // decision 1): the *only if* half stays plain, without the condition the outcome is not even possible. D19: with
     // the condition held, every hinge over MAY gives the choice on the outcome (MAY gives a choice wherever it is held).
-    tr.rule({ ...ctx, choice: true }, out, [...gate, ...body, ...truth(c, "P")]);
-    if (needs) tr.rule(ctx, notOut, [...gate, ...body, ...falsity(c, "P")]);
+    tr.rule({ ...ctx, choice: true }, out, [...gate, ...body, ...condTrue("P")]);
+    if (needs) tr.rule(ctx, notOut, [...gate, ...body, ...condFalse("P")]);
   } else {
     // The hinge's rules: the row's conditional term is the gate (the member's on a universal, its slots `c(Id, X)`,
-    // `o(Id, X)`), the caller's body after it; a denied outcome swaps the outcome's truth pair and signs `Out`.
+    // `o(Id, X)`), the caller's body after it; a denied outcome swaps the outcome's truth pair and signs `Out`, and
+    // *unless* swaps the condition's and signs `Cond`.
     // Each held term is wrapped by its slot: the outcome's by `w` (under a say word its denial outside the say term),
     // the condition's by `wc`; a head by the slot it names, the claimed outcome by `w`.
     const held = (t: string, slot?: string): string => {
@@ -311,8 +320,8 @@ export function hinge(tr: Translator, reading: Reading, frame: Frame, heads: { t
         units: { [rowConditional(r.body.join(", "))]: member, "c(Id)": c, "o(Id)": o },
         lead: [...gate, ...body],
         leadFor: [`holds(${member})`],
-        ...(outcome ? { sign: h.sign } : {}),
-        ...(h.sign < 0 ? { deny: [o] } : {}),
+        ...(outcome ? { sign: h.sign } : unless ? { sign: -1 } : {}),
+        ...(h.sign < 0 || unless ? { deny: [...(h.sign < 0 ? [o] : []), ...(unless ? [c] : [])] } : {}),
         wrap: (t, slot) => (slot === undefined ? head(t) : held(t, slot)),
       };
       const f = fillRule(r, how);

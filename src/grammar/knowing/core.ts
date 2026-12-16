@@ -57,12 +57,16 @@ export const grammar = {
       status: "closed",
       decision: "D-87",
       message: "the word after the unpicked marker `wohevem` ends in -m, the placeholder, and a stand-in beside `gohevem` / `glohevem` ends in -rm; with another ending you have picked, so drop the marker",
-      cite: {
-        anchor: "knowing.md#when-unsure",
-        quote: "It never goes before a word on another ending, such as `thomal`: if you mean *find out*, say `thomal` and leave the marker off.",
-      },
-      accept: ["zahelan wohevem thomam vagamul."],
-      reject: ["zahelan wohevem thomal vagamul.", "zahelan wohevem thomar vagamul."],
+      cite: [
+        {
+          anchor: "knowing.md#when-unsure",
+          quote: "It never goes before a word on another ending, such as `thomal`: if you mean *find out*, say `thomal` and leave the marker off.",
+        },
+        // The `/ɡ/` marker beside a stand-in not on `-rm` fails here too (`enforceUnpickedStandIn`, src/parse/enforce-word.ts).
+        { anchor: "stand-in-vowels.md#stand-in", quote: "Beside any other word, or beside a stand-in on `-rl`, `gohevem` has no reading." },
+      ],
+      accept: ["zahelan wohevem thomam vagamul.", "zazozon vezuyol darm gohevem zalazun vehohel."],
+      reject: ["zahelan wohevem thomal vagamul.", "zahelan wohevem thomar vagamul.", "zazozon vezuyol darl gohevem zalazun vehohel."],
     },
     {
       // The next word's reading is *ordinary* (a content word, not an overlay or a closed member). Its site,

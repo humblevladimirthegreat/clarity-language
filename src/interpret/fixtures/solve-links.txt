@@ -200,6 +200,18 @@ zazozon zalazun zal vewobol xan ul zalazun vewobol vul.
 zazozon vowurol. xahom al el zalazun vezuvel.
 = Azozon walks. Therefore, additionally, instead, Alazun sleeps.
 
+# A speech-act verb (row 64; stand-in-roles.md#speech-act-verbs): lk50, the sentence after `varn` is the verb's content,
+# held as a stand-in's dependent is and not claimed; lk51, `vuorn` with `darth` holds the statement before it, the
+# same term as `vuorn` with that sentence after it.
+
+@ lk50
+zazozon varn zalazun vehohel.
+= Azozon states that Alazun sits.
+
+@ lk51
+zalazun vehohel. zazozon vuorn darth.
+= Alazun sits. Azozon denies it.
+
 # NOTIONAL (R4d decision O-6, decision 4; notional.md#notional-as-if-framing): lk41, the imagined scene and the bare
 # sentence it carries to are each view(notional(Id), T), Id the stated reading's, never your claim, so *does Azozon sit?*
 # is unknown.

@@ -63,8 +63,11 @@
 % t:24.8 = lk48
 % t:24.9 = lk49
 % t:24.10 = lk49
-% t:24.11 = lk41
-% t:24.12 = lk41
+% t:24.11 = lk50
+% t:24.12 = lk51
+% t:24.13 = lk51
+% t:24.14 = lk41
+% t:24.15 = lk41
 
 % Generic rules (docs/meta/solver.md).
 clash(P) :- holds(P), holds(neg(P)).
@@ -457,12 +460,24 @@ holds(cause(owuro(z(azozo)),ezuve(z(alazu)))) :- on("t:24.10").
 fired("t:24.10",cause(owuro(z(azozo)),ezuve(z(alazu)))) :- on("t:24.10").
 % t:24.11
 on("t:24.11").
-holds(view(notional("t:24.11"),owuro(z(azozo)))) :- on("t:24.11").
-fired("t:24.11",view(notional("t:24.11"),owuro(z(azozo)))) :- on("t:24.11").
+holds(varn(z(azozo),d(cl(ehohe(z(alazu)))))) :- on("t:24.11").
+fired("t:24.11",varn(z(azozo),d(cl(ehohe(z(alazu)))))) :- on("t:24.11").
 % t:24.12
 on("t:24.12").
-holds(view(notional("t:24.11"),ehohe(z(azozo)))) :- on("t:24.12").
-fired("t:24.12",view(notional("t:24.11"),ehohe(z(azozo)))) :- on("t:24.12").
+holds(ehohe(z(alazu))) :- on("t:24.12").
+fired("t:24.12",ehohe(z(alazu))) :- on("t:24.12").
+% t:24.13
+on("t:24.13").
+holds(vuorn(z(azozo),d(cl(ehohe(z(alazu)))))) :- on("t:24.13").
+fired("t:24.13",vuorn(z(azozo),d(cl(ehohe(z(alazu)))))) :- on("t:24.13").
+% t:24.14
+on("t:24.14").
+holds(view(notional("t:24.14"),owuro(z(azozo)))) :- on("t:24.14").
+fired("t:24.14",view(notional("t:24.14"),owuro(z(azozo)))) :- on("t:24.14").
+% t:24.15
+on("t:24.15").
+holds(view(notional("t:24.14"),ehohe(z(azozo)))) :- on("t:24.15").
+fired("t:24.15",view(notional("t:24.14"),ehohe(z(azozo)))) :- on("t:24.15").
 
 % Members, from claimMemberLists().
 member(ls("t:8.0",z),odoze,1).

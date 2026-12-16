@@ -19,7 +19,7 @@
  */
 import type { LexWord } from "../parse/types.js";
 import { turnPersons, youOf, type Log, type LogEntry, type TurnPersons } from "./log.js";
-import { match, type TermSite } from "./match.js";
+import { match, verbContent, type TermSite } from "./match.js";
 import { allReadings } from "./read.js";
 import { thing } from "./read-context.js";
 import { asMember, claimMemberLists, collective, compoundHeads, memberList, throughAntecedent, universalInstance, type ListTerm } from "./steps.js";
@@ -389,7 +389,11 @@ export class Translator {
 
   /** A claim as one term: `isa(Z, K)` for a classification, `<verb root>(z(..), d(..), b(..), g(..), w(..))` otherwise. */
   claim(claim: Claim, ctx: Ctx): string {
-    const roles = (["z", "d", "b"] as const).filter((r) => claim.roles[r]).map((r) => `${r}(${this.term(claim.roles[r]!, r, ctx)})`);
+    // Row 64 (stand-in-roles.md#speech-act-verbs): the sentence after a speech-act verb is its object, written as a
+    // stand-in's dependent is; with a `/d/` of its own the clause has no row (`unrowed`).
+    const content = verbContent(claim);
+    const role = (r: "z" | "d" | "b"): Term | undefined => claim.roles[r] ?? (r === "d" && content ? { kind: "clause", reading: content.content![0]! } : undefined);
+    const roles = (["z", "d", "b"] as const).filter((r) => role(r)).map((r) => `${r}(${this.term(role(r)!, r, ctx)})`);
     const kinds = claim.predicate.map((p, i) => this.kind(p, claim.predicate.length > 1 ? `g${i + 1}` : "g", ctx));
     const all = [...claim.details, ...resumedDetails(this, claim, ctx.reading)];
     const details = all.length ? [`w(${all.map((d) => this.detail(d, ctx)).join(",")})`] : [];
@@ -469,7 +473,7 @@ export class Translator {
       // R4c-3 (D7): `ue` with a verb denies each listed item, as `u` does.
       // Row 61: the ability vowel in the verb, and `oda` on `/w/` before an adjective.
       for (const f of termFrames(t)) if (!(t.kind === "list" && (f.key === "joinSeries:u" || (f.key === "joinSeries:ue" && reading.claim.verb))) && !abilityTermFrame(reading, t, f)) return { construction: f.construction, key: f.key, reason: "noRow" };
-      for (const d of termDetails(t)) if ((d.frames?.length && !detailAbility(d)) || d.content?.length) return { construction: d.construction, key: d.key, reason: "noRow" };
+      for (const d of termDetails(t)) if ((d.frames?.length && !detailAbility(d)) || (d.content?.length && d !== verbContent(reading.claim))) return { construction: d.construction, key: d.key, reason: "noRow" };
     }
     for (const d of reading.claim.details) if (d.frames?.length || d.content?.length) return { construction: d.construction, key: d.key, reason: "noRow" };
     return undefined;
@@ -1348,7 +1352,8 @@ export class Translator {
   /**
    * R4e-2: `fits(B, A)` for each ordered pair of conditionals where A says at least B, matched by their slots, never by
    * their texts: the same name, or A an *iff*; the same outcome sign; *if* needs B's condition to say at least A's and
-   * A's outcome at least B's (reversed for a denied outcome), *only if* the converse, *iff* both.
+   * A's outcome at least B's (reversed for a denied outcome), *only if* the converse, *iff* both. *Unless*
+   * (`if(neg(c(Id)), o(Id))`) pairs only with *unless*, its conditions matched the other way round.
    */
   conditionalPairs(): string[] {
     const out: string[] = [];
@@ -1359,10 +1364,10 @@ export class Translator {
     };
     for (const [tb, b] of this.conditionals) {
       for (const [ta, a] of this.conditionals) {
-        if (tb === ta || !(a.name === b.name || a.name === "iff") || a.negOut !== b.negOut || a.may !== b.may) continue;
+        if (tb === ta || !(a.name === b.name || a.name === "iff") || a.negOut !== b.negOut || a.negCond !== b.negCond || a.may !== b.may) continue;
         const [cA, cB, oA, oB] = [`c(${a.id})`, `c(${b.id})`, `o(${a.id})`, `o(${b.id})`];
-        const enough = (): boolean => m(cA, cB) && (b.negOut ? m(oA, oB) : m(oB, oA));
-        const needs = (): boolean => m(cB, cA) && (b.negOut ? m(oB, oA) : m(oA, oB));
+        const enough = (): boolean => (b.negCond ? m(cB, cA) : m(cA, cB)) && (b.negOut ? m(oA, oB) : m(oB, oA));
+        const needs = (): boolean => (b.negCond ? m(cA, cB) : m(cB, cA)) && (b.negOut ? m(oB, oA) : m(oA, oB));
         if (!(b.name === "if" ? enough() : b.name === "onlyif" ? needs() : enough() && needs())) continue;
         out.push(`fits(${tb},${ta}).`);
         const set = this.conditionalFits.get(tb) ?? new Set<string>();

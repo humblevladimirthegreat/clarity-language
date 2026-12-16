@@ -156,9 +156,12 @@ export const grammar = {
       note: "On an empty set **-x** contradicts the **-l** (*several nobodies*), and on a universal it repeats it; a named package with associates has no job yet.",
       message: "a join takes -x after -r on /z/ /d/ /b/ (`zarx`, some ones), or on /v/ for one shared act (`varx`)",
       site: "joins.md#unspecified-member-r-phrase",
-      cite: [{ anchor: "joins.md#unspecified-member-r-phrase", quote: "On a `/z/`, `/d/` or `/b/` join, `-x` goes after `-r` only." }],
+      cite: [
+        { anchor: "joins.md#unspecified-member-r-phrase", quote: "On a `/z/`, `/d/` or `/b/` join, `-x` goes after `-r` only." },
+        { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in takes no `-x` either: it stands for what a sentence says, which is not a group, so `darlx` is not a word." },
+      ],
       accept: ["zarx vowurol.", "darx vayebel.", "zazozon varx.", "zazozon vezuvel vowurol valx.", "zazozon daledel vanx."],
-      reject: ["zalx vowurol.", "zamx vowurol.", "zanx vowurol."],
+      reject: ["zalx vowurol.", "zamx vowurol.", "zanx vowurol.", "darlx"],
     },
     // Retired (D-69): `-n` on the neutral root, in any slot (enforce-retired.ts, a `word:` test on the root). No slot
     // field names a closed root, so the predicate names the code.
