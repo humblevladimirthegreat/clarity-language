@@ -1,0 +1,37 @@
+{
+  "created": "2026-12-16T20:58:53.242Z",
+  "life": {
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "483b7f3b-ea0a-4266-b184-8a648b357475"
+    ],
+    "status": "running",
+    "takenUp": "2026-12-16T20:58:53.242Z"
+  },
+  "priority": null,
+  "sessionBuild": {
+    "claimed": "2026-12-16T20:58:53.242Z",
+    "forced": {
+      "by": [
+        "rulings-numbers-special-values",
+        "rulings-predication-questions"
+      ],
+      "why": "user asked for a session build; refill is read-only scouting plus new story files"
+    },
+    "reading": {
+      "resets_at": "2026-12-22T03:00:00.000Z",
+      "used": 26
+    },
+    "sessions": [
+      "483b7f3b-ea0a-4266-b184-8a648b357475"
+    ],
+    "worktree": ".claude/worktrees/optimization-refill-2026-12-16"
+  },
+  "skipRetro": false,
+  "staged": {}
+}
