@@ -92,6 +92,10 @@ describe("a page's editor data", () => {
     assert.deepEqual(findReferences(PAGE_TEXT, OTHER, PAGE, "thanks-sorry").map((r) => r.line), [9]);
   });
 
+  it("findPageReferences skips checkpoint notes and a movedFrom route", () => {
+    assert.deepEqual(findPageReferences(PAGE_TEXT, OTHER, PAGE).map((r) => [r.line, r.id]), [[9, "thanks-sorry"]]);
+  });
+
   it("retargetText keeps checkpoint notes and a movedFrom route, and rewrites the body link", () => {
     const { text, edits } = retargetText(PAGE_TEXT, OTHER, PAGE, "thanks-sorry", () => "sorry");
     const lines = text.split("\n");

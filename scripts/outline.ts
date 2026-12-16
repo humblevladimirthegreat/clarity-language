@@ -496,7 +496,7 @@ export function deliverDump(lines: readonly string[], pageCount: number, limit =
 }
 
 /** `--summaries`: the selected Markdown pages in reading order as one dump; code files outlined as without it. */
-function summariesMain(files: readonly string[], opts: Options): void {
+export function summariesMain(files: readonly string[], opts: Options): void {
   let selected: string[] = [];
   try {
     if (opts.through !== undefined) selected.push(...throughPages(opts.through));
@@ -513,7 +513,7 @@ function summariesMain(files: readonly string[], opts: Options): void {
   }
   selected = orderPages(selected);
   if (selected.length > 0) for (const line of deliverDump(summariesDump(selected, opts.depth), selected.length)) console.log(line);
-  for (const file of code) outlineCode(file, readFileSync(file, "utf8"), opts);
+  for (const file of code) for (const line of outlineCode(file, readFileSync(file, "utf8"), opts)) console.log(line);
 }
 
 /** Exit quietly when the reader closes the pipe (`outline … | head`); any other stdout error is rethrown. */

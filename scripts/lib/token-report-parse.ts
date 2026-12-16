@@ -153,7 +153,7 @@ export function lastTimestamp(lines: string[]): string {
 }
 
 /** A subagent's `.meta.json` beside its transcript. */
-type SubagentMeta = { description?: string; agentType?: string; parentAgentId?: string; spawnDepth?: number };
+type SubagentMeta = { description?: string; agentType?: string; parentAgentId?: string; spawnDepth?: number; toolUseId?: string };
 
 /** The meta file of the subagent transcript `file`; null when there is none, as for a transcript older than meta files. */
 function subagentMeta(file: string): SubagentMeta | null {
@@ -194,14 +194,60 @@ export function listTranscripts(dir: string, window: { since: Date | null; until
     out.push({ session, sub: false, lines, start, id: "", desc: "", type: "", parent: null, depth: 0 });
     const subDir = path.join(dir, session, "subagents");
     if (!fs.existsSync(subDir)) continue;
+    const subs: { id: string; meta: SubagentMeta; lines: string[] }[] = [];
     for (const g of fs.readdirSync(subDir)) {
       if (!g.endsWith(".jsonl")) continue;
-      const meta = subagentMeta(path.join(subDir, g)) ?? {};
-      const subLines = readTranscriptLines(path.join(subDir, g));
-      out.push({ session, sub: true, id: g.replace(/^agent-|\.jsonl$/g, ""), lines: subLines, start: firstTimestamp(subLines), desc: meta.description ?? "", type: agentType(meta.agentType ?? ""), parent: meta.parentAgentId ?? null, depth: meta.spawnDepth ?? 1 });
+      subs.push({ id: g.replace(/^agent-|\.jsonl$/g, ""), meta: subagentMeta(path.join(subDir, g)) ?? {}, lines: readTranscriptLines(path.join(subDir, g)) });
+    }
+    const calls = new Map<string, AgentCalls>();
+    const callsOf = (parent: string | undefined): AgentCalls | undefined => {
+      const key = parent ?? "";
+      if (!calls.has(key)) {
+        const parentLines = parent === undefined ? lines : subs.find((s) => s.id === parent)?.lines;
+        if (!parentLines) return undefined;
+        calls.set(key, agentCalls(parentLines));
+      }
+      return calls.get(key);
+    };
+    for (const { id, meta, lines: subLines } of subs) {
+      // A subagent's first lines are its parent's, copied with their times: it starts at its Agent call in the parent.
+      // fallback: optional data, an older transcript or an unread parent has no call naming it: its first timestamp
+      const start = agentCallTime(callsOf(meta.parentAgentId), id, meta.toolUseId) || firstTimestamp(subLines);
+      out.push({ session, sub: true, id, lines: subLines, start, desc: meta.description ?? "", type: agentType(meta.agentType ?? ""), parent: meta.parentAgentId ?? null, depth: meta.spawnDepth ?? 1 });
     }
   }
   return out;
+}
+
+/** The Agent calls of one transcript: each call's time by its tool_use id, and the tool_use id each started agent's result names. */
+type AgentCalls = { useTime: Map<string, string>; useOfAgent: Map<string, string> };
+
+/**
+ * The Agent calls among a transcript's lines: the time of each Agent `tool_use`, and for each `tool_result` that names
+ * an agent (`toolUseResult.agentId` for an async launch, an `agentId: <id>` line in a finished call's text) the call it answers.
+ */
+export function agentCalls(lines: string[]): AgentCalls {
+  const useTime = new Map<string, string>();
+  const useOfAgent = new Map<string, string>();
+  for (const l of lines) {
+    const o = JSON.parse(l);
+    const content = o.message?.content;
+    if (!Array.isArray(content)) continue;
+    for (const b of content) {
+      if (b?.type === "tool_use" && (b.name === "Agent" || b.name === "Task") && o.timestamp) useTime.set(b.id, o.timestamp);
+      if (b?.type !== "tool_result") continue;
+      const agent = o.toolUseResult?.agentId ?? /agentId: (\w+)/.exec(resultText(b))?.[1];
+      if (agent) useOfAgent.set(agent, b.tool_use_id);
+    }
+  }
+  return { useTime, useOfAgent };
+}
+
+/** The time of the Agent call that started agent `id` (found by its meta's `toolUseId`, or by the result naming it); "" when none. */
+export function agentCallTime(calls: AgentCalls | undefined, id: string, toolUseId?: string): string {
+  if (!calls) return "";
+  const use = (toolUseId && calls.useTime.has(toolUseId) ? toolUseId : undefined) ?? calls.useOfAgent.get(id);
+  return (use && calls.useTime.get(use)) || "";
 }
 
 /** An API call's weighted tokens: input 1×, 1 h cache write 2×, 5 min cache write 1.25×, cache read 0.1×, output 5×. */

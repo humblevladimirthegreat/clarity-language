@@ -162,12 +162,13 @@ export async function recordScenes(set: SceneSet, sceneText: string, version = g
 const answerLine = (c: RecordedCall): string => `${c.ok ? "ok" : `failed (${c.reason})`}: ${JSON.stringify(c.out)}`;
 
 /**
- * How `fresh` differs from `recorded`, one line a difference: the git version, a scene added or gone, its working
+ * How `fresh` differs from `recorded`, one line a difference: the git version, the scene file's hash, a scene added or gone, its working
  * tree, and its first call that differs (in what was run, or in git's answer), with both sides.
  */
 export function compareRecordings(module: string, recorded: Recording, fresh: Recording): string[] {
   const lines: string[] = [];
   if (recorded.git !== fresh.git) lines.push(`${module}: recorded with ${recorded.git}, and this is ${fresh.git}`);
+  if (recorded.sceneHash !== fresh.sceneHash) lines.push(`${module}: its scene file changed since it was recorded`);
   for (const name of Object.keys(recorded.scenes)) if (!(name in fresh.scenes)) lines.push(`${module}, scene "${name}": recorded, and no longer a scene`);
   for (const [name, now] of Object.entries(fresh.scenes)) {
     const was = recorded.scenes[name];

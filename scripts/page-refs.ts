@@ -8,16 +8,18 @@
  * A meta PAGE is its path from the repo root, `docs/meta/<page>.md` or `docs/meta/procedures/<page>.md`. Its
  * references are the links and cites in the meta pages, AGENTS.md, the agent definitions and the epics (a link
  * resolved from its file's folder, a bare `page.md#id` by its name), and the cites in code under src/ and scripts/,
- * as the `code-cites` rule of `npm run lint:meta-docs` resolves them.
+ * as the `code-cites` rule of `npm run lint:meta-docs` resolves them. An epic, by its path from the repo root, is read
+ * the same way, with the stories under docs/backlog/stories/ added to the pages, since they cite its sections most.
  *
  * Prints `file:line`, link text (`(bare)` for a cite in text, `(code)` for one in code) and the text around it,
  * grouped by id (the page itself first), with a total. A long list goes to tmp/logs/page-refs.log, with a summary.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, posix, relative, resolve, sep } from "node:path";
+import { dirname, join, posix, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { defineCli } from "../src/define-cli.mjs";
+import { listDirRequired } from "../src/fs-required.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { clip } from "./lib/build-output.ts";
@@ -26,6 +28,7 @@ import { codeCitesOf, type CodeCiteTargets, loadCodeCites } from "./lib/meta-doc
 import { loadMetaPages } from "./lib/meta-docs-pages.ts";
 import { loadEpics } from "./lib/meta-docs-retired.ts";
 import type { MetaPage } from "./lib/meta-docs-types.ts";
+import { epicFile, epicRel, STORIES_DIR } from "./lib/plan-paths.ts";
 import { findPageReferences } from "./lib/retarget-id.ts";
 
 const cli = defineCli({
@@ -40,7 +43,7 @@ const cli = defineCli({
     {
       name: "PAGE",
       path: true,
-      help: "a grammar page by its file (feelings.md; any band folder is dropped) or a Claritish lesson (claritish/feelings.md), or a meta page (docs/meta/solver.md)",
+      help: "a grammar page by its file (feelings.md; any band folder is dropped) or a Claritish lesson (claritish/feelings.md), a meta page (docs/meta/solver.md), or an epic by its path from the repo root",
     },
   ],
   exits: { 0: "the references printed", 1: "PAGE does not exist" },
@@ -48,6 +51,8 @@ const cli = defineCli({
 const MAX_PRINTED = 60;
 const NO_ID = "(page)";
 const META_PAGE = /^docs\/meta\/(?:procedures\/)?[^/]+\.md$/;
+/** Whether `page`, a path from the repo root, is an epic. */
+const isEpic = (page: string): boolean => page.endsWith(".md") && epicRel(epicFile(posix.basename(page))) === page;
 
 /** One reference: where it is, the id it points at (none for the page), how it is written, and the text around it. */
 export interface PageRef {
@@ -73,7 +78,8 @@ function contextAt(line: string, at: number, length: number): string {
  */
 export function metaRefs(target: string, pages: readonly MetaPage[], code: readonly MetaPage[], targets: CodeCiteTargets): PageRef[] {
   const name = posix.basename(target);
-  const sameName = targets.pages.map((p) => p.file).filter((file) => posix.basename(file) === name);
+  // The target is a namesake of itself, also when it is not a code-cite target (an epic).
+  const sameName = [...new Set([target, ...targets.pages.map((p) => p.file)])].filter((file) => posix.basename(file) === name);
   const resolves = (from: string, path: string) =>
     posix.normalize(posix.join(posix.dirname(from), path)) === target || posix.normalize(path) === target;
   const bareIs = (from: string) => sameName.length === 1 ? sameName[0] === target : posix.dirname(from) === posix.dirname(target);
@@ -137,17 +143,26 @@ function grammarRefs(page: string): PageRef[] {
   );
 }
 
+/** The stories not yet done, under docs/backlog/stories/ of the checkout at `root`. */
+function loadStories(root: string): MetaPage[] {
+  return listDirRequired(join(root, STORIES_DIR))
+    .filter((f) => f.endsWith(".md"))
+    .sort()
+    .map((f) => ({ file: `${STORIES_DIR}/${f}`, text: readFileSync(join(root, STORIES_DIR, f), "utf8") }));
+}
+
 function main(): void {
   const { flags, args: given } = cli.parse(process.argv.slice(2));
   // The page as a path from the repo root, which the meta-page test and the page key read.
   const args = { page: relative(REPO_ROOT, given.PAGE).split(sep).join("/"), id: flags.id?.replace(/^#/, "") };
-  const meta = META_PAGE.test(args.page);
+  const meta = META_PAGE.test(args.page) || isEpic(args.page);
   const page = meta ? args.page : pageKeyArg(args.page);
   let refs: PageRef[];
   if (meta) {
     if (!existsSync(resolve(REPO_ROOT, page))) throw new Error(`missing ${page}`);
     const { sources, targets } = loadCodeCites(REPO_ROOT);
-    refs = metaRefs(page, [...loadMetaPages(REPO_ROOT), ...loadEpics(REPO_ROOT)], sources, targets);
+    const stories = isEpic(page) ? loadStories(REPO_ROOT) : [];
+    refs = metaRefs(page, [...loadMetaPages(REPO_ROOT), ...loadEpics(REPO_ROOT), ...stories], sources, targets);
   } else refs = grammarRefs(page);
   const { groups, order, summary } = refLines(refs, page, args.id);
   const lines = order.flatMap((key) => [`${key === NO_ID ? NO_ID : `#${key}`} (${groups.get(key)!.length})`, ...groups.get(key)!.map((ref) => `  ${ref}`), ""]);

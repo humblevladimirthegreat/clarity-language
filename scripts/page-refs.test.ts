@@ -56,3 +56,16 @@ describe("metaRefs", () => {
     assert.equal(one.summary, `3 reference(s) to ${TARGET}#the-merge-lock.`);
   });
 });
+
+describe("metaRefs on an epic", () => {
+  it("finds a story's bare cite of an epic's section, though the epic is no code-cite target", () => {
+    const epic = "docs/backlog/epics/e.md";
+    const pages = [
+      { file: epic, text: "# E\n\n## Refill {#refill}\n" },
+      { file: "docs/backlog/stories/s.md", text: "Part of `e.md`; see `e.md#refill`." },
+      { file: "docs/backlog/stories/t.md", text: "See `other-e.md#refill`." },
+    ];
+    const rows = metaRefs(epic, pages, [], TARGETS).map((r) => `${r.file}:${r.line} ${r.how} ${r.id ?? "(page)"}`);
+    assert.deepEqual(rows, ["docs/backlog/stories/s.md:1 (bare) (page)", "docs/backlog/stories/s.md:1 (bare) refill"]);
+  });
+});

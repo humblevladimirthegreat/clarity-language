@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 import { beginnerLessons, pageRelPath, pathPages } from "../docs/grammar/.vitepress/lib/reading-order.js";
 import { ROW_BLOCK_END, ROW_BLOCK_START } from "../src/lint/section-rules.ts";
-import { bandPages, cli, deliverDump, dirPages, exportLines, orderPages, outlineCode, outlineExports, outlineMarkdown, summariesDump, throughPages } from "./outline.ts";
+import { bandPages, cli, deliverDump, dirPages, exportLines, orderPages, outlineCode, outlineExports, outlineMarkdown, summariesDump, summariesMain, throughPages } from "./outline.ts";
 
 /** Outline lines without the token estimates. */
 const lines = (opts: { depth: number; summaries?: boolean }, text = md) => outlineMarkdown("p.md", text, opts).slice(1).map((l) => l.replace(/  ~\d+t  /, "  "));
@@ -209,6 +209,24 @@ describe("outline on code", () => {
     ];
     assert.deepEqual(codeLines(true), [...common, "    21-24  3 short: const a … const c", "    25-27  export type Plain"]);
     assert.deepEqual(codeLines(false), [...common, "    21-22  const a — One.", "    23-23  const b", "    24-24  const c", "    25-27  export type Plain"]);
+  });
+});
+
+describe("outline --summaries on code", () => {
+  it("prints a code file's declaration lines after the pages' dump", () => {
+    const md = page("summaries-code/p.md");
+    const ts = join(fixture, "summaries-code", "f.ts");
+    writeFileSync(ts, "/** Read a thing. */\nexport function readThing(): void {}\n");
+    const out: string[] = [];
+    const log = mock.method(console, "log", (line: string) => out.push(line));
+    try {
+      summariesMain([md, ts], { depth: 6, minTokens: 0, collapse: true, top: 0, summaries: true });
+    } finally {
+      log.mock.restore();
+    }
+    const codeOut = outlineCode(ts, readFileSync(ts, "utf8"), { depth: 6, minTokens: 0, collapse: true });
+    assert.deepEqual(out.slice(-codeOut.length), codeOut);
+    assert.ok(codeOut.some((line) => line.includes("export function readThing")), codeOut.join("\n"));
   });
 });
 
