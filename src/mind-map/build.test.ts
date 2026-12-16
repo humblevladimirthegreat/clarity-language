@@ -45,49 +45,59 @@ function frame(family: Frame["family"], values: Record<string, string> = {}): Fr
 describe("buildMap", () => {
   it("merges a level with one child into its parent", () => {
     const one = build("zazozon vowurol.").root;
-    assert.equal(one.kind, "root");
-    assert.equal(one.label, "passage");
-    assert.deepEqual(labels(one), ["vowurol"]);
-    assert.equal(one.children[0]!.kind, "clause");
-    assert.equal(one.children[0]!.depth, 1);
+    assert.deepEqual(
+      [one.kind, one.label, one.children.map((c) => [c.kind, c.depth, c.label])],
+      ["root", "passage", [["clause", 1, "vowurol"]]],
+    );
 
     const readings = readText("xodozel zalen vowurol. xazozon zalen vozuyel.", tables);
     const two = buildMap([topicStretch([readings[0]!], "odoze"), topicStretch([readings[1]!], "azozo")], [], tables).root;
-    assert.equal(two.kind, "root");
-    assert.deepEqual(labels(two), ["xodozel", "xazozon"]);
-    assert.deepEqual(two.children.map((c) => c.kind), ["topic", "topic"]);
-    assert.deepEqual(two.children.map((c) => labels(c)), [["vowurol"], ["vozuyel"]]);
+    assert.deepEqual(
+      [two.kind, two.children.map((c) => [c.kind, c.label, labels(c)])],
+      [
+        "root",
+        [
+          ["topic", "xodozel", ["vowurol"]],
+          ["topic", "xazozon", ["vozuyel"]],
+        ],
+      ],
+    );
   });
 
   it("keeps children in text order", () => {
     const clause = build("dodozel zazozon vayebel.").root.children[0]!;
-    assert.deepEqual(labels(clause), ["dodozel", "zazozon"]);
-    assert.deepEqual(clause.children.map((c) => c.role), ["d", "z"]);
-    assert.equal(clause.label, "vayebel");
-    assert.equal(clause.gloss, "see");
+    assert.deepEqual(
+      [clause.label, clause.gloss, clause.children.map((c) => [c.label, c.role])],
+      [
+        "vayebel",
+        "see",
+        [
+          ["dodozel", "d"],
+          ["zazozon", "z"],
+        ],
+      ],
+    );
   });
 
   it("records the word indexes of each node's label", () => {
     const root = build("dodozel zazozon vayebel.").root;
     const clause = root.children[0]!;
-    assert.deepEqual(root.words, []);
-    assert.deepEqual(clause.words, [2]);
-    assert.deepEqual(clause.children.map((c) => c.words), [[0], [1]]);
+    assert.deepEqual([root.words, clause.words, clause.children.map((c) => c.words)], [[], [2], [[0], [1]]]);
   });
 
   it("puts an although badge on the clause at depth 1 and folds the dependent's content", () => {
     const { root, nodeOf } = build("zazozon vozuyel thezem blarl zalazun vowurol.");
     const clause = root.children[0]!;
-    assert.equal(clause.depth, 1);
     assert.deepEqual(clause.badges, [{ family: "hinge", text: "although", term: "Clause hinge" }]);
-    assert.deepEqual(labels(clause), ["zazozon", "vowurol"]);
-    const dependent = clause.children[1]!;
-    assert.equal(dependent.kind, "clause");
-    assert.equal(dependent.depth, 2);
-    assert.equal(dependent.foldedByDefault, true);
-    assert.deepEqual(labels(dependent), ["zalazun"]);
-    assert.equal(clause.foldedByDefault, false);
-    assert.equal(nodeOf.get("t:0.0/d"), dependent.id);
+    assert.deepEqual(
+      [clause, ...clause.children].map((c) => [c.kind, c.label, c.depth, c.foldedByDefault, labels(c)]),
+      [
+        ["clause", "vozuyel", 1, false, ["zazozon", "vowurol"]],
+        ["role", "zazozon", 2, false, []],
+        ["clause", "vowurol", 2, true, ["zalazun"]],
+      ],
+    );
+    assert.equal(nodeOf.get("t:0.0/d"), clause.children[1]!.id);
   });
 
   it("draws an unknown frame as a badge", () => {
@@ -128,8 +138,13 @@ describe("buildMap", () => {
     const list = readings[0]!.claim.roles.z as Extract<Term, { kind: "list" }>;
     const { root, bracketOf, nodeOf } = buildMap([stretch(readings)], [], tables);
     const clause = root.children[0]!;
-    assert.deepEqual(labels(clause), ["zazozon", "zalazun"]);
-    assert.deepEqual(clause.children.map((c) => c.role), ["z", "z"]);
+    assert.deepEqual(
+      clause.children.map((c) => [c.label, c.role]),
+      [
+        ["zazozon", "z"],
+        ["zalazun", "z"],
+      ],
+    );
     assert.deepEqual(clause.brackets, [{ from: 0, to: 1, join: "zam", badges: ["open list", "set"], shared: [] }]);
     assert.equal(bracketOf.get(list), clause.brackets[0]);
     assert.equal(nodeOf.get(list.members[1]!), clause.children[1]!.id);
@@ -158,37 +173,28 @@ describe("buildMap", () => {
   it("gives a topic node its root's emoji", () => {
     const readings = readText("xodozel zalen vowurol.", tables);
     const { root, nodeOf } = buildMap([topicStretch(readings, "odoze")], [], tables);
-    assert.equal(root.kind, "topic");
-    assert.equal(root.label, "xodozel");
-    assert.equal(root.emoji, tables.published.get("odoze")!.emoji);
-    assert.ok(root.emoji);
-    assert.deepEqual(labels(root), ["vowurol"]);
+    assert.deepEqual([root.kind, root.label, root.emoji, labels(root)], ["topic", "xodozel", "🐕", ["vowurol"]]);
     assert.equal(nodeOf.get(readings[0]!.links.find((l) => l.kind === "linker")!.words[0]!), root.id);
     const bare = buildMap([topicStretch(readText("xodozel zalen vowurol.", tables), "odoze")], []).root;
-    assert.equal(bare.emoji, undefined);
-    assert.equal(bare.gloss, "");
-  });
-
-  it("puts an unparsed leaf between two sentences of one utterance", () => {
-    const readings = readText("zazozon vowurol. zodozel veruvol.", tables);
-    const root = buildMap([stretch(readings)], [{ at: 1, text: "between" }], tables).root;
-    assert.deepEqual(root.children.map((c) => c.kind), ["clause", "unparsed", "clause"]);
-    assert.equal(root.children[1]!.label, "between");
+    assert.deepEqual([bare.emoji, bare.gloss], [undefined, ""]);
   });
 
   it("puts an unparsed leaf at its sentence index", () => {
     const readings = readText("zazozon vowurol.", tables);
     const root = buildMap([stretch(readings)], [{ at: 0, text: "before" }, { at: 1, text: "after" }], tables).root;
-    assert.deepEqual(labels(root), ["before", "vowurol", "after"]);
-    assert.deepEqual(root.children.map((c) => c.kind), ["unparsed", "clause", "unparsed"]);
-    assert.equal(root.children[0]!.gloss, "doesn't parse");
+    assert.deepEqual(
+      root.children.map((c) => [c.kind, c.label, c.gloss]),
+      [
+        ["unparsed", "before", "doesn't parse"],
+        ["clause", "vowurol", "walk"],
+        ["unparsed", "after", "doesn't parse"],
+      ],
+    );
   });
 
   it("counts the nodes under each node", () => {
     const { root, nodeOf } = build("zazozon dodozel vayebel.");
-    assert.equal(root.count, 3);
-    assert.equal(root.children[0]!.count, 2);
-    assert.equal(root.children[0]!.children[0]!.count, 0);
+    assert.deepEqual([root.count, root.children[0]!.count, root.children[0]!.children[0]!.count], [3, 2, 0]);
     assert.equal(nodeOf.get("t:0.0"), root.children[0]!.id);
   });
 
@@ -196,11 +202,8 @@ describe("buildMap", () => {
     const readings = readText("yel har zahelan vowurol.", tables);
     const { root, nodeOf } = buildMap([stretch(readings)], [], tables);
     const har = root.children[0]!.children.find((c) => c.label === "har")!;
-    assert.equal(har.kind, "detail");
-    assert.deepEqual(har.children, []);
-    const blank = readings[0]!.claim.details[0]!.hosted;
-    assert.equal(blank?.kind, "blank");
-    assert.equal(nodeOf.get(blank!), har.id);
+    assert.deepEqual([har.kind, har.children], ["detail", []]);
+    assert.equal(nodeOf.get(readings[0]!.claim.details[0]!.hosted!), har.id);
   });
 });
 

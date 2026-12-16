@@ -22,11 +22,11 @@ describe("gate", () => {
   });
 
   it("lets the scene's one new root through", () => {
-    assert.ok(gate(data, { position: 1 }, [], ["agozo"], "agozo").ok);
+    assert.deepEqual(gate(data, { position: 1 }, [], ["agozo"], "agozo"), { ok: true, constructions: [], roots: [] });
   });
 
   it("opens everything in the sandbox", () => {
-    assert.ok(gate(data, EVERYTHING, ["unknown"], ["nothing"]).ok);
+    assert.deepEqual(gate(data, EVERYTHING, ["unknown"], ["nothing"]), { ok: true, constructions: [], roots: [] });
   });
 });
 

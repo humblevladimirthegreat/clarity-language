@@ -13,27 +13,25 @@ const lex = gameLexicon(loadDefaultTables());
 const traits = (concrete: string) => traitsOf(lex.root(concrete), lex);
 
 describe("tail defaults", () => {
-  it("creatures move, people talk, food is eaten, small tools are carried", () => {
-    assert.ok(traits("dog").animate && !traits("dog").person);
-    assert.ok(traits("guard").person);
-    assert.ok(traits("cookie").edible);
-    assert.ok(traits("magnify").portable);
-  });
-
-  it("big things block and are not carried; places that hold are entered", () => {
-    assert.ok(traits("tree").blocks && !traits("tree").portable);
-    assert.ok(traits("school").enterable);
-  });
-
-  it("a feeling has no body", () => {
-    assert.ok(!traits("think").physical);
-  });
-
-  it("overrides fix rows that are odd in play", () => {
-    assert.ok(!traits("silverware").edible);
-    assert.ok(traits("door").openable);
-    assert.ok(traits("book").portable);
-    assert.deepEqual(traits("dog").chases, ["cat"]);
+  it("sets each trait from the row's tail, and an override fixes a row odd in play", () => {
+    // Creatures move, people talk, food is eaten, small tools are carried; big things block and are not carried,
+    // places that hold are entered; a feeling has no body. Overrides: silverware, door, book, and the dog's chase.
+    const table: [string, keyof ReturnType<typeof traits>, unknown][] = [
+      ["dog", "animate", true],
+      ["dog", "person", false],
+      ["guard", "person", true],
+      ["cookie", "edible", true],
+      ["magnify", "portable", true],
+      ["tree", "blocks", true],
+      ["tree", "portable", false],
+      ["school", "enterable", true],
+      ["think", "physical", false],
+      ["silverware", "edible", false],
+      ["door", "openable", true],
+      ["book", "portable", true],
+      ["dog", "chases", ["cat"]],
+    ];
+    for (const [concrete, trait, want] of table) assert.deepEqual(traits(concrete)[trait], want, `${concrete} ${trait}`);
   });
 });
 

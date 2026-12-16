@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
@@ -42,46 +42,57 @@ async function run(...args: string[]): Promise<{ status: number; stdout: string;
   return { status, stdout, stderr };
 }
 
-/** The file a run names on its `full output:` line, after checking it exists. */
+/** The file a run names on its `full output:` line. */
 function logOf(stdout: string): string {
-  const path = /^full output: (.+)$/m.exec(stdout)?.[1];
-  assert.ok(path && existsSync(path), stdout);
+  const path = /^full output: (.+)$/m.exec(stdout)?.[1] ?? assert.fail(stdout);
   return readFileSync(path, "utf8");
 }
 
 describe("spec CLI", () => {
   it("check prints counts by check and level, writes every finding to a named log, and exits 1 on a fail", async () => {
     const { status, stdout } = await run("check", fixture);
-    assert.match(stdout, /12 sentences, not ready to implement/);
-    assert.match(stdout, /^findings: \d+ fail, \d+ warn, \d+ note$/m);
-    assert.match(stdout, /^ {2}question: 1 fail$/m);
     assert.equal(status, 1);
+    assert.deepEqual(stdout.split("\n").slice(0, 5), [
+      `${fixture}: 12 sentences, not ready to implement`,
+      "findings: 4 fail, 0 warn, 4 note",
+      "  question: 1 fail",
+      "  left: 4 note",
+      "  nameBeforeGlossary: 3 fail",
+    ]);
     assert.match(logOf(stdout), /^fail question \[q1\] /m);
   });
 
   it("check --json prints the records and the findings", async () => {
     const { stdout } = await run("check", "--json", fixture);
-    const parsed = JSON.parse(stdout) as { ready: boolean; records: { id: string }[]; findings: { check: string; ids: string[] }[] };
-    assert.equal(parsed.ready, false);
-    assert.equal(parsed.records.length, 12);
-    assert.equal(parsed.records[0]!.id, "q1");
-    assert.ok(parsed.findings.some((f) => f.check === "question" && f.ids.includes("q1")));
+    const parsed = JSON.parse(stdout) as { ready: boolean; records: { id: string }[]; findings: { check: string }[] };
+    assert.deepEqual(
+      { ready: parsed.ready, records: parsed.records.map((r) => r.id), findings: parsed.findings.map((f) => f.check) },
+      {
+        ready: false,
+        records: ["q1", "n1", "t1", "nr1", "r1", "d1", "w1", "s1", "f1", "tp1", "L45", "o1"],
+        findings: ["question", "nameBeforeGlossary", "nameBeforeGlossary", "nameBeforeGlossary", "left", "left", "left", "left"],
+      },
+    );
   });
 
   it("readback of a spec against itself pairs every sentence with no difference", async () => {
     const { status, stdout } = await run("readback", fixture, fixture);
     assert.equal(status, 0);
-    assert.match(stdout, /^pairs: 12 \(0 differ\)$/m);
-    assert.match(stdout, /^missing: 0$/m);
-    assert.match(stdout, /^extra: 0$/m);
+    assert.deepEqual(stdout.split("\n").slice(1, 7), [
+      "pairs: 12 (0 differ)",
+      "missing: 0",
+      "extra: 0",
+      "conflicts: 0",
+      "clashes within one side: 0",
+      "left by the solver: 9",
+    ]);
     assert.match(logOf(stdout), /^pair q1 ~ q1: same$/m);
   });
 
   it("prompt writes the implementation prompt under tmp/out/ and prints its path", async () => {
     const { status, stdout } = await run("prompt", fixture);
     assert.equal(status, 0);
-    const path = /^implementation prompt: (.+)$/m.exec(stdout)?.[1];
-    assert.ok(path && /[/\\]tmp[/\\]out[/\\]spec-prompt-ir\.md$/.test(path) && existsSync(path), stdout);
+    const path = /^implementation prompt: (.+[/\\]tmp[/\\]out[/\\]spec-prompt-ir\.md)$/m.exec(stdout)?.[1] ?? assert.fail(stdout);
     const text = readFileSync(path, "utf8");
     assert.match(text, /^# Implementation prompt$/m);
     assert.match(text, /"id": "q1"/);
@@ -90,8 +101,7 @@ describe("spec CLI", () => {
   it("render writes the glossed HTML under tmp/out/ and prints its path", async () => {
     const { status, stdout } = await run("render", fixture);
     assert.equal(status, 0);
-    const path = /^glossed HTML: (.+)$/m.exec(stdout)?.[1];
-    assert.ok(path && /[/\\]tmp[/\\]out[/\\]spec-render-ir\.html$/.test(path) && existsSync(path), stdout);
+    const path = /^glossed HTML: (.+[/\\]tmp[/\\]out[/\\]spec-render-ir\.html)$/m.exec(stdout)?.[1] ?? assert.fail(stdout);
     const html = readFileSync(path, "utf8");
     assert.match(html, /^<!DOCTYPE html>/i);
     assert.match(html, /ir\.spec\.ab/);

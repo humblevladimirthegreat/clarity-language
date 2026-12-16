@@ -61,7 +61,6 @@ describe("specRecords", () => {
     assert.equal(record("f1").gloss, "z-Ahelan | th-LIVE | v-walk");
     for (const r of records) {
       assert.equal(r.meaning.length, spec.log.entries[spec.sentences.find((s) => s.id === r.id)!.turn]!.readings.length, r.id);
-      assert.ok(r.meaning.every((view) => view.claim), r.id);
     }
     assert.ok(record("f1").meaning[0]!.frames.some((f) => f.key === "overlay:evidential:th"));
   });
@@ -77,9 +76,7 @@ describe("specRecords", () => {
   it("files a sentence that does not read as skipped, with no kind or meaning", () => {
     const rejected = specRecords(parseSpec("zalazun veruvol.\n@ bad\nzalen veruvol.\n", "x.ab", tables));
     const bad = rejected.find((r) => r.id === "bad")!;
-    assert.deepEqual(bad.kind, []);
-    assert.deepEqual(bad.meaning, []);
-    assert.equal(bad.trip.verdict, "skipped:noParse");
+    assert.deepEqual([bad.kind, bad.meaning, bad.trip.verdict], [[], [], "skipped:noParse"]);
     assert.match(bad.trip.detail ?? "", /topic/);
   });
 

@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { clash, left, tension } from "./check-solve.js";
-import { readSpec } from "./file.js";
+import { parseSpec, readSpec } from "./file.js";
 import type { Finding, SpecFile } from "./types.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -13,26 +13,22 @@ const tables = loadDefaultTables();
 const fixture = (name: string): SpecFile => readSpec(join(here, "fixtures", `check-solve-${name}.spec.ab`), tables);
 /** The checks read only the log: no record is needed. */
 const run = async (check: typeof clash, spec: SpecFile): Promise<Finding[]> => check(spec, []);
-const brief = (found: Finding[]): [Finding["level"], string[]][] => found.map((f) => [f.level, f.ids]);
+const brief = (found: Finding[]): [Finding["level"], string[], string][] => found.map((f) => [f.level, f.ids, f.message]);
 
 describe("clash", () => {
   it("fails a universal ban against one stated instance, naming every sentence, with the set to give up as a note", async () => {
-    const found = await run(clash, fixture("clash"));
-    assert.deepEqual(brief(found), [
-      ["fail", ["c1", "c2", "c3"]],
-      ["note", ["c3"]],
-      ["note", ["c1"]],
+    assert.deepEqual(brief(await run(clash, fixture("clash"))), [
+      ["fail", ["c1", "c2", "c3"], "These cannot all hold: c1, c2, c3."],
+      ["note", ["c3"], "Giving up c3 resolves every clash."],
+      // The universal's own act is beyond the solver: its say words are never ranked, and the check says so.
+      ["note", ["c1"], "The solver cannot rank the say words on this act: it leaves `slot:adj`."],
     ]);
-    assert.equal(found[0]!.message, "These cannot all hold: c1, c2, c3.");
-    assert.equal(found[1]!.message, "Giving up c3 resolves every clash.");
-    // The universal's own act is beyond the solver: its say words are never ranked, and the check says so.
-    assert.equal(found[2]!.message, "The solver cannot rank the say words on this act: it leaves `slot:adj`.");
   });
 
   it("fails two say words that no test orders", async () => {
-    const found = await run(clash, fixture("unsettled"));
-    assert.deepEqual(brief(found), [["fail", ["u1", "u2"]]]);
-    assert.match(found[0]!.message, /No test orders.*u1 \(requires\), u2 \(forbids\)/);
+    assert.deepEqual(brief(await run(clash, fixture("unsettled"))), [
+      ["fail", ["u1", "u2"], "No test orders the say words on one act: u1 (requires), u2 (forbids)."],
+    ]);
   });
 
   it("finds nothing in a rule and a stakeholder that disagree: that is a tension", async () => {
@@ -42,15 +38,15 @@ describe("clash", () => {
 
 describe("tension", () => {
   it("warns of a rule over a stakeholder, naming the say word that holds and the test", async () => {
-    const found = await run(tension, fixture("tension"));
-    assert.deepEqual(brief(found), [["warn", ["s1", "s2"]]]);
-    assert.match(found[0]!.message, /^s1 \(requires\) holds over s2 \(forbids\), by the test `rule-over-person`/);
+    assert.deepEqual(brief(await run(tension, fixture("tension"))), [
+      ["warn", ["s1", "s2"], "s1 (requires) holds over s2 (forbids), by the test `rule-over-person`: the rules beat a person."],
+    ]);
   });
 
   it("warns of a say word a later one withdrew", async () => {
-    const found = await run(tension, fixture("clash"));
-    assert.deepEqual(brief(found), [["warn", ["c1", "c3"]]]);
-    assert.match(found[0]!.message, /^c3 \(requires\) holds over c1 \(forbids\), by the test `withdrawn`/);
+    assert.deepEqual(brief(await run(tension, fixture("clash"))), [
+      ["warn", ["c1", "c3"], "c3 (requires) holds over c1 (forbids), by the test `withdrawn`: a later say word withdrew it."],
+    ]);
   });
 
   it("finds nothing when the say words hold side by side", async () => {
@@ -59,13 +55,18 @@ describe("tension", () => {
 });
 
 describe("left", () => {
-  it("notes each sentence the solver leaves: it cannot tell", async () => {
-    const found = await run(left, fixture("left"));
-    assert.deepEqual(brief(found), [["note", ["l2"]]]);
-    assert.match(found[0]!.message, /^Cannot tell what l2 adds: the solver has no row for `overlay\.anam\.th`/);
+  it("notes each sentence the solver leaves (it cannot tell), never one it reads", async () => {
+    assert.deepEqual(brief(await run(left, fixture("left"))), [
+      ["note", ["l2"], "Cannot tell what l2 adds: the solver has no row for `overlay.anam.th` (`overlay:evidential:th`)."],
+    ]);
   });
 
-  it("notes nothing when the solver reads every sentence", async () => {
-    assert.deepEqual(await run(left, fixture("clash")), []);
+  it("names the part the solver's rows leave unused", async () => {
+    // u1 carries the channel `thanam` of the sentence before it, which no row reads.
+    const spec = parseSpec("zanar vewuhom hal thanam.\n@ u1\nzunoxemunan degayaxeyel vunom hwodam.\n", "x.ab", tables);
+    assert.deepEqual(
+      brief(await run(left, spec)).filter(([, ids]) => ids[0] === "u1"),
+      [["note", ["u1"], 'Cannot tell what u1 adds: the rows for `carry:channel` leave `link carry:channel "thanam"` unused.']],
+    );
   });
 });

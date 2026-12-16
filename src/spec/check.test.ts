@@ -3,23 +3,30 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
-import { CHECKS, LEVELS, runChecks } from "./check.js";
+import { runChecks } from "./check.js";
 import { readSpec } from "./file.js";
+import { specRecords } from "./ir.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
+const spec = readSpec(join(here, "fixtures", "ir.spec.ab"));
+const records = specRecords(spec);
 
 describe("runChecks", () => {
-  it("runs every check on the lending spec, findings sorted by level then line", async () => {
-    const spec = readSpec(join(here, "fixtures", "lending.spec.ab"));
-    const { records, findings, ready } = await runChecks(spec);
-    assert.equal(records.length, spec.sentences.length);
-    const names = new Set(Object.keys(CHECKS));
-    for (const f of findings) {
-      assert.ok(names.has(f.check), f.check);
-      assert.ok(LEVELS.includes(f.level), f.level);
-    }
-    const levels = findings.map((f) => LEVELS.indexOf(f.level));
-    assert.deepEqual(levels, [...levels].sort((a, b) => a - b));
-    assert.equal(ready, !findings.some((f) => f.level === "fail"));
+  it("runs every check, findings sorted by level, then line, then check order", async () => {
+    const { findings, ready } = await runChecks(spec, records);
+    assert.deepEqual(
+      findings.map((f) => [f.level, f.check, f.ids.join(",")]),
+      [
+        ["fail", "question", "q1"],
+        ["fail", "nameBeforeGlossary", "q1,r1,f1"],
+        ["fail", "nameBeforeGlossary", "w1,L45"],
+        ["fail", "nameBeforeGlossary", "s1"],
+        ["note", "left", "q1"],
+        ["note", "left", "n1"],
+        ["note", "left", "t1"],
+        ["note", "left", "nr1"],
+      ],
+    );
+    assert.equal(ready, false);
   });
 });

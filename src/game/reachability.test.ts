@@ -5,13 +5,12 @@ import { QUESTS } from "./quests.js";
 import { checkReachability, type QuestModel } from "./reachability.js";
 
 describe("checkReachability", () => {
-  for (const quest of QUESTS) {
-    it(`${quest.id}: the goal is reachable from every reachable state`, () => {
-      const result = checkReachability(quest.model);
-      assert.ok(result.goalFromStart);
-      assert.deepEqual(result.deadEnds, []);
-    });
-  }
+  it("finds every quest's goal reachable from every reachable state", () => {
+    for (const quest of QUESTS) {
+      const { goalFromStart, deadEnds } = checkReachability(quest.model);
+      assert.deepEqual({ goalFromStart, deadEnds }, { goalFromStart: true, deadEnds: [] }, quest.id);
+    }
+  });
 
   it("finds a dead end", () => {
     const model: QuestModel = {
@@ -22,8 +21,6 @@ describe("checkReachability", () => {
       ],
       goal: { door: "open" },
     };
-    const result = checkReachability(model);
-    assert.ok(result.goalFromStart);
-    assert.deepEqual(result.deadEnds, [{ key: "ash" }]);
+    assert.deepEqual(checkReachability(model), { states: 4, goalFromStart: true, deadEnds: [{ key: "ash" }] });
   });
 });
