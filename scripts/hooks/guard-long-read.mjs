@@ -18,6 +18,12 @@
  * under a `tool-results/` folder of `~/.claude/projects/`): a leaf read a researcher's 196-line
  * saved answer whole and carried it for 86 calls.
  *
+ * A `phase-owner`, exempt from the refusal, gets one line of context instead, once per agent: on a
+ * Read of a long page under docs/ but not docs/meta/procedures/, with no `limit` or one over LIMIT.
+ * Owners read whole grammar pages, or 500-line ranges, only to map work they then edited three
+ * paragraphs of. Keyed by `agent_id` (or `session_id`) in one small file per agent under
+ * tmp/cache/long-read-nudge/; never denies.
+ *
  * Exit 2 with a message on stderr blocks the call and shows the message to the model; exit 0 lets
  * it run. A crash blocks the call (`failClosed`).
  */
@@ -25,9 +31,11 @@ import { readFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { tmpPath } from "../../src/tmp-paths.ts";
 import { logFire } from "./fire-log.mjs";
 import { checkoutOf, guarded, LIMIT, lineCount, procedureAdvice, procedureArg } from "./guard-long-output.mjs";
 import { failClosed } from "./fail-closed.mjs";
+import { firstFire } from "./nudge-read-before-edit.mjs";
 
 /** Subagent types that may read a long page whole without `limit`. */
 const EXEMPT = new Set(["style-editor", "phase-owner"]);
@@ -73,11 +81,39 @@ export function refusal(toolInput, agentType, cwd, root) {
   );
 }
 
+/** The context line for a phase owner's long Read of a non-procedure page under docs/, or null. */
+export function ownerAdvice(toolInput, agentType, cwd, root) {
+  if (agentType !== "phase-owner") return null;
+  const path = toolInput?.file_path;
+  if (typeof path !== "string") return null;
+  const limit = toolInput.limit;
+  if (limit !== undefined && !(typeof limit === "number" && limit > LIMIT)) return null;
+  const file = resolve(cwd, path);
+  const own = checkoutOf(file, root);
+  if (!guarded(file, own)) return null;
+  const rel = relative(own, file);
+  if (!rel.startsWith("docs/") || rel.startsWith("docs/meta/procedures/")) return null;
+  const lines = lineCount(file);
+  if (lines <= LIMIT) return null;
+  return (
+    `${rel} has ${lines} lines, and this Read carries most of it to your hand-off. ` +
+    `To map work, list its headings first (npm run -s outline -- ${rel}) and Read only the section you will edit, with offset and limit.`
+  );
+}
+
 function main() {
   const input = JSON.parse(readFileSync(0, "utf8"));
   const root = process.env.CLAUDE_PROJECT_DIR || input?.cwd || process.cwd();
   const message = refusal(input?.tool_input, input?.agent_type, input?.cwd || root, root);
-  if (!message) process.exit(0);
+  if (!message) {
+    const advice = ownerAdvice(input?.tool_input, input?.agent_type, input?.cwd || root, root);
+    const agent = input?.agent_id || input?.session_id;
+    if (advice && typeof agent === "string" && agent && firstFire(process.env.LONG_READ_NUDGE_DIR || tmpPath("cache", "long-read-nudge"), agent)) {
+      logFire("guard-long-read", "nudge", input);
+      process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: advice } }));
+    }
+    process.exit(0);
+  }
   logFire("guard-long-read", "deny", input);
   process.stderr.write(message);
   process.exit(2);
