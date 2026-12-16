@@ -86,7 +86,7 @@ describe("conduct arguments", () => {
       story: "x",
       phase: "2",
       description: "x phase 2",
-      prompt: `${buildPrompt(args, id, started)}${launchNote(cwd, id)}`,
+      prompt: `${launchNote(cwd, id)}${buildPrompt(args, id, started)}`,
       cwd,
       addDirs: ["/r/tmp/worktrees"],
       model: "fable",

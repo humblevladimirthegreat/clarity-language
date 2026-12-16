@@ -291,7 +291,7 @@ export function claudeArgs(args: LaunchArgs, session: string, started: Date = ne
 }
 
 /**
- * The launch request of a phase owner under the session transport: `buildPrompt`'s prompt with `launchNote`, its
+ * The launch request of a phase owner under the session transport: `buildPrompt`'s prompt after `launchNote`, its
  * session id the request id; the run worktree `cwd` and the unit worktrees' folder `units` (`--add-dir` of a `-p`
  * launch); the model and effort; the context threshold and the Fable override in place of their variables; the
  * report's path, the launch log and the line's key (the request id), and the HEAD at the launch.
@@ -305,7 +305,7 @@ export function phaseRequest(args: LaunchArgs, o: { id: string; cwd: string; uni
     story: args.name,
     phase: args.phase,
     description: `${args.name} phase ${args.phase}`,
-    prompt: `${buildPrompt(args, o.id, o.started, o.issues)}${launchNote(o.cwd, o.id)}`,
+    prompt: `${launchNote(o.cwd, o.id)}${buildPrompt(args, o.id, o.started, o.issues)}`,
     cwd: o.cwd,
     addDirs: [o.units],
     model: args.model,

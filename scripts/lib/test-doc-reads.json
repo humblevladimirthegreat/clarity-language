@@ -249,13 +249,14 @@
     "tracked": true
   },
   "scripts/conduct.test.ts": {
-    "hash": "9d86b4f0249a",
+    "hash": "f7704b8f5a6f",
     "reads": [
       "package.json",
       "scripts/hooks/context-threshold.mjs",
       "scripts/hooks/count-calls.mjs",
       "scripts/hooks/fail-closed.mjs",
       "scripts/hooks/fire-log.mjs",
+      "scripts/hooks/launch-of.mjs",
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/git-answers/conduct.json",
       "tsconfig.json"
@@ -323,7 +324,7 @@
     "tracked": true
   },
   "scripts/hooks/count-calls.test.ts": {
-    "hash": "34252bc8c4ec",
+    "hash": "03d16a8f1e68",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -1770,7 +1771,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-procs.test.ts": {
-    "hash": "c38c9277cbcc",
+    "hash": "5eaa85607603",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",

@@ -10,10 +10,23 @@
  * (scripts/lib/launch-requests.ts writes it). Plain `JSON.parse`, no schema, to keep the hooks fast.
  */
 import { closeSync, openSync, readFileSync, readSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 import { tmpRel } from "../../src/tmp-paths.ts";
-import { transcriptPath } from "./count-calls.mjs";
+
+/**
+ * A subagent's transcript file from the hook input: `agent_transcript_path` when given, else
+ * `<transcript_path without .jsonl>/subagents/agent-<agent_id>.jsonl` (this project's layout), else null.
+ * count-calls.mjs re-exports it.
+ */
+export function transcriptPath(input) {
+  const direct = input?.agent_transcript_path;
+  if (typeof direct === "string" && direct) return direct;
+  const session = input?.transcript_path;
+  const agentId = input?.agent_id;
+  if (typeof session !== "string" || !session || typeof agentId !== "string" || !agentId) return null;
+  return join(session.replace(/\.jsonl$/, ""), "subagents", `agent-${agentId}.jsonl`);
+}
 
 /** How much of the transcript's start the lookup reads: the prompt is its first line. */
 export const HEAD_BYTES = 32 * 1024;
@@ -66,4 +79,36 @@ export function launchOf(input, root) {
     throw error;
   }
   return JSON.parse(text); // written whole by a rename, so a file that is no JSON is a bug, and throws
+}
+
+/** The `parentAgentId` of a subagent transcript's `.meta.json`, or null when it has none, is missing or is not JSON yet. */
+function parentAgentOf(file) {
+  let text;
+  try {
+    text = readFileSync(file.replace(/\.jsonl$/, ".meta.json"), "utf8");
+  } catch (error) {
+    if (error?.code === "ENOENT") return null;
+    throw error;
+  }
+  try {
+    const parent = JSON.parse(text)?.parentAgentId;
+    return typeof parent === "string" && parent ? parent : null;
+  } catch (error) {
+    // fallback: Claude Code writes the meta file, which a hook may read before it is whole; it reads as no parent
+    if (error instanceof SyntaxError) return null;
+    throw error;
+  }
+}
+
+/**
+ * The launch request of the phase-owner subagent that started the subagent of hook input `input` (a leaf), from the
+ * main checkout `root`, or null: the leaf's `.meta.json` names its parent agent, whose transcript beside it `launchOf`
+ * reads. Null for a leaf of a `-p` owner (whose agent has no parent), and for any parent that is no launched owner.
+ */
+export function parentLaunchOf(input, root) {
+  const file = transcriptPath(input);
+  if (!file || typeof root !== "string" || !root) return null;
+  const parent = parentAgentOf(file);
+  if (!parent) return null;
+  return launchOf({ agent_type: "phase-owner", agent_id: parent, agent_transcript_path: join(dirname(file), `agent-${parent}.jsonl`) }, root);
 }

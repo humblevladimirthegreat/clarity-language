@@ -4,8 +4,9 @@
  * (a leaf, a specialist, a research report). Wired in .claude/settings.json. The first time the agent's context passes the
  * context threshold, it tells the agent to finish the item it is on (a researcher: to stop reading and write its
  * report) and report; it fires once per agent. The threshold is the phase
- * owner's: `PHASE_OWNER_CONTEXT` when the session's environment sets it to a positive number (a phase owner's leaves
- * inherit it), else DEFAULT_THRESHOLD. context-threshold.mjs tells the phase owner itself.
+ * owner's: `PHASE_OWNER_CONTEXT` when the session's environment sets it to a positive number (a `-p` phase owner's leaves
+ * inherit it), else the launch request's `contextThreshold` of the owner subagent that started the agent (the session
+ * transport, launch-of.mjs), else DEFAULT_THRESHOLD. context-threshold.mjs tells the phase owner itself.
  *
  * Acts only for the agent types in WARNED, keyed by the hook input's `agent_id`, with a marker file per agent under
  * tmp/cache/worker-context/. The context is input plus cache read plus cache write of the agent's latest call, read
@@ -22,6 +23,7 @@ import { pathToFileURL } from "node:url";
 import { tmpPath } from "../../src/tmp-paths.ts";
 import { logFire } from "./fire-log.mjs";
 import { failClosed } from "./fail-closed.mjs";
+import { mainRoot, parentLaunchOf, transcriptPath } from "./launch-of.mjs";
 
 /** Agent types the idle nudge counts: those that write items as they go. */
 export const COUNTED = new Set(["worker", "checkpoint-writer"]);
@@ -77,18 +79,8 @@ export function idleDue(dir, agentId, wrote) {
   return n >= IDLE;
 }
 
-/**
- * The worker's transcript file from the hook input: `agent_transcript_path` when given, else
- * `<transcript_path without .jsonl>/subagents/agent-<agent_id>.jsonl` (this project's layout), else null.
- */
-export function transcriptPath(input) {
-  const direct = input?.agent_transcript_path;
-  if (typeof direct === "string" && direct) return direct;
-  const session = input?.transcript_path;
-  const agentId = input?.agent_id;
-  if (typeof session !== "string" || !session || typeof agentId !== "string" || !agentId) return null;
-  return join(session.replace(/\.jsonl$/, ""), "subagents", `agent-${agentId}.jsonl`);
-}
+/** The worker's transcript file from the hook input (launch-of.mjs owns it). */
+export { transcriptPath };
 
 /** The last `TAIL_BYTES` of `file` as text, or null when the file does not exist yet; any other read error throws. */
 export function readTail(file) {
@@ -138,10 +130,16 @@ export function contextTokens(tail) {
   return null;
 }
 
-/** The threshold `env` gives a worker: `THRESHOLD_ENV` when it is a positive number, else DEFAULT_THRESHOLD. */
-export function workerThreshold(env) {
+/**
+ * The threshold a worker gets: `THRESHOLD_ENV` in `env` when it is a positive number (a `-p` owner's leaves inherit it);
+ * else, for a leaf of an owner that runs as a subagent of the driver session, its owner's launch request's
+ * `contextThreshold` (`parentLaunchOf`, read from the main checkout `root`); else DEFAULT_THRESHOLD.
+ */
+export function workerThreshold(env, input = null, root = null) {
   const n = Number(env?.[THRESHOLD_ENV]);
-  return Number.isFinite(n) && n > 0 ? n : DEFAULT_THRESHOLD;
+  if (Number.isFinite(n) && n > 0) return n;
+  const owner = input && root ? parentLaunchOf(input, root)?.contextThreshold : null;
+  return typeof owner === "number" && owner > 0 ? owner : DEFAULT_THRESHOLD;
 }
 
 /** The text an agent of type `type` gets, naming its context and the threshold. */
@@ -173,7 +171,7 @@ export function contextDue(input, env, dir, context = (file) => contextTokens(re
   if (existsSync(marker)) return null;
   const file = transcriptPath(input);
   const tokens = file ? context(file) : null;
-  const limit = workerThreshold(env);
+  const limit = workerThreshold(env, input, mainRoot(input, env));
   if (typeof tokens !== "number" || tokens < limit) return null;
   mkdirSync(dir, { recursive: true });
   writeFileSync(marker, `${new Date().toISOString()} ${tokens}\n`);

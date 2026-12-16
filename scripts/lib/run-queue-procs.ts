@@ -215,7 +215,7 @@ function launchResult(file: string, start: Date): unknown | null {
 }
 
 /**
- * The launch request of a queue agent under the session transport (queues.md#the-driver-session): its prompt with
+ * The launch request of a queue agent under the session transport (queues.md#the-driver-session): its prompt after
  * `launchNote`, no context threshold and no Fable override (a `-p` launch of these roles sets neither variable), its
  * result file and launch-log line, and the agent to resume.
  */
@@ -228,7 +228,7 @@ export function agentRequest(launch: AgentLaunch, o: { id: string; runs: string;
     story: launch.id,
     phase: null,
     description: `${launch.role} ${launch.id}${launch.tag ? ` ${launch.tag}` : ""}`,
-    prompt: `${launch.prompt}${launchNote(launch.cwd, o.id)}`,
+    prompt: `${launchNote(launch.cwd, o.id)}${launch.prompt}`,
     cwd: launch.cwd,
     addDirs: [],
     model: launch.model,

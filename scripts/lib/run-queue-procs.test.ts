@@ -162,7 +162,7 @@ describe("run-queue procs: a launch through the driver session", () => {
         story: launch.id,
         phase: null,
         description: `retro ${launch.id}`,
-        prompt: `Go over the run.${launchNote(cwd, r.id)}`,
+        prompt: `${launchNote(cwd, r.id)}Go over the run.`,
         cwd,
         addDirs: [],
         model: "opus",
