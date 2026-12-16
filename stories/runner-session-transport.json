@@ -31,23 +31,6 @@
     "by": "agent",
     "value": 1
   },
-  "sessionBuild": {
-    "claimed": "2026-12-16T15:01:27.028Z",
-    "landingBegun": {
-      "at": "2026-12-16T15:51:04.177Z",
-      "main": "f63a5c279ed73b436522588de0dac530091e4f40",
-      "step": "merged",
-      "tip": "72c40bfc0d68189d29d5a352f43a6a3c93bd9f4b"
-    },
-    "reading": {
-      "resets_at": "2026-12-22T03:00:00.000Z",
-      "used": 18
-    },
-    "sessions": [
-      "1a7894e0-733b-4145-8d73-9a6686b9a378"
-    ],
-    "worktree": ".claude/worktrees/runner-session-transport"
-  },
   "skipRetro": false,
   "staged": {}
 }
