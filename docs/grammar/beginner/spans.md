@@ -27,7 +27,7 @@ Sections named by data:
 - #exact-approximate-proper: 2 construction homes, 1 discourse slot cell, 9 grammar row cites (src/grammar/)
 - #loans: 1 construction home, 1 interpreter class, 10 grammar row cites (src/grammar/)
 - #y-spans: 1 rejection, 1 grammar row cite (src/grammar/)
-- #asides-th: 1 construction home, 1 interpreter class, 7 boundary cells, 11 discourse slot cells, 7 grammar row cites (src/grammar/)
+- #asides-th: 1 construction home, 1 interpreter class, 7 boundary cells, 11 discourse slot cells, 8 grammar row cites (src/grammar/)
 - #pos: 1 rejection, 9 grammar row cites (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- spans.md
@@ -41,7 +41,7 @@ Some parts of a sentence aren't ordinary Ageben words: a quote of what someone s
 <a id="writing-vs-speech"></a>
 <!-- Agent summary: cite = role letter + `[…]` around quoted wording (what someone said, a title, a proverb as words). The whole span fills one role: `d[azozon]` = direct object of *said*. A quoted sentence keeps a role letter on each word inside; in the outer sentence the quote has only the letter before the bracket: `zazozon d[zalazun vezuvel] vezuyol.` = Azozon said "Alazun sleeps." A cite is a closed box: a word outside applies to the quote as a whole, never to the words inside, and nothing inside applies outside. Cue: `[…]` like quote marks. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #writing | rows b56d3ef3f346 | prose 7d558c189538 | confirmed by agent 2026-12-16, prose changed
+stamp: #writing | rows 7a6ebb576e2a | prose 7d558c189538 | confirmed by agent 2026-12-16, prose unchanged
 rows: 9 (src/grammar/spans/core.ts)
 family quote | seat body | order text | forms unit:writingSpan/nested
   in a short reply: carried
@@ -61,7 +61,8 @@ row token.writingSpan | word | allowed
   accept: zazozon d[azozon] vezuyol.
 row token.writingSpanSlot | word | allowed
   reads: structure | key wordFamily:writingSpan
-  also cites: spans.md#asides-th
+  solve: fn dropAsides | takes unit:writingSpan
+  also cites: spans.md#asides-th, spans.md#asides-th
   accept: zazozon vezuvel th(odoze).
 row word.family.writingSpan | word | allowed
   reads: structure | key wordFamily:writingSpan

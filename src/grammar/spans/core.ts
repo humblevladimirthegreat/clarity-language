@@ -57,7 +57,19 @@ export const grammar = {
       cite: [
         { anchor: "spans.md#writing", quote: "To quote wording (what someone said, a title, a proverb as words), write the role letter, then square brackets around the quoted words." },
         { anchor: "spans.md#asides-th", quote: "To add a side comment in parentheses, write a role letter, then **`(`** … **`)`**." },
+        { anchor: "spans.md#asides-th", quote: "That’s why you can drop the aside and the sentence means the same." },
       ],
+      solve: {
+        fn: "dropAsides",
+        takes: ["unit:writingSpan"],
+        table: {
+          row: 65,
+          title: "An aside: a side comment, which the sentence means the same without",
+          keys: "`unit:writingSpan` (detail `aside`: `th(…)`, `h(…)`, `ɡ(…)`, `gl(…)`, `w(…)`)",
+          anchors: "`spans.md#asides-th`",
+          program: "The rows of the sentence with the aside dropped, with the same lines (`zazozon vowurol th(zalazun vezuvel).`: `holds(owuro(z(azozo))) :- on(\"t:0.0\").`); the aside's own words derive nothing, and the aside goes to `Translation.notes`. `translate()` takes every aside out of the log's readings before the first row and puts them back after the last, and `match()` asks nothing for an aside in a query. An aside that is the clause's predicate (`zodozel g(gerulol).`), an aside whose words do not parse, and every cite stay left",
+        },
+      },
       accept: ["zazozon vezuvel th(odoze).", "zazozon w(zazozon vezuyol) gerulol dodozel vayebel.", "zodozel g(gerulol) vowurol."],
       reject: [],
     },
@@ -337,10 +349,10 @@ export const grammar = {
       { anchor: "span-nesting.md#advanced-what-changes", quote: "Both quotes trail off; with **`|`**, the closer also shuts every span still open. :::", why: "a practice answer; the rule is `closedSpanBracket`" },
     ],
     pending: [
-      { anchor: "spans.md#exact-approximate-proper", quote: "With no mark, you claim the **exact** words as they were said.", why: "a reading of the bare span: the solver leaves every turn with a span (`noRow unit:writingSpan`), so no row reads it" },
-      { anchor: "spans.md#exact-approximate-proper", quote: "You claim its whole meaning, and its words only roughly.", why: "a reading of `~`: the solver leaves every turn with a span (`noRow unit:writingSpan`), so no row reads it" },
+      { anchor: "spans.md#exact-approximate-proper", quote: "With no mark, you claim the **exact** words as they were said.", why: "a reading of the bare cite: the solver leaves every turn with a cite (`noRow unit:writingSpan`), so no row reads it" },
+      { anchor: "spans.md#exact-approximate-proper", quote: "You claim its whole meaning, and its words only roughly.", why: "a reading of `~`: the solver leaves every turn with a cite (`noRow unit:writingSpan`), so no row reads it" },
       { anchor: "spans.md#loans", quote: "Write no letter after the closing `>`.", why: "`zazozon d<kimchi>l vayebel.` fails in the word grammar with no rejection id, so no row can name it" },
-      { anchor: "spans.md#asides-th", quote: "Put it in a `w(…)` aside before `gerulol`, and only the color is what Azozon says:", why: "a reading of a `w(…)` aside: the solver leaves the turn (`noRow unit:writingSpan`), so no row reads it" },
+      { anchor: "spans.md#asides-th", quote: "Put it in a `w(…)` aside before `gerulol`, and only the color is what Azozon says:", why: "what a `w(…)` aside comments on: the solver drops every aside (translation row 65), so no row reads which word one is about" },
       { anchor: "spans.md#writing", quote: "A word in your sentence applies to the quote as a whole, never to the words inside it, and nothing inside the brackets applies to your sentence.", why: "the quote box's traits (word-reach.md#boxes): the scope stage's quote cells (`QUOTE_ACTS`, `QUOTE_TOPICS`, boundaries.ts) run it; no row field states what a box lets in" },
       { anchor: "spans.md#loans", quote: "Like a cite, it is a closed box: a word in your sentence applies to the span as a whole, never to the spelling inside it.", why: "the inside of an opaque span is no Ageben (`word.family.foreign`), so nothing can reach it; no row field states what a box lets in" },
       { anchor: "spans.md#asides-th", quote: "Only a pronoun or other pointer reaches in: it may point back to the outer sentence or to the sentences before it.", why: "the aside box's traits (word-reach.md#boxes): the holder family's `aside` boundary cell (knowing/holder.ts) blocks the rest; no row field states what a box lets in" },

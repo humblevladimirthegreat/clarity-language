@@ -8,6 +8,7 @@ import { Translator } from "./translate.js";
 import { although } from "./translate-although.js";
 import { hinge, nounCondition, nounHinge } from "./translate-conditions.js";
 import { clauseList, duringRules, excepted, resumedDetails, talkRules } from "./translate-links.js";
+import { dropAsides } from "./translate-aside.js";
 import { prefixedKind } from "./translate-numeric.js";
 import { motiveRow, sakeRow } from "./translate-sake.js";
 import { abilityOf } from "./translate-ability.js";
@@ -37,6 +38,7 @@ export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   abilityOf,
   although,
   clauseList,
+  dropAsides,
   duringRules,
   excepted,
   fill,
