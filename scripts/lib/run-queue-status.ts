@@ -15,6 +15,7 @@ import { storedSettings } from "./runner-settings-store.ts";
 import { pickSettings, underWayOf, whenEachEnds } from "./backlog-queue.ts";
 import { git, type GitRun } from "./git-run.ts";
 import { parallelEpic } from "./run-queue-slots.ts";
+import { fileDecisions } from "./backlog-decisions.ts";
 import { costTotal } from "./run-queue-state.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { decisionLines, parkHead, parkViewOf, storeReads, type StoreReads } from "./runner-status.ts";
@@ -138,6 +139,11 @@ export type BacklogStoryView = {
   stop: { reason: string } | null;
   /** The park on the story itself (`blockers`), null with none or lifted; its epic's park is on the epic's view. */
   park: Park | null;
+  /**
+   * The open decisions of the story file's own **Open decisions** (its `user decision open` block), each numbered as the
+   * file numbers it, so `decide` answers it in the file; empty when it has none or a park of its own, which holds them.
+   */
+  decisions: Park["decisions"];
   /** Whether its own park is lifted (every decision answered) and it has no stop, so the runner's next pick takes it up. */
   settled: boolean;
   /** `blocks`: each block of a story that is not ready, its text the line `next --explain` prints; empty when it is. */
@@ -209,6 +215,13 @@ function holdWhy(backlog: Backlog, id: string): string | null {
   return block !== null && "hold" in block ? block.hold.why : null;
 }
 
+/** The open decisions of a story body's **Open decisions**, as a park holds them: number, text, recommendation, confidence. */
+function openFileDecisions(body: string): Park["decisions"] {
+  return fileDecisions(body)
+    .filter((d) => d.answer === null)
+    .map((d) => ({ n: d.n, text: d.text, recommendation: d.recommendation, confidence: d.confidence }));
+}
+
 function storyView(backlog: Backlog, story: Story, state: StoryState, reads: StoreReads): BacklogStoryView {
   const r = readiness(backlog, story);
   const stop = shownStop(backlog, story, state);
@@ -226,6 +239,7 @@ function storyView(backlog: Backlog, story: Story, state: StoryState, reads: Sto
     stop: stop ? { reason: stop.reason } : null,
     settled: stop === null && reads.lifted(story.id),
     park: park?.on === "story" ? park.park : null,
+    decisions: park?.on === "story" ? [] : openFileDecisions(story.body),
     ready: r.ready,
     blocks: r.ready ? [] : r.blocks,
     spent: costTotal(state.spent ?? []),

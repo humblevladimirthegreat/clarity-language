@@ -9,7 +9,7 @@ import { numberOrNull } from "./controls.ts";
 import { byId, el, badge, type Child } from "./dom.ts";
 import { liveStories } from "./live-stories.ts";
 import { agentCell, agentEditable } from "./agent-selects.ts";
-import { editingIn, parkPanel } from "./parks.ts";
+import { editingIn, fileDecisionsPanel, parkPanel } from "./parks.ts";
 import { post, getJson } from "./server.ts";
 import { itemReadiness, epicSummary, kindChip, statusCell, shownBlocks, stopText } from "./stage-view.ts";
 import { lastStatus, renderStatus } from "./status-panel.ts";
@@ -182,7 +182,7 @@ function refillControls(epic: string, refill: NonNullable<BacklogItemView["refil
   return parts;
 }
 
-/** The **Backlog** column from `view`: first, when the last poll failed with the server answering, why (`backlogProblem`); then each item's head (badges, priority, summary, park), then its stories, each a status and id line, its open menu's line, a line of its menu toggle, **Next**, **Stop after** and **Build in session**, then, at the right, effort and model (selects for a story not taken up), size and (in an epic) priority, then its stop or blocks and park; then the open opportunities. */
+/** The **Backlog** column from `view`: first, when the last poll failed with the server answering, why (`backlogProblem`); then each item's head (badges, priority, summary, park), then its stories, each a status and id line, its open menu's line, a line of its menu toggle, **Next**, **Stop after** and **Build in session**, then, at the right, effort and model (selects for a story not taken up), size and (in an epic) priority, then its stop or blocks, and its park or the open decisions in its file; then the open opportunities. */
 export function renderBacklog(view: BacklogView): void {
   if (editingIn(backlogBox)) return;
   const parts: Node[] = [];
@@ -309,8 +309,10 @@ export function renderBacklog(view: BacklogView): void {
         more.colSpan = heads.length;
         table.append(line("story-data-row", more));
       }
-      if (story.park && !carded.has(story.id)) {
-        const cell = el("td", undefined, parkPanel(story.id, story.park));
+      // A story with a decision open in its own file and no park answers it in its row the same way.
+      const decide = story.park ? (carded.has(story.id) ? null : parkPanel(story.id, story.park)) : story.decisions.length > 0 ? fileDecisionsPanel(story.id, story.decisions) : null;
+      if (decide) {
+        const cell = el("td", undefined, decide);
         cell.colSpan = heads.length;
         table.append(line("story-data-row", cell));
       }
