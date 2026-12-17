@@ -495,6 +495,8 @@ const ROWS: Row[] = [
   { invalid: "zazozon d[ azozon th(hugowul |)] vezuyol.", rejection: "closedSpanBracket", valid: "zazozon d[ azozon th(hugowul |) vezuyol." },
   // With no close-all too: a closing bracket with no span open closes nothing, whichever bracket it is.
   { invalid: "zazozon d[ azozon ] ] vezuyol.", rejection: "closedSpanBracket", valid: "zazozon d[ azozon ] vezuyol." },
+  { invalid: "zodozel veruvol. om blazozon.", rejection: "genitiveHost", valid: "zodozel om blalazun veruvol. om blazozon." },
+  { invalid: "zodozel om blalazun dogozel om blahelan vayebel. om blazozon.", rejection: "genitiveHost", valid: "yel zodozel om blar vowurol. om blazozon." },
   { invalid: "zazozon d<README> > vezuyol.", rejection: "closedSpanBracket", valid: "zazozon d<README> vezuyol." },
   // At the front too: `barl` right after the hook makes it an extra-noun hook, not glue (hooks.md#discourse-hooks).
   { invalid: "ol blarl zalazun vezuvel.", rejection: "hookStandIn", valid: "ul blarl zalazun vezuvel" },

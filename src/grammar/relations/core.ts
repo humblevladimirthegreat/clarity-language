@@ -306,6 +306,9 @@ export const grammar = {
         { anchor: "social-ties.md#genitive", quote: "`om` always needs a noun on its left: it belongs to the nearest noun before it (after that noun's `/ɡ/` words)." },
         { anchor: "social-ties.md#genitive", quote: "After a verb or at the start of a sentence there is no thing for B to use, so `om` + `bl-` can't go there: what you get is not a sentence at all." },
         { anchor: "social-ties.md#genitive", quote: "In `zodozel om blazozon veruvol.` it follows `zodozel`; move `om` and `blazozon` to the end, after `veruvol`, and you no longer have a sentence." },
+        // A reply of `om` + `bl-` alone has no noun either: it needs the one `om` + `bl-` of the sentence before (`enforceVerbless`, enforce-structure.ts).
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "The sentence before must have `om` with a `bl-` word exactly once." },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "If it has none, or two or more, the reply has no place to go and is not a sentence." },
       ],
       accept: [{ text: "zodozel om blazozon veruvol.", teach: true }],
       reject: [
@@ -313,6 +316,9 @@ export const grammar = {
         { text: "om blazozon zodozel veruvol.", rejection: "genitiveHost" },
         { text: "zazozon vowurol om blalazun.", rejection: "genitiveHost" },
         { text: "om blazozon veruvol.", rejection: "genitiveHost" },
+        { text: "zodozel veruvol. om blazozon.", rejection: "genitiveHost" },
+        { text: "zodozel om blalazun dogozel om blahelan vayebel. om blazozon.", rejection: "genitiveHost" },
+        { text: "zodozel om blalazun veruvol. zogozel. om blazozon.", rejection: "genitiveHost" },
       ],
     },
   ],

@@ -150,12 +150,42 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     ["a lone topic word is kept", "zazozon vowurol. xanar.", "v:-"],
     ["a lone sake word is kept", "zazozon vowurol. thomam thobathumum.", "[thomam] [thobathumum] v:-"],
     ["a subject and an intention adverb with nothing before is a bare *can't*", "zazozon hodaxol.", "[hodaxol] v:- z:zazozon"],
+    ["a hook's blank goes with its hook (fill-ask-jobs.md#where)", "yel el blar zazozon vowurol. el blohahal.", "[blohahal] v:vowurol z:zazozon h:el"],
   ];
   it("fill-ask-jobs.md#short-replies: each short reply rebuilds the clause before", () => {
     assert.deepEqual(
       cases.map(([name, text]) => [name, shape(last(text))]),
       cases.map(([name, , want]) => [name, want]),
     );
+  });
+
+  it("fill-ask-jobs.md#short-replies: a reply of `om` + `bl-` alone takes the place of the one `om` + `bl-` before it", () => {
+    /** The users a reading names, each as its noun, hook and user, with the binder frames beside them. */
+    const users = (reading: Reading): string[] => {
+      const out: string[] = reading.frames.map((f) => `[${f.words[0]?.raw}]`);
+      for (const term of Object.values(reading.claim.roles)) {
+        if (term.kind !== "thing") continue;
+        for (const d of term.details) out.push(`${term.head.raw} ${d.key} ${d.words[0]?.raw} ${d.hosted && "word" in d.hosted ? d.hosted.word.raw : d.hosted?.kind === "thing" ? d.hosted.head.raw : "-"}`);
+      }
+      return [...out, ...reading.claim.details.map((d) => `claim ${d.key}`)];
+    };
+    const rows: [string, string, string[]][] = [
+      ["it fills the blank of *whose?*", "yel zodozel om blar vowurol. om blazozon.", ["[zodozel]", "zodozel hookJob:genitive om blazozon"]],
+      ["it corrects the user", "zodozel om blalazun veruvol. om blazozon.", ["[zodozel]", "zodozel hookJob:genitive om blazozon"]],
+      ["the user it replaces takes its binder with it", "zodozel om blogozel veruvol. om blohahal.", ["[blohahal]", "[zodozel]", "zodozel hookJob:genitive om blohahal"]],
+      ["a second reply replaces the first", "yel zodozel om blar vowurol. om blazozon. om blalazun.", ["[zodozel]", "zodozel hookJob:genitive om blalazun"]],
+      ["a later reply keeps the user", "yel zodozel om blar vowurol. om blazozon. hadurom.", ["[zodozel]", "zodozel hookJob:genitive om blazozon", "claim unit:h"]],
+    ];
+    assert.deepEqual(
+      rows.map(([name, text]) => [name, users(last(text))]),
+      rows.map(([name, , want]) => [name, want]),
+    );
+    // The noun's binder frame hosts the term the role holds, so a later reply that replaces the noun drops both.
+    const reading = last("zodozel om blalazun veruvol. om blazozon.");
+    assert.equal(reading.frames[0]!.hosted, reading.claim.roles.z);
+    // The sentence before stays as it was said.
+    const [first] = readParse(parse("zodozel om blalazun veruvol. om blazozon.", tables));
+    assert.deepEqual(users(first!), ["[zodozel]", "zodozel hookJob:genitive om blalazun"]);
   });
 
   const citations: [string, string, string][] = [
