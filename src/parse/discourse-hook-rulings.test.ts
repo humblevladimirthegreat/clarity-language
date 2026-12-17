@@ -56,11 +56,11 @@ describe("discourse-hook rulings", () => {
 
   it("gives a hook right after a linker or a clause join the discourse job, a second one too, and a hook + /b/ there its front job", () => {
     const cases: [string, string[]][] = [
-      ["xahom al zalazun vezuvel.", ["discourse"]],
-      ["xahom al blazozon zalazun vezuvel.", ["extraNoun"]],
+      ["zazozon vowurol. xahom al zalazun vezuvel.", ["discourse"]],
+      ["zazozon vowurol. xahom al blazozon zalazun vezuvel.", ["extraNoun"]],
       ["zazozon vowurol xam ur zalazun vezuvel.", ["discourse"]],
       ["zazozon vowurol xam al el zalazun vezuvel.", ["discourse", "discourse"]],
-      ["al el zalazun vowurol.", ["discourse", "discourse"]],
+      ["zazozon vowurol. al el zalazun vowurol.", ["discourse", "discourse"]],
     ];
     assert.deepEqual(
       cases.map(([text]) => [text, hookJobs(text)]),

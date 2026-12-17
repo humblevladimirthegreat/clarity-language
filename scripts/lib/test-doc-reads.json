@@ -3689,7 +3689,7 @@
     "tracked": true
   },
   "src/find/query.test.ts": {
-    "hash": "3cd76711f48b",
+    "hash": "8dca8b12ce3d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4496,7 +4496,7 @@
     "tracked": true
   },
   "src/interpret/ask.test.ts": {
-    "hash": "deaf4cd136ae",
+    "hash": "3e7dcfe942da",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4555,7 +4555,7 @@
     "tracked": true
   },
   "src/interpret/equal.test.ts": {
-    "hash": "cb3645e30ef7",
+    "hash": "ef43f6eff9aa",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4871,7 +4871,7 @@
     "tracked": true
   },
   "src/interpret/solve-rounds.test.ts": {
-    "hash": "1cbe8411ec9b",
+    "hash": "e1f40fd88e9b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5694,7 +5694,7 @@
     "tracked": true
   },
   "src/parse/discourse-hook-rulings.test.ts": {
-    "hash": "461ac6750448",
+    "hash": "d662df1a8508",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5860,7 +5860,7 @@
     "tracked": true
   },
   "src/parse/morph-gloss.test.ts": {
-    "hash": "0da68c490223",
+    "hash": "100fc03c37e5",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6809,7 +6809,7 @@
     "tracked": true
   },
   "src/round-trip/round-trip.test.ts": {
-    "hash": "e34a7ce46921",
+    "hash": "e448f09131d8",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

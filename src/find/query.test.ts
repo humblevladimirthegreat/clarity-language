@@ -79,8 +79,8 @@ describe("example words", () => {
     );
   });
   it("includes left-edge hooks", () => {
-    const { words } = sentence("er zazozon vowurol.");
-    assert.ok(matchesTerm(words[0]!, parseTerm("family=hook,ending=r")));
+    const { words } = sentence("zalazun veruvol. er zazozon vowurol.");
+    assert.ok(matchesTerm(words[2]!, parseTerm("family=hook,ending=r")));
   });
   it("matches adjacent sequences only", () => {
     const { words } = sentence("zalazun vezuyol thewom blazozon.");

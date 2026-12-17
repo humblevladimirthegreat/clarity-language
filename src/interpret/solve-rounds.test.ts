@@ -588,12 +588,12 @@ describe("solve: links that add no term (R4d-1 to R4d-5, R4d decisions O-1, O-4,
     assert.equal(await said(lk("lk25"), "yel zalazun vezuvel."), "yes");
     assert.equal(await said(lk("lk26"), "yel zalazun vowurol."), "yes");
     assert.equal(await said(lk("lk27"), "yel zahelan godozel."), "yes");
-    assert.deepEqual(notes(lk("lk24")), ["t:0.0 edge:hook"]);
+    assert.deepEqual(notes(lk("lk24")), ["t:1.0 edge:hook"]);
   });
 
   it("O-4: lk40, -r claims as -l does, with the word in the notes; on a question too", async () => {
     assert.equal(await said(lk("lk40"), "yel zazozon vowurol."), "yes");
-    assert.deepEqual(notes(lk("lk40")), ["t:0.0 edge:polar"]);
+    assert.deepEqual(notes(lk("lk40")), ["t:1.0 edge:polar"]);
     assert.equal(await said(lk(ask("yel zalazun vowurol."), "Alazun: yaor."), "yel zalazun vowurol."), "yes");
   });
 });

@@ -133,15 +133,15 @@ const LINES: [string, string][] = [
   ["welazem", "w-very"],
   ["yom", "y-request"],
   // inclusive census turn
-  ["yaol zuwen zam zawan zal guzemel.", "y-yes | [[z-speaker | z-and.open] | z-listener | z-and | g-sleepy]"],
+  ["zahelan veruvol. yaol zuwen zam zawan zal guzemel.", "z-Ahelan | v-run . y-yes | [[z-speaker | z-and.open] | z-listener | z-and | g-sleepy]"],
   // ability + value motive
-  ["yuol zuwen vowuroxol thuwathom.", "y-no | z-speaker | v-walk-unable-temporary | th-competence-motive-for-a-while"],
+  ["zahelan veruvol. yuol zuwen vowuroxol thuwathom.", "z-Ahelan | v-run . y-no | z-speaker | v-walk-unable-temporary | th-competence-motive-for-a-while"],
   // numbered alternative + unmet pleasure
   ["xrowul zobevam grobal. zuwenx thodethur.", "x-starting-with | z-problem | g-1st . z-speaker-x | th-pleasure-unmet-passing"],
   // literal key is not ideation solution
   ["zegewol wodaxol.", "z-key | w-ABIL-unable-temporary"],
   // inclusive we
-  ["yaol xahom zayan thagor vowurol vul.", "y-yes | x-therefore | z-interlocutors | th-plan-sketch | [v-walk | v-not]"],
+  ["zahelan veruvol. yaol xahom zayan thagor vowurol vul.", "z-Ahelan | v-run . y-yes | x-therefore | z-interlocutors | th-plan-sketch | [v-walk | v-not]"],
   // resume with in-text antecedent
   ["yaloxezalan. xezem zaloxezalar thevum verulal.", "y-Alo-x-Ezalan . x-however | z-←Alo-x-Ezalan | th-MEMORY | v-rain"],
   // act words with -r are just formed or for now
@@ -236,7 +236,7 @@ const LINES: [string, string][] = [
   // zuan + shared kind reads the kind itself
   ["zuan gogozel guzemel.", "[z-the-kind | g-cat] | g-sleepy"],
   // reads a hook right after the act word, and a second opening hook, as discourse hooks
-  ["er al zalazun vowurol.", "anyway | additionally | z-Alazun | v-walk"],
+  ["zahelan veruvol. er al zalazun vowurol.", "z-Ahelan | v-run . anyway | additionally | z-Alazun | v-walk"],
   // glosses the topic pronoun and its topic word
   ["xazozonx zalenx vehohel.", "x-Azozon-x | z-TOPIC-x | v-sit"],
   ["xazozor zalen vehohel.", "x-←Azozon | z-TOPIC | v-sit"],
@@ -244,7 +244,7 @@ const LINES: [string, string][] = [
   ["xazozon theyomalen zalazun vudurul.", "x-Azozon | th-CLUES-TOPIC | z-Alazun | v-departure"],
   // glosses a topic word with its own hooks, and the clearing linkers
   ["xodozel om blazozon zalazun vayebel.", "x-dog | [used-by | bl-Azozon] | z-Alazun | v-see"],
-  ["xevewom zazozon vowurol.", "x-next | z-Azozon | v-walk"],
+  ["zahelan veruvol. xevewom zazozon vowurol.", "z-Ahelan | v-run . x-next | z-Azozon | v-walk"],
   // puts the words between the subject and the first verb in the first item, and leaves a joinless verb chain flat
   ["zazozon dabedal vugudol hevam blavulul vehohel val.", "z-Azozon | [[d-popcorn | v-cooking] | [[h-around | bl-fire] | v-sit] | v-and]"],
   ["zazozon vowurol hadurom veruvol.", "z-Azozon | v-walk | h-haste | v-run"],
@@ -262,7 +262,7 @@ const LINES: [string, string][] = [
   // keeps time hinges and restrictors on /h/
   ["habam blarl zazozon vehohel.", "[h-before | bl-that-clause] | z-Azozon | v-sit"],
   // does not read an in-clause hook as discourse because an earlier sentence opened with the same spelling
-  ["al zazozon vowurol. zazozon al zalazun zal vowurol.", "additionally | z-Azozon | v-walk . z-Azozon | including | [z-Alazun | z-and] | v-walk"],
+  ["zahelan veruvol. al zazozon vowurol. zazozon al zalazun zal vowurol.", "z-Ahelan | v-run . additionally | z-Azozon | v-walk . z-Azozon | including | [z-Alazun | z-and] | v-walk"],
 ];
 
 describe("morphGlossLine", () => {

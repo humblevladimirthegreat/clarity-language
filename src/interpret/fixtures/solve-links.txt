@@ -74,16 +74,16 @@ Alazun: yaom.
 = I think so.
 
 @ lk24
-er zazozon vowurol.
-= Anyway, Azozon walks.
+zalazun veruvol. er zazozon vowurol.
+= Alazun runs. Anyway, Azozon walks.
 
 @ lk11
 Alazun: yaol zalazun vowurol.
 = Yes, Alazun walked.
 
 @ lk25
-aol zalazun vezuvel.
-= In fact, Alazun sleeps.
+zazozon vowurol. aol zalazun vezuvel.
+= Azozon walks. In fact, Alazun sleeps.
 
 @ lk16
 Alazun: yoer.
@@ -98,12 +98,12 @@ Alazun: yual.
 = The question doesn't apply.
 
 @ lk27
-ol zahelan godozel.
-= In other words, Ahelan is a dog.
+zazozon vowurol. ol zahelan godozel.
+= Azozon walks. In other words, Ahelan is a dog.
 
 @ lk40
-yaor zazozon vowurol.
-= All right, so Azozon walks, for now.
+zalazun veruvol. yaor zazozon vowurol.
+= Alazun runs. All right, so Azozon walks, for now.
 
 # Links that point back (R4d-6 to R4d-8, R4d decisions O-2, O-3; restrictors.md#only-when-never-hal,
 # in-clause-hooks.md#hook-resume, stand-in-vowels.md#stand-in-back, hooks.md#discourse-hooks). Each entry's links stay
