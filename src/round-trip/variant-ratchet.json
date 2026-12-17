@@ -15,7 +15,7 @@
 
   "carry:channel": 0,
 
-  "claim": 33,
+  "claim": 34,
 
   "edge:force": 53,
 
@@ -61,7 +61,7 @@
 
   "joinSeries:ua": 0,
 
-  "joinSeries:uo": 3,
+  "joinSeries:uo": 0,
 
   "lexReading:number": 6,
 
@@ -113,15 +113,15 @@
 
   "reading:verbSharedNoun": 0,
 
-  "shared:distribute": 7,
+  "shared:distribute": 6,
 
-  "shared:equative": 4,
+  "shared:equative": 2,
 
   "shared:kind": 0,
 
   "shared:ordinary": 10,
 
-  "shared:scale": 12,
+  "shared:scale": 8,
 
   "slot:dependent": 0,
 
@@ -129,7 +129,7 @@
 
   "slot:listener": 20,
 
-  "slot:newMember": 92,
+  "slot:newMember": 88,
 
   "slot:tag": 0,
 

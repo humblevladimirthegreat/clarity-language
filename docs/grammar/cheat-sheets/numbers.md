@@ -447,7 +447,7 @@ Two marker vowels in one word: speak `u` first.
 | Stack | Spoken | Use | Stage |
 |-------|--------|-----|-------|
 | [`_-`](/stacked-markers#stacked-markers) | `rue` | a label whose value is negative: a basement floor (`gruebal`) | A |
-| [`+-`](/stacked-markers#stacked-markers) | `rua` | a symmetric error bound ±N (`gruagel`) | A |
+| [`+-`](/stacked-markers#stacked-markers) | `rua` | a symmetric error bound ±N (`wruagel`) | A |
 | [`#-`](/stacked-markers#stacked-markers) | `ruo` | count from the end | A |
 | [`_#`](/stacked-markers#stacked-markers) | `roe` | a calendar date | A |
 

@@ -145,12 +145,82 @@ export const grammar = {
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.errorBound" }],
       status: "allowed",
       cite: [
-        { anchor: "stacked-markers.md#stacked-markers", quote: "An error bound is a number word of its own." },
-        { anchor: "stacked-markers.md#stacked-markers", quote: "Without `gruabal`, the sentence says *Azozon sees five cats* and gives no bound." },
+        { anchor: "stacked-markers.md#stacked-markers", quote: "An error bound is a `/w/` word." },
+        { anchor: "stacked-markers.md#stacked-markers", quote: "Without `wruabal`, the sentence says *Azozon sees five cats* and gives no bound." },
+        { anchor: "stacked-markers.md#stacked-markers", quote: "A plain bound is in the units of its figure, so `wruabal grazal` is five, give or take one." },
       ],
-      accept: [{ text: "zazozon dogozelx grazal gruabal vayebel.", teach: true }],
+      accept: [
+        { text: "zazozon dogozelx wruabal grazal vayebel.", teach: true }, { text: "zazozon bozerom wruabal gradol vowurol.", teach: true },
+        { text: "zogozelx wruadoyul g+40% vehohel.", teach: true }, "zazozon wruabal hragel vowurol.", "zazozon dogozelx w+-1 g+5 vayebel.",
+        "zazozon dogozelx w+-0.5 g+5 vayebel.", "zazozon dogozelx wruabam grazal vayebel.", "zazozon dogozelx wruaban grazal vayebel.",
+        "zazozon dogozelx wruabal grazal vayebel. zalazun dogozelx wruabar grazal vayebel.",
+      ],
       reject: [],
-      differ: [["zazozon dogozelx grazal vayebel.", "zazozon dogozelx grazal gruabal vayebel."]],
+      differ: [
+        ["zazozon dogozelx grazal vayebel.", "zazozon dogozelx wruabal grazal vayebel."],
+        ["zazozon dogozelx wruabal grazal vayebel.", "zazozon dogozelx wruadol grazal vayebel."],
+      ],
+    },
+    // The bound's place: right before the number word it bounds, a `ra` or `ru` number with digits on `/ɡ/` or `/h/`.
+    // Before any other word the bound keeps the open reservation of `number.reserved.degreeCount`, whose rejection this
+    // row raises (`enforceErrorBound`, enforce-word.ts).
+    {
+      id: "number.errorBoundHost",
+      shape: "partner",
+      rejection: "degreeNumber",
+      slots: [{ letters: ["w"], body: { markers: ["rua"] } }],
+      partner: { side: "after", need: "required", adjacent: true, slot: { letters: ["g", "h"], family: ["number"], body: { markers: ["ra", "ru"], digits: { min: 1 } } } },
+      status: "allowed",
+      cite: [
+        { anchor: "stacked-markers.md#stacked-markers", quote: "It goes right before the number word it bounds and grades that word alone, as any `/w/` word grades the word after it." },
+        { anchor: "stacked-markers.md#stacked-markers", quote: "The number after the bound is a count or an amount with digits, on `/ɡ/` or on `/h/`." },
+        { anchor: "stacked-markers.md#stacked-markers", quote: "A bound with anything else after it has no reading: an adjective, an adverb, a rank, a noun." },
+      ],
+      accept: [{ text: "zazozon dogozelx wruabal grazal vayebel.", teach: true }, "zazozon wruabal hragel vowurol.", "zazozon dogozelx wruabal g+3e vayebel."],
+      reject: [
+        "zazozon zol wruabal gelazem.", "zazozon wruabal hadurom vowurol.", "zazozon dogozelx wruabal grodol vayebel.",
+        "zazozon dogozelx wruabal wruabal grazal vayebel.", "zazozon dogozelx wruabal grar vayebel.", "zazozon dogozelx wruabal grawal vayebel.",
+        "zazozon dogozelx wruabal vayebel.", "zazozon dogozelx wruabal.",
+      ],
+    },
+    // A bound in percentage points needs a figure in percent or points after it: the partner is a figure in percent, and
+    // the pair the rule does not hold for is a bound before a figure in points.
+    {
+      id: "number.errorBoundPoints",
+      shape: "partner",
+      rejection: "boundPointsHost",
+      slots: [{ letters: ["w"], body: { markers: ["rua"], percentPoints: true } }],
+      partner: {
+        side: "after",
+        need: "required",
+        adjacent: true,
+        slot: { family: ["number"], body: { percent: true } },
+        except: [{ host: { letters: ["w"], body: { markers: ["rua"], percentPoints: true } }, partner: { family: ["number"], body: { percentPoints: true } } }],
+      },
+      status: "allowed",
+      message: "a bound in percentage points (`w+-2%*`) goes right before a figure in percent or points (`g+40%`); before any other figure, write the bound in the figure's units (`w+-2`) or in percent of it (`w+-2%`)",
+      cite: { anchor: "stacked-markers.md#stacked-markers", quote: "With `yu` (`%*`) the bound is in percentage points, so the figure after it must itself be in percent or in points." },
+      accept: [{ text: "zogozelx wruadoyul g+40% vehohel.", teach: true }, "zogozelx w+-2%* g+40%* vehohel.", "zazozon dogozelx w+-5% g+100 vayebel."],
+      reject: ["zazozon dogozelx w+-2%* g+5 vayebel.", "zazozon dogozelx wruadoyul grazal vayebel.", "zazozon bozerom wruadoyul gradol vowurol."],
+    },
+    // D-99: among a noun's `/ɡ/` words nothing says which figure a bound reaches, so `rua` on `/ɡ/` is closed. Run
+    // before the percent row (enforce-word.ts), so `g+-2%` fails here.
+    {
+      id: "number.reserved.boundOnG",
+      shape: "word",
+      rejection: "boundOnG",
+      slotsList: "rejected",
+      slots: [{ letters: ["g"], family: ["number"], body: { markers: ["rua"] } }],
+      status: "closed",
+      decision: "D-99",
+      advice: "Put the bound on `/w/`, right before the figure it bounds (`wruabal grazal`).",
+      message: "a plus-or-minus bound is a /w/ word right before the number it bounds (`wruabal grazal`, `w+-2% g+40`); `rua` (`+-`) on /ɡ/ is not used",
+      cite: { anchor: "stacked-markers.md#stacked-markers", quote: "On `/ɡ/`, `rua` is not used: the bound is the `/w/` word before the figure, not a second `/ɡ/` word after it." },
+      accept: [{ text: "zazozon dogozelx wruabal grazal vayebel.", teach: true }],
+      reject: [
+        "zazozon dogozelx grazal gruabal vayebel.", "zogozelx gruabal grazal vehohel.", "zogozelx grazal gruabal gruabal vehohel.", "zogozelx gruabal vehohel.",
+        "zogozelx grazal gruabal.", "zogozelx g+40% gruadol vehohel.", "zogozelx g+-25% vehohel.", "zogozelx gruadozayul vehohel.", "zanal grual vuzuvem.",
+      ],
     },
 
     // ---- the reservations of unassigned-reserved.md § Numbers — free forms: number markers on `/w/`, `/th/`, and stacks ----
@@ -159,7 +229,8 @@ export const grammar = {
       // checks are the row `number.reserved.degreeRank`, and its blank is `wror`), the how-much blank `wrar` (`ra`,
       // `-r`, no digit or code group, no tail), or *barely* / *almost* (`+` or `-`, no group, the tail `e-` alone).
       // Every other number on `/w/` fails here, a blank on another marker (`wrer`, `wrur`, `wruer`, `wruor`) and a
-      // labelled one (`wrewar`) included.
+      // labelled one (`wrewar`) included. The fourth slot is the plus-or-minus bound (`rua` with digits and no digitless
+      // tail; stacked-markers.md#stacked-markers), which `number.errorBoundHost` then holds to its place before a number.
       id: "number.reserved.degreeCount",
       shape: "word",
       rejection: "degreeNumber",
@@ -168,11 +239,12 @@ export const grammar = {
         { letters: ["w"], body: { markers: ["ro"] } },
         { letters: ["w"], endings: ["r"], body: { markers: ["ra"], groupCount: { max: 0 }, tails: [] } },
         { letters: ["w"], body: { markers: ["ra", "ru"], groupCount: { max: 0 }, digits: { min: 0, max: 0 }, tails: ["wu"] } },
+        { letters: ["w"], body: { markers: ["rua"], digits: { min: 1 }, tails: [] } },
       ],
       status: "open",
       note: "Before an adjective a count could be a ratio (*twice as big*) or a difference (*bigger by two*), so no reading is guessable; a blank on another marker, or a labelled degree, asks for nothing a learner would reach for.",
       advice: "A factor is `hradol` / `hrudol` on `/h/`, after the adjective of an equative; *how much?* is `wrar`, and *which place?* is `wror` after `zol` or `zuol`.",
-      message: "a number on /w/ is the how-much blank (wrar), barely / almost, or an ordinal place on a scale (wrodol, or its blank wror); a factor goes on /h/",
+      message: "a number on /w/ is the how-much blank (wrar), barely / almost, an ordinal place on a scale (wrodol, or its blank wror), or a plus-or-minus bound right before the number it bounds (wruabal grazal); a factor goes on /h/",
       cite: [
         {
           anchor: "number-roles.md#number-as-degree",
@@ -181,17 +253,18 @@ export const grammar = {
         { anchor: "number-roles.md#number-as-degree", quote: "A count or a fraction on `/w/` (`w+3`) is not used." },
         { anchor: "number-roles.md#number-as-degree", quote: "With no digits, `/w/` has two blanks: `wrar` *how much?*, and `wror` *which place?* in the same shape as `w#N`." },
         { anchor: "number-roles.md#number-as-degree", quote: "No other blank is used on `/w/` (`wrer`, `wrur`)." },
+        { anchor: "stacked-markers.md#stacked-markers", quote: "A bound with anything else after it has no reading: an adjective, an adverb, a rank, a noun." },
       ],
       accept: [
         { text: "zazozon zol wrodol gelazem.", teach: true }, "zazozon zol wrar gelazem.", { text: "yel zodozel zol wror gelazem.", teach: true }, "zazozon zol wrawul gelazem.",
-        "zazozon zol wruwul gelazem.",
+        "zazozon zol wruwul gelazem.", "zazozon dogozelx wruabal grazal vayebel.",
       ],
       reject: [
         "zazozon zol wragel gelazem.", "zazozon zol wrugel gelazem.", "zazozon zol wregel gelazem.", "zazozon zol w+3 gelazem.",
         "zanal wragel gelazem vuzuvem.", "zazozon zol wruel gelazem.", "zazozon zol wruawal gelazem.",
         "zazozon zol wrewar gelazem.", "zazozon zol w+3e-l gelazem.", "zazozon zol wrer gelazem.", "zazozon zol wrur gelazem.",
         "zazozon zol wruer gelazem.", "zazozon zol wrual gelazem.", "zazozon zol wrewamor gelazem.", "zazozon zol w=_- gelazem.",
-        "yel zodozel zol wruor gelazem.",
+        "yel zodozel zol wruor gelazem.", "zazozon zol wruabal gelazem.", "zazozon wruabal hadurom vowurol.", "zazozon dogozelx wrual grazal vayebel.",
       ],
     },
     {

@@ -324,7 +324,10 @@ const ROWS: Row[] = [
   // Percent: only on a `ra` or `ru` number, written or spoken, and never beside an exponent.
   { invalid: "zogozelx g#25% vehohel.", rejection: "percentMarker", valid: "zogozelx g+25% vehohel." },
   { invalid: "zogozelx grodozayol vehohel.", rejection: "percentMarker", valid: "zogozelx gradozayol vehohel." },
-  { invalid: "zogozelx g+-25%* vehohel.", rejection: "percentMarker", valid: "zogozelx g-25%* vehohel." },
+  { invalid: "zazozon h+-25%* vowurol.", rejection: "percentMarker", valid: "zazozon h-25%* vowurol." },
+  { invalid: "zogozelx g+-25%* vehohel.", rejection: "boundOnG", valid: "zogozelx w+-25%* g+40% vehohel." },
+  { invalid: "zazozon dogozelx w+-2%* g+5 vayebel.", rejection: "boundPointsHost", valid: "zazozon dogozelx w+-2% g+5 vayebel." },
+  { invalid: "zazozon zol wruabal gelazem.", rejection: "degreeNumber", valid: "zazozon dogozelx wruabal grazal vayebel." },
   { invalid: "zogozelx g+2e3% vehohel.", rejection: "percentExponent", valid: "zogozelx g+2000% vehohel." },
   { invalid: "zogozelx grawageyadoyol vehohel.", rejection: "percentExponent", valid: "zogozelx grawageyadol vehohel." },
   { invalid: "zrawageyabayoxezuyol vayebel.", rejection: "percentExponent", valid: "zrageyoxezuyol vayebel." },
