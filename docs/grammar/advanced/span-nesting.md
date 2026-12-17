@@ -36,6 +36,7 @@ row closedSpanBracket | predicate | allowed | rejects closedSpanBracket
   predicate: enforceSpanClosers (kept as code)
   also cites: span-nesting.md#closing-and-nesting-spans
   accept: zazozon d[azozon th(hugowul |] vezuyol.
+  teach: zazozon d[abezum#|] vezuyol.
   reject: zazozon d[azozon th(hugowul |]) vezuyol.
 -->
 

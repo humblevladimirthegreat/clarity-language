@@ -113,6 +113,7 @@ row joinSeries.ae | word | allowed
   reads: structure | key joinSeries:ae
   also cites: set-joins.md#and-or-and-denying-a-whole-list
   accept: zazozon vowurol veruvol vael.
+  teach: zazozon vowurol veruvol vael. ; zedudal zogudal zaem ; zedudal zael ; zedudal zaem
 -->
 
 You already know single-item *just X* and standalone *nothing* / *everything*. The tables below are the rest of the set readings with one item or none. Clause `/x/` joins have standalone and stand-in readings but no single-item one ([clause joins](/joins#clause-joins)).

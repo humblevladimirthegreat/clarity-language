@@ -52,6 +52,7 @@ row word.ending.r | word | allowed
   reads: link | key ending:r
   also cites: pronouns.md#resume-r
   accept: zazozon vowurol. zazozor vehohel.
+  teach: zazozon vowurol. zazozor vehohel. ; zodozel vowurol. zodozer vehohel. ; zodozer vowurol.
 row resolve.content.bound | reach | allowed
   slot: -r
   reach: antecedent
@@ -59,6 +60,7 @@ row resolve.content.bound | reach | allowed
   prefer: realizer pronounLeaf
   also cites: pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role
   accept: zazozon vowurol. zazozor vehohel.
+  teach: zazozon vowurol. zazozor vehohel. ; zodozel vowurol. zodozer vehohel. ; zazozon dodozel vayebel. zodozer veruvol. ; zazozon debahehal vayebel. zalazun debahehar vayebel. ; zazozon welazem gugowul. zalazun welazer gerulol. ; zazozon welazem gelazem. zalazun welazer gugowul. ; zalazun vowurol thohem blerulal. zazozon vowurol thoher. ; zazozon vehohel. zalazun vazozor.
 row resolve.content.unbound | reach | allowed
   slot: -r
   reach: none
@@ -66,18 +68,21 @@ row resolve.content.unbound | reach | allowed
   prefer: realizer pronounLeaf
   also cites: pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, resume-sense.md#resume-sense
   accept: zodozer vowurol.
+  teach: zodozer vowurol. ; zazozon debahehal vayebel. zalazun debaher vayebel.
 row resolve.number.bound | reach | allowed
   slot: -r
   reach: antecedent
   reads: link | key anaphor:number
   also cites: number-markers.md#number-endings
   accept: zalazun dragel vayebel. zazozon drager vayebel.
+  teach: zalazun dragel vayebel. zazozon drager vayebel. ; zazozon d_7 vayebel. zalazun d=_7 vayebel.
 row resolve.role.bound | reach | allowed
   slot: -r
   reach: antecedent
   reads: link | key anaphor:role
   also cites: roles.md#roles
   accept: zazozon vehohel. zwuzehoher vowurol.
+  teach: zazozon vehohel. zwuzehoher vowurol. ; zalazun voguyol. zazozon dwudoguyor vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #resume-r | rows 721097d95cfc | prose 1d2278ca0adb | confirmed by agent 2026-12-15, prose changed
@@ -88,6 +93,7 @@ row resolve.role.unbound | reach | allowed
   reads: link | key anaphor:role
   also cites: roles.md#this-instance-r, roles.md#the-extra-b-party-b, roles.md#beginner-english-to-ageben
   accept: zwuzeduyor vezuvel.
+  teach: zwuzeduyor vezuvel. ; zwuzoguyor vezuvel.
 -->
 
 Once you've named a person or thing, the next sentence can point back to them instead of naming them fresh. The word you point back to is the **antecedent**. Write the role letter for the role the new word has, then the antecedent's **whole stem** (everything between its role letter and its ending), then `-r`. A word built this way is a resume, and it means the most recent word with that same stem. (cue: think of `r` as *resume*: you pick the earlier word up again)
@@ -177,40 +183,49 @@ row word.xFamily.pointer | word | allowed
   reads: link | key xFamily:pointer
   also cites: pronouns.md#role-pointers, pronouns.md#role-pointers
   accept: zazozon vowurol. zwuzer vehohel.
+  teach: zazozon vowurol. zwuzer vehohel.
 row resolve.pointer.bound | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reads: link | key anaphor:pointer
   prefer: realizer pronounLeaf
   also cites: pronouns.md#role-pointers
   accept: zazozon dalazun vayebel. zwuder veruvol.
+  teach: zazozon dalazun vayebel. zwuder veruvol. ; zazozon dalazun vayebel. zahelan dwuder vayebel.
 row pointer.scope.u | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   accept: zazozon vowurol. zwuzer vehohel.
+  teach: zazozon vowurol. zwuzer vehohel.
 row pointer.part.z | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: pronouns.md#role-pointers
   accept: zazozon dalazun vayebel. zwuzer veruvol.
+  teach: zazozon dalazun vayebel. zwuzer veruvol.
 row pointer.part.d | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: pronouns.md#role-pointers
   accept: zazozon dalazun vayebel. zwuder veruvol.
+  teach: zazozon dalazun vayebel. zwuder veruvol.
 row pointer.part.b | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: pronouns.md#role-pointers
   accept: zazozon vezuyol balazun. zwuber veruvol.
+  teach: zazozon vezuyol balazun. zwuber veruvol.
 row pointer.vowel.e | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: pronouns.md#role-pointers
   accept: zazozon vowurol. verulal. zwuzer vehohel.
+  teach: zazozon vowurol. verulal. zwuzer vehohel.
 row pointerSlot | word | allowed | rejects pointerSlot
   slot: z|d|b
   accept: zazozon vowurol. zwuzer vehohel.
+  teach: zazozon vowurol. zwuzer vehohel.
   reject: zazozon vowurol. vwuzer.
 row pointerUnbound | predicate | allowed | rejects pointerUnbound
   reach: antecedent
   bind: pointer unbound
   also cites: pronouns.md#role-pointers, pronouns.md#role-pointers
   accept: zazozon vowurol. zwuzer vehohel.
+  teach: zazozon vowurol. zwuzer vehohel.
   reject: zwuzer vehohel.
 row reserved.pointerSlot | word | open | rejects pointerSlot
   slot: v|g|w|th
@@ -307,10 +322,12 @@ form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.vowel.o | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   accept: zazozon dwuzor vayebel.
+  teach: zazozon dwuzor vayebel. ; zalazun vowurol. zazozon dwuzor vayebel. ; zazozon vezuyol bwuzor.
 row pointerOwnSlot | predicate | allowed | rejects pointerOwnSlot
   reach: antecedent
   bind: pointer ownSlot
   accept: zazozon dwuzor vayebel.
+  teach: zazozon dwuzor vayebel.
   reject: zwuzor dazozon vayebel.
 -->
 
@@ -356,6 +373,7 @@ row pointer.vowel.a | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: pronouns.md#the-other-one
   accept: zazozon vowurol. zalazun veruvol. zalazun vehohel. zwuzar vezuvel.
+  teach: zazozon vowurol. zalazun veruvol. zalazun vehohel. zwuzar vezuvel. ; zazozon dalazun vayebel. zazozon dahelan vayebel. zwudar veruvol.
 -->
 
 English *the other one* skips the person you just mentioned. Pointer vowel `a` does the same: it skips whoever had that part last and picks the nearest earlier sentence with someone *else* in that part. (cue: `a` is *add another*: the other one)
@@ -392,6 +410,7 @@ row pointer.vowel.u | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: pronouns.md#whoever-it-was
   accept: dugedel vayebel. zwuzur veruvol.
+  teach: dugedel vayebel. zwuzur veruvol. ; zazozon vowurol. dugedel vayebel. zwuzur veruvol. ; zazozon vayebel. zwudur veruvol.
 -->
 
 Sometimes an earlier sentence has the event but never says who took part. *The cookie got eaten* has no doer, and naming one would be a guess. Pointer vowel `u` picks the latest sentence that left that part unsaid and points at whoever filled it, without saying who. English: *whoever did it*. (cue: `u` is *not said*: unsaid)
@@ -447,6 +466,7 @@ row pointer.new | word | allowed
   prefer: realizer pronounLeaf
   also cites: pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one
   accept: zazozon dugedel vayebel. zalazun dwudel vayebel.
+  teach: zazozon dugedel vayebel. zalazun dwudel vayebel. ; zazozon dodozel gerulol vayebel. zalazun dwudel gubulel vayebel. ; zazozon dodozel gerulol vayebel. yel zalazun vayebel dwudel gubulel. ; zodozel vowurol. zwuzel veruvol.
 row reserved.pointerNewUnsaid | word | open | rejects pointerNewUnsaid
   slot: -l pointer u
   note: A new-one pointer copies a kind, and an unsaid filler has none.
@@ -524,6 +544,7 @@ row pointer.share | word | allowed
   solve: fn Translator.term
   also cites: pronouns.md#share, pronouns.md#share
   accept: zazozon dalazun vabuvul. zahelan dwuzem vayebel.
+  teach: zazozon dalazun vabuvul. zahelan dwuzem vayebel. ; zazozon dalazun vabuvul. zahelan dwudem vayebel.
 row reserved.pointerShareSelf | word | open | rejects pointerShareSelf
   slot: -m pointer o
   note: A share is a part of an event, so it cannot be the very event it describes.
@@ -622,6 +643,7 @@ form eye
 row genericPlural | word | allowed | rejects genericPlural
   slot: z|d|b root eye -n plural ; -n plural +x right eye
   accept: zeyen vezuvel.
+  teach: zeyen vezuvel.
   reject: zeyenx vezuvel.
 -->
 

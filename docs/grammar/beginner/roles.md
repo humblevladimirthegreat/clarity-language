@@ -47,14 +47,17 @@ row word.xFamily.role | word | allowed
   reads: label | key xFamily:role | -n / -ln marks no name
   also cites: roles.md#role-compounds, roles.md#role-compounds, roles.md#the-extra-b-party-b
   accept: zwuzeduyol veruvol.
+  teach: zwuzeduyol veruvol. ; zazozon dwuzeduyol vayebel.
   reject: zodozwuzeduyol vezuvel.
 row role.part.z | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   accept: zwuzeduyol veruvol.
+  teach: zwuzeduyol veruvol.
 row role.scope.u | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: roles.md#one-time-or-a-practice, roles.md#saying-someone-does-it
   accept: zwuzuvuvul vezuvel.
+  teach: zwuzuvuvul vezuvel. ; zazozon gwuzeduyol.
 row reserved.roleReachAfterStem | word | closed
   shape: [word] PoS:z|d|b|g|h w:w reach:ao|ae|oe|ua|ue|uo|a|e|o|u part:th|z|d|b|h|g|y|w|x ROOT:root ((x:x ROOT:root))* reach:tha|the|tho|thu|thao|thae|thoe|thua|thue|thuo ending:l|m|n|r|rl|rm|rn plural:x?
   decision: design-decisions.md#role-reach-at-the-front
@@ -109,6 +112,7 @@ form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.scope.o | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   accept: zwozeduyol veruvol.
+  teach: zwozeduyol veruvol.
 -->
 
 English *a teacher* says more than *someone who teaches*: teaching is that person's practiced role, often a job. To say that, write `o` as the reach vowel instead of `u`.
@@ -152,6 +156,7 @@ row role.instance | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS} -r
   prefer: realizer plainWord
   accept: zazozon veduyol. zwuzeduyor vezuvel.
+  teach: zazozon veduyol. zwuzeduyor vezuvel.
 -->
 
 English *the one teaching* points at the doer of an event that was already mentioned. For that, put the ending `-r` on the role compound. The event it points at is the one with the same stem, here *Azozon teaches*:
@@ -192,6 +197,7 @@ form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.part.d | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   accept: zazozon dogozel vayebel. zwudayeber veruvol.
+  teach: zazozon dogozel vayebel. zwudayeber veruvol.
 -->
 
 English *the one seen* or *the one fought* names the person an event happens to. In the event's own sentence that person sat in `/d/`, the direct object's letter, so write `d` as the part consonant. Whoever or whatever sat in `/d/` is the event's **undergoer**. With `-l`, the word means anyone it happens to (*someone seen*); with `-r`, it means the undergoer of the latest matching event.
@@ -235,6 +241,7 @@ row role.part.b | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: roles.md#the-extra-b-party-b, roles.md#the-extra-b-party-b
   accept: zazozon vezuyol. zwubezuyor veruvol.
+  teach: zazozon vezuyol. zwubezuyor veruvol.
 row roleCompoundStem | word | open | rejects roleCompoundStem
   slot: -n right uwe|awa|aya
   note: It is neither an event nor a label.
@@ -336,6 +343,7 @@ row roleCompoundSlot | word | allowed | rejects roleCompoundSlot
   slot: z|d|b|g|x ; y -n|r ; h
   also cites: roles.md#saying-someone-does-it, roles.md#saying-someone-does-it, roles.md#the-extra-b-party-b
   accept: zazozon gwozeduyol.
+  teach: zazozon gwozeduyol. ; zazozon daral varal bwozeduyol. ; ywozebebun.
   reject: ywozebebul.
 row reserved.roleCompoundSlot | word | open | rejects roleCompoundSlot
   slot: v|w|th

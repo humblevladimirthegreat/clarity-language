@@ -129,6 +129,7 @@ row reserved.degreePlaceShape | word | open | rejects degreePlaceShape
   advice: Write a place on a scale with one name before `zol` or `zuol` (`zazozon zol wrodol gelazem.`).
   also cites: comparative-arity.md#place-on-a-scale, number-roles.md#number-as-degree
   accept: zazozon zol wrodol gelazem.
+  teach: zazozon zol wrodol gelazem. ; zazozon zuol wrodol gelazem.
   reject: zazozon zalazun zol wrodol gelazem.
 -->
 
@@ -269,6 +270,7 @@ row rankJoinNumberManner | partner | allowed | rejects rankJoinNumberManner
   at: afterListJoin
   predicate: enforceShared (kept as code)
   accept: zazozon zalazun zol hral vowurol.
+  teach: zazozon zalazun zol hral vowurol.
   reject: zazozon zalazun zol hradol vowurol.
 row reading.frequencyScale | partner | allowed
   slot: h body(markers ra, digits 0)
@@ -276,6 +278,7 @@ row reading.frequencyScale | partner | allowed
   at: afterListJoin
   reads: detail:degree | key reading:frequencyScale
   accept: zazozon zalazun zol hral vowurol.
+  teach: zazozon zalazun zol hral vowurol. ; zazozon zalazun zuol hral vowurol.
   reject: zazozon zalazun zol hradol vowurol. (rankJoinNumberManner)
 -->
 
@@ -321,6 +324,7 @@ row reading.covarying | predicate | allowed
   reads: link | key reading:covarying
   predicate: covaryingScales (kept as code)
   accept: zazozon hral vowurol xoel zalazun hral vezuvel.
+  teach: zazozon hral vowurol xoel zalazun hral vezuvel. ; zazozon hral vowurol xuol zalazun hral vezuvel. ; zogozelx gral vuzuvem xoel zodozelx gral vuzuvem.
 -->
 
 English *the more Azozon walks, the more Alazun sleeps* says two amounts rise together. Put a digitless number word in each clause (`hral` for how often, `gral` for how many or how much, `bral` for how late), and join the clauses with **`xoel`**, the equal-rank join on the clause letter `x`. On the [frequency scale](#frequency-scale), `hral` after a rank join is the scale of how often. Here too, under the equal-rank join each amount is a scale, and the sentence says the two scales move in step.

@@ -49,24 +49,29 @@ row sentence.unit.unit | placement | allowed
   reads: structure | key body:sentence
   also cites: clause.md#who-acts-and-the-action
   accept: zodozel vowurol.
+  teach: zodozel vowurol. ; zazozon vowurol.
 row sentence.unit.vpCoord | placement | allowed
   template: [clause] verb:v
   reads: structure | key unit:vp
   prefer: slot verb
   solve: fn Translator.body | holds(T) :- on(Id).
   accept: zodozel vowurol.
+  teach: zodozel vowurol. ; zazozon vowurol.
 row sentence.vpCoordPart.V | placement | allowed
   template: [clause] verb:v
   reads: structure | key unit:vp
   accept: zodozel vowurol.
+  teach: zodozel vowurol.
 row sentence.npPackage.Z | placement | allowed
   template: [clause] subject:z
   reads: structure | key unit:np
   accept: zodozel vowurol.
+  teach: zodozel vowurol. ; zazozon vowurol.
 row token.content | word | allowed
   slot: *
   reads: structure | key lexReading:ordinary
   accept: zodozel vowurol.
+  teach: zodozel vowurol. ; zazozon vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #who-acts-and-the-action | rows ac33d8c9ad69 | prose 2cdd90042fcb | first stamp by agent 2026-12-12
@@ -77,6 +82,7 @@ row sentence.sentence.leftEdge | placement | allowed
   reads: structure | key body:sentence
   also cites: speech-moves.md#vocative
   accept: yalazun.
+  teach: yalazun. ; yalazun. zawan vowurol.
 row sentence.sentence.edgeBody | placement | allowed
   template: [sentence] turnWords:y+ body:…+
   at: sentenceStart
@@ -112,10 +118,12 @@ row sentence.unit.dCoord | placement | allowed
   prefer: slot before
   also cites: clause.md#direct-object-d
   accept: zodozel dogozel vayebel.
+  teach: zodozel dogozel vayebel. ; dogozel zodozel vayebel.
 row sentence.npPackage.D | placement | allowed
   template: [clause] object:d
   reads: structure | key unit:np
   accept: zodozel dogozel vayebel.
+  teach: zodozel dogozel vayebel. ; zogozel dodozel vayebel.
 -->
 
 To say who or what the action is done to, add a **direct object**, marked with `/d/`. By default it goes between the subject and the verb: Subject – Direct Object – Verb.
@@ -166,11 +174,13 @@ row sentence.npPackage.gPackage | placement | allowed
   prefer: slot afterHost | realizer beforeNounAdjectives
   also cites: clause.md#adjectives-ɡ
   accept: zodozel gonumul vowurol.
+  teach: zodozel gonumul vowurol. ; zodozel dogozel gonumul vayebel.
 row sentence.gPackage.G | placement | allowed
   template: [clause] adjective:g
   reads: detail:adjective | key slot:adj
   also cites: clause.md#adjectives-ɡ
   accept: zodozel gonumul gowurol dogozel vayebel.
+  teach: zodozel gonumul gowurol dogozel vayebel.
 row sentence.gPackage.gPackage | placement | allowed
   slot: g
   template: [list] host:g landmark:b adjectives:g+
@@ -178,6 +188,7 @@ row sentence.gPackage.gPackage | placement | allowed
   reads: detail:adjective | key slot:adj
   also cites: longer-chains.md#complex-chaining, longer-chains.md#complex-chaining
   accept: zagayul gorel blazozon guzemel
+  teach: zagayul gorel blazozon guzemel ; zagayul gorel blazozon gorel blebayol
 row sentence.hUnitRule.gPackage | placement | allowed
   slot: h|th
   template: [list] host:h|th landmark:b adjectives:g+
@@ -185,6 +196,7 @@ row sentence.hUnitRule.gPackage | placement | allowed
   reads: detail:adjective | key slot:adj
   also cites: longer-chains.md#complex-chaining
   accept: zazozon vezuvel hewem blodozel gadamul.
+  teach: zazozon vezuvel hewem blodozel gadamul. ; zazozon vowurol thezem blozulul gelazem.
 -->
 
 An **adjective** names a property of a noun, such as *angry*. Mark it with `/ɡ/` and put it right after the noun it describes: for *an angry dog*, say the dog first and *angry* after it.
@@ -230,6 +242,7 @@ row sentence.gPackage.W | placement | allowed
   prefer: realizer plainWord
   also cites: clause.md#adjective-detail-w
   accept: zodozel welazem gonumul vowurol.
+  teach: zodozel welazem gonumul vowurol.
 row sentence.hUnitRule.W | placement | allowed
   template: [clause] degree:w+ adverb:h|th
   reads: detail:degree | key slot:w
@@ -242,6 +255,7 @@ row wNoHost | predicate | open | rejects wNoHost
   advice: Grade an `/h/` adverb (`zodozel welazem hadurom vowurol.`), or the noun's `/ɡ/` word (`zodozel welazem gonumul vowurol.`).
   also cites: clause.md#adjective-detail-w, very-and-slightly.md#grading-the-action, clause.md#role-letters
   accept: zodozel welazem gonumul vowurol.
+  teach: zodozel welazem gonumul vowurol.
   reject: zodozel welazem dogozel vayebel.
 -->
 
@@ -266,16 +280,19 @@ row sentence.unit.hCoord | placement | allowed
   prefer: slot detailsBefore
   also cites: clause.md#adverbs-h
   accept: zodozel hadurom vowurol.
+  teach: zodozel hadurom vowurol. ; zodozel vowurol hadurom.
 row sentence.hCoordPart.hUnitRule | placement | allowed
   template: [clause] adverb:h|th
   reads: detail:adverb | key unit:h
   accept: zodozel hadurom vowurol.
+  teach: zodozel hadurom vowurol.
 row sentence.hUnitRule.H | placement | allowed
   template: [clause] adverb:h|th
   reads: detail:adverb | key unit:h
   prefer: realizer plainWord
   also cites: clause.md#adverbs-h
   accept: zodozel hadurom vowurol.
+  teach: zodozel hadurom vowurol.
 -->
 
 An **adverb** says how, when, or where an action happens. Mark it with `/h/`. It describes the action whichever word it's next to, so you can put it anywhere in the sentence.
@@ -428,17 +445,20 @@ row sentence.unit.bCoord | placement | allowed
   reads: structure | key unit:np
   prefer: slot after
   accept: zazozon vezuyol balazun.
+  teach: zazozon vezuyol balazun. ; zazozon daral varal balazun. ; zazozon hadurom balazun varal.
 row sentence.npPackage.B | placement | allowed
   template: [clause] receiver:(b !bl)
   reads: structure | key unit:np
   also cites: clause.md#extra-nouns
   accept: zazozon daral varal balazun.
+  teach: zazozon daral varal balazun. ; zazozon hadurom balazun varal.
 row sentence.hUnitRule.B | placement | allowed
   template: [word] host:h|th hosted:b
   reads: structure | key slot:hosted
   prefer: realizer plainWord
   also cites: clause.md#extra-nouns
   accept: zodozel vezuvel hewem blazozon.
+  teach: zodozel vezuvel hewem blazozon. ; welazem hewem blazozon
 row word.bl | partner | allowed
   slot: b
   partner: before g|h|th [required, adjacent]
@@ -446,12 +466,14 @@ row word.bl | partner | allowed
   predicate: enforceLocks (kept as code)
   also cites: clause.md#extra-nouns
   accept: zodozel vezuvel hewem blazozon.
+  teach: zodozel vezuvel hewem blazozon.
 row overlay.ewem.h | word | allowed
   slot: h root ewem {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:h
   prefer: slot detailsBefore | realizer likenessDetail
   also cites: clause.md#extra-nouns, relations.md#likeness
   accept: zodozel vezuvel hewem blazozon.
+  teach: zodozel vezuvel hewem blazozon. ; welazem hewem blazozon ; zazozon hewem bladozal vowurol. ; zazozon zalazun zal hewem vowurol.
 row reserved.blAfterRole | word | closed | rejects blNoHost
   slot: b
   predicate: enforceLocks (kept as code)
@@ -482,6 +504,7 @@ row sentence.gPackage.B | placement | allowed
   reads: structure | key slot:hosted
   also cites: predication.md#identity, social-ties.md#genitive
   accept: zalazun gorel blazozon.
+  teach: zalazun gorel blazozon. ; zazozon gorel blebayol. ; zazozon gegunum blalazun vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #extra-nouns | rows ad404703121a | prose 0045ac2eafed | confirmed by agent 2026-12-16, prose unchanged
@@ -491,6 +514,7 @@ row sentence.hUnitRule.G | placement | allowed
   reads: structure | key slot:hosted
   also cites: measures-and-percent.md#measure-phrases
   accept: zazozon danal heham bluberem grazal veham.
+  teach: zazozon danal heham bluberem grazal veham.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #extra-nouns | rows 7360731abbe1 | prose 0045ac2eafed | confirmed by agent 2026-12-16, prose unchanged
@@ -502,6 +526,7 @@ row overlay.ewel.h | word | allowed
   prefer: slot detailsBefore | realizer likenessDetail
   also cites: relations.md#like-nothing-else, relations.md#like-nothing-else, same-role-words.md#same-role-like, same-role-words.md#same-role-like
   accept: zazozon hewel bladozal vowurol.
+  teach: zazozon hewel bladozal vowurol.
 -->
 
 Some sentences name a person or thing beyond the subject and direct object: who receives what is given, or whom something is like. Mark that **extra noun** with `/b/`, and the letter after the `b` says which of the two it is.

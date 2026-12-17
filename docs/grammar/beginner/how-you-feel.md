@@ -113,6 +113,7 @@ row sake.emotion | word | allowed
   slot: root emotion {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: how-you-feel.md#feeling-word
   accept: thudathumum.
+  teach: thudathumum.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *Reach: [the whole claim](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Your own comment, outside what a question asks](clause.md#which-covers-which) · [Yours in any view](clause.md#which-covers-which) · Doubling: [with another of its kind, either order says the same](clause.md#which-covers-which)*

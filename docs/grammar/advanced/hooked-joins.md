@@ -49,16 +49,19 @@ row word.hookedJoin | word | allowed
   template: [word] PoS:z|d|b|h HOOK:ao|ae|oe|ua|ue|uo|a|e|o|u hookEnd:m|r? seam:x JOIN:{parser.JOIN_SERIES} ending:l|m|r plural:x?
   also cites: hooked-joins.md#hooked-joins-hooks, hooked-joins.md#hooked-joins-hooks, hooked-joins.md#hooked-joins-endings, hooked-joins.md#hooked-joins-clause
   accept: zexual blohahal vezuvel.
+  teach: zexual blohahal vezuvel. ; zaxual bluzahal vezuvel el blohahal.
 row sentence.npJoinClose.joinLandmark | partner | allowed
   slot: z|d|b|h +lx ; z|d|b|h +mx
   partner: after * [required, adjacent]
   reads: detail:bound | key word:hookedJoin
   also cites: hooked-joins.md#hooked-joins
   accept: zexual blohahal vezuvel.
+  teach: zexual blohahal vezuvel.
 row hookedJoinSlot | word | open | rejects hookedJoinSlot
   slot: z|d|b|h !bl
   note: An adjective, act, stance, clause, or call has no set a landmark could bound.
   accept: zexual blohahal vezuvel.
+  teach: zexual blohahal vezuvel.
   reject: zazozon gexual vezuvel.
 row resolve.landmark.bound | reach | allowed
   slot: +rx
@@ -66,6 +69,7 @@ row resolve.landmark.bound | reach | allowed
   reads: link | key anaphor:landmark
   also cites: hooked-joins.md#hooked-joins-point-back
   accept: zazozon vehohel el blohahal. zerxual vezuvel.
+  teach: zazozon vehohel el blohahal. zerxual vezuvel.
 -->
 
 English narrows *everyone*, *someone*, and *nothing* with a preposition: *everyone at the house*, *something for me*, *everyone against me*. In Ageben, a free hook after a [standalone join](/joins#standalone-phrase) such as `zual` *everyone* doesn't narrow it, because a free hook is an extra of the whole clause ([every and none](/universals-domains#universals-domains-generics)). `zual vezuvel el blohahal.` says where the sleeping happens, not who counts.
@@ -223,22 +227,26 @@ row hookedJoinLandmark | partner | allowed | rejects hookedJoinLandmark
   slot: z|d|b|h +lx ; z|d|b|h +mx
   partner: after * [required, adjacent]
   accept: zexual blohahal vezuvel.
+  teach: zexual blohahal vezuvel.
   reject: zexual vezuvel.
 row hookedJoinPointBack | word | open | rejects hookedJoinPointBack
   slot: vowels a|ao|e|u|ue|o|ae +rx
   note: Those hooks' **-r** is a range.
   also cites: hooked-joins.md#hooked-joins-point-back
   accept: zazozon vehohel el blohahal. zerxual vezuvel.
+  teach: zazozon vehohel el blohahal. zerxual vezuvel.
   reject: zoerxual vezuvel.
 row hookedJoinPointBackLandmark | partner | allowed | rejects hookedJoinPointBackLandmark
   slot: +rx
   partner: after * [forbidden, adjacent]
   accept: zazozon vehohel el blohahal. zerxual vezuvel.
+  teach: zazozon vehohel el blohahal. zerxual vezuvel.
   reject: zerxual blohahal vezuvel.
 row hookedJoinUnbound | reach | allowed | rejects hookedJoinUnbound
   slot: +rx
   reach: antecedent
   accept: zazozon vehohel el blohahal. zerxual vezuvel.
+  teach: zazozon vehohel el blohahal. zerxual vezuvel.
   reject: zerxual vezuvel.
 -->
 
@@ -286,11 +294,13 @@ row hookedJoinRestrictor | word | open | rejects hookedJoinRestrictor
   note: Another join bounded by a time has no reading yet.
   also cites: hooked-joins.md#hooked-joins-time, hooked-joins.md#hooked-joins-time
   accept: zawan vebal huxam blozulul.
+  teach: zawan vebal huxam blozulul.
   reject: zawan vebal huxoel blozulul.
 row hookedJoinTime | word | open | rejects hookedJoinTime
   slot: h {parser.TIME_HOOKS}
   note: *Away from*, *by way of*, or *over* a time has no reading a reader could guess.
   accept: zawan vebal huxam blozulul.
+  teach: zawan vebal huxam blozulul. ; zazozon vowurol halam blozulul. zawan vebal hurxal.
   reject: zawan vebal hoxal blozulul.
 -->
 
@@ -393,6 +403,7 @@ row hookedJoinClause | partner | open | rejects hookedJoinClause
   partner: after standIn [forbidden, adjacent]
   note: No reading for a set bounded by a clause yet.
   accept: zawan vebal huxal blarl zayan vavobol al blohahal.
+  teach: zawan vebal huxal blarl zayan vavobol al blohahal.
   reject: zexual blarl zazozon vowurol.
 -->
 

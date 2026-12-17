@@ -186,12 +186,14 @@ row reading.shortReply | predicate | allowed
   predicate: verblessKind (kept as code)
   also cites: fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, holder.md#what-the-holder-covers, fill-ask-jobs.md#short-replies, word-reach.md#past-the-period, word-reach.md#past-the-period, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies
   accept: yel zahelan vowurol. har.
+  teach: yel zahelan vowurol. har. ; yel zahelan vowurol. yuol. hur. ; yel zodozel gelazem. thomam. ; zazozon vowurol. hadurom. ; zazozon varuyol. balazun. ; zahelan vowurol hal. har. ; zodozer welazem gelazem. wamezem. ; yel zahelan vowurol. vul. ; zahelan vowurol vul. vul. ; zodozer gelazem. vul.
 row replyLetterMismatch | predicate | closed | rejects replyLetterMismatch
   predicate: fillAnswers (kept as code)
   decision: D-79
   advice: A blank answer keeps its blank's letter.
   also cites: fill-ask-jobs.md#beginner-fix-it
   accept: yel bar zahelan vowurol. bazozon.
+  teach: yel bar zahelan vowurol. bazozon. ; yel war guzemel zazozon. wal. ; yel zar vowurol. zazozon. ; yel zodozel gelazem. thomam.
   reject: yel bar zahelan vowurol. zazozon.
 row wReplyHostless | predicate | closed | rejects wReplyHostless
   predicate: wReplyHost (kept as code)
@@ -199,6 +201,7 @@ row wReplyHostless | predicate | closed | rejects wReplyHostless
   advice: The host is written after it (`zodozel vowurol. wal guzemel.`).
   also cites: fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies
   accept: yel war guzemel zazozon. wal.
+  teach: yel war guzemel zazozon. wal. ; yel zodozel gelazem. welazem. ; zodozer welazem gelazem. wamezem.
   reject: welazem.
 row shortReplyNoSentence | predicate | closed | rejects shortReplyNoSentence
   predicate: enforceVerbless (kept as code)
@@ -206,6 +209,7 @@ row shortReplyNoSentence | predicate | closed | rejects shortReplyNoSentence
   advice: Give it the sentence it answers, a verb, or a subject + predicate.
   also cites: fill-ask-jobs.md#short-replies, sentence-linkers.md#past-a-period, word-reach.md#past-the-period, dependents.md#dependent-clauses, predication.md#identity
   accept: yel zahelan vowurol. har.
+  teach: yel zahelan vowurol. har. ; zodozel gelazem.
   reject: hanurul.
 row reserved.loneBNoun | predicate | open | rejects shortReplyNoSentence
   predicate: enforceVerbless (kept as code)

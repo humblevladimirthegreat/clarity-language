@@ -46,6 +46,7 @@ row token.listVerb | word | allowed
   prefer: realizer verbWord
   also cites: list-verbs.md#list-verbs, list-verbs.md#list-verbs, list-verbs.md#list-verbs
   accept: zazozon daledel van.
+  teach: zazozon daledel van. ; zazozon dalazun dahelan dal voen. ; zazozon dalazunx van. ; zazozon daledel van. zalazun daleder van.
   reject: zazozon daledel vin.
 row overlay.listVerb.v | word | allowed | each member of overlay.listVerb
   slot: v {overlay.listVerb}

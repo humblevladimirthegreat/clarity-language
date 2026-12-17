@@ -57,6 +57,7 @@ row overlay.aram.h | word | allowed
   solve: fn climateOf | holds(residue(T)) :- on(Id). % trace Id
   also cites: residue-and-former.md#residue, residue-and-former.md#former-climate, residue-and-former.md#former-climate
   accept: zalazun haram vudurul.
+  teach: zalazun haram vudurul. ; zalazun thevum haram vudurul. ; zalazun thugem haram vudurul.
   reject: zazozon vowurol uom haram. (zoneKind)
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
@@ -112,6 +113,7 @@ row overlay.elam.h | word | allowed
   solve: fn Translator.ranked | heads more(S, A, former(A)) over one
   also cites: residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate
   accept: zazozon hual vozuyel helam.
+  teach: zazozon hual vozuyel helam. ; zazozon helam hual vozuyel. ; thevum zazozon hual vozuyel helam. ; thubom blral zazozon hual vozuyel helam. ; zazozon helam zol guzemel.
   reject: zazozon vowurol uom helam. (zoneKind)
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->

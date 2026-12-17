@@ -40,6 +40,7 @@ row word.family.hookCompound | word | allowed
   prefer: realizer stemLabel
   also cites: hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, review-advanced.md#advanced-what-changes
   accept: zazozon dezahol vowurolul.
+  teach: zazozon dezahol vowurolul. ; zazozon dezahol vowurolum.
 -->
 
 English has single verbs for moving in relation to a place: *enter*, *leave*, *oppose*. In Ageben you build them from two pieces you already know: a dictionary word, and an [extra-noun hook](/extra-noun-hooks#extra-noun-intermediate), the short word such as `ul` *from* that brings in a `/b/` landmark. Write the hook onto the end of the dictionary word and the two **fuse** into one verb: *walk* + *from* is *leave*. Every hook in the extra-noun grid can fuse this way.
@@ -137,10 +138,12 @@ row word.xFamily.hookPrefix | word | allowed
   reads: label | key xFamily:hookPrefix
   also cites: hook-compounds.md#hook-prefixes
   accept: zazozon guoxuvuvul.
+  teach: zazozon guoxuvuvul. ; zazozon gexohahal. ; zazozon gemxohahal. ; zuoxuvuvul vowurol. ; zazozon vowurol hoexohahal. ; zuoxuvuvul vowurol. zuoxuvuvur vezuvel.
 row hookPrefixSlot | word | open | rejects hookPrefixSlot
   slot: g|z|d|b|h
   note: No reading yet. A hook prefix names a stance toward its stem, and on `/v/` the verb would have to say which act carries that stance (opposing, campaigning, refusing), which the hook does not tell; the others have no guess yet (a degree of opposition? a stance word for *as an opponent*? a topic or call by stance?).
   accept: zazozon guoxuvuvul.
+  teach: zazozon guoxuvuvul. ; zuoxuvuvul vowurol. ; zazozon vowurol hoexohahal.
   reject: zazozon vuoxuvuvul.
 -->
 

@@ -56,6 +56,7 @@ row word.xFamily.holder | word | allowed
   solve: fn wrapOf
   also cites: holder.md#naming-a-holder, holder.md#naming-a-holder, holder.md#what-the-holder-covers
   accept: zalazun theyomazozon vudurul.
+  teach: zalazun theyomazozon vudurul. ; zalazun thebamazozon vudurul. ; zalazun thomamazozon vudurul. ; zalazun theyolazozon vudurul. ; zalazun thebarazozon vudurul. ; zalazun thomarazozon vudurul. ; zazozon vowurol. zalazun theyomazozor vudurul. ; zalazun theyomazozonx vudurul. ; zalazun theyomeyelx vudurul. ; zalazun theyomeyel vudurul. ; xazozon theyomalen zalazun vudurul. ; theyomeyen zalazun vudurul. ; zalazun theyomazozon vudurul. zalazun vezuvel. ; zazozon vowurol theyomalazun thezem blerulal.
   reject: theyomeyenx zalazun vudurul.
 row resolve.carry.holder | reach | allowed
   slot: th {parser.HOLDER_HOST_KINDS} -l|m|r +x
@@ -66,6 +67,7 @@ row holderSeamW | word | allowed | rejects holderSeamW
   slot: th {parser.HOLDER_HOST_KINDS} -l|m|r
   predicate: isHolderSeamW (kept as code)
   accept: zalazun theyomeyel vudurul.
+  teach: zalazun theyomeyel vudurul.
   reject: zalazun theyomwar vudurul.
 pair holder over stance.channel (seam): data-driven
 pair stance.channel (seam) over polarity|occasion|binder|stance.channel|intention|sake|notional: data-driven
@@ -258,12 +260,14 @@ row holderHost | word | allowed | rejects holderHost
   predicate: isNonHostSeam (kept as code)
   also cites: holder.md#what-the-holder-covers
   accept: zalazun theyomazozon vudurul.
+  teach: zalazun thomamazozon vudurul.
   reject: zalazun thagomazozon vudurul. (holderHost)
 row holderTwice | partner | allowed | rejects holderTwice
   slot: th +x
   partner: both th +x [forbidden, not adjacent] in clause
   reach: clause
   accept: zalazun theyomazozon vudurul.
+  teach: wawethum goyom zarl zalazun wawethum goyom theyomazozon.
   reject: zalazun theyomazozon thebamalazun vudurul. (holderTwice)
 pair holder over stance.may (seam): { holds(view(H, T)) } :- on(Id). holds(may(view(H, T))) :- on(Id). % trace Id
 pair holder over stance.may: holds(view(H, may(T))) :- on(Id). % trace Id

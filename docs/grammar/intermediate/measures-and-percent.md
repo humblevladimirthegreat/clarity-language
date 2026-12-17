@@ -48,6 +48,7 @@ row slotlessHost | predicate | closed | rejects slotlessHost
   decision: D-45
   advice: A plain `/b/` word after the amount is the recipient (`zazozon duberem grazal balazun varal.`).
   accept: zazozon thevum blugorum grugel vowurol bahelan.
+  teach: zazozon duberem grazal balazun varal.
   reject: zazozon thevum blugorum grugel blahelan vowurol.
 row slotlessHost.unit | predicate | closed | rejects slotlessHost
   slot: b bl
@@ -55,6 +56,7 @@ row slotlessHost.unit | predicate | closed | rejects slotlessHost
   decision: D-45
   advice: A plain `/b/` word after the amount is the recipient (`zazozon duberem grazal balazun varal.`).
   accept: zazozon duberem grazal balazun varal.
+  teach: zazozon duberem grazal balazun varal.
   reject: zazozon duberem grazal blalazun varal.
 -->
 
@@ -154,9 +156,11 @@ form percent | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.percent | word | allowed
   slot: root percent {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   accept: zogozelx g+25% vehohel.
+  teach: zogozelx g+25% vehohel.
 row number.percentMarker | word | allowed | rejects percentMarker
   slot: body(markers ro|ruo|rua|rue|re, percent) ; body(markers ro|ruo|rua|rue|re, percentPoints)
   accept: zogozelx g+25% vehohel.
+  teach: zogozelx g+25% vehohel.
   reject: zogozelx g#25% vehohel.
 row number.percentExponent | word | allowed | rejects percentExponent
   slot: body(percent, exponent) ; body(percentPoints, exponent)

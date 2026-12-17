@@ -127,6 +127,7 @@ form marker.ordinalFwd | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.ordinalFwd | word | allowed
   slot: root marker.ordinalFwd {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   accept: zanal grodol vuzuvem.
+  teach: zanal grodol vuzuvem.
 -->
 
 To say which place a thing has in a series (*the first*, *the second*, …), swap the count marker `ra` for the **rank marker** **`ro`**. The digits stay the same, so one changed vowel turns a count into a place. `grobal` is *the first*, `grodol` is *the second*, and `grogel` is *the third*.
@@ -166,6 +167,7 @@ form digitless | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.digitless | word | allowed
   slot: root digitless {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   accept: zogozelx gral vuzuvem.
+  teach: zogozelx gral vuzuvem.
 -->
 
 To say the count is more than one without naming how many, keep the count marker and leave the digits off: **`gral`**. A listener then knows there is more than one, but not how many.

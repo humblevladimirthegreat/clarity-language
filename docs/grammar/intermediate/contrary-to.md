@@ -56,6 +56,7 @@ row sentence.hookUnit.zone | placement | allowed
   solve: fn zoneOf
   also cites: contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#contrary-to-say, contrary-to.md#contrary-to-say
   accept: zazozon vowurol uom thagom.
+  teach: zazozon vowurol uom thagom. ; yol vowurol uom thagom. ; yel zazozon vowurol uom thagom. ; zazozon vowurol uom thagom thomam. ; zazozon theguyom vowurol uom thagom. ; uom thagom zual godozel vowurol. ; zazozon vowurol uom thebam. ; zazozon vowurol uom thabem. ; zazozon vowurol uom thubom. ; zazozon vowurol uom hwuvul. ; zazozon vowurol uom theguyom. ; zazozon vowurol uom theyom blarl zalazun vezuvel.
   reject: zazozon vowurol uom thomam. (zoneKind)
 pair attitude over sake: data-driven
 -->
@@ -230,6 +231,7 @@ row sentence.hUnitRule.Held | placement | allowed
   template: [clause] hook:(hook vowels uo -m job zone) holder:(th {parser.HOLDER_HOST_KINDS} +x) intention:th
   also cites: contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder
   accept: zazozon vowurol uom theyomalazun thagom.
+  teach: zazozon vowurol uom theyomalazun thagom. ; zazozon vowurol uom thebamalazun.
 -->
 
 English *against their plan* names whose plan the event goes against. A plan or a channel after `uom` is yours, unless a [holder](holder.md#naming-a-holder) word names someone else's. A holder word is a channel or MAY with the person's name joined onto its end, such as `theyomalazun`. For someone else's plan, after `uom`, write the holder word, then the plan:

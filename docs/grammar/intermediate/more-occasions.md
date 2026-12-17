@@ -98,6 +98,7 @@ row restrictor.set | word | allowed
   slot: root set {parser.RESTRICTOR_CONSTRUCTIONS}
   also cites: more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions
   accept: zazozon vowurol herulal hanurul hel.
+  teach: zazozon vowurol herulal hanurul hel. ; zazozon vowurol herulal hanurul hem. ; zalazun vezuvel herulal hozulal hael. ; zazozon vowurol herulal hul. ; zazozon vowurol herulal huel. ; zazozon werulal wanurul wael guzemel. ; zazozon werulal wanurul wel guzemel.
 row bareRestrictor | predicate | closed | rejects bareRestrictor
   slot: h|w root e {parser.JOIN_SERIES} -l|m ; h|w root ae {parser.JOIN_SERIES} -l|m ; h|w root u {parser.JOIN_SERIES} -l|m ; h|w root ue {parser.JOIN_SERIES} -l|m ; h|w root o {parser.JOIN_SERIES} -l|m ; h|w root ao {parser.JOIN_SERIES} -l|m ; h|w root oe {parser.JOIN_SERIES} -l|m ; h|w root uo {parser.JOIN_SERIES} -l|m
   predicate: enforceRestrictorOccasion (kept as code)
@@ -210,6 +211,7 @@ row restrictor.ranked | word | allowed
   slot: root ranked {parser.RESTRICTOR_CONSTRUCTIONS}
   also cites: more-occasions.md#ranked-with-listed-occasions, more-occasions.md#ranked-with-listed-occasions, more-occasions.md#ranked-with-listed-occasions, more-occasions.md#unspecified-member-r
   accept: zazozon vowurol heyaham hanurul hol.
+  teach: zazozon vowurol heyaham hanurul hol. ; zazozon vowurol heyaham hanurul hom. ; zazozon vowurol heyaham hanurul haol. ; zazozon vowurol heyaham hanurul hoel. ; zazozon vowurol herulal huol. ; zazozon vowurol hor. ; zazozon vowurol heyaham hanurul hor.
 -->
 
 English *preferably when A, or else when B* ranks the times it lists. For that, a restrictor takes the rank vowel `o`, the same `o` that ranks the items of a join. Closed **`hol`** ranks the listed occasions: the first one listed is the preferred time. Plain `hal` means *only when* these times, with no ranking among them.
@@ -276,6 +278,7 @@ rows: 1 (src/grammar/restrictors/occasions.ts)
 row reserved.stackedJoinResume | word | open | rejects stackedJoinResume
   note: Other join spellings under `/h/` / `/w/` beyond the defined restrictor core and the join-relations have no reading: a stacked blank (`-r` after two vowels) has no statement job.
   accept: zazozon vowurol hor.
+  teach: zazozon vowurol hor.
   reject: zazozon vowurol haer.
 -->
 

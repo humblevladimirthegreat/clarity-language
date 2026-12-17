@@ -58,23 +58,27 @@ row word.family.hook | word | allowed
   reads: structure | key wordFamily:hook
   also cites: hooks.md#hooks
   accept: zuvayal al zazozon vowurol.
+  teach: zuvayal al zazozon vowurol.
 row token.hook | word | allowed
   slot: hook
   reads: structure | key wordFamily:hook
   also cites: hooks.md#hooks
   accept: zuvayal al zazozon vowurol.
+  teach: zuvayal al zazozon vowurol. ; zodozel vezuvel al blohahal.
 row sentence.unit.hookUnit | placement | allowed
   slot: hook
   template: [clause] detail:w* hook:hook
   reads: structure | key unit:hook
   prefer: slot afterHost | realizer termHook
   accept: zuvayal al zazozon vowurol.
+  teach: zuvayal al zazozon vowurol.
 row hookSameRole | partner | open | rejects hookSameRole
   slot: hook job clause
   partner: both * [optional, adjacent, skipping w, sides agree in letter] in unitList
   predicate: enforceSameRole (kept as code)
   note: A hook between two phrases of different roles has no reading: *including*, *rather*, *instead* and *except* each add to, restate, replace or take from a phrase in the same role.
   accept: zuvayal al zazozon vowurol.
+  teach: zuvayal al zazozon vowurol.
   reject: zazozon al gadamul vowurol.
 -->
 
@@ -274,6 +278,7 @@ row sentence.leftEdge.Hook | placement | allowed
   same-as: HOOK yal BODY = yal HOOK BODY
   also cites: discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements
   accept: al zalazun vowurol.
+  teach: al zalazun vowurol. ; al. ; al yal zalazun vowurol. ; yal al zalazun vowurol. ; yazozon al zalazun vowurol. ; al yazozon zalazun vowurol. ; er al zalazun vowurol. ; al xahom zalazun vezuvel.
   reject: yaol yal zalazun vowurol.
 row sentence.hookUnit.Hook | placement | allowed
   slot: {closed.discourseHook}
@@ -284,6 +289,7 @@ row sentence.hookUnit.Hook | placement | allowed
   solve: fn clauseList
   also cites: discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements
   accept: zazozon vowurol xam al zalazun vezuvel.
+  teach: zazozon vowurol xam al zalazun vezuvel. ; zazozon vowurol xam al el zalazun vezuvel. ; xahom al zalazun vezuvel.
 row sentence.hookUnit.SecondHook | placement | allowed
   slot: {closed.discourseHook}
   template: [clause] join:x hook:{closed.discourseHook} secondHook:{closed.discourseHook} body:…*
@@ -291,6 +297,7 @@ row sentence.hookUnit.SecondHook | placement | allowed
   predicate: hookJob (kept as code)
   also cites: discourse-hooks.md#discourse-placements
   accept: zazozon vowurol xam al el zalazun vezuvel.
+  teach: zazozon vowurol xam al el zalazun vezuvel.
 row hook | word | allowed | each member of closed.discourseHook
   slot: {closed.discourseHook}
   reach: none
@@ -307,6 +314,7 @@ row hook.el | word | allowed
   solve: takes edge:hook | no rule of its own | withdraws on(@to)
   also cites: discourse-hooks.md#discourse
   accept: el zazozon vowurol.
+  teach: el zazozon vowurol.
 row hook.em | word | allowed
   slot: root em {closed.discourseHook}
   reach: priorSentence
@@ -339,6 +347,7 @@ row hook.ur | word | allowed
   solve: takes edge:hook | no rule of its own | withdraws on(@to)
   also cites: discourse-hooks.md#discourse
   accept: ur zalazun vezuvel.
+  teach: ur zalazun vezuvel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #discourse-hooks | rows 940daf4a85d6 | prose b8e0de4a631c | confirmed by agent 2026-12-14, prose unchanged
@@ -348,6 +357,7 @@ row token.hookHosting | partner | allowed
   partner: after b bl [required, adjacent]
   also cites: hooks.md#extra-noun
   accept: zodozel vezuvel al blohahal.
+  teach: zodozel vezuvel al blohahal. ; al blohahal zazozon vowurol.
 -->
 
 English can open a sentence with *Additionally*, *In other words*, *Instead*, or *Except* to say how it connects to what was said before. Ageben puts a hook at the front of the sentence, and a hook in that place is called *glue*. What was already said plays A's role and the whole new sentence is B, so the vowels keep their meanings: add, say another way, replace, take out.
@@ -507,6 +517,7 @@ row hookStandIn | partner | open | rejects hookStandIn
   advice: Use a hook with a time reading (`el blarl` at the moment when, `ul blarl` since); for *contrary to* an event, use `thezem blarl`.
   also cites: hooks.md#since, hooks.md#since, hooked-joins.md#hooked-joins-time
   accept: zazozon vowurol ul blarl zalazun vezuvel.
+  teach: zazozon vowurol ul blarl zalazun vezuvel. ; yel zazozon vowurol ul blar. ul blarl zalazun vezuvel. ; zazozon vowurol oel blarl zalazun vezuvel.
   reject: zazozon vowurol ol blarl zalazun vezuvel.
 -->
 

@@ -46,6 +46,7 @@ row predicateAfterVerb | partner | closed | rejects predicateAfterVerb
   decision: D-33
   advice: Say the state in its own sentence (`zalazun gadamul. zalazur vudurul.`), with `herom blarl`, or with the adjective as a verb under `thewom`.
   accept: zalazun gadamul. zalazur vudurul.
+  teach: zalazun gadamul. zalazur vudurul.
   reject: zalazun vudurul gadamul.
 -->
 
@@ -175,6 +176,7 @@ row reading.existence | word | allowed
   prefer: spelling vuzuvem
   also cites: predication.md#existence, predication.md#existence, predication.md#existence
   accept: zodozel vuzuvem.
+  teach: zodozel vuzuvem. ; yel zodozel vuzuvem.
   reject: zodozel. (shortReplyNoSentence)
 row reserved.feelingNounNoVerb | predicate | open | rejects feelingNounNoVerb
   predicate: enforceVerbless (kept as code)
@@ -232,12 +234,14 @@ row sentence.unit.predicate | placement | allowed
   prefer: slot predicate
   also cites: predication.md#property-is-adj, predication.md#property-is-adj, predication.md#classification, predication.md#classification, predication.md#existence
   accept: zazozon gebayol.
+  teach: zazozon gebayol. ; zazozon gamahum. ; zazozon godozel. ; zodozel gonumul gelazem. ; zazozon godozel gelazem. ; zodozel gelazem. ; zodozer gelazem.
 row overlay.orel.g | word | allowed
   slot: g {overlay.identity}
   reads: structure | key overlay:identity:g
   prefer: slot afterHost | realizer beforeNounRelations
   also cites: predication.md#identity, predication.md#identity, collectives.md#adjectives-g
   accept: zalazun gorel blazozon.
+  teach: zalazun gorel blazozon. ; zagayul gorel blazozon. ; zagayul gorel blebayol. ; zagayul gorel bluwen. ; zalazun danal gorel varuyol. ; zalazun zazozon zal gorelx blagayulx.
 row reserved.identityEnding | word | closed
   decision: D-33
   advice: Write `gorel` (or `gorem` for basically the same).

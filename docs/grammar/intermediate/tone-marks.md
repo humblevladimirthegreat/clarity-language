@@ -57,54 +57,67 @@ row tone.mark.strong | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
   also cites: tone-marks.md#showing-your-tone, tone-marks.md#showing-your-tone
   accept: ! zazozon vowurol.
+  teach: ! zazozon vowurol. ; !yel zazozon vowurol. ; ! zazozon ?vowurol.
 row tone.mark.strong2 | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
   also cites: tone-marks.md#showing-your-tone
   accept: zazozon !!vowurol.
+  teach: zazozon !!vowurol.
 row tone.mark.unsure2 | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
   also cites: tone-marks.md#showing-your-tone
   accept: zazozon ??dodozel vayebel.
+  teach: zazozon ??dodozel vayebel.
 row tone.mark.joking | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
   also cites: tone-marks.md#showing-your-tone
   accept: % zazozon vowurol.
+  teach: % zazozon vowurol. ; ! zazozon % dodozel vayebel.
 row tone.mark.joking2 | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
   also cites: tone-marks.md#showing-your-tone
   accept: %% zazozon vowurol.
+  teach: %% zazozon vowurol.
 row tone.mark.contrast | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
   also cites: tone-marks.md#showing-your-tone
   accept: zazozon &dodozel vayebel.
+  teach: zazozon &dodozel vayebel.
 row tone.mark.contrast2 | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
   also cites: tone-marks.md#showing-your-tone
   accept: zazozon &&dodozel vayebel.
+  teach: zazozon &&dodozel vayebel.
 row tone.mark.warm | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
   also cites: tone-marks.md#showing-your-tone
   accept: ;zalazun dodozel vayebel.
+  teach: ;zalazun dodozel vayebel.
 row tone.mark.warm2 | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
   also cites: tone-marks.md#showing-your-tone
   accept: ;;zalazun dodozel vayebel.
+  teach: ;;zalazun dodozel vayebel.
 row tone.mark.stack | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
   also cites: tone-marks.md#showing-your-tone, tone-marks.md#showing-your-tone, tone-marks.md#showing-your-tone
   accept: ?! zalazun dodozel vayebel.
+  teach: ?! zalazun dodozel vayebel. ; %;zalazun vowurol. ; &!zalazun vowurol. ; ! zazozon ?!vowurol.
 row tone.scope.span | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
   also cites: tone-marks.md#showing-your-tone
   accept: zazozon ?d[azozon] vezuyol.
+  teach: zazozon ?d[azozon] vezuyol.
 row sentenceEndMark | predicate | allowed | rejects sentenceEndMark
   predicate: enforceTokens (kept as code)
   accept: zazozon vowurol.
+  teach: zazozon vowurol. ; ! zazozon vowurol.
   reject: zazozon vowurol!
 row toneTarget | predicate | allowed | rejects toneTarget
   prefer: slot beforeHost
   predicate: enforceTones (kept as code)
   accept: zazozon !vowurol.
+  teach: ! zazozon vowurol.
   reject: zazozon vowurol !.
 row toneStack | predicate | closed | rejects toneStack
   predicate: enforceTones (kept as code)
@@ -112,6 +125,7 @@ row toneStack | predicate | closed | rejects toneStack
   advice: Write a mark at most twice.
   also cites: tone-marks.md#showing-your-tone
   accept: zazozon !!vowurol.
+  teach: zazozon !!vowurol. ; ?! zalazun dodozel vayebel.
   reject: !!! zazozon vowurol.
 row reserved.toneTilde | word | closed
   shape: [word] mark:~ word:…

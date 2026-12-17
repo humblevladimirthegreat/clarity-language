@@ -39,11 +39,13 @@ row overlay.ewom.th | word | allowed
   reads: frame:hinge | family hinge | reach clause | key overlay:cause:th
   also cites: cause.md#make, cause.md#cause-sitting
   accept: zalazun vobuvul thewom thahum blavulul.
+  teach: zalazun vobuvul thewom thahum blavulul. ; zazozon vowurol thewom thohem blerulal. ; zalazun vezuyol thewom blazozon. ; zuwovol vezohul thewom thahum blalazun.
 row overlay.ewom.w | word | allowed
   slot: w root ewom {overlay.cause}
   reads: frame:hinge | family hinge | reach adjective | key overlay:cause:w
   also cites: cause.md#mechanism
   accept: zazozon wewom gelunem vowurol.
+  teach: zazozon wewom gelunem vowurol.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *[Part of the claim](/clause#which-covers-which)*

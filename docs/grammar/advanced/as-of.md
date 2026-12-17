@@ -63,6 +63,7 @@ row sentence.asOfWPair.W | placement | allowed
   reads: detail:time | key slot:asOf
   prefer: slot beforeHost
   accept: zalazun wenam b_#22,7 gamahum vudurul.
+  teach: zazozon zalazun zol wenam b_#22,7 gamahum. xalazun wenar gamahum.
 row sentence.asOfWPair.B | placement | allowed
   template: [clause] snapshot:b
   reads: detail:time | key slot:asOf
@@ -77,6 +78,7 @@ row overlay.enam.h | word | allowed
   reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
   also cites: as-of.md#as-of, as-of.md#as-of, as-of.md#as-of
   accept: zazozon henam bl_#22,7 vehohel al blohahal.
+  teach: zazozon henam bl_#22,7 vehohel al blohahal. ; zazozon henam blalazun vehohel. ; zazozon henam bl_#22,7 h_#22,7 vehohel.
 row overlay.enam.g | word | allowed
   slot: g root enam {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
@@ -93,6 +95,7 @@ row overlay.enam.th | word | allowed
   reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
   also cites: as-of.md#stance-as-of, as-of.md#stance-as-of, as-of.md#stance-as-of, as-of.md#as-of
   accept: zalazun thenam bl_#22,7 thomam vudurul.
+  teach: zalazun thenam bl_#22,7 thomam vudurul.
 row overlay.enar.h | word | allowed
   slot: h root enar {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
@@ -102,21 +105,25 @@ row overlay.enar.g | word | allowed
   reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
   also cites: as-of.md#as-of
   accept: zazozon dohahal genam bl_#22,7 vayebel. xalazun dohahal genar vayebel.
+  teach: zazozon dohahal genam bl_#22,7 vayebel. xalazun dohahal genar vayebel.
 row overlay.enar.w | word | allowed
   slot: w root enar {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
   also cites: as-of.md#as-of
   accept: zalazun dohahal wenam b_#22,7 gamahum vayebel. xazozon dohahal wenar gamahum vayebel.
+  teach: zazozon zalazun zol wenam b_#22,7 gamahum. xalazun wenar gamahum.
 row overlay.enar.th | word | allowed
   slot: th root enar {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
   also cites: as-of.md#stance-as-of
   accept: zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thomam vowurol.
+  teach: zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thomam vowurol.
 row overlay.unom.h | word | allowed
   slot: h root unom {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.bookmark
   also cites: as-of.md#as-of
   accept: zazozon hunom bl_#22,7 vehohel al blohahal.
+  teach: zazozon hunom bl_#22,7 vehohel al blohahal.
 row overlay.unom.g | word | allowed
   slot: g root unom {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.bookmark
@@ -132,6 +139,7 @@ row overlay.unom.th | word | allowed
   reads: detail:time | key overlay:clause_hinge:*:as-of.bookmark
   also cites: as-of.md#stance-as-of
   accept: zalazun thunom bl_#22,7 thomam vudurul.
+  teach: zalazun thunom bl_#22,7 thomam vudurul.
 row overlay.unor.h | word | allowed
   slot: h root unor {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.bookmark
@@ -141,6 +149,7 @@ row overlay.unor.g | word | allowed
   reads: detail:time | key overlay:clause_hinge:*:as-of.bookmark
   also cites: as-of.md#as-of
   accept: zazozon dohahal gunom bl_#23,7 vayebel. xalazun dohahal gunor vayebel.
+  teach: zazozon dohahal gunom bl_#23,7 vayebel. xalazun dohahal gunor vayebel.
 row overlay.unor.w | word | allowed
   slot: w root unor {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.bookmark
@@ -151,21 +160,25 @@ row overlay.unor.th | word | allowed
   reads: detail:time | key overlay:clause_hinge:*:as-of.bookmark
   also cites: as-of.md#stance-as-of
   accept: zalazun thunom bl_#23,7 thomam vudurul. xazozon thunor thomam vowurol.
+  teach: zalazun thunom bl_#23,7 thomam vudurul. xazozon thunor thomam vowurol.
 row asOfIntroduceBound | partner | allowed | rejects asOfIntroduceBound
   slot: h|g|w|th root ena {overlay.clauseHinge} -m ; h|g|w|th root uno {overlay.clauseHinge} -m
   partner: after * [required, adjacent]
   accept: zazozon henam bl_#22,7 vehohel al blohahal.
+  teach: zazozon henam bl_#22,7 vehohel al blohahal.
   reject: zazozon henam vehohel al blohahal. (asOfIntroduceBound)
 row asOfResumeBound | partner | allowed | rejects asOfResumeBound
   slot: h|g|w|th root ena {overlay.clauseHinge} -r ; h|g|w|th root uno {overlay.clauseHinge} -r
   partner: after * [forbidden, adjacent]
   also cites: as-of.md#as-of, as-of.md#stance-as-of
   accept: zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.
+  teach: zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thomam vowurol.
   reject: zazozon henar bl_#22,7 vowurol. (asOfResumeBound)
 row asOfResumeUnbound | predicate | allowed | rejects asOfResumeUnbound
   bind: asOf unbound
   also cites: as-of.md#as-of
   accept: zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.
+  teach: zalazun haram henam bl_#22,7 vudurul. zazozon vowurol. zahelan haram henar vehohel.
   reject: zazozon henar vowurol.
 row resolve.asOf.bound | reach | allowed
   slot: h|g|w|th root ena {overlay.clauseHinge} -r ; h|g|w|th root uno {overlay.clauseHinge} -r
@@ -178,12 +191,14 @@ row asOfPerHost | predicate | allowed | rejects asOfPerHost
   predicate: enforceUnitList (kept as code)
   also cites: as-of.md#stance-as-of
   accept: zalazun thenam bl_#22,7 thomam henam bl_#22,7 vudurul.
+  teach: zalazun thenam bl_#22,7 thomam henam bl_#22,7 vudurul.
   reject: zalazun dohahal genam bl_#22,7 gunom bl_#23,7 vudurul. (asOfPerHost)
 row asOfOffset | partner | allowed | rejects asOfOffset
   slot: h|g|w root ena|uno -m|r
   partner: after family number body(sign +|-) [forbidden, adjacent, or amount family number body(sign +|-)]
   also cites: as-of.md#stance-as-of
   accept: zalazun thenam blazurom grugel thomam vudurul.
+  teach: zalazun thenam blrul thomam vudurul. ; zazozon henam bl_#22,7 vehohel al blohahal. ; zazozon zalazun zol wenam b_#22,7 gamahum.
   reject: zalazun henam blazurom grugel vudurul. (asOfOffset)
 -->
 

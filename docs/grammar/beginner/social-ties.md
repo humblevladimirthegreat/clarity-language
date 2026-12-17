@@ -40,11 +40,13 @@ row hookJob.genitive | word | allowed
   prefer: slot afterHost | realizer termHook
   also cites: social-ties.md#genitive, social-ties.md#genitive
   accept: zodozel om blazozon veruvol.
+  teach: zodozel om blazozon veruvol. ; zodozel gelazem om bluwen vezuvel. ; zodozel gelazem om bluwen. ; zazozon om blalazun vowurol.
 row genitiveHost | placement | allowed | rejects genitiveHost
   slot: hook job stray
   reads: structure | key hookJob:stray
   also cites: social-ties.md#genitive, social-ties.md#genitive
   accept: zodozel om blazozon veruvol.
+  teach: zodozel om blazozon veruvol.
   reject: zodozel veruvol om blazozon. (genitiveHost)
 -->
 

@@ -70,6 +70,7 @@ row role.actingAs | word | allowed
   slot: h root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#acting-as
   accept: zazozon vezuyol hwozeduyol.
+  teach: zazozon vezuyol hwozeduyol. ; zalazun vezuyol hwodebebul.
 -->
 
 English *as a teacher, I …* names the role the act is done in, and adds no person to the event. Write the same role compound, with a part consonant for a participant (`z`, `d`, or `b`), on `/h/`. A person can't be an adverb, so on `/h/` the word means the role.
@@ -184,6 +185,7 @@ row role.part.h | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event
   accept: dwuhowurol vayebel.
+  teach: dwuhowurol vayebel.
 row role.part.g | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event
@@ -208,10 +210,12 @@ row pointer.part.h | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event
   accept: zazozon vowurol hadurom. zahelan dwuher vayebel.
+  teach: zazozon vowurol hadurom. zahelan dwuher vayebel.
 row pointer.part.g | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event
   accept: zazozon dalazun vabuvul. zahelan dwuger vayebel.
+  teach: zazozon dalazun vabuvul. zahelan dwuger vayebel. ; zazozon veruvol. zahelan dwuger vayebel.
 row pointer.part.th | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event
@@ -224,10 +228,12 @@ row pointer.part.y | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event
   accept: yel zazozon vowurol. zahelan dwuyer vayebel.
+  teach: zazozon vowurol. zahelan dwuyer vayebel.
 row pointer.part.x | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event
   accept: zazozon vabuvul. xahom zalazun vozumul. zahelan dwuxer vayebel.
+  teach: zazozon vabuvul. xahom zalazun vozumul. zahelan dwuxer vayebel.
 row pointer.part.v | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event

@@ -72,6 +72,7 @@ row overlay.omam.th | word | allowed
   slot: th root omam {overlay.may}
   reads: frame:stance | family stance | reach clause | key overlay:may:th
   accept: zahelan thomam vagamul.
+  teach: zalazun thomam dahelan vudurul.
 row directiveMay | predicate | closed | rejects directiveMay
   slot: th {overlay.may}
   predicate: enforceDirectiveRemarks (kept as code)
@@ -79,6 +80,7 @@ row directiveMay | predicate | closed | rejects directiveMay
   advice: Leave MAY off a command and give the command as it is (`yol vowurol.`).
   also cites: knowing.md#may
   accept: yol vowurol.
+  teach: yol vowurol.
   reject: yol thomam vowurol.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
@@ -193,18 +195,21 @@ row overlay.ohevem.w | word | allowed
   reads: detail:unpicked | key overlay:unpicked:w | attaches to the word
   also cites: knowing.md#when-unsure
   accept: zahelan wohevem thomam vagamul.
+  teach: zahelan wohevem thomam vagamul.
 row unpickedEnding | partner | closed | rejects unpickedEnding
   slot: w {overlay.unpicked}
   partner: after th|h|g|w !-m [forbidden, adjacent]
   decision: D-87
   also cites: stand-in-vowels.md#stand-in
   accept: zahelan wohevem thomam vagamul.
+  teach: zahelan wohevem thomam vagamul. ; zazozon vezuyol darm gohevem zalazun vehohel.
   reject: zahelan wohevem thomal vagamul.
 row unpickedContent | partner | closed | rejects unpickedContent
   slot: w {overlay.unpicked}
   partner: after reading ordinary [forbidden, adjacent]
   decision: D-86
   accept: zahelan wohevem thomam vagamul.
+  teach: zahelan wohevem thomam vagamul.
   reject: zalazun wohevem welazem gonumul.
 -->
 
@@ -286,6 +291,7 @@ row liveWithMemory | partner | allowed | rejects liveWithMemory
   slot: th {parser.MEMORY_CHANNELS}
   partner: both th {parser.LIVE_CHANNELS} [forbidden, not adjacent] in clause
   accept: zazozon thugem vowurol.
+  teach: zazozon thugem vowurol. ; zazozon thevum vowurol.
   reject: zazozon thevum thugem vowurol.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->

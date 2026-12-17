@@ -33,18 +33,22 @@ row sake.stance.e | word | allowed
   slot: root stance.e {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake
   accept: zahelan vozuyel thobathel blwuzor.
+  teach: zahelan vozuyel thobathel blwuzor. ; zazozon vezuyol thawethem.
 row sake.ending.e.l | word | allowed
   slot: root ending.e.l {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: for-a-sake.md#which-ending-table
   accept: zahelan vozuyel thobathel blwuzor.
+  teach: zahelan vozuyel thobathel blwuzor.
 row sake.ending.e.m | word | allowed
   slot: root ending.e.m {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: for-a-sake.md#which-ending-table
   accept: zahelan vozuyel thobathem blwuzor.
+  teach: zahelan vozuyel thobathem blwuzor. ; zazozon vezuyol thawethem.
 row sake.ending.e.r | word | allowed
   slot: root ending.e.r {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake
   accept: zalazun vabuyol thawether blwuzor.
+  teach: zalazun vabuyol thawether blwuzor.
 row reserved.prescriptionSlot | word | open | rejects prescriptionSlot
   slot: g|w
   note: Its endings are the warrant for a move, and a noun is not a move.

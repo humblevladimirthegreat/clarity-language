@@ -112,11 +112,13 @@ row sentence.npPackage.Citation | placement | allowed
   reads: label | key ending:n
   also cites: word-endings.md#greeting, word-endings.md#word-endings, word-endings.md#citation-forms
   accept: azozon.
+  teach: azozon. ; azozon
 row word.ending.ln | word | allowed
   slot: z|d|b|x|y -ln
   reads: label | key ending:ln
   also cites: proper-names.md#name-instance--ln
   accept: zalazun dazozoln vayebel.
+  teach: zalazun dazozoln vayebel. ; zalazun dozuyeln vayebel. ; zalazun dazozolnx vayebel. ; xazozoln zalazun dazozor vayebel. ; zazozoln vuzuvem. ; yazozoln.
 row reserved.nameInstanceSlot | word | open | rejects nameInstanceSlot
   slot: g|v|h|w|th -ln
   note: **-ln** names one thing that fills a role, and these slots take no participant

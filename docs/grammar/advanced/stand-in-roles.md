@@ -40,12 +40,14 @@ row word.reading.standInNamed | word | allowed
   prefer: slot standInClause | realizer speechActGloss
   also cites: stand-in-roles.md#speech-act-verbs
   accept: zazozon varn zalazun vehohel.
+  teach: zazozon varn zalazun vehohel. ; zazozon vayebel darn zahelan vehohel. ; zazozon vaorn darth.
 row word.ending.rn | word | allowed
   slot: z|d|b|v {parser.JOIN_SERIES} -rn
   reads: link | key ending:rn
   solve: fn Translator.claim
   also cites: review-advanced.md#advanced-pick-one
   accept: zazozon varn zalazun vehohel.
+  teach: zazozon varn zalazun vehohel. ; zazozon vurn zalazun vehohel.
 -->
 
 English has verbs that name a speech act as the event: *state*, *confirm*, *deny*, *agree*, as in *Azozon confirms it* or *I deny that …*. Ageben builds them from the [stand-ins](/stand-in-vowels#stand-in), the short words such as `darl` that stand for the following sentence. A stand-in's vowel says what kind of content follows, and its first letter says which role that content fills. Both still hold here. What's new is the ending `-rn`.

@@ -60,10 +60,12 @@ row word.reading.restrictor | word | allowed
   solve: fn Translator.body | [hualMark] always(T) :- on(Id). [halMark] never(T) :- on(Id).
   also cites: restrictors.md#restrictors, restrictors.md#on-the-following-adjective-w
   accept: zazozon vowurol herulal hal.
+  teach: zazozon vowurol herulal hal. ; zahelan vozuyel hual. ; zalazun veruvol har. ; zazozon wal guzemel. ; zazozon werulal wal guzemel.
 row restrictor.onlyWhen | word | allowed
   slot: root onlyWhen {parser.RESTRICTOR_CONSTRUCTIONS}
   also cites: restrictors.md#only-when-never-hal, restrictors.md#on-the-following-adjective-w, restrictors.md#listed-occasions-open, restrictors.md#listed-occasions-open, review.md#beginner-pick-one
   accept: zazozon vowurol herulal hal.
+  teach: zazozon vowurol herulal hal. ; zalazun vowurol hal. ; zalazun vowurol ham. ; zazozon vezuvel herulal hanurul hal. ; zazozon vezuvel herulal hanurul ham. ; zazozon wal guzemel. ; zazozon werulal wal guzemel.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *Reach: [the whole claim](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Part of the claim](clause.md#which-covers-which)*
@@ -117,6 +119,7 @@ row restrictor.always | word | allowed
   slot: root always {parser.RESTRICTOR_CONSTRUCTIONS}
   also cites: restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#listed-occasions-open, more-occasions.md#more-occasions, review-intermediate.md#intermediate-what-changes
   accept: zahelan vozuyel hual.
+  teach: zahelan vozuyel hual. ; zahelan vozuyel huam. ; zazozon vowurol herulal hual. ; zazozon vowurol herulal huam.
 -->
 
 To say a claim holds at every time, use **`hual`**, the restrictor with the two vowels `u` then `a`. It works like the join `zual` *everything* ([everything](joins.md#everything-ua)): on its own it covers every time, and items before it are the ones left out. (cue: think of `u` as *undo*, then `a` as *add*)
@@ -181,6 +184,7 @@ row restrictor.sometimes | word | allowed
   slot: root sometimes {parser.RESTRICTOR_CONSTRUCTIONS}
   also cites: restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time
   accept: zalazun veruvol har.
+  teach: zalazun veruvol har. ; zahelan vowurol her. ; zahelan vowurol hur. ; yuol. zahelan vowurol hur. ; zahelan vowurol herulal hur.
 -->
 
 To say *sometimes*, *anytime* or *some other time*, you don't name an occasion at all. Put the ending `-r` on the restrictor: `har`, `her`, `hur`. On a join, `-r` makes *something*, one member of the list that you aren't naming ([unspecified member](joins.md#unspecified-member-r-phrase)), and on a restrictor it makes some time that you aren't naming. Learn the three words alongside `zar` *something*, `zer` *anything* and `zur` *something else*.

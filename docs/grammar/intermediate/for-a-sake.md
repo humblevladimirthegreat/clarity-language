@@ -46,16 +46,20 @@ row sake.stance.o | word | allowed
   slot: root stance.o {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: for-a-sake.md#motive-tho-time-horizon
   accept: zuwen vezuyol thawethom.
+  teach: zuwen vezuyol thawethom. ; zazozon vezuyol thawethom. ; zewal gawethom.
 row sake.ending.o.l | word | allowed
   slot: root ending.o.l {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: for-a-sake.md#which-ending-table
   accept: zuwen vezuyol thawethol.
+  teach: zuwen vezuyol thawethol.
 row sake.ending.o.m | word | allowed
   slot: root ending.o.m {parser.SAKE_FEATURE_CONSTRUCTIONS}
   accept: zuwen vezuyol thawethom.
+  teach: zuwen vezuyol thawethom. ; zewal gawethom.
 row sake.ending.o.r | word | allowed
   slot: root ending.o.r {parser.SAKE_FEATURE_CONSTRUCTIONS}
   accept: zuwen vezuyol thawethor.
+  teach: zuwen vezuyol thawethor.
 -->
 
 English *doing this for …* and *for the sake of …* name a **motive**: why the action is happening. A motive describes the act and isn't a *should*. To state one, put a `/th/` word on the clause: the sake root, mid-word `th`, `o`, then an ending. It's built like the [met and unmet words](/sakes#word-shape) from Beginner, with `o` as the stance vowel.

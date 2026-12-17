@@ -33,9 +33,11 @@ form marker.label / groups | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.label | word | allowed
   slot: root marker.label {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   accept: zazozon d_555,123,4567 vayebel.
+  teach: zazozon d_555,123,4567 vayebel. ; zazozon danal g_3 vayebel.
 row number.groups | word | allowed
   slot: root groups {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   accept: zazozon d_555,123,4567 vayebel.
+  teach: zazozon d_555,123,4567 vayebel.
 -->
 
 When English uses a number as a **code** (a phone, room, channel, or serial number) rather than an amount, write it with the digit-string marker **`re`** (written **`_`**). After the `_` you write the digits as they are. The code can then fill whatever role the clause needs (`/d/`, `/b/`, `/ɡ/`).
@@ -98,6 +100,7 @@ rows: 1 (src/grammar/numbers/core.ts)
 row numberPlural | word | allowed | rejects numberPlural
   slot: z|d|b body(markers re, groups 1..)
   accept: zazozon vowurol herom bl_90x.
+  teach: zazozon vowurol herom bl_90x.
   reject: zazozon danalx gragelx vayebel.
 -->
 
@@ -122,13 +125,16 @@ form calendar / pos.h | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.calendar | word | allowed
   slot: root calendar {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   accept: h_#22,7 zazozon vowurol.
+  teach: h_#22,7 zazozon vowurol. ; h_#9 zazozon vowurol.
 row number.pos.h | word | allowed
   slot: root pos.h {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   accept: h_15,30 zazozon vowurol.
+  teach: h_15,30 zazozon vowurol. ; h_9 zazozon vowurol.
 row reading.fromTo | word | allowed
   slot: hook job extraNoun
   also cites: digit-strings.md#time
   accept: zazozon ul bl_9 oel bl_17 vowurol.
+  teach: zazozon ul bl_9 oel bl_17 vowurol.
 -->
 
 To say when something happens by the clock or the calendar (*at 15:30*, *on 22 July*), write a digit string under `/h/` with no relation word before it. A clock time takes the marker `re`, so it's spoken **`hre`** and written `h_…`. Its fields are read by position, the hour and then the minute, so the word already says which number is which.

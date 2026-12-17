@@ -75,6 +75,7 @@ rows: 1 (src/grammar/spans/words.ts)
 row asideTopic | predicate | allowed | rejects asideTopic
   predicate: enforceAsideTopics (kept as code)
   accept: xodozel zazozon vowurol th(zalen gamezem).
+  teach: zalazun d[xodozel zalen gamezem] vezuyol.
   reject: zazozon vowurol th(xodozel zalen gamezem).
 -->
 

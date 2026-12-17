@@ -55,29 +55,36 @@ row sentence.npPackage.WritingSpan | placement | allowed
   prefer: realizer quoteRoleWord
   also cites: spans.md#writing, quote-contents.md#topic-quotes
   accept: zazozon d[azozon] vezuyol.
+  teach: zazozon d[azozon] vezuyol. ; zazozon d[zalazun vezuvel] vezuyol.
 row token.writingSpan | word | allowed
   reads: structure | key wordFamily:writingSpan
   also cites: spans.md#loans
   accept: zazozon d[azozon] vezuyol.
+  teach: zazozon d[azozon] vezuyol. ; zazozon d<kimchi> vayebel.
 row token.writingSpanSlot | word | allowed
   reads: structure | key wordFamily:writingSpan
   solve: fn dropAsides | takes unit:writingSpan
   also cites: spans.md#asides-th, spans.md#asides-th
   accept: zazozon vezuvel th(odoze).
+  teach: zodozel g(gerulol) vowurol.
 row word.family.writingSpan | word | allowed
   reads: structure | key wordFamily:writingSpan
   also cites: spans.md#spans
   accept: zazozon d[azozon] vezuyol.
+  teach: zazozon d[azozon] vezuyol. ; zazozon d<kimchi> vayebel.
 row word.reading.unknown | word | allowed
   accept: zazozon d[azozon] vezuyol.
+  teach: zazozon d[azozon] vezuyol.
 row span.mark.~ | word | allowed
   reads: structure | key wordFamily:writingSpan
   also cites: spans.md#exact-approximate-proper, spans.md#exact-approximate-proper, spans.md#loans
   accept: zalazun d~[zazozon vozuyel] varuyol.
+  teach: zalazun d~[zazozon vozuyel] varuyol. ; zahelan d~@[onuren alazun] vozuyel.
 row span.mark.@ | word | allowed
   reads: structure | key wordFamily:writingSpan
   also cites: spans.md#exact-approximate-proper, spans.md#loans
   accept: zahelan d@[onuren alazun] vozuyel.
+  teach: zahelan d@[onuren alazun] vozuyel. ; zahelan d~@[onuren alazun] vozuyel. ; zazozon d@<Sam> vayebel.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *Reach: [what its brackets hold](clause.md#which-covers-which) · Order: [takes no part](clause.md#which-covers-which) · [Part of the claim](clause.md#which-covers-which)*
@@ -175,6 +182,7 @@ row word.family.foreign | word | allowed
   reads: label | key wordFamily:foreign
   also cites: spans.md#loans
   accept: zazozon d<kimchi> vayebel.
+  teach: zazozon d<kimchi> vayebel. ; zazozon d@<Sam> vayebel.
 -->
 
 To use a word from another language, a bit of code, or any spelling that isn’t Ageben, write the role letter, then angle brackets around it. That span is **opaque**: the inside is taken exactly as spelled and isn’t read as Ageben words. Write no letter after the closing `>`. Like a cite, it is a closed box: a word in your sentence applies to the span as a whole, never to the spelling inside it.
@@ -212,6 +220,7 @@ row ySpanType | word | open | rejects ySpanType
   advice: Call or react with an opaque span or a cite (`y<Wow>.`, `y[odoze].`).
   also cites: spans.md#asides-th, spans-as-words.md#mention
   accept: y<Wow>.
+  teach: y<Wow>. ; y@[azozon alazun].
   reject: y(odoze).
 -->
 
@@ -356,12 +365,14 @@ row spanSlot.aside | word | allowed | rejects spanSlot
   prefer: slot detailsAfter | realizer asideDetail
   also cites: spans.md#pos, spans.md#asides-th, spans.md#pos
   accept: zazozon vowurol th(zemem gelazem).
+  teach: zazozon vowurol th(zemem gelazem). ; zodozel g(gerulol) vowurol. ; zazozon vowurol h(hugowul).
   reject: zazozon d(zalazun vezuvel) vayebel.
 row spanSlot.cite | word | allowed | rejects spanSlot
   slot: z|d|b|v|g|h|w|x
   prefer: slot restrictors | realizer quoteVerbWord
   also cites: spans.md#pos, spans.md#pos, spans.md#pos, span-nesting.md#nesting
   accept: zazozon d[azozon] vezuyol.
+  teach: yul zalazun v[vezohul]. ; zodozel g<rouge> vowurol. ; zazozon h<allegro> vowurol.
   reject: zazozon vezuvel th[odoze].
 row reserved.spanSlot | word | open | rejects spanSlot
   slot: z|d|b|v span ( ; th span [|<

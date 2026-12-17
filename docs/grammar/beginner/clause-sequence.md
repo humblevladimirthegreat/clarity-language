@@ -33,6 +33,7 @@ row sequenceSeries | word | open | rejects sequenceSeries
   advice: For *and then*, use `xan`.
   also cites: clause-sequence.md#clause-sequence
   accept: zazozon vehohel xan zazozor vowurol.
+  teach: zazozon vehohel xan zazozor vowurol. ; zazozon vowurol xen zazozor veruvol. ; zazozon vehohel xun zazozor vowurol.
   reject: zazozon vehohel xon zazozor vowurol.
 -->
 

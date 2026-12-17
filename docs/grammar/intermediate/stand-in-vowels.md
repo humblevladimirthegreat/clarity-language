@@ -64,18 +64,21 @@ row word.ending.rm | word | allowed
   reads: link | key ending:rm
   also cites: stand-in-vowels.md#stand-in
   accept: zazozon vezuyol balazun dorm vehohel.
+  teach: zazozon vezuyol balazun dorm vehohel.
 row standInClause | word | closed | rejects standInClause
   slot: x {parser.STAND_IN_CONSTRUCTIONS} -rl|rm
   decision: D-82
   advice: For clause *and*, use the clause join `xal` or `xan` (`zazozon vowurol xal zalazun vehohel.`).
   also cites: stand-in-vowels.md#stand-in
   accept: zazozon vowurol xal zalazun vehohel.
+  teach: zazozon vowurol xal zalazun vehohel.
   reject: xarl
 row standInHostUndo | partner | allowed | rejects standInHostUndo
   slot: {overlay.clauseHinge}
   partner: after b standIn root u bl [forbidden, adjacent, except root ova {overlay.clauseHinge} -m|l + b standIn root u bl, except root ohe {overlay.clauseHinge} -m + b standIn root u bl]
   also cites: stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in
   accept: zazozon vowurol thovam blurl zalazun vezuvel.
+  teach: zazozon vowurol thohem blurl zalazun vezuvel. ; zuwen vowurol thovam blurl zuwen vehohel.
   reject: zazozon vowurol thahum blurl zalazun vezuvel.
 row overlay.ohevem.g | word | allowed
   slot: g {overlay.unpicked}
@@ -83,11 +86,13 @@ row overlay.ohevem.g | word | allowed
   prefer: slot afterHost
   also cites: stand-in-vowels.md#stand-in
   accept: zazozon vezuyol darm gohevem zalazun vehohel.
+  teach: zazozon vezuyol darm gohevem zalazun vehohel. ; zazozon vezuyol glohevem darm zalazun vehohel.
 row unpickedStandIn | predicate | allowed | rejects unpickedStandIn
   slot: {overlay.unpicked} ; z|d|b {parser.STAND_IN_CONSTRUCTIONS}
   predicate: enforceUnpicked (kept as code)
   also cites: stand-in-vowels.md#stand-in
   accept: zazozon vezuyol darm gohevem zalazun vehohel.
+  teach: zazozon vezuyol darm gohevem zalazun vehohel. ; zazozon vezuyol glohevem darm zalazun vehohel.
   reject: zazozon vezuyol wohevem darm zalazun vehohel.
 -->
 
@@ -269,6 +274,7 @@ row standInRole | word | closed | rejects standInRole
   advice: For *such*, use whole-stem `-r`; for *like that*, `hewem blarth`.
   also cites: stand-in-vowels.md#stand-in
   accept: zazozon vowurol. zalazun vowurol hewem blarth.
+  teach: zazozon vowurol. zalazun vowurol hewem blarth.
   reject: garl
 row reserved.standInRole.hwth | word | open | rejects standInRole
   slot: h|w|th {parser.STAND_IN_CONSTRUCTIONS} -rl|rm|rth|rn
@@ -281,12 +287,14 @@ row reserved.standInRole.v | word | open | rejects standInRole
   note: Not guessable: a verb standing for a sentence could be *does so*, *says so* or *is so*.
   advice: For *does so*, say the verb again; for *says so*, a say verb with `darth` (`zazozon vezuyol darth.`).
   accept: zazozon vezuyol darth.
+  teach: zazozon vezuyol darth.
   reject: varl
 row reserved.standInRole.yx | word | closed | rejects standInRole
   slot: y {parser.JOIN_SERIES} -rl|rm|rth|rn ; x {parser.JOIN_SERIES} -rth|rn
   decision: D-82
   advice: To open a sentence, use the act word (`yal`) or the clause join (`xal`); to point back at what was said, a stand-in on `/z/` `/d/` `/b/` (`zazozon vezuyol darth.`).
   accept: yal zazozon vowurol.
+  teach: zazozon vezuyol darth.
   reject: yarl
 row word.reading.standInBack | word | allowed
   slot: z|d|b {parser.STAND_IN_CONSTRUCTIONS} -rth
@@ -294,10 +302,12 @@ row word.reading.standInBack | word | allowed
   solve: fn Translator.term
   also cites: stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back
   accept: zalazun vehohel. zazozon vezuyol darth.
+  teach: zalazun vehohel. zazozon vezuyol darth. ; zazozon vowurol. zarth gunugem. ; zalazun vezuyol. zazozon vowurol thahum blarth. ; zazozon vezuyol darth.
 row word.ending.rth | word | allowed
   slot: z|d|b {parser.STAND_IN_CONSTRUCTIONS} -rth
   reads: link | key ending:rth
   accept: zalazun vehohel. zazozon vezuyol darth.
+  teach: zalazun vehohel. zazozon vezuyol darth.
 row standInBack | word | allowed | each member of parser.STAND_IN_CONSTRUCTIONS
   slot: z|d|b {parser.STAND_IN_CONSTRUCTIONS} -rth
   reads: link | key lexReading:standInBack

@@ -48,6 +48,7 @@ form fuller | set parser.POLAR_CONSTRUCTIONS
 row polar.fuller | word | allowed
   slot: root fuller {parser.POLAR_CONSTRUCTIONS}
   accept: yuel.
+  teach: yuel. ; yual. ; yoel. ; yuar. ; yoem.
 -->
 
 English answers a yes/no question with more than *yes* and *no*: *not that one*, *the question doesn't apply*, *I'd rather not say*. Beginner already used *yes* / *true* (`yaol`), *no* / *false* (`yuol`), and *sure* (`yael`). Three more polar words reject an option (`yuel`), reject the question itself (`yual`), and decline to answer (`yoel`), so you can turn down an option or a loaded question, or not answer, without saying *no*.
@@ -309,6 +310,7 @@ row checkBackBody | predicate | open | rejects checkBackBody
   advice: End the check-back with a period (`zazozon vowurol. yel yaol.`).
   also cites: polar-inventory.md#yes-no-and-not-that, questions.md#polar-particle
   accept: zazozon vowurol. yel yaol.
+  teach: zazozon vowurol. yel yaol.
   reject: yol yael zazozon vowurol.
 -->
 

@@ -44,6 +44,7 @@ row word.family.say | word | allowed
   prefer: slot says | implied when absent: speaker
   also cites: permission-consent.md#say-words, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#say-reach, permission-consent.md#say-reach
   accept: zazozon vowurol hwuvam.
+  teach: zazozon vowurol hwuvam. ; zalazun vezuvel hwuzam. ; zazozon dalazun vayebel hwudam. ; yem zazozon vayebel dalazun hwudam. ; zazozon vowurol hwovam hwuvum. ; zuwen dodozel om blalazun vowurol hwudar hwevam blalazun.
 row retiredDeonticRoot | word | closed | rejects retiredDeonticRoot
   slot: th root olo|egu|ona !-n
   decision: D-46
@@ -106,6 +107,7 @@ row saySpeaker | predicate | closed | rejects saySpeaker
   decision: D-46
   advice: The speaker's own say is their part (`hwuzom`); else name whose say it is: the rules (`hwuvol`), a person (`hwuvom` with a `bl-` word), or custom (`hwuvor`).
   accept: zazozon vowurol hwuvam.
+  teach: zazozon vowurol hwuvam. ; zuwen vowurol hwuzom. ; zuwen vowurol hwuvol. ; yem zuwen vehohel hwuvam.
   reject: zuwen vowurol hwuvam.
 -->
 
@@ -194,6 +196,7 @@ row sayHost | predicate | closed | rejects sayHost
   advice: The yes of someone who holds no role is `v` with a `bl-` word (`hwevam blalazun`).
   also cites: permission-consent.md#say-reach, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#say-reach
   accept: zazozon vowurol hwevam blalazun.
+  teach: zazozon vowurol hwuvam blalazun. ; zahelan dalazun vayebel hwedam blazozon. ; zazozon dalazun vayebel hwudam. ; zuwen danal om blawan vanalayebel hwevar blawan. ; zuwen dodozel om blalazun vowurol hwudar hwevam blalazun.
   reject: zazozon vowurol hwudam blalazun.
 row reserved.sayPlural | word | open | rejects pluralOnPos
   slot: h

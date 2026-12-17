@@ -55,28 +55,34 @@ row overlay.ewem.g | word | allowed
   prefer: slot afterHost | realizer relationWord
   also cites: relations.md#likeness, relations.md#likeness, relations.md#likeness, relations.md#likeness
   accept: zohahal gewem blazozon
+  teach: zohahal gewem blazozon ; zazozon gewem bladozal. ; zodozel gewem blohahal vowurol. ; zazozon zalazun zal gewem.
 row overlay.ewem.w | word | allowed
   slot: w root ewem {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:w
   accept: zodozel wewem blohahal gelazem vowurol.
+  teach: zodozel wewem blohahal gelazem vowurol.
 row sentence.gPackage.likenessWPair | placement | allowed
   template: [clause] likeness:(w {overlay.likeness}) model:(b bl) adjective:g
   reads: detail:likeness | key slot:likeness
   also cites: relations.md#likeness, relations.md#likeness
   accept: zodozel wewem blohahal gelazem vowurol.
+  teach: zodozel wewem blohahal gelazem vowurol. ; zodozel wuhuram wewem bladozal gelazem vowurol.
 row sentence.likenessWPair.W | placement | allowed
   template: [clause] likeness:(w {overlay.likeness})
   reads: detail:likeness | key slot:likeness
   accept: zodozel wewem blohahal gelazem vowurol.
+  teach: zodozel wewem blohahal gelazem vowurol.
 row sentence.likenessWPair.B | placement | allowed
   template: [clause] likeness:(w {overlay.likeness}) model:(b bl)
   reads: detail:likeness | key slot:likeness
   also cites: relations.md#exactly-like
   accept: zodozel wewem blohahal gelazem vowurol.
+  teach: zodozel wewem blohahal gelazem vowurol. ; zodozel wuhuram wewem bladozal gelazem vowurol.
 row likenessIntroduceModel | partner | allowed | rejects likenessIntroduceModel
   slot: w {overlay.likeness}
   partner: after bl [required, adjacent]
   accept: zodozel wewem blohahal gelazem vowurol.
+  teach: zodozel wewem blohahal gelazem vowurol.
   reject: zodozel wewem gelazem vowurol. (likenessIntroduceModel)
 row reserved.likenessIntroduceModel | partner | open | rejects likenessIntroduceModel
   slot: w {overlay.likeness}
@@ -90,6 +96,7 @@ row overlay.ewel.g | word | allowed
   prefer: slot afterHost | realizer relationWord
   also cites: relations.md#like-nothing-else
   accept: zohahal gewel blazozon
+  teach: zohahal gewel blazozon
 -->
 
 When English says something resembles a model (*walks like a duck*, *a house like Azozon’s*), use the relation word **`hewem`** and put the model in a `bl-` word right after it. This is the hosted pair from the [clause](clause.md#extra-nouns) page, where a `bl-` word completes the relation word right before it. The event or thing itself is real, and the `bl-` word only names what you compare it to. (cue: same root as `ewel` *mirror*: you see a reflection, not the same object twice)
@@ -277,11 +284,13 @@ row overlay.eham.h | word | allowed
   prefer: slot detailsBefore
   also cites: relations.md#likeness
   accept: zazozon danal heham blohowel veham.
+  teach: zazozon danal heham blohowel veham. ; zazozon daral heham blanal varal balazun.
 row overlay.eham.g | word | allowed
   slot: g root eham {overlay.exchange}
   reads: detail:relation | key overlay:exchange:g
   also cites: relations.md#likeness
   accept: danal geham blohowel
+  teach: danal geham blohowel
 -->
 
 When English names the other side of a swap (*a book for a hammer*), use the same hosted pair as *like*: a relation word, then a `bl-` word right after it. The relation word is **`heham`**, and its `bl-` word names what is given in return. (cue: same root as `ehal` *currency exchange*: one thing is swapped for another, and the `bl-` word is the other side)
@@ -329,10 +338,12 @@ row overlay.anem.h | word | allowed
   prefer: slot detailsBefore
   also cites: relations.md#proxy, relations.md#likeness
   accept: zazozon hanem blalazun vezuyol.
+  teach: zazozon hanem blalazun vezuyol. ; zazozon hanem blalazun vezuyol bahelan.
 row overlay.anem.g | word | allowed
   slot: g root anem {overlay.proxy}
   reads: detail:relation | key overlay:proxy:g
   accept: danal ganem blalazun
+  teach: danal ganem blalazun
 -->
 
 English *on behalf of* says someone acts as another person’s agent (*tells on behalf of Alazun*). Write the relation word **`hanem`**, then the person the subject acts for as the `bl-` word right after it, the hosted pair you used for [*like*](#likeness). The subject still does the act. (cue: same root as `anel` *id*: an id card stands as an authorized face, and the `bl-` word is that person)

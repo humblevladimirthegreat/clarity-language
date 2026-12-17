@@ -288,6 +288,7 @@ row intentionHost | partner | closed | rejects intentionHost
   advice: Someone else's want, plan or decision goes through a holder (`zazozon theyomazozon thogem vowurol.`).
   also cites: want-and-decide.md#decision-revisability, stance-bars.md#who-sets-the-bar, stance-bars.md#who-sets-the-bar
   accept: zazozon thalom blugorum grugel vowurol.
+  teach: zazozon theyomazozon thogem vowurol. ; zanal thalom blugorum gragel zuol garolem.
   reject: zazozon thalom blalazun vowurol. (intentionHost)
 pair force over intention: no solver row
 -->

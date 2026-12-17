@@ -84,6 +84,7 @@ row joinSeries.a | word | allowed
   solve: fn Translator.verbJoin
   also cites: joins.md#and-lists-a, joins.md#standalone-phrase
   accept: zodozel zogozel zal vowurol.
+  teach: zazozon zalazun zal vowurol. zwuzer vehohel. ; zazozon dogozel dal vayebel.
 row sentence.zCoord.zCoordPart | placement | allowed
   template: [list] items:z* join:(z {parser.JOIN_SERIES})
   reads: structure | key unit:np
@@ -186,37 +187,45 @@ row sentence.dCoord.dCoordPart | placement | allowed
   template: [list] items:d* join:(d {parser.JOIN_SERIES})
   reads: structure | key unit:np
   accept: zazozon dodozel dogozel dal vayebel.
+  teach: zazozon dodozel dogozel dal vayebel.
 row sentence.bCoord.bCoordPart | placement | allowed
   template: [list] items:b* join:(b {parser.JOIN_SERIES})
   reads: structure | key unit:np
   accept: zazozon vezuyol balazun bahelan bal.
+  teach: zazozon vezuyol balazun bahelan bal.
 row sentence.dCoordPart.npConjunct | placement | allowed
   template: [list] items:d+
   reads: structure | key unit:np
   accept: zazozon dodozel dogozel dal vayebel.
+  teach: zazozon dodozel dogozel dal vayebel.
 row sentence.bCoordPart.npConjunct | placement | allowed
   template: [list] items:b+
   reads: structure | key unit:np
   accept: zazozon vezuyol balazun bahelan bal.
+  teach: zazozon vezuyol balazun bahelan bal.
 row sentence.dCoordPart.npJoinClose | placement | allowed
   template: [list] join:(d {parser.JOIN_SERIES})
   at: listLast
   reads: structure | key wordFamily:joinMarker
   accept: zazozon dodozel dogozel dal vayebel.
+  teach: zazozon dodozel dogozel dal vayebel.
   reject: zazozon dal dodozel dogozel vayebel. (leftFence)
 row sentence.bCoordPart.npJoinClose | placement | allowed
   template: [list] join:(b {parser.JOIN_SERIES})
   at: listLast
   reads: structure | key wordFamily:joinMarker
   accept: zazozon vezuyol balazun bahelan bal.
+  teach: zazozon vezuyol balazun bahelan bal.
 row sentence.npJoinClose.JoinD | word | allowed
   slot: d {parser.JOIN_SERIES}
   reads: structure | key wordFamily:joinMarker
   accept: zazozon dodozel dogozel dal vayebel.
+  teach: zazozon dodozel dogozel dal vayebel.
 row sentence.npJoinClose.JoinB | word | allowed
   slot: b {parser.JOIN_SERIES}
   reads: structure | key wordFamily:joinMarker
   accept: zazozon vezuyol balazun bahelan bal.
+  teach: zazozon vezuyol balazun bahelan bal.
 row sentence.npJoinClose.sharedAfterJoin | placement | allowed
   template: [list] shared:g+
   at: afterListJoin
@@ -248,6 +257,7 @@ row joinlessRun | placement | allowed | rejects joinlessRun
   predicate: enforceOnePerRole (kept as code)
   also cites: joins.md#right-close, joins.md#right-close, joins.md#right-close, join-limits.md#constraints, in-clause-hooks.md#hook-resume, clause.md#extra-nouns, dependents.md#dependent-clauses, predication.md#identity
   accept: zazozon zalazun zal vowurol.
+  teach: zazozon zalazun zal vowurol. ; zazozon hadurom zalazun zal vowurol.
   reject: zazozon zalazun vowurol. (joinlessRun)
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
@@ -259,6 +269,7 @@ row word.family.joinMarker | word | allowed
   reads: structure | key wordFamily:joinMarker
   also cites: speech-moves.md#speech-act-statement-question-command
   accept: zazozon zalazun zal vowurol.
+  teach: zazozon zalazun zal vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #right-close | rows 3eba63ac5917 | prose 645951e431cd | confirmed by agent 2026-12-16, prose unchanged
@@ -268,6 +279,7 @@ row sentence.gCoordPart.standaloneJoin | placement | allowed
   reads: structure | key wordFamily:joinMarker
   also cites: fill-ask-jobs.md#what-kind, fill-ask-jobs.md#what-kind
   accept: yel gar zodozel.
+  teach: yel gar zodozel. ; yel gur zodozel. ; yel ger zodozel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #right-close | rows c9bce1925a83 | prose 645951e431cd | confirmed by agent 2026-12-16, prose unchanged
@@ -279,6 +291,7 @@ row sentence.npJoinClose.W | partner | allowed
   reads: structure | key wordFamily:joinMarker
   also cites: comparatives.md#equatives-oe-shared-scale
   accept: zazozon zalazun wohevem zoem gamahum.
+  teach: zazozon zalazun wohevem zoem gamahum.
   reject: zazozon zalazun wohevem zoel gamahum. (unpickedEnding)
 -->
 
@@ -371,10 +384,12 @@ row sentence.dCoordPart.standaloneJoin | placement | allowed
   reads: structure | key wordFamily:joinMarker
   also cites: joins.md#standalone-phrase
   accept: zazozon dal vayebel.
+  teach: zazozon dal vayebel. ; zazozon dam vayebel.
 row sentence.bCoordPart.standaloneJoin | placement | allowed
   template: [list] join:(b {parser.JOIN_SERIES})
   reads: structure | key wordFamily:joinMarker
   accept: zazozon vezuyol bal.
+  teach: zazozon vezuyol bal.
 row sentence.vpCoordPart.standaloneJoin | placement | allowed
   template: [list] join:(v {parser.JOIN_SERIES})
   reads: structure | key wordFamily:joinMarker
@@ -454,6 +469,7 @@ row joinSeries.u | word | allowed
   solve: fn Translator.body | holds(neg(T[a][b])) :- on(Id).
   also cites: joins.md#negation-u, joins.md#negation-u
   accept: zazozon gamahum gul.
+  teach: zazozon zul vowurol. ; zazozon vowurol vul. ; zazozon zalazun zul dodozel dogozel dul vayebel. ; zul vowurol.
 row sentence.gJoinClose.JoinG | word | allowed
   slot: g {parser.JOIN_SERIES}
   reads: structure | key wordFamily:joinMarker
@@ -462,6 +478,7 @@ row sentence.zCoordPart.standaloneJoin | placement | allowed
   template: [list] join:(z {parser.JOIN_SERIES})
   reads: structure | key wordFamily:joinMarker
   accept: zul vowurol.
+  teach: zul vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #negation-u | rows 2a69c37c37aa | prose 010879dfd8ca | first stamp by agent 2026-12-12
@@ -530,6 +547,7 @@ row slot.newMember | predicate | allowed
   solve: fn Translator.firstMention
   also cites: joins.md#everything-ua, joins.md#new-member-in-a-statement, joins.md#new-member-in-a-command, word-reach.md#reach-sizes
   accept: zalazun dogozel vayebel.
+  teach: zalazun dogozel vayebel. ; yol vohel dohel. ; zual godozel dogozel vayebel. ; dogozel zual godozel vayebel.
 row joinSeries.ua | word | allowed
   slot: root ua {parser.JOIN_SERIES}
   reads: frame:binder | family binder | reach clause | key joinSeries:ua
@@ -537,6 +555,7 @@ row joinSeries.ua | word | allowed
   solve: fn Translator.body | holds(T[X]) :- holds(isa(X, K)), on(Id).
   solve: fn Translator.body | { holds(T[X]) } :- holds(isa(X, K)), not holds(neg(T[X])), on(Id). holds(T[X]) :- holds(isa(X, K)), not holds(neg(T[X])), switch(defaults), on(Id).
   accept: zual
+  teach: zual ; zazozon zual ; zual godozel dogozel vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #everything-ua | rows 6d7aa067fd89 | prose 96a5e9215826 | first stamp by agent 2026-12-12
@@ -653,6 +672,7 @@ row joinSeries.o | word | allowed
   reads: structure | key joinSeries:o
   solve: fn Translator.ranked | heads more(S, A, B) over pair
   accept: zedudal zogudal zol
+  teach: zedudal zogudal zol ; zogudal zedudal zol
 -->
 
 When you rank items (a priority, a favorite, *A before B*), write them in that order, then a join with vowel `o`: the earlier item outranks the later one. The *and*, *or* and *not* joins above are set joins: their items share a role as a group, and writing one before the other doesn't rank them. (cue: think of `o` as *rank*)
@@ -700,11 +720,13 @@ row join.plural | word | allowed
   prefer: realizer unspecifiedMemberOf
   also cites: joins.md#unspecified-member-r-phrase
   accept: zarx vowurol.
+  teach: zarx vowurol. ; zazozon zalazun zahelan zarx vowurol.
 row joinPlural | word | open | rejects joinPlural
   slot: z|d|b {parser.JOIN_SERIES} !-r plural ; g|h|w|th|x|y {parser.JOIN_SERIES} plural
   note: On an empty set **-x** contradicts the **-l** (*several nobodies*), and on a universal it repeats it; a named package with associates has no job yet.
   also cites: stand-in-vowels.md#stand-in
   accept: zarx vowurol.
+  teach: zarx vowurol.
   reject: zalx vowurol.
 row retiredSomeone | word | closed | rejects retiredSomeone
   slot: -n
@@ -876,16 +898,19 @@ row sentence.clause.midJoin | placement | allowed
   solve: fn clauseList
   also cites: joins.md#clause-joins, joins.md#clause-joins, joins.md#clause-joins
   accept: zazozon vowurol xam zalazun veruvol.
+  teach: zazozon vowurol xam zalazun veruvol. ; zazozon vowurol xel zalazun veruvol xel zahelan vezuvel. ; zazozon vowurol xel zalazun veruvol xal zahelan vezuvel.
 row sentence.clauseItem.standIn | placement | allowed
   slot: x {parser.JOIN_SERIES}
   prefer: realizer clauseOfItsOwn
   also cites: joins.md#clause-joins
   accept: xal.
+  teach: xal. ; xar. ; xur. ; xual. ; zazozon vowurol xam xar. ; zazozon vowurol xel xal. ; zazozon vowurol xol xur.
 row sentence.bodyClause.crossJoin | placement | allowed
   slot: x {parser.JOIN_SERIES}
   at: sentenceStart
   also cites: joins.md#clause-joins
   accept: zazozon vowurol. xal zalazun veruvol xel zahelan vezuvel.
+  teach: zazozon vowurol. xal zalazun veruvol xel zahelan vezuvel.
 row clauseSingleItem | partner | closed | rejects clauseSingleItem
   slot: x {parser.JOIN_SERIES}
   partner: after * [required, adjacent] in clause
@@ -894,6 +919,7 @@ row clauseSingleItem | partner | closed | rejects clauseSingleItem
   advice: To deny or single out one clause, put the join on its verb or noun (`vowurol vul`, `zazozon zal`).
   also cites: joins.md#clause-joins
   accept: zazozon vowurol xam zalazun veruvol.
+  teach: zazozon vowurol xam zalazun veruvol. ; zazozon vowurol xam xar.
   reject: zazozon vowurol xul.
 -->
 

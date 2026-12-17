@@ -37,6 +37,7 @@ row number.marker.ordinalEnd | word | allowed
   slot: root marker.ordinalEnd {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo
   accept: zanal gruodol vuzuvem.
+  teach: zanal gruodol vuzuvem. ; zazozon hruodol vowurol. ; yruodol.
 -->
 
 English counts from the last place with words like *penultimate* and phrases like *starting with the last one*. In Ageben you give the rank number the marker **`uo`**, written `#-`. The [rank marker](/number-markers#marker-vowel-referential-identity) you know, `ro` (`#`), counts from the start, and this one counts back from the end. In the pair below, watch the marker after the role letter `g`: `ro` in the first sentence and `ruo` in the second.
@@ -103,10 +104,12 @@ form marker.negativeLabel / marker.errorBound | set parser.NUMBER_FEATURE_CONSTR
 row number.marker.negativeLabel | word | allowed
   slot: root marker.negativeLabel {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   accept: zazozon al blurahal gruebal vehohel.
+  teach: zazozon al blurahal gruebal vehohel.
 row number.marker.errorBound | word | allowed
   slot: root marker.errorBound {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: stacked-markers.md#stacked-markers
   accept: zazozon dogozelx grazal gruabal vayebel.
+  teach: zazozon dogozelx grazal gruabal vayebel.
 row number.reserved.stackRao | word | open
   slot: body(markers rao)
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? ((marker:rao body:…+) | (mark:~|@|=? marker:+#|#+ body:…*))

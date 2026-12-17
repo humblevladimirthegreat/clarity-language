@@ -77,6 +77,7 @@ row channelOffsetSign | partner | closed | rejects channelOffsetSign
   decision: D-10
   also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#now
   accept: zazozon thevum blugorum grugel vowurol.
+  teach: zazozon thevum blugorum grugel vowurol. ; zazozon thevum blazurom gramol vowurol.
   reject: zazozon thevum blugorum gragel vowurol.
 row channelOffsetSign.live | partner | closed | rejects channelOffsetSign
   slot: th {parser.LIVE_CHANNELS}
@@ -84,12 +85,14 @@ row channelOffsetSign.live | partner | closed | rejects channelOffsetSign
   decision: D-10
   also cites: dated-channel.md#now
   accept: zazozon thugem vowurol.
+  teach: zazozon thugem vowurol. ; zazozon thugem blugorum gramol vowurol.
   reject: zazozon thugem blugorum grugel vowurol.
 row channelOffsetSign.plan | partner | closed | rejects channelOffsetSign
   slot: th {overlay.plan}
   partner: after family number body(sign -) [forbidden, adjacent, or amount family number body(sign -)]
   decision: D-10
   accept: zuwen thagom blazurom grabal vudurul.
+  teach: zuwen thagom blazurom grabal vudurul.
   reject: zuwen thagom blazurom grubal vudurul.
 row offsetHost | partner | closed | rejects offsetHost
   slot: th {overlay.may} ; th {overlay.notional} ; h {overlay.residue} ; h {overlay.formerClimate}
@@ -98,6 +101,7 @@ row offsetHost | partner | closed | rejects offsetHost
   advice: Put the offset on a channel word, and keep the other word beside it (`zazozon thomam thebam blugorum grugel vowurol.`); a forecast takes a channel too (`verulal thabem blral.`).
   also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#dated-channel-sitting, evidentiality.md#forecast, evidentiality.md#evidentiality
   accept: zazozon thomam thebam blugorum grugel vowurol.
+  teach: zazozon thomam thebam blugorum grugel vowurol.
   reject: zazozon haram blugorum grugel vowurol.
 row channelRankOffset | partner | open | rejects channelRankOffset
   slot: th {overlay.evidential}
@@ -105,6 +109,7 @@ row channelRankOffset | partner | open | rejects channelRankOffset
   note: After a channel the number is the offset, a signed time measure; a rank counts no time from now.
   advice: Use a signed time measure (`blugorum grugel`); a label (`blrel`, `bl_#22,7`) or a measure stays, and so does any number after an as-of word (`henam blrogel`).
   accept: zazozon thebam blrel vowurol.
+  teach: zazozon thebam bl_#22,7 vowurol. ; zazozon thevum blugorum grugel vowurol.
   reject: zazozon thebam blrol vowurol.
 row channelRankOffset.plan | partner | open | rejects channelRankOffset
   slot: th {overlay.plan}
@@ -112,6 +117,7 @@ row channelRankOffset.plan | partner | open | rejects channelRankOffset
   note: After PLAN the number is the offset, a signed time measure; a rank counts no time from now.
   advice: Use a signed time measure (`blazurom grabal`); a label (`bl_#22,7`) stays.
   accept: zuwen thagom blazurom grabal vudurul.
+  teach: zuwen thagom blazurom grabal vudurul.
   reject: zuwen thagom blrol vudurul.
 row hingeOffsetWarrant | predicate | closed | rejects hingeOffsetWarrant
   slot: h {parser.ENFORCE_TIME_HINGES}
@@ -119,6 +125,7 @@ row hingeOffsetWarrant | predicate | closed | rejects hingeOffsetWarrant
   decision: D-10
   also cites: dated-channel.md#counting-from-now
   accept: yol vuhamum zawan harum blazurom grabal.
+  teach: yol vuhamum zawan harum blazurom grabal. ; zazozon thebam vowurol harum blazurom grabal.
   reject: zazozon vowurol harum blazurom grabal.
 -->
 

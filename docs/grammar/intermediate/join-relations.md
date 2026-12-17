@@ -45,6 +45,7 @@ row token.joinRelationG | word | allowed
   solve: takes lexReading:joinRelation | no rule of its own
   also cites: join-relations.md#join-relations, join-relations.md#join-relations
   accept: zugedal gan bluwedal.
+  teach: zugedal gan bluwedal. ; zugedal gan. ; zuhunam gan blazozonx. ; zobeval gon blurewem. ; zobeval gaon blurewem. ; zugedal gun blumudel. ; zugedal guan blumudel. ; zugedal guon blugedam. ; zuhunam gen blazozon. ; zuhunam gaen blazozon. ; zedudal goen blogudal. ; zowulal guen bluwedal.
   reject: zugedal gin bluwedal.
 row token.joinRelationH | word | allowed
   slot: h {overlay.joinRelation} -n
@@ -55,6 +56,7 @@ row token.joinRelationH | word | allowed
   solve: takes lexReading:joinRelation | no rule of its own
   also cites: join-relations.md#join-relations, join-relations.md#join-relations
   accept: zazozon han blalazun vowurol.
+  teach: zazozon han blalazun vowurol. ; zazozon han vowurol. ; zazozon vowurol han blalazun. ; zazozon hon blabezul vuruyel. ; zazozon haon blabezul vuruyel. ; zazozon hun blumudel vuguyol. ; zazozon huan blumudel vuguyol. ; zazozon huon blabezul vuruyel. ; zalazun hen blazozon vuguyol. ; zazozon haen bluwedal vuguyol. ; zazozon hoen blalazun vozuyel. ; zazozon huen blumudel vuguyol.
   reject: zazozon han vowurol blalazun. (blNoHost)
 row overlay.joinRelation.g | word | allowed | each member of overlay.joinRelation
   slot: g {overlay.joinRelation}

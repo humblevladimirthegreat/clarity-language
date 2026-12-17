@@ -150,12 +150,14 @@ row sentence.leftEdge.W | placement | allowed
   slot: w
   template: [sentence] detail:w+ hook:{closed.discourseHook} body:…*
   accept: welazem al zazozon vowurol.
+  teach: welazem al zazozon vowurol.
 row sentence.hookUnit.W | placement | allowed
   slot: w
   template: [clause] detail:w+ hook:hook body:…*
   prefer: slot beforeHost
   also cites: in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w
   accept: zuvayal wuzugom ul zazozon vuguyol.
+  teach: zuvayal wuzugom ul zazozon vuguyol. ; zalazun wemem al zazozon vowurol. ; zodozel vezuvel wal al blohahal. ; wal al blohahal zodozel vezuvel.
 -->
 
 To add detail to the hook itself (*hesitantly excepting*, *never excepting*), put a `/w/` word right before the hook. A `/w/` word always describes the word *right after* it, and a hook takes one the same way a `/ɡ/` or `/h/` word does. A [restrictor](/restrictors) works there too. The hook's right-hand piece follows as usual.
@@ -230,20 +232,25 @@ row hookJob.resume | word | allowed
   solve: fn resumedDetails
   also cites: in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume
   accept: zazozon vehohel el blohahal. zalazun vehohel er.
+  teach: zazozon vehohel el blohahal. zalazun vehohel er. ; zodozel vezuvel al blohahal. zodozer veruvol ur. ; zodozel vezuvel al blohahal. zogozel vezuvel ar. ; zazozon vuguyol ol bluvayal. zalazun vuguyol or. ; zazozon vehohel el blohahal. zalazun vehohel el bledohel. zahelan vehohel er. ; zalazun vehohel er.
 row hook.aer | word | allowed
   slot: root ae -r job resume
   accept: zazozon vehohel ael blehohel. zalazun vehohel aer.
+  teach: zazozon vehohel ael blehohel. zalazun vehohel aer.
 row hook.aor | word | allowed
   slot: root ao -r job resume
   accept: zazozon danal aol blabewol varuyol. zalazun varuyol aor.
+  teach: zazozon danal aol blabewol varuyol. zalazun varuyol aor.
 row hook.uer | word | allowed
   slot: root ue -r job resume
   accept: zazozon vowurol uel blohahal. zalazun vowurol uer.
+  teach: zazozon vowurol uel blohahal. zalazun vowurol uer.
 row hookResumeNoun | partner | open | rejects hookResumeNoun
   slot: hook -r job resume
   partner: after z|d|b [forbidden, adjacent]
   note: A hook with `-r` points back to a landmark already named; with a noun on its right it has no reading.
   accept: zodozel vezuvel al blohahal. zodozer veruvol ur.
+  teach: zodozel vezuvel al blohahal. zodozer veruvol ur.
   reject: ur blazozon zalazun vezuvel.
 row stackedPointBackBeforeVerb | placement | open | rejects stackedPointBackBeforeVerb
   slot: hook vowels ae -r job resume
@@ -252,6 +259,7 @@ row stackedPointBackBeforeVerb | placement | open | rejects stackedPointBackBefo
   advice: Say it after the verb (`zazozon grazal vayebel aer.`).
   also cites: in-clause-hooks.md#hook-resume
   accept: zazozon grazal vayebel aer.
+  teach: zazozon vehohel ael blehohel. zalazun vehohel aer.
   reject: zazozon aer grazal vayebel.
 -->
 

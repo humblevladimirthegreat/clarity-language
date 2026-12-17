@@ -139,6 +139,7 @@ row hookDiscourseStack | placement | allowed | rejects hookDiscourseStack
   slot: root oe job discourse ; root ua job discourse ; root uo job discourse ; root ue job discourse ; root ao -r job discourse ; root ae -r job discourse
   at: leftEdge, afterJoin, afterLinker
   accept: aol zalazun vezuvel.
+  teach: aol zalazun vezuvel. ; ael zalazun vowurol. ; aem zalazun vowurol.
   reject: oel zalazun vezuvel.
 row reserved.discourseStackedR | placement | open | rejects hookDiscourseStack
   slot: root ao -r ; root ae -r ; root oe -r ; root ua -r ; root uo -r
@@ -189,6 +190,7 @@ row hookBeforeJoin | placement | allowed | rejects hookBeforeJoin
   at: beforeJoin, clauseEnd
   also cites: hooks.md#including
   accept: zazozon vowurol xam al zalazun vezuvel.
+  teach: zazozon vowurol xam al zalazun vezuvel.
   reject: zazozon vowurol al xam zalazun vezuvel.
 -->
 
