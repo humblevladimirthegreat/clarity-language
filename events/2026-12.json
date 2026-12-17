@@ -55338,5 +55338,235 @@
       "id": "rulings-knowing-frames",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T05:47:21.730Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T05:47:21.725Z",
+      "id": "translate-split",
+      "kind": "taken-up"
+    },
+    "seq": 3088,
+    "subject": {
+      "id": "translate-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:47:23.575Z",
+    "by": "runner",
+    "command": {
+      "id": "translate-split",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3089,
+    "subject": {
+      "id": "translate-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:47:23.588Z",
+    "by": "runner",
+    "command": {
+      "id": "translate-split",
+      "kind": "run-started"
+    },
+    "seq": 3090,
+    "subject": {
+      "id": "translate-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:53:54.785Z",
+    "by": "runner",
+    "command": {
+      "id": "translate-split",
+      "kind": "phase-started"
+    },
+    "seq": 3091,
+    "subject": {
+      "id": "translate-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:53:56.648Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 0.92
+      },
+      "finished": "1",
+      "id": "translate-split",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 50
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 50
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 0.92
+      }
+    },
+    "seq": 3092,
+    "subject": {
+      "id": "translate-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:53:56.777Z",
+    "by": "runner",
+    "command": {
+      "id": "translate-split",
+      "kind": "finishing"
+    },
+    "seq": 3093,
+    "subject": {
+      "id": "translate-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:53:56.809Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T05:53:56.803Z",
+      "id": "translate-split",
+      "kind": "step-begun",
+      "main": "122a3f432bf46172344f7a28fa8c5476a370b880",
+      "step": "retro",
+      "tip": "200b494883d3b19a3906d32962c3493d01f63f72"
+    },
+    "seq": 3094,
+    "subject": {
+      "id": "translate-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:55:32.698Z",
+    "by": "runner",
+    "command": {
+      "id": "translate-split",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 50
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 50
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.43
+      }
+    },
+    "seq": 3095,
+    "subject": {
+      "id": "translate-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:55:32.725Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T05:55:32.717Z",
+      "id": "translate-split",
+      "kind": "step-begun",
+      "main": "122a3f432bf46172344f7a28fa8c5476a370b880",
+      "step": "rebase",
+      "tip": "c35680ef60d2da3be55f99d963f32e66a5c78f02"
+    },
+    "seq": 3096,
+    "subject": {
+      "id": "translate-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:55:32.801Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T05:55:32.796Z",
+      "id": "translate-split",
+      "kind": "step-begun",
+      "main": "122a3f432bf46172344f7a28fa8c5476a370b880",
+      "step": "merge",
+      "tip": "aa701bcbb2d9b8287bb3911bc51018fc2b8f7976"
+    },
+    "seq": 3097,
+    "subject": {
+      "id": "translate-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:55:32.917Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T05:55:32.912Z",
+      "id": "translate-split",
+      "kind": "step-begun",
+      "main": "8e6c59bba564800ff71014082ecff3330e8a18f7",
+      "step": "fold",
+      "tip": "aa701bcbb2d9b8287bb3911bc51018fc2b8f7976"
+    },
+    "seq": 3098,
+    "subject": {
+      "id": "translate-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:55:33.250Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T05:55:33.245Z",
+      "id": "translate-split",
+      "kind": "step-begun",
+      "main": "8e6c59bba564800ff71014082ecff3330e8a18f7",
+      "step": "cleanup",
+      "tip": "aa701bcbb2d9b8287bb3911bc51018fc2b8f7976"
+    },
+    "seq": 3099,
+    "subject": {
+      "id": "translate-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:55:33.458Z",
+    "by": "runner",
+    "command": {
+      "id": "translate-split",
+      "kind": "done"
+    },
+    "seq": 3100,
+    "subject": {
+      "id": "translate-split",
+      "kind": "story"
+    }
   }
 ]
