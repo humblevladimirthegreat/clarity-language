@@ -9,7 +9,7 @@
           ".gitignore": "wt/\ntmp/\n",
           "docs/backlog/epics/alpha-epic.md": "# Epic\n\n**Status:** READY\n\n## Open decisions\n\nnone\n",
           "docs/backlog/stories/alpha.md": "---\n{\n  \"epic\": \"alpha-epic.md\",\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": null,\n  \"defer_until\": null\n}\n---\nThe part alpha covers.\n\n## Definition of Done\n\n- The part is done.\n",
-          "scripts/lib/backlog-store-version.json": "{ \"version\": 9 }\n",
+          "scripts/lib/backlog-store-version.json": "{ \"version\": 10 }\n",
           "src/a b.ts": "a\n"
         }
       },
@@ -22,8 +22,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "60fcba11b9a61977"
+          "out": "{ \"version\": 10 }",
+          "tree": "010c8a78ec48d5ce"
         },
         {
           "runner": "git",
@@ -33,8 +33,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "60fcba11b9a61977"
+          "out": "{ \"version\": 10 }",
+          "tree": "010c8a78ec48d5ce"
         },
         {
           "runner": "git",
@@ -49,8 +49,8 @@
             "main"
           ],
           "ok": true,
-          "out": "HEAD is now at f68a495 story alpha",
-          "tree": "60fcba11b9a61977"
+          "out": "HEAD is now at 51ed9e1 story alpha",
+          "tree": "010c8a78ec48d5ce"
         },
         {
           "runner": "git",
@@ -62,7 +62,7 @@
           ],
           "ok": true,
           "out": "Already up to date.",
-          "tree": "60fcba11b9a61977"
+          "tree": "010c8a78ec48d5ce"
         },
         {
           "runner": "git",
@@ -75,7 +75,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "60fcba11b9a61977"
+          "tree": "010c8a78ec48d5ce"
         },
         {
           "runner": "git",
@@ -88,7 +88,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "60fcba11b9a61977"
+          "tree": "010c8a78ec48d5ce"
         },
         {
           "runner": "git",
@@ -103,7 +103,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "60fcba11b9a61977"
+          "tree": "010c8a78ec48d5ce"
         },
         {
           "runner": "gitRaw",
@@ -115,7 +115,7 @@
           ],
           "ok": true,
           "out": " M src/a b.ts\u0000?? src/new.ts\u0000",
-          "tree": "60fcba11b9a61977"
+          "tree": "010c8a78ec48d5ce"
         },
         {
           "runner": "git",
@@ -127,7 +127,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "60fcba11b9a61977"
+          "tree": "010c8a78ec48d5ce"
         },
         {
           "runner": "git",
@@ -140,8 +140,8 @@
             "docs/plans/run-state/alpha/alpha-phase-1.md"
           ],
           "ok": true,
-          "out": "[run/alpha f1ca857] run state of alpha.md, stopped by the runner\n 1 file changed, 3 insertions(+)\n create mode 100644 docs/plans/run-state/alpha/alpha-phase-1.md",
-          "tree": "60fcba11b9a61977"
+          "out": "[run/alpha ee722f0] run state of alpha.md, stopped by the runner\n 1 file changed, 3 insertions(+)\n create mode 100644 docs/plans/run-state/alpha/alpha-phase-1.md",
+          "tree": "010c8a78ec48d5ce"
         }
       ]
     }
