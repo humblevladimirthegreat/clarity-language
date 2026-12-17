@@ -355,7 +355,7 @@ row hook.ur | word | allowed
   teach: zazozon vowurol. ur zalazun vezuvel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #discourse-hooks | rows 940daf4a85d6 | prose 8c753f797cd4 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #discourse-hooks | rows fac461366c4a | prose 8c753f797cd4 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/hooks/core.ts)
 row token.hookHosting | partner | allowed
   slot: hook
