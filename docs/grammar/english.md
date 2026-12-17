@@ -208,7 +208,7 @@ Find the job *as* does in your sentence. The rows go in this order: what someone
 | most that can be done (*as fast as possible*, *as small as you can*) | ABIL bar **`hodaxal`** + tie **`oe`** | [Every bar](/stance-bars#limits-and-hopes) |
 | what one sentence concerns: *about*, *regarding*, *as for* (*as for Azozon*) | **`hehugom`** + `/b/` | [About and as for](say-people-places.md#as-for), [of relations](/of-relations#of-relations) |
 | role one acts in (*as a teacher, I …*) | role compound on `/h/`: `hwozeduyol` | [Acting as](/role-parts#acting-as) |
-| not in that role (*not as a teacher*, off duty) | reach `ue` on `/h/`: `hwuozeduyol` | [Acting as](/role-parts#acting-as) |
+| not in that role (*not as a teacher*, off duty) | reach `uo` on `/h/`: `hwuozeduyol` | [Acting as](/role-parts#acting-as) |
 | resemblance (*walks as / like a duck*) | **`hewem`** + `/b/` | [Likeness](/relations#likeness) |
 | how close (*exactly like*, *a bit like*) | `/w/` before **`hewem`**: `wuhuram hewem bladozal` (*exactly*), `wamezem hewem bladozal` (*a bit*) | [Exactly like](/relations#exactly-like), [likeness](/relations#likeness), [degree words](/very-and-slightly#grading-a-quality) |
 | resemblance to an event (*walks the way a duck swims*, *as a hand moves through hair*) | **`hewem blarl`** + the event | [Likeness](/relations#likeness) |
@@ -263,7 +263,7 @@ The same two sentences can be joined either way. With `ul blarl`, Alazun's falli
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
 | opponent (*fights against a guard*, *Azozon versus Alazun*) | hook **`uol`** + `/b/` | [Hooks](/extra-noun-hooks#extra-noun-intermediate) |
-| who is against (*everyone against me*, *someone against the policy*) | hooked join **`…uex…`**: `zuoxual bluwen`, `zuoxar blonam` | [Hook plus a join](/hooked-joins#hooked-joins-hooks) |
+| who is against (*everyone against me*, *someone against the policy*) | hooked join **`…uox…`**: `zuoxual bluwen`, `zuoxar blonam` | [Hook plus a join](/hooked-joins#hooked-joins-hooks) |
 | a rule, a person's no, or a plan (*against the rules*, *against their will*, *contrary to the plan*, *against my decision*) | hook **`uom`** + the `/th/` stance it goes against | [Contrary to a stance](/contrary-to#contrary-to-stance) |
 | what you were told or expected (*contrary to what I was told*, *against my gut*) | hook **`uom`** + a channel | [Channels after `uom`](/contrary-to#channel-zone) |
 | a noun in the way (*against the rain*, *despite the rain*) | hook **`uom`** or **`thezem`** + `/b/` | [Hooks](/extra-noun-hooks#extra-noun-intermediate), [hinges](/dependents#hinges) |
@@ -469,8 +469,8 @@ Two *and*-lists in one clause don't say who goes with what. *Respectively* pairs
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
-| *X and Y are A and B, respectively* | the subject list, the adjective list, then **`wubam`** before the second join: `zazozon zalazun zal gelazem gamezem wubam gal` | [Respectively](/list-structure#respectively) |
-| *X and Y walk and run, respectively* | the same shape on verbs: `zazozon zalazun zal vowurol veruvol wubam val` | [Respectively](/list-structure#respectively) |
+| *X and Y are A and B, respectively* | the subject list, the adjective list, then **`wubam`** before the adjective list's join word: `zazozon zalazun zal gelazem gamezem wubam gal` | [Respectively](/list-structure#respectively) |
+| *X and Y walk and run, respectively* | the same shape on verbs, where **`wubam`** can go before either list's join word: `zazozon zalazun zal vowurol veruvol wubam val` | [Respectively](/list-structure#respectively) |
 | *as a last resort* / *only if nothing else works* | the occasion + **`huol`** (`herulal huol`) | [Ranked occasions](/more-occasions#more-occasions) |
 
 Without `wubam`, `zazozon zalazun zal dogozel dodozel dal vayebel.` could mean each of them saw both animals. With it, Azozon goes with the cat and Alazun with the dog:
@@ -566,16 +566,16 @@ English has many words made from a relation and a noun: *anti-war*, *indoor*, *t
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
-| *anti-* / *against* in one word (*anti-war*, *anti-policy*) | hook prefix **`…uex…`**: `guoxuvuvul`, `guoxonam` | [Hook prefixes](/hook-compounds#hook-prefixes) |
-| *an opponent of* / *a supporter of* (*an anti-war person*) | the hook prefix on `/z/`: `zuoxuvuvul`; *pro-* is **`…ex…`** | [Hook prefixes](/hook-compounds#hook-prefixes) |
-| *pro-* (*pro-policy*) | hook prefix **`…ex…`**: `goxonam` | [Hook prefixes](/hook-compounds#hook-prefixes) |
-| *contra-* / *counter-* / *off-* (*off-policy*, *headwind*) | hook prefix **`…uemx…`**: `guomxonam`, `guomxawulol` | [Hook prefixes](/hook-compounds#hook-prefixes) |
+| *anti-* / *against* in one word (*anti-fighting*, *anti-policy*) | hook prefix **`…uox…`**: `guoxuvuvul`, `guoxonam` | [Hook prefixes](/hook-compounds#hook-prefixes) |
+| *an opponent of* / *a supporter of* (*an anti-fighting person*) | the hook prefix on `/z/`: `zuoxuvuvul`; *pro-* is **`…ox…`** | [Hook prefixes](/hook-compounds#hook-prefixes) |
+| *pro-* (*pro-policy*) | hook prefix **`…ox…`**: `goxonam` | [Hook prefixes](/hook-compounds#hook-prefixes) |
+| *contra-* / *counter-* / *off-* (*off-policy*, *headwind*) | hook prefix **`…uomx…`**: `guomxonam`, `guomxawulol` | [Hook prefixes](/hook-compounds#hook-prefixes) |
 | *in-* / *intra-* / *indoor* (*indoor*, *mid-crisis*) | hook prefix **`…ax…`**: `gaxohahal`, `gaxabowum` | [Hook prefixes](/hook-compounds#hook-prefixes) |
 | *inter-* / *mid-* / *amid* (*mid-ocean*, *crisis-era*) | hook prefix **`…amx…`**: `gamxohalal`, `gamxabowum` | [Hook prefixes](/hook-compounds#hook-prefixes) |
-| *para-* / *near-* / *-adjacent* (*problem-adjacent*) | hook prefix **`…omx…`**: `gemxobevam` | [Hook prefixes](/hook-compounds#hook-prefixes) |
-| *trans-* / *cross-* / *-spanning* (*transoceanic*) | hook prefix **`…uox…`**: `guexohalal`, `guexabowum` | [Hook prefixes](/hook-compounds#hook-prefixes) |
+| *para-* / *near-* / *-adjacent* (*problem-adjacent*) | hook prefix **`…emx…`**: `gemxobevam` | [Hook prefixes](/hook-compounds#hook-prefixes) |
+| *trans-* / *cross-* / *-spanning* (*transoceanic*) | hook prefix **`…uex…`**: `guexohalal`, `guexabowum` | [Hook prefixes](/hook-compounds#hook-prefixes) |
 | *-ward* / *-bound* (*houseward*) | hook prefix **`…oex…`**: `goexohahal`; for the movement, on `/h/`: `hoexohahal` | [Hook prefixes](/hook-compounds#hook-prefixes) |
-| *-powered* / *-based* / *-driven* (*water-powered*, *tradition-based*) | hook prefix **`…aex…`**: `gaoxowulal`, `gaoxogarem` | [Hook prefixes](/hook-compounds#hook-prefixes) |
+| *-powered* / *-based* / *-driven* (*water-powered*, *tradition-based*) | hook prefix **`…aox…`**: `gaoxowulal`, `gaoxogarem` | [Hook prefixes](/hook-compounds#hook-prefixes) |
 | *-free* / *out of* in one word (*debt-free*) | hook prefix **`…uax…`**: `guaxaram` | [Hook prefixes](/hook-compounds#hook-prefixes) |
 | *-derived* / *-sourced* (*heritage-derived*) | hook prefix **`…ux…`**: `guxuzobam` | [Hook prefixes](/hook-compounds#hook-prefixes) |
 
@@ -657,7 +657,7 @@ Many of the later rows vary the reach, which says how much of a person's scenes 
 | *not as a teacher* (the label) | reach `uo`: `gwuozeduyol` | [Reach across scenes](/role-parts#reach) |
 | *playing the teacher* (for a purpose) | reach `ao`: `gwaozeduyol` | [Reach across scenes](/role-parts#reach) |
 | *as a tool*, *for a purpose* (using misstatement as a tool) | **`thao`** on the root: `venumuthaol` | [Stacked reach](/label-seams#reach-stacks) |
-| *as myself*, *not in my role*, *off duty* | **`thue`** on the verb: `vezuyothuol` | [Stacked reach](/label-seams#reach-stacks) |
+| *as myself*, *not in my role*, *off duty* | **`thuo`** on the verb: `vezuyothuol` | [Stacked reach](/label-seams#reach-stacks) |
 | *except this time*, *except this once* | **`thua`**: `venumuthual` | [Stacked reach](/label-seams#reach-stacks) |
 | *except with* (angry as a type, except with Alazun) | **`thue`** plus `/b/`: `gonumuthuel blalazun` | [Stacked reach](/label-seams#reach-stacks) |
 | *seen*, *the one seen* | the undergoer `d`: `zwudayebel`, `zwudayeber` | [The undergoer](/roles#the-undergoer-d) |
