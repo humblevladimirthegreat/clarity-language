@@ -12,6 +12,7 @@ checkpoint:
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #as-if: 1 grammar row cite (src/grammar/)
 - #notional-as-if-framing: 2 construction homes, 1 overlay row, 3 interpreter classes, 1 frame key, 4 discourse slot cells, 12 grammar row cites (src/grammar/)
@@ -114,6 +115,7 @@ row overlay.notional.th | word | allowed | each member of overlay.notional
 
 English *let's practice …*, *imagine …*, and *what if …* differ in what the imagining is for. The ending on NOTIONAL says it. With `-l` you rehearse a scene to prepare for doing it, with `-m` you picture it with no further purpose, and with `-r` you try out a *what if* for the moment. The three are the [settled-to-passing scale](/knowing#settled-to-passing), as on MAY and [PLAN](/intention#plan-predict), read as what the imagining is for. With `-n`, the word is an ordinary [name](proper-names.md#proper-name--n).
 
+<!-- table-source: overlay@notional.md#follow-up-endings-notional column=3 -->
 | Word | Graded on | `-l` settled | `-m` middle | `-r` passing |
 |------|-----------|--------------|-------------|--------------|
 | NOTIONAL | what the imagining is for | `theyul` rehearse a possible scene to prepare for action: *let's practice …* / *try acting as if …* | `theyum` picture a scene with no further purpose: *imagine …* / *as if …* | `theyur` try out a possibility or assumption, for now: *suppose …* / *what if …?* |

@@ -12,6 +12,7 @@ checkpoint:
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #join-relations: 6 construction homes, 20 overlay rows, 3 interpreter classes, 9 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- join-relations.md
@@ -119,6 +120,7 @@ For several members, put a [phrase join](/joins) inside the `/b/` phrase: the me
 
 The ten vowels are the ones the list verbs have, and each gives one adjective and one adverb:
 
+<!-- table-source: overlay@join-relations.md#join-relations complete -->
 | Ageben | Use | English | Cue | Example |
 |--------|-----|---------|-----|---------|
 | **`gan` / `han`** | `/ɡ/` noun or `/h/` event toward `/b/` | *including / with* | `a` ≈ add (hold the extra member) | `zugedal gan bluwedal`; `zazozon han blalazun vowurol` |

@@ -23,6 +23,7 @@ Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #discourse: 1 rejection, 8 closed words, 12 grammar row cites (src/grammar/)
 - #stacked-discourse: 1 rejection, 4 closed words, 5 grammar row cites (src/grammar/)
@@ -50,6 +51,7 @@ row discourseHookCall | placement | open | rejects discourseHookCall
 
 Beginner opened a sentence with `al`, `ol`, `el`, or `ul` to say how it connects to what was said before. A hook in that place is a discourse hook, and this section gives it two more endings. With `-m`, the open ending of the [ending traits](knowing.md#ending-traits), it says this sentence is one of several you could say there. A hook on `-n` (`an`, `on`, `en`, `un`) has no reading in that place.
 
+<!-- table-source: closed@hooks.md#discourse-hooks column=2 complete -->
 <!-- cheat-sheet: joins-hooks -->
 | | `-l` | `-m` |
 |--|--------|--------|
@@ -76,6 +78,7 @@ The other three vowels take `-m` the same way. `om …` gives one way to reword 
 
 With `-r`, a hook at the front points back to an earlier stretch of talk, not just the last sentence. This is the one [hook `-r` rule](in-clause-hooks.md#hook-resume): when there's nothing listed to pick a member from, `-r` resumes what is in play, and at the front of a sentence what is in play is the talk so far.
 
+<!-- table-source: closed@discourse-hooks.md#discourse -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
 | `er …` | back to the main line after a side topic | *Anyway, …* | `e` ≈ replaced (the main thread again) |

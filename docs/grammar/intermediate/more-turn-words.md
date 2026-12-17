@@ -41,6 +41,7 @@ Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (12): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #turn-words-further: 1 grammar row cite (src/grammar/)
 - #doubled-act: 1 construction home, 1 pair-table rule, 6 grammar row cites (src/grammar/)
@@ -208,6 +209,7 @@ The verb comes first in a command, and late in a statement or a prohibition, so 
 
 Each row of the table starts from a first word, the real act, so the row also says what the listener owes. The diagonal is the [doubled act word](#doubled-act), the same act said more insistently.
 
+<!-- table-source: closed.turn complete -->
 <!-- cheat-sheet: talking -->
 | First word (owes) | sounds like a statement | like a question | like a command | like a prohibition |
 |-------------------|-------------------------|-----------------|----------------|--------------------|

@@ -19,6 +19,7 @@ movedFrom:
 Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #causation: 1 grammar row cite (src/grammar/)
 - #if: 2 overlay rows, 2 interpreter classes, 2 frame keys, 1 pair-table rule, 15 grammar row cites (src/grammar/)
@@ -218,6 +219,7 @@ That rules out a walk on a dry day, and it rules out a rainy day with no walk. A
 
 To choose among the three hinges, ask the two questions in turn: is the condition enough for the outcome, and does the outcome need it?
 
+<!-- table-source: overlay@causation.md#if+overlay@causation.md#only-if column=Ageben complete -->
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
 | **`thohem` / `gohem` / `thohem blarl`** | enough for the outcome; condition not asserted | *if* | `ohel` *door* | 🚪: open it and you're through |

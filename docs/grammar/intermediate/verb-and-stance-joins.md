@@ -31,6 +31,7 @@ movedFrom:
 Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (8): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- table-source markers (3): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #joins-on-verbs-and-stances: 1 grammar row cite (src/grammar/)
 - #vp-clause-forms: 9 construction homes, 1 rejection, 2 interpreter classes, 23 grammar row cites (src/grammar/)
@@ -122,6 +123,7 @@ English joins acts with *and* or *or*: *Azozon walks and runs*. Ageben joins the
 
 You can read every word in the table below in three parts. The first letter says what the word joins: `v` for verbs, `x` for clauses, and `th` for stance words, which the next section teaches. The vowel and the ending mean what they mean on a phrase list. So `val` means the listed acts and no others, `vam` adds *and possibly more*, and `var` stands for an act you aren't naming (`zazozon var` *Azozon does something*). The clause joins that end in `-n`, such as `xan` *and then*, are in [Sequence](/clause-sequence#sequence).
 
+<!-- table-source: parser.JOIN_SERIES column=1 complete -->
 | | `-l` | `-m` | `-r` |
 |---|--------|--------|--------|
 | `a` | `val` / `xal` / `thal` | `vam` / `xam` / `tham` | `var` / `xar` / `thar` |
@@ -323,6 +325,7 @@ Change `thol` to `thuol` and the same two grounds are ranked the other way, with
 >
 > "Azozon walks chiefly if Alazun is involved, and a little because of the rain."
 
+<!-- table-source: parser.JOIN_SERIES column=Vowel -->
 | Vowel | After stance words | Example reading |
 |---|---|---|
 | `a` | `thal` these grounds and no others | *because of the rain and if Alazun, and for no other reason* |
@@ -462,6 +465,7 @@ A different vowel says a different thing about how to take the same claim:
 
 In the table, *reason* means any grounds a stance word can give: a cause, a source, a likelihood, or a value.
 
+<!-- table-source: parser.JOIN_SERIES column=Vowel complete -->
 | Vowel | `-l` | `-m` | `-r` |
 |---|---|---|---|
 | `a` | `thal` *at face value* | `tham` *I don't think there's more to it* | `thar` *for reasons I'm not stating* |

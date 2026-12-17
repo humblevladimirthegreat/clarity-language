@@ -18,6 +18,7 @@ Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #of-relations: 12 overlay rows, 2 interpreter classes, 11 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- of-relations.md
@@ -199,6 +200,7 @@ The table lists all seven roots; the six that also apply to an event show their 
 
 As plain nouns, the same roots name ordinary things (`zobol` *a bone*; `zadal` *a jar*; `zulol` *wood*; `zahal` *a country*; `zuval` *figurines*; `zehugol` *a hash mark*). **Same root as** gives each noun, and the cue links the noun to the tie.
 
+<!-- table-source: overlay@of-relations.md#of-relations column=Ageben complete -->
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|

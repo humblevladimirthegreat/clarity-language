@@ -67,6 +67,7 @@ export const LINT_JOBS: readonly ScopedJob[] = [
     ["lint prose style", "scripts/lint-prose-style.ts"],
     ["lint agent summaries", "scripts/lint-agent-summaries.ts"],
     ["lint cheat sheets", "scripts/lint-cheat-sheets.ts"],
+    ["lint table sources", "scripts/lint-table-sources.ts"],
     ["lint claritish editor", "scripts/lint-claritish-editor.ts"],
     ["lint claritish keywords", "scripts/lint-claritish-keywords.ts"],
     ["lint json format", "scripts/format-json.ts", "--check"],

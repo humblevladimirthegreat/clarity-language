@@ -18,6 +18,7 @@ Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #evidentiality: 1 rejection, 5 overlay rows, 6 grammar row cites (src/grammar/)
 - #evidence-strength: 14 overlay rows, 3 grammar row cites (src/grammar/)
@@ -94,6 +95,7 @@ The seven channels come in four kinds:
 
 Each channel is one `/th/` word:
 
+<!-- table-source: overlay@evidentiality.md#evidentiality+overlay@knowing.md#live-vs-memory complete -->
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
 | **`thugem`** | LIVE: firsthand, sensed now | *live* / *from the scene* | `ugel` *attest* | 👁️‍🗨️: sensing-and-saying while it is in view, in earshot, or on your skin |
@@ -203,6 +205,7 @@ English grades evidence with words like *clearly*, *a glimpse*, and *rumor has i
 
 What counts as showing depends on the channel, so the table names what each channel grades.
 
+<!-- table-source: overlay@evidentiality.md#evidence-strength column=3 -->
 <!-- cheat-sheet: knowing-intending -->
 | Channel | Graded on | `-l` settled: show | `-m` middle: describe | `-r` passing: gesture |
 |---------|-----------|--------------------|-----------------------|-----------------------|

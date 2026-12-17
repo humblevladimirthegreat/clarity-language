@@ -22,6 +22,7 @@ Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #hooks: 2 grammar row cites (src/grammar/)
 - #including-am-al: 6 construction homes, 2 rejections, 2 interpreter classes, 5 grammar row cites (src/grammar/)
@@ -351,6 +352,7 @@ row token.hookHosting | partner | allowed
 
 English can open a sentence with *Additionally*, *In other words*, *Instead*, or *Except* to say how it connects to what was said before. Ageben puts a hook at the front of the sentence, and a hook in that place is called *glue*. What was already said plays A's role and the whole new sentence is B, so the vowels keep their meanings: add, say another way, replace, take out.
 
+<!-- table-source: closed@hooks.md#discourse-hooks column=Ageben -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
 | `al …` | add another claim you stand behind | *Additionally, …* | `a` ≈ add |
@@ -399,6 +401,7 @@ A hook at the front is glue only when the next word is not a `bl-` word. With a 
 
 English prepositions such as *in*, *at*, *from*, and *for* add a place, a source, or someone who benefits. Ageben says this with a hook right before a [`bl-` word](clause.md#extra-nouns): a word on `/b/`, the letter of an extra noun, with the `l` that locks it to the word before it. The `bl-` noun is the place, source, or goal, called the *landmark*, and the hook's vowel says how the act relates to it. The four one-vowel hooks name the everyday extras, and as a memory aid, each cue in the table explains the preposition by the hook's meaning between two phrases, such as *in* as *including* a place:
 
+<!-- table-source: parser.EXTRA_NOUN_HOOKS column=Ageben -->
 <!-- cheat-sheet: joins-hooks -->
 | Ageben | English | Use | Cue |
 |--------|---------|-----|-----|

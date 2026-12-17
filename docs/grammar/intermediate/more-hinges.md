@@ -21,6 +21,7 @@ movedFrom:
 Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #result-hinge: 1 overlay row, 3 grammar row cites (src/grammar/)
 - #time-hinge-on-noun: 7 overlay rows, 10 grammar row cites (src/grammar/)
@@ -128,6 +129,7 @@ row overlay.ovam.g | word | allowed
 
 English can place one thing in time rather than the whole event (*the walk after the thunderstorm*). To do this, take the [time hinge](/dependents#time-hinges) you'd use for the whole event, give it `g` as its first letter in place of `h`, and put it right after the noun for that thing. `g` is the letter adjectives start with, and like an adjective the hinge now describes the noun right before it: the time phrase says which thing you mean, not when the main event happens. The event or period still goes in a `bl-` word right after the hinge, as with the `/h/` hinge.
 
+<!-- table-source: overlay@more-hinges.md#time-hinge-on-noun column=Ageben -->
 | English | Ageben |
 |---------|--------|
 | *during* | **`gerom`** |

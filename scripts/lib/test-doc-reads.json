@@ -5410,6 +5410,13 @@
     ],
     "tracked": true
   },
+  "src/lint/table-sources.test.ts": {
+    "hash": "39b3412325c0",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/lint/terminology-docs.test.ts": {
     "hash": "e8876599c4e0",
     "reads": [

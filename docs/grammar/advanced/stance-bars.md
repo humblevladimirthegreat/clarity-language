@@ -20,6 +20,7 @@ Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #which-bar: 2 grammar row cites (src/grammar/)
 - #who-sets-the-bar: 6 grammar row cites (src/grammar/)
@@ -87,6 +88,7 @@ The other channels work the same way, each with its own expectation: `thugem` *t
 
 The bar's ending keeps its own job. On a channel it is [evidence strength](/evidentiality#evidence-strength), and each ending keeps its [trait](/knowing#ending-traits) there too. On a PATTERN bar the ending says how long the trail of cases behind the level is:
 
+<!-- table-source: overlay.evidential -->
 | PATTERN bar | Trait | Ranks against | English |
 |-------------|-------|---------------|---------|
 | `thubol` | pinned | the level of a well-established pattern | *than they reliably are* |

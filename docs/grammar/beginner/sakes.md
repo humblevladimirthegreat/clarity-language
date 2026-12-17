@@ -23,6 +23,7 @@ Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #sake-inventory: 2 grammar row cites (src/grammar/)
 - #which-sake: 3 grammar row cites (src/grammar/)
@@ -449,6 +450,7 @@ The same `/w/` sake word can sit before any adjective, and then it is about *tha
 
 As a plain noun, `zoyol` is *emphasis*. `goyom` with no `/w/` sake word before it names no sake. An event (*this raining*, *this telling*) takes its sake word on `/th/` on the clause, whether or not it is yours.
 
+<!-- table-source: overlay.stimulus column=Ageben complete -->
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
 | **`goyom`** | unowned noun as sake-target | *as stimulus* | `oyol` *emphasis* | ☝️: you point at it rather than keep it |

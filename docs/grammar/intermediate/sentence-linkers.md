@@ -24,6 +24,7 @@ Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #continue-x-overview: 1 rejection, 3 grammar row cites (src/grammar/)
 - #past-a-period: 6 discourse slot cells, 12 grammar row cites (src/grammar/)
@@ -214,6 +215,7 @@ row reserved.firmLinker | word | open
 
 English connects one finished sentence to the next with words like *therefore*, *however*, and *but*. Ageben has six **sentence linkers** for this job, all of them `/x/` words, including the *therefore* you used in Beginner. Each one is built on its root's abstract sense and ends in `-m`. The linker you choose says how the next claim relates to the last one.
 
+<!-- table-source: closed@sentence-linkers.md#sentence-linkers column=Ageben -->
 <!-- cheat-sheet: linking-clauses -->
 | English | Ageben | Abstract of | Cue | Example |
 |---------|--------|-------------|-----|---------|
@@ -269,6 +271,7 @@ A linker reaches back to one sentence: the one that ends at the period before it
 
 Three of the linkers, *therefore*, *however* and *but*, also take `-l` for a **firm** link. Use it when the link holds with no room for doubt, and keep `-m` otherwise. The two endings are the pinned and open [ending traits](/knowing#ending-traits) on the settled-to-passing scale, as on MAY: `-l` is the settled end and `-m` the middle. Think of `-l` as *lasting*: the link holds.
 
+<!-- table-source: closed@sentence-linkers.md#sentence-linkers column=Ageben -->
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English |
 |--------|-----|---------|

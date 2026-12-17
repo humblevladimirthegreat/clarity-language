@@ -20,6 +20,7 @@ Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #ranges: 5 construction homes, 2 rejections, 3 interpreter classes, 15 grammar row cites (src/grammar/)
 - #number-ranges: 8 grammar row cites (src/grammar/)
@@ -69,6 +70,7 @@ When people or things sit on a line with an order (people in a queue, days, chap
 >
 > "Everyone from Azozon through Ahelan walks."
 
+<!-- table-source: parser.EXTRA_NOUN_HOOKS column=Ageben -->
 <!-- cheat-sheet: joins-hooks -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|

@@ -22,6 +22,7 @@ movedFrom:
 Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #try-sitting: 1 grammar row cite (src/grammar/)
 - #trying: 3 overlay rows, 1 interpreter class, 1 frame key, 3 grammar row cites (src/grammar/)
@@ -100,6 +101,7 @@ English *keeps trying*, *gives it a real go*, and *gives it a shot* say how far 
 
 `-l` is an attempt kept up until the question is settled, and `-r` is one made right now, as a sample. `-m` is the middle: a proper effort, dropped if a fair try fails. When you're unsure how committed an attempt is, `-m` is the best guess ([when unsure](/knowing#when-unsure)). With `-n`, the word is an ordinary [name](proper-names.md#proper-name--n).
 
+<!-- table-source: overlay@try.md#trying column=3 -->
 | Word | Graded on | `-l` settled | `-m` middle | `-r` passing |
 |------|-----------|--------------|-------------|--------------|
 | ATTEMPT | commitment | **`howal`** committed: *keeps trying to …* until it works or is ruled out | **`howam`** a real go: *tries to …*, a proper effort, dropped if a fair try fails | **`howar`** trial run: *tries out …* / *gives … a shot*, a low-stakes probe, and failing is useful to know |

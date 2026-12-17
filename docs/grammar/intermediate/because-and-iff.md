@@ -26,6 +26,7 @@ movedFrom:
 Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (5): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #because-and-iff: 1 grammar row cite (src/grammar/)
 - #choosing-a-hinge: 1 rejection, 2 overlay rows, 1 pair-table rule, 14 grammar row cites (src/grammar/)
@@ -71,6 +72,7 @@ Beginner gave you a hinge for *if*, *only if*, *if and only if* and *because*. T
 
 The hinge you pick gives both answers. In the table, *asserted* means you claim the condition as a fact. Hinges take the [open ending](/knowing#ending-traits) `-m`, on `/th/` after a verb and on `/ɡ/` after a noun.
 
+<!-- table-source: overlay.clauseHinge -->
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
 | `thohem` / `gohem` | enough; condition not asserted | *if* | `ohel` *door* | 🚪: open it and you're through |
@@ -259,6 +261,7 @@ Here is *if* with each ending. Plain `thohem` leaves room for other routes to th
 
 The table lists the closed hinges:
 
+<!-- table-source: overlay@because-and-iff.md#closed-hinges complete -->
 | Ageben | Reading | English |
 |--------|---------|---------|
 | **`herol` / `gerol`** | during B, and at no other time | *only while*, *as long as* |

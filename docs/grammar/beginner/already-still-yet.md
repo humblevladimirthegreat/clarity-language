@@ -19,6 +19,7 @@ Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #already-still-not-yet-no-longer: 2 grammar row cites (src/grammar/)
 - #stage-of-change: 1 rejection, 24 overlay rows, 3 interpreter classes, 3 frame keys, 8 pair-table rules, 34 grammar row cites (src/grammar/)
@@ -128,6 +129,7 @@ row retiredNotYet | word | closed | rejects retiredNotYet
 
 English *already*, *still*, *not yet*, and *no longer* don't place an event in time: each compares what is true *now* with a change that has or hasn't come. Ageben uses four words for them, not a tense, so you can say how things stand now without saying when anything happened. Three are `/h/` words, because a change that has come, a state that goes on, and a state that has stopped can all be watched. *Not yet* is a `/th/` [stance](clause.md#stance-th) word, like MAY: with it, the change is one that someone expects, and an expectation is in a mind. (cue: each root pictures the stage the change is at)
 
+<!-- table-source: overlay@already-still-yet.md#stage-of-change column=Ageben -->
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
 | **`havem`** | the change has happened | *already* | `avel` *hatch* | 🐣: the chick is already out |
@@ -173,6 +175,7 @@ This command ends the order and leaves walking allowed. The prohibition `yul vow
 
 The ending on these four words is the [settled-to-passing scale](knowing.md#settled-to-passing), read as how settled the current stage is. `-l` is not expected to change back, `-m` could change back, and `-r` holds only for now: it is likely to change back soon. On *not yet*, the scale reads as how firmly you expect the change instead: `-l` is sure to come, `-m` is expected, and `-r` may never come. [When you're not sure](knowing.md#when-unsure), use `-m`.
 
+<!-- table-source: overlay@already-still-yet.md#stage-of-change column=3 -->
 <!-- cheat-sheet: knowing-intending -->
 | Word | Graded on | `-l` settled | `-m` middle | `-r` passing |
 |------|-----------|--------------|-------------|--------------|

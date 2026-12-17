@@ -16,6 +16,7 @@ Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #as-of: 4 construction homes, 5 rejections, 12 overlay rows, 4 interpreter classes, 8 discourse slot cells, 51 grammar row cites (src/grammar/)
 - #stance-as-of: 4 overlay rows, 1 discourse slot cell, 11 grammar row cites (src/grammar/)
@@ -391,6 +392,7 @@ The pair may also come right before `hual`. It is not one of the occasions `hual
 
 **Compare with:** [*after*](/dependents#time-hinges) `halam` and extra-noun `el` *at* place the event in time or next to a landmark, and neither sets whose-now. [Causal *if*](/causation#if) `thohem` is a condition judged at speech-now, and English *if he had* is `hunom`. [NOTIONAL](/notional#notional) is pretend, not a placeholder now. [Scope islands](/scope-islands#scope-islands) limit how far a join reaches, and they don't stretch an *as-of* pair past its own clause. On the next clause, repeat the channel word, resume the *as-of*, or both.
 
+<!-- table-source: overlay@as-of.md#as-of column=Ageben complete -->
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
@@ -497,6 +499,7 @@ A channel word can go beside the pair. It says how you know, as you speak, what 
 
 **Compare with:** a channel word is how you know at speech-now, even under `/th/` *as-of*. Someone else's stance takes a [holder](/holder#naming-a-holder); with one, `thenam` dates *their* stance. *I remember feeling it* is a remembering channel (`thevum`) plus `thenam`.
 
+<!-- table-source: overlay@as-of.md#stance-as-of column=Ageben complete -->
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|

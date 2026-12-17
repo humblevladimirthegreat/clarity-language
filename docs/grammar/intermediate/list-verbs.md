@@ -16,6 +16,7 @@ Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #list-verbs: 1 construction home, 10 overlay rows, 2 interpreter classes, 9 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
@@ -98,6 +99,7 @@ List verbs are ordinary content verbs, with one difference: they have no `-r` re
 
 The four single vowels are the four join vowels, and the cues below read each as a move: `a` add, `e` choice, `u` undo, `o` rank. Stacked vowels combine the same four moves (`a` / `o` / `e` / `u`):
 
+<!-- table-source: overlay@list-verbs.md#list-verbs complete -->
 | Ageben | Use | English | Cue | Example |
 |--------|-----|---------|-----|---------|
 | **`van`** | hold the object in the set | *includes / adds* | `a` ≈ add (hold / inventory) | `zazozon daledel van` |

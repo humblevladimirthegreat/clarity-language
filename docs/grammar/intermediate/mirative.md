@@ -12,6 +12,7 @@ checkpoint:
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #mirative: 1 rejection, 3 overlay rows, 1 interpreter class, 1 frame key, 7 pair-table rules, 18 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
@@ -60,6 +61,7 @@ English *it turns out*, *to my surprise*, and *so … after all* say the news ra
 
 The ending says how firm the expectation was that the news overturned. The three endings are the [settled-to-passing scale](/knowing#settled-to-passing), read as how firm that expectation was: `-l` is a firm expectation, locked in, and `-r` is a loose guess. `-m` is the middle: the news overturns an ordinary expectation. That is the likeliest case, so use `-m` when you're unsure how firm the expectation was ([when unsure](/knowing#when-unsure)).
 
+<!-- table-source: overlay@mirative.md#mirative column=3 -->
 | Word | Graded on | `-l` settled | `-m` middle | `-r` passing |
 |------|-----------|--------------|-------------|--------------|
 | MIRATIVE | how firm the overturned expectation was | `themel` a firm expectation: *astonishingly*, *I never expected that* | `themem` an ordinary expectation: *it turns out*, *surprisingly* | `themer` a loose expectation: *oh*, *as it happens* |

@@ -190,6 +190,14 @@ export const cheatSheetMarker: PageContract = {
   requires: "each marker names a sheet id and sits right before a table whose forms are on that sheet",
 };
 
+export const tableSourceMarker: PageContract = {
+  pages: { kind: "stage pages" },
+  part: "marker",
+  pattern: /<!--\s*table-source:\s*([^>]*?)\s*-->/g,
+  label: "table-source markers",
+  requires: "each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data",
+};
+
 /** The one page a single-page contract covers. */
 export function onlyPage(contract: PageContract): string {
   if (contract.pages.kind !== "pages" || contract.pages.pages.length !== 1) throw new Error("onlyPage: the contract covers more than one page");

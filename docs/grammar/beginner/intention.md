@@ -20,6 +20,7 @@ movedFrom:
 Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #plan: 1 rejection, 3 overlay rows, 1 interpreter class, 1 frame key, 1 pair-table rule, 6 grammar row cites (src/grammar/)
 - #endings-how-much-of-the-plan-is-worked-out: 3 grammar row cites (src/grammar/)
@@ -93,6 +94,7 @@ PLAN is about the whole sentence. Next to another word about the whole sentence,
 
 The ending on PLAN says how fully you have planned it: `-l` for a plan with backups ready, `-m` for the steps, `-r` for the direction only. The three run on the same [settled-to-passing scale](knowing.md#settled-to-passing) as the endings on MAY, one line from `-l` at the settled end to `-r` at the passing end. With `-n`, the word is an ordinary name. `thagom` is the soft default: it is the middle, the likeliest case, so use it when you're unsure how much is worked out ([when unsure](knowing.md#when-unsure)).
 
+<!-- table-source: overlay@intention.md#plan column=3 -->
 | Word | Graded on | `-l` settled | `-m` middle | `-r` passing |
 |------|-----------|--------------|-------------|--------------|
 | PLAN | how fully planned | **`thagol`** atlas: *am fully prepared to …*, hurdles foreseen and prepared for | **`thagom`** itinerary: *plan to …*, steps laid out | **`thagor`** sketch: *intend to …*, the direction, details left open |

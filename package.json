@@ -20,6 +20,7 @@
     "lint:forward-links": "tsx scripts/lint-forward-links.ts",
     "lint:anchors": "tsx scripts/lint-anchors.ts",
     "lint:meta-docs": "tsx scripts/lint-meta-docs.ts",
+    "lint:table-sources": "tsx scripts/lint-table-sources.ts",
     "lint:unused-results": "tsx scripts/lint-unused-results.ts",
     "lint:load-order": "tsx scripts/lint-load-order.ts",
     "lint:fallbacks": "tsx scripts/lint-fallbacks.ts",

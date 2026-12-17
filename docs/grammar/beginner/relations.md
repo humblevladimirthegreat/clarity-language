@@ -25,6 +25,7 @@ Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (4): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- table-source markers (3): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #likeness: 3 construction homes, 1 rejection, 2 overlay rows, 3 interpreter classes, 20 grammar row cites (src/grammar/)
 - #exactly-like: 1 grammar row cite (src/grammar/)
@@ -199,6 +200,7 @@ English *as … as* is about how far two things have a quality, and you already 
 | *as sleepy as* | how far two things have a quality, not whether one resembles the other: when the match is all the sentence says, use the [equative](comparatives.md#equatives) `zoel` / `zoem`; when the sentence is about one thing and the other is only what you measure it against, use `wewem` and a `bl-` word |
 | *as if they walk* | the walk may not be real, so it is not likeness; a later page covers imagined scenes |
 
+<!-- table-source: overlay@relations.md#likeness column=Ageben complete -->
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
@@ -309,6 +311,7 @@ On a noun, the same root is **`geham`** (`danal geham blohowel` *a book for a ha
 | *like a duck* | [likeness](#likeness) |
 | *in a house* | a hook (`al`) |
 
+<!-- table-source: overlay@relations.md#exchange column=Ageben complete -->
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
@@ -360,6 +363,7 @@ A recipient `/b/` can follow once the pair is complete, and then the sentence na
 | *a book for a hammer* as a swap | [exchange](#exchange) |
 | *in a house* | a hook (`al`) |
 
+<!-- table-source: overlay@relations.md#proxy column=Ageben complete -->
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|

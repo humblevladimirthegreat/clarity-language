@@ -24,6 +24,7 @@ Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #extra-noun-stacked-vowels-and-loose-m: 12 construction homes, 1 interpreter class, 14 grammar row cites (src/grammar/)
 - #abstract-landmarks: 3 grammar row cites (src/grammar/)
@@ -99,6 +100,7 @@ On these hooks, each ending reads by its [ending trait](knowing.md#ending-traits
 
 The `-m` hook isn't a second copy of the `-l` one: *near a table* doesn't say *at a table*. Here are all ten hooks with both endings:
 
+<!-- table-source: parser.EXTRA_NOUN_HOOKS column=1 -->
 <!-- cheat-sheet: joins-hooks -->
 | `-l` | English | `-m` | English | Cue |
 |--------|---------|--------|---------|-----|
@@ -246,6 +248,7 @@ The ending of the landmark says whether you mean the thing or its abstract sense
 
 The table gives the abstract landmark for each hook, in the same three groups as above: place, path, and then purpose, means, and opposition.
 
+<!-- table-source: parser.EXTRA_NOUN_HOOKS column=Hook -->
 | Hook | Abstract landmark | Example | English |
 |------|-------------------|---------|---------|
 | `al` *in* | a state or condition you are inside | `al blabowum` | *in a catastrophe* |

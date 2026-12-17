@@ -19,6 +19,7 @@ Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- table-source markers (4): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #yes-no-and-not-that: 2 grammar row cites (src/grammar/)
 - #the-six-polar-words: 1 construction home, 3 closed words, 5 grammar row cites (src/grammar/)
@@ -55,6 +56,7 @@ To learn the six, read the two vowels one at a time. The first vowel names the f
 
 To say *yes* to a claim you might take the *add* vowel `a` twice and say `yaal`, but `yaal` is not a word. A claim takes `o`, not `a`, as its second vowel, so *yes* is `yaol`: the six stacks in the table are the whole set of vowel stacks (`ua` `uo` `ue` `ao` `ae` `oe`, each in the order `u`, `a`, `o`, `e`), and `aa` is not one of them.
 
+<!-- table-source: closed.polar+parser.JOIN_SERIES column=Ageben -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
 | **`ao`** (`yaol`) | the claim matches, or *got it*; comply with an order | *true* · *will do* | `a` add + `o` the claim or order (judged in line) |
@@ -100,6 +102,7 @@ With `yual` you judge the question. It isn't a refusal to answer: for that, use 
 
 Each polar word takes one of three endings. A polar word is a closed vowel word, as an [act word](/firm-soft#firm-or-soft-act) is, so its ending says how you hold the word. The endings follow the [settled-to-passing scale](/knowing#settled-to-passing) that you met on MAY, where `-l` is the settled end, `-m` the middle and `-r` the passing end. On a polar word, `-l` is the firm form and `-m` is the soft one. `-r` marks a stance you hold only *for now*: it's provisional, and you expect to revisit it.
 
+<!-- table-source: closed.polar column=2 -->
 <!-- cheat-sheet: talking -->
 | | `-l` firm | `-m` soft | `-r` for now |
 |--|-------------|-------------|--------------------|
@@ -176,6 +179,7 @@ The `ua` words reject what the question assumes, and they take the same three en
 
 A command (`yol`) or request (`yom`) is not a claim, so *true* and *false* do not fit it. The same polar words answer it, but now they say whether you will do what was asked. The `o` in `yaol` / `yuol` is the command vowel of `yol` itself.
 
+<!-- table-source: closed.polar column=2 -->
 | Stance | `-l` firm | `-m` soft | `-r` for now |
 |--------|-------------|-------------|----------------|
 | `ao` accept the order | `yaol` *will do* | `yaom` *okay, I'll try* | `yaor` *will do, for now* |
@@ -247,6 +251,7 @@ For a stronger stance, keep the word and put the [tone mark](tone-marks.md#showi
 
 This table sums up which words answer which kind of turn:
 
+<!-- table-source: closed.polar column=2 -->
 | Ask flavor | Firm (`-l`) | Soft (`-m`) |
 |------------|----------------|----------------|
 | *Is it so?* / confirm the claim | `yaol`, deny with `yuol` | `yaom`, deny with `yuom` |

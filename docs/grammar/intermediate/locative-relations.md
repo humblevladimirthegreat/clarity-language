@@ -15,6 +15,7 @@ checkpoint:
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #locative-relations: 6 overlay rows, 3 interpreter classes, 14 grammar row cites (src/grammar/)
 - #path-and-far-side: 8 overlay rows, 6 grammar row cites (src/grammar/)
@@ -188,6 +189,7 @@ On a noun you get `zogozelx gevam bledavol` *cats around a train*. As a plain no
 
 Each of the three roots has an `/h/` form for the verb and a `/ɡ/` form for a noun:
 
+<!-- table-source: overlay@locative-relations.md#locative-relations complete -->
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
@@ -266,6 +268,7 @@ On a noun it is **`guzurum`**. Compare it with *past* on the same noun. `zohahal
 
 Here are the four, each with its verb form and its noun form:
 
+<!-- table-source: overlay@locative-relations.md#path-and-far-side complete -->
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|

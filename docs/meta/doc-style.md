@@ -56,6 +56,8 @@ To add a phrase or a term, edit its list in `src/lint/prose-style.ts` and add a 
 
 `scripts/lint-agent-summaries.ts` checks the [agent summaries](grammar-docs.md#agent-summaries), and `scripts/lint-anchors.ts` checks links: on a grammar page, link a page in a band folder by its site path (`/social-ties#genitive`), since the site publishes band pages flat.
 
+`npm run lint:table-sources` checks each [table-source marker](grammar-docs.md#read-by-blocks) against its data: it fails a form the source lacks, and on a `complete` table a member the table lacks. Fix such a finding on the page when the data is right, and report it when the page is right and the data wrong; never edit the data to pass. It also fails a page whose count of unmarked tables is above its entry in `src/lint/table-sources-record.json`. Mark a new table that lists an inventory; when it only teaches, raise the record with `npm run lint:table-sources -- --record`, whose diff records that decision, as the prose baseline's does.
+
 Two commands support a style review. Neither runs in the build, and each one's `--help` gives its arguments.
 
 | Command | Use it to |

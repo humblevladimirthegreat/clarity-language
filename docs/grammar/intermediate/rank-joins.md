@@ -23,6 +23,7 @@ Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #rank-joins: 1 interpreter class, 2 grammar row cites (src/grammar/)
 - #invert-u-stacks: 2 construction homes, 2 interpreter classes, 2 frame keys, 10 grammar row cites (src/grammar/)
@@ -110,6 +111,7 @@ row joinSeries.ue | word | allowed
 
 You already know *everything but* (`ua`): a leading `u` inverts the add vowel `a`, which turns *these items* into *all but these items*. It inverts the rank vowel `o` and the choice vowel `e` the same way: **`uo`** reverses a ranking, and **`ue`** offers everything outside the list. So one join word says *last first* or *anything but these*.
 
+<!-- table-source: parser.JOIN_SERIES column=Ageben -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
 | `ua` | invert add | *everything but* the listed | `u` ≈ undo + `a` ≈ add |

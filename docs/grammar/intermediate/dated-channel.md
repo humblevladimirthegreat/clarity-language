@@ -19,6 +19,7 @@ movedFrom:
 Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #dated-channel-sitting: 1 grammar row cite (src/grammar/)
 - #counting-from-now: 3 rejections, 1 discourse slot cell, 16 grammar row cites (src/grammar/)
@@ -135,6 +136,7 @@ Only a time measure is an offset. Any other noun in that `/b/` is the [source](/
 
 Each word has a time of its own: MEMORY is the past, LIVE is now, PLAN is later, and the other channels leave the time free. One rule sets the sign: **an offset may not go against the word's own time, and zero has no sign.** The table spells the rule out for each word:
 
+<!-- table-source: overlay@evidentiality.md#evidentiality+overlay@knowing.md#live-vs-memory+overlay.plan -->
 | Channel | Its time | Sign | Why |
 |---------|----------|------|-----|
 | `thevum` MEMORY | past | `-` only | you already observed it |

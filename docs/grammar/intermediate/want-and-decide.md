@@ -27,6 +27,7 @@ movedFrom:
 Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (6): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #want: 3 overlay rows, 1 interpreter class, 1 frame key, 2 grammar row cites (src/grammar/)
 - #want-endings: 1 grammar row cite (src/grammar/)
@@ -106,6 +107,7 @@ In English you can also want a person or a thing (*want Azozon*). In Ageben, nam
 
 On `alo`, the endings `-l` / `-m` / `-r` say how long the wanting lasts. They are the [settled-to-passing scale](/knowing#settled-to-passing), read as duration. With `-n`, the word is an ordinary [proper name](proper-names.md#proper-name--n).
 
+<!-- table-source: overlay@want-and-decide.md#want column=3 -->
 | Word | Graded on | `-l` settled | `-m` middle | `-r` passing |
 |------|-----------|--------------|-------------|--------------|
 | WANT | how long the wanting lasts | `thalol` a want that keeps coming back: *really want …* / *have long wanted …* | `thalom` a want that holds through this stretch of life: *want …* / *these days I want …* | `thalor` a want that will pass: *feel like …* / *have a whim to …* |
@@ -200,6 +202,7 @@ DECISION says how readily you may change a choice, and it carries no time. It sa
 
 The ending on DECISION says how final the decision is, not how long the act lasts. The endings are the [settled-to-passing scale](/knowing#settled-to-passing), read as finality: `-l` and `-r` are its two ends, as they are for [changeability](/sakes#sake-changeability) on an unmet sake, so `-l` is irreversible and `-r` is temporary. `-m` leaves how final the decision is unstated. With `-n`, the word is an ordinary [name](proper-names.md#proper-name--n).
 
+<!-- table-source: overlay@want-and-decide.md#decision-revisability column=3 -->
 | Word | Graded on | `-l` settled | `-m` middle | `-r` passing |
 |------|-----------|--------------|-------------|--------------|
 | DECISION | how final the decision is | `thogel` irreversible: *have decided for good to …* | `thogem` how final unstated: *have decided to …* | `thoger` temporary: *have decided for now to …* |

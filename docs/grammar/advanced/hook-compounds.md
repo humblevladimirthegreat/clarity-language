@@ -18,6 +18,7 @@ movedFrom:
 Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- table-source markers (3): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #hook-compounds: 1 construction home, 1 interpreter class, 12 grammar row cites (src/grammar/)
 - #hook-prefixes: 1 construction home, 1 rejection, 1 interpreter class, 5 grammar row cites (src/grammar/)
@@ -92,6 +93,7 @@ The left word keeps its own ending inside the fused verb, so you can always find
 
 The table shows each hook fused onto *walk*. Its rows run in the grid's three groups: place (*in*, *on*, *at*), path (*toward*, *from*, *out of*, *through*), then purpose, means and opposition (*for*, *using*, *against*). As a memory aid, read each verb as *walk* plus its hook: *in* gives *enter*, *toward* gives *head for*, *out of* gives *exit*.
 
+<!-- table-source: parser.EXTRA_NOUN_HOOKS column=Hook complete -->
 | Hook | Free extra-noun | Fused `-l` | Fused `-l`, abstract `/d/` | Fused `-m` | Citation (from *walk*) |
 |------|-----------------|--------------|------------------------------|--------------|------------------------|
 | `al` / `am` | *in* / *amid* | *enter* | *enter a crisis* | *mill amid* | `owurolal` / `owurolam` |
@@ -184,6 +186,7 @@ The stem keeps its own sense choice: `-l` for the concrete sense, `-m` for the a
 
 The two tables list the prefixes with a concrete and an abstract stem each, first with plain `x` and then with `mx`. To spell a prefix, take the free hook, leave its `-l` unwritten or keep its `m`, and add `x`. Both tables run in the hook grid's order: the place hooks first (`al`, `ael`, `el`, or their `-m` partners), then the path hooks (`oel`, `ul`, `ual`, `uel`), then purpose, means and opposition (`ol`, `aol`, `uol`).
 
+<!-- table-source: parser.EXTRA_NOUN_HOOKS column=Hook -->
 | Hook | Prefix | Concrete stem | Abstract stem |
 |------|--------|---------------|---------------|
 | `al` *in* | **`…ax…`** | `gaxohahal` *indoor* | `gaxabowum` *mid-crisis* |
@@ -197,6 +200,7 @@ The two tables list the prefixes with a concrete and an abstract stem each, firs
 | `aol` *using* | **`…aox…`** | `gaoxowulal` *water-powered* | `gaoxogarem` *tradition-based* |
 | `uol` *against* | **`…uox…`** | `guoxohalal` *sea-facing* (a seawall) | `guoxonam` *anti-policy* |
 
+<!-- table-source: parser.EXTRA_NOUN_HOOKS column=Hook -->
 | Hook | Prefix | Concrete stem | Abstract stem |
 |------|--------|---------------|---------------|
 | `am` *amid* | **`…amx…`** | `gamxohalal` *mid-ocean* | `gamxabowum` *crisis-era* |

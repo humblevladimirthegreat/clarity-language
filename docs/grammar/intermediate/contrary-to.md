@@ -24,6 +24,7 @@ movedFrom:
 Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #contrary-to-stance: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 9 pair-table rules, 22 grammar row cites (src/grammar/)
 - #contrary-to-say: 5 grammar row cites (src/grammar/)
@@ -206,6 +207,7 @@ With INTUITION `thabem` after `uom`, the walk goes against your gut expectation:
 
 The table gives the channels with what the event goes against after `uom`. You already know each channel as a way of knowing, and that's the pattern to learn the rows by: what the channel led you to expect is what the event goes against.
 
+<!-- table-source: overlay@evidentiality.md#evidentiality+overlay@knowing.md#live-vs-memory complete -->
 | After `uom` | Goes against | English |
 |-----------------|--------------|---------|
 | LIVE `thugem` | how it looks | *contrary to appearances* |
