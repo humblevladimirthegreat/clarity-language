@@ -1,3 +1,4 @@
 claim	33 → 34 (2026-12-17): coverage: stacked-markers.md
-hookJob:span	40 → 41 (2026-12-17): coverage: variants newly sampled once the bare-restrictor variants are rejected
+edge:force	53 → 70 (2026-12-17): coverage: new variants of doc examples added since the last record (act-word replies, digitless and stance markers, hook forms); ok list lost no trip, so none is a regression
+hookJob:span	41 → 42 (2026-12-17): coverage: new variants of doc examples added since the last record (act-word replies, digitless and stance markers, hook forms); ok list lost no trip, so none is a regression
 unit:h	10 → 13 (2026-12-15): coverage: the reciprocal 'hewum' / 'hewul' on rank-join series variants ('zal' series a→o, a→oe, a→ao) of collectives.md#reciprocal examples, one of them new since 254fc9cc9 (gap:noSpell, as the two older ones were there); no trip that was ok there fails
