@@ -31,11 +31,11 @@ import type {
   Unit,
   Utterance,
 } from "./types.js";
-import { actWord, isDigitless, joinHook, KIND_SERIES, SCALE_SERIES } from "./series.js";
+import { actWord, isDigitless, joinHook, KIND_SERIES, SCALE_SERIES, TIME_HOOKS } from "./series.js";
 import { isGreeting, isScaleShared, isSharedGPackage, isSharedHUnit, joinParts, visitResult, visitUnit, vpUnitLists, type Visitor, type WordSlot } from "./ast-walk.js";
 import { ConstructionError } from "./enforce.js";
 import { CLOSED, closedDerived } from "../closed-roots.js";
-import { isAsOfOverlay, isClauseAdverb, type ClassifyTables } from "./classify.js";
+import { isAsOfOverlay, isClauseAdverb, isStandIn, type ClassifyTables } from "./classify.js";
 import { clauseScopes, hingeSense, isBareEdge, turnEnded } from "./scope.js";
 import { carriedFrames } from "./carry.js";
 import { crosses } from "./boundaries.js";
@@ -104,8 +104,8 @@ export type Ctx = {
   asOfOpen?: AsOfPair | undefined;
   /** The last head word, whose hosted `/b/` comes next. */
   host?: LexWord;
-  /** The `/b/` heads that extra-noun hooks take as their landmarks. */
-  hookLandmarks: Set<LexWord>;
+  /** The `/b/` heads that extra-noun hooks take as their landmarks, each with whether its hook reads it as a time. */
+  hookLandmarks: Map<LexWord, boolean>;
   /**
    * Range hooks in **-r** (`oer`): one value in the band, which a question asks for (open-ranges.md#named-ranges), with
    * what a reply names: a noun of the ends' role, or a number.
@@ -408,7 +408,8 @@ function greetingName(body: BodyClause, left: Utterance["left"] | undefined, cit
 /**
  * Conversation boundary (word-endings.md#greeting): a greeting from a name that already greeted is goodbye.
  * After a goodbye, the next move that is not one starts a new conversation, with no tags (tag-pronouns.md#naming-with-a-tag),
- * nothing to resume (pronouns.md#resume-r) and no sentence for a role pointer (pronouns.md#role-pointers).
+ * nothing to resume (pronouns.md#resume-r), no sentence for a role pointer (pronouns.md#role-pointers) and no landmark
+ * in play for a hooked join's point-back (hooked-joins.md#hooked-joins-point-back; the slot `hookResume`).
  */
 function enterMove(ctx: Ctx, greetings: string[]): void {
   const known = (key: string) => ctx.greeted.has(key) || (ctx.closing && ctx.named.has(key));
@@ -425,6 +426,7 @@ function enterMove(ctx: Ctx, greetings: string[]): void {
     ctx.reach = undefined;
     ctx.expired.clear();
     if (endsAt("asOfResume", "goodbye")) ctx.asOf.clear();
+    if (endsAt("hookResume", "goodbye")) ctx.landmarks.length = 0;
     ctx.greeted.clear();
     ctx.antecedents.length = 0;
     ctx.anchors.length = 0;
@@ -1001,12 +1003,18 @@ function hostsTime(host: LexWord | undefined): boolean {
   return host.overlay?.kind === "clause_hinge" && RESOLVE_TIME_HINGES.has(hingeSense(host.overlay.gloss));
 }
 
-/** The `/b/` heads right after extra-noun hooks in one unit list: those hooks' landmarks. */
+/**
+ * The `/b/` heads right after extra-noun hooks in one unit list: those hooks' landmarks. A hook with a time reading
+ * (`ul blarl` *since*, `al blarl` *while*; hooks.md#since) makes its `blarl` a time, as a time hinge's `bl-` word is.
+ */
 function noteHookLandmarks(ctx: Ctx, units: Unit[]): void {
   units.forEach((unit, i) => {
     const next = units[i + 1];
     if (unit.kind !== "hook" || unit.job !== "extraNoun" || next?.kind !== "np" || next.coord.level !== "b") return;
-    for (const item of next.coord.parts[0]?.items ?? []) if (item.kind === "package") ctx.hookLandmarks.add(item.package.head);
+    const timeHook = unit.word.family.kind === "hook" && TIME_HOOKS.has(unit.word.family.form);
+    for (const item of next.coord.parts[0]?.items ?? []) {
+      if (item.kind === "package") ctx.hookLandmarks.set(item.package.head, timeHook && isStandIn(item.package.head));
+    }
   });
 }
 
@@ -1044,7 +1052,7 @@ function pushGap(ctx: Ctx, word: LexWord): void {
 function noteLandmark(ctx: Ctx, word: LexWord, slot: WordSlot | undefined): void {
   if (slot === "joinLandmark") ctx.landmarks.push({ word, time: false });
   else if (slot === "bound") ctx.landmarks.push({ word, time: hostsTime(ctx.host) });
-  else if (ctx.hookLandmarks.has(word)) ctx.landmarks.push({ word, time: false });
+  else if (ctx.hookLandmarks.has(word)) ctx.landmarks.push({ word, time: ctx.hookLandmarks.get(word) === true });
   if (slot === "head") ctx.host = word;
 }
 
@@ -1214,7 +1222,7 @@ function buildResolve(
     antecedents: [...(seed?.antecedents ?? [])],
     landmarks: [...(seed?.landmarks ?? [])],
     asOf: new Map(seed?.asOf),
-    hookLandmarks: new Set(),
+    hookLandmarks: new Map(),
     rangeBlanks: new Map(),
     named: new Set(),
     tags: new Map(seed?.tags),

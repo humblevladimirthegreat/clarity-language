@@ -5908,7 +5908,7 @@
     "tracked": true
   },
   "src/parse/resolve.test.ts": {
-    "hash": "1bc1449a17c8",
+    "hash": "7b20e70966b0",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
