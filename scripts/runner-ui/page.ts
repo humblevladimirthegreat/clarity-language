@@ -18,17 +18,17 @@
 import { SETTINGS_FIELDS, type StopButton, stopWhen } from "./settings-form.ts";
 import { stopAfterBody } from "./story-marks.ts";
 import { byId } from "./dom.ts";
-import { setCollapsed, epicNames, pollBacklog } from "./backlog-panel.ts";
+import { setCollapsed, itemNames, pollBacklog } from "./backlog-panel.ts";
 import { storyClose, openStory, pollStory } from "./story-viewer.ts";
 import { lastStatus, pollStatus } from "./status-panel.ts";
-import { settingsInputs, typing, applySettings, form, stopButtons, reloadButton, commandForm, commandInput, commandClear, stopAfterMark, startButton, resumeButton } from "./controls.ts";
+import { settingsInputs, typing, applySettings, form, stopButtons, reloadButton, commandForm, commandInput, commandClear, stopAfterMark, stopAtWord, startButton, resumeButton } from "./controls.ts";
 import { pollLive } from "./live-log-panel.ts";
 import { post, stamp } from "./server.ts";
 
 // ---- Backlog ----
 
-byId<HTMLButtonElement>("collapse-all").addEventListener("click", () => setCollapsed(epicNames(), true));
-byId<HTMLButtonElement>("expand-all").addEventListener("click", () => setCollapsed(epicNames(), false));
+byId<HTMLButtonElement>("collapse-all").addEventListener("click", () => setCollapsed(itemNames(), true));
+byId<HTMLButtonElement>("expand-all").addEventListener("click", () => setCollapsed(itemNames(), false));
 
 // ---- Story viewer ----
 
@@ -75,6 +75,14 @@ commandClear.addEventListener("click", () => void post("reload-command", { comma
 stopAfterMark.addEventListener("click", () => {
   const id = stopAfterMark.dataset["story"];
   if (id) void post("stop-after", stopAfterBody(id, true));
+});
+
+// The orange **stop at** words clear a set `stopAt`; while it is unset they focus the picker, as a label does.
+stopAtWord.addEventListener("click", (event) => {
+  if (!stopAtWord.parentElement?.classList.contains("set")) return;
+  event.preventDefault();
+  settingsInputs.stopAt.value = "";
+  applySettings("stopAt");
 });
 
 startButton.addEventListener("click", () => {

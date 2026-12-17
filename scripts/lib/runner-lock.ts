@@ -45,6 +45,7 @@ const runnerLockSchema = z.object({
   stepAt: z.record(z.string(), z.iso.datetime()).optional(),
   stale: z.object({ by: z.string(), files: z.array(z.string()) }).optional(),
   stopAfter: z.string().nullable().optional(),
+  hold: z.string().optional(),
 });
 
 /** The schema of the object built from the merge lock's first line: the holder's pid, 0 when it names none yet. */
@@ -309,6 +310,7 @@ export function readLockChecked(root: string): { ok: true; lock: RunnerLock | nu
       if (at && z.iso.datetime().safeParse(at).success) (lock.stepAt ??= {})[values[0]] = at;
     } else if (key === "stale" && values[0]) lock.stale = { by: values[0], files: values.slice(1) };
     else if (key === "stop-after" && values[0]) lock.stopAfter = values[0];
+    else if (key === "hold" && values.length) lock.hold = values.join(" ");
   }
   const parsed = runnerLockSchema.safeParse(lock);
   return parsed.success ? { ok: true, lock: parsed.data } : { ok: false, why: unusable(file, parsed.error) };
@@ -330,6 +332,7 @@ export function lockText(lock: RunnerLock): string {
   for (const [id, step] of Object.entries(lock.steps ?? {})) lines.push(`step ${id} ${step}${lock.stepAt?.[id] ? ` ${lock.stepAt[id]}` : ""}`);
   if (lock.stale) lines.push(`stale ${[lock.stale.by, ...lock.stale.files].join(" ")}`);
   if (lock.stopAfter) lines.push(`stop-after ${lock.stopAfter}`);
+  if (lock.hold) lines.push(`hold ${lock.hold.replace(/\s+/g, " ")}`);
   return `${lines.join("\n")}\n`;
 }
 
@@ -366,6 +369,8 @@ export type HeldLock = {
   staleCode(id: string, files: string[]): void;
   /** Records the fired mark (the lock's `stop-after` line): the `stopAfter` story seen under way; null clears it. */
   stopAfter(id: string | null): void;
+  /** Records why a free slot starts no story (the lock's `hold` line); null clears it. */
+  hold(reason: string | null): void;
   /** Leaves the lock to the launcher `ppid` on a reload, keeping the start, the merged ids and the fired mark. */
   handOver(ppid: number): void;
 };
@@ -412,6 +417,11 @@ export function takeLock(root: string, reloaded: boolean, pid = process.pid, now
     stopAfter: (id) => {
       if (id === null) delete lock.stopAfter;
       else lock.stopAfter = id;
+      writeLock(root, lock);
+    },
+    hold: (reason) => {
+      if (reason === null) delete lock.hold;
+      else lock.hold = reason;
       writeLock(root, lock);
     },
     handOver: (ppid) => writeLock(root, { ...withStart(ppid), started: lock.started, merged: lock.merged, stories: [], ...(lock.stopAfter ? { stopAfter: lock.stopAfter } : {}) }),

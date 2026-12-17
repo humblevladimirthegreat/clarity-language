@@ -154,6 +154,7 @@ export const statusBodySchema = z.object({
   usage: z.object({ at: z.string(), fiveHour: z.number().nullable(), sevenDay: z.number().nullable() }).nullable(),
   staleCode: z.object({ by: z.string(), files: z.array(z.string()), line: z.string() }).nullable(),
   stopAfterFired: z.string().nullable(),
+  slotHold: z.string().nullable(),
   backupBehind: z.object({ events: z.number(), oldest: z.string() }).nullable(),
   reloadCommand: z.object({ command: z.string(), setAt: z.string() }).nullable(),
   doctor: z.array(doctorLineSchema),

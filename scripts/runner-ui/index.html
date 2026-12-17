@@ -27,8 +27,7 @@
             </div>
             <div class="control-row">
               <button type="button" id="reload" aria-pressed="false">Reload</button>
-              <label title="Start no new story from the next time this time of day comes round, in this browser's local time; clear it to remove the stop">stop at <input id="stop-at" type="time" /></label>
-              <span id="stop-at-note" class="warn" hidden></span>
+              <label id="stop-at-label" class="stop-at-label" title="Start no new story from the next time this time of day comes round, in this browser's local time; clear it to remove the stop"><span id="stop-at-word">stop at</span> <input id="stop-at" type="time" /></label>
               <button type="button" id="stop-after-mark" class="stop-after-mark" aria-pressed="true" hidden></button>
               <button type="button" id="start" hidden>Start</button>
               <button type="button" id="resume" hidden>Resume</button>
@@ -69,8 +68,8 @@
         <div class="part-head">
           <h2>Backlog</h2>
           <div class="buttons tight">
-            <button type="button" id="collapse-all" class="small" title="Collapse every epic">Collapse epics</button>
-            <button type="button" id="expand-all" class="small" title="Expand every epic">Expand epics</button>
+            <button type="button" id="collapse-all" class="small" title="Collapse every epic and lone story">Collapse all</button>
+            <button type="button" id="expand-all" class="small" title="Expand every epic and lone story">Expand all</button>
           </div>
         </div>
         <div id="backlog">Loading…</div>

@@ -75,6 +75,15 @@ describe("runner lock", () => {
     assert.doesNotMatch(readFileSync(lockPath(root), "utf8"), /^stop-after/m);
   });
 
+  it("writes and clears why a free slot starts no story through the held lock", () => {
+    const root = tempRoot();
+    const held = takeLock(root, false, 42);
+    held.hold("main holds a store version above this runner's; the runner reloads once they merge");
+    assert.equal(readLock(root)?.hold, "main holds a store version above this runner's; the runner reloads once they merge");
+    held.hold(null);
+    assert.doesNotMatch(readFileSync(lockPath(root), "utf8"), /^hold/m);
+  });
+
   it("keeps the fired mark and the merges for a reload's child, drops the stale-code note, and drops the mark for a fresh launch", () => {
     const root = tempRoot();
     const held = takeLock(root, false, 42);

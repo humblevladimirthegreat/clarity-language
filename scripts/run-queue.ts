@@ -172,6 +172,8 @@ export type Deps = {
   staleCode(id: string, files: string[]): void;
   /** Told the `stopAfter` story once it is seen under way (the lock's fired mark, `stop-after`); null clears it. */
   stopAfter(id: string | null): void;
+  /** Told why a free slot starts no story (`logHold`), for the lock's `hold` line; null once a slot may take one again. */
+  hold(reason: string | null): void;
   /** This machine's leaf cap (scripts/lib/unit-cap.ts): the most leaves a phase owner runs at once. */
   unitCap: number;
   /** The subagents an agent's session started since `since`, for the log. */
@@ -610,7 +612,11 @@ export class QueueRun {
       const backlog = loadBacklog(this.deps.root, this.deps.now());
       if (this.resume) clearParkedStops(this, backlog);
       const id = this.mode.pick(this, backlog);
-      if (!id) return busy ? null : this.mode.none(this, backlog);
+      if (!id) {
+        if (!busy) return this.mode.none(this, backlog);
+        if (busy < this.settings.parallel) this.logHold("no ready story");
+        return null;
+      }
       if (!busy) {
         // Checked before the next story's stop too, so a stopped story is left as it is. Between stories nothing is
         // half done, so `stories` 0 ends the run here with no stop recorded.
@@ -646,6 +652,7 @@ export class QueueRun {
         this.logHold(hold);
         return null;
       }
+      if (this.held !== null) this.deps.hold(null);
       this.held = null;
       // `--resume` clears only the stop: a park goes with its last answer, and the take-up below.
       if (stop) {
@@ -673,6 +680,7 @@ export class QueueRun {
     const line = `run-queue: a slot is free, but no story starts beside ${this.busy.map((s) => s.id).join(", ")}: ${reason}`;
     if (line === this.held) return;
     this.held = line;
+    this.deps.hold(reason);
     this.deps.log(line);
   }
 
@@ -1345,7 +1353,7 @@ async function main(): Promise<void> {
   };
   process.on("SIGINT", onSignal);
   process.on("SIGTERM", onSignal);
-  const deps = queueDeps(checkout, { merged: held.merged, stories: held.stories, step: held.step, staleCode: held.staleCode, stopAfter: held.stopAfter, stopRequested: () => asked, unitCap: cap });
+  const deps = queueDeps(checkout, { merged: held.merged, stories: held.stories, step: held.step, staleCode: held.staleCode, stopAfter: held.stopAfter, hold: held.hold, stopRequested: () => asked, unitCap: cap });
   let code = 1;
   // The machine's load every 30 s while this child runs, in the main checkout's log (scripts/lib/machine-load.ts).
   stopSampler = startSampler({ mainRoot: mainCheckoutRoot(REPO_ROOT) ?? REPO_ROOT, stories: () => readLock(REPO_ROOT)?.stories ?? [], slotsHeld: () => heldHeavySlots(REPO_ROOT) });

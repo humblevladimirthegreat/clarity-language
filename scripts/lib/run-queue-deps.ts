@@ -25,6 +25,8 @@ export type QueueDepsOptions = {
   staleCode(id: string, files: string[]): void;
   /** Told the `stopAfter` story once it is seen under way (the lock's `stop-after` line). */
   stopAfter(id: string | null): void;
+  /** Told why a free slot starts no story (the lock's `hold` line); null clears it. Left out, nothing records it. */
+  hold?(reason: string | null): void;
   /** True once a signal asked for a graceful stop. */
   stopRequested(): boolean;
   unitCap: number;
@@ -69,6 +71,7 @@ export function queueDeps(root: MainCheckout, opts: QueueDepsOptions): Deps {
     step: opts.step,
     staleCode: opts.staleCode,
     stopAfter: opts.stopAfter,
+    hold: opts.hold ?? (() => {}),
     runnerCode: () => runnerCode(root),
     driver: () => driverQuiet(launchesDir(root), Date.now()),
   };

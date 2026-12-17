@@ -120,6 +120,8 @@ export type RunnerStatus = {
   usage: RunnerUsage | null;
   staleCode: StaleCode | null;
   stopAfterFired: string | null;
+  /** Why a free slot starts no story while the runner runs (the lock's `hold` line, `logHold`), null otherwise. */
+  slotHold: string | null;
   backupBehind: BackupLag | null;
   /** The command the launcher runs at the runner's next reload (scripts/lib/reload-command.ts); null with none. */
   reloadCommand: ReloadCommand | null;
@@ -369,6 +371,7 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
     usage: latestUsage(mainCheckoutRoot(root, opts.git) ?? root),
     staleCode: lock?.stale ? { by: lock.stale.by, files: [...lock.stale.files], line: staleLine(lock.stale.by, lock.stale.files) } : null,
     stopAfterFired: lock?.stopAfter ?? null,
+    slotHold: running ? (lock?.hold ?? null) : null,
     backupBehind: reportedLag(opts.backupBehind ? opts.backupBehind(root) : backupBehind(root, opts.git ? { run: opts.git, input: opts.gitInput ?? gitInput } : undefined), opts.claims?.now ?? new Date()),
     reloadCommand: readReloadCommand(root),
   };

@@ -154,7 +154,9 @@ function cardedIds(status: RunnerStatus | null): Set<string> {
 
 /**
  * One card per slot while the runner runs: the slot's story, its stage, its epic, phase, stop and hold, and last its
- * **Live log** fold (`liveLogFor`); a slot that `parallel` allows and no story fills shows as free. Then, whether or not the runner runs, the card of each story it starts next (`nextCards`), and
+ * **Live log** fold (`liveLogFor`); a slot that `parallel` allows and no story fills shows as free, with why the
+ * runner starts nothing in it (`slotHold`, as the runner logged it: a reload, a raised store version, a stop) when it
+ * gives one. Then, whether or not the runner runs, the card of each story it starts next (`nextCards`), and
  * last one card per idle story, labelled `no slot`, or `next` for one whose park is lifted.
  */
 export function slotCards(status: RunnerStatus): HTMLElement {
@@ -177,7 +179,10 @@ export function slotCards(status: RunnerStatus): HTMLElement {
     const slot = status.stories[i];
     const label = el("span", "slot-label", count > 1 ? `slot ${i + 1}` : "story");
     if (!slot) {
-      box.append(el("div", "slot free", el("div", "slot-head", label, el("span", "muted", "free"))));
+      const why = status.slotHold ?? null;
+      const free = el("div", "slot free", el("div", "slot-head", label, el("span", "muted", "free")));
+      if (why !== null) free.append(el("div", "free-why warn", why));
+      box.append(free);
       continue;
     }
     // A story in a slot has a session to follow: its card folds its live log.

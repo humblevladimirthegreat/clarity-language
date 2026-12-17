@@ -50,7 +50,7 @@ function priorityInput(kind: "story" | "epic", name: string, priority: number | 
 
 const COLLAPSED_KEY = "runner-ui.collapsed-epics";
 
-/** The epics shown collapsed, by name; kept in localStorage so a reload keeps them. */
+/** The items (epics and lone stories) shown collapsed, by name; kept in localStorage so a reload keeps them. */
 const collapsed = new Set<string>(readCollapsed());
 
 function readCollapsed(): string[] {
@@ -58,7 +58,7 @@ function readCollapsed(): string[] {
     const saved: unknown = JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? "[]");
     return Array.isArray(saved) ? saved.filter((name): name is string => typeof name === "string") : [];
   } catch (error) {
-    // Storage refused (a `DOMException`) or a saved value that is not JSON: no epic starts folded.
+    // Storage refused (a `DOMException`) or a saved value that is not JSON: no item starts folded.
     if (!(error instanceof DOMException || error instanceof SyntaxError)) throw error;
     return [];
   }
@@ -73,7 +73,7 @@ function saveCollapsed(): void {
   }
 }
 
-/** Folds (`shut`) or opens the epics `names`, keeps the choice, and draws the backlog again. */
+/** Folds (`shut`) or opens the items `names`, keeps the choice, and draws the backlog again. */
 export function setCollapsed(names: string[], shut: boolean): void {
   for (const name of names) {
     if (shut) collapsed.add(name);
@@ -83,9 +83,9 @@ export function setCollapsed(names: string[], shut: boolean): void {
   if (lastBacklog) renderBacklog(lastBacklog);
 }
 
-/** The names of the epics in the last backlog. */
-export function epicNames(): string[] {
-  return (lastBacklog?.items ?? []).filter((item) => item.kind === "epic").map((item) => item.name);
+/** The names of the items in the last backlog, epics and lone stories. */
+export function itemNames(): string[] {
+  return (lastBacklog?.items ?? []).map((item) => item.name);
 }
 
 const NO_PRIORITY_KEY = "runner-ui.no-priority-collapsed";
@@ -199,21 +199,17 @@ export function renderBacklog(view: BacklogView): void {
     }
     if (item.priority === null && noPriorityShut) continue;
     const epic = item.kind === "epic";
-    const shut = epic && collapsed.has(item.name);
+    const shut = collapsed.has(item.name);
     const underWay = item.stories.some((story) => slots.some((slot) => slot.id === story.id));
     const stopped = item.stories.some((story) => story.stop !== null);
     const parked = item.park !== null || item.stories.some((story) => story.park !== null);
 
-    const title: Node = epic
-      ? (() => {
-          const toggle = el("button", "toggle", el("span", "chevron", shut ? "▸" : "▾"), el("span", "item-name", item.name));
-          toggle.type = "button";
-          toggle.title = shut ? `Expand ${item.name}` : `Collapse ${item.name}`;
-          toggle.setAttribute("aria-expanded", String(!shut));
-          toggle.addEventListener("click", () => setCollapsed([item.name], !shut));
-          return toggle;
-        })()
-      : el("span", "item-name", item.name);
+    // An epic and a lone story both fold to their head.
+    const title = el("button", "toggle", el("span", "chevron", shut ? "▸" : "▾"), el("span", "item-name", item.name));
+    title.type = "button";
+    title.title = shut ? `Expand ${item.name}` : `Collapse ${item.name}`;
+    title.setAttribute("aria-expanded", String(!shut));
+    title.addEventListener("click", () => setCollapsed([item.name], !shut));
     const badges = el(
       "span",
       "badges",

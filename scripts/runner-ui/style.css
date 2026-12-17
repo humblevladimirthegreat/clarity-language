@@ -604,7 +604,7 @@ td.story-name {
   padding: 0.4rem 0.6rem;
 }
 
-/* The epic's toggle: its chevron and name, a button without a button's chrome. */
+/* An item's toggle (an epic or a lone story): its chevron and name, a button without a button's chrome. */
 button.toggle {
   display: inline-flex;
   align-items: baseline;
@@ -911,4 +911,25 @@ details.live-log .live-body > p {
 
 .live-turns .result.error {
   color: var(--bad);
+}
+
+/* The stop-at picker while a stop time is set: orange, and its words clear it when pressed. */
+.stop-at-label.set {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.stop-at-label.set input {
+  border-color: var(--warn);
+}
+
+.stop-at-label.set #stop-at-word {
+  cursor: pointer;
+  text-decoration: underline dotted;
+}
+
+/* Why the runner starts no story in a free slot, under its head. */
+.free-why {
+  margin-top: 0.3rem;
+  font-size: 0.9em;
 }

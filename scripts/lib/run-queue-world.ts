@@ -548,6 +548,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     stories: (ids) => w.storiesMarks.push([...ids]),
     step: (id, step) => w.stepMarks.push(`${id} ${step ?? "-"}`),
     staleCode: (id, files) => w.staleMarks.push(`${id} ${files.join(",")}`),
+    hold: () => {},
     stopAfter: (id) => w.firedMarks.push(id ?? "-"),
     runnerCode: () => ["scripts/run-queue.ts", "scripts/lib/runner-lock.ts"],
     driver: () => w.driverQuiet,

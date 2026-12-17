@@ -27,8 +27,11 @@ export const resumeButton = byId<HTMLButtonElement>("resume");
 export const reloadButton = byId<HTMLButtonElement>("reload");
 export const stopButtons = [...document.querySelectorAll<HTMLButtonElement>("button[data-stop]")];
 export const stopAfterMark = byId<HTMLButtonElement>("stop-after-mark");
-/** The `stopAt` note beside its time picker, as `stopNotes` words it (`today 18:00`, and whether it holds new stories yet). */
-const stopAtNote = byId<HTMLSpanElement>("stop-at-note");
+/** The time picker's label, orange while `stopAt` is set, titled with its note as `stopNotes` words it (`stopping at today 18:00`). */
+const stopAtLabel = byId<HTMLLabelElement>("stop-at-label");
+/** The label's **stop at** words: a press while `stopAt` is set clears it (`page.ts`). */
+export const stopAtWord = byId<HTMLSpanElement>("stop-at-word");
+const STOP_AT_TITLE = stopAtLabel.title;
 
 /** Each settings field's input, by its key in the settings. */
 export const settingsInputs: Record<SettingsField, HTMLInputElement | HTMLSelectElement> = {
@@ -53,7 +56,7 @@ export const typing = new Set<SettingsField>();
 
 const pending = new Set<SettingsField>();
 
-/** The controls as the status gives them: each settings input not being edited, the stop and reload buttons' pressed state, Start and Resume, the `stopAt` note beside its picker, the `stopAfter` note, and the **At next reload** part. */
+/** The controls as the status gives them: each settings input not being edited, the stop and reload buttons' pressed state, Start and Resume, the `stopAt` label (orange while set), the `stopAfter` note, and the **At next reload** part. */
 export function renderControls(status: RunnerStatus): void {
   renderReloadCommand(status.reloadCommand);
   startButton.hidden = status.running;
@@ -68,8 +71,8 @@ export function renderControls(status: RunnerStatus): void {
   stopAfterMark.dataset["story"] = stopAfter ?? "";
   stopAfterMark.title = stopAfter === null ? "" : `Press to clear the stop after ${stopAfter}, so new stories start again`;
   const [atNote] = statusStopNotes(status, "stopAt");
-  stopAtNote.hidden = atNote === undefined;
-  stopAtNote.textContent = atNote ?? "";
+  stopAtLabel.classList.toggle("set", atNote !== undefined);
+  stopAtLabel.title = atNote === undefined ? STOP_AT_TITLE : `${atNote}; press "stop at" to clear it`;
   for (const [field, state] of refreshedInputs(status.settings, new Set([...typing, ...pending]))) {
     const input = settingsInputs[field];
     if (input instanceof HTMLInputElement && input.type === "checkbox") input.checked = state.checked;
