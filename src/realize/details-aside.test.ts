@@ -38,6 +38,13 @@ describe("asideDetail", () => {
     withPreferRows(rows, () => ["th", "h"].forEach((pos) => asideDetail(aside(pos), placed, context())));
     assert.deepEqual([placed.before, placed.after], [["th-ASIDE[said:t/a2]", "h-ASIDE[said:t/a2]"], []]);
   });
+  it("lets the aside's bracket stand for a sentence that is one unit (glosses.md#phrase-brackets)", () => {
+    const placed = out();
+    const one = (gloss: string): DetailContext => ({ ...context(), clause: () => gloss });
+    asideDetail(aside("h"), placed, one("[in | bl-bank]"));
+    asideDetail(aside("h"), placed, one("[z-dog | g-red] | [in | bl-bank]"));
+    assert.deepEqual(placed.after, ["h-ASIDE[in | bl-bank]", "h-ASIDE[[z-dog | g-red] | [in | bl-bank]]"]);
+  });
   it("leaves an aside on another letter to a gap, and has no rule with no one sentence", () => {
     assert.equal(asideDetail(aside("g"), out(), context()), false);
     assert.throws(() => asideDetail(aside("th", []), out(), context()), Unrealized);

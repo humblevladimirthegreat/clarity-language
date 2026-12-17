@@ -13,6 +13,20 @@ function placeOf(pos: string, out: PlacedDetails): string[] | undefined {
   return pos === "th" || pos === "h" ? detailsAt(out, "spanSlot.aside") : undefined;
 }
 
+/**
+ * A sentence as the inside of the aside's labeled bracket, which stands for the bracket of a sentence that is one unit
+ * (glosses.md#phrase-brackets: `th(hugowul)` → `th-ASIDE[h-quiet]`; spans.md#asides-th: `h(al blabahal)` →
+ * `h-ASIDE[in | bl-bank]`).
+ */
+function labeled(gloss: string): string {
+  let depth = 0;
+  const whole = gloss.startsWith("[") && [...gloss].every((c, i) => {
+    depth += c === "[" ? 1 : c === "]" ? -1 : 0;
+    return depth > 0 || i === gloss.length - 1;
+  });
+  return whole ? gloss.slice(1, -1) : gloss;
+}
+
 /** The `aside` detail realizer (details.ts): `POS-ASIDE[…]`, its sentence written as a reading of its own. */
 export function asideDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
   if (detail.key !== "unit:writingSpan") return false;
@@ -23,7 +37,7 @@ export function asideDetail(detail: MeaningDetail, out: PlacedDetails, context: 
   if (!place) return false;
   const [content, ...rest] = detail.content ?? [];
   if (!content || rest.length || !context.clause) throw new Unrealized("noRule", `an aside on /${pos}/ with no one sentence`);
-  place.push(`${pos}-ASIDE[${context.clause(content)}]`);
+  place.push(`${pos}-ASIDE[${labeled(context.clause(content))}]`);
   return true;
 }
 

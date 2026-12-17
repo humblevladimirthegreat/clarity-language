@@ -28,6 +28,11 @@ describe("rangeDetail", () => {
     assert.equal(rangeDetail(detail("hook", "hookJob:clause", { series: "a", ending: "n", part: "d" }, HOSTED), placed, context()), true);
     assert.deepEqual([[...placed.attached], [...placed.named]], [[["d", ["including", "d-x"]]], ["d"]]);
   });
+  it("makes the range a name for a range hook on -n", () => {
+    const placed = out();
+    assert.equal(rangeDetail(detail("range", "hookJob:span", { series: "oe", ending: "n", part: "z" }, HOSTED), placed, context()), true);
+    assert.deepEqual([[...placed.attached], [...placed.named]], [[["z", ["through", "z-x"]]], ["z"]]);
+  });
   it("has no rule for another range key", () => {
     assert.equal(rangeDetail(detail("range", "reading:fromTo"), out(), context()), false);
   });

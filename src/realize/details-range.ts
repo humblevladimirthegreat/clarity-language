@@ -27,8 +27,9 @@ export function rangeDetail(detail: MeaningDetail, out: PlacedDetails, context: 
   if (!part) throw new Unrealized("missingValue", `${detail.key} with no part letter in the view`);
   // Right after the first phrase (`afterFirstPhrase`), as the row of its job places it.
   const pieces = detailsAt(out, detail.key === "hookJob:span" ? "hookJob.span" : "hookJob.clause", part);
-  // A same-role hook on -n makes the whole `A HOOK B` phrase a name (in-clause-hooks.md#in-clause), which carries the -n.
-  const named = detail.key === "hookJob:clause" && detail.values["ending"] === "n" && !detail.values["gloss"];
+  // A same-role hook on -n makes the whole `A HOOK B` phrase a name (in-clause-hooks.md#in-clause), which carries the -n;
+  // so does a range hook on -n, which names the range as a whole (ranges.md#ranges: `NAME[z-Azozon | through | z-Ahelan]`).
+  const named = (detail.key === "hookJob:clause" || detail.key === "hookJob:span") && detail.values["ending"] === "n" && !detail.values["gloss"];
   if (named) out.named.add(part);
   const word = hookWord(named ? { ...detail, values: { ...detail.values, ending: "l" } } : detail, detail.key === "hookJob:span" ? SPAN : IN_CLAUSE, context);
   pieces.push(word, context.phrase(hosted, part, context.endingOf(hosted)));
