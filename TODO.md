@@ -35,7 +35,6 @@ begin a driver session
 -clearer view on what optimize is doing
 -view past stories, can view retro/tips if there was one otherwise have button to start retro. stories that were done more than 20 stories ago are auto deleted
 -runner-ui restart button
--runner ui: remove redundant "stop at tomorrow 03:30" instead "stop at" should be highlighted orange when set. allow lone stories to be collapsible. if slot is empty, it should say why (e.g. reload, store migration)
 -make the dev tooling model-agnostic
 -review suspicious use of regex (likely means we need better structure)
 -do exhaustive (subagent led) review to reconsider closed/unassigned forms. New ideas should be written to ideas/agent-created
