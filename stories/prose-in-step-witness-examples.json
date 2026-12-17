@@ -15,22 +15,17 @@
         "usd": 15.58
       }
     ],
-    "end": {
-      "at": "2026-12-17T20:12:54.401Z",
-      "main": "55cb82f53027b840d103ac9e1fc7be5ebc11a332",
-      "step": "retro",
-      "tip": "ce7867c595de728e4f5bc6b6a001afe13131bcc0"
-    },
     "finished": [
       "1",
       "2"
     ],
-    "phase": "2",
     "phases": [
       "1",
       "2"
     ],
-    "rest": true,
+    "sessions": [
+      "a81a238b31be15bf6"
+    ],
     "spent": [
       {
         "after": {
@@ -75,9 +70,38 @@
         "shared": true,
         "step": "phase 2",
         "usd": 15.58
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "exit": 0,
+        "id": "runner-4",
+        "shared": true,
+        "step": "retro",
+        "usd": 1.71
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "id": "runner-5",
+        "shared": true,
+        "step": "rebase",
+        "usd": 0.65
       }
     ],
-    "status": "finishing",
+    "status": "done",
     "takenUp": "2026-12-17T19:15:36.205Z"
   },
   "priority": {

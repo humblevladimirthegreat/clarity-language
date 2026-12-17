@@ -66972,5 +66972,304 @@
       "id": "gap-classes-short-replies",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T20:17:41.154Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-retie",
+      "kind": "park-cleared"
+    },
+    "seq": 3712,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:17:43.594Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-retie",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 3713,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:18:06.308Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.71
+      }
+    },
+    "seq": 3714,
+    "subject": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:18:06.363Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T20:18:06.348Z",
+      "id": "prose-in-step-witness-examples",
+      "kind": "step-begun",
+      "main": "ff18c515904e31c6693dbab382e415104070bbaf",
+      "step": "rebase",
+      "tip": "959583a70f737ec88cee9225157555e70da79bf3"
+    },
+    "seq": 3715,
+    "subject": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:18:06.621Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T20:18:06.604Z",
+      "id": "prose-in-step-witness-examples",
+      "kind": "step-begun",
+      "main": "ff18c515904e31c6693dbab382e415104070bbaf",
+      "step": "rebase",
+      "tip": "7efcbffdd281f06d38b4617b8744113f6e3b5835"
+    },
+    "seq": 3716,
+    "subject": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:22:38.915Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "session-added",
+      "session": "a81a238b31be15bf6"
+    },
+    "seq": 3717,
+    "subject": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:22:39.007Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T20:22:38.974Z",
+      "id": "prose-in-step-witness-examples",
+      "kind": "step-begun",
+      "main": "ff18c515904e31c6693dbab382e415104070bbaf",
+      "step": "verify",
+      "tip": "bc024e3a247c2f8a489ad2f241009f136224e220"
+    },
+    "seq": 3718,
+    "subject": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:23:02.368Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-retie",
+      "kind": "phase-started"
+    },
+    "seq": 3719,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:23:07.489Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 0.47
+      },
+      "finished": "1",
+      "id": "forms-retie",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 0.47
+      }
+    },
+    "seq": 3720,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:23:07.618Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-retie",
+      "kind": "finishing"
+    },
+    "seq": 3721,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:23:07.663Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T20:23:07.657Z",
+      "id": "forms-retie",
+      "kind": "step-begun",
+      "main": "ff18c515904e31c6693dbab382e415104070bbaf",
+      "step": "retro",
+      "tip": "aabadc73644a2d492fe17c62a08bfd17f2a3299e"
+    },
+    "seq": 3722,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:25:42.028Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0.65
+      }
+    },
+    "seq": 3723,
+    "subject": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:25:42.105Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T20:25:42.091Z",
+      "id": "prose-in-step-witness-examples",
+      "kind": "step-begun",
+      "main": "ff18c515904e31c6693dbab382e415104070bbaf",
+      "step": "merge",
+      "tip": "bc024e3a247c2f8a489ad2f241009f136224e220"
+    },
+    "seq": 3724,
+    "subject": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:25:42.554Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T20:25:42.542Z",
+      "id": "prose-in-step-witness-examples",
+      "kind": "step-begun",
+      "main": "b8a5f0e35b2324124097dd486dd5d5b88ac34ef9",
+      "step": "fold",
+      "tip": "bc024e3a247c2f8a489ad2f241009f136224e220"
+    },
+    "seq": 3725,
+    "subject": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:25:43.431Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T20:25:43.420Z",
+      "id": "prose-in-step-witness-examples",
+      "kind": "step-begun",
+      "main": "b8a5f0e35b2324124097dd486dd5d5b88ac34ef9",
+      "step": "cleanup",
+      "tip": "bc024e3a247c2f8a489ad2f241009f136224e220"
+    },
+    "seq": 3726,
+    "subject": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:25:43.810Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "done"
+    },
+    "seq": 3727,
+    "subject": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "story"
+    }
   }
 ]

@@ -13,28 +13,23 @@
         "phase": "1",
         "units": 0,
         "usd": 4.08
+      },
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 0.47
       }
     ],
-    "finished": [],
-    "park": {
-      "at": "2026-12-17T19:28:50.331Z",
-      "by": "phase",
-      "decisions": [
-        {
-          "answer": {
-            "accepted": false,
-            "at": "2026-12-17T19:34:41.265Z",
-            "text": "(a) Close D6 on the trials as run. The mode's output broke nothing, and retie.md now states the failures as the trade's own."
-          },
-          "confidence": "medium",
-          "n": 1,
-          "recommendation": "(a). The trial was meant to prove the mode, and it did. (c) would test the design of a trade rather than the retie, and (b) holds a finished story open.",
-          "text": "**The trial cannot build clean.** Every set whose trade reaches the engines is an overlay set. An overlay's sense form starts with its host root and ends in a graded ending, so any trade of two members either breaks the hosted-overlay check or swaps endings that the grammar grades. Three trials respelled everything correctly and failed only on those checks.\n   - (a) Close D6 on the trials as run. The mode's output broke nothing, and retie.md now states the failures as the trade's own.\n   - (b) Move D6 to after story `forms-word-grammar`, when a trade of a non-overlay set reaches the engines, and land the rest now.\n   - (c) Run a fourth trial with the hand edits the trade needs (grades, flashcard order, learning-order rewrites) until the build passes.\n\n   **Class:** blocking, Scope.\n   **Recommendation (medium):** (a). The trial was meant to prove the mode, and it did. (c) would test the design of a trade rather than the retie, and (b) holds a finished story open."
-        }
-      ],
-      "lifted": "2026-12-17T19:34:41.265Z",
-      "phase": "1"
+    "end": {
+      "at": "2026-12-17T20:23:07.657Z",
+      "main": "ff18c515904e31c6693dbab382e415104070bbaf",
+      "step": "retro",
+      "tip": "aabadc73644a2d492fe17c62a08bfd17f2a3299e"
     },
+    "finished": [
+      "1"
+    ],
     "phase": "1",
     "phases": [
       "1"
@@ -84,9 +79,38 @@
         "shared": true,
         "step": "phase 1",
         "usd": 4.08
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "id": "runner-4",
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "id": "runner-5",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 0.47
       }
     ],
-    "status": "running",
+    "status": "finishing",
     "takenUp": "2026-12-17T17:44:58.058Z"
   },
   "priority": {
