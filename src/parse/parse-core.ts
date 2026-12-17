@@ -67,7 +67,7 @@ function parseIn(text: string, tables: ClassifyTables, options: ParseOptions): P
   if (tokens.length > 0) {
     let parsed: ReturnType<typeof parseSentenceTokensWithCst>;
     try {
-      parsed = parseSentenceTokensWithCst(tokens);
+      parsed = parseSentenceTokensWithCst(tokens, tables);
     } catch (error) {
       diagnoseParseError(tokens, error);
       shapeSentenceFailure(error, tokens.map((token) => token.image));

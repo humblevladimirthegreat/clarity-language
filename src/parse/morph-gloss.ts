@@ -559,7 +559,7 @@ export function sensePieces(
     case "hook":
       return [hookLabel(family.form, ctx)];
     case "joinMarker": {
-      const label = joinMarkerLabel(word, ctx);
+      const label = joinMarkerLabel(word, ctx, tables.inventory);
       return [family.hook ? `${hookedJoinHookLabel(family.hook, word.pos)}-x-${label}` : label];
     }
     case "number":

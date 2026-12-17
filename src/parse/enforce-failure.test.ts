@@ -22,7 +22,7 @@ function failed(text: string): { tokens: IToken[]; at: number } {
   const input = enforceTones(tokenizeUtterance(text, tables)).tokens;
   let error: unknown;
   try {
-    parseSentenceTokensWithCst(input);
+    parseSentenceTokensWithCst(input, tables);
   } catch (caught) {
     error = caught;
   }

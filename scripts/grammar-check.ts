@@ -120,7 +120,7 @@ function checkSpans(spans: { file: string; text: string }[]) {
     }
     let error: Error | undefined;
     try {
-      parseSentenceTokens(tokens);
+      parseSentenceTokens(tokens, tables);
     } catch (e) {
       if (!isParseRejection(e)) throw e;
       error = e;

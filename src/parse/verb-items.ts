@@ -11,7 +11,8 @@
  * later, leaves the item for the clause, just before the verb list, so it covers the whole claim. Only a list of two or
  * more verbs has items to tell apart.
  */
-import { isClauseAdverb } from "./classify.js";
+import { isClauseAdverb, type ClassifyTables } from "./classify.js";
+import { isGenitiveHookWord } from "./hook-jobs.js";
 import { markStanceJoins } from "./stance-joins.js";
 import { classifyToTokenType, HPlain } from "./tokens.js";
 import type { Clause, IslandUnit, LexWord, Unit, VpCoord } from "./types.js";
@@ -20,8 +21,8 @@ function isNp(unit: Unit | undefined, level: "z" | "d" | "b"): boolean {
   return unit?.kind === "np" && unit.coord.level === level;
 }
 
-function isGenitiveHook(unit: Unit | undefined): boolean {
-  return unit?.kind === "hook" && unit.word.family.kind === "hook" && unit.word.family.form === "om";
+function isGenitiveHook(unit: Unit | undefined, tables: ClassifyTables): boolean {
+  return unit?.kind === "hook" && isGenitiveHookWord(unit.word, tables.inventory);
 }
 
 function verbCount(coord: VpCoord): number {
@@ -52,14 +53,14 @@ function plainAdverb(unit: Unit): boolean {
   return unit.kind === "h" && !onClaim(unit);
 }
 
-function firstItem(units: Unit[], at: number): Unit[] {
+function firstItem(units: Unit[], at: number, tables: ClassifyTables): Unit[] {
   if (units.slice(at + 1).some((unit) => isNp(unit, "z"))) return units;
   let start = at;
   while (start > 0 && itemWord(units, start - 1)) start -= 1;
-  // `em` + `/b/` right after a noun is that noun's (social-ties.md#genitive): it stays with the subject. A claim word at
-  // the edge of the run is no item word either, so it stays outside the bracket.
+  // The genitive hook + `/b/` right after a noun is that noun's (social-ties.md#genitive): it stays with the subject. A
+  // claim word at the edge of the run is no item word either, so it stays outside the bracket.
   for (;;) {
-    if (start < at && isGenitiveHook(units[start])) start += isNp(units[start + 1], "b") ? 2 : 1;
+    if (start < at && isGenitiveHook(units[start], tables)) start += isNp(units[start + 1], "b") ? 2 : 1;
     else if (start < at && onClaim(units[start]!)) start += 1;
     else break;
   }
@@ -101,13 +102,13 @@ function liftClaimWords(units: Unit[]): Unit[] {
   return out;
 }
 
-function sharedAfter(units: Unit[], at: number): Unit[] {
+function sharedAfter(units: Unit[], at: number, tables: ClassifyTables): Unit[] {
   let end = at + 1;
   while (end < units.length) {
     const unit = units[end]!;
     if (isNp(unit, "d") || isNp(unit, "b") || plainAdverb(unit)) end += 1;
-    // `em` + `/b/` after a shared noun describes that noun.
-    else if (end > at + 1 && isGenitiveHook(unit) && isNp(units[end + 1], "b")) end += 2;
+    // The genitive hook + `/b/` after a shared noun describes that noun.
+    else if (end > at + 1 && isGenitiveHook(unit, tables) && isNp(units[end + 1], "b")) end += 2;
     else break;
   }
   if (end === at + 1) return units;
@@ -132,36 +133,36 @@ function joinAdverb(units: Unit[], at: number): Unit[] {
 }
 
 /** Place each verb list's words in a unit list (see the module comment). */
-export function scopeVerbItems(units: Unit[]): Unit[] {
+export function scopeVerbItems(units: Unit[], tables: ClassifyTables): Unit[] {
   let out = units;
   for (let at = 0; at < out.length; at++) {
     out = joinAdverb(out, at);
     if (!isVerbJoin(out[at])) continue;
-    out = sharedAfter(out, at);
+    out = sharedAfter(out, at, tables);
     const before = out.length;
-    out = firstItem(out, at);
+    out = firstItem(out, at, tables);
     at -= before - out.length;
   }
   return out;
 }
 
 /** {@link scopeVerbItems} over a clause and the sentence its stand-in opens. */
-export function scopeClause(clause: Clause): Clause {
+export function scopeClause(clause: Clause, tables: ClassifyTables): Clause {
   // The stance join node is read off the flat list, once the claim words are out of the items and before any other
   // word moves into one.
   const flat = liftClaimWords(clause.units);
   markStanceJoins(flat);
-  const units = scopeVerbItems(flat);
-  if (clause.dependent) scopeClause(clause.dependent.clause);
+  const units = scopeVerbItems(flat, tables);
+  if (clause.dependent) scopeClause(clause.dependent.clause, tables);
   clause.units = units;
   return clause;
 }
 
 /** {@link scopeVerbItems} over an island's units. */
-export function scopeIsland(island: IslandUnit): IslandUnit {
+export function scopeIsland(island: IslandUnit, tables: ClassifyTables): IslandUnit {
   const flat = liftClaimWords(island.units);
   markStanceJoins(flat);
-  island.units = scopeVerbItems(flat);
+  island.units = scopeVerbItems(flat, tables);
   return island;
 }
 

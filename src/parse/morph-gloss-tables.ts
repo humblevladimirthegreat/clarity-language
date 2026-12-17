@@ -224,7 +224,60 @@ export const HOOK_EXTRA_NOUN: Record<string, string> = everyByForm(HOOK_EXTRA_NO
   ...EXTRA_NOUN_LABEL,
 });
 
-/** Act word gloss by series: the firm act on **-l**, and the fallback for the other endings ([firm-soft.md](../../docs/grammar/beginner/firm-soft.md#firm-or-soft-act)). */
+/** Turn word gloss by its `closed.turn` job: the firm act ([firm-soft.md](../../docs/grammar/beginner/firm-soft.md#firm-or-soft-act)). */
+export const TURN_JOB_GLOSS: Record<string, string> = {
+  statement: "statement",
+  command: "command",
+  question: "question",
+  prohibition: "prohibition",
+};
+
+/**
+ * Act word gloss by its `closed.stance` job: the soft act ([firm-soft.md](../../docs/grammar/beginner/firm-soft.md#firm-or-soft-act))
+ * and the act held for now (speech-moves.md § For now).
+ */
+export const STANCE_JOB_GLOSS: Record<string, string> = {
+  forWhatItsWorth: "soft-statement",
+  please: "request",
+  pleaseDont: "soft-prohibition",
+  asThingsStand: "provisional-statement",
+  untilToldOtherwise: "command-for-now",
+  justChecking: "working-question",
+  holdOff: "hold-off",
+};
+
+/**
+ * Polar word gloss by its `closed.polar` job: the answer, soft or for now
+ * ([polar-inventory.md](../../docs/grammar/intermediate/polar-inventory.md#the-six-polar-words)), and *I wonder*, the soft
+ * question ([firm-soft.md](../../docs/grammar/beginner/firm-soft.md#firm-or-soft-act)).
+ */
+export const POLAR_JOB_GLOSS: Record<string, string> = {
+  accept: "sure",
+  acceptReluctantly: "sure-soft",
+  acceptForNow: "sure-for-now",
+  yes: "yes",
+  thinkSo: "yes-soft",
+  yesForNow: "yes-for-now",
+  refuse: "decline-to-answer",
+  ratherNotSay: "decline-to-answer-soft",
+  passForNow: "decline-to-answer-for-now",
+  notApplicable: "reject-frame",
+  complicated: "reject-frame-soft",
+  notApplicableForNow: "reject-frame-for-now",
+  rejectOption: "refuse-option",
+  rejectOptionSoftly: "refuse-option-soft",
+  rejectForNow: "refuse-option-for-now",
+  no: "no",
+  thinkNot: "no-soft",
+  noForNow: "no-for-now",
+  wonder: "soft-question",
+};
+
+/**
+ * Act word gloss by series: the firm act on **-l**, and the fallback for the other endings
+ * ([firm-soft.md](../../docs/grammar/beginner/firm-soft.md#firm-or-soft-act)). Read where no inventory is at hand: the
+ * interpreter's labels and link values (`src/interpret/`); the morph gloss reads {@link TURN_JOB_GLOSS}.
+ */
 export const FORCE_JOB: Record<string, string> = {
   a: "statement",
   o: "command",

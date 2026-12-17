@@ -7,8 +7,9 @@
  *   after such a hook).
  * - `clause`: an in-clause hook between two phrases in the same role (two recipients, for a plain `/b/`).
  * - `extraNoun`: a hook + a `bl-` landmark that adds a landmark to the clause or to the noun on its left.
- * - `genitive`: `om` + a `bl-` landmark that belongs to the noun on its left (used-by).
- * - `stray`: `om` + a `bl-` landmark with no noun on its left; enforce rejects it.
+ * - `genitive`: the genitive hook (the discourse hook word of the job `rewordOpen`) + a `bl-` landmark that belongs to
+ *   the noun on its left (used-by).
+ * - `stray`: the genitive hook + a `bl-` landmark with no noun on its left; enforce rejects it.
  * - `plainLandmark`: an in-clause hook + a plain `/b/` with no recipient `/b/` before it; enforce rejects it, since a
  *   landmark is spelled `bl-` and a plain `/b/` is only the recipient (hooks.md#extra-noun).
  * - `span`: a hook between two same-kind endpoints.
@@ -24,6 +25,7 @@ import { formsOf, memberForm } from "../forms/tables.js";
 import { jobOfFormIn, type FormInventory } from "../forms/inventory.js";
 import { SPAN_ENDPOINT_KIND_FORMS } from "../grammar/forms/span-endpoint-kind.js";
 import { SPAN_VOWELS_FORMS } from "../grammar/forms/span-vowels.js";
+import type { ClassifyTables } from "./classify.js";
 import type { LexWord, ParseResult, Unit } from "./types.js";
 
 /** Every hook job, in the order of the list above (a run-time list, for the grammar sets). */
@@ -96,7 +98,7 @@ export function isLandmark(unit: Unit | undefined): boolean {
   return unit.coord.parts.some((part) => part.join?.bl || part.items.some((item) => item.kind === "package" && item.package.head.bl));
 }
 
-/** `om` + a landmark belongs to the noun phrase on its left, a recipient included (social-ties.md#genitive). */
+/** The genitive hook + a landmark belongs to the noun phrase on its left, a recipient included (social-ties.md#genitive). */
 function hasGenitiveHost(units: Unit[], index: number, afterTopic: boolean): boolean {
   const prev = units[index - 1];
   if (!prev) return afterTopic && index === 0;
@@ -161,12 +163,6 @@ function opensAt(units: Unit[], index: number, position: OpeningPosition | undef
 }
 
 /**
- * A hook's job, from what is on its right and on its left (hooks.md#extra-noun): a `bl-` landmark on the right makes a
- * landmark pair, on the clause or on the noun on its left (`assignHookJobs` sets `onLeft`); a same-role phrase on each
- * side a between-pair; an edge or a clause join on the left glue. `afterTopic`: this clause opens right after a topic
- * word, which is the noun a first hook describes (topic.md#topic).
- */
-/**
  * Whether a word is the genitive hook (social-ties.md#genitive): the discourse hook word of the job `rewordOpen`, which
  * before a `bl-` landmark is the noun's owner.
  */
@@ -174,7 +170,13 @@ export function isGenitiveHookWord(word: LexWord, inventory: FormInventory): boo
   return word.family.kind === "hook" && jobOfFormIn(inventory, "closed.discourseHook", word.family.form) === "rewordOpen";
 }
 
-export function hookJob(units: Unit[], index: number, afterJoin: boolean, afterTopic: boolean): HookJob {
+/**
+ * A hook's job, from what is on its right and on its left (hooks.md#extra-noun): a `bl-` landmark on the right makes a
+ * landmark pair, on the clause or on the noun on its left (`assignHookJobs` sets `onLeft`); a same-role phrase on each
+ * side a between-pair; an edge or a clause join on the left glue. `afterTopic`: this clause opens right after a topic
+ * word, which is the noun a first hook describes (topic.md#topic).
+ */
+export function hookJob(units: Unit[], index: number, afterJoin: boolean, afterTopic: boolean, inventory: FormInventory): HookJob {
   const unit = units[index];
   if (unit?.kind !== "hook") return "clause";
   if (unit.zone) return "zone";
@@ -183,9 +185,9 @@ export function hookJob(units: Unit[], index: number, afterJoin: boolean, afterT
   const nextWord = unitWords(units[index + 1])[0];
   const landmark = isLandmark(units[index + 1]);
 
-  if (landmark && word.family.kind === "hook" && word.family.form === "om") {
+  if (landmark && isGenitiveHookWord(word, inventory)) {
     if (hasGenitiveHost(units, index, afterTopic)) return "genitive";
-    // A bare `em blamegun` with nothing else is a citation of the form (*my*), like a lone join word.
+    // A bare genitive hook + landmark with nothing else is a citation of the form (*my*), like a lone join word.
     return units.length === 2 && index === 0 ? "extraNoun" : "stray";
   }
   // A hook + landmark right after a landmark always describes that landmark, never a range (extra-noun-hooks.md).
@@ -204,7 +206,7 @@ export function hookJob(units: Unit[], index: number, afterJoin: boolean, afterT
  * Give every in-clause hook unit its job. A hook right after a clause join or a linker opens that clause (discourse
  * glue), and so does a hook right after that one, as at the front (discourse-hooks.md#discourse-placements).
  */
-export function assignHookJobs(result: ParseResult): void {
+export function assignHookJobs(result: ParseResult, tables: ClassifyTables): void {
   const afterJoin = new WeakSet<object>();
   const afterLinker = new WeakSet<object>();
   const afterTopic = new WeakSet<object>();
@@ -221,7 +223,7 @@ export function assignHookJobs(result: ParseResult): void {
       const opens = opensAt(units, index, position);
       if (opens && position) unit.opening = position;
       else delete unit.opening;
-      unit.job = hookJob(units, index, opens, index === 0 && clauseAfterTopic);
+      unit.job = hookJob(units, index, opens, index === 0 && clauseAfterTopic, tables.inventory);
       // A genitive, or an extra-noun hook right after a landmark `/b/`, describes what is on its left.
       const prevPos = unitWords(units[index - 1]).filter((w) => w.pos !== "w").at(-1)?.pos;
       if (unit.job === "genitive" || (unit.job === "extraNoun" && prevPos === "b")) unit.onLeft = true;

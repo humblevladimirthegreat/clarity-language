@@ -18,45 +18,45 @@ describe("sentence-parser synthetic", () => {
   it("parses a lone subject-verb from classified words plus period", () => {
     const words = ["zazozon", "vuwalal"].map((w) => classify(parseWord(w), tables));
     const stream = [...tokensFromLexWords(words), punctToken("period")];
-    const result = parseSentenceTokens(stream);
+    const result = parseSentenceTokens(stream, tables);
     assert.equal(result.utterances[0]!.bodies[0]!.clause.units.length, 2);
   });
 
   it("parses polar-only turn yael.", () => {
-    const result = parseSentenceTokens(tokens("yaol."));
+    const result = parseSentenceTokens(tokens("yaol."), tables);
     assert.equal(result.utterances[0]!.left.polars[0]?.raw, "yaol");
     assert.equal(result.utterances[0]!.bodies.length, 0);
   });
 
   it("parses emphatic yul yul as one prohibition", () => {
-    const result = parseSentenceTokens(tokens("yul yul vazawdzorzal."));
+    const result = parseSentenceTokens(tokens("yul yul vazawdzorzal."), tables);
     assert.equal(result.utterances[0]!.left.leadForce?.raw, "yul");
     assert.equal(result.utterances[0]!.left.force?.raw, "yul");
     assert.equal(result.utterances[0]!.bodies.length, 1);
   });
 
   it("starts a new turn after a period, not a stack", () => {
-    const result = parseSentenceTokens(tokens("yel. yel vazawdzorzal."));
+    const result = parseSentenceTokens(tokens("yel. yel vazawdzorzal."), tables);
     assert.equal(result.utterances.length, 2);
     assert.equal(result.utterances[0]!.left.leadForce, undefined);
   });
 
   it("continues a statement with a plain sentence, and gives each body the period after its own sentence", () => {
-    const result = parseSentenceTokens(tokens("yal. zazozon vowurol"));
+    const result = parseSentenceTokens(tokens("yal. zazozon vowurol"), tables);
     assert.equal(result.utterances[0]!.bodies[0]!.punct, undefined);
-    assert.equal(parseSentenceTokens(tokens("yal. zazozon vowurol.")).utterances[0]!.bodies[0]!.punct, "period");
+    assert.equal(parseSentenceTokens(tokens("yal. zazozon vowurol."), tables).utterances[0]!.bodies[0]!.punct, "period");
   });
 
   it("starts an implied statement with a bare body after a question; a linker keeps the question (sentence-linkers.md#past-a-period)", () => {
-    const bare = parseSentenceTokens(tokens("yel zalazun veruvol. zalazun vozuyel."));
+    const bare = parseSentenceTokens(tokens("yel zalazun veruvol. zalazun vozuyel."), tables);
     assert.equal(bare.utterances[1]!.left.impliedForce, "statement");
-    assert.equal(parseSentenceTokens(tokens("yel. zazozon vowurol.")).utterances.length, 2);
-    const linked = parseSentenceTokens(tokens("yel zalazun veruvol. xahom zalazun vozuyel."));
+    assert.equal(parseSentenceTokens(tokens("yel. zazozon vowurol."), tables).utterances.length, 2);
+    const linked = parseSentenceTokens(tokens("yel zalazun veruvol. xahom zalazun vozuyel."), tables);
     assert.equal(linked.utterances[0]!.bodies.length, 2);
   });
 
   it("reads a /w/ + hook after a period as discourse glue, as at the start (in-clause-hooks.md#hook-w)", () => {
-    const result = parseSentenceTokens(tokens("zazozon vowurol. wewom al zalazun vezuvel."));
+    const result = parseSentenceTokens(tokens("zazozon vowurol. wewom al zalazun vezuvel."), tables);
     assert.equal(result.utterances[1]!.left.hook?.raw, "al");
     assert.equal(result.utterances[1]!.left.hookModifiers?.[0]?.raw, "wewom");
   });
@@ -70,7 +70,7 @@ describe("sentence-parser synthetic", () => {
       ["yol yom vowurol.", "yol", "yom"],
       ["yal yal zazozon vowurol.", "yal", "yal"],
     ] as const) {
-      const stacked = parseSentenceTokens(tokens(text)).utterances[0]!.left;
+      const stacked = parseSentenceTokens(tokens(text), tables).utterances[0]!.left;
       assert.equal(stacked.leadForce?.raw, outer, text);
       assert.equal(stacked.force?.raw, inner, text);
     }
@@ -78,7 +78,7 @@ describe("sentence-parser synthetic", () => {
 
   it("attaches a factor number after an equative scale only", () => {
     const factorOf = (text: string) => {
-      const unit = parseSentenceTokens(tokens(text)).utterances[0]!.bodies[0]!.clause.units[0]!;
+      const unit = parseSentenceTokens(tokens(text), tables).utterances[0]!.bodies[0]!.clause.units[0]!;
       return unit.kind === "np" ? unit.coord.parts.find((p) => p.join)?.factor?.raw : undefined;
     };
     assert.equal(factorOf("zazozon zalazun zoel gelazem hradol."), "hradol");
@@ -88,7 +88,7 @@ describe("sentence-parser synthetic", () => {
 
   it("takes digitless bral as a shared time scale after a rank join only", () => {
     const sharedOf = (text: string) => {
-      const unit = parseSentenceTokens(tokens(text)).utterances[0]!.bodies[0]!.clause.units[0]!;
+      const unit = parseSentenceTokens(tokens(text), tables).utterances[0]!.bodies[0]!.clause.units[0]!;
       const part = unit.kind === "np" ? unit.coord.parts.find((p) => p.join) : undefined;
       return part?.shared.map((item) => item.word.raw);
     };
@@ -97,23 +97,23 @@ describe("sentence-parser synthetic", () => {
   });
 
   it("reads a sentence-initial hook with /b/ after it as an extra-noun hook", () => {
-    const utt = parseSentenceTokens(tokens("el blohahal zazozon vowurol.")).utterances[0]!;
+    const utt = parseSentenceTokens(tokens("el blohahal zazozon vowurol."), tables).utterances[0]!;
     assert.equal(utt.left.hook, undefined);
     assert.equal(utt.bodies[0]!.clause.units[0]!.kind, "hook");
-    const vocative = parseSentenceTokens(tokens("yazozon el blohahal zalazun vowurol.")).utterances[0]!;
+    const vocative = parseSentenceTokens(tokens("yazozon el blohahal zalazun vowurol."), tables).utterances[0]!;
     assert.equal(vocative.left.hook, undefined);
-    assert.equal(parseSentenceTokens(tokens("al zazozon vowurol.")).utterances[0]!.left.hook?.raw, "al");
+    assert.equal(parseSentenceTokens(tokens("al zazozon vowurol."), tables).utterances[0]!.left.hook?.raw, "al");
   });
 
   it("puts a /ɡ/ after an /h/ host's /b/ on that landmark, but not after a /th/ offset", () => {
-    const last = (text: string) => parseSentenceTokens(tokens(text)).utterances[0]!.bodies[0]!.clause.units.at(-1)!;
+    const last = (text: string) => parseSentenceTokens(tokens(text), tables).utterances[0]!.bodies[0]!.clause.units.at(-1)!;
     const like = last("zazozon vowurol hewem blazozon gobulol.");
     assert.equal(like.kind === "h" ? like.unit.hosted?.adjs?.[0]?.word.raw : undefined, "gobulol");
     assert.equal(last("zazozon thubom blral gamahum.").kind, "predicate");
   });
 
   it("lets a kin number on an /h/ host's landmark host its own /b/, but keeps a count as the amount", () => {
-    const last = (text: string) => parseSentenceTokens(tokens(text)).utterances[0]!.bodies[0]!.clause.units.at(-1)!;
+    const last = (text: string) => parseSentenceTokens(tokens(text), tables).utterances[0]!.bodies[0]!.clause.units.at(-1)!;
     const kin = last("zazozon vowurol han bleyel growubal blawan.");
     assert.equal(kin.kind === "h" ? kin.unit.hosted?.amount : "not h", undefined);
     assert.equal(kin.kind === "h" ? kin.unit.hosted?.adjs?.[0]?.hosted?.bound.raw : undefined, "blawan");
@@ -122,7 +122,7 @@ describe("sentence-parser synthetic", () => {
   });
 
   it("puts a /ɡ/ after a SHARED relation's /b/ on that landmark", () => {
-    const shared = parseSentenceTokens(tokens("zodozel zogozel zal gobom blohahar gamezem.")).utterances[0]!.bodies[0]!.clause.units;
+    const shared = parseSentenceTokens(tokens("zodozel zogozel zal gobom blohahar gamezem."), tables).utterances[0]!.bodies[0]!.clause.units;
     const unit = shared[0]!;
     const part = unit.kind === "np" ? unit.coord.parts.find((p) => p.join) : undefined;
     const pair = part?.shared[0];
@@ -130,7 +130,7 @@ describe("sentence-parser synthetic", () => {
   });
 
   it("puts a hook + /b/ before a join word on the item before it", () => {
-    const units = parseSentenceTokens(tokens("zazozon zodozel om blazozor zal vowurol.")).utterances[0]!.bodies[0]!.clause.units;
+    const units = parseSentenceTokens(tokens("zazozon zodozel om blazozor zal vowurol."), tables).utterances[0]!.bodies[0]!.clause.units;
     const np = units[0]!;
     const items = np.kind === "np" ? np.coord.parts[0]!.items : [];
     const dog = items[1]!;
@@ -140,19 +140,19 @@ describe("sentence-parser synthetic", () => {
   });
 
   it("keeps a hook that is not right before a join word on the clause", () => {
-    const units = parseSentenceTokens(tokens("zodozel om blazozon zogozel zal vowurol.")).utterances[0]!.bodies[0]!.clause.units;
+    const units = parseSentenceTokens(tokens("zodozel om blazozon zogozel zal vowurol."), tables).utterances[0]!.bodies[0]!.clause.units;
     assert.equal(units[1]!.kind, "hook");
   });
 
   it("reads a signed measure on a time hinge with no channel", () => {
-    const units = parseSentenceTokens(tokens("yol zawan vuhamum harum blazurom grabal.")).utterances[0]!.bodies[0]!.clause.units;
+    const units = parseSentenceTokens(tokens("yol zawan vuhamum harum blazurom grabal."), tables).utterances[0]!.bodies[0]!.clause.units;
     const hinge = units.at(-1)!;
     assert.equal(hinge.kind === "h" ? hinge.unit.word.raw : undefined, "harum");
     assert.equal(hinge.kind === "h" ? hinge.unit.hosted?.amount?.raw : undefined, "grabal");
   });
 
   it("reads a command with only a /ɡ/ body", () => {
-    const units = parseSentenceTokens(tokens("yol guyulom.")).utterances[0]!.bodies[0]!.clause.units;
+    const units = parseSentenceTokens(tokens("yol guyulom."), tables).utterances[0]!.bodies[0]!.clause.units;
     assert.deepEqual(units.map((u) => u.kind), ["predicate"]);
   });
 
@@ -161,24 +161,24 @@ describe("sentence-parser synthetic", () => {
       ["zazozon godozel gul hual.", ["np", "gCoord", "h"]],
       ["hual zazozon godozel gul.", ["h", "np", "gCoord"]],
     ] as const) {
-      const units = parseSentenceTokens(tokens(text)).utterances[0]!.bodies[0]!.clause.units;
+      const units = parseSentenceTokens(tokens(text), tables).utterances[0]!.bodies[0]!.clause.units;
       assert.deepEqual(units.map((u) => u.kind), kinds, text);
     }
   });
 
   it("keeps a stance join fence after /th/ words", () => {
-    const units = parseSentenceTokens(tokens("zazozon vuwalal thuvuvum thul.")).utterances[0]!.bodies[0]!.clause.units;
+    const units = parseSentenceTokens(tokens("zazozon vuwalal thuvuvum thul."), tables).utterances[0]!.bodies[0]!.clause.units;
     const raws = units.flatMap((u) => (u.kind === "h" ? [u.unit.word.raw] : []));
     assert.deepEqual(raws, ["thuvuvum", "thul"]);
   });
 
   it("parses a standalone stance join with no /th/ words before it", () => {
-    const units = parseSentenceTokens(tokens("yel zazozon vuwalal thar.")).utterances[0]!.bodies[0]!.clause.units;
+    const units = parseSentenceTokens(tokens("yel zazozon vuwalal thar."), tables).utterances[0]!.bodies[0]!.clause.units;
     const raws = units.flatMap((u) => (u.kind === "h" ? [u.unit.word.raw] : []));
     assert.deepEqual(raws, ["thar"]);
   });
 
   it("rejects leftover tokens after a complete clause", () => {
-    assert.throws(() => parseSentenceTokens(tokens("zazozon vuwalal yol.")), SentenceParseError);
+    assert.throws(() => parseSentenceTokens(tokens("zazozon vuwalal yol."), tables), SentenceParseError);
   });
 });

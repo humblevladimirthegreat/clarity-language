@@ -10,7 +10,8 @@ import { linkerEnglish } from "./linkers.js";
 import { stripFlagSuffix } from "../flag-label.js";
 import { type Ending, type LexOverlay, type LexWord, type NumberStem, type Pos } from "./types.js";
 import { sensePieces } from "./morph-gloss.js";
-import { houseCast, NUMBER_MARK_SUFFIX, specialPronoun, markedPronoun, JOIN_JOB_STANDALONE, STANCE_FILL_ASK, LIST_VERB, JOIN_RELATION, HOOK_JOB, HOOK_IN_CLAUSE, HOOK_EXTRA_NOUN, FORCE_JOB, FORCE_JOB_SOFT, FORCE_JOB_FOR_NOW, POLAR_JOB, ABILITY_STANCE, ABIL_ABSTRACT, REACH_VOWEL, SAKE_STANCE, SAKE_GRAIN, EMOTION_URGE, EMOTION_DURATION, GREETING_STANCE, roleFront, POINTER_ENDING, POINTER_VOWEL, labelOf, GlossLabelError, UnknownWordError, type MorphGlossContext, formatNumberGroup, cardinalEnglish, ordinalEnglish } from "./morph-gloss-tables.js";
+import { jobOfFormIn, type FormInventory } from "../forms/inventory.js";
+import { houseCast, NUMBER_MARK_SUFFIX, specialPronoun, markedPronoun, JOIN_JOB_STANDALONE, STANCE_FILL_ASK, LIST_VERB, JOIN_RELATION, HOOK_JOB, HOOK_IN_CLAUSE, HOOK_EXTRA_NOUN, FORCE_JOB, FORCE_JOB_SOFT, FORCE_JOB_FOR_NOW, POLAR_JOB, TURN_JOB_GLOSS, STANCE_JOB_GLOSS, POLAR_JOB_GLOSS, ABILITY_STANCE, ABIL_ABSTRACT, REACH_VOWEL, SAKE_STANCE, SAKE_GRAIN, EMOTION_URGE, EMOTION_DURATION, GREETING_STANCE, roleFront, POINTER_ENDING, POINTER_VOWEL, labelOf, GlossLabelError, UnknownWordError, type MorphGlossContext, formatNumberGroup, cardinalEnglish, ordinalEnglish } from "./morph-gloss-tables.js";
 
 /** English / TAG body of one word (no PoS prefix). Overlay chips use this. */
 export function senseLabel(
@@ -104,8 +105,12 @@ export function hookedJoinHookLabel(hook: string, pos: Pos | undefined): string 
   return labelOf(HOOK_EXTRA_NOUN, hook, "hooked-join hook");
 }
 
-/** A join word's gloss by its reading: a sentence stand-in, list verb, join-relation, act or polar word, restrictor, or plain join (glosses.md § Underspecification and joins). */
-export function joinMarkerLabel(word: LexWord, ctx: MorphGlossContext): string {
+/**
+ * A join word's gloss by its reading: a sentence stand-in, list verb, join-relation, act or polar word, restrictor, or
+ * plain join (glosses.md § Underspecification and joins). An act or polar word glosses by its job in `inventory`
+ * ({@link actWordLabel}); with no inventory (the interpreter's link values) it glosses by its series ({@link seriesActLabel}).
+ */
+export function joinMarkerLabel(word: LexWord, ctx: MorphGlossContext, inventory?: FormInventory): string {
   const family = word.family;
   invariant(family.kind === "joinMarker", () => `joinMarkerLabel on a ${family.kind} word: ${word.raw}`);
   const { series } = family;
@@ -160,17 +165,8 @@ export function joinMarkerLabel(word: LexWord, ctx: MorphGlossContext): string {
   }
 
   if (word.pos === "y") {
-    if (series.length === 1) {
-      if (ending === "m") return FORCE_JOB_SOFT[series] ?? labelOf(FORCE_JOB, series, "act word");
-      if (ending === "r") return FORCE_JOB_FOR_NOW[series] ?? labelOf(FORCE_JOB, series, "act word");
-      return labelOf(FORCE_JOB, series, "act word");
-    }
-    const polar = POLAR_JOB[series];
-    if (polar) {
-      if (ending === "m") return `${polar}-soft`;
-      if (ending === "r") return `${polar}-for-now`;
-      return polar;
-    }
+    const act = inventory ? actWordLabel(word, inventory) : seriesActLabel(series, ending);
+    if (act !== undefined) return act;
   }
 
   if (word.reading === "restrictor") {
@@ -178,6 +174,35 @@ export function joinMarkerLabel(word: LexWord, ctx: MorphGlossContext): string {
   }
 
   return fenceJoinLabel(series, ending, word.pos, ctx);
+}
+
+/**
+ * An act or polar word's gloss by its job (firm-soft.md#firm-or-soft-act, polar-inventory.md#the-six-polar-words): a
+ * `closed.turn` word the firm act, a `closed.stance` word the soft act or the act held for now, a `closed.polar` word
+ * its answer. `undefined` for a word in none of the three sets.
+ */
+function actWordLabel(word: LexWord, inventory: FormInventory): string | undefined {
+  const turn = jobOfFormIn(inventory, "closed.turn", word.raw);
+  if (turn) return labelOf(TURN_JOB_GLOSS, turn, "turn word");
+  const stance = jobOfFormIn(inventory, "closed.stance", word.raw);
+  if (stance) return labelOf(STANCE_JOB_GLOSS, stance, "stance act word");
+  const polar = jobOfFormIn(inventory, "closed.polar", word.raw);
+  if (polar) return labelOf(POLAR_JOB_GLOSS, polar, "polar word");
+  return undefined;
+}
+
+/** An act or polar word's gloss by its vowel series and ending, where no inventory is at hand; `undefined` for a series none spells. */
+function seriesActLabel(series: string, ending: Ending | undefined): string | undefined {
+  if (series.length === 1) {
+    if (ending === "m") return FORCE_JOB_SOFT[series] ?? labelOf(FORCE_JOB, series, "act word");
+    if (ending === "r") return FORCE_JOB_FOR_NOW[series] ?? labelOf(FORCE_JOB, series, "act word");
+    return labelOf(FORCE_JOB, series, "act word");
+  }
+  const polar = POLAR_JOB[series];
+  if (!polar) return undefined;
+  if (ending === "m") return `${polar}-soft`;
+  if (ending === "r") return `${polar}-for-now`;
+  return polar;
 }
 
 function fenceJoinLabel(
