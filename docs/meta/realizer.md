@@ -57,7 +57,7 @@ A new frame family or kind of claim detail gets a family file of its own ([addin
 4. The unit that improves the counts lowers the ratchet to them with `npm run round-trip -- --lower`.
 5. A key that already has failures can rise without failing the test, when trips that stopped at an earlier item now get further. The unit that causes the rise records it with `npm run round-trip -- --lower --accept KEY … --reason TEXT`, so later units see the reason instead of tracing the rise again.
 6. A key at 0 can't be accepted, because its rise means an `ok` trip failed.
-7. A key the ratchet has never held can: the unit that adds it checks that no listed trip failed and that every trip filed under the key is `ok`, then accepts it the same way.
+7. A key the ratchet has never held can: the unit that adds it checks that no listed trip failed and that every trip filed under the key is `ok`, then accepts it the same way. So can a new key whose failing trips an open story names as its own to fix: the reason names that story, the key is held at its count so any further rise still fails, and that story's fix lowers it.
 8. A note applies only while its key is stored at the count the note names, and is dropped when the key is lowered again.
 9. `npm run round-trip -- --check` runs the same comparison as `--lower` and changes no ratchet file; it exits non-zero on a listed trip that is no longer `ok` or a key that rose or is new.
 
@@ -100,7 +100,7 @@ The family edits no shared file, unless it adds a body position.
 
 ## Variants
 
-The variant corpus (`src/round-trip/variants.ts`) tests the realizer on texts the docs do not hold. The round trip runs on the variants with a ratchet of their own, in the same format as the doc ratchet. That run is too slow for `npm test`, so run `npm run round-trip -- --variants --check` after a realizer or reader change. A variant that reads the same as its original counts as `sameAsOriginal`: the two glosses differ, so it is a lost distinction or an unstated equivalence, triaged as a `different` trip is.
+The variant corpus (`src/round-trip/variants.ts`) tests the realizer on texts the docs do not hold. The round trip runs on the variants with a ratchet of their own, in the same format as the doc ratchet. That run is too slow for `npm test`, so the build runs it as its `round-trip variants` job (`npm run round-trip -- --variants --check`), which fails on a rise or a lost `ok` trip, each line of it a `verify` key. The [build job cache](testing.md#build-job-cache) skips it while its inputs (the parser and rows, the reader, the realizer and the corpus) are unchanged, and `npm run verify -- --since` runs it when they changed. A variant that reads the same as its original counts as `sameAsOriginal`: the two glosses differ, so it is a lost distinction or an unstated equivalence, triaged as a `different` trip is.
 
 ## Gaps
 
