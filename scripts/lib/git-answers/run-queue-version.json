@@ -10,7 +10,7 @@
           "docs/backlog/stories/one.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": null,\n  \"defer_until\": null\n}\n---\nDo one.\n\n**Design authority:** `docs/meta/one.md`\n\n## Definition of Done\n\n- one is done.\n",
           "docs/backlog/stories/three.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": null,\n  \"defer_until\": null\n}\n---\nDo three.\n\n**Design authority:** `docs/meta/three.md`\n\n## Definition of Done\n\n- three is done.\n",
           "docs/backlog/stories/two.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": null,\n  \"defer_until\": null\n}\n---\nDo two.\n\n**Design authority:** `docs/meta/two.md`\n\n## Definition of Done\n\n- two is done.\n",
-          "scripts/lib/backlog-store-version.json": "{ \"version\": 9 }\n"
+          "scripts/lib/backlog-store-version.json": "{ \"version\": 10 }\n"
         }
       },
       "calls": [
@@ -22,8 +22,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "64e89dec67505f9d"
+          "out": "{ \"version\": 10 }",
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -33,8 +33,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "64e89dec67505f9d"
+          "out": "{ \"version\": 10 }",
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -44,8 +44,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "64e89dec67505f9d"
+          "out": "{ \"version\": 10 }",
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -60,8 +60,8 @@
             "main"
           ],
           "ok": true,
-          "out": "HEAD is now at cd608b5 three lone stories",
-          "tree": "64e89dec67505f9d"
+          "out": "HEAD is now at 73faf1b three lone stories",
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -73,7 +73,7 @@
           ],
           "ok": true,
           "out": "Already up to date.",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -88,8 +88,8 @@
             "main"
           ],
           "ok": true,
-          "out": "HEAD is now at cd608b5 three lone stories",
-          "tree": "64e89dec67505f9d"
+          "out": "HEAD is now at 73faf1b three lone stories",
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -101,7 +101,7 @@
           ],
           "ok": true,
           "out": "Already up to date.",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -114,7 +114,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -127,7 +127,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -140,7 +140,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -155,7 +155,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -170,7 +170,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "gitRaw",
@@ -182,7 +182,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -196,7 +196,7 @@
           "ok": false,
           "out": "",
           "reason": "other",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -208,8 +208,8 @@
             "main"
           ],
           "ok": true,
-          "out": "cd608b57059bb610ec155fd75fe8ce96ccfbe359",
-          "tree": "64e89dec67505f9d"
+          "out": "73faf1b2345b2d7897559c710d077192255b668d",
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -221,8 +221,8 @@
             "run/one"
           ],
           "ok": true,
-          "out": "bbf4b14cbe99844c1490d61242d5307e3f234786",
-          "tree": "64e89dec67505f9d"
+          "out": "89c2826012f17240746886e79982a00d215348d2",
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "gitRaw",
@@ -243,8 +243,8 @@
             "main..HEAD"
           ],
           "ok": true,
-          "out": "\u001eone: phase 1\n\ndiff --git a/scripts/lib/backlog-store-version.json b/scripts/lib/backlog-store-version.json\nindex 2a30ede..2a462be 100644\n--- a/scripts/lib/backlog-store-version.json\n+++ b/scripts/lib/backlog-store-version.json\n@@ -1 +1 @@\n-{ \"version\": 9 }\n+{ \"version\": 10 }\ndiff --git a/work/one-1.md b/work/one-1.md\nnew file mode 100644\nindex 0000000..423817c\n--- /dev/null\n+++ b/work/one-1.md\n@@ -0,0 +1 @@\n+one phase 1\n",
-          "tree": "64e89dec67505f9d"
+          "out": "\u001eone: phase 1\n\ndiff --git a/scripts/lib/backlog-store-version.json b/scripts/lib/backlog-store-version.json\nindex 2a462be..2742923 100644\n--- a/scripts/lib/backlog-store-version.json\n+++ b/scripts/lib/backlog-store-version.json\n@@ -1 +1 @@\n-{ \"version\": 10 }\n+{ \"version\": 11 }\ndiff --git a/work/one-1.md b/work/one-1.md\nnew file mode 100644\nindex 0000000..423817c\n--- /dev/null\n+++ b/work/one-1.md\n@@ -0,0 +1 @@\n+one phase 1\n",
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -256,8 +256,8 @@
             "main"
           ],
           "ok": true,
-          "out": "cd608b57059bb610ec155fd75fe8ce96ccfbe359",
-          "tree": "64e89dec67505f9d"
+          "out": "73faf1b2345b2d7897559c710d077192255b668d",
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -269,8 +269,8 @@
             "run/one"
           ],
           "ok": true,
-          "out": "bbf4b14cbe99844c1490d61242d5307e3f234786",
-          "tree": "64e89dec67505f9d"
+          "out": "89c2826012f17240746886e79982a00d215348d2",
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -285,7 +285,7 @@
           ],
           "ok": true,
           "out": "100644 8a3b99ab6707d207997a6160088c296f3b809e06 0\tdocs/backlog/stories/one.md\u0000",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -298,7 +298,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -316,7 +316,7 @@
           ],
           "ok": true,
           "out": "docs/backlog/done/one.md\u0000docs/backlog/stories/one.md\u0000",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -330,8 +330,8 @@
             "docs/backlog/stories/one.md"
           ],
           "ok": true,
-          "out": "[run/one fe96b55] one: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/one.md (100%)",
-          "tree": "64e89dec67505f9d"
+          "out": "[run/one 3fb87fa] one: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/one.md (100%)",
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -344,7 +344,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -356,8 +356,8 @@
             "main"
           ],
           "ok": true,
-          "out": "cd608b57059bb610ec155fd75fe8ce96ccfbe359",
-          "tree": "64e89dec67505f9d"
+          "out": "73faf1b2345b2d7897559c710d077192255b668d",
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -369,8 +369,8 @@
             "run/one"
           ],
           "ok": true,
-          "out": "fe96b55e5414cae0799561fa89002b3d643469fc",
-          "tree": "64e89dec67505f9d"
+          "out": "3fb87fa47279f5d25f521d77c1ef7d9ee5d31ad4",
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "gitRaw",
@@ -382,7 +382,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -397,7 +397,7 @@
           ],
           "ok": true,
           "out": "Merge made by the 'ort' strategy.\n docs/backlog/{stories => done}/one.md  | 0\n scripts/lib/backlog-store-version.json | 2 +-\n work/one-1.md                          | 1 +\n 3 files changed, 2 insertions(+), 1 deletion(-)\n rename docs/backlog/{stories => done}/one.md (100%)\n create mode 100644 work/one-1.md",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "gitRaw",
@@ -418,8 +418,8 @@
             "main^1..main^2"
           ],
           "ok": true,
-          "out": "\u001eone: done, its story file moved to docs/backlog/done/\n\ndiff --git a/docs/backlog/stories/one.md b/docs/backlog/done/one.md\nsimilarity index 100%\nrename from docs/backlog/stories/one.md\nrename to docs/backlog/done/one.md\n\u001eone: phase 1\n\ndiff --git a/scripts/lib/backlog-store-version.json b/scripts/lib/backlog-store-version.json\nindex 2a30ede..2a462be 100644\n--- a/scripts/lib/backlog-store-version.json\n+++ b/scripts/lib/backlog-store-version.json\n@@ -1 +1 @@\n-{ \"version\": 9 }\n+{ \"version\": 10 }\ndiff --git a/work/one-1.md b/work/one-1.md\nnew file mode 100644\nindex 0000000..423817c\n--- /dev/null\n+++ b/work/one-1.md\n@@ -0,0 +1 @@\n+one phase 1\n",
-          "tree": "27fb032d39eb8435"
+          "out": "\u001eone: done, its story file moved to docs/backlog/done/\n\ndiff --git a/docs/backlog/stories/one.md b/docs/backlog/done/one.md\nsimilarity index 100%\nrename from docs/backlog/stories/one.md\nrename to docs/backlog/done/one.md\n\u001eone: phase 1\n\ndiff --git a/scripts/lib/backlog-store-version.json b/scripts/lib/backlog-store-version.json\nindex 2a462be..2742923 100644\n--- a/scripts/lib/backlog-store-version.json\n+++ b/scripts/lib/backlog-store-version.json\n@@ -1 +1 @@\n-{ \"version\": 10 }\n+{ \"version\": 11 }\ndiff --git a/work/one-1.md b/work/one-1.md\nnew file mode 100644\nindex 0000000..423817c\n--- /dev/null\n+++ b/work/one-1.md\n@@ -0,0 +1 @@\n+one phase 1\n",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -429,8 +429,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "5dbd9a05085dd5555e866b5bf79f9d694e20c878",
-          "tree": "27fb032d39eb8435"
+          "out": "6db4f3cdbd8f1dc722cdf86d25fd0eb73b745d9a",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "gitRaw",
@@ -439,23 +439,23 @@
             "diff",
             "--name-only",
             "-z",
-            "5dbd9a05085dd5555e866b5bf79f9d694e20c878^1",
-            "5dbd9a05085dd5555e866b5bf79f9d694e20c878"
+            "6db4f3cdbd8f1dc722cdf86d25fd0eb73b745d9a^1",
+            "6db4f3cdbd8f1dc722cdf86d25fd0eb73b745d9a"
           ],
           "ok": true,
           "out": "docs/backlog/done/one.md\u0000scripts/lib/backlog-store-version.json\u0000work/one-1.md\u0000",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
           "cwd": "<root>",
           "args": [
             "show",
-            "5dbd9a05085dd5555e866b5bf79f9d694e20c878:scripts/lib/backlog-store-version.json"
+            "6db4f3cdbd8f1dc722cdf86d25fd0eb73b745d9a:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 10 }",
-          "tree": "27fb032d39eb8435"
+          "out": "{ \"version\": 11 }",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -467,8 +467,8 @@
             "main"
           ],
           "ok": true,
-          "out": "5dbd9a05085dd5555e866b5bf79f9d694e20c878",
-          "tree": "27fb032d39eb8435"
+          "out": "6db4f3cdbd8f1dc722cdf86d25fd0eb73b745d9a",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -480,8 +480,8 @@
             "run/one"
           ],
           "ok": true,
-          "out": "fe96b55e5414cae0799561fa89002b3d643469fc",
-          "tree": "27fb032d39eb8435"
+          "out": "3fb87fa47279f5d25f521d77c1ef7d9ee5d31ad4",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -493,8 +493,8 @@
             "main"
           ],
           "ok": true,
-          "out": "5dbd9a05085dd5555e866b5bf79f9d694e20c878",
-          "tree": "27fb032d39eb8435"
+          "out": "6db4f3cdbd8f1dc722cdf86d25fd0eb73b745d9a",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -506,8 +506,8 @@
             "run/one"
           ],
           "ok": true,
-          "out": "fe96b55e5414cae0799561fa89002b3d643469fc",
-          "tree": "27fb032d39eb8435"
+          "out": "3fb87fa47279f5d25f521d77c1ef7d9ee5d31ad4",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -519,8 +519,8 @@
             "refs/heads/run/one"
           ],
           "ok": true,
-          "out": "fe96b55e5414cae0799561fa89002b3d643469fc",
-          "tree": "27fb032d39eb8435"
+          "out": "3fb87fa47279f5d25f521d77c1ef7d9ee5d31ad4",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -532,7 +532,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -543,8 +543,8 @@
             "run/one"
           ],
           "ok": true,
-          "out": "Deleted branch run/one (was fe96b55).",
-          "tree": "27fb032d39eb8435"
+          "out": "Deleted branch run/one (was 3fb87fa).",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -556,7 +556,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -568,7 +568,7 @@
           ],
           "ok": true,
           "out": "3",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -580,7 +580,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -590,8 +590,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 10 }",
-          "tree": "27fb032d39eb8435"
+          "out": "{ \"version\": 11 }",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -603,7 +603,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -618,7 +618,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -633,7 +633,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "gitRaw",
@@ -645,7 +645,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -659,7 +659,7 @@
           "ok": false,
           "out": "",
           "reason": "other",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -671,8 +671,8 @@
             "main"
           ],
           "ok": true,
-          "out": "5dbd9a05085dd5555e866b5bf79f9d694e20c878",
-          "tree": "27fb032d39eb8435"
+          "out": "6db4f3cdbd8f1dc722cdf86d25fd0eb73b745d9a",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -684,8 +684,8 @@
             "run/two"
           ],
           "ok": true,
-          "out": "ac20fe456cea5744cd11330a7287108385447758",
-          "tree": "27fb032d39eb8435"
+          "out": "3e3eed770f6f70e29ed8c4031ee4eaddcfdeb5f6",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "gitRaw",
@@ -707,7 +707,7 @@
           ],
           "ok": true,
           "out": "\u001etwo: phase 1\n\ndiff --git a/work/two-1.md b/work/two-1.md\nnew file mode 100644\nindex 0000000..9f9fe88\n--- /dev/null\n+++ b/work/two-1.md\n@@ -0,0 +1 @@\n+two phase 1\n",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -719,8 +719,8 @@
             "main"
           ],
           "ok": true,
-          "out": "5dbd9a05085dd5555e866b5bf79f9d694e20c878",
-          "tree": "27fb032d39eb8435"
+          "out": "6db4f3cdbd8f1dc722cdf86d25fd0eb73b745d9a",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -732,8 +732,8 @@
             "run/two"
           ],
           "ok": true,
-          "out": "ac20fe456cea5744cd11330a7287108385447758",
-          "tree": "27fb032d39eb8435"
+          "out": "3e3eed770f6f70e29ed8c4031ee4eaddcfdeb5f6",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -745,8 +745,8 @@
             "main"
           ],
           "ok": true,
-          "out": "5dbd9a05085dd5555e866b5bf79f9d694e20c878",
-          "tree": "27fb032d39eb8435"
+          "out": "6db4f3cdbd8f1dc722cdf86d25fd0eb73b745d9a",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -758,8 +758,8 @@
             "run/two"
           ],
           "ok": true,
-          "out": "ac20fe456cea5744cd11330a7287108385447758",
-          "tree": "27fb032d39eb8435"
+          "out": "3e3eed770f6f70e29ed8c4031ee4eaddcfdeb5f6",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -774,7 +774,7 @@
           ],
           "ok": true,
           "out": "100644 3fce2028aa0d997cc8aef0fc8ce711ac22ded3ce 0\tdocs/backlog/stories/two.md\u0000",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -787,7 +787,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -805,7 +805,7 @@
           ],
           "ok": true,
           "out": "docs/backlog/done/two.md\u0000docs/backlog/stories/two.md\u0000",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -819,8 +819,8 @@
             "docs/backlog/stories/two.md"
           ],
           "ok": true,
-          "out": "[run/two 454f77d] two: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/two.md (100%)",
-          "tree": "27fb032d39eb8435"
+          "out": "[run/two 5104de4] two: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/two.md (100%)",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -834,7 +834,7 @@
           "ok": false,
           "out": "",
           "reason": "other",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -846,8 +846,8 @@
             "main"
           ],
           "ok": true,
-          "out": "5dbd9a05085dd5555e866b5bf79f9d694e20c878",
-          "tree": "27fb032d39eb8435"
+          "out": "6db4f3cdbd8f1dc722cdf86d25fd0eb73b745d9a",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -859,8 +859,8 @@
             "run/two"
           ],
           "ok": true,
-          "out": "454f77d66d72fc04bfac4c593d489791b6b2cbe0",
-          "tree": "27fb032d39eb8435"
+          "out": "5104de489effa41b8697196462a41603879daeee",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -871,8 +871,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "cd608b57059bb610ec155fd75fe8ce96ccfbe359",
-          "tree": "27fb032d39eb8435"
+          "out": "73faf1b2345b2d7897559c710d077192255b668d",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "gitRaw",
@@ -881,12 +881,12 @@
             "diff",
             "--name-only",
             "-z",
-            "cd608b57059bb610ec155fd75fe8ce96ccfbe359",
+            "73faf1b2345b2d7897559c710d077192255b668d",
             "main"
           ],
           "ok": true,
           "out": "docs/backlog/done/one.md\u0000scripts/lib/backlog-store-version.json\u0000work/one-1.md\u0000",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -897,7 +897,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -909,8 +909,8 @@
             "main"
           ],
           "ok": true,
-          "out": "5dbd9a05085dd5555e866b5bf79f9d694e20c878",
-          "tree": "27fb032d39eb8435"
+          "out": "6db4f3cdbd8f1dc722cdf86d25fd0eb73b745d9a",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -922,8 +922,8 @@
             "run/two"
           ],
           "ok": true,
-          "out": "cc1393354515bc5bfd08259a5aca0d8b55dc7add",
-          "tree": "27fb032d39eb8435"
+          "out": "cb8308a0920b0afc4d8484e0082e9f7ff8c12c70",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -936,7 +936,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -948,8 +948,8 @@
             "main"
           ],
           "ok": true,
-          "out": "5dbd9a05085dd5555e866b5bf79f9d694e20c878",
-          "tree": "27fb032d39eb8435"
+          "out": "6db4f3cdbd8f1dc722cdf86d25fd0eb73b745d9a",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -961,8 +961,8 @@
             "run/two"
           ],
           "ok": true,
-          "out": "cc1393354515bc5bfd08259a5aca0d8b55dc7add",
-          "tree": "27fb032d39eb8435"
+          "out": "cb8308a0920b0afc4d8484e0082e9f7ff8c12c70",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "gitRaw",
@@ -974,7 +974,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -989,7 +989,7 @@
           ],
           "ok": true,
           "out": "Merge made by the 'ort' strategy.\n docs/backlog/{stories => done}/two.md | 0\n work/two-1.md                         | 1 +\n 2 files changed, 1 insertion(+)\n rename docs/backlog/{stories => done}/two.md (100%)\n create mode 100644 work/two-1.md",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "gitRaw",
@@ -1011,7 +1011,7 @@
           ],
           "ok": true,
           "out": "\u001etwo: done, its story file moved to docs/backlog/done/\n\ndiff --git a/docs/backlog/stories/two.md b/docs/backlog/done/two.md\nsimilarity index 100%\nrename from docs/backlog/stories/two.md\nrename to docs/backlog/done/two.md\n\u001etwo: phase 1\n\ndiff --git a/work/two-1.md b/work/two-1.md\nnew file mode 100644\nindex 0000000..9f9fe88\n--- /dev/null\n+++ b/work/two-1.md\n@@ -0,0 +1 @@\n+two phase 1\n",
-          "tree": "7b6b603f1d0e78d4"
+          "tree": "725dd80ff11187fe"
         },
         {
           "runner": "git",
@@ -1021,8 +1021,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "909010cbeffa038406f54e93068ba338d8a3771a",
-          "tree": "7b6b603f1d0e78d4"
+          "out": "6cb59bfff65a7948ac8148bcb9906db3c3d46dde",
+          "tree": "725dd80ff11187fe"
         },
         {
           "runner": "gitRaw",
@@ -1031,23 +1031,23 @@
             "diff",
             "--name-only",
             "-z",
-            "909010cbeffa038406f54e93068ba338d8a3771a^1",
-            "909010cbeffa038406f54e93068ba338d8a3771a"
+            "6cb59bfff65a7948ac8148bcb9906db3c3d46dde^1",
+            "6cb59bfff65a7948ac8148bcb9906db3c3d46dde"
           ],
           "ok": true,
           "out": "docs/backlog/done/two.md\u0000work/two-1.md\u0000",
-          "tree": "7b6b603f1d0e78d4"
+          "tree": "725dd80ff11187fe"
         },
         {
           "runner": "git",
           "cwd": "<root>",
           "args": [
             "show",
-            "909010cbeffa038406f54e93068ba338d8a3771a:scripts/lib/backlog-store-version.json"
+            "6cb59bfff65a7948ac8148bcb9906db3c3d46dde:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 10 }",
-          "tree": "7b6b603f1d0e78d4"
+          "out": "{ \"version\": 11 }",
+          "tree": "725dd80ff11187fe"
         },
         {
           "runner": "git",
@@ -1059,8 +1059,8 @@
             "main"
           ],
           "ok": true,
-          "out": "909010cbeffa038406f54e93068ba338d8a3771a",
-          "tree": "7b6b603f1d0e78d4"
+          "out": "6cb59bfff65a7948ac8148bcb9906db3c3d46dde",
+          "tree": "725dd80ff11187fe"
         },
         {
           "runner": "git",
@@ -1072,8 +1072,8 @@
             "run/two"
           ],
           "ok": true,
-          "out": "cc1393354515bc5bfd08259a5aca0d8b55dc7add",
-          "tree": "7b6b603f1d0e78d4"
+          "out": "cb8308a0920b0afc4d8484e0082e9f7ff8c12c70",
+          "tree": "725dd80ff11187fe"
         },
         {
           "runner": "git",
@@ -1085,8 +1085,8 @@
             "main"
           ],
           "ok": true,
-          "out": "909010cbeffa038406f54e93068ba338d8a3771a",
-          "tree": "7b6b603f1d0e78d4"
+          "out": "6cb59bfff65a7948ac8148bcb9906db3c3d46dde",
+          "tree": "725dd80ff11187fe"
         },
         {
           "runner": "git",
@@ -1098,8 +1098,8 @@
             "run/two"
           ],
           "ok": true,
-          "out": "cc1393354515bc5bfd08259a5aca0d8b55dc7add",
-          "tree": "7b6b603f1d0e78d4"
+          "out": "cb8308a0920b0afc4d8484e0082e9f7ff8c12c70",
+          "tree": "725dd80ff11187fe"
         },
         {
           "runner": "git",
@@ -1111,8 +1111,8 @@
             "refs/heads/run/two"
           ],
           "ok": true,
-          "out": "cc1393354515bc5bfd08259a5aca0d8b55dc7add",
-          "tree": "7b6b603f1d0e78d4"
+          "out": "cb8308a0920b0afc4d8484e0082e9f7ff8c12c70",
+          "tree": "725dd80ff11187fe"
         },
         {
           "runner": "git",
@@ -1124,7 +1124,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "7b6b603f1d0e78d4"
+          "tree": "725dd80ff11187fe"
         },
         {
           "runner": "git",
@@ -1135,8 +1135,8 @@
             "run/two"
           ],
           "ok": true,
-          "out": "Deleted branch run/two (was cc13933).",
-          "tree": "7b6b603f1d0e78d4"
+          "out": "Deleted branch run/two (was cb8308a).",
+          "tree": "725dd80ff11187fe"
         },
         {
           "runner": "git",
@@ -1148,7 +1148,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "7b6b603f1d0e78d4"
+          "tree": "725dd80ff11187fe"
         },
         {
           "runner": "git",
@@ -1160,7 +1160,7 @@
           ],
           "ok": true,
           "out": "3",
-          "tree": "7b6b603f1d0e78d4"
+          "tree": "725dd80ff11187fe"
         },
         {
           "runner": "git",
@@ -1172,7 +1172,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "7b6b603f1d0e78d4"
+          "tree": "725dd80ff11187fe"
         },
         {
           "runner": "git",
@@ -1182,8 +1182,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 10 }",
-          "tree": "7b6b603f1d0e78d4"
+          "out": "{ \"version\": 11 }",
+          "tree": "725dd80ff11187fe"
         },
         {
           "runner": "git",
@@ -1193,8 +1193,8 @@
             ":/one: merge run/one"
           ],
           "ok": true,
-          "out": "5dbd9a05085dd5555e866b5bf79f9d694e20c878",
-          "tree": "7b6b603f1d0e78d4"
+          "out": "6db4f3cdbd8f1dc722cdf86d25fd0eb73b745d9a",
+          "tree": "725dd80ff11187fe"
         },
         {
           "runner": "git",
@@ -1209,7 +1209,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "f4161a465b9fb59b"
+          "tree": "7b6b603f1d0e78d4"
         },
         {
           "runner": "git",
@@ -1219,8 +1219,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "f4161a465b9fb59b"
+          "out": "{ \"version\": 10 }",
+          "tree": "7b6b603f1d0e78d4"
         },
         {
           "runner": "git",
@@ -1230,8 +1230,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "f4161a465b9fb59b"
+          "out": "{ \"version\": 10 }",
+          "tree": "7b6b603f1d0e78d4"
         },
         {
           "runner": "git",
@@ -1246,8 +1246,8 @@
             "main"
           ],
           "ok": true,
-          "out": "HEAD is now at b75d0d8 main's version back at this code's",
-          "tree": "f4161a465b9fb59b"
+          "out": "HEAD is now at e63b1c4 main's version back at this code's",
+          "tree": "7b6b603f1d0e78d4"
         },
         {
           "runner": "git",
@@ -1259,7 +1259,7 @@
           ],
           "ok": true,
           "out": "Already up to date.",
-          "tree": "f4161a465b9fb59b"
+          "tree": "7b6b603f1d0e78d4"
         },
         {
           "runner": "git",
@@ -1272,7 +1272,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "f4161a465b9fb59b"
+          "tree": "7b6b603f1d0e78d4"
         },
         {
           "runner": "git",
@@ -1284,7 +1284,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "f4161a465b9fb59b"
+          "tree": "7b6b603f1d0e78d4"
         },
         {
           "runner": "git",
@@ -1299,7 +1299,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "f4161a465b9fb59b"
+          "tree": "7b6b603f1d0e78d4"
         },
         {
           "runner": "git",
@@ -1314,7 +1314,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "f4161a465b9fb59b"
+          "tree": "7b6b603f1d0e78d4"
         },
         {
           "runner": "gitRaw",
@@ -1326,7 +1326,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "f4161a465b9fb59b"
+          "tree": "7b6b603f1d0e78d4"
         },
         {
           "runner": "git",
@@ -1340,7 +1340,7 @@
           "ok": false,
           "out": "",
           "reason": "other",
-          "tree": "f4161a465b9fb59b"
+          "tree": "7b6b603f1d0e78d4"
         },
         {
           "runner": "git",
@@ -1352,8 +1352,8 @@
             "main"
           ],
           "ok": true,
-          "out": "b75d0d85fc4e5d9656ed680f59388a82df8542a2",
-          "tree": "f4161a465b9fb59b"
+          "out": "e63b1c488517f60306a2037d57046a489c9f1831",
+          "tree": "7b6b603f1d0e78d4"
         },
         {
           "runner": "git",
@@ -1365,8 +1365,8 @@
             "run/three"
           ],
           "ok": true,
-          "out": "a5c6df2477bd7b32cf3d5a6f1c71d6ef567459a0",
-          "tree": "f4161a465b9fb59b"
+          "out": "dd640b569aecbb358adca70accf78b60a6f84929",
+          "tree": "7b6b603f1d0e78d4"
         },
         {
           "runner": "gitRaw",
@@ -1388,7 +1388,7 @@
           ],
           "ok": true,
           "out": "\u001ethree: phase 1\n\ndiff --git a/work/three-1.md b/work/three-1.md\nnew file mode 100644\nindex 0000000..5285180\n--- /dev/null\n+++ b/work/three-1.md\n@@ -0,0 +1 @@\n+three phase 1\n",
-          "tree": "f4161a465b9fb59b"
+          "tree": "7b6b603f1d0e78d4"
         },
         {
           "runner": "git",
@@ -1400,8 +1400,8 @@
             "main"
           ],
           "ok": true,
-          "out": "b75d0d85fc4e5d9656ed680f59388a82df8542a2",
-          "tree": "f4161a465b9fb59b"
+          "out": "e63b1c488517f60306a2037d57046a489c9f1831",
+          "tree": "7b6b603f1d0e78d4"
         },
         {
           "runner": "git",
@@ -1413,8 +1413,8 @@
             "run/three"
           ],
           "ok": true,
-          "out": "a5c6df2477bd7b32cf3d5a6f1c71d6ef567459a0",
-          "tree": "f4161a465b9fb59b"
+          "out": "dd640b569aecbb358adca70accf78b60a6f84929",
+          "tree": "7b6b603f1d0e78d4"
         },
         {
           "runner": "git",
@@ -1426,8 +1426,8 @@
             "main"
           ],
           "ok": true,
-          "out": "b75d0d85fc4e5d9656ed680f59388a82df8542a2",
-          "tree": "f4161a465b9fb59b"
+          "out": "e63b1c488517f60306a2037d57046a489c9f1831",
+          "tree": "7b6b603f1d0e78d4"
         },
         {
           "runner": "git",
@@ -1439,8 +1439,8 @@
             "run/three"
           ],
           "ok": true,
-          "out": "a5c6df2477bd7b32cf3d5a6f1c71d6ef567459a0",
-          "tree": "f4161a465b9fb59b"
+          "out": "dd640b569aecbb358adca70accf78b60a6f84929",
+          "tree": "7b6b603f1d0e78d4"
         },
         {
           "runner": "git",
@@ -1455,7 +1455,7 @@
           ],
           "ok": true,
           "out": "100644 968f343deceed80e173861d582e645d4827e1669 0\tdocs/backlog/stories/three.md\u0000",
-          "tree": "f4161a465b9fb59b"
+          "tree": "7b6b603f1d0e78d4"
         },
         {
           "runner": "git",
@@ -1468,7 +1468,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "f4161a465b9fb59b"
+          "tree": "7b6b603f1d0e78d4"
         },
         {
           "runner": "git",
@@ -1486,7 +1486,7 @@
           ],
           "ok": true,
           "out": "docs/backlog/done/three.md\u0000docs/backlog/stories/three.md\u0000",
-          "tree": "f4161a465b9fb59b"
+          "tree": "7b6b603f1d0e78d4"
         },
         {
           "runner": "git",
@@ -1500,8 +1500,8 @@
             "docs/backlog/stories/three.md"
           ],
           "ok": true,
-          "out": "[run/three 883dadb] three: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/three.md (100%)",
-          "tree": "f4161a465b9fb59b"
+          "out": "[run/three a9917c0] three: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/three.md (100%)",
+          "tree": "7b6b603f1d0e78d4"
         },
         {
           "runner": "git",
@@ -1514,7 +1514,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "f4161a465b9fb59b"
+          "tree": "7b6b603f1d0e78d4"
         },
         {
           "runner": "git",
@@ -1526,8 +1526,8 @@
             "main"
           ],
           "ok": true,
-          "out": "b75d0d85fc4e5d9656ed680f59388a82df8542a2",
-          "tree": "f4161a465b9fb59b"
+          "out": "e63b1c488517f60306a2037d57046a489c9f1831",
+          "tree": "7b6b603f1d0e78d4"
         },
         {
           "runner": "git",
@@ -1539,8 +1539,8 @@
             "run/three"
           ],
           "ok": true,
-          "out": "883dadbaf9c1594c313930f64553a81b3c635d66",
-          "tree": "f4161a465b9fb59b"
+          "out": "a9917c030a36147bfef2a5c9273ed8182f93790b",
+          "tree": "7b6b603f1d0e78d4"
         },
         {
           "runner": "gitRaw",
@@ -1552,7 +1552,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "f4161a465b9fb59b"
+          "tree": "7b6b603f1d0e78d4"
         },
         {
           "runner": "git",
@@ -1567,7 +1567,7 @@
           ],
           "ok": true,
           "out": "Merge made by the 'ort' strategy.\n docs/backlog/{stories => done}/three.md | 0\n work/three-1.md                         | 1 +\n 2 files changed, 1 insertion(+)\n rename docs/backlog/{stories => done}/three.md (100%)\n create mode 100644 work/three-1.md",
-          "tree": "f4161a465b9fb59b"
+          "tree": "7b6b603f1d0e78d4"
         },
         {
           "runner": "gitRaw",
@@ -1589,7 +1589,7 @@
           ],
           "ok": true,
           "out": "\u001ethree: done, its story file moved to docs/backlog/done/\n\ndiff --git a/docs/backlog/stories/three.md b/docs/backlog/done/three.md\nsimilarity index 100%\nrename from docs/backlog/stories/three.md\nrename to docs/backlog/done/three.md\n\u001ethree: phase 1\n\ndiff --git a/work/three-1.md b/work/three-1.md\nnew file mode 100644\nindex 0000000..5285180\n--- /dev/null\n+++ b/work/three-1.md\n@@ -0,0 +1 @@\n+three phase 1\n",
-          "tree": "8f6d685ec1f132e9"
+          "tree": "92ff9e8c4d89eecf"
         },
         {
           "runner": "git",
@@ -1599,8 +1599,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "0d3b2132c862737f9fcda74b9624a949dbeaf672",
-          "tree": "8f6d685ec1f132e9"
+          "out": "7c1d44a5fe3df58a98b94b502bb09ce672a1f55a",
+          "tree": "92ff9e8c4d89eecf"
         },
         {
           "runner": "gitRaw",
@@ -1609,23 +1609,23 @@
             "diff",
             "--name-only",
             "-z",
-            "0d3b2132c862737f9fcda74b9624a949dbeaf672^1",
-            "0d3b2132c862737f9fcda74b9624a949dbeaf672"
+            "7c1d44a5fe3df58a98b94b502bb09ce672a1f55a^1",
+            "7c1d44a5fe3df58a98b94b502bb09ce672a1f55a"
           ],
           "ok": true,
           "out": "docs/backlog/done/three.md\u0000work/three-1.md\u0000",
-          "tree": "8f6d685ec1f132e9"
+          "tree": "92ff9e8c4d89eecf"
         },
         {
           "runner": "git",
           "cwd": "<root>",
           "args": [
             "show",
-            "0d3b2132c862737f9fcda74b9624a949dbeaf672:scripts/lib/backlog-store-version.json"
+            "7c1d44a5fe3df58a98b94b502bb09ce672a1f55a:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "8f6d685ec1f132e9"
+          "out": "{ \"version\": 10 }",
+          "tree": "92ff9e8c4d89eecf"
         },
         {
           "runner": "git",
@@ -1637,8 +1637,8 @@
             "main"
           ],
           "ok": true,
-          "out": "0d3b2132c862737f9fcda74b9624a949dbeaf672",
-          "tree": "8f6d685ec1f132e9"
+          "out": "7c1d44a5fe3df58a98b94b502bb09ce672a1f55a",
+          "tree": "92ff9e8c4d89eecf"
         },
         {
           "runner": "git",
@@ -1650,8 +1650,8 @@
             "run/three"
           ],
           "ok": true,
-          "out": "883dadbaf9c1594c313930f64553a81b3c635d66",
-          "tree": "8f6d685ec1f132e9"
+          "out": "a9917c030a36147bfef2a5c9273ed8182f93790b",
+          "tree": "92ff9e8c4d89eecf"
         },
         {
           "runner": "git",
@@ -1663,8 +1663,8 @@
             "main"
           ],
           "ok": true,
-          "out": "0d3b2132c862737f9fcda74b9624a949dbeaf672",
-          "tree": "8f6d685ec1f132e9"
+          "out": "7c1d44a5fe3df58a98b94b502bb09ce672a1f55a",
+          "tree": "92ff9e8c4d89eecf"
         },
         {
           "runner": "git",
@@ -1676,8 +1676,8 @@
             "run/three"
           ],
           "ok": true,
-          "out": "883dadbaf9c1594c313930f64553a81b3c635d66",
-          "tree": "8f6d685ec1f132e9"
+          "out": "a9917c030a36147bfef2a5c9273ed8182f93790b",
+          "tree": "92ff9e8c4d89eecf"
         },
         {
           "runner": "git",
@@ -1689,8 +1689,8 @@
             "refs/heads/run/three"
           ],
           "ok": true,
-          "out": "883dadbaf9c1594c313930f64553a81b3c635d66",
-          "tree": "8f6d685ec1f132e9"
+          "out": "a9917c030a36147bfef2a5c9273ed8182f93790b",
+          "tree": "92ff9e8c4d89eecf"
         },
         {
           "runner": "git",
@@ -1702,7 +1702,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "8f6d685ec1f132e9"
+          "tree": "92ff9e8c4d89eecf"
         },
         {
           "runner": "git",
@@ -1713,8 +1713,8 @@
             "run/three"
           ],
           "ok": true,
-          "out": "Deleted branch run/three (was 883dadb).",
-          "tree": "8f6d685ec1f132e9"
+          "out": "Deleted branch run/three (was a9917c0).",
+          "tree": "92ff9e8c4d89eecf"
         },
         {
           "runner": "git",
@@ -1726,7 +1726,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "8f6d685ec1f132e9"
+          "tree": "92ff9e8c4d89eecf"
         },
         {
           "runner": "git",
@@ -1738,7 +1738,7 @@
           ],
           "ok": true,
           "out": "4",
-          "tree": "8f6d685ec1f132e9"
+          "tree": "92ff9e8c4d89eecf"
         },
         {
           "runner": "git",
@@ -1750,7 +1750,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "8f6d685ec1f132e9"
+          "tree": "92ff9e8c4d89eecf"
         }
       ]
     },
@@ -1762,7 +1762,7 @@
           "docs/backlog/stories/one.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": null,\n  \"defer_until\": null\n}\n---\nDo one.\n\n**Design authority:** `docs/meta/one.md`\n\n## Definition of Done\n\n- one is done.\n",
           "docs/backlog/stories/three.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": null,\n  \"defer_until\": null\n}\n---\nDo three.\n\n**Design authority:** `docs/meta/three.md`\n\n## Definition of Done\n\n- three is done.\n",
           "docs/backlog/stories/two.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": null,\n  \"defer_until\": null\n}\n---\nDo two.\n\n**Design authority:** `docs/meta/two.md`\n\n## Definition of Done\n\n- two is done.\n",
-          "scripts/lib/backlog-store-version.json": "{ \"version\": 9 }\n"
+          "scripts/lib/backlog-store-version.json": "{ \"version\": 10 }\n"
         }
       },
       "calls": [
@@ -1774,8 +1774,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "64e89dec67505f9d"
+          "out": "{ \"version\": 10 }",
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -1785,8 +1785,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "64e89dec67505f9d"
+          "out": "{ \"version\": 10 }",
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -1796,8 +1796,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "64e89dec67505f9d"
+          "out": "{ \"version\": 10 }",
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -1812,8 +1812,8 @@
             "main"
           ],
           "ok": true,
-          "out": "HEAD is now at cd608b5 three lone stories",
-          "tree": "64e89dec67505f9d"
+          "out": "HEAD is now at 73faf1b three lone stories",
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -1825,7 +1825,7 @@
           ],
           "ok": true,
           "out": "Already up to date.",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -1840,8 +1840,8 @@
             "main"
           ],
           "ok": true,
-          "out": "HEAD is now at cd608b5 three lone stories",
-          "tree": "64e89dec67505f9d"
+          "out": "HEAD is now at 73faf1b three lone stories",
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -1853,7 +1853,7 @@
           ],
           "ok": true,
           "out": "Already up to date.",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -1866,7 +1866,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -1879,7 +1879,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -1892,7 +1892,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -1907,7 +1907,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -1922,7 +1922,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "gitRaw",
@@ -1934,7 +1934,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -1948,7 +1948,7 @@
           "ok": false,
           "out": "",
           "reason": "other",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -1960,8 +1960,8 @@
             "main"
           ],
           "ok": true,
-          "out": "cd608b57059bb610ec155fd75fe8ce96ccfbe359",
-          "tree": "64e89dec67505f9d"
+          "out": "73faf1b2345b2d7897559c710d077192255b668d",
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -1973,8 +1973,8 @@
             "run/one"
           ],
           "ok": true,
-          "out": "bbf4b14cbe99844c1490d61242d5307e3f234786",
-          "tree": "64e89dec67505f9d"
+          "out": "89c2826012f17240746886e79982a00d215348d2",
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "gitRaw",
@@ -1995,8 +1995,8 @@
             "main..HEAD"
           ],
           "ok": true,
-          "out": "\u001eone: phase 1\n\ndiff --git a/scripts/lib/backlog-store-version.json b/scripts/lib/backlog-store-version.json\nindex 2a30ede..2a462be 100644\n--- a/scripts/lib/backlog-store-version.json\n+++ b/scripts/lib/backlog-store-version.json\n@@ -1 +1 @@\n-{ \"version\": 9 }\n+{ \"version\": 10 }\ndiff --git a/work/one-1.md b/work/one-1.md\nnew file mode 100644\nindex 0000000..423817c\n--- /dev/null\n+++ b/work/one-1.md\n@@ -0,0 +1 @@\n+one phase 1\n",
-          "tree": "64e89dec67505f9d"
+          "out": "\u001eone: phase 1\n\ndiff --git a/scripts/lib/backlog-store-version.json b/scripts/lib/backlog-store-version.json\nindex 2a462be..2742923 100644\n--- a/scripts/lib/backlog-store-version.json\n+++ b/scripts/lib/backlog-store-version.json\n@@ -1 +1 @@\n-{ \"version\": 10 }\n+{ \"version\": 11 }\ndiff --git a/work/one-1.md b/work/one-1.md\nnew file mode 100644\nindex 0000000..423817c\n--- /dev/null\n+++ b/work/one-1.md\n@@ -0,0 +1 @@\n+one phase 1\n",
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -2008,8 +2008,8 @@
             "main"
           ],
           "ok": true,
-          "out": "cd608b57059bb610ec155fd75fe8ce96ccfbe359",
-          "tree": "64e89dec67505f9d"
+          "out": "73faf1b2345b2d7897559c710d077192255b668d",
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -2021,8 +2021,8 @@
             "run/one"
           ],
           "ok": true,
-          "out": "bbf4b14cbe99844c1490d61242d5307e3f234786",
-          "tree": "64e89dec67505f9d"
+          "out": "89c2826012f17240746886e79982a00d215348d2",
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -2037,7 +2037,7 @@
           ],
           "ok": true,
           "out": "100644 8a3b99ab6707d207997a6160088c296f3b809e06 0\tdocs/backlog/stories/one.md\u0000",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -2050,7 +2050,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -2068,7 +2068,7 @@
           ],
           "ok": true,
           "out": "docs/backlog/done/one.md\u0000docs/backlog/stories/one.md\u0000",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -2082,8 +2082,8 @@
             "docs/backlog/stories/one.md"
           ],
           "ok": true,
-          "out": "[run/one fe96b55] one: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/one.md (100%)",
-          "tree": "64e89dec67505f9d"
+          "out": "[run/one 3fb87fa] one: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/one.md (100%)",
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -2096,7 +2096,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -2108,8 +2108,8 @@
             "main"
           ],
           "ok": true,
-          "out": "cd608b57059bb610ec155fd75fe8ce96ccfbe359",
-          "tree": "64e89dec67505f9d"
+          "out": "73faf1b2345b2d7897559c710d077192255b668d",
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -2121,8 +2121,8 @@
             "run/one"
           ],
           "ok": true,
-          "out": "fe96b55e5414cae0799561fa89002b3d643469fc",
-          "tree": "64e89dec67505f9d"
+          "out": "3fb87fa47279f5d25f521d77c1ef7d9ee5d31ad4",
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "gitRaw",
@@ -2134,7 +2134,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "git",
@@ -2149,7 +2149,7 @@
           ],
           "ok": true,
           "out": "Merge made by the 'ort' strategy.\n docs/backlog/{stories => done}/one.md  | 0\n scripts/lib/backlog-store-version.json | 2 +-\n work/one-1.md                          | 1 +\n 3 files changed, 2 insertions(+), 1 deletion(-)\n rename docs/backlog/{stories => done}/one.md (100%)\n create mode 100644 work/one-1.md",
-          "tree": "64e89dec67505f9d"
+          "tree": "515a870f24a0c4a4"
         },
         {
           "runner": "gitRaw",
@@ -2170,8 +2170,8 @@
             "main^1..main^2"
           ],
           "ok": true,
-          "out": "\u001eone: done, its story file moved to docs/backlog/done/\n\ndiff --git a/docs/backlog/stories/one.md b/docs/backlog/done/one.md\nsimilarity index 100%\nrename from docs/backlog/stories/one.md\nrename to docs/backlog/done/one.md\n\u001eone: phase 1\n\ndiff --git a/scripts/lib/backlog-store-version.json b/scripts/lib/backlog-store-version.json\nindex 2a30ede..2a462be 100644\n--- a/scripts/lib/backlog-store-version.json\n+++ b/scripts/lib/backlog-store-version.json\n@@ -1 +1 @@\n-{ \"version\": 9 }\n+{ \"version\": 10 }\ndiff --git a/work/one-1.md b/work/one-1.md\nnew file mode 100644\nindex 0000000..423817c\n--- /dev/null\n+++ b/work/one-1.md\n@@ -0,0 +1 @@\n+one phase 1\n",
-          "tree": "27fb032d39eb8435"
+          "out": "\u001eone: done, its story file moved to docs/backlog/done/\n\ndiff --git a/docs/backlog/stories/one.md b/docs/backlog/done/one.md\nsimilarity index 100%\nrename from docs/backlog/stories/one.md\nrename to docs/backlog/done/one.md\n\u001eone: phase 1\n\ndiff --git a/scripts/lib/backlog-store-version.json b/scripts/lib/backlog-store-version.json\nindex 2a462be..2742923 100644\n--- a/scripts/lib/backlog-store-version.json\n+++ b/scripts/lib/backlog-store-version.json\n@@ -1 +1 @@\n-{ \"version\": 10 }\n+{ \"version\": 11 }\ndiff --git a/work/one-1.md b/work/one-1.md\nnew file mode 100644\nindex 0000000..423817c\n--- /dev/null\n+++ b/work/one-1.md\n@@ -0,0 +1 @@\n+one phase 1\n",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2181,8 +2181,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "5dbd9a05085dd5555e866b5bf79f9d694e20c878",
-          "tree": "27fb032d39eb8435"
+          "out": "6db4f3cdbd8f1dc722cdf86d25fd0eb73b745d9a",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "gitRaw",
@@ -2191,23 +2191,23 @@
             "diff",
             "--name-only",
             "-z",
-            "5dbd9a05085dd5555e866b5bf79f9d694e20c878^1",
-            "5dbd9a05085dd5555e866b5bf79f9d694e20c878"
+            "6db4f3cdbd8f1dc722cdf86d25fd0eb73b745d9a^1",
+            "6db4f3cdbd8f1dc722cdf86d25fd0eb73b745d9a"
           ],
           "ok": true,
           "out": "docs/backlog/done/one.md\u0000scripts/lib/backlog-store-version.json\u0000work/one-1.md\u0000",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
           "cwd": "<root>",
           "args": [
             "show",
-            "5dbd9a05085dd5555e866b5bf79f9d694e20c878:scripts/lib/backlog-store-version.json"
+            "6db4f3cdbd8f1dc722cdf86d25fd0eb73b745d9a:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 10 }",
-          "tree": "27fb032d39eb8435"
+          "out": "{ \"version\": 11 }",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2219,8 +2219,8 @@
             "main"
           ],
           "ok": true,
-          "out": "5dbd9a05085dd5555e866b5bf79f9d694e20c878",
-          "tree": "27fb032d39eb8435"
+          "out": "6db4f3cdbd8f1dc722cdf86d25fd0eb73b745d9a",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2232,8 +2232,8 @@
             "run/one"
           ],
           "ok": true,
-          "out": "fe96b55e5414cae0799561fa89002b3d643469fc",
-          "tree": "27fb032d39eb8435"
+          "out": "3fb87fa47279f5d25f521d77c1ef7d9ee5d31ad4",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2245,8 +2245,8 @@
             "main"
           ],
           "ok": true,
-          "out": "5dbd9a05085dd5555e866b5bf79f9d694e20c878",
-          "tree": "27fb032d39eb8435"
+          "out": "6db4f3cdbd8f1dc722cdf86d25fd0eb73b745d9a",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2258,8 +2258,8 @@
             "run/one"
           ],
           "ok": true,
-          "out": "fe96b55e5414cae0799561fa89002b3d643469fc",
-          "tree": "27fb032d39eb8435"
+          "out": "3fb87fa47279f5d25f521d77c1ef7d9ee5d31ad4",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2271,8 +2271,8 @@
             "refs/heads/run/one"
           ],
           "ok": true,
-          "out": "fe96b55e5414cae0799561fa89002b3d643469fc",
-          "tree": "27fb032d39eb8435"
+          "out": "3fb87fa47279f5d25f521d77c1ef7d9ee5d31ad4",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2284,7 +2284,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2295,8 +2295,8 @@
             "run/one"
           ],
           "ok": true,
-          "out": "Deleted branch run/one (was fe96b55).",
-          "tree": "27fb032d39eb8435"
+          "out": "Deleted branch run/one (was 3fb87fa).",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2308,7 +2308,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2320,7 +2320,7 @@
           ],
           "ok": true,
           "out": "3",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2332,7 +2332,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2342,8 +2342,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 10 }",
-          "tree": "27fb032d39eb8435"
+          "out": "{ \"version\": 11 }",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2356,7 +2356,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2371,7 +2371,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "gitRaw",
@@ -2383,7 +2383,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2393,8 +2393,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "4c4ef89f1428365af69508f277ed9e5505878261",
-          "tree": "27fb032d39eb8435"
+          "out": "d4360e204658783eb5e242afb3a2e8537f307f53",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2408,7 +2408,7 @@
           "ok": false,
           "out": "",
           "reason": "other",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "gitRaw",
@@ -2420,7 +2420,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2431,8 +2431,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "cd608b57059bb610ec155fd75fe8ce96ccfbe359",
-          "tree": "27fb032d39eb8435"
+          "out": "73faf1b2345b2d7897559c710d077192255b668d",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "gitRaw",
@@ -2441,12 +2441,12 @@
             "diff",
             "--name-only",
             "-z",
-            "cd608b57059bb610ec155fd75fe8ce96ccfbe359",
+            "73faf1b2345b2d7897559c710d077192255b668d",
             "main"
           ],
           "ok": true,
           "out": "docs/backlog/done/one.md\u0000scripts/lib/backlog-store-version.json\u0000work/one-1.md\u0000",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2457,7 +2457,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2469,7 +2469,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2484,7 +2484,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2499,7 +2499,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "gitRaw",
@@ -2511,7 +2511,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2525,7 +2525,7 @@
           "ok": false,
           "out": "",
           "reason": "other",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2537,8 +2537,8 @@
             "main"
           ],
           "ok": true,
-          "out": "5dbd9a05085dd5555e866b5bf79f9d694e20c878",
-          "tree": "27fb032d39eb8435"
+          "out": "6db4f3cdbd8f1dc722cdf86d25fd0eb73b745d9a",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2550,8 +2550,8 @@
             "run/two"
           ],
           "ok": true,
-          "out": "97cc75d7092d38cab0f6e6380f9ab2c97d132479",
-          "tree": "27fb032d39eb8435"
+          "out": "aa5031371f9c16f86dee7ac7a4c6f97916cabd3c",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "gitRaw",
@@ -2573,7 +2573,7 @@
           ],
           "ok": true,
           "out": "\u001etwo: phase 2\n\ndiff --git a/docs/plans/active/two.md b/docs/plans/active/two.md\ndeleted file mode 100644\nindex 50fdf4f..0000000\n--- a/docs/plans/active/two.md\n+++ /dev/null\n@@ -1,31 +0,0 @@\n-# two: handoff\n-\n-Phase 1 handed off.\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/two-2.md b/work/two-2.md\nnew file mode 100644\nindex 0000000..b3f5021\n--- /dev/null\n+++ b/work/two-2.md\n@@ -0,0 +1 @@\n+two phase 2\n\u001etwo: phase 1\n\ndiff --git a/docs/plans/active/two.md b/docs/plans/active/two.md\nnew file mode 100644\nindex 0000000..50fdf4f\n--- /dev/null\n+++ b/docs/plans/active/two.md\n@@ -0,0 +1,31 @@\n+# two: handoff\n+\n+Phase 1 handed off.\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/two-1.md b/work/two-1.md\nnew file mode 100644\nindex 0000000..9f9fe88\n--- /dev/null\n+++ b/work/two-1.md\n@@ -0,0 +1 @@\n+two phase 1\n",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2585,8 +2585,8 @@
             "main"
           ],
           "ok": true,
-          "out": "5dbd9a05085dd5555e866b5bf79f9d694e20c878",
-          "tree": "27fb032d39eb8435"
+          "out": "6db4f3cdbd8f1dc722cdf86d25fd0eb73b745d9a",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2598,8 +2598,8 @@
             "run/two"
           ],
           "ok": true,
-          "out": "97cc75d7092d38cab0f6e6380f9ab2c97d132479",
-          "tree": "27fb032d39eb8435"
+          "out": "aa5031371f9c16f86dee7ac7a4c6f97916cabd3c",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2611,8 +2611,8 @@
             "main"
           ],
           "ok": true,
-          "out": "5dbd9a05085dd5555e866b5bf79f9d694e20c878",
-          "tree": "27fb032d39eb8435"
+          "out": "6db4f3cdbd8f1dc722cdf86d25fd0eb73b745d9a",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2624,8 +2624,8 @@
             "run/two"
           ],
           "ok": true,
-          "out": "97cc75d7092d38cab0f6e6380f9ab2c97d132479",
-          "tree": "27fb032d39eb8435"
+          "out": "aa5031371f9c16f86dee7ac7a4c6f97916cabd3c",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2640,7 +2640,7 @@
           ],
           "ok": true,
           "out": "100644 3fce2028aa0d997cc8aef0fc8ce711ac22ded3ce 0\tdocs/backlog/stories/two.md\u0000",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2653,7 +2653,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2671,7 +2671,7 @@
           ],
           "ok": true,
           "out": "docs/backlog/done/two.md\u0000docs/backlog/stories/two.md\u0000",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2685,8 +2685,8 @@
             "docs/backlog/stories/two.md"
           ],
           "ok": true,
-          "out": "[run/two 7cc0cbe] two: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/two.md (100%)",
-          "tree": "27fb032d39eb8435"
+          "out": "[run/two d790dd2] two: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/two.md (100%)",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2699,7 +2699,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2711,8 +2711,8 @@
             "main"
           ],
           "ok": true,
-          "out": "5dbd9a05085dd5555e866b5bf79f9d694e20c878",
-          "tree": "27fb032d39eb8435"
+          "out": "6db4f3cdbd8f1dc722cdf86d25fd0eb73b745d9a",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2724,8 +2724,8 @@
             "run/two"
           ],
           "ok": true,
-          "out": "7cc0cbe6dc77cab5299a1dcd907fee5c120df06f",
-          "tree": "27fb032d39eb8435"
+          "out": "d790dd27310263fa288cd27542c2a726a28e48fa",
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "gitRaw",
@@ -2737,7 +2737,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "git",
@@ -2752,7 +2752,7 @@
           ],
           "ok": true,
           "out": "Merge made by the 'ort' strategy.\n docs/backlog/{stories => done}/two.md | 0\n work/two-1.md                         | 1 +\n work/two-2.md                         | 1 +\n 3 files changed, 2 insertions(+)\n rename docs/backlog/{stories => done}/two.md (100%)\n create mode 100644 work/two-1.md\n create mode 100644 work/two-2.md",
-          "tree": "27fb032d39eb8435"
+          "tree": "26134fc206b35ab4"
         },
         {
           "runner": "gitRaw",
@@ -2774,7 +2774,7 @@
           ],
           "ok": true,
           "out": "\u001etwo: done, its story file moved to docs/backlog/done/\n\ndiff --git a/docs/backlog/stories/two.md b/docs/backlog/done/two.md\nsimilarity index 100%\nrename from docs/backlog/stories/two.md\nrename to docs/backlog/done/two.md\n\u001etwo: phase 2\n\ndiff --git a/docs/plans/active/two.md b/docs/plans/active/two.md\ndeleted file mode 100644\nindex 50fdf4f..0000000\n--- a/docs/plans/active/two.md\n+++ /dev/null\n@@ -1,31 +0,0 @@\n-# two: handoff\n-\n-Phase 1 handed off.\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/two-2.md b/work/two-2.md\nnew file mode 100644\nindex 0000000..b3f5021\n--- /dev/null\n+++ b/work/two-2.md\n@@ -0,0 +1 @@\n+two phase 2\n\u001etwo: phase 1\n\ndiff --git a/docs/plans/active/two.md b/docs/plans/active/two.md\nnew file mode 100644\nindex 0000000..50fdf4f\n--- /dev/null\n+++ b/docs/plans/active/two.md\n@@ -0,0 +1,31 @@\n+# two: handoff\n+\n+Phase 1 handed off.\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/two-1.md b/work/two-1.md\nnew file mode 100644\nindex 0000000..9f9fe88\n--- /dev/null\n+++ b/work/two-1.md\n@@ -0,0 +1 @@\n+two phase 1\n",
-          "tree": "3ac08ff5b85a034f"
+          "tree": "4b1cf82dab9afc4f"
         },
         {
           "runner": "git",
@@ -2784,8 +2784,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "dc34b3365cf0709e812d4725747c1719bb653683",
-          "tree": "3ac08ff5b85a034f"
+          "out": "a2bd5c73236d051e99e415083c0e9d2db760e6cc",
+          "tree": "4b1cf82dab9afc4f"
         },
         {
           "runner": "gitRaw",
@@ -2794,23 +2794,23 @@
             "diff",
             "--name-only",
             "-z",
-            "dc34b3365cf0709e812d4725747c1719bb653683^1",
-            "dc34b3365cf0709e812d4725747c1719bb653683"
+            "a2bd5c73236d051e99e415083c0e9d2db760e6cc^1",
+            "a2bd5c73236d051e99e415083c0e9d2db760e6cc"
           ],
           "ok": true,
           "out": "docs/backlog/done/two.md\u0000work/two-1.md\u0000work/two-2.md\u0000",
-          "tree": "3ac08ff5b85a034f"
+          "tree": "4b1cf82dab9afc4f"
         },
         {
           "runner": "git",
           "cwd": "<root>",
           "args": [
             "show",
-            "dc34b3365cf0709e812d4725747c1719bb653683:scripts/lib/backlog-store-version.json"
+            "a2bd5c73236d051e99e415083c0e9d2db760e6cc:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 10 }",
-          "tree": "3ac08ff5b85a034f"
+          "out": "{ \"version\": 11 }",
+          "tree": "4b1cf82dab9afc4f"
         },
         {
           "runner": "git",
@@ -2822,8 +2822,8 @@
             "main"
           ],
           "ok": true,
-          "out": "dc34b3365cf0709e812d4725747c1719bb653683",
-          "tree": "3ac08ff5b85a034f"
+          "out": "a2bd5c73236d051e99e415083c0e9d2db760e6cc",
+          "tree": "4b1cf82dab9afc4f"
         },
         {
           "runner": "git",
@@ -2835,8 +2835,8 @@
             "run/two"
           ],
           "ok": true,
-          "out": "7cc0cbe6dc77cab5299a1dcd907fee5c120df06f",
-          "tree": "3ac08ff5b85a034f"
+          "out": "d790dd27310263fa288cd27542c2a726a28e48fa",
+          "tree": "4b1cf82dab9afc4f"
         },
         {
           "runner": "git",
@@ -2848,8 +2848,8 @@
             "main"
           ],
           "ok": true,
-          "out": "dc34b3365cf0709e812d4725747c1719bb653683",
-          "tree": "3ac08ff5b85a034f"
+          "out": "a2bd5c73236d051e99e415083c0e9d2db760e6cc",
+          "tree": "4b1cf82dab9afc4f"
         },
         {
           "runner": "git",
@@ -2861,8 +2861,8 @@
             "run/two"
           ],
           "ok": true,
-          "out": "7cc0cbe6dc77cab5299a1dcd907fee5c120df06f",
-          "tree": "3ac08ff5b85a034f"
+          "out": "d790dd27310263fa288cd27542c2a726a28e48fa",
+          "tree": "4b1cf82dab9afc4f"
         },
         {
           "runner": "git",
@@ -2874,8 +2874,8 @@
             "refs/heads/run/two"
           ],
           "ok": true,
-          "out": "7cc0cbe6dc77cab5299a1dcd907fee5c120df06f",
-          "tree": "3ac08ff5b85a034f"
+          "out": "d790dd27310263fa288cd27542c2a726a28e48fa",
+          "tree": "4b1cf82dab9afc4f"
         },
         {
           "runner": "git",
@@ -2887,7 +2887,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "3ac08ff5b85a034f"
+          "tree": "4b1cf82dab9afc4f"
         },
         {
           "runner": "git",
@@ -2898,8 +2898,8 @@
             "run/two"
           ],
           "ok": true,
-          "out": "Deleted branch run/two (was 7cc0cbe).",
-          "tree": "3ac08ff5b85a034f"
+          "out": "Deleted branch run/two (was d790dd2).",
+          "tree": "4b1cf82dab9afc4f"
         },
         {
           "runner": "git",
@@ -2911,7 +2911,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "3ac08ff5b85a034f"
+          "tree": "4b1cf82dab9afc4f"
         },
         {
           "runner": "git",
@@ -2923,7 +2923,7 @@
           ],
           "ok": true,
           "out": "4",
-          "tree": "3ac08ff5b85a034f"
+          "tree": "4b1cf82dab9afc4f"
         },
         {
           "runner": "git",
@@ -2935,7 +2935,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "3ac08ff5b85a034f"
+          "tree": "4b1cf82dab9afc4f"
         },
         {
           "runner": "git",
@@ -2945,8 +2945,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 10 }",
-          "tree": "3ac08ff5b85a034f"
+          "out": "{ \"version\": 11 }",
+          "tree": "4b1cf82dab9afc4f"
         }
       ]
     },
