@@ -137,9 +137,9 @@ export function bodyMatches(body: NumberBody, word: LexWord): boolean {
   // `tails: []` is no tail.
   if (body.tails && !(body.tails.length === 0 ? tail === undefined : body.tails.includes(tail ?? ""))) return false;
   if (body.notTails && tail !== undefined && body.notTails.includes(tail)) return false;
-  // In a slot the parser reads, `groups`, `decimal`, `percent` and `percentPoints` say the body has one.
+  // `groups`, `decimal`, `percent` and `percentPoints` each say the body has one.
   if (body.groups && stem.groups.length < 2) return false;
-  // A bound on how many digit groups (`max: 0` is none: the blank `wrer`).
+  // A bound on how many digit groups (`max: 0` is none: the blank `wrar`).
   const groupCount = body.groupCount;
   if (groupCount && ((groupCount.min !== undefined && stem.groups.length < groupCount.min) || (groupCount.max !== undefined && stem.groups.length > groupCount.max))) return false;
   if (body.decimal && !stem.groups.some((group) => group.decimal)) return false;

@@ -340,7 +340,8 @@ export function enforceWord(word: LexWord, tables: ClassifyTables, afterHook = f
   enforceWordRow("number.percentExponent", word, tables);
   if (word.family.kind === "x" && word.family.xFamily === "numeric" && word.family.numberStem) {
     enforceThousandsGroups(word, word.family.numberStem);
-    enforcePrefixSpecialValueMarker(word, word.family.numberStem);
+    // A numeric prefix's `ruo` body takes no digitless exponent at all, with digits before it (`#-1e`, `#-12e`) or not.
+    enforceWordRow("numeric.reserved.rankFromEndSpecial", word, tables);
   }
   // A special value comes from `ra`, `ru` or `ro`, never `ruo` (special-values.md#special-values). The row names no
   // letter, so it also covers the `/x/` words of `number.reserved.discourseFromEnd`, with the same rejection.
@@ -427,11 +428,6 @@ export function enforceThousandsGroups(word: LexWord, stem: NumberStem): void {
     if (!prev || prev.exponentDigits || group.exponentDigits || group.code !== undefined) return;
     if ((group.mantissa ?? "").split(".")[0]!.length !== 3) throw new ConstructionError("thousandsGroup", word.raw);
   });
-}
-
-/** A numeric prefix's `ruo` body takes no digitless exponent at all, with digits before it (`#-1e`, `#-12e`) or not. */
-function enforcePrefixSpecialValueMarker(word: LexWord, stem: NumberStem): void {
-  if (stem.digitlessExp && (stem.marker === "#-" || stem.marker === "ruo")) throw new ConstructionError("specialValueMarker", word.raw);
 }
 
 /**
