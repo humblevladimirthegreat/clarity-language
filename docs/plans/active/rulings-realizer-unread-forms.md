@@ -1,6 +1,6 @@
 # Handoff: rulings-realizer-unread-forms
 
-**Status:** IN PROGRESS, 2026-12-17, phase 2 done (C2, C3); the next phase takes C4.
+**Status:** IN PROGRESS, 2026-12-17, phase 3 done (C4); every item holds and the story lands.
 
 Story: `rulings-realizer-unread-forms.md`. Epic: `idea-rulings.md` (**Decisions:** audited).
 
@@ -13,18 +13,24 @@ Measured at the start (`npm run round-trip -- --variants --all-gaps`, 2026-12-17
 | D1 | items 1 to 3 ruled on their rows, page and engine to match, a ledger line per ruling | C1, C2, C3 | holds |
 | D2 | each rejected combination has its rejection id and its reservation row | C1 | holds |
 | D3 | each combination given a reading has a teaching witness that trips `ok` | C2, C3 | holds |
-| D4 | `round-trip -- --variants --all-gaps` lists none of the three reasons | C4 | open (not run since C1) |
-| D5 | `engine-diff -- --diff` shows only the story's differences | C4 | open |
-| D6 | `grammar-rows -- --check`, `unassigned-rows -- --check`, `grammar-rows -- --rulings` | C4 | open (all three passed at the end of phase 2; confirm after the ratchets) |
-| D7 | `round-trip -- --lower` and `--variants --lower`, both `--check` pass, moved keys named here | C4 | open |
-| D8 | `npm run build` clean, broken stamps confirmed | C4 | open (phase 2 confirmed `pronouns.md#resume-r` and `joins.md#everything-ua`; the full verify passed) |
-| D9 | `npm run verify -- --changed` passes | C4 | open |
+| D4 | `round-trip -- --variants --all-gaps` lists none of the three reasons | C4 | holds |
+| D5 | `engine-diff -- --diff` shows only the story's differences | C4 | holds |
+| D6 | `grammar-rows -- --check`, `unassigned-rows -- --check`, `grammar-rows -- --rulings` | C4 | holds |
+| D7 | `round-trip -- --lower` and `--variants --lower`, both `--check` pass, moved keys named here | C4 | holds |
+| D8 | `npm run build` clean, broken stamps confirmed | C4 | holds |
+| D9 | `npm run verify -- --changed` passes | C4 | holds |
 
 ## Done items that hold
 
-- D1: items 1 and 2 ruled `rule-covers` (C3 on `slot.newMember`, C2 on `resolve.content.unbound`), item 3 `no-reading` (C1, `actNoBody`); the three ledger lines are in `src/grammar/agent-rulings.tsv` and `grammar-rows -- --rulings` reads them (65 rulings, 0 problems).
+- D1: items 1 and 2 ruled `rule-covers` (C3 on `slot.newMember`, C2 on `resolve.content.unbound`), item 3 `no-reading` (C1, `actNoBody`); the three ledger lines are in `src/grammar/agent-rulings.tsv` and `grammar-rows -- --rulings` reads them (64 rulings, 0 problems).
 - D2: `node scripts/parse.mjs --rejections 'yal.' 'yol.' 'yul.' 'yam.' 'yalazun yol.'` prints `[actNoBody]` for each; its reservation row is in `docs/meta/unassigned-reserved.md` (phase 1).
 - D3: `npm run realize -- view` trips `ok` on `zuoxuvuvur vezuvel.` (accept witness of `resolve.content.unbound`, whose teaching witness `zodozer vowurol.` trips `ok`) and on `zazozon dar vayebel.` (new teaching witness of `slot.newMember`), `yal ?zar vowurol.`, `yal yal ?zar vegemal.`, `yal ?!dar zawan vayebel.`, `zodozel om blar vowurol.`, `zal gwozeduyol veduyol xam zazozon gwozeduyol.`, `zar vowurol xam zazozon vezuvel.`; `src/round-trip/round-trip.test.ts` holds four of them. Phase 2's full `verify` passed.
+- D4: phase 3's `npm run round-trip -- --variants --all-gaps` lists no *frame slot:newMember*, *a pronoun with no antecedent* or *an empty claim*; its 12 `slot:newMember` gaps are another reason (*a hook after a /g/ part the claim does not have*, range hooks).
+- D5: phase 3's `npm run engine-diff -- --diff` (168 differences): `realize` removed 51 (lone act-word turns that `actNoBody` takes out of the variant corpus, 11 of them former `edge:force` gaps), added 36 (variants that take their place, with polar words), 23 gap to realized (the C2 and C3 shapes: `anaphor:content`, `edge:force`, `claim`, `overlay:evidential:th` around a C3 clause join); `sub` added 29 and removed 29 (the C1 rewrite of `questions.md`, `yel zalazun venumul. yaol.`). No `parse`, `read` or `solve` difference.
+- D6: phase 3: `grammar-rows -- --check` 0 findings, `unassigned-rows -- --check` current, `grammar-rows -- --rulings` 0 problems.
+- D7: phase 3: `round-trip -- --lower` had nothing to lower; `round-trip -- --variants --lower` moved ok 6810 → 6829 (60 new, 41 gone), `anaphor:content` 8 → 2, `claim` 30 → 21, `edge:force` 48 → 23, `hookJob:extraNoun` 34 → 33, `lexReading:standIn` 4 → 2, `overlay:clause_hinge:th` 3 → 2, `overlay:evidential:th` 15 → 13, `slot:listener` 6 → 1, `slot:newMember` 77 → 62, `unit:linker` 4 → 3; both `--check` hold.
+- D8: phase 3's full `verify` passed (build included); the broken stamps `pronouns.md#resume-r` and `joins.md#everything-ua` were confirmed in phase 2.
+- D9: phase 3's `npm run verify -- --changed` passed on the ratchet files.
 
 ## Closed files
 
@@ -47,15 +53,13 @@ Measured at the start (`npm run round-trip -- --variants --all-gaps`, 2026-12-17
 - `docs/meta/glosses.md`
 - `docs/grammar/beginner/pronouns.md`
 - `docs/grammar/beginner/joins.md`
+- `src/round-trip/variant-ratchet.json`
+- `src/round-trip/variant-ratchet-ok.txt`
+- `docs/backlog/ideas/root-cause/realizer-new-member-landmark-lookup.md`
 
 ## Clusters left
 
-1. **C4, checks and ratchets.** Settles D4, D5, D6, D7, D8, D9.
-   - `src/round-trip/round-trip-ratchet.json`, `src/round-trip/round-trip-ratchet-ok.txt`, `src/round-trip/variant-ratchet.json`, `src/round-trip/variant-ratchet-ok.txt`, their notes files: `npm run round-trip -- --lower`, `npm run round-trip -- --variants --lower`, then both `--check`; name each key that moved here. C1 took the lone-act variants out of the corpus and changed `questions.md:698`; C2 and C3 should drop every *frame slot:newMember* and *a pronoun with no antecedent* trip, and C2 changes the parser's gloss of each unbound hook-prefix `-r`.
-   - `npm run round-trip -- --variants --all-gaps`: grep its log for the three reasons (D4).
-   - `npm run engine-diff -- --diff`: the start record was saved by phase 1's baseline (`--harness`; phase 2's baseline ran with `--harness` too). Expected differences: the rejection `actNoBody` and the rewritten doc example (C1); the gloss `z-←…` and the reading's new `root` value of an unbound hook-prefix `-r` (C2); realized trips of the C3 shapes, with no reading change.
-   - `npm run build`, then `npm run verify -- --changed` for the ratchet files, and the phase's full `verify`.
-   - this handoff, then the landing (`conducting.md#a-plan-that-lands`).
+None.
 
 ## Open files
 
@@ -65,7 +69,7 @@ None.
 
 - **C2, as built.** `buildPronounTerm` (`src/interpret/read-terms.ts`) records `root: stemOf(word)` (now exported from `src/interpret/read-context.ts`) for an unbound `-r` whose bind is `content` and whose word is built (`builtValues(word).built`). `resumePieces` (`src/parse/morph-gloss.ts`) keeps the arrow on a hook prefix with no antecedent: `zuoxuvuvur` → `z-←against-x-fight` (a row of the resume table in `docs/meta/glosses.md`). `pronounLeaf` (`src/realize/terms-pronoun.ts`) writes an unbound built word as `builtLeaf(values, pos, stemLabel(...))` behind `←`.
 - **C3, as built.** In `src/realize/frames-binder.ts`, `unspecifiedMemberOf` takes an `inner` tone frame (`edge:tone`) the hosted list also carries, and finds a landmark among the details of each role's noun (`nounDetails`, recursive); `reachesOver` passes a later clause-join member's `slot:newMember` frame with no `hosted` and a `series` value. `listGloss` (`src/realize/lists.ts`) writes a word tone on a list with no items in front of its join word (`?z-something`).
-- **Same fix again, to check.** `nounDetails` is the fourth place a new member's landmark is looked up (claim details, `stanceHostedDetails`, `listSharedDetails`, now `nounDetails`); phase 2 wrote no root-cause idea (`conducting.md#same-fix-again`), so the landing owner judges whether one is due.
+- **Same fix again.** `nounDetails` is the fourth place a new member's landmark is looked up; phase 3 wrote the root-cause idea `realizer-new-member-landmark-lookup.md`.
 - `npm run verify -- --changed` reads uncommitted pages only; check committed work with `npm run verify -- --since main`.
 - A ledger line is appended with `printf` and checked with `npm run -s grammar-rows -- --rulings`; C4 adds none.
 
