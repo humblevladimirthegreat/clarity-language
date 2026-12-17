@@ -1,6 +1,8 @@
 /**
  * Short replies (fill-ask-jobs.md#short-replies): a verbless body that reaches back to the sentence before. The reader
  * rebuilds that sentence's clause and puts the reply's words in it, so the reply's reading says the whole clause.
+ * This file is the splice of the earlier reading, for the replies `replyReader` (reply-clause.ts) does not read as
+ * their full sentence.
  *
  * - Which sentence (D2): the parser's window, `sentenceBeforeReply`; a reply before it already holds the clause it rebuilt,
  *   so a chain keeps building on the same clause.
@@ -118,7 +120,7 @@ function nestedOf(reading: Reading): Reading[] {
 }
 
 /** Fields that point into another place (or into the parse) rather than hold a part: never walked when copying a path. */
-const POINTERS = new Set(["source", "antecedent", "links", "order", "unordered", "stanceLists", "bind", "partners", "list", "tagged", "resumed", "shared", "occasions", "values", "unread"]);
+export const POINTERS = new Set(["source", "antecedent", "links", "order", "unordered", "stanceLists", "bind", "partners", "list", "tagged", "resumed", "shared", "occasions", "values", "unread"]);
 
 /** What `swap` puts in a part's place to drop it from the list that holds it. */
 const GONE = Symbol("gone");
@@ -256,7 +258,7 @@ function own(reading: Reading, carry: (frame: Frame) => boolean = () => true): P
 }
 
 /** Each person term (speaker, listener, `zaya`) `value` holds, along its parts (never through a pointer field). */
-function personTerms(value: unknown, out: Set<Term> = new Set(), seen = new Set<object>()): Set<Term> {
+export function personTerms(value: unknown, out: Set<Term> = new Set(), seen = new Set<object>()): Set<Term> {
   if (value === null || typeof value !== "object" || seen.has(value)) return out;
   seen.add(value);
   if (typeof (value as { raw?: unknown }).raw === "string") return out;
@@ -320,7 +322,7 @@ const isDenial = (term: Term | undefined): term is ListTerm =>
   term?.kind === "list" && term.values["series"] === "u" && term.values["ending"] === "l" && !term.values["hook"];
 
 /** A body that is `vul` alone: its denial with no members, and nothing else in the clause. */
-function loneDenial(reading: Reading): ListTerm | undefined {
+export function loneDenial(reading: Reading): ListTerm | undefined {
   const { claim } = reading;
   const bare = !reading.frames.length && !Object.keys(claim.roles).length && !claim.predicate.length && !claim.details.length && !claim.clauses;
   return bare && isDenial(claim.verb) && !claim.verb.members.length ? claim.verb : undefined;
@@ -544,7 +546,7 @@ function thFrame(readings: readonly Reading[], host: WReplyHost | undefined): Fr
 }
 
 /** A reply of `om` + `bl-` alone (fill-ask-jobs.md#whose): its one detail, which the parser reads with no noun to follow. */
-function userReply(reply: Reading): Detail | undefined {
+export function userReply(reply: Reading): Detail | undefined {
   const { claim } = reply;
   const [only, ...rest] = claim.details;
   if (!only || rest.length || claim.verb || claim.predicate.length || Object.keys(claim.roles).length) return undefined;
@@ -590,7 +592,7 @@ function placeUser(reply: Reading, base: Reading, edge: Set<LexWord>, blanks: re
  * The letter a citation answer's one blank fills: a noun blank's own, `/z/`, `/d/` or `/b/` (questions.md#fill-ask), or
  * a range blank's ends' role (ranges.md#ranges), which its span detail keeps in `values.part`.
  */
-function citedLetter(base: Reading, blanks: readonly LexWord[]): "z" | "d" | "b" | undefined {
+export function citedLetter(base: Reading, blanks: readonly LexWord[]): "z" | "d" | "b" | undefined {
   const blank = blanks.length === 1 ? blanks[0]! : undefined;
   if (!blank) return undefined;
   const span = blank.family.kind === "hook" ? holderOf(base, blank)?.claim.details.find((d) => d.words[0] === blank) : undefined;
@@ -616,7 +618,7 @@ function cite(reply: Reading, letter: "z" | "d" | "b"): void {
 }
 
 /** The parser's host for a `/w/` reply; none for a parse that skipped the check. */
-function hostOf(result: ParseResult, context: VerblessContext, ui: number, bi: number, words: readonly LexWord[]): WReplyHost | undefined {
+export function hostOf(result: ParseResult, context: VerblessContext, ui: number, bi: number, words: readonly LexWord[]): WReplyHost | undefined {
   try {
     return wReplyHost(result, context, ui, bi, words);
   } catch (error) {
@@ -628,14 +630,15 @@ function hostOf(result: ParseResult, context: VerblessContext, ui: number, bi: n
 /**
  * Rebuild each short reply's reading (fill-ask-jobs.md#short-replies): a verbless body the parser reads as a short reply,
  * or a lone verb that fills a `var` blank. `readings` are the parse's sentence readings in text order, ids `<text>:<u>.<b>`.
+ * `skip` are the replies already read as their full sentence (`replyReader`, reply-clause.ts): the splice rebuilds the rest.
  */
-export function rebuildReplies(result: ParseResult, readings: readonly Reading[], text: string): void {
+export function rebuildReplies(result: ParseResult, readings: readonly Reading[], text: string, skip: ReadonlySet<ReadingId> = new Set()): void {
   const info = result.resolve;
   const context: VerblessContext = { shared: info?.shared ?? [], goodbyes: info?.goodbyes ?? [] };
   const byId = new Map(readings.map((reading) => [reading.id, reading]));
   result.utterances.forEach((utterance, ui) => {
     utterance.bodies.forEach((body, bi) => {
-      if (!body.punct) return;
+      if (!body.punct || skip.has(`${text}:${ui}.${bi}`)) return;
       const kind = verblessKind(result.utterances, context, ui, bi);
       const answer = bi === 0 ? info?.answers?.find((a) => a.utteranceIndex === ui && a.form === "sameRole") : undefined;
       const reply = byId.get(`${text}:${ui}.${bi}`);

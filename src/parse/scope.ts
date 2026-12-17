@@ -699,12 +699,12 @@ function copied(reaching: readonly ScopeFrame[], kind: NestedKind): ScopeFrame[]
 
 // ── Tone marks over the rest of the sentence ────────────────────────────────
 
-function isWord(value: object): value is LexWord {
+export function isWord(value: object): value is LexWord {
   return typeof (value as LexWord).raw === "string" && "family" in value && "reading" in value;
 }
 
 /** Every word under `value`, less what sits under the objects in `skip`. */
-function wordsUnder(value: unknown, skip: ReadonlySet<object> = new Set(), out = new Set<LexWord>(), seen = new Set<object>()): Set<LexWord> {
+export function wordsUnder(value: unknown, skip: ReadonlySet<object> = new Set(), out = new Set<LexWord>(), seen = new Set<object>()): Set<LexWord> {
   if (value === null || typeof value !== "object" || seen.has(value) || skip.has(value)) return out;
   seen.add(value);
   if (isWord(value)) {

@@ -4566,7 +4566,7 @@
     "tracked": true
   },
   "src/interpret/read-reply.test.ts": {
-    "hash": "1a9f8aa33c0b",
+    "hash": "5e5d60b43a6a",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
