@@ -23,6 +23,11 @@ export type RoleLetter = "z" | "d" | "b";
 
 /** Where a term sits when the host is asked to refer it. */
 export type ReferCtx<E> = TermSite & {
+  /**
+   * The sentence the reading is a clause-join member of, when the walk refers a member's role: the turn's edge frames
+   * (its calls, its act word) are on the sentence and reach the member by nesting (interpreter.md#boundaries).
+   */
+  sentence?: Reading;
   /** The role the term fills, when it fills one. */
   role?: RoleLetter;
   /** A question's term (`query`) or a logged reading's (`target`); unset when the loop resolves a command's role. */
@@ -77,7 +82,10 @@ export type Effect = { kind: string; reading?: ReadingId; data?: unknown };
 
 /** A command or prohibition, its roles resolved, handed to the verb's handler. */
 export type Action<E> = {
+  /** The step: the command, or the member of its clause join that runs. */
   reading: Reading;
+  /** The command the step is in: `reading` itself, or the sentence whose clause join holds it. The turn's edge frames (its calls, its act word) are on it. */
+  sentence: Reading;
   /** True for a prohibition: the handler is asked to keep from the act. */
   prohibition: boolean;
   /** The entity each role refers to, as the host's `refer` resolved it. */

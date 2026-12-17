@@ -382,10 +382,10 @@ export function createGameHost(ctx: () => Ctx): GameHost {
     return "ok";
   }
 
-  /** A command or prohibition to the one called. */
-  function command(c: Ctx, reading: Reading, prohibition: boolean, z: EntityId | undefined, given: Given = {}): Outcome {
+  /** A command or prohibition to the one called. `sentence` holds the turn's calls: `reading`, or the sentence whose clause join it is a member of. */
+  function command(c: Ctx, reading: Reading, sentence: Reading, prohibition: boolean, z: EntityId | undefined, given: Given = {}): Outcome {
     const { world } = c;
-    if (applyCalls(reading) === "refused") return "refused";
+    if (applyCalls(sentence) === "refused") return "refused";
     const actor = world.addressee;
     if (!actor || !sees(world, world.player, actor)) return refuse(c, "No one is listening. Call someone first.");
     if (z !== undefined && z !== actor) return refuse(c, "A command goes to the one you called.");
@@ -526,7 +526,8 @@ export function createGameHost(ctx: () => Ctx): GameHost {
         return asReferent(resolve(term, viewer, "known"));
       }
       const reading = site.reading;
-      const viewer = (reading && callee(reading)) ?? world.player;
+      const called = site.sentence ?? reading;
+      const viewer = (called && callee(called)) ?? world.player;
       let scope: Scope = "visible";
       if (site.role === "d" && reading?.claim.verb?.kind === "thing") {
         const patientScope = handlerFor(c, reading.claim.verb.root)?.patientScope;
@@ -544,7 +545,7 @@ export function createGameHost(ctx: () => Ctx): GameHost {
       if (!handlerFor(ctx(), root)) return undefined;
       return (action) => {
         const given: Given = { ...action.roles, ...(action.place !== undefined ? { place: action.place } : {}) };
-        const out = command(ctx(), action.reading, action.prohibition, action.roles.z, given);
+        const out = command(ctx(), action.reading, action.sentence, action.prohibition, action.roles.z, given);
         return out === "ok" ? { ok: true } : { ok: false, reason: out };
       };
     },

@@ -116,7 +116,7 @@ export function clauseJoinGloss(term: MeaningTerm, write: (reading: MeaningReadi
 
 /**
  * Whether a member's frame is its copy of the outer frame `own`: the same family and key, with no value `own` does
- * not hold (the outer act word of a question also carries its `ask`).
+ * not hold. A free-standing tone mark at the start of the sentence is copied into each member (interpreter.md#boundaries).
  */
 function copies(frame: MeaningFrame, own: MeaningFrame): boolean {
   if (frame.family !== own.family || frame.key !== own.key || frame.party || frame.hosted) return false;
@@ -126,9 +126,9 @@ function copies(frame: MeaningFrame, own: MeaningFrame): boolean {
 }
 
 /**
- * The body of a turn that joins clauses: the clause join as one unit, after the opening words; or a gap. Each member
- * reading carries the turn's act words too, since they are about every clause; they are written once, before the
- * bracket (`y-command | [v-sit | x-and-then | v-walk]`), so a member leaves out its copy of an outer frame.
+ * The body of a turn that joins clauses: the clause join as one unit, after the opening words; or a gap. The turn's act
+ * words are the sentence's alone and are written once, before the bracket (`y-command | [v-sit | x-and-then | v-walk]`);
+ * a frame the reader copies into each member (a tone mark) is written once too, so a member leaves out its copy.
  */
 export function joinedBody(view: MeaningReading, slots: FrameSlots, late: readonly string[], resumes: readonly string[], write: (reading: MeaningReading) => string): string[] {
   checkOuter(view, slots, late, resumes);

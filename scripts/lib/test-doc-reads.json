@@ -3874,7 +3874,7 @@
     "tracked": true
   },
   "src/game/compose.test.ts": {
-    "hash": "644aa72ef5e8",
+    "hash": "6f314cbc1e25",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5472,7 +5472,7 @@
     "tracked": true
   },
   "src/parse/boundaries.test.ts": {
-    "hash": "d79f72ea9404",
+    "hash": "6c899baa664a",
     "reads": [
       "tsconfig.json"
     ],

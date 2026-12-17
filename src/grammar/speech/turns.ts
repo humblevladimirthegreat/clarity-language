@@ -313,7 +313,7 @@ export const grammar = {
           title: "A written statement act word: `yal`, `yam`, `yar`",
           keys: "`edge:force` (series `a`, ending `l`, `m` or `r`)",
           anchors: "`speech-moves.md#speech-act-beginner`",
-          program: "The row the body takes, with the same lines as with no act word (`yal zazozon vowurol.`: `holds(owuro(z(azozo))) :- on(\"t:0.0\").`); the act word goes to `Translation.notes`, as row 16 keeps `thul`. On a clause list (row 50) the outer word and its copy on each member are used. `yel`, `yem`, `yol` and `yul` in a log stay left",
+          program: "The row the body takes, with the same lines as with no act word (`yal zazozon vowurol.`: `holds(owuro(z(azozo))) :- on(\"t:0.0\").`); the act word goes to `Translation.notes`, as row 16 keeps `thul`. On a clause list (row 50) the word is the outer reading's alone (no member holds a copy), and it is used. `yel`, `yem`, `yol` and `yul` in a log stay left",
         },
       },
       status: "allowed",

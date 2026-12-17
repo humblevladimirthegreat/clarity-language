@@ -245,7 +245,7 @@ That's still one reaction, and it doesn't say that anything is big. To react and
 <a id="speech-act-beginner"></a>
 <!-- Agent summary: speech act = the one thing a turn does: state, ask, command, forbid. Act word = `y` + a vowel + `-l`, immediately before the body: `yal` statement, `yel` question (yes/no and fill-in ask), `yol` command / instruction, `yul` prohibition (don't…): `yol vowurol.` = Walk!, `yul vowurol.` = Don't walk, `yel zodozel vowurol.` = Does a dog walk? A period already marks a statement → `yal` is usually left out: `yal zodozel vowurol.` = `zodozel vowurol.`. A call can come first in the same turn: `yalazun yol vowurol.` = Alazun, walk! -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #speech-act-statement-question-command | rows e194f6efea40 | prose d3fed3319185 | first stamp by agent 2026-12-12
+stamp: #speech-act-statement-question-command | rows 74d36bfae152 | prose 9b029b383f23 | confirmed by agent 2026-12-17, prose changed
 rows: 6 (src/grammar/speech/turns.ts)
 form a / e / o / u | set parser.FORCE_CONSTRUCTIONS
 row sentence.leftEdge.Force | placement | allowed
@@ -290,7 +290,7 @@ row force.u | word | allowed
   teach: yul vowurol. ; yum vowurol. ; yur vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #speech-act-statement-question-command | rows 0657acd70376 | prose d3fed3319185 | first stamp by agent 2026-12-12
+stamp: #speech-act-statement-question-command | rows 0657acd70376 | prose 9b029b383f23 | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/speech/frames.ts)
 family force | seat edge | order text | forms edge:force/clause, ask:yesNo/clause, ask:fillAsk/clause, ask:rhetorical/clause, reading:bareQuestion/clause, reading:greeting/clause, lexReading:greeting/clause
   in a short reply: dropped

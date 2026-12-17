@@ -74,6 +74,12 @@ describe("clause joins", () => {
     });
   });
 
+  it("gives a call before the join to every step: the call is the sentence's, as its act word is", async () => {
+    const engine = createEngine(tables, data);
+    const result = await engine.turn(spell("y-{guard} | y-command | [v-open | d-box | x-and-then | v-sit]"));
+    assert.deepEqual(after(engine, result), { outcome: "ok", story: [sure, ...opens, "Alazun sits down."], box: ["open"], guard: ["sitting"] });
+  });
+
   it("says *Sure.* once for each actor in a turn", () => {
     const ctx = { gen: { fixed: () => ({ english: "Sure.", constructions: [], roots: [], mentions: [] }) }, gateData: data.gate, progress: { position: Infinity }, lines: [], saidSure: new Set() } as unknown as Ctx;
     assert.deepEqual(

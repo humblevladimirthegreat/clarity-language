@@ -636,7 +636,8 @@ function collectClause(
   const reaching = [...inherited, ...own];
   out.push(scopeOf(clause, utteranceIndex, reaching, tables, blanks));
   for (const unit of clause.units) {
-    // One reading per member of a clause join (reader rule 1); the turn's edge frames reach each member.
+    // One reading per member of a clause join (reader rule 1). The turn's edge frames stay on the sentence and reach each
+    // member by nesting (joins.md#clause-joins: the act word is about every clause in the turn).
     if (unit.kind === "clauseCoord") {
       // A binder reaches to the end of its sentence (joins.md#everything-ua): an earlier member's binder frames reach
       // each later member too.
