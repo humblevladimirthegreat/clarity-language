@@ -479,7 +479,7 @@ export const grammar = {
       { anchor: "speech-moves.md#act-word-order", quote: "A question or prohibition whose act word gets lost sounds like a statement, never like an order to act.", why: "why the default orders help a listener; no form is ruled out" },
       { anchor: "speech-moves.md#act-word-order", quote: "When a question has no subject, put another word there, so that it still doesn't start with its verb:", why: "advice on the default order; every order parses" },
       { anchor: "speech-moves.md#beginner-english-to-ageben", quote: "A prohibition keeps its verb late, as in a statement; only a command starts with its verb.", why: "a practice answer restating the default orders; no form is ruled out" },
-      { anchor: "firm-soft.md#firm-or-soft-act", quote: "When there's no act word because the body defaults to a statement, the hook goes before the body: `al zazozon vowurol.` (*Additionally, Azozon walks.*)", why: "the left-edge hook order, which the discourse hooks' left-edge row states (`hooks/discourse.ts`); no rule of this page" },
+      { anchor: "firm-soft.md#firm-or-soft-act", quote: "When there's no act word because the body defaults to a statement, the hook goes before the body: `zalazun vowurol. al zazozon vowurol.` (*Alazun walks. Additionally, Azozon walks.*)", why: "the left-edge hook order, which the discourse hooks' left-edge row states (`hooks/discourse.ts`); no rule of this page" },
       { anchor: "firm-soft.md#beginner-pick-one", quote: "**-r** holds the *don't* only for now; **`yul`** forbids outright.", why: "a practice answer on the meaning of `yur` and `yul`; no form is ruled out" },
     ],
     pending: [

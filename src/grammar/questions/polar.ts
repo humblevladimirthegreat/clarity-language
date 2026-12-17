@@ -57,12 +57,12 @@ export const grammar = {
       status: "allowed",
       cite: [
         // Beginner teaches the check-back with `yel` and `yem`, so the construction is homed there.
-        { anchor: "questions.md#polar-particle", quote: "To ask the listener to confirm instead (*…, right?*), put the question word `yel` before it: `yel yaol.`" },
+        { anchor: "questions.md#polar-particle", quote: "To ask the listener to confirm instead (*…, right?*), put the question word `yel` before it: `yel yaol`." },
         { anchor: "questions.md#polar-particle", quote: "A short question like this after a statement is a **check-back**." },
         { anchor: "polar-inventory.md#check-backs", quote: "Every polar word works as a check-back the same way: finish your sentence with its period, then write `yel` and the polar word as a turn of their own." },
         { anchor: "polar-inventory.md#check-backs", quote: "Any [act word](speech-moves.md#speech-act-beginner) can open a check-back, and it does its usual act to the answer the polar word names." },
         { anchor: "polar-inventory.md#check-backs", quote: "With `yel` or `yem` you ask the listener for that answer, with `yal` you state it yourself, with `yol` you order the listener to give it, and with `yul` you forbid them to give it." },
-        { anchor: "polar-inventory.md#check-backs", quote: "It is stronger than `yaol.` alone, which backs the statement up." },
+        { anchor: "polar-inventory.md#check-backs", quote: "It is stronger than `yaol` alone, which backs the statement up." },
       ],
       accept: [{ text: "zazozon vowurol. yel yaol.", teach: true }, "zazozon vowurol. yem yaol.", { text: "zazozon vowurol. yal yaol.", teach: true }, { text: "yom vowurol zayan. yol yael.", teach: true }, { text: "yom vowurol zayan. yul yuel.", teach: true }, { text: "zazozon vowurol. yel yaol yuol.", teach: true }],
       reject: [],
@@ -101,7 +101,7 @@ export const grammar = {
       cite: [
         { anchor: "questions.md#polar-particle", quote: "The first word is your answer, and the second qualifies it:" },
         { anchor: "polar-inventory.md#polar-pairs", quote: "The first is your answer: it is the word a check-back asks about, and the one a later turn holds you to." },
-        { anchor: "polar-inventory.md#polar-pairs", quote: "Each word takes its own ending, so `yaol yuom.` is a firm *yes* with a soft *but maybe partly not*." },
+        { anchor: "polar-inventory.md#polar-pairs", quote: "Each word takes its own ending, so the answer in `yel zazozon vowurol. yaol yuom.` is a firm *yes* with a soft *but maybe partly not*." },
         { anchor: "polar-inventory.md#check-backs", quote: "A check-back can hold [two polar words](#polar-pairs) as well, and it asks about the first one, as an answer's first word is the answer:" },
       ],
       accept: [{ text: "yel zazozon vowurol. yaol yuol.", teach: true }, { text: "yel zawan venumul huvum. yuol yual.", teach: true }, { text: "yaol yuom.", teach: true }, { text: "zazozon vowurol. yel yaol yuol.", teach: true }],
@@ -244,7 +244,7 @@ export const grammar = {
       cite: [
         { anchor: "polar-inventory.md#check-backs", quote: "Every polar word works as a check-back the same way: finish your sentence with its period, then write `yel` and the polar word as a turn of their own." },
         { anchor: "polar-inventory.md#yes-no-and-not-that", quote: "Every polar word also works as a check-back, a short turn after your sentence that asks the listener for that answer." },
-        { anchor: "questions.md#polar-particle", quote: "To ask the listener to confirm instead (*…, right?*), put the question word `yel` before it: `yel yaol.`" },
+        { anchor: "questions.md#polar-particle", quote: "To ask the listener to confirm instead (*…, right?*), put the question word `yel` before it: `yel yaol`." },
       ],
       accept: [{ text: "zazozon vowurol. yel yaol.", teach: true }, "zazozon vowurol. yem yaol.", "zazozon vowurol. yol yael."],
       reject: ["yol yael zazozon vowurol.", "yel yaol zazozon vowurol.", "zazozon vowurol. yel yael zazozon vowurol."],
@@ -266,7 +266,7 @@ export const grammar = {
       { anchor: "polar-inventory.md#polar-endings", quote: "`yoel`, `yoem` and `yoer` decline to answer without saying *no* and without judging the question.", why: "the reading of the `oe` words; *no* names an answer" },
       { anchor: "polar-inventory.md#answer-command", quote: "The second word only says how the turn sounds.", why: "*only* = merely: the reading of two stacked act words; no form is ruled out" },
       { anchor: "polar-inventory.md#answer-command", quote: "`!!yael` is *Absolutely!* / *Yes, please!*, and `!!yuel` is *Hell no!*", why: "an English gloss" },
-      { anchor: "polar-inventory.md#answer-command", quote: "After `yuol`, as after `yaol`, the body is your own claim: restate the denial (`yuol zalazun vezuvel vul.` *No, Alazun isn't asleep*), or say what holds instead (`yuol zalazun vehohel.` *No, Alazun is sitting*).", why: "the reading of the body after `yuol`; *no* is in a gloss" },
+      { anchor: "polar-inventory.md#answer-command", quote: "After `yuol`, as after `yaol`, the body is your own claim: restate the denial (`yuol zalazun vezuvel vul` *No, Alazun isn't asleep*), or say what holds instead (`yuol zalazun vehohel` *No, Alazun is sitting*).", why: "the reading of the body after `yuol`; *no* is in a gloss" },
       { anchor: "polar-inventory.md#answer-command", quote: "Polar `yuol` / `yuel` answer a *yes* / *no* or an offer.", why: "*no* names an answer; a contrast with `zul` / `vul`" },
       { anchor: "polar-inventory.md#polar-pairs", quote: "It can pull the other way on the same point: `yaol yuol` is *yes, but partly no*, and `yuol yaol` is *no, but partly yes*.", why: "English glosses of two pairs; *no* names an answer" },
       { anchor: "polar-inventory.md#polar-pairs", quote: "Or the second word can answer another point: `yaol yuel` is *true, but no thanks*, and `yuol yual` says the claim is false and the question doesn't fit anyway.", why: "English glosses of two pairs; *no* names an answer" },
