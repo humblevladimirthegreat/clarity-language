@@ -364,11 +364,11 @@ describe("grammar partner render", () => {
     assert.equal(text, `after ${slotString({ kind: "standIn" })} [forbidden, adjacent, except ${slotString(except[0]!.host)} + ${slotString(except[0]!.partner)}]`);
   });
 
-  it("writes a hosted partner's amount, its grounds, an except pair's amount, and a body's sign", () => {
+  it("writes a hosted partner's amount, an except pair's amount, and a body's sign", () => {
     const signed = { body: { sign: ["+" as const, "-" as const] } };
     assert.equal(slotString(signed), "body(sign +|-)");
-    const text = partnerString({ side: "after", need: "forbidden", adjacent: true, slot: signed, amount: signed, grounds: false, except: [{ host: { letters: ["th"] }, partner: { body: {} }, amount: { body: {} } }] });
-    assert.equal(text, `after body(sign +|-) [forbidden, adjacent, or amount body(sign +|-), no grounds, except ${slotString({ letters: ["th"] })} + body or amount body]`);
+    const text = partnerString({ side: "after", need: "forbidden", adjacent: true, slot: signed, amount: signed, except: [{ host: { letters: ["th"] }, partner: { body: {} }, amount: { body: {} } }] });
+    assert.equal(text, `after body(sign +|-) [forbidden, adjacent, or amount body(sign +|-), except ${slotString({ letters: ["th"] })} + body or amount body]`);
   });
 });
 

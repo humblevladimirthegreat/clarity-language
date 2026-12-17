@@ -881,7 +881,7 @@ describe("enforce-rows: a word row read with the binding (pointers, tags)", () =
   });
 });
 
-describe("enforce-rows: a hosted partner's amount and grounds (Partner.amount, Partner.grounds)", () => {
+describe("enforce-rows: a hosted partner's amount (Partner.amount)", () => {
   const word = (raw: string) => classify(parseWord(raw), tables);
   const after = (id: string, rejection: string, slots: Slot[], partner: Partner): ConstructionRow =>
     ({ id, shape: "partner", rejection, slots, partner, status: "open", note: "a test row", accept: [], reject: [] }) as ConstructionRow;
@@ -913,15 +913,5 @@ describe("enforce-rows: a hosted partner's amount and grounds (Partner.amount, P
     assert.equal(raised(() => readAfterRow(row, { word: word("thagom"), after: word("blral") }, tables)), undefined);
     assert.equal(raised(() => readAfterRow(row, { word: word("thagom"), after: word("blrubaxezuyol") }, tables)), "intentionHost");
     assert.equal(raised(() => readAfterRow(row, { word: word("thogem"), after: word("blugorum"), amount: word("grugel") }, tables)), "intentionHost");
-  });
-
-  it("a partner's grounds clause, which no row states today: a /b/ after an offset is no partner", () => {
-    const row = after("retiredDespiteHinge", "retiredDespiteHinge", [{ letters: ["h"], root: "eze" }], { ...forbidden, slot: {}, grounds: false });
-    const hezem = word("hezem");
-    assert.equal(raised(() => readAfterRow(row, { word: hezem, after: word("blalazun") }, tables)), "retiredDespiteHinge");
-    assert.equal(raised(() => readAfterRow(row, { word: hezem, after: word("barl"), grounds: word("barl") }, tables)), undefined);
-    const grounds = after("standInHost", "standInHost", [{ letters: ["h"], root: "eze" }], { ...forbidden, slot: { kind: "standIn" }, grounds: true });
-    assert.equal(raised(() => readAfterRow(grounds, { word: hezem, after: word("barl"), grounds: word("barl") }, tables)), "standInHost");
-    assert.equal(raised(() => readAfterRow(grounds, { word: hezem, after: word("barl") }, tables)), undefined);
   });
 });
