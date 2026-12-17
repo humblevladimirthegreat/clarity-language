@@ -81,6 +81,13 @@ export const runLineSchema = z.looseObject({
   epic: z.string().nullable().optional(),
   run_id: z.string().optional(),
   step: z.string().optional(),
+  /** A run merger's: what the conflicted rebase it was started for met (`RebaseConflicts`, `rebase-conflicts.ts`). */
+  conflicts: z
+    .object({
+      paths: z.array(z.string()),
+      overlap: z.array(z.object({ path: z.string(), stories: z.array(z.string()), other: z.number() })),
+    })
+    .optional(),
   /** `P1` on a schema 2 line; a schema 1 line may hold `"1"` or the number 1 (see `phaseLabel`). */
   phase: z.union([z.string(), z.number()]).optional(),
   phase_index: z.number().optional(),

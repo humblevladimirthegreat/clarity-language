@@ -2,7 +2,7 @@
 import { relative } from "node:path";
 import { declaredAreas } from "./backlog-areas.ts";
 import { loadFiles } from "./backlog-files.ts";
-import { whenEachEnds, type NextCase, forceNextWaits, type Skipped, type SlotPick, type PickContext, pickSettings, type QueuePick, type UnderWay, underWayOf, allUnderWay, fillSlots, isRefillPick, queueAhead, forecast } from "./backlog-queue.ts";
+import { whenEachEnds, type NextCase, forceNextWaits, type Skipped, type SlotPick, type PickContext, pickSettings, type QueuePick, type UnderWay, underWayOf, allUnderWay, fillSlots, isRefillPick, queueAhead, forecast, sharedAreasText } from "./backlog-queue.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { urgentSummary, openRefill, urgentWords } from "./backlog-standing.ts";
 import { stateOf, storeFor } from "./backlog-store-for.ts";
@@ -99,8 +99,8 @@ function caseLines(c: NextCase, explain: boolean): string[] {
   return [line, ...c.skipped.map((k) => `    ${skippedText(k)}`), ...explainLines(pick)];
 }
 
-/** The area a pick the area preference fell back to shares, as `next` and `next --slots` print it after the pick; empty for any other. */
-const sharedText = (pick: SlotPick): string => (pick.kind === "story" && pick.fallback ? `, sharing area ${pick.fallback.shares.area} with ${pick.fallback.shares.with}` : "");
+/** The areas a pick the area preference fell back to shares, as `next` and `next --slots` print them after the pick; empty for any other. */
+const sharedText = (pick: SlotPick): string => (pick.kind === "story" && pick.fallback ? `, sharing ${sharedAreasText(pick.fallback.shares)}` : "");
 
 /** What every view of the next story reads besides the stories busy (`pickStory`): each story's record, and the runner's settings `parallel`, `prioritize` and `forceNext`. */
 function pickContext(backlog: Backlog): Omit<PickContext, "busy"> {
@@ -134,7 +134,7 @@ function explainLines(pick: SlotPick): string[] {
   const why = pick.result.why ? [`    ${pick.result.why}`] : [];
   if (pick.kind !== "story" || !pick.fallback) return [...indent(explainNext(pick.result)), ...why];
   const { firstPass, shares } = pick.fallback;
-  return [...indent(explainNext(firstPass)), `    fallback: ${pick.story.id}, the plain pick, shares area ${shares.area} with ${shares.with} under way`, ...why];
+  return [...indent(explainNext(firstPass)), `    fallback: ${pick.story.id}, the first of those sharing the fewest areas: ${sharedAreasText(shares)} under way`, ...why];
 }
 
 /**

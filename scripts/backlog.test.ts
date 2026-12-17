@@ -263,7 +263,7 @@ describe("backlog: next, ready, show", () => {
     const fallback = cli("next", "--slots", "--parallel", "2", "--explain").lines;
     assert.equal(fallback.find((l) => l.startsWith("slot 2")), "slot 2: c (lone, p5, areas tooling) next, sharing area tooling with b");
     assert.match(fallback.join("\n"), /d +blocked area tooling: b under way/);
-    assert.ok(fallback.includes("    fallback: c, the plain pick, shares area tooling with b under way"));
+    assert.ok(fallback.includes("    fallback: c, the first of those sharing the fewest areas: area tooling with b under way"));
     cleanup();
     checkout([story("b"), story("d")]);
     assert.deepEqual(cli("next", "--slots", "--parallel", "2").lines.slice(1), ["slot 1: b (e.md, p1, areas tooling) next", "slot 2: free: no story passes the slot checks"]);
