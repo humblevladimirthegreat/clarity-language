@@ -4,7 +4,7 @@
   "after": [
     "rulings-spans-causation",
     "rulings-hooks-and-joins",
-    "rulings-realizer",
+    "rulings-realizer-doc-residue",
     "rulings-compounds-pronouns"
   ],
   "related": [],

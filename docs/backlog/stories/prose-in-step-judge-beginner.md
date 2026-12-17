@@ -21,7 +21,7 @@
     "rulings-pages-and-data",
     "rulings-checkpoint-order",
     "rulings-user-decisions",
-    "rulings-realizer"
+    "rulings-realizer-doc-residue"
   ],
   "related": [],
   "effort": "high",

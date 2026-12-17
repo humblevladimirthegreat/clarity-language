@@ -10,7 +10,7 @@
     "rulings-hooks-and-joins",
     "rulings-pages-and-data",
     "rulings-checkpoint-order",
-    "rulings-realizer"
+    "rulings-realizer-doc-residue"
   ],
   "related": [],
   "effort": "high",
