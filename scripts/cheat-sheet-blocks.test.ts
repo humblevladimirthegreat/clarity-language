@@ -7,8 +7,8 @@ import { fileURLToPath } from "node:url";
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** One source's table, as `--print SOURCE` writes it. */
-function print(source: string): string {
-  const run = spawnSync(process.execPath, ["--import", "tsx", join(repo, "scripts/cheat-sheet-blocks.ts"), "--print", source], { cwd: repo, encoding: "utf8" });
+function print(source: string, ...params: string[]): string {
+  const run = spawnSync(process.execPath, ["--import", "tsx", join(repo, "scripts/cheat-sheet-blocks.ts"), "--print", source, ...params], { cwd: repo, encoding: "utf8" });
   assert.equal(run.status, 0, run.stderr);
   return run.stdout;
 }
@@ -37,5 +37,12 @@ describe("the scope-profiles block", () => {
         "A remark: stays yours and outside what is asked",
       ],
     );
+  });
+});
+
+describe("the overlays block", () => {
+  it("spells a mention marker as the left-bound `gl-` word, and keeps the columns `columns=` names", () => {
+    const rows = print("overlays", "kind=mention", "columns=Ageben").split("\n").slice(2, -1);
+    assert.deepEqual(rows, ["| `glegol` |", "| `glegon` |"]);
   });
 });
