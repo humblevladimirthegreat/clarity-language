@@ -208,6 +208,16 @@ function blobHashOf(full: string): string | undefined {
   return blobHash(bytes);
 }
 
+/**
+ * Saves the keys of some jobs' outcomes, planned with `planJobs` on those jobs alone (`verify --since`), as
+ * {@link saveResults} does, and keeps every other job's stored key.
+ */
+export function savePartResults(root: string, plan: JobPlan, outcomes: ReadonlyMap<string, "passed" | "failed" | "skipped">): void {
+  const part = updateResults(plan.results, plan.keys, outcomes);
+  const kept = Object.entries(readResults(join(root, RESULTS_FILE)).jobs).filter(([label]) => !plan.keys.has(label));
+  writeJson(join(root, RESULTS_FILE), { ...part, jobs: { ...Object.fromEntries(kept), ...part.jobs } });
+}
+
 /** Saves the keys of a build's outcome (see {@link updateResults}). */
 export function saveResults(root: string, plan: JobPlan, outcomes: ReadonlyMap<string, "passed" | "failed" | "skipped">): void {
   writeJson(join(root, RESULTS_FILE), updateResults(plan.results, plan.keys, outcomes));

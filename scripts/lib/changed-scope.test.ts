@@ -38,6 +38,12 @@ describe("changedScope", () => {
     assert.deepEqual(changedScope(["src/interpret/x.test.ts"], exists).tests, ["src/interpret/x.test.ts"]);
   });
 
+  it("a code edit to the parser or the grammar rows adds the round-trip ratchet test, as a trip reads through both", () => {
+    const exists = tree("src/parse/x.ts", "src/grammar/rows/x.ts", ROUND_TRIP_RATCHET_TEST);
+    assert.deepEqual(changedScope(["src/parse/x.ts"], exists).tests, [ROUND_TRIP_RATCHET_TEST]);
+    assert.deepEqual(changedScope(["src/grammar/rows/x.ts"], exists).tests, [ROUND_TRIP_RATCHET_TEST]);
+  });
+
   it("a src/ edit without a sibling test selects nothing", () => {
     assert.deepEqual(core(changedScope(["src/parse/word.ts"], tree("src/parse/word.ts"))), { pages: [], tests: [], corpus: false });
   });

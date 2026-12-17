@@ -994,7 +994,7 @@
     "tracked": true
   },
   "scripts/lib/build-job-cache.test.ts": {
-    "hash": "6b6531d40d05",
+    "hash": "eaa62b41a487",
     "reads": [
       "package.json",
       "scripts/agent-rules.ts",
@@ -1017,6 +1017,7 @@
       "scripts/lint-meta-docs.ts",
       "scripts/lint-prose-style.ts",
       "scripts/lint-sidebar-pages.ts",
+      "scripts/lint-table-sources.ts",
       "scripts/lint-test-children.ts",
       "scripts/lint-test-git.ts",
       "scripts/lint-test-hooks.ts",
@@ -1024,6 +1025,7 @@
       "scripts/page-readers.ts",
       "scripts/publish-docs-extras.mjs",
       "scripts/realizer-tables.ts",
+      "scripts/round-trip.ts",
       "scripts/runner-ui/tsconfig.json",
       "scripts/unassigned-rows.ts",
       "tsconfig.json"
@@ -1046,7 +1048,7 @@
     "tracked": true
   },
   "scripts/lib/changed-scope.test.ts": {
-    "hash": "15807e9fd121",
+    "hash": "6cd02d3b78e1",
     "reads": [
       "package.json",
       "tsconfig.json"

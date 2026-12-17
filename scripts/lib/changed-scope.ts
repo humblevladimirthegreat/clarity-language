@@ -130,11 +130,13 @@ const TEST_FILE = /\.test\.(?:ts|mjs)$/;
 /** Bundles each browser entry the site uses (about a second); runs on any `src/` code change, since any file may be reached from one. */
 export const BROWSER_ENTRIES_TEST = "src/browser-entries.test.ts";
 /**
- * The round-trip ratchet (about 11 s): it reaches the reader and the realizer only through `src/round-trip/round-trip.ts`,
- * so no direct import selects it, and runs on any code change under the folders of {@link ROUND_TRIP_FOLDERS}.
+ * The round-trip ratchet (about 11 s): it reaches the parser and its rows, the reader and the realizer only through
+ * `src/round-trip/round-trip.ts`, so no direct import selects it, and runs on any code change under the folders of
+ * {@link ROUND_TRIP_FOLDERS}; its other inputs, the corpus, are its recorded reads.
  */
 export const ROUND_TRIP_RATCHET_TEST = "src/round-trip/round-trip-ratchet.test.ts";
-const ROUND_TRIP_FOLDERS = ["src/interpret/", "src/realize/", "src/round-trip/"];
+/** What a trip's result depends on besides the corpus: the parser, the grammar rows, the reader, the realizer and the round trip. */
+const ROUND_TRIP_FOLDERS = ["src/parse/", "src/grammar/", "src/interpret/", "src/realize/", "src/round-trip/"];
 
 /**
  * Changed grammar pages, the test files that cover the changed code and read the changed files, and

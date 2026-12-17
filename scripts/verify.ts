@@ -31,8 +31,8 @@ import { readUnitBaseline } from "./lib/unit-baseline.ts";
 import { fullRunRefusal, waveActive } from "./lib/wave-active.ts";
 import { outsideReusable, ownCandidate, pickRecord, READER_JOBS, readerPaths, recordFullRun, reusedBaseline, reusedKeys, sharedCandidate, SINCE_REUSE_REL, unkeyedFailure, type PickedRecord, type SinceReuse } from "./lib/verify-reuse.ts";
 import { engineStartCommit, keptEngineRecord, makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, SNAPSHOT_OF_ENV, type SnapshotNeeds } from "./lib/verify-snapshot.ts";
-import { jobLabels } from "./lib/build-jobs.ts";
-import { NO_CACHE_ENV } from "./lib/build-job-cache.ts";
+import { BUILD_JOBS, jobLabels } from "./lib/build-jobs.ts";
+import { NO_CACHE_ENV, planJobs, savePartResults } from "./lib/build-job-cache.ts";
 import { baselineLine, buildCrashed, jobsNotRun, VERIFY_JOB_ENV, cleanTreeLine, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
 
 const BASELINE = tmpPath("state", "verify-baseline.json");
@@ -416,7 +416,8 @@ async function runChanged(since?: string, run: GitRun = gitRaw): Promise<Run & {
   // then takes one of the machine's test slots, and says so on stderr while it waits for one (heavy-lock.mjs).
   const jobs = scopedJobs(scope);
   const tests = jobs.at(-1)?.label === "test" ? jobs.slice(-1) : [];
-  const lints = jobs.slice(0, jobs.length - tests.length);
+  const built = since === undefined ? undefined : sinceBuildJobs();
+  const lints = [...jobs.slice(0, jobs.length - tests.length), ...(built?.jobs ?? [])];
   mkdirSync(tmpPath("logs"), { recursive: true });
   const pages = `${scope.pages.join(" ") || "no pages"}${scope.corpus ? " (lint ageben: whole corpus)" : ""}`;
   // The lints run side by side, so they wait for the same free-memory floor as the tests.
@@ -432,10 +433,31 @@ async function runChanged(since?: string, run: GitRun = gitRaw): Promise<Run & {
   for (const job of tests) text += await runTestJob(job);
   writeFileSync(LAST_LOG, `$ verify --changed: ${pages}; ${scope.tests.join(" ") || "no test files"}\n${text}`);
   const results = splitJobs(text);
+  built?.save(results);
   // A scoped job checked only part of the tree, so its baseline keys stay not checked.
   const partial = partialJobs(scope);
   const ran = new Set(results.map((j) => j.label).filter((label) => !partial.has(label)));
   return { ...summarize(results, text, ran), scope, paths, unrecorded, wave, hubs };
+}
+
+/** Build jobs that no scoped job covers, which `--since` runs as the build does: only when the build job cache holds no pass of their key. */
+const SINCE_BUILD_JOBS: readonly string[] = ["round-trip variants"];
+
+/**
+ * --since: the jobs of {@link SINCE_BUILD_JOBS} the build job cache would not skip (`planJobs`; every one when it cannot
+ * plan), and a save of their outcomes that keeps the other jobs' keys, so a later build skips a job that passed here.
+ */
+function sinceBuildJobs(): { jobs: ScopedJob[]; save: (results: readonly JobResult[]) => void } {
+  const jobs = BUILD_JOBS.filter((job) => SINCE_BUILD_JOBS.includes(job.label));
+  const plan = planJobs(REPO_ROOT, true, jobs);
+  const run = "error" in plan ? jobs : jobs.filter((job) => !plan.skip.has(job.label));
+  const save = (results: readonly JobResult[]): void => {
+    if ("error" in plan) return;
+    const ran = results.filter((r) => run.some((job) => job.label === r.label)).map((r) => [r.label, r.ok ? "passed" : "failed"] as const);
+    const outcomes = new Map([...[...plan.skip].map((label) => [label, "skipped"] as const), ...ran]);
+    savePartResults(REPO_ROOT, plan, outcomes);
+  };
+  return { jobs: run.map((job) => ({ label: job.label, cmd: `node_modules/.bin/${job.command}`, args: [...job.args], ...(job.env ? { env: { ...job.env } } : {}) })), save };
 }
 
 /**
