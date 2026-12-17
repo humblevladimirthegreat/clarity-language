@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { buildLog } from "../../src/interpret/log.js";
-import { checkSelfAnswer, denialOf, type WholeExample } from "../../src/interpret/self-answer.js";
+import { checkSelfAnswer, denialOf, questionOf, type WholeExample } from "../../src/interpret/self-answer.js";
 import { loadDefaultTables } from "../../src/parse/default-tables.js";
 import { countWalk, diffCounts, formatCounts, formatDiff, formatTexts, partKey, selfTexts, sweepSaveFile, textsFor } from "./sweep.ts";
 
@@ -79,7 +79,9 @@ describe("self-answer counts", () => {
   // The first answers its own question, and its denial answers no; the set join's question answers unknown today.
   const fixture = [example("zazozon vowurol."), example("zalazun veruvol xal zahelan vezuvel.")];
 
-  it("denies a lone verb with vul after it, keeping the end mark", () => {
+  it("asks with yel after any call, and denies a lone verb with vul after it, keeping the end mark", () => {
+    assert.equal(questionOf("zazozon vowurol.", fixture[0]!.reading), "yel zazozon vowurol.");
+    assert.equal(questionOf("yalazun zazozon veruvol.", example("yalazun zazozon veruvol.").reading), "yalazun yel zazozon veruvol.");
     assert.equal(denialOf("zazozon vowurol.", fixture[0]!.reading), "zazozon vowurol vul.");
   });
 

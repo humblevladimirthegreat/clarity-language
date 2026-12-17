@@ -48,8 +48,18 @@ export function isStatement(reading: Reading): boolean {
   return !reading.frames.some((f) => f.family === "force") && (!!verb || !!clauses || (!!roles.z && predicate.length > 0));
 }
 
-/** The statement's yes/no question (questions.md#ask): `yel` before the body, which keeps its statement forms. */
-export const questionOf = (text: string): string => `yel ${text.trim()}`;
+/**
+ * The statement's yes/no question (questions.md#question): `yel` before the body, which keeps its statement forms; after
+ * the call when the turn opens with one (`yalazun yel zazozon veruvol.`).
+ */
+export function questionOf(text: string, reading: Reading): string {
+  const call = new Set(reading.frames.filter((f) => f.key === "edge:vocative").flatMap((f) => f.words.map((w) => w.raw)));
+  const words = text.trim().split(/\s+/);
+  let at = 0;
+  while (at < words.length - 1 && call.has(words[at]!)) at++;
+  words.splice(at, 0, "yel");
+  return words.join(" ");
+}
 
 /**
  * The statement's denial (joins.md#negation-u): `vul` after the verb, which denies the act and leaves the rest
@@ -95,7 +105,7 @@ export async function checkSelfAnswer(examples: readonly WholeExample[], tables:
   const out: SelfAnswer = { tried: { asserted: 0, denied: 0 }, misses: [] };
   for (const { file, text, reading } of examples) {
     if (!isStatement(reading)) continue;
-    const question = questionOf(text);
+    const question = questionOf(text, reading);
     const key = selfAnswerKey(reading);
     const asserted = await ask(text, question, "yes", tables);
     if (asserted === undefined) continue;
