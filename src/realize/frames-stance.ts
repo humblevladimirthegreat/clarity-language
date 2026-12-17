@@ -126,14 +126,15 @@ export function holderLabel(holder: MeaningFrame, tables: ClassifyTables): strin
  * A MAY or channel word: `th-` and the reader's gloss of its sense, which holds its ending's meaning (`PATTERN.weak`,
  * `MAY-who-knows`, evidentiality.md#evidence-strength, knowing.md#follow-up-endings-may); a hosted source or offset is
  * its `bl-` word right after it (evidentiality.md#source, dated-channel.md#counting-from-now). The unpicked marker
- * (knowing.md#when-unsure) goes right before it, in its unit (unpicked.ts).
+ * (knowing.md#when-unsure) goes right before it, in its unit (unpicked.ts). `asked` marks a fill-ask question, where a
+ * digitless stance number on **-r** is the blank (frames-number.ts).
  */
-export function stanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder?: MeaningFrame, clause?: ClauseWriter, grounds?: ClauseTerm): string {
-  return unit(unpickedPieces(frame, (own) => bareStanceWordGloss(own, tables, holder, clause, grounds)));
+export function stanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder?: MeaningFrame, clause?: ClauseWriter, grounds?: ClauseTerm, asked = false): string {
+  return unit(unpickedPieces(frame, (own) => bareStanceWordGloss(own, tables, holder, clause, grounds, asked)));
 }
 
 /** A MAY or channel word with no unpicked marker before it, as {@link stanceWordGloss} writes it. */
-function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder?: MeaningFrame, clause?: ClauseWriter, grounds?: ClauseTerm): string {
+function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder?: MeaningFrame, clause?: ClauseWriter, grounds?: ClauseTerm, asked = false): string {
   if (frame.family === "sake") {
     if (holder) throw new Unrealized("noRule", "a holder on a sake word");
     return sakeWordGloss(frame, tables);
@@ -155,7 +156,7 @@ function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder
   }
   if (isStanceNumber(frame)) {
     if (holder) throw new Unrealized("noRule", "a holder on a stance number");
-    return numberStanceGloss(frame);
+    return numberStanceGloss(frame, asked);
   }
   if (frame.family === "ability") {
     // Read off the gloss index by its spelling: the hostless ability root, `x`, the ability vowel and the ending.
@@ -337,10 +338,12 @@ export function placeStanceWords(slots: FrameSlots, clause?: ClauseWriter): stri
   const late: string[] = [];
   const framedNouns = new Set(slots.framed.keys());
   const verbFirst = actOrder(slots.acts) !== "statement";
+  // In a fill-ask question every digitless -r number is a blank (digitless-exponents.md#how-many), as the force frame says.
+  const asked = view.frames.some((frame) => frame.key === "edge:force" && frame.values["ask"] === "fillAsk");
   for (const index of stanceOrder(view, slots.stances)) {
     const write = (): void => {
       const grounds = offsetGroundsOf(view, view.frames[index]!);
-      const word = stanceWordGloss(view.frames[index]!, tables, view.frames[holders.get(index) ?? -1], clause, grounds);
+      const word = stanceWordGloss(view.frames[index]!, tables, view.frames[holders.get(index) ?? -1], clause, grounds, asked);
       const place = stancePlace(view, index, framedNouns, verbFirst);
       // A holder that takes only the *although* hinge's expectation sits right before `thezem`
       // (holder.md#what-the-holder-covers), so its seam word, with nothing after it, goes there.
