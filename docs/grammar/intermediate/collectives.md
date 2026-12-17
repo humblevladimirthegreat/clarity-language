@@ -318,7 +318,7 @@ A character trait is likewise a plain `/ɡ/` word, plus `hual` *always*. Here th
 ### Addressing several people
 <!-- Agent summary: English *you* → one addressee = `awa` (`zawan vehohel.`); listener root + associative `-x` = `awanx`, everyone this turn addresses = everyone the turn's calls named + anyone you were already addressing (`zawanx vehohel.`; `yazozon yalazun zawanx vehohel.`); a later call adds, never replaces (`yazozon. zawan vowurol. yalazun. zawanx vehohel.` = Azozon and Alazun); no call at all → everyone else in the conversation; as for `awa`, anyone's goodbye ends it, an aside keeps the outer addressees, a quote has the quoted person's. Inclusive *shall we* is still `aya`; soft `zayam` hedges whether you really share the act. *You and I* = `aya`; *Azozon and associates* = name + `-x`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #addressing-several-people | rows 7dba092a1d44 | prose ad27aa84c97e | confirmed by agent 2026-12-17, prose unchanged
+stamp: #addressing-several-people | rows 3ca11d419716 | prose ad27aa84c97e | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/plurality.ts)
 form awanx = you all | job youAll | set closed.pronoun
 row link.addressees | predicate | allowed

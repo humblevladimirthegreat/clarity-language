@@ -66,7 +66,7 @@ row numeric.reserved.negativeLabelSpecial | word | closed | rejects specialValue
   reject: zruewaxobewom vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #special-values | rows 7b06096de479 | prose 2f127cedb9bc | confirmed by agent 2026-12-17, prose unchanged
+stamp: #special-values | rows cbc2e6543bb5 | prose 2f127cedb9bc | confirmed by agent 2026-12-17, prose unchanged
 rows: 4 (src/grammar/numbers/special-values.ts)
 form exp.landmark | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.landmark | word | allowed
