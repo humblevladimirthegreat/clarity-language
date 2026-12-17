@@ -133,7 +133,7 @@ function readArgs(args: readonly string[]): Call {
 
 /**
  * One call of the command, with `root` as the repo: the lines for stdout and stderr and the exit code. It reads the
- * pages and, for `--edits` and `--runs`, asks git (`run`) for the tracked meta pages; it writes nothing. A bad argument
+ * pages and, for `--edits` and `--runs`, asks git (`run`) for the meta pages, tracked or not; it writes nothing. A bad argument
  * (`cli`'s refusal) comes back as one stderr line and exit 2.
  */
 export function runProcedure(args: readonly string[], root: string, run: GitRun = gitRaw): ProcedureResult {

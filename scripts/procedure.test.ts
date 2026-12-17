@@ -135,10 +135,11 @@ describe("procedure --edits FILE… --runs SCRIPT…", () => {
     assert.deepEqual(errors, [TAG_PROBLEM]);
   });
 
-  it("reads the pages git tracks, not an untracked one beside them", () => {
+  it("reads an untracked meta page beside the tracked ones", () => {
     const { lines, errors } = replay(SCENES, "untracked").result;
-    assert.deepEqual(errors, []);
-    assert.equal(lines[0]!.startsWith(`${THINGS_FILE}: 1 section for these files and scripts, `), true);
+    assert.deepEqual(errors, ["docs/meta/untracked.md:13: unknown tag key `reads`: the keys are task, edits, runs"]);
+    const heads = lines.filter((line) => /^docs\/\S+\.md: \d+ sections? for these files and scripts, /.test(line));
+    assert.deepEqual(heads.map((line) => line.split(":")[0]), [THINGS_FILE, "docs/meta/untracked.md"]);
   });
 
   it("prints one line when nothing matches", () => {

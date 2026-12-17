@@ -1,4 +1,4 @@
-/** The git scenes of `scripts/procedure.ts` (`git-scene.ts`): `--edits` and `--runs` read the meta pages git tracks. */
+/** The git scenes of `scripts/procedure.ts` (`git-scene.ts`): `--edits` and `--runs` read the meta pages git lists, tracked or not. */
 import { runProcedure } from "../../procedure.ts";
 import { defineScenes } from "../git-scene.ts";
 

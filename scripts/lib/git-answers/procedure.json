@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "091c86659398be67",
+  "sceneHash": "c394984fef951f80",
   "scenes": {
     "listed": {
       "tree": {
@@ -19,6 +19,9 @@
           "args": [
             "ls-files",
             "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "--",
             "AGENTS.md",
             ":(glob).claude/agents/*.md",
@@ -35,6 +38,9 @@
           "args": [
             "ls-files",
             "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "--",
             "AGENTS.md",
             ":(glob).claude/agents/*.md",
@@ -51,6 +57,9 @@
           "args": [
             "ls-files",
             "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "--",
             "AGENTS.md",
             ":(glob).claude/agents/*.md",
@@ -78,6 +87,9 @@
           "args": [
             "ls-files",
             "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "--",
             "AGENTS.md",
             ":(glob).claude/agents/*.md",
@@ -85,7 +97,7 @@
             ":(glob)docs/meta/procedures/*.md"
           ],
           "ok": true,
-          "out": "docs/meta/procedures/things.md\u0000",
+          "out": "docs/meta/untracked.md\u0000docs/meta/procedures/things.md\u0000",
           "tree": "5e83d46583346605"
         }
       ]
