@@ -1083,6 +1083,30 @@ describe("reader: links that point back past a period", () => {
     assert.deepEqual(resumes("alazuxan. zexual blohahal vezuvel. alazuxan zalazun vowurol. zalazun vehohel er."), [-1, undefined, undefined]);
   });
 
+  it("as-of.md#as-of: an as-of resume hosts the snapshot of the pair it resumes", () => {
+    // [the resume's hosted term, its bind, the snapshot its antecedent is]
+    const snapshot = (text: string, at: (r: Reading) => Detail | undefined): unknown[] => {
+      const reading = readText(text, tables).at(-1)!;
+      const hosted = at(reading)?.hosted;
+      const antecedent = hosted?.kind === "pronoun" ? hosted.antecedent : undefined;
+      return [hosted?.kind === "pronoun" && hosted.word.raw, hosted?.kind === "pronoun" && hosted.bind?.kind, antecedent?.kind === "number" ? antecedent.word.raw : antecedent?.kind];
+    };
+    const onClaim = (r: Reading) => r.claim.details[0];
+    assert.deepEqual(snapshot("zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.", onClaim), ["henar", "asOf", "bl_#22,7"]);
+    assert.deepEqual(snapshot("zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thomam vowurol.", onClaim), ["thenar", "asOf", "bl_#22,7"]);
+    // A bookmark's resume takes the latest pair of its letter, a ledger's too, and a sentence without one is skipped.
+    assert.deepEqual(snapshot("zalazun henam bl_#22,7 vudurul. zazozon vowurol. zahelan hunor vehohel.", onClaim), ["hunor", "asOf", "bl_#22,7"]);
+    // On a noun, and on the adjective right after the pair.
+    const noun = (r: Reading) => (r.claim.roles["d"]?.kind === "thing" ? r.claim.roles["d"].details[0] : undefined);
+    assert.deepEqual(snapshot("zazozon dohahal genam bl_#22,7 vayebel. xalazun dohahal genar vayebel.", noun), ["genar", "asOf", "bl_#22,7"]);
+    const adjective = (r: Reading) => (r.claim.predicate[0]?.kind === "thing" ? r.claim.predicate[0].details[0]?.details?.[0] : undefined);
+    assert.deepEqual(snapshot("zazozon zalazun zol wenam b_#22,7 gamahum. xalazun wenar gamahum.", adjective), ["wenar", "asOf", "b_#22,7"]);
+    // A snapshot that is the next clause (`henam blarl`) is resumed as that clause.
+    assert.deepEqual(snapshot("zalazun vudurul henam blarl zalazun vezuyol. zazozon henar vowurol.", onClaim), ["henar", "asOf", "clause"]);
+    // The pair itself hosts its `/b/`, no pronoun.
+    assert.equal(readText("zalazun henam bl_#22,7 vudurul.", tables)[0]!.claim.details[0]?.hosted?.kind, "number");
+  });
+
   it("a point-back inside a quote looks only within the quote", () => {
     const quoted = (text: string, kind: string) =>
       allReadings(readText(text, tables))

@@ -240,6 +240,11 @@ describe("round trip", () => {
       ["zazozon henam bludurul vehohel.", ["zazozon vehohel henam bludurul."]],
       ["zazozon thenam bludurul thomam vehohel.", ["zazozon thomam vehohel thenam bludurul."]],
       ["zaral haram henam bludurul", ["zaral haram henam bludurul"]],
+      // An as-of resume hosts the earlier pair's snapshot and is written bare, on `/h/`, `/th/`, a noun and an adjective.
+      ["zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.", ["zalazun vudurul henam bl_#22,7.", "xazozon vowurol henar."]],
+      ["zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thomam vowurol.", ["zalazun thomam vudurul thenam bl_#22,7.", "xazozon thomam vowurol thenar."]],
+      ["zazozon dohahal genam bl_#22,7 vayebel. xalazun dohahal genar vayebel.", ["zazozon dohahal genam bl_#22,7 vayebel.", "xalazun dohahal genar vayebel."]],
+      ["zazozon zalazun zol wenam b_#22,7 gamahum. xalazun wenar gamahum.", ["zazozon zalazun zol wenam b_#22,7 gamahum.", "xalazun wenar gamahum."]],
       ["zalazun dowurol galam blozulul vayebel.", ["zalazun dowurol galam blozulul vayebel."]],
       // Realizes restrictors after the verb with their occasions before them, first when they cover a frame, and on one adjective.
       ["zazozon vowurol herulal hal.", ["zazozon vowurol herulal hal."]],
