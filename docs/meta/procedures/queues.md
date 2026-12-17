@@ -305,6 +305,8 @@ No plan names a phase's paths in advance, so `scripts/hooks/procedure-at-edit.mj
 
 The `run-merger` agent (`.claude/agents/run-merger.md`) runs when a plain `git rebase main` of a run's branch conflicts, between phases or at the merge. It settles the conflicts as [rebasing onto `main`](conducting.md#rebasing-onto-main) says, and stops on a hand-written conflict that forces a choice. A rebase that fails for another reason (the index locked by another process, a dirty worktree, a missing ref) starts no run merger: the runner aborts the rebase and stops with git's message.
 
+Before it aborts a conflicted rebase, the runner reads what the rebase met (`readConflicts` in `scripts/lib/rebase-conflicts.ts`) and writes it on the run merger's line in `full-runs.jsonl` as `conflicts`, so a merger's cost can be traced to its cause: `paths`, the files git left unmerged at the first commit that conflicted (it does not see a later commit's conflicts), and `overlap`, each path both the branch and `main` changed since their merge base, with `stories`, the stories whose commits on `main` changed it (by each subject's `<id>:` prefix), and `other`, the count of `main`'s commits on it with no such prefix. When git cannot read them, the runner logs why and the line goes without them; the merger runs either way.
+
 It also runs once when the full verify after the merge's rebase fails ([the merge](#the-merge)): it fixes on the run branch what `main`'s changes met in the story's work, commits, and reports `fixed`, or `stopped` on a fix that would mean a choice. The runner then runs the verify once more, and stops the story when it still fails.
 
 ## The driver session

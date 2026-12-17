@@ -20,6 +20,7 @@ import { narrow, storyOf, type Running, type StoryRun } from "./run-queue-life.t
 import { JOURNAL_STEPS, type JournalStep, phaseStep, rebaseStep, type SpentStep } from "./backlog-schemas.ts";
 import { awaitClean } from "./run-queue-dirty.ts";
 import { changedFiles, resultPath, statusEntries } from "./run-queue-procs.ts";
+import { type RebaseConflicts, readConflicts } from "./rebase-conflicts.ts";
 import { DRIVER_FIX } from "./launch-requests.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt, verifyFixPrompt } from "./run-queue-prompts.ts";
 import { type RunnerSettings, countedMerge, resolveModel, type Transport } from "./run-queue-settings.ts";
@@ -625,13 +626,15 @@ export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step
     await syncWorktree(tr, id, cwd);
     return changed;
   }
+  const conflicts = rebase.reason === "conflict" ? conflictsOf(tr, id, cwd, base.out, changed) : null;
   // A rebase refused before it began leaves nothing to abort; the abort's own failure says nothing more.
   void tr.deps.git(cwd, "rebase", "--abort");
   if (rebase.reason !== "conflict") return tr.stop(id, `git rebase main failed (${rebase.reason}): ${rebase.out}`, "story");
-  tr.deps.log(`run-queue: ${id} rebase conflicted; the run-merger agent takes over`);
+  tr.deps.log(`run-queue: ${id} rebase conflicted${conflicts ? ` on ${conflicts.paths.join(", ")}` : ""}; the run-merger agent takes over`);
   const result = resultPath(cwd, { id, role: "run-merger" });
   const s = tr.settings;
-  const run = await tr.deps.agent({ role: "run-merger", id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: mergerPrompt(id, cwd, result), ...sessionTransport(tr) });
+  const lineFields = conflicts ? { lineFields: { conflicts } } : {};
+  const run = await tr.deps.agent({ role: "run-merger", id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: mergerPrompt(id, cwd, result), ...lineFields, ...sessionTransport(tr) });
   queueRunSession(tr, id, run.session);
   if (run.result === null) return tr.stop(id, `the rebase onto main needs the user: see ${run.log}`, "story");
   const parsed = mergerResultSchema.safeParse(run.result);
@@ -640,6 +643,19 @@ export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step
   if (merged.outcome !== "rebased") return tr.stop(id, `the rebase onto main needs the user: ${merged.note ?? `see ${run.log}`}`, "story");
   await syncWorktree(tr, id, cwd);
   return changed;
+}
+
+/**
+ * What the conflicted rebase in `cwd` met (`readConflicts`), read before its abort for the run merger's line; null, with
+ * a log line, when git could not read it, since the record only explains the merger's cost and the merger runs anyway.
+ */
+function conflictsOf(tr: QueueRun, id: string, cwd: string, base: string, mainPaths: readonly string[]): RebaseConflicts | null {
+  try {
+    return readConflicts(cwd, base, runBranch(id), mainPaths, tr.deps.gitRaw);
+  } catch (e) { // fallback: optional data: the merger's line goes without its conflicts, and the log says why
+    tr.deps.log(`run-queue: ${id} the rebase's conflicts could not be read for the run merger's line: ${(e as Error).message}`);
+    return null;
+  }
 }
 
 /**

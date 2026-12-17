@@ -218,6 +218,50 @@
           "tree": "4aeeff28a0c6dd00"
         },
         {
+          "runner": "gitRaw",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "--diff-filter=U"
+          ],
+          "ok": true,
+          "out": "x.md\u0000",
+          "tree": "4aeeff28a0c6dd00"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "60ae9c14ac818172b4722922c8e92e3b3d894a65",
+            "run/alpha"
+          ],
+          "ok": true,
+          "out": "docs/plans/active/alpha.md\u0000work/alpha-1.md\u0000x.md\u0000",
+          "tree": "4aeeff28a0c6dd00"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "log",
+            "--no-merges",
+            "-z",
+            "--name-only",
+            "--format=%x01%s",
+            "60ae9c14ac818172b4722922c8e92e3b3d894a65..main",
+            "--",
+            "x.md"
+          ],
+          "ok": true,
+          "out": "\u0001main changes x.md\u0000\nx.md\u0000",
+          "tree": "4aeeff28a0c6dd00"
+        },
+        {
           "runner": "git",
           "cwd": "<root>/wt/alpha",
           "args": [
@@ -964,6 +1008,50 @@
           "ok": false,
           "out": "Rebasing (1/1)\rerror: could not apply f7f26f0... alpha: phase 1\nhint: Resolve all conflicts manually, mark them as resolved with\nhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\nhint: You can instead skip this commit: run \"git rebase --skip\".\nhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\".\nhint: Disable this message with \"git config set advice.mergeConflict false\"\nCould not apply f7f26f0... # alpha: phase 1",
           "reason": "conflict",
+          "tree": "4aeeff28a0c6dd00"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "--diff-filter=U"
+          ],
+          "ok": true,
+          "out": "x.md\u0000",
+          "tree": "4aeeff28a0c6dd00"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "60ae9c14ac818172b4722922c8e92e3b3d894a65",
+            "run/alpha"
+          ],
+          "ok": true,
+          "out": "docs/plans/active/alpha.md\u0000work/alpha-1.md\u0000x.md\u0000",
+          "tree": "4aeeff28a0c6dd00"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "log",
+            "--no-merges",
+            "-z",
+            "--name-only",
+            "--format=%x01%s",
+            "60ae9c14ac818172b4722922c8e92e3b3d894a65..main",
+            "--",
+            "x.md"
+          ],
+          "ok": true,
+          "out": "\u0001main changes x.md\u0000\nx.md\u0000",
           "tree": "4aeeff28a0c6dd00"
         },
         {

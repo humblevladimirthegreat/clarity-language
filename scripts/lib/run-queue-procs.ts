@@ -16,7 +16,7 @@ import { REPO_ROOT } from "../../src/repo-paths.js";
 import { finishOutput, recordEnd, recordStart, resultJsonPath, sessionCosts, sessionField } from "../conduct.ts";
 import { DRIVER_EXIT, launchesDir, launchNote, requestId, requestLaunch, type LaunchRequest } from "./launch-requests.ts";
 import type { Transport } from "./run-queue-settings.ts";
-import type { UsageReading } from "./full-runs-line.ts";
+import type { RunLine, UsageReading } from "./full-runs-line.ts";
 import { gitHead, sessionLineStats } from "./git-line-stats.ts";
 import { gateRel } from "./phase-gate.ts";
 import { endFields, startFields } from "./run-line.ts";
@@ -101,6 +101,8 @@ export type AgentLaunch = {
   id: string;
   /** Distinguishes two launches of one role for one story (a revision, a trim). */
   tag?: string | undefined;
+  /** Fields the launch adds to its start line in tmp/state/full-runs.jsonl, each one `runLineSchema` names (the run merger's `conflicts`). */
+  lineFields?: Partial<RunLine> | undefined;
   model: string;
   effort: string;
   prompt: string;
@@ -167,7 +169,7 @@ export async function runAgent(launch: AgentLaunch, run?: GitRun, sys: Partial<A
   // One line per session: a resumed one keeps its first line, and `recordEnd` below moves that line's end.
   // A resumed session counts its lines from its first launch's HEAD, as its cost covers the whole session.
   const headStart = launch.resume ? sessionField(runs, session, "head_start") : gitHead(launch.cwd, run);
-  if (!launch.resume) recordStart(runs, { ...startFields(checkoutAt(launch.cwd), launch.id, launch.role), proposal: `${launch.id}.md`, tag: launch.tag, session, start: start.toISOString(), head_start: headStart });
+  if (!launch.resume) recordStart(runs, { ...startFields(checkoutAt(launch.cwd), launch.id, launch.role), ...launch.lineFields, proposal: `${launch.id}.md`, tag: launch.tag, session, start: start.toISOString(), head_start: headStart });
   const fd = openSync(log, "w");
   // stdout is the `--output-format json` result object; `finishOutput` appends its final text to the log at exit.
   const json = resultJsonPath(log);
@@ -265,7 +267,7 @@ async function runAgentInSession(launch: AgentLaunch, run: GitRun | undefined, s
   const id = requestId(launch.id, launch.role, launch.tag ?? null, randomUUID().slice(0, 8));
   const line = launch.resume ?? id;
   const headStart = launch.resume ? sessionField(runs, line, "head_start") : gitHead(launch.cwd, run);
-  if (!launch.resume) recordStart(runs, { ...startFields(checkoutAt(launch.cwd), launch.id, launch.role), proposal: `${launch.id}.md`, tag: launch.tag, session: line, start: start.toISOString(), head_start: headStart, transport: "session" });
+  if (!launch.resume) recordStart(runs, { ...startFields(checkoutAt(launch.cwd), launch.id, launch.role), ...launch.lineFields, proposal: `${launch.id}.md`, tag: launch.tag, session: line, start: start.toISOString(), head_start: headStart, transport: "session" });
   const outcome = await request(sys.launches ?? launchesDir(mainCheckoutRoot(launch.cwd, run)), agentRequest(launch, { id, runs, line, headStart, start }));
   if (!outcome.ok) {
     writeFileSync(log, `run-queue: ${outcome.reason}\n`);

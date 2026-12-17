@@ -2491,6 +2491,50 @@
           "tree": "58818fdbe772a764"
         },
         {
+          "runner": "gitRaw",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "--diff-filter=U"
+          ],
+          "ok": true,
+          "out": "scripts/x.ts\u0000",
+          "tree": "58818fdbe772a764"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "edabbce833fa3f196f99ccf80b192304575395aa",
+            "run/alpha"
+          ],
+          "ok": true,
+          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000scripts/x.ts\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
+          "tree": "58818fdbe772a764"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "log",
+            "--no-merges",
+            "-z",
+            "--name-only",
+            "--format=%x01%s",
+            "edabbce833fa3f196f99ccf80b192304575395aa..main",
+            "--",
+            "scripts/x.ts"
+          ],
+          "ok": true,
+          "out": "\u0001main moves: x on main\u0000\nscripts/x.ts\u0000",
+          "tree": "58818fdbe772a764"
+        },
+        {
           "runner": "git",
           "cwd": "<root>/wt/alpha",
           "args": [
@@ -5114,6 +5158,50 @@
           "tree": "58818fdbe772a764"
         },
         {
+          "runner": "gitRaw",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "--diff-filter=U"
+          ],
+          "ok": true,
+          "out": "scripts/x.ts\u0000",
+          "tree": "58818fdbe772a764"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "edabbce833fa3f196f99ccf80b192304575395aa",
+            "run/alpha"
+          ],
+          "ok": true,
+          "out": "docs/plans/active/alpha.md\u0000scripts/x.ts\u0000work/alpha-1.md\u0000",
+          "tree": "58818fdbe772a764"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "log",
+            "--no-merges",
+            "-z",
+            "--name-only",
+            "--format=%x01%s",
+            "edabbce833fa3f196f99ccf80b192304575395aa..main",
+            "--",
+            "scripts/x.ts"
+          ],
+          "ok": true,
+          "out": "\u0001main moves: x on main\u0000\nscripts/x.ts\u0000",
+          "tree": "58818fdbe772a764"
+        },
+        {
           "runner": "git",
           "cwd": "<root>/wt/alpha",
           "args": [
@@ -5864,6 +5952,50 @@
           "ok": false,
           "out": "Rebasing (1/1)\rerror: could not apply a6518a5... alpha: phase 1\nhint: Resolve all conflicts manually, mark them as resolved with\nhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\nhint: You can instead skip this commit: run \"git rebase --skip\".\nhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\".\nhint: Disable this message with \"git config set advice.mergeConflict false\"\nCould not apply a6518a5... # alpha: phase 1",
           "reason": "conflict",
+          "tree": "58818fdbe772a764"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "--diff-filter=U"
+          ],
+          "ok": true,
+          "out": "scripts/x.ts\u0000",
+          "tree": "58818fdbe772a764"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "edabbce833fa3f196f99ccf80b192304575395aa",
+            "run/alpha"
+          ],
+          "ok": true,
+          "out": "docs/plans/active/alpha.md\u0000scripts/x.ts\u0000work/alpha-1.md\u0000",
+          "tree": "58818fdbe772a764"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "log",
+            "--no-merges",
+            "-z",
+            "--name-only",
+            "--format=%x01%s",
+            "edabbce833fa3f196f99ccf80b192304575395aa..main",
+            "--",
+            "scripts/x.ts"
+          ],
+          "ok": true,
+          "out": "\u0001main moves: x on main\u0000\nscripts/x.ts\u0000",
           "tree": "58818fdbe772a764"
         },
         {

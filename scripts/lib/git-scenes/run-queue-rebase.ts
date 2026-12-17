@@ -59,12 +59,16 @@ async function rebasing({ root, git, gitRaw }: SceneContext, merger: unknown = n
   }
 }
 
-/** Run branch `run/alpha` in `wt/alpha` changes `a.ts`; main then changes it too, with `docs/a b.md` and `scripts/x.ts`. */
+/**
+ * Run branch `run/alpha` in `wt/alpha` changes `a.ts`; main then changes it too, with `docs/a b.md` and `scripts/x.ts`,
+ * in story beta's commit, and once more in a hand commit.
+ */
 function conflicting({ git, commit, write }: SceneSetup): void {
   git("worktree", "add", "-q", "-b", "run/alpha", WT);
   write({ [`${WT}/a.ts`]: "a on the branch\n" });
   git("-C", WT, "commit", "-q", "-am", "branch");
-  commit({ "a.ts": "a on main\n", "docs/a b.md": "doc on main\n", "scripts/x.ts": "x on main\n" }, "main moves");
+  commit({ "a.ts": "a on main\n", "docs/a b.md": "doc on main\n", "scripts/x.ts": "x on main\n" }, "beta: main moves");
+  commit({ "a.ts": "a on main, by hand\n" }, "a hand edit");
 }
 
 const BASE = { files: { ".gitignore": "wt/\n", "a.ts": "a\n", "docs/a b.md": "doc\n", "scripts/x.ts": "x\n", [STORE_VERSION_FILE]: `{ "version": ${STORE_VERSION} }\n` } };

@@ -35,6 +35,9 @@ describe("rebaseOntoMain: a failed git call is read as a failure", () => {
     const { rebased, stopped, unparsed } = (await replayAsync(SCENES, "conflict")).result;
     assert.deepEqual(rebased.changed, ["a.ts", "docs/a b.md", "scripts/x.ts"], "main's changed paths, read with git diff -z, the merger's unknown key let through");
     assert.equal(mergers(rebased.w), 1);
+    const merger = rebased.w.agents.find((a) => a.role === "run-merger")!;
+    assert.deepEqual(merger.lineFields?.conflicts, { paths: ["a.ts"], overlap: [{ path: "a.ts", stories: ["beta"], other: 1 }] }, "the conflicted paths and main's commits on them, for the merger's line");
+    assert.ok(rebased.w.lines.some((l) => l.includes("alpha rebase conflicted on a.ts;")));
     assert.ok(!rebased.w.lines.some((l) => l.includes("STOPPED")));
     assert.match(stopped.error!.message, /needs the user: both sides rewrote a\.ts/);
     const file = resultPath(unparsed.wt, { id: "alpha", role: "run-merger" });
