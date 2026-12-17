@@ -38,6 +38,7 @@ import { motiveOf, motiveRow, sakeOf, sakeRow } from "./translate-sake.js";
 import { although, expectationHolder } from "./translate-although.js";
 import { ABILITY_TITLE, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAct, noteQuality, predicateAbility, qualityAsVerb, unnamedAct } from "./translate-ability.js";
 import { climateOf, formerBarOf } from "./translate-climate.js";
+import { likenessPairs, memberClaimRows, memberClaimsOf } from "./translate-members.js";
 import { detailPhase, lapsed, phaseOf, stageOf } from "./translate-phase.js";
 import { ownActOf, ownActRow } from "./translate-speech-acts.js";
 import { detailKind, prefixHeads, thingKind } from "./translate-numeric.js";
@@ -822,6 +823,9 @@ export class Translator {
       ? denial.members.map((m) => ({ ...this.substituted(claim, denial, m, { ...ctx, asserted: false }), sign: -1 as const }))
       : (ranked?.heads ?? [{ text: this.claim(claim, ctx), claim }]).map((h) => ({ ...h, sign: ctx.deny ? -1 : sign }));
     if (frames.universal && denial) heads.forEach((h) => (h.sign = -1));
+    // Row 76: a same-role word's B, and each pair of members under a relation with no model, hold where the claim's term does.
+    const more = denial || ranked || frames.universal || ctx.wrap || ctx.deny ? undefined : memberClaimsOf(claim);
+    if (more) memberClaimRows(this, reading, more, heads[0]!.text, ctx);
 
     if (frames.because) return because(this, reading, frames, claim, heads, body, ctx, mayOver);
     if (frames.although) return although(this, reading, frames, heads, body, ctx);
@@ -1103,13 +1107,8 @@ export class Translator {
       const one: Claim = { ...claim, predicate: [kindOf(d)] };
       heads.push({ text: filledHeads(29, { values: { "ls(Id, z)": this.term(z, "z", ctx), K: this.kind(one.predicate[0]!, "g", ctx) } })[0]!.term, claim: one });
     } else if (d.values["role"] === "distribute" && d.key === "overlay:likeness:g" && z.members.every((m) => m.kind === "thing" && m.named)) {
-      z.members.forEach((a, i) =>
-        z.members.forEach((b, j) => {
-          if (i === j) return;
-          const pair: Claim = { roles: { z: a }, predicate: [kindOf({ ...d, hosted: b })], details: [] };
-          heads.push({ text: this.claim(pair, ctx), claim: pair });
-        }),
-      );
+      // Row 28, the verbless case of row 76: the pairs are the list's whole claim, its heads.
+      for (const pair of likenessPairs(z, d)) heads.push({ text: this.claim(pair, ctx), claim: pair });
     } else return undefined;
     this.use(z, d);
     return { heads, one: true };

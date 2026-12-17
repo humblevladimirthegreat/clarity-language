@@ -4885,6 +4885,17 @@
     ],
     "tracked": true
   },
+  "src/interpret/translate-members.test.ts": {
+    "hash": "002575668568",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/interpret/translate-numeric.test.ts": {
     "hash": "4e3ae751a6d0",
     "reads": [
