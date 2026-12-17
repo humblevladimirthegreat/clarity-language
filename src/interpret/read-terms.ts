@@ -14,7 +14,7 @@ import { isParseRejection } from "../parse/try-parse.js";
 import { isTopicPronoun, isGenericPronoun } from "../parse/resolve.js";
 import type { LexWord, Clause, Hosted, GPackage, NpPackage, GCoord, Unit, HUnit, CoordShared, SharedRecord, NpCoord, VpCoord } from "../parse/types.js";
 import { classOf, rowOf } from "./classes.js";
-import { type Here, link, thing, termValues, builtValues, stemOf, unread, frameOf, detailOf, wordDetailOf, wordValues, previousSentence, wordKey, nextSentence, unpick, takesParty, unpickStandIn, unpickOn, holderHostValues, resumedRelation } from "./read-context.js";
+import { type Here, link, valuedLink, thing, termValues, builtValues, stemOf, unread, frameOf, detailOf, wordDetailOf, wordValues, previousSentence, wordKey, nextSentence, unpick, takesParty, unpickStandIn, unpickOn, holderHostValues, resumedRelation } from "./read-context.js";
 import { listFrames, noKindBinder, joinModifiers } from "./read-joins.js";
 import { readParse, readDependent, holderFrame, holderParty, readIsland, readUnit } from "./read.js";
 import type { Term, Reading, Detail, Link, Frame, FragmentPart } from "./types.js";
@@ -228,7 +228,7 @@ export function spanTerm(word: LexWord, here: Here): Term {
   if (family.kind !== "writingSpan") return thing(word);
   // An opaque span, an empty one, or a named span (a title, spans-as-words.md) is a literal term.
   if (family.bracket === "<" || !family.payload.trim() || family.marks.includes("@") || family.marks.includes("^@")) {
-    return { kind: "literal", word, payload: family.payload, values: wordValues(word) };
+    return { kind: "literal", word, payload: family.payload, values: wordValues(word, here.ctx.options.tables) };
   }
   const aside = asideDetail(word, here);
   if (aside) {
@@ -253,7 +253,7 @@ function mentionTerm(word: LexWord, here: Here): Term {
   const family = word.family;
   const payload = family.kind === "writingSpan" ? family.payload : "";
   const content = family.kind === "writingSpan" && family.bracket === "[" ? quoteReadings(word, here, true) : [];
-  return { kind: "literal", word, payload, values: wordValues(word), ...(content.length ? { content } : {}) };
+  return { kind: "literal", word, payload, values: wordValues(word, here.ctx.options.tables), ...(content.length ? { content } : {}) };
 }
 
 /** An aside (`th(…)`, `ɡ(…)`, `w(…)`, `h(…)`): a detail whose content is the aside's own readings (spans.md#asides-th). */
@@ -261,7 +261,7 @@ export function asideDetail(word: LexWord, here: Here): Detail | undefined {
   const family = word.family;
   if (family.kind !== "writingSpan" || family.bracket !== "(") return undefined;
   const readings = quoteReadings(word, here);
-  return { ...detailOf("unit:writingSpan", word, "aside"), content: readings, hosted: { kind: "quote", word, readings } };
+  return { ...detailOf("unit:writingSpan", word, "aside", here.ctx.options.tables), content: readings, hosted: { kind: "quote", word, readings } };
 }
 
 /** The term a role phrase's head word builds, kept by its word so a later pronoun that resumes it points at it. */
@@ -274,9 +274,9 @@ export function headTerm(word: LexWord, here: Here, clause: Clause): Term {
 export function buildHeadTerm(word: LexWord, here: Here, clause: Clause): Term {
   const family = word.family;
   const ctx = here.ctx;
-  if (ctx.blanks.has(word)) return { kind: "blank", word, values: wordValues(word) };
+  if (ctx.blanks.has(word)) return { kind: "blank", word, values: wordValues(word, here.ctx.options.tables) };
   // A number resume (`drager`, number-markers.md#number-endings) is a pronoun on the number it resumes.
-  if (family.kind === "number" && !ctx.anaphors.has(word)) return { kind: "number", word, stem: family.stem, values: { ...wordValues(word), ...termValues(word) } };
+  if (family.kind === "number" && !ctx.anaphors.has(word)) return { kind: "number", word, stem: family.stem, values: { ...wordValues(word, here.ctx.options.tables), ...termValues(word) } };
   if (family.kind === "foreign") return { kind: "literal", word, payload: family.payload };
   if (family.kind === "writingSpan") return spanTerm(word, here);
   if (family.kind === "content" && word.ending === "n" && family.roots.length === 1) {
@@ -302,18 +302,18 @@ export function buildHeadTerm(word: LexWord, here: Here, clause: Clause): Term {
   switch (word.reading) {
     case "standIn": {
       const dependent = clause.dependent ? readDependent(clause, here) : undefined;
-      here.reading.links.push(link("standIn", "lexReading:standIn", [word], dependent ? { to: dependent.id } : {}));
+      here.reading.links.push(valuedLink("standIn", "lexReading:standIn", [word], here.ctx.options.tables, dependent ? { to: dependent.id } : {}));
       return dependent ? { kind: "clause", reading: dependent } : pronoun(word, here);
     }
     case "standInNamed": {
       // On a noun letter the sentence after it is its content, as after `darl` (stand-in-roles.md#speech-act-verbs).
       const dependent = clause.dependent?.orodo === word ? readDependent(clause, here) : undefined;
-      here.reading.links.push(link("standIn", "lexReading:standInNamed", [word], dependent ? { to: dependent.id } : {}));
+      here.reading.links.push(valuedLink("standIn", "lexReading:standInNamed", [word], here.ctx.options.tables, dependent ? { to: dependent.id } : {}));
       invariant(word.family.kind === "joinMarker", `a named stand-in is a join-series word: ${word.raw}`);
       return dependent ? { kind: "clause", reading: dependent, named: word.family.series } : pronoun(word, here);
     }
     case "standInBack":
-      here.reading.links.push(link("standInBack", "lexReading:standInBack", [word], prevTo(here)));
+      here.reading.links.push(valuedLink("standInBack", "lexReading:standInBack", [word], here.ctx.options.tables, prevTo(here)));
       return pronoun(word, here);
     case "greeting":
       here.reading.frames.push(frameOf("lexReading:greeting", word, here));
@@ -380,7 +380,7 @@ export function modifier(word: LexWord, here: Here, into: Detail): void {
     return;
   }
   if (!row) unread(here, "noRow", key, word);
-  const detail = wordDetailOf(key, word, row?.cls.startsWith("detail:") ? row.cls.slice(7) : "degree", row);
+  const detail = wordDetailOf(key, word, row?.cls.startsWith("detail:") ? row.cls.slice(7) : "degree", row, here.ctx.options.tables);
   resumedRelation(word, here, detail.values);
   // A plain `/w/` resume (`welazer`, *very* again) names the earlier degree word it resumes (resume-sense.md#resuming-in-a-different-role):
   // its pronoun, with the resolver's antecedent, is the detail's hosted term, as a `/h/` resume's is.
@@ -415,12 +415,12 @@ export function hostedTerm(hosted: Hosted | undefined, here: Here, clause: Claus
         join: hosted.boundJoin.join,
         members: [bound, ...hosted.boundJoin.members].map((w) => headTerm(w, here, clause)),
         shared: [],
-        values: wordValues(hosted.boundJoin.join),
+        values: wordValues(hosted.boundJoin.join, here.ctx.options.tables),
         parts: [],
       }
     : headTerm(bound, here, clause);
   const details: Detail[] = [];
-  if (hosted.amount) details.push(detailOf("slot:hosted", hosted.amount, "amount"));
+  if (hosted.amount) details.push(detailOf("slot:hosted", hosted.amount, "amount", here.ctx.options.tables));
   for (const adj of hosted.adjs ?? []) details.push(adjDetail(adj, here, clause));
   addDetails(term, unitAmounts(details));
   return term;
@@ -460,7 +460,7 @@ export function adjDetail(pkg: GPackage, here: Here, clause: Clause): Detail {
   const aside = asideDetail(word, here);
   const row = aside ? undefined : classOf(key);
   if (!row && !aside) unread(here, "noRow", key, word);
-  const detail = aside ?? wordDetailOf(key, word, row?.cls.startsWith("detail:") ? row.cls.slice(7) : "adjective", row);
+  const detail = aside ?? wordDetailOf(key, word, row?.cls.startsWith("detail:") ? row.cls.slice(7) : "adjective", row, here.ctx.options.tables);
   if (row?.cls.startsWith("frame:")) detail.frames = [frameOf(key, word, here)];
   // A role word with the ability vowel (`gwuzaruyoxam`, can-and-cant.md#role-ability) names the role, with *can* over it
   // as the ability vowel in a verb is: the `xFamily:ability` frame (`role.ability`).
@@ -472,14 +472,14 @@ export function adjDetail(pkg: GPackage, here: Here, clause: Clause): Detail {
   unpick(detail);
   if (pkg.asOf) {
     // The as-of pair: the `/w/` word and its bound, the time the adjective holds as of (as-of.md#as-of).
-    const asOf = detailOf("slot:asOf", pkg.asOf.word, "time");
+    const asOf = detailOf("slot:asOf", pkg.asOf.word, "time", here.ctx.options.tables);
     if (pkg.asOf.bound) asOf.hosted = headTerm(pkg.asOf.bound, here, clause);
     else resumedSnapshot(pkg.asOf.word, here, asOf);
     detail.details = [...(detail.details ?? []), asOf];
   }
   if (pkg.likeness) {
     // The likeness pair: the `/w/` word and its model, the `/b/` the adjective's degree matches (relations.md#likeness).
-    const likeness = detailOf("slot:likeness", pkg.likeness.word, "likeness");
+    const likeness = detailOf("slot:likeness", pkg.likeness.word, "likeness", here.ctx.options.tables);
     if (pkg.likeness.bound) likeness.hosted = headTerm(pkg.likeness.bound, here, clause);
     detail.details = [...(detail.details ?? []), likeness];
   }
@@ -545,7 +545,7 @@ function hDetail(unit: HUnit, here: Here, clause: Clause): Detail {
   const row = classOf(key);
   if (!row) unread(here, "noRow", key, word);
   const kind = row?.cls.startsWith("detail:") ? row.cls.slice(7) : row?.cls.startsWith("frame:") ? "frame" : "adverb";
-  const detail = wordDetailOf(key, word, kind, row);
+  const detail = wordDetailOf(key, word, kind, row, here.ctx.options.tables);
   const frame = row?.cls.startsWith("frame:") ? frameOf(key, word, here) : undefined;
   if (frame) detail.frames = [frame];
   for (const w of unit.modifiers) modifier(w, here, detail);
@@ -598,7 +598,7 @@ export function readCovarying(members: Reading[], words: LexWord[], join: LexWor
     }
     return scale;
   });
-  const direction = wordValues(join)["series"] === "uo" ? "opposite" : "same";
+  const direction = wordValues(join, here.ctx.options.tables)["series"] === "uo" ? "opposite" : "same";
   here.reading.links.push(link("covarying", "reading:covarying", [], { values: { direction, scales: scales.join(",") } }));
 }
 
@@ -618,7 +618,7 @@ function sharedDetails(shared: CoordShared[], here: Here, clause: Clause, factor
   });
   if (factor) {
     // *Twice as … as*: the factor counts the shared scale (comparatives.md, `npJoinClose.factor`).
-    const amount = detailOf(wordKey(factor), factor, "amount");
+    const amount = detailOf(wordKey(factor), factor, "amount", here.ctx.options.tables);
     const scale = out[out.length - 1];
     if (scale) scale.details = [...(scale.details ?? []), amount];
     else out.push(amount);
@@ -652,7 +652,7 @@ type Part = { members: Term[]; join?: LexWord; values?: Record<string, string>; 
 function boundOf(join: LexWord | undefined, landmark: LexWord | undefined, here: Here, clause: Clause): Detail | undefined {
   if (!join || join.family.kind !== "joinMarker" || !join.family.hook) return undefined;
   const hosted = landmark ? headTerm(landmark, here, clause) : here.ctx.anaphors.has(join) ? pronoun(join, here) : undefined;
-  return { ...detailOf("word:hookedJoin", join, "bound"), construction: "word.hookedJoin", ...(landmark ? { words: [join, landmark] } : {}), ...(hosted ? { hosted } : {}) };
+  return { ...detailOf("word:hookedJoin", join, "bound", here.ctx.options.tables), construction: "word.hookedJoin", ...(landmark ? { words: [join, landmark] } : {}), ...(hosted ? { hosted } : {}) };
 }
 
 /**
@@ -660,7 +660,7 @@ function boundOf(join: LexWord | undefined, landmark: LexWord | undefined, here:
  * the tag vowels in `values.tag` and the ending in `values.ending`, since they say which tag names what, and how.
  */
 function tagLink(word: LexWord, here: Here): Link {
-  const out = link("tag", "slot:tag", [word], { values: wordValues(word) });
+  const out = link("tag", "slot:tag", [word], { values: wordValues(word, here.ctx.options.tables) });
   here.reading.links.push(out);
   return out;
 }
@@ -671,9 +671,9 @@ function listTerm(parts: Part[], here: Here, bound?: Detail, shared: Detail[] = 
   const join = [...joins].reverse().find((j) => j !== undefined);
   const members = parts.flatMap((p) => p.members);
   // A fill-ask join with no items is the blank itself (questions.md#fill-ask; `ask:fillAsk`).
-  if (join && members.length === 0 && here.ctx.blanks.has(join)) return { kind: "blank", word: join, values: wordValues(join), details: [...(bound ? [bound] : []), ...shared] };
+  if (join && members.length === 0 && here.ctx.blanks.has(join)) return { kind: "blank", word: join, values: wordValues(join, here.ctx.options.tables), details: [...(bound ? [bound] : []), ...shared] };
   // Each fence's join says what that fence does (joins.md#right-close), so each part keeps its join's values.
-  for (const part of parts) if (part.join) part.values = wordValues(part.join);
+  for (const part of parts) if (part.join) part.values = wordValues(part.join, here.ctx.options.tables);
   for (const part of parts) for (const marker of part.details ?? []) unpickOn(part, marker);
   const frames = listFrames(joins.filter((j) => !j || !noKind.has(j)), here);
   for (const j of noKind) noKindBinder(j, here);
@@ -682,7 +682,7 @@ function listTerm(parts: Part[], here: Here, bound?: Detail, shared: Detail[] = 
     ...(join ? { join } : {}),
     members,
     shared: sharedOf(joins, here, noKind),
-    values: join ? { ...(parts.find((p) => p.join === join)?.values ?? wordValues(join)) } : {},
+    values: join ? { ...(parts.find((p) => p.join === join)?.values ?? wordValues(join, here.ctx.options.tables)) } : {},
     parts,
     ...(frames.length ? { frames } : {}),
     ...(bound ? { bound } : {}),
@@ -709,7 +709,7 @@ function barTerm(unit: HUnit, here: Here, clause: Clause, holder?: HUnit): Term 
     if (party) frame.party = party;
   }
   bar.frames = [frame];
-  const box = detailOf("slot:bar", unit.word, "frame");
+  const box = detailOf("slot:bar", unit.word, "frame", here.ctx.options.tables);
   for (const w of unit.modifiers) modifier(w, here, box);
   // A holder word right before a PLAN or WANT bar (bars.md#bars: `theyomalazun thalom`) makes the bar that person's
   // and covers only that pair, so its frame is held in the bar's frame and never reaches the clause (rule 2).
@@ -825,7 +825,7 @@ export function vpTerm(coord: VpCoord, here: Here, clause: Clause): Term {
     const labels = new Map<LexWord, Detail>();
     for (const hv of part.hostedVerbs ?? []) {
       const hosted = hostedTerm(hv.hosted, here, clause);
-      if (hosted) labels.set(hv.verb, { ...detailOf("slot:hosted", hv.verb, "hosted"), hosted });
+      if (hosted) labels.set(hv.verb, { ...detailOf("slot:hosted", hv.verb, "hosted", here.ctx.options.tables), hosted });
     }
     const verbOf = (w: LexWord, at: Here): Term => {
       const term = verbTerm(w, at);

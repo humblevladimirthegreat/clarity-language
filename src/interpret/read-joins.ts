@@ -66,7 +66,7 @@ export function joinModifiers(mods: LexWord[] | undefined, join: LexWord | undef
       const pairing = link("pairing", key, join ? [w, join] : [w]);
       here.reading.links.push(pairing);
       here.ctx.pairings.push({ link: pairing, marker: w });
-    } else if (row?.cls === "detail:unpicked" && join) marks.push(detailOf(key, w, "unpicked"));
+    } else if (row?.cls === "detail:unpicked" && join) marks.push(detailOf(key, w, "unpicked", here.ctx.options.tables));
     else unread(here, row ? "unplaced" : "noRow", key, w);
   }
   return marks;

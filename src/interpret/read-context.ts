@@ -20,7 +20,7 @@ import type {
 import { formatNumberGroup } from "../parse/morph-gloss-tables.js";
 import { type ClassRow, classOf, overlayClassKey, rowOf } from "./classes.js";
 import { namesNothing } from "./read-rows.js";
-import { hookJob, joinRelationJob } from "./inventory-jobs.js";
+import { jobOfForm, jobOfFormIn } from "../forms/inventory.js";
 import { toneFrame } from "./tones.js";
 import type { Detail, Frame, Link, LinkKind, Reading, ReadingId, Term, Unread } from "./types.js";
 
@@ -175,7 +175,11 @@ function spanValues(word: LexWord): Record<string, string> {
   return values;
 }
 
-export function wordValues(word: LexWord): Record<string, string> {
+/**
+ * A word's values. A join-relation's job comes from the inventory of `tables`; with no tables it has no job and gives
+ * its overlay's gloss, as any other overlay does.
+ */
+export function wordValues(word: LexWord, tables: ClassifyTables | undefined): Record<string, string> {
   const family = word.family;
   const values: Record<string, string> = { ...numberValues(word) };
   if (family.kind === "say") Object.assign(values, SAY_VALUES(word));
@@ -197,7 +201,8 @@ export function wordValues(word: LexWord): Record<string, string> {
   if (family.kind === "hook" && word.ending) values["series"] = family.form.slice(0, -word.ending.length);
   if (family.kind === "writingSpan") Object.assign(values, spanValues(word));
   // A join-relation is its row's job, on `/ɡ/` and `/h/` alike (join-relations.md#join-relations); any other overlay its gloss.
-  const job = word.overlay?.kind === "join_relation" ? joinRelationJob(word.overlay.senseForm) : undefined;
+  // fallback: optional data: a read with no tables (ReadOptions.tables) has no inventory to name a join-relation's job by
+  const job = word.overlay?.kind === "join_relation" && tables ? jobOfForm(tables.inventory, "overlay.joinRelation", word.overlay.senseForm) : undefined;
   if (job) values["job"] = job;
   else if (word.overlay) values["gloss"] = word.overlay.gloss;
   if (word.ending && family.kind !== "say") values["ending"] = word.ending;
@@ -275,14 +280,15 @@ export type Here = {
   pendingHook?: Detail | undefined;
 };
 
-export function frameOf(key: string, word: LexWord | undefined, here: Here | undefined): Frame {
+/** A frame for `key` on `word`; `tables` are the read's (`here`'s), passed apart only where there is no `here`. */
+export function frameOf(key: string, word: LexWord | undefined, here: Here | undefined, tables: ClassifyTables | undefined = here?.ctx.options.tables): Frame {
   const row = classOf(key);
   if (!row || !row.cls.startsWith("frame:")) {
     if (here) here.reading.unread.push({ construction: constructionFor(key, word), key, ...(word ? { word } : {}), reason: "noRow" });
     return { family: "unknown", construction: constructionFor(key, word), key, anchor: "", words: word ? [word] : [], values: {} };
   }
   const family = row.cls.slice("frame:".length) as Frame["family"];
-  const values = word ? wordValues(word) : {};
+  const values = word ? wordValues(word, tables) : {};
   // An opaque span's frame (a loan word on a describing letter, `h<allegro>`; spans.md#pos) has no readings to hold its
   // words, so it keeps them.
   if (word?.family.kind === "writingSpan" && word.family.bracket === "<") values["payload"] = word.family.payload;
@@ -317,7 +323,7 @@ export function holderHostValues(word: LexWord, tables: ClassifyTables | undefin
 export function fromScope(frame: ScopeFrame, tables: ClassifyTables | undefined): Frame {
   // A tone mark has no word of its own (tone-marks.md#showing-your-tone).
   if (frame.tone) return toneFrame(frame.tone);
-  const out = frameOf(frame.key, frame.word, undefined);
+  const out = frameOf(frame.key, frame.word, undefined, tables);
   if (frame.holderHost) out.values = { ...holderHostValues(frame.word, tables), ...out.values };
   // A reaction is its root under `/y/` (speech-moves.md#interjections-reactions): the root is what it reacts with.
   if (frame.key === "edge:interjection" && frame.word?.family.kind === "content") out.values["root"] = frame.word.family.roots.join("");
@@ -408,21 +414,21 @@ export function framedMember(coord: NpCoord, term: Term, under: Frame, here: Her
 }
 
 /** A detail whose key must have a classification row (`rowOf`): a constant key, or one a row was already found for. */
-export function detailOf(key: string, word: LexWord, kind: string): Detail {
-  return detailAt(rowOf(key).anchor, key, word, kind);
+export function detailOf(key: string, word: LexWord, kind: string, tables: ClassifyTables | undefined): Detail {
+  return detailAt(rowOf(key).anchor, key, word, kind, tables);
 }
 
 /**
  * A detail for a key built from a word, which the caller looked up with `classOf` and, on a miss, recorded as `noRow`
  * (interpreter.md#classification-table); the detail then has no anchor.
  */
-export function wordDetailOf(key: string, word: LexWord, kind: string, row: ClassRow | undefined): Detail {
+export function wordDetailOf(key: string, word: LexWord, kind: string, row: ClassRow | undefined, tables: ClassifyTables | undefined): Detail {
   // fallback: a word's key with no row reads with no anchor; the caller recorded it as noRow
-  return detailAt(row?.anchor ?? "", key, word, kind);
+  return detailAt(row?.anchor ?? "", key, word, kind, tables);
 }
 
-function detailAt(anchor: string, key: string, word: LexWord, kind: string): Detail {
-  const values = wordValues(word);
+function detailAt(anchor: string, key: string, word: LexWord, kind: string, tables: ClassifyTables | undefined): Detail {
+  const values = wordValues(word, tables);
   // A plain content word's root is what the adjective, adverb or degree word says (clause.md#adjectives-ɡ).
   if (word.reading === "ordinary" && word.family.kind === "content") values["root"] = word.family.roots.join("");
   // An ability word's root is the act or quality it says *can* of (can-and-cant.md#ability): `guzemexam` and
@@ -480,10 +486,16 @@ export function stemOf(word: LexWord): string {
 }
 
 /** The link kinds whose one word's meaning the solver reads off `values` (interpreter.md#links). */
-const VALUED_LINKS: ReadonlySet<LinkKind> = new Set(["linker", "discourse", "hookResume", "polar", "standIn", "standInBack"]);
+export type ValuedLinkKind = Extract<LinkKind, "linker" | "discourse" | "hookResume" | "polar" | "standIn" | "standInBack">;
 
-export function link(kind: LinkKind, key: string, words: LexWord[], extra: Partial<Link> = {}): Link {
-  const values = VALUED_LINKS.has(kind) && words.length === 1 ? linkValues(words[0]!, kind) : undefined;
+/** A link whose kind's solver reads no word's values; a valued kind's link is {@link valuedLink}. */
+export function link(kind: Exclude<LinkKind, ValuedLinkKind>, key: string, words: LexWord[], extra: Partial<Link> = {}): Link {
+  return { kind, key, anchor: rowOf(key).anchor, words, ...extra };
+}
+
+/** A link of a valued kind: its one word's values, read with the read's `tables` ({@link linkValues}). */
+export function valuedLink(kind: ValuedLinkKind, key: string, words: LexWord[], tables: ClassifyTables | undefined, extra: Partial<Link> = {}): Link {
+  const values = words.length === 1 ? linkValues(words[0]!, kind, tables) : undefined;
   return { kind, key, anchor: rowOf(key).anchor, words, ...(values ? { values } : {}), ...extra };
 }
 
@@ -491,15 +503,17 @@ export function link(kind: LinkKind, key: string, words: LexWord[], extra: Parti
  * A link word's values: its gloss as the morph gloss gives it (a sentence linker's, a discourse hook's, a join word's),
  * and, for a word built from a vowel series and an ending (a hook, a polar word, a stand-in), `series` and `ending`.
  */
-function linkValues(word: LexWord, kind: LinkKind): Record<string, string> {
+function linkValues(word: LexWord, kind: ValuedLinkKind, tables: ClassifyTables | undefined): Record<string, string> {
   // A discourse hook is its row's job alone (hooks.md#discourse-hooks); its word stays on the link. Every discourse
   // hook that parses has a row, so one without is a parser and table mismatch, not a word to gloss.
   if (kind === "discourse" && word.family.kind === "hook") {
-    const job = hookJob(word.family.form);
-    if (!job) throw new Error(`discourse hook \`${word.family.form}\` has no row in the hook jobs table`);
+    // fallback: optional data: a read with no tables (ReadOptions.tables) has no inventory to name the hook's job by
+    if (!tables) return {};
+    const job = jobOfFormIn(tables.inventory, "closed.discourseHook", word.family.form);
+    if (!job) throw new Error(`discourse hook \`${word.family.form}\` has no row in inventory ${tables.inventory.name}`);
     return { job };
   }
-  const values = wordValues(word);
+  const values = wordValues(word, tables);
   const family = word.family;
   let gloss: string | undefined;
   // A hook's `series` comes with its word's values; a point-back hook glosses by its landmark job (*there*).
