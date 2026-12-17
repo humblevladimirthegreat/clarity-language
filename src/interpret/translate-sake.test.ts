@@ -57,8 +57,34 @@ describe("translate: a motive word on a clause (row 58, for-a-sake.md#sake-prefe
     assert.equal(await ask([text], "zazozon vezuyol theyomazozon."), "yes");
   });
 
-  it("prescription, `hual` after it, MAY beside it, a list claim, or no claim stays left", () => {
-    for (const text of ["zazozon vezuyol thawethem.", "zazozon vezuyol thawethom hual.", "zazozon thomam vezuyol thawethom.", "zazozon zalazun zal vezuyol thawethom.", "thawethum blawan."]) {
+  it("`hual` after it, MAY beside it, a list claim, or no claim stays left", () => {
+    for (const text of ["zazozon vezuyol thawethom hual.", "zazozon thomam vezuyol thawethom.", "zazozon zalazun zal vezuyol thawethom.", "thawethum blawan."]) {
+      assert.deepEqual(translate(logOf(text), { lexicon: tables }).left.map((l) => l.key), ["lexReading:sake"], text);
+    }
+  });
+});
+
+describe("translate: a prescription on a clause (row 77, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, for-a-sake.md#whose-stake)", () => {
+  it("is sake(T, Who, Sake, e, Ending), the speaker's stake or the `bl-` party's, and the act does not hold", async () => {
+    for (const [text, act, who] of [["zazozon vezuyol thawethem.", "ezuyo\\(z\\(azozo\\)\\)", 'sp\\("a"\\)'], ["zalazun vabuyol thawethem blazozon.", "abuyo\\(z\\(alazu\\)\\)", "azozo"], ["zahelan vozuyel thobathel blwuzor.", "ozuye\\(z\\(ahela\\)\\)", "ahela"]] as const) {
+      const t = translate(logOf(text), { lexicon: tables });
+      assert.deepEqual(t.left, [], text);
+      assert.match(t.program, new RegExp(`^holds\\(sake\\(${act},${who},\\w+,e,[lmr]\\)\\) :- on\\("t:0\\.0"\\)\\.$`, "m"), text);
+      assert.doesNotMatch(t.program, new RegExp(`^holds\\(${act}\\)`, "m"), text);
+    }
+    assert.equal(await ask(["zalazun vabuyol thawethem blazozon."], "zalazun vabuyol thawethem blazozon."), "yes");
+    assert.equal(await ask(["zalazun vabuyol thawethem blazozon."], "zalazun vabuyol."), "unknown");
+  });
+
+  it("a first mention in the act is its kind, not asserted", () => {
+    const t = translate(logOf("zazozon vezuyol dowal thawethem."), { lexicon: tables });
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^holds\(sake\(ezuyo\(z\(azozo\),d\(owa\)\),sp\("a"\),awe,e,m\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.doesNotMatch(t.program, /^holds\(isa\(nm/m);
+  });
+
+  it("beside MAY, or with no claim, stays left", () => {
+    for (const text of ["zazozon thomam vezuyol thawethem.", "thawethem."]) {
       assert.deepEqual(translate(logOf(text), { lexicon: tables }).left.map((l) => l.key), ["lexReading:sake"], text);
     }
   });

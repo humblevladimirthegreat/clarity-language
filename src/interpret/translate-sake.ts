@@ -63,7 +63,44 @@ export function sakeRow(tr: Translator, reading: Reading, s: SakeClaim): void {
   tr.lines.push(`% ${reading.id}`, `on(${id}).`, ...out);
 }
 
-/** Row 58's stance vowels: met, unmet and preference (`e`, prescription, stays left). */
+/**
+ * Row 77 (ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, for-a-sake.md#whose-stake): prescription
+ * `the` on a clause alone, the act that ought to happen for a sake. The sake frame it takes, or undefined: a reading
+ * with no frame but the one prescription word (and the first mentions it brings), on a claim with no list, clause or
+ * blank of its own.
+ */
+export function prescriptionOf(reading: Reading): Frame | undefined {
+  const { claim } = reading;
+  const sakes = reading.frames.filter((f) => f.key !== "slot:newMember");
+  const f = sakes.length === 1 ? sakes[0] : undefined;
+  if (!f || f.key !== "lexReading:sake" || f.values["stanceVowel"] !== "e" || !f.values["root"] || !f.values["ending"]) return undefined;
+  if (!Object.keys(f.values).every((k) => SAKE_VALUES.has(k)) || f.content?.length || f.hosted || f.inner?.length) return undefined;
+  if (reading.unread.length || reading.stanceLists?.length || reading.links.some((l) => l.kind !== "anaphor")) return undefined;
+  if (!claim.verb || claim.clauses || isEmptyClaim(claim) || claimTerms(claim).some((t) => t.kind === "list")) return undefined;
+  return f;
+}
+
+/**
+ * Row 77's rules: `holds(sake(T, Who, Sake, e, Ending)) :- on(Id).` and no `holds(T)`, since with `e` the act ought to
+ * happen and is not said to; row 58's term, `Who` the `bl-` party after the sake word, else the turn's speaker. The act
+ * is not asserted, so a first mention in it is written as its kind, as under a say word.
+ */
+export function prescriptionRow(tr: Translator, reading: Reading, f: Frame): void {
+  const id = str(reading.id);
+  const out: string[] = [];
+  const ctx: Ctx = { reading, id, subst: new Map(), asserted: false, out };
+  const { root, stanceVowel, ending } = f.values;
+  const who = f.party ? tr.term(f.party, "b", ctx) : tr.speaker(reading);
+  const text = `sake(${tr.claim(reading.claim, ctx)},${who},${name(root!)},${name(stanceVowel!)},${name(ending!)})`;
+  // No pool: the claim the term holds is the act's, which this reading does not claim (row 58 pools none either).
+  tr.rule(ctx, text, []);
+  tr.use(...reading.frames);
+  if (!accountReading(tr, reading, readingParts(reading))) return;
+  tr.readings.push(reading.id);
+  tr.lines.push(`% ${reading.id}`, `on(${id}).`, ...out);
+}
+
+/** Row 58's stance vowels: met, unmet and preference (`e`, prescription, is row 77's). */
 const MOTIVE_VOWELS: ReadonlySet<string> = new Set(["o", "a", "u"]);
 
 /**

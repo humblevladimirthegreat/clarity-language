@@ -14,6 +14,16 @@ export const grammar = {
       shape: "word",
       summary: "prescription the",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "stance.e" }],
+      solve: {
+        fn: "prescriptionRow",
+        table: {
+          row: 77,
+          title: "A prescription on a clause: the act that ought to happen for a sake, and whose stake it is",
+          keys: "`lexReading:sake` on `/th/` (frame:sake), stance vowel `e`, alone on its claim",
+          anchors: "`ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake`, `for-a-sake.md#whose-stake`",
+          program: "Row 58's term and no `holds(T)`: `holds(sake(T, Who, S, e, E)) :- on(Id).`, `T` the claim's term, not asserted (a first mention in it is its kind, as under a say word), the root and ending as row 48 writes them, `Who` the `bl-` party after the sake word, else the turn's speaker (`zazozon vezuyol thawethem.`: `sake(ezuyo(z(azozo)),sp(\"a\"),awe,e,m)`). A prescription beside any other frame (a holder, MAY, a hinge, an attitude, a say word), in a list, with details of its own, on a list claim, a clause list or no claim at all (`thawethem.`) stays left",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "When English puts *should* / *ought to* on doing something for a named sake (*Ahelan ought to sing; it's good for their health*), put a `/th/` word on the clause: sake root, mid-word `th`, **`e`**, then an ending." },
@@ -21,8 +31,12 @@ export const grammar = {
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "That sentence says the singing *ought* to happen." },
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "Advice for a named sake = a `/th/` word on the clause: sake root + mid-word `th` + `e` + ending (a prescription: you have the advice, not the act yet)." },
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "The verb names the act that ought to count toward the sake; the sentence says it ought to happen, not that it is happening" },
+        { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "A sake word with no `/b/` is about *your* sake, so advice for the other person's own good names them in a `bl-` word right after the sake word." },
+        { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "Whose sake: no `/b/` → your own" },
+        { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "`/b/` = whose sake the act serves, not why they would do it." },
+        { anchor: "for-a-sake.md#whose-stake", quote: "A sake word with no `/b/` is about your sake." },
       ],
-      accept: [{ text: "zahelan vozuyel thobathel blwuzor.", teach: true }, { text: "zazozon vezuyol thawethem.", teach: true }, "zalazun vabuyol thawethem blazozon."],
+      accept: [{ text: "zahelan vozuyel thobathel blwuzor.", teach: true }, { text: "zazozon vezuyol thawethem.", teach: true }, { text: "zalazun vabuyol thawethem blazozon.", teach: true }],
       reject: [],
     },
     {
@@ -168,9 +182,7 @@ export const grammar = {
       { anchor: "for-a-sake.md#whose-stake", quote: "This works on every stance and every placement: met, unmet and motive on a noun, and met, unmet, prescription and motive on the clause.", why: "It gives where the `bl-` host reading holds; no rule rejects a `bl-` word after a sake word." },
     ],
     pending: [
-      { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "A sake word with no `/b/` is about *your* sake, so advice for the other person's own good names them in a `bl-` word right after the sake word.", why: "Whose stake a sake word serves is a reading no row states yet." },
       { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "Their reasons are in their mind, and Ageben has no way to say a reason belongs to whoever is acting.", why: "A gap the language states; no row says what has no form." },
-      { anchor: "for-a-sake.md#whose-stake", quote: "A sake word with no `/b/` is about your sake.", why: "Whose stake a sake word serves is a reading no row states yet." },
       { anchor: "for-a-sake.md#whose-stake", quote: "A sake word on the clause, with or without a `bl-` word, is your own remark on what the act serves, so it is one of the words that [stay yours](/clause#which-covers-which): a question or a command asks only about the act.", why: "The `sake` family row's remark (sakes/core.ts) states it; that row lands with the merge." },
     ],
   },
@@ -180,9 +192,6 @@ export const grammar = {
       { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "None of the three applies → drop `the`", why: "advice on when to use the stance, and a gloss contrasting the command `yol`; every ending parses, so no form is ruled out" },
       { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "How firmly the act is put on the listener is a separate choice on `/y/` (`yol` / `yom`, `yal` / `yam`).", why: "a pointer to the speech-act word on `/y/` (speech-moves.md); it states no rule of the sake word" },
     ],
-    pending: [
-      { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "Whose sake: no `/b/` → your own", why: "whose stake a prescription serves is a reading no row states yet: the reader gives the `bl-` word as the sake frame's `party`, and the solver leaves prescription `the` unread (row 58)" },
-      { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "`/b/` = whose sake the act serves, not why they would do it.", why: "whose stake a prescription serves is a reading no row states yet: the reader gives the `bl-` word as the sake frame's `party`, and the solver leaves prescription `the` unread (row 58)" },
-    ],
+    pending: [],
   },
 } satisfies GrammarFile;
