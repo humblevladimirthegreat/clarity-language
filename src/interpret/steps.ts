@@ -76,13 +76,15 @@ export function openCount(claim: Claim): boolean {
 /**
  * The target lists whose members a query term may match in this claim (see the matcher's `infer` switch): the one list
  * of the claim, or the lists a *respectively* link pairs, each with its pairing group. None under a collective verb, and
- * none for a counted object left open ({@link openCount}).
+ * none for a counted object left open ({@link openCount}). A verbless place claim's landmark is one of its terms here,
+ * as it is to a denial (row 75, hooks.md#extra-noun): *at the house and the school* is at each.
  */
 export function claimMemberLists(target: Claim, reading: Reading | undefined): Map<Term, object | undefined> {
   const out = new Map<Term, object | undefined>();
   if (collective(target) || openCount(target)) return out;
   // A pronoun that resumes a list stands for that list (reader rule 6: the reader points it at the list term).
-  const terms = [...Object.values(target.roles), ...target.predicate].filter((t): t is Term => t !== undefined).map(throughAntecedent);
+  const landmark = target.verb ? undefined : target.details.find((d) => d.kind === "place" && !!d.hosted && !!d.words[0])?.hosted;
+  const terms = [...Object.values(target.roles), ...target.predicate, landmark].filter((t): t is Term => t !== undefined).map(throughAntecedent);
   const lists = terms.filter((t): t is ListTerm => t.kind === "list");
   for (const link of reading?.links ?? []) {
     if (link.kind !== "pairing" || !link.partners?.length) continue;

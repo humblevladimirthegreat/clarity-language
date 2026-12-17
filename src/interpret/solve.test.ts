@@ -895,6 +895,12 @@ describe("solve: faithfulness (the 2026-11-19 triage, fixture solve-faithful)", 
     const notBoth = "zazozon zalazun zal zul vowurol.";
     // The list as a statement gives each member's claim (row 11), and the two together are the denial's clash.
     for (const job of [follows, couldBe]) assert.deepEqual(await ask([notBoth], "zazozon zalazun zal vowurol.", job), ["no", "t:0.0"]);
+    // A place claim's landmark list is at each landmark (row 75's list, as a statement), so the same holds of places.
+    const notBothPlaces = "zazozon el blohahal blezahol blal blul.";
+    assert.deepEqual(await ask([notBothPlaces], "zazozon el blohahal blezahol blal."), ["no", "t:0.0"]);
+    assert.deepEqual(await ask([notBothPlaces, "zazozon el blohahal."], "zazozon el blezahol."), ["no", "t:0.0 t:0.1"]);
+    assert.deepEqual(await ask(["zazozon el blohahal blezahol blal."], "zazozon el blezahol."), ["yes", "t:0.0"]);
+    assert.deepEqual((await clashes(said(notBothPlaces, "zazozon el blohahal blezahol blal."), base)).clashes.map((c) => c.readings), [["t:0.0", "t:0.1"]]);
     // One member alone does not clash; with the other stated, it does, and both readings are behind the answer.
     assert.deepEqual(await ask([notBoth], "zazozon vowurol."), ["unknown", ""]);
     assert.deepEqual(await ask([notBoth, "zazozon vowurol."], "zalazun vowurol."), ["no", "t:0.0 t:0.1"]);

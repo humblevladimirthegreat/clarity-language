@@ -124,6 +124,9 @@ export type HeadShape = { open: boolean; list: Term | undefined; denial: ListTer
 type Checked = { reading: Reading; frames: Frames; ctx: Ctx; out: string[]; mayOver: MayOver | undefined; wrapped: Wrap | undefined; own: ReturnType<typeof ownChannel>; acts: Frame[]; talk: Talk; carriedChannel: Link | undefined; carriedNotional: Link | undefined; askers: Frame[] };
 
 
+/** Where a member list sits in its claim: its role or predicate place, or the kind of the place detail that hosts it. */
+const placeIn = (claim: Claim, l: Term): string => claim.details.find((d) => d.hosted === l)?.kind ?? placeOf(claim, l);
+
 export class Translator {
   readonly lines: string[] = [];
   readonly readings: ReadingId[] = [];
@@ -1150,6 +1153,14 @@ export class Translator {
     return shared && ctx.asserted === true && list.members.every((m) => this.newMembers.has(m)) ? shared : undefined;
   }
 
+  /** Member `j` of a member list, as the claim writes it in the list's place: a landmark as its place detail writes one (row 75). */
+  member(claim: Claim, l: ListTerm, j: number, ctx: Ctx): string {
+    const m = l.members[j]!;
+    const place = placeIn(claim, l);
+    if (claim.details.some((d) => d.hosted === l)) return this.term(m, place, { ...ctx, asserted: false });
+    return claim.predicate.includes(l) ? this.kind(m, `${place}${j + 1}`, ctx) : this.term(m, `${place}${j + 1}`, ctx);
+  }
+
   members(reading: Reading, claim: Claim, ctx: Ctx, lists = claimMemberLists(claim, reading)): void {
     if (!lists.size) return;
     const say = ctx.wrap?.kind === "say" ? ctx.wrap : undefined;
@@ -1165,7 +1176,7 @@ export class Translator {
       for (const link of reading.links) if (link.kind === "pairing" && group.some((l) => l.join && link.words.includes(l.join))) this.use(link);
       group.forEach((l, i) => {
         this.use(l);
-        const place = placeOf(claim, l);
+        const place = placeIn(claim, l);
         const ls = this.term(l, place, ctx);
         const v = group.length > 1 ? `X${i + 1}` : "X";
         subst.set(l, { text: v });
@@ -1173,7 +1184,7 @@ export class Translator {
         for (const m of excepted(this, reading.id, l)) body.push({ atom: `${v}!=${m}` });
         const shared = claim.predicate.includes(l) ? undefined : this.sharedDetails(l, ctx);
         l.members.forEach((m, j) => {
-          const enc = claim.predicate.includes(l) ? this.kind(m, `${place}${j + 1}`, ctx) : this.term(m, `${place}${j + 1}`, ctx);
+          const enc = this.member(claim, l, j, ctx);
           this.facts.add(`member(${ls},${enc},${j + 1}).`);
           for (const d of shared ?? []) this.witness(ctx, `detail(${enc},${this.detail(d, ctx)})`, "detail");
         });
@@ -1190,8 +1201,7 @@ export class Translator {
         const s: Subst = new Map(ctx.subst);
         for (const l of group) {
           const m = asMember(l.members[j]!, l);
-          const place = placeOf(claim, l);
-          s.set(l, { text: claim.predicate.includes(l) ? this.kind(l.members[j]!, `${place}${j + 1}`, ctx) : this.term(l.members[j]!, `${place}${j + 1}`, ctx) });
+          s.set(l, { text: this.member(claim, l, j, ctx) });
           c = replaceTerm(c, l, m);
         }
         const skipped = group.some((l) => excepted(this, reading.id, l).includes(s.get(l)!.text));
