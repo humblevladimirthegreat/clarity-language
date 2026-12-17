@@ -391,7 +391,7 @@ const CLAUSE_END = [Period, JoinX, IslandEdge, Force, Polar, Vocative, Interject
  * A named stand-in on `/v/` (`varn`, `vaorn`) with a sentence after it: that sentence is its content, so the verb
  * takes the stand-in type and ends the main clause as `darl` does, and the sentence starts right after it, on any word
  * (stand-in-roles.md#speech-act-verbs). A sentence follows when a subject comes right after the verb, or a verb comes
- * later in the clause. On a verb list the word is one of the list's verbs: a verb or a `/v/` join stands before it, or
+ * later in the clause, before any other stand-in (`zazozon varn darl zalazun vehohel.`: the sentence is `darl`'s). On a verb list the word is one of the list's verbs: a verb or a `/v/` join stands before it, or
  * a `/v/` join closes the verbs from it on. With no sentence after it, the words after it are its own
  * (`zazozon vaorn darth.`).
  */
@@ -406,10 +406,13 @@ function verbStandInTypeAt(token: IToken, before: IToken[], after: IToken[]): To
     next += 1;
   }
   if (after[next] && tokenIs(after[next]!, JoinV)) return undefined;
-  const end = after.findIndex((other) => tokenIs(other, ...CLAUSE_END));
-  const clause = end < 0 ? after : after.slice(0, end);
-  const subject = skipNpPackage(clause, 0, "z") !== undefined;
-  return subject || clause.some((other) => tokenIs(other, V)) ? VStandIn : undefined;
+  const upTo = (ends: TokenType[]): IToken[] => {
+    const end = after.findIndex((other) => tokenIs(other, ...ends));
+    return end < 0 ? after : after.slice(0, end);
+  };
+  if (skipNpPackage(upTo(CLAUSE_END), 0, "z") !== undefined) return VStandIn;
+  // A stand-in ends the verb's clause, so a verb past one belongs to that stand-in's sentence.
+  return upTo([...CLAUSE_END, Odo, HostedOdo, LateOdo]).some((other) => tokenIs(other, V)) ? VStandIn : undefined;
 }
 
 /** The word a `gl-` adjective leans on, by token type ({@link GGlBefore}). */

@@ -283,6 +283,10 @@ describe("parse — stand-in dependents", () => {
     }
     const nested = parseText("zazozon varn vaorn zalazun vehohel.").utterances[0]!.bodies[0]!.clause.dependent!.clause.dependent;
     assert.deepEqual([nested?.orodo.raw, nested?.clause.units.length], ["vaorn", 2]);
+    // Before another stand-in the verb is a plain verb, and the sentence is that stand-in's.
+    for (const [text, standIn] of [["zazozon varn darl zalazun vehohel.", "darl"], ["zazozon varn thahum blarl zalazun vehohel.", "blarl"]] as const) {
+      assert.equal(parseText(text).utterances[0]!.bodies[0]!.clause.dependent?.orodo.raw, standIn, text);
+    }
   });
 
   it("a speech-act verb with no sentence after it, or on a verb list, keeps the words after it", () => {
