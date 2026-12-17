@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 import { replayAsync } from "./git-replay.ts";
 import { SCENES } from "./git-scenes/run-queue-state.ts";
 import { DONE_STORIES_DIR, runLogFile, runRecordFile, runStateDir, STORIES_DIR, phaseName } from "./plan-paths.ts";
-import { blockingDirtyPaths, reportIncidents, reportOutcome, stepCost, stepReading, storySpentLine } from "./run-queue-state.ts";
+import { blockingDirtyPaths, reportIncidents, reportInefficient, reportOutcome, reportSameFix, stepCost, stepReading, storySpentLine } from "./run-queue-state.ts";
 import { phaseCostSchema, phaseStep, storedStepCostSchema } from "./backlog-schemas.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 
@@ -26,6 +26,16 @@ describe("run-queue-state", () => {
     assert.equal(reportIncidents("- Outcome: DONE\n- Incidents: the plan gained a phase\n- Inefficient: none\n"), "the plan gained a phase");
     assert.equal(reportIncidents("- Outcome: `DONE`\n- Incidents: `none`\n"), "none");
     assert.equal(reportIncidents("**Outcome:** DONE\n**Units:** 1\n**Inefficient:** none\n"), null);
+  });
+
+  it("reads a phase report's Inefficient and Same fix again lines, none when a report has neither", () => {
+    const report = "HANDOFF\n- Incidents: none\n- Checks: verify: PASS\n- Inefficient: a wide grep\n- Same fix again: `docs/backlog/ideas/root-cause/reply-splices.md`\n";
+    assert.equal(reportInefficient(report), "a wide grep");
+    assert.equal(reportSameFix(report), "docs/backlog/ideas/root-cause/reply-splices.md");
+    assert.equal(reportSameFix("**Outcome:** DONE\n**Same fix again:** none\n"), "none");
+    const old = "HANDOFF\n- Incidents: none\n- Checks: verify: PASS\n";
+    assert.equal(reportInefficient(old), "none");
+    assert.equal(reportSameFix(old), "none");
   });
 
   it("gives a story's cost in dollars, a step's own whether or not it shared the window", () => {
