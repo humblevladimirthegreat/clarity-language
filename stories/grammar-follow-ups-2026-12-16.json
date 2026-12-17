@@ -1,7 +1,32 @@
 {
   "created": "2026-12-16T22:13:30.086Z",
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 64
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 64
+        },
+        "id": "runner-1",
+        "model": "fable",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 0
+      }
+    ],
+    "status": "running",
+    "stops": 1,
+    "takenUp": "2026-12-17T14:38:04.602Z"
   },
   "priority": {
     "at": "2026-12-16T22:13:30.086Z",

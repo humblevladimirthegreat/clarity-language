@@ -61181,5 +61181,619 @@
       "id": "root-cause-signals",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T14:23:12.465Z",
+    "by": "runner",
+    "command": {
+      "kind": "settings-merge-counted"
+    },
+    "seq": 3403,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T14:23:12.614Z",
+    "by": "runner",
+    "command": {
+      "id": "root-cause-signals",
+      "key": "stopAfter",
+      "kind": "settings-mark",
+      "on": false
+    },
+    "seq": 3404,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T14:37:48.460Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "transport": "session"
+      },
+      "kind": "settings-set"
+    },
+    "seq": 3405,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T14:38:02.354Z",
+    "by": "user",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-17T14:38:02.338Z",
+      "reloaded": false,
+      "resumed": false,
+      "runCeiling": 84,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 3406,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T14:38:04.538Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T14:38:04.533Z",
+      "id": "gap-classes-small-merges",
+      "kind": "taken-up"
+    },
+    "seq": 3407,
+    "subject": {
+      "id": "gap-classes-small-merges",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:38:04.607Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T14:38:04.602Z",
+      "id": "grammar-follow-ups-2026-12-16",
+      "kind": "taken-up"
+    },
+    "seq": 3408,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-16",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:38:07.236Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-small-merges",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3409,
+    "subject": {
+      "id": "gap-classes-small-merges",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:38:07.265Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-follow-ups-2026-12-16",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3410,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-16",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:38:07.278Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-small-merges",
+      "kind": "run-started"
+    },
+    "seq": 3411,
+    "subject": {
+      "id": "gap-classes-small-merges",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:38:07.288Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-follow-ups-2026-12-16",
+      "kind": "run-started"
+    },
+    "seq": 3412,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-16",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:38:09.837Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "transport": "session"
+      },
+      "kind": "settings-set"
+    },
+    "seq": 3413,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T14:38:11.130Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-follow-ups-2026-12-16",
+      "kind": "phase-started"
+    },
+    "seq": 3414,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-16",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:38:12.696Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-follow-ups-2026-12-16",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 64
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 64
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 0
+      }
+    },
+    "seq": 3415,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-16",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:38:12.708Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-follow-ups-2026-12-16",
+      "kind": "stopped",
+      "reason": "phase 1 was not launched: the driver session's heartbeat is 30 min old (conduct: FAIL report missing tmp/state/full-runs/grammar-follow-ups-2026-12-16-phase-1.md exit 3 session grammar-follow-ups-2026-12-16-phase-owner-p1-2e0fe645); open the driver session and keep its `npm run launch-driver -- wait` running (queues.md#the-driver-session)"
+    },
+    "seq": 3416,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-16",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:52:14.877Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-small-merges",
+      "kind": "phase-started",
+      "session": "7765b16b-0417-4910-85f5-d5f8e0a7297d"
+    },
+    "seq": 3417,
+    "subject": {
+      "id": "gap-classes-small-merges",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:52:16.865Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.31
+      },
+      "finished": "1",
+      "id": "gap-classes-small-merges",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 64
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 64
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.31
+      }
+    },
+    "seq": 3418,
+    "subject": {
+      "id": "gap-classes-small-merges",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:52:17.022Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-small-merges",
+      "kind": "finishing"
+    },
+    "seq": 3419,
+    "subject": {
+      "id": "gap-classes-small-merges",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:52:17.048Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T14:52:17.041Z",
+      "id": "gap-classes-small-merges",
+      "kind": "step-begun",
+      "main": "14660bc8136a48410c0a67f224c3983b09911b9a",
+      "step": "retro",
+      "tip": "074275c318ca27f986e180bd9e33bc203fad789b"
+    },
+    "seq": 3420,
+    "subject": {
+      "id": "gap-classes-small-merges",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:52:36.394Z",
+    "by": "user",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-17T14:52:36.381Z",
+      "reloaded": false,
+      "resumed": true,
+      "runCeiling": 84,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 3421,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T14:52:36.821Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T14:52:36.815Z",
+      "id": "gap-classes-small-merges",
+      "kind": "step-begun",
+      "main": "14660bc8136a48410c0a67f224c3983b09911b9a",
+      "step": "retro",
+      "tip": "074275c318ca27f986e180bd9e33bc203fad789b"
+    },
+    "seq": 3422,
+    "subject": {
+      "id": "gap-classes-small-merges",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:52:36.902Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-follow-ups-2026-12-16",
+      "kind": "stop-cleared"
+    },
+    "seq": 3423,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-16",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:54:27.431Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-small-merges",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 64
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 64
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.64
+      }
+    },
+    "seq": 3424,
+    "subject": {
+      "id": "gap-classes-small-merges",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:54:27.476Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T14:54:27.464Z",
+      "id": "gap-classes-small-merges",
+      "kind": "step-begun",
+      "main": "14660bc8136a48410c0a67f224c3983b09911b9a",
+      "step": "rebase",
+      "tip": "bc1d369cb039a90c8a0d1fe5b3135284a9d5329d"
+    },
+    "seq": 3425,
+    "subject": {
+      "id": "gap-classes-small-merges",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:54:27.682Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T14:54:27.657Z",
+      "id": "gap-classes-small-merges",
+      "kind": "step-begun",
+      "main": "14660bc8136a48410c0a67f224c3983b09911b9a",
+      "step": "rebase",
+      "tip": "abad62a95c63cbcacf0ef4ca11b12cc2eb6590d3"
+    },
+    "seq": 3426,
+    "subject": {
+      "id": "gap-classes-small-merges",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:54:30.412Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T14:54:30.394Z",
+      "id": "gap-classes-small-merges",
+      "kind": "step-begun",
+      "main": "14660bc8136a48410c0a67f224c3983b09911b9a",
+      "step": "verify",
+      "tip": "fac2d1a76b6d2671bd784d5593260df2fb91f6d6"
+    },
+    "seq": 3427,
+    "subject": {
+      "id": "gap-classes-small-merges",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:57:42.239Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "ceiling": 74
+      },
+      "kind": "settings-set"
+    },
+    "seq": 3428,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T14:59:24.396Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-small-merges",
+      "kind": "session-added",
+      "session": "a6c74ae8279d18d13"
+    },
+    "seq": 3429,
+    "subject": {
+      "id": "gap-classes-small-merges",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:59:52.766Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-small-merges",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 65
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 64
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0.49
+      }
+    },
+    "seq": 3430,
+    "subject": {
+      "id": "gap-classes-small-merges",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:59:54.410Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T14:59:54.397Z",
+      "id": "gap-classes-small-merges",
+      "kind": "step-begun",
+      "main": "ea11c60deb4f4d09573bce047df924aea97698ba",
+      "step": "verify",
+      "tip": "2a784ab68949c6dac236d6635c07348300d87a83"
+    },
+    "seq": 3431,
+    "subject": {
+      "id": "gap-classes-small-merges",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T15:02:45.380Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 2,
+      "when": "after-story"
+    },
+    "seq": 3432,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T15:03:04.106Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-small-merges",
+      "kind": "session-added",
+      "session": "ab10e2c71e67184e5"
+    },
+    "seq": 3433,
+    "subject": {
+      "id": "gap-classes-small-merges",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T15:03:54.187Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-small-merges",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 65
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 65
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0.48
+      }
+    },
+    "seq": 3434,
+    "subject": {
+      "id": "gap-classes-small-merges",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T15:03:54.225Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T15:03:54.215Z",
+      "id": "gap-classes-small-merges",
+      "kind": "step-begun",
+      "main": "ea11c60deb4f4d09573bce047df924aea97698ba",
+      "step": "merge",
+      "tip": "fc481b328abe78086d91d2943e4e4360ea59b4f0"
+    },
+    "seq": 3435,
+    "subject": {
+      "id": "gap-classes-small-merges",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T15:03:54.448Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T15:03:54.435Z",
+      "id": "gap-classes-small-merges",
+      "kind": "step-begun",
+      "main": "994a0ab664c8f7e799a07cd0a375a8e79836f88f",
+      "step": "fold",
+      "tip": "fc481b328abe78086d91d2943e4e4360ea59b4f0"
+    },
+    "seq": 3436,
+    "subject": {
+      "id": "gap-classes-small-merges",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T15:03:54.890Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T15:03:54.882Z",
+      "id": "gap-classes-small-merges",
+      "kind": "step-begun",
+      "main": "994a0ab664c8f7e799a07cd0a375a8e79836f88f",
+      "step": "cleanup",
+      "tip": "fc481b328abe78086d91d2943e4e4360ea59b4f0"
+    },
+    "seq": 3437,
+    "subject": {
+      "id": "gap-classes-small-merges",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T15:03:55.251Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-small-merges",
+      "kind": "done"
+    },
+    "seq": 3438,
+    "subject": {
+      "id": "gap-classes-small-merges",
+      "kind": "story"
+    }
   }
 ]
