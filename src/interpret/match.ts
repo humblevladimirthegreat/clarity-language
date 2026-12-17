@@ -358,9 +358,15 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
             sharedMatch(query.sharedDetails ?? [], target.sharedDetails ?? [], state, `${at}/shared`),
         ) || tryIn(state, () => inverseRatio(query, target, state, at))
       );
-    case "clause":
+    case "clause": {
       // An `-rn` noun's clause fits only a clause the same word names (`daorn` a confirmation, never `duorn` or `darl`).
-      return target.kind === "clause" && query.named === target.named && claimMatch(query.reading.claim, target.reading.claim, state, at, target.reading);
+      if (target.kind !== "clause" || query.named !== target.named) return false;
+      // A denial inside the sentence is the sentence's own polarity (solver row 64), which no reader of the match
+      // takes from the path: a sentence never fits one that denies it (`deniedMember`), as *said that Lee
+      // paid* is not *said that Lee didn't pay*.
+      const denials = state.listFrames.length;
+      return tryIn(state, () => claimMatch(query.reading.claim, target.reading.claim, state, at, target.reading) && state.listFrames.length === denials);
+    }
     case "quote":
       return target.kind === "quote" && target.word.raw === query.word.raw;
     case "blank":

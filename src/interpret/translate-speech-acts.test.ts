@@ -56,4 +56,54 @@ describe("translate: the speaker's own speech act (row 74, stand-in-roles.md#spe
     // The person told goes before the verb, and the act is still yours.
     assert.deepEqual(besideVerb("zuwen balazun varn zalazun vehohel."), ['holds(ehohe(z(alazu))) :- on("t:0.0").']);
   });
+
+  it("claims the sentence by its own term: its denial, and the group of a joined one", async () => {
+    assert.deepEqual(besideVerb("zuwen varn zalazun vehohel vul."), ['holds(neg(ehohe(z(alazu)))) :- on("t:0.0").']);
+    assert.deepEqual(await clashed("zuwen varn zalazun vehohel vul.", "zalazun vehohel."), [["t:0.0", "t:0.1"]]);
+    // Your denial of a denied sentence claims it.
+    assert.deepEqual(besideVerb("zuwen vuorn zalazun vehohel vul."), ['holds(ehohe(z(alazu))) :- on("t:0.0").']);
+    const joined = "zuwen varn zalazun vehohel xal zahelan veruvol.";
+    assert.ok(besideVerb(joined).includes('holds(grp("t:0.0","d")) :- on("t:0.0").'));
+    assert.equal(await ask([joined], "yel zahelan veruvol."), "yes");
+    assert.equal(await ask(["zuwen vuorn zalazun vehohel xal zahelan veruvol.", "zalazun vehohel."], "yel zahelan veruvol."), "no");
+  });
+});
+
+describe("translate: a sentence after a speech-act verb is its own term (row 64, stand-in-roles.md#speech-act-verbs)", () => {
+  const verbTerm = (text: string) => /^holds\((v[a-z]+rn\(.*)\) :- on\("t:0\.0"\)\.$/m.exec(tr(text).program)?.[1];
+
+  it("a standalone stance join leaves the sentence's term untouched, and is a note on the sentence", async () => {
+    const t = tr("zuwen varn zalazun thul vehohel.");
+    assert.deepEqual(t.left, []);
+    assert.deepEqual(t.notes.map((n) => `${n.reading} ${n.frame.key}`), ["t:0.0/d joinSeries:u:standalone"]);
+    assert.equal(verbTerm("zuwen varn zalazun thul vehohel."), 'varn(z(sp("a")),d(cl(ehohe(z(alazu)))))');
+    assert.equal(await ask(["zuwen varn zalazun thul vehohel."], "yel zalazun vehohel."), "yes");
+  });
+
+  it("a denied sentence is `cl(neg(T))`, which a plain one never fits, either way", async () => {
+    const denied = "zazozon varn zalazun vehohel vul.";
+    assert.deepEqual(tr(denied).left, []);
+    assert.equal(verbTerm(denied), "varn(z(azozo),d(cl(neg(ehohe(z(alazu))))))");
+    assert.equal(await ask([denied], `yel ${denied}`), "yes");
+    assert.equal(await ask([denied], "yel zazozon varn zalazun vehohel."), "unknown");
+    assert.equal(await ask(["zazozon varn zalazun vehohel."], `yel ${denied}`), "unknown");
+  });
+
+  it("a joined sentence is its group's term, whose rules claim nothing while it is only reported", async () => {
+    const joined = "zazozon varn zalazun vehohel xal zahelan veruvol.";
+    const t = tr(joined);
+    assert.deepEqual(t.left, []);
+    assert.equal(verbTerm(joined), 'varn(z(azozo),d(cl(grp("t:0.0","d"))))');
+    assert.match(t.program, /^holds\(ehohe\(z\(alazu\)\)\) :- holds\(grp\("t:0\.0","d"\)\), on\("t:0\.0"\)\.$/m);
+    assert.equal(await ask([joined], `yel ${joined}`), "yes");
+    assert.equal(await ask([joined], "yel zalazun vehohel."), "unknown");
+    // An or list is another sentence, and a sequence keeps its order.
+    assert.equal(await ask([joined], "yel zazozon varn zalazun vehohel xel zahelan veruvol."), "unknown");
+    assert.equal(await ask(["zazozon varn zalazun vehohel xan zahelan veruvol."], "yel zazozon varn zahelan veruvol xan zalazun vehohel."), "unknown");
+  });
+
+  it("a joined sentence that is no group has no row, and is never `cl(be)`", () => {
+    // A first mention in a clause of the sentence.
+    assert.deepEqual(tr("zazozon varn zalazun dodozel vayebel xal zahelan veruvol.").left.map((l) => `${l.reason} ${l.construction}`), ["noRow clauseJoin"]);
+  });
 });

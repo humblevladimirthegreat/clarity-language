@@ -280,7 +280,7 @@ function clauseJob(list: ListTerm): ClauseJob | undefined {
  * The denial on a clause's verb, `vul` after it or `xun` before the clause (clause-sequence.md#clause-sequence), when
  * the verb is its one item and the clause has no other list: the clause is then its claim, denied.
  */
-function verbDenial(claim: Claim): ListTerm | undefined {
+export function verbDenial(claim: Claim): ListTerm | undefined {
   const lists = claimTerms(claim).filter((x): x is ListTerm => x.kind === "list");
   const d = lists[0];
   return d && lists.length === 1 && d === claim.verb && denies(d, "joinSeries:u") && d.members.length === 1 && d.parts.length === 1 ? d : undefined;
@@ -317,6 +317,37 @@ function clauseNode(tr: Translator, t: Term, under?: ClauseJob, grouped = false)
   if (job === "thenNot" && members.some((m) => m.kind === "list")) return undefined;
   if (strict && job === "seq" && !members.every(plainSteps)) return undefined;
   return { kind: "list", list: t, job, members };
+}
+
+/** Whether the joined sentence `content` is a group {@link sentenceGroup} writes: each part has a row, its clauses plain. */
+export function joinedSentence(tr: Translator, content: Reading): boolean {
+  const list = content.claim.clauses;
+  return !!list && clauseNode(tr, list, undefined, true)?.kind === "list";
+}
+
+/**
+ * Row 64: a joined sentence that is another sentence's term (after a speech-act verb, or a stand-in's dependent), as
+ * the one term `grp(Id, K)` that {@link groupItem} gives a group: `Id` the reading that files it (`ctx.id`) and `K`
+ * the sentence's own place under that reading, as a string (`zazozon varn zalazun vehohel xal zahelan veruvol.`:
+ * `grp("t:0.0","d")`), so a question states the group's rules as its statement does, but for the id. Its clauses are
+ * plain, as a group's are ({@link clauseNode}), and the group's rules say what the term means whether or not anything
+ * claims it: they are written once into `ctx.out`, outside the choice, gate and variables of the rule around the
+ * sentence. Undefined when the sentence is no such group ({@link joinedSentence}).
+ */
+export function sentenceGroup(tr: Translator, content: Reading, ctx: Ctx): string | undefined {
+  const list = content.claim.clauses;
+  const node = list && clauseNode(tr, list, undefined, true);
+  if (node?.kind !== "list") return undefined;
+  const slash = content.id.indexOf("/");
+  const out: string[] = [];
+  const item = groupItem(tr, node, ctx.id, str(slash < 0 ? content.id : content.id.slice(slash + 1)), { reading: content, id: ctx.id, subst: new Map(), asserted: false, out }, new Map());
+  for (const member of clauseLeaves(node)) {
+    if (!tr.visited.includes(member)) tr.visited.push(member);
+    tr.use(...member.frames);
+  }
+  tr.use(...clauseLists(node));
+  for (const line of out) if (!ctx.out.includes(line)) ctx.out.push(line);
+  return item.text;
 }
 
 /** The member clauses of `node`, in order. */
@@ -462,7 +493,7 @@ function conjuncts(node: ListNode): { node: ClauseNode; sign: 1 | -1 }[] {
 /**
  * Row 62: a group as one item of an *or* list, a denial or another group (scope-islands.md#clause-groups,
  * joins.md#clause-joins), the term `grp(Key, K)`: `Key` the key of the list it is an item of ({@link orKey}; a group's
- * own term for a group inside it), `K` the item's number. The item's slot `i(Key, K)` fits only the group's own term
+ * own term for a group inside it), `K` the item's number, or for a sentence that is a term its place ({@link sentenceGroup}). The item's slot `i(Key, K)` fits only the group's own term
  * (`Translator.groups`), so row 8's bounds join on it unchanged. Its own items ({@link itemOf}) are keyed by its term.
  *
  * - An *and* list, a sequence, a `xun` list or a denial ({@link conjuncts}) holds just when each item is as it says,
@@ -475,7 +506,7 @@ function conjuncts(node: ListNode): { node: ClauseNode; sign: 1 | -1 }[] {
  *   `em`, and with `em` every item denied too. It is denied when every item is (but `em`), or when two hold (`el`,
  *   `em`); a denied `ael` / `aem` group denies each item.
  */
-function groupItem(tr: Translator, node: ListNode, key: string, k: number, ctx: Ctx, keys: Map<ListTerm, string>): Item {
+function groupItem(tr: Translator, node: ListNode, key: string, k: number | string, ctx: Ctx, keys: Map<ListTerm, string>): Item {
   const text = `grp(${key},${k})`;
   const slot = `i(${key},${k})`;
   tr.groups.set(slot, text);
