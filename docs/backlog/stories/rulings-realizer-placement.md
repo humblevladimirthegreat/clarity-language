@@ -17,7 +17,7 @@
 ---
 Makes the realizer place an extra-noun hook in each shape its row allows, and place every word where the parser attaches it to what the reading says, checking each placement by reading the line back: the third cause of `idea-rulings.md#realizer-causes`, about 67 failed variant trips on 2026-12-17.
 
-**Why `fable`:** it takes over work of the four `rulings-realizer-variants-*` stories, which run on `fable`, and a row whose preferred place reads back otherwise is a ruling on that row.
+**Why `fable`:** it takes over work of the variants stories, which run on `fable`, and a row whose preferred place reads back otherwise is a ruling on that row.
 
 **Design authority:** the canonical places the rows' `prefer` and `preferSlot` name, only where a preferred place reads back as another reading; each such row is ruled by `idea-rulings.md#how-a-ruling-lands`. No form is accepted or rejected.
 

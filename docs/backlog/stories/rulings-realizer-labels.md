@@ -18,7 +18,7 @@
 ---
 Makes the realizer take each number leaf and each titled phrase's labels from the glosser's label functions, so it writes every shape the glosser labels and only glosses `spell` inverts: the first cause of `idea-rulings.md#realizer-causes`, about 119 failed variant trips on 2026-12-17.
 
-**Why `fable`:** it takes over work of the four `rulings-realizer-variants-*` stories, which run on `fable`, and a label that reads back as another value passes the gloss checks unseen.
+**Why `fable`:** it takes over work of the variants stories, which run on `fable`, and a label that reads back as another value passes the gloss checks unseen.
 
 **Design authority:** *none*. No form or reading changes: the realizer writes the labels the glosser already writes, and the round trip checks each.
 
