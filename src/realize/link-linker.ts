@@ -3,8 +3,8 @@
  * `/y/` turn words and a fronted discourse hook (the `linker` opening position, body-order.ts,
  * sentence-linkers.md#sentence-linkers), which links the sentence to the one before it again when read; its link
  * carries its gloss, a linker resumed on `-r` the gloss it resumes (`x-←however`). A topic word (topic.md#topic) is
- * an `/x/` noun the reader records on the same link kind with its root and ending, written in the `topic` position
- * right after any linker.
+ * an `/x/` noun the reader records on the same link kind with its root and ending, written in the same position: a
+ * sentence takes one `/x/` word.
  */
 import { CLOSED, HOUSE_CAST } from "../closed-roots.js";
 import type { ClassifyTables } from "../parse/classify.js";
@@ -46,8 +46,8 @@ export function topicLeaf(values: Record<string, string>, tables: ClassifyTables
 }
 
 /** The link words' lists, each by the opening or body position it fills (body-order.ts). */
-type LinkWordList = "front" | "resumes" | "polar" | "linkers" | "topics";
-const LINK_WORD_LISTS: Readonly<Record<string, LinkWordList>> = { front: "front", resumes: "resumes", polar: "polar", linker: "linkers", topic: "topics" };
+type LinkWordList = "front" | "resumes" | "polar" | "linkers";
+const LINK_WORD_LISTS: Readonly<Record<string, LinkWordList>> = { front: "front", resumes: "resumes", polar: "polar", linker: "linkers" };
 
 /**
  * The link words' list that holds the word of row `id`'s construction: the one for the position its `preferSlot` names.
@@ -60,7 +60,7 @@ export function linkWordsAt(id: string): LinkWordList {
   return list;
 }
 
-/** A linker link with its gloss, written as its `/x/` word at the start of the body; a topic word, after it. */
+/** A linker link with its gloss, written as its `/x/` word at the start of the body; a topic word, in the same place. */
 export const LINKER_LINKS = linkEntry(["linker"], (link, words, tables) => {
   const values = link.values;
   // A linker resumed on -r (`xezer`, sentence-linkers.md#sentence-linkers) links back to the sentence it resumes and
@@ -69,7 +69,7 @@ export const LINKER_LINKS = linkEntry(["linker"], (link, words, tables) => {
     words[linkWordsAt("sentence.bodyClause.Linker")].push(values["ending"] === "r" ? `x-←${values["gloss"]}` : `x-${values["gloss"]}`);
     return true;
   }
-  // A topic span (spans.md#pos: `x[odoze]`, `x@[onuren alazun]`), by its payload, in the topic position.
+  // A topic span (spans.md#pos: `x[odoze]`, `x@[onuren alazun]`), by its payload, in the place its row names.
   if (values?.["payload"] !== undefined && values["bracket"]) {
     words[linkWordsAt("token.linker")].push(payloadGloss("x", values, tables));
     return true;

@@ -28,7 +28,7 @@ Page shape read by code:
 Sections named by data:
 - #continue-x-overview: 1 rejection, 3 grammar row cites (src/grammar/)
 - #past-a-period: 1 rejection, 6 discourse slot cells, 16 grammar row cites (src/grammar/)
-- #sentence-linkers: 2 rejections, 9 closed words, 1 interpreter class, 3 discourse slot cells, 12 grammar row cites (src/grammar/)
+- #sentence-linkers: 2 rejections, 9 closed words, 1 interpreter class, 3 discourse slot cells, 13 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- sentence-linkers.md
 -->
@@ -185,27 +185,28 @@ A [stand-in](/dependents#dependent-clauses) is the word that holds the place of 
 ### Sentence linkers {#sentence-linkers}
 <!-- Agent summary: six sentence linkers = `/x/` + the root's abstract `-m`; each connects a finished sentence to the one after it and says how the next claim relates to the last. `xahom` therefore (moves forward from the last claim; the last claim is why it holds, as with because), `xezem` however (contrasts), `xugorom` meanwhile (holds at the same time), `xevewom` next (the next frame; also opens a new frame like turn-initial so: talk moves on, topic cleared), `xugohum` but (against the continuation the last claim led you to expect; harder push-back than however), `xavedam` by the way (opens a side topic, topic cleared). A sentence starting with `xan` reads as one starting with `xevewom` (same link, topic cleared); with `xun`, as `xevewom` and the clause denied as `vul` denies it (`zazozon vehohel. xun zazozor vowurol.` = Azozon sits. Then Azozon doesn't walk.). The roots keep ordinary content readings under other role letters. A linker reaches back to one sentence, the one ending at the period before it; several claims → clause-join them into that sentence (`zodozel vowurol xam zogozel veruvol. xahom zalazun vehohel.`). Firm `-l` on three, when the link holds with no room for doubt (the pinned / open traits of knowing.md#ending-traits on the settled-to-passing scale, as on MAY: `-l` settled, `-m` middle; cue `-l` ≈ lasting, the link holds): `xahol` it follows that (deduction: next claim must hold if the last does), `xezel` nevertheless / even so (contrast stands whatever the last claim said), `xugohul` on the contrary (last claim blocked outright, next claim replaces it: `zalazun vezuvel vul. xugohul zalazun veruvol.`). No other root makes a linker: any other `/x/` content word is a topic word (`-l` / `-m` / `-n` keep their content jobs, `xodozel` the dog, `xodozem` loyalty, `xazozon` Azozon; `-r` returns); `-r` on a linker stem = ordinary resume of the latest earlier linker of that stem, the same linker again, likewise (`zalazun vuvuvul. xahom zazozon veruvol. xahor zahelan vehohel.`); with no earlier linker of that stem, its fallback = the topic return (`xezer`). Placement: start of a sentence only; before them only `/y/` turn words or a fronted discourse hook; never after a clause join; never opening the sentence after a stand-in (it belongs to the dependent). Linker and topic word never share a sentence: topic word as its own sentence, then the linker (`xazozon. xezem zalazun veruvol.`). New turn with its own act word: act word first, linker starts the body (`zazozon vehohel. yem xevewom zawan vowurol.`, `zalazun veruvol. yel xavedam zawan vebal.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #sentence-linkers | rows b4e7f3f75a84 | prose d58d2b1e1acc | confirmed by agent 2026-12-17, prose changed
+stamp: #sentence-linkers | rows 3ac0747aa077 | prose d58d2b1e1acc | confirmed by agent 2026-12-17, prose unchanged
 rows: 2 (src/grammar/speech/turns.ts)
 row sentence.bodyClause.Linker | placement | allowed
   template: [sentence] linker:linker body:…+
   at: sentenceStart
   reads: link | key unit:linker
   prefer: slot linker | realizer linkerDenial
-  also cites: speech-moves.md#continue-x, speech-moves.md#continue-x
+  also cites: speech-moves.md#continue-x, speech-moves.md#continue-x, sentence-linkers.md#sentence-linkers
   accept: zodozel vowurol. xahom zogozel veruvol.
-  teach: zodozel vowurol. xahom zogozel veruvol.
+  teach: zodozel vowurol. xahom zogozel veruvol. ; xazozon. xezem zalazun veruvol.
+  reject: zazozon vowurol. xavedam xodozel zalen vowurol.
 row token.linker | word | allowed
   slot: linker
   reads: link | key unit:linker
-  prefer: slot topic | realizer topicLeaf
+  prefer: slot linker | realizer topicLeaf
   solve: fn talkRules | holds(cause(Prior, Next)) :- on(Id).
   also cites: speech-moves.md#continue-x
   accept: zodozel vowurol. xahom zogozel veruvol.
   teach: zodozel vowurol. xahom zogozel veruvol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #sentence-linkers | rows 6cc6e00e350e | prose d58d2b1e1acc | confirmed by agent 2026-12-17, prose changed
+stamp: #sentence-linkers | rows 6cc6e00e350e | prose d58d2b1e1acc | confirmed by agent 2026-12-17, prose unchanged
 rows: 3 (src/grammar/dependents/linkers.ts)
 row linkerMidSentence | predicate | allowed | rejects linkerMidSentence
   slot: linker

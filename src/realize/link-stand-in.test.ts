@@ -9,7 +9,7 @@ import { STAND_IN_BACK_LINKS } from "./link-stand-in.js";
 import { project, type MeaningLink } from "./meaning.js";
 import { realize } from "./realize.js";
 
-const words = () => ({ front: [] as string[], resumes: [] as string[], polar: [] as string[], linkers: [] as string[], topics: [] as string[] });
+const words = () => ({ front: [] as string[], resumes: [] as string[], polar: [] as string[], linkers: [] as string[] });
 const run = (link: Partial<MeaningLink>): boolean => STAND_IN_BACK_LINKS.value(link as MeaningLink, words(), {} as ClassifyTables);
 
 describe("STAND_IN_BACK_LINKS", () => {
