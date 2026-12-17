@@ -59,6 +59,8 @@
 
   "joinSeries:oe:standalone": 0,
 
+  "joinSeries:u:standalone": 1,
+
   "joinSeries:ua": 0,
 
   "joinSeries:uo": 0,
