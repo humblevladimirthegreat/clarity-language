@@ -7,17 +7,25 @@
         "phase": "1",
         "units": 0,
         "usd": 4.63
+      },
+      {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 3.48
       }
     ],
     "finished": [
-      "1"
+      "1",
+      "2"
     ],
-    "phase": "2",
     "phases": [
       "1",
       "2"
     ],
-    "rest": false,
+    "sessions": [
+      "2afa60bf-8077-4a92-86c1-d1a702dea565"
+    ],
     "spent": [
       {
         "after": {
@@ -33,9 +41,67 @@
         "shared": true,
         "step": "phase 1",
         "usd": 4.63
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "id": "runner-2",
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 63
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 62
+        },
+        "id": "runner-3",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 3.48
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 63
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 63
+        },
+        "exit": 0,
+        "id": "runner-4",
+        "shared": true,
+        "step": "retro",
+        "usd": 1.66
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 63
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 63
+        },
+        "id": "runner-5",
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
       }
     ],
-    "status": "running",
+    "status": "done",
     "takenUp": "2026-12-17T12:01:06.480Z"
   },
   "priority": {

@@ -1,5 +1,5 @@
 {
-  "ceiling": 70,
+  "ceiling": 75,
   "contextThreshold": null,
   "fableOverride": false,
   "forceNext": null,
@@ -11,6 +11,6 @@
   "skipRetro": false,
   "stopAfter": null,
   "stopAt": null,
-  "stories": 1,
-  "transport": "session"
+  "stories": null,
+  "transport": "process"
 }
