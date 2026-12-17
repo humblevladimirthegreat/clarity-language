@@ -3,7 +3,7 @@
   "epic": "idea-rulings.md",
   "after": [],
   "related": [],
-  "effort": "xhigh",
+  "effort": "high",
   "model": "fable",
   "size": 2,
   "defer_until": null,
