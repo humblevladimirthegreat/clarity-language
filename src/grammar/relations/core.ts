@@ -342,6 +342,9 @@ export const grammar = {
         { anchor: "social-ties.md#genitive", quote: "No verb, same order = a property of a noun the listener can pick out (`zodozel gelazem om bluwen.` = my dog is big); *is here* keeps `vuzuvem`." },
         { anchor: "social-ties.md#genitive", quote: "Things B uses: places B lives or sits, tools, rides, ideas, B's turn, time or occasion (`zuburol om blazozon vuzuvem.`)." },
         { anchor: "social-ties.md#genitive", quote: "A person on the left parses but is odd: `om` = that person is in B's use, `gegunum` = B owns them (`zazozon om blalazun vowurol.`, `zazozon gegunum blalazun vowurol.`), so *Azozon's friend* takes neither." },
+        { anchor: "social-ties.md#genitive", quote: "After a feeling or trait, `om` says the same: `zazozon devemul om blalazun vayebel.` is *Azozon sees the fear that is in Alazun's use.*" },
+        { anchor: "social-ties.md#genitive", quote: "That is odd too, because B has a feeling or trait rather than uses it." },
+        { anchor: "social-ties.md#genitive", quote: "A feeling or trait on the left reads the same, *in B's use*, so it is odd too, since B has it rather than uses it (`zazozon devemul om blalazun vayebel.`); B's own trait = `/ɡ/` word on B." },
         { anchor: "social-ties.md#genitive", quote: "*for B* = `ol` + `/b/`, on the act (`zazozon dogobal vuruyel ol blalazun.` vs `zazozon dogobal om blalazun vuruyel.`)." },
       ],
       accept: [
@@ -350,6 +353,7 @@ export const grammar = {
         { text: "zodozel gelazem om bluwen.", teach: true },
         "zodozel zogozel zal om blahelan vowurol.",
         { text: "zazozon om blalazun vowurol.", teach: true },
+        { text: "zazozon devemul om blalazun vayebel.", teach: true },
         { text: "zodozel om bluwen vezuvel.", teach: true },
         "zodozel om blawan vezuvel.",
         { text: "zodozel gelazem om blazozon vezuvel.", teach: true },
@@ -440,11 +444,6 @@ export const grammar = {
         why: "The sentence is about `hewem` + `blarl`, whose row `overlay.ewem.h` is in clause/core.ts, which this batch does not edit; a cite there would back it.",
       },
       {
-        anchor: "social-ties.md#genitive",
-        quote: "`om` never names a feeling or trait either: a feeling or trait is something B has, not something B uses.",
-        why: "No slot field names a semantic class (feeling or trait) of the host noun.",
-      },
-      {
         anchor: "social-ties.md#social-relations",
         quote: "With no `bl-` word after a joined subject, the tie points at the other members, as with `gewem` ([likeness](relations.md#likeness)), where the same shape means *alike*.",
         why: "The reading distributes, but the tie words are plain lexicon words with no row in this family, and the row that states a joined subject's distribute is not this file's.",
@@ -469,7 +468,6 @@ export const grammar = {
       { anchor: "social-ties.md#social-relations", quote: "Plain *'s* on a thing = `om`; ownership = `gegunum`.", why: "a pointer back to #genitive, whose backed sentences state both forms" },
     ],
     pending: [
-      { anchor: "social-ties.md#genitive", quote: "Never a feeling or trait (trait = `/ɡ/` word on B).", why: "the parser accepts `om` + `bl-` after any noun, a feeling or trait noun included (`zazozon devemul om blalazun vayebel.`, `zazozon dalazum om blalazun vayebel.`), and no slot field names a semantic class of the host noun" },
       { anchor: "social-ties.md#social-relations", quote: "Joined subject and no `bl-` word → the tie points at the other members (`zazozon zalazun zal gamayam.` = are friends; `zazozon zalazun zal gohuyam.`).", why: "the reader takes a tie word after the join as a SHARED adjective of each member (`shared:distribute`, `slot:adj`) with no landmark, so nothing points at the other members; only the likeness overlay gets each member to each other member (solver row 28)" },
     ],
   },
