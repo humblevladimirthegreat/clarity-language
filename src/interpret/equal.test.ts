@@ -225,6 +225,9 @@ describe("sameReadings: the default tables", () => {
       ["zazozon al blurahal g_3 oel g_5 vowurol.", "zazozon al blurahal g_5 oel g_3 vowurol.", "same"],
       ["zazozon al blurahal g_3 uel g_5 vowurol.", "zazozon al blurahal g_5 uel g_3 vowurol.", "different"],
       ["zazozon oel zahelan vowurol.", "zazozon oel zalazun vowurol.", "different"],
+      // A cite's words that are no sentence compare by spelling, in order (spans.md#exact-approximate-proper).
+      ["zahelan d[ onuren alazun ] vozuyel.", "zahelan d[onuren alazun] vozuyel.", "same"],
+      ["zahelan d[onuren alazun] vozuyel.", "zahelan d[alazun onuren] vozuyel.", "different"],
     ];
     assert.deepEqual(verdicts(rows, tables), rows);
   });

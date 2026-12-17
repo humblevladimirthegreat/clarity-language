@@ -520,7 +520,14 @@ class Canon {
       case "clause":
         return { kind: "clause", reading: this.reading(term.reading, false) };
       case "quote":
-        return { kind: "quote", readings: this.readings(term.readings, true), ...this.extras(term) };
+        // A fragment's words compare by spelling, in order (the quoted words are exact, spans.md#exact-approximate-proper),
+        // and an aside among them by its readings.
+        return {
+          kind: "quote",
+          readings: this.readings(term.readings, true),
+          fragment: term.fragment?.map((part) => ("spelling" in part ? { spelling: part.spelling } : { aside: part.aside, readings: this.readings(part.readings, true) })),
+          ...this.extras(term),
+        };
     }
   }
 

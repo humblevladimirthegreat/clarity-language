@@ -53,7 +53,7 @@ export function payloadGloss(pos: string, values: Readonly<Record<string, string
 }
 
 /** Whether `gloss` spells as `word` alone. */
-function spellsAs(gloss: string, word: string, tables: ClassifyTables): boolean {
+export function spellsAs(gloss: string, word: string, tables: ClassifyTables): boolean {
   try {
     return glossToAgeben(gloss, tables, seriesGlossIndex(tables)) === word;
   } catch (error) {

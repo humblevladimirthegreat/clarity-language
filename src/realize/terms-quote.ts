@@ -1,17 +1,17 @@
 /**
  * Cites as role terms (spans.md#writing): the `TERM_REALIZERS` entry for the `quote` kind, the role letter and the
  * quoted words in square brackets. The words inside are a sentence of their own, which keeps its own act word and frames
- * (quote-contents.md#quote-acts), so each is written as a whole reading; the cite's mark is its `quote` frame's
- * (frames-span.ts).
+ * (quote-contents.md#quote-acts), so each is written as a whole reading; words that are no sentence are written as the
+ * view keeps them (`fragmentGloss`). The cite's mark is its `quote` frame's (frames-span.ts).
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { termEntry } from "./entries.js";
-import type { MeaningReading, MeaningTerm } from "./meaning.js";
+import type { MeaningFragmentPart, MeaningReading, MeaningTerm } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
 import type { RolePos } from "./terms.js";
 import type { Ending } from "./words.js";
 import { claimGloss } from "./claim.js";
-import { spanLabel } from "./terms-literal.js";
+import { spanLabel, spellsAs } from "./terms-literal.js";
 
 /** Each cite's span values (`bracket`, `marks`, `close`), set by its `quote` frame (frames-span.ts) before its term is written. */
 const citeValues = new WeakMap<MeaningTerm, Readonly<Record<string, string>>>();
@@ -33,14 +33,45 @@ export function citeGloss(pos: string, readings: readonly MeaningReading[], writ
   return `${pos}-${label}[${write(readings[0]!)}]${close}`;
 }
 
+/**
+ * A cite whose words are no sentence under `pos` (spans.md#writing: `d[onuren alazun]`, `d-CITE[Onuren | Alazun]`), its
+ * words in written order, as the morph gloss shows them: each spelling as the name it spells, and an aside among them
+ * as `POS-ASIDE[…]`, its sentence written by `write` (span-nesting.md#nesting: `d-CITE[th-ASIDE[h-quiet] | Azozon]`).
+ * Words that are not all names, with no aside among them, are quoted as written (`d-CITE["odoze"]`); with an aside
+ * they have no gloss yet.
+ */
+export function fragmentGloss(pos: string, fragment: readonly MeaningFragmentPart[], write: (reading: MeaningReading) => string, tables: ClassifyTables, values: Readonly<Record<string, string>> = { bracket: "[" }): string {
+  const { label, close } = spanLabel(values);
+  const capital = (word: string): string => `${word.charAt(0).toUpperCase()}${word.slice(1)}`;
+  const names = fragment.every((part) => !("spelling" in part) || (/^[a-z]+$/.test(part.spelling) && spellsAs(capital(part.spelling), part.spelling, tables)));
+  if (!names) {
+    const spellings = fragment.map((part) => ("spelling" in part ? part.spelling : undefined));
+    if (spellings.includes(undefined)) throw new Unrealized("noRule", "a cite of words that are no sentence, not all names, with an aside");
+    return `${pos}-${label}["${spellings.join(" ").replace(/"/g, '""')}"]${close}`;
+  }
+  const words = fragment.map((part) => {
+    if ("spelling" in part) return capital(part.spelling);
+    const [reading, ...rest] = part.readings;
+    if (!reading || rest.length) throw new Unrealized("noRule", `an aside in a cite with ${part.readings.length} sentences`);
+    return `${part.aside}-ASIDE[${write(reading)}]`;
+  });
+  return `${pos}-${label}[${words.join(" | ")}]${close}`;
+}
+
+/** A cite's words under `pos`: its sentence, or the words that are no sentence (`fragmentGloss`). */
+function quoteGloss(term: Extract<MeaningTerm, { kind: "quote" }>, pos: string, tables: ClassifyTables): string {
+  const write = (reading: MeaningReading): string => claimGloss(reading, tables);
+  return term.fragment ? fragmentGloss(pos, term.fragment, write, tables, citeValues.get(term)) : citeGloss(pos, term.readings, write, citeValues.get(term));
+}
+
 /** A cite in a role: its sentence written as a reading of its own, with no end mark. */
 export function quoteRoleWord(term: Extract<MeaningTerm, { kind: "quote" }>, pos: RolePos, _ending: Ending | undefined, tables: ClassifyTables): string {
-  return citeGloss(pos, term.readings, (reading) => claimGloss(reading, tables), citeValues.get(term));
+  return quoteGloss(term, pos, tables);
 }
 
 export const QUOTE_TERMS = termEntry(["quote"], quoteRoleWord);
 
 /** A cite in the verb slot (spans.md#pos: `v[vezohul]`, `v-CITE[v-stop]`): its sentence under `v`. */
 export function quoteVerbWord(term: Extract<MeaningTerm, { kind: "quote" }>, tables: ClassifyTables): string {
-  return citeGloss("v", term.readings, (reading) => claimGloss(reading, tables), citeValues.get(term));
+  return quoteGloss(term, "v", tables);
 }

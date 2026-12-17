@@ -262,8 +262,18 @@ export type Term =
    * `daorn` `ao`: stand-in-roles.md#speech-act-verbs), absent after `darl` and after an `-rn` verb.
    */
   | { kind: "clause"; reading: Reading; named?: string }
-  /** A cite span: its words are readings with their own act word and frames. */
-  | { kind: "quote"; word: LexWord; readings: Reading[]; frames?: Frame[] };
+  /**
+   * A cite span: its words are readings with their own act word and frames; words that are no sentence are its
+   * `fragment` instead, and its `readings` are empty.
+   */
+  | { kind: "quote"; word: LexWord; readings: Reading[]; fragment?: FragmentPart[]; frames?: Frame[] };
+
+/**
+ * A word of a cite whose words are no sentence (spans.md#writing: "Ahelan sang the words “Onuren Alazun.”"), in
+ * written order: its spelling, the quoted words being exact, or an aside among them (`th(hugowul)`), the quoted
+ * speaker's remark, with its letter and its own readings (span-nesting.md#nesting).
+ */
+export type FragmentPart = { spelling: string } | { aside: string; readings: Reading[] };
 
 /** What a link points by: a pronoun's antecedent, a linker's earlier sentence, an answer's blank, and the rest (interpreter.md#links). */
 export type LinkKind =
