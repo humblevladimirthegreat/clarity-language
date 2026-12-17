@@ -3,8 +3,8 @@
  * and realized, the realized sentences joined in order and judged against the original with `sameReadings`.
  */
 import { createHash } from "node:crypto";
-import { canonicalReadings, sameReadings, sameText } from "../interpret/equal.js";
-import { allReadings, readText } from "../interpret/read.js";
+import { canonicalText, sameReadings, sameText } from "../interpret/equal.js";
+import { allReadings } from "../interpret/read.js";
 import type { Reading } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { project, type MeaningReading } from "../realize/meaning.js";
@@ -113,7 +113,7 @@ export function tripEntry(entry: CorpusEntry, tables: ClassifyTables): Trip {
   if (judged.verdict === "unsettled") return { ...done, verdict: "unsettled", key: keyAt(0), detail: judged.pairs?.map((p) => p.join(" / ")).join("; ") };
   if (judged.verdict === "different") {
     if (judged.error) return { ...done, verdict: "different", key: keyAt(0), path: "parse", detail: judged.error };
-    const path = firstDifference(canonicalReadings(readText(entry.ageben, tables), tables).sentences, canonicalReadings(readText(out.ageben, tables), tables).sentences);
+    const path = firstDifference(canonicalText(entry.ageben, tables).sentences, canonicalText(out.ageben, tables).sentences);
     return { ...done, verdict: "different", key: keyAt(differenceIndex(path)), path };
   }
   if (out.ageben === entry.ageben) return { ...done, verdict: "ok", key: keyAt(0) };
