@@ -1,6 +1,6 @@
 # Ageben grammar audit: where the complexity sits (metrics)
 
-Source: `GRAMMAR_FILES` (`src/grammar/index.ts`), set rows expanded with `expandRows`, family = `familyOf`. Counted by `tmp/scratch/grammar-audit/count-rows.ts` (rerun: `npx --no-install tsx tmp/scratch/grammar-audit/count-rows.ts`). Page words: `docs/grammar/{beginner,intermediate,advanced}/*.md` (whitespace words), H3 = `### ` lines, assigned to a family by its files' `prose.judged`. D-ids: rows of the *By design* table on `design-decisions.md` whose *Owning page* is one of the family's pages, plus D-ids named by its closed rows (union).
+Source: `GRAMMAR_FILES` (`src/grammar/index.ts`), set rows expanded with `expandRows`, family = `familyOf`. Counted by `scripts/lib/design-search/count-rows.ts` (rerun: `npx --no-install tsx scripts/lib/design-search/count-rows.ts`). Page words: `docs/grammar/{beginner,intermediate,advanced}/*.md` (whitespace words), H3 = `### ` lines, assigned to a family by its files' `prose.judged`. D-ids: rows of the *By design* table on `design-decisions.md` whose *Owning page* is one of the family's pages, plus D-ids named by its closed rows (union).
 
 ## Totals
 

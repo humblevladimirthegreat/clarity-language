@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, it } from "node:test";
+
+import { REPO_ROOT } from "../../../src/repo-paths.js";
+import { applyCandidate, clusters, designCost, oneApart, RANKED_TERMS, REPORTED_TERMS, syllables, treeDesign, verdictOf, type Terms } from "./cost.js";
+
+const base = treeDesign();
+const cost = designCost(base);
+const terms = (over: Partial<Terms>): Terms => ({ exceptions: 10, rules: 10, inventory: 10, speaker: 10, listener: 10, singability: 10, ...over });
+
+describe("design-search cost", () => {
+  it("counts each exception grammar-exceptions.md lists, once", () => {
+    const page = readFileSync(join(REPO_ROOT, "docs/meta/grammar-exceptions.md"), "utf8");
+    const block = page.slice(page.indexOf("<!-- generated:grammar-exceptions"), page.indexOf("<!-- /generated -->"));
+    const rows = block.split("\n").filter((line) => line.startsWith("| ") && !line.startsWith("| Where |"));
+    assert.equal(cost.whole.parts.listed, rows.length);
+    assert.equal(
+      cost.families.reduce((n, f) => n + f.parts.listed, 0),
+      rows.length,
+    );
+  });
+
+  it("holds six terms, ranked and reported apart, and no total", () => {
+    assert.deepEqual(Object.keys(cost.whole.terms).sort(), [...RANKED_TERMS, ...REPORTED_TERMS].sort());
+    assert.ok(cost.families.length > 20);
+  });
+
+  it("counts a set row once under rules, and a family that states no dimension as not searchable", () => {
+    const joins = cost.families.find((f) => f.name === "joins")!;
+    const written = base.files.filter((f) => f.file.startsWith("src/grammar/joins/")).flatMap((f) => f.constructions ?? []);
+    assert.equal(joins.parts.rows, written.filter((r) => r.status === "allowed" || r.status === "unruled").length);
+    assert.ok(written.some((r) => r.eachMember));
+    const compounds = cost.families.find((f) => f.name === "compounds")!;
+    assert.equal(compounds.searchable, false);
+    assert.equal(compounds.terms.exceptions, compounds.parts.listed);
+  });
+
+  it("respells a traded member and drops a removed row", () => {
+    const [set, byJob] = [...base.sets].find(([name]) => name.startsWith("closed."))!;
+    const [job, form] = [...byJob][0]!;
+    const row = base.files.flatMap((f) => f.constructions ?? []).find((r) => r.status === "allowed" && !r.eachMember)!;
+    const after = applyCandidate(base, { name: "probe", trade: { [set]: { [job]: `${form}aa` } }, rows: { remove: [row.id] } });
+    const next = designCost(after).whole;
+    assert.equal(next.terms.speaker, cost.whole.terms.speaker + 2);
+    assert.equal(next.parts.rows, cost.whole.parts.rows - 1);
+    assert.throws(() => applyCandidate(base, { name: "bad", trade: { "closed.none": {} } }), /no inventory set/);
+    assert.throws(() => applyCandidate(base, { name: "bad", rows: { remove: ["no.such.row"] } }), /no written row/);
+  });
+
+  it("gives the verdict by the first term that differs, never by a sum", () => {
+    assert.deepEqual(verdictOf(terms({}), terms({ singability: 99 })), { verdict: "same" });
+    assert.deepEqual(verdictOf(terms({}), terms({ rules: 9, speaker: 50 })), { verdict: "improvement", term: "rules", by: -1 });
+    assert.deepEqual(verdictOf(terms({}), terms({ exceptions: 11, speaker: 0 })), { verdict: "trade", term: "speaker", by: -10 });
+    assert.deepEqual(verdictOf(terms({}), terms({ inventory: 11 })), { verdict: "worse", term: "inventory", by: 1 });
+  });
+
+  it("measures a spelling", () => {
+    assert.equal(syllables("zazozon"), 3);
+    assert.equal(syllables("glonumul"), 3);
+    assert.equal(syllables("xl"), 1);
+    assert.ok(oneApart("al", "ol"));
+    assert.ok(oneApart("al", "ael"));
+    assert.ok(oneApart("tha", "a"));
+    assert.ok(!oneApart("tha", "zua"));
+    assert.ok(!oneApart("al", "al"));
+    assert.ok(!oneApart("al", "um"));
+    assert.equal(clusters("glonumul"), 1);
+    assert.equal(clusters("thala"), 0);
+  });
+});

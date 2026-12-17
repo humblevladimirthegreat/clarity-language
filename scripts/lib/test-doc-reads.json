@@ -267,6 +267,14 @@
     ],
     "tracked": true
   },
+  "scripts/design-search.test.ts": {
+    "hash": "eceace86e21e",
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/engine-diff-run.test.ts": {
     "hash": "5b9bca75de1a",
     "reads": [
