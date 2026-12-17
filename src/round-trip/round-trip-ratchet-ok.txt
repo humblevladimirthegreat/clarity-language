@@ -2009,6 +2009,7 @@ spans-as-words.md d4a517cb0f glegol x[odoze] zalen gamezem.
 spans-as-words.md e2e98aa091 glegol z[odoze] gamezem.
 spans-as-words.md e5c6fccf8d zalazun d@<iPhone> vayebel.
 spans-as-words.md e9d4de9d42 d^@[onuren alazun]
+spans-as-words.md f631519ac7 zazozon hewem blodozel bl@<Ann> bal vezuvel.
 spans-as-words.md fee64c9e4f glegol z[zazozon vozuyel] gamezem.
 spans.md 0942339c6a zalazun varuyol darl zazozon vozuyel.
 spans.md 0a68f2a52f zodozel gerulol vowurol th(zazozon vezuyol).
