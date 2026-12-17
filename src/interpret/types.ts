@@ -186,6 +186,13 @@ export type Term =
       /** The term already read from the bound word; never bound here (reader rule 6). */
       antecedent?: Term;
       /**
+       * A share, a role pointer on `-m` (pronouns.md#share): the participant's part in the event, a term of its own and
+       * never the participant, so a share has no `antecedent`. `of` is the term read from the word the resolver's bind
+       * names, the one whose part it is, and `event` the reading whose claim holds that word, absent when the word is
+       * outside the readings of this parse (an aside's share of a word outside it). `values.part` says which part.
+       */
+      share?: { of: Term; event?: Reading };
+      /**
        * A bound pronoun's ending, which says which one it names (`ending`: `r` the same one, `l` a new one, `m` a share;
        * pronouns.md#a-new-one, #share), and a resume's pinned sense (`sense`: `l` / `m`; resume-sense.md#resume-sense).
        */

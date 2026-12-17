@@ -29,6 +29,9 @@ const word = (w: LexWord): string => w.raw;
 const words = (ws: LexWord[]): string => ws.map(word).join(" ");
 
 /** One line for a term; a nested clause or quote shows its reading ids. */
+/** A share's part (pronouns.md#share): whose part it is and the event's reading, never an antecedent arrow. */
+const sharePart = (share: { of: Term; event?: Reading }): string => ` part of ${formatTerm(share.of)}${share.event ? ` in ${share.event.id}` : ""}`;
+
 export function formatTerm(term: Term | undefined): string {
   if (!term) return "-";
   const tail = (details?: Detail[], frames: Frame[] | undefined = "frames" in term ? term.frames : undefined): string =>
@@ -41,7 +44,7 @@ export function formatTerm(term: Term | undefined): string {
     case "we":
       return `${term.kind} ${term.word.raw}${tail(term.details)}`;
     case "pronoun":
-      return `pronoun ${term.word.raw}${term.antecedent ? ` -> ${formatTerm(term.antecedent)}` : ""}${tail(term.details)}`;
+      return `pronoun ${term.word.raw}${term.antecedent ? ` -> ${formatTerm(term.antecedent)}` : ""}${term.share ? sharePart(term.share) : ""}${tail(term.details)}`;
     case "blank":
       return `blank ${term.word.raw}${tail(term.details)}`;
     case "literal":

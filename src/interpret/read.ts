@@ -40,7 +40,7 @@ import { throughAntecedent } from "./steps.js";
 import { placeTones } from "./tones.js";
 import type { Detail, Frame, Link, Reading, ReadingId, StanceList, Term } from "./types.js";
 import { clauseGroups, clauseListValues, denyThenNot, isThenNot } from "./read-clauses.js";
-import { modifier, asideDetail, hostedTerm, pronoun, discourseTo, pointsBack, headTerm, buildHeadTerm, adjDetail, addDetails, npTerm, vpTerm, gTerm, prevTo, spanTerm, readCovarying } from "./read-terms.js";
+import { modifier, asideDetail, hostedTerm, pronoun, discourseTo, pointsBack, headTerm, buildHeadTerm, adjDetail, addDetails, npTerm, vpTerm, gTerm, prevTo, spanTerm, readCovarying, shareEvents } from "./read-terms.js";
 /** The inventory job lookups the realizer goes back from a job with (src/interpret/inventory-jobs.ts). */
 export { hookJobGloss, joinRelationGloss } from "./inventory-jobs.js";
 
@@ -928,6 +928,7 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
     dependents: new Map(),
     lists: new Map(),
     pairings: [],
+    shares: [],
   };
   for (const record of info?.shared ?? []) ctx.shared.set(record.join, [...(ctx.shared.get(record.join) ?? []), record]);
   const goodbyeAt = new Set((info?.goodbyes ?? []).map((g) => `${g.utteranceIndex}.${g.bodyIndex}`));
@@ -1001,6 +1002,7 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
   // A tone on a word, a span or an island sits on what it colors (tone-marks.md#showing-your-tone); a rest-of-sentence tone
   // came in with the scope frames.
   if (info?.tones) placeTones(out, allReadings(out), info.tones);
+  shareEvents(ctx.shares, allReadings(out));
   return out;
 }
 

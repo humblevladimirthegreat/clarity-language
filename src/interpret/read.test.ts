@@ -255,6 +255,23 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     assert.ok(kind?.kind === "thing" && !kind.named);
   });
 
+  it("pronouns.md#share: a share is the participant's part in the event, with no antecedent; a later `-r` pointer reaches the share", () => {
+    const readings = readText("zazozon dalazun vabuvul. zahelan dwuzem vayebel. zalazun dwuder vayebel.", tables);
+    const share = readings[1]!.claim.roles.d;
+    assert.ok(share?.kind === "pronoun" && share.share && !share.antecedent);
+    assert.ok(share.share.of === readings[0]!.claim.roles.z && share.share.event === readings[0]);
+    assert.deepEqual([share.values?.["part"], share.values?.["ending"]], ["z", "m"]);
+    // The person, on `-r`, stays an antecedent.
+    const person = readText("zazozon dalazun vabuvul. zahelan dwuzer vayebel.", tables)[1]!.claim.roles.d;
+    assert.ok(person?.kind === "pronoun" && !person.share && person.antecedent?.kind === "thing" && person.antecedent.root === "azozo");
+    const later = readings[2]!.claim.roles.d;
+    assert.ok(later?.kind === "pronoun" && later.antecedent === share);
+    // An unsaid part's share is of the event's verb (pronouns.md#whoever-it-was).
+    const unsaid = readText("dalazun vabuvul. zwuzum genemum.", tables);
+    const whoever = unsaid[1]!.claim.roles.z;
+    assert.ok(whoever?.kind === "pronoun" && whoever.share?.event === unsaid[0] && !whoever.antecedent);
+  });
+
   it("because-and-iff.md:41: a stacked `thebem` takes the `thahum` frame's condition", () => {
     const hinges = (reading: Reading): Frame[] => reading.frames.filter((f) => f.family === "hinge");
     const [needs, fact] = hinges(readText("zazozon vowurol thebem thahum blarl zalazun vezuvel.", tables)[0]!);

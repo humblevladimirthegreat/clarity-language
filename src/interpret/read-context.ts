@@ -250,6 +250,8 @@ export type Ctx = {
   lists: Map<LexWord, Term>;
   /** Each *respectively* link and its `/w/` word, filled once every list is read. */
   pairings: { link: Link; marker: LexWord }[];
+  /** Each share term (pronouns.md#share), given its event once every reading is read (`shareEvents`). */
+  shares: Term[];
 };
 
 export type Here = {

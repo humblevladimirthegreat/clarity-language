@@ -190,13 +190,30 @@ export const grammar = {
       shape: "word",
       summary: "-m the participant's part in the event",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer", endings: ["m"] }],
+      // The reader gives a share no antecedent: its term holds whose part it is and the event (`share`, `pronoun()` in
+      // src/interpret/read-terms.ts), so nothing said of the part is said of the person.
+      solve: {
+        fn: "Translator.term",
+        table: {
+          row: 66,
+          title: "A share: the participant's part in the event",
+          keys: "`anaphor:pointer` (link) on `-m` (`dwuzem`, `zwudem`, `zwuzum`)",
+          anchors: "`pronouns.md#share`",
+          program: "The role's term is the part, `part(E, P)`: `E` the id of the reading whose claim the pointer reaches, `P` the part consonant (`zazozon dalazun vabuvul. zahelan dwuzem vayebel.`: `ayebe(z(ahela),d(part(\"t:0.0\",z)))`). It is never the participant's constant, so a claim about the part derives nothing about the person; two shares of one part of one event are one term, and a later `-r` pointer that reaches the share is that term too. `match()` fits a share only to a share of the same part and reach whose event's claim fits",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "pronouns.md#share", quote: "A pointer with `-m` (a **share**) names the participant's *part* in the event, not the participant." },
+        { anchor: "pronouns.md#share", quote: "That lets you talk about an act, to praise or criticize it, without making it a claim about the person." },
         { anchor: "pronouns.md#share", quote: "Pointer vowels `e`, `a` and `u` work as before: `zwuzam` is *what the other one did*, and `zwuzum` is *what was done, by whoever*." },
       ],
       accept: ["zazozon dalazun vabuvul. zahelan dwuzem vayebel.", "zazozon dalazun vabuvul. zahelan dwudem vayebel.", "zazozon dalazun vabuvul. zalazun dahelan vabuvul. zwuzam genemum."],
       reject: [],
+      differ: [
+        ["zazozon dalazun vabuvul. zahelan dwuzem vayebel.", "zazozon dalazun vabuvul. zahelan dwuzer vayebel."],
+        ["zazozon dalazun vabuvul. zahelan dwuzem vayebel.", "zazozon dalazun vabuvul. zahelan dwudem vayebel."],
+      ],
     },
     {
       // The letters a pointer fills: `enforcePointer` (enforce-binding.ts) runs this row on each pointer word, before its

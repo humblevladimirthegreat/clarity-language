@@ -193,6 +193,7 @@ function pairs(input: FieldInput, tables: ClassifyTables): Pair[] {
     if ("details" in t) t.details?.forEach(detail);
     if ("frames" in t) t.frames?.forEach(frame);
     if (t.kind === "pronoun" && t.antecedent) term(t.antecedent);
+    if (t.kind === "pronoun" && t.share) term(t.share.of);
     if (t.kind === "quote") t.readings.forEach(reading);
   };
   input.readings.forEach(reading);

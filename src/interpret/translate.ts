@@ -250,6 +250,10 @@ export class Translator {
         // The generic pronoun in a role is written as the name its word is (pronouns.md#generic-pronoun); as a holder it is
         // `generic` (translate-say.ts).
         if (t.sort === "generic") return this.term(thing(t.word), place, ctx);
+        // A share is the participant's part in the event, "not the participant" (pronouns.md#share): a term of its own,
+        // by the event's reading and the part, so two shares of one part are one term and nothing said of the part is
+        // said of the person. With no event in the log it is the pronoun's own constant, below.
+        if (t.share?.event && t.values?.["part"]) return `part(${str(t.share.event.id)},${t.values["part"]})`;
         // R4d-8 (stand-in-vowels.md#stand-in-back): a stand-in pointing back is the linked reading's claim, nested and not
         // claimed again, as the forward stand-in's dependent is written.
         const back = ctx.reading.links.find((l) => l.kind === "standInBack" && l.words.includes(t.word) && l.to);

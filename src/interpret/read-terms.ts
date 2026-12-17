@@ -25,7 +25,11 @@ export function pronoun(word: LexWord, here: Here): Term {
   if (bind) here.reading.links.push(link("anaphor", `anaphor:${bind.kind}`, [word], { bind }));
   const at = bind?.antecedent;
   const outer = here.ctx.options.outerTerm;
-  const antecedent = at ? (here.ctx.terms.get(at) ?? here.ctx.lists.get(at) ?? (outer ? outerAntecedent(outer(at), at) : thing(at))) : undefined;
+  const bound = at ? (here.ctx.terms.get(at) ?? here.ctx.lists.get(at) ?? (outer ? outerAntecedent(outer(at), at) : thing(at))) : undefined;
+  // A share names the participant's part in the event, "not the participant" (pronouns.md#share): the term the bind
+  // names is whose part it is, never the share's antecedent. Its event is found once every reading is read (`shareEvents`).
+  const share = bind?.kind === "pointer" && word.ending === "m" && bound ? { of: bound } : undefined;
+  const antecedent = share ? undefined : bound;
   const sort = isTopicPronoun(word) ? "topic" : isGenericPronoun(word) ? "generic" : undefined;
   // A bound pronoun's ending and pinned sense say which one it names (pronouns.md#a-new-one, resume-sense.md); a role
   // pointer's part and pointer vowel say which earlier part it names, and how far back (pronouns.md#role-pointers), and
@@ -39,7 +43,7 @@ export function pronoun(word: LexWord, here: Here): Term {
   const role: Record<string, string> =
     bind?.kind === "role" && family.kind === "x" && family.part && family.reachVowel ? { part: family.part, reach: family.reachVowel } : {};
   // A `-r` that reaches nothing earlier is the one you both already know (pronouns.md#resume-r): its root says which.
-  const known: Record<string, string> = !antecedent && family.kind === "content" ? { root: family.roots.join("") } : {};
+  const known: Record<string, string> = !bound && family.kind === "content" ? { root: family.roots.join("") } : {};
   // A tag pronoun's vowels are the tags it names (tag-pronouns.md#naming-with-a-tag; two stacked, #tag-pairs).
   const tag: Record<string, string> = family.kind === "tag" ? { tag: family.vowels.join("") } : {};
   // A stand-in, bound or not, keeps its vowel (`series`) and ending, which say what it stands in for (stand-in-vowels.md);
@@ -49,9 +53,44 @@ export function pronoun(word: LexWord, here: Here): Term {
     (bind || family.kind === "tag" || family.kind === "joinMarker" || word.reading?.startsWith("standIn")) && word.ending
       ? { ...termValues(word), ...(word.resumeSense ? { sense: word.resumeSense } : {}), ...pointer, ...role, ...known, ...tag }
       : undefined;
-  const term: Term = { kind: "pronoun", word, ...(sort ? { sort } : {}), ...(bind ? { bind } : {}), ...(antecedent ? { antecedent } : {}), ...(values ? { values } : {}) };
+  const term: Term = {
+    kind: "pronoun",
+    word,
+    ...(sort ? { sort } : {}),
+    ...(bind ? { bind } : {}),
+    ...(antecedent ? { antecedent } : {}),
+    ...(share ? { share } : {}),
+    ...(values ? { values } : {}),
+  };
   here.ctx.terms.set(word, term);
+  if (share) here.ctx.shares.push(term);
   return term;
+}
+
+/** The words a term is read from: a list by the join word of each part, as the resolver's bind names it. */
+function termWords(term: Term | undefined): LexWord[] {
+  if (!term || term.kind === "clause") return [];
+  if (term.kind === "thing") return [term.head];
+  return term.kind === "list" ? term.parts.flatMap((part) => (part.join ? [part.join] : [])) : [term.word];
+}
+
+/**
+ * Each share's event (pronouns.md#share: "the participant's *part* in the event"): the reading whose claim holds the
+ * word the share's bind names, as its verb (an unsaid part, pronouns.md#whoever-it-was), in a role, or as a detail
+ * (role-parts.md). Run once every reading is read, over all of them (`allReadings`).
+ */
+export function shareEvents(shares: readonly Term[], readings: readonly Reading[]): void {
+  if (!shares.length) return;
+  const home = new Map<LexWord, Reading>();
+  for (const reading of readings) {
+    const claim = reading.claim;
+    const words = [claim.verb, ...Object.values(claim.roles)].flatMap(termWords).concat(claim.details.flatMap((d) => d.words));
+    for (const word of words) if (!home.has(word)) home.set(word, reading);
+  }
+  for (const term of shares) {
+    const event = term.kind === "pronoun" && term.bind?.antecedent ? home.get(term.bind.antecedent) : undefined;
+    if (term.kind === "pronoun" && term.share && event) term.share.event = event;
+  }
 }
 
 /**
