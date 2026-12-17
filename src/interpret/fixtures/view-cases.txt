@@ -34,9 +34,9 @@ alazun: zodozel veruvol.
 ? yel zahelan vowurol.
 ? yel zodozel veruvol.
 
---- witnesses: heard and saw a LIVE claim
+--- witnesses: heard and saw a LIVE claim; the speaker as a witness keeps said
 azozon: yalazun. zahelan thugem vowurol.
-+ abodun heard, ahelan saw
++ abodun heard, ahelan saw, azozon saw
 ? yel zahelan vowurol.
 
 --- channel chain: LIVE, retold, retold again
