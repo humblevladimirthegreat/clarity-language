@@ -7,7 +7,11 @@
   "related": [],
   "effort": "high",
   "size": 2,
-  "defer_until": null
+  "defer_until": null,
+  "areas": [
+    "tooling",
+    "engine"
+  ]
 }
 ---
 The oracle, as designed in `design-search.md#oracle` and `design-search.md#building`: what a candidate breaks, judged on the real engines.

@@ -6,7 +6,7 @@
 
 **Order:** the epic `design-search.md` reads the inventories and calls the respeller, so its stories wait on story `forms-word-grammar`; none waits on story `forms-word-shapes`.
 
-**Areas:** `engine`
+**Areas:** `language`
 
 **Design authority:** none. No spelling, reading, rejection or message changes. Every generated file equals what is written today, and `npm run engine-diff -- --diff` gives zero differences after each story.
 
