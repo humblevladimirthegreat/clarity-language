@@ -27,6 +27,7 @@ import { nextEndStep, slotStage, type RunStep } from "./story-stage.ts";
 import { heavyRunLogPath, mainCheckoutRoot } from "./heavy-lock.mjs";
 import { latestSample, loadStatusLine, machineLoadLog, readHeavyRuns, readSamples } from "./machine-load.ts";
 import { parallelAdvice, type ParallelAdvice } from "./parallel-advice.ts";
+import { readAdviceMark } from "./advice-mark.ts";
 import { staleLine } from "./run-queue-reload.ts";
 import { readReloadCommand, type ReloadCommand } from "./reload-command.ts";
 import { latestUsage, type RunnerUsage } from "./usage-latest.ts";
@@ -135,12 +136,12 @@ export type StaleCode = { by: string; files: string[]; line: string };
  * The machine load in the runner's status: the last sample's ISO time, its status line and the signals it tripped;
  * `units`, the unit worktrees with a process running in them and those processes' memory in kB, null on a sample
  * taken before the sampler scanned the checkouts (scripts/lib/machine-load-checkouts.ts); `advice`, whether to raise,
- * hold or lower `parallel`, from the last day of both logs (`AdviceView`, scripts/lib/parallel-advice.ts).
+ * hold or lower `parallel`, from the last day of both logs or from the mark (`AdviceView`, scripts/lib/parallel-advice.ts).
  */
 export type RunnerLoad = { at: string; line: string; overloaded: string[]; units: { running: number; kb: number } | null; advice: AdviceView };
 
 /** The advice the runner card shows: the verdict, its line, the rows by stories under way, the heavy runs' line, and whether any failed. */
-export type AdviceView = Pick<ParallelAdvice, "verdict" | "line" | "storiesLine" | "heavyLine" | "failures">;
+export type AdviceView = Pick<ParallelAdvice, "since" | "verdict" | "line" | "storiesLine" | "heavyLine" | "failures">;
 
 /**
  * The last load sample of the main checkout's load log (`root` itself outside git) with the advice for `parallel`
@@ -154,9 +155,9 @@ function loadOf(root: string, parallel: number, now: Date, env: NodeJS.ProcessEn
   const unitKb = Object.entries(sample.checkoutKb ?? {}).reduce((sum, [label, kb]) => (label.startsWith("unit/") ? sum + kb : sum), 0);
   const units = typeof sample.units === "number" ? { running: sample.units, kb: unitKb } : null;
   const runsFile = heavyRunLogPath(main, env, run);
-  const advice = parallelAdvice(cachedRead(file, readSamples), runsFile === null ? [] : cachedRead(runsFile, readHeavyRuns), parallel, now);
-  const { verdict, line, storiesLine, heavyLine, failures } = advice;
-  return { at: sample.t, line: loadStatusLine(sample), overloaded: [...(sample.overload ?? [])], units, advice: { verdict, line, storiesLine, heavyLine, failures } };
+  const advice = parallelAdvice(cachedRead(file, readSamples), runsFile === null ? [] : cachedRead(runsFile, readHeavyRuns), parallel, now, readAdviceMark(main));
+  const { since, verdict, line, storiesLine, heavyLine, failures } = advice;
+  return { at: sample.t, line: loadStatusLine(sample), overloaded: [...(sample.overload ?? [])], units, advice: { since, verdict, line, storiesLine, heavyLine, failures } };
 }
 
 /** Each log's last read, kept while its size and modification time stand, so a poll of the status parses an unchanged log once. */

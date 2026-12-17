@@ -24,8 +24,8 @@ function samples(count: number, stories: number, opts: { overloaded?: number; ov
   }));
 }
 
-/** A heavy run that asked an hour before `NOW`, waited `waitedMs` and ended with `exit`. */
-const run = (waitedMs: number, exit = 0): HeavyRunRecord => ({
+/** A heavy run that asked an hour before `NOW` with `slots` slots, waited `waitedMs` and ended with `exit`. */
+const run = (waitedMs: number, exit = 0, slots = 2): HeavyRunRecord => ({
   checkout: "/repo",
   command: "scripts/build.mjs",
   asked: new Date(NOW.getTime() - 3_600_000).toISOString(),
@@ -33,7 +33,7 @@ const run = (waitedMs: number, exit = 0): HeavyRunRecord => ({
   ranMs: 100_000,
   exit,
   slotsHeld: 1,
-  slots: 2,
+  slots,
 });
 
 describe("parallelAdvice", () => {
@@ -64,6 +64,17 @@ describe("parallelAdvice", () => {
       "slots 2 · 4 runs, wait p90 1m 30s, 1 over 1 min, 1 timed out",
       true,
     ]);
-    assert.deepEqual([parallelAdvice([], [], 1, NOW).storiesLine, parallelAdvice([], [], 1, NOW).heavyLine], ["no samples in the last 24h", "no heavy runs in the last 24h"]);
+    assert.deepEqual([parallelAdvice([], [], 1, NOW).storiesLine, parallelAdvice([], [], 1, NOW).heavyLine], ["no samples in 24h", "no heavy runs in 24h"]);
+  });
+
+  it("reads from the mark when one is set, and counts only the heavy runs at the latest run's slots", () => {
+    const mark = new Date(NOW.getTime() - 90 * 60_000);
+    const advice = parallelAdvice(samples(24, 2), [run(120_000, 0, 1), run(0), run(5_000)], 2, NOW, mark);
+    assert.deepEqual([advice.since, advice.line, advice.storiesLine, advice.heavyLine], [
+      mark.toISOString(),
+      "hold: only 1h 40m at 2 stories since the mark, needs 2h 00m",
+      "[2: 1h 40m 0%]",
+      "slots 2 · 2 runs, wait p90 5.0 s, 0 over 1 min; 1 at other slot counts left out",
+    ]);
   });
 });

@@ -11,9 +11,9 @@ import { renderControls } from "./controls.ts";
 import { byId, type Child, el, fields } from "./dom.ts";
 import { placeLiveScroll } from "./live-log-panel.ts";
 import { liveStories } from "./live-stories.ts";
-import { type RunnerStatus, type RunnerSlot, getJson, showStatusProblem } from "./server.ts";
+import { type RunnerStatus, type RunnerSlot, getJson, post, showStatusProblem } from "./server.ts";
 import { reloadText, unitsText } from "./stage-view.ts";
-import { when } from "./times.ts";
+import { elapsed, when } from "./times.ts";
 
 const statusBox = byId<HTMLDivElement>("status");
 
@@ -22,7 +22,7 @@ export let lastStatus: RunnerStatus | null = null;
 
 /**
  * The **Runner** panel: the runner's own rows, `status` (running or not) first, the `load` and `units` rows from the
- * last load sample, the `parallel`, `by stories` and `heavy` rows of the advice on `parallel` (`adviceRows`), with a `code` row in orange after them while the runner's code is stale, a `backup` row in orange while `origin` lacks events of the backlog's store past the backup's limits, a `reload` row naming who asked for a pending reload and why, the
+ * last load sample, the `parallel`, `measured`, `by stories` and `heavy` rows of the advice on `parallel` (`adviceRows`), with a `code` row in orange after them while the runner's code is stale, a `backup` row in orange while `origin` lacks events of the backlog's store past the backup's limits, a `reload` row naming who asked for a pending reload and why, the
  * doctor's lines (`doctorBlock`), the cards (local
  * slots, then each story in the cloud, then each story a session build has claimed, **Session**), then what this run merged. Each stop shows on its story's card. The settings, the `stopAt` note and the `stopAfter` mark show in the
  * controls, not here. A parked story's card lists the park's decisions
@@ -95,19 +95,34 @@ function loadEntry(load: RunnerStatus["load"]): HTMLElement {
 }
 
 /**
- * The advice on `parallel` from the last day of load samples and heavy runs: the verdict (orange for `lower`, green
- * for `raise`), the time and overload at each number of stories under way, the current one in brackets, and the heavy
- * runs' waits (orange when a heavy run gave up or timed out, or an OOM kill happened). None with no load sample.
+ * The advice on `parallel` from the last day of load samples and heavy runs, or from the mark: the verdict (orange
+ * for `lower`, green for `raise`), the window with its "Measure from now" button (and "Last 24h", which clears a mark),
+ * the time and overload at each number of stories under way, the current one in brackets, and the heavy runs' waits
+ * at the current `HEAVY_SLOTS` (orange when a heavy run gave up or timed out, or an OOM kill happened). None with no
+ * load sample.
  */
-function adviceRows(load: RunnerStatus["load"]): [string, HTMLElement][] {
+function adviceRows(load: RunnerStatus["load"]): [string, Child[]][] {
   if (load === null) return [];
-  const { verdict, line, storiesLine, heavyLine, failures } = load.advice;
+  const { since, verdict, line, storiesLine, heavyLine, failures } = load.advice;
   const tone = verdict === "lower" ? "warn" : verdict === "raise" ? "running" : undefined;
+  const window = since === null ? el("span", "muted", "last 24h") : el("span", undefined, `since ${when(since)} (${elapsed(since, new Date()) ?? "?"})`);
+  const buttons = [markButton("Measure from now", "Read the advice from now on, leaving the earlier samples out; no log line is removed", true)];
+  if (since !== null) buttons.push(markButton("Last 24h", "Clear the mark: read the advice from the last 24 hours again", false));
   return [
-    ["parallel", el("span", tone, line)],
-    ["by stories", el("span", undefined, storiesLine)],
-    ["heavy", el("span", failures ? "warn" : undefined, heavyLine)],
+    ["parallel", [el("span", tone, line)]],
+    ["measured", [window, " ", ...buttons]],
+    ["by stories", [el("span", undefined, storiesLine)]],
+    ["heavy", [el("span", failures ? "warn" : undefined, heavyLine)]],
   ];
+}
+
+/** A small button that sets the advice's mark to now (`on`) or clears it. */
+function markButton(text: string, title: string, on: boolean): HTMLButtonElement {
+  const button = el("button", "small", text);
+  button.type = "button";
+  button.title = title;
+  button.addEventListener("click", () => void post("advice-mark", { on }));
+  return button;
 }
 
 /** The units row: how many unit worktrees have a process running, and their memory, as of the last load sample; muted with none. */

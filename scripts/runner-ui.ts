@@ -11,14 +11,15 @@
 // `{ text, from, size }`, the log `name` (a name `/api/logs` gives; 404 for any other) from byte `from` (default 0; one
 // that is not finite, negative or past the end reads as 0) to its end, at most its last 256 KiB; `/api/live` answers, for each
 // story in a slot of the running runner, its open `claude -p` session and that session's last turns (scripts/lib/live-log.ts);
-// writes as `POST /api/control/{settings,stop,reload,reload-command,start,resume,priority,skip-retro,stop-after,force-next,refill,decide,cloud,cancel,release,move-story,story-flag,story-agent}`, each answering
+// writes as `POST /api/control/{settings,stop,reload,reload-command,advice-mark,start,resume,priority,skip-retro,stop-after,force-next,refill,decide,cloud,cancel,release,move-story,story-flag,story-agent}`, each answering
 // `{ ok, message }` (200, 409 for a refusal, or 400 with the first issue for a body its schema refuses); `settings` writes only the keys its body gives: the run keys `ceiling`,
 // `stories`, `skipRetro`, `transport` (`process` or `session`) and `stopAt` (an ISO timestamp) and the standing keys `parallel`, `prioritize`, `fableOverride`, `haltOnPark`, `phaseCap` and
 // `contextThreshold`, where an absent key keeps the stored value and `null` clears it, in one settings command; `stop` with `{ when }`, one of `now`, `after-story` or `clear`, sets
 // `stories` as `run-queue --stop` does; `reload` with `{ on: false }` takes a reload back; `reload-command` (`{ command }`, a
 // string, or `null` or blank to clear it) sets the shell command the launcher runs at the runner's next reload, which it does
 // not ask for (scripts/lib/reload-command.ts), with 400 for a command that is not a string and 409 for one with a line
-// break or too long, and 403 unless the connection comes from this machine; `priority`
+// break or too long, and 403 unless the connection comes from this machine; `advice-mark` (`{ on }`) sets the mark the advice on
+// `parallel` measures from to now, or clears it (scripts/lib/advice-mark.ts); `priority`
 // (`{ kind, name, priority }`, `kind` `story` or `epic`) sets that story's or epic's priority, a missing or `null` one clearing it,
 // with 400 for a bad kind or name or a priority that is not a number, 409 for a number the priority rule refuses and 404 for a missing file; `skip-retro` (`{ name, on }`) sets or clears a story's `skipRetro`;
 // both are commands to the backlog's store as the writer `ui`, which change no file and commit nothing, and a refused one answers 409 with the refusal; `stop-after` (`{ name, on }`) sets the settings' `stopAfter` to an open story, or clears it
@@ -89,6 +90,7 @@ import {
 import { assertNever } from "../src/assert.ts";
 import { launchRunner } from "./lib/runner-launch.ts";
 import { setReloadCommand } from "./lib/reload-command.ts";
+import { setAdviceMark } from "./lib/advice-mark.ts";
 import { listLogs, readLog, runnerStatus } from "./lib/runner-status.ts";
 import { liveSessions } from "./lib/live-log.ts";
 import { cloudViews } from "./lib/run-story-cloud.ts";
@@ -200,6 +202,8 @@ async function control(root: Checkout, request: ActionRequest, deps: Deps): Prom
     }
     case "reload-command":
       return replied(setReloadCommand(root, request.body.command));
+    case "advice-mark":
+      return replied(setAdviceMark(root, request.body.on));
     case "reload": {
       // As for a stop: with no runner there is nothing to reload, so its own message is a refusal.
       const running = isRunning(root).running;
