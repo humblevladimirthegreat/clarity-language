@@ -520,6 +520,7 @@ fill-ask-jobs.md 5e103a42b9 zazozon vowurol. hadurom.
 fill-ask-jobs.md 5f4d40dcde yel har zahelan vowurol. huam.
 fill-ask-jobs.md 6e1f52f621 yel zahelan vowurol. yuol. hur.
 fill-ask-jobs.md 7d6f5ade13 yel thovam blar zawan vowurol.
+fill-ask-jobs.md 84bce9f9ae zazozon el blohahal. vul.
 fill-ask-jobs.md 88c1b0afaa yel thahum blar zazozon vowurol.
 fill-ask-jobs.md 8980b7f760 al blar
 fill-ask-jobs.md 8a3425ab57 el bler
@@ -712,6 +713,7 @@ hooks.md 9d5d84191a zalazun vehohel el bledohel.
 hooks.md a06fdc8635 zuvayal am zazozon
 hooks.md a1d9d1f260 yel zazozon vowurol ul blar. ul blarl zalazun vezuvel.
 hooks.md ac258785d9 zazozon vowurol. el zalazun vezuvel.
+hooks.md a6d08c2982 zazozon el blohahal blul.
 hooks.md ad4929120b zazozon veruvol el vowurol.
 hooks.md af9858d6a8 zazozon vehohel ul blozulul.
 hooks.md bb20e5db34 zuvayal zazozon zal vowurol.
@@ -1907,8 +1909,10 @@ sentence-linkers.md d71a25fdb4 zalazun veruvol. xezem zazozon vehohel.
 sentence-linkers.md f1cbd07b55 zazozon dedavol vayebel. xezem zazozon vehohel.
 set-joins.md 01ca1503f7 zazozon vowurol veruvol vel.
 set-joins.md 0722e70acd zedudal zael
+set-joins.md 091d05522d zazozon el blohahal blezahol bal. vul.
 set-joins.md 130d994b1f zazozon dual vayebel.
 set-joins.md 1a427f6c81 yol duel gogozel vohurol.
+set-joins.md 3e54f1d93b zazozon el blohahal blezahol bal blul.
 set-joins.md 4f1990e856 vowurol veruvol vel vul.
 set-joins.md 84c444c94e vowurol veruvol vul.
 set-joins.md 9eabb60e98 vowurol veruvol val vul.
