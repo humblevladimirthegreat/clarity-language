@@ -251,7 +251,7 @@ Here is *except* with each ending. With `ul`, Azozon is the one exception you st
 So do `em` and `om`. For example, `dedudal em dogudal` is coffee, and maybe something more, instead of tea.
 
 ### Glue this sentence to prior talk {#discourse-hooks}
-<!-- Agent summary: a hook at the front of a sentence = glue: it says how the sentence connects to what was said before. What was already said = A, the whole new sentence = B; the vowels keep their meanings. `al …` = *Additionally* (another claim you stand behind), `ol …` = *In other words* (the last claim another way), `el …` = *Instead* / *Actually* (this claim replaces the last one; also corrects what someone expected), `ul …` = *Except* (takes out only the people or things it names, in the same role as in the claim before; the rest of that claim stands: after *the family walks*, `ul zalazun vowurol vul.` takes out Alazun alone). Glue only when the next word is not a `bl-` word; with a `bl-` word right after it, even `blarl`, the hook is an extra-noun hook; a plain `/b/` word after it is the recipient, as anywhere in a sentence. *However* / *therefore* = continue linkers, not hooks. -->
+<!-- Agent summary: a hook at the front of a sentence = glue: it says how the sentence connects to what was said before. What was already said = A, the whole new sentence = B; the vowels keep their meanings. `al …` = *Additionally* (another claim you stand behind), `ol …` = *In other words* (the last claim another way), `el …` = *Instead* / *Actually* (this claim replaces the last one; also corrects what someone expected), `ul …` = *Except* (takes out only the people or things it names, in the same role as in the claim before; the rest of that claim stands: in `zuvayal vowurol. ul zalazun vowurol vul.` the second sentence takes out Alazun alone). Glue only when the next word is not a `bl-` word; with a `bl-` word right after it, even `blarl`, the hook is an extra-noun hook; a plain `/b/` word after it is the recipient, as anywhere in a sentence. *However* / *therefore* = continue linkers, not hooks. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #discourse-hooks | rows 03a5dea71da4 | prose b8e0de4a631c | confirmed by agent 2026-12-14, prose unchanged
 rows: 9 (src/grammar/hooks/discourse.ts)
@@ -371,37 +371,37 @@ English can open a sentence with *Additionally*, *In other words*, *Instead*, or
 | `el …` | this claim replaces the last one | *Instead, …* / *Actually, …* | `e` ≈ replaced |
 | `ul …` | an exception to what was just said | *Except, …* | `u` ≈ undo |
 
-> `al zazozon vowurol.`
+> `zalazun vowurol. al zazozon vowurol.`
 >
-> additionally | z-Azozon | v-walk
+> z-Alazun | v-walk . additionally | z-Azozon | v-walk
 >
-> "Additionally, Azozon walks."
+> "Alazun walks. Additionally, Azozon walks."
 
-The vowel says whether the new sentence adds to the last claim or replaces it. Suppose the sentence before was *Azozon walks*, and compare two ways to go on:
+The vowel says whether the new sentence adds to the last claim or replaces it. Here the sentence before is *Azozon walks*. Compare two ways to go on:
 
-> `al zalazun vezuvel.`
+> `zazozon vowurol. al zalazun vezuvel.`
 >
-> additionally | z-Alazun | v-sleep
+> z-Azozon | v-walk . additionally | z-Alazun | v-sleep
 >
-> "Additionally, Alazun sleeps."
+> "Azozon walks. Additionally, Alazun sleeps."
 
-> `el zalazun vezuvel.`
+> `zazozon vowurol. el zalazun vezuvel.`
 >
-> instead | z-Alazun | v-sleep
+> z-Azozon | v-walk . instead | z-Alazun | v-sleep
 >
-> "Instead, Alazun sleeps."
+> "Azozon walks. Instead, Alazun sleeps."
 
 After `al` you stand behind both claims. After `el` the new claim replaces the old one, so use the same `el …` for *actually* when you correct what someone expected.
 
 `ol …` says the last claim again in other words:
 
-> `ol zahelan godozel.`
+> `zahelan vodozel. ol zahelan godozel.`
 >
-> in.other.words | z-Ahelan | g-dog
+> z-Ahelan | v-bark . in.other.words | z-Ahelan | g-dog
 >
-> "In other words, Ahelan is a dog."
+> "Ahelan barks. In other words, Ahelan is a dog."
 
-`ul …` makes an exception to the claim before it. It takes out only the people or things it names, in the same role as in that claim, and the rest of the claim still stands. After *the family walks*, `ul zalazun vowurol vul.` takes out Alazun alone. Everyone else in the family still walks, so the two sentences never contradict each other.
+`ul …` makes an exception to the claim before it. It takes out only the people or things it names, in the same role as in that claim, and the rest of the claim still stands. In `zuvayal vowurol. ul zalazun vowurol vul.`, the second sentence takes out Alazun alone. Everyone else in the family still walks, so the two sentences never contradict each other.
 
 A hook at the front is glue only when the next word is not a `bl-` word. With a `bl-` word right after it, even the stand-in `blarl`, it is an extra-noun hook instead. A plain `/b/` word after the glue is the recipient, as anywhere else in a sentence.
 
@@ -627,12 +627,12 @@ z-Alazun | d-beer | instead | d-wine | v-pour
 z-Azozon | d-cookie | v-cook | [for | bl-Ahelan]
 :::
 
-**4.** *Additionally, Ahelan sits.*
+**4.** *Azozon sits. Additionally, Ahelan sits.*
 
 ::: details Show answer
-`al zahelan vehohel.`
+`zazozon vehohel. al zahelan vehohel.`
 
-additionally | z-Ahelan | v-sit
+z-Azozon | v-sit . additionally | z-Ahelan | v-sit
 :::
 
 **5.** *There is a family at a table.*
@@ -661,12 +661,12 @@ z-Azozon | d-cookie | v-cook | [for | bl-family]
 *Azozon cooks a cookie for a family.*
 :::
 
-**2.** `el zalazun dobudal vobuvul.`
+**2.** `zalazun dowudal vobuvul. el zalazun dobudal vobuvul.`
 
 ::: details Show answer
-instead | z-Alazun | d-beer | v-pour
+z-Alazun | d-wine | v-pour . instead | z-Alazun | d-beer | v-pour
 
-*Instead, Alazun pours beer.*
+*Alazun pours wine. Instead, Alazun pours beer.*
 :::
 
 **3.** `zowudal al bledodal.`
