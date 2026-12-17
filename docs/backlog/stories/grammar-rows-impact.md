@@ -56,12 +56,33 @@ The **rows in view** are the rows of `expandRows` over `GRAMMAR_FILES` that some
 
 **Where it lives.** The logic goes in a module of its own under `scripts/lib/`, which `scripts/grammar-rows.ts` calls, following the size limits of `code-layout.md`.
 
-**Checking it against hand-written lists.** Before stories rely on the report, compare it with two lists a person wrote:
+**Checking it against hand-written lists.** Before stories rely on the report, compare it with two lists a person wrote, and sort every difference.
 
-- **The join rows.** Run `--impact` on the files under `src/grammar/joins/` and compare the result with the *Pages:* and *Code:* paragraphs of `simplify-joins-front-joins`.
-- **One landed story.** Pick a story from `docs/backlog/done/` whose merge changed grammar rows. Run `--impact` on the rows it changed, and compare the result with the grammar pages its merge commit changed.
+- **The join rows.** Run `--impact` on the files under `src/grammar/joins/` and compare the result with the *Pages:* and *Code:* paragraphs of `simplify-joins-front-joins`. Sort each item the paragraphs name and the report lacks as one of:
+  - *new form*: the page or file is there because of something today's rows do not hold yet: a new construction, a new spelling, or a spelling rule (as `-l-` on standalone joins brings in `phonotactics.md`). No report on today's rows can find these.
+  - *miss*: today's rows reach it, and the report should have named it.
 
-For each comparison, the handoff lists each item the person's list has and the report lacks, and each item the report has and the list lacks, with a reason for each. If the rows could have revealed a missed item, fix the report. Otherwise, name the miss in the mode's help as outside what the report sees.
+  An item the report names and the paragraphs lack is either *noise*, which the report should not have named, or a *possible omission* from that story's list. Write each possible omission down as a follow-up naming `simplify-joins-front-joins` (`backlog.md`, *Follow-ups*).
+- **One landed story.** Pick a story from `docs/backlog/done/` whose merge changed grammar rows. Run `--impact` on the rows it changed, as they stand today, and compare the result with the grammar pages its merge commit changed. Sort each difference as one of:
+  - *drift*: the row was renamed, moved or changed after the merge, so today's rows are not the ones the story changed. Check with `git log` on the row's grammar file since the merge.
+  - *unrelated edit*: the merge changed the page for a reason other than the row change, such as a wording pass, a link, or another Done item. Judge it from that page's diff in the merge.
+  - *new form*, as above.
+  - *miss*, as above.
+
+  Only a *miss* or *noise* calls for a change.
+
+The handoff lists each difference with its sort and a one-line reason.
+
+- **Fix a miss or noise** in the report when the rows hold what the fix needs.
+- **Name a miss the rows cannot reveal** in the mode's help, as a kind of thing the report does not see.
+- **New forms** are always outside the report. The mode's help says so in one sentence: the report lists what today's rows reach, and the pages and code a new construction, a new spelling or a spelling rule brings in are still the author's to list.
+
+**What `planning.md` says depends on the result.** After the fixes, a miss can be left that the owner could neither fix nor name as a kind of thing the report does not see.
+
+- **If no such miss is left,** `planning.md` says a story that changes a row starts its page and code list from `--impact`, and adds what the new forms bring in by hand.
+- **If one is left,** `planning.md` names `--impact` only as a cross-check on a hand-written list, and the handoff says which misses keep it there.
+
+Either way, `planning.md` carries the same sentence as the help about new forms.
 
 ## Definition of Done
 
@@ -77,10 +98,12 @@ For each comparison, the handoff lists each item the person's list has and the r
 - The report names each hand-written engine table that has an entry for a family in view, marked *hand-written*.
 - The report never fails, and a list past about 30 lines goes to `tmp/logs/grammar-rows-impact.txt`.
 - A test holds each report section on the rows of one grammar file.
-- The comparison with `simplify-joins-front-joins`' *Pages:* and *Code:* paragraphs is in the handoff, with a reason for each difference.
-- The comparison with one landed story's merge is in the handoff, with a reason for each difference.
-- Each difference the rows could have revealed is fixed, and each one they could not is named in the mode's help.
+- The comparison with `simplify-joins-front-joins`' *Pages:* and *Code:* paragraphs is in the handoff, each difference sorted as *new form*, *miss*, *noise* or *possible omission*, with a one-line reason.
+- Each *possible omission* from `simplify-joins-front-joins`' list is written down as a follow-up naming that story.
+- The comparison with one landed story's merge is in the handoff, each difference sorted as *drift*, *unrelated edit*, *new form*, *miss* or *noise*, with a one-line reason.
+- Each *miss* and *noise* the rows hold enough to fix is fixed, and each *miss* they cannot reveal is named in the mode's help as a kind of thing the report does not see.
+- The mode's help says that the report lists what today's rows reach, and that the pages and code a new construction, a new spelling or a spelling rule brings in are the author's to list.
 - `grammar-tables.md` *Tools* has a bullet for `--impact`.
 - `grammar-tables.md` *Changing a family with rows* begins with running `--impact` on the rows to be changed.
-- `planning.md` *How a story is built* says that a story which changes a row builds its page and code list from `--impact`, beside *Measured breakage*.
+- `planning.md` *How a story is built*, beside *Measured breakage*, says what the comparisons support, by the rule of *What `planning.md` says depends on the result* above: either that a story which changes a row starts its page and code list from `--impact`, or that `--impact` is only a cross-check on a hand-written list, with the handoff naming the misses that keep it there. Either way it carries the help's sentence on new forms.
 - `npm run verify -- --changed` passes.
