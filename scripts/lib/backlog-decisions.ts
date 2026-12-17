@@ -350,14 +350,27 @@ export function hasAnswer(text: string, decision: Pick<DecisionInput, "text">): 
 /** The answer's line under a decision, indented to sit inside its list item. */
 const answerLine = (date: string, answer: string): string => `   **User decision (${date}):** ${answer.trim()}`;
 
-/** The decision's Markdown with its number, and its answer line after a blank line. */
-const answeredItem = (input: AnswerInput): string[] => [
-  ...`${input.decision.n}. ${input.decision.text.trim()}`.split("\n"),
+/**
+ * The decision's Markdown under the file's number `n`, and its answer line after a blank line. The number is the file's,
+ * not the park's: a second park numbers its decisions from 1 again, and the file already holds the first park's.
+ */
+const answeredItem = (input: AnswerInput, n: number): string[] => [
+  ...`${n}. ${input.decision.text.trim()}`.split("\n"),
   "",
   answerLine(input.date, input.answer),
 ];
 
-/** The lines with the decision and its answer added under **Open decisions**, made at the end when missing. */
+/** The number of the section's last numbered item, 0 when it holds none. */
+function lastItemNumber(lines: string[], s: Section): number {
+  let last = 0;
+  for (let i = s.head + 1; i < s.end; i++) {
+    const m = lines[i]!.match(ITEM);
+    if (m) last = Number(m[1]);
+  }
+  return last;
+}
+
+/** The lines with the decision and its answer added under **Open decisions**, made at the end when missing; an added decision is numbered after the section's last. */
 function withItemAnswer(lines: string[], input: AnswerInput): string[] {
   const item = findItem(lines, keyOf(input.decision.text));
   if (item) {
@@ -366,8 +379,8 @@ function withItemAnswer(lines: string[], input: AnswerInput): string[] {
     const after = lines.slice(item.end);
     return [...lines.slice(0, last), "", answerLine(input.date, input.answer), ...(after.length ? ["", ...after] : [""])];
   }
-  const added = answeredItem(input);
   const section = sections(lines)[0];
+  const added = answeredItem(input, section ? lastItemNumber(lines, section) + 1 : 1);
   if (!section) {
     const kept = lines.join("\n").replace(/\s+$/, "");
     return [...(kept ? [...kept.split("\n"), ""] : []), "## Open decisions", "", ...added, ""];
