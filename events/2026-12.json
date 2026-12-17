@@ -66225,5 +66225,752 @@
       "id": "rulings-realizer-doc-residue",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T19:15:36.211Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T19:15:36.205Z",
+      "id": "prose-in-step-witness-examples",
+      "kind": "taken-up"
+    },
+    "seq": 3675,
+    "subject": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:15:38.266Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3676,
+    "subject": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:15:38.283Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "run-started"
+    },
+    "seq": 3677,
+    "subject": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:28:48.488Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-retie",
+      "kind": "phase-started"
+    },
+    "seq": 3678,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:28:50.325Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.08
+      },
+      "id": "forms-retie",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 76
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 75
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.08
+      }
+    },
+    "seq": 3679,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:28:50.361Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-17T19:28:50.331Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(a). The trial was meant to prove the mode, and it did. (c) would test the design of a trade rather than the retie, and (b) holds a finished story open.",
+            "text": "**The trial cannot build clean.** Every set whose trade reaches the engines is an overlay set. An overlay's sense form starts with its host root and ends in a graded ending, so any trade of two members either breaks the hosted-overlay check or swaps endings that the grammar grades. Three trials respelled everything correctly and failed only on those checks.\n   - (a) Close D6 on the trials as run. The mode's output broke nothing, and retie.md now states the failures as the trade's own.\n   - (b) Move D6 to after story `forms-word-grammar`, when a trade of a non-overlay set reaches the engines, and land the rest now.\n   - (c) Run a fourth trial with the hand edits the trade needs (grades, flashcard order, learning-order rewrites) until the build passes.\n\n   **Class:** blocking, Scope.\n   **Recommendation (medium):** (a). The trial was meant to prove the mode, and it did. (c) would test the design of a trade rather than the retie, and (b) holds a finished story open."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "forms-retie",
+        "kind": "story"
+      }
+    },
+    "seq": 3680,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:28:51.837Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T19:28:51.833Z",
+      "id": "rulings-realizer-unread-forms",
+      "kind": "taken-up"
+    },
+    "seq": 3681,
+    "subject": {
+      "id": "rulings-realizer-unread-forms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:28:52.618Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-unread-forms",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3682,
+    "subject": {
+      "id": "rulings-realizer-unread-forms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:28:52.637Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-unread-forms",
+      "kind": "run-started"
+    },
+    "seq": 3683,
+    "subject": {
+      "id": "rulings-realizer-unread-forms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:29:37.680Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "ceiling": 90
+      },
+      "kind": "settings-set"
+    },
+    "seq": 3684,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T19:34:41.343Z",
+    "by": "agent",
+    "command": {
+      "accepted": false,
+      "at": "2026-12-17T19:34:41.265Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "forms-retie",
+        "kind": "story"
+      },
+      "text": "(a) Close D6 on the trials as run. The mode's output broke nothing, and retie.md now states the failures as the trade's own."
+    },
+    "seq": 3685,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:37:55.599Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "phase-started"
+    },
+    "seq": 3686,
+    "subject": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:38:33.915Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.98
+      },
+      "finished": "1",
+      "id": "prose-in-step-witness-examples",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 76
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 75
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.98
+      }
+    },
+    "seq": 3687,
+    "subject": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:38:41.850Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 76
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 76
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 3688,
+    "subject": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:51:38.708Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-short-replies",
+      "kind": "phase-started"
+    },
+    "seq": 3689,
+    "subject": {
+      "id": "gap-classes-short-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:53:56.164Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-unread-forms",
+      "kind": "phase-started"
+    },
+    "seq": 3690,
+    "subject": {
+      "id": "rulings-realizer-unread-forms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:54:21.802Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "1",
+        "units": 0,
+        "usd": 7.85
+      },
+      "finished": "1",
+      "id": "rulings-realizer-unread-forms",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 77
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 76
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 7.85
+      }
+    },
+    "seq": 3691,
+    "subject": {
+      "id": "rulings-realizer-unread-forms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:54:25.531Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-unread-forms",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 77
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 77
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 3692,
+    "subject": {
+      "id": "rulings-realizer-unread-forms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:55:36.847Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "3",
+        "units": 0,
+        "usd": 16.53
+      },
+      "finished": "3",
+      "id": "gap-classes-short-replies",
+      "kind": "phase-ended",
+      "next": "4",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 77
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 75
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 16.53
+      }
+    },
+    "seq": 3693,
+    "subject": {
+      "id": "gap-classes-short-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:57:08.962Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-short-replies",
+      "kind": "session-added",
+      "session": "a5166c920672c92bb"
+    },
+    "seq": 3694,
+    "subject": {
+      "id": "gap-classes-short-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:57:10.900Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-short-replies",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 77
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 77
+        },
+        "shared": true,
+        "step": "rebase before phase 4",
+        "usd": 0.29
+      }
+    },
+    "seq": 3695,
+    "subject": {
+      "id": "gap-classes-short-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:11:52.753Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-short-replies",
+      "kind": "phase-started"
+    },
+    "seq": 3696,
+    "subject": {
+      "id": "gap-classes-short-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:11:54.575Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "4",
+        "units": 0,
+        "usd": 3.38
+      },
+      "finished": "4",
+      "id": "gap-classes-short-replies",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 77
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 3.38
+      }
+    },
+    "seq": 3697,
+    "subject": {
+      "id": "gap-classes-short-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:11:54.706Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-short-replies",
+      "kind": "finishing"
+    },
+    "seq": 3698,
+    "subject": {
+      "id": "gap-classes-short-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:11:54.740Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T20:11:54.733Z",
+      "id": "gap-classes-short-replies",
+      "kind": "step-begun",
+      "main": "55cb82f53027b840d103ac9e1fc7be5ebc11a332",
+      "step": "retro",
+      "tip": "5a7a118f037526eb90becd31489e76898b5a9875"
+    },
+    "seq": 3699,
+    "subject": {
+      "id": "gap-classes-short-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:12:51.752Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "phase-started"
+    },
+    "seq": 3700,
+    "subject": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:12:54.106Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 15.58
+      },
+      "finished": "2",
+      "id": "prose-in-step-witness-examples",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 76
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 15.58
+      }
+    },
+    "seq": 3701,
+    "subject": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:12:54.320Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "finishing"
+    },
+    "seq": 3702,
+    "subject": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:12:54.412Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T20:12:54.401Z",
+      "id": "prose-in-step-witness-examples",
+      "kind": "step-begun",
+      "main": "55cb82f53027b840d103ac9e1fc7be5ebc11a332",
+      "step": "retro",
+      "tip": "ce7867c595de728e4f5bc6b6a001afe13131bcc0"
+    },
+    "seq": 3703,
+    "subject": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:14:48.429Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-unread-forms",
+      "kind": "phase-started"
+    },
+    "seq": 3704,
+    "subject": {
+      "id": "rulings-realizer-unread-forms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:16:14.120Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 4.43
+      },
+      "finished": "2",
+      "id": "rulings-realizer-unread-forms",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 77
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 4.43
+      }
+    },
+    "seq": 3705,
+    "subject": {
+      "id": "rulings-realizer-unread-forms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:17:24.972Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-short-replies",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.8
+      }
+    },
+    "seq": 3706,
+    "subject": {
+      "id": "gap-classes-short-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:17:25.094Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T20:17:25.076Z",
+      "id": "gap-classes-short-replies",
+      "kind": "step-begun",
+      "main": "55cb82f53027b840d103ac9e1fc7be5ebc11a332",
+      "step": "rebase",
+      "tip": "0daa16f64b4bfa1876135a741f3fbee404c85bd2"
+    },
+    "seq": 3707,
+    "subject": {
+      "id": "gap-classes-short-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:17:25.386Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T20:17:25.376Z",
+      "id": "gap-classes-short-replies",
+      "kind": "step-begun",
+      "main": "55cb82f53027b840d103ac9e1fc7be5ebc11a332",
+      "step": "merge",
+      "tip": "d251f1ac7bad466d031f58359beb98625a792c2e"
+    },
+    "seq": 3708,
+    "subject": {
+      "id": "gap-classes-short-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:17:26.163Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T20:17:26.149Z",
+      "id": "gap-classes-short-replies",
+      "kind": "step-begun",
+      "main": "ff18c515904e31c6693dbab382e415104070bbaf",
+      "step": "fold",
+      "tip": "d251f1ac7bad466d031f58359beb98625a792c2e"
+    },
+    "seq": 3709,
+    "subject": {
+      "id": "gap-classes-short-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:17:27.332Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T20:17:27.315Z",
+      "id": "gap-classes-short-replies",
+      "kind": "step-begun",
+      "main": "ff18c515904e31c6693dbab382e415104070bbaf",
+      "step": "cleanup",
+      "tip": "d251f1ac7bad466d031f58359beb98625a792c2e"
+    },
+    "seq": 3710,
+    "subject": {
+      "id": "gap-classes-short-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:17:27.962Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-short-replies",
+      "kind": "done"
+    },
+    "seq": 3711,
+    "subject": {
+      "id": "gap-classes-short-replies",
+      "kind": "story"
+    }
   }
 ]
