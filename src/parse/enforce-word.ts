@@ -9,7 +9,7 @@ import { isTopicCompound, linkerEnglish } from "./linkers.js";
 import { rolePronounRoots } from "./resolve.js";
 import { joinHook } from "./series.js";
 import { isUnitWord } from "./stock-units.js";
-import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, B, JoinB } from "./tokens.js";
+import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, isBItemToken, JoinB } from "./tokens.js";
 import type { LexWord, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
 
 /** Slot-rule parts: the participant that sat in that slot (roles.md#role-compounds). */
@@ -228,10 +228,10 @@ function hostsLandmark(word: LexWord): boolean {
   return word.family.kind === "hook" || (word.pos === "w" && word.overlay?.kind === "likeness");
 }
 
-/** `/b/` words from `from`, then a `/b/` join. */
+/** `/b/` words and written spans from `from` ({@link isBItemToken}), then a `/b/` join. */
 function hostedListCloses(tokens: IToken[], from: number): boolean {
   let at = from;
-  while (tokens[at]?.tokenType === B) at += 1;
+  while (isBItemToken(tokens[at])) at += 1;
   return tokens[at]?.tokenType === JoinB;
 }
 
@@ -256,7 +256,7 @@ function enforceNameInstance(word: LexWord): void {
  * stand-in-vowels.md#stand-in), and no `-rth` or `-rn` one, as `/y/` takes no stand-in ending at all (row
  * `reserved.standInRole.yx`, stand-in-vowels.md#stand-in-back). A hooked `/x/` join is no stand-in, which the rows' slots do not say.
  * The vowels `oe` name no content type, so no letter takes them with `-rn` (`reserved.standInNamed.oe`), and two vowels
- * are no stand-in vowel, so no letter takes them with `-rl` or `-rm` (`reserved.standInSeries`).
+ * are no stand-in vowel, so no letter takes them with `-rl`, `-rm` or `-rth` (`reserved.standInSeries`).
  */
 function enforceStandIn(word: LexWord, tables: ClassifyTables): void {
   enforceWordRow("standInRole", word, tables);
@@ -402,6 +402,8 @@ export function enforceWord(word: LexWord, tables: ClassifyTables, afterHook = f
   // opaque not under `/th/`. The rows' slots name the bracket, so they pick out span words only.
   enforceWordRow("reserved.spanSlot", word, tables);
   enforceWordRow("reserved.spanSlotTopicAside", word, tables);
+  // `-ln` on a join word names no thing (proper-names.md#name-instance--ln), whatever its letter.
+  enforceWordRow("reserved.joinNameInstance", word, tables);
   enforceNameInstance(word);
   // A stacked join `-r` on `z d b v x g h` (joins.md#unspecified-member-r-phrase); on `/th/`, `pushGap` (resolve.ts).
   enforceWordRow("stackedJoinResume", word, tables);

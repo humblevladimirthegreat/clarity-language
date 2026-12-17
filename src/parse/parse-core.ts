@@ -40,6 +40,21 @@ export function parseWithTables(
   });
 }
 
+/**
+ * A sentence failure with no rejection id (a `SentenceParseError` no row diagnosed) takes the reservation row of its
+ * first word whose shape a row states, so the reader is told which shape has no reading yet.
+ */
+export function shapeSentenceFailure(error: unknown, images: readonly string[]): void {
+  if (!(error instanceof SentenceParseError) || error.shape) return;
+  for (const image of images) {
+    const shape = wordShapeHit(image);
+    if (shape) {
+      error.shape = shape;
+      return;
+    }
+  }
+}
+
 function parseIn(text: string, tables: ClassifyTables, options: ParseOptions): ParseResult {
   enforceSpanClosers(text);
   enforceIslandEdges(text);
@@ -55,16 +70,7 @@ function parseIn(text: string, tables: ClassifyTables, options: ParseOptions): P
       parsed = parseSentenceTokensWithCst(tokens);
     } catch (error) {
       diagnoseParseError(tokens, error);
-      // No rejection id: the first word whose shape a reservation row states names that row.
-      if (error instanceof SentenceParseError && !error.shape) {
-        for (const token of tokens) {
-          const shape = wordShapeHit(token.image);
-          if (shape) {
-            error.shape = shape;
-            break;
-          }
-        }
-      }
+      shapeSentenceFailure(error, tokens.map((token) => token.image));
       throw error;
     }
     const { result, cst } = parsed;

@@ -247,18 +247,18 @@ Strength is also not distance from the event. That is `th#N`, a count of the han
 ### Second-hand and further (`th#N`) {#hand-depth}
 <!-- Agent summary: `th#N` = stance number with the rank marker, after the channel, N from 2: *N-th hand*. Channel = the form the claim reached you in; number = how far that is from the event. `throdol` (`th#2`) = one step removed (told by someone who was there, or written by someone who asked them); `throgel` (`th#3`) = two steps removed (told by someone who was told, or compiled from reports): `zalazun thebam throdol vudurul.` vs `zalazun thebam throgel vudurul.` Alone (`zalazun throdol vudurul.`) = passed on to you, form unsaid. With REPORTED = a retelling, secondary source or lore; with PATTERN / CLUES / DEDUCED = cases / clues / premises known only from reports (`zalazun thanam throdol vudurul.` = must have left, from second-hand premises); with INTUITION = a gut sense formed from impressions known only from reports (`zalazun thabem throdol vudurul.`): unlike REPORTED, nobody passed on the claim itself. Counts hands on the evidence, never reasoning steps: own clues → plain CLUES, own premises → plain DEDUCED. Not used with LIVE or MEMORY (`thugem`, `thevum`): first-hand is a channel. Endings: `throgem` about N-th hand; `throger` the same depth as before; digitless `thror` under a question = *how many hands?* (`yel zalazun thebam thror vudurul.`, answered with a `th#N` word). `th_N` = which numbered source. Reliability of the source = the channel's ending (`thebal` / `thebar`), independent of depth. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hand-depth | rows 4e2ff9469dd3 | prose d18c9cf6f355 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #hand-depth | rows 55525971149b | prose d18c9cf6f355 | confirmed by agent 2026-12-17, prose unchanged
 rows: 4 (src/grammar/knowing/channels.ts)
 form evul / evum / evur | set parser.MEMORY_CHANNELS
 form ugel / ugem / uger | set parser.LIVE_CHANNELS
 row handDepth | word | closed | rejects handDepth
-  slot: th body(markers ro, value ..1) ; th body(markers ro, digits 1.., !plain)
+  slot: th family number body(markers ro, value ..1) ; th family number body(markers ro, digits 1.., !plain)
   decision: D-38
   advice: First-hand is a channel word (`thugem`, `thevum`); count the hands from 2 (`throdol`).
   accept: zazozon thebam throdol vowurol.
   reject: zazozon throbal vowurol.
 row handDepth.digitless | word | open | rejects handDepth
-  slot: th !-r body(markers ro, digits 0) ; th -r body(markers ro, digits 0, special)
+  slot: th family number !-r body(markers ro, digits 0) ; th family number -r body(markers ro, digits 0, special)
   note: Digitless `th#` would say only *passed on to me*, with no depth, and no job has asked for that.
   advice: Give the count (`throdol`), or ask it with the blank `thror` under a question.
   accept: zazozon thror vowurol.
@@ -600,7 +600,7 @@ To say both that you inferred it and that it was caused, use a channel and a cau
 ### Carrying a channel forward {#carry-forward}
 <!-- Agent summary: frame = a channel on your claim that your later claims with no channel keep; a channel's frame is a ground frame (later statements keep it, a question skips it): `zalazun thebam vudurul. zalazun veruvol. zalazun vozuyel.` (all three are what you heard). The frame is yours: it covers only your own claims; another speaker's reply neither inherits nor ends it. Takes it: your statements with no channel, also after a call, an interjection or an answer word (`yaol zalazun veruvol`); it covers everything the statement claims (every member of a clause join, inner sentences, scope islands). Neither takes nor ends it: a question (its channel asks about the listener's grounds), a command / request / prohibition (not a claim), a sentence that only plans, wants or decides, a greeting. An order takes one channel, REPORTED (`yol vowurol thebam.` = someone else's order, passed on; a hand count may follow), which neither starts nor ends a frame; to soften an order use a soft act word. Attitude or feeling about a claim: the claim stays under the frame, the feeling is yours (`zalazun thebam vudurul. zalazun thonumum veruvol.`). Not ended by a new topic or a return to one, sentence linkers, clause joins, asides, MAY. A channel starts or ends a frame only on the main clause; inside a dependent or on one join member it is about that part alone. Four enders: any new channel (`zalazun thebam vudurul. zalazun thugem veruvol. zalazun vozuyel.`); written `yal` / `yam` / `yar` before a body = your own voice (`zalazun thebam vudurul. yal zalazun vezuvel.`), in stacked acts only as the first word (`yal yel` ends it, `yel yal` does not), never inside an aside; `xavedam` *by the way* (name the channel again to go back); a goodbye, which ends every speaker's frame. A quote keeps its speaker's frame; yours resumes after it. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #carry-forward | rows e23801faffd1 | prose 0f56ba33c0d2 | first stamp by agent 2026-12-12
+stamp: #carry-forward | rows 529d3b6947ec | prose cc5fb0bcfd59 | confirmed by agent 2026-12-17, prose changed
 rows: 2 (src/grammar/knowing/channels.ts)
 form thevum = MEMORY | job memory | set overlay.evidential
 form thevul = MEMORY.strong | job memoryStrong | set overlay.evidential
@@ -624,7 +624,7 @@ form thabem = INTUITION | job intuition | set overlay.evidential
 form thabel = INTUITION.strong | job intuitionStrong | set overlay.evidential
 form thaber = INTUITION.weak | job intuitionWeak | set overlay.evidential
 row resolve.carry.channel | reach | allowed
-  slot: th {overlay.evidential}
+  slot: th {overlay.evidential} ; th holder on evidential +x
   reach: priorSentence
   reads: link | key carry:channel
   accept: zazozon thebam vowurol. xalazun zalen vehohel.

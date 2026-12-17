@@ -121,3 +121,25 @@ export const RESTRICTOR_BLANK_GROUP: Partial<Record<JoinSeries, (typeof RESTRICT
   u: "sometimes",
   o: "ranked",
 };
+
+/**
+ * The prefix each group's members take in the row registry's construction ids (`number` for `number.exp.landmark`): a
+ * slot that names a group names these ids, which the construction trace holds, not spellings.
+ */
+export const CONSTRUCTION_ID_PREFIXES = {
+  WORD_FAMILY_CONSTRUCTIONS: "word.family",
+  WORD_XFAMILY_CONSTRUCTIONS: "word.xFamily",
+  WORD_READING_CONSTRUCTIONS: "word.reading",
+  WORD_ENDING_CONSTRUCTIONS: "word.ending",
+  WORD_PLURAL_CONSTRUCTIONS: "word.plural",
+  NUMBER_FEATURE_CONSTRUCTIONS: "number",
+  SAKE_FEATURE_CONSTRUCTIONS: "sake",
+  JOIN_SERIES_CONSTRUCTIONS: "join",
+  JOIN_PLURAL_CONSTRUCTIONS: "join",
+  FORCE_CONSTRUCTIONS: "force",
+  POLAR_CONSTRUCTIONS: "polar",
+  RESTRICTOR_CONSTRUCTIONS: "restrictor",
+  STAND_IN_CONSTRUCTIONS: "standIn",
+  HOOK_FORM_CONSTRUCTIONS: "hook",
+  RANGE_MEMBER_CONSTRUCTIONS: "rangeMember",
+} as const;

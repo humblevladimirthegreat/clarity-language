@@ -95,10 +95,10 @@ A comma in a code marks a **field**: a part that is a value of its own, such as 
 
 #### Plural labels {#plural-labels}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #plural-labels | rows a9b18f5f7a0c | prose 9b38d8d6da02 | first stamp by agent 2026-12-12
+stamp: #plural-labels | rows b598a52cbbae | prose 9b38d8d6da02 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/numbers/core.ts)
 row numberPlural | word | allowed | rejects numberPlural
-  slot: z|d|b body(markers re, groups 1..)
+  slot: z|d|b family number body(markers re, groups 1..)
   accept: zazozon vowurol herom bl_90x.
   teach: zazozon vowurol herom bl_90x.
   reject: zazozon danalx gragelx vayebel.

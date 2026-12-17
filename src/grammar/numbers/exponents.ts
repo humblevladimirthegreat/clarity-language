@@ -53,7 +53,7 @@ export const grammar = {
       // D-52: only `wa` and `wu` open an exponent; the word grammar gives no word for `wo` or `we`.
       id: "number.reserved.wo",
       shape: "word",
-      slots: [{ body: {} }],
+      slots: [{ family: ["number"], body: {} }],
       // A spoken number whose exponent opens with `wo`.
       wordShape: {
         scope: "word",
@@ -76,7 +76,7 @@ export const grammar = {
     {
       id: "number.reserved.we",
       shape: "word",
-      slots: [{ body: {} }],
+      slots: [{ family: ["number"], body: {} }],
       // A spoken number whose exponent opens with `we`.
       wordShape: {
         scope: "word",
@@ -102,7 +102,7 @@ export const grammar = {
       id: "number.reserved.shortGroup",
       shape: "predicate",
       rejection: "thousandsGroup",
-      slots: [{ body: { markers: ["ra", "ru"], groups: true } }],
+      slots: [{ family: ["number"], body: { markers: ["ra", "ru"], groups: true } }],
       predicate: "enforceThousandsGroups",
       status: "closed",
       decision: "D-91",

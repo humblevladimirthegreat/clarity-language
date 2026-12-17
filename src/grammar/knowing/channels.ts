@@ -102,8 +102,8 @@ export const grammar = {
       rejection: "handDepth",
       slotsList: "rejected",
       slots: [
-        { letters: ["th"], body: { markers: ["ro"], value: { max: 1 } } },
-        { letters: ["th"], body: { markers: ["ro"], digits: { min: 1 }, plain: false } },
+        { letters: ["th"], family: ["number"], body: { markers: ["ro"], value: { max: 1 } } },
+        { letters: ["th"], family: ["number"], body: { markers: ["ro"], digits: { min: 1 }, plain: false } },
       ],
       status: "closed",
       decision: "D-38",
@@ -121,8 +121,8 @@ export const grammar = {
       rejection: "handDepth",
       slotsList: "rejected",
       slots: [
-        { letters: ["th"], notEndings: ["r"], body: { markers: ["ro"], digits: { min: 0, max: 0 } } },
-        { letters: ["th"], endings: ["r"], body: { markers: ["ro"], digits: { min: 0, max: 0 }, special: true } },
+        { letters: ["th"], notEndings: ["r"], family: ["number"], body: { markers: ["ro"], digits: { min: 0, max: 0 } } },
+        { letters: ["th"], endings: ["r"], family: ["number"], body: { markers: ["ro"], digits: { min: 0, max: 0 }, special: true } },
       ],
       status: "open",
       note: "Digitless `th#` would say only *passed on to me*, with no depth, and no job has asked for that.",
@@ -223,12 +223,13 @@ export const grammar = {
       // A later bare statement keeps the channel set on an earlier one: the reader gives it a `carriedFrame` link
       // (`carry:channel`) `to` the reading that set the channel, never a copied frame (`CARRY_ANCHOR`, read.ts; what
       // sets, reads and ends it is the `carriedFrame` discourse slot, src/parse/discourse-slots.ts). A holder's host
-      // channel carries the same way, beside its `carry:holder`.
+      // channel carries the same way, beside its `carry:holder`: the second slot is that host (a holder carries no
+      // overlay; MAY as a host carries no channel).
       id: "resolve.carry.channel",
       shape: "reach",
       summary: "a channel carried to a later bare statement",
       reach: "priorSentence",
-      slots: [{ letters: ["th"], set: "overlay.evidential" }],
+      slots: [{ letters: ["th"], set: "overlay.evidential" }, { letters: ["th"], holderKind: ["evidential"], seam: "x" }],
       reads: { class: "link", classKey: "carry:channel", classNote: "A later bare statement keeps an earlier channel: a link `to` the reading that set it (see [links](#links))" },
       status: "allowed",
       cite: { anchor: "evidentiality.md#carry-forward", quote: "Once you put a channel on a claim, your later claims with no channel keep it." },

@@ -350,8 +350,9 @@ export const grammar = {
         { anchor: "firm-soft.md#firm-or-soft-act", quote: "Every turn states, asks, commands, or forbids, and its [act word](speech-moves.md#speech-act-beginner) says which: `y`, a vowel for the act, and `-l`." },
         { anchor: "firm-soft.md#act-for-now", quote: "`-r` goes on all four act vowels:" },
       ],
-      accept: [{ text: "zodozel vowurol.", teach: true }, { text: "yal zodozel vowurol.", teach: true }, { text: "yam zazozon vowurol.", teach: true }, { text: "yar zazozon vowurol.", teach: true }],
+      accept: [{ text: "yal zodozel vowurol.", teach: true }, { text: "yam zazozon vowurol.", teach: true }, { text: "yar zazozon vowurol.", teach: true }],
       reject: [],
+      // The implied act word's preferred form holds no act word, so it stands here, not as an accept witness.
       same: [["yal zodozel vowurol.", "zodozel vowurol."]],
       prefer: { implied: "statementAct" },
     },

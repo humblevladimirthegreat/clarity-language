@@ -103,17 +103,17 @@ row shared.ordinary | partner | allowed
   teach: zodozel zogozel zal garolem.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #a-word-for-the-whole-list | rows d80301022d37 | prose b5f2d71ee010 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #a-word-for-the-whole-list | rows 467bdd0aa716 | prose b5f2d71ee010 | confirmed by agent 2026-12-17, prose unchanged
 rows: 2 (src/grammar/comparatives/arity.ts)
 row sentence.sharedAfterJoin.scale | placement | allowed
-  template: [list] shared:(b body(markers ra, digits 0))
+  template: [list] shared:(b family number body(markers ra, digits 0))
   at: afterListJoin
   reads: link | key shared:scale
   also cites: comparative-arity.md#time-scale
   accept: zazozon zalazun zol bral vavurol.
   teach: zazozon zalazun zol bral vavurol. ; zazozon zalazun zuol bral vavurol.
 row sentence.npJoinClose.factor | partner | allowed
-  slot: h body(markers ra|ru, digits 1..)
+  slot: h family number body(markers ra|ru, digits 1..)
   partner: before g [required, adjacent]
   at: afterListJoin
   reads: link | key shared:scale

@@ -265,7 +265,7 @@ export const grammar = {
     {
       id: "numeric.body.infinity",
       shape: "word",
-      slots: [{ body: { markers: ["ra"], digits: { min: 0, max: 0 }, tails: ["wa"] } }],
+      slots: [{ family: ["x"], body: { markers: ["ra"], digits: { min: 0, max: 0 }, tails: ["wa"] } }],
       reads: { class: "label", classKey: "xFamily:numeric", label: "infinity", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: [
@@ -279,7 +279,7 @@ export const grammar = {
     {
       id: "numeric.body.grain",
       shape: "word",
-      slots: [{ body: { markers: ["ra"], digits: { min: 0, max: 0 }, tails: ["wu"] } }],
+      slots: [{ family: ["x"], body: { markers: ["ra"], digits: { min: 0, max: 0 }, tails: ["wu"] } }],
       reads: { class: "label", classKey: "xFamily:numeric", label: "grain", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "grain / seed / infinitesimal of ROOT" },
@@ -289,7 +289,7 @@ export const grammar = {
     {
       id: "numeric.body.void",
       shape: "word",
-      slots: [{ body: { markers: ["ru"], digits: { min: 0, max: 0 }, tails: ["wa"] } }],
+      slots: [{ family: ["x"], body: { markers: ["ru"], digits: { min: 0, max: 0 }, tails: ["wa"] } }],
       reads: { class: "label", classKey: "xFamily:numeric", label: "void", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "void of / absolute anti-ROOT" },
@@ -299,7 +299,7 @@ export const grammar = {
     {
       id: "numeric.body.quasi",
       shape: "word",
-      slots: [{ body: { markers: ["ru"], digits: { min: 0, max: 0 }, tails: ["wu"] } }],
+      slots: [{ family: ["x"], body: { markers: ["ru"], digits: { min: 0, max: 0 }, tails: ["wu"] } }],
       reads: { class: "label", classKey: "xFamily:numeric", label: "quasi", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "quasi-ROOT: the shape of ROOT without treating it as fully real (English `quasi-`)" },
@@ -309,7 +309,7 @@ export const grammar = {
     {
       id: "numeric.body.origin",
       shape: "word",
-      slots: [{ body: { markers: ["ro"], digits: { min: 0, max: 0 }, tails: ["wu"] } }],
+      slots: [{ family: ["x"], body: { markers: ["ro"], digits: { min: 0, max: 0 }, tails: ["wu"] } }],
       reads: { class: "label", classKey: "xFamily:numeric", label: "origin", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "origin / prototype / onset-form of ROOT" },
@@ -319,7 +319,7 @@ export const grammar = {
     {
       id: "numeric.body.telos",
       shape: "word",
-      slots: [{ body: { markers: ["ro"], digits: { min: 0, max: 0 }, tails: ["wa"] } }],
+      slots: [{ family: ["x"], body: { markers: ["ro"], digits: { min: 0, max: 0 }, tails: ["wa"] } }],
       reads: { class: "label", classKey: "xFamily:numeric", label: "telos", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "telos / culmination / final form of ROOT" },
@@ -330,7 +330,7 @@ export const grammar = {
     {
       id: "numeric.body.poly",
       shape: "word",
-      slots: [{ body: { markers: ["ra"], digits: { min: 0, max: 0 }, tails: [] } }],
+      slots: [{ family: ["x"], body: { markers: ["ra"], digits: { min: 0, max: 0 }, tails: [] } }],
       reads: { class: "label", classKey: "xFamily:numeric", label: "poly", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: [
@@ -343,7 +343,7 @@ export const grammar = {
     {
       id: "numeric.body.de",
       shape: "word",
-      slots: [{ body: { markers: ["ru"], digits: { min: 0, max: 0 }, tails: [] } }],
+      slots: [{ family: ["x"], body: { markers: ["ru"], digits: { min: 0, max: 0 }, tails: [] } }],
       reads: { class: "label", classKey: "xFamily:numeric", label: "de", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: [
@@ -355,10 +355,10 @@ export const grammar = {
     },
     // ---- bodies with a digit ----
     {
-      // -e-1 / -e-2: `ru` + `wu` + the digit (a lone exponent group, foldBareExponent); NumberBody cannot put the digit after the tail.
+      // -e-1 / -e-2: `ru` + `wu` + the digit, a bare order of magnitude (no digit group); `-e-0` and `-e-3` on are open.
       id: "numeric.body.quasiN",
       shape: "word",
-      slots: [{ body: { markers: ["ru"], digits: { min: 1, max: 1 }, tails: ["wu"] } }],
+      slots: [{ family: ["x"], body: { markers: ["ru"], groupCount: { max: 0 }, exponent: { sign: "-", value: { min: 1, max: 2 } } } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: [
@@ -372,7 +372,7 @@ export const grammar = {
       // +N / -N, and +0 / -0 (the same shape with digit 0: NumberBody has no digit value).
       id: "numeric.body.parts",
       shape: "word",
-      slots: [{ body: { markers: ["ra", "ru"], digits: { min: 1, max: 1 }, tails: [] } }],
+      slots: [{ family: ["x"], body: { markers: ["ra", "ru"], digits: { min: 1, max: 1 }, tails: [] } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: [
@@ -388,7 +388,7 @@ export const grammar = {
       // group: +0e-1 is `wu` + `ba` + `ya` + `mo`).
       id: "numeric.body.zeroExponent",
       shape: "word",
-      slots: [{ body: { markers: ["ra", "ru"], digit: { max: 0 }, plain: false } }],
+      slots: [{ family: ["x"], body: { markers: ["ra", "ru"], digit: { max: 0 }, plain: false } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#zero-exponent-derivation", quote: "they say the kind is wiped out, or leaves a residue, instead of naming an amount." },
@@ -401,7 +401,7 @@ export const grammar = {
     {
       id: "numeric.body.rankWiped",
       shape: "word",
-      slots: [{ body: { markers: ["ro"], digits: { min: 1, max: 1 }, tails: ["wa"] } }],
+      slots: [{ family: ["x"], body: { markers: ["ro"], tails: ["mowa"] } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#rank-annihilated-morph-0e", quote: "A rank body can be wiped too, which makes a disqualified kind." },
@@ -411,7 +411,7 @@ export const grammar = {
     {
       id: "numeric.body.rank",
       shape: "word",
-      slots: [{ body: { markers: ["ro"], digits: { min: 1, max: 1 }, tails: [] } }],
+      slots: [{ family: ["x"], body: { markers: ["ro"], digits: { min: 1, max: 1 }, tails: [] } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", quote: "Write a one-digit rank body before the `x`: shorthand **`#NxROOT`**, spoken `ro` + digit, spelled as in `drobaxobewom`." },
@@ -422,7 +422,7 @@ export const grammar = {
       // A code's fields are of any length (digit-strings.md#code-fields), unlike a count's groups; a code may hold a decimal point.
       id: "numeric.body.code",
       shape: "word",
-      slots: [{ body: { markers: ["re"], digits: { min: 0 } } }],
+      slots: [{ family: ["x"], body: { markers: ["re"], digits: { min: 0 } } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: [
@@ -439,9 +439,10 @@ export const grammar = {
       reject: [],
     },
     {
+      // A `1` mantissa is the special value `1e` (`bawa`, `bawu`), which counts no digit; any other mantissa is digits before a bare tail.
       id: "numeric.body.hyperbole",
       shape: "word",
-      slots: [{ body: { markers: ["ra", "ro"], digits: { min: 1 }, tails: ["wa", "wu"] } }],
+      slots: [{ family: ["x"], body: { markers: ["ra", "ro"], tails: ["bawa", "bawu"] } }, { family: ["x"], body: { markers: ["ra", "ro"], digits: { min: 1 }, tails: ["wa", "wu"] } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: [
@@ -460,7 +461,7 @@ export const grammar = {
     {
       id: "numeric.body.partsLong",
       shape: "word",
-      slots: [{ body: { markers: ["ra"], digits: { min: 2 }, tails: [] } }],
+      slots: [{ family: ["x"], body: { markers: ["ra"], digits: { min: 2 }, tails: [] } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#longer-part-count", quote: "A number body before the `x` takes as many digits as a free number does." },
@@ -470,7 +471,7 @@ export const grammar = {
     {
       id: "numeric.body.rankLong",
       shape: "word",
-      slots: [{ body: { markers: ["ro"], digits: { min: 2 }, tails: [] } }],
+      slots: [{ family: ["x"], body: { markers: ["ro"], digits: { min: 2 }, tails: [] } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", quote: "A rank past the ninth takes more digits, said one after another as in a free rank, and has the same *Nth-order* sense: `zrobadoxobewom`, with `#12`, is *a twelfth draft*." },
@@ -480,7 +481,7 @@ export const grammar = {
     {
       id: "numeric.body.decimal",
       shape: "word",
-      slots: [{ body: { markers: ["ra"], decimal: true } }],
+      slots: [{ family: ["x"], body: { markers: ["ra"], decimal: true } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#longer-part-count", quote: "A decimal point in the body is `ye` after the digits to its left, as [in a free number](/digitless-exponents#exponents)." },
@@ -491,7 +492,7 @@ export const grammar = {
       // A count's groups after the first have three digits (digitless-exponents.md#group-separator).
       id: "numeric.body.groups",
       shape: "word",
-      slots: [{ body: { groups: true } }],
+      slots: [{ family: ["x"], body: { groups: true } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#longer-part-count", quote: "A body of a thousand or more is said in groups, with `the` where English writes the comma, and each group after the first has three digits." },
@@ -501,7 +502,7 @@ export const grammar = {
     {
       id: "numeric.body.percent",
       shape: "word",
-      slots: [{ body: { markers: ["ra"], percent: true } }],
+      slots: [{ family: ["x"], body: { markers: ["ra"], percent: true } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#portion-of-a-kind", quote: "Before a root, a body closed by `yo` gives a portion of the kind: the thing is that kind to that percent, and not fully." },
@@ -511,7 +512,7 @@ export const grammar = {
     {
       id: "numeric.body.rankFromEnd",
       shape: "word",
-      slots: [{ body: { markers: ["ruo"], digits: { min: 1 }, tails: [] } }],
+      slots: [{ family: ["x"], body: { markers: ["ruo"], digits: { min: 1 }, tails: [] } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#rank-from-the-end", quote: "A free rank [from the end](/stacked-markers#from-the-end-end-relative-ordinal-marker-uo), `#-N` with the stacked marker `ruo`, can be the body of a [numeric prefix](#numeric-derivation) too." },
@@ -521,7 +522,7 @@ export const grammar = {
     {
       id: "numeric.body.codeBelowZero",
       shape: "word",
-      slots: [{ body: { markers: ["rue"], digits: { min: 1 }, tails: [] } }],
+      slots: [{ family: ["x"], body: { markers: ["rue"], digits: { min: 1 }, tails: [] } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#label-below-zero", quote: "A free [label below zero](/stacked-markers#stacked-markers), `_-N` with the stacked marker `rue`, can be the body of a [numeric prefix](#numeric-derivation) too." },
@@ -531,7 +532,7 @@ export const grammar = {
     {
       id: "numeric.body.percentPoints",
       shape: "word",
-      slots: [{ body: { percentPoints: true } }],
+      slots: [{ family: ["x"], body: { percentPoints: true } }],
       status: "open",
       note: "Percentage points (`yu`) before a kind have no job yet.",
       noWord: true,
@@ -553,7 +554,7 @@ export const grammar = {
     {
       id: "numeric.body.plusMinusMarker",
       shape: "word",
-      slots: [{ body: { markers: ["rua"] } }],
+      slots: [{ family: ["x"], body: { markers: ["rua"] } }],
       status: "open",
       note: "A plus-or-minus body (`rua`) before a kind has no job yet.",
       noWord: true,
@@ -576,7 +577,7 @@ export const grammar = {
     {
       id: "numeric.body.calendarMarker",
       shape: "word",
-      slots: [{ body: { markers: ["roe"] } }],
+      slots: [{ family: ["x"], body: { markers: ["roe"] } }],
       status: "open",
       note: "A calendar-ordinal body (`roe`) before a kind has no job yet.",
       noWord: true,
@@ -597,10 +598,10 @@ export const grammar = {
       reject: ["zroebaxezuyol vayebel."],
     },
     {
-      // +eN: `ra` + `wa` + the exponent's digits (a lone exponent group); NumberBody cannot put the digits after the tail.
+      // +eN: `ra` + `wa` + the exponent's digits, with no digit group; `+e0` and `+e-N` are open (numeric.reserved.onesBand).
       id: "numeric.body.magnitude",
       shape: "word",
-      slots: [{ body: { markers: ["ra"], digits: { min: 1 }, tails: ["wa"] } }],
+      slots: [{ family: ["x"], body: { markers: ["ra"], groupCount: { max: 0 }, exponent: { sign: "+", value: { min: 1 } } } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: [
@@ -612,10 +613,10 @@ export const grammar = {
       reject: ["zrawamoxolamal vayebel."],
     },
     {
-      // +NeM: `ra` + `wa` / `wu` + the exponent's digits + `ya` + the count's digits; NumberBody has no field for `ya`.
+      // +NeM: `ra` + `wa` / `wu` + the exponent's digits + `ya` + the count's digits; a `0` count is zeroExponent, `Ne0` scaleAssert.
       id: "numeric.body.partsExponent",
       shape: "word",
-      slots: [{ body: { markers: ["ra"], digits: { min: 2 }, tails: ["wa", "wu"] } }],
+      slots: [{ family: ["x"], body: { markers: ["ra"], digit: { min: 1 }, exponent: { value: { min: 1 } } } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#part-count-with-exponent", quote: "Put the exponent in the body the way [a free number](/digitless-exponents#exponents) does: `wa` or `wu`, the exponent's digits, `ya`, and then the digits of the count." },
@@ -625,7 +626,7 @@ export const grammar = {
     {
       id: "numeric.body.hyperboleMinus",
       shape: "word",
-      slots: [{ body: { markers: ["ru"], digits: { min: 1 }, tails: ["wa", "wu"] } }],
+      slots: [{ family: ["x"], body: { markers: ["ru"], tails: ["bawa", "bawu"] } }, { family: ["x"], body: { markers: ["ru"], digits: { min: 1 }, tails: ["wa", "wu"] } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: [
@@ -639,7 +640,7 @@ export const grammar = {
       // A letter is its letter name (number-markers.md#letter-codes): `_1w` is `re` `ba` `wa`. NumberBody has no field for a letter.
       id: "numeric.body.codeLetters",
       shape: "word",
-      slots: [{ body: { markers: ["re"] } }],
+      slots: [{ family: ["x"], body: { markers: ["re"] } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#label-code-sense", quote: "The code may hold letters as well as digits, spelled as in a free [letter code](/number-markers#letter-codes): each letter is said as its letter name." },
@@ -650,7 +651,7 @@ export const grammar = {
       // A rank in groups (`#1,000`): the long rank takes as many digits as a free rank, said in groups past 999 (D-91).
       id: "numeric.body.rankGroups",
       shape: "word",
-      slots: [{ body: { markers: ["ro"], groups: true } }],
+      slots: [{ family: ["x"], body: { markers: ["ro"], groups: true } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: [
@@ -662,10 +663,10 @@ export const grammar = {
     },
     {
       // -N past one digit: the privative of a longer count, written as a plus body's count is (several digits, a
-      // decimal, groups, or the exponent spelling `-3e3`, which NumberBody has no field for). Never the free fraction.
+      // decimal, groups, or the exponent spelling `-3e3`). Never the free fraction.
       id: "numeric.body.privativeLong",
       shape: "word",
-      slots: [{ body: { markers: ["ru"], digits: { min: 2 } } }],
+      slots: [{ family: ["x"], body: { markers: ["ru"], digits: { min: 2 }, tails: [] } }, { family: ["x"], body: { markers: ["ru"], digit: { min: 1 }, exponent: { value: { min: 1 } } } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: [
@@ -684,7 +685,7 @@ export const grammar = {
     {
       id: "numeric.reserved.onesBand",
       shape: "word",
-      slots: [{ body: { markers: ["ra"], tails: ["wa", "wu"] } }],
+      slots: [{ family: ["x"], body: { markers: ["ra"], tails: ["wa", "wu"] } }],
       status: "open",
       note: "The prefix rule gives no reading yet: the free bands `g+e0` and `g+e-1` have none in front of a root, since a kind has no band below tens",
       noWord: true,
@@ -706,7 +707,7 @@ export const grammar = {
     {
       id: "numeric.reserved.zeroAtMagnitude",
       shape: "word",
-      slots: [{ body: { markers: ["ra"] } }],
+      slots: [{ family: ["x"], body: { markers: ["ra"] } }],
       status: "open",
       note: "The prefix rule gives no reading yet: the free `±0e0` is zero measured to the ones place, and before a root it stays a gap with the other prefix `e0` bodies",
       noWord: true,
@@ -728,7 +729,7 @@ export const grammar = {
     {
       id: "numeric.reserved.scaleAssert",
       shape: "word",
-      slots: [{ body: { markers: ["ra", "ru"] } }],
+      slots: [{ family: ["x"], body: { markers: ["ra", "ru"] } }],
       status: "open",
       note: "The prefix rule gives no reading yet: the free `Ne0` is the ones place written out, which adds nothing to the bare `N` in front of a root",
       noWord: true,
@@ -750,7 +751,7 @@ export const grammar = {
     {
       id: "numeric.reserved.rankZeroMagnitude",
       shape: "word",
-      slots: [{ body: { markers: ["ro"] } }],
+      slots: [{ family: ["x"], body: { markers: ["ro"] } }],
       status: "open",
       note: "Ordinal prefix: no job",
       noWord: true,
@@ -772,7 +773,7 @@ export const grammar = {
     {
       id: "numeric.reserved.quasiZero",
       shape: "word",
-      slots: [{ body: { markers: ["ru"], tails: ["wu"] } }],
+      slots: [{ family: ["x"], body: { markers: ["ru"], tails: ["wu"] } }],
       status: "open",
       note: "Two guesses compete: anti-null (`-0xROOT`) and micro-residue (`-0e-xROOT`)",
       noWord: true,
@@ -794,7 +795,7 @@ export const grammar = {
     {
       id: "numeric.reserved.quasiMany",
       shape: "word",
-      slots: [{ body: { markers: ["ru"], tails: ["wu"] } }],
+      slots: [{ family: ["x"], body: { markers: ["ru"], tails: ["wu"] } }],
       status: "open",
       note: "No job: *quasi-* with a part count past two (*as-if three-part*) has not come up",
       noWord: true,
@@ -816,7 +817,7 @@ export const grammar = {
     {
       id: "numeric.reserved.rankExponent",
       shape: "word",
-      slots: [{ body: { markers: ["ro", "ruo"], tails: ["wa", "wu"] } }],
+      slots: [{ family: ["x"], body: { markers: ["ro", "ruo"], tails: ["wa", "wu"] } }],
       status: "open",
       note: "The prefix rule gives no reading yet: a free generation (`g#e2`) has none in front of a root, since a generation counts from a focus, and a kind has none",
       noWord: true,
@@ -844,7 +845,7 @@ export const grammar = {
       id: "numeric.reserved.rankFromEndSpecial",
       shape: "word",
       rejection: "specialValueMarker",
-      slots: [{ body: { markers: ["ruo"], tails: ["mowa", "mowu", "bawa", "bawu", "wa", "wu"] } }],
+      slots: [{ family: ["x"], body: { markers: ["ruo"], tails: ["mowa", "mowu", "bawa", "bawu", "wa", "wu"] } }],
       slotsList: "rejected",
       status: "open",
       note: "The prefix rule gives no reading yet: a free special value on `#-` (`gruowal`) has none, so a kind in front of a root takes none from it",
@@ -852,12 +853,12 @@ export const grammar = {
       reject: ["zruowaxobewom vayebel.", "zruobawaxobewom vayebel.", "zruobadowaxazulam vayebel."],
     },
     {
-      // D-61 on a kind's `rue` body: any exponent, as on the free label below zero (`number.reserved.negativeLabelSpecial`,
-      // numbers/special-values.ts, whose slots these are). The numeric-prefix site (enforce-word.ts) runs it on a prefix's body.
+      // D-61 on a kind's `rue` body: the prefixTwin of the free label below zero (`number.reserved.negativeLabelSpecial`).
+      // The numeric-prefix site (enforce-word.ts) runs it on a prefix's body.
       id: "numeric.reserved.negativeLabelSpecial",
       shape: "word",
       rejection: "specialValueMarker",
-      slots: [{ body: { markers: ["rue"], special: true } }, { body: { markers: ["rue"], tails: ["wa", "wu"] } }, { body: { markers: ["rue"], exponent: {} } }],
+      slots: [{ family: ["x"], body: { markers: ["rue"], special: true } }, { family: ["x"], body: { markers: ["rue"], tails: ["wa", "wu"] } }, { family: ["x"], body: { markers: ["rue"], exponent: {} } }],
       slotsList: "rejected",
       status: "closed",
       decision: "D-61",
@@ -869,7 +870,7 @@ export const grammar = {
     {
       id: "numeric.reserved.minusSize",
       shape: "word",
-      slots: [{ body: { markers: ["ru"], groupCount: { max: 0 }, exponent: { sign: "+" } } }, { body: { markers: ["ru"], percent: true } }],
+      slots: [{ family: ["x"], body: { markers: ["ru"], groupCount: { max: 0 }, exponent: { sign: "+" } } }, { family: ["x"], body: { markers: ["ru"], percent: true } }],
       status: "open",
       note: "The prefix rule gives no reading yet: a free negative band or percent (`g-e3`, `g-1%`) has none in front of a root, since the privative and a negative size or portion compete",
       noWord: true,
@@ -891,7 +892,7 @@ export const grammar = {
     {
       id: "numeric.reserved.rankDecimalPercent",
       shape: "word",
-      slots: [{ body: { markers: ["ro", "ruo"], decimal: true } }, { body: { markers: ["ro", "ruo"], percent: true } }],
+      slots: [{ family: ["x"], body: { markers: ["ro", "ruo"], decimal: true } }, { family: ["x"], body: { markers: ["ro", "ruo"], percent: true } }],
       status: "open",
       note: "No job: no page teaches a rank with a decimal or a percent (`#1.1`, `#1%`, `#-1.1`), free or before a kind",
       noWord: true,

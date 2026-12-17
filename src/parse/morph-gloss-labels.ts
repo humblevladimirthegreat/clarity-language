@@ -195,6 +195,8 @@ function fenceJoinLabel(
     // Two vowels are no stand-in vowel (`reserved.standInSeries`), so no such word opens a clause.
     throw new GlossLabelError(`no stand-in gloss label for "${series}-${ending}"`);
   }
+  // Nor does one point back on `-rth` (`reserved.standInSeries`); a one-vowel `-rth` stand-in is `standInBack`'s, above.
+  if (ending === "rth" && series.length > 1) throw new GlossLabelError(`no stand-in gloss label for "${series}-${ending}"`);
 
   if (ending === "r") {
     if (ctx.fillAsk) {

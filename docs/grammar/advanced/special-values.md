@@ -56,17 +56,17 @@ In writing, `e` stands for spoken `wa`, and `e-` for spoken `wu`. Digitless mean
 <a id="special-numeric-values"></a>
 <!-- Agent summary: No mantissa + digitless `wa`/`wu` = special value; marker × exponent gives six: `grawal` +∞, `gruwal` −∞, `growal` last place, `grawul` arbitrarily small but finite (a hair over zero), `gruwul` just short (a hair under; *almost* against a target), `growul` start place (onset first; numbered 1st = `grobal`). Not words: `gruewal` (`rue` takes no exponent or letter), `groewal` (a date, `roe`, takes no digitless exponent). `wa` far / `wu` near, stated once here for all three classes: landmark far / near end, zero × exponent total / seed scale, hyperbole huge / tiny or late / early. Same on `/z/` `/d/` `/b/`. Endings: `-l` exact (default); `-m` on `wa` → arbitrarily large but finite / near last place; `-m` on `wu` → soft small / *nearly* / near first place; unsure whether you mean the extreme itself → `-m` (knowing.md#when-unsure); `-n` named; `-r` resume (same marker + exponent polarity). Time offset after a channel word: `blruwul` *just*, `blrawul` *about to*, `blrawum` *soon*, `blruwum` *recently*. `/v/` `/h/`: `vrawal` / `vruwal` increase / decrease without bound, `vrawul` / `vruwul` nudge up / down; `hrawal` unboundedly many times; `hrawul` *barely* vs `hruwul` *almost* (margin by a hair), `hrawum` / `hruwum` = felt effort; `vrowal` come in last, `hrowal` for the last time, `hrowul` for the first time (onset; counted first = `hrobal`). `/w/` before adjective / adverb: `wrawul` *barely*, `wruwul` *almost*. `/th/`: `thruwul` *virtually* (claim a hair short of exact; `hruwul` = event fell short), `thruwum` *more or less*. `/y/` cheers: `yrawal`, `yruwal` *Down without end!* (a drop with no floor), `yrowal` *Finally!*, `yrowul` onset, `yruwul` *So close!*, `yrawul` *Just made it!*, each with a soft `-m` form; `-n` = a call to the one named by the value (`yrawan`), `-r` = an earlier cheer's value again (`yrawar`, after a number to resume). `/x/`: `xrowal` *Finally:*, `xrowul` *Starting with:*, `xruwul` *just before that:* (the one amount landmark under `/x/`: `xrawal`, `xruwal`, `xrawul` are not words, an unbounded or hair-over amount places no point); numbered *firstly* = `xrobal`; marker with no number: `xral` = a corroborating point (backs up an earlier one), `xrul` = an independent point (a new line of support) (`xral zazozon veruvol.` = Corroborating: Azozon runs.); extra items → hook `al`; digitful exponent on `#` under `/x/` counts outline levels (`x#3e2`; taught on the later generations page, named in words, no link). Pretend *as if* is not these: mood `eyu`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #special-values | rows 8b1c36b232a4 | prose 2f127cedb9bc | confirmed by agent 2026-12-17, prose unchanged
+stamp: #special-values | rows bdb93f5cb93b | prose 2f127cedb9bc | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.reserved.negativeLabelSpecial | word | closed | rejects specialValueMarker
-  slot: body(markers rue, special) ; body(markers rue, tails wa|wu) ; body(markers rue, exponent)
+  slot: family x body(markers rue, special) ; family x body(markers rue, tails wa|wu) ; family x body(markers rue, exponent)
   decision: D-61
   advice: Write the label below zero with its digits alone before `x` (`zruebaxezuyol`).
   accept: zruebaxezuyol vayebel.
   reject: zruewaxobewom vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #special-values | rows 93895d914da7 | prose 2f127cedb9bc | confirmed by agent 2026-12-17, prose unchanged
+stamp: #special-values | rows cbc2e6543bb5 | prose 2f127cedb9bc | confirmed by agent 2026-12-17, prose unchanged
 rows: 4 (src/grammar/numbers/special-values.ts)
 form exp.landmark | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.landmark | word | allowed
@@ -76,19 +76,19 @@ row number.exp.landmark | word | allowed
   teach: zogozelx grawal vuzuvem. ; yruwal. ; yrawan. ; yrawal. yrawar. ; growal
   reject: zazozon grawayol vayebel.
 row number.reserved.fromEndSpecial | word | open | rejects specialValueMarker
-  slot: body(markers ruo, digits 0, special)
+  slot: family number body(markers ruo, digits 0, special)
   note: Counting from the end flips which landmark the form points at, so no reading is guessable.
   advice: Count from the end with digits (`g#-3e3`), or use the special value on `ra`, `ru` or `ro` (`growal`).
   accept: zazozon g#-3e3 vayebel.
   reject: zazozon gruowal vayebel.
 row number.reserved.dateSpecial | word | open | rejects specialValueMarker
-  slot: body(markers roe, special) ; body(markers roe, tails wa|wu)
+  slot: family number body(markers roe, special) ; family number body(markers roe, tails wa|wu)
   note: A date names a day by its fields, so it has no far or near end and no amount to exaggerate, and no reading is guessable.
   advice: Write the date with its digits alone (`h_#22,7`), or the special value on `ra`, `ru` or `ro` (`growal`).
   accept: h_#22,7 zazozon vowurol.
   reject: zazozon groewal vayebel.
 row number.reserved.negativeLabelSpecial | word | closed | rejects specialValueMarker
-  slot: body(markers rue, special) ; body(markers rue, tails wa|wu) ; body(markers rue, exponent)
+  slot: family number body(markers rue, special) ; family number body(markers rue, tails wa|wu) ; family number body(markers rue, exponent)
   decision: D-61
   advice: Write the label below zero with its digits alone (`g_-1`), or the special value on `ra`, `ru` or `ro` (`growal`).
   accept: zazozon debebul g_-1 vozedal.
@@ -384,16 +384,16 @@ The marker vowel tells the last two apart, `ru` when you fall short and `ra` whe
 
 #### Number as discourse {#special-number-as-discourse}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #special-number-as-discourse | rows d934747d3e7f | prose 18cfdec5ccde | confirmed by agent 2026-12-16, prose changed
+stamp: #special-number-as-discourse | rows 0823149dc817 | prose 18cfdec5ccde | confirmed by agent 2026-12-17, prose unchanged
 rows: 2 (src/grammar/numbers/special-values.ts)
 row number.reserved.discourseFromEnd | word | open | rejects specialValueMarker
-  slot: x body(markers ruo, digits 0, special)
+  slot: x family number body(markers ruo, digits 0, special)
   note: Counting from the end has no far landmark of its own: the two ends are `#e` and `#e-`.
   advice: Mark the last or the starting point with `xrowal` or `xrowul`, or count from the end with digits (`xruobal`).
   accept: xrowal zazozon vayebel.
   reject: xruowal zazozon vayebel.
 row number.reserved.discourseAmountLandmark | word | closed | rejects discourseAmountLandmark
-  slot: x body(markers ra, digits 0, tails wa|wu) ; x body(markers ru, digits 0, tails wa)
+  slot: x family number body(markers ra, digits 0, tails wa|wu) ; x family number body(markers ru, digits 0, tails wa)
   decision: D-97
   advice: Mark the last or the starting point with `xrowal` or `xrowul`, a step back with `xruwul`, or number the point (`xrobal`).
   accept: xruwul zodozel vowurol.
@@ -539,10 +539,10 @@ With `ru`, `yrumowal` is *Residue stands!* In shorthand, the exclamations are th
 #### Ordinal rank annihilated (`#0e`)
 <a id="rank-annihilated"></a>
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #ordinal-rank-annihilated-0e | rows f541fc2c9a31 | prose 8e206bc7126e | first stamp by agent 2026-12-16
+stamp: #ordinal-rank-annihilated-0e | rows 275c80fdb13a | prose 8e206bc7126e | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/numbers/special-values.ts)
 row number.reserved.discourseZeroAmount | word | closed | rejects discourseZeroAmount
-  slot: x body(markers ra|ru, tails mowa|mowu)
+  slot: x family number body(markers ra|ru, tails mowa|mowu)
   decision: D-96
   advice: Mark a struck point with `xromowal`, or number the point (`xrobal`).
   accept: xromowal zazozon vayebel.

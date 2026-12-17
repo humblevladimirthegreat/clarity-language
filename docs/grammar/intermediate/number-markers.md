@@ -278,15 +278,15 @@ Read it left to right: the role letter, an ending mark when the ending is not `-
 
 #### Ending marks (second slot, after the role letter) {#ending-marks-second-slot-after-pos}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #ending-marks-second-slot-after-pos | rows 2f83bebe4b28 | prose caa647f9983f | confirmed by agent 2026-12-15, prose changed
+stamp: #ending-marks-second-slot-after-pos | rows 9344fa9aeb21 | prose caa647f9983f | confirmed by agent 2026-12-17, prose unchanged
 rows: 2 (src/grammar/numbers/markers.ts)
 row number.writingMarkOne | word | allowed
-  slot: body
+  slot: family number body
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? marks:@~|~@ marker:+|-|#|_|_-|+-|#-|_# body:…*
   accept: zalazun d@+3 vayebel.
   reject: zalazun d@~+3 vayebel.
 row number.resumeMarkAlone | word | allowed
-  slot: body
+  slot: family number body
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? ((resume:= mark:~|@+) | (mark:~|@+ resume:=)) marker:+|-|#|_|_-|+-|#-|_# body:…*
   accept: zazozon d_7 vayebel. zalazun d=_7 vayebel.
   reject: zazozon d_7 vayebel. zalazun d=~_7 vayebel.
@@ -330,10 +330,10 @@ The marks go on a code or a clock time the same way. In Beginner you spelled out
 
 #### Marker (not written as `r` + a vowel) {#marker-not-written-as-r-v}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #marker-not-written-as-r-v | rows fa2abc529081 | prose 53b96bbdb144 | confirmed by agent 2026-12-15, prose changed
+stamp: #marker-not-written-as-r-v | rows 62b655a4560e | prose 53b96bbdb144 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/numbers/markers.ts)
 row number.labelUnsigned | word | allowed
-  slot: body(markers re)
+  slot: family number body(markers re)
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? mark:~|@|=? signed label:-_|_+|+_ body:…*
   also cites: number-markers.md#sign
   accept: zazozon debebul g_3 vozedal.
@@ -355,10 +355,10 @@ A [citation](/word-endings#citation-forms), the word written with no first lette
 
 #### Body
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #body | rows eb2adfc72048 | prose a33d5cdec6f2 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #body | rows e72bfbba09b3 | prose a33d5cdec6f2 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/numbers/markers.ts)
 row number.bareMarkerEnding | word | allowed
-  slot: body
+  slot: family number body
   shape: [word] (((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl) mark:~|@|=?) | resume:=) marker:+|-|#|_-|+-|#-|_# ending:l|m|n|r|rl|rm|rn plural:x?
   also cites: number-markers.md#body
   accept: zalazun g+ vayebel.
@@ -414,7 +414,7 @@ A numeric prefix, a number built onto a content root, is always spelled out and 
 ### Letter codes {#letter-codes}
 <!-- Agent summary: a `_` code may hold letters: lowercase, in shorthand like the digits (`g_b12`; `zazozon debebul g_b12 vozedal.`). Spoken: `re`, then one syllable per character. Digit = its digit syllable (`ba` … `mo`); consonant = its letter name (`bu` … `me`, `tho`, `wa`, `yu`), which has the opposite vowel to a digit (`bu` *b* / `ba` *1*); vowel = its own sound after a short break, spelled `'` (`zrevebu'al`, `zre'ebal`). `grebubadol` = `g` + `re` + `bu` + `ba` + `do` + `l`. `th` is one letter (`z_thw`). Rules: no comma between a letter and a digit, in either order (`z_b12`); `x` is never a character → a code before `x` = numeric prefix or plural `-x` (`z_b0x` = B0 to B9); only `_` takes letters (no count, rank, sign, or date); in a code `e` = the vowel letter, never an exponent (`z_1e` = *1E*, `z_5e3` = *5E3*); a final letter is a character, so the ending shows as a mark, and no mark = `-l` (`z_nl` = `-l`, `z@_nl` = `-n`, `z=_nl` = `-r`). A foreign code keeps each letter that has an Ageben letter; English *p*, *t*, *k*, *s*, *f* → `b`, `d`, `g`, `z`, `v` (*F-16* = `z_v16`, *P2* = `z_b2`); a code with a letter that has no Ageben sound (*c*, *i*, *j*, *q*, *x*) stays a span (*FBI*). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #letter-codes | rows 171fa8f34a93 | prose 5d9f544da196 | confirmed by agent 2026-12-16, prose changed
+stamp: #letter-codes | rows 443dffcc5102 | prose 5d9f544da196 | confirmed by agent 2026-12-17, prose unchanged
 rows: 5 (src/grammar/numbers/markers.ts)
 form code | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.code | word | allowed
@@ -423,7 +423,7 @@ row number.code | word | allowed
   accept: zazozon debebul g_nl vozedal.
   teach: zazozon debebul g_b12 vozedal. ; zazozon debebul grebubadol vozedal.
 row number.reserved.codeX | word | closed
-  slot: body(markers re)
+  slot: family number body(markers re)
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? mark:~|@|=? marker:_ code:0|1|2|3|4|5|6|7|8|9|,|.|th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e+ x:x code:0|1|2|3|4|5|6|7|8|9|,|.|th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e+
   decision: D-60
   advice: Write the code without `x`; `x` after a code is plural `-x` or a numeric prefix.
@@ -431,13 +431,13 @@ row number.reserved.codeX | word | closed
   teach: zazozon debebul g_b12 vozedal.
   reject: zazozon debebul g_1xzy vozedal.
 row number.codeComma | word | allowed
-  slot: body(markers re)
+  slot: family number body(markers re)
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? ((mark:~|@|=? marker:_ code:0|1|2|3|4|5|6|7|8|9|,|.|th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e* ((letter:th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e comma:, digit:0|1|2|3|4|5|6|7|8|9) | (digit:0|1|2|3|4|5|6|7|8|9 comma:, letter:th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e)) rest:…*) | (marker:re character:ba|do|ge|hu|za|vo|re|lu|na|mo|the|ye|bu|de|go|ha|zu|ve|ro|la|nu|me|tho|wa|yu|'u|'a|'o|'e* ((letter:bu|de|go|ha|zu|ve|ro|la|nu|me|tho|wa|yu|'u|'a|'o|'e comma:the digit:ba|do|ge|hu|za|vo|re|lu|na|mo) | (digit:ba|do|ge|hu|za|vo|re|lu|na|mo comma:the letter:bu|de|go|ha|zu|ve|ro|la|nu|me|tho|wa|yu|'u|'a|'o|'e)) character:ba|do|ge|hu|za|vo|re|lu|na|mo|the|ye|bu|de|go|ha|zu|ve|ro|la|nu|me|tho|wa|yu|'u|'a|'o|'e* ending:l|m|n|r|rl|rm|rn plural:x?))
   accept: zazozon debebul g_b12 vozedal.
   teach: zazozon debebul g_b12 vozedal.
   reject: zazozon debebul g_b,12 vozedal.
 row number.reserved.codeExponent | word | closed
-  slot: body(markers re)
+  slot: family number body(markers re)
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? mark:~|@|=? marker:_ code:0|1|2|3|4|5|6|7|8|9|,|.|th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e* exponent or percent:e-|%|%* rest:…*
   decision: D-61
   advice: A code takes no exponent and no percent: write the amount with `+` (`g+5%`).
@@ -445,7 +445,7 @@ row number.reserved.codeExponent | word | closed
   accept: zazozon debebul g+5% vozedal.
   reject: zazozon debebul g_e- vozedal.
 row number.reserved.letterMarker | word | closed
-  slot: body
+  slot: family number body
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? ((mark:~|@|=? marker:+|-|#|_-|+-|#-|_# ((digits:0|1|2|3|4|5|6|7|8|9|,|.+ letter:th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o) | letter:th|b|d|g|h|z|v|w|y|u|a|o | (letter:r|l|n|m character:0|1|2|3|4|5|6|7|8|9|,|.|th|b|d|g|h|z|v|w|y|u|a|o|e)) rest:…*) | (marker:ra|ru|ro|roe|rue|ruo|rua character:ba|do|ge|hu|za|vo|re|lu|na|mo|the|ye|bu|de|go|ha|zu|ve|ro|la|nu|me|tho|'u|'a|'o|'e* letter:bu|de|go|ha|zu|ve|ro|la|nu|me|tho|'u|'a|'o|'e character:ba|do|ge|hu|za|vo|re|lu|na|mo|the|ye|bu|de|go|ha|zu|ve|ro|la|nu|me|tho|'u|'a|'o|'e* ending:l|m|n|r|rl|rm|rn plural:x?))
   decision: D-62
   advice: Only `_` takes letters: write the code with `_` (`g_b12`).

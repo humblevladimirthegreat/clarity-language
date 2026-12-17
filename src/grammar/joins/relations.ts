@@ -238,20 +238,15 @@ export const grammar = {
       // The page's Restrictors section, with the `/h/` twin here; it moves with that section if restrictors gets a file.
       id: "reserved.wJoinRelation",
       shape: "word",
-      slots: [{ letters: ["w"], endings: ["n"] }],
+      rejection: "wJoinRelation",
+      // A join-relation's form on `/w/`: one of the ten list-verb vowels, then `-n` (`wan`).
+      slots: [{ letters: ["w"], set: "parser.JOIN_SERIES", endings: ["n"] }],
+      slotsList: "rejected",
       status: "open",
       note: "`/w/` is never a phrase-list item, so there is no package to name.",
       advice: "A join-relation goes on `/ɡ/` or `/h/` (`zugedal gan bluwedal.`, `zazozon han blalazun vowurol.`).",
-      noWord: true,
-      // A join-relation's form on `/w/`: one of the ten list-verb vowels, then `-n`.
-      wordShape: {
-        scope: "word",
-        positions: [
-          { name: "PoS", slot: { letters: ["w"] }, min: 1, max: 1 },
-          { name: "vowel", spell: ["ae", "ao", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
-          { name: "ending", spell: ["n"], min: 1, max: 1 },
-        ],
-      },
+      message: "a join-relation (a list-verb vowel + -n) is an adjective on /ɡ/ or an adverb on /h/; /w/ has none",
+      messageAt: "join-relations.md#join-relations",
       accept: [],
       reject: ["zazozon wan vowurol.", "zugedal wan."],
     },

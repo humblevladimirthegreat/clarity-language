@@ -245,7 +245,7 @@ That's still one reaction, and it doesn't say that anything is big. To react and
 <a id="speech-act-beginner"></a>
 <!-- Agent summary: speech act = the one thing a turn does: state, ask, command, forbid. Act word = `y` + a vowel + `-l`, immediately before the body: `yal` statement, `yel` question (yes/no and fill-in ask), `yol` command / instruction, `yul` prohibition (don't…): `yol vowurol.` = Walk!, `yul vowurol.` = Don't walk, `yel zodozel vowurol.` = Does a dog walk? A period already marks a statement → `yal` is usually left out: `yal zodozel vowurol.` = `zodozel vowurol.`. A call can come first in the same turn: `yalazun yol vowurol.` = Alazun, walk! -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #speech-act-statement-question-command | rows edaaf02a0c48 | prose 9b029b383f23 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #speech-act-statement-question-command | rows 344e3983d270 | prose 9b029b383f23 | confirmed by agent 2026-12-17, prose unchanged
 rows: 7 (src/grammar/speech/turns.ts)
 form a / e / o / u | set parser.FORCE_CONSTRUCTIONS
 row sentence.leftEdge.Force | placement | allowed
@@ -274,8 +274,8 @@ row force.a | word | allowed
   prefer: implied when absent: statementAct
   solve: takes edge:force | no rule of its own
   also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now
-  accept: zodozel vowurol.
-  teach: zodozel vowurol. ; yal zodozel vowurol. ; yam zazozon vowurol. ; yar zazozon vowurol.
+  accept: yal zodozel vowurol.
+  teach: yal zodozel vowurol. ; yam zazozon vowurol. ; yar zazozon vowurol.
 row force.e | word | allowed
   slot: root e {parser.FORCE_CONSTRUCTIONS}
   reads: frame:force | key edge:force

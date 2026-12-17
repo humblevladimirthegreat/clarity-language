@@ -931,6 +931,22 @@ joinMarker
         family: { kind: "joinMarker", series },
       };
     }
+  // `-rth` on two vowels (`daerth`) reads as a join word with the stand-in's ending so that its row
+  // (`reserved.standInSeries`, `reserved.standInRole.yx`) rejects it, as it does `-rl` / `-rm` (`daerl`).
+  / series:JoinSeries ending:"rth" WordEnd {
+      return {
+        ending,
+        family: { kind: "joinMarker", series },
+      };
+    }
+  // `-ln` on a join series (`daln`, `zaeln`) reads as a join word with the name ending so that its row
+  // (`reserved.joinNameInstance`) rejects it, where the word grammar had no reading of it.
+  / series:JoinSeries ending:"ln" WordEnd {
+      return {
+        ending,
+        family: { kind: "joinMarker", series },
+      };
+    }
 
 StandInSeries
   = "a" / "e" / "o" / "u"

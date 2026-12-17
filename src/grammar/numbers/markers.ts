@@ -136,7 +136,7 @@ export const grammar = {
     {
       id: "number.writingMarkOne",
       shape: "word",
-      slots: [{ body: {} }],
+      slots: [{ family: ["number"], body: {} }],
       // Shorthand with both `@` and `~` (either order) after the role letter, or first in a citation.
       wordShape: {
         scope: "word",
@@ -162,7 +162,7 @@ export const grammar = {
     {
       id: "number.resumeMarkAlone",
       shape: "word",
-      slots: [{ body: {} }],
+      slots: [{ family: ["number"], body: {} }],
       // Shorthand with `=` and another mark (`~` or `@`), in either order.
       wordShape: {
         scope: "word",
@@ -190,7 +190,7 @@ export const grammar = {
     {
       id: "number.labelUnsigned",
       shape: "word",
-      slots: [{ body: { markers: ["re"] } }],
+      slots: [{ family: ["number"], body: { markers: ["re"] } }],
       // Shorthand: the label marker `_` with a sign `+` or `-` beside it, in either order.
       wordShape: {
         scope: "word",
@@ -217,7 +217,7 @@ export const grammar = {
     {
       id: "number.bareMarkerEnding",
       shape: "word",
-      slots: [{ body: {} }],
+      slots: [{ family: ["number"], body: {} }],
       // Shorthand with nothing after the marker symbol but an ending letter (`g+l`): a role letter or `=`, then the symbol.
       wordShape: {
         scope: "word",
@@ -246,7 +246,7 @@ export const grammar = {
       // D-92: a stack writes its base marker first and `-` second, so the label below zero is `_-`.
       id: "number.reserved.labelStackReversed",
       shape: "word",
-      slots: [{ body: { markers: ["rue"] } }],
+      slots: [{ family: ["number"], body: { markers: ["rue"] } }],
       // Shorthand: the stack `#_`, the label below zero with its symbols in the wrong order.
       wordShape: {
         scope: "word",
@@ -273,7 +273,7 @@ export const grammar = {
       // D-60: `x` after a code is plural `-x` or a numeric prefix, never a character.
       id: "number.reserved.codeX",
       shape: "word",
-      slots: [{ body: { markers: ["re"] } }],
+      slots: [{ family: ["number"], body: { markers: ["re"] } }],
       // Shorthand: a `_` code with `x` among its characters, read as one more character.
       wordShape: {
         scope: "word",
@@ -308,7 +308,7 @@ export const grammar = {
     {
       id: "number.codeComma",
       shape: "word",
-      slots: [{ body: { markers: ["re"] } }],
+      slots: [{ family: ["number"], body: { markers: ["re"] } }],
       // A `_` code with a comma, spoken `the`, between a letter and a digit, in either order.
       wordShape: {
         scope: "word",
@@ -363,7 +363,7 @@ export const grammar = {
       // the vowel letter), accept witnesses of number.code.
       id: "number.reserved.codeExponent",
       shape: "word",
-      slots: [{ body: { markers: ["re"] } }],
+      slots: [{ family: ["number"], body: { markers: ["re"] } }],
       // Shorthand: a `_` code, then a signed exponent (`e-`) or a percent (`%`, `%*`).
       wordShape: {
         scope: "word",
@@ -395,7 +395,7 @@ export const grammar = {
       // D-62: only `_` takes letters.
       id: "number.reserved.letterMarker",
       shape: "word",
-      slots: [{ body: {} }],
+      slots: [{ family: ["number"], body: {} }],
       // A marker other than `_` (`re`), then a letter: in shorthand a letter among the digits, spoken a letter name. A
       // bare marker and an ending letter (`g+l`) is number.bareMarkerEnding's, so `r`, `l`, `n`, `m` right after the
       // marker count only with a character after them.

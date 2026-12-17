@@ -168,7 +168,7 @@ export const grammar = {
       id: "number.errorBoundHost",
       shape: "partner",
       rejection: "degreeNumber",
-      slots: [{ letters: ["w"], body: { markers: ["rua"] } }],
+      slots: [{ letters: ["w"], family: ["number"], body: { markers: ["rua"] } }],
       partner: { side: "after", need: "required", adjacent: true, slot: { letters: ["g", "h"], family: ["number"], body: { markers: ["ra", "ru"], digits: { min: 1 } } } },
       status: "allowed",
       cite: [
@@ -189,13 +189,13 @@ export const grammar = {
       id: "number.errorBoundPoints",
       shape: "partner",
       rejection: "boundPointsHost",
-      slots: [{ letters: ["w"], body: { markers: ["rua"], percentPoints: true } }],
+      slots: [{ letters: ["w"], family: ["number"], body: { markers: ["rua"], percentPoints: true } }],
       partner: {
         side: "after",
         need: "required",
         adjacent: true,
         slot: { family: ["number"], body: { percent: true } },
-        except: [{ host: { letters: ["w"], body: { markers: ["rua"], percentPoints: true } }, partner: { family: ["number"], body: { percentPoints: true } } }],
+        except: [{ host: { letters: ["w"], family: ["number"], body: { markers: ["rua"], percentPoints: true } }, partner: { family: ["number"], body: { percentPoints: true } } }],
       },
       status: "allowed",
       message: "a bound in percentage points (`w+-2%*`) goes right before a figure in percent or points (`g+40%`); before any other figure, write the bound in the figure's units (`w+-2`) or in percent of it (`w+-2%`)",
@@ -236,10 +236,10 @@ export const grammar = {
       rejection: "degreeNumber",
       slotsList: "allowed",
       slots: [
-        { letters: ["w"], body: { markers: ["ro"] } },
-        { letters: ["w"], endings: ["r"], body: { markers: ["ra"], groupCount: { max: 0 }, tails: [] } },
-        { letters: ["w"], body: { markers: ["ra", "ru"], groupCount: { max: 0 }, digits: { min: 0, max: 0 }, tails: ["wu"] } },
-        { letters: ["w"], body: { markers: ["rua"], digits: { min: 1 }, tails: [] } },
+        { letters: ["w"], family: ["number"], body: { markers: ["ro"] } },
+        { letters: ["w"], endings: ["r"], family: ["number"], body: { markers: ["ra"], groupCount: { max: 0 }, tails: [] } },
+        { letters: ["w"], family: ["number"], body: { markers: ["ra", "ru"], groupCount: { max: 0 }, digits: { min: 0, max: 0 }, tails: ["wu"] } },
+        { letters: ["w"], family: ["number"], body: { markers: ["rua"], digits: { min: 1 }, tails: [] } },
       ],
       status: "open",
       note: "Before an adjective a count could be a ratio (*twice as big*) or a difference (*bigger by two*), so no reading is guessable; a blank on another marker, or a labelled degree, asks for nothing a learner would reach for.",
@@ -276,11 +276,11 @@ export const grammar = {
       rejection: "degreeNumber",
       slotsList: "rejected",
       slots: [
-        { letters: ["w"], body: { markers: ["ro"], value: { max: 1 } } },
-        { letters: ["w"], body: { markers: ["ro"], digits: { min: 1 }, plain: false } },
-        { letters: ["w"], body: { markers: ["ruo"], digits: { min: 1 } } },
-        { letters: ["w"], notEndings: ["r"], body: { markers: ["ro", "ruo"], digits: { min: 0, max: 0 }, special: false } },
-        { letters: ["w"], body: { markers: ["ro", "ruo"], special: true } },
+        { letters: ["w"], family: ["number"], body: { markers: ["ro"], value: { max: 1 } } },
+        { letters: ["w"], family: ["number"], body: { markers: ["ro"], digits: { min: 1 }, plain: false } },
+        { letters: ["w"], family: ["number"], body: { markers: ["ruo"], digits: { min: 1 } } },
+        { letters: ["w"], notEndings: ["r"], family: ["number"], body: { markers: ["ro", "ruo"], digits: { min: 0, max: 0 }, special: false } },
+        { letters: ["w"], family: ["number"], body: { markers: ["ro", "ruo"], special: true } },
       ],
       status: "open",
       note: "No learner reaches for these: English never says *the first biggest* or counts a scale from the end.",
@@ -303,7 +303,7 @@ export const grammar = {
       shape: "word",
       rejection: "stanceNumber",
       slotsList: "rejected",
-      slots: [{ letters: ["th"], body: { markers: ["ru"], digits: { min: 1 } } }],
+      slots: [{ letters: ["th"], family: ["number"], body: { markers: ["ru"], digits: { min: 1 } } }],
       status: "open",
       note: "A minus on a likelihood (*30% unlikely*, or *30 points less likely*?) has no guessable reading.",
       advice: "Give the likelihood of the claim itself (`th+70`), or `thrul` with no figure.",
@@ -319,7 +319,7 @@ export const grammar = {
       shape: "word",
       rejection: "stanceNumber",
       slotsList: "rejected",
-      slots: [{ letters: ["th"], body: { markers: ["ruo"] } }],
+      slots: [{ letters: ["th"], family: ["number"], body: { markers: ["ruo"] } }],
       status: "open",
       note: "An end-relative count of tellers has no guessable reading.",
       advice: "Count the hands from 2 (`throdol`).",
@@ -334,7 +334,7 @@ export const grammar = {
       // The word grammar has no marker stack with `a` or `e` after `ra`, in either symbol order (`g+_1`, `g_+1`, …).
       id: "number.reserved.stackRao",
       shape: "word",
-      slots: [{ body: { markers: ["rao"] } }],
+      slots: [{ family: ["number"], body: { markers: ["rao"] } }],
       // The marker stack `rao`, spoken, or `+` with `#` in either symbol order in shorthand.
       wordShape: {
         scope: "word",
@@ -371,7 +371,7 @@ export const grammar = {
     {
       id: "number.reserved.stackRae",
       shape: "word",
-      slots: [{ body: { markers: ["rae"] } }],
+      slots: [{ family: ["number"], body: { markers: ["rae"] } }],
       // The marker stack `rae`, spoken. In shorthand it is a signed label (`+_`), number.labelUnsigned's shape.
       wordShape: {
         scope: "word",

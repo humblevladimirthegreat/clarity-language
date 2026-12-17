@@ -118,7 +118,7 @@ export const grammar = {
         "zahelan veruvol. wemem wemem al zalazun vowurol.",
         "zahelan veruvol. yam al zalazun vowurol.",
         "zahelan veruvol. yal yam al zalazun vowurol.",
-        "yem yal zalazun vowurol.",
+        "zahelan veruvol. yem yal al zalazun vowurol.",
         "zahelan veruvol. yal yel al el zalazun vowurol.",
       ],
       reject: [

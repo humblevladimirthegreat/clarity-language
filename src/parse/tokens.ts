@@ -336,6 +336,18 @@ export const WritingSpanD = wordToken("WritingSpanD", [WritingSpan]);
 /** A written span as a `/b/` noun-phrase head (`b[…]`). */
 export const WritingSpanB = wordToken("WritingSpanB", [WritingSpan]);
 
+/**
+ * The tokens of a `/b/` word that stands as an item of a hosted or landmark list: a noun or a written span
+ * (spans-as-words.md#span-noun). A stand-in (`OdoB`) is no such item: `thabem blral blarl` is an offset and a late
+ * stand-in, not a list.
+ */
+export const B_ITEM_TOKENS: readonly AgebenTokenType[] = [B, WritingSpanB];
+
+/** Whether a token is a `/b/` list item's word, `bl-` or plain ({@link B_ITEM_TOKENS}). */
+export function isBItemToken(token: IToken | undefined): boolean {
+  return !!token && B_ITEM_TOKENS.includes(token.tokenType);
+}
+
 /** Every token type, in the order the parser takes them. */
 export const allTokens = [
   IslandEdge,

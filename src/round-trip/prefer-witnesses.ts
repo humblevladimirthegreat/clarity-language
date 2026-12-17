@@ -1,7 +1,10 @@
 /**
  * The generated witnesses of the rows' preferences (`Preference`, src/grammar/types.ts):
  * for each construction row with a `prefer`, read as the grammar check reads it (`expandRows` with `MEMBER_JOBS`), the
- * preferred form is the first accept witness the round trip (`tripEntry`) writes back as itself. For each field the row
+ * preferred form is the first text the round trip (`tripEntry`) writes back as itself, taking each accept witness in
+ * turn and then each text a `same` pair pairs it with: a preferred form that holds none of the row's slot words (an
+ * implied act word, a copied noun) stands in a `same` pair with a witness, since the slot check holds every accept
+ * witness to a slot word. For each field the row
  * states, one case that the preferred form trips to itself, and one for each other accept witness that reads the same as
  * it (`sameReadings`) that it trips to the preferred form. A row with no witness in the preferred form has no cases and a
  * `problem` naming the row. The fields are the keys `prefer` holds, whatever they are, so a new field counts at once.
@@ -70,12 +73,15 @@ export function preferWitnesses(files: readonly GrammarFile[], tables: ClassifyT
       if (!fields.length || row.prefer?.gap) continue;
       const base = { file: file.file, row: row.id };
       const accept = row.accept.map(witnessText);
-      const preferred = accept.find((text) => {
+      // Each accept witness in turn, then the texts its `same` pairs pair it with.
+      const partners = (text: string): string[] => (row.same ?? []).flatMap(([a, b]) => (plain(a) === text ? [plain(b)] : plain(b) === text ? [plain(a)] : []));
+      const candidates = [...new Set(accept.map(plain).flatMap((text) => [text, ...partners(text)]))];
+      const preferred = candidates.find((text) => {
         const out = written(text);
-        return "realized" in out && out.realized === plain(text);
+        return "realized" in out && out.realized === text;
       });
       if (preferred === undefined) {
-        const wrote = accept.map((text) => {
+        const wrote = candidates.map((text) => {
           const out = written(text);
           return `\`${text}\` → ${"failed" in out ? out.failed : `\`${out.realized}\``}`;
         });

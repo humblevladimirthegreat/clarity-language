@@ -31,19 +31,27 @@ const partOf = (word: LexWord, bind?: AnaphorBind): RolePart | undefined =>
 /** Whether a value the word may lack is one of a slot's list: a missing one never is. */
 const listed = <T>(list: readonly T[], value: T | undefined): boolean => value !== undefined && list.includes(value);
 
-/** A closed overlay's form, its sense form after the letter (`evum` in `thevum`): what an `overlay.*` set's members spell. */
-const overlayForm = (word: LexWord): string | undefined => word.overlay?.senseForm;
+/**
+ * A closed overlay's form, its sense form after the letter (`evum` in `thevum`): what an `overlay.*` set's members
+ * spell. A sake or a hostless ability word reads its host's row (`unam` for `thunatham`, classify.ts `hostOverlay`).
+ */
+const overlayForm = (word: LexWord): string | undefined => word.overlay?.senseForm ?? word.hostOverlay?.senseForm;
 
 /** A hooked join's hook, in its free form (`el` for the `e` of `zexual`), or a hook's form. */
 const hookForm = (word: LexWord): string | undefined =>
   word.family.kind === "joinMarker" ? word.family.hook : word.family.kind === "hook" ? word.family.form : undefined;
 
+/** A one-root content word's root, ending and plural `-x` (`awanx` in `zawanx`): what a closed pronoun's members spell. */
+const pronounForm = (word: LexWord): string | undefined =>
+  word.family.kind === "content" && word.family.roots.length === 1 ? `${word.family.roots[0]}${word.ending ?? ""}${word.plural ? "x" : ""}` : undefined;
+
 /**
  * The sets a slot's `set` may name, by the part of the word their members spell: a hook set's members are hook forms
  * (a hooked join's hook part), a join set's are a join's series and ending (a hooked join's join part). No row field
- * says which part, so the set does; a set not listed here is a build error that names the row.
+ * says which part, so the set does; a set not listed here is a build error that names the row. A part that reads the
+ * overlay tables (a holder's host kind) is read with the tables the site passes, and is an error with none.
  */
-const SET_PARTS: Partial<Record<SetName, (word: LexWord) => string | undefined>> = {
+const SET_PARTS: Partial<Record<SetName, (word: LexWord, tables?: ClassifyTables) => string | undefined>> = {
   "parser.JOIN_SERIES": (word) => (word.family.kind === "joinMarker" ? word.family.series : undefined),
   // A kind join's series (`ua` in `zual`), as `parser.JOIN_SERIES` reads it.
   "parser.KIND_SERIES": (word) => (word.family.kind === "joinMarker" ? word.family.series : undefined),
@@ -53,6 +61,13 @@ const SET_PARTS: Partial<Record<SetName, (word: LexWord) => string | undefined>>
   // A stand-in's vowel is its join series (`a` in `darl`).
   "parser.STAND_IN_CONSTRUCTIONS": (word) => (word.family.kind === "joinMarker" ? word.family.series : undefined),
   "parser.TIME_HOOKS": hookForm,
+  // The extra-noun and discourse hooks are hook forms (`oel`, `el`), as the hook sets above.
+  "parser.EXTRA_NOUN_HOOKS": hookForm,
+  "closed.discourseHook": hookForm,
+  // A closed pronoun is a one-root content word: its root, ending and plural (`awan` in `zawan`).
+  "closed.pronoun": pronounForm,
+  // A holder's host kind (`evidential` for `thabel` in `thabelazawan`), as `holderKind` reads it.
+  "parser.HOLDER_HOST_KINDS": (word, tables) => holderKind(word, tablesFor("parser.HOLDER_HOST_KINDS", tables)),
   // The directive act words are whole words (`yol`, `yum`): an act word's spelling, as `whenAct` reads it (enforce-act.ts).
   "parser.DIRECTIVE_ACTS": (word) => (word.family.kind === "joinMarker" && word.pos === "y" ? word.raw : undefined),
   // A published linker is a one-root content word's root and ending (`ahol`), as `linkerEnglish` reads it (linkers.ts).
@@ -60,15 +75,30 @@ const SET_PARTS: Partial<Record<SetName, (word: LexWord) => string | undefined>>
     word.family.kind === "content" && word.family.roots.length === 1 ? word.family.roots[0]! + (word.ending ?? "") : undefined,
   "parser.TIME_JOINS": (word) => (word.family.kind === "joinMarker" ? word.family.series + (word.ending ?? "") : undefined),
   "overlay.ability": overlayForm,
+  "overlay.attempt": overlayForm,
+  "overlay.cause": overlayForm,
   "overlay.clauseHinge": overlayForm,
   "overlay.decision": overlayForm,
   "overlay.evidential": overlayForm,
+  "overlay.exchange": overlayForm,
   "overlay.formerClimate": overlayForm,
+  "overlay.identity": overlayForm,
+  "overlay.joinRelation": overlayForm,
   "overlay.likeness": overlayForm,
+  "overlay.listVerb": overlayForm,
+  "overlay.locative": overlayForm,
   "overlay.may": overlayForm,
+  "overlay.mention": overlayForm,
+  "overlay.mirative": overlayForm,
   "overlay.notional": overlayForm,
+  "overlay.ofRelation": overlayForm,
+  "overlay.pairing": overlayForm,
+  "overlay.phasal": overlayForm,
   "overlay.plan": overlayForm,
+  "overlay.proxy": overlayForm,
   "overlay.residue": overlayForm,
+  "overlay.sake": overlayForm,
+  "overlay.stimulus": overlayForm,
   "overlay.unpicked": overlayForm,
   "overlay.want": overlayForm,
   // The first-hand channels are evidential overlays: their members are sense forms (`evum` in `thevum`).
@@ -79,11 +109,31 @@ const SET_PARTS: Partial<Record<SetName, (word: LexWord) => string | undefined>>
 /** A set's members, from the generated tables. */
 const setMembers = (set: SetName): readonly string[] => membersOf(set);
 
+/** The overlay tables a part or field reads: an error when the site passes none. */
+function tablesFor(what: string, tables: ClassifyTables | undefined): ClassifyTables {
+  if (!tables) throw new Error(`a slot's ${what} reads the overlay tables: the site passes none`);
+  return tables;
+}
+
+/** Whether the slot readers read a set's members on a word (SET_PARTS): a set with none is refused in a slot. */
+export const readsSet = (set: SetName): boolean => SET_PARTS[set] !== undefined;
+
+/** The part of the word a set's members spell (SET_PARTS); `checkSlot` refuses a set with none. */
+const setPart = (set: SetName, word: LexWord, tables?: ClassifyTables): string | undefined => SET_PARTS[set]!(word, tables);
+
+/**
+ * Whether a slot's `root` is a member of its `set`: a set row's member row (expand.ts) gives the member as its root,
+ * so the root is read as the set's part (`abel` for `thabel` in an `overlay.*` set), not as `slotRoot` reads it.
+ */
+const rootIsMember = (slot: Slot): boolean => slot.set !== undefined && slot.root !== undefined && setMembers(slot.set).includes(slot.root);
+
 /**
  * The seam a hooked join carries, by its hook's ending: `rx` in `zerxual`, `mx` in `zemxual`, and `lx` in `zexual`,
- * where the `-l` hook's `l` is not spelled. `x` stays the holder seam.
+ * where the `-l` hook's `l` is not spelled; and a numeric prefix's approximate seam, `mx` in `zragemxezuyel`
+ * (numeric-derivation.md). `x` stays the holder seam.
  */
 function joinSeam(word: LexWord): string | undefined {
+  if (word.family.kind === "x" && word.family.xFamily === "numeric" && word.family.approx) return "mx";
   const hook = word.family.kind === "joinMarker" ? word.family.hook : undefined;
   if (!hook) return undefined;
   const end = hook.slice(-1);
@@ -135,7 +185,7 @@ function holderKind(word: LexWord, tables: ClassifyTables): string | undefined {
 }
 
 /** A slot's form fields: part letter, ending, root, bracket, set, hook vowels, seam and `bl`. */
-function formMatches(slot: Slot, word: LexWord): boolean {
+function formMatches(slot: Slot, word: LexWord, tables?: ClassifyTables): boolean {
   if (slot.letters && !(slot.letters as readonly string[]).includes(word.pos ?? "")) return false;
   if (slot.endings && !slot.endings.includes(word.ending ?? "")) return false;
   if (slot.notEndings?.includes(word.ending ?? "")) return false;
@@ -143,12 +193,12 @@ function formMatches(slot: Slot, word: LexWord): boolean {
   if (slot.kind === "standIn") {
     if (!isStandIn(word)) return false;
     if (slot.root !== undefined && !(word.family.kind === "joinMarker" && word.family.series === slot.root)) return false;
-  } else if (slot.root !== undefined && slotRoot(word) !== slot.root) return false;
+  } else if (slot.root !== undefined && (rootIsMember(slot) ? setPart(slot.set!, word, tables) : slotRoot(word)) !== slot.root) return false;
   // A closed list of roots: the word's root, as `root` reads it, is one of them.
   if (slot.roots && !slot.roots.includes(slotRoot(word) ?? "")) return false;
   // A writing span, by the bracket that opens it (`[` in `d[azozon`).
   if (slot.bracket && !(word.family.kind === "writingSpan" && slot.bracket.includes(word.family.bracket))) return false;
-  if (slot.set !== undefined && !setMembers(slot.set).includes(SET_PARTS[slot.set]!(word) ?? "")) return false;
+  if (slot.set !== undefined && !setMembers(slot.set).includes(setPart(slot.set, word, tables) ?? "")) return false;
   // A hook's vowel part, apart from its ending (a hooked join's hook part: `e` in `zerxual`).
   if (slot.vowels && !slot.vowels.includes(hookForm(word)?.slice(0, -1) ?? "")) return false;
   // The `x` seam: the word carries a holder (holder.md#naming-a-holder).
@@ -191,7 +241,7 @@ function kindMatches(slot: Slot, word: LexWord, job?: HookJob, tables?: Classify
   if (slot.notKind?.some((kind) => ofKind(word, kind))) return false;
   if (slot.job && !(job !== undefined && slot.job.includes(job))) return false;
   // `set`'s twin: the part the set reads is no member; a word it reads no part of is none.
-  if (slot.notSet !== undefined && setMembers(slot.notSet).includes(SET_PARTS[slot.notSet]!(word) ?? "")) return false;
+  if (slot.notSet !== undefined && setMembers(slot.notSet).includes(setPart(slot.notSet, word, tables) ?? "")) return false;
   // The lexicon's reading, a say word's answer, and the family kind (bars.md#bars, contrary-to.md#contrary-to-stance).
   if (slot.reading && !slot.reading.includes(word.reading)) return false;
   if (slot.answer && !listed(slot.answer, word.family.kind === "say" ? word.family.answer : undefined)) return false;
@@ -199,8 +249,7 @@ function kindMatches(slot: Slot, word: LexWord, job?: HookJob, tables?: Classify
   // A closed overlay's kind, and a holder's host's: a word with neither never matches.
   if (slot.overlayKind && !listed<string>(slot.overlayKind, word.overlay?.kind)) return false;
   if (slot.holderKind) {
-    if (!tables) throw new Error("a slot's holderKind reads the overlay tables: the site passes none");
-    if (!listed<string>(slot.holderKind, holderKind(word, tables))) return false;
+    if (!listed<string>(slot.holderKind, holderKind(word, tablesFor("holderKind", tables)))) return false;
   }
   return true;
 }
@@ -213,7 +262,7 @@ function kindMatches(slot: Slot, word: LexWord, job?: HookJob, tables?: Classify
 export function slotMatches(slot: Slot, word: LexWord, job?: HookJob, bind?: AnaphorBind, tables?: ClassifyTables): boolean {
   // A unit's kind and what it hosts are read on a unit (`unitMatches`): a word handed over alone never has them.
   if (slot.unit || slot.hosts !== undefined) return false;
-  return formMatches(slot, word) && partsMatch(slot, word, bind) && kindMatches(slot, word, job, tables);
+  return formMatches(slot, word, tables) && partsMatch(slot, word, bind) && kindMatches(slot, word, job, tables);
 }
 
 /** The word a unit is, where it is one word (a predicate's `/ɡ/`, an `/h/` word, a hook, a linker, a writing span); a phrase, an island or a join has none. */

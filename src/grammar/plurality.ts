@@ -209,7 +209,7 @@ export const grammar = {
     {
       id: "link.addressees",
       shape: "predicate",
-      slots: [{ set: "closed.pronoun", root: "awan" }],
+      slots: [{ set: "closed.pronoun", root: "awanx" }],
       predicate: "buildHeadTerm",
       reads: {
         class: "link",

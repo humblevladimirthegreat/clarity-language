@@ -64,6 +64,11 @@ import {
 import { BODY_POSITIONS, OPENING_POSITIONS } from "../realize/body-order.js";
 import type { GapKind } from "../realize/realize.js";
 import { type WordFailure, checkBody, checkShapeFields, checkShapeWitnesses, wordShapeCoverage, wordShapeOk } from "./check-word-shape.js";
+import { sharedWitnesses, slotMiss, slotRuleProblems } from "./check-slots.js";
+import type { ParseResult } from "../parse/types.js";
+
+/** The file of the numeric prefix rows, where a word row's `prefixTwin` is (slotRuleProblems). */
+const PREFIX_FILE = "src/grammar/numeric-prefixes.ts";
 
 export type FindingKind = "accept" | "teach" | "reject" | "same" | "differ" | "cite" | "placeholder" | "status" | "boundary" | "member" | "field" | "registry";
 
@@ -99,6 +104,7 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
   for (const [i, file] of files.entries()) {
     const add = (row: string, kind: FindingKind, message: string) => findings.push({ file: file.file, row, kind, message });
     const constructions = expanded[i]!;
+    const shared = sharedWitnesses(file.constructions ?? []);
     const rowsOf: [string, unknown][] = [
       ...(file.wordRules ?? []).map((r): [string, unknown] => [r.id, r]),
       ...constructions.map((r): [string, unknown] => [r.id, r]),
@@ -128,7 +134,8 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
       for (const e of r.exceptions ?? []) checkException(r.id, e, decisionProblem, add);
     }
     for (const r of constructions) {
-      checkWitnesses(r, constructionRejection(r), deps.tables, accepted, shaped, add);
+      const slotCheck = (text: string, result: ParseResult) => slotMiss(r, text, result, deps.tables, shared.get(r.id)?.has(text) ?? false);
+      checkWitnesses(r, constructionRejection(r), deps.tables, accepted, shaped, add, slotCheck);
       for (const message of teachingProblems(r, sectionsOf)) add(r.id, "teach", message);
       for (const gap of teachingGaps([r], sectionsOf).filter((g) => deps.teachingPage?.(g.page) ?? false)) add(r.id, "teach", `quotes ${gap.anchor} ("${gap.quote.replace(/\s+/g, " ")}"), but that section shows none of the row's teaching witnesses: add one, or a noTeaching reason for that anchor (grammar-tables.md#teaching-witnesses)`);
       checkStatus(r, constructionRejection(r), decisionProblem, add);
@@ -159,6 +166,10 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
       }
     }
   }
+  // The slot rules that need no parse (check-slots.ts): a number body states its family, a prefixTwin has the same bodies.
+  const slotted = files.flatMap((file, i) => expanded[i]!.map((row) => ({ file: file.file, row })));
+  const fileOfRow = new Map(slotted.map(({ file, row }) => [row.id, file]));
+  for (const { row, message } of slotRuleProblems(slotted, PREFIX_FILE)) findings.push({ file: fileOfRow.get(row)!, row, kind: "field", message });
   findings.push(...checkWordRuleKeys(files));
   findings.push(...checkRegistryFields(files, sectionsOf));
   findings.push(...checkClassFields(files, sectionsOf));
@@ -640,10 +651,16 @@ function checkWitnesses(
   accepted: (text: string) => boolean,
   shaped: readonly (WordRule | ConstructionRow)[],
   add: Add,
+  slotCheck?: (text: string, result: ParseResult) => string | undefined,
 ): void {
+  // A construction row's `slotCheck` (slotMiss) reads each accept witness's parse with its construction trace.
   for (const text of row.accept.map(witnessText)) {
-    const error = parseError(text, tables);
-    if (error) add(row.id, "accept", `\`${text}\` does not parse: ${firstLine(error)}`);
+    const parsed = parseOutcome(text, tables, slotCheck !== undefined);
+    if ("error" in parsed) add(row.id, "accept", `\`${text}\` does not parse: ${firstLine(parsed.error)}`);
+    else {
+      const miss = slotCheck?.(text, parsed.result);
+      if (miss) add(row.id, "accept", miss);
+    }
   }
   for (const reject of row.reject) {
     const { text, expected } = rejectOf(reject, rejection);
@@ -675,15 +692,20 @@ function rejectOf(reject: Reject, rejection: string | undefined): { text: string
   return typeof reject === "string" ? { text: reject, expected: rejection } : { text: reject.text, expected: reject.rejection };
 }
 
-/** The rejection a text fails with, or undefined when it parses; any throw but a parse rejection (a crash) is rethrown, so it never counts as a rejection. */
-function parseError(text: string, tables: ClassifyTables): Error | undefined {
+/** A text's parse, with its construction trace when `constructions`, or the rejection it fails with; any throw but a parse rejection (a crash) is rethrown, so it never counts as a rejection. */
+function parseOutcome(text: string, tables: ClassifyTables, constructions: boolean): { result: ParseResult } | { error: Error } {
   try {
-    parseWithTables(text, tables);
-    return undefined;
+    return { result: parseWithTables(text, tables, constructions ? { constructions: true } : {}) };
   } catch (error) {
-    if (isParseRejection(error)) return error;
+    if (isParseRejection(error)) return { error };
     throw error;
   }
+}
+
+/** The rejection a text fails with, or undefined when it parses (parseOutcome). */
+function parseError(text: string, tables: ClassifyTables): Error | undefined {
+  const parsed = parseOutcome(text, tables, false);
+  return "error" in parsed ? parsed.error : undefined;
 }
 
 const firstLine = (error: unknown) => (error instanceof Error ? error.message : String(error)).split("\n")[0]!;

@@ -5,23 +5,7 @@ import { CONSTRUCTIONS } from "../grammar/registry.js";
 import * as lists from "./construction-sets.js";
 
 /** The 15 groups `scripts/grammar-sets.ts` reads as parser sets, each with the prefix its members' ids take in the row registry. */
-const PREFIXES = {
-  WORD_FAMILY_CONSTRUCTIONS: "word.family",
-  WORD_XFAMILY_CONSTRUCTIONS: "word.xFamily",
-  WORD_READING_CONSTRUCTIONS: "word.reading",
-  WORD_ENDING_CONSTRUCTIONS: "word.ending",
-  WORD_PLURAL_CONSTRUCTIONS: "word.plural",
-  NUMBER_FEATURE_CONSTRUCTIONS: "number",
-  SAKE_FEATURE_CONSTRUCTIONS: "sake",
-  JOIN_SERIES_CONSTRUCTIONS: "join",
-  JOIN_PLURAL_CONSTRUCTIONS: "join",
-  FORCE_CONSTRUCTIONS: "force",
-  POLAR_CONSTRUCTIONS: "polar",
-  RESTRICTOR_CONSTRUCTIONS: "restrictor",
-  STAND_IN_CONSTRUCTIONS: "standIn",
-  HOOK_FORM_CONSTRUCTIONS: "hook",
-  RANGE_MEMBER_CONSTRUCTIONS: "rangeMember",
-} as const;
+const PREFIXES = lists.CONSTRUCTION_ID_PREFIXES;
 const NAMES = Object.keys(PREFIXES) as (keyof typeof PREFIXES)[];
 
 describe("construction sets", () => {
