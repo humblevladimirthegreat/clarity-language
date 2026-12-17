@@ -27,7 +27,7 @@ export function logStamp(at = new Date()): string {
 }
 
 /**
- * What `--stop` writes to `stories`: `now` sets it to 0, `after-story` lowers it to the stories under way,
+ * What `--stop` writes to `stories`: `now` sets it to 0, `after-story` lowers it to the stories under way (or raises a 0),
  * and `clear` takes the cap off (null).
  */
 export { STOP_WHENS };
@@ -161,13 +161,14 @@ export function standingKeys(settings: StandingKeys): StandingKeys {
 
 /**
  * The settings `--stop <when>` writes over `settings`: `now` sets `stories` to 0; `after-story` lowers it to the
- * number of stories `underWay`, never raising it (so 0 with none under way); `clear` sets it to null, no cap, and
+ * number of stories `underWay`, never raising it (so 0 with none under way), but for a 0, a stop now's, which it
+ * raises, so a stop after story replaces a stop now; `clear` sets it to null, no cap, and
  * takes off a `stopAfter` too, leaving `stopAt`. Nothing remembers an earlier value.
  */
 export function stopLimits<T extends RunLimits>(settings: T, when: StopWhen, underWay = 0): T {
   if (when === "now") return { ...settings, stories: 0 };
   if (when === "clear") return { ...settings, stories: null, stopAfter: null };
-  return { ...settings, stories: settings.stories === null ? underWay : Math.min(settings.stories, underWay) };
+  return { ...settings, stories: settings.stories === null || settings.stories === 0 ? underWay : Math.min(settings.stories, underWay) };
 }
 
 /** A merge counted off `settings`: `stories` one lower. */

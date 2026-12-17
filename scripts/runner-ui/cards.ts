@@ -155,11 +155,18 @@ function cardedIds(status: RunnerStatus | null): Set<string> {
 /**
  * One card per slot while the runner runs: the slot's story, its stage, its epic, phase, stop and hold, and last its
  * **Live log** fold (`liveLogFor`); a slot that `parallel` allows and no story fills shows as free. Then, whether or not the runner runs, the card of each story it starts next (`nextCards`), and
- * last one card per idle story, labelled `no slot`.
+ * last one card per idle story, labelled `no slot`, or `next` for one whose park is lifted.
  */
 export function slotCards(status: RunnerStatus): HTMLElement {
   const box = el("div", "slots");
-  const idle = (status.idle ?? []).map((s) => storyCard(s, el("span", "slot-label", "no slot"), true, status.running));
+  // An idle story whose park is lifted is the runner's next pick (`NextView.back`), labelled `next` with its title.
+  const back = (id: string): NextCase | undefined => lastBacklog?.next.find((c) => c.back && c.id === id);
+  const idle = (status.idle ?? []).map((s) => {
+    const next = back(s.id);
+    const label = next ? el("span", "slot-label", "next") : el("span", "slot-label", "no slot");
+    if (next) label.title = nextTitle([next]);
+    return storyCard(s, label, true, status.running);
+  });
   const next = nextCards(status);
   if (!status.running) {
     box.append(...next, ...idle);
@@ -284,6 +291,7 @@ type NextCase = BacklogView["next"][number];
 
 /** What a `next` badge and card say on hover: each case that starts the story, as `npm run backlog -- next` names it. */
 function nextTitle(cases: readonly NextCase[]): string {
+  if (cases.some((c) => c.back)) return "The runner takes this story up again at its next pick, ahead of any new story: its park is lifted";
   const when = cases.map((c) => (c.ends === null ? "now, in a free slot" : `when ${c.ends} ends`));
   return `The runner starts this story ${when.join("; or ")}, as npm run backlog -- next names it: its pick with that story merged and the others still under way`;
 }

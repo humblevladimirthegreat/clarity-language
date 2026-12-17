@@ -192,9 +192,10 @@ export type BacklogItemView = {
 
 /**
  * One line of `next` as the runner UI shows it (`whenEachEnds`): `ends`, the story in a slot whose end starts `id`, null
- * for a pick now; `id` null when the case starts nothing, or its story is stopped.
+ * for a pick now; `id` null when the case starts nothing, or its story is stopped. `back` marks a story parked mid-run
+ * whose park is lifted: the runner takes it up again at its next pick, ahead of any new story (`pickStory`).
  */
-export type NextView = { ends: string | null; id: string | null };
+export type NextView = { ends: string | null; id: string | null; back?: true };
 
 /**
  * The product backlog as `--status` and the runner UI show it: the open top-level items by priority, the ledger's open
@@ -292,12 +293,14 @@ function viewOf(backlog: Backlog, ledgerFile: string, reads: StoreReads, run: Gi
  * What the runner starts when each story in a slot ends, as `next` names it (`whenEachEnds` in backlog-queue.ts, the
  * runner's own pick under its `parallel` and `prioritize` settings), over the stories under way with no runner
  * lock, since the backlog view reads none. A pick now that starts nothing is left out; a story in a slot keeps its line
- * with `id` null.
+ * with `id` null. With no lock, every story past `todo` counts as in a slot, but one whose park is lifted holds none:
+ * the take-up clears a lifted park, so it is next to be continued, a pick now marked `back`, and its own case is dropped.
  */
 function nextViews(backlog: Backlog, reads: StoreReads, run: GitRun): NextView[] {
   const stateOf = (s: Story) => reads.stateOf(s.id);
   const cases = whenEachEnds(backlog, underWayOf(backlog, [], stateOf), { stateOf, ...pickSettings(backlog.root), git: run });
   return cases.flatMap((c): NextView[] => {
+    if (c.kind === "ends" && reads.lifted(c.ends.id)) return [{ ends: null, id: c.ends.id, back: true }];
     const id = c.kind !== "stopped" && c.pick.kind === "story" ? c.pick.story.id : null;
     if (c.kind === "now") return id === null ? [] : [{ ends: null, id }];
     return [{ ends: c.ends.id, id }];

@@ -164,8 +164,7 @@ function phaseNumber(phase: string): number | null {
 
 /**
  * A running phase's word and tone, by the first that holds: at or past the phase cap `P6, cap 6` (orange, as the next
- * phase parks the story); phase 1, whose owner maps the story into its first handoff, `P1 mapping`; past the story's
- * size `P4, sized 3` (orange); within it `P2 of ~3`; with no size `P2`. ` (rest)` follows when `rest`.
+ * phase parks the story); past the story's size `P4, sized 3` (orange); within it `P2 of ~3`; with no size `P2`. ` (rest)` follows when `rest`.
  */
 function phaseStage(input: StageInput, phase: string, rest: boolean): Omit<Stage, "title"> {
   const word = phaseWord(phase);
@@ -173,7 +172,6 @@ function phaseStage(input: StageInput, phase: string, rest: boolean): Omit<Stage
   const tail = rest ? " (rest)" : "";
   const { size, cap } = input;
   if (n !== null && cap != null && n >= cap) return { word: `${word}, cap ${cap}${tail}`, tone: "warn" };
-  if (n === 1) return { word: `${word} mapping${tail}`, tone: "ok" };
   if (n !== null && size != null && n > size) return { word: `${word}, sized ${size}${tail}`, tone: "warn" };
   if (n !== null && size != null) return { word: `${word} of ~${size}${tail}`, tone: "ok" };
   return { word: `${word}${tail}`, tone: "ok" };

@@ -135,14 +135,14 @@ describe("run-queue settings", () => {
     assert.equal(limitsLine(settingsOf({ ceiling: 90, reload: true })), "ceiling 90%, stories no cap, reload asked");
   });
 
-  it("--stop now sets stories to 0, after-story lowers it to the stories under way and never raises it, clear sets null", () => {
+  it("--stop now sets stories to 0, after-story lowers it to the stories under way and never raises it but from a stop now's 0, clear sets null", () => {
     const file = settingsOf({ ceiling: 90, parallel: 2 });
     assert.deepEqual(stopLimits({ ...file, stories: 3 }, "now"), { ...file, stories: 0 });
     assert.deepEqual(stopLimits(file, "after-story"), { ...file, stories: 0 }, "none under way: 0");
     assert.deepEqual(stopLimits(file, "after-story", 2), { ...file, stories: 2 });
     assert.deepEqual(stopLimits({ ...file, stories: 5 }, "after-story", 2), { ...file, stories: 2 });
     assert.deepEqual(stopLimits({ ...file, stories: 1 }, "after-story", 2), { ...file, stories: 1 }, "never raises it");
-    assert.deepEqual(stopLimits({ ...file, stories: 0 }, "after-story", 2), { ...file, stories: 0 });
+    assert.deepEqual(stopLimits({ ...file, stories: 0 }, "after-story", 2), { ...file, stories: 2 }, "a stop now's 0 gives way to the stop after story");
     assert.deepEqual(stopLimits(stopLimits({ ...file, stories: 4 }, "now"), "clear"), file, "nothing remembers the earlier value");
     assert.equal(isStopWhen("clear"), true);
     assert.equal(isStopWhen("after-phase"), false);

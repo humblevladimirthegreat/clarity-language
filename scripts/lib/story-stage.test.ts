@@ -17,7 +17,7 @@ describe("storyStage", () => {
       { word: "held", tone: "warn", title: "status: planned; held for s-other: a.ts, b.ts" },
     ],
     ["a running story at its phase, with no size", { status: "running", phase: "P2" }, { word: "P2", tone: "ok", title: "status: running" }],
-    ["a running story at its first phase, which maps it", { status: "running", phase: "1", size: 3 }, { word: "P1 mapping", tone: "ok", title: "status: running" }],
+    ["a running story at its first phase", { status: "running", phase: "1", size: 3 }, { word: "P1 of ~3", tone: "ok", title: "status: running" }],
     ["a running story within its size", { status: "running", phase: "2", size: 3 }, { word: "P2 of ~3", tone: "ok", title: "status: running" }],
     ["a running story at its size", { status: "running", phase: "3", size: 3, cap: 6 }, { word: "P3 of ~3", tone: "ok", title: "status: running" }],
     ["a running story past its size", { status: "running", phase: "4", size: 3, cap: 6 }, { word: "P4, sized 3", tone: "warn", title: "status: running" }],
