@@ -51062,5 +51062,304 @@
       "id": "hygiene-dead-exports-check",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T00:51:44.181Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-cli-split",
+      "kind": "park-cleared"
+    },
+    "seq": 2873,
+    "subject": {
+      "id": "backlog-cli-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:51:45.867Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-cli-split",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 34
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 34
+        },
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 2874,
+    "subject": {
+      "id": "backlog-cli-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:56:04.043Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "phase-started"
+    },
+    "seq": 2875,
+    "subject": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:57:13.726Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-cli-split",
+      "kind": "phase-started"
+    },
+    "seq": 2876,
+    "subject": {
+      "id": "backlog-cli-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:57:15.415Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.28
+      },
+      "finished": "1",
+      "id": "backlog-cli-split",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 34
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 34
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.28
+      }
+    },
+    "seq": 2877,
+    "subject": {
+      "id": "backlog-cli-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:57:15.644Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-cli-split",
+      "kind": "finishing"
+    },
+    "seq": 2878,
+    "subject": {
+      "id": "backlog-cli-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:57:15.693Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T00:57:15.684Z",
+      "id": "backlog-cli-split",
+      "kind": "step-begun",
+      "main": "8dffdee63e1ee0c0e0747fcea607456b6a0b72df",
+      "step": "retro",
+      "tip": "aa24dba0a8070a9d0fbe281365e59a8455a8a3ea"
+    },
+    "seq": 2879,
+    "subject": {
+      "id": "backlog-cli-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:57:59.252Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "1",
+        "units": 0,
+        "usd": 7.42
+      },
+      "finished": "1",
+      "id": "rulings-compounds-pronouns",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 34
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 34
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 7.42
+      }
+    },
+    "seq": 2880,
+    "subject": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:58:02.422Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 34
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 34
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 2881,
+    "subject": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:00:07.186Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-cli-split",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 34
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 34
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.82
+      }
+    },
+    "seq": 2882,
+    "subject": {
+      "id": "backlog-cli-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:00:07.233Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T01:00:07.227Z",
+      "id": "backlog-cli-split",
+      "kind": "step-begun",
+      "main": "8dffdee63e1ee0c0e0747fcea607456b6a0b72df",
+      "step": "rebase",
+      "tip": "ac12e2dd60a2e5ba93b3aa9cb6ab1f6a3f0eb684"
+    },
+    "seq": 2883,
+    "subject": {
+      "id": "backlog-cli-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:00:07.388Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T01:00:07.378Z",
+      "id": "backlog-cli-split",
+      "kind": "step-begun",
+      "main": "8dffdee63e1ee0c0e0747fcea607456b6a0b72df",
+      "step": "merge",
+      "tip": "9242619625c7889d0d57d7ea4632633418c243da"
+    },
+    "seq": 2884,
+    "subject": {
+      "id": "backlog-cli-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:00:07.719Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T01:00:07.709Z",
+      "id": "backlog-cli-split",
+      "kind": "step-begun",
+      "main": "8b69c104dd9f69b6aba0f8fbd36028a3709e7c60",
+      "step": "fold",
+      "tip": "9242619625c7889d0d57d7ea4632633418c243da"
+    },
+    "seq": 2885,
+    "subject": {
+      "id": "backlog-cli-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:00:08.391Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T01:00:08.385Z",
+      "id": "backlog-cli-split",
+      "kind": "step-begun",
+      "main": "8b69c104dd9f69b6aba0f8fbd36028a3709e7c60",
+      "step": "cleanup",
+      "tip": "9242619625c7889d0d57d7ea4632633418c243da"
+    },
+    "seq": 2886,
+    "subject": {
+      "id": "backlog-cli-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:00:08.957Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-cli-split",
+      "kind": "done"
+    },
+    "seq": 2887,
+    "subject": {
+      "id": "backlog-cli-split",
+      "kind": "story"
+    }
   }
 ]
