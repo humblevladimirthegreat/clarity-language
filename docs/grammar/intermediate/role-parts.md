@@ -62,6 +62,12 @@ Reach works on [role pointers](/pronouns#role-pointers) too, the short words tha
 
 A pointer with `-l` is [a new one](/pronouns#a-new-one), which had no part in the earlier event, so on `-l` the reach vowel changes nothing: `zwozel` says the same as `zwuzel`, *another one*.
 
+> `zodozel vowurol. zwozel veruvol.`
+>
+> z-dog | v-walk . z-←role-agent.same.new | v-run
+>
+> "A dog walks. Another one runs."
+
 ### Acting as (`/h/`) {#acting-as}
 <!-- Agent summary: a role compound with a participant part (`z`, `d`, `b`) on `/h/` = the role the act is done in (a person cannot be an adverb): `zazozon vezuyol hwozeduyol.` = Azozon speaks as a teacher. Reach as usual: `hwuzeduyol` as the one teaching this time, `hwozeduyol` as a teacher, `hwezeduyol blalazun` as a teacher to Alazun (pair `e` takes its `bl-` party, as on `/ɡ/`), `hwuozeduyol` not as a teacher (off duty). Other parts: `hwodebebul` as a patient (`d`), `hwobezuyol` as a confidant (`b`). Near misses: resemblance = likeness (`zazozon vezuyol hewem blwozeduyol.` = Azozon speaks like a teacher); `/ɡ/` says the person is one (`zazozon gwozeduyol.`); an ordinary `/h/` adverb = how the event goes (`hadurom`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
@@ -295,6 +301,12 @@ Here is a memory aid for the seven parts. Six of them you already write at the f
 
 Six of the parts build a compound on a stem, as `h` does in `dwuhowurol`: `dwuguguyol` is *how cooked it is*, `dwuthowurol` *a reason to walk*, `dwuwowurol` *the amount of walking*, `dwuyowurol` *a remark about walking*, and `dwuxowurol` *what comes of walking*. `v` has no compound, because the event noun is the stem (`dowurol`), and its pointer `dwuver` is *that event*. Reach `a` / `e` / `o` / `u` still say how far the label reaches: `dwohowurol` is *someone's usual way of walking*, `dwahowurol` *a walking style*.
 
+> `zazozon vowurol. zahelan dwuver vayebel.`
+>
+> z-Azozon | v-walk . z-Ahelan | d-←episode-event.same | v-see
+>
+> "Azozon walks. Ahelan sees that walk."
+
 The rest of this section says what each pointer reads. A `g` pointer is the `/d/` participant's state when the event has one, and the `/z/` participant's otherwise. A punch has a `/d/` participant here, so the state is Alazun's:
 
 > `zazozon dalazun vabuvul. zahelan dwuger vayebel.`
@@ -313,7 +325,19 @@ With no `/d/` participant, the same pointer is Azozon's state:
 
 `w` always reads the event's own extent: a `/w/` word grades the next adjective, never the event, so `dwuwer` is *that much*. `dwugar` and `dwuwar` are not words: no clause names a resulting state or an amount for *the other* to differ from.
 
+> `zazozon vowurol. zahelan dwuwer vayebel.`
+>
+> z-Azozon | v-walk . z-Ahelan | d-←episode-extent.same | v-see
+>
+> "Azozon walks. Ahelan sees how much it was."
+
 A `th` pointer reads [sake](/sakes) words, feeling roots, and [causation hinges](/causation) on `/th/`. With no such word, `dwuther` is still *the reason for it*, with the reason left unnamed.
+
+> `zazozon vowurol. zahelan dwuther vayebel.`
+>
+> z-Azozon | v-walk . z-Ahelan | d-←episode-stance.same | v-see
+>
+> "Azozon walks. Ahelan sees the reason for it."
 
 A `y` pointer reaches turns, where the other pointers reach events: `dwuyer` is the latest turn, `dwuyar` the one before it, `dwuyor` this very turn, and `dwuyur` whatever was said. A statement without an act word counts as a turn too, so in `zazozon vowurol. zahelan dwuyer vayebel.` Ahelan sees the remark that Azozon walks. With `-m`, `dwuyem` is what the saying did, apart from what it said.
 
