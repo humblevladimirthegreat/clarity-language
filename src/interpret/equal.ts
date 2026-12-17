@@ -290,15 +290,18 @@ class Canon {
       if (term) roles[letter] = range ? { rangeEnds: multiset([this.term(term), this.term(range.hosted!)]) } : this.term(term);
     }
     const folded = new Set(ends.values());
+    // "As a quality, the same word goes on `/ɡ/`" (can-and-cant.md#can-xa): a verbless claim's one quality with *can* on
+    // it (`zazozon gozuyexal.`, `zazozon wodaxal gozuyel.`) compares as the verb with the vowel (`zazozon vozuyexal.`).
+    const can = claim.verb ? undefined : qualityCan(claim.predicate);
     return {
       frames: multiset(frames),
       order: multiset(order),
       unordered: multiset(unordered),
       stanceLists: view.stanceLists ? multiset(view.stanceLists.map((s) => this.stanceList(s))) : undefined,
       claim: {
-        verb: claim.verb ? this.term(claim.verb) : undefined,
+        verb: can ? this.term(can) : claim.verb ? this.term(claim.verb) : undefined,
         roles,
-        predicate: multiset(claim.predicate.map((t) => this.term(t))),
+        predicate: multiset(can ? [] : claim.predicate.map((t) => this.term(t))),
         details: this.details(claim.details.map((d) => (folded.has(d) ? unhosted(d) : d))),
         clauses: claim.clauses ? this.term(claim.clauses) : undefined,
       },
@@ -561,6 +564,21 @@ class Canon {
     }
     return { sentence: this.sentenceOf.get(term) ?? null, term: this.term(term) };
   }
+}
+
+/**
+ * A verbless claim's one predicate, a plain quality word with *can* as its own detail's one frame, as the verb it
+ * compares as: the word with the vowel built in on `/v/`. A role word has no verb form (`gwuzaruyoxam`, `/ɡ/` only).
+ */
+function qualityCan(predicate: readonly MeaningTerm[]): MeaningTerm | undefined {
+  const [term] = predicate;
+  if (predicate.length !== 1 || term?.kind !== "thing" || term.named || term.values["built"] || term.frames?.length || term.details.length !== 1) return undefined;
+  const [detail] = term.details;
+  const able = detail!.frames?.length === 1 && detail!.frames[0]!.family === "ability" ? detail!.frames[0]! : undefined;
+  const plain = (detail!.key === "slot:adj" || detail!.key === "xFamily:ability") && !detail!.hosted && !detail!.details?.length && !detail!.content?.length;
+  if (!able || !plain || !able.values["stanceVowel"] || able.hosted || able.inner?.length || able.content?.length) return undefined;
+  const values = { ending: term.values["ending"]!, pos: "v", stanceVowel: able.values["stanceVowel"] };
+  return { ...term, details: [], frames: [{ family: "ability", key: "xFamily:ability", values }] };
 }
 
 /**

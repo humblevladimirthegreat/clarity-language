@@ -36,7 +36,7 @@ import { noteFrames, only, settleNoteSlots, takeNoteSlot } from "./translate-hol
 import { filledHeads, filledRules, viewClashes, viewWrap, type FillValues, type RuleFill } from "./translate-rows.js";
 import { motiveOf, motiveRow, sakeOf, sakeRow } from "./translate-sake.js";
 import { although, althoughAlone, expectationHolder } from "./translate-although.js";
-import { ABILITY_TITLE, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAct, predicateAbility, unnamedAct } from "./translate-ability.js";
+import { ABILITY_TITLE, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAct, noteQuality, predicateAbility, qualityAsVerb, unnamedAct } from "./translate-ability.js";
 import { climateOf, formerBarOf } from "./translate-climate.js";
 import { detailPhase, lapsed, phaseOf, stageOf } from "./translate-phase.js";
 import { detailKind, prefixHeads, thingKind } from "./translate-numeric.js";
@@ -484,8 +484,10 @@ export class Translator {
       // R4c-3 (D7): `ue` with a verb denies each listed item, as `u` does.
       // Row 61: the ability vowel in the verb, and `oda` on `/w/` before an adjective. Row 69: FORMER as the bar.
       // Row 72: a phase word on `/w/` before an adjective of a role's noun; on a predicate's it would cover the claim.
+    // Row 61 again: the ability on a verbless claim's one predicate word, built into it or `oda` on `/w/` before it.
+    const able = predicateAbility(reading.claim);
       for (const f of termFrames(t)) if (!(t.kind === "list" && (f.key === "joinSeries:u" || (f.key === "joinSeries:ue" && reading.claim.verb))) && !abilityTermFrame(reading, t, f) && f !== formerBarOf(reading.claim)) return { construction: f.construction, key: f.key, reason: "noRow" };
-      for (const d of termDetails(t)) if ((d.frames?.length && !detailAbility(d) && !(t.kind === "thing" && !reading.claim.predicate.includes(t) && detailPhase(d))) || (d.content?.length && d !== verbContent(reading.claim))) return { construction: d.construction, key: d.key, reason: "noRow" };
+      for (const d of termDetails(t)) if ((d.frames?.length && !detailAbility(d) && !(able && d.frames[0] === able) && !(t.kind === "thing" && !reading.claim.predicate.includes(t) && detailPhase(d))) || (d.content?.length && d !== verbContent(reading.claim))) return { construction: d.construction, key: d.key, reason: "noRow" };
     }
     for (const d of reading.claim.details) if (d.frames?.length || d.content?.length) return { construction: d.construction, key: d.key, reason: "noRow" };
     return undefined;
@@ -753,7 +755,12 @@ export class Translator {
     this.accounting.set(reading.id, { parts, used: this.used });
     if (wrapped) this.wraps.set(reading.id, wrapped);
     // Row 61: the act an ability names joins the `abl(T)` domain.
-    if (wrapped?.kind === "ability") noteAct(this, this.claim(reading.claim, ctx));
+    if (wrapped?.kind === "ability") {
+      // A quality's ability and its verb form's are one (`asact(Q, A)`): `zazozon gozuyexal.` and `zazozon vozuyexal.`.
+      const verbForm = qualityAsVerb(reading.claim);
+      if (verbForm) noteQuality(this, this.claim(reading.claim, ctx), this.claim(verbForm, ctx));
+      else noteAct(this, this.claim(reading.claim, ctx));
+    }
     const may = frames.may ?? frames.mayHost;
     r.acts.forEach((frame) => this.notes.push({ reading: reading.id, frame }));
     if (may) this.notes.push({ reading: reading.id, frame: may });

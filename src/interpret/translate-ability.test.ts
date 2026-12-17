@@ -79,6 +79,65 @@ describe("translate: the ability row (row 61, can-and-cant.md#ability, #ability-
     }
   });
 
+  it("the vowel on a /ɡ/ quality is the classification's, one ability with its verb form's", async () => {
+    const t = tr("zazozon gozuyexal.");
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^holds\(able\(a,isa\(azozo,ozuye\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^asact\(isa\(azozo,ozuye\),ozuye\(z\(azozo\)\)\)\.$/m);
+    assert.doesNotMatch(t.program, /^holds\(isa\(azozo,ozuye\)\)/m);
+    // Either form answers the other, whatever the vowel, and `oda` on /w/ before the plain quality is the same claim.
+    assert.equal(await ask(["zazozon gozuyexal."], "zazozon vozuyexal."), "yes");
+    assert.equal(await ask(["zazozon vozuyexal."], "zazozon gozuyexal."), "yes");
+    assert.equal(await ask(["zazozon vozuyexal."], "zazozon wodaxal gozuyel."), "yes");
+    assert.equal(await ask(["zazozon gayebexul."], "zazozon vayebexul."), "yes");
+    assert.equal(await ask(["zazozon gayebexul."], "zazozon vayebexal."), "unknown");
+    // It claims neither the quality nor the act, and a stated act gives it as it gives the verb form.
+    assert.equal(await ask(["zazozon gozuyexal."], "zazozon gozuyel."), "unknown");
+    assert.equal(await ask(["zazozon gozuyexal."], "zazozon vozuyel."), "unknown");
+    assert.equal(await ask(["zazozon vozuyel."], "zazozon gozuyexal."), "yes");
+    // A program with no quality has no `asact` rule.
+    assert.doesNotMatch(tr("zalazun vozuyexol.").program, /asact/);
+    // A role word has no verb form.
+    assert.doesNotMatch(tr("zalazun gwuzaruyoxam.").program, /asact/);
+  });
+
+  it("a quality's ability clashes as its verb form does", async () => {
+    for (const pair of [
+      ["zazozon gozuyexal.", "zazozon vozuyexul."],
+      ["zazozon vozuyexal.", "zazozon gozuyexul."],
+      ["zazozon gozuyexel.", "zazozon vozuyexal."],
+      ["zazozon vozuyexel.", "zazozon gozuyexal."],
+      ["zazozon gayebexul.", "zazozon vayebel."],
+    ]) {
+      assert.deepEqual(await clashed(...pair), [["t:0.0", "t:0.1"]], pair.join(" "));
+    }
+    for (const pair of [
+      ["zazozon gozuyexol.", "zazozon vozuyexal."],
+      ["zazozon gozuyexel.", "zazozon vozuyel."],
+    ]) {
+      assert.deepEqual(await clashed(...pair), [], pair.join(" "));
+    }
+  });
+
+  it("the fixture's questions (fixtures/solve-ability.txt)", async () => {
+    const log = ["zazozon gozuyexal.", "zazozon gayebexul.", "zalazun vozuyexal."];
+    for (const [question, verdict] of [
+      ["zazozon gozuyexal.", "yes"],
+      ["zazozon vozuyexal.", "yes"],
+      ["zazozon vozuyel.", "unknown"],
+      ["zazozon gayebexul.", "yes"],
+      ["zazozon vayebexul.", "yes"],
+      ["zazozon vayebexal.", "unknown"],
+      ["zalazun gozuyexal.", "yes"],
+    ] as const) {
+      assert.equal(await ask(log, `yel ${question}`), verdict, question);
+    }
+  });
+
+  it("the vowel on a quality before a noun stays left", () => {
+    assert.deepEqual(tr("zazozon dogozel guzemexal vayebel.").left.map((l) => l.key), ["xFamily:ability"]);
+  });
+
   it("an ability beside another frame stays left", () => {
     assert.deepEqual(tr("zazozon thomam vozuyexal.").left.map((l) => l.key), ["xFamily:ability"]);
     assert.deepEqual(tr("zazozon thomam hodaxal dodozel vowurol.").left.map((l) => l.key), ["overlay:ability:h"]);
