@@ -565,6 +565,7 @@ describe("enforce-rows: the rows on the word after", () => {
       [{ decimal: true }, "th#2.5", "th#25"],
       [{ percent: true }, "th#50%", "g+2%*"],
       [{ percentPoints: true }, "g+2%*", "th#50%"],
+      [{ percentGroups: { min: 2 } }, "g+2%,300%", "g+2,300%"],
       [{ value: { max: 1 } }, "th#1", "th#2"],
       [{ value: { min: 2 } }, "th#2", "th#2,3"],
       [{ plain: true }, "th#25", "th#2e3"],

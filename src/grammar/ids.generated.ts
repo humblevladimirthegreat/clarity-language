@@ -100,6 +100,7 @@ export type RejectionId =
   | "odaSlot"
   | "offsetHost"
   | "percentExponent"
+  | "percentGroups"
   | "percentMarker"
   | "pluralInterjection"
   | "pluralKindAfterUniversal"
@@ -208,7 +209,7 @@ export const REJECTION_IDS = [
   "joinPlural", "joinlessRun", "labelReachArrow", "labelReachSlot", "labelReachStem", "landmarkLateralBound",
   "leftFence", "likenessDegreeClosed", "likenessIntroduceModel", "linkerAlone", "linkerMidSentence", "linkerNoSentence",
   "listHookNotLast", "liveWithMemory", "nameInstanceSlot", "numberPlural", "numberResumeUnbound", "odaSlot",
-  "offsetHost", "percentExponent", "percentMarker", "pluralInterjection", "pluralKindAfterUniversal",
+  "offsetHost", "percentExponent", "percentGroups", "percentMarker", "pluralInterjection", "pluralKindAfterUniversal",
   "pluralKindReference", "pluralOnPos", "pointerNewSpecial", "pointerNewUnsaid", "pointerOtherExtent",
   "pointerOtherState", "pointerOwnSlot", "pointerSharePlural", "pointerShareSelf", "pointerSlot", "pointerUnbound",
   "polarOrder", "predicateAfterVerb", "predicateBeforeNoun", "prescriptionSlot", "rangeEndpointKind",

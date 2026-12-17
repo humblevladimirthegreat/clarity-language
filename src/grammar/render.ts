@@ -134,6 +134,7 @@ export function bodyString(body: NumberBody): string {
   if (body.decimal) parts.push("decimal");
   if (body.percent) parts.push("percent");
   if (body.percentPoints) parts.push("percentPoints");
+  if (body.percentGroups) parts.push(`percentGroups ${boundString(body.percentGroups)}`);
   if (body.groups) parts.push("groups");
   if (body.groupCount) parts.push(`groups ${boundString(body.groupCount)}`);
   if (body.sign?.length) parts.push(`sign ${body.sign.join("|")}`);

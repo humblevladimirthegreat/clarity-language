@@ -192,7 +192,7 @@ With an object, `vavobol` means moving something else: `zazozon dehohel vavobol.
 >
 > "Azozon takes the box away." (away from where I am)
 
-In reported speech, the speaker is still whoever says the whole sentence. After *that* (`darl`, the [stand-in](dependents.md#which-noun) that holds the object's place, so the sentence after it is what is said), `em bluwen` is near the person talking now. Inside a quoted [cite span](spans.md), the quoted person is the speaker, as in English direct quotes. Here is one remark of Alazun's, first reported and then quoted:
+In reported speech, the speaker is still whoever says the whole sentence. After *that* (`darl`, the [stand-in](dependents.md#dependent-clauses) that holds the object's place, so the sentence after it is what is said), `em bluwen` is near the person talking now. Inside a quoted [cite span](spans.md), the quoted person is the speaker, as in English direct quotes. Here is one remark of Alazun's, first reported and then quoted:
 
 > `zalazun vezuyol darl zodozel vehohel em bluwen.`
 >

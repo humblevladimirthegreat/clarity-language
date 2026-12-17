@@ -153,7 +153,7 @@ export const grammar = {
         { anchor: "dependents.md#dependent-clauses", quote: "*Because Alazun walks* gives a reason and fills no role, so its stand-in needs a hinge word in front of it (next section)." },
         { anchor: "dependents.md#hinges", quote: "The pair goes last in the main sentence for the same reason [`darl` does](#dependent-clauses): the sentence `blarl` stands for comes right after it." },
         { anchor: "dependents.md#hinges", quote: "Ageben uses two words for this, kept together: a **hinge** word that names the link, then the stand-in **`blarl`**." },
-        { anchor: "dependents.md#beginner-fix-it", quote: "A hinge's stand-in is **`blarl`**, never plain `barl`, and with **`blarl`**, `zagayul` becomes a whole sentence of its own." },
+        { anchor: "dependents.md#beginner-fix-it", quote: "A hinge's stand-in is `blarl`, never plain `barl`, and with `blarl`, `zagayul` becomes a whole sentence of its own." },
         { anchor: "more-occasions.md#occasions-vs-a-dependent-when", quote: "A restrictor closes a list of occasion words and isn't a hinge, so no sentence can follow it as its occasion." },
       ],
       accept: ["zazozon vowurol thahum blarl zalazun veruvol.", "zodozel vezuvel hewem blarl zalazun vowurol."],

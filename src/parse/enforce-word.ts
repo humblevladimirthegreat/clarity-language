@@ -367,15 +367,20 @@ export function enforceWord(word: LexWord, tables: ClassifyTables, afterHook = f
   // bound on `/w/` aside (stacked-markers.md#stacked-markers), and a word with either takes no exponent. The rows name no letter, so they read a numeric prefix's body too.
   enforceWordRow("number.percentMarker", word, tables);
   enforceWordRow("number.percentExponent", word, tables);
+  // Nor a second `yo` or `yu` group (`g+2%,300%`).
+  enforceWordRow("number.percentGroups", word, tables);
   if (word.family.kind === "x" && word.family.xFamily === "numeric" && word.family.numberStem) {
     enforceThousandsGroups(word, word.family.numberStem);
     // A numeric prefix's `ruo` body takes no digitless exponent at all, with digits before it (`#-1e`, `#-12e`) or not.
     enforceWordRow("numeric.reserved.rankFromEndSpecial", word, tables);
+    // Nor does its `rue` body take any exponent (D-61), as the free label below zero takes none.
+    enforceWordRow("numeric.reserved.negativeLabelSpecial", word, tables);
   }
   // A special value comes from `ra`, `ru` or `ro`, never `ruo` (special-values.md#special-values). The row names no
   // letter, so it also covers the `/x/` words of `number.reserved.discourseFromEnd`, with the same rejection.
   if (word.family.kind === "number") enforceWordRow("number.reserved.fromEndSpecial", word, tables);
-  // Nor from `rue`, the label below zero: a label has no magnitude (D-61, special-values.md#special-values).
+  // Nor from `rue`, the label below zero, which takes no exponent at all, with digits or not: a label has no magnitude
+  // (D-61, special-values.md#special-values).
   if (word.family.kind === "number") enforceWordRow("number.reserved.negativeLabelSpecial", word, tables);
   // Under `/x/` a wiped amount numbers no point (D-96, special-values.md#ordinal-rank-annihilated-0e); the struck point is `xromowal`.
   if (word.family.kind === "number") enforceWordRow("number.reserved.discourseZeroAmount", word, tables);

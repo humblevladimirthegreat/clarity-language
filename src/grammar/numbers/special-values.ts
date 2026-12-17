@@ -90,7 +90,7 @@ export const grammar = {
       status: "open",
       note: "Counting from the end flips which landmark the form points at, so no reading is guessable.",
       advice: "Count from the end with digits (`g#-3e3`), or use the special value on `ra`, `ru` or `ro` (`growal`).",
-      message: "a special value (no digits, then `wa` or `wu`) takes the marker `ra`, `ru` or `ro` (`grawal`, `gruwul`, `growal`); with `ruo` (`gruowal`, `g#-e`, `gruowamol`, `vruomowal`, `gruobawal`) or `rue` (`gruewal`, `g_-e`) it has no reading",
+      message: "a special value (no digits, then `wa` or `wu`) takes the marker `ra`, `ru` or `ro` (`grawal`, `gruwul`, `growal`); with `ruo` (`gruowal`, `g#-e`, `gruowamol`, `vruomowal`, `gruobawal`) or `rue` (`gruewal`, `g_-e`) it has no reading, and `rue` takes no exponent after digits either (`g_-3e`, `g_-5e3`)",
       cite: { anchor: "special-values.md#special-values", quote: "With nothing before the empty exponent, the number names a special value: plus or minus infinity, last place, the start place, or an amount a hair over or under." },
       accept: ["zazozon g#-3e3 vayebel.", "zazozon gruowamoyabal vayebel.", "zazozon gruol vayebel.", "zazozon gruor vayebel."],
       reject: [
@@ -121,19 +121,20 @@ export const grammar = {
       reject: ["xruowal zazozon vayebel.", "x#-e zazozon vayebel."],
     },
     {
-      // D-61, widened to the label below zero: a digitless exponent on `_-` (`_-e`, `_-e-`, `_-0e`, `_-1e`, `_-e3`), on
-      // any role letter; a hyperbole with other digits (`_-3e`) keeps its digit group and still parses. `_-` takes no letters (D-62), so its `e` is no code character either.
+      // D-61, widened to the label below zero: any exponent on `_-`, on any role letter. The slots are a digitless
+      // exponent with no digit group (`_-e`, `_-e-`, `_-0e`, `_-1e`, `_-e3`), a digitless tail after digits (`_-3e`) and
+      // an exponent with digits (`_-5e3`). `_-` takes no letters (D-62), so its `e` is no code character either.
       id: "number.reserved.negativeLabelSpecial",
       shape: "word",
       rejection: "specialValueMarker",
       slotsList: "rejected",
-      slots: [{ body: { markers: ["rue"], special: true } }],
+      slots: [{ body: { markers: ["rue"], special: true } }, { body: { markers: ["rue"], tails: ["wa", "wu"] } }, { body: { markers: ["rue"], exponent: {} } }],
       status: "closed",
       decision: "D-61",
       advice: "Write the label below zero with its digits alone (`g_-1`), or the special value on `ra`, `ru` or `ro` (`growal`).",
       cite: { anchor: "special-values.md#special-values", quote: "The label below zero, `rue`, takes neither an exponent nor a letter, so `gruewal` is not a word." },
       accept: ["zazozon debebul g_-1 vozedal.", "zazozon debebul g_e vozedal."],
-      reject: ["xruewal zazozon vayebel.", "x_-e zazozon vayebel.", "zazozon gruewal vayebel.", "zazozon g_-e vayebel.", "zazozon g_-e- vayebel.", "zazozon g_-0e vayebel.", "zazozon g_-1e vayebel.", "y_-e."],
+      reject: ["xruewal zazozon vayebel.", "x_-e zazozon vayebel.", "zazozon gruewal vayebel.", "zazozon g_-e vayebel.", "zazozon g_-e- vayebel.", "zazozon g_-0e vayebel.", "zazozon g_-1e vayebel.", "y_-e.", "zazozon g_-3e vayebel.", "zazozon g_-3e- vayebel.", "zazozon g_-5e3 vayebel."],
     },
     // ---- `/x/` amounts that number no point (the free-number site, enforce-word.ts) ----
     {

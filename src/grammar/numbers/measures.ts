@@ -88,6 +88,20 @@ export const grammar = {
         "zogozelx g_#25% vehohel.",
       ],
     },
+    // `yo` or `yu` on two or more digit groups (`g+2%,300%`); one percent group after several digit groups (`g+2,300%`)
+    // is a word. The slot names no letter, so it reads a numeric prefix's body too.
+    {
+      id: "number.percentGroups",
+      shape: "word",
+      rejection: "percentGroups",
+      slotsList: "rejected",
+      slots: [{ body: { percentGroups: { min: 2 } } }],
+      status: "allowed",
+      message: "a number word has at most one `yo` or `yu` group (`g+2,300%`)",
+      cite: { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "The word has at most one `yo` or `yu` group" },
+      accept: ["zogozelx g+2,300% vehohel.", "zogozelx g+25% vehohel."],
+      reject: ["zogozelx g+2%,300% vehohel.", "zogozelx g+2%*,300% vehohel.", "zogozelx g+2%,003% vehohel."],
+    },
     // An exponent with digits in a word that has `yo` or `yu`, on its own group or on another (`g+2e3,5%`). The slots
     // name no letter, so they read a numeric prefix's body too.
     {

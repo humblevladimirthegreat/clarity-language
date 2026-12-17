@@ -6,7 +6,7 @@ import { NUMBER_SYLLABLES } from "../tts/numbers.js";
 import type { LexWord, NumberStem } from "./types.js";
 
 /** The NumberBody fields `slotMatches` reads (`bodyMatches`); a row the parser runs that uses any other is refused. */
-export const BODY_FIELDS = new Set(["markers", "digits", "tails", "notTails", "groups", "decimal", "percent", "percentPoints", "value", "plain", "special", "groupCount", "sign", "exponent", "digit"]);
+export const BODY_FIELDS = new Set(["markers", "digits", "tails", "notTails", "groups", "decimal", "percent", "percentPoints", "percentGroups", "value", "plain", "special", "groupCount", "sign", "exponent", "digit"]);
 
 /** A number marker as a body's `markers` spell it: a written marker by its spoken syllable (`#` is `ro`, `#-` is `ruo`). */
 const SPOKEN_MARKER: Partial<Record<string, string>> = { "+": "ra", "-": "ru", "#": "ro", "_": "re", "#-": "ruo", "_-": "rue", "+-": "rua" };
@@ -145,6 +145,8 @@ export function bodyMatches(body: NumberBody, word: LexWord): boolean {
   if (body.decimal && !stem.groups.some((group) => group.decimal)) return false;
   if (body.percent && !stem.groups.some((group) => group.percent === "yo")) return false;
   if (body.percentPoints && !stem.groups.some((group) => group.percent === "yu")) return false;
+  // A bound on how many digit groups have `yo` or `yu` (`g+2%,300%` has two).
+  if (body.percentGroups && !within(stem.groups.filter((group) => group.percent).length, body.percentGroups)) return false;
   const plain = plainDigits(stem);
   if (body.plain !== undefined && body.plain !== (plain !== undefined)) return false;
   if (body.value) {
