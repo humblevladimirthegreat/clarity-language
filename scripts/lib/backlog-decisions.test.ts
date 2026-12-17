@@ -137,13 +137,13 @@ describe("withAnswer", () => {
   it("writes each answer once, at the end of the file, in a section it makes, in a section of none, and in an epic with its Status clause", () => {
     const epic = `# An epic\n\n**Status:** REFINING, 2026-12-01.\n\n## Open decisions\n\n${SECTION}`;
     const third = decisions[2]!;
-    const thirdText = SECTION.slice(SECTION.indexOf("3. ")).trimEnd();
+    const thirdText = SECTION.slice(SECTION.indexOf("3. ")).trimEnd().replace(/^3\./, "1.");
     const table: [string, Parameters<typeof withAnswer>[1], string][] = [
       [`## Open decisions\n\n${SECTION}`, { decision: third, answer: "keep it", date: DATE, epic: null }, `## Open decisions\n\n${SECTION.trimEnd()}${ANSWERED("keep it")}`],
       [
         "Intro.\n\n## Scope\n\nThings.\n",
         { decision: second, answer: "count lines", date: DATE, epic: null },
-        `Intro.\n\n## Scope\n\nThings.\n\n## Open decisions\n\n2. ${second.text}\n\n   **User decision (2026-12-10):** count lines\n`,
+        `Intro.\n\n## Scope\n\nThings.\n\n## Open decisions\n\n1. ${second.text}\n\n   **User decision (2026-12-10):** count lines\n`,
       ],
       [
         "Intro.\n\n**Open decisions:** none.\n\n**Scope:** small.\n",
@@ -166,6 +166,15 @@ describe("withAnswer", () => {
     const outs = table.map(([body, input]) => withAnswer(body, input));
     assert.deepEqual(outs, table.map(([, , want]) => want));
     assert.deepEqual(table.map(([, input], i) => withAnswer(outs[i]!, input)), outs);
+  });
+
+  it("numbers a second park's decision after the file's last, though the park numbers it 1", () => {
+    const first = `## Open decisions\n\n1. ${decisions[0]!.text}${ANSWERED("(a)")}`;
+    const again = { ...decisions[1]!, n: 1 };
+    const out = withAnswer(first, { decision: again, answer: "count lines", date: DATE, epic: null });
+    assert.equal(out, `${first}\n2. ${again.text}${ANSWERED("count lines")}`);
+    assert.deepEqual(fileDecisions(out).map((d) => [d.n, d.answer !== null]), [[1, true], [2, true]]);
+    assert.equal(withAnswer(out, { decision: again, answer: "count lines", date: DATE, epic: null }), out);
   });
 });
 
