@@ -262,7 +262,7 @@ export const grammar = {
         { anchor: "joins.md#clause-joins", quote: "To put a group last, end the sentence and start the next one with the join." },
         { anchor: "joins.md#clause-joins", quote: "The join takes the whole next sentence:" },
       ],
-      accept: [{ text: "zazozon vowurol. xal zalazun veruvol xel zahelan vezuvel.", teach: true }, "xul zazozon vowurol."],
+      accept: [{ text: "zazozon vowurol. xal zalazun veruvol xel zahelan vezuvel.", teach: true }, "zahelan veruvol. xul zazozon vowurol."],
       reject: [],
     },
     // A clause list whose last join has no clause after it (enforce-structure.ts, the `clauseCoord` case). A join at the
@@ -282,7 +282,7 @@ export const grammar = {
         { anchor: "joins.md#clause-joins", quote: "A clause join never sits on one clause alone inside a sentence." },
         { anchor: "joins.md#clause-joins", quote: "To deny or single out one clause, put the join on the part you mean: `vowurol vul` *does not walk*, `zazozon zal` *only Azozon*." },
       ],
-      accept: [{ text: "zazozon vowurol xam zalazun veruvol.", teach: true }, { text: "zazozon vowurol xam xar.", teach: true }, "xul zazozon vowurol."],
+      accept: [{ text: "zazozon vowurol xam zalazun veruvol.", teach: true }, { text: "zazozon vowurol xam xar.", teach: true }, "zahelan veruvol. xul zazozon vowurol."],
       reject: ["zazozon vowurol xul.", "zazozon vowurol xal."],
     },
     // Reserved (unassigned-reserved.md, Joins): *everything but* / *anything but* (`ua`, `ue`) and a join on `-r` with

@@ -22,7 +22,7 @@ export const grammar = {
       },
       status: "allowed",
       cite: { anchor: "in-clause-hooks.md#hook-w", quote: "A discourse hook (a hook at the front of a sentence that ties it to what was said before) takes `/w/` the same way" },
-      accept: [{ text: "welazem al zazozon vowurol.", teach: true }, "wemem al zalazun vowurol."],
+      accept: [{ text: "welazem al zazozon vowurol", teach: true }, "zahelan veruvol. wemem al zalazun vowurol."],
       reject: [],
     },
     // A `/w/` detail on a hook inside a clause: the `/w/` words right before the hook describe the hook, whatever its job.

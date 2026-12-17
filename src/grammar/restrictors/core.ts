@@ -160,7 +160,7 @@ export const grammar = {
         { text: "zalazun veruvol har.", teach: true },
         { text: "zahelan vowurol her.", teach: true },
         { text: "zahelan vowurol hur.", teach: true },
-        { text: "yuol. zahelan vowurol hur.", teach: true },
+        { text: "yel zahelan vowurol herulal. yuol. zahelan vowurol hur.", teach: true },
         { text: "zahelan vowurol herulal hur.", teach: true },
         "zahelan wur guzemel.",
         "zalazun wer guzemel.",
