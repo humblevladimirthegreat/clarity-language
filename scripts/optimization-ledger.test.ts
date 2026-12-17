@@ -3,9 +3,11 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 
 import { CliRefusal } from "../src/define-cli.mjs";
+import { REPO_ROOT } from "../src/repo-paths.js";
+import { clip } from "./lib/build-output.ts";
 import {
   checkLedger,
   dormantChanges,
@@ -522,13 +524,15 @@ describe("main", () => {
       const file = join(dir, "ledger.md");
       writeFileSync(file, page([opportunity("x", "pending")], [entry("OPT-001 One", "kept"), entry("OPT-001 Two", "paused")]));
       const { code, out } = run(["--check"], file);
-      assert.deepEqual([code, out.map((l) => l.replace(/^(OK )?\S*ledger\.md/, "$1ledger.md"))], [
+      // Each line starts with the page's path from the repo, whose length (the checkout's and the temp folder's) clips it.
+      const label = relative(REPO_ROOT, file);
+      assert.deepEqual([code, out], [
         1,
         [
-          "ledger.md: line 18: x: unknown status `pending` (known: open, queued, dismissed, done)",
-          "ledger.md: line 42: OPT-001 Two: unknown status `paused` (known: trial, kept, deferred, reverted, regressed, superseded, dormant)",
-          "ledger.md: line 33: duplicate id OPT-001 (first at line 22)",
-        ],
+          "line 18: x: unknown status `pending` (known: open, queued, dismissed, done)",
+          "line 42: OPT-001 Two: unknown status `paused` (known: trial, kept, deferred, reverted, regressed, superseded, dormant)",
+          "line 33: duplicate id OPT-001 (first at line 22)",
+        ].map((line) => clip(`${label}: ${line}`)),
       ]);
       assert.equal(run(["--open", "--opportunities"], file).code, 0);
     } finally {
