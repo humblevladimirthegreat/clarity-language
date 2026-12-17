@@ -4584,7 +4584,7 @@
     "tracked": true
   },
   "src/interpret/read-values.test.ts": {
-    "hash": "2fc2d22cb820",
+    "hash": "9d7e21f5512b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6137,7 +6137,7 @@
     "tracked": true
   },
   "src/realize/grounds-offset.test.ts": {
-    "hash": "e184a2f2a535",
+    "hash": "d199015f46fe",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
