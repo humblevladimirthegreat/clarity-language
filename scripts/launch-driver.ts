@@ -25,7 +25,7 @@ import { mainCheckoutRoot, repoProjectDirs } from "./lib/token-report-story.ts";
  * killed. Its polls beat the heartbeat all along, so a long wait never lets a request go untaken; it only spares the
  * driver a turn each time it returns with none.
  */
-export const WAIT_MINUTES = 110;
+export const WAIT_MINUTES = 50;
 
 export const cli = defineCli({
   summary:
