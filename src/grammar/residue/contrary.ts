@@ -94,7 +94,7 @@ export const grammar = {
         { text: "zazozon vowurol uom hwuvam.", rejection: "zoneKind" },
         { text: "zazozon vowurol uom hwudam.", rejection: "zoneKind" },
         { text: "zazozon vowurol uom hwuzal.", rejection: "zoneKind" },
-        { text: "zazozon vowurol uom thebam blarl zalazun vezuvel.", rejection: "standInHost" },
+        { text: "zazozon vowurol uom thebam blarl zalazun vezuvel.", rejection: "groundsChannel" },
         { text: "zazozon vowurol uom thagom blarl zalazun vezuvel.", rejection: "standInHost" },
         { text: "zazozon vowurol uom hwuvul blarl zalazun vezuvel.", rejection: "standInHost" },
         { text: "zazozon vowurol uom theyom blurl zalazun vezuvel.", rejection: "standInHost" },
