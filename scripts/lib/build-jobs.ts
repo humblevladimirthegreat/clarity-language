@@ -108,6 +108,7 @@ export const BUILD_JOBS: readonly BuildJob[] = [
   { label: "lint prose style", ...tsx("scripts/lint-prose-style.ts"), cache: cached("scripts/lint-prose-style.ts") },
   { label: "lint agent summaries", ...tsx("scripts/lint-agent-summaries.ts"), cache: cached("scripts/lint-agent-summaries.ts") },
   { label: "lint cheat sheets", ...tsx("scripts/lint-cheat-sheets.ts"), cache: cached("scripts/lint-cheat-sheets.ts") },
+  { label: "lint table sources", ...tsx("scripts/lint-table-sources.ts"), cache: cached("scripts/lint-table-sources.ts") },
   { label: "lint claritish editor", ...tsx("scripts/lint-claritish-editor.ts"), cache: cached("scripts/lint-claritish-editor.ts") },
   { label: "lint claritish keywords", ...tsx("scripts/lint-claritish-keywords.ts"), cache: cached("scripts/lint-claritish-keywords.ts") },
   { label: "lint json format", ...tsx("scripts/format-json.ts", "--check"), cache: cached("scripts/format-json.ts") },

@@ -183,8 +183,9 @@ function lintCoverage(): void {
         continue;
       }
       const after = markdown.slice(m.index! + m[0].length);
-      // A generated block's opening line may sit between the marker and its table (scripts/cheat-sheet-blocks.ts).
-      const table = /^\s*\n(?:<!--\s*generated:[^\n]*-->\n)?((?:\|.*(?:\n|$))+)/.exec(after);
+      // A table-source marker (src/lint/table-sources.ts) or a generated block's opening line
+      // (scripts/cheat-sheet-blocks.ts) may sit between the marker and its table.
+      const table = /^\s*\n(?:<!--\s*table-source:[^\n]*-->\n)?(?:<!--\s*generated:[^\n]*-->\n)?((?:\|.*(?:\n|$))+)/.exec(after);
       if (!table) {
         problems.push(`${where}: cheat-sheet marker is not right before a table`);
         continue;
