@@ -19,13 +19,13 @@
 
   "edge:force": 53,
 
-  "edge:polar": 22,
+  "edge:polar": 2,
 
   "edge:vocative": 0,
 
   "hookJob:clause": 18,
 
-  "hookJob:extraNoun": 35,
+  "hookJob:extraNoun": 34,
 
   "hookJob:genitive": 0,
 
@@ -85,13 +85,13 @@
 
   "overlay:clause_hinge:*:before": 0,
 
-  "overlay:clause_hinge:th": 20,
+  "overlay:clause_hinge:th": 18,
 
   "overlay:evidential:th": 22,
 
   "overlay:former_climate:h": 0,
 
-  "overlay:likeness:h": 4,
+  "overlay:likeness:h": 3,
 
   "overlay:locative:h": 0,
 
@@ -127,9 +127,9 @@
 
   "slot:grounds": 1,
 
-  "slot:listener": 20,
+  "slot:listener": 18,
 
-  "slot:newMember": 88,
+  "slot:newMember": 84,
 
   "slot:tag": 0,
 
