@@ -254,7 +254,7 @@ export const grammar = {
       bind: { kind: "pointer", state: "unbound" },
       reach: "antecedent",
       status: "allowed",
-      message: "a role pointer needs an earlier predicate with that role filled (a: with someone else in it; u: with that role unsaid)",
+      message: "a role pointer needs an earlier predicate with that role filled, and a `y` pointer an earlier turn (a: with someone else in it; u: with that role unsaid)",
       cite: [
         { anchor: "pronouns.md#role-pointers", quote: "If no earlier sentence has someone in that part, the pointer points at nothing, and the whole thing isn't a sentence." },
         { anchor: "pronouns.md#role-pointers", quote: "Only a [goodbye](word-endings.md#greeting) stops it." },

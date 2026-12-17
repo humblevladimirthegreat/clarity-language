@@ -7,10 +7,10 @@
  * holder elsewhere in the clause wraps all three. A `bl-` name as the obstacle (`thezem blalazun`, *despite Alazun*) is
  * the named one: the event and the marker are claimed, and nothing says the name is there, which no row claims of a name.
  */
-import type { Claim, Frame, Reading, Term } from "./types.js";
+import type { Claim, Reading } from "./types.js";
 import type { Ctx, Frames, Literal, Why } from "./translate-types.js";
 import { claimTerms, isOrList, termFrames } from "./translate-helpers.js";
-import { condition, nounCondition, pool } from "./translate-conditions.js";
+import { condition, namedObstacle, nounCondition, pool } from "./translate-conditions.js";
 import type { Translator } from "./translate.js";
 
 /** Whether the reading's other frames leave *although* a row: only a holder with its seam channel beside it. */
@@ -22,13 +22,6 @@ export function althoughAlone(frames: Frames): boolean {
 /** A holder whose seam word is right before `thezem`: it takes only the hinge's expectation. */
 export function expectationHolder(frames: Frames): boolean {
   return !!frames.although && frames.holder?.values["reach"] === "expectation";
-}
-
-/** A `bl-` name as the obstacle (`thezem blalazun`); one of a name (`-ln`), a kind named as one and a described name have no row. */
-function namedObstacle(frame: Frame): Term | undefined {
-  const t = frame.hosted;
-  if (t?.kind !== "thing" || !t.named || t.details.length || t.values?.["ending"] === "ln" || t.values?.["reading"] === "kind") return undefined;
-  return t;
 }
 
 /** Row 59's rules into `ctx.out`; true, or why the reading is left out. */

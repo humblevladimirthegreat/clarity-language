@@ -169,6 +169,12 @@ describe("audit: stance lists", () => {
     );
   });
 
+  it("because-and-iff.md#choosing-a-hinge: a name after the hinge is the named event, asked with its hinge or without", () => {
+    const named = passage("zazozon vowurol thahum blalazun.");
+    assert.deepEqual(found(named, "y-question | z-Azozon | v-walk | [th-because | bl-Alazun]"), ["0:A [] {hinge}"]);
+    assert.deepEqual(found(named, "y-question | z-Azozon | v-walk"), ["0:A [] {hinge}"]);
+  });
+
   const denied = passage("zazozon vowurol thahum blerulal thul.");
   it("A14 verb-and-stance-joins.md#stance-joins: *not because of the rain* keeps the claim, denies the ground (verb-and-stance-joins.md:154)", () => {
     assert.deepEqual(found(denied, "y-question | z-Azozon | v-walk"), ["0:A [] {hinge denied}"]);

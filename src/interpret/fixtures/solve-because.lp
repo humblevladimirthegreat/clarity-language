@@ -42,8 +42,9 @@
 % t:1.3 = bc30
 % t:1.4 = bc30
 % t:1.5 = bc31
-% t:1.6 = bc5
-% t:1.7 = bc6
+% t:1.6 = bc32
+% t:1.7 = bc5
+% t:1.8 = bc6
 
 % Generic rules (docs/meta/solver.md).
 clash(P) :- holds(P), holds(neg(P)).
@@ -564,20 +565,26 @@ used("t:1.5",neg(ezuyo(z(alazu))),if(c("t:1.5"),o("t:1.5"))) :- holds(if(c("t:1.
 used("t:1.5",neg(ezuyo(z(alazu))),neg(P)) :- holds(if(c("t:1.5"),o("t:1.5"))), fits(P,o("t:1.5")), holds(neg(P)), on("t:1.5").
 % t:1.6
 on("t:1.6").
-via("t:1.6",clues) :- on("t:1.6").
-fired("t:1.6",via("t:1.6",clues)) :- on("t:1.6").
-holds(view(azozo,uduru(z(alazu)))) :- on("t:1.6").
-fired("t:1.6",view(azozo,uduru(z(alazu)))) :- on("t:1.6").
-holds(view(azozo,erula)) :- on("t:1.6").
-fired("t:1.6",view(azozo,erula)) :- on("t:1.6").
-holds(view(azozo,cause(erula,uduru(z(alazu))))) :- on("t:1.6").
-fired("t:1.6",view(azozo,cause(erula,uduru(z(alazu))))) :- on("t:1.6").
+holds(owuro(z(azozo))) :- on("t:1.6").
+fired("t:1.6",owuro(z(azozo))) :- on("t:1.6").
+holds(cause(alazu,owuro(z(azozo)))) :- on("t:1.6").
+fired("t:1.6",cause(alazu,owuro(z(azozo)))) :- on("t:1.6").
 % t:1.7
 on("t:1.7").
 via("t:1.7",clues) :- on("t:1.7").
 fired("t:1.7",via("t:1.7",clues)) :- on("t:1.7").
-holds(view(azozo,neg(uduru(z(alazu))))) :- on("t:1.7").
-fired("t:1.7",view(azozo,neg(uduru(z(alazu))))) :- on("t:1.7").
+holds(view(azozo,uduru(z(alazu)))) :- on("t:1.7").
+fired("t:1.7",view(azozo,uduru(z(alazu)))) :- on("t:1.7").
+holds(view(azozo,erula)) :- on("t:1.7").
+fired("t:1.7",view(azozo,erula)) :- on("t:1.7").
+holds(view(azozo,cause(erula,uduru(z(alazu))))) :- on("t:1.7").
+fired("t:1.7",view(azozo,cause(erula,uduru(z(alazu))))) :- on("t:1.7").
+% t:1.8
+on("t:1.8").
+via("t:1.8",clues) :- on("t:1.8").
+fired("t:1.8",via("t:1.8",clues)) :- on("t:1.8").
+holds(view(azozo,neg(uduru(z(alazu))))) :- on("t:1.8").
+fired("t:1.8",view(azozo,neg(uduru(z(alazu))))) :- on("t:1.8").
 
 % Fits, from match().
 fits(c("t:0.7"),ezuve(z(alazu))).

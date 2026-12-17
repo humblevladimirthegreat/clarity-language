@@ -47,13 +47,17 @@ export function because(tr: Translator, reading: Reading, frames: Frames, claim:
   if (gloss !== "because" && gloss !== "because.fault" && gloss !== "because.share") return bad;
   const denied = !!becauseDenied(reading);
   const noun = nounCondition(tr, frame);
+  // Row 21 as row 59 takes a name: the named event is the cause C, and no rule claims that a name is there.
+  const named = noun ? undefined : namedObstacle(frame);
   // The hinge's hosted list keeps no parts of its own.
   const hosted = frame.hosted;
   const orCond = !noun && hosted?.kind === "list" && hosted.parts.length <= 1 && isOrList({ ...hosted, parts: [hosted.parts[0] ?? { members: hosted.members }] as ListTerm["parts"] }) ? hosted : undefined;
-  const cond = noun || orCond ? undefined : condition(tr, reading, frame);
+  const cond = noun || named || orCond ? undefined : condition(tr, reading, frame);
   const condFrames = cond?.frames.filter((f) => f.key !== "slot:newMember") ?? [];
-  if (heads.length !== 1 || (!noun && !orCond && (!cond || tr.unrowed(cond) || claimTerms(cond.claim).some((t) => termFrames(t).length || isOrList(t))))) return bad;
+  if (heads.length !== 1 || (!noun && !named && !orCond && (!cond || tr.unrowed(cond) || claimTerms(cond.claim).some((t) => termFrames(t).length || isOrList(t))))) return bad;
   const orOut = claimTerms(heads[0]!.claim, false).find(isOrList);
+  // A named cause with an *or* outcome or a possible outcome would claim the name; it has no row.
+  if (named && (orOut || mayOver === "outcome")) return bad;
   const restrictor = frames.restrictor?.values;
   const always = restrictor?.["series"] === "ua" && restrictor["ending"] === "l";
   const often = restrictor?.["series"] === "ua" && restrictor["ending"] === "m";
@@ -81,7 +85,7 @@ export function because(tr: Translator, reading: Reading, frames: Frames, claim:
     }
     tr.use(...condFrames);
   } else {
-    condText = noun?.text ?? (orCond ? "" : tr.claim(cond!.claim, { ...ctx, reading: cond!, asserted: false }));
+    condText = noun?.text ?? (named ? tr.term(named, "bl", ctx) : orCond ? "" : tr.claim(cond!.claim, { ...ctx, reading: cond!, asserted: false }));
   }
   if (/\bX\b/.test(condText)) return bad;
   const h = heads[0]!;
@@ -127,7 +131,7 @@ export function because(tr: Translator, reading: Reading, frames: Frames, claim:
     return true;
   }
 
-  pool(tr, cond ?? reading, condInner ?? condText, noun?.claim ?? cond!.claim, 1);
+  if (!named) pool(tr, cond ?? reading, condInner ?? condText, noun?.claim ?? cond!.claim, 1);
   if (!body.length) pool(tr, reading, h.text, h.claim, h.sign);
   if (mayOver === "outcome") {
     // R4b-6 (D11): a world cause of a possible outcome.
@@ -149,7 +153,7 @@ export function because(tr: Translator, reading: Reading, frames: Frames, claim:
   const link = `cause(${condText},${out})`;
   const atoms: string[] = [out];
   tr.rule(ctx, w(out), body);
-  if (!denied) {
+  if (!denied && !named) {
     tr.rule(ctx, w(condText), body);
     atoms.push(condText);
   }
@@ -492,4 +496,15 @@ export function pool(tr: Translator, reading: Reading, text: string, claim: Clai
   if (tr.top !== undefined && tr.top === tr.options.asked && !tr.asked.has(text)) tr.asked.set(text, { reading: reading.id, claim: pooled(tr, claim, reading) });
   if (!tr.terms.has(text)) tr.terms.set(text, { reading: reading.id, claim: pooled(tr, claim, reading) });
   if (sign < 0) tr.denied.add(text);
+}
+
+/**
+ * A `bl-` name as a `/th/` hinge's condition: the obstacle of *although* (`thezem blalazun`, row 59) or the cause of
+ * *because* (`thahum blalazun`, row 21), a named event or place (because-and-iff.md#choosing-a-hinge). One of a name
+ * (`-ln`), a kind named as one and a described name have no row.
+ */
+export function namedObstacle(frame: Frame): Term | undefined {
+  const t = frame.hosted;
+  if (t?.kind !== "thing" || !t.named || t.details.length || t.values?.["ending"] === "ln" || t.values?.["reading"] === "kind") return undefined;
+  return t;
 }

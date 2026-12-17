@@ -23,8 +23,10 @@ import { isUnitWord } from "../parse/stock-units.js";
 /**
  * A pronoun term. Its antecedent is the word the resolver's bind names: the term already read from that word, whatever
  * its kind (a pronoun holds its own antecedent, so a chain goes on; a join word names its list), else a term of that
- * word. Never bound here (reader rule 6). The topic and the generic pronoun carry their `sort`, as the resolve stage tells
- * them apart (topic.md#topic-pronoun, pronouns.md#generic-pronoun).
+ * word. A `y` turn pointer's antecedent is the remark that turn made, a `clause` term holding that turn's reading
+ * (role-parts.md#content-of-the-event: `dwuyer` *that remark*), found once every reading is read (`shareEvents`). Never
+ * bound here (reader rule 6). The topic and the generic pronoun carry their `sort`, as the resolve stage tells them apart
+ * (topic.md#topic-pronoun, pronouns.md#generic-pronoun).
  */
 export function pronoun(word: LexWord, here: Here): Term {
   const bind = here.ctx.anaphors.get(word);
@@ -81,7 +83,8 @@ export function pronoun(word: LexWord, here: Here): Term {
     ...(values ? { values } : {}),
   };
   here.ctx.terms.set(word, term);
-  if (share) here.ctx.shares.push(term);
+  // A turn pointer's turn may be any reading before it, so it waits with the shares for every reading (`shareEvents`).
+  if (share || (bind?.kind === "pointer" && bind.part === "y")) here.ctx.shares.push(term);
   return term;
 }
 
@@ -95,19 +98,37 @@ function termWords(term: Term | undefined): LexWord[] {
 /**
  * Each share's event (pronouns.md#share: "the participant's *part* in the event"): the reading whose claim holds the
  * word the share's bind names, as its verb (an unsaid part, pronouns.md#whoever-it-was), in a role, or as a detail
- * (role-parts.md). Run once every reading is read, over all of them (`allReadings`).
+ * (role-parts.md). A `y` turn pointer that is no share gets the turn its bind names (role-parts.md#content-of-the-event:
+ * `y` *the turn that said it*): its antecedent becomes a `clause` term holding the sentence reading that holds the turn's
+ * head word (its act word, verb or first word), never the reading the pointer sits in. Run once every reading is read,
+ * over all of them (`allReadings`).
  */
 export function shareEvents(shares: readonly Term[], readings: readonly Reading[]): void {
   if (!shares.length) return;
   const home = new Map<LexWord, Reading>();
+  const turnOf = new Map<LexWord, Reading>();
+  const sentence = new Map(readings.map((reading) => [reading.id, reading]));
   for (const reading of readings) {
     const claim = reading.claim;
     const words = [claim.verb, ...Object.values(claim.roles)].flatMap(termWords).concat(claim.details.flatMap((d) => d.words));
     for (const word of words) if (!home.has(word)) home.set(word, reading);
+    const top = sentence.get(reading.id.split("/")[0]!) ?? reading;
+    for (const word of words.concat(reading.frames.flatMap((f) => f.words), reading.links.flatMap((l) => l.words))) {
+      if (!turnOf.has(word)) turnOf.set(word, top);
+    }
   }
   for (const term of shares) {
-    const event = term.kind === "pronoun" && term.bind?.antecedent ? home.get(term.bind.antecedent) : undefined;
-    if (term.kind === "pronoun" && term.share && event) term.share.event = event;
+    const at = term.kind === "pronoun" ? term.bind?.antecedent : undefined;
+    if (term.kind !== "pronoun" || !at) continue;
+    if (term.share) {
+      const event = home.get(at);
+      if (event) term.share.event = event;
+      continue;
+    }
+    // A reading holding a term that holds that reading would be a cycle, so a pointer into the sentence it sits in keeps
+    // the plain term of the head word.
+    const turn = turnOf.get(at);
+    if (turn && turn !== turnOf.get(term.word)) term.antecedent = { kind: "clause", reading: turn };
   }
 }
 

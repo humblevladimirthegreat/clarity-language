@@ -647,7 +647,8 @@ function identityWord(detail: MeaningDetail, tables: ClassifyTables): string {
     if (d.key !== "slot:w" || d.details?.length) throw noRule(`${detail.key} that is not one plain overlay word`);
     return plainWord(d, "w", d.values["root"], tables);
   });
-  const word = unit([...degrees, `g-${gloss}`]);
+  // A collective `-x` on it (`gorelx`, collectives.md#adjectives-g) is written back after its gloss, as `relationWord` does.
+  const word = unit([...degrees, `g-${gloss}${detail.values["plural"] ? "-x" : ""}`]);
   return detail.hosted ? unit([word, landmarkOf(detail.hosted, tables)]) : word;
 }
 

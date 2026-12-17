@@ -4364,7 +4364,7 @@
     "tracked": true
   },
   "src/interpret/audit.test.ts": {
-    "hash": "4da1fed7ee6d",
+    "hash": "cc7a8ba6b430",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4412,7 +4412,7 @@
     "tracked": true
   },
   "src/interpret/equal.test.ts": {
-    "hash": "f181c8170640",
+    "hash": "cd9261dcc794",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4621,7 +4621,7 @@
     "tracked": true
   },
   "src/interpret/read.test.ts": {
-    "hash": "4dfa3a1e95ae",
+    "hash": "befefec923f7",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4739,7 +4739,7 @@
     "tracked": true
   },
   "src/interpret/solve-rounds.test.ts": {
-    "hash": "395427c8706d",
+    "hash": "4ca6d8edce2f",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5058,7 +5058,7 @@
     "tracked": true
   },
   "src/interpret/view.test.ts": {
-    "hash": "c3822180a273",
+    "hash": "5f6ecc3dcd57",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5868,7 +5868,7 @@
     "tracked": true
   },
   "src/parse/word-shape-rows.test.ts": {
-    "hash": "a128c6b7b5a6",
+    "hash": "c7f66c40c7ad",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6297,7 +6297,7 @@
     "tracked": true
   },
   "src/realize/residue-clause-lateral.test.ts": {
-    "hash": "64e7b064be9c",
+    "hash": "7796d974f89f",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

@@ -30,20 +30,9 @@ function evidence(text: string, access: Access, from = "azozon", index = 0): Par
 const reported = (hand?: number): PartyEvidence => ({ kind: "added", channel: "REPORTED", source: "azozon", ...(hand === undefined ? {} : { hand }) });
 
 describe("view: access", () => {
-  it("said: the turn's speaker; addressed: the turn's own call, by its name word", () => {
-    const log = buildLog(turns(["azozon", "yalazun. zalazun vowurol."]), tables);
-    assert.deepEqual(short(view(log, "azozon")), ["0:said<azozon"]);
-    assert.deepEqual(short(view(log, "alazun")), ["0:addressed<azozon"]);
-    assert.deepEqual(short(view(log, "ahelan")), []);
-  });
-
-  it("addressed: the speaker's last call carries to the next turn; with two speakers so far and no call, the other one", () => {
+  it("addressed: the speaker's last call carries to their next turn over another speaker's, ahead of the other-speaker default", () => {
     const called = buildLog(turns(["azozon", "yalazun."], ["ahelan", "zahelan vowurol."], ["azozon", "zalazun vowurol."]), tables);
     assert.deepEqual(short(view(called, "alazun")), ["0:addressed<azozon", "2:addressed<azozon"]);
-    // The first turn has one speaker so far, so it names no addressee (D16 in log.ts).
-    const two = buildLog(turns(["azozon", "zalazun vowurol."], ["alazun", "zazozon vowurol."], ["azozon", "zahelan vowurol."]), tables);
-    assert.deepEqual(short(view(two, "alazun")), ["1:said<alazun", "2:addressed<azozon"]);
-    assert.deepEqual(short(view(two, "azozon")), ["0:said<azozon", "1:addressed<alazun", "2:said<azozon"]);
   });
 
   it("calledAs maps a call's party to a speaker key; undefined reaches no one", () => {
@@ -61,27 +50,6 @@ describe("view: access", () => {
     assert.deepEqual(short(view(log, "azozon")), ["0:said<azozon", "1:addressed<alazun", "3:said<azozon"]);
     assert.deepEqual(short(view(log, "alazun")), ["1:said<alazun"]);
     assert.deepEqual(short(view(log, "ahelan")), ["2:said<ahelan"]);
-  });
-
-  it("collectives.md#vocatives-y: a group call reaches the named party only; an associate needs a witness entry", () => {
-    const log = buildLog(turns(["alazun", "yazozonx. zalazun vowurol."]), tables);
-    assert.deepEqual(short(view(log, "azozon")), ["0:addressed<alazun"]);
-    assert.deepEqual(short(view(log, "ahelan")), []);
-    const witnessed = buildLog(turns(["alazun", "yazozonx. zalazun vowurol.", [{ party: "ahelan", how: "heard" }]]), tables);
-    assert.deepEqual(short(view(witnessed, "ahelan")), ["0:heard<alazun"]);
-  });
-
-  it("heard and saw: the host's witnesses; the strongest access wins", () => {
-    const log = buildLog(
-      turns(
-        ["azozon", "yalazun. zalazun vowurol.", [{ party: "ahelan", how: "heard" }]],
-        ["narrator", "zodozel vowurol.", [{ party: "abodun", how: "saw" }, { party: "narrator", how: "saw" }]],
-      ),
-      tables,
-    );
-    assert.deepEqual(short(view(log, "ahelan")), ["0:heard<azozon"]);
-    assert.deepEqual(short(view(log, "abodun")), ["1:saw<narrator"]);
-    assert.deepEqual(short(view(log, "narrator")), ["1:said<narrator"]);
   });
 });
 

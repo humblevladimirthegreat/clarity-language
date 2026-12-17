@@ -127,6 +127,11 @@ export const grammar = {
       ],
       accept: ["yel zar vowurol. azozon.", { text: "yel zar vowurol. yal azozon.", teach: true }, "yel zar dar vayebel. zazozon dodozel.", { text: "yel zar vowurol. yul azozon.", teach: true }, { text: "yel bar zazozon vezuyol. alazun.", teach: true }, { text: "yel gar zodozel. gelazem.", teach: true }],
       reject: [],
+      // A citation answer reads as the lettered one (fill-ask-jobs.md#short-replies).
+      same: [
+        ["yel zar vowurol. azozon.", "yel zar vowurol. zazozon."],
+        ["yel bar zazozon vezuyol. alazun.", "yel bar zazozon vezuyol. balazun."],
+      ],
       // After an adjective blank a citation fills nothing.
       differ: [["yel gar zodozel. azozon.", "yel zar vowurol. azozon."]],
     },

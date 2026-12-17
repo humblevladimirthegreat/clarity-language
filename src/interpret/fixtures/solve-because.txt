@@ -205,6 +205,12 @@ zalazun vezuyol. thohem blarth zazozon vowurol uom thagom.
 zazozon vowurol uom thagom thohem blarl zalazun vezuyol.
 = Contrary to my plan, Azozon walks if Alazun talks.
 
+# bc32, a name as the condition is the named event, as row 59's obstacle: cause(alazu, ..) and the outcome, and no claim
+# that the name is there. ? zazozon vowurol. → yes.
+@ bc32
+zazozon vowurol thahum blalazun.
+= Azozon walks because of Alazun.
+
 # R4b-2: because inside a holder's view (holder.md#what-the-holder-covers). bc5 + bc6 clash in Azozon's view; bc5,
 # ? zalazun vudurul. -> unknown, the view is not your claim. Last in the file, since bc6's holder carries to the next sentence.
 @ bc5

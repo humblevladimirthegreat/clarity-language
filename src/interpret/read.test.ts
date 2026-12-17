@@ -272,6 +272,16 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     assert.ok(whoever?.kind === "pronoun" && whoever.share?.event === unsaid[0] && !whoever.antecedent);
   });
 
+  it("role-parts.md#content-of-the-event: a `y` pointer is the remark its turn made, a clause term holding that turn's reading", () => {
+    const readings = readText("zazozon vowurol. zahelan dwuyer vayebel.", tables);
+    const remark = readings[1]!.claim.roles.d;
+    assert.ok(remark?.kind === "pronoun" && remark.antecedent?.kind === "clause" && remark.antecedent.reading === readings[0]);
+    // An asked turn is that question, its act word the turn's head.
+    const asked = readText("yel zazozon vowurol. zahelan dwuyer vayebel.", tables);
+    const question = asked[1]!.claim.roles.d;
+    assert.ok(question?.kind === "pronoun" && question.antecedent?.kind === "clause" && question.antecedent.reading === asked[0]);
+  });
+
   it("pronouns.md#whoever-it-was: a pointer whose part no word fills names that part of its event (`names` `part`)", () => {
     const names = (text: string): string | undefined => {
       const term = readText(text, tables)[1]!.claim.roles.z;

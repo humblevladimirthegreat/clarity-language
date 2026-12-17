@@ -24,7 +24,7 @@ import type {
 } from "./types.js";
 import { scanChunks } from "./span-scan.js";
 import { parseWord, WordParseError } from "./word.js";
-import { withShape, wordShapeHit, type WordShapeHit } from "./word-shape-rows.js";
+import { shapeMissApplies, withShape, wordShapeHit, type WordShapeHit } from "./word-shape-rows.js";
 import { isParseRejection } from "./try-parse.js";
 
 /** Why a word failed to parse: the message, with the word-shape row when one matches. */
@@ -248,7 +248,7 @@ export function inspectErrorFrom(error: unknown): InspectError {
  */
 export function glossFor(word: LexWord, tables?: ClassifyTables): string {
   if (word.reading === "unknown" && !word.overlay) {
-    const shape = wordShapeHit(word.raw, { miss: true });
+    const shape = wordShapeHit(word.raw, { miss: shapeMissApplies(word) });
     if (word.potentialCompounds?.length) {
       return withShape(`unknown root (maybe ${word.potentialCompounds.map((c) => c.gloss).join(" / ")})`, shape);
     }

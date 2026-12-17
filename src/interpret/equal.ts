@@ -446,7 +446,9 @@ class Canon {
       values: link.values ? { ...link.values } : undefined,
       bind: link.bind,
       shared: link.shared ? { role: link.shared.role } : undefined,
-      answer: link.answer ? { form: link.answer.form, blanks: link.answer.blanks } : undefined,
+      // An answer by the blanks it fills, not its form (`citation` or `sameRole`), which says only how it was written:
+      // "`yel zar vowurol. zazozon.` answers as well as `yel zar vowurol. azozon.`" (fill-ask-jobs.md#short-replies).
+      answer: link.answer ? { blanks: link.answer.blanks } : undefined,
       frame: link.frame ? this.frame(link.frame) : undefined,
       coveredBy: link.coveredBy ? multiset(link.coveredBy.map((f) => this.frame(f))) : undefined,
       partners: link.partners?.map((t) => this.term(t)),
@@ -477,6 +479,9 @@ class Canon {
 
   private termBody(term: MeaningTerm): Json {
     const values = "values" in term && term.values ? { ...term.values } : undefined;
+    // A bare citation (`citation: "bare"`) says only how the word was written: "`yel zar vowurol. zazozon.` answers as
+    // well as `yel zar vowurol. azozon.`" (fill-ask-jobs.md#short-replies).
+    if (values) delete values["citation"];
     switch (term.kind) {
       case "thing":
         // A number head (`grodol`, `g#2`) has its writing for a stem; it compares as a number does, by its values.
