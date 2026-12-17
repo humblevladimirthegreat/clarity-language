@@ -465,7 +465,8 @@ button.menu-toggle[aria-expanded="true"] {
   border-radius: 4px;
 }
 
-select.move-to {
+select.move-to,
+select.agent-select {
   font-size: 0.8rem;
   padding: 0.05rem 0.3rem;
 }
@@ -586,7 +587,7 @@ td.story-name {
   width: 100%;
 }
 
-/* The menu toggle, then Next and Build in session, on one line. */
+/* The menu toggle, then Next, Stop after and Build in session, on one line. */
 .story-quick {
   display: inline-flex;
   flex-wrap: wrap;

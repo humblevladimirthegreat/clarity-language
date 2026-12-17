@@ -234,7 +234,7 @@ export type BacklogItemView = z.infer<typeof backlogItemSchema>;
 export const backlogBodySchema = z.object({
   items: z.array(backlogItemSchema),
   opportunities: z.array(z.string()),
-  next: z.array(z.object({ ends: z.string().nullable(), id: z.string().nullable() })),
+  next: z.array(z.object({ ends: z.string().nullable(), id: z.string().nullable(), back: z.literal(true).optional() })),
 });
 export type BacklogView = z.infer<typeof backlogBodySchema>;
 
@@ -284,7 +284,7 @@ export type ReplyBody = z.infer<typeof replyBodySchema>;
 export const STORY_ID = /^[a-z0-9][a-z0-9._-]*$/i;
 
 /** The write routes, `POST /api/control/<action>`. */
-export const ACTIONS = ["settings", "stop", "reload", "reload-command", "start", "resume", "resume-story", "priority", "skip-retro", "stop-after", "force-next", "refill", "decide", "cloud", "cancel", "release", "move-story", "story-flag"] as const;
+export const ACTIONS = ["settings", "stop", "reload", "reload-command", "start", "resume", "resume-story", "priority", "skip-retro", "stop-after", "force-next", "refill", "decide", "cloud", "cancel", "release", "move-story", "story-flag", "story-agent"] as const;
 export type Action = (typeof ACTIONS)[number];
 
 /** Whether `name` is one of the write routes. */
@@ -301,6 +301,10 @@ const flag = (key: string) => z.boolean({ error: `${key} must be true or false` 
 /** The story flags the runner UI sets: each a frontmatter key that is `true` when set and left out otherwise. */
 export const STORY_FLAGS = ["global", "reload", "cloud"] as const;
 export type StoryFlag = (typeof STORY_FLAGS)[number];
+
+/** The story frontmatter keys the runner UI's agent selects set: each the phase owners' effort or model. */
+export const STORY_AGENT_KEYS = ["effort", "model"] as const;
+export type StoryAgentKey = (typeof STORY_AGENT_KEYS)[number];
 
 /** When a stop takes effect: at once, after the stories under way, or none (`run-queue --stop`). */
 export const STOP_WHENS = ["now", "after-story", "clear"] as const;
@@ -380,6 +384,12 @@ const ACTION_SCHEMAS = {
   "move-story": z.object({ id: fileName("id must be a story's id"), epic: fileName("epic must be an epic's file name, or null for a lone story").nullable() }),
   /** Sets (`on`) or clears one of a story's frontmatter flags. */
   "story-flag": z.object({ id: fileName("id must be a story's id"), flag: z.enum(STORY_FLAGS, { error: `flag must be one of ${STORY_FLAGS.join(", ")}` }), on: flag("on") }),
+  /** Sets a story's `effort` or `model` (`key`) to `value`, or clears its `model` with `value` null; the server checks the word. */
+  "story-agent": z.object({
+    id: fileName("id must be a story's id"),
+    key: z.enum(STORY_AGENT_KEYS, { error: `key must be one of ${STORY_AGENT_KEYS.join(", ")}` }),
+    value: z.string({ error: "value must be a word, or null to clear a model" }).nullable(),
+  }),
 } satisfies Record<Action, z.ZodType>;
 
 /** Write `A`'s body as its schema gives it. */

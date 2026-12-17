@@ -11,7 +11,7 @@
 // `{ text, from, size }`, the log `name` (a name `/api/logs` gives; 404 for any other) from byte `from` (default 0; one
 // that is not finite, negative or past the end reads as 0) to its end, at most its last 256 KiB; `/api/live` answers, for each
 // story in a slot of the running runner, its open `claude -p` session and that session's last turns (scripts/lib/live-log.ts);
-// writes as `POST /api/control/{settings,stop,reload,reload-command,start,resume,priority,skip-retro,stop-after,force-next,refill,decide,cloud,cancel,release,move-story,story-flag}`, each answering
+// writes as `POST /api/control/{settings,stop,reload,reload-command,start,resume,priority,skip-retro,stop-after,force-next,refill,decide,cloud,cancel,release,move-story,story-flag,story-agent}`, each answering
 // `{ ok, message }` (200, 409 for a refusal, or 400 with the first issue for a body its schema refuses); `settings` writes only the keys its body gives: the run keys `ceiling`,
 // `stories`, `skipRetro`, `transport` (`process` or `session`) and `stopAt` (an ISO timestamp) and the standing keys `parallel`, `prioritize`, `fableOverride`, `haltOnPark`, `phaseCap` and
 // `contextThreshold`, where an absent key keeps the stored value and `null` clears it, in one settings command; `stop` with `{ when }`, one of `now`, `after-story` or `clear`, sets
@@ -31,7 +31,8 @@
 // and answers with its output; `release` (`{ id }`) runs `run-story <id> --session --release`, which records the build's
 // spent and drops a session build's claim, leaving the story at its phase for the runner (back at `todo` when its
 // branch holds no commits), and answers with its output; `move-story` (`{ id, epic }`, `epic` an epic's file name or null for a lone
-// story) and `story-flag` (`{ id, flag, on }`, `flag` one of `global`, `reload` and `cloud`) rewrite a story's frontmatter and commit
+// story), `story-flag` (`{ id, flag, on }`, `flag` one of `global`, `reload` and `cloud`) and `story-agent` (`{ id, key, value }`,
+// `key` `effort` or `model`, `value` null to clear a model) rewrite a story's frontmatter and commit
 // its file alone (scripts/lib/backlog-story-edit.ts), with 404 for a missing story or epic and 409 for a refusal. Each `/api/status` starts a watcher for a story the store says is in the cloud, with no stop, whose watcher is not
 // alive (its pid file is missing or names a dead process), held launches included, and none for one whose landing is under way; its `doctor` is the backlog doctor's lines
 // (scripts/lib/backlog-doctor.ts) but the backup's line when the backup only trails the store, which is routine while a story runs (the runner backs up after each push of main),
@@ -61,7 +62,7 @@ import { parseStoryFile } from "./lib/backlog-files.ts";
 import { priorityProblem } from "./lib/backlog-schemas.ts";
 import { stateOf, storeFor } from "./lib/backlog-store-for.ts";
 import { writeRefill } from "./lib/backlog-refill.ts";
-import { moveStory, setStoryFlag, type StoryEditResult } from "./lib/backlog-story-edit.ts";
+import { moveStory, setStoryAgent, setStoryFlag, type StoryEditResult } from "./lib/backlog-story-edit.ts";
 import type { Subject } from "./lib/backlog-store-for.ts";
 import { DONE_STORIES_DIR, findEpic, epicFile, storyFile, type StoryId, storyId } from "./lib/plan-paths.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
@@ -237,6 +238,8 @@ async function control(root: Checkout, request: ActionRequest, deps: Deps): Prom
       return edited(moveStory(root, request.body.id, request.body.epic, { git: deps.git ?? git, now: deps.now() }));
     case "story-flag":
       return edited(setStoryFlag(root, request.body.id, request.body.flag, request.body.on, { git: deps.git ?? git, now: deps.now() }));
+    case "story-agent":
+      return edited(setStoryAgent(root, request.body.id, request.body.key, request.body.value, { git: deps.git ?? git, now: deps.now() }));
     default:
       return assertNever(request, "write");
   }

@@ -292,7 +292,7 @@ describe("run-queue status", () => {
     assert.deepEqual([stories.get("x"), stories.get("a")], [["low", "fable"], [null, null]]);
   });
 
-  it("names a story `after` one under way only when that one ends, none for a stopped one, and nothing after a parked one", () => {
+  it("names a story `after` one under way only when that one ends, none for a stopped one, nothing after a parked one, and the parked one itself once its park is lifted", () => {
     checkout();
     put(lone("z", { status: "done" }));
     put(story("a", { status: "running" }), PLAN);
@@ -302,6 +302,8 @@ describe("run-queue status", () => {
     setState("a", PLAN);
     parkIn({ id: "a" }, TWO);
     assert.deepEqual(backlogView(load(), noLedger()).next, []);
+    parkIn({ id: "a" }, LIFTED);
+    assert.deepEqual(backlogView(load(), noLedger()).next, [{ ends: null, id: "a", back: true }], "a lifted park is next to be continued");
   });
 
   it("marks a story whose front matter sets `reload`, or whose record sets `skipRetro` (in the view and on its `--status` line), and no other", () => {

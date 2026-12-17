@@ -114,7 +114,7 @@ export const QUEUE_SPEC = {
       type: "boolean",
       help:
         "ask the running runner to stop, as <when> says: `now` (the default) sets the file's `stories` to 0;\n" +
-        "`after-story` lowers it to the stories under way; `after-story <story>` writes `stopAfter` (whether or not\n" +
+        "`after-story` lowers it to the stories under way, or raises a stop now's 0 to them; `after-story <story>` writes `stopAfter` (whether or not\n" +
         "the runner runs) and leaves `stories`; `clear` sets `stories` to null and clears `stopAfter`",
     },
     reload: { type: "boolean", help: "ask the running runner to start again at its next phase or story" },

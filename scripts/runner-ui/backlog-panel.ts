@@ -8,6 +8,7 @@ import { postButton, runnerCarded, whereBadge, nextBadge, storyMarks, storyOpen,
 import { numberOrNull } from "./controls.ts";
 import { byId, el, badge, type Child } from "./dom.ts";
 import { liveStories } from "./live-stories.ts";
+import { agentCell, agentEditable } from "./agent-selects.ts";
 import { editingIn, parkPanel } from "./parks.ts";
 import { post, getJson } from "./server.ts";
 import { itemReadiness, epicSummary, kindChip, statusCell, shownBlocks, stopText } from "./stage-view.ts";
@@ -45,20 +46,6 @@ function priorityInput(kind: "story" | "epic", name: string, priority: number | 
     });
   });
   return input;
-}
-
-/** A story's effort cell: its own `effort`, which its phase owners run at, or a warning `none` when it sets none, since the runner stops such a story. */
-function effortCell(effort: string | null): HTMLTableCellElement {
-  const cell = el("td", effort === null ? "story-col warn" : "story-col", effort ?? "none");
-  cell.title = effort === null ? "The story sets no effort: the runner stops it at its next phase until one is set" : "The story's phase owners run at this effort";
-  return cell;
-}
-
-/** A story's model cell: its own `model`, which its phase owners run on, or empty when it sets none, so they run on opus through `fableOverride`; no warning. */
-function modelCell(model: string | null): HTMLTableCellElement {
-  const cell = el("td", "story-col", model ?? "");
-  cell.title = model === null ? "The story sets no model: its phase owners run on opus, or on fable under the Fable override" : "The story's phase owners run on this model, over the Fable override";
-  return cell;
 }
 
 const COLLAPSED_KEY = "runner-ui.collapsed-epics";
@@ -195,7 +182,7 @@ function refillControls(epic: string, refill: NonNullable<BacklogItemView["refil
   return parts;
 }
 
-/** The **Backlog** column from `view`: first, when the last poll failed with the server answering, why (`backlogProblem`); then each item's head (badges, priority, summary, park), then its stories, each a status and id line, its open menu's line, a line of its menu toggle, **Next** and **Build in session**, then, at the right, effort, model, size and (in an epic) priority, then its stop or blocks and park; then the open opportunities. */
+/** The **Backlog** column from `view`: first, when the last poll failed with the server answering, why (`backlogProblem`); then each item's head (badges, priority, summary, park), then its stories, each a status and id line, its open menu's line, a line of its menu toggle, **Next**, **Stop after** and **Build in session**, then, at the right, effort and model (selects for a story not taken up), size and (in an epic) priority, then its stop or blocks and park; then the open opportunities. */
 export function renderBacklog(view: BacklogView): void {
   if (editingIn(backlogBox)) return;
   const parts: Node[] = [];
@@ -285,9 +272,12 @@ export function renderBacklog(view: BacklogView): void {
         return tr;
       };
       // The status first, never wrapped, then the id, cut with `…` in what room is left, then the areas badge, if any.
-      // The **⋯** of its menu (`story-menu.ts`) starts the story's second line, then **Next** and **Build in session**
+      // The **⋯** of its menu (`story-menu.ts`) starts the story's second line, then **Next**, **Stop after** and **Build in session**
       // when it has them, never folded into the menu.
       const actions = storyMenuActions(story, item, live !== null);
+      // Its effort and model are selects only while the runner has not taken it up (`agent-selects.ts`).
+      const claimed = (lastStatus?.sessionBuilds ?? []).some((v) => v.id === story.id);
+      const editable = agentEditable(story, live !== null, claimed);
       const toggle = actions.length > 0 && menuToggle(story.id);
       const name = el("td", "story-name", el("span", "story-name-line", status, storyOpen(story.id), areaBadge(story)));
       name.colSpan = heads.length;
@@ -305,8 +295,8 @@ export function renderBacklog(view: BacklogView): void {
         line(
           "story-data-row",
           el("td", "story-lead", el("span", "story-quick", toggle, ...storyQuickActions(story, live !== null))),
-          effortCell(story.effort),
-          modelCell(story.model),
+          agentCell(story, "effort", editable),
+          agentCell(story, "model", editable),
           el("td", story.size === null ? "story-col muted" : "story-col", story.size === null ? "none" : `~${story.size}`),
           epic && el("td", "story-col", priorityInput("story", story.id, story.priority)),
         ),

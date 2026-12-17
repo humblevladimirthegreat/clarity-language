@@ -426,7 +426,7 @@ describe("runner-ui server", () => {
     assert.deepEqual([cloudCancels, releases, cloudLaunches], [["lone", "lone"], ["lone", "lone"], []]);
   });
 
-  it("refuses a story move or flag with 400 for a bad body, and 404 for a missing story, committing nothing", async () => {
+  it("refuses a story move, flag or agent with 400 for a bad body, and 404 for a missing story, committing nothing", async () => {
     const post = async (path: string, body: unknown): Promise<number> => (await send("POST", `/api/control/${path}`, JSON.stringify(body))).status;
     const bad = [
       await post("move-story", { id: "../x", epic: null }),
@@ -434,9 +434,16 @@ describe("runner-ui server", () => {
       await post("move-story", { id: "lone", epic: "../e" }),
       await post("story-flag", { id: "lone", flag: "size", on: true }),
       await post("story-flag", { id: "lone", flag: "global", on: "yes" }),
+      await post("story-agent", { id: "lone", key: "size", value: "high" }),
+      await post("story-agent", { id: "lone", key: "effort" }),
     ];
-    assert.deepEqual(bad, [400, 400, 400, 400, 400]);
-    assert.deepEqual([await post("move-story", { id: "missing", epic: null }), await post("story-flag", { id: "missing", flag: "global", on: true })], [404, 404]);
+    assert.deepEqual(bad, [400, 400, 400, 400, 400, 400, 400]);
+    const missing = [
+      await post("move-story", { id: "missing", epic: null }),
+      await post("story-flag", { id: "missing", flag: "global", on: true }),
+      await post("story-agent", { id: "missing", key: "model", value: null }),
+    ];
+    assert.deepEqual(missing, [404, 404, 404]);
   });
 
   it("gives a cloud-safe story with no record the reason a launch would hold on, beside a sibling in the cloud", async () => {
