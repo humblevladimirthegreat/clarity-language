@@ -341,11 +341,28 @@ export function numberTermLeaf(term: Extract<MeaningTerm, { kind: "number" }>, p
 }
 
 /**
+ * The `/w/` numbers that grade a number word (stacked-markers.md#stacked-markers: the bound in `wruabal grazal`), when
+ * the number's details are those alone: each a plain `degree` number. Any other detail on a number is none.
+ */
+function numberDegrees(detail: MeaningDetail): MeaningDetail[] {
+  const details = detail.details ?? [];
+  const plain = details.every((d) => d.kind === "degree" && d.key === "lexReading:number" && !d.hosted && !d.content && !d.frames?.length && !d.details?.length);
+  return plain ? details : [];
+}
+
+/** A number's leaf with the `/w/` numbers that grade it before it, the unit bracketed (`[w-plus-minus-1 | g-five]`). */
+function withDegrees(detail: MeaningDetail, degrees: MeaningDetail[], leaf: (bare: MeaningDetail) => string): string {
+  return `[${[...degrees.map((d) => `w-${numberDetailLeaf(d).slice(2)}`), leaf({ ...detail, details: [] })].join(" | ")}]`;
+}
+
+/**
  * A number on a noun or as the predicate (numbers.md#counts, #ordinals): a `lexReading:number` detail as a `/ɡ/` leaf.
  * A rank that hosts a party (generations.md: `g#2e1 blazozon`, *Azozon's grandchild*) has its `bl-` word right after
  * it, written by `landmark`, the two bracketed.
  */
 export function numberDetailLeaf(detail: MeaningDetail, landmark?: (term: MeaningTerm) => string): string {
+  const degrees = detail.hosted ? [] : numberDegrees(detail);
+  if (degrees.length) return withDegrees(detail, degrees, (bare) => numberDetailLeaf(bare, landmark));
   if (detail.content || detail.details?.length || detail.frames?.length) throw noRule("a number with a detail or frame");
   // The count blank on a noun (digitless-exponents.md#how-many: `dogozelx grar`), which the reader marks by a hosted
   // blank; with none, an unnamed amount (digitless-exponents.md#a-number-with-no-digits: `g-some-amount`).
@@ -365,6 +382,8 @@ export function numberDetailLeaf(detail: MeaningDetail, landmark?: (term: Meanin
  * hours ago*): the noun's `slot:hosted` amount, a `/ɡ/` number whose sign counts back or ahead from now.
  */
 export function measureLeaf(detail: MeaningDetail): string {
+  const degrees = numberDegrees(detail);
+  if (degrees.length) return withDegrees(detail, degrees, measureLeaf);
   if (detail.content || detail.hosted || detail.details?.length || detail.frames?.length) throw noRule("a measure with a detail, frame or hosted word");
   if (detail.values["gloss"]) throw noRule("a measure with a reading of its own");
   return plural(leafOf(numOfBody(detail.values["number"]), "g", detail.values["ending"], true), detail.values);
@@ -445,6 +464,8 @@ export function sharedNumberLeaf(detail: MeaningDetail): string {
  * detail of the scale word, written as an `/h/` number right after it.
  */
 export function hNumberLeaf(detail: MeaningDetail): string {
+  const degrees = numberDegrees(detail);
+  if (degrees.length) return withDegrees(detail, degrees, hNumberLeaf);
   if (detail.content || detail.hosted || detail.details?.length || detail.frames?.length) throw noRule("an /h/ number with a detail, frame or hosted word");
   if (detail.values["gloss"]) throw noRule("an /h/ number with a reading of its own");
   // The inverse marker divides (comparative-arity.md#factor: `hrudol`, *half as*); `label` writes it so on `/h/`.

@@ -275,6 +275,18 @@ export function enforceUnpicked(word: LexWord, tokens: IToken[], i: number, tabl
   enforceAfterRow("unpickedContent", { word, after: next }, tables);
 }
 
+/**
+ * The plus-or-minus bound `w+-N` (`wruabal`) goes right before the number word it bounds, a `ra` or `ru` number with
+ * digits on `/ɡ/` or `/h/`, and a bound in points (`yu`) before a figure in percent or points
+ * (stacked-markers.md#stacked-markers). Run on every `/w/` number: each row picks out the bound itself.
+ */
+export function enforceErrorBound(word: LexWord, tokens: IToken[], i: number, tables: ClassifyTables): void {
+  if (word.pos !== "w" || word.family.kind !== "number") return;
+  const placed = { word, after: tokenWord(tokens[i + 1]) };
+  enforceAfterRow("number.errorBoundHost", placed, tables);
+  enforceAfterRow("number.errorBoundPoints", placed, tables);
+}
+
 /** A join word whose ending the unpicked marker may leave open: the tie `zoem` or a hooked join (`zexam`), on `-m`. */
 export function isUnpickedJoinHost(join: LexWord | undefined): boolean {
   if (join?.family.kind !== "joinMarker" || join.ending !== "m") return false;
@@ -330,12 +342,16 @@ export function enforceWord(word: LexWord, tables: ClassifyTables, afterHook = f
   if (word.pos === "th" && word.family.kind === "number") for (const id of STANCE_NUMBER_ROWS) enforceWordRow(id, word, tables);
   if (word.pos === "w" && word.family.kind === "number") {
     enforceWordRow("number.reserved.degreeRank", word, tables);
-    // The rest of `/w/` + number (number-roles.md#number-as-degree): a rank, the *how much?* blank, or *barely* / *almost*.
+    // The rest of `/w/` + number (number-roles.md#number-as-degree): a rank, the *how much?* blank, or *barely* / *almost*;
+    // and the plus-or-minus bound (stacked-markers.md#stacked-markers), whose place `enforceErrorBound` checks.
     enforceWordRow("number.reserved.degreeCount", word, tables);
   }
   if (word.family.kind === "number") enforceThousandsGroups(word, word.family.stem);
-  // Percent (measures-and-percent.md#percent-and-percentage-points): only a `ra` or `ru` number takes `yo` or `yu`,
-  // and a word with either takes no exponent. The rows name no letter, so they read a numeric prefix's body too.
+  // A plus-or-minus number on `/ɡ/` (D-99): the bound is a `/w/` word before its figure. Before the percent row, so
+  // `g+-2%` gets the advice that names the `/w/` form.
+  enforceWordRow("number.reserved.boundOnG", word, tables);
+  // Percent (measures-and-percent.md#percent-and-percentage-points): only a `ra` or `ru` number takes `yo` or `yu`, the
+  // bound on `/w/` aside (stacked-markers.md#stacked-markers), and a word with either takes no exponent. The rows name no letter, so they read a numeric prefix's body too.
   enforceWordRow("number.percentMarker", word, tables);
   enforceWordRow("number.percentExponent", word, tables);
   if (word.family.kind === "x" && word.family.xFamily === "numeric" && word.family.numberStem) {

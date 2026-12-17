@@ -71,7 +71,7 @@ import type { AnaphorBind, LexWord, ParseResult, Unit } from "./types.js";
 import type { AsideContext } from "./resolve.js";
 import { enforceAt, enforceMainClause, enforceSidesRow, type Sides } from "./enforce-rows.js";
 import { failureRow } from "./enforce-failure.js";
-import { enforceWord, enforceUnpicked, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
+import { enforceErrorBound, enforceWord, enforceUnpicked, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
 import { enforceBindings } from "./enforce-binding.js";
 import { DIRECTIVE_ACTS, enforceOffsets, enforceForcePair, enforceTurnWordMods, structureVisitor, citesOneWord, restrictorVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
 
@@ -136,6 +136,7 @@ export function enforceTokens(tokens: IToken[], tables: ClassifyTables): void {
     enforceWord(payload, tables, Boolean(prevPayload && isLexWordPayload(prevPayload) && prevPayload.family.kind === "hook"));
     enforceSidesRow("stackedHookResume", { word: payload }, tokenSides(tokens, i));
     enforceUnpicked(payload, tokens, i, tables);
+    enforceErrorBound(payload, tokens, i, tables);
   });
   enforceSameRoleEndings(tokens, tables);
   enforceLocks(markContext(tokens), tables);

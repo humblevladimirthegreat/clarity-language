@@ -51,26 +51,39 @@ export const grammar = {
       reject: [],
       differ: [["zogozelx g+25 vehohel.", "zogozelx g+25% vehohel."]],
     },
-    // Percent on any marker but `ra` and `ru`: a rank from either end, a label below zero, a plus-or-minus bound and a
-    // calendar date (`_#`, whose marker reads `re`; a plain `_` code with `%` is no word). The slots name no letter, so
-    // they read a numeric prefix's body too, where the word grammar already gives no word (`zrogeyoxezuyol`).
+    // Percent on any marker but `ra` and `ru`: a rank from either end, a label below zero, a plus-or-minus number off
+    // `/w/` and a calendar date (`_#`, whose marker reads `re`; a plain `_` code with `%` is no word). The bound on `/w/`
+    // is the exception (stacked-markers.md#stacked-markers), so the `rua` slots name every letter but `w`; `rua` on `/ɡ/`
+    // fails first under `number.reserved.boundOnG`. The other slots name no letter, so they read a numeric prefix's body
+    // too, where the word grammar already gives no word (`zrogeyoxezuyol`).
     {
       id: "number.percentMarker",
       shape: "word",
       rejection: "percentMarker",
       slotsList: "rejected",
-      slots: [{ body: { markers: ["ro", "ruo", "rua", "rue", "re"], percent: true } }, { body: { markers: ["ro", "ruo", "rua", "rue", "re"], percentPoints: true } }],
+      slots: [
+        { body: { markers: ["ro", "ruo", "rue", "re"], percent: true } },
+        { body: { markers: ["ro", "ruo", "rue", "re"], percentPoints: true } },
+        { letters: ["z", "d", "b", "v", "g", "h", "th", "y", "x"], body: { markers: ["rua"], percent: true } },
+        { letters: ["z", "d", "b", "v", "g", "h", "th", "y", "x"], body: { markers: ["rua"], percentPoints: true } },
+      ],
       status: "allowed",
-      message: "only a `ra` or `ru` number takes `yo` or `yu` (`g+25%`, `gradozayol`); a rank, a label or a plus-or-minus number takes neither",
-      cite: { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "Only a `ra` or `ru` number takes `yo` or `yu`." },
-      accept: [{ text: "zogozelx g+25% vehohel.", teach: true }, "zogozelx g-25%* vehohel.", "zogozelx g#25 vehohel."],
+      message: "only a `ra` or `ru` number takes `yo` or `yu` (`g+25%`, `gradozayol`), and a plus-or-minus bound on /w/ (`w+-2%`); a rank or a label takes neither",
+      cite: [
+        { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "Only a `ra` or `ru` number takes `yo` or `yu`." },
+        { anchor: "stacked-markers.md#stacked-markers", quote: "The bound also takes `yo` and `yu`, which no other stacked marker does." },
+      ],
+      accept: [
+        { text: "zogozelx g+25% vehohel.", teach: true }, "zogozelx g-25%* vehohel.", "zogozelx g#25 vehohel.",
+        { text: "zogozelx wruadoyul g+40% vehohel.", teach: true }, "zazozon dogozelx w+-5% g+100 vayebel.",
+      ],
       reject: [
         "zogozelx g#25% vehohel.",
         "zogozelx grodozayol vehohel.",
         "zogozelx g#25%* vehohel.",
         "zogozelx g#-25% vehohel.",
-        "zogozelx g+-25% vehohel.",
-        "zogozelx gruadozayul vehohel.",
+        "zazozon h+-25% vowurol.",
+        "zazozon hruadozayul vowurol.",
         "zogozelx g_-25% vehohel.",
         "zogozelx g_#25% vehohel.",
       ],

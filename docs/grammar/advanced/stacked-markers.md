@@ -96,7 +96,7 @@ The `/h/` form goes where an adverb goes and says which time this is, counted fr
 The `/v/` form is the whole verb: `zazozon vruodol.` is *Azozon comes in second from the end.* The `/y/` form stands alone as an exclamation (`yruodol.` *Penultimate!*). An `/x/` form opens a sentence and numbers it as a point in a list that you count from the end, as in `x#-1 zazozon vowurol.` *Starting with the last one: Azozon walks.*
 
 ### Stacked markers {#stacked-markers}
-<!-- Agent summary: two marker symbols on one number word; a stack writes the symbols of its two vowels, and the vowels are spoken `u` first. `_-` = `rue`, a digit-string label whose value is negative (`gruebal` = floor −1; `al blurahal grebal` room 1 vs `al blurahal gruebal` room −1); `+-` = `rua`, a symmetric error bound ±N (`gruagel` = ±3; `dogozelx grazal gruabal` = five cats, give or take one); `#-` = `ruo`, count from the end; `_#` = `roe`, a calendar date, day then month then year. Word = role letter, symbol stack, digits, ordinary number ending. These four are the whole set; `rao` and `rae` are not used. A plain label has no sign (`+44` → `_44`); a count and a rank are separate markers on separate words. -->
+<!-- Agent summary: two marker symbols on one number word; a stack writes the symbols of its two vowels, and the vowels are spoken `u` first. `_-` = `rue`, a digit-string label whose value is negative (`gruebal` = floor −1; `al blurahal grebal` room 1 vs `al blurahal gruebal` room −1); `+-` = `rua`, a symmetric error bound ±N: a `/w/` word right before the number word it bounds, a `ra` / `ru` number with digits on `/ɡ/` or `/h/` (`wruagel` = ±3; `dogozelx wruabal grazal` = five cats, give or take one; `bozerom wruabal gradol` = two meters, give or take one); it grades that word alone, with anything else after it it has no reading, and `rua` on `/ɡ/` is not used; a plain bound is in the figure's units, `yo` (`%`) makes it a percent of the figure, `yu` (`%*`) percentage points before a figure in percent or points (`wruadoyul g+40%` = 40%, give or take two points); `#-` = `ruo`, count from the end; `_#` = `roe`, a calendar date, day then month then year. Word = role letter, symbol stack, digits, ordinary number ending. These four are the whole set; `rao` and `rae` are not used. A plain label has no sign (`+44` → `_44`); a count and a rank are separate markers on separate words. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #stacked-markers | rows 0bb932aae760 | prose 1cb0e7b1a7cb | first stamp by agent 2026-12-12
 rows: 4 (src/grammar/numbers/roles.ts)
@@ -139,7 +139,7 @@ row number.reserved.labelStackReversed | word | closed
 
 Some numbers need two marks at once: a label for a value below zero, such as a basement floor, or a value with an uncertainty of plus or minus N, written `+-N`. A stack writes the symbols of its two vowels, and the vowels are spoken `u` first. So you spell and say **`rue`** for a negative digit-string label (`_-`) and **`rua`** for a symmetric error bound (`+-`). These stacked forms take the ordinary number endings, so a floor label or an error bound works as one number word.
 
-Write the role letter, then the symbol stack, then the digits: `gruebal` labels a floor numbered −1, and `gruagel` gives an uncertainty of ±3.
+Write the role letter, then the symbol stack, then the digits: `gruebal` labels a floor numbered −1, and `wruagel` gives an uncertainty of ±3.
 
 <!-- cheat-sheet: numbers -->
 | Symbol stack | Spelled and spoken marker | Use |
@@ -163,15 +163,33 @@ A plain label and a label below zero differ in the marker, `re` or `rue`. Here a
 >
 > "Azozon sits in room −1."
 
-An error bound is a number word of its own. In this sentence it comes right after the count, as a second `/ɡ/` word on the same noun:
+An error bound is a `/w/` word. It goes right before the number word it bounds and grades that word alone, as any `/w/` word grades the word after it. In this sentence it bounds the count `grazal`:
 
-> `zazozon dogozelx grazal gruabal vayebel.`
+> `zazozon dogozelx wruabal grazal vayebel.`
 >
-> z-Azozon | [d-cat-x | g-five | g-plus-minus-1] | v-see
+> z-Azozon | [d-cat-x | [w-plus-minus-1 | g-five]] | v-see
 >
 > "Azozon sees five cats, give or take one."
 
-Without `gruabal`, the sentence says *Azozon sees five cats* and gives no bound.
+Without `wruabal`, the sentence says *Azozon sees five cats* and gives no bound.
+
+The number after the bound is a count or an amount with digits, on `/ɡ/` or on `/h/`. In a measure, the amount comes after its unit, so the bound stands between the two:
+
+> `zazozon bozerom wruabal gradol vowurol.`
+>
+> z-Azozon | [b-meter | [w-plus-minus-1 | g-two]] | v-walk
+>
+> "Azozon walks two meters, give or take one."
+
+A bound with anything else after it has no reading: an adjective, an adverb, a rank, a noun. On `/ɡ/`, `rua` is not used: the bound is the `/w/` word before the figure, not a second `/ɡ/` word after it.
+
+A plain bound is in the units of its figure, so `wruabal grazal` is five, give or take one. The bound also takes `yo` and `yu`, which no other stacked marker does. With `yo` (`%`) the bound is a percent of the figure it grades, so `wruazayol` before a count of 100 is ±5. With `yu` (`%*`) the bound is in percentage points, and the figure after it is in percent or in points itself. Here a share of 40% has a margin of two points:
+
+> `zogozelx wruadoyul g+40% vehohel.`
+>
+> [z-cat-x | [w-plus-minus-2yu.spelled | g-40yo]] | v-sit
+>
+> "40% of the cats sit, give or take two points."
 
 You've used the last two rows already. `ruo` counts from the end, as in the section before this one. `roe` marks a calendar date, as in `h_#22,7` *on 22 July*.
 
@@ -224,9 +242,9 @@ z-Ahelan | [d-parking | g-negative-label-2] | v-see
 **3.** *Alazun sees three cars, give or take one.*
 
 ::: details Show answer
-`zalazun dugavalx gragel gruabal vayebel.`
+`zalazun dugavalx wruabal gragel vayebel.`
 
-z-Alazun | [d-car-x | g-three | g-plus-minus-1] | v-see
+z-Alazun | [d-car-x | [w-plus-minus-1 | g-three]] | v-see
 :::
 
 #### Ageben → English {#advanced-ageben-to-english}
