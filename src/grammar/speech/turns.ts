@@ -79,13 +79,15 @@ export const grammar = {
         { anchor: "speech-moves.md#continue-x", quote: "an `/x/` word continues the speech move already started instead of starting a new one → the new sentence keeps that move's speech act and takes no act word, not even `yal`." },
         { anchor: "speech-moves.md#continue-x", quote: "Contrast `/y/`: starts a new speech move with its own act: `zodozel vowurol. yel zogozel veruvol.` = A dog walks." },
         { anchor: "clause-sequence.md#clause-sequence", quote: "an act word on `/y/` goes before the first clause only" },
+        { anchor: "dependents.md#dependent-clauses", quote: "Inner sentence: no `/y/`" },
       ],
       noTeaching: {
         "speech-moves.md#turn-y": "The row only forbids a /y/ word after a turn's body; speech-moves.md#turn-y states it before any /y/ word is taught, and the turn words' own rows show the order it keeps.",
         "speech-moves.md#turn-edge": "The row only forbids a /y/ word after a turn's body; speech-moves.md#turn-edge points back to it, and its one example shows the opening, which sentence.leftEdge.Force's witness teaches.",
+        "dependents.md#dependent-clauses": "The row only forbids a /y/ word opening a dependent clause; dependents.md#dependent-clauses states it in prose and shows no /y/ word.",
       },
       accept: ["yel zodozel vowurol.", { text: "zodozel vowurol. yel zogozel veruvol.", teach: true }, { text: "yol vehohel xan vowurol.", teach: true }],
-      reject: ["zodozel yel vowurol.", "zodozel vowurol yel.", "zodozel vowurol. xahom yal zogozel veruvol.", { text: "yol vehohel xan yol vowurol.", rejection: "turnMidSentence" }],
+      reject: ["zodozel yel vowurol.", "zodozel vowurol yel.", "zodozel vowurol. xahom yal zogozel veruvol.", { text: "yol vehohel xan yol vowurol.", rejection: "turnMidSentence" }, "zazozon vezuyol balazun darl yel zodozel veruvol."],
     },
 
     // ---- calls (turn-word-rules.ts `turnWord`; scope.ts `edgeFrames`) ----

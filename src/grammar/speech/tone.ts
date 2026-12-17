@@ -172,9 +172,9 @@ export const grammar = {
       predicate: "enforceTokens",
       status: "allowed",
       message: "a sentence ends in `.`; `?` / `!` are tone-mark prefixes",
-      cite: [{ anchor: "tone-marks.md#showing-your-tone", quote: "It never changes the speech act, because the act word sets that, and the sentence still ends in a period." }, { anchor: "questions.md#question", quote: "A written question ends in a period." }, { anchor: "questions.md#question-tone", quote: "The sentence still ends in a period." }],
-      accept: [{ text: "zazozon vowurol.", teach: true }, { text: "! zazozon vowurol.", teach: true }],
-      reject: ["zazozon vowurol!", "yel zazozon vowurol?"],
+      cite: [{ anchor: "tone-marks.md#showing-your-tone", quote: "It never changes the speech act, because the act word sets that, and the sentence still ends in a period." }, { anchor: "questions.md#question", quote: "A written question ends in a period." }, { anchor: "questions.md#question-tone", quote: "The sentence still ends in a period." }, { anchor: "dependents.md#dependent-clauses", quote: "Outer sentence stays a statement → period, also after `derl`." }],
+      accept: [{ text: "zazozon vowurol.", teach: true }, { text: "! zazozon vowurol.", teach: true }, { text: "zazozon vayebel derl zalazun vowurol.", teach: true }],
+      reject: ["zazozon vowurol!", "yel zazozon vowurol?", "zazozon vayebel derl zalazun vowurol?"],
     },
     // A mark before `.`, `?`, `!` or the end, or on a closing `}` (`enforceTones`, enforce-word.ts).
     {

@@ -30,8 +30,9 @@ export const grammar = {
         { anchor: "predication.md#property-is-adj", quote: "The same two words inside a longer sentence = the phrase *challenging Azozon*." },
         { anchor: "predication.md#in-progress", quote: "After a noun in a longer sentence it works like any adjective" },
         { anchor: "joins.md#right-close", quote: "an item's own words go after a noun, so an adjective between two nouns stays on the earlier" },
+        { anchor: "dependents.md#which-noun", quote: "One-word description = `/ɡ/` adjective right after the noun, no second sentence" },
       ],
-      accept: [{ text: "zodozel gonumul vowurol.", teach: true }, { text: "zodozel dogozel gonumul vayebel.", teach: true }, "zodozel gadurom vowurol.", { text: "glonumul zodozel vowurol.", teach: true }, { text: "zodozel gobulol", teach: true }, { text: "zazozon gamahum dodozel vayebel.", teach: true }, { text: "zazozon dodozel gowurol vayebel.", teach: true }, { text: "zodozel gerulol zogozel zal", teach: true }],
+      accept: [{ text: "zodozel gonumul vowurol.", teach: true }, { text: "zodozel dogozel gonumul vayebel.", teach: true }, "zodozel gadurom vowurol.", { text: "glonumul zodozel vowurol.", teach: true }, { text: "zodozel gobulol", teach: true }, { text: "zazozon gamahum dodozel vayebel.", teach: true }, { text: "zazozon dodozel gowurol vayebel.", teach: true }, { text: "zodozel gerulol zogozel zal", teach: true }, { text: "zazozon vezuyol bagayul gonumul.", teach: true }],
       reject: [],
       differ: [["zodozel gonumul dogozel vayebel.", "zodozel dogozel gonumul vayebel."]],
       // The `gl-` word and the `/ɡ/` word after the noun read alike (`word.gl`); the realizer writes the usual one, after
@@ -82,6 +83,8 @@ export const grammar = {
         { anchor: "clause.md#adjective-detail-w", quote: "`/w/` = detail on the word right after it, such as how strongly an adjective holds: `zodozel welazem gonumul` = a very angry dog; `welazem` describes `gonumul` only, not the dog." },
         { anchor: "very-and-slightly.md#grading-a-quality", quote: "degree word = `/w/`, right before the adjective or adverb it grades; it grades the word right after it." },
         { anchor: "very-and-slightly.md#grading-a-quality", quote: "Before an adjective → how much of the quality (`welazem gonumul` = very angry)" },
+        { anchor: "restrictors.md#on-the-following-adjective-w", quote: "Near miss: an ordinary `/w/` word adds detail to the adjective (`zazozon welazem guzemel.` = very sleepy), not when it holds." },
+        { anchor: "comparatives.md#degree-much-slightly", quote: "a degree word (very-and-slightly.md#grading-a-quality) immediately before the shared adjective, after `zol`; after a comparative it sizes the gap" },
       ],
       accept: [
         { text: "zodozel welazem gonumul vowurol.", teach: true },
@@ -89,6 +92,8 @@ export const grammar = {
         "zazozon wewom gelazem vowurol.",
         // Where it stands picks what it grades (very-and-slightly.md#grading-a-quality): on the adverb, `sentence.hUnitRule.W`.
         { text: "zodozel welazem gonumul hadurom vowurol.", teach: true },
+        { text: "zazozon welazem guzemel.", teach: true },
+        { text: "zazozon zalazun zol wohalal gamahum.", teach: true },
       ],
       reject: [],
       differ: [["zodozel welazem gonumul vowurol.", "zodozel gonumul vowurol."], ["zodozel welazem gonumul hadurom vowurol.", "zodozel gonumul welazem hadurom vowurol."]],
@@ -179,6 +184,7 @@ export const grammar = {
         { anchor: "clause.md#which-covers-which", quote: "A name brings nobody new in, so it takes no part (`zazozon thevemem vowurol.` = `thevemem zazozon vowurol.`)." },
         { anchor: "clause.md#which-covers-which", quote: "With one such word, its place changes nothing." },
         { anchor: "clause.md#which-covers-which", quote: "Ordinary `/h/` adverbs never take part." },
+        { anchor: "restrictors.md#again", quote: "*again* = the fixed word `herugom`, an ordinary `/h/` adverb: it describes the action itself, takes no occasion words before it, and goes anywhere in the sentence (`zodozel herugom veruvol.`)." },
       ],
       accept: [
         { text: "zodozel hadurom vowurol.", teach: true },
@@ -194,6 +200,7 @@ export const grammar = {
         { text: "thevemem thewemum zodozel vowurol.", teach: true },
         { text: "zazozon thevemem vowurol.", teach: true },
         { text: "thevemem zazozon vowurol.", teach: true },
+        { text: "zodozel herugom veruvol.", teach: true },
       ],
       reject: [],
       same: [
