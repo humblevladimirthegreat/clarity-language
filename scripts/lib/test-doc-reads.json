@@ -5922,7 +5922,7 @@
     "tracked": true
   },
   "src/realize/details-aside.test.ts": {
-    "hash": "66723078cf6d",
+    "hash": "eeda9b72991a",
     "reads": [
       "tsconfig.json"
     ],
@@ -6166,7 +6166,7 @@
     "tracked": true
   },
   "src/realize/numbers-and-literals.test.ts": {
-    "hash": "2df996fe24e7",
+    "hash": "5dc28bc0fa11",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6251,7 +6251,7 @@
     "tracked": true
   },
   "src/realize/residue-linkers.test.ts": {
-    "hash": "56178cda16d8",
+    "hash": "a96d83fdd7a3",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
