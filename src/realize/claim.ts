@@ -112,7 +112,7 @@ function placeAt<P extends string>(filled: Partial<Record<P, readonly string[]>>
 type WordSlot = { [K in keyof FrameSlots]: FrameSlots[K] extends string[] ? K : never }[keyof FrameSlots] & BodyPosition;
 
 /** The word slots, for {@link slotWords}. */
-const WORD_SLOTS: Readonly<Record<WordSlot, true>> = { stanceList: true, zones: true, restrictors: true, grounds: true };
+const WORD_SLOTS: Readonly<Record<WordSlot, true>> = { stanceList: true, zones: true, restrictors: true, grounds: true, detailsBefore: true };
 
 /** The frame slot that holds the words of the position the rows `ids` name (`prefer.preferSlot`). */
 function slotWords(slots: FrameSlots, ids: readonly string[]): string[] {
@@ -136,7 +136,7 @@ function frameSlots(view: MeaningReading, tables: ClassifyTables, listClauses: C
   const written = new Set([...holders.values(), ...listed]);
   // The opening `/y/` words (speech-moves.md): calls and reactions, then the act words, in the reading's order.
   const acts = view.frames.filter((frame) => isActKey(frame.key));
-  return { view, tables, acts, written, holders, opening: [], actWords: [], framed: new Map(), endings: new Map(), hostedEndings: new Map(), stances: [], says: [], zones: [], hinges: [], beforeAlthough: [], stanceList, grounds: [], occasions: new Set(), restrictors: [], early: [] };
+  return { view, tables, acts, written, holders, opening: [], actWords: [], framed: new Map(), endings: new Map(), hostedEndings: new Map(), stances: [], says: [], zones: [], hinges: [], beforeAlthough: [], stanceList, grounds: [], occasions: new Set(), restrictors: [], detailsBefore: [], early: [] };
 }
 
 let linkTable: Readonly<Partial<Record<LinkKind, LinkRealizer>>> | undefined;
@@ -183,17 +183,16 @@ function linkWords(view: MeaningReading, tables: ClassifyTables, style: ListStyl
   const resumes: string[] = [];
   const polar: string[] = [];
   const linkers: string[] = [];
-  const topics: string[] = [];
   // An assigning tag is its word right after the term it names (tag-pronouns.md#naming-with-a-tag).
   const { tags, rest } = assignedTags(view.links);
   if (tags.size) style = { ...style, tags };
-  const words = { front, resumes, polar, linkers, topics };
+  const words = { front, resumes, polar, linkers };
   const links = rest.filter((link) => !writeLink(link, words, tables));
   for (const link of links) skip(link.key, noRule(`a ${link.kind} link`));
   const pairing = view.links.find((link) => link.kind === "pairing")?.key ?? "claim";
   const respectively = attempt(pairing, () => respectivelyLists(view), new Set<MeaningTerm>());
   if (respectively.size) style = { ...style, respectively };
-  return { front, resumes, polar, linkers, topics, tags, style };
+  return { front, resumes, polar, linkers, tags, style };
 }
 
 /** The whole-clause frames, each by its family's realizer (frames.ts); a frame that fails leaves a placeholder first. */
@@ -279,6 +278,8 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   const grounds = offsetGroundsDetails(view);
   const unshared = claim.details.filter((detail) => !sharedAdverbs.has(detail));
   const details = placeAll(unshared.filter((detail) => !hostsBlank(detail) && !occasions.has(detail) && !grounds.includes(detail)));
+  // A frame's own adverb (a loan adverb, frames-span.ts) goes with the claim's adverbs, and moves as they do.
+  details.before.push(...slots.detailsBefore);
   const asked = placeAll(unshared.filter(hostsBlank));
   const askedFirst = [...asked.lead, ...asked.before, ...[...asked.attached.values()].flat(), ...asked.after, ...asked.hinges];
   // A range or in-clause hook and its second phrase go right after the first (ranges.md#ranges).
@@ -313,13 +314,14 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
     const termStyle = lone && claim.predicate.length ? { ...style, beforeG: true } : whole ? { ...style, adjsBefore: true } : style;
     return [...withAttached(r, carrying(term, standIn ?? roleTerm(term, r, endings.get(r), tables, termStyle))), ...ranges];
   };
-  const groups = placed.filter((_, i) => roles[i] !== "b").map(piece);
+  // The roles written before the verb, and their pieces; `backRoles` below are the ones after it.
+  const frontRoles = placed.filter((_, i) => roles[i] !== "b");
+  const groups = frontRoles.map(piece);
   // A same-role hook between two `/ɡ/` words goes right after the first (hooks.md#rather): the predicate, or with none,
   // the last noun before the verb whose own `/ɡ/` word ends it.
   const gAfter = (pieces: string[]): string[] => [...pieces.slice(0, -1), ...withAttached("g", pieces.at(-1)!)];
   if (details.attached.has("g") && !claim.predicate.length) {
-    const own = placed
-      .filter((_, i) => roles[i] !== "b")
+    const own = frontRoles
       .map((r) => {
         const term = claim.roles[r];
         return !!term && "details" in term && !!term.details?.some((d) => d.key === "slot:adj");
@@ -331,11 +333,15 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   // there (verb-and-stance-joins.md#vp-clause-forms: `dabedal zazozon vugudol vozedal val`); between the subject and the
   // join it would be the first verb's own.
   if (claim.verb?.kind === "list" && shared === undefined) {
-    const front = placed.filter((_, i) => roles[i] !== "b");
-    const [d, z] = [front.indexOf("d"), front.indexOf("z")];
-    if (d > z && z >= 0) groups.splice(z, 0, ...groups.splice(d, 1));
+    const [d, z] = [frontRoles.indexOf("d"), frontRoles.indexOf("z")];
+    if (d > z && z >= 0) {
+      groups.splice(z, 0, ...groups.splice(d, 1));
+      frontRoles.splice(z, 0, ...frontRoles.splice(d, 1));
+    }
   }
-  const after = [...bare.flatMap(piece), ...placed.filter((_, i) => roles[i] === "b").flatMap(piece)];
+  const barePieces = bare.flatMap(piece);
+  const backRoles = placed.filter((_, i) => roles[i] === "b");
+  const backGroups = backRoles.map(piece);
   // A verb that takes the following sentence as its content (stand-in-roles.md#speech-act-verbs) keeps it for after the body.
   let holdsSentence = false;
   const verbWords = (term: MeaningTerm): string => {
@@ -354,25 +360,43 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   // Each act's default order (speech-moves.md#act-word-order): a question puts its verb second, a command first, and
   // the receiver stays right after the verb; a statement or prohibition keeps the verb late.
   const actOrdered = verb.length ? actOrder(acts.filter((act) => acts.length > 1 || !isStatementAct(act))) : "statement";
-  // A fill-ask puts its blank first and the rest in statement order (questions.md#fill-ask).
-  const blankRole = placed.findIndex((r, i) => roles[i] !== "b" && claim.roles[r]!.kind === "blank");
+  // A fill-ask puts its blank first and the rest in statement order (questions.md#fill-ask), whichever role it asks
+  // for (`yel bar zazozon vezuyol`), and with a noun it is joined to (`yel dodozel dar zazozon vayebel`: the list's
+  // join on -r is the blank, lists.ts); several blanks all come first (questions.md#fill-all), in role order.
+  const asksRole = (r: Role): boolean => {
+    const term = claim.roles[r]!;
+    return term.kind === "blank" || (!!style.fillAsk && term.kind === "list" && (term.values?.["ending"] === "r" || term.parts.some((part) => part.values?.["ending"] === "r")));
+  };
+  const blankRoles = [...frontRoles, ...backRoles].some(asksRole);
   // A predicate whose degree word is the blank is asked as a blank predicate is (digitless-exponents.md#how-big: `yel wrar gelazem zodozel`).
   const askedPredicate = (term: MeaningTerm): boolean =>
     term.kind === "blank" || ("details" in term && !!term.details?.some((d) => d.details?.some((degree) => degree.hosted?.kind === "blank")));
-  const blankFirst = actOrdered !== "command" && (askedFirst.length > 0 || blankRole >= 0 || claim.predicate.some(askedPredicate));
+  const blankFirst = actOrdered !== "command" && (askedFirst.length > 0 || blankRoles || claim.predicate.some(askedPredicate));
   const order = blankFirst ? "statement" : actOrdered;
-  const lead = order === "question" ? (groups.shift() ?? []) : blankRole >= 0 && blankFirst ? groups.splice(blankRole, 1)[0]! : [];
+  // The blank roles' pieces, taken out of the places their roles have in a statement.
+  const takeBlanks = (pieces: string[][], of: readonly Role[]): string[] => {
+    const taken = pieces.filter((_, i) => asksRole(of[i]!));
+    pieces.splice(0, pieces.length, ...pieces.filter((_, i) => !asksRole(of[i]!)));
+    return taken.flat();
+  };
+  const blankLead = blankFirst && blankRoles ? [...takeBlanks(groups, frontRoles), ...takeBlanks(backGroups, backRoles)] : [];
+  const questionLead = order === "question" ? (groups.shift() ?? []) : [];
   const before = groups.flat();
+  const after = [...barePieces, ...backGroups.flat()];
   const written = claim.predicate.map((term) => carrying(term, predicateTerm(term, tables, style)));
   const predicate = written.length && details.attached.has("g") ? gAfter(written) : written;
-  const blankPredicate = blankFirst && blankRole < 0 ? predicate.splice(0) : [];
+  const blankPredicate = blankFirst && !blankRoles ? predicate.splice(0) : [];
   if (details.attached.size) throw noRule(`a hook after a /${[...details.attached.keys()][0]}/ part the claim does not have`);
   if (tags.size) throw noRule("a tag on a term the claim does not write in a role");
   standIns.skipUnwritten();
   // A claim's adverb on a verb list goes before the subject, where it covers every joined verb; between the subject and
   // the join it would be the first verb's own (verb-and-stance-joins.md#vp-clause-forms: `h_15,30 zazozon vowurol veruvol val`).
   const front = order === "statement" && claim.verb?.kind === "list" && claim.roles.z && before.length ? details.before : [];
-  const core: Partial<Record<BodyPosition, readonly string[]>> = { askedFirst, lead, blankPredicate, standInClause: standIns.trailing };
+  const core: Partial<Record<BodyPosition, readonly string[]>> = { askedFirst, blankPredicate, standInClause: standIns.trailing };
+  // A fill-ask's blank roles go where the fill-ask row places them (`ask.fillAsk`); with none, the position is a
+  // question's first role group (speech-moves.md#act-word-order), which no row places.
+  if (blankLead.length) placeAt(core, BODY_POSITIONS, ["ask.fillAsk"], blankLead);
+  core.lead ??= questionLead;
   // The roles before the verb (the subject's and object's rows name one position: they are one group), the verb, the
   // predicate and the roles after it go where their rows place them.
   // The person told goes before a speech-act verb that holds its sentence: the sentence starts right after the verb
@@ -405,12 +429,12 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
 /**
  * The opening words and the body as one gloss with their tone marks (tone-marks.md#showing-your-tone): the calls and
  * reactions first, a discourse hook right before the first act word (firm-soft.md#firm-or-soft-act), then the act words
- * and polar words, a sentence linker (sentence-linkers.md#sentence-linkers); a sentence mark first, and each copied mark before the first piece that carries it.
+ * and polar words, the sentence's `/x/` word (a sentence linker, sentence-linkers.md#sentence-linkers, or a topic word, topic.md#topic); a sentence mark first, and each copied mark before the first piece that carries it.
  */
 function toneMarked(slots: FrameSlots, said: LinkWords, body: readonly string[], restMarks: ReadonlyMap<string, string>): string {
   const { opening, actWords, sentenceMark } = slots;
-  const { front, polar, linkers, topics } = said;
-  const words: Partial<Record<OpeningPosition, readonly string[]>> = { polar, linker: linkers, topic: topics, body };
+  const { front, polar, linkers } = said;
+  const words: Partial<Record<OpeningPosition, readonly string[]>> = { polar, linker: linkers, body };
   // The calls and reactions, the discourse hook and the act words go where their rows place them.
   placeAt(words, OPENING_POSITIONS, ["sentence.leftEdge.turnWord", "sentence.leftEdge.reaction"], opening);
   placeAt(words, OPENING_POSITIONS, ["sentence.leftEdge.Hook"], front);

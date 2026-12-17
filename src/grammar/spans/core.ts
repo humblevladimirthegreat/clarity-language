@@ -171,6 +171,8 @@ export const grammar = {
       ],
       accept: [{ text: "zazozon vowurol th(zemem gelazem).", teach: true }, { text: "zodozel g(gerulol) vowurol.", teach: true }, "zazozon w(zazozon vezuyol) gerulol dodozel vayebel.", { text: "zazozon vowurol h(hugowul).", teach: true }, "zazozon h(hugowul) vowurol."],
       reject: ["zazozon d(zalazun vezuvel) vayebel.", "z(odoze) vezuvel.", "zazozon b(odoze) dodozel vayebel.", "zazozon v(odoze).", "x(odoze) zazozon vezuvel."],
+      // an aside on `/h/` says the same before the verb and after it; the realizer writes it after, as the page does
+      same: [["zazozon h(hugowul) vowurol.", "zazozon vowurol h(hugowul)."]],
       prefer: { preferSlot: "detailsAfter", realize: "asideDetail" },
     },
     {
@@ -201,7 +203,9 @@ export const grammar = {
         { text: "zazozon h<allegro> vowurol.", teach: true },
       ],
       reject: ["zazozon vezuvel th[odoze].", "zazozon vezuvel th<abc>.", "zazozon vezuvel glegol th[odoze]."],
-      prefer: { preferSlot: "restrictors", realize: "quoteVerbWord" },
+      // a loan adverb says the same before the verb and after it; the realizer writes it before, where a native adverb goes
+      same: [["zazozon vowurol h<allegro>.", "zazozon h<allegro> vowurol."]],
+      prefer: { preferSlot: "detailsBefore", realize: "quoteVerbWord" },
     },
     // § Spans: the hand entries' spellings, `open`.
     {

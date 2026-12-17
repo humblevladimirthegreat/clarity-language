@@ -68,6 +68,23 @@ describe("realizer: the body and opening positions its rows name (realizer.md#co
     assert.deepEqual(withSlots({ "sentence.leftEdge.turnWord": "actWords", "sentence.leftEdge.reaction": "actWords", "sentence.leftEdge.Force": "opening" }, () => realized("yalazun yol vowurol.")), ["yalazun yol vowurol."]);
   });
 
+  it("writes a fill-ask's blank first whichever role it asks for, where the fill-ask row puts it (questions.md#fill-ask)", () => {
+    const texts: [string, string][] = [
+      // A blank in each role, from its statement place.
+      ["yel zazozon dar vayebel.", "yel dar zazozon vayebel."],
+      ["yel zazozon vezuyol bar.", "yel bar zazozon vezuyol."],
+      // A blank joined to a noun comes first with it (fill-ask-roles.md#fill-ask-arity).
+      ["yel zazozon vayebel dodozel dar.", "yel dodozel dar zazozon vayebel."],
+      // Several blanks all come first, in role order (questions.md#fill-all).
+      ["yel zar vezuyol bar.", "yel zar bar vezuyol."],
+      // Outside a fill-ask, a join on -r is no blank and keeps its role's place.
+      ["zazozon vayebel dodozel dar.", "zazozon dodozel dar vayebel."],
+    ];
+    for (const [text, written] of texts) assert.deepEqual(realized(text), [written], text);
+    // The row's position is the one read: with another, the blank is written there.
+    assert.deepEqual(withSlots({ "ask.fillAsk": "restrictors" }, () => realized("yel bar zazozon vezuyol.")), ["yel zazozon vezuyol bar."]);
+  });
+
   it("throws when the rows of one piece name two positions, or two pieces one position", () => {
     assert.throws(() => withSlots({ "sentence.unit.zCoord": "after" }, () => realized("zazozon vezuyol balazun.")), /sentence\.unit\.zCoord, sentence\.unit\.dCoord/);
     assert.throws(() => withSlots({ "sentence.unit.bCoord": "verb" }, () => realized("zazozon vezuyol balazun.")), /sentence\.unit\.bCoord place a piece in verb/);

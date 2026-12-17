@@ -33,7 +33,7 @@ const SAME = [
   "x@[onuren alazun] dalen vozuyel.",
   // Asides on /th/ and /h/ (spans.md#pos).
   "zazozon vowurol th(zemem gelazem).",
-  "zazozon h(zemem gelazem) vowurol.",
+  "zazozon vowurol h(zemem gelazem).",
   // A question act a linker carries to the later sentence (sentence-linkers.md#sentence-linkers): no act word there.
   "yel zodozel vowurol. xezem zogozel veruvol.",
   // A clause join's later member keeps the earlier member's new-member frame (joins.md#everything-ua).

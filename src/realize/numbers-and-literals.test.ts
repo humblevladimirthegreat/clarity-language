@@ -39,7 +39,7 @@ const CASES: readonly (readonly [string, string?])[] = [
   ["zalazun d^@<iPhone> vayebel."],
   ["zalazun d~[zazozon vozuyel] varuyol."],
   ["zazozon d[abezum#] vezuyol."],
-  ["zazozon vowurol h<allegro>."],
+  ["zazozon h<allegro> vowurol."],
   ["y<Wow>."],
   ["y@[azozon alazun]."],
   ["y~@[azozon alazun]."],

@@ -23,9 +23,9 @@ Page shape read by code:
 Sections named by data:
 - #questions: 2 grammar row cites (src/grammar/)
 - #question: 2 construction homes, 1 closed word, 3 interpreter classes, 2 frame keys, 8 grammar row cites (src/grammar/)
-- #fill-ask: 1 construction home, 3 rejections, 3 interpreter classes, 1 frame key, 8 discourse slot cells, 22 grammar row cites (src/grammar/)
+- #fill-ask: 1 construction home, 3 rejections, 3 interpreter classes, 1 frame key, 8 discourse slot cells, 23 grammar row cites (src/grammar/)
 - #question-tone: 3 construction homes, 4 grammar row cites (src/grammar/)
-- #fill-all: 5 grammar row cites (src/grammar/)
+- #fill-all: 7 grammar row cites (src/grammar/)
 - #polar-particle: 6 construction homes, 1 rejection, 6 closed words, 1 interpreter class, 1 discourse slot cell, 18 grammar row cites (src/grammar/)
 - #embedded-whether: 2 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
@@ -126,8 +126,14 @@ A question whose subject is `zal` *nobody*, or whose whole clause is `xal` *noth
 <a id="fill-ask-r"></a>
 <!-- Agent summary: fill-ask = `yel` / `yem` + a join word in `-r` in the role to fill (`zar`, `dar`, `bar`, `var`, `xar`); that word is the blank, glossed *wh*; the reply names what fills it. Blank first in the body, together with a word it completes (`hewem blar`). One-noun reply to a blank that asks for a noun (`zar`, `dar`, `bar`) = citation: no role letter. A join `-r` in a reply is not a blank but *someone* / *something*, as in any statement (`yel zar vowurol. zar.` = *Who walks?* *Someone.*). As its own turn after the question it opens with `yal` (answer), `yam` / `yar` (hedged answer), `yel` / `yem` (a guess to confirm, blank stays open; after any other sentence it checks a word heard), `yul` (one reading, *don't let it be this one* for whatever is at hand: after a fill-ask it rules that one out and fills nothing; anywhere else it bans the thing), or a call with no act word (`yalazun azozon.` reads like `yalazun yal azozon.`). `yol` + one citation is not a turn. Only the sentence right after the question fills the blank, whoever says it; not a sentence after a goodbye, a reply opening with a sentence linker, or a name inside a quote. A reply of more than one noun is a short reply and keeps the blank's letter; a `var` blank takes the verb alone. Join vowel `a` = who/what, `u` = who/what else (`zur`, `vur`, `xur`). Resume `-r` and role pointers point back; they are not blanks. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #fill-ask | rows 185a35de3232 | prose 6ffc65f87081 | confirmed by agent 2026-12-16, prose changed
-rows: 5 (src/grammar/questions/core.ts)
+stamp: #fill-ask | rows b505cc1cb9ba | prose 6ffc65f87081 | confirmed by agent 2026-12-17, prose unchanged
+rows: 6 (src/grammar/questions/core.ts)
+row ask.fillAsk | predicate | allowed
+  prefer: slot lead
+  predicate: resolveVisitor (kept as code)
+  also cites: questions.md#fill-all, questions.md#fill-all, fill-ask-roles.md#fill-ask-arity
+  accept: yel dar zazozon vayebel.
+  teach: yel dar zazozon vayebel. ; yel bar zazozon vezuyol. ; yel zazozon dar vayebel. ; yel dodozel dar zazozon vayebel.
 row link.answer | predicate | allowed
   reads: link | key answer:answer
   predicate: fillAnswers (kept as code)

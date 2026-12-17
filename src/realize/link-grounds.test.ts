@@ -8,9 +8,9 @@ import { GROUNDS_LINKS } from "./link-grounds.js";
 
 describe("grounds links", () => {
   it("write no word", () => {
-    const words = { front: [] as string[], resumes: [] as string[], polar: [] as string[], linkers: [] as string[], topics: [] as string[] };
+    const words = { front: [] as string[], resumes: [] as string[], polar: [] as string[], linkers: [] as string[] };
     const link = { kind: "grounds", key: "slot:grounds", to: "t:1.0" } as unknown as MeaningLink;
     assert.equal(GROUNDS_LINKS.value(link, words, {} as ClassifyTables), true);
-    assert.deepEqual(words, { front: [], resumes: [], polar: [], linkers: [], topics: [] });
+    assert.deepEqual(words, { front: [], resumes: [], polar: [], linkers: [] });
   });
 });

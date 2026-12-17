@@ -58,9 +58,10 @@ describe("realizer residue", () => {
       ["glonumul zodozel vowurol.", "zodozel gonumul vowurol."],
       ["zodozel gonumul gelazem gal vowurol."],
       // A join on -r in a fill-ask question as the member asked for
-      // (fill-ask-roles.md#fill-ask-vowels-and-how-many-items-you-list), and outside a question as the unspecified member.
-      ["yel dodozel dar zazozon vayebel.", "yel zazozon vayebel dodozel dar."],
-      ["yel dodozel dogozel dor zazozon vayebel.", "yel zazozon vayebel dodozel dogozel dor."],
+      // (fill-ask-roles.md#fill-ask-arity), first in the body with the nouns it is joined to (questions.md#fill-ask), and
+      // outside a question as the unspecified member.
+      ["yel dodozel dar zazozon vayebel."],
+      ["yel dodozel dogozel dor zazozon vayebel."],
       ["yel zodozel zogozel zexar blohahal vuzuvem."],
       ["zodozel zogozel zexar blohahal vuzuvem."],
       // An and-list with no items as a hook's landmark, its new member with it (joins.md#everything-ua).

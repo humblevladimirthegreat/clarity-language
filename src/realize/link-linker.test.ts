@@ -10,7 +10,7 @@ const tables = {} as ClassifyTables;
 
 /** The linker realizer's verdict and the linker words it wrote. */
 function run(values: object | undefined): { done: boolean; linkers: string[] } {
-  const words: Pick<LinkWords, "front" | "resumes" | "polar" | "linkers" | "topics"> = { front: [], resumes: [], polar: [], linkers: [], topics: [] };
+  const words: Pick<LinkWords, "front" | "resumes" | "polar" | "linkers"> = { front: [], resumes: [], polar: [], linkers: [] };
   const link = { kind: "linker", key: "unit:linker", ...(values ? { values } : {}) } as unknown as MeaningLink;
   const done = LINKER_LINKS.value(link, words, tables);
   return { done, linkers: words.linkers };
@@ -42,10 +42,10 @@ describe("topic words", () => {
     ];
     assert.deepEqual(cases.map(([values]) => topicLeaf(values, real)), cases.map(([, out]) => out));
   });
-  it("put a topic word in the topic position, not among the linkers", () => {
-    const words = { front: [], resumes: [], polar: [], linkers: [], topics: [] };
+  it("put a topic word where a sentence linker goes, the place of the sentence's one /x/ word (topic.md#topic)", () => {
+    const words = { front: [], resumes: [], polar: [], linkers: [] };
     const link = { kind: "linker", key: "unit:linker", values: { root: "odoze", ending: "l" } } as unknown as MeaningLink;
     assert.equal(LINKER_LINKS.value(link, words, real), true);
-    assert.deepEqual(words, { front: [], resumes: [], polar: [], linkers: [], topics: ["x-dog"] });
+    assert.deepEqual(words, { front: [], resumes: [], polar: [], linkers: ["x-dog"] });
   });
 });

@@ -106,7 +106,8 @@ export const grammar = {
       ],
       accept: [{ text: "glegol x[odoze] zalen gamezem.", teach: true }, "glegon x[odoze] zalen gamezem.", "glegol x[odoze]."],
       reject: [],
-      prefer: { preferSlot: "topic" },
+      // The marker is written with the topic span, in the place of the sentence's one `/x/` word (src/realize/link-topic-marker.ts).
+      prefer: { preferSlot: "linker" },
       differ: [["glegol x[odoze] zalen gamezem.", "x[odoze] zalen gamezem."]],
     },
 

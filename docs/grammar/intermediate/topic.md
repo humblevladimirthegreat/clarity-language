@@ -37,7 +37,7 @@ English *now, about Azozon…*, *speaking of dogs…*, and *so, back to Azozon�
 ### Topic {#topic}
 <!-- Agent summary: topic = set only by an `/x/` word opening a sentence (`/x/` + noun + its ending); named first, subject, *as for* set none (`zazozon vowurol.` sets none, `xazozon zazozon vowurol.` sets Azozon). Conversation starts with none. Introduce: `/x/` word on `-l` / `-m` / `-n` / `-ln`, not one of the six sentence linkers (`xazozon`, `xodozel`, `xazozoln`): a first mention, the noun's ending picks its reading as on any content word; any compound (`xazozoxalazun`, `xuwedaxubudal`, `xwuzeduyol`), adjectives and hooks (`xodozel om blazozon`); may stand alone (`xazozon.`), with no question word (`yel`, `yem`) before it: a lone topic word announces and does not ask (*And Azozon?* → `zalazun vowurol. yel zazozon zam.`, topic unchanged). Return: `/x/` + whole stem of an earlier word + `-r` (`xazozor`, `xwuzeduyor`), the displaced `-r` of knowing.md#ending-traits (already in play); the earlier word need not be a noun: after a verb, adjective, `/w/` word or adverb the return makes that doing, quality, degree or manner the topic (`zazozon vowurol. zalazun veruvol. xowuror zazozon dodozel vayebel.` = back to that walk). Clear: `xevewom` / `xavedam` → no topic until the next introduce or return. Persists through clause joins, other linkers, agenda numbering; a goodbye clears. Place: sentence start in your own talk or a quote; never after a clause join, in a dependent or an aside. One topic at a time: ending a side topic or new frame doesn't restore the old one → return with `xazozor`. Person topics `xuwen`, `xawan`, `xayan`, `xeyen`: fixed to that person (or the address set) when set. Topic word needs no voice of its own; speech move unchanged. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #topic | rows 547ab45f25c2 | prose d61ae1985031 | first stamp by agent 2026-12-16
+stamp: #topic | rows 547ab45f25c2 | prose 0f604d5e257a | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/questions/polar.ts)
 row reserved.topicOnlyQuestion | predicate | closed | rejects topicOnlyQuestion
   predicate: enforceVerbless (kept as code)
@@ -49,13 +49,13 @@ row reserved.topicOnlyQuestion | predicate | closed | rejects topicOnlyQuestion
   reject: yel xazozon.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #topic | rows 155fc1f9be15 | prose 80ea6cb7d323 | first stamp by agent 2026-12-12
+stamp: #topic | rows 4c60bc2d7e00 | prose 0f604d5e257a | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/spans/words.ts)
 row sentence.bodyClause.topicMarker | placement | allowed
   template: [sentence] topicMarker:(g {overlay.mention})? linker:linker body:…*
   at: sentenceStart
   reads: link | key body:topicMarker
-  prefer: slot topic
+  prefer: slot linker
   also cites: spans-as-words.md#mention
   accept: glegol x[odoze] zalen gamezem.
   teach: glegol x[odoze] zalen gamezem.

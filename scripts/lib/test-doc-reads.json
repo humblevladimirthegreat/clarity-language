@@ -5897,7 +5897,7 @@
     "tracked": true
   },
   "src/realize/claim.test.ts": {
-    "hash": "1f38abab6112",
+    "hash": "525eb22aa74e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5922,7 +5922,7 @@
     "tracked": true
   },
   "src/realize/details-aside.test.ts": {
-    "hash": "66723078cf6d",
+    "hash": "eeda9b72991a",
     "reads": [
       "tsconfig.json"
     ],
@@ -6120,7 +6120,7 @@
     "tracked": true
   },
   "src/realize/link-linker.test.ts": {
-    "hash": "61bfc6e26451",
+    "hash": "0698f79bed98",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6166,7 +6166,7 @@
     "tracked": true
   },
   "src/realize/numbers-and-literals.test.ts": {
-    "hash": "2df996fe24e7",
+    "hash": "5dc28bc0fa11",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6251,7 +6251,7 @@
     "tracked": true
   },
   "src/realize/residue-linkers.test.ts": {
-    "hash": "56178cda16d8",
+    "hash": "a96d83fdd7a3",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6284,7 +6284,7 @@
     "tracked": true
   },
   "src/realize/residue.test.ts": {
-    "hash": "55f86cfe1603",
+    "hash": "8812cc17e599",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

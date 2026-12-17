@@ -27,6 +27,35 @@ export const grammar = {
       reject: [],
       differ: [["zazozon vowurol.", "yel zazozon vowurol."]],
     },
+    // A fill-ask (`AskRecord.kind` `fillAsk`, `resolveVisitor`): the blank may stand in any place its role has in a
+    // statement, and first in the body is the place the page teaches, so the realizer writes it there, whichever role
+    // it asks for and with a noun it is joined to (`bodyPieces`, src/realize/claim.ts). The key is a form of the force
+    // family (speech/frames.ts).
+    {
+      id: "ask.fillAsk",
+      idKey: "ask:fillAsk",
+      shape: "predicate",
+      predicate: "resolveVisitor",
+      prefer: { preferSlot: "lead" },
+      status: "allowed",
+      cite: [
+        { anchor: "questions.md#fill-ask", quote: "Put the blank first in the body, and the other words in their statement order after it." },
+        { anchor: "questions.md#fill-all", quote: "The blanks usually come first, as one blank does." },
+        { anchor: "questions.md#fill-all", quote: "A blank can also stay where its word sits in a statement, after a known word: `yel zazozon dar vayebel.` asks *What does Azozon see?*, as `yel dar zazozon vayebel.` does." },
+        { anchor: "fill-ask-roles.md#fill-ask-arity", quote: "One item names the kind you ask within, and several items are the ones you ask among." },
+      ],
+      accept: [
+        { text: "yel dar zazozon vayebel.", teach: true },
+        { text: "yel bar zazozon vezuyol.", teach: true },
+        { text: "yel zazozon dar vayebel.", teach: true },
+        { text: "yel dodozel dar zazozon vayebel.", teach: true },
+        "yel zazozon vezuyol bar.",
+        "yel zazozon vayebel dodozel dar.",
+      ],
+      reject: [],
+      same: [["yel dar zazozon vayebel.", "yel zazozon dar vayebel."], ["yel bar zazozon vezuyol.", "yel zazozon vezuyol bar."], ["yel dodozel dar zazozon vayebel.", "yel zazozon vayebel dodozel dar."]],
+      differ: [["yel dar zazozon vayebel.", "yel zazozon vayebel."]],
+    },
     // The soft ending on any act word (`construction-trace.ts`: `-m` adds `force.soft` beside `force.<series>`). The four
     // `force.<series>` rows are speech/turns.ts's.
     {

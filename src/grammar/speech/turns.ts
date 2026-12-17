@@ -435,9 +435,11 @@ export const grammar = {
         { anchor: "sentence-linkers.md#sentence-linkers", quote: "A linker reaches back to one sentence: the one that ends at the period before it." },
         { anchor: "speech-moves.md#continue-x", quote: "A **linker** is an `/x/` word that connects one sentence to the next, like English *therefore* or *however*." },
         { anchor: "speech-moves.md#continue-x", quote: "An `/x/` word **continues** the speech move you already started instead of starting a new one, so the new sentence keeps that move's speech act and needs no act word of its own, not even `yal`." },
+        { anchor: "sentence-linkers.md#sentence-linkers", quote: "A linker and a topic word don't share a sentence." },
       ],
-      accept: [{ text: "zodozel vowurol. xahom zogozel veruvol.", teach: true }, "zazozon vowurol. xun zahelan vowurol."],
-      reject: [],
+      accept: [{ text: "zodozel vowurol. xahom zogozel veruvol.", teach: true }, "zazozon vowurol. xun zahelan vowurol.", { text: "xazozon. xezem zalazun veruvol.", teach: true }],
+      // A sentence takes one `/x/` word (`max: 1`), so a topic word after a linker does not read, and the realizer has no place for one.
+      reject: ["zazozon vowurol. xavedam xodozel zalen vowurol."],
     },
     {
       id: "token.linker",
@@ -457,9 +459,9 @@ export const grammar = {
           program: "The body takes its own rows; the link goes to `Translation.notes` (a linker's note is `linker(Word, To)`, its words and `to`). A topic word alone (`xazozon.`) writes only `on(Id)` and is not left. `xahom` (*therefore*, its link's `gloss`) between two plain claims (row 1, no frame, no list) adds row 10's `holds(cause(Prior, Next)) :- on(Id).` (`zazozon vowurol. xahom zalazun veruvol.`: `cause(owuro(z(azozo)), eruvo(z(alazu)))`), which row 11 can deny; every other linker is a note only. A topic pronoun's binding stays `anaphor:topic`, a carried frame the carry rows'",
         },
       },
-      // The realizer writes a topic word in the opening after the linker (`words.topics`, `LINKER_LINKS`, src/realize/link-linker.ts),
-      // by its root or its `-r` resume (`topicLeaf`).
-      prefer: { preferSlot: "topic", realize: "topicLeaf" },
+      // The realizer writes a topic word where it writes a sentence linker, the sentence's one `/x/` word (`words.linkers`,
+      // `LINKER_LINKS`, src/realize/link-linker.ts), by its root or its `-r` resume (`topicLeaf`).
+      prefer: { preferSlot: "linker", realize: "topicLeaf" },
       status: "allowed",
       cite: [
         { anchor: "sentence-linkers.md#sentence-linkers", quote: "Ageben has six **sentence linkers** for this job, all of them `/x/` words, including the *therefore* you used in Beginner." },

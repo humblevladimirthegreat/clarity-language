@@ -21,7 +21,7 @@ const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
  * `preferSlot`: the positions a frame writes words to directly. Any other is a `noRule` gap.
  */
 export function wordsAt(slots: FrameSlots, position: string | undefined): string[] {
-  const kept: Partial<Record<string, string[]>> = { restrictors: slots.restrictors, zones: slots.zones, stanceList: slots.stanceList, grounds: slots.grounds };
+  const kept: Partial<Record<string, string[]>> = { restrictors: slots.restrictors, zones: slots.zones, stanceList: slots.stanceList, grounds: slots.grounds, detailsBefore: slots.detailsBefore };
   const words = position === undefined ? undefined : kept[position];
   if (!words) throw noRule(`a frame's words in the position ${position ?? "(none)"}`);
   return words;
