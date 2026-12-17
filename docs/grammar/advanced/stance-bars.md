@@ -87,6 +87,7 @@ The other channels work the same way, each with its own expectation: `thugem` *t
 
 The bar's ending keeps its own job. On a channel it is [evidence strength](/evidentiality#evidence-strength), and each ending keeps its [trait](/knowing#ending-traits) there too. On a PATTERN bar the ending says how long the trail of cases behind the level is:
 
+<!-- table-source: overlay.evidential -->
 | PATTERN bar | Trait | Ranks against | English |
 |-------------|-------|---------------|---------|
 | `thubol` | pinned | the level of a well-established pattern | *than they reliably are* |

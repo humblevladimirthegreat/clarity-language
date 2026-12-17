@@ -128,6 +128,7 @@ row overlay.may.th | word | allowed | each member of overlay.may
 
 After a guess, English often adds what you mean to do about it: *I'll find out*, or *who knows*. In Ageben the ending on MAY says this, so the guess and your follow-up are one word. There are three follow-ups, on `-l`, `-m` and `-r`. With `-n`, the word is an ordinary name.
 
+<!-- table-source: overlay.may column=3 -->
 | Word | Graded on | `-l` settled | `-m` middle | `-r` passing |
 |------|-----------|--------------|-------------|--------------|
 | MAY | what you'll do about the guess | **`thomal`** *may, I'll find out*: you're committed to settling it | **`thomam`** *may, we'll see*: you'll take the answer if it comes, but won't go looking for it | **`thomar`** *may, who knows*: a passing thought you aren't pursuing |
@@ -308,6 +309,7 @@ These two channels are enough for ordinary talk about a scene in your senses. To
 
 MAY names no channel, because it gives no reason for thinking so. Use LIVE or MEMORY when you sensed the scene yourself, and `thomam` when you're guessing.
 
+<!-- table-source: overlay@knowing.md#live-vs-memory column=Ageben complete -->
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
 | **`thugem`** | LIVE: firsthand, sensed now, by any sense | *live* / *from the scene* | `ugel` *attest* | 👁️‍🗨️: sensing-and-saying while it is in view, in earshot, or on your skin |

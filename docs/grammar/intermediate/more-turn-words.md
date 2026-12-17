@@ -208,6 +208,7 @@ The verb comes first in a command, and late in a statement or a prohibition, so 
 
 Each row of the table starts from a first word, the real act, so the row also says what the listener owes. The diagonal is the [doubled act word](#doubled-act), the same act said more insistently.
 
+<!-- table-source: closed.turn complete -->
 <!-- cheat-sheet: talking -->
 | First word (owes) | sounds like a statement | like a question | like a command | like a prohibition |
 |-------------------|-------------------------|-----------------|----------------|--------------------|

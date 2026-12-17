@@ -114,6 +114,7 @@ row overlay.notional.th | word | allowed | each member of overlay.notional
 
 English *let's practice …*, *imagine …*, and *what if …* differ in what the imagining is for. The ending on NOTIONAL says it. With `-l` you rehearse a scene to prepare for doing it, with `-m` you picture it with no further purpose, and with `-r` you try out a *what if* for the moment. The three are the [settled-to-passing scale](/knowing#settled-to-passing), as on MAY and [PLAN](/intention#plan-predict), read as what the imagining is for. With `-n`, the word is an ordinary [name](proper-names.md#proper-name--n).
 
+<!-- table-source: overlay@notional.md#follow-up-endings-notional column=3 -->
 | Word | Graded on | `-l` settled | `-m` middle | `-r` passing |
 |------|-----------|--------------|-------------|--------------|
 | NOTIONAL | what the imagining is for | `theyul` rehearse a possible scene to prepare for action: *let's practice …* / *try acting as if …* | `theyum` picture a scene with no further purpose: *imagine …* / *as if …* | `theyur` try out a possibility or assumption, for now: *suppose …* / *what if …?* |

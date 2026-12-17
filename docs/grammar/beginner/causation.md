@@ -218,6 +218,7 @@ That rules out a walk on a dry day, and it rules out a rainy day with no walk. A
 
 To choose among the three hinges, ask the two questions in turn: is the condition enough for the outcome, and does the outcome need it?
 
+<!-- table-source: overlay@causation.md#if+overlay@causation.md#only-if column=Ageben complete -->
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
 | **`thohem` / `gohem` / `thohem blarl`** | enough for the outcome; condition not asserted | *if* | `ohel` *door* | 🚪: open it and you're through |

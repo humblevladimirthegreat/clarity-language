@@ -92,6 +92,7 @@ The left word keeps its own ending inside the fused verb, so you can always find
 
 The table shows each hook fused onto *walk*. Its rows run in the grid's three groups: place (*in*, *on*, *at*), path (*toward*, *from*, *out of*, *through*), then purpose, means and opposition (*for*, *using*, *against*). As a memory aid, read each verb as *walk* plus its hook: *in* gives *enter*, *toward* gives *head for*, *out of* gives *exit*.
 
+<!-- table-source: parser.EXTRA_NOUN_HOOKS column=Hook complete -->
 | Hook | Free extra-noun | Fused `-l` | Fused `-l`, abstract `/d/` | Fused `-m` | Citation (from *walk*) |
 |------|-----------------|--------------|------------------------------|--------------|------------------------|
 | `al` / `am` | *in* / *amid* | *enter* | *enter a crisis* | *mill amid* | `owurolal` / `owurolam` |
@@ -184,6 +185,7 @@ The stem keeps its own sense choice: `-l` for the concrete sense, `-m` for the a
 
 The two tables list the prefixes with a concrete and an abstract stem each, first with plain `x` and then with `mx`. To spell a prefix, take the free hook, leave its `-l` unwritten or keep its `m`, and add `x`. Both tables run in the hook grid's order: the place hooks first (`al`, `ael`, `el`, or their `-m` partners), then the path hooks (`oel`, `ul`, `ual`, `uel`), then purpose, means and opposition (`ol`, `aol`, `uol`).
 
+<!-- table-source: parser.EXTRA_NOUN_HOOKS column=Hook -->
 | Hook | Prefix | Concrete stem | Abstract stem |
 |------|--------|---------------|---------------|
 | `al` *in* | **`…ax…`** | `gaxohahal` *indoor* | `gaxabowum` *mid-crisis* |
@@ -197,6 +199,7 @@ The two tables list the prefixes with a concrete and an abstract stem each, firs
 | `aol` *using* | **`…aox…`** | `gaoxowulal` *water-powered* | `gaoxogarem` *tradition-based* |
 | `uol` *against* | **`…uox…`** | `guoxohalal` *sea-facing* (a seawall) | `guoxonam` *anti-policy* |
 
+<!-- table-source: parser.EXTRA_NOUN_HOOKS column=Hook -->
 | Hook | Prefix | Concrete stem | Abstract stem |
 |------|--------|---------------|---------------|
 | `am` *amid* | **`…amx…`** | `gamxohalal` *mid-ocean* | `gamxabowum` *crisis-era* |

@@ -128,6 +128,7 @@ row overlay.ovam.g | word | allowed
 
 English can place one thing in time rather than the whole event (*the walk after the thunderstorm*). To do this, take the [time hinge](/dependents#time-hinges) you'd use for the whole event, give it `g` as its first letter in place of `h`, and put it right after the noun for that thing. `g` is the letter adjectives start with, and like an adjective the hinge now describes the noun right before it: the time phrase says which thing you mean, not when the main event happens. The event or period still goes in a `bl-` word right after the hinge, as with the `/h/` hinge.
 
+<!-- table-source: overlay@more-hinges.md#time-hinge-on-noun column=Ageben -->
 | English | Ageben |
 |---------|--------|
 | *during* | **`gerom`** |

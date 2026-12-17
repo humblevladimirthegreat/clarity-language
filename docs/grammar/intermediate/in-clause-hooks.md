@@ -55,6 +55,7 @@ row hookJob.clause | word | allowed
 
 Beginner taught four hooks that sit between two phrases in the same role, `A HOOK B`: *including*, *rather*, *instead*, and *except*. These are the **same-role hooks**, and each follows the one [rule for a hook between two phrases](/hooks#closed-open), including what its `-l` and `-m` say about B. Here are all four with both endings.
 
+<!-- table-source: closed@hooks.md#discourse-hooks column=2 complete -->
 <!-- cheat-sheet: joins-hooks -->
 | | `-l` | `-m` |
 |--|--------|--------|
@@ -257,6 +258,7 @@ English *there*, *from there*, and *for it* point back to a place or thing alrea
 
 `-r` on a hook follows one rule. A hook with `-r` stands for a member that isn't spelled out in the hook, as `-r` does on [any word that refers](/knowing#ending-traits). When there's a set to pick a member from, it's one member you aren't naming, as on a join (`zar`, [*something*](/joins#unspecified-member-r-phrase)) or a restrictor (`har`, [*sometimes*](/restrictors#sometimes-anytime-some-other-time)). When there's nothing listed to pick a member from, `-r` resumes what is in play, the way [resume `-r`](/pronouns#resume-r) on a noun means the same one as before. After the verb, nothing is listed for a hook with `-r` to pick from, so it resumes the landmark in play.
 
+<!-- table-source: parser.POINT_BACK_HOOKS -->
 <!-- cheat-sheet: joins-hooks -->
 | Ageben | Points back to | English |
 |--------|----------------|---------|
@@ -319,6 +321,7 @@ In short, a hook with `-r` looks for a landmark named on an extra-noun hook, tak
 
 A stacked extra-noun hook, one with two vowels, points back the same way: its vowels keep the meaning they have before a `bl-` word (`ael` *on*, `aol` *using*, `uel` *through*), and with `-r` you leave the landmark out. A stacked hook with `-r`, such as `aer`, looks first for the latest landmark named with its own vowels. Inside a [quote](/spans#writing), a point-back hook looks only within the quoted words, never at a landmark named before the quote.
 
+<!-- table-source: parser.POINT_BACK_HOOKS -->
 <!-- cheat-sheet: joins-hooks -->
 | Ageben | Points back to | English |
 |--------|----------------|---------|

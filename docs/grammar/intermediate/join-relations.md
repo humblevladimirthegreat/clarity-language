@@ -119,6 +119,7 @@ For several members, put a [phrase join](/joins) inside the `/b/` phrase: the me
 
 The ten vowels are the ones the list verbs have, and each gives one adjective and one adverb:
 
+<!-- table-source: overlay@join-relations.md#join-relations complete -->
 | Ageben | Use | English | Cue | Example |
 |--------|-----|---------|-----|---------|
 | **`gan` / `han`** | `/ɡ/` noun or `/h/` event toward `/b/` | *including / with* | `a` ≈ add (hold the extra member) | `zugedal gan bluwedal`; `zazozon han blalazun vowurol` |

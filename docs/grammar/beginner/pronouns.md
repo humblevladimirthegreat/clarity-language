@@ -600,6 +600,7 @@ English *we* can mean “you and I” or “I and my people, not you.” Inclusi
 >
 > "We walk." (you and I)
 
+<!-- table-source: closed@pronouns.md#special-pronouns+closed@pronouns.md#generic-pronoun column=Ageben complete -->
 <!-- cheat-sheet: people-pointing -->
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|

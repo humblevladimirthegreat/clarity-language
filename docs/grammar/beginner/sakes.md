@@ -449,6 +449,7 @@ The same `/w/` sake word can sit before any adjective, and then it is about *tha
 
 As a plain noun, `zoyol` is *emphasis*. `goyom` with no `/w/` sake word before it names no sake. An event (*this raining*, *this telling*) takes its sake word on `/th/` on the clause, whether or not it is yours.
 
+<!-- table-source: overlay.stimulus column=Ageben complete -->
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
 | **`goyom`** | unowned noun as sake-target | *as stimulus* | `oyol` *emphasis* | ☝️: you point at it rather than keep it |

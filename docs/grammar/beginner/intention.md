@@ -93,6 +93,7 @@ PLAN is about the whole sentence. Next to another word about the whole sentence,
 
 The ending on PLAN says how fully you have planned it: `-l` for a plan with backups ready, `-m` for the steps, `-r` for the direction only. The three run on the same [settled-to-passing scale](knowing.md#settled-to-passing) as the endings on MAY, one line from `-l` at the settled end to `-r` at the passing end. With `-n`, the word is an ordinary name. `thagom` is the soft default: it is the middle, the likeliest case, so use it when you're unsure how much is worked out ([when unsure](knowing.md#when-unsure)).
 
+<!-- table-source: overlay@intention.md#plan column=3 -->
 | Word | Graded on | `-l` settled | `-m` middle | `-r` passing |
 |------|-----------|--------------|-------------|--------------|
 | PLAN | how fully planned | **`thagol`** atlas: *am fully prepared to …*, hurdles foreseen and prepared for | **`thagom`** itinerary: *plan to …*, steps laid out | **`thagor`** sketch: *intend to …*, the direction, details left open |

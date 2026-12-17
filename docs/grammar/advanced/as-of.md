@@ -391,6 +391,7 @@ The pair may also come right before `hual`. It is not one of the occasions `hual
 
 **Compare with:** [*after*](/dependents#time-hinges) `halam` and extra-noun `el` *at* place the event in time or next to a landmark, and neither sets whose-now. [Causal *if*](/causation#if) `thohem` is a condition judged at speech-now, and English *if he had* is `hunom`. [NOTIONAL](/notional#notional) is pretend, not a placeholder now. [Scope islands](/scope-islands#scope-islands) limit how far a join reaches, and they don't stretch an *as-of* pair past its own clause. On the next clause, repeat the channel word, resume the *as-of*, or both.
 
+<!-- table-source: overlay@as-of.md#as-of column=Ageben complete -->
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
@@ -497,6 +498,7 @@ A channel word can go beside the pair. It says how you know, as you speak, what 
 
 **Compare with:** a channel word is how you know at speech-now, even under `/th/` *as-of*. Someone else's stance takes a [holder](/holder#naming-a-holder); with one, `thenam` dates *their* stance. *I remember feeling it* is a remembering channel (`thevum`) plus `thenam`.
 
+<!-- table-source: overlay@as-of.md#stance-as-of column=Ageben complete -->
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|

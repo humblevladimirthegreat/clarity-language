@@ -128,6 +128,7 @@ row retiredNotYet | word | closed | rejects retiredNotYet
 
 English *already*, *still*, *not yet*, and *no longer* don't place an event in time: each compares what is true *now* with a change that has or hasn't come. Ageben uses four words for them, not a tense, so you can say how things stand now without saying when anything happened. Three are `/h/` words, because a change that has come, a state that goes on, and a state that has stopped can all be watched. *Not yet* is a `/th/` [stance](clause.md#stance-th) word, like MAY: with it, the change is one that someone expects, and an expectation is in a mind. (cue: each root pictures the stage the change is at)
 
+<!-- table-source: overlay@already-still-yet.md#stage-of-change column=Ageben -->
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
 | **`havem`** | the change has happened | *already* | `avel` *hatch* | 🐣: the chick is already out |
@@ -173,6 +174,7 @@ This command ends the order and leaves walking allowed. The prohibition `yul vow
 
 The ending on these four words is the [settled-to-passing scale](knowing.md#settled-to-passing), read as how settled the current stage is. `-l` is not expected to change back, `-m` could change back, and `-r` holds only for now: it is likely to change back soon. On *not yet*, the scale reads as how firmly you expect the change instead: `-l` is sure to come, `-m` is expected, and `-r` may never come. [When you're not sure](knowing.md#when-unsure), use `-m`.
 
+<!-- table-source: overlay@already-still-yet.md#stage-of-change column=3 -->
 <!-- cheat-sheet: knowing-intending -->
 | Word | Graded on | `-l` settled | `-m` middle | `-r` passing |
 |------|-----------|--------------|-------------|--------------|

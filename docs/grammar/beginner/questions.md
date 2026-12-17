@@ -415,6 +415,7 @@ row polarOrder | predicate | closed | rejects polarOrder
 
 After a *yes* / *no* question, you often answer with a short word that means *yes*, *no*, or *I’ll take that*. That answer is a **polar particle**. Write `y`, then two vowels, then `-l` (firm) or `-m` (softer). It can stand alone as a whole turn, or it can sit at the start of a turn before a sentence body.
 
+<!-- table-source: closed@questions.md#polar-particle column=Ageben complete -->
 <!-- cheat-sheet: talking -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|

@@ -799,6 +799,7 @@ The table below collects the join vowels taught on this page, and the box after 
 
 <a id="join-type-vowel-series"></a>
 
+<!-- table-source: parser.JOIN_SERIES column=Ageben -->
 <!-- cheat-sheet: vowels -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|

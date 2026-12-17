@@ -217,6 +217,7 @@ Which channel you write says which expectation you rank against. Here one senten
 
 With `thevum` in that place the book is *heavier than I remember*, and with `theyom` it's *heavier than calculated*.
 
+<!-- table-source: overlay@evidentiality.md#evidentiality+overlay@knowing.md#live-vs-memory -->
 | Channel as the bar | Ranks against | English |
 |--------------------|---------------|---------|
 | LIVE `thugem` | how it looks | *than it looks* |

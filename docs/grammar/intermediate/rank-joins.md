@@ -110,6 +110,7 @@ row joinSeries.ue | word | allowed
 
 You already know *everything but* (`ua`): a leading `u` inverts the add vowel `a`, which turns *these items* into *all but these items*. It inverts the rank vowel `o` and the choice vowel `e` the same way: **`uo`** reverses a ranking, and **`ue`** offers everything outside the list. So one join word says *last first* or *anything but these*.
 
+<!-- table-source: parser.JOIN_SERIES column=Ageben -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
 | `ua` | invert add | *everything but* the listed | `u` ≈ undo + `a` ≈ add |

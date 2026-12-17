@@ -88,6 +88,7 @@ To talk about a word or phrase itself, as a spelling (*the word “odoze” is s
 
 The marker is the *letters* root `ego` as a `gl-` adjective, on `-l` (`glegol`) or `-n` (`glegon`). (cue: same root as `egol` *letters*: a word is its letters)
 
+<!-- table-source: overlay@spans-as-words.md#mention column=Ageben complete -->
 | Ageben | Reading |
 |--------|---------|
 | **`glegol`** | the word or phrase as spelling |

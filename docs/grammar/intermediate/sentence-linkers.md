@@ -214,6 +214,7 @@ row reserved.firmLinker | word | open
 
 English connects one finished sentence to the next with words like *therefore*, *however*, and *but*. Ageben has six **sentence linkers** for this job, all of them `/x/` words, including the *therefore* you used in Beginner. Each one is built on its root's abstract sense and ends in `-m`. The linker you choose says how the next claim relates to the last one.
 
+<!-- table-source: closed@sentence-linkers.md#sentence-linkers column=Ageben -->
 <!-- cheat-sheet: linking-clauses -->
 | English | Ageben | Abstract of | Cue | Example |
 |---------|--------|-------------|-----|---------|
@@ -269,6 +270,7 @@ A linker reaches back to one sentence: the one that ends at the period before it
 
 Three of the linkers, *therefore*, *however* and *but*, also take `-l` for a **firm** link. Use it when the link holds with no room for doubt, and keep `-m` otherwise. The two endings are the pinned and open [ending traits](/knowing#ending-traits) on the settled-to-passing scale, as on MAY: `-l` is the settled end and `-m` the middle. Think of `-l` as *lasting*: the link holds.
 
+<!-- table-source: closed@sentence-linkers.md#sentence-linkers column=Ageben -->
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English |
 |--------|-----|---------|

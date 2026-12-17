@@ -292,6 +292,7 @@ Each turn does one thing: it states, asks, commands, or forbids. That is its **s
 
 The vowel tells you which act it is:
 
+<!-- table-source: closed@speech-moves.md#speech-act-statement-question-command column=Ageben complete -->
 <!-- cheat-sheet: talking -->
 | Ageben | Use | Cue |
 |--------|-----|-----|

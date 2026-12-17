@@ -98,6 +98,7 @@ List verbs are ordinary content verbs, with one difference: they have no `-r` re
 
 The four single vowels are the four join vowels, and the cues below read each as a move: `a` add, `e` choice, `u` undo, `o` rank. Stacked vowels combine the same four moves (`a` / `o` / `e` / `u`):
 
+<!-- table-source: overlay@list-verbs.md#list-verbs complete -->
 | Ageben | Use | English | Cue | Example |
 |--------|-----|---------|-----|---------|
 | **`van`** | hold the object in the set | *includes / adds* | `a` ≈ add (hold / inventory) | `zazozon daledel van` |

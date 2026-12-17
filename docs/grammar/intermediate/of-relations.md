@@ -199,6 +199,7 @@ The table lists all seven roots; the six that also apply to an event show their 
 
 As plain nouns, the same roots name ordinary things (`zobol` *a bone*; `zadal` *a jar*; `zulol` *wood*; `zahal` *a country*; `zuval` *figurines*; `zehugol` *a hash mark*). **Same root as** gives each noun, and the cue links the noun to the tie.
 
+<!-- table-source: overlay@of-relations.md#of-relations column=Ageben complete -->
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|

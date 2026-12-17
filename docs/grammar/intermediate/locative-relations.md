@@ -188,6 +188,7 @@ On a noun you get `zogozelx gevam bledavol` *cats around a train*. As a plain no
 
 Each of the three roots has an `/h/` form for the verb and a `/ɡ/` form for a noun:
 
+<!-- table-source: overlay@locative-relations.md#locative-relations complete -->
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
@@ -266,6 +267,7 @@ On a noun it is **`guzurum`**. Compare it with *past* on the same noun. `zohahal
 
 Here are the four, each with its verb form and its noun form:
 
+<!-- table-source: overlay@locative-relations.md#path-and-far-side complete -->
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|

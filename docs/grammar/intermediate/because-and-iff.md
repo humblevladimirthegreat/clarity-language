@@ -71,6 +71,7 @@ Beginner gave you a hinge for *if*, *only if*, *if and only if* and *because*. T
 
 The hinge you pick gives both answers. In the table, *asserted* means you claim the condition as a fact. Hinges take the [open ending](/knowing#ending-traits) `-m`, on `/th/` after a verb and on `/ɡ/` after a noun.
 
+<!-- table-source: overlay.clauseHinge -->
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
 | `thohem` / `gohem` | enough; condition not asserted | *if* | `ohel` *door* | 🚪: open it and you're through |
@@ -259,6 +260,7 @@ Here is *if* with each ending. Plain `thohem` leaves room for other routes to th
 
 The table lists the closed hinges:
 
+<!-- table-source: overlay@because-and-iff.md#closed-hinges complete -->
 | Ageben | Reading | English |
 |--------|---------|---------|
 | **`herol` / `gerol`** | during B, and at no other time | *only while*, *as long as* |

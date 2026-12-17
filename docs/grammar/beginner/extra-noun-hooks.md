@@ -99,6 +99,7 @@ On these hooks, each ending reads by its [ending trait](knowing.md#ending-traits
 
 The `-m` hook isn't a second copy of the `-l` one: *near a table* doesn't say *at a table*. Here are all ten hooks with both endings:
 
+<!-- table-source: parser.EXTRA_NOUN_HOOKS column=1 -->
 <!-- cheat-sheet: joins-hooks -->
 | `-l` | English | `-m` | English | Cue |
 |--------|---------|--------|---------|-----|
@@ -246,6 +247,7 @@ The ending of the landmark says whether you mean the thing or its abstract sense
 
 The table gives the abstract landmark for each hook, in the same three groups as above: place, path, and then purpose, means, and opposition.
 
+<!-- table-source: parser.EXTRA_NOUN_HOOKS column=Hook -->
 | Hook | Abstract landmark | Example | English |
 |------|-------------------|---------|---------|
 | `al` *in* | a state or condition you are inside | `al blabowum` | *in a catastrophe* |

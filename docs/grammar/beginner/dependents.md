@@ -314,6 +314,7 @@ Change the hinge and you change the link between the same two sentences:
 
 Here are all eight: the three `/th/` hinges first, then the five `/h/` hinges, which all say when.
 
+<!-- table-source: overlay@dependents.md#hinges column=Ageben -->
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | English | Same root as | Cue |
 |--------|---------|--------------|-----|

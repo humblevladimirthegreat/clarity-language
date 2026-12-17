@@ -100,6 +100,7 @@ English *keeps trying*, *gives it a real go*, and *gives it a shot* say how far 
 
 `-l` is an attempt kept up until the question is settled, and `-r` is one made right now, as a sample. `-m` is the middle: a proper effort, dropped if a fair try fails. When you're unsure how committed an attempt is, `-m` is the best guess ([when unsure](/knowing#when-unsure)). With `-n`, the word is an ordinary [name](proper-names.md#proper-name--n).
 
+<!-- table-source: overlay@try.md#trying column=3 -->
 | Word | Graded on | `-l` settled | `-m` middle | `-r` passing |
 |------|-----------|--------------|-------------|--------------|
 | ATTEMPT | commitment | **`howal`** committed: *keeps trying to …* until it works or is ruled out | **`howam`** a real go: *tries to …*, a proper effort, dropped if a fair try fails | **`howar`** trial run: *tries out …* / *gives … a shot*, a low-stakes probe, and failing is useful to know |

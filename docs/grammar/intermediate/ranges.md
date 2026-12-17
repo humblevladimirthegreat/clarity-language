@@ -69,6 +69,7 @@ When people or things sit on a line with an order (people in a queue, days, chap
 >
 > "Everyone from Azozon through Ahelan walks."
 
+<!-- table-source: parser.EXTRA_NOUN_HOOKS column=Ageben -->
 <!-- cheat-sheet: joins-hooks -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|

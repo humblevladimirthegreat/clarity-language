@@ -63,6 +63,7 @@ You soften a statement the same way, which lets you put forward a view without i
 
 The vowel marks the act as before (`a` statement, `e` question, `o` command, `u` prohibition), and the ending says how firmly you hold it. That makes four pairs, and you already know the `-l` word of each:
 
+<!-- table-source: closed@speech-moves.md#speech-act-statement-question-command+closed@firm-soft.md#firm-or-soft-act+closed@questions.md#question column=Ageben complete -->
 <!-- cheat-sheet: talking -->
 | Ageben | Use | Cue |
 |--------|-----|-----|
@@ -161,6 +162,7 @@ With `-r`, you forbid it for now:
 
 `-r` goes on all four act vowels:
 
+<!-- table-source: closed@firm-soft.md#act-for-now column=Ageben complete -->
 <!-- cheat-sheet: talking -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|

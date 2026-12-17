@@ -206,6 +206,7 @@ With INTUITION `thabem` after `uom`, the walk goes against your gut expectation:
 
 The table gives the channels with what the event goes against after `uom`. You already know each channel as a way of knowing, and that's the pattern to learn the rows by: what the channel led you to expect is what the event goes against.
 
+<!-- table-source: overlay@evidentiality.md#evidentiality+overlay@knowing.md#live-vs-memory complete -->
 | After `uom` | Goes against | English |
 |-----------------|--------------|---------|
 | LIVE `thugem` | how it looks | *contrary to appearances* |

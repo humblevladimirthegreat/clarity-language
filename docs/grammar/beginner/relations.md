@@ -199,6 +199,7 @@ English *as … as* is about how far two things have a quality, and you already 
 | *as sleepy as* | how far two things have a quality, not whether one resembles the other: when the match is all the sentence says, use the [equative](comparatives.md#equatives) `zoel` / `zoem`; when the sentence is about one thing and the other is only what you measure it against, use `wewem` and a `bl-` word |
 | *as if they walk* | the walk may not be real, so it is not likeness; a later page covers imagined scenes |
 
+<!-- table-source: overlay@relations.md#likeness column=Ageben complete -->
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
@@ -309,6 +310,7 @@ On a noun, the same root is **`geham`** (`danal geham blohowel` *a book for a ha
 | *like a duck* | [likeness](#likeness) |
 | *in a house* | a hook (`al`) |
 
+<!-- table-source: overlay@relations.md#exchange column=Ageben complete -->
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
@@ -360,6 +362,7 @@ A recipient `/b/` can follow once the pair is complete, and then the sentence na
 | *a book for a hammer* as a swap | [exchange](#exchange) |
 | *in a house* | a hook (`al`) |
 
+<!-- table-source: overlay@relations.md#proxy column=Ageben complete -->
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|

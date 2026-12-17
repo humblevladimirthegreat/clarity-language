@@ -164,6 +164,7 @@ FORMER also works as a [comparison bar](bars.md#bars), the value the comparison 
 >
 > "Azozon is sleepier than they used to be."
 
+<!-- table-source: overlay@residue-and-former.md#residue+overlay@residue-and-former.md#former-climate column=Ageben complete -->
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
 | `haram` | outcome still in effect | *still counts* / residue | `aral` *money* | 💰: unpaid balance still on the books |

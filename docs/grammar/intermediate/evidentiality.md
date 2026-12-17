@@ -94,6 +94,7 @@ The seven channels come in four kinds:
 
 Each channel is one `/th/` word:
 
+<!-- table-source: overlay@evidentiality.md#evidentiality+overlay@knowing.md#live-vs-memory complete -->
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
 | **`thugem`** | LIVE: firsthand, sensed now | *live* / *from the scene* | `ugel` *attest* | 👁️‍🗨️: sensing-and-saying while it is in view, in earshot, or on your skin |
@@ -203,6 +204,7 @@ English grades evidence with words like *clearly*, *a glimpse*, and *rumor has i
 
 What counts as showing depends on the channel, so the table names what each channel grades.
 
+<!-- table-source: overlay@evidentiality.md#evidence-strength column=3 -->
 <!-- cheat-sheet: knowing-intending -->
 | Channel | Graded on | `-l` settled: show | `-m` middle: describe | `-r` passing: gesture |
 |---------|-----------|--------------------|-----------------------|-----------------------|

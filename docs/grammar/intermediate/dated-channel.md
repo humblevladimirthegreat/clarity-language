@@ -135,6 +135,7 @@ Only a time measure is an offset. Any other noun in that `/b/` is the [source](/
 
 Each word has a time of its own: MEMORY is the past, LIVE is now, PLAN is later, and the other channels leave the time free. One rule sets the sign: **an offset may not go against the word's own time, and zero has no sign.** The table spells the rule out for each word:
 
+<!-- table-source: overlay@evidentiality.md#evidentiality+overlay@knowing.md#live-vs-memory+overlay.plan -->
 | Channel | Its time | Sign | Why |
 |---------|----------|------|-----|
 | `thevum` MEMORY | past | `-` only | you already observed it |

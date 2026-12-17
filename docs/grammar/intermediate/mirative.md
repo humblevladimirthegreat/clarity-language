@@ -60,6 +60,7 @@ English *it turns out*, *to my surprise*, and *so … after all* say the news ra
 
 The ending says how firm the expectation was that the news overturned. The three endings are the [settled-to-passing scale](/knowing#settled-to-passing), read as how firm that expectation was: `-l` is a firm expectation, locked in, and `-r` is a loose guess. `-m` is the middle: the news overturns an ordinary expectation. That is the likeliest case, so use `-m` when you're unsure how firm the expectation was ([when unsure](/knowing#when-unsure)).
 
+<!-- table-source: overlay@mirative.md#mirative column=3 -->
 | Word | Graded on | `-l` settled | `-m` middle | `-r` passing |
 |------|-----------|--------------|-------------|--------------|
 | MIRATIVE | how firm the overturned expectation was | `themel` a firm expectation: *astonishingly*, *I never expected that* | `themem` an ordinary expectation: *it turns out*, *surprisingly* | `themer` a loose expectation: *oh*, *as it happens* |

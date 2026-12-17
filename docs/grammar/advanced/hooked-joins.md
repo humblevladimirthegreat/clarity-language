@@ -130,6 +130,7 @@ Watch the letter before `x`. With none, the person is at the table itself, and w
 >
 > "Someone near the table sits."
 
+<!-- table-source: parser.JOIN_SERIES column=Hook complete -->
 | Hook | `-l` | Example | `-m` | Example |
 |------|--------|---------|--------|---------|
 | `a` | *in* | `daxar blohahal` *something in the house* | *amid* | `zamxar bluzahal` *someone amid the school* |

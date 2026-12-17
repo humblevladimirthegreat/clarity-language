@@ -47,6 +47,7 @@ A WORD B
 
 Four relation words have a same-role form. To make one, take the relation word in the **From** column and drop its `h`:
 
+<!-- table-source: overlay@same-role-words.md#before-and-after+overlay@same-role-words.md#same-role-while+overlay@same-role-words.md#same-role-like column=1 -->
 <!-- cheat-sheet: to-english -->
 | Open `-m` | Closed `-l` | From | English |
 |-------------|---------------|------|---------|
