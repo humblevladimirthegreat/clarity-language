@@ -2,7 +2,9 @@
 {
   "epic": "forms-from-rows.md",
   "after": [
-    "forms-inventories"
+    "forms-inventories",
+    "rulings-realizer",
+    "engine-follow-ups-2026-12-16"
   ],
   "related": [],
   "effort": "high",
@@ -19,6 +21,8 @@ Engine code names a closed form by its set and job, and the engines run on an in
 The work list is the drill's report from story `forms-drill`: a set fails the drill where some code still reads a spelling. Measured 2026-12-17, 151 string literals in 41 engine files spell a form of the two data files (88 in `src/parse/`, 37 in `src/interpret/`), and the series and letter literals of the form tables are on top of that. Work one engine at a time, the parser first, and rerun the drill for the sets that engine reads after each; the drill, not a grep, says when a set is done.
 
 For the inventory given to the engines, an explicit argument through the tables each engine already takes is the default choice: `createClassifyTables` already works this way. A value swapped in a module-level variable can leak between two runs when the solver's calls interleave, which the test below is there to catch.
+
+It waits on stories `rulings-realizer` and `engine-follow-ups-2026-12-16` because they edit eight of the same engine files (three under `src/realize/`, five under `src/interpret/` and `src/realize/`), and each replaces lines this story also replaces.
 
 ## Definition of Done
 
