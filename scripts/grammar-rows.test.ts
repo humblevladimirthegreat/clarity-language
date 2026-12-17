@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 import { BADGE_END, BADGE_START } from "../src/grammar/trait-badge.js";
 import { NO_CITE } from "../src/grammar/render.js";
-import { ArgError, badgeDrift, driftLines, lostBlocks, pageName, parseArgs, run } from "./grammar-rows.ts";
+import { ArgError, badgeDrift, driftLines, lostBlocks, pageName, pagesNamed, parseArgs, run } from "./grammar-rows.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -104,6 +104,20 @@ describe("grammar-rows arguments", () => {
 
   it("takes a stage page's path from the repo root or from docs/grammar/", () => {
     assert.deepEqual(["docs/grammar/intermediate/word-reach.md", "intermediate/word-reach.md", "word-reach.md"].map(pageName), ["word-reach.md", "word-reach.md", "word-reach.md"]);
+  });
+});
+
+describe("grammar-rows summary flags", () => {
+  it("reads --summaries and --form-triggers with or without names, and runs no --check beside them", () => {
+    assert.deepEqual(parseArgs(["--summaries"]), { summaries: [] });
+    assert.deepEqual(parseArgs(["--form-triggers", "advanced", "word-reach.md"]), { formTriggers: ["advanced", "word-reach.md"] });
+  });
+
+  it("gives a band name's stage pages and a page name's page, each once", () => {
+    const advanced = pagesNamed(["advanced"]);
+    assert.ok(advanced.length > 0 && !advanced.includes("word-reach.md"));
+    assert.deepEqual(pagesNamed(["intermediate/word-reach.md", "word-reach.md"]), ["word-reach.md"]);
+    assert.ok(pagesNamed(["intermediate", "word-reach.md"]).filter((p) => p === "word-reach.md").length === 1);
   });
 });
 

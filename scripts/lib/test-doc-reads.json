@@ -292,13 +292,11 @@
     "tracked": true
   },
   "scripts/grammar-rows.test.ts": {
-    "hash": "d2f3a2eddaf0",
+    "hash": "05a261559cb2",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-overlays.csv",
-      "docs/grammar/advanced/hook-compounds.md",
-      "docs/grammar/advanced/hooked-joins.md",
-      "docs/grammar/intermediate/word-reach.md",
+      "docs/grammar/",
       "package.json",
       "tsconfig.json"
     ],
@@ -1035,7 +1033,7 @@
     "tracked": true
   },
   "scripts/lib/changed-scope.test.ts": {
-    "hash": "2b1b5380e717",
+    "hash": "f0a0a29aeb9c",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -5247,7 +5245,7 @@
     "tracked": true
   },
   "src/lint/grammar-absolutes.test.ts": {
-    "hash": "f061e4f476f6",
+    "hash": "2dbcec8360b7",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5400,6 +5398,13 @@
   },
   "src/lint/stale-names.test.ts": {
     "hash": "d571d0bfc57b",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/lint/summary-verdicts.test.ts": {
+    "hash": "30714a3d19db",
     "reads": [
       "tsconfig.json"
     ],

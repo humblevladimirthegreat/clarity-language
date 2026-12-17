@@ -1,6 +1,6 @@
 /**
  * The grammar tables' row tool (src/grammar/): checks the rows, lints the grammar files, reports coverage, rejection
- * statuses, the agent rulings ledger and prose verdicts, and renders each heading's generated block with its section
+ * statuses, the agent rulings ledger, prose and agent summary verdicts and the form-trigger report, and renders each heading's generated block with its section
  * stamp (src/grammar/stamp.ts), which `--confirm` writes anew. The build runs it as the `grammar rows` job. Its modes combine in one run; the spec below says what each reads and when it fails.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -16,7 +16,8 @@ import { BLOCK_START, blockSite, headingLines, NO_CITE, pageBlocks, placeBlocks,
 import { BADGE_START, pageBadges, placeBadges, type Badge } from "../src/grammar/trait-badge.js";
 import { badStampLines, blockWithStamp, pageBlocksOf, stampBlocks, stampReport, staleStamps, stampWriter, type StampContext } from "../src/grammar/stamp.js";
 import { grammarFilePath, grammarLiteralFiles, lintGrammarLiterals } from "../src/lint/grammar-literals.js";
-import { acceptedWith, grammarAbsolutes, hasVerdict, judgedPages, proseVerdicts, rowCites, verdictProblems, type AbsoluteFinding } from "../src/lint/grammar-absolutes.js";
+import { acceptedWith, formTriggers, grammarAbsolutes, hasVerdict, judgedPages, proseVerdicts, rowCites, verdictProblems, type AbsoluteFinding } from "../src/lint/grammar-absolutes.js";
+import { summaryVerdicts } from "../src/lint/summary-verdicts.js";
 import { expandFiles } from "../src/grammar/expand.js";
 import { auditOrder, parseRulings, RULING_RULES, RULINGS_FILE, rulingLine, rulingTargets, type RulingMark } from "../src/grammar/rulings.js";
 import type { GrammarFile } from "../src/grammar/types.js";
@@ -35,6 +36,9 @@ const MAX_PRINTED = 30;
 const LOG = ["grammar-rows.txt"] as const;
 const STATUSES_LOG = ["grammar-rows-statuses.txt"] as const;
 const PROSE_LOG = ["grammar-rows-prose.txt"] as const;
+const SUMMARIES_LOG = ["grammar-rows-summaries.txt"] as const;
+const TRIGGERS_LOG = ["grammar-rows-form-triggers.txt"] as const;
+const BANDS = ["beginner", "intermediate", "advanced"] as const;
 
 const RULINGS_LOG = ["grammar-rows-rulings.txt"] as const;
 const STAMPS_LOG = ["grammar-rows-stamps.txt"] as const;
@@ -85,7 +89,29 @@ const cli = defineCli({
         "backed by a row's cite, or a `prose.noise` or `prose.pending` entry; with no page, the pages a file judges\n" +
         "(`prose.judged`). Fails on a sentence with no verdict on a judged page, and on a noise or pending quote the page\n" +
         "no longer holds; on a page no file judges, counts only (of the sentences in cited sections). The list goes to\n" +
-        "tmp/logs/grammar-rows-prose.txt",
+        "tmp/logs/grammar-rows-prose.txt. With no page it also checks, as --summaries does, the pages whose summaries a\n" +
+        "file judges (`summaries.judged`), printing nothing while there are none and no summary entry",
+    },
+    summaries: {
+      type: "string",
+      value: "PAGE|BAND",
+      gathers: true,
+      help:
+        "each agent summary sentence and its verdict (src/lint/summary-verdicts.ts), as --prose gives one: backed by a\n" +
+        "row's cite, or a `summaries.noise` or `summaries.pending` entry; with no name, every stage page, and a band name\n" +
+        "(`beginner`) names its stage pages. Counts per page and per band; fails on a sentence with no verdict on a page\n" +
+        "whose summaries a file judges (`summaries.judged`), and on a noise or pending quote the summary no longer holds,\n" +
+        "never on an unjudged page. The list goes to tmp/logs/grammar-rows-summaries.txt",
+    },
+    "form-triggers": {
+      type: "string",
+      value: "PAGE|BAND",
+      gathers: true,
+      help:
+        "a report, never a failure: the prose sentences that hold a backticked form or letter and one of before, after,\n" +
+        "must, cannot, instead, default, and have no verdict (src/lint/grammar-absolutes.ts `formTriggers`); with no name,\n" +
+        "those of the pages whose summaries a file judges, and a count per band of the other stage pages; a band name\n" +
+        "names its stage pages. The list goes to tmp/logs/grammar-rows-form-triggers.txt",
     },
     render: {
       type: "string",
@@ -129,6 +155,8 @@ export type Args = {
   write?: true;
   statuses?: true;
   prose?: string[];
+  summaries?: string[];
+  formTriggers?: string[];
   rulings?: true;
   confirm?: string[];
   bareConfirms?: true;
@@ -139,13 +167,16 @@ export function parseArgs(argv: string[]): Args {
   const { flags } = cli.read(argv);
   const args: Args = {};
   for (const name of ["check", "lint", "prose", "render", "confirm"] as const) if (flags[name]) args[name] = flags[name];
+  if (flags.summaries) args.summaries = flags.summaries;
+  if (flags["form-triggers"]) args.formTriggers = flags["form-triggers"];
   if (flags["bare-confirms"]) args.bareConfirms = true;
   if (flags.page !== undefined) args.page = flags.page;
   if (flags.write) args.write = true;
   if (flags.statuses) args.statuses = true;
   if (flags.rulings) args.rulings = true;
   if (args.write && !args.render) throw new ArgError("--write goes with --render");
-  if (!args.check && !args.page && !args.lint && !args.render && !args.statuses && !args.prose && !args.rulings && !args.confirm && !args.bareConfirms) args.check = [];
+  const modes = [args.check, args.page, args.lint, args.render, args.statuses, args.prose, args.summaries, args.formTriggers, args.rulings, args.confirm, args.bareConfirms];
+  if (modes.every((m) => m === undefined)) args.check = [];
   return args;
 }
 
@@ -295,11 +326,121 @@ function runRulings(): boolean {
   return problems.length === 0;
 }
 
+/** A grammar page's Markdown, or undefined when it is no page under docs/grammar/. */
+const readGrammarPage = (page: string): string | undefined => (grammarPath(page) ? readFileSync(grammarPath(page)!, "utf8") : undefined);
+
+/** Each stage page (`page.md`) with its band, in band then page order. */
+function stagePages(): { page: string; band: string }[] {
+  const order = (band: string) => (BANDS as readonly string[]).indexOf(band);
+  return listMarkdown(GRAMMAR_DIR)
+    .map((path) => relative(GRAMMAR_DIR, path).split("/"))
+    .filter((parts) => parts.length === 2 && order(parts[0]!) >= 0)
+    .map(([band, page]) => ({ page: page!, band: band! }))
+    .sort((a, b) => order(a.band) - order(b.band) || a.page.localeCompare(b.page));
+}
+
+/** A page's band: the stage folder it sits in, or `other` (a recipe page, a lesson). */
+function bandOf(page: string): string {
+  const folder = relative(GRAMMAR_DIR, grammarPath(page) ?? "").split("/")[0]!;
+  return (BANDS as readonly string[]).includes(folder) ? folder : "other";
+}
+
+/** The pages `--summaries` and `--form-triggers` names give: a band name gives its stage pages, any other name its page (`pageName`). */
+export function pagesNamed(names: readonly string[]): string[] {
+  const stage = stagePages();
+  return [...new Set(names.flatMap((n) => ((BANDS as readonly string[]).includes(n) ? stage.filter((p) => p.band === n).map((p) => p.page) : [pageName(n)])))];
+}
+
+/** Counts of verdicts, by page or by band. */
+type Tally = { pages: number; sentences: number; backed: number; noise: number; pending: number; none: number };
+const tallyLine = (t: Tally) => `${t.sentences} summary sentence(s); ${t.backed} backed, ${t.noise} noise, ${t.pending} pending; ${t.none} with no verdict`;
+
+/**
+ * `--summaries`: each agent summary sentence of the pages and its verdict, counted per page and per band; fails on a
+ * judged page's sentence with no verdict and on a summary entry the check fails. As `gate` (from `--prose` with no
+ * page, in the build), the judged pages only, and nothing printed while no page is judged and no entry exists.
+ */
+function runSummaries(names: string[], gate = false): boolean {
+  const judged = judgedPages(GRAMMAR_FILES, "summaries");
+  const verdicts = proseVerdicts(GRAMMAR_FILES, "summaries");
+  if (gate && judged.size === 0 && verdicts.length === 0) return true;
+  const flag = gate ? "--prose summaries" : "--summaries";
+  const pages = gate ? [...judged.keys()] : names.length ? pagesNamed(names) : stagePages().map((p) => p.page);
+  const problems = verdictProblems(GRAMMAR_FILES, readGrammarPage, "summaries");
+  const options = { verdicts, accepted: acceptedWith(loadDefaultTables()) };
+  const cites = rowCites(expandFiles(GRAMMAR_FILES));
+  const lines: string[] = [];
+  const pageLines: string[] = [];
+  const missing: string[] = [];
+  const bands = new Map<string, Tally>();
+  const kind = (k: "noise" | "pending") => verdicts.filter((v) => v.kind === k).length;
+  console.log(`grammar-rows ${flag}: ${pages.length} page(s), ${judged.size} judged; entries: ${kind("noise")} noise, ${kind("pending")} pending`);
+  for (const page of pages) {
+    const isJudged = judged.has(page);
+    const found = summaryVerdicts(page, readFileSync(grammarPath(page)!, "utf8"), cites, options);
+    const count = (v: AbsoluteFinding["verdict"]) => found.filter((f) => f.verdict === v).length;
+    const none = found.filter((f) => !hasVerdict(f));
+    const tally: Tally = { pages: 1, sentences: found.length, backed: count("backed"), noise: count("noise"), pending: count("pending"), none: none.length };
+    const band = bands.get(bandOf(page)) ?? { pages: 0, sentences: 0, backed: 0, noise: 0, pending: 0, none: 0 };
+    for (const k of Object.keys(tally) as (keyof Tally)[]) band[k] += tally[k];
+    bands.set(bandOf(page), band);
+    pageLines.push(`grammar-rows ${flag} ${page}${isJudged ? " (judged)" : ""}: ${tallyLine(tally)}`);
+    for (const f of found)
+      lines.push(`${page}:${f.line} #${f.section} [${f.verdict}]${f.rows.length ? ` rows: ${f.rows.join("; ")}` : ""}\n    ${f.sentence.replace(/\s+/g, " ")}`);
+    if (isJudged) for (const f of none) missing.push(`${page}:${f.line} #${f.section} [${f.verdict}] ${f.sentence.replace(/\s+/g, " ")}`);
+  }
+  if (gate || pageLines.length <= MAX_PRINTED) for (const l of pageLines) console.log(l);
+  if (!gate) for (const [band, t] of bands) console.log(`grammar-rows --summaries ${band}: ${t.pages} page(s), ${tallyLine(t)}`);
+  const path = tmpPath("logs", ...SUMMARIES_LOG);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, `${[...pageLines, "", ...lines].join("\n")}\n`);
+  if (lines.length) console.log(`list in ${tmpRel("logs", ...SUMMARIES_LOG)}`);
+  printList("no verdict on a judged page's summary (back it by a row's cite, or add a summaries.noise or summaries.pending entry):", missing);
+  printList("summary noise and pending entries:", problems.map((p) => `${p.file} ${p.entry}: ${p.message}`));
+  return missing.length === 0 && problems.length === 0;
+}
+
+/**
+ * `--form-triggers`: the prose sentences with a backticked form or letter and a word of order or requirement that have
+ * no verdict, listed for the pages named (or the summary-judged pages), counted per band; with no name, the other stage
+ * pages are counted too. A report: it never fails.
+ */
+function runFormTriggers(names: string[]): boolean {
+  const pages = names.length ? pagesNamed(names) : stagePages().map((p) => p.page);
+  const listed = new Set(names.length ? pages : judgedPages(GRAMMAR_FILES, "summaries").keys());
+  const options = { verdicts: proseVerdicts(GRAMMAR_FILES), accepted: acceptedWith(loadDefaultTables()) };
+  const cites = rowCites(expandFiles(GRAMMAR_FILES));
+  const lines: string[] = [];
+  const bands = new Map<string, { listed: number; listedPages: number; other: number; otherPages: number }>();
+  for (const page of pages) {
+    const none = formTriggers(page, readFileSync(grammarPath(page)!, "utf8"), cites, options).filter((f) => !hasVerdict(f));
+    const band = bands.get(bandOf(page)) ?? { listed: 0, listedPages: 0, other: 0, otherPages: 0 };
+    if (listed.has(page)) {
+      band.listed += none.length;
+      band.listedPages++;
+      for (const f of none) lines.push(`${page}:${f.line} #${f.section} [${f.verdict}] (${f.words.join(", ")})\n    ${f.sentence.replace(/\s+/g, " ")}`);
+    } else {
+      band.other += none.length;
+      band.otherPages++;
+    }
+    bands.set(bandOf(page), band);
+  }
+  const which = names.length ? "the pages named" : "the pages whose summaries a file judges";
+  console.log(`grammar-rows --form-triggers: sentences with a backticked form and a word of order or requirement, and no verdict, on ${which} (a report, never a failure)`);
+  for (const [band, t] of bands)
+    console.log(`grammar-rows --form-triggers ${band}: ${t.listed} on ${t.listedPages} listed page(s)${t.otherPages ? `; ${t.other} on ${t.otherPages} other stage page(s)` : ""}`);
+  const path = tmpPath("logs", ...TRIGGERS_LOG);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, `${lines.join("\n")}\n`);
+  if (lines.length) console.log(`list in ${tmpRel("logs", ...TRIGGERS_LOG)}`);
+  return true;
+}
+
 function runProse(pages: string[]): boolean {
   const judged = judgedPages(GRAMMAR_FILES);
   const names = pages.length ? pages.map(pageName) : [...judged.keys()];
   const verdicts = proseVerdicts(GRAMMAR_FILES);
-  const problems = verdictProblems(GRAMMAR_FILES, (page) => (grammarPath(page) ? readFileSync(grammarPath(page)!, "utf8") : undefined));
+  const problems = verdictProblems(GRAMMAR_FILES, readGrammarPage);
   const cites = rowCites(expandFiles(GRAMMAR_FILES));
   const options = { verdicts, accepted: acceptedWith(loadDefaultTables()) };
   const lines: string[] = [];
@@ -326,7 +467,8 @@ function runProse(pages: string[]): boolean {
   if (lines.length) console.log(`list in ${tmpRel("logs", ...PROSE_LOG)}`);
   printList("no verdict on a judged page (back it by a row's cite, or add a prose.noise or prose.pending entry):", missing);
   printList("noise and pending entries:", problems.map((p) => `${p.file} ${p.entry}: ${p.message}`));
-  return missing.length === 0 && problems.length === 0;
+  const summariesOk = pages.length ? true : runSummaries([], true);
+  return missing.length === 0 && problems.length === 0 && summariesOk;
 }
 
 /** The inventory rows the renderer shows, by set name: `closed-words.csv` and `lexicon-overlays.csv` (as grammar-sets.ts). */
@@ -600,6 +742,8 @@ export function run(argv: string[]): void {
   if (args.statuses) ok = runStatuses() && ok;
   if (args.rulings) ok = runRulings() && ok;
   if (args.prose) ok = runProse(args.prose) && ok;
+  if (args.summaries) ok = runSummaries(args.summaries) && ok;
+  if (args.formTriggers) ok = runFormTriggers(args.formTriggers) && ok;
   if (args.confirm) ok = runConfirm(args.confirm) && ok;
   if (args.bareConfirms) ok = runBareConfirms() && ok;
   if (args.render) ok = runRender(args.render, args.write === true) && ok;

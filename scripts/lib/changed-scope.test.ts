@@ -218,7 +218,8 @@ describe("regeneratedBlockKeys: grammar-rows blocks", () => {
   it("leaves only a real finding beside the judged-page lines, whatever changed", () => {
     const finding = "grammar rows | no verdict on a judged page (back it by a row's cite, or add a prose.noise or prose.pending entry): | docs/grammar/intermediate/x.md:N #holder [unquoted] It always holds.";
     const judged = ["intermediate/aa.md", "advanced/bb.md", "beginner/cc.md"].map((p) => `grammar rows | grammar-rows --prose ${p} (judged)`);
-    const keys = [summary, "grammar rows | grammar-rows --prose", ...judged, "grammar rows | list in tmp/logs/grammar-rows-prose.txt", finding];
+    const summaries = ["grammar rows | grammar-rows --prose summaries", "grammar rows | grammar-rows --prose summaries dd.md (judged)", "grammar rows | list in tmp/logs/grammar-rows-summaries.txt"];
+    const keys = [summary, "grammar rows | grammar-rows --prose", ...judged, "grammar rows | list in tmp/logs/grammar-rows-prose.txt", ...summaries, finding];
     for (const changed of [["docs/grammar/intermediate/x.md"], ["src/grammar/knowing/holder.ts"]]) {
       const got = regeneratedBlockKeys(keys, changed);
       assert.deepEqual(keys.filter((k) => !got.has(k)), [finding]);
