@@ -1,0 +1,5 @@
+HANDOFF
+- Done this phase: C5 (D10). A group as an option of an *or* list or an item of a denial between clauses is the solver term `grp(Id, K)` (row 62), with the fixture `solve-clauses.txt` and a question of each; `sweep -- --diff`: `noRow clauseJoin` 45 → 41. Left: C7 (a linker with no sentence before it), C8 (closing checks).
+- Incidents: one new line of `src/grammar/agent-rulings.tsv`, flagged and tentative (`sentence.clause.midJoin`, `rule-covers`, low; its tripwire did not fire); 39 rulings unreviewed, no blocking decision. The handoff's ledger line numbers were stale after a rebase (a fact found missing: found by plan and target instead). The sweep cleared four texts, not the story's three: the fourth has the third's shape. `grp` was already in `RESERVED` (one argument, a plural holder), so nothing was added there.
+- Checks: verify: PASS, 0 new, 0 resolved, 0 baseline still open (every job passed; 74s)
+- Inefficient: C5 cost about 95k of context against a 10k size: four probe rounds and reads of `translate-conditions.ts`, `translate.ts` and `solve.ts` slices outside the cluster's listed ranges; the handoff check failed once on two wording slips.
