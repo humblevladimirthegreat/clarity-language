@@ -1,54 +1,75 @@
-**Status:** IN PROGRESS, 2026-12-17, phase 1 (preflight).
+**Status:** IN PROGRESS, 2026-12-17, phase 1 ended; phase 2 fixes C5 and lands the story.
 
 ## Work map
 
 | Item | Cluster | State |
 |------|---------|-------|
-| D1 | C1 | open |
-| D2 | C1 | open |
-| D3 | C2 | open |
-| D4 | C2 | open |
-| D5 | C2 | open |
-| D6 | C2 | open |
-| D7 | C2 | open |
-| D8 | C3 | open |
-| D9 | C3 | open |
-| D10 | C2, C4 | open |
-| D11 | C1, C2, C3, C4 | open |
-| D12 | C4 | open |
-| D13 | C4 | open |
-
-C1, C2 and C3 share no file, so each runs as a leaf; C4 is the owner's close.
+| D1 | C1 | holds |
+| D2 | C1 | holds |
+| D3 | C2 | holds |
+| D4 | C2 | holds |
+| D5 | C2 | holds |
+| D6 | C2 | holds |
+| D7 | C5 | open: the invariant throws on a parsable reply |
+| D8 | C3 | holds |
+| D9 | C3 | holds |
+| D10 | C2 | holds, as settled in decision 4 |
+| D11 | C1, C2, C3 | holds |
+| D12 | C5 | held at phase 1's end; recheck after C5 |
+| D13 | C5 | held at phase 1's end; recheck after C5 |
 
 ## Done items that hold
 
-none yet.
+- D1, D2: phase 1 C1; `src/interpret/solve-places.test.ts`.
+- D3, D4, D5, D6: phase 1 C2; `src/interpret/read-reply.test.ts` and `reading.mjs` probes.
+- D8, D9: phase 1 C3; row `landmarkListDenial` accepts.
+- D10: `src/interpret/solve-claims.test.ts` (decision 4); `npm run sweep -- --diff` kept 5504 -> 5515, no new `noRow`.
+- D11: phase 1's full verify (coverage test) passed.
 
 ## Closed files
 
-none yet.
+- `docs/grammar/beginner/hooks.md`
+- `docs/grammar/beginner/fill-ask-jobs.md`
+- `docs/grammar/intermediate/set-joins.md`
+- `docs/grammar/beginner/clause.md`
+- `src/grammar/hooks/core.ts`
+- `src/grammar/fill-ask.ts`
+- `src/grammar/joins/lists.ts`
+- `src/grammar/clause/core.ts`
+- `src/parse/enforce-word.ts`
+- `src/interpret/translate.ts`
+- `src/interpret/translate-body.ts`
+- `src/interpret/translate-helpers.ts`
+- `src/interpret/solve-questions.ts`
+- `src/interpret/solve-places.test.ts`
+- `src/interpret/solve-claims.test.ts`
+- `src/interpret/solve-fns.test.ts`
+- `src/parse/construction-trace.ts`
+- `src/parse/construction-registry.test.ts`
+- `src/realize/replies.ts`
 
 ## Clusters left
 
-1. **C1, a place claim denied with `blul` (D1, D2, D11).** `src/grammar/hooks/core.ts` (a new row near the extra-noun rows, ~190-240), `src/interpret/translate-body.ts:1-60` (`deniedLists`), `src/interpret/translate.ts:340-445` (`detail`, `claim`), `src/interpret/translate.ts:796-1010` (`body`, `substituted`), `src/interpret/translate-helpers.ts:340-380` (`claimTerms`, `placeOf`, `replaceTerm`), a solver test file of its own (not `solve-claims.test.ts`), `docs/grammar/beginner/hooks.md:409-507` (extra noun) and `:572-735` (Practice).
-2. **C2, the lone `vul` reply (D3, D4, D5, D6, D7, D10, D11).** `src/interpret/read-reply.ts` (`rebuildReplies` 434-477, `deny` 277-290, header 1-25), `src/interpret/read-reply.test.ts`, `src/parse/verbless.ts` (`verblessClaim`), `src/grammar/fill-ask.ts:30-120` (row `reading.shortReply`), `docs/grammar/beginner/fill-ask-jobs.md:178-327` and Practice `:328-492`, `src/interpret/solve-claims.test.ts:41-47`.
-3. **C3, whole-list denial of a landmark list (D8, D9, D11).** `src/parse/enforce-word.ts:160-232` (the hosted-list loop that throws `blNoHost`), a new row in `src/grammar/joins/lists.ts` (near `sentence.bCoordPart.standaloneJoin`, ~562), `src/grammar/clause/core.ts:256-269` (`reserved.blNoHost`, rejects kept), `src/parse/enforce-rows.test.ts` if it lists the row, `docs/grammar/intermediate/set-joins.md:54-104` and Practice `:259-398`.
-4. **C4, the owner's close (D10, D11, D12, D13).** Merge the leaves, `npm run grammar-rows -- --render --write` and the other post-merge generators, the style tail on the three sections, `npm run sweep -- --diff`, `npm run engine-diff -- --diff`, the full `verify`.
+1. **C5, the one-predicate rule's gaps (D7, D12, D13).** `node scripts/reading.mjs "zalazun gorel blazozon el blohahal. vul."` throws the invariant at `src/interpret/read-reply.ts:564` (*no verb and no predicate*): the parser counts it a claim, but the reader puts the place on the subject, so `replyPredicates` finds neither the IDENTITY pair nor the place. Settle it in the reader (`src/interpret/read-terms.ts`) or in `replyPredicates`, so the reply denies one predicate per the Design; add the case to the D7 test in `src/interpret/read-reply.test.ts`; probe IDENTITY and `/ɡ/` claims with a place hook in one batch. Also `saysG` in `src/parse/verbless.ts` does not check that the shared `/ɡ/` ends the sentence, though its comment says so: `zoledel zagedal zal gerulol el blohahal.` is a `/ɡ/` claim to the parser while the reader denies its landmark; make the two agree. Then `npm run engine-diff -- --diff`, `npm run sweep -- --diff`, the full verify, and the landing.
 
 ## Open files
 
-none.
+- `src/interpret/read-reply.ts`: `replyPredicates` and the two invariants at ~560-565.
+- `src/interpret/read-reply.test.ts`: the one-predicate test.
+- `src/parse/verbless.ts`: `saysG`.
 
 ## Facts
 
-- The start record for `engine-diff` and `sweep` was saved by this phase's start baseline (`--harness`).
-- Today `zazozon el blohahal blul.` reads `detail place hookJob:extraNoun el of list blul(blohahal)`: the detail's `hosted` is a list term with `values {series: u, ending: l}`, one part, and a `joinSeries:u` polarity frame. The solver writes it as `be(z(azozo),w(dt("hookJob:extraNoun","el",ls(<id>,place),w)))`, so it answers `yes` to `zazozon el blohahal.` and to `zazozon el blohahal blur.`: the denial is lost.
-- `zazozon el blohahal blezahol blal blul.` parses today as `blul(blal(blohahal, blezahol))` (a `bCoord` with a standalone `bl-` join); `… bal blul.` throws `blNoHost` in `enforce-word.ts` because a bare `/b/` join sets `list = false` and the next `bl-` word has no host.
-- `rebuildReplies` returns at `if (!main.verb && main.predicate.length !== 1) return;` (read-reply.ts:455). A place claim keeps its landmark in `claim.details` (`firstPlace(claim)` in `src/interpret/host.ts:306`), and a shared `/ɡ/` sits on the subject list term as a `shared distribute adjective` detail.
-- `deny(vul, term)` in read-reply.ts wraps a term in the reply's `vul` list, or, for a list, appends an empty part with the reply's join (whole-list denial), or replaces a denial already there.
+- New rows: `reading.placeDenial` (`src/grammar/hooks/core.ts`, classKey `joinSeries:u`, solve table row 75) and `landmarkListDenial` (`src/grammar/joins/lists.ts`, classKey `wordFamily:joinMarker`, predicate `enforceLocks`). Neither has `summary` or `taughtAt`: no parse emits their ids, and `lint:ageben` fails a registry construction used on no page.
+- The solver writes a verbless place claim whose `firstPlace` landmark is a `u` list as `neg(be(z(..),w(dt(Hook,..,Landmark,..))))` per landmark (`deniableTerms` in `translate-helpers.ts`; `replaceTerm` swaps the landmark inside its place detail); a whole-list denial goes through row 4.
+- `replyPredicates` (read-reply.ts): a `/ɡ/` word, `/ɡ/` list or IDENTITY pair in `claim.predicate`, denied by `deny()`; an empty denial already said is taken first; a place claim's `hookJob:extraNoun` detail (or one shared on the subject list), its landmark wrapped in `deny()` and its binder frames dropped; a shared `/ɡ/` only with no predicate and no place, moved to `predicate: [vul(word)]`.
+- The realizer writes a landmark denial with a bare join (`zazozon el blohahal bul.`), which reads the same; `engine-diff` lists it under `realize: added`. Its other changes are the story's forms and their hook variants (243 differences at phase 1's end, log `tmp/logs/engine-diff.txt`).
+- Every changed section's stamp was confirmed after the style pass; C5 changes no grammar page unless its fix needs one.
 
 ## Decisions settled
 
 1. **What `blul` on a place claim's landmark claims.** The user's decision (2026-12-17): (a) plain denial, *Azozon isn't at the house*, nothing said about where Azozon is.
-2. **Where decision 1 is built.** Autonomous, Following the grammar. The reading keeps the `u` join on the landmark list term, as verb and `/ɡ/` denials sit on their own terms, so the reply's rebuilt reading and the one-sentence form are the same structure; the plain denial is built in the solver's translation, which writes a verbless place claim whose landmark is a `u` list as the denial of the place claim (each member denied, *neither … nor*; a whole-list denial after a join, *not both*).
+2. **Where decision 1 is built.** Autonomous, Following the grammar. The reading keeps the `u` join on the landmark list term, as verb and `/ɡ/` denials sit on their own terms; the solver's translation writes the plain denial.
 3. **Which `bl-` join may follow a landmark list's bare join.** Autonomous, Following the grammar: only a `bl-` join of the `u` series (`blul`), as the story's Design says; any other `bl-` word there keeps `blNoHost`.
+4. **A lone `vul` after a place statement.** Autonomous, Following the grammar: after `["zazozon el blohahal.", "vul."]` the solver answers `both` (the reply denies the statement, a clash), as after `zazozon vowurol. vul.`; D10's `yes` holds after the question form. The test asserts `both` for the statement.
+5. **A denied shared `/ɡ/`.** Autonomous, Following the grammar (leaf C2, medium): it moves off the subject list into the predicate as `vul(word)`, denied for each member, as a denied verb is on a list subject.
