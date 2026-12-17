@@ -150,7 +150,7 @@ describe("runner-status", () => {
 
     it("shows the load log's last sample on its own line after the lock line, and the advice on parallel after it", () => {
       const s = cases().load.result;
-      const advice = { verdict: "hold", line: "hold: no time measured at 1 story in 24h, needs 2h 00m", storiesLine: "[1: no time measured]", heavyLine: "no heavy runs in the last 24h", failures: false };
+      const advice = { since: null, verdict: "hold", line: "hold: no time measured at 1 story in 24h, needs 2h 00m", storiesLine: "[1: no time measured]", heavyLine: "no heavy runs in 24h", failures: false };
       assert.deepEqual(s.load, { at: "2026-12-06T10:05:00.000Z", line: "memory 12.5 GB available of 32 GB, no swap, load 3.4 on 12 cores", overloaded: [], units: null, advice });
       assert.match(runnerLine(s), /^running, pid [^\n]+\nload at \d\d:\d\d: memory 12\.5 GB available of 32 GB, no swap, load 3\.4 on 12 cores\nparallel: hold: no time measured at 1 story in 24h, needs 2h 00m$/);
     });

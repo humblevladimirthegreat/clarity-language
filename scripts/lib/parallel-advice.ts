@@ -1,7 +1,7 @@
 /**
- * Whether to raise, hold or lower the runner's `parallel`, from the last day of load samples and heavy runs: the
- * runner card's `parallel`, `by stories` and `heavy` rows (docs/meta/procedures/queues.md#overload). Pure: the caller
- * reads both logs.
+ * Whether to raise, hold or lower the runner's `parallel`, from the last day of load samples and heavy runs, or from
+ * the mark the runner card's "measure from now" sets: the card's `parallel`, `by stories` and `heavy` rows
+ * (docs/meta/procedures/queues.md#overload). Pure: the caller reads both logs and the mark.
  */
 import { duration, gb, percent, percentile, weight, type HeavyRunRecord, type LoadSample } from "./machine-load-report.ts";
 
@@ -60,8 +60,10 @@ export type HeavyStats = {
   /** Runs that gave up for want of memory (exit 69), and runs stopped at their time cap (exit 124). */
   gaveUp: number;
   timedOut: number;
-  /** `HEAVY_SLOTS` as the latest run saw it; null with no run. */
+  /** `HEAVY_SLOTS` as the latest run saw it; null with no run. Every other field counts only the runs that saw it. */
   slots: number | null;
+  /** Runs in the window that saw another `HEAVY_SLOTS`, left out of the rest. */
+  otherSlots: number;
 };
 
 export type Verdict = "raise" | "hold" | "lower";
@@ -69,6 +71,8 @@ export type Verdict = "raise" | "hold" | "lower";
 /** The advice and the card's lines for it. */
 export type ParallelAdvice = {
   parallel: number;
+  /** The mark the window starts at (ISO), null when it is the last `ADVICE_WINDOW_MS`. */
+  since: string | null;
   verdict: Verdict;
   /** `raise: …`, `hold: …` or `lower: …`, with the reason. */
   line: string;
@@ -84,41 +88,47 @@ export type ParallelAdvice = {
 };
 
 /**
- * The advice for `parallel` from the samples and heavy runs of the `ADVICE_WINDOW_MS` before `now`. Lower on any
+ * The advice for `parallel` from the samples and heavy runs of the `ADVICE_WINDOW_MS` before `now`, or from `since`
+ * on when a mark is set (`readAdviceMark`). The heavy runs count only those at the latest run's `HEAVY_SLOTS`. Lower on any
  * memory signal (`memoryShort`) or OOM kill at the current `parallel`, or a heavy run that gave up for want of memory; raise when the
  * current `parallel` has at least `ADVICE_MIN_SECONDS` of samples, under `ADVICE_MAX_OVERLOAD_SHARE` of them
  * overloaded, and a 10th-percentile available memory of at least `ADVICE_MIN_AVAILABLE_KB`; otherwise hold.
  */
-export function parallelAdvice(samples: readonly LoadSample[], runs: readonly HeavyRunRecord[], parallel: number, now: Date): ParallelAdvice {
-  const from = now.getTime() - ADVICE_WINDOW_MS;
+export function parallelAdvice(samples: readonly LoadSample[], runs: readonly HeavyRunRecord[], parallel: number, now: Date, since: Date | null = null): ParallelAdvice {
+  const from = since === null ? now.getTime() - ADVICE_WINDOW_MS : since.getTime();
+  const window = since === null ? "in 24h" : "since the mark";
   const rows = storiesRows(samples.filter((s) => Date.parse(s.t) >= from));
   const heavy = heavyStats(runs.filter((r) => Date.parse(r.asked) >= from));
   const current = rows.find((r) => r.stories === parallel) ?? null;
-  const verdict = verdictOf(current, heavy, parallel);
+  const verdict = verdictOf(current, heavy, parallel, window);
   const oom = rows.reduce((sum, r) => sum + r.oomKills, 0);
   return {
     parallel,
+    since: since === null ? null : since.toISOString(),
     verdict: verdict.verdict,
     line: `${verdict.verdict}: ${verdict.reason}`,
     rows,
-    storiesLine: rows.length ? rows.map((r) => rowText(r, r.stories === parallel)).join(" · ") : "no samples in the last 24h",
+    storiesLine: rows.length ? rows.map((r) => rowText(r, r.stories === parallel)).join(" · ") : `no samples ${window}`,
     heavy,
-    heavyLine: heavyText(heavy),
+    heavyLine: heavyText(heavy, window),
     failures: heavy.gaveUp > 0 || heavy.timedOut > 0 || oom > 0,
   };
 }
 
-/** The verdict and its reason from the current `parallel`'s row (null with no samples there) and the heavy runs. */
-function verdictOf(current: StoriesRow | null, heavy: HeavyStats, parallel: number): { verdict: Verdict; reason: string } {
+/**
+ * The verdict and its reason from the current `parallel`'s row (null with no samples there) and the heavy runs;
+ * `window` ends a reason that counts (`in 24h`, `since the mark`).
+ */
+function verdictOf(current: StoriesRow | null, heavy: HeavyStats, parallel: number, window: string): { verdict: Verdict; reason: string } {
   const at = `at ${parallel} ${parallel === 1 ? "story" : "stories"}`;
   if (current && (current.memorySamples > 0 || current.oomKills > 0)) {
     const parts = [current.memorySamples ? `${current.memorySamples} memory ${plural(current.memorySamples, "signal")}` : "", current.oomKills ? `${current.oomKills} OOM ${plural(current.oomKills, "kill")}` : ""];
-    return { verdict: "lower", reason: `${parts.filter(Boolean).join(", ")} ${at} in 24h` };
+    return { verdict: "lower", reason: `${parts.filter(Boolean).join(", ")} ${at} ${window}` };
   }
-  if (heavy.gaveUp > 0) return { verdict: "lower", reason: `${heavy.gaveUp} heavy ${plural(heavy.gaveUp, "run")} gave up for want of memory in 24h` };
+  if (heavy.gaveUp > 0) return { verdict: "lower", reason: `${heavy.gaveUp} heavy ${plural(heavy.gaveUp, "run")} gave up for want of memory ${window}` };
   if (current === null || current.seconds < ADVICE_MIN_SECONDS) {
     const had = current === null || current.seconds === 0 ? "no time measured" : `only ${duration(current.seconds * 1000)}`;
-    return { verdict: "hold", reason: `${had} ${at} in 24h, needs ${duration(ADVICE_MIN_SECONDS * 1000)}` };
+    return { verdict: "hold", reason: `${had} ${at} ${window}, needs ${duration(ADVICE_MIN_SECONDS * 1000)}` };
   }
   const summary = `${duration(current.seconds * 1000)} ${at}, ${percent(current.overShare)} overloaded`;
   if (current.overShare >= ADVICE_MAX_OVERLOAD_SHARE) return { verdict: "hold", reason: `${summary}${current.loadSamples ? " (load)" : ""}, at or above ${percent(ADVICE_MAX_OVERLOAD_SHARE)}` };
@@ -163,10 +173,11 @@ function memoryShort(s: LoadSample): boolean {
   return s.memTotalKb !== undefined && s.memAvailableKb !== undefined && s.memAvailableKb < SWAP_IN_MAX_AVAILABLE_SHARE * s.memTotalKb;
 }
 
-/** The heavy runs' waits, failures and slots. */
-function heavyStats(runs: readonly HeavyRunRecord[]): HeavyStats {
+/** The heavy runs' waits and failures, of the runs at the latest run's `HEAVY_SLOTS` alone. */
+function heavyStats(all: readonly HeavyRunRecord[]): HeavyStats {
+  const latest = [...all].sort((a, b) => Date.parse(a.asked) - Date.parse(b.asked)).at(-1);
+  const runs = all.filter((r) => r.slots === latest?.slots);
   const waits = runs.map((r) => r.waitedMs).sort((a, b) => a - b);
-  const latest = [...runs].sort((a, b) => Date.parse(a.asked) - Date.parse(b.asked)).at(-1);
   return {
     runs: runs.length,
     waitP90Ms: waits.length ? percentile(waits, 0.9) : 0,
@@ -174,6 +185,7 @@ function heavyStats(runs: readonly HeavyRunRecord[]): HeavyStats {
     gaveUp: runs.filter((r) => r.exit === LOW_MEMORY_EXIT).length,
     timedOut: runs.filter((r) => r.exit === TIMED_OUT_EXIT).length,
     slots: latest?.slots ?? null,
+    otherSlots: all.length - runs.length,
   };
 }
 
@@ -185,12 +197,13 @@ function rowText(row: StoriesRow, current: boolean): string {
   return current ? `[${text}]` : text;
 }
 
-/** The heavy stats as one line. */
-function heavyText(heavy: HeavyStats): string {
-  if (heavy.runs === 0) return "no heavy runs in the last 24h";
+/** The heavy stats as one line, `window` (`in 24h`, `since the mark`) naming the window when there were no runs. */
+function heavyText(heavy: HeavyStats, window: string): string {
+  if (heavy.runs === 0) return `no heavy runs ${window}`;
   const failed = [heavy.gaveUp ? `${heavy.gaveUp} gave up` : "", heavy.timedOut ? `${heavy.timedOut} timed out` : ""].filter(Boolean);
   const tail = failed.length ? `, ${failed.join(", ")}` : "";
-  return `slots ${heavy.slots} · ${heavy.runs} ${plural(heavy.runs, "run")}, wait p90 ${duration(heavy.waitP90Ms)}, ${heavy.longWaits} over 1 min${tail}`;
+  const other = heavy.otherSlots ? `; ${heavy.otherSlots} at other slot counts left out` : "";
+  return `slots ${heavy.slots} · ${heavy.runs} ${plural(heavy.runs, "run")}, wait p90 ${duration(heavy.waitP90Ms)}, ${heavy.longWaits} over 1 min${tail}${other}`;
 }
 
 /** `one`, or its plural when `n` is not 1. */

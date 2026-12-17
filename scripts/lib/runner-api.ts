@@ -128,7 +128,7 @@ export type DoctorLine = z.infer<typeof doctorLineSchema>;
  * `/api/status`: the runner's status (scripts/lib/runner-status.ts) and the doctor's lines. `idle` holds each story set down between steps with no stop recorded;
  * `lockError` is why the runner lock is not usable, null when it is or there is none; `load` the last load sample
  * (`units` the unit worktrees with a process running and their memory in kB, null on an older sample; `advice` whether
- * to raise, hold or lower `parallel`, from the last day of the load log and the heavy-run log); `usage` the
+ * to raise, hold or lower `parallel`, from the last day of the load log and the heavy-run log or from the mark, `since`); `usage` the
  * newest usage reading on disk, null with none; `staleCode` the stale-code note while the runner runs; `stopAfterFired`
  * the `stopAfter` story the runner saw under way; `backupBehind` the events of the backlog's store's snapshot that
  * `origin` lacks and the time of the oldest, null unless past the backup's limits; `reloadCommand` the shell command the launcher runs at the runner's next reload;
@@ -157,7 +157,7 @@ export const statusBodySchema = z.object({
       line: z.string(),
       overloaded: z.array(z.string()),
       units: z.object({ running: z.number(), kb: z.number() }).nullable(),
-      advice: z.object({ verdict: z.enum(["raise", "hold", "lower"]), line: z.string(), storiesLine: z.string(), heavyLine: z.string(), failures: z.boolean() }),
+      advice: z.object({ since: z.string().nullable(), verdict: z.enum(["raise", "hold", "lower"]), line: z.string(), storiesLine: z.string(), heavyLine: z.string(), failures: z.boolean() }),
     })
     .nullable(),
   usage: z.object({ at: z.string(), fiveHour: z.number().nullable(), sevenDay: z.number().nullable() }).nullable(),
@@ -296,7 +296,7 @@ export type ReplyBody = z.infer<typeof replyBodySchema>;
 export const STORY_ID = /^[a-z0-9][a-z0-9._-]*$/i;
 
 /** The write routes, `POST /api/control/<action>`. */
-export const ACTIONS = ["settings", "stop", "reload", "reload-command", "start", "resume", "resume-story", "priority", "skip-retro", "stop-after", "force-next", "refill", "decide", "cloud", "cancel", "release", "move-story", "story-flag", "story-agent"] as const;
+export const ACTIONS = ["settings", "stop", "reload", "reload-command", "advice-mark", "start", "resume", "resume-story", "priority", "skip-retro", "stop-after", "force-next", "refill", "decide", "cloud", "cancel", "release", "move-story", "story-flag", "story-agent"] as const;
 export type Action = (typeof ACTIONS)[number];
 
 /** Whether `name` is one of the write routes. */
@@ -377,6 +377,8 @@ const ACTION_SCHEMAS = {
   reload: z.object({ on: flag("on").optional() }),
   /** A string, or `null` or blank to clear it. */
   "reload-command": z.object({ command: z.string({ error: "command must be a string, or null to clear it" }).nullable() }),
+  /** `on: true` sets the mark the advice on `parallel` measures from to now; `on: false` clears it. */
+  "advice-mark": z.object({ on: flag("on") }),
   start: z.object({}),
   resume: z.object({}),
   /** Clears one stopped story's stop, as `npm run backlog -- resume <id>` does. */
