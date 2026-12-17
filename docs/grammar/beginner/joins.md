@@ -189,7 +189,7 @@ In a command, a list in one role asks for the act once for each member, in the o
 <a id="join-series-ending-shared"></a>
 <!-- Agent summary: the join is required whenever one role holds more than one word: two same-role nouns, or two verbs, even with other words between the two, close with one (`zazozon zalazun zal vowurol.`, never the two names alone), because only the join says how the items combine. Grouping rule (every join): a join takes every item back to the last fence; a fence an earlier same-role join closed counts as one item; so a group always sits on the left; a flat list has one join, at its end (`zazozon dodozel dogozel dal vayebel.`: `dal` stops at `zazozon`, another role). Same for `/d/` objects (`dal`) and `/b/` recipients (`bal`). A second same-role noun with a noun or verb of another role between = not a sentence; an `/h/` or `/th/` word between two nouns doesn't end the list (`zazozon hadurom zalazun zal vowurol.` = Azozon and Alazun walk hastily). Exception: a clause join (`x`) goes between its clauses. A new subject with its own verb starts a new clause, after a period or an `x` join. Letter traits: role-filling `/z/` `/d/` `/b/` `/v/` (one per clause, join required; a second same-role noun or verb = a list has started) vs stacking `/ɡ/` `/h/` `/th/` (a row needs no join, so only the join shows a list; the row must be adjacent, any other word ends it). A single denied word is a list of one, with its join right after it. Head side: an item's own words go after a noun, so an adjective between two nouns stays on the earlier (`zodozel gerulol zogozel zal`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #right-close | rows 4bfa430d3162 | prose 81641d8c140a | confirmed by agent 2026-12-17, prose unchanged
+stamp: #right-close | rows a6d592076d6d | prose 81641d8c140a | confirmed by agent 2026-12-17, prose unchanged
 rows: 15 (src/grammar/joins/lists.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row word.reading.join | word | allowed
@@ -273,7 +273,9 @@ row sentence.gCoordPart.gJoinClose | placement | allowed
   template: [list] join:(g {parser.JOIN_SERIES})
   at: listLast
   reads: structure | key wordFamily:joinMarker
+  also cites: joins.md#unspecified-member-r-phrase
   accept: zazozon gamahum gezamel gal.
+  teach: zodozel gonumul gelazem gal vowurol.
 row joinlessRun | placement | allowed | rejects joinlessRun
   count: 0 to 1 of z|d|b|v perLetter in unitList
   predicate: enforceOnePerRole (kept as code)

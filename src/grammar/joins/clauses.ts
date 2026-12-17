@@ -459,7 +459,6 @@ export const grammar = {
     ],
     pending: [
       { anchor: "joins.md#everything-ua", quote: "The reach runs on into the sentence a stand-in in it points to", why: "The engine reads it so (the stand-in's sentence nests under the binder frame), but no reach value states a reach that runs past the period into a stand-in's sentence." },
-      { anchor: "joins.md#unspecified-member-r-phrase", quote: "Closed `gal` after an adjective row", why: "The reader reads the closed row as one `gCoord` list and the bare row as separate adjective details, so `zodozel gonumul gelazem gal vowurol.` and `zodozel gonumul gelazem vowurol.` read differently (a `same` pair fails `grammar-rows --check`)." },
       { anchor: "joins.md#clause-joins", quote: "After a stand-in (`derl`, `blarl`), every clause joined in the same sentence belongs to the dependent clause", why: "No field states where a stand-in's dependent ends (the rest of its sentence)." },
     ],
   },

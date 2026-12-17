@@ -22,7 +22,7 @@ export const grammar = {
         class: "label",
         classKey: "word:plural",
         classNote:
-          "On a first mention of a kind (`-lx`, `-mx`) the set is an indefinite group, `values.group`. On a verb it is collective (`collectives.md#verbs-v`), and where its subject names one, others the clause leaves unnamed share the act, `values.coAgents`",
+          "On a first mention of a kind (`-lx`, `-mx`) the set is an indefinite group, `values.group`. On a verb it is collective (`collectives.md#verbs-v`), and where its subject names one, others the clause leaves unnamed share the act, `values.coAgents`. On a role pointer whose part held a joined list the set is that whole list as one group, with no associates, `values.group` `list`",
       },
       status: "allowed",
       cite: [
@@ -34,6 +34,7 @@ export const grammar = {
         { anchor: "plurality.md#associative", quote: "Name `-nx` = the anchor + nearby associates (family, coworkers, unit, household), unlisted, set by the conversation and situation" },
         { anchor: "plurality.md#associative", quote: "A group with its own name (*Team Alpha*) = one named thing → plain `-n`; `-nx` = that group as anchor + the people around it." },
         { anchor: "plurality.md#associative", quote: "Resume `-rx` = the earlier one as anchor: a prior group, or a prior person + associates (`zazozor` Azozon alone, `zazozorx` Azozon and associates); role pointer `-x` the same (`zazozon vowurol. zwuzerx vehohel.`)." },
+        { anchor: "plurality.md#associative", quote: "Exception: a pointer `-x` over a part that held a joined list = the whole list as one group." },
         { anchor: "plurality.md#associative", quote: "Kind `-lx` / `-mx` = indefinite group: a set of that kind in this situation, no anchor, no associates" },
         { anchor: "plurality.md#person-role-x", quote: "`-x` on the speaker and listener roots; each root's place in the conversation fixes who is in the set, so the word says whether the listener is in it (clusivity)." },
         { anchor: "plurality.md#person-role-x", quote: "`uwenx` follows the rule = the speaker + the speaker's people, listener out (`zuwenx vehohel.`)." },
@@ -46,9 +47,14 @@ export const grammar = {
         { text: "zazozon vowurol. zwuzerx vehohel.", teach: true },
         { text: "zuwenx vehohel.", teach: true },
         { text: "zayanx vowurol.", teach: true },
+        "zazozon zalazun zal vowurol. zwuzerx vehohel.",
       ],
       reject: [],
-      differ: [["zogozel vehohel.", "zogozelx vehohel."], ["zazozon vowurol.", "zazozonx vowurol."]],
+      differ: [
+        ["zogozel vehohel.", "zogozelx vehohel."],
+        ["zazozon vowurol.", "zazozonx vowurol."],
+        ["zazozon zalazun zal vowurol. zwuzer vehohel.", "zazozon zalazun zal vowurol. zwuzerx vehohel."],
+      ],
     },
     {
       id: "word.plural.d",
@@ -338,8 +344,6 @@ export const grammar = {
       { anchor: "plurality.md#associative", quote: "Cue: `-x` ≈ the set built on the word.", why: "a memory cue restating the first sentence's rule" },
       { anchor: "plurality.md#person-role-x", quote: "English *we*: listener in → `ayan` / `ayanx`; listener out → `uwenx`.", why: "advice on rendering English *we*; the readings of these forms are the rules of the sentences before it" },
     ],
-    pending: [
-      { anchor: "plurality.md#associative", quote: "Exception: a pointer `-x` over a part that held a joined list = the whole list as one group.", why: "the reader resolves `zwuzerx` after a joined list to the list, as it does plain `zwuzer`, and keeps `plural: x` as on any word (an anchor and its associates); no value says the list is one group with no associates" },
-    ],
+    pending: [],
   },
 } satisfies GrammarFile;

@@ -51,6 +51,9 @@ export function pronoun(word: LexWord, here: Here): Term {
     bind?.kind === "pointer" && bind.part && bind.pointerVowel
       ? { part: bind.part, pointer: bind.pointerVowel, ...pointerReach, ...(bind.namesPart ? { names: "part" } : {}) }
       : {};
+  // A pointer with `-x` over a part that held a joined list names the whole list as one group, with no associates
+  // (plurality.md#associative: "the pointer with `-x` means the whole list, taken as one group").
+  const listGroup: Record<string, string> = bind?.kind === "pointer" && word.plural && antecedent?.kind === "list" ? { group: "list" } : {};
   // A role compound on -r keeps its part and reach vowel, since they say which party of the event it names and in
   // what capacity (roles.md#role-compounds, role-parts.md#reach).
   const role: Record<string, string> =
@@ -71,7 +74,7 @@ export function pronoun(word: LexWord, here: Here): Term {
   // (joins.md#unspecified-member-r-phrase).
   const values: Record<string, string> | undefined =
     (bind || family.kind === "tag" || family.kind === "joinMarker" || word.reading?.startsWith("standIn")) && word.ending
-      ? { ...termValues(word), ...(word.resumeSense ? { sense: word.resumeSense } : {}), ...pointer, ...role, ...known, ...tag }
+      ? { ...termValues(word), ...(word.resumeSense ? { sense: word.resumeSense } : {}), ...pointer, ...listGroup, ...role, ...known, ...tag }
       : undefined;
   const term: Term = {
     kind: "pronoun",

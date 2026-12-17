@@ -551,12 +551,16 @@ export const grammar = {
       placement: { scope: "list", positions: [{ name: "join", slot: { letters: ["g"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
       status: "allowed",
-      cite: { anchor: "joins.md#right-close", quote: "A row of them needs no join, because each one describes on its own ([adjectives](clause.md#adjectives-ɡ)), so with them only the join shows a list." },
+      cite: [
+        { anchor: "joins.md#right-close", quote: "A row of them needs no join, because each one describes on its own ([adjectives](clause.md#adjectives-ɡ)), so with them only the join shows a list." },
+        { anchor: "joins.md#unspecified-member-r-phrase", quote: "Closed `gal` after an adjective row" },
+      ],
       noTeaching: {
-        "joins.md#right-close": "A joined /ɡ/ list is taught at joins.md#negation-u, after joins.md#right-close, the one section this row cites, so no cited section can show an example of it.",
+        "joins.md#right-close": "A joined /ɡ/ list is taught at joins.md#negation-u, after joins.md#right-close, so that section can show no example of it; its teaching witness stands at unspecified-member-r-phrase.",
       },
-      accept: ["zazozon gamahum gezamel gal.", "zazozon gamahum gezamel vowurol."],
+      accept: ["zazozon gamahum gezamel gal.", "zazozon gamahum gezamel vowurol.", { text: "zodozel gonumul gelazem gal vowurol.", teach: true }],
       reject: [],
+      same: [["zodozel gonumul gelazem gal vowurol.", "zodozel gonumul gelazem vowurol."]],
     },
     {
       id: "sentence.gJoinClose.JoinG",

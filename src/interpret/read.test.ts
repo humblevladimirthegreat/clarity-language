@@ -1393,6 +1393,16 @@ describe("reader: what `-x` names (plurality.md#associative, collectives.md#verb
     assert.deepEqual(verb?.kind === "thing" && [verb.values?.["plural"], verb.values?.["group"]], ["x", undefined]);
   });
 
+  it("plurality.md#associative: a pointer `-x` over a part that held a joined list names the whole list as one group", () => {
+    const pointer = (text: string) => {
+      const term = readText(text, tables)[1]!.claim.roles["z"];
+      return term?.kind === "pronoun" ? [term.antecedent?.kind, term.values?.["plural"], term.values?.["group"]] : undefined;
+    };
+    assert.deepEqual(pointer("zazozon zalazun zal vowurol. zwuzerx vehohel."), ["list", "x", "list"]);
+    assert.deepEqual(pointer("zazozon zalazun zal vowurol. zwuzer vehohel."), ["list", undefined, undefined]);
+    assert.deepEqual(pointer("zazozon vowurol. zwuzerx vehohel."), ["thing", "x", undefined]);
+  });
+
   it("collectives.md#verbs-v: a collective verb whose subject names one has unnamed co-agents", () => {
     const co = (text: string) =>
       readText(text, tables).map((r) => {

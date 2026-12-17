@@ -81,6 +81,10 @@ describe("sameReadings: the practice-item cases", () => {
       ["thahum blar", "thahum bler", "different"],
       ["yel thovam blar zawan vowurol.", "yel thovam blur zawan vowurol.", "different"],
       ["zazozon vowurol huan blar.", "zazozon vowurol huan blur.", "different"],
+      // Closed `gal` after an adjective row is the bare row; `gam` adds *(and possibly more)*
+      // (joins.md#unspecified-member-r-phrase).
+      ["zodozel gonumul gelazem gal vowurol.", "zodozel gonumul gelazem vowurol.", "same"],
+      ["zodozel gonumul gelazem gam vowurol.", "zodozel gonumul gelazem vowurol.", "different"],
       // A role compound against the event's own resume.
       ["zazozon vehohel. zwuzehoher vowurol.", "zazozon vehohel. zehoher vowurol.", "different"],
       // Swapped hook sides or swapped hooks.

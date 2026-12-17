@@ -235,6 +235,26 @@ function unreadOf(reading: Reading): Json | undefined {
   return found.length > 0 ? multiset(found) : undefined;
 }
 
+/**
+ * A closed `gal` after a row of plain adjectives on a noun, as the row's own adjective details: "Closed `gal` after
+ * the row makes the same claim as the bare row, with the qualities taken as one list"
+ * (joins.md#unspecified-member-r-phrase). Only the plain *and* join on `-l` with nothing on the list itself: `gam`
+ * adds *(and possibly more)*, and a word after the join is about the whole list.
+ */
+function closedAdjectiveRow(detail: MeaningDetail): MeaningDetail[] | undefined {
+  const list = detail.hosted;
+  if (detail.key !== "unit:gCoord" || detail.details?.length || detail.frames?.length || list?.kind !== "list") return undefined;
+  const plainAnd = (values: Record<string, string> | undefined) => Object.keys(values ?? {}).length === 2 && values?.["series"] === "a" && values["ending"] === "l";
+  if (!plainAnd(list.values) || list.parts.length !== 1 || !plainAnd(list.parts[0]!.values)) return undefined;
+  if (list.shared.length || list.frames?.length || list.bound || list.sharedDetails?.length || list.parts[0]!.shared?.length || list.parts[0]!.details?.length) return undefined;
+  const row: MeaningDetail[] = [];
+  for (const member of list.members) {
+    if (member.kind !== "thing" || member.frames?.length || member.details.length !== 1 || member.details[0]!.kind !== "adjective") return undefined;
+    row.push(member.details[0]!);
+  }
+  return row;
+}
+
 /** A tag pair (`zwaor`, tag-pronouns.md#tag-pairs): its `tag` value stacks two tag vowels. */
 const isPair = (term: Extract<MeaningTerm, { kind: "pronoun" }>): boolean => (term.values?.["tag"]?.length ?? 0) > 1;
 
@@ -483,10 +503,10 @@ class Canon {
     };
   }
 
-  /** A term's own modifiers: details as a multiset, word-reach frames as a multiset. */
+  /** A term's own modifiers: details as a multiset, a closed `gal` adjective row as its adjectives, word-reach frames as a multiset. */
   private extras(term: { details?: MeaningDetail[]; frames?: MeaningFrame[] }): Obj {
     return {
-      details: term.details && term.details.length > 0 ? this.details(term.details) : undefined,
+      details: term.details && term.details.length > 0 ? this.details(term.details.flatMap((d) => closedAdjectiveRow(d) ?? [d])) : undefined,
       frames: term.frames && term.frames.length > 0 ? multiset(term.frames.map((f) => this.frame(f))) : undefined,
     };
   }
