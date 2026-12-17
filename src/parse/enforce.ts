@@ -133,6 +133,8 @@ export function enforceTokens(tokens: IToken[], tables: ClassifyTables): void {
     if (!payload || !isLexWordPayload(payload)) return;
     const prevPayload = tokens[i - 1]?.payload as TokenPayload | undefined;
     enforceWord(payload, tables, Boolean(prevPayload && isLexWordPayload(prevPayload) && prevPayload.family.kind === "hook"));
+    // A join-relation is a `/ɡ/` or `/h/` word; on `/w/` it has no reading (join-relations.md#join-relations).
+    enforceWordRow("reserved.wJoinRelation", payload, tables);
     enforceSidesRow("stackedHookResume", { word: payload }, tokenSides(tokens, i));
     enforceUnpicked(payload, tokens, i, tables);
     enforceErrorBound(payload, tokens, i, tables);

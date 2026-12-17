@@ -11,5 +11,6 @@ export const STACKED_JOIN_R_POS_FORMS = {
     { job: "joiner", same: "form.roleLetter.joiner" },
     { job: "adjective", same: "form.roleLetter.adjective" },
     { job: "adverb", same: "form.roleLetter.adverb" },
+    { job: "nextDescriber", same: "form.roleLetter.nextDescriber" },
   ],
 } satisfies FormTable;
