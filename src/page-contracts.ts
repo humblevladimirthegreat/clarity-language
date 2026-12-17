@@ -204,7 +204,7 @@ export const generatedTable: PageContract = {
   part: "marker",
   pattern: /<!--\s*generated:\s*([\w-]+)((?:\s+[\w-]+=\S+)*)\s*-->/g,
   label: "generated tables",
-  requires: "each table between this marker and `<!-- /generated -->` is written from the source the marker names by `npm run cheat-sheet-blocks -- --write`; never edit inside the markers",
+  requires: "each table between this marker and its closing `/generated` marker is written from the source the marker names by `npm run cheat-sheet-blocks -- --write`, so it is edited only through that source",
 };
 
 /** The one page a single-page contract covers. */
