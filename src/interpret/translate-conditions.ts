@@ -5,7 +5,7 @@ import { wrapText, type Conditional, type Ctx, type Frames, type Literal, type M
 import { CONDITIONAL, accountReading, becauseDenied, claimTerms, denied, held, hingeDenied, isOrList, name, orRow, plainView, str, termFrames, type NounHinge } from "./translate-helpers.js";
 import { pooled } from "./translate-links.js";
 import { thingKind } from "./translate-numeric.js";
-import { conditionRule } from "./translate-pairs.js";
+import { conditionRule, pairFrame, sayOutcomeRules } from "./translate-pairs.js";
 import { wrapOf } from "./translate-say.js";
 import { readingParts, type Translator } from "./translate.js";
 import { fillRule, rowRules, type RowRule, type RuleFill } from "./translate-rows.js";
@@ -200,6 +200,10 @@ export function hinge(tr: Translator, reading: Reading, frame: Frame, heads: { t
   // R4a-9: a hinge over a say word (`thohem blarth` first): the outcome is the say term, the condition your own claim.
   const sayOut = ctx.wrap?.kind === "say";
   if (sayOut && (mayCond || mayOutcome || mayGate || because)) return bad;
+  // The pair's own rules (hinge.ts), in place of rows 5 to 7: no conditional term, the say term on the outcome's slot.
+  const frames = tr.readingFrames(reading);
+  const sayRules = sayOut && frames.say ? sayOutcomeRules(pairFrame(frames, frame), pairFrame(frames, frames.say)) : undefined;
+  if (sayOut && !sayRules) return bad;
   const condClaim = noun?.claim ?? cond!.claim;
   const condSite = cond ?? reading;
   const universal = body.length > 0;
@@ -265,8 +269,9 @@ export function hinge(tr: Translator, reading: Reading, frame: Frame, heads: { t
     return true;
   }
   const gate: Literal[] = termed ? [{ atom: `holds(${w(member)})`, premise: w(member) }] : [];
-  // Rows 5 to 7, by the conditional's name: the claim (the rule with no premise) and the hinge's rules.
-  const hingeRules = rowRules(HINGE_ROWS[termName]!);
+  // Rows 5 to 7, by the conditional's name: the claim (the rule with no premise) and the hinge's rules. Over a say
+  // word, the pair's rules, which claim no term.
+  const hingeRules = sayRules ?? rowRules(HINGE_ROWS[termName]!);
   const claims = hingeRules.filter((r) => r.body.every((l) => l === "on(Id)"));
   if (termed && mayGate) {
     // R4e-6: row 15 on the term, `{ holds(T) }` and `holds(may(T))`.
@@ -317,7 +322,7 @@ export function hinge(tr: Translator, reading: Reading, frame: Frame, heads: { t
       const head = r.head === "holds(Out)" ? w : (t: string) => held(t, outcome ? o : c);
       const how: RuleFill = {
         values: { Id: ctx.id, Out: h.text, Cond: condText },
-        units: { [rowConditional(r.body.join(", "))]: member, "c(Id)": c, "o(Id)": o },
+        units: { ...(termed ? { [rowConditional(r.body.join(", "))]: member } : {}), "c(Id)": c, "o(Id)": o },
         lead: [...gate, ...body],
         leadFor: [`holds(${member})`],
         ...(outcome ? { sign: h.sign } : unless ? { sign: -1 } : {}),

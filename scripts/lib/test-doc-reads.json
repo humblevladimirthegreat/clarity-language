@@ -5043,7 +5043,7 @@
     "tracked": true
   },
   "src/interpret/translate-pairs.test.ts": {
-    "hash": "8c2799153fac",
+    "hash": "0a3a6eb8b2a9",
     "reads": [
       "tsconfig.json"
     ],
