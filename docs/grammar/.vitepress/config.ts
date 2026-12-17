@@ -29,10 +29,12 @@ if (process.env['BUILD_OFFLINE'] && !existsSync(cmuDict)) {
 }
 
 export default defineConfig({
-  title: 'Ageben Grammar',
+  title: 'Ageben Language',
   description:
     'Learner grammar for Ageben — compassion, rationality, and empowerment encoded in vocabulary and grammar.',
   base: '/grammar/',
+  // The top bar is not sticky: anchors clear only the sticky "On this page" bar
+  scrollOffset: { selector: '.VPLocalNav', padding: 24 },
   // Plain-Markdown copies for AI agents, written by scripts/publish-docs-extras.mjs (served live by llmsDevPlugin in dev)
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/grammar/favicon.svg' }],

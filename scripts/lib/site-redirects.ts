@@ -78,7 +78,7 @@ export function rootIndexHtml(): string {
   <head>
     <meta charset="utf-8" />
     <link rel="canonical" href="${GRAMMAR_HOME}" />
-    <title>Ageben Grammar</title>
+    <title>Ageben Language</title>
     <script>
       (function () {
         var p = location.pathname;
@@ -91,7 +91,7 @@ export function rootIndexHtml(): string {
     </script>
   </head>
   <body>
-    <p><a href="${GRAMMAR_HOME}">Ageben Grammar</a></p>
+    <p><a href="${GRAMMAR_HOME}">Ageben Language</a></p>
     <p>If you opened a specific page, it is not in the grammar.</p>
   </body>
 </html>

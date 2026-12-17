@@ -51,6 +51,18 @@
   }
 }
 
+/* The top bar scrolls away with the page instead of staying fixed; the
+   "On this page" bar then sticks to the top of the window. */
+@media (min-width: 960px) {
+  .Layout .VPNav {
+    position: absolute;
+  }
+
+  .Layout .VPLocalNav {
+    top: 0;
+  }
+}
+
 .VPSidebar {
   display: flex;
   flex-direction: column;
