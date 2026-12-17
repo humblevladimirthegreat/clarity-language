@@ -59,7 +59,7 @@ Scope order: a word that does not follow text order (the earlier word covers the
 | [residue-and-former.md#former-climate](../grammar/intermediate/residue-and-former.md#former-climate) | `residue.former` | occasion covers it, wherever each sits |
 | [speech-moves.md#vocative](../grammar/beginner/speech-moves.md#vocative) | `call` | commutes with every frame |
 
-### Frame pairs (47)
+### Frame pairs (46)
 
 Frame pairs: two frames that do not compose by their wraps.
 
@@ -86,7 +86,6 @@ Frame pairs: two frames that do not compose by their wraps.
 | [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `pair` | holder over sake: 2 rules of its own |
 | [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `pair` | holder over stance.may (seam): 2 rules of its own |
 | [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `pair` | holder over stance.may: 1 rule of its own |
-| [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `pair` | notional (seam) over mirative\|sake\|contrary\|say\|intention\|ability\|phase\|residue\|occasion\|binder: no solver row yet |
 | [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `pair` | stance.channel\|stance.may (seam) over mirative\|ability\|phase\|residue\|notional: no solver row yet |
 | [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `pair` | stance.may (seam) over hinge: no solver row yet |
 | [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `pair` | stance.may (seam) over intention\|sake: no solver row yet |
