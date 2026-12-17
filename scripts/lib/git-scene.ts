@@ -144,7 +144,8 @@ export const TMP_MARK = "<tmp>";
  */
 function markFolder(text: string, folder: string, mark: string): string {
   const escaped = folder.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return text.replace(new RegExp(`(?<![\\w.-])${escaped}(?![\\w-])`, "g"), mark);
+  // Not after `>`: a folder right after a mark already placed (`<root>/tmp/…`) is a path inside it.
+  return text.replace(new RegExp(`(?<![\\w.>-])${escaped}(?![\\w-])`, "g"), mark);
 }
 
 /** `text` with the scene's folders as their placeholders: the root, then the origin, then the temp folder that holds both. */

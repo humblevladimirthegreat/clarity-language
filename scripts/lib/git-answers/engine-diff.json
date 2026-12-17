@@ -211,7 +211,7 @@
       "calls": [
         {
           "runner": "clean.git",
-          "cwd": "<root><tmp>/worktrees/run-a.U1",
+          "cwd": "<root>/tmp/worktrees/run-a.U1",
           "args": [
             "rev-parse",
             "--absolute-git-dir"
@@ -266,7 +266,7 @@
         },
         {
           "runner": "clean.git",
-          "cwd": "<root><tmp>/worktrees/run-a.U1",
+          "cwd": "<root>/tmp/worktrees/run-a.U1",
           "args": [
             "rev-parse",
             "--absolute-git-dir"
@@ -277,7 +277,7 @@
         },
         {
           "runner": "clean.git",
-          "cwd": "<root><tmp>/worktrees/run-a.U1",
+          "cwd": "<root>/tmp/worktrees/run-a.U1",
           "args": [
             "rev-parse",
             "--absolute-git-dir"
@@ -313,7 +313,7 @@
       "calls": [
         {
           "runner": "clean.git",
-          "cwd": "<root><tmp>/worktrees/run-a.U1",
+          "cwd": "<root>/tmp/worktrees/run-a.U1",
           "args": [
             "rev-parse",
             "--absolute-git-dir"
@@ -368,7 +368,7 @@
         },
         {
           "runner": "clean.git",
-          "cwd": "<root><tmp>/worktrees/run-a.U1",
+          "cwd": "<root>/tmp/worktrees/run-a.U1",
           "args": [
             "rev-parse",
             "--absolute-git-dir"
@@ -379,7 +379,7 @@
         },
         {
           "runner": "clean.git",
-          "cwd": "<root><tmp>/worktrees/run-a.U1",
+          "cwd": "<root>/tmp/worktrees/run-a.U1",
           "args": [
             "rev-parse",
             "--absolute-git-dir"
@@ -390,7 +390,7 @@
         },
         {
           "runner": "clean.git",
-          "cwd": "<root><tmp>/worktrees/run-a.U1",
+          "cwd": "<root>/tmp/worktrees/run-a.U1",
           "args": [
             "rev-parse",
             "--path-format=absolute",
@@ -402,7 +402,7 @@
         },
         {
           "runner": "clean.git",
-          "cwd": "<root><tmp>/worktrees/run-a.U1",
+          "cwd": "<root>/tmp/worktrees/run-a.U1",
           "args": [
             "rev-parse",
             "--absolute-git-dir"
@@ -427,7 +427,7 @@
       "calls": [
         {
           "runner": "clean.git",
-          "cwd": "<root><tmp>/worktrees/run-a.U1",
+          "cwd": "<root>/tmp/worktrees/run-a.U1",
           "args": [
             "rev-parse",
             "--absolute-git-dir"
@@ -482,7 +482,7 @@
         },
         {
           "runner": "clean.git",
-          "cwd": "<root><tmp>/worktrees/run-a.U1",
+          "cwd": "<root>/tmp/worktrees/run-a.U1",
           "args": [
             "rev-parse",
             "--absolute-git-dir"
@@ -493,7 +493,7 @@
         },
         {
           "runner": "clean.git",
-          "cwd": "<root><tmp>/worktrees/run-a.U1",
+          "cwd": "<root>/tmp/worktrees/run-a.U1",
           "args": [
             "rev-parse",
             "--absolute-git-dir"
