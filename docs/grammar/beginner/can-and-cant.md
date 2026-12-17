@@ -79,11 +79,11 @@ English *can* and *can't* usually sit in front of the verb (*can sing*, *can't s
 #### Can (`xa`)
 <a id="can"></a>
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #can-xa | rows 831bb95d925e | prose 8dc409ed2977 | first stamp by agent 2026-12-12
+stamp: #can-xa | rows dc1d36f17a2f | prose 8dc409ed2977 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/intention/ability.ts)
 row abilitySlot | word | allowed | rejects abilitySlot
   slot: v|g
-  also cites: can-and-cant.md#can-xa
+  also cites: can-and-cant.md#can-xa, conversation-length.md#conversation-length
   accept: zazozon vozuyexal.
   reject: zodozexal vowurol.
 -->
