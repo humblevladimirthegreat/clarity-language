@@ -396,6 +396,23 @@ describe("enforce-rows: the both-sides rows", () => {
     assert.equal(raised(() => enforceSidesRow("stackedHookResume", { word: oer }, { before: [word("za", "z")], after: [word("ve", "v")] })), "stackedHookResume");
   });
 
+  it("names the span in its error: the word on each side that is there, around the hook", () => {
+    const detail = (sides: { before: never[]; after: never[] }) => {
+      let message = "";
+      assert.throws(() => enforceSidesRow("stackedHookResume", { word: oer }, sides), (error) => {
+        message = error instanceof ConstructionError ? error.message : `not a ConstructionError: ${String(error)}`;
+        return true;
+      });
+      return message.split(":")[0];
+    };
+    assert.equal(detail({ before: [word("wa", "w"), word("za", "z")], after: [word("ve", "v")] }), "za oer ve");
+    assert.equal(detail({ before: [word("za", "z")], after: [] }), "za oer");
+    assert.equal(detail({ before: [], after: [word("zo", "z")] }), "oer zo");
+    assert.equal(detail({ before: [], after: [] }), "oer");
+    // A word with no letter is there, though it is no partner.
+    assert.equal(detail({ before: [word("za", "z")], after: [word("uel", undefined)] }), "za oer uel");
+  });
+
   it("passes over the skipped letters on skipSide only", () => {
     const row = {
       id: "stackedHookResume",

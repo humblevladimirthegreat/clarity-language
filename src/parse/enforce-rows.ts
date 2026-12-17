@@ -757,7 +757,8 @@ function sidesRow(id: string): RejectionRow {
 /**
  * Runs a both-sides partner row (by id) on a word its slots pick out: the nearest word on each side, passing over the
  * partner's `skip` letters (on `skipSide` only, when it is given), must be there (`required`) and agree (`agree`); an
- * `optional` partner is checked only when both are there.
+ * `optional` partner is checked only when both are there. The error names the span: the nearest word on each side
+ * that is there, around the word (`zazozon oer wemem`; `zazozon oer` with nothing after).
  */
 export function enforceSidesRow(id: string, placed: Placed, sides: Sides): void {
   runSidesRow(sidesRow(id), placed, sides);
@@ -778,16 +779,17 @@ function runSidesRow(row: RejectionRow, placed: Placed, sides: Sides): void {
   const agree = AGREE[partner.agree!];
   const nearest = (words: readonly LexWord[], side: "before" | "after") => {
     const skip = partner.skipSide === undefined || partner.skipSide === side ? (partner.skip as readonly string[] | undefined) : undefined;
-    const word = words.find((w) => !skip?.includes(w.pos ?? ""));
-    return word && agree.has(word) && slotMatches(partner.slot, word) ? word : undefined;
+    return words.find((w) => !skip?.includes(w.pos ?? ""));
   };
-  const before = nearest(sides.before, "before");
-  const after = nearest(sides.after, "after");
-  if (!before || !after) {
-    if (partner.need === "required") throw new ConstructionError(row.rejection, placed.word.raw);
-    return;
-  }
-  if (!agree.same(before, after)) throw new ConstructionError(row.rejection, `${before.raw} ${placed.word.raw} ${after.raw}`);
+  const fits = (word: LexWord | undefined) => (word && agree.has(word) && slotMatches(partner.slot, word) ? word : undefined);
+  const nearBefore = nearest(sides.before, "before");
+  const nearAfter = nearest(sides.after, "after");
+  const before = fits(nearBefore);
+  const after = fits(nearAfter);
+  if (before && after && agree.same(before, after)) return;
+  if ((!before || !after) && partner.need !== "required") return;
+  // The error names the span the row compared: the word on each side that is there, and the word between them.
+  throw new ConstructionError(row.rejection, [nearBefore?.raw, placed.word.raw, nearAfter?.raw].filter((raw) => raw !== undefined).join(" "));
 }
 
 /** A rule a row names as `predicate` over a scope's units: a test no count or slot field can state, kept as code under the row's id. */
