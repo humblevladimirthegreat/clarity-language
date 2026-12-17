@@ -41,8 +41,8 @@ English *contrary to the plan*, *against the rules*, and *contrary to what I was
 ### Contrary to a stance (`uom`) {#contrary-to-stance}
 <!-- Agent summary: hook `uom` *contrary to* right before a `/th/` stance word or an intention adverb → `uom` + that word = one unit, about just that word: it says what the event goes against and no longer applies to the claim: `zazozon vowurol thagom.` = I plan for Azozon to walk (no claim that the walk happens); `zazozon vowurol uom thagom.` = Azozon walks, contrary to my plan. The stance keeps its endings (`thagor` / `thagom` / `thagol`); a plan after `uom` is your own. On a command, request or prohibition = a reluctant or defiant order: `yol vowurol uom thagom.` In a question, `uom` + its stance stay yours and outside what is asked: `yel zazozon vowurol uom thagom.` Only the stance right after `uom` is what the event goes against; a stance or plan anywhere else in the clause still applies to the claim on its own, and neither it nor the `uom` pair covers the other: `zazozon vowurol uom thagom thomam.` = may be walking, contrary to my plan. Before a fence (`uom thagom zual godozel vowurol.`) the pair still goes with each member. The word after `uom` must say something the event can go against: a plan, a say word, a channel, or hope, the one speaker attitude there: `zazozon vowurol uom theguyom.` = Azozon walks, against my hopes (the outcome was still open); no other attitude (`tholezem`) follows `uom`. Not a sake word → an unmet sake word on the clause: `zazozon vowurol thudathum blalazun.` ≠ *despite the rain* = `uom` or `thezem` + a noun in `/b/` (`zazozon vowurol uom blerulal.`); ≠ *although* + sentence = `thezem blarl` + that sentence (goes against an event; a stance word alone cannot fill the sentence after `blarl`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #contrary-to-stance | rows 90cd9f078a3a | prose 4c65841739a5 | confirmed by agent 2026-12-17, prose changed
-rows: 9 (src/grammar/residue/contrary.ts)
+stamp: #contrary-to-stance | rows bbabb3d86c0f | prose 3a3026484d41 | confirmed by agent 2026-12-17, prose changed
+rows: 3 (src/grammar/residue/contrary.ts)
 family contrary | seat body | order text | forms hookJob:zone/clause
   composes with: stance.may, force, stance.channel, intention, attitude, sake, mirative
   in a short reply: carried
@@ -54,7 +54,7 @@ row sentence.hookUnit.zone | placement | allowed
   prefer: slot zones | realizer zoneGloss
   predicate: isZoneStance (kept as code)
   solve: fn zoneOf
-  also cites: contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#contrary-to-say, contrary-to.md#contrary-to-say
+  also cites: contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#contrary-to-say, contrary-to.md#contrary-to-say
   accept: zazozon vowurol uom thagom.
   reject: zazozon vowurol uom thomam. (zoneKind)
 pair attitude over sake: data-driven
