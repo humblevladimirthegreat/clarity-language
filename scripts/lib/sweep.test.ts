@@ -76,8 +76,9 @@ describe("sweep counts", () => {
 describe("self-answer counts", () => {
   const tables = loadDefaultTables();
   const example = (text: string): WholeExample => ({ file: "f.md", text, reading: buildLog([{ speaker: "s", at: 0, text }], tables).readings[0]! });
-  // The first answers its own question, and its denial answers no; the set join's question answers unknown today.
-  const fixture = [example("zazozon vowurol."), example("zalazun veruvol xal zahelan vezuvel.")];
+  // The first answers its own question, and its denial answers no. The second's speaker fits only its own turn's, and
+  // the check's question has no turn, so it answers unknown; with no verb, its denial is not tried.
+  const fixture = [example("zazozon vowurol."), example("zuwen gonumul.")];
 
   it("asks with yel after any call, and denies a lone verb with vul after it, keeping the end mark", () => {
     assert.equal(questionOf("zazozon vowurol.", fixture[0]!.reading), "yel zazozon vowurol.");
@@ -91,7 +92,7 @@ describe("self-answer counts", () => {
     assert.deepEqual(counts.tried, { asserted: 2, denied: 1 });
     const misses = Object.keys(counts.self!);
     assert.ok(misses.length > 0 && misses.every((k) => k.startsWith("asserted:")), misses.join(", "));
-    assert.deepEqual(selfTexts(self.misses, ["asserted"]).map((r) => r.text), ["zalazun veruvol xal zahelan vezuvel."]);
+    assert.deepEqual(selfTexts(self.misses, ["asserted"]).map((r) => r.text), ["zuwen gonumul."]);
     assert.ok(formatCounts(counts).includes("self-answer, tried: asserted 2, denied 1; missed: 1"));
   });
 
