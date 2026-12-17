@@ -1,6 +1,0 @@
-HANDOFF
-- Phase 1 was the preflight only: the work map (34 Done items, 8 clusters), then a hand-off before C1, whose size (about 71k) was more than the 66k left under the context threshold. No file but the handoff changed. D7, D10, D25 and D26 already held at the story's start (items 10, 6's reservation row, 28 and 29), so they need no work.
-- Decisions settled from one researcher each, recorded in the handoff for the cluster that carries them out (no ledger line yet, since nothing is carried out): item 3, `yur` is a directive act (high); item 25, a holder's view covers the imagined scene (flagged). No blocking decision.
-- Incidents: none
-- Checks: verify --changed: PASS, 0 new, 0 resolved, 0 baseline still open (every job passed; 0 pages, 2 test files; 31s). No full verify: the phase's only change is the handoff, Markdown outside `docs/grammar/`; the start baseline with `--harness` passed on 8b69c104d.
-- Inefficient: the preflight took 134k of context before the first cluster, most of it the story, the epic, three procedure sections and two meta pages read whole, and row slices read to learn that four Done items already held; the story's breakdown did not say which items the tree had already settled.
