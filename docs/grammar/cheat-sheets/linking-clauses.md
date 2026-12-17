@@ -44,6 +44,8 @@ The vowels match the act words: `yal` statement, `yol` command, `yel` question, 
 
 After `dorl` / `dorm` or `durl` / `durm` filling `/d/`, when the outer sentence has one plain `/b/` (the person told), the one told is the doer of a clause with no `/z/`. Everywhere else, a clause with no `/z/` says nothing about who does it, so write the `/z/` to say who. The clause runs to the end of the written sentence.
 
+<PageBreak />
+
 ### Pointing back {#back}
 
 `-rth` points back at content already said, so nothing follows it. The vowel picks the kind, and the word stands for the most recent content of that kind.
@@ -55,8 +57,6 @@ After `dorl` / `dorm` or `durl` / `durm` filling `/d/`, when the outer sentence 
 | [`derth`](/stand-in-vowels#stand-in-back) | the last question | *that question* | I |
 | [`dorth`](/stand-in-vowels#stand-in-back) | the last instruction | *that (instruction)* | I |
 | [`durth`](/stand-in-vowels#stand-in-back) | the last *not* / *lest* content | *not* (*I hope not*) | I |
-
-<PageBreak />
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
@@ -87,6 +87,8 @@ A stand-in with `-rn` is a fixed word for the kind of content its vowel names. O
 | [Decline](/stand-in-roles#speech-act-verbs) | `zazozon vuern zazozon vehohel.` | *Azozon declines to sit.* | A |
 | [It is … that](/stand-in-roles#sentence-as-subject) | `gamahum zarl zazozon vowurol.` | *It is hard for Azozon to walk.* | A |
 | [Nested](/nested-dependents#nested-dependents) | `zazozon guzemel thahum blarl zalazun vowurol thahum blarl zahelan vezuvel.` | *Azozon is sleepy because Alazun walks because Ahelan sleeps.* (Ahelan's sleep is why Alazun walks) | A |
+
+<PageBreak />
 
 ### Times with a noun {#time-nouns}
 
@@ -224,6 +226,8 @@ Plain *in*, *on*, *at*, *from*, *toward* are [hooks](/extra-noun-hooks#extra-nou
 | [From, toward](/locative-relations#locative-relations) | `zazozon ul blezahol vowurol oel bledavol.` | *Azozon walks from a station toward a train.* | I |
 | [Out of, in](/locative-relations#locative-relations) | `zalazun ual blohahal veruvol al bledavol.` | *Alazun runs out of a house into a train.* | I |
 
+<PageBreak />
+
 ### Of {#of}
 
 English *of* names how one noun relates to another. The `/b/` is what comes after *of*.
@@ -238,8 +242,6 @@ English *of* names how one noun relates to another. The `/b/` is what comes afte
 | [`hehugom` / `gehugom`](/of-relations#of-relations) | what a work or act is about | *about* | I |
 | [`haham` / `gaham`](/of-relations#of-relations) | origin | *from* (origin) | I |
 | [`gozowum`](/of-relations#of-relations) | a portion cut from a whole | *a piece of* / *a slice of* | I |
-
-<PageBreak />
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
@@ -267,6 +269,8 @@ Put the tie root on `/ɡ/` with `-m`, then the other person in `/b/`.
 | [Friends](/social-ties#social-relations) | `zazozon zalazun zal gamayam.` | *Azozon and Alazun are friends.* | B |
 | [In the care of](/social-ties#social-relations) | `zalazun gabolem blazozon.` | *Alazun is in Azozon's care.* | B |
 
+<PageBreak />
+
 ### As of {#as-of}
 
 Whose-now, the "now" a clause is measured from, is the moment of speaking unless you move it. `henam` claims the moment as real; `hunom` names it as a placeholder that you are not claiming. `/h/` covers the clause, `/ɡ/` one noun, `/w/` the adjective right after, `/th/` the stances. A clause takes one pair (the *as-of* word and the moment in the `/b/` after it); to keep the same whose-now, repeat the word with `-r` and no `/b/`.
@@ -285,14 +289,14 @@ Whose-now, the "now" a clause is measured from, is the moment of speaking unless
 | [`thunom`](/as-of#stance-as-of) | stances as of a now you are not claiming | *I would think / I'd feel* | A |
 | [`thenar` / `thunor`](/as-of#stance-as-of) | resume that stance-now | *still as I saw it then* | A |
 
-<PageBreak />
-
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
 | [As of a date](/as-of#as-of) | `zalazun haram henam bl_#22,7 vudurul.` | *As of 22 July, Alazun had left and was still gone.* | A |
 | [Resume the same now](/as-of#as-of) | `zalazun haram henam bl_#22,7 vudurul. xazozon haram henar vowurol.` | *…As of that same day, Azozon's walk still counted too.* | A |
 | [Stance then](/as-of#stance-as-of) | `zalazun thenam bl_#22,7 thomam vudurul.` | *On 22 July, I thought Alazun might leave.* | A |
 | [Back then](/as-of#stance-as-of) | `zalazun thenam blrul thomam vudurul.` | *Back then, I thought Alazun might leave.* | A |
+
+<PageBreak />
 
 ## Same root as {#roots}
 

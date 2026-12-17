@@ -100,7 +100,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 
 ## `/ɡ/` words {#g-words-2}
 
-<!-- generated: overlays pos=g skip=22 -->
+<!-- generated: overlays pos=g skip=22 take=22 -->
 | Ageben | English | Taught in | Stage |
 |--------|---------|-----------|-------|
 | `gerahom` | locative along (following the long side of one landmark) | [Past, along, opposite, beyond](/locative-relations#path-and-far-side) | I |
@@ -125,6 +125,15 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `gozowum` | of-relation piece-of (a portion cut from a whole) | [Of relations (part of, cup of, made of, from)](/of-relations#of-relations) | I |
 | `guan` | join-relation without or excluding (adjective) | [Join-relations](/join-relations#join-relations) | I |
 | `guen` | join-relation open to anything but (adjective) | [Join-relations](/join-relations#join-relations) | I |
+<!-- /generated -->
+
+<PageBreak />
+
+## `/ɡ/` words {#g-words-3}
+
+<!-- generated: overlays pos=g skip=44 -->
+| Ageben | English | Taught in | Stage |
+|--------|---------|-----------|-------|
 | `gulom` | of-relation material (constitution) | [Of relations (part of, cup of, made of, from)](/of-relations#of-relations) | I |
 | `gun` | join-relation against or anti- (adjective) | [Join-relations](/join-relations#join-relations) | I |
 | `gunom` | AS-OF clause hinge (unasserted whose-now / placeholder now) | [As-of (whose now)](/as-of#as-of) | A |
@@ -395,6 +404,8 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `wuvum` | NO-LONGER phasal (the state has stopped); -m could change | [How far a change has come](/already-still-yet#stage-of-change) | B |
 | `wuvur` | NO-LONGER phasal (the state has stopped); -r paused: expected to resume | [How far a change has come](/already-still-yet#stage-of-change) | B |
 <!-- /generated -->
+
+<PageBreak />
 
 ## Same-role words {#same-role-words}
 
