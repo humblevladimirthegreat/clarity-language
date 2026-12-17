@@ -52,7 +52,8 @@ Write the report to the path your prompt names as your last tool call, after you
 - the first line: `DONE` (the Definition of Done holds and the handoff is deleted), `HANDOFF` (a next phase goes on from your handoff) or `PARKED` (a decision is the user's, or a Bash failure stopped you);
 - `- Incidents:` each leaf that failed or was started again, each handoff you had to fix, each closed file you fixed, any mismatch, or `none`; the line is required;
 - `- Checks:` your final `verify` line;
-- `- Inefficient:` anything wasteful in the phase, or `none`.
+- `- Inefficient:` anything wasteful in the phase, or `none`;
+- `- Same fix again:` each root-cause idea you wrote by `conducting.md#same-fix-again`, or `none`.
 
 On `PARKED` the report ends with an `## Open decisions` section in the shape of `conducting.md#open-decisions`: each decision a numbered item with a bold title, its options lettered (`   - (a) …`), a **Class:** line, and a **Recommendation (confidence):** line naming one option. The runner parses it into the story's park; a section that departs from the shape parks nothing and stops the story with the check's reasons.
 

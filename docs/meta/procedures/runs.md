@@ -76,12 +76,14 @@ HANDOFF
 - Incidents: none
 - Checks: verify: PASS …
 - Inefficient: none
+- Same fix again: none
 ```
 
 - **First line:** the outcome alone. `DONE` when the story's Definition of Done holds and the handoff is deleted; `HANDOFF` when a next phase goes on from the handoff this phase wrote; `PARKED` when a decision is the user's ([a parked story](queues.md#a-parked-story)).
 - **`- Incidents:`** each leaf that failed or was started again, each handoff the phase had to fix, and anything else the next phase or the retro must know, or `none`.
 - **`- Checks:`** the phase's final verify line.
 - **`- Inefficient:`** anything wasteful in the phase, or `none`.
+- **`- Same fix again:`** each root-cause idea the phase wrote by [the same-fix-again rule](conducting.md#same-fix-again), or `none`. The runner reads a report with no such line as `none`.
 
 [The retro gate](queues.md#the-retro-gate) reads the first line and **Incidents:**: a phase whose report is not `DONE`, or whose **Incidents:** is missing or anything but `none`, makes the story's retro run.
 
@@ -111,7 +113,7 @@ The runner:
 
 The runner:
 
-5. When a phase reports `DONE` and the handoff is gone ([phases and rebases](queues.md#phases-and-rebases)), ends the run. A run in a worktree first merges and cleans up ([merging the run branch](#merging-the-run-branch)). Then, unless [the retro gate](queues.md#the-retro-gate) skips it, it starts the `retro` agent once, in the background and in the main checkout, with the story's id, every session id of the run (its own, and each phase owner's from `tmp/state/full-runs.jsonl`), and each phase report's **Inefficient:** line, and doesn't wait for it. It tells the user:
+5. When a phase reports `DONE` and the handoff is gone ([phases and rebases](queues.md#phases-and-rebases)), ends the run. A run in a worktree first merges and cleans up ([merging the run branch](#merging-the-run-branch)). Then, unless [the retro gate](queues.md#the-retro-gate) skips it, it starts the `retro` agent once, in the background and in the main checkout, with the story's id, every session id of the run (its own, and each phase owner's from `tmp/state/full-runs.jsonl`), and each phase report's **Inefficient:** and **Same fix again:** lines, and doesn't wait for it. It tells the user:
    - the phases run
    - the decisions the phase owners settled for review, the story's lines of the [agent decisions ledger](backlog.md#agent-decisions) (`npm run backlog -- review`)
    - what the run cost in both windows (`--deltas`)
