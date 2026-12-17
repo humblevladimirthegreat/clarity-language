@@ -104,6 +104,7 @@ describe("round trip", () => {
       ["zaxual bluzahal vezuvel el blohahal.", ["zaxual bluzahal vezuvel el blohahal."]],
       ["zazozoln vowurol.", ["zazozoln vowurol."]],
       ["zodozer vowurol.", ["zodozer vowurol."]],
+      ["zuoxuvuvur vezuvel.", ["zuoxuvuvur vezuvel."]],
       ["zazozonx vowurol.", ["zazozonx vowurol."]],
       ["zawanx vowurol.", ["zawanx vowurol."]],
       ["zazozon vozuyelx", ["zazozon vozuyelx."], "asSentence"],

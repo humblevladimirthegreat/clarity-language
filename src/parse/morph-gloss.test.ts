@@ -77,6 +77,8 @@ const LINES: [string, string][] = [
   ["zalazun haram henam bl_#22,7 vudurul.", "z-Alazun | h-RESIDUE | [h-as-of.ledger | bl-_#22,7] | v-departure"],
   // A role compound's **-r** with no antecedent keeps its arrow, as a plain noun's does.
   ["zwuzoguyor vezuvel.", "z-←episode-agent-construct | v-sleep"],
+  // So does a hook prefix's, so it never glosses as its **-l**.
+  ["zuoxuvuvur vezuvel.", "z-←against-x-fight | v-sleep"],
   // mid-word x families
   ["aloxolowon", "wish-x-guidance"],
   ["thuwathem", "th-competence-ought-unasked"],

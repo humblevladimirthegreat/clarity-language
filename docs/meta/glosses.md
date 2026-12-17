@@ -379,6 +379,7 @@ A [resume](/pronouns#resume-r) spells its antecedent's whole stem, so the antece
 | Resume of a content word | `vezuver` | `v-←sleep` |
 | Pinned resume (**-rl** / **-rm**) | `dodozerl` / `zodozerm` | `d-←dog.pinned` / `z-←loyalty.pinned` |
 | Resumed ability host (**-r**) | `vowuroxar` | `v-←walk-able`, with or without an antecedent |
+| Resumed hook prefix (**-r**) | `zuoxuvuvur` | `z-←against-x-fight`, with or without an antecedent |
 | Resumed *as-of* word (**-r**, no `/b/`; [as-of](/as-of#as-of)) | `henar` / `thenar` / `wenar` / `hunor` | `h-←as-of.ledger` / `th-←as-of.ledger` / `w-←as-of.ledger` / `h-←as-of.bookmark` (a hosted `henam` stays `[h-as-of.ledger \| bl-…]`) |
 | Compound name | `zaboduxezalar` | `z-←Abodun-x-Ezalan` |
 | Resume of one of a name (**-ln**) | `zazozor` after `dazozoln` | `z-←Azozon.instance` |

@@ -465,7 +465,7 @@ export function builtValues(word: LexWord): Record<string, string> {
 }
 
 /** A built word's stem: its roots, parts joined at `x`; a listed hook compound's whole stem (`owurolul`). */
-function stemOf(word: LexWord): string {
+export function stemOf(word: LexWord): string {
   const family = word.family;
   // A lateral's stem is its arrow root; what it faces from is its `anchor` (builtValues).
   if (family.kind === "x" && family.xFamily === "lateral") return family.leftRoots.join("");
