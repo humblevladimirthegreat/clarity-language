@@ -9,11 +9,11 @@ import { ConstructionError } from "./enforce.js";
 import { nextUnit } from "./hook-jobs.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun } from "./resolve.js";
 import { isLoneTopic, sentenceBeforeReply, verblessKind, type VerblessContext } from "./verbless.js";
-import { joinHook, RANK_SERIES, RESPECTIVELY_ENDINGS, actWord } from "./series.js";
+import { joinHook, RANK_SERIES, RESPECTIVELY_ENDINGS, TIME_JOINS, actWord } from "./series.js";
 import type { Position } from "../grammar/types.js";
 import type { LexWord, Unit, CoordShared, HUnit, Hosted, NpCoord, ParseResult, Clause, LeftEdge, IslandUnit, TurnWordMods } from "./types.js";
 import { doubledVerbSlot } from "./verb-items.js";
-import { hingeSense } from "./scope.js";
+import { hingeSense, restrictorOccasions } from "./scope.js";
 import { unitWord } from "./slot-match.js";
 
 /**
@@ -410,6 +410,92 @@ function sameRoleNps(prev: Unit | undefined, next: Unit | undefined): boolean {
 function beforeVerb(units: Unit[], at: number): boolean {
   const verb: Unit["kind"] = units.some((u) => u.kind === "vp") ? "vp" : "predicate";
   return !units.slice(0, at).some((u) => u.kind === verb) && units.slice(at + 1).some((u) => u.kind === verb);
+}
+
+/**
+ * A restrictor that ends a list of occasions needs one before it: only the eight of `TIME_JOINS` (`hal` *never*,
+ * `hual` *always*, `har` *sometimes* …) stand bare, on `/h/` and on `/w/` (more-occasions.md#more-occasions; D-98).
+ * `listed` says whether the site found an occasion: on `/h/` the reader's list (`restrictorOccasions`, scope.ts), on
+ * `/w/` the `/w/` word right before it in its run that is no restrictor. A hooked join's join part is its own row's
+ * (`hookedJoinRestrictor`). Code, not `bareRestrictor`'s row: no partner field states a run that a frame word ends.
+ */
+export function enforceRestrictorOccasion(word: LexWord, listed: boolean): void {
+  if (listed || word.reading !== "restrictor" || word.family.kind !== "joinMarker" || joinHook(word)) return;
+  if (!TIME_JOINS.has(word.family.series + (word.ending ?? ""))) throw new ConstructionError("bareRestrictor", word.raw);
+}
+
+/** An `/h/` word that can be an occasion where the reader keeps no list: any but a restrictor. */
+function isOccasionWord(word: LexWord | undefined): boolean {
+  return word?.pos === "h" && word.reading !== "restrictor";
+}
+
+/** The `/h/` words a list shares after its join (`… val herulal`) are a run too: a restrictor there takes the shared `/h/` word before it. */
+function enforceSharedRestrictors(shared: readonly CoordShared[]): void {
+  shared.forEach((item, i) => {
+    if (isScaleShared(item) || item.word.pos !== "h") return;
+    const before = shared[i - 1];
+    enforceRestrictorOccasion(item.word, before !== undefined && !isScaleShared(before) && isOccasionWord(before.word));
+  });
+}
+
+/**
+ * Each `/h/` restrictor of a unit list against its occasions: the reader's list, or the `/h/` word a list's join shares
+ * right before it (`… val herulal hol`), which the reader's list does not hold. `lead` is that word where it stands
+ * before the whole unit list (a verb list's shared units).
+ */
+function enforceListRestrictors(units: readonly Unit[], lead?: LexWord): void {
+  const occasions = restrictorOccasions(units);
+  units.forEach((unit, i) => {
+    if (unit.kind !== "h" || unit.unit.word.pos !== "h") return;
+    const prev = units[i - 1];
+    const before = i === 0 ? lead : prev!.kind === "h" ? undefined : unitWords(prev).at(-1);
+    enforceRestrictorOccasion(unit.unit.word, occasions.has(unit.unit.word) || isOccasionWord(before));
+  });
+}
+
+/**
+ * The walk that holds each restrictor to its occasions (row `bareRestrictor`): the `/h/` restrictors of every unit
+ * list and of the words a join shares, and the `/w/` restrictors of every run. `enforceResult` runs it last, so a
+ * narrower rule names the sentence first. A `citation` (`citesOneWord`) is not held to it.
+ */
+export function restrictorVisitor(citation: boolean): Visitor {
+  // The `/w/` word before, while the walk is inside one run of `/w/` words: it visits a host's run in text order, then the host.
+  let run: LexWord | undefined;
+  return {
+    // A `/w/` restrictor's occasion is the `/w/` word right before it in its run, an earlier restrictor apart.
+    word(word, slot) {
+      const inRun = slot === "modifier" || slot === "hookModifier";
+      if (inRun) enforceRestrictorOccasion(word, run !== undefined && run.reading !== "restrictor");
+      run = inRun ? word : undefined;
+    },
+    join(_join, site) {
+      if (site.kind !== "clauseCoord") enforceSharedRestrictors(site.coord.parts[site.index]!.shared);
+    },
+    enter(node) {
+      if (node.kind === "clause" && !citation) enforceListRestrictors(node.clause.units);
+      if (node.kind === "island" && !islandClauseGroup(node.island.units)) enforceListRestrictors(node.island.units);
+      if (node.kind !== "vp") return;
+      for (const part of node.coord.parts) {
+        for (const item of part.itemUnits ?? []) enforceListRestrictors(item.units);
+        const lead = part.shared.at(-1);
+        if (part.sharedUnits) enforceListRestrictors(part.sharedUnits, lead && !isScaleShared(lead) ? lead.word : undefined);
+      }
+    },
+  };
+}
+
+/**
+ * A phrase of one `/h/` word, with no end mark, cites the word (`hol`) and is no sentence, so nothing holds it to a
+ * list of occasions.
+ */
+export function citesOneWord(result: ParseResult): boolean {
+  const [turn, ...turns] = result.utterances;
+  const [body, ...bodies] = turn?.bodies ?? [];
+  if (!turn || !body || turns.length || bodies.length || body.punct || body.linker) return false;
+  const { left } = turn;
+  if (left.vocatives.length || left.interjections.length || left.polars.length || left.hook || left.leadForce || left.force) return false;
+  const [unit, ...units] = body.clause.units;
+  return unit?.kind === "h" && !units.length && !unit.unit.modifiers.length && !unit.unit.hosted;
 }
 
 /**

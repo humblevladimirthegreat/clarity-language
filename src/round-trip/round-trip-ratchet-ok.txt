@@ -1270,15 +1270,18 @@ plurality.md ed14db345c zazozon dayan vayebel.
 plurality.md f677e5fd09 zalazunx vehohel.
 plurality.md fb6353cb66 zazozon dobevamx vayebel.
 plurality.md fc9ea38f9b zazozon dawanx vayebel.
+polar-inventory.md 04f2f8c4e9 yom vowurol zayan. yol yael.
 polar-inventory.md 09008ec9c0 yel zalazun vezuvel. yel yoem.
 polar-inventory.md 101a6ef56d yel zarx vowurol. yel zahelan zal.
 polar-inventory.md 2c547724fd yel zazozon veruvol vul. yaol.
 polar-inventory.md 2f30ebd375 yel zalazun vezuvel. yoel.
+polar-inventory.md 329cb753ff yom vowurol zayan. yul yuel.
 polar-inventory.md 3c1f048cf5 yom vowurol zawan. yuel yuel.
 polar-inventory.md 51666cf083 yom vowurol zayan. yuel.
 polar-inventory.md 5d22038f95 yol vowurol zawan. yaol.
 polar-inventory.md 5e95911876 yel zalazun vezuvel. yuor.
 polar-inventory.md 664e4da0df yel dar zazozon vayebel. yel dal.
+polar-inventory.md 6e6224d6af zazozon vowurol. yal yaol.
 polar-inventory.md 72afbfd05c yel zazozon vowurol ul blohahal. yuar.
 polar-inventory.md 750a6fa248 yel zarx vowurol. yel zahelan zam.
 polar-inventory.md 7c362fe9ff yel zazozon vowurol ul blohahal. yuol.

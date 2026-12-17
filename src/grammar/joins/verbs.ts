@@ -220,6 +220,7 @@ export const grammar = {
         { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Only a stance join has a two-vowel `-r`, and only as a question word." },
         { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "Outside a question, only the single-vowel `-r` cells are words." },
         { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "Every vowel takes `-r` there." },
+        { anchor: "more-occasions.md#unspecified-member-r", quote: "`-r` goes only on a restrictor with one vowel, so a two-vowel restrictor such as `hael` or `hual` can't take it." },
       ],
       accept: ["yel thaer zazozon vowurol.", "yel thuor zazozon vowurol.", "yel thuar zazozon vowurol.", "zazozon vowurol veruvol var.", "zazozon vowurol har."],
       reject: [

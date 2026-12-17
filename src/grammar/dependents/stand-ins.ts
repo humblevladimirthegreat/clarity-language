@@ -153,9 +153,10 @@ export const grammar = {
         { anchor: "dependents.md#hinges", quote: "The pair goes last in the main sentence for the same reason [`darl` does](#dependent-clauses): the sentence `blarl` stands for comes right after it." },
         { anchor: "dependents.md#hinges", quote: "Ageben uses two words for this, kept together: a **hinge** word that names the link, then the stand-in **`blarl`**." },
         { anchor: "dependents.md#beginner-fix-it", quote: "A hinge's stand-in is **`blarl`**, never plain `barl`, and with **`blarl`**, `zagayul` becomes a whole sentence of its own." },
+        { anchor: "more-occasions.md#occasions-vs-a-dependent-when", quote: "A restrictor closes a list of occasion words and isn't a hinge, so no sentence can follow it as its occasion." },
       ],
       accept: ["zazozon vowurol thahum blarl zalazun veruvol.", "zodozel vezuvel hewem blarl zalazun vowurol."],
-      reject: ["zazozon vowurol thahum darl zalazun veruvol.", "zodozel vezuvel hewem darl zalazun vowurol.", "zalazun vebumol thezem barl zagayul.", "zazozon vowurol thohem burl zalazun veruvol."],
+      reject: ["zazozon vowurol thahum darl zalazun veruvol.", "zodozel vezuvel hewem darl zalazun vowurol.", "zalazun vebumol thezem barl zagayul.", "zazozon vowurol thohem burl zalazun veruvol.", "zazozon vowurol hal blarl zalazun veruvol."],
     },
 
     // ---- reservation rows ----

@@ -117,6 +117,8 @@ const ROWS: Row[] = [
   { invalid: "zazozon vezuyol darl gohevem zalazun vehohel.", rejection: "unpickedEnding", valid: "zazozon vezuyol darl zalazun vehohel." },
   { invalid: "zazozon wonumuthul gamahum.", rejection: "labelReachSlot", valid: "zazozon gonumuthal." },
   { invalid: "zazozon guwathaol.", rejection: "sakeStackedVowel", valid: "zazozon guwathal." },
+  { invalid: "zazozon vowurol hol.", rejection: "bareRestrictor", valid: "zazozon vowurol heyaham hol." },
+  { invalid: "zazozon wel guzemel.", rejection: "bareRestrictor", valid: "zazozon werulal wel guzemel." },
   { invalid: "zazozon gewuhothal.", rejection: "labelReachArrow", valid: "zazozon gewuhothel blohahal." },
   { invalid: "zodozel vehohel gazuhothel.", rejection: "landmarkLateralBound", valid: "zodozel vehohel gazuhothel blohahal." },
   { invalid: "zual gogozelx.", rejection: "pluralKindAfterUniversal", valid: "zual gogozel" },
