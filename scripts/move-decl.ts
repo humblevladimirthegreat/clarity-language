@@ -177,6 +177,8 @@ function dropSelfImports(file: string, text: string, options: ts.CompilerOptions
 /**
  * Drop from TO's `text` each `export { name } from` FROM specifier whose name is moved, since TO declares it
  * after the move: the whole statement, with its line and one blank line of the pair around it, when no name stays.
+ * An aliased one (`export { moved as m } from` FROM) becomes a local export, `export { moved as m };`, after the names
+ * that stay.
  */
 function dropMovedReExports(file: string, text: string, from: string, moved: Set<string>, options: ts.CompilerOptions): string {
   const sf = parse(file, text);
@@ -186,11 +188,17 @@ function dropMovedReExports(file: string, text: string, from: string, moved: Set
     const hit = ts.resolveModuleName(s.moduleSpecifier.text, file, options, ts.sys).resolvedModule?.resolvedFileName;
     if (!hit || resolve(hit) !== from) continue;
     const els = s.exportClause.elements;
-    const stay = els.filter((e) => e.propertyName || !moved.has(e.name.text));
+    const local = els.filter((e) => e.propertyName && moved.has(e.propertyName.text));
+    const stay = els.filter((e) => !moved.has((e.propertyName ?? e.name).text));
     if (stay.length === els.length) continue;
-    if (stay.length) {
-      const q = s.moduleSpecifier.getText(sf);
-      out = `${out.slice(0, s.getStart(sf))}export ${s.isTypeOnly ? "type " : ""}{ ${stay.map((e) => e.getText(sf)).join(", ")} } from ${q};${out.slice(s.end)}`;
+    const typeWord = s.isTypeOnly ? "type " : "";
+    const listed = (some: readonly ts.ExportSpecifier[]) => some.map((e) => e.getText(sf)).join(", ");
+    const kept = [
+      ...(stay.length ? [`export ${typeWord}{ ${listed(stay)} } from ${s.moduleSpecifier.getText(sf)};`] : []),
+      ...(local.length ? [`export ${typeWord}{ ${listed(local)} };`] : []),
+    ];
+    if (kept.length) {
+      out = `${out.slice(0, s.getStart(sf))}${kept.join("\n")}${out.slice(s.end)}`;
       continue;
     }
     const start = lineStart(out, s.getStart(sf));

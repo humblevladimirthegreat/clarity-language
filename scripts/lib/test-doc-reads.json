@@ -2649,7 +2649,7 @@
     "tracked": true
   },
   "scripts/move-decl.test.ts": {
-    "hash": "8fe09a9d53d0",
+    "hash": "e91da041091b",
     "reads": [
       "tsconfig.json"
     ],
@@ -2891,7 +2891,7 @@
     "tracked": true
   },
   "scripts/verify.test.ts": {
-    "hash": "1d1e7a5a0326",
+    "hash": "cb60a882d062",
     "reads": [
       "package.json",
       "tsconfig.json"
