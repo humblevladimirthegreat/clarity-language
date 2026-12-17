@@ -65436,5 +65436,217 @@
       "id": "rulings-realizer-gaps",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T18:17:37.179Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T18:17:37.174Z",
+      "id": "rulings-realizer-doc-residue",
+      "kind": "taken-up"
+    },
+    "seq": 3633,
+    "subject": {
+      "id": "rulings-realizer-doc-residue",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:17:37.835Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-doc-residue",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3634,
+    "subject": {
+      "id": "rulings-realizer-doc-residue",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:17:37.853Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-doc-residue",
+      "kind": "run-started"
+    },
+    "seq": 3635,
+    "subject": {
+      "id": "rulings-realizer-doc-residue",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:19:52.553Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-clause-composition",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 73
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 72
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 2.1
+      }
+    },
+    "seq": 3636,
+    "subject": {
+      "id": "gap-classes-clause-composition",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:19:52.579Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T18:19:52.572Z",
+      "id": "gap-classes-clause-composition",
+      "kind": "step-begun",
+      "main": "badf7a656fbb5e21d324b5aa3bca2358154465b6",
+      "step": "rebase",
+      "tip": "d4cb09fe16b74d20c773762a8e132473cf002fa7"
+    },
+    "seq": 3637,
+    "subject": {
+      "id": "gap-classes-clause-composition",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:19:52.661Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T18:19:52.654Z",
+      "id": "gap-classes-clause-composition",
+      "kind": "step-begun",
+      "main": "badf7a656fbb5e21d324b5aa3bca2358154465b6",
+      "step": "rebase",
+      "tip": "2c76e2ddfacab89b7d3fa265a9a604e2f092400f"
+    },
+    "seq": 3638,
+    "subject": {
+      "id": "gap-classes-clause-composition",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:19:54.526Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T18:19:54.516Z",
+      "id": "gap-classes-clause-composition",
+      "kind": "step-begun",
+      "main": "badf7a656fbb5e21d324b5aa3bca2358154465b6",
+      "step": "verify",
+      "tip": "bb5306a7be034c853de3dd2f7e24d83c286a121f"
+    },
+    "seq": 3639,
+    "subject": {
+      "id": "gap-classes-clause-composition",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:22:11.599Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-clause-composition",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 73
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 73
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 3640,
+    "subject": {
+      "id": "gap-classes-clause-composition",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:22:11.639Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T18:22:11.631Z",
+      "id": "gap-classes-clause-composition",
+      "kind": "step-begun",
+      "main": "badf7a656fbb5e21d324b5aa3bca2358154465b6",
+      "step": "merge",
+      "tip": "bb5306a7be034c853de3dd2f7e24d83c286a121f"
+    },
+    "seq": 3641,
+    "subject": {
+      "id": "gap-classes-clause-composition",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:22:11.840Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T18:22:11.829Z",
+      "id": "gap-classes-clause-composition",
+      "kind": "step-begun",
+      "main": "41c16f0471e138e735d2a973f49607e0f914d523",
+      "step": "fold",
+      "tip": "bb5306a7be034c853de3dd2f7e24d83c286a121f"
+    },
+    "seq": 3642,
+    "subject": {
+      "id": "gap-classes-clause-composition",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:22:12.299Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T18:22:12.290Z",
+      "id": "gap-classes-clause-composition",
+      "kind": "step-begun",
+      "main": "41c16f0471e138e735d2a973f49607e0f914d523",
+      "step": "cleanup",
+      "tip": "bb5306a7be034c853de3dd2f7e24d83c286a121f"
+    },
+    "seq": 3643,
+    "subject": {
+      "id": "gap-classes-clause-composition",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:22:12.783Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-clause-composition",
+      "kind": "done"
+    },
+    "seq": 3644,
+    "subject": {
+      "id": "gap-classes-clause-composition",
+      "kind": "story"
+    }
   }
 ]
