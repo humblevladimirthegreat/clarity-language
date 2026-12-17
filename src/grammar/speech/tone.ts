@@ -23,7 +23,7 @@ export const grammar = {
         { anchor: "tone-marks.md#showing-your-tone", quote: "A free-standing mark at the start applies to the whole sentence, because every word comes after it:" },
         { anchor: "tone-marks.md#showing-your-tone", quote: "A mark can go on any word, including an act word, and the act stays the same: `!yel zazozon vowurol.` is still that question, with the louder voice on `yel`." },
       ],
-      accept: ["! zazozon vowurol.", "!yel zazozon vowurol.", "! zazozon ?vowurol."],
+      accept: [{ text: "! zazozon vowurol.", teach: true }, { text: "!yel zazozon vowurol.", teach: true }, { text: "! zazozon ?vowurol.", teach: true }],
       reject: [],
     },
     {
@@ -36,7 +36,7 @@ export const grammar = {
         { anchor: "tone-marks.md#showing-your-tone", quote: "It never changes the speech act, because the act word sets that, and the sentence still ends in a period." },
         { anchor: "tone-marks.md#showing-your-tone", quote: "Doubling a mark makes it stronger, and combining two marks mixes their tones:" },
       ],
-      accept: ["zazozon !!vowurol."],
+      accept: [{ text: "zazozon !!vowurol.", teach: true }],
       reject: [],
     },
     {
@@ -49,7 +49,7 @@ export const grammar = {
         { anchor: "tone-marks.md#showing-your-tone", quote: "It never changes the speech act, because the act word sets that, and the sentence still ends in a period." },
         { anchor: "tone-marks.md#showing-your-tone", quote: "Doubling a mark makes it stronger, and combining two marks mixes their tones:" },
       ],
-      accept: ["zazozon ??dodozel vayebel."],
+      accept: [{ text: "zazozon ??dodozel vayebel.", teach: true }],
       reject: [],
     },
     {
@@ -62,7 +62,7 @@ export const grammar = {
         { anchor: "tone-marks.md#showing-your-tone", quote: "It never changes the speech act, because the act word sets that, and the sentence still ends in a period." },
         { anchor: "tone-marks.md#showing-your-tone", quote: "A later one applies only to the words after it, so two of them divide the sentence into two stretches:" },
       ],
-      accept: ["% zazozon vowurol.", "! zazozon % dodozel vayebel."],
+      accept: [{ text: "% zazozon vowurol.", teach: true }, { text: "! zazozon % dodozel vayebel.", teach: true }],
       reject: [],
     },
     {
@@ -75,7 +75,7 @@ export const grammar = {
         { anchor: "tone-marks.md#showing-your-tone", quote: "It never changes the speech act, because the act word sets that, and the sentence still ends in a period." },
         { anchor: "tone-marks.md#showing-your-tone", quote: "Doubling a mark makes it stronger, and combining two marks mixes their tones:" },
       ],
-      accept: ["%% zazozon vowurol."],
+      accept: [{ text: "%% zazozon vowurol.", teach: true }],
       reject: [],
     },
     {
@@ -88,7 +88,7 @@ export const grammar = {
         { anchor: "tone-marks.md#showing-your-tone", quote: "It never changes the speech act, because the act word sets that, and the sentence still ends in a period." },
         { anchor: "tone-marks.md#showing-your-tone", quote: "Moving a word adds no stress, so `&` is the only way to single out one word." },
       ],
-      accept: ["zazozon &dodozel vayebel."],
+      accept: [{ text: "zazozon &dodozel vayebel.", teach: true }],
       reject: [],
     },
     {
@@ -101,7 +101,7 @@ export const grammar = {
         { anchor: "tone-marks.md#showing-your-tone", quote: "It never changes the speech act, because the act word sets that, and the sentence still ends in a period." },
         { anchor: "tone-marks.md#showing-your-tone", quote: "Doubling a mark makes it stronger, and combining two marks mixes their tones:" },
       ],
-      accept: ["zazozon &&dodozel vayebel."],
+      accept: [{ text: "zazozon &&dodozel vayebel.", teach: true }],
       reject: [],
     },
     {
@@ -114,7 +114,7 @@ export const grammar = {
         { anchor: "tone-marks.md#showing-your-tone", quote: "It never changes the speech act, because the act word sets that, and the sentence still ends in a period." },
         { anchor: "tone-marks.md#showing-your-tone", quote: "The last two marks, `%` and `;`, go in the same places:" },
       ],
-      accept: [";zalazun dodozel vayebel."],
+      accept: [{ text: ";zalazun dodozel vayebel.", teach: true }],
       reject: [],
     },
     {
@@ -127,7 +127,7 @@ export const grammar = {
         { anchor: "tone-marks.md#showing-your-tone", quote: "It never changes the speech act, because the act word sets that, and the sentence still ends in a period." },
         { anchor: "tone-marks.md#showing-your-tone", quote: "Doubling a mark makes it stronger, and combining two marks mixes their tones:" },
       ],
-      accept: [";;zalazun dodozel vayebel."],
+      accept: [{ text: ";;zalazun dodozel vayebel.", teach: true }],
       reject: [],
     },
     // Two different marks in one stack (`?!`, `%;`, `&!`). The order they are written in does not matter: `enforceTones`
@@ -144,7 +144,7 @@ export const grammar = {
         { anchor: "tone-marks.md#showing-your-tone", quote: "To mix tones on one word, stack them there: `! zazozon ?!vowurol.` makes the walking both strong and unsure." },
         { anchor: "tone-marks.md#showing-your-tone", quote: "Marks written together with no space between them are a stack, and their order doesn't matter: `?!` and `!?` sound the same." },
       ],
-      accept: ["?! zalazun dodozel vayebel.", "%;zalazun vowurol.", "&!zalazun vowurol.", "! zazozon ?!vowurol.", "!?zalazun dodozel vayebel."],
+      accept: [{ text: "?! zalazun dodozel vayebel.", teach: true }, { text: "%;zalazun vowurol.", teach: true }, { text: "&!zalazun vowurol.", teach: true }, { text: "! zazozon ?!vowurol.", teach: true }, "!?zalazun dodozel vayebel."],
       reject: [],
       same: [["?!zalazun dodozel vayebel.", "!?zalazun dodozel vayebel."]],
     },
@@ -159,7 +159,7 @@ export const grammar = {
         { anchor: "tone-marks.md#showing-your-tone", quote: "It never changes the speech act, because the act word sets that, and the sentence still ends in a period." },
         { anchor: "tone-marks.md#showing-your-tone", quote: "A mark in front of the role letter applies to all of the span:" },
       ],
-      accept: ["zazozon ?d[azozon] vezuyol."],
+      accept: [{ text: "zazozon ?d[azozon] vezuyol.", teach: true }],
       reject: [],
     },
 
@@ -173,7 +173,7 @@ export const grammar = {
       status: "allowed",
       message: "a sentence ends in `.`; `?` / `!` are tone-mark prefixes",
       cite: { anchor: "tone-marks.md#showing-your-tone", quote: "It never changes the speech act, because the act word sets that, and the sentence still ends in a period." },
-      accept: ["zazozon vowurol.", "! zazozon vowurol."],
+      accept: [{ text: "zazozon vowurol.", teach: true }, { text: "! zazozon vowurol.", teach: true }],
       reject: ["zazozon vowurol!", "yel zazozon vowurol?"],
     },
     // A mark before `.`, `?`, `!` or the end, or on a closing `}` (`enforceTones`, enforce-word.ts).
@@ -185,7 +185,7 @@ export const grammar = {
       status: "allowed",
       message: "a tone mark goes before a word, an island open {, or a span",
       cite: { anchor: "tone-marks.md#showing-your-tone", quote: "Write the mark *before* what it applies to, so you see the tone before you say the words." },
-      accept: ["zazozon !vowurol.", "! zazozon vowurol."],
+      accept: ["zazozon !vowurol.", { text: "! zazozon vowurol.", teach: true }],
       reject: ["zazozon vowurol !.", "zazozon vowurol ?."],
       prefer: { preferSlot: "beforeHost" },
     },
@@ -204,7 +204,7 @@ export const grammar = {
         { anchor: "tone-marks.md#showing-your-tone", quote: "Each mark can appear at most twice, so `!!!` isn't a mark." },
         { anchor: "tone-marks.md#showing-your-tone", quote: "Marks in a row with a space between them (`! !`) aren't one either." },
       ],
-      accept: ["zazozon !!vowurol.", "?! zalazun dodozel vayebel."],
+      accept: [{ text: "zazozon !!vowurol.", teach: true }, { text: "?! zalazun dodozel vayebel.", teach: true }],
       reject: ["!!! zazozon vowurol.", "zazozon ???dodozel vayebel.", "! ! zazozon vowurol."],
     },
 

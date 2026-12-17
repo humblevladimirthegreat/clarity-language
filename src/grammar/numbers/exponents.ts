@@ -45,7 +45,7 @@ export const grammar = {
         { anchor: "digitless-exponents.md#bare-oom", quote: "To say that, write a **bare order of magnitude** (OoM): exponent digits with no mantissa." },
         { anchor: "digitless-exponents.md#bare-oom", quote: "In speech that is `wa` and the exponent digit with no `ya`: `grawagel`." },
       ],
-      accept: ["zogozelx grawagel vuzuvem.", "zazozon drawagel vayebel."],
+      accept: [{ text: "zogozelx grawagel vuzuvem.", teach: true }, { text: "zazozon drawagel vayebel.", teach: true }],
       reject: [],
     },
     // ---- the hand entries of unassigned-reserved.md § Numbers — free forms that a row now states ----

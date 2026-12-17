@@ -20,7 +20,7 @@ export const grammar = {
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "With `e` you have only the advice (a **prescription**) and not the act yet." },
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "That sentence says the singing *ought* to happen." },
       ],
-      accept: ["zahelan vozuyel thobathel blwuzor.", "zazozon vezuyol thawethem.", "zalazun vabuyol thawethem blazozon."],
+      accept: [{ text: "zahelan vozuyel thobathel blwuzor.", teach: true }, { text: "zazozon vezuyol thawethem.", teach: true }, "zalazun vabuyol thawethem blazozon."],
       reject: [],
     },
     {
@@ -34,7 +34,7 @@ export const grammar = {
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "Use `-l` when the person invited this move, explicitly or through a clear standing invitation." },
         { anchor: "for-a-sake.md#which-ending-table", quote: "After `e`, the same `-l` says the advice was invited (`thawethel`)." },
       ],
-      accept: ["zahelan vozuyel thobathel blwuzor."],
+      accept: [{ text: "zahelan vozuyel thobathel blwuzor.", teach: true }],
       reject: [],
     },
     {
@@ -48,7 +48,7 @@ export const grammar = {
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "Use `-m` for an unsolicited offer meant to serve the sake, and `-r` for a tryout: a move worth trying to see whether it serves the sake, which is less than a settled recommendation." },
         { anchor: "for-a-sake.md#which-ending-table", quote: "On `the`, use `-l` for an invitation, `-m` for unasked advice, and `-r` for a tryout." },
       ],
-      accept: ["zahelan vozuyel thobathem blwuzor.", "zazozon vezuyol thawethem."],
+      accept: [{ text: "zahelan vozuyel thobathem blwuzor.", teach: true }, { text: "zazozon vezuyol thawethem.", teach: true }],
       reject: [],
     },
     {
@@ -62,7 +62,7 @@ export const grammar = {
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "Use `-m` for an unsolicited offer meant to serve the sake, and `-r` for a tryout: a move worth trying to see whether it serves the sake, which is less than a settled recommendation." },
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "With `-r`, the English is closer to *could try* than to *ought to*:" },
       ],
-      accept: ["zalazun vabuyol thawether blwuzor."],
+      accept: [{ text: "zalazun vabuyol thawether blwuzor.", teach: true }],
       reject: [],
     },
 
@@ -78,7 +78,7 @@ export const grammar = {
         { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "To state one, put a `/th/` word on the clause: the sake root, mid-word `th`, `o`, then an ending." },
         { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "On `/ɡ/` after a noun of yours, the same stance gives the noun's purpose:" },
       ],
-      accept: ["zuwen vezuyol thawethom.", "zazozon vezuyol thawethom.", "zewal gawethom.", "zazozon vavurol thobathom.", "zazozon gobathom vavurol."],
+      accept: [{ text: "zuwen vezuyol thawethom.", teach: true }, { text: "zazozon vezuyol thawethom.", teach: true }, { text: "zewal gawethom.", teach: true }, "zazozon vavurol thobathom.", "zazozon gobathom vavurol."],
       reject: [],
     },
     {
@@ -92,7 +92,7 @@ export const grammar = {
         { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "The ending is the time horizon: whether the act serves the sake over time or right away." },
         { anchor: "for-a-sake.md#which-ending-table", quote: "After `o`, it's the lasting end again (`thawethol`), since `tha`, `tho` and `thu` share one scale." },
       ],
-      accept: ["zuwen vezuyol thawethol."],
+      accept: [{ text: "zuwen vezuyol thawethol.", teach: true }],
       reject: [],
     },
     {
@@ -105,7 +105,7 @@ export const grammar = {
       cite: [
         { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "`-m` is the middle, *for a while*: the payoff covers a stretch, such as this week or this project." },
       ],
-      accept: ["zuwen vezuyol thawethom.", "zewal gawethom."],
+      accept: [{ text: "zuwen vezuyol thawethom.", teach: true }, { text: "zewal gawethom.", teach: true }],
       reject: [],
     },
     {
@@ -118,7 +118,7 @@ export const grammar = {
       cite: [
         { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "The ending is the time horizon: whether the act serves the sake over time or right away." },
       ],
-      accept: ["zuwen vezuyol thawethor."],
+      accept: [{ text: "zuwen vezuyol thawethor.", teach: true }],
       reject: [],
     },
 

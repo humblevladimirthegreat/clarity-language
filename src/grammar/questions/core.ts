@@ -23,7 +23,7 @@ export const grammar = {
       cite: [
         { anchor: "questions.md#question", quote: "Ageben puts the act word **`yel`** at the start of the turn, then the body (subject, verb, and so on), and every word keeps the form it would have in a statement." },
       ],
-      accept: ["zazozon vowurol.", "yal zazozon vowurol.", "yol vowurol."],
+      accept: [{ text: "zazozon vowurol.", teach: true }, "yal zazozon vowurol.", "yol vowurol."],
       reject: [],
       differ: [["zazozon vowurol.", "yel zazozon vowurol."]],
     },
@@ -49,7 +49,7 @@ export const grammar = {
       cite: [
         { anchor: "questions.md#question", quote: "Soft **`yem`** asks the same question more gently: wondering rather than pressing for an answer." },
       ],
-      accept: ["yem zazozon vowurol.", "yam zazozon vowurol.", "yem zalazun vezuvel."],
+      accept: ["yem zazozon vowurol.", "yam zazozon vowurol.", { text: "yem zalazun vezuvel.", teach: true }],
       reject: [],
       differ: [["yem zazozon vowurol.", "yel zazozon vowurol."]],
     },
@@ -72,7 +72,7 @@ export const grammar = {
         { anchor: "questions.md#question", quote: "With no body at all, the question is about what was just said." },
         { anchor: "questions.md#question", quote: "`yel.` is *Huh?* or *What?*, and soft `yem.` is the gentler *Hm?*" },
       ],
-      accept: ["yel.", "yem."],
+      accept: [{ text: "yel.", teach: true }, { text: "yem.", teach: true }],
       reject: [],
       differ: [["yel.", "yel zazozon vowurol."]],
     },
@@ -96,7 +96,7 @@ export const grammar = {
         { anchor: "questions.md#fill-ask", quote: "That's a wish about what happens and makes no claim, so it fills nothing, and the blank is still open." },
         { anchor: "questions.md#fill-ask", quote: "A [goodbye](word-endings.md#greeting) ends the conversation, so no sentence after a goodbye fills a blank." },
       ],
-      accept: ["yel zar vowurol. azozon.", "yel zar vowurol. yal azozon.", "yel zar dar vayebel. zazozon dodozel.", "yel zar vowurol. yul azozon.", "yel bar zazozon vezuyol. alazun.", "yel gar zodozel. gelazem."],
+      accept: ["yel zar vowurol. azozon.", { text: "yel zar vowurol. yal azozon.", teach: true }, "yel zar dar vayebel. zazozon dodozel.", { text: "yel zar vowurol. yul azozon.", teach: true }, { text: "yel bar zazozon vezuyol. alazun.", teach: true }, { text: "yel gar zodozel. gelazem.", teach: true }],
       reject: [],
       // After an adjective blank a citation fills nothing.
       differ: [["yel gar zodozel. azozon.", "yel zar vowurol. azozon."]],
@@ -141,12 +141,12 @@ export const grammar = {
         { anchor: "questions.md#fill-all", quote: "A blank can also stay where its word sits in a statement, after a known word: `yel zazozon dar vayebel.` asks *What does Azozon see?*, as `yel dar zazozon vayebel.` does." },
       ],
       accept: [
-        "yel zar dar vayebel. zazozon dodozel.",
-        "yel zar vowurol. zazozon zahelan zal.",
-        "yel bar zazozon vezuyol. balazun bahelan bal.",
+        { text: "yel zar dar vayebel. zazozon dodozel.", teach: true },
+        { text: "yel zar vowurol. zazozon zahelan zal.", teach: true },
+        { text: "yel bar zazozon vezuyol. balazun bahelan bal.", teach: true },
         "yel zar vowurol. azozon.",
-        "yel bar zazozon vezuyol. alazun.",
-        "yel zar vowurol. zar.",
+        { text: "yel bar zazozon vezuyol. alazun.", teach: true },
+        { text: "yel zar vowurol. zar.", teach: true },
         "yel zazozon dar vayebel. dodozel.",
       ],
       reject: [],
@@ -166,7 +166,7 @@ export const grammar = {
         { anchor: "questions.md#question-tone", quote: "The tone mark `?` shows the raised voice of a question in writing." },
         { anchor: "questions.md#question-tone", quote: "You never need it, because the act word `yel` or `yem` already makes the sentence a question." },
       ],
-      accept: ["yel ? zazozon vowurol.", "yel ?zar vowurol."],
+      accept: [{ text: "yel ? zazozon vowurol.", teach: true }, { text: "yel ?zar vowurol.", teach: true }],
       reject: [],
     },
     // A mark attached to a word colors that word (`enforceTones`, enforce-word.ts).
@@ -179,7 +179,7 @@ export const grammar = {
       cite: [
         { anchor: "questions.md#question-tone", quote: "Here it comes before the words it applies to, and the sentence still ends in a period." },
       ],
-      accept: ["yel ?zar vowurol.", "yel ?zazozon vowurol."],
+      accept: [{ text: "yel ?zar vowurol.", teach: true }, "yel ?zazozon vowurol."],
       reject: [],
     },
     // A free-standing mark colors the rest of the sentence (`enforceTones`, enforce-word.ts).
@@ -192,7 +192,7 @@ export const grammar = {
       cite: [
         { anchor: "questions.md#question-tone", quote: "Here it comes before the words it applies to, and the sentence still ends in a period." },
       ],
-      accept: ["yel ? zazozon vowurol.", "yem ? zazozon vowurol."],
+      accept: [{ text: "yel ? zazozon vowurol.", teach: true }, "yem ? zazozon vowurol."],
       reject: [],
     },
 
@@ -209,7 +209,7 @@ export const grammar = {
       cite: [
         { anchor: "questions.md#fill-ask", quote: "A full-sentence answer uses ordinary role letters." },
       ],
-      accept: ["azozon.", "alon golowon.", "yal azozon.", "yel azozon.", "yul azozon.", "yalazun azozon."],
+      accept: [{ text: "azozon.", teach: true }, "alon golowon.", { text: "yal azozon.", teach: true }, { text: "yel azozon.", teach: true }, { text: "yul azozon.", teach: true }, { text: "yalazun azozon.", teach: true }],
       reject: ["zazozon vowurol azozol."],
     },
     {
@@ -225,7 +225,7 @@ export const grammar = {
         { anchor: "questions.md#fill-ask", quote: "A reply of more than one noun keeps its letters." },
         { anchor: "questions.md#fill-ask", quote: "Without the letters, two bare words could be a list, a name, or two separate answers." },
       ],
-      accept: ["azozon.", "alon golowon.", "yel zar vowurol. zazozon zahelan zal."],
+      accept: [{ text: "azozon.", teach: true }, "alon golowon.", { text: "yel zar vowurol. zazozon zahelan zal.", teach: true }],
       reject: ["azozon ewem ahelan.", "azozon ahelan al.", "azozon odozel."],
     },
     // A turn of one citation opens with `yal`, `yel`, `yul` (and their soft and for-now forms) or a call; not `yol`.
@@ -242,7 +242,7 @@ export const grammar = {
         { anchor: "questions.md#fill-ask", quote: "The command word `yol` doesn't open a turn of one citation." },
         { anchor: "questions.md#fill-ask", quote: "A call can open the turn too, with no act word after it: `yalazun azozon.` is a reply addressed to Alazun, read like `yalazun yal azozon.`" },
       ],
-      accept: ["yal azozon.", "yel azozon.", "yul azozon.", "yalazun azozon.", "yol vowurol."],
+      accept: [{ text: "yal azozon.", teach: true }, { text: "yel azozon.", teach: true }, { text: "yul azozon.", teach: true }, { text: "yalazun azozon.", teach: true }, "yol vowurol."],
       reject: ["yol azozon."],
     },
   ],

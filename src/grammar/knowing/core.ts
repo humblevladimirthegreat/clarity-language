@@ -20,7 +20,7 @@ export const grammar = {
         anchor: "knowing.md#when-unsure",
         quote: "The marker never goes before an act word such as `yel`, since how firmly you hold your own act is yours to set.",
       },
-      accept: ["zahelan wohevem thomam vagamul.", "zahelan wohevem thevum vagamul.", "zahelan wohevem havem vagamul."],
+      accept: [{ text: "zahelan wohevem thomam vagamul.", teach: true }, "zahelan wohevem thevum vagamul.", "zahelan wohevem havem vagamul."],
       reject: ["zazozon wohevem yamul.", "zalazun wohevem vudurum."],
     },
   ],
@@ -44,7 +44,7 @@ export const grammar = {
         { anchor: "knowing.md#when-unsure", quote: "The `-m` word keeps its place, and its ending no longer says which member you mean." },
         { anchor: "knowing.md#when-unsure", quote: "Only the follow-up is left open, so here the `-m` doesn't say *we'll see*." },
       ],
-      accept: ["zahelan wohevem thomam vagamul."],
+      accept: [{ text: "zahelan wohevem thomam vagamul.", teach: true }],
       reject: [],
       differ: [["zahelan wohevem thomam vagamul.", "zahelan thomam vagamul."]],
     },
@@ -65,7 +65,7 @@ export const grammar = {
         // The `/ɡ/` marker beside a stand-in not on `-rm` fails here too (`enforceUnpickedStandIn`, src/parse/enforce-word.ts).
         { anchor: "stand-in-vowels.md#stand-in", quote: "Beside any other word, or beside a stand-in on `-rl`, `gohevem` has no reading." },
       ],
-      accept: ["zahelan wohevem thomam vagamul.", "zazozon vezuyol darm gohevem zalazun vehohel."],
+      accept: [{ text: "zahelan wohevem thomam vagamul.", teach: true }, { text: "zazozon vezuyol darm gohevem zalazun vehohel.", teach: true }],
       reject: ["zahelan wohevem thomal vagamul.", "zahelan wohevem thomar vagamul.", "zazozon vezuyol darl gohevem zalazun vehohel."],
     },
     {
@@ -83,7 +83,7 @@ export const grammar = {
         anchor: "knowing.md#when-unsure",
         quote: "It never goes before an ordinary noun or adjective such as `welazem`, whose ending picks a sense of the word, not a stance.",
       },
-      accept: ["zahelan wohevem thomam vagamul."],
+      accept: [{ text: "zahelan wohevem thomam vagamul.", teach: true }],
       reject: ["zalazun wohevem welazem gonumul.", "zalazun wohevem gonumum."],
     },
 
@@ -101,7 +101,7 @@ export const grammar = {
       status: "allowed",
       message: "LIVE and MEMORY do not go on one claim: LIVE says the scene is in your senses as you speak, MEMORY that you remember sensing it",
       cite: { anchor: "knowing.md#live-vs-memory", quote: "Don't put both on one claim." },
-      accept: ["zazozon thugem vowurol.", "zazozon thevum vowurol.", "zazozon thevum vowurol xam zalazun thugem vehohel."],
+      accept: [{ text: "zazozon thugem vowurol.", teach: true }, { text: "zazozon thevum vowurol.", teach: true }, "zazozon thevum vowurol xam zalazun thugem vehohel."],
       reject: ["zazozon thevum thugem vowurol.", "zazozon thugem thevum vowurol.", "zazozon thevul thuger vowurol."],
     },
 
@@ -128,8 +128,8 @@ export const grammar = {
         { anchor: "dated-channel.md#now", quote: "Zero has no sign, so by the [time rule](#counting-from-now) it goes against no word's time: the channels that leave the time free take it, and so do LIVE, MEMORY and PLAN." },
       ],
       accept: [
-        "zazozon thevum blugorum grugel vowurol.",
-        "zazozon thevum blazurom gramol vowurol.",
+        { text: "zazozon thevum blugorum grugel vowurol.", teach: true },
+        { text: "zazozon thevum blazurom gramol vowurol.", teach: true },
         "zazozon thevum bl_#22,7 vowurol.",
         "zazozon thevum blrul gragel vowurol.",
         "zazozon vowurol uom thevum blrabaxezuyol.",
@@ -149,7 +149,7 @@ export const grammar = {
         { anchor: "dated-channel.md#counting-from-now", quote: "The time of LIVE `thugem` is now, so an offset of either sign goes against it, and only zero fits." },
         { anchor: "dated-channel.md#now", quote: "On LIVE it only repeats *now*, so `zazozon thugem blugorum gramol vowurol.` says no more than `zazozon thugem vowurol.`" },
       ],
-      accept: ["zazozon thugem vowurol.", "zazozon thugem bl_#22,7 vowurol.", "zazozon thugem blazurom gramol vowurol.", "zazozon thugem blugorum gramol vowurol."],
+      accept: [{ text: "zazozon thugem vowurol.", teach: true }, "zazozon thugem bl_#22,7 vowurol.", "zazozon thugem blazurom gramol vowurol.", { text: "zazozon thugem blugorum gramol vowurol.", teach: true }],
       reject: ["zazozon thugem blugorum grugel vowurol.", "zazozon thugem blazurom grabal vowurol."],
     },
     {
@@ -165,7 +165,7 @@ export const grammar = {
         anchor: "dated-channel.md#counting-from-now",
         quote: "`thevum` takes only a minus offset, and `thagom` takes only a plus offset:",
       },
-      accept: ["zuwen thagom blazurom grabal vudurul.", "zuwen thagom blazurom gramol vudurul.", "zuwen thagom bl_#22,7 vudurul."],
+      accept: [{ text: "zuwen thagom blazurom grabal vudurul.", teach: true }, "zuwen thagom blazurom gramol vudurul.", "zuwen thagom bl_#22,7 vudurul."],
       reject: ["zuwen thagom blazurom grubal vudurul.", "zuwen thagom blazurom grugel vudurul."],
     },
     {
@@ -196,7 +196,7 @@ export const grammar = {
         { anchor: "evidentiality.md#evidentiality", quote: "A claim that something will happen is a **forecast**: a channel plus a later offset, so a forecast always says how you know." },
       ],
       accept: [
-        "zazozon thomam thebam blugorum grugel vowurol.",
+        { text: "zazozon thomam thebam blugorum grugel vowurol.", teach: true },
         "verulal thabem blral.",
         "zazozon thomam bl_#22,7 vowurol.",
         "zazozon haram vowurol.",
@@ -229,8 +229,8 @@ export const grammar = {
       cite: { anchor: "dated-channel.md#counting-from-now", quote: "Only a time measure is an offset." },
       accept: [
         "zazozon thebam blrel vowurol.",
-        "zazozon thebam bl_#22,7 vowurol.",
-        "zazozon thevum blugorum grugel vowurol.",
+        { text: "zazozon thebam bl_#22,7 vowurol.", teach: true },
+        { text: "zazozon thevum blugorum grugel vowurol.", teach: true },
         "zazozon henam blrogel vowurol.",
         "zazozon thebam blrogexezuyol vowurol.",
       ],
@@ -251,7 +251,7 @@ export const grammar = {
       note: "After PLAN the number is the offset, a signed time measure; a rank counts no time from now.",
       advice: "Use a signed time measure (`blazurom grabal`); a label (`bl_#22,7`) stays.",
       cite: { anchor: "dated-channel.md#counting-from-now", quote: "Only a time measure is an offset." },
-      accept: ["zuwen thagom blazurom grabal vudurul.", "zuwen thagom bl_#22,7 vudurul."],
+      accept: [{ text: "zuwen thagom blazurom grabal vudurul.", teach: true }, "zuwen thagom bl_#22,7 vudurul."],
       reject: ["zuwen thagom blrol vudurul."],
     },
     {
@@ -274,8 +274,8 @@ export const grammar = {
         { anchor: "dated-channel.md#counting-from-now", quote: "This works only in some clauses." },
       ],
       accept: [
-        "yol vuhamum zawan harum blazurom grabal.",
-        "zazozon thebam vowurol harum blazurom grabal.",
+        { text: "yol vuhamum zawan harum blazurom grabal.", teach: true },
+        { text: "zazozon thebam vowurol harum blazurom grabal.", teach: true },
         "zuwen thagom vowurol harum blazurom grabal.",
         "zazozon vowurol harum bl_#22,7.",
       ],

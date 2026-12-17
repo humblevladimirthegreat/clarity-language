@@ -33,7 +33,7 @@ export const grammar = {
         // The `uom` zone takes no residue word: `zoneKind` (the contrary-to page's row) rejects it.
         { anchor: "residue-and-former.md#former-climate", quote: "Neither follows the hook `uom`" },
       ],
-      accept: ["zalazun haram vudurul.", "zalazun thevum haram vudurul.", "zalazun thugem haram vudurul.", "zalazun vudurul haram."],
+      accept: [{ text: "zalazun haram vudurul.", teach: true }, { text: "zalazun thevum haram vudurul.", teach: true }, { text: "zalazun thugem haram vudurul.", teach: true }, "zalazun vudurul haram."],
       reject: [{ text: "zazozon vowurol uom haram.", rejection: "zoneKind" }],
       same: [["zalazun haram vudurul.", "zalazun vudurul haram."]],
       differ: [
@@ -81,11 +81,11 @@ export const grammar = {
         { anchor: "residue-and-former.md#former-climate", quote: "Neither follows the hook `uom`" },
       ],
       accept: [
-        "zazozon hual vozuyel helam.",
-        "zazozon helam hual vozuyel.",
-        "thevum zazozon hual vozuyel helam.",
-        "thubom blral zazozon hual vozuyel helam.",
-        "zazozon helam zol guzemel.",
+        { text: "zazozon hual vozuyel helam.", teach: true },
+        { text: "zazozon helam hual vozuyel.", teach: true },
+        { text: "thevum zazozon hual vozuyel helam.", teach: true },
+        { text: "thubom blral zazozon hual vozuyel helam.", teach: true },
+        { text: "zazozon helam zol guzemel.", teach: true },
       ],
       reject: [{ text: "zazozon vowurol uom helam.", rejection: "zoneKind" }],
       differ: [["zazozon hual vozuyel helam.", "zazozon hual vozuyel."]],
@@ -144,7 +144,7 @@ export const grammar = {
       reads: { class: "link", classKey: "carry:notional", classNote: "A later bare statement keeps an earlier NOTIONAL: a link `to` the reading that set it (see [links](#links))" },
       status: "allowed",
       cite: { anchor: "notional.md#notional-as-if-framing", quote: "So a story you make up, or a supposition you reason through, runs over several sentences." },
-      accept: ["zazozon theyum vowurol. zazozon vehohel.", "zazozon theyum vowurol. zazozon vehohel. zazozon vozuyel."],
+      accept: [{ text: "zazozon theyum vowurol. zazozon vehohel.", teach: true }, { text: "zazozon theyum vowurol. zazozon vehohel. zazozon vozuyel.", teach: true }],
       reject: [],
     },
     {
@@ -159,7 +159,7 @@ export const grammar = {
       reads: { class: "link", classKey: "link:supposition", classNote: "A NOTIONAL question: a link `to` the latest stated NOTIONAL reading still in force (see [links](#links))" },
       status: "allowed",
       cite: { anchor: "notional.md#notional-as-if-framing", quote: "Either speaker can ask inside a supposition, with NOTIONAL on the question, until the supposition ends." },
-      accept: ["zazozon theyum vowurol. yel theyum vozuyel zazozon.", "zazozon theyum vowurol. yel zazozon theyum vehohel."],
+      accept: [{ text: "zazozon theyum vowurol. yel theyum vozuyel zazozon.", teach: true }, "zazozon theyum vowurol. yel zazozon theyum vehohel."],
       reject: [],
     },
   ],

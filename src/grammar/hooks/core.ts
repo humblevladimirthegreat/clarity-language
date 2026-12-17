@@ -17,7 +17,7 @@ export const grammar = {
         { anchor: "hooks.md#including-am-al", quote: "A hook starts with a vowel" },
         { anchor: "hooks.md#hooks", quote: "Ageben does this with **hooks**: short words with no role letter (no `z` / `v` / `g` / …), only a vowel or two and an ending." },
       ],
-      accept: ["zuvayal al zazozon vowurol.", "zazozon vowurol oel blohahal.", "al zalazun vowurol."],
+      accept: [{ text: "zuvayal al zazozon vowurol.", teach: true }, "zazozon vowurol oel blohahal.", "al zalazun vowurol."],
       reject: [],
     },
     // Every hook is one token kind; `markContext` retypes it as hosting when a `/b/` word (or, after `uom`, a stance)
@@ -33,7 +33,7 @@ export const grammar = {
         { anchor: "hooks.md#including-am-al", quote: "A hook starts with a vowel" },
         { anchor: "hooks.md#hooks", quote: "You tell them apart by what comes right *after* the hook, and by whether the hook starts the sentence." },
       ],
-      accept: ["zuvayal al zazozon vowurol.", "zodozel vezuvel al blohahal.", "al zalazun vowurol."],
+      accept: [{ text: "zuvayal al zazozon vowurol.", teach: true }, { text: "zodozel vezuvel al blohahal.", teach: true }, "al zalazun vowurol."],
       reject: [],
     },
     // A hook with a `/b/` word right after it is hosting (`HookHosting`, `hostsAhead` in mark-context.ts): the token
@@ -50,7 +50,7 @@ export const grammar = {
         { anchor: "hooks.md#discourse-hooks", quote: "With a `bl-` word right after it, even the stand-in `blarl`, it is an extra-noun hook instead." },
         { anchor: "hooks.md#extra-noun", quote: "So an extra-noun hook's landmark is always a `bl-` word." },
       ],
-      accept: ["zodozel vezuvel al blohahal.", "al blohahal zazozon vowurol.", "zazozon vowurol ul blarl zalazun vezuvel.", "zazozon vowurol el blar."],
+      accept: [{ text: "zodozel vezuvel al blohahal.", teach: true }, { text: "al blohahal zazozon vowurol.", teach: true }, "zazozon vowurol ul blarl zalazun vezuvel.", "zazozon vowurol el blar."],
       reject: [],
     },
     // A hook unit inside a clause's unit list: any `/w/` details, then the hook (`hookUnitRule`, modifier-rules.ts).
@@ -72,7 +72,7 @@ export const grammar = {
       prefer: { preferSlot: "afterHost", realize: "termHook" },
       status: "allowed",
       cite: [{ anchor: "hooks.md#including-am-al", quote: "You've named something, A, and you want to add what English adds with *including B*." }],
-      accept: ["zuvayal al zazozon vowurol.", "zazozon gadamul ol guzemel.", "zazozon vezuyol buvayal al balazun.", "zodozel om blazozor zal vowurol."],
+      accept: [{ text: "zuvayal al zazozon vowurol.", teach: true }, "zazozon gadamul ol guzemel.", "zazozon vezuyol buvayal al balazun.", "zodozel om blazozor zal vowurol."],
       reject: [],
     },
     // An in-clause hook (job `clause`) pairs two phrases in the same role: the word before it and the word after it,
@@ -90,7 +90,7 @@ export const grammar = {
       note: "A hook between two phrases of different roles has no reading: *including*, *rather*, *instead* and *except* each add to, restate, replace or take from a phrase in the same role.",
       message: "an in-clause hook goes between two phrases in the same clause role (A HOOK B)",
       cite: { anchor: "hooks.md#including-am-al", quote: "Put a hook between the two phrases, which must play the same role in the clause (both subjects, both objects, both adjectives, …)." },
-      accept: ["zuvayal al zazozon vowurol.", "zazozon gadamul ol guzemel.", "zazozon vezuyol buvayal al balazun."],
+      accept: [{ text: "zuvayal al zazozon vowurol.", teach: true }, "zazozon gadamul ol guzemel.", "zazozon vezuyol buvayal al balazun."],
       reject: ["zazozon al gadamul vowurol.", "zazozon ol vowurol.", "zazozon vowurol ael zalazun."],
     },
     // Reserved (unassigned-reserved.md, Hooks — in-clause): `ae` on any ending as an in-clause hook (job `clause`).
@@ -139,11 +139,11 @@ export const grammar = {
         { anchor: "hooked-joins.md#hooked-joins-time", quote: "Every other hook, and every other stand-in, takes no sentence." },
       ],
       accept: [
-        "zazozon vowurol ul blarl zalazun vezuvel.",
-        "yel zazozon vowurol ul blar. ul blarl zalazun vezuvel.",
+        { text: "zazozon vowurol ul blarl zalazun vezuvel.", teach: true },
+        { text: "yel zazozon vowurol ul blar. ul blarl zalazun vezuvel.", teach: true },
         "zazozon vowurol el blarl zalazun vezuvel.",
         "zazozon vowurol al blarl zalazun vezuvel.",
-        "zazozon vowurol oel blarl zalazun vezuvel.",
+        { text: "zazozon vowurol oel blarl zalazun vezuvel.", teach: true },
         "zazozon vowurol em blarl zalazun vezuvel.",
       ],
       reject: [
@@ -214,12 +214,12 @@ export const grammar = {
         { anchor: "hooks.md#discourse-hooks", quote: "A hook at the front is glue only when the next word is not a `bl-` word." },
       ],
       accept: [
-        "zodozel vezuvel al blohahal.",
-        "zazozon vowurol oel blohahal.",
-        "zodozel al blohahal.",
-        "al blohahal zazozon vowurol.",
-        "zazozon vowurol al blohahal em bluwen.",
-        "zazozon al blohahal vowurol em bluwen.",
+        { text: "zodozel vezuvel al blohahal.", teach: true },
+        { text: "zazozon vowurol oel blohahal.", teach: true },
+        { text: "zodozel al blohahal.", teach: true },
+        { text: "al blohahal zazozon vowurol.", teach: true },
+        { text: "zazozon vowurol al blohahal em bluwen.", teach: true },
+        { text: "zazozon al blohahal vowurol em bluwen.", teach: true },
         "zazozon vowurol ul bl_9 oel bl_17.",
         "zazozon ul bl_9 oel bl_17 vowurol.",
         "zazozon vozuyel aon bledudal.",
@@ -244,7 +244,7 @@ export const grammar = {
       slots: [{ set: "parser.EXTRA_NOUN_HOOKS", root: "oel", job: ["extraNoun"] }],
       status: "allowed",
       cite: { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "`oel` names where a path *ends*" },
-      accept: ["zazozon vowurol oel blohahal."],
+      accept: [{ text: "zazozon vowurol oel blohahal.", teach: true }],
       reject: [],
     },
     {
@@ -272,7 +272,7 @@ export const grammar = {
       slots: [{ set: "parser.EXTRA_NOUN_HOOKS", root: "ual", job: ["extraNoun"] }],
       status: "allowed",
       cite: { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "`ual` is not in, *out of*" },
-      accept: ["zazozon vowurol ual blohahal."],
+      accept: [{ text: "zazozon vowurol ual blohahal.", teach: true }],
       reject: [],
     },
     {
@@ -296,7 +296,7 @@ export const grammar = {
       slots: [{ set: "parser.EXTRA_NOUN_HOOKS", root: "uol", job: ["extraNoun"] }],
       status: "allowed",
       cite: { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "In the third group, `aol` names the tool and `uol` names the opponent" },
-      accept: ["zazozon uol blagayul vuvuvul."],
+      accept: [{ text: "zazozon uol blagayul vuvuvul.", teach: true }],
       reject: [],
     },
     {
@@ -308,7 +308,7 @@ export const grammar = {
       slots: [{ set: "parser.EXTRA_NOUN_HOOKS", root: "uom", job: ["extraNoun"] }],
       status: "allowed",
       cite: { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "`uom` names something the act is contrary to, which English often says with *despite*" },
-      accept: ["zazozon vowurol uom blerulal."],
+      accept: [{ text: "zazozon vowurol uom blerulal.", teach: true }],
       reject: [],
     },
     {
@@ -320,7 +320,7 @@ export const grammar = {
       slots: [{ set: "parser.EXTRA_NOUN_HOOKS", root: "uel", job: ["extraNoun"] }],
       status: "allowed",
       cite: { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "Path: `oel` *toward*, `ul` *from*, `ual` *out of*, `uel` *through*." },
-      accept: ["zazozon vowurol uel blohahal."],
+      accept: [{ text: "zazozon vowurol uel blohahal.", teach: true }],
       reject: [],
     },
     {

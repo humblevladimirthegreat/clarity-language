@@ -30,7 +30,7 @@ export const grammar = {
         { anchor: "pronouns.md#role-pointers", quote: "`zwuzer` has five pieces, and every role pointer is built from the same five, in this order:" },
         { anchor: "pronouns.md#role-pointers", quote: "After the pointer vowel and the ending, the word ends." },
       ],
-      accept: ["zazozon vowurol. zwuzer vehohel.", "zazozon dalazun vabuvul. zwuzerx vehohel."],
+      accept: [{ text: "zazozon vowurol. zwuzer vehohel.", teach: true }, "zazozon dalazun vabuvul. zwuzerx vehohel."],
       reject: [],
     },
     {
@@ -47,7 +47,7 @@ export const grammar = {
         { anchor: "pronouns.md#role-pointers", quote: "A **role pointer** does this in Ageben by naming the part the person played in an earlier event: the doer, the one it happened to, or the one told." },
         { anchor: "pronouns.md#role-pointers", quote: "When an earlier sentence has two people in it, the part consonant picks between them." },
       ],
-      accept: ["zazozon dalazun vayebel. zwuder veruvol.", "zazozon dalazun vayebel. zahelan dwuder vayebel."],
+      accept: [{ text: "zazozon dalazun vayebel. zwuder veruvol.", teach: true }, { text: "zazozon dalazun vayebel. zahelan dwuder vayebel.", teach: true }],
       reject: [],
     },
     {
@@ -58,7 +58,7 @@ export const grammar = {
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
       status: "allowed",
       cite: { anchor: "pronouns.md#role-pointers", quote: "`wu` is the same in every role pointer on this page." },
-      accept: ["zazozon vowurol. zwuzer vehohel."],
+      accept: [{ text: "zazozon vowurol. zwuzer vehohel.", teach: true }],
       reject: [],
     },
     // ---- the part consonant: the role the person had in the earlier event ----
@@ -73,7 +73,7 @@ export const grammar = {
         { anchor: "pronouns.md#role-pointers", quote: "The part consonant is one of three role letters:" },
         { anchor: "pronouns.md#role-pointers", quote: "`zwuzer` is *the latest doer*, as subject; `dwuder` is *the latest one something happened to*, as object." },
       ],
-      accept: ["zazozon dalazun vayebel. zwuzer veruvol."],
+      accept: [{ text: "zazozon dalazun vayebel. zwuzer veruvol.", teach: true }],
       reject: [],
     },
     {
@@ -87,7 +87,7 @@ export const grammar = {
         { anchor: "pronouns.md#role-pointers", quote: "The part consonant is one of three role letters:" },
         { anchor: "pronouns.md#role-pointers", quote: "`zwuzer` is *the latest doer*, as subject; `dwuder` is *the latest one something happened to*, as object." },
       ],
-      accept: ["zazozon dalazun vayebel. zwuder veruvol."],
+      accept: [{ text: "zazozon dalazun vayebel. zwuder veruvol.", teach: true }],
       reject: [],
     },
     {
@@ -101,7 +101,7 @@ export const grammar = {
         { anchor: "pronouns.md#role-pointers", quote: "The part consonant is one of three role letters:" },
         { anchor: "pronouns.md#role-pointers", quote: "`b` finds the one told in the same way:" },
       ],
-      accept: ["zazozon vezuyol balazun. zwuber veruvol."],
+      accept: [{ text: "zazozon vezuyol balazun. zwuber veruvol.", teach: true }],
       reject: [],
     },
     // ---- the pointer vowel: which earlier event ----
@@ -116,7 +116,7 @@ export const grammar = {
         { anchor: "pronouns.md#role-pointers", quote: "Pointer vowel `e` picks the latest sentence that had someone in that part." },
         { anchor: "pronouns.md#role-pointers", quote: "*It rains* has no doer, so `zwuzer` reaches past it:" },
       ],
-      accept: ["zazozon vowurol. verulal. zwuzer vehohel.", "zazozon vowurol. zalazun veruvol. zalazun vehohel. zwuzer vezuvel."],
+      accept: [{ text: "zazozon vowurol. verulal. zwuzer vehohel.", teach: true }, "zazozon vowurol. zalazun veruvol. zalazun vehohel. zwuzer vezuvel."],
       reject: [],
     },
     {
@@ -127,7 +127,7 @@ export const grammar = {
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
       status: "allowed",
       cite: { anchor: "pronouns.md#themself", quote: "Pointer vowel `o` does that: it picks *this* sentence's own event, so a pointer as the object can name this sentence's doer." },
-      accept: ["zazozon dwuzor vayebel.", "zalazun vowurol. zazozon dwuzor vayebel.", "zazozon vezuyol bwuzor."],
+      accept: [{ text: "zazozon dwuzor vayebel.", teach: true }, { text: "zalazun vowurol. zazozon dwuzor vayebel.", teach: true }, { text: "zazozon vezuyol bwuzor.", teach: true }],
       reject: [],
     },
     {
@@ -141,7 +141,7 @@ export const grammar = {
         { anchor: "pronouns.md#the-other-one", quote: "Pointer vowel `a` does the same: it skips whoever had that part last and picks the nearest earlier sentence with someone *else* in that part." },
         { anchor: "pronouns.md#the-other-one", quote: "`a` goes with the three part consonants above: `zwuzar`, `zwudar`, `zwubar`." },
       ],
-      accept: ["zazozon vowurol. zalazun veruvol. zalazun vehohel. zwuzar vezuvel.", "zazozon dalazun vayebel. zazozon dahelan vayebel. zwudar veruvol."],
+      accept: [{ text: "zazozon vowurol. zalazun veruvol. zalazun vehohel. zwuzar vezuvel.", teach: true }, { text: "zazozon dalazun vayebel. zazozon dahelan vayebel. zwudar veruvol.", teach: true }],
       reject: [],
     },
     {
@@ -155,7 +155,7 @@ export const grammar = {
         { anchor: "pronouns.md#whoever-it-was", quote: "Pointer vowel `u` picks the latest sentence that left that part unsaid and points at whoever filled it, without saying who." },
         { anchor: "pronouns.md#whoever-it-was", quote: "`zwudur` is *whatever it happened to*, when no sentence said what:" },
       ],
-      accept: ["dugedel vayebel. zwuzur veruvol.", "zazozon vowurol. dugedel vayebel. zwuzur veruvol.", "zazozon vayebel. zwudur veruvol."],
+      accept: [{ text: "dugedel vayebel. zwuzur veruvol.", teach: true }, { text: "zazozon vowurol. dugedel vayebel. zwuzur veruvol.", teach: true }, { text: "zazozon vayebel. zwudur veruvol.", teach: true }],
       reject: [],
     },
     // ---- the endings: a new one (`-l`) and a share (`-m`) ----
@@ -176,10 +176,10 @@ export const grammar = {
         { anchor: "pronouns.md#a-new-one", quote: "`-l` takes pointer vowels `e`, `a` and `o`, and every part consonant." },
       ],
       accept: [
-        "zazozon dugedel vayebel. zalazun dwudel vayebel.",
-        "zazozon dodozel gerulol vayebel. zalazun dwudel gubulel vayebel.",
-        "zazozon dodozel gerulol vayebel. yel zalazun vayebel dwudel gubulel.",
-        "zodozel vowurol. zwuzel veruvol.",
+        { text: "zazozon dugedel vayebel. zalazun dwudel vayebel.", teach: true },
+        { text: "zazozon dodozel gerulol vayebel. zalazun dwudel gubulel vayebel.", teach: true },
+        { text: "zazozon dodozel gerulol vayebel. yel zalazun vayebel dwudel gubulel.", teach: true },
+        { text: "zodozel vowurol. zwuzel veruvol.", teach: true },
         "zodozel vowurol. zodozel veruvol.",
       ],
       reject: [],
@@ -208,7 +208,7 @@ export const grammar = {
         { anchor: "pronouns.md#share", quote: "That lets you talk about an act, to praise or criticize it, without making it a claim about the person." },
         { anchor: "pronouns.md#share", quote: "Pointer vowels `e`, `a` and `u` work as before: `zwuzam` is *what the other one did*, and `zwuzum` is *what was done, by whoever*." },
       ],
-      accept: ["zazozon dalazun vabuvul. zahelan dwuzem vayebel.", "zazozon dalazun vabuvul. zahelan dwudem vayebel.", "zazozon dalazun vabuvul. zalazun dahelan vabuvul. zwuzam genemum."],
+      accept: [{ text: "zazozon dalazun vabuvul. zahelan dwuzem vayebel.", teach: true }, { text: "zazozon dalazun vabuvul. zahelan dwudem vayebel.", teach: true }, "zazozon dalazun vabuvul. zalazun dahelan vabuvul. zwuzam genemum."],
       reject: [],
       differ: [
         ["zazozon dalazun vabuvul. zahelan dwuzem vayebel.", "zazozon dalazun vabuvul. zahelan dwuzer vayebel."],
@@ -226,7 +226,7 @@ export const grammar = {
       status: "allowed",
       message: "a role pointer fills /z/, /d/, or /b/: a pointer picks a participant, and other slots take none; in a holder seam or a viewpoint lateral, resume the person instead",
       cite: { anchor: "pronouns.md#role-pointers", quote: "A **role pointer** does this in Ageben by naming the part the person played in an earlier event: the doer, the one it happened to, or the one told." },
-      accept: ["zazozon vowurol. zwuzer vehohel.", "zazozon dalazun vabuvul. zahelan dwuder vayebel.", "zazozon vowurol. zalazun bwuzer vehohel."],
+      accept: [{ text: "zazozon vowurol. zwuzer vehohel.", teach: true }, "zazozon dalazun vabuvul. zahelan dwuder vayebel.", "zazozon vowurol. zalazun bwuzer vehohel."],
       reject: ["zazozon vowurol. vwuzer.", "zazozon vowurol. zalazun gwuzer vehohel.", "zazozon vowurol. ywuzul.", "zazozon vowurol. xwuzul."],
     },
 
@@ -245,7 +245,7 @@ export const grammar = {
         { anchor: "pronouns.md#role-pointers", quote: "Only a [goodbye](word-endings.md#greeting) stops it." },
         { anchor: "pronouns.md#role-pointers", quote: "Quoted words are kept apart: a pointer inside a quote finds only a sentence the quote holds, and one outside it never finds a sentence inside it." },
       ],
-      accept: ["zazozon vowurol. zwuzer vehohel.", "zazozon vowurol. xodozel. zwuzer vehohel."],
+      accept: [{ text: "zazozon vowurol. zwuzer vehohel.", teach: true }, "zazozon vowurol. xodozel. zwuzer vehohel."],
       reject: ["zwuzer vehohel.", "zalazun vowurol. zwuzar vehohel.", "zalazun vowurol. zwuzur vehohel.", "alazuxan. zazozon vowurol. yaol alazuxun. zwuzer vehohel."],
     },
     {
@@ -257,7 +257,7 @@ export const grammar = {
       status: "allowed",
       message: "a self pointer (o) names another slot of its own clause, not the one it fills",
       cite: { anchor: "pronouns.md#themself", quote: "A pointer never points at its own role: `zwuzor` as the subject would be the subject pointing at itself, so it isn't a sentence." },
-      accept: ["zazozon dwuzor vayebel."],
+      accept: [{ text: "zazozon dwuzor vayebel.", teach: true }],
       reject: ["zwuzor dazozon vayebel.", "zwuzor vowurol."],
     },
 

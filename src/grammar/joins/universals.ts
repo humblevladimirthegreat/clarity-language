@@ -19,7 +19,7 @@ export const grammar = {
         { anchor: "universals-domains.md#universals-domains-generics", quote: "For English *every cat*, write the *everything* join `zual` and put the kind right after it, as an adjective on `/ɡ/`." },
         { anchor: "set-joins.md#set-joins-with-one-item-or-none", quote: "Put a kind right after `zuel` on `/ɡ/`, as after `zual`, and `zuel gogozel` is *any cat (goes)*: a free choice over the kind, where every cat is an acceptable pick." },
       ],
-      accept: ["zual gogozel vezuvel.", "zuam gogozel guzemel.", "zuel gogozel vezuvel.", "yol duel gogozel vohurol."],
+      accept: ["zual gogozel vezuvel.", "zuam gogozel guzemel.", "zuel gogozel vezuvel.", { text: "yol duel gogozel vohurol.", teach: true }],
       reject: [],
     },
     // The shared `/ɡ/` word after a join in parser.KIND_SERIES takes no plural `-x` (`enforceShared`,
@@ -62,7 +62,7 @@ export const grammar = {
       },
       status: "allowed",
       cite: { anchor: "universals-domains.md#universals-domains-generics", quote: "*No cat* has the same shape, with the denying join `zul` in the place of `zual`:" },
-      accept: ["zul gogozel vehohel.", "zul godozel vuzuvem.", "zul gogozel zwal vezuvel."],
+      accept: [{ text: "zul gogozel vehohel.", teach: true }, { text: "zul godozel vuzuvem.", teach: true }, "zul gogozel zwal vezuvel."],
       reject: [],
     },
     // ---- the kind itself (universals-domains.md#kind-reference) ----
@@ -82,7 +82,7 @@ export const grammar = {
       },
       status: "allowed",
       cite: { anchor: "universals-domains.md#kind-reference", quote: "Write **`zuan`** and put the kind after it on `/ɡ/`, as you do after `zual`." },
-      accept: ["zuan gedozel gedozem.", "zar duan gamowol vebuyom.", "zuan guwozul guyazum."],
+      accept: [{ text: "zuan gedozel gedozem.", teach: true }, { text: "zar duan gamowol vebuyom.", teach: true }, { text: "zuan guwozul guyazum.", teach: true }],
       reject: [],
     },
     // Collective `-x` on the verb or a predicate `/ɡ/` word of a clause whose subject is the kind itself
@@ -117,7 +117,7 @@ export const grammar = {
         { anchor: "universals-domains.md#bound-tags", quote: "`zual gogozel zwal` is *every cat, each one A*, and a `zwar` after it is the cat named on that turn." },
         { anchor: "universals-domains.md#bound-tags", quote: "Tags follow [scope by order](/joins#everything-ua), the rule that a phrase like *every dog* reaches from where it stands to the end of its sentence." },
       ],
-      accept: ["zual gogozel zwal vezuvel thohem blarl zwar guzemel.", "zual gogozel zwal dual gogozel dwol vayebel.", "zuam gogozel zwal vezuvel."],
+      accept: [{ text: "zual gogozel zwal vezuvel thohem blarl zwar guzemel.", teach: true }, { text: "zual gogozel zwal dual gogozel dwol vayebel.", teach: true }, "zuam gogozel zwal vezuvel."],
       reject: [],
     },
     // A tag `-n` (a constant) right after a quantifier fence (`enforceFenceTag`, enforce-structure.ts). The fence set
@@ -135,7 +135,7 @@ export const grammar = {
       advice: "Use `-l` (`zual gogozel zwal`).",
       message: "a tag -n after a `zual` / `zuam` / `zul` fence (`zual gogozel zwan`) has no reading: a pseudonym is one real person, a constant, and a tag on such a fence binds each member in turn; use -l (`zual gogozel zwal`)",
       cite: { anchor: "universals-domains.md#bound-tags", quote: "A constant can't be bound: `zwan` after `zual gogozel` is not a sentence." },
-      accept: ["zual gogozel zwal vezuvel.", "zuan gogozel zwan gedozem."],
+      accept: [{ text: "zual gogozel zwal vezuvel.", teach: true }, "zuan gogozel zwan gedozem."],
       reject: ["zual gogozel zwan vezuvel.", "zuam gogozel zwan vezuvel.", "zul gogozel zwan vezuvel."],
     },
     // A tag on the `zul` that denies a `zual` fence (`enforceFenceTag`): it reads the previous list part's join and
@@ -156,7 +156,7 @@ export const grammar = {
         { anchor: "universals-domains.md#bound-tags", quote: "A tag also can't go on the `zul` that denies a `zual` phrase." },
         { anchor: "universals-domains.md#bound-tags", quote: "In `zual gogozel zul` (*not every cat*), the denial leaves no member for A to name." },
       ],
-      accept: ["zogozel zwal vezuvel vul.", "zul gogozel zwal vezuvel."],
+      accept: [{ text: "zogozel zwal vezuvel vul.", teach: true }, "zul gogozel zwal vezuvel."],
       reject: ["zual gogozel zul zwal vezuvel."],
     },
     // A recall of a bound tag after its reach (`enforceBindings`, enforce-binding.ts, on the flag resolve sets): the
@@ -188,9 +188,9 @@ export const grammar = {
         { anchor: "word-reach.md#past-the-period", quote: "An *every* phrase and a bound tag end with their sentence, though they reach on into the sentences a stand-in in that stretch points to." },
       ],
       accept: [
-        "zual gogozel zwal vezuvel thohem blarl zwar guzemel.",
-        "zogozel zwal vezuvel. zwar guzemel.",
-        "zodozel zwal vowurol. zual gogozel zwal vezuvel. zwar guzemel.",
+        { text: "zual gogozel zwal vezuvel thohem blarl zwar guzemel.", teach: true },
+        { text: "zogozel zwal vezuvel. zwar guzemel.", teach: true },
+        { text: "zodozel zwal vowurol. zual gogozel zwal vezuvel. zwar guzemel.", teach: true },
       ],
       reject: ["zual gogozel zwal vezuvel. zwar guzemel.", "zual godozel zwal dogozel dwol vayebel. dwor guzemel."],
     },
@@ -206,7 +206,7 @@ export const grammar = {
       advice: "Use another tag (`zual gogozel zwal dual gogozel dwol vayebel`).",
       message: "a tag bound by a `zual` / `zuam` / `zul` fence is not assigned again while it is live, which would end the variable early; use another tag (`zwol`)",
       cite: { anchor: "universals-domains.md#bound-tags", quote: "Assigning A again while it's bound and live is not a sentence either, since that would end the variable early." },
-      accept: ["zual gogozel zwal dual gogozel dwol vayebel."],
+      accept: [{ text: "zual gogozel zwal dual gogozel dwol vayebel.", teach: true }],
       reject: [
         "zual gogozel zwal dogozel dwal vayebel.",
         "zual godozel zwal dual gogozel dwal vayebel.",

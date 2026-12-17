@@ -58,7 +58,7 @@ export const grammar = {
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.ordinalFwd" }],
       status: "allowed",
       cite: { anchor: "numbers.md#ordinals", quote: "To say which place a thing has in a series (*the first*, *the second*, …), swap the count marker `ra` for the **rank marker** **`ro`**." },
-      accept: ["zanal grodol vuzuvem.", "zazozon grogel vayebel."],
+      accept: [{ text: "zanal grodol vuzuvem.", teach: true }, "zazozon grogel vayebel."],
       reject: [],
     },
     {
@@ -69,7 +69,7 @@ export const grammar = {
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "digitless" }],
       status: "allowed",
       cite: { anchor: "numbers.md#more-than-one", quote: "To say the count is more than one without naming how many, keep the count marker and leave the digits off: **`gral`**." },
-      accept: ["zogozelx gral vuzuvem.", "zalazun dral vayebel."],
+      accept: [{ text: "zogozelx gral vuzuvem.", teach: true }, "zalazun dral vayebel."],
       reject: [],
     },
     {
@@ -83,7 +83,7 @@ export const grammar = {
         anchor: "digit-strings.md#digit-strings",
         quote: "When English uses a number as a **code** (a phone, room, channel, or serial number) rather than an amount, write it with the digit-string marker **`re`** (written **`_`**).",
       },
-      accept: ["zazozon d_555,123,4567 vayebel.", "zazozon danal g_3 vayebel."],
+      accept: [{ text: "zazozon d_555,123,4567 vayebel.", teach: true }, { text: "zazozon danal g_3 vayebel.", teach: true }],
       reject: [],
     },
     {
@@ -94,7 +94,7 @@ export const grammar = {
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "groups" }],
       status: "allowed",
       cite: { anchor: "digit-strings.md#digit-strings", quote: "Each comma is said as `the`." },
-      accept: ["zazozon d_555,123,4567 vayebel.", "h_15,30 zazozon vowurol."],
+      accept: [{ text: "zazozon d_555,123,4567 vayebel.", teach: true }, "h_15,30 zazozon vowurol."],
       reject: [],
     },
     {
@@ -106,7 +106,7 @@ export const grammar = {
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "calendar" }],
       status: "allowed",
       cite: { anchor: "digit-strings.md#time", quote: "A date takes the calendar-ordinal **`oe`**, which marks the digits as a calendar date (spoken **`hroe`**, written `h_#…`)." },
-      accept: ["h_#22,7 zazozon vowurol.", "h_#9 zazozon vowurol."],
+      accept: [{ text: "h_#22,7 zazozon vowurol.", teach: true }, { text: "h_#9 zazozon vowurol.", teach: true }],
       reject: [],
     },
     {
@@ -120,7 +120,7 @@ export const grammar = {
         anchor: "digit-strings.md#time",
         quote: "To say when something happens by the clock or the calendar (*at 15:30*, *on 22 July*), write a digit string under `/h/` with no relation word before it.",
       },
-      accept: ["h_15,30 zazozon vowurol.", "h_9 zazozon vowurol."],
+      accept: [{ text: "h_15,30 zazozon vowurol.", teach: true }, { text: "h_9 zazozon vowurol.", teach: true }],
       reject: [],
     },
     // Only a label with digits or a code takes plural `-x` (enforce-word.ts, `isPluralLabel`): read on a plural number
@@ -134,7 +134,7 @@ export const grammar = {
       status: "allowed",
       message: "a number takes -x only as a plural label (z_90x)",
       cite: { anchor: "digit-strings.md#plural-labels", quote: "Only a label with digits takes `-x`; a count does not." },
-      accept: ["zazozon vowurol herom bl_90x.", "zazozon danalx gragel vayebel.", "zazozon vowurol herom bl_b12x."],
+      accept: [{ text: "zazozon vowurol herom bl_90x.", teach: true }, "zazozon danalx gragel vayebel.", "zazozon vowurol herom bl_b12x."],
       reject: ["zazozon danalx gragelx vayebel.", "zazozon vowurol herom blranamolx.", "zazozon vowurol herom bl_x."],
     },
     // *From X to Y*: an `oel` extra noun right after an `ul` one closes the pair (hook-jobs.ts `closesFromTo`). The key
@@ -150,7 +150,7 @@ export const grammar = {
         { anchor: "digit-strings.md#time", quote: "Right after an `ul` extra noun, `oel` and its `/b/` close the pair: `ul X oel Y` is one unit, *from X to Y*." },
         { anchor: "digit-strings.md#time", quote: "It works for any two endpoints, not only times." },
       ],
-      accept: ["zazozon ul bl_9 oel bl_17 vowurol."],
+      accept: [{ text: "zazozon ul bl_9 oel bl_17 vowurol.", teach: true }],
       reject: [],
       differ: [["zazozon ul bl_9 oel bl_17 vowurol.", "zazozon ul bl_9 vowurol oel bl_17."]],
     },

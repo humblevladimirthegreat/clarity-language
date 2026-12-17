@@ -26,7 +26,7 @@ export const grammar = {
         { anchor: "same-role-words.md#before-and-after", quote: "To ask for B, put the word and the [fill-ask](/questions#fill-ask) blank first." },
         { anchor: "same-role-words.md#before-and-after", quote: "A is then the nearest phrase with the blank's role letter after the pair:" },
       ],
-      accept: ["yel abam zar zazozon vowurol."],
+      accept: [{ text: "yel abam zar zazozon vowurol.", teach: true }],
       reject: [],
     },
     {
@@ -37,7 +37,7 @@ export const grammar = {
       reads: { class: "detail:time", classKey: "lexReading:sameRole" },
       status: "allowed",
       cite: { anchor: "same-role-words.md#before-and-after", quote: "To ask for B, put the word and the [fill-ask](/questions#fill-ask) blank first." },
-      accept: ["yel abam zar zazozon vowurol."],
+      accept: [{ text: "yel abam zar zazozon vowurol.", teach: true }],
       reject: [],
     },
     {
@@ -48,7 +48,7 @@ export const grammar = {
       reads: { class: "detail:time", classKey: "lexReading:sameRole" },
       status: "allowed",
       cite: { anchor: "same-role-words.md#before-and-after", quote: "To ask for B, put the word and the [fill-ask](/questions#fill-ask) blank first." },
-      accept: ["yel abam zar zazozon vowurol."],
+      accept: [{ text: "yel abam zar zazozon vowurol.", teach: true }],
       reject: [],
     },
     // A bare word on a same-role root, no role letter (tokens.ts); no slot field names a same-role word.
@@ -68,7 +68,7 @@ export const grammar = {
         { anchor: "same-role-words.md#same-role-words", quote: "The word itself has no role letter, like a hook." },
         { anchor: "same-role-words.md#same-role-words", quote: "B is a second member of A's role, in the same event: in *Azozon walks ahead of Ahelan*, Ahelan walks too." },
       ],
-      accept: ["zazozon abam zahelan vowurol.", "zazozon vowurol alam vazuvol.", "zazozon ewel zahelan vowurol.", "zazozon ewem zalazun vowurol."],
+      accept: [{ text: "zazozon abam zahelan vowurol.", teach: true }, { text: "zazozon vowurol alam vazuvol.", teach: true }, "zazozon ewel zahelan vowurol.", "zazozon ewem zalazun vowurol."],
       reject: [],
     },
 
@@ -83,7 +83,7 @@ export const grammar = {
       reads: { class: "detail:time" },
       status: "allowed",
       cite: { anchor: "same-role-words.md#before-and-after", quote: "Use `abam` when A comes before B, in time or in a moving line, and `alam` when A comes after B." },
-      accept: ["zazozon abam zahelan vowurol.", "zazozon vowurol abam vazuvol."],
+      accept: [{ text: "zazozon abam zahelan vowurol.", teach: true }, { text: "zazozon vowurol abam vazuvol.", teach: true }],
       reject: [],
     },
     {
@@ -94,7 +94,7 @@ export const grammar = {
       reads: { class: "detail:time" },
       status: "allowed",
       cite: { anchor: "same-role-words.md#before-and-after", quote: "Use `abam` when A comes before B, in time or in a moving line, and `alam` when A comes after B." },
-      accept: ["zazozon abal zahelan vowurol."],
+      accept: [{ text: "zazozon abal zahelan vowurol.", teach: true }],
       reject: [],
     },
     {
@@ -105,7 +105,7 @@ export const grammar = {
       reads: { class: "detail:time" },
       status: "allowed",
       cite: { anchor: "same-role-words.md#before-and-after", quote: "Use `abam` when A comes before B, in time or in a moving line, and `alam` when A comes after B." },
-      accept: ["zazozon alam zahelan vowurol.", "zazozon vowurol alam vazuvol."],
+      accept: [{ text: "zazozon alam zahelan vowurol.", teach: true }, { text: "zazozon vowurol alam vazuvol.", teach: true }],
       reject: [],
     },
     {
@@ -116,7 +116,7 @@ export const grammar = {
       reads: { class: "detail:time" },
       status: "allowed",
       cite: { anchor: "same-role-words.md#before-and-after", quote: "Use `abam` when A comes before B, in time or in a moving line, and `alam` when A comes after B." },
-      accept: ["zazozon alal zahelan vowurol."],
+      accept: [{ text: "zazozon alal zahelan vowurol.", teach: true }],
       reject: [],
     },
     {
@@ -127,7 +127,7 @@ export const grammar = {
       reads: { class: "detail:time" },
       status: "allowed",
       cite: { anchor: "same-role-words.md#same-role-while", quote: "Use `erom` when A and B happen at the same time." },
-      accept: ["zazozon vowurol erom vozuyel.", "zazozon erom zahelan vozuyel.", "zazozon vezuyol erom vowurol."],
+      accept: [{ text: "zazozon vowurol erom vozuyel.", teach: true }, { text: "zazozon erom zahelan vozuyel.", teach: true }, { text: "zazozon vezuyol erom vowurol.", teach: true }],
       reject: [],
     },
     {
@@ -138,7 +138,7 @@ export const grammar = {
       reads: { class: "detail:time" },
       status: "allowed",
       cite: { anchor: "same-role-words.md#same-role-while", quote: "Use `erom` when A and B happen at the same time." },
-      accept: ["zazozon vezuyol erol vowurol."],
+      accept: [{ text: "zazozon vezuyol erol vowurol.", teach: true }],
       reject: [],
     },
     {
@@ -155,7 +155,7 @@ export const grammar = {
         { anchor: "same-role-words.md#same-role-like", quote: "Use `ewem` between the two, with the case to match as B." },
         { anchor: "same-role-words.md#same-role-like", quote: "B is a second member of the same role, so Ahelan walks too." },
       ],
-      accept: ["zazozon ewem zahelan vowurol.", "yel zar vowurol. zazozon ewem zahelan."],
+      accept: [{ text: "zazozon ewem zahelan vowurol.", teach: true }, { text: "yel zar vowurol. zazozon ewem zahelan.", teach: true }],
       reject: [],
     },
     {
@@ -168,7 +168,7 @@ export const grammar = {
         { anchor: "same-role-words.md#same-role-like", quote: "Use `ewem` between the two, with the case to match as B." },
         { anchor: "same-role-words.md#same-role-like", quote: "`ewel` has no role letter, and the phrase after it keeps A's role letter, here `z`." },
       ],
-      accept: ["zazozon ewel zahelan vowurol."],
+      accept: [{ text: "zazozon ewel zahelan vowurol.", teach: true }],
       reject: [],
     },
 

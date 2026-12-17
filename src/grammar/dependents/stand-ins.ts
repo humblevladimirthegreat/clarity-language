@@ -22,7 +22,7 @@ export const grammar = {
         { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
         { anchor: "dependents.md#dependent-clauses", quote: "In the main sentence, a **stand-in** holds its place: here **`darl`**, the direct-object letter `d`, then `a`, then `-rl`." },
       ],
-      accept: ["zazozon vezuyol balazun darl zodozel veruvol.", "zazozon vowurol thahum blarl zalazun veruvol."],
+      accept: [{ text: "zazozon vezuyol balazun darl zodozel veruvol.", teach: true }, "zazozon vowurol thahum blarl zalazun veruvol."],
       reject: [],
     },
     {
@@ -39,7 +39,7 @@ export const grammar = {
         { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
         { anchor: "dependents.md#dependent-clauses", quote: "A stand-in ends its sentence because the sentence it stands for comes right after it: the main sentence stops after `darl`, and the next full sentence is the content that `darl` stands for." },
       ],
-      accept: ["zazozon vezuyol balazun darl zodozel veruvol.", "zazozon vayebel derl zalazun vowurol.", "zual gogozel vezuvel thahum blarl. zogozer guzemel."],
+      accept: [{ text: "zazozon vezuyol balazun darl zodozel veruvol.", teach: true }, { text: "zazozon vayebel derl zalazun vowurol.", teach: true }, "zual gogozel vezuvel thahum blarl. zogozer guzemel."],
       reject: [],
     },
     {
@@ -53,7 +53,7 @@ export const grammar = {
         { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
         { anchor: "dependents.md#dependent-clauses", quote: "In the main sentence, a **stand-in** holds its place: here **`darl`**, the direct-object letter `d`, then `a`, then `-rl`." },
       ],
-      accept: ["zazozon vezuyol balazun darl zodozel veruvol.", "zazozon vowurol thahum blarl zalazun veruvol."],
+      accept: [{ text: "zazozon vezuyol balazun darl zodozel veruvol.", teach: true }, "zazozon vowurol thahum blarl zalazun veruvol."],
       reject: [],
     },
     // The stand-in's vowel says what kind of content it is. `standIn.o` and `standIn.u` are stand-in-vowels.md's
@@ -69,7 +69,7 @@ export const grammar = {
         { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
         { anchor: "dependents.md#dependent-clauses", quote: "In the main sentence, a **stand-in** holds its place: here **`darl`**, the direct-object letter `d`, then `a`, then `-rl`." },
       ],
-      accept: ["zazozon vezuyol balazun darl zodozel veruvol.", "zazozon vayebel darl zalazun vowurol.", "zazozon vowurol thahum blarl zalazun veruvol."],
+      accept: [{ text: "zazozon vezuyol balazun darl zodozel veruvol.", teach: true }, { text: "zazozon vayebel darl zalazun vowurol.", teach: true }, "zazozon vowurol thahum blarl zalazun veruvol."],
       reject: [],
     },
     {
@@ -84,7 +84,7 @@ export const grammar = {
         { anchor: "dependents.md#dependent-clauses", quote: "For English *whether*, change the stand-in's vowel to `e`: **`derl`**." },
         { anchor: "dependents.md#beginner-pick-one", quote: "*Whether* leaves a yes-or-no open, so the stand-in takes **`e`**; `darl` would be *sees that Azozon runs*." },
       ],
-      accept: ["zazozon vayebel derl zalazun vowurol."],
+      accept: [{ text: "zazozon vayebel derl zalazun vowurol.", teach: true }],
       reject: [],
       differ: [["zazozon vayebel darl zalazun vowurol.", "zazozon vayebel derl zalazun vowurol."]],
     },
@@ -109,7 +109,7 @@ export const grammar = {
         { anchor: "dependents.md#dependent-clauses", quote: "Like any sentence, an inner sentence with no `/z/` word [says nothing about who does it](no-subject.md#no-subject)." },
       ],
       // The dependent with no `/z/` is any sentence with none (no-subject.md#no-subject): nothing is said of who does it.
-      accept: ["zazozon vezuyol balazun darl zodozel veruvol.", "zazozon balazun vezuyol darl zodozel veruvol.", "zazozon vayebel derl zalazun vowurol.", "zazozon vezuyol balazun darl vehohel."],
+      accept: [{ text: "zazozon vezuyol balazun darl zodozel veruvol.", teach: true }, { text: "zazozon balazun vezuyol darl zodozel veruvol.", teach: true }, { text: "zazozon vayebel derl zalazun vowurol.", teach: true }, "zazozon vezuyol balazun darl vehohel."],
       reject: [{ text: "zazozon vayebel dodozel darl zodozel veruvol.", rejection: "joinlessRun" }],
       same: [["zazozon vezuyol balazun darl zodozel veruvol.", "zazozon balazun vezuyol darl zodozel veruvol."]],
     },
@@ -132,7 +132,7 @@ export const grammar = {
         { anchor: "dependents.md#dependent-clauses", quote: "*Because Alazun walks* gives a reason and fills no role, so its stand-in needs a hinge word in front of it (next section)." },
         { anchor: "dependents.md#hinges", quote: "The pair goes last in the main sentence for the same reason [`darl` does](#dependent-clauses): the sentence `blarl` stands for comes right after it." },
       ],
-      accept: ["zazozon vowurol thahum blarl zalazun veruvol.", "zazozon vozuyel herom blarl zalazun vowurol.", "zodozel vezuvel hewem blarl zalazun vowurol.", "zazozon vowurol thahum blarl vehohel."],
+      accept: ["zazozon vowurol thahum blarl zalazun veruvol.", { text: "zazozon vozuyel herom blarl zalazun vowurol.", teach: true }, "zodozel vezuvel hewem blarl zalazun vowurol.", "zazozon vowurol thahum blarl vehohel."],
       reject: [],
     },
     // A stand-in after a host is `blarl` (or the host's own stand-in), on a listed hinge, a grounds channel, likeness
@@ -175,7 +175,7 @@ export const grammar = {
       advice: "Give the dependent a claim with a verb (`zalazun vehohel thahum blarl thevemem zazozon vowurol.`).",
       message: "the sentence after a stand-in names an event or a thing (`zazozon vowurol thahum blarl. zodozel gerulol.`), so stance words alone do not fill it",
       cite: { anchor: "dependents.md#hinges", quote: "A stance word by itself doesn't fill it: `thahum blarl` followed by `thevemem` and nothing else isn't a sentence." },
-      accept: ["zalazun vehohel thahum blarl thevemem zazozon vowurol.", "zazozon vowurol thahum blarl."],
+      accept: [{ text: "zalazun vehohel thahum blarl thevemem zazozon vowurol.", teach: true }, "zazozon vowurol thahum blarl."],
       reject: ["zazozon vowurol thezem blarl hwavul.", "zazozon vowurol thahum blarl thevemem."],
     },
   ],

@@ -43,7 +43,7 @@ export const grammar = {
       reads: { class: "frame:residue", family: "residue", classKey: "overlay:residue:w", reach: "adjective" },
       status: "allowed",
       cite: { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "RESIDUE on a sentence says the outcome of an event is still in effect now. On `/w/` it covers one adjective, here *tired*:" },
-      accept: ["zazozon waram gadamul vowurol.", "zazozon dahobal waram gerulol vayebel."],
+      accept: [{ text: "zazozon waram gadamul vowurol.", teach: true }, "zazozon dahobal waram gerulol vayebel."],
       reject: [],
       differ: [
         ["zazozon waram gadamul vowurol.", "zazozon haram gadamul vowurol."],
@@ -57,7 +57,7 @@ export const grammar = {
       reads: { class: "frame:residue", family: "residue", classKey: "overlay:former_climate:w", reach: "adjective" },
       status: "allowed",
       cite: { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "Then comes FORMER, then MAY on its three endings, then NOTIONAL on its three endings." },
-      accept: ["zazozon dahobal welam gerulol vayebel.", "zazozon welam gadamul vowurol."],
+      accept: [{ text: "zazozon dahobal welam gerulol vayebel.", teach: true }, "zazozon welam gadamul vowurol."],
       reject: [],
       differ: [
         ["zazozon dahobal welam gerulol vayebel.", "zazozon dahobal waram gerulol vayebel."],

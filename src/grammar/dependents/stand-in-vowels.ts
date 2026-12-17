@@ -24,7 +24,7 @@ export const grammar = {
         },
       ],
       // With no `/z/` the dependent says nothing about who does it, in the told-to shape or out of it (no-subject.md).
-      accept: ["zazozon vezuyol balazun dorl vehohel.", "zazozon vezuyol balazun dorm vehohel.", "zazozon valom dorl zazozon vehohel.", "zazozon valom dorl vehohel."],
+      accept: [{ text: "zazozon vezuyol balazun dorl vehohel.", teach: true }, { text: "zazozon vezuyol balazun dorm vehohel.", teach: true }, { text: "zazozon valom dorl zazozon vehohel.", teach: true }, { text: "zazozon valom dorl vehohel.", teach: true }],
       reject: [],
       differ: [
         ["zazozon vezuyol balazun dorl vehohel.", "zazozon vezuyol balazun durl vehohel."],
@@ -43,7 +43,7 @@ export const grammar = {
         { anchor: "dependents.md#dependent-clauses", quote: "In the main sentence, a **stand-in** holds its place: here **`darl`**, the direct-object letter `d`, then `a`, then `-rl`." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "English *lest* / *not to* (keep this from happening) uses vowel `u`: `durl`." },
       ],
-      accept: ["zazozon vezuyol balazun durl vehohel.", "zuwen vowurol thovam blurl zuwen vehohel."],
+      accept: [{ text: "zazozon vezuyol balazun durl vehohel.", teach: true }, { text: "zuwen vowurol thovam blurl zuwen vehohel.", teach: true }],
       reject: [],
       differ: [["zazozon vezuyol balazun durl vehohel.", "zazozon vezuyol balazun darl vehohel."]],
     },
@@ -58,7 +58,7 @@ export const grammar = {
         { anchor: "stand-in-vowels.md#stand-in", quote: "The ending says how much the next sentence covers, read by its [ending traits](/knowing#ending-traits): pinned `-rl` says it is the whole content, and open `-rm` says it gives only the gist or is not the only thing." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "With `-rm`, sitting is the gist of it, or not the only thing Azozon said:" },
       ],
-      accept: ["zazozon vezuyol balazun dorm vehohel.", "zazozon vezuyol darm zalazun vehohel."],
+      accept: [{ text: "zazozon vezuyol balazun dorm vehohel.", teach: true }, "zazozon vezuyol darm zalazun vehohel."],
       reject: [],
       differ: [["zazozon vezuyol balazun dorl vehohel.", "zazozon vezuyol balazun dorm vehohel."]],
     },
@@ -81,7 +81,7 @@ export const grammar = {
         { anchor: "stand-in-vowels.md#stand-in-back", quote: "A stand-in fills a participant's place, so it takes only the letters that [hold a participant](/pronouns#role-pointers) (`/z/`, `/d/`, `/b/`), for the same reason as a pointer." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in fills a role in the main sentence, either the subject, the object, or the `bl-` word after a hinge." },
       ],
-      accept: ["zazozon vowurol. zalazun vowurol hewem blarth."],
+      accept: [{ text: "zazozon vowurol. zalazun vowurol hewem blarth.", teach: true }],
       reject: ["garl", "garth", "garm", "garn"],
     },
     {
@@ -110,7 +110,7 @@ export const grammar = {
       note: "Not guessable: a verb standing for a sentence could be *does so*, *says so* or *is so*.",
       advice: "For *does so*, say the verb again; for *says so*, a say verb with `darth` (`zazozon vezuyol darth.`).",
       cite: { anchor: "stand-in-vowels.md#stand-in-back", quote: "A verb holds no participant, so `/v/` takes no `-rl`, `-rm` or `-rth`: `varl`, `varm` and `varth` are not words." },
-      accept: ["zazozon vezuyol darth."],
+      accept: [{ text: "zazozon vezuyol darth.", teach: true }],
       reject: ["varl", "varm", "varth", "vorl", "verth", "vaorl", "zalazun vehohel. zazozon varth."],
     },
     // Before this row the parser read each spelling with its ending dropped, as the act word (`yarl` as `yal`) or the
@@ -128,7 +128,7 @@ export const grammar = {
       decision: "D-82",
       advice: "To open a sentence, use the act word (`yal`) or the clause join (`xal`); to point back at what was said, a stand-in on `/z/` `/d/` `/b/` (`zazozon vezuyol darth.`).",
       cite: { anchor: "stand-in-vowels.md#stand-in-back", quote: "`/y/` and `/x/` words fill no role in a sentence, so they take no stand-in ending either: `yarl`, `yarth` and `xarth` are not words." },
-      accept: ["yal zazozon vowurol.", "zazozon vowurol xal zalazun vehohel.", "zazozon vezuyol darth."],
+      accept: ["yal zazozon vowurol.", "zazozon vowurol xal zalazun vehohel.", { text: "zazozon vezuyol darth.", teach: true }],
       reject: ["yarl", "yarth", "yarn", "xarth", "xarn", "xurth", "yarm", "yorl", "xaorn", "yarl zazozon vowurol.", "zazozon vowurol. xarth zalazun vehohel."],
     },
     // A forward stand-in on `/x/` (`enforceClauseStandIn`, src/parse/enforce-word.ts).
@@ -146,7 +146,7 @@ export const grammar = {
         { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in is not a join, so it never takes `/x/`: there is no `xarl` for *and that*." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "`/x/` marks no role, so the sentence after it would have no role to fill." },
       ],
-      accept: ["zazozon vowurol xal zalazun vehohel."],
+      accept: [{ text: "zazozon vowurol xal zalazun vehohel.", teach: true }],
       reject: ["xarl", "xorl", "xerl", "xurl", "xarm", "xorm", "xerm", "xurm"],
     },
     // `blurl` / `blurm` after a hinge: only after the so-that hinge (`ovam`, `oval`) or the if hinge (`ohem`). Its site
@@ -178,8 +178,8 @@ export const grammar = {
       differ: [["zazozon vowurol thohem blurl zalazun vezuvel.", "zazozon vowurol thohem blarl zalazun vezuvel."]],
       accept: [
         "zazozon vowurol thovam blurl zalazun vezuvel.",
-        "zazozon vowurol thohem blurl zalazun vezuvel.",
-        "zuwen vowurol thovam blurl zuwen vehohel.",
+        { text: "zazozon vowurol thohem blurl zalazun vezuvel.", teach: true },
+        { text: "zuwen vowurol thovam blurl zuwen vehohel.", teach: true },
         "zazozon vowurol thoval blurl zalazun vezuvel.",
       ],
       reject: [
@@ -211,7 +211,7 @@ export const grammar = {
         { anchor: "stand-in-vowels.md#stand-in", quote: "To leave even that unclaimed, mark the `-rm` stand-in with the unpicked marker." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "`zazozon vezuyol glohevem darm zalazun vehohel.` says the same." },
       ],
-      accept: ["zazozon vezuyol darm gohevem zalazun vehohel.", "zazozon vezuyol glohevem darm zalazun vehohel."],
+      accept: [{ text: "zazozon vezuyol darm gohevem zalazun vehohel.", teach: true }, { text: "zazozon vezuyol glohevem darm zalazun vehohel.", teach: true }],
       reject: [],
       same: [["zazozon vezuyol darm gohevem zalazun vehohel.", "zazozon vezuyol glohevem darm zalazun vehohel."]],
     },
@@ -227,7 +227,7 @@ export const grammar = {
         { anchor: "stand-in-vowels.md#stand-in", quote: "On a stand-in it is an adjective, `gohevem` right after it or `glohevem` right before it, never `wohevem`:" },
         { anchor: "stand-in-vowels.md#stand-in", quote: "Beside any other word, or beside a stand-in on `-rl`, `gohevem` has no reading." },
       ],
-      accept: ["zazozon vezuyol darm gohevem zalazun vehohel.", "zazozon vezuyol glohevem darm zalazun vehohel."],
+      accept: [{ text: "zazozon vezuyol darm gohevem zalazun vehohel.", teach: true }, { text: "zazozon vezuyol glohevem darm zalazun vehohel.", teach: true }],
       reject: [
         "zazozon vezuyol wohevem darm zalazun vehohel.",
         "zodozel gohevem veruvol.",
@@ -262,7 +262,7 @@ export const grammar = {
         { anchor: "stand-in-vowels.md#stand-in-back", quote: "With nothing of its kind said before it, `-rth` stands for content you both already know, the way [resume](/pronouns#resume-r) `-r` with no earlier word means the one you both know." },
         { anchor: "stand-in-vowels.md#stand-in-back", quote: "In short, `-rth` looks for content of its vowel's kind, takes the latest, looks back as far as the last goodbye, and with nothing there means the content you both know." },
       ],
-      accept: ["zalazun vehohel. zazozon vezuyol darth.", "zazozon vowurol. zarth gunugem.", "zalazun vezuyol. zazozon vowurol thahum blarth.", "zazozon vezuyol darth."],
+      accept: [{ text: "zalazun vehohel. zazozon vezuyol darth.", teach: true }, { text: "zazozon vowurol. zarth gunugem.", teach: true }, { text: "zalazun vezuyol. zazozon vowurol thahum blarth.", teach: true }, { text: "zazozon vezuyol darth.", teach: true }],
       reject: [],
     },
     {
@@ -273,7 +273,7 @@ export const grammar = {
       reads: { class: "link", classKey: "ending:rth" },
       status: "allowed",
       cite: { anchor: "stand-in-vowels.md#stand-in-back", quote: "The vowel still says what kind of content it is, and the word stands for the most recent content of that kind:" },
-      accept: ["zalazun vehohel. zazozon vezuyol darth."],
+      accept: [{ text: "zalazun vehohel. zazozon vezuyol darth.", teach: true }],
       reject: [],
     },
     // One row per stand-in vowel: the content pointed back to is the latest earlier content whose vowel matches
@@ -316,7 +316,7 @@ export const grammar = {
         { anchor: "stand-in-roles.md#speech-act-verbs", quote: "What's new is the ending `-rn`." },
         { anchor: "stand-in-roles.md#speech-act-verbs", quote: "As objects, the four one-vowel words are **`darn`** *a statement*, **`dern`** *a question*, **`dorn`** *a command* and **`durn`** *a prohibition*." },
       ],
-      accept: ["zazozon varn zalazun vehohel.", "zazozon vayebel darn zahelan vehohel.", "zazozon vaorn darth."],
+      accept: [{ text: "zazozon varn zalazun vehohel.", teach: true }, { text: "zazozon vayebel darn zahelan vehohel.", teach: true }, { text: "zazozon vaorn darth.", teach: true }],
       reject: [],
     },
     {
@@ -340,7 +340,7 @@ export const grammar = {
         { anchor: "stand-in-roles.md#speech-act-verbs", quote: "On `/v/`, that ending makes a verb that takes the following sentence as its content, so you can make that speech act or report it." },
         { anchor: "review-advanced.md#advanced-pick-one", quote: "**`vorn`** takes the next sentence as an instruction; **`varn`** would only state that Alazun cooks." },
       ],
-      accept: ["zazozon varn zalazun vehohel.", "zazozon vurn zalazun vehohel."],
+      accept: [{ text: "zazozon varn zalazun vehohel.", teach: true }, { text: "zazozon vurn zalazun vehohel.", teach: true }],
       reject: [],
       differ: [["zazozon varn zalazun vehohel.", "zazozon vurn zalazun vehohel."]],
     },

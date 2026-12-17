@@ -19,7 +19,7 @@ export const grammar = {
         { anchor: "how-you-feel.md#feeling-word", quote: "Take a [sake word](sakes.md#word-shape), which already says which need is involved and whether it is met, and add two things to its end: one vowel for the **urge**, what the feeling pulls you to do, and a last `-m`." },
         { anchor: "how-you-feel.md#feeling-word", quote: "The last ending says how long the feeling itself lasts." },
       ],
-      accept: ["thudathumum.", "thawethamam.", "zobewom guwathamam.", "zonal wawethumem goyom blalazun.", "thudathumul.", "thudathumur."],
+      accept: [{ text: "thudathumum.", teach: true }, "thawethamam.", "zobewom guwathamam.", "zonal wawethumem goyom blalazun.", "thudathumul.", "thudathumur."],
       reject: [],
       differ: [["thudathumum.", "thudathum."]],
     },

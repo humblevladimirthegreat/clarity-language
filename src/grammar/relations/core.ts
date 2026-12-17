@@ -22,7 +22,7 @@ export const grammar = {
         { anchor: "relations.md#likeness", quote: "When the subject is a joined list and no `bl-` word follows, the model is the other members: each one resembles the others." },
         { anchor: "relations.md#likeness", quote: "With `gewem` in the same place, the dog resembles a house and no quality is named:" },
       ],
-      accept: ["zohahal gewem blazozon", "zazozon gewem bladozal.", "zodozel gewem blohahal vowurol.", "zazozon zalazun zal gewem."],
+      accept: [{ text: "zohahal gewem blazozon", teach: true }, { text: "zazozon gewem bladozal.", teach: true }, { text: "zodozel gewem blohahal vowurol.", teach: true }, { text: "zazozon zalazun zal gewem.", teach: true }],
       reject: [],
     },
     // On `/w/` the word reads this key; inside a likeness pair the reader gives the pair's `slot:likeness` instead.
@@ -39,7 +39,7 @@ export const grammar = {
       cite: [
         { anchor: "relations.md#likeness", quote: "Write **`wewem`**, then the model as a `bl-` word, then the `/ɡ/` adjective, all right after the noun." },
       ],
-      accept: ["zodozel wewem blohahal gelazem vowurol."],
+      accept: [{ text: "zodozel wewem blohahal gelazem vowurol.", teach: true }],
       reject: [],
     },
     // The likeness pair (`gPackage` with a `/w/` likeness word): `/w/` + plain `/b/` model + `/ɡ/` adjective. All three
@@ -67,7 +67,7 @@ export const grammar = {
         { anchor: "relations.md#likeness", quote: "The sentence doesn't say the dog is big, only that its size is about a house's." },
         { anchor: "relations.md#likeness", quote: "The difference shows before a verb: in `zodozel wewem blohahal gelazem vowurol.` only the dog walks, and in `zodozel zohahal zoem gelazem vowurol.` the dog and the house both walk." },
       ],
-      accept: ["zodozel wewem blohahal gelazem vowurol.", "zodozel wewem blohahal gelazem.", "zodozel wuhuram wewem bladozal gelazem vowurol."],
+      accept: [{ text: "zodozel wewem blohahal gelazem vowurol.", teach: true }, "zodozel wewem blohahal gelazem.", { text: "zodozel wuhuram wewem bladozal gelazem vowurol.", teach: true }],
       reject: [],
       differ: [
         ["zodozel wewem blohahal gelazem vowurol.", "zodozel zohahal zoem gelazem vowurol."],
@@ -87,7 +87,7 @@ export const grammar = {
       cite: [
         { anchor: "relations.md#likeness", quote: "Write **`wewem`**, then the model as a `bl-` word, then the `/ɡ/` adjective, all right after the noun." },
       ],
-      accept: ["zodozel wewem blohahal gelazem vowurol."],
+      accept: [{ text: "zodozel wewem blohahal gelazem vowurol.", teach: true }],
       reject: [],
     },
     {
@@ -107,7 +107,7 @@ export const grammar = {
         { anchor: "relations.md#likeness", quote: "Unlike other `/w/` words, `wewem` hosts a `bl-` word: its model, which sits between `wewem` and the adjective." },
         { anchor: "relations.md#exactly-like", quote: "`wuhuram` goes before `wewem`, and the `bl-` model still sits right after `wewem`." },
       ],
-      accept: ["zodozel wewem blohahal gelazem vowurol.", "zodozel wuhuram wewem bladozal gelazem vowurol."],
+      accept: [{ text: "zodozel wewem blohahal gelazem vowurol.", teach: true }, { text: "zodozel wuhuram wewem bladozal gelazem vowurol.", teach: true }],
       reject: [],
     },
     // A likeness `/w/` word with no bound `/b/` model right after it (a `gPackage`'s likeness
@@ -121,7 +121,7 @@ export const grammar = {
       status: "allowed",
       message: "a likeness /w/ word introduces its model with a bl- word (wewem blohahal gelazem)",
       cite: [{ anchor: "relations.md#likeness", quote: "Leave the `bl-` model out and what's left is not a sentence." }],
-      accept: ["zodozel wewem blohahal gelazem vowurol."],
+      accept: [{ text: "zodozel wewem blohahal gelazem vowurol.", teach: true }],
       reject: [
         { text: "zodozel wewem gelazem vowurol.", rejection: "likenessIntroduceModel" },
         { text: "zodozel wuhuram wewem gelazem vowurol.", rejection: "likenessIntroduceModel" },
@@ -163,7 +163,7 @@ export const grammar = {
         { anchor: "relations.md#exchange", quote: "The relation word is **`heham`**, and its `bl-` word names what is given in return." },
         { anchor: "relations.md#likeness", quote: "Every hosted relation follows this rule." },
       ],
-      accept: ["zazozon danal heham blohowel veham.", "zazozon daral heham blanal varal balazun.", "zazozon zalazun zal heham vowurol."],
+      accept: [{ text: "zazozon danal heham blohowel veham.", teach: true }, { text: "zazozon daral heham blanal varal balazun.", teach: true }, "zazozon zalazun zal heham vowurol."],
       reject: [],
     },
     {
@@ -176,7 +176,7 @@ export const grammar = {
         { anchor: "relations.md#exchange", quote: "On a noun, the same root is **`geham`** (`danal geham blohowel` *a book for a hammer*)." },
         { anchor: "relations.md#likeness", quote: "Every hosted relation follows this rule." },
       ],
-      accept: ["danal geham blohowel", "zazozon zalazun zal geham."],
+      accept: [{ text: "danal geham blohowel", teach: true }, "zazozon zalazun zal geham."],
       reject: [],
     },
     {
@@ -196,7 +196,7 @@ export const grammar = {
         { anchor: "relations.md#proxy", quote: "A recipient `/b/` can follow once the pair is complete, and then the sentence names both people: `zazozon hanem blalazun vezuyol bahelan` (*tells Ahelan on behalf of Alazun*)." },
         { anchor: "relations.md#likeness", quote: "Every hosted relation follows this rule." },
       ],
-      accept: ["zazozon hanem blalazun vezuyol.", "zazozon hanem blalazun vezuyol bahelan.", "zazozon zalazun zal hanem vowurol."],
+      accept: [{ text: "zazozon hanem blalazun vezuyol.", teach: true }, { text: "zazozon hanem blalazun vezuyol bahelan.", teach: true }, "zazozon zalazun zal hanem vowurol."],
       reject: [],
     },
     {
@@ -208,7 +208,7 @@ export const grammar = {
       cite: [
         { anchor: "relations.md#proxy", quote: "On a noun, the same root is **`ganem`** (`danal ganem blalazun` *a book on behalf of Alazun*)." },
       ],
-      accept: ["danal ganem blalazun"],
+      accept: [{ text: "danal ganem blalazun", teach: true }],
       reject: [],
     },
 
@@ -229,7 +229,7 @@ export const grammar = {
         { anchor: "same-role-words.md#same-role-like", quote: "[`hewel`](/relations#like-nothing-else) has the same `-l` and also shuts out every model but B." },
         { anchor: "same-role-words.md#same-role-like", quote: "Ahelan is only what the walk is compared to, so the sentence doesn't say Ahelan walks:" },
       ],
-      accept: ["zazozon hewel bladozal vowurol.", "zazozon zalazun zal hewel vowurol."],
+      accept: [{ text: "zazozon hewel bladozal vowurol.", teach: true }, "zazozon zalazun zal hewel vowurol."],
       reject: [],
     },
     {
@@ -244,7 +244,7 @@ export const grammar = {
         { anchor: "relations.md#likeness", quote: "On a noun, the same root is **`gewem`**, and it describes the person or thing:" },
         { anchor: "relations.md#like-nothing-else", quote: "End the same relation word in `-l` and the `bl-` word is the only model: **`hewel`** on the event, **`gewel`** on a noun." },
       ],
-      accept: ["zohahal gewel blazozon", "zazozon gewel bladozal."],
+      accept: [{ text: "zohahal gewel blazozon", teach: true }, "zazozon gewel bladozal."],
       reject: [],
     },
     // `wewel` has no closed reading: the likeness root on `/w/` + `-l` (its overlay row is gone, so the word reads as
@@ -289,7 +289,7 @@ export const grammar = {
         // A person on the left is a meaning the parser cannot see (grammar-tables.md#settling, rule 2): the form reads as after a thing.
         { anchor: "social-ties.md#genitive", quote: "After a person, `om` says what it says after a thing: `zazozon om blalazun vowurol.` is *Azozon, who is in Alazun's use, walks.*" },
       ],
-      accept: ["zodozel om blazozon veruvol.", "zodozel gelazem om bluwen vezuvel.", "zodozel gelazem om bluwen.", "zodozel om blazozor zal vowurol.", "zazozon om blalazun vowurol."],
+      accept: [{ text: "zodozel om blazozon veruvol.", teach: true }, { text: "zodozel gelazem om bluwen vezuvel.", teach: true }, { text: "zodozel gelazem om bluwen.", teach: true }, "zodozel om blazozor zal vowurol.", { text: "zazozon om blalazun vowurol.", teach: true }],
       reject: [],
     },
     // With no host the job is `stray` (bare `om` + `/b/` alone is `extraNoun`), and `enforceUnitList`
@@ -307,7 +307,7 @@ export const grammar = {
         { anchor: "social-ties.md#genitive", quote: "After a verb or at the start of a sentence there is no thing for B to use, so `om` + `bl-` can't go there: what you get is not a sentence at all." },
         { anchor: "social-ties.md#genitive", quote: "In `zodozel om blazozon veruvol.` it follows `zodozel`; move `om` and `blazozon` to the end, after `veruvol`, and you no longer have a sentence." },
       ],
-      accept: ["zodozel om blazozon veruvol."],
+      accept: [{ text: "zodozel om blazozon veruvol.", teach: true }],
       reject: [
         { text: "zodozel veruvol om blazozon.", rejection: "genitiveHost" },
         { text: "om blazozon zodozel veruvol.", rejection: "genitiveHost" },

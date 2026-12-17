@@ -18,7 +18,7 @@ export const grammar = {
         { anchor: "label-seams.md#reach-vowels", quote: "The vowel goes inside the word, after the root and a mid-word `th` and before the ending, so `onumul` *angry* with the vowel `u` is `onumuthul`." },
         { anchor: "label-seams.md#reach-vowels", quote: "The word keeps its usual role letter, so a label on `/ɡ/` is still *is ADJ*, and a verb is still the verb." },
       ],
-      accept: ["zalazun gonumuthul.", "zazozon venumuthul.", "zazozon hadurothul vowurol.", "zodozethul vowurol."],
+      accept: [{ text: "zalazun gonumuthul.", teach: true }, { text: "zazozon venumuthul.", teach: true }, { text: "zazozon hadurothul vowurol.", teach: true }, { text: "zodozethul vowurol.", teach: true }],
       reject: [],
     },
 
@@ -38,7 +38,7 @@ export const grammar = {
         { anchor: "label-seams.md#reach-type", quote: "`tha` says you're treating someone as that type across scenes." },
         { anchor: "label-seams.md#reach-type", quote: "On a verb, the type is someone who does that act." },
       ],
-      accept: ["zalazun gonumuthal.", "zalazun ganomuthal.", "zazozon venumuthal."],
+      accept: [{ text: "zalazun gonumuthal.", teach: true }, { text: "zalazun ganomuthal.", teach: true }, { text: "zazozon venumuthal.", teach: true }],
       reject: [],
     },
     {
@@ -55,7 +55,7 @@ export const grammar = {
         { anchor: "label-seams.md#reach-relative", quote: "Put that party in a `bl-` word right after the word, on `/ɡ/`, `/h/`, and `/v/` alike." },
         { anchor: "label-seams.md#reach-relative", quote: "With no `bl-` word, the party is unstated:" },
       ],
-      accept: ["zazozon gulayethem blalazun.", "zazozon gulayethem.", "zazozon venumuthel blalazun."],
+      accept: [{ text: "zazozon gulayethem blalazun.", teach: true }, { text: "zazozon gulayethem.", teach: true }, { text: "zazozon venumuthel blalazun.", teach: true }],
       reject: [],
     },
     {
@@ -71,7 +71,7 @@ export const grammar = {
         { anchor: "label-seams.md#reach-occupation", quote: "`tho` says the label is a role the person practices." },
         { anchor: "label-seams.md#reach-occupation", quote: "On a verb, that's the act as their practice, where `thu` is one occasion." },
       ],
-      accept: ["zazozon venumuthol.", "zazozon hadurothol vowurol."],
+      accept: [{ text: "zazozon venumuthol.", teach: true }, "zazozon hadurothol vowurol."],
       reject: [],
     },
     {
@@ -86,7 +86,7 @@ export const grammar = {
         { anchor: "label-seams.md#reach-vowels", quote: "The vowel goes inside the word, after the root and a mid-word `th` and before the ending, so `onumul` *angry* with the vowel `u` is `onumuthul`." },
         { anchor: "label-seams.md#reach-occasion", quote: "`thu` keeps the label to one stretch of doing: this time, this once." },
       ],
-      accept: ["zalazun gonumuthul.", "zazozon venumuthul.", "zazozon venumuthul balazun."],
+      accept: [{ text: "zalazun gonumuthul.", teach: true }, { text: "zazozon venumuthul.", teach: true }, { text: "zazozon venumuthul balazun.", teach: true }],
       reject: [],
     },
 
@@ -104,7 +104,7 @@ export const grammar = {
         { anchor: "label-seams.md#reach-stacks", quote: "A `bl-` word after a `thae` word is the situation the label belongs to." },
         { anchor: "label-seams.md#reach-stacks", quote: "With no `bl-` word, the situation is the scene at hand." },
       ],
-      accept: ["zalazun gonumuthael.", "zalazun gonumuthael blerulal."],
+      accept: [{ text: "zalazun gonumuthael.", teach: true }, { text: "zalazun gonumuthael blerulal.", teach: true }],
       reject: [],
     },
     {
@@ -116,7 +116,7 @@ export const grammar = {
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "scope" }],
       status: "allowed",
       cite: { anchor: "label-seams.md#reach-stacks", quote: "`thao` is using the role for a purpose, and `thoe` is moving toward it:" },
-      accept: ["zazozon venumuthaol."],
+      accept: [{ text: "zazozon venumuthaol.", teach: true }],
       reject: [],
     },
     {
@@ -128,7 +128,7 @@ export const grammar = {
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "scope" }],
       status: "allowed",
       cite: { anchor: "label-seams.md#reach-stacks", quote: "`thao` is using the role for a purpose, and `thoe` is moving toward it:" },
-      accept: ["zalazun venumuthoel."],
+      accept: [{ text: "zalazun venumuthoel.", teach: true }],
       reject: [],
     },
     {
@@ -140,7 +140,7 @@ export const grammar = {
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "scope" }],
       status: "allowed",
       cite: { anchor: "label-seams.md#reach-stacks", quote: "A pair that starts with `u` reads like a join's *everything but*: `u` is every scene, and the second vowel is the one set aside, so `thua` is every time but this one:" },
-      accept: ["zazozon venumuthual.", "zalazun gonumuthual."],
+      accept: [{ text: "zazozon venumuthual.", teach: true }, "zalazun gonumuthual."],
       reject: [],
     },
     {
@@ -155,7 +155,7 @@ export const grammar = {
         { anchor: "label-seams.md#reach-stacks", quote: "With `thue`, one relationship is set aside." },
         { anchor: "label-seams.md#reach-stacks", quote: "It takes its `bl-` party the same way `the` does." },
       ],
-      accept: ["zazozon gonumuthuel blalazun."],
+      accept: [{ text: "zazozon gonumuthuel blalazun.", teach: true }],
       reject: [],
     },
     {
@@ -167,7 +167,7 @@ export const grammar = {
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "scope" }],
       status: "allowed",
       cite: { anchor: "label-seams.md#reach-stacks", quote: "`thuo` sets the role aside, so the person speaks or acts as themselves:" },
-      accept: ["zuwen vezuyothuol bawan."],
+      accept: [{ text: "zuwen vezuyothuol bawan.", teach: true }],
       reject: [],
     },
 
@@ -184,7 +184,7 @@ export const grammar = {
         { anchor: "label-seams.md#reach-type", quote: "On a [role compound](roles.md#one-time-or-a-practice) the same vowel goes after `w`: `zwazeduyol` is *a teacher type*." },
         { anchor: "label-seams.md#reach-role", quote: "A [role compound](roles.md#role-compounds) takes the same four vowels, written right after `w`." },
       ],
-      accept: ["zwazeduyol veruvol."],
+      accept: [{ text: "zwazeduyol veruvol.", teach: true }],
       reject: [],
     },
     {
@@ -209,7 +209,7 @@ export const grammar = {
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
       status: "allowed",
       cite: { anchor: "label-seams.md#reach-stacks", quote: "On a role compound the same pairs go after `w`, as the single vowels do." },
-      accept: ["zazozon gwaezeduyol."],
+      accept: [{ text: "zazozon gwaezeduyol.", teach: true }],
       reject: [],
     },
     {
@@ -220,7 +220,7 @@ export const grammar = {
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
       status: "allowed",
       cite: { anchor: "label-seams.md#reach-stacks", quote: "On a role compound the same pairs go after `w`, as the single vowels do." },
-      accept: ["zuwen gwaozeduyol."],
+      accept: [{ text: "zuwen gwaozeduyol.", teach: true }],
       reject: [],
     },
     {
@@ -231,7 +231,7 @@ export const grammar = {
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
       status: "allowed",
       cite: { anchor: "label-seams.md#reach-stacks", quote: "On a role compound the same pairs go after `w`, as the single vowels do." },
-      accept: ["zalazun gwoezeduyol."],
+      accept: [{ text: "zalazun gwoezeduyol.", teach: true }],
       reject: [],
     },
     {
@@ -242,7 +242,7 @@ export const grammar = {
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
       status: "allowed",
       cite: { anchor: "label-seams.md#reach-stacks", quote: "On a role compound the same pairs go after `w`, as the single vowels do." },
-      accept: ["zwuazeduyol veruvol."],
+      accept: [{ text: "zwuazeduyol veruvol.", teach: true }],
       reject: [],
     },
     {
@@ -253,7 +253,7 @@ export const grammar = {
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
       status: "allowed",
       cite: { anchor: "label-seams.md#reach-stacks", quote: "On a role compound the same pairs go after `w`, as the single vowels do." },
-      accept: ["zazozon gwuezeduyol blalazun."],
+      accept: [{ text: "zazozon gwuezeduyol blalazun.", teach: true }],
       reject: [],
     },
     {
@@ -264,7 +264,7 @@ export const grammar = {
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
       status: "allowed",
       cite: { anchor: "label-seams.md#reach-stacks", quote: "On a role compound the same pairs go after `w`, as the single vowels do." },
-      accept: ["zazozon gwuozeduyol."],
+      accept: [{ text: "zazozon gwuozeduyol.", teach: true }],
       reject: [],
     },
 
@@ -278,7 +278,7 @@ export const grammar = {
       slots: [{ letters: ["b"] }],
       status: "allowed",
       cite: { anchor: "label-seams.md#reach-relative", quote: "On a verb, the `bl-` word is still the other party of the relationship." },
-      accept: ["zazozon venumuthel blalazun.", "zalazun vowurethel blazozon."],
+      accept: [{ text: "zazozon venumuthel blalazun.", teach: true }, "zalazun vowurethel blazozon."],
       reject: [],
     },
 
@@ -294,12 +294,12 @@ export const grammar = {
       message: "label reach goes on /ɡ/, /z/, /d/, /b/, /v/, or /h/ only",
       cite: { anchor: "label-seams.md#reach-vowels", quote: "Mid-word `th` with a reach vowel goes on `/ɡ/`, `/z/`, `/d/`, `/b/`, `/v/`, and `/h/`, on a content root." },
       accept: [
-        "zalazun gonumuthul.",
-        "zodozethul vowurol.",
+        { text: "zalazun gonumuthul.", teach: true },
+        { text: "zodozethul vowurol.", teach: true },
         "zazozon dodozethul vayebel.",
         "zazozon vowurol bodozethul.",
-        "zazozon venumuthul.",
-        "zazozon hadurothul vowurol.",
+        { text: "zazozon venumuthul.", teach: true },
+        { text: "zazozon hadurothul vowurol.", teach: true },
       ],
       reject: ["zalazun vowurol wowurothul.", "zalazun vowurol thowurothul.", "zalazun xowurothul.", "zalazun vowurol yowurothul."],
     },
