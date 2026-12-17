@@ -82,9 +82,10 @@ export const QUEUE_SPEC = {
       value: "KIND",
       choices: TRANSPORTS,
       help:
-        "how the runner starts its agents, for this run: `process` (the default) runs each as a `claude -p` process;\n" +
-        "`session` writes a launch request for each and waits for a driver session (`npm run launch-driver`) to start\n" +
-        "it as a subagent (queues.md#the-driver-session). Sets the file's run key `transport`, which --resume and a\n" +
+        "how the runner starts its agents, for this run: `session` (the default) writes a launch request for each and\n" +
+        "waits for a driver session (`npm run launch-driver`) to start it as a subagent; `process` runs each as a\n" +
+        "`claude -p` process, with no driver session needed\n" +
+        "(queues.md#the-driver-session). Sets the file's run key `transport`, which --resume and a\n" +
         "reload keep and a launch without --resume clears unless the flag is passed again",
     },
     "stop-at": {

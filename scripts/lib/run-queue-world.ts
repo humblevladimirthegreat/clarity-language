@@ -228,9 +228,12 @@ export type World = {
   run(id: string): StoryRun;
 };
 
-/** Settings with the world's standing settings (`settingsOf(standing)`) and the limits given, unset limits as null. */
+/**
+ * Settings with the world's standing settings (`settingsOf(standing)`) and the limits given, unset limits as null and
+ * `transport` `process`, so a world needs no driver session unless a test sets `session`.
+ */
 export function limitsOf(limits: Partial<RunLimits>, standing: Partial<StandingKeys> = {}): RunnerSettings {
-  return { ...settingsOf(), ...standing, ...NO_RUN_KEYS, ...limits };
+  return { ...settingsOf(), ...standing, ...NO_RUN_KEYS, transport: "process", ...limits };
 }
 
 export type WorldOptions = {

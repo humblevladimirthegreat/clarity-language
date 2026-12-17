@@ -28,6 +28,21 @@ describe("run-queue: the driver session", () => {
     assert.equal(await new QueueRun(p.deps, { resume: false }).run(), 0, p.lines.join("\n"));
   });
 
+  it("reads the transport once a phase, so a change between the driver check and the owner's launch waits for the next phase", async () => {
+    // Process at the check, session by the launch: the owner still starts as a process, with no driver asked for.
+    const p = world(["alpha"]);
+    p.usage = [10];
+    p.driverQuiet = NO_DRIVER;
+    p.usageAt = (label) => (label.startsWith("before alpha.md phase") && (p.limits = limitsOf({ transport: "session" })), null);
+    await new QueueRun(p.deps, { resume: false }).run();
+    assert.deepEqual(p.owners.map((o) => [o.phase, o.transport]), [["alpha:1", undefined]], p.lines.join("\n"));
+    // Session at the check, process by the launch: the owner still goes through the driver the check found.
+    const s = sessionWorld(["alpha"]);
+    s.usageAt = (label) => (label.startsWith("before alpha.md phase") && (s.limits = limitsOf({ transport: "process" })), null);
+    await new QueueRun(s.deps, { resume: false }).run();
+    assert.deepEqual(s.owners[0] && [s.owners[0].phase, s.owners[0].transport], ["alpha:1", "session"], s.lines.join("\n"));
+  });
+
   it("stops the runner when a phase's launch is given up on the driver's side, so the next story never starts", async () => {
     const w = sessionWorld(["alpha", "beta"]);
     w.driverGone = "launch x was not taken within 10 min: no driver session claimed it";

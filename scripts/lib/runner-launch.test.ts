@@ -94,7 +94,7 @@ describe("launchRunner", () => {
     assert.deepEqual(out, { ok: true, message: "started the runner, pid 4242; its log is tmp/logs/queue/runner.log", pid: 4242 });
     const env = stub.calls[0]!.options["env"] as NodeJS.ProcessEnv;
     assert.deepEqual(stub.calls.map((c) => ({ ...c, options: { ...c.options, env: undefined } })), [
-      { command: join(root, "node_modules", ".bin", "tsx"), args: ["scripts/run-queue.ts"], options: { cwd: root, detached: true, stdio: "ignore", env: undefined } },
+      { command: join(root, "node_modules", ".bin", "tsx"), args: ["scripts/run-queue.ts", "--transport", "process"], options: { cwd: root, detached: true, stdio: "ignore", env: undefined } },
     ]);
     assert.equal("RUN_QUEUE_CHILD" in env, false);
     assert.equal("RUN_QUEUE_RELOADED" in env, false);
@@ -106,14 +106,16 @@ describe("launchRunner", () => {
     const stub = stubSpawn();
     seedSettings(root, limitsOf({ stories: 2, skipRetro: true }));
     assert.equal(launchRunner(root, { resume: false, spawn: stub.spawn }).ok, true);
-    assert.deepEqual(stub.calls[0]!.args, ["scripts/run-queue.ts", "--skip-retro"]);
+    assert.deepEqual(stub.calls[0]!.args, ["scripts/run-queue.ts", "--skip-retro", "--transport", "process"]);
   });
 
-  it("passes --transport session on a start when the settings set it", () => {
-    const stub = stubSpawn();
-    seedSettings(root, limitsOf({ stories: 2, transport: "session" }));
-    assert.equal(launchRunner(root, { resume: false, spawn: stub.spawn }).ok, true);
-    assert.deepEqual(stub.calls[0]!.args, ["scripts/run-queue.ts", "--transport", "session"]);
+  it("passes the stored transport on a start, so a start keeps the one the settings set", () => {
+    for (const transport of ["session", "process"] as const) {
+      const stub = stubSpawn();
+      seedSettings(root, limitsOf({ stories: 2, transport }));
+      assert.equal(launchRunner(root, { resume: false, spawn: stub.spawn }).ok, true);
+      assert.deepEqual(stub.calls[0]!.args, ["scripts/run-queue.ts", "--transport", transport]);
+    }
   });
 
   it("adds the npm ci note to a start when node_modules is out of step with the lockfile", () => {

@@ -88,8 +88,8 @@ function shown(field: SettingsField, settings: Record<string, unknown> | null, n
     case "skipRetro":
       return { value: "", checked: settings?.["skipRetro"] === true };
     case "transport":
-      // Unset is the default, `process`: the settings module's `DEFAULT_TRANSPORT`, which the page cannot import, since that module reads files.
-      return { value: typeof settings?.["transport"] === "string" ? settings["transport"] : "process", checked: false };
+      // Unset is the default, `session`: the settings module's `DEFAULT_TRANSPORT`, which the page cannot import, since that module reads files.
+      return { value: typeof settings?.["transport"] === "string" ? settings["transport"] : "session", checked: false };
     case "fableOverride":
     case "haltOnPark":
       return { value: "", checked: settings?.[field] === true };

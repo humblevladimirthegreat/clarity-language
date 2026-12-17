@@ -73,9 +73,9 @@ export function cloudDeps(clone: string, id: string, settings: RunnerSettings, g
   };
 }
 
-/** The settings of a cloud run: the window's `ceiling`, one story, every standing key its default. */
+/** The settings of a cloud run: the window's `ceiling`, one story, every standing key its default, and `transport` `process`, since the cloud has no driver session. */
 export function cloudLimits(ceiling: number): RunnerSettings {
-  return { ...NO_STANDING, ...NO_RUN_KEYS, ceiling, stories: 1 };
+  return { ...NO_STANDING, ...NO_RUN_KEYS, ceiling, stories: 1, transport: "process" };
 }
 
 /** True when the clone `root` has no `node_modules` or one out of step with its lockfile (`lockDrift`), so `npm ci` runs first. */

@@ -1195,7 +1195,7 @@ describe("runner-ui page", () => {
     assert.deepEqual(refreshedInputs({ ...settings, haltOnPark: true }, new Set()).get("haltOnPark"), { value: "", checked: true }, "the checkbox shows the file's haltOnPark");
     assert.deepEqual(refreshedInputs({ ...settings, prioritize: "largest" }, new Set()).get("prioritize"), typed("largest"), "the select shows the file's prioritize");
     const none = refreshedInputs(null, new Set());
-    assert.deepEqual([none.get("ceiling"), none.get("stories"), none.get("parallel"), none.get("skipRetro"), none.get("transport"), none.get("fableOverride"), none.get("stopAt")], [typed(""), typed(""), typed("1"), typed(""), typed("process"), typed(""), typed("")]);
+    assert.deepEqual([none.get("ceiling"), none.get("stories"), none.get("parallel"), none.get("skipRetro"), none.get("transport"), none.get("fableOverride"), none.get("stopAt")], [typed(""), typed(""), typed("1"), typed(""), typed("session"), typed(""), typed("")]);
   });
 
   it("shows a stopAt in the time picker as its local time while it has not passed, and empty once it has or while unset", () => {

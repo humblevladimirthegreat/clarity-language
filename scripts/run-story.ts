@@ -243,9 +243,9 @@ export function storyArgs(argv: readonly string[], io?: CliIo): StoryArgs {
 
 /**
  * The settings of the landing's own runner: one story, as a cloud run's (`cloudLimits`), since a run needs a limit;
- * every other key its default.
+ * every other key its default but `transport`, `process`, since no driver session serves a landing.
  */
-export const LANDING_SETTINGS: RunnerSettings = { ...NO_STANDING, ...NO_RUN_KEYS, stories: 1 };
+export const LANDING_SETTINGS: RunnerSettings = { ...NO_STANDING, ...NO_RUN_KEYS, stories: 1, transport: "process" };
 
 /**
  * The launch's real deps for the main checkout `root`: the routine's fire with its keys from `root`'s `.env`, the

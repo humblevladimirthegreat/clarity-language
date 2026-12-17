@@ -709,9 +709,9 @@ describe("run-queue loop", () => {
       w.stories().map((t) => t.status),
       ["done", "done", "todo"],
     );
-    assert.ok(lines.includes("run-queue: limits: ceiling 98% (default), stories 2 left"));
+    assert.ok(lines.includes("run-queue: limits: ceiling 98% (default), stories 2 left, transport process"));
     // alpha's merge wrote stories 1; the store then holds none, and beta's merge counts off the last read limits.
-    assert.ok(lines.includes("run-queue: the store holds no runner settings; keeping ceiling 98% (default), stories 1 left; parallel 1, phaseCap 6, contextThreshold 200000"), lines.join("\n"));
+    assert.ok(lines.includes("run-queue: the store holds no runner settings; keeping ceiling 98% (default), stories 1 left, transport process; parallel 1, phaseCap 6, contextThreshold 200000"), lines.join("\n"));
     assert.equal(w.limits, null);
   });
 

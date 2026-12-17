@@ -68,9 +68,12 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     // A lowered `parallel` takes effect here: a slot over it gives its story up, to go on once a slot frees.
     if (!rest) await yieldOverParallel(tr, id, `phase ${phase}`);
     if (!rest) liftHold(tr, id);
+    // Read once, so the driver check and the owner's launch agree: a change of `transport` between the two would
+    // otherwise send a launch to a driver no check had found (queues.md#the-driver-session).
+    const transport = sessionTransport(tr);
     // Under the session transport every launch goes through the driver session: with none there, the runner stops
     // before the phase's rebase, which may launch the run merger, and its owner (queues.md#the-driver-session).
-    if (sessionTransport(tr).transport) {
+    if (transport.transport) {
       const quiet = tr.deps.driver();
       if (quiet !== null) return tr.stop(id, `no driver session before phase ${phase}: ${quiet}; ${DRIVER_FIX}`, "runner");
     }
@@ -90,7 +93,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     const model = story.spec.model ?? ownerModel(s);
     tr.begin(id, cwd, phaseStep(phase), before);
     // The owner runs at the story's own `effort`; a story with none stopped above.
-    const launch: PhaseLaunch = { rest, model, effort: story.spec.effort, fableOverride: s.fableOverride, contextThreshold: s.contextThreshold, ...sessionTransport(tr) };
+    const launch: PhaseLaunch = { rest, model, effort: story.spec.effort, fableOverride: s.fableOverride, contextThreshold: s.contextThreshold, ...transport };
     // The owner's own session has no step: one a resumed phase left in the lock (a gate, a fix) goes.
     tr.deps.step(id, null);
     const run = await tr.deps.phase(cwd, id, phase, launch);

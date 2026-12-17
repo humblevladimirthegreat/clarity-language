@@ -36,8 +36,8 @@ export type StopWhen = (typeof STOP_WHENS)[number];
 /** The values of the run key `transport`, how the runner starts its agents (`TRANSPORTS` of full-runs-line.ts). */
 export { TRANSPORTS };
 export type { Transport };
-/** The transport with no `transport` set: `process`, so the runner works unattended with no driver session open. */
-export const DEFAULT_TRANSPORT: Transport = "process";
+/** The transport with no `transport` set: `session`, each agent a subagent of the driver session (queues.md#the-driver-session). */
+export const DEFAULT_TRANSPORT: Transport = "session";
 
 /** The values `parallel` may take: how many stories may be under way at once. */
 export const PARALLEL_VALUES = [1, 2, 3, 4, 5] as const;

@@ -43,8 +43,8 @@ function resumeRefusal(root: Checkout): string | null {
 /**
  * Starts the runner under `root` (with `--resume` when `o.resume`), detached, after the checks `npm run run-queue`
  * makes with no flags: the run keys come from the runner's settings. A Start passes `--skip-retro` when they set
- * `skipRetro`, and `--transport session` when they set that `transport`, which a launch without `--resume` would
- * otherwise clear. A refusal returns the runner's message and
+ * `skipRetro`, and `--transport` with their `transport`, which a launch without `--resume` would otherwise set to
+ * the default. A refusal returns the runner's message and
  * starts nothing; so does a Resume when no open story has a stop, or when a record in the store does not parse, which
  * the message names. `o.spawn` stands in for `node:child_process`'s in tests.
  * A spawn that throws, or returns no pid, is a failure. Its `error` event, which comes after `spawn` returns, is
@@ -61,7 +61,7 @@ export function launchRunner(root: Checkout, o: { resume: boolean; spawn?: typeo
   delete env[QUEUE_CHILD_ENV];
   delete env[QUEUE_RELOAD_ENV];
   const stored = o.resume ? null : storedSettings(root, { readOnly: true });
-  const transport = stored?.transport === "session" ? ["--transport", "session"] : [];
+  const transport = stored ? ["--transport", stored.transport] : [];
   const args = ["scripts/run-queue.ts", ...(o.resume ? ["--resume"] : []), ...(stored?.skipRetro ? ["--skip-retro"] : []), ...transport];
   const logRel = relative(root, runnerLogPath(root));
   let child: ReturnType<typeof spawn>;
