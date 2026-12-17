@@ -1,0 +1,162 @@
+// Fails on a string literal in engine code that equals a member of a spelling set
+// (docs/meta/grammar-tables.md#inventories): engine code names a closed form by its set and job, never by its spelling. The
+// sets are every set of the default inventory (src/forms/inventory.ts): the data sets (`closed.*`, `overlay.*`) and the
+// form tables (`parser.*`, `form.*`). A member shorter than the shortest checked length also matches ordinary strings,
+// so it is left to the drill (`npm run forms -- --drill`). Read: the TypeScript and JavaScript files under the engine
+// folders, outside the inventories, generated files and tests. A literal whose line carries `// form: <reason>` (an IPA
+// table, a message that quotes a form) is not a finding; a `// form:` marker with no reason is one.
+import { readdirSync, readFileSync } from "node:fs";
+import { join, relative, resolve, sep } from "node:path";
+import { pathToFileURL } from "node:url";
+import ts from "typescript";
+
+import { defineCli } from "../src/define-cli.mjs";
+import { defaultFormInventory, type FormInventory } from "../src/forms/inventory.ts";
+
+/** The folders of engine code: the parser, the reader and solver, the realizer and the round trip. */
+export const ENGINE_DIRS = ["src/parse", "src/interpret", "src/realize", "src/round-trip"];
+/**
+ * The shortest member length checked, set from the false matches (a literal that equals a member but names no form: an
+ * English word, a job name, an ordinal suffix). Measured 2026-12-17 over the engine folders: length 3, 49 matches, none
+ * false; length 2, 389 matches, 22 false (`"or"` as a clause job and a parser rule, `"on"` and `"an"` as English, `"th"`
+ * as an ordinal suffix); length 1, 1,993 matches, an English article or a single letter among them. Below this length
+ * the drill (`npm run forms -- --drill`) is the check.
+ */
+export const MIN_LENGTH = 3;
+const MARKER = /\/\/\s*form:(.*)$/;
+
+const cli = defineCli({
+  summary:
+    "Fails on a string literal in engine code (src/parse, src/interpret, src/realize, src/round-trip) that equals a\n" +
+    "member of a spelling set, outside the inventories, generated files and tests, unless its line carries\n" +
+    "`// form: <reason>`; prints each finding as `file:line: form-literal: message`.",
+  flags: {
+    "min-length": {
+      type: "string",
+      value: "N",
+      check: (v: string) => /^[1-9]\d*$/.test(v) || "a whole number from 1",
+      help: `check members of at least N characters (default ${MIN_LENGTH})`,
+    },
+    counts: { type: "boolean", help: "print the count of matches by member length, from 1, instead of failing" },
+  },
+  args: [{ name: "root", optional: true, path: true, help: "the repo to read (default the working directory)" }],
+  exits: { 0: "no finding, or --counts", 1: "a finding; each is listed on stdout", 2: "a bad argument" },
+});
+
+export type Finding = { file: string; line: number; value: string; sets: string[]; marker?: "bare" };
+
+/** Every member of every set of `inventory`, with the sets (as `set.job`) that spell it. */
+export function spellingMembers(inventory: FormInventory): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  for (const [set, forms] of Object.entries(inventory.sets)) {
+    for (const [job, form] of Object.entries(forms)) {
+      if (!form) continue;
+      const ids = out.get(form) ?? [];
+      ids.push(`${set}.${job}`);
+      out.set(form, ids);
+    }
+  }
+  return out;
+}
+
+/** True for a file the lint reads: TypeScript or JavaScript, not a test, a declaration or a generated file. */
+function isRead(file: string): boolean {
+  return /\.[cm]?[jt]s$/.test(file) && !/\.test\.[cm]?[jt]s$/.test(file) && !file.endsWith(".d.ts") && !/[./]generated[./]/.test(file);
+}
+
+function* sourceFiles(dir: string): Generator<string> {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name !== "node_modules" && entry.name !== "generated") yield* sourceFiles(path);
+    } else if (isRead(entry.name)) yield path;
+  }
+}
+
+/**
+ * The literals of one source file that equal a member of at least `minLength` characters, `file` its repo-relative
+ * path; a string literal or a literal type, never a module path. A bare `// form:` marker is a finding of its own.
+ */
+export function fileFindings(file: string, text: string, members: ReadonlyMap<string, readonly string[]>, minLength: number): Finding[] {
+  const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+  const lines = text.split("\n");
+  const out: Finding[] = [];
+  const bare = new Set<number>();
+  lines.forEach((line, i) => {
+    const marker = MARKER.exec(line);
+    if (marker && !marker[1]!.trim()) bare.add(i);
+  });
+  const visit = (node: ts.Node): void => {
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node) || ts.isExternalModuleReference(node)) return;
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+      const sets = node.text.length >= minLength ? members.get(node.text) : undefined;
+      if (sets) {
+        const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line;
+        if (!MARKER.exec(lines[line]!)?.[1]!.trim()) out.push({ file, line: line + 1, value: node.text, sets: [...sets] });
+      }
+      return;
+    }
+    if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) return;
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  for (const line of bare) out.push({ file, line: line + 1, value: "", sets: [], marker: "bare" });
+  return out.sort((a, b) => a.line - b.line);
+}
+
+/** Every finding under `root`'s engine folders `dirs`, for members of at least `minLength` characters. */
+export function formLiterals(root: string, members: ReadonlyMap<string, readonly string[]>, minLength: number = MIN_LENGTH, dirs: readonly string[] = ENGINE_DIRS): Finding[] {
+  const out: Finding[] = [];
+  for (const dir of dirs) {
+    for (const path of sourceFiles(resolve(root, dir))) {
+      const file = relative(root, path).split(sep).join("/");
+      out.push(...fileFindings(file, readFileSync(path, "utf8"), members, minLength));
+    }
+  }
+  return out;
+}
+
+/** One line per finding, `file:line: form-literal: message`. */
+export function report(findings: readonly Finding[]): string[] {
+  return findings.map((f) =>
+    f.marker === "bare"
+      ? `${f.file}:${f.line}: form-literal: a \`// form:\` marker with no reason; say why the line spells a form`
+      : `${f.file}:${f.line}: form-literal: "${f.value}" spells ${f.sets.slice(0, 3).join(", ")}${f.sets.length > 3 ? ` and ${f.sets.length - 3} more` : ""}; name it by its set and job (src/forms/inventory.ts)`,
+  );
+}
+
+/** The lint's output for its findings, and its exit code. */
+export function formLiteralsOutput(findings: readonly Finding[]): { lines: string[]; code: number } {
+  const n = findings.length;
+  if (!n) return { lines: ["OK: no engine literal spells a closed form."], code: 0 };
+  return {
+    lines: [...report(findings), `form literals: ${n} finding${n === 1 ? "" : "s"}; name each form by its job, or mark a line that must spell one \`// form: <reason>\` (docs/meta/grammar-tables.md#inventories)`],
+    code: 1,
+  };
+}
+
+/** The matches by member length (1 up), each length's count of literals and of files. */
+export function countsByLength(findings: readonly Finding[]): string[] {
+  const byLength = new Map<number, Finding[]>();
+  for (const f of findings) if (!f.marker) byLength.set(f.value.length, [...(byLength.get(f.value.length) ?? []), f]);
+  return [...byLength.keys()].sort((a, b) => a - b).map((n) => {
+    const at = byLength.get(n)!;
+    return `length ${n}: ${at.length} literals in ${new Set(at.map((f) => f.file)).size} files`;
+  });
+}
+
+function main(): void {
+  const { args, flags } = cli.parse(process.argv.slice(2));
+  const root = resolve(args.root ?? process.cwd());
+  const members = spellingMembers(defaultFormInventory());
+  if (flags.counts) {
+    for (const line of countsByLength(formLiterals(root, members, 1))) console.log(line);
+    return;
+  }
+  const minLength = flags["min-length"] === undefined ? MIN_LENGTH : Number(flags["min-length"]);
+  const { lines, code } = formLiteralsOutput(formLiterals(root, members, minLength));
+  for (const line of lines) console.log(line);
+  process.exitCode = code;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main();

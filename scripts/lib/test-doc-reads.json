@@ -2645,6 +2645,13 @@
     ],
     "tracked": true
   },
+  "scripts/lint-form-literals.test.ts": {
+    "hash": "4fbf375987fc",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lint-forward-links.test.ts": {
     "hash": "b61fc13414c9",
     "reads": [
