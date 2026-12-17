@@ -3743,7 +3743,7 @@
     "tracked": true
   },
   "src/forms/inventory.test.ts": {
-    "hash": "80f476d1a129",
+    "hash": "bceeb0ad7b70",
     "reads": [
       "tsconfig.json"
     ],

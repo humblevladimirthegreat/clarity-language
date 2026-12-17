@@ -48,6 +48,20 @@ describe("form inventory", () => {
     assert.throws(() => movedFormInventory(inventory, "closed.turn", new Map([["yam", "yol"]]), "bad"), /yam is no member/);
   });
 
+  it("moves every form table member that names a moved member, through any chain of references", () => {
+    const base = defaultFormInventory();
+    const [a, b] = [formOfJob(base, "closed.discourseHook", "addToEarlier"), formOfJob(base, "closed.discourseHook", "backToMain")];
+    const moved = movedFormInventory(base, "closed.discourseHook", new Map([[a, b], [b, a]]), "traded");
+    assert.equal(formOfJob(moved, "parser.HOOK_EXTRA_NOUN", "inThere"), b);
+    assert.equal(formOfJob(moved, "parser.POINT_BACK_HOOKS", "inThere"), b);
+    assert.equal(formOfJob(moved, "parser.HOOK_EXTRA_NOUN", "there"), a);
+    assert.equal(formOfJob(base, "parser.HOOK_EXTRA_NOUN", "inThere"), a);
+    const twice = movedFormInventory(moved, "parser.HOOK_EXTRA_NOUN", new Map([[b, "zzz"]]), "twice");
+    assert.equal(formOfJob(twice, "parser.HOOK_EXTRA_NOUN", "inThere"), "zzz");
+    assert.equal(formOfJob(twice, "parser.POINT_BACK_HOOKS", "inThere"), "zzz");
+    assert.equal(formOfJob(twice, "closed.discourseHook", "addToEarlier"), b);
+  });
+
   it("builds a derived value once per inventory, never shared between two", () => {
     let builds = 0;
     const commandForm = perInventory((inv) => (builds++, formOfJob(inv, "closed.turn", "command")));

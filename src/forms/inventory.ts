@@ -7,6 +7,7 @@
  * which reads this, so this module uses no Node API.
  */
 import { DATA_FORMS } from "../grammar/data-forms.generated.js";
+import type { FormMember, FormTable } from "../grammar/types.js";
 import { FORM_TABLES, formsByJob } from "./tables.js";
 
 /** A set's spelling by job: `closed.turn` → `{ command: "yol", … }`. */
@@ -90,13 +91,33 @@ export function perInventory<T>(build: (inventory: FormInventory) => T): (invent
 }
 
 /**
- * The inventory with a set's members moved: each form that is a key of `moves` takes its value as its spelling.
- * Throws on a key that is no member of the set.
+ * The inventory with a set's members moved: each form that is a key of `moves` takes its value as its spelling, and so
+ * does every form table member that names it through `same` (or cuts it through `drop` / `dropStart`), since each
+ * table is resolved again against the moved sets. Throws on a key that is no member of the set.
  */
 export function movedFormInventory(inventory: FormInventory, set: string, moves: ReadonlyMap<string, string>, name: string): FormInventory {
   const forms = membersByJob(inventory, set);
   const known = new Set(Object.values(forms));
   for (const from of moves.keys()) if (!known.has(from)) throw new Error(`inventory ${inventory.name}: ${from} is no member of ${set}`);
   const moved = Object.fromEntries(Object.entries(forms).map(([job, form]) => [job, moves.get(form) ?? form]));
-  return { name, sets: { ...inventory.sets, [set]: moved } };
+  const sets: Record<string, SetForms> = { ...inventory.sets, [set]: moved };
+  const tableNames = new Set<string>(FORM_TABLES.map((table) => table.name));
+  const data: Record<string, SetForms> = {};
+  for (const [key, value] of Object.entries(sets)) if (!tableNames.has(key)) data[key] = value;
+  // A table member written out takes the inventory's spelling of its job, so a move made earlier stays; a reference
+  // stays a reference, unless its own table is the set moved and its spelling moves with it. Only the tables the
+  // inventory holds are resolved again.
+  const held = FORM_TABLES.filter((table) => Object.hasOwn(sets, table.name));
+  const tables = new Map(
+    held.map((table): [string, FormTable] => {
+      const members = table.members.map((member): FormMember => {
+        const form = formOfJob({ name, sets }, table.name, member.job);
+        if ("form" in member || (table.name === set && moves.has(formOfJob(inventory, set, member.job)))) return { job: member.job, form };
+        return member;
+      });
+      return [table.name, { name: table.name, members }];
+    }),
+  );
+  for (const table of tables.values()) sets[table.name] = formsByJob(table, data, tables);
+  return { name, sets };
 }
