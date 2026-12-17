@@ -112,7 +112,7 @@ export const grammar = {
         { anchor: "word-endings.md#abstract-m", quote: "Same root, last letter picks the sense: `azozol` *swan* vs `azozom` *grace*; `anal` *book* vs `anam` *knowledge*." },
         { anchor: "predication.md#property-is-adj", quote: "Belonging to a country or tradition = `-m`" },
       ],
-      accept: [{ text: "azozom", teach: true }, { text: "anam", teach: true }, "zalazun danam vayebel."],
+      accept: [{ text: "azozom", teach: true }, { text: "anam", teach: true }, "zalazun danam vayebel.", { text: "zazozon gazabanam.", teach: true }],
       reject: ["ovemem"],
     },
     // ---- word-endings.md#named-n-beginner ----
@@ -130,7 +130,7 @@ export const grammar = {
         { anchor: "word-endings.md#named-n-beginner", quote: "Citation = root + `-n`: `azozon` *Azozon*" },
         { anchor: "pronouns.md#special-pronouns", quote: "ordinary role letter + `-n`, like a name." },
       ],
-      accept: [{ text: "azozon", teach: true }, "zahelan vozuyen."],
+      accept: [{ text: "azozon", teach: true }, "zahelan vozuyen.", { text: "zuwen vowurol.", teach: true }],
       reject: [],
     },
     // ---- word-endings.md#greeting: the skeleton of a text ----

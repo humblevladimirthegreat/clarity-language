@@ -42,7 +42,7 @@ export const grammar = {
         { anchor: "predication.md#identity", quote: "A kind word on `/ɡ/` is kind / role instead" },
         { anchor: "numbers.md#counts", quote: "without it the count is what the sentence says about the set (`zogozelx gragel.` = the cats number three)" },
       ],
-      accept: [{ text: "zazozon gebayol.", teach: true }, { text: "zazozon gamahum.", teach: true }, { text: "zazozon godozel.", teach: true }, { text: "zodozel gonumul gelazem.", teach: true }, { text: "zazozon godozel gelazem.", teach: true }, { text: "zodozel gelazem.", teach: true }, { text: "zodozer gelazem.", teach: true }],
+      accept: [{ text: "zazozon gebayol.", teach: true }, { text: "zazozon gamahum.", teach: true }, { text: "zazozon godozel.", teach: true }, { text: "zodozel gonumul gelazem.", teach: true }, { text: "zazozon godozel gelazem.", teach: true }, { text: "zodozel gelazem.", teach: true }, { text: "zodozer gelazem.", teach: true }, { text: "zogozelx gragel.", teach: true }],
       reject: [],
       differ: [["zodozel gonumul gelazem.", "zodozel gelazem gonumul."]],
     },
@@ -175,8 +175,9 @@ export const grammar = {
       noTeaching: {
         "clause.md#extra-nouns": "clause.md#extra-nouns names /ɡ/ as a host letter, but no /ɡ/ relation word is taught by then (gewem comes at relations.md#likeness), so no example here can show a bl- word after a /ɡ/ host.",
       },
-      accept: [{ text: "zalazun gorel blazozon.", teach: true }, { text: "zazozon gorel blebayol.", teach: true }, "zalazun gorem blazozon.", { text: "zazozon gegunum blalazun vowurol.", teach: true }],
+      accept: [{ text: "zalazun gorel blazozon.", teach: true }, { text: "zazozon gorel blebayol.", teach: true }, "zalazun gorem blazozon.", { text: "zazozon gegunum blalazun vowurol.", teach: true }, { text: "zalazun gamayam blazozon.", teach: true }, { text: "zazozon dalazun gegobom blazozon vayebel.", teach: true }, { text: "zalazun gabolem blazozon.", teach: true }, "zazozon gawem blalazun."],
       reject: [],
+      differ: [["zalazun gegobom blazozon.", "zazozon gegobom blalazun."]],
     },
 
     {

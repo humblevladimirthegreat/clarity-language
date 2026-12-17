@@ -31,7 +31,7 @@ export const grammar = {
         { anchor: "predication.md#in-progress", quote: "After a noun in a longer sentence it works like any adjective" },
         { anchor: "joins.md#right-close", quote: "an item's own words go after a noun, so an adjective between two nouns stays on the earlier" },
       ],
-      accept: [{ text: "zodozel gonumul vowurol.", teach: true }, { text: "zodozel dogozel gonumul vayebel.", teach: true }, "zodozel gadurom vowurol.", { text: "glonumul zodozel vowurol.", teach: true }],
+      accept: [{ text: "zodozel gonumul vowurol.", teach: true }, { text: "zodozel dogozel gonumul vayebel.", teach: true }, "zodozel gadurom vowurol.", { text: "glonumul zodozel vowurol.", teach: true }, { text: "zodozel gobulol", teach: true }, { text: "zazozon gamahum dodozel vayebel.", teach: true }, { text: "zazozon dodozel gowurol vayebel.", teach: true }, { text: "zodozel gerulol zogozel zal", teach: true }],
       reject: [],
       differ: [["zodozel gonumul dogozel vayebel.", "zodozel dogozel gonumul vayebel."]],
       // The `gl-` word and the `/ɡ/` word after the noun read alike (`word.gl`); the realizer writes the usual one, after

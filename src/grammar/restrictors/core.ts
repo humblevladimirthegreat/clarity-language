@@ -82,7 +82,7 @@ export const grammar = {
         { anchor: "fill-ask-jobs.md#when", quote: "To ask when one adjective holds: `war` right before that adjective (`yel war guzemel zahelan.`)." },
         { anchor: "label-seams.md#reach-vowels", quote: "When the claim counts: a restrictor on `/w/` immediately before the `/ɡ/` word" },
       ],
-      accept: [{ text: "zazozon vowurol herulal hal.", teach: true }, { text: "zahelan vozuyel hual.", teach: true }, { text: "zalazun veruvol har.", teach: true }, { text: "zazozon wal guzemel.", teach: true }, { text: "zazozon werulal wal guzemel.", teach: true }],
+      accept: [{ text: "zazozon vowurol herulal hal.", teach: true }, { text: "zahelan vozuyel hual.", teach: true }, { text: "zalazun veruvol har.", teach: true }, { text: "zazozon wal guzemel.", teach: true }, { text: "zazozon werulal wal guzemel.", teach: true }, { text: "zalazun wanurul wal gwozeduyol.", teach: true }, { text: "yel war guzemel zahelan.", teach: true }],
       reject: [],
     },
 
@@ -169,6 +169,7 @@ export const grammar = {
         { text: "zahelan vowurol herulal hur.", teach: true },
         "zahelan wur guzemel.",
         "zalazun wer guzemel.",
+        { text: "yel har zahelan vowurol.", teach: true },
       ],
       reject: [],
       differ: [

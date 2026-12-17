@@ -117,7 +117,7 @@ export const grammar = {
         { anchor: "clause.md#direct-object-d", quote: "Moving words keeps each role and adds no stress; keep the default order anyway." },
         { anchor: "speech-moves.md#act-word-order", quote: "the body can come in any order with the same meaning" },
       ],
-      accept: [{ text: "zodozel dogozel vayebel.", teach: true }, { text: "dogozel zodozel vayebel.", teach: true }],
+      accept: [{ text: "zodozel dogozel vayebel.", teach: true }, { text: "dogozel zodozel vayebel.", teach: true }, { text: "zazozon dubogal vabuvul.", teach: true }],
       reject: [],
       differ: [["zodozel dogozel vayebel.", "zogozel dodozel vayebel."]],
       same: [["zazozon dalazun vayebel.", "dalazun zazozon vayebel."], ["zodozel dogozel vayebel.", "dogozel zodozel vayebel."]],
@@ -157,7 +157,7 @@ export const grammar = {
       prefer: { preferSlot: "after" },
       status: "allowed",
       cite: [{ anchor: "clause.md#extra-nouns", quote: "Mark that **extra noun** with `/b/`, and the letter after the `b` says which of the two it is." }, { anchor: "clause.md#extra-nouns", quote: "extra noun beyond subject and object = `/b/`; the letter after `b` sets its job." }, { anchor: "clause.md#extra-nouns", quote: "usually right after the verb (S – D – V – B)" }, { anchor: "speech-moves.md#act-word-order", quote: "`/b/` (who receives) stays right after the verb wherever the verb goes: `yol varal bazozon.`." }],
-      accept: [{ text: "zazozon vezuyol balazun.", teach: true }, { text: "zazozon daral varal balazun.", teach: true }, { text: "zazozon hadurom balazun varal.", teach: true }, "zazozon vezuyol val bahelan.", "zazozon bahelan vezuyol val."],
+      accept: [{ text: "zazozon vezuyol balazun.", teach: true }, { text: "zazozon daral varal balazun.", teach: true }, { text: "zazozon hadurom balazun varal.", teach: true }, "zazozon vezuyol val bahelan.", "zazozon bahelan vezuyol val.", { text: "yol varal bazozon.", teach: true }],
       reject: [],
     },
     {
@@ -247,8 +247,10 @@ export const grammar = {
         "zazozon hewem blodozel bl@<Ann> blahelan bal vezuvel.",
         "zazozon vowurol el bl@<Sam> bl@<Ann> bal.",
         "zazozon vowurol el blohahal bl@<Ann> bal.",
+        { text: "yel hewem blar zazozon vowurol.", teach: true },
       ],
       reject: [],
+      differ: [["yel hewem bar zazozon vowurol.", "yel hewem blar zazozon vowurol."]],
     },
     // `hewem` *like*, the `/h/` form of the likeness overlay (`lexicon-overlays.csv`, kind `likeness`).
     {
@@ -274,7 +276,7 @@ export const grammar = {
         { anchor: "relations.md#likeness", quote: "Model an event → `hewem` + `blarl`, pair last, then the model event as the next sentence; the model event is not claimed." },
         { anchor: "fill-ask-jobs.md#how", quote: "Manner (*in what way?*) = `hewem` *like* + `blar`, so *like what?*" },
       ],
-      accept: [{ text: "zodozel vezuvel hewem blazozon.", teach: true }, { text: "welazem hewem blazozon", teach: true }, { text: "zazozon hewem bladozal vowurol.", teach: true }, { text: "zazozon zalazun zal hewem vowurol.", teach: true }],
+      accept: [{ text: "zodozel vezuvel hewem blazozon.", teach: true }, { text: "welazem hewem blazozon", teach: true }, { text: "zazozon hewem bladozal vowurol.", teach: true }, { text: "zazozon zalazun zal hewem vowurol.", teach: true }, { text: "yel hewem blar zazozon vowurol.", teach: true }, { text: "zazozon vowurol hewem blarl zadozal vazuvol.", teach: true }],
       reject: [],
       same: [["zazozon zalazun zal hewem vowurol.", "zazozon zalazun zal vowurol hewem."]],
       differ: [["zazozon zalazun zal hewem vowurol.", "zazozon zalazun zal hewem bladozal vowurol."]],

@@ -113,7 +113,7 @@ export const grammar = {
       noTeaching: {
         "sakes.md#sake-inventory": "Its sakes.md#sake-inventory cite lists the nine roots; the sake form is taught from sakes.md#met on, so the inventory can show no sake word.",
       },
-      accept: [{ text: "zazozon vezuyol thuwatham.", teach: true }, "zewal gawethal.", "zewal wawethal goyom.", { text: "zohahal gobatham.", teach: true }],
+      accept: [{ text: "zazozon vezuyol thuwatham.", teach: true }, "zewal gawethal.", "zewal wawethal goyom.", { text: "zohahal gobatham.", teach: true }, { text: "thuwathum.", teach: true }],
       reject: [],
       // Another root takes no sake form: on `/ɡ/` it is a label reach word.
       differ: [["zewal gawethal.", "zewal gazotham."]],

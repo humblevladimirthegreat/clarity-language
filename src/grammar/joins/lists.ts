@@ -607,7 +607,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "wordFamily:joinMarker", classAnchor: "joins.md#right-close" },
       status: "allowed",
       cite: [{ anchor: "joins.md#standalone-phrase", quote: "as an extra noun, `bal` is *nobody*" }, { anchor: "fill-ask-jobs.md#where", quote: "Blank vowel: `el blur` where else, `el bler` anywhere." }],
-      accept: [{ text: "zazozon vezuyol bal.", teach: true }],
+      accept: [{ text: "zazozon vezuyol bal.", teach: true }, { text: "yel el blar zahelan vowurol.", teach: true }, "yel el blur zahelan vowurol.", "yel el bler zahelan vowurol."],
       reject: [],
     },
     // A `bl-` `u` join right after a landmark list's bare join is hosted by that list and denies it whole; it parses as
@@ -717,6 +717,7 @@ export const grammar = {
         { text: "zazozon vezuyol balazun darl zodozel veruvol.", teach: true },
         { text: "zazozon daral varal balazun.", teach: true },
         { text: "zagayul gorel blebayol.", teach: true },
+        { text: "zuwen thagom vowurol.", teach: true },
       ],
       reject: [
         { text: "zazozon zalazun vowurol.", rejection: "joinlessRun" },
@@ -732,6 +733,7 @@ export const grammar = {
         { text: "zodozel zal zogozel vowurol.", rejection: "joinlessRun" },
         { text: "zodozel zogozel dal vowurol.", rejection: "joinlessRun" },
         { text: "zazozon vowurol zalazun veruvol.", rejection: "joinlessRun" },
+        { text: "zuwen vagol vowurol.", rejection: "joinlessRun" },
       ],
     },
   ],

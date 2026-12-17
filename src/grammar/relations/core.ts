@@ -387,7 +387,7 @@ export const grammar = {
         { anchor: "fill-ask-jobs.md#whose", quote: "*whose?* = the hook `om` (*used by*) after the thing + the blank `blar`, the same shape as *where?*" },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "with none, or two or more, it is not a sentence, so say the noun again (`zodozel veruvol. zodozel om blazozon.`)." },
       ],
-      accept: [{ text: "zodozel om blazozon veruvol.", teach: true }, { text: "zodozel om blalazun veruvol. om blazozon.", teach: true }],
+      accept: [{ text: "zodozel om blazozon veruvol.", teach: true }, { text: "zodozel om blalazun veruvol. om blazozon.", teach: true }, { text: "yel zodozel om blar vowurol.", teach: true }],
       reject: [
         { text: "zodozel veruvol om blazozon.", rejection: "genitiveHost" },
         { text: "om blazozon zodozel veruvol.", rejection: "genitiveHost" },

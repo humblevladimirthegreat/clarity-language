@@ -50,9 +50,10 @@ export const grammar = {
         "yal ?zar vowurol.",
         "yal zodozel om blar vowurol.",
         "zar vowurol xam zazozon vezuvel.",
+        { text: "zodozel thevemem vowurol.", teach: true },
       ],
       reject: [],
-      differ: [["zual godozel dogozel vayebel.", "dogozel zual godozel vayebel."]],
+      differ: [["zual godozel dogozel vayebel.", "dogozel zual godozel vayebel."], ["zodozel thevemem vowurol.", "thevemem zodozel vowurol."]],
     },
     // The `ua` member of the join series: a binder frame that reaches to the end of its sentence (`FRAME_KEYS`, scope.ts).
     {

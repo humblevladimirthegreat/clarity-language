@@ -54,7 +54,7 @@ export const grammar = {
         { anchor: "hooks.md#extra-noun", quote: "*Where?* = `blar` after the hook (`el blar`, `ul blar`)." },
         { anchor: "fill-ask-jobs.md#where", quote: "*where?* = an extra-noun hook (a short word like *at*, *in*, *from* that brings in a `bl-` noun) + the blank `blar` after it; the hook says which *where*: `el blar` where at, `al blar` in what, `ul blar` where from, `ol blar` for whom." },
       ],
-      accept: [{ text: "zodozel vezuvel al blohahal.", teach: true }, { text: "al blohahal zazozon vowurol.", teach: true }, "zazozon vowurol ul blarl zalazun vezuvel.", "zazozon vowurol el blar.", "zazozon vowurol ul blar."],
+      accept: [{ text: "zodozel vezuvel al blohahal.", teach: true }, { text: "al blohahal zazozon vowurol.", teach: true }, "zazozon vowurol ul blarl zalazun vezuvel.", "zazozon vowurol el blar.", "zazozon vowurol ul blar.", { text: "yel el blar zahelan vowurol.", teach: true }],
       reject: [],
     },
     // A hook unit inside a clause's unit list: any `/w/` details, then the hook (`hookUnitRule`, modifier-rules.ts).
@@ -294,6 +294,8 @@ export const grammar = {
         "zodozel um blayan vehohel.",
         "zazozon vavobol oel bluwen.",
         "zazozon vavobol ul bluwen.",
+        { text: "yel el blar zahelan vowurol.", teach: true },
+        { text: "yel aol blar zazozon varuyol.", teach: true },
       ],
       reject: [],
       same: [["zodozel vehohel em bluwen.", "zodozel em bluwen vehohel."]],
@@ -304,6 +306,7 @@ export const grammar = {
         ["zazozon vehohel el bledohel.", "zazozon vehohel em bledohel."],
         ["zalazun vavobol oel blabowul.", "zalazun vavobol oel blabowum."],
         ["zanal em bluwen.", "zanal el bluwen."],
+        ["yel bar zahelan vowurol.", "yel el blar zahelan vowurol."],
       ],
     },
     // A `u` join closing a verbless place claim's landmark: the reading keeps the join on the landmark's list term, and

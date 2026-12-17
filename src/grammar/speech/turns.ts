@@ -84,8 +84,8 @@ export const grammar = {
         "speech-moves.md#turn-y": "The row only forbids a /y/ word after a turn's body; speech-moves.md#turn-y states it before any /y/ word is taught, and the turn words' own rows show the order it keeps.",
         "speech-moves.md#turn-edge": "The row only forbids a /y/ word after a turn's body; speech-moves.md#turn-edge points back to it, and its one example shows the opening, which sentence.leftEdge.Force's witness teaches.",
       },
-      accept: ["yel zodozel vowurol.", { text: "zodozel vowurol. yel zogozel veruvol.", teach: true }],
-      reject: ["zodozel yel vowurol.", "zodozel vowurol yel.", "zodozel vowurol. xahom yal zogozel veruvol."],
+      accept: ["yel zodozel vowurol.", { text: "zodozel vowurol. yel zogozel veruvol.", teach: true }, { text: "yol vehohel xan vowurol.", teach: true }],
+      reject: ["zodozel yel vowurol.", "zodozel vowurol yel.", "zodozel vowurol. xahom yal zogozel veruvol.", { text: "yol vehohel xan yol vowurol.", rejection: "turnMidSentence" }],
     },
 
     // ---- calls (turn-word-rules.ts `turnWord`; scope.ts `edgeFrames`) ----
@@ -327,6 +327,7 @@ export const grammar = {
         { text: "yol vabuvul dubogal.", teach: true },
         { text: "yul dubogal vabuvul.", teach: true },
         { text: "yel dubogal vabuvul.", teach: true },
+        { text: "yel zazozon vayebel dogozel.", teach: true },
       ],
       // An act word after a call or a reaction, never before one.
       reject: ["yol yalazun vowurol.", "yol yemel vowurol."],

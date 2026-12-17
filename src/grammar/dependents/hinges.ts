@@ -42,6 +42,7 @@ export const grammar = {
         // A name after the hinge parses; the page says what it is read as (a named event or place).
         "zazozon vudurul thahum blalazun.",
         { text: "zazozon vowurol thahum blarl zalazun vezuvel.", teach: true },
+        { text: "yel thahum blar zazozon vowurol.", teach: true },
       ],
       reject: [],
       differ: [
@@ -87,7 +88,7 @@ export const grammar = {
         { anchor: "fill-ask-jobs.md#why", quote: "In a statement the aim `thovam` names is the speaker's, even when someone else does the act (dependents.md#so-that); in a question it is the listener's." },
         { anchor: "fill-ask-jobs.md#why", quote: "With another subject the aim is still the listener's: `yel thovam blar zazozon vowurol.` asks what the listener wants from Azozon's walk, not what Azozon walks for." },
       ],
-      accept: [{ text: "zuwen vowurol thovam blarl zalazun vehohel.", teach: true }, { text: "zuwen vowurol thovam blarl zuwen vehohel.", teach: true }, { text: "zazozon vowurol thovam blarl zalazun vehohel.", teach: true }, { text: "thovam blarl", teach: true }],
+      accept: [{ text: "zuwen vowurol thovam blarl zalazun vehohel.", teach: true }, { text: "zuwen vowurol thovam blarl zuwen vehohel.", teach: true }, { text: "zazozon vowurol thovam blarl zalazun vehohel.", teach: true }, { text: "thovam blarl", teach: true }, { text: "yel thovam blar zawan vowurol.", teach: true }, { text: "yel thovam blar zazozon vowurol.", teach: true }],
       reject: [],
       differ: [["zuwen vowurol thovam blarl zalazun vehohel.", "zuwen vowurol thahum blarl zalazun vehohel."]],
     },
