@@ -29,7 +29,7 @@ import { sameReadings } from "../interpret/equal.js";
 import { MEMBER_JOBS } from "../interpret/read-rows.js";
 import { pageSections, type PageSections } from "../lint/learning-order.js";
 import { DECISIONS_PAGE, MEMBER, citesOf, decisionAnchor, expandRows, rowSite, sideRefs, sideString, solvesOf, witnessText } from "./expand.js";
-import { teachingProblems } from "./teaching.js";
+import { teachingGaps, teachingProblems } from "./teaching.js";
 import { REJECTION_IDS } from "./ids.generated.js";
 import { OVERLAY_PREFIX, entrySources, messageSources } from "./registry.js";
 import { membersOf } from "./sets.generated.js";
@@ -76,7 +76,8 @@ export type Finding = { file: string; row: string; kind: FindingKind; message: s
 export type CheckResult = { rows: number; findings: Finding[] };
 
 /** What the check reads: the parser tables, and a grammar page's Markdown by file name (undefined: no such page). */
-export type CheckDeps = { tables: ClassifyTables; readPage: (page: string) => string | undefined };
+/** `teachingPage`: whether the teaching-witness gate holds a cited page (a grammar page, not an editor note); none when left out, as in a fixture that tests another rule. */
+export type CheckDeps = { tables: ClassifyTables; readPage: (page: string) => string | undefined; teachingPage?: (page: string) => boolean };
 
 /** Check every row of the given grammar files. */
 export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps): CheckResult {
@@ -129,6 +130,7 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
     for (const r of constructions) {
       checkWitnesses(r, constructionRejection(r), deps.tables, accepted, shaped, add);
       for (const message of teachingProblems(r, sectionsOf)) add(r.id, "teach", message);
+      for (const gap of teachingGaps([r], sectionsOf).filter((g) => deps.teachingPage?.(g.page) ?? false)) add(r.id, "teach", `quotes ${gap.anchor} ("${gap.quote.replace(/\s+/g, " ")}"), but that section shows none of the row's teaching witnesses: add one, or a noTeaching reason for that anchor (grammar-tables.md#teaching-witnesses)`);
       checkStatus(r, constructionRejection(r), decisionProblem, add);
       checkSite(r, sectionsOf, add);
       checkShapeFields(r, (message) => add(r.id, "field", message));

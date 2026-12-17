@@ -4263,7 +4263,7 @@
     "tracked": true
   },
   "src/grammar/teaching.test.ts": {
-    "hash": "50aa5e531937",
+    "hash": "2e950be6c664",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

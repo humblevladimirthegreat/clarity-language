@@ -124,9 +124,9 @@ const cli = defineCli({
       value: "PAGE|BAND",
       gathers: true,
       help:
-        "a report, never a failure: each quoted cite of an `allowed` construction row whose section shows none of the row's\n" +
-        "teaching witnesses (src/grammar/teaching.ts), per page, then a total and a count per band; names as --summaries\n" +
-        "takes them, and with none every stage page",
+        "each quoted cite of an `allowed` construction row whose section shows none of the row's teaching witnesses and\n" +
+        "that has no `noTeaching` reason (src/grammar/teaching.ts), per page, then a total and a count per band; names as\n" +
+        "--summaries takes them, and with none every stage page. A report of what --check fails, which fails the build",
     },
     "mark-teaching": {
       type: "string",
@@ -274,7 +274,7 @@ function runCheck(names: string[]): boolean {
     for (const path of [grammarFile(page), join(REPO_ROOT, "docs/meta", page)]) if (existsSync(path)) return readFileSync(path, "utf8");
     return undefined;
   };
-  const { rows, findings } = checkGrammarFiles(files, { tables, readPage });
+  const { rows, findings } = checkGrammarFiles(files, { tables, readPage, teachingPage: (page) => existsSync(grammarFile(page)) });
   const byKind = new Map<string, number>();
   for (const f of findings) byKind.set(f.kind, (byKind.get(f.kind) ?? 0) + 1);
   const counts = [...byKind].map(([k, n]) => `${n} ${k}`).join(", ");
@@ -490,7 +490,7 @@ function sectionsReader(): SectionsOf {
   };
 }
 
-/** `--teaching`: the quoted cites of `allowed` rows whose section shows no teaching witness, on the pages named (or every stage page), per page, then counted per band. A report: it never fails. */
+/** `--teaching`: the quoted cites of `allowed` rows whose section shows no teaching witness, on the pages named (or every stage page), per page, then counted per band. It fails on any, as --check does. */
 function runTeaching(names: string[]): boolean {
   const pages = names.length ? pagesNamed(names) : stagePages().map((p) => p.page);
   const gaps = teachingGaps(expandFiles(GRAMMAR_FILES).flatMap((f) => f.constructions ?? []), sectionsReader());
@@ -506,9 +506,9 @@ function runTeaching(names: string[]): boolean {
   }
   printList("quoted cites of allowed rows whose section shows no teaching witness:", lines);
   const total = [...bands.values()].reduce((n, b) => n + b.gaps, 0);
-  console.log(`grammar-rows --teaching: ${total} quoted cite(s) with no teaching witness on ${pages.length} page(s) (a report, never a failure)`);
+  console.log(`grammar-rows --teaching: ${total} quoted cite(s) with no teaching witness on ${pages.length} page(s)`);
   for (const [band, t] of bands) console.log(`grammar-rows --teaching ${band}: ${t.gaps} on ${t.pages} page(s)`);
-  return true;
+  return total === 0;
 }
 
 /** The `--from` file's lines by row id: `ROW<TAB>EXAMPLE` adds a witness, `ROW<TAB>noTeaching<TAB>ANCHOR<TAB>REASON` a reason for one quoted cite. */

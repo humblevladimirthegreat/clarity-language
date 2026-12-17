@@ -33,6 +33,16 @@ describe("teaching witnesses", () => {
     );
   });
 
+  it("fails a quoting allowed row with no teaching witness in its section, unless a noTeaching reason names that anchor", () => {
+    const check = (r: ConstructionRow) =>
+      checkGrammarFiles([{ file: "src/grammar/fixture.ts", constructions: [r] }], { tables, readPage: (p) => (p === "fixture.md" ? page("zazozon vowurol.") : undefined), teachingPage: (p) => p === "fixture.md" }).findings;
+    const plain: ConstructionRow = { ...row, accept: ["zazozon vowurol.", "zugedal gan."] };
+    assert.deepEqual(check(plain).map((f) => [f.row, f.kind, /quotes fixture\.md#ends/.test(f.message)]), [["sentenceEndMark", "teach", true]]);
+    assert.deepEqual(check({ ...plain, noTeaching: { "fixture.md#ends": "states only where the period goes" } }), []);
+    const onNote = checkGrammarFiles([{ file: "src/grammar/fixture.ts", constructions: [plain] }], { tables, readPage: (p) => (p === "fixture.md" ? page("zazozon vowurol.") : undefined), });
+    assert.deepEqual(onNote.findings, []);
+  });
+
   it("stands as a bounded run of an example, or as a whole example without its final period", () => {
     assert.ok(standsIn("zazozon vowurol.", ["bla zazozon vowurol. zugedal."]));
     assert.ok(standsIn("zazozon  vowurol.", ["zazozon vowurol"]));

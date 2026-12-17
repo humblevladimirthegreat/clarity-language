@@ -669,6 +669,8 @@ End a full example sentence with a period, so it gets the sentence check. When a
 
 A morph line is compared only after the whole example parses. If it doesn't parse, that is a finding, never a skipped comparison.
 
+A rule a section states gets an example in that section: each `allowed` row that quotes a sentence of the section names one of the section's examples as its [teaching witness](grammar-tables.md#teaching-witnesses), or gives a reason under that section's anchor, and the build fails a quoted sentence with neither. Editing or deleting an example a row names fails that row too, so move the witness with the example.
+
 An example that parses also fails when a plain `/b/` join with no items sits right after a `/ɡ/`, `/h/`, or `/th/` word (`hewem bar`, `herom bual`). It parses as the recipient, but it is nearly always meant as the host's partner, which takes `bl-` (`hewem blar`, [standalone joins](/joins#standalone-phrase)). An example that does mean the recipient puts it elsewhere in the clause (`yel bar zazozon hadurom varal.`). Plain nouns there are not checked: `zazozon hadurom balazun varal.` is the recipient.
 
 #### Word order warnings {#word-order-warnings}
