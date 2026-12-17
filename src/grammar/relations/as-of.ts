@@ -127,6 +127,9 @@ export const grammar = {
         { anchor: "as-of.md#stance-as-of", quote: "`/th/` *as-of* dates only the stances, and `/h/` *as-of* sets the now the event is measured from." },
         { anchor: "as-of.md#as-of", quote: "A bare person as the snapshot is odd, because a person is not a moment: `zazozon henam blalazun vehohel.` leaves open which moment of Alazun's is meant." },
       ],
+      noTeaching: {
+        "as-of.md#as-of": "as-of.md#as-of teaches the `/h/`, `/ɡ/` and `/w/` as-of words; the `/th/` pair comes in as-of.md#stance-as-of, which shows it",
+      },
       accept: [{ text: "zalazun thenam bl_#22,7 thomam vudurul.", teach: true }, "zazozon thenam blalazun thomam vehohel."],
       reject: [],
     },
@@ -176,6 +179,9 @@ export const grammar = {
         { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a later clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
         { anchor: "as-of.md#stance-as-of", quote: "Resume works as on `/h/`: **`thenar`** / **`thunor`** with no `/b/` in a later clause keeps the stance-now of the latest `/th/` pair." },
       ],
+      noTeaching: {
+        "as-of.md#as-of": "as-of.md#as-of teaches the `/h/`, `/ɡ/` and `/w/` as-of words; the `/th/` resume comes in as-of.md#stance-as-of, which shows it",
+      },
       accept: [{ text: "zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thomam vowurol.", teach: true }],
       reject: [],
     },
@@ -229,6 +235,9 @@ export const grammar = {
         { anchor: "as-of.md#as-of", quote: "Use **`hunom`** when the moment is only a placeholder you are not claiming." },
         { anchor: "as-of.md#stance-as-of", quote: "To date it, put the same *as-of* pair on `/th/`: **`thenam`** for a real now, **`thunom`** for a now you are not claiming, then the snapshot in `/b/`." },
       ],
+      noTeaching: {
+        "as-of.md#as-of": "as-of.md#as-of teaches the `/h/`, `/ɡ/` and `/w/` as-of words; the `/th/` pair comes in as-of.md#stance-as-of, which shows it",
+      },
       accept: [{ text: "zalazun thunom bl_#22,7 thomam vudurul.", teach: true }],
       reject: [],
     },
@@ -278,6 +287,9 @@ export const grammar = {
         { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a later clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
         { anchor: "as-of.md#stance-as-of", quote: "Resume works as on `/h/`: **`thenar`** / **`thunor`** with no `/b/` in a later clause keeps the stance-now of the latest `/th/` pair." },
       ],
+      noTeaching: {
+        "as-of.md#as-of": "as-of.md#as-of teaches the `/h/`, `/ɡ/` and `/w/` as-of words; the `/th/` resume comes in as-of.md#stance-as-of, which shows it",
+      },
       accept: [{ text: "zalazun thunom bl_#23,7 thomam vudurul. xazozon thunor thomam vowurol.", teach: true }],
       reject: [],
     },
@@ -318,7 +330,7 @@ export const grammar = {
         { anchor: "as-of.md#as-of", quote: "In a later clause, `genar` / `gunor` on a noun and `wenar` / `wunor` before an adjective take the snapshot of the latest pair of their letter: the same word with `-r` and no `/b/`." },
         { anchor: "as-of.md#stance-as-of", quote: "Resume works as on `/h/`: **`thenar`** / **`thunor`** with no `/b/` in a later clause keeps the stance-now of the latest `/th/` pair." },
       ],
-      accept: ["zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.", { text: "zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thomam vowurol.", teach: true }],
+      accept: ["zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.", { text: "zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thomam vowurol.", teach: true }, { text: "zalazun haram henam bl_#22,7 vudurul. xazozon haram henar vowurol.", teach: true }],
       reject: [
         { text: "zazozon henar bl_#22,7 vowurol.", rejection: "asOfResumeBound" },
         { text: "zazozon hunor bl_#22,7 vowurol.", rejection: "asOfResumeBound" },
@@ -391,6 +403,9 @@ export const grammar = {
         { anchor: "as-of.md#as-of", quote: "A clause (or a noun or adjective, below) takes at most one *as-of* pair." },
         { anchor: "as-of.md#stance-as-of", quote: "A clause may take one of each, so a stance you held then can be about an event measured from then:" },
       ],
+      noTeaching: {
+        "as-of.md#as-of": "it only forbids a second as-of pair on one host; every example of as-of.md#as-of shows one pair per clause, noun or adjective, witnessed by the overlay.enam and overlay.unom rows",
+      },
       accept: [
         { text: "zalazun thenam bl_#22,7 thomam henam bl_#22,7 vudurul.", teach: true },
         "zazozon henam bl_#22,7 dohahal genam bl_#22,7 vayebel.",

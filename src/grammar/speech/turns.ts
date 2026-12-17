@@ -26,6 +26,9 @@ export const grammar = {
         { anchor: "clause.md#who-acts-and-the-action", quote: "A period ends the statement, so these two words are already a whole sentence." },
         { anchor: "speech-moves.md#vocative", quote: "The call can be the whole turn or come before a clause." },
       ],
+      noTeaching: {
+        "clause.md#who-acts-and-the-action": "clause.md cites only that a period ends a statement; a statement there carries no turn word, and the turn cluster is taught at speech-moves.md#vocative.",
+      },
       accept: [{ text: "yalazun.", teach: true }, { text: "yalazun. zawan vowurol.", teach: true }, "yemel."],
       reject: [],
     },
@@ -48,6 +51,10 @@ export const grammar = {
         { anchor: "clause.md#who-acts-and-the-action", quote: "A period ends the statement, so these two words are already a whole sentence." },
         { anchor: "speech-moves.md#turn-y", quote: "A `/y/` word starts a new turn, so the `/y/` words go at the start of the turn, before its **body** (the subject, object, verb, and the rest of the clause)." },
       ],
+      noTeaching: {
+        "clause.md#who-acts-and-the-action": "clause.md cites only that a period ends a statement; a statement there carries no turn word, and a body after a turn word is taught at speech-moves.md#speech-act-statement-question-command.",
+        "speech-moves.md#turn-y": "speech-moves.md#turn-y states that /y/ words open a turn before any /y/ word is taught; the turn words and the act words this row orders are taught later on the page (#vocative, #speech-act-statement-question-command).",
+      },
       accept: ["yol vowurol.", "yel zodozel vowurol."],
       reject: [],
     },
@@ -66,6 +73,9 @@ export const grammar = {
         { anchor: "speech-moves.md#turn-y", quote: "A `/y/` word starts a new turn, so the `/y/` words go at the start of the turn, before its **body** (the subject, object, verb, and the rest of the clause)." },
         { anchor: "speech-moves.md#turn-y", quote: "One after `vowurol` would come after a finished body, so it would never belong to that body: it would start the next turn." },
       ],
+      noTeaching: {
+        "speech-moves.md#turn-y": "The row only forbids a /y/ word after a turn's body; speech-moves.md#turn-y states it before any /y/ word is taught, and the turn words' own rows show the order it keeps.",
+      },
       accept: ["yel zodozel vowurol.", "zodozel vowurol. yel zogozel veruvol."],
       reject: ["zodozel yel vowurol.", "zodozel vowurol yel."],
     },

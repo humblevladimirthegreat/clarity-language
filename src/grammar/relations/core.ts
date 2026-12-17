@@ -163,6 +163,9 @@ export const grammar = {
         { anchor: "relations.md#exchange", quote: "The relation word is **`heham`**, and its `bl-` word names what is given in return." },
         { anchor: "relations.md#likeness", quote: "Every hosted relation follows this rule." },
       ],
+      noTeaching: {
+        "relations.md#likeness": "relations.md#likeness states a rule every hosted relation shares, before `heham` is taught (relations.md#exchange, which shows it)",
+      },
       accept: [{ text: "zazozon danal heham blohowel veham.", teach: true }, { text: "zazozon daral heham blanal varal balazun.", teach: true }, "zazozon zalazun zal heham vowurol."],
       reject: [],
     },
@@ -176,6 +179,9 @@ export const grammar = {
         { anchor: "relations.md#exchange", quote: "On a noun, the same root is **`geham`** (`danal geham blohowel` *a book for a hammer*)." },
         { anchor: "relations.md#likeness", quote: "Every hosted relation follows this rule." },
       ],
+      noTeaching: {
+        "relations.md#likeness": "relations.md#likeness states a rule every hosted relation shares, before `geham` is taught (relations.md#exchange, which shows it)",
+      },
       accept: [{ text: "danal geham blohowel", teach: true }, "zazozon zalazun zal geham."],
       reject: [],
     },
@@ -196,6 +202,9 @@ export const grammar = {
         { anchor: "relations.md#proxy", quote: "A recipient `/b/` can follow once the pair is complete, and then the sentence names both people: `zazozon hanem blalazun vezuyol bahelan` (*tells Ahelan on behalf of Alazun*)." },
         { anchor: "relations.md#likeness", quote: "Every hosted relation follows this rule." },
       ],
+      noTeaching: {
+        "relations.md#likeness": "relations.md#likeness states a rule every hosted relation shares, before `hanem` is taught (relations.md#proxy, which shows it)",
+      },
       accept: [{ text: "zazozon hanem blalazun vezuyol.", teach: true }, { text: "zazozon hanem blalazun vezuyol bahelan.", teach: true }, "zazozon zalazun zal hanem vowurol."],
       reject: [],
     },
@@ -229,6 +238,9 @@ export const grammar = {
         { anchor: "same-role-words.md#same-role-like", quote: "[`hewel`](/relations#like-nothing-else) has the same `-l` and also shuts out every model but B." },
         { anchor: "same-role-words.md#same-role-like", quote: "Ahelan is only what the walk is compared to, so the sentence doesn't say Ahelan walks:" },
       ],
+      noTeaching: {
+        "clause.md#extra-nouns": "clause.md cites only the relation that needs a second noun, which hewem shows; hewel (like nothing else) is taught at relations.md#like-nothing-else, so no example at clause.md#extra-nouns can use it.",
+      },
       accept: [{ text: "zazozon hewel bladozal vowurol.", teach: true }, "zazozon zalazun zal hewel vowurol.", { text: "zazozon hewel blahelan vowurol.", teach: true }],
       reject: [],
     },
@@ -310,7 +322,7 @@ export const grammar = {
         { anchor: "fill-ask-jobs.md#short-replies", quote: "The sentence before must have `om` with a `bl-` word exactly once." },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "If it has none, or two or more, the reply has no place to go and is not a sentence." },
       ],
-      accept: [{ text: "zodozel om blazozon veruvol.", teach: true }],
+      accept: [{ text: "zodozel om blazozon veruvol.", teach: true }, { text: "zodozel om blalazun veruvol. om blazozon.", teach: true }],
       reject: [
         { text: "zodozel veruvol om blazozon.", rejection: "genitiveHost" },
         { text: "om blazozon zodozel veruvol.", rejection: "genitiveHost" },

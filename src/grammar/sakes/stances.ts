@@ -34,7 +34,7 @@ export const grammar = {
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "Use `-l` when the person invited this move, explicitly or through a clear standing invitation." },
         { anchor: "for-a-sake.md#which-ending-table", quote: "After `e`, the same `-l` says the advice was invited (`thawethel`)." },
       ],
-      accept: [{ text: "zahelan vozuyel thobathel blwuzor.", teach: true }],
+      accept: [{ text: "zahelan vozuyel thobathel blwuzor.", teach: true }, { text: "thawethel", teach: true }],
       reject: [],
     },
     {
@@ -48,7 +48,7 @@ export const grammar = {
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "Use `-m` for an unsolicited offer meant to serve the sake, and `-r` for a tryout: a move worth trying to see whether it serves the sake, which is less than a settled recommendation." },
         { anchor: "for-a-sake.md#which-ending-table", quote: "On `the`, use `-l` for an invitation, `-m` for unasked advice, and `-r` for a tryout." },
       ],
-      accept: [{ text: "zahelan vozuyel thobathem blwuzor.", teach: true }, { text: "zazozon vezuyol thawethem.", teach: true }],
+      accept: [{ text: "zahelan vozuyel thobathem blwuzor.", teach: true }, { text: "zazozon vezuyol thawethem.", teach: true }, { text: "zalazun vazuvol thobathem blwuzor.", teach: true }],
       reject: [],
     },
     {
@@ -92,7 +92,7 @@ export const grammar = {
         { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "The ending is the time horizon: whether the act serves the sake over time or right away." },
         { anchor: "for-a-sake.md#which-ending-table", quote: "After `o`, it's the lasting end again (`thawethol`), since `tha`, `tho` and `thu` share one scale." },
       ],
-      accept: [{ text: "zuwen vezuyol thawethol.", teach: true }],
+      accept: [{ text: "zuwen vezuyol thawethol.", teach: true }, { text: "thawethol", teach: true }],
       reject: [],
     },
     {
@@ -135,7 +135,7 @@ export const grammar = {
       message: "prescription (the) goes on /th/ only: it is about an act, not a noun",
       messageAt: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake",
       cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Prescription `the` goes on `/th/` only: it is about an act, and a noun is not an act." },
-      accept: ["zahelan vozuyel thobathel blwuzor.", "zazozon vavurol thobathem."],
+      accept: ["zahelan vozuyel thobathel blwuzor.", "zazozon vavurol thobathem.", { text: "zazozon vezuyol thawethem.", teach: true }],
       reject: ["zewal gawethel.", "zewal wawethel goyom."],
     },
     // ---- reservations: prescription `the` on a noun (`/ɡ/`, `/w/`; `sakeSlot` rejects the sake word on every other

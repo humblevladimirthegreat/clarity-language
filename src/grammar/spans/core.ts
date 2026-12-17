@@ -70,6 +70,9 @@ export const grammar = {
           program: "The rows of the sentence with the aside dropped, with the same lines (`zazozon vowurol th(zalazun vezuvel).`: `holds(owuro(z(azozo))) :- on(\"t:0.0\").`); the aside's own words derive nothing, and the aside goes to `Translation.notes`. `translate()` takes every aside out of the log's readings before the first row and puts them back after the last, and `match()` asks nothing for an aside in a query. An aside that is the clause's predicate (`zodozel g(gerulol).`), an aside whose words do not parse, and every cite stay left",
         },
       },
+      noTeaching: {
+        "spans.md#writing": "Its spans.md#writing cite is the sentence that introduces a span with the bare cite; an aside is taught later, at spans.md#asides-th, where the witness stands, so #writing can show none.",
+      },
       accept: ["zazozon vezuvel th(odoze).", "zazozon w(zazozon vezuyol) gerulol dodozel vayebel.", { text: "zodozel g(gerulol) vowurol.", teach: true }],
       reject: [],
     },
@@ -113,7 +116,10 @@ export const grammar = {
         { anchor: "spans.md#exact-approximate-proper", quote: "`~` makes an **approximate** quote, for when you aren’t sure of every word." },
         { anchor: "spans.md#loans", quote: "No mark gives the exact spelling, `~` goes on a word you recall only roughly, and `@` goes on a name or a title:" },
       ],
-      accept: [{ text: "zalazun d~[zazozon vozuyel] varuyol.", teach: true }, { text: "zahelan d~@[onuren alazun] vozuyel.", teach: true }, "zazozon d@~[onuren alazun] vayebel.", "zazozon d~<kimchi> vayebel."],
+      noTeaching: {
+        "spans.md#writing": "Its spans.md#writing cite is the sentence that introduces the bare cite; the marks are taught in the next section, spans.md#exact-approximate-proper, where the witnesses stand, so #writing can show none.",
+      },
+      accept: [{ text: "zalazun d~[zazozon vozuyel] varuyol.", teach: true }, { text: "zahelan d~@[onuren alazun] vozuyel.", teach: true }, "zazozon d@~[onuren alazun] vayebel.", { text: "zazozon d~<kimchi> vayebel.", teach: true }],
       reject: [],
     },
     {
@@ -128,6 +134,9 @@ export const grammar = {
         { anchor: "spans.md#exact-approximate-proper", quote: "The two marks are `~` for wording you recall only roughly and `@` for the title of a work." },
         { anchor: "spans.md#loans", quote: "No mark gives the exact spelling, `~` goes on a word you recall only roughly, and `@` goes on a name or a title:" },
       ],
+      noTeaching: {
+        "spans.md#writing": "Its spans.md#writing cite is the sentence that introduces the bare cite; the marks are taught in the next section, spans.md#exact-approximate-proper, where the witnesses stand, so #writing can show none.",
+      },
       accept: [{ text: "zahelan d@[onuren alazun] vozuyel.", teach: true }, { text: "zahelan d~@[onuren alazun] vozuyel.", teach: true }, { text: "zazozon d@<Sam> vayebel.", teach: true }],
       reject: [],
     },
@@ -169,7 +178,7 @@ export const grammar = {
         { anchor: "spans.md#asides-th", quote: "An aside comments. It doesn’t call anyone or react, so it never goes under `/y/`, and it fills no role of the verb, so it never goes under `/z/`, `/d/`, `/b/`, or `/v/`." },
         { anchor: "spans.md#pos", quote: "An aside fills no slot: it comments on something, so it takes only the letters of words that describe, `/ɡ/`, `/w/`, `/h/`, and `/th/`." },
       ],
-      accept: [{ text: "zazozon vowurol th(zemem gelazem).", teach: true }, { text: "zodozel g(gerulol) vowurol.", teach: true }, "zazozon w(zazozon vezuyol) gerulol dodozel vayebel.", { text: "zazozon vowurol h(hugowul).", teach: true }, "zazozon h(hugowul) vowurol."],
+      accept: [{ text: "zazozon vowurol th(zemem gelazem).", teach: true }, { text: "zodozel g(gerulol) vowurol.", teach: true }, "zazozon w(zazozon vezuyol) gerulol dodozel vayebel.", { text: "zazozon vowurol h(hugowul).", teach: true }, "zazozon h(hugowul) vowurol.", { text: "zodozel vezuvel th(zazozon vezuyol).", teach: true }],
       reject: ["zazozon d(zalazun vezuvel) vayebel.", "z(odoze) vezuvel.", "zazozon b(odoze) dodozel vayebel.", "zazozon v(odoze).", "x(odoze) zazozon vezuvel."],
       // an aside on `/h/` says the same before the verb and after it; the realizer writes it after, as the page does
       same: [["zazozon h(hugowul) vowurol.", "zazozon vowurol h(hugowul)."]],
@@ -201,6 +210,7 @@ export const grammar = {
         "zazozon d[ z<abc> vezuvel ] vezuyol.",
         "zazozon d~[ d<abc> vayebel ] vezuyol.",
         { text: "zazozon h<allegro> vowurol.", teach: true },
+        { text: "zazozon d[ zalazun d<README> varuyol ] vezuyol.", teach: true },
       ],
       reject: ["zazozon vezuvel th[odoze].", "zazozon vezuvel th<abc>.", "zazozon vezuvel glegol th[odoze]."],
       // a loan adverb says the same before the verb and after it; the realizer writes it before, where a native adverb goes

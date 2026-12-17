@@ -31,7 +31,7 @@ export const grammar = {
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "decimal" }],
       status: "allowed",
       cite: { anchor: "digitless-exponents.md#exponents", quote: "`ye`: for a decimal point, say `ye` after the digit(s) left of the point; digits after `ye` are the fractional part." },
-      accept: ["zogozelx g+1.5 vuzuvem.", "zogozelx grabayezal vuzuvem."],
+      accept: ["zogozelx g+1.5 vuzuvem.", "zogozelx grabayezal vuzuvem.", { text: "g+5.2", teach: true }],
       reject: [],
     },
     {

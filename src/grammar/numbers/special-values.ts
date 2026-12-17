@@ -21,7 +21,7 @@ export const grammar = {
         { anchor: "special-values.md#infinity-zero-and-hyperbole", quote: "A word has only one such group, and that group takes no percent closer." },
         { anchor: "special-values.md#the-umpteenth-place-toward-the-end-or-the-start", quote: "Digitless `e` / `e-` sits in its own group, and no `ye` / `yo` / `yu` is stacked in that group." },
       ],
-      accept: [{ text: "zogozelx grawal vuzuvem.", teach: true }, "zazozon growal vayebel.", { text: "yruwal.", teach: true }, "yruwam.", { text: "yrawan.", teach: true }, { text: "yrawal. yrawar.", teach: true }],
+      accept: [{ text: "zogozelx grawal vuzuvem.", teach: true }, "zazozon growal vayebel.", { text: "yruwal.", teach: true }, "yruwam.", { text: "yrawan.", teach: true }, { text: "yrawal. yrawar.", teach: true }, { text: "growal", teach: true }],
       reject: ["zazozon grawayol vayebel.", "zazozon grawayezal vayebel."],
     },
     {

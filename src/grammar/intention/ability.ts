@@ -112,7 +112,7 @@ export const grammar = {
         { anchor: "can-and-cant.md#can-xa", quote: "Only a verb or an adjective takes the ability vowel; a noun, a name, or an `/h/` word does not, apart from the special word in *When there is no single verb*." },
         { anchor: "conversation-length.md#conversation-length", quote: "A bid goes only on a named citation or a `/y/` call, with `-n`." },
       ],
-      accept: [{ text: "zazozon vozuyexal.", teach: true }, { text: "zazozon gozuyexal.", teach: true }, "zazozon hodaxol.", "zazozon dogozel wodaxam guzemel vayebel."],
+      accept: [{ text: "zazozon vozuyexal.", teach: true }, { text: "zazozon gozuyexal.", teach: true }, "zazozon hodaxol.", "zazozon dogozel wodaxam guzemel vayebel.", { text: "yalazuxon.", teach: true }],
       reject: [
         "zodozexal vowurol.",
         "zazozon dodozexal vayebel.",

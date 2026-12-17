@@ -122,6 +122,9 @@ export const grammar = {
         { anchor: "roles.md#the-extra-b-party-b", quote: "`-r` points back to the latest verb, event noun, or relation with that whole stem (including a stem already inside a role compound) and names *this instance*; with nothing earlier to match, it names the participant of an event the listener already knows." },
         { anchor: "roles.md#beginner-english-to-ageben", quote: "With no earlier building in the conversation, **`-r`** points at the building you both already know." },
       ],
+      noTeaching: {
+        "pronouns.md#resume-r": "The class row of a role resume with no earlier match: pronouns.md#resume-r states the resume rule every -r shares, before role compounds are taught; its witnesses stand in the roles.md sections it cites.",
+      },
       accept: [{ text: "zwuzeduyor vezuvel.", teach: true }, { text: "zwuzoguyor vezuvel.", teach: true }, { text: "zwubezuyor veruvol.", teach: true }],
       reject: [],
     },
@@ -182,7 +185,7 @@ export const grammar = {
       },
       status: "allowed",
       cite: { anchor: "role-parts.md#content-of-the-event", quote: "`v` has no compound, because the event noun is the stem (`dowurol`), and its pointer `dwuver` is *that event*." },
-      accept: ["zazozon dowurol vayebel."],
+      accept: ["zazozon dowurol vayebel.", { text: "dowurol", teach: true }],
       reject: ["zwavowurel vezuvel.", "zazozon dwuvowurol vayebel."],
     },
     // The § Role compounds hand entry: a content-part compound on `/h/`. The code rejects a role compound on `/h/`

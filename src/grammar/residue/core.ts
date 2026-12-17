@@ -33,7 +33,7 @@ export const grammar = {
         // The `uom` zone takes no residue word: `zoneKind` (the contrary-to page's row) rejects it.
         { anchor: "residue-and-former.md#former-climate", quote: "Neither follows the hook `uom`" },
       ],
-      accept: [{ text: "zalazun haram vudurul.", teach: true }, { text: "zalazun thevum haram vudurul.", teach: true }, { text: "zalazun thugem haram vudurul.", teach: true }, "zalazun vudurul haram."],
+      accept: [{ text: "zalazun haram vudurul.", teach: true }, { text: "zalazun thevum haram vudurul.", teach: true }, { text: "zalazun thugem haram vudurul.", teach: true }, { text: "zalazun vudurul haram.", teach: true }],
       reject: [{ text: "zazozon vowurol uom haram.", rejection: "zoneKind" }],
       same: [["zalazun haram vudurul.", "zalazun vudurul haram."]],
       differ: [

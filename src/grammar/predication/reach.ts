@@ -184,7 +184,7 @@ export const grammar = {
         { anchor: "label-seams.md#reach-type", quote: "On a [role compound](roles.md#one-time-or-a-practice) the same vowel goes after `w`: `zwazeduyol` is *a teacher type*." },
         { anchor: "label-seams.md#reach-role", quote: "A [role compound](roles.md#role-compounds) takes the same four vowels, written right after `w`." },
       ],
-      accept: [{ text: "zwazeduyol veruvol.", teach: true }],
+      accept: [{ text: "zwazeduyol veruvol.", teach: true }, { text: "zwazeduyol", teach: true }],
       reject: [],
     },
     {

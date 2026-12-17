@@ -132,6 +132,9 @@ export const grammar = {
         { anchor: "dependents.md#dependent-clauses", quote: "*Because Alazun walks* gives a reason and fills no role, so its stand-in needs a hinge word in front of it (next section)." },
         { anchor: "dependents.md#hinges", quote: "The pair goes last in the main sentence for the same reason [`darl` does](#dependent-clauses): the sentence `blarl` stands for comes right after it." },
       ],
+      noTeaching: {
+        "dependents.md#dependent-clauses": "dependents.md#dependent-clauses only points ahead to the hinge and its blarl, which the next section teaches and shows",
+      },
       accept: ["zazozon vowurol thahum blarl zalazun veruvol.", { text: "zazozon vozuyel herom blarl zalazun vowurol.", teach: true }, "zodozel vezuvel hewem blarl zalazun vowurol.", "zazozon vowurol thahum blarl vehohel."],
       reject: [],
     },
@@ -156,7 +159,10 @@ export const grammar = {
         { anchor: "dependents.md#beginner-fix-it", quote: "A hinge's stand-in is `blarl`, never plain `barl`, and with `blarl`, `zagayul` becomes a whole sentence of its own." },
         { anchor: "more-occasions.md#occasions-vs-a-dependent-when", quote: "A restrictor closes a list of occasion words and isn't a hinge, so no sentence can follow it as its occasion." },
       ],
-      accept: ["zazozon vowurol thahum blarl zalazun veruvol.", "zodozel vezuvel hewem blarl zalazun vowurol."],
+      noTeaching: {
+        "dependents.md#dependent-clauses": "dependents.md#dependent-clauses only points ahead to the hinge and its blarl, which the next section teaches and shows",
+      },
+      accept: ["zazozon vowurol thahum blarl zalazun veruvol.", "zodozel vezuvel hewem blarl zalazun vowurol.", { text: "zazozon vozuyel thahum blarl zalazun vowurol.", teach: true }, { text: "zalazun vebumol thezem blarl zagayul veruvol.", teach: true }, { text: "zahelan vozuyel thohem blarl zazozon vowurol.", teach: true }],
       reject: ["zazozon vowurol thahum darl zalazun veruvol.", "zodozel vezuvel hewem darl zalazun vowurol.", "zalazun vebumol thezem barl zagayul.", "zazozon vowurol thohem burl zalazun veruvol.", "zazozon vowurol thovam durl zalazun vezuvel.", "zazozon vowurol hal blarl zalazun veruvol."],
     },
 

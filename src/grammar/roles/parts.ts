@@ -46,7 +46,7 @@ export const grammar = {
         { anchor: "role-parts.md#content-of-the-event", quote: "Write the same role-word shape, and put a part consonant for that quality after the reach vowel." },
         { anchor: "role-parts.md#content-of-the-event", quote: "Six of the parts build a compound on a stem, as `h` does in `dwuhowurol`: `dwuguguyol` is *how cooked it is*, `dwuthowurol` *a reason to walk*, `dwuwowurol` *the amount of walking*, `dwuyowurol` *a remark about walking*, and `dwuxowurol` *what comes of walking*." },
       ],
-      accept: ["dwuguguyol vayebel."],
+      accept: ["dwuguguyol vayebel.", { text: "dwuguguyol", teach: true }],
       reject: [],
     },
     {
@@ -60,7 +60,7 @@ export const grammar = {
         { anchor: "role-parts.md#content-of-the-event", quote: "Write the same role-word shape, and put a part consonant for that quality after the reach vowel." },
         { anchor: "role-parts.md#content-of-the-event", quote: "Six of the parts build a compound on a stem, as `h` does in `dwuhowurol`: `dwuguguyol` is *how cooked it is*, `dwuthowurol` *a reason to walk*, `dwuwowurol` *the amount of walking*, `dwuyowurol` *a remark about walking*, and `dwuxowurol` *what comes of walking*." },
       ],
-      accept: ["dwuthowurol vayebel."],
+      accept: ["dwuthowurol vayebel.", { text: "dwuthowurol", teach: true }],
       reject: [],
     },
     {
@@ -74,7 +74,7 @@ export const grammar = {
         { anchor: "role-parts.md#content-of-the-event", quote: "Write the same role-word shape, and put a part consonant for that quality after the reach vowel." },
         { anchor: "role-parts.md#content-of-the-event", quote: "Six of the parts build a compound on a stem, as `h` does in `dwuhowurol`: `dwuguguyol` is *how cooked it is*, `dwuthowurol` *a reason to walk*, `dwuwowurol` *the amount of walking*, `dwuyowurol` *a remark about walking*, and `dwuxowurol` *what comes of walking*." },
       ],
-      accept: ["dwuwowurol vayebel."],
+      accept: ["dwuwowurol vayebel.", { text: "dwuwowurol", teach: true }],
       reject: [],
     },
     {
@@ -88,7 +88,7 @@ export const grammar = {
         { anchor: "role-parts.md#content-of-the-event", quote: "Write the same role-word shape, and put a part consonant for that quality after the reach vowel." },
         { anchor: "role-parts.md#content-of-the-event", quote: "Six of the parts build a compound on a stem, as `h` does in `dwuhowurol`: `dwuguguyol` is *how cooked it is*, `dwuthowurol` *a reason to walk*, `dwuwowurol` *the amount of walking*, `dwuyowurol` *a remark about walking*, and `dwuxowurol` *what comes of walking*." },
       ],
-      accept: ["dwuyowurol vayebel."],
+      accept: ["dwuyowurol vayebel.", { text: "dwuyowurol", teach: true }],
       reject: [],
     },
     {
@@ -102,7 +102,7 @@ export const grammar = {
         { anchor: "role-parts.md#content-of-the-event", quote: "Write the same role-word shape, and put a part consonant for that quality after the reach vowel." },
         { anchor: "role-parts.md#content-of-the-event", quote: "Six of the parts build a compound on a stem, as `h` does in `dwuhowurol`: `dwuguguyol` is *how cooked it is*, `dwuthowurol` *a reason to walk*, `dwuwowurol` *the amount of walking*, `dwuyowurol` *a remark about walking*, and `dwuxowurol` *what comes of walking*." },
       ],
-      accept: ["dwuxowurol vayebel."],
+      accept: ["dwuxowurol vayebel.", { text: "dwuxowurol", teach: true }],
       reject: [],
     },
     // ---- the content parts on a role pointer: the latest matching event (what each reads is `bindContentPointer`, resolve.ts) ----
@@ -149,7 +149,7 @@ export const grammar = {
         { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },
         { anchor: "role-parts.md#content-of-the-event", quote: "With no such word, `dwuther` is still *the reason for it*, with the reason left unnamed." },
       ],
-      accept: ["zazozon vowurol. zahelan dwuther vayebel."],
+      accept: [{ text: "zazozon vowurol. zahelan dwuther vayebel.", teach: true }],
       reject: [],
       differ: [["zazozon vowurol. zahelan dwuther vayebel.", "zazozon vowurol. zahelan dwuher vayebel."]],
     },
@@ -164,7 +164,7 @@ export const grammar = {
         { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },
         { anchor: "role-parts.md#content-of-the-event", quote: "`w` always reads the event's own extent: a `/w/` word grades the next adjective, never the event, so `dwuwer` is *that much*." },
       ],
-      accept: ["zazozon vowurol. zahelan dwuwer vayebel."],
+      accept: [{ text: "zazozon vowurol. zahelan dwuwer vayebel.", teach: true }],
       reject: [],
       differ: [["zazozon vowurol. zahelan dwuwer vayebel.", "zazozon vowurol. zahelan dwuher vayebel."]],
     },
@@ -209,7 +209,7 @@ export const grammar = {
         { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },
         { anchor: "role-parts.md#content-of-the-event", quote: "`v` has no compound, because the event noun is the stem (`dowurol`), and its pointer `dwuver` is *that event*." },
       ],
-      accept: ["zazozon vowurol. zahelan dwuver vayebel."],
+      accept: [{ text: "zazozon vowurol. zahelan dwuver vayebel.", teach: true }],
       reject: [],
       // The event pointer names the event itself, as the event noun resumed does.
       same: [["zazozon vowurol. zahelan dwuver vayebel.", "zazozon vowurol. zahelan dowuror vayebel."]],
@@ -225,7 +225,7 @@ export const grammar = {
       status: "allowed",
       message: "a state pointer takes no other vowel (a): no clause names a resulting state for the other to differ from",
       cite: { anchor: "role-parts.md#content-of-the-event", quote: "`dwugar` and `dwuwar` are not words: no clause names a resulting state or an amount for *the other* to differ from." },
-      accept: ["zazozon dodozel vowurol. zahelan dwuger vayebel."],
+      accept: ["zazozon dodozel vowurol. zahelan dwuger vayebel.", { text: "zazozon veruvol. zahelan dwuger vayebel.", teach: true }],
       reject: ["zazozon vowurol. zahelan dwugar vayebel."],
     },
     {
@@ -237,7 +237,7 @@ export const grammar = {
       status: "allowed",
       message: "an extent pointer takes no other vowel (a): no clause names an amount for the other to differ from",
       cite: { anchor: "role-parts.md#content-of-the-event", quote: "`dwugar` and `dwuwar` are not words: no clause names a resulting state or an amount for *the other* to differ from." },
-      accept: ["zazozon vowurol. zahelan dwuwer vayebel."],
+      accept: [{ text: "zazozon vowurol. zahelan dwuwer vayebel.", teach: true }],
       reject: ["zazozon dodozel vowurol. zahelan dwuwar vayebel."],
     },
 

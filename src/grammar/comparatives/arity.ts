@@ -119,6 +119,9 @@ export const grammar = {
         { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "After `oe`, `o`, `uo` or `ao` it's the scale that the items are matched, ranked or sorted on." },
         { anchor: "comparative-arity.md#time-scale", quote: "Write digitless **`bral`** (*later*) in the same place, right after the rank join." },
       ],
+      noTeaching: {
+        "list-structure.md#a-word-for-the-whole-list": "The quote states what a SHARED word after a rank join says; digitless bral there is taught later, at comparative-arity.md#time-scale, where its teaching witnesses stand.",
+      },
       accept: [{ text: "zazozon zalazun zol bral vavurol.", teach: true }, { text: "zazozon zalazun zuol bral vavurol.", teach: true }],
       reject: [],
     },
@@ -162,6 +165,9 @@ export const grammar = {
         { anchor: "comparative-arity.md#factor", quote: "then a factor number right after the adjective" },
         { anchor: "comparative-arity.md#factor", quote: "The factor hosts nothing, so no `bl-` word comes after it." },
       ],
+      noTeaching: {
+        "list-structure.md#a-word-for-the-whole-list": "The quote states what a SHARED word after a tie says; the factor number is taught later, at comparative-arity.md#factor, where its teaching witnesses stand.",
+      },
       accept: [{ text: "zazozon zalazun zoel gelazem hradol.", teach: true }, { text: "zalazun zazozon zoel gelazem hrudol.", teach: true }],
       reject: [{ text: "zazozon zalazun zoel gelazem hradol blragel.", rejection: "slotlessHost" }],
     },

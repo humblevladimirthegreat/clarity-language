@@ -273,7 +273,7 @@ export const grammar = {
         { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "essence / absolute / pure type of ROOT" },
         { anchor: "numeric-derivation.md#hyperbole-sense", quote: "`rawa` alone, with no mantissa, is the essence" },
       ],
-      accept: ["zrawaxolamal vayebel."],
+      accept: ["zrawaxolamal vayebel.", { text: "zazozon drawaxolamal vayebel.", teach: true }, { text: "zazozon drawaxazulam vayebel.", teach: true }],
       reject: [],
     },
     {
@@ -283,7 +283,7 @@ export const grammar = {
       reads: { class: "label", classKey: "xFamily:numeric", label: "grain", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "grain / seed / infinitesimal of ROOT" },
-      accept: ["zrawuxolamal vayebel."],
+      accept: ["zrawuxolamal vayebel.", { text: "zazozon drawuxolamal vayebel.", teach: true }],
       reject: [],
     },
     {
@@ -293,7 +293,7 @@ export const grammar = {
       reads: { class: "label", classKey: "xFamily:numeric", label: "void", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "void of / absolute anti-ROOT" },
-      accept: ["zruwaxevemul vayebel."],
+      accept: ["zruwaxevemul vayebel.", { text: "zruwaxevemul", teach: true }],
       reject: [],
     },
     {
@@ -303,7 +303,7 @@ export const grammar = {
       reads: { class: "label", classKey: "xFamily:numeric", label: "quasi", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "quasi-ROOT: the shape of ROOT without treating it as fully real (English `quasi-`)" },
-      accept: ["zruwuxahuyayel vayebel."],
+      accept: ["zruwuxahuyayel vayebel.", { text: "zruwuxahuyayel", teach: true }],
       reject: [],
     },
     {
@@ -313,7 +313,7 @@ export const grammar = {
       reads: { class: "label", classKey: "xFamily:numeric", label: "origin", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "origin / prototype / onset-form of ROOT" },
-      accept: ["zrowuxolamal vayebel."],
+      accept: ["zrowuxolamal vayebel.", { text: "zalazun drowuxonom varuyol.", teach: true }],
       reject: [],
     },
     {
@@ -323,7 +323,7 @@ export const grammar = {
       reads: { class: "label", classKey: "xFamily:numeric", label: "telos", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "telos / culmination / final form of ROOT" },
-      accept: ["zrowaxonom vayebel."],
+      accept: ["zrowaxonom vayebel.", { text: "zalazun drowaxonom varuyol.", teach: true }],
       // Near misses: `wo` is no tail, and a body takes one tail.
       reject: ["zrowoxolamal vayebel.", "zrowawuxolamal vayebel."],
     },
@@ -337,7 +337,7 @@ export const grammar = {
         { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "poly- / multi-ROOT (unspecified >1)" },
         { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "The last pair has no `wa` or `wu`." },
       ],
-      accept: ["zraxehaham vayebel."],
+      accept: ["zraxehaham vayebel.", { text: "zraxehaham", teach: true }],
       reject: [],
     },
     {
@@ -350,7 +350,7 @@ export const grammar = {
         { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "de- / un- / deficit-ROOT" },
         { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "The last pair has no `wa` or `wu`." },
       ],
-      accept: ["zazozon vruxonom."],
+      accept: ["zazozon vruxonom.", { text: "vruxonom", teach: true }],
       reject: [],
     },
     // ---- bodies with a digit ----
@@ -365,7 +365,7 @@ export const grammar = {
         { anchor: "numeric-derivation.md#quasi-n", quote: "For *quasi-* with a number of parts (*as if one*, *as if a pair*), write **`-e-N`**, where N is the digit that `+N` uses for that many parts." },
         { anchor: "numeric-derivation.md#quasi-with-a-number-of-parts", quote: "Spoken, the body is `ru` + `wu` + the digit N, a [bare order of magnitude](/digitless-exponents#bare-oom)." },
       ],
-      accept: ["zruwudoxewum vayebel.", "zruwubaxadowem vayebel."],
+      accept: ["zruwudoxewum vayebel.", "zruwubaxadowem vayebel.", { text: "zazozon druwudoxabewom vayebel.", teach: true }],
       reject: [],
     },
     {
@@ -380,7 +380,7 @@ export const grammar = {
         { anchor: "numeric-derivation.md#null-anti-null-by-pos-0-0", quote: "A `+0` body treats ROOT as resettable or emptied, and a `-0` body treats ROOT as resisting emptying, an insistent residue." },
         { anchor: "numeric-derivation.md#null-anti-null-by-pos-0-0", quote: "With an `m` before the `x`, the approximate seam, the wipe is only approximate: nearly emptied." },
       ],
-      accept: ["zragexezuyol vayebel.", "zrubaxadowem vayebel.", "zazozon vramoxodoram.", "zramomxaram vayebel."],
+      accept: ["zragexezuyol vayebel.", "zrubaxadowem vayebel.", "zazozon vramoxodoram.", "zramomxaram vayebel.", { text: "zazozon dramoxaram vayebel.", teach: true }, { text: "zazozon dradoxabewom vayebel.", teach: true }],
       reject: [],
     },
     {
@@ -394,7 +394,7 @@ export const grammar = {
       cite: { anchor: "numeric-derivation.md#zero-exponent-derivation", quote: "they say the kind is wiped out, or leaves a residue, instead of naming an amount." },
       accept: [
         "zazozon vramowaxodoram.", "zramowuxeguyom vayebel.", "zrumowaxaram vayebel.", "zrumowuxevum vayebel.", "zrawubayamoxobevam vayebel.", "zruwubayamoxaram vayebel.",
-        "zrawabayamoxaram vayebel.", "zrawudoyamoxaram vayebel.", "zrawadoyamoxaram vayebel.", "zruwudoyamoxaram vayebel.",
+        "zrawabayamoxaram vayebel.", "zrawudoyamoxaram vayebel.", "zrawadoyamoxaram vayebel.", "zruwudoyamoxaram vayebel.", { text: "zazozon dramowaxaram vayebel.", teach: true },
       ],
       reject: ["zrumowadoxaram vayebel."],
     },
@@ -405,7 +405,7 @@ export const grammar = {
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#rank-annihilated-morph-0e", quote: "A rank body can be wiped too, which makes a disqualified kind." },
-      accept: ["zromowaxamahum vayebel."],
+      accept: ["zromowaxamahum vayebel.", { text: "zromowaxamahum", teach: true }],
       reject: [],
     },
     {
@@ -415,7 +415,7 @@ export const grammar = {
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", quote: "Write a one-digit rank body before the `x`: shorthand **`#NxROOT`**, spoken `ro` + digit, spelled as in `drobaxobewom`." },
-      accept: ["zazozon drobaxobewom vayebel.", "zromoxaborom vayebel."],
+      accept: ["zazozon drobaxobewom vayebel.", "zromoxaborom vayebel.", { text: "zalazun drobaxobewom varuyol.", teach: true }],
       reject: [],
     },
     {
@@ -434,6 +434,7 @@ export const grammar = {
       accept: [
         "zrexubewal vayebel.", "zrebaxubewal vayebel.", "zrebadoxohahal vayebel.", "zrebadothegexohahal vayebel.", "zrebayebaxurahal vayebel.",
         "zrebamobayenaxarowel vayebel.",
+        { text: "zazozon drebaxubewal vayebel.", teach: true },
       ],
       reject: [],
     },
@@ -451,7 +452,7 @@ export const grammar = {
       ],
       accept: [
         "zrabawaxazulam vayebel.", "zrabawuxadevem vayebel.", "zrobawaxoguvol vayebel.", "zrobawuxazulam vayebel.",
-        "zrabadowaxazulam vayebel.", "zrabayebawaxazulam vayebel.", "zrobadowaxazulam vayebel.", "zrobayebawaxazulam vayebel.",
+        "zrabadowaxazulam vayebel.", "zrabayebawaxazulam vayebel.", "zrobadowaxazulam vayebel.", "zrobayebawaxazulam vayebel.", { text: "zazozon drabawaxazulam vayebel.", teach: true },
       ],
       reject: [],
     },
@@ -473,7 +474,7 @@ export const grammar = {
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", quote: "A rank past the ninth takes more digits, said one after another as in a free rank, and has the same *Nth-order* sense: `zrobadoxobewom`, with `#12`, is *a twelfth draft*." },
-      accept: ["zrobadoxobewom vayebel."],
+      accept: ["zrobadoxobewom vayebel.", { text: "zrobadoxobewom", teach: true }],
       reject: [],
     },
     {
@@ -631,7 +632,7 @@ export const grammar = {
         { anchor: "numeric-derivation.md#hyperbole-sense", quote: "A minus body is a comic deficit, huge with `wa` and tiny with `wu`." },
         { anchor: "numeric-derivation.md#hyperbole-sense", quote: "The mantissa of a hyperbole body may have several digits or a decimal point, on any of its markers." },
       ],
-      accept: ["zrubawaxazulam vayebel.", "zrubawuxazulam vayebel.", "zrubadowaxazulam vayebel."],
+      accept: ["zrubawaxazulam vayebel.", "zrubawuxazulam vayebel.", "zrubadowaxazulam vayebel.", { text: "zrubawaxazulam", teach: true }],
       reject: [],
     },
     {
@@ -642,7 +643,7 @@ export const grammar = {
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#label-code-sense", quote: "The code may hold letters as well as digits, spelled as in a free [letter code](/number-markers#letter-codes): each letter is said as its letter name." },
-      accept: ["zrebawaxazulam vayebel.", "zrebubadoxurahal vayebel."],
+      accept: ["zrebawaxazulam vayebel.", "zrebubadoxurahal vayebel.", { text: "zrebubadoxurahal", teach: true }],
       reject: [],
     },
     {
@@ -656,7 +657,7 @@ export const grammar = {
         { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", quote: "A rank past the ninth takes more digits, said one after another as in a free rank" },
         { anchor: "numeric-derivation.md#longer-part-count", quote: "A body of a thousand or more is said in groups" },
       ],
-      accept: ["zrobathemomomoxobewom vayebel."],
+      accept: ["zrobathemomomoxobewom vayebel.", { text: "zalazun drobathemomomoxobewom varuyol.", teach: true }, { text: "zalazun drobathemomomoxobeval vayebel.", teach: true }],
       reject: [],
     },
     {
@@ -675,6 +676,7 @@ export const grammar = {
       accept: [
         "zrudodoxezuyol vayebel.", "zrubayebaxezuyol vayebel.", "zrubadothemomomoxezuyol vayebel.", "zruwageyagexobeval vayebel.",
         { text: "zazozon drubadoxezuyol vayebel.", teach: true },
+        { text: "zruwageyagexobeval", teach: true },
       ],
       reject: [],
     },

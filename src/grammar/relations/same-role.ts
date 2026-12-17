@@ -82,6 +82,10 @@ export const grammar = {
         { anchor: "hooks.md#closed-open", quote: "A is the phrase right before the hook, and it plays the same role as B." },
         { anchor: "same-role-words.md#same-role-words", quote: "In a chain `A WORD₁ B WORD₂ C`, each later word still relates its phrase to A, as each later hook does in a chain of hooks" },
       ],
+      noTeaching: {
+        "hooks.md#closed-open": "hooks.md#closed-open and same-role-words.md#same-role-words come before the first same-role word is taught (same-role-words.md#before-and-after, which shows it); they state the A rule it shares with hooks",
+        "same-role-words.md#same-role-words": "hooks.md#closed-open and same-role-words.md#same-role-words come before the first same-role word is taught (same-role-words.md#before-and-after, which shows it); they state the A rule it shares with hooks",
+      },
       accept: [{ text: "zazozon abam zahelan vowurol.", teach: true }, { text: "zazozon vowurol alam vazuvol.", teach: true }, "zazozon ewel zahelan vowurol.", "zazozon ewem zalazun vowurol.", "zazozon abam zahelan abam zalazun vowurol.", "zazozon abam zahelan dodozel vayebel."],
       reject: [],
     },

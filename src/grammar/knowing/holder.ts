@@ -145,7 +145,7 @@ export const grammar = {
       status: "allowed",
       message: "the speaker is never a holder: your own view needs no seam (D-68); for exclusive *we*, make the group the subject (`zuwenx thalom`), and name others as holder (`theyomazozonx`)",
       cite: { anchor: "holder.md#what-the-holder-covers", quote: "You are never the holder, because your own view needs no seam." },
-      accept: ["zalazun theyomazozonx vudurul.", "zalazun theyomawan vudurul."],
+      accept: ["zalazun theyomazozonx vudurul.", "zalazun theyomawan vudurul.", { text: "zayan theyomayan thagom vowurol.", teach: true }],
       reject: ["zalazun theyomuwen vudurul."],
     },
     {

@@ -135,7 +135,7 @@ export const grammar = {
         { anchor: "more-occasions.md#more-occasions", quote: "`hual` you know: it's *always except when…*, every time minus the exceptions you list." },
         { anchor: "review-intermediate.md#intermediate-what-changes", quote: "With **`hual`**, Alazun fights at every time except at night." },
       ],
-      accept: [{ text: "zahelan vozuyel hual.", teach: true }, { text: "zahelan vozuyel huam.", teach: true }, { text: "zazozon vowurol herulal hual.", teach: true }, { text: "zazozon vowurol herulal huam.", teach: true }, "zalazun wual guzemel.", { text: "zalazun vuvuvul hanurul hual.", teach: true }],
+      accept: [{ text: "zahelan vozuyel hual.", teach: true }, { text: "zahelan vozuyel huam.", teach: true }, { text: "zazozon vowurol herulal hual.", teach: true }, { text: "zazozon vowurol herulal huam.", teach: true }, "zalazun wual guzemel.", { text: "zalazun vuvuvul hanurul hual.", teach: true }, { text: "zalazun vowurol hanurul huam.", teach: true }],
       reject: [],
       differ: [
         ["zahelan vozuyel hual.", "zahelan vozuyel huam."],

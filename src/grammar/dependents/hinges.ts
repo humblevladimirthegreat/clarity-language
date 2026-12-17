@@ -219,6 +219,9 @@ export const grammar = {
         { anchor: "dependents.md#hinges", quote: "Words like *because* and *although* attach a dependent clause as a reason, a contrast, or a time." },
         { anchor: "more-hinges.md#time-hinge-on-noun", quote: "`g` is the letter adjectives start with, and like an adjective the hinge now describes the noun right before it:" },
       ],
+      noTeaching: {
+        "dependents.md#hinges": "the hinge on a noun (g) is taught later (more-hinges.md#time-hinge-on-noun); dependents.md#hinges names the hinge family, which it shows on /th/ and /h/",
+      },
       accept: [{ text: "zalazun dowurol gerom blozulul vayebel.", teach: true }],
       reject: [],
       differ: [["zalazun dowurol gerom blozulul vayebel.", "zalazun dowurol herom blozulul vayebel."]],
@@ -233,6 +236,9 @@ export const grammar = {
         { anchor: "dependents.md#hinges", quote: "Words like *because* and *although* attach a dependent clause as a reason, a contrast, or a time." },
         { anchor: "more-hinges.md#time-hinge-on-noun", quote: "`garum` and `guvahum` keep their Beginner difference: with `garum` the walk lasts up to the thunderstorm, and with `guvahum` it's done at the thunderstorm or sooner." },
       ],
+      noTeaching: {
+        "dependents.md#hinges": "the hinge on a noun (g) is taught later (more-hinges.md#time-hinge-on-noun); dependents.md#hinges names the hinge family, which it shows on /th/ and /h/",
+      },
       accept: [{ text: "zalazun dowurol garum blozulul vayebel.", teach: true }],
       reject: [],
       differ: [["zalazun dowurol garum blozulul vayebel.", "zalazun dowurol guvahum blozulul vayebel."]],
@@ -247,6 +253,9 @@ export const grammar = {
         { anchor: "dependents.md#hinges", quote: "Words like *because* and *although* attach a dependent clause as a reason, a contrast, or a time." },
         { anchor: "more-hinges.md#time-hinge-on-noun", quote: "`garum` and `guvahum` keep their Beginner difference: with `garum` the walk lasts up to the thunderstorm, and with `guvahum` it's done at the thunderstorm or sooner." },
       ],
+      noTeaching: {
+        "dependents.md#hinges": "the hinge on a noun (g) is taught later (more-hinges.md#time-hinge-on-noun); dependents.md#hinges names the hinge family, which it shows on /th/ and /h/",
+      },
       accept: [{ text: "zalazun dowurol guvahum blozulul vayebel.", teach: true }],
       reject: [],
     },
@@ -260,6 +269,9 @@ export const grammar = {
         { anchor: "dependents.md#hinges", quote: "Words like *because* and *although* attach a dependent clause as a reason, a contrast, or a time." },
         { anchor: "more-hinges.md#time-hinge-on-noun", quote: "*Before*, for example, is `gabam`" },
       ],
+      noTeaching: {
+        "dependents.md#hinges": "the hinge on a noun (g) is taught later (more-hinges.md#time-hinge-on-noun); dependents.md#hinges names the hinge family, which it shows on /th/ and /h/",
+      },
       accept: [{ text: "zalazun dowurol gabam blozulul vayebel.", teach: true }],
       reject: [],
       differ: [["zalazun dowurol gabam blozulul vayebel.", "zalazun dowurol galam blozulul vayebel."]],
@@ -276,6 +288,9 @@ export const grammar = {
         { anchor: "dependents.md#hinges", quote: "Words like *because* and *although* attach a dependent clause as a reason, a contrast, or a time." },
         { anchor: "more-hinges.md#time-hinge-on-noun", quote: "The next two sentences have the same words, apart from the hinge's first letter." },
       ],
+      noTeaching: {
+        "dependents.md#hinges": "the hinge on a noun (g) is taught later (more-hinges.md#time-hinge-on-noun); dependents.md#hinges names the hinge family, which it shows on /th/ and /h/",
+      },
       accept: [{ text: "zalazun dowurol galam blozulul vayebel.", teach: true }],
       reject: [],
       differ: [["zalazun dowurol galam blozulul vayebel.", "zalazun dowurol halam blozulul vayebel."]],

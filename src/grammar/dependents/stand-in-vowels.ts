@@ -24,6 +24,9 @@ export const grammar = {
         },
       ],
       // With no `/z/` the dependent says nothing about who does it, in the told-to shape or out of it (no-subject.md).
+      noTeaching: {
+        "dependents.md#dependent-clauses": "the vowel is taught later (stand-in-vowels.md#stand-in); dependents.md#dependent-clauses introduces stand-ins with darl and derl only",
+      },
       accept: [{ text: "zazozon vezuyol balazun dorl vehohel.", teach: true }, { text: "zazozon vezuyol balazun dorm vehohel.", teach: true }, { text: "zazozon valom dorl zazozon vehohel.", teach: true }, { text: "zazozon valom dorl vehohel.", teach: true }],
       reject: [],
       differ: [
@@ -43,6 +46,9 @@ export const grammar = {
         { anchor: "dependents.md#dependent-clauses", quote: "In the main sentence, a **stand-in** holds its place: here **`darl`**, the direct-object letter `d`, then `a`, then `-rl`." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "English *lest* / *not to* (keep this from happening) uses vowel `u`: `durl`." },
       ],
+      noTeaching: {
+        "dependents.md#dependent-clauses": "the vowel is taught later (stand-in-vowels.md#stand-in); dependents.md#dependent-clauses introduces stand-ins with darl and derl only",
+      },
       accept: [{ text: "zazozon vezuyol balazun durl vehohel.", teach: true }, { text: "zuwen vowurol thovam blurl zuwen vehohel.", teach: true }],
       reject: [],
       differ: [["zazozon vezuyol balazun durl vehohel.", "zazozon vezuyol balazun darl vehohel."]],
