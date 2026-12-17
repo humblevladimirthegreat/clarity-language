@@ -1,18 +1,16 @@
 {
   "ceiling": 70,
-  "checker": null,
   "contextThreshold": null,
   "fableOverride": false,
   "forceNext": null,
   "haltOnPark": false,
-  "owner": null,
   "parallel": 2,
   "phaseCap": null,
   "prioritize": null,
   "reload": false,
   "skipRetro": false,
-  "stopAfter": "grammar-exceptions-audit",
-  "stopAt": null,
+  "stopAfter": null,
+  "stopAt": "2026-12-17T08:30:00.000Z",
   "stories": null,
   "transport": "session"
 }

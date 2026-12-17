@@ -54057,5 +54057,330 @@
       "id": "rulings-close-tables-refactor",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T04:20:24.980Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-17T04:20:24.968Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 48,
+      "standings": {
+        "grammar-exceptions-audit": "open"
+      },
+      "stopAt": null
+    },
+    "seq": 3022,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T04:20:25.637Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T04:20:25.631Z",
+      "id": "rulings-hooks-and-joins",
+      "kind": "taken-up"
+    },
+    "seq": 3023,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:20:25.719Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T04:20:25.714Z",
+      "id": "cheat-sheet-print-breaks",
+      "kind": "taken-up"
+    },
+    "seq": 3024,
+    "subject": {
+      "id": "cheat-sheet-print-breaks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:20:27.481Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3025,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:20:27.504Z",
+    "by": "runner",
+    "command": {
+      "id": "cheat-sheet-print-breaks",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3026,
+    "subject": {
+      "id": "cheat-sheet-print-breaks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:20:27.514Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "run-started"
+    },
+    "seq": 3027,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:20:27.529Z",
+    "by": "runner",
+    "command": {
+      "id": "cheat-sheet-print-breaks",
+      "kind": "run-started"
+    },
+    "seq": 3028,
+    "subject": {
+      "id": "cheat-sheet-print-breaks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:29:05.497Z",
+    "by": "runner",
+    "command": {
+      "id": "cheat-sheet-print-breaks",
+      "kind": "phase-started"
+    },
+    "seq": 3029,
+    "subject": {
+      "id": "cheat-sheet-print-breaks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:29:07.274Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.2
+      },
+      "finished": "1",
+      "id": "cheat-sheet-print-breaks",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 45
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 45
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.2
+      }
+    },
+    "seq": 3030,
+    "subject": {
+      "id": "cheat-sheet-print-breaks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:29:07.392Z",
+    "by": "runner",
+    "command": {
+      "id": "cheat-sheet-print-breaks",
+      "kind": "finishing"
+    },
+    "seq": 3031,
+    "subject": {
+      "id": "cheat-sheet-print-breaks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:29:07.423Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T04:29:07.414Z",
+      "id": "cheat-sheet-print-breaks",
+      "kind": "step-begun",
+      "main": "905c2998e921084805929d2690fd17463ba54341",
+      "step": "retro",
+      "tip": "924a63975657301a564bcb03ca4609c0b3647fff"
+    },
+    "seq": 3032,
+    "subject": {
+      "id": "cheat-sheet-print-breaks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:30:27.055Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "stopAt": "2026-12-17T08:30:00.000Z"
+      },
+      "kind": "settings-set"
+    },
+    "seq": 3033,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T04:30:42.306Z",
+    "by": "ui",
+    "command": {
+      "id": "grammar-exceptions-audit",
+      "key": "stopAfter",
+      "kind": "settings-mark",
+      "on": false
+    },
+    "seq": 3034,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T04:32:40.984Z",
+    "by": "runner",
+    "command": {
+      "id": "cheat-sheet-print-breaks",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 45
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.58
+      }
+    },
+    "seq": 3035,
+    "subject": {
+      "id": "cheat-sheet-print-breaks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:32:41.052Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T04:32:41.039Z",
+      "id": "cheat-sheet-print-breaks",
+      "kind": "step-begun",
+      "main": "905c2998e921084805929d2690fd17463ba54341",
+      "step": "rebase",
+      "tip": "17922c997ed1264a4d15bc1f7d985b778e8c32f7"
+    },
+    "seq": 3036,
+    "subject": {
+      "id": "cheat-sheet-print-breaks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:32:41.222Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T04:32:41.205Z",
+      "id": "cheat-sheet-print-breaks",
+      "kind": "step-begun",
+      "main": "905c2998e921084805929d2690fd17463ba54341",
+      "step": "merge",
+      "tip": "3cce37fb862f6336894f1153e90c9f706161a09d"
+    },
+    "seq": 3037,
+    "subject": {
+      "id": "cheat-sheet-print-breaks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:32:41.504Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T04:32:41.474Z",
+      "id": "cheat-sheet-print-breaks",
+      "kind": "step-begun",
+      "main": "8ae3320f9899afa6d05e498944ddfe0740dd1e56",
+      "step": "fold",
+      "tip": "3cce37fb862f6336894f1153e90c9f706161a09d"
+    },
+    "seq": 3038,
+    "subject": {
+      "id": "cheat-sheet-print-breaks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:32:42.319Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T04:32:42.304Z",
+      "id": "cheat-sheet-print-breaks",
+      "kind": "step-begun",
+      "main": "8ae3320f9899afa6d05e498944ddfe0740dd1e56",
+      "step": "cleanup",
+      "tip": "3cce37fb862f6336894f1153e90c9f706161a09d"
+    },
+    "seq": 3039,
+    "subject": {
+      "id": "cheat-sheet-print-breaks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:32:42.864Z",
+    "by": "runner",
+    "command": {
+      "id": "cheat-sheet-print-breaks",
+      "kind": "done"
+    },
+    "seq": 3040,
+    "subject": {
+      "id": "cheat-sheet-print-breaks",
+      "kind": "story"
+    }
   }
 ]
