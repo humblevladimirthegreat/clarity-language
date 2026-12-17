@@ -162,24 +162,31 @@ export function enforceSameRoleEndings(tokens: IToken[], tables: ClassifyTables)
  * A `bl-` word completes the `/ɡ/`, `/h/` or `/th/` word, the hook, the likeness `/w/` word or the hooked join right
  * before it, so it needs that host; a plain `/b/` there is the recipient. In a hosted list, a hook's landmark list
  * included, every `/b/` item takes `bl-`, and the join word does not (clause.md#extra-nouns). Only an `/h/` hooked join
- * takes a clause (hooked-joins.md#hooked-joins-clause).
+ * takes a clause (hooked-joins.md#hooked-joins-clause). A `bl-` `u` join right after a landmark list's bare join is
+ * hosted by that list (`blohahal blezahol bal blul`, set-joins.md#and-or-and-denying-a-whole-list).
  */
 export function enforceLocks(tokens: IToken[], tables: ClassifyTables): void {
   let list = false;
+  let landmarkList = false;
+  let closedLandmarkList = false;
   let prev: LexWord | undefined;
   for (const [i, token] of tokens.entries()) {
     const before = prev;
     const word = tokenWord(token);
     prev = word;
     if (!word) continue;
+    const afterLandmarkList = closedLandmarkList;
+    closedLandmarkList = false;
     if (isAny(token, [HostedB, HostedOdo, LateOdo])) {
       if (isAny(token, [HostedB])) enforceUnitAmountHost(tokens, i);
       // The parse marks a list at its second `bl-` word; it is one only if a `/b/` join closes it.
       list = token.tokenType === HostedBJoined && hostedListCloses(tokens, i + 1);
+      landmarkList = false;
       continue;
     }
     if (list && word.pos === "b" && word.family.kind !== "hook") {
       if (word.family.kind === "joinMarker" && !word.bl) {
+        closedLandmarkList = landmarkList;
         list = false;
         continue;
       }
@@ -191,8 +198,10 @@ export function enforceLocks(tokens: IToken[], tables: ClassifyTables): void {
     // A hook's landmark list: `/b/` words, then a `/b/` join, after the first `bl-` member.
     if (word.bl && before && hostsLandmark(before)) {
       list = before.family.kind === "hook" && hostedListCloses(tokens, i + 1);
+      landmarkList = list;
       continue;
     }
+    if (afterLandmarkList && word.bl && word.family.kind === "joinMarker" && word.family.series === "u") continue;
     if (word.bl) throw new ConstructionError("blNoHost", word.raw);
   }
 }
