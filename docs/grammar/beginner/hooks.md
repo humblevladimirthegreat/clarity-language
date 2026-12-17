@@ -409,6 +409,17 @@ A hook at the front is glue only when the next word is not a `bl-` word. With a 
 
 ### Extra noun (`bl-` after the hook) {#extra-noun}
 <!-- Agent summary: a hook right before a `bl-` word = an English preposition: the `bl-` noun is the landmark (place, source or goal) and the vowel says how the act relates to it. `al` = *in* (`zodozel vezuvel al blohahal.`), `el` = *at*, `ul` = *from*, `ol` = *for*: who or what the act is meant for; with a person or group, who it is meant to benefit (`zazozon vuguyol ol blalazun.`); with a thing, what it is meant to get (`zazozon vowurol ol blanal.` = walks for a book). Memory aid from the join series: `a` included (*in*), `u` taken out (*from*), `e` one point (*at*), `o` ranked first, meant for (*for*). `ol` describes the act and names no one's aim, which is `thovam`. These hooks take `-l` (pinned, knowing#ending-traits): the exact place, point, source or goal. *Where?* = `blar` after the hook (`el blar`, `ul blar`). A recipient takes no hook (`zazozon daral varal balazun.` = pays Alazun money; `zazozon daral varal ol blalazun.` = pays money for Alazun). The landmark rule (#landmark-test, the one statement every later hook page links): a hook's landmark is always a `bl-` word, hosted by the hook right before it, as a relation word such as *like* hosts one; plain `/b/` is only ever the recipient. A hook between the recipient and another plain `/b/` word is same-role *including* (`zazozon vezuyol buvayal al balazun.`); inside a clause, a hook with a plain `/b/` after it and no recipient before it is not a sentence (write `al blohahal`). Where something is = the noun, no verb, then the hook and its `bl-` word, in place of a `/ɡ/` word (`zodozel al blohahal.` = a dog is in a house). Deny a place claim = `blul`, the `u` join, on its landmark (`zazozon el blohahal blul.` = Azozon isn't at the house), a plain denial that says nothing about where Azozon is; two landmarks before it = *neither … nor* (`zazozon el blohahal blezahol blul.`); *somewhere other than the house* = `blur` (`zazozon el blohahal blur.`). At the front of a sentence: next word `bl-` → extra-noun hook (`al blohahal zazozon vowurol.`), otherwise glue (`al zazozon vowurol`). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #extra-noun | rows f9761cfa2358 | prose c0993da507be | first stamp by agent 2026-12-17
+rows: 1 (src/grammar/hooks/core.ts)
+row reading.placeDenial | placement | allowed
+  template: [clause] hook:({parser.EXTRA_NOUN_HOOKS} job extraNoun) landmark:b+ join:(b root u {parser.JOIN_SERIES})
+  reads: frame:polarity | family polarity | reach list | key joinSeries:u
+  solve: fn Translator.body | holds(neg(T[k])) :- on(Id).
+  also cites: hooks.md#extra-noun, hooks.md#extra-noun
+  accept: zazozon el blohahal blul.
+  teach: zazozon el blohahal blul. ; zazozon el blohahal blezahol blul.
+-->
 
 English prepositions such as *in*, *at*, *from*, and *for* add a place, a source, or someone who benefits. Ageben says this with a hook right before a [`bl-` word](clause.md#extra-nouns): a word on `/b/`, the letter of an extra noun, with the `l` that locks it to the word before it. The `bl-` noun is the place, source, or goal, called the *landmark*, and the hook's vowel says how the act relates to it. The four one-vowel hooks name the everyday extras, and as a memory aid, each cue in the table explains the preposition by the hook's meaning between two phrases, such as *in* as *including* a place:
 
