@@ -28,7 +28,7 @@ Sections named by data:
 - #hooked-joins: 3 construction homes, 2 rejections, 2 interpreter classes, 8 grammar row cites (src/grammar/)
 - #hooked-joins-hooks: 2 grammar row cites (src/grammar/)
 - #hooked-joins-endings: 3 grammar row cites (src/grammar/)
-- #hooked-joins-point-back: 3 rejections, 7 grammar row cites (src/grammar/)
+- #hooked-joins-point-back: 3 rejections, 1 discourse slot cell, 9 grammar row cites (src/grammar/)
 - #hooked-joins-time: 2 rejections, 11 grammar row cites (src/grammar/)
 - #hooked-joins-clause: 1 rejection, 3 grammar row cites (src/grammar/)
 - #advanced-english-to-ageben: 4 grammar row cites (src/grammar/)
@@ -221,7 +221,7 @@ A hooked join goes wherever a join with its role letter goes. A plain `/b/` one 
 ### Point back (hook `-r`) {#hooked-joins-point-back}
 <!-- Agent summary: `r` before `x` and no `bl-` word → the hook points back to the landmark already in play, as the free hook `er` does on its own: `zerxual` = everyone there (`zazozon vehohel el blohahal. zerxual vezuvel.`). The hooks that point back on their own take it: place `zarxual` everyone in there, `zerxual` everyone there, `zaerxual` everyone on it; path `zurxual` everyone from there, `zuerxual` everyone passing through there; purpose and means `zorxual` everyone it was for, `zaorxual` everyone using it. `oe`, `ua`, `uo` take no `r` here: on `-r` they pick a member of a set, a set needs a word on each side (a range), and inside a word there is no set. Carry: the one rule of in-clause-hooks#hook-resume (the latest landmark of the hook's kind), linked; every landmark is of a hooked join's kind, as of a free hook's = a free hook's landmark, any other hosted `bl-` word, or an earlier hooked join's landmark, which a later free hook with `-r` takes too (after `zexual blohahal vezuvel.`, the `er` of `zalazun vehohel er.` = the house); the latest one counts (`zazozon vehohel el blohahal. zalazun vehohel el bluzahal. zerxual vezuvel.` → there = the school). A hooked join with `r` needs a landmark already in play; every other hooked join needs its `bl-` word. A goodbye takes the landmarks out of play, for a hooked join's `r` as for a free hook with `-r`: after one, a hooked join with `r` needs a landmark named since, and until then it is not a sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hooked-joins-point-back | rows 9e399f93b922 | prose 07de3f491138 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #hooked-joins-point-back | rows 9e399f93b922 | prose cfa984d93ca5 | confirmed by agent 2026-12-17, prose changed
 rows: 4 (src/grammar/hooks/joined.ts)
 row hookedJoinLandmark | partner | allowed | rejects hookedJoinLandmark
   slot: z|d|b|h +lx ; z|d|b|h +mx
