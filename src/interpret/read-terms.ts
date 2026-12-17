@@ -1,5 +1,6 @@
 /** Term readers: the terms a role phrase, pronoun, span, list, `/ɡ/` or verb phrase builds, with their details and links (docs/meta/interpreter.md#reader-rules). */
 
+import { invariant } from "../assert.js";
 import { CLOSED } from "../closed-roots.js";
 import { predicateAdjs, isKindReference, isNoKindFence } from "../parse/ast-walk.js";
 import { tryParseWithTables } from "../parse/parse-core.js";
@@ -218,7 +219,8 @@ export function buildHeadTerm(word: LexWord, here: Here, clause: Clause): Term {
       // On a noun letter the sentence after it is its content, as after `darl` (stand-in-roles.md#speech-act-verbs).
       const dependent = clause.dependent?.orodo === word ? readDependent(clause, here) : undefined;
       here.reading.links.push(link("standIn", "lexReading:standInNamed", [word], dependent ? { to: dependent.id } : {}));
-      return dependent ? { kind: "clause", reading: dependent } : pronoun(word, here);
+      invariant(word.family.kind === "joinMarker", `a named stand-in is a join-series word: ${word.raw}`);
+      return dependent ? { kind: "clause", reading: dependent, named: word.family.series } : pronoun(word, here);
     }
     case "standInBack":
       here.reading.links.push(link("standInBack", "lexReading:standInBack", [word], prevTo(here)));

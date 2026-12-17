@@ -311,6 +311,16 @@ export const grammar = {
       // The realizer writes a speech-act verb as its leaf by its link's vowels and ending, its content clause flat after
       // the body (body-stand-in.ts `speechActGloss`).
       prefer: { preferSlot: "standInClause", realize: "speechActGloss" },
+      solve: {
+        fn: "Translator.term",
+        table: {
+          row: 73,
+          title: "An `-rn` noun names the kind of speech act its sentence is",
+          keys: "`lexReading:standInNamed` (link) on a `/z/`, `/d/` or `/b/` word in `-rn` (`darn`, `zarn`, `baorn`)",
+          anchors: "`stand-in-roles.md#speech-act-verbs`",
+          program: "The reader marks the content clause with the word's series vowels (`named` on the clause term). The translator writes the clause in `sa(V, cl(T))`, `V` the vowels, in the role the word fills, and claims nothing of `T` (`zazozon vayebel daorn zahelan vehohel.`: `ayebe(z(azozo), d(sa(ao, cl(ehohe(z(ahela))))))`; `gagugom zarn zalazun vehohel.`: `isa(sa(a, cl(ehohe(z(alazu)))), agugo)`). So the nine nouns give nine terms, none of them the bare `cl(T)` that `darl` and an `-rn` verb write (row 64), and `match()` fits the clause only to one the same word names: a confirmation is no denial, and a statement no plain *that* clause",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "stand-in-roles.md#speech-act-verbs", quote: "What's new is the ending `-rn`." },

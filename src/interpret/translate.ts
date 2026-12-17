@@ -270,12 +270,16 @@ export class Translator {
         return "blank";
       case "literal":
         return `lit(${str(t.payload)})`;
-      case "clause":
+      case "clause": {
         // A content clause is one term; the stand-in that names it is written with it.
         if (!this.visited.includes(t.reading)) this.visited.push(t.reading);
         for (const l of ctx.reading.links) if (l.kind === "standIn" && l.to === t.reading.id) this.use(l);
         reportedQuestion(this, t.reading, ctx);
-        return `cl(${this.claim(t.reading.claim, { ...ctx, reading: t.reading, asserted: false })})`;
+        const content = `cl(${this.claim(t.reading.claim, { ...ctx, reading: t.reading, asserted: false })})`;
+        // An `-rn` noun names the kind of speech act its sentence is (`darn` a statement, `daorn` a confirmation,
+        // `duorn` a denial: stand-in-roles.md#speech-act-verbs): the clause term in `sa(V, …)`, `V` its series vowels.
+        return t.named ? `sa(${t.named},${content})` : content;
+      }
       case "quote":
         return `quote(${ctx.id},${str(t.word.raw)})`;
     }

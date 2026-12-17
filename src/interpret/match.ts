@@ -359,7 +359,8 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
         ) || tryIn(state, () => inverseRatio(query, target, state, at))
       );
     case "clause":
-      return target.kind === "clause" && claimMatch(query.reading.claim, target.reading.claim, state, at, target.reading);
+      // An `-rn` noun's clause fits only a clause the same word names (`daorn` a confirmation, never `duorn` or `darl`).
+      return target.kind === "clause" && query.named === target.named && claimMatch(query.reading.claim, target.reading.claim, state, at, target.reading);
     case "quote":
       return target.kind === "quote" && target.word.raw === query.word.raw;
     case "blank":
