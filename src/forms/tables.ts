@@ -2,7 +2,7 @@
  * Form tables: the list of the tables under `src/grammar/forms/`, and the resolver that turns a table's members into
  * spellings ([grammar tables § Inventories](../../docs/meta/grammar-tables.md#inventories)). A member that names
  * another set's member (`same`) takes its spelling, from another table or from a data file through
- * `src/grammar/data-forms.generated.ts`, less the spelling `drop` names. The site bundles the parser, which reads these,
+ * `src/grammar/data-forms.generated.ts`, less the spelling `drop` names off its end and `dropStart` off its start. The site bundles the parser, which reads these,
  * so this module uses no Node API.
  */
 import { DATA_FORMS } from "../grammar/data-forms.generated.js";
@@ -72,7 +72,12 @@ export function formOf(ref: string, data: DataForms = DATA_FORMS, seen: readonly
 /** One member's spelling. */
 export function memberForm(member: FormMember, data: DataForms = DATA_FORMS, seen: readonly string[] = []): string {
   if ("form" in member) return member.form;
-  const whole = formOf(member.same, data, seen);
+  let whole = formOf(member.same, data, seen);
+  if (member.dropStart !== undefined) {
+    const start = formOf(member.dropStart, data, seen);
+    if (!whole.startsWith(start) || whole.length === start.length) throw new Error(`form tables: ${member.same} (${whole}) does not start with ${member.dropStart} (${start})`);
+    whole = whole.slice(start.length);
+  }
   if (member.drop === undefined) return whole;
   const part = formOf(member.drop, data, seen);
   if (!whole.endsWith(part) || whole.length === part.length) throw new Error(`form tables: ${member.same} (${whole}) does not end in ${member.drop} (${part})`);

@@ -1037,9 +1037,10 @@ export type ArityCell = {
  * A member of a form table: its job (an English id in camelCase, unique in its table, never the spelling), and either
  * its spelling (`form`, this table spells it) or the member of another set that spells it (`same`, `"<set>.<job>"`:
  * `"closed.turn.command"`, `"parser.JOIN_SERIES.and"`). With `drop` (`"<set>.<job>"`, a part's member) the member is
- * that spelling less the part's, cut off its end. `src/forms/tables.ts` resolves members to spellings.
+ * that spelling less the part's, cut off its end; with `dropStart`, less a part's spelling cut off its start (the
+ * linker's `x`). `src/forms/tables.ts` resolves members to spellings.
  */
-export type FormMember = { job: string; form: string } | { job: string; same: string; drop?: string };
+export type FormMember = { job: string; form: string } | { job: string; same: string; drop?: string; dropStart?: string };
 
 /**
  * A form table under `src/grammar/forms/`: an inventory of spellings, each written once. A table named `parser.*` is
