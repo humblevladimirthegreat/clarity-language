@@ -76,6 +76,24 @@ Here is *additionally* with each ending. After `al`, the sentence is a single ex
 
 The other three vowels take `-m` the same way. `om …` gives one way to reword the last claim, `em …` gives one possible replacement for it, and `um …` gives one exception among others.
 
+> `zalazun vezuvel. em zazozon vowurol.`
+>
+> z-Alazun | v-sleep . instead.open | z-Azozon | v-walk
+>
+> "Alazun sleeps. Instead, for instance, Azozon walks."
+
+> `zuvayal vowurol. ul zalazun vowurol vul.`
+>
+> z-family | v-walk . except | z-Alazun | [v-walk | v-not]
+>
+> "The family walks. Except, Alazun doesn't walk."
+
+> `zuvayal vowurol. um zalazun vowurol vul.`
+>
+> z-family | v-walk . except.open | z-Alazun | [v-walk | v-not]
+>
+> "The family walks. Except, among other exceptions, Alazun doesn't walk."
+
 With `-r`, a hook at the front points back to an earlier stretch of talk, not just the last sentence. This is the one [hook `-r` rule](in-clause-hooks.md#hook-resume): when there's nothing listed to pick a member from, `-r` resumes what is in play, and at the front of a sentence what is in play is the talk so far.
 
 <!-- table-source: closed@discourse-hooks.md#discourse -->

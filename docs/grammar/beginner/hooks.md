@@ -407,6 +407,12 @@ After `al` you stand behind both claims. After `el` the new claim replaces the o
 
 A hook at the front is glue only when the next word is not a `bl-` word. With a `bl-` word right after it, even the stand-in `blarl`, it is an extra-noun hook instead. A plain `/b/` word after the glue is the recipient, as anywhere else in a sentence.
 
+> `al blohahal zazozon vowurol.`
+>
+> [in | bl-house] | z-Azozon | v-walk
+>
+> "In a house, Azozon walks."
+
 **Compare with:** *however* and *therefore* aren't hooks. They use the [continue](speech-moves.md#continue-x) linkers, which add a sentence to the statement, question, or command you've already started. A hook at the front only adds, rephrases, replaces, or takes out.
 
 ### Extra noun (`bl-` after the hook) {#extra-noun}
