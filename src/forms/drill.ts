@@ -32,6 +32,7 @@ import {
   type MadeOf,
   type PartIndex,
 } from "./drill-sets.js";
+import { movedFormInventory } from "./inventory.js";
 import { DEFAULT_INVENTORY, respellText, textWords, type Inventory } from "./respell.js";
 
 /** The engines the drill compares, in the order it runs them; a text differs at the first that differs. */
@@ -162,12 +163,15 @@ export function drillContext(corpus: readonly FormsText[], files?: readonly Gram
 }
 
 /**
- * The tables the engines run the respelled text under: for an overlay set, built from the overlay rows with its senses
- * traded; for any other set the default tables, since no other engine input takes an inventory yet.
+ * The tables the engines run the respelled text under: the spelling inventory with the set's members traded, and for
+ * an overlay set the overlay rows with its senses traded too. A set the inventory does not hold (construction ids,
+ * kinds) runs under the default tables.
  */
 function tradedTables(set: string, cycle: ReadonlyMap<string, string>, ctx: DrillContext): ClassifyTables {
-  if (!set.startsWith("overlay.")) return ctx.tables;
-  return createClassifyTablesFromRows(ctx.published, tradedOverlays(set, cycle, ctx.overlays), ctx.compounds);
+  if (!Object.hasOwn(ctx.tables.inventory.sets, set)) return ctx.tables;
+  const inventory = movedFormInventory(ctx.tables.inventory, set, cycle, `${set} traded`);
+  const overlays = set.startsWith("overlay.") ? tradedOverlays(set, cycle, ctx.overlays) : ctx.overlays;
+  return createClassifyTablesFromRows(ctx.published, overlays, ctx.compounds, inventory);
 }
 
 /** The first stage at which the respelled text's values differ from the original's carried forward, or undefined. */

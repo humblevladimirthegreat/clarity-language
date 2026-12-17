@@ -25,6 +25,7 @@ import {
 } from "./hook-compounds.js";
 import type { LexOverlay, LexReading, LexWord, MorphWord } from "./types.js";
 import { CLOSED, closedDerived, withLexiconClosedRoots } from "../closed-roots.js";
+import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
 import { stanceGrade } from "./overlay-grade.js";
 import { JOIN_SERIES } from "./series.js";
 
@@ -105,6 +106,8 @@ export type ClassifyTables = {
   sakeGloss: Map<string, string>;
   /** The left root of an ability word with no host of its own, from the ability overlay row; null with none. */
   hostlessAbilityRoot: string | null;
+  /** The spelling inventory the engines run on: every closed form by its set and job (`src/forms/inventory.ts`). */
+  inventory: FormInventory;
 };
 
 /** The key of an overlay row in `ClassifyTables.overlays`: its role letter and sense form. */
@@ -420,6 +423,7 @@ function finishTables(
   published: Map<string, PublishedRow>,
   overlays: Map<string, OverlayRow>,
   compounds: Map<string, CompoundRow>,
+  inventory: FormInventory,
 ): ClassifyTables {
   const overlayList = [...overlays.values()];
   const sakeRoots = sakeRootsFromOverlays(overlayList);
@@ -429,17 +433,18 @@ function finishTables(
   for (const root of sakeRoots) {
     SAKE_ROOTS.add(root);
   }
-  return { overlays, published, compounds, sakeRoots, sakeGloss, hostlessAbilityRoot };
+  return { overlays, published, compounds, sakeRoots, sakeGloss, hostlessAbilityRoot, inventory };
 }
 
 /**
  * Build the classification tables from the published, overlay and compound CSV texts (an empty compound text gives no
- * compounds). Also fills `SAKE_ROOTS`.
+ * compounds) and the spelling inventory, the default one when none is given. Also fills `SAKE_ROOTS`.
  */
 export function createClassifyTables(
   publishedCsv: string,
   overlayCsv: string,
   compoundCsv: string,
+  inventory: FormInventory = defaultFormInventory(),
 ): ClassifyTables {
   const publishedRows = parsePublishedCsv(publishedCsv);
   const overlayRows = parseOverlayCsv(overlayCsv);
@@ -455,7 +460,7 @@ export function createClassifyTables(
     overlays.set(overlayKey(row.pos, row.senseForm), row);
   }
 
-  return finishTables(published, overlays, compoundsFromRows(compoundRows));
+  return finishTables(published, overlays, compoundsFromRows(compoundRows), inventory);
 }
 
 /** Build the classification tables from rows already parsed; the same as `createClassifyTables` without the CSV step. */
@@ -463,6 +468,7 @@ export function createClassifyTablesFromRows(
   publishedRows: PublishedRow[],
   overlayRows: OverlayRow[],
   compoundRows: CompoundRow[],
+  inventory: FormInventory = defaultFormInventory(),
 ): ClassifyTables {
   const published = new Map<string, PublishedRow>();
   for (const row of publishedRows) {
@@ -474,7 +480,7 @@ export function createClassifyTablesFromRows(
     overlays.set(overlayKey(row.pos, row.senseForm), row);
   }
 
-  return finishTables(published, overlays, compoundsFromRows(compoundRows));
+  return finishTables(published, overlays, compoundsFromRows(compoundRows), inventory);
 }
 
 /** Sake and hostless-ability rows register `x` hosts; the sake / ability word on that host uses the row. */

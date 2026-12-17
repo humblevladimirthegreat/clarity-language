@@ -1,0 +1,60 @@
+/** Tests for src/forms/inventory.ts: the spelling inventory and the lookups by set and job. */
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { DATA_FORMS } from "../grammar/data-forms.generated.ts";
+import {
+  defaultFormInventory,
+  formOfJob,
+  formsOfJobs,
+  jobOfForm,
+  jobOfFormIn,
+  membersByJob,
+  movedFormInventory,
+  perInventory,
+  type FormInventory,
+} from "./inventory.ts";
+import { FORM_TABLES } from "./tables.ts";
+
+describe("form inventory", () => {
+  const inventory: FormInventory = { name: "test", sets: { "closed.turn": { command: "yol", question: "yel" } } };
+
+  it("gives the form of a job, the job of a form, and a set's members by job", () => {
+    assert.equal(formOfJob(inventory, "closed.turn", "question"), "yel");
+    assert.equal(jobOfForm(inventory, "closed.turn", "yol"), "command");
+    assert.equal(jobOfFormIn(inventory, "closed.turn", "yam"), undefined);
+    assert.deepEqual(membersByJob(inventory, "closed.turn"), { command: "yol", question: "yel" });
+    assert.deepEqual(formsOfJobs(inventory, "closed.turn", ["question", "command"]), ["yel", "yol"]);
+  });
+
+  it("throws on an unknown set, job or form", () => {
+    assert.throws(() => membersByJob(inventory, "closed.nope"), /inventory test: no spelling set closed.nope/);
+    assert.throws(() => formOfJob(inventory, "closed.turn", "statement"), /closed.turn has no job statement/);
+    assert.throws(() => jobOfForm(inventory, "closed.turn", "yam"), /yam is no member of closed.turn/);
+    assert.throws(() => jobOfFormIn(inventory, "closed.nope", "yam"), /no spelling set closed.nope/);
+  });
+
+  it("holds every data set and form table in the default, built once", () => {
+    const sets = Object.keys(defaultFormInventory().sets);
+    for (const name of [...Object.keys(DATA_FORMS), ...FORM_TABLES.map((t) => t.name)]) assert.ok(sets.includes(name), name);
+    assert.equal(defaultFormInventory(), defaultFormInventory());
+  });
+
+  it("moves a set's members in a new inventory and leaves the old one as it was", () => {
+    const moved = movedFormInventory(inventory, "closed.turn", new Map([["yol", "yel"], ["yel", "yol"]]), "traded");
+    assert.equal(formOfJob(moved, "closed.turn", "command"), "yel");
+    assert.equal(jobOfForm(moved, "closed.turn", "yol"), "question");
+    assert.equal(jobOfForm(inventory, "closed.turn", "yol"), "command");
+    assert.throws(() => movedFormInventory(inventory, "closed.turn", new Map([["yam", "yol"]]), "bad"), /yam is no member/);
+  });
+
+  it("builds a derived value once per inventory, never shared between two", () => {
+    let builds = 0;
+    const commandForm = perInventory((inv) => (builds++, formOfJob(inv, "closed.turn", "command")));
+    const moved = movedFormInventory(inventory, "closed.turn", new Map([["yol", "yel"], ["yel", "yol"]]), "traded");
+    assert.equal(commandForm(inventory), "yol");
+    assert.equal(commandForm(moved), "yel");
+    assert.equal(commandForm(inventory), "yol");
+    assert.equal(builds, 2);
+  });
+});

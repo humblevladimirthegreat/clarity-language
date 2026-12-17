@@ -3735,6 +3735,13 @@
     ],
     "tracked": true
   },
+  "src/forms/inventory.test.ts": {
+    "hash": "80f476d1a129",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/forms/map.test.ts": {
     "hash": "09624a2c044d",
     "reads": [
