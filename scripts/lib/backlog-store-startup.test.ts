@@ -61,16 +61,17 @@ describe("prepareStore", () => {
   });
 
   it("runs the epics' move as the checkout step from version 4, before the store's step, and a failed move leaves the store at 4", () => {
-    assert.equal(STORE_VERSION, 9, "the move is the checkout step from version 4");
+    assert.equal(STORE_VERSION, 10, "the move is the checkout step from version 4");
     const { failed, moved, epics, status } = replay(SCENES, "epicsMove").result;
-    assert.match(failed.line!, /^the backlog store is at version 4 and this code is at version 9, and the upgrade failed, the store left as it was: the epics are not moved while docs\/backlog\/epics\/ready\/alpha\.md has a change/);
+    assert.match(failed.line!, /^the backlog store is at version 4 and this code is at version 10, and the upgrade failed, the store left as it was: the epics are not moved while docs\/backlog\/epics\/ready\/alpha\.md has a change/);
     assert.deepEqual([failed.logged, failed.version], [[], 4]);
 
-    assert.deepEqual([moved.line, moved.version, moved.logged.length], [null, 9, 4]);
+    assert.deepEqual([moved.line, moved.version, moved.logged.length], [null, 10, 5]);
     assert.match(moved.logged[0]!, /^moved 2 epic\(s\) into the one epic folder in commit [0-9a-f]{12}$/);
     assert.match(moved.logged[1]!, /^there is no runner settings file at .*; the runner's settings start at their defaults$/, "the settings step logs why it imported none");
     assert.match(moved.logged[2]!, /^session build names: 0 event\(s\) rewritten$/);
-    assert.match(moved.logged[3]!, /from version 4 to 9$/);
+    assert.equal(moved.logged[3], "no retired settings to remove");
+    assert.match(moved.logged[4]!, /from version 4 to 10$/);
     assert.deepEqual([epics, status], [[true, true], ""]);
   });
 
