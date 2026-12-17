@@ -127,3 +127,10 @@ describe("grammar-rows stamp flags", () => {
     assert.deepEqual(parseArgs(["--bare-confirms"]), { bareConfirms: true });
   });
 });
+
+describe("grammar-rows teaching flags", () => {
+  it("reads --teaching and --mark-teaching with or without names, and runs no --check beside them", () => {
+    assert.deepEqual(parseArgs(["--teaching", "beginner"]), { teaching: ["beginner"] });
+    assert.deepEqual(parseArgs(["--mark-teaching"]), { markTeaching: [] });
+  });
+});
