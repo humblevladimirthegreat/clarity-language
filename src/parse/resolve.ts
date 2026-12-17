@@ -21,6 +21,7 @@ import type {
   NumberStem,
   PairingRecord,
   ParseResult,
+  PointBack,
   PointerVowel,
   ResolveInfo,
   ToneRecord,
@@ -39,7 +40,7 @@ import { isAsOfOverlay, isClauseAdverb, isStandIn, type ClassifyTables } from ".
 import { clauseScopes, hingeSense, isBareEdge, turnEnded } from "./scope.js";
 import { carriedFrames } from "./carry.js";
 import { crosses } from "./boundaries.js";
-import { endsAt, slotRow } from "./discourse-slots.js";
+import { endsAt, eventSentenceReads, slotRow } from "./discourse-slots.js";
 import { linkerEnglish, topicEffect } from "./linkers.js";
 import { bindLatest, bindContent } from "./resolve-anaphor.js";
 import { type VerblessContext, sentenceBeforeReply, verblessKind } from "./verbless.js";
@@ -79,8 +80,11 @@ type BoundReach = { shadowed: Map<TagVowel, TagBinding | undefined>; bound: Set<
 /** What the talk is about now: the `/x/` word that set it, and the referent it names (topic.md#topic). */
 type Topic = { word: LexWord; key: string };
 
-/** A landmark in play (hooked-joins.md#hooked-joins-point-back): a hook's `/b/`, a hosted `bl-` word, or a hooked join's. */
-type Landmark = { word: LexWord; time: boolean };
+/**
+ * A landmark in play (in-clause-hooks.md#hook-resume, hooked-joins.md#hooked-joins-point-back): a hook's `/b/`, a hosted
+ * `bl-` word, or a hooked join's. `vowels` are those of the extra-noun hook that named it (`aol` → `ao`).
+ */
+type Landmark = { word: LexWord; time: boolean; vowels?: string };
 
 /** An as-of pair (as-of.md#as-of): its introducing word (`henam`, `hunom`) and the `/b/` snapshot right after it. */
 type AsOfPair = { word: LexWord; snapshot?: LexWord | undefined };
@@ -96,7 +100,10 @@ export type Ctx = {
   cite?: boolean;
   /** Words a later **-r** can resume, in surface order; a resume binds the latest that matches. */
   antecedents: Antecedent[];
-  /** Landmarks in surface order; a hooked join's point-back takes the latest (on `/h/`, the latest time one). */
+  /**
+   * Landmarks in surface order, the one store every point-back reads (the slot `hookResume`): a hooked join's takes the
+   * latest (on `/h/`, the latest time one), a free hook's the latest (stacked, the latest named with its vowels first).
+   */
   landmarks: Landmark[];
   /** The latest as-of pair of each letter (`h`, `g`, `w`, `th`); an as-of resume of that letter binds its snapshot. */
   asOf: Map<string, AsOfPair>;
@@ -104,8 +111,12 @@ export type Ctx = {
   asOfOpen?: AsOfPair | undefined;
   /** The last head word, whose hosted `/b/` comes next. */
   host?: LexWord;
-  /** The `/b/` heads that extra-noun hooks take as their landmarks, each with whether its hook reads it as a time. */
-  hookLandmarks: Map<LexWord, boolean>;
+  /** The `/b/` heads that extra-noun hooks take as their landmarks, each with its hook's vowels and whether the hook reads it as a time. */
+  hookLandmarks: Map<LexWord, { time: boolean; vowels: string }>;
+  /** The free point-back hooks (`er`, `aor`; in-clause-hooks.md#hook-resume), as their unit lists are entered. */
+  resumeHooks: Set<LexWord>;
+  /** Each free point-back hook that found a landmark in play, with that landmark. */
+  pointBacks: PointBack[];
   /**
    * Range hooks in **-r** (`oer`): one value in the band, which a question asks for (open-ranges.md#named-ranges), with
    * what a reply names: a noun of the ends' role, or a number.
@@ -135,6 +146,10 @@ export type Ctx = {
   closing: boolean;
   /** This utterance is a goodbye, so its greeting introduces no one. */
   goodbye: boolean;
+  /** This utterance's turn cluster said goodbye: its first sentence is the goodbye sentence. */
+  goodbyeLeft: boolean;
+  /** The goodbye sentence is still reading the landmarks: the next move takes them out of play. */
+  landmarksLeaving: boolean;
   /** Every utterance or body read as a goodbye: each ends a carried frame (evidentiality.md#carry-forward). */
   goodbyes: Set<object>;
   /** Each pointing-back word bound so far, with what it binds; the result's `anaphors`. */
@@ -409,9 +424,15 @@ function greetingName(body: BodyClause, left: Utterance["left"] | undefined, cit
  * Conversation boundary (word-endings.md#greeting): a greeting from a name that already greeted is goodbye.
  * After a goodbye, the next move that is not one starts a new conversation, with no tags (tag-pronouns.md#naming-with-a-tag),
  * nothing to resume (pronouns.md#resume-r), no sentence for a role pointer (pronouns.md#role-pointers) and no landmark
- * in play for a hooked join's point-back (hooked-joins.md#hooked-joins-point-back; the slot `hookResume`).
+ * in play for a point-back (in-clause-hooks.md#hook-resume, hooked-joins.md#hooked-joins-point-back; the slot
+ * `hookResume`). `said`: the move is the sentence a turn cluster's goodbye is said with, the goodbye sentence, which
+ * still reads the landmarks where the slot's cell says so; the move after it takes them out of play.
  */
-function enterMove(ctx: Ctx, greetings: string[]): void {
+function enterMove(ctx: Ctx, greetings: string[], said = false): void {
+  if (ctx.landmarksLeaving) {
+    ctx.landmarks.length = 0;
+    ctx.landmarksLeaving = false;
+  }
   const known = (key: string) => ctx.greeted.has(key) || (ctx.closing && ctx.named.has(key));
   ctx.goodbye = greetings.length > 0 && greetings.every(known);
   if (ctx.goodbye) {
@@ -426,7 +447,10 @@ function enterMove(ctx: Ctx, greetings: string[]): void {
     ctx.reach = undefined;
     ctx.expired.clear();
     if (endsAt("asOfResume", "goodbye")) ctx.asOf.clear();
-    if (endsAt("hookResume", "goodbye")) ctx.landmarks.length = 0;
+    if (endsAt("hookResume", "goodbye")) {
+      if (said && eventSentenceReads("hookResume", "goodbye")) ctx.landmarksLeaving = true;
+      else ctx.landmarks.length = 0;
+    }
     ctx.greeted.clear();
     ctx.antecedents.length = 0;
     ctx.anchors.length = 0;
@@ -444,6 +468,7 @@ function enterLeft(ctx: Ctx, utterance: Utterance): void {
   const bids = turnEnded(utterance, ctx.cite) ? left.vocatives.filter((word) => !word.pos && word.reading === "greeting") : [];
   const greetings = bids.flatMap((word) => nameKey(word) ?? []);
   enterMove(ctx, greetings);
+  ctx.goodbyeLeft = ctx.goodbye;
   if (ctx.goodbye) ctx.goodbyes.add(utterance);
 }
 
@@ -1003,17 +1028,24 @@ function hostsTime(host: LexWord | undefined): boolean {
   return host.overlay?.kind === "clause_hinge" && RESOLVE_TIME_HINGES.has(hingeSense(host.overlay.gloss));
 }
 
+/** A hook's vowels, without its ending (`aol` → `ao`). */
+function hookVowels(word: LexWord): string {
+  return word.family.kind === "hook" ? word.family.form.slice(0, -1) : "";
+}
+
 /**
  * The `/b/` heads right after extra-noun hooks in one unit list: those hooks' landmarks. A hook with a time reading
  * (`ul blarl` *since*, `al blarl` *while*; hooks.md#since) makes its `blarl` a time, as a time hinge's `bl-` word is.
+ * The list's free point-back hooks are noted too, so each binds when the walk reaches it.
  */
 function noteHookLandmarks(ctx: Ctx, units: Unit[]): void {
   units.forEach((unit, i) => {
+    if (unit.kind === "hook" && unit.job === "resume") ctx.resumeHooks.add(unit.word);
     const next = units[i + 1];
     if (unit.kind !== "hook" || unit.job !== "extraNoun" || next?.kind !== "np" || next.coord.level !== "b") return;
     const timeHook = unit.word.family.kind === "hook" && TIME_HOOKS.has(unit.word.family.form);
     for (const item of next.coord.parts[0]?.items ?? []) {
-      if (item.kind === "package") ctx.hookLandmarks.set(item.package.head, timeHook && isStandIn(item.package.head));
+      if (item.kind === "package") ctx.hookLandmarks.set(item.package.head, { time: timeHook && isStandIn(item.package.head), vowels: hookVowels(unit.word) });
     }
   });
 }
@@ -1052,12 +1084,31 @@ function pushGap(ctx: Ctx, word: LexWord): void {
 function noteLandmark(ctx: Ctx, word: LexWord, slot: WordSlot | undefined): void {
   if (slot === "joinLandmark") ctx.landmarks.push({ word, time: false });
   else if (slot === "bound") ctx.landmarks.push({ word, time: hostsTime(ctx.host) });
-  else if (ctx.hookLandmarks.has(word)) ctx.landmarks.push({ word, time: ctx.hookLandmarks.get(word) === true });
+  else {
+    const named = ctx.hookLandmarks.get(word);
+    if (named) ctx.landmarks.push({ word, ...named });
+  }
   if (slot === "head") ctx.host = word;
+}
+
+/**
+ * A free point-back hook (`er`, `aor`; in-clause-hooks.md#hook-resume) takes the latest landmark in play, whatever
+ * named it; a stacked one looks first for the latest that an extra-noun hook with its own vowels named. With none in
+ * play it binds nothing: it is the place you both know.
+ */
+function bindPointBack(ctx: Ctx, hook: LexWord): void {
+  const vowels = hookVowels(hook);
+  const latest = [...ctx.landmarks].reverse();
+  const found = (vowels.length > 1 ? latest.find((landmark) => landmark.vowels === vowels) : undefined) ?? latest[0];
+  if (found) ctx.pointBacks.push({ hook, landmark: found.word });
 }
 
 /** A hooked join's **-r** hook points back to the latest landmark; on `/h/`, to the latest time landmark. */
 function bindLandmark(ctx: Ctx, word: LexWord): void {
+  if (ctx.resumeHooks.has(word)) {
+    bindPointBack(ctx, word);
+    return;
+  }
   const hook = joinHook(word);
   if (!hook?.endsWith("r")) return;
   const time = word.pos === "h";
@@ -1147,7 +1198,8 @@ export function resolveVisitor(ctx: Ctx): Visitor {
         }
       }
       if (node.kind === "body") {
-        enterMove(ctx, [greetingName(node.body, ctx.turnLeft, ctx.cite) ?? []].flat());
+        enterMove(ctx, [greetingName(node.body, ctx.turnLeft, ctx.cite) ?? []].flat(), ctx.goodbyeLeft);
+        ctx.goodbyeLeft = false;
         if (ctx.goodbye) ctx.goodbyes.add(node.body);
       }
       if (node.kind === "clause") noteHookLandmarks(ctx, node.clause.units);
@@ -1174,6 +1226,7 @@ export function resolveVisitor(ctx: Ctx): Visitor {
       if (node.kind === "utterance") {
         const { left } = node.utterance;
         ctx.turnLeft = left;
+        ctx.goodbyeLeft = false;
         ctx.consequenceHere = false;
         ctx.currentTurn = {
           head: actWord(left) ?? left.interjections[0] ?? left.vocatives[0] ?? left.polars[0],
@@ -1223,6 +1276,8 @@ function buildResolve(
     landmarks: [...(seed?.landmarks ?? [])],
     asOf: new Map(seed?.asOf),
     hookLandmarks: new Map(),
+    resumeHooks: new Set(),
+    pointBacks: [],
     rangeBlanks: new Map(),
     named: new Set(),
     tags: new Map(seed?.tags),
@@ -1234,6 +1289,8 @@ function buildResolve(
     greeted: new Set(),
     closing: false,
     goodbye: false,
+    goodbyeLeft: false,
+    landmarksLeaving: false,
     goodbyes: new Set(),
     anaphors: [],
     anchors: copyAnchors(seed?.anchors ?? []),
@@ -1258,6 +1315,7 @@ function buildResolve(
   const { carried, suppositions } = carriedFrames(result.utterances, scope, ctx.goodbyes, speakers);
   return {
     anaphors: ctx.anaphors,
+    ...(ctx.pointBacks.length > 0 ? { pointBacks: ctx.pointBacks } : {}),
     asks: ctx.asks,
     ...(answers.length > 0 ? { answers } : {}),
     shared: ctx.shared,

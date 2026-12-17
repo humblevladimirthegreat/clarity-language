@@ -217,7 +217,7 @@ An extra-noun hook is the hook right before a `bl-` landmark, as in `al blohahal
 A discourse hook (a hook at the front of a sentence that ties it to what was said before) takes `/w/` the same way: `welazem al zazozon vowurol` is *Additionally, very much so, Azozon walks.* With a `bl-` word right after it, a hook at the front is still an extra-noun hook: `wal al blohahal zodozel vezuvel` is *a dog sleeps, never in a house*.
 
 ### Point back (`er` / `ar` / `ur` / `or`) {#hook-resume}
-<!-- Agent summary: extra-noun hook with `-r`, no `bl-` word, after the verb = points back to the landmark in play: `ar` in there / in it, `er` there, `ur` from there, `or` for that / for it (`zazozon vehohel el blohahal. zalazun vehohel er.`). No noun on its right, no phrase on its left to pair with (not a same-role hook). The one hook `-r` rule (the home every later hook page links): `-r` = a member not spelled out in the hook, read like `-r` on any word that refers (knowing#ending-traits); with a set to pick from, one unnamed member (like join `zar`, restrictor `har`); with nothing listed to pick from, the definite resume of what is in play (like resume `-r` on a noun); after the verb there is no set, so it resumes the landmark. A verb after it still needs its join (`zazozon vowurol veruvol val er.`). The one carry rule: the landmark in play is the latest one of the hook's kind; a new landmark replaces it. For these free hooks the kind = a landmark named on an extra-noun hook, whichever hook named it (`zodozel vezuvel al blohahal. zodozer veruvol ur.`) and whoever said it. A written `yal` or a *by the way* in between leaves it in play; a goodbye takes it out of play (a hook with `-r` after one never points to a landmark named before it; in the goodbye sentence itself it still takes the landmark in play). No landmark in play → the place you both already know, as resume `-r` with no earlier word (`zalazun vehohel er.` as a first sentence). One line: key = a landmark on an extra-noun hook, selector = the latest (stacked: with its vowels first), window = the conversation since the last goodbye (a quote its own), fallback = the place you both know. Stacked: `aer` on it, `aor` with it, `uer` through there; a stacked hook with `-r` looks first for the latest landmark named with its own vowels. Inside a quote: looks only within the quoted words. -->
+<!-- Agent summary: extra-noun hook with `-r`, no `bl-` word, after the verb = points back to the landmark in play: `ar` in there / in it, `er` there, `ur` from there, `or` for that / for it (`zazozon vehohel el blohahal. zalazun vehohel er.`). No noun on its right, no phrase on its left to pair with (not a same-role hook). The one hook `-r` rule (the home every later hook page links): `-r` = a member not spelled out in the hook, read like `-r` on any word that refers (knowing#ending-traits); with a set to pick from, one unnamed member (like join `zar`, restrictor `har`); with nothing listed to pick from, the definite resume of what is in play (like resume `-r` on a noun); after the verb there is no set, so it resumes the landmark. A verb after it still needs its join (`zazozon vowurol veruvol val er.`). The one carry rule: the landmark in play is the latest one of the hook's kind; a new landmark replaces it. For these free hooks every landmark is of their kind, whatever named it and whoever said it: the `bl-` word after an extra-noun hook, whichever hook (`zodozel vezuvel al blohahal. zodozer veruvol ur.`), or any other `bl-` word that completes the word before it (`zahelan vezuvel hewem blogozel. zazozon vuguyol or.` = cooks for the cat); one named earlier in the same sentence counts. A written `yal` or a *by the way* in between leaves it in play; a goodbye takes it out of play (a hook with `-r` after one never points to a landmark named before it; in the goodbye sentence itself it still takes the landmark in play). No landmark in play → the place you both already know, as resume `-r` with no earlier word (`zalazun vehohel er.` as a first sentence). One line: key = a landmark (a `bl-` word after a hook or after the word it completes), selector = the latest (stacked: the latest a hook with its vowels named, first), window = the conversation since the last goodbye (a quote its own), fallback = the place you both know. Stacked: `aer` on it, `aor` with it, `uer` through there; a stacked hook with `-r` looks first for the latest landmark that a hook with its own vowels named. Inside a quote: looks only within the quoted words. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #hook-resume | rows 0fb1d325f4a7 | prose 32371022cef9 | first stamp by agent 2026-12-12
 rows: 6 (src/grammar/hooks/in-clause.ts)
@@ -286,7 +286,7 @@ Each vowel keeps the meaning it has before a `bl-` word: `al` *in*, `el` *at*, `
 
 In a sentence with no verb, the predicate stands for the verb: the hook comes after the piece English would put after *is*. A verb after a hook with `-r` is still a second verb of the clause, so it still needs its join: *Azozon walks and runs there* is `zazozon vowurol veruvol val er.`
 
-Which landmark is in play follows one rule: it's the latest landmark of the hook's kind. For the hooks on this page, that kind is a landmark named on an extra-noun hook, whichever hook named it and whoever said it. So the vowel of the hook with `-r` can differ from the vowel that named the landmark. Here the house is named with `al` and pointed back to with `ur`:
+Which landmark is in play follows one rule: it's the latest landmark of the hook's kind. For the hooks on this page, every landmark is of their kind, whatever named it and whoever said it. A landmark is the `bl-` word after an extra-noun hook, or any other `bl-` word that [completes the word before it](/clause#extra-nouns). So the vowel of the hook with `-r` can differ from the vowel that named the landmark. Here the house is named with `al` and pointed back to with `ur`:
 
 > `zodozel vezuvel al blohahal. zodozer veruvol ur.`
 >
@@ -308,6 +308,14 @@ Which landmark is in play follows one rule: it's the latest landmark of the hook
 >
 > "Azozon cooks for a family. Alazun cooks for it too."
 
+A `bl-` word that completes a relation word is a landmark too. Here the cat completes `hewem` *like*, and `or` points back to it:
+
+> `zahelan vezuvel hewem blogozel. zazozon vuguyol or.`
+>
+> z-Ahelan | v-sleep | [h-like | bl-cat] . z-Azozon | v-cook | for.that
+>
+> "Ahelan sleeps like a cat. Azozon cooks for it."
+
 Naming a new landmark replaces the one in play. In the next example the table comes after the house, so `er` is the table:
 
 > `zazozon vehohel el blohahal. zalazun vehohel el bledohel. zahelan vehohel er.`
@@ -326,9 +334,9 @@ With no landmark in play, a hook with `-r` means the place you both already know
 >
 > "Alazun sits there." (the place you both know)
 
-In short, a hook with `-r` looks for a landmark named on an extra-noun hook, takes the latest one, looks back as far as the last goodbye, and with none means the place you both know.
+In short, a hook with `-r` looks for a landmark, whatever named it, takes the latest one, looks back as far as the last goodbye, and with none means the place you both know.
 
-A stacked extra-noun hook, one with two vowels, points back the same way: its vowels keep the meaning they have before a `bl-` word (`ael` *on*, `aol` *using*, `uel` *through*), and with `-r` you leave the landmark out. A stacked hook with `-r`, such as `aer`, looks first for the latest landmark named with its own vowels. Inside a [quote](/spans#writing), a point-back hook looks only within the quoted words, never at a landmark named before the quote.
+A stacked extra-noun hook, one with two vowels, points back the same way: its vowels keep the meaning they have before a `bl-` word (`ael` *on*, `aol` *using*, `uel` *through*), and with `-r` you leave the landmark out. A stacked hook with `-r`, such as `aer`, looks first for the latest landmark that a hook with its own vowels named. Inside a [quote](/spans#writing), a point-back hook looks only within the quoted words, never at a landmark named before the quote.
 
 <!-- table-source: parser.POINT_BACK_HOOKS -->
 <!-- cheat-sheet: joins-hooks -->

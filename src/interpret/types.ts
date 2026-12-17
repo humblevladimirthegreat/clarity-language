@@ -350,8 +350,9 @@ export type Link = {
   /** tag (`slot:tag`): the term the tag names, the phrase right before it or the whole list after a join (tag-pronouns.md#naming-with-a-tag). */
   tagged?: Term;
   /**
-   * hookResume: the extra-noun hook it points back to (in-clause-hooks.md#hook-resume), in the reading `to` names; its
-   * `hosted` is the landmark. Absent when no earlier sentence names one.
+   * hookResume: the detail whose `hosted` is the landmark it points back to (in-clause-hooks.md#hook-resume): the
+   * extra-noun hook that named it, in the reading `to` names, or for a landmark no extra-noun hook named (a hooked
+   * join's, a hosted `bl-` word) a detail of the point-back hook itself. Absent when no landmark is in play.
    */
   resumed?: Detail;
 };

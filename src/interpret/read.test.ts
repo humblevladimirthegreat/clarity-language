@@ -1059,6 +1059,27 @@ describe("reader: links that point back past a period", () => {
     assert.equal(linkOf(readText("zalazun vehohel er.", tables)[0]!, "hookResume")?.to, undefined);
   });
 
+  it("in-clause-hooks.md#hook-resume: a point-back hook sees every landmark a hooked join's point-back sees", () => {
+    // [the sentence `to` names (by index), the word that carries the resumed detail, the landmark it hosts]
+    const resumes = (text: string): unknown[] => {
+      const readings = readText(text, tables);
+      const resume = allReadings(readings).flatMap((r) => linkOf(r, "hookResume") ?? [])[0];
+      const hosted = resume?.resumed?.hosted;
+      return [readings.findIndex((r) => r.id === resume?.to), resume?.resumed?.words[0]?.raw, hosted?.kind === "thing" ? hosted.head.raw : undefined];
+    };
+    // A hooked join's landmark: no extra-noun hook named the house, so the point-back hook's own detail hosts it.
+    assert.deepEqual(resumes("zexual blohahal vezuvel. zalazun vehohel er."), [0, "er", "blohahal"]);
+    // A hosted `bl-` word (here a time hinge's), and the latest landmark whatever named it.
+    assert.deepEqual(resumes("zazozon vowurol halam blozulul. zalazun vehohel er."), [0, "er", "blozulul"]);
+    assert.deepEqual(resumes("zazozon vehohel el blohahal. zexual bluzahal vezuvel. zalazun vehohel er."), [1, "er", "bluzahal"]);
+    // A landmark named earlier in the same sentence, or in a clause of a clause join, is in play.
+    assert.deepEqual(resumes("zazozon vehohel el blohahal xal zalazun vowurol er."), [0, "el", "blohahal"]);
+    assert.deepEqual(resumes("zazozon vowurol xal zalazun vehohel el blohahal. zahelan vehohel er."), [0, "el", "blohahal"]);
+    // A goodbye on the turn cluster: its own sentence still reads the landmark, and the sentence after does not.
+    assert.deepEqual(resumes("alazuxan. zexual blohahal vezuvel. alazuxan zalazun vehohel er."), [1, "er", "blohahal"]);
+    assert.deepEqual(resumes("alazuxan. zexual blohahal vezuvel. alazuxan zalazun vowurol. zalazun vehohel er."), [-1, undefined, undefined]);
+  });
+
   it("a point-back inside a quote looks only within the quote", () => {
     const quoted = (text: string, kind: string) =>
       allReadings(readText(text, tables))

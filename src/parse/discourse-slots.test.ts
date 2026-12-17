@@ -94,6 +94,9 @@ describe("discourse slot table", () => {
       ["anaphor anaphor:pointer", "rolePointer"],
       ["anaphor anaphor:tag", "tag"],
       ["anaphor anaphor:topic", "topic"],
+      // The one landmark store: a free point-back hook and a hooked join's point-back read the same slot.
+      ["hookResume hookJob:resume", "hookResume"],
+      ["anaphor anaphor:landmark", "hookResume"],
       ["standIn lexReading:standIn", undefined],
       // Assigning a tag sets the slot; it reads none.
       ["tag slot:tag", undefined],

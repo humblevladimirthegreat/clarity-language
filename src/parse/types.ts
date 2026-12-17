@@ -576,6 +576,9 @@ export type ParseResult = {
  */
 export type AnaphorKind = "content" | "number" | "role" | "pointer" | "tag" | "topic" | "landmark" | "asOf";
 
+/** A free point-back hook and the landmark it resumes, from the one store a hooked join's point-back reads too. */
+export type PointBack = { hook: LexWord; landmark: LexWord };
+
 /** A word that points back, and what it binds to or why it cannot. */
 export type AnaphorBind = {
   /** The word that points back. */
@@ -694,6 +697,12 @@ export type ToneRecord = {
 export type ResolveInfo = {
   /** Every word that points back, with what it binds. */
   anaphors: AnaphorBind[];
+  /**
+   * Each free point-back hook (`er`, `aor`) that found a landmark in play, with that landmark's word
+   * (in-clause-hooks.md#hook-resume). One with none in play has no entry: it is the place you both know. Present when
+   * the text has one.
+   */
+  pointBacks?: PointBack[];
   /** The ask of each utterance. */
   asks: AskRecord[];
   /** Present when a reply fills the fill-ask before it. */

@@ -94,7 +94,8 @@ export function linkedListener(tr: Translator, t: Term, ctx: Ctx): string | unde
 
 /**
  * R4d-7 (in-clause-hooks.md#hook-resume): a point-back hook adds the extra-noun detail of the hook it resumes, with this
- * hook's vowels and that hook's ending, on the resumed landmark's own term, so *there* is the same place. The details
+ * hook's vowels and that hook's ending (`-l` where no extra-noun hook named the landmark: a hooked join's, a hosted
+ * `bl-` word), on the resumed landmark's own term, so *there* is the same place. The details
  * go in the claim's term and in the claim the pool keeps for it, so a question is matched against them too.
  */
 export function resumedDetails(tr: Translator, claim: Claim, reading: Reading): Detail[] {
@@ -105,7 +106,8 @@ export function resumedDetails(tr: Translator, claim: Claim, reading: Reading): 
     const resumed = l.resumed?.words[0];
     if (!own || !resumed || !l.resumed?.hosted || own.family.kind !== "hook" || resumed.family.kind !== "hook") return [];
     tr.use(l);
-    const form = own.family.form.slice(0, -1) + resumed.family.form.slice(-1);
+    // A landmark no extra-noun hook named is resumed on the point-back hook's own detail: its hook reads on `-l`.
+    const form = own.family.form.slice(0, -1) + (resumed === own ? "l" : resumed.family.form.slice(-1));
     return [{ ...l.resumed, words: [{ ...resumed, raw: form, family: { kind: "hook", form } }], details: undefined, frames: undefined }];
   });
 }

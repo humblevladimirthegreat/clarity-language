@@ -253,6 +253,10 @@ export type Ctx = {
   pairings: { link: Link; marker: LexWord }[];
   /** Each share term (pronouns.md#share), given its event once every reading is read (`shareEvents`). */
   shares: Term[];
+  /** The resolve stage's landmark for each free point-back hook that found one in play (`ResolveInfo.pointBacks`). */
+  pointBacks: Map<LexWord, LexWord>;
+  /** Each extra-noun hook's detail, by the head words of the landmark it hosts: what a point-back hook resumes. */
+  hookHosts: Map<LexWord, Detail>;
 };
 
 export type Here = {
