@@ -95,6 +95,20 @@ describe("translate: the ability row (row 61, can-and-cant.md#ability, #ability-
     assert.equal(await ask(["zazozon gozuyexal."], "zazozon gozuyel."), "unknown");
     assert.equal(await ask(["zazozon gozuyexal."], "zazozon vozuyel."), "unknown");
     assert.equal(await ask(["zazozon vozuyel."], "zazozon gozuyexal."), "yes");
+    // The vowel built in and `oda` on /w/ before the plain word are one word to a question, for a role word too, and
+    // the plain quality gives its *can* in either spelling.
+    for (const [stated, question] of [
+      ["zazozon gozuyexal.", "zazozon wodaxal gozuyel."],
+      ["zazozon wodaxal gozuyel.", "zazozon gozuyexal."],
+      ["zazozon gozuyel.", "zazozon gozuyexal."],
+      ["zalazun gwuzaruyoxam.", "zalazun wodaxam gwuzaruyom."],
+      ["zalazun gwuzaruyom.", "zalazun gwuzaruyoxam."],
+    ] as const) {
+      assert.equal(await ask([stated], question), "yes", `${stated} ${question}`);
+    }
+    assert.equal(await ask(["zazozon wodaxal gozuyel."], "zazozon gozuyel."), "unknown");
+    assert.equal(await ask(["zazozon gozuyexul."], "zazozon wodaxal gozuyel."), "unknown");
+    assert.equal(await ask(["zazozon gozuyexal."], "zazozon wodaxal gayebel."), "unknown");
     // A program with no quality has no `asact` rule.
     assert.doesNotMatch(tr("zalazun vozuyexol.").program, /asact/);
     // A role word has no verb form.

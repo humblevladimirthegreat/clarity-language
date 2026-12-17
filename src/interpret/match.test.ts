@@ -47,6 +47,25 @@ describe("match", () => {
     assert.equal(match(stated("wawum "), plain), undefined);
   });
 
+  it("can-and-cant.md#can-xa: an adjective with the ability vowel built in fits the plain adjective, as `oda` on `/w/` before it does", () => {
+    const stated = (text: string): Claim => readText(text, tables)[0]!.claim;
+    // The vowel is a frame, which the claim's wrap states: the word is the plain word's, in either direction.
+    for (const [a, b] of [
+      ["zazozon gozuyexal.", "zazozon wodaxal gozuyel."],
+      ["zazozon gozuyexal.", "zazozon gozuyel."],
+      ["zazozon gozuyexal.", "zazozon gozuyexul."],
+      ["zalazun gwuzaruyoxam.", "zalazun wodaxam gwuzaruyom."],
+      ["zazozon dogozel guzemexal vayebel.", "zazozon dogozel wodaxal guzemel vayebel."],
+    ] as const) {
+      assert.ok(match(stated(a), stated(b)), `${a} ${b}`);
+      assert.ok(match(stated(b), stated(a)), `${b} ${a}`);
+    }
+    // Another root, another ending or another role part is another word.
+    assert.equal(match(stated("zazozon gozuyexal."), stated("zazozon gayebel.")), undefined);
+    assert.equal(match(stated("zazozon gozuyexal."), stated("zazozon gozuyem.")), undefined);
+    assert.equal(match(stated("zalazun gwuzaruyoxam."), stated("zalazun garuyom.")), undefined);
+  });
+
   it("spans.md#asides-th: an aside in the query asks nothing, on the claim, on a noun or on a describing word", () => {
     const stated = (text: string): Claim => readText(text, tables)[0]!.claim;
     const plain = stated("zodozel gerulol vowurol.");

@@ -144,9 +144,27 @@ const graded = (d: Detail): boolean => d.key === "slot:adj" && !!d.details?.some
  */
 const stage = (d: Detail): string | undefined => d.frames?.find((f) => f.key === "overlay:phasal:w")?.values["gloss"]?.split(".")[0];
 
+/** An adjective with the ability vowel built in (`gozuyexal`, `gwuzaruyoxam`; can-and-cant.md#can-xa). */
+const builtAble = (d: Detail): boolean => d.kind === "adjective" && !!d.frames?.some((f) => f.key === "xFamily:ability");
+
+/** What the ability vowel adds to its word's values; every other value is the plain word's. */
+const ABLE_VALUES = new Set(["stanceVowel", "pos"]);
+
+/**
+ * An adjective with the ability vowel built in is the adjective `oda` on `/w/` stands before (`gozuyexal`,
+ * `wodaxal gozuyel`): "As a quality, the same word goes on `/ɡ/`" (can-and-cant.md#can-xa). So the two fit as one word
+ * when every value but the vowel's is the same; the vowel is a frame, which the claim's wrap states.
+ */
+function sameQuality(query: Detail, target: Detail): boolean {
+  if (query.kind !== target.kind || !(builtAble(query) || builtAble(target))) return false;
+  const plain = (d: Detail): string[] => Object.entries(d.values).filter(([k]) => !ABLE_VALUES.has(k)).map(([k, v]) => `${k}=${v}`).sort();
+  const adjective = (d: Detail): boolean => d.key === "slot:adj" || d.key === "xFamily:ability";
+  return adjective(query) && adjective(target) && plain(query).join(" ") === plain(target).join(" ");
+}
+
 function detailMatch(query: Detail, target: Detail, state: State, at: string): boolean {
   if (query.hosted?.kind === "blank" && detailNumber(query)) return numberBlank(query, target, state, at);
-  if (query.key !== target.key || !sameDetailWords(query, target)) return false;
+  if (!sameQuality(query, target) && (query.key !== target.key || !sameDetailWords(query, target))) return false;
   // A plain adjective never fits a graded one: *about as big as a house* does not say *big*.
   if (graded(target) && !graded(query)) return false;
   // An adjective that is not yet or no longer so does not say the adjective, and a stage asked for is the stage stated.
