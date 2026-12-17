@@ -61,6 +61,12 @@
         "phase": "10",
         "units": 0,
         "usd": 7.04
+      },
+      {
+        "model": "fable",
+        "phase": "11",
+        "units": 0,
+        "usd": 4.65
       }
     ],
     "finished": [
@@ -73,22 +79,9 @@
       "7",
       "8",
       "9",
-      "10"
+      "10",
+      "11"
     ],
-    "park": {
-      "at": "2026-12-17T07:24:10.331Z",
-      "by": "phase",
-      "decisions": [
-        {
-          "confidence": null,
-          "n": 1,
-          "recommendation": "Read the handoff's clusters left: raise phaseCap when one or two phases finish it, else split the rest into a story.",
-          "text": "Story `rulings-hooks-and-joins` ran 10 phase(s), the runner's `phaseCap`, and its Definition of Done does not hold yet: its handoff `docs/plans/active/rulings-hooks-and-joins.md` on `run/rulings-hooks-and-joins` lists what is left. Raise `phaseCap` in the runner's settings (the runner UI) and answer to let it run on, or split the rest into a story of its own."
-        }
-      ],
-      "phase": "11"
-    },
-    "phase": "11",
     "phases": [
       "1",
       "2",
@@ -102,11 +95,11 @@
       "10",
       "11"
     ],
-    "rest": false,
     "sessions": [
       "af77c91a3739486fe",
       "a5da4650b4d4b1b26",
-      "a1b73397ad296adbb"
+      "a1b73397ad296adbb",
+      "abcfa0d5e127789f1"
     ],
     "spent": [
       {
@@ -343,9 +336,67 @@
         "shared": true,
         "step": "phase 10",
         "usd": 7.04
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 58
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 57
+        },
+        "id": "runner-17",
+        "shared": true,
+        "step": "rebase before phase 11, the user's decisions",
+        "usd": 0.44
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 58
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 58
+        },
+        "id": "runner-18",
+        "model": "fable",
+        "shared": true,
+        "step": "phase 11",
+        "usd": 4.65
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 59
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 58
+        },
+        "exit": 0,
+        "id": "runner-19",
+        "shared": true,
+        "step": "retro",
+        "usd": 1.84
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 59
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 59
+        },
+        "id": "runner-20",
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
       }
     ],
-    "status": "running",
+    "status": "done",
     "takenUp": "2026-12-17T04:20:25.631Z"
   },
   "priority": {

@@ -1,7 +1,32 @@
 {
   "created": "2026-12-17T02:55:11.388Z",
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 57
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 57
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 13.36
+      }
+    ],
+    "status": "running",
+    "stops": 1,
+    "takenUp": "2026-12-17T08:11:23.569Z"
   },
   "priority": {
     "at": "2026-12-17T02:55:11.388Z",

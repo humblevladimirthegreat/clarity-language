@@ -5,12 +5,12 @@
   "forceNext": null,
   "haltOnPark": false,
   "parallel": 2,
-  "phaseCap": 10,
+  "phaseCap": 8,
   "prioritize": null,
   "reload": false,
   "skipRetro": false,
   "stopAfter": null,
-  "stopAt": "2026-12-17T08:30:00.000Z",
+  "stopAt": null,
   "stories": null,
   "transport": "session"
 }
