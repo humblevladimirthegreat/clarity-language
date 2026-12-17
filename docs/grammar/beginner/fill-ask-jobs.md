@@ -320,9 +320,9 @@ Every other word is added, and covers the whole sentence as if it were said firs
 >
 > "Azozon writes." "For Alazun."
 
-A reply of `om` and a `bl-` word alone is never added. `om` needs a noun on its left and the reply has none, so the reply takes the place of the `om` and `bl-` word in the sentence before. That is how it answers [*whose?*](#whose), where its `bl-` word fills the blank. It corrects a user in the same way: `zodozel om blalazun veruvol. om blazozon.` means *Alazun's dog runs.* *Azozon's.*
+A reply of `om` and a `bl-` word alone is never added. `om` needs a noun on its left and the reply has none, so the reply takes the place of the `om` and `bl-` word in the sentence before. That is how it answers [*whose?*](#whose), where its `bl-` word fills the blank. In the same way, it corrects the user that the sentence before names: `zodozel om blalazun veruvol. om blazozon.` means *Alazun's dog runs.* *Azozon's.*
 
-The sentence before must have `om` with a `bl-` word exactly once. If it has none, or two or more, the reply has no place to go and is not a sentence. Say the noun again with its user: `zodozel veruvol. zodozel om blazozon.` means *The dog runs.* *Azozon's dog.*
+The sentence before must have `om` with a `bl-` word exactly once. If it has none, or two or more, the reply has no place to go and is not a sentence. In that case, say the noun again with its user: `zodozel veruvol. zodozel om blazozon.` means *The dog runs.* *Azozon's dog.*
 
 **Compare with:** in English, *Doesn't Ahelan walk?* *Sometimes.* can mean she sometimes does. In Ageben a denial carried from the question stays inside the reply, so `har` there means *sometimes she doesn't*. To say she sometimes does, answer `yuol` and say the whole sentence again.
 

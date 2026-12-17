@@ -21,8 +21,8 @@ export const grammar = {
         // A feeling word beside NOTIONAL on one clause: text order (the `sake` × `notional` pair row, whose text cite
         // in sakes/core.ts is the first of these sentences), and a `/w/` feeling word sits inside the claim.
         { anchor: "notional.md#follow-up-endings-notional", quote: "With NOTIONAL first, the feeling is part of the imagined scene, and you don't claim to feel it:" },
-        { anchor: "notional.md#follow-up-endings-notional", quote: "With the feeling word first, the feeling is yours as you speak, and it is about the scene you imagine:" },
-        { anchor: "notional.md#follow-up-endings-notional", quote: "A feeling word on `/w/` before [`goyom`](how-you-feel.md#feeling-about-a-thing) is what the sentence says about its noun, so NOTIONAL covers it wherever it sits" },
+        { anchor: "notional.md#follow-up-endings-notional", quote: "With the feeling word first, you have the feeling now, and it is about the scene you imagine:" },
+        { anchor: "notional.md#follow-up-endings-notional", quote: "A feeling word on `/w/` before [`goyom`](how-you-feel.md#feeling-about-a-thing) is part of what the sentence says about its noun, so NOTIONAL covers it wherever it sits" },
       ],
       accept: [
         { text: "thudathumum.", teach: true },

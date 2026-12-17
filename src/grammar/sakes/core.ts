@@ -16,7 +16,7 @@ export const grammar = {
       textCites: [
         { cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["intention", "ability", "occasion"] },
         // A feeling word beside NOTIONAL: notional.md states the pair in each order.
-        { cites: [{ anchor: "notional.md#follow-up-endings-notional", quote: "A [feeling word](how-you-feel.md#feeling-no-object) on the clause keeps the usual order with NOTIONAL: [the earlier word covers the later](/clause#which-covers-which)." }], with: ["notional"] },
+        { cites: [{ anchor: "notional.md#follow-up-endings-notional", quote: "A [feeling word](how-you-feel.md#feeling-no-object) on the clause and NOTIONAL follow the usual rule for order: [the earlier word covers the later](/clause#which-covers-which)." }], with: ["notional"] },
       ],
       members: [
         { id: "feeling", traits: { owner: "speaker" }, feeling: true, escapes: ["carried"], anchor: "how-you-feel.md#feeling-word" },

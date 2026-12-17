@@ -1302,7 +1302,7 @@ The dated sentence makes no claim about how you feel now, so you can say *it hur
 >
 > "I remember resenting the dialogue at the time."
 
-For a feeling you *would* have, as in *I'd be sad if Alazun left*, change `thenam` to **`thunom`**, the stance as-of word for a now you aren't claiming. Its `/b/` can be `blarl` with a sentence after it, and that sentence says what the now holds:
+For a feeling you *would* have, as in *I'd be sad if Alazun left*, change `thenam` to **`thunom`**, the stance as-of word for a now you aren't claiming. Its `/b/` can be `blarl` with a sentence after it, which says what is true at that now:
 
 > `thawethumam thunom blarl zalazun vudurul.`
 >

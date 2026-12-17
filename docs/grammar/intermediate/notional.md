@@ -168,7 +168,7 @@ NOTIONAL can sit in a clause that names a [holder](holder.md#naming-a-holder), b
 
 The sentence doesn't say that Alazun left, or that Azozon thinks so.
 
-A [feeling word](how-you-feel.md#feeling-no-object) on the clause keeps the usual order with NOTIONAL: [the earlier word covers the later](/clause#which-covers-which). With NOTIONAL first, the feeling is part of the imagined scene, and you don't claim to feel it:
+A [feeling word](how-you-feel.md#feeling-no-object) on the clause and NOTIONAL follow the usual rule for order: [the earlier word covers the later](/clause#which-covers-which). With NOTIONAL first, the feeling is part of the imagined scene, and you don't claim to feel it:
 
 > `zalazun theyum vudurul thawethumam.`
 >
@@ -176,7 +176,7 @@ A [feeling word](how-you-feel.md#feeling-no-object) on the clause keeps the usua
 >
 > "Imagine Alazun leaving, and me missing the connection and sitting with that."
 
-With the feeling word first, the feeling is yours as you speak, and it is about the scene you imagine:
+With the feeling word first, you have the feeling now, and it is about the scene you imagine:
 
 > `thawethumam zalazun theyum vudurul.`
 >
@@ -184,7 +184,7 @@ With the feeling word first, the feeling is yours as you speak, and it is about 
 >
 > "Picturing Alazun leaving costs me connection, and I'm sitting with it." (the leaving is imagined; the feeling is real)
 
-A feeling word on `/w/` before [`goyom`](how-you-feel.md#feeling-about-a-thing) is what the sentence says about its noun, so NOTIONAL covers it wherever it sits: `zalazun theyum wawethumam goyom.` and `zalazun wawethumam goyom theyum.` both imagine that Alazun costs you connection.
+A feeling word on `/w/` before [`goyom`](how-you-feel.md#feeling-about-a-thing) is part of what the sentence says about its noun, so NOTIONAL covers it wherever it sits: `zalazun theyum wawethumam goyom.` and `zalazun wawethumam goyom theyum.` both mean *imagine Alazun costing you connection*.
 
 NOTIONAL can be a comparison [bar](bars.md#bars), the value you rank against. There it ranks against the imagined case: `theyum zol` is *than imagined*. It doesn't follow [`uom`](contrary-to.md#contrary-to-stance) *contrary to*: an imagined scene is not something the event could go against.
 
