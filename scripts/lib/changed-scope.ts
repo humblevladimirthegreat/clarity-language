@@ -286,11 +286,12 @@ const ROWS_JOB = "grammar rows";
 const ROWS_STALE_KEY = /^grammar rows \| .+ \| (docs\/grammar\/\S+\.md): (?:grammar-rows blocks or trait badges are stale|N trait badge\(s\) missing)$/;
 /**
  * The job's lines that are no finding: the header, the `--render --write` footer, the `--check` / `--rulings`
- * summaries, and `--prose`'s summary, its line per judged page and the line naming its list. A prose finding prints
- * under a header of its own (`printList`), so it keeps its key.
+ * summaries, and `--prose`'s summary, its line per judged page and the line naming its list, each for the prose and
+ * for the agent summaries (`--prose summaries`). A prose finding prints under a header of its own (`printList`), so it
+ * keeps its key.
  */
 const ROWS_FRAME_KEY =
-  /^grammar rows \| (?:Grammar row blocks \(N\)|Run `npm run grammar-rows -- --render --write` to refresh\.?|grammar-rows --(?:check|rulings)\b.*|grammar-rows --prose|grammar-rows --prose \S+\.md \(judged\)|list in \S+)$/;
+  /^grammar rows \| (?:Grammar row blocks \(N\)|Run `npm run grammar-rows -- --render --write` to refresh\.?|grammar-rows --(?:check|rulings)\b.*|grammar-rows --prose(?: summaries)?|grammar-rows --prose(?: summaries)? \S+\.md \(judged\)|list in \S+)$/;
 /** What a grammar-rows block shows besides the rows: the inventory's English and jobs. */
 const ROWS_INPUTS = ["data/closed-words.csv", "data/lexicon-overlays.csv"];
 

@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 import { BADGE_END, BADGE_START } from "../grammar/trait-badge.ts";
 import type { ConstructionRow, GrammarFile } from "../grammar/types.ts";
 import { loadDefaultTables } from "../parse/default-tables.js";
-import { acceptedWith, grammarAbsolutes, hasVerdict, judgedPages, proseVerdicts, rowCites, verdictProblems } from "./grammar-absolutes.ts";
+import { acceptedWith, formTriggers, grammarAbsolutes, hasVerdict, judgedPages, proseVerdicts, rowCites, verdictProblems } from "./grammar-absolutes.ts";
 
 const PAGE = [
   "---",
@@ -125,6 +125,23 @@ describe("grammar-absolutes", () => {
       'noise fixture.md#ends: fixture.md#ends: the section no longer holds "always ends in a comma"',
       "noise fixture.md#nowhere: fixture.md#nowhere: no such anchor on fixture.md",
       "noise ends: ends: names no page; write page.md#ends",
+    ]);
+  });
+
+  it("reads the form-trigger sentences: a backticked form and a word of order or requirement, outside code", () => {
+    const page = [
+      "# Fixture {#fixture}",
+      "",
+      "### Order {#order}",
+      "`vezuvel` must come before the object. The object comes after the verb. Use `ga`, e.g. `ga vel`, instead.",
+      "`before` alone is no trigger. By default `zalazun` leads.",
+    ].join("\n");
+    const cites = rowCites([{ file: "f.ts", constructions: [row({ id: "o", accept: ["zalazun vezuvel."], cite: { anchor: "fixture.md#order", quote: "must come before" } })] }]);
+    const got = formTriggers("fixture.md", page, cites).map((f) => [f.sentence, f.words, f.verdict]);
+    assert.deepEqual(got, [
+      ["`vezuvel` must come before the object.", ["must", "before"], "backed"],
+      ["Use `ga`, e.g. `ga vel`, instead.", ["instead"], "unquoted"],
+      ["By default `zalazun` leads.", ["default"], "unquoted"],
     ]);
   });
 

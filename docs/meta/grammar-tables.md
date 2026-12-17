@@ -35,7 +35,7 @@ A rule that stays code is a key of `PREDICATE_FNS` (`src/interpret/predicate-fns
 ## Families with rows
 <a id="families"></a>
 
-A family is a folder under `src/grammar/`, its files named by rule group, or one file until it passes the [file size limit](code-layout.md); each file's `prose.judged` lists the pages it judges. A family row may carry only a frame key's form, with no rule of its own. A row cited only on a meta page has no block on a grammar page, and the check reads its cite on the meta page.
+A family is a folder under `src/grammar/`, its files named by rule group, or one file until it passes the [file size limit](code-layout.md); each file's `prose.judged` lists the pages whose prose it judges, and `summaries.judged` those whose agent summaries it judges. A family row may carry only a frame key's form, with no rule of its own. A row cited only on a meta page has no block on a grammar page, and the check reads its cite on the meta page.
 
 ## Statuses
 <a id="statuses"></a>
@@ -65,6 +65,11 @@ Every sentence with an absolute (*always*, *never*, *only*, *every*, *no*) on a 
 - **pending:** an entry in `prose.pending`: the engine accepts what the sentence rules out, or no field can state the rule yet.
 
 A noise or pending quote is checked like a cite, so a reworded sentence loses its verdict and fails until someone judges it again.
+
+**Agent summary sentences** get the same three verdicts. A summary is split into sentences at a sentence end outside code spans, so `→`, `≈` and a semicolon list split nothing. A row backs a summary sentence when one of its cites quotes it, by the comparison above, and only while the engine rejects each of the row's reject witnesses. A noise or pending entry goes in the file's `summaries.noise` or `summaries.pending`, and its quote must lie in the agent summary under its anchor's heading. The pages whose summaries a file judges are its `summaries.judged`, apart from `prose.judged`. On such a page a summary sentence with no verdict fails the build, and so does an entry whose quote the summary no longer holds, so a reworded summary sentence is judged again.
+
+- `npm run grammar-rows -- --summaries [PAGE|BAND…]` reports each summary sentence with its verdict or none, counted per page and per band (every stage page with no name). It fails only on a judged page.
+- `npm run grammar-rows -- --form-triggers [PAGE|BAND…]` is a report and never fails. It lists the prose sentences that hold a backticked form or letter and one of *before*, *after*, *must*, *cannot*, *instead*, *default*, and have no verdict. With no name it lists those on the pages whose summaries a file judges, and counts the other stage pages per band.
 
 ## Section stamps
 <a id="stamps"></a>
@@ -98,7 +103,7 @@ A position is a site in the parse tree where a rule runs, shared by the parser a
 - `npm run engine-diff`: records what the parser, reader, solver and realizer give for the doc examples and the round-trip corpora, and compares a later run.
 - `npm run -s rejection-of`: prints, for each sentence, the value `engine-diff` records, with the matching reservation row's id after a failed word.
 
-The build's `grammar rows` job runs the rulings, check, render and prose jobs, its `unassigned rows` job the unassigned check, and its `grammar exceptions` job the exceptions check, so a judged page's sentence with no verdict and a block whose stamp no longer matches its rows fail the build.
+The build's `grammar rows` job runs the rulings, check, render and prose jobs, its `unassigned rows` job the unassigned check, and its `grammar exceptions` job the exceptions check, so a judged page's sentence or summary sentence with no verdict and a block whose stamp no longer matches its rows fail the build.
 
 ## Changing a family with rows
 <a id="changing"></a>

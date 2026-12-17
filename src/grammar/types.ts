@@ -991,7 +991,9 @@ export type GrammarFile = {
   /** English for the parser-set members this page's rows name. */
   memberEnglish?: MemberEnglish[];
   /** The verdicts on the absolutes of the pages this file judges: a sentence a row's cite quotes is backed; the rest are noise or pending. */
-  prose?: { judged: string[]; noise: ProseVerdict[]; pending: ProseVerdict[] };
+  prose?: JudgedVerdicts;
+  /** The verdicts on the agent summary sentences of the pages this file judges, the same way: each entry's quote lies in its section's summary. */
+  summaries?: JudgedVerdicts;
   /** The registry entries of rejection ids that no row carries yet ({@link UnruledMessage}). */
   unruledMessages?: UnruledMessage[];
 };
@@ -1003,8 +1005,11 @@ export type GrammarFile = {
  */
 export type UnruledMessage = { id: string; message: string; messageAt: string };
 
-/** One page sentence with an absolute that no row backs: its anchor, its quote (checked like a cite), and why. */
+/** One page sentence (with an absolute, or of an agent summary) that no row backs: its anchor, its quote (checked like a cite), and why. */
 export type ProseVerdict = { anchor: string; quote: string; why: string };
+
+/** The pages a file judges (`page.md`), and its noise and pending entries on them. */
+export type JudgedVerdicts = { judged: string[]; noise: ProseVerdict[]; pending: ProseVerdict[] };
 
 /** One cell of the arity grid (`joins/arity.ts`): a phrase join word's reading with one item before it, or none. */
 export type ArityCell = {

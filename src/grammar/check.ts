@@ -721,6 +721,11 @@ export function normalizeQuote(text: string): string {
   return text.replace(/[\s*_]+/g, "");
 }
 
+/**
+ * What is wrong with a cite: its anchor names no section, or the section no longer holds its quote. A section runs
+ * from its heading, so its agent summary is part of it: a quote may lie in a summary sentence, which it then backs
+ * (src/lint/summary-verdicts.ts).
+ */
 function citeProblem(cite: Cite, sectionsOf: (page: string) => (PageSections & { markdown: string }) | undefined): string | undefined {
   const { page, id } = splitAnchor(cite.anchor);
   if (!page) return `${cite.anchor}: names no page; write page.md#${id}`;

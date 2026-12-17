@@ -15,9 +15,13 @@
 // Prose only: front matter, HTML comments (the generated blocks, agent summaries), a trait badge's generated region
 // (trait-badge.ts), fenced code, block quotes (the examples), tables, headings and a `## See also` section are
 // skipped. Inline code is kept, masked, so a sentence never splits inside it.
+// The agent summaries get the same verdicts from their own entries (`summaries` of a grammar file;
+// summary-verdicts.ts), and `formTriggers` reads the prose sentences that pair a backticked form with a word of order
+// or requirement (the form-trigger report, never a gate).
 import { citesIn, normalizeQuote, splitAnchor } from "../grammar/check.js";
 import { BADGE_END, BADGE_START } from "../grammar/trait-badge.js";
 import type { ConstructionRow, GrammarFile, ProseVerdict, Reject, WordRule } from "../grammar/types.js";
+import { headingSummaries } from "./agent-summaries.js";
 import { pageSections } from "./learning-order.js";
 
 /** Whether the engine accepts a text; it lives with the row check, which counts reject witnesses the same way. */
@@ -49,8 +53,14 @@ export type AbsoluteFinding = {
   rows: string[];
 };
 
-/** A `prose.noise` or `prose.pending` entry, with its file. */
+/** A `prose.noise` or `prose.pending` entry (or a `summaries` one), with its file. */
 export type VerdictEntry = ProseVerdict & { file: string; kind: "noise" | "pending" };
+
+/** Which verdicts of a grammar file: those on prose sentences, or those on agent summary sentences. */
+export type VerdictKey = "prose" | "summaries";
+
+/** A verdict, or why a sentence has none, and the rows or entries behind it. */
+export type Judged = { verdict: AbsoluteFinding["verdict"]; rows: string[] };
 
 /** A noise or pending entry, or a judged page, that fails its check. */
 export type VerdictProblem = { file: string; entry: string; message: string };
@@ -62,7 +72,7 @@ export type AbsoluteOptions = {
   accepted?: (text: string) => boolean;
 };
 
-export const hasVerdict = (f: AbsoluteFinding): boolean => f.verdict === "backed" || f.verdict === "noise" || f.verdict === "pending";
+export const hasVerdict = (f: Pick<AbsoluteFinding, "verdict">): boolean => f.verdict === "backed" || f.verdict === "noise" || f.verdict === "pending";
 
 const ABSOLUTE = /\b(always|never|only|every|no)\b/gi;
 
@@ -93,26 +103,28 @@ export function rowCites(files: readonly GrammarFile[]): RowCite[] {
   return out;
 }
 
-/** Every noise and pending entry of the files. */
-export function proseVerdicts(files: readonly GrammarFile[]): VerdictEntry[] {
+/** Every noise and pending entry of the files (`prose`, or the summary entries under `summaries`). */
+export function proseVerdicts(files: readonly GrammarFile[], key: VerdictKey = "prose"): VerdictEntry[] {
   return files.flatMap((f) => [
-    ...(f.prose?.noise ?? []).map((v): VerdictEntry => ({ ...v, file: f.file, kind: "noise" })),
-    ...(f.prose?.pending ?? []).map((v): VerdictEntry => ({ ...v, file: f.file, kind: "pending" })),
+    ...(f[key]?.noise ?? []).map((v): VerdictEntry => ({ ...v, file: f.file, kind: "noise" })),
+    ...(f[key]?.pending ?? []).map((v): VerdictEntry => ({ ...v, file: f.file, kind: "pending" })),
   ]);
 }
 
-/** The pages the files judge, each with the files that judge it, in page order. */
-export function judgedPages(files: readonly GrammarFile[]): Map<string, string[]> {
+/** The pages the files judge (`prose`, or their summaries under `summaries`), each with the files that judge it, in page order. */
+export function judgedPages(files: readonly GrammarFile[], key: VerdictKey = "prose"): Map<string, string[]> {
   const out = new Map<string, string[]>();
-  for (const f of files) for (const page of f.prose?.judged ?? []) out.set(page, [...(out.get(page) ?? []), f.file]);
+  for (const f of files) for (const page of f[key]?.judged ?? []) out.set(page, [...(out.get(page) ?? []), f.file]);
   return new Map([...out].sort(([a], [b]) => a.localeCompare(b)));
 }
 
 /**
  * Each noise and pending entry checked like a cite (its anchor names a page and a heading there, and that section
- * holds its quote), and each judged page that is not a page. `readPage` gives a page's Markdown, or undefined.
+ * holds its quote), and each judged page that is not a page. `readPage` gives a page's Markdown, or undefined. Under
+ * `summaries`, the quote must lie in the agent summary right under the section's heading, so a reworded summary
+ * sentence loses its verdict.
  */
-export function verdictProblems(files: readonly GrammarFile[], readPage: (page: string) => string | undefined): VerdictProblem[] {
+export function verdictProblems(files: readonly GrammarFile[], readPage: (page: string) => string | undefined, key: VerdictKey = "prose"): VerdictProblem[] {
   const out: VerdictProblem[] = [];
   const sections = new Map<string, ReturnType<typeof pageSections> & { markdown: string } | undefined>();
   const sectionsOf = (page: string) => {
@@ -122,8 +134,13 @@ export function verdictProblems(files: readonly GrammarFile[], readPage: (page: 
     }
     return sections.get(page);
   };
-  for (const f of files) for (const page of f.prose?.judged ?? []) if (!sectionsOf(page)) out.push({ file: f.file, entry: `judged ${page}`, message: `no page ${page}` });
-  for (const v of proseVerdicts(files)) {
+  for (const f of files) for (const page of f[key]?.judged ?? []) if (!sectionsOf(page)) out.push({ file: f.file, entry: `judged ${page}`, message: `no page ${page}` });
+  const held = (s: NonNullable<ReturnType<typeof sectionsOf>>, section: { offset: number; end: number }): string =>
+    key === "prose"
+      ? s.markdown.slice(section.offset, section.end)
+      : (headingSummaries(s.markdown).find((h) => h.heading.offset === section.offset)?.text ?? "");
+  const holder = key === "prose" ? "section" : "summary";
+  for (const v of proseVerdicts(files, key)) {
     const problem = (message: string) => out.push({ file: v.file, entry: `${v.kind} ${v.anchor}`, message });
     const { page, id } = splitAnchor(v.anchor);
     if (!page) {
@@ -135,8 +152,7 @@ export function verdictProblems(files: readonly GrammarFile[], readPage: (page: 
     if (!s) problem(`${v.anchor}: no page ${page}`);
     else if (!section) problem(`${v.anchor}: no such anchor on ${page}`);
     else if (!normalizeQuote(v.quote)) problem(`${v.anchor}: the quote is empty`);
-    else if (!normalizeQuote(s.markdown.slice(section.offset, section.end)).includes(normalizeQuote(v.quote)))
-      problem(`${v.anchor}: the section no longer holds "${v.quote}"`);
+    else if (!normalizeQuote(held(s, section)).includes(normalizeQuote(v.quote))) problem(`${v.anchor}: the ${holder} no longer holds "${v.quote}"`);
     if (!v.why.trim()) problem(`${v.anchor}: says no why`);
   }
   return out;
@@ -187,7 +203,27 @@ function proseSpans(markdown: string): Span[] {
 /** Inline code masked with `x`, so a sentence never splits inside it; the offsets stay. */
 const maskCode = (text: string) => text.replace(/`[^`\n]*`/g, (m) => "`" + "x".repeat(m.length - 2) + "`");
 
-/** The sentences of a paragraph run, with their offsets: split after `.`, `?`, `!` (and a closing mark) before a space. */
+/**
+ * The sentences of one run of text, with their offsets in it: split after `.`, `?`, `!` (and a closing mark) before a
+ * space and a capital, an emphasis mark, a backtick, a paren or a quote, never inside inline code or after *e.g.* or
+ * *i.e.*, and before a list item on a line of its own. `→`, `≈` and `;` split nothing.
+ */
+export function splitSentences(raw: string): { start: number; text: string }[] {
+  const out: { start: number; text: string }[] = [];
+  const masked = maskCode(raw);
+  let from = 0;
+  const cut = /(?<!\b(?:e\.g|i\.e))[.?!][*_)"”]*\s+(?=[A-Z*_`("“])|\n\s*(?=[-*+] |\d+\. )/g;
+  for (let m = cut.exec(masked); ; m = cut.exec(masked)) {
+    const to = m ? m.index + m[0].length : raw.length;
+    const text = raw.slice(from, to).trim();
+    if (text) out.push({ start: from + (raw.slice(from, to).length - raw.slice(from, to).trimStart().length), text });
+    if (!m) break;
+    from = to;
+  }
+  return out;
+}
+
+/** The sentences of a paragraph run, with their offsets ({@link splitSentences}). */
 function sentences(markdown: string, spans: Span[]): { start: number; text: string }[] {
   const out: { start: number; text: string }[] = [];
   // Join the lines of one paragraph: consecutive spans whose gap is one newline.
@@ -197,66 +233,96 @@ function sentences(markdown: string, spans: Span[]): { start: number; text: stri
     if (last && s.start === last.end + 1) last.end = s.end;
     else runs.push({ ...s });
   }
-  for (const run of runs) {
-    const raw = markdown.slice(run.start, run.end);
-    const masked = maskCode(raw);
-    let from = 0;
-    const cut = /[.?!][*_)"”]*\s+(?=[A-Z*_`("“])|\n\s*(?=[-*+] |\d+\. )/g;
-    for (let m = cut.exec(masked); ; m = cut.exec(masked)) {
-      const to = m ? m.index + m[0].length : raw.length;
-      const text = raw.slice(from, to).trim();
-      if (text) out.push({ start: run.start + from + (raw.slice(from, to).length - raw.slice(from, to).trimStart().length), text });
-      if (!m) break;
-      from = to;
-    }
-  }
+  for (const run of runs) for (const s of splitSentences(markdown.slice(run.start, run.end))) out.push({ start: run.start + s.start, text: s.text });
   return out;
 }
 
-/** The absolute words of a sentence outside its inline code, lowercased. */
-function absolutes(sentence: string): string[] {
-  const words = maskCode(sentence).replace(/\]\([^)]*\)/g, "]").replace(/`x*`/g, "").match(ABSOLUTE) ?? [];
+/** The words of `pattern` in a sentence outside its inline code and link targets, lowercased. */
+function wordsOf(sentence: string, pattern: RegExp): string[] {
+  const words = maskCode(sentence).replace(/\]\([^)]*\)/g, "]").replace(/`x*`/g, "").match(pattern) ?? [];
   return [...new Set(words.map((w) => w.toLowerCase()))];
 }
 
+/** The absolute words of a sentence outside its inline code, lowercased. */
+const absolutes = (sentence: string): string[] => wordsOf(sentence, ABSOLUTE);
+
+/** The words of order or requirement the form-trigger report looks for. */
+const TRIGGER = /\b(before|after|must|cannot|instead|default)\b/gi;
+
+/** A sentence's trigger words, when it also holds a backticked form or letter; none otherwise. */
+const triggers = (sentence: string): string[] => (/`[^`\n]+`/.test(sentence) ? wordsOf(sentence, TRIGGER) : []);
+
 /** Whether a quote and a sentence quote each other, compared as the cite check compares them. */
-function quotes(quote: string | undefined, norm: string): boolean {
+export function quotes(quote: string | undefined, norm: string): boolean {
   if (quote === undefined) return false;
   const q = normalizeQuote(quote);
   return q.length > 0 && (norm.includes(q) || q.includes(norm));
 }
 
+const rowName = (c: RowCite) => `${c.row} (${c.backing.join("+") || "cite only"})`;
+
+/**
+ * The verdict of one sentence (`text`) on a page: backed by a row's cite on the page (`onPage`) that quotes it while the
+ * engine rejects each of the row's reject witnesses, else noise or pending by an entry on the page (`entries`) that
+ * quotes it, else why it has none.
+ */
+export function judgeSentence(text: string, onPage: readonly RowCite[], entries: readonly VerdictEntry[], accepted?: (text: string) => boolean): Judged {
+  const norm = normalizeQuote(text);
+  const quoting = onPage.filter((c) => quotes(c.quote, norm));
+  const backing = quoting.filter((c) => c.backing.length > 0);
+  const holding = backing.filter((c) => !accepted || !c.rejects.some(accepted));
+  const entry = entries.filter((v) => quotes(v.quote, norm));
+  if (holding.length) return { verdict: "backed", rows: [...new Set(holding.map(rowName))] };
+  if (entry.length) {
+    const kind = entry.some((v) => v.kind === "pending") ? "pending" : "noise";
+    return { verdict: kind, rows: entry.map((v) => `${v.kind} (${v.file}): ${v.why}`) };
+  }
+  if (backing.length) {
+    const rejected = backing.flatMap((c) => c.rejects.filter(accepted!).map((t) => `${c.row}: \`${t}\` is accepted`));
+    return { verdict: "accepted", rows: [...new Set(rejected)] };
+  }
+  return { verdict: quoting.length ? "quotedOnly" : "unquoted", rows: [...new Set(quoting.map(rowName))] };
+}
+
+/** The cites and the entries of `options` that name `page`. */
+export function onPage(page: string, cites: readonly RowCite[], options: AbsoluteOptions): { cites: RowCite[]; entries: VerdictEntry[] } {
+  return {
+    cites: cites.filter((c) => splitAnchor(c.anchor).page === page),
+    entries: (options.verdicts ?? []).filter((v) => splitAnchor(v.anchor).page === page),
+  };
+}
+
 /** Each prose sentence of `page` with an absolute, and its verdict. */
 export function grammarAbsolutes(page: string, markdown: string, cites: readonly RowCite[], options: AbsoluteOptions = {}): AbsoluteFinding[] {
+  return proseFindings(page, markdown, cites, options, absolutes);
+}
+
+/**
+ * The form-trigger report: each prose sentence of `page` that holds a backticked form or letter and a word of order or
+ * requirement (*before*, *after*, *must*, *cannot*, *instead*, *default*), with its verdict, as the prose check gives
+ * one; `words` are its trigger words.
+ */
+export function formTriggers(page: string, markdown: string, cites: readonly RowCite[], options: AbsoluteOptions = {}): AbsoluteFinding[] {
+  return proseFindings(page, markdown, cites, options, triggers);
+}
+
+/** Each prose sentence of `page` for which `pick` gives words, and its verdict. */
+function proseFindings(page: string, markdown: string, cites: readonly RowCite[], options: AbsoluteOptions, pick: (sentence: string) => string[]): AbsoluteFinding[] {
   const { sections, anchors } = pageSections(page, markdown);
-  const onPage = cites.filter((c) => splitAnchor(c.anchor).page === page);
-  const entries = (options.verdicts ?? []).filter((v) => splitAnchor(v.anchor).page === page);
-  const citedSections = [...new Set(onPage.map((c) => anchors.get(splitAnchor(c.anchor).id)))].filter((s) => s !== undefined);
+  const { cites: onPageCites, entries } = onPage(page, cites, options);
+  const citedSections = [...new Set(onPageCites.map((c) => anchors.get(splitAnchor(c.anchor).id)))].filter((s) => s !== undefined);
   // A sentence belongs to the innermost section that holds it.
   const owner = (offset: number) => sections.filter((s) => s.offset <= offset && offset < s.end).sort((a, b) => b.offset - a.offset)[0];
   const cited = (offset: number) => citedSections.some((s) => s.offset <= offset && offset < s.end);
   const lineAt = (offset: number) => markdown.slice(0, offset).split("\n").length;
-  const rowName = (c: RowCite) => `${c.row} (${c.backing.join("+") || "cite only"})`;
   const out: AbsoluteFinding[] = [];
   for (const s of sentences(markdown, proseSpans(markdown))) {
     const section = owner(s.start);
     if (section?.ignored) continue;
-    const words = absolutes(s.text);
+    const words = pick(s.text);
     if (words.length === 0) continue;
-    const norm = normalizeQuote(s.text);
-    const quoting = onPage.filter((c) => quotes(c.quote, norm));
-    const backing = quoting.filter((c) => c.backing.length > 0);
-    const holding = backing.filter((c) => !options.accepted || !c.rejects.some(options.accepted));
-    const entry = entries.filter((v) => quotes(v.quote, norm));
     const base = { page, section: section?.slug ?? "", line: lineAt(s.start), words, sentence: s.text, cited: cited(s.start) };
-    if (holding.length) out.push({ ...base, verdict: "backed", rows: [...new Set(holding.map(rowName))] });
-    else if (entry.length) {
-      const kind = entry.some((v) => v.kind === "pending") ? "pending" : "noise";
-      out.push({ ...base, verdict: kind, rows: entry.map((v) => `${v.kind} (${v.file}): ${v.why}`) });
-    } else if (backing.length) {
-      const accepted = backing.flatMap((c) => c.rejects.filter(options.accepted!).map((t) => `${c.row}: \`${t}\` is accepted`));
-      out.push({ ...base, verdict: "accepted", rows: [...new Set(accepted)] });
-    } else out.push({ ...base, verdict: quoting.length ? "quotedOnly" : "unquoted", rows: [...new Set(quoting.map(rowName))] });
+    out.push({ ...base, ...judgeSentence(s.text, onPageCites, entries, options.accepted) });
   }
   return out;
 }
