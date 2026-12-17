@@ -1,5 +1,6 @@
 /** Translator atoms, ranges and claim helpers (docs/meta/solver.md): the pure functions the Translator calls. */
 import type { LexWord, NumberStem } from "../parse/types.js";
+import { firstPlace } from "./host.js";
 import { type ListTerm } from "./steps.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
 import { compareValues, detailNumber, numberValue, wordStem, wordValue, type NumberValue } from "./value.js";
@@ -358,6 +359,15 @@ export function claimTerms(claim: Claim, deep = true): Term[] {
   return out;
 }
 
+/**
+ * The terms a `u` join on the claim denies the claim through: its own terms (verb, roles, predicate), and, on a
+ * verbless place claim, its first place detail's landmark (row 75, hooks.md#extra-noun).
+ */
+export function deniableTerms(claim: Claim): Term[] {
+  const landmark = claim.verb ? undefined : firstPlace(claim)?.hosted;
+  return [...claimTerms(claim, false), ...(landmark ? [landmark] : [])];
+}
+
 export function placeOf(claim: Claim, term: Term): string {
   if (claim.verb === term) return "v";
   for (const r of ["z", "d", "b"] as const) if (claim.roles[r] === term) return r;
@@ -372,7 +382,9 @@ export function replaceTerm(claim: Claim, from: Term, to: Term): Claim {
     const t = swap(claim.roles[r]);
     if (t) roles[r] = t;
   }
-  return { ...claim, verb: swap(claim.verb), roles, predicate: claim.predicate.map((p) => swap(p)!) };
+  // Row 75: a place detail's landmark is swapped in its detail.
+  const details = claim.details.some((d) => d.hosted === from) ? claim.details.map((d) => (d.hosted === from ? { ...d, hosted: to } : d)) : claim.details;
+  return { ...claim, verb: swap(claim.verb), roles, predicate: claim.predicate.map((p) => swap(p)!), details };
 }
 
 export const HINGE_KEYS = new Set(["overlay:clause_hinge:th", "overlay:clause_hinge:g"]);

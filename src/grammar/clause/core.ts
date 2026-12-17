@@ -280,7 +280,7 @@ export const grammar = {
       advice: "The recipient is a plain `/b/` (`balazun`).",
       cite: { anchor: "clause.md#extra-nouns", quote: "A `bl-` word needs its host right before it." },
       accept: [],
-      reject: ["blazozon zodozel vowurol.", "zazozon daral varal balazun blodozel.", "blazozon."],
+      reject: ["blazozon zodozel vowurol.", "zazozon daral varal balazun blodozel.", "blazozon.", "zazozon el blohahal blezahol bal blal."],
     },
     {
       id: "blListItem",

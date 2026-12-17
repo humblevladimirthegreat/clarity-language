@@ -80,7 +80,7 @@ function isBNoun(unit: Unit | undefined): boolean {
 }
 
 /** A `bl-` phrase: a hook's landmark. A plain `/b/` phrase is only the recipient (hooks.md#extra-noun). */
-function isLandmark(unit: Unit | undefined): boolean {
+export function isLandmark(unit: Unit | undefined): boolean {
   if (unit?.kind !== "np" || unit.coord.level !== "b") return false;
   // A blank (`el blar`, `ul blarl`) is the part's join word.
   return unit.coord.parts.some((part) => part.join?.bl || part.items.some((item) => item.kind === "package" && item.package.head.bl));

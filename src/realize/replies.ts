@@ -17,7 +17,7 @@ function carriedImplied(): boolean {
  * `reading.shortReply` leaves implied (`implied: carried`; `reading.blankAnswer` holds the same). The order pairs
  * keep the frames that stay, renumbered. A list whose members all come from the sentence before says only its join: a
  * lone `vul` (fill-ask-jobs.md#short-replies, `yel zahelan vowurol. vul.`), which the reader reads as the verb before
- * with its denial, is written `vul.`. A reply that answers an asked `/w/` restrictor on an adjective
+ * with its denial, or the landmark of a place claim before with its denial, is written `vul.`. A reply that answers an asked `/w/` restrictor on an adjective
  * (fill-ask-jobs.md#short-replies: `yel war guzemel zazozon. wal.`) is written as its restrictor word alone, the
  * adjective it restricts carried from the sentence before: the restrictor moves to the reading's frames.
  */
@@ -31,6 +31,12 @@ export function saidPart(view: MeaningReading): MeaningReading {
   const own = <T extends object>(part: T): boolean => !carried.has(part);
   const said = (term: MeaningTerm): MeaningTerm => joinOnly(term, carried);
   const claim = view.claim;
+  // A place whose landmark the reply's `vul` denies (`zazozon el blohahal. vul.`) is written as that `vul` alone, as a
+  // denied verb is: its landmark comes from the sentence before.
+  const landmarks = new Set<object>(before.claim.details.flatMap(({ hosted }) => (!hosted ? [] : hosted.kind === "list" ? [hosted, ...hosted.members] : [hosted])));
+  const deniedPlace = claim.details.find(
+    (detail) => own(detail) && detail.hosted?.kind === "list" && detail.hosted.values["series"] === "u" && detail.hosted.members.length > 0 && detail.hosted.members.every((m) => landmarks.has(m)),
+  );
   const answered = new Map(claim.predicate.filter(own).flatMap((term) => {
     const frame = answeredRestrictor(term, before);
     return frame ? [[term, frame] as const] : [];
@@ -46,10 +52,10 @@ export function saidPart(view: MeaningReading): MeaningReading {
     unordered: view.unordered.filter(([a, b]) => both(a, b)).map(([a, b]): [number, number] => [at.get(a)!, at.get(b)!]),
     ...(stanceLists?.length ? { stanceLists } : {}),
     claim: {
-      ...(claim.verb && own(claim.verb) ? { verb: said(claim.verb) } : {}),
+      ...(claim.verb && own(claim.verb) ? { verb: said(claim.verb) } : deniedPlace?.hosted && !claim.verb ? { verb: joinOnly(deniedPlace.hosted, landmarks) } : {}),
       roles: Object.fromEntries(Object.entries(claim.roles).filter(([, term]) => own(term)).map(([role, term]) => [role, said(term)])),
       predicate: claim.predicate.filter((term) => own(term) && !answered.has(term)).map(said),
-      details: claim.details.filter(own),
+      details: claim.details.filter((detail) => own(detail) && detail !== deniedPlace),
       ...(claim.clauses ? { clauses: claim.clauses } : {}),
     },
     links: view.links,

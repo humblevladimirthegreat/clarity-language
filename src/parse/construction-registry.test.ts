@@ -211,13 +211,13 @@ describe("construction registry", () => {
       ["yel zar vowurol. yel azozon.", []],
       // A phrase with no end mark is no sentence.
       ["zexual blohahal", []],
-      // A lone `vul` after a sentence with a verb denies it, and after a verbless claim its `/ɡ/` word; after a claim
-      // with no `/ɡ/` word, or as the sentence's own denial, it is no reply.
+      // A lone `vul` after a sentence with a verb denies it, and after a verbless claim its one predicate: its `/ɡ/` word,
+      // or a place claim's landmark (fill-ask-jobs.md#short-replies); as the sentence's own denial, it is no reply.
       ["yel zahelan vowurol. vul.", reply],
       ["zazozon vowurol vul. vul.", reply],
       ["zodozel gelazem. vul.", reply],
       ["zalazun gorel blazozon. vul.", reply],
-      ["zodozel al blohahal. vul.", []],
+      ["zodozel al blohahal. vul.", reply],
       ["zazozon vowurol vul.", []],
     ];
     assert.deepEqual(

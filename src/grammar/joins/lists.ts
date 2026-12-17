@@ -570,6 +570,20 @@ export const grammar = {
       accept: [{ text: "zazozon vezuyol bal.", teach: true }],
       reject: [],
     },
+    // A `bl-` `u` join right after a landmark list's bare join is hosted by that list and denies it whole; it parses as
+    // the standalone `/b/` join above (that row's construction), and `enforceLocks` (enforce-word.ts) lets it through. Any other `bl-` word there
+    // keeps `blNoHost` (row `reserved.blNoHost`, clause/core.ts).
+    {
+      id: "landmarkListDenial",
+      shape: "word",
+      slots: [{ letters: ["b"], set: "parser.JOIN_SERIES", root: "u", bl: true }],
+      predicate: "enforceLocks",
+      reads: { class: "structure", classKey: "wordFamily:joinMarker", classAnchor: "joins.md#right-close" },
+      status: "allowed",
+      cite: { anchor: "set-joins.md#and-or-and-denying-a-whole-list", quote: "`blul` right after the landmark list's own `bal` denies the list as a whole" },
+      accept: [{ text: "zazozon el blohahal blezahol bal blul.", teach: true }, "zodozel vezuvel al blohahal blezahol bal blul."],
+      reject: [],
+    },
     {
       id: "sentence.vpCoordPart.standaloneJoin",
       shape: "placement",

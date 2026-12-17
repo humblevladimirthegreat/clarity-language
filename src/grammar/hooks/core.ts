@@ -236,6 +236,48 @@ export const grammar = {
         ["zazozon vehohel el bledohel.", "zazozon vehohel em bledohel."],
       ],
     },
+    // A `u` join closing a verbless place claim's landmark: the reading keeps the join on the landmark's list term, and
+    // the translator denies the place claim, each landmark on its own (`deniableTerms`, translate-helpers.ts). No
+    // parse emits the id, so the row is no registry id (no `summary`): its witnesses run through the `u` join's rows.
+    {
+      id: "reading.placeDenial",
+      shape: "placement",
+      placement: {
+        scope: "clause",
+        positions: [
+          { name: "hook", slot: { set: "parser.EXTRA_NOUN_HOOKS", job: ["extraNoun"] }, min: 1, max: 1 },
+          { name: "landmark", slot: { letters: ["b"] }, min: 1 },
+          { name: "join", slot: { letters: ["b"], set: "parser.JOIN_SERIES", root: "u" }, min: 1, max: 1 },
+        ],
+      },
+      reads: { class: "frame:polarity", family: "polarity", reach: "list", classKey: "joinSeries:u" },
+      solve: [
+        { fn: "Translator.body",
+          rules: [{ head: "holds(neg(T[k]))", body: ["on(Id)"], kind: "holds" }],
+          table: {
+            row: 75,
+            title: "A denied place claim: each landmark denied, nothing said of where the thing is",
+            keys: "`joinSeries:u` on the landmark list of a verbless claim's first place detail (frame:polarity, list reach)",
+            anchors: "`hooks.md#extra-noun`",
+            program: "`holds(neg(T[landmark])) :- on(Id).` for each landmark, as row 2 for a term (`zazozon el blohahal blul.`, `zazozon el blohahal blezahol blul.`); over a closed landmark list as its one item, row 4 (`zazozon el blohahal blezahol blal blul.`)",
+          },
+        },
+      ],
+      status: "allowed",
+      cite: [
+        { anchor: "hooks.md#extra-noun", quote: "`blul` is the [`u` join](joins.md#negation-u) on a `bl-` word, and it denies the place as `gul` denies a `/ɡ/` word." },
+        { anchor: "hooks.md#extra-noun", quote: "This is a plain denial: the thing isn't at that place, and the sentence says nothing about where it is." },
+        { anchor: "hooks.md#extra-noun", quote: "With two landmarks before `blul`, you deny both, as with any `u` join" },
+      ],
+      accept: [
+        { text: "zazozon el blohahal blul.", teach: true },
+        { text: "zazozon el blohahal blezahol blul.", teach: true },
+        "zazozon el blohahal al blezahol blul.",
+        "zazozon el blohahal blezahol blal blul.",
+      ],
+      reject: [],
+      differ: [["zazozon el blohahal blul.", "zazozon el blohahal blur."]],
+    },
     // The eight two-vowel extra-noun hooks with no discourse job, each as an extra noun. No row gives them a class
     // key: a `hook.*` row's `reads.classKey` would be the key of every job of the form (`constructionKey`), and the
     // form is a range hook too (ranges.md), so each keeps `wordFamily:hook`.
@@ -355,6 +397,7 @@ export const grammar = {
       { anchor: "hooks.md#since", quote: "English *after* is close in meaning, but [`halam`](dependents.md#time-hinges) *after* only places the event later than the storm:", why: "It gives the meaning of `halam`; it states no rule on forms." },
       { anchor: "hooks.md#since", quote: "That meaning is `thahum blarl`, and `ul` gives only the time meaning.", why: "It gives the meaning of `ul`; it states no rule on forms." },
       { anchor: "hooks.md#beginner-pick-one", quote: "Open **-m** leaves room for more exceptions; **`ul`** says Alazun is the only one.", why: "A practice answer's meaning; it states no rule on forms." },
+      { anchor: "hooks.md#beginner-pick-one", quote: "**`blul`** denies only that Alazun is at the table; **`blur`** would say Alazun is somewhere other than the table.", why: "A practice answer's meaning; it states no rule on forms." },
       { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "**Compare with:** not every English preposition is a hook.", why: "It compares with English; it states no rule on forms." },
       { anchor: "extra-noun-hooks.md#abstract-landmarks", quote: "Ageben does the same, so you need no new word for *in a crisis* or *out of debt*.", why: "says the existing hooks serve; no form is ruled out" },
       { anchor: "extra-noun-hooks.md#abstract-landmarks", quote: "A zone hook ends in `-m`, and its landmark is only the general surroundings of the act", why: "names the hooks' `-m`, a looser relation, and its reading for a place; no form is ruled out" },

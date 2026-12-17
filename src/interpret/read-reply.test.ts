@@ -4,8 +4,10 @@ import { describe, it } from "node:test";
 
 import { parse } from "../parse/index.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
+import { verblessClaim } from "../parse/verbless.js";
 import { coverage } from "./coverage.js";
 import { readParse } from "./read.js";
+import { replyPredicates, type ReplyPredicate } from "./read-reply.js";
 import type { Detail, Reading, Term } from "./types.js";
 
 const tables = loadDefaultTables();
@@ -246,6 +248,52 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     // A joined verb is denied whole, as `val vul` writes it.
     const verb = last("zahelan vowurol veruvol val. vul.").claim.verb;
     assert.ok(verb?.kind === "list" && verb.parts.length === 2 && verb.parts[1]!.join?.raw === "vul" && verb.parts[1]!.members.length === 0);
+  });
+
+  it("fill-ask-jobs.md#short-replies: a claim with no verb has one predicate, which a lone `vul` denies as the one-sentence denial does", () => {
+    const word = (term: Term | undefined): string => (term?.kind === "thing" ? term.head.raw : (term?.kind ?? "-"));
+    /** A term as `series+ending(members)` by its parts, so `vul`, `gul` and `blul` all show as `ul`. */
+    const shown = (term: Term): string => {
+      if (term.kind !== "list") return word(term);
+      let tree = "";
+      for (const part of term.parts) tree = `${part.values?.["series"]}${part.values?.["ending"]}(${[...(tree ? [tree] : []), ...part.members.map(word)].join(",")})`;
+      return tree;
+    };
+    /** A reading's predicates and place landmarks, and the `/ɡ/` words its subject list's members share. */
+    const said = (reading: Reading): string => {
+      const { claim } = reading;
+      const z = claim.roles.z;
+      const shared = z?.kind === "list" ? (z.sharedDetails ?? []).map((d) => `shared:${d.words[0]?.raw}`) : [];
+      const places = claim.details.flatMap((d) => (d.kind === "place" && d.hosted ? [`${d.words[0]?.raw}:${shown(d.hosted)}`] : []));
+      return [...claim.predicate.map((t) => `g:${shown(t)}`), ...places, ...shared].join(" ");
+    };
+    const cases: [string, string, ReplyPredicate["kind"], string][] = [
+      ["a /ɡ/ word", "zazozon gelazem.", "predicate", "g:ul(gelazem)"],
+      ["a /ɡ/ list", "zazozon gelazem gamahum gal.", "predicate", "g:ul(al(gelazem,gamahum))"],
+      ["an IDENTITY pair", "zalazun gorel blazozon.", "predicate", "g:ul(gorel)"],
+      ["an IDENTITY pair, a place on its bl- word", "zalazun gorel blazozon el blohahal.", "predicate", "g:ul(gorel)"],
+      ["a shared /ɡ/, moved off the members", "zoledel zagedal zal gerulol.", "shared", "g:ul(gerulol)"],
+      ["a shared /ɡ/ before a place: the place", "zoledel zagedal zal gerulol el blohahal.", "place", "el:ul(blohahal) shared:gerulol"],
+      ["a place claim, blul on its landmark", "zazozon el blohahal.", "place", "el:ul(blohahal)"],
+      ["a place claim with a nested landmark", "zazozon el blohahal al blezahol.", "place", "el:ul(blohahal)"],
+      ["a landmark list, denied whole", "zazozon el blohahal blezahol bal.", "place", "el:ul(al(blohahal,blezahol))"],
+    ];
+    // The parser's kind of claim (`verblessClaim`) names the predicate the reader finds: a place, or a `/ɡ/` word.
+    assert.deepEqual(
+      cases.map(([name, claim]) => {
+        const result = parse(`${claim} vul.`, tables);
+        const readings = readParse(result);
+        const parsed = verblessClaim(result.utterances[0]!.bodies[0]!.clause, result.resolve?.shared ?? []);
+        return [name, parsed, replyPredicates(readings[0]!.claim).map((p) => p.kind), said(last(`${claim} vul.`))];
+      }),
+      cases.map(([name, , kind, want]) => [name, kind === "place" ? "place" : "g", [kind], want]),
+    );
+    // The reply reads as the one-sentence denial: `blul` on the landmark, after a landmark list's join too.
+    assert.equal(said(last("zazozon el blohahal. vul.")), said(last("zazozon el blohahal blul.")));
+    assert.equal(said(last("zazozon el blohahal blezahol bal. vul.")), said(last("zazozon el blohahal blezahol blal blul.")));
+    assert.equal(said(last("zazozon gelazem gamahum gal. vul.")), said(last("zazozon gelazem gamahum gal gul.")));
+    // A denial already on the landmark is the one the reply's replaces (agreement).
+    assert.equal(said(last("zazozon el blohahal blul. vul.")), "el:ul(blohahal)");
   });
 
   it("fill-ask-jobs.md#short-replies: a reply never reaches past a quote", () => {

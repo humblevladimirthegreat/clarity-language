@@ -17,7 +17,7 @@ Sections named by data:
 - #what-kind: 1 construction home, 3 grammar row cites (src/grammar/)
 - #where: 1 grammar row cite (src/grammar/)
 - #why: 1 grammar row cite (src/grammar/)
-- #short-replies: 1 construction home, 3 rejections, 1 interpreter class, 20 grammar row cites (src/grammar/)
+- #short-replies: 1 construction home, 3 rejections, 1 interpreter class, 23 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-ageben-to-english: 1 grammar row cite (src/grammar/)
 - #beginner-fix-it: 2 grammar row cites (src/grammar/)
@@ -176,17 +176,17 @@ With another subject, the aim is still the listener's: `yel thovam blar zazozon 
 The third row asks for a condition in the same way: `yel thohem blar zazozon vowurol.` is *Under what condition does Azozon walk?*
 
 ### Short replies {#short-replies}
-<!-- Agent summary: short reply = a sentence with no verb that is not a claim without a verb (such as a subject with a `/ɡ/` word). It reaches back to the sentence right before it, whoever said it, and adds its words to that sentence. With nothing before it, it has nothing to join: to start a conversation, use a verb, or a subject with a `/ɡ/` word. A sentence with no clause (polar word, call, interjection) is skipped; a reply never reaches past a goodbye or a quote; a reply after a reply adds to the same sentence as the first reply left it. Three jobs: fill a blank (keeps the blank's letter, which is right after any blank: a `/b/` noun after `bar`, an `/h/` word after `har`, `yel zar vowurol. zazozon.`; after a blank that asks for a noun, such as `zar` or `bar`, one noun may be a citation instead; an `/h/` word after `bar` answers nothing); answer a yes/no question with `vul`, how often (`har`) or how sure (`thomam`); add to a statement or correct it. A `/w/` reply describes one word of the sentence before: the adjective after `war`, the `/ɡ/` word of a claim, otherwise the one `/ɡ/`, `/h/` or `/th/` word (none, or two or more → write the word after the `/w/` word, `welazem gelazem`); with no sentence before it, not well formed. Owner rule: the reply says the sentence before again without that speaker's own words (the act word and the `/th/` stance words), then puts its words in by letter. Carried over: the verb, the nouns, the `/h/` words, a `vul` denial, and person pointers with the people they pointed to. The reply's own act word applies. A lone `vul` = the sentence before with its verb denied, or after a claim without a verb its `/ɡ/` word denied (`zodozer gelazem. vul.` = `zodozer gelazem gul.`); it takes the place of a denial already there, so the reply agrees. A reply word replaces what the sentence holds once (restrictor, `/ɡ/` word, blank, noun in a filled role, the degree word on the word a `/w/` reply describes: `zodozer welazem gelazem. wamezem.` = The dog is very big. No, slightly.), which is how to correct; every other word is added and covers the whole sentence. A denial carried from the question stays inside the reply: `yel zahelan vowurol vul. har.` = *sometimes she doesn't*; to say she sometimes does, `yuol` + the whole sentence. -->
+<!-- Agent summary: short reply = a sentence with no verb that is not a claim without a verb (such as a subject with a `/ɡ/` word). It reaches back to the sentence right before it, whoever said it, and adds its words to that sentence. With nothing before it, it has nothing to join: to start a conversation, use a verb, or a subject with a `/ɡ/` word. A sentence with no clause (polar word, call, interjection) is skipped; a reply never reaches past a goodbye or a quote; a reply after a reply adds to the same sentence as the first reply left it. Three jobs: fill a blank (keeps the blank's letter, which is right after any blank: a `/b/` noun after `bar`, an `/h/` word after `har`, `yel zar vowurol. zazozon.`; after a blank that asks for a noun, such as `zar` or `bar`, one noun may be a citation instead; an `/h/` word after `bar` answers nothing); answer a yes/no question with `vul`, how often (`har`) or how sure (`thomam`); add to a statement or correct it. A `/w/` reply describes one word of the sentence before: the adjective after `war`, the `/ɡ/` word of a claim, otherwise the one `/ɡ/`, `/h/` or `/th/` word (none, or two or more → write the word after the `/w/` word, `welazem gelazem`); with no sentence before it, not well formed. Owner rule: the reply says the sentence before again without that speaker's own words (the act word and the `/th/` stance words), then puts its words in by letter. Carried over: the verb, the nouns, the `/h/` words, a `vul` denial, and person pointers with the people they pointed to. The reply's own act word applies. A lone `vul` = the sentence before with the `u` join of the denied word's letter added where a one-sentence denial goes: `vul` on its verb; after a claim without a verb, `gul` on its `/ɡ/` word or `/ɡ/` list (`zodozer gelazem. vul.` = `zodozer gelazem gul.`), `blul` on a place claim's landmark (`zazozon el blohahal. vul.` = `zazozon el blohahal blul.`, hooks#extra-noun); it takes the place of a denial already there, so the reply agrees. A reply word replaces what the sentence holds once (restrictor, `/ɡ/` word, blank, noun in a filled role, the degree word on the word a `/w/` reply describes: `zodozer welazem gelazem. wamezem.` = The dog is very big. No, slightly.), which is how to correct; every other word is added and covers the whole sentence. A denial carried from the question stays inside the reply: `yel zahelan vowurol vul. har.` = *sometimes she doesn't*; to say she sometimes does, `yuol` + the whole sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #short-replies | rows ae842c1ac955 | prose de6bc90fbbfe | confirmed by agent 2026-12-16, prose changed
+stamp: #short-replies | rows ec3176535f1e | prose 400bbbc0ba34 | confirmed by agent 2026-12-17, prose changed
 rows: 5 (src/grammar/fill-ask.ts)
 row reading.shortReply | predicate | allowed
   reads: structure | key reading:shortReply
   prefer: implied when absent: carried | realizer saidPart
   predicate: verblessKind (kept as code)
-  also cites: fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, holder.md#what-the-holder-covers, fill-ask-jobs.md#short-replies, word-reach.md#past-the-period, word-reach.md#past-the-period, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies
+  also cites: fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, holder.md#what-the-holder-covers, fill-ask-jobs.md#short-replies, word-reach.md#past-the-period, word-reach.md#past-the-period, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies
   accept: yel zahelan vowurol. har.
-  teach: yel zahelan vowurol. har. ; yel zahelan vowurol. yuol. hur. ; yel zodozel gelazem. thomam. ; zazozon vowurol. hadurom. ; zazozon varuyol. balazun. ; zahelan vowurol hal. har. ; zodozer welazem gelazem. wamezem. ; yel zahelan vowurol. vul. ; zahelan vowurol vul. vul. ; zodozer gelazem. vul.
+  teach: yel zahelan vowurol. har. ; yel zahelan vowurol. yuol. hur. ; yel zodozel gelazem. thomam. ; zazozon vowurol. hadurom. ; zazozon varuyol. balazun. ; zahelan vowurol hal. har. ; zodozer welazem gelazem. wamezem. ; yel zahelan vowurol. vul. ; zahelan vowurol vul. vul. ; zodozer gelazem. vul. ; zazozon el blohahal. vul.
 row replyLetterMismatch | predicate | closed | rejects replyLetterMismatch
   predicate: fillAnswers (kept as code)
   decision: D-79
@@ -277,15 +277,23 @@ What carries over from the sentence before? A short reply says that sentence aga
 
 Everything else carries over: the verb, the nouns, the `/h/` words, and a denial with `vul`. Person pointers, words such as *I* and *you*, keep the people they pointed to: after `zuwen vowurol.` (*I walk*), the other person's reply `hal` means *You never walk*. With the earlier act word gone, the reply's own act word applies: in `zahelan vowurol. yel hanurul.`, the reply asks *At night?*
 
-A reply can also be `vul` alone. It says the sentence before again with its verb denied, so it answers a yes/no question as English *She doesn't* does. If that sentence already denies its verb, the reply's `vul` takes the place of that denial, so the two never cancel out and the reply agrees: `zahelan vowurol vul. vul.` means *Ahelan doesn't walk.* *She doesn't.*
+A reply can also be `vul` alone. It says the sentence before again with a denial added where that sentence would put one: the [`u` join](joins.md#negation-u) in the letter of the word it denies. For a verb that denial is `vul`, so the reply answers a yes/no question as English *She doesn't* does.
 
-After a claim with no verb, such as a subject with a `/ɡ/` word, a lone `vul` denies the `/ɡ/` word: `zodozer gelazem. vul.` means *The dog is big.* *It isn't.*, as `zodozer gelazem gul.` does. A `gul` already there is replaced in the same way, so the reply agrees.
+After a claim with no verb, the reply denies what the claim says of its subject. After a `/ɡ/` word or a list of `/ɡ/` words the denial is `gul`: `zodozer gelazem. vul.` means *The dog is big.* *It isn't.*, as `zodozer gelazem gul.` does. After a [place claim](hooks.md#extra-noun) it is `blul` after the landmark: `zazozon el blohahal. vul.` means the same as `zazozon el blohahal blul.`, *Azozon isn't at the house*.
+
+If the sentence before already has that denial, the reply's denial takes its place, so the two never cancel out and the reply agrees: `zahelan vowurol vul. vul.` means *Ahelan doesn't walk.* *She doesn't.*
 
 > `yel zahelan vowurol. vul.`
 >
 > y-question | z-Ahelan | v-walk . v-no
 >
 > "Does Ahelan walk?" "She doesn't."
+
+> `zazozon el blohahal. vul.`
+>
+> z-Azozon | [at | bl-house] . v-no
+>
+> "Azozon is at the house." "No, Azozon isn't."
 
 Each word of the reply either replaces a word of the sentence before or is added to it. A word for something the sentence has only once replaces it: a restrictor replaces the restrictor, a `/ɡ/` word replaces the `/ɡ/` word, a word that fills a blank replaces the blank, and a noun in a role the sentence already fills replaces that noun. That is how you correct someone. The three replies below correct how often, what the dog is like, and what Azozon sees.
 

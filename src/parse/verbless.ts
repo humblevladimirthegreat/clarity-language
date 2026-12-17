@@ -97,17 +97,20 @@ function isEmptyClauseJoin(clause: Clause): boolean {
 
 /**
  * A claim with no verb (predication.md#existence): a `/z/` subject plus a predicate, a `/ɡ/` word (a predicate unit, a
- * hinge's predicate adjective, or a sentence-final shared `/ɡ/` right after a list's join that is not a fence's kind), an
- * IDENTITY pair, or a place hook with its `/b/`. A genitive `om` pair is not a predicate, but a `/ɡ/` the subject's package
- * keeps right before it is (`zodozel gelazem om buwen.`). `g` for a claim that says a `/ɡ/` word of its subject, which a
+ * hinge's predicate adjective, or a shared `/ɡ/` right after a list's join that is not a fence's kind, with no place hook
+ * after it), an IDENTITY pair, or a place hook with its `/b/`. A genitive `om` pair is not a predicate, but a `/ɡ/` the subject's package
+ * keeps right before it is (`zodozel gelazem om bluwen.`). `g` for a claim that says a `/ɡ/` word of its subject, which a
  * lone `vul` reply denies (fill-ask-jobs.md#short-replies); `place` for a place hook with its `/b/` and no `/ɡ/` word.
  */
 export function verblessClaim(clause: Clause, shared: readonly SharedRecord[]): "g" | "place" | undefined {
   if (saysG(clause, shared)) return "g";
   const subjectAt = clause.units.findIndex((unit) => unit.kind === "np" && unit.coord.level === "z");
-  const rest = subjectAt < 0 ? [] : clause.units.slice(subjectAt + 1);
-  const place = rest.some((unit, i) => unit.kind === "hook" && unit.job === "extraNoun" && rest[i + 1]?.kind === "np" && (rest[i + 1] as { coord: NpCoord }).coord.level === "b");
-  return place ? "place" : undefined;
+  return subjectAt >= 0 && hasPlace(clause.units.slice(subjectAt + 1)) ? "place" : undefined;
+}
+
+/** A place hook with its `/b/` among the units after the subject (hooks.md#extra-noun). */
+function hasPlace(rest: readonly Unit[]): boolean {
+  return rest.some((unit, i) => unit.kind === "hook" && unit.job === "extraNoun" && rest[i + 1]?.kind === "np" && (rest[i + 1] as { coord: NpCoord }).coord.level === "b");
 }
 
 /** A verbless claim's `/ɡ/` word: each way a subject has one said of it (`verblessClaim`). */
@@ -142,8 +145,11 @@ function saysG(clause: Clause, shared: readonly SharedRecord[]): boolean {
     rest.every((unit) => unit.kind === "h")
   )
     return true;
-  // With no verb, a shared `/ɡ/` after a list's join says what the members are (`zoledel zagedal zal gerulol.`, `zol garolem.`).
+  // With no verb, a shared `/ɡ/` after a list's join says what the members are (`zoledel zagedal zal gerulol.`,
+  // `zol garolem.`). Before a place hook the place is the claim and the `/ɡ/` describes the members
+  // (`zoledel zagedal zal gerulol el blohahal.`), as a `/ɡ/` on a noun does (`zazozon gadamul el blohahal.`).
   // A fence's shared kind (`zul godozel`, *no dog*) or a universal's (`zual godozel`) names the members, not what they are.
+  if (hasPlace(rest)) return false;
   return subject.coord.parts.some(
     (part) =>
       part.join &&

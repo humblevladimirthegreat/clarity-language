@@ -12,8 +12,11 @@
  * - Which clause (D8): a blank's filler goes where the blank is, inside a dependent or a clause-join member too; with no
  *   blank, the reply applies to the last main clause.
  *
- * - A reply of `vul` alone denies the rebuilt clause's verb; a denial the clause already has is the one it replaces, so
- *   the reply agrees and never denies twice. A verbless clause before keeps the reply as it was read.
+ * - A reply of `vul` alone denies the rebuilt clause's verb, or in a claim with no verb its one predicate
+ *   (`replyPredicates`): a `/ɡ/` word or list, an IDENTITY pair, a shared `/ɡ/`, or a place's landmark, which takes the
+ *   denial as `blul` after it would. A denial the clause already has is the one it replaces, so the reply agrees and
+ *   never denies twice. A claim with no verb and not one predicate throws; a sentence with no verb that is no claim
+ *   keeps the reply as it was read.
  * - A reply of `/w/` words alone (D6) puts them on its host, the one `wReplyHost` finds: the blank it answers, the
  *   predicate adjective of a verbless claim, or the one gradable word, as if said before that word. In a clause join it
  *   applies to the member that holds that word; with no single host (D-80) the reply stays as it was read.
@@ -23,10 +26,12 @@
  * Carried terms and details are the earlier reading's own objects (pointers, never copies); a nested reading the reply
  * fills is copied along the path to it, so the earlier sentence's reading stays as it was said.
  */
-import { sentenceBeforeReply, verblessKind, type VerblessContext } from "../parse/verbless.js";
+import { assertNever, invariant } from "../assert.js";
+import { sentenceBeforeReply, verblessClaim, verblessKind, type VerblessContext } from "../parse/verbless.js";
 import { ConstructionError } from "../parse/enforce.js";
 import { wReplyHost, type WReplyHost } from "../parse/enforce-structure.js";
 import type { LeftEdge, LexWord, ParseResult } from "../parse/types.js";
+import { thing } from "./read-context.js";
 import type { Claim, Detail, Frame, FrameOrder, Reading, ReadingId, Term } from "./types.js";
 
 const ANCHOR = "fill-ask-jobs.md#short-replies";
@@ -289,6 +294,107 @@ function deny(vul: ListTerm, verb: Term): ListTerm {
   return { ...verb, ...(vul.join ? { join: vul.join } : {}), values: vul.values, parts, ...(frames.length ? { frames } : {}) };
 }
 
+/**
+ * The predicate a lone `vul` reply denies in a claim with no verb (fill-ask-jobs.md#short-replies): a term of the claim's
+ * predicate, a `/ɡ/` word the subject list's members share, or a place hook whose landmark the reply denies.
+ */
+export type ReplyPredicate =
+  | { kind: "predicate"; term: Term }
+  | { kind: "shared"; list: ListTerm; detail: Detail }
+  | { kind: "place"; detail: Detail & { hosted: Term }; list?: ListTerm };
+
+/** A place hook with its landmark (hooks.md#extra-noun). */
+const isPlace = (detail: Detail): detail is Detail & { hosted: Term } => detail.kind === "place" && detail.key === "hookJob:extraNoun" && !!detail.hosted;
+
+/**
+ * Each predicate a claim with no verb says, which a lone `vul` reply denies (fill-ask-jobs.md#short-replies):
+ *
+ * - the claim's predicate: a `/ɡ/` word, a `/ɡ/` list or an IDENTITY pair, or a denial already said with no word in it
+ *   (`zazozon el blohahal gul.`), which the reply's replaces;
+ * - a place hook's top-level landmark phrase (hooks.md#extra-noun), in the claim's details, or shared by the subject
+ *   list's members right after its join (`zoledel zagedal zal el blohahal.`);
+ * - with neither, a `/ɡ/` word the subject list's members share after its join (`zoledel zagedal zal gerulol.`): before
+ *   a predicate or a place it describes the members, as a `/ɡ/` word on a noun does (`zazozon gadamul el blohahal.`).
+ *
+ * The parser gives a claim with no verb exactly one (`verblessClaim`); `rebuildReplies` throws on more.
+ */
+export function replyPredicates(claim: Claim): ReplyPredicate[] {
+  const z = claim.roles.z?.kind === "list" ? claim.roles.z : undefined;
+  const shared = z?.sharedDetails ?? [];
+  // A denial with no word in it is the one said of the claim, whatever else it holds: the reply's replaces it.
+  if (claim.predicate.length && claim.predicate.every((term) => isDenial(term) && !term.members.length)) return claim.predicate.map((term) => ({ kind: "predicate", term }));
+  const found: ReplyPredicate[] = [
+    ...claim.predicate.map((term) => ({ kind: "predicate" as const, term })),
+    ...claim.details.filter(isPlace).map((detail) => ({ kind: "place" as const, detail })),
+    ...shared.filter(isPlace).map((detail) => ({ kind: "place" as const, detail, ...(z ? { list: z } : {}) })),
+  ];
+  if (found.length || !z) return found;
+  return shared.filter((d) => d.key === "slot:adj" && d.values["role"] === "distribute").map((detail) => ({ kind: "shared" as const, list: z, detail }));
+}
+
+/** Whether `value` is `target` or holds it, along its parts (never through a pointer field). */
+function reaches(value: unknown, target: object, seen = new Set<object>()): boolean {
+  if (value === target) return true;
+  if (value === null || typeof value !== "object" || seen.has(value)) return false;
+  seen.add(value);
+  if (typeof (value as { raw?: unknown }).raw === "string") return false;
+  const children = Array.isArray(value) ? value : Object.entries(value).flatMap(([key, child]) => (POINTERS.has(key) ? [] : [child]));
+  return children.some((child) => reaches(child, target, seen));
+}
+
+/** `list` with its shared detail `from` swapped for `to` (or taken out, with none), in each part that holds it too. */
+function swapShared(list: ListTerm, from: Detail, to?: Detail): ListTerm {
+  const swapIn = (details: Detail[]): Detail[] => details.flatMap((d) => (d !== from ? [d] : to ? [to] : []));
+  const sharedDetails = swapIn(list.sharedDetails ?? []);
+  const parts = list.parts.map((part) => (part.shared?.includes(from) ? { ...part, shared: swapIn(part.shared) } : part));
+  const out: ListTerm = { ...list, parts };
+  if (sharedDetails.length) out.sharedDetails = sharedDetails;
+  else delete out.sharedDetails;
+  return out;
+}
+
+/**
+ * A rebuilt claim with no verb, its one predicate (`found`) denied by the reply's `vul` (fill-ask-jobs.md#short-replies):
+ * the predicate's own term; the landmark of a place hook, as `blul` after it denies it (`zazozon el blohahal blul.`);
+ * a shared `/ɡ/` word moved off the members to the predicate, as said of each, the way a denied verb is.
+ */
+function denyPredicate(reply: Reading, vul: ListTerm, found: ReplyPredicate): void {
+  const { claim } = reply;
+  switch (found.kind) {
+    case "predicate":
+      reply.claim = { ...claim, predicate: claim.predicate.map((term) => (term === found.term ? deny(vul, term) : term)) };
+      return;
+    case "place": {
+      const denied: Detail = { ...found.detail, hosted: deny(vul, found.detail.hosted) };
+      // A denied landmark is no new member, as in `zazozon el blohahal blul.`: its binder frames go.
+      const binds = (frame: Frame): boolean => frame.family === "binder" && !!frame.hosted && reaches(found.detail.hosted, frame.hosted);
+      const gone = new Set(reply.frames.filter(binds));
+      reply.frames = reply.frames.filter((f) => !gone.has(f));
+      reply.order = reply.order.filter((o) => !gone.has(o.over) && !gone.has(o.under));
+      reply.unordered = reply.unordered.filter(([a, b]) => !gone.has(a) && !gone.has(b));
+      if (!found.list) {
+        reply.claim = { ...claim, details: claim.details.map((d) => (d === found.detail ? denied : d)) };
+        return;
+      }
+      const list = swapShared(found.list, found.detail, denied);
+      reply.frames = swap(reply.frames, found.list, list);
+      reply.claim = swap(claim, found.list, list);
+      return;
+    }
+    case "shared": {
+      const word = found.detail.words[0]!;
+      const list = { ...swapShared(found.list, found.detail), shared: found.list.shared.filter((r) => !("word" in r.shared && r.shared.word === word)) };
+      const term = thing(word);
+      const predicate: Term = term.kind === "thing" ? { ...term, details: [found.detail] } : term;
+      reply.frames = swap(reply.frames, found.list, list);
+      reply.claim = { ...swap(claim, found.list, list), predicate: [deny(vul, predicate)] };
+      return;
+    }
+    default:
+      return assertNever(found);
+  }
+}
+
 /** A reply's `/w/` words, as their lexical reading gives them: frames with adjective reach and degree details. */
 type WParts = { frames: Frame[]; details: Detail[] };
 
@@ -446,17 +552,22 @@ export function rebuildReplies(result: ParseResult, readings: readonly Reading[]
       const citation = bi === 0 && !answer && base ? info?.answers?.find((a) => a.utteranceIndex === ui && a.form === "citation") : undefined;
       const letter = citation && base ? citedLetter(base, citation.blanks) : undefined;
       const cited = letter ? citation : undefined;
-      // A lone `vul` after a sentence denies its verb, or after a verbless claim its `/ɡ/` predicate (fill-ask-jobs.md#short-replies).
+      // A lone `vul` after a sentence denies its verb, or after a claim with no verb its one predicate (fill-ask-jobs.md#short-replies).
       const vul = kind === undefined && !answer && reply ? loneDenial(reply) : undefined;
       if (!(kind === "shortReply" || (kind === undefined && answer) || vul || cited)) return;
       if (!base || !reply) return;
       if (vul) {
         const main = lastMain(base).at(-1)!.claim;
-        if (!main.verb && main.predicate.length !== 1) return;
+        const found = main.verb ? [] : replyPredicates(main);
+        const said = result.utterances[before.utteranceIndex]!.bodies[before.bodyIndex ?? 0]!.clause;
+        invariant(found.length <= 1, () => `${reply.id}: a lone vul reply after a claim with ${found.length} predicates (${found.map((f) => f.kind).join(", ")})`);
+        invariant(main.verb || found.length || !verblessClaim(said, context.shared), () => `${reply.id}: a lone vul reply after a claim with no verb and no predicate`);
+        // A sentence with no verb that claims nothing (a lone noun) has nothing to deny: the reply stays as it was read.
+        if (!main.verb && !found.length) return;
         delete reply.claim.verb;
         rebuild(reply, base, edgeWords(result.utterances[before.utteranceIndex]!.left), []);
         if (reply.claim.verb) reply.claim = { ...reply.claim, verb: deny(vul, reply.claim.verb) };
-        else reply.claim = { ...reply.claim, predicate: [deny(vul, reply.claim.predicate[0]!)] };
+        else denyPredicate(reply, vul, found[0]!);
         return;
       }
       if (cited && letter) {

@@ -32,9 +32,9 @@ Sections named by data:
 - #except-ul: 1 construction home
 - #closed-open: 3 construction homes, 2 grammar row cites (src/grammar/)
 - #discourse-hooks: 1 construction home, 4 closed words, 2 interpreter classes, 1 discourse slot cell, 14 grammar row cites (src/grammar/)
-- #extra-noun: 1 rejection, 6 grammar row cites (src/grammar/)
+- #extra-noun: 1 rejection, 9 grammar row cites (src/grammar/)
 - #since: 1 rejection, 5 grammar row cites (src/grammar/)
-- #beginner-pick-one: 1 grammar row cite (src/grammar/)
+- #beginner-pick-one: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- hooks.md
 -->
 
@@ -408,7 +408,18 @@ A hook at the front is glue only when the next word is not a `bl-` word. With a 
 **Compare with:** *however* and *therefore* aren't hooks. They use the [continue](speech-moves.md#continue-x) linkers, which add a sentence to the statement, question, or command you've already started. A hook at the front only adds, rephrases, replaces, or takes out.
 
 ### Extra noun (`bl-` after the hook) {#extra-noun}
-<!-- Agent summary: a hook right before a `bl-` word = an English preposition: the `bl-` noun is the landmark (place, source or goal) and the vowel says how the act relates to it. `al` = *in* (`zodozel vezuvel al blohahal.`), `el` = *at*, `ul` = *from*, `ol` = *for*: who or what the act is meant for; with a person or group, who it is meant to benefit (`zazozon vuguyol ol blalazun.`); with a thing, what it is meant to get (`zazozon vowurol ol blanal.` = walks for a book). Memory aid from the join series: `a` included (*in*), `u` taken out (*from*), `e` one point (*at*), `o` ranked first, meant for (*for*). `ol` describes the act and names no one's aim, which is `thovam`. These hooks take `-l` (pinned, knowing#ending-traits): the exact place, point, source or goal. *Where?* = `blar` after the hook (`el blar`, `ul blar`). A recipient takes no hook (`zazozon daral varal balazun.` = pays Alazun money; `zazozon daral varal ol blalazun.` = pays money for Alazun). The landmark rule (#landmark-test, the one statement every later hook page links): a hook's landmark is always a `bl-` word, hosted by the hook right before it, as a relation word such as *like* hosts one; plain `/b/` is only ever the recipient. A hook between the recipient and another plain `/b/` word is same-role *including* (`zazozon vezuyol buvayal al balazun.`); inside a clause, a hook with a plain `/b/` after it and no recipient before it is not a sentence (write `al blohahal`). Where something is = the noun, no verb, then the hook and its `bl-` word, in place of a `/ɡ/` word (`zodozel al blohahal.` = a dog is in a house). At the front of a sentence: next word `bl-` → extra-noun hook (`al blohahal zazozon vowurol.`), otherwise glue (`al zazozon vowurol`). -->
+<!-- Agent summary: a hook right before a `bl-` word = an English preposition: the `bl-` noun is the landmark (place, source or goal) and the vowel says how the act relates to it. `al` = *in* (`zodozel vezuvel al blohahal.`), `el` = *at*, `ul` = *from*, `ol` = *for*: who or what the act is meant for; with a person or group, who it is meant to benefit (`zazozon vuguyol ol blalazun.`); with a thing, what it is meant to get (`zazozon vowurol ol blanal.` = walks for a book). Memory aid from the join series: `a` included (*in*), `u` taken out (*from*), `e` one point (*at*), `o` ranked first, meant for (*for*). `ol` describes the act and names no one's aim, which is `thovam`. These hooks take `-l` (pinned, knowing#ending-traits): the exact place, point, source or goal. *Where?* = `blar` after the hook (`el blar`, `ul blar`). A recipient takes no hook (`zazozon daral varal balazun.` = pays Alazun money; `zazozon daral varal ol blalazun.` = pays money for Alazun). The landmark rule (#landmark-test, the one statement every later hook page links): a hook's landmark is always a `bl-` word, hosted by the hook right before it, as a relation word such as *like* hosts one; plain `/b/` is only ever the recipient. A hook between the recipient and another plain `/b/` word is same-role *including* (`zazozon vezuyol buvayal al balazun.`); inside a clause, a hook with a plain `/b/` after it and no recipient before it is not a sentence (write `al blohahal`). Where something is = the noun, no verb, then the hook and its `bl-` word, in place of a `/ɡ/` word (`zodozel al blohahal.` = a dog is in a house). Deny a place claim = `blul`, the `u` join, on its landmark (`zazozon el blohahal blul.` = Azozon isn't at the house), a plain denial that says nothing about where Azozon is; two landmarks before it = *neither … nor* (`zazozon el blohahal blezahol blul.`); *somewhere other than the house* = `blur` (`zazozon el blohahal blur.`). At the front of a sentence: next word `bl-` → extra-noun hook (`al blohahal zazozon vowurol.`), otherwise glue (`al zazozon vowurol`). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #extra-noun | rows f9761cfa2358 | prose 6d1cae0c2bd4 | confirmed by agent 2026-12-17, prose changed
+rows: 1 (src/grammar/hooks/core.ts)
+row reading.placeDenial | placement | allowed
+  template: [clause] hook:({parser.EXTRA_NOUN_HOOKS} job extraNoun) landmark:b+ join:(b root u {parser.JOIN_SERIES})
+  reads: frame:polarity | family polarity | reach list | key joinSeries:u
+  solve: fn Translator.body | holds(neg(T[k])) :- on(Id).
+  also cites: hooks.md#extra-noun, hooks.md#extra-noun
+  accept: zazozon el blohahal blul.
+  teach: zazozon el blohahal blul. ; zazozon el blohahal blezahol blul.
+-->
 
 English prepositions such as *in*, *at*, *from*, and *for* add a place, a source, or someone who benefits. Ageben says this with a hook right before a [`bl-` word](clause.md#extra-nouns): a word on `/b/`, the letter of an extra noun, with the `l` that locks it to the word before it. The `bl-` noun is the place, source, or goal, called the *landmark*, and the hook's vowel says how the act relates to it. The four one-vowel hooks name the everyday extras, and as a memory aid, each cue in the table explains the preposition by the hook's meaning between two phrases, such as *in* as *including* a place:
 
@@ -503,6 +514,16 @@ To say where something is (*a dog is in a house*), write the noun with no verb, 
 > z-dog | [in | bl-house]
 >
 > "A dog is in a house."
+
+To deny a place claim, put `blul` right after its landmark. `blul` is the [`u` join](joins.md#negation-u) on a `bl-` word, and it denies the place as `gul` denies a `/ɡ/` word. This is a plain denial: the thing isn't at that place, and the sentence says nothing about where it is.
+
+> `zazozon el blohahal blul.`
+>
+> z-Azozon | [at | [bl-house | bl-not]]
+>
+> "Azozon isn't at the house."
+
+With two landmarks before `blul`, you deny both, as with any `u` join: `zazozon el blohahal blezahol blul.` is *Azozon is neither at the house nor at the station*. To say that Azozon is somewhere else, not at the house, use `blur` *something else* instead: `zazozon el blohahal blur.` is *Azozon is somewhere other than the house*.
 
 **Compare with:** at the front of a sentence, look at the word after the hook. `al blohahal zazozon vowurol.` is *In a house, Azozon walks*. In `al zazozon vowurol` (*Additionally, Azozon walks*), the next word is *not* a `bl-` word, so the hook is glue.
 
@@ -703,17 +724,7 @@ z-Alazun | v-sit | [from | bl-that-clause] | z-Azozon | v-cook
 
 #### Pick one {#beginner-pick-one}
 
-**1.** *Alazun pours wine from a teapot.* `zalazun dowudal vobuvul ul bledodal.` or `zalazun dowudal vobuvul al bledodal.`
-
-::: details Show answer
-`zalazun dowudal vobuvul ul bledodal.`
-
-z-Alazun | d-wine | v-pour | [from | bl-teapot]
-
-**`ul`** before a `bl-` word is the source, *from*; **`al`** would be *in* the teapot.
-:::
-
-**2.** *The family except Alazun, and maybe others, cooks.* `zuvayal um zalazun vuguyol.` or `zuvayal ul zalazun vuguyol.`
+**1.** *The family except Alazun, and maybe others, cooks.* `zuvayal um zalazun vuguyol.` or `zuvayal ul zalazun vuguyol.`
 
 ::: details Show answer
 `zuvayal um zalazun vuguyol.`
@@ -721,6 +732,16 @@ z-Alazun | d-wine | v-pour | [from | bl-teapot]
 z-family | except.open | z-Alazun | v-cook
 
 Open **-m** leaves room for more exceptions; **`ul`** says Alazun is the only one.
+:::
+
+**2.** *Alazun isn't at the table.* `zalazun el bledohel blul.` or `zalazun el bledohel blur.`
+
+::: details Show answer
+`zalazun el bledohel blul.`
+
+z-Alazun | [at | [bl-table | bl-not]]
+
+**`blul`** denies only that Alazun is at the table; **`blur`** would say Alazun is somewhere other than the table.
 :::
 
 #### Fix it {#beginner-fix-it}
