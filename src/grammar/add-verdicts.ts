@@ -6,6 +6,7 @@
 // the caller's (scripts/grammar-rows.ts); this module only rewrites one source.
 import ts from "typescript";
 
+import { invariant } from "../assert.js";
 import { isText, lineIndent, property } from "./mark-teaching.js";
 import type { ProseVerdict } from "./types.js";
 
@@ -105,16 +106,23 @@ export function addVerdicts(file: string, text: string, verdicts: Verdicts): Ver
       const wanted = id === undefined ? undefined : verdicts.cites.get(id);
       if (id !== undefined && wanted) {
         const cite = property(node, "cite");
-        if (!cite || !ts.isArrayLiteralExpression(cite)) throw new Error(`${file}: row ${id}: \`cite\` is not an array literal`);
+        if (cite && !ts.isArrayLiteralExpression(cite) && !ts.isObjectLiteralExpression(cite)) throw new Error(`${file}: row ${id}: \`cite\` is neither an array nor an object literal`);
         found.add(id);
-        const keys = heldKeys(cite);
+        const keys = !cite ? new Set<string>() : ts.isArrayLiteralExpression(cite) ? heldKeys(cite) : new Set([keyOf(textOf(property(cite, "anchor")), textOf(property(cite, "quote")))]);
         const fresh = wanted.filter((c) => {
           const key = keyOf(c.anchor, c.quote);
           if (keys.has(key)) return false;
           keys.add(key);
           return true;
         });
-        append(cite, fresh.map(citeLiteral));
+        const literals = fresh.map(citeLiteral);
+        if (cite && ts.isArrayLiteralExpression(cite)) append(cite, literals);
+        else if (cite && literals.length) edits.push({ start: cite.getStart(source), end: cite.getEnd(), text: `[${[cite.getText(source), ...literals].join(", ")}]` });
+        else if (literals.length) {
+          const idProp = node.properties.find((p) => ts.isPropertyAssignment(p) && ts.isIdentifier(p.name) && p.name.text === "id");
+          invariant(idProp, `${file}: row ${id}: no \`id\` property to write \`cite\` after`);
+          edits.push({ start: idProp.getEnd(), end: idProp.getEnd(), text: `, cite: [${literals.join(", ")}]` });
+        }
         cites += fresh.length;
       }
       const prose = node.properties.find((p): p is ts.PropertyAssignment => ts.isPropertyAssignment(p) && ts.isIdentifier(p.name) && p.name.text === "prose");

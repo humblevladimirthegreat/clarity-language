@@ -39,6 +39,18 @@ describe("addVerdicts", () => {
     assert.deepEqual([result.cites, result.entries, result.unfound], [2, 0, ["three"]]);
   });
 
+  it("wraps a cite written as one object in an array, and gives a row with no cite one", () => {
+    const rows = `const rows = [{ id: "one", cite: { anchor: "a.md#x", quote: "First." } }, { id: "two", accept: ["zazozon."] }];\n`;
+    const cites = new Map([
+      ["one", [{ anchor: "a.md#x", quote: "First." }, { anchor: "a.md#x", quote: "Next." }]],
+      ["two", [{ anchor: "a.md#y", quote: "New." }]],
+    ]);
+    const result = addVerdicts("fixture.ts", rows, { ...none, cites });
+    const want = `const rows = [{ id: "one", cite: [{ anchor: "a.md#x", quote: "First." }, { anchor: "a.md#x", quote: "Next." }] }, { id: "two", cite: [{ anchor: "a.md#y", quote: "New." }], accept: ["zazozon."] }];\n`;
+    assert.equal(result.source, want);
+    assert.equal(result.cites, 2);
+  });
+
   it("writes a summaries object after prose, with each page and entry once", () => {
     const entry = { anchor: "a.md#x", quote: "Cue: a pointer.", why: "a memory aid; it states no rule" };
     const result = addVerdicts("fixture.ts", source, { ...none, judged: ["a.md", "a.md"], noise: [entry, entry], pending: [] });
