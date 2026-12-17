@@ -171,7 +171,7 @@ export const grammar = {
       // `blarl` after a reasoned channel: the next sentence is the grounds (the `grounds` link, key `slot:grounds`,
       // pushed in hostedTerm, src/interpret/read-terms.ts). The same key serves a hinge's `blarl` (causation.md#if,
       // dependents.md#hinges); this row is the channel's. Which channels host `blarl` is the parser's (a hosted
-      // stand-in rule of dependents.md), so the rejects carry no id of this page.
+      // stand-in rule of dependents.md); a stand-in after any other channel is the row `groundsChannel` below.
       id: "stance.channel.grounds",
       shape: "predicate",
       slots: [{ letters: ["th"], set: "overlay.evidential" }, { letters: ["b"], kind: "standIn" }],
@@ -194,6 +194,25 @@ export const grammar = {
       ],
       reject: ["zalazun vabuvul thebam blarl zazozon vozumul.", "zalazun vabuvul thugem blarl zazozon vozumul."],
       differ: [["zalazun vabuvul theyom blarl zazozon vozumul.", "zalazun vabuvul theyom. zazozon vozumul."]],
+    },
+    {
+      // A stand-in after a channel that is no reasoned one, alone or after its offset (`enforceHostedStandIn`,
+      // src/parse/enforce-structure.ts). Which channels take grounds is the classifier's (`isGroundsChannel`,
+      // src/parse/classify.ts), no parser set, so the rule stays code; a stand-in on any other host is `standInHost`
+      // (../dependents/stand-ins.ts).
+      id: "groundsChannel",
+      shape: "predicate",
+      rejection: "groundsChannel",
+      slots: [{ letters: ["th"], set: "overlay.evidential" }, { letters: ["b"], kind: "standIn" }],
+      predicate: "enforceHostedStandIn",
+      status: "allowed",
+      message: "only the three reasoned channels take `blarl`, with your grounds in the next sentence: CLUES (`theyom`), PATTERN (`thubom`) and DEDUCED (`thanam`); a `bl-` noun after any other channel is its source",
+      cite: [
+        { anchor: "evidentiality.md#evidence-clause", quote: "and no other channel takes `blarl`." },
+        { anchor: "evidentiality.md#evidence-clause", quote: "The three reasoned channels take grounds: CLUES (`theyom`, from clues), PATTERN (`thubom`, from cases that repeat) and DEDUCED (`thanam`, from premises)." },
+      ],
+      accept: ["zalazun vabuvul theyom blarl zazozon vozumul.", "zalazun vabuvul thubom blarl zazozon vozumul.", "zalazun vabuvul thanam blarl zazozon vozumul.", "zalazun thebam blazozon vudurul."],
+      reject: ["zalazun vabuvul thebam blarl zazozon vozumul.", "zalazun vabuvul thugem blarl zazozon vozumul.", "zalazun vabuvul thabem blral blarl zazozon vozumul."],
     },
 
     // ---- carrying a channel forward (evidentiality.md#carry-forward) ----
@@ -284,9 +303,6 @@ export const grammar = {
       { anchor: "evidentiality.md#intermediate-pick-one", quote: "DEDUCED with **-l** means you could show every step; **-m** means you could name the premises and the rule.", why: "a practice answer; no form is ruled out" },
       { anchor: "evidentiality.md#intermediate-pick-one", quote: "**`throdol`** counts the hands the facts passed through before reaching you, never the steps of your reasoning.", why: "a practice answer; no form is ruled out" },
     ],
-    pending: [
-      { anchor: "evidentiality.md#evidentiality", quote: "A claim that something will happen is a **forecast**: a channel plus a later offset, so a forecast always says how you know.", why: "the engine accepts a forecast offset on MAY and NOTIONAL, neither a channel (`verulal thomam blral.`, `verulal theyum blral.`); difference D1 in kn2.md" },
-      { anchor: "evidentiality.md#forecast", quote: "Because a forecast needs a channel, it always says what it rests on; for a hunch, that channel is INTUITION.", why: "the engine accepts a forecast offset on MAY and NOTIONAL, neither a channel (`verulal thomam blral.`, `verulal theyum blral.`); difference D1 in kn2.md" },
-    ],
+    pending: [],
   },
 } satisfies GrammarFile;

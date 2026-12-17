@@ -141,7 +141,9 @@ export function enforceHostedStandIn(units: Unit[], index: number, unit: HUnit, 
   // A likeness's model may be an event: `humum blarl` + the next sentence (relations.md#likeness). So may the time an
   // `/h/` hooked join bounds (`huxal blarl`, hooked-joins.md#hooked-joins-clause).
   if (!hosted.grounds && (host.overlay?.kind === "likeness" || joinHook(host)) && bound.pos === "b" && s === "a") return;
-  if (hosted.grounds || !isHinge(host)) throw new ConstructionError("standInHost", `${host.raw} ${bound.raw}`);
+  // A channel that takes no grounds has its own row, on the page that says which three do (`groundsChannel`).
+  const channel = host.pos === "th" && host.overlay?.kind === "evidential";
+  if (hosted.grounds || !isHinge(host)) throw new ConstructionError(channel ? "groundsChannel" : "standInHost", `${host.raw} ${bound.raw}`);
   // `blurl` only after the so-that or the if hinge (row `standInHostUndo`); a hinge's stand-in is otherwise `blarl`,
   // and one on another letter or with another vowel (`thovam durl`, `thahum burl`) is no hinge's stand-in at all.
   enforceAfterRow("standInHostUndo", { word: host, after: bound }, tables);
@@ -215,6 +217,14 @@ function enforceChannelSign(word: LexWord, hosted: HUnit["hosted"], tables: Clas
   for (const id of ["channelOffsetSign", "channelOffsetSign.live", "channelOffsetSign.plan"]) enforceAfterRow(id, placed, tables);
 }
 
+/**
+ * MAY, NOTIONAL, RESIDUE and FORMER take no offset from now, zero included (dated-channel.md#counting-from-now): the
+ * row `offsetHost`, on every clause's `/h/` units and on a bar.
+ */
+function enforceOffsetHost(word: LexWord, hosted: HUnit["hosted"], tables: ClassifyTables): void {
+  if (hosted) enforceAfterRow("offsetHost", { ...hostedPlaced(word, hosted), detail: offsetDetail(word, hosted) }, tables);
+}
+
 /** Offsets from now (D-10): channel sign, stance-only as-of offsets, and time hinges that need a warrant. */
 export function enforceOffsets(units: Unit[], directive: boolean, tables: ClassifyTables): void {
   let warranted = directive;
@@ -248,6 +258,7 @@ export function enforceBars(coord: NpCoord, tables: ClassifyTables): void {
     for (const bar of bars) {
       if (!isBarStance(bar.word, tables)) throw new ConstructionError("barKind", `${bar.word.raw} ${part.join?.raw ?? ""}`.trim());
       enforceChannelSign(bar.word, bar.hosted, tables);
+      enforceOffsetHost(bar.word, bar.hosted, tables);
       enforceAfterRow("channelRankOffset", { word: bar.word, after: bar.hosted?.bound }, tables);
       enforceAfterRow("channelRankOffset.plan", { word: bar.word, after: bar.hosted?.bound }, tables);
       if (bar.hosted && (isStandIn(bar.hosted.bound) || (bar.hosted.grounds && isStandIn(bar.hosted.grounds)))) {
@@ -643,6 +654,7 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
           enforceAfterRow("hookedJoinClause", { word: node.unit.word, after: node.unit.hosted?.bound }, tables);
           enforceBoundRows({ word: node.unit.word, after: node.unit.hosted?.bound }, tables);
           enforceIntentionHost(node.unit, tables);
+          enforceOffsetHost(node.unit.word, node.unit.hosted, tables);
           // Code, not `retiredDespiteHinge`'s row: its partner kind `standIn` is the forward stand-ins only, where the code
           // also lets a back stand-in (`hezem blarth`) pass (run-state E13, Fields).
           enforceRetiredHUnit(node.unit);

@@ -941,8 +941,11 @@ export type FamilyRow = {
   /** The family never pairs (interpreter.md#pair-table). */
   never?: true;
   /**
-   * The forms that are this family (today's `FRAME_KEYS` rows). An empty `anchor` is the one key whose page has no
-   * section for it (`lexReading:unknown`); `note` is the key's classification note.
+   * The forms that are this family (today's `FRAME_KEYS` rows). A frame key's `anchor` is stated here and nowhere else:
+   * the section where a learner first meets the key's frame. A construction row that reads the key cites where that
+   * row sits, which may be a later section (the set row of the channels sits on evidentiality.md, and LIVE and MEMORY
+   * teach the evidential on knowing.md), and never moves the key's anchor. An empty `anchor` is the one key whose page
+   * has no section for it (`lexReading:unknown`); `note` is the key's classification note.
    */
   forms: { key: string; reach: FrameReach; anchor: string; inShortReply?: "carried" | "dropped"; note?: string }[];
   /** The column of the boundary table (boundaries.ts) whose cells say whether the family's frames pass into a nested reading. */
