@@ -51,6 +51,8 @@ One script, `npm run design-search`, with a mode per stage. Each mode's output i
 | `--cost` | scores the language, a family, or a candidate against its base ([cost](#cost)) | no |
 | `--holes` | lists open cells whose neighbours predict a reading ([holes](#holes)) | no |
 | `--gaps` | lists jobs said badly or not at all ([gaps](#gaps)) | no |
+| `--moves FAMILY` | prints the moves the search finds on one family ([moves](#moves)) | no |
+| `--facts [FAMILY…]` | writes the form space as Clingo facts ([the form space](#form-space)) | no |
 | `--feature FILE` | returns the ways to implement a named feature ([feature mode](#feature)) | no |
 | `--backtest` | holds the metric to past decisions ([backtest](#backtest)) | no |
 | `--build N` | builds the top N candidates and runs the [oracle](#oracle) on each | only for a [structural move](#structural) |
@@ -270,13 +272,13 @@ A new engine page, `docs/meta/design-search.md`, owns the cost terms, the form s
 
 ## Stories
 
-In priority order. Each cites its section above.
+In build order; each story's `after` names what it waits on, in this epic or in `forms-from-rows.md`. Each cites its section above.
 
 | Story | Builds |
 |-------|--------|
-| `design-search-oracle` | [The oracle](#oracle): `engine-diff --forms`, the check before a build, the sweep and its budget, a searched move built [in one process](#building) |
 | `design-search-cost` | [Cost](#cost): the counter moved and extended, the terms, `--cost` for the language, a family and a candidate; speaker cost unweighted until frequency lands |
 | `design-search-frequency` | [Frequency](#frequency): the data file, the paid run and its procedure, the band prior, robustness |
+| `design-search-oracle` | [The oracle](#oracle): `engine-diff --forms`, the check before a build, the sweep and its budget, a searched move built [in one process](#building) |
 | `design-search-form-space` | [The form space](#form-space): the facts, the pins file, dimensions for families that state none, and `--holes` |
 | `design-search-backtest` | [Backtest](#backtest): the tags, the encodable pairs, the report |
 | `design-search-moves` | [Moves](#moves): the Clingo program, the loop with the oracle, the moves of one family printed |
