@@ -127,7 +127,8 @@ export type DoctorLine = z.infer<typeof doctorLineSchema>;
 /**
  * `/api/status`: the runner's status (scripts/lib/runner-status.ts) and the doctor's lines. `idle` holds each story set down between steps with no stop recorded;
  * `lockError` is why the runner lock is not usable, null when it is or there is none; `load` the last load sample
- * (`units` the unit worktrees with a process running and their memory in kB, null on an older sample); `usage` the
+ * (`units` the unit worktrees with a process running and their memory in kB, null on an older sample; `advice` whether
+ * to raise, hold or lower `parallel`, from the last day of the load log and the heavy-run log); `usage` the
  * newest usage reading on disk, null with none; `staleCode` the stale-code note while the runner runs; `stopAfterFired`
  * the `stopAfter` story the runner saw under way; `backupBehind` the events of the backlog's store's snapshot that
  * `origin` lacks and the time of the oldest, null unless past the backup's limits; `reloadCommand` the shell command the launcher runs at the runner's next reload;
@@ -150,7 +151,15 @@ export const statusBodySchema = z.object({
   canResume: z.boolean(),
   cloud: z.array(cloudViewSchema.extend({ story: statusSlotSchema.nullable() })),
   sessionBuilds: z.array(sessionBuildViewSchema.extend({ story: statusSlotSchema.nullable() })),
-  load: z.object({ at: z.string(), line: z.string(), overloaded: z.array(z.string()), units: z.object({ running: z.number(), kb: z.number() }).nullable() }).nullable(),
+  load: z
+    .object({
+      at: z.string(),
+      line: z.string(),
+      overloaded: z.array(z.string()),
+      units: z.object({ running: z.number(), kb: z.number() }).nullable(),
+      advice: z.object({ verdict: z.enum(["raise", "hold", "lower"]), line: z.string(), storiesLine: z.string(), heavyLine: z.string(), failures: z.boolean() }),
+    })
+    .nullable(),
   usage: z.object({ at: z.string(), fiveHour: z.number().nullable(), sevenDay: z.number().nullable() }).nullable(),
   staleCode: z.object({ by: z.string(), files: z.array(z.string()), line: z.string() }).nullable(),
   stopAfterFired: z.string().nullable(),

@@ -6,16 +6,15 @@
  * worktree it runs in. The summary goes to stdout; the full listings go to tmp/logs/machine-load.txt, named on
  * the last line.
  */
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { defineCli } from "../src/define-cli.mjs";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { clip } from "./lib/build-output.js";
 import { heavyRunLogPath, mainCheckoutRoot } from "./lib/heavy-lock.mjs";
-import { readJsonl } from "./lib/jsonl.js";
 import { heavyHistory } from "./lib/machine-load-history.js";
-import { machineLoadSummary, type HeavyRunRecord } from "./lib/machine-load-report.js";
-import { machineLoadLog, readSamples } from "./lib/machine-load.js";
+import { machineLoadSummary } from "./lib/machine-load-report.js";
+import { machineLoadLog, readHeavyRuns, readSamples } from "./lib/machine-load.js";
 
 const cli = defineCli({
   summary:
@@ -36,15 +35,6 @@ const cli = defineCli({
   },
   exits: { 0: "the summary printed", 1: "not inside a git checkout, so there is no main checkout to read the logs from" },
 });
-
-/** The heavy-run log's records; a cut-off last line is dropped, and any other line that is not a run throws. A missing file gives none. */
-function readHeavyRuns(file: string | null): HeavyRunRecord[] {
-  if (file === null || !existsSync(file)) return [];
-  return readJsonl<HeavyRunRecord>(file).map((value, index) => {
-    if (!value || typeof value.asked !== "string" || typeof value.command !== "string") throw new Error(`${file}:${index + 1}: not a heavy run: ${JSON.stringify(value).slice(0, 200)}`);
-    return value;
-  });
-}
 
 function main(): number {
   const { flags } = cli.parse(process.argv.slice(2));

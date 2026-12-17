@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "ddf6f8220d749c29",
+  "sceneHash": "675741ba97b7cf69",
   "scenes": {
     "statuses": {
       "tree": {
@@ -293,6 +293,84 @@
           "out": "fatal: not a git repository (or any of the parent directories): .git",
           "reason": "other",
           "tree": "df37e94f4c9d07b4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "4ab382464e556ce4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "4ab382464e556ce4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "4ab382464e556ce4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "4ab382464e556ce4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "4ab382464e556ce4"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "4ab382464e556ce4"
         },
         {
           "runner": "git",

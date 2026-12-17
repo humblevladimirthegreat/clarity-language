@@ -1,0 +1,67 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import type { HeavyRunRecord, LoadSample } from "./machine-load-report.ts";
+import { parallelAdvice } from "./parallel-advice.ts";
+
+const GB = 1024 * 1024;
+const NOW = new Date("2026-12-02T12:00:00.000Z");
+
+/**
+ * `count` samples ten minutes apart, each standing for ten minutes, the last at `NOW`, with `stories` under way, 20 GB
+ * available and the signals of `overload` on the first `overloaded` of them.
+ */
+function samples(count: number, stories: number, opts: { overloaded?: number; overload?: string[]; availableGb?: number; endMin?: number } = {}): LoadSample[] {
+  const end = NOW.getTime() - (opts.endMin ?? 0) * 60_000;
+  return Array.from({ length: count }, (_, i) => ({
+    t: new Date(end - (count - 1 - i) * 600_000).toISOString(),
+    intervalS: 600,
+    memTotalKb: 31 * GB,
+    memAvailableKb: (opts.availableGb ?? 20) * GB,
+    stories: Array.from({ length: stories }, (_, n) => `s${n}`),
+    slotsHeld: 0,
+    overload: i < (opts.overloaded ?? 0) ? (opts.overload ?? ["load"]) : [],
+  }));
+}
+
+/** A heavy run that asked an hour before `NOW`, waited `waitedMs` and ended with `exit`. */
+const run = (waitedMs: number, exit = 0): HeavyRunRecord => ({
+  checkout: "/repo",
+  command: "scripts/build.mjs",
+  asked: new Date(NOW.getTime() - 3_600_000).toISOString(),
+  waitedMs,
+  ranMs: 100_000,
+  exit,
+  slotsHeld: 1,
+  slots: 2,
+});
+
+describe("parallelAdvice", () => {
+  it("gives each verdict by its rule at the current parallel", () => {
+    const cases: [string, LoadSample[], HeavyRunRecord[], number, string][] = [
+      ["calm with room", samples(12, 2), [], 2, "raise: 2h 00m at 2 stories, 0% overloaded, available memory p10 20.0 GB"],
+      ["any memory signal", samples(12, 2, { overloaded: 1, overload: ["swap-in", "load"] }), [], 2, "lower: 1 memory signal at 2 stories in 24h"],
+      ["a heavy run gave up", samples(12, 2), [run(600_000, 69)], 2, "lower: 1 heavy run gave up for want of memory in 24h"],
+      ["too little time", samples(11, 2), [], 2, "hold: only 1h 50m at 2 stories in 24h, needs 2h 00m"],
+      ["no time at this parallel", samples(12, 1), [], 2, "hold: no time measured at 2 stories in 24h, needs 2h 00m"],
+      ["overloaded a tenth", samples(20, 2, { overloaded: 2 }), [], 2, "hold: 3h 20m at 2 stories, 10% overloaded (load), at or above 10%"],
+      ["short of memory", samples(12, 2, { availableGb: 6 }), [], 2, "hold: 2h 00m at 2 stories, 0% overloaded, but available memory p10 6.0 GB, under 8.0 GB"],
+      ["at the most", samples(12, 5), [], 5, "hold: 2h 00m at 5 stories, 0% overloaded; 5 is the most parallel takes"],
+      ["older than a day", samples(12, 2, { endMin: 25 * 60 }), [], 2, "hold: no time measured at 2 stories in 24h, needs 2h 00m"],
+    ];
+    assert.deepEqual(
+      cases.map(([name, s, r, parallel]) => [name, parallelAdvice(s, r, parallel, NOW).line]),
+      cases.map(([name, , , , line]) => [name, line]),
+    );
+  });
+
+  it("lists the time at each number of stories with the current one marked, and the heavy runs' waits and failures", () => {
+    const advice = parallelAdvice([...samples(6, 1, { endMin: 60 }), ...samples(6, 2, { overloaded: 1, overload: ["memory"] })], [run(0), run(30_000), run(90_000), run(5_000, 124)], 2, NOW);
+    assert.deepEqual([advice.storiesLine, advice.heavyLine, advice.failures], [
+      "1: 1h 00m 0% · [2: 1h 00m 17% (1 memory)]",
+      "slots 2 · 4 runs, wait p90 1m 30s, 1 over 1 min, 1 timed out",
+      true,
+    ]);
+    assert.deepEqual([parallelAdvice([], [], 1, NOW).storiesLine, parallelAdvice([], [], 1, NOW).heavyLine], ["no samples in the last 24h", "no heavy runs in the last 24h"]);
+  });
+});

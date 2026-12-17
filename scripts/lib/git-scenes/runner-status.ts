@@ -40,6 +40,9 @@ const ENV: NodeJS.ProcessEnv = { MAX_WORKERS: "4" };
 
 export const GB = 1024 * 1024;
 
+/** A clock five minutes after the scenes' last load sample, so the advice on `parallel` reads them in its window. */
+const SAMPLED = new Date("2026-12-06T10:10:00.000Z");
+
 export function story(id: string, status: Story["status"], epic: string | null): Story {
   return { id: storyId(id), status, epic, priority: 1, size: 3, defer_until: null, after: [], related: [], body: "" };
 }
@@ -258,11 +261,11 @@ const CASES = {
   },
   load: (w: StatusWorld) => {
     w.writeSamples(sample("2026-12-06T10:00:00.000Z", ["load"]), sample("2026-12-06T10:05:00.000Z"));
-    return w.status();
+    return w.status({ claims: { now: SAMPLED } });
   },
   overloaded: (w: StatusWorld) => {
     w.writeSamples({ ...sample("2026-12-06T10:05:00.000Z", ["swap-in"]), units: 2, checkoutKb: { main: GB, "run/r": GB, "unit/r.U1": GB, "unit/r.U2": 2 * GB } });
-    return w.status();
+    return w.status({ claims: { now: SAMPLED } });
   },
   staleCode: (w: StatusWorld) => {
     writeLockOf(w, { merged: ["a"], stale: { by: "s-a", files: ["scripts/lib/x.ts", "scripts/run-queue.ts"] } });

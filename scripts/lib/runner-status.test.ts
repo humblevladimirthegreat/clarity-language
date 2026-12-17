@@ -148,15 +148,16 @@ describe("runner-status", () => {
       assert.equal(runnerLine({ ...s, running: false }), "not running; parallel 2: up to 8 workers at once (MAX_WORKERS 4 per slot)");
     });
 
-    it("shows the load log's last sample on its own line after the lock line", () => {
+    it("shows the load log's last sample on its own line after the lock line, and the advice on parallel after it", () => {
       const s = cases().load.result;
-      assert.deepEqual(s.load, { at: "2026-12-06T10:05:00.000Z", line: "memory 12.5 GB available of 32 GB, no swap, load 3.4 on 12 cores", overloaded: [], units: null });
-      assert.match(runnerLine(s), /^running, pid [^\n]+\nload at \d\d:\d\d: memory 12\.5 GB available of 32 GB, no swap, load 3\.4 on 12 cores$/);
+      const advice = { verdict: "hold", line: "hold: no time measured at 1 story in 24h, needs 2h 00m", storiesLine: "[1: no time measured]", heavyLine: "no heavy runs in the last 24h", failures: false };
+      assert.deepEqual(s.load, { at: "2026-12-06T10:05:00.000Z", line: "memory 12.5 GB available of 32 GB, no swap, load 3.4 on 12 cores", overloaded: [], units: null, advice });
+      assert.match(runnerLine(s), /^running, pid [^\n]+\nload at \d\d:\d\d: memory 12\.5 GB available of 32 GB, no swap, load 3\.4 on 12 cores\nparallel: hold: no time measured at 1 story in 24h, needs 2h 00m$/);
     });
 
     it("names the signal an overloaded sample tripped, and the units running and their memory from a sample that scanned the checkouts", () => {
       const s = cases().overloaded.result;
-      assert.deepEqual([s.load?.overloaded, s.load?.units], [["swap-in"], { running: 2, kb: 3 * GB }]);
+      assert.deepEqual([s.load?.overloaded, s.load?.units, s.load?.advice.line], [["swap-in"], { running: 2, kb: 3 * GB }, "lower: 1 memory signal at 1 story in 24h"]);
       assert.match(runnerLine(s).split("\n")[1]!, /^load at \d\d:\d\d: .+; overloaded: swap-in$/);
     });
 
@@ -166,7 +167,7 @@ describe("runner-status", () => {
       assert.deepEqual(s.staleCode, { by: "s-a", files: ["scripts/lib/x.ts", "scripts/run-queue.ts"], line });
       const lines = runnerLine(s).split("\n");
       assert.equal(lines[1], line);
-      assert.match(lines.slice(2).join("\n"), /^load at [^\n]+$/);
+      assert.match(lines.slice(2).join("\n"), /^load at [^\n]+\nparallel: [^\n]+$/);
     });
 
     it("gives the events origin lacks past the backup's limits, on their own line before the load line, and none under them", () => {
@@ -174,7 +175,7 @@ describe("runner-status", () => {
       assert.deepEqual(asked, [statuses().root]);
       const lines = runnerLine(s).split("\n");
       assert.equal(lines[1], `backlog backup: origin lacks 52 events, the oldest from ${logStamp(new Date("2026-12-06T09:00:00.000Z"))}`);
-      assert.match(lines.slice(2).join("\n"), /^load at [^\n]+$/);
+      assert.match(lines.slice(2).join("\n"), /^load at [^\n]+\nparallel: [^\n]+$/);
       assert.doesNotMatch(runnerLine({ ...s, backupBehind: null }), /backlog backup/);
       assert.deepEqual([under, old], [null, { events: 1, oldest: "2026-12-06T09:00:00.000Z" }]);
     });
