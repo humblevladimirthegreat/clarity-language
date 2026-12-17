@@ -2,7 +2,7 @@
 
 import type { ClassifyTables } from "./classify.js";
 import { parseWithTables } from "./parse-core.js";
-import { type WordShapeHit, wordShapeHit } from "./word-shape-rows.js";
+import { type WordShapeHit, shapeMissApplies, wordShapeHit } from "./word-shape-rows.js";
 import { isParseRejection } from "./try-parse.js";
 
 /** Words in a parse result that the lexicon does not know, with the compound reading the parser would offer. */
@@ -34,8 +34,10 @@ export function unknownWordsWith(result: unknown, tables: ClassifyTables): Unkno
     const word = node as {
       raw?: unknown;
       reading?: unknown;
+      ending?: unknown;
+      rootGloss?: unknown;
       potentialCompounds?: { left: string; join: string; right: string }[];
-      family?: { kind?: unknown; bracket?: unknown; payload?: unknown };
+      family?: { kind?: unknown; roots?: unknown; bracket?: unknown; payload?: unknown };
     };
     if (word.family?.kind === "foreign") return;
     if (word.family?.kind === "writingSpan") {
@@ -51,7 +53,7 @@ export function unknownWordsWith(result: unknown, tables: ClassifyTables): Unkno
     }
     if (typeof word.raw === "string" && word.reading === "unknown" && !seen.has(word.raw)) {
       seen.add(word.raw);
-      const shape = wordShapeHit(word.raw, { miss: true });
+      const shape = wordShapeHit(word.raw, { miss: shapeMissApplies(word) });
       found.push({
         raw: word.raw,
         maybeCompound: (word.potentialCompounds ?? []).map((c) => `${c.left}+${c.join}+${c.right}`),

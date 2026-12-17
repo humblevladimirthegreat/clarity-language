@@ -77,7 +77,10 @@ export async function withWordShapeRowsAsync<T>(rows: readonly WordShapeRow[], r
 /**
  * The first row, in file order, whose shape lays over `text`; undefined when none does. A row with `wordShapeMiss`
  * is laid only when the caller says the word parses and misses the lexicon (`{ miss: true }`); a word error or a
- * sentence error's words never see it. The hit is memoized and shared between callers, so a caller must not mutate it.
+ * sentence error's words never see it. A caller passes `{ miss: true }` only when `shapeMissApplies` holds: an `-m`
+ * word on a published root that has no abstract (`ovemem` on `oveme`) misses the lexicon too, but its letters cannot
+ * tell it from a three-letter root + `-m` + a hook (`reserved.hookCompound.threeLetterRoot`), so it gets no miss row.
+ * The hit is memoized and shared between callers, so a caller must not mutate it.
  */
 export function wordShapeHit(text: string, options: { miss?: boolean } = {}): WordShapeHit | undefined {
   const key = `${options.miss ? "1" : "0"}${text}`;
@@ -87,6 +90,15 @@ export function wordShapeHit(text: string, options: { miss?: boolean } = {}): Wo
   if (hitMemo.size >= HIT_MEMO_CAP) hitMemo.clear();
   hitMemo.set(key, hit ?? null);
   return hit;
+}
+
+/**
+ * Whether a parsed word that misses the lexicon may take the `wordShapeMiss` rows: not when it is an `-m` word whose
+ * stem is one published root (classify sets `rootGloss` only from the lexicon's row), as `ovemem` on `oveme`.
+ */
+export function shapeMissApplies(word: { ending?: unknown; family?: { kind?: unknown; roots?: unknown }; rootGloss?: unknown }): boolean {
+  const roots = word.family?.kind === "content" && Array.isArray(word.family.roots) ? word.family.roots : [];
+  return !(word.ending === "m" && roots.length === 1 && word.rootGloss !== undefined);
 }
 
 /** The first row whose shape lays over `text`, as its hit (unmemoized). */

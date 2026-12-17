@@ -150,6 +150,11 @@ describe("attaching the hit where a word fails", () => {
     assert.ok(error instanceof WordParseError);
     assert.equal(error.shape, undefined);
   });
+  it("an -m word on a published root with no abstract takes no wordShapeMiss row", () => {
+    const shapes = (text: string) => unknownWordsWith(parseWithTables(text, tables), tables).map((word) => word.shape?.id);
+    assert.deepEqual(shapes("ovemem."), [undefined]);
+    assert.deepEqual(shapes("analul."), ["reserved.hookCompound.threeLetterRoot"]);
+  });
   it("a SentenceParseError with no rejection id gains the row of its first shaped word", () => {
     const bare = thrown(() => withWordShapeRows([], () => parseWithTables("zazozon wan vowurol.", tables)));
     assert.ok(bare instanceof SentenceParseError);
