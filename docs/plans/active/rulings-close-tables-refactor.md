@@ -1,6 +1,6 @@
 # Handoff: rulings-close-tables-refactor
 
-**Status:** IN PROGRESS, 2026-12-17, phase 4 done (cluster C2b: CF2); phase 5 starts at C3.
+**Status:** IN PROGRESS, 2026-12-17, phase 5 done (clusters C3 and C4: decision 11, CF8); phase 6 starts at C5.
 
 Story `rulings-close-tables-refactor.md`, of `grammar-rulings.md#close-tables-refactor`, worked as `grammar-rulings.md#how` says. Each phase's start baseline runs with `--harness`, so the `engine-diff` record is of the branch's fork from `main`.
 
@@ -15,14 +15,14 @@ Story `rulings-close-tables-refactor.md`, of `grammar-rulings.md#close-tables-re
 | D5 | CF2 (rule 8): a grounds channel's hosted stand-in, one rule in a zone and in the unit list | C2b | holds (phase 4) |
 | D6 | CF3 (Text): `retiredDespiteHinge`'s `grounds: false` has a witness or is gone | C2a | holds (phase 3): gone |
 | D7 | CF4 (Text): `asOfOffset`'s slot names the as-of glosses only | C2a | holds, already settled |
-| D8 | CF8 (Text): the say pair texts match the program, the solver reads them, the golden unchanged | C4 | open |
+| D8 | CF8 (Text): the say pair texts match the program, the solver reads them, the golden unchanged | C4 | holds (phase 5) |
 | D9 | decision 3 built (the degree slot) | C1 | holds (phase 1) |
 | D10 | the row and the page state what decision 3 settles | C1 | holds (phase 1) |
-| D11 | decision 11 built (a sides row's error names the span) | C3 | open |
+| D11 | decision 11 built (a sides row's error names the span) | C3 | holds (phase 5) |
 | D12 | decision 12 built (the number-body fields) | C1, C2a | holds (phases 2 and 3) |
-| D13 | `grammar-rows --check` for every changed grammar file; `unassigned-rows --write` leaves no diff | each cluster, C6 | open (holds for every grammar file changed through C2b, see Facts) |
-| D14 | each changed section's stamp confirmed | each cluster, C6 | open (every section changed through C2b is confirmed, see Facts) |
-| D15 | `engine-diff --diff` shows only the settled items' changes | each cluster, C6 | open (clean after C2b, see Facts) |
+| D13 | `grammar-rows --check` for every changed grammar file; `unassigned-rows --write` leaves no diff | each cluster, C6 | open (holds for every grammar file changed through C4, see Facts) |
+| D14 | each changed section's stamp confirmed | each cluster, C6 | open (every section changed through C4 is confirmed, see Facts) |
+| D15 | `engine-diff --diff` shows only the settled items' changes | each cluster, C6 | open (clean after C4, see Facts) |
 | D16 | the phase report names each item's rule; CT1 confirmed unchanged | C6 | open |
 | D17 | `npm run verify -- --changed` passes | C6 | open |
 | D18 | `npm run build` is clean | C6 | open |
@@ -38,6 +38,8 @@ Story `rulings-close-tables-refactor.md`, of `grammar-rulings.md#close-tables-re
 - D7: phase 3; the slot `{ letters: ["h", "g", "w"], roots: ["ena", "uno"], endings: ["m", "r"] }` is exactly the sixteen `as-of.ledger` and `as-of.bookmark` rows of `data/lexicon-overlays.csv` less the four on `/th/` (`enam`, `enar`, `unom`, `unor`), so nothing changed.
 - D12: phases 2 and 3; see Facts, *Decision 12 as built*.
 - D5: phase 4; `npm run -s rejection-of` accepts `zazozon vowurol uom theyom blarl zalazun vezuvel.` (and `uom thubom blarl`, `uom thanam blarl`, `uom theyomalazun blarl`), as the unit list accepts each without `uom`, and gives `reject standInHost` for `uom thebam blarl`, `uom thagom blarl`, `uom hwuvul blarl`, `uom theyom blurl`, `uom theyom darl`; `node scripts/reading.mjs log` gives the zone's channel `hosted clause t:0.0/d` and `link standIn lexReading:standIn "blarl" -> t:0.0/d`, as the unit list's channel has.
+- D11: phase 5; `node scripts/parse.mjs` gives `ERROR oer zalazun: …` for `oer zalazun vezuvel.`, `ERROR vowurol oer: …` for `zazozon vowurol oer.` and `ERROR vowurol uar: …` for `zazozon vowurol uar.` (each named the hook alone before), and `ERROR zazozon oer wemem: …`, `zazozon oel vezuvel`, `zragel oel zrodol` and `zazozon al gadamul` as before; the case *names the span in its error* of `src/parse/enforce-rows.test.ts` pins it.
+- D8: phase 5; `node scripts/reading.mjs probe --program` on nine hinge-over-say cases (`tmp/scratch/cf8-probe.txt`: *if*, *only if*, *iff*, a denied outcome, *unless*, a forward stand-in, a ban, *because*) printed the same programs before and after; `npm test -- src/interpret/solve-say.test.ts src/interpret/solve.test.ts src/interpret/solve-rounds.test.ts` passes (191 tests) with `src/interpret/fixtures/solve-say.lp` unchanged; the case *a hinge over a say word* of `src/interpret/translate-pairs.test.ts` holds each pair's texts to rows 5 to 7's.
 
 ## Closed files
 
@@ -59,20 +61,20 @@ Story `rulings-close-tables-refactor.md`, of `grammar-rulings.md#close-tables-re
 - `src/grammar/residue/contrary.ts`
 - `docs/grammar/intermediate/contrary-to.md` (C6's style tail still reads `#channel-zone`)
 - `docs/meta/grammar-exceptions.md` (generated; `npm run grammar-exceptions -- --write` again when a later cluster changes a row's exception)
+- `src/parse/enforce-rows.ts`, `src/parse/enforce-rows.test.ts`, `src/parse/invalid-forms.test.ts`
+- `src/grammar/hinge.ts`
+- `src/interpret/translate-conditions.ts`, `src/interpret/translate-pairs.ts`, `src/interpret/translate-pairs.test.ts`, `src/interpret/translate-say.ts`
 
 ## Clusters left
 
-In order. `src/parse/enforce-rows.test.ts` and `src/parse/invalid-forms.test.ts` hold cases of rows from C3: it edits only its own rows' cases there, found by `grep -n '<row id>'`, and the two files close with C3 (C2a changed three cases of `enforce-rows.test.ts`, lines 872-903, and C2b one case of `invalid-forms.test.ts`, line 451).
+In order.
 
-1. **C3, a sides row's error** (D11): `src/parse/enforce-rows.ts:755-792` (`runSidesRow`), its cases in `src/parse/enforce-rows.test.ts`, and any test that pins the detail of `hookSameRole`, `rangeEndpointKind` or `stackedHookResume`.
-2. **C4, the say pair texts** (D8): `src/grammar/hinge.ts:43-100`, `src/interpret/translate-say.ts` (~5k), `src/interpret/translate-pairs.ts` (~2k), `src/interpret/translate-conditions.ts` (the `sayOut` site), `docs/meta/solver.md#holders-and-say-words` if a cite's quote moves. `src/interpret/fixtures/solve-say.lp` must show no diff.
-3. **C5, frame keys with no construction id** (D2): `docs/meta/interpreter.md:34-39` (`#classification-table`; the anchor `#construction-ids` does not exist and is added there), the notes on `slot:th` (`src/grammar/feelings/more.ts:25`) and `slot:newMember` (`src/grammar/joins/universals.ts:258`).
-4. **C6, the close** (D13, D14, D15, D16, D17, D18): `grammar-rows --check` per changed grammar file, `grammar-rows --render --write`, `unassigned-rows --write`, the stamps, `engine-diff --diff`, the full verify, the style tail for the grammar prose the story changed (`number-roles.md#number-as-degree` and `contrary-to.md#channel-zone` so far), and the report's line per item.
+1. **C5, frame keys with no construction id** (D2): `docs/meta/interpreter.md:34-39` (`#classification-table`; the anchor `#construction-ids` does not exist and is added there), the notes on `slot:th` (`src/grammar/feelings/more.ts:25`) and `slot:newMember` (`src/grammar/joins/universals.ts:258`).
+2. **C6, the close** (D13, D14, D15, D16, D17, D18): `grammar-rows --check` per changed grammar file, `grammar-rows --render --write`, `unassigned-rows --write`, the stamps, `engine-diff --diff`, the full verify, the style tail for the grammar prose the story changed (`number-roles.md#number-as-degree` and `contrary-to.md#channel-zone`), and the report's line per item.
 
 ## Open files
 
-- `src/interpret/translate-say.ts`: C2b's edit is in (`zoneOf` returns no row for a channel with a hosted term). C4 edits the say wrap there.
-- `src/parse/enforce-rows.test.ts`, `src/parse/invalid-forms.test.ts`: C3's cases, as above.
+None.
 
 ## Facts
 
@@ -92,14 +94,19 @@ In order. `src/parse/enforce-rows.test.ts` and `src/parse/invalid-forms.test.ts`
 
 **Checks through C2b.** `grammar-rows --check src/grammar/residue/contrary.ts`: 18 rows, 0 findings. Stamp confirmed: `contrary-to.md#contrary-to-stance`. `grammar-rows --render` and `page-readers` are up to date. `engine-diff --diff` after C2b: no `changed` line; added are the example sentence and its substitutions (the `uom … blarl` forms, each `accept`, `reject standInHost` or `reject zoneKind`), beside phase 1's lines. The full `verify` passed at the end of phase 4.
 
+**Decision 11 as built** (phase 5). `runSidesRow` (`src/parse/enforce-rows.ts`) names, in every error, the nearest word on each side that is there, past the partner's skip letters, around the word the row runs on; a side with no word adds nothing, and a nearest word that is no partner (no letter) is still named. Only `stackedHookResume` changed what it prints, with a side missing; no rejection id changed, and `invalid-forms.test.ts` needed no edit.
+
+**CF8 as built** (phase 5). The three say pairs of `src/grammar/hinge.ts` (`hinge.if`, `hinge.only-if`, `hinge.iff` over `say`) spell the say term `say(Who, Part, Reach, Answer, Ending, Out)` and write the program's variable `P` (`fits(c(Id), P)`, `holds(P)`; `fits(P, o(Id))`, `holds(neg(say(Who, Part, Reach, Answer, Ending, P)))`). `sayOutcomeRules(hinge: PairFrame, say: PairFrame): SolverRule[] | undefined` (`src/interpret/translate-pairs.ts`) returns the pair's rules with the say term taken off, and throws on a text whose say term is not there once, on the outcome's slot (`Out` in the head, or the variable its body fits to `o(Id)`); `hinge` (`src/interpret/translate-conditions.ts`) takes them in place of `rowRules(5 to 7)` when the wrap is a say word's, and leaves the reading with no row when the pair has no rules. Its wrap still writes the say term on the outcome's slot. `src/interpret/translate-say.ts` took no edit. `docs/meta/solver.md#holders-and-say-words` is unchanged, the cite's quote still there.
+
+**Checks through C4.** `grammar-rows --check src/grammar/hinge.ts`: 13 rows, 0 findings. `grammar-rows --render` is up to date and `grammar-exceptions --write` left `docs/meta/grammar-exceptions.md` unchanged; no stamp went stale. `engine-diff --diff` after C4: no `changed` line, and the same lines as after C2b (the two added example sentences with their substitutions, and the 4 realize removals). The full `verify` passed at the end of phase 5.
+
 **Repros still open, 2026-12-16, at the branch's fork from `main`:**
 
 - *CT1*, `npm run -s class-row -- overlay:clause_hinge`: the gloss-override keys print as `overlay:clause_hinge:*:while`, `:*:while.only`, `:*:until`, `:*:by`, `:*:before`, `:*:after`, `:*:as-of.ledger`, `:*:as-of.bookmark`, beside the per-letter `overlay:clause_hinge:th`, `:g`, `:h`. Unchanged; nothing to do.
 - *CT2*, `class-row -- --ids slot unit | grep -B1 '(none)'`: `slot:newMember` (`src/grammar/joins/universals.ts:258`, note ends *No construction id*) and `slot:th` (`src/grammar/feelings/more.ts:25`, note ends *No construction id yet: today it reads as `lexReading:ordinary`*) print `ids: (none)`. So do `slot:grounds`, `slot:listener`, `slot:addressees`, `unit:predicate` and `unit:writingSpan`, which the item does not name. Both named keys are written by the scope stage from the word's shape (`src/parse/scope.ts:345-348,522`), not from a construction id.
-- *CF8*: the say pair exceptions of `src/grammar/hinge.ts:46-96` write `C` and `S` (`fits(c(Id), C)`, `fits(S, o(Id))`).
-- *Decision 11*: `node scripts/parse.mjs 'zazozon oer wemem zahelan vezuvel.'` → `ERROR zazozon oer wemem: stacked range hook -r …`, the span. `runSidesRow` (`src/parse/enforce-rows.ts:774`) still names the hook alone when a required side is missing (`throw new ConstructionError(row.rejection, placed.word.raw)`). The rows it runs: `hookSameRole`, `rangeEndpointKind`, `stackedHookResume`.
+- *CF8*: the say pair exceptions were open at the fork and are settled (phase 5), as *decision 11* is.
 
-**Rules that settled each item so far** (for D16's report): CT1 unchanged; CT7 already settled (rule 4, it keeps `handDepth`); decision 3 by rule 1, as its User decision says; decision 12 by option (a) of its User decision, the rows that mean a number word alone by rule 1 (the pages teach the offset and the hand count as numbers); CF1 by rule 1; CF3 as Text, the field gone; CF4 already settled; CF2 by rule 8, review later, ledger line `rulings-close-tables-refactor-1`.
+**Rules that settled each item so far** (for D16's report): CT1 unchanged; CT7 already settled (rule 4, it keeps `handDepth`); decision 3 by rule 1, as its User decision says; decision 12 by option (a) of its User decision, the rows that mean a number word alone by rule 1 (the pages teach the offset and the hand count as numbers); CF1 by rule 1; CF3 as Text, the field gone; CF4 already settled; CF2 by rule 8, review later, ledger line `rulings-close-tables-refactor-1`; decision 11 by option (a) of its User decision, as Text; CF8 as Text.
 
 ## Decisions settled
 
@@ -119,8 +126,10 @@ In order. `src/parse/enforce-rows.test.ts` and `src/parse/invalid-forms.test.ts`
 - **CF2, the reader reads only the stand-in** (autonomous, *Following the grammar*): reading every hosted word of the zone's stance would change the readings of forms the item does not name (`uom hwuvul blalazun`, `uom thebam blalazur`), so that is a follow-up.
 - **CF2, no solver row and no realizer rule** (autonomous, *Code shape*): what a zone channel's grounds are in the program is an encoding no page states, and the realizer's zone has no clause writer at its stage; both are follow-ups, and the solver says `noRow`.
 - **CF4 changes nothing** (autonomous, *Pages and tools in line*): the slot already names the as-of glosses only.
+- **Decision 11, the span when a side is missing** (autonomous, *Code shape*): the nearest word on each side that is there, whether or not it fits the partner, since those are the words the row compared.
+- **CF8, the say term's fields by name** (autonomous, *Code shape*): `say(W, P, R, A, E, …)` holds `P` as the part, so a text could not also write the program's variable `P`; `Who`, `Part`, `Reach`, `Answer`, `Ending` are the names `solve-say.ts` and `zoneOf` give the fields.
+- **CF8, the wrap still places the say term** (autonomous, *Code shape*): a denied outcome's sign and swap (`RuleFill.sign`, `deny`) run on the bare slot, and the texts state only the plain forms, so the reader checks where each text puts the say term and `hinge`'s wrap writes it there; the programs are unchanged.
 
 Open, each the owner's to settle in its cluster, none the user's:
 
 - **CT2, an id or a sentence** (autonomous, *Pages and tools in line*): leaning to the sentence in `interpreter.md`, since no construction gives either key.
-- **Decision 11, the span when a side is missing** (autonomous, *Code shape*): the words that are there.
