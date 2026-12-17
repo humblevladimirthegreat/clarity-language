@@ -213,7 +213,7 @@ describe("parse field keys", () => {
   });
 
   it("matches restrictor reading, not a join", () => {
-    const text = "zahelan vozuyel hol. zazozon zol vowurol.";
+    const text = "zahelan vozuyel hanurul hol. zazozon zol vowurol.";
     assert.deepEqual(raws(text, "reading=restrictor"), ["hol"]);
     assert.deepEqual(raws(text, "reading=join,series=o"), ["zol"]);
   });

@@ -136,6 +136,7 @@ export const PLACEMENT: Readonly<Record<string, string>> = {
   "sakes|bars.md#bars": "Comparison bars",
   "restrictors|list-structure.md#respectively": "Restrictors (`/h/` / `/w/`)",
   "restrictors|more-occasions.md#unspecified-member-r": "Restrictors (`/h/` / `/w/`)",
+  "restrictors|more-occasions.md#more-occasions": "Restrictors (`/h/` / `/w/`)",
   "roles|*": "Role compounds",
   "roles|role-parts.md#content-of-the-event": "Role letter + `w` + vowel + consonant",
   "intention|intention.md#plan": "Role-letter structure",

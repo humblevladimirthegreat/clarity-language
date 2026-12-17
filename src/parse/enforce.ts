@@ -73,7 +73,7 @@ import { enforceAt, enforceMainClause, enforceSidesRow, type Sides } from "./enf
 import { failureRow } from "./enforce-failure.js";
 import { enforceWord, enforceUnpicked, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
 import { enforceBindings } from "./enforce-binding.js";
-import { DIRECTIVE_ACTS, enforceOffsets, enforceForcePair, enforceTurnWordMods, structureVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
+import { DIRECTIVE_ACTS, enforceOffsets, enforceForcePair, enforceTurnWordMods, structureVisitor, citesOneWord, restrictorVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
 
 /**
  * A sentence error that names the grammar rule it breaks: a rejection id with a row in the grammar registry, whose
@@ -251,6 +251,8 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
       if (node.kind === "vp") for (const part of node.coord.parts) for (const item of part.itemUnits ?? []) enforceOnePerRole(item.units);
     },
   });
+  // After every other rule: a restrictor that needs an occasion and has none (more-occasions.md#more-occasions).
+  visitResult(result, restrictorVisitor(citesOneWord(result)));
 }
 
 /**
