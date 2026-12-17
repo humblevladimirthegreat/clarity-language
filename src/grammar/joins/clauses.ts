@@ -303,7 +303,7 @@ export const grammar = {
       advice: "For a choice between clauses, use `xel`; for *and something else happened*, `xam xar`.",
       message: "`xual`, `xuel` and a clause join on -r (`xar`, `xur`) join no clauses: each only stands for a clause of its own (`xual.`, `zazozon vowurol xam xar.`); for a choice between clauses use `xel`",
       cite: [
-        { anchor: "joins.md#clause-joins", quote: "A join word that ends in `-r`, and `xual`, only stand for a clause this way: they never join two clauses." },
+        { anchor: "joins.md#clause-joins", quote: "Join words that end in `-r`, and `xual`, only stand for a clause this way: they never join two clauses." },
         { anchor: "joins.md#clause-joins", quote: "Put one between two clauses, or first in a sentence with a clause right after it, and the sentence has no reading." },
         { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "The `ua` and `ue` words on `x`, and the `x` words on `-r`, don't go between two clauses: each only stands for a clause of its own ([clause joins](/joins#clause-joins))." },
       ],

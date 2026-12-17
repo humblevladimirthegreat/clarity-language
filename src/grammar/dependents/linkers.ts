@@ -75,14 +75,14 @@ export const grammar = {
       cite: [
         {
           anchor: "sentence-linkers.md#past-a-period",
-          quote: "With no sentence right before, as at the start of a conversation, after a goodbye, or at the start of a quote, these words have nothing to read, so a sentence that opens with one of them there is not a sentence, and neither is a short reply.",
+          quote: "With no sentence right before, as at the start of a conversation, after a goodbye, or at the start of a quote, these words have nothing to read, so a linker, a discourse hook, or a polar word can't open a sentence there, and a short reply there is not a sentence.",
         },
         { anchor: "sentence-linkers.md#past-a-period", quote: "A conversation can't open with *yes* or with *however*." },
         { anchor: "sentence-linkers.md#past-a-period", quote: "Inside a [quote](/spans#writing), the sentence before is one of the quoted sentences, and the first sentence in a quote has none." },
         { anchor: "sentence-linkers.md#past-a-period", quote: "`yaol` before a goodbye still reads the sentence before it" },
         {
           anchor: "word-reach.md#past-the-period",
-          quote: "The sentence before has no fallback either: with none there, a sentence that opens with a linker, a discourse hook, or a polar word is not a sentence, and neither is a short reply.",
+          quote: "The sentence before has no fallback either: with none there, a linker, a discourse hook, or a polar word can't open a sentence, and a short reply is not a sentence.",
         },
       ],
       accept: [
