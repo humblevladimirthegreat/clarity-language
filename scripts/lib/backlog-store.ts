@@ -123,6 +123,7 @@ const UPGRADE_STEPS: UpgradeSteps = {
   6: sessionBuildClaims,
   7: settingsInStore,
   8: sessionBuildNames,
+  9: noAgentSettings,
 };
 
 /**
@@ -256,6 +257,20 @@ function sessionBuildNames(store: StoreUpgrade): void {
     events++;
   }
   store.log(`session build names: ${events} event(s) rewritten`);
+}
+
+/** The settings rows that version 10 no longer has: the phase owner's model and the checker's, now fixed. */
+const RETIRED_SETTINGS = ["owner", "checker"] as const;
+
+/**
+ * The step from version 9: the settings rows `owner` and `checker` are removed, since a story's own `model` and
+ * `effort` set its phase owners' and the run merger, auditor and retro run at a fixed model and effort. The events
+ * that set them are kept as written.
+ */
+function noAgentSettings(store: StoreUpgrade): void {
+  const held = RETIRED_SETTINGS.filter((id) => Object.hasOwn(store.records().settings, id));
+  for (const id of held) store.remove({ kind: "settings", id });
+  store.log(held.length ? `retired settings removed: ${held.join(", ")}` : "no retired settings to remove");
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);

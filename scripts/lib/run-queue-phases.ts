@@ -23,7 +23,7 @@ import { changedFiles, resultPath, statusEntries } from "./run-queue-procs.ts";
 import { type RebaseConflicts, readConflicts } from "./rebase-conflicts.ts";
 import { DRIVER_FIX } from "./launch-requests.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt, verifyFixPrompt } from "./run-queue-prompts.ts";
-import { type RunnerSettings, countedMerge, resolveModel, type Transport } from "./run-queue-settings.ts";
+import { type RunnerSettings, checkerAgent, countedMerge, ownerModel, resolveModel, type Transport } from "./run-queue-settings.ts";
 import { changesBy, closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
 import { type Outcome, blockingDirtyPaths, EFFORTS, reportOutcome, reportIncidents, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
 import { blocked } from "./run-queue-park.ts";
@@ -85,10 +85,9 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     if (before.used >= ceiling) return tr.stop(id, `window: the 7-day window is at ${before.used}%, ceiling ${ceiling}%. Resume after the window frees up`, "runner");
     tr.deps.log(`run-queue: ${id} phase ${phase} (cap ${phaseCap})${rest ? " (rest)" : ""} starts: 7d ${before.used}% (ceiling ${ceiling}%)`);
     // Resolved once, so the launch and the phase's records agree on the owner's model: the story's own `model` on
-    // main, over `owner` and `fableOverride`; else the `owner` setting, which `standingOf` has already put through
-    // `fableOverride` when the settings leave it out, so an explicit `owner` wins over the override.
+    // main, over `fableOverride`; else `OWNER_MODEL` through `fableOverride`.
     const s = tr.settings;
-    const model = story.spec.model ?? s.owner.model;
+    const model = story.spec.model ?? ownerModel(s);
     tr.begin(id, cwd, phaseStep(phase), before);
     // The owner runs at the story's own `effort`; a story with none stopped above.
     const launch: PhaseLaunch = { rest, model, effort: story.spec.effort, fableOverride: s.fableOverride, contextThreshold: s.contextThreshold, ...sessionTransport(tr) };
@@ -580,7 +579,7 @@ async function verifyAfterRebase(tr: QueueRun, id: string, cwd: string): Promise
   const launch = { role: "run-merger", id, tag: "verify" } as const;
   const result = resultPath(cwd, launch);
   const s = tr.settings;
-  const run = await tr.deps.agent({ ...launch, model: s.checker.model, effort: s.checker.effort, cwd, prompt: verifyFixPrompt(id, cwd, result), ...sessionTransport(tr) });
+  const run = await tr.deps.agent({ ...launch, ...checkerAgent(s), cwd, prompt: verifyFixPrompt(id, cwd, result), ...sessionTransport(tr) });
   queueRunSession(tr, id, run.session);
   if (run.result === null) return tr.stop(id, `${failed}, and the run merger's fix wrote no result; ${see}, and ${run.log}`, "story");
   const parsed = verifyFixSchema.safeParse(run.result);
@@ -634,7 +633,7 @@ export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step
   const result = resultPath(cwd, { id, role: "run-merger" });
   const s = tr.settings;
   const lineFields = conflicts ? { lineFields: { conflicts } } : {};
-  const run = await tr.deps.agent({ role: "run-merger", id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: mergerPrompt(id, cwd, result), ...lineFields, ...sessionTransport(tr) });
+  const run = await tr.deps.agent({ role: "run-merger", id, ...checkerAgent(s), cwd, prompt: mergerPrompt(id, cwd, result), ...lineFields, ...sessionTransport(tr) });
   queueRunSession(tr, id, run.session);
   if (run.result === null) return tr.stop(id, `the rebase onto main needs the user: see ${run.log}`, "story");
   const parsed = mergerResultSchema.safeParse(run.result);
@@ -718,7 +717,7 @@ async function audit(tr: QueueRun, id: string, cwd: RunCheckout): Promise<void> 
     await tr.checkStop(id, "the audit");
     tr.deps.step(id, "audit");
     tr.begin(id, cwd, "audit");
-    const run = await tr.deps.agent({ role: "auditor", id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: auditorPrompt(story.spec.standing ?? story.spec.epic ?? "", id, added, cwd), ...sessionTransport(tr) });
+    const run = await tr.deps.agent({ role: "auditor", id, ...checkerAgent(s), cwd, prompt: auditorPrompt(story.spec.standing ?? story.spec.epic ?? "", id, added, cwd), ...sessionTransport(tr) });
     queueRunSession(tr, id, run.session);
     tr.deps.log(`run-queue: ${auditLogLine(id, run)}`);
     tr.spend(id);
@@ -774,7 +773,7 @@ async function retro(tr: QueueRun, id: string, cwd: string): Promise<RetroRun> {
   tr.begin(id, cwd, "retro");
   const pack = await retroPack(tr, id, cwd);
   const prompt = retroPrompt(id, tr.get(id).life.sessions ?? [], inefficient, spentLine(tr, id), pack, s.fableOverride);
-  const run = await tr.deps.agent({ role: "retro", id, model: s.checker.model, effort: "medium", cwd, prompt, ...sessionTransport(tr) });
+  const run = await tr.deps.agent({ role: "retro", id, model: checkerAgent(s).model, effort: "medium", cwd, prompt, ...sessionTransport(tr) });
   tr.deps.log(`run-queue: retro for ${id} exit ${run.exit}, log ${run.log}`);
   // One write, the retro's entry with its exit, which tells a later pass (a resume, the landing) whether to optimize.
   const { entry } = tr.spend(id, false);

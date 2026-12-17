@@ -441,11 +441,6 @@ input.priority::placeholder {
   margin-top: 0.4rem;
 }
 
-/* An owner setting, MODEL, or a checker setting, MODEL/EFFORT. */
-input.agent {
-  width: 9ch;
-}
-
 /* A backlog story's menu toggle, at the left of its second line. */
 button.menu-toggle {
   padding: 0 0.45rem;

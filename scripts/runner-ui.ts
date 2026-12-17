@@ -13,9 +13,8 @@
 // story in a slot of the running runner, its open `claude -p` session and that session's last turns (scripts/lib/live-log.ts);
 // writes as `POST /api/control/{settings,stop,reload,reload-command,start,resume,priority,skip-retro,stop-after,force-next,refill,decide,cloud,cancel,release,move-story,story-flag}`, each answering
 // `{ ok, message }` (200, 409 for a refusal, or 400 with the first issue for a body its schema refuses); `settings` writes only the keys its body gives: the run keys `ceiling`,
-// `stories`, `skipRetro`, `transport` (`process` or `session`) and `stopAt` (an ISO timestamp) and the standing keys `parallel`, `prioritize`, `fableOverride`, `haltOnPark`, `phaseCap`,
-// `contextThreshold`, `owner` (a `MODEL` word) and `checker` (a `MODEL/EFFORT` word), where an
-// absent key keeps the stored value and `null` clears it, in one settings command; `stop` with `{ when }`, one of `now`, `after-story` or `clear`, sets
+// `stories`, `skipRetro`, `transport` (`process` or `session`) and `stopAt` (an ISO timestamp) and the standing keys `parallel`, `prioritize`, `fableOverride`, `haltOnPark`, `phaseCap` and
+// `contextThreshold`, where an absent key keeps the stored value and `null` clears it, in one settings command; `stop` with `{ when }`, one of `now`, `after-story` or `clear`, sets
 // `stories` as `run-queue --stop` does; `reload` with `{ on: false }` takes a reload back; `reload-command` (`{ command }`, a
 // string, or `null` or blank to clear it) sets the shell command the launcher runs at the runner's next reload, which it does
 // not ask for (scripts/lib/reload-command.ts), with 400 for a command that is not a string and 409 for one with a line
@@ -69,7 +68,7 @@ import { LEDGER_PATH } from "./optimization-ledger.ts";
 import { backlogView } from "./lib/run-queue-status.ts";
 import { git, type GitRun } from "./lib/git-run.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
-import { DEFAULT_PARALLEL, limitsLine, parseAgentSetting, parseOwnerSetting, standingOf, storyStanding } from "./lib/run-queue-settings.ts";
+import { DEFAULT_PARALLEL, limitsLine, standingOf, storyStanding } from "./lib/run-queue-settings.ts";
 import { sendSettings, storedSettings } from "./lib/runner-settings-store.ts";
 import { askReload, askStop, isRunning, readLockChecked } from "./lib/runner-lock.ts";
 import {
@@ -250,27 +249,9 @@ function edited(r: StoryEditResult): Answer {
 }
 
 /**
- * The settings' `owner` or `checker` as the body gives it: the owner's `MODEL` word as its model, the checker's
- * `MODEL/EFFORT` word as its model and effort, a blank one as null (the default), and a value of another type as given,
- * for the store's schema to name; null for a word of the wrong shape.
- */
-function agentKey(key: "owner" | "checker", value: unknown): { value: unknown } | null {
-  if (typeof value !== "string") return { value };
-  if (value.trim() === "") return { value: null };
-  const agent = key === "owner" ? parseOwnerSetting(value.trim()) : parseAgentSetting(value.trim());
-  return agent ? { value: agent } : null;
-}
-
-/** What `agentKey` refuses, by key. */
-const AGENT_SHAPES = {
-  owner: "owner must be a MODEL, such as opus (each story's own effort sets its phase owners'), or empty for the default",
-  checker: "checker must be MODEL/EFFORT, such as opus/high, or empty for the default",
-} as const;
-
-/**
  * Sets only the keys the body gives, with one settings command as the writer `ui` (`settings-set`): the run keys
  * `ceiling`, `stories`, `skipRetro` and `transport` (`process` or `session`), the standing keys `parallel`, `prioritize`, `fableOverride`, `haltOnPark`,
- * `phaseCap`, `contextThreshold`, `owner` (a `MODEL` word) and `checker` (a `MODEL/EFFORT` word), each blank for the default, and `stopAt`, an ISO timestamp the page resolved from its time picker. An absent key keeps the stored value and a
+ * `phaseCap` and `contextThreshold`, each blank for the default, and `stopAt`, an ISO timestamp the page resolved from its time picker. An absent key keeps the stored value and a
  * `null` one clears it, so the page can send the one field the user changed, and a `stories` a merge counted down
  * since the page last read it is never written back. A value the settings' schema refuses (a bad `parallel` or
  * `prioritize`, a non-boolean `fableOverride`, `haltOnPark` or `skipRetro`, a `transport` other than `process` or
@@ -278,15 +259,10 @@ const AGENT_SHAPES = {
  */
 function settings(root: Checkout, body: ActionBody<"settings">): Answer {
   const runKeys = (["ceiling", "stories", "skipRetro", "transport", "stopAt"] as const).filter((k) => k in body);
-  const standingKeys = (["parallel", "prioritize", "fableOverride", "haltOnPark", "phaseCap", "contextThreshold", "owner", "checker"] as const).filter((k) => k in body);
+  const standingKeys = (["parallel", "prioritize", "fableOverride", "haltOnPark", "phaseCap", "contextThreshold"] as const).filter((k) => k in body);
   // A value of the wrong type goes to the store as given, whose schema names it; an absent key is left out, so it keeps the stored value.
   const given = (k: string): unknown => (body as Record<string, unknown>)[k] ?? null;
   const keys: Record<string, unknown> = Object.fromEntries([...runKeys, ...standingKeys].map((k) => [k, given(k)]));
-  for (const k of (["owner", "checker"] as const).filter((key) => key in body)) {
-    const agent = agentKey(k, given(k));
-    if (agent === null) return replied({ ok: false, message: `runner-ui: ${AGENT_SHAPES[k]}` });
-    keys[k] = agent.value;
-  }
   const sent = sendSettings(root, { kind: "settings-set", keys }, "ui");
   if (!sent.ok) return replied({ ok: false, message: sent.refusal });
   const set = sent.settings;
@@ -296,11 +272,6 @@ function settings(root: Checkout, body: ActionBody<"settings">): Answer {
     if (k === "parallel") return `parallel ${set.parallel ?? `${DEFAULT_PARALLEL} (default)`}`;
     if (k === "prioritize") return `prioritize ${set.prioritize ?? "priority (default)"}`;
     if (k === "phaseCap" || k === "contextThreshold") return `${k} ${set[k] ?? standingOf(set)[k]}${set[k] === null ? " (default)" : ""}`;
-    if (k === "owner") return `owner ${(set.owner ?? standingOf(set).owner).model}${set.owner === null ? " (default)" : ""}`;
-    if (k === "checker") {
-      const agent = set.checker ?? standingOf(set).checker;
-      return `checker ${agent.model}/${agent.effort}${set.checker === null ? " (default)" : ""}`;
-    }
     return `${k} ${set[k] ? "on" : "off"}`;
   });
   const names = standingKeys.join(" and ");

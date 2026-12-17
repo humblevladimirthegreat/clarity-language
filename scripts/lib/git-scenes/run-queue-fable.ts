@@ -15,7 +15,7 @@ import { STORE_VERSION_FILE } from "../run-queue-reload.ts";
 import { world, writeWorldFiles } from "../run-queue-world.ts";
 
 /** The runner's settings the scenes start from, besides the override. */
-export const DEFAULTS = { owner: null, checker: null };
+export const DEFAULTS = {};
 
 /** Main's files: what git ignores (the world's run worktrees and the runner's `tmp/`), the store version file at this code's version, which each merge reads, and `x.md`. */
 const BASE = { files: { ".gitignore": "wt/\ntmp/\n", [STORE_VERSION_FILE]: `{ "version": ${STORE_VERSION} }\n`, "x.md": "x\n" } };

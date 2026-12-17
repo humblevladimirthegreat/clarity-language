@@ -340,8 +340,7 @@ const decideSchema = z
 const ACTION_SCHEMAS = {
   /**
    * The run keys `ceiling`, `stories`, `skipRetro`, `transport` and `stopAt` (an ISO timestamp) and the standing keys `parallel`,
-   * `prioritize`, `fableOverride`, `haltOnPark`, `phaseCap`, `contextThreshold`, `owner` and `checker` (each a
-   * `MODEL/EFFORT` word): an absent key keeps the stored value and `null` clears it. Each is taken as given: the store
+   * `prioritize`, `fableOverride`, `haltOnPark`, `phaseCap` and `contextThreshold`: an absent key keeps the stored value and `null` clears it. Each is taken as given: the store
    * checks the values and names a bad one (a 409).
    */
   settings: z.object({
@@ -356,8 +355,6 @@ const ACTION_SCHEMAS = {
     haltOnPark: z.unknown().optional(),
     phaseCap: z.unknown().optional(),
     contextThreshold: z.unknown().optional(),
-    owner: z.unknown().optional(),
-    checker: z.unknown().optional(),
   }),
   stop: z.object({ when: z.enum(STOP_WHENS, { error: `when must be one of ${STOP_WHENS.join(", ")}` }) }),
   /** `on: false` takes a reload back; absent asks for one. */

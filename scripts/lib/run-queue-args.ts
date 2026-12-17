@@ -3,7 +3,7 @@
  * `scripts/run-queue.ts` reads them at its entry point.
  */
 import { CliRefusal, type CliIo, type CliSpec, defineCli, type Parsed } from "../../src/define-cli.mjs";
-import { STOP_WHENS, type Parallel, type StopWhen, isParallel, isStopWhen, parallelWord, parseAgentSetting, parseOwnerSetting, TRANSPORTS, type Transport } from "./run-queue-settings.ts";
+import { STOP_WHENS, type Parallel, type StopWhen, isParallel, isStopWhen, parallelWord, TRANSPORTS, type Transport } from "./run-queue-settings.ts";
 import { validCeiling } from "./run-queue-state.ts";
 import { nextTimeOfDay } from "./runner-stops.ts";
 
@@ -19,8 +19,6 @@ export type QueueArgs = {
   /** `--transport`: how this run's agents are launched; absent clears a stored one on a fresh start. */
   transport?: Transport;
   parallel?: Parallel;
-  owner?: { model: string };
-  checker?: { model: string; effort: string };
   /** `--fable-override` (true) or `--no-fable-override` (false), the later one winning; absent keeps the file's. */
   fableOverride?: boolean;
   when?: StopWhen;
@@ -29,11 +27,6 @@ export type QueueArgs = {
   /** `--stop-at HH:MM`: the local time of day to start no new story from, as typed. */
   stopAt?: string;
 };
-
-/** A `MODEL/EFFORT` value's check, naming what it wanted. */
-const agentSetting = (value: string): true | string => parseAgentSetting(value) !== null || "MODEL/EFFORT, such as opus/high";
-/** A `MODEL` value's check: the owner's effort is each story's own `effort`. */
-const ownerSetting = (value: string): true | string => parseOwnerSetting(value) !== null || "a MODEL, such as opus; each story's own `effort` sets its phase owners' effort";
 
 /** The runner's command line; `scripts/run-queue.ts` reads it through `defineCli`, and `queueArgs` turns the reading into `QueueArgs`. */
 export const QUEUE_SPEC = {
@@ -44,8 +37,8 @@ export const QUEUE_SPEC = {
     "again as a child and copies the child's output to the terminal and to tmp/logs/queue/runner.log (appended to by\n" +
     "each launch), exiting with its code (128 plus the signal's number when a signal ended it); a child that exits for\n" +
     "a reload is started again, with no flags, on the code as it now stands. A run needs a limit, from --stories or\n" +
-    "--ceiling or from the runner's settings in the backlog's store. --parallel, --owner, --checker and the\n" +
-    "fable flags each set the standing key of that name, which carries over to later launches.",
+    "--ceiling or from the runner's settings in the backlog's store. --parallel and the fable flags\n" +
+    "each set the standing key of that name, which carries over to later launches.",
   flags: {
     resume: {
       type: "boolean",
@@ -112,11 +105,9 @@ export const QUEUE_SPEC = {
         "a story but another refill. Each slot gets the whole leaf cap; the slots' writes in the main checkout and their merges go\n" +
         "one at a time. A stop in one slot stops the runner once the other stories' running steps finish",
     },
-    owner: { type: "string", value: "MODEL", check: ownerSetting, help: "the phase owner's model (default opus); each phase owner runs at its story's own `effort`" },
-    checker: { type: "string", value: "MODEL/EFFORT", check: agentSetting, help: "the model and effort of the run merger and the auditor, and the retro's model (default opus/high; the retro runs at medium)" },
     "fable-override": {
       type: "boolean",
-      help: "set the standing key `fableOverride` on: each `opus` launch runs on `fable`, except an `owner` or `checker` the file sets (the later of the two fable flags wins)",
+      help: "set the standing key `fableOverride` on: each `opus` launch runs on `fable`, except a phase owner's whose story names its `model` (the later of the two fable flags wins)",
     },
     "no-fable-override": { type: "boolean", help: "set the standing key `fableOverride` off (the later of the two fable flags wins)" },
     stop: {
@@ -192,8 +183,6 @@ export function queueArgs({ flags, args, given }: Parsed<typeof QUEUE_SPEC>, arg
   if (flags.ceiling !== undefined) out.ceiling = Number(flags.ceiling);
   if (flags.stories !== undefined) out.stories = Number(flags.stories);
   if (flags.parallel !== undefined) out.parallel = parallelWord(flags.parallel) as Parallel;
-  if (flags.owner !== undefined) out.owner = parseOwnerSetting(flags.owner)!;
-  if (flags.checker !== undefined) out.checker = parseAgentSetting(flags.checker)!;
   if (flags["stop-at"] !== undefined) out.stopAt = flags["stop-at"];
   const words = [args.when, args.story].filter((w): w is string => w !== undefined);
   if (words.length) {

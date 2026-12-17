@@ -3,8 +3,8 @@
 // runner's status. The command line's spec, which the help prints, is in scripts/lib/run-queue-args.ts.
 //
 // Every setting lives in the backlog's store, one row per key (scripts/lib/run-queue-settings.ts,
-// scripts/lib/runner-settings-store.ts): the standing keys (`owner`, `checker`, `parallel`, `fableOverride`, `haltOnPark`,
-// `phaseCap`, `contextThreshold`, `prioritize`; null is the default) and the run keys. Each change is one settings
+// scripts/lib/runner-settings-store.ts): the standing keys (`parallel`, `fableOverride`, `haltOnPark`, `phaseCap`,
+//, `contextThreshold`, `prioritize`; null is the default) and the run keys. Each change is one settings
 // command, computed from the settings the store holds when it applies: a launch writes the run keys and each standing
 // setting its flag gives, clears the reload and sets a `stories` of 0 to null (a launch a reload made keeps the 0), a
 // stop request writes its `stories`, a reload request its reload, and the runner its count of merges. The running
@@ -1198,7 +1198,7 @@ async function main(): Promise<void> {
     console.log(asked.message);
     return;
   }
-  const flags: LaunchFlags = { ceiling: args.ceiling, stories: args.stories, skipRetro: args.skipRetro, transport: args.transport, parallel: args.parallel, owner: args.owner, checker: args.checker, fableOverride: args.fableOverride };
+  const flags: LaunchFlags = { ceiling: args.ceiling, stories: args.stories, skipRetro: args.skipRetro, transport: args.transport, parallel: args.parallel, fableOverride: args.fableOverride };
   const refusal = launchRefusal(REPO_ROOT, flags, reloaded);
   if (refusal) {
     console.error(refusal);

@@ -1,4 +1,4 @@
-// The runner's settings (docs/meta/procedures/queues.md#the-settings): the standing settings (owner, checker, parallel,
+// The runner's settings (docs/meta/procedures/queues.md#the-settings): the standing settings (parallel,
 // the Fable override, halt on park, the phase cap, the context threshold, the order of new stories), which carry over
 // from one launch to the next, and the run keys (the ceiling, the stories left, a reload, skipRetro, the stops at a time
 // and after a story, the story to take next, and the transport its agents are launched by). The backlog's store holds them, one row per key; this module is their
@@ -8,7 +8,7 @@ import { z } from "zod";
 import type { Backlog } from "./backlog.ts";
 import { TRANSPORTS, type Transport } from "./full-runs-line.ts";
 import { STOP_WHENS } from "./runner-api.ts";
-import { DEFAULT_CEILING_HEADROOM, DEFAULT_CEILING_MAX, DEFAULT_CHECKER, DEFAULT_OWNER, validCeiling, type AgentSetting, type OwnerSetting } from "./run-queue-state.ts";
+import { CHECKER, DEFAULT_CEILING_HEADROOM, DEFAULT_CEILING_MAX, OWNER_MODEL, validCeiling } from "./run-queue-state.ts";
 
 const STAMP_PARTS = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
@@ -75,10 +75,6 @@ export type RunLimits = { ceiling: number | null; stories: number | null; reload
 
 /** The runner's standing settings, defaults filled in. The ceiling is the run's, never here. */
 export type QueueSettings = {
-  /** The phase owner's model, its effort being each story's own `effort`; `DEFAULT_OWNER` through `resolveAgent` when the settings leave it out. */
-  owner: OwnerSetting;
-  /** The model and effort of the run merger, the auditor and the retro, the agents that go over a run's work; `DEFAULT_CHECKER` through `resolveAgent` when the settings leave it out. */
-  checker: AgentSetting;
   /** How many stories may be under way at once, 1 to 5; `DEFAULT_PARALLEL` when the settings leave it out. */
   parallel: Parallel;
   /** Whether `resolveModel` runs each `opus` launch on `fable`; false when the settings leave it out. */
@@ -110,27 +106,27 @@ export const DEFAULT_PARALLEL = 1;
 export const DEFAULT_PHASE_CAP = 6;
 /** The context hook's own default, 200k tokens: `DEFAULT_THRESHOLD` of `scripts/hooks/count-calls.mjs`, which `context-threshold.mjs` re-exports; `count-calls.test.ts` checks that they agree. */
 export const DEFAULT_CONTEXT_THRESHOLD = 200000;
-export const NO_STANDING: StandingKeys = { owner: null, checker: null, parallel: null, fableOverride: null, haltOnPark: null, phaseCap: null, contextThreshold: null, prioritize: null };
+export const NO_STANDING: StandingKeys = { parallel: null, fableOverride: null, haltOnPark: null, phaseCap: null, contextThreshold: null, prioritize: null };
 
 /** The model a launch runs on: `fable` for `opus` when `fableOverride` is on, `model` otherwise. The only place the swap is spelled. */
 export function resolveModel(model: string, settings: { fableOverride: boolean }): string {
   return settings.fableOverride && model === "opus" ? "fable" : model;
 }
 
-/** `agent` with its model through `resolveModel`, its effort (a checker's) kept. */
-export function resolveAgent<T extends OwnerSetting>(agent: T, settings: { fableOverride: boolean }): T {
-  return { ...agent, model: resolveModel(agent.model, settings) };
+/** The phase owner's model for a story whose front matter names none: `OWNER_MODEL` through `resolveModel`. */
+export function ownerModel(settings: { fableOverride: boolean }): string {
+  return resolveModel(OWNER_MODEL, settings);
 }
 
-/**
- * The standing settings `keys` set, each left-out one its default. A left-out owner or checker is its default through
- * `resolveAgent`; one the settings set, `opus` included, stays as set.
- */
+/** The model and effort of the run merger and the auditor, and the retro's model: `CHECKER`, its model through `resolveModel`. */
+export function checkerAgent(settings: { fableOverride: boolean }): { model: string; effort: string } {
+  return { model: resolveModel(CHECKER.model, settings), effort: CHECKER.effort };
+}
+
+/** The standing settings `keys` set, each left-out one its default. */
 export function standingOf(keys: StandingKeys): QueueSettings {
   const fableOverride = keys.fableOverride ?? false;
   return {
-    owner: keys.owner ?? resolveAgent(DEFAULT_OWNER, { fableOverride }),
-    checker: keys.checker ?? resolveAgent(DEFAULT_CHECKER, { fableOverride }),
     parallel: keys.parallel ?? DEFAULT_PARALLEL,
     fableOverride,
     haltOnPark: keys.haltOnPark ?? false,
@@ -159,8 +155,8 @@ function isIsoTimestamp(text: string): boolean {
 
 /** The standing keys of `settings` alone. */
 export function standingKeys(settings: StandingKeys): StandingKeys {
-  const { owner, checker, parallel, fableOverride, haltOnPark, phaseCap, contextThreshold, prioritize } = settings;
-  return { owner, checker, parallel, fableOverride, haltOnPark, phaseCap, contextThreshold, prioritize };
+  const { parallel, fableOverride, haltOnPark, phaseCap, contextThreshold, prioritize } = settings;
+  return { parallel, fableOverride, haltOnPark, phaseCap, contextThreshold, prioritize };
 }
 
 /**
@@ -183,15 +179,9 @@ export function isStopWhen(word: string): word is StopWhen {
   return (STOP_WHENS as readonly string[]).includes(word);
 }
 
-/** A `MODEL/EFFORT` word as a model and effort, or null when it is not one: the `checker` setting. */
-export function parseAgentSetting(word: string): AgentSetting | null {
-  const m = /^([^/\s]+)\/([^/\s]+)$/.exec(word);
-  return m ? { model: m[1]!, effort: m[2]! } : null;
-}
-
-/** A `MODEL` word as the `owner` setting, or null when it is not one (a `MODEL/EFFORT` word included: a story's `effort` sets the owner's). */
-export function parseOwnerSetting(word: string): OwnerSetting | null {
-  return /^[^/\s]+$/.test(word) ? { model: word } : null;
+/** Whether `word` is a model word, such as `opus` or `fable`: one word with no `/` (a story's `model`, `conduct --model`). */
+export function isModelWord(word: string): boolean {
+  return /^[^/\s]+$/.test(word);
 }
 
 
@@ -199,9 +189,6 @@ export function parseOwnerSetting(word: string): OwnerSetting | null {
 const orNull = <T extends z.ZodType>(schema: T) => schema.nullish().transform((v) => v ?? null);
 /** A run flag that may be left out or null, read as false. */
 const flag = z.boolean().nullish().transform((v) => v ?? false);
-const agentSchema = z.object({ model: z.string().min(1), effort: z.string().min(1) });
-/** The `owner` setting: a model. An effort an older runner stored beside it is dropped, so the old value reads as its model. */
-const ownerSchema = z.object({ model: z.string().min(1) });
 
 /**
  * Every key of the settings, each as the store keeps it in a row of its own. A missing or null key reads as null (a
@@ -210,8 +197,6 @@ const ownerSchema = z.object({ model: z.string().min(1) });
  * with `SETTINGS_REFUSALS`.
  */
 export const settingsSchema = z.object({
-  owner: orNull(ownerSchema),
-  checker: orNull(agentSchema),
   parallel: orNull(z.literal(PARALLEL_VALUES)),
   fableOverride: orNull(z.boolean()),
   haltOnPark: orNull(z.boolean()),
@@ -240,8 +225,6 @@ export function isSettingKey(key: string): key is SettingKey {
 
 /** The message that refuses each key of the settings, given the value it was given. */
 const SETTINGS_REFUSALS: Record<SettingKey, (value: unknown) => string> = {
-  owner: () => 'owner must be null or { "model": … }',
-  checker: () => 'checker must be null or { "model": …, "effort": … }',
   parallel: parallelRefusal,
   fableOverride: () => "fableOverride must be null, true or false",
   haltOnPark: () => "haltOnPark must be null, true or false",
@@ -295,7 +278,7 @@ export function parseSetting(key: string, value: unknown): unknown {
 
 /**
  * What a launch's flags set: the run keys' `--ceiling`, `--stories`, `--skip-retro` and `--transport`, and the standing keys'
- * `--parallel`, `--owner`, `--checker` and `--fable-override` / `--no-fable-override`.
+ * `--parallel` and `--fable-override` / `--no-fable-override`.
  */
 export type LaunchFlags = {
   ceiling?: number | undefined;
@@ -303,8 +286,6 @@ export type LaunchFlags = {
   skipRetro?: boolean | undefined;
   transport?: Transport | undefined;
   parallel?: Parallel | undefined;
-  owner?: OwnerSetting | undefined;
-  checker?: AgentSetting | undefined;
   fableOverride?: boolean | undefined;
 };
 
@@ -319,8 +300,6 @@ export type LaunchFlags = {
  */
 export function launchSettings(existing: RunnerSettings | null, flags: LaunchFlags, reloaded = false, resumed = false): RunnerSettings | null {
   const standing: StandingKeys = {
-    owner: flags.owner ?? existing?.owner ?? null,
-    checker: flags.checker ?? existing?.checker ?? null,
     parallel: flags.parallel ?? existing?.parallel ?? null,
     fableOverride: flags.fableOverride ?? existing?.fableOverride ?? null,
     haltOnPark: existing?.haltOnPark ?? null,
@@ -391,16 +370,12 @@ export function limitsLine(limits: RunLimits, fallback: number | null = null): s
 }
 
 /**
- * One line for the log and `--status`: `owner opus (default), checker opus/high (default), parallel 1 (default),
- * phaseCap 6 (default), contextThreshold 200000 (default)`. The owner (a model) and checker show resolved, each followed by
- * ` (fableOverride)` when the override changed its model (before any ` (default)`), and `, fableOverride on`,
- * `, haltOnPark on` and `, prioritize largest` end the line when those keys are set.
+ * One line for the log and `--status`: `parallel 1 (default), phaseCap 6 (default), contextThreshold 200000 (default)`,
+ * and `, fableOverride on`, `, haltOnPark on` and `, prioritize largest` end the line when those keys are set.
  */
 export function standingLine(keys: StandingKeys): string {
   const s = standingOf(keys);
   const dflt = (key: keyof StandingKeys) => (keys[key] === null ? " (default)" : "");
-  const swapped = (key: "owner" | "checker", base: OwnerSetting) => (s[key].model !== base.model ? " (fableOverride)" : "");
-  const agent = (key: "owner" | "checker", word: string, base: OwnerSetting) => `${key} ${word}${swapped(key, keys[key] ?? base)}${dflt(key)}`;
   const counts = `phaseCap ${s.phaseCap}${dflt("phaseCap")}, contextThreshold ${s.contextThreshold}${dflt("contextThreshold")}`;
-  return `${agent("owner", s.owner.model, DEFAULT_OWNER)}, ${agent("checker", `${s.checker.model}/${s.checker.effort}`, DEFAULT_CHECKER)}, parallel ${s.parallel}${dflt("parallel")}, ${counts}${s.fableOverride ? ", fableOverride on" : ""}${s.haltOnPark ? ", haltOnPark on" : ""}${s.prioritize !== null ? `, prioritize ${s.prioritize}` : ""}`;
+  return `parallel ${s.parallel}${dflt("parallel")}, ${counts}${s.fableOverride ? ", fableOverride on" : ""}${s.haltOnPark ? ", haltOnPark on" : ""}${s.prioritize !== null ? `, prioritize ${s.prioritize}` : ""}`;
 }

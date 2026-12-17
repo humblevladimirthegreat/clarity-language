@@ -38,9 +38,6 @@ export const MARK_KEYS = ["stopAfter", "forceNext"] as const;
 export type MarkKey = (typeof MARK_KEYS)[number];
 
 const storyStandingSchema = z.enum(["done", "open", "missing"]);
-const agentSettingSchema = z.strictObject({ model: z.string(), effort: z.string() });
-/** The `owner` setting a launch's `--owner` sets: a model only, since a story's own `effort` sets its phase owners'. */
-const ownerSettingSchema = z.strictObject({ model: z.string() });
 
 /** What a launch's flags set (`LaunchFlags`), as a command carries them; each is checked again in the settings' schema. */
 const launchFlagsSchema = z.strictObject({
@@ -49,8 +46,6 @@ const launchFlagsSchema = z.strictObject({
   skipRetro: z.boolean().optional(),
   transport: z.enum(TRANSPORTS).optional(),
   parallel: z.number().optional(),
-  owner: ownerSettingSchema.optional(),
-  checker: agentSettingSchema.optional(),
   fableOverride: z.boolean().optional(),
 });
 

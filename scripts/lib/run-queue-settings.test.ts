@@ -9,11 +9,11 @@ import {
   limitsLine,
   NO_RUN_KEYS,
   NO_STANDING,
-  parseAgentSetting,
-  parseOwnerSetting,
+  checkerAgent,
+  isModelWord,
+  ownerModel,
   parseSettings,
   parseSettingsValue,
-  resolveAgent,
   resolveModel,
   settingsSchema,
   standingLine,
@@ -45,7 +45,7 @@ describe("run-queue settings", () => {
     assert.deepEqual(parseSettings('{"stories": 0}'), run({ stories: 0 }), "0: the run stops");
     assert.deepEqual(parseSettings('{"stories": 1, "skipRetro": true}'), run({ stories: 1, skipRetro: true }));
     assert.match(parseSettings('{"stories": 1, "skipRetro": "yes"}') as string, /skipRetro must be true or false/);
-    const all = settingsOf({ owner: { model: "fable" }, parallel: 2, ceiling: 90, reload: true });
+    const all = settingsOf({ parallel: 2, ceiling: 90, reload: true });
     assert.deepEqual(parseSettingsValue(all), all);
     // The schema parses every key the store holds, and only those.
     assert.deepEqual(Object.keys(settingsSchema.shape), Object.keys(all));
@@ -55,7 +55,7 @@ describe("run-queue settings", () => {
   it("reads phaseCap, contextThreshold and prioritize, shows them on the standing line, and refuses a bad value", () => {
     const set = parseSettings('{"stories": 1, "phaseCap": 3, "contextThreshold": 200000, "prioritize": "widest"}') as RunnerSettings;
     assert.deepEqual([standingOf(set).phaseCap, standingOf(set).contextThreshold, standingOf(set).prioritize], [3, 200000, "widest"]);
-    assert.equal(standingLine(set), "owner opus (default), checker opus/high (default), parallel 1 (default), phaseCap 3, contextThreshold 200000, prioritize widest");
+    assert.equal(standingLine(set), "parallel 1 (default), phaseCap 3, contextThreshold 200000, prioritize widest");
     assert.equal(launchSettings(set, { stories: 2 })!.prioritize, "widest", "a limit flag keeps it");
     assert.equal(parseSettings('{"stories": 1, "phaseCap": 2.5}'), "phaseCap must be null or a whole number, at least 1");
     assert.equal(parseSettings('{"stories": 1, "contextThreshold": "300k"}'), "contextThreshold must be null or a whole number of tokens above 0");
@@ -63,21 +63,15 @@ describe("run-queue settings", () => {
   });
 
   it("reads the standing keys, each null or missing one its default, and parallel 1 to 5", () => {
-    const s = parseSettings('{"stories": 1, "checker": {"model": "opus", "effort": "medium"}, "parallel": 2}') as RunnerSettings;
-    assert.deepEqual([s.owner, s.checker, s.parallel], [null, { model: "opus", effort: "medium" }, 2]);
-    assert.deepEqual(standingOf(s), { owner: { model: "opus" }, checker: { model: "opus", effort: "medium" }, parallel: 2, fableOverride: false, haltOnPark: false, phaseCap: 6, contextThreshold: 200000, prioritize: null });
-    assert.deepEqual(standingOf(NO_STANDING), { owner: { model: "opus" }, checker: { model: "opus", effort: "high" }, parallel: 1, fableOverride: false, haltOnPark: false, phaseCap: 6, contextThreshold: 200000, prioritize: null });
-    assert.match(parseSettings('{"stories": 1, "checker": {"model": "fable"}}') as string, /checker must be null or/);
-    assert.equal(standingLine(s), "owner opus (default), checker opus/medium, parallel 2, phaseCap 6 (default), contextThreshold 200000 (default)");
-    assert.equal(standingLine(NO_STANDING), "owner opus (default), checker opus/high (default), parallel 1 (default), phaseCap 6 (default), contextThreshold 200000 (default)");
-    assert.deepEqual(parseAgentSetting("fable/high"), { model: "fable", effort: "high" });
-    assert.equal(parseAgentSetting("fable"), null);
-    // The owner is a model: a story's own `effort` sets its phase owners'.
-    assert.deepEqual(parseOwnerSetting("fable"), { model: "fable" });
-    assert.equal(parseOwnerSetting("fable/high"), null);
-    const old = parseSettings('{"stories": 1, "owner": {"model": "sonnet", "effort": "max"}}') as RunnerSettings;
-    assert.deepEqual([old.owner, standingOf(old).owner], [{ model: "sonnet" }, { model: "sonnet" }], "an owner an older runner stored with an effort reads as its model");
-    assert.match(parseSettings('{"stories": 1, "owner": {"effort": "max"}}') as string, /owner must be null or \{ "model": … \}$/);
+    const s = parseSettings('{"stories": 1, "parallel": 2}') as RunnerSettings;
+    assert.deepEqual(standingOf(s), { parallel: 2, fableOverride: false, haltOnPark: false, phaseCap: 6, contextThreshold: 200000, prioritize: null });
+    assert.deepEqual(standingOf(NO_STANDING), { parallel: 1, fableOverride: false, haltOnPark: false, phaseCap: 6, contextThreshold: 200000, prioritize: null });
+    assert.equal(standingLine(s), "parallel 2, phaseCap 6 (default), contextThreshold 200000 (default)");
+    assert.equal(standingLine(NO_STANDING), "parallel 1 (default), phaseCap 6 (default), contextThreshold 200000 (default)");
+    const old = parseSettings('{"stories": 1, "owner": {"model": "sonnet"}, "checker": {"model": "opus", "effort": "max"}}') as RunnerSettings;
+    assert.deepEqual(old, parseSettings('{"stories": 1}'), "an owner or checker an older runner stored is dropped");
+    assert.ok(isModelWord("fable"));
+    assert.equal(isModelWord("fable/high"), false, "a story's own `effort` sets its phase owners'");
     for (const v of [1, 2, 3, 4, 5] as const) assert.equal((parseSettings(`{"stories": 1, "parallel": ${v}}`) as RunnerSettings).parallel, v);
     const unset = parseSettings('{"stories": 1, "parallel": null}') as RunnerSettings;
     assert.equal(standingOf(unset).parallel, 1);
@@ -118,10 +112,9 @@ describe("run-queue settings", () => {
   });
 
   it("each standing flag changes only its own key", () => {
-    const standing = settingsOf({ owner: { model: "sonnet" }, parallel: 1, ceiling: 90 });
+    const standing = settingsOf({ fableOverride: true, parallel: 1, ceiling: 90 });
     assert.deepEqual(launchSettings(standing, { parallel: 2 }), { ...standing, parallel: 2 });
-    assert.deepEqual(launchSettings(standing, { checker: { model: "opus", effort: "high" } }), { ...standing, checker: { model: "opus", effort: "high" } });
-    assert.deepEqual(launchSettings(standing, { owner: { model: "fable" }, stories: 2 }), settingsOf({ owner: { model: "fable" }, parallel: 1, stories: 2 }));
+    assert.deepEqual(launchSettings(standing, { fableOverride: false, stories: 2 }), settingsOf({ fableOverride: false, parallel: 1, stories: 2 }));
   });
 
   it("--stories keeps both stops, and --stop clear takes off stopAfter and leaves stopAt", () => {
@@ -203,20 +196,13 @@ describe("run-queue settings", () => {
     assert.deepEqual(clear({ forceNext: "alpha" }, false, "open"), { limits: settingsOf({ forceNext: "alpha" }), notes: [] });
   });
 
-  it("fableOverride swaps a left-out owner's and checker's opus for fable, never an explicit one's, and marks the standing line", () => {
+  it("fableOverride swaps the phase owner's and the checker's opus for fable, and marks the standing line", () => {
     assert.equal(resolveModel("opus", { fableOverride: true }), "fable");
     assert.equal(resolveModel("opus", { fableOverride: false }), "opus");
     assert.equal(resolveModel("sonnet", { fableOverride: true }), "sonnet");
-    assert.deepEqual(resolveAgent({ model: "opus", effort: "max" }, { fableOverride: true }), { model: "fable", effort: "max" }, "the effort is kept");
-    assert.deepEqual(standingOf({ ...NO_STANDING, fableOverride: true }), { owner: { model: "fable" }, checker: { model: "fable", effort: "high" }, parallel: 1, fableOverride: true, haltOnPark: false, phaseCap: 6, contextThreshold: 200000, prioritize: null });
-    const explicit = standingOf({ ...NO_STANDING, owner: { model: "opus" }, fableOverride: true });
-    assert.deepEqual([explicit.owner, explicit.checker], [{ model: "opus" }, { model: "fable", effort: "high" }], "an explicit opus owner stays opus");
-    assert.equal(standingLine({ ...NO_STANDING, fableOverride: true }), "owner fable (fableOverride) (default), checker fable/high (fableOverride) (default), parallel 1 (default), phaseCap 6 (default), contextThreshold 200000 (default), fableOverride on");
-    assert.equal(
-      standingLine({ ...NO_STANDING, owner: { model: "opus" }, checker: { model: "opus", effort: "max" }, fableOverride: true }),
-      "owner opus, checker opus/max, parallel 1 (default), phaseCap 6 (default), contextThreshold 200000 (default), fableOverride on",
-      "no mark for an explicit setting",
-    );
+    assert.deepEqual([ownerModel({ fableOverride: false }), ownerModel({ fableOverride: true })], ["opus", "fable"]);
+    assert.deepEqual([checkerAgent({ fableOverride: false }), checkerAgent({ fableOverride: true })], [{ model: "opus", effort: "high" }, { model: "fable", effort: "high" }], "the effort is kept");
+    assert.equal(standingLine({ ...NO_STANDING, fableOverride: true }), "parallel 1 (default), phaseCap 6 (default), contextThreshold 200000 (default), fableOverride on");
   });
 
   it("fableOverride and haltOnPark round-trip through the settings, refuse a string, and survive a launch unless a flag replaces them", () => {
@@ -227,6 +213,6 @@ describe("run-queue settings", () => {
     const file = settingsOf({ ceiling: 90, fableOverride: true, haltOnPark: true });
     assert.deepEqual([launchSettings(file, { stories: 1 })!.fableOverride, launchSettings(file, { stories: 1 })!.haltOnPark], [true, true], "a limit flag keeps them");
     assert.equal(launchSettings(file, { fableOverride: false })!.fableOverride, false, "a flag replaces it");
-    assert.equal(standingLine({ ...NO_STANDING, haltOnPark: true }), "owner opus (default), checker opus/high (default), parallel 1 (default), phaseCap 6 (default), contextThreshold 200000 (default), haltOnPark on");
+    assert.equal(standingLine({ ...NO_STANDING, haltOnPark: true }), "parallel 1 (default), phaseCap 6 (default), contextThreshold 200000 (default), haltOnPark on");
   });
 });
