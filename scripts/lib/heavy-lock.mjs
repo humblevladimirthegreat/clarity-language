@@ -243,11 +243,19 @@ export function testSlotsDir(root, env = process.env, run = cleanGit.git) {
   return common && join(common, TEST_SLOTS_DIR);
 }
 
-/** Counts the slot files a `flock -n` finds taken: the heavy runs under way on the machine. Null with no flock or outside git. */
+/**
+ * Counts the slot files a `flock -n` finds taken: the heavy runs under way on the machine. Probes every `<n>.lock` in
+ * the slots folder, not only the first HEAVY_SLOTS of the caller's own environment, since each run takes its slots by
+ * its own HEAVY_SLOTS and the caller's may be lower (a runner launched before a session raised it). Null with no flock
+ * or outside git.
+ */
 export function heldHeavySlots(root, env = process.env) {
   const dir = heavySlotsDir(root, env);
   if (!dir || !hasFlock()) return null;
-  return slotFiles(dir, heavySlotCount(env)).filter((file) => slotTaken(file)).length;
+  if (!existsSync(dir)) return 0;
+  return readdirSync(dir)
+    .filter((name) => /^\d+\.lock$/.test(name))
+    .filter((name) => slotTaken(join(dir, name))).length;
 }
 
 /**

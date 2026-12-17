@@ -783,11 +783,17 @@ console.log("second ran");
     const slotsDir = join(dir, "slots");
     const record = join(dir, "npm.txt");
     const env = { HEAVY_LOCK_PATH: join(repo, "heavy.lock"), HEAVY_SLOTS_DIR: slotsDir, HEAVY_SLOTS: "2", HEAVY_MIN_FREE_MB: "0", PATH: `${bin}:${process.env["PATH"]}`, NPM_RECORD: record, npm_config_allow_scripts: "false" };
-    const held = () => heldHeavySlots(dir, { HEAVY_SLOTS_DIR: slotsDir, HEAVY_SLOTS: "2" });
+    // HEAVY_SLOTS 1 here: a slot above the caller's own count is still counted.
+    const held = () => heldHeavySlots(dir, { HEAVY_SLOTS_DIR: slotsDir, HEAVY_SLOTS: "1" });
 
     const ci = run([join(repo, "scripts", "npm-ci.mjs")], repo, env);
     await ci.seen(/npm start/);
     assert.equal(held(), 1);
+    const other = spawn("flock", [join(slotsDir, "1.lock"), "sh", "-c", "echo held; read x"], { stdio: ["pipe", "pipe", "ignore"] });
+    await new Promise((resolve) => other.stdout.once("data", resolve));
+    assert.equal(held(), 2);
+    other.stdin.end();
+    await new Promise((resolve) => other.once("close", resolve));
     const second = run([join(dir, "second.mjs")], repo, env);
     await second.seen(/^waiting for a build or checks on this lock to finish \(.*ci-checkout\/heavy\.lock\)$/m);
     ci.child.stdin.end();
