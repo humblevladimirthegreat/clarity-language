@@ -213,7 +213,7 @@ On a [role compound](roles.md#one-time-or-a-practice) the same vowel goes after 
 
 #### Type across scenes (`tha`) {#reach-type}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #reach-type | rows 8d35efc0e5d3 | prose 317e04e419e3 | first stamp by agent 2026-12-12
+stamp: #reach-type | rows 4e8bd3fb54ae | prose 317e04e419e3 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/predication/reach.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.scope.a | word | allowed

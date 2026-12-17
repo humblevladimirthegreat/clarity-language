@@ -44,7 +44,7 @@ Inside a clause, a hook ties B to A, or names a landmark. The first section coll
 ### Four hooks between phrases, closed and open {#in-clause}
 <!-- Agent summary: same-role hooks (`A HOOK B`, both phrases in one role) with both endings: `al` including B / `am` including B, and maybe more; `ol` or rather B / `om` or rather B, and maybe more; `el` B in place of A / `em` B instead of A, B one of several possible replacements; `ul` except B / `um` except B, and maybe more. Role letters and what `-l` / `-m` say about B: the box, hooks#closed-open (linked, not restated). Hook with `-n` = the whole `A HOOK B` phrase is a name (`dedudal en dogudal`); otherwise `-l` or `-m`; the two sides keep their usual endings. Near miss: *no dog* / *not X* = prefixed join (`zodozel zul`); hook `ul`, no role letter, always takes a B out of A. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #in-clause | rows 50e97ad6568e | prose bde3b80fd0ba | first stamp by agent 2026-12-12
+stamp: #in-clause | rows ecba05fc3592 | prose 24a71798faaa | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/hooks/in-clause.ts)
 row hookJob.clause | word | allowed
   slot: hook job clause

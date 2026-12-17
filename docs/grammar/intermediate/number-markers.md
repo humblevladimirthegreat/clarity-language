@@ -183,7 +183,7 @@ On an amount the marker vowel is the sign, and one sign covers the whole word, h
 ### Number endings {#number-endings}
 <!-- Agent summary: a number word takes the four ending letters with the four traits (knowing#ending-traits), each with one use on a number. Pinned `-l`: exact, newly stated: the default, written with no mark (`gragel`, `g+3`). Open `-m`: approximate / not literal, *about N* (`gragem`, `g~+3`); unsure whether a figure is exact → `-m` (`-l` claims the exact number, `-m` only that it is near). Designated `-n`: a title or official label (`grodon`, `g@#2`). Displaced `-r`: resume of a number, code, or rank already stated (`grager`, `g=+3`): needs at least one digit, and the same marker and the same digits as the number repeated (`zalazun dragel vayebel. zazozon drager vayebel.`; `zazozon d_7 vayebel. zalazun d=_7 vayebel.`; after `gragel`, `grager` points back and `grahur` does not); with no earlier number to match, a number in `-r` is not a word. Digitless `-r` (`grar`) ≠ resume: like a standalone join `-r`, *some number* in a statement, *which number?* in a question (`zalazun drar vayebel.`). Speech keeps the ending letter; shorthand shows it as a mark right after the role letter, the same marks as on spans. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #number-endings | rows 1da3dd32ee3a | prose 5412647dbf56 | confirmed by agent 2026-12-16, prose changed
+stamp: #number-endings | rows 498e5184c3e5 | prose 5412647dbf56 | confirmed by agent 2026-12-17, prose unchanged
 rows: 4 (src/grammar/numbers/markers.ts)
 form writingMark.~ / writingMark.@ / writingMark.= | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.writingMark.~ | word | allowed
@@ -355,7 +355,7 @@ A [citation](/word-endings#citation-forms), the word written with no first lette
 
 #### Body
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #body | rows 4e4ad2a533a5 | prose a33d5cdec6f2 | first stamp by agent 2026-12-16
+stamp: #body | rows eb2adfc72048 | prose a33d5cdec6f2 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/numbers/markers.ts)
 row number.bareMarkerEnding | word | allowed
   slot: body

@@ -393,7 +393,7 @@ Only one join fits there, and only when the last stance word before it is a hing
 
 #### Standalone stance joins {#standalone-stance-joins}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #standalone-stance-joins | rows d36285b45230 | prose 8770b0548174 | first stamp by agent 2026-12-12
+stamp: #standalone-stance-joins | rows c56c6fe78ddc | prose 50f1029cb2d1 | confirmed by agent 2026-12-17, prose changed
 rows: 11 (src/grammar/joins/verbs.ts)
 form u / a / o / ao / ua / uo / e / ae / oe / ue | set parser.JOIN_SERIES
 row sentence.hCoordPart.standaloneJoin | placement | allowed

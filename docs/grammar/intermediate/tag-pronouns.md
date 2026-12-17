@@ -45,7 +45,7 @@ row resolve.tag.each | reach | allowed
   teach: zual gogozel zwal vezuvel thohem blarl zwar guzemel. ; zual gogozel zwal dual gogozel dwol vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #naming-with-a-tag | rows 683777f65404 | prose ca452635cd8f | confirmed by agent 2026-12-17, prose unchanged
+stamp: #naming-with-a-tag | rows 13d1a66473d2 | prose ca452635cd8f | confirmed by agent 2026-12-17, prose unchanged
 rows: 14 (src/grammar/pronouns/tags.ts)
 row word.family.tag | word | allowed
   reads: link | key wordFamily:tag

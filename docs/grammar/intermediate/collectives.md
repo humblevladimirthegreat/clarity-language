@@ -230,7 +230,7 @@ In the gloss line, *lock-and-key* is the meaning of `ewul`, the `-l` word on thi
 <a id="collective"></a>
 <!-- Agent summary: `-x` on an adjective, after its ending = collective: the property holds of the noun's group as one unit, so a pile can be heavy when no single box is. No `-x` → open whether it holds of each member or of the whole pile (`zavonalx garolem.` vs `zavonalx garolemx.`). After nouns joined into a list with `a`: one plain `/ɡ/` word applies to each member; with `-x` it applies to the list as one unit (`zavonal zuwal zal garolem.` vs `zavonal zuwal zal garolemx.`). `gorelx` likewise: the group as one unit is the one the `bl-` word names (`zalazun zazozon zal gorelx blagayulx.` = Alazun and Azozon together are the guards). `zuvayal gagalam` = the family is vast, group-level size with no `-x`. `-rx` on `/ɡ/` resumes a prior collective adjective. *Red books* = `-x` on the noun, color plain (`zanalx gerulol.`); a character trait = plain `/ɡ/` + `hual`, no `-x` (`zazozon gugowul hual.` = Azozon is always quiet). Who is in the set = `-x` on the noun. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #adjectives-g | rows 8897355ad9b5 | prose 15414cd349ac | first stamp by agent 2026-12-17
+stamp: #adjectives-g | rows 6bcdf1f7b8d6 | prose 15414cd349ac | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/plurality.ts)
 row shared.collective | partner | allowed
   slot: g
@@ -318,7 +318,7 @@ A character trait is likewise a plain `/ɡ/` word, plus `hual` *always*. Here th
 ### Addressing several people
 <!-- Agent summary: English *you* → one addressee = `awa` (`zawan vehohel.`); listener root + associative `-x` = `awanx`, everyone this turn addresses = everyone the turn's calls named + anyone you were already addressing (`zawanx vehohel.`; `yazozon yalazun zawanx vehohel.`); a later call adds, never replaces (`yazozon. zawan vowurol. yalazun. zawanx vehohel.` = Azozon and Alazun); no call at all → everyone else in the conversation; as for `awa`, anyone's goodbye ends it, an aside keeps the outer addressees, a quote has the quoted person's. Inclusive *shall we* is still `aya`; soft `zayam` hedges whether you really share the act. *You and I* = `aya`; *Azozon and associates* = name + `-x`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #addressing-several-people | rows 7353ef37083d | prose ad27aa84c97e | confirmed by agent 2026-12-17, prose unchanged
+stamp: #addressing-several-people | rows 7dba092a1d44 | prose ad27aa84c97e | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/plurality.ts)
 form awan = you (the listener) | job listener | set closed.pronoun
 row link.addressees | predicate | allowed

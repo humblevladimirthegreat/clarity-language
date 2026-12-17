@@ -77,7 +77,7 @@ A join can also have two of these vowels stacked in a pair, and the **stack rule
 ### And-lists (`a`)
 <!-- Agent summary: *and* = every item, then one join with vowel `a` after the last item (once, never between the items). The join's first letter = the items' role letter: `zodozel zogozel zal`, `vowurol veruvol vam.` Ending: closed `-l` = these are the only items; open `-m` = other members may exist, shown as *(and possibly more)*; unsure → `-m`. The whole list fills one role, so a role pointer back to that role points to the whole group: `zazozon zalazun zal vowurol. zwuzer vehohel.` = both sit. Command + a list in one role = the act once for each member, in the order listed; the order says who goes first, not who matters more (`yol vehohel zazozon zalazun zal.` = Azozon sits, then Alazun). Cue: `a` ≈ add; same `a` as the root tail of a thing that holds or gathers. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #and-lists-a | rows ba9885d8d2ab | prose 37f6c9193e06 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #and-lists-a | rows 52976337fba6 | prose 37f6c9193e06 | confirmed by agent 2026-12-17, prose unchanged
 rows: 9 (src/grammar/joins/lists.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row joinSeries.a | word | allowed
@@ -186,7 +186,7 @@ In a command, a list in one role asks for the act once for each member, in the o
 <a id="join-series-ending-shared"></a>
 <!-- Agent summary: the join is required whenever one role holds more than one word: two same-role nouns, or two verbs, even with other words between the two, close with one (`zazozon zalazun zal vowurol.`, never the two names alone), because only the join says how the items combine. Grouping rule (every join): a join takes every item back to the last fence; a fence an earlier same-role join closed counts as one item; so a group always sits on the left; a flat list has one join, at its end (`zazozon dodozel dogozel dal vayebel.`: `dal` stops at `zazozon`, another role). Same for `/d/` objects (`dal`) and `/b/` recipients (`bal`). A second same-role noun with a noun or verb of another role between = not a sentence; an `/h/` or `/th/` word between two nouns doesn't end the list (`zazozon hadurom zalazun zal vowurol.` = Azozon and Alazun walk hastily). Exception: a clause join (`x`) goes between its clauses. A new subject with its own verb starts a new clause, after a period or an `x` join. Letter traits: role-filling `/z/` `/d/` `/b/` `/v/` (one per clause, join required; a second same-role noun or verb = a list has started) vs stacking `/ɡ/` `/h/` `/th/` (a row needs no join, so only the join shows a list; the row must be adjacent, any other word ends it). A single denied word is a list of one, with its join right after it. Head side: an item's own words go after a noun, so an adjective between two nouns stays on the earlier (`zodozel gerulol zogozel zal`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #right-close | rows cda9918b1bb5 | prose 645951e431cd | confirmed by agent 2026-12-17, prose unchanged
+stamp: #right-close | rows f185cf1ef56c | prose 81641d8c140a | confirmed by agent 2026-12-17, prose changed
 rows: 15 (src/grammar/joins/lists.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row word.reading.join | word | allowed
@@ -277,7 +277,7 @@ row joinlessRun | placement | allowed | rejects joinlessRun
   reject: zazozon zalazun vowurol. (joinlessRun)
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #right-close | rows f0489c41faa1 | prose 645951e431cd | confirmed by agent 2026-12-17, prose unchanged
+stamp: #right-close | rows f0489c41faa1 | prose 81641d8c140a | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/speech/turns.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row word.family.joinMarker | word | allowed
@@ -288,7 +288,7 @@ row word.family.joinMarker | word | allowed
   teach: zazozon zalazun zal vowurol. ; yol vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #right-close | rows 3eba63ac5917 | prose 645951e431cd | confirmed by agent 2026-12-17, prose unchanged
+stamp: #right-close | rows 3eba63ac5917 | prose 81641d8c140a | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/fill-ask.ts)
 row sentence.gCoordPart.standaloneJoin | placement | allowed
   template: [list] join:(g {parser.JOIN_SERIES})
@@ -298,7 +298,7 @@ row sentence.gCoordPart.standaloneJoin | placement | allowed
   teach: yel gar zodozel. ; yel gur zodozel. ; yel ger zodozel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #right-close | rows c9bce1925a83 | prose 645951e431cd | confirmed by agent 2026-12-17, prose unchanged
+stamp: #right-close | rows c9bce1925a83 | prose 81641d8c140a | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/comparatives/core.ts)
 row sentence.npJoinClose.W | partner | allowed
   slot: w
@@ -359,7 +359,7 @@ The words that belong to one item go on one side of it, called its **head side**
 <a id="empty-allowed-om"></a>
 <!-- Agent summary: a menu to pick from = the options, then a join with vowel `e`. Closed `-l` (`zel`) = the listener picks exactly one of the listed items (`zedudal zogudal zel`); English *or* sometimes allows both, `zel` never does. Open `-m` (`zem`) = the pick is optional: the listener may also pick none (`zedudal zogudal zem`; one item: `zogudal zem` = coffee, optional). Cue: `e` ≈ choice; same `e` as the root tail of one whole thing: the choice keeps one item. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #choice-e | rows 35ada6623f57 | prose ae3581a8ffb0 | first stamp by agent 2026-12-12
+stamp: #choice-e | rows dd90dbe7e430 | prose ae3581a8ffb0 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/joins/lists.ts)
 form e | set parser.JOIN_SERIES
 row joinSeries.e | word | allowed

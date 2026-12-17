@@ -133,7 +133,7 @@ Most roots can be a name this way, and one of them can be yours. Pick a root her
 ### Greeting {#greeting}
 <!-- Agent summary: greeting / simple goodbye = the speaker's own named citation + period, no first letter: `SELFn.`. Said on arriving = hello; on leaving = goodbye. It names the speaker, not the person greeted: `azozon.` = Azozon saying hello, not hello to Azozon. Same form to a stranger or a group (`SELFn.` to a group = *hi, all*). No period (list, heading) → plain citation, not a greeting or goodbye. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #greeting | rows 18ac67600269 | prose 973c1d815dbd | confirmed by agent 2026-12-17, prose unchanged
+stamp: #greeting | rows 2a54179d885b | prose 973c1d815dbd | confirmed by agent 2026-12-17, prose unchanged
 rows: 11 (src/grammar/endings.ts)
 row sentence.document.sentence | placement | allowed
   template: [sentence] sentence:…+
