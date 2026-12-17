@@ -62168,5 +62168,249 @@
       "id": "grammar-follow-ups-2026-12-16",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T15:24:32.237Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T15:24:32.232Z",
+      "id": "prose-in-step-table-generate",
+      "kind": "taken-up"
+    },
+    "seq": 3460,
+    "subject": {
+      "id": "prose-in-step-table-generate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T15:24:32.943Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-table-generate",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3461,
+    "subject": {
+      "id": "prose-in-step-table-generate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T15:24:32.964Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-table-generate",
+      "kind": "run-started"
+    },
+    "seq": 3462,
+    "subject": {
+      "id": "prose-in-step-table-generate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T15:35:42.779Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-table-generate",
+      "kind": "phase-started"
+    },
+    "seq": 3463,
+    "subject": {
+      "id": "prose-in-step-table-generate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T15:35:44.501Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.73
+      },
+      "finished": "1",
+      "id": "prose-in-step-table-generate",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 65
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 65
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.73
+      }
+    },
+    "seq": 3464,
+    "subject": {
+      "id": "prose-in-step-table-generate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T15:35:44.625Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-table-generate",
+      "kind": "finishing"
+    },
+    "seq": 3465,
+    "subject": {
+      "id": "prose-in-step-table-generate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T15:35:44.653Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T15:35:44.648Z",
+      "id": "prose-in-step-table-generate",
+      "kind": "step-begun",
+      "main": "37f897980d241bbeaf32ea91f941575d8a813b9f",
+      "step": "retro",
+      "tip": "3b0f0729009468cbbab983f3257173dee31f693e"
+    },
+    "seq": 3466,
+    "subject": {
+      "id": "prose-in-step-table-generate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T15:37:35.970Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 2,
+      "when": "after-story"
+    },
+    "seq": 3467,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T15:38:14.644Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-table-generate",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 65
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.77
+      }
+    },
+    "seq": 3468,
+    "subject": {
+      "id": "prose-in-step-table-generate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T15:38:14.672Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T15:38:14.664Z",
+      "id": "prose-in-step-table-generate",
+      "kind": "step-begun",
+      "main": "37f897980d241bbeaf32ea91f941575d8a813b9f",
+      "step": "rebase",
+      "tip": "29f6d99ccecd1b890542d5d18b95a5e014eb3c0d"
+    },
+    "seq": 3469,
+    "subject": {
+      "id": "prose-in-step-table-generate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T15:38:14.774Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T15:38:14.766Z",
+      "id": "prose-in-step-table-generate",
+      "kind": "step-begun",
+      "main": "37f897980d241bbeaf32ea91f941575d8a813b9f",
+      "step": "merge",
+      "tip": "4f82c664577f3dbbffae3ea0ec9d4273c6cb7524"
+    },
+    "seq": 3470,
+    "subject": {
+      "id": "prose-in-step-table-generate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T15:38:14.904Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T15:38:14.894Z",
+      "id": "prose-in-step-table-generate",
+      "kind": "step-begun",
+      "main": "a932bed2bdd4890eb2b516a38c7e2f66940e710e",
+      "step": "fold",
+      "tip": "4f82c664577f3dbbffae3ea0ec9d4273c6cb7524"
+    },
+    "seq": 3471,
+    "subject": {
+      "id": "prose-in-step-table-generate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T15:38:15.268Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T15:38:15.261Z",
+      "id": "prose-in-step-table-generate",
+      "kind": "step-begun",
+      "main": "a932bed2bdd4890eb2b516a38c7e2f66940e710e",
+      "step": "cleanup",
+      "tip": "4f82c664577f3dbbffae3ea0ec9d4273c6cb7524"
+    },
+    "seq": 3472,
+    "subject": {
+      "id": "prose-in-step-table-generate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T15:38:15.585Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-table-generate",
+      "kind": "done"
+    },
+    "seq": 3473,
+    "subject": {
+      "id": "prose-in-step-table-generate",
+      "kind": "story"
+    }
   }
 ]
