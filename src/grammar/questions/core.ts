@@ -22,10 +22,15 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "questions.md#question", quote: "Ageben puts the act word **`yel`** at the start of the turn, then the body (subject, verb, and so on), and every word keeps the form it would have in a statement." },
+        { anchor: "questions.md#question", quote: "`yel` at the start of the turn + body = question" },
+        { anchor: "questions.md#question", quote: "Body words keep their statement forms" },
+        { anchor: "questions.md#embedded-whether", quote: "The whole sentence is a statement: no `yel` at its start." },
+        { anchor: "questions.md#embedded-whether", quote: "The direct question puts `yel` at the start of the turn (`yel zalazun vowurol.`)." },
       ],
-      accept: [{ text: "zazozon vowurol.", teach: true }, "yal zazozon vowurol.", "yol vowurol."],
+      accept: [{ text: "zazozon vowurol.", teach: true }, "yal zazozon vowurol.", "yol vowurol.", { text: "zazozon vayebel derl zalazun vowurol.", teach: true }],
       reject: [],
-      differ: [["zazozon vowurol.", "yel zazozon vowurol."]],
+      // A question under `derl` leaves the whole sentence a statement; `yel` at its start makes it a question.
+      differ: [["zazozon vowurol.", "yel zazozon vowurol."], ["zazozon vayebel derl zalazun vowurol.", "yel zazozon vayebel derl zalazun vowurol."], ["zalazun vowurol.", "yel zalazun vowurol."]],
     },
     // A fill-ask (`AskRecord.kind` `fillAsk`, `resolveVisitor`): the blank may stand in any place its role has in a
     // statement, and first in the body is the place the page teaches, so the realizer writes it there, whichever role
@@ -43,7 +48,20 @@ export const grammar = {
         { anchor: "questions.md#fill-all", quote: "The blanks usually come first, as one blank does." },
         { anchor: "questions.md#fill-all", quote: "A blank can also stay where its word sits in a statement, after a known word: `yel zazozon dar vayebel.` asks *What does Azozon see?*, as `yel dar zazozon vayebel.` does." },
         { anchor: "fill-ask-roles.md#fill-ask-arity", quote: "One item names the kind you ask within, and several items are the ones you ask among." },
+        { anchor: "questions.md#question", quote: "Every person and action named → the reply expected is yes/no; a `zal` subject or a `xal` clause still asks yes/no, not *who*." },
+        { anchor: "questions.md#fill-ask", quote: "fill-ask = `yel` / `yem` + a join word in `-r` in the role to fill (`zar`, `dar`, `bar`, `var`, `xar`)" },
+        { anchor: "questions.md#fill-ask", quote: "Blank first in the body, together with a word it completes (`hewem blar`)." },
+        { anchor: "questions.md#fill-ask", quote: "Join vowel `a` = who/what, `u` = who/what else (`zur`, `vur`, `xur`)." },
+        { anchor: "questions.md#fill-ask", quote: "Resume `-r` and role pointers point back; they are not blanks." },
+        { anchor: "questions.md#fill-all", quote: "several roles asked at once = join `-r` in every role to fill, the blanks usually first (`yel zar dar vayebel.`)" },
+        { anchor: "questions.md#fill-all", quote: "Several members of one role (*who all?*) = `-x` after the blank (`yel zarx vowurol.`)" },
+        { anchor: "questions.md#fill-all", quote: "A kind before the blank asks within that kind (`yel zeyel zarx vowurol.` = *Which people walk?*)." },
+        { anchor: "questions.md#fill-all", quote: "Only one role unknown → `-r` only there, and the known thing is an ordinary `-l` / `-m` word." },
+        { anchor: "questions.md#fill-all", quote: "A blank may also stay in its statement place, after a known word (`yel zazozon dar vayebel.` = `yel dar zazozon vayebel.`)." },
       ],
+      noTeaching: {
+        "questions.md#question": "questions.md#question comes before the blank: it contrasts a question with no join `-r`, which asks yes or no, and the blank is taught in the next section.",
+      },
       accept: [
         { text: "yel dar zazozon vayebel.", teach: true },
         { text: "yel bar zazozon vezuyol.", teach: true },
@@ -51,10 +69,29 @@ export const grammar = {
         { text: "yel dodozel dar zazozon vayebel.", teach: true },
         "yel zazozon vezuyol bar.",
         "yel zazozon vayebel dodozel dar.",
+        { text: "yel zar vowurol.", teach: true },
+        "yem zar vowurol.",
+        { text: "yel var zazozon.", teach: true },
+        "yel xar.",
+        { text: "yel hewem blar zazozon vowurol.", teach: true },
+        "yel zazozon vowurol hewem blar.",
+        { text: "yel zur vezuvel.", teach: true },
+        "yel vur zazozon.",
+        { text: "yel zarx vowurol.", teach: true },
+        { text: "yel zeyel zarx vowurol.", teach: true },
+        { text: "yel zar dodozel vayebel.", teach: true },
       ],
       reject: [],
-      same: [["yel dar zazozon vayebel.", "yel zazozon dar vayebel."], ["yel bar zazozon vezuyol.", "yel zazozon vezuyol bar."], ["yel dodozel dar zazozon vayebel.", "yel zazozon vayebel dodozel dar."]],
-      differ: [["yel dar zazozon vayebel.", "yel zazozon vayebel."]],
+      same: [["yel dar zazozon vayebel.", "yel zazozon dar vayebel."], ["yel bar zazozon vezuyol.", "yel zazozon vezuyol bar."], ["yel dodozel dar zazozon vayebel.", "yel zazozon vayebel dodozel dar."], ["yel hewem blar zazozon vowurol.", "yel zazozon vowurol hewem blar."]],
+      // A `zal` subject or an `xal` clause ends in `-l`, so it is no blank: the question still asks yes or no. The `u`
+      // blank asks who or what else. A resume `-r` and a role pointer point back, so they are no blank either.
+      differ: [
+        ["yel dar zazozon vayebel.", "yel zazozon vayebel."],
+        ["yel zal vowurol.", "yel zar vowurol."],
+        ["yel zar vezuvel.", "yel zur vezuvel."],
+        ["zazozon vowurol. yel zar veruvol.", "zazozon vowurol. yel zazozor veruvol."],
+        ["zazozon dalazun vayebel. yel zar veruvol.", "zazozon dalazun vayebel. yel zwuzer veruvol."],
+      ],
     },
     // The soft ending on any act word (`construction-trace.ts`: `-m` adds `force.soft` beside `force.<series>`). The four
     // `force.<series>` rows are speech/turns.ts's.
@@ -77,6 +114,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "questions.md#question", quote: "Soft **`yem`** asks the same question more gently: wondering rather than pressing for an answer." },
+        { anchor: "questions.md#question", quote: "soft `yem` = the same question asked gently (wondering, not pressing)" },
       ],
       accept: ["yem zazozon vowurol.", "yam zazozon vowurol.", { text: "yem zalazun vezuvel.", teach: true }],
       reject: [],
@@ -100,6 +138,7 @@ export const grammar = {
       cite: [
         { anchor: "questions.md#question", quote: "With no body at all, the question is about what was just said." },
         { anchor: "questions.md#question", quote: "`yel.` is *Huh?* or *What?*, and soft `yem.` is the gentler *Hm?*" },
+        { anchor: "questions.md#question", quote: "No body: `yel.` = *Huh?* about what was just said, `yem.` = *Hm?*" },
       ],
       accept: [{ text: "yel.", teach: true }, { text: "yem.", teach: true }],
       reject: [],
@@ -124,8 +163,11 @@ export const grammar = {
         { anchor: "fill-ask-jobs.md#what-kind", quote: "It keeps its `g`: a [citation](questions.md#fill-ask) with no letter is a noun, so it answers only a blank that asks for a noun." },
         { anchor: "questions.md#fill-ask", quote: "That's a wish about what happens and makes no claim, so it fills nothing, and the blank is still open." },
         { anchor: "questions.md#fill-ask", quote: "A [goodbye](word-endings.md#greeting) ends the conversation, so no sentence after a goodbye fills a blank." },
+        { anchor: "questions.md#fill-ask", quote: "One-noun reply to a blank that asks for a noun (`zar`, `dar`, `bar`) = citation: no role letter." },
+        { anchor: "questions.md#fill-ask", quote: "Only the sentence right after the question fills the blank, whoever says it; not a sentence after a goodbye, a reply opening with a sentence linker, or a name inside a quote." },
+        { anchor: "questions.md#fill-ask", quote: "a `var` blank takes the verb alone" },
       ],
-      accept: ["yel zar vowurol. azozon.", { text: "yel zar vowurol. yal azozon.", teach: true }, "yel zar dar vayebel. zazozon dodozel.", { text: "yel zar vowurol. yul azozon.", teach: true }, { text: "yel bar zazozon vezuyol. alazun.", teach: true }, { text: "yel gar zodozel. gelazem.", teach: true }],
+      accept: ["yel zar vowurol. azozon.", { text: "yel zar vowurol. yal azozon.", teach: true }, "yel zar dar vayebel. zazozon dodozel.", { text: "yel zar vowurol. yul azozon.", teach: true }, { text: "yel bar zazozon vezuyol. alazun.", teach: true }, { text: "yel gar zodozel. gelazem.", teach: true }, { text: "yel var zazozon. vowurol.", teach: true }],
       reject: [],
       // A citation answer reads as the lettered one (fill-ask-jobs.md#short-replies).
       same: [
@@ -173,6 +215,9 @@ export const grammar = {
         { anchor: "questions.md#fill-ask", quote: "A join `-r` in a reply is not a blank." },
         { anchor: "questions.md#fill-ask", quote: "As in any statement, it stands for one you aren't naming, so in `yel zar vowurol. zar.` the reply is *Someone.*" },
         { anchor: "questions.md#fill-all", quote: "A blank can also stay where its word sits in a statement, after a known word: `yel zazozon dar vayebel.` asks *What does Azozon see?*, as `yel dar zazozon vayebel.` does." },
+        { anchor: "questions.md#fill-ask", quote: "A join `-r` in a reply is not a blank but *someone* / *something*, as in any statement" },
+        { anchor: "questions.md#fill-all", quote: "several roles asked at once = join `-r` in every role to fill, the blanks usually first (`yel zar dar vayebel.`); the answer is a short reply that fills all of them in the question's order, each filler keeping its blank's letter." },
+        { anchor: "questions.md#fill-all", quote: "the answer lists them with a join" },
       ],
       accept: [
         { text: "yel zar dar vayebel. zazozon dodozel.", teach: true },
@@ -182,6 +227,7 @@ export const grammar = {
         { text: "yel bar zazozon vezuyol. alazun.", teach: true },
         { text: "yel zar vowurol. zar.", teach: true },
         "yel zazozon dar vayebel. dodozel.",
+        { text: "yel zarx vowurol. zazozon zalazun zam.", teach: true },
       ],
       reject: [],
       same: [["yel zazozon dar vayebel.", "yel dar zazozon vayebel."]],
@@ -199,6 +245,8 @@ export const grammar = {
       cite: [
         { anchor: "questions.md#question-tone", quote: "The tone mark `?` shows the raised voice of a question in writing." },
         { anchor: "questions.md#question-tone", quote: "You never need it, because the act word `yel` or `yem` already makes the sentence a question." },
+        { anchor: "questions.md#question-tone", quote: "tone mark `?` = the raised voice of a question, in writing." },
+        { anchor: "questions.md#question-tone", quote: "Never required (`yel` / `yem` already makes the sentence a question); optional, and leaving it out gives the same question." },
       ],
       accept: [{ text: "yel ? zazozon vowurol.", teach: true }, { text: "yel ?zar vowurol.", teach: true }],
       reject: [],
@@ -214,6 +262,7 @@ export const grammar = {
       cite: [
         { anchor: "questions.md#question-tone", quote: "Here it comes before the words it applies to, and the sentence still ends in a period." },
         { anchor: "polar-inventory.md#answer-command", quote: "For a stronger stance, keep the word and put the [tone mark](tone-marks.md#showing-your-tone) `!!` in front of it." },
+        { anchor: "questions.md#question-tone", quote: "Fill-ask: `?` on the front of each fill-ask word (`yel ?zar vowurol.`)." },
       ],
       accept: [{ text: "yel ?zar vowurol.", teach: true }, "yel ?zazozon vowurol.", { text: "yom vowurol zawan. !!yael.", teach: true }, { text: "yom vowurol zawan. !!yuel.", teach: true }, "zazozon vowurol. yel ?!yaol."],
       reject: [],
@@ -227,6 +276,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "questions.md#question-tone", quote: "Here it comes before the words it applies to, and the sentence still ends in a period." },
+        { anchor: "questions.md#question-tone", quote: "Yes/no question: free-standing `?` right after the `/y/` words, applying to the whole rest of the sentence (`yel ? zazozon vowurol.`)." },
       ],
       accept: [{ text: "yel ? zazozon vowurol.", teach: true }, "yem ? zazozon vowurol."],
       reject: [],
@@ -260,6 +310,7 @@ export const grammar = {
       cite: [
         { anchor: "questions.md#fill-ask", quote: "A reply of more than one noun keeps its letters." },
         { anchor: "questions.md#fill-ask", quote: "Without the letters, two bare words could be a list, a name, or two separate answers." },
+        { anchor: "questions.md#fill-ask", quote: "A reply of more than one noun is a short reply and keeps the blank's letter" },
       ],
       accept: [{ text: "azozon.", teach: true }, "alon golowon.", { text: "yel zar vowurol. zazozon zahelan zal.", teach: true }],
       reject: ["azozon ewem ahelan.", "azozon ahelan al.", "azozon odozel."],
@@ -277,8 +328,10 @@ export const grammar = {
       cite: [
         { anchor: "questions.md#fill-ask", quote: "The command word `yol` doesn't open a turn of one citation." },
         { anchor: "questions.md#fill-ask", quote: "A call can open the turn too, with no act word after it: `yalazun azozon.` is a reply addressed to Alazun, read like `yalazun yal azozon.`" },
+        { anchor: "questions.md#fill-ask", quote: "As its own turn after the question it opens with `yal` (answer), `yam` / `yar` (hedged answer), `yel` / `yem` (a guess to confirm, blank stays open; after any other sentence it checks a word heard)" },
+        { anchor: "questions.md#fill-ask", quote: "`yol` + one citation is not a turn." },
       ],
-      accept: [{ text: "yal azozon.", teach: true }, { text: "yel azozon.", teach: true }, { text: "yul azozon.", teach: true }, { text: "yalazun azozon.", teach: true }, "yol vowurol."],
+      accept: [{ text: "yal azozon.", teach: true }, { text: "yel azozon.", teach: true }, { text: "yul azozon.", teach: true }, { text: "yalazun azozon.", teach: true }, "yol vowurol.", { text: "yel zar vowurol. yam azozon.", teach: true }, "yar azozon.", "yem azozon."],
       reject: ["yol azozon."],
     },
   ],
@@ -302,6 +355,14 @@ export const grammar = {
       { anchor: "questions.md#beginner-english-to-ageben", quote: "The call opens the reply turn; no act word follows it.", why: "the reading of a practice answer (`citationTurn` accepts `yalazun azozon.`); no form is ruled out" },
       { anchor: "questions.md#beginner-pick-one", quote: "*No.*", why: "a practice gloss" },
       { anchor: "questions.md#beginner-pick-one", quote: "y-no", why: "a practice gloss" },
+    ],
+    pending: [],
+  },
+  summaries: {
+    judged: ["questions.md"],
+    noise: [
+      { anchor: "questions.md#fill-ask", quote: "*Someone.*).", why: "the end of the example's gloss, split off after *Who walks?*; it states no rule" },
+      { anchor: "questions.md#polar-particle", quote: "`yul` forbids (*don't*); *not X* inside the clause is the join `zul` / `vul`; neither is a polar word.", why: "a contrast that sorts three words into their families (the act word `yul`, the `u` join); each rule is its own section's and none is read or ruled out here" },
     ],
     pending: [],
   },
