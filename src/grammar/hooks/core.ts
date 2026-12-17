@@ -89,7 +89,11 @@ export const grammar = {
       status: "open",
       note: "A hook between two phrases of different roles has no reading: *including*, *rather*, *instead* and *except* each add to, restate, replace or take from a phrase in the same role.",
       message: "an in-clause hook goes between two phrases in the same clause role (A HOOK B)",
-      cite: { anchor: "hooks.md#including-am-al", quote: "Put a hook between the two phrases, which must play the same role in the clause (both subjects, both objects, both adjectives, …)." },
+      cite: [
+        { anchor: "hooks.md#including-am-al", quote: "Put a hook between the two phrases, which must play the same role in the clause (both subjects, both objects, both adjectives, …)." },
+        // The one A rule of a word between two phrases: a same-role word follows it too (`token.sameRole`, relations/same-role.ts).
+        { anchor: "hooks.md#closed-open", quote: "A is the phrase right before the hook, and it plays the same role as B." },
+      ],
       accept: [{ text: "zuvayal al zazozon vowurol.", teach: true }, "zazozon gadamul ol guzemel.", "zazozon vezuyol buvayal al balazun."],
       reject: ["zazozon al gadamul vowurol.", "zazozon ol vowurol.", "zazozon vowurol ael zalazun."],
     },

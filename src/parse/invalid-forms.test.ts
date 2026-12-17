@@ -289,6 +289,8 @@ const ROWS: Row[] = [
   { invalid: "yel zar vowurol. yol azozon.", rejection: "citationTurn", valid: "yel zar vowurol. yal azozon." },
   // A same-role word goes between two phrases of one role, B never on /b/, and only on -m / -l (same-role-words.md).
   { invalid: "zazozon abam vowurol.", rejection: "sameRoleSides", valid: "zazozon abam zahelan vowurol." },
+  // A is the phrase right before the word, as for a hook (hooks.md#closed-open): no phrase of another role between them.
+  { invalid: "zazozon dodozel abam zahelan vayebel.", rejection: "sameRoleSides", valid: "zazozon abam zahelan dodozel vayebel." },
   { invalid: "abam zahelan zazozon vowurol.", rejection: "sameRoleSides", valid: "abam." },
   { invalid: "yel abam zahelan zazozon vowurol.", rejection: "sameRoleSides", valid: "yel abam zar zazozon vowurol." },
   { invalid: "zazozon vowurol xal abam zahelan vowurol.", rejection: "sameRoleSides", valid: "zazozon vowurol xal zahelan abam zazozon vowurol." },

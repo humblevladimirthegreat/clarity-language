@@ -363,9 +363,11 @@ function isBlankUnit(unit: Unit | undefined): boolean {
 }
 
 /**
- * A same-role word relates B, the phrase right after it, to A, the nearest phrase of B's role before it (same-role-words.md):
- * `zazozon abam zahelan vowurol.` B keeps A's letter, and a `/b/` after the word is no extra noun. With no A before it, a
- * blank B (`yel abam zar zazozon vowurol.`) takes A from the nearest phrase of its role after the pair.
+ * A same-role word relates B, the phrase right after it, to A, the phrase right before it, which has B's role letter
+ * (the one A rule of hooks.md#closed-open): `zazozon abam zahelan vowurol.` B keeps A's letter, and a `/b/` after the
+ * word is no extra noun. In a chain the phrase right before a later word is the B before it, of the same role, and the
+ * reader pairs each word with the role's first phrase. With no phrase of its role before it, a blank B (`yel abam zar
+ * zazozon vowurol.`) takes A from the nearest phrase of its role after the pair.
  */
 function enforceSameRoleWord(units: Unit[], at: number, position: Position | undefined, tables: ClassifyTables): void {
   const unit = units[at] as Extract<Unit, { kind: "hook" }>;
@@ -380,8 +382,9 @@ function enforceSameRoleWord(units: Unit[], at: number, position: Position | und
   // An opening hook opens its clause, so no clause word stands before it.
   if (position) enforceAt(position, { word: unit.word, job: unit.job, detail: run }, tables);
   if (!role) throw new ConstructionError("sameRoleSides", run);
-  const before = units.slice(0, at).reverse().find((u) => unitRole(u) === role);
-  const after = isBlankUnit(next) ? units.slice(at + 2).find((u) => unitRole(u) === role) : undefined;
+  const before = unitRole(units[at - 1]) === role;
+  const fronted = isBlankUnit(next) && !units.slice(0, at).some((u) => unitRole(u) === role);
+  const after = fronted && units.slice(at + 2).some((u) => unitRole(u) === role);
   if (!before && !after) throw new ConstructionError("sameRoleSides", run);
 }
 

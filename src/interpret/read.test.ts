@@ -369,6 +369,13 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     assert.deepEqual(details("zazozon vowurol dadamul alam dohahal."), ["time lexReading:sameRole member d ohaha"]);
     assert.deepEqual(details("yel abam zar zazozon vowurol."), ["time lexReading:sameRole member z blank"]);
     assert.equal(readText("zazozon abam zahelan vowurol.", tables)[0]!.claim.details[0]!.anchor, "same-role-words.md#before-and-after");
+    // A chain: each word's detail is the claim's, so each B is a member of the role its first phrase fills, as in a
+    // chain of hooks (in-clause-hooks.md#parallel-chains). No detail sits on the B before it.
+    const chain = readText("zazozon abam zahelan abam zalazun vowurol.", tables)[0]!;
+    assert.deepEqual(details("zazozon abam zahelan abam zalazun vowurol."), ["time lexReading:sameRole member z ahela", "time lexReading:sameRole member z alazu"]);
+    assert.equal(chain.claim.roles.z?.kind === "thing" && chain.claim.roles.z.root, "azozo");
+    assert.deepEqual(chain.claim.details.map((d) => (d.hosted?.kind === "thing" ? d.hosted.details.length : -1)), [0, 0]);
+    assert.deepEqual(details("zuvayal am zazozon ul zalazun vowurol."), ["hook hookJob:clause undefined z azozo", "hook hookJob:clause undefined z alazu"]);
     // A hook in the same place changes who fills the role, and keeps the hook's row (in-clause-hooks.md#in-clause).
     assert.deepEqual(details("zuvayal am zazozon vowurol."), ["hook hookJob:clause undefined z azozo"]);
   });
