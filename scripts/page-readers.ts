@@ -41,7 +41,7 @@ import * as pageContracts from "../src/page-contracts.ts";
 import { coversPage, type PageContract } from "../src/page-contracts.ts";
 import { clip } from "./lib/build-output.ts";
 import { pageKeyFile, pageKeyOf, resolveLinkPage } from "./lib/link-rewrite.ts";
-import { importersOf, projectSourceFiles, readProject } from "./lib/deps.ts";
+import { importersOf, projectSourceFiles, readProject, readSiteAliases } from "./lib/deps.ts";
 import {
   invertRegistries,
   isWholeSite,
@@ -113,7 +113,7 @@ const READ_FILES = new Set([
 /** Contracts from src/page-contracts.ts, each with the files that import it (tests included) as readers. */
 function contractInfos(): ContractInfo[] {
   const target = join(REPO_ROOT, "src", "page-contracts.ts");
-  const importers = importersOf(target, projectSourceFiles(REPO_ROOT), readProject(join(REPO_ROOT, "tsconfig.json")).options);
+  const importers = importersOf(target, projectSourceFiles(REPO_ROOT), readProject(join(REPO_ROOT, "tsconfig.json")).options, readSiteAliases(REPO_ROOT));
   const out: ContractInfo[] = [];
   for (const [name, value] of Object.entries(pageContracts)) {
     if (!isContract(value)) continue;
