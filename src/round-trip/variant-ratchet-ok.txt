@@ -5642,8 +5642,14 @@ social-ties.md e54d63a2e2 zodozel gelazem ael blazozon vezuvel.
 social-ties.md e9d4471ee8 zazozon zalazun zael gohuyam.
 social-ties.md eca5b76481 zodozel aom blazozon veruvol.
 social-ties.md f8ba16dab8 zazozon dogobal al blalazun vuruyel.
+spans-as-words.md 15f57115e4 zazozon hewem blodozel bl@<Ann> boel vezuvel.
+spans-as-words.md 34818c5694 zazozon hewem blodozel bl@<Ann> baol vezuvel.
+spans-as-words.md 368b631f00 zazozon hewem blodozel bl@<Ann> bul vezuvel.
+spans-as-words.md 3849b94fc8 zazozon hewem blodozel bl@<Ann> bel vezuvel.
 spans-as-words.md 55e44141dc zalazun d[azozon] vezuyol. zahelan dwoder varuyol.
 spans-as-words.md 66f00e8799 zazozon d<kimchi> vayebel. zalazun dwodel vayebel.
+spans-as-words.md f94c82fc0a zazozon hewem blodozel bl@<Ann> bol vezuvel.
+spans-as-words.md fe97ef8cad zazozon hewem blodozel bl@<Ann> bael vezuvel.
 spans.md 05763713ce yal zazozon vowurol th(zalazun vezuvel).
 spans.md 0c594c078f y@<Sam> yal zazozon vowurol.
 spans.md 4145272ba8 zalazun varuyol derl zazozon vozuyel.
