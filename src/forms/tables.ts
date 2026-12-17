@@ -87,7 +87,10 @@ export const FORM_TABLES: readonly FormTable[] = [
   WORD_PLURAL_CONSTRUCTIONS_FORMS,
 ];
 
-const TABLE_BY_NAME = new Map(FORM_TABLES.map((table) => [table.name, table]));
+/** The form tables by name: what a `same`, `drop` or `dropStart` reference resolves against. */
+export type FormTables = ReadonlyMap<string, FormTable>;
+
+const TABLE_BY_NAME: FormTables = new Map(FORM_TABLES.map((table) => [table.name, table]));
 
 /** `"closed.turn.command"` → `["closed.turn", "command"]`: a set name holds dots, a job none. */
 function splitRef(ref: string): [string, string] {
@@ -96,15 +99,18 @@ function splitRef(ref: string): [string, string] {
   return [ref.slice(0, at), ref.slice(at + 1)];
 }
 
-/** The spelling a `"<set>.<job>"` reference names: a form table's member, or a data set's (`data`, the generated one by default). */
-export function formOf(ref: string, data: DataForms = DATA_FORMS, seen: readonly string[] = []): string {
+/**
+ * The spelling a `"<set>.<job>"` reference names: a form table's member (of `tables`, the tree's by default), or a data
+ * set's (`data`, the generated one by default).
+ */
+export function formOf(ref: string, data: DataForms = DATA_FORMS, seen: readonly string[] = [], tables: FormTables = TABLE_BY_NAME): string {
   if (seen.includes(ref)) throw new Error(`form tables: ${[...seen, ref].join(" → ")} is a loop`);
   const [set, job] = splitRef(ref);
-  const table = TABLE_BY_NAME.get(set as FormTable["name"]);
+  const table = tables.get(set);
   if (table) {
     const member = table.members.find((m) => m.job === job);
     if (!member) throw new Error(`form tables: ${set} has no member with job ${job}`);
-    return memberForm(member, data, [...seen, ref]);
+    return memberForm(member, data, [...seen, ref], tables);
   }
   const forms = data[set];
   if (!forms) throw new Error(`form tables: ${set} is neither a form table nor a data set`);
@@ -113,17 +119,17 @@ export function formOf(ref: string, data: DataForms = DATA_FORMS, seen: readonly
   return form;
 }
 
-/** One member's spelling. */
-export function memberForm(member: FormMember, data: DataForms = DATA_FORMS, seen: readonly string[] = []): string {
+/** One member's spelling, its references resolved against `data` and `tables`. */
+export function memberForm(member: FormMember, data: DataForms = DATA_FORMS, seen: readonly string[] = [], tables: FormTables = TABLE_BY_NAME): string {
   if ("form" in member) return member.form;
-  let whole = formOf(member.same, data, seen);
+  let whole = formOf(member.same, data, seen, tables);
   if (member.dropStart !== undefined) {
-    const start = formOf(member.dropStart, data, seen);
+    const start = formOf(member.dropStart, data, seen, tables);
     if (!whole.startsWith(start) || whole.length === start.length) throw new Error(`form tables: ${member.same} (${whole}) does not start with ${member.dropStart} (${start})`);
     whole = whole.slice(start.length);
   }
   if (member.drop === undefined) return whole;
-  const part = formOf(member.drop, data, seen);
+  const part = formOf(member.drop, data, seen, tables);
   if (!whole.endsWith(part) || whole.length === part.length) throw new Error(`form tables: ${member.same} (${whole}) does not end in ${member.drop} (${part})`);
   return whole.slice(0, -part.length);
 }
@@ -134,6 +140,6 @@ export function formsOf(table: FormTable, data: DataForms = DATA_FORMS): string[
 }
 
 /** A table's spelling by job, in its order. */
-export function formsByJob(table: FormTable, data: DataForms = DATA_FORMS): Record<string, string> {
-  return Object.fromEntries(table.members.map((member) => [member.job, memberForm(member, data)]));
+export function formsByJob(table: FormTable, data: DataForms = DATA_FORMS, tables: FormTables = TABLE_BY_NAME): Record<string, string> {
+  return Object.fromEntries(table.members.map((member) => [member.job, memberForm(member, data, [], tables)]));
 }

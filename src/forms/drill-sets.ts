@@ -154,9 +154,38 @@ export function cycleOf(members: readonly string[]): Map<string, string> {
 }
 
 /**
- * The traded inventory of a set: its traded members cycled (`cycleOf`) in the place its made-of measured. A sense
- * set's keys are each role letter plus sense form: an overlay set's from its rows in `overlays`, any other's from the
- * role letters the corpus puts before the sense. Undefined below two traded members, or for a set no word spells.
+ * The role letters a sense set's member is spelled after, by sense form: an overlay set's from its rows of its kind in
+ * `overlays` (less `cite`), any other's from the role letters the corpus puts before the sense.
+ */
+export function senseRoles(set: string, index: PartIndex, overlays: readonly OverlayRow[]): (sense: string) => string[] {
+  if (!set.startsWith("overlay.")) return (sense) => [...(index.senses.get(sense) ?? [])];
+  const kind = overlayKindOf(set);
+  return (sense) => [...new Set(overlays.filter((row) => row.kind === kind && row.pos !== "cite" && row.senseForm === sense).map((row) => row.pos))];
+}
+
+/**
+ * The inventory that moves a set's members, each key of `moves` to its value, in the place `madeOf` names. A sense
+ * set's keys are each role letter `rolesOf` gives the old sense form, plus that form. Undefined when nothing moves, or
+ * for a set no word spells.
+ */
+export function movedInventory(
+  name: string,
+  madeOf: Pick<MadeOf, "kind" | "slot">,
+  moves: ReadonlyMap<string, string>,
+  rolesOf: (sense: string) => Iterable<string>,
+): Inventory | undefined {
+  if (moves.size === 0 || madeOf.kind === "none") return undefined;
+  const base = { name, words: new Map<string, string>(), senses: new Map<string, string>(), slots: {} };
+  if (madeOf.kind === "words") return { ...base, words: new Map(moves) };
+  if (madeOf.kind === "slot") return { ...base, slots: { [madeOf.slot!]: new Map(moves) } };
+  const senses = new Map<string, string>();
+  for (const [sense, next] of moves) for (const pos of rolesOf(sense)) senses.set(pos + sense, next);
+  return { ...base, senses };
+}
+
+/**
+ * The traded inventory of a set: its traded members cycled (`cycleOf`) in the place its made-of measured, a sense
+ * set's keyed by `senseRoles`. Undefined below two traded members, or for a set no word spells.
  */
 export function tradedInventory(
   madeOf: MadeOf,
@@ -165,21 +194,7 @@ export function tradedInventory(
   overlays: readonly OverlayRow[],
 ): Inventory | undefined {
   const cycle = cycleOf(tradedMembers(madeOf, held));
-  if (cycle.size === 0 || madeOf.kind === "none") return undefined;
-  const base = { name: `${madeOf.set} traded`, words: new Map<string, string>(), senses: new Map<string, string>(), slots: {} };
-  if (madeOf.kind === "words") return { ...base, words: cycle };
-  if (madeOf.kind === "slot") return { ...base, slots: { [madeOf.slot!]: cycle } };
-  const senses = new Map<string, string>();
-  if (madeOf.set.startsWith("overlay.")) {
-    const kind = overlayKindOf(madeOf.set);
-    for (const row of overlays) {
-      const next = cycle.get(row.senseForm);
-      if (row.kind === kind && row.pos !== "cite" && next !== undefined) senses.set(row.pos + row.senseForm, next);
-    }
-  } else {
-    for (const [sense, next] of cycle) for (const pos of index.senses.get(sense) ?? []) senses.set(pos + sense, next);
-  }
-  return { ...base, senses };
+  return movedInventory(`${madeOf.set} traded`, madeOf, cycle, senseRoles(madeOf.set, index, overlays));
 }
 
 /** The overlay rows with an overlay set's traded senses moved: each row of its kind takes its sense form's next one. */
