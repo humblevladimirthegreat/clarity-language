@@ -1885,6 +1885,7 @@ scope-islands.md e4f3a691f5 zazozon vowurol xel { zalazun veruvol xal zahelan ve
 sentence-linkers.md 0e0f2e715a xodozel. zazozon vowurol.
 sentence-linkers.md 1554ad6aaa zalazun vezuvel. xugorom zazozon veruvol.
 sentence-linkers.md 1dc273ba98 yalazun. zazozon veruvol.
+sentence-linkers.md 1e38935b50 zazozon vehohel. yem xevewom zawan vowurol.
 sentence-linkers.md 2760be3fbf zalazun veruvol. yaol. uwen.
 sentence-linkers.md 28440342c5 zalazun veruvol. xavedam zodozel vezuvel.
 sentence-linkers.md 44dbdb7999 yel zodozel vowurol. xezem zogozel veruvol.
@@ -1894,8 +1895,7 @@ sentence-linkers.md 5f2129622b xazozon. xezem zalazun veruvol.
 sentence-linkers.md 63c157e64f zodozel vowurol xam zogozel veruvol. xahom zalazun vehohel.
 sentence-linkers.md 64fe4471b6 zalazun vuvuvul. xahom zazozon veruvol. xahor zahelan vehoh…
 sentence-linkers.md 68db5a7d28 zalazun vuvuvul. xahom zazozon veruvol.
-sentence-linkers.md 7d9f47f19f yem xevewom zawan vowurol.
-sentence-linkers.md 84f8d46257 yel xavedam zawan vebal.
+sentence-linkers.md 8cfc05c781 zalazun veruvol. yel xavedam zawan vebal.
 sentence-linkers.md 928441da26 xodozer. zazozon vowurol.
 sentence-linkers.md 9f7e118b7d zalazun veruvol. yaol.
 sentence-linkers.md a456a1b7c4 yalazun zazozon veruvol.
