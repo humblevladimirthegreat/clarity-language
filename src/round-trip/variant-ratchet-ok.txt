@@ -1708,8 +1708,8 @@ hook-compounds.md 1208af2f35 zazozon vowurol hemxohahal.
 hook-compounds.md 121ca89ce2 zexuvuvul vowurol.
 hook-compounds.md 16576fdf25 zalazun dedudal vowurolum.
 hook-compounds.md 17510564c2 zazozon guomxohahal.
-hook-compounds.md 19be91f950 zazozon dabowum vowurolel.
 hook-compounds.md 1b6d1e82b2 zazozon gexuvuvul.
+hook-compounds.md 1c62a58bd8 owuroluel
 hook-compounds.md 2752c949ad zalazun guomxowurolul.
 hook-compounds.md 27de0aefc7 zazozon vowurol aol blezahol.
 hook-compounds.md 285980a21b zazozon vowurol haoxohahal.
@@ -1724,22 +1724,19 @@ hook-compounds.md 4b0e0e95ea zuomxuvuvul vowurol.
 hook-compounds.md 5209f69d69 zaoxuvuvul vowurol.
 hook-compounds.md 58cb4fc6f7 zahaval guomxowulal.
 hook-compounds.md 5f2a344869 zalazun guomxuvuvuthul.
-hook-compounds.md 702a3f29c3 zazozon dezahol vowurolel.
+hook-compounds.md 6bd6a7431a zazozon dezahol vowuroluel.
 hook-compounds.md 722edd45b8 zalazun goexowurolul.
-hook-compounds.md 729179b891 owurolel
 hook-compounds.md 7a47b140be zahaval gexowulal.
 hook-compounds.md 7be497231c zazozon dabowum vowurolum.
 hook-compounds.md 7ec96fae90 zazozon gemxawulol.
+hook-compounds.md 7f28458f56 zazozon dabowum vowurolol.
 hook-compounds.md 811bf9d6cc zalazun gexowurolul.
-hook-compounds.md 9058b00b5c zalazun dedudal vowuroluol.
 hook-compounds.md 9631bb46db zazozon vowurol ael blezahol.
 hook-compounds.md 970a165bc8 zazozon vowurol huomxohahal.
-hook-compounds.md a03ea56f46 owuroluol
 hook-compounds.md a5664feb1e zazozon vowurol al blezahol.
 hook-compounds.md a6ab535ffb zalazun gaoxowurolul.
 hook-compounds.md ab0f726d6a zazozon vowurol huoxohahal.
 hook-compounds.md ab1a559694 zalazun gexuvuvuthul.
-hook-compounds.md ac187c042d zazozon dezahol vowuroluol.
 hook-compounds.md aeb8953862 zahaval goexowulal.
 hook-compounds.md ba0fb9f52a zazozon vowurol am blezahol.
 hook-compounds.md ba78be4953 zazozon goexohahal.
@@ -1747,12 +1744,15 @@ hook-compounds.md bc652ceb8e zoexuvuvul vowurol.
 hook-compounds.md c37cd98ac2 zahaval guoxowulal.
 hook-compounds.md c6c3a9c491 zemxuvuvul vowurol.
 hook-compounds.md ca3be2e7bc zalazun dedudal vowurolul.
+hook-compounds.md cb0fa9a652 zalazun dedudal vowuroluel.
 hook-compounds.md d482e1d026 zazozon guomxuvuvul.
 hook-compounds.md d9ad258867 zalazun gaoxuvuvuthul.
 hook-compounds.md da35f5c7d0 zazozon dabowum vowurolul.
 hook-compounds.md db30981299 zazozon vowurol hexohahal.
+hook-compounds.md df83599ee1 zazozon dezahol vowurolol.
 hook-compounds.md e74c1a3753 zalazun goexuvuvuthul.
 hook-compounds.md e8c289302f owurolum
+hook-compounds.md f104936b92 owurolol
 hook-compounds.md fcdf5c9c8d zazozon gemxuvuvul.
 hooked-joins.md 061c908445 zazozon wohevem zexaom blohahal vowurol.
 hooked-joins.md 061e4bcb4d zamxar blohahal
