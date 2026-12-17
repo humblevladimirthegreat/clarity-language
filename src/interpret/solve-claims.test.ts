@@ -47,7 +47,8 @@ describe("solve: what a named thing's words claim", () => {
   });
 
   it("a lone vul after a place claim denies its landmark, as blul does (fill-ask-jobs.md#short-replies)", async () => {
-    assert.equal(await verdict(["zazozon el blohahal.", "vul."], "zazozon el blohahal blul."), "yes");
+    // After a statement the reply denies it, so the log holds both, as `zazozon vowurol. vul.` does.
+    assert.equal(await verdict(["zazozon el blohahal.", "vul."], "zazozon el blohahal blul."), "both");
     assert.equal(await verdict(["yel zazozon el blohahal.", "vul."], "zazozon el blohahal blul."), "yes");
   });
 });
