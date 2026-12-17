@@ -49284,5 +49284,360 @@
       "id": "parse-hot-memos",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-16T23:58:26.837Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-16T23:58:26.827Z",
+      "id": "verify-records-and-move-decl-fixes",
+      "kind": "taken-up"
+    },
+    "seq": 2776,
+    "subject": {
+      "id": "verify-records-and-move-decl-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:58:27.451Z",
+    "by": "runner",
+    "command": {
+      "id": "verify-records-and-move-decl-fixes",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 2777,
+    "subject": {
+      "id": "verify-records-and-move-decl-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:58:27.466Z",
+    "by": "runner",
+    "command": {
+      "id": "verify-records-and-move-decl-fixes",
+      "kind": "run-started"
+    },
+    "seq": 2778,
+    "subject": {
+      "id": "verify-records-and-move-decl-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:59:04.867Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "phase-started"
+    },
+    "seq": 2779,
+    "subject": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:59:23.565Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "2",
+        "units": 0,
+        "usd": 6.78
+      },
+      "finished": "2",
+      "id": "rulings-sakes-restrictors",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 32
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 32
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 6.78
+      }
+    },
+    "seq": 2780,
+    "subject": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-16T23:59:26.925Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 32
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 32
+        },
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 2781,
+    "subject": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:13:57.808Z",
+    "by": "runner",
+    "command": {
+      "id": "verify-records-and-move-decl-fixes",
+      "kind": "phase-started"
+    },
+    "seq": 2782,
+    "subject": {
+      "id": "verify-records-and-move-decl-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:14:00.266Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.46
+      },
+      "finished": "1",
+      "id": "verify-records-and-move-decl-fixes",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 33
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 32
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.46
+      }
+    },
+    "seq": 2783,
+    "subject": {
+      "id": "verify-records-and-move-decl-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:14:00.487Z",
+    "by": "runner",
+    "command": {
+      "id": "verify-records-and-move-decl-fixes",
+      "kind": "finishing"
+    },
+    "seq": 2784,
+    "subject": {
+      "id": "verify-records-and-move-decl-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:14:00.524Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T00:14:00.515Z",
+      "id": "verify-records-and-move-decl-fixes",
+      "kind": "step-begun",
+      "main": "418d3a04c8d90fb36b2f3653e87ede84a2f8561f",
+      "step": "retro",
+      "tip": "7f13247c1eb9586f05975c9d1f8d48c4792e4121"
+    },
+    "seq": 2785,
+    "subject": {
+      "id": "verify-records-and-move-decl-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:14:33.944Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "idea-rulings.md",
+        "kind": "epic"
+      },
+      "value": 2.5
+    },
+    "seq": 2786,
+    "subject": {
+      "id": "idea-rulings.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-17T00:15:12.792Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "idea-rulings.md",
+        "kind": "epic"
+      },
+      "value": 4.5
+    },
+    "seq": 2787,
+    "subject": {
+      "id": "idea-rulings.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-17T00:15:43.423Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "idea-rulings.md",
+        "kind": "epic"
+      },
+      "value": 2.5
+    },
+    "seq": 2788,
+    "subject": {
+      "id": "idea-rulings.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-17T00:18:04.541Z",
+    "by": "runner",
+    "command": {
+      "id": "verify-records-and-move-decl-fixes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 33
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 33
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.01
+      }
+    },
+    "seq": 2789,
+    "subject": {
+      "id": "verify-records-and-move-decl-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:18:04.582Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T00:18:04.572Z",
+      "id": "verify-records-and-move-decl-fixes",
+      "kind": "step-begun",
+      "main": "418d3a04c8d90fb36b2f3653e87ede84a2f8561f",
+      "step": "rebase",
+      "tip": "97e0ab2099fe5ecfb4de42c50caa1eb0d232c3a3"
+    },
+    "seq": 2790,
+    "subject": {
+      "id": "verify-records-and-move-decl-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:18:04.713Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T00:18:04.701Z",
+      "id": "verify-records-and-move-decl-fixes",
+      "kind": "step-begun",
+      "main": "418d3a04c8d90fb36b2f3653e87ede84a2f8561f",
+      "step": "merge",
+      "tip": "7a740799c3bc57a870290dddf3c17676a2e9eb35"
+    },
+    "seq": 2791,
+    "subject": {
+      "id": "verify-records-and-move-decl-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:18:04.929Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T00:18:04.920Z",
+      "id": "verify-records-and-move-decl-fixes",
+      "kind": "step-begun",
+      "main": "10dc456e24dd6728c42db5fb734eea6525f529c9",
+      "step": "fold",
+      "tip": "7a740799c3bc57a870290dddf3c17676a2e9eb35"
+    },
+    "seq": 2792,
+    "subject": {
+      "id": "verify-records-and-move-decl-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:18:05.318Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T00:18:05.312Z",
+      "id": "verify-records-and-move-decl-fixes",
+      "kind": "step-begun",
+      "main": "10dc456e24dd6728c42db5fb734eea6525f529c9",
+      "step": "cleanup",
+      "tip": "7a740799c3bc57a870290dddf3c17676a2e9eb35"
+    },
+    "seq": 2793,
+    "subject": {
+      "id": "verify-records-and-move-decl-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:18:05.727Z",
+    "by": "runner",
+    "command": {
+      "id": "verify-records-and-move-decl-fixes",
+      "kind": "done"
+    },
+    "seq": 2794,
+    "subject": {
+      "id": "verify-records-and-move-decl-fixes",
+      "kind": "story"
+    }
   }
 ]
