@@ -25,6 +25,7 @@ How a **phase owner** builds a story: each phase is one session that maps what i
 |--------|-------|----------------|
 | `docs/backlog/ideas/` | loose specs ([ideas.md](ideas.md)) | `IDEA` |
 | `docs/backlog/ideas/agent-created/` | ideas an AI process wrote with minimal human input (little more than approval) that change little: follow-up refills, leftovers cut back from a landed story; a new feature goes in the root ([ideas.md](ideas.md)) | `IDEA` |
+| `docs/backlog/ideas/root-cause/` | root-cause ideas: one cause that several fixes made one case at a time share ([ideas.md](ideas.md#folder-and-links), [same fix again](#same-fix-again)) | `IDEA` |
 | `docs/backlog/epics/<name>.md` | epics: `REFINING` has a decision open that the user settles (a runner's blocking decision changes no keyword, but parks the epic in the [store](backlog.md#story-state-files)), `READY` has none (the [Definition of Ready](planning.md#definition-of-ready)) | `READY` or `REFINING` |
 | `docs/backlog/rejected/` | ideas and epics turned down | `REJECTED` |
 | `docs/backlog/stories/<id>.md` | stories not done, each a part of an epic or a lone story ([backlog.md](backlog.md)) | none |
@@ -388,6 +389,19 @@ A preflight that parks writes this same handoff, with `Decisions for the user`; 
 4. Run `npm run -s handoff-check -- <handoff> <story>` ([the handoff check](queues.md#the-handoff-check)) and fix every issue it prints.
 5. Commit the handoff and the follow-ups as the phase's last commit.
 6. In a run, write the [phase report](runs.md#phase-report) `HANDOFF` to the path the prompt names. The runner then runs the handoff check and [the gate](queues.md#the-gate), the full `npm test` and `npm run verify -- --since main`, where a new error in a closed file fails the phase: leave none. In a session, tell the user what the phase settled and the prompt that starts the next one in a fresh session (*Carry out phase 2 of story `<id>.md` as its phase owner*); never start the next phase in the same session.
+
+### Same fix again
+<a id="same-fix-again"></a>
+<!-- when: task=hand-off, land-story -->
+
+Some sites grow one case per shape, and a fix there is often the same fix made again. Before its report, the owner checks each fix of the phase that added a case to such a site, one of:
+
+- another row copying an existing row's pattern for another key;
+- another entry in a list of allowed frames or keys;
+- another exception to a guard;
+- another branch of a splice.
+
+It counts the earlier fixes of that kind at the site, with `git log -L <start>,<end>:<file>` on the site, `git log -S '<text>'`, or `npm run backlog -- follow-ups-prune --clusters`. At the third, this one and two earlier, it still makes the fix, and it also writes a root-cause idea in `docs/backlog/ideas/root-cause/` ([ideas.md](ideas.md#folder-and-links)) naming the site, the earlier fixes with their commits or items, and the general change, and commits it with the phase's work. The [phase report](runs.md#phase-report)'s `- Same fix again:` line names each such idea, or says `none`.
 
 ## A story that lands
 <a id="a-plan-that-lands"></a>

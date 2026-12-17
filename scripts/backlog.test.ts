@@ -117,10 +117,13 @@ describe("backlog: parseArgs", () => {
     assert.deepEqual(parseArgs(["refill", "optimization.md"]), { command: "refill", epic: "optimization.md", urgent: false });
     assert.deepEqual(parseArgs(["refill", "follow-ups", "--urgent"]), { command: "refill", epic: "follow-ups.md", urgent: true });
     assert.deepEqual(parseArgs(["turn-down", "a", "too big", "--reverted"]), { command: "turn-down", id: "a", reason: "too big", reverted: true });
-    assert.deepEqual(parseArgs(["follow-ups-prune", "--write"]), { command: "follow-ups-prune", write: true, stale: false });
-    assert.deepEqual(parseArgs(["follow-ups-prune"]), { command: "follow-ups-prune", write: false, stale: false });
-    assert.deepEqual(parseArgs(["follow-ups-prune", "--stale"]), { command: "follow-ups-prune", write: false, stale: true });
+    assert.deepEqual(parseArgs(["follow-ups-prune", "--write"]), { command: "follow-ups-prune", write: true, stale: false, clusters: false });
+    assert.deepEqual(parseArgs(["follow-ups-prune"]), { command: "follow-ups-prune", write: false, stale: false, clusters: false });
+    assert.deepEqual(parseArgs(["follow-ups-prune", "--stale"]), { command: "follow-ups-prune", write: false, stale: true, clusters: false });
+    assert.deepEqual(parseArgs(["follow-ups-prune", "--clusters"]), { command: "follow-ups-prune", write: false, stale: false, clusters: true });
     assert.throws(() => parseArgs(["follow-ups-prune", "--write", "--stale"]), /not both/);
+    assert.throws(() => parseArgs(["follow-ups-prune", "--write", "--clusters"]), /not both/);
+    assert.throws(() => parseArgs(["follow-ups-prune", "--stale", "--clusters"]), /not both/);
     assert.deepEqual(parseArgs(["priority", "a", "1.5"]), { command: "priority", subject: { kind: "story", id: "a" }, value: 1.5, by: null });
     assert.deepEqual(parseArgs(["priority", "e.md", "none", "--by", "auditor"]), { command: "priority", subject: { kind: "epic", id: "e.md" }, value: null, by: "auditor" });
     assert.throws(() => parseArgs(["priority", "a", "high"]), /<value> wants a number such as 2 or 1\.5/);
@@ -767,6 +770,25 @@ describe("backlog: follow-ups-prune", () => {
     assert.deepEqual(cli("follow-ups-prune"), { lines: ["no standing epic `follow-ups.md` that is `READY`"], errors: [], code: 0 });
     writeFileSync(join(root, EPICS_DIR, "follow-ups.md"), "# Follow-ups\n\n**Status:** READY\n**Standing:** stories 40\n\n## Problem\n");
     assert.deepEqual(cli("follow-ups-prune"), { lines: ["epic `follow-ups.md` has no **Source:** line"], errors: [], code: 0 });
+  });
+
+  it("with --clusters, lists each source file three items name, with its shared names and items, and writes nothing", () => {
+    pruneCheckout();
+    const item = (n: number) => `- 2026-12-0${n} (\`c.md\` P${n}): extend \`spliceReply\` in \`src/interpret/read-reply.ts:${n}\``;
+    const lines = [...SOURCE_LINES.slice(0, -1), item(1), item(2), item(3), ""];
+    writeFileSync(join(root, SOURCE), lines.join("\n"));
+    assert.deepEqual(cli("follow-ups-prune", "--clusters"), {
+      lines: [
+        "src/interpret/read-reply.ts: 3 items; shared: `spliceReply`",
+        "  item 5, 2026-12-01 (`c.md` P1)",
+        "  item 6, 2026-12-02 (`c.md` P2)",
+        "  item 7, 2026-12-03 (`c.md` P3)",
+        `1 source file(s) named by 3 or more items of ${SOURCE} and the stories not done`,
+      ],
+      errors: [],
+      code: 0,
+    });
+    assert.equal(sourceText(), lines.join("\n"));
   });
 
   it("with --stale, lists items naming only deleted paths with the deleting commit, and repeats, and writes nothing", () => {

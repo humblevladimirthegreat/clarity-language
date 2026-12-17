@@ -25,7 +25,7 @@ import { DRIVER_FIX } from "./launch-requests.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt, verifyFixPrompt } from "./run-queue-prompts.ts";
 import { type RunnerSettings, checkerAgent, countedMerge, ownerModel, resolveModel, type Transport } from "./run-queue-settings.ts";
 import { changesBy, closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
-import { type Outcome, blockingDirtyPaths, EFFORTS, reportOutcome, reportIncidents, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
+import { type Outcome, blockingDirtyPaths, EFFORTS, reportOutcome, reportIncidents, remainingLine, buildReads, reportInefficient, reportSameFix, storySpentLine } from "./run-queue-state.ts";
 import { blocked } from "./run-queue-park.ts";
 import { retroGate } from "./retro-gate.ts";
 import { optimizeLogPath, unusable, withMergeLock } from "./runner-lock.ts";
@@ -767,12 +767,13 @@ async function retro(tr: QueueRun, id: string, cwd: string): Promise<RetroRun> {
   }
   tr.deps.log(`run-queue: retro for ${id} runs (${verdict.why})`);
   const inefficient = reports.map((r) => `${r.file}: ${reportInefficient(r.text)}`);
+  const sameFix = reports.map((r) => `${r.file}: ${reportSameFix(r.text)}`);
   const s = tr.settings;
   await tr.checkStop(id, "the retro");
   tr.deps.step(id, "retro");
   tr.begin(id, cwd, "retro");
   const pack = await retroPack(tr, id, cwd);
-  const prompt = retroPrompt(id, tr.get(id).life.sessions ?? [], inefficient, spentLine(tr, id), pack, s.fableOverride);
+  const prompt = retroPrompt(id, tr.get(id).life.sessions ?? [], inefficient, sameFix, spentLine(tr, id), pack, s.fableOverride);
   const run = await tr.deps.agent({ role: "retro", id, model: checkerAgent(s).model, effort: "medium", cwd, prompt, ...sessionTransport(tr) });
   tr.deps.log(`run-queue: retro for ${id} exit ${run.exit}, log ${run.log}`);
   // One write, the retro's entry with its exit, which tells a later pass (a resume, the landing) whether to optimize.

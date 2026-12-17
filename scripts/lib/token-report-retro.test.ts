@@ -143,13 +143,13 @@ describe("token-report --retro reports and skipped stories", () => {
   before(() => ({ root, projects, remove } = retroCheckout()));
   after(() => remove());
 
-  it("lists each phase report's Outcome and Inefficient line", () => {
+  it("lists each phase report's Outcome, Inefficient and Same fix again line", () => {
     const dir = join(root, "tmp", "state", "full-runs");
-    writeFileSync(join(dir, "current-phase-1.md"), "# Phase 1\n\n**Outcome:** DONE\n\n**Inefficient:** a worker reread the plan twice.\n");
+    writeFileSync(join(dir, "current-phase-1.md"), "# Phase 1\n\n**Outcome:** DONE\n\n**Inefficient:** a worker reread the plan twice.\n\n- Same fix again: root-cause/splices.md\n");
     writeFileSync(join(dir, "current-phase-2.md"), "# Phase 2\n\nNo fields.\n");
     const lines = reportLines([join(dir, "current-phase-1.md"), join(dir, "current-phase-2.md")]);
-    assert.equal(lines[1], "  current-phase-1: DONE · Inefficient: a worker reread the plan twice.");
-    assert.equal(lines[2], "  current-phase-2: no outcome · Inefficient: none");
+    assert.equal(lines[1], "  current-phase-1: DONE · Inefficient: a worker reread the plan twice. · Same fix again: root-cause/splices.md");
+    assert.equal(lines[2], "  current-phase-2: no outcome · Inefficient: none · Same fix again: none");
     assert.deepEqual(reportLines([]).slice(1), ["  none"]);
   });
 

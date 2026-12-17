@@ -1,13 +1,13 @@
 // The compact view `token-report --story <id> --retro` prints for the retro: Steps, Phases, the long gaps, the costliest
 // transcripts and their costliest calls, Flags, Recurring shapes, Hook fires, Procedure misses, File closure, Shared reads, Cluster growth, the phase reports'
-// Outcome and Inefficient lines, and the epic's stories that skipped their retro since its last one. Each capped section keeps its
+// Outcome, Inefficient and Same fix again lines, and the epic's stories that skipped their retro since its last one. Each capped section keeps its
 // costliest rows and says how many it left out. It imports run-queue-state.ts, which plain node cannot load:
 // token-report.mjs registers tsx's loader before it imports this module.
 import fs from "node:fs";
 import path from "node:path";
 
 import { PHASE_OWNER } from "./full-runs-line.ts";
-import { reportInefficient, reportOutcome } from "./run-queue-state.ts";
+import { reportInefficient, reportOutcome, reportSameFix } from "./run-queue-state.ts";
 import type { ProcedurePage } from "./procedure-sections.ts";
 import { closureLines, runClosurePhases, sharedReadLines } from "./token-report-closure.ts";
 import { clusterGrowthLines, gitTextAt, storyGrowthSessions } from "./token-report-clusters.ts";
@@ -93,12 +93,12 @@ export function retroMissLines(all: Analysis[], mainRoot: string, cap: number = 
   ];
 }
 
-/** Each phase report's **Outcome** and *Inefficient* line. */
+/** Each phase report's **Outcome**, *Inefficient* and *Same fix again* line. */
 export function reportLines(reports: string[]): string[] {
-  const out = ["\n## Phase reports: outcome, inefficient"];
+  const out = ["\n## Phase reports: outcome, inefficient, same fix again"];
   for (const file of reports) {
     const text = fs.readFileSync(file, "utf8");
-    out.push(`  ${path.basename(file, ".md")}: ${reportOutcome(text) ?? "no outcome"} · Inefficient: ${reportInefficient(text)}`);
+    out.push(`  ${path.basename(file, ".md")}: ${reportOutcome(text) ?? "no outcome"} · Inefficient: ${reportInefficient(text)} · Same fix again: ${reportSameFix(text)}`);
   }
   if (!reports.length) out.push("  none");
   return out;

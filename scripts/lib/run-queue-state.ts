@@ -189,6 +189,15 @@ export function reportInefficient(report: string): string {
 }
 
 /**
+ * A phase report's *Same fix again* line (`conducting.md#same-fix-again`), the root-cause ideas its owner wrote, for the
+ * retro; `none` when the report has no such line, as one written before the line was asked for.
+ */
+export function reportSameFix(report: string): string {
+  const m = /^[-*]?[ \t]*\**Same fix again:?\**:?[ \t]*(.*)$/m.exec(report);
+  return m?.[1]?.trim().replace(/^`(.*)`$/, "$1").trim() || "none";
+}
+
+/**
  * The dirty paths of a checkout's status entries (`statusEntries`) that stop a run
  * (docs/meta/procedures/runs.md#after-each-phase): every path but Markdown editor notes that are not the
  * story's handoff and that the handoff does not name, and the story's own record and log files on its branch

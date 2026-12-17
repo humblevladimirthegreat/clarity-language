@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 import type { MainCheckout } from "./checkouts.ts";
@@ -7,7 +7,9 @@ import type { MainCheckout } from "./checkouts.ts";
 import { type Backlog, explainNext, loadBacklog, next, type Story, type StoryState } from "./backlog.ts";
 import { type StoryFile, storyFileText, writeStoryFile } from "./backlog-files.ts";
 import {
+  clusterItems,
   epicKinds,
+  itemClusters,
   epicStanding,
   lastRefill,
   openRefill,
@@ -334,6 +336,45 @@ describe("backlog-standing: next passes a standing epic over", () => {
       ["medium", "high", "high"],
     );
     assert.throws(() => refillEffort(epicText("**Effort:** hard\n")), /^Error: the \*\*Effort:\*\* line of `## Refill` names `hard`, no effort/);
+  });
+});
+
+describe("backlog-standing: clusters of follow-up items", () => {
+  /** A **Source:** file's text whose `## Items` holds `items`, each `- <date> (<where>): <text>`. */
+  const source = (...items: string[]): string => ["# Follow-ups", "", "## Items", "", ...items.map((t, i) => `- 2026-12-1${i} (story P${i + 1}): ${t}`), ""].join("\n");
+  const reply = (fn: string) => `extend \`${fn}\` in \`src/interpret/read-reply.ts:40\` for one more frame, beside \`spliceReply\``;
+
+  it("makes one cluster of three items naming one source file, with their shared names, and none of two or of a docs path", () => {
+    const three = itemClusters(clusterItems(source(reply("a"), reply("b"), reply("c")), []));
+    assert.deepEqual(three, [
+      {
+        file: "src/interpret/read-reply.ts",
+        shared: ["spliceReply"],
+        items: ["item 1, 2026-12-10 (story P1)", "item 2, 2026-12-11 (story P2)", "item 3, 2026-12-12 (story P3)"],
+      },
+    ]);
+    assert.deepEqual(itemClusters(clusterItems(source(reply("a"), reply("b")), [])), []);
+    const docs = (n: number) => `reword \`docs/grammar/clause.md#x\` again (${n})`;
+    assert.deepEqual(itemClusters(clusterItems(source(docs(1), docs(2), docs(3)), [])), []);
+  });
+
+  it("adds the items the stories quote, and counts once an item under ## Items that a story also quotes", () => {
+    const body = (...items: string[]) => ["The part.", "", "**Items**", "", ...items.map((t) => `- 2026-12-01 (user): ${t}`), "", "## Definition of Done", ""].join("\n");
+    const items = clusterItems(source(reply("a"), reply("b")), [{ id: "s1", body: body(reply("b")) }, { id: "s2", body: body(reply("b")) }]);
+    assert.deepEqual(itemClusters(items), []);
+    assert.equal(items[1]!.label, "item 2, 2026-12-11 (story P2), quoted by s1");
+    const more = itemClusters(clusterItems(source(reply("a"), reply("b")), [{ id: "s1", body: body(reply("b"), reply("c")) }]));
+    assert.deepEqual(more[0]!.items, ["item 1, 2026-12-10 (story P1)", "item 2, 2026-12-11 (story P2), quoted by s1", "story s1"]);
+  });
+
+  it("finds the clusters of the follow-ups file of 2026-12-17, before commit 5bf173358", () => {
+    // A copy of `git show 5bf173358^:docs/backlog/follow-ups.md`, where two source files were each named by four items.
+    const text = readFileSync(new URL("./backlog-clusters-fixture.txt", import.meta.url), "utf8");
+    const files = itemClusters(clusterItems(text, [])).map((c) => [c.file, c.items.length]);
+    assert.deepEqual(files, [
+      ["src/interpret/read-reply.ts", 4],
+      ["src/interpret/translate.ts", 4],
+    ]);
   });
 });
 

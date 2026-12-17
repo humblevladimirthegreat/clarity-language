@@ -51,7 +51,7 @@ export type BacklogArgs =
   | { command: "refill"; epic: string; urgent: boolean }
   | { command: "close-epic"; epic: string }
   | { command: "refine" }
-  | { command: "follow-ups-prune"; write: boolean; stale: boolean }
+  | { command: "follow-ups-prune"; write: boolean; stale: boolean; clusters: boolean }
   | { command: "migrate"; write: boolean }
   | { command: "priority"; subject: Subject; value: number | null; by: Who | null }
   | { command: "skip-retro"; id: string; on: boolean }
@@ -374,8 +374,16 @@ export const cli = defineCli({
             "instead lists the items likely stale, writing nothing: those whose repo paths are all deleted, with the\n" +
             "commit that deleted each, and repeats of an earlier item",
         },
+        clusters: {
+          type: "boolean",
+          help:
+            "instead lists the clusters, writing nothing: each hand-written source file under src/ or scripts/ that 3 or\n" +
+            "more items name in backticks (a :line cut off), counting the items under ## Items and those the stories\n" +
+            "not done quote, an item both hold once; with the names in backticks the cluster's items share, and each\n" +
+            "item (backlog.md#follow-ups-refill)",
+        },
       },
-      exits: { 0: "the items listed, or removed", 2: ["a bad argument", "--write with --stale", STORE_REFUSED] },
+      exits: { 0: "the items listed, or removed", 2: ["a bad argument", "--write with --stale or --clusters, or both of those", STORE_REFUSED] },
     },
     migrate: {
       summary:
@@ -613,7 +621,9 @@ export function backlogArgs(line: Line): BacklogArgs {
       return { command: line.command };
     case "follow-ups-prune":
       if (line.flags.write && line.flags.stale) refuse("--stale writes nothing: give --write or --stale, not both");
-      return { command: "follow-ups-prune", write: line.flags.write, stale: line.flags.stale };
+      if (line.flags.write && line.flags.clusters) refuse("--clusters writes nothing: give --write or --clusters, not both");
+      if (line.flags.stale && line.flags.clusters) refuse("give --stale or --clusters, not both");
+      return { command: "follow-ups-prune", write: line.flags.write, stale: line.flags.stale, clusters: line.flags.clusters };
     case "migrate":
       return { command: "migrate", write: line.flags.write };
     case "priority": {

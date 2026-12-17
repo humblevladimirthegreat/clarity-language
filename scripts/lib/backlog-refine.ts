@@ -4,7 +4,7 @@
  * epics' last edits, and the ideas' first commits (renames followed). Who set a priority, an epic's priority and what a
  * story spent come from the backlog's store. Read-only.
  */
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { opportunitySummary } from "../run-queue.ts";
@@ -13,7 +13,7 @@ import type { BacklogRecords } from "./backlog-commands.ts";
 import { EPIC_MOVE_SUBJECT, MIGRATION_SUBJECT, readEpicFile } from "./backlog-files.ts";
 import { gitRaw, type GitRun } from "./git-run.ts";
 import { lineRole, lineStory, phaseLabel, readRunLines, type RunLine } from "./full-runs-line.ts";
-import { awaitingReview, lastRefill, openRefill, REFILL_KIND, urgentItems, urgentSummary, urgentWords } from "./backlog-standing.ts";
+import { awaitingReview, FOLLOW_UPS_EPIC, followUpClusters, lastRefill, openRefill, REFILL_KIND, urgentItems, urgentSummary, urgentWords } from "./backlog-standing.ts";
 import { recordsOf, stateOf, StoreRecordError } from "./backlog-store-for.ts";
 import { AGENT_DECISIONS_LEDGER, type EpicFile, epicFile, epicFiles as listEpics, epicRel, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { stepPoints } from "./step-readings.ts";
@@ -23,6 +23,9 @@ import { readRequired } from "../../src/fs-required.ts";
 const folderName = (dir: string): string => `${dir.split("/").pop()}/`;
 const day = (seconds: number): string => new Date(seconds * 1000).toISOString().slice(0, 10);
 const DAY = 86400;
+
+/** The folder of root-cause ideas, each a cause that several fixes made one case at a time share (`ideas.md`). */
+export const ROOT_CAUSE_DIR = `${IDEAS_DIR}/root-cause`;
 
 /** How old an idea may get with no epic before refinement lists it. */
 export const IDEA_AGE_DAYS = 30;
@@ -228,6 +231,23 @@ function agentSetLines(records: BacklogRecords, open: Story[]): string[] {
 }
 
 /**
+ * The report's **shared causes** section's lines (`backlog.md#refinement`): each idea under {@link ROOT_CAUSE_DIR} that
+ * no epic names (by its file name, in its text or as its own), whatever its age, then each cluster of the follow-ups
+ * epic's items (`followUpClusters`), with its item count and shared names.
+ */
+export function sharedCauseLines(backlog: Backlog): string[] {
+  const { root } = backlog;
+  const epicTexts = listEpics(root).map((e) => ({ name: e.name as string, text: readFileSync(join(root, epicRel(e.name)), "utf8") }));
+  const ideas = mdFiles(root, ROOT_CAUSE_DIR).filter((name) => !epicTexts.some((e) => e.name === name || e.text.includes(name)));
+  const source = backlog.epics.get(FOLLOW_UPS_EPIC)?.standing?.source;
+  const clusters = source === undefined ? [] : followUpClusters(root, source);
+  return [
+    ...ideas.map((name) => `idea ${folderName(ROOT_CAUSE_DIR)}${name}`),
+    ...clusters.map((c) => `cluster ${c.file}: ${c.items.length} items${c.shared.length ? `, sharing ${c.shared.map((n) => `\`${n}\``).join(", ")}` : ""}`),
+  ];
+}
+
+/**
  * The refinement report's lines; `ledgerFile` is the optimization ledger (the repo's by default), `run` runs its
  * `git log`s, and `runsFile` holds the run lines a done story's phase efforts are read from (the backlog root's
  * `tmp/state/full-runs.jsonl` by default).
@@ -316,6 +336,7 @@ export function refineReport(backlog: Backlog, ledgerFile?: string, run: GitRun 
     ...section("finished epics, every story done (`npm run backlog -- close-epic NAME` deletes it):", finished),
     ...decisionsSection(root),
     ...section(`ideas older than ${IDEA_AGE_DAYS} days with no epic:`, oldIdeas),
+    ...section("shared causes, root-cause ideas with no epic and clusters of follow-up items (`npm run backlog -- follow-ups-prune --clusters`):", sharedCauseLines(backlog)),
     ...section("stories blocked on what will never land:", never),
     ...section("epics whose open stories are all blocked:", allBlocked),
     ...section("size against spent:", sizes),

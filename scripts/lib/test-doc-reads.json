@@ -109,7 +109,7 @@
     "tracked": true
   },
   "scripts/backlog.test.ts": {
-    "hash": "57075b2e541e",
+    "hash": "4719025eff96",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -806,7 +806,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-refine.test.ts": {
-    "hash": "3b08c5dba2ce",
+    "hash": "93604ed644e5",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -825,9 +825,10 @@
     "tracked": true
   },
   "scripts/lib/backlog-standing.test.ts": {
-    "hash": "291097ef4be0",
+    "hash": "83c5184dcdb4",
     "reads": [
       "package.json",
+      "scripts/lib/backlog-clusters-fixture.txt",
       "scripts/lib/backlog-store-version.json",
       "tsconfig.json"
     ],
@@ -1879,7 +1880,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-prompts.test.ts": {
-    "hash": "98519b24ff0e",
+    "hash": "a6810cfa192c",
     "reads": [
       "tsconfig.json"
     ],
@@ -1952,7 +1953,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-state.test.ts": {
-    "hash": "1372f60280c2",
+    "hash": "a4e662b0c212",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2392,7 +2393,7 @@
     "tracked": true
   },
   "scripts/lib/token-report-retro.test.ts": {
-    "hash": "a66bc02b0b85",
+    "hash": "bd31ca7af8e7",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
