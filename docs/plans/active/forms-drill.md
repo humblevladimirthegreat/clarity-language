@@ -42,8 +42,9 @@ none.
 
 ## Decisions settled
 
-none yet. Open, for the owner to settle as their cluster starts:
+- **What the respeller spells from** (C1), review later, ledger `forms-drill-1`: the word's parts located from its parse, each tagged with its slot and spelled by it. The morph gloss leaf spelled by the gloss index cannot trade a `parser.*` set, since the index is built by running the parser; a structural writer cannot rebuild a number, whose parse keeps digits, not syllables.
 
-1. **What the respeller spells from** (C1). Options: (a) the word's parts located from its parse, each spelled by its slot; (b) the morph gloss leaf spelled by the gloss index; (c) a structural writer that rebuilds the letters from the `MorphWord` alone. Class: review later (code shape that later stories build on). Lean (a): (b) cannot trade a `parser.*` set, since the index is built by running the parser, and (c) cannot rebuild a number, whose parse keeps digits, not syllables.
+Open, for the owner to settle as their cluster starts:
+
 2. **Which letters a set's trade moves** (C2). A data-file set's member is the word less its role letter; a `parser.*` letter set's member is a slot of the parse, bound by a stated table of the slots each set fills; a set whose members no word spells is reported as such. Class: review later.
 3. **Where the baseline is saved** (C3). A committed file beside the drill, which `--drill --compare` reads. Class: autonomous (code shape).
