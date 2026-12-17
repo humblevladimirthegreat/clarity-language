@@ -158,6 +158,7 @@ export const grammar = {
       shape: "word",
       rejection: "specialValueMarker",
       slotsList: "rejected",
+      prefixTwin: "numeric.reserved.negativeLabelSpecial",
       slots: [{ family: ["number"], body: { markers: ["rue"], special: true } }, { family: ["number"], body: { markers: ["rue"], tails: ["wa", "wu"] } }, { family: ["number"], body: { markers: ["rue"], exponent: {} } }],
       status: "closed",
       decision: "D-61",

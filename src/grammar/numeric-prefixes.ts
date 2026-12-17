@@ -355,10 +355,10 @@ export const grammar = {
     },
     // ---- bodies with a digit ----
     {
-      // -e-1 / -e-2: `ru` + `wu` + the digit (a lone exponent group, foldBareExponent); NumberBody cannot put the digit after the tail.
+      // -e-1 / -e-2: `ru` + `wu` + the digit, a bare order of magnitude (no digit group); `-e-0` and `-e-3` on are open.
       id: "numeric.body.quasiN",
       shape: "word",
-      slots: [{ family: ["x"], body: { markers: ["ru"], digits: { min: 1, max: 1 }, tails: ["wu"] } }],
+      slots: [{ family: ["x"], body: { markers: ["ru"], groupCount: { max: 0 }, exponent: { sign: "-", value: { min: 1, max: 2 } } } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: [
@@ -401,7 +401,7 @@ export const grammar = {
     {
       id: "numeric.body.rankWiped",
       shape: "word",
-      slots: [{ family: ["x"], body: { markers: ["ro"], digits: { min: 1, max: 1 }, tails: ["wa"] } }],
+      slots: [{ family: ["x"], body: { markers: ["ro"], tails: ["mowa"] } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#rank-annihilated-morph-0e", quote: "A rank body can be wiped too, which makes a disqualified kind." },
@@ -439,9 +439,10 @@ export const grammar = {
       reject: [],
     },
     {
+      // A `1` mantissa is the special value `1e` (`bawa`, `bawu`), which counts no digit; any other mantissa is digits before a bare tail.
       id: "numeric.body.hyperbole",
       shape: "word",
-      slots: [{ family: ["x"], body: { markers: ["ra", "ro"], digits: { min: 1 }, tails: ["wa", "wu"] } }],
+      slots: [{ family: ["x"], body: { markers: ["ra", "ro"], tails: ["bawa", "bawu"] } }, { family: ["x"], body: { markers: ["ra", "ro"], digits: { min: 1 }, tails: ["wa", "wu"] } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: [
@@ -597,10 +598,10 @@ export const grammar = {
       reject: ["zroebaxezuyol vayebel."],
     },
     {
-      // +eN: `ra` + `wa` + the exponent's digits (a lone exponent group); NumberBody cannot put the digits after the tail.
+      // +eN: `ra` + `wa` + the exponent's digits, with no digit group; `+e0` and `+e-N` are open (numeric.reserved.onesBand).
       id: "numeric.body.magnitude",
       shape: "word",
-      slots: [{ family: ["x"], body: { markers: ["ra"], digits: { min: 1 }, tails: ["wa"] } }],
+      slots: [{ family: ["x"], body: { markers: ["ra"], groupCount: { max: 0 }, exponent: { sign: "+", value: { min: 1 } } } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: [
@@ -612,10 +613,10 @@ export const grammar = {
       reject: ["zrawamoxolamal vayebel."],
     },
     {
-      // +NeM: `ra` + `wa` / `wu` + the exponent's digits + `ya` + the count's digits; NumberBody has no field for `ya`.
+      // +NeM: `ra` + `wa` / `wu` + the exponent's digits + `ya` + the count's digits; a `0` count is zeroExponent, `Ne0` scaleAssert.
       id: "numeric.body.partsExponent",
       shape: "word",
-      slots: [{ family: ["x"], body: { markers: ["ra"], digits: { min: 2 }, tails: ["wa", "wu"] } }],
+      slots: [{ family: ["x"], body: { markers: ["ra"], digit: { min: 1 }, exponent: { value: { min: 1 } } } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#part-count-with-exponent", quote: "Put the exponent in the body the way [a free number](/digitless-exponents#exponents) does: `wa` or `wu`, the exponent's digits, `ya`, and then the digits of the count." },
@@ -625,7 +626,7 @@ export const grammar = {
     {
       id: "numeric.body.hyperboleMinus",
       shape: "word",
-      slots: [{ family: ["x"], body: { markers: ["ru"], digits: { min: 1 }, tails: ["wa", "wu"] } }],
+      slots: [{ family: ["x"], body: { markers: ["ru"], tails: ["bawa", "bawu"] } }, { family: ["x"], body: { markers: ["ru"], digits: { min: 1 }, tails: ["wa", "wu"] } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: [
@@ -662,10 +663,10 @@ export const grammar = {
     },
     {
       // -N past one digit: the privative of a longer count, written as a plus body's count is (several digits, a
-      // decimal, groups, or the exponent spelling `-3e3`, which NumberBody has no field for). Never the free fraction.
+      // decimal, groups, or the exponent spelling `-3e3`). Never the free fraction.
       id: "numeric.body.privativeLong",
       shape: "word",
-      slots: [{ family: ["x"], body: { markers: ["ru"], digits: { min: 2 } } }],
+      slots: [{ family: ["x"], body: { markers: ["ru"], digits: { min: 2 }, tails: [] } }, { family: ["x"], body: { markers: ["ru"], digit: { min: 1 }, exponent: { value: { min: 1 } } } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: [
@@ -852,8 +853,8 @@ export const grammar = {
       reject: ["zruowaxobewom vayebel.", "zruobawaxobewom vayebel.", "zruobadowaxazulam vayebel."],
     },
     {
-      // D-61 on a kind's `rue` body: any exponent, as on the free label below zero (`number.reserved.negativeLabelSpecial`,
-      // numbers/special-values.ts, whose slots these are). The numeric-prefix site (enforce-word.ts) runs it on a prefix's body.
+      // D-61 on a kind's `rue` body: the prefixTwin of the free label below zero (`number.reserved.negativeLabelSpecial`).
+      // The numeric-prefix site (enforce-word.ts) runs it on a prefix's body.
       id: "numeric.reserved.negativeLabelSpecial",
       shape: "word",
       rejection: "specialValueMarker",
