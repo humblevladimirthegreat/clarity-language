@@ -125,6 +125,16 @@ export function sayOutcomeRules(hinge: PairFrame, say: PairFrame): SolverRule[] 
 }
 
 /**
+ * What two remarks of the reading do beside each other (an attitude, MIRATIVE, a motive word): neither covers the
+ * other, so the pair is the rows' in either order.
+ */
+export function besidePair(frames: Frames, a: Frame, b: Frame): PairRule {
+  const [x, y] = [pairFrame(frames, a), pairFrame(frames, b)];
+  const rule = pairRule(x, y);
+  return rule === "noRow" ? pairRule(y, x) : rule;
+}
+
+/**
  * What MAY inside a hinge's condition does under the hinge: only a pair exception `in: "condition"` gives it a row
  * (an allow list; `composesWith` says nothing of a condition). `frames` are the hinge's reading's, `condFrames` the
  * condition's own reading's.

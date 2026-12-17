@@ -494,7 +494,7 @@ export class Translator {
       if (f.key === "slot:newMember" || f.key === "edge:vocative" || statementAct(f) || skip?.has(f)) continue;
       // R3-1 row 3: MAY denied (`thomam thul`) is a plain claim; the frame goes to the notes.
       if (f === denied) continue;
-      // Rows 53 to 55: a frame the row writes to the notes (translate-holder.ts).
+      // Rows 53 to 55 and 71: a frame the row writes to the notes (translate-holder.ts).
       if (takeNoteSlot(out, f, holder)) continue;
       // R2-1 row 1: a holder on a channel; R3-1 row 4: a holder on MAY.
       if (f.key === "xFamily:holder" && !out.holder) out.holder = f;
@@ -1542,7 +1542,7 @@ export class Translator {
 
 /** R4c-8: the channel a bare sentence is carried to, which makes it row 1 too. */
 function carriedChannelOf(reading: Reading): Link | undefined {
-  return reading.frames.every((f) => f.key === "slot:newMember" || f.key === "edge:vocative" || statementAct(f) || !!CLIMATES[f.key]) && !reading.links.some((l) => l.kind === "carriedFrame" && l.key === "carry:holder") ? reading.links.find((l) => l.kind === "carriedFrame" && l.key === "carry:channel") : undefined;
+  return reading.frames.every((f) => f.key === "slot:newMember" || f.key === "edge:vocative" || statementAct(f) || !!CLIMATES[f.key] || f.key === "overlay:mirative:th") && !reading.links.some((l) => l.kind === "carriedFrame" && l.key === "carry:holder") ? reading.links.find((l) => l.kind === "carriedFrame" && l.key === "carry:channel") : undefined;
 }
 
 /**

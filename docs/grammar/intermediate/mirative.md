@@ -14,7 +14,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #mirative: 1 rejection, 3 overlay rows, 1 interpreter class, 1 frame key, 7 pair-table rules, 18 grammar row cites (src/grammar/)
+- #mirative: 1 rejection, 3 overlay rows, 1 interpreter class, 1 frame key, 7 pair-table rules, 15 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #intermediate-ageben-to-english: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- mirative.md
@@ -25,17 +25,19 @@ Inbound links: npm run page-refs -- mirative.md
 ### *It turns out* (`themem`) {#mirative}
 <!-- Agent summary: MIRATIVE = `/th/` stance word `themem` on the clause: the news ran against what you expected (*it turns out*, *to my surprise*): `zalazun themem vudurul.` vs plain `zalazun vudurul.` Ending = how firm the overturned expectation was, on the settled-to-passing scale: `themel` firm, locked in (`zalazun themel vudurul.` = I never expected that); `themem` ordinary, the middle and the one to use when unsure; `themer` a loose guess (`zalazun themer vudurul.` = as it happens). Not a channel: says nothing about how you know, so add a channel beside it (`zalazun thugem themel vowurol.`). In a question the surprise stays the speaker's and the question asks only about the claim (`yel themem vowurol zazozon.`); to ask whether the listener is surprised → the surprise as the verb (`yel zawan vemem darl zazozon vowurol.`). Does not end a carried channel: the news is still what you heard, and the surprise is yours (`zalazun thebam vudurul. zazozon themem vowurol.` = Alazun left, so they say; and Azozon walked, it turns out). Says unexpected, never good or bad: add a feeling word; MIRATIVE after `goyom` = the stimulus was unexpected (`zewal wawethamar goyom themem.`). With a holder the surprise is the holder's (`zalazun themem theyomazozon vudurul.`). ≠ *even* (`wemem` before the hook `al`: the one unexpected member of a set, `zalazun wemem al zazozon vowurol.`); *surprisingly* on one adjective → `wemem` on `/w/` right before it (`zazozon wemem gadamul vowurol.`), a degree word (tired to an unexpected degree), not MIRATIVE on the adjective; *tired, which I didn't expect* → `themem` on the clause. Never a comparison bar; never after `uom`; never on a command, request or prohibition. Against expectation, one table of three: MIRATIVE `themem` (you are surprised by the news: `zazozon themem vowurol.`), `uom` + stance (the event goes against that plan, source or rule, surprised or not: `zazozon vowurol uom thabem.`), `thezem` (against the expectation that what the hinge names would stop it: `zazozon vowurol thezem blerulal.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #mirative | rows f693f6cc7e69 | prose 10a0bf1b68ff | confirmed by agent 2026-12-14, prose changed
-rows: 6 (src/grammar/residue/contrary.ts)
+stamp: #mirative | rows cfac5702cb03 | prose ccdae3285071 | confirmed by agent 2026-12-17, prose changed
+rows: 3 (src/grammar/residue/contrary.ts)
 form themem = MIRATIVE | set overlay.mirative
 form themel = MIRATIVE.firm | set overlay.mirative
 form themer = MIRATIVE.mild | set overlay.mirative
 family mirative | seat body | order text | forms overlay:mirative:th/clause
+  composes with: force, stance.channel, attitude, sake
   in a short reply: dropped
   boundary: outerFrames
 row overlay.mirative.th | word | allowed | each member of overlay.mirative
   slot: th {overlay.mirative}
   reads: frame:mirative | family mirative | reach clause | key overlay:mirative:th
+  solve: takes overlay:mirative:th, carry:channel | no rule of its own
   also cites: mirative.md#mirative, mirative.md#mirative, mirative.md#mirative
   accept: zalazun th{member} vudurul.
   reject: zazozon th{member} zol bral vavurol. (barKind)
@@ -43,9 +45,6 @@ row directiveMirative | predicate | allowed | rejects directiveMirative
   predicate: enforceDirectiveRemarks (kept as code)
   accept: yel themem vowurol zazozon.
   reject: yol themem vowurol.
-pair mirative over force: no solver row
-pair mirative over attitude: no solver row
-pair mirative over sake: no solver row
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *Reach: [the whole claim](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Your own comment, outside what a question asks](/clause#which-covers-which) · Doubling: [with another of its kind, either order says the same](/clause#which-covers-which)*

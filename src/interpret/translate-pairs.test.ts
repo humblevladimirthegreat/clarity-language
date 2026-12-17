@@ -37,9 +37,12 @@ test("the pairs among the holder, MAY, the say words and the hinges, and the res
     [ref("contrary"), ref("force"), "noRow"],
     [ref("contrary"), ref("stance.channel"), "noRow"],
     [ref("contrary"), ref("mirative"), "noRow"],
-    [ref("mirative"), ref("force"), "noRow"],
+    [ref("mirative"), ref("force"), "composes"],
+    [ref("mirative"), ref("stance.channel"), "composes"],
+    [ref("mirative"), ref("attitude"), "composes"],
+    [ref("sake"), ref("mirative"), "composes"],
     [ref("mirative"), ref("stance.may"), "noRow"],
-    [ref("attitude"), ref("sake"), "noRow"],
+    [ref("attitude"), ref("sake"), "data"],
     [ref("residue"), ref("holder"), "noRow"],
   ];
   const name = ([o, u]: [PairFrame, PairFrame, string]) => `${o.ref}${o.seam ? " (seam)" : ""} over ${u.ref}`;

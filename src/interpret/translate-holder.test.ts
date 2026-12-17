@@ -57,10 +57,75 @@ describe("translate: an attitude or speech manner (rows 54 and 55, feelings.md#s
     }
   });
 
-  it("beside another frame, or another channel under a holder, it stays left", () => {
-    for (const text of ["zalazun theguyom thomam vudurul.", "zalazun theguyom theyomazozon thugem vudurul."]) {
-      assert.deepEqual(left(text), ["slot:th"], text);
+  it("beside your own motive word: row 58's term, the attitude in the notes", async () => {
+    const text = "zazozon theguyom vowurol thudathum blalazun.";
+    const t = translate(logOf(text), { lexicon: tables });
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^holds\(owuro\(z\(azozo\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^holds\(sake\(owuro\(z\(azozo\)\),alazu,/m);
+    assert.deepEqual(t.notes.map((n) => n.frame.key), ["slot:th"]);
+    assert.equal(await ask([text], "zazozon vowurol."), "yes");
+  });
+
+  it("beside another frame, a carried channel, or another channel under a holder, it stays left", () => {
+    for (const text of ["zalazun theguyom thomam vudurul.", "zalazun theguyom theyomazozon thugem vudurul.", "zazozon thugem theguyom vowurol thudathum."]) {
+      assert.deepEqual(left(text), [text.includes("thudathum") ? "overlay:evidential:th" : "slot:th"], text);
     }
+    assert.deepEqual(translate(logOf("zalazun thebam vudurul.", "zazozon theguyom vowurol."), { lexicon: tables }).left.map((l) => l.key), ["slot:th"]);
+  });
+});
+
+describe("translate: MIRATIVE (row 71, mirative.md#mirative)", () => {
+  const notes = (...texts: string[]) => {
+    const t = translate(logOf(...texts), { lexicon: tables });
+    assert.deepEqual(t.left, [], texts.join(" "));
+    return { program: t.program, keys: t.notes.map((n) => n.frame.key) };
+  };
+
+  it("on your claim: row 1, the surprise in the notes, whatever the ending", async () => {
+    for (const text of ["zalazun themem vudurul.", "zalazun themel vudurul.", "zalazun themer vudurul."]) {
+      const t = notes(text);
+      assert.match(t.program, /^holds\(uduru\(z\(alazu\)\)\) :- on\("t:0\.0"\)\.$/m, text);
+      assert.deepEqual(t.keys, ["overlay:mirative:th"], text);
+      assert.equal(await ask([text], "zalazun vudurul."), "yes", text);
+      assert.equal(await ask([text], "zalazun vowurol."), "unknown", text);
+    }
+  });
+
+  it("beside your own channel, stated or carried: the channel's row, both in the notes", async () => {
+    const stated = notes("zalazun thugem themel vowurol.");
+    assert.match(stated.program, /^holds\(owuro\(z\(alazu\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.deepEqual(stated.keys.sort(), ["overlay:evidential:th", "overlay:mirative:th"]);
+    assert.equal(await ask(["zalazun thugem themel vowurol."], "zalazun vowurol."), "yes");
+    const carried = notes("zalazun thebam vudurul.", "zazozon themem vowurol.");
+    assert.match(carried.program, /^holds\(owuro\(z\(azozo\)\)\) :- on\("t:0\.1"\)\.$/m);
+    assert.deepEqual(carried.keys, ["overlay:evidential:th", "overlay:mirative:th"]);
+  });
+
+  it("beside an attitude or your own motive word: their rows, the surprise in the notes", async () => {
+    const hoped = notes("zazozon theguyom themem vowurol.");
+    assert.match(hoped.program, /^holds\(owuro\(z\(azozo\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.deepEqual(hoped.keys, ["slot:th", "overlay:mirative:th"]);
+    assert.equal(await ask(["zazozon theguyom themem vowurol."], "zazozon vowurol."), "yes");
+    const motive = notes("zazozon themem vowurol thudathum blalazun.");
+    assert.match(motive.program, /^holds\(owuro\(z\(azozo\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(motive.program, /^holds\(sake\(owuro\(z\(azozo\)\),alazu,/m);
+    assert.deepEqual(motive.keys, ["overlay:mirative:th"]);
+    assert.equal(await ask(["zazozon themem vowurol thudathum blalazun."], "zazozon vowurol."), "yes");
+  });
+
+  it("in a question the surprise stays the asker's: it asks only about the claim", async () => {
+    assert.equal(await ask(["zazozon vowurol."], "yel themem vowurol zazozon."), "yes");
+    assert.equal(await ask(["zazozon themem vowurol."], "yel themem vowurol zazozon."), "yes");
+    assert.equal(await ask(["zazozon themem vowurol."], "yel themel vowurol zalazun."), "unknown");
+  });
+
+  it("with a holder, stated or carried, or beside any other frame, it stays left", () => {
+    for (const text of ["zalazun themem theyomazozon vudurul.", "zazozon themem thomam vowurol.", "zazozon themem hual vowurol.", "zazozon haram themem vowurol.", "zazozon theyum themem vowurol.", "zazozon themem themel vowurol."]) {
+      assert.deepEqual(left(text), ["overlay:mirative:th"], text);
+    }
+    assert.deepEqual(left("zazozon thugem themem vowurol thudathum."), ["overlay:evidential:th"]);
+    assert.deepEqual(translate(logOf("zalazun theyomazozon vudurul.", "zazozon themem vowurol."), { lexicon: tables }).left.map((l) => l.key), ["overlay:mirative:th"]);
   });
 });
 

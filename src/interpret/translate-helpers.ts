@@ -287,7 +287,8 @@ export function ownChannel(reading: Reading): { channel: Frame; frames: Set<Fram
   const channel = channels[0];
   if (channels.length !== 1 || !channel || channel.inner?.length) return undefined;
   // Rows 67 and 68: RESIDUE or FORMER beside the channel is its own row's (translate-climate.ts), never the channel's.
-  const rest = reading.frames.filter((f) => f !== channel && f.key !== "slot:newMember" && f.key !== "edge:vocative" && !statementAct(f) && !CLIMATES[f.key]);
+  // Row 71: so is MIRATIVE (translate-holder.ts).
+  const rest = reading.frames.filter((f) => f !== channel && f.key !== "slot:newMember" && f.key !== "edge:vocative" && !statementAct(f) && !CLIMATES[f.key] && f.key !== "overlay:mirative:th");
   if (!rest.every((f) => f.key === "lexReading:number:th" && !f.inner?.length)) return undefined;
   return { channel, frames: new Set([channel, ...rest]) };
 }

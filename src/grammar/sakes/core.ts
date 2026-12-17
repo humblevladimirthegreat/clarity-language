@@ -121,7 +121,7 @@ export const grammar = {
           title: "A motive word on a clause, alone or under a holder",
           keys: "`lexReading:sake` on `/th/` (frame:sake), stance vowel `o`, `a` or `u`",
           anchors: "`for-a-sake.md#sake-preference`, `for-a-sake.md#whose-stake`, `holder.md#holder-plans-and-motives`",
-          program: "Alone: row 1 and `holds(sake(T, Who, S, V, E)) :- on(Id).`, `T` the claim's term, the root, stance vowel and ending as row 48 writes them, `Who` the `bl-` party after the sake word, else the turn's speaker (`zazozon vezuyol thawethom.`: `sake(ezuyo(z(azozo)),sp(\"a\"),awe,\"o\",m)`). Under a holder's plain view, stated with a seam channel or carried: *Holders* row 1 and `holds(view(H, sake(T, Who, S, V, E))) :- on(Id).`, `Who` the party, else `H`, never `holds(T)`; the seam channel stays `via` data. Prescription (`the`), `hual` after the motive word, a sake word in a list or with details, MAY or a hinge beside it, MAY as the seam word, a say word, your own channel, a list claim, and a motive word with no claim (`thawethum blawan.`) stay left",
+          program: "Alone: row 1 and `holds(sake(T, Who, S, V, E)) :- on(Id).`, `T` the claim's term, the root, stance vowel and ending as row 48 writes them, `Who` the `bl-` party after the sake word, else the turn's speaker (`zazozon vezuyol thawethom.`: `sake(ezuyo(z(azozo)),sp(\"a\"),awe,\"o\",m)`). Under a holder's plain view, stated with a seam channel or carried: *Holders* row 1 and `holds(view(H, sake(T, Who, S, V, E))) :- on(Id).`, `Who` the party, else `H`, never `holds(T)`; the seam channel stays `via` data. Your attitude (row 54) or MIRATIVE (row 71) beside your own motive word goes to the notes. Prescription (`the`), `hual` after the motive word, a sake word in a list or with details, MAY or a hinge beside it, MAY as the seam word, a say word, your own channel, a list claim, and a motive word with no claim (`thawethum blawan.`) stay left",
         },
       },
       status: "allowed",
@@ -130,7 +130,7 @@ export const grammar = {
         { anchor: "sakes.md#sake-inventory", quote: "The root means the sake in the English column only when it has mid-word `th` and a stance vowel after it (the vowel for *serves* or *detracts from*, taught below)." },
         { anchor: "sakes.md#personal-possession", quote: "A sake word on `/ɡ/` also says the noun is yours, with no separate word for *my*, which keeps thanks and costs short for the things you already call *my X*." },
       ],
-      accept: ["zazozon vezuyol thuwatham.", "zuwen vudurol thunatham thodethar.", "zazozon thuwatham vezuyol."],
+      accept: ["zazozon vezuyol thuwatham.", "zuwen vudurol thunatham thodethar.", "zazozon thuwatham vezuyol.", "zazozon theguyom vowurol thudathum blalazun."],
       reject: [],
       // Without the stance vowel the root keeps its everyday sense.
       differ: [["zazozon vezuyol thuwatham.", "zazozon vezuyol thuwam."]],

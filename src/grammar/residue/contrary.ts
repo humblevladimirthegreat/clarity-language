@@ -119,8 +119,8 @@ export const grammar = {
       reject: [],
       differ: [["zazozon vowurol uom theyomalazun thagom.", "zazozon vowurol uom thagom."]],
     },
-    // MIRATIVE, one row per ending (`overlay.emem.th`, …). The reader gives it a frame; the solver has no row for it and
-    // leaves the reading (`Frames.other`, translate.ts), a difference logged in rs2.md.
+    // MIRATIVE, one row per ending (`overlay.emem.th`, …). The reader gives it a frame, which solver row 71 writes to the
+    // notes as row 54 does an attitude: the surprise is a remark of yours on the claim, and the claim is still yours.
     {
       id: "overlay.mirative.th",
       shape: "word",
@@ -128,6 +128,19 @@ export const grammar = {
       eachMember: true,
       memberId: "overlay.{member}.th",
       reads: { class: "frame:mirative", family: "mirative", classKey: "overlay:mirative:th", reach: "clause" },
+      solve: {
+        takes: ["overlay:mirative:th", "carry:channel"],
+        rules: [],
+        noRule: true,
+        table: {
+          row: 71,
+          title: "MIRATIVE: the news surprised you, and the claim is still yours",
+          keys: "`overlay:mirative:th` (frame:mirative)",
+          anchors: "`mirative.md#mirative`",
+          program:
+            "The row the claim takes without the word, with MIRATIVE in `Translation.notes`: row 1 alone (`zalazun themem vudurul.`), row 30 beside your own channel, stated or carried (`zalazun thugem themel vowurol.`), row 54 beside an attitude (`zazozon theguyom themem vowurol.`), row 58 beside your own motive word (`zazozon themem vowurol thudathum blalazun.`). A question with it asks only about the claim (`yel themem vowurol zazozon.`), since the surprise stays the asker's. With a holder, stated or carried, the surprise is the holder's, which has no row; beside any other frame it stays left",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "mirative.md#mirative", quote: "Put the `/th/` word **`themem`**, called **MIRATIVE**, on the clause." },
@@ -138,7 +151,7 @@ export const grammar = {
           quote: "MIRATIVE can't be a comparison [bar](bars.md#bars), the value you rank against, because it gives no expected value to rank against.",
         },
       ],
-      accept: ["zalazun th{member} vudurul.", "zalazun thugem th{member} vowurol.", "yel th{member} vowurol zazozon."],
+      accept: ["zalazun th{member} vudurul.", "zalazun thugem th{member} vowurol.", "yel th{member} vowurol zazozon.", "zazozon theguyom th{member} vowurol.", "zazozon th{member} vowurol thudathum blalazun."],
       // not a bar: `isBarStance` (classify.ts), enforced in enforce-structure.ts
       reject: [{ text: "zazozon th{member} zol bral vavurol.", rejection: "barKind" }],
       // each ending against every other
@@ -198,6 +211,9 @@ export const grammar = {
       boundaryColumn: "outerFrames",
       // A `/th/` word drops from a short reply (read-reply.ts `carries`).
       inShortReply: "dropped",
+      // No wrap: solver row 71 writes the surprise to the notes, so the claim, your channel beside it, an attitude or a
+      // motive word are read as they are without it, and a question with it asks only about the claim.
+      composesWith: ["force", "stance.channel", "attitude", "sake"],
     },
   ],
   // The pairs the solver leaves (decision 4 of the plan): each is `noRow` as found, and the missing solver row is logged
@@ -248,33 +264,12 @@ export const grammar = {
       cite: [{ anchor: "contrary-to.md#contrary-to-stance" }, { anchor: "mirative.md#mirative" }],
     },
     {
-      // A question with MIRATIVE: `left noRow edge:force` (a directive is rejected, `directiveMirative`).
-      over: "mirative",
-      under: "force",
-      rules: "noRow",
-      cite: { anchor: "mirative.md#mirative" },
-    },
-    {
-      // `left noRow slot:th`.
-      over: "mirative",
-      under: "attitude",
-      rules: "noRow",
-      cite: [{ anchor: "mirative.md#mirative" }, { anchor: "contrary-to.md#contrary-to-stance" }],
-    },
-    {
-      // `left noRow overlay:mirative:th`.
-      over: "mirative",
-      under: "sake",
-      rules: "noRow",
-      cite: [{ anchor: "mirative.md#mirative" }, { anchor: "contrary-to.md#contrary-to-stance" }],
-    },
-    {
-      // Anchored on both pages, though neither family is this file's: `zazozon theguyom vowurol thudathum blalazun.` is
-      // `left noRow slot:th` (the attitude slot fits alone, translate-holder.ts). It moves to the attitude or sake rows
-      // when a batch writes them.
+      // Anchored on both pages, though neither family is this file's: in `zazozon theguyom vowurol thudathum blalazun.`
+      // the attitude is data beside the claim and its motive term, in `Translation.notes` as row 54 writes it, and the
+      // motive word is row 58's. It moves to the attitude or sake rows when a batch writes them.
       over: "attitude",
       under: "sake",
-      rules: "noRow",
+      rules: "data",
       cite: [{ anchor: "contrary-to.md#contrary-to-stance" }, { anchor: "mirative.md#mirative" }],
     },
   ],

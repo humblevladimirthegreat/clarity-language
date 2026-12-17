@@ -2,14 +2,15 @@
 // `Frames`, which frames it takes, and when the reading has a row with it (else the frame is the reading's `other`).
 // Row 53: another channel inside a holder's view (holder.md#what-the-holder-covers). Row 54: an attitude or speech manner
 // on your claim (feelings.md#speaker-attitude, tone-marks.md#speech-manner). Row 55: that attitude over a holder.
+// Row 71: MIRATIVE on your claim (mirative.md#mirative).
 // Rows 56 and 57: the one intention slot, your plan, want or decision and a holder's; unlike the others its frame wraps
 // the term (`wrapOf`), though it still goes to the notes. A second intention is the reading's `other`.
 import { ZONE_INTENTIONS } from "./translate-helpers.js";
-import { readingPair } from "./translate-pairs.js";
+import { besidePair, readingPair } from "./translate-pairs.js";
 import type { Frames } from "./translate-types.js";
 import type { Frame, Reading } from "./types.js";
 
-export type NoteSlot = "heldChannel" | "attitude" | "intention";
+export type NoteSlot = "heldChannel" | "attitude" | "mirative" | "intention";
 
 type NoteRow = {
   slot: NoteSlot;
@@ -43,7 +44,16 @@ const NOTE_ROWS: NoteRow[] = [
     fits: (reading, frames, f) =>
       frames.holder
         ? !!frames.channel && only(frames, ["attitude", "holder", "channel"]) && readingPair(reading, frames, f, frames.holder).rule === "composes"
-        : only(frames, ["attitude"]) && !reading.links.some((l) => l.kind === "carriedFrame"),
+        : only(frames, ["attitude", "mirative", "motive"]) && besideRemarks(frames, f) && !reading.links.some((l) => l.kind === "carriedFrame"),
+  },
+  {
+    // Row 71: MIRATIVE on your claim, alone, beside your own channel (stated, which `ownChannel` takes before the slots
+    // are filled, or carried), or beside an attitude or a motive word. With a holder the surprise is the holder's,
+    // which has no row.
+    slot: "mirative",
+    takes: (f) => f.key === "overlay:mirative:th",
+    fits: (reading, frames, f) =>
+      only(frames, ["mirative", "attitude", "motive"]) && besideRemarks(frames, f) && !reading.links.some((l) => l.kind === "carriedFrame" && l.key !== "carry:channel"),
   },
   {
     // Rows 56 and 57: PLAN, WANT or DECISION (attempt stays out), yours alone, or a holder's under a seam channel.
@@ -57,6 +67,11 @@ const NOTE_ROWS: NoteRow[] = [
     },
   },
 ];
+
+/** Whether the rows give `f` a pair with each of the reading's other remarks (an attitude, MIRATIVE, a motive word). */
+function besideRemarks(frames: Frames, f: Frame): boolean {
+  return [frames.attitude, frames.mirative, frames.motive].every((other) => !other || other === f || besidePair(frames, f, other) !== "noRow");
+}
 
 /** Put `f` in its note slot, if it has one free; true when it did. */
 export function takeNoteSlot(frames: Frames, f: Frame, holder: boolean): boolean {

@@ -75,7 +75,8 @@ export function motiveOf(reading: Reading, frames: Frames, ctx: Ctx, ownChannel:
   const f = frames.motive;
   if (!f) return undefined;
   const bad: Why = { construction: f.construction, key: f.key, reason: "noRow" };
-  if (ownChannel || !only(frames, ["motive", "holder", "channel"]) || (ctx.wrap && !plainView(ctx.wrap))) return bad;
+  // Rows 54 and 71: your attitude or MIRATIVE beside your own motive word goes to the notes (translate-holder.ts).
+  if (ownChannel || !only(frames, frames.holder ? ["motive", "holder", "channel"] : ["motive", "attitude", "mirative"]) || (ctx.wrap && !plainView(ctx.wrap))) return bad;
   if (frames.holder) {
     const held = readingPair(reading, frames, frames.holder, f);
     if (!frames.channel || held.over !== frames.holder || held.rule !== "rules" || readingPair(reading, frames, frames.channel, f).rule !== "data") return bad;

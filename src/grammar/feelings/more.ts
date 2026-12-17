@@ -83,7 +83,7 @@ export const grammar = {
             title: "An attitude or speech manner on your claim",
             keys: "`slot:th` (frame:attitude)",
             anchors: "`feelings.md#speaker-attitude`, `tone-marks.md#speech-manner`",
-            program: "Row 1, with the attitude word in `Translation.notes`, when it is the reading's only frame and no frame carries to it (`zazozon theguyom vowurol.`, `thagebem zazozon vowurol.`). Beside any other frame it stays left",
+            program: "Row 1, with the attitude word in `Translation.notes`, when no frame carries to it and it is the reading's only frame (`zazozon theguyom vowurol.`, `thagebem zazozon vowurol.`) or has only MIRATIVE (row 71) or your own motive word (row 58, `zazozon theguyom vowurol thudathum blalazun.`) beside it. Beside any other frame it stays left",
           },
         },
         {
