@@ -137,8 +137,24 @@ export const grammar = {
         "h_#09,07 zazozon vowurol.",
         "zubuval g_#22,7 vuzuvem.",
       ],
-      reject: [],
+      reject: [{ text: "h_#22,7,2,026 zazozon vowurol.", rejection: "dateFields" }],
       differ: [["h_9 zazozon vowurol.", "h_#9 zazozon vowurol."]],
+    },
+    // A date has at most three fields, day, month and year, and the year is one group (D-101): a fourth group is a
+    // year split at a thousands comma. The slot names no letter, so it covers a date on any role letter.
+    {
+      id: "number.reserved.dateFields",
+      shape: "word",
+      rejection: "dateFields",
+      slotsList: "rejected",
+      slots: [{ body: { markers: ["roe"], groupCount: { min: 4 } } }],
+      status: "closed",
+      decision: "D-101",
+      advice: "Write the year as one digit group (`h_#22,7,2026`).",
+      message: "a date has at most three fields, day, month and year, and the year is one digit group (`h_#22,7,2026`), with no comma inside it",
+      cite: [{ anchor: "digit-strings.md#time", quote: "Write a year as one digit group (`2026` is one group)." }, { anchor: "digit-strings.md#time", quote: "year = one digit group" }],
+      accept: ["h_#22,7,2026 zazozon vowurol.", "zubuval g_#22,7,2026 vuzuvem."],
+      reject: ["h_#22,7,2,026 zazozon vowurol.", "zubuval g_#22,7,2,026 vuzuvem."],
     },
     {
       id: "number.pos.h",
@@ -233,7 +249,6 @@ export const grammar = {
     ],
     pending: [
       { anchor: "numbers.md#counts", quote: "Digits 1–0: `ba` `do` `ge` `hu` `za` `vo` `re` `lu` `na` `mo`.", why: "the digit syllables are the form table `form.digit`, which no row names, and the word grammar spells them itself; no row field states which syllable is which digit" },
-      { anchor: "digit-strings.md#time", quote: "year = one digit group", why: "the engine accepts a year split into digit groups: `h_#22,7,2,026 zazozon vowurol.` parses as a four-field date" },
     ],
   },
 } satisfies GrammarFile;
