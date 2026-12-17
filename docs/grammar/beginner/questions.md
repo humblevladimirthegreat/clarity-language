@@ -695,14 +695,14 @@ y-question | ?z-wh | v-write
 **`zar`** asks *who*; **`zur`** asks *who else*.
 :::
 
-**2.** *Does Alazun misstate things? No.* `yel zalazun venumul. yuol.` or `yel zalazun venumul. yul venumul.`
+**2.** *Does Alazun misstate things? No.* `yel zalazun venumul. yuol.` or `yel zalazun venumul. yaol.`
 
 ::: details Show answer
 `yel zalazun venumul. yuol.`
 
 y-question | z-Alazun | v-misstate . y-no
 
-**`yuol`** says the claim does not match; **`yul`** forbids, *don't*.
+**`yuol`** says the claim does not match; **`yaol`** says it does.
 :::
 
 #### Fix it {#beginner-fix-it}
