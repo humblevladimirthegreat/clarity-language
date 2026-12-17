@@ -1639,6 +1639,7 @@ same-role-words.md 6bb9dd14a8 zazozon ewel zahelan vowurol.
 same-role-words.md 70356c11a5 zazozon vezuyol erol vowurol.
 same-role-words.md 7d43af1793 zazozon alal zahelan vowurol.
 same-role-words.md a1a503553c zazozon vowurol abam vazuvol.
+same-role-words.md b9988be838 zazozon abam zahelan abam zalazun vowurol.
 same-role-words.md ba9046caeb zazozon vezuyol erom vowurol.
 same-role-words.md e94ba3ba83 zazozon vowurol alam vazuvol.
 same-role-words.md fba0657c3b zazozon hewel blahelan vowurol.
@@ -1976,6 +1977,8 @@ spans.md 1fce54cc88 zazozon h<allegro> vowurol.
 spans.md 29194a7066 zahelan d@[onuren alazun] vozuyel.
 spans.md 31d313879f zahelan d~@[onuren alazun] vozuyel.
 spans.md 386f129eac zazozon d@<Sam> vayebel.
+spans.md 445c1f7d4c zagayul gorel bl@<Sam>.
+spans.md 56b70c7355 zodozel vezuvel hewem bl<koala>.
 spans.md 6bbba8b660 zazozon d[azozon] vezuyol.
 spans.md 6cf8f0fc85 zalazun d~[zazozon vozuyel] varuyol.
 spans.md 77ce178711 zazozon vowurol th(zemem gelazem).
