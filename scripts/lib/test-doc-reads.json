@@ -4217,7 +4217,7 @@
     "tracked": true
   },
   "src/grammar/mark-teaching.test.ts": {
-    "hash": "4e035c5a3cb3",
+    "hash": "cf51d3d2a773",
     "reads": [
       "tsconfig.json"
     ],
@@ -4263,7 +4263,7 @@
     "tracked": true
   },
   "src/grammar/teaching.test.ts": {
-    "hash": "31be460cdf0e",
+    "hash": "be0e7f68d279",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5270,7 +5270,7 @@
     "tracked": true
   },
   "src/lint/practice-item-rules.test.ts": {
-    "hash": "546fe38dfaeb",
+    "hash": "20bd2cad3b2c",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { pageSections } from "../lint/learning-order.js";
 import { checkGrammarFiles } from "./check.js";
-import { markableWitnesses, standsIn, teachingGaps, type SectionsOf } from "./teaching.js";
+import { adoptableExamples, markableWitnesses, standsIn, teachingGaps, teachingProblems, type SectionsOf } from "./teaching.js";
 import type { ConstructionRow } from "./types.js";
 
 const tables = loadDefaultTables();
@@ -45,5 +45,18 @@ describe("teaching witnesses", () => {
     assert.deepEqual(markableWitnesses(row, shown), ["zugedal gan."]);
     assert.deepEqual(teachingGaps([row], shown), [{ row: "sentenceEndMark", anchor: "fixture.md#ends", page: "fixture.md", quote: "A sentence ends in a period" }]);
     assert.deepEqual(teachingGaps([row], sectionsFrom(page("zazozon vowurol."))), []);
+  });
+
+  it("skips a row with a noTeaching reason, and fails the reason on a row that is not allowed", () => {
+    const reasoned = { ...row, noTeaching: "states only where the period goes" };
+    assert.deepEqual(teachingGaps([reasoned], sectionsFrom(page("zugedal gan."))), []);
+    assert.match(teachingProblems({ ...reasoned, status: "unruled" }, sectionsFrom(page("zazozon vowurol.")))[0]!, /noTeaching/);
+  });
+
+  it("adopts the first example of more than one word whose parse uses the row, one per section with a gap", () => {
+    const plain = { ...row, accept: ["zugedal gan."] };
+    const uses = (text: string) => (text === "zazozon vowurol." ? ["sentenceEndMark"] : text === "zazozon" ? ["sentenceEndMark"] : ["other"]);
+    assert.deepEqual(adoptableExamples(plain, [plain], sectionsFrom(page("zazozon vowurol.")), uses), ["zazozon vowurol."]);
+    assert.deepEqual(adoptableExamples(plain, [plain], sectionsFrom(page("zodozel vowurol.")), uses), []);
   });
 });

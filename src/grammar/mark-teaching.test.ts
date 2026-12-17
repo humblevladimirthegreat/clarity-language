@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { markTeaching } from "./mark-teaching.js";
+import { adoptTeaching, markTeaching } from "./mark-teaching.js";
 
 const source = `export const grammar = {
   constructions: [
@@ -22,5 +22,33 @@ describe("markTeaching", () => {
     const marks = new Map([["none", new Set(["x."])], ["two", new Set(["zazozon guoxuvuvul."])]]);
     const result = markTeaching("fixture.ts", source, marks);
     assert.deepEqual(result, { source, marked: 0, unfound: ["none", 'two: "zazozon guoxuvuvul."'] });
+  });
+
+  it("adopts: marks a plain witness, appends a new one, skips one already teaching, and writes a reason before accept", () => {
+    const multi = `const rows = [
+  {
+    id: "one",
+    accept: [
+      "zazozon vowurol.",
+      { text: "zugedal gan.", teach: true },
+    ],
+  },
+  { id: "two", accept: ["zazozon gexohahal."] },
+];
+`;
+    const adoptions = new Map([
+      ["one", { witnesses: ["zazozon vowurol.", "zugedal gan.", "zalazun vowurol."], reason: "a rule" }],
+      ["two", { witnesses: ["zodozel vowurol."] }],
+      ["none", { witnesses: ["x."] }],
+    ]);
+    const result = adoptTeaching("fixture.ts", multi, adoptions);
+    assert.equal(
+      result.source,
+      multi
+        .replace(`    accept: [\n      "zazozon vowurol.",`, `    noTeaching: "a rule",\n    accept: [\n      { text: "zazozon vowurol.", teach: true },`)
+        .replace(`{ text: "zugedal gan.", teach: true },`, `{ text: "zugedal gan.", teach: true },\n      { text: "zalazun vowurol.", teach: true },`)
+        .replace(`["zazozon gexohahal."]`, `["zazozon gexohahal.", { text: "zodozel vowurol.", teach: true }]`),
+    );
+    assert.deepEqual([result.added, result.reasons, result.unfound], [3, 1, ["none"]]);
   });
 });

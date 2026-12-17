@@ -46,7 +46,9 @@ import { lintFreeEnglish, lintTableEnglish } from "../src/lint/free-english.js";
 import { LINT_HINTS } from "../src/lint/hints.js";
 import { loadHashRows } from "../src/lint/moved-from.js";
 import { blankEditorData } from "../src/lint/page-front-matter.js";
-import { lintPracticeItems } from "../src/lint/practice-item-rules.js";
+import { lintPracticeItems, type RejectionTaught } from "../src/lint/practice-item-rules.js";
+import { rejectionPages, taughtBy } from "../src/grammar/taught-rejections.js";
+import { GRAMMAR_FILES } from "../src/grammar/index.js";
 import {
   formatPracticeBankFinding,
   formatWordBankFinding,
@@ -407,6 +409,14 @@ const staleNameLines = (rel: string, text: string, tables: ClassifyTables): stri
  * code and the data files, which is what lets main() take it from the page cache; a check that reads
  * across pages belongs in main(), after the loop.
  */
+let taughtPages: Map<string, Set<string>> | undefined;
+
+/** The Fix it rule's test for a page (translation-exercises.md#item-types): a row teaches the rejection on the page or an earlier one in reading order. */
+function rejectionTaughtOn(page: string): RejectionTaught {
+  taughtPages ??= rejectionPages(GRAMMAR_FILES);
+  return taughtBy(taughtPages, pathPages(), page);
+}
+
 function lintPage(file: string, source: string, tables: ClassifyTables): PageResult {
   const out: PageResult["out"] = [];
   const print = { log: (line: string) => void out.push(["log", line]), error: (line: string) => void out.push(["error", line]) };
@@ -491,7 +501,7 @@ function lintPage(file: string, source: string, tables: ClassifyTables): PageRes
   }
 
   const review = isSittingFile(file) && isLevelReview(basename(file));
-  for (const finding of lintPracticeItems(original, tables, { review, page: basename(file) })) {
+  for (const finding of lintPracticeItems(original, tables, { review, page: basename(file), rejectionTaught: rejectionTaughtOn(basename(file)) })) {
     practiceCount += 1;
     print.error(`${rel}:${lineOf(finding.index)}  practice-item  (${finding.detail})`);
   }
