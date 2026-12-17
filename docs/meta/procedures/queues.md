@@ -100,7 +100,7 @@ At launch and at `--resume`, before any slot starts, the runner runs `npm run un
 
 Before its first edit, a session the user talks to reads `npm run -s run-queue -- --status`. While it says `running`, the session makes every change in a worktree of its own (`git worktree add -b <branch> .claude/worktrees/<branch>`), never in the main checkout, and lands the branch on `main` with one merge from the main checkout once its checks pass. The runner merges into the main checkout and waits on a dirty path its branch also changes ([the merge](#the-merge)), so a hand edit left there stalls a slot or gets committed into a run's merge. With the runner `not running`, the main checkout is fine.
 
-One exception: a change to story files alone (frontmatter or body under `docs/backlog/stories/`, and priorities, which live in the store) may be made in the main checkout while the runner runs, if it touches no story under way in a run and is committed at once, staging only those files, so no dirty path is left for a merge to wait on.
+One exception: a change to Markdown files alone (`.md` anywhere, story files included), or to priorities, which live in the store, may be made in the main checkout while the runner runs, if it touches no story under way in a run and is committed as soon as its checks pass, staging only those files, so a dirty path is left only briefly for a merge to wait on.
 
 ## A story in the cloud
 <!-- when: task=run-cloud-story -->
