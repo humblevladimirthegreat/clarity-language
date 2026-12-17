@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { after, describe, it } from "node:test";
 
-import { planMove } from "./move-decl.ts";
+import { changedLines, planMove } from "./move-decl.ts";
 
 const TSCONFIG = JSON.stringify({
   compilerOptions: { target: "ES2022", module: "NodeNext", moduleResolution: "NodeNext", lib: ["ES2022"], types: [], noEmit: true, strict: true, allowImportingTsExtensions: true },
@@ -234,6 +234,24 @@ describe("move-decl", () => {
     assert.equal(out["src/w.ts"], lines("export { moved as m } from './b.js';"));
   });
 
+  it("re-exports from TO, after an export-star line of FROM, the moved names FROM exported", () => {
+    const S = lines("export * from './a.js';", "export { x } from './x.js';");
+    const out = move(project({ "src/a.ts": A, "src/x.ts": X, "src/s.ts": S }), "src/a.ts", "moved,Shape,helper", "src/b.ts");
+    assert.ok(!Array.isArray(out), String(out));
+    assert.equal(out["src/s.ts"], lines("export * from './a.js';", "export { moved } from './b.js';", "export type { Shape } from './b.js';", "export { x } from './x.js';"));
+  });
+
+  it("drops from TO its export-from FROM specifiers of the moved names, the whole line when none stays", () => {
+    const B = lines('import { x } from "./x.js";', "", 'export { moved, stays } from "./a.js";', "", 'export type { Shape } from "./a.js";', "", "export const k = x;");
+    const out = move(project({ "src/a.ts": A, "src/x.ts": X, "src/b.ts": B }), "src/a.ts", "moved,Shape", "src/b.ts");
+    assert.ok(!Array.isArray(out), String(out));
+    assert.ok(
+      out["src/b.ts"]!.startsWith(lines('import { helper } from "./a.js";', 'import { x } from "./x.js";', "", 'export { stays } from "./a.js";', "", "export const k = x;", "")),
+      out["src/b.ts"],
+    );
+    assert.match(out["src/b.ts"]!, /^export type Shape = \{ a: number \};$/m);
+  });
+
   it("writes each file's own quotes, and a src/ file with no relative import gets .js specifiers", () => {
     const S = lines("export const k = 1;", "", "export function f(): number {", "  return k;", "}");
     const single = lines("import { f } from './m.js';", "", "export const n = f();");
@@ -241,6 +259,39 @@ describe("move-decl", () => {
     assert.ok(!Array.isArray(out), String(out));
     assert.match(out["src/n.ts"]!, /^import \{ k \} from "\.\/m\.js";$/m);
     assert.match(out["src/c.ts"]!, /^import \{ f \} from '\.\/n\.js';$/m);
+  });
+
+  it("imports in TO the .mjs a .d.mts declares, as FROM does", () => {
+    const D = lines("export function defineCli(s: string): { s: string };");
+    const J = lines("export function defineCli(s) {", "  return { s };", "}");
+    const F = lines('import { defineCli } from "./define.mjs";', "", "export const cli = defineCli(\"f\");", "", "export const k = 1;");
+    const out = move(project({ "src/define.d.mts": D, "src/define.mjs": J, "src/f.ts": F }), "src/f.ts", "cli", "src/g.ts");
+    assert.ok(!Array.isArray(out), String(out));
+    assert.match(out["src/g.ts"]!, /^import \{ defineCli \} from "\.\/define\.mjs";$/m);
+    assert.ok(!out["src/f.ts"]!.includes("define"), out["src/f.ts"]);
+  });
+
+  it("lists for --dry-run the lines of each planned file that differ from the file on disk", () => {
+    const B = lines("export const y = 1;");
+    const root = project({ "src/a.ts": A, "src/x.ts": X, "src/b.ts": B });
+    const result = planMove({ root, from: "src/a.ts", names: ["helper"], to: "src/b.ts" });
+    assert.ok(result.ok, String(!result.ok && result.refused));
+    const shown = result.files.flatMap((f) => changedLines(relative(root, f.file), f.file.endsWith("a.ts") ? A : B, f.text)).map((d) => `${d.side} ${d.file}:${d.line}  ${d.text}`);
+    assert.deepEqual(shown.filter((l) => l.includes("src/b.ts")), [
+      '+ src/b.ts:1  import { x } from "./x.js";',
+      "+ src/b.ts:2  ",
+      "+ src/b.ts:4  ",
+      "+ src/b.ts:5  /** Doc of helper. */",
+      "+ src/b.ts:6  export function helper(n: number): number {",
+      "+ src/b.ts:7    return n + x;",
+      "+ src/b.ts:8  }",
+    ]);
+    assert.ok(shown.includes('+ src/a.ts:2  import { helper } from "./b.js";'), shown.join("\n"));
+    assert.ok(shown.includes("- src/a.ts:6  function helper(n: number): number {"), shown.join("\n"));
+    assert.deepEqual(changedLines("n.ts", "", lines("a", "b")), [
+      { side: "+", file: "n.ts", line: 1, text: "a" },
+      { side: "+", file: "n.ts", line: 2, text: "b" },
+    ]);
   });
 
   it("refuses a name not found or declared twice", () => {
