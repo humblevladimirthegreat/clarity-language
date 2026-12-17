@@ -1,29 +1,44 @@
-**Status:** IN PROGRESS, 2026-12-17, phase 1 (preflight).
+**Status:** IN PROGRESS, 2026-12-17, phase 1 (Definition of Done holds; this handoff is removed in the next commit).
 
 ## Work map
 
 - D1 (before: `engine-diff --save --reuse`, `tmp/scratch/rt-dump.ts`, `rt-before.json`, wall time and peak memory): C0, holds.
-- D2 (each repeated parse or spell served, or why it stays): C1, C2, open.
-- D3 (every memo bounded, with its three tests): C1, C2, open.
-- D4 (after: `rt-after.json`, `cmp` prints nothing, wall time and peak memory beside the earlier ones): C3, open.
-- D5 (`npm run engine-diff -- --diff`, no difference): C3, open.
-- D6 (`npm run round-trip -- --check`): C3, open.
-- D7 (`npm run round-trip -- --variants --check`): C3, open.
-- D8 (`npm test`): C3, open.
+- D2 (each repeated parse or spell served, or why it stays): C1, C2, holds.
+- D3 (every memo bounded, with its three tests): C1, C2, holds.
+- D4 (after: `rt-after.json`, `cmp` prints nothing, wall time and peak memory beside the earlier ones): C3, holds.
+- D5 (`npm run engine-diff -- --diff`, no difference): C3, holds.
+- D6 (`npm run round-trip -- --check`): C3, holds.
+- D7 (`npm run round-trip -- --variants --check`): C3, holds.
+- D8 (`npm test`): C3, holds.
 
 ## Done items that hold
 
 - D1: phase 1. The start baseline ran with `--harness` (the engine-diff save, of the fork `203a21d1b`). `npx --no-install tsx tmp/scratch/rt-dump.ts > tmp/scratch/rt-before.json`: wall 79 s, `maxRSS` 1484304 KB (load about 5 to 11, the baseline running beside it).
+- D2: phase 1, C1 and C2. Served: the index's `corpusParse` serves a doc turn's log parse (`plainParse`), its `sameText` read and its single-line `checkLine`; the log's second parse (`speakers`) is the first with `resolve.speakers` (`oneTurnParse`); `variantOf`'s `morphGlossLine` takes its turn's parse; an original's gloss takes its `corpusParse`; `spell` is made once per gloss, `phrase` and `before`; a text's canonical readings once (`canonicalText`), which serves `sameAsOriginal` and the `different` path. Stays, each once: a variant text's parse in its trip (`canonicalText`, and `checkLine` on a line no earlier gloss spelled), since holding the turn's parse from the variant corpus's build to its trip would grow with the variant corpus; a realized text that differs from its source, read once for idempotence (a new text); `absorbsCall`'s parse, which a one-turn log never makes.
+- D3: phase 1. Tests: `src/parse/corpus-parse.test.ts`, `src/round-trip/variants.test.ts` (one turn's parse), `src/interpret/reply.test.ts` (spell and checkLine), `src/interpret/equal.test.ts` (`canonicalText`).
+- D4: phase 1. `rt-after.json`: `cmp` prints nothing; wall 38 s, `maxRSS` 1601704 KB (load about 7 to 11). A CPU profile of the dump fell from 108 s sampled to 37 s.
+- D5: phase 1, `engine-diff --diff`: 0 differences.
+- D6: phase 1, `round-trip --check`: ok 2472 → 2472, 25 s.
+- D7: phase 1, `round-trip --variants --check`: ok 6890 → 6890, 39 s.
+- D8: phase 1, the full `verify` (its test job): PASS.
 
 ## Closed files
 
-None yet.
+- `src/parse/corpus-parse.ts`
+- `src/parse/corpus-parse.test.ts`
+- `src/interpret/log.ts`
+- `src/round-trip/corpus.ts`
+- `src/round-trip/variants.ts`
+- `src/round-trip/variants.test.ts`
+- `src/interpret/reply.ts`
+- `src/interpret/reply.test.ts`
+- `src/interpret/equal.ts`
+- `src/interpret/equal.test.ts`
+- `src/round-trip/round-trip.ts`
 
 ## Clusters left
 
-1. C1 (D2, D3), one parse per turn: `src/parse/corpus-parse.ts` (`heldCorpusParse`, a peek that never inserts), `src/interpret/log.ts:75-80,154-202` (`LogOptions.parse`, the parse the log makes its two parses with; unset, `parseWithTables`), `src/round-trip/corpus.ts:40-61` (`readTurn` through one parse), `src/round-trip/variants.ts:95-107,134-141` (`variantOf` hands its turn's parse to `morphGlossLine`; the originals' glosses from `corpusParse`), with tests in a new `src/parse/corpus-parse.test.ts` and `src/round-trip/variants.test.ts`.
-2. C2 (D2, D3), process memos of strings and verdicts: `src/interpret/reply.ts:37-80` (`spell` by gloss, `phrase` and `before`; `checkLine` from a held corpus parse), `src/interpret/equal.ts:38-61` (`canonicalText`, a text's canonical readings by text), `src/round-trip/round-trip.ts:105-129` (the `different` path reads through `canonicalText`), with tests in `src/interpret/reply.test.ts` and `src/interpret/equal.test.ts`.
-3. C3 (D4 to D8 as listed: D4, D5, D6, D7, D8): the checks; no file of its own.
+None.
 
 ## Open files
 
