@@ -9,8 +9,10 @@
  * two stops of a standing-order cascade, *I stop the loop* and *I stop at the limit* (the orders by key).
  * `checkLine` is the one-tree check every shown line passes, a host's own lines too.
  */
-import { CLOSED, namedEnglish } from "../closed-roots.js";
+import { CLOSED, namedEnglish, withLexiconClosedRoots } from "../closed-roots.js";
+import { collectAmbiguity } from "../parse/ambiguity.js";
 import type { ClassifyTables } from "../parse/classify.js";
+import { heldCorpusParse } from "../parse/corpus-parse.js";
 import { GlossSpellError } from "../parse/gloss-assemble.js";
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { morphGlossFor, morphGlossLine } from "../parse/morph-gloss.js";
@@ -42,12 +44,23 @@ export type LineCheck = { ok: true; result: ParseResult } | { ok: false; why: st
 export function checkLine(ageben: string, tables: ClassifyTables): LineCheck {
   let result: ParseResult;
   try {
-    result = parseWithTables(ageben, tables, { constructions: true, checkAmbiguity: true, afterSentence: true });
+    result = lineParse(ageben, tables);
   } catch (error) {
     if (!isParseRejection(error)) throw error;
     return { ok: false, why: `does not parse (${(error as Error).message.split("\n")[0]})` };
   }
   return result.ambiguity?.length ? { ok: false, why: "reads more than one way", result } : { ok: true, result };
+}
+
+/**
+ * `parseWithTables(ageben, tables, { constructions: true, checkAmbiguity: true, afterSentence: true })`. A doc text
+ * `corpusParse` holds is not parsed again: its held parse has its constructions, `afterSentence` changes nothing in a
+ * text the parse with no options accepts, and `checkAmbiguity` only adds `ambiguity`, its own pass.
+ */
+function lineParse(ageben: string, tables: ClassifyTables): ParseResult {
+  const held = heldCorpusParse(ageben, tables);
+  if (!held) return parseWithTables(ageben, tables, { constructions: true, checkAmbiguity: true, afterSentence: true });
+  return { ...held, ambiguity: withLexiconClosedRoots(tables.published, () => collectAmbiguity(ageben, tables)) };
 }
 
 /** End a spelled line with a period unless it has its own end mark. */
@@ -60,15 +73,29 @@ export const closed = (ageben: string): string => (/[.?!]$/.test(ageben) ? agebe
  */
 export type SpellOptions = { phrase?: boolean; before?: string };
 
+const spelled = new WeakMap<ClassifyTables, Map<string, string | undefined>>();
+
 /**
  * Spell a draft and parse it; undefined unless it reads as one tree. The line ends with a period (`closed`), unless
  * `phrase` is set. With `before`, the line is checked after that line (closed), and only the reply's own text is
- * returned.
+ * returned. Made once a process for each gloss, `phrase`, `before` and tables, the inputs the result depends on: the
+ * memo holds strings, so it may keep every line. A throw (a bug) is not kept.
  */
 export function spell(draft: Draft, tables: ClassifyTables, options: SpellOptions = {}): string | undefined {
+  let known = spelled.get(tables);
+  if (!known) spelled.set(tables, (known = new Map()));
+  const key = `${options.phrase ? "phrase" : "line"}\u0000${options.before?.trim() ?? ""}\u0000${draft.gloss}`;
+  if (known.has(key)) return known.get(key);
+  const out = spellOnce(draft.gloss, tables, options);
+  known.set(key, out);
+  return out;
+}
+
+/** {@link spell}, made fresh. */
+function spellOnce(gloss: string, tables: ClassifyTables, options: SpellOptions): string | undefined {
   let ageben: string;
   try {
-    const line = glossToAgeben(draft.gloss, tables, bareGlossIndex(tables));
+    const line = glossToAgeben(gloss, tables, bareGlossIndex(tables));
     ageben = options.phrase ? line : closed(line);
   } catch (error) {
     // A draft may name a sense no form spells; any other throw is a bug.

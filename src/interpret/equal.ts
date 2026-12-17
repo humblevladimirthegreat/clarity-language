@@ -10,7 +10,8 @@ import { pairRow } from "../parse/scope.js";
 import type { LexWord } from "../parse/types.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { isNounFirstMention, project, qualityCan, type MeaningDetail, type MeaningFrame, type MeaningLink, type MeaningReading, type MeaningStanceList, type MeaningTerm } from "../realize/meaning.js";
-import { readText } from "./read.js";
+import { plainParse } from "../parse/corpus-parse.js";
+import { readParse } from "./read.js";
 import type { Reading } from "./types.js";
 
 export type EqualVerdict = "same" | "different" | "unsettled";
@@ -40,7 +41,7 @@ export function sameReadings(textA: string, textB: string, tables: ClassifyTable
   const sides: CanonicalReadings[] = [];
   for (const text of [textA, textB]) {
     try {
-      sides.push(canonicalReadings(readText(text.normalize("NFC").trim(), tables), tables));
+      sides.push(canonicalText(text.normalize("NFC").trim(), tables));
     } catch (error) {
       if (!isParseRejection(error)) throw error;
       return { verdict: "different", error: rejected(text, error) };
@@ -49,10 +50,33 @@ export function sameReadings(textA: string, textB: string, tables: ClassifyTable
   return compareCanonical(sides[0]!, sides[1]!);
 }
 
+const canonicals = new WeakMap<ClassifyTables, Map<string, CanonicalReadings | Error>>();
+
+/**
+ * `canonicalReadings(readText(text, tables), tables)`, made once a process for each text and tables: its value is
+ * strings, so the memo may keep every text. A doc text `corpusParse` holds is not parsed again (`plainParse`). A
+ * rejection is kept and thrown again; any other throw (a bug) is not kept. The result is shared: a caller never changes it.
+ */
+export function canonicalText(text: string, tables: ClassifyTables): CanonicalReadings {
+  let known = canonicals.get(tables);
+  if (!known) canonicals.set(tables, (known = new Map()));
+  const kept = known.get(text);
+  if (kept instanceof Error) throw kept;
+  if (kept) return kept;
+  try {
+    const canonical = canonicalReadings(readParse(plainParse(text, tables), { tables }), tables);
+    known.set(text, canonical);
+    return canonical;
+  } catch (error) {
+    if (isParseRejection(error)) known.set(text, error);
+    throw error;
+  }
+}
+
 /** `sameReadings(text, text)` with the text read once: `same`, or `different` with its error when it does not read. */
 export function sameText(text: string, tables: ClassifyTables): EqualResult {
   try {
-    canonicalReadings(readText(text.normalize("NFC").trim(), tables), tables);
+    canonicalText(text.normalize("NFC").trim(), tables);
   } catch (error) {
     if (!isParseRejection(error)) throw error;
     return { verdict: "different", error: rejected(text, error) };

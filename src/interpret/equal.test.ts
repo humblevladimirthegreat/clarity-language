@@ -5,7 +5,7 @@ import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { houseTables } from "../lint/practice-fixtures.js";
-import { type CanonicalReadings, canonicalReadings, compareCanonical, diffCanonical, type ReadingsDiff, sameReadings } from "./equal.js";
+import { type CanonicalReadings, canonicalReadings, canonicalText, compareCanonical, diffCanonical, type ReadingsDiff, sameReadings } from "./equal.js";
 import { readText } from "./read.js";
 import type { Reading } from "./types.js";
 
@@ -325,5 +325,37 @@ describe("diffCanonical: the frames missing, extra and changed", () => {
     assert.equal(result.verdict, "unsettled");
     assert.deepEqual(result.pairs, compareCanonical(every, single).pairs);
     none(result);
+  });
+});
+
+describe("canonicalText", () => {
+  const tables = loadDefaultTables();
+  const text = "zexual blohahal vezuvel.";
+
+  it("returns from its memo what a fresh read returns", () => {
+    const first = canonicalText(text, tables);
+    assert.equal(canonicalText(text, tables), first);
+    assert.deepEqual(first, canonicalReadings(readText(text, tables), tables));
+  });
+
+  it("keeps each text apart", () => {
+    assert.notDeepEqual(canonicalText("zexal blohahal vezuvel.", tables), canonicalText(text, tables));
+  });
+
+  it("throws a rejection again as a fresh read throws it", () => {
+    const thrown = (call: () => unknown): Error => {
+      try {
+        call();
+      } catch (error) {
+        return error as Error;
+      }
+      throw new Error("no throw");
+    };
+    const fresh = thrown(() => readText("qqq.", tables));
+    for (let i = 0; i < 2; i++) {
+      const again = thrown(() => canonicalText("qqq.", tables));
+      assert.equal(again.constructor, fresh.constructor);
+      assert.equal(again.message, fresh.message);
+    }
   });
 });

@@ -17,6 +17,8 @@ import {
   whatIsItLikeDraft,
 } from "./reply.js";
 import { emptyLog, readQuestion } from "./log.js";
+import { corpusParse } from "../parse/corpus-parse.js";
+import { parseWithTables } from "../parse/parse-core.js";
 
 const tables = loadDefaultTables();
 const index = bareGlossIndex(tables);
@@ -128,3 +130,31 @@ describe("shared shapes", () => {
 function listDraft() {
   return { gloss: `z-speaker | ${listGroup(["d-dog", "d-door"])} | v-see`, english: "I see a dog and a door." };
 }
+
+describe("spell and checkLine, made once", () => {
+  const gloss = "[z-at-x-none | bl-house] | v-sleep";
+
+  it("spells a gloss as a fresh spelling and check do, keyed by phrase and before", () => {
+    const line = ageben(gloss);
+    assert.equal(checkLine(line, tables).ok, true);
+    assert.equal(spell({ gloss, english: "" }, tables), line);
+    assert.equal(spell({ gloss, english: "" }, tables), line);
+    assert.equal(spell({ gloss, english: "" }, tables, { phrase: true }), line.slice(0, -1));
+  });
+
+  it("gives a line that does not read undefined again, and keeps it apart from the line alone", () => {
+    assert.equal(spell({ gloss, english: "" }, tables, { before: "qqq." }), undefined);
+    assert.equal(spell({ gloss, english: "" }, tables, { before: "qqq." }), undefined);
+    assert.equal(spell({ gloss, english: "" }, tables, { before: " " }), ageben(gloss));
+  });
+
+  it("checks a doc text from its held parse as a fresh parse does, and a rejection as a fresh one", () => {
+    const text = "zexual blohahal vezuvel.";
+    corpusParse(text, tables);
+    const check = checkLine(text, tables);
+    assert.equal(check.ok, true);
+    assert.deepEqual(check.result, parseWithTables(text, tables, { constructions: true, checkAmbiguity: true, afterSentence: true }));
+    assert.deepEqual(checkLine("qqq.", tables), checkLine("qqq.", tables));
+    assert.match((checkLine("qqq.", tables) as { why: string }).why, /^does not parse/);
+  });
+});
