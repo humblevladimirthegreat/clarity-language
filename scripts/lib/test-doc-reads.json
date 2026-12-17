@@ -4735,7 +4735,7 @@
     "tracked": true
   },
   "src/interpret/read-reply.test.ts": {
-    "hash": "66f24ea6dd30",
+    "hash": "8c1fc8862907",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4808,7 +4808,7 @@
     "tracked": true
   },
   "src/interpret/solve-claims.test.ts": {
-    "hash": "c1f2817e3028",
+    "hash": "5dacd2f07f2c",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4853,8 +4853,19 @@
     "tracked": true
   },
   "src/interpret/solve-fns.test.ts": {
-    "hash": "6297e1f50485",
+    "hash": "49b409fc70d3",
     "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/interpret/solve-places.test.ts": {
+    "hash": "9746d4929c2c",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -5665,7 +5676,7 @@
     "tracked": true
   },
   "src/parse/construction-registry.test.ts": {
-    "hash": "74ea59727caa",
+    "hash": "7045d293b23f",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
