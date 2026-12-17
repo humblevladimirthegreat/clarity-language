@@ -13,6 +13,7 @@ const STATES: Record<BindState, (bind: AnaphorBind) => boolean> = {
   expired: (bind) => Boolean(bind.boundExpired),
   unbound: (bind) => !bind.antecedent,
   ownSlot: (bind) => Boolean(bind.ownSlot),
+  pinnedName: (bind) => Boolean(bind.pinnedName),
 };
 
 /** Whether a binding is as a row's `bind` says: of its kind, and in its state where it names one. */

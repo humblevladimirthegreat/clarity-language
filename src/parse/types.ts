@@ -593,6 +593,8 @@ export type AnaphorBind = {
   boundExpired?: true;
   /** An assignment of a tag that is bound and still live: never a sentence (universals-domains.md#bound-tags). */
   boundRebind?: true;
+  /** A pinned resume (`-rl` / `-rm`) with no earlier word of its sense, after a name with its stem: never a sentence (resume-sense.md#resume-sense). */
+  pinnedName?: true;
   /** Absent when no prior match. */
   antecedent?: LexWord | undefined;
   /** A tag pair (`zwaor`): each tag's antecedent, in written order; `antecedent` is the first. */

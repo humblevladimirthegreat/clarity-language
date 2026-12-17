@@ -443,6 +443,7 @@ const BIND_STATE_KIND: Partial<Record<(typeof BIND_STATES)[number], (typeof BIND
   rebind: "tag",
   expired: "tag",
   ownSlot: "pointer",
+  pinnedName: "content",
 };
 
 /**

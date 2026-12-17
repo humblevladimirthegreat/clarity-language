@@ -22,6 +22,8 @@ export function enforceBindings(anaphors: AnaphorBind[], tables: ClassifyTables,
     if (!cite) enforceBindRow("topicUnbound", bind);
     if (bind.kind === "landmark") throw new ConstructionError("hookedJoinUnbound", bind.pronoun.raw);
     enforceBindRow("asOfResumeUnbound", bind);
+    // A pin (`-rl` / `-rm`) after a name of its stem, with no word of its sense: a name has no sense to pin.
+    enforceBindRow("resumeSenseName", bind);
     // A content -r with no earlier match, a name's included, is the one you both already know (pronouns.md#resume-r).
   }
 }

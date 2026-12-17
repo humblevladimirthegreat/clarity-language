@@ -127,6 +127,23 @@ export const grammar = {
     // `eye` + `-n` with `-x`, as a noun or a holder's right root (`isGenericPronoun`, src/parse/resolve.ts), in
     // `enforceWord` (src/parse/enforce-word.ts). A holder has one right root, so `rightRoots` is that root.
     {
+      // A pin on a name: resolve marks a `-rl` / `-rm` resume that finds no word of its sense while a name (`-n`) with its
+      // stem is in reach (`bindContent`, src/parse/resolve-anaphor.ts), and `enforceBindings` runs this row on it. A taught
+      // rule, so allowed. With no such name the pin reads as the one you both know (`resolve.content.unbound`).
+      id: "resumeSenseName",
+      shape: "predicate",
+      rejection: "resumeSenseName",
+      bind: { kind: "content", state: "pinnedName" },
+      status: "allowed",
+      message: "a name has no sense to pin: -rl / -rm resumes a content word or a compound, and plain -r resumes a name",
+      cite: [
+        { anchor: "resume-sense.md#resume-sense", quote: "Only a content word or a compound takes `-rl` / `-rm`; a name has no sense to pin." },
+        { anchor: "resume-sense.md#resume-sense", quote: "So after a name, a pin with no earlier word of its sense is not a sentence: for Azozon, write plain `zazozor`, not `zazozorl` or `zazozorm`." },
+      ],
+      accept: ["zazozon vowurol. zazozor vayebel.", "zazozon dodozel vayebel. zodozen vowurol. zodozerl vehohel.", "zodozerm vayebel."],
+      reject: ["zazozon vowurol. zazozorl vayebel.", "zazozon vowurol. zazozorm vayebel.", "zodozen vowurol. zodozerl vayebel."],
+    },
+    {
       id: "genericPlural",
       shape: "word",
       rejection: "genericPlural",
@@ -159,7 +176,6 @@ export const grammar = {
       { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "With the dog as a [topic](topic.md#topic), which no pointer reaches, it is the only way: `xodozel zazozon dar godozer gubulel vayebel.` is *now, about dogs: Azozon sees a black one*.", why: "a consequence of the advice before it" },
     ],
     pending: [
-      { anchor: "resume-sense.md#resume-sense", quote: "Only a content word or a compound takes `-rl` / `-rm`; a name has no sense to pin.", why: "the engine accepts a pinned name and reads it as a plain resume (`zazozon vowurol. zazozorl vayebel.`)" },
       { anchor: "pronouns.md#special-pronouns", quote: "`awa` is always the person actually listening, never *anyone at all*: English generic *you* has its own pronoun, taught in the next section.", why: "a closed word's reading, which no field states" },
     ],
   },

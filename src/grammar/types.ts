@@ -251,10 +251,11 @@ export const BIND_KINDS = ["content", "number", "role", "pointer", "tag", "topic
 
 /**
  * The states of a resolved binding a row's `bind` names: `rebind`, a bound tag assigned again while it is live
- * (`boundRebind`); `expired`, a tag recalled after its bound reach ended (`boundExpired`); `unbound`, no antecedent; `ownSlot`, a self pointer that names its own slot (`ownSlot`). All but
+ * (`boundRebind`); `expired`, a tag recalled after its bound reach ended (`boundExpired`); `unbound`, no antecedent; `ownSlot`, a self pointer that names its own slot (`ownSlot`);
+ * `pinnedName`, a `-rl` / `-rm` resume with no earlier word of its sense and a name of its stem (`pinnedName`). All but
  * `rebind` are bindings with no antecedent.
  */
-export const BIND_STATES = ["rebind", "expired", "unbound", "ownSlot"] as const;
+export const BIND_STATES = ["rebind", "expired", "unbound", "ownSlot", "pinnedName"] as const;
 export type BindState = (typeof BIND_STATES)[number];
 
 /** A condition on one resolved binding (`AnaphorBind`, src/parse/types.ts): its kind, and the state it is in where one is named. */

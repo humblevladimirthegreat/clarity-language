@@ -39,6 +39,16 @@ describe("resolve — content anaphors (pronouns.md#resume-r)", () => {
     );
   });
 
+  it("rejects a pin that finds no word of its sense after a name of its stem (resume-sense.md#resume-sense)", () => {
+    // A name has no sense to pin: the pin is no sentence after the name alone, a resume of the name included; with a
+    // word of its sense it binds that word, and with no name it is the one you both know.
+    const marks = (text: string) => resolveOf(text).anaphors.map((bind) => [bind.pronoun.raw, bind.antecedent?.raw, bind.pinnedName]);
+    assert.throws(() => resolveOf("zodozen vowurol. zodozerl vayebel."), /a name has no sense to pin/);
+    assert.throws(() => resolveOf("zazozon vowurol. zazozor vehohel. zazozorm vayebel."), /a name has no sense to pin/);
+    assert.deepEqual(marks("zazozon dodozel vayebel. zodozen vowurol. zodozerl vehohel."), [["zodozerl", "dodozel", undefined]]);
+    assert.deepEqual(marks("zodozerm vayebel."), [["zodozerm", undefined, undefined]]);
+  });
+
   it("binds a word of the resume's own kind first (resume-sense.md#english-words-for-the-same-one-again)", () => {
     const adverb = resolveOf("zazozon welazem gelazem. zalazun welazer gugowul.").anaphors.find((a) => a.pronoun.raw === "welazer");
     assert.equal(adverb?.antecedent?.raw, "welazem");

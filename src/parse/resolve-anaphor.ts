@@ -29,5 +29,9 @@ export function bindContent(ctx: Ctx, pronoun: LexWord): void {
   const kind = resumeKind(pronoun.pos);
   const antecedent =
     bindLatest(ctx.antecedents, (item) => matches(item) && resumeKind(item.word.pos) === kind) ?? bindLatest(ctx.antecedents, matches);
-  ctx.anaphors.push({ pronoun, kind: "content", antecedent });
+  // A name has no sense to pin: a pin that finds no word of its sense, with a name of its stem in reach, binds nothing
+  // and is no sentence (the row `resumeSenseName`, pronouns/resume.ts).
+  const named = (item: Antecedent) => item.kind === "content" && item.stem === stem && item.word.ending === "n";
+  const pinnedName = Boolean(sense) && !antecedent && Boolean(bindLatest(ctx.antecedents, named));
+  ctx.anaphors.push({ pronoun, kind: "content", antecedent, ...(pinnedName ? { pinnedName: true as const } : {}) });
 }
