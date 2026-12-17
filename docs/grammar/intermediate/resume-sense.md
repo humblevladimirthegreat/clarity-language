@@ -162,6 +162,12 @@ In the third sentence, plain `dodozer` would be the loyalty, because `dodozem` i
 
 Pinning is optional. Write plain `-r` when only one sense has come up, or when the latest one is the one you mean. A pinned resume with no earlier word of that sense works the way plain `-r` does when it has no earlier match: it means the one you both already know, so `zodozerm` with no loyalty mentioned earlier is *the loyalty* you both know. Only a content word or a compound takes `-rl` / `-rm`; a name has no sense to pin. So after a name, a pin with no earlier word of its sense is not a sentence: for Azozon, write plain `zazozor`, not `zazozorl` or `zazozorm`.
 
+> `zazozon vowurol. zazozor dodozerm vayebel.`
+>
+> z-Azozon | v-walk . z-←Azozon | d-←loyalty.pinned | v-see
+>
+> "Azozon walks. Azozon sees the loyalty."
+
 **Compare with:** a [stand-in](stand-in-vowels.md#stand-in) such as `darl` ends in the same letters, but it's a different word: it has a vowel and no root, and it holds a place for the sentence that follows it.
 
 ### Resuming in a different role {#resuming-in-a-different-role}
