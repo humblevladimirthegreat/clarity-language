@@ -11,13 +11,14 @@ const NOW = new Date("2026-12-02T12:00:00.000Z");
  * `count` samples ten minutes apart, each standing for ten minutes, the last at `NOW`, with `stories` under way, 20 GB
  * available and the signals of `overload` on the first `overloaded` of them.
  */
-function samples(count: number, stories: number, opts: { overloaded?: number; overload?: string[]; availableGb?: number; endMin?: number } = {}): LoadSample[] {
+function samples(count: number, stories: number, opts: { overloaded?: number; overload?: string[]; availableGb?: number; minGb?: number; endMin?: number } = {}): LoadSample[] {
   const end = NOW.getTime() - (opts.endMin ?? 0) * 60_000;
   return Array.from({ length: count }, (_, i) => ({
     t: new Date(end - (count - 1 - i) * 600_000).toISOString(),
     intervalS: 600,
     memTotalKb: 31 * GB,
     memAvailableKb: (opts.availableGb ?? 20) * GB,
+    ...(opts.minGb !== undefined && { memAvailableMinKb: opts.minGb * GB }),
     stories: Array.from({ length: stories }, (_, n) => `s${n}`),
     slotsHeld: 0,
     overload: i < (opts.overloaded ?? 0) ? (opts.overload ?? ["load"]) : [],
@@ -48,6 +49,7 @@ describe("parallelAdvice", () => {
       ["no time at this parallel", samples(12, 1), [], 2, "hold: no time measured at 2 stories in 24h, needs 2h 00m"],
       ["overloaded a tenth", samples(20, 2, { overloaded: 2 }), [], 2, "hold: 3h 20m at 2 stories, 10% overloaded (load), at or above 10%"],
       ["short of memory", samples(12, 2, { availableGb: 6 }), [], 2, "hold: 2h 00m at 2 stories, 0% overloaded, but available memory p10 6.0 GB, under 8.0 GB"],
+      ["short of memory between lines", samples(12, 2, { minGb: 7 }), [], 2, "hold: 2h 00m at 2 stories, 0% overloaded, but available memory p10 7.0 GB, under 8.0 GB"],
       ["at the most", samples(12, 5), [], 5, "hold: 2h 00m at 5 stories, 0% overloaded; 5 is the most parallel takes"],
       ["older than a day", samples(12, 2, { endMin: 25 * 60 }), [], 2, "hold: no time measured at 2 stories in 24h, needs 2h 00m"],
     ];

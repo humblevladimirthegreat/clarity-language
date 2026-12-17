@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, it } from "node:test";
+import { afterEach, beforeEach, describe, it, mock } from "node:test";
 
 import {
   latestSample,
@@ -72,6 +72,7 @@ describe("overloadSignals", () => {
     assert.deepEqual(overloadSignals({ ...calm, pswpin: 30_001 }), ["swap-in"]);
     assert.deepEqual(overloadSignals({ ...calm, pswpin: 30_000 }), []);
     assert.deepEqual(overloadSignals({ ...calm, memAvailableKb: 3_000_000 }), ["memory"]);
+    assert.deepEqual(overloadSignals({ ...calm, memAvailableMinKb: 3_000_000 }), ["memory"]);
     assert.deepEqual(overloadSignals({ ...calm, load1: 18.1 }), ["load"]);
     assert.deepEqual(overloadSignals({ ...calm, load1: 18 }), []);
     assert.deepEqual(overloadSignals({ t: calm.t, cores: 12, stories: [], slotsHeld: null, overload: [] }), []);
@@ -88,6 +89,12 @@ describe("takeSample", () => {
     const second = takeSample({ procDir, prev: first.state, now: new Date("2026-12-07T10:00:30Z") });
     const { pswpin: _in, pswpout: _out, oomKill: _oom, ...memAndLoad } = calm;
     assert.deepEqual(second.sample, { ...memAndLoad, t: "2026-12-07T10:00:30.000Z", cores: availableParallelism() });
+  });
+
+  it("keeps the lower of the poll's minimum and its own reading as memAvailableMinKb", () => {
+    const procDir = procFixture({ meminfo: MEMINFO });
+    const at = (minAvailableKb: number) => takeSample({ procDir, minAvailableKb, now: new Date("2026-12-07T10:00:00Z") }).sample.memAvailableMinKb;
+    assert.deepEqual([at(5_000_000), at(25_000_000)], [5_000_000, 20_000_000]);
   });
 
   it("the first sample has no deltas and the second has them", () => {
@@ -163,5 +170,24 @@ describe("startSampler", () => {
     assert.deepEqual([samples[0]!.intervalS, samples[1]!.pswpin, samples[1]!.stories, samples[1]!.slotsHeld], [undefined, 0, ["a"], 2]);
     await new Promise((resolve) => setTimeout(resolve, 80));
     assert.equal(readFileSync(file, "utf8").trim().split("\n").length, count);
+  });
+
+  it("polls memory between lines and writes the lowest reading since the last line, which trips memory", () => {
+    mock.timers.enable({ apis: ["setInterval", "Date"], now: Date.parse("2026-12-07T10:00:00Z") });
+    try {
+      const procDir = procFixture({ meminfo: MEMINFO, loadavg: LOADAVG });
+      const file = join(dir, "state", "machine-load.jsonl");
+      const stop = startSampler({ file, intervalMs: 30_000, pollMs: 2000, procDir, stories: () => [], slotsHeld: () => null });
+      writeFileSync(join(procDir, "meminfo"), MEMINFO.replace("20000000", "1000000"));
+      mock.timers.tick(2000);
+      writeFileSync(join(procDir, "meminfo"), MEMINFO);
+      mock.timers.tick(28_000);
+      mock.timers.tick(30_000);
+      stop();
+      const lines = readSamples(file).map((x) => [x.memAvailableKb, x.memAvailableMinKb, x.overload]);
+      assert.deepEqual(lines, [[20_000_000, undefined, []], [20_000_000, 1_000_000, ["memory"]], [20_000_000, 20_000_000, []]]);
+    } finally {
+      mock.timers.reset();
+    }
   });
 });

@@ -15,6 +15,8 @@ export interface LoadSample {
   intervalS?: number | undefined;
   memTotalKb?: number;
   memAvailableKb?: number;
+  /** The lowest available memory the sampler's poll read since the last line; absent on older lines. */
+  memAvailableMinKb?: number;
   swapTotalKb?: number;
   swapFreeKb?: number;
   /** Pages swapped in since the last sample. */

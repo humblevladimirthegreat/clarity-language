@@ -45,7 +45,7 @@ export type StoriesRow = {
   loadSamples: number;
   /** OOM kills summed over the samples. */
   oomKills: number;
-  /** Available memory in kB: 10th percentile and lowest; null with no sample that has it. */
+  /** Available memory in kB, each line's lowest since the last (`lowestAvailable`): 10th percentile and lowest; null with no sample that has it. */
   availableP10Kb: number | null;
   availableMinKb: number | null;
 };
@@ -151,7 +151,7 @@ function storiesRows(samples: readonly LoadSample[]): StoriesRow[] {
     const group = groups.get(stories)!;
     const seconds = group.reduce((sum, s) => sum + weight(s), 0);
     const over = group.filter((s) => s.overload?.length).reduce((sum, s) => sum + weight(s), 0);
-    const available = group.flatMap((s) => (typeof s.memAvailableKb === "number" ? [s.memAvailableKb] : [])).sort((a, b) => a - b);
+    const available = group.map(lowestAvailable).filter((kb): kb is number => kb !== undefined).sort((a, b) => a - b);
     return {
       stories,
       seconds,
@@ -170,7 +170,13 @@ function memoryShort(s: LoadSample): boolean {
   const signals = s.overload ?? [];
   if (signals.some((name) => MEMORY_SIGNALS.has(name))) return true;
   if (!signals.includes("swap-in")) return false;
-  return s.memTotalKb !== undefined && s.memAvailableKb !== undefined && s.memAvailableKb < SWAP_IN_MAX_AVAILABLE_SHARE * s.memTotalKb;
+  const available = lowestAvailable(s);
+  return s.memTotalKb !== undefined && available !== undefined && available < SWAP_IN_MAX_AVAILABLE_SHARE * s.memTotalKb;
+}
+
+/** A sample's lowest available memory since the last line (`memAvailableMinKb`), or its own reading on a line without it. */
+function lowestAvailable(s: LoadSample): number | undefined {
+  return s.memAvailableMinKb ?? s.memAvailableKb;
 }
 
 /** The heavy runs' waits and failures, of the runs at the latest run's `HEAVY_SLOTS` alone. */

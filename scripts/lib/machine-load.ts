@@ -38,6 +38,12 @@ export const LOAD_PER_CORE_MAX = 1.5;
 /** Days of samples the log keeps; older lines are trimmed away. */
 export const SAMPLE_KEEP_DAYS = 7;
 
+/**
+ * How often the sampler reads `/proc/meminfo` between lines, keeping the lowest available memory for the next line:
+ * available memory swings by several GB within one 30-second interval, so a line's own reading misses a build's peak.
+ */
+export const MEMORY_POLL_MS = 2000;
+
 /** How often the sampler trims the log, after the trim at start. */
 const TRIM_EVERY_MS = 60 * 60 * 1000;
 
@@ -55,6 +61,11 @@ export type LoadSample = {
   intervalS?: number | undefined;
   memTotalKb?: number;
   memAvailableKb?: number;
+  /**
+   * The lowest available memory the sampler's memory poll (`MEMORY_POLL_MS`) read since the last line, this line's
+   * own reading included; absent on a line with no poll before it, and on lines written before the poll.
+   */
+  memAvailableMinKb?: number;
   swapTotalKb?: number;
   swapFreeKb?: number;
   pswpin?: number;
@@ -134,7 +145,9 @@ function readProc(procDir: string, name: string): string | null {
  * Takes one sample from `procDir`: memory and load as they stand, swap traffic and OOM kills as the
  * rise since `prev` (left out on the first sample, or when `/proc/vmstat` is missing). Never reads
  * `/proc/pressure`. With `mainRoot`, also scans the processes for `units` and `checkoutKb`
- * (machine-load-checkouts.ts). Returns the sample and the state to pass as `prev` next time.
+ * (machine-load-checkouts.ts). With `minAvailableKb`, the lowest available memory the poll read since the last
+ * line, sets `memAvailableMinKb` to the lower of it and this reading. Returns the sample and the state to pass as
+ * `prev` next time.
  */
 export function takeSample(opts: {
   procDir?: string | undefined;
@@ -142,6 +155,7 @@ export function takeSample(opts: {
   prev?: SampleState | undefined;
   stories?: string[];
   slotsHeld?: number | null;
+  minAvailableKb?: number | undefined;
   now?: Date;
 }): TakenSample {
   const procDir = opts.procDir ?? "/proc";
@@ -152,6 +166,7 @@ export function takeSample(opts: {
 
   const meminfo = readProc(procDir, "meminfo");
   if (meminfo !== null) Object.assign(sample, parseMeminfo(meminfo));
+  if (opts.minAvailableKb !== undefined && sample.memAvailableKb !== undefined) sample.memAvailableMinKb = Math.min(opts.minAvailableKb, sample.memAvailableKb);
 
   const vmstatText = readProc(procDir, "vmstat");
   const vmstat = vmstatText === null ? undefined : parseVmstat(vmstatText);
@@ -177,7 +192,7 @@ export function takeSample(opts: {
   const ordered: LoadSample = {
     t: sample.t,
     ...(sample.intervalS !== undefined && { intervalS: sample.intervalS }),
-    ...pick(sample, ["memTotalKb", "memAvailableKb", "swapTotalKb", "swapFreeKb", "pswpin", "pswpout", "oomKill", "load1"]),
+    ...pick(sample, ["memTotalKb", "memAvailableKb", "memAvailableMinKb", "swapTotalKb", "swapFreeKb", "pswpin", "pswpout", "oomKill", "load1"]),
     cores: sample.cores,
     stories: sample.stories,
     slotsHeld: sample.slotsHeld,
@@ -194,12 +209,16 @@ function pick(sample: LoadSample, keys: (keyof LoadSample)[]): Partial<LoadSampl
   return out as Partial<LoadSample>;
 }
 
-/** Names the overload signals a sample trips, in a fixed order; empty when the machine is calm. */
+/**
+ * Names the overload signals a sample trips, in a fixed order; empty when the machine is calm. `memory` reads the
+ * lowest available memory since the last line (`memAvailableMinKb`) when the line has it.
+ */
 export function overloadSignals(sample: Partial<LoadSample>): OverloadSignal[] {
+  const available = sample.memAvailableMinKb ?? sample.memAvailableKb;
   const out: OverloadSignal[] = [];
   if (sample.oomKill !== undefined && sample.oomKill > 0) out.push("oom");
   if (sample.pswpin !== undefined && sample.intervalS && sample.pswpin / sample.intervalS > SWAP_IN_PAGES_PER_S) out.push("swap-in");
-  if (sample.memAvailableKb !== undefined && sample.memTotalKb && sample.memAvailableKb < MEM_AVAILABLE_MIN_SHARE * sample.memTotalKb) out.push("memory");
+  if (available !== undefined && sample.memTotalKb && available < MEM_AVAILABLE_MIN_SHARE * sample.memTotalKb) out.push("memory");
   if (sample.load1 !== undefined && sample.cores && sample.load1 > LOAD_PER_CORE_MAX * sample.cores) out.push("load");
   return out;
 }
@@ -283,12 +302,14 @@ export function loadStatusLine(sample: LoadSample): string {
 /**
  * Starts sampling into `file` (by default the main checkout's log, `machineLoadLog(mainRoot)`): trims the log to its last `SAMPLE_KEEP_DAYS` days, takes a sample at
  * once and then every `intervalMs` (on an `unref`'d timer, so it never keeps the process alive),
- * appends each as a line, and trims again once an hour. A failed sample or trim is skipped, never
+ * appends each as a line, and trims again once an hour. Between lines it reads `/proc/meminfo` every `pollMs`
+ * (`MEMORY_POLL_MS`), and each line holds the lowest available memory read since the last (`memAvailableMinKb`). A failed sample or trim is skipped, never
  * thrown. With `mainRoot`, each sample also holds the clone's memory by checkout. Returns a function
  * that stops the sampler.
  */
 export function startSampler(opts: {
   intervalMs?: number;
+  pollMs?: number;
   procDir?: string | undefined;
   stories: () => string[];
   slotsHeld: () => number | null;
@@ -296,7 +317,10 @@ export function startSampler(opts: {
   const { procDir, mainRoot } = opts;
   const file = opts.file ?? machineLoadLog(opts.mainRoot!);
   const intervalMs = opts.intervalMs ?? 30_000;
+  const pollMs = opts.pollMs ?? MEMORY_POLL_MS;
   let prev: SampleState | undefined;
+  /** The lowest available memory the poll read since the last line; undefined before the first poll after a line. */
+  let lowest: number | undefined;
   let lastTrim = 0;
 
   const trim = () => {
@@ -310,8 +334,9 @@ export function startSampler(opts: {
   const tick = () => {
     try {
       if (Date.now() - lastTrim >= TRIM_EVERY_MS) trim();
-      const taken = takeSample({ procDir, mainRoot, prev, stories: opts.stories(), slotsHeld: opts.slotsHeld() });
+      const taken = takeSample({ procDir, mainRoot, prev, stories: opts.stories(), slotsHeld: opts.slotsHeld(), minAvailableKb: lowest });
       prev = taken.state;
+      lowest = undefined;
       appendFileSync(file, `${JSON.stringify(taken.sample)}\n`);
     } catch { // fallback: optional data, the sampler never stops its caller; a missed sample leaves a gap that the next interval's `intervalS` spans
     }
@@ -321,10 +346,24 @@ export function startSampler(opts: {
     mkdirSync(dirname(file), { recursive: true });
   } catch { // fallback: optional data, the sampler never stops its caller; the appends then fail quietly too
   }
+  const poll = () => {
+    try {
+      const text = readProc(procDir ?? "/proc", "meminfo");
+      const available = text === null ? undefined : parseMeminfo(text).memAvailableKb;
+      if (available !== undefined) lowest = lowest === undefined ? available : Math.min(lowest, available);
+    } catch { // fallback: optional data, the sampler never stops its caller; a missed poll leaves the line's minimum to the polls around it
+    }
+  };
+
   tick();
   const timer = setInterval(tick, intervalMs);
+  const poller = setInterval(poll, pollMs);
   timer.unref();
-  return () => clearInterval(timer);
+  poller.unref();
+  return () => {
+    clearInterval(timer);
+    clearInterval(poller);
+  };
 }
 
 /** The heavy-run log's records; a cut-off last line is dropped, and any other line that is not a run throws. A missing file gives none. */
