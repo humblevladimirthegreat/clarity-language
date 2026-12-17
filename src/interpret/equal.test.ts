@@ -42,6 +42,20 @@ describe("sameReadings: the practice-item cases", () => {
       ["zazozon vowurol. zwozer vehohel.", "zazozon vowurol. zazozor vehohel.", "different"],
       ["zazozon vowurol. zahelan dwozem vayebel.", "zazozon vowurol. zahelan dwuzem vayebel.", "different"],
       ["dugedel vayebel. zwuzur veruvol. zwuzer vehohel.", "dugedel vayebel. zwuzur veruvol. zwuzur vehohel.", "same"],
+      // A pointer that names an unsaid part keeps the part, so it is neither another part's pointer nor the event
+      // (pronouns.md#whoever-it-was); so does a content pointer with no word to read, and a state pointer, which is
+      // not the participant (role-parts.md#content-of-the-event). The event pointer is the event noun resumed.
+      ["vayebel. zwuzur veruvol.", "vayebel. zwudur veruvol.", "different"],
+      ["dugedel vayebel. zwuzur veruvol.", "dugedel vayebel. zayeber veruvol.", "different"],
+      ["zazozon vowurol. zahelan dwuher vayebel.", "zazozon vowurol. zahelan dwuwer vayebel.", "different"],
+      ["zazozon vowurol. zahelan dwuher vayebel.", "zazozon vowurol. zahelan dwuver vayebel.", "different"],
+      ["zazozon vowurol. zahelan dwuher vayebel.", "zazozon vowurol. zahelan dwuhur vayebel.", "same"],
+      ["zazozon vowurol. zahelan dwuhel vayebel.", "zazozon vowurol. zahelan dwuwel vayebel.", "different"],
+      ["zazozon veruvol. zahelan dwuger vayebel.", "zazozon veruvol. zahelan dwuzer vayebel.", "different"],
+      ["zazozon vowurol. zahelan dwuver vayebel.", "zazozon vowurol. zahelan dowuror vayebel.", "same"],
+      // A new one on -l copies only the noun, so its reach changes nothing (role-parts.md#reach).
+      ["zodozel vowurol. zwozel veruvol.", "zodozel vowurol. zwuzel veruvol.", "same"],
+      ["zazozon dugedel vayebel. zahelan dwodel vayebel.", "zazozon dugedel vayebel. zahelan dwudel vayebel.", "same"],
       // A hook phrase or an adverb moved as a whole.
       ["zazozon vowurol el blalazun.", "el blalazun zazozon vowurol.", "same"],
       ["zazozon hehohel hayebel vowurol.", "hehohel zazozon hayebel vowurol.", "same"],

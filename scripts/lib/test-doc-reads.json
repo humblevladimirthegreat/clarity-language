@@ -4386,7 +4386,7 @@
     "tracked": true
   },
   "src/interpret/equal.test.ts": {
-    "hash": "ef43f6eff9aa",
+    "hash": "68c775df6e9d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4595,7 +4595,7 @@
     "tracked": true
   },
   "src/interpret/read.test.ts": {
-    "hash": "5bee8cc9589f",
+    "hash": "6f7586b2579b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5762,7 +5762,7 @@
     "tracked": true
   },
   "src/parse/resolve.test.ts": {
-    "hash": "7b20e70966b0",
+    "hash": "d19da79d3b13",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6433,7 +6433,7 @@
     "tracked": true
   },
   "src/realize/terms-pronoun.test.ts": {
-    "hash": "03711e62c1ae",
+    "hash": "dda4b7a3fef5",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

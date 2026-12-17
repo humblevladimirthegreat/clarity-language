@@ -106,5 +106,4 @@ The variant corpus (`src/round-trip/variants.ts`) tests the realizer on texts th
 
 This section lists each meaning the grammar pages leave unsaid where the round trip needs one, with a recommendation and its confidence. The realizer skips these until a page settles them. The unit that then writes the rule puts it in a family file ([code](#code)) and lowers the ratchet ([round trip](#round-trip)).
 
-- **Reach on a role pointer on `-l`** (`dwudel` → `dwodel`, `zwuzel` → `zwozel`). A new one on `-l` is written as the noun it copies, so its reach is lost, and role-parts.md#reach gives reach on `-r` and `-m` pointers only. **Recommendation (low):** that section says whether `zwozel` is *a new one, in the practiced role* or the same as `zwuzel`.
-- **A role pointer that names the event's unsaid part** (`dugedel vayebel. zwuzur veruvol.`). With no filler the resolver binds the pointer to the verb, and equal readings compares an `-r` pointer by its referent alone, so `zwuzur`, `zwudur` and the resume `zayeber` all compare equal. **Recommendation (medium):** the referent of a pointer bound to its event keeps the pointer's part, from a view value the reader sets when the bind has no filler.
+No gap is open.

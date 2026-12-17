@@ -607,6 +607,12 @@ export type AnaphorBind = {
   pinnedName?: true;
   /** Absent when no prior match. */
   antecedent?: LexWord | undefined;
+  /**
+   * A role pointer that names a part of what `antecedent` is, not the antecedent itself: a part no word fills (an unsaid
+   * participant, pronouns.md#whoever-it-was; the event's own manner, reason or extent, a turn,
+   * role-parts.md#content-of-the-event), where `antecedent` is the predicate, and a participant's state (`g`).
+   */
+  namesPart?: true;
   /** A tag pair (`zwaor`): each tag's antecedent, in written order; `antecedent` is the first. */
   antecedents?: LexWord[];
 };
