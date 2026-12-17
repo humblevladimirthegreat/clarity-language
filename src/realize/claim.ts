@@ -3,7 +3,7 @@
  * order of clause.md, the statement act left out, and a first-mention noun's new-member frame written by its noun.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { isNounFirstMention, type MeaningDetail, type MeaningReading, type MeaningTerm } from "./meaning.js";
+import { isNounFirstMention, qualityCan, type MeaningDetail, type MeaningReading, type MeaningTerm } from "./meaning.js";
 import { adverb, landmarkOf, plainWord, predicateTerm, restrictorOnHook, roleTerm, toneMark, verbTerm } from "./terms.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
 import { placeDetails, type DetailWriters } from "./details.js";
@@ -394,6 +394,10 @@ function toneMarked(slots: FrameSlots, said: LinkWords, body: readonly string[],
  * frames, the stance words, the body, then the tone marks.
  */
 export function claimGloss(view: MeaningReading, tables: ClassifyTables, style: ListStyle = { standalone: true }): string {
+  // The same word as a quality (can-and-cant.md#can-xa): a claim's one quality with *can* on it is written as the verb
+  // with the vowel (`zazozon gozuyexal.` as `zazozon vozuyexal.`), the form the ability row prefers (`verbWord`).
+  const can = view.claim.verb ? undefined : qualityCan(view.claim.predicate);
+  if (can) view = { ...view, claim: { ...view.claim, verb: can, predicate: [] } };
   const listClauses: ClauseTerm[] = [];
   const slots = frameSlots(view, tables, listClauses);
   // A list's shared hook writes its landmark on the ending its new-member frame records (`zual ul banaham`), which the
