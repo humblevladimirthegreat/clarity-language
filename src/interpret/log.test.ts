@@ -171,6 +171,15 @@ describe("log", () => {
       tables,
     );
     assert.deepEqual(who(bye), ["call alazu@0", "lastCall alazu@0", "-", "-"]);
+    // A `yawanx` call calls the people already addressed (collectives.md#vocatives-y): it is no call of the turn's own.
+    const all = buildLog(
+      [
+        { speaker: "A", at: 0, text: "yalazun zawan vowurol." },
+        { speaker: "A", at: 1, text: "yawanx. zawanx vezuvel." },
+      ],
+      tables,
+    );
+    assert.deepEqual(who(all), ["call alazu@0", "lastCall alazu@0"]);
   });
 });
 

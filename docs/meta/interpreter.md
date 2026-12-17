@@ -106,6 +106,8 @@ The engine's own decisions:
 | `addressees` | Who a turn is for: its own calls, else the speaker's last call since a goodbye, else the other of two speakers |
 | turn persons | A turn's `speaker`, `listener` and `we` as opaque ids, from `turnPersons`. `ask` and the solver both take them from it, so both fit the same people |
 
+- A call on the listener root (`yawanx`, [vocatives](../grammar/intermediate/collectives.md#vocatives-y)) names no one. Its party is a listener term, no *you* resolves to it, and it is no call of the turn's own, so the turn keeps the addressees it had (`src/interpret/read.test.ts`, `src/interpret/log.test.ts`).
+
 ## Matching
 
 `ask` (`src/interpret/ask.ts`) returns every logged reading, nested ones included, whose claim fits the question's. Each match gives the blanks it binds, its **frame path** (the frames on the matched reading and on every reading that contains it), its unsettled pairs, and the switches it went through. `ask` walks no parse tree, does not decide that a framed claim holds (the [verdict](#the-host) does), and picks no order for an unsettled pair, which travels with the match.

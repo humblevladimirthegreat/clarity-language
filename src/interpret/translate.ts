@@ -571,7 +571,11 @@ export class Translator {
     const why = this.unrowed(reading);
     if (why) return this.leave(reading, why);
     // R4a-8: a call is read through `LogEntry.addressees`, so its frame is used; a reading with only a call claims nothing.
-    this.use(...reading.frames.filter((f) => f.key === "edge:vocative"));
+    const calls = reading.frames.filter((f) => f.key === "edge:vocative");
+    this.use(...calls);
+    // A call on the listener root (`yawanx`, collectives.md#vocatives-y) names no one, so the link that says who its
+    // party is adds no term either: it is read with its call.
+    this.use(...reading.links.filter((l) => calls.some((f) => f.party?.kind === "listener" && l.words.includes(f.party.word))));
     // Row 52: a written statement act word is used; it goes to the notes once the reading is written.
     const acts = reading.frames.filter(statementAct);
     this.use(...acts);

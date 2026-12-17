@@ -1,6 +1,7 @@
 /** Reader context: word keys, the `Ctx` and `Here` records, scope copying, and the frame builders every reader group shares. */
 import { overlayKey, type ClassifyTables } from "../parse/classify.js";
 import { overlayConstructionId } from "../parse/construction-trace.js";
+import { CLOSED } from "../closed-roots.js";
 import { endsAt } from "../parse/discourse-slots.js";
 import { linkerEnglish } from "../parse/linkers.js";
 import { hookLabel, joinMarkerLabel } from "../parse/morph-gloss-labels.js";
@@ -324,9 +325,21 @@ export function fromScope(frame: ScopeFrame, tables: ClassifyTables | undefined)
     // A restrictor's occasion list; each word's detail joins it as the reader meets the word (readH).
     ...(frame.occasions ? { occasions: [] } : {}),
     // A call names the addressee (speech-moves.md#vocative).
-    ...(frame.key === "edge:vocative" ? { party: thing(frame.word) } : {}),
+    ...(frame.key === "edge:vocative" ? { party: callTerm(frame.word) } : {}),
   };
 }
+
+/**
+ * Whom a call names. A call on the listener root names no one new (collectives.md#vocatives-y: "`yawanx` calls the
+ * people you are addressing now"): its party is the listener term the word is in a role, so the calls that did name
+ * them say who they are, through the link {@link copyScope} gives the word.
+ */
+function callTerm(word: LexWord): Term {
+  return isListenerWord(word) ? { kind: "listener", word, values: termValues(word) } : thing(word);
+}
+
+/** The listener root as a name (`awan`, `awanx`): *you*, whatever letter it is on. */
+const isListenerWord = (word: LexWord): boolean => word.family.kind === "content" && word.ending === "n" && word.family.roots.length === 1 && word.family.roots[0] === CLOSED.headphones;
 
 /** Copy a scope record's frames, orders and unsettled pairs into a reading (reader rule 3); returns the frames copied, the clause's whole-clause frames. */
 export function copyScope(reading: Reading, scope: ClauseScope | undefined, tables: ClassifyTables | undefined): Frame[] {
@@ -336,6 +349,10 @@ export function copyScope(reading: Reading, scope: ClauseScope | undefined, tabl
     const copy = fromScope(frame, tables);
     byScope.set(frame, copy);
     reading.frames.push(copy);
+    // A call on the listener root is *you* as its role word is: the same link finds who that is (read-terms.ts
+    // `buildHeadTerm`, read.ts `pointBackLinks`).
+    const called = copy.key === "edge:vocative" && copy.party?.kind === "listener" ? copy.party.word : undefined;
+    if (called) reading.links.push(called.plural ? link("addressees", "slot:addressees", [called]) : link("listener", "slot:listener", [called]));
   }
   // Row 59 (holder.md#what-the-holder-covers): a holder whose seam word is right before the *although* hinge `thezem`
   // takes only the hinge's expectation.
@@ -554,8 +571,18 @@ export function thing(word: LexWord): Term {
 }
 
 /**
+ * `-x` on a first mention of a kind (`zogozelx`, `dobevamx`; plurality.md#associative). On a verb or an adjective
+ * `-x` is collective and names no set (collectives.md#verbs-v, collectives.md#adjectives-g), and a number word is no
+ * kind.
+ */
+const indefiniteGroup = (word: LexWord): boolean =>
+  !!word.plural && (word.ending === "l" || word.ending === "m") && word.pos !== "v" && word.pos !== "g" && word.family.kind !== "number";
+
+/**
  * A term word's own ending and plural (word-endings.md, plurality.md#associative): the ending says how to take the
- * root, and `-x` names an anchor with its associates, so a term keeps both as meaning. A word with no role letter is
+ * root, and `-x` names the set built on the word, so a term keeps both as meaning. On a word for a kind, a first
+ * mention in `-l` or `-m`, that set is an indefinite group, some of the kind with no anchor and no associates:
+ * `group: "indefinite"`; on any other word it is the word's one and its associates. A word with no role letter is
  * a bare citation, the word cited outside a sentence (word-endings.md#citation-forms): `citation: "bare"`.
  */
 export function termValues(word: LexWord): Record<string, string> {
@@ -568,6 +595,7 @@ export function termValues(word: LexWord): Record<string, string> {
     ...(word.family.kind === "joinMarker" ? { series: word.family.series } : {}),
     ...(word.ending ? { ending: word.ending } : {}),
     ...(word.plural ? { plural: "x" } : {}),
+    ...(indefiniteGroup(word) ? { group: "indefinite" } : {}),
     ...(word.pos ? {} : { citation: "bare" }),
   };
 }

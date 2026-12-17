@@ -3,6 +3,7 @@
  * frame in the meaning view. An act word's gloss is read off the gloss index by its series and ending, so the realizer
  * names no act itself.
  */
+import { CLOSED } from "../closed-roots.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { seriesGlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningLink } from "./meaning.js";
@@ -118,6 +119,8 @@ const TALK_LENGTH: Record<string, string> = { a: "presence", o: "minutes", e: "a
 /**
  * A call (speech-moves.md#vocative): `/y/` and the one called, a name or a kind as a title; a stance vowel on the name
  * says how long the speaker can talk (conversation-length.md#conversation-length: `yalazuxon.`, `y-Alazun-minutes`).
+ * A call to the people already addressed (collectives.md#vocatives-y: `yawanx.`, `y-listener-x`) has the listener
+ * term for its party, and is the listener root under `/y/`.
  */
 export function callGloss(frame: MeaningFrame, tables: ClassifyTables): string {
   // A call by a span (spans.md#pos: `y@[azozon alazun].`) is its payload, as a reaction span is.
@@ -126,12 +129,12 @@ export function callGloss(frame: MeaningFrame, tables: ClassifyTables): string {
     return marked(frame.inner, payloadGloss("y", frame.values, tables));
   }
   const party = frame.party;
-  if (party?.kind !== "thing" || party.details.length || party.frames?.length) throw noRule("a call to a party that is not one thing");
+  if ((party?.kind !== "thing" && party?.kind !== "listener") || party.details?.length || party.frames?.length) throw noRule("a call to a party that is not one thing");
   if (frame.inner?.length || frame.content || frame.hosted) throw noRule("a call with its own frame");
   const { stanceVowel } = frame.values;
-  const head = withPlural(thingLeaf(party, "y", undefined, tables), party.values);
+  const head = withPlural(party.kind === "thing" ? thingLeaf(party, "y", undefined, tables) : leafOf("y", CLOSED.headphones, "n", tables), party.values);
   if (stanceVowel === undefined) return described("turnWord", head, frame.details, tables);
-  if (!party.named || party.values?.["plural"]) throw noRule("a talk length on a call that is not one name");
+  if (party.kind !== "thing" || !party.named || party.values?.["plural"]) throw noRule("a talk length on a call that is not one name");
   const length = TALK_LENGTH[stanceVowel];
   if (!length) throw noRule(`a call with the stance vowel ${stanceVowel}`);
   return described("turnWord", `${head}-${length}`, frame.details, tables);

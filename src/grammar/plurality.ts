@@ -6,6 +6,8 @@ import type { GrammarFile } from "./types.js";
 // word carries `-x`* (the parser reads `word.plural`), so each row's slot names the letter only (run-state R5, Fields).
 // Every row reads `word:plural`, whose hand anchor is plurality.md#associative: each cites it first. On `/x/` only a
 // topic word takes `-x`, and on `/th/` only a holder: `enforceWord` rejects any other (`pluralOnPos`, below).
+// The key's one note states what the reader's values say of the set: `group` on a first mention of a kind
+// (`termValues`, read-context.ts) and `coAgents` on a collective verb (`coAgents`, read.ts).
 
 export const grammar = {
   file: "src/grammar/plurality.ts",
@@ -16,14 +18,21 @@ export const grammar = {
       shape: "word",
       summary: "-x on /z/",
       slots: [{ letters: ["z"] }],
-      reads: { class: "label", classKey: "word:plural", classNote: "On a verb it is collective (`collectives.md#verbs-v`)" },
+      reads: {
+        class: "label",
+        classKey: "word:plural",
+        classNote:
+          "On a first mention of a kind (`-lx`, `-mx`) the set is an indefinite group, `values.group`. On a verb it is collective (`collectives.md#verbs-v`), and where its subject names one, others the clause leaves unnamed share the act, `values.coAgents`",
+      },
       status: "allowed",
       cite: [
         { anchor: "plurality.md#associative", quote: "Without `-x`, a word means one person or thing." },
         { anchor: "plurality.md#associative", quote: "With `-x` after the ending, it means that one, called the **anchor**, plus the **associates** around them: family, coworkers, a unit, a household, and so on." },
+        { anchor: "plurality.md#associative", quote: "With `-x` added, they introduce an **indefinite group**: a set of that kind in this situation, with no anchor and no associates." },
       ],
       accept: ["zazozonx vowurol.", "zogozelx vehohel."],
       reject: [],
+      differ: [["zogozel vehohel.", "zogozelx vehohel."]],
     },
     {
       id: "word.plural.d",
@@ -59,12 +68,16 @@ export const grammar = {
         { anchor: "plurality.md#associative", quote: "Without `-x`, a word means one person or thing." },
         { anchor: "collectives.md#verbs-v", quote: "Put `-x` on the verb, after its ending, when the event is one shared act (a **collective** act)." },
         { anchor: "collectives.md#verbs-v", quote: "That's why `-x` on the verb adds no associates to a plain name:" },
+        { anchor: "collectives.md#verbs-v", quote: "Azozon is the only one named here, and still this is no solo, because unnamed others share the act." },
         { anchor: "collectives.md#verbs-v", quote: "So a plain `-r` resume after a collective verb resumes the action only, and leaves open whether the new subject sang together or separately:" },
         { anchor: "collectives.md#intermediate-fix-it", quote: "**-x** on the noun says who is in the group; on the verb it only says Ahelan sang jointly." },
       ],
       accept: ["zazozonx vozuyelx.", "zazozon vozuyelx.", "zuvayal vowurolx."],
       reject: [],
-      differ: [["zazozon vozuyelx. zalazun vozuyer.", "zazozon vozuyelx. zalazun vozuyerx."]],
+      differ: [
+        ["zazozon vozuyelx. zalazun vozuyer.", "zazozon vozuyelx. zalazun vozuyerx."],
+        ["zazozon vozuyel.", "zazozon vozuyelx."],
+      ],
     },
     {
       id: "word.plural.g",
@@ -171,6 +184,8 @@ export const grammar = {
     },
 
     // ---- `awanx`: everyone this turn addresses (`buildHeadTerm`, read-terms.ts). No field says *plural* ----
+    // A `yawanx` call names no one: its party is the listener term, with this link (`copyScope`, read-context.ts), and
+    // no *you* resolves to it (`pointBackLinks`, read.ts).
     {
       id: "link.addressees",
       shape: "predicate",
@@ -179,15 +194,17 @@ export const grammar = {
       reads: {
         class: "link",
         classKey: "slot:addressees",
-        classNote: "Plural *you* (`zawanx`, `awanx` in any role) to each call that names someone it covers (see [links](#links))",
+        classNote:
+          "Plural *you* (`zawanx`, `awanx` in any role, and the party of a `yawanx` call) to each call that names someone it covers; a `yawanx` call names no one (see [links](#links))",
       },
       status: "allowed",
       cite: [
         { anchor: "collectives.md#addressing-several-people", quote: "Ageben does: one addressee is `awa`, and the listener root plus associative `-x` (`awanx`) names everyone this turn addresses." },
         { anchor: "collectives.md#addressing-several-people", quote: "If you have called no one, `awanx` is everyone else in the conversation." },
         { anchor: "plurality.md#person-role-x", quote: "English *you and yours* looks like a case for `awanx`, but `awanx` means only the address set, the people you're talking to." },
+        { anchor: "collectives.md#vocatives-y", quote: "When you have no name to use, **`yawanx`** calls the people you are addressing now:" },
       ],
-      accept: ["zawanx vehohel.", "yazozon yalazun zawanx vehohel.", "yazozon. zawan vowurol. yalazun. zawanx vehohel."],
+      accept: ["zawanx vehohel.", "yazozon yalazun zawanx vehohel.", "yazozon. zawan vowurol. yalazun. zawanx vehohel.", "yazozon. yawanx. zawanx vehohel."],
       reject: [],
     },
 
@@ -270,9 +287,6 @@ export const grammar = {
       { anchor: "collectives.md#where-x-sits", quote: "An [opaque](/spans#loans) span is taken exactly as spelled, so its inside isn't read as Ageben words and has no `-x` to read.", why: "the spans family's rule" },
       { anchor: "collectives.md#intermediate-pick-one", quote: "`zahelanx` only names Ahelan and associates; it calls no one.", why: "a practice answer" },
     ],
-    pending: [
-      { anchor: "plurality.md#associative", quote: "With `-x` added, they introduce an **indefinite group**: a set of that kind in this situation, with no anchor and no associates.", why: "no field reads `-lx` / `-mx` apart from `-nx` / `-rx`: the reader gives `zogozelx` a plain term" },
-      { anchor: "collectives.md#verbs-v", quote: "Azozon is the only one named here, and still this is no solo, because unnamed others share the act.", why: "no field or engine reads the unnamed co-agents of a collective act" },
-    ],
+    pending: [],
   },
 } satisfies GrammarFile;

@@ -32,19 +32,26 @@ const words = (ws: LexWord[]): string => ws.map(word).join(" ");
 /** A share's part (pronouns.md#share): whose part it is and the event's reading, never an antecedent arrow. */
 const sharePart = (share: { of: Term; event?: Reading }): string => ` part of ${formatTerm(share.of)}${share.event ? ` in ${share.event.id}` : ""}`;
 
+/**
+ * What a word's `-x` says where its values name it: an indefinite group on a first mention of a kind
+ * (plurality.md#associative), and the unnamed co-agents of a collective act (collectives.md#verbs-v).
+ */
+const groupMarks = (values: Record<string, string> | undefined): string =>
+  (values?.["group"] === "indefinite" ? " (indefinite group)" : "") + (values?.["coAgents"] === "unnamed" ? " (with unnamed others)" : "");
+
 export function formatTerm(term: Term | undefined): string {
   if (!term) return "-";
   const tail = (details?: Detail[], frames: Frame[] | undefined = "frames" in term ? term.frames : undefined): string =>
     (details?.length ? ` {${details.map(formatDetail).join("; ")}}` : "") + (frames?.length ? ` (${frames.map(formatFrame).join("; ")})` : "");
   switch (term.kind) {
     case "thing":
-      return `${term.head.raw}${term.named ? " (named)" : ""}${tail(term.details)}`;
+      return `${term.head.raw}${term.named ? " (named)" : ""}${groupMarks(term.values)}${tail(term.details)}`;
     case "speaker":
     case "listener":
     case "we":
       return `${term.kind} ${term.word.raw}${tail(term.details)}`;
     case "pronoun":
-      return `pronoun ${term.word.raw}${term.antecedent ? ` -> ${formatTerm(term.antecedent)}` : ""}${term.share ? sharePart(term.share) : ""}${tail(term.details)}`;
+      return `pronoun ${term.word.raw}${groupMarks(term.values)}${term.antecedent ? ` -> ${formatTerm(term.antecedent)}` : ""}${term.share ? sharePart(term.share) : ""}${tail(term.details)}`;
     case "blank":
       return `blank ${term.word.raw}${tail(term.details)}`;
     case "literal":
@@ -52,7 +59,7 @@ export function formatTerm(term: Term | undefined): string {
     case "number":
       return `number ${term.word.raw}${tail(term.details)}`;
     case "list":
-      return `${formatListTree(term)}${term.sharedDetails ? term.sharedDetails.map((d) => ` shared ${d.values["role"] ?? "-"} ${formatDetail(d)}`).join("") : term.shared.map((s) => ` shared ${s.role} ${s.shared.word.raw}`).join("")}${term.bound ? ` {${formatDetail(term.bound)}}` : ""}`;
+      return `${formatListTree(term)}${groupMarks(term.values)}${term.sharedDetails ? term.sharedDetails.map((d) => ` shared ${d.values["role"] ?? "-"} ${formatDetail(d)}`).join("") : term.shared.map((s) => ` shared ${s.role} ${s.shared.word.raw}`).join("")}${term.bound ? ` {${formatDetail(term.bound)}}` : ""}`;
     case "clause":
       return `clause ${term.reading.id}`;
     case "quote":

@@ -1003,7 +1003,38 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
   // came in with the scope frames.
   if (info?.tones) placeTones(out, allReadings(out), info.tones);
   shareEvents(ctx.shares, allReadings(out));
+  coAgents(allReadings(out));
   return out;
+}
+
+/**
+ * The unnamed co-agents of a collective act (collectives.md#verbs-v: "Azozon is the only one named here, and still this
+ * is no solo, because unnamed others share the act"): a verb on `-x` whose subject names one keeps
+ * `values.coAgents: "unnamed"`, since the others who share the act are named nowhere. A subject that is a set (a word
+ * on `-x`, a list, *we*) shares the act among its own, and a kind word may name a group that acts as one unit ("the
+ * family walks as one unit"), so neither says there are others (reader rule 4). In a verb list the join's `-x` makes
+ * the whole list one shared act, and a member's own `-x` only that member.
+ */
+function coAgents(readings: Reading[]): void {
+  const mark = (verb: Term | undefined): void => {
+    if (!verb || (verb.kind !== "thing" && verb.kind !== "pronoun" && verb.kind !== "list")) return;
+    if (verb.values?.["plural"] === "x") verb.values = { ...verb.values, coAgents: "unnamed" };
+    else if (verb.kind === "list") verb.members.forEach(mark);
+  };
+  for (const { claim } of readings) if (namesOne(claim.roles.z)) mark(claim.verb);
+}
+
+/**
+ * One named: a name, the speaker or one listener, with no `-x`, or a plain resume of one (plurality.md#associative:
+ * "Plain `zazozor` is Azozon alone").
+ */
+function namesOne(term: Term | undefined): boolean {
+  if (!term) return false;
+  if (term.kind === "thing") return term.named && !term.head.plural;
+  if (term.kind === "speaker" || term.kind === "listener") return !term.word.plural;
+  if (term.kind !== "pronoun" || term.word.plural || !term.antecedent) return false;
+  const end = throughAntecedent(term);
+  return end.kind === "thing" ? end.named : (end.kind === "speaker" || end.kind === "listener") && !end.word.plural;
 }
 
 /** Put `values.ask` on each restrictor frame `value` holds whose word is an asked blank in `gaps` (never through a pointer field). */
@@ -1056,6 +1087,9 @@ function hookVowels(word: LexWord | undefined): string {
  *   becomes one per call that names someone, in its own reading or sentence and the same speaker's earlier sentences
  *   since the last goodbye, `to` that reading and `frame` that call; with none, one link with no `to`, whose `speakers`
  *   names everyone else who has spoken so far. Aside and quote as for singular *you*.
+ * - A call on the listener root (`yawanx`, collectives.md#vocatives-y) calls the people already addressed and names
+ *   no one: its party is a listener term with a link of its own, which resolves as the word's does in a role, and no
+ *   *you* resolves to it.
  */
 function pointBackLinks(sentences: Reading[], speakers: readonly string[] = [], goodbyes: ReadonlySet<ReadingId> = new Set()): void {
   const byId = new Map(allReadings(sentences).map((r) => [r.id, r]));
@@ -1093,12 +1127,12 @@ function pointBackLinks(sentences: Reading[], speakers: readonly string[] = [], 
   const calls = (reading: Reading): Frame[] => reading.frames.filter((f) => f.key === "edge:vocative");
   // A call that names someone: `yawanx` calls the people already addressed, so it adds no one.
   const naming = (reading: Reading): Frame[] => calls(reading).filter((f) => f.party && f.party.kind !== "listener");
-  // Singular *you*: the latest reading with a call, its own reading or sentence first; `frame` that call when it calls
-  // one person, and `speakers` the other one when two people have spoken.
+  // Singular *you*: the latest reading with a call that names someone, its own reading or sentence first; `frame` that
+  // call when it names one person, and `speakers` the other one when two people have spoken.
   const listenerLink = (l: Link, reading: Reading, sentence: Reading, before: Reading[], talking: string[], others: string[]): void => {
     const own = reading === sentence ? [sentence] : [reading, sentence];
-    const found = [...own, ...earlierFor("listener", sentence, before)].find((s) => calls(s).length);
-    const only = found && calls(found).length === 1 ? calls(found)[0] : undefined;
+    const found = [...own, ...earlierFor("listener", sentence, before)].find((s) => naming(s).length);
+    const only = found && naming(found).length === 1 ? naming(found)[0] : undefined;
     if (found) l.to = found.id;
     else delete l.to;
     if (only) l.frame = only;
