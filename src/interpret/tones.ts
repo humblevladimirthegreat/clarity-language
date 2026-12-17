@@ -128,10 +128,22 @@ function placeOnWord(readings: Reading[], tone: ToneRecord, target: LexWord | un
 }
 
 /**
+ * Put a word's tone on each link that word carries (polar-inventory.md#answer-command: `!!yael`), for a word with no
+ * other place. Returns how many links took it.
+ */
+function placeOnLink(all: Reading[], tone: ToneRecord): number {
+  const target = tone.words[0];
+  if (!target) return 0;
+  const links = new Set(all.flatMap((r) => r.links.filter((l) => l.words.includes(target))));
+  for (const link of links) link.frames = [...(link.frames ?? []), toneFrame(tone)];
+  return links.size;
+}
+
+/**
  * Place every word, span, island and mid-sentence free-standing tone of a parse (reader rule 2: a tone on a word
- * reaches that word only). A tone none of whose words has an own place (a linker, a polar particle) goes in `unread`
- * as `unplaced`. `all` lists every reading,
- * nested ones included.
+ * reaches that word only). A word whose reading is a link and no term, detail or frame (a polar word, a linker, an
+ * opening hook) takes its tone on that link. A tone none of whose words has a place goes in `unread` as `unplaced`.
+ * `all` lists every reading, nested ones included.
  */
 export function placeTones(readings: Reading[], all: Reading[], tones: readonly ToneRecord[]): void {
   for (const tone of tones) {
@@ -147,7 +159,7 @@ export function placeTones(readings: Reading[], all: Reading[], tones: readonly 
         island.frames.push(toneFrame(tone));
         continue;
       }
-    } else if (placeOnWord(readings, tone) > 0) continue;
+    } else if (placeOnWord(readings, tone) > 0 || placeOnLink(all, tone) > 0) continue;
     const word = tone.words[0];
     const home = all.find((r) => r.links.some((l) => word && l.words.includes(word))) ?? readings[0];
     home?.unread.push({ construction: `tone.scope.${tone.scope}`, key: KEY, ...(word ? { word } : {}), reason: "unplaced" });

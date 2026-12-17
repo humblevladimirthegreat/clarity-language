@@ -264,6 +264,11 @@ describe("round trip", () => {
       ["yel ? zazozon vowurol.", ["yel ? zazozon vowurol."]],
       ["yel yal ? zar dubogal vabuvul.", ["yel yal ? zar dubogal vabuvul."]],
       ["yazozon ! zalazun vowurol.", ["yazozon ! zalazun vowurol."]],
+      // A mark on a word that is a link (a polar word, a linker, an opening hook), in front of that word.
+      ["yom vowurol zawan. !!yael.", ["yom vowurol zawan.", "!!yael."]],
+      ["zazozon vowurol. yel ?!yaol.", ["zazozon vowurol.", "yel ?!yaol."]],
+      ["zazozon vowurol. !xahom zalazun vowurol.", ["zazozon vowurol.", "!xahom zalazun vowurol."]],
+      ["zazozon vowurol. !el zalazun vowurol.", ["zazozon vowurol.", "!el zalazun vowurol."]],
       // A word's own mark, inside its unit's bracket; on a blank, a predicate, an act word or a reaction.
       ["zazozon ?dodozel gelazel vayebel.", ["zazozon ?dodozel gelazel vayebel."]],
       ["yel ?!dar zawan vayebel.", ["yel ?!dar zawan vayebel."]],

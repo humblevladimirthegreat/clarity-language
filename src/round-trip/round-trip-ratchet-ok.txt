@@ -1283,6 +1283,7 @@ polar-inventory.md 04f2f8c4e9 yom vowurol zayan. yol yael.
 polar-inventory.md 09008ec9c0 yel zalazun vezuvel. yel yoem.
 polar-inventory.md 101a6ef56d yel zarx vowurol. yel zahelan zal.
 polar-inventory.md 12e735208d yel zazozon veruvol vul. yaol veruvol vul.
+polar-inventory.md 225c343a84 yom vowurol zawan. !!yael.
 polar-inventory.md 2c547724fd yel zazozon veruvol vul. yaol.
 polar-inventory.md 2f30ebd375 yel zalazun vezuvel. yoel.
 polar-inventory.md 329cb753ff yom vowurol zayan. yul yuel.
@@ -1302,6 +1303,7 @@ polar-inventory.md 928af64c97 yel zazozon vowurol ul blohahal. yual.
 polar-inventory.md 931947442d yol yem vowurol zawan. yel yael.
 polar-inventory.md 9a02d7a8ee yom vowurol zawan. yuer.
 polar-inventory.md 9c41b83c12 yom vowurol zawan. yel yuel.
+polar-inventory.md 9d60ff8774 yom vowurol zawan. !!yuel.
 polar-inventory.md 9f1eb8c547 yel zazozon vowurol ul blohahal. yuam.
 polar-inventory.md a35bfe8f2e zazozon vowurol. yel yuol.
 polar-inventory.md ac23be4970 yel zazozon vowurol. yuol yaol.
@@ -1763,6 +1765,7 @@ say-people-places.md ff431ed0e5 zalazun dadowel gaham bladoralx vebal.
 say-questions.md 1c37ae973d yel zazozon vowurol. yaol zazozon vowurol. xugohum zalazun …
 say-questions.md 1fcbb6d84d zazozon d[zalazun vezuyol] vezuyol.
 say-questions.md 35df30712a yel ?!zazozon vowurol.
+say-questions.md 3678da7915 zazozon vowurol. yel ?!yaol.
 say-questions.md 3f62558e13 zawan vowurol thawethem blawan.
 say-questions.md 4397314248 ! zodozel welazem gelazem.
 say-questions.md 48218ae2ab yel zazozon vowurol. yuam zazozon vehohel.

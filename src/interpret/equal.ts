@@ -449,6 +449,8 @@ class Canon {
       partners: link.partners?.map((t) => this.term(t)),
       // The open stand-in's `/ɡ/` word (stand-in-vowels.md#stand-in) compares by its values, wherever it sits.
       details: link.details?.length ? this.details(link.details) : undefined,
+      // The tone marks on the link's word (tone-marks.md#showing-your-tone).
+      frames: link.frames?.length ? multiset(link.frames.map((f) => this.frame(f))) : undefined,
     };
   }
 
