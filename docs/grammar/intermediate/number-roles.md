@@ -223,13 +223,13 @@ The endings still apply. `-l` is a newly stated item, and `-r` with a digit is *
 <a id="place-on-a-scale"></a>
 <!-- Agent summary: number on `/w/` = degree position right before an adjective or adverb. Only the ordinal marker gives a new reading: `w#N` (N from 2) = Nth place on that scale, in superlative shape: `zazozon zol gelazem.` the biggest → `zazozon zol wrodol gelazem.` the second biggest. `w#N` only in this shape, one name before `zol` or `zuol`. Rank from 2 on any role with its own word for first place; on `/w/` that is the superlative itself (`zazozon zol gelazem`, no number). Count or fraction on `/w/` (`w+3`) not used. With no digits, `/w/` has two blanks: `wrar` *how much?*, and `wror` *which place?* in the same shape as `w#N`. No other blank is used on `/w/` (`wrer`, `wrur`). *Twice as big* = the factor, the `/h/` number `hradol`, placed after the adjective of an equative (taught later, with the factor). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #number-as-degree | rows e0cf660c2aa9 | prose 040f608e40ba | confirmed by agent 2026-12-17, prose changed
+stamp: #number-as-degree | rows c5a972630a5d | prose 040f608e40ba | confirmed by agent 2026-12-17, prose unchanged
 rows: 2 (src/grammar/numbers/roles.ts)
 row number.reserved.degreeCount | word | open | rejects degreeNumber
-  slot: w body(markers ro) ; w -r body(markers ra, tails none, groups ..0) ; w body(markers ra|ru, digits 0, tails wu, groups ..0)
+  slot: w body(markers ro) ; w -r body(markers ra, tails none, groups ..0) ; w body(markers ra|ru, digits 0, tails wu, groups ..0) ; w body(markers rua, digits 1.., tails none)
   note: Before an adjective a count could be a ratio (*twice as big*) or a difference (*bigger by two*), so no reading is guessable; a blank on another marker, or a labelled degree, asks for nothing a learner would reach for.
   advice: A factor is `hradol` / `hrudol` on `/h/`, after the adjective of an equative; *how much?* is `wrar`, and *which place?* is `wror` after `zol` or `zuol`.
-  also cites: number-roles.md#number-as-degree, number-roles.md#number-as-degree, number-roles.md#number-as-degree
+  also cites: number-roles.md#number-as-degree, number-roles.md#number-as-degree, number-roles.md#number-as-degree, stacked-markers.md#stacked-markers
   accept: zazozon zol wrodol gelazem.
   teach: zazozon zol wrodol gelazem. ; yel zodozel zol wror gelazem.
   reject: zazozon zol wragel gelazem.

@@ -16,7 +16,7 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #from-the-end-end-relative-ordinal-marker-uo: 1 construction home, 3 grammar row cites (src/grammar/)
-- #stacked-markers: 2 construction homes, 8 grammar row cites (src/grammar/)
+- #stacked-markers: 2 construction homes, 2 rejections, 16 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- stacked-markers.md
 -->
 
@@ -98,8 +98,8 @@ The `/v/` form is the whole verb: `zazozon vruodol.` is *Azozon comes in second 
 ### Stacked markers {#stacked-markers}
 <!-- Agent summary: two marker symbols on one number word; a stack writes the symbols of its two vowels, and the vowels are spoken `u` first. `_-` = `rue`, a digit-string label whose value is negative (`gruebal` = floor −1; `al blurahal grebal` room 1 vs `al blurahal gruebal` room −1); `+-` = `rua`, a symmetric error bound ±N: a `/w/` word right before the number word it bounds, a `ra` / `ru` number with digits on `/ɡ/` or `/h/` (`wruagel` = ±3; `dogozelx wruabal grazal` = five cats, give or take one; `bozerom wruabal gradol` = two meters, give or take one); it grades that word alone, with anything else after it it has no reading, and `rua` on `/ɡ/` is not used; a plain bound is in the figure's units, `yo` (`%`) makes it a percent of the figure, `yu` (`%*`) percentage points before a figure in percent or points (`wruadoyul g+40%` = 40%, give or take two points); `#-` = `ruo`, count from the end; `_#` = `roe`, a calendar date, day then month then year. Word = role letter, symbol stack, digits, ordinary number ending. These four are the whole set; `rao` and `rae` are not used. A plain label has no sign (`+44` → `_44`); a count and a rank are separate markers on separate words. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stacked-markers | rows 0bb932aae760 | prose 1cb0e7b1a7cb | first stamp by agent 2026-12-12
-rows: 4 (src/grammar/numbers/roles.ts)
+stamp: #stacked-markers | rows e4bd5075eb65 | prose 05bfd4e19ba5 | confirmed by agent 2026-12-17, prose changed
+rows: 7 (src/grammar/numbers/roles.ts)
 form marker.negativeLabel / marker.errorBound | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.negativeLabel | word | allowed
   slot: root marker.negativeLabel {parser.NUMBER_FEATURE_CONSTRUCTIONS}
@@ -107,9 +107,29 @@ row number.marker.negativeLabel | word | allowed
   teach: zazozon al blurahal gruebal vehohel.
 row number.marker.errorBound | word | allowed
   slot: root marker.errorBound {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: stacked-markers.md#stacked-markers
-  accept: zazozon dogozelx grazal gruabal vayebel.
-  teach: zazozon dogozelx grazal gruabal vayebel.
+  also cites: stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers
+  accept: zazozon dogozelx wruabal grazal vayebel.
+  teach: zazozon dogozelx wruabal grazal vayebel. ; zazozon bozerom wruabal gradol vowurol. ; zogozelx wruadoyul g+40% vehohel.
+row number.errorBoundHost | partner | allowed | rejects degreeNumber
+  slot: w body(markers rua)
+  partner: after g|h family number body(markers ra|ru, digits 1..) [required, adjacent]
+  also cites: stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers
+  accept: zazozon dogozelx wruabal grazal vayebel.
+  teach: zazozon dogozelx wruabal grazal vayebel.
+  reject: zazozon zol wruabal gelazem.
+row number.errorBoundPoints | partner | allowed | rejects boundPointsHost
+  slot: w body(markers rua, percentPoints)
+  partner: after family number body(percent) [required, adjacent, except w body(markers rua, percentPoints) + family number body(percentPoints)]
+  accept: zogozelx wruadoyul g+40% vehohel.
+  teach: zogozelx wruadoyul g+40% vehohel.
+  reject: zazozon dogozelx w+-2%* g+5 vayebel.
+row number.reserved.boundOnG | word | closed | rejects boundOnG
+  slot: g family number body(markers rua)
+  decision: D-99
+  advice: Put the bound on `/w/`, right before the figure it bounds (`wruabal grazal`).
+  accept: zazozon dogozelx wruabal grazal vayebel.
+  teach: zazozon dogozelx wruabal grazal vayebel.
+  reject: zazozon dogozelx grazal gruabal vayebel.
 row number.reserved.stackRao | word | open
   slot: body(markers rao)
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? ((marker:rao body:…+) | (mark:~|@|=? marker:+#|#+ body:…*))
@@ -126,7 +146,7 @@ row number.reserved.stackRae | word | open
   reject: zazozon dogozelx grazal graebal vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stacked-markers | rows 537bcc886d7a | prose 1cb0e7b1a7cb | first stamp by agent 2026-12-12
+stamp: #stacked-markers | rows 537bcc886d7a | prose 05bfd4e19ba5 | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/numbers/markers.ts)
 row number.reserved.labelStackReversed | word | closed
   slot: body(markers rue)
