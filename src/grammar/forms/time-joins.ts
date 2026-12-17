@@ -4,13 +4,13 @@ import type { FormTable } from "../types.js";
 export const TIME_JOINS_FORMS = {
   name: "parser.TIME_JOINS",
   members: [
-    { job: "never", form: "al" },
-    { job: "neverAsFarAsKnown", form: "am" },
-    { job: "always", form: "ual" },
-    { job: "usually", form: "uam" },
-    { job: "sometimes", form: "ar" },
-    { job: "anytime", form: "er" },
-    { job: "someOtherTime", form: "ur" },
-    { job: "preferredTime", form: "or" },
+    { job: "never", same: "parser.HOOK_EXTRA_NOUN.in" },
+    { job: "neverAsFarAsKnown", same: "parser.HOOK_EXTRA_NOUN.amid" },
+    { job: "always", same: "parser.HOOK_EXTRA_NOUN.outOf" },
+    { job: "usually", same: "parser.HOOK_EXTRA_NOUN.outFromAmong" },
+    { job: "sometimes", same: "parser.HOOK_EXTRA_NOUN.inThere" },
+    { job: "anytime", same: "parser.HOOK_EXTRA_NOUN.there" },
+    { job: "someOtherTime", same: "parser.HOOK_EXTRA_NOUN.fromThere" },
+    { job: "preferredTime", same: "parser.HOOK_EXTRA_NOUN.forThat" },
   ],
 } satisfies FormTable;

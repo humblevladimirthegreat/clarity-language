@@ -3,6 +3,7 @@
  * order, as lists of id strings. The series maps of the join-marker words read their keys from these lists.
  */
 import { formsOf } from "../forms/tables.js";
+import { FORCE_VOWEL_FORMS } from "../grammar/forms/force-vowel.js";
 import { HOOK_FORM_CONSTRUCTIONS_FORMS } from "../grammar/forms/hook-form-constructions.js";
 import { JOIN_SERIES_CONSTRUCTIONS_FORMS } from "../grammar/forms/join-series-constructions.js";
 import { RANGE_MEMBER_CONSTRUCTIONS_FORMS } from "../grammar/forms/range-member-constructions.js";
@@ -10,6 +11,7 @@ import { STAND_IN_CONSTRUCTIONS_FORMS } from "../grammar/forms/stand-in-construc
 import { WORD_ENDING_CONSTRUCTIONS_FORMS } from "../grammar/forms/word-ending-constructions.js";
 import { WORD_PLURAL_CONSTRUCTIONS_FORMS } from "../grammar/forms/word-plural-constructions.js";
 import type {
+  ParserForceConstructionsMember,
   ParserHookFormConstructionsMember,
   ParserJoinSeriesConstructionsMember,
   ParserRangeMemberConstructionsMember,
@@ -63,7 +65,7 @@ export const JOIN_SERIES_CONSTRUCTIONS = formsOf(JOIN_SERIES_CONSTRUCTIONS_FORMS
 export const JOIN_PLURAL_CONSTRUCTIONS = ["plural"] as const;
 
 /** The single-vowel `/y/` join words and the soft `-m` form: the `force.*` ids. */
-export const FORCE_CONSTRUCTIONS = ["a", "o", "e", "u", "soft"] as const;
+export const FORCE_CONSTRUCTIONS = [...formsOf(FORCE_VOWEL_FORMS), "soft"] as readonly ParserForceConstructionsMember[];
 
 /** The two groups of two-vowel `/y/` join words, keyed by {@link POLAR_GROUP}: the `polar.*` ids. */
 export const POLAR_CONSTRUCTIONS = ["starter", "fuller"] as const;
