@@ -340,9 +340,12 @@ describe("round trip", () => {
 
   it("collects every gap of a reading in --all-gaps mode: each failed part, a knock-on as nested, a word that does not spell", () => {
     const gapsOf = (text: string) => project(readTurn(text, tables), tables).flatMap((view) => allGaps(view, tables));
-    // A clause term and its stand-in link with no rule: two gaps, where the default stops at the first.
-    assert.deepEqual(gapsOf("zawan vebal huxal blarl zayan vavobol al blohahal."), [
-      { kind: "noRule", key: "term:clause", detail: "term:clause: a clause term with a binder, a verb, a frame or a link", nested: false },
+    // A restrictor with no rule and the stand-in link of the clause it hosts (a view changed for the test: a value the
+    // restrictor has no rule for): two gaps, where the default stops at the first.
+    const [bounded] = project(readTurn("zawan vebal huxal blarl zayan vavobol al blohahal.", tables), tables);
+    bounded!.frames[0]!.values["extra"] = "x";
+    assert.deepEqual(allGaps(bounded!, tables), [
+      { kind: "noRule", key: "lexReading:restrictor", detail: "lexReading:restrictor: a restrictor with its own parts", nested: false },
       { kind: "noRule", key: "lexReading:standIn", detail: "lexReading:standIn: a standIn link", nested: false },
     ]);
     // A loan verb given a second frame with no rule (a view changed for the test: no doc example has a knock-on now): its
