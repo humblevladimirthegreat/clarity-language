@@ -55568,5 +55568,371 @@
       "id": "translate-split",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T05:55:37.458Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T05:55:37.454Z",
+      "id": "prose-in-step-teaching-witnesses",
+      "kind": "taken-up"
+    },
+    "seq": 3101,
+    "subject": {
+      "id": "prose-in-step-teaching-witnesses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:55:37.969Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-teaching-witnesses",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3102,
+    "subject": {
+      "id": "prose-in-step-teaching-witnesses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:55:37.984Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-teaching-witnesses",
+      "kind": "run-started"
+    },
+    "seq": 3103,
+    "subject": {
+      "id": "prose-in-step-teaching-witnesses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:56:14.611Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "phase-started"
+    },
+    "seq": 3104,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:56:26.123Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "5",
+        "units": 0,
+        "usd": 7.59
+      },
+      "finished": "5",
+      "id": "rulings-hooks-and-joins",
+      "kind": "phase-ended",
+      "next": "6",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 50
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 49
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 5",
+        "usd": 7.59
+      }
+    },
+    "seq": 3105,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:58:33.158Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "session-added",
+      "session": "af77c91a3739486fe"
+    },
+    "seq": 3106,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T05:58:34.667Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 50
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 50
+        },
+        "shared": true,
+        "step": "rebase before phase 6",
+        "usd": 0.52
+      }
+    },
+    "seq": 3107,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:11:42.207Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-teaching-witnesses",
+      "kind": "phase-started"
+    },
+    "seq": 3108,
+    "subject": {
+      "id": "prose-in-step-teaching-witnesses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:11:43.875Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.08
+      },
+      "finished": "1",
+      "id": "prose-in-step-teaching-witnesses",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 50
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 50
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.08
+      }
+    },
+    "seq": 3109,
+    "subject": {
+      "id": "prose-in-step-teaching-witnesses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:11:43.985Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-teaching-witnesses",
+      "kind": "finishing"
+    },
+    "seq": 3110,
+    "subject": {
+      "id": "prose-in-step-teaching-witnesses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:11:44.014Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T06:11:44.008Z",
+      "id": "prose-in-step-teaching-witnesses",
+      "kind": "step-begun",
+      "main": "8e6c59bba564800ff71014082ecff3330e8a18f7",
+      "step": "retro",
+      "tip": "da92fe13ba37d4bb8e22f07d2a4a23e0c7901ef3"
+    },
+    "seq": 3111,
+    "subject": {
+      "id": "prose-in-step-teaching-witnesses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:11:49.419Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "phase-started"
+    },
+    "seq": 3112,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:12:01.453Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "6",
+        "units": 0,
+        "usd": 6.9
+      },
+      "finished": "6",
+      "id": "rulings-hooks-and-joins",
+      "kind": "phase-ended",
+      "next": "7",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 50
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 50
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 6",
+        "usd": 6.9
+      }
+    },
+    "seq": 3113,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:13:48.700Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-teaching-witnesses",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 51
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 50
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.83
+      }
+    },
+    "seq": 3114,
+    "subject": {
+      "id": "prose-in-step-teaching-witnesses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:13:48.725Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T06:13:48.719Z",
+      "id": "prose-in-step-teaching-witnesses",
+      "kind": "step-begun",
+      "main": "8e6c59bba564800ff71014082ecff3330e8a18f7",
+      "step": "rebase",
+      "tip": "0c93e0be0c0541150b1d511d734a2e7d7eb05933"
+    },
+    "seq": 3115,
+    "subject": {
+      "id": "prose-in-step-teaching-witnesses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:13:48.805Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T06:13:48.800Z",
+      "id": "prose-in-step-teaching-witnesses",
+      "kind": "step-begun",
+      "main": "8e6c59bba564800ff71014082ecff3330e8a18f7",
+      "step": "merge",
+      "tip": "187412b2983016f5fd69ae309449860b3b8bd670"
+    },
+    "seq": 3116,
+    "subject": {
+      "id": "prose-in-step-teaching-witnesses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:13:49.064Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T06:13:49.059Z",
+      "id": "prose-in-step-teaching-witnesses",
+      "kind": "step-begun",
+      "main": "a1191305c47be949b1fecc8b02aa251dc1e32db2",
+      "step": "fold",
+      "tip": "187412b2983016f5fd69ae309449860b3b8bd670"
+    },
+    "seq": 3117,
+    "subject": {
+      "id": "prose-in-step-teaching-witnesses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:13:49.380Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T06:13:49.375Z",
+      "id": "prose-in-step-teaching-witnesses",
+      "kind": "step-begun",
+      "main": "a1191305c47be949b1fecc8b02aa251dc1e32db2",
+      "step": "cleanup",
+      "tip": "187412b2983016f5fd69ae309449860b3b8bd670"
+    },
+    "seq": 3118,
+    "subject": {
+      "id": "prose-in-step-teaching-witnesses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:13:49.588Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-teaching-witnesses",
+      "kind": "done"
+    },
+    "seq": 3119,
+    "subject": {
+      "id": "prose-in-step-teaching-witnesses",
+      "kind": "story"
+    }
   }
 ]
