@@ -116,7 +116,9 @@ export const grammar = {
       shape: "word",
       summary: "sake reading",
       taughtAt: "sakes.md#met",
-      slots: [{ letters: ["th"], set: "overlay.sake" }],
+      // The same sake word on `/th/` (the event) and on `/ɡ/` (a noun you keep), by its lexicon reading: no overlay row
+      // spells a sake word on `/ɡ/`.
+      slots: [{ letters: ["g", "th"], reading: ["sake"] }],
       reads: { class: "frame:sake", family: "sake", classKey: "lexReading:sake", reach: "clause" },
       // The realizer writes it as MAY or a channel, after the roles and before the verb, in the order the words cover each
       // other (`placeStanceWords`, frames-stance.ts).
