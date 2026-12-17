@@ -21,6 +21,7 @@ A check belongs here when its finding only makes code or notes harder to read or
 |-------|-------|
 | `source-size` | A hand-written `.ts` or `.mjs` file under `src/` or `scripts/` over the 1500-line ceiling ([limits](code-layout.md#limits)) |
 | `soft-target` | One over the 800-line soft target, within the ceiling, with no `// ── Title ──` banner |
+| `dead-exports` | An export of a hand-written `.ts` or `.mjs` file under `src/` or `scripts/` (not generated, a test or a test's fixture) that no file under `src/`, `scripts/` or the site's `.vitepress` imports and its own file never uses; a re-export uses a name only while something uses the name it passes on. A browser entry's exports ([browser entries](code-layout.md#browser-entries)), a file a `typeof import()` names and a default export count as used from outside |
 | `meta-size` | A finding of the meta-docs lint's size group: a meta page, a section of one or a procedure task's load past its record or with none, or `AGENTS.md` or an agent definition past its cap ([the rules](meta-docs.md#the-rules)) |
 | `meta-content` | A content finding of the meta-docs lint (`history`, `tool-output`, `restated`) on a page other than `AGENTS.md` and an agent definition, where it does not fail the build |
 | `test-cost` | In the last full `npm test` of the checkout, a test file over 5 s or a test over half a second with no allow row, a run over the suite record, an allow row no longer needed, or a test file that started more processes than its row allows ([test cost](testing.md#test-cost)) |

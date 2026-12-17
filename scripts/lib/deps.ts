@@ -668,10 +668,13 @@ export function projectSourceFiles(root = process.cwd()): string[] {
 
 export type ImportUse = { file: string; names: string[]; typeOnly: boolean };
 
-/** The import specifiers of one file's text, each with the names it imports (`*` for a namespace, re-export-all or dynamic import). */
-export function importsOf(fileName: string, text: string): { spec: string; names: string[]; typeOnly: boolean }[] {
+/**
+ * The import specifiers of one file's text, each with the names it imports (`*` for a namespace, re-export-all,
+ * dynamic import or `typeof import(…)` type); `reexport` marks an `export … from`.
+ */
+export function importsOf(fileName: string, text: string): { spec: string; names: string[]; typeOnly: boolean; reexport: boolean }[] {
   const sources = fileName.endsWith(".vue") ? [...text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1] ?? "") : [text];
-  const out: { spec: string; names: string[]; typeOnly: boolean }[] = [];
+  const out: { spec: string; names: string[]; typeOnly: boolean; reexport: boolean }[] = [];
   for (const src of sources) {
     const sf = ts.createSourceFile(fileName.endsWith(".vue") ? `${fileName}.ts` : fileName, src, ts.ScriptTarget.Latest, true);
     const visit = (n: ts.Node): void => {
@@ -681,12 +684,14 @@ export function importsOf(fileName: string, text: string): { spec: string; names
         if (c?.name) names.push("default");
         if (c?.namedBindings && ts.isNamespaceImport(c.namedBindings)) names.push("*");
         if (c?.namedBindings && ts.isNamedImports(c.namedBindings)) for (const el of c.namedBindings.elements) names.push((el.propertyName ?? el.name).text);
-        out.push({ spec: n.moduleSpecifier.text, names, typeOnly: c?.isTypeOnly ?? false });
+        out.push({ spec: n.moduleSpecifier.text, names, typeOnly: c?.isTypeOnly ?? false, reexport: false });
       } else if (ts.isExportDeclaration(n) && n.moduleSpecifier && ts.isStringLiteral(n.moduleSpecifier)) {
         const names = n.exportClause && ts.isNamedExports(n.exportClause) ? n.exportClause.elements.map((el) => (el.propertyName ?? el.name).getText(sf)) : ["*"];
-        out.push({ spec: n.moduleSpecifier.text, names, typeOnly: n.isTypeOnly });
+        out.push({ spec: n.moduleSpecifier.text, names, typeOnly: n.isTypeOnly, reexport: true });
       } else if (ts.isCallExpression(n) && n.expression.kind === ts.SyntaxKind.ImportKeyword && n.arguments[0] && ts.isStringLiteral(n.arguments[0])) {
-        out.push({ spec: n.arguments[0].text, names: ["*"], typeOnly: false });
+        out.push({ spec: n.arguments[0].text, names: ["*"], typeOnly: false, reexport: false });
+      } else if (ts.isImportTypeNode(n) && ts.isLiteralTypeNode(n.argument) && ts.isStringLiteral(n.argument.literal)) {
+        out.push({ spec: n.argument.literal.text, names: ["*"], typeOnly: true, reexport: false });
       }
       ts.forEachChild(n, visit);
     };
@@ -695,26 +700,43 @@ export function importsOf(fileName: string, text: string): { spec: string; names
   return out;
 }
 
-/** The names a file exports. */
-export function exportsOf(fileName: string, text: string): string[] {
+/**
+ * One name a file exports, at the line of its declaration or export-list entry. A re-export names its specifier and
+ * the name it takes from there: `*` for `export *` (whose own name is also `*`) and for `export * as ns`.
+ */
+export type ExportLine = { name: string; line: number; from?: { spec: string; name: string } };
+
+/** The names a file exports, each with its line. */
+export function exportLines(fileName: string, text: string): ExportLine[] {
   const sf = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true);
-  const out: string[] = [];
+  const lineOf = (n: ts.Node): number => sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1;
+  const out: ExportLine[] = [];
   for (const s of sf.statements) {
     if (ts.isExportDeclaration(s)) {
-      if (s.exportClause && ts.isNamedExports(s.exportClause)) for (const el of s.exportClause.elements) out.push(el.name.text);
-      else out.push("*");
+      const spec = s.moduleSpecifier && ts.isStringLiteral(s.moduleSpecifier) ? s.moduleSpecifier.text : undefined;
+      if (s.exportClause && ts.isNamedExports(s.exportClause)) {
+        for (const el of s.exportClause.elements) {
+          out.push({ name: el.name.text, line: lineOf(el), ...(spec === undefined ? {} : { from: { spec, name: (el.propertyName ?? el.name).text } }) });
+        }
+      } else if (s.exportClause) out.push({ name: s.exportClause.name.text, line: lineOf(s), ...(spec === undefined ? {} : { from: { spec, name: "*" } }) });
+      else out.push({ name: "*", line: lineOf(s), ...(spec === undefined ? {} : { from: { spec, name: "*" } }) });
       continue;
     }
     if (ts.isExportAssignment(s)) {
-      out.push("default");
+      out.push({ name: "default", line: lineOf(s) });
       continue;
     }
     if (!hasModifier(s, ts.SyntaxKind.ExportKeyword)) continue;
-    if (hasModifier(s, ts.SyntaxKind.DefaultKeyword)) out.push("default");
-    else if (ts.isVariableStatement(s)) out.push(...s.declarationList.declarations.flatMap((d) => bindingNames(d.name)).map((n) => n.text));
-    else if ("name" in s && s.name && ts.isIdentifier(s.name as ts.Node)) out.push((s.name as ts.Identifier).text);
+    if (hasModifier(s, ts.SyntaxKind.DefaultKeyword)) out.push({ name: "default", line: lineOf(s) });
+    else if (ts.isVariableStatement(s)) out.push(...s.declarationList.declarations.flatMap((d) => bindingNames(d.name)).map((n) => ({ name: n.text, line: lineOf(n) })));
+    else if ("name" in s && s.name && ts.isIdentifier(s.name as ts.Node)) out.push({ name: (s.name as ts.Identifier).text, line: lineOf(s.name as ts.Node) });
   }
   return out;
+}
+
+/** The names a file exports. */
+export function exportsOf(fileName: string, text: string): string[] {
+  return exportLines(fileName, text).map((e) => e.name);
 }
 
 /**
@@ -752,21 +774,28 @@ function matchesAlias(spec: string, paths: ts.MapLike<string[]>): boolean {
  * and a bare one through the site's path aliases when `file` lies under their folder and the specifier matches a
  * key; any other bare specifier (a package) is none.
  */
-function resolveSpecifier(spec: string, file: string, options: ts.CompilerOptions, aliases?: SiteAliases): string | undefined {
+export function resolveSpecifier(spec: string, file: string, options: ts.CompilerOptions, aliases?: SiteAliases): string | undefined {
   if (spec.startsWith(".") || spec.startsWith("/")) return resolveImport(spec, file, options);
   if (!aliases?.options.paths || !file.startsWith(`${aliases.dir}/`) || !matchesAlias(spec, aliases.options.paths)) return undefined;
   return ts.resolveModuleName(spec, file, aliases.options, ts.sys).resolvedModule?.resolvedFileName;
 }
 
+/** The file each exact key of the site's `paths` resolves to (`@parse-browser` → `src/parse/browser.ts`), absolute: the site's browser entries. */
+export function aliasTargets(aliases?: SiteAliases): Map<string, string> {
+  const out = new Map<string, string>();
+  if (!aliases?.options.paths) return out;
+  const from = join(aliases.dir, "index.ts");
+  for (const key of Object.keys(aliases.options.paths)) {
+    if (key.includes("*")) continue;
+    const resolved = ts.resolveModuleName(key, from, aliases.options, ts.sys).resolvedModule?.resolvedFileName;
+    if (resolved !== undefined) out.set(key, resolve(resolved));
+  }
+  return out;
+}
+
 /** The alias specifiers that name `target`: each exact key of the site's `paths` that resolves to it. */
 function aliasesOf(target: string, aliases?: SiteAliases): string[] {
-  if (!aliases?.options.paths) return [];
-  const from = join(aliases.dir, "index.ts");
-  return Object.keys(aliases.options.paths).filter((key) => {
-    if (key.includes("*")) return false;
-    const resolved = ts.resolveModuleName(key, from, aliases.options, ts.sys).resolvedModule?.resolvedFileName;
-    return resolved !== undefined && resolve(resolved) === target;
-  });
+  return [...aliasTargets(aliases)].filter(([, file]) => file === target).map(([key]) => key);
 }
 
 /**

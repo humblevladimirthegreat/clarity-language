@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { CHECKS, hasBanner, summaryLines, type HygieneFinding } from "./hygiene.ts";
+import { CHECKS, deadExports, hasBanner, summaryLines, type HygieneFinding } from "./hygiene.ts";
 
 describe("hygiene", () => {
   it("counts a `// ── Title ──` line comment as a banner and nothing else", () => {
@@ -21,5 +24,26 @@ describe("hygiene", () => {
       "hygiene: 7 finding(s), every one in tmp/logs/hygiene.txt",
     ]);
     assert.deepEqual(summaryLines(CHECKS.slice(0, 1), [], "x"), ["source-size: 0 finding(s)", "hygiene: 0 finding(s)"]);
+  });
+
+  it("finds an export nothing imports and its own file never uses, and only that one", () => {
+    const root = mkdtempSync(join(tmpdir(), "hygiene-dead-"));
+    try {
+      mkdirSync(join(root, "src"));
+      const files: Record<string, string> = {
+        "tsconfig.json": '{ "compilerOptions": { "module": "NodeNext", "moduleResolution": "NodeNext", "allowImportingTsExtensions": true, "noEmit": true } }',
+        "src/a.ts": "export const imported = 1;\nexport const ownOnly = 2;\nexport const passedOn = 3;\nexport const unused = 4;\nconsole.log(ownOnly);\n",
+        "src/b.ts": 'import { imported } from "./a.ts";\nconsole.log(imported);\n',
+        "src/c.ts": 'export { passedOn } from "./a.ts";\n',
+        "src/d.test.ts": 'import { passedOn } from "./c.ts";\nlet e: typeof import("./e.ts") | undefined;\nconsole.log(passedOn, e);\n',
+        "src/e.ts": "export const viaTypeImport = 5;\n",
+      };
+      for (const [path, text] of Object.entries(files)) writeFileSync(join(root, path), text);
+      assert.deepEqual(deadExports(root), [
+        { check: "dead-exports", file: "src/a.ts", line: 4, message: "unused is exported but nothing imports or uses it" },
+      ]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

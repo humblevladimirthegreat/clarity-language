@@ -2,14 +2,25 @@
 // fixed in bulk by the stories of a standing epic's refill rather than in passing. No build, verify, test or hook runs
 // this script.
 import { existsSync, globSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { tmpPath, tmpRel } from "../src/tmp-paths.ts";
 import { clip } from "./lib/build-output.ts";
-import { filesOver } from "./lib/deps.ts";
+import {
+  aliasTargets,
+  analyze,
+  exportLines,
+  filesOver,
+  importsOf,
+  projectSourceFiles,
+  readProject,
+  readSiteAliases,
+  resolveSpecifier,
+  type ExportLine,
+} from "./lib/deps.ts";
 import { loadMetaPages } from "./lib/meta-docs-pages.ts";
 import { gitRaw } from "./lib/git-run.ts";
 import { copies, smells } from "./lib/hygiene-linters.ts";
@@ -69,6 +80,75 @@ export function softTarget(root: string): HygieneFinding[] {
     }));
 }
 
+/**
+ * A hand-written source file whose exports `dead-exports` reports: `.ts` / `.mjs` under src/ or scripts/, not
+ * generated (`src/generated/`, `*.generated.ts`), not a test, not a test's fixture (read as text).
+ */
+const EXPORTING_FILE = /^(?:src|scripts)\/(?!generated\/)(?!.*\/fixtures\/).*(?<!\.test|\.d|\.generated)\.(?:ts|mjs)$/;
+
+/**
+ * A `dead-exports` finding per export of a hand-written `.ts` / `.mjs` file under src/ or scripts/ that no file the
+ * project holds imports and its own file never uses. A namespace import, a dynamic `import()` or a `typeof import()`
+ * type uses every export; a re-export uses the name it takes only while something uses the name it gives, followed
+ * through chains. Left out as used from outside: every export of a browser entry (a site alias's file), and a default
+ * export, which a config file's is.
+ */
+export function deadExports(root: string): HygieneFinding[] {
+  const { options } = readProject(join(root, "tsconfig.json"));
+  const aliases = readSiteAliases(root);
+  const used = new Map<string, Set<string>>();
+  const use = (file: string, name: string): boolean => {
+    const names = used.get(file) ?? new Set<string>();
+    used.set(file, names);
+    if (names.has(name)) return false;
+    names.add(name);
+    return true;
+  };
+  for (const entry of aliasTargets(aliases).values()) use(entry, "*");
+  const exportsBy = new Map<string, { text: string; lines: ExportLine[] }>();
+  const reexports: { file: string; name: string; target: string; takes: string }[] = [];
+  for (const file of projectSourceFiles(root).map((f) => resolve(f))) {
+    const text = readFileSync(file, "utf8");
+    for (const imp of importsOf(file, text)) {
+      if (imp.reexport) continue;
+      const target = resolveSpecifier(imp.spec, file, options, aliases);
+      if (target) for (const name of imp.names) use(resolve(target), name);
+    }
+    if (/\.vue$/.test(file)) continue;
+    const lines = exportLines(file, text);
+    exportsBy.set(file, { text, lines });
+    for (const e of lines) {
+      const target = e.from && resolveSpecifier(e.from.spec, file, options, aliases);
+      if (e.from && target) reexports.push({ file, name: e.name, target: resolve(target), takes: e.from.name });
+    }
+  }
+  for (let changed = true; changed; ) {
+    changed = false;
+    for (const r of reexports) {
+      const names = used.get(r.file);
+      if (!names) continue;
+      // `export *` passes on each name its file's importers use; a namespace import of its file uses them all.
+      const takes = r.name === "*" ? (names.has("*") ? ["*"] : [...names]) : names.has(r.name) || names.has("*") ? [r.takes] : [];
+      for (const name of takes) if (use(r.target, name)) changed = true;
+    }
+  }
+  const out: HygieneFinding[] = [];
+  for (const [file, { text, lines }] of exportsBy) {
+    const rel = relative(root, file);
+    if (!EXPORTING_FILE.test(rel)) continue;
+    const names = used.get(file) ?? new Set<string>();
+    if (names.has("*")) continue;
+    const dead = lines.filter((e) => !e.from && e.name !== "default" && e.name !== "*" && !names.has(e.name));
+    if (!dead.length) continue;
+    const ownUses = new Set(analyze(file, text).refs.map((r) => r.to.key));
+    for (const e of dead) {
+      if (ownUses.has(e.name)) continue;
+      out.push({ check: "dead-exports", file: rel, line: e.line, message: `${e.name} is exported but nothing imports or uses it` });
+    }
+  }
+  return out.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
+}
+
 /** A meta-docs lint finding as a hygiene finding of `check`. */
 function fromMeta(check: string, finding: MetaFinding): HygieneFinding {
   const note = finding.note ? ` (${finding.note})` : "";
@@ -113,6 +193,7 @@ export function testCost(root: string): HygieneFinding[] {
 export const CHECKS: readonly HygieneCheck[] = [
   { name: "source-size", finds: `a hand-written .ts or .mjs file under src/ or scripts/ over ${CEILING} lines`, run: sourceSize },
   { name: "soft-target", finds: `one over ${SOFT_TARGET} lines with no section banner`, run: softTarget },
+  { name: "dead-exports", finds: "an export of a hand-written .ts or .mjs file under src/ or scripts/ that nothing imports and its own file never uses", run: deadExports },
   {
     name: "meta-size",
     finds: "a meta page, a section of one or a procedure task's load past its size record, or AGENTS.md or an agent definition past its cap",
