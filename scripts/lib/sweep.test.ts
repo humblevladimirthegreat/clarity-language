@@ -6,7 +6,10 @@ import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { countWalk, diffCounts, formatCounts, formatDiff, formatTexts, partKey, sweepSaveFile, textsFor } from "./sweep.ts";
+import { buildLog } from "../../src/interpret/log.js";
+import { checkSelfAnswer, denialOf, type WholeExample } from "../../src/interpret/self-answer.js";
+import { loadDefaultTables } from "../../src/parse/default-tables.js";
+import { countWalk, diffCounts, formatCounts, formatDiff, formatTexts, partKey, selfTexts, sweepSaveFile, textsFor } from "./sweep.ts";
 
 const left = (reason: string, key: string, unused: string[] = [], text = "t") => ({ file: "f.md", text, reading: "t:0.0", reason, key, unused });
 
@@ -67,6 +70,35 @@ describe("sweep counts", () => {
     assert.deepEqual(textsFor(rows, ["lexReading"]).map((r) => r.key), ["lexReading:standIn"]);
     assert.deepEqual(formatTexts(fragments, ["fragment"]), ["lexReading:standIn: 2 left, 1 text(s)", "     2 | herom blarl  (f.md)"]);
     assert.deepEqual(formatTexts([], ["nosuch"]), ["no left reading matches nosuch"]);
+  });
+});
+
+describe("self-answer counts", () => {
+  const tables = loadDefaultTables();
+  const example = (text: string): WholeExample => ({ file: "f.md", text, reading: buildLog([{ speaker: "s", at: 0, text }], tables).readings[0]! });
+  // The first answers its own question, and its denial answers no; the set join's question answers unknown today.
+  const fixture = [example("zazozon vowurol."), example("zalazun veruvol xal zahelan vezuvel.")];
+
+  it("denies a lone verb with vul after it, keeping the end mark", () => {
+    assert.equal(denialOf("zazozon vowurol.", fixture[0]!.reading), "zazozon vowurol vul.");
+  });
+
+  it("counts each check tried, and each miss under its check, verdict and key", async () => {
+    const self = await checkSelfAnswer(fixture, tables);
+    const counts = countWalk({ kept: 2, left: [], threw: [] }, self);
+    assert.deepEqual(counts.tried, { asserted: 2, denied: 1 });
+    const misses = Object.keys(counts.self!);
+    assert.ok(misses.length > 0 && misses.every((k) => k.startsWith("asserted:")), misses.join(", "));
+    assert.deepEqual(selfTexts(self.misses, ["asserted"]).map((r) => r.text), ["zalazun veruvol xal zahelan vezuvel."]);
+    assert.ok(formatCounts(counts).includes("self-answer, tried: asserted 2, denied 1; missed: 1"));
+  });
+
+  it("diffs the self-answer tables, an old save without them counting as zero", () => {
+    const after = { kept: 1, left: {}, unused: {}, threw: {}, tried: { asserted: 1 }, self: { "asserted:unknown plain": 1 } };
+    assert.deepEqual(
+      diffCounts({ kept: 1, left: {}, unused: {}, threw: {} }, after).map((c) => `${c.table} ${c.key} ${c.before}>${c.after}`),
+      ["tried asserted 0>1", "self asserted:unknown plain 0>1"],
+    );
   });
 });
 
