@@ -24,8 +24,9 @@ import { cloudLines, cloudViews, type CloudView } from "./run-story-cloud.ts";
 import { claimLines, claimViews, type ClaimReadOptions, type ClaimView } from "./run-story-claim.ts";
 import { cloudLogPath } from "./run-story-record.ts";
 import { nextEndStep, slotStage, type RunStep } from "./story-stage.ts";
-import { mainCheckoutRoot } from "./heavy-lock.mjs";
-import { latestSample, loadStatusLine, machineLoadLog } from "./machine-load.ts";
+import { heavyRunLogPath, mainCheckoutRoot } from "./heavy-lock.mjs";
+import { latestSample, loadStatusLine, machineLoadLog, readHeavyRuns, readSamples } from "./machine-load.ts";
+import { parallelAdvice, type ParallelAdvice } from "./parallel-advice.ts";
 import { staleLine } from "./run-queue-reload.ts";
 import { readReloadCommand, type ReloadCommand } from "./reload-command.ts";
 import { latestUsage, type RunnerUsage } from "./usage-latest.ts";
@@ -133,17 +134,43 @@ export type StaleCode = { by: string; files: string[]; line: string };
 /**
  * The machine load in the runner's status: the last sample's ISO time, its status line and the signals it tripped;
  * `units`, the unit worktrees with a process running in them and those processes' memory in kB, null on a sample
- * taken before the sampler scanned the checkouts (scripts/lib/machine-load-checkouts.ts).
+ * taken before the sampler scanned the checkouts (scripts/lib/machine-load-checkouts.ts); `advice`, whether to raise,
+ * hold or lower `parallel`, from the last day of both logs (`AdviceView`, scripts/lib/parallel-advice.ts).
  */
-export type RunnerLoad = { at: string; line: string; overloaded: string[]; units: { running: number; kb: number } | null };
+export type RunnerLoad = { at: string; line: string; overloaded: string[]; units: { running: number; kb: number } | null; advice: AdviceView };
 
-/** The last load sample of the main checkout's load log (`root` itself outside git), or null with none; `run` runs its git. */
-function loadOf(root: string, run?: GitRun): RunnerLoad | null {
-  const sample = latestSample(machineLoadLog(mainCheckoutRoot(root, run) ?? root));
+/** The advice the runner card shows: the verdict, its line, the rows by stories under way, the heavy runs' line, and whether any failed. */
+export type AdviceView = Pick<ParallelAdvice, "verdict" | "line" | "storiesLine" | "heavyLine" | "failures">;
+
+/**
+ * The last load sample of the main checkout's load log (`root` itself outside git) with the advice for `parallel`
+ * at `now`, or null with no sample; `env` names the heavy-run log, `run` runs git.
+ */
+function loadOf(root: string, parallel: number, now: Date, env: NodeJS.ProcessEnv, run?: GitRun): RunnerLoad | null {
+  const main = mainCheckoutRoot(root, run) ?? root;
+  const file = machineLoadLog(main);
+  const sample = latestSample(file);
   if (!sample) return null;
   const unitKb = Object.entries(sample.checkoutKb ?? {}).reduce((sum, [label, kb]) => (label.startsWith("unit/") ? sum + kb : sum), 0);
   const units = typeof sample.units === "number" ? { running: sample.units, kb: unitKb } : null;
-  return { at: sample.t, line: loadStatusLine(sample), overloaded: [...(sample.overload ?? [])], units };
+  const runsFile = heavyRunLogPath(main, env, run);
+  const advice = parallelAdvice(cachedRead(file, readSamples), runsFile === null ? [] : cachedRead(runsFile, readHeavyRuns), parallel, now);
+  const { verdict, line, storiesLine, heavyLine, failures } = advice;
+  return { at: sample.t, line: loadStatusLine(sample), overloaded: [...(sample.overload ?? [])], units, advice: { verdict, line, storiesLine, heavyLine, failures } };
+}
+
+/** Each log's last read, kept while its size and modification time stand, so a poll of the status parses an unchanged log once. */
+const logReads = new Map<string, { size: number; mtimeMs: number; value: unknown }>();
+
+/** `read(file)`, or its last value while the file's size and modification time are as they were then; a missing file reads as `read` says. */
+function cachedRead<T>(file: string, read: (file: string) => T[]): T[] {
+  if (!existsSync(file)) return read(file);
+  const { size, mtimeMs } = statSync(file);
+  const kept = logReads.get(file);
+  if (kept && kept.size === size && kept.mtimeMs === mtimeMs) return kept.value as T[];
+  const value = read(file);
+  logReads.set(file, { size, mtimeMs, value });
+  return value;
 }
 
 /**
@@ -367,7 +394,7 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
     canResume: stops.length > 0,
     cloud,
     sessionBuilds,
-    load: loadOf(root, opts.git),
+    load: loadOf(root, parallel, opts.claims?.now ?? new Date(), env, opts.git),
     usage: latestUsage(mainCheckoutRoot(root, opts.git) ?? root),
     staleCode: lock?.stale ? { by: lock.stale.by, files: [...lock.stale.files], line: staleLine(lock.stale.by, lock.stale.files) } : null,
     stopAfterFired: lock?.stopAfter ?? null,
@@ -427,7 +454,8 @@ function cap(env: NodeJS.ProcessEnv): number {
  * `stopping at <time>` once it has passed with the runner running, `stop after <id> (waiting)`, `stopping after <id>`), with
  * `now` the clock. The stale-code note follows on its own line when the lock has one (`runner code changed since launch …`), then
  * the backup's line when `origin` lacks events of the backlog's store past the limits (`backlog backup: origin lacks 52 events, the oldest from <time>`), then
- * the machine load (`load at HH:MM: …`, ending with the signals when overloaded), then, when stories are in the cloud,
+ * the machine load (`load at HH:MM: …`, ending with the signals when overloaded) and the advice on `parallel`
+ * (`parallel: raise: …`), then, when stories are in the cloud,
  * one line for each (`cloudLines`), then, when session builds have claimed stories, the Session block, one line for
  * each claim (`claimLines`).
  */
@@ -438,7 +466,7 @@ export function runnerLine(status: RunnerStatus, now: Date = new Date()): string
   const lockError = status.lockError ? `\nrunner lock: unusable: ${status.lockError}` : "";
   const stale = status.staleCode ? `\n${status.staleCode.line}` : "";
   const backup = backupBehindText(status.backupBehind);
-  const load = status.load ? `\nload at ${clock(status.load.at)}: ${status.load.line}` : "";
+  const load = status.load ? `\nload at ${clock(status.load.at)}: ${status.load.line}\nparallel: ${status.load.advice.line}` : "";
   const cloud = status.cloud.length ? cloudLines(status.cloud).map((l) => `\n${l}`).join("") : "";
   const builds = status.sessionBuilds.length ? claimLines(status.sessionBuilds, now).map((l) => `\n${l}`).join("") : "";
   const command = status.reloadCommand ? `\ncommand at next reload: ${status.reloadCommand.command}` : "";

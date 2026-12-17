@@ -143,7 +143,7 @@ function spread(kb: readonly number[]): string {
 }
 
 /** kB as GB (GiB) to one decimal, with the unit unless `unit` is false. */
-function gb(kb: number, unit = true): string {
+export function gb(kb: number, unit = true): string {
   return `${(kb / (1024 * 1024)).toFixed(1)}${unit ? " GB" : ""}`;
 }
 
@@ -189,7 +189,7 @@ function signalCounts(samples: readonly LoadSample[]): [string, number][] {
 }
 
 /** The seconds a sample stands for: its `intervalS`, or 0 when it has none. */
-function weight(s: LoadSample): number {
+export function weight(s: LoadSample): number {
   return typeof s.intervalS === "number" && s.intervalS > 0 ? s.intervalS : 0;
 }
 
@@ -199,7 +199,7 @@ function storyCount(s: LoadSample): number {
 }
 
 /** The nearest-rank percentile `p` (0–1) of sorted values. */
-function percentile(sorted: readonly number[], p: number): number {
+export function percentile(sorted: readonly number[], p: number): number {
   return sorted[Math.max(0, Math.ceil(p * sorted.length) - 1)] ?? 0;
 }
 
@@ -217,7 +217,7 @@ function sinceMs(since: string | Date | undefined): number | null {
 }
 
 /** A share as a whole percentage, `<1%` for a share above 0 that rounds to 0. */
-function percent(share: number): string {
+export function percent(share: number): string {
   const p = Math.round(share * 100);
   return p === 0 && share > 0 ? "<1%" : `${p}%`;
 }

@@ -22,7 +22,7 @@ export let lastStatus: RunnerStatus | null = null;
 
 /**
  * The **Runner** panel: the runner's own rows, `status` (running or not) first, the `load` and `units` rows from the
- * last load sample, with a `code` row in orange after them while the runner's code is stale, a `backup` row in orange while `origin` lacks events of the backlog's store past the backup's limits, a `reload` row naming who asked for a pending reload and why, the
+ * last load sample, the `parallel`, `by stories` and `heavy` rows of the advice on `parallel` (`adviceRows`), with a `code` row in orange after them while the runner's code is stale, a `backup` row in orange while `origin` lacks events of the backlog's store past the backup's limits, a `reload` row naming who asked for a pending reload and why, the
  * doctor's lines (`doctorBlock`), the cards (local
  * slots, then each story in the cloud, then each story a session build has claimed, **Session**), then what this run merged. Each stop shows on its story's card. The settings, the `stopAt` note and the `stopAfter` mark show in the
  * controls, not here. A parked story's card lists the park's decisions
@@ -37,6 +37,7 @@ export function renderStatus(status: RunnerStatus): void {
     ["started", when(status.started)],
     ["load", loadEntry(status.load)],
     ["units", unitsEntry(status.load)],
+    ...adviceRows(status.load),
     ["usage", usageEntry(status.usage, status.settings)],
   ];
   if (status.staleCode !== null) rows.push(["code", el("span", "warn", status.staleCode.line)]);
@@ -91,6 +92,22 @@ export function clock(iso: string): string {
 function loadEntry(load: RunnerStatus["load"]): HTMLElement {
   if (load === null) return el("span", "muted", "no sample");
   return el("span", load.overloaded.length ? "overloaded" : undefined, `at ${clock(load.at)}: ${load.line}`);
+}
+
+/**
+ * The advice on `parallel` from the last day of load samples and heavy runs: the verdict (orange for `lower`, green
+ * for `raise`), the time and overload at each number of stories under way, the current one in brackets, and the heavy
+ * runs' waits (orange when a heavy run gave up or timed out, or an OOM kill happened). None with no load sample.
+ */
+function adviceRows(load: RunnerStatus["load"]): [string, HTMLElement][] {
+  if (load === null) return [];
+  const { verdict, line, storiesLine, heavyLine, failures } = load.advice;
+  const tone = verdict === "lower" ? "warn" : verdict === "raise" ? "running" : undefined;
+  return [
+    ["parallel", el("span", tone, line)],
+    ["by stories", el("span", undefined, storiesLine)],
+    ["heavy", el("span", failures ? "warn" : undefined, heavyLine)],
+  ];
 }
 
 /** The units row: how many unit worktrees have a process running, and their memory, as of the last load sample; muted with none. */
