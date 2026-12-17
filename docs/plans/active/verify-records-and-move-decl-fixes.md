@@ -1,35 +1,56 @@
 # verify-records-and-move-decl-fixes: handoff
 
-**Status:** IN PROGRESS, 2026-12-16, phase 1 preflight.
+**Status:** IN PROGRESS, 2026-12-16, phase 1 done; the Definition of Done holds.
 
 ## Work map
 
-- D1: C1, open (`npm test` of the four Part 1 test files)
-- D2: C5, open (`test-times` after the full run; pack comparison recorded here)
-- D3: C1, open (`not only this change` wording in `scripts/verify.ts`)
-- D4: C4, open (`test-doc-reads` lists nothing)
-- D5: C4, open (`build-job-reads` lists nothing)
-- D6: C4, open (no `agent-decisions.md` in `scripts/lib/build-job-reads.json`)
-- D7: C2, C3, open (`npm test` of `scripts/move-decl.test.ts` and `scripts/lib/deps.test.ts`)
-- D8: C2, open (`deps --importers src/vowel-pitch.ts` names no `.vue` import as unused)
-- D9: C3, open (`move-decl … --dry-run` of `scripts/backlog.ts cli` not refused, prints its `src/define-cli.mjs` import)
-- D10: C5, open (`npm run verify -- --changed`)
+- D1: C1, holds
+- D2: C5, holds
+- D3: C1, holds
+- D4: C4, holds
+- D5: C4, holds
+- D6: C4, holds
+- D7: C2, C3, holds
+- D8: C2, holds
+- D9: C3, holds, checked as **Decisions settled** says
+- D10: C5, holds
 
 ## Done items that hold
 
-none yet
+- D1: `npm test` of the four Part 1 test files, phase 1 (74 tests pass).
+- D2: `npm run -s test-times` after phase 1's full verify prints no `skipped` line. Pack comparison (Part 7 step 1 of `verify-and-test-tooling-fixes.md`) on that whole run of 580 files: measured seconds per shard 44 / 44 / 34 / 53 / 7 with the old rows, 41 / 40 / 39 / 54 / 7 with the new; the new rows pack it slightly worse by the slowest shard (54 s against 53 s), though more evenly (spread 15 s against 19 s). Predicted: 64 / 64 / 54 / 59 / 7 old, 83 / 84 / 84 / 73 / 7 new.
+- D3: `grep -n 'not only this change' scripts/verify.ts` prints line 730.
+- D4: `npm run -s test-doc-reads`: 580 of 580 recorded.
+- D5: `npm run -s build-job-reads`: 28 of 28 recorded.
+- D6: `grep -c 'agent-decisions.md' scripts/lib/build-job-reads.json` prints 0.
+- D7: `npm test -- scripts/move-decl.test.ts scripts/lib/deps.test.ts`, 49 tests pass.
+- D8: `deps --importers src/vowel-pitch.ts | tail -1` prints `Not imported anywhere: ALPHABET_VOWELS`.
+- D9: the dry run with the consts `cli` reads is not refused and prints `+ tmp/scratch/backlog-cli.ts:8  import { defineCli } from "../../src/define-cli.mjs";`.
+- D10: phase 1's full `npm run verify`: PASS, 0 new.
 
 ## Closed files
 
-none yet
+- `scripts/test-times.ts`
+- `scripts/lib/test-shards.ts`
+- `scripts/lib/test-shards.test.ts`
+- `scripts/lib/verify.ts`
+- `scripts/lib/verify.test.ts`
+- `scripts/verify.ts`
+- `scripts/lib/build-output.ts`
+- `scripts/lib/build-output.test.ts`
+- `scripts/test.mjs`
+- `scripts/lib/deps.ts`
+- `scripts/lib/deps.test.ts`
+- `scripts/deps.ts`
+- `scripts/lib/load-order.ts`
+- `scripts/move-decl.ts`
+- `scripts/move-decl.test.ts`
+- `scripts/lib/test-doc-reads.json`
+- `scripts/lib/build-job-reads.json`
 
 ## Clusters left
 
-1. C1, Part 1 code: `scripts/test-times.ts`, `scripts/lib/test-shards.ts`, `scripts/lib/test-shards.test.ts`, `scripts/lib/verify.ts`, `scripts/lib/verify.test.ts`, `scripts/verify.ts`, `scripts/verify.test.ts`, `scripts/lib/build-output.ts`, `scripts/lib/build-output.test.ts`, `scripts/test.mjs`. Settles D1, D3.
-2. C2, deps alias: `scripts/lib/deps.ts`, `scripts/lib/deps.test.ts`, `scripts/deps.ts`. Settles D8, part of D7.
-3. C3, move-decl: `scripts/move-decl.ts`, `scripts/move-decl.test.ts`. Settles D9, part of D7.
-4. C4, records, after every test edit: `scripts/lib/test-doc-reads.json`, `scripts/lib/build-job-reads.json`. Settles D4, D5, D6.
-5. C5, the full verify, then `npm run -s test-times` and its comparison written here. Settles D2, D10.
+none
 
 ## Open files
 
@@ -37,11 +58,11 @@ none
 
 ## Facts
 
-- `verify-job-speedups` has landed: `importersOf` in `scripts/lib/deps.ts` (about line 733) has the `/<stem>` prefilter that Part 3 step 5 says to extend.
+- `readRunTimes` returns `skippedEmpty` beside `skipped`; `testFailureClose(output, failedShards, log, root?, shardFiles = [])`; `readSiteAliases(root)` and `SiteAliases` in `scripts/lib/deps.ts`; `entryGuard` moved from `scripts/lib/load-order.ts` to `scripts/lib/deps.ts`.
 
 ## Decisions settled
 
-none
+- D9's check (blocking, Weaker checks; accepted at high confidence, ledger line `verify-records-and-move-decl-fixes-1`, flagged): the story's command moves `cli` alone, which would put a real load-time read across a cycle (`cli` reads `STORE_REFUSED`, `BY`, `wholeAbove0` and `priorityText` from `scripts/backlog.ts`), so `move-decl` rightly refuses it; the item is checked with `npm run -s move-decl -- scripts/backlog.ts cli,STORE_REFUSED,BY,wholeAbove0,priorityText tmp/scratch/backlog-cli.ts --dry-run`, after fixing `deps --split` reading a script's entry guard as load-time code.
 
 ## Decisions for the user
 
