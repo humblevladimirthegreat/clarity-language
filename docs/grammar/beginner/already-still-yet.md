@@ -35,7 +35,7 @@ You say how far a change has come by now with four words, for *already*, *still*
 ### How far a change has come {#stage-of-change}
 <!-- Agent summary: four words compare now with a change; no tense. `/h/`: `havem` *already* (the change has happened), `hawum` *still* (the state goes on), `huvum` *no longer* (the state has stopped). `/th/` stance word, like MAY: `thelom` *not yet* (the change is expected but has not come). Contrast set: `zazozon havem vowurol.`, `zazozon hawum vowurol.`, `zazozon thelom vowurol.` Ending = how settled the stage is, on the settled-to-passing scale: `-m` could change back, or you do not know (default); `-l` not expected to change back (`havel`, `hawul`, `huvul` *never again*); `-r` only for now, likely to change back soon (`haver`, `hawur`, `huvur` *paused*). On *not yet* the ending = how firmly you expect the change: `thelom` expected, or firmness unsaid; `thelol` sure to come; `thelor` may never come. MAY in front of *not yet* = not sure the change has still not come (`zalazun thomam thelom vudurul.`). Only one `/ɡ/` adjective is still / no longer so → the same word on `/w/` immediately before it, `w` in place of the word's own role letter; this is the general rule for mood words (how things stand, how you know): on their own letter they cover the clause, on `/w/` only the next adjective: `wavem`, `wawum`, `welom`, `wuvum` (`zazozon dogozel wawum guzemel vayebel.` = a cat that is still sleepy; `zazozon hawum dogozel guzemel vayebel.` = still sees a sleepy cat). Cue: each root pictures the stage the change is at. The same act commanded again with `huvum` ends a standing order (`yol huvum vowurol.` after `yol vowurol hual.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stage-of-change | rows 5f38519993c0 | prose d13218a2f920 | confirmed by agent 2026-12-17, prose changed
+stamp: #stage-of-change | rows f19640434c0f | prose d13218a2f920 | confirmed by agent 2026-12-17, prose unchanged
 rows: 15 (src/grammar/residue/phase.ts)
 form havel / wavel = already.lasting | set overlay.phasal
 form havem / wavem = already | set overlay.phasal
@@ -61,6 +61,7 @@ row overlay.avel.h | word | allowed
 row overlay.avem.h | word | allowed
   slot: h root avem {overlay.phasal}
   reads: frame:phase | family phase | reach clause | key overlay:phasal:h
+  solve: fn phaseOf | [already] holds(already(T)) :- on(Id). % trace Id [still] holds(still(T)) :- on(Id). % trace Id [nolonger] holds(nolonger(T)) :- on(Id). % trace Id [notyet] holds(notyet(T)) :- on(Id). % trace Id
   also cites: already-still-yet.md#stage-of-change, already-still-yet.md#ever-never, already-still-yet.md#ever-never
   accept: zazozon havem vowurol.
 row overlay.aver.h | word | allowed

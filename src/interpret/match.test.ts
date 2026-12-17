@@ -35,6 +35,18 @@ describe("match", () => {
     }
   });
 
+  it("already-still-yet.md#stage-of-change: a stage word on `/w/` keeps an adjective that is not yet or no longer so from saying the adjective", () => {
+    const stated = (stage: string): Claim => readText(`zazozon dogozel ${stage}guzemel vayebel.`, tables)[0]!.claim;
+    const plain = stated("");
+    // *Still* and *already* sleepy say *sleepy*; *not yet* and *no longer* sleepy do not.
+    for (const stage of ["wawum ", "wavel "]) assert.ok(match(plain, stated(stage)), stage);
+    for (const stage of ["welom ", "wuvur "]) assert.equal(match(plain, stated(stage)), undefined, stage);
+    // A stage asked for is the stage stated, whatever its ending; the plain adjective states none.
+    assert.ok(match(stated("wuvum "), stated("wuvul ")));
+    assert.equal(match(stated("wawum "), stated("wavem ")), undefined);
+    assert.equal(match(stated("wawum "), plain), undefined);
+  });
+
   it("spans.md#asides-th: an aside in the query asks nothing, on the claim, on a noun or on a describing word", () => {
     const stated = (text: string): Claim => readText(text, tables)[0]!.claim;
     const plain = stated("zodozel gerulol vowurol.");
