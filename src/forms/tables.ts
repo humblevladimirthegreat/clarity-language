@@ -6,15 +6,42 @@
  * so this module uses no Node API.
  */
 import { DATA_FORMS } from "../grammar/data-forms.generated.js";
+import { CLEARING_LINKERS_FORMS } from "../grammar/forms/clearing-linkers.js";
 import { DIGIT_FORMS } from "../grammar/forms/digit.js";
+import { DIRECTIVE_ACTS_FORMS } from "../grammar/forms/directive-acts.js";
+import { EXTRA_NOUN_HOOKS_FORMS } from "../grammar/forms/extra-noun-hooks.js";
+import { HOOK_EXTRA_NOUN_FORMS } from "../grammar/forms/hook-extra-noun.js";
+import { HOOK_IN_CLAUSE_FORMS } from "../grammar/forms/hook-in-clause.js";
+import { JOIN_JOB_STANDALONE_FORMS } from "../grammar/forms/join-job-standalone.js";
+import { LINKER_ENGLISH_FORMS } from "../grammar/forms/linker-english.js";
+import { LIVE_CHANNELS_FORMS } from "../grammar/forms/live-channels.js";
+import { MEMORY_CHANNELS_FORMS } from "../grammar/forms/memory-channels.js";
+import { REPORTED_CHANNELS_FORMS } from "../grammar/forms/reported-channels.js";
 import { ROLE_LETTER_FORMS } from "../grammar/forms/role-letter.js";
+import { SPAN_ENDPOINT_KIND_FORMS } from "../grammar/forms/span-endpoint-kind.js";
+import { SPAN_VOWELS_FORMS } from "../grammar/forms/span-vowels.js";
 import type { FormMember, FormTable } from "../grammar/types.js";
 
 /** The spellings of the data sets, by set name and then job (`closed.turn` → `command` → `yol`). */
 export type DataForms = Readonly<Record<string, Readonly<Record<string, string>>>>;
 
 /** Every form table, parts (`form.*`) and parser sets (`parser.*`). */
-export const FORM_TABLES: readonly FormTable[] = [DIGIT_FORMS, ROLE_LETTER_FORMS];
+export const FORM_TABLES: readonly FormTable[] = [
+  DIGIT_FORMS,
+  ROLE_LETTER_FORMS,
+  HOOK_EXTRA_NOUN_FORMS,
+  HOOK_IN_CLAUSE_FORMS,
+  JOIN_JOB_STANDALONE_FORMS,
+  CLEARING_LINKERS_FORMS,
+  DIRECTIVE_ACTS_FORMS,
+  EXTRA_NOUN_HOOKS_FORMS,
+  LINKER_ENGLISH_FORMS,
+  LIVE_CHANNELS_FORMS,
+  MEMORY_CHANNELS_FORMS,
+  REPORTED_CHANNELS_FORMS,
+  SPAN_ENDPOINT_KIND_FORMS,
+  SPAN_VOWELS_FORMS,
+];
 
 const TABLE_BY_NAME = new Map(FORM_TABLES.map((table) => [table.name, table]));
 

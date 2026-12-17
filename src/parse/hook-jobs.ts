@@ -19,6 +19,10 @@ import { visitResult, visitUnit, vpUnitLists } from "./ast-walk.js";
 import { assertNever } from "../assert.js";
 import { type NextUnit, type OpeningPosition, openingAt, unitPartnerFound } from "./enforce-rows.js";
 import { topicEffect } from "./linkers.js";
+import { labelOf } from "./morph-gloss-tables.js";
+import { formsOf, memberForm } from "../forms/tables.js";
+import { SPAN_ENDPOINT_KIND_FORMS } from "../grammar/forms/span-endpoint-kind.js";
+import { SPAN_VOWELS_FORMS } from "../grammar/forms/span-vowels.js";
 import type { LexWord, ParseResult, Unit } from "./types.js";
 
 /** Every hook job, in the order of the list above (a run-time list, for the grammar sets). */
@@ -26,22 +30,27 @@ export const HOOK_JOBS = ["discourse", "clause", "extraNoun", "genitive", "stray
 /** One hook job (`HOOK_JOBS`), as listed in this file's header. */
 export type HookJob = (typeof HOOK_JOBS)[number];
 
-/** A range end's kind by its number marker (`spanEndpointKind`). */
-export const SPAN_ENDPOINT_KIND: Record<string, string> = {
-  "+": "scalar",
-  "-": "scalar",
-  ra: "scalar",
-  ru: "scalar",
-  "#": "rank",
-  "#-": "rank",
-  ro: "rank",
-  ruo: "rank",
-  _: "label",
-  re: "label",
-  roe: "label",
-  "_-": "label",
-  rue: "label",
+/** A range end's kind by its marker's job in `SPAN_ENDPOINT_KIND_FORMS`. */
+const SPAN_ENDPOINT_KIND_BY_JOB: Record<string, string> = {
+  plus: "scalar",
+  minus: "scalar",
+  plusSpoken: "scalar",
+  minusSpoken: "scalar",
+  rank: "rank",
+  rankFromEnd: "rank",
+  rankSpoken: "rank",
+  rankFromEndSpoken: "rank",
+  label: "label",
+  labelSpoken: "label",
+  labelRankSpoken: "label",
+  negativeLabel: "label",
+  negativeLabelSpoken: "label",
 };
+
+/** A range end's kind by its number marker (`spanEndpointKind`). */
+export const SPAN_ENDPOINT_KIND: Record<string, string> = Object.fromEntries(
+  SPAN_ENDPOINT_KIND_FORMS.members.map((member) => [memberForm(member), labelOf(SPAN_ENDPOINT_KIND_BY_JOB, member.job, "span endpoint")]),
+);
 
 /**
  * Range end kind (ranges.md#ranges): an amount (scalar), a rank, or a label / time, from the number's
@@ -53,7 +62,7 @@ export function spanEndpointKind(word: LexWord | undefined): string | undefined 
 }
 
 /** Range hook vowels (ranges.md#ranges): with `-r` these stand for one value (open-ranges.md#named-ranges). */
-export const SPAN_VOWELS = new Set(["oe", "ue", "ua", "uo", "ao"]);
+export const SPAN_VOWELS = new Set(formsOf(SPAN_VOWELS_FORMS));
 
 /** Range hook (ranges.md#ranges): a stacked `oe` / `ue` / `ua` / `uo` / `ao` hook between two same-role words. */
 export function isSpanHook(word: LexWord, prev: LexWord | undefined, next: LexWord | undefined): boolean {

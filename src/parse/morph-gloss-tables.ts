@@ -1,6 +1,11 @@
 /** Morph-gloss job tables, shared types, and number words ([glosses.md](../../docs/meta/glosses.md)). */
 
 import { type HookJob } from "./hook-jobs.js";
+import { memberForm } from "../forms/tables.js";
+import { HOOK_EXTRA_NOUN_FORMS } from "../grammar/forms/hook-extra-noun.js";
+import { HOOK_IN_CLAUSE_FORMS } from "../grammar/forms/hook-in-clause.js";
+import { JOIN_JOB_STANDALONE_FORMS } from "../grammar/forms/join-job-standalone.js";
+import type { FormTable } from "../grammar/types.js";
 import { CLOSED, closedDerived, namedEnglish } from "../closed-roots.js";
 import { type Ending, type LexWord, type NumberGroup } from "./types.js";
 
@@ -63,14 +68,32 @@ export const markedPronoun = closedDerived(
   }),
 );
 
+/**
+ * Spelling → value for the members of a form table whose job `values` names, in the table's order; a job `values` lacks
+ * is left out, and a value with no member throws.
+ */
+function byForm<T>(table: FormTable, values: Readonly<Record<string, T>>): Record<string, T> {
+  const out: Record<string, T> = {};
+  const jobs = new Set(table.members.map((member) => member.job));
+  for (const job of Object.keys(values)) if (!jobs.has(job)) throw new Error(`${table.name} has no member with job ${job}`);
+  for (const member of table.members) if (Object.hasOwn(values, member.job)) out[memberForm(member)] = values[member.job]!;
+  return out;
+}
+
+/** Every member of a form table → its value by job; a member with no value throws. */
+function everyByForm<T>(table: FormTable, values: Readonly<Record<string, T>>): Record<string, T> {
+  for (const member of table.members) if (!Object.hasOwn(values, member.job)) throw new Error(`${table.name}: no value for job ${member.job}`);
+  return byForm(table, values);
+}
+
 /** Standalone readings ([joins.md § Vowels and endings](../../docs/grammar/joins.md#join-type-vowel-series)). */
-export const JOIN_JOB_STANDALONE: Record<string, string> = {
-  a: "none",
-  e: "no-options",
-  u: "no",
-  ua: "everything",
-  ue: "anything-goes",
-};
+export const JOIN_JOB_STANDALONE: Record<string, string> = everyByForm(JOIN_JOB_STANDALONE_FORMS, {
+  none: "none",
+  noOptions: "no-options",
+  no: "no",
+  everything: "everything",
+  anythingGoes: "anything-goes",
+});
 
 /**
  * A stance join on **-r** asked under a question ([verb-and-stance-joins.md § Standalone stance joins](../../docs/grammar/intermediate/verb-and-stance-joins.md#standalone-stance-joins)):
@@ -137,66 +160,69 @@ export const HOOK_JOB: Record<string, string> = {
 };
 
 /** Hook gloss by form when it sits between phrases in the clause, tried before `HOOK_JOB` ([in-clause-hooks.md](../../docs/grammar/intermediate/in-clause-hooks.md#in-clause)). */
-export const HOOK_IN_CLAUSE: Record<string, string> = {
-  al: "including",
-  am: "including.open",
-  an: "including.named",
-  ol: "rather",
-  om: "rather.open",
-  el: "instead",
-  em: "instead.open",
-  ul: "except",
-  um: "except.open",
-  on: "rather.named",
-  en: "instead.named",
-  un: "except.named",
+export const HOOK_IN_CLAUSE: Record<string, string> = everyByForm(HOOK_IN_CLAUSE_FORMS, {
+  including: "including",
+  includingOpen: "including.open",
+  includingNamed: "including.named",
+  rather: "rather",
+  ratherOpen: "rather.open",
+  instead: "instead",
+  insteadOpen: "instead.open",
+  except: "except",
+  exceptOpen: "except.open",
+  ratherNamed: "rather.named",
+  insteadNamed: "instead.named",
+  exceptNamed: "except.named",
+});
+
+/** Each extra-noun hook's label by its job in `HOOK_EXTRA_NOUN_FORMS`. */
+const EXTRA_NOUN_LABEL: Record<string, string> = {
+  in: "in",
+  amid: "amid",
+  inNamed: "in.named",
+  at: "at",
+  near: "near",
+  atNamed: "at.named",
+  from: "from",
+  awayFrom: "away-from",
+  fromNamed: "from.named",
+  for: "for",
+  usedBy: "used-by",
+  forNamed: "for.named",
+  on: "on",
+  over: "over",
+  onNamed: "on.named",
+  toward: "toward",
+  inTheDirectionOf: "in-the-direction-of",
+  towardNamed: "toward.named",
+  outOf: "out-of",
+  outFromAmong: "out-from-among",
+  outOfNamed: "out-of.named",
+  through: "through",
+  byWayOf: "by-way-of",
+  throughNamed: "through.named",
+  using: "using",
+  by: "by",
+  usingNamed: "using.named",
+  against: "against",
+  contraryTo: "contrary-to",
+  againstNamed: "against.named",
 };
 
 /** Each extra-noun hook's label, by its series and ending ([extra-noun-hooks.md](../../docs/grammar/beginner/extra-noun-hooks.md)); the realizer reads it too (`src/realize/details.ts`). */
-export const EXTRA_NOUN: Record<string, string> = {
-  al: "in",
-  am: "amid",
-  an: "in.named",
-  el: "at",
-  em: "near",
-  en: "at.named",
-  ul: "from",
-  um: "away-from",
-  un: "from.named",
-  ol: "for",
-  om: "used-by",
-  on: "for.named",
-  ael: "on",
-  aem: "over",
-  aen: "on.named",
-  oel: "toward",
-  oem: "in-the-direction-of",
-  oen: "toward.named",
-  ual: "out-of",
-  uam: "out-from-among",
-  uan: "out-of.named",
-  uel: "through",
-  uem: "by-way-of",
-  uen: "through.named",
-  aol: "using",
-  aom: "by",
-  aon: "using.named",
-  uol: "against",
-  uom: "contrary-to",
-  uon: "against.named",
-};
+export const EXTRA_NOUN: Record<string, string> = byForm(HOOK_EXTRA_NOUN_FORMS, EXTRA_NOUN_LABEL);
 
 /** Hook gloss by form for the extra-noun grid: extra-noun, point-back, genitive and zone hooks, and hook prefixes ([hooks.md § Extra noun](../../docs/grammar/beginner/hooks.md#extra-noun)). */
-export const HOOK_EXTRA_NOUN: Record<string, string> = {
-  ar: "in.there",
-  er: "there",
-  ur: "from.there",
-  or: "for.that",
-  aer: "on.it",
-  aor: "with.it",
-  uer: "through.there",
-  ...EXTRA_NOUN,
-};
+export const HOOK_EXTRA_NOUN: Record<string, string> = everyByForm(HOOK_EXTRA_NOUN_FORMS, {
+  inThere: "in.there",
+  there: "there",
+  fromThere: "from.there",
+  forThat: "for.that",
+  onIt: "on.it",
+  withIt: "with.it",
+  throughThere: "through.there",
+  ...EXTRA_NOUN_LABEL,
+});
 
 /** Act word gloss by series: the firm act on **-l**, and the fallback for the other endings ([firm-soft.md](../../docs/grammar/beginner/firm-soft.md#firm-or-soft-act)). */
 export const FORCE_JOB: Record<string, string> = {
