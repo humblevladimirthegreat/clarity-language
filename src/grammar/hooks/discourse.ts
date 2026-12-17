@@ -88,6 +88,7 @@ export const grammar = {
         { anchor: "discourse-hooks.md#discourse-placements", quote: "A written turn marker such as `yal` may come before or after the hook" },
         { anchor: "discourse-hooks.md#discourse-placements", quote: "A sentence opening can take a run of discourse hooks, each right after the one before, as many as you need." },
         { anchor: "discourse-hooks.md#discourse-placements", quote: "a discourse hook applies to the linker and the rest of the sentence together" },
+        { anchor: "hooks.md#discourse-hooks", quote: "a hook at the front of a sentence = glue" },
       ],
       accept: [
         { text: "al zalazun vowurol", teach: true },
@@ -423,6 +424,8 @@ export const grammar = {
         { anchor: "discourse-hooks.md#discourse", quote: "`ar …` adds to an earlier point, where `al …` adds a separate point next to the last one." },
         { anchor: "discourse-hooks.md#discourse", quote: "`or …` says an earlier point again." },
         { anchor: "discourse-hooks.md#discourse", quote: "`er …` returns to it" },
+        { anchor: "hooks.md#discourse-hooks", quote: "What was already said = A, the whole new sentence = B; the vowels keep their meanings." },
+        { anchor: "hooks.md#discourse-hooks", quote: "`al …` = *Additionally* (another claim you stand behind), `ol …` = *In other words* (the last claim another way), `el …` = *Instead* / *Actually* (this claim replaces the last one; also corrects what someone expected)" },
       ],
       accept: ["zahelan veruvol. {member} zalazun vowurol.", "zazozon vowurol xam {member} zalazun vezuvel.", { text: "zazozon vezuvel. aol zalazun vezuvel.", teach: true }, { text: "zalazun vezuvel. al zazozon vowurol.", teach: true }, { text: "zalazun vowurol. al zazozon vowurol.", teach: true }],
       reject: [],
@@ -503,6 +506,7 @@ export const grammar = {
       cite: [
         { anchor: "hooks.md#discourse-hooks", quote: "`ul …` makes an exception to the claim before it." },
         { anchor: "discourse-hooks.md#discourse", quote: "`ul`: *Except, …*" },
+        { anchor: "hooks.md#discourse-hooks", quote: "`ul …` = *Except* (takes out only the people or things it names, in the same role as in the claim before; the rest of that claim stands" },
       ],
       accept: ["zahelan veruvol. ul zazozon vowurol.", "zazozon vowurol xam ul zalazun vezuvel.", { text: "zuvayal vowurol. ul zalazun vowurol vul.", teach: true }],
       reject: [],
@@ -616,5 +620,16 @@ export const grammar = {
       },
     ],
     pending: [],
+  },
+  summaries: {
+    judged: ["here-there.md"],
+    noise: [
+      { anchor: "here-there.md#place-indefinites", quote: "Contrast set: `zodozel vezuvel el blar.`, `zodozel vezuvel el blur.`, `zodozel vezuvel el blal.`; `zazozon vowurol el blual.`; `zazozon vehohel el bler.`", why: "lists the section's examples; it states no rule of its own" },
+      { anchor: "here-there.md#deixis", quote: "Prefer a name as the landmark when known (`em blazozon`); speaker / listener when the conversation role matters or there is no name. vs `el blar` *somewhere*: which place is left unsaid.", why: "advice on choosing a landmark, and a gloss of `el blar`; both forms parse" },
+      { anchor: "here-there.md#deixis", quote: "Near miss: *that dog* already mentioned = resume `-r` (`zodozer vezuvel.`), no place phrase (`zodozel em blawan vezuvel.` = the dog by you).", why: "a pointer to resume `-r`, which pronouns.md teaches; no form is ruled out" },
+    ],
+    pending: [
+      { anchor: "here-there.md#deixis", quote: "Reported speech: after `darl`, the speaker is whoever says the whole sentence", why: "the reader gives `bluwen` the same bare *speaker* landmark after `darl` and inside a cite span, linked to no one in either; no field states that a cite span's speaker is the quoted person" },
+    ],
   },
 } satisfies GrammarFile;
