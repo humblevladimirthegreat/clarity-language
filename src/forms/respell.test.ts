@@ -82,7 +82,7 @@ describe("respell", () => {
     assert.throws(() => respellWord("zual", SERIES_UE, DEFAULT_INVENTORY), /only the default inventory/);
   });
 
-  // forms-from-rows.md#respeller: every word of the doc examples and the row witnesses spells back as written.
+  // Totality: every word of the doc examples and the row witnesses spells back as written.
   it("spells every corpus word back under the default inventory", () => {
     const words = new Map<string, { source: string; reject: boolean }>();
     for (const item of formsCorpus()) {

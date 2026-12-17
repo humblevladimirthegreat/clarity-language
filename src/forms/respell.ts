@@ -1,6 +1,6 @@
 /**
  * The respeller: writes a text as a second inventory spells it, word by word, by parsing each word under the first
- * inventory and spelling its located parts (parts.ts) under the second (forms-from-rows.md#respeller).
+ * inventory and spelling its located parts (parts.ts) under the second.
  */
 import { writtenHookForm } from "../find/rewrite.js";
 import { lowerNative, toneRunLength, writingSpanEnd } from "../parse/span-scan.js";
