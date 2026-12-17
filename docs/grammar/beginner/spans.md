@@ -216,7 +216,7 @@ On its own, outside a sentence, a foreign name or word is written with no role l
 When you talk about a person or a place, the usual choice is to respell the name: type it into the [lexicon](lexicon.md#respell) for an Ageben spelling that follows the English sound. Keep the span when the original spelling matters, such as a name you are spelling out for someone. The span is still correct anywhere else, only less usual.
 
 ### Calls and reactions (`/y/`) {#y-spans}
-<!-- Agent summary: a span under `/y/` calls someone by a name of several words or a foreign one, or reacts with a foreign word. Only an opaque span or a cite goes there, and it takes a call's or a reaction's slot in the turn's opening (speech-moves#turn-edge), before the act word. `@` decides which, as the ending does on a native `/y/` word (`-n` calls, `-l` / `-m` reacts): with `@` = a call to that person, `~@` for a name you are not sure of; without `@` = a foreign interjection, exact or, with `~`, the gist. Cite when the name or word is Ageben (`y@[azozon alazun].` calls someone named *Azozon Alazun*), opaque when it is foreign. -->
+<!-- Agent summary: a span under `/y/` calls someone by a name of several words or a foreign one, or reacts with a foreign word. Only an opaque span or a cite goes there, and it takes a call's or a reaction's slot in the turn's opening (speech-moves#turn-edge), before the act word. `@` decides which, as the ending does on a native `/y/` word (`-n` calls, `-l` / `-m` reacts): with `@` = a call to that person, `~@` for a name you are not sure of; without `@` = a foreign interjection, exact or, with `~`, the gist. A cite's words are read as Ageben and an opaque span's inside is kept as spelled, unread, so a cite suits an Ageben name or word (`y@[azozon alazun].` calls someone named *Azozon Alazun*), an opaque span a foreign one. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #y-spans | rows 6de957683b1f | prose e65dd9d87503 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/spans/core.ts)
@@ -250,7 +250,7 @@ Without it, the span is a foreign interjection:
 
 `~` goes on either one. <code>y~@&lt;Sam&gt;</code> calls someone whose name you aren’t sure of, and <code>y~&lt;Wow&gt;</code> gives the gist of a reaction where <code>y&lt;Wow&gt;</code> gives the exact word.
 
-Which bracket you use depends on the words inside, as everywhere on this page. Use a cite `[…]` when the name or word is Ageben, and an opaque span when it is foreign. Here the cite holds a two-word Ageben name:
+As everywhere on this page, the words in a cite `[…]` are read as Ageben, and the inside of an opaque span is kept as spelled, unread. So a cite suits a name or word that is Ageben, and an opaque span one that is foreign. Here the cite holds a two-word Ageben name:
 
 > `y@[azozon alazun].`
 >

@@ -169,8 +169,11 @@ export const grammar = {
         { anchor: "spans.md#loans", quote: "A capital there is read as the same letter in lowercase, as it is everywhere: <code>D&lt;kimchi&gt;</code> is <code>d&lt;kimchi&gt;</code>." },
         { anchor: "spans.md#loans", quote: "The inside is taken exactly as spelled, never read as Ageben words" },
         { anchor: "spans.md#loans", quote: "Inside keeps the source's capital letters; Ageben letters outside are written lowercase, and a capital there reads as the same letter in lowercase." },
+        // Either bracket takes any words (`y[Wow].` reads `y-CITE["wow"]`, `y<azozon alazun>.` `y-OPAQUE`): the sentence
+        // states what each bracket does and so which suits a word, never that the other is no form.
+        { anchor: "spans.md#y-spans", quote: "an opaque span's inside is kept as spelled, unread" },
       ],
-      accept: [{ text: "zazozon d<kimchi> vayebel.", teach: true }, { text: "zazozon d@<Sam> vayebel.", teach: true }, "zazozon D<kimchi> vayebel."],
+      accept: [{ text: "zazozon d<kimchi> vayebel.", teach: true }, { text: "zazozon d@<Sam> vayebel.", teach: true }, "zazozon D<kimchi> vayebel.", { text: "y<Wow>.", teach: true }],
       reject: [],
       same: [["zazozon D<kimchi> vayebel.", "zazozon d<kimchi> vayebel."]],
       // the capitals inside the brackets are the spelling
@@ -424,7 +427,6 @@ export const grammar = {
       { anchor: "spans.md#exact-approximate-proper", quote: "One-word name → ordinary `-n` word (`donuren`), not `d@[onuren]`, unless a role letter or an ending is part of the title.", why: "the engine accepts a one-word `@` cite with no role letter or ending in it (`zahelan d@[onuren] vozuyel.` reads `d-NAME.CITE[Onuren]`), so `d@[onuren]` is not ruled out" },
       { anchor: "spans.md#exact-approximate-proper", quote: "`~@` (`~` first) = the work, its title only roughly recalled.", why: "the engine accepts `@~` too and reads it as `~@` (`zahelan d@~[onuren alazun] vozuyel.` reads `d-NAME.CITE.about`; `zazozon d@~[onuren alazun] vayebel.` is a `span.mark.~` accept witness), so no order of the two marks is ruled out" },
       { anchor: "spans.md#loans", quote: "Like a cite, a closed box: a word outside applies to the span as a whole, never to the spelling inside.", why: "the inside of an opaque span is no Ageben (`word.family.foreign`), so nothing can reach it; no row field states what a box lets in" },
-      { anchor: "spans.md#y-spans", quote: "Cite when the name or word is Ageben (`y@[azozon alazun].` calls someone named *Azozon Alazun*), opaque when it is foreign.", why: "the engine takes either bracket whatever the words inside: a cite of a foreign word reads as an unread quote (`y[Wow].` reads `y-CITE[\"wow\"]`), and an opaque span of Ageben words as a payload (`y<azozon alazun>.`)" },
       { anchor: "spans.md#asides-th", quote: "`th(…)` remarks on the whole claim (what goes with it, why you say it: `zazozon vowurol th(zemem gelazem).` = a big surprise); `h(…)` adds a side detail of the action (how, where, when), as an adverb would.", why: "what a `th(…)` or `h(…)` aside comments on: the reader attaches both alike, as an `aside` detail of the clause (`zazozon vowurol th(hugowul).` and `zazozon vowurol h(hugowul).` differ only in the letter), and the solver drops every aside (translation row 65), so no row reads it" },
       { anchor: "spans.md#asides-th", quote: "`g(…)` adds to a noun the listener already has and does not pick out which one (a plain adjective or another sentence does).", why: "the reader binds the noun as a new member, as with no aside (`zodozel g(gerulol) vowurol.`: `binder slot:newMember`), and the solver drops the aside (translation row 65); no row reads the noun as one the listener already has" },
       { anchor: "spans.md#asides-th", quote: "`w(…)` narrows the comment to one word: `zodozel w(zazozon vezuyol) gerulol vowurol.` = only the color is what Azozon says.", why: "what a `w(…)` aside comments on: the solver drops every aside (translation row 65), so no row reads which word one is about" },
