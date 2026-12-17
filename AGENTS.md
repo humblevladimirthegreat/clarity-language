@@ -70,6 +70,7 @@ Stage pages sit in `beginner/`, `intermediate/`, or `advanced/` under `docs/gram
 | `data/claritish-flows.json` | Journal editor question flows and slash commands: each answer names a Claritish cheat sheet cell, never a spelling, [flows](docs/meta/claritish-editor-data.md#flows). |
 | `data/claritish-words.csv` | Journal editor word lists the cues name as `@list`: the trait words a label names, the emotion words a feeling names, and the degree words between, [word lists](docs/meta/claritish-editor-data.md#word-lists). |
 | `data/claritish-keywords.csv` | Sounds-like keywords for the Claritish drop-in stems and sakes: forms, English keyword, scene; shown in each lesson's Sounds like column and on the cards, [sounds-like keywords](docs/meta/claritish-style.md#sounds-like-keywords). |
+| `data/job-frequency.csv` | Frequency estimates of the design search: one row per classification key, its rate per 1,000 sentences with the run's lowest and highest, written by the paid run `npm run job-frequency`, [frequency](docs/meta/design-search.md#frequency). |
 
 ### Editor notes (`docs/meta/`, not published)
 
@@ -99,7 +100,7 @@ Stage pages sit in `beginner/`, `intermediate/`, or `advanced/` under `docs/gram
 | `realizer.md` | Realizer (`src/realize/`) and round trip (`src/round-trip/`): meaning view, canonical choices, round trip (probes, reader fields), code, variants, gaps; `npm run round-trip`, `npm run spell-docs`, `npm run reader-fields`. |
 | `ageben-spec.md` | Ageben Spec: software specs written in Ageben, the mapping, the `*.spec.ab` format, statement kinds, checks, `npm run spec` (`src/spec/`). |
 | `mind-map.md` | Mind map: what the map never does, and the drawing rules by which a passage's readings become the collapsible tree. |
-| `design-search.md` | Design search (`scripts/design-search.ts`, `scripts/lib/design-search/`): the cost terms and their order, *not searchable* families, improvement and trade, the candidate file. |
+| `design-search.md` | Design search (`scripts/design-search.ts`, `scripts/lib/design-search/`): the cost terms and their order, *not searchable* families, improvement and trade, the candidate file, frequency and robustness, the spending guard. |
 | `grammar-tables.md` | Grammar tables (`src/grammar/`), the design authority: what a row holds and the functions that stay, the families with rows, statuses, cites and verdicts, section stamps, positions and scopes, the tools (`grammar-rows`, `unassigned-rows`, `grammar-sets`, `class-row`, `solve-rows`, `engine-diff`, `rejection-of`), how a change to a family with rows is made, and settling a difference between a page and an engine. |
 | `code-layout.md` | Source file size limits, browser entries (no Node APIs in what the site bundles), splitting a file, `npm run deps`. |
 | `hygiene-checks.md` | Checks whose findings block nothing (every size limit, repeated code, code smells): `npm run hygiene`, which nothing runs on its own, what belongs there, adding a check. |
@@ -119,6 +120,7 @@ No plan is written ahead: once a story (a part of a ready epic in `docs/backlog/
 | English → Ageben suggestions, or changing and scoring the English helper | `english-helper.md` |
 | Run a paid model eval of the English helper | `english-helper-eval.md` |
 | Run the paid fresh-reader test: a model predicts from a section what the parser accepts | `fresh-reader.md` |
+| Run the paid frequency estimates of the design search, or estimate a job not yet in the language | `design-search.md` |
 | Add, retitle, or respell a root or compound, move an overlay, edit `core`, number pegs | `lexicon.md`; when anything is respelled, also `retie.md` |
 | Measure, peel, or move sittings and H3s | `restructure-sittings.md` |
 | Add a cheat sheet, or change a sheet's tables or page breaks | `cheat-sheets.md` |
