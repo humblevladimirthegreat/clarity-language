@@ -62,12 +62,17 @@ The bound is a `/w/` word right before the number word it bounds, so the grammar
 
    **Class:** blocking, Language goals.
    **Recommendation (medium):** (a). One placement whose reach the `/w/` rule already fixes; (b) teaches a learner two placements with different rules for the same bound.
+
+   **User decision (2026-12-17):** (a). One placement whose reach the `/w/` rule already fixes; (b) teaches a learner two placements with different rules for the same bound.
+
 2. **What `%` and `%*` read on the bound.**
    - (a) Bare `w+-N` is in the figure's own units; `w+-N%` is N percent of the figure it grades (a relative tolerance: `wruazayol` before a count of 100 is ±5); `w+-N%*` is N percentage points, only before a figure in percent or points, and before any other figure has no reading.
    - (b) As on a `/ɡ/` count: `%` is a portion of the noun's whole and `%*` is points, so on a share of a whole the two name the same band.
 
    **Class:** review later, Meanings.
    **Recommendation (medium):** (a). A `/w/` word grades the figure, so a percent of that figure is the reading a learner expects; it gives a relative margin a form, which (b) leaves out.
+
+   **User decision (2026-12-17):** (a). A `/w/` word grades the figure, so a percent of that figure is the reading a learner expects; it gives a relative margin a form, which (b) leaves out.
 
 ## Definition of Done
 
