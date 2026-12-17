@@ -236,7 +236,7 @@ const PLAN_KEY = "overlay:plan:th";
  * 22 July, as `h_#22,7` does, and the channel still says how you know it"): the claim gets the detail `h_#22,7` gives,
  * with the label's values and no word of its own, and the channel keeps the label as its hosted term, where the word sits.
  * So it is on every channel word, a holder's seam word among them (its host channel holds the label), and on PLAN,
- * where the date is the planned act's ("A date goes after any channel word, and after PLAN `thagom`").
+ * where the date is the planned act's ("A date goes after any channel word, even after PLAN `thagom`").
  */
 function channelDate(frame: Frame, here: Here): void {
   const label = frame.hosted;

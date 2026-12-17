@@ -173,7 +173,7 @@ export const grammar = {
           anchor: "dated-channel.md#counting-from-now",
           quote: "`thevum` takes only a minus offset, and `thagom` takes only a plus offset:",
         },
-        { anchor: "dated-channel.md#counting-from-now", quote: "A date goes after any channel word, and after PLAN `thagom`, where it dates the planned act" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "A date goes after any channel word, even after PLAN `thagom`, where it dates the planned act" },
       ],
       accept: [{ text: "zuwen thagom blazurom grabal vudurul.", teach: true }, "zuwen thagom blazurom gramol vudurul.", { text: "zuwen thagom bl_#22,7 vudurul.", teach: true }],
       reject: ["zuwen thagom blazurom grubal vudurul.", "zuwen thagom blazurom grugel vudurul."],
