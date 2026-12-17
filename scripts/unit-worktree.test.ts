@@ -13,7 +13,7 @@ import { CliRefusal } from "../src/define-cli.mjs";
 import { replay, replayAsync } from "./lib/git-replay.ts";
 import type { GitRun } from "./lib/git-run.ts";
 import { cli, SCENES } from "./lib/git-scenes/unit-worktree.ts";
-import { UnitWorktreeError, addUnits, cli as unitCli, type GeneratorStep } from "./unit-worktree.ts";
+import { UnitWorktreeError, addUnits, blockingChanges, cli as unitCli, type GeneratorStep } from "./unit-worktree.ts";
 
 const HEAVY_LOCK_MODULE = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), "lib", "heavy-lock.mjs")).href;
 // Takes the heavy lock exclusive (the checkout lock, then a slot), prints `held`, and keeps it until its stdin closes.
@@ -37,6 +37,11 @@ describe("unit-worktree add, refusals", () => {
     const { result } = replay(SCENES, "refusals");
     assert.ok(result.dirty.endsWith("Commit or stash first:\n M a.txt"), result.dirty);
     assert.equal(result.dirtyLast, "status --porcelain --untracked-files=no");
+  });
+
+  it("lets an uncommitted TODO.md through, and nothing else", () => {
+    assert.deepEqual(blockingChanges([" M TODO.md"]), []);
+    assert.deepEqual(blockingChanges([" M TODO.md", " M a.txt", "M  docs/TODO.md"]), [" M a.txt", "M  docs/TODO.md"]);
   });
 
   it("refuses an existing branch or a bad ID before making any worktree", () => {

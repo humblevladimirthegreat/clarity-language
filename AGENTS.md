@@ -103,7 +103,7 @@ Stage pages sit in `beginner/`, `intermediate/`, or `advanced/` under `docs/gram
 | `hygiene-checks.md` | Checks whose findings block nothing (every size limit, repeated code, code smells): `npm run hygiene`, which nothing runs on its own, what belongs there, adding a check. |
 | `testing.md` | Writing tests: test hooks and shard balance, lean tests, the test cost budget and its warnings. |
 | `optimization-ledger.md` | Every optimization applied from a retro, its watch and status, and the open opportunities. |
-| `TODO.md` (root) | Planned revisions; fold into grammar docs as work proceeds. |
+| `TODO.md` (root) | The user's planned revisions. Agents read it and never edit it unasked. |
 
 ### Procedures (`docs/meta/procedures/`, not published)
 
@@ -162,6 +162,7 @@ No plan is written ahead: once a story (a part of a ready epic in `docs/backlog/
 - **Orthography invariants** ([phonology](/phonology)): `th` is one letter written with two characters, and there is no `t`. No hyphen after the PoS letter. Native text is unicase lowercase; capitals only inside foreign / opaque payloads ([spans](/spans)). Named reference is marked by ending, not case. Prefer published lexicon roots when the gloss matches.
 - **Example sentences** carry no leading assertion turn when it is omissible ([clause.md](/clause), [speech-moves.md](/speech-moves)).
 - **Learner name slot:** **`SELF`** is the reader's own name, only where the name is the form (greeting, conversation-length bid, self-introduction); plain *I* is not the slot: [first person](docs/meta/grammar-docs.md#house-cast). The site fills it ([`src/learner-name.ts`](src/learner-name.ts)).
+- **`TODO.md` is the user's:** never edit it, nor fold an item out of it, without the user's explicit go-ahead for that edit; log a grammar gap as a [follow-up](docs/meta/procedures/backlog.md#follow-ups) and a speculative feature as an [idea](docs/meta/procedures/ideas.md) instead.
 - **Backlog and plans:** never link to a file under `docs/backlog/` or `docs/plans/` from anywhere; name it by filename in backticks, and cite an epic's or a lone story's section as `` `name.md#id` `` ([folders and links](docs/meta/procedures/conducting.md#folder-and-links)).
 - **Moving files:** `git mv` a tracked file to move or rename it, and fix every link and path literal to it in the same change.
 - **Beside the runner:** before the first edit, read `npm run -s run-queue -- --status`; while it says `running`, make every change in a worktree and merge it into `main` when done, never edit the main checkout (changes only under `docs/` outside `docs/grammar/` excepted, committed as soon as their checks pass), [a session beside the runner](docs/meta/procedures/queues.md#beside-the-runner).

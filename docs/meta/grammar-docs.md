@@ -75,7 +75,7 @@ Headings, leads, and asides must make sense to someone who never saw an earlier 
 | “House rules,” “metalanguage / inventory tables,” “parsers accept both” | Maintainer dialect; audience is tooling | Learner writing/speech preference in ordinary words |
 | Titles or leads that name **parser families**, “the parser must…,” “parser cue” | Tooling is not the reader | How a *reader* tells the shapes apart |
 
-**Test:** if you delete the phrase and a new learner loses no meaning, delete it. If the only audience for a sentence is a future editor, keep it out of the visible body: [unassigned-reserved.md](unassigned-reserved.md), `TODO.md`, a PR, this meta page, or an [HTML comment](#html-comments) next to a local exception — not learner-facing prose.
+**Test:** if you delete the phrase and a new learner loses no meaning, delete it. If the only audience for a sentence is a future editor, keep it out of the visible body: [unassigned-reserved.md](unassigned-reserved.md), a [follow-up](procedures/backlog.md#follow-ups), a PR, this meta page, or an [HTML comment](#html-comments) next to a local exception — not learner-facing prose.
 
 ## Which tool, not which owner
 <a id="which-tool-not-which-owner"></a>
@@ -139,7 +139,7 @@ If a page has several such tables, give each its own **Cue** column; never summa
 
 **Omit** a later sitting (no file) when it would only recap, list unused slots, bounce, or remind. Recap tables, unused-slot lists, “reminder” restatements of earlier stages, and Design-notes dumps do **not** earn a sitting. Fold anything still needed into the last sitting that actually teaches, or drop it. Rare, stylistic, singing, speech-edge, overlay sense-form, hyperbole, and stacked-number inventory still belong in Advanced ([gates](learning-levels.md#gates)); do not invent an Advanced sitting when that gate is not met.
 
-Do **not** keep a heading whose only job is to say there is nothing here. Learners skip missing sittings on the [cross-doc path](learning-levels.md#cross-doc-path). Material that did not make a sitting belongs in [unassigned-reserved.md](unassigned-reserved.md) or [TODO.md](../../TODO.md), not in a stub appendix on the page.
+Do **not** keep a heading whose only job is to say there is nothing here. Learners skip missing sittings on the [cross-doc path](learning-levels.md#cross-doc-path). Material that did not make a sitting belongs in [unassigned-reserved.md](unassigned-reserved.md) or an [idea](procedures/ideas.md), not in a stub appendix on the page.
 
 **Bounce notes are empty stages.** Do not open a sitting with only “nothing here / come back when you are ready for Intermediate / this page is Advanced.” Omit the unused sitting. A page with `band: intermediate` or `band: advanced` is fine; it lives in that sidebar group. Do not duplicate the same recap (“house rules,” writing-style bullets) in a later sitting just to fill Advanced. Do not leave a band H2 on a sitting.
 
@@ -228,7 +228,7 @@ These are checks on the finished section, not parts every section must contain. 
 
 The rows state the rules and the page teaches them, so explaining never changes the language:
 
-- **Nothing new.** The prose adds no form, reading, rule, exception or default. Every rule it states is already on the page or on the page that owns that subsystem. When an explanation needs a point that no page states, leave it out and log it as a grammar gap in `TODO.md`.
+- **Nothing new.** The prose adds no form, reading, rule, exception or default. Every rule it states is already on the page or on the page that owns that subsystem. When an explanation needs a point that no page states, leave it out and log it as a grammar gap in a [follow-up](procedures/backlog.md#follow-ups).
 - **Structure stays.** Contrasts, near misses and new examples go inside the H3 that teaches the form, and the H3 count never grows for them. Headings, ids, Practice and See also stay as they are; Claritish lessons, which give each confused pair its own H3, are the exception ([Claritish newcomer tests](claritish-style.md#newcomer)).
 - **Examples stay within reach.** A new example parses, carries a morph gloss line per [glosses.md](glosses.md), uses the [house cast](#house-cast), and uses only constructions taught on its page or earlier in reading order (check a draft with `node scripts/parse.mjs --check-lexicon --at PAGE#ID` before splicing it; the order is the unit arrays in [reading-order.ts](../grammar/.vitepress/lib/reading-order.ts)). On a recipe page, that means the sections its **Needs:** line links. Keep every existing example; the page's [read-by block](#read-by-blocks) names the ones tools read.
 
@@ -536,7 +536,7 @@ Pages stay dual-role (learner text + cited text of the rows): Intermediate / Adv
 | Unassigned / unused-slot inventory | [unassigned-reserved.md](unassigned-reserved.md) — **never** a grammar-page row, drill, or “reserved” gloss |
 | Parser / CLI / site implementation notes | Code and `docs/meta/` — not titles, leads, or “house rules” on grammar pages |
 | Why a form or reading is deliberately absent | [design-decisions.md](design-decisions.md) |
-| Speculative features | [TODO.md](../../TODO.md) |
+| Speculative features | an [idea](procedures/ideas.md); the user's [TODO.md](../../TODO.md) |
 | Learner English names for constructions | [terminology.md](../grammar/terminology.md) (Tools); teaching pages use the names in place and do **not** link to its entries (How to learn may point at the page) |
 | Short Eng ↔ Ageben checkpoint | End of a page stage — [translation-exercises.md](translation-exercises.md); generate via [drill-generation.md](procedures/drill-generation.md) |
 | Editor pedagogy / migration notes | `docs/meta/` only — never from grammar pages |

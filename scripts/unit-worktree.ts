@@ -188,12 +188,20 @@ function seedWorktree(source: string, path: string): void {
   }
 }
 
+/** Paths no unit reads or changes, so an uncommitted change to one does not refuse `add`: the user's own `TODO.md`. */
+export const UNIT_IGNORED_PATHS: ReadonlySet<string> = new Set(["TODO.md"]);
+
+/** The lines of `git status --porcelain` (path from column 3) that refuse `add`: every one but a path in `UNIT_IGNORED_PATHS`. */
+export function blockingChanges(status: readonly string[]): string[] {
+  return status.filter((line) => !UNIT_IGNORED_PATHS.has(line.slice(3)));
+}
+
 /** Make one worktree per ID from the current HEAD of the checkout `cwd` is in. Returns their absolute paths. */
 export function addUnits(cwd: string, ids: string[], gitRun: GitRun = realGit): string[] {
   checkIds(ids);
   const checkout = checkoutRoot(cwd, gitRun);
   const main = mainRoot(cwd, gitRun);
-  const dirty = trackedChanges(checkout, gitRun);
+  const dirty = blockingChanges(trackedChanges(checkout, gitRun));
   if (dirty.length) {
     throw new UnitWorktreeError(
       `${checkout} has uncommitted changes to tracked files; a worktree would not see them. Commit or stash first:\n${dirty.join("\n")}`,
