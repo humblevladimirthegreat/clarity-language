@@ -34,6 +34,9 @@ describe("solve: existence with vuzuvem (predication.md#existence)", () => {
   it("the no K fence denies it, as row 9's none(Id)", async () => {
     const a = await follows(said(["zul godozel vuzuvem."]), q(asked), base);
     assert.deepEqual([a.verdict, a.because], ["no", ["t:0.0"]]);
+    // The fence clashes with any question's witness of the kind (*does a dog walk?*), but not inside a holder's view.
+    assert.equal((await follows(said(["zul godozel vuzuvem."]), q("yel zodozel vowurol."), base)).verdict, "no");
+    assert.equal((await follows(said(["zul godozel vuzuvem."]), q("zodozel theyomazozon vuzuvem."), base)).verdict, "unknown");
     assert.match(translate(said(["zul godozel vuzuvem."]), { lexicon: tables }).program, /^clash\(none\("t:0\.0"\)\) :- holds\(isa\(X,odoze\)\), on\("t:0\.0"\)\.$/m);
     for (const text of ["zodozel vuzuvem.", "zodozel gelazem."]) {
       assert.deepEqual((await clashes(said(["zul godozel vuzuvem.", text]), base)).clashes.map((c) => c.readings), [["t:0.0", "t:0.1"]], text);

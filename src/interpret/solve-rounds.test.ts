@@ -375,9 +375,10 @@ describe("solve: ranks and ties (R1-8, R4c-1, R4c-2 and D17, R4c decisions 1 to 
 
   it("R4c decision 3: r9, three ranked in text order; r10, zaol from low to high", async () => {
     await yes(["r9"], "yel zazozon zahelan zol gamahum.");
-    await yes(["r9"], "yel zahelan zalazun zol gamahum.", "unknown");
+    // The rank the other way clashes with the question's own (R4c decision 1): no.
+    await yes(["r9"], "yel zahelan zalazun zol gamahum.", "no");
     await yes(["r10"], "yel zahelan zazozon zol gamahum.");
-    await yes(["r10"], "yel zazozon zahelan zol gamahum.", "unknown");
+    await yes(["r10"], "yel zazozon zahelan zol gamahum.", "no");
   });
 
   it("R4c decision 4: r11 and r12, a factor is ratio(S, A, B, V), no tie and no clash", async () => {
@@ -403,7 +404,8 @@ describe("solve: ranks and ties (R1-8, R4c-1, R4c-2 and D17, R4c decisions 1 to 
     await yes(["r1"], "yel zahelan zol gelazem.", "unknown");
     await yes(["r11"], "yel zazozon zalazun zoel gamahum hradol.", "unknown");
     await yes(["r11"], "yel zazozon zalazun zoel gelazem hrudol.", "unknown");
-    await yes(["r15"], "yel zahelan zol wrogel gelazem.", "unknown");
+    // A place below the top does not fit the top, and clashes with it (D22): no.
+    await yes(["r15"], "yel zahelan zol wrogel gelazem.", "no");
   });
 
   it("D22: r13, a place on a scale is place(S, A, N): not the top, and no rank against a named member", async () => {
@@ -412,7 +414,8 @@ describe("solve: ranks and ties (R1-8, R4c-1, R4c-2 and D17, R4c decisions 1 to 
     assert.match(t.program, /^holds\(place\(dt\("slot:adj","gelazem"\),ahela,rk\(3\)\)\) :- on\("t:0\.0"\)\.$/m);
     await yes(["r13"], "yel zahelan zol wrogel gelazem.");
     await yes(["r13"], "yel zahelan zol gelazem.", "no");
-    await yes(["r13"], "yel zahelan zol wrodol gelazem.", "unknown");
+    // Another place for the same member clashes with the stated one: no.
+    await yes(["r13"], "yel zahelan zol wrodol gelazem.", "no");
     await yes(["r13"], "yel zahelan zazozon zol gelazem.", "unknown");
   });
 

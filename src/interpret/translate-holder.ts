@@ -79,6 +79,21 @@ function besideRemarks(frames: Frames, f: Frame): boolean {
   return [frames.attitude, frames.mirative, frames.motive, frames.zone].every((other) => !other || other === f || besidePair(frames, f, other) !== "noRow");
 }
 
+/**
+ * Row 63 in a question (contrary-to.md#contrary-to-stance): the parts of a `uom` pair the asker keeps, the frame with
+ * every frame inside it and each link on one of their words (a `-r` holder's anaphor).
+ */
+export function zoneParts(reading: Reading, zone: Frame): object[] {
+  const frames: Frame[] = [];
+  const within = (f: Frame): void => {
+    frames.push(f);
+    f.inner?.forEach(within);
+  };
+  within(zone);
+  const links = reading.links.filter((l) => frames.some((f) => f.words.some((w) => l.words.includes(w))));
+  return [...frames, ...links];
+}
+
 /** Put `f` in its note slot, if it has one free; true when it did. */
 export function takeNoteSlot(frames: Frames, f: Frame, holder: boolean): boolean {
   const row = NOTE_ROWS.find((r) => r.takes(f, holder) && !frames[r.slot]);

@@ -2,13 +2,10 @@
 // and the `follows` and `couldBe` jobs.
 import type { Log } from "./log.js";
 import { type TermSite, match } from "./match.js";
-import { isThenNot } from "./read-clauses.js";
-import { Model, negOf, unquote, splitAtom, tooLarge, worlds, consequences } from "./solve-clingo.js";
-import { type SolveOptions, type SolveSwitch, type Context, type Answer, openReadings, type SolveVerdict, explain } from "./solve.js";
-import { type ListTerm, asMember } from "./steps.js";
-import { contraryToStance } from "./standing.js";
-import { CLIMATES, PHASE_KEYS, detailRange, inRange, ZONE_INTENTIONS, CONDITIONAL, notionalHolder, existenceClaim, joinOf, replaceTerm, deniableTerms } from "./translate-helpers.js";
-import { type Translation, type LeftOut, unwrapText, type Wrap, sayOf } from "./translate-types.js";
+import { Model, negOf, unquote, splitAtom, tooLarge, worlds, consequences, call } from "./solve-clingo.js";
+import { type SolveOptions, type SolveSwitch, type Context, type Answer, openReadings, type SolveVerdict, explain, clashPremises } from "./solve.js";
+import { detailRange, inRange, notionalHolder, existenceClaim, replaceTerm, deniableTerms } from "./translate-helpers.js";
+import { type Translation, type LeftOut, type TermSource, unwrapText, type Wrap, sayOf } from "./translate-types.js";
 import { translate } from "./translate.js";
 import type { Reading, Claim, Term, Detail } from "./types.js";
 import { detailNumber, wordValue } from "./value.js";
@@ -70,46 +67,51 @@ export function fitsQuestion(question: Claim, target: Claim, options: SolveOptio
   return binding?.switches.filter((s): s is "widen" => s === "widen");
 }
 
+/**
+ * A yes/no question's goal (solver.md#jobs): what its reading would add to the program as a statement, from the lines
+ * the translator writes for it. An **atom** is a fact, `holds(T) :- on(Qid).`; a **rule** is any other head line (a rule
+ * with a body, a `clash` rule, a choice). The `fired` and `used` twins are no part of it.
+ */
+export type Goal = { atoms: string[]; rules: string[] };
+
 export type Prepared =
-  | { ok: true; translation: Translation; program: string; qid?: string | undefined; claim?: Claim | undefined; negated?: boolean | undefined; self?: Set<string> | undefined; ctx: Context }
+  | {
+      ok: true;
+      translation: Translation;
+      /** The log's program with the question's own lines off, but for its witness. */
+      program: string;
+      qid?: string | undefined;
+      /** The question's claim as the fill job and `sayStands` read it: one denied item as its claim, `negated`. */
+      claim?: Claim | undefined;
+      negated?: boolean | undefined;
+      goal?: Goal | undefined;
+      /** The goal atoms that are the question's own witness too (an existence question): on, and never their own answer. */
+      self?: Set<string> | undefined;
+      ctx: Context;
+    }
   | { ok: false; answer: Answer };
 
 /**
  * The log's program, with the question as one more reading whose claim is switched off: only the facts a
- * first-mention noun in it brings (its kind, count and details) stay on, as a witness. With `keepClaim` the claim stays
- * on, as {@link whyNot} needs.
+ * first-mention noun in it brings (its kind, count and details) stay on, as a witness, and the lines that are off are
+ * its {@link Goal}. A frame on the question is the translator's, as on a statement: one with no row leaves the question
+ * `beyond`, through the `left` entry the statement gets. With `keepClaim` the claim stays on, as {@link whyNot} needs.
  */
 export function prepare(log: Pick<Log, "readings">, question: Reading | Claim | undefined, options: SolveOptions, keepClaim = false, blanks?: ReadonlySet<object>): Prepared {
   const switches = { widen: !!options.widen, defaults: !!options.defaults, closed: !!options.closedWorld };
   let qReading: Reading | undefined;
   let isQuestion = false;
   if (question && "claim" in question) {
-    const frames = framesBesideAsk(question);
-    // A holder or a say word on the question is the translator's (R2-1): the question is asked inside its wrap.
-    // R3-6: so is the holder's own MAY, a term inside the view.
-    const holder = frames.some((f) => f.key === "xFamily:holder");
-    // Decision 4 (notional.md#notional-as-if-framing): so is NOTIONAL, asked inside the view its `supposition` link names.
-    // Rows 56 and 57: so is an intention, asked inside its wrap (the translator leaves a question's own with a force word).
-    // Row 61: so is an ability on `/h/`. Rows 67 and 68: so is RESIDUE or FORMER.
-    // Row 72: so is a phase word, asked inside its stage's term.
-    // Row 71 (mirative.md#mirative): MIRATIVE stays the asker's, in the notes, so the question asks only about the claim.
-    // Row 63 (contrary-to.md#contrary-to-stance): so do `uom` and its stance, a channel or an intention of the asker's.
-    const wrapping = (f: Reading["frames"][number]): boolean =>
-      f.key === "xFamily:holder" || f.key === "wordFamily:say" || f.key === "overlay:notional:th" || !!f.holderHost || (holder && f.key === "overlay:may:th") || !!ZONE_INTENTIONS[f.key] || f.key === "overlay:ability:h" || !!CLIMATES[f.key] || PHASE_KEYS.has(f.key) || f.key === "overlay:mirative:th" || (f.key === "hookJob:zone" && contraryToStance(f));
-    // R4e-4: a condition hinge on a question asks whether the conditional holds; the translator gives its term.
-    const conditional = (f: Reading["frames"][number]): boolean => (f.key === "overlay:clause_hinge:th" || f.key === "overlay:clause_hinge:g") && !!CONDITIONAL[f.values["gloss"] ?? ""];
-    const beyond = frames.find((f) => f.key !== "slot:newMember" && !wrapping(f) && !conditional(f));
-    if (beyond || question.unread.length) {
-      const construction = beyond?.construction ?? question.unread[0]!.construction;
-      return { ok: false, answer: { verdict: "beyond", because: [], switches: [], left: [{ reading: question.id, construction, key: beyond?.key, reason: "noRow" }] } };
+    if (question.unread.length) {
+      return { ok: false, answer: { verdict: "beyond", because: [], switches: [], left: [{ reading: question.id, construction: question.unread[0]!.construction, key: undefined, reason: "noRow" }] } };
     }
-    qReading = { ...question, id: `?${question.id}`, frames, claim: askedClaim(question.claim) };
+    qReading = { ...question, id: `?${question.id}`, frames: framesBesideAsk(question), claim: askedClaim(question.claim) };
     isQuestion = question.frames.some((f) => f.family === "force" && f.values["ask"] !== undefined);
   } else if (question) {
     qReading = { id: "?", source: undefined as never, frames: [], order: [], unordered: [], claim: question, links: [], unread: [] };
   }
   const readings = qReading ? [...log.readings.filter((r) => r !== question), qReading] : log.readings;
-  const translation = translate({ readings, entries: (log as Partial<Log>).entries }, { lexicon: options.lexicon, switches, blanks, question: isQuestion ? qReading!.id : undefined });
+  const translation = translate({ readings, entries: (log as Partial<Log>).entries }, { lexicon: options.lexicon, switches, blanks, question: isQuestion ? qReading!.id : undefined, asked: qReading?.id });
   const left = translation.left.filter((l) => l.reading !== qReading?.id);
   if (qReading && translation.left.length !== left.length) {
     return { ok: false, answer: { verdict: "beyond", because: [], switches: [], left: translation.left } };
@@ -120,36 +122,47 @@ export function prepare(log: Pick<Log, "readings">, question: Reading | Claim | 
     return { ok: false, answer: { verdict: "unknown", because: [], switches: [], left: [] } };
   }
   let program = translation.program;
-  if (qReading && !keepClaim) {
-    const qid = JSON.stringify(qReading.id);
+  let goal: Goal | undefined;
+  let self: Set<string> | undefined;
+  if (qReading) {
+    const on = `on(${JSON.stringify(qReading.id)})`;
+    const fact = ` :- ${on}.`;
     // Keep the witness facts; drop the question's own claim, even where it is a fact about the witness
     // (`yel zodozel gamahum.`: the dog's kind stays, *is caring* goes).
-    const witness = translation.witnesses.get(qReading.id) ?? new Set<string>();
-    program = program
-      .split("\n")
-      .filter((line) => !line.includes(`on(${qid})`) || line === `on(${qid}).` || witness.has(line))
-      .join("\n");
+    const witness = new Map(translation.witnesses.get(qReading.id));
+    const seen = new Set<string>();
+    const kept: string[] = [];
+    goal = { atoms: [], rules: [] };
+    self = new Set();
+    for (const line of translation.program.split("\n")) {
+      const spare = witness.get(line) ?? 0;
+      if (!line.includes(on) || line === `${on}.` || spare) {
+        if (spare) witness.set(line, spare - 1);
+        if (spare) seen.add(line);
+        kept.push(line);
+        continue;
+      }
+      if (keepClaim) kept.push(line);
+      if (line.startsWith("fired(") || line.startsWith("used(")) continue;
+      const atom = line.startsWith("holds(") && line.endsWith(`)${fact}`) ? line.slice("holds(".length, -`)${fact}`.length) : undefined;
+      if (atom === undefined) goal.rules.push(line);
+      else if (!goal.atoms.includes(atom)) goal.atoms.push(atom);
+      // F4a (predication.md#existence): an existence question's claim is its own witness, `isa(nm(Id, z), K)`, which stays
+      // on so a *no K* fence can deny it; it never answers itself.
+      if (atom !== undefined && seen.has(line)) self.add(atom);
+    }
+    program = kept.join("\n");
   }
   const ctx: Context = { translation: { ...translation, left }, options, question: qReading?.id, open: openReadings(program) };
   const asked = qReading && positive(existenceClaim(qReading) ?? qReading.claim);
-  // F4a (predication.md#existence): an existence question's claim is its own witness, `isa(nm(Id, z), K)`, which stays
-  // on so a *no K* fence can deny it; it never answers itself.
-  const self = qReading && lone(asked!.claim) ? new Set([...translation.terms].filter(([, s]) => s.reading === qReading!.id).map(([t]) => t)) : undefined;
-  return { ok: true, translation: { ...translation, left }, program, qid: qReading?.id, claim: asked?.claim ?? qReading?.claim, negated: asked?.negated, self, ctx };
-}
-
-/** An existence claim: one new noun as `z`, nothing else (`existenceClaim`, R4e-7's noun outcome). */
-function lone(claim: Claim): boolean {
-  const z = claim.roles.z;
-  return !claim.verb && !claim.predicate.length && !claim.details.length && !claim.roles.d && !claim.roles.b && z?.kind === "thing" && !z.named;
+  return { ok: true, translation: { ...translation, left }, program, qid: qReading?.id, claim: asked?.claim ?? qReading?.claim, negated: asked?.negated, goal, self, ctx };
 }
 
 const refused = (why: string, left: LeftOut[]): Answer => ({ verdict: "refused", because: [], switches: [], left, english: why });
 
-/** The `holds` atoms the question fits (yes) and the denials that rule it out (no), with any match switches. */
 /**
- * A question *not P?* (one item denied on one term, joins.md#negation-u) as P with its answer flipped: *yes* when P's
- * denial holds, *no* when P does (R3-1 row 2 asks *Alazun didn't leave?*).
+ * A question *not P?* (one item denied on one term, joins.md#negation-u) as P, `negated`: the claim the fill job
+ * matches its blanks in (R3-1 row 2 asks *Alazun didn't leave?*). A yes/no answer reads the goal's `neg(T)` instead.
  */
 function positive(claim: Claim): { claim: Claim; negated: boolean } {
   // Row 75: a verbless place claim's landmark too (*Azozon isn't at the house?*).
@@ -160,49 +173,75 @@ function positive(claim: Claim): { claim: Claim; negated: boolean } {
   return { claim, negated: false };
 }
 
-type Hits = { yes: string[]; no: string[]; switches: SolveSwitch[] };
+type Ready = Extract<Prepared, { ok: true }>;
 
-export function hits(model: Model, p: Extract<Prepared, { ok: true }>): Hits {
+/**
+ * What answers one part of the goal: `yes`, the held atoms that say it; `by`, the readings that state it as a rule of
+ * their own; `no`, the held atoms that rule it out; and the match switches the fits went through.
+ */
+type Hits = { yes: string[]; by: string[]; no: string[]; switches: SolveSwitch[] };
+
+/** The goal's answer in one model: `held` when every part of the goal has a hit. */
+export type GoalHits = Hits & { held: boolean };
+
+const flipped = (h: Hits): Hits => ({ yes: h.no, by: [], no: h.yes, switches: h.switches });
+
+/**
+ * The goal against a model (solver.md#jobs): each atom and each rule asked on its own. *Yes* needs a hit for every
+ * part; one part ruled out is *no*.
+ */
+export function hits(model: Model, p: Ready): GoalHits {
+  const goal = p.goal ?? { atoms: [], rules: [] };
   // A wrapped question (a holder's view, a say word) is matched inside atoms with the same wrap; a plain one, outside any.
   const wrap = p.qid ? p.translation.wraps.get(p.qid) : undefined;
-  // R4e-4: a question over a hinge asks for its conditional, matched through the R4e-2 fits between conditionals.
-  const asked = p.qid ? [...p.translation.conditionals].find(([, c]) => c.reading === p.qid) : undefined;
-  if (asked) {
-    const [tq, cq] = asked;
-    const fits = p.translation.conditionalFits;
-    const yes: string[] = [];
-    const no: string[] = [];
-    for (const held of model.holds) {
-      const atom = wrap ? unwrapText(wrap, held) : held;
-      if (atom === undefined) continue;
-      const inner = negOf(atom);
-      if (inner === undefined ? fits.get(tq)?.has(atom) : fits.get(inner)?.has(tq)) (inner === undefined ? yes : no).push(held);
-    }
-    return cq.denied ? { yes: no, no: yes, switches: [] } : { yes, no, switches: [] };
-  }
-  const flip = (h: Hits): Hits => (p.negated ? { yes: h.no, no: h.yes, switches: h.switches } : h);
-  // Row 50 (clause-sequence.md#clause-sequence): a sequence question asks each member and each `xan` step's order.
-  const sequence = sequenceOf(p.claim!);
-  if (sequence) return sequenceHits(model, p, wrap, sequence);
-  // Row 4 and row 21 (set-joins.md#and-or-and-denying-a-whole-list): a question that denies a list asks about each item.
-  const listed = deniedList(p.claim!);
-  if (listed) return flip(listHits(model, p, wrap, listed));
-  const { yes, no, switches } = claimHits(model, p, p.claim!, wrap);
-  // Row 9 (predication.md#existence): a *no K* fence clashes with the existence question's witness, so it answers *no*.
-  if (p.self && !wrap) {
-    for (const c of model.clash) {
-      const id = /^none\(("(?:[^"\\]|\\.)*")\)$/.exec(c)?.[1];
-      if (id && (model.used.get(`${unquote(id)}|${c}`) ?? []).some((premise) => p.self!.has(premise))) no.push(c);
-    }
-  }
-  return flip({ yes, no, switches });
+  const lines = new Set(p.program.split("\n"));
+  const parts = [...goal.atoms.map((a) => atomHits(model, p, a, wrap)), ...goal.rules.flatMap((r) => ruleHits(model, p, r, { goal, wrap, lines }))];
+  const held = parts.length > 0 && parts.every((h) => h.yes.length || h.by.length);
+  const all = (pick: (h: Hits) => string[]): string[] => [...new Set(parts.flatMap(pick))];
+  return { held, yes: held ? all((h) => h.yes) : [], by: held ? all((h) => h.by) : [], no: all((h) => h.no), switches: [...new Set(parts.flatMap((h) => h.switches))] };
 }
 
-/** The `holds` atoms one claim of the question fits (yes) and the denials that rule it out (no), with any match switches. */
-function claimHits(model: Model, p: Extract<Prepared, { ok: true }>, claim: Claim, asWrap: Wrap | undefined): Hits {
+/**
+ * One atom of the goal. Inside the question's wrap it is asked there, and beside it (RESIDUE's event, a stage's claim)
+ * as a plain atom. `neg(T)` asks T with its answer flipped: *yes* when T's denial holds, *no* when T does. T is asked by
+ * the claim it stands for; a conditional by the fits between conditionals (R4e-4); a `then` step by its two members
+ * (row 50); any other term by its shape.
+ */
+function atomHits(model: Model, p: Ready, atom: string, wrap: Wrap | undefined): Hits {
+  const inside = wrap ? unwrapText(wrap, atom) : undefined;
+  const asWrap = inside === undefined ? undefined : wrap;
+  const body = inside ?? atom;
+  const inner = negOf(body);
+  const term = inner ?? body;
+  const sign = (h: Hits): Hits => (inner === undefined ? h : flipped(h));
+  if (p.translation.conditionals.has(term)) return sign(conditionalHits(model, p, term, asWrap));
+  // The question's own claim for the term, where a statement wrote the same text first.
+  const source = p.translation.asked.get(term) ?? p.translation.terms.get(term);
+  if (source) return sign(claimHits(model, p, source, asWrap));
+  if (term.startsWith("then(")) return sign(stepHits(model, p, term, asWrap));
+  return sign(shapeHits(model, p, term, asWrap));
+}
+
+/** R4e-4: a conditional of the goal, matched through the R4e-2 fits between conditionals. */
+function conditionalHits(model: Model, p: Ready, asked: string, wrap: Wrap | undefined): Hits {
+  const fits = p.translation.conditionalFits;
+  const yes: string[] = [];
+  const no: string[] = [];
+  for (const held of model.holds) {
+    const atom = wrap ? unwrapText(wrap, held) : held;
+    if (atom === undefined) continue;
+    const inner = negOf(atom);
+    if (inner === undefined ? fits.get(asked)?.has(atom) : fits.get(inner)?.has(asked)) (inner === undefined ? yes : no).push(held);
+  }
+  return { yes, by: [], no, switches: [] };
+}
+
+/** The `holds` atoms one claim of the goal fits (yes) and the denials that rule it out (no), with any match switches. */
+function claimHits(model: Model, p: Ready, asked: TermSource, asWrap: Wrap | undefined): Hits {
   const yes: string[] = [];
   const no: string[] = [];
   const switches = new Set<SolveSwitch>();
+  const askedSite = p.translation.site(asked.reading);
   for (const held of model.holds) {
     const wrap = questionWrap(asWrap, p.qid, held);
     // A wrapped denial, `neg(say(..))` (a ban's denied permission), rules out the question inside the same wrap; R4a-13,
@@ -215,19 +254,18 @@ function claimHits(model: Model, p: Extract<Prepared, { ok: true }>, claim: Clai
     const inner = negOf(atom);
     const source = p.translation.terms.get(inner ?? atom);
     // fallback: only an atom some reading states has a claim to fit; the rules' own atoms (`if`, `cause`, `may`, `against`,
-    // a witness's `isa`) have none, and a question is never asked of them here.
+    // a witness's `isa`) have none, and a claim is never asked of them.
     if (!source) continue;
     // A denial rules the question out when the question says at least the denied claim.
-    const asked = p.translation.site(p.qid ?? "?");
     const stated = p.translation.site(source.reading);
     const fit = inner
-      ? fitsQuestion(source.claim, claim, p.ctx.options, { querySite: stated, targetSite: asked })
-      : fitsQuestion(claim, source.claim, p.ctx.options, { querySite: asked, targetSite: stated });
+      ? fitsQuestion(source.claim, asked.claim, p.ctx.options, { querySite: stated, targetSite: askedSite })
+      : fitsQuestion(asked.claim, source.claim, p.ctx.options, { querySite: askedSite, targetSite: stated });
     if (!fit) continue;
     (inner ? no : yes).push(held);
     fit.forEach((s) => switches.add(s));
   }
-  return { yes, no, switches: [...switches] };
+  return { yes, by: [], no, switches: [...switches] };
 }
 
 /**
@@ -243,115 +281,188 @@ function questionWrap(wrap: Wrap | undefined, qid: string | undefined, held: str
   return who === undefined ? wrap : { ...wrap, who };
 }
 
-/** A sequence question's clause list (row 50): `xan` or `xun` between two or more clauses, each a reading of its own. */
-function sequenceOf(claim: Claim): { members: Reading[]; ordered: boolean } | undefined {
-  const list = claim.clauses;
-  if (list?.kind !== "list" || list.values["series"] !== "a" || list.values["ending"] !== "n") return undefined;
-  const members = list.members.map((m) => (m.kind === "clause" ? m.reading : undefined));
-  if (members.length < 2 || members.some((m) => !m)) return undefined;
-  return { members: members as Reading[], ordered: !isThenNot(list.join) };
-}
-
 /**
- * Row 50 (clause-sequence.md#clause-sequence): a sequence question asks each member's claim (a `xun` member's denial,
- * as {@link positive} flips it) and, for each `xan` step, a held `then(E1, E2)` whose two claims the step's members fit.
- * *Yes* when every part has a hit, *no* when any member is ruled out; the order alone never answers *no*.
+ * Row 50 (clause-sequence.md#clause-sequence): a `then(E1, E2)` of the goal is held by a `then` whose two claims the
+ * step's members fit. The members are atoms of the goal themselves; the order alone never answers *no*.
  */
-function sequenceHits(model: Model, p: Extract<Prepared, { ok: true }>, wrap: Wrap | undefined, sequence: { members: Reading[]; ordered: boolean }): Hits {
-  const asked = sequence.members.map((m) => positive(m.claim));
-  const per = asked.map(({ claim, negated }) => {
-    const h = claimHits(model, p, claim, wrap);
-    return negated ? { yes: h.no, no: h.yes, switches: h.switches } : h;
-  });
-  const steps: Hits[] = [];
-  if (sequence.ordered) {
-    const site = p.translation.site(p.qid ?? "?");
-    const fit = (q: Claim, t: string): SolveSwitch[] | undefined => {
-      const source = p.translation.terms.get(t);
-      return source && fitsQuestion(q, source.claim, p.ctx.options, { querySite: site, targetSite: p.translation.site(source.reading) });
-    };
-    for (let i = 1; i < asked.length; i++) {
-      const step: Hits = { yes: [], no: [], switches: [] };
-      for (const held of model.holds) {
-        const atom = wrap ? unwrapText(wrap, held) : held;
-        if (!atom?.startsWith("then(")) continue;
-        const [e1, e2] = splitAtom(atom).args;
-        const a = e1 === undefined ? undefined : fit(asked[i - 1]!.claim, e1);
-        const b = e2 === undefined ? undefined : fit(asked[i]!.claim, e2);
-        if (!a || !b) continue;
-        step.yes.push(held);
-        step.switches.push(...a, ...b);
-      }
-      steps.push(step);
-    }
+function stepHits(model: Model, p: Ready, asked: string, wrap: Wrap | undefined): Hits {
+  const [q1, q2] = splitAtom(asked).args;
+  const fit = (q: string | undefined, t: string | undefined): SolveSwitch[] | undefined => {
+    const from = q === undefined ? undefined : p.translation.terms.get(q);
+    const to = t === undefined ? undefined : p.translation.terms.get(t);
+    return from && to && fitsQuestion(from.claim, to.claim, p.ctx.options, { querySite: p.translation.site(from.reading), targetSite: p.translation.site(to.reading) });
+  };
+  const step: Hits = { yes: [], by: [], no: [], switches: [] };
+  for (const held of model.holds) {
+    const atom = wrap ? unwrapText(wrap, held) : held;
+    if (!atom?.startsWith("then(")) continue;
+    const [e1, e2] = splitAtom(atom).args;
+    const a = fit(q1, e1);
+    const b = fit(q2, e2);
+    if (!a || !b) continue;
+    step.yes.push(held);
+    step.switches.push(...a, ...b);
   }
-  const all = [...per, ...steps];
-  const switches = [...new Set(all.flatMap((h) => h.switches))];
-  return { yes: all.every((h) => h.yes.length) ? all.flatMap((h) => h.yes) : [], no: per.flatMap((h) => h.no), switches };
+  return step;
 }
 
 /**
- * Row 4 and row 21 (set-joins.md#and-or-and-denying-a-whole-list): the question's one `u` list over two or more
- * items, as its items, each the claim with the list replaced by it. `each`: every item is denied (*neither*: a plain
- * `u` list, or `vael vul` / `vaem vul` by R4b-24); otherwise the items cannot all hold (*not both*, `val vul`). Row 21's
- * `vel vul` and `vem vul`, and two `u` lists (R4c-4), are not read here.
+ * A term of the goal that stands for no claim of its own (a term a row writes around a claim, a rank, a mark): held by
+ * an atom of the same shape, each argument the same text or a claim that says the same, both ways; ruled out by that
+ * atom's denial.
  */
-function deniedList(claim: Claim): { each: boolean; items: Claim[] } | undefined {
-  const lists = deniableTerms(claim).filter((t): t is ListTerm => t.kind === "list" && !!t.frames?.some((f) => f.key === "joinSeries:u") && t.members.length > 1);
-  if (lists.length !== 1) return undefined;
-  const list = lists[0]!;
-  const inner = list.parts.length > 1 && list.parts.at(-1)!.members.length === 0 ? joinOf(list.parts[0]!.join) : undefined;
-  const each = !inner || (inner.series === "ae" && (inner.ending === "l" || inner.ending === "m"));
-  if (!each && (inner!.series === "e" || inner!.series === "ae")) return undefined;
-  return { each, items: list.members.map((m) => replaceTerm(claim, list, asMember(m, list))) };
+function shapeHits(model: Model, p: Ready, asked: string, wrap: Wrap | undefined): Hits {
+  const out: Hits = { yes: [], by: [], no: [], switches: [] };
+  for (const held of model.holds) {
+    const atom = wrap ? unwrapText(wrap, held) : held;
+    if (atom === undefined) continue;
+    const inner = negOf(atom);
+    const same = sameTerm(p, asked, inner ?? atom);
+    if (!same) continue;
+    (inner === undefined ? out.yes : out.no).push(held);
+    out.switches.push(...same);
+  }
+  return out;
+}
+
+/** Whether two terms say the same: one text, two claims that fit each other, or one shape over arguments that do. */
+function sameTerm(p: Ready, a: string, b: string): SolveSwitch[] | undefined {
+  if (a === b) return [];
+  const x = p.translation.terms.get(a);
+  const y = p.translation.terms.get(b);
+  if (x && y) {
+    const sites = { querySite: p.translation.site(x.reading), targetSite: p.translation.site(y.reading) };
+    const there = fitsQuestion(x.claim, y.claim, p.ctx.options, sites);
+    const back = there && fitsQuestion(y.claim, x.claim, p.ctx.options, { querySite: sites.targetSite, targetSite: sites.querySite });
+    return there && back ? [...there, ...back] : undefined;
+  }
+  if (x || y) return undefined;
+  const s = splitAtom(a);
+  const t = splitAtom(b);
+  if (!s.args.length || s.name !== t.name || s.args.length !== t.args.length) return undefined;
+  const out: SolveSwitch[] = [];
+  for (const [i, arg] of s.args.entries()) {
+    const same = sameTerm(p, arg, t.args[i]!);
+    if (!same) return undefined;
+    out.push(...same);
+  }
+  return out;
+}
+
+const NOT_ALL = /^clash\(notall\(("(?:[^"\\]|\\.)*")\)\) :- (.*)\.$/;
+
+/** A rule's body atoms, without the reading's own switch. */
+const bodyOf = (rule: string): string[] => {
+  const at = rule.indexOf(" :- ");
+  return at < 0 ? [] : splitAtom(`b(${rule.slice(at + 4, -1)})`).args.map((a) => a.trim());
+};
+
+/**
+ * One rule of the goal, as its parts.
+ * - Row 4 (set-joins.md#and-or-and-denying-a-whole-list): a whole-list denial, `clash(notall(Qid)) :- …`, asks about
+ *   each item ({@link notAllHits}).
+ * - A rule that reads an atom of the goal (a hinge's rules over its conditional) is what that atom brings: no part of
+ *   its own.
+ * - Row 57's channel, `via(Qid, Channel)`, is data on the reading: the question asks inside the holder's view, whatever
+ *   the channel.
+ * - Any other rule is held by a reading that is on and states the same rule, the same line but for the reading's id. A
+ *   reading under MAY (knowing.md#may) states its rule behind its gate, `maybe(Id)`: it holds the rule in the worlds
+ *   where the gate does, so a question with its own MAY, which runs without it, is answered by `couldBe`.
+ */
+function ruleHits(model: Model, p: Ready, rule: string, at: { goal: Goal; wrap: Wrap | undefined; lines: ReadonlySet<string> }): Hits[] {
+  if (NOT_ALL.test(rule)) return [notAllHits(model, p, at.wrap)];
+  if (rule.startsWith(`via(${JSON.stringify(p.qid)},`)) return [];
+  if (bodyOf(rule).some((b) => b.startsWith("holds(") && at.goal.atoms.includes(b.slice("holds(".length, -1)))) return [];
+  const qid = JSON.stringify(p.qid);
+  const states = (id: string): boolean => {
+    const name = JSON.stringify(id);
+    const line = rule.replaceAll(qid, name);
+    const end = `on(${name}).`;
+    return at.lines.has(line) || (model.atoms.has(`maybe(${name})`) && line.endsWith(end) && at.lines.has(`${line.slice(0, -end.length)}maybe(${name}), ${end}`));
+  };
+  const by = p.translation.readings.filter((id) => id !== p.qid && model.atoms.has(`on(${JSON.stringify(id)})`) && states(id));
+  return [{ yes: [], by, no: [], switches: [] }];
 }
 
 /**
- * A list-denying question ({@link deniedList}) from its items' hits. *Neither*: *yes* when every item's denial holds, *no*
- * when any item holds. *Not both*: *yes* when any item's denial holds or a stated whole-list denial covers the question
- * ({@link covering}), *no* when every item holds.
+ * Row 4 and row 21: a *not both* goal from its items' hits, each item the claim of its slot `i(Qid, K)`. *Yes* when
+ * any item's denial holds or a stated whole-list denial covers the question ({@link covering}), *no* when every item
+ * holds.
  */
-function listHits(model: Model, p: Extract<Prepared, { ok: true }>, wrap: Wrap | undefined, listed: { each: boolean; items: Claim[] }): Hits {
-  const per = listed.items.map((c) => claimHits(model, p, c, wrap));
+function notAllHits(model: Model, p: Ready, wrap: Wrap | undefined): Hits {
+  const items = [...p.translation.slots].filter(([slot]) => slot.startsWith(`i(${JSON.stringify(p.qid)},`)).map(([, s]) => s);
+  const per = items.map((s) => claimHits(model, p, s, wrap));
   const held = per.map((h) => h.yes);
-  const denied = per.map((h) => h.no);
-  const switches = [...new Set(per.flatMap((h) => h.switches))];
-  if (listed.each) return { yes: denied.every((d) => d.length) ? denied.flat() : [], no: held.flat(), switches };
-  return { yes: [...denied.flat(), ...(wrap ? [] : covering(model, p, listed.items))], no: held.every((h) => h.length) ? held.flat() : [], switches };
+  return { yes: per.flatMap((h) => h.no), by: wrap ? [] : covering(model, p, items), no: held.every((h) => h.length) ? held.flat() : [], switches: [...new Set(per.flatMap((h) => h.switches))] };
 }
 
 /**
- * Row 4: the stated whole-list denials that cover a *not both* question, as `notall(Id)`: each of the reading's items is
- * said at least by one of the question's, so the question's items cannot all hold either. The rule's gates (`on(Id)`,
- * MAY's `maybe(Id)`) must be in the model.
+ * Row 4: the readings whose whole-list denial covers a *not both* question: each of the reading's items is said at
+ * least by one of the question's, so the question's items cannot all hold either. The rule's gates (`on(Id)`, MAY's
+ * `maybe(Id)`) must be in the model.
  */
-function covering(model: Model, p: Extract<Prepared, { ok: true }>, items: readonly Claim[]): string[] {
+function covering(model: Model, p: Ready, items: readonly TermSource[]): string[] {
   const out: string[] = [];
   const asked = p.translation.site(p.qid ?? "?");
   for (const line of p.program.split("\n")) {
-    const rule = /^clash\(notall\(("(?:[^"\\]|\\.)*")\)\) :- (.*)\.$/.exec(line);
+    const rule = NOT_ALL.exec(line);
     if (!rule) continue;
     const id = unquote(rule[1]!);
     const gates = splitAtom(`b(${rule[2]})`).args.map((a) => a.trim()).filter((a) => !/^(fits|holds)\(/.test(a));
     if (id === p.qid || !gates.every((g) => model.atoms.has(g))) continue;
     const slots = [...p.translation.slots].filter(([slot]) => slot.startsWith(`i(${rule[1]},`)).map(([, s]) => s);
     const stated = p.translation.site(id);
-    const said = (s: (typeof slots)[number]): boolean => items.some((c) => !!fitsQuestion(s.claim, c, p.ctx.options, { querySite: stated, targetSite: asked }));
-    if (slots.length && slots.every(said)) out.push(`notall(${rule[1]})`);
+    const said = (s: (typeof slots)[number]): boolean => items.some((c) => !!fitsQuestion(s.claim, c.claim, p.ctx.options, { querySite: stated, targetSite: asked }));
+    if (slots.length && slots.every(said)) out.push(id);
   }
   return out;
 }
 
-function answer(verdict: SolveVerdict, model: Model, start: string[], p: Extract<Prepared, { ok: true }>, extra: SolveSwitch[]): Answer {
-  const why = explain(model, start, p.ctx);
-  const switches = (["widen", "defaults", "closedWorld"] as const).filter((s) => why.switches.includes(s) || extra.includes(s));
-  return { verdict, because: why.because, switches, left: p.translation.left };
-}
+const NONE: GoalHits = { held: false, yes: [], by: [], no: [], switches: [] };
 
 /**
- * Does the question follow from the log? *yes* when a claim it fits holds in every world (cautious consequences; the
- * clash-free worlds when there are any, R3-4), *no* when a denial that rules it out does, *unknown* otherwise.
+ * *No* by a clash with the goal (solver.md#jobs): the question as a statement, every line of it on, cannot hold with the
+ * log. `free` says the log with the question's witness has a clash-free world: then the goal is ruled out when the log
+ * with the question on has none (R3-4). When the witness alone leaves no such world, a clash of every world that rests
+ * on the question rules it out; a wrapped question's witness is outside its wrap, so that one is never asked.
+ * - Row 9 (predication.md#existence): a *no K* fence clashes with an existence question's witness.
+ * - Row 4 (set-joins.md#and-or-and-denying-a-whole-list): a whole-list denial clashes with the list it denies.
+ * The answer's model and the premises of each clash the question is behind, or why Clingo gave none.
  */
+async function ruledOut(p: Ready, free: boolean): Promise<Grounds | { why: string } | undefined> {
+  const on = p.translation.program;
+  if (!p.qid) return undefined;
+  if (free) {
+    const r = await call(`${on}\n:- clash(P).`, 1, []);
+    if (!r.ok) return { why: r.why };
+    if (!r.unsat) return undefined;
+  } else if (p.translation.wraps.get(p.qid)) return undefined;
+  // The clashes the question is behind: true in every world, else (each world with its own) in some.
+  for (const mode of free ? (["cautious", "brave"] as const) : (["cautious"] as const)) {
+    const run = await consequences(on, mode);
+    if (!run.ok) return { why: run.why };
+    const model = new Model(run.atoms);
+    const start = model.clash.flatMap((c) => {
+      const premises = clashPremises(model, c);
+      return explain(model, premises, { ...p.ctx, question: undefined }).because.includes(p.qid!) ? premises : [];
+    });
+    if (start.length) return { model, start };
+  }
+  return undefined;
+}
+
+type Grounds = { model: Model; start: readonly string[] };
+
+/** The answer, with the readings behind each of its grounds: conclusions of a model, walked back by {@link explain}. */
+function answer(verdict: SolveVerdict, h: GoalHits, p: Ready, ...grounds: Grounds[]): Answer {
+  const whys = grounds.map((g) => explain(g.model, g.start, p.ctx));
+  const switches = (["widen", "defaults", "closedWorld"] as const).filter((s) => whys.some((w) => w.switches.includes(s)) || h.switches.includes(s));
+  // A reading that states a rule of the goal itself is behind a *yes* too.
+  const ids = new Set([...whys.flatMap((w) => w.because), ...(verdict === "no" ? [] : h.by)]);
+  const order = p.translation.readings;
+  return { verdict, because: [...ids].sort((x, y) => order.indexOf(x) - order.indexOf(y)), switches, left: p.translation.left };
+}
+
 /**
  * A fill question (`ask:fillAsk`, questions.md#fill-ask) asks for a term, not yes or no: {@link follows} and
  * {@link couldBe} answer it `beyond`, with reason `fillAsk`, whatever the rows make of its blank.
@@ -363,6 +474,11 @@ function fillQuestion(question: Reading | Claim): Answer | undefined {
   return { verdict: "beyond", because: [], switches: [], left: [{ reading: question.id, construction: force.construction, key: force.key, reason: "fillAsk" }] };
 }
 
+/**
+ * Does the question follow from the log? *yes* when every part of its goal holds in every world (cautious
+ * consequences; the clash-free worlds when there are any, R3-4), *no* when a part is ruled out there or the goal
+ * clashes with the log ({@link ruledOut}), *unknown* otherwise.
+ */
 export async function follows(log: Pick<Log, "readings">, question: Reading | Claim, options: SolveOptions = {}): Promise<Answer> {
   const fill = fillQuestion(question);
   if (fill) return fill;
@@ -380,15 +496,22 @@ export async function follows(log: Pick<Log, "readings">, question: Reading | Cl
   if (!run.ok) return refused(run.why, p.translation.left);
   const model = new Model(run.atoms);
   const h = hits(model, p);
-  if (h.yes.length && h.no.length) return answer("both", model, [...h.yes, ...h.no], p, h.switches);
-  if (h.yes.length) return answer("yes", model, h.yes, p, h.switches);
-  if (h.no.length) return answer("no", model, h.no, p, h.switches);
+  if (h.held && h.no.length) return answer("both", h, p, { model, start: [...h.yes, ...h.no] });
+  if (h.no.length) return answer("no", h, p, { model, start: h.no });
+  // A goal every clash-free world holds clashes with none of them; where every world clashes, it may hold and clash.
+  const free = program !== p.program;
+  if (h.held && free) return answer("yes", h, p, { model, start: h.yes });
+  const out = await ruledOut(p, free);
+  if (out && "why" in out) return refused(out.why, p.translation.left);
+  if (h.held) return out ? answer("both", h, p, { model, start: h.yes }, out) : answer("yes", h, p, { model, start: h.yes });
+  if (out) return answer("no", NONE, p, out);
   return { verdict: "unknown", because: [], switches: [], left: p.translation.left };
 }
 
 /**
- * Could the question be so? *yes* when a claim it fits holds in some world (brave consequences; the clash-free worlds
- * when there are any, R3-4), *no* when a denial that rules it out holds in every world, *unknown* otherwise.
+ * Could the question be so? *yes* when its goal holds in some world (brave consequences; the clash-free worlds when
+ * there are any, R3-4), *no* when a part of it is ruled out in every world or the goal clashes with the log
+ * ({@link ruledOut}), *unknown* otherwise.
  */
 export async function couldBe(log: Pick<Log, "readings">, question: Reading | Claim, options: SolveOptions = {}): Promise<Answer> {
   const fill = fillQuestion(question);
@@ -403,14 +526,17 @@ export async function couldBe(log: Pick<Log, "readings">, question: Reading | Cl
   if (!brave.ok) return refused(brave.why, p.translation.left);
   const some = new Model(brave.atoms);
   const b = hits(some, p);
-  if (b.yes.length) {
+  if (b.held) {
     // In some world: only what is in every world is *no*, so a brave denial alone does not settle it.
-    return answer("yes", some, b.yes, p, b.switches);
+    return answer("yes", b, p, { model: some, start: b.yes });
   }
   const cautious = await consequences(program, "cautious");
   if (!cautious.ok) return refused(cautious.why, p.translation.left);
   const every = new Model(cautious.atoms);
   const c = hits(every, p);
-  if (c.no.length) return answer("no", every, c.no, p, c.switches);
+  if (c.no.length) return answer("no", c, p, { model: every, start: c.no });
+  const out = await ruledOut(p, program !== p.program);
+  if (out && "why" in out) return refused(out.why, p.translation.left);
+  if (out) return answer("no", NONE, p, out);
   return { verdict: "unknown", because: [], switches: [], left: p.translation.left };
 }

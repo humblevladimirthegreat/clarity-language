@@ -288,9 +288,25 @@ describe("solve: limits", () => {
     assert.match((await clashes(log("clash", ["s1"]), { ...base, maxBytes: 100 })).refused ?? "", /too large/);
   });
 
-  it("a question with a frame that has no row is beyond", async () => {
-    // A *because* hinge on a question has no row (R4e-4 covers only if, only if and iff).
-    assert.equal((await follows(log("hinges", ["h3"]), q("zalazun vehohel thahum blarl zazozon vowurol."), base)).verdict, "beyond");
+  it("a question with a frame that has a statement row is asked inside the term the row writes", async () => {
+    // A *because* hinge on a question asks both claims and the `cause` between them, as its statement claims them.
+    const because = "zalazun vehohel thahum blarl zazozon vowurol.";
+    assert.equal((await follows(log("hinges", ["h3"]), q(because), base)).verdict, "unknown");
+    assert.equal((await follows(log("hinges", [], [because]), q(because), base)).verdict, "yes");
+    // A frame with no statement row is beyond, through the `left` entry the statement gets.
+    const a = await follows(log("hinges", ["h3"]), q("zodozel zual vowurol."), base);
+    assert.deepEqual([a.verdict, a.left.map((l) => l.key)], ["beyond", ["joinSeries:ua"]]);
+  });
+
+  it("a rule of the goal is held behind MAY's gate only in the worlds where the gate holds", async () => {
+    // MAY over a universal gates its rule on `maybe(Id)`: the plain question could be so, and does not follow.
+    const every = "zual gogozel vezuvel.";
+    const may = log("hinges", [], [`thomam ${every}`]);
+    assert.deepEqual([(await follows(may, q(every), base)).verdict, (await couldBe(may, q(every), base)).verdict], ["unknown", "yes"]);
+    // The question's own MAY runs without it, as `couldBe`; another kind's rule is not the same rule.
+    const own = await follows(may, q(`yel thomam ${every}`), base);
+    assert.deepEqual([own.verdict, own.because, own.switches], ["yes", ["t:0.0"], ["couldBe"]]);
+    assert.equal((await couldBe(may, q("zual godozel vezuvel."), base)).verdict, "unknown");
   });
 
   it("splitAtom keeps strings and nested terms whole", () => {
@@ -868,6 +884,41 @@ describe("solve: faithfulness (the 2026-11-19 triage, fixture solve-faithful)", 
     // Both items held: no to each.
     assert.deepEqual(await ask(["zazozon vowurol.", "zazozon veruvol."], notAll), ["no", "t:0.0 t:0.1"]);
     assert.deepEqual(await ask(["zazozon vowurol.", "zazozon veruvol."], neither), ["no", "t:0.0 t:0.1"]);
+  });
+
+  it("a set join between clauses answers its own question (joins.md#clause-joins, row 62)", async () => {
+    const said = (...texts: string[]) => logOf(texts.map((text, at) => ({ speaker: "a", at, text })), tables);
+    const both = "zalazun veruvol xal zahelan vezuvel.";
+    for (const job of [follows, couldBe]) {
+      const a = await job(said(both), q(`yel ${both}`), base);
+      assert.deepEqual([a.verdict, a.because], ["yes", ["t:0.0"]]);
+    }
+    // One member alone leaves the other open.
+    assert.equal((await follows(said("zalazun veruvol."), q(`yel ${both}`), base)).verdict, "unknown");
+  });
+
+  it("a question the log clashes with is answered no: a whole-list denial and the list it denies (rows 4 and 11)", async () => {
+    const said = (...texts: string[]) => logOf(texts.map((text, at) => ({ speaker: "a", at, text })), tables);
+    const ask = async (texts: string[], asked: string, job = follows) => {
+      const a = await job(said(...texts), q(asked), base);
+      return [a.verdict, a.because.join(" ")];
+    };
+    const notBoth = "zazozon zalazun zal zul vowurol.";
+    // The list as a statement gives each member's claim (row 11), and the two together are the denial's clash.
+    for (const job of [follows, couldBe]) assert.deepEqual(await ask([notBoth], "zazozon zalazun zal vowurol.", job), ["no", "t:0.0"]);
+    // A place claim's landmark list is at each landmark (row 75's list, as a statement), so the same holds of places.
+    const notBothPlaces = "zazozon el blohahal blezahol blal blul.";
+    assert.deepEqual(await ask([notBothPlaces], "zazozon el blohahal blezahol blal."), ["no", "t:0.0"]);
+    assert.deepEqual(await ask([notBothPlaces, "zazozon el blohahal."], "zazozon el blezahol."), ["no", "t:0.0 t:0.1"]);
+    assert.deepEqual(await ask(["zazozon el blohahal blezahol blal."], "zazozon el blezahol."), ["yes", "t:0.0"]);
+    assert.deepEqual((await clashes(said(notBothPlaces, "zazozon el blohahal blezahol blal."), base)).clashes.map((c) => c.readings), [["t:0.0", "t:0.1"]]);
+    // One member alone does not clash; with the other stated, it does, and both readings are behind the answer.
+    assert.deepEqual(await ask([notBoth], "zazozon vowurol."), ["unknown", ""]);
+    assert.deepEqual(await ask([notBoth, "zazozon vowurol."], "zalazun vowurol."), ["no", "t:0.0 t:0.1"]);
+    // Inside a holder's view the question clashes with nothing the speaker says.
+    assert.deepEqual(await ask([notBoth, "zazozon vowurol."], "zalazun theyomazozon vowurol."), ["unknown", ""]);
+    // Where every world of the log clashes already, a stated claim and the fence against it are both.
+    assert.deepEqual(await ask(["zodozel vuzuvem.", "zul godozel vuzuvem."], "yel zodozel vuzuvem."), ["both", "t:0.0 t:0.1"]);
   });
 
   it("SHARED /ɡ/ after a join: a detail of each first-mention member; isa of each named member with no verb", async () => {

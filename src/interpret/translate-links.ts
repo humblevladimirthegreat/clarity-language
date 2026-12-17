@@ -194,7 +194,9 @@ export function talkRules(tr: Translator, reading: Reading, talk: Talk, out: str
     const lines = tr.witnesses.get(to.id);
     if (!had && lines) {
       tr.witnesses.delete(to.id);
-      tr.witnesses.set(reading.id, new Set([...(tr.witnesses.get(reading.id) ?? []), ...lines]));
+      const own = tr.witnesses.get(reading.id) ?? new Map<string, number>();
+      for (const [line, times] of lines) own.set(line, (own.get(line) ?? 0) + times);
+      tr.witnesses.set(reading.id, own);
     }
   }
   const prior = talk.therefore ? tr.plainTerms.get(talk.therefore) : undefined;

@@ -485,6 +485,7 @@ export function listItems(tr: Translator, reading: Reading, claim: Claim, list: 
 
 export function pool(tr: Translator, reading: Reading, text: string, claim: Claim, sign: number): void {
   if (/\bX\d*\b/.test(text)) return;
+  if (tr.top !== undefined && tr.top === tr.options.asked && !tr.asked.has(text)) tr.asked.set(text, { reading: reading.id, claim: pooled(tr, claim, reading) });
   if (!tr.terms.has(text)) tr.terms.set(text, { reading: reading.id, claim: pooled(tr, claim, reading) });
   if (sign < 0) tr.denied.add(text);
 }

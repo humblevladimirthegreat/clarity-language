@@ -32,7 +32,7 @@ import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailR
 import { clauseList, duringOf, duringRules, excepted, linkedListener, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
 import { alsoSays, groundsOf, reportedQuestion, sayData, sayNoLonger, wrapOf, zoneOf } from "./translate-say.js";
 import { readingPair } from "./translate-pairs.js";
-import { noteFrames, settleNoteSlots, takeNoteSlot } from "./translate-holder.js";
+import { noteFrames, settleNoteSlots, takeNoteSlot, zoneParts } from "./translate-holder.js";
 import { filledHeads, filledRules, viewClashes, viewWrap, type RuleFill } from "./translate-rows.js";
 import { motiveOf, motiveRow, sakeOf, sakeRow } from "./translate-sake.js";
 import { although, expectationHolder } from "./translate-although.js";
@@ -121,13 +121,19 @@ export type Zone = Exclude<ReturnType<typeof zoneOf>, Why>;
 /** What the body writes each head's rule with ({@link Translator.headRules}). */
 export type HeadShape = { open: boolean; list: Term | undefined; denial: ListTerm | undefined; second: ListTerm | undefined; zone: Zone | undefined; mayOver: MayOver | undefined };
 /** One reading as `reading` checked it, for the steps that write it (`claimReading`, `closeReading`). */
-type Checked = { reading: Reading; frames: Frames; ctx: Ctx; out: string[]; mayOver: MayOver | undefined; wrapped: Wrap | undefined; own: ReturnType<typeof ownChannel>; acts: Frame[]; talk: Talk; carriedChannel: Link | undefined; carriedNotional: Link | undefined };
+type Checked = { reading: Reading; frames: Frames; ctx: Ctx; out: string[]; mayOver: MayOver | undefined; wrapped: Wrap | undefined; own: ReturnType<typeof ownChannel>; acts: Frame[]; talk: Talk; carriedChannel: Link | undefined; carriedNotional: Link | undefined; askers: Frame[] };
 
+
+/** Where a member list sits in its claim: its role or predicate place, or the kind of the place detail that hosts it. */
+const placeIn = (claim: Claim, l: Term): string => claim.details.find((d) => d.hosted === l)?.kind ?? placeOf(claim, l);
 
 export class Translator {
   readonly lines: string[] = [];
   readonly readings: ReadingId[] = [];
   readonly terms = new Map<string, TermSource>();
+  /** The asked reading's own pooled terms (`TranslateOptions.asked`), and the top-level reading being written. */
+  readonly asked = new Map<string, TermSource>();
+  top: ReadingId | undefined;
   readonly slots = new Map<string, TermSource>();
   /** Row 62: each group that is an item of an *or* list or a denial, its slot `i(Key, K)` with its term `grp(Key, K)`. */
   readonly groups = new Map<string, string>();
@@ -150,7 +156,7 @@ export class Translator {
   newMembers = new Set<Term>();
   readonly wraps = new Map<ReadingId, Wrap>();
   readonly holders = new Map<string, string>();
-  readonly witnesses = new Map<ReadingId, Set<string>>();
+  readonly witnesses = new Map<ReadingId, Map<string, number>>();
   /** Each top-level reading's turn and its place in the log's entries, when they are given. */
   readonly turnOf = new Map<ReadingId, { entry: LogEntry; turn: number }>();
   /** The log's readings by id, for a link that names one (a backward stand-in's sentence). */
@@ -472,8 +478,8 @@ export class Translator {
     const from = ctx.out.length;
     this.rule(ctx, head, [], kind);
     if (ctx.choice) return;
-    const lines = this.witnesses.get(ctx.reading.id) ?? new Set<string>();
-    ctx.out.slice(from).forEach((l) => lines.add(l));
+    const lines = this.witnesses.get(ctx.reading.id) ?? new Map<string, number>();
+    ctx.out.slice(from).forEach((l) => lines.set(l, (lines.get(l) ?? 0) + 1));
     this.witnesses.set(ctx.reading.id, lines);
   }
 
@@ -628,7 +634,9 @@ export class Translator {
   framedReading(reading: Reading, acts: Frame[], talk: Talk): void {
     // R4c-8 (D8): a channel on your own claim, with any stance number, is row 1; the frames go to the notes.
     const own = ownChannel(reading);
-    const frames = this.readingFrames(reading, own?.frames, true);
+    // Row 63 in a question (contrary-to.md#contrary-to-stance): `uom` and what follows it stay the asker's, in the notes.
+    const askers = this.options.asked === reading.id ? reading.frames.filter((f) => f.key === "hookJob:zone") : [];
+    const frames = this.readingFrames(reading, new Set([...(own?.frames ?? []), ...askers]), true);
     // Row 6: *no longer* over a say word (the phase rows' pair exception); any other unrowed frame has no row.
     if (frames.other) return frames.other.family === "phase" && frames.say ? sayNoLonger(this, reading, frames.other) : this.leave(reading, { construction: frames.other.construction, key: frames.other.key, reason: "noRow" });
     const carriedChannel = carriedChannelOf(reading);
@@ -653,7 +661,7 @@ export class Translator {
       const likely = this.likely(frames.likely, ctx);
       if (likely !== true) return this.leave(reading, likely);
     }
-    this.claimReading({ reading, frames, ctx, out, mayOver, wrapped, own, acts, talk, carriedChannel, carriedNotional });
+    this.claimReading({ reading, frames, ctx, out, mayOver, wrapped, own, acts, talk, carriedChannel, carriedNotional, askers });
   }
 
   /** A reading's new-member frames are used, and what each brings in (a list's members too) joins `newMembers`. */
@@ -753,6 +761,7 @@ export class Translator {
     this.use(r.carriedChannel);
     const denied = mayDenied(reading);
     this.use(frames.may, frames.mayHost, frames.likely, ...frames.standalone, ...noteFrames(frames));
+    for (const zone of r.askers) this.use(...zoneParts(reading, zone));
     if (denied) this.useDenied(reading, denied);
     this.useSharedLinks();
     // R1-3: a first mention in a nested reading is written as its kind, as one under a hinge is.
@@ -778,6 +787,7 @@ export class Translator {
     if (denied) this.notes.push({ reading: reading.id, frame: reading.stanceLists![0]!.inner?.[0] ?? denied });
     frames.standalone.forEach((frame) => this.notes.push({ reading: reading.id, frame }));
     noteFrames(frames).forEach((frame) => this.notes.push({ reading: reading.id, frame }));
+    r.askers.forEach((frame) => this.notes.push({ reading: reading.id, frame }));
     if (own) own.frames.forEach((frame) => this.notes.push({ reading: reading.id, frame }));
     if (frames.notional) this.notes.push({ reading: reading.id, frame: frames.notional });
     else if (carriedNotional && this.used.has(carriedNotional)) this.notes.push({ reading: reading.id, frame: { ...carriedNotional, construction: carriedNotional.key } });
@@ -1143,6 +1153,14 @@ export class Translator {
     return shared && ctx.asserted === true && list.members.every((m) => this.newMembers.has(m)) ? shared : undefined;
   }
 
+  /** Member `j` of a member list, as the claim writes it in the list's place: a landmark as its place detail writes one (row 75). */
+  member(claim: Claim, l: ListTerm, j: number, ctx: Ctx): string {
+    const m = l.members[j]!;
+    const place = placeIn(claim, l);
+    if (claim.details.some((d) => d.hosted === l)) return this.term(m, place, { ...ctx, asserted: false });
+    return claim.predicate.includes(l) ? this.kind(m, `${place}${j + 1}`, ctx) : this.term(m, `${place}${j + 1}`, ctx);
+  }
+
   members(reading: Reading, claim: Claim, ctx: Ctx, lists = claimMemberLists(claim, reading)): void {
     if (!lists.size) return;
     const say = ctx.wrap?.kind === "say" ? ctx.wrap : undefined;
@@ -1158,7 +1176,7 @@ export class Translator {
       for (const link of reading.links) if (link.kind === "pairing" && group.some((l) => l.join && link.words.includes(l.join))) this.use(link);
       group.forEach((l, i) => {
         this.use(l);
-        const place = placeOf(claim, l);
+        const place = placeIn(claim, l);
         const ls = this.term(l, place, ctx);
         const v = group.length > 1 ? `X${i + 1}` : "X";
         subst.set(l, { text: v });
@@ -1166,7 +1184,7 @@ export class Translator {
         for (const m of excepted(this, reading.id, l)) body.push({ atom: `${v}!=${m}` });
         const shared = claim.predicate.includes(l) ? undefined : this.sharedDetails(l, ctx);
         l.members.forEach((m, j) => {
-          const enc = claim.predicate.includes(l) ? this.kind(m, `${place}${j + 1}`, ctx) : this.term(m, `${place}${j + 1}`, ctx);
+          const enc = this.member(claim, l, j, ctx);
           this.facts.add(`member(${ls},${enc},${j + 1}).`);
           for (const d of shared ?? []) this.witness(ctx, `detail(${enc},${this.detail(d, ctx)})`, "detail");
         });
@@ -1183,8 +1201,7 @@ export class Translator {
         const s: Subst = new Map(ctx.subst);
         for (const l of group) {
           const m = asMember(l.members[j]!, l);
-          const place = placeOf(claim, l);
-          s.set(l, { text: claim.predicate.includes(l) ? this.kind(l.members[j]!, `${place}${j + 1}`, ctx) : this.term(l.members[j]!, `${place}${j + 1}`, ctx) });
+          s.set(l, { text: this.member(claim, l, j, ctx) });
           c = replaceTerm(c, l, m);
         }
         const skipped = group.some((l) => excepted(this, reading.id, l).includes(s.get(l)!.text));
@@ -1388,11 +1405,15 @@ export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogE
   const dropped = dropAsides(log.readings);
   let program: string;
   try {
-    for (const reading of log.readings) t.reading(reading);
+    for (const reading of log.readings) {
+      t.top = reading.id;
+      t.reading(reading);
+    }
+    t.top = undefined;
     for (const id of t.readings) for (const frame of dropped.asides.get(id) ?? []) t.notes.push({ reading: id, frame });
     program = t.finish();
   } finally {
     dropped.restore();
   }
-  return { program, readings: t.readings, terms: t.terms, slots: t.slots, left: t.left, notes: t.notes, wraps: t.wraps, witnesses: t.witnesses, holders: t.holders, accounting: t.accounting, site: (id) => t.site(id), conditionals: t.conditionals, conditionalFits: t.conditionalFits };
+  return { program, readings: t.readings, terms: t.terms, asked: t.asked, slots: t.slots, left: t.left, notes: t.notes, wraps: t.wraps, witnesses: t.witnesses, holders: t.holders, accounting: t.accounting, site: (id) => t.site(id), conditionals: t.conditionals, conditionalFits: t.conditionalFits };
 }

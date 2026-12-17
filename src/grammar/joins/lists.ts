@@ -47,7 +47,7 @@ export const grammar = {
             title: "Membership; *respectively* pairs by index",
             keys: "`joinSeries:a`, steps `memberList`, `claimMemberLists`, `collective`, `openCount`",
             anchors: "`joins.md#and-lists-a`, `list-structure.md#respectively`",
-            program: "The claim keeps its list term, and `holds(T[X]) :- member(ls(Id, z), X, G), on(Id).`; paired, `holds(T[X, Y]) :- member(ls(Id, z), X, G), member(ls(Id, d), Y, G), on(Id).` Two unpaired lists, a collective `-x` verb, and a counted object with no `/h/` per-member count (`hrubal bleyel`) get no `member` facts",
+            program: "The claim keeps its list term, and `holds(T[X]) :- member(ls(Id, z), X, G), on(Id).`; paired, `holds(T[X, Y]) :- member(ls(Id, z), X, G), member(ls(Id, d), Y, G), on(Id).` A verbless place claim's landmark list is one of the claim's lists, as it is to a denial (row 75): `holds(be(z(A), w(dt(.., X, w)))) :- member(ls(Id, place), X, G), on(Id).` (`zazozon el blohahal blezahol blal.`). Two unpaired lists, a collective `-x` verb, and a counted object with no `/h/` per-member count (`hrubal bleyel`) get no `member` facts",
           },
         },
         { fn: "Translator.verbJoin",
