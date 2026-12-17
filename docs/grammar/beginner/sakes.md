@@ -294,7 +294,7 @@ row word.xFamily.sake | word | allowed
   accept: zazozon vezuyol thuwatham.
   teach: zazozon vezuyol thuwatham.
 row word.reading.sake | word | allowed
-  slot: th {overlay.sake}
+  slot: g|th reading sake
   reads: frame:sake | family sake | reach clause | key lexReading:sake
   prefer: slot late
   solve: fn motiveRow

@@ -245,7 +245,7 @@ The last pair has no `wa` or `wu`. `ra` alone is *more than one* with the number
 stamp: #quasi-n | rows 8107d3533b67 | prose 18f0e8933ce1 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.quasiN | word | allowed
-  slot: family x body(markers ru, digits 1, tails wu)
+  slot: family x body(markers ru, groups ..0, exponent sign - value 1..2)
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#quasi-with-a-number-of-parts
   accept: zruwudoxewum vayebel.
@@ -417,7 +417,7 @@ row numeric.body.groups | word | allowed
   teach: zalazun dragethemomomoxobeval vayebel.
   reject: zragethegexezuyol vayebel. (thousandsGroup)
 row numeric.body.privativeLong | word | allowed
-  slot: family x body(markers ru, digits 2..)
+  slot: family x body(markers ru, digits 2.., tails none) ; family x body(markers ru, digit 1.., exponent value 1..)
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#longer-part-count, numeric-derivation.md#part-count-with-exponent
   accept: zrudodoxezuyol vayebel.
@@ -489,7 +489,7 @@ As a free number after a noun, `-12` is a [fraction](/measures-and-percent#fract
 stamp: #part-count-with-exponent | rows c3b4f5a8349d | prose becd2990966a | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.partsExponent | word | allowed
-  slot: family x body(markers ra, digits 2.., tails wa|wu)
+  slot: family x body(markers ra, digit 1.., exponent value 1..)
   reads: label | key xFamily:numeric
   accept: zrawubayazaxaram vayebel.
   teach: zalazun drawageyagexobeval vayebel.
@@ -515,7 +515,7 @@ Pick the exponent for a count you would write that way as a free number, such as
 stamp: #thousands-of-a-kind | rows 9719fd7689a5 | prose dcc17c583215 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.magnitude | word | allowed
-  slot: family x body(markers ra, digits 1.., tails wa)
+  slot: family x body(markers ra, groups ..0, exponent sign + value 1..)
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#thousands-of-a-kind, numeric-derivation.md#thousands-of-a-kind
   accept: zrawagexolamal vayebel.
@@ -655,7 +655,7 @@ The role letter says what the total wipe applies to, as it does for `+0`:
 stamp: #rank-annihilated-morph-0e | rows 8361e422d955 | prose 883ec659af43 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.rankWiped | word | allowed
-  slot: family x body(markers ro, digits 1, tails wa)
+  slot: family x body(markers ro, tails mowa)
   reads: label | key xFamily:numeric
   accept: zromowaxamahum vayebel.
   teach: zromowaxamahum
@@ -875,13 +875,13 @@ Choose between the two as you do for a plain label. Use the prefix when the code
 stamp: #hyperbole-sense | rows 095c61f8fe52 | prose d0d439a5b498 | confirmed by agent 2026-12-17, prose unchanged
 rows: 2 (src/grammar/numeric-prefixes.ts)
 row numeric.body.hyperbole | word | allowed
-  slot: family x body(markers ra|ro, digits 1.., tails wa|wu)
+  slot: family x body(markers ra|ro, tails bawa|bawu) ; family x body(markers ra|ro, digits 1.., tails wa|wu)
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#hyperbole-sense, numeric-derivation.md#hyperbole-sense, numeric-derivation.md#hyperbole-sense
   accept: zrabawaxazulam vayebel.
   teach: zazozon drabawaxazulam vayebel.
 row numeric.body.hyperboleMinus | word | allowed
-  slot: family x body(markers ru, digits 1.., tails wa|wu)
+  slot: family x body(markers ru, tails bawa|bawu) ; family x body(markers ru, digits 1.., tails wa|wu)
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#hyperbole-sense
   accept: zrubawaxazulam vayebel.

@@ -624,7 +624,7 @@ form thabem = INTUITION | job intuition | set overlay.evidential
 form thabel = INTUITION.strong | job intuitionStrong | set overlay.evidential
 form thaber = INTUITION.weak | job intuitionWeak | set overlay.evidential
 row resolve.carry.channel | reach | allowed
-  slot: th {overlay.evidential}
+  slot: th {overlay.evidential} ; th holder on evidential +x
   reach: priorSentence
   reads: link | key carry:channel
   accept: zazozon thebam vowurol. xalazun zalen vehohel.

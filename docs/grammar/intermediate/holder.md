@@ -46,7 +46,7 @@ family holder | seat body | order covers | forms xFamily:holder/clause
   asks: changes what a question asks
   boundary: holder | member blocks, standInDependent passes (nesting), slotDependent passes (nesting), grounds passes (link), island passes (nesting), quote blocks, aside blocks
 row word.xFamily.holder | word | allowed
-  slot: th {parser.HOLDER_HOST_KINDS} -l|m|r +x
+  slot: th {parser.HOLDER_HOST_KINDS} +x
   reads: frame:holder | family holder | reach clause | key xFamily:holder
   compare: byReferent then byRoot
   prefer: slot late | implied when absent: carried | realizer placeStanceWords
@@ -59,7 +59,7 @@ row word.xFamily.holder | word | allowed
   teach: zalazun theyomazozon vudurul. ; zalazun thebamazozon vudurul. ; zalazun thomamazozon vudurul. ; zalazun theyolazozon vudurul. ; zalazun thebarazozon vudurul. ; zalazun thomarazozon vudurul. ; zazozon vowurol. zalazun theyomazozor vudurul. ; zalazun theyomazozonx vudurul. ; zalazun theyomeyelx vudurul. ; zalazun theyomeyel vudurul. ; xazozon theyomalen zalazun vudurul. ; theyomeyen zalazun vudurul. ; zalazun theyomazozon vudurul. zalazun vezuvel. ; zazozon vowurol theyomalazun thezem blerulal.
   reject: theyomeyenx zalazun vudurul.
 row resolve.carry.holder | reach | allowed
-  slot: th {parser.HOLDER_HOST_KINDS} -l|m|r +x
+  slot: th {parser.HOLDER_HOST_KINDS} +x
   reach: priorSentence
   reads: link | key carry:holder
   accept: zalazun theyomazozon vudurul. zalazun vehohel.

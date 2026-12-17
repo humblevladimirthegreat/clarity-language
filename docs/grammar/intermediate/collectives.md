@@ -320,9 +320,9 @@ A character trait is likewise a plain `/ɡ/` word, plus `hual` *always*. Here th
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #addressing-several-people | rows 7dba092a1d44 | prose ad27aa84c97e | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/plurality.ts)
-form awan = you (the listener) | job listener | set closed.pronoun
+form awanx = you all | job youAll | set closed.pronoun
 row link.addressees | predicate | allowed
-  slot: root awan {closed.pronoun}
+  slot: root awanx {closed.pronoun}
   reads: link | key slot:addressees
   predicate: buildHeadTerm (kept as code)
   also cites: collectives.md#addressing-several-people, plurality.md#person-role-x, collectives.md#vocatives-y

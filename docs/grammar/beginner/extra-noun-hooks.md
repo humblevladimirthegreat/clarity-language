@@ -41,7 +41,7 @@ stamp: #extra-noun-stacked-vowels-and-loose-m | rows 3c7f973d4d2b | prose 7b4677
 rows: 9 (src/grammar/hooks/core.ts)
 form ael / aem / al / am / aol / aom / el / em / oel / oem / ol / om / ual / uam / uel / uem / ul / um / uol / uom | set parser.EXTRA_NOUN_HOOKS
 row sentence.hookUnit.ExtraNoun | placement | allowed
-  slot: {parser.EXTRA_NOUN_HOOKS} job extraNoun
+  slot: {parser.EXTRA_NOUN_HOOKS} job extraNoun ; hook -n job extraNoun
   template: [clause] hook:({parser.EXTRA_NOUN_HOOKS} job extraNoun) landmark:b
   reads: detail:place | key hookJob:extraNoun
   prefer: slot detailsAfter | realizer extraNounDetail
