@@ -132,10 +132,36 @@ describe("grammar row check", () => {
   });
 
   it("checks a set row as its member rows, each with its own witnesses", () => {
-    const row: ConstructionRow = { ...base, id: "turn", slots: [{ set: "closed.turn" }], eachMember: true, accept: ["{member} zazozon vowurol."], reject: [] };
-    assert.deepEqual(check(row), { rows: 4, findings: [] });
+    const row: ConstructionRow = { ...base, id: "turn", slots: [{ set: "parser.DIRECTIVE_ACTS" }], eachMember: true, accept: ["{member} zazozon vowurol."], reject: [] };
+    assert.deepEqual(check(row), { rows: 6, findings: [] });
     const bad = check({ ...row, accept: ["{member} zazozon vowurol?"] }).findings;
-    assert.deepEqual(bad.map((f) => f.row), ["turn.yal", "turn.yel", "turn.yol", "turn.yul"]);
+    assert.deepEqual(bad.map((f) => f.row), ["turn.yol", "turn.yom", "turn.yor", "turn.yul", "turn.yum", "turn.yur"]);
+  });
+
+  it("holds each accept witness of an allowed row with slots to a word a slot picks out, a set row's shared witness to any member", () => {
+    const missed = (text: string) => `\`${text}\` holds no word that one of the row's slots picks out: restate the slots as the parser reads them, or give a witness that uses the row (grammar-tables.md#settling)`;
+    const row: ConstructionRow = { ...base, id: "fixture.act", slots: [{ set: "parser.DIRECTIVE_ACTS" }], accept: ["yol zazozon vowurol.", "zazozon vowurol."], reject: [] };
+    assert.deepEqual(check(row).findings.map((f) => [f.row, f.kind, f.message]), [["fixture.act", "accept", missed("zazozon vowurol.")]]);
+    // `yum zazozon vowurol.`, written with no {member}, is every member's: any member's word holds it.
+    const set: ConstructionRow = { ...row, id: "turn", eachMember: true, accept: ["{member} zazozon vowurol.", "yum zazozon vowurol."] };
+    assert.deepEqual(check(set).findings, []);
+    assert.deepEqual(check({ ...set, accept: ["{member} zazozon vowurol.", "zazozon vowurol."] }).findings.map((f) => f.row), ["turn.yol", "turn.yom", "turn.yor", "turn.yul", "turn.yum", "turn.yur"]);
+  });
+
+  it("holds a slot's number body to a family, and a prefixTwin to a numeric prefix row with the same bodies", () => {
+    const body = { markers: ["ro"] };
+    const prefix: GrammarFile = { file: "src/grammar/numeric-prefixes.ts", constructions: [{ ...base, id: "numeric.fixture", slots: [{ body, family: ["x"] }], accept: [] }] };
+    const word: ConstructionRow = { ...base, id: "number.fixture", slots: [{ body, family: ["number"] }], accept: [], prefixTwin: "numeric.fixture" };
+    const rules = (...rows: ConstructionRow[]) =>
+      checkGrammarFiles([prefix, fileWith(...rows)], { tables, readPage }).findings.filter((f) => f.kind === "field").map((f) => `${f.file} ${f.row}: ${f.message}`);
+    assert.deepEqual(rules(word), []);
+    assert.deepEqual(rules({ ...word, slots: [{ body }] }), [
+      "src/grammar/fixture.ts number.fixture: a slot states a number body and no family: say which family it picks out (`family: [\"number\"]` for a number word, `[\"x\"]` for a numeric prefix), since a body alone picks out both",
+    ]);
+    assert.deepEqual(rules({ ...word, slots: [{ body: { markers: ["ra"] }, family: ["number"] }] }), [
+      "src/grammar/fixture.ts number.fixture: its slots' bodies ({\"markers\":[\"ra\"]}) are not those of its prefixTwin numeric.fixture ({\"markers\":[\"ro\"]})",
+    ]);
+    assert.deepEqual(rules({ ...word, prefixTwin: "sentenceEndMark" }, base), ["src/grammar/fixture.ts number.fixture: prefixTwin sentenceEndMark is no row of src/grammar/numeric-prefixes.ts"]);
   });
 });
 
@@ -377,7 +403,7 @@ describe("grammar row class fields", () => {
     checkGrammarFiles([{ ...fileWith(...rows), families }], { tables, readPage }).findings.filter((f) => f.kind === "field").map((f) => `${f.row}: ${f.message}`);
 
   it("passes an idKey, a set row's idKey template, a class anchor to a section or a page, and one note per key", () => {
-    const set: ConstructionRow = { ...base, id: "turn", slots: [{ set: "closed.turn" }], eachMember: true, accept: ["{member} zazozon vowurol."], reject: [], idKey: "turn:{member}" };
+    const set: ConstructionRow = { ...base, id: "turn", slots: [{ set: "parser.DIRECTIVE_ACTS" }], eachMember: true, accept: ["{member} zazozon vowurol."], reject: [], idKey: "turn:{member}" };
     const rows: ConstructionRow[] = [
       { ...base, idKey: "unit:fixture" },
       set,
@@ -554,8 +580,8 @@ describe("grammar row fields", () => {
     assert.deepEqual(slotted({ answer: [] }), ["partner slot answer names nothing; omit it"]);
     assert.deepEqual(slotted({ overlayKind: ["plans"] }), ["partner slot overlay kind plans is not in OVERLAY_KINDS"]);
     assert.deepEqual(slotted({ set: "parser.LINKER_ENGLISH", notSet: "parser.LINKER_ENGLISH" }), ["partner slot names parser.LINKER_ENGLISH in both set and notSet; no word is both"]);
-    assert.deepEqual(slotted({ body: { groupCount: {} } }), ["partner slot body groupCount bounds nothing: give it a min, a max or both"]);
-    assert.deepEqual(slotted({ body: { groupCount: { min: 2, max: 1 } } }), ["partner slot body groupCount min 2 is above its max 1"]);
+    assert.deepEqual(slotted({ body: { groupCount: {} }, family: ["number"] }), ["partner slot body groupCount bounds nothing: give it a min, a max or both"]);
+    assert.deepEqual(slotted({ body: { groupCount: { min: 2, max: 1 } }, family: ["number"] }), ["partner slot body groupCount min 2 is above its max 1"]);
   });
 
   it("reads a slot's x-family parts and bl: lists that name one at least, a count of 0 to 2, and bl not beside notBl", () => {
@@ -593,7 +619,7 @@ describe("grammar row fields", () => {
   });
 
   it("reads a slot's number body: bounds that bound, tails apart from notTails, and a value on a plain body", () => {
-    const bodied = (body: object) => fieldsOf({ ...partner, partner: { ...partner.partner!, slot: { body } } } as ConstructionRow);
+    const bodied = (body: object) => fieldsOf({ ...partner, partner: { ...partner.partner!, slot: { body, family: ["number"] } } } as ConstructionRow);
     assert.deepEqual(bodied({ markers: ["ro"], digits: { min: 1 }, plain: false, value: { max: 1 } }), ["partner slot body value reads a plain body only, so it never holds with plain: false"]);
     assert.deepEqual(bodied({ markers: ["ro"], digits: { min: 0, max: 0 }, special: true, notTails: ["wu"], value: { min: 2 } }), []);
     assert.deepEqual(bodied({ digits: { min: 2, max: 1 } }), ["partner slot body digits min 2 is above its max 1"]);
@@ -639,12 +665,12 @@ describe("grammar row fields", () => {
     assert.deepEqual(fieldsOf({ ...sides, partner: { ...sides.partner!, except: afterExcept } }), [except]);
     assert.deepEqual(fieldsOf({ ...after, partner: { ...after.partner!, except: [] } }), ["partner except names no pair; omit it"]);
     // A hosted partner's amount, and an except pair's amount, on the word after the host only.
-    const hosted = { ...after.partner!, amount: { body: { sign: ["+" as const] } }, except: [{ ...after.partner!.except![0]!, amount: { body: {} } }] };
+    const hosted = { ...after.partner!, amount: { body: { sign: ["+" as const] }, family: ["number" as const] }, except: [{ ...after.partner!.except![0]!, amount: { body: {}, family: ["number" as const] } }] };
     assert.deepEqual(fieldsOf({ ...after, partner: hosted }), []);
-    assert.deepEqual(fieldsOf({ ...sides, partner: { ...sides.partner!, amount: { body: {} } } }), [
+    assert.deepEqual(fieldsOf({ ...sides, partner: { ...sides.partner!, amount: { body: {}, family: ["number"] } } }), [
       "partner amount goes on a row's adjacent partner after the word, required or forbidden, with no scope",
     ]);
-    assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, amount: { body: { sign: [] } } } }), ["partner amount body sign names no sign; omit it"]);
+    assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, amount: { body: { sign: [] }, family: ["number"] } } }), ["partner amount body sign names no sign; omit it"]);
     assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, except: [{ ...hosted.except[0]!, amount: { kind: "acts" as never } }] } }), ["partner except amount kind acts is not in WORD_KINDS"]);
     const when = { ...after.partner!, slot: { letters: ["b" as const] } };
     assert.deepEqual(fieldsOf({ ...partner, at: ["afterLinker"], atOnly: { afterLinker: { when } } }), [

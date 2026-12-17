@@ -36,6 +36,15 @@ describe("prefer witnesses", () => {
     assert.match(lines[0]!, /^test\.notPreferred \[preferSlot\] FAIL /);
   });
 
+  it("takes the preferred form from a same pair when no accept witness trips to itself", () => {
+    const row = { id: "test.samePreferred", shape: "word", accept: ["yal zodozel vowurol."], reject: [], same: [["yal zodozel vowurol.", "zodozel vowurol."]], prefer: { implied: "statementAct" } };
+    const file = { file: "src/grammar/test.ts", constructions: [row as unknown as ConstructionRow] } as unknown as GrammarFile;
+    const [out] = preferWitnesses([file], tables, written);
+    assert.equal(out?.problem, undefined);
+    assert.equal(out?.preferred, "zodozel vowurol.");
+    assert.deepEqual(out?.cases.map((c) => [c.kind, c.text]), [["self", "zodozel vowurol."], ["toPreferred", "yal zodozel vowurol."]]);
+  });
+
   it("skips a row the realizer leaves as a gap", () => {
     const row = { id: "test.gap", shape: "placement", accept: ["han blalazun zazozon vowurol."], reject: [], prefer: { gap: { kind: "noRule", why: "The realizer writes no such part." } } };
     const file = { file: "src/grammar/test.ts", constructions: [row as unknown as ConstructionRow] } as unknown as GrammarFile;

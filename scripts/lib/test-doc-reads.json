@@ -4219,7 +4219,7 @@
     "tracked": true
   },
   "src/grammar/check.test.ts": {
-    "hash": "f8dea0c45ec3",
+    "hash": "827dcf41676f",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6696,7 +6696,7 @@
     "tracked": true
   },
   "src/round-trip/prefer-witnesses.test.ts": {
-    "hash": "a36f4c659d4e",
+    "hash": "f80dea8d030c",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
