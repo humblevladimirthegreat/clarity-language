@@ -425,8 +425,8 @@ function denyPredicate(reply: Reading, vul: ListTerm, found: ReplyPredicate): vo
         return;
       }
       const list = swapShared(found.list, found.detail, denied);
-      reply.frames = swap(reply.frames, found.list, list);
-      reply.claim = swap(claim, found.list, list);
+      reply.frames = swap(reply.frames, new Map([[found.list, list]]));
+      reply.claim = swap(claim, new Map([[found.list, list]]));
       return;
     }
     case "shared": {
@@ -434,8 +434,8 @@ function denyPredicate(reply: Reading, vul: ListTerm, found: ReplyPredicate): vo
       const list = { ...swapShared(found.list, found.detail), shared: found.list.shared.filter((r) => !("word" in r.shared && r.shared.word === word)) };
       const term = thing(word);
       const predicate: Term = term.kind === "thing" ? { ...term, details: [found.detail] } : term;
-      reply.frames = swap(reply.frames, found.list, list);
-      reply.claim = { ...swap(claim, found.list, list), predicate: [deny(vul, predicate)] };
+      reply.frames = swap(reply.frames, new Map([[found.list, list]]));
+      reply.claim = { ...swap(claim, new Map([[found.list, list]])), predicate: [deny(vul, predicate)] };
       return;
     }
     default:
