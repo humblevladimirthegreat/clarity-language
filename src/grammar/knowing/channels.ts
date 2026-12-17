@@ -187,10 +187,10 @@ export const grammar = {
         { anchor: "evidentiality.md#evidence-clause", quote: "and no other channel takes `blarl`." },
       ],
       accept: [
-        "zalazun vabuvul theyom blarl zazozon vozumul.",
-        "verulal theyol blarl zugalal gagulel.",
+        { text: "zalazun vabuvul theyom blarl zazozon vozumul.", teach: true },
+        { text: "verulal theyol blarl zugalal gagulel.", teach: true },
         "zalazun vabuvul thanam blarl zazozon vozumul.",
-        "verulal thubol blral blarl zugalal gagulel.",
+        { text: "verulal thubol blral blarl zugalal gagulel.", teach: true },
       ],
       reject: ["zalazun vabuvul thebam blarl zazozon vozumul.", "zalazun vabuvul thugem blarl zazozon vozumul."],
       differ: [["zalazun vabuvul theyom blarl zazozon vozumul.", "zalazun vabuvul theyom. zazozon vozumul."]],
@@ -211,7 +211,7 @@ export const grammar = {
         { anchor: "evidentiality.md#evidence-clause", quote: "and no other channel takes `blarl`." },
         { anchor: "evidentiality.md#evidence-clause", quote: "The three reasoned channels take grounds: CLUES (`theyom`, from clues), PATTERN (`thubom`, from cases that repeat) and DEDUCED (`thanam`, from premises)." },
       ],
-      accept: ["zalazun vabuvul theyom blarl zazozon vozumul.", "zalazun vabuvul thubom blarl zazozon vozumul.", "zalazun vabuvul thanam blarl zazozon vozumul.", "zalazun thebam blazozon vudurul."],
+      accept: [{ text: "zalazun vabuvul theyom blarl zazozon vozumul.", teach: true }, "zalazun vabuvul thubom blarl zazozon vozumul.", "zalazun vabuvul thanam blarl zazozon vozumul.", "zalazun thebam blazozon vudurul."],
       reject: ["zalazun vabuvul thebam blarl zazozon vozumul.", "zalazun vabuvul thugem blarl zazozon vozumul.", "zalazun vabuvul thabem blral blarl zazozon vozumul."],
     },
 
@@ -229,7 +229,7 @@ export const grammar = {
       reads: { class: "link", classKey: "carry:channel", classNote: "A later bare statement keeps an earlier channel: a link `to` the reading that set it (see [links](#links))" },
       status: "allowed",
       cite: { anchor: "evidentiality.md#carry-forward", quote: "Once you put a channel on a claim, your later claims with no channel keep it." },
-      accept: ["zazozon thebam vowurol. xalazun zalen vehohel.", "zalazun theyom vudurul. zazozon vehohel.", "zalazun theyomazozon vudurul. zalazun vehohel."],
+      accept: [{ text: "zazozon thebam vowurol. xalazun zalen vehohel.", teach: true }, "zalazun theyom vudurul. zazozon vehohel.", "zalazun theyomazozon vudurul. zalazun vehohel."],
       reject: [],
     },
     {
@@ -250,7 +250,7 @@ export const grammar = {
         { anchor: "evidentiality.md#carry-forward", quote: "A command, request, or prohibition takes one channel, REPORTED: the order is someone else's, and you pass it on." },
         { anchor: "evidentiality.md#carry-forward", quote: "Every other channel has no reading on an order." },
       ],
-      accept: ["yol vowurol thebam.", "yol vowurol thebal.", "yum vowurol thebar.", "yol zazozon theyomalazun vowurol."],
+      accept: [{ text: "yol vowurol thebam.", teach: true }, "yol vowurol thebal.", "yum vowurol thebar.", "yol zazozon theyomalazun vowurol."],
       reject: [
         "yol vowurol thugem.",
         "yol vowurol thevum.",

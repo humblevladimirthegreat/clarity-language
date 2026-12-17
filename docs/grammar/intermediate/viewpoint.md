@@ -50,6 +50,7 @@ row word.xFamily.lateral | word | allowed
   reads: label | key xFamily:lateral
   also cites: viewpoint.md#a-side-of-a-facing-person, viewpoint.md#a-side-of-a-facing-person
   accept: yol vowurol hewuhothazozon.
+  teach: yol vowurol hewuhothazozon. ; zanal gewuhothazozon.
   reject: zanal gurothazozon. (sakeEnding)
 -->
 
@@ -305,11 +306,13 @@ rows: 2 (src/grammar/roles/core.ts)
 row labelReachArrow | word | allowed | rejects labelReachArrow
   slot: left onuho|unuho|aho|ozuho|azuho|uzuho|ewuho|anuho
   accept: zodozel vehohel gewuhothel blohahal.
+  teach: zodozel vehohel gewuhothel blohahal.
   reject: zodozel vehohel gewuhothul blohahal.
 row landmarkLateralBound | partner | allowed | rejects landmarkLateralBound
   slot: landmark
   partner: after * [required, adjacent]
   accept: zazozon vowurol honuhothel blohel.
+  teach: zazozon vowurol honuhothel blohel. ; zodozel vehohel gewuhothel blohahal.
   reject: zodozel vehohel gewuhothel.
 -->
 

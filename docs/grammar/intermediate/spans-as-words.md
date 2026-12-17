@@ -69,6 +69,7 @@ row overlay.egol.g | word | allowed
   predicate: markMentions (kept as code)
   also cites: spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention
   accept: glegol z[odoze] gamezem.
+  teach: glegol z[odoze] gamezem. ; glegol z[zazozon vozuyel] gamezem. ; glegol z<kimchi> gamezem.
   reject: wegol z[odoze] gamezem.
 row overlay.egon.g | word | allowed
   slot: g root egon {overlay.mention}
@@ -76,6 +77,7 @@ row overlay.egon.g | word | allowed
   predicate: markMentions (kept as code)
   also cites: spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention
   accept: zazozon glegon d[onuren] vegugum.
+  teach: zazozon glegon d[onuren] vegugum.
 row word.reading.mention | word | allowed
   slot: g {overlay.mention}
   reads: structure | key lexReading:mention
@@ -83,6 +85,7 @@ row word.reading.mention | word | allowed
   predicate: markMentions (kept as code)
   also cites: spans-as-words.md#mention
   accept: glegol z[odoze] gamezem.
+  teach: glegol z[odoze] gamezem. ; zazozon glegon d[onuren] vegugum. ; glegol z[zazozon vozuyel] gamezem.
 -->
 
 To talk about a word or phrase itself, as a spelling (*the word “odoze” is small*), put the **mention marker** before a span. That is a **mention**, and it is about the letters rather than what they mean. It isn't a quote of what someone said either; for that, use a [cite](/spans#writing) with no marker. The marker is a [left-bound adjective](/left-bound-adjectives#left-bound-adjectives), a `gl-` word that describes the next noun, so a listener hears *this is a word as spelling* before the span arrives.
@@ -221,6 +224,7 @@ rows: 1 (src/grammar/spans/words.ts)
 row span.mark.^@ | word | allowed
   also cites: spans-as-words.md#one-of-a-title
   accept: zalazun d^@<iPhone> vayebel.
+  teach: zalazun d^@<iPhone> vayebel.
 -->
 
 A span with `@` names the work or product itself: <code>d@&lt;iPhone&gt;</code> is the iPhone as a product. For one thing that name applies to (one phone, one copy of a book, one performance of a song), write **`^@`** where the `@` goes instead. It is the span's form of the [`-ln`](proper-names.md#name-instance--ln) ending, which makes a name mean one thing the name applies to, and like `-ln` it brings a new thing into the conversation. (cue: `^` points up to the name the thing falls under)

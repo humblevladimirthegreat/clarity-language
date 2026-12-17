@@ -32,7 +32,7 @@ export const grammar = {
           quote: "For a price (*for five grams*), put the same measure phrase in a `bl-` word after the [exchange](/relations#exchange) word `heham`, whose `bl-` word names what is given in return.",
         },
       ],
-      accept: ["zazozon danal heham bluberem grazal veham.", "zazozon thevum blugorum grugel vowurol bahelan."],
+      accept: [{ text: "zazozon danal heham bluberem grazal veham.", teach: true }, "zazozon thevum blugorum grugel vowurol bahelan."],
       reject: [],
     },
     // A trace mark of `numberFeatures` (construction-trace.ts) on a digit group with percent; the parser runs nothing.
@@ -47,7 +47,7 @@ export const grammar = {
         anchor: "measures-and-percent.md#percent-and-percentage-points",
         quote: "To give a percent of a whole (*25% of the cats*), end the digits of a count number (`ra` / `ru`) with **`yo`**.",
       },
-      accept: ["zogozelx g+25% vehohel."],
+      accept: [{ text: "zogozelx g+25% vehohel.", teach: true }],
       reject: [],
       differ: [["zogozelx g+25 vehohel.", "zogozelx g+25% vehohel."]],
     },
@@ -63,7 +63,7 @@ export const grammar = {
       status: "allowed",
       message: "only a `ra` or `ru` number takes `yo` or `yu` (`g+25%`, `gradozayol`); a rank, a label or a plus-or-minus number takes neither",
       cite: { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "Only a `ra` or `ru` number takes `yo` or `yu`." },
-      accept: ["zogozelx g+25% vehohel.", "zogozelx g-25%* vehohel.", "zogozelx g#25 vehohel."],
+      accept: [{ text: "zogozelx g+25% vehohel.", teach: true }, "zogozelx g-25%* vehohel.", "zogozelx g#25 vehohel."],
       reject: [
         "zogozelx g#25% vehohel.",
         "zogozelx grodozayol vehohel.",
@@ -112,7 +112,7 @@ export const grammar = {
       advice: "A plain `/b/` word after the amount is the recipient (`zazozon duberem grazal balazun varal.`).",
       message: "a measure amount or an equative's factor takes no bl- word after it; a plain /b/ there is the recipient",
       cite: { anchor: "measures-and-percent.md#measure-phrases", quote: "The amount itself hosts nothing, so no `bl-` word comes after it." },
-      accept: ["zazozon thevum blugorum grugel vowurol bahelan.", "zazozon duberem grazal balazun varal."],
+      accept: ["zazozon thevum blugorum grugel vowurol bahelan.", { text: "zazozon duberem grazal balazun varal.", teach: true }],
       reject: ["zazozon thevum blugorum grugel blahelan vowurol."],
     },
     // The same rule on a unit that is not hosted (`/z/`, `/d/`, a plain `/b/`): any other `/ɡ/` number hosts a `bl-`
@@ -129,7 +129,7 @@ export const grammar = {
       decision: "D-45",
       advice: "A plain `/b/` word after the amount is the recipient (`zazozon duberem grazal balazun varal.`).",
       cite: { anchor: "measures-and-percent.md#measure-phrases", quote: "The amount itself hosts nothing, so no `bl-` word comes after it." },
-      accept: ["zazozon duberem grazal balazun varal.", "zazozon danal gragel blalazun vayebel."],
+      accept: [{ text: "zazozon duberem grazal balazun varal.", teach: true }, "zazozon danal gragel blalazun vayebel."],
       reject: [
         "zazozon duberem grazal blalazun varal.",
         "zazozon bozerom gradol blalazun vowurol.",

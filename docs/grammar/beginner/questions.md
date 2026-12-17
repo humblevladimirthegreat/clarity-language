@@ -49,17 +49,20 @@ row ask.none | predicate | allowed
   reads: structure | key ask:none
   predicate: resolveVisitor (kept as code)
   accept: zazozon vowurol.
+  teach: zazozon vowurol.
 row force.soft | word | allowed
   slot: y act -m
   reads: frame:force | key edge:force
   solve: fn hits
   accept: yem zazozon vowurol.
+  teach: yem zalazun vezuvel.
 row reading.bareQuestion | placement | allowed
   template: [sentence] act:(root e {parser.FORCE_CONSTRUCTIONS} -l|m) body:…{0,0}
   at: turn
   reads: frame:force | key reading:bareQuestion
   also cites: questions.md#question
   accept: yel.
+  teach: yel. ; yem.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *Reach: [the whole sentence](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Makes the sentence a statement, a question or another act](clause.md#which-covers-which) · [Yours in any view](clause.md#which-covers-which) · Carry: [either speaker can take it up](clause.md#which-covers-which) · Doubling: stronger*
@@ -130,6 +133,7 @@ row link.answer | predicate | allowed
   predicate: fillAnswers (kept as code)
   also cites: questions.md#fill-ask, questions.md#fill-ask, questions.md#fill-ask, fill-ask-jobs.md#what-kind, questions.md#fill-ask, questions.md#fill-ask
   accept: yel zar vowurol. azozon.
+  teach: yel zar vowurol. yal azozon. ; yel zar vowurol. yul azozon. ; yel bar zazozon vezuyol. alazun. ; yel gar zodozel. gelazem.
 row reading.blankAnswer | placement | allowed
   template: [sentence] statement:(root a {parser.FORCE_CONSTRUCTIONS})? fillers:…+
   at: turn
@@ -138,11 +142,13 @@ row reading.blankAnswer | placement | allowed
   solve: fn fill
   also cites: questions.md#fill-ask, questions.md#fill-all, questions.md#fill-all, questions.md#fill-ask, questions.md#fill-ask, questions.md#fill-all
   accept: yel zar dar vayebel. zazozon dodozel.
+  teach: yel zar dar vayebel. zazozon dodozel. ; yel zar vowurol. zazozon zahelan zal. ; yel bar zazozon vezuyol. balazun bahelan bal. ; yel bar zazozon vezuyol. alazun. ; yel zar vowurol. zar.
 row citationInClause | predicate | closed | rejects citationInClause
   predicate: enforceCitationSentences (kept as code)
   decision: D-65
   advice: A word with no role letter stands only as a sentence of its own: give it its role letter in a clause (`zazozon vowurol zazozol.`) or write it alone (`azozon.`).
   accept: azozon.
+  teach: azozon. ; yal azozon. ; yel azozon. ; yul azozon. ; yalazun azozon.
   reject: zazozon vowurol azozol.
 row citationFragmentOnePhrase | predicate | closed | rejects citationFragmentOnePhrase
   predicate: enforceCitationSentences (kept as code)
@@ -150,6 +156,7 @@ row citationFragmentOnePhrase | predicate | closed | rejects citationFragmentOne
   advice: A bare answer is one noun phrase; for more, keep the letters (`zazozon zahelan zal.`).
   also cites: questions.md#fill-ask
   accept: azozon.
+  teach: azozon. ; yel zar vowurol. zazozon zahelan zal.
   reject: azozon ewem ahelan.
 row citationTurn | predicate | open | rejects citationTurn
   predicate: enforceResult (kept as code)
@@ -157,6 +164,7 @@ row citationTurn | predicate | open | rejects citationTurn
   advice: Give a command a verb (`yol vowurol.`), or answer with `yal azozon.`.
   also cites: questions.md#fill-ask
   accept: yal azozon.
+  teach: yal azozon. ; yel azozon. ; yul azozon. ; yalazun azozon.
   reject: yol azozon.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
@@ -301,12 +309,15 @@ row tone.mark.unsure | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
   also cites: questions.md#question-tone
   accept: yel ? zazozon vowurol.
+  teach: yel ? zazozon vowurol. ; yel ?zar vowurol.
 row tone.scope.word | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
   accept: yel ?zar vowurol.
+  teach: yel ?zar vowurol.
 row tone.scope.rest | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
   accept: yel ? zazozon vowurol.
+  teach: yel ? zazozon vowurol.
 -->
 
 The tone mark `?` shows the raised voice of a question in writing. You never need it, because the act word `yel` or `yem` already makes the sentence a question. When you do write it, where it goes depends on the kind of question:
@@ -379,20 +390,24 @@ row sentence.leftEdge.Polar | placement | allowed
   prefer: slot polar
   also cites: questions.md#polar-particle, questions.md#polar-particle, questions.md#polar-particle, polar-inventory.md#polar-pairs
   accept: yaol.
+  teach: yaol. ; yaol zazozon vowurol. ; yel zazozon vowurol. yaol zazozon vowurol. ; yaol yuol.
 row reading.checkBack | placement | allowed
   template: [sentence] calls:(y -n)* act:act{1,2} polar:{parser.POLAR_CONSTRUCTIONS}{1,2} body:…{0,0}
   at: turn
   reads: frame:force | key edge:force
   also cites: questions.md#polar-particle, polar-inventory.md#check-backs, polar-inventory.md#check-backs, polar-inventory.md#check-backs, polar-inventory.md#check-backs
   accept: zazozon vowurol. yel yaol.
+  teach: zazozon vowurol. yel yaol. ; zazozon vowurol. yal yaol. ; yom vowurol zayan. yol yael. ; yom vowurol zayan. yul yuel. ; zazozon vowurol. yel yaol yuol.
 row polar.doubled | word | allowed
   slot: {parser.POLAR_CONSTRUCTIONS}
   also cites: polar-inventory.md#polar-pairs
   accept: yuol yuol.
+  teach: yuol yuol. ; yom vowurol zawan. yuel yuel.
 row polar.pair | word | allowed
   slot: {parser.POLAR_CONSTRUCTIONS}
   also cites: polar-inventory.md#polar-pairs, polar-inventory.md#polar-pairs, polar-inventory.md#check-backs
   accept: yel zazozon vowurol. yaol yuol.
+  teach: yel zazozon vowurol. yaol yuol. ; yel zawan venumul huvum. yuol yual. ; yaol yuom. ; zazozon vowurol. yel yaol yuol.
 row token.polar | word | allowed
   slot: {parser.POLAR_CONSTRUCTIONS}
   reads: link | key edge:polar
@@ -400,10 +415,12 @@ row token.polar | word | allowed
   solve: takes edge:polar | no rule of its own
   also cites: questions.md#polar-particle
   accept: yaol.
+  teach: yaol. ; yaom. ; yuom.
 row polar.starter | word | allowed
   slot: root starter {parser.POLAR_CONSTRUCTIONS}
   also cites: questions.md#polar-particle, polar-inventory.md#the-six-polar-words
   accept: yaol.
+  teach: yaol. ; yuol. ; yael. ; yaem.
 row polarOrder | predicate | closed | rejects polarOrder
   slot: {parser.POLAR_CONSTRUCTIONS}
   predicate: enforceForcePair (kept as code)
@@ -411,6 +428,7 @@ row polarOrder | predicate | closed | rejects polarOrder
   advice: An answer and a question are two turns: end the answer with a period (`yaol. yel zazozon vowurol.`).
   also cites: questions.md#polar-particle, questions.md#polar-particle, polar-inventory.md#answer-command, polar-inventory.md#answer-command, polar-inventory.md#polar-pairs
   accept: yaol. yel zazozon vowurol.
+  teach: yaol yuol.
   reject: yael yal.
 -->
 

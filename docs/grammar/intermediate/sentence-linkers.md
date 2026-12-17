@@ -51,6 +51,7 @@ row choiceJoinOpens | placement | closed | rejects choiceJoinOpens
   advice: Join the clauses in one sentence, the joined clause first when a stand-in comes before: `zahelan veruvol xel zazozon vowurol.`
   also cites: sentence-linkers.md#continue-x-overview, joins.md#clause-joins, joins.md#clause-joins
   accept: zazozon vowurol xen zazozor veruvol.
+  teach: zazozon vowurol xen zazozor veruvol. ; zazozon vehohel. xan zazozor vowurol.
   reject: zazozon vowurol. xel zalazun veruvol.
 -->
 
@@ -182,6 +183,7 @@ row sentence.bodyClause.Linker | placement | allowed
   prefer: slot linker | realizer linkerDenial
   also cites: speech-moves.md#continue-x, speech-moves.md#continue-x
   accept: zodozel vowurol. xahom zogozel veruvol.
+  teach: zodozel vowurol. xahom zogozel veruvol.
 row token.linker | word | allowed
   slot: linker
   reads: link | key unit:linker
@@ -189,6 +191,7 @@ row token.linker | word | allowed
   solve: fn talkRules | holds(cause(Prior, Next)) :- on(Id).
   also cites: speech-moves.md#continue-x
   accept: zodozel vowurol. xahom zogozel veruvol.
+  teach: zodozel vowurol. xahom zogozel veruvol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #sentence-linkers | rows 0433055e6e9e | prose 0588e0e7d491 | confirmed by agent 2026-12-16, prose unchanged
@@ -198,6 +201,7 @@ row linkerMidSentence | predicate | allowed | rejects linkerMidSentence
   predicate: enforceTokens (kept as code)
   also cites: sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers
   accept: zalazun veruvol. xezem zazozon vowurol.
+  teach: yel xavedam zawan vebal. ; xazozon. xezem zalazun veruvol.
   reject: zazozon xezem vowurol.
 row linkerAlone | predicate | open | rejects linkerAlone
   slot: linker

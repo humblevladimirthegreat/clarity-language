@@ -1,6 +1,7 @@
 /**
  * The grammar tables' row tool (src/grammar/): checks the rows, lints the grammar files, reports coverage, rejection
- * statuses, the agent rulings ledger, prose and agent summary verdicts and the form-trigger report, and renders each heading's generated block with its section
+ * statuses, the agent rulings ledger, prose and agent summary verdicts, the form-trigger report and the teaching-witness
+ * report (`--teaching`), marks the witnesses pages already show as teaching (`--mark-teaching`), and renders each heading's generated block with its section
  * stamp (src/grammar/stamp.ts), which `--confirm` writes anew. The build runs it as the `grammar rows` job. Its modes combine in one run; the spec below says what each reads and when it fails.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -19,6 +20,9 @@ import { grammarFilePath, grammarLiteralFiles, lintGrammarLiterals } from "../sr
 import { acceptedWith, formTriggers, grammarAbsolutes, hasVerdict, judgedPages, proseVerdicts, rowCites, verdictProblems, type AbsoluteFinding } from "../src/lint/grammar-absolutes.js";
 import { summaryVerdicts } from "../src/lint/summary-verdicts.js";
 import { expandFiles } from "../src/grammar/expand.js";
+import { markTeaching } from "../src/grammar/mark-teaching.js";
+import { markableWitnesses, teachingGaps, type SectionsOf } from "../src/grammar/teaching.js";
+import { pageSections } from "../src/lint/learning-order.js";
 import { auditOrder, parseRulings, RULING_RULES, RULINGS_FILE, rulingLine, rulingTargets, type RulingMark } from "../src/grammar/rulings.js";
 import type { GrammarFile } from "../src/grammar/types.js";
 import { loadClosedWords } from "../src/closed-words.js";
@@ -113,6 +117,23 @@ const cli = defineCli({
         "those of the pages whose summaries a file judges, and a count per band of the other stage pages; a band name\n" +
         "names its stage pages. The list goes to tmp/logs/grammar-rows-form-triggers.txt",
     },
+    teaching: {
+      type: "string",
+      value: "PAGE|BAND",
+      gathers: true,
+      help:
+        "a report, never a failure: each quoted cite of an `allowed` construction row whose section shows none of the row's\n" +
+        "teaching witnesses (src/grammar/teaching.ts), per page, then a total and a count per band; names as --summaries\n" +
+        "takes them, and with none every stage page",
+    },
+    "mark-teaching": {
+      type: "string",
+      value: "FILE",
+      gathers: true,
+      help:
+        "rewrite the grammar files (or those named, as --lint names them): each plain accept witness that already stands as\n" +
+        "an example in a section its row cites becomes a teaching witness, `{ text: \"…\", teach: true }`; renders no page",
+    },
     render: {
       type: "string",
       value: "PAGE|FILE",
@@ -157,6 +178,8 @@ export type Args = {
   prose?: string[];
   summaries?: string[];
   formTriggers?: string[];
+  teaching?: string[];
+  markTeaching?: string[];
   rulings?: true;
   confirm?: string[];
   bareConfirms?: true;
@@ -169,13 +192,15 @@ export function parseArgs(argv: string[]): Args {
   for (const name of ["check", "lint", "prose", "render", "confirm"] as const) if (flags[name]) args[name] = flags[name];
   if (flags.summaries) args.summaries = flags.summaries;
   if (flags["form-triggers"]) args.formTriggers = flags["form-triggers"];
+  if (flags.teaching) args.teaching = flags.teaching;
+  if (flags["mark-teaching"]) args.markTeaching = flags["mark-teaching"];
   if (flags["bare-confirms"]) args.bareConfirms = true;
   if (flags.page !== undefined) args.page = flags.page;
   if (flags.write) args.write = true;
   if (flags.statuses) args.statuses = true;
   if (flags.rulings) args.rulings = true;
   if (args.write && !args.render) throw new ArgError("--write goes with --render");
-  const modes = [args.check, args.page, args.lint, args.render, args.statuses, args.prose, args.summaries, args.formTriggers, args.rulings, args.confirm, args.bareConfirms];
+  const modes = [args.check, args.page, args.lint, args.render, args.statuses, args.prose, args.summaries, args.formTriggers, args.teaching, args.markTeaching, args.rulings, args.confirm, args.bareConfirms];
   if (modes.every((m) => m === undefined)) args.check = [];
   return args;
 }
@@ -433,6 +458,68 @@ function runFormTriggers(names: string[]): boolean {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, `${lines.join("\n")}\n`);
   if (lines.length) console.log(`list in ${tmpRel("logs", ...TRIGGERS_LOG)}`);
+  return true;
+}
+
+/** The pages' sections and Markdown, as the row check builds them, each page read once. */
+function sectionsReader(): SectionsOf {
+  const pages = new Map<string, ReturnType<SectionsOf>>();
+  return (page) => {
+    if (!pages.has(page)) {
+      const markdown = readGrammarPage(page);
+      pages.set(page, markdown === undefined ? undefined : { ...pageSections(page, markdown), markdown });
+    }
+    return pages.get(page);
+  };
+}
+
+/** `--teaching`: the quoted cites of `allowed` rows whose section shows no teaching witness, on the pages named (or every stage page), per page, then counted per band. A report: it never fails. */
+function runTeaching(names: string[]): boolean {
+  const pages = names.length ? pagesNamed(names) : stagePages().map((p) => p.page);
+  const gaps = teachingGaps(expandFiles(GRAMMAR_FILES).flatMap((f) => f.constructions ?? []), sectionsReader());
+  const lines: string[] = [];
+  const bands = new Map<string, { pages: number; gaps: number }>();
+  for (const page of pages) {
+    const own = gaps.filter((g) => g.page === page);
+    if (own.length) lines.push(`${page}: ${own.length}`, ...own.map((g) => `  ${g.row} | ${g.anchor} | "${g.quote.replace(/\s+/g, " ")}"`));
+    const band = bands.get(bandOf(page)) ?? { pages: 0, gaps: 0 };
+    band.pages++;
+    band.gaps += own.length;
+    bands.set(bandOf(page), band);
+  }
+  printList("quoted cites of allowed rows whose section shows no teaching witness:", lines);
+  const total = [...bands.values()].reduce((n, b) => n + b.gaps, 0);
+  console.log(`grammar-rows --teaching: ${total} quoted cite(s) with no teaching witness on ${pages.length} page(s) (a report, never a failure)`);
+  for (const [band, t] of bands) console.log(`grammar-rows --teaching ${band}: ${t.gaps} on ${t.pages} page(s)`);
+  return true;
+}
+
+/** `--mark-teaching`: each grammar file (or those named) rewritten with its rows' plain witnesses that a cited section already shows marked as teaching (`markableWitnesses`). */
+function runMarkTeaching(names: string[]): boolean {
+  const paths = new Set(names.map(grammarFilePath));
+  const unknown = [...paths].filter((p) => !GRAMMAR_FILES.some((f) => f.file === p));
+  if (unknown.length) throw new ArgError(`not a file in src/grammar/index.ts: ${unknown.join(", ")}`);
+  const sectionsOf = sectionsReader();
+  let marked = 0;
+  let files = 0;
+  const unfound: string[] = [];
+  for (const file of GRAMMAR_FILES.filter((f) => !paths.size || paths.has(f.file))) {
+    const marks = new Map<string, Set<string>>();
+    for (const row of [...(file.wordRules ?? []), ...(file.constructions ?? [])]) {
+      const witnesses = markableWitnesses(row, sectionsOf);
+      if (witnesses.length) marks.set(row.id, new Set(witnesses));
+    }
+    if (!marks.size) continue;
+    const path = join(REPO_ROOT, file.file);
+    const result = markTeaching(file.file, readFileSync(path, "utf8"), marks);
+    unfound.push(...result.unfound.map((u) => `${file.file} ${u}`));
+    if (!result.marked) continue;
+    writeFileSync(path, result.source);
+    marked += result.marked;
+    files++;
+  }
+  console.log(`grammar-rows --mark-teaching: ${marked} witness(es) marked in ${files} file(s)`);
+  printList("rows or witnesses with no accept literal in their file:", unfound);
   return true;
 }
 
@@ -744,9 +831,11 @@ export function run(argv: string[]): void {
   if (args.prose) ok = runProse(args.prose) && ok;
   if (args.summaries) ok = runSummaries(args.summaries) && ok;
   if (args.formTriggers) ok = runFormTriggers(args.formTriggers) && ok;
+  if (args.teaching) ok = runTeaching(args.teaching) && ok;
   if (args.confirm) ok = runConfirm(args.confirm) && ok;
   if (args.bareConfirms) ok = runBareConfirms() && ok;
   if (args.render) ok = runRender(args.render, args.write === true) && ok;
+  if (args.markTeaching) ok = runMarkTeaching(args.markTeaching) && ok;
   process.exitCode = ok ? 0 : 1;
 }
 

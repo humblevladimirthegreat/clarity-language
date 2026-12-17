@@ -27,7 +27,7 @@ export const grammar = {
         { anchor: "joins.md#right-close", quote: "because the join is the only word that says how the items combine" },
         { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "The marker goes only before `zoem`." },
       ],
-      accept: ["zazozon zalazun wohevem zoem gamahum."],
+      accept: [{ text: "zazozon zalazun wohevem zoem gamahum.", teach: true }],
       reject: [
         { text: "zazozon zalazun wohevem zoel gamahum.", rejection: "unpickedEnding" },
         { text: "zazozon zalazun wohevem zol gamahum.", rejection: "unpickedJoin" },
@@ -58,7 +58,7 @@ export const grammar = {
           quote: "Inside a rank fence the `/w/` slot is about the comparison, and a tie (`zoel`, `zoem`) has no gap to size, so it takes no `/w/` word.",
         },
       ],
-      accept: ["zazozon zalazun zoel gamahum.", "zazozon zalazun zol wohalal gamahum."],
+      accept: [{ text: "zazozon zalazun zoel gamahum.", teach: true }, { text: "zazozon zalazun zol wohalal gamahum.", teach: true }],
       reject: [
         { text: "zazozon zalazun zoel wohalal gamahum.", rejection: "tieDegree" },
         { text: "zazozon zalazun zoem wamezem gamahum.", rejection: "tieDegree" },

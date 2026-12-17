@@ -21,7 +21,7 @@ export const grammar = {
         { anchor: "clause.md#who-acts-and-the-action", quote: "A period ends the statement, so these two words are already a whole sentence." },
         { anchor: "clause.md#who-acts-and-the-action", quote: "With only a subject and a verb, the order is Subject – Verb." },
       ],
-      accept: ["zodozel vowurol.", "zazozon vowurol.", "dogozel zodozel vayebel."],
+      accept: [{ text: "zodozel vowurol.", teach: true }, { text: "zazozon vowurol.", teach: true }, "dogozel zodozel vayebel."],
       reject: [],
     },
     {
@@ -47,7 +47,7 @@ export const grammar = {
       },
       status: "allowed",
       cite: { anchor: "clause.md#who-acts-and-the-action", quote: "mark the **subject** (who acts) with `/z/` and the **verb** (the action) with `/v/`." },
-      accept: ["zodozel vowurol.", "zazozon vowurol."],
+      accept: [{ text: "zodozel vowurol.", teach: true }, { text: "zazozon vowurol.", teach: true }],
       reject: [],
     },
     {
@@ -61,7 +61,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "unit:vp" },
       status: "allowed",
       cite: { anchor: "clause.md#who-acts-and-the-action", quote: "mark the **subject** (who acts) with `/z/` and the **verb** (the action) with `/v/`." },
-      accept: ["zodozel vowurol."],
+      accept: [{ text: "zodozel vowurol.", teach: true }],
       reject: [],
     },
     {
@@ -75,7 +75,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "unit:np" },
       status: "allowed",
       cite: { anchor: "clause.md#who-acts-and-the-action", quote: "mark the **subject** (who acts) with `/z/` and the **verb** (the action) with `/v/`." },
-      accept: ["zodozel vowurol.", "zazozon vowurol."],
+      accept: [{ text: "zodozel vowurol.", teach: true }, { text: "zazozon vowurol.", teach: true }],
       reject: [],
     },
     // `token.content` and `citationFallback` read an ordinary word as `lexReading:ordinary` (classes.ts), as `wordKey`
@@ -89,7 +89,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "lexReading:ordinary", classNote: "Read by its PoS slot" },
       status: "allowed",
       cite: { anchor: "clause.md#who-acts-and-the-action", quote: "Each word keeps the ending of its citation." },
-      accept: ["zodozel vowurol.", "zazozon vowurol."],
+      accept: [{ text: "zodozel vowurol.", teach: true }, { text: "zazozon vowurol.", teach: true }],
       reject: [],
     },
 
@@ -109,7 +109,7 @@ export const grammar = {
         { anchor: "clause.md#direct-object-d", quote: "To say who or what the action is done to, add a **direct object**, marked with `/d/`." },
         { anchor: "clause.md#direct-object-d", quote: "That's also why you can move the subject, the direct object and the verb around without changing who did what." },
       ],
-      accept: ["zodozel dogozel vayebel.", "dogozel zodozel vayebel."],
+      accept: [{ text: "zodozel dogozel vayebel.", teach: true }, { text: "dogozel zodozel vayebel.", teach: true }],
       reject: [],
       differ: [["zodozel dogozel vayebel.", "zogozel dodozel vayebel."]],
       same: [["zazozon dalazun vayebel.", "dalazun zazozon vayebel."], ["zodozel dogozel vayebel.", "dogozel zodozel vayebel."]],
@@ -125,7 +125,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "unit:np", classAnchor: "clause.md#who-acts-and-the-action" },
       status: "allowed",
       cite: { anchor: "clause.md#direct-object-d", quote: "To say who or what the action is done to, add a **direct object**, marked with `/d/`." },
-      accept: ["zodozel dogozel vayebel.", "zogozel dodozel vayebel."],
+      accept: [{ text: "zodozel dogozel vayebel.", teach: true }, { text: "zogozel dodozel vayebel.", teach: true }],
       reject: [],
     },
 
@@ -142,7 +142,7 @@ export const grammar = {
       prefer: { preferSlot: "after" },
       status: "allowed",
       cite: { anchor: "clause.md#extra-nouns", quote: "Mark that **extra noun** with `/b/`, and the letter after the `b` says which of the two it is." },
-      accept: ["zazozon vezuyol balazun.", "zazozon daral varal balazun.", "zazozon hadurom balazun varal.", "zazozon vezuyol val bahelan.", "zazozon bahelan vezuyol val."],
+      accept: [{ text: "zazozon vezuyol balazun.", teach: true }, { text: "zazozon daral varal balazun.", teach: true }, { text: "zazozon hadurom balazun varal.", teach: true }, "zazozon vezuyol val bahelan.", "zazozon bahelan vezuyol val."],
       reject: [],
     },
     {
@@ -159,7 +159,7 @@ export const grammar = {
         { anchor: "clause.md#extra-nouns", quote: "A plain `/b/` word is whoever receives what the verb passes on" },
         { anchor: "clause.md#extra-nouns", quote: "A plain `/b/` word is never a host's partner, so the receiver can stand next to any word." },
       ],
-      accept: ["zazozon daral varal balazun.", "zazozon hadurom balazun varal."],
+      accept: [{ text: "zazozon daral varal balazun.", teach: true }, { text: "zazozon hadurom balazun varal.", teach: true }],
       reject: [],
     },
     // The hosted `bl-` word right after its `/ɡ/`, `/h/` or `/th/` host (modifier-rules.ts); `classKeyOf` reads
@@ -182,7 +182,7 @@ export const grammar = {
         { anchor: "clause.md#extra-nouns", quote: "The relation word is then the `bl-` word's **host**, and the `bl-` word completes the relation." },
         { anchor: "clause.md#extra-nouns", quote: "Put the relation word in `/ɡ/`, `/h/`, or `/th/`, then put the other noun right after it, with `l` after the `b`." },
       ],
-      accept: ["zodozel vezuvel hewem blazozon.", "welazem hewem blazozon", "zazozon thezem blozulul vowurol."],
+      accept: [{ text: "zodozel vezuvel hewem blazozon.", teach: true }, { text: "welazem hewem blazozon", teach: true }, "zazozon thezem blozulul vowurol."],
       reject: [],
     },
     // A `bl-` word needs its host right before it (`enforceLocks`, enforce-word.ts). The rule stays the predicate: a
@@ -202,7 +202,7 @@ export const grammar = {
         { anchor: "clause.md#extra-nouns", quote: "A `bl-` word needs its host right before it." },
         { anchor: "clause.md#extra-nouns", quote: "Put the relation word in `/ɡ/`, `/h/`, or `/th/`, then put the other noun right after it, with `l` after the `b`." },
       ],
-      accept: ["zodozel vezuvel hewem blazozon.", "zodozel gelazem blazozon vowurol.", "zazozon thezem blozulul vowurol.", "zazozon hewem blodozel blogozel bal vezuvel."],
+      accept: [{ text: "zodozel vezuvel hewem blazozon.", teach: true }, "zodozel gelazem blazozon vowurol.", "zazozon thezem blozulul vowurol.", "zazozon hewem blodozel blogozel bal vezuvel."],
       reject: [],
     },
     // `hewem` *like*, the `/h/` form of the likeness overlay (`lexicon-overlays.csv`, kind `likeness`).
@@ -224,7 +224,7 @@ export const grammar = {
         // The reader's `eachOtherRelations` (read.ts): the word may sit anywhere in the clause.
         { anchor: "relations.md#likeness", quote: "When the subject is a joined list and no `bl-` word follows, the model is the other members: each one resembles the others." },
       ],
-      accept: ["zodozel vezuvel hewem blazozon.", "welazem hewem blazozon", "zazozon hewem bladozal vowurol.", "zazozon zalazun zal hewem vowurol."],
+      accept: [{ text: "zodozel vezuvel hewem blazozon.", teach: true }, { text: "welazem hewem blazozon", teach: true }, { text: "zazozon hewem bladozal vowurol.", teach: true }, { text: "zazozon zalazun zal hewem vowurol.", teach: true }],
       reject: [],
       same: [["zazozon zalazun zal hewem vowurol.", "zazozon zalazun zal vowurol hewem."]],
       differ: [["zazozon zalazun zal hewem vowurol.", "zazozon zalazun zal hewem bladozal vowurol."]],

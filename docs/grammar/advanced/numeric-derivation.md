@@ -75,12 +75,14 @@ row word.xFamily.numeric | word | allowed
   reads: label | key xFamily:numeric
   solve: fn prefixedKind
   accept: zrawaxolamal vayebel.
+  teach: zazozon dragemxezuyol vayebel.
   reject: zragexal vayebel.
 row numeric.approx | word | allowed
   slot: +mx
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#numeric-derivation
   accept: zazozon dragemxezuyol vayebel.
+  teach: zazozon dragemxezuyol vayebel.
   reject: zragelxezuyel vayebel.
 -->
 
@@ -392,20 +394,24 @@ row numeric.body.partsLong | word | allowed
   slot: body(markers ra, digits 2.., tails none)
   reads: label | key xFamily:numeric
   accept: zragegexezuyol vayebel.
+  teach: zazozon drabadoxezuyol vayebel.
 row numeric.body.decimal | word | allowed
   slot: body(markers ra, decimal)
   reads: label | key xFamily:numeric
   accept: zrabayebaxezuyol vayebel.
+  teach: zalazun dradoyezaxonom varuyol.
 row numeric.body.groups | word | allowed
   slot: body(groups)
   reads: label | key xFamily:numeric
   accept: zragethemomomoxezuyol vayebel.
+  teach: zalazun dragethemomomoxobeval vayebel.
   reject: zragethegexezuyol vayebel. (thousandsGroup)
 row numeric.body.privativeLong | word | allowed
   slot: body(markers ru, digits 2..)
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#longer-part-count, numeric-derivation.md#part-count-with-exponent
   accept: zrudodoxezuyol vayebel.
+  teach: zazozon drubadoxezuyol vayebel.
 -->
 
 English can give a kind a part count of any size (*a twelve-part dialogue*, *a 3,000-piece puzzle*). Any free [number](/numbers) can be the body of a [numeric prefix](#numeric-derivation), and for a count the word names the kind with that many parts. A number body before the `x` takes as many digits as a free number does.
@@ -470,6 +476,7 @@ row numeric.body.partsExponent | word | allowed
   slot: body(markers ra, digits 2.., tails wa|wu)
   reads: label | key xFamily:numeric
   accept: zrawubayazaxaram vayebel.
+  teach: zalazun drawageyagexobeval vayebel.
 -->
 
 A free number [with an exponent](/digitless-exponents#exponents), such as `g+3e3` for 3000, can be the body of a [numeric prefix](#numeric-derivation) as well. The word then names the same kind as the word with that count in plain digits. Put the exponent in the body the way [a free number](/digitless-exponents#exponents) does: `wa` or `wu`, the exponent's digits, `ya`, and then the digits of the count.
@@ -496,6 +503,7 @@ row numeric.body.magnitude | word | allowed
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#thousands-of-a-kind, numeric-derivation.md#thousands-of-a-kind
   accept: zrawagexolamal vayebel.
+  teach: zazozon drawagexadowem vebal.
   reject: zrawamoxolamal vayebel.
 -->
 
@@ -524,6 +532,7 @@ row numeric.body.percent | word | allowed
   slot: body(markers ra, percent)
   reads: label | key xFamily:numeric
   accept: zrageyoxezuyol vayebel.
+  teach: zemunam grazamoyoxunugem.
 -->
 
 English *half-truth* names something that is a kind only in part. A free [percent](/measures-and-percent#percent-and-percentage-points), a count number closed by `yo`, can be the body of a [numeric prefix](#numeric-derivation) too. Before a root, a body closed by `yo` gives a portion of the kind: the thing is that kind to that percent, and not fully. The `yo` comes last in the body, right before the `x`, so `+50%` is `ra` `za` `mo` `yo`.
@@ -725,6 +734,7 @@ row numeric.body.rankFromEnd | word | allowed
   slot: body(markers ruo, digits 1.., tails none)
   reads: label | key xFamily:numeric
   accept: zruobaxezuyol vayebel.
+  teach: zalazun druobaxobewom varuyol.
 -->
 
 A free rank [from the end](/stacked-markers#from-the-end-end-relative-ordinal-marker-uo), `#-N` with the stacked marker `ruo`, can be the body of a [numeric prefix](#numeric-derivation) too. Before a root, the word says which rank the kind holds, counted back from the last one, so `#-1xROOT` is the last of its kind, as in English *a last draft*. The `ruo` stands where a rank counted from the start has `ro`: `drobaxobewom` is [*a first draft*](#ordinal-digit-morphs-n).
@@ -809,6 +819,7 @@ row numeric.body.codeBelowZero | word | allowed
   slot: body(markers rue, digits 1.., tails none)
   reads: label | key xFamily:numeric
   accept: zruebaxezuyol vayebel.
+  teach: zazozon druebaxurahal vayebel.
 -->
 
 A free [label below zero](/stacked-markers#stacked-markers), `_-N` with the stacked marker `rue`, can be the body of a [numeric prefix](#numeric-derivation) too. As with a plain label, the code is [part of the kind](#label-code-sense), and the word names the kind by that code below zero (*item −1*, *room −1*). The `rue` stands where a plain label has `re`: `drebadoxurahal` is *room-12*.

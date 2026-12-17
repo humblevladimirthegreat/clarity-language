@@ -557,6 +557,12 @@ describe("source literals", () => {
     );
   });
 
+  it("reties the text of a teaching accept witness in a grammar file, keeping teach: true", () => {
+    const source = 'accept: [{ text: "zazawan vawalal.", teach: true }, "zazawan vawalal."],\n';
+    const expected = 'accept: [{ text: "zululon vawalal.", teach: true }, "zululon vawalal."],\n';
+    assert.equal(rewriteSourceLiterals(source, "src/grammar/x.ts", named).text, expected);
+  });
+
   it("reports one-word literals and root-table keys outside tests, real roots in a test with its own tables, and nothing it respelled", () => {
     const outside = 'const LANGUAGE_ROOT = "agala";\nconst CAST = {\n  azawa: "x",\n};\n// "azawa" in a comment\n';
     const own = `createClassifyTablesFromRows(rows, []);\n${body}`;

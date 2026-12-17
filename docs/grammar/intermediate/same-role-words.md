@@ -78,6 +78,7 @@ row sameRoleSides | partner | allowed | rejects sameRoleSides
   at: leftEdge, afterJoin, afterLinker
   predicate: isSameRoleWord (kept as code)
   accept: zazozon abam zahelan vowurol.
+  teach: zazozon abam zahelan vowurol. ; yel abam zar zazozon vowurol. ; abam.
   reject: abam zahelan zazozon vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
@@ -92,34 +93,42 @@ row sentence.unit.sameRolePair | placement | allowed
   reads: detail:time | key lexReading:sameRole
   also cites: same-role-words.md#before-and-after
   accept: yel abam zar zazozon vowurol.
+  teach: yel abam zar zazozon vowurol.
 row sentence.sameRolePair.Hook | placement | allowed
   template: [clause] word:*
   reads: detail:time | key lexReading:sameRole
   accept: yel abam zar zazozon vowurol.
+  teach: yel abam zar zazozon vowurol.
 row sentence.sameRolePair.Blank | placement | allowed
   template: [clause] blank:*
   reads: detail:time | key lexReading:sameRole
   accept: yel abam zar zazozon vowurol.
+  teach: yel abam zar zazozon vowurol.
 row token.sameRole | word | allowed
   reads: detail:time | key lexReading:sameRole
   also cites: same-role-words.md#same-role-words, same-role-words.md#same-role-words
   accept: zazozon abam zahelan vowurol.
+  teach: zazozon abam zahelan vowurol. ; zazozon vowurol alam vazuvol.
 row overlay.abam.cite | word | allowed
   slot: root abam {overlay.clauseHinge}
   reads: detail:time
   accept: zazozon abam zahelan vowurol.
+  teach: zazozon abam zahelan vowurol. ; zazozon vowurol abam vazuvol.
 row overlay.abal.cite | word | allowed
   slot: root abal {overlay.clauseHinge}
   reads: detail:time
   accept: zazozon abal zahelan vowurol.
+  teach: zazozon abal zahelan vowurol.
 row overlay.alam.cite | word | allowed
   slot: root alam {overlay.clauseHinge}
   reads: detail:time
   accept: zazozon alam zahelan vowurol.
+  teach: zazozon alam zahelan vowurol. ; zazozon vowurol alam vazuvol.
 row overlay.alal.cite | word | allowed
   slot: root alal {overlay.clauseHinge}
   reads: detail:time
   accept: zazozon alal zahelan vowurol.
+  teach: zazozon alal zahelan vowurol.
 row reserved.sameRoleSides | word | closed | rejects sameRoleSides
   decision: D-66
   advice: Put a phrase of B's role on each side of the word; a lone listed word is the root's own citation (`abam.`).
@@ -215,10 +224,12 @@ row overlay.erom.cite | word | allowed
   slot: root erom {overlay.clauseHinge}
   reads: detail:time
   accept: zazozon vowurol erom vozuyel.
+  teach: zazozon vowurol erom vozuyel. ; zazozon erom zahelan vozuyel. ; zazozon vezuyol erom vowurol.
 row overlay.erol.cite | word | allowed
   slot: root erol {overlay.clauseHinge}
   reads: detail:time
   accept: zazozon vezuyol erol vowurol.
+  teach: zazozon vezuyol erol vowurol.
 -->
 
 English *while* and *at the same time as* say that two things happen together. Use `erom` when A and B happen at the same time. Most often B is a second verb of the same doer:
@@ -264,11 +275,13 @@ row overlay.ewem.cite | word | allowed
   reads: detail:likeness | key overlay:likeness:cite
   also cites: same-role-words.md#same-role-like
   accept: zazozon ewem zahelan vowurol.
+  teach: zazozon ewem zahelan vowurol. ; yel zar vowurol. zazozon ewem zahelan.
 row overlay.ewel.cite | word | allowed
   slot: root ewel {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:cite
   also cites: same-role-words.md#same-role-like
   accept: zazozon ewel zahelan vowurol.
+  teach: zazozon ewel zahelan vowurol.
 -->
 
 English *Azozon, like Ahelan, walks* says that both walk, and holds up Ahelan as the case Azozon matches. Use `ewem` between the two, with the case to match as B. B is a second member of the same role, so Ahelan walks too.

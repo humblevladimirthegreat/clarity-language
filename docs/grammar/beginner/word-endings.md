@@ -38,9 +38,11 @@ row word.family.content | word | allowed
   slot: *
   reads: structure | key wordFamily:content
   accept: azozol
+  teach: azozol ; azozom ; azozon
 row word.reading.ordinary | word | allowed
   slot: *
   accept: azozol
+  teach: azozol ; azozom ; azozon
 -->
 
 A content word’s last letter tells the listener how to take its meaning: a new ordinary kind, the root’s abstract sense, or a name. That last letter is the **word ending**.
@@ -58,6 +60,7 @@ row word.ending.l | word | allowed
   slot: -l
   reads: label | key ending:l
   accept: azozol
+  teach: azozol
 -->
 
 A root's everyday meaning is **concrete**: a thing or a scene you could point at. To mention that kind of thing for the first time, end the citation with `-l`. The word then means a new, ordinary one of its kind, so the root `azozo` with `-l` is a swan. (cue: think of `l` as *look*: a concrete thing is one you could look at)
@@ -77,6 +80,7 @@ row word.ending.m | word | allowed
   reads: label | key ending:m
   also cites: word-endings.md#abstract-m, word-endings.md#abstract-m
   accept: azozom
+  teach: azozom ; anam
   reject: ovemem
 -->
 
@@ -109,6 +113,7 @@ rows: 1 (src/grammar/endings.ts)
 row word.ending.n | word | allowed
   slot: -n
   accept: azozon
+  teach: azozon
 -->
 
 A **name** is for one particular person or place, where a word like `azozol` is for a kind of thing. To make a name from a root, end the citation with `-n`. The word is then the name of one person or place. (cue: think of `n` as *name*)
@@ -136,6 +141,7 @@ row sentence.document.sentence | placement | allowed
 row sentence.document.Period | placement | allowed
   template: [sentence] sentence:…+
   accept: zazozon vowurol. zalazun vayebel.
+  teach: azozon.
 row sentence.document.EOF | placement | allowed
   template: [sentence] sentence:…+
   accept: zazozon vowurol.
@@ -147,6 +153,7 @@ row sentence.sentence.fragment | placement | allowed
   reads: structure | key body:fragment
   also cites: proper-names.md#multipart-names
   accept: azozon.
+  teach: azozon. ; alon golowon. ; alon golowon
 row sentence.bodyClause.clause | placement | allowed
   template: [clause] clause:…+
   accept: zazozon vowurol.
@@ -167,12 +174,14 @@ row reading.greeting | predicate | allowed
   predicate: greetingHead (kept as code)
   also cites: word-endings.md#greeting, word-endings.md#greeting
   accept: azozon.
+  teach: azozon.
   reject: zazozon.
 row word.reading.greeting | word | allowed
   slot: -n
   reads: frame:force | key lexReading:greeting
   also cites: conversation-length.md#conversation-length
   accept: azozon.
+  teach: azozon.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *Reach: the whole sentence · Order: the earlier covers the later · Makes the sentence a statement, a question or another act · Yours in any view*
@@ -207,6 +216,7 @@ rows: 1 (src/grammar/endings.ts)
 row token.citationFallback | word | allowed
   slot: *
   accept: azozol
+  teach: azozol ; azozom ; azozon.
 -->
 
 Write a citation in lowercase, a name included: the root, then the ending (`azozol`, `azozom`, `azozon`). Its English is the bare sense, with no *a* or *the* in front: *swan*, *grace*, *Azozon*.

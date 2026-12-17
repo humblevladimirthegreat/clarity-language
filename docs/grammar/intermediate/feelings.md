@@ -174,6 +174,7 @@ row reading.feelingStake | predicate | allowed
   predicate: addFeelingHost (kept as code)
   also cites: feelings.md#emotion-compose, how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark
   accept: thunathulam blazozon.
+  teach: thunathulam blazozon. ; zonal wawethumam goyom blazozon.
 row reading.feelingLandmark | predicate | allowed
   slot: root emotion {parser.SAKE_FEATURE_CONSTRUCTIONS}
   reads: structure | key reading:feelingLandmark
@@ -182,6 +183,7 @@ row reading.feelingLandmark | predicate | allowed
   solve: takes slot:th, xFamily:holder | no rule of its own
   also cites: how-you-feel.md#urge-landmark
   accept: thunathulem blazozon.
+  teach: thunathulem blazozon. ; thewathumum blalazun.
 -->
 
 English *upset for Azozon* is your feeling about someone else's need. On a plain sake word, a `bl-` word right after it names [whose stake](/for-a-sake#whose-stake) it is: with no `bl-` word the sake is yours, and with one it's that person's. After the three urges that aren't [directed](/how-you-feel#urges), `a`, `ae`, and `ue`, a `bl-` word keeps that reading: the need is theirs, and the feeling is yours. You can then say you are sitting with someone's loss without claiming it as your own.

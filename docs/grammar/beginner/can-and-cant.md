@@ -52,16 +52,19 @@ row word.xFamily.ability | word | allowed
   prefer: realizer verbWord
   also cites: can-and-cant.md#can-t-xe-xo-xu, can-and-cant.md#can-xa
   accept: zazozon vozuyexal.
+  teach: zazozon vozuyexal. ; zazozon gozuyexal. ; zalazun vozuyexol. ; zalazun vozuyexel. ; zalazun vozuyexul. ; zazozon vowuroxal. zalazun vowuroxar.
 row word.reading.ability | word | allowed
   slot: root ability {parser.WORD_READING_CONSTRUCTIONS}
   reads: frame:ability | family ability | reach clause | key lexReading:ability
   also cites: can-and-cant.md#ability-fallback
   accept: zazozon hodaxol.
+  teach: zazozon hodaxol. ; zazozon vozuyexol. ; zazozon dogozel wodaxam guzemel vayebel.
 row role.ability | word | allowed
   slot: g root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reads: frame:ability | family ability | reach word | key xFamily:ability
   also cites: can-and-cant.md#can-be-role-ability
   accept: zalazun gwuzaruyoxam.
+  teach: zalazun gwuzaruyoxam. ; zazozon gwozeduyoxul.
   reject: zazozon zwozeduyoxul vowurol.
 row reserved.abilitySlot | word | open | rejects abilitySlot
   slot: z|d|b|h|w|th|x|y
@@ -85,6 +88,7 @@ row abilitySlot | word | allowed | rejects abilitySlot
   slot: v|g
   also cites: can-and-cant.md#can-xa, conversation-length.md#conversation-length
   accept: zazozon vozuyexal.
+  teach: zazozon vozuyexal. ; zazozon gozuyexal.
   reject: zodozexal vowurol.
 -->
 
@@ -212,17 +216,21 @@ row overlay.odam.h | word | allowed
   solve: fn abilityOf | [term] holds(able(V, T)) :- on(Id). % trace Id [program] holds(able(a, T)) :- holds(T), abl(T). % trace able [program] clash(able(u, T)) :- holds(able(a, T)), holds(able(u, T)). [program] clash(able(u, T)) :- holds(able(o, T)), holds(able(u, T)). [program] clash(able(u, T)) :- holds(able(e, T)), holds(able(u, T)). [program] clash(able(e, T)) :- holds(able(a, T)), holds(able(e, T)), fired(R, able(a, T)), R != able. [quality] holds(able(V, A)) :- holds(able(V, Q)), asact(Q, A). % trace able [quality] holds(able(V, Q)) :- holds(able(V, A)), asact(Q, A). % trace able
   also cites: can-and-cant.md#ability-fallback
   accept: zazozon hodaxol.
+  teach: zazozon hodaxol. ; zazozon hodaxol dodozel vowurol.
 row overlay.odam.w | word | allowed
   slot: w root odam {overlay.ability}
   reads: frame:ability | family ability | reach adjective | key overlay:ability:w
   accept: zazozon dogozel wodaxam guzemel vayebel.
+  teach: zazozon dogozel wodaxam guzemel vayebel.
 row overlay.odam.v | word | allowed
   slot: v root odam {overlay.ability}
   reads: frame:ability | family ability | reach clause | key overlay:ability:h
   accept: zazozon vodaxol.
+  teach: zazozon vodaxol.
 row odaSlot | word | allowed | rejects odaSlot
   slot: h|w|v
   accept: zazozon hodaxol.
+  teach: zazozon hodaxol. ; zazozon dogozel wodaxam guzemel vayebel. ; zazozon vodaxol.
   reject: zodaxol vowurol.
 row token.clauseAdverb | word | allowed
   slot: h
@@ -230,6 +238,7 @@ row token.clauseAdverb | word | allowed
   prefer: slot late
   also cites: can-and-cant.md#intention-adverbs, can-and-cant.md#intention-adverbs
   accept: zazozon hodaxol.
+  teach: zazozon hodaxol. ; hodaxol zazozon.
 row reserved.odaSlot | word | open | rejects odaSlot
   slot: z|d|b|g|th|x|y
   note: `oda` stands in for a verb that is missing, and a noun, a name, a quality or a stance that *can* has no reading yet.

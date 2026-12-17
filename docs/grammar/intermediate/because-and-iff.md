@@ -53,15 +53,18 @@ row overlay.ahum.g | word | allowed
   reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
   also cites: because-and-iff.md#choosing-a-hinge, because-and-iff.md#choosing-a-hinge
   accept: zerulal gahum blugalal.
+  teach: zerulal gahum blugalal. ; zerulal gebem gahum blugalal.
 row overlay.ewum.g | word | allowed
   slot: g root ewum {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
   accept: zerulal gewum blugalal.
+  teach: zerulal gewum blugalal.
 row hingeStack | predicate | open | rejects hingeStack
   predicate: enforceHingeStack (kept as code)
   note: Two hinges in a row, other than `thebem thahum` (*only because*) and `thezem thohem` (*even if*), whatever follows the second: no page says what such a stack means yet.
   advice: Stack only `thebem thahum` (*only because*) or `thezem thohem` (*even if*).
   accept: zazozon vowurol thebem thahum blarl zalazun vezuvel.
+  teach: zazozon vowurol thebem thahum blerulal. ; zerulal gebem gahum blugalal.
   reject: zazozon vowurol thahum thebem blarl zalazun vezuvel.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
@@ -215,38 +218,46 @@ row overlay.ohel.th | word | allowed
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
   also cites: because-and-iff.md#closed-hinges, because-and-iff.md#closed-hinges, because-and-iff.md#closed-hinges
   accept: zazozon vowurol thohel blarl zalazun vezuvel.
+  teach: zazozon vowurol thohel blarl zalazun vezuvel.
 row overlay.ohel.g | word | allowed
   slot: g root ohel {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
   accept: zerulal gohel blugalal.
+  teach: zerulal gohel blugalal.
 row overlay.ebel.th | word | allowed
   slot: th root ebel {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
   also cites: because-and-iff.md#closed-hinges, because-and-iff.md#closed-hinges
   accept: zazozon vowurol thebel blarl zalazun vezuvel.
+  teach: zazozon vowurol thebel blarl zalazun vezuvel.
 row overlay.ebel.g | word | allowed
   slot: g root ebel {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
   accept: zerulal gebel blugalal.
+  teach: zerulal gebel blugalal.
 row overlay.oval.th | word | allowed
   slot: th root oval {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
   also cites: because-and-iff.md#closed-hinges
   accept: zazozon vowurol thoval blarl zalazun vezuvel.
+  teach: zazozon vowurol thoval blarl zalazun vezuvel.
 row overlay.oval.g | word | allowed
   slot: g root oval {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
   accept: zalazun goval blugalal.
+  teach: zalazun goval blugalal.
 row overlay.erol.h | word | allowed
   slot: h root erol {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:while.only
   also cites: because-and-iff.md#closed-hinges
   accept: zazozon vowurol herol blozulul.
+  teach: zazozon vowurol herol blozulul. ; zazozon vowurol herol blarl zalazun vezuvel.
 row overlay.erol.g | word | allowed
   slot: g root erol {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:while.only
   also cites: because-and-iff.md#closed-hinges
   accept: zalazun dowurol gerol blozulul vayebel.
+  teach: zalazun dowurol gerol blozulul vayebel.
 -->
 
 A hinge takes a B, the `/b/` word after it, as a hook does, so the [closed and open endings](/hooks#closed-open) of hooks apply to hinges too. They follow the [ending traits](/knowing#ending-traits): `-m` is open and leaves room for more than B, and `-l` is pinned and says B is the whole of it, a closed list. A hinge with `-l` keeps its own reading and adds *and B is the only one*. Use `-l` when you want to rule the other conditions out in the same word. Otherwise keep `-m`, the ending to use [when you're not sure](/knowing#when-unsure): it leaves open whether B is the only one.

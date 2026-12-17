@@ -48,9 +48,11 @@ row sentence.hookUnit.ExtraNoun | placement | allowed
   predicate: hookJob (kept as code)
   also cites: extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#discourse-hooks
   accept: zodozel vezuvel al blohahal.
+  teach: zodozel vezuvel al blohahal. ; zazozon vowurol oel blohahal. ; zodozel al blohahal. ; al blohahal zazozon vowurol. ; zazozon vowurol al blohahal em bluwen. ; zazozon al blohahal vowurol em bluwen.
 row hook.oel | word | allowed
   slot: root oel {parser.EXTRA_NOUN_HOOKS} job extraNoun
   accept: zazozon vowurol oel blohahal.
+  teach: zazozon vowurol oel blohahal.
 row hook.oem | word | allowed
   slot: root oem {parser.EXTRA_NOUN_HOOKS} job extraNoun
   also cites: extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m, extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m
@@ -58,18 +60,22 @@ row hook.oem | word | allowed
 row hook.ual | word | allowed
   slot: root ual {parser.EXTRA_NOUN_HOOKS} job extraNoun
   accept: zazozon vowurol ual blohahal.
+  teach: zazozon vowurol ual blohahal.
 row hook.uam | word | allowed
   slot: root uam {parser.EXTRA_NOUN_HOOKS} job extraNoun
   accept: zazozon vowurol uam bluvayal.
 row hook.uol | word | allowed
   slot: root uol {parser.EXTRA_NOUN_HOOKS} job extraNoun
   accept: zazozon uol blagayul vuvuvul.
+  teach: zazozon uol blagayul vuvuvul.
 row hook.uom | word | allowed
   slot: root uom {parser.EXTRA_NOUN_HOOKS} job extraNoun
   accept: zazozon vowurol uom blerulal.
+  teach: zazozon vowurol uom blerulal.
 row hook.uel | word | allowed
   slot: root uel {parser.EXTRA_NOUN_HOOKS} job extraNoun
   accept: zazozon vowurol uel blohahal.
+  teach: zazozon vowurol uel blohahal.
 row hook.uem | word | allowed
   slot: root uem {parser.EXTRA_NOUN_HOOKS} job extraNoun
   also cites: extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m

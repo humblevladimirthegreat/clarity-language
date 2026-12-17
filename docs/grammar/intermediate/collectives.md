@@ -111,6 +111,7 @@ form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row join.plural.v | word | allowed
   slot: v {parser.JOIN_SERIES}
   accept: zayan varx.
+  teach: zayan varx. ; zayan valx.
 -->
 
 English *they walk* doesn't say whether it was one shared outing. Put `-x` on the verb, after its ending, when the event is one shared act (a **collective** act). Without verb `-x`, a group subject leaves open whether they acted together or separately, and that holds with a counted object too (below).
@@ -241,6 +242,7 @@ row shared.collective | partner | allowed
   solve: fn Translator.asOne | heads isa(ls(Id, z), K) over one
   also cites: collectives.md#verbs-v, collectives.md#intermediate-pick-one
   accept: zavonal zuwal zal garolemx.
+  teach: zavonal zuwal zal garolemx.
 -->
 
 English *the boxes are heavy* can mean each box or the pile. Put `-x` on the adjective, after its ending, when the property holds of the noun's group as one unit. Without `-x`, the adjective leaves open whether it holds of each member or of the whole pile.
@@ -325,6 +327,7 @@ row link.addressees | predicate | allowed
   predicate: buildHeadTerm (kept as code)
   also cites: collectives.md#addressing-several-people, plurality.md#person-role-x, collectives.md#vocatives-y
   accept: zawanx vehohel.
+  teach: zawanx vehohel. ; yazozon yalazun zawanx vehohel. ; yazozon. zawan vowurol. yalazun. zawanx vehohel.
 -->
 
 English *you* doesn't say whether you are talking to one person or several. Ageben does: one addressee is `awa`, and the listener root plus associative `-x` (`awanx`) names everyone this turn addresses.
@@ -373,6 +376,7 @@ row pluralInterjection | word | open | rejects pluralInterjection
   note: An interjection addresses no one.
   advice: Turn the kind into a title in `-n` and call it (`yogozenx`).
   accept: yogozenx.
+  teach: yogozenx.
   reject: yogozelx.
 -->
 
@@ -425,6 +429,7 @@ row pluralOnPos | word | allowed | rejects pluralOnPos
   slot: z|d|b|v|g|y
   also cites: collectives.md#where-x-sits
   accept: zazozonx vowurol.
+  teach: yogozenx.
   reject: zazozon vowurol hurolx.
 -->
 

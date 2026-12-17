@@ -58,10 +58,12 @@ row word.reading.number | word | allowed
   prefer: slot detailsBefore | realizer prefersNumberShorthand
   also cites: numbers.md#counts
   accept: zalazun dodoram vradol.
+  teach: zalazun dodoram vradol.
 row number.pos.v | word | allowed
   slot: root pos.v {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: number-roles.md#number-as-verb-by-marker, number-roles.md#number-as-verb-by-marker
   accept: zalazun dodoram vradol.
+  teach: zalazun dodoram vradol. ; zahelan vrogel. ; zazozon v_12.
 -->
 
 On `/v/`, the number is the verb, and the marker decides which action it names. To remember the four, think of what each marker means on a plain number: a count is added, a negative amount is taken away, a rank is taken or given, and a string of digits is typed in.
@@ -143,6 +145,7 @@ form pos.y | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.pos.y | word | allowed
   slot: root pos.y {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   accept: yrobal zahelan vrobal.
+  teach: yrobal zahelan vrobal. ; yrobal yel zahelan vrobal.
 -->
 
 On `/y/`, a number is a shout (*Three more!*, a score). It sits with the other opening `/y/` words (before the act word, when a clause follows) or alone as a whole turn with no act word.
@@ -182,6 +185,7 @@ form pos.x | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.pos.x | word | allowed
   slot: root pos.x {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   accept: xrobal zalazun vowurol. xrodol zazozon veruvol.
+  teach: xrobal zalazun vowurol. xrodol zazozon veruvol. ; xradol zazozon veruvol.
 -->
 
 To number the points of a list (*point 2:*, *firstly*) or to cite a label (*item 12*), put the number on `/x/`, the role of words like *therefore* that open a sentence and link it to the one before. The marker says how the point stands toward the other points: `#` is a plain numbered step, `+` backs up an earlier point, and `-` is a new, independent line of support. `_` cites a label instead. None of these is part of the sentence's own roles, unlike `/ɡ/` *the second page* or `/h/` *three times*.
@@ -227,12 +231,14 @@ row number.reserved.degreeCount | word | open | rejects degreeNumber
   advice: A factor is `hradol` / `hrudol` on `/h/`, after the adjective of an equative; *how much?* is `wrar`, and *which place?* is `wror` after `zol` or `zuol`.
   also cites: number-roles.md#number-as-degree, number-roles.md#number-as-degree, number-roles.md#number-as-degree
   accept: zazozon zol wrodol gelazem.
+  teach: zazozon zol wrodol gelazem. ; yel zodozel zol wror gelazem.
   reject: zazozon zol wragel gelazem.
 row number.reserved.degreeRank | word | open | rejects degreeNumber
   slot: w body(markers ro, value ..1) ; w body(markers ro, digits 1.., !plain) ; w body(markers ruo, digits 1..) ; w !-r body(markers ro|ruo, digits 0, !special) ; w body(markers ro|ruo, special)
   note: No learner reaches for these: English never says *the first biggest* or counts a scale from the end.
   advice: First place is the plain superlative (`zazozon zol gelazem.`); *second smallest* is `zuol` with `w#2`.
   accept: zazozon zol wrodol gelazem.
+  teach: zazozon zol wrodol gelazem. ; zazozon zol gelazem.
   reject: zazozon zol wruodol gelazem.
 -->
 
@@ -269,11 +275,13 @@ row number.pos.th | word | allowed
   slot: root pos.th {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: number-roles.md#number-as-stance-by-marker, number-roles.md#number-as-stance-by-marker
   accept: zalazun vowurol th+70.
+  teach: zalazun vowurol th+70. ; zalazun vowurol thral. ; zalazun vowurol th_3. ; zalazun vowurol throgel.
 row number.reserved.stanceMinus | word | open | rejects stanceNumber
   slot: th body(markers ru, digits 1..)
   note: A minus on a likelihood (*30% unlikely*, or *30 points less likely*?) has no guessable reading.
   advice: Give the likelihood of the claim itself (`th+70`), or `thrul` with no figure.
   accept: zalazun vowurol thrul.
+  teach: zalazun vowurol thrul. ; zalazun vowurol th+70.
   reject: zalazun vowurol thrudol.
 row number.reserved.stanceFromEnd | word | open | rejects stanceNumber
   slot: th body(markers ruo)

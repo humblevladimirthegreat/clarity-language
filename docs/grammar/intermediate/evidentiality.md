@@ -497,12 +497,14 @@ row stance.channel.grounds | predicate | allowed
   predicate: hostedTerm (kept as code)
   also cites: evidentiality.md#evidence-clause, evidentiality.md#evidence-clause
   accept: zalazun vabuvul theyom blarl zazozon vozumul.
+  teach: zalazun vabuvul theyom blarl zazozon vozumul. ; verulal theyol blarl zugalal gagulel. ; verulal thubol blral blarl zugalal gagulel.
   reject: zalazun vabuvul thebam blarl zazozon vozumul.
 row groundsChannel | predicate | allowed | rejects groundsChannel
   slot: th {overlay.evidential} ; b standIn
   predicate: enforceHostedStandIn (kept as code)
   also cites: evidentiality.md#evidence-clause
   accept: zalazun vabuvul theyom blarl zazozon vozumul.
+  teach: zalazun vabuvul theyom blarl zazozon vozumul.
   reject: zalazun vabuvul thebam blarl zazozon vozumul.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
@@ -625,6 +627,7 @@ row resolve.carry.channel | reach | allowed
   reach: priorSentence
   reads: link | key carry:channel
   accept: zazozon thebam vowurol. xalazun zalen vehohel.
+  teach: zazozon thebam vowurol. xalazun zalen vehohel.
 row directiveChannel | predicate | closed | rejects directiveChannel
   slot: th {overlay.evidential}
   predicate: enforceDirectiveRemarks (kept as code)
@@ -632,6 +635,7 @@ row directiveChannel | predicate | closed | rejects directiveChannel
   advice: An order is not a claim: soften it with the act word, and use REPORTED only for an order you pass on (`yol vowurol thebam.`).
   also cites: evidentiality.md#carry-forward
   accept: yol vowurol thebam.
+  teach: yol vowurol thebam.
   reject: yol vowurol thugem.
 -->
 

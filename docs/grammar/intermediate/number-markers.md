@@ -189,6 +189,7 @@ row number.writingMark.~ | word | allowed
   slot: root writingMark.~ {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: number-markers.md#writing-preferred-shorthand
   accept: zalazun d~+3 vayebel.
+  teach: zahelan dodoralx g~+12 vayebel.
 row number.writingMark.@ | word | allowed
   slot: root writingMark.@ {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   accept: zazozon d@_7 vayebel.
@@ -196,10 +197,12 @@ row number.writingMark.= | word | allowed
   slot: root writingMark.= {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: number-markers.md#ending-marks-second-slot-after-pos
   accept: zazozon d_7 vayebel. zalazun d=_7 vayebel.
+  teach: zazozon d_7 vayebel. zalazun d=_7 vayebel.
 row numberResumeUnbound | predicate | allowed | rejects numberResumeUnbound
   bind: number unbound
   also cites: number-markers.md#number-endings, number-markers.md#number-endings, number-markers.md#number-endings
   accept: zalazun dragel vayebel. zazozon drager vayebel.
+  teach: zalazun dragel vayebel. zazozon drager vayebel. ; zazozon d_7 vayebel. zalazun d=_7 vayebel.
   reject: zalazun d=_7 vayebel.
 -->
 
@@ -415,17 +418,20 @@ row number.code | word | allowed
   slot: root code {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: number-markers.md#letter-codes, number-markers.md#letter-codes
   accept: zazozon debebul g_nl vozedal.
+  teach: zazozon debebul g_b12 vozedal. ; zazozon debebul grebubadol vozedal.
 row number.reserved.codeX | word | closed
   slot: body(markers re)
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? mark:~|@|=? marker:_ code:0|1|2|3|4|5|6|7|8|9|,|.|th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e+ x:x code:0|1|2|3|4|5|6|7|8|9|,|.|th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e+
   decision: D-60
   advice: Write the code without `x`; `x` after a code is plural `-x` or a numeric prefix.
   accept: zazozon debebul g_b12 vozedal.
+  teach: zazozon debebul g_b12 vozedal.
   reject: zazozon debebul g_1xzy vozedal.
 row number.codeComma | word | allowed
   slot: body(markers re)
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? ((mark:~|@|=? marker:_ code:0|1|2|3|4|5|6|7|8|9|,|.|th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e* ((letter:th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e comma:, digit:0|1|2|3|4|5|6|7|8|9) | (digit:0|1|2|3|4|5|6|7|8|9 comma:, letter:th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e)) rest:…*) | (marker:re character:ba|do|ge|hu|za|vo|re|lu|na|mo|the|ye|bu|de|go|ha|zu|ve|ro|la|nu|me|tho|wa|yu|'u|'a|'o|'e* ((letter:bu|de|go|ha|zu|ve|ro|la|nu|me|tho|wa|yu|'u|'a|'o|'e comma:the digit:ba|do|ge|hu|za|vo|re|lu|na|mo) | (digit:ba|do|ge|hu|za|vo|re|lu|na|mo comma:the letter:bu|de|go|ha|zu|ve|ro|la|nu|me|tho|wa|yu|'u|'a|'o|'e)) character:ba|do|ge|hu|za|vo|re|lu|na|mo|the|ye|bu|de|go|ha|zu|ve|ro|la|nu|me|tho|wa|yu|'u|'a|'o|'e* ending:l|m|n|r|rl|rm|rn plural:x?))
   accept: zazozon debebul g_b12 vozedal.
+  teach: zazozon debebul g_b12 vozedal.
   reject: zazozon debebul g_b,12 vozedal.
 row number.reserved.codeExponent | word | closed
   slot: body(markers re)
@@ -441,6 +447,7 @@ row number.reserved.letterMarker | word | closed
   decision: D-62
   advice: Only `_` takes letters: write the code with `_` (`g_b12`).
   accept: zazozon debebul g_b12 vozedal.
+  teach: zazozon debebul g_b12 vozedal.
   reject: zazozon debebul g+b12 vozedal.
 -->
 

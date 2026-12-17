@@ -45,6 +45,7 @@ row reserved.topicOnlyQuestion | predicate | closed | rejects topicOnlyQuestion
   advice: For a throwaway *And you?* after a sentence, ask `yel zazozon zam.`, which leaves the topic where it was.
   also cites: topic.md#topic
   accept: xazozon.
+  teach: xazozon.
   reject: yel xazozon.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
@@ -57,6 +58,7 @@ row sentence.bodyClause.topicMarker | placement | allowed
   prefer: slot topic
   also cites: spans-as-words.md#mention
   accept: glegol x[odoze] zalen gamezem.
+  teach: glegol x[odoze] zalen gamezem.
 -->
 
 A topic is set by an `/x/` word at the start of a sentence: `/x/`, then the thing the talk is about, then its ending. That's the only way to set one. Being named first, being the subject, and [*as for*](/clause#adverbs-h) do not set one, so a listener or a tool can tell at every point what the topic is. An `/x/` word can introduce a topic, return to one, or clear it:
@@ -142,10 +144,12 @@ row resolve.topic.bound | reach | allowed
   reads: link | key anaphor:topic
   also cites: topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic, topic.md#topic, topic.md#topic-return, topic.md#topic-question
   accept: xazozon zalen dalazun vayebel. zalazur vezuyol balen. zalen veruvol.
+  teach: xazozon zalen dalazun vayebel. zalazur vezuyol balen. zalen veruvol. ; xodozel zazozon dalen vayebel. zalen veruvol. zazozor vehohel. ; xazozon zalen vowurol. zalazun veruvol. zalen vehohel. ; xazozon zalen dalen vayebel. ; xazozon zodozel om blalen vowurol.
 row topicUnbound | predicate | allowed | rejects topicUnbound
   bind: topic unbound
   also cites: topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic-return, topic.md#topic-return, topic.md#topic-return
   accept: xazozon zalen vowurol.
+  teach: xazozon zalen vowurol. ; zazozon vowurol. zalazun veruvol. xazozor zalen vehohel.
   reject: zalen vowurol. (topicUnbound)
 row topicOfTopic | word | open | rejects topicOfTopic
   slot: z|d|b|x root ale -r ; x root ale -n

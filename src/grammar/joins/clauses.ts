@@ -33,7 +33,7 @@ export const grammar = {
         { anchor: "joins.md#new-member-in-a-command", quote: "In a command, a noun you mention for the first time, such as *a door*, asks the listener to act on one such thing, whichever one they pick." },
         { anchor: "word-reach.md#reach-sizes", quote: "Three more kinds of word reach from their place to the end of the sentence: an *every* phrase, a noun you mention for the first time, and a bound tag, which is the tag right after a phrase such as *every cat* that names each cat in turn." },
       ],
-      accept: ["zalazun dogozel vayebel.", "yol vohel dohel.", "zual godozel dogozel vayebel.", "dogozel zual godozel vayebel."],
+      accept: [{ text: "zalazun dogozel vayebel.", teach: true }, { text: "yol vohel dohel.", teach: true }, { text: "zual godozel dogozel vayebel.", teach: true }, { text: "dogozel zual godozel vayebel.", teach: true }],
       reject: [],
       differ: [["zual godozel dogozel vayebel.", "dogozel zual godozel vayebel."]],
     },
@@ -75,7 +75,7 @@ export const grammar = {
       cite: [
         { anchor: "joins.md#everything-ua", quote: "To say *everything* or *everyone*, write a join on its own with two vowels, `u` then `a`: `zual`." },
       ],
-      accept: ["zual", "zazozon zual", "zual godozel dogozel vayebel.", "zual gwozeduyol veduyol xam zazozon gwozeduyol."],
+      accept: [{ text: "zual", teach: true }, { text: "zazozon zual", teach: true }, { text: "zual godozel dogozel vayebel.", teach: true }, "zual gwozeduyol veduyol xam zazozon gwozeduyol."],
       reject: [],
       differ: [["zual godozel dogozel vayebel.", "dogozel zual godozel vayebel."]],
     },
@@ -101,7 +101,7 @@ export const grammar = {
       cite: [
         { anchor: "joins.md#rank-o", quote: "When you rank items (a priority, a favorite, *A before B*), write them in that order, then a join with vowel `o`: the earlier item outranks the later one." },
       ],
-      accept: ["zedudal zogudal zol", "zogudal zedudal zol"],
+      accept: [{ text: "zedudal zogudal zol", teach: true }, { text: "zogudal zedudal zol", teach: true }],
       reject: [],
       differ: [["zedudal zogudal zol", "zogudal zedudal zol"]],
     },
@@ -119,7 +119,7 @@ export const grammar = {
         { anchor: "joins.md#unspecified-member-r-phrase", quote: "When English says *some of them* or *some people*, more than one, add [`-x`](plurality.md#associative), the ending that turns one into a group, after the `-r`." },
         { anchor: "joins.md#unspecified-member-r-phrase", quote: "The join then stands for a group of members you aren't naming." },
       ],
-      accept: ["zarx vowurol.", "zazozon zalazun zahelan zarx vowurol.", "darx vayebel."],
+      accept: [{ text: "zarx vowurol.", teach: true }, { text: "zazozon zalazun zahelan zarx vowurol.", teach: true }, "darx vayebel."],
       reject: [],
     },
     // `-x` on a `/v/` join word, alone (`zayan varx.`) or closing a verb list (`vezuvel vowurol valx`): a collective verb,
@@ -133,7 +133,7 @@ export const grammar = {
       cite: [
         { anchor: "collectives.md#verbs-v", quote: "A `/v/` join word is a verb too, so it takes the same `-x`: `zayan varx.` is *we do something together*, and `zayan valx.` is *we do nothing together*." },
       ],
-      accept: ["zayan varx.", "zayan valx.", "zazozon zalazun zal vezuvel vowurol valx.", "zazozon zalazun zal vezuvel vowurol varx."],
+      accept: [{ text: "zayan varx.", teach: true }, { text: "zayan valx.", teach: true }, "zazozon zalazun zal vezuvel vowurol valx.", "zazozon zalazun zal vezuvel vowurol varx."],
       reject: [],
       differ: [
         ["zayan varx.", "zayan var."],
@@ -160,7 +160,7 @@ export const grammar = {
         { anchor: "joins.md#unspecified-member-r-phrase", quote: "On a `/z/`, `/d/` or `/b/` join, `-x` goes after `-r` only." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in takes no `-x` either: it stands for what a sentence says, which is not a group, so `darlx` is not a word." },
       ],
-      accept: ["zarx vowurol.", "darx vayebel.", "zazozon varx.", "zazozon vezuvel vowurol valx.", "zazozon daledel vanx."],
+      accept: [{ text: "zarx vowurol.", teach: true }, "darx vayebel.", "zazozon varx.", "zazozon vezuvel vowurol valx.", "zazozon daledel vanx."],
       reject: ["zalx vowurol.", "zamx vowurol.", "zanx vowurol.", "darlx"],
     },
     // Retired (D-69): `-n` on the neutral root, in any slot (enforce-retired.ts, a `word:` test on the root). No slot
@@ -225,9 +225,9 @@ export const grammar = {
         { anchor: "joins.md#clause-joins", quote: "As a pattern, `A xel B xal C` is *(A or B) and C*, so a group is always on the left." },
       ],
       accept: [
-        "zazozon vowurol xam zalazun veruvol.",
-        "zazozon vowurol xel zalazun veruvol xel zahelan vezuvel.",
-        "zazozon vowurol xel zalazun veruvol xal zahelan vezuvel.",
+        { text: "zazozon vowurol xam zalazun veruvol.", teach: true },
+        { text: "zazozon vowurol xel zalazun veruvol xel zahelan vezuvel.", teach: true },
+        { text: "zazozon vowurol xel zalazun veruvol xal zahelan vezuvel.", teach: true },
       ],
       reject: [],
     },
@@ -245,7 +245,7 @@ export const grammar = {
         { anchor: "joins.md#clause-joins", quote: "A join word with no clause before it stands for a clause of its own: `xal.` *nothing happened*, `xar` *something happened*, `xur` *something else happened*, `xual` *everything happened*." },
         { anchor: "joins.md#clause-joins", quote: "That join word can also be one item of a clause list:" },
       ],
-      accept: ["xal.", "xar.", "xur.", "xual.", "zazozon vowurol xam xar.", "zazozon vowurol xel xal.", "zazozon vowurol xol xur."],
+      accept: [{ text: "xal.", teach: true }, { text: "xar.", teach: true }, { text: "xur.", teach: true }, { text: "xual.", teach: true }, { text: "zazozon vowurol xam xar.", teach: true }, { text: "zazozon vowurol xel xal.", teach: true }, { text: "zazozon vowurol xol xur.", teach: true }],
       reject: [],
     },
     // An `/x/` join at the start of a sentence takes the whole sentence and links the one before (`crossJoin`,
@@ -262,7 +262,7 @@ export const grammar = {
         { anchor: "joins.md#clause-joins", quote: "To put a group last, end the sentence and start the next one with the join." },
         { anchor: "joins.md#clause-joins", quote: "The join takes the whole next sentence:" },
       ],
-      accept: ["zazozon vowurol. xal zalazun veruvol xel zahelan vezuvel.", "xul zazozon vowurol."],
+      accept: [{ text: "zazozon vowurol. xal zalazun veruvol xel zahelan vezuvel.", teach: true }, "xul zazozon vowurol."],
       reject: [],
     },
     // A clause list whose last join has no clause after it (enforce-structure.ts, the `clauseCoord` case). A join at the
@@ -282,7 +282,7 @@ export const grammar = {
         { anchor: "joins.md#clause-joins", quote: "A clause join never sits on one clause alone inside a sentence." },
         { anchor: "joins.md#clause-joins", quote: "To deny or single out one clause, put the join on the part you mean: `vowurol vul` *does not walk*, `zazozon zal` *only Azozon*." },
       ],
-      accept: ["zazozon vowurol xam zalazun veruvol.", "zazozon vowurol xam xar.", "xul zazozon vowurol."],
+      accept: [{ text: "zazozon vowurol xam zalazun veruvol.", teach: true }, { text: "zazozon vowurol xam xar.", teach: true }, "xul zazozon vowurol."],
       reject: ["zazozon vowurol xul.", "zazozon vowurol xal."],
     },
     // ---- clause-sequence.md: Sequence (`-n`, clause only) ----
@@ -309,7 +309,7 @@ export const grammar = {
         { anchor: "clause-sequence.md#clause-sequence", quote: "Only these three one-vowel joins take the sequence `-n`, and two two-vowel ones come later." },
         { anchor: "clause-sequence.md#clause-sequence", quote: "Other clause joins have no sequence `-n`: `xon` and `xuan` can't go between clauses, so for *and then* write `xan`." },
       ],
-      accept: ["zazozon vehohel xan zazozor vowurol.", "zazozon vowurol xen zazozor veruvol.", "zazozon vehohel xun zazozor vowurol."],
+      accept: [{ text: "zazozon vehohel xan zazozor vowurol.", teach: true }, { text: "zazozon vowurol xen zazozor veruvol.", teach: true }, { text: "zazozon vehohel xun zazozor vowurol.", teach: true }],
       reject: [
         "zazozon vehohel xon zazozor vowurol.",
         "zazozon vehohel xuan zazozor vowurol.",

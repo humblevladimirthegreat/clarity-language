@@ -58,11 +58,13 @@ row overlay.ohem.th | word | allowed
   solve: fn hinge | holds(T[X]) :- holds(T), holds(isa(X, K)), on(Id).
   also cites: causation.md#if, causation.md#if
   accept: zazozon vowurol thohem blerulal.
+  teach: zazozon vowurol thohem blerulal. ; zalazun vehohel thohem blarl zazozon vowurol. ; thomam zalazun vehohel thohem blarl zazozon vowurol. ; yol vowurol thohem blarl zalazun vehohel. ; yel zazozon vowurol thohem blerulal. ; thohem
 row overlay.ohem.g | word | allowed
   slot: g root ohem {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
   solve: fn nounHinge
   accept: zerulal gohem blugalal.
+  teach: zerulal gohem blugalal.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *[Part of the claim](clause.md#which-covers-which)*
@@ -162,16 +164,19 @@ row overlay.ebem.th | word | allowed
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
   solve: fn hinge | holds(onlyif(c(Id), o(Id))) :- on(Id). holds(neg(Out)) :- holds(onlyif(c(Id), o(Id))), fits(P, c(Id)), holds(neg(P)), on(Id). holds(Cond) :- holds(onlyif(c(Id), o(Id))), fits(o(Id), P), holds(P), on(Id).
   accept: zazozon vowurol thebem blerulal.
+  teach: zazozon vowurol thebem blerulal.
 row overlay.ebem.g | word | allowed
   slot: g root ebem {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
   also cites: causation.md#only-if
   accept: zerulal gebem blugalal.
+  teach: zerulal gebem blugalal.
 row overlay.ewum.th | word | allowed
   slot: th root ewum {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
   solve: fn hinge | holds(iff(c(Id), o(Id))) :- on(Id). holds(Out) :- holds(iff(c(Id), o(Id))), fits(c(Id), P), holds(P), on(Id). holds(neg(Cond)) :- holds(iff(c(Id), o(Id))), fits(P, o(Id)), holds(neg(P)), on(Id). holds(neg(Out)) :- holds(iff(c(Id), o(Id))), fits(P, c(Id)), holds(neg(P)), on(Id). holds(Cond) :- holds(iff(c(Id), o(Id))), fits(o(Id), P), holds(P), on(Id).
   accept: zazozon vowurol thewum blerulal.
+  teach: zazozon vowurol thewum blerulal.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *Reach: [the whole claim](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Part of the claim](clause.md#which-covers-which)*

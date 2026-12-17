@@ -36,11 +36,11 @@ export const grammar = {
         { anchor: "review-intermediate.md#intermediate-pick-one", quote: "Inside braces, **`hogugem`** reaches only that chunk." },
       ],
       accept: [
-        "zazozon { hogugem zodozel gerulol } vayebel.",
-        "zazozon { hogugem dodozel } vayebel.",
-        "zazozon { zalazun zal } zam vowurol.",
+        { text: "zazozon { hogugem zodozel gerulol } vayebel.", teach: true },
+        { text: "zazozon { hogugem dodozel } vayebel.", teach: true },
+        { text: "zazozon { zalazun zal } zam vowurol.", teach: true },
         "{ hogugem zazozon zalazun zam } vowurol.",
-        "zazozon { hogugem balazun } vezuyol.",
+        { text: "zazozon { hogugem balazun } vezuyol.", teach: true },
         "zazozon { balazun hogugem } vezuyol.",
       ],
       reject: [],
@@ -58,7 +58,7 @@ export const grammar = {
         { anchor: "scope-islands.md#scope-islands", quote: "Braces have no other use." },
         { anchor: "scope-islands.md#scope-islands", quote: "Speech has no word for the edges: you hear a pause, then one tight phrase." },
       ],
-      accept: ["zazozon { hogugem dodozel } vayebel."],
+      accept: [{ text: "zazozon { hogugem dodozel } vayebel.", teach: true }],
       reject: [],
     },
     {
@@ -72,7 +72,7 @@ export const grammar = {
         { anchor: "scope-islands.md#scope-islands", quote: "Braces have no other use." },
         { anchor: "scope-islands.md#scope-islands", quote: "Speech has no word for the edges: you hear a pause, then one tight phrase." },
       ],
-      accept: ["zazozon { hogugem dodozel } vayebel."],
+      accept: [{ text: "zazozon { hogugem dodozel } vayebel.", teach: true }],
       reject: [],
     },
     // The island holds one `unit` chain, which the rule makes optional (`OPTION`): `{ }` parses, and `emptyIsland`
@@ -90,8 +90,8 @@ export const grammar = {
         { anchor: "scope-islands.md#scope-islands", quote: "A recipient is a plain `/b/` ([extra nouns](/clause#extra-nouns)), so it can share an island with an adverb." },
       ],
       accept: [
-        "zodozel gerulol { gamezem gul } gal vowurol.",
-        "zazozon { hogugem balazun } vezuyol.",
+        { text: "zodozel gerulol { gamezem gul } gal vowurol.", teach: true },
+        { text: "zazozon { hogugem balazun } vezuyol.", teach: true },
         "zazozon { balazun hogugem } vezuyol.",
         "zazozon { hogugem denumul } vayebel.",
       ],
@@ -112,8 +112,8 @@ export const grammar = {
         { anchor: "scope-islands.md#clause-groups", quote: "An `e` join such as `xel` can't start a sentence, but it can take an island:" },
       ],
       accept: [
-        "zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.",
-        "zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }.",
+        { text: "zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.", teach: true },
+        { text: "zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }.", teach: true },
         "zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }.",
         "{ zalazun veruvol xel zahelan vezuvel } xol zazozon vowurol.",
         "zazozon vowurol xam { zalazun veruvol xel xal }.",
@@ -130,7 +130,7 @@ export const grammar = {
         { anchor: "scope-islands.md#clause-groups", quote: "An island may also hold a group of clauses, with the clause join as its binder." },
         { anchor: "scope-islands.md#clause-groups", quote: "The braces hold whole clauses, so nothing of a clause sits outside them: the island is one item of the outer join." },
       ],
-      accept: ["zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }."],
+      accept: [{ text: "zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.", teach: true }],
       reject: [],
     },
     // A mark right before `{` colors the whole island (`enforceTones`, enforce-word.ts, `tone.scope.${scope}`).
@@ -160,7 +160,7 @@ export const grammar = {
       status: "allowed",
       message: "a scope island needs words between its edges",
       cite: [{ anchor: "scope-islands.md#scope-islands", quote: "Empty `{ }` has no reading." }],
-      accept: ["zazozon { hogugem dodozel } vayebel."],
+      accept: [{ text: "zazozon { hogugem dodozel } vayebel.", teach: true }],
       reject: ["zazozon { } vayebel."],
     },
     // Some unit at any depth is a binder (an `h` or clause-join unit, a joined part, a `gCoord`, recursing into
@@ -177,7 +177,7 @@ export const grammar = {
         { anchor: "scope-islands.md#scope-islands", quote: "Every island needs a binder inside it." },
         { anchor: "scope-islands.md#scope-islands", quote: "A [hook](/hooks) is never a binder." },
       ],
-      accept: ["zazozon { hogugem dodozel } vayebel.", "zazozon { zalazun zal } zam vowurol."],
+      accept: [{ text: "zazozon { hogugem dodozel } vayebel.", teach: true }, { text: "zazozon { zalazun zal } zam vowurol.", teach: true }],
       reject: ["zazozon { dodozel } vayebel.", "zazozon { al dodozel } vayebel.", "zazozon { al } vayebel.", "zazozon { dodozel vayebel }."],
     },
     {
@@ -193,7 +193,7 @@ export const grammar = {
         // An island nested as the outer one's only content leaves the outer one no phrase of its own.
         { anchor: "scope-islands.md#scope-islands", quote: "A clause has at most one island, and islands do not nest." },
       ],
-      accept: ["zazozon { hogugem dodozel } vayebel.", "zodozel gerulol { gamezem gul } gal vowurol."],
+      accept: [{ text: "zazozon { hogugem dodozel } vayebel.", teach: true }, { text: "zodozel gerulol { gamezem gul } gal vowurol.", teach: true }],
       reject: ["zazozon { hogugem } vayebel.", "zazozon { hogugem { hogugem dodozel } } vayebel."],
     },
     {
@@ -206,7 +206,7 @@ export const grammar = {
       cite: [
         { anchor: "scope-islands.md#scope-islands", quote: "After its binder, an island holds at most one phrase: a `/z/`, `/d/`, or `/b/` noun phrase, a `/v/` verb phrase, or a `/ɡ/` stack, with that phrase’s own adjectives, `/w/` detail, and join." },
       ],
-      accept: ["zazozon { hogugem balazun } vezuyol."],
+      accept: [{ text: "zazozon { hogugem balazun } vezuyol.", teach: true }],
       reject: ["zazozon { hogugem dodozel vayebel }."],
     },
     // One island in a clause, counted at any depth of the clause's own units (a clause inside counts its own), so a
@@ -221,7 +221,7 @@ export const grammar = {
       status: "allowed",
       message: "a clause has at most one scope island, and islands do not nest",
       cite: [{ anchor: "scope-islands.md#scope-islands", quote: "A clause has at most one island, and islands do not nest." }],
-      accept: ["zazozon { hogugem dodozel } vayebel.", "zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }."],
+      accept: [{ text: "zazozon { hogugem dodozel } vayebel.", teach: true }, "zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }."],
       reject: ["{ hogugem zazozon } { hogugem dodozel } vayebel.", "{ hogugem { hogugem zazozon } dodozel } vayebel."],
     },
 
@@ -283,7 +283,7 @@ export const grammar = {
       status: "allowed",
       message: "a scope island's braces take no role letter: the words inside keep their own",
       cite: [{ anchor: "scope-islands.md#scope-islands", quote: "- No role letter on the edges." }],
-      accept: ["zazozon { hogugem dodozel } vayebel."],
+      accept: [{ text: "zazozon { hogugem dodozel } vayebel.", teach: true }],
       reject: ["z{ hogugem zazozon } vayebel.", "{ hogugem zazozon }z vayebel.", "zazozon th{ hogugem dodozel } vayebel."],
     },
 
@@ -298,7 +298,7 @@ export const grammar = {
       cite: [
         { anchor: "scope-islands.md#scope-islands", quote: "By the end of the phrase at the latest, it has closed: a new role letter or the outer join always comes after the island." },
       ],
-      accept: ["zazozon { hogugem dodozel } vayebel."],
+      accept: [{ text: "zazozon { hogugem dodozel } vayebel.", teach: true }],
       reject: ["zazozon { hogugem dodozel vayebel."],
     },
     {

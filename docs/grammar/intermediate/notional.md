@@ -46,11 +46,13 @@ row resolve.carry.notional | reach | allowed
   reach: priorSentence
   reads: link | key carry:notional
   accept: zazozon theyum vowurol. zazozon vehohel.
+  teach: zazozon theyum vowurol. zazozon vehohel. ; zazozon theyum vowurol. zazozon vehohel. zazozon vozuyel.
 row resolve.supposition | reach | allowed
   slot: th {overlay.notional}
   reach: priorSentence
   reads: link | key link:supposition
   accept: zazozon theyum vowurol. yel theyum vozuyel zazozon.
+  teach: zazozon theyum vowurol. yel theyum vozuyel zazozon.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *Reach: [the whole claim](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Backs or frames the claim](/clause#which-covers-which) · Carry: [your later statements, until you write out the statement word](evidentiality.md#carry-forward)*

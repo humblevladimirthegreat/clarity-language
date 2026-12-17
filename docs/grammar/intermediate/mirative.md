@@ -44,6 +44,7 @@ row overlay.mirative.th | word | allowed | each member of overlay.mirative
 row directiveMirative | predicate | allowed | rejects directiveMirative
   predicate: enforceDirectiveRemarks (kept as code)
   accept: yel themem vowurol zazozon.
+  teach: yel themem vowurol zazozon. ; zalazun themem vudurul.
   reject: yol themem vowurol.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->

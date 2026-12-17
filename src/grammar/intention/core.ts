@@ -162,8 +162,8 @@ export const grammar = {
       accept: [
         "zazozon thalom blugorum grugel vowurol.",
         "zazozon thagom blugorum gragel vowurol.",
-        "zazozon theyomazozon thogem vowurol.",
-        "zanal thalom blugorum gragel zuol garolem.",
+        { text: "zazozon theyomazozon thogem vowurol.", teach: true },
+        { text: "zanal thalom blugorum gragel zuol garolem.", teach: true },
       ],
       reject: [
         { text: "zazozon thalom blalazun vowurol.", rejection: "intentionHost" },
@@ -192,7 +192,7 @@ export const grammar = {
       advice: "PLAN and DECISION are `/th/` stances: `thagom`, `thogem` (`zazozon thagom vowurol.`); someone else's goes through a holder.",
       message: "/h/ on the map or check root is not an intention: PLAN and DECISION are /th/ stances (`thagom`, `thogem`), someone else's through a holder",
       cite: { anchor: "intention.md#plan", quote: "Don't put the map root on `/h/`, as if *plan* were an adverb like *hastily*: a plan is in a mind, so PLAN is always a `/th/` stance." },
-      accept: ["zazozon thagom vowurol.", "zazozon thogem vowurol.", "zazozon hagon vowurol.", "zazozon hogen vowurol."],
+      accept: [{ text: "zazozon thagom vowurol.", teach: true }, "zazozon thogem vowurol.", "zazozon hagon vowurol.", "zazozon hogen vowurol."],
       reject: [
         { text: "zazozon hagom vowurol.", rejection: "retiredIntentionRoot" },
         { text: "zazozon hogem vowurol.", rejection: "retiredIntentionRoot" },

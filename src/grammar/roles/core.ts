@@ -22,7 +22,7 @@ export const grammar = {
         { anchor: "roles.md#role-compounds", quote: "It is never one piece of another compound." },
         { anchor: "roles.md#the-extra-b-party-b", quote: "With `-l`, `-m`, or `-n`, the word is *any* such participant: someone who does it, something it acts on or makes, someone told." },
       ],
-      accept: ["zwuzeduyol veruvol.", "zazozon dwuzeduyol vayebel.", "zwuzonumul vezuvel.", "zalazun dwozebebun vayebel."],
+      accept: [{ text: "zwuzeduyol veruvol.", teach: true }, { text: "zazozon dwuzeduyol vayebel.", teach: true }, "zwuzonumul vezuvel.", "zalazun dwozebebun vayebel."],
       reject: ["zodozwuzeduyol vezuvel."],
     },
 
@@ -36,7 +36,7 @@ export const grammar = {
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
       status: "allowed",
       cite: { anchor: "roles.md#role-compounds", quote: "After `w` comes `u`, which says one act is enough, and then a second `z`, which says the person is the doer of the event." },
-      accept: ["zwuzeduyol veruvol."],
+      accept: [{ text: "zwuzeduyol veruvol.", teach: true }],
       reject: [],
     },
     {
@@ -47,7 +47,7 @@ export const grammar = {
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
       status: "allowed",
       cite: { anchor: "roles.md#the-undergoer-d", quote: "In the event's own sentence that person sat in `/d/`, the direct object's letter, so write `d` as the part consonant." },
-      accept: ["zazozon dogozel vayebel. zwudayeber veruvol."],
+      accept: [{ text: "zazozon dogozel vayebel. zwudayeber veruvol.", teach: true }],
       reject: [],
     },
     {
@@ -62,7 +62,7 @@ export const grammar = {
         { anchor: "roles.md#the-extra-b-party-b", quote: "In the event's own sentence, that person is the recipient: a `/b/` word with no relation word before it, the [extra noun](clause.md#extra-nouns) that receives what the verb passes on." },
         { anchor: "roles.md#the-extra-b-party-b", quote: "You can name that party with no prior telling: `zwubezuyol` is someone told something (the `-l` sense of *speech*), and `zwobezuyol` is *a confidant*, someone regularly told things." },
       ],
-      accept: ["zazozon vezuyol. zwubezuyor veruvol.", "zwubezuyol veruvol.", "zwobezuyol veruvol."],
+      accept: [{ text: "zazozon vezuyol. zwubezuyor veruvol.", teach: true }, "zwubezuyol veruvol.", "zwobezuyol veruvol."],
       reject: [],
     },
     {
@@ -77,7 +77,7 @@ export const grammar = {
         { anchor: "roles.md#one-time-or-a-practice", quote: "With `u`, the word never claims a practice, so one fight is enough for the first sentence below." },
         { anchor: "roles.md#saying-someone-does-it", quote: "With `u`, the word says only that they do it, with no claim about how often." },
       ],
-      accept: ["zwuzuvuvul vezuvel.", "zazozon gwuzeduyol."],
+      accept: [{ text: "zwuzuvuvul vezuvel.", teach: true }, { text: "zazozon gwuzeduyol.", teach: true }],
       reject: [],
     },
     {
@@ -88,7 +88,7 @@ export const grammar = {
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
       status: "allowed",
       cite: { anchor: "roles.md#one-time-or-a-practice", quote: "To say that, write `o` as the reach vowel instead of `u`." },
-      accept: ["zwozeduyol veruvol."],
+      accept: [{ text: "zwozeduyol veruvol.", teach: true }],
       reject: [],
     },
 
@@ -103,7 +103,7 @@ export const grammar = {
       prefer: { realize: "plainWord" },
       status: "allowed",
       cite: { anchor: "roles.md#this-instance-r", quote: "For that, put the ending `-r` on the role compound." },
-      accept: ["zazozon veduyol. zwuzeduyor vezuvel.", "zazozon gwuzuvuvur."],
+      accept: [{ text: "zazozon veduyol. zwuzeduyor vezuvel.", teach: true }, "zazozon gwuzuvuvur."],
       reject: [],
     },
     {
@@ -122,7 +122,7 @@ export const grammar = {
         { anchor: "roles.md#the-extra-b-party-b", quote: "`-r` points back to the latest verb, event noun, or relation with that whole stem (including a stem already inside a role compound) and names *this instance*; with nothing earlier to match, it names the participant of an event the listener already knows." },
         { anchor: "roles.md#beginner-english-to-ageben", quote: "With no earlier building in the conversation, **`-r`** points at the building you both already know." },
       ],
-      accept: ["zwuzeduyor vezuvel.", "zwuzoguyor vezuvel."],
+      accept: [{ text: "zwuzeduyor vezuvel.", teach: true }, { text: "zwuzoguyor vezuvel.", teach: true }],
       reject: [],
     },
 
@@ -145,7 +145,7 @@ export const grammar = {
         { anchor: "roles.md#saying-someone-does-it", quote: "To say someone *is one who teaches*, put the same role compound on `/ɡ/`, right after the noun and with no word for *is*." },
         { anchor: "roles.md#the-extra-b-party-b", quote: "A role compound fills `/z/`, `/d/` or `/b/`." },
       ],
-      accept: ["zazozon gwozeduyol.", "zazozon daral varal bwozeduyol.", "ywozebebun.", "ywozebebur.", "xwozeduyol vezuvel.", "zazozon vowurol hwozeduyol."],
+      accept: [{ text: "zazozon gwozeduyol.", teach: true }, { text: "zazozon daral varal bwozeduyol.", teach: true }, { text: "ywozebebun.", teach: true }, "ywozebebur.", "xwozeduyol vezuvel.", "zazozon vowurol hwozeduyol."],
       reject: ["ywozebebul.", "ywozebebum."],
     },
     // The § Role compounds hand entry: a role compound on `/v/`, `/w/` or `/th/`.
@@ -275,7 +275,7 @@ export const grammar = {
         { anchor: "viewpoint.md#a-side-of-a-facing-person", quote: "A compound built this way is called a viewpoint lateral." },
         { anchor: "viewpoint.md#a-side-of-a-facing-person", quote: "The [sake](/sakes#sake-inventory) roots are never a direction: after one of them, `th` starts a sake word, even when a root-shaped piece follows ([*Six more urges*](feelings.md#emotion-compose))." },
       ],
-      accept: ["yol vowurol hewuhothazozon.", "zanal gewuhothazozon.", "zodozel vehohel gazuhothel blohahal."],
+      accept: [{ text: "yol vowurol hewuhothazozon.", teach: true }, { text: "zanal gewuhothazozon.", teach: true }, "zodozel vehohel gazuhothel blohahal."],
       // A sake root before `th` starts a sake word, which takes no `-n`: no lateral is read.
       reject: [{ text: "zanal gurothazozon.", rejection: "sakeEnding" }],
     },
@@ -292,7 +292,7 @@ export const grammar = {
       status: "allowed",
       message: "on a direction root the th seam takes only e (the landmark's own facing)",
       cite: { anchor: "viewpoint.md#landmark-facing", quote: "Arrow roots take no other reach vowel." },
-      accept: ["zodozel vehohel gewuhothel blohahal."],
+      accept: [{ text: "zodozel vehohel gewuhothel blohahal.", teach: true }],
       reject: [
         "zodozel vehohel gewuhothul blohahal.",
         "zodozel vehohel gewuhothal blohahal.",
@@ -312,7 +312,7 @@ export const grammar = {
       status: "allowed",
       message: "a landmark lateral (DIR th e) needs its landmark in hosted /b/",
       cite: { anchor: "viewpoint.md#landmark-facing", quote: "A word built this way (an arrow root, `th`, then `e`) always takes a `/b/` landmark, because the landmark is where the facing comes from." },
-      accept: ["zazozon vowurol honuhothel blohel.", "zodozel vehohel gewuhothel blohahal."],
+      accept: [{ text: "zazozon vowurol honuhothel blohel.", teach: true }, { text: "zodozel vehohel gewuhothel blohahal.", teach: true }],
       reject: ["zodozel vehohel gewuhothel.", "zazozon vowurol honuhothel.", "zodozel vehohel gewuhothel dohahal."],
     },
   ],

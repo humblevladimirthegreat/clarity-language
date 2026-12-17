@@ -292,7 +292,7 @@
     "tracked": true
   },
   "scripts/grammar-rows.test.ts": {
-    "hash": "05a261559cb2",
+    "hash": "5882824b685a",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-overlays.csv",
@@ -4382,6 +4382,13 @@
     ],
     "tracked": true
   },
+  "src/grammar/mark-teaching.test.ts": {
+    "hash": "4e035c5a3cb3",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/grammar/registry.test.ts": {
     "hash": "a57ec055e296",
     "reads": [
@@ -4401,7 +4408,7 @@
     "tracked": true
   },
   "src/grammar/render.test.ts": {
-    "hash": "d0d3c7826961",
+    "hash": "6c2e8999afeb",
     "reads": [
       "tsconfig.json"
     ],
@@ -4415,8 +4422,19 @@
     "tracked": true
   },
   "src/grammar/stamp.test.ts": {
-    "hash": "b07357eecc89",
+    "hash": "99bcebdad401",
     "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/grammar/teaching.test.ts": {
+    "hash": "31be460cdf0e",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -5722,7 +5740,7 @@
     "tracked": true
   },
   "src/parse/enforce-rows.test.ts": {
-    "hash": "b0bc824f13de",
+    "hash": "5dea9c881277",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5849,7 +5867,7 @@
     "tracked": true
   },
   "src/parse/numeric-rows.test.ts": {
-    "hash": "4e438abea265",
+    "hash": "187abe8099d5",
     "reads": [
       "tsconfig.json"
     ],
@@ -6702,7 +6720,7 @@
     "tracked": true
   },
   "src/retie/retie-tokens.test.ts": {
-    "hash": "f907fbefe02e",
+    "hash": "a1375008d334",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

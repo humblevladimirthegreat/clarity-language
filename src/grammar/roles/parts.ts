@@ -17,7 +17,7 @@ export const grammar = {
         { anchor: "role-parts.md#acting-as", quote: "Write the same role compound, with a part consonant for a participant (`z`, `d`, or `b`), on `/h/`." },
         { anchor: "role-parts.md#acting-as", quote: "English *as a teacher, I …* names the role the act is done in, and adds no person to the event." },
       ],
-      accept: ["zazozon vezuyol hwozeduyol.", "zazozon vezuyol hwuzeduyol.", "zazozon vezuyol hwezeduyol blalazun.", "zazozon vezuyol hwuozeduyol.", "zalazun vezuyol hwodebebul.", "zazozon vezuyol hwobezuyol."],
+      accept: [{ text: "zazozon vezuyol hwozeduyol.", teach: true }, "zazozon vezuyol hwuzeduyol.", "zazozon vezuyol hwezeduyol blalazun.", "zazozon vezuyol hwuozeduyol.", { text: "zalazun vezuyol hwodebebul.", teach: true }, "zazozon vezuyol hwobezuyol."],
       reject: [],
     },
     // ---- the content parts on a role compound (`v` has none: the event noun is the stem) ----
@@ -32,7 +32,7 @@ export const grammar = {
         { anchor: "role-parts.md#content-of-the-event", quote: "Write the same role-word shape, and put a part consonant for that quality after the reach vowel." },
         { anchor: "role-parts.md#content-of-the-event", quote: "Six of the parts build a compound on a stem, as `h` does in `dwuhowurol`: `dwuguguyol` is *how cooked it is*, `dwuthowurol` *a reason to walk*, `dwuwowurol` *the amount of walking*, `dwuyowurol` *a remark about walking*, and `dwuxowurol` *what comes of walking*." },
       ],
-      accept: ["dwuhowurol vayebel."],
+      accept: [{ text: "dwuhowurol vayebel.", teach: true }],
       reject: [],
     },
     {
@@ -117,7 +117,7 @@ export const grammar = {
         { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },
         { anchor: "role-parts.md#content-of-the-event", quote: "If that clause named no manner word, `dwuher` is the event's own manner: how walking went, unnamed." },
       ],
-      accept: ["zazozon vowurol hadurom. zahelan dwuher vayebel."],
+      accept: [{ text: "zazozon vowurol hadurom. zahelan dwuher vayebel.", teach: true }],
       reject: [],
     },
     {
@@ -131,7 +131,7 @@ export const grammar = {
         { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },
         { anchor: "role-parts.md#content-of-the-event", quote: "A `g` pointer is the `/d/` participant's state when the event has one, and the `/z/` participant's otherwise." },
       ],
-      accept: ["zazozon dalazun vabuvul. zahelan dwuger vayebel.", "zazozon veruvol. zahelan dwuger vayebel."],
+      accept: [{ text: "zazozon dalazun vabuvul. zahelan dwuger vayebel.", teach: true }, { text: "zazozon veruvol. zahelan dwuger vayebel.", teach: true }],
       reject: [],
     },
     {
@@ -173,7 +173,7 @@ export const grammar = {
         { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },
         { anchor: "role-parts.md#content-of-the-event", quote: "A `y` pointer reaches turns, where the other pointers reach events: `dwuyer` is the latest turn, `dwuyar` the one before it, `dwuyor` this very turn, and `dwuyur` whatever was said." },
       ],
-      accept: ["yel zazozon vowurol. zahelan dwuyer vayebel.", "yel zazozon vowurol. zahelan dwuyem vayebel.", "zazozon vowurol. zahelan dwuyer vayebel."],
+      accept: ["yel zazozon vowurol. zahelan dwuyer vayebel.", "yel zazozon vowurol. zahelan dwuyem vayebel.", { text: "zazozon vowurol. zahelan dwuyer vayebel.", teach: true }],
       reject: [],
     },
     {
@@ -187,7 +187,7 @@ export const grammar = {
         { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },
         { anchor: "role-parts.md#content-of-the-event", quote: "If the next sentence after an event opened with a [consequence linker](sentence-linkers.md#sentence-linkers) (`xahom` *therefore*, `xahol` *it follows that*), an `x` pointer is that sentence's event:" },
       ],
-      accept: ["zazozon vabuvul. xahom zalazun vozumul. zahelan dwuxer vayebel."],
+      accept: [{ text: "zazozon vabuvul. xahom zalazun vozumul. zahelan dwuxer vayebel.", teach: true }],
       reject: [],
     },
     {

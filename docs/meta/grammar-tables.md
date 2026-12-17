@@ -32,6 +32,11 @@ A rule that stays code is a key of `PREDICATE_FNS` (`src/interpret/predicate-fns
 
 - **Reasons:** `classifier` picks an outcome by first match, `reader` writes a reading rather than a rejection, `resolve` is a rule of the resolve stage, and `field` waits on a field no row has yet.
 
+### Teaching witnesses
+<a id="teaching-witnesses"></a>
+
+An accept witness is a plain string, a **plain witness** that no learner needs to see, or `{ text, teach: true }`, a **teaching witness** that the row says the page shows. The mark is a literal, so a grammar file stays literals only, and `retie-docs` respells the text as it does any string literal under `src/`. A set row's witness with `{member}` is filled in per member. The row check (`npm run grammar-rows -- --check`, in the build) fails a teaching witness that stands as an example in no section its row cites (`src/grammar/teaching.ts`), so an edited or deleted page example fails the row that names it. The check reads two places, with every HTML comment (generated blocks, agent summaries) taken out: an example block's Ageben text, as `exampleBlocks` (`src/lint/free-english.ts`) reads it, where the witness stands as a run bounded by the example's ends or by spaces, such as one sentence of a dialogue block; and an inline code span in the section's prose, which the witness fills whole, its final period aside. A row's generated block shows its teaching witnesses on a `teach:` line, separated by `;`, after the `accept:` line, which shows the first witness.
+
 ## Families with rows
 <a id="families"></a>
 
@@ -78,7 +83,7 @@ Each generated row block on a grammar page carries one **stamp** line, right aft
 
 `stamp: #ID | rows HASH | prose HASH | confirmed by WHO DATE, prose changed`
 
-- **rows** is a hash of the rule-bearing content of every row, family and pair exception the block shows: every field but those that are only words about the row (cites and their quotes, notes, decisions, advice, the registry's lines; `WORDS_ONLY`), witnesses included. It is taken from a canonical dump of the rows, never from the rendered block, so a change to the block's format changes no stamp.
+- **rows** is a hash of the rule-bearing content of every row, family and pair exception the block shows: every field but those that are only words about the row (cites and their quotes, notes, decisions, advice, the registry's lines; `WORDS_ONLY`), witnesses included. It reads a [teaching witness](#teaching-witnesses) as its text, so marking or unmarking a witness changes no stamp. It is taken from a canonical dump of the rows, never from the rendered block, so a change to the block's format changes no stamp.
 - **prose** is a hash of the section's prose and agent summary when the stamp was written: the heading's lines up to the next heading, with every generated block and badge left out.
 - **The rest** says how the stamp was written: `first stamp by WHO DATE`, or `confirmed by WHO DATE` with `prose changed` or `prose unchanged`, against the prose hash of the stamp it replaced. WHO is `agent` in a Claude Code session and `user` otherwise.
 
@@ -95,6 +100,8 @@ A position is a site in the parse tree where a rule runs, shared by the parser a
 <a id="tools"></a>
 
 - `npm run grammar-rows`: the rows' jobs, the [section stamps](#stamps)' included; `--help` lists its modes.
+- `npm run grammar-rows -- --mark-teaching [FILE…]`: marks as a [teaching witness](#teaching-witnesses) every plain accept witness that already stands as an example in a section its row cites, reading the rows as written, so it skips a `{member}` witness. It rewrites grammar files only: commit its output alone, then run `--render --write`.
+- `npm run grammar-rows -- --teaching [PAGE|BAND…]`: reports each `allowed` construction row with a quoted cite whose section shows none of its teaching witnesses, per page, with a total and a count per band. It is a report and fails nothing.
 - `npm run unassigned-rows`: the generated entries of the unassigned page.
 - `npm run grammar-exceptions`: the generated list of [grammar exceptions](grammar-exceptions.md), each exception a row states to its own rule.
 - `npm run grammar-sets`: writes the set and id inventories (`src/grammar/sets.generated.ts`, `src/grammar/ids.generated.ts`) and fails when they are stale.

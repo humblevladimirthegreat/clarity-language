@@ -28,7 +28,7 @@ export const grammar = {
         { anchor: "proper-names.md#name-instance--ln", quote: "It never goes on a [special pronoun](/pronouns#special-pronouns) either: `uwe` names the speaker by their part in this conversation, not by a name, so `zuweln` is not a word." },
         { anchor: "proper-names.md#name-instance--ln", quote: "The same holds with the family name first (`glolowon zaloln`): `-ln` never goes on a `gl-` word." },
       ],
-      accept: ["zalazun dazozoln vayebel.", "xazozoln zalazun dazozor vayebel.", "yazozoln.", "azozoln.", "glolowon zaloln vowurol."],
+      accept: [{ text: "zalazun dazozoln vayebel.", teach: true }, { text: "xazozoln zalazun dazozor vayebel.", teach: true }, { text: "yazozoln.", teach: true }, "azozoln.", "glolowon zaloln vowurol."],
       reject: ["zuweln", "zawaln", "zayaln", "zeyeln", "zaleln", "glazozoln"],
     },
   ],
@@ -43,7 +43,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "wordFamily:content", classAnchor: "phonology.md#word-edges", classNote: "Read by its `lexReading`" },
       status: "allowed",
       cite: { anchor: "word-endings.md#word-endings", quote: "A content word’s last letter tells the listener how to take its meaning: a new ordinary kind, the root’s abstract sense, or a name." },
-      accept: ["azozol", "azozom", "azozon", "zalazun danal vayebel."],
+      accept: [{ text: "azozol", teach: true }, { text: "azozom", teach: true }, { text: "azozon", teach: true }, "zalazun danal vayebel."],
       reject: [],
     },
     {
@@ -55,7 +55,7 @@ export const grammar = {
       slots: [{}],
       status: "allowed",
       cite: { anchor: "word-endings.md#word-endings", quote: "A content word’s last letter tells the listener how to take its meaning: a new ordinary kind, the root’s abstract sense, or a name." },
-      accept: ["azozol", "azozom", "azozon", "zalazun danal vayebel."],
+      accept: [{ text: "azozol", teach: true }, { text: "azozom", teach: true }, { text: "azozon", teach: true }, "zalazun danal vayebel."],
       reject: [],
     },
     {
@@ -80,7 +80,7 @@ export const grammar = {
       reads: { class: "label", classKey: "ending:l", classAnchor: "phonology.md#word-edges" },
       status: "allowed",
       cite: { anchor: "word-endings.md#concrete-l", quote: "To mention that kind of thing for the first time, end the citation with `-l`." },
-      accept: ["azozol", "anal", "zalazun danal vayebel."],
+      accept: [{ text: "azozol", teach: true }, "anal", "zalazun danal vayebel."],
       reject: [],
     },
     // ---- word-endings.md#abstract-m ----
@@ -97,7 +97,7 @@ export const grammar = {
         { anchor: "word-endings.md#abstract-m", quote: "A root with no published abstract has no `-m` word at all." },
         { anchor: "word-endings.md#abstract-m", quote: "`oveme`, the face root, gives `ovemel` *face* and nothing on `-m`: that form is no more a word than one built on a root the lexicon doesn't have." },
       ],
-      accept: ["azozom", "anam", "zalazun danam vayebel."],
+      accept: [{ text: "azozom", teach: true }, { text: "anam", teach: true }, "zalazun danam vayebel."],
       reject: ["ovemem"],
     },
     // ---- word-endings.md#named-n-beginner ----
@@ -110,7 +110,7 @@ export const grammar = {
       slots: [{ endings: ["n"] }],
       status: "allowed",
       cite: { anchor: "word-endings.md#named-n-beginner", quote: "To make a name from a root, end the citation with `-n`." },
-      accept: ["azozon", "zahelan vozuyen."],
+      accept: [{ text: "azozon", teach: true }, "zahelan vozuyen."],
       reject: [],
     },
     // ---- word-endings.md#greeting: the skeleton of a text ----
@@ -134,7 +134,7 @@ export const grammar = {
       placement: { scope: "sentence", positions: [{ name: "sentence", rest: true, min: 1 }] },
       status: "allowed",
       cite: { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
-      accept: ["zazozon vowurol. zalazun vayebel.", "azozon."],
+      accept: ["zazozon vowurol. zalazun vayebel.", { text: "azozon.", teach: true }],
       reject: [],
     },
     {
@@ -175,7 +175,7 @@ export const grammar = {
         { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
         { anchor: "proper-names.md#multipart-names", quote: "The citation `alon golowon` has no role letter, so it only names." },
       ],
-      accept: ["azozon.", "azozon", "alon golowon.", "alon golowon"],
+      accept: [{ text: "azozon.", teach: true }, "azozon", { text: "alon golowon.", teach: true }, { text: "alon golowon", teach: true }],
       reject: [],
     },
     {
@@ -248,7 +248,7 @@ export const grammar = {
         { anchor: "word-endings.md#word-endings", quote: "Outside a sentence (a list, a heading, a dictionary line) you write root + ending, with no first letter for the word’s role in a sentence." },
         { anchor: "word-endings.md#citation-forms", quote: "A citation has no first letter, and in a sentence you add one for the word’s role." },
       ],
-      accept: ["azozon.", "azozon", "alon golowon."],
+      accept: [{ text: "azozon.", teach: true }, { text: "azozon", teach: true }, "alon golowon."],
       reject: [],
     },
     {
@@ -267,7 +267,7 @@ export const grammar = {
         { anchor: "word-endings.md#greeting", quote: "Write it exactly as the citation, with no first letter added." },
         { anchor: "word-endings.md#greeting", quote: "**Compare with:** in a list or a heading, the same citation has no period, and there it isn't a greeting or a goodbye." },
       ],
-      accept: ["azozon.", "zazozon vowurol. azozon.", "uwen."],
+      accept: [{ text: "azozon.", teach: true }, "zazozon vowurol. azozon.", "uwen."],
       reject: ["zazozon."],
     },
     {
@@ -285,7 +285,7 @@ export const grammar = {
         { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
         { anchor: "conversation-length.md#conversation-length", quote: "A name with this vowel is a **bid**: your offer of how much time you have." },
       ],
-      accept: ["azozon.", "alahexon."],
+      accept: [{ text: "azozon.", teach: true }, "alahexon."],
       reject: [],
     },
     // ---- word-endings.md#citation-forms ----
@@ -299,7 +299,7 @@ export const grammar = {
       slots: [{}],
       status: "allowed",
       cite: { anchor: "word-endings.md#citation-forms", quote: "A citation has no first letter, and in a sentence you add one for the word’s role." },
-      accept: ["azozol", "azozom", "azozon."],
+      accept: [{ text: "azozol", teach: true }, { text: "azozom", teach: true }, { text: "azozon.", teach: true }],
       reject: [],
     },
     // ---- proper-names.md#name-instance--ln ----
@@ -319,13 +319,13 @@ export const grammar = {
         { anchor: "proper-names.md#name-instance--ln", quote: "It ends in `n`, so it calls like any `/y/` word on `-n`; only `-l` and `-m` under `/y/` give a reaction." },
       ],
       accept: [
-        "zalazun dazozoln vayebel.",
-        "zalazun dozuyeln vayebel.",
-        "zalazun dazozolnx vayebel.",
+        { text: "zalazun dazozoln vayebel.", teach: true },
+        { text: "zalazun dozuyeln vayebel.", teach: true },
+        { text: "zalazun dazozolnx vayebel.", teach: true },
         "zaloln golowon vowurol.",
-        "xazozoln zalazun dazozor vayebel.",
-        "zazozoln vuzuvem.",
-        "yazozoln.",
+        { text: "xazozoln zalazun dazozor vayebel.", teach: true },
+        { text: "zazozoln vuzuvem.", teach: true },
+        { text: "yazozoln.", teach: true },
         "azozoln.",
       ],
       reject: [],

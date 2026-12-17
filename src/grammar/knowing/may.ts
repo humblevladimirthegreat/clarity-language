@@ -33,7 +33,7 @@ export const grammar = {
       reads: { class: "frame:stance", family: "stance", classKey: "overlay:may:th", reach: "clause" },
       status: "allowed",
       cite: { anchor: "knowing.md#may", quote: "It says the leaving is possible, and it gives no reason for thinking so." },
-      accept: ["zahelan thomam vagamul.", "zalazun thomam dahelan vudurul.", "yel zazozon vabuvul thomam dalazun."],
+      accept: ["zahelan thomam vagamul.", { text: "zalazun thomam dahelan vudurul.", teach: true }, "yel zazozon vabuvul thomam dalazun."],
       reject: [],
       // `thomal` against `thomam` is on the set row's `thomal` row.
       differ: [
@@ -58,7 +58,7 @@ export const grammar = {
         { anchor: "knowing.md#may", quote: "MAY goes only on a claim, a sentence that says how things are or could be." },
         { anchor: "knowing.md#may", quote: "so it isn't a claim, and MAY has no meaning there" },
       ],
-      accept: ["yol vowurol.", "zazozon thomam vowurol.", "yol thomamazozon vowurol."],
+      accept: [{ text: "yol vowurol.", teach: true }, "zazozon thomam vowurol.", "yol thomamazozon vowurol."],
       reject: ["yol thomam vowurol.", "yol thomal vowurol.", "yol thomar vowurol.", "yom thomam vowurol.", "yur thomam vowurol."],
     },
   ],

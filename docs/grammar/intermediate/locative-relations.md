@@ -80,12 +80,14 @@ row overlay.locative.h | word | allowed | each member of overlay.locative
   prefer: slot detailsBefore | realizer landmark
   also cites: locative-relations.md#path-and-far-side, locative-relations.md#locative-relations
   accept: zalazun vehohel hedam bledavol blezahol bal.
+  teach: zalazun vehohel hedam bledavol blezahol bal. ; zogozelx vehohel hevam bledavol. ; zazozon vowurol hegalom blohahal. ; zalazun veruvol herahom bledavol. ; zahelan vehohel havunam blazozon. ; zalazun vehohel huzurum blezahol.
 row overlay.locative.g | word | allowed | each member of overlay.locative
   slot: g {overlay.locative}
   reads: detail:place | key overlay:locative:g
   prefer: slot afterHost | realizer relationWord
   also cites: locative-relations.md#path-and-far-side
   accept: zazozon gedam bledavol blezahol bal vehohel.
+  teach: zazozon gedam bledavol blezahol bal vehohel. ; zogozelx gevam bledavol ; zohahalx gerahom bledavol ; zohahal gavunam blezahol ; zohahal guzurum blezahol
 -->
 
 English says where someone is or moves with small words such as *in*, *from*, *toward*, and *between*. The everyday ones, *in* / *on* / *at* / *from* / *toward* / *through* / *out of*, are [extra-noun hooks](/extra-noun-hooks#extra-noun-intermediate): a hook, then the landmark in a `bl-` word. *Between*, *across*, and *around* each need a root instead, with the landmark in a `bl-` word after it too.

@@ -34,6 +34,7 @@ row token.greeting | word | allowed
   slot: -n
   also cites: conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length
   accept: alazuxen.
+  teach: alazuxen. ; yalazuxon. ; yalazuxun. ; aloxon golowon.
   reject: alazuxexon.
 -->
 

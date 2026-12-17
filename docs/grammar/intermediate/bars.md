@@ -54,6 +54,7 @@ row sentence.zCoordPart.bar | placement | allowed
   prefer: realizer barLeaf
   also cites: bars.md#bars, bars.md#bars, bars.md#bars
   accept: zazozon thagom zol bral vavurol.
+  teach: zazozon thagom zol bral vavurol. ; zazozon thagom zuol bral vavurol. ; zazozon theyomalazun thagom zol bral vavurol.
 row sentence.dCoordPart.bar | placement | allowed
   slot: th|h
   template: [list] item:d bar:th|h join:(d {parser.BAR_SERIES} -l|m)
@@ -61,16 +62,19 @@ row sentence.dCoordPart.bar | placement | allowed
   reads: frame:bar | family bar | reach nested | key slot:bar
   also cites: bars.md#bars, bars.md#bars
   accept: zazozon dodelx thagom dol gral vozedal.
+  teach: zazozon dodelx thagom dol gral vozedal. ; zazozon dodelx thagom doel gral vozedal. ; zazozon dodelx hodaxal doel gral vozedal.
 row sentence.bCoordPart.bar | placement | allowed
   slot: th|h
   template: [list] item:b bar:th|h join:(b {parser.BAR_SERIES} -l|m)
   at: beforeJoin
   reads: frame:bar | family bar | reach nested | key slot:bar
   accept: zazozon vezuyol balazun thagom bol hral.
+  teach: zazozon vezuyol balazun thagom bol hral.
 row barKind | predicate | allowed | rejects barKind
   predicate: isBarStance (kept as code)
   also cites: bars.md#bars, bars.md#bars, bars.md#channel-bars, bars.md#sake-bars
   accept: zazozon thagom zol bral vavurol.
+  teach: zazozon thagom zol bral vavurol. ; zazozon thabem zol guzemel. ; zazozon dodelx hodaxal doel gral vozedal.
   reject: zazozon thomal zol bral vavurol. (barKind)
 row reserved.barKind | predicate | open | rejects barKind
   predicate: isBarStance (kept as code)
@@ -82,6 +86,7 @@ row barCount | predicate | allowed | rejects barCount
   predicate: enforceBars (kept as code)
   also cites: bars.md#bars, bars.md#bars
   accept: zazozon thagom zol bral vavurol.
+  teach: zazozon thagom zol bral vavurol. ; zazozon theyomalazun thagom zol bral vavurol.
   reject: zazozon thagom thubom zol bral vavurol. (barCount)
 row reserved.barCount | predicate | open | rejects barCount
   predicate: enforceBars (kept as code)

@@ -43,8 +43,8 @@ export const grammar = {
         "zazozon debebul g_nl vozedal.",
         "zazozon debebul g@_nl vozedal.",
         "zazozon debebul g_12m vozedal.",
-        "zazozon debebul g_b12 vozedal.",
-        "zazozon debebul grebubadol vozedal.",
+        { text: "zazozon debebul g_b12 vozedal.", teach: true },
+        { text: "zazozon debebul grebubadol vozedal.", teach: true },
         // D-61: on `_` an `e` is the vowel letter, so what would be an exponent on an amount is a letter code.
         "zazozon debebul g_1e vozedal.",
         "zazozon debebul g_e vozedal.",
@@ -68,7 +68,7 @@ export const grammar = {
           quote: "Both writings name the same word, so the choice changes only how the page looks, never what you say aloud.",
         },
       ],
-      accept: ["zalazun d~+3 vayebel.", "zahelan dodoralx g~+12 vayebel."],
+      accept: ["zalazun d~+3 vayebel.", { text: "zahelan dodoralx g~+12 vayebel.", teach: true }],
       reject: [],
       same: [["zalazun d~+3 vayebel.", "zalazun dragem vayebel."]],
     },
@@ -97,7 +97,7 @@ export const grammar = {
           quote: "In the `=` row, a word with a digit is a resume (`g=+3` *that three again*), and a word with none is the digitless `-r` blank (`g=+` *some amount*).",
         },
       ],
-      accept: ["zazozon d_7 vayebel. zalazun d=_7 vayebel."],
+      accept: [{ text: "zazozon d_7 vayebel. zalazun d=_7 vayebel.", teach: true }],
       reject: [],
     },
     // A number `-r` with digits and no earlier number of the same marker and the same body (`numberBodyKey`, resolve.ts):
@@ -117,8 +117,8 @@ export const grammar = {
         { anchor: "number-markers.md#number-endings", quote: "With no digits, `-r` is not a resume." },
       ],
       accept: [
-        "zalazun dragel vayebel. zazozon drager vayebel.",
-        "zazozon d_7 vayebel. zalazun d=_7 vayebel.",
+        { text: "zalazun dragel vayebel. zazozon drager vayebel.", teach: true },
+        { text: "zazozon d_7 vayebel. zalazun d=_7 vayebel.", teach: true },
         "zalazun grar vayebel.",
         // The latest earlier number with the same digits, past a nearer one with others; a spoken resume of a written number.
         "zazozon d_7 vayebel. zahelan d_8 vayebel. zalazun d=_7 vayebel.",
@@ -292,7 +292,7 @@ export const grammar = {
         anchor: "number-markers.md#letter-codes",
         quote: "`x` is never a character, so a code before `x` is always a numeric prefix or plural `-x` (`z_b0x` covers B0 to B9, as in [plural labels](/digit-strings#plural-labels)).",
       },
-      accept: ["zazozon debebul g_b12 vozedal."],
+      accept: [{ text: "zazozon debebul g_b12 vozedal.", teach: true }],
       reject: ["zazozon debebul g_1xzy vozedal."],
     },
     {
@@ -345,7 +345,7 @@ export const grammar = {
         anchor: "number-markers.md#letter-codes",
         quote: "No comma between a letter and a digit, in either order: the switch is audible, so *B12* is `z_b12`.",
       },
-      accept: ["zazozon debebul g_b12 vozedal.", "zazozon debebul g_b1,2 vozedal.", "zazozon debebul g_2,1 vozedal."],
+      accept: [{ text: "zazozon debebul g_b12 vozedal.", teach: true }, "zazozon debebul g_b1,2 vozedal.", "zazozon debebul g_2,1 vozedal."],
       reject: ["zazozon debebul g_b,12 vozedal.", "zazozon debebul g_1,b vozedal.", "zazozon debebul grebuthebadol vozedal."],
     },
     {
@@ -447,7 +447,7 @@ export const grammar = {
       advice: "Only `_` takes letters: write the code with `_` (`g_b12`).",
       noWord: true,
       cite: { anchor: "number-markers.md#letter-codes", quote: "Only the `_` marker takes letters: a count, a rank, a sign, or a date has none." },
-      accept: ["zazozon debebul g_b12 vozedal."],
+      accept: [{ text: "zazozon debebul g_b12 vozedal.", teach: true }],
       reject: [
         "zazozon debebul g+b12 vozedal.",
         "zazozon debebul g-b12 vozedal.",

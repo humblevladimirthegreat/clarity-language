@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 
-import { expandFiles } from "../grammar/expand.js";
+import { expandFiles, witnessText } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { parseWords, WordParseError } from "./word.js";
 
@@ -18,7 +18,7 @@ it("numeric-prefix rows: each accept parses with a numeric prefix, and each plai
   const wrong: string[] = [];
   let rejects = 0;
   for (const row of [...(file.wordRules ?? []), ...(file.constructions ?? [])]) {
-    for (const text of row.accept) {
+    for (const text of row.accept.map(witnessText)) {
       if (!parseWords(text).some((word) => word.family.kind === "x" && word.family.xFamily === "numeric")) wrong.push(`${row.id}: \`${text}\` has no numeric-prefix word`);
     }
     // A reject with its own rejection id is the parser's, not the word grammar's.

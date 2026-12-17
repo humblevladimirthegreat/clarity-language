@@ -37,11 +37,13 @@ row overlay.ahul.th | word | allowed
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
   also cites: fault.md#fault, because-and-iff.md#closed-hinges, review.md#beginner-pick-one, fault.md#fault, fault.md#fault
   accept: zazozon vudurul thahul blarl zalazun vezuyol.
+  teach: zazozon vudurul thahul blarl zalazun vezuyol. ; zazozon vudurul thomam thahul blarl zalazun vezuyol. ; zazozon vudurul thahul blalazun. ; zazozon vudurul thahul blerulal.
 row overlay.ahur.th | word | allowed
   slot: th root ahur {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
   also cites: fault.md#fault, fault.md#fault
   accept: zazozon vudurul thahur blarl zalazun vezuyol.
+  teach: zazozon vudurul thahur blarl zalazun vezuyol. ; zazozon vudurul thahur blerulal.
 -->
 
 English *because* names what made something happen without saying anyone did wrong, and *it was their fault* adds the blame. In Ageben you say both with the *because* [hinge](dependents.md#hinges), the word that links a reason to the main sentence, and you change only its ending. You know `thahum`, with `-m`, as the plain cause. With `-l` you say the reason broke a rule that whoever acted could have kept (someone did wrong), and with `-r` you say it was one cause among others.

@@ -103,10 +103,12 @@ row sake.stance.a | word | allowed
   slot: root stance.a {parser.SAKE_FEATURE_CONSTRUCTIONS}
   solve: fn sakeRow
   accept: zohahal guwatham.
+  teach: zohahal guwatham.
 row sake.ending.a.m | word | allowed
   slot: root ending.a.m {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: sakes.md#met
   accept: zohahal guwatham.
+  teach: zohahal guwatham.
 -->
 
 To say that a belonging of yours *serves* a sake (pays it off), write that thing as a noun, then a `/ɡ/` word: sake root, mid-word `th`, `a`, then an ending. That word is an adjective describing the noun. The ending says the payoff's **time horizon**, which is whether the payoff lasts, covers a stretch, or arrives right away. The most common is `-m`, *for a while*:
@@ -137,9 +139,11 @@ form ending.a.l / ending.a.r | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.ending.a.l | word | allowed
   slot: root ending.a.l {parser.SAKE_FEATURE_CONSTRUCTIONS}
   accept: zanal guwathal.
+  teach: zanal guwathal. ; zewal gawethal.
 row sake.ending.a.r | word | allowed
   slot: root ending.a.r {parser.SAKE_FEATURE_CONSTRUCTIONS}
   accept: zanal guwathar.
+  teach: zanal guwathar. ; zodel godethar.
 -->
 
 On a *serves* word, the ending is the time horizon, a scale of *how long the effect lasts* (here, the payoff), and each ending keeps its [trait](knowing.md#ending-traits) on that scale. The pinned `-l` is the lasting end, the open `-m` is the middle, *for a while* (the payoff covers a stretch, such as this week or this project), and the displaced `-r` is the passing end, a payoff right now. It's the [settled-to-passing scale](knowing.md#settled-to-passing) you met on MAY. When you're not sure of the time horizon, say `…tham`, the open ending ([when you're not sure](knowing.md#when-unsure)).
@@ -191,17 +195,21 @@ form stance.u / ending.u.l / ending.u.m / ending.u.r | set parser.SAKE_FEATURE_C
 row sake.stance.u | word | allowed
   slot: root stance.u {parser.SAKE_FEATURE_CONSTRUCTIONS}
   accept: zanal guwathum.
+  teach: zanal guwathum.
 row sake.ending.u.l | word | allowed
   slot: root ending.u.l {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: sakes.md#unmet-thu-detracts-from-the-sake
   accept: zanal guwathul.
+  teach: zanal guwathul.
 row sake.ending.u.m | word | allowed
   slot: root ending.u.m {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: sakes.md#unmet-thu-detracts-from-the-sake
   accept: zanal guwathum.
+  teach: zanal guwathum.
 row sake.ending.u.r | word | allowed
   slot: root ending.u.r {parser.SAKE_FEATURE_CONSTRUCTIONS}
   accept: zabowam wunathur goyom.
+  teach: zanal godethur guwathal gal.
 -->
 
 To say that a belonging of yours *detracts from* a sake, write that thing as a noun, then a `/ɡ/` word: sake root, mid-word `th`, `u`, then an ending. That's the *serves* word with `u` in place of `a`. Here is one book and one sake, first with `a` and then with `u`:
@@ -265,6 +273,7 @@ row sakeSlot | word | allowed | rejects sakeSlot
   slot: g|th|w
   also cites: sakes.md#personal-possession
   accept: zewal gawethal.
+  teach: zazozon vezuyol thuwatham.
   reject: zuwatham vezuyol.
 row sakeStackedVowel | word | open | rejects sakeStackedVowel
   slot: stance 2 letters
@@ -276,12 +285,14 @@ row sakeStackedVowel | word | open | rejects sakeStackedVowel
 row sakeEnding | word | allowed | rejects sakeEnding
   slot: -n|rl|rm|rn
   accept: zazozon vezuyol thuwatham.
+  teach: zazozon vezuyol thuwatham.
   reject: zazozon vezuyol thuwathan.
 row word.xFamily.sake | word | allowed
   slot: root sake {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reads: frame:sake | family sake | reach clause | key xFamily:sake
   also cites: sakes.md#sake-inventory
   accept: zazozon vezuyol thuwatham.
+  teach: zazozon vezuyol thuwatham.
 row word.reading.sake | word | allowed
   slot: th {overlay.sake}
   reads: frame:sake | family sake | reach clause | key lexReading:sake
@@ -289,10 +300,12 @@ row word.reading.sake | word | allowed
   solve: fn motiveRow
   also cites: sakes.md#sake-inventory, sakes.md#personal-possession
   accept: zazozon vezuyol thuwatham.
+  teach: zazozon vezuyol thuwatham. ; zuwen vudurol thunatham thodethar.
 row overlay.sake.th | word | allowed | each member of overlay.sake
   slot: th {overlay.sake}
   reads: frame:sake | family sake | reach clause | key overlay:sake:th
   accept: zuwen vudurol thunatham thodethar.
+  teach: zuwen vudurol thunatham thodethar. ; zuwen varuyol thurotham. ; zazozon vahuyal buwen thawetham. ; zuwen veduyol balazun thewatham. ; zuwen vazuvol thobathal. ; zuwen veluyol thowetham. ; zazozon vozuyel thudatham. ; zazozon vezuyol thuwatham.
 row reserved.sakeSlot | word | open | rejects sakeSlot
   slot: z|d|b|v|h|x|y
   note: A sake word is a stance on a belonging, an unowned noun, or the clause, and these slots are none of those.
@@ -380,11 +393,13 @@ row overlay.sake.w | word | allowed | each member of overlay.sake
   slot: w {overlay.sake}
   reads: frame:sake | family sake | reach adjective | key overlay:sake:w
   accept: zobeval wuwatham goyom.
+  teach: zobeval wuwatham goyom. ; zehahal wurotham goyom. ; zabowam wawetham goyom. ; zuzahal wewatham goyom. ; zerulal wobathum goyom. ; zalel wowetham goyom. ; zobahal wudatham goyom. ; zabowam wunathur goyom. ; zedudal wodetham goyom.
 row overlay.oyom.g | word | allowed
   slot: g root oyom {overlay.stimulus}
   reads: frame:sake | family sake | reach noun | key overlay:stimulus:g
   also cites: sakes.md#personal-possession
   accept: zewal goyom.
+  teach: zanal wuwatham goyom.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *Reach: [the word it attaches to](clause.md#which-covers-which) · Order: [takes no part](clause.md#which-covers-which) · [Your own comment, outside what a question asks](clause.md#which-covers-which) · Doubling: [with another of its kind, either order says the same](clause.md#which-covers-which)*

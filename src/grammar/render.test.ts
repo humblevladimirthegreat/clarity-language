@@ -25,7 +25,7 @@ const file: GrammarFile = {
       solve: { takes: ["lexReading:joinRelation"], rules: [], noRule: true },
       status: "allowed",
       cite: { anchor: "fixture.md#ends", quote: "q" },
-      accept: ["zugedal gan bluwedal.", "zugedal gan."],
+      accept: ["zugedal gan bluwedal.", { text: "zugedal gan.", teach: true }],
       reject: [{ text: "zugedal gal bluwedal.", rejection: "blNoHost" }],
     },
     {
@@ -70,6 +70,7 @@ describe("grammar block render", () => {
       "  prefer: slot detailsBefore",
       "  solve: takes lexReading:joinRelation | no rule of its own",
       "  accept: zugedal gan bluwedal.",
+      "  teach: zugedal gan.",
       "  reject: zugedal gal bluwedal. (blNoHost)",
       "pair holder over sake: no solver row",
       BLOCK_END,

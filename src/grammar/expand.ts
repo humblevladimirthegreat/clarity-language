@@ -3,7 +3,7 @@
 // the parser's and the reader's loaders are in the browser bundle. A member's job comes in as an argument, since the
 // job tables are the reader's (`MEMBER_JOBS`, src/interpret/read-rows.ts) and the parser does not read them.
 import { membersOf } from "./sets.generated.js";
-import type { AnchorCite, AnchorCites, Compare, ConstructionRow, FrameRef, GrammarFile, JobId, PairSide, SetName, SolverField } from "./types.js";
+import type { Accept, AnchorCite, AnchorCites, Compare, ConstructionRow, FrameRef, GrammarFile, JobId, PairSide, SetName, SolverField } from "./types.js";
 
 /** A member's job id by set and member, from the inventory (`closed-words.csv`, `lexicon-overlays.csv`, column `job`). */
 export type MemberJobs = Readonly<Partial<Record<SetName, Readonly<Record<string, string>>>>>;
@@ -33,7 +33,7 @@ function memberRow(row: ConstructionRow, at: number, member: string, job: string
     ...row,
     id: memberRowId(row, member),
     slots: (row.slots ?? []).map((slot, i) => (i === at ? { ...slot, root: member } : slot)),
-    accept: row.accept.map(fill),
+    accept: row.accept.map((w) => (typeof w === "string" ? fill(w) : { ...w, text: fill(w.text) })),
     reject: row.reject.map((r) => (typeof r === "string" ? fill(r) : { ...r, text: fill(r.text) })),
   };
   delete out.eachMember;
@@ -124,3 +124,9 @@ export function compareList(compare: Compare | Compare[] | undefined): Compare[]
   if (!compare) return [];
   return Array.isArray(compare) ? compare : [compare];
 }
+
+/** A witness's text, with or without its teaching mark. */
+export const witnessText = (w: Accept): string => (typeof w === "string" ? w : w.text);
+
+/** Whether a witness is a teaching witness: one the row says is shown on the page. */
+export const isTeaching = (w: Accept): boolean => typeof w !== "string" && w.teach === true;

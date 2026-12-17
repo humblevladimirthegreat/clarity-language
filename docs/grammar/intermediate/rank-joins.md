@@ -50,6 +50,7 @@ row joinSeries.oe | word | allowed
   solve: fn Translator.ranked | heads tie(S, A, B, E) over orderedPair; ratio(S, A, B, V) over one
   also cites: rank-joins.md#rank-joins
   accept: zazozon zalazun zoel gamahum.
+  teach: zazozon zalazun zoel gamahum. ; zazozon zalazun zoem gamahum. ; zoel
 -->
 
 When English would say two people are *as ADJ as* each other, use a tie: a rank join with two vowels, `o` then `e` (**`zoel`**, or open **`zoem`**). Write the names, then the tie, then the adjective right after it, so the adjective grades the whole list.
@@ -97,12 +98,14 @@ row joinSeries.uo | word | allowed
   reads: frame:binder | family binder | reach clause | key joinSeries:uo
   also cites: rank-joins.md#invert-u-stacks
   accept: zazozon zalazun zahelan zuol
+  teach: zazozon zalazun zahelan zuol ; zazozon zalazun zuol gamahum.
 row joinSeries.ue | word | allowed
   slot: root ue {parser.JOIN_SERIES}
   reads: frame:polarity | family polarity | reach list | key joinSeries:ue
   solve: fn Translator.body | holds(neg(T[k])) :- on(Id).
   also cites: rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks
   accept: zedudal zogudal zuel
+  teach: zedudal zogudal zuel ; zedudal zogudal zuem
   reject: zedudal zogudal zuer (stackedJoinResume)
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
@@ -171,6 +174,7 @@ row joinSeries.ao | word | allowed
   reads: structure | key joinSeries:ao
   also cites: rank-joins.md#route-ao
   accept: zazozon zalazun zahelan zaol
+  teach: zazozon zalazun zahelan zaol ; zazozon zalazun zaom ; zragel zrazal zaol ; zazozon zaol ; zaol ; zazozon zalazun zahelan zaol gamahum.
 -->
 
 When English says *A, then B* (an itinerary, a turn order, *from 3 to 5*), write the items in that order and close the list with **`ao`**. The first item is then where the sequence starts, not the winner.

@@ -28,7 +28,8 @@ import { unknownWordsWith } from "../parse/unknown-words.js";
 import { sameReadings } from "../interpret/equal.js";
 import { MEMBER_JOBS } from "../interpret/read-rows.js";
 import { pageSections, type PageSections } from "../lint/learning-order.js";
-import { DECISIONS_PAGE, MEMBER, citesOf, decisionAnchor, expandRows, rowSite, sideRefs, sideString, solvesOf } from "./expand.js";
+import { DECISIONS_PAGE, MEMBER, citesOf, decisionAnchor, expandRows, rowSite, sideRefs, sideString, solvesOf, witnessText } from "./expand.js";
+import { teachingProblems } from "./teaching.js";
 import { REJECTION_IDS } from "./ids.generated.js";
 import { OVERLAY_PREFIX, entrySources, messageSources } from "./registry.js";
 import { membersOf } from "./sets.generated.js";
@@ -64,7 +65,7 @@ import { BODY_POSITIONS, OPENING_POSITIONS } from "../realize/body-order.js";
 import type { GapKind } from "../realize/realize.js";
 import { type WordFailure, checkBody, checkShapeFields, checkShapeWitnesses, wordShapeCoverage, wordShapeOk } from "./check-word-shape.js";
 
-export type FindingKind = "accept" | "reject" | "same" | "differ" | "cite" | "placeholder" | "status" | "boundary" | "member" | "field" | "registry";
+export type FindingKind = "accept" | "teach" | "reject" | "same" | "differ" | "cite" | "placeholder" | "status" | "boundary" | "member" | "field" | "registry";
 
 /** A pair exception's row name: `pair OVER/UNDER`. */
 const pairName = (r: PairException) => `pair ${sideString(r.over)}/${sideString(r.under)}`;
@@ -119,6 +120,7 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
     };
     for (const r of file.wordRules ?? []) {
       checkWitnesses(r, r.rejection, deps.tables, accepted, shaped, add);
+      for (const message of teachingProblems(r, sectionsOf)) add(r.id, "teach", message);
       checkStatus(r, r.rejection, decisionProblem, add);
       checkSite(r, sectionsOf, add);
       checkShapeFields(r, (message) => add(r.id, "field", message));
@@ -126,6 +128,7 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
     }
     for (const r of constructions) {
       checkWitnesses(r, constructionRejection(r), deps.tables, accepted, shaped, add);
+      for (const message of teachingProblems(r, sectionsOf)) add(r.id, "teach", message);
       checkStatus(r, constructionRejection(r), decisionProblem, add);
       checkSite(r, sectionsOf, add);
       checkShapeFields(r, (message) => add(r.id, "field", message));
@@ -638,7 +641,7 @@ function checkWitnesses(
   shaped: readonly (WordRule | ConstructionRow)[],
   add: Add,
 ): void {
-  for (const text of row.accept) {
+  for (const text of row.accept.map(witnessText)) {
     const error = parseError(text, tables);
     if (error) add(row.id, "accept", `\`${text}\` does not parse: ${firstLine(error)}`);
   }

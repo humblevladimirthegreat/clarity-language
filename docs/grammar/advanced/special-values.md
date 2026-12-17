@@ -63,6 +63,7 @@ row number.exp.landmark | word | allowed
   slot: root exp.landmark {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: special-values.md#infinity-zero-and-hyperbole, special-values.md#infinity-zero-and-hyperbole, special-values.md#the-umpteenth-place-toward-the-end-or-the-start
   accept: zogozelx grawal vuzuvem.
+  teach: zogozelx grawal vuzuvem. ; yruwal. ; yrawan. ; yrawal. yrawar.
   reject: zazozon grawayol vayebel.
 row number.reserved.fromEndSpecial | word | open | rejects specialValueMarker
   slot: body(markers ruo, digits 0, special)
@@ -379,6 +380,7 @@ row number.reserved.discourseAmountLandmark | word | closed | rejects discourseA
   decision: D-97
   advice: Mark the last or the starting point with `xrowal` or `xrowul`, a step back with `xruwul`, or number the point (`xrobal`).
   accept: xruwul zodozel vowurol.
+  teach: xruwul zodozel vowurol.
   reject: xrawal zazozon vayebel.
 -->
 
@@ -426,6 +428,7 @@ row number.exp.zero | word | allowed
   slot: root exp.zero {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: special-values.md#zero-exponent, special-values.md#zero-exponent
   accept: zogozelx gramowal vuzuvem.
+  teach: vramowal. ; yrumowul. ; xromowal zazozon vayebel.
 -->
 
 English stresses an empty or leftover amount with phrases like *absolutely nothing*, *empty at the seed*, or *a residue that will not go away*, and states a measured zero as *zero to the nearest tenth*. In Ageben you pair the **mantissa `0`** with an exponent: a digitless one, or an exponent with digits. With a digitless exponent, the result says more than a plain zero: a total wipe, or a leftover that will not go away. With exponent digits, it says to which place the zero was measured.
@@ -526,6 +529,7 @@ row number.reserved.discourseZeroAmount | word | closed | rejects discourseZeroA
   decision: D-96
   advice: Mark a struck point with `xromowal`, or number the point (`xrobal`).
   accept: xromowal zazozon vayebel.
+  teach: xromowal zazozon vayebel.
   reject: xramowal zazozon vayebel.
 -->
 
@@ -576,6 +580,7 @@ form exp.hyperbole | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.hyperbole | word | allowed
   slot: root exp.hyperbole {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   accept: zogozelx grabawal vuzuvem.
+  teach: zogozelx grabawal vuzuvem.
 -->
 
 For a joking exaggeration (*a gazillion*, *the umpteenth*), write nonzero mantissa digits and then a digitless `wa` or `wu`. On an amount this is comically huge (`wa`) or tiny (`wu`); on a rank it is a comically late or early place.

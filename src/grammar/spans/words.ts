@@ -29,7 +29,7 @@ export const grammar = {
         { anchor: "spans-as-words.md#mention", quote: "Before any other noun the same spelling is the ordinary adjective *lettered*: in `glegol zodozel vowurol.` it describes a dog with letters on it." },
         { anchor: "spans-as-words.md#mention", quote: "A `/w/` word is never a marker either, because `/w/` grades a `/ɡ/`, `/h/`, or `/th/` word, never a noun." },
       ],
-      accept: ["glegol z[odoze] gamezem.", "glegol z[zazozon vozuyel] gamezem.", "glegol z<kimchi> gamezem."],
+      accept: [{ text: "glegol z[odoze] gamezem.", teach: true }, { text: "glegol z[zazozon vozuyel] gamezem.", teach: true }, { text: "glegol z<kimchi> gamezem.", teach: true }],
       // a `/w/` word before a span is no marker (word grammar, no rejection id)
       reject: ["wegol z[odoze] gamezem."],
       differ: [
@@ -53,7 +53,7 @@ export const grammar = {
         { anchor: "spans-as-words.md#mention", quote: "`glegon d[onuren]` is only the name:" },
         { anchor: "spans-as-words.md#mention", quote: "`glegon` works the same way for a name: on a span it can only pick out the name's spelling." },
       ],
-      accept: ["zazozon glegon d[onuren] vegugum."],
+      accept: [{ text: "zazozon glegon d[onuren] vegugum.", teach: true }],
       reject: [],
       // the name as spelling against the work or person
       differ: [["zazozon glegon d[onuren] vegugum.", "zazozon donuren vegugum."]],
@@ -75,7 +75,7 @@ export const grammar = {
         { anchor: "spans-as-words.md#mention", quote: "To talk about a word or phrase itself, as a spelling (*the word “odoze” is small*), put the **mention marker** before a span." },
         { anchor: "spans-as-words.md#mention", quote: "That is a **mention**, and it is about the letters rather than what they mean." },
       ],
-      accept: ["glegol z[odoze] gamezem.", "zazozon glegon d[onuren] vegugum.", "glegol z[zazozon vozuyel] gamezem."],
+      accept: [{ text: "glegol z[odoze] gamezem.", teach: true }, { text: "zazozon glegon d[onuren] vegugum.", teach: true }, { text: "glegol z[zazozon vozuyel] gamezem.", teach: true }],
       reject: [],
       prefer: { realize: "literalRoleWord" },
     },
@@ -104,7 +104,7 @@ export const grammar = {
         { anchor: "topic.md#topic", quote: "A topic is set by an `/x/` word at the start of a sentence: `/x/`, then the thing the talk is about, then its ending." },
         { anchor: "spans-as-words.md#mention", quote: "A marker before a topic span works the same way:" },
       ],
-      accept: ["glegol x[odoze] zalen gamezem.", "glegon x[odoze] zalen gamezem.", "glegol x[odoze]."],
+      accept: [{ text: "glegol x[odoze] zalen gamezem.", teach: true }, "glegon x[odoze] zalen gamezem.", "glegol x[odoze]."],
       reject: [],
       prefer: { preferSlot: "topic" },
       differ: [["glegol x[odoze] zalen gamezem.", "x[odoze] zalen gamezem."]],
@@ -123,7 +123,7 @@ export const grammar = {
         { anchor: "spans-as-words.md#one-of-a-title", quote: "For one thing that name applies to (one phone, one copy of a book, one performance of a song), write **`^@`** where the `@` goes instead." },
         { anchor: "spans-as-words.md#one-of-a-title", quote: "`~`, the mark for wording you recall only roughly, can go before `^@`, as in the last row:" },
       ],
-      accept: ["zalazun d^@<iPhone> vayebel.", "zahelan d^@[onuren alazun] vayebel.", "zahelan d~^@[onuren alazun] vayebel."],
+      accept: [{ text: "zalazun d^@<iPhone> vayebel.", teach: true }, "zahelan d^@[onuren alazun] vayebel.", "zahelan d~^@[onuren alazun] vayebel."],
       reject: [],
       differ: [
         ["zalazun d@<iPhone> vayebel.", "zalazun d^@<iPhone> vayebel."],
@@ -149,7 +149,7 @@ export const grammar = {
         "zazozon vowurol th(xugorom zalazun vezuvel).",
         "zazozon vowurol th(xromowal zalazun vezuvel).",
         "zazozon vowurol th(zalazun vezuvel xal zahelan vowurol).",
-        "zalazun d[xodozel zalen gamezem] vezuyol.",
+        { text: "zalazun d[xodozel zalen gamezem] vezuyol.", teach: true },
       ],
       reject: [
         "zazozon vowurol th(xodozel zalen gamezem).",

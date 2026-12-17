@@ -21,7 +21,7 @@ export const grammar = {
         { anchor: "conversation-length.md#conversation-length", quote: "A bid goes only on a named citation or a `/y/` call, with `-n`." },
         { anchor: "conversation-length.md#conversation-length", quote: "In a clause body, a name with `x`, a vowel, and `-n` is not a word." },
       ],
-      accept: ["alazuxen.", "yalazuxon.", "zalazun dazozon vayebel."],
+      accept: [{ text: "alazuxen.", teach: true }, { text: "yalazuxon.", teach: true }, "zalazun dazozon vayebel."],
       reject: ["zalazun dazozoxon vayebel.", "dazozoxan"],
     },
   ],
@@ -41,7 +41,7 @@ export const grammar = {
       cite: [
         { anchor: "compounds.md#two-roots-one-word", quote: "In Ageben you write both roots in one word and put `x` between them." },
       ],
-      accept: ["zazozon dodozexohahal vayebel.", "gagamaxolamal", "zazozoxalazun vowurol.", "zrawaxolamal vayebel.", "alazuxen."],
+      accept: [{ text: "zazozon dodozexohahal vayebel.", teach: true }, { text: "gagamaxolamal", teach: true }, "zazozoxalazun vowurol.", "zrawaxolamal vayebel.", "alazuxen."],
       reject: [],
     },
     // The reader also sets `built: "compound"` (read-context.ts, BUILT_X); not written as `values`, as numeric-prefixes.ts
@@ -82,9 +82,9 @@ export const grammar = {
         { anchor: "compounds.md#two-roots-one-word", quote: "Two names join the same way: `zazozoxalazun` is one person, *Azozon-Alazun*." },
       ],
       accept: [
-        "zazozon dodozexohahal vayebel.",
+        { text: "zazozon dodozexohahal vayebel.", teach: true },
         "zazozon duwedaxubudal vumewel.",
-        "gagamaxolamal",
+        { text: "gagamaxolamal", teach: true },
         "zazozoxalazun vowurol.",
         "zazozon dodozexohahaxanal vayebel.",
         "odozexohahal.",
@@ -113,7 +113,7 @@ export const grammar = {
         { anchor: "conversation-length.md#conversation-length", quote: "A family name takes no bid, since `x` + vowel on a `/ɡ/` word is ability." },
         { anchor: "conversation-length.md#conversation-length", quote: "A bid goes only on a named citation or a `/y/` call, with `-n`." },
       ],
-      accept: ["alazuxen.", "yalazuxon.", "azozoxan. alazuxen.", "yalazuxun.", "aloxon golowon."],
+      accept: [{ text: "alazuxen.", teach: true }, { text: "yalazuxon.", teach: true }, "azozoxan. alazuxen.", { text: "yalazuxun.", teach: true }, { text: "aloxon golowon.", teach: true }],
       reject: ["alazuxexon."],
       differ: [["alazuxen.", "yalazuxen."]],
     },

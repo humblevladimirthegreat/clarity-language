@@ -61,15 +61,18 @@ row sentence.vpCoordPart.vpItemUnit | placement | allowed
   prefer: realizer itemOrder
   also cites: verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#vp-clause-forms
   accept: zazozon vowurol dahelan vayebel val.
+  teach: zazozon vowurol dahelan vayebel val. ; zazozon vowurol bahelan vezuyol val. ; zazozon vowurol al blahaham vezuvel val.
 row sentence.vpItemUnit.dCoord | placement | allowed
   template: [list] items:d+
   reads: structure | key unit:vp
   prefer: realizer clauseVerb
   accept: zazozon vowurol dahelan vayebel val.
+  teach: zazozon vowurol dahelan vayebel val. ; dabedal vugudol daledel vozedal val.
 row sentence.vpItemUnit.bCoord | placement | allowed
   template: [list] items:b+
   reads: structure | key unit:vp
   accept: zazozon vowurol bahelan vezuyol val.
+  teach: zazozon vowurol bahelan vezuyol val. ; zalazun bahelan vezuyol bazozon varal val.
 row sentence.vpItemUnit.hCoord | placement | allowed
   template: [list] items:h+
   reads: structure | key unit:vp
@@ -78,18 +81,21 @@ row sentence.vpItemUnit.hookUnit | placement | allowed
   template: [list] hook:hook noun:b
   reads: structure | key unit:vp
   accept: zazozon vowurol al blahaham vezuvel val.
+  teach: zazozon vowurol al blahaham vezuvel val.
 row sentence.vJoinClose.sharedAfterJoin | placement | allowed
   template: [list] shared:d|b|h+
   at: afterListJoin
   reads: structure | key unit:vp
   also cites: verb-and-stance-joins.md#vp-clause-forms
   accept: zazozon vowurol veruvol val hahunom.
+  teach: zazozon vowurol veruvol val hahunom. ; zazozon vugudol vozedal val dabedal. ; zalazun vezuyol varal val bazozon hahunom.
 row sentence.sharedAfterJoin.hUnitRule | placement | allowed
   template: [list] shared:h
   at: afterListJoin
   reads: detail:adverb | key unit:h
   prefer: realizer plainWord
   accept: zazozon vowurol veruvol val hahunom.
+  teach: zazozon vowurol veruvol val hahunom.
 row reading.verbFirstItem | placement | allowed
   template: [list] items:d|b|h+ verb:v
   at: listFirst
@@ -97,12 +103,14 @@ row reading.verbFirstItem | placement | allowed
   prefer: slot detailsFront | realizer bodyPieces
   also cites: verb-and-stance-joins.md#vp-clause-forms
   accept: zazozon dabedal vugudol vehohel val.
+  teach: zazozon dabedal vugudol vehohel val. ; zazozon hadurom vugudol veruvol val. ; dabedal vugudol daledel vozedal val. ; dabedal zazozon vugudol vozedal val.
 row reading.verbSharedNoun | placement | allowed
   template: [list] shared:d|b+
   at: afterListJoin
   reads: link | key reading:verbSharedNoun
   prefer: slot afterHost
   accept: zazozon vugudol vozedal val dabedal.
+  teach: zazozon vugudol vozedal val dabedal. ; vugudol vozedal val dabedal. ; zalazun vezuyol varal val bazozon hahunom.
 row verbSharedOwn | placement | closed | rejects verbSharedOwn
   count: 0 to 1 of d|b perLetter in unitList
   predicate: doubledVerbSlot (kept as code)
@@ -110,6 +118,7 @@ row verbSharedOwn | placement | closed | rejects verbSharedOwn
   advice: Put the second object in its own verb's item (`dabedal vugudol daledel vozedal val`), or share it and drop the item's own.
   also cites: verb-and-stance-joins.md#vp-clause-forms
   accept: dabedal vugudol daledel vozedal val.
+  teach: dabedal vugudol daledel vozedal val. ; dabedal zazozon vugudol vozedal val.
   reject: dabedal vugudol vozedal val daledel.
 -->
 
@@ -283,10 +292,12 @@ row sentence.hCoord.hCoordPart | placement | allowed
   template: [list] items:th* join:(th {parser.JOIN_SERIES})
   reads: detail:adverb | key unit:h
   accept: zazozon vowurol thahum blerulal thul.
+  teach: zazozon vowurol thahum blerulal thul. ; zazozon vowurol thahum blerulal thohem blalazun thol. ; zazozon vowurol thahum blerulal thal.
 row sentence.hJoinClose.JoinH | word | allowed
   slot: th {parser.JOIN_SERIES}
   reads: structure | key wordFamily:joinMarker
   accept: zazozon vowurol thahum blerulal thul.
+  teach: zazozon vowurol thahum blerulal thul. ; zazozon vowurol thul.
 -->
 
 English can deny or weigh the grounds you give for a claim and keep the claim: *Azozon walks, but not because of the rain*. In Ageben, put a `/th/` join word after the [stance](/clause#stance-th) words, the words that say how you stand toward the claim, such as why it holds. The join is about the run of stance words it attaches to, so it takes no part in which word covers which in the clause. The claim itself still stands, and its grounds are what the join denies or ranks. A `u` join on a list of nouns is about that list in the same way ([negation](/joins#negation-u)), as a `/w/` word is about the adjective after it ([extra detail on an adjective](/clause#adjective-detail-w)). (cue: same vowels as every other join.)
@@ -363,6 +374,7 @@ row sentence.hCoordPart.lateBound | placement | allowed
   reads: detail:adverb | key unit:h
   also cites: verb-and-stance-joins.md#stance-join-before-barl, verb-and-stance-joins.md#stance-join-before-barl
   accept: zazozon vowurol thahum thul blarl zalazun veruvol.
+  teach: zazozon vowurol thahum thul blarl zalazun veruvol.
   reject: zazozon vowurol thahum blerulal thul blarl zalazun veruvol.
 -->
 
@@ -386,16 +398,19 @@ row sentence.hCoordPart.standaloneJoin | placement | allowed
   reads: structure | key wordFamily:joinMarker
   also cites: verb-and-stance-joins.md#standalone-stance-joins
   accept: zazozon vowurol thul.
+  teach: zazozon vowurol thul. ; zazozon vowurol thal. ; zazozon vowurol thual. ; zazozon vowurol thum.
 row joinSeries.u.standalone | word | allowed
   slot: th root u {parser.JOIN_SERIES}
   reads: frame:polarity | family polarity | reach clause | key joinSeries:u:standalone
   prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thul.
+  teach: zazozon vowurol thul. ; zazozon vowurol thum.
 row joinSeries.a.standalone | word | allowed
   slot: th root a {parser.JOIN_SERIES}
   reads: frame:stance | family stance | reach clause | key joinSeries:a:standalone
   prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thal.
+  teach: zazozon vowurol thal.
 row joinSeries.o.standalone | word | allowed
   slot: th root o {parser.JOIN_SERIES}
   reads: frame:stance | family stance | reach clause | key joinSeries:o:standalone
@@ -411,6 +426,7 @@ row joinSeries.ua.standalone | word | allowed
   reads: frame:stance | family stance | reach clause | key joinSeries:ua:standalone
   prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thual.
+  teach: zazozon vowurol thual.
 row joinSeries.uo.standalone | word | allowed
   slot: th root uo {parser.JOIN_SERIES}
   reads: frame:stance | family stance | reach clause | key joinSeries:uo:standalone
@@ -528,6 +544,7 @@ row sentence.hCoordPart.hJoinClose | placement | allowed
   reads: structure | key wordFamily:joinMarker
   prefer: slot stanceList
   accept: zazozon vowurol thahum blerulal thul.
+  teach: zazozon vowurol thomam thul.
 -->
 
 When a sentence has more than one stance word, which of them does the join work on? A `/th/` join attaches only to the stance words right before it, with nothing between them and the join, and that run is what it denies or weighs. A hinge's `bl-` word does not count as something between, because it belongs to the hinge (`thahum blerulal thul`). A stance word with other words between it and the join is a stance of its own, and the join after it is standalone. Watch where MAY (the *maybe* stance) sits in this pair:

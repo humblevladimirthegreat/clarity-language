@@ -29,6 +29,7 @@ row word.gl | word | allowed
   reads: detail:adjective | key slot:adj
   also cites: left-bound-adjectives.md#left-bound-adjectives
   accept: glonumul zodozel vowurol.
+  teach: glonumul zodozel vowurol. ; glonumul zodozel gelazem vowurol. ; zodozel glonumul dogozel vayebel. ; glonumul glelazem zodozel vowurol.
 row predicateBeforeNoun | placement | open | rejects predicateBeforeNoun
   slot: unit predicate !hosts
   at: clauseStart (when after unit vp [required, not adjacent]; skip unit h|hook|linker|writingSpan|island|clauseCoord|gCoord)
@@ -36,6 +37,7 @@ row predicateBeforeNoun | placement | open | rejects predicateBeforeNoun
   advice: To put the adjective first, use `gl-` (`glonumul zodozel vowurol.`).
   also cites: clause.md#role-letters
   accept: glonumul zodozel vowurol.
+  teach: glonumul zodozel vowurol.
   reject: gonumul zodozel vowurol.
 row glNoNoun | predicate | open | rejects glNoNoun
   slot: g
@@ -44,6 +46,7 @@ row glNoNoun | predicate | open | rejects glNoNoun
   advice: An adjective on the noun before it is a plain `/ɡ/` word (`zodozel gonumul`).
   also cites: left-bound-adjectives.md#left-bound-adjectives
   accept: glonumul yodozel.
+  teach: glonumul zodozel vowurol.
   reject: zazozon globulol.
 -->
 

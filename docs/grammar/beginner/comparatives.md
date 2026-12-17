@@ -122,6 +122,7 @@ row reserved.tieDegree | partner | closed | rejects tieDegree
   advice: Say how close the match is with the tie's ending (`zoem`, *about as*), or give a ratio with a factor on `/h/` after the adjective (`zoel gelazem hradol`).
   also cites: comparative-arity.md#sizing
   accept: zazozon zalazun zoel gamahum.
+  teach: zazozon zalazun zoel gamahum. ; zazozon zalazun zol wohalal gamahum.
   reject: zazozon zalazun zoel wohalal gamahum. (tieDegree)
 -->
 

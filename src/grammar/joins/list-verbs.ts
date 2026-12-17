@@ -30,11 +30,11 @@ export const grammar = {
         { anchor: "list-verbs.md#list-verbs", quote: "`-x` on the verb itself is [collective](collectives.md#verbs-v): one shared act." },
       ],
       accept: [
-        "zazozon daledel van.",
-        "zazozon dalazun dahelan dal voen.",
-        "zazozon dalazunx van.",
+        { text: "zazozon daledel van.", teach: true },
+        { text: "zazozon dalazun dahelan dal voen.", teach: true },
+        { text: "zazozon dalazunx van.", teach: true },
         "zazozon daledel vanx.",
-        "zazozon daledel van. zalazun daleder van.",
+        { text: "zazozon daledel van. zalazun daleder van.", teach: true },
       ],
       reject: ["zazozon daledel vin."],
       differ: [

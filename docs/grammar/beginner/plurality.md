@@ -38,41 +38,49 @@ row word.plural.z | word | allowed
   reads: label | key word:plural
   also cites: plurality.md#associative, plurality.md#associative
   accept: zazozonx vowurol.
+  teach: zazozonx vowurol. ; zogozelx vehohel.
 row word.plural.d | word | allowed
   slot: d
   reads: label | key word:plural
   also cites: plurality.md#associative
   accept: zazozon dodozelx vayebel.
+  teach: zazozon dodozelx vayebel. ; zazozon dobevamx vayebel.
 row word.plural.b | word | allowed
   slot: b
   reads: label | key word:plural
   also cites: plurality.md#associative
   accept: zazozon vezuyol balazunx.
+  teach: zazozon vezuyol balazunx.
 row word.plural.v | word | allowed
   slot: v
   reads: label | key word:plural
   also cites: collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#intermediate-fix-it
   accept: zazozonx vozuyelx.
+  teach: zazozonx vozuyelx. ; zazozon vozuyelx. ; zuvayal vowurolx.
 row word.plural.g | word | allowed
   slot: g
   reads: label | key word:plural
   also cites: collectives.md#adjectives-g, collectives.md#adjectives-g
   accept: zavonalx garolemx.
+  teach: zavonalx garolemx.
 row word.plural.y | word | allowed
   slot: y
   reads: label | key word:plural
   also cites: collectives.md#vocatives-y, collectives.md#vocatives-y
   accept: yazozonx.
+  teach: yazozonx. ; yogozenx. ; yawanx. ; yazozon. yazozorx.
 row word.plural.x | word | allowed
   slot: x
   reads: label | key word:plural
   also cites: topic.md#topic-groups, collectives.md#where-x-sits
   accept: xazozonx zazozon vowurol.
+  teach: xodozelx zazozon dalen vayebel.
 row word.plural.th | word | allowed
   slot: th
   reads: label | key word:plural
   also cites: holder.md#naming-a-holder, collectives.md#where-x-sits
   accept: zalazun theyomazozonx vudurul.
+  teach: zalazun theyomazozonx vudurul. ; zalazun theyomeyelx vudurul.
 row reserved.pluralStance | word | closed | rejects pluralOnPos
   slot: th
   predicate: enforceWord (kept as code)

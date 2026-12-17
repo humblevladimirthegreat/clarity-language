@@ -25,8 +25,9 @@ const page = ["# Page", "", "## Ends {#ends}", "<!-- Agent summary: a hook opens
 const ctx = { by: "agent", date: "2026-12-12" } as const;
 
 describe("rowsDump", () => {
-  it("leaves out what is only words about a row: a cite, a note", () => {
+  it("leaves out what is only words about a row: a cite, a note, a teaching mark", () => {
     const base = hashOf(row);
+    assert.equal(hashOf({ ...row, accept: [{ text: "hazozon vowurol.", teach: true }] }), base);
     assert.equal(hashOf({ ...row, cite: { anchor: "fixture.md#elsewhere", quote: "Another sentence." } }), base);
     assert.equal(hashOf({ ...row, note: "other words" }), base);
   });

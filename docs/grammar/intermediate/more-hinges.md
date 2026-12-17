@@ -45,6 +45,7 @@ row overlay.ahom.h | word | allowed
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:h
   also cites: more-hinges.md#result-hinge
   accept: zazozon welazem gadamul hahom blarl zazozor vezuvel.
+  teach: zazozon welazem gadamul hahom blarl zazozor vezuvel. ; zazozon welazem hadurom vowurol hahom blarl zalazun veruvol. ; zazozon vowurol hahom blarl zalazun veruvol. ; zazozon welazem gadamul hahom blezuvel.
 -->
 
 English *so … that* ties a result to how much of something there is (*so tired that they sleep*), all in one sentence. In Ageben the main sentence says how much, and in the examples here it does that with the degree word `welazem` *very*. Then come the hinge **`hahom`** and the stand-in `blarl`, a pair like *because* and its `blarl`. The result is the sentence after `blarl`, so the pair goes last, as [any stand-in](/dependents#dependent-clauses) does. (cue: same root as `ahol` *east*: east is the way things move on, and the result is what the first event led to)
@@ -120,11 +121,13 @@ row overlay.ezem.g | word | allowed
   reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
   also cites: more-hinges.md#time-hinge-on-noun
   accept: zalazun dowurol gezem blozulul vayebel.
+  teach: zalazun dowurol gezem blozulul vayebel.
 row overlay.ovam.g | word | allowed
   slot: g root ovam {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
   also cites: more-hinges.md#time-hinge-on-noun
   accept: zalazun dowurol govam bluvodal vayebel.
+  teach: zalazun dowurol govam bluvodal vayebel.
 -->
 
 English can place one thing in time rather than the whole event (*the walk after the thunderstorm*). To do this, take the [time hinge](/dependents#time-hinges) you'd use for the whole event, give it `g` as its first letter in place of `h`, and put it right after the noun for that thing. `g` is the letter adjectives start with, and like an adjective the hinge now describes the noun right before it: the time phrase says which thing you mean, not when the main event happens. The event or period still goes in a `bl-` word right after the hinge, as with the `/h/` hinge.

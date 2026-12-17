@@ -71,10 +71,12 @@ row overlay.aram.w | word | allowed
   slot: w root aram {overlay.residue}
   reads: frame:residue | family residue | reach adjective | key overlay:residue:w
   accept: zazozon waram gadamul vowurol.
+  teach: zazozon waram gadamul vowurol.
 row overlay.elam.w | word | allowed
   slot: w root elam {overlay.formerClimate}
   reads: frame:residue | family residue | reach adjective | key overlay:former_climate:w
   accept: zazozon dahobal welam gerulol vayebel.
+  teach: zazozon dahobal welam gerulol vayebel.
 row overlay.may.w | word | allowed | each member of overlay.may
   slot: w {overlay.may}
   reads: frame:stance | family stance | reach adjective | key overlay:may:w

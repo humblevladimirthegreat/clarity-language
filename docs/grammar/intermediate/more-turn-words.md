@@ -69,6 +69,7 @@ row sentence.leftEdge.ForceEcho | placement | allowed
   reads: frame:force | family force | key edge:force
   also cites: more-turn-words.md#doubled-act
   accept: yul yul vozuyul.
+  teach: yul yul vozuyul. ; yol yol vabuvul dubogal. ; yel yel zazozon vowurol. ; yal yal zazozon vowurol.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *Reach: [the whole sentence](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Makes the sentence a statement, a question or another act](/clause#which-covers-which) · [Yours in any view](/clause#which-covers-which) · Carry: [either speaker can take it up](/clause#which-covers-which) · Doubling: stronger*
@@ -131,23 +132,27 @@ row sentence.leftEdge.ForceStack | placement | allowed
   predicate: stackKind (kept as code)
   also cites: more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts
   accept: yol yel vabuvul dubogal zawan.
+  teach: yol yel vabuvul dubogal zawan. ; yol yul vabuvul dubogal. ; yul yol dubogal vabuvul. ; yul yal zayan dubogal vabuvul. ; yom yel vabuvul dubogal zawan. ; yel yol ? zawan vudurul. ; yul yel ? zawan vudurul.
 row sentence.leftEdge.ForceAnswer | placement | allowed
   template: [sentence] statement:y question:y
   act: when act root a, inner root e
   reads: frame:force | family force | key edge:force
   also cites: more-turn-words.md#stacked-acts
   accept: yal yel ?zar vegemal.
+  teach: yal yel ?zar vegemal. ; yal yel ? zazozon vowurol. ; yam yel ?zar vegemal.
 row sentence.leftEdge.ForceQuiz | placement | allowed
   template: [sentence] question:y statement:y
   act: when act root e, inner root a
   reads: frame:force | family force | key edge:force
   also cites: more-turn-words.md#stacked-acts
   accept: yel yal ?zar dubogal vabuvul.
+  teach: yel yal ?zar dubogal vabuvul. ; yel yal ? zazozon vowurol.
 row force.ask.rhetorical | predicate | allowed
   slot: y
   reads: frame:force | family force | key ask:rhetorical
   predicate: isQuestionForce (kept as code)
   accept: yal yel ?zar vegemal.
+  teach: yal yel ?zar vegemal. ; yal yel ? zazozon vowurol.
 row reserved.betweenStackedActs | predicate | closed | rejects turnMidSentence
   slot: y ; y
   predicate: diagnoseParseError (kept as code)
@@ -160,6 +165,7 @@ row actStackThird | predicate | closed | rejects actStackThird
   decision: D-59
   advice: Keep two act words: the real act, then how it sounds (`yul yul vowurol.`).
   accept: yul yul vowurol.
+  teach: yol yel vabuvul dubogal zawan.
   reject: yul yul yul vowurol.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
@@ -370,18 +376,21 @@ row sentence.reaction.W | partner | allowed
   predicate: turnWord (kept as code)
   also cites: more-turn-words.md#describe-turn-word
   accept: welazem yemem.
+  teach: welazem yemem. ; yemem. ; welazem glugomam yuburol.
 row sentence.reaction.glAdj | placement | allowed
   template: [sentence] adjectives:g+ reaction:y
   at: turn
   reads: frame:attitude | key edge:interjection
   also cites: more-turn-words.md#describe-turn-word
   accept: glugomam yuburol.
+  teach: glugomam yuburol. ; welazem glugomam yuburol.
 row turnWordModifier | partner | open | rejects turnWordModifier
   slot: w
   partner: after y -n [forbidden, adjacent]
   note: The person called is not more or less called.
   advice: Grade a reaction with `/w/`; a call takes no degree word (`yalazun.`, or an adjective with `gl-`: `glolamam yalazun.`).
   accept: welazem glolamam yalazun.
+  teach: welazem yemem.
   reject: welazem yalazun.
 row turnWordBare | word | open | rejects turnWordBare
   slot: y

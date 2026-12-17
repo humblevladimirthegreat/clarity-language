@@ -19,7 +19,7 @@ export const grammar = {
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "Write the role letter, `w`, a tag vowel, and an ending." },
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A role pointer has a consonant after `wu` (`zwuzer`), and a tag has only vowels between `w` and its ending (`zwur`)." },
       ],
-      accept: ["zwal vowurol.", "zodozel zwal vowurol. zwar veruvol.", "zwal vowurol. bwul.", "zeyel zwan deyel dwon vezuyol. zwaon vowurol."],
+      accept: [{ text: "zwal vowurol.", teach: true }, "zodozel zwal vowurol. zwar veruvol.", "zwal vowurol. bwul.", "zeyel zwan deyel dwon vezuyol. zwaon vowurol."],
       reject: [],
     },
     // A tag `-l`, or a single tag `-n` with no plural (`tokens.ts`, `TAG_BY_POS`), standing on its own or after its
@@ -38,7 +38,7 @@ export const grammar = {
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag with `-l` right after a phrase in the same role names that phrase." },
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "With no phrase before it, `zwalx` brings in a group as a placeholder, as `-lx` does on a noun: *some new ones, call them A*." },
       ],
-      accept: ["zwal vezuyol bwol. zwor dugedel vozedal.", "zeyel zwan vezuyol beyel bwon. zwon dugedel vozedal.", "zodozel zwal vowurol.", "zwalx vowurol."],
+      accept: [{ text: "zwal vezuyol bwol. zwor dugedel vozedal.", teach: true }, { text: "zeyel zwan vezuyol beyel bwon. zwon dugedel vozedal.", teach: true }, { text: "zodozel zwal vowurol.", teach: true }, { text: "zwalx vowurol.", teach: true }],
       reject: [],
     },
     // A tag right after the phrase it names, in one package (`package-rules.ts`, `LABEL: "tag"`; the `Tag` and
@@ -74,7 +74,7 @@ export const grammar = {
         // A pseudonym on a thing is odd for what the word means, which no lexical class tells apart, so the form parses.
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "On a company, a town, or a dog, `zwan` is odd: `zodozel zwan` treats the dog as someone with a name to keep back." },
       ],
-      accept: ["zodozel zwal vowurol.", "zeyel zwan vowurol.", "zodozel zwan vowurol.", "zazozon zwal vowurol. zwarx veruvol.", "zodozelx zwal vowurol."],
+      accept: [{ text: "zodozel zwal vowurol.", teach: true }, { text: "zeyel zwan vowurol.", teach: true }, "zodozel zwan vowurol.", { text: "zazozon zwal vowurol. zwarx veruvol.", teach: true }, "zodozelx zwal vowurol."],
       reject: [],
     },
     // A tag after an ordinary list's join word names the whole group (`np-rules.ts`, `groupTag`, the `Tagged` end);
@@ -115,13 +115,13 @@ export const grammar = {
         { anchor: "tag-pronouns.md#tag-pairs", quote: "On `-n`, `zwaon` recalls two people you named with `-n`, both together, as `zwaor` does." },
       ],
       accept: [
-        "zodozel zwal vowurol. zogozel zwal veruvol. zwar vehohel.",
-        "zeyel zwan vowurol. zwanx vehohel. zwan dodozel vayebel.",
-        "zeyel zwan deyel dwon vezuyol. zwaon vowurol.",
+        { text: "zodozel zwal vowurol. zogozel zwal veruvol. zwar vehohel.", teach: true },
+        { text: "zeyel zwan vowurol. zwanx vehohel. zwan dodozel vayebel.", teach: true },
+        { text: "zeyel zwan deyel dwon vezuyol. zwaon vowurol.", teach: true },
         "zodozel zwal vowurol. zwan vayebel.",
-        "zwalx vowurol. zwar veruvol.",
-        "zodozel zwal dugedel dwol vayebel. zogozel dwar vayebel. zwar vowurol.",
-        "zodozel zwal zogozel zwol zam vowurol. zwaor veruvol.",
+        { text: "zwalx vowurol. zwar veruvol.", teach: true },
+        { text: "zodozel zwal dugedel dwol vayebel. zogozel dwar vayebel. zwar vowurol.", teach: true },
+        { text: "zodozel zwal zogozel zwol zam vowurol. zwaor veruvol.", teach: true },
       ],
       reject: [],
     },
@@ -141,7 +141,7 @@ export const grammar = {
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag with `-r` or `-m` and no assignment earlier in the conversation is not a sentence." },
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A bare `zwan` never brings anyone in: like `zwar`, it is not a sentence with no assignment earlier in the conversation." },
       ],
-      accept: ["zwal vowurol. zwar veruvol.", "zazozon zwal dalazun vabuvul. zahelan dwam vayebel."],
+      accept: ["zwal vowurol. zwar veruvol.", { text: "zazozon zwal dalazun vabuvul. zahelan dwam vayebel.", teach: true }],
       reject: ["zwar vowurol.", "zwam vowurol.", "zwan vowurol.", "zwaon vowurol.", "zwal vowurol. zwaor veruvol.", "zwal vowurol. dwaom vayebel."],
     },
     // ---- the tag word (`enforceTag`, enforce-word.ts, runs these two rows in this order) ----
@@ -187,7 +187,7 @@ export const grammar = {
       decision: "D-24",
       advice: "To call someone, use their name (`yalazun`).",
       cite: { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "Tags fill `/z/`, `/d/`, and `/b/` only." },
-      accept: ["yalazun.", "zwal vowurol. bwul."],
+      accept: [{ text: "yalazun.", teach: true }, "zwal vowurol. bwul."],
       reject: ["ywar vowurol.", "xwar."],
     },
     {
@@ -234,7 +234,7 @@ export const grammar = {
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "After a phrase the tag takes no `-x`, because the phrase already says how many." },
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A share is a part, not a set, so `-m` takes no `-x`." },
       ],
-      accept: ["zodozelx zwal vowurol.", "zodozel zwal vowurol. zwarx veruvol.", "zeyel zwan vowurol. zwanx veruvol.", "zwalx vowurol."],
+      accept: ["zodozelx zwal vowurol.", "zodozel zwal vowurol. zwarx veruvol.", "zeyel zwan vowurol. zwanx veruvol.", { text: "zwalx vowurol.", teach: true }],
       reject: ["zazozon zwal vowurol. zahelan dwamx vayebel.", "zodozelx zwalx vowurol.", "zodozel zogozel zam zwalx vowurol."],
     },
     // `-x` on a tag pair `-m` (`enforceTag`, as for one tag).
@@ -284,7 +284,7 @@ export const grammar = {
         { anchor: "tag-pronouns.md#tag-pairs", quote: "On every ending, both tags must already be assigned." },
         { anchor: "tag-pronouns.md#tag-pairs", quote: "A pair never names a phrase: to tag two things, tag each one (`zodozel zwal zogozel zwol zam`), or tag the group as one (`zodozel zogozel zam zwal`)." },
       ],
-      accept: ["zodozel zwal zogozel zwol zam vowurol. zwaor veruvol."],
+      accept: [{ text: "zodozel zwal zogozel zwol zam vowurol. zwaor veruvol.", teach: true }],
       reject: ["zodozel zogozel zam zwael vowurol."],
     },
   ],

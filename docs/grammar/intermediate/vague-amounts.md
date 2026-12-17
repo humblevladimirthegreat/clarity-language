@@ -35,6 +35,7 @@ row reading.amountScale | partner | allowed
   prefer: slot afterHost | realizer sharedNumberLeaf
   also cites: comparative-arity.md#amount-scale, comparative-arity.md#amount-scale, comparative-arity.md#amount-scale
   accept: zogozelx zodozelx zol gral vuzuvem.
+  teach: zogozelx zodozelx zol gral vuzuvem. ; zogozelx zodozelx zol gral blragel vuzuvem.
 -->
 
 English *many*, *few*, *often*, and *late* rank against an unstated baseline, and *too much* and *too late* against an unstated need or limit. Ageben always names what you measure against. That is a [bar](bars.md#bars), right before the rank join. After the join comes the scale you already know: `gral` for [amount](comparative-arity.md#amount-scale), `hral` for the [frequency scale](comparative-arity.md#frequency-scale), or `bral` for the [time scale](comparative-arity.md#time-scale). The sentence then says what *many* or *late* is measured against.

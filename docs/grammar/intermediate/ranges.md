@@ -44,6 +44,7 @@ row hookJob.span | word | allowed
   prefer: slot afterFirstPhrase | realizer liftRanges
   also cites: ranges.md#ranges, ranges.md#ranges, ranges.md#number-ranges, ranges.md#number-ranges, review-intermediate.md#intermediate-pick-one, ranges.md#ranges, ranges.md#ranges, ranges.md#number-ranges, open-ranges.md#rays
   accept: zazozon oel zahelan vowurol.
+  teach: zazozon oel zahelan vowurol. ; zazozon uel zahelan vowurol. ; zazozon ual zahelan vowurol. ; zazozon al blurahal g_3 oel g_5 vowurol. ; zodozel gragel oel grazal vowurol. ; zazozon oem zahelan vowurol.
 row rangeMember | word | allowed | each member of parser.RANGE_MEMBER_CONSTRUCTIONS
   slot: {parser.RANGE_MEMBER_CONSTRUCTIONS} job span
   reads: detail:range | key word:rangeMember

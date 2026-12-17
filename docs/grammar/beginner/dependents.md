@@ -70,38 +70,45 @@ row token.standIn | word | allowed
   prefer: slot standInClause | realizer standInWords
   also cites: dependents.md#dependent-clauses
   accept: zazozon vezuyol balazun darl zodozel veruvol.
+  teach: zazozon vezuyol balazun darl zodozel veruvol.
 row word.reading.standIn | word | allowed
   slot: -rl|rm
   reads: link | key lexReading:standIn
   prefer: realizer standInLeaf
   also cites: dependents.md#dependent-clauses
   accept: zazozon vezuyol balazun darl zodozel veruvol.
+  teach: zazozon vezuyol balazun darl zodozel veruvol. ; zazozon vayebel derl zalazun vowurol.
 row word.ending.rl | word | allowed
   slot: -rl
   reads: link | key ending:rl
   also cites: dependents.md#dependent-clauses
   accept: zazozon vezuyol balazun darl zodozel veruvol.
+  teach: zazozon vezuyol balazun darl zodozel veruvol.
 row standIn.a | word | allowed
   slot: root a {parser.STAND_IN_CONSTRUCTIONS}
   reads: link | key lexReading:standIn
   also cites: dependents.md#dependent-clauses
   accept: zazozon vezuyol balazun darl zodozel veruvol.
+  teach: zazozon vezuyol balazun darl zodozel veruvol. ; zazozon vayebel darl zalazun vowurol.
 row standIn.e | word | allowed
   slot: root e {parser.STAND_IN_CONSTRUCTIONS}
   reads: link | key lexReading:standIn
   also cites: dependents.md#dependent-clauses, dependents.md#beginner-pick-one
   accept: zazozon vayebel derl zalazun vowurol.
+  teach: zazozon vayebel derl zalazun vowurol.
 row sentence.npPackage.Odo | placement | allowed
   template: [clause] standIn:-rl|rm|rn
   reads: structure | key slot:dependent
   also cites: dependents.md#dependent-clauses, dependents.md#dependent-clauses, dependents.md#dependent-clauses
   accept: zazozon vezuyol balazun darl zodozel veruvol.
+  teach: zazozon vezuyol balazun darl zodozel veruvol. ; zazozon balazun vezuyol darl zodozel veruvol. ; zazozon vayebel derl zalazun vowurol.
   reject: zazozon vayebel dodozel darl zodozel veruvol. (joinlessRun)
 row sentence.hUnitRule.Odo | placement | allowed
   template: [word] host:h|th standIn:(b -rl|rm)
   reads: structure | key slot:dependent
   also cites: dependents.md#hinges
   accept: zazozon vowurol thahum blarl zalazun veruvol.
+  teach: zazozon vozuyel herom blarl zalazun vowurol.
 row standInHost | predicate | allowed | rejects standInHost
   slot: h|th ; -rl|rm
   predicate: enforceHostedStandIn (kept as code)
@@ -118,11 +125,13 @@ row standIn.o | word | allowed
   reads: link | key lexReading:standIn
   also cites: stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in
   accept: zazozon vezuyol balazun dorl vehohel.
+  teach: zazozon vezuyol balazun dorl vehohel. ; zazozon vezuyol balazun dorm vehohel. ; zazozon valom dorl zazozon vehohel. ; zazozon valom dorl vehohel.
 row standIn.u | word | allowed
   slot: z|d|b root u {parser.STAND_IN_CONSTRUCTIONS} -rl|rm
   reads: link | key lexReading:standIn
   also cites: stand-in-vowels.md#stand-in
   accept: zazozon vezuyol balazun durl vehohel.
+  teach: zazozon vezuyol balazun durl vehohel. ; zuwen vowurol thovam blurl zuwen vehohel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #dependent-clauses | rows e1e41004ff9a | prose d869cb9687ca | confirmed by agent 2026-12-17, prose unchanged
@@ -134,6 +143,7 @@ row standIn.e.blank | word | allowed
   solve: fn reportedQuestion
   also cites: fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent
   accept: zazozon vanam derl zar vowurol.
+  teach: zazozon vanam derl zar vowurol. ; yel zawan vanam derl zar vowurol. ; yel zar vanam derl zar vowurol.
 -->
 
 Sometimes a whole sentence fills one role in another sentence. In *Azozon tells Alazun **that the dog runs***, the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**. In the main sentence, a **stand-in** holds its place: here **`darl`**, the direct-object letter `d`, then `a`, then `-rl`. A stand-in ends its sentence because the sentence it stands for comes right after it: the main sentence stops after `darl`, and the next full sentence is the content that `darl` stands for.
@@ -187,6 +197,7 @@ row dependentStanceOnly | predicate | open | rejects dependentStanceOnly
   note: The sentence after a stand-in needs a noun or a verb, except a lone sake word: a lone stance there adds nothing (`thezem blarl hwavul` says what `uom hwuvul` says).
   advice: Give the dependent a claim with a verb (`zalazun vehohel thahum blarl thevemem zazozon vowurol.`).
   accept: zalazun vehohel thahum blarl thevemem zazozon vowurol.
+  teach: zalazun vehohel thahum blarl thevemem zazozon vowurol.
   reject: zazozon vowurol thezem blarl hwavul.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
@@ -208,79 +219,94 @@ row overlay.ahum.th | word | allowed
   solve: fn nounCondition
   also cites: dependents.md#hinges, because-and-iff.md#choosing-a-hinge
   accept: zazozon vozuyel thahum blarl zalazun vowurol.
+  teach: zazozon vozuyel thahum blarl zalazun vowurol. ; thevemem zazozon vozuyel thahum blarl zalazun vowurol. ; zalazun vehohel thahum blarl thevemem zazozon vowurol.
 row overlay.ezem.th | word | allowed
   slot: th root ezem {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
   solve: fn although
   also cites: dependents.md#hinges
   accept: zazozon vozuyel thezem blarl zalazun vowurol.
+  teach: zazozon vozuyel thezem blarl zalazun vowurol. ; zazozon vowurol thezem blalazun.
 row overlay.ovam.th | word | allowed
   slot: th root ovam {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
   also cites: dependents.md#so-that
   accept: zuwen vowurol thovam blarl zalazun vehohel.
+  teach: zuwen vowurol thovam blarl zalazun vehohel. ; zuwen vowurol thovam blarl zuwen vehohel. ; zazozon vowurol thovam blarl zalazun vehohel.
 row overlay.ezem.h | word | allowed
   slot: h root ezem {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:h
   accept: zalazun vehohel hezem blarl zagayul veruvol.
+  teach: zalazun vehohel hezem blarl zagayul veruvol.
 row overlay.erom.h | word | allowed
   slot: h root erom {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:while
   solve: fn duringRules
   also cites: dependents.md#time-hinges
   accept: zazozon vozuyel herom blarl zalazun vowurol.
+  teach: zazozon vozuyel herom blarl zalazun vowurol. ; zazozon vowurol herom blozulul.
 row overlay.arum.h | word | allowed
   slot: h root arum {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:until
   also cites: dependents.md#time-hinges
   accept: zazozon vowurol harum blozulul.
+  teach: zazozon vowurol harum blozulul.
 row overlay.uvahum.h | word | allowed
   slot: h root uvahum {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:by
   also cites: dependents.md#time-hinges
   accept: zazozon vowurol huvahum blozulul.
+  teach: zazozon vowurol huvahum blozulul.
 row overlay.abam.h | word | allowed
   slot: h root abam {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:before
   also cites: dependents.md#time-hinges
   accept: zazozon vehohel habam blozulul.
+  teach: zazozon vehohel habam blozulul.
 row overlay.alam.h | word | allowed
   slot: h root alam {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:after
   also cites: dependents.md#time-hinges
   accept: zazozon vehohel halam blozulul.
+  teach: zazozon vehohel halam blozulul. ; zazozon vowurol halam blarl zalazun vehohel. ; zazozon vowurol wadurom halam blarl zalazun vehohel.
 row overlay.erom.g | word | allowed
   slot: g root erom {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:while
   also cites: more-hinges.md#time-hinge-on-noun
   accept: zalazun dowurol gerom blozulul vayebel.
+  teach: zalazun dowurol gerom blozulul vayebel.
 row overlay.arum.g | word | allowed
   slot: g root arum {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:until
   also cites: more-hinges.md#time-hinge-on-noun
   accept: zalazun dowurol garum blozulul vayebel.
+  teach: zalazun dowurol garum blozulul vayebel.
 row overlay.uvahum.g | word | allowed
   slot: g root uvahum {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:by
   also cites: more-hinges.md#time-hinge-on-noun
   accept: zalazun dowurol guvahum blozulul vayebel.
+  teach: zalazun dowurol guvahum blozulul vayebel.
 row overlay.abam.g | word | allowed
   slot: g root abam {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:before
   also cites: more-hinges.md#time-hinge-on-noun
   accept: zalazun dowurol gabam blozulul vayebel.
+  teach: zalazun dowurol gabam blozulul vayebel.
 row overlay.alam.g | word | allowed
   slot: g root alam {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:after
   prefer: slot afterHost
   also cites: more-hinges.md#time-hinge-on-noun
   accept: zalazun dowurol galam blozulul vayebel.
+  teach: zalazun dowurol galam blozulul vayebel.
 row retiredDespiteHinge | partner | closed | rejects retiredDespiteHinge
   slot: h root eze -m
   partner: after * [forbidden, adjacent, except h root eze -m + standIn, except h root eze -m + family number]
   decision: D-76
   advice: *Despite* + a noun is `thezem` + a `bl-` noun (`zazozon vowurol thezem blalazun.`); `hezem blarl` is *whereas*.
   accept: zazozon vowurol hezem blarl zalazun veruvol.
+  teach: zazozon vowurol thezem blalazun.
   reject: zazozon vowurol hezem blalazun.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
@@ -444,6 +470,7 @@ row retiredPurposeHinge | word | closed | rejects retiredPurposeHinge
   decision: D-64
   advice: Purpose is the `/th/` hinge `thovam` (`zazozon vowurol thovam blarl zalazun vehohel.`).
   accept: zazozon vowurol thovam blarl zalazun vehohel.
+  teach: zazozon vowurol thovam blarl zalazun vehohel.
   reject: zazozon vowurol hovam blarl zalazun vehohel.
 row reserved.sameRolePurpose | word | closed | rejects citationInClause
   note: A letterless same-role `ovam`: the letter of a `/th/` relation says whose aim it is, so a form without it drops the meaning

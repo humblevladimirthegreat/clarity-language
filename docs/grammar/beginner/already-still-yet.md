@@ -58,60 +58,72 @@ row overlay.avel.h | word | allowed
   reads: frame:phase | family phase | reach clause | key overlay:phasal:h
   also cites: already-still-yet.md#stage-of-change
   accept: zazozon havel vowurol.
+  teach: zalazun havel vudurul.
 row overlay.avem.h | word | allowed
   slot: h root avem {overlay.phasal}
   reads: frame:phase | family phase | reach clause | key overlay:phasal:h
   solve: fn phaseOf | [already] holds(already(T)) :- on(Id). % trace Id [still] holds(still(T)) :- on(Id). % trace Id [nolonger] holds(nolonger(T)) :- on(Id). % trace Id [notyet] holds(notyet(T)) :- on(Id). % trace Id
   also cites: already-still-yet.md#stage-of-change, already-still-yet.md#ever-never, already-still-yet.md#ever-never
   accept: zazozon havem vowurol.
+  teach: zazozon havem vowurol. ; zalazun havem vudurul. ; zazozon havem vazuvol har. ; zazozon havem vazuvol hal.
 row overlay.aver.h | word | allowed
   slot: h root aver {overlay.phasal}
   reads: frame:phase | family phase | reach clause | key overlay:phasal:h
   also cites: already-still-yet.md#stage-of-change
   accept: zazozon haver vowurol.
+  teach: zalazun haver vudurul.
 row overlay.awul.h | word | allowed
   slot: h root awul {overlay.phasal}
   reads: frame:phase | family phase | reach clause | key overlay:phasal:h
   also cites: already-still-yet.md#stage-of-change
   accept: zazozon hawul vowurol.
+  teach: zazozon hawul vowurol.
 row overlay.awum.h | word | allowed
   slot: h root awum {overlay.phasal}
   reads: frame:phase | family phase | reach clause | key overlay:phasal:h
   accept: zazozon hawum vowurol.
+  teach: zazozon hawum vowurol. ; zazozon hawum dogozel guzemel vayebel.
 row overlay.awur.h | word | allowed
   slot: h root awur {overlay.phasal}
   reads: frame:phase | family phase | reach clause | key overlay:phasal:h
   also cites: already-still-yet.md#stage-of-change
   accept: zazozon hawur vowurol.
+  teach: zazozon hawur vowurol.
 row overlay.uvul.h | word | allowed
   slot: h root uvul {overlay.phasal}
   reads: frame:phase | family phase | reach clause | key overlay:phasal:h
   also cites: already-still-yet.md#stage-of-change
   accept: zazozon huvul vowurol.
+  teach: zazozon huvul vowurol.
 row overlay.uvum.h | word | allowed
   slot: h root uvum {overlay.phasal}
   reads: frame:phase | family phase | reach clause | key overlay:phasal:h
   accept: zazozon huvum vowurol.
+  teach: zazozon huvum vowurol el blohahal.
 row overlay.uvur.h | word | allowed
   slot: h root uvur {overlay.phasal}
   reads: frame:phase | family phase | reach clause | key overlay:phasal:h
   also cites: already-still-yet.md#stage-of-change
   accept: zazozon huvur vowurol.
+  teach: zazozon huvur vowurol.
 row overlay.elol.th | word | allowed
   slot: th root elol {overlay.phasal}
   reads: frame:phase | family phase | reach clause | key overlay:phasal:th
   also cites: already-still-yet.md#stage-of-change
   accept: zazozon thelol vowurol.
+  teach: zalazun thelol vudurul.
 row overlay.elom.th | word | allowed
   slot: th root elom {overlay.phasal}
   reads: frame:phase | family phase | reach clause | key overlay:phasal:th
   also cites: already-still-yet.md#stage-of-change
   accept: zazozon thelom vowurol.
+  teach: zazozon thelom vowurol. ; zalazun thomam thelom vudurul.
 row overlay.elor.th | word | allowed
   slot: th root elor {overlay.phasal}
   reads: frame:phase | family phase | reach clause | key overlay:phasal:th
   also cites: already-still-yet.md#stage-of-change
   accept: zazozon thelor vowurol.
+  teach: zazozon thelor vowurol.
 row overlay.phasal.w | word | allowed | each member of overlay.phasal
   slot: w {overlay.phasal}
   reads: frame:phase | family phase | reach adjective | key overlay:phasal:w
@@ -122,6 +134,7 @@ row retiredNotYet | word | closed | rejects retiredNotYet
   decision: D-76
   advice: NOT YET is `/th/`: `thelom` (`zazozon thelom vowurol.`).
   accept: zazozon thelom vowurol.
+  teach: zazozon thelom vowurol.
   reject: zazozon helom vowurol.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->

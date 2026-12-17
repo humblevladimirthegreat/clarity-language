@@ -306,6 +306,7 @@ row number.exp.bareOom | word | allowed
   slot: root exp.bareOom {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: digitless-exponents.md#bare-oom
   accept: zogozelx grawagel vuzuvem.
+  teach: zogozelx grawagel vuzuvem. ; zazozon drawagel vayebel.
 -->
 
 English *hundreds* or *thousands* names a range of sizes without a count. To say that, write a **bare order of magnitude** (OoM): exponent digits with no mantissa. For exponent K, the word then covers every amount from 10ᴷ up to, but not including, 10ᴷ⁺¹, so `g+e3` is 1000–9999, not every larger amount. In speech that is `wa` and the exponent digit with no `ya`: `grawagel`. In a sentence, `zogozelx grawagel vuzuvem.` is *There are thousands of cats*.

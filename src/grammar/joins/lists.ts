@@ -70,9 +70,9 @@ export const grammar = {
         "zodozel zogozel zal vowurol.",
         "zazozon zalazun zam vowurol.",
         "zazozon vowurol veruvol vam.",
-        "zazozon zalazun zal vowurol. zwuzer vehohel.",
+        { text: "zazozon zalazun zal vowurol. zwuzer vehohel.", teach: true },
         "zazozon zal vowurol.",
-        "zazozon dogozel dal vayebel.",
+        { text: "zazozon dogozel dal vayebel.", teach: true },
       ],
       reject: [],
       differ: [
@@ -160,10 +160,10 @@ export const grammar = {
       ],
       accept: [
         "zazozon gamahum gul.",
-        "zazozon zul vowurol.",
-        "zazozon vowurol vul.",
-        "zazozon zalazun zul dodozel dogozel dul vayebel.",
-        "zul vowurol.",
+        { text: "zazozon zul vowurol.", teach: true },
+        { text: "zazozon vowurol vul.", teach: true },
+        { text: "zazozon zalazun zul dodozel dogozel dul vayebel.", teach: true },
+        { text: "zul vowurol.", teach: true },
       ],
       reject: [],
       differ: [
@@ -248,7 +248,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "unit:np", classAnchor: "clause.md#who-acts-and-the-action" },
       status: "allowed",
       cite: { anchor: "joins.md#right-close", quote: "The join applies to every item right before it, back to the last fence, so a flat list needs only one join, at its end." },
-      accept: ["zazozon dodozel dogozel dal vayebel."],
+      accept: [{ text: "zazozon dodozel dogozel dal vayebel.", teach: true }],
       reject: [],
     },
     {
@@ -265,7 +265,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "unit:np", classAnchor: "clause.md#who-acts-and-the-action" },
       status: "allowed",
       cite: { anchor: "joins.md#right-close", quote: "Objects and extra nouns list the same way: two `/d/` objects close with `dal`, and two `/b/` recipients close with `bal`." },
-      accept: ["zazozon vezuyol balazun bahelan bal."],
+      accept: [{ text: "zazozon vezuyol balazun bahelan bal.", teach: true }],
       reject: [],
     },
     {
@@ -287,7 +287,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "unit:np", classAnchor: "clause.md#who-acts-and-the-action" },
       status: "allowed",
       cite: { anchor: "joins.md#right-close", quote: "Here `dal` applies to the dog and the cat, and it doesn't reach `zazozon`, because that word has another role." },
-      accept: ["zazozon dodozel dogozel dal vayebel."],
+      accept: [{ text: "zazozon dodozel dogozel dal vayebel.", teach: true }],
       reject: [],
     },
     {
@@ -298,7 +298,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "unit:np", classAnchor: "clause.md#who-acts-and-the-action" },
       status: "allowed",
       cite: { anchor: "joins.md#right-close", quote: "two `/b/` recipients close with `bal`" },
-      accept: ["zazozon vezuyol balazun bahelan bal."],
+      accept: [{ text: "zazozon vezuyol balazun bahelan bal.", teach: true }],
       reject: [],
     },
     {
@@ -322,7 +322,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
       status: "allowed",
       cite: { anchor: "joins.md#right-close", quote: "two `/d/` objects close with `dal`" },
-      accept: ["zazozon dodozel dogozel dal vayebel."],
+      accept: [{ text: "zazozon dodozel dogozel dal vayebel.", teach: true }],
       reject: [{ text: "zazozon dal dodozel dogozel vayebel.", rejection: "leftFence" }],
     },
     {
@@ -334,7 +334,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
       status: "allowed",
       cite: { anchor: "joins.md#right-close", quote: "two `/b/` recipients close with `bal`" },
-      accept: ["zazozon vezuyol balazun bahelan bal."],
+      accept: [{ text: "zazozon vezuyol balazun bahelan bal.", teach: true }],
       reject: [],
     },
     {
@@ -357,7 +357,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
       status: "allowed",
       cite: { anchor: "joins.md#right-close", quote: "two `/d/` objects close with `dal`" },
-      accept: ["zazozon dodozel dogozel dal vayebel."],
+      accept: [{ text: "zazozon dodozel dogozel dal vayebel.", teach: true }],
       reject: [],
     },
     {
@@ -369,7 +369,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
       status: "allowed",
       cite: { anchor: "joins.md#right-close", quote: "two `/b/` recipients close with `bal`" },
-      accept: ["zazozon vezuyol balazun bahelan bal."],
+      accept: [{ text: "zazozon vezuyol balazun bahelan bal.", teach: true }],
       reject: [],
     },
     // An adjective right after a noun join describes the whole list (`sharedAfterJoin`, np-rules.ts).
@@ -541,7 +541,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "wordFamily:joinMarker", classAnchor: "joins.md#right-close" },
       status: "allowed",
       cite: { anchor: "joins.md#negation-u", quote: "the join alone (`zul` / `zum`) is *no*" },
-      accept: ["zul vowurol."],
+      accept: [{ text: "zul vowurol.", teach: true }],
       reject: [],
     },
     {
@@ -555,7 +555,7 @@ export const grammar = {
         { anchor: "joins.md#standalone-phrase", quote: "A standalone join fills its role with no items. As the object, `dal` is *nothing*" },
         { anchor: "joins.md#standalone-phrase", quote: "Open `-m` adds *as far as I know*" },
       ],
-      accept: ["zazozon dal vayebel.", "zazozon dam vayebel."],
+      accept: [{ text: "zazozon dal vayebel.", teach: true }, { text: "zazozon dam vayebel.", teach: true }],
       reject: [],
       differ: [["zazozon dal vayebel.", "zazozon dam vayebel."]],
     },
@@ -567,7 +567,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "wordFamily:joinMarker", classAnchor: "joins.md#right-close" },
       status: "allowed",
       cite: { anchor: "joins.md#standalone-phrase", quote: "as an extra noun, `bal` is *nobody*" },
-      accept: ["zazozon vezuyol bal."],
+      accept: [{ text: "zazozon vezuyol bal.", teach: true }],
       reject: [],
     },
     {
@@ -638,10 +638,10 @@ export const grammar = {
         { anchor: "predication.md#identity", quote: "Keep the `bl-` on the second label: with `z` or `d` in its place, the word is a second subject or an object and not a label, and what you wrote is not a sentence." },
       ],
       accept: [
-        "zazozon zalazun zal vowurol.",
+        { text: "zazozon zalazun zal vowurol.", teach: true },
         "zazozon vowurol veruvol val.",
         "zazozon ol blalazun vezuyol ol blahelan.",
-        "zazozon hadurom zalazun zal vowurol.",
+        { text: "zazozon hadurom zalazun zal vowurol.", teach: true },
         "zazozon dodozel thomam dogozel dal vayebel.",
         "zazozon hadurom zalazun thomam zahelan zal vowurol.",
       ],

@@ -39,11 +39,11 @@ export const grammar = {
         { anchor: "bars.md#bars", quote: "The owner covers only the bar, so the ranking is still your claim." },
       ],
       accept: [
-        "zazozon thagom zol bral vavurol.",
-        "zazozon thagom zuol bral vavurol.",
+        { text: "zazozon thagom zol bral vavurol.", teach: true },
+        { text: "zazozon thagom zuol bral vavurol.", teach: true },
         "zazozon thabem zol guzemel.",
         "zazozon thabemalazun zol guzemel.",
-        "zazozon theyomalazun thagom zol bral vavurol.",
+        { text: "zazozon theyomalazun thagom zol bral vavurol.", teach: true },
         "zazozon hwuvam zol bral vavurol.",
         "zazozon thobatham zol bral vavurol.",
       ],
@@ -76,10 +76,10 @@ export const grammar = {
         { anchor: "bars.md#bars", quote: "An [intention adverb](/can-and-cant#intention-adverbs) that sets a level can be the bar in the same place." },
       ],
       accept: [
-        "zazozon dodelx thagom dol gral vozedal.",
-        "zazozon dodelx thagom doel gral vozedal.",
+        { text: "zazozon dodelx thagom dol gral vozedal.", teach: true },
+        { text: "zazozon dodelx thagom doel gral vozedal.", teach: true },
         "zazozon dodelx thagom doem gral vozedal.",
-        "zazozon dodelx hodaxal doel gral vozedal.",
+        { text: "zazozon dodelx hodaxal doel gral vozedal.", teach: true },
       ],
       reject: [],
     },
@@ -103,7 +103,7 @@ export const grammar = {
       cite: [
         { anchor: "bars.md#bars", quote: "The fence can rank an object or a recipient the same way. Its join then starts with that role's letter, `dol` or `bol`, and the scale word follows the join as usual: `gral` for an amount, `hral` for how often." },
       ],
-      accept: ["zazozon vezuyol balazun thagom bol hral."],
+      accept: [{ text: "zazozon vezuyol balazun thagom bol hral.", teach: true }],
       reject: [],
     },
 
@@ -126,11 +126,11 @@ export const grammar = {
         { anchor: "bars.md#sake-bars", quote: "Of the sake words, only a met one stands for what the sake needs. An unmet word (`thu`), a word of advice (`the`) and a motive word (`tho`) set no level, so none of them can be a bar." },
       ],
       accept: [
-        "zazozon thagom zol bral vavurol.",
-        "zazozon thabem zol guzemel.",
+        { text: "zazozon thagom zol bral vavurol.", teach: true },
+        { text: "zazozon thabem zol guzemel.", teach: true },
         "zazozon thobatham zol bral vavurol.",
         "zazozon hwuvam zol bral vavurol.",
-        "zazozon dodelx hodaxal doel gral vozedal.",
+        { text: "zazozon dodelx hodaxal doel gral vozedal.", teach: true },
       ],
       reject: [
         { text: "zazozon thomal zol bral vavurol.", rejection: "barKind" },
@@ -180,7 +180,7 @@ export const grammar = {
         { anchor: "bars.md#bars", quote: "A bar takes its owner the way its stance does on a clause." },
         { anchor: "bars.md#bars", quote: "So a holder word right before a PLAN or WANT bar is not a second bar: it is that bar's owner" },
       ],
-      accept: ["zazozon thagom zol bral vavurol.", "zazozon theyomalazun thagom zol bral vavurol.", "zazozon thagom zol bral vavurol thagom."],
+      accept: [{ text: "zazozon thagom zol bral vavurol.", teach: true }, { text: "zazozon theyomalazun thagom zol bral vavurol.", teach: true }, "zazozon thagom zol bral vavurol thagom."],
       // The holder word makes the plan Alazun's: the bar reads with a holder frame inside it.
       differ: [["zazozon theyomalazun thagom zol bral vavurol.", "zazozon thagom zol bral vavurol."]],
       reject: [

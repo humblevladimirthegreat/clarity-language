@@ -25,7 +25,7 @@ export const grammar = {
       prefer: { preferSlot: "beforeHost" },
       status: "allowed",
       cite: { anchor: "as-of.md#as-of", quote: "The role letter says what the snapshot applies to: `/h/` the whole clause, `/ɡ/` one noun (`genam`, *as of* said of the noun before it), and `/w/` the `/ɡ/` adjective immediately after the pair (`wenam b_#22,7 gamahum`)." },
-      accept: ["zalazun wenam b_#22,7 gamahum vudurul.", "zazozon zalazun zol wenam b_#22,7 gamahum. xalazun wenar gamahum."],
+      accept: ["zalazun wenam b_#22,7 gamahum vudurul.", { text: "zazozon zalazun zol wenam b_#22,7 gamahum. xalazun wenar gamahum.", teach: true }],
       reject: [],
     },
     {
@@ -81,7 +81,7 @@ export const grammar = {
         { anchor: "as-of.md#as-of", quote: "A bare person as the snapshot is odd, because a person is not a moment: `zazozon henam blalazun vehohel.` leaves open which moment of Alazun's is meant." },
         { anchor: "as-of.md#as-of", quote: "The *as-of* word already carries the date, so a separate `h_#22,7` beside the pair repeats it: `zazozon henam bl_#22,7 h_#22,7 vehohel.` says 22 July twice, once as whose-now and once as the day of the sitting." },
       ],
-      accept: ["zazozon henam bl_#22,7 vehohel al blohahal.", "zazozon henam blalazun vehohel.", "zazozon henam bl_#22,7 h_#22,7 vehohel."],
+      accept: [{ text: "zazozon henam bl_#22,7 vehohel al blohahal.", teach: true }, { text: "zazozon henam blalazun vehohel.", teach: true }, { text: "zazozon henam bl_#22,7 h_#22,7 vehohel.", teach: true }],
       reject: [],
       differ: [["zazozon henam bl_#22,7 vehohel al blohahal.", "zazozon hunom bl_#22,7 vehohel al blohahal."]],
     },
@@ -127,7 +127,7 @@ export const grammar = {
         { anchor: "as-of.md#stance-as-of", quote: "`/th/` *as-of* dates only the stances, and `/h/` *as-of* sets the now the event is measured from." },
         { anchor: "as-of.md#as-of", quote: "A bare person as the snapshot is odd, because a person is not a moment: `zazozon henam blalazun vehohel.` leaves open which moment of Alazun's is meant." },
       ],
-      accept: ["zalazun thenam bl_#22,7 thomam vudurul.", "zazozon thenam blalazun thomam vehohel."],
+      accept: [{ text: "zalazun thenam bl_#22,7 thomam vudurul.", teach: true }, "zazozon thenam blalazun thomam vehohel."],
       reject: [],
     },
     {
@@ -150,7 +150,7 @@ export const grammar = {
         { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a later clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
         { anchor: "as-of.md#as-of", quote: "In a later clause, `genar` / `gunor` on a noun and `wenar` / `wunor` before an adjective take the snapshot of the latest pair of their letter: the same word with `-r` and no `/b/`." },
       ],
-      accept: ["zazozon dohahal genam bl_#22,7 vayebel. xalazun dohahal genar vayebel."],
+      accept: [{ text: "zazozon dohahal genam bl_#22,7 vayebel. xalazun dohahal genar vayebel.", teach: true }],
       reject: [],
     },
     {
@@ -163,7 +163,7 @@ export const grammar = {
         { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a later clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
         { anchor: "as-of.md#as-of", quote: "In a later clause, `genar` / `gunor` on a noun and `wenar` / `wunor` before an adjective take the snapshot of the latest pair of their letter: the same word with `-r` and no `/b/`." },
       ],
-      accept: ["zalazun dohahal wenam b_#22,7 gamahum vayebel. xazozon dohahal wenar gamahum vayebel.", "zazozon zalazun zol wenam b_#22,7 gamahum. xalazun wenar gamahum."],
+      accept: ["zalazun dohahal wenam b_#22,7 gamahum vayebel. xazozon dohahal wenar gamahum vayebel.", { text: "zazozon zalazun zol wenam b_#22,7 gamahum. xalazun wenar gamahum.", teach: true }],
       reject: [],
     },
     {
@@ -176,7 +176,7 @@ export const grammar = {
         { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a later clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
         { anchor: "as-of.md#stance-as-of", quote: "Resume works as on `/h/`: **`thenar`** / **`thunor`** with no `/b/` in a later clause keeps the stance-now of the latest `/th/` pair." },
       ],
-      accept: ["zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thomam vowurol."],
+      accept: [{ text: "zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thomam vowurol.", teach: true }],
       reject: [],
     },
     {
@@ -189,7 +189,7 @@ export const grammar = {
         { anchor: "as-of.md#as-of", quote: "Use **`hunom`** when the moment is only a placeholder you are not claiming." },
         { anchor: "as-of.md#as-of", quote: "A bare person as the snapshot is odd, because a person is not a moment: `zazozon henam blalazun vehohel.` leaves open which moment of Alazun's is meant." },
       ],
-      accept: ["zazozon hunom bl_#22,7 vehohel al blohahal.", "zazozon hunom blalazun vehohel."],
+      accept: [{ text: "zazozon hunom bl_#22,7 vehohel al blohahal.", teach: true }, "zazozon hunom blalazun vehohel."],
       reject: [],
       differ: [["zazozon hunom bl_#22,7 vehohel al blohahal.", "zazozon henam bl_#22,7 vehohel al blohahal."]],
     },
@@ -229,7 +229,7 @@ export const grammar = {
         { anchor: "as-of.md#as-of", quote: "Use **`hunom`** when the moment is only a placeholder you are not claiming." },
         { anchor: "as-of.md#stance-as-of", quote: "To date it, put the same *as-of* pair on `/th/`: **`thenam`** for a real now, **`thunom`** for a now you are not claiming, then the snapshot in `/b/`." },
       ],
-      accept: ["zalazun thunom bl_#22,7 thomam vudurul."],
+      accept: [{ text: "zalazun thunom bl_#22,7 thomam vudurul.", teach: true }],
       reject: [],
     },
     {
@@ -252,7 +252,7 @@ export const grammar = {
         { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a later clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
         { anchor: "as-of.md#as-of", quote: "In a later clause, `genar` / `gunor` on a noun and `wenar` / `wunor` before an adjective take the snapshot of the latest pair of their letter: the same word with `-r` and no `/b/`." },
       ],
-      accept: ["zazozon dohahal gunom bl_#23,7 vayebel. xalazun dohahal gunor vayebel."],
+      accept: [{ text: "zazozon dohahal gunom bl_#23,7 vayebel. xalazun dohahal gunor vayebel.", teach: true }],
       reject: [],
     },
     {
@@ -278,7 +278,7 @@ export const grammar = {
         { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a later clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
         { anchor: "as-of.md#stance-as-of", quote: "Resume works as on `/h/`: **`thenar`** / **`thunor`** with no `/b/` in a later clause keeps the stance-now of the latest `/th/` pair." },
       ],
-      accept: ["zalazun thunom bl_#23,7 thomam vudurul. xazozon thunor thomam vowurol."],
+      accept: [{ text: "zalazun thunom bl_#23,7 thomam vudurul. xazozon thunor thomam vowurol.", teach: true }],
       reject: [],
     },
 
@@ -295,7 +295,7 @@ export const grammar = {
       status: "allowed",
       message: "an as-of word introduces its bound with a /b/ word",
       cite: { anchor: "as-of.md#as-of", quote: "To move it, write an *as-of* word and put the moment, called the **snapshot**, in `/b/` immediately after it." },
-      accept: ["zazozon henam bl_#22,7 vehohel al blohahal.", "zalazun dohahal genam bl_#22,7 vudurul.", "zalazun wenam b_#22,7 gamahum vudurul.", "zalazun thenam bl_#22,7 thomam vudurul."],
+      accept: [{ text: "zazozon henam bl_#22,7 vehohel al blohahal.", teach: true }, "zalazun dohahal genam bl_#22,7 vudurul.", "zalazun wenam b_#22,7 gamahum vudurul.", "zalazun thenam bl_#22,7 thomam vudurul."],
       reject: [
         { text: "zazozon henam vehohel al blohahal.", rejection: "asOfIntroduceBound" },
         { text: "zazozon hunom vehohel.", rejection: "asOfIntroduceBound" },
@@ -318,7 +318,7 @@ export const grammar = {
         { anchor: "as-of.md#as-of", quote: "In a later clause, `genar` / `gunor` on a noun and `wenar` / `wunor` before an adjective take the snapshot of the latest pair of their letter: the same word with `-r` and no `/b/`." },
         { anchor: "as-of.md#stance-as-of", quote: "Resume works as on `/h/`: **`thenar`** / **`thunor`** with no `/b/` in a later clause keeps the stance-now of the latest `/th/` pair." },
       ],
-      accept: ["zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.", "zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thomam vowurol."],
+      accept: ["zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.", { text: "zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thomam vowurol.", teach: true }],
       reject: [
         { text: "zazozon henar bl_#22,7 vowurol.", rejection: "asOfResumeBound" },
         { text: "zazozon hunor bl_#22,7 vowurol.", rejection: "asOfResumeBound" },
@@ -344,7 +344,7 @@ export const grammar = {
       ],
       accept: [
         "zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.",
-        "zalazun haram henam bl_#22,7 vudurul. zazozon vowurol. zahelan haram henar vehohel.",
+        { text: "zalazun haram henam bl_#22,7 vudurul. zazozon vowurol. zahelan haram henar vehohel.", teach: true },
         "zalazun hunom bl_#22,7 vudurul. xazozon henar vowurol.",
         "zalazun henam bl_#22,7 vudurul. xazozon hunor vowurol.",
       ],
@@ -390,7 +390,7 @@ export const grammar = {
         { anchor: "as-of.md#stance-as-of", quote: "A clause may take one of each, so a stance you held then can be about an event measured from then:" },
       ],
       accept: [
-        "zalazun thenam bl_#22,7 thomam henam bl_#22,7 vudurul.",
+        { text: "zalazun thenam bl_#22,7 thomam henam bl_#22,7 vudurul.", teach: true },
         "zazozon henam bl_#22,7 dohahal genam bl_#22,7 vayebel.",
         "zazozon genam bl_#22,7 dohahal gunom bl_#23,7 vayebel.",
       ],
@@ -427,9 +427,9 @@ export const grammar = {
       ],
       accept: [
         "zalazun thenam blazurom grugel thomam vudurul.",
-        "zalazun thenam blrul thomam vudurul.",
-        "zazozon henam bl_#22,7 vehohel al blohahal.",
-        "zazozon zalazun zol wenam b_#22,7 gamahum.",
+        { text: "zalazun thenam blrul thomam vudurul.", teach: true },
+        { text: "zazozon henam bl_#22,7 vehohel al blohahal.", teach: true },
+        { text: "zazozon zalazun zol wenam b_#22,7 gamahum.", teach: true },
         "zalazun henam blazurom vudurul.",
         "zalazun dohahal genam bl_#22,7 vudurul.",
         "zalazun dohahal genam blazurom vudurul.",

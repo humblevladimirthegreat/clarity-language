@@ -44,25 +44,31 @@ row word.xFamily.scope | word | allowed
   reads: label | key xFamily:scope
   also cites: label-seams.md#reach-vowels, label-seams.md#reach-vowels
   accept: zalazun gonumuthul.
+  teach: zalazun gonumuthul. ; zazozon venumuthul. ; zazozon hadurothul vowurol. ; zodozethul vowurol.
 row scope.vowel.a | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: label-seams.md#reach-type, label-seams.md#reach-type
   accept: zalazun gonumuthal.
+  teach: zalazun gonumuthal. ; zalazun ganomuthal. ; zazozon venumuthal.
 row scope.vowel.e | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: label-seams.md#reach-relative, label-seams.md#reach-relative, label-seams.md#reach-relative
   accept: zazozon gulayethem blalazun.
+  teach: zazozon gulayethem blalazun. ; zazozon gulayethem. ; zazozon venumuthel blalazun.
 row scope.vowel.o | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: label-seams.md#reach-occupation, label-seams.md#reach-occupation
   accept: zazozon venumuthol.
+  teach: zazozon venumuthol.
 row scope.vowel.u | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: label-seams.md#reach-occasion
   accept: zalazun gonumuthul.
+  teach: zalazun gonumuthul. ; zazozon venumuthul. ; zazozon venumuthul balazun.
 row labelReachSlot | word | allowed | rejects labelReachSlot
   slot: g|z|d|b|v|h
   accept: zalazun gonumuthul.
+  teach: zalazun gonumuthul. ; zodozethul vowurol. ; zazozon venumuthul. ; zazozon hadurothul vowurol.
   reject: zalazun vowurol wowurothul.
 row reserved.labelReachSlot | word | open | rejects labelReachSlot
   slot: w|th|x|y
@@ -173,6 +179,7 @@ row sentence.vpCoordPart.B | placement | allowed
   slot: b
   at: hosted
   accept: zazozon venumuthel blalazun.
+  teach: zazozon venumuthel blalazun.
 -->
 
 `the` says the label holds in one relationship: toward one other party. Put that party in a `bl-` word right after the word, on `/ɡ/`, `/h/`, and `/v/` alike. Pair reach gives the word a relation of its own, so it hosts by the [hosting rule](clause.md#role-letters), even on a verb.
@@ -212,6 +219,7 @@ row role.scope.a | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: label-seams.md#reach-role
   accept: zwazeduyol veruvol.
+  teach: zwazeduyol veruvol.
 -->
 
 `tha` says you're treating someone as that type across scenes.
@@ -267,40 +275,52 @@ row scope.vowel.ae | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: label-seams.md#reach-stacks, label-seams.md#reach-stacks
   accept: zalazun gonumuthael.
+  teach: zalazun gonumuthael. ; zalazun gonumuthael blerulal.
 row scope.vowel.ao | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
   accept: zazozon venumuthaol.
+  teach: zazozon venumuthaol.
 row scope.vowel.oe | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
   accept: zalazun venumuthoel.
+  teach: zalazun venumuthoel.
 row scope.vowel.ua | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
   accept: zazozon venumuthual.
+  teach: zazozon venumuthual.
 row scope.vowel.ue | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: label-seams.md#reach-stacks
   accept: zazozon gonumuthuel blalazun.
+  teach: zazozon gonumuthuel blalazun.
 row scope.vowel.uo | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
   accept: zuwen vezuyothuol bawan.
+  teach: zuwen vezuyothuol bawan.
 row role.scope.ae | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   accept: zazozon gwaezeduyol.
+  teach: zazozon gwaezeduyol.
 row role.scope.ao | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   accept: zuwen gwaozeduyol.
+  teach: zuwen gwaozeduyol.
 row role.scope.oe | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   accept: zalazun gwoezeduyol.
+  teach: zalazun gwoezeduyol.
 row role.scope.ua | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   accept: zwuazeduyol veruvol.
+  teach: zwuazeduyol veruvol.
 row role.scope.ue | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   accept: zazozon gwuezeduyol blalazun.
+  teach: zazozon gwuezeduyol blalazun.
 row role.scope.uo | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   accept: zazozon gwuozeduyol.
+  teach: zazozon gwuozeduyol.
 -->
 
 The four reach vowels also combine in pairs. They're the pairs used by [joins](joins.md), the words that close a list, and by [hooks](hooks.md#extra-noun), the words that do a preposition's work. Pairs follow the [stack rule](joins.md#join-series), not the size series: a pair with `u` first inverts the other vowel, as a join's *everything but* does, so a `u` that comes first doesn't mean the narrowest; any other pair combines its two vowels the way the same pair does on [extra-noun hooks](extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m) (`ae` *on* / *over*, `ao` *using*, `oe` *toward*). So don't read a pair as one reach followed by another.

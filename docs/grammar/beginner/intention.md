@@ -56,6 +56,7 @@ row retiredIntentionRoot | word | closed | rejects retiredIntentionRoot
   decision: D-48
   advice: PLAN and DECISION are `/th/` stances: `thagom`, `thogem` (`zazozon thagom vowurol.`); someone else's goes through a holder.
   accept: zazozon thagom vowurol.
+  teach: zazozon thagom vowurol.
   reject: zazozon hagom vowurol. (retiredIntentionRoot)
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
