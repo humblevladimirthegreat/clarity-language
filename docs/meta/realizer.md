@@ -29,7 +29,7 @@ Some choices stay code:
 
 - **A condition, a rewrite or a label.** A choice that depends on the sentence or that rewrites the words is a function, which the row names in `prefer.realize` ([code](#code)).
 - **A family form.** A key that is a frame family's form, not a construction row, has no row to hold a `prefer`, so its choice stays in the code that writes it.
-- **No field.** `preferSlot` holds one position, so a second place for one row stays code, as do a choice no row states, a gloss label and the order of the positions.
+- **No field.** A choice no row states, a gloss label, the order of the positions and the order of the words within one position stay code.
 - **A gated site.** Where the callers write a word on one side of its host only, a row that names the other side is a `noRule` gap, not a misplaced word.
 
 ## Round trip

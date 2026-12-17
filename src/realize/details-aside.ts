@@ -1,20 +1,16 @@
 /**
  * Asides for the realizer (spans.md#pos): a whole sentence in round brackets on a part-of-speech letter
- * (`th(zemem gelazem)`, `ASIDE[…]`), standing where that letter's word stands: on `/th/` after the verb, as a stance
- * word may (clause.md#stance-th), on `/h/` before it, as a plain adverb is (clause.md#adverbs-h).
+ * (`th(zemem gelazem)`, `ASIDE[…]`), standing after the verb on `/th/` and on `/h/`, where a stance word may stand
+ * (clause.md#stance-th) and an adverb may (clause.md#adverbs-h), and where the page writes each (spans.md#asides-th).
  */
 import type { MeaningDetail } from "./meaning.js";
 import { detailsAt, type DetailContext, type PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
 import { Unrealized } from "./gaps.js";
 
-/**
- * Where an aside on `pos` goes among the placed details: on `/th/` where its row (`spanSlot.aside`) places it, on `/h/`
- * before the verb, which no row field holds (one `preferSlot` per row).
- */
+/** Where an aside on `pos` goes among the placed details: on `/th/` or `/h/`, where its row (`spanSlot.aside`) places it. */
 function placeOf(pos: string, out: PlacedDetails): string[] | undefined {
-  if (pos === "th") return detailsAt(out, "spanSlot.aside");
-  return pos === "h" ? out.before : undefined;
+  return pos === "th" || pos === "h" ? detailsAt(out, "spanSlot.aside") : undefined;
 }
 
 /** The `aside` detail realizer (details.ts): `POS-ASIDE[…]`, its sentence written as a reading of its own. */

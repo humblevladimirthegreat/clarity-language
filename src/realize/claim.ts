@@ -112,7 +112,7 @@ function placeAt<P extends string>(filled: Partial<Record<P, readonly string[]>>
 type WordSlot = { [K in keyof FrameSlots]: FrameSlots[K] extends string[] ? K : never }[keyof FrameSlots] & BodyPosition;
 
 /** The word slots, for {@link slotWords}. */
-const WORD_SLOTS: Readonly<Record<WordSlot, true>> = { stanceList: true, zones: true, restrictors: true, grounds: true };
+const WORD_SLOTS: Readonly<Record<WordSlot, true>> = { stanceList: true, zones: true, restrictors: true, grounds: true, detailsBefore: true };
 
 /** The frame slot that holds the words of the position the rows `ids` name (`prefer.preferSlot`). */
 function slotWords(slots: FrameSlots, ids: readonly string[]): string[] {
@@ -136,7 +136,7 @@ function frameSlots(view: MeaningReading, tables: ClassifyTables, listClauses: C
   const written = new Set([...holders.values(), ...listed]);
   // The opening `/y/` words (speech-moves.md): calls and reactions, then the act words, in the reading's order.
   const acts = view.frames.filter((frame) => isActKey(frame.key));
-  return { view, tables, acts, written, holders, opening: [], actWords: [], framed: new Map(), endings: new Map(), hostedEndings: new Map(), stances: [], says: [], zones: [], hinges: [], beforeAlthough: [], stanceList, grounds: [], occasions: new Set(), restrictors: [], early: [] };
+  return { view, tables, acts, written, holders, opening: [], actWords: [], framed: new Map(), endings: new Map(), hostedEndings: new Map(), stances: [], says: [], zones: [], hinges: [], beforeAlthough: [], stanceList, grounds: [], occasions: new Set(), restrictors: [], detailsBefore: [], early: [] };
 }
 
 let linkTable: Readonly<Partial<Record<LinkKind, LinkRealizer>>> | undefined;
@@ -278,6 +278,8 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   const grounds = offsetGroundsDetails(view);
   const unshared = claim.details.filter((detail) => !sharedAdverbs.has(detail));
   const details = placeAll(unshared.filter((detail) => !hostsBlank(detail) && !occasions.has(detail) && !grounds.includes(detail)));
+  // A frame's own adverb (a loan adverb, frames-span.ts) goes with the claim's adverbs, and moves as they do.
+  details.before.push(...slots.detailsBefore);
   const asked = placeAll(unshared.filter(hostsBlank));
   const askedFirst = [...asked.lead, ...asked.before, ...[...asked.attached.values()].flat(), ...asked.after, ...asked.hinges];
   // A range or in-clause hook and its second phrase go right after the first (ranges.md#ranges).

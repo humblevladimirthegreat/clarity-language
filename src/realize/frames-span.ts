@@ -1,7 +1,7 @@
 /**
  * Span frames for the realizer (spans.md#writing): a cite's `quote` frame, written by the cite in its role or verb slot
- * (terms-quote.ts), which it hands its marks and editorial close; a loan word on `/h/` (spans.md#pos), its payload after
- * the verb. Any other span is a gap.
+ * (terms-quote.ts), which it hands its marks and editorial close; a loan word on `/h/` (spans.md#pos), its payload right
+ * before the verb, where a native adverb goes. Any other span is a gap.
  */
 import type { MeaningFrame } from "./meaning.js";
 import type { FrameSlots } from "./frames.js";
@@ -23,7 +23,7 @@ export function quoteFrame(frame: MeaningFrame, _index: number, slots: FrameSlot
   const hosted = frame.hosted;
   if (!hosted) {
     // A loan word on `/h/` (spans.md#pos: `h<allegro>`) hosts no words; its payload is written in the position its row
-    // names (`spanSlot.cite`'s `preferSlot`: after the verb, the `/h/` place a restrictor also takes).
+    // names (`spanSlot.cite`'s `preferSlot`: right before the verb, with the claim's adverbs).
     if (frame.values["pos"] !== "h" || frame.values["payload"] === undefined || frame.party || frame.inner?.length || frame.details?.length) throw missing("a span whose words the view does not hold");
     wordsAt(slots, preferOf("spanSlot.cite").preferSlot).push(payloadGloss("h", frame.values));
     return true;

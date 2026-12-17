@@ -53,6 +53,8 @@ export type FrameSlots = {
   occasions: Set<MeaningDetail>;
   /** Restrictors with their occasions that cover no other frame, written after the verb. */
   restrictors: string[];
+  /** The words a frame writes among the adverbs right before the verb (a loan adverb, spans.md#pos), after the claim's own. */
+  detailsBefore: string[];
   /** Frames that cover a frame whose own place is later, first in the body (frames-order.ts). */
   early: EarlyFrame[];
 };
