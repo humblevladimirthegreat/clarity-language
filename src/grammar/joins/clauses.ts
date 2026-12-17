@@ -430,7 +430,6 @@ export const grammar = {
     ],
     pending: [
       { anchor: "joins.md#clause-joins", quote: "Every clause joined in the same sentence belongs to the dependent clause, so a clause meant for the main sentence starts a new sentence too, or, with an `e` join, goes first.", why: "No field states where a stand-in's dependent ends (the rest of its sentence)." },
-      { anchor: "clause-sequence.md#clause-sequence", quote: "An act word, the `/y/` word that names the act (a command, a question), goes before the first clause only, and the later clauses leave it out:", why: "The engine agrees (`yol vehohel xan yol vowurol.` is rejected by the turn rule of speech-moves.md#turn-y), but no row of this family states it." },
     ],
   },
   summaries: {
