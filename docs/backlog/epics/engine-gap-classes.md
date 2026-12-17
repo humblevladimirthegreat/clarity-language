@@ -113,6 +113,7 @@ The solver (`Translator.namedAdjectives`, `Translator.detail`, `src/interpret/tr
 - The reply is rebuilt as a sentence: the question's sentence with the reply's words in the blank's place. A polar reply or a lone `vul` goes on the claim it answers.
 - The persons swap between speakers, as `recordPeople` swaps them today. The reply's own frames (its act, its tone marks) are kept.
 - The reader reads the rebuilt sentence, and the result is the reply's reading. The rebuild works on the parse or on the reading, whichever the spike shows holds the pairs.
+- An act frame belongs to the sentence, never to one member of a clause join: neither a question's act carried into a reply's member nor an act word written before a join (`yal vehohel xan vowurol.`) is read into the join's first member.
 - Phase 1 tries the rebuild on the `reading.shortReply` witnesses and on the cited items. The owner keeps it for each reply kind where it gives the full sentence's reading, and keeps the splice for any kind it can't rebuild, naming each such kind in `interpreter.md`. That choice is a review-later decision.
 
 ### Carry from the rows {#carry-consumers}

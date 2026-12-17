@@ -7,12 +7,15 @@
     "forms-by-id",
     "rulings-realizer-variants-speech",
     "rulings-realizer-variants-hooks-spans",
-    "rulings-realizer-variants-members-numbers"
+    "rulings-realizer-variants-members-numbers",
+    "rulings-realizer-labels",
+    "rulings-realizer-unread-forms",
+    "rulings-realizer-placement"
   ],
   "related": [],
   "effort": "high",
   "model": "fable",
-  "size": 3,
+  "size": 1,
   "defer_until": null,
   "areas": [
     "language",
@@ -36,9 +39,11 @@ The owner measures afresh at the start; the counts below are the stored ratchet'
 
 It also takes every key that none of the other three `rulings-realizer-variants-*` stories names, so it runs after them. A `--variants --check` run on 2026-12-15 showed such keys rising or new: `lexReading:sake`, `wordFamily:say`, `xFamily:holder`, `slot:th`, `overlay:want:th`, `overlay:former_climate:h`, `overlay:ability:h`, `overlay:notional:th`.
 
+**Left to the cause stories.** Since 2026-12-17 the variants' failures are worked by cause first (`idea-rulings.md#realizer-causes`). A failure under this story's keys whose cause that section gives to another story is that story's, not this one's, and this story runs after this epic's three cause stories. On 2026-12-17, the failures under its keys that no cause story takes were seven: a likeness or say word on a rank-join list that is not a plain content word (`gap:noRule`, *overlay:likeness:h that is not a plain content word*), as in `zazozon zalazun zol hewem vowurol.`, `zazozon zalazun zoel hewem bladozal vowurol.` and `zazozon vezuyol bahelan balazun baol hwubar.`.
+
 ## Definition of Done
 
-- Every failure `npm run round-trip -- --variants --all-gaps` lists at the story's start under this story's keys ends fixed in the reader, as an `equal.ts` rule citing a grammar sentence, or as a gap ruled on its row.
+- Every failure `npm run round-trip -- --variants --all-gaps` lists at the story's start under this story's keys, except those whose cause `idea-rulings.md#realizer-causes` gives to another story, ends fixed in the reader, as an `equal.ts` rule citing a grammar sentence, or as a gap ruled on its row.
 - No entry this story adds under `realizer.md#gaps` is left open: each is ruled on its row, with the page and the engine changed to match, and its entry says how.
 - Each ruling that is not autonomous is a line of `src/grammar/agent-rulings.tsv` in the commit that carries it out.
 - Each new reader field has its `interpreter.md` sentence, and each new `equal.ts` rule its cited grammar sentence.

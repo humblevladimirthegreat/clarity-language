@@ -4,12 +4,15 @@
   "after": [
     "rulings-realizer-doc-residue",
     "engine-follow-ups-2026-12-16",
-    "forms-by-id"
+    "forms-by-id",
+    "rulings-realizer-labels",
+    "rulings-realizer-unread-forms",
+    "rulings-realizer-placement"
   ],
   "related": [],
   "effort": "high",
   "model": "fable",
-  "size": 3,
+  "size": 1,
   "defer_until": null,
   "areas": [
     "language",
@@ -31,9 +34,11 @@ The owner measures afresh at the start; the counts below are the stored ratchet'
 
 **Its keys** (`src/round-trip/variant-ratchet.json`): `hookJob:span` 41, `hookJob:extraNoun` 34, `unit:h` 13, `overlay:of_relation:h` 4, `overlay:likeness:h` 3, `hookJob:resume` 2 (97 trips): spans and asides, extra-noun hooks and the hosted relations (`spans.md`, `spans-as-words.md`, `hooks.md`, `extra-noun-hooks.md`, `relations.md`, `of-relations.md`). A trip is this story's when the key it is filed under is one of these at the story's start.
 
+**Left to the cause stories.** Since 2026-12-17 the variants' failures are worked by cause first (`idea-rulings.md#realizer-causes`). A failure under this story's keys whose cause that section gives to another story is that story's, not this one's, and this story runs after this epic's three cause stories. On 2026-12-17, the failures under its keys that no cause story takes were none: every failure under its keys was a cause story's. The owner measures afresh at its start, and lands at once if nothing is left.
+
 ## Definition of Done
 
-- Every failure `npm run round-trip -- --variants --all-gaps` lists at the story's start under this story's keys ends fixed in the reader, as an `equal.ts` rule citing a grammar sentence, or as a gap ruled on its row.
+- Every failure `npm run round-trip -- --variants --all-gaps` lists at the story's start under this story's keys, except those whose cause `idea-rulings.md#realizer-causes` gives to another story, ends fixed in the reader, as an `equal.ts` rule citing a grammar sentence, or as a gap ruled on its row.
 - No entry this story adds under `realizer.md#gaps` is left open: each is ruled on its row, with the page and the engine changed to match, and its entry says how.
 - Each ruling that is not autonomous is a line of `src/grammar/agent-rulings.tsv` in the commit that carries it out.
 - Each new reader field has its `interpreter.md` sentence, and each new `equal.ts` rule its cited grammar sentence.

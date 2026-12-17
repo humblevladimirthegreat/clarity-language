@@ -4,12 +4,16 @@
   "after": [
     "rulings-realizer-doc-residue",
     "engine-follow-ups-2026-12-16",
-    "forms-by-id"
+    "forms-by-id",
+    "rulings-realizer-labels",
+    "rulings-realizer-unread-forms",
+    "rulings-realizer-placement",
+    "gap-classes-short-replies"
   ],
   "related": [],
   "effort": "high",
   "model": "fable",
-  "size": 3,
+  "size": 1,
   "defer_until": null,
   "areas": [
     "language",
@@ -31,9 +35,11 @@ The owner measures afresh at the start; the counts below are the stored ratchet'
 
 **Its keys** (`src/round-trip/variant-ratchet.json`): `edge:force` 53, `slot:listener` 18, `hookJob:clause` 18, `unit:linker` 10, `edge:polar` 2 (101 trips): vocatives and turn force, the listener slot, opening hooks and sentence linkers (`speech-moves.md`, `more-turn-words.md`, `tone-marks.md`, `discourse-hooks.md`, `sentence-linkers.md`, `polar-inventory.md`). A trip is this story's when the key it is filed under is one of these at the story's start.
 
+**Left to the cause stories.** Since 2026-12-17 the variants' failures are worked by cause first (`idea-rulings.md#realizer-causes`). A failure under this story's keys whose cause that section gives to another story is that story's, not this one's, and this story runs after this epic's three cause stories. On 2026-12-17, the failures under its keys that no cause story takes were one: `yel thur zazozon vowurol.` (`gap:noParse`: the realized `yen zazozon vowurol thur` does not parse). Its act-scope trips (12, `different` under `edge:force`: an act word written before a clause join, as in `yal vehohel xan vowurol.`) are `gap-classes-short-replies`'s, so this story also runs after it.
+
 ## Definition of Done
 
-- Every failure `npm run round-trip -- --variants --all-gaps` lists at the story's start under this story's keys ends fixed in the reader, as an `equal.ts` rule citing a grammar sentence, or as a gap ruled on its row.
+- Every failure `npm run round-trip -- --variants --all-gaps` lists at the story's start under this story's keys, except those whose cause `idea-rulings.md#realizer-causes` gives to another story, ends fixed in the reader, as an `equal.ts` rule citing a grammar sentence, or as a gap ruled on its row.
 - No entry this story adds under `realizer.md#gaps` is left open: each is ruled on its row, with the page and the engine changed to match, and its entry says how.
 - Each ruling that is not autonomous is a line of `src/grammar/agent-rulings.tsv` in the commit that carries it out.
 - Each new reader field has its `interpreter.md` sentence, and each new `equal.ts` rule its cited grammar sentence.

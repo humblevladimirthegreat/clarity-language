@@ -29,6 +29,7 @@ Builds a short reply's reading by reading the full sentence it stands for, as `e
 - `node scripts/reading.mjs 'yel el blar zahelan vowurol. el blagayul.'` gives the reply no `detail place hookJob:extraNoun el of blank blar`.
 - `zalazun d[zazozon vozuyel] varuyol. hal.` and `zalazun d[zazozon vozuyel] varuyol. hal zalazun d[zazozon vozuyel] varuyol.` are a `same` pair of `reading.shortReply`.
 - The reply of `yel zar vowurol xal zogozel vehohel. zazozon.` keeps the clause join, with `zazozon` in the member that held the blank, and so does `zodozel om blalazun vowurol xal zogozel vehohel. om blazozon.`; neither member keeps the question's act frame (`node scripts/reading.mjs`; an empty claim today).
+- An act word written before a clause join gives its act frame to the sentence, not to the join's first member, as an act word left out does: `yal vehohel xan vowurol.` and `vehohel xan vowurol.` are `same` (`sameReadings`), and no variant trip is `different` for it under `edge:force` (`npm run round-trip -- --variants`; 12 on 2026-12-17, the act-scope cause of `idea-rulings.md#realizer-causes`).
 - `docs/meta/interpreter.md` says how a short reply is read, and names each reply kind that keeps the splice.
 - `npm run grammar-rows -- --check` passes.
 - `npm run engine-diff -- --diff` shows only short replies changing, each to the reading of its full sentence.

@@ -27,6 +27,7 @@ Gives every realizer rule one set of writers for hosted content (a clause, a cit
 - `npm run realize -- view 'zazozon vowurol uom theyom blarl zalazun vezuvel.'` realizes (`gap noRule hookJob:zone` today), and `contrary-to.md#channel-zone` shows the sentence as an example block.
 - `npm run realize -- view 'zazozon vowurol hewem bl[zalazun vezuvel].'` realizes (`gap:noRule unit:writingSpan` today).
 - `npm run realize -- view 'yel zazozon balazun varn zalazun vehohel.'` realizes in question order (`noRule`, *a stand-in word that does not end the body*, today).
+- `npm run round-trip -- --variants --all-gaps` lists no `noRule` for nested content: *a clause term with a binder, a verb, a frame or a link*, *a clause join with words of the outer claim*, *an unspecified clause of series …*, *a linker link*, *hookJob:span with no hosted phrase* or *a stand-in word that does not end the body* (27 variant trips on 2026-12-17, the nested-content cause of `idea-rulings.md#realizer-causes`).
 - `npm run round-trip -- --lower` and `npm run round-trip -- --variants --lower` record the lower counts, and `npm run round-trip -- --check` and `npm run round-trip -- --variants --check` pass.
 - `npm run build` passes.
 - `npm run verify -- --changed` passes.

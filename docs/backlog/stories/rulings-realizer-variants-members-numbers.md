@@ -4,12 +4,15 @@
   "after": [
     "rulings-realizer-doc-residue",
     "engine-follow-ups-2026-12-16",
-    "forms-by-id"
+    "forms-by-id",
+    "rulings-realizer-labels",
+    "rulings-realizer-unread-forms",
+    "rulings-realizer-placement"
   ],
   "related": [],
   "effort": "high",
   "model": "fable",
-  "size": 3,
+  "size": 1,
   "defer_until": null,
   "areas": [
     "language",
@@ -33,9 +36,11 @@ The owner measures afresh at the start; the counts below are the stored ratchet'
 
 Two reader notes that need no realizer work yet, kept from the idea `reading-realizer.md`: a plain `/w/` resume the resolver binds hosts its pronoun term (`zazozon welazem gugowul. zalazun welazer gerulol.`, `resume-sense.md` line 48), and the trip is `ok` from `values.root`, so the pronoun path is optional; number details `+-`, `#-`, `h+e-` carry `values.marker` apart from `values.number`, and no trip reaches them yet.
 
+**Left to the cause stories.** Since 2026-12-17 the variants' failures are worked by cause first (`idea-rulings.md#realizer-causes`). A failure under this story's keys whose cause that section gives to another story is that story's, not this one's, and this story runs after this epic's three cause stories. On 2026-12-17, the failures under its keys that no cause story takes were two: `zazozon vowurol halam blozulul. zawan vebal herxal.` and its `hurxual` variant (`gap:noRule`, *a restrictor whose hook and landmark do not match*).
+
 ## Definition of Done
 
-- Every failure `npm run round-trip -- --variants --all-gaps` lists at the story's start under this story's keys ends fixed in the reader, as an `equal.ts` rule citing a grammar sentence, or as a gap ruled on its row.
+- Every failure `npm run round-trip -- --variants --all-gaps` lists at the story's start under this story's keys, except those whose cause `idea-rulings.md#realizer-causes` gives to another story, ends fixed in the reader, as an `equal.ts` rule citing a grammar sentence, or as a gap ruled on its row.
 - No entry this story adds under `realizer.md#gaps` is left open: each is ruled on its row, with the page and the engine changed to match, and its entry says how.
 - Each ruling that is not autonomous is a line of `src/grammar/agent-rulings.tsv` in the commit that carries it out.
 - Each new reader field has its `interpreter.md` sentence, and each new `equal.ts` rule its cited grammar sentence.
