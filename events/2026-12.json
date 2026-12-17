@@ -63766,5 +63766,369 @@
       "id": "design-search-cost",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T16:58:51.818Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T16:58:51.801Z",
+      "id": "design-search-frequency",
+      "kind": "taken-up"
+    },
+    "seq": 3548,
+    "subject": {
+      "id": "design-search-frequency",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:58:52.966Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-frequency",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3549,
+    "subject": {
+      "id": "design-search-frequency",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:58:53.006Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-frequency",
+      "kind": "run-started"
+    },
+    "seq": 3550,
+    "subject": {
+      "id": "design-search-frequency",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:04:03.716Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-gaps",
+      "kind": "phase-started"
+    },
+    "seq": 3551,
+    "subject": {
+      "id": "rulings-realizer-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:04:28.639Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "1",
+        "units": 0,
+        "usd": 6.55
+      },
+      "finished": "1",
+      "id": "rulings-realizer-gaps",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 69
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 68
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 6.55
+      }
+    },
+    "seq": 3552,
+    "subject": {
+      "id": "rulings-realizer-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:04:32.073Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-gaps",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 69
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 69
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 3553,
+    "subject": {
+      "id": "rulings-realizer-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:06:34.773Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-question-goals",
+      "kind": "phase-started"
+    },
+    "seq": 3554,
+    "subject": {
+      "id": "gap-classes-question-goals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:06:37.195Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "4",
+        "units": 0,
+        "usd": 7.13
+      },
+      "finished": "4",
+      "id": "gap-classes-question-goals",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 69
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 68
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 7.13
+      }
+    },
+    "seq": 3555,
+    "subject": {
+      "id": "gap-classes-question-goals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:06:37.401Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-question-goals",
+      "kind": "finishing"
+    },
+    "seq": 3556,
+    "subject": {
+      "id": "gap-classes-question-goals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:06:37.479Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T17:06:37.460Z",
+      "id": "gap-classes-question-goals",
+      "kind": "step-begun",
+      "main": "58febceb469b038943fa9e806cdb286a48ca26cb",
+      "step": "retro",
+      "tip": "5a4b39febcda4d9d98351250cc53b0d0f793b2e9"
+    },
+    "seq": 3557,
+    "subject": {
+      "id": "gap-classes-question-goals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:11:34.693Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-question-goals",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 69
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 69
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.54
+      }
+    },
+    "seq": 3558,
+    "subject": {
+      "id": "gap-classes-question-goals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:11:34.723Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T17:11:34.716Z",
+      "id": "gap-classes-question-goals",
+      "kind": "step-begun",
+      "main": "58febceb469b038943fa9e806cdb286a48ca26cb",
+      "step": "rebase",
+      "tip": "ebbd21608469b004d6c4eb0bc8d4ace1fb81dbf3"
+    },
+    "seq": 3559,
+    "subject": {
+      "id": "gap-classes-question-goals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:11:34.841Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T17:11:34.834Z",
+      "id": "gap-classes-question-goals",
+      "kind": "step-begun",
+      "main": "58febceb469b038943fa9e806cdb286a48ca26cb",
+      "step": "rebase",
+      "tip": "aaadb4c2790ee182eb206d7a8889a141819acacc"
+    },
+    "seq": 3560,
+    "subject": {
+      "id": "gap-classes-question-goals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:11:36.839Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T17:11:36.821Z",
+      "id": "gap-classes-question-goals",
+      "kind": "step-begun",
+      "main": "58febceb469b038943fa9e806cdb286a48ca26cb",
+      "step": "verify",
+      "tip": "3d689efe65e3bdd5a862f43df6698bcb74ddb642"
+    },
+    "seq": 3561,
+    "subject": {
+      "id": "gap-classes-question-goals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:13:32.701Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-question-goals",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 69
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 69
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 3562,
+    "subject": {
+      "id": "gap-classes-question-goals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:13:32.746Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T17:13:32.736Z",
+      "id": "gap-classes-question-goals",
+      "kind": "step-begun",
+      "main": "58febceb469b038943fa9e806cdb286a48ca26cb",
+      "step": "merge",
+      "tip": "3d689efe65e3bdd5a862f43df6698bcb74ddb642"
+    },
+    "seq": 3563,
+    "subject": {
+      "id": "gap-classes-question-goals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:13:32.956Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T17:13:32.946Z",
+      "id": "gap-classes-question-goals",
+      "kind": "step-begun",
+      "main": "81ea9fd8821bd7f3f07bd100fbe840492f3c4acc",
+      "step": "fold",
+      "tip": "3d689efe65e3bdd5a862f43df6698bcb74ddb642"
+    },
+    "seq": 3564,
+    "subject": {
+      "id": "gap-classes-question-goals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:13:33.436Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T17:13:33.427Z",
+      "id": "gap-classes-question-goals",
+      "kind": "step-begun",
+      "main": "81ea9fd8821bd7f3f07bd100fbe840492f3c4acc",
+      "step": "cleanup",
+      "tip": "3d689efe65e3bdd5a862f43df6698bcb74ddb642"
+    },
+    "seq": 3565,
+    "subject": {
+      "id": "gap-classes-question-goals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:13:33.804Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-question-goals",
+      "kind": "done"
+    },
+    "seq": 3566,
+    "subject": {
+      "id": "gap-classes-question-goals",
+      "kind": "story"
+    }
   }
 ]
