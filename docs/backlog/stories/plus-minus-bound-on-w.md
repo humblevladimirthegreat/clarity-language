@@ -3,7 +3,8 @@
   "epic": null,
   "after": [],
   "related": [],
-  "effort": "xhigh",
+  "effort": "high",
+  "model": "fable",
   "size": 2,
   "defer_until": null,
   "areas": [
@@ -12,7 +13,7 @@
   ]
 }
 ---
-**Why `xhigh`:** the bound moves to a new role, a grammar row change with its parser, page, `unassigned-reserved.md` and `design-decisions.md` edits, and a wrong reach or percent reading passes every check unseen.
+**Model:** `fable`, at `high` effort, by the user's choice (2026-12-17).
 
 **Design authority:** the grammar pages, [stacked markers](../../grammar/advanced/stacked-markers.md#stacked-markers) for the bound and [grading a quality](../../grammar/beginner/very-and-slightly.md) and [clause.md](../../grammar/beginner/clause.md) for what a `/w/` word grades; how a row holds a rule is [grammar-tables.md](../../meta/grammar-tables.md#changing)'s.
 
