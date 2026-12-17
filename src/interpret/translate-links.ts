@@ -14,7 +14,7 @@ import { linkedYou, turnPersons } from "./log.js";
 import { isThenNot } from "./read-clauses.js";
 import { throughAntecedent, type ListTerm } from "./steps.js";
 import { type Translator } from "./translate.js";
-import { readingParts } from "./translate-steps.js";
+import { denies, readingParts } from "./translate-steps.js";
 import { orBounds, pool as poolClaim } from "./translate-conditions.js";
 import { answerable, claimTerms, denied, held, name, negativeBody, statementAct, str, termFrames } from "./translate-helpers.js";
 import { filledRules, hookJobs } from "./translate-rows.js";
@@ -244,11 +244,21 @@ export function duringRules(tr: Translator, during: During, e1: string, ctx: Ctx
 /** A clause list's job by its join: rows 50 and 62. */
 type ClauseJob = "and" | "seq" | "thenNot" | "or" | "deny";
 
-/** A clause list as the row reads it: a member clause, or a list with its job and its members. */
-type ClauseNode = { kind: "clause"; reading: Reading } | { kind: "list"; list: ListTerm; job: ClauseJob; members: ClauseNode[] };
+/**
+ * A clause list as the row reads it: a member clause, or a list with its job and its members. `denial` is the denial
+ * on the verb of a clause that is an item ({@link verbDenial}), so the item's term is its claim, said denied.
+ */
+type ClauseNode = { kind: "clause"; reading: Reading; denial?: ListTerm } | ListNode;
+type ListNode = { kind: "list"; list: ListTerm; job: ClauseJob; members: ClauseNode[] };
 
-/** An event a `then` step can name: a member's claim, or, with `slot`, whichever member of an *or* list holds. */
-type End = { term: string; slot?: string };
+/** An item of an *or* list, a denial or a group: its term, its slot, and `sign` below 0 when it is said denied. */
+type Item = { text: string; slot: string; sign: 1 | -1 };
+
+/**
+ * An event a `then` step can name: a member's claim, or, with `slot`, whichever member of an *or* list holds. `body`
+ * holds each group the event is inside, as an item of an *or* list: the step is there only when the group holds.
+ */
+type End = { term: string; slot?: string; body?: Literal[] };
 
 /**
  * Row 50's sequence (`xan`; `xun`, which the reader gives as `xan` with its later verb denied), and row 62's set joins
@@ -267,28 +277,45 @@ function clauseJob(list: ListTerm): ClauseJob | undefined {
 }
 
 /**
+ * The denial on a clause's verb, `vul` after it or `xun` before the clause (clause-sequence.md#clause-sequence), when
+ * the verb is its one item and the clause has no other list: the clause is then its claim, denied.
+ */
+function verbDenial(claim: Claim): ListTerm | undefined {
+  const lists = claimTerms(claim).filter((x): x is ListTerm => x.kind === "list");
+  const d = lists[0];
+  return d && lists.length === 1 && d === claim.verb && denies(d, "joinSeries:u") && d.members.length === 1 && d.parts.length === 1 ? d : undefined;
+}
+
+/** Whether each `then` step inside `node` runs between clauses: no *or* list, denial or `xun` list is a step's end. */
+function plainSteps(node: ClauseNode): boolean {
+  return node.kind === "clause" || ((node.job === "and" || node.job === "seq") && node.members.every(plainSteps));
+}
+
+/**
  * The list `t` as a {@link ClauseNode}, or undefined when a part has no row. Each member has a row, nested clauses
- * aside, and no frame but first mentions and a statement act word (row 52). An item of an *or* list or a denial is a
- * plain clause, with no first mention, link or list, or a group of plain clauses (`grouped`): an *and* list or a
- * sequence, which {@link groupItem} gives a term to choose (row 62); any other list there has none.
+ * aside, and no frame but first mentions and a statement act word (row 52). An item of an *or* list or a denial, and
+ * each clause of a list that is such an item (`grouped`), is a plain clause, with no first mention or link and no
+ * list but a denial on its verb ({@link verbDenial}). A list that is an item is a group of any job, which
+ * {@link groupItem} gives a term (row 62); a sequence in a group steps between clauses only ({@link plainSteps}).
  */
 function clauseNode(tr: Translator, t: Term, under?: ClauseJob, grouped = false): ClauseNode | undefined {
   const strict = grouped || under === "or" || under === "deny";
   if (t.kind === "clause") {
     const m = t.reading;
     if (m.claim.clauses || tr.unrowed(m) || m.frames.some((f) => f.key !== "slot:newMember" && !statementAct(f))) return undefined;
-    if (strict && (m.frames.some((f) => f.key === "slot:newMember") || m.links.length || claimTerms(m.claim).some((x) => x.kind === "list"))) return undefined;
-    return { kind: "clause", reading: m };
+    if (!strict) return { kind: "clause", reading: m };
+    const denial = verbDenial(m.claim);
+    if (m.frames.some((f) => f.key === "slot:newMember") || m.links.length || (!denial && claimTerms(m.claim).some((x) => x.kind === "list"))) return undefined;
+    return { kind: "clause", reading: m, ...(denial ? { denial } : {}) };
   }
   if (t.kind !== "list") return undefined;
   const job = clauseJob(t);
   if (!job || t.members.length < 2) return undefined;
-  if (strict && job !== "and" && job !== "seq") return undefined;
   const members = t.members.map((m) => clauseNode(tr, m, job, strict));
   if (!members.every((m): m is ClauseNode => !!m)) return undefined;
-  // `xun` denies its later clause's verb, so its members are clauses; a denial is no step of a sequence.
+  // `xun` denies its later clause's verb, so its members are clauses.
   if (job === "thenNot" && members.some((m) => m.kind === "list")) return undefined;
-  if (job === "seq" && members.some((m) => m.kind === "list" && m.job === "deny")) return undefined;
+  if (strict && job === "seq" && !members.every(plainSteps)) return undefined;
   return { kind: "list", list: t, job, members };
 }
 
@@ -309,9 +336,9 @@ function clauseLists(node: ClauseNode): ListTerm[] {
  * verb (`zazozon vehohel xun zazozor vowurol.`: `ehohe(z(azozo))`, `neg(owuro(z(azozo)))`). Row 62: `xal` / `xam`
  * claim each clause as row 1 does; `xel`, `xem`, `xael` and `xaem` are row 8's *or* list with each clause an item
  * (`fits(i(Key, K), P)`); `xul` / `xum` deny each clause as row 2 does. A group (a list on the left, or an island in
- * braces) is one member of the list around it: an *and* list and a sequence take any group, an *or* list and a
- * denial take a group of plain clauses, an *and* list or a sequence, as the one term `grp(Key, K)` ({@link groupItem}).
- * Only when the outer reading has nothing but the list, and each
+ * braces) is one member of the list around it: an *and* list and a sequence take any group, and an *or* list and a
+ * denial take a group of any job, over plain or denied clauses and further groups, as the one term `grp(Key, K)`
+ * ({@link groupItem}). Only when the outer reading has nothing but the list, and each
  * member has a row and no frame but a first mention's; a written statement act word (row 52), on the outer reading and
  * its copy on each member, is used and goes to the notes. A first mention is `nm(Id, Place)` on its member's id, so
  * two members' first mentions stay apart, and a later member's resume binds the earlier member's constant. Row 51: a
@@ -383,22 +410,14 @@ function writeClauses(tr: Translator, node: ClauseNode, ctx: Ctx, gone: Readonly
   if ((node.job === "or" || node.job === "deny") && node.members.some((m) => clauseLeaves(m).some((r) => gone.has(r.id)))) return noRow;
   if (node.job === "or") {
     const key = orKey(node.list, ctx, keys);
-    const items = node.members.map((m, k) => {
-      if (m.kind === "list") return groupItem(tr, m, key, k + 1, ctx, keys);
-      const reading = m.reading;
-      const text = tr.claim(reading.claim, { ...ctx, reading, asserted: false });
-      const slot = `i(${key},${k + 1})`;
-      tr.slots.set(slot, { reading: reading.id, claim: reading.claim });
-      poolClaim(tr, reading, text, reading.claim, 1);
-      return { text, slot };
-    });
-    orBounds(tr, node.list, items, ctx, key);
+    orBounds(tr, node.list, node.members.map((m, k) => itemOf(tr, m, key, k + 1, ctx, keys)), ctx, key);
     return true;
   }
   for (const [k, m] of node.members.entries()) {
-    // Row 2 on a group: the denial of its one term.
-    if (node.job === "deny" && m.kind === "list") {
-      tr.rule(ctx, `neg(${groupItem(tr, m, orKey(node.list, ctx, keys), k + 1, ctx, keys).text})`, []);
+    // Row 2 on a group, the denial of its one term; on a clause that is denied itself, the clause.
+    if (node.job === "deny" && (m.kind === "list" || m.denial)) {
+      const item = itemOf(tr, m, orKey(node.list, ctx, keys), k + 1, ctx, keys);
+      tr.rule(ctx, unsaid(item), []);
       continue;
     }
     const ok = writeClauses(tr, m, ctx, gone, keys, node.job === "deny");
@@ -408,45 +427,94 @@ function writeClauses(tr: Translator, node: ClauseNode, ctx: Ctx, gone: Readonly
   return true;
 }
 
+/** An item's term as it is said, and as it is denied. */
+const said = (item: Item): string => (item.sign < 0 ? `neg(${item.text})` : item.text);
+const unsaid = (item: Item): string => (item.sign < 0 ? item.text : `neg(${item.text})`);
+
 /**
- * Row 62: a group as one item of an *or* list or a denial (scope-islands.md#clause-groups, joins.md#clause-joins), the
- * term `grp(Key, K)`: `Key` the list's key ({@link orKey}), `K` the item's number. The group is an *and* list or a
- * sequence of plain clauses ({@link clauseNode}), and it holds just when each clause holds, with each `then` step of a
- * sequence: holding it claims each (`holds(M) :- holds(grp(Key, K)), on(Id).`), each one held gives it, joined as row 8
- * joins an item (`fits(i(grp(Key, K), J), P)`), and a clause denied denies it. Of an *and* group that is denied, every
- * clause but one held denies the last; a sequence can fail by its order alone, so it has no such rule. The item's slot
- * `i(Key, K)` fits only the group's own term (`Translator.groups`), so row 8's bounds join on it unchanged.
+ * Row 62: member `k` of the list keyed `key` as an item: a group ({@link groupItem}), or a clause, whose term is its
+ * claim, with its slot `i(Key, K)` and its term in the pool. A clause with a denial on its verb ({@link verbDenial}) is
+ * the claim without it, said denied.
  */
-function groupItem(tr: Translator, node: Extract<ClauseNode, { kind: "list" }>, key: string, k: number, ctx: Ctx, keys: Map<ListTerm, string>): { text: string; slot: string } {
+function itemOf(tr: Translator, node: ClauseNode, key: string, k: number, ctx: Ctx, keys: Map<ListTerm, string>): Item {
+  if (node.kind === "list") return groupItem(tr, node, key, k, ctx, keys);
+  const reading = node.reading;
+  const at = { ...ctx, reading, asserted: false };
+  const { text, claim } = node.denial ? tr.substituted(reading.claim, node.denial, node.denial.members[0]!, at) : { text: tr.claim(reading.claim, at), claim: reading.claim };
+  if (node.denial) tr.use(node.denial, ...(node.denial.frames ?? []));
+  const slot = `i(${key},${k})`;
+  tr.slots.set(slot, { reading: reading.id, claim });
+  poolClaim(tr, reading, text, claim, node.denial ? -1 : 1);
+  return { text, slot, sign: node.denial ? -1 : 1 };
+}
+
+/**
+ * What a group that is no *or* list says, as items that all hold: each member of an *and* list, a sequence or a `xun`
+ * list, a list among them that is no *or* list by its own members, and each member of a denial, denied.
+ */
+function conjuncts(node: ListNode): { node: ClauseNode; sign: 1 | -1 }[] {
+  return node.members.flatMap((m): { node: ClauseNode; sign: 1 | -1 }[] => {
+    if (node.job === "deny") return [{ node: m, sign: -1 }];
+    return m.kind === "list" && m.job !== "or" ? conjuncts(m) : [{ node: m, sign: 1 }];
+  });
+}
+
+/**
+ * Row 62: a group as one item of an *or* list, a denial or another group (scope-islands.md#clause-groups,
+ * joins.md#clause-joins), the term `grp(Key, K)`: `Key` the key of the list it is an item of ({@link orKey}; a group's
+ * own term for a group inside it), `K` the item's number. The item's slot `i(Key, K)` fits only the group's own term
+ * (`Translator.groups`), so row 8's bounds join on it unchanged. Its own items ({@link itemOf}) are keyed by its term.
+ *
+ * - An *and* list, a sequence, a `xun` list or a denial ({@link conjuncts}) holds just when each item is as it says,
+ *   with each `then` step of a sequence: holding it claims each (`holds(M) :- holds(grp(Key, K)), on(Id).`), each one
+ *   so gives it, joined as row 8 joins an item (`fits(i(grp(Key, K), J), P)`), and one item the other way denies it.
+ *   Of a group that is denied, every item but one as said turns the last; a sequence can fail by its order alone, so
+ *   it has no such rule.
+ * - An *or* list is row 8 under the group: its choices and bounds hold when the group does ({@link orBounds}). The
+ *   group holds when its bounds are met: one item with `ael` / `aem`, one item and every other denied with `el` /
+ *   `em`, and with `em` every item denied too. It is denied when every item is (but `em`), or when two hold (`el`,
+ *   `em`); a denied `ael` / `aem` group denies each item.
+ */
+function groupItem(tr: Translator, node: ListNode, key: string, k: number, ctx: Ctx, keys: Map<ListTerm, string>): Item {
   const text = `grp(${key},${k})`;
   const slot = `i(${key},${k})`;
   tr.groups.set(slot, text);
-  const members = clauseLeaves(node).map((reading, j) => {
-    const claim = tr.claim(reading.claim, { ...ctx, reading, asserted: false });
-    const own = `i(${text},${j + 1})`;
-    tr.slots.set(own, { reading: reading.id, claim: reading.claim });
-    poolClaim(tr, reading, claim, reading.claim, 1);
-    return { text: claim, slot: own };
-  });
-  const steps = groupSteps(tr, node, ctx, keys);
   const whole: Literal = { atom: `holds(${text})`, premise: text };
   const gone: Literal = { atom: `holds(neg(${text}))`, premise: `neg(${text})` };
-  for (const m of members) tr.rule(ctx, m.text, [whole]);
+  if (node.job === "or") {
+    keys.set(node.list, text);
+    const items = node.members.map((m, j) => itemOf(tr, m, text, j + 1, ctx, keys));
+    orBounds(tr, node.list, items, ctx, text, [whole]);
+    const { series, ending } = node.list.values;
+    const rest = (j: number): Literal[] => items.flatMap((_, i) => (i === j ? [] : denied(items, i)));
+    const none = items.flatMap((_, i) => denied(items, i));
+    items.forEach((_, j) => tr.rule(ctx, text, series === "e" ? [...held(items, j), ...rest(j)] : held(items, j)));
+    if (series === "e" && ending === "m") tr.rule(ctx, text, none);
+    else tr.rule(ctx, `neg(${text})`, none);
+    if (series === "e") items.forEach((_, j) => items.forEach((_, i) => i > j && tr.rule(ctx, `neg(${text})`, [...held(items, j), ...held(items, i)])));
+    else for (const item of items) tr.rule(ctx, unsaid(item), [gone]);
+    return { text, slot, sign: 1 };
+  }
+  const members = conjuncts(node).map((c, j): Item => {
+    const item = itemOf(tr, c.node, text, j + 1, ctx, keys);
+    return { ...item, sign: item.sign === c.sign ? 1 : -1 };
+  });
+  const steps = groupSteps(tr, node, ctx, keys);
+  for (const m of members) tr.rule(ctx, said(m), [whole]);
   for (const s of steps) tr.rule(ctx, s, [whole]);
   tr.rule(ctx, text, [...members.flatMap((_, j) => held(members, j)), ...steps.map((s) => ({ atom: `holds(${s})`, premise: s }))]);
   members.forEach((_, j) => tr.rule(ctx, `neg(${text})`, denied(members, j)));
-  if (!steps.length) members.forEach((m, j) => tr.rule(ctx, `neg(${m.text})`, [gone, ...members.flatMap((_, i) => (i === j ? [] : held(members, i)))]));
-  return { text, slot };
+  if (!steps.length) members.forEach((m, j) => tr.rule(ctx, unsaid(m), [gone, ...members.flatMap((_, i) => (i === j ? [] : held(members, i)))]));
+  return { text, slot, sign: 1 };
 }
 
-/** The `then` terms of a group's sequences (row 50), each step between two plain clauses' claims. */
+/** The `then` terms of a group's sequences (row 50), each step between two plain clauses' claims ({@link plainSteps}). */
 function groupSteps(tr: Translator, node: ClauseNode, ctx: Ctx, keys: Map<ListTerm, string>): string[] {
   if (node.kind === "clause") return [];
   const steps = node.members.flatMap((m) => groupSteps(tr, m, ctx, keys));
   if (node.job !== "seq") return steps;
   for (let i = 1; i < node.members.length; i++) {
     const [left, right] = [ends(tr, node.members[i - 1]!, "last", ctx, new Set(), keys), ends(tr, node.members[i]!, "first", ctx, new Set(), keys)];
-    invariant(left && right, "a group of plain clauses ends on clauses");
     for (const e1 of left) for (const e2 of right) steps.push(`then(${e1.term},${e2.term})`);
   }
   return steps;
@@ -467,12 +535,13 @@ function orKey(list: ListTerm, ctx: Ctx, keys: Map<ListTerm, string>): string {
  * `then(ehohe(z(azozo)),owuro(z(azozo)))`), kept apart from `while` and `cause`. Row 62: a group is one member, and a
  * step to or from it names each clause it ends on ({@link ends}): every clause of an *and* list, the nearer end of a
  * sequence, and, of an *or* list, the item that holds, as row 8 joins it (`then(ehohe(z(azozo)),P1) :-
- * fits(i(Id,1),P1), holds(P1), on(Id).`). A step with a withdrawn member in `gone` (row 51) is not written.
+ * fits(i(Id,1),P1), holds(P1), on(Id).`), or each clause a group that is an item ends on, when the group holds. A
+ * step with a withdrawn member in `gone` (row 51) is not written, and none is to or from an item that is denied: it
+ * did not happen, as `xun` writes no step.
  */
-function thenSteps(tr: Translator, members: readonly ClauseNode[], ctx: Ctx, gone: ReadonlySet<ReadingId>, keys: Map<ListTerm, string>): true | Why {
+function thenSteps(tr: Translator, members: readonly ClauseNode[], ctx: Ctx, gone: ReadonlySet<ReadingId>, keys: Map<ListTerm, string>): true {
   for (let i = 1; i < members.length; i++) {
     const [left, right] = [ends(tr, members[i - 1]!, "last", ctx, gone, keys), ends(tr, members[i]!, "first", ctx, gone, keys)];
-    if (!left || !right) return { construction: "clauseJoin", reason: "noRow" };
     for (const [a, e1] of left.entries()) {
       for (const [b, e2] of right.entries()) {
         const [t1, body1] = endTerm(e1, `L${a + 1}`);
@@ -484,31 +553,39 @@ function thenSteps(tr: Translator, members: readonly ClauseNode[], ctx: Ctx, gon
   return true;
 }
 
-/** An end's term in a `then` step: its claim, or for an *or* item the variable `v`, bound by the item's slot. */
+/**
+ * An end's term in a `then` step, with what the step needs: its claim, or for an *or* item the variable `v`, bound by
+ * the item's slot; and each group it is inside.
+ */
 function endTerm(end: End, v: string): [string, Literal[]] {
-  return end.slot ? [v, [{ atom: `fits(${end.slot},${v})` }, { atom: `holds(${v})`, premise: v }]] : [end.term, []];
+  const body = end.body ?? [];
+  return end.slot ? [v, [{ atom: `fits(${end.slot},${v})` }, { atom: `holds(${v})`, premise: v }, ...body]] : [end.term, body];
 }
 
-/** The clauses `node` starts (`first`) or ends (`last`) on, for a `then` step; undefined when it has none to name. */
-function ends(tr: Translator, node: ClauseNode, side: "first" | "last", ctx: Ctx, gone: ReadonlySet<ReadingId>, keys: Map<ListTerm, string>): End[] | undefined {
-  if (node.kind === "clause") return gone.has(node.reading.id) ? [] : [{ term: tr.claim(node.reading.claim, { ...ctx, reading: node.reading }) }];
+/** The clauses `node` starts (`first`) or ends (`last`) on, for a `then` step; none when it names no event. */
+function ends(tr: Translator, node: ClauseNode, side: "first" | "last", ctx: Ctx, gone: ReadonlySet<ReadingId>, keys: Map<ListTerm, string>): End[] {
+  if (node.kind === "clause") return gone.has(node.reading.id) || node.denial ? [] : [{ term: tr.claim(node.reading.claim, { ...ctx, reading: node.reading }) }];
   switch (node.job) {
-    case "and": {
-      const all = node.members.map((m) => ends(tr, m, side, ctx, gone, keys));
-      return all.every((e): e is End[] => !!e) ? all.flat() : undefined;
-    }
+    case "and":
+      return node.members.flatMap((m) => ends(tr, m, side, ctx, gone, keys));
     case "seq":
       return ends(tr, side === "first" ? node.members[0]! : node.members.at(-1)!, side, ctx, gone, keys);
     case "or": {
-      // A group that holds is no one event: a step to or from an *or* list with a group as an item is left.
-      if (node.members.some((m) => m.kind === "list")) return undefined;
       const key = orKey(node.list, ctx, keys);
-      return node.members.map((_, k) => ({ term: "", slot: `i(${key},${k + 1})` }));
+      return node.members.flatMap((m, k): End[] => {
+        const slot = `i(${key},${k + 1})`;
+        if (m.kind === "clause") return m.denial ? [] : [{ term: "", slot }];
+        // A group that holds is no one event: the step names each clause the group ends on, when the group holds.
+        const group = tr.groups.get(slot);
+        invariant(group, `a group that is an item of an *or* list has its term (${slot})`);
+        return ends(tr, m, side, ctx, gone, keys).map((e) => ({ ...e, body: [...(e.body ?? []), { atom: `holds(${group})`, premise: group }] }));
+      });
     }
-    // A `xun` list ends on a clause that did not happen, and a denial names no event.
+    // A `xun` list starts on its first clause and ends on one that did not happen, and a denial names no event.
     case "thenNot":
+      return side === "first" ? ends(tr, node.members[0]!, side, ctx, gone, keys) : [];
     case "deny":
-      return undefined;
+      return [];
     default:
       return assertNever(node.job);
   }

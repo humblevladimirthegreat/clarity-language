@@ -227,10 +227,45 @@ describe("translate: a set join between clauses (joins.md#clause-joins)", () => 
     assert.equal(await ask([said], "zazozon vowurol."), "unknown");
   });
 
-  it("`xen`, and an *or* group or a `xun` list as an item of `xel`, stay left", () => {
-    for (const said of ["zazozon vowurol xen zazozor veruvol.", "zazozon vowurol xel { zalazun veruvol xael zahelan vezuvel }.", "zazozon vehohel xun zalazun vowurol xel zahelan veruvol."]) {
-      assert.deepEqual(program(said).left.map((l) => l.construction), ["clauseJoin"], said);
-    }
+  it("`xen` stays left", () => {
+    assert.deepEqual(program("zazozon vowurol xen zazozor veruvol.").left.map((l) => l.construction), ["clauseJoin"]);
+  });
+
+  it("an *or* group as an item of `xel` is `grp(Id, K)`, with row 8 under it", async () => {
+    const said = "zazozon vowurol xel { zalazun veruvol xael zahelan vezuvel }.";
+    const t = program(said);
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^\{ holds\(eruvo\(z\(alazu\)\)\) \} :- holds\(grp\("t:0\.0",2\)\), on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^clash\(noneof\(grp\("t:0\.0",2\)\)\) :- holds\(grp\("t:0\.0",2\)\), not some\(grp\("t:0\.0",2\)\), on\("t:0\.0"\)\.$/m);
+    assert.equal(await ask([said], said), "yes");
+    // One of the group's items gives the group, which `xel` sets against the other item; that item denies the group's.
+    assert.equal(await ask([said, "zalazun veruvol."], "zazozon vowurol."), "no");
+    assert.equal(await ask([said, "zalazun veruvol."], "zahelan vezuvel."), "unknown");
+    assert.equal(await ask([said, "zazozon vowurol."], "zahelan vezuvel."), "no");
+    assert.equal(await ask([said, "zazozon vowurol vul.", "zalazun veruvol vul."], "zahelan vezuvel."), "yes");
+  });
+
+  it("a `xun` list as an item of `xel` is a group of its clause and its denied one", async () => {
+    const said = "zazozon vehohel xun zalazun vowurol xel zahelan veruvol.";
+    const t = program(said);
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^holds\(neg\(owuro\(z\(alazu\)\)\)\) :- holds\(grp\("t:0\.0",1\)\), on\("t:0\.0"\)\.$/m);
+    assert.equal(await ask([said], said), "yes");
+    assert.equal(await ask([said, "zahelan veruvol vul."], "zalazun vowurol."), "no");
+    // The other item denies the group: with its first clause held, the denied one holds.
+    assert.equal(await ask([said, "zahelan veruvol.", "zazozon vehohel."], "zalazun vowurol."), "yes");
+  });
+
+  it("a denied clause is an item by its claim, said denied", async () => {
+    const said = "zazozon vowurol xel zalazun veruvol vul.";
+    const t = program(said);
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^\{ holds\(neg\(eruvo\(z\(alazu\)\)\)\) \} :- on\("t:0\.0"\)\.$/m);
+    assert.equal(await ask([said, "zalazun veruvol."], "zazozon vowurol."), "yes");
+    // Neither a clause nor a denied one: the denied one holds.
+    assert.equal(await ask(["zazozon vowurol xul zalazun veruvol vul."], "zalazun veruvol."), "yes");
+    // A denial over an *or* group denies each of its items.
+    assert.equal(await ask(["zalazun veruvol xael zahelan vezuvel xul zazozon vowurol."], "zalazun veruvol."), "no");
   });
 });
 
@@ -283,8 +318,21 @@ describe("translate: a group as an item of an *or* list or a denial (scope-islan
     assert.equal(await ask(cg("cg4", "cg8"), "zahelan vezuvel."), "no");
   });
 
-  it("a `then` step to an *or* list with a group as an item stays left", () => {
+  it("a `then` step to an *or* list with a group as an item names the group's clauses, when the group holds", async () => {
     const said = "zazozon vehohel xan { zalazun veruvol xal zahelan vezuvel xel zazozon vowurol }.";
-    assert.deepEqual(program(said).left.map((l) => l.construction), ["clauseJoin"]);
+    const t = program(said);
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^holds\(then\(ehohe\(z\(azozo\)\),eruvo\(z\(alazu\)\)\)\) :- holds\(grp\("t:0\.0",1\)\), on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^holds\(then\(ehohe\(z\(azozo\)\),R3\)\) :- fits\(i\("t:0\.0",2\),R3\), holds\(R3\), on\("t:0\.0"\)\.$/m);
+    assert.equal(await ask([said], said), "yes");
+    assert.equal(await ask([said, "zazozon vowurol vul."], "zazozon vehohel xan zalazun veruvol."), "yes");
+  });
+
+  it("a denial as a step of a sequence is claimed, with no `then` to it", async () => {
+    const said = "zazozon vehohel xan { zalazun veruvol xul zahelan vezuvel }.";
+    const t = program(said);
+    assert.deepEqual(t.left, []);
+    assert.doesNotMatch(t.program, /then\(/);
+    assert.equal(await ask([said], "zalazun veruvol."), "no");
   });
 });
