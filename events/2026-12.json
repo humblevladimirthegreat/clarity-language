@@ -49639,5 +49639,428 @@
       "id": "verify-records-and-move-decl-fixes",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T00:18:10.999Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T00:18:10.990Z",
+      "id": "standing-epic-notes-fixes",
+      "kind": "taken-up"
+    },
+    "seq": 2795,
+    "subject": {
+      "id": "standing-epic-notes-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:18:11.989Z",
+    "by": "runner",
+    "command": {
+      "id": "standing-epic-notes-fixes",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 2796,
+    "subject": {
+      "id": "standing-epic-notes-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:18:12.012Z",
+    "by": "runner",
+    "command": {
+      "id": "standing-epic-notes-fixes",
+      "kind": "run-started"
+    },
+    "seq": 2797,
+    "subject": {
+      "id": "standing-epic-notes-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:24:43.759Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "phase-started"
+    },
+    "seq": 2798,
+    "subject": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:25:03.443Z",
+    "by": "runner",
+    "command": {
+      "id": "standing-epic-notes-fixes",
+      "kind": "phase-started"
+    },
+    "seq": 2799,
+    "subject": {
+      "id": "standing-epic-notes-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:25:05.197Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.51
+      },
+      "finished": "1",
+      "id": "standing-epic-notes-fixes",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 33
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 33
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.51
+      }
+    },
+    "seq": 2800,
+    "subject": {
+      "id": "standing-epic-notes-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:25:05.450Z",
+    "by": "runner",
+    "command": {
+      "id": "standing-epic-notes-fixes",
+      "kind": "finishing"
+    },
+    "seq": 2801,
+    "subject": {
+      "id": "standing-epic-notes-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:25:05.488Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T00:25:05.476Z",
+      "id": "standing-epic-notes-fixes",
+      "kind": "step-begun",
+      "main": "10dc456e24dd6728c42db5fb734eea6525f529c9",
+      "step": "retro",
+      "tip": "6775d122aa9519fa521bb79b3c604aa15ce8ad35"
+    },
+    "seq": 2802,
+    "subject": {
+      "id": "standing-epic-notes-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:25:08.619Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "3",
+        "units": 0,
+        "usd": 11.34
+      },
+      "finished": "3",
+      "id": "rulings-sakes-restrictors",
+      "kind": "phase-ended",
+      "next": "4",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 33
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 32
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 11.34
+      }
+    },
+    "seq": 2803,
+    "subject": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:25:12.111Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 33
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 33
+        },
+        "shared": true,
+        "step": "rebase before phase 4",
+        "usd": 0
+      }
+    },
+    "seq": 2804,
+    "subject": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:27:48.489Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "prose-in-step-summary-verdicts",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 2805,
+    "subject": {
+      "id": "prose-in-step-summary-verdicts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:27:51.261Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "prose-in-step-table-checks",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 2806,
+    "subject": {
+      "id": "prose-in-step-table-checks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:27:55.035Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "prose-in-step-teaching-witnesses",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 2807,
+    "subject": {
+      "id": "prose-in-step-teaching-witnesses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:27:57.306Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "prose-in-step-table-generate",
+        "kind": "story"
+      },
+      "value": 5
+    },
+    "seq": 2808,
+    "subject": {
+      "id": "prose-in-step-table-generate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:27:59.375Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "prose-in-step-witness-examples",
+        "kind": "story"
+      },
+      "value": 6
+    },
+    "seq": 2809,
+    "subject": {
+      "id": "prose-in-step-witness-examples",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:28:01.364Z",
+    "by": "runner",
+    "command": {
+      "id": "standing-epic-notes-fixes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 33
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 33
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.37
+      }
+    },
+    "seq": 2810,
+    "subject": {
+      "id": "standing-epic-notes-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:28:01.445Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "prose-in-step-judge-beginner",
+        "kind": "story"
+      },
+      "value": 7
+    },
+    "seq": 2811,
+    "subject": {
+      "id": "prose-in-step-judge-beginner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:28:01.485Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T00:28:01.431Z",
+      "id": "standing-epic-notes-fixes",
+      "kind": "step-begun",
+      "main": "10dc456e24dd6728c42db5fb734eea6525f529c9",
+      "step": "rebase",
+      "tip": "b71d0e076d02f6a64d88995d563e27fb73c226d1"
+    },
+    "seq": 2812,
+    "subject": {
+      "id": "standing-epic-notes-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:28:01.810Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T00:28:01.780Z",
+      "id": "standing-epic-notes-fixes",
+      "kind": "step-begun",
+      "main": "10dc456e24dd6728c42db5fb734eea6525f529c9",
+      "step": "merge",
+      "tip": "77615612b7a44260488ff0fbb9c846b2e567004d"
+    },
+    "seq": 2813,
+    "subject": {
+      "id": "standing-epic-notes-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:28:02.527Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T00:28:02.509Z",
+      "id": "standing-epic-notes-fixes",
+      "kind": "step-begun",
+      "main": "30f461d8f5a3219393f94dc7c5cb0a78a05b8473",
+      "step": "fold",
+      "tip": "77615612b7a44260488ff0fbb9c846b2e567004d"
+    },
+    "seq": 2814,
+    "subject": {
+      "id": "standing-epic-notes-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:28:03.487Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T00:28:03.462Z",
+      "id": "standing-epic-notes-fixes",
+      "kind": "step-begun",
+      "main": "30f461d8f5a3219393f94dc7c5cb0a78a05b8473",
+      "step": "cleanup",
+      "tip": "77615612b7a44260488ff0fbb9c846b2e567004d"
+    },
+    "seq": 2815,
+    "subject": {
+      "id": "standing-epic-notes-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:28:03.827Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "prose-in-step-judge-intermediate",
+        "kind": "story"
+      },
+      "value": 8
+    },
+    "seq": 2816,
+    "subject": {
+      "id": "prose-in-step-judge-intermediate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:28:01.991Z",
+    "by": "runner",
+    "command": {
+      "id": "standing-epic-notes-fixes",
+      "kind": "done"
+    },
+    "seq": 2817,
+    "subject": {
+      "id": "standing-epic-notes-fixes",
+      "kind": "story"
+    }
   }
 ]
