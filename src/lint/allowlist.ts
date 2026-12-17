@@ -3,13 +3,13 @@
  * front matter says whether the page has a `### Practice` checkpoint. Every reader of the allowlist goes through
  * this loader; `npm run allowlist` prints it as one table per band group.
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { BANDS, type Band } from "./bands.js";
 import { readFrontMatter } from "./page-front-matter.js";
 import { checkpointFrontMatter } from "../page-contracts.js";
-import { GRAMMAR_DIR } from "../repo-paths.js";
+import { GRAMMAR_DIR, grammarFile } from "../repo-paths.js";
 
 /** The `checkpoint` front matter key. Cells are Markdown, as the allowlist table showed them. */
 export type Checkpoint = {
@@ -92,6 +92,20 @@ export function loadAllowlist(grammarDir: string = GRAMMAR_DIR): AllowlistRow[] 
  */
 export function sittingPaths(sittings: readonly string[]): Map<string, number> {
   return new Map(sittings.map((page, i) => [page, i + 1]));
+}
+
+/** Write each sitting's `checkpoint.path` from `sittingPaths(sittings)`; returns the pages it changed. */
+export function writeCheckpointPaths(sittings: readonly string[]): string[] {
+  const changed: string[] = [];
+  for (const [page, path] of sittingPaths(sittings)) {
+    const file = grammarFile(page);
+    const markdown = readFileSync(file, "utf8");
+    const next = withCheckpointPath(markdown, path);
+    if (next === markdown) continue;
+    writeFileSync(file, next);
+    changed.push(page);
+  }
+  return changed;
 }
 
 /**

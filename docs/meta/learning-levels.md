@@ -116,3 +116,5 @@ Check a reorder or a new unit table with `npm run plan-units` (`--help`). It doe
 <a id="cross-doc-path"></a>
 
 Read **`docs/grammar/`** only, in the three sidebar groups: every Beginner sitting, then Intermediate, then Advanced. Each group ends with its review. [purpose.md](../grammar/purpose.md) and [introduction.md](../grammar/introduction.md) are orientation (not sittings); they sit above the Beginner group. The [recipe track](grammar-docs.md#recipe-track) sits outside the stage order and off the three groups. Learner-facing [How to learn](../grammar/introduction.md#how-to-learn) matches this.
+
+This reading order (`docs/grammar/.vitepress/lib/reading-order.json`) is the one order a checkpoint goes by. Each sitting's `checkpoint.path` is its position in it, from 1, counted over the sittings of all three bands with no orientation page and no review; `npm run allowlist -- --write` writes it, and the build fails when one drifts. A checkpoint [recycles](procedures/drill-generation.md#recycle) every page before it in this order, less same-slot siblings, which no two pages are, since each has its own number.

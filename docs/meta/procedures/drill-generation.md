@@ -82,10 +82,10 @@ Every bank row must be used by at least one item. `build` checks both directions
 
 If you cannot certify a token, drop the item. Do not guess from English. Do not invent stems.
 
-**Must not use** (unless the row lists it under Introduces or Sibling OK):
+**Must not use** (unless the row lists it under Introduces):
 
 - Any **morph** taught **later** than this checkpoint: `parse.mjs --at` lists them, and the [leak index](#leak-index) holds the ones it cannot see
-- Same-slot **sibling** Introduces ([slots](#slots))
+- Anything the row's `notes` rule out, even from an earlier page
 - *I* / *you* (`zuwen` / `zawan`) before pronouns.md Beginner. From there on they are fine. Before it, *I* only as a greeting with the **`SELF`** name slot ([first person](../grammar-docs.md#house-cast))
 - Foreign `PoS<…>ENDING` unless this stage is teaching loans / spans
 - Intermediate / Advanced speech-act twins (`yam` / `yem` / `yom` / `yum`), **`gl-`**, sentence linkers, nested **`blarl`**, unless recycle includes **core Intermediate**
@@ -139,11 +139,7 @@ One level per agent, once every stage checkpoint of that level is a `### Practic
 
 Drills depend on **what has been taught**, not on other files’ drill text.
 
-| This checkpoint | Recycle |
-|-----------------|--------|
-| **Beginner** at path *N* | All **Introduces** from **Beginner** [allowlist](#allowlist) rows with a **smaller** path number — except [same-slot siblings](#slots) |
-| **Intermediate** at path *N* | All **Beginner** Introduces on the beginner path (productive pages), **plus** **Intermediate** Introduces with a **smaller** path number, except [same-slot siblings](#slots) |
-| **Advanced** at path *N* | That Intermediate recycle, **plus** this file’s Intermediate Introduces, **plus** Advanced Introduces with a **smaller** path number, except siblings |
+A checkpoint recycles the **Introduces** of every page before it in the reading order (`docs/grammar/.vitepress/lib/reading-order.json`), less [same-slot siblings](#slots): Beginner pages before it, then, from Intermediate on, every Beginner page and the earlier pages of its own band and the bands before it. A page's `path` is its place in that order ([cross-doc path](../learning-levels.md#cross-doc-path)), so every [allowlist](#allowlist) row with a smaller `path` is recycled.
 
 **Needs:** lines on the grammar page always add those forms to Recycle (comparatives Beginner → joins Beginner rank joins; causation Beginner → core extra nouns + **`darl`**).
 
@@ -152,16 +148,7 @@ Honor [teach now; don’t preview later](../grammar-docs.md#teach-now-dont-previ
 ### Same-slot siblings
 <a id="slots"></a>
 
-Path items joined with `·` are **co-located**, not ordered. Do **not** recycle a sibling’s **Introduces** unless the row’s **Sibling OK** column lists it (the page already teaches that contrast).
-
-| Slot | Files |
-|------|--------|
-| 8 | `pronouns.md` · `plurality.md` |
-| 12 | `hooks.md` · `restrictors.md` |
-| 15 | `numbers.md` · `digitless-exponents.md` · `measures-and-percent.md` · `very-and-slightly.md` · `comparatives.md` · `causation.md` |
-| 16 | `sakes.md` · `feelings.md` · `intention.md` · `knowing.md` · `roles.md` · `compounds.md` |
-
-Later path numbers **may** recycle both siblings (e.g. joins Beginner may use pronouns **and** plurality Beginner).
+Same-slot siblings are pages that share a `path` number. `npm run allowlist -- --write` gives every sitting its own number, its reading-order position, so no page has a sibling and the exception leaves nothing out. What a page must not test, even from an earlier page, goes in its `notes`.
 
 ## Settings
 <a id="settings"></a>
@@ -173,7 +160,7 @@ When you **replace** a checkpoint, pick a phrase no other checkpoint uses, put i
 
 [Level reviews](../translation-exercises.md#level-reviews) have no setting and no allowlist entry. Practice blocks on the recipe track hold settings too: before you pick a new phrase, check it against their table (`npm run -s procedure -- drill-generation#recipe-track-settings`).
 
-The build checks this (`checkpoint-inventory` in `npm run lint:ageben`): every sidebar sitting has an allowlist entry, and every page with one is a sitting or an orientation page; an **exists** entry's `setting` matches the page; **skip** has no `### Practice` and gives a reason in `notes`; **generate** fails until the checkpoint is written; and no two checkpoints share a setting (a leading *a* / *an* / *the* and case do not count; synonyms are yours to catch).
+The build checks this (`checkpoint-inventory` in `npm run lint:ageben`): every sidebar sitting has an allowlist entry, and every page with one is a sitting or an orientation page; each sitting's `path` is its reading-order position; an **exists** entry's `setting` matches the page; **skip** has no `### Practice` and gives a reason in `notes`; **generate** fails until the checkpoint is written; and no two checkpoints share a setting (a leading *a* / *an* / *the* and case do not count; synonyms are yours to catch).
 
 ### Recipe track
 <a id="recipe-track-settings"></a>
@@ -249,10 +236,10 @@ checkpoint:
     Top up the existing checkpoint: …
 ```
 
-- `path`: the number on the [cross-doc path](../learning-levels.md#cross-doc-path); left out for an orientation page.
+- `path`: the page's position on the [cross-doc path](../learning-levels.md#cross-doc-path), from 1, counted over the sittings of all three bands; `npm run allowlist -- --write` writes it, never a hand edit. Left out for an orientation page.
 - `status`: **exists** = do not overwrite; **generate** = to write (the build fails until it exists); **skip** = no checkpoint, with the reason in `notes`.
 - `setting`: the checkpoint's [setting](#settings); left out for **skip**.
-- `introduces`: what this checkpoint may *test*. [Recycle](#recycle) is computed from path + [slots](#slots), plus the sibling notes.
+- `introduces`: what this checkpoint may *test*. [Recycle](#recycle) is every page with a smaller `path`, less what `notes` rules out.
 - `notes`: sibling-OK notes, what not to test, and a **skip** reason. Write a long one as a folded block (`>-`).
 
 `npm run allowlist` prints every entry as one table per band group, Beginner (with the orientation pages) and then Intermediate and Advanced,.
@@ -302,7 +289,7 @@ For each spoiler token family:
 
 1. **Morph** tokens: **Introduces**, **Recycle**, or this stage’s examples. Content tokens: a row in **New words** or **Review** (legacy: **Roots used here**). Else **fail**. A bank row no item uses → **fail**. Missing from the [example root bank](#root-bank) is **not** a fail for checkpoint content.
 2. **Morphology** taught later than this checkpoint → **fail**: run the spoilers through `parse.mjs --at` at this checkpoint, then check the [leak index](#leak-index) rows it cannot see. Content roots are not checked.
-3. [Same-slot sibling](#slots) novelty not in **Sibling OK** → **fail**.
+3. A form the row's `notes` rule out → **fail**.
 4. English *I* / *you* (`uwen` / `awan`) on a page earlier in the path than pronouns.md → **fail**. A greeting or bid with the **`SELF`** slot is fine anywhere from word-endings Beginner on.
 5. Most items test **this** stage’s decision, not a prior quiz → else rewrite.
 6. Missing morph in a translation item, or morph that only repeats loose English when it should have been omitted → **fail**.

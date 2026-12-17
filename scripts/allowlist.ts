@@ -1,12 +1,9 @@
 // Print the checkpoint allowlist from every grammar page's `checkpoint` front matter
 // (docs/meta/procedures/drill-generation.md#allowlist), as the Markdown tables the procedure once held; with
 // --write, write each sitting's `checkpoint.path` from its reading-order position (docs/meta/learning-levels.md#cross-doc-path).
-import { readFileSync, writeFileSync } from "node:fs";
-
 import { defineCli } from "../src/define-cli.mjs";
 import { BANDS } from "../src/lint/bands.ts";
-import { formatAllowlist, loadAllowlist, sittingPaths, withCheckpointPath } from "../src/lint/allowlist.ts";
-import { grammarFile } from "../src/repo-paths.ts";
+import { formatAllowlist, loadAllowlist, writeCheckpointPaths } from "../src/lint/allowlist.ts";
 import { bandLessons, isLevelReview, pathPages } from "../docs/grammar/.vitepress/lib/reading-order.ts";
 
 const cli = defineCli({
@@ -25,15 +22,7 @@ const { flags } = cli.parse(process.argv.slice(2));
 const { band, status, write } = flags;
 if (write) {
   const sittings = pathPages(bandLessons.flatMap((b) => b.items)).filter((page) => !isLevelReview(page));
-  const changed: string[] = [];
-  for (const [page, path] of sittingPaths(sittings)) {
-    const file = grammarFile(page);
-    const markdown = readFileSync(file, "utf8");
-    const next = withCheckpointPath(markdown, path);
-    if (next === markdown) continue;
-    writeFileSync(file, next);
-    changed.push(page);
-  }
+  const changed = writeCheckpointPaths(sittings);
   console.log(changed.length ? `wrote checkpoint.path on ${changed.length} page(s): ${changed.join(", ")}` : "every checkpoint.path is current");
   process.exit(0);
 }
