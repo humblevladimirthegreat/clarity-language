@@ -20,11 +20,18 @@ export const grammar = {
       cite: [
         { anchor: "knowing.md#follow-up-endings-may", quote: "There are three follow-ups, on `-l`, `-m` and `-r`." },
         { anchor: "knowing.md#follow-up-endings-may", quote: "MAY goes on a yes/no question too, a sentence that starts with `yel`." },
+        { anchor: "knowing.md#follow-up-endings-may", quote: "ending on MAY = follow-up on the guess." },
+        { anchor: "knowing.md#follow-up-endings-may", quote: "`thomal` (`-l`): you will find out; `thomam` (`-m`, the middle and most common): *we'll see*, you'll take the answer if it comes but won't go looking for it; the one to say when unsure (#when-unsure); `thomar` (`-r`): passing thought, not pursuing it." },
+        { anchor: "knowing.md#follow-up-endings-may", quote: "Contrast set: `zahelan thomal vagamul.`, `zahelan thomam vagamul.`, `zahelan thomar vagamul.`" },
+        { anchor: "knowing.md#follow-up-endings-may", quote: "Yes/no question + MAY asks whether it could be so: `yel zazozon vabuvul thomal dalazun.` (might Azozon be punching Alazun? let's find out) vs `yel zazozon vabuvul dalazun.` (is Azozon punching Alazun?); `thomal` on a question = asking in order to find out." },
       ],
       accept: ["zahelan th{member} vagamul.", "yel zazozon vabuvul th{member} dalazun.", { text: "zahelan thomal vagamul.", teach: true }],
       reject: [],
       // each member against every other
-      differ: [["zahelan th{member} vagamul.", "zahelan th{other} vagamul."]],
+      differ: [
+        ["zahelan th{member} vagamul.", "zahelan th{other} vagamul."],
+        ["yel zazozon vabuvul th{member} dalazun.", "yel zazozon vabuvul dalazun."],
+      ],
     },
     {
       id: "overlay.omam.th",
@@ -32,7 +39,7 @@ export const grammar = {
       slots: [{ letters: ["th"], set: "overlay.may", root: "omam" }],
       reads: { class: "frame:stance", family: "stance", classKey: "overlay:may:th", reach: "clause" },
       status: "allowed",
-      cite: { anchor: "knowing.md#may", quote: "It says the leaving is possible, and it gives no reason for thinking so." },
+      cite: [{ anchor: "knowing.md#may", quote: "It says the leaving is possible, and it gives no reason for thinking so." }, { anchor: "knowing.md#may", quote: "MAY = `oma` + ending as a `/th/` stance word: \"could be so\"; claims neither that it happens nor why you think so." }, { anchor: "knowing.md#may", quote: "Contrast: `zalazun thomam dahelan vudurul.` (may be leaving) vs `zalazun dahelan vudurul.` (reported as happening)." }],
       accept: ["zahelan thomam vagamul.", { text: "zalazun thomam dahelan vudurul.", teach: true }, "yel zazozon vabuvul thomam dalazun."],
       reject: [],
       // `thomal` against `thomam` is on the set row's `thomal` row.
@@ -57,6 +64,7 @@ export const grammar = {
       cite: [
         { anchor: "knowing.md#may", quote: "MAY goes only on a claim, a sentence that says how things are or could be." },
         { anchor: "knowing.md#may", quote: "so it isn't a claim, and MAY has no meaning there" },
+        { anchor: "knowing.md#may", quote: "Claims only: no reading on a command, request or prohibition, so leave it off them (it does not soften `yol vowurol.`)." },
       ],
       accept: [{ text: "yol vowurol.", teach: true }, "zazozon thomam vowurol.", "yol thomamazozon vowurol."],
       reject: ["yol thomam vowurol.", "yol thomal vowurol.", "yol thomar vowurol.", "yom thomam vowurol.", "yur thomam vowurol."],
