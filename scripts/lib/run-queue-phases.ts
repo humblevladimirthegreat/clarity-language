@@ -249,7 +249,7 @@ async function phaseGate(tr: QueueRun, id: string, cwd: RunCheckout): Promise<st
  * parks with its handoff for the user, one decision naming what to do.
  */
 async function capPark(tr: QueueRun, id: string, phase: PhaseName, cap: number): Promise<never> {
-  const text = `Story \`${id}\` ran ${cap} phase(s), the runner's \`phaseCap\`, and its Definition of Done does not hold yet: its handoff \`${PLANS_ACTIVE_DIR}/${id}.md\` on \`${runBranch(id)}\` lists what is left. Raise \`phaseCap\` in the runner's settings (the runner UI) and answer to let it run on, or split the rest into a story of its own.`;
+  const text = `**Phase cap reached.** Story \`${id}\` ran ${cap} phase(s), the runner's \`phaseCap\`, and its Definition of Done does not hold yet: its handoff \`${PLANS_ACTIVE_DIR}/${id}.md\` on \`${runBranch(id)}\` lists what is left. Raise \`phaseCap\` in the runner's settings (the runner UI) and answer to let it run on, or split the rest into a story of its own.`;
   return tr.park(id, { at: tr.deps.now().toISOString(), by: "phase", phase, decisions: [{ n: 1, text, recommendation: "Read the handoff's clusters left: raise phaseCap when one or two phases finish it, else split the rest into a story.", confidence: null }] });
 }
 

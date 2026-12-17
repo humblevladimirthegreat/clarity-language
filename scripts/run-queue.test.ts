@@ -258,7 +258,7 @@ describe("run-queue loop", () => {
     assert.deepEqual(w.phases, ["alpha:1", "alpha:2"]);
     const park = parkOf(w.run("alpha").life)!;
     assert.deepEqual([park.by, park.phase], ["phase", "3"]);
-    assert.match(park.decisions[0]!.text, /ran 2 phase\(s\), the runner's `phaseCap`/);
+    assert.match(park.decisions[0]!.text, /^\*\*Phase cap reached\.\*\* Story `alpha` ran 2 phase\(s\), the runner's `phaseCap`/);
   });
 
   it("records each step's usage and cost, logs the story's total after the retro and the backlog's at the end", async () => {
