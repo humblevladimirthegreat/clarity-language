@@ -19,9 +19,9 @@ const tables = loadDefaultTables();
 
 describe("round trip", () => {
   it("files a reading the realizer has no rule for as a noRule gap under its first key", () => {
-    // A number on -r (digitless-exponents.md), which has no rule, filed under the reading's first frame, its act word.
-    const out = project(readTurn("yel hrar zodozel veruvol", tables), tables).map((view) => realize(view, tables));
-    assert.deepEqual(out, [{ gap: { kind: "noRule", key: "edge:force", detail: "edge:force: a number on -r" } }]);
+    // A lateral's landmark on -r (viewpoint.md), which has no rule, filed under the reading's first frame, its act word.
+    const out = project(readTurn("yel zalazun honuhother blohel vehohel", tables), tables).map((view) => realize(view, tables));
+    assert.deepEqual(out, [{ gap: { kind: "noRule", key: "edge:force", detail: "edge:force: unit:h: a lateral's landmark not on e" } }]);
   });
 
   it("spells a gloss, and files one that does not spell as a gap", () => {
@@ -368,12 +368,12 @@ describe("round trip", () => {
   });
 
   it("counts a failed trip in the ratchet under the keys of every reading, not only the one that failed", () => {
-    const text = "dazozon vayebel. yel hrar zodozel veruvol";
+    const text = "dazozon vayebel. yel zalazun honuhother blohel vehohel";
     const readings = readTurn(text, tables);
     const trip = tripEntry({ ageben: text, source: "test", readings, meanings: project(readings, tables) }, tables);
     assert.equal(trip.verdict, "gap:noRule");
     assert.equal(trip.key, "edge:force", "the display key is the first gap's");
-    assert.deepEqual(ratchetOf([trip]).keys, { claim: 1, "edge:force": 1, "lexReading:number": 1, "slot:newMember": 1 });
+    assert.deepEqual(ratchetOf([trip]).keys, { claim: 1, "edge:force": 1, "unit:h": 1 });
   });
 
   it("finds the first differing path of two canonical forms", () => {

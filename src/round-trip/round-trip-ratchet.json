@@ -23,9 +23,9 @@
 
   "carry:notional": 0,
 
-  "claim": 1,
+  "claim": 0,
 
-  "edge:force": 2,
+  "edge:force": 0,
 
   "edge:hook": 0,
 
@@ -37,7 +37,7 @@
 
   "edge:vocative": 0,
 
-  "hookJob:clause": 1,
+  "hookJob:clause": 0,
 
   "hookJob:extraNoun": 0,
 
@@ -45,7 +45,7 @@
 
   "hookJob:resume": 0,
 
-  "hookJob:span": 2,
+  "hookJob:span": 0,
 
   "hookJob:zone": 0,
 
@@ -67,17 +67,17 @@
 
   "lexReading:joinRelation": 0,
 
-  "lexReading:number": 1,
+  "lexReading:number": 0,
 
-  "lexReading:number:th": 1,
+  "lexReading:number:th": 0,
 
-  "lexReading:restrictor": 2,
+  "lexReading:restrictor": 0,
 
   "lexReading:restrictor:w": 0,
 
   "lexReading:sake": 0,
 
-  "lexReading:standIn": 2,
+  "lexReading:standIn": 0,
 
   "lexReading:standInBack": 0,
 
@@ -85,7 +85,7 @@
 
   "overlay:cause:th": 0,
 
-  "overlay:clause_hinge:*:after": 1,
+  "overlay:clause_hinge:*:after": 0,
 
   "overlay:clause_hinge:*:as-of.bookmark": 0,
 
@@ -105,13 +105,13 @@
 
   "overlay:decision:th": 0,
 
-  "overlay:evidential:th": 1,
+  "overlay:evidential:th": 0,
 
   "overlay:exchange:h": 0,
 
   "overlay:former_climate:h": 0,
 
-  "overlay:likeness:h": 1,
+  "overlay:likeness:h": 0,
 
   "overlay:locative:h": 0,
 
@@ -155,9 +155,9 @@
 
   "slot:grounds": 0,
 
-  "slot:listener": 2,
+  "slot:listener": 0,
 
-  "slot:newMember": 1,
+  "slot:newMember": 0,
 
   "slot:tag": 0,
 
@@ -165,13 +165,13 @@
 
   "slot:w": 0,
 
-  "unit:h": 3,
+  "unit:h": 0,
 
   "unit:island": 0,
 
-  "unit:linker": 1,
+  "unit:linker": 0,
 
-  "unit:writingSpan": 1,
+  "unit:writingSpan": 0,
 
   "wordFamily:say": 0,
 

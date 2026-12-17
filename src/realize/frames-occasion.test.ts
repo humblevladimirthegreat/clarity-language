@@ -30,4 +30,9 @@ describe("realizer: occasions", () => {
   it("spells a restrictor whose hook points back with no landmark (hooked-joins.md#hooked-joins-time)", () => {
     assert.equal(realized("zazozon vowurol halam blozulul. zawan vebal hurxal.")[1], "z-listener | v-hear | h-since.then-x-never → zawan vebal hurxal.");
   });
+
+  it("spells a restrictor bounded by a clause with the clause's stand-in word, the clause last (hooked-joins.md#hooked-joins-clause)", () => {
+    const text = "zawan vebal huxal blarl zayan vavobol al blohahal.";
+    assert.deepEqual(realized(text), [`z-listener | v-hear | [h-from-x-never | bl-that-clause] | z-interlocutors | v-go | [in | bl-house] → ${text}`]);
+  });
 });
