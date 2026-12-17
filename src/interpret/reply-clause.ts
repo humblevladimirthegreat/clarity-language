@@ -450,7 +450,12 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
     const dependent = body.clause.dependent;
     if (dependent && edited.dependent) return undefined;
     if (dependent) place(build, spoken(dependent), 1e9, 1e9 + 1);
-    return { root: { ...edited, units: [...edit(above, build.puts), ...lead, ...edited.units], ...(dependent ? { dependent } : {}) }, build, base };
+    const rootUnits = [...edit(above, build.puts), ...lead, ...edited.units];
+    // An `/h/` word right before a restrictor is its occasion (restrictors.md#only-when-never-hal): a reply's word put
+    // first must not join the earlier sentence's restrictor, nor an earlier word the reply's, so that reply keeps the splice.
+    const added = new Set(lead.flatMap(spoken));
+    for (const [restrictor, occasions] of restrictorOccasions(rootUnits)) if (occasions.some((word) => added.has(word) !== added.has(restrictor))) return undefined;
+    return { root: { ...edited, units: rootUnits, ...(dependent ? { dependent } : {}) }, build, base };
   };
 
   return (ui, bi, reply, marks) => {
