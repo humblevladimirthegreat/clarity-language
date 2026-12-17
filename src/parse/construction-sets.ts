@@ -2,6 +2,21 @@
  * The id inventories of the parser: the members of each construction group, under the group's own name and in its
  * order, as lists of id strings. The series maps of the join-marker words read their keys from these lists.
  */
+import { formsOf } from "../forms/tables.js";
+import { HOOK_FORM_CONSTRUCTIONS_FORMS } from "../grammar/forms/hook-form-constructions.js";
+import { JOIN_SERIES_CONSTRUCTIONS_FORMS } from "../grammar/forms/join-series-constructions.js";
+import { RANGE_MEMBER_CONSTRUCTIONS_FORMS } from "../grammar/forms/range-member-constructions.js";
+import { STAND_IN_CONSTRUCTIONS_FORMS } from "../grammar/forms/stand-in-constructions.js";
+import { WORD_ENDING_CONSTRUCTIONS_FORMS } from "../grammar/forms/word-ending-constructions.js";
+import { WORD_PLURAL_CONSTRUCTIONS_FORMS } from "../grammar/forms/word-plural-constructions.js";
+import type {
+  ParserHookFormConstructionsMember,
+  ParserJoinSeriesConstructionsMember,
+  ParserRangeMemberConstructionsMember,
+  ParserStandInConstructionsMember,
+  ParserWordEndingConstructionsMember,
+  ParserWordPluralConstructionsMember,
+} from "../grammar/sets.generated.js";
 
 /** The word family kinds: the members of the `word.family.*` construction ids. */
 export const WORD_FAMILY_CONSTRUCTIONS = [
@@ -20,10 +35,10 @@ export const WORD_READING_CONSTRUCTIONS = [
 ] as const;
 
 /** The word endings: the members of the `word.ending.*` construction ids. */
-export const WORD_ENDING_CONSTRUCTIONS = ["l", "m", "n", "ln", "r", "rl", "rm", "rn", "rth"] as const;
+export const WORD_ENDING_CONSTRUCTIONS = formsOf(WORD_ENDING_CONSTRUCTIONS_FORMS) as readonly ParserWordEndingConstructionsMember[];
 
 /** The PoS letters that take the plural: the members of the `word.plural.*` construction ids. */
-export const WORD_PLURAL_CONSTRUCTIONS = ["z", "d", "b", "y", "v", "g", "x", "th"] as const;
+export const WORD_PLURAL_CONSTRUCTIONS = formsOf(WORD_PLURAL_CONSTRUCTIONS_FORMS) as readonly ParserWordPluralConstructionsMember[];
 
 /**
  * The number features taught in separate lessons (marker, exponent class, groups, writing mark, PoS): the `number.*` ids.
@@ -42,7 +57,7 @@ export const SAKE_FEATURE_CONSTRUCTIONS = [
 ] as const;
 
 /** The join series vowels: the members of the `join.*` ids, and the keys of {@link JoinSeries}. */
-export const JOIN_SERIES_CONSTRUCTIONS = ["a", "o", "ao", "u", "ua", "uo", "e", "ae", "oe", "ue"] as const;
+export const JOIN_SERIES_CONSTRUCTIONS = formsOf(JOIN_SERIES_CONSTRUCTIONS_FORMS) as readonly ParserJoinSeriesConstructionsMember[];
 
 /** The plural join: `join.plural`, which a join word with the plural carries besides its series. */
 export const JOIN_PLURAL_CONSTRUCTIONS = ["plural"] as const;
@@ -57,18 +72,15 @@ export const POLAR_CONSTRUCTIONS = ["starter", "fuller"] as const;
 export const RESTRICTOR_CONSTRUCTIONS = ["onlyWhen", "always", "sometimes", "set", "ranked"] as const;
 
 /** The stand-in series, the four single vowels: the `standIn.*` ids. */
-export const STAND_IN_CONSTRUCTIONS = ["a", "o", "e", "u"] as const;
+export const STAND_IN_CONSTRUCTIONS = formsOf(STAND_IN_CONSTRUCTIONS_FORMS) as readonly ParserStandInConstructionsMember[];
 
 /** The hook forms: the members of the `hook.*` ids. */
-export const HOOK_FORM_CONSTRUCTIONS = [
-  "ar", "er", "or", "ur", "aor", "aer", "uer", "al", "am", "el", "em", "ol", "om", "ul", "um", "aol", "aom", "ael",
-  "aem", "oel", "oem", "ual", "uam", "uol", "uom", "uel", "uem",
-] as const;
+export const HOOK_FORM_CONSTRUCTIONS = formsOf(HOOK_FORM_CONSTRUCTIONS_FORMS) as readonly ParserHookFormConstructionsMember[];
 
 /**
  * The hook forms that on `-r` between same-role words mark a range member (ranges.md#ranges): the `rangeMember.*` ids.
  */
-export const RANGE_MEMBER_CONSTRUCTIONS = ["oer", "uer", "uar", "uor", "aor"] as const;
+export const RANGE_MEMBER_CONSTRUCTIONS = formsOf(RANGE_MEMBER_CONSTRUCTIONS_FORMS) as readonly ParserRangeMemberConstructionsMember[];
 
 /** Join fence series vowel (joins.md, comparatives.md). */
 export type JoinSeries = (typeof JOIN_SERIES_CONSTRUCTIONS)[number];

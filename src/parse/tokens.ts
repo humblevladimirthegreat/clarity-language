@@ -4,7 +4,11 @@
  * neighbors into the leaf types declared here.
  */
 
-import { createToken, type IToken, Lexer } from "chevrotain";
+import { createToken, type IToken, Lexer, type TokenType } from "chevrotain";
+import { invariant } from "../assert.js";
+import { memberForm } from "../forms/tables.js";
+import { JOIN_BY_POS_FORMS } from "../grammar/forms/join-by-pos.js";
+import type { ParserJoinByPosMember } from "../grammar/sets.generated.js";
 
 import type { LexWord, PunctKind } from "./types.js";
 import { isAsOfOverlay, isClauseAdverb, isStandIn } from "./classify.js";
@@ -428,18 +432,27 @@ export const allTokens = [
   WritingSpanB,
 ];
 
+/** The join token of each role letter's job (`form.roleLetter`). */
+const JOIN_TOKEN_BY_JOB: Readonly<Record<string, TokenType>> = {
+  subject: JoinZ,
+  object: JoinD,
+  extraNoun: JoinB,
+  adjective: JoinG,
+  nextDescriber: JoinW,
+  adverb: JoinHPlain,
+  stance: JoinTh,
+  verb: JoinV,
+  joiner: JoinX,
+};
+
 /** The join token of each role letter (`token.join`). */
-export const JOIN_BY_POS = {
-  z: JoinZ,
-  d: JoinD,
-  b: JoinB,
-  g: JoinG,
-  w: JoinW,
-  h: JoinHPlain,
-  th: JoinTh,
-  v: JoinV,
-  x: JoinX,
-} as const;
+export const JOIN_BY_POS = Object.fromEntries(
+  JOIN_BY_POS_FORMS.members.map((member) => {
+    const token = JOIN_TOKEN_BY_JOB[member.job];
+    invariant(token, `JOIN_BY_POS: no join token for job ${member.job}`);
+    return [memberForm(member), token];
+  }),
+) as Readonly<Record<ParserJoinByPosMember, TokenType>>;
 
 const CONTENT_BY_POS = {
   z: Z,

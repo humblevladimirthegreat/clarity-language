@@ -10,6 +10,9 @@
  * re-glossed; only a line whose gloss matches the input is returned.
  */
 
+import { formsOf } from "../forms/tables.js";
+import { ENDINGS_FORMS } from "../grammar/forms/endings.js";
+import type { ParserEndingsMember } from "../grammar/sets.generated.js";
 import type { ClassifyTables } from "./classify.js";
 import { classify, overlayKey, SAME_ROLE_POS } from "./classify.js";
 import { sameRoleLabel } from "./morph-gloss-labels.js";
@@ -25,7 +28,7 @@ import { isParseRejection } from "./try-parse.js";
 
 const POS = ["z", "d", "b", "v", "g", "w", "h", "th", "x", "y"] as const;
 /** The endings a content root is glossed under when building the index: **-l**, **-m**, **-n**. */
-export const ENDINGS = ["l", "m", "n"] as const;
+export const ENDINGS = formsOf(ENDINGS_FORMS) as readonly ParserEndingsMember[];
 const SERIES = ["a", "o", "e", "u", "ae", "ao", "oe", "ue", "ua", "uo"];
 const JOIN_ENDINGS = ["l", "m", "n", "r", "rl", "rm", "rn", "rth"];
 const CONTEXTS: MorphGlossContext[] = [
