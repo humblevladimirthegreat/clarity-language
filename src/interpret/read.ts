@@ -619,7 +619,7 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
       const terms: Term[] = readings.map((reading, i) => (clauseIslandGroup(members[i]!) ? islandGroupTerm(reading) : { kind: "clause", reading }));
       // A later clause's hook that points back links to the clause before it in the list (discourse-hooks.md#discourse-placements).
       readings.forEach((r, i) => {
-        if (i > 0) for (const l of r.links) if (l.key === "hookJob:discourse" && pointsBack(l.words[0])) l.to = readings[i - 1]!.id;
+        if (i > 0) for (const l of r.links) if (l.key === "hookJob:discourse" && pointsBack(l.words[0], here.ctx.options.tables)) l.to = readings[i - 1]!.id;
       });
       // `xun` denies the clause after it (clause-sequence.md#clause-sequence).
       for (const l of coord.links) if (l.clause && isThenNot(l.join)) denyThenNot(readings[members.indexOf(l.clause)]!, l.join, here);
@@ -1010,7 +1010,7 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
     });
   });
   // The replies not read as their full sentence: the splice of the sentence before (read-reply.ts).
-  rebuildReplies(result, out, text, full);
+  rebuildReplies(result, out, text, options.tables, full);
 
   // A *respectively* link's other end: the partner lists the resolve stage names (list-structure.md#respectively).
   const records = new Map((info?.pairings ?? []).map((record) => [record.marker, record]));

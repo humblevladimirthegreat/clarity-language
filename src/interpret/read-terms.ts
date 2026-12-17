@@ -3,6 +3,7 @@
 import { invariant } from "../assert.js";
 import type { IToken } from "chevrotain";
 import { CLOSED, withLexiconClosedRoots } from "../closed-roots.js";
+import { jobOfFormIn } from "../forms/inventory.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { predicateAdjs, isKindReference, isNoKindFence } from "../parse/ast-walk.js";
 import { tryParseWithTables } from "../parse/parse-core.js";
@@ -338,20 +339,26 @@ export function prevTo(here: Here): Partial<Link> {
 }
 
 /**
- * The discourse hooks that point to the claim before them: any `-r` hook (an earlier stretch), and `el` / `em`
- * (*instead*, *never mind*: this claim replaces the last one) and `ul` / `um` (*except*: an exception to what was
- * just said), hooks.md#discourse-hooks.
+ * The jobs of the discourse hooks (`closed.discourseHook`) that point to the claim before them, besides any `-r` hook
+ * (an earlier stretch): *instead* and *never mind* (this claim replaces the last one) and *except* (an exception to
+ * what was just said), hooks.md#discourse-hooks.
  */
-const PRIOR_CLAIM_HOOKS = new Set(["el", "em", "ul", "um"]);
+const PRIOR_CLAIM_HOOK_JOBS = new Set(["replace", "replaceOpen", "except", "exceptOpen"]);
 
-/** Whether a discourse hook points to the claim before it ({@link PRIOR_CLAIM_HOOKS}, or any `-r` hook). */
-export function pointsBack(word: LexWord | undefined): boolean {
-  const form = word?.family.kind === "hook" ? word.family.form : "";
-  return word?.ending === "r" || PRIOR_CLAIM_HOOKS.has(form);
+/**
+ * Whether a discourse hook points to the claim before it ({@link PRIOR_CLAIM_HOOK_JOBS}, or any `-r` hook). Its job
+ * comes from the inventory of `tables`; with no tables, only an `-r` hook does.
+ */
+export function pointsBack(word: LexWord | undefined, tables: ClassifyTables | undefined): boolean {
+  if (word?.ending === "r") return true;
+  // fallback: optional data: a read with no tables (ReadOptions.tables) has no inventory to name a hook's job by
+  if (word?.family.kind !== "hook" || !tables) return false;
+  const job = jobOfFormIn(tables.inventory, "closed.discourseHook", word.family.form);
+  return job !== undefined && PRIOR_CLAIM_HOOK_JOBS.has(job);
 }
 
 export function discourseTo(word: LexWord, here: Here): Partial<Link> {
-  return pointsBack(word) ? prevTo(here) : {};
+  return pointsBack(word, here.ctx.options.tables) ? prevTo(here) : {};
 }
 
 export function addDetails(term: Term, details: Detail[]): void {

@@ -3,6 +3,7 @@
  * should answer *yes*, and its denial followed by the same question *no*. The examples come from the translation
  * accounting walk (`accounting-walk.ts`), which keeps those the translator takes whole.
  */
+import { formOfJob } from "../forms/inventory.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { buildLog, readQuestion } from "./log.js";
@@ -49,15 +50,16 @@ export function isStatement(reading: Reading): boolean {
 }
 
 /**
- * The statement's yes/no question (questions.md#question): `yel` before the body, which keeps its statement forms; after
- * the call when the turn opens with one (`yalazun yel zazozon veruvol.`).
+ * The statement's yes/no question (questions.md#question): the question act word (`closed.turn`, `yel`) of the inventory
+ * of `tables` before the body, which keeps its statement forms; after the call when the turn opens with one
+ * (`yalazun yel zazozon veruvol.`).
  */
-export function questionOf(text: string, reading: Reading): string {
+export function questionOf(text: string, reading: Reading, tables: ClassifyTables): string {
   const call = new Set(reading.frames.filter((f) => f.key === "edge:vocative").flatMap((f) => f.words.map((w) => w.raw)));
   const words = text.trim().split(/\s+/);
   let at = 0;
   while (at < words.length - 1 && call.has(words[at]!)) at++;
-  words.splice(at, 0, "yel");
+  words.splice(at, 0, formOfJob(tables.inventory, "closed.turn", "question"));
   return words.join(" ");
 }
 
@@ -105,7 +107,7 @@ export async function checkSelfAnswer(examples: readonly WholeExample[], tables:
   const out: SelfAnswer = { tried: { asserted: 0, denied: 0 }, misses: [] };
   for (const { file, text, reading } of examples) {
     if (!isStatement(reading)) continue;
-    const question = questionOf(text, reading);
+    const question = questionOf(text, reading, tables);
     const key = selfAnswerKey(reading);
     const asserted = await ask(text, question, "yes", tables);
     if (asserted === undefined) continue;

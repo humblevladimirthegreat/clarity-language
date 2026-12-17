@@ -26,7 +26,11 @@ import type { Detail, Frame, Link, LinkKind, Reading, ReadingId, Term, Unread } 
 
 /** What a caller may pass the reader beyond the parse. */
 export type ReadOptions = {
-  /** Needed to read a quote's words (they are parsed as their own text). Without them a quote is an `unread` entry. */
+  /**
+   * Needed to read a quote's words (they are parsed as their own text), and to name a closed word by its job in their
+   * inventory. Without them a quote is an `unread` entry, and a word read by its job (a discourse hook that points back,
+   * the *used by* hook of a short reply) reads as no job.
+   */
   tables?: ClassifyTables;
   /** The text id that starts every {@link ReadingId}. */
   text?: string;
