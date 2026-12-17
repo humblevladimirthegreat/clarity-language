@@ -121,19 +121,21 @@ export const QUEUE_SPEC = {
     status: {
       type: "boolean",
       help:
-        "print, and change nothing: the product backlog, each open epic or lone story by priority, an epic's head\n" +
+        "print, and change nothing: first the runner's line, led by `runner:`: running with its pid and start, each\n" +
+        "slot's story and stage, held stories, idle stories with no slot, parked stories and epics, the stories merged\n" +
+        "in this run and, with `parallel` above 1, the workers line; or `not running`. Then, each on its own line when\n" +
+        "there is one: an unusable lock, the stops (`stop at`, `stop after`), `runner code changed since launch`,\n" +
+        "`backlog backup: origin is N snapshots behind`, the machine load (`load at HH:MM`), the command at the next\n" +
+        "reload, one line per story in the cloud, and the **Session** block: each claim's story, its sessions, when it\n" +
+        "was claimed, its last activity (or `stale`), its branch's tip, and `forced` and `stop` when set. Then the\n" +
+        "product backlog, each open epic or lone story by priority, an epic's head\n" +
         "with its open count, `standing`, its open and last refill, `no priority` or what holds its stories back\n" +
         "(`needs decision`, `broken ref`, `incomplete`, `waiting`, `deferred`) and any park; under it each open\n" +
-        "story by its stage (under way) or its status and phase, any stop and park, then `ready` or its blocks,\n" +
+        "story by its stage (under way, without its status) or its status and phase, any stop and park, then `ready`\n" +
+        "or its blocks,\n" +
         "`(no retro)` and its areas; each park's decisions indented under it (`no open story` with none). Then\n" +
-        "`opportunities:`, the optimization ledger's open ones; `settings:`, the standing settings, and `limits:`, the\n" +
-        "run keys. Then the runner's line: running with its pid and start, each slot's story and stage, held stories,\n" +
-        "idle stories with no slot, parked stories and epics, the stories merged in this run and, with `parallel` above\n" +
-        "1, the workers line; or `not running`. Then, each on its own line when there is one: an unusable lock, the\n" +
-        "stops (`stop at`, `stop after`), `runner code changed since launch`, `backlog backup: origin is N snapshots\n" +
-        "behind`, the machine load (`load at HH:MM`), the command at the next reload, one line per story in the cloud,\n" +
-        "and the **Session** block: each claim's story, its sessions, when it was claimed, its last activity (or `stale`),\n" +
-        "its branch's tip, and `forced` and `stop` when set",
+        "`opportunities:`, the optimization ledger's open ones; and last `settings:`, the standing settings, and\n" +
+        "`limits:`, the run keys",
     },
   },
   args: [

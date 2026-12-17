@@ -346,7 +346,7 @@ describe("run-queue status", () => {
     const kept = { reason: "the verify failed" };
     assert.deepEqual([stories.get("z")!.stop, stories.get("b")!.stop, stories.get("c")!.stop, stories.get("l")!.stop], [kept, kept, null, null]);
     assert.deepEqual([stories.get("z")!.settled, stories.get("c")!.settled, stories.get("c")!.park, stories.get("l")!.settled], [false, false, PLANNER, true]);
-    assert.match(statusLines(backlog, noLedger()).find((l) => l.startsWith("  l:"))!, /^ {2}l: goes on at P1;/, "a story under way whose park is lifted goes on at its phase");
+    assert.match(statusLines(backlog, noLedger()).find((l) => l.startsWith("  l:"))!, /^ {2}l: goes on at P1$/, "a story under way whose park is lifted goes on at its phase");
   });
 
   it("shows a parked story with its decisions, one answered, and one both parked and stopped with its stop and its park, in the view and on its `--status` lines", () => {
@@ -444,7 +444,13 @@ describe("run-queue status", () => {
     const lines = statusLines(load(), noLedger());
     assert.deepEqual(
       lines.filter((l) => /^ {2}[frqm]:/.test(l)),
-      ["  f: retro; blocked status finishing", "  r: stopped at P2: the verify failed; blocked status running", "  q: P3 of ~4 (rest); blocked status running", "  m: merging; blocked status finishing"],
+      ["  f: retro", "  r: stopped at P2: the verify failed", "  q: P3 of ~4 (rest)", "  m: merging"],
+      "a story under way shows its stage, never its status, which reads `running` for one no runner runs",
+    );
+    assert.deepEqual(
+      statusLines(load(), noLedger(), { running: false, idle: ["q", "f"] }).filter((l) => /^ {2}[frq]:/.test(l)),
+      ["  f: goes on at retro on the next launch", "  r: stopped at P2: the verify failed", "  q: goes on at P3 on the next launch"],
+      "with no runner, an idle story reads as going on at the next launch",
     );
   });
 
@@ -476,7 +482,7 @@ describe("run-queue status", () => {
     );
     assert.deepEqual(
       statusLines(backlog, noLedger()).filter((l) => /^ {2}[cf]:/.test(l)),
-      ["  c: stopped at P2: the verify failed; blocked status running", "  f: retro; blocked status finishing"],
+      ["  c: stopped at P2: the verify failed", "  f: retro"],
     );
   });
 

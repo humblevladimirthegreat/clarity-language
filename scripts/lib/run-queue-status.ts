@@ -345,22 +345,28 @@ function endStep(story: Story, state: StoryState, skipRetro: boolean): EndStep |
   return nextEndStep(story.kind === REFILL_KIND, state.spent ?? [], skipRetro);
 }
 
+/** What the story lines read of the runner's status: whether it runs, and the ids of its idle stories. */
+export type RunnerState = { running: boolean; idle: readonly string[] };
+
 /**
  * One open story's line, then `ready` or its blocks: a story under way by its stage (`storyStage`, with the end step
- * `step`) and any stop's reason; any other by its status, phase and any stop. A park on the story follows the stop as
+ * `step`) and any stop's reason, without the block of its status, which the stage already says and which would read
+ * `running` for a story no runner runs; any other by its status, phase and any stop. A story `runner` lists as idle
+ * reads as idle (`goes on at <step>`, plus ` on the next launch` while no runner runs), as a lifted park does. A park on the story follows the stop as
  * `, parked (<by>[, phase <p>])`. A story not done that carries `skipRetro` ends with ` (no retro)`, and one with
  * areas with ` (areas <a>, <b>)`.
  */
-function storyLine(s: BacklogStoryView, step: EndStep | null, cap: number): string {
+function storyLine(s: BacklogStoryView, step: EndStep | null, cap: number, runner: RunnerState): string {
   const parked = s.park ? `, ${parkHead(s.park)}` : "";
   const noRetro = s.skipRetro && s.status !== "done" ? " (no retro)" : "";
   const areas = s.areas.length ? ` (areas ${s.areas.join(", ")})` : "";
-  const ready = `; ${s.ready ? "ready" : `blocked ${s.blocks.map((b) => b.text).join("; ")}`}${noRetro}${areas}`;
+  const readyOf = (blocks: BacklogStoryView["blocks"]): string => (s.ready ? "; ready" : blocks.length ? `; blocked ${blocks.map((b) => b.text).join("; ")}` : "");
   if (underWay(s.status)) {
     // A lifted park reads `goes on at <phase>`: the runner's next pick, in this launch or the next, takes it up.
-    const stage = storyStage({ status: s.status, step, phase: s.phase, size: s.size, cap, rest: s.rest, stop: s.stop, held: null, idle: s.settled, running: true, cloud: false });
-    return `  ${s.id}: ${stage.word}${s.stop ? `: ${s.stop.reason}` : ""}${parked}${ready}`;
+    const stage = storyStage({ status: s.status, step, phase: s.phase, size: s.size, cap, rest: s.rest, stop: s.stop, held: null, idle: s.settled || runner.idle.includes(s.id), running: runner.running, cloud: false });
+    return `  ${s.id}: ${stage.word}${s.stop ? `: ${s.stop.reason}` : ""}${parked}${readyOf(s.blocks.filter((b) => b.kind !== "status"))}${noRetro}${areas}`;
   }
+  const ready = `${readyOf(s.blocks)}${noRetro}${areas}`;
   const phase = s.phase ? ` at phase ${formatPhase(phaseName(s.phase))}${s.rest ? " (rest)" : ""}` : "";
   const stop = s.stop ? `, stopped: ${s.stop.reason}` : "";
   return `  ${s.id}: ${s.status}${phase}${stop}${parked}${ready}`;
@@ -369,9 +375,10 @@ function storyLine(s: BacklogStoryView, step: EndStep | null, cap: number): stri
 /**
  * What `--status` prints before the settings' lines: each top-level item and its open stories, and the open
  * opportunities. A parked epic's head and a parked story's line are each followed by the park's decisions, one
- * indented line each (`decisionLines`). Throws as `backlogView` does when a record of the store does not parse.
+ * indented line each (`decisionLines`). `runner` is whether a runner runs and the stories it holds no slot for
+ * (`RunnerStatus`), a running runner with none when unknown. Throws as `backlogView` does when a record of the store does not parse.
  */
-export function statusLines(backlog: Backlog, ledgerFile = LEDGER_PATH): string[] {
+export function statusLines(backlog: Backlog, ledgerFile = LEDGER_PATH, runner: RunnerState = { running: true, idle: [] }): string[] {
   const reads = storeReads(backlog.root);
   const stateOf = reads.stateOf;
   const view = viewOf(backlog, ledgerFile, reads);
@@ -399,7 +406,7 @@ export function statusLines(backlog: Backlog, ledgerFile = LEDGER_PATH): string[
     out.push(item.kind === "epic" ? epicHead : `story ${item.name} (${p(item.priority)})${held ? `:${held.slice(1)}` : ""}`);
     if (item.park) out.push(...decisionLines(item.park, "    "));
     for (const s of item.stories) {
-      out.push(storyLine(s, step(s.id), cap));
+      out.push(storyLine(s, step(s.id), cap, runner));
       if (s.park) out.push(...decisionLines(s.park, "    "));
     }
   }

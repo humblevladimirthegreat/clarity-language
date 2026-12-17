@@ -1175,9 +1175,11 @@ async function main(): Promise<void> {
     const pending = pendingUpgradeLine(REPO_ROOT);
     if (pending) console.log(`run-queue: ${pending}`);
     const backlog = loadBacklog(checkoutAt(REPO_ROOT), new Date());
-    for (const line of statusLines(backlog)) console.log(line);
+    // The runner's state leads, so whether it runs is the first thing read.
+    const runner = runnerStatus(checkoutAt(REPO_ROOT), process.env, process.ppid, { backlog });
+    console.log(`runner: ${runnerLine(runner)}`);
+    for (const line of statusLines(backlog, undefined, { running: runner.running, idle: runner.idle.map((s) => s.id) })) console.log(line);
     for (const line of settingsStatusLines(REPO_ROOT)) console.log(line);
-    console.log(runnerLine(runnerStatus(checkoutAt(REPO_ROOT), process.env, process.ppid, { backlog })));
     return;
   }
   if (args.mode === "stop" && args.stopAfter !== undefined) {
