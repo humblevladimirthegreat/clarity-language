@@ -8,7 +8,9 @@ import { describe, it } from "node:test";
 
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { project } from "../realize/meaning.js";
-import { readTurn, type CorpusEntry } from "./corpus.js";
+import { buildLog } from "../interpret/log.js";
+import { parseWithTables } from "../parse/parse-core.js";
+import { oneTurnParse, readTurn, TurnRejected, type CorpusEntry } from "./corpus.js";
 import { exampleVariants, slotDomains, variantOf } from "./variants.js";
 
 const tables = loadDefaultTables();
@@ -42,5 +44,28 @@ describe("variant corpus", () => {
 
   it("makes no variant of a candidate the parser rejects", () => {
     assert.equal(variantOf(entryOf("zexual blohahal vezuvel."), { text: "qqq.", change: "t" }, tables), undefined);
+  });
+});
+
+describe("one turn's parse", () => {
+  const text = "zexual blohahal vezuvel. zexal blohahal vezuvel.";
+
+  it("serves the parse with one speaker from the parse with none, as a fresh parse makes it", () => {
+    const { parse, plain } = oneTurnParse(tables);
+    assert.deepEqual(parse(text, tables), parseWithTables(text, tables));
+    assert.equal(plain()?.text, text);
+    assert.deepEqual(parse(text, tables, { speakers: ["A", "A"] }), parseWithTables(text, tables, { speakers: ["A", "A"] }));
+  });
+
+  it("parses fresh for two speakers or another text", () => {
+    const { parse } = oneTurnParse(tables);
+    parse(text, tables);
+    assert.deepEqual(parse(text, tables, { speakers: ["A", "B"] }), parseWithTables(text, tables, { speakers: ["A", "B"] }));
+    assert.deepEqual(parse("zexal blohahal vezuvel.", tables, { speakers: ["A"] }), parseWithTables("zexal blohahal vezuvel.", tables, { speakers: ["A"] }));
+  });
+
+  it("rejects a turn as the log rejects it", () => {
+    const error = buildLog([{ speaker: "A", at: 0, text: "qqq." }], tables).rejected[0]!.error.split("\n")[0];
+    assert.throws(() => readTurn("qqq.", tables), (e) => e instanceof TurnRejected && e.message === error);
   });
 });

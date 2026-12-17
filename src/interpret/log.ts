@@ -21,7 +21,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { segmentUtterance } from "../parse/tokenize.js";
 import { isParseRejection } from "../parse/try-parse.js";
-import type { ParseResult } from "../parse/types.js";
+import type { ParseOptions, ParseResult } from "../parse/types.js";
 import { allReadings, readParse } from "./read.js";
 import { link } from "./read-context.js";
 import { throughAntecedent } from "./steps.js";
@@ -77,7 +77,15 @@ export type LogOptions = {
   window?: number;
   /** The text id that starts every reading id. */
   text?: string;
+  /**
+   * How the log parses a transcript; unset, `parseWithTables`. A caller that already holds a parse gives it here
+   * (`readTurn`, src/round-trip/corpus.ts); it returns what `parseWithTables` returns for the same text and options.
+   */
+  parse?: LogParse;
 };
+
+/** A parse with `parseWithTables`'s signature and result (`LogOptions.parse`). */
+export type LogParse = (text: string, tables: ClassifyTables, options?: ParseOptions) => ParseResult;
 
 export type Log = {
   options: LogOptions;
@@ -135,7 +143,7 @@ function windowOf(entries: readonly LogEntry[], window: number | undefined): Log
  */
 function absorbsCall(log: Log, context: readonly LogEntry[], parsed: ParseResult, tables: ClassifyTables): boolean {
   if (!context.length || log.parse?.utterances.at(-1)?.bodies.length !== 0) return false;
-  const alone = parseWithTables(transcript(context), tables);
+  const alone = (log.options.parse ?? parseWithTables)(transcript(context), tables);
   const last = alone.utterances.length - 1;
   return alone.utterances[last]?.bodies.length === 0 && (parsed.utterances[last]?.bodies.length ?? 0) > 0;
 }
@@ -156,7 +164,7 @@ export function appendTurn(log: Log, turn: Turn, tables: ClassifyTables): Log {
   let context = windowOf(log.entries, log.options.window);
   let parsed: ParseResult;
   try {
-    parsed = parseWithTables(transcript([...context, turn]), tables);
+    parsed = (log.options.parse ?? parseWithTables)(transcript([...context, turn]), tables);
   } catch (error) {
     if (!isParseRejection(error)) throw error;
     return { ...log, rejected: [...log.rejected, { ...turn, error: error.message }] };
@@ -179,7 +187,7 @@ function reread(log: Log, entries: LogEntry[], lastCount: number, tables: Classi
   const inWindow = parsedTurns(entries, window);
   const counts = inWindow.map((e) => (e === entries[entries.length - 1] ? lastCount : sentencesOf(e).count));
   const speakers = inWindow.flatMap((e, i) => Array<string>(counts[i]!).fill(e.speaker));
-  const parse = parseWithTables(transcript(inWindow), tables, { speakers });
+  const parse = (log.options.parse ?? parseWithTables)(transcript(inWindow), tables, { speakers });
   const readings = readParse(parse, { tables, text: log.options.text ?? "t" });
   const index = sentenceIndex(parse);
   const at = (r: Reading): number => index.get(`${r.source.utterance}.${r.source.body}`) ?? -1;

@@ -33,3 +33,23 @@ export function corpusParse(text: string, tables: ClassifyTables): ParseResult {
 export function tryCorpusParse(text: string, tables: ClassifyTables): ParseResult | undefined {
   return unlessRejected(() => corpusParse(text, tables));
 }
+
+/**
+ * The parse {@link corpusParse} already holds for a text it accepted, or `undefined`: a peek that never parses and never
+ * adds a text, so a caller outside the doc corpus (a variant, a realized line) leaves the cache as it was.
+ */
+export function heldCorpusParse(text: string, tables: ClassifyTables): ParseResult | undefined {
+  const kept = parses.get(tables)?.get(text);
+  return kept instanceof Error ? undefined : kept;
+}
+
+/**
+ * `parseWithTables(text, tables)` with no options: the parse {@link heldCorpusParse} holds without its `constructions`,
+ * which is all that option adds; else a fresh parse, a rejection thrown as it throws.
+ */
+export function plainParse(text: string, tables: ClassifyTables): ParseResult {
+  const held = heldCorpusParse(text, tables);
+  if (!held) return parseWithTables(text, tables);
+  const { constructions: _constructions, ...plain } = held;
+  return plain;
+}

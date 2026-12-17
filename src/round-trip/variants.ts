@@ -8,6 +8,7 @@
 import { sameReadings } from "../interpret/equal.js";
 import { allReadings } from "../interpret/read.js";
 import type { ClassifyTables } from "../parse/classify.js";
+import { corpusParse } from "../parse/corpus-parse.js";
 import { GlossSpellError } from "../parse/gloss-assemble.js";
 import { glossFamily, type SpellMiss } from "../parse/gloss-doc-misses.js";
 import { buildGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
@@ -18,7 +19,7 @@ import { parseExample } from "../find/examples.js";
 import type { FoundWord } from "../find/query.js";
 import { MAP_FIELDS, mapSlot, replacePositionCore, spliceWord, type MapField } from "../find/rewrite.js";
 import { project } from "../realize/meaning.js";
-import { corpus, isPhrase, readTurn, TurnRejected, type CorpusEntry } from "./corpus.js";
+import { corpus, isPhrase, readTurnParsed, TurnRejected, type CorpusEntry } from "./corpus.js";
 import { tripEntry, type Trip } from "./round-trip.js";
 
 /** The most variants kept per doc example, so the variant run stays a few minutes long. */
@@ -93,16 +94,18 @@ function candidates(text: string, words: readonly FoundWord[], domains: Map<stri
  * entry. A throw from the reader, `project` or the gloss of a text that read is a bug and passes through.
  */
 export function variantOf(entry: CorpusEntry, candidate: Candidate, tables: ClassifyTables): Variant | undefined {
-  let readings;
+  let read;
   try {
-    readings = readTurn(candidate.text, tables, entry.source);
+    read = readTurnParsed(candidate.text, tables, entry.source);
   } catch (error) {
     if (error instanceof TurnRejected) return undefined;
     throw error;
   }
+  const { readings } = read;
   if (allReadings(readings).some((r) => r.unread.length)) return undefined;
   const meanings = project(readings, tables);
-  const gloss = morphGlossLine(candidate.text, tables, { strict: true });
+  // The turn's own parse when it parsed the text as written, so the text is parsed once.
+  const gloss = morphGlossLine(candidate.text, tables, { strict: true, ...(read.parsedText === candidate.text && { parsed: read.parsed }) });
   return { ageben: candidate.text, source: `${entry.source} (${candidate.change})`, readings, meanings, original: entry.ageben, gloss, change: candidate.change };
 }
 
@@ -133,7 +136,7 @@ export function variantCorpus(tables: ClassifyTables): Variant[] {
   const seen = new Set<string>();
   for (const entry of entries) {
     try {
-      seen.add(morphGlossLine(entry.ageben, tables));
+      seen.add(morphGlossLine(entry.ageben, tables, { parsed: corpusParse(entry.ageben, tables) }));
     } catch (error) {
       // An original the parser rejects dedupes nothing; anything else is a bug.
       if (!isParseRejection(error)) throw error;

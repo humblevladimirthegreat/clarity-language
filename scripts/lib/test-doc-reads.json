@@ -5573,6 +5573,17 @@
     ],
     "tracked": true
   },
+  "src/parse/corpus-parse.test.ts": {
+    "hash": "12d59e844cc4",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/parse/discourse-hook-rulings.test.ts": {
     "hash": "d662df1a8508",
     "reads": [
@@ -6700,7 +6711,7 @@
     "tracked": true
   },
   "src/round-trip/variants.test.ts": {
-    "hash": "073555467b61",
+    "hash": "37e19c219fc6",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
