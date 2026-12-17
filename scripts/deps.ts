@@ -18,6 +18,7 @@ import {
   parseGroups,
   projectSourceFiles,
   readProject,
+  readSiteAliases,
   splitReport,
   type Group,
 } from "./lib/deps.ts";
@@ -133,7 +134,7 @@ function usesMode(name: string, file: string | undefined): void {
 
 function importersMode(file: string): void {
   const project = readProject();
-  const importers = importersOf(file, projectSourceFiles(), project.options);
+  const importers = importersOf(file, projectSourceFiles(), project.options, readSiteAliases());
   const exports = exportsOf(file, readFileSync(file, "utf8"));
   console.log(`${file}: ${exports.length} exports, ${importers.length} importing files`);
   const byName = new Map<string, string[]>();
