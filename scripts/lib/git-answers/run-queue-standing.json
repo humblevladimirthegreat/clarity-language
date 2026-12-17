@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "e48da365df5424df",
+  "sceneHash": "3ec10ff963bd01e0",
   "scenes": {
     "audited": {
       "tree": {
@@ -9,7 +9,7 @@
           ".gitignore": "wt/\ntmp/\n",
           "docs/backlog/epics/opt.md": "# opt.md\n\n**Status:** READY, 2026-12-01.\n**Priority:** 1\n**Standing:** stories 5\n\n## Charter\n\nMake the tools faster.\n\n## Refill\n\n### Phases\n\n- **P1, the scout and the writer.** Units: R1, R2.\n\n### Units\n\n**R1 Scout.** Agent `scout`, `model: sonnet`, effort `high`.\n(1) Search the charter's ground for story `{story}`.\n\n**R2 Writer.** Agent `worker`, `model: opus`, effort `high`.\n(1) Write the stories the scout found.\n\n### Definition of Done\n\n- The stories are written.\n",
           "docs/backlog/stories/opt-refill-2026-12-05.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": null,\n  \"defer_until\": null,\n  \"kind\": \"refill\",\n  \"standing\": \"opt.md\"\n}\n---\nThe refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n",
-          "scripts/lib/backlog-store-version.json": "{ \"version\": 9 }\n"
+          "scripts/lib/backlog-store-version.json": "{ \"version\": 10 }\n"
         }
       },
       "calls": [
@@ -21,8 +21,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "e56a2c6103135436"
+          "out": "{ \"version\": 10 }",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -32,8 +32,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "e56a2c6103135436"
+          "out": "{ \"version\": 10 }",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -48,8 +48,8 @@
             "main"
           ],
           "ok": true,
-          "out": "HEAD is now at 63fa2ec the backlog",
-          "tree": "e56a2c6103135436"
+          "out": "HEAD is now at 02fba95 the backlog",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -61,7 +61,7 @@
           ],
           "ok": true,
           "out": "Already up to date.",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -74,7 +74,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -88,7 +88,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -103,7 +103,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -118,7 +118,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "gitRaw",
@@ -130,7 +130,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -144,7 +144,7 @@
           "ok": false,
           "out": "",
           "reason": "other",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -156,8 +156,8 @@
             "main"
           ],
           "ok": true,
-          "out": "63fa2ec070dddc3a714e525caf880e9a795b8ae8",
-          "tree": "e56a2c6103135436"
+          "out": "02fba95224d3f34fc89e8a71c63d356a9be79afb",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -169,8 +169,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "0061afc5aff912303f9d473611abcb39eeb5bf22",
-          "tree": "e56a2c6103135436"
+          "out": "9cb3e9ce509ea253221c865bb119675d67b50f64",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -181,8 +181,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "63fa2ec070dddc3a714e525caf880e9a795b8ae8",
-          "tree": "e56a2c6103135436"
+          "out": "02fba95224d3f34fc89e8a71c63d356a9be79afb",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -192,14 +192,14 @@
             "--name-only",
             "-z",
             "--diff-filter=A",
-            "63fa2ec070dddc3a714e525caf880e9a795b8ae8",
+            "02fba95224d3f34fc89e8a71c63d356a9be79afb",
             "HEAD",
             "--",
             "docs/backlog/stories"
           ],
           "ok": true,
           "out": "docs/backlog/stories/opt-a.md\u0000docs/backlog/stories/opt-b.md\u0000",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -211,8 +211,8 @@
             "main"
           ],
           "ok": true,
-          "out": "63fa2ec070dddc3a714e525caf880e9a795b8ae8",
-          "tree": "e56a2c6103135436"
+          "out": "02fba95224d3f34fc89e8a71c63d356a9be79afb",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -224,8 +224,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "0061afc5aff912303f9d473611abcb39eeb5bf22",
-          "tree": "e56a2c6103135436"
+          "out": "9cb3e9ce509ea253221c865bb119675d67b50f64",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "gitRaw",
@@ -247,7 +247,7 @@
           ],
           "ok": true,
           "out": "\u001eopt-refill-2026-12-05: phase 1\n\ndiff --git a/docs/backlog/stories/opt-a.md b/docs/backlog/stories/opt-a.md\nnew file mode 100644\nindex 0000000..d684256\n--- /dev/null\n+++ b/docs/backlog/stories/opt-a.md\n@@ -0,0 +1,17 @@\n+---\n+{\n+  \"epic\": \"opt.md\",\n+  \"after\": [],\n+  \"related\": [],\n+  \"effort\": \"high\",\n+  \"size\": null,\n+  \"defer_until\": null,\n+  \"kind\": \"dead-code\",\n+  \"audit\": \"auto\"\n+}\n+---\n+The part opt-a covers.\n+\n+## Definition of Done\n+\n+- The part is done.\ndiff --git a/docs/backlog/stories/opt-b.md b/docs/backlog/stories/opt-b.md\nnew file mode 100644\nindex 0000000..6d5d4e1\n--- /dev/null\n+++ b/docs/backlog/stories/opt-b.md\n@@ -0,0 +1,17 @@\n+---\n+{\n+  \"epic\": \"opt.md\",\n+  \"after\": [],\n+  \"related\": [],\n+  \"effort\": \"high\",\n+  \"size\": null,\n+  \"defer_until\": null,\n+  \"kind\": \"dead-code\",\n+  \"audit\": \"review\"\n+}\n+---\n+The part opt-b covers.\n+\n+## Definition of Done\n+\n+- The part is done.\ndiff --git a/work/opt-refill-2026-12-05-1.md b/work/opt-refill-2026-12-05-1.md\nnew file mode 100644\nindex 0000000..d19d11b\n--- /dev/null\n+++ b/work/opt-refill-2026-12-05-1.md\n@@ -0,0 +1 @@\n+opt-refill-2026-12-05 phase 1\n",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -259,8 +259,8 @@
             "main"
           ],
           "ok": true,
-          "out": "63fa2ec070dddc3a714e525caf880e9a795b8ae8",
-          "tree": "e56a2c6103135436"
+          "out": "02fba95224d3f34fc89e8a71c63d356a9be79afb",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -272,8 +272,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "0061afc5aff912303f9d473611abcb39eeb5bf22",
-          "tree": "e56a2c6103135436"
+          "out": "9cb3e9ce509ea253221c865bb119675d67b50f64",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -285,8 +285,8 @@
             "main"
           ],
           "ok": true,
-          "out": "63fa2ec070dddc3a714e525caf880e9a795b8ae8",
-          "tree": "e56a2c6103135436"
+          "out": "02fba95224d3f34fc89e8a71c63d356a9be79afb",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -298,8 +298,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "0061afc5aff912303f9d473611abcb39eeb5bf22",
-          "tree": "e56a2c6103135436"
+          "out": "9cb3e9ce509ea253221c865bb119675d67b50f64",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -314,7 +314,7 @@
           ],
           "ok": true,
           "out": "100644 bde0237a4df6fa4b1cb70c5608b725af95eb5d4e 0\tdocs/backlog/stories/opt-refill-2026-12-05.md\u0000",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -327,7 +327,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -345,7 +345,7 @@
           ],
           "ok": true,
           "out": "docs/backlog/done/opt-refill-2026-12-05.md\u0000docs/backlog/stories/opt-refill-2026-12-05.md\u0000",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -359,8 +359,8 @@
             "docs/backlog/stories/opt-refill-2026-12-05.md"
           ],
           "ok": true,
-          "out": "[run/opt-refill-2026-12-05 bd84d65] opt-refill-2026-12-05: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/opt-refill-2026-12-05.md (100%)",
-          "tree": "e56a2c6103135436"
+          "out": "[run/opt-refill-2026-12-05 d473d3b] opt-refill-2026-12-05: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/opt-refill-2026-12-05.md (100%)",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -373,7 +373,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -385,8 +385,8 @@
             "main"
           ],
           "ok": true,
-          "out": "63fa2ec070dddc3a714e525caf880e9a795b8ae8",
-          "tree": "e56a2c6103135436"
+          "out": "02fba95224d3f34fc89e8a71c63d356a9be79afb",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -398,8 +398,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "bd84d6558cbd80a7320428ede6c894a0cac51a26",
-          "tree": "e56a2c6103135436"
+          "out": "d473d3b42e71c48a2709c991806c6ec6d58bbc54",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "gitRaw",
@@ -411,7 +411,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -426,7 +426,7 @@
           ],
           "ok": true,
           "out": "Merge made by the 'ort' strategy.\n docs/backlog/{stories => done}/opt-refill-2026-12-05.md |  0\n docs/backlog/stories/opt-a.md                           | 17 +++++++++++++++++\n docs/backlog/stories/opt-b.md                           | 17 +++++++++++++++++\n work/opt-refill-2026-12-05-1.md                         |  1 +\n 4 files changed, 35 insertions(+)\n rename docs/backlog/{stories => done}/opt-refill-2026-12-05.md (100%)\n create mode 100644 docs/backlog/stories/opt-a.md\n create mode 100644 docs/backlog/stories/opt-b.md\n create mode 100644 work/opt-refill-2026-12-05-1.md",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "gitRaw",
@@ -448,7 +448,7 @@
           ],
           "ok": true,
           "out": "\u001eopt-refill-2026-12-05: done, its story file moved to docs/backlog/done/\n\ndiff --git a/docs/backlog/stories/opt-refill-2026-12-05.md b/docs/backlog/done/opt-refill-2026-12-05.md\nsimilarity index 100%\nrename from docs/backlog/stories/opt-refill-2026-12-05.md\nrename to docs/backlog/done/opt-refill-2026-12-05.md\n\u001eopt-refill-2026-12-05: phase 1\n\ndiff --git a/docs/backlog/stories/opt-a.md b/docs/backlog/stories/opt-a.md\nnew file mode 100644\nindex 0000000..d684256\n--- /dev/null\n+++ b/docs/backlog/stories/opt-a.md\n@@ -0,0 +1,17 @@\n+---\n+{\n+  \"epic\": \"opt.md\",\n+  \"after\": [],\n+  \"related\": [],\n+  \"effort\": \"high\",\n+  \"size\": null,\n+  \"defer_until\": null,\n+  \"kind\": \"dead-code\",\n+  \"audit\": \"auto\"\n+}\n+---\n+The part opt-a covers.\n+\n+## Definition of Done\n+\n+- The part is done.\ndiff --git a/docs/backlog/stories/opt-b.md b/docs/backlog/stories/opt-b.md\nnew file mode 100644\nindex 0000000..6d5d4e1\n--- /dev/null\n+++ b/docs/backlog/stories/opt-b.md\n@@ -0,0 +1,17 @@\n+---\n+{\n+  \"epic\": \"opt.md\",\n+  \"after\": [],\n+  \"related\": [],\n+  \"effort\": \"high\",\n+  \"size\": null,\n+  \"defer_until\": null,\n+  \"kind\": \"dead-code\",\n+  \"audit\": \"review\"\n+}\n+---\n+The part opt-b covers.\n+\n+## Definition of Done\n+\n+- The part is done.\ndiff --git a/work/opt-refill-2026-12-05-1.md b/work/opt-refill-2026-12-05-1.md\nnew file mode 100644\nindex 0000000..d19d11b\n--- /dev/null\n+++ b/work/opt-refill-2026-12-05-1.md\n@@ -0,0 +1 @@\n+opt-refill-2026-12-05 phase 1\n",
-          "tree": "ae790f9a63e8db4e"
+          "tree": "85dbf2831c877d34"
         },
         {
           "runner": "git",
@@ -458,8 +458,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "2635171ed8c3a2d1e0c7494ecd32e1d5a16af0e1",
-          "tree": "ae790f9a63e8db4e"
+          "out": "c8dc6bf1ca578bcb62f39d70a8f5f14e68b8ec9f",
+          "tree": "85dbf2831c877d34"
         },
         {
           "runner": "gitRaw",
@@ -468,23 +468,23 @@
             "diff",
             "--name-only",
             "-z",
-            "2635171ed8c3a2d1e0c7494ecd32e1d5a16af0e1^1",
-            "2635171ed8c3a2d1e0c7494ecd32e1d5a16af0e1"
+            "c8dc6bf1ca578bcb62f39d70a8f5f14e68b8ec9f^1",
+            "c8dc6bf1ca578bcb62f39d70a8f5f14e68b8ec9f"
           ],
           "ok": true,
           "out": "docs/backlog/done/opt-refill-2026-12-05.md\u0000docs/backlog/stories/opt-a.md\u0000docs/backlog/stories/opt-b.md\u0000work/opt-refill-2026-12-05-1.md\u0000",
-          "tree": "ae790f9a63e8db4e"
+          "tree": "85dbf2831c877d34"
         },
         {
           "runner": "git",
           "cwd": "<root>",
           "args": [
             "show",
-            "2635171ed8c3a2d1e0c7494ecd32e1d5a16af0e1:scripts/lib/backlog-store-version.json"
+            "c8dc6bf1ca578bcb62f39d70a8f5f14e68b8ec9f:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "ae790f9a63e8db4e"
+          "out": "{ \"version\": 10 }",
+          "tree": "85dbf2831c877d34"
         },
         {
           "runner": "git",
@@ -496,8 +496,8 @@
             "main"
           ],
           "ok": true,
-          "out": "2635171ed8c3a2d1e0c7494ecd32e1d5a16af0e1",
-          "tree": "ae790f9a63e8db4e"
+          "out": "c8dc6bf1ca578bcb62f39d70a8f5f14e68b8ec9f",
+          "tree": "85dbf2831c877d34"
         },
         {
           "runner": "git",
@@ -509,8 +509,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "bd84d6558cbd80a7320428ede6c894a0cac51a26",
-          "tree": "ae790f9a63e8db4e"
+          "out": "d473d3b42e71c48a2709c991806c6ec6d58bbc54",
+          "tree": "85dbf2831c877d34"
         },
         {
           "runner": "git",
@@ -522,8 +522,8 @@
             "main"
           ],
           "ok": true,
-          "out": "2635171ed8c3a2d1e0c7494ecd32e1d5a16af0e1",
-          "tree": "ae790f9a63e8db4e"
+          "out": "c8dc6bf1ca578bcb62f39d70a8f5f14e68b8ec9f",
+          "tree": "85dbf2831c877d34"
         },
         {
           "runner": "git",
@@ -535,8 +535,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "bd84d6558cbd80a7320428ede6c894a0cac51a26",
-          "tree": "ae790f9a63e8db4e"
+          "out": "d473d3b42e71c48a2709c991806c6ec6d58bbc54",
+          "tree": "85dbf2831c877d34"
         },
         {
           "runner": "git",
@@ -548,8 +548,8 @@
             "refs/heads/run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "bd84d6558cbd80a7320428ede6c894a0cac51a26",
-          "tree": "ae790f9a63e8db4e"
+          "out": "d473d3b42e71c48a2709c991806c6ec6d58bbc54",
+          "tree": "85dbf2831c877d34"
         },
         {
           "runner": "git",
@@ -561,7 +561,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "ae790f9a63e8db4e"
+          "tree": "85dbf2831c877d34"
         },
         {
           "runner": "git",
@@ -572,8 +572,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "Deleted branch run/opt-refill-2026-12-05 (was bd84d65).",
-          "tree": "ae790f9a63e8db4e"
+          "out": "Deleted branch run/opt-refill-2026-12-05 (was d473d3b).",
+          "tree": "85dbf2831c877d34"
         },
         {
           "runner": "git",
@@ -585,7 +585,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "ae790f9a63e8db4e"
+          "tree": "85dbf2831c877d34"
         },
         {
           "runner": "git",
@@ -597,7 +597,7 @@
           ],
           "ok": true,
           "out": "3",
-          "tree": "ae790f9a63e8db4e"
+          "tree": "85dbf2831c877d34"
         },
         {
           "runner": "git",
@@ -609,7 +609,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "ae790f9a63e8db4e"
+          "tree": "85dbf2831c877d34"
         }
       ]
     },
@@ -622,7 +622,7 @@
           "docs/backlog/epics/opt.md": "# opt.md\n\n**Status:** READY, 2026-12-01.\n**Priority:** 1\n**Standing:** stories 5\n**Source:** `docs/backlog/follow-ups.md`\n\n## Charter\n\nMake the tools faster.\n\n## Refill\n\n### Phases\n\n- **P1, the scout and the writer.** Units: R1, R2.\n\n### Units\n\n**R1 Scout.** Agent `scout`, `model: sonnet`, effort `high`.\n(1) Search the charter's ground for story `{story}`.\n\n**R2 Writer.** Agent `worker`, `model: opus`, effort `high`.\n(1) Write the stories the scout found.\n\n### Definition of Done\n\n- The stories are written.\n",
           "docs/backlog/follow-ups.md": "# Follow-ups\n\n## Items\n\n- 2026-12-01 (`a.md` P1): fix the dead link\n- 2026-12-02 (`b.md` P1): rename the field\n",
           "docs/backlog/stories/opt-refill-2026-12-05.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": null,\n  \"defer_until\": null,\n  \"kind\": \"refill\",\n  \"standing\": \"opt.md\"\n}\n---\nThe refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n",
-          "scripts/lib/backlog-store-version.json": "{ \"version\": 9 }\n"
+          "scripts/lib/backlog-store-version.json": "{ \"version\": 10 }\n"
         }
       },
       "calls": [
@@ -634,8 +634,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "40b01d79a025bea4"
+          "out": "{ \"version\": 10 }",
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "git",
@@ -645,8 +645,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "40b01d79a025bea4"
+          "out": "{ \"version\": 10 }",
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "git",
@@ -661,8 +661,8 @@
             "main"
           ],
           "ok": true,
-          "out": "HEAD is now at 93bea42 the backlog",
-          "tree": "40b01d79a025bea4"
+          "out": "HEAD is now at 7045af7 the backlog",
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "git",
@@ -674,7 +674,7 @@
           ],
           "ok": true,
           "out": "Already up to date.",
-          "tree": "40b01d79a025bea4"
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "git",
@@ -686,7 +686,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "40b01d79a025bea4"
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "git",
@@ -699,8 +699,8 @@
             "docs/backlog/follow-ups.md"
           ],
           "ok": true,
-          "out": "[run/opt-refill-2026-12-05 171cd0b] opt-refill-2026-12-05: refill source pruned of 1 quoted item(s)\n 1 file changed, 1 deletion(-)",
-          "tree": "40b01d79a025bea4"
+          "out": "[run/opt-refill-2026-12-05 ed461e9] opt-refill-2026-12-05: refill source pruned of 1 quoted item(s)\n 1 file changed, 1 deletion(-)",
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "git",
@@ -713,7 +713,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "40b01d79a025bea4"
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "git",
@@ -726,7 +726,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "40b01d79a025bea4"
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "git",
@@ -741,7 +741,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "40b01d79a025bea4"
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "git",
@@ -756,7 +756,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "40b01d79a025bea4"
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "gitRaw",
@@ -768,7 +768,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "40b01d79a025bea4"
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "git",
@@ -782,7 +782,7 @@
           "ok": false,
           "out": "",
           "reason": "other",
-          "tree": "40b01d79a025bea4"
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "git",
@@ -794,8 +794,8 @@
             "main"
           ],
           "ok": true,
-          "out": "93bea4237c5fe2f2a60b97f33ab209050c05efc4",
-          "tree": "40b01d79a025bea4"
+          "out": "7045af7ef9c0a5f9eaa70d67a787131c6b363394",
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "git",
@@ -807,8 +807,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "d9ee3bc56c4d9e336d2479a50839db40299e6bd7",
-          "tree": "40b01d79a025bea4"
+          "out": "c1c28b5870a3e564ab42c7ccbc906453212f101f",
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "git",
@@ -819,8 +819,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "93bea4237c5fe2f2a60b97f33ab209050c05efc4",
-          "tree": "40b01d79a025bea4"
+          "out": "7045af7ef9c0a5f9eaa70d67a787131c6b363394",
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "git",
@@ -830,14 +830,14 @@
             "--name-only",
             "-z",
             "--diff-filter=A",
-            "93bea4237c5fe2f2a60b97f33ab209050c05efc4",
+            "7045af7ef9c0a5f9eaa70d67a787131c6b363394",
             "HEAD",
             "--",
             "docs/backlog/stories"
           ],
           "ok": true,
           "out": "docs/backlog/stories/opt-a.md\u0000",
-          "tree": "40b01d79a025bea4"
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "git",
@@ -849,8 +849,8 @@
             "main"
           ],
           "ok": true,
-          "out": "93bea4237c5fe2f2a60b97f33ab209050c05efc4",
-          "tree": "40b01d79a025bea4"
+          "out": "7045af7ef9c0a5f9eaa70d67a787131c6b363394",
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "git",
@@ -862,8 +862,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "d9ee3bc56c4d9e336d2479a50839db40299e6bd7",
-          "tree": "40b01d79a025bea4"
+          "out": "c1c28b5870a3e564ab42c7ccbc906453212f101f",
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "gitRaw",
@@ -885,7 +885,7 @@
           ],
           "ok": true,
           "out": "\u001eopt-refill-2026-12-05: phase 1\n\ndiff --git a/docs/backlog/stories/opt-a.md b/docs/backlog/stories/opt-a.md\nnew file mode 100644\nindex 0000000..d684256\n--- /dev/null\n+++ b/docs/backlog/stories/opt-a.md\n@@ -0,0 +1,17 @@\n+---\n+{\n+  \"epic\": \"opt.md\",\n+  \"after\": [],\n+  \"related\": [],\n+  \"effort\": \"high\",\n+  \"size\": null,\n+  \"defer_until\": null,\n+  \"kind\": \"dead-code\",\n+  \"audit\": \"auto\"\n+}\n+---\n+The part opt-a covers.\n+\n+## Definition of Done\n+\n+- The part is done.\ndiff --git a/work/opt-refill-2026-12-05-1.md b/work/opt-refill-2026-12-05-1.md\nnew file mode 100644\nindex 0000000..d19d11b\n--- /dev/null\n+++ b/work/opt-refill-2026-12-05-1.md\n@@ -0,0 +1 @@\n+opt-refill-2026-12-05 phase 1\n\u001eopt-refill-2026-12-05: refill source pruned of 1 quoted item(s)\n\ndiff --git a/docs/backlog/follow-ups.md b/docs/backlog/follow-ups.md\nindex a07f716..42902a1 100644\n--- a/docs/backlog/follow-ups.md\n+++ b/docs/backlog/follow-ups.md\n@@ -5 +4,0 @@\n-- 2026-12-01 (`a.md` P1): fix the dead link\n",
-          "tree": "40b01d79a025bea4"
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "git",
@@ -897,8 +897,8 @@
             "main"
           ],
           "ok": true,
-          "out": "93bea4237c5fe2f2a60b97f33ab209050c05efc4",
-          "tree": "40b01d79a025bea4"
+          "out": "7045af7ef9c0a5f9eaa70d67a787131c6b363394",
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "git",
@@ -910,8 +910,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "d9ee3bc56c4d9e336d2479a50839db40299e6bd7",
-          "tree": "40b01d79a025bea4"
+          "out": "c1c28b5870a3e564ab42c7ccbc906453212f101f",
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "git",
@@ -923,8 +923,8 @@
             "main"
           ],
           "ok": true,
-          "out": "93bea4237c5fe2f2a60b97f33ab209050c05efc4",
-          "tree": "40b01d79a025bea4"
+          "out": "7045af7ef9c0a5f9eaa70d67a787131c6b363394",
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "git",
@@ -936,8 +936,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "d9ee3bc56c4d9e336d2479a50839db40299e6bd7",
-          "tree": "40b01d79a025bea4"
+          "out": "c1c28b5870a3e564ab42c7ccbc906453212f101f",
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "git",
@@ -952,7 +952,7 @@
           ],
           "ok": true,
           "out": "100644 bde0237a4df6fa4b1cb70c5608b725af95eb5d4e 0\tdocs/backlog/stories/opt-refill-2026-12-05.md\u0000",
-          "tree": "40b01d79a025bea4"
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "git",
@@ -965,7 +965,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "40b01d79a025bea4"
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "git",
@@ -983,7 +983,7 @@
           ],
           "ok": true,
           "out": "docs/backlog/done/opt-refill-2026-12-05.md\u0000docs/backlog/stories/opt-refill-2026-12-05.md\u0000",
-          "tree": "40b01d79a025bea4"
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "git",
@@ -997,8 +997,8 @@
             "docs/backlog/stories/opt-refill-2026-12-05.md"
           ],
           "ok": true,
-          "out": "[run/opt-refill-2026-12-05 84942a0] opt-refill-2026-12-05: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/opt-refill-2026-12-05.md (100%)",
-          "tree": "40b01d79a025bea4"
+          "out": "[run/opt-refill-2026-12-05 2002654] opt-refill-2026-12-05: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/opt-refill-2026-12-05.md (100%)",
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "git",
@@ -1011,7 +1011,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "40b01d79a025bea4"
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "git",
@@ -1023,8 +1023,8 @@
             "main"
           ],
           "ok": true,
-          "out": "93bea4237c5fe2f2a60b97f33ab209050c05efc4",
-          "tree": "40b01d79a025bea4"
+          "out": "7045af7ef9c0a5f9eaa70d67a787131c6b363394",
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "git",
@@ -1036,8 +1036,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "84942a09a6fa37a8a419f664c4348e3e09521783",
-          "tree": "40b01d79a025bea4"
+          "out": "2002654f0b34ef540075d81e81522d516fdba362",
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "gitRaw",
@@ -1049,7 +1049,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "40b01d79a025bea4"
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "git",
@@ -1064,7 +1064,7 @@
           ],
           "ok": true,
           "out": "Merge made by the 'ort' strategy.\n docs/backlog/{stories => done}/opt-refill-2026-12-05.md |  0\n docs/backlog/follow-ups.md                              |  1 -\n docs/backlog/stories/opt-a.md                           | 17 +++++++++++++++++\n work/opt-refill-2026-12-05-1.md                         |  1 +\n 4 files changed, 18 insertions(+), 1 deletion(-)\n rename docs/backlog/{stories => done}/opt-refill-2026-12-05.md (100%)\n create mode 100644 docs/backlog/stories/opt-a.md\n create mode 100644 work/opt-refill-2026-12-05-1.md",
-          "tree": "40b01d79a025bea4"
+          "tree": "61f7bdee0cbfb84b"
         },
         {
           "runner": "gitRaw",
@@ -1086,7 +1086,7 @@
           ],
           "ok": true,
           "out": "\u001eopt-refill-2026-12-05: done, its story file moved to docs/backlog/done/\n\ndiff --git a/docs/backlog/stories/opt-refill-2026-12-05.md b/docs/backlog/done/opt-refill-2026-12-05.md\nsimilarity index 100%\nrename from docs/backlog/stories/opt-refill-2026-12-05.md\nrename to docs/backlog/done/opt-refill-2026-12-05.md\n\u001eopt-refill-2026-12-05: phase 1\n\ndiff --git a/docs/backlog/stories/opt-a.md b/docs/backlog/stories/opt-a.md\nnew file mode 100644\nindex 0000000..d684256\n--- /dev/null\n+++ b/docs/backlog/stories/opt-a.md\n@@ -0,0 +1,17 @@\n+---\n+{\n+  \"epic\": \"opt.md\",\n+  \"after\": [],\n+  \"related\": [],\n+  \"effort\": \"high\",\n+  \"size\": null,\n+  \"defer_until\": null,\n+  \"kind\": \"dead-code\",\n+  \"audit\": \"auto\"\n+}\n+---\n+The part opt-a covers.\n+\n+## Definition of Done\n+\n+- The part is done.\ndiff --git a/work/opt-refill-2026-12-05-1.md b/work/opt-refill-2026-12-05-1.md\nnew file mode 100644\nindex 0000000..d19d11b\n--- /dev/null\n+++ b/work/opt-refill-2026-12-05-1.md\n@@ -0,0 +1 @@\n+opt-refill-2026-12-05 phase 1\n\u001eopt-refill-2026-12-05: refill source pruned of 1 quoted item(s)\n\ndiff --git a/docs/backlog/follow-ups.md b/docs/backlog/follow-ups.md\nindex a07f716..42902a1 100644\n--- a/docs/backlog/follow-ups.md\n+++ b/docs/backlog/follow-ups.md\n@@ -5 +4,0 @@\n-- 2026-12-01 (`a.md` P1): fix the dead link\n",
-          "tree": "66db1e84062be392"
+          "tree": "40432e12ef98dd14"
         },
         {
           "runner": "git",
@@ -1096,8 +1096,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "33ccc2586ca917dbddc10f95c790457e73a2ab64",
-          "tree": "66db1e84062be392"
+          "out": "d5f75672bc7cad7887acb6a9c0943bdbff5050ac",
+          "tree": "40432e12ef98dd14"
         },
         {
           "runner": "gitRaw",
@@ -1106,23 +1106,23 @@
             "diff",
             "--name-only",
             "-z",
-            "33ccc2586ca917dbddc10f95c790457e73a2ab64^1",
-            "33ccc2586ca917dbddc10f95c790457e73a2ab64"
+            "d5f75672bc7cad7887acb6a9c0943bdbff5050ac^1",
+            "d5f75672bc7cad7887acb6a9c0943bdbff5050ac"
           ],
           "ok": true,
           "out": "docs/backlog/done/opt-refill-2026-12-05.md\u0000docs/backlog/follow-ups.md\u0000docs/backlog/stories/opt-a.md\u0000work/opt-refill-2026-12-05-1.md\u0000",
-          "tree": "66db1e84062be392"
+          "tree": "40432e12ef98dd14"
         },
         {
           "runner": "git",
           "cwd": "<root>",
           "args": [
             "show",
-            "33ccc2586ca917dbddc10f95c790457e73a2ab64:scripts/lib/backlog-store-version.json"
+            "d5f75672bc7cad7887acb6a9c0943bdbff5050ac:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "66db1e84062be392"
+          "out": "{ \"version\": 10 }",
+          "tree": "40432e12ef98dd14"
         },
         {
           "runner": "git",
@@ -1134,8 +1134,8 @@
             "main"
           ],
           "ok": true,
-          "out": "33ccc2586ca917dbddc10f95c790457e73a2ab64",
-          "tree": "66db1e84062be392"
+          "out": "d5f75672bc7cad7887acb6a9c0943bdbff5050ac",
+          "tree": "40432e12ef98dd14"
         },
         {
           "runner": "git",
@@ -1147,8 +1147,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "84942a09a6fa37a8a419f664c4348e3e09521783",
-          "tree": "66db1e84062be392"
+          "out": "2002654f0b34ef540075d81e81522d516fdba362",
+          "tree": "40432e12ef98dd14"
         },
         {
           "runner": "git",
@@ -1160,8 +1160,8 @@
             "main"
           ],
           "ok": true,
-          "out": "33ccc2586ca917dbddc10f95c790457e73a2ab64",
-          "tree": "66db1e84062be392"
+          "out": "d5f75672bc7cad7887acb6a9c0943bdbff5050ac",
+          "tree": "40432e12ef98dd14"
         },
         {
           "runner": "git",
@@ -1173,8 +1173,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "84942a09a6fa37a8a419f664c4348e3e09521783",
-          "tree": "66db1e84062be392"
+          "out": "2002654f0b34ef540075d81e81522d516fdba362",
+          "tree": "40432e12ef98dd14"
         },
         {
           "runner": "git",
@@ -1186,8 +1186,8 @@
             "refs/heads/run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "84942a09a6fa37a8a419f664c4348e3e09521783",
-          "tree": "66db1e84062be392"
+          "out": "2002654f0b34ef540075d81e81522d516fdba362",
+          "tree": "40432e12ef98dd14"
         },
         {
           "runner": "git",
@@ -1199,7 +1199,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "66db1e84062be392"
+          "tree": "40432e12ef98dd14"
         },
         {
           "runner": "git",
@@ -1210,8 +1210,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "Deleted branch run/opt-refill-2026-12-05 (was 84942a0).",
-          "tree": "66db1e84062be392"
+          "out": "Deleted branch run/opt-refill-2026-12-05 (was 2002654).",
+          "tree": "40432e12ef98dd14"
         },
         {
           "runner": "git",
@@ -1223,7 +1223,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "66db1e84062be392"
+          "tree": "40432e12ef98dd14"
         },
         {
           "runner": "git",
@@ -1235,7 +1235,7 @@
           ],
           "ok": true,
           "out": "4",
-          "tree": "66db1e84062be392"
+          "tree": "40432e12ef98dd14"
         },
         {
           "runner": "git",
@@ -1247,7 +1247,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "66db1e84062be392"
+          "tree": "40432e12ef98dd14"
         }
       ]
     },
@@ -1258,7 +1258,7 @@
           ".gitignore": "wt/\ntmp/\n",
           "docs/backlog/epics/opt.md": "# opt.md\n\n**Status:** READY, 2026-12-01.\n**Priority:** 1\n**Standing:** stories 5\n\n## Charter\n\nMake the tools faster.\n\n## Refill\n\n### Phases\n\n- **P1, the scout and the writer.** Units: R1, R2.\n\n### Units\n\n**R1 Scout.** Agent `scout`, `model: sonnet`, effort `high`.\n(1) Search the charter's ground for story `{story}`.\n\n**R2 Writer.** Agent `worker`, `model: opus`, effort `high`.\n(1) Write the stories the scout found.\n\n### Definition of Done\n\n- The stories are written.\n",
           "docs/backlog/stories/opt-refill-2026-12-05.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": null,\n  \"defer_until\": null,\n  \"kind\": \"refill\",\n  \"standing\": \"opt.md\"\n}\n---\nThe refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n",
-          "scripts/lib/backlog-store-version.json": "{ \"version\": 9 }\n"
+          "scripts/lib/backlog-store-version.json": "{ \"version\": 10 }\n"
         }
       },
       "calls": [
@@ -1270,8 +1270,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "e56a2c6103135436"
+          "out": "{ \"version\": 10 }",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1281,8 +1281,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "e56a2c6103135436"
+          "out": "{ \"version\": 10 }",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1297,8 +1297,8 @@
             "main"
           ],
           "ok": true,
-          "out": "HEAD is now at 63fa2ec the backlog",
-          "tree": "e56a2c6103135436"
+          "out": "HEAD is now at 02fba95 the backlog",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1310,7 +1310,7 @@
           ],
           "ok": true,
           "out": "Already up to date.",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1323,7 +1323,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1336,7 +1336,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1351,7 +1351,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1366,7 +1366,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "gitRaw",
@@ -1378,7 +1378,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1392,7 +1392,7 @@
           "ok": false,
           "out": "",
           "reason": "other",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1404,8 +1404,8 @@
             "main"
           ],
           "ok": true,
-          "out": "63fa2ec070dddc3a714e525caf880e9a795b8ae8",
-          "tree": "e56a2c6103135436"
+          "out": "02fba95224d3f34fc89e8a71c63d356a9be79afb",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1417,8 +1417,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "f7e1bd419edab6baed48e39640ab88f4bf88bcb4",
-          "tree": "e56a2c6103135436"
+          "out": "7b486398a8024cced2f74a9d3264d4293a932bdc",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1429,8 +1429,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "63fa2ec070dddc3a714e525caf880e9a795b8ae8",
-          "tree": "e56a2c6103135436"
+          "out": "02fba95224d3f34fc89e8a71c63d356a9be79afb",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1440,14 +1440,14 @@
             "--name-only",
             "-z",
             "--diff-filter=A",
-            "63fa2ec070dddc3a714e525caf880e9a795b8ae8",
+            "02fba95224d3f34fc89e8a71c63d356a9be79afb",
             "HEAD",
             "--",
             "docs/backlog/stories"
           ],
           "ok": true,
           "out": "docs/backlog/stories/opt-a.md\u0000",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1459,8 +1459,8 @@
             "main"
           ],
           "ok": true,
-          "out": "63fa2ec070dddc3a714e525caf880e9a795b8ae8",
-          "tree": "e56a2c6103135436"
+          "out": "02fba95224d3f34fc89e8a71c63d356a9be79afb",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1472,8 +1472,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "f7e1bd419edab6baed48e39640ab88f4bf88bcb4",
-          "tree": "e56a2c6103135436"
+          "out": "7b486398a8024cced2f74a9d3264d4293a932bdc",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "gitRaw",
@@ -1495,7 +1495,7 @@
           ],
           "ok": true,
           "out": "\u001eopt-refill-2026-12-05: phase 1\n\ndiff --git a/docs/backlog/stories/opt-a.md b/docs/backlog/stories/opt-a.md\nnew file mode 100644\nindex 0000000..d684256\n--- /dev/null\n+++ b/docs/backlog/stories/opt-a.md\n@@ -0,0 +1,17 @@\n+---\n+{\n+  \"epic\": \"opt.md\",\n+  \"after\": [],\n+  \"related\": [],\n+  \"effort\": \"high\",\n+  \"size\": null,\n+  \"defer_until\": null,\n+  \"kind\": \"dead-code\",\n+  \"audit\": \"auto\"\n+}\n+---\n+The part opt-a covers.\n+\n+## Definition of Done\n+\n+- The part is done.\ndiff --git a/work/opt-refill-2026-12-05-1.md b/work/opt-refill-2026-12-05-1.md\nnew file mode 100644\nindex 0000000..d19d11b\n--- /dev/null\n+++ b/work/opt-refill-2026-12-05-1.md\n@@ -0,0 +1 @@\n+opt-refill-2026-12-05 phase 1\n",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1507,8 +1507,8 @@
             "main"
           ],
           "ok": true,
-          "out": "63fa2ec070dddc3a714e525caf880e9a795b8ae8",
-          "tree": "e56a2c6103135436"
+          "out": "02fba95224d3f34fc89e8a71c63d356a9be79afb",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1520,8 +1520,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "f7e1bd419edab6baed48e39640ab88f4bf88bcb4",
-          "tree": "e56a2c6103135436"
+          "out": "7b486398a8024cced2f74a9d3264d4293a932bdc",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1533,8 +1533,8 @@
             "main"
           ],
           "ok": true,
-          "out": "63fa2ec070dddc3a714e525caf880e9a795b8ae8",
-          "tree": "e56a2c6103135436"
+          "out": "02fba95224d3f34fc89e8a71c63d356a9be79afb",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1546,8 +1546,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "f7e1bd419edab6baed48e39640ab88f4bf88bcb4",
-          "tree": "e56a2c6103135436"
+          "out": "7b486398a8024cced2f74a9d3264d4293a932bdc",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1562,7 +1562,7 @@
           ],
           "ok": true,
           "out": "100644 bde0237a4df6fa4b1cb70c5608b725af95eb5d4e 0\tdocs/backlog/stories/opt-refill-2026-12-05.md\u0000",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1575,7 +1575,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1593,7 +1593,7 @@
           ],
           "ok": true,
           "out": "docs/backlog/done/opt-refill-2026-12-05.md\u0000docs/backlog/stories/opt-refill-2026-12-05.md\u0000",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1607,8 +1607,8 @@
             "docs/backlog/stories/opt-refill-2026-12-05.md"
           ],
           "ok": true,
-          "out": "[run/opt-refill-2026-12-05 b71c6cd] opt-refill-2026-12-05: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/opt-refill-2026-12-05.md (100%)",
-          "tree": "e56a2c6103135436"
+          "out": "[run/opt-refill-2026-12-05 e40bb9a] opt-refill-2026-12-05: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/opt-refill-2026-12-05.md (100%)",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1621,7 +1621,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1633,8 +1633,8 @@
             "main"
           ],
           "ok": true,
-          "out": "63fa2ec070dddc3a714e525caf880e9a795b8ae8",
-          "tree": "e56a2c6103135436"
+          "out": "02fba95224d3f34fc89e8a71c63d356a9be79afb",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1646,8 +1646,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "b71c6cddfcd6cafa26b9ff456d4e7c8ee3f4abd4",
-          "tree": "e56a2c6103135436"
+          "out": "e40bb9a2fc97c59db22ba8a5c7793ed86701d686",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "gitRaw",
@@ -1659,7 +1659,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1674,7 +1674,7 @@
           ],
           "ok": true,
           "out": "Merge made by the 'ort' strategy.\n docs/backlog/{stories => done}/opt-refill-2026-12-05.md |  0\n docs/backlog/stories/opt-a.md                           | 17 +++++++++++++++++\n work/opt-refill-2026-12-05-1.md                         |  1 +\n 3 files changed, 18 insertions(+)\n rename docs/backlog/{stories => done}/opt-refill-2026-12-05.md (100%)\n create mode 100644 docs/backlog/stories/opt-a.md\n create mode 100644 work/opt-refill-2026-12-05-1.md",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "gitRaw",
@@ -1696,7 +1696,7 @@
           ],
           "ok": true,
           "out": "\u001eopt-refill-2026-12-05: done, its story file moved to docs/backlog/done/\n\ndiff --git a/docs/backlog/stories/opt-refill-2026-12-05.md b/docs/backlog/done/opt-refill-2026-12-05.md\nsimilarity index 100%\nrename from docs/backlog/stories/opt-refill-2026-12-05.md\nrename to docs/backlog/done/opt-refill-2026-12-05.md\n\u001eopt-refill-2026-12-05: phase 1\n\ndiff --git a/docs/backlog/stories/opt-a.md b/docs/backlog/stories/opt-a.md\nnew file mode 100644\nindex 0000000..d684256\n--- /dev/null\n+++ b/docs/backlog/stories/opt-a.md\n@@ -0,0 +1,17 @@\n+---\n+{\n+  \"epic\": \"opt.md\",\n+  \"after\": [],\n+  \"related\": [],\n+  \"effort\": \"high\",\n+  \"size\": null,\n+  \"defer_until\": null,\n+  \"kind\": \"dead-code\",\n+  \"audit\": \"auto\"\n+}\n+---\n+The part opt-a covers.\n+\n+## Definition of Done\n+\n+- The part is done.\ndiff --git a/work/opt-refill-2026-12-05-1.md b/work/opt-refill-2026-12-05-1.md\nnew file mode 100644\nindex 0000000..d19d11b\n--- /dev/null\n+++ b/work/opt-refill-2026-12-05-1.md\n@@ -0,0 +1 @@\n+opt-refill-2026-12-05 phase 1\n",
-          "tree": "7206e68a4d86d3be"
+          "tree": "d78b471994339433"
         },
         {
           "runner": "git",
@@ -1706,8 +1706,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "db777b6d1abfeb8fae5390ed5fc82aba6584720a",
-          "tree": "7206e68a4d86d3be"
+          "out": "67a755b34ba353b4d87711de50e1d1c363d59143",
+          "tree": "d78b471994339433"
         },
         {
           "runner": "gitRaw",
@@ -1716,23 +1716,23 @@
             "diff",
             "--name-only",
             "-z",
-            "db777b6d1abfeb8fae5390ed5fc82aba6584720a^1",
-            "db777b6d1abfeb8fae5390ed5fc82aba6584720a"
+            "67a755b34ba353b4d87711de50e1d1c363d59143^1",
+            "67a755b34ba353b4d87711de50e1d1c363d59143"
           ],
           "ok": true,
           "out": "docs/backlog/done/opt-refill-2026-12-05.md\u0000docs/backlog/stories/opt-a.md\u0000work/opt-refill-2026-12-05-1.md\u0000",
-          "tree": "7206e68a4d86d3be"
+          "tree": "d78b471994339433"
         },
         {
           "runner": "git",
           "cwd": "<root>",
           "args": [
             "show",
-            "db777b6d1abfeb8fae5390ed5fc82aba6584720a:scripts/lib/backlog-store-version.json"
+            "67a755b34ba353b4d87711de50e1d1c363d59143:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "7206e68a4d86d3be"
+          "out": "{ \"version\": 10 }",
+          "tree": "d78b471994339433"
         },
         {
           "runner": "git",
@@ -1744,8 +1744,8 @@
             "main"
           ],
           "ok": true,
-          "out": "db777b6d1abfeb8fae5390ed5fc82aba6584720a",
-          "tree": "7206e68a4d86d3be"
+          "out": "67a755b34ba353b4d87711de50e1d1c363d59143",
+          "tree": "d78b471994339433"
         },
         {
           "runner": "git",
@@ -1757,8 +1757,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "b71c6cddfcd6cafa26b9ff456d4e7c8ee3f4abd4",
-          "tree": "7206e68a4d86d3be"
+          "out": "e40bb9a2fc97c59db22ba8a5c7793ed86701d686",
+          "tree": "d78b471994339433"
         },
         {
           "runner": "git",
@@ -1770,8 +1770,8 @@
             "main"
           ],
           "ok": true,
-          "out": "db777b6d1abfeb8fae5390ed5fc82aba6584720a",
-          "tree": "7206e68a4d86d3be"
+          "out": "67a755b34ba353b4d87711de50e1d1c363d59143",
+          "tree": "d78b471994339433"
         },
         {
           "runner": "git",
@@ -1783,8 +1783,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "b71c6cddfcd6cafa26b9ff456d4e7c8ee3f4abd4",
-          "tree": "7206e68a4d86d3be"
+          "out": "e40bb9a2fc97c59db22ba8a5c7793ed86701d686",
+          "tree": "d78b471994339433"
         },
         {
           "runner": "git",
@@ -1796,8 +1796,8 @@
             "refs/heads/run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "b71c6cddfcd6cafa26b9ff456d4e7c8ee3f4abd4",
-          "tree": "7206e68a4d86d3be"
+          "out": "e40bb9a2fc97c59db22ba8a5c7793ed86701d686",
+          "tree": "d78b471994339433"
         },
         {
           "runner": "git",
@@ -1809,7 +1809,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "7206e68a4d86d3be"
+          "tree": "d78b471994339433"
         },
         {
           "runner": "git",
@@ -1820,8 +1820,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "Deleted branch run/opt-refill-2026-12-05 (was b71c6cd).",
-          "tree": "7206e68a4d86d3be"
+          "out": "Deleted branch run/opt-refill-2026-12-05 (was e40bb9a).",
+          "tree": "d78b471994339433"
         },
         {
           "runner": "git",
@@ -1833,7 +1833,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "7206e68a4d86d3be"
+          "tree": "d78b471994339433"
         },
         {
           "runner": "git",
@@ -1845,7 +1845,7 @@
           ],
           "ok": true,
           "out": "3",
-          "tree": "7206e68a4d86d3be"
+          "tree": "d78b471994339433"
         },
         {
           "runner": "git",
@@ -1857,7 +1857,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "7206e68a4d86d3be"
+          "tree": "d78b471994339433"
         }
       ]
     },
@@ -1868,7 +1868,7 @@
           ".gitignore": "wt/\ntmp/\n",
           "docs/backlog/epics/opt.md": "# opt.md\n\n**Status:** READY, 2026-12-01.\n**Priority:** 1\n**Standing:** stories 5\n\n## Charter\n\nMake the tools faster.\n\n## Refill\n\n### Phases\n\n- **P1, the scout and the writer.** Units: R1, R2.\n\n### Units\n\n**R1 Scout.** Agent `scout`, `model: sonnet`, effort `high`.\n(1) Search the charter's ground for story `{story}`.\n\n**R2 Writer.** Agent `worker`, `model: opus`, effort `high`.\n(1) Write the stories the scout found.\n\n### Definition of Done\n\n- The stories are written.\n",
           "docs/backlog/stories/opt-refill-2026-12-05.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": null,\n  \"defer_until\": null,\n  \"kind\": \"refill\",\n  \"standing\": \"opt.md\"\n}\n---\nThe refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n",
-          "scripts/lib/backlog-store-version.json": "{ \"version\": 9 }\n"
+          "scripts/lib/backlog-store-version.json": "{ \"version\": 10 }\n"
         }
       },
       "calls": [
@@ -1880,8 +1880,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "e56a2c6103135436"
+          "out": "{ \"version\": 10 }",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1891,8 +1891,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "e56a2c6103135436"
+          "out": "{ \"version\": 10 }",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1907,8 +1907,8 @@
             "main"
           ],
           "ok": true,
-          "out": "HEAD is now at 63fa2ec the backlog",
-          "tree": "e56a2c6103135436"
+          "out": "HEAD is now at 02fba95 the backlog",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1920,7 +1920,7 @@
           ],
           "ok": true,
           "out": "Already up to date.",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1933,7 +1933,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1945,7 +1945,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1960,7 +1960,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -1975,7 +1975,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "gitRaw",
@@ -1987,7 +1987,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2001,7 +2001,7 @@
           "ok": false,
           "out": "",
           "reason": "other",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2013,8 +2013,8 @@
             "main"
           ],
           "ok": true,
-          "out": "63fa2ec070dddc3a714e525caf880e9a795b8ae8",
-          "tree": "e56a2c6103135436"
+          "out": "02fba95224d3f34fc89e8a71c63d356a9be79afb",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2026,8 +2026,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "3baa01df0c5287856abb7fa7ef64631ff3661e13",
-          "tree": "e56a2c6103135436"
+          "out": "2b0b5bd54e754ed41362261d89f5d0bcba80442c",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2038,8 +2038,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "63fa2ec070dddc3a714e525caf880e9a795b8ae8",
-          "tree": "e56a2c6103135436"
+          "out": "02fba95224d3f34fc89e8a71c63d356a9be79afb",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2049,14 +2049,14 @@
             "--name-only",
             "-z",
             "--diff-filter=A",
-            "63fa2ec070dddc3a714e525caf880e9a795b8ae8",
+            "02fba95224d3f34fc89e8a71c63d356a9be79afb",
             "HEAD",
             "--",
             "docs/backlog/stories"
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2068,8 +2068,8 @@
             "main"
           ],
           "ok": true,
-          "out": "63fa2ec070dddc3a714e525caf880e9a795b8ae8",
-          "tree": "e56a2c6103135436"
+          "out": "02fba95224d3f34fc89e8a71c63d356a9be79afb",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2081,8 +2081,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "3baa01df0c5287856abb7fa7ef64631ff3661e13",
-          "tree": "e56a2c6103135436"
+          "out": "2b0b5bd54e754ed41362261d89f5d0bcba80442c",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "gitRaw",
@@ -2104,7 +2104,7 @@
           ],
           "ok": true,
           "out": "\u001eopt-refill-2026-12-05: phase 1\n\ndiff --git a/work/opt-refill-2026-12-05-1.md b/work/opt-refill-2026-12-05-1.md\nnew file mode 100644\nindex 0000000..d19d11b\n--- /dev/null\n+++ b/work/opt-refill-2026-12-05-1.md\n@@ -0,0 +1 @@\n+opt-refill-2026-12-05 phase 1\n",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2116,8 +2116,8 @@
             "main"
           ],
           "ok": true,
-          "out": "63fa2ec070dddc3a714e525caf880e9a795b8ae8",
-          "tree": "e56a2c6103135436"
+          "out": "02fba95224d3f34fc89e8a71c63d356a9be79afb",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2129,8 +2129,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "3baa01df0c5287856abb7fa7ef64631ff3661e13",
-          "tree": "e56a2c6103135436"
+          "out": "2b0b5bd54e754ed41362261d89f5d0bcba80442c",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2142,8 +2142,8 @@
             "main"
           ],
           "ok": true,
-          "out": "63fa2ec070dddc3a714e525caf880e9a795b8ae8",
-          "tree": "e56a2c6103135436"
+          "out": "02fba95224d3f34fc89e8a71c63d356a9be79afb",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2155,8 +2155,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "3baa01df0c5287856abb7fa7ef64631ff3661e13",
-          "tree": "e56a2c6103135436"
+          "out": "2b0b5bd54e754ed41362261d89f5d0bcba80442c",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2171,7 +2171,7 @@
           ],
           "ok": true,
           "out": "100644 bde0237a4df6fa4b1cb70c5608b725af95eb5d4e 0\tdocs/backlog/stories/opt-refill-2026-12-05.md\u0000",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2184,7 +2184,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2202,7 +2202,7 @@
           ],
           "ok": true,
           "out": "docs/backlog/done/opt-refill-2026-12-05.md\u0000docs/backlog/stories/opt-refill-2026-12-05.md\u0000",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2216,8 +2216,8 @@
             "docs/backlog/stories/opt-refill-2026-12-05.md"
           ],
           "ok": true,
-          "out": "[run/opt-refill-2026-12-05 2b0328e] opt-refill-2026-12-05: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/opt-refill-2026-12-05.md (100%)",
-          "tree": "e56a2c6103135436"
+          "out": "[run/opt-refill-2026-12-05 c5d9c83] opt-refill-2026-12-05: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/opt-refill-2026-12-05.md (100%)",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2230,7 +2230,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2242,8 +2242,8 @@
             "main"
           ],
           "ok": true,
-          "out": "63fa2ec070dddc3a714e525caf880e9a795b8ae8",
-          "tree": "e56a2c6103135436"
+          "out": "02fba95224d3f34fc89e8a71c63d356a9be79afb",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2255,8 +2255,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "2b0328e0bee179b72d8bb7aa50638c4319de5254",
-          "tree": "e56a2c6103135436"
+          "out": "c5d9c83ad8d2cc47df51648329461672022b3049",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "gitRaw",
@@ -2268,7 +2268,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2283,7 +2283,7 @@
           ],
           "ok": true,
           "out": "Merge made by the 'ort' strategy.\n docs/backlog/{stories => done}/opt-refill-2026-12-05.md | 0\n work/opt-refill-2026-12-05-1.md                         | 1 +\n 2 files changed, 1 insertion(+)\n rename docs/backlog/{stories => done}/opt-refill-2026-12-05.md (100%)\n create mode 100644 work/opt-refill-2026-12-05-1.md",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "gitRaw",
@@ -2305,7 +2305,7 @@
           ],
           "ok": true,
           "out": "\u001eopt-refill-2026-12-05: done, its story file moved to docs/backlog/done/\n\ndiff --git a/docs/backlog/stories/opt-refill-2026-12-05.md b/docs/backlog/done/opt-refill-2026-12-05.md\nsimilarity index 100%\nrename from docs/backlog/stories/opt-refill-2026-12-05.md\nrename to docs/backlog/done/opt-refill-2026-12-05.md\n\u001eopt-refill-2026-12-05: phase 1\n\ndiff --git a/work/opt-refill-2026-12-05-1.md b/work/opt-refill-2026-12-05-1.md\nnew file mode 100644\nindex 0000000..d19d11b\n--- /dev/null\n+++ b/work/opt-refill-2026-12-05-1.md\n@@ -0,0 +1 @@\n+opt-refill-2026-12-05 phase 1\n",
-          "tree": "e70f9dc254aa7fd2"
+          "tree": "5657ecdd25071da0"
         },
         {
           "runner": "git",
@@ -2315,8 +2315,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "8a8a3614b745679f697d892e06923207565f1dd0",
-          "tree": "e70f9dc254aa7fd2"
+          "out": "bdcbfc85ebeb530132ef2984ea251d0ce57626a9",
+          "tree": "5657ecdd25071da0"
         },
         {
           "runner": "gitRaw",
@@ -2325,23 +2325,23 @@
             "diff",
             "--name-only",
             "-z",
-            "8a8a3614b745679f697d892e06923207565f1dd0^1",
-            "8a8a3614b745679f697d892e06923207565f1dd0"
+            "bdcbfc85ebeb530132ef2984ea251d0ce57626a9^1",
+            "bdcbfc85ebeb530132ef2984ea251d0ce57626a9"
           ],
           "ok": true,
           "out": "docs/backlog/done/opt-refill-2026-12-05.md\u0000work/opt-refill-2026-12-05-1.md\u0000",
-          "tree": "e70f9dc254aa7fd2"
+          "tree": "5657ecdd25071da0"
         },
         {
           "runner": "git",
           "cwd": "<root>",
           "args": [
             "show",
-            "8a8a3614b745679f697d892e06923207565f1dd0:scripts/lib/backlog-store-version.json"
+            "bdcbfc85ebeb530132ef2984ea251d0ce57626a9:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "e70f9dc254aa7fd2"
+          "out": "{ \"version\": 10 }",
+          "tree": "5657ecdd25071da0"
         },
         {
           "runner": "git",
@@ -2353,8 +2353,8 @@
             "main"
           ],
           "ok": true,
-          "out": "8a8a3614b745679f697d892e06923207565f1dd0",
-          "tree": "e70f9dc254aa7fd2"
+          "out": "bdcbfc85ebeb530132ef2984ea251d0ce57626a9",
+          "tree": "5657ecdd25071da0"
         },
         {
           "runner": "git",
@@ -2366,8 +2366,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "2b0328e0bee179b72d8bb7aa50638c4319de5254",
-          "tree": "e70f9dc254aa7fd2"
+          "out": "c5d9c83ad8d2cc47df51648329461672022b3049",
+          "tree": "5657ecdd25071da0"
         },
         {
           "runner": "git",
@@ -2379,8 +2379,8 @@
             "main"
           ],
           "ok": true,
-          "out": "8a8a3614b745679f697d892e06923207565f1dd0",
-          "tree": "e70f9dc254aa7fd2"
+          "out": "bdcbfc85ebeb530132ef2984ea251d0ce57626a9",
+          "tree": "5657ecdd25071da0"
         },
         {
           "runner": "git",
@@ -2392,8 +2392,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "2b0328e0bee179b72d8bb7aa50638c4319de5254",
-          "tree": "e70f9dc254aa7fd2"
+          "out": "c5d9c83ad8d2cc47df51648329461672022b3049",
+          "tree": "5657ecdd25071da0"
         },
         {
           "runner": "git",
@@ -2405,8 +2405,8 @@
             "refs/heads/run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "2b0328e0bee179b72d8bb7aa50638c4319de5254",
-          "tree": "e70f9dc254aa7fd2"
+          "out": "c5d9c83ad8d2cc47df51648329461672022b3049",
+          "tree": "5657ecdd25071da0"
         },
         {
           "runner": "git",
@@ -2418,7 +2418,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e70f9dc254aa7fd2"
+          "tree": "5657ecdd25071da0"
         },
         {
           "runner": "git",
@@ -2429,8 +2429,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "Deleted branch run/opt-refill-2026-12-05 (was 2b0328e).",
-          "tree": "e70f9dc254aa7fd2"
+          "out": "Deleted branch run/opt-refill-2026-12-05 (was c5d9c83).",
+          "tree": "5657ecdd25071da0"
         },
         {
           "runner": "git",
@@ -2442,7 +2442,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e70f9dc254aa7fd2"
+          "tree": "5657ecdd25071da0"
         },
         {
           "runner": "git",
@@ -2454,7 +2454,7 @@
           ],
           "ok": true,
           "out": "3",
-          "tree": "e70f9dc254aa7fd2"
+          "tree": "5657ecdd25071da0"
         },
         {
           "runner": "git",
@@ -2466,7 +2466,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e70f9dc254aa7fd2"
+          "tree": "5657ecdd25071da0"
         }
       ]
     },
@@ -2477,7 +2477,7 @@
           ".gitignore": "wt/\ntmp/\n",
           "docs/backlog/epics/opt.md": "# opt.md\n\n**Status:** READY, 2026-12-01.\n**Priority:** 1\n**Standing:** stories 5\n\n## Charter\n\nMake the tools faster.\n\n## Refill\n\n### Phases\n\n- **P1, the scout and the writer.** Units: R1, R2.\n\n### Units\n\n**R1 Scout.** Agent `scout`, `model: sonnet`, effort `high`.\n(1) Search the charter's ground for story `{story}`.\n\n**R2 Writer.** Agent `worker`, `model: opus`, effort `high`.\n(1) Write the stories the scout found.\n\n### Definition of Done\n\n- The stories are written.\n",
           "docs/backlog/stories/opt-refill-2026-12-05.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": null,\n  \"defer_until\": null,\n  \"kind\": \"refill\",\n  \"standing\": \"opt.md\"\n}\n---\nThe refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n",
-          "scripts/lib/backlog-store-version.json": "{ \"version\": 9 }\n"
+          "scripts/lib/backlog-store-version.json": "{ \"version\": 10 }\n"
         }
       },
       "calls": [
@@ -2489,8 +2489,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "e56a2c6103135436"
+          "out": "{ \"version\": 10 }",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2500,8 +2500,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "e56a2c6103135436"
+          "out": "{ \"version\": 10 }",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2516,8 +2516,8 @@
             "main"
           ],
           "ok": true,
-          "out": "HEAD is now at 63fa2ec the backlog",
-          "tree": "e56a2c6103135436"
+          "out": "HEAD is now at 02fba95 the backlog",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2529,7 +2529,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2544,7 +2544,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2556,7 +2556,7 @@
           ],
           "ok": true,
           "out": "Already up to date.",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2569,7 +2569,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2582,7 +2582,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2597,7 +2597,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "gitRaw",
@@ -2609,7 +2609,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2619,8 +2619,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "43c015401cbd85119fa428aab3f051d019fab159",
-          "tree": "e56a2c6103135436"
+          "out": "318c3de6b0e6112cf5a43be18dcc03c97ed50b37",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2633,7 +2633,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2645,7 +2645,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2660,7 +2660,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2675,7 +2675,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "gitRaw",
@@ -2687,7 +2687,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2701,7 +2701,7 @@
           "ok": false,
           "out": "",
           "reason": "other",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2713,8 +2713,8 @@
             "main"
           ],
           "ok": true,
-          "out": "63fa2ec070dddc3a714e525caf880e9a795b8ae8",
-          "tree": "e56a2c6103135436"
+          "out": "02fba95224d3f34fc89e8a71c63d356a9be79afb",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2726,8 +2726,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "46cb90562ce8f21ebf00e243a1cd3f8d69d195a4",
-          "tree": "e56a2c6103135436"
+          "out": "32bbaab5186504fe33b999daeb36578825bfbb5c",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2738,8 +2738,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "63fa2ec070dddc3a714e525caf880e9a795b8ae8",
-          "tree": "e56a2c6103135436"
+          "out": "02fba95224d3f34fc89e8a71c63d356a9be79afb",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2749,14 +2749,14 @@
             "--name-only",
             "-z",
             "--diff-filter=A",
-            "63fa2ec070dddc3a714e525caf880e9a795b8ae8",
+            "02fba95224d3f34fc89e8a71c63d356a9be79afb",
             "HEAD",
             "--",
             "docs/backlog/stories"
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2768,8 +2768,8 @@
             "main"
           ],
           "ok": true,
-          "out": "63fa2ec070dddc3a714e525caf880e9a795b8ae8",
-          "tree": "e56a2c6103135436"
+          "out": "02fba95224d3f34fc89e8a71c63d356a9be79afb",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2781,8 +2781,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "46cb90562ce8f21ebf00e243a1cd3f8d69d195a4",
-          "tree": "e56a2c6103135436"
+          "out": "32bbaab5186504fe33b999daeb36578825bfbb5c",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "gitRaw",
@@ -2804,7 +2804,7 @@
           ],
           "ok": true,
           "out": "\u001eopt-refill-2026-12-05: phase 2\n\ndiff --git a/docs/plans/active/opt-refill-2026-12-05.md b/docs/plans/active/opt-refill-2026-12-05.md\ndeleted file mode 100644\nindex 82c657d..0000000\n--- a/docs/plans/active/opt-refill-2026-12-05.md\n+++ /dev/null\n@@ -1,31 +0,0 @@\n-# opt-refill-2026-12-05: handoff\n-\n-Phase 1 handed off.\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1 and D2, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/opt-refill-2026-12-05-2.md b/work/opt-refill-2026-12-05-2.md\nnew file mode 100644\nindex 0000000..ca4d50d\n--- /dev/null\n+++ b/work/opt-refill-2026-12-05-2.md\n@@ -0,0 +1 @@\n+opt-refill-2026-12-05 phase 2\n\u001eopt-refill-2026-12-05: phase 1\n\ndiff --git a/docs/plans/active/opt-refill-2026-12-05.md b/docs/plans/active/opt-refill-2026-12-05.md\nnew file mode 100644\nindex 0000000..82c657d\n--- /dev/null\n+++ b/docs/plans/active/opt-refill-2026-12-05.md\n@@ -0,0 +1,31 @@\n+# opt-refill-2026-12-05: handoff\n+\n+Phase 1 handed off.\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1 and D2, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/opt-refill-2026-12-05-1.md b/work/opt-refill-2026-12-05-1.md\nnew file mode 100644\nindex 0000000..d19d11b\n--- /dev/null\n+++ b/work/opt-refill-2026-12-05-1.md\n@@ -0,0 +1 @@\n+opt-refill-2026-12-05 phase 1\n\u001ethe run branch's epic\n\ndiff --git a/docs/backlog/epics/opt.md b/docs/backlog/epics/opt.md\nindex 5104c26..a10424d 100644\n--- a/docs/backlog/epics/opt.md\n+++ b/docs/backlog/epics/opt.md\n@@ -26,0 +27 @@ Make the tools faster.\n+- The scout's file for `{story}` is written.\n",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2816,8 +2816,8 @@
             "main"
           ],
           "ok": true,
-          "out": "63fa2ec070dddc3a714e525caf880e9a795b8ae8",
-          "tree": "e56a2c6103135436"
+          "out": "02fba95224d3f34fc89e8a71c63d356a9be79afb",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2829,8 +2829,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "46cb90562ce8f21ebf00e243a1cd3f8d69d195a4",
-          "tree": "e56a2c6103135436"
+          "out": "32bbaab5186504fe33b999daeb36578825bfbb5c",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2842,8 +2842,8 @@
             "main"
           ],
           "ok": true,
-          "out": "63fa2ec070dddc3a714e525caf880e9a795b8ae8",
-          "tree": "e56a2c6103135436"
+          "out": "02fba95224d3f34fc89e8a71c63d356a9be79afb",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2855,8 +2855,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "46cb90562ce8f21ebf00e243a1cd3f8d69d195a4",
-          "tree": "e56a2c6103135436"
+          "out": "32bbaab5186504fe33b999daeb36578825bfbb5c",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2871,7 +2871,7 @@
           ],
           "ok": true,
           "out": "100644 bde0237a4df6fa4b1cb70c5608b725af95eb5d4e 0\tdocs/backlog/stories/opt-refill-2026-12-05.md\u0000",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2884,7 +2884,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2902,7 +2902,7 @@
           ],
           "ok": true,
           "out": "docs/backlog/done/opt-refill-2026-12-05.md\u0000docs/backlog/stories/opt-refill-2026-12-05.md\u0000",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2916,8 +2916,8 @@
             "docs/backlog/stories/opt-refill-2026-12-05.md"
           ],
           "ok": true,
-          "out": "[run/opt-refill-2026-12-05 42bdfbf] opt-refill-2026-12-05: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/opt-refill-2026-12-05.md (100%)",
-          "tree": "e56a2c6103135436"
+          "out": "[run/opt-refill-2026-12-05 4bfec11] opt-refill-2026-12-05: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/opt-refill-2026-12-05.md (100%)",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2930,7 +2930,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2942,8 +2942,8 @@
             "main"
           ],
           "ok": true,
-          "out": "63fa2ec070dddc3a714e525caf880e9a795b8ae8",
-          "tree": "e56a2c6103135436"
+          "out": "02fba95224d3f34fc89e8a71c63d356a9be79afb",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2955,8 +2955,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "42bdfbfcb220ece49e126a1bf97de1eacfd8b00d",
-          "tree": "e56a2c6103135436"
+          "out": "4bfec11673808a4d6080eab3e499348940035744",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "gitRaw",
@@ -2968,7 +2968,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -2983,7 +2983,7 @@
           ],
           "ok": true,
           "out": "Merge made by the 'ort' strategy.\n docs/backlog/{stories => done}/opt-refill-2026-12-05.md | 0\n docs/backlog/epics/opt.md                               | 1 +\n work/opt-refill-2026-12-05-1.md                         | 1 +\n work/opt-refill-2026-12-05-2.md                         | 1 +\n 4 files changed, 3 insertions(+)\n rename docs/backlog/{stories => done}/opt-refill-2026-12-05.md (100%)\n create mode 100644 work/opt-refill-2026-12-05-1.md\n create mode 100644 work/opt-refill-2026-12-05-2.md",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "gitRaw",
@@ -3005,7 +3005,7 @@
           ],
           "ok": true,
           "out": "\u001eopt-refill-2026-12-05: done, its story file moved to docs/backlog/done/\n\ndiff --git a/docs/backlog/stories/opt-refill-2026-12-05.md b/docs/backlog/done/opt-refill-2026-12-05.md\nsimilarity index 100%\nrename from docs/backlog/stories/opt-refill-2026-12-05.md\nrename to docs/backlog/done/opt-refill-2026-12-05.md\n\u001eopt-refill-2026-12-05: phase 2\n\ndiff --git a/docs/plans/active/opt-refill-2026-12-05.md b/docs/plans/active/opt-refill-2026-12-05.md\ndeleted file mode 100644\nindex 82c657d..0000000\n--- a/docs/plans/active/opt-refill-2026-12-05.md\n+++ /dev/null\n@@ -1,31 +0,0 @@\n-# opt-refill-2026-12-05: handoff\n-\n-Phase 1 handed off.\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1 and D2, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/opt-refill-2026-12-05-2.md b/work/opt-refill-2026-12-05-2.md\nnew file mode 100644\nindex 0000000..ca4d50d\n--- /dev/null\n+++ b/work/opt-refill-2026-12-05-2.md\n@@ -0,0 +1 @@\n+opt-refill-2026-12-05 phase 2\n\u001eopt-refill-2026-12-05: phase 1\n\ndiff --git a/docs/plans/active/opt-refill-2026-12-05.md b/docs/plans/active/opt-refill-2026-12-05.md\nnew file mode 100644\nindex 0000000..82c657d\n--- /dev/null\n+++ b/docs/plans/active/opt-refill-2026-12-05.md\n@@ -0,0 +1,31 @@\n+# opt-refill-2026-12-05: handoff\n+\n+Phase 1 handed off.\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1 and D2, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/opt-refill-2026-12-05-1.md b/work/opt-refill-2026-12-05-1.md\nnew file mode 100644\nindex 0000000..d19d11b\n--- /dev/null\n+++ b/work/opt-refill-2026-12-05-1.md\n@@ -0,0 +1 @@\n+opt-refill-2026-12-05 phase 1\n\u001ethe run branch's epic\n\ndiff --git a/docs/backlog/epics/opt.md b/docs/backlog/epics/opt.md\nindex 5104c26..a10424d 100644\n--- a/docs/backlog/epics/opt.md\n+++ b/docs/backlog/epics/opt.md\n@@ -26,0 +27 @@ Make the tools faster.\n+- The scout's file for `{story}` is written.\n",
-          "tree": "e1012080e960536b"
+          "tree": "1e57a17640916418"
         },
         {
           "runner": "git",
@@ -3015,8 +3015,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "ef54a5616ba24af1bfb56a3dab33e7aefe17590d",
-          "tree": "e1012080e960536b"
+          "out": "09f04b2f49e0098363adb8161f52488dcbcf7724",
+          "tree": "1e57a17640916418"
         },
         {
           "runner": "gitRaw",
@@ -3025,23 +3025,23 @@
             "diff",
             "--name-only",
             "-z",
-            "ef54a5616ba24af1bfb56a3dab33e7aefe17590d^1",
-            "ef54a5616ba24af1bfb56a3dab33e7aefe17590d"
+            "09f04b2f49e0098363adb8161f52488dcbcf7724^1",
+            "09f04b2f49e0098363adb8161f52488dcbcf7724"
           ],
           "ok": true,
           "out": "docs/backlog/done/opt-refill-2026-12-05.md\u0000docs/backlog/epics/opt.md\u0000work/opt-refill-2026-12-05-1.md\u0000work/opt-refill-2026-12-05-2.md\u0000",
-          "tree": "e1012080e960536b"
+          "tree": "1e57a17640916418"
         },
         {
           "runner": "git",
           "cwd": "<root>",
           "args": [
             "show",
-            "ef54a5616ba24af1bfb56a3dab33e7aefe17590d:scripts/lib/backlog-store-version.json"
+            "09f04b2f49e0098363adb8161f52488dcbcf7724:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "e1012080e960536b"
+          "out": "{ \"version\": 10 }",
+          "tree": "1e57a17640916418"
         },
         {
           "runner": "git",
@@ -3053,8 +3053,8 @@
             "main"
           ],
           "ok": true,
-          "out": "ef54a5616ba24af1bfb56a3dab33e7aefe17590d",
-          "tree": "e1012080e960536b"
+          "out": "09f04b2f49e0098363adb8161f52488dcbcf7724",
+          "tree": "1e57a17640916418"
         },
         {
           "runner": "git",
@@ -3066,8 +3066,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "42bdfbfcb220ece49e126a1bf97de1eacfd8b00d",
-          "tree": "e1012080e960536b"
+          "out": "4bfec11673808a4d6080eab3e499348940035744",
+          "tree": "1e57a17640916418"
         },
         {
           "runner": "git",
@@ -3079,8 +3079,8 @@
             "main"
           ],
           "ok": true,
-          "out": "ef54a5616ba24af1bfb56a3dab33e7aefe17590d",
-          "tree": "e1012080e960536b"
+          "out": "09f04b2f49e0098363adb8161f52488dcbcf7724",
+          "tree": "1e57a17640916418"
         },
         {
           "runner": "git",
@@ -3092,8 +3092,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "42bdfbfcb220ece49e126a1bf97de1eacfd8b00d",
-          "tree": "e1012080e960536b"
+          "out": "4bfec11673808a4d6080eab3e499348940035744",
+          "tree": "1e57a17640916418"
         },
         {
           "runner": "git",
@@ -3105,8 +3105,8 @@
             "refs/heads/run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "42bdfbfcb220ece49e126a1bf97de1eacfd8b00d",
-          "tree": "e1012080e960536b"
+          "out": "4bfec11673808a4d6080eab3e499348940035744",
+          "tree": "1e57a17640916418"
         },
         {
           "runner": "git",
@@ -3118,7 +3118,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e1012080e960536b"
+          "tree": "1e57a17640916418"
         },
         {
           "runner": "git",
@@ -3129,8 +3129,8 @@
             "run/opt-refill-2026-12-05"
           ],
           "ok": true,
-          "out": "Deleted branch run/opt-refill-2026-12-05 (was 42bdfbf).",
-          "tree": "e1012080e960536b"
+          "out": "Deleted branch run/opt-refill-2026-12-05 (was 4bfec11).",
+          "tree": "1e57a17640916418"
         },
         {
           "runner": "git",
@@ -3142,7 +3142,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e1012080e960536b"
+          "tree": "1e57a17640916418"
         },
         {
           "runner": "git",
@@ -3154,7 +3154,7 @@
           ],
           "ok": true,
           "out": "5",
-          "tree": "e1012080e960536b"
+          "tree": "1e57a17640916418"
         },
         {
           "runner": "git",
@@ -3166,7 +3166,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e1012080e960536b"
+          "tree": "1e57a17640916418"
         }
       ]
     },
@@ -3177,7 +3177,7 @@
           ".gitignore": "wt/\ntmp/\n",
           "docs/backlog/epics/opt.md": "# opt.md\n\n**Status:** READY, 2026-12-01.\n**Priority:** 1\n**Standing:** stories 5\n\n## Charter\n\nMake the tools faster.\n\n## Refill\n\n### Phases\n\n- **P1, the scout and the writer.** Units: R1, R2.\n\n### Units\n\n**R1 Scout.** Agent `scout`, `model: sonnet`, effort `high`.\n(1) Search the charter's ground for story `{story}`.\n\n**R2 Writer.** Agent `worker`, `model: opus`, effort `high`.\n(1) Write the stories the scout found.\n\n### Definition of Done\n\n- The stories are written.\n",
           "docs/backlog/stories/opt-refill-2026-12-05.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": null,\n  \"defer_until\": null,\n  \"kind\": \"refill\",\n  \"standing\": \"opt.md\"\n}\n---\nThe refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n",
-          "scripts/lib/backlog-store-version.json": "{ \"version\": 9 }\n"
+          "scripts/lib/backlog-store-version.json": "{ \"version\": 10 }\n"
         }
       },
       "calls": [
@@ -3189,8 +3189,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "e56a2c6103135436"
+          "out": "{ \"version\": 10 }",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -3200,8 +3200,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "e56a2c6103135436"
+          "out": "{ \"version\": 10 }",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -3216,8 +3216,8 @@
             "main"
           ],
           "ok": true,
-          "out": "HEAD is now at 63fa2ec the backlog",
-          "tree": "e56a2c6103135436"
+          "out": "HEAD is now at 02fba95 the backlog",
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -3229,7 +3229,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -3244,7 +3244,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -3256,7 +3256,7 @@
           ],
           "ok": true,
           "out": "Already up to date.",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -3269,7 +3269,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -3282,7 +3282,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -3297,7 +3297,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "gitRaw",
@@ -3309,7 +3309,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -3322,7 +3322,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -3337,7 +3337,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "gitRaw",
@@ -3349,7 +3349,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -3361,7 +3361,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e56a2c6103135436"
+          "tree": "5bbcba2d05e1fea7"
         },
         {
           "runner": "git",
@@ -3374,8 +3374,8 @@
             "docs/plans/run-state/opt-refill-2026-12-05/opt-refill-2026-12-05-phase-1.md"
           ],
           "ok": true,
-          "out": "[run/opt-refill-2026-12-05 733aacb] run state of opt-refill-2026-12-05.md, stopped by the runner\n 1 file changed, 3 insertions(+)\n create mode 100644 docs/plans/run-state/opt-refill-2026-12-05/opt-refill-2026-12-05-phase-1.md",
-          "tree": "e56a2c6103135436"
+          "out": "[run/opt-refill-2026-12-05 2830279] run state of opt-refill-2026-12-05.md, stopped by the runner\n 1 file changed, 3 insertions(+)\n create mode 100644 docs/plans/run-state/opt-refill-2026-12-05/opt-refill-2026-12-05-phase-1.md",
+          "tree": "5bbcba2d05e1fea7"
         }
       ]
     },
@@ -3387,7 +3387,7 @@
           "docs/backlog/epics/alpha-epic.md": "# Epic\n\n**Status:** READY\n\n## Open decisions\n\nnone\n",
           "docs/backlog/stories/alpha.md": "---\n{\n  \"epic\": \"alpha-epic.md\",\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": null,\n  \"defer_until\": null,\n  \"opportunity\": \"slow-reads\"\n}\n---\nThe part alpha covers.\n\n## Definition of Done\n\n- The part is done.\n",
           "docs/meta/optimization-ledger.md": "# Optimization ledger\n\n## Opportunities\n\n### slow-reads\n\n- **Cause:** slow-reads cause\n- **Estimate:** 2% per run\n- **Fix size:** small\n- **Source:** tips-from_alpha.md\n- **Notified:** none\n- **Status:** open\n\n### other\n\n- **Cause:** other cause\n- **Estimate:** 2% per run\n- **Fix size:** small\n- **Source:** tips-from_alpha.md\n- **Notified:** none\n- **Status:** open\n\n## Entries\n",
-          "scripts/lib/backlog-store-version.json": "{ \"version\": 9 }\n"
+          "scripts/lib/backlog-store-version.json": "{ \"version\": 10 }\n"
         }
       },
       "calls": [
@@ -3399,8 +3399,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "2947f1c7d6d80224"
+          "out": "{ \"version\": 10 }",
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3410,8 +3410,8 @@
             "HEAD:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "2947f1c7d6d80224"
+          "out": "{ \"version\": 10 }",
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3426,8 +3426,8 @@
             "main"
           ],
           "ok": true,
-          "out": "HEAD is now at 737c376 the backlog",
-          "tree": "2947f1c7d6d80224"
+          "out": "HEAD is now at e080aca the backlog",
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3439,7 +3439,7 @@
           ],
           "ok": true,
           "out": "Already up to date.",
-          "tree": "2947f1c7d6d80224"
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3452,7 +3452,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "2947f1c7d6d80224"
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3465,7 +3465,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "2947f1c7d6d80224"
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3480,7 +3480,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "2947f1c7d6d80224"
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "gitRaw",
@@ -3492,7 +3492,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "2947f1c7d6d80224"
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3502,8 +3502,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "70b5babd2fceb8790e518f5aa83c17de002fdd3a",
-          "tree": "2947f1c7d6d80224"
+          "out": "99d03b5fd3758306281f77665f6e64f671249607",
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3516,7 +3516,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "2947f1c7d6d80224"
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3528,7 +3528,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "2947f1c7d6d80224"
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3543,7 +3543,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "2947f1c7d6d80224"
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3558,7 +3558,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "2947f1c7d6d80224"
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "gitRaw",
@@ -3570,7 +3570,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "2947f1c7d6d80224"
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3584,7 +3584,7 @@
           "ok": false,
           "out": "",
           "reason": "other",
-          "tree": "2947f1c7d6d80224"
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3596,8 +3596,8 @@
             "main"
           ],
           "ok": true,
-          "out": "737c3760870f6e0743868d2e26062c1f500b962d",
-          "tree": "2947f1c7d6d80224"
+          "out": "e080aca7c76d24436be8e4c2b8885f86a04a4913",
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3609,8 +3609,8 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "e66c001c9ff64970d68967caa909e2193aa4e5c3",
-          "tree": "2947f1c7d6d80224"
+          "out": "366ca6a77951c871072faf196f94e3fd257b9e15",
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "gitRaw",
@@ -3632,7 +3632,7 @@
           ],
           "ok": true,
           "out": "\u001ealpha: phase 2\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\ndeleted file mode 100644\nindex 9f59cac..0000000\n--- a/docs/plans/active/alpha.md\n+++ /dev/null\n@@ -1,31 +0,0 @@\n-# alpha: handoff\n-\n-Phase 1 handed off.\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/alpha-2.md b/work/alpha-2.md\nnew file mode 100644\nindex 0000000..01a5e93\n--- /dev/null\n+++ b/work/alpha-2.md\n@@ -0,0 +1 @@\n+alpha phase 2\n\u001ealpha: phase 1\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\nnew file mode 100644\nindex 0000000..9f59cac\n--- /dev/null\n+++ b/docs/plans/active/alpha.md\n@@ -0,0 +1,31 @@\n+# alpha: handoff\n+\n+Phase 1 handed off.\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/alpha-1.md b/work/alpha-1.md\nnew file mode 100644\nindex 0000000..6023750\n--- /dev/null\n+++ b/work/alpha-1.md\n@@ -0,0 +1 @@\n+alpha phase 1\n",
-          "tree": "2947f1c7d6d80224"
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3644,8 +3644,8 @@
             "main"
           ],
           "ok": true,
-          "out": "737c3760870f6e0743868d2e26062c1f500b962d",
-          "tree": "2947f1c7d6d80224"
+          "out": "e080aca7c76d24436be8e4c2b8885f86a04a4913",
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3657,8 +3657,8 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "e66c001c9ff64970d68967caa909e2193aa4e5c3",
-          "tree": "2947f1c7d6d80224"
+          "out": "366ca6a77951c871072faf196f94e3fd257b9e15",
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3670,8 +3670,8 @@
             "main"
           ],
           "ok": true,
-          "out": "737c3760870f6e0743868d2e26062c1f500b962d",
-          "tree": "2947f1c7d6d80224"
+          "out": "e080aca7c76d24436be8e4c2b8885f86a04a4913",
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3683,8 +3683,8 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "e66c001c9ff64970d68967caa909e2193aa4e5c3",
-          "tree": "2947f1c7d6d80224"
+          "out": "366ca6a77951c871072faf196f94e3fd257b9e15",
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3701,7 +3701,7 @@
           ],
           "ok": true,
           "out": "100644 bb5ac7f891d93d6632882b3181ef4656bbbdd883 0\tdocs/backlog/epics/alpha-epic.md\u0000100644 d5f0f73f00c69f61c26ad4f5278ed7ac16378c8d 0\tdocs/backlog/stories/alpha.md\u0000100644 fd7b3029ce0d7193310bfbb4ef91681ffde9a580 0\tdocs/meta/optimization-ledger.md\u0000",
-          "tree": "2947f1c7d6d80224"
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3714,7 +3714,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "2947f1c7d6d80224"
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3726,7 +3726,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "2947f1c7d6d80224"
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3739,7 +3739,7 @@
           ],
           "ok": true,
           "out": "docs/backlog/epics/alpha-epic.md",
-          "tree": "2947f1c7d6d80224"
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3753,7 +3753,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "2947f1c7d6d80224"
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3773,7 +3773,7 @@
           ],
           "ok": true,
           "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000docs/meta/optimization-ledger.md\u0000",
-          "tree": "2947f1c7d6d80224"
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3789,8 +3789,8 @@
             "docs/meta/optimization-ledger.md"
           ],
           "ok": true,
-          "out": "[run/alpha 9404314] alpha: done, its story file moved to docs/backlog/done/, opportunity slow-reads done\n 3 files changed, 1 insertion(+), 8 deletions(-)\n rename docs/backlog/{stories => done}/alpha.md (100%)\n delete mode 100644 docs/backlog/epics/alpha-epic.md",
-          "tree": "2947f1c7d6d80224"
+          "out": "[run/alpha e8619c6] alpha: done, its story file moved to docs/backlog/done/, opportunity slow-reads done\n 3 files changed, 1 insertion(+), 8 deletions(-)\n rename docs/backlog/{stories => done}/alpha.md (100%)\n delete mode 100644 docs/backlog/epics/alpha-epic.md",
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3803,7 +3803,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "2947f1c7d6d80224"
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3815,8 +3815,8 @@
             "main"
           ],
           "ok": true,
-          "out": "737c3760870f6e0743868d2e26062c1f500b962d",
-          "tree": "2947f1c7d6d80224"
+          "out": "e080aca7c76d24436be8e4c2b8885f86a04a4913",
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3828,8 +3828,8 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "940431462390e377a93d065d2e80cc38e07f71b0",
-          "tree": "2947f1c7d6d80224"
+          "out": "e8619c619647298b74ee320eab85668ab48341b6",
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "gitRaw",
@@ -3841,7 +3841,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "2947f1c7d6d80224"
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "git",
@@ -3856,7 +3856,7 @@
           ],
           "ok": true,
           "out": "Merge made by the 'ort' strategy.\n docs/backlog/{stories => done}/alpha.md | 0\n docs/backlog/epics/alpha-epic.md        | 7 -------\n docs/meta/optimization-ledger.md        | 2 +-\n work/alpha-1.md                         | 1 +\n work/alpha-2.md                         | 1 +\n 5 files changed, 3 insertions(+), 8 deletions(-)\n rename docs/backlog/{stories => done}/alpha.md (100%)\n delete mode 100644 docs/backlog/epics/alpha-epic.md\n create mode 100644 work/alpha-1.md\n create mode 100644 work/alpha-2.md",
-          "tree": "2947f1c7d6d80224"
+          "tree": "bb7a7e0219847b99"
         },
         {
           "runner": "gitRaw",
@@ -3878,7 +3878,7 @@
           ],
           "ok": true,
           "out": "\u001ealpha: done, its story file moved to docs/backlog/done/, opportunity slow-reads done\n\ndiff --git a/docs/backlog/stories/alpha.md b/docs/backlog/done/alpha.md\nsimilarity index 100%\nrename from docs/backlog/stories/alpha.md\nrename to docs/backlog/done/alpha.md\ndiff --git a/docs/backlog/epics/alpha-epic.md b/docs/backlog/epics/alpha-epic.md\ndeleted file mode 100644\nindex bb5ac7f..0000000\n--- a/docs/backlog/epics/alpha-epic.md\n+++ /dev/null\n@@ -1,7 +0,0 @@\n-# Epic\n-\n-**Status:** READY\n-\n-## Open decisions\n-\n-none\ndiff --git a/docs/meta/optimization-ledger.md b/docs/meta/optimization-ledger.md\nindex fd7b302..b4a35c5 100644\n--- a/docs/meta/optimization-ledger.md\n+++ b/docs/meta/optimization-ledger.md\n@@ -12 +12 @@\n-- **Status:** open\n+- **Status:** done\n\u001ealpha: phase 2\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\ndeleted file mode 100644\nindex 9f59cac..0000000\n--- a/docs/plans/active/alpha.md\n+++ /dev/null\n@@ -1,31 +0,0 @@\n-# alpha: handoff\n-\n-Phase 1 handed off.\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/alpha-2.md b/work/alpha-2.md\nnew file mode 100644\nindex 0000000..01a5e93\n--- /dev/null\n+++ b/work/alpha-2.md\n@@ -0,0 +1 @@\n+alpha phase 2\n\u001ealpha: phase 1\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\nnew file mode 100644\nindex 0000000..9f59cac\n--- /dev/null\n+++ b/docs/plans/active/alpha.md\n@@ -0,0 +1,31 @@\n+# alpha: handoff\n+\n+Phase 1 handed off.\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/alpha-1.md b/work/alpha-1.md\nnew file mode 100644\nindex 0000000..6023750\n--- /dev/null\n+++ b/work/alpha-1.md\n@@ -0,0 +1 @@\n+alpha phase 1\n",
-          "tree": "ba1aac6c85bf8ef9"
+          "tree": "d898b44fac5920b9"
         },
         {
           "runner": "git",
@@ -3888,8 +3888,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "62d5ad8bd4d26574f2ec8f70e64813bcf855277d",
-          "tree": "ba1aac6c85bf8ef9"
+          "out": "54046494873d24de2972933fd5f6507f4351a6b8",
+          "tree": "d898b44fac5920b9"
         },
         {
           "runner": "gitRaw",
@@ -3898,23 +3898,23 @@
             "diff",
             "--name-only",
             "-z",
-            "62d5ad8bd4d26574f2ec8f70e64813bcf855277d^1",
-            "62d5ad8bd4d26574f2ec8f70e64813bcf855277d"
+            "54046494873d24de2972933fd5f6507f4351a6b8^1",
+            "54046494873d24de2972933fd5f6507f4351a6b8"
           ],
           "ok": true,
           "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/meta/optimization-ledger.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
-          "tree": "ba1aac6c85bf8ef9"
+          "tree": "d898b44fac5920b9"
         },
         {
           "runner": "git",
           "cwd": "<root>",
           "args": [
             "show",
-            "62d5ad8bd4d26574f2ec8f70e64813bcf855277d:scripts/lib/backlog-store-version.json"
+            "54046494873d24de2972933fd5f6507f4351a6b8:scripts/lib/backlog-store-version.json"
           ],
           "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "ba1aac6c85bf8ef9"
+          "out": "{ \"version\": 10 }",
+          "tree": "d898b44fac5920b9"
         },
         {
           "runner": "git",
@@ -3926,8 +3926,8 @@
             "main"
           ],
           "ok": true,
-          "out": "62d5ad8bd4d26574f2ec8f70e64813bcf855277d",
-          "tree": "ba1aac6c85bf8ef9"
+          "out": "54046494873d24de2972933fd5f6507f4351a6b8",
+          "tree": "d898b44fac5920b9"
         },
         {
           "runner": "git",
@@ -3939,8 +3939,8 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "940431462390e377a93d065d2e80cc38e07f71b0",
-          "tree": "ba1aac6c85bf8ef9"
+          "out": "e8619c619647298b74ee320eab85668ab48341b6",
+          "tree": "d898b44fac5920b9"
         },
         {
           "runner": "git",
@@ -3952,8 +3952,8 @@
             "main"
           ],
           "ok": true,
-          "out": "62d5ad8bd4d26574f2ec8f70e64813bcf855277d",
-          "tree": "ba1aac6c85bf8ef9"
+          "out": "54046494873d24de2972933fd5f6507f4351a6b8",
+          "tree": "d898b44fac5920b9"
         },
         {
           "runner": "git",
@@ -3965,8 +3965,8 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "940431462390e377a93d065d2e80cc38e07f71b0",
-          "tree": "ba1aac6c85bf8ef9"
+          "out": "e8619c619647298b74ee320eab85668ab48341b6",
+          "tree": "d898b44fac5920b9"
         },
         {
           "runner": "git",
@@ -3978,8 +3978,8 @@
             "refs/heads/run/alpha"
           ],
           "ok": true,
-          "out": "940431462390e377a93d065d2e80cc38e07f71b0",
-          "tree": "ba1aac6c85bf8ef9"
+          "out": "e8619c619647298b74ee320eab85668ab48341b6",
+          "tree": "d898b44fac5920b9"
         },
         {
           "runner": "git",
@@ -3991,7 +3991,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "ba1aac6c85bf8ef9"
+          "tree": "d898b44fac5920b9"
         },
         {
           "runner": "git",
@@ -4002,8 +4002,8 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "Deleted branch run/alpha (was 9404314).",
-          "tree": "ba1aac6c85bf8ef9"
+          "out": "Deleted branch run/alpha (was e8619c6).",
+          "tree": "d898b44fac5920b9"
         },
         {
           "runner": "git",
@@ -4015,7 +4015,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "ba1aac6c85bf8ef9"
+          "tree": "d898b44fac5920b9"
         },
         {
           "runner": "git",
@@ -4027,7 +4027,7 @@
           ],
           "ok": true,
           "out": "4",
-          "tree": "ba1aac6c85bf8ef9"
+          "tree": "d898b44fac5920b9"
         },
         {
           "runner": "git",
@@ -4039,7 +4039,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "ba1aac6c85bf8ef9"
+          "tree": "d898b44fac5920b9"
         }
       ]
     }
