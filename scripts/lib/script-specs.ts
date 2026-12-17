@@ -53,6 +53,33 @@ export function relativeImports(file: string, source: string, read: ReadSource):
   return out;
 }
 
+const NAMED_IMPORT = /\bimport\s*\{([^}]*)\}\s*from\s*["'](\.{1,2}\/[^"']+)["']/g;
+
+const EXPORTED_CLI = /\bexport\s+const\s+(\w+)\s*=\s*defineCli\(/g;
+
+/**
+ * The spec modules an entry imports: each module, imported by a relative path, that exports a `defineCli` result
+ * (`export const cli = defineCli(…)`) the entry imports by name, with the names the entry binds those results to.
+ */
+export function specImports(file: string, read: ReadSource): { file: string; names: string[] }[] {
+  const out: { file: string; names: string[] }[] = [];
+  for (const m of (read(file) ?? "").matchAll(NAMED_IMPORT)) {
+    const [module] = relativeImports(file, `from "${m[2]!}"`, read);
+    const exported = new Set([...(read(module ?? "") ?? "").matchAll(EXPORTED_CLI)].map((e) => e[1]!));
+    const names = m[1]!
+      .split(",")
+      .map((part) => part.trim().split(/\s+as\s+/))
+      .filter(([name]) => exported.has(name!))
+      .map((parts) => parts.at(-1)!);
+    if (module && names.length) out.push({ file: module, names });
+  }
+  return out;
+}
+
+/** Whether an entry reads its arguments with `defineCli`: it calls `defineCli` itself, or imports a spec module's result. */
+export const usesDefineCli = (file: string, read: ReadSource): boolean =>
+  Boolean(read(file)?.includes("defineCli(")) || specImports(file, read).length > 0;
+
 // ── The specs ──
 
 /** What the `flags` rule needs of a spec: its flag names, and each subcommand's. */
@@ -181,7 +208,7 @@ export interface RepoSpecsOptions {
  * The specs of the repo's commands, read from each one's `--help=json`. A spec is kept in the cache under a key of
  * the command line and every source its entries import, so a command is run again only when one of those changed;
  * the misses of one call run side by side. A failed run is not kept, and a command none of whose entry files calls
- * `defineCli` is never run. Each target is looked up once per source.
+ * `defineCli` or imports a spec module's result ({@link specImports}) is never run. Each target is looked up once per source.
  */
 export function repoSpecs(
   root: string,
@@ -209,7 +236,7 @@ export function repoSpecs(
         }
         const entries = entriesOf(target, scripts, read);
         // Never run a script that parses its arguments by hand: `--help=json` could start its work.
-        if (!entries.some((file) => read(file)?.includes("defineCli("))) {
+        if (!entries.some((file) => usesDefineCli(file, read))) {
           known.set(name, { error: NO_DEFINE_CLI });
           continue;
         }

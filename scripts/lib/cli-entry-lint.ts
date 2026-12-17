@@ -7,11 +7,13 @@
  * result. A call to a function of the same file is followed into its body; a function that is only declared is not
  * read. Up to the parse, work is an `await`, a loop, or a call to anything but a pure builder (`PURE_CALLS`, or a
  * method of `PURE_ROOTS`). A bundled CLI (`runBundled("X")`) answers `--help` from `src/X/cli-args.ts` alone, so
- * that file is read whole and its wrapper and `cli.ts` are not.
+ * that file is read whole and its wrapper and `cli.ts` are not. An entry that keeps its spec in a module it imports
+ * (`import { cli } from "./lib/x-cli.ts"`, where `x-cli.ts` exports `cli = defineCli(…)`) has that module read whole
+ * the same way, and is itself read to the parse of the imported result.
  */
 import ts from "typescript";
 
-import { type ReadSource, scriptEntries } from "./script-specs.ts";
+import { type ReadSource, scriptEntries, specImports } from "./script-specs.ts";
 
 /** The `package.json` scripts that are not repo CLIs: third-party tools and a test runner. */
 export const NOT_REPO_CLIS: ReadonlySet<string> = new Set(["generate:word", "dev", "typecheck", "docs:preview", "metaphor-assign-test"]);
@@ -102,11 +104,17 @@ const LOOPS = new Set([
 
 /**
  * What a source runs before it reads its command line: each work node's line and text, and whether a parse was
- * reached. With `whole`, the source has no parse of its own (a bundled CLI's `cli-args.ts`) and is read to its end.
+ * reached. A source with no parse of its own (a spec module, or a bundled CLI's `cli-args.ts`) is read to its end.
+ * `imported` names the `defineCli` results the source imports from a spec module.
  */
-export function workBeforeParse(file: string, text: string): { reached: boolean; work: { line: number; text: string }[] } {
+export function workBeforeParse(
+  file: string,
+  text: string,
+  imported: Iterable<string> = [],
+): { reached: boolean; work: { line: number; text: string }[] } {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith("ts") ? ts.ScriptKind.TS : ts.ScriptKind.JS);
   const { functions, clis } = bindings(source);
+  for (const name of imported) clis.add(name);
   const work: { line: number; text: string }[] = [];
   const entered = new Set<ts.Node>();
   let reached = false;
@@ -154,7 +162,8 @@ export function lintCliEntries(scripts: Readonly<Record<string, string>>, read: 
     const entries = scriptEntries(value, read);
     const bundled = entries.filter((file) => file.endsWith("/cli-args.ts"));
     const files = bundled.length ? bundled : entries.filter((file) => read(file)?.includes("defineCli("));
-    if (!files.length) {
+    const specs = files.length ? [] : entries.map((file) => ({ file, imports: specImports(file, read) })).filter((e) => e.imports.length);
+    if (!files.length && !specs.length) {
       findings.push({ script, file: entries[0] ?? "package.json", line: 1, message: "reads its arguments without defineCli, and is not a listed non-CLI" });
       continue;
     }
@@ -163,6 +172,16 @@ export function lintCliEntries(scripts: Readonly<Record<string, string>>, read: 
       if (!bundled.length && !reached) findings.push({ script, file, line: 1, message: "reaches no parse of its defineCli from its top level" });
       const what = bundled.length ? "in the spec that answers --help" : "before its defineCli parse";
       for (const { line, text } of work) findings.push({ script, file, line, message: `does work ${what}: ${text}` });
+    }
+    for (const { file, imports } of specs) {
+      for (const spec of imports) {
+        for (const { line, text } of workBeforeParse(spec.file, read(spec.file) ?? "").work) {
+          findings.push({ script, file: spec.file, line, message: `does work in the spec that answers --help: ${text}` });
+        }
+      }
+      const { reached, work } = workBeforeParse(file, read(file) ?? "", imports.flatMap((spec) => spec.names));
+      if (!reached) findings.push({ script, file, line: 1, message: "reaches no parse of its imported defineCli from its top level" });
+      for (const { line, text } of work) findings.push({ script, file, line, message: `does work before its defineCli parse: ${text}` });
     }
   }
   return findings;

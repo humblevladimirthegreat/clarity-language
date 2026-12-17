@@ -109,7 +109,7 @@
     "tracked": true
   },
   "scripts/backlog.test.ts": {
-    "hash": "d59d57ba83b1",
+    "hash": "1d901e6239f0",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -1051,7 +1051,7 @@
     "tracked": true
   },
   "scripts/lib/cli-entry-lint.test.ts": {
-    "hash": "d086113b72e2",
+    "hash": "1f50d114f89e",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -2197,7 +2197,7 @@
     "tracked": true
   },
   "scripts/lib/script-specs.test.ts": {
-    "hash": "e19eb4123a2a",
+    "hash": "bf77180c849f",
     "reads": [
       "package.json",
       "tsconfig.json"
