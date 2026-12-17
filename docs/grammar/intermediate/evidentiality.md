@@ -247,18 +247,18 @@ Strength is also not distance from the event. That is `th#N`, a count of the han
 ### Second-hand and further (`th#N`) {#hand-depth}
 <!-- Agent summary: `th#N` = stance number with the rank marker, after the channel, N from 2: *N-th hand*. Channel = the form the claim reached you in; number = how far that is from the event. `throdol` (`th#2`) = one step removed (told by someone who was there, or written by someone who asked them); `throgel` (`th#3`) = two steps removed (told by someone who was told, or compiled from reports): `zalazun thebam throdol vudurul.` vs `zalazun thebam throgel vudurul.` Alone (`zalazun throdol vudurul.`) = passed on to you, form unsaid. With REPORTED = a retelling, secondary source or lore; with PATTERN / CLUES / DEDUCED = cases / clues / premises known only from reports (`zalazun thanam throdol vudurul.` = must have left, from second-hand premises); with INTUITION = a gut sense formed from impressions known only from reports (`zalazun thabem throdol vudurul.`): unlike REPORTED, nobody passed on the claim itself. Counts hands on the evidence, never reasoning steps: own clues → plain CLUES, own premises → plain DEDUCED. Not used with LIVE or MEMORY (`thugem`, `thevum`): first-hand is a channel. Endings: `throgem` about N-th hand; `throger` the same depth as before; digitless `thror` under a question = *how many hands?* (`yel zalazun thebam thror vudurul.`, answered with a `th#N` word). `th_N` = which numbered source. Reliability of the source = the channel's ending (`thebal` / `thebar`), independent of depth. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hand-depth | rows 4e2ff9469dd3 | prose d18c9cf6f355 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #hand-depth | rows 55525971149b | prose d18c9cf6f355 | confirmed by agent 2026-12-17, prose unchanged
 rows: 4 (src/grammar/knowing/channels.ts)
 form evul / evum / evur | set parser.MEMORY_CHANNELS
 form ugel / ugem / uger | set parser.LIVE_CHANNELS
 row handDepth | word | closed | rejects handDepth
-  slot: th body(markers ro, value ..1) ; th body(markers ro, digits 1.., !plain)
+  slot: th family number body(markers ro, value ..1) ; th family number body(markers ro, digits 1.., !plain)
   decision: D-38
   advice: First-hand is a channel word (`thugem`, `thevum`); count the hands from 2 (`throdol`).
   accept: zazozon thebam throdol vowurol.
   reject: zazozon throbal vowurol.
 row handDepth.digitless | word | open | rejects handDepth
-  slot: th !-r body(markers ro, digits 0) ; th -r body(markers ro, digits 0, special)
+  slot: th family number !-r body(markers ro, digits 0) ; th family number -r body(markers ro, digits 0, special)
   note: Digitless `th#` would say only *passed on to me*, with no depth, and no job has asked for that.
   advice: Give the count (`throdol`), or ask it with the blank `thror` under a question.
   accept: zazozon thror vowurol.

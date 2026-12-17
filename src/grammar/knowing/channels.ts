@@ -102,8 +102,8 @@ export const grammar = {
       rejection: "handDepth",
       slotsList: "rejected",
       slots: [
-        { letters: ["th"], body: { markers: ["ro"], value: { max: 1 } } },
-        { letters: ["th"], body: { markers: ["ro"], digits: { min: 1 }, plain: false } },
+        { letters: ["th"], family: ["number"], body: { markers: ["ro"], value: { max: 1 } } },
+        { letters: ["th"], family: ["number"], body: { markers: ["ro"], digits: { min: 1 }, plain: false } },
       ],
       status: "closed",
       decision: "D-38",
@@ -121,8 +121,8 @@ export const grammar = {
       rejection: "handDepth",
       slotsList: "rejected",
       slots: [
-        { letters: ["th"], notEndings: ["r"], body: { markers: ["ro"], digits: { min: 0, max: 0 } } },
-        { letters: ["th"], endings: ["r"], body: { markers: ["ro"], digits: { min: 0, max: 0 }, special: true } },
+        { letters: ["th"], notEndings: ["r"], family: ["number"], body: { markers: ["ro"], digits: { min: 0, max: 0 } } },
+        { letters: ["th"], endings: ["r"], family: ["number"], body: { markers: ["ro"], digits: { min: 0, max: 0 }, special: true } },
       ],
       status: "open",
       note: "Digitless `th#` would say only *passed on to me*, with no depth, and no job has asked for that.",

@@ -117,8 +117,11 @@ const bodyKey = (body: NonNullable<Slot["body"]>): string => JSON.stringify(Obje
 /** The bodies a row's own slots state, as keys in order. */
 const bodiesOf = (row: ConstructionRow): string => [...new Set((row.slots ?? []).flatMap((slot) => (slot.body ? [bodyKey(slot.body)] : [])))].sort().join(" | ");
 
-/** The fields of a row that hold no slot: its solver entries (whose rules have a `body` of their own), reading, realizer preference and cites. */
-const NO_SLOTS = new Set(["solve", "reads", "prefer", "cite", "accept", "reject", "same", "differ"]);
+/**
+ * The fields of a row that hold no slot: its solver entries (whose rules have a `body` of their own), reading, realizer
+ * preference and cites, and its word template, whose `body` position is a part of the word (`NUM` before `x`), not a word.
+ */
+const NO_SLOTS = new Set(["solve", "reads", "prefer", "cite", "accept", "reject", "same", "differ", "wordShape"]);
 
 /** Every slot of a row that states a number body: its own slots, a partner's, a placement's and a count's. */
 function bodySlots(value: unknown, out: Slot[] = []): Slot[] {

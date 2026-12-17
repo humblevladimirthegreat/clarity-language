@@ -58,6 +58,7 @@ describe("check-slots: slotRuleProblems", () => {
       { file: "a.ts", row: row([{ body }], { id: "bare" }) },
       { file: "a.ts", row: row([{ body, family: ["number"] }], { id: "said" }) },
       { file: "a.ts", row: row([], { id: "partnered", partner: { side: "after", need: "required", adjacent: true, slot: { body } } }) },
+      { file: "a.ts", row: row([], { id: "shaped", wordShape: { scope: "word", positions: [{ name: "NUM", body, min: 1, max: 1 }] } }) },
     ], file);
     assert.deepEqual(problems.map((p) => p.row), ["bare", "partnered"]);
   });

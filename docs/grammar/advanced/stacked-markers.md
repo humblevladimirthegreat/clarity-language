@@ -98,7 +98,7 @@ The `/v/` form is the whole verb: `zazozon vruodol.` is *Azozon comes in second 
 ### Stacked markers {#stacked-markers}
 <!-- Agent summary: two marker symbols on one number word; a stack writes the symbols of its two vowels, and the vowels are spoken `u` first. `_-` = `rue`, a digit-string label whose value is negative (`gruebal` = floor −1; `al blurahal grebal` room 1 vs `al blurahal gruebal` room −1); `+-` = `rua`, a symmetric error bound ±N: a `/w/` word right before the number word it bounds, a `ra` / `ru` number with digits on `/ɡ/` or `/h/` (`wruagel` = ±3; `dogozelx wruabal grazal` = five cats, give or take one; `bozerom wruabal gradol` = two meters, give or take one); it grades that word alone, with anything else after it it has no reading, and `rua` on `/ɡ/` is not used; a plain bound is in the figure's units, `yo` (`%`) makes it a percent of the figure, `yu` (`%*`) percentage points before a figure in percent or points (`wruadoyul g+40%` = 40%, give or take two points); `#-` = `ruo`, count from the end; `_#` = `roe`, a calendar date, day then month then year. Word = role letter, symbol stack, digits, ordinary number ending. These four are the whole set; `rao` and `rae` are not used. A plain label has no sign (`+44` → `_44`); a count and a rank are separate markers on separate words. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stacked-markers | rows e4bd5075eb65 | prose 05bfd4e19ba5 | confirmed by agent 2026-12-17, prose changed
+stamp: #stacked-markers | rows 70b03ea6ae47 | prose 3d53b338d1e3 | confirmed by agent 2026-12-17, prose changed
 rows: 7 (src/grammar/numbers/roles.ts)
 form marker.negativeLabel / marker.errorBound | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.negativeLabel | word | allowed
@@ -111,15 +111,15 @@ row number.marker.errorBound | word | allowed
   accept: zazozon dogozelx wruabal grazal vayebel.
   teach: zazozon dogozelx wruabal grazal vayebel. ; zazozon bozerom wruabal gradol vowurol. ; zogozelx wruadoyul g+40% vehohel.
 row number.errorBoundHost | partner | allowed | rejects degreeNumber
-  slot: w body(markers rua)
+  slot: w family number body(markers rua)
   partner: after g|h family number body(markers ra|ru, digits 1..) [required, adjacent]
   also cites: stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers
   accept: zazozon dogozelx wruabal grazal vayebel.
   teach: zazozon dogozelx wruabal grazal vayebel.
   reject: zazozon zol wruabal gelazem.
 row number.errorBoundPoints | partner | allowed | rejects boundPointsHost
-  slot: w body(markers rua, percentPoints)
-  partner: after family number body(percent) [required, adjacent, except w body(markers rua, percentPoints) + family number body(percentPoints)]
+  slot: w family number body(markers rua, percentPoints)
+  partner: after family number body(percent) [required, adjacent, except w family number body(markers rua, percentPoints) + family number body(percentPoints)]
   accept: zogozelx wruadoyul g+40% vehohel.
   teach: zogozelx wruadoyul g+40% vehohel.
   reject: zazozon dogozelx w+-2%* g+5 vayebel.
@@ -131,14 +131,14 @@ row number.reserved.boundOnG | word | closed | rejects boundOnG
   teach: zazozon dogozelx wruabal grazal vayebel.
   reject: zazozon dogozelx grazal gruabal vayebel.
 row number.reserved.stackRao | word | open
-  slot: body(markers rao)
+  slot: family number body(markers rao)
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? ((marker:rao body:…+) | (mark:~|@|=? marker:+#|#+ body:…*))
   note: No reading composes: labels carry no sign, and a count and a rank are separate markers on separate words.
   advice: Write a count and a rank as two number words.
   also cites: stacked-markers.md#stacked-markers
   reject: zazozon dogozelx grazal graobal vayebel.
 row number.reserved.stackRae | word | open
-  slot: body(markers rae)
+  slot: family number body(markers rae)
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? marker:rae body:…+
   note: No reading composes: labels carry no sign, and a count and a rank are separate markers on separate words.
   advice: Write a count and a rank as two number words.
@@ -146,10 +146,10 @@ row number.reserved.stackRae | word | open
   reject: zazozon dogozelx grazal graebal vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stacked-markers | rows 537bcc886d7a | prose 05bfd4e19ba5 | confirmed by agent 2026-12-17, prose changed
+stamp: #stacked-markers | rows 54b26f8f0b1a | prose 3d53b338d1e3 | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/numbers/markers.ts)
 row number.reserved.labelStackReversed | word | closed
-  slot: body(markers rue)
+  slot: family number body(markers rue)
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? mark:~|@|=? marker:#_ body:…*
   decision: D-92
   advice: The label below zero is written `_-` (`g_-1`).

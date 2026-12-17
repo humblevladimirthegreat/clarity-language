@@ -509,10 +509,10 @@ row sentence.gPackage.B | placement | allowed
   teach: zalazun gorel blazozon. ; zazozon gorel blebayol. ; zazozon gegunum blalazun vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows ad404703121a | prose 0045ac2eafed | confirmed by agent 2026-12-17, prose unchanged
+stamp: #extra-nouns | rows bb1c797712c1 | prose 0045ac2eafed | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/numbers/measures.ts)
 row sentence.hUnitRule.G | placement | allowed
-  template: [word] host:h|th hosted:b amount:(g body(markers ra|ru))
+  template: [word] host:h|th hosted:b amount:(g family number body(markers ra|ru))
   reads: structure | key slot:hosted
   also cites: measures-and-percent.md#measure-phrases
   accept: zazozon danal heham bluberem grazal veham.
