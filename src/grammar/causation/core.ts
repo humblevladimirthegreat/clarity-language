@@ -49,6 +49,9 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "causation.md#if", quote: "Here the outcome is an event, so the hinge comes after the verb and takes `/th/`: **`thohem`**." },
+        { anchor: "causation.md#if", quote: "The usual order is the outcome first, then the *if* [hinge](dependents.md#hinges) (root **`ohe`**), then the condition as the `bl-` word right after it, the same pair you wrote for *despite Alazun* (`thezem blalazun`)." },
+        { anchor: "causation.md#if", quote: "A pair with a `bl-` noun may also come first, before the outcome, and the sentence means the same (`thohem blerulal zazozon vowurol.`)." },
+        { anchor: "causation.md#if", quote: "*if* = hinge root `ohe`: usually outcome first, then the hinge + its `bl-` word (the condition), kept together; a pair with a `bl-` noun may also come first, same reading (`thohem blerulal zazozon vowurol.`); only `thohem blarl` stays last, its sentence following." },
         { anchor: "causation.md#if", quote: "Put it first to make the outcome only a guess (*if Azozon walks, maybe Alazun sits*)." },
         { anchor: "causation.md#if", quote: "The *if* pair [stays last](clause.md#which-covers-which), so MAY covers the whole sentence: you claim neither the walking nor the sitting, only that the sitting could follow from the walking." },
         { anchor: "causation.md#if", quote: "Condition is enough for the outcome; not claimed true; no claim how it leads there; other routes stay open." },
@@ -59,6 +62,7 @@ export const grammar = {
       ],
       accept: [
         { text: "zazozon vowurol thohem blerulal.", teach: true },
+        { text: "thohem blerulal zazozon vowurol.", teach: true },
         { text: "zalazun vehohel thohem blarl zazozon vowurol.", teach: true },
         { text: "thomam zalazun vehohel thohem blarl zazozon vowurol.", teach: true },
         { text: "zalazun vehohel thohem blarl zazozon thomam vowurol.", teach: true },
@@ -254,7 +258,6 @@ export const grammar = {
       { anchor: "causation.md#only-if", quote: "Noun `zebel` = a paper-roll.", why: "a lexicon gloss of the root as a noun; no form rule" },
     ],
     pending: [
-      { anchor: "causation.md#if", quote: "*if* = hinge root `ohe`: outcome first, then the hinge + its `bl-` word (the condition), kept together.", why: "the engine accepts the hinge pair before the outcome and reads it as the pair after it (`thohem blerulal zazozon vowurol.`, `zazozon thohem blerulal vowurol.`); no row rules out an earlier pair (a split pair is rejected, `zazozon thohem vowurol blerulal.`)" },
       { anchor: "causation.md#if", quote: "Command or request + *if* limits the instruction to that case; the pair stays last (`yol vowurol thohem blarl zalazun vehohel.`).", why: "the evaluator runs it so (the *if* / *only if* row of `COMPOSES`, host.ts: the condition asked once, the act only on *yes*), but no row field states how a command composes with a hinge, and the solver leaves a command unread (`noRow edge:force`)" },
       { anchor: "causation.md#only-if", quote: "Command + `thebem blarl` reads as `thohem blarl` does: the condition is checked once, when the command is carried out, and nothing is done if it doesn't hold or can't be told; the two give the same instruction there, so either may be used (`yol vowurol thebem blarl zalazun vehohel.`).", why: "the evaluator runs both alike (one `COMPOSES` row in host.ts for *if* and *only if*: the condition asked once, the act only on *yes*), but no row field states how a command composes with a hinge; a `same` pair would fail, since the reader keeps each hinge's own sense" },
     ],
