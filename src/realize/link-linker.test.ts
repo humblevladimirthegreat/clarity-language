@@ -26,6 +26,16 @@ describe("sentence linker links", () => {
     ];
     assert.deepEqual(cases.map(([values]) => run(values)), cases.map(([, out]) => out));
   });
+  it("write a number linker by its number, in a later sentence (a link to the one before) as in the first (number-roles.md#number-as-discourse-marker-by-marker)", () => {
+    const number = { number: "#2", marker: "#", ending: "l" };
+    const write = (to?: string): string[] => {
+      const words = { front: [], resumes: [], polar: [], linkers: [] };
+      const link = { kind: "linker", key: "unit:linker", values: number, ...(to ? { to } : {}) } as unknown as MeaningLink;
+      assert.equal(LINKER_LINKS.value(link, words, tables), true);
+      return words.linkers;
+    };
+    assert.deepEqual([write(), write("t:0.0")], [["x-2nd"], ["x-2nd"]]);
+  });
 });
 
 describe("topic words", () => {

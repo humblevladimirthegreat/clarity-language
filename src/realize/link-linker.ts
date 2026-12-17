@@ -74,8 +74,11 @@ export const LINKER_LINKS = linkEntry(["linker"], (link, words, tables) => {
     words[linkWordsAt("token.linker")].push(payloadGloss("x", values, tables));
     return true;
   }
-  // A number word as a linker (special-values.md#special-number-as-discourse: `xrowal`, *finally*), by its number.
-  if (values?.["number"] !== undefined && !link.to) {
+  // A number word as a linker (special-values.md#special-number-as-discourse: `xrowal`, *finally*), by its number. In
+  // a later sentence it links to the one before (`to`) as any linker does
+  // (number-roles.md#number-as-discourse-marker-by-marker: `xrobal …. xrodol …`), and the read-back of the sentence in
+  // its place makes that link again: it is written the same.
+  if (values?.["number"] !== undefined) {
     words[linkWordsAt("sentence.bodyClause.Linker")].push(linkerNumberLeaf(values["number"], values["ending"]));
     return true;
   }
