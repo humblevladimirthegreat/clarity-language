@@ -1,0 +1,168 @@
+/** The free steps a reading's translation calls: row combinations, heads' rows, and the accounting guard's inventory `readingParts`. */
+import { type ListTerm, claimMemberLists, memberList } from "./steps.js";
+import { althoughAlone } from "./translate-although.js";
+import { statementAct, CLIMATES, PHASE_KEYS, over, becauseDenied, raws, claimTerms } from "./translate-helpers.js";
+import { only } from "./translate-holder.js";
+import { readingPair } from "./translate-pairs.js";
+import { type RuleFill, type FillValues, filledHeads } from "./translate-rows.js";
+import type { Frames, Why, MayOver, Literal, Part } from "./translate-types.js";
+import type { Head, HeadShape } from "./translate.js";
+import type { Reading, Link, Frame } from "./types.js";
+
+// ── Reading steps ───────────────────────────────────────────────────────────
+
+/** R4c-8: the channel a bare sentence is carried to, which makes it row 1 too. */
+export function carriedChannelOf(reading: Reading): Link | undefined {
+  return reading.frames.every((f) => f.key === "slot:newMember" || f.key === "edge:vocative" || statementAct(f) || !!CLIMATES[f.key] || PHASE_KEYS.has(f.key) || f.key === "overlay:mirative:th" || f.key === "hookJob:zone") && !reading.links.some((l) => l.kind === "carriedFrame" && l.key === "carry:holder") ? reading.links.find((l) => l.kind === "carriedFrame" && l.key === "carry:channel") : undefined;
+}
+
+/**
+ * R4a-12 (D1): the hinge, *because*, MAY (the say rows' `data` pairs) or contrary zone a say word keeps the wrap over
+ * as data, when it is the one such frame.
+ */
+export function sayDataOver(reading: Reading, frames: Frames): Frame | undefined {
+  if (!frames.say) return undefined;
+  const sayOver = [frames.hinge, frames.because, frames.may, frames.zone].filter((f): f is Frame => !!f);
+  if (sayOver.length !== 1) return undefined;
+  const f = sayOver[0]!;
+  const data = f === frames.zone ? over(reading, frames.say, f) : readingPair(reading, frames, frames.say, f).rule === "data";
+  return data ? f : undefined;
+}
+
+/**
+ * Why a reading's frames combine in no row: two of a hinge, a universal and a restrictor, or *because*, a zone or
+ * *although* beside a frame no row reads it with.
+ */
+export function frameCombinationWhy(reading: Reading, frames: Frames): Why | undefined {
+  const pair = (a: Frame, b: Frame) => readingPair(reading, frames, a, b);
+  const combination = { construction: "frameCombination", reason: "noRow" };
+  const kinds = [frames.hinge, frames.universal, frames.restrictor].filter(Boolean).length;
+  if (kinds > 1 && !(frames.hinge && frames.universal)) return combination;
+  // R2-1 row 8: a hinge beside *because* only as *only because*, `thebem` over `thahum`; contrary to only on a plain claim.
+  const onlyBecause = !frames.hinge || (frames.because && pair(frames.hinge, frames.because).rule === "rules" && !becauseDenied(reading));
+  // R4b-2: *because* inside a holder's view; R4b-5, R4b-6 (D3, D11): MAY right before or after it; R4b-7 (D12): under
+  // `hual` / `huam`, the restrictor over the hinge.
+  const becauseOk =
+    !(frames.likely || frames.zone) &&
+    [frames.mayHost, frames.say].every((f) => !f || !frames.because || pair(f, frames.because).rule === "composes") &&
+    onlyBecause &&
+    (!frames.may || !(frames.holder || frames.hinge || frames.restrictor)) &&
+    (!frames.restrictor || (!frames.holder && !frames.hinge && !!frames.because && over(reading, frames.restrictor, frames.because)));
+  if (frames.because && !becauseOk) return combination;
+  // Row 14 on a plain claim; R4b-9: beside MAY; R4b-12, R4b-13: on a closed universal; R4b-14: with `hual` / `hal`;
+  // R4b-15 (D14, R4e decision 3): with a hinge. One of these at a time.
+  const zoneOk = !(frames.mayHost || frames.likely || frames.holder || frames.say) && [frames.may, frames.hinge, frames.universal, frames.restrictor].filter(Boolean).length <= 1;
+  if (frames.zone && !zoneOk) return combination;
+  // Row 59: *although* beside a holder only.
+  if (frames.although && !althoughAlone(frames)) return { construction: frames.although.construction, key: frames.although.key, reason: "noRow" };
+  return undefined;
+}
+
+/**
+ * Whether MAY, a seam MAY or a stance number meets a frame no row combines it with (R3-1 rows 4 to 6, R3-6), or
+ * NOTIONAL (`notional`, stated or carried) one it has no row beside (`own`, a channel of its own; a holder but row 70's).
+ */
+export function mayCombinationClash(reading: Reading, frames: Frames, notional: boolean, own: boolean): boolean {
+  const pair = (a: Frame, b: Frame) => readingPair(reading, frames, a, b);
+  if (frames.may && (frames.mayHost || frames.likely)) return true;
+  // R4b-20: MAY over a plain say word (`thomam … hwuvam`); the say word first stays R4a-12's data (`say(.., may(T))`).
+  if (frames.may && frames.say && !(pair(frames.may, frames.say).rule === "composes" && !(frames.universal || frames.restrictor || frames.hinge || frames.holder || frames.because || frames.zone))) return true;
+  // R4b-21 to R4b-23: MAY with a universal or a restrictor, and nothing else.
+  if (frames.may && (frames.universal || frames.restrictor) && (frames.hinge || frames.holder || frames.because || frames.zone)) return true;
+  if (frames.may && frames.holder && (frames.hinge || pair(frames.holder, frames.may).rule === "noRow")) return true;
+  // MAY as the seam word with a hinge: the holder rows' seam MAY over `hinge` has no row.
+  const seamHinge = !!frames.mayHost && !!frames.hinge && pair(frames.mayHost, frames.hinge).rule === "noRow";
+  if (frames.mayHost && (seamHinge || frames.universal || frames.restrictor || frames.likely)) return true;
+  if (frames.likely && (frames.hinge || frames.universal || frames.restrictor || frames.holder || frames.say)) return true;
+  // R4d decision O-6: NOTIONAL, stated or carried, is a view with no holder; MAY, a stance number or a channel of its
+  // own beside it has no row. Row 70: a holder whose seam word is a channel covers the scene, on a plain claim only.
+  const heldScene = !!frames.notional && !!frames.holder && !!frames.channel && only(frames, ["holder", "channel", "notional"]) && pair(frames.holder, frames.notional).rule === "rules" && pair(frames.channel, frames.notional).rule === "data";
+  return notional && !!((frames.holder && !heldScene) || frames.may || frames.mayHost || frames.likely || own);
+}
+
+/** How MAY sits over a hinge, *because*, a universal or a restrictor; false when the pair has no row. */
+export function mayOverOf(reading: Reading, frames: Frames): MayOver | undefined | false {
+  if (frames.may && (frames.because || frames.hinge)) {
+    // R4b-5 (D3): MAY right before *because* hedges only the link; R4b-6 (D11): *because* over MAY makes the outcome
+    // possible. R4e-6: MAY over a hinge gates the term; a hinge over MAY makes the outcome possible.
+    const p = readingPair(reading, frames, frames.may, (frames.because ?? frames.hinge)!);
+    if (p.rule === "noRow" || p.rule === "data") return false;
+    return p.over !== frames.may ? "outcome" : frames.because ? "link" : "gate";
+  }
+  if (frames.may && (frames.universal || frames.restrictor)) {
+    // R4b-21: MAY first gates the whole generalization; the binder first is a choice per member (no `mayOver`).
+    // R4b-22: MAY over `hual` / `hal` gates row 15; R4b-23 (D13): `hual` over MAY is `may(T)` on every occasion.
+    const other = (frames.universal ?? frames.restrictor)!;
+    if (over(reading, frames.may, other)) return "gate";
+    if (over(reading, other, frames.may)) return frames.restrictor ? "outcome" : undefined;
+    return false;
+  }
+  return undefined;
+}
+
+/** Whether a list term carries the join frame `key` (`joinSeries:u`, `joinSeries:ue`). */
+export function denies(t: ListTerm, key: string): boolean {
+  return !!t.frames?.some((f) => f.key === key);
+}
+
+/** A join with no row, by its join frame's key. */
+export function noJoinRow(key: string): Why {
+  return { construction: key.replace("joinSeries:", "join."), key, reason: "noRow" };
+}
+
+/** A zone beside a frame it has no row with. */
+export function zoneNoRow(frames: Frames): Why {
+  return { construction: frames.zone?.construction ?? "", key: frames.zone?.key, reason: "noRow" };
+}
+
+/** A head's term, written `neg(T)` when it is denied. */
+export function lit(h: { text: string; sign: number }): string {
+  return h.sign < 0 ? `neg(${h.text})` : h.text;
+}
+
+/**
+ * The row a head's rule is read from: a closed universal's member (row 8, its `isa` premise and exceptions the
+ * caller's body; denied, a denied item too), each pair of two denial lists (row 26), each denied item of `ue`
+ * (row 25) or `u` (row 2), whose text carries the denial, else the claim's (row 1); the caller's body before it.
+ */
+export function headRule(h: Head, frames: Frames, body: Literal[], shape: HeadShape, wrap: (t: string) => string): { row: number; how: RuleFill } {
+  const lead = h.body ? [...body, ...h.body] : body;
+  if (frames.universal) return { row: 8, how: { values: { "T[X]": h.text }, lead, leadFor: ["holds(isa(X, K))"], sign: h.sign, wrap } };
+  if (shape.second) return { row: 26, how: { values: { "T[a][b]": h.text }, lead, wrap } };
+  if (shape.denial) return { row: denies(shape.denial, "joinSeries:ue") ? 25 : 2, how: { values: { "T[k]": h.text }, lead, wrap } };
+  return { row: 1, how: { values: { T: h.text }, lead, sign: h.sign, wrap } };
+}
+
+/** The head texts of rows 17, 23, 24 and 32, read from the row; which head, and over which members, stays with the caller. */
+export function rowHead(row: number, i: number, values: FillValues): string {
+  return filledHeads(row, { values })[i]!.term;
+}
+
+/**
+ * The accounting guard's inventory of one reading: its frames (with the frames held inside them and a stance list's
+ * own), its links, the SHARED details of its lists, its blanks, and (`members`, the reading itself rather than a
+ * condition or a clause it holds) each list the matcher reads members of.
+ */
+export function readingParts(reading: Reading, members = true): Part[] {
+  const out: Part[] = [];
+  const id = reading.id;
+  const add = (kind: Part["kind"], of: object, key: string, words: readonly { raw: string }[]): void => {
+    out.push({ kind, of, reading: id, key, text: `${kind} ${key} "${raws(words)}"` });
+  };
+  const frame = (f: Frame): void => {
+    add("frame", f, f.key, f.words);
+    f.inner?.forEach(frame);
+  };
+  reading.frames.forEach(frame);
+  for (const list of reading.stanceLists ?? []) list.inner?.forEach(frame);
+  for (const l of reading.links) add("link", l, l.key, l.words);
+  for (const t of claimTerms(reading.claim)) {
+    if (t.kind === "list") for (const d of t.sharedDetails ?? []) add("shared", d, d.key, d.words);
+    if (t.kind === "blank") add("blank", t, "blank", [t.word]);
+  }
+  if (members) for (const l of claimMemberLists(reading.claim, reading).keys()) if (l.kind === "list") add("list", l, `joinSeries:${l.values["series"]}`, l.join ? [l.join] : []);
+  // R4d findings: an `a` verb list is a part too, which R4d-9's claim per verb uses (`verbJoin()`).
+  const verb = reading.claim.verb;
+  if (members && verb && memberList(verb)) add("list", verb, `joinSeries:${verb.values["series"]}`, verb.join ? [verb.join] : []);
+  return out;
+}

@@ -9,7 +9,8 @@ import { CONDITIONAL, ZONE_INTENTIONS, accountReading, holderId, isNotionalHolde
 import { condition, nounCondition } from "./translate-conditions.js";
 import { thingKind } from "./translate-numeric.js";
 import { pairException, pairFrame } from "./translate-pairs.js";
-import { readingParts, type Translator } from "./translate.js";
+import { type Translator } from "./translate.js";
+import { readingParts } from "./translate-steps.js";
 import { filledRules, fillRule } from "./translate-rows.js";
 
 // ── Say words and wraps ─────────────────────────────────────────────────────

@@ -18,7 +18,8 @@ import { accountReading, claimTerms, isEmptyClaim, name, plainView, str, termFra
 import { only } from "./translate-holder.js";
 import { besidePair, readingPair } from "./translate-pairs.js";
 import type { Ctx, Frames, Why } from "./translate-types.js";
-import { readingParts, type Translator } from "./translate.js";
+import { type Translator } from "./translate.js";
+import { readingParts } from "./translate-steps.js";
 import type { Detail, Frame, Reading, Term } from "./types.js";
 
 export type SakeClaim = { thing: Term; detail: Detail; frame: Frame };
