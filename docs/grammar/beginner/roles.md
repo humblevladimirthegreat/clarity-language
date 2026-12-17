@@ -104,7 +104,7 @@ When the event is a dictionary word, a two-root word that the dictionary lists a
 A role compound has one part consonant, right after its reach vowel. It is never one piece of another compound.
 
 ### One time or a practice (`u` / `o`) {#one-time-or-a-practice}
-<!-- Agent summary: reach vowel slot: `u` = this episode: one act is enough, no claim about how often; `o` = a practiced role, often a job. `zwuzeduyol` someone who teaches vs `zwozeduyol` a teacher; `zwuzuvuvul vezuvel.` = someone who fights sleeps vs `zwozuvuvul vezuvel.` = a fighter sleeps. `u` never claims a practice: one fight → `zwuzuvuvul`, not a fighter. Every role compound has a reach vowel, at the front right after `w` (no bare role word). Cues: `u` ≈ none (a speck of time; `u` means none, phonology.md#opposite-vowels), `o` ≈ medium (a life they inhabit); the order is the size series (label-seams.md#size-series). -->
+<!-- Agent summary: reach vowel slot: `u` = this episode: one act is enough, no claim about how often; `o` = a practiced role, often a job. `zwuzeduyol` someone who teaches vs `zwozeduyol` a teacher; `zwuzuvuvul vezuvel.` = someone who fights sleeps vs `zwozuvuvul vezuvel.` = a fighter sleeps. `u` never claims a practice: one fight → `zwuzuvuvul`, not a fighter. Every role compound has a reach vowel, at the front right after `w` (no bare role word). Cues: `u` ≈ none (a speck of time; `u` means none, phonology.md#opposite-vowels), `o` ≈ medium (a life they inhabit). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #one-time-or-a-practice | rows 06386df18588 | prose 6b054c1ca4f5 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/roles/core.ts)
