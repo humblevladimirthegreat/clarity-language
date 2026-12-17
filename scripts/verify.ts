@@ -447,9 +447,10 @@ export async function runJobs(jobs: readonly ScopedJob[], cwd: string, atOnce: n
   const log: string[][] = [];
   const runAt = async (i: number) => {
     const job = jobs[i]!;
-    const start = Date.now();
+    // The monotonic clock: a wall-clock step under load gave a negative time (`(-2.1s)`).
+    const start = performance.now();
     const result = await exec(job.cmd, job.args, { BUILD_VERBOSE: "", ...job.env }, cwd);
-    log[i] = [result.out, `${result.code === 0 ? "✓" : "✗"} ${job.label} (${((Date.now() - start) / 1000).toFixed(1)}s)`];
+    log[i] = [result.out, `${result.code === 0 ? "✓" : "✗"} ${job.label} (${((performance.now() - start) / 1000).toFixed(1)}s)`];
   };
   for (let from = 0; from < jobs.length; ) {
     if (RUN_ALONE.has(jobs[from]!.label)) {
@@ -473,7 +474,7 @@ export async function runJobs(jobs: readonly ScopedJob[], cwd: string, atOnce: n
  * before its first shard and says so there (`waiting for a test slot`), and a check that waits in silence looks hung.
  */
 function runTestJob(job: ScopedJob): Promise<string> {
-  const start = Date.now();
+  const start = performance.now();
   return new Promise((resolve, reject) => {
     const child = spawn(job.cmd, job.args, {
       cwd: REPO_ROOT,
@@ -487,7 +488,7 @@ function runTestJob(job: ScopedJob): Promise<string> {
       process.stderr.write(chunk);
     });
     child.on("error", reject);
-    child.on("close", (code) => resolve(`${stripAnsi(out)}\n${code === 0 ? "✓" : "✗"} ${job.label} (${((Date.now() - start) / 1000).toFixed(1)}s)\n`));
+    child.on("close", (code) => resolve(`${stripAnsi(out)}\n${code === 0 ? "✓" : "✗"} ${job.label} (${((performance.now() - start) / 1000).toFixed(1)}s)\n`));
   });
 }
 

@@ -89,7 +89,7 @@ describe("verify's job runner", () => {
         job("fails", "sleep 0.2; echo two >&2; exit 3"),
         job("quick", "echo three"),
       ];
-      const text = (await runJobs(jobs, dir, 3)).replace(/ \(\d+\.\ds\)$/gm, "");
+      const text = (await runJobs(jobs, dir, 3)).replace(/ \(-?\d+\.\ds\)$/gm, "");
       assert.equal(text, "\n✓ pad spoiler blanks\none\n\n✓ slow\ntwo\n\n✗ fails\nthree\n\n✓ quick\n");
     } finally {
       rmSync(dir, { recursive: true, force: true });
