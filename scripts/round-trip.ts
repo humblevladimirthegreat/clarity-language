@@ -17,6 +17,7 @@ import { GRAMMAR_FILES } from "../src/grammar/index.js";
 import { grammarFilePath } from "../src/lint/grammar-literals.js";
 import {
   allTripGaps,
+  checkEnd,
   checkRatchet,
   failed,
   gapRows,
@@ -77,8 +78,9 @@ const cli = defineCli({
       more: keyWord,
       help:
         "with --lower and --reason: also raise each KEY to its current count and record why in the notes file, so later\n" +
-        "--lower runs stop naming the rise: only for a key that already had failures, whose trips now get further and stop\n" +
-        "at a later item (refused for a key at 0 or new)",
+        "--lower runs stop naming the rise: for a key that already had failures, whose trips now get further and stop at a\n" +
+        "later item, or a key the file has never held, added at its count (`lowerRatchet`; docs/meta/realizer.md, the\n" +
+        "ratchet's rules); refused for a key stored at 0, one not above its stored count, and a new one with no failed trips",
     },
     reason: { type: "string", value: "TEXT", more: keyWord, help: "with --accept: why the rise is expected (its words are joined with spaces)" },
     texts: {
@@ -234,10 +236,10 @@ if (ratchet) {
   process.exit(0);
 }
 if (check) {
-  const { lines, failed: rose, risen } = checkRatchet(readRatchet(RATCHET), ratchetOf(trips));
+  const { lines, more, failed: rose, risen } = checkRatchet(readRatchet(RATCHET), ratchetOf(trips));
   console.log(lines.join("\n"));
-  const file = writeLog(named("round-trip-check.log"), [...lines, ...risenTexts(trips, risen)]);
-  console.log(rose ? `\nThe ratchet rose: the trips behind each rise are in ${file}.` : `\nThe ratchet holds. Output saved to ${file}`);
+  const file = writeLog(named("round-trip-check.log"), [...lines, ...more, ...risenTexts(trips, risen)]);
+  console.log(`\n${checkEnd(rose, file)}`);
   process.exit(rose ? 1 : 0);
 }
 if (lower) {

@@ -452,13 +452,15 @@ describe("round trip", () => {
     const fellLine = "fell (npm run round-trip -- --lower records them):";
     const cases: [Ratchet, ReturnType<typeof checkRatchet>][] = [
       // A risen key shows its accepted note.
-      [{ ok, seen: seen(...ok), keys: { a: 4, b: 2, c: 1 } }, { lines: ["ok 2 → 2", "rose or new:", "  a 3 → 4  (accepted: 2 → 3 (d0): trips get further)"], failed: true, risen: ["a"] }],
-      [{ ok, seen: seen(...ok), keys: { a: 3, b: 2, c: 1, d: 2 } }, { lines: ["ok 2 → 2", "rose or new:", "  d new (2)"], failed: true, risen: ["d"] }],
+      [{ ok, seen: seen(...ok), keys: { a: 4, b: 2, c: 1 } }, { lines: ["ok 2 → 2", "rose or new:", "  a 3 → 4  (accepted: 2 → 3 (d0): trips get further)"], more: [], failed: true, risen: ["a"] }],
+      [{ ok, seen: seen(...ok), keys: { a: 3, b: 2, c: 1, d: 2 } }, { lines: ["ok 2 → 2", "rose or new:", "  d new (2)"], more: [], failed: true, risen: ["d"] }],
       // A fallen key or a new ok trip is for --lower to record, not a failure.
-      [{ ok: [...ok, "p 3 three"], seen: seen(...ok, "p 3"), keys: { a: 3, b: 1 } }, { lines: ["ok 2 → 3", fellLine, "  b 2 → 1", "  c 1 → 0", "  ok list: 1 new, 0 gone"], failed: false, risen: [] }],
-      [{ ok: ["p 2 two"], seen: seen(...ok), keys: stored.keys }, { lines: ["ok 2 → 1", "listed ok trips that are no longer ok:", "  p 1 one"], failed: true, risen: [] }],
+      [{ ok: [...ok, "p 3 three"], seen: seen(...ok, "p 3"), keys: { a: 3, b: 1 } }, { lines: ["ok 2 → 3", fellLine, "  b 2 → 1", "  c 1 → 0", "  ok list: 1 new, 0 gone"], more: [], failed: false, risen: [] }],
+      [{ ok: ["p 2 two"], seen: seen(...ok), keys: stored.keys }, { lines: ["ok 2 → 1", "listed ok trips that are no longer ok:", "  p 1 one"], more: [], failed: true, risen: [] }],
       // A listed trip no longer in the corpus is not a failure.
-      [{ ok: ["p 2 two"], seen: seen("p 2"), keys: stored.keys }, { lines: ["ok 2 → 1", fellLine, "  ok list: 0 new, 1 gone"], failed: false, risen: [] }],
+      [{ ok: ["p 2 two"], seen: seen("p 2"), keys: stored.keys }, { lines: ["ok 2 → 1", fellLine, "  ok list: 0 new, 1 gone"], more: [], failed: false, risen: [] }],
+      // On a failure, what --lower would record goes only to the log: each printed line is a verify key.
+      [{ ok, seen: seen(...ok), keys: { a: 4, b: 1 } }, { lines: ["ok 2 → 2", "rose or new:", "  a 3 → 4  (accepted: 2 → 3 (d0): trips get further)"], more: [fellLine, "  b 2 → 1", "  c 1 → 0"], failed: true, risen: ["a"] }],
     ];
     for (const [now, want] of cases) {
       assert.deepEqual(checkRatchet(stored, now), want);

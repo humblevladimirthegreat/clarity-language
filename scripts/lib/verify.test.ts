@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
+import { checkEnd, checkRatchet } from "../../src/round-trip/round-trip.ts";
 import { baselineLine, buildCrashed, jobsNotRun, cleanTreeLine, compare, jobKeys, jobKeysUnder, keyLocations, maskRoot, onGenerateRow, splitFailedJobs, splitJobs } from "./verify.ts";
 
 const BUILD = `✓ tsc (1.2s)
@@ -97,6 +98,22 @@ describe("splitJobs and jobKeys", () => {
     it("leaves other jobs' keys as they were", () => {
       assert.match(key("lint ageben", typeError('"d" | "b"'))[0]!, /'"d" \| "b"'/);
     });
+  });
+
+  it("keys each rise and each lost ok trip of the variant ratchet check apart, and nothing --lower would record", () => {
+    const stored = { ok: ["p 1 one", "p 2 two"], keys: { a: 3, b: 2 } };
+    const { lines, failed } = checkRatchet(stored, { ok: ["p 2 two"], seen: ["p 1", "p 2"], keys: { a: 4, b: 1, c: 2 } });
+    assert.ok(failed);
+    const job = { label: "round-trip variants", ok: false, lines: [...lines, "", checkEnd(true, "tmp/logs/round-trip-variants-check.log")] };
+    assert.deepEqual(jobKeys(job), [
+      "round-trip variants | ok N → N",
+      "round-trip variants | listed ok trips that are no longer ok",
+      "round-trip variants | listed ok trips that are no longer ok | p 1 one",
+      "round-trip variants | rose or new",
+      "round-trip variants | rose or new | a 3 → 4",
+      "round-trip variants | rose or new | c new (2)",
+      "round-trip variants | The ratchet rose",
+    ]);
   });
 
   it("gives a failed job with no recognizable line one fallback key", () => {
