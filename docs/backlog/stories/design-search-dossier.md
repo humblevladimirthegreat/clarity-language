@@ -17,7 +17,7 @@ The dossier, as designed in `design-search.md#dossier`, with the paid build of a
 
 `--dossier ID` writes one built candidate as an idea file per [ideas](../../meta/procedures/ideas.md). The simulated learner rides on the [fresh-reader test](../../meta/procedures/fresh-reader.md): a model drafts the paragraph and two examples the [easy to use](../../meta/feature-criteria.md#easy-to-use) criterion asks for, and the fresh reader predicts the candidate's witnesses from that draft alone.
 
-Both paid steps are Spending decisions when run for real. Build and test them against recorded replies, and make one real dossier only on the user's answer. The dossier is where the tools stop: it writes an idea file and nothing else, sets no priority and writes no epic.
+Both paid steps go through the spending guard of `design-search.md#spending`. Build and test them against recorded replies, and make no real run in this story: the fresh-reader test refuses inside a run, so the first real dossier is the user's own command after the story lands. `--build` of structural moves has no default N, and the first builds record what they cost so that later estimates use it. The dossier is where the tools stop: it writes an idea file and nothing else, sets no priority and writes no epic.
 
 ## Definition of Done
 
@@ -27,8 +27,8 @@ Both paid steps are Spending decisions when run for real. Build and test them ag
 - The dossier gives the number of doc examples the candidate respells and the exact command that rewrites them.
 - A model drafts the teaching paragraph and two examples, the fresh-reader test runs on that draft, and the dossier gives the share of the candidate's witnesses the fresh reader predicted, with the draft.
 - The dossier ends with the feature criteria unanswered.
-- Each paid step prints its estimated cost first and runs only with its flag, and the default of every mode calls no model.
+- Each paid step goes through the spending guard and runs only with its flag, and the default of every mode calls no model.
+- `--build` of structural moves refuses a call that gives no N, and records each build's real cost where the next estimate reads it.
 - The command writes no file outside `tmp/` and the one idea file, changes no row, page or engine file on `main`, and sets no priority.
-- One real dossier, for a recommendation of the audit, is written on the user's answer to the story's Spending decision.
-- `docs/meta/procedures/design-search.md` states `--build` and `--dossier`, their cost and what the user does with a dossier.
+- `docs/meta/procedures/design-search.md` states `--build` and `--dossier`, the spending guard and its cap, that a real dossier is run by the user outside a run, and what the user does with a dossier.
 - `npm run verify -- --changed` passes.

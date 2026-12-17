@@ -15,7 +15,7 @@ The audit, as designed in `design-search.md#audit`: one command, with no input, 
 
 The exceptions pass is the new work (`design-search.md#audit-exceptions`): for each exception the cost counts, try moving it, allowing it and dropping it, and report each change the oracle's check before a build does not refuse. An exception whose row is `closed` is reported with its decision and is never a recommendation.
 
-The audit is unpaid and repeatable: the same tree and the same frequency file give the same report. Only `--structural` calls a model, and it is a Spending decision each time it is run for real; build and test it against a recorded reply. A structural proposal that was not built is marked *unverified* wherever it is printed.
+The audit is unpaid and repeatable: the same tree and the same frequency file give the same report. Only `--structural` calls a model, through the spending guard of `design-search.md#spending`; build and test it against a recorded reply, and make no real run in this story. A structural proposal that was not built is marked *unverified* wherever it is printed.
 
 ## Definition of Done
 
@@ -30,6 +30,6 @@ The audit is unpaid and repeatable: the same tree and the same frequency file gi
 - `--audit FAMILY…` audits only those families, and a full audit names each family it skipped as *not searchable* with the reason.
 - Two runs on the same tree and frequency file give the same report.
 - `npm run design-search -- --gaps` lists jobs from the four sources of `design-search.md#gaps`, each line naming its source.
-- With `--structural`, the audit asks a model for structural moves on the families that cost most, and prints each as *unverified* until it is built; the default run calls no model.
+- With `--structural`, the audit asks a model for structural moves on the families that cost most, and prints each as *unverified* until it is built; the default run calls no model, and the call goes through the spending guard.
 - `docs/meta/procedures/design-search.md` states how to run an audit and read its report, and `AGENTS.md` names the command.
 - `npm run verify -- --changed` passes.
