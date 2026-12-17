@@ -2,7 +2,8 @@
  * `retie-docs --forms MAP`: the closed-form retie. Applies the forms map `npm run forms -- --map REV` wrote to what a
  * lexicon retie walks (the Markdown pages, solver and Spec fixtures, the Claritish keyword forms, source literals: row
  * witnesses and tests), with src/forms/retie.ts. A dry run prints each respelling and each `blocking`, `warning` and
- * `review` line; `--write` writes them, stamps the map as applied, and renders the row and cheat-sheet blocks again.
+ * `review` line; `--write` writes them, stamps the map as applied, and writes the set files, the row blocks and the cheat-sheet blocks
+ * again.
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -117,8 +118,9 @@ export async function retieForms(options: FormsRetieOptions, inputs: FormsRetieI
   for (const { file, text } of written) writeFileSync(file, text);
   writeFileSync(options.mapPath, `${JSON.stringify({ ...(JSON.parse(mapText) as object), appliedAt: new Date().toISOString() }, null, 2)}\n`);
   console.log(`Wrote ${summary}. Stamped ${rel(options.mapPath)} as applied.`);
-  // Blocks generated from the rows and the data: render them again from the respelled sources.
-  for (const script of [["grammar-rows", "--", "--render", "--write"], ["cheat-sheet-blocks", "--", "--write"]]) {
+  // Files generated from the inventories, then blocks generated from the rows and the data: written again from the
+  // respelled sources.
+  for (const script of [["grammar-sets", "--", "--write"], ["grammar-rows", "--", "--render", "--write"], ["cheat-sheet-blocks", "--", "--write"]]) {
     console.log(`npm run ${script.join(" ")}`);
     execFileSync("npm", ["run", "--silent", ...script], { cwd: REPO_ROOT, stdio: "inherit" });
   }
