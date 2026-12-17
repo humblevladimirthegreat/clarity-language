@@ -311,6 +311,12 @@ row sentence.npJoinClose.W | partner | allowed
 
 Whenever one role holds more than one word, the join is required. Two nouns in the same role, or two verbs, can't stand side by side without one, because the join is the only word that says how the items combine: *Azozon and Alazun walk* is `zazozon zalazun zal vowurol.`, never the two names alone. The join applies to every item right before it, back to the last fence, so a flat list needs only one join, at its end.
 
+> `zodozel zogozel zal gamahum vowurol.`
+>
+> [z-dog | z-cat | z-and | g-challenge] | v-walk
+>
+> "A challenging dog and a challenging cat walk."
+
 Objects and extra nouns list the same way: two `/d/` objects close with `dal`, and two `/b/` recipients close with `bal`.
 
 > `zazozon dodozel dogozel dal vayebel.`
@@ -450,6 +456,12 @@ A standalone join fills its role with no items. As the object, `dal` is *nothing
 > z-Azozon | v-tell | b-none
 >
 > "Azozon tells nobody."
+
+> `zazozon val.`
+>
+> z-Azozon | v-none
+>
+> "Azozon does nothing."
 
 Open `-m` adds *as far as I know*:
 

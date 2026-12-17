@@ -324,6 +324,12 @@ So both lists are *and*-lists, closed or open. Before a choice join such as `del
 
 The spot right before a join word is that join's one **`/w/` slot**. A `/w/` word there sets how the join pairs or resolves its items, and each `/w/` word has its own joins that it can go before. For `wubam`, which pairs two lists, that is an `a` join on `-l` or `-m`. `wubam` goes nowhere else, and no other `/w/` word goes before a join word except the unpicked marker `wohevem`, on the tie `zoem` or a hooked join on `-m`.
 
+> `zazozon zalazun wohevem zoem gamahum.`
+>
+> [z-Azozon | z-Alazun | w-UNPICKED | z-equal-rank.open | g-challenge]
+>
+> "Azozon is as challenging as Alazun; I'm not saying how closely."
+
 The lists can be of different roles. A list of adjectives or verbs pairs with the subject list the same way: put `wubam` before the join word that closes it.
 
 > `zazozon zalazun zal gelazem gamezem wubam gal.`
