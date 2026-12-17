@@ -166,17 +166,18 @@ export const grammar = {
       inShortReply: "carried",
     },
     {
-      // NOTIONAL: a view with no holder, one per supposition (`view(notional(Id), T)`). It hosts the holder seam in the
-      // scope stage (`seamHost`, `holderSeam`), though the parser takes no seam on it (`holderHost`). No `composesWith`
-      // and no `textCites`: with a holder, MAY, a stance number or a channel of its own the solver leaves the reading
-      // (translate.ts, R4d O-6), and holder.md's notional pairs stay `noRow`.
+      // NOTIONAL: a view with no holder, one per supposition (`view(notional(Id), T)`). It is no seam host: the parser
+      // takes no holder seam on it (`holderHost`; the reservation row `reserved.holderHostNotional`, knowing/holder.ts),
+      // so the scope stage has no *notional (seam) over X* case. `holderSeam` is the anchor of the holder × NOTIONAL
+      // pair, a holder elsewhere in the clause. No `composesWith` and no `textCites`: with a holder, MAY, a stance
+      // number or a channel of its own the solver leaves the reading (translate.ts, R4d O-6), and holder.md's notional
+      // pairs stay `noRow`.
       family: "notional",
       anchor: "notional.md#notional-as-if-framing",
       seat: "body",
       order: "text",
       traits: { reach: "clause", order: "text", layer: "ground", owner: "view", carry: "frame" },
       holderSeam: { anchor: "notional.md#follow-up-endings-notional" },
-      seamHost: true,
       forms: [
         { key: "overlay:notional:th", reach: "clause", anchor: "notional.md#notional-as-if-framing" },
         // A `/w/` word is no `/th/` word, so a short reply keeps it.

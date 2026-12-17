@@ -22,7 +22,7 @@ Sections named by data:
 - #whose-view: 1 grammar row cite (src/grammar/)
 - #naming-a-holder: 3 construction homes, 2 rejections, 2 interpreter classes, 1 frame key, 1 discourse slot cell, 17 grammar row cites (src/grammar/)
 - #holder-plans-and-motives: 1 grammar row cite (src/grammar/)
-- #what-the-holder-covers: 2 rejections, 40 pair-table rules, 4 boundary cells, 39 grammar row cites (src/grammar/)
+- #what-the-holder-covers: 2 rejections, 27 pair-table rules, 4 boundary cells, 38 grammar row cites (src/grammar/)
 - #intermediate-ageben-to-english: 2 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- holder.md
@@ -245,8 +245,8 @@ That sentence does not say why Azozon talks. With a holder, the motive is the ho
 ### What belongs to the holder {#what-the-holder-covers}
 <!-- Agent summary: the seam word is yours wherever it sits: it says how you know the holder's view (inferred, heard, guessed), with no claim that the holder is right and none about your own view. The rest of the clause, before or after the seam word, is the holder's: the event (you do not assert it); MAY, CAUSE hinges (`zahelan thebamazozon vozumul thahum blarl zalazun vabuvul.`), *so that*, PLAN, prescription (`zahelan vozuyel thobathel blwuzor theyomazozon.`); sake and feeling words with their endings; a `/ɡ/` sake's *my* reading (`zanal guwatham theyomazozon.`); another channel = how the holder knows (`zalazun theyomazozon thugem vudurul.`); a standalone stance join such as `thul` (`zazozon vowurol thul thevumazozon.`; your own *no judgment* → a sentence of its own, no holder); the grounds after another channel's `blarl` (the holder's, not asserted by you: `zalazun vabuvul thebamazozon theyom blarl zahelan vozumul.`). Grounds after `blarl` on the seam word itself = yours, and you assert them (`zalazun vabuvul theyomazozon blarl zahelan vozumul.`). MAY joined to the name = your guess (`zalazun thomamazozon vudurul.`) vs MAY as its own word under the holder = the holder's guess (`zalazun theyomazozon thomam vudurul.`). Exception, one rule for expectation words: a holder on a word that names an expectation the event goes against owns only that expectation, and the event stays your claim; here `thezem`: the holder gets only the hinge's expectation, the event and the obstacle stay yours (`zazozon vowurol theyomalazun thezem blerulal.`). Interlocutors as holder = a view you claim you both share, on any host (`zayan theyomayan thagom vowurol.`); on MEMORY, a sweeping *never* / *always* covers only the times you both remember (`zawan vebal hal thevumayan.`). Stay yours: pronouns (`uwen`), speech moves, speaker attitudes (`theguyom`). You are never the holder. Someone else's hope = the holder with WANT (want-and-decide.md#whose-intention), never `theguyom`. The holder's view is their view now. A channel with a holder still takes its own `/b/`: with `blral` the event is later, the view is now (`zalazun thebamazozon blral vudurul.` = I hear Azozon expects Alazun to leave). One holder per clause: it covers the clause and any dependent sentence inside it, except grounds on the seam word (yours); a new `/x/` sentence is yours again unless it has its own seam word; a dependent with its own seam word switches holder for that sentence only. A short reply drops the seam word with the act word, as the speaker's own (`yel zahelan vudurul theyomazozon. zalazun.` = a plain claim); to keep the holder's view the reply says its own seam word (`yel zahelan vudurul theyomazozon. zalazun theyomazozon.`). Only the seven channels and MAY take a holder; their own words → a cite. Near misses: upset *for* someone = your feeling about their stake (`thunathulam blazozon.`); *on behalf of* = proxy `hanem`; a `/b/` on permission or consent = who granted or agreed openly; a dictionary compound = a listed word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #what-the-holder-covers | rows a4c16a41ae15 | prose 32e3e145b8e5 | confirmed by agent 2026-12-15, prose changed
-rows: 17 (src/grammar/knowing/holder.ts)
+stamp: #what-the-holder-covers | rows 12c9f19de462 | prose 32e3e145b8e5 | confirmed by agent 2026-12-17, prose unchanged
+rows: 16 (src/grammar/knowing/holder.ts)
 form evidential / may | set parser.HOLDER_HOST_KINDS
 row holderSeamSpeaker | word | allowed | rejects holderSeamSpeaker
   slot: th {parser.HOLDER_HOST_KINDS} -l|m|r +x
@@ -277,7 +277,6 @@ pair stance.channel|stance.may (seam) over mirative|ability|phase|residue|notion
 pair stance.may (seam) over intention|sake: no solver row
 pair stance.may (seam) over stance.channel: no solver row
 pair stance.may (seam) over hinge: no solver row
-pair notional (seam) over mirative|sake|contrary|say|intention|ability|phase|residue|occasion|binder: no solver row
 -->
 
 In a clause with a holder, the seam word is your own claim, wherever it sits. It says how you know about the holder's view: you inferred it, heard it, or guess it. You claim nothing about whether the holder is right, and nothing about your own view. The rest of the clause gives the holder's view, whether a word comes before the seam word or after it.

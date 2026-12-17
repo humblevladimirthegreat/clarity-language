@@ -411,17 +411,6 @@ export const grammar = {
       rules: "noRow",
       cite: { anchor: "holder.md#what-the-holder-covers" },
     },
-    {
-      // NOTIONAL as the seam word: the scope stage counts it a seam host (the notional family row's `seamHost`), but the
-      // parser takes no holder seam on it (`holderHost`), and with a holder elsewhere the solver leaves NOTIONAL with a
-      // holder, so none of these composes. Inert at run time: only a channel or MAY host is marked as the seam.
-      over: { anyOf: ["notional"], seam: true },
-      under: {
-        anyOf: ["mirative", "sake", "contrary", "say", "intention", "ability", "phase", "residue", "occasion", "binder"],
-      },
-      rules: "noRow",
-      cite: { anchor: "holder.md#what-the-holder-covers" },
-    },
   ],
   // How the frames these pairs name are written: a stance frame by its member, any other by its family (a hinge then by
   // the member of the hinge row its gloss names, `hinge.if`).

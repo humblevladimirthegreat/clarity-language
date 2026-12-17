@@ -77,8 +77,12 @@ export const grammar = {
       cite: [
         { anchor: "already-still-yet.md#stage-of-change", quote: "Three are `/h/` words, because a change that has come, a state that goes on, and a state that has stopped can all be watched." },
         { anchor: "already-still-yet.md#stage-of-change", quote: "`-m` could change back" },
+        // *Already* over a restrictor, by text order: with `har` it is *has ever*, and with `hal` *has never so far*
+        // (the plain *has never* is `hal` alone).
+        { anchor: "already-still-yet.md#ever-never", quote: "For *has ever*, use *already* `havem` with *sometimes* `har`" },
+        { anchor: "already-still-yet.md#ever-never", quote: "`havem` with `hal` also works, and adds *so far*" },
       ],
-      accept: ["zazozon havem vowurol.", "zalazun havem vudurul."],
+      accept: ["zazozon havem vowurol.", "zalazun havem vudurul.", "zazozon havem vazuvol har.", "zazozon havem vazuvol hal."],
       reject: [],
       differ: [["zazozon havem vowurol.", "zazozon haver vowurol."], ["zazozon havem vowurol.", "zazozon hawum vowurol."], ["zazozon havem vowurol.", "zazozon huvum vowurol."]],
     },
@@ -259,14 +263,13 @@ export const grammar = {
     noise: [
       { anchor: "already-still-yet.md#already-still-not-yet-no-longer", quote: "You say how far a change has come by now with four words, for *already*, *still*, *not yet*, and *no longer*.", why: "names the four words; no form is ruled out" },
       { anchor: "already-still-yet.md#stage-of-change", quote: "English *already*, *still*, *not yet*, and *no longer* don't place an event in time", why: "a reading claim about English; no form is ruled out" },
+      { anchor: "already-still-yet.md#already-still-not-yet-no-longer", quote: "For *has ever*, you pair *already* with *sometimes*; for *has never*, *never* alone is enough.", why: "advice on the plain form: `havem` with `hal` is allowed too (`overlay.avem.h` accepts `zazozon havem vazuvol hal.`); no form is ruled out" },
       { anchor: "already-still-yet.md#ever-never", quote: "English *has ever* and *has never* are about whether something happened at least once, at no particular time.", why: "a reading claim about English; no form is ruled out" },
+      { anchor: "already-still-yet.md#ever-never", quote: "For *has never*, `hal` (*never*) alone is the plain form.", why: "advice on the plain form: `havem` with `hal` is allowed too (`overlay.avem.h` accepts `zazozon havem vazuvol hal.`); no form is ruled out" },
       { anchor: "already-still-yet.md#ever-never", quote: "**Compare with:** [`huvul`](#stage-of-change) *never again*.", why: "a pointer to the `huvul` row; no form is ruled out" },
       { anchor: "already-still-yet.md#ever-never", quote: "`zazozon huvul vowurol.` says Azozon walked until a change and won't again; `zazozon vowurol hal.` (*never*) says there's no time Azozon walks, before or after.", why: "two readings compared; no form is ruled out" },
       { anchor: "already-still-yet.md#beginner-english-to-ageben", quote: "z-Azozon | h-no-longer | v-walk | [at | bl-school]", why: "a practice answer's gloss line; *no longer* is a gloss" },
     ],
-    pending: [
-      { anchor: "already-still-yet.md#already-still-not-yet-no-longer", quote: "For *has ever*, you pair *already* with *sometimes*; for *has never*, you use *never* alone.", why: "the parser accepts `havem` with `hal` (`zazozon havem vazuvol hal.`); not ruled whether the sentence is advice or a ban" },
-      { anchor: "already-still-yet.md#ever-never", quote: "For *has never*, use `hal` (*never*) alone, with no `havem`.", why: "the parser accepts `havem` with `hal` (`zazozon havem vazuvol hal.`); not ruled whether the sentence is advice or a ban" },
-    ],
+    pending: [],
   },
 } satisfies GrammarFile;

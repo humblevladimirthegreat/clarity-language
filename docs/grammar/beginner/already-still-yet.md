@@ -23,19 +23,19 @@ Page shape read by code:
 Sections named by data:
 - #already-still-not-yet-no-longer: 2 grammar row cites (src/grammar/)
 - #stage-of-change: 1 rejection, 24 overlay rows, 3 interpreter classes, 3 frame keys, 8 pair-table rules, 34 grammar row cites (src/grammar/)
-- #ever-never: 4 grammar row cites (src/grammar/)
+- #ever-never: 6 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- already-still-yet.md
 -->
 
 # Already and still {#already-still-not-yet-no-longer}
 
-You say how far a change has come by now with four words, for *already*, *still*, *not yet*, and *no longer*. For *has ever*, you pair *already* with *sometimes*; for *has never*, you use *never* alone.
+You say how far a change has come by now with four words, for *already*, *still*, *not yet*, and *no longer*. For *has ever*, you pair *already* with *sometimes*; for *has never*, *never* alone is enough.
 
 ### How far a change has come {#stage-of-change}
 <!-- Agent summary: four words compare now with a change; no tense. `/h/`: `havem` *already* (the change has happened), `hawum` *still* (the state goes on), `huvum` *no longer* (the state has stopped). `/th/` stance word, like MAY: `thelom` *not yet* (the change is expected but has not come). Contrast set: `zazozon havem vowurol.`, `zazozon hawum vowurol.`, `zazozon thelom vowurol.` Ending = how settled the stage is, on the settled-to-passing scale: `-m` could change back, or you do not know (default); `-l` not expected to change back (`havel`, `hawul`, `huvul` *never again*); `-r` only for now, likely to change back soon (`haver`, `hawur`, `huvur` *paused*). On *not yet* the ending = how firmly you expect the change: `thelom` expected, or firmness unsaid; `thelol` sure to come; `thelor` may never come. MAY in front of *not yet* = not sure the change has still not come (`zalazun thomam thelom vudurul.`). Only one `/ɡ/` adjective is still / no longer so → the same word on `/w/` immediately before it, `w` in place of the word's own role letter; this is the general rule for mood words (how things stand, how you know): on their own letter they cover the clause, on `/w/` only the next adjective: `wavem`, `wawum`, `welom`, `wuvum` (`zazozon dogozel wawum guzemel vayebel.` = a cat that is still sleepy; `zazozon hawum dogozel guzemel vayebel.` = still sees a sleepy cat). Cue: each root pictures the stage the change is at. The same act commanded again with `huvum` ends a standing order (`yol huvum vowurol.` after `yol vowurol hual.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stage-of-change | rows 681274f3b714 | prose c048cf71fdf6 | confirmed by agent 2026-12-14, prose changed
+stamp: #stage-of-change | rows 5f38519993c0 | prose d13218a2f920 | confirmed by agent 2026-12-17, prose changed
 rows: 15 (src/grammar/residue/phase.ts)
 form havel / wavel = already.lasting | set overlay.phasal
 form havem / wavem = already | set overlay.phasal
@@ -61,7 +61,7 @@ row overlay.avel.h | word | allowed
 row overlay.avem.h | word | allowed
   slot: h root avem {overlay.phasal}
   reads: frame:phase | family phase | reach clause | key overlay:phasal:h
-  also cites: already-still-yet.md#stage-of-change
+  also cites: already-still-yet.md#stage-of-change, already-still-yet.md#ever-never, already-still-yet.md#ever-never
   accept: zazozon havem vowurol.
 row overlay.aver.h | word | allowed
   slot: h root aver {overlay.phasal}
@@ -279,9 +279,9 @@ The other three words, *already*, *not yet*, and *no longer*, work the same way.
 This is one case of a general rule for **mood words**, the words that say how things stand or how you know. On its own role letter a mood word covers the whole clause; on `/w/` right before one `/ɡ/` adjective, it covers only that adjective.
 
 ### Ever and never {#ever-never}
-<!-- Agent summary: *has ever* = `havem` *already* + `har` *sometimes*: the change has come, on some unnamed occasion (`zazozon havem vazuvol har.`). *Has never* = bare `hal` *never*, alone, no `havem` (`zazozon vazuvol hal.`). Without `havem`, `har` = plain *sometimes* (`zazozon vazuvol har.`). vs `huvul` *never again* (`zazozon huvul vowurol.` = walked until a change and won't again) against `hal` *never* (`zazozon vowurol hal.` = no time, before or after). -->
+<!-- Agent summary: *has ever* = `havem` *already* + `har` *sometimes*: the change has come, on some unnamed occasion (`zazozon havem vazuvol har.`). *Has never* = bare `hal` *never* alone, the plain form (`zazozon vazuvol hal.`). `havem` + `hal` also works and adds *so far*: no occasion has come by now (`zazozon havem vazuvol hal.`). Without `havem`, `har` = plain *sometimes* (`zazozon vazuvol har.`). vs `huvul` *never again* (`zazozon huvul vowurol.` = walked until a change and won't again) against `hal` *never* (`zazozon vowurol hal.` = no time, before or after). -->
 
-English *has ever* and *has never* are about whether something happened at least once, at no particular time. For *has ever*, use *already* `havem` with *sometimes* `har`, the [restrictor](restrictors.md) for some occasion you aren't naming: the change has come, on some unnamed occasion. For *has never*, use `hal` (*never*) alone, with no `havem`.
+English *has ever* and *has never* are about whether something happened at least once, at no particular time. For *has ever*, use *already* `havem` with *sometimes* `har`, the [restrictor](restrictors.md) for some occasion you aren't naming: the change has come, on some unnamed occasion. For *has never*, `hal` (*never*) alone is the plain form.
 
 > `zazozon havem vazuvol har.`
 >
@@ -294,6 +294,14 @@ English *has ever* and *has never* are about whether something happened at least
 > z-Azozon | v-swim | h-never
 >
 > "Azozon has never swum."
+
+`havem` with `hal` also works, and adds *so far*: by now it hasn't happened on any occasion, and it still might.
+
+> `zazozon havem vazuvol hal.`
+>
+> z-Azozon | h-already | v-swim | h-never
+>
+> "Azozon has never swum so far."
 
 Leave `havem` out of the first sentence, and `har` is plain *sometimes*:
 
