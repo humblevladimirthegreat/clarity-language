@@ -1,6 +1,6 @@
 # Units
 
-**Status:** READY, 2026-12-04. Phase 1 (units in the sidebar) landed 2026-11-11: the unit arrays in `reading-order.ts` hold 9 Beginner, 17 Intermediate, and 5 Advanced units, and the unit principles are in [learning-levels.md](../../meta/learning-levels.md#units). User decisions, in [decided](#decided): units cut by file size (2026-11-10); collapsible and not numbered (2026-11-10); one new item at an earlier checkpoint for a Review word that can't move (2026-11-11). The [later parts](#later-parts) are not planned; each needs its own go-ahead.
+**Status:** READY, 2026-12-04. Phase 1 (units in the sidebar) landed 2026-11-11: the unit arrays in `reading-order.ts` hold 9 Beginner, 17 Intermediate, and 5 Advanced units, and the unit principles are in [learning-levels.md](../../meta/learning-levels.md#units). The user settled decisions 1 to 3 in [open decisions](#open-decisions): units cut by file size (2026-11-10); collapsible and not numbered (2026-11-10); one new item at an earlier checkpoint for a Review word that can't move (2026-11-11). The [later parts](#later-parts) are not planned; each needs its own go-ahead.
 
 **Related:** [reading-order.ts](../../grammar/.vitepress/lib/reading-order.ts), [learning-levels.md](../../meta/learning-levels.md), [translation-exercises.md](../../meta/translation-exercises.md), [lexicon.md](../../meta/procedures/lexicon.md), [plan-units.ts](../../../scripts/plan-units.ts)
 
@@ -35,15 +35,11 @@ Not planned; each needs its own go-ahead.
 
 A reorder or a new unit table is checked with `npm run plan-units -- --units <table> --suggest`.
 
-## Decided
-<a id="decided"></a>
-
-User decisions:
-
-- Units are cut by file size, not taught-line counts (2026-11-10).
-- Units are collapsible and not numbered (2026-11-10).
-- When a Review word can't move to its earliest reviewer, one new item at an earlier checkpoint introduces it (2026-11-11, `erula` on `clause-sequence`).
-
 ## Open decisions
 
-None.
+1. **Units are cut by file size.**
+   **User decision (2026-11-10):** Units are cut by file size, not taught-line counts.
+2. **Units are collapsible and not numbered.**
+   **User decision (2026-11-10):** Units are collapsible and not numbered.
+3. **A Review word that can't move to its earliest reviewer.**
+   **User decision (2026-11-11):** One new item at an earlier checkpoint introduces it (`erula` on `clause-sequence`).
