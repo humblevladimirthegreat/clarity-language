@@ -494,6 +494,10 @@ Source: [clause.md](/clause)
 - **open:** A `gl-` adjective with no noun after it: it describes the next noun, and there is none. An adjective on the noun before it is a plain `/ɡ/` word (`zodozel gonumul`). Spellings: `zazozon globulol.`, `zazozon dedavol globulol vayebel.`, `zodozel glonumul.`; parser: `glNoNoun`. Row `glNoNoun`.
 <!-- /generated -->
 
+<!-- generated:unassigned-rows dependents -->
+- **closed ([D-81](design-decisions.md)):** Say the sentence it reads first (`zalazun veruvol. yaol.`), or leave the word out. Spellings: `yaol.`, `yuol zazozon vowurol.`, `xezem zazozon vehohel.`, `om zazozon vehohel.`, `er al zazozon vehohel.`, `yel xavedam zawan vebal.`, `xan zazozon vowurol.`, `azozon. zalazun veruvol. azozon. yaol.`, `azozon. zalazun veruvol. azozon. xezem zazozon vehohel.`, `azozon. zalazun veruvol. azozon. al zazozon vehohel.`; parser: `linkerNoSentence`. Row `linkerNoSentence`.
+<!-- /generated -->
+
 <!-- generated:unassigned-rows predication -->
 - **open:** No claim and no short reply. Give the clause a verb: existence is `zalazun vuzuvem thudathumum.`. Spellings: `zalazun thudathumum.`; parser: `feelingNounNoVerb`. Row `reserved.feelingNounNoVerb`.
 <!-- /generated -->
