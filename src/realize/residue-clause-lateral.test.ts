@@ -1,6 +1,6 @@
 /**
  * The realizer on a `/ɡl/` loan word (details-g-span.ts), a degree word on the identity overlay, a named lateral's
- * hosted party, a new member that is names on -n, a rank predicate's party, a `/w/` aside (terms.ts, frames-binder.ts)
+ * hosted party, a lateral's kind and resumed anchors,a new member that is names on -n, a rank predicate's party, a `/w/` aside (terms.ts, frames-binder.ts)
  * and a scope island as a list member (terms-clause.ts): each text realizes as itself.
  */
 import assert from "node:assert/strict";
@@ -32,6 +32,9 @@ describe("realizer: spans among a noun's words, predicates that host a party, li
       "zagayul welazem gorel blazozon.",
       "zanal gewuhothazozon bledalol.",
       "zeyel guvugel growamol blazozon.",
+      // A lateral's kind anchor on -l and its resumed house name on -r (viewpoint.md#endings-and-resume).
+      "zalazun hewuhothodozel vehohel.",
+      "zalazun hewuhothazozor vehohel.",
       // An unspecified member of names, and a scope island as a role list's and a predicate list's member (joins.md, scope-islands.md#scope-islands).
       "zazozon zalazun zahelan zarx vowurol.",
       "zazozon { zalazun zal } zam vowurol.",
