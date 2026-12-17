@@ -1044,10 +1044,15 @@ function noteHookLandmarks(ctx: Ctx, units: Unit[]): void {
     const next = units[i + 1];
     if (unit.kind !== "hook" || unit.job !== "extraNoun" || next?.kind !== "np" || next.coord.level !== "b") return;
     const timeHook = unit.word.family.kind === "hook" && TIME_HOOKS.has(unit.word.family.form);
-    for (const item of next.coord.parts[0]?.items ?? []) {
-      if (item.kind === "package") ctx.hookLandmarks.set(item.package.head, { time: timeHook && isStandIn(item.package.head), vowels: hookVowels(unit.word) });
-    }
+    for (const head of landmarkWords(next.coord)) ctx.hookLandmarks.set(head, { time: timeHook && isStandIn(head), vowels: hookVowels(unit.word) });
   });
+}
+
+/** The words that name a hook's landmark: the head of each phrase before its first join, or a join word that stands alone (`el blar`, *somewhere*). */
+export function landmarkWords(coord: NpCoord): LexWord[] {
+  const part = coord.parts[0];
+  const heads = (part?.items ?? []).flatMap((item) => (item.kind === "package" ? [item.package.head] : []));
+  return heads.length === 0 && part?.join ? [part.join] : heads;
 }
 
 /** What a reply to a blank names: a noun of that role, or a number (questions.md#fill-ask). */
@@ -1084,11 +1089,14 @@ function pushGap(ctx: Ctx, word: LexWord): void {
 function noteLandmark(ctx: Ctx, word: LexWord, slot: WordSlot | undefined): void {
   if (slot === "joinLandmark") ctx.landmarks.push({ word, time: false });
   else if (slot === "bound") ctx.landmarks.push({ word, time: hostsTime(ctx.host) });
-  else {
-    const named = ctx.hookLandmarks.get(word);
-    if (named) ctx.landmarks.push({ word, ...named });
-  }
+  else noteHookLandmark(ctx, word);
   if (slot === "head") ctx.host = word;
+}
+
+/** A word an extra-noun hook takes as its landmark puts that landmark in play. */
+function noteHookLandmark(ctx: Ctx, word: LexWord): void {
+  const named = ctx.hookLandmarks.get(word);
+  if (named) ctx.landmarks.push({ word, ...named });
 }
 
 /**
@@ -1186,6 +1194,7 @@ export function resolveVisitor(ctx: Ctx): Visitor {
     },
     join(join, site) {
       bindLandmark(ctx, join);
+      noteHookLandmark(ctx, join);
       if (isJoinGap(join)) pushGap(ctx, join);
     },
     enter(node) {

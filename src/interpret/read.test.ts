@@ -1072,6 +1072,9 @@ describe("reader: links that point back past a period", () => {
     // A hosted `bl-` word (here a time hinge's), and the latest landmark whatever named it.
     assert.deepEqual(resumes("zazozon vowurol halam blozulul. zalazun vehohel er."), [0, "er", "blozulul"]);
     assert.deepEqual(resumes("zazozon vehohel el blohahal. zexual bluzahal vezuvel. zalazun vehohel er."), [1, "er", "bluzahal"]);
+    // A landmark that is a join word alone (role-parts.md#places-tools-times: `el blar`, *somewhere*) is in play by that word.
+    const [somewhere, too] = readText("zazozon vezuvel el blar. zahelan vezuvel er.", tables);
+    assert.deepEqual([linkOf(too!, "hookResume")?.to, linkOf(too!, "hookResume")?.resumed?.words[0]?.raw], [somewhere!.id, "el"]);
     // A landmark named earlier in the same sentence, or in a clause of a clause join, is in play.
     assert.deepEqual(resumes("zazozon vehohel el blohahal xal zalazun vowurol er."), [0, "el", "blohahal"]);
     assert.deepEqual(resumes("zazozon vowurol xal zalazun vehohel el blohahal. zahelan vehohel er."), [0, "el", "blohahal"]);

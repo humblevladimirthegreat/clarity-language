@@ -15,7 +15,7 @@ import { hostlessAbilityVerb, titledPhrases } from "../parse/scope.js";
 import { clauseIslandGroup, SKIP, visitClause, visitUnit } from "../parse/ast-walk.js";
 import { covaryingScales } from "../parse/construction-trace.js";
 import { carriedFrames } from "../parse/carry.js";
-import { isGenericPronoun } from "../parse/resolve.js";
+import { isGenericPronoun, landmarkWords } from "../parse/resolve.js";
 import { linkerEnglish } from "../parse/linkers.js";
 import { senseLabel } from "../parse/morph-gloss-labels.js";
 import type {
@@ -527,9 +527,7 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
   if (hook && unit.kind === "np") {
     hook.hosted = npTerm(unit.coord, here, clause);
     // The landmark's head words, as the resolve stage notes them: a point-back hook that resumes one resumes this detail.
-    if (hook.key === "hookJob:extraNoun") {
-      for (const item of unit.coord.parts[0]?.items ?? []) if (item.kind === "package") here.ctx.hookHosts.set(item.package.head, hook);
-    }
+    if (hook.key === "hookJob:extraNoun") for (const head of landmarkWords(unit.coord)) here.ctx.hookHosts.set(head, hook);
     // The role letter of the phrase the hook hosts: a range's two ends share one (ranges.md#ranges).
     hook.values["part"] = unit.coord.level;
     sameRoleMember(hook);
@@ -1122,7 +1120,10 @@ function pointBackLinks(sentences: Reading[], ctx: Ctx, speakers: readonly strin
   const sentenceIds = (): Map<LexWord, ReadingId> => {
     if (sentenceOf) return sentenceOf;
     const ids = new Map<LexWord, ReadingId>();
-    for (const s of sentences) visitClause(s.source.clause, { word: (w) => void (ids.has(w) || ids.set(w, s.id)) });
+    for (const s of sentences) {
+      const note = (w: LexWord): void => void (ids.has(w) || ids.set(w, s.id));
+      visitClause(s.source.clause, { word: note, join: note });
+    }
     return (sentenceOf = ids);
   };
   // Whether a slot looks past a speaker change is its discourse slot row (interpreter.md#discourse-slots). Who says each
