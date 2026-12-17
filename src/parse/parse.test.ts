@@ -265,6 +265,60 @@ describe("parse — stand-in dependents", () => {
     assert.throws(() => parseText("zazozon vayebel darn vehohel."), /joins\.md#right-close/);
   });
 
+  it("the sentence after a speech-act verb starts right after the verb, on any word (stand-in-roles.md#speech-act-verbs)", () => {
+    for (const [text, verb, units, mainUnits] of [
+      ["zazozon varn zalazun vehohel.", "varn", 2, 2],
+      // With no `/z/`, and opening on an `/h/` or a `/d/` word, as a sentence after `darl` may.
+      ["zazozon varn varal balazun.", "varn", 2, 2],
+      ["zazozon vorn vehohel.", "vorn", 1, 2],
+      ["zazozon varn hual zalazun vehohel.", "varn", 3, 2],
+      ["zazozon varn dodozel zalazun vayebel.", "varn", 3, 2],
+      // The person told goes before the verb.
+      ["zazozon balazun varn zalazun vehohel.", "varn", 2, 3],
+      // One speech-act verb in another's sentence.
+      ["zazozon varn vaorn zalazun vehohel.", "varn", 1, 2],
+    ] as const) {
+      const clause = parseText(text).utterances[0]!.bodies[0]!.clause;
+      assert.deepEqual([clause.dependent?.orodo.raw, clause.dependent?.orodo.reading, clause.dependent?.clause.units.length, clause.units.length], [verb, "standIn", units, mainUnits], text);
+    }
+    const nested = parseText("zazozon varn vaorn zalazun vehohel.").utterances[0]!.bodies[0]!.clause.dependent!.clause.dependent;
+    assert.deepEqual([nested?.orodo.raw, nested?.clause.units.length], ["vaorn", 2]);
+    // Before another stand-in the verb is a plain verb, and the sentence is that stand-in's.
+    for (const [text, standIn] of [["zazozon varn darl zalazun vehohel.", "darl"], ["zazozon varn thahum blarl zalazun vehohel.", "blarl"]] as const) {
+      assert.equal(parseText(text).utterances[0]!.bodies[0]!.clause.dependent?.orodo.raw, standIn, text);
+    }
+  });
+
+  it("a speech-act verb with no sentence after it, or on a verb list, keeps the words after it", () => {
+    for (const text of [
+      "zazozon vaorn darth.",
+      "zazozon varn balazun.",
+      "zazozon varn hual.",
+      // A subject after other words, with no verb, is the verb's own, and so is the next clause or sentence.
+      "varn hual zalazun.",
+      "zazozon varn balazun xal zahelan vehohel.",
+      "zazozon varn balazun. zahelan vehohel.",
+      // A `/v/` join closes the verbs as a list.
+      "zazozon varn vowurol val.",
+      "zazozon vowurol varn val.",
+      "zazozon varn dodozel vayebel val.",
+    ]) {
+      assert.equal(parseText(text).utterances[0]!.bodies[0]!.clause.dependent, undefined, text);
+    }
+  });
+
+  it("a speech-act verb's sentence is its `/d/`, and the person told goes before the verb", () => {
+    // A second `/d/` beside the verb, noun or stand-in, as beside `darl` (joins.md#right-close).
+    assert.throws(() => parseText("zazozon dodozel varn zalazun vehohel."), /dodozel … varn: .*joins\.md#right-close/);
+    assert.throws(() => parseText("zazozon darth vaorn zalazun vehohel."), /darth … vaorn: .*joins\.md#right-close/);
+    // A `/b/` right after the verb: the rejection names the form with the `/b/` before it.
+    for (const text of ["zazozon varn balazun zalazun vehohel.", "zazozon varn balazun varal."]) {
+      assert.throws(() => parseText(text), /varn balazun: .*`zazozon balazun varn zalazun vehohel\.`.*stand-in-roles\.md#speech-act-verbs/, text);
+    }
+    // Later in the sentence a `/b/` is the sentence's own.
+    assert.equal(parseText("zazozon varn hual balazun varal.").utterances[0]!.bodies[0]!.clause.dependent?.clause.units.length, 3);
+  });
+
   it("parses theram barl dependent", () => {
     const dependent = parseText("zazozon guzemel thahum blarl zalazun vowurol.").utterances[0]!.bodies[0]!.clause.dependent;
     assert.deepEqual([dependent?.orodo.raw, dependent?.clause.units.length], ["blarl", 2]);

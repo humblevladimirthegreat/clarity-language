@@ -257,7 +257,11 @@ export type Term =
        */
       sharedDetails?: Detail[];
     }
-  | { kind: "clause"; reading: Reading }
+  /**
+   * A content clause. `named` is the series vowels of the `-rn` noun that names its kind of speech act (`darn` `a`,
+   * `daorn` `ao`: stand-in-roles.md#speech-act-verbs), absent after `darl` and after an `-rn` verb.
+   */
+  | { kind: "clause"; reading: Reading; named?: string }
   /** A cite span: its words are readings with their own act word and frames. */
   | { kind: "quote"; word: LexWord; readings: Reading[]; frames?: Frame[] };
 

@@ -234,6 +234,8 @@ function unitKinds(p: GrammarParser): {
     ...np("b"),
     { rule: p.vpCoord, label: "vpCoord", state: "v", end: "closed", kind: "v" },
     { rule: p.vpVerb, label: "vpCoord", state: "v", end: "closed", kind: "v" },
+    // A speech-act verb whose sentence follows ends the main clause, so the chain goes on as at the start.
+    { rule: p.vpStandIn, label: "vpCoord", state: "start", end: "closed", kind: "v" },
     { rule: p.gCoord, label: "gCoord", state: "g", end: "closed", kind: "g", after: ["closed"] },
     { rule: p.gCoordPlainLead, label: "gCoord", state: "g", end: "closed", kind: "g", after: ["shared"] },
     { rule: p.gCoordLead, label: "gCoord", state: "g", end: "closed", kind: "g", after: ["bare"] },

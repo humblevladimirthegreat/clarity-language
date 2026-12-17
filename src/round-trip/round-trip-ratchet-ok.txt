@@ -2087,6 +2087,7 @@ stance-bars.md f5ccf643a6 zanal theguyom zol gagebem.
 stand-in-roles.md 0f7708399e gamahum zarl zazozon vowurol.
 stand-in-roles.md 394ca68f67 zazozon varn zalazun vehohel.
 stand-in-roles.md 39e7864139 zazozon vaern zazozon vehohel.
+stand-in-roles.md 3d91271fad zazozon varn varal balazun.
 stand-in-roles.md 3f67e13886 zazozon vaorn zalazun vehohel.
 stand-in-roles.md 40bb1d35c6 gagugom zarl zalazun vehohel.
 stand-in-roles.md 49d4a8b205 zazozon vayebel daorn zahelan vehohel.
@@ -2095,6 +2096,8 @@ stand-in-roles.md 71f7c2f4fb gagugom zarn zalazun vehohel.
 stand-in-roles.md 737008fbb6 zazozon vayebel darn zahelan vehohel.
 stand-in-roles.md 7c89e8fa48 zazozon vaorn darth.
 stand-in-roles.md 8db615936c gorovom zarl zazozon vowurol.
+stand-in-roles.md b17de03c7d zazozon balazun varn zalazun vehohel.
+stand-in-roles.md b53b39ef0c zuwen vuorn zalazun vehohel.
 stand-in-roles.md b983ae5346 zazozon vayebel darl zahelan vehohel.
 stand-in-roles.md d817a66d82 zazozon vezuyol balazun darl zalazun vehohel.
 stand-in-roles.md f12f43c827 zazozon vorn zalazun vehohel.

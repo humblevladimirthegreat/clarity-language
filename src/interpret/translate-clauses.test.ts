@@ -25,6 +25,39 @@ describe("translate: a reported question (fill-ask-roles.md#blank-in-dependent)"
   });
 });
 
+describe("translate: an `-rn` noun keeps its kind of content (stand-in-roles.md#speech-act-verbs)", () => {
+  const SERIES = ["a", "e", "o", "u", "ao", "uo", "ae", "ue", "ua"];
+
+  it("each of the nine nouns wraps its clause in `sa(V, cl(S))`, in `/z/`, `/d/` and `/b/`", () => {
+    for (const series of SERIES) {
+      const inner = `sa(${series},cl(ehohe(z(ahela))))`;
+      const cases: [string, string][] = [
+        [`gagugom z${series}rn zahelan vehohel.`, `holds(isa(${inner},agugo))`],
+        [`zazozon vayebel d${series}rn zahelan vehohel.`, `holds(ayebe(z(azozo),d(${inner})))`],
+        [`zazozon vezuyol b${series}rn zahelan vehohel.`, `holds(ezuyo(z(azozo),b(${inner})))`],
+      ];
+      for (const [text, head] of cases) {
+        const t = program(text);
+        assert.deepEqual(t.left, [], text);
+        assert.ok(t.program.includes(`${head} :- on("t:0.0").`), `${text}: ${head}`);
+      }
+    }
+  });
+
+  it("`darl` and an `-rn` verb keep the bare clause term", () => {
+    assert.match(program("zazozon vayebel darl zahelan vehohel.").program, /^holds\(ayebe\(z\(azozo\),d\(cl\(ehohe\(z\(ahela\)\)\)\)\)\) :- /m);
+    assert.match(program("zazozon vaorn zahelan vehohel.").program, /^holds\(vaorn\(z\(azozo\),d\(cl\(ehohe\(z\(ahela\)\)\)\)\)\) :- /m);
+  });
+
+  it("a confirmation is no denial, a statement no plain clause, in the object and in the subject", async () => {
+    const seen = "zazozon vayebel daorn zahelan vehohel.";
+    assert.equal(await ask([seen], seen), "yes");
+    assert.equal(await ask([seen], "zazozon vayebel duorn zahelan vehohel."), "unknown");
+    assert.equal(await ask(["zazozon vayebel darn zahelan vehohel."], "zazozon vayebel darl zahelan vehohel."), "unknown");
+    assert.equal(await ask(["gagugom zarn zalazun vehohel."], "gagugom zarl zalazun vehohel."), "unknown");
+  });
+});
+
 describe("translate: a clause sequence (clause-sequence.md#clause-sequence)", () => {
   it("`xun` claims the first clause and denies the later one", async () => {
     const said = ["zazozon vehohel xun zazozor vowurol."];

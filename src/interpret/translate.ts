@@ -39,6 +39,7 @@ import { although, expectationHolder } from "./translate-although.js";
 import { ABILITY_TITLE, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAct, noteQuality, predicateAbility, qualityAsVerb, unnamedAct } from "./translate-ability.js";
 import { climateOf, formerBarOf } from "./translate-climate.js";
 import { detailPhase, lapsed, phaseOf, stageOf } from "./translate-phase.js";
+import { ownActOf, ownActRow } from "./translate-speech-acts.js";
 import { detailKind, prefixHeads, thingKind } from "./translate-numeric.js";
 import {
   because,
@@ -270,12 +271,16 @@ export class Translator {
         return "blank";
       case "literal":
         return `lit(${str(t.payload)})`;
-      case "clause":
+      case "clause": {
         // A content clause is one term; the stand-in that names it is written with it.
         if (!this.visited.includes(t.reading)) this.visited.push(t.reading);
         for (const l of ctx.reading.links) if (l.kind === "standIn" && l.to === t.reading.id) this.use(l);
         reportedQuestion(this, t.reading, ctx);
-        return `cl(${this.claim(t.reading.claim, { ...ctx, reading: t.reading, asserted: false })})`;
+        const content = `cl(${this.claim(t.reading.claim, { ...ctx, reading: t.reading, asserted: false })})`;
+        // An `-rn` noun names the kind of speech act its sentence is (`darn` a statement, `daorn` a confirmation,
+        // `duorn` a denial: stand-in-roles.md#speech-act-verbs): the clause term in `sa(V, …)`, `V` its series vowels.
+        return t.named ? `sa(${t.named},${content})` : content;
+      }
       case "quote":
         return `quote(${ctx.id},${str(t.word.raw)})`;
     }
@@ -711,6 +716,8 @@ export class Translator {
     // The `while` row (dependents.md#time-hinges): the claim without the hinge, the content's, and `while(E1, E2)`.
     const during = duringOf(this, reading, !grounds && !own && !r.wrapped && bareFrames(frames, ctx) && !ctx.choice);
     if (during && "reason" in during) return this.leave(reading, during);
+    // Row 74 (stand-in-roles.md#speech-act-verbs): your own statement, confirmation or denial also claims its sentence.
+    const ownAct = ownActOf(this, reading, !grounds && !motive && !own && !r.wrapped && !during && bareFrames(frames, ctx) && !ctx.choice);
     const details = reading.claim.details;
     if (during) reading.claim.details = details.filter((d) => d !== during.detail);
     let done: true | Why;
@@ -724,6 +731,7 @@ export class Translator {
     }
     if (done !== true) return this.leave(reading, done);
     if (motive) motiveRow(this, reading, motive, ctx);
+    if (ownAct) ownActRow(this, ownAct, ctx);
     if (grounds) {
       this.rule(ctx, grounds.text, []);
       this.rule(ctx, `grounds(${grounds.text},${this.claim(reading.claim, ctx)})`, []);

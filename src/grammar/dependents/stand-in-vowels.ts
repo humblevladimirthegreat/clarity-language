@@ -311,6 +311,16 @@ export const grammar = {
       // The realizer writes a speech-act verb as its leaf by its link's vowels and ending, its content clause flat after
       // the body (body-stand-in.ts `speechActGloss`).
       prefer: { preferSlot: "standInClause", realize: "speechActGloss" },
+      solve: {
+        fn: "Translator.term",
+        table: {
+          row: 73,
+          title: "An `-rn` noun names the kind of speech act its sentence is",
+          keys: "`lexReading:standInNamed` (link) on a `/z/`, `/d/` or `/b/` word in `-rn` (`darn`, `zarn`, `baorn`)",
+          anchors: "`stand-in-roles.md#speech-act-verbs`",
+          program: "The reader marks the content clause with the word's series vowels (`named` on the clause term). The translator writes the clause in `sa(V, cl(T))`, `V` the vowels, in the role the word fills, and claims nothing of `T` (`zazozon vayebel daorn zahelan vehohel.`: `ayebe(z(azozo), d(sa(ao, cl(ehohe(z(ahela))))))`; `gagugom zarn zalazun vehohel.`: `isa(sa(a, cl(ehohe(z(alazu)))), agugo)`). So the nine nouns give nine terms, none of them the bare `cl(T)` that `darl` and an `-rn` verb write (row 64), and `match()` fits the clause only to one the same word names: a confirmation is no denial, and a statement no plain *that* clause",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "stand-in-roles.md#speech-act-verbs", quote: "What's new is the ending `-rn`." },
@@ -325,24 +335,106 @@ export const grammar = {
       summary: "-rn named stand-in",
       slots: [{ letters: ["z", "d", "b", "v"], set: "parser.JOIN_SERIES", endings: ["rn"] }],
       reads: { class: "link", classKey: "ending:rn" },
-      solve: {
-        fn: "Translator.claim",
-        table: {
-          row: 64,
-          title: "A speech-act verb holds the sentence after it",
-          keys: "`slot:dependent` (structure) on a `/v/` word in `-rn` (`varn`, `vorn`, `vaorn`)",
-          anchors: "`stand-in-roles.md#speech-act-verbs`",
-          program: "The reader nests the sentence after the verb on the verb's term. The translator writes it as the claim's `/d/`, a nested clause `cl(T)` that is not asserted, as a stand-in's dependent and the verb with `darth` are written, and the verb's atom is its spelling (`zazozon varn zalazun vehohel.`: `varn(z(azozo), d(cl(ehohe(z(alazu)))))`). `match()` fits the content as it fits the sentence after `darl`, so the verb with another sentence does not fit. A clause that also names a `/d/` of its own has no row",
+      solve: [
+        {
+          fn: "Translator.claim",
+          table: {
+            row: 64,
+            title: "A speech-act verb holds the sentence after it",
+            keys: "`slot:dependent` (structure) on a `/v/` word in `-rn` (`varn`, `vorn`, `vaorn`)",
+            anchors: "`stand-in-roles.md#speech-act-verbs`",
+            program: "The reader nests the sentence after the verb on the verb's term. The translator writes it as the claim's `/d/`, a nested clause `cl(T)` that is not asserted, as a stand-in's dependent and the verb with `darth` are written, and the verb's atom is its spelling (`zazozon varn zalazun vehohel.`: `varn(z(azozo), d(cl(ehohe(z(alazu)))))`). `match()` fits the content as it fits the sentence after `darl`, so the verb with another sentence does not fit. The sentence starts right after the verb, on any word, with or without a `/z/` (`zazozon varn varal balazun.`: `varn(z(azozo), d(cl(ara(b(alazu)))))`), and the parser refuses a second `/d/` beside the verb, so the claim has the one `/d/`",
+          },
         },
-      },
+        {
+          fn: "ownActOf",
+          rules: [
+            { head: "holds(T)", body: ["on(Id)"], kind: "holds", trace: "Id", when: "claim" },
+            { head: "holds(neg(T))", body: ["on(Id)"], kind: "holds", trace: "Id", when: "deny" },
+          ],
+          table: {
+            row: 74,
+            title: "The speaker's own statement, confirmation or denial claims its sentence",
+            keys: "`slot:dependent` (structure) on `varn`, `vaorn` or `vuorn`, in a plain statement whose `/z/` is the speaker (`zuwen`)",
+            anchors: "`stand-in-roles.md#speech-act-verbs`",
+            program: "Beside row 64's verb term, the act itself: `varn` and `vaorn` claim the sentence after the verb, row 1's `holds(T) :- on(Id).` (`zuwen varn zalazun vehohel.`: `varn(z(sp(\"a\")), d(cl(ehohe(z(alazu)))))` and `ehohe(z(alazu))`, so *does Alazun sit?* is *yes*), and `vuorn` claims its denial, row 2's `holds(neg(T)) :- on(Id).` (`zuwen vuorn zalazun vehohel.`: *does Alazun sit?* is *no*), so the two turns clash, and a denial clashes with a plain claim of the sentence. `T` is written as the verb's content is, a first mention in it as its kind. The other six verbs claim nothing of their sentence, and no verb does with another `/z/` (`zazozon vaorn zalazun vehohel.`) or with none (`varn zalazun vehohel.`): a reported act is no claim of yours. A question, a denied verb, a frame, wrap, channel, motive or MAY on the clause, a `/z/` of several speakers, and a sentence after the verb with a frame, a denial or a list of its own stay row 64's alone",
+          },
+        },
+      ],
       status: "allowed",
       cite: [
         { anchor: "stand-in-roles.md#speech-act-verbs", quote: "On `/v/`, that ending makes a verb that takes the following sentence as its content, so you can make that speech act or report it." },
         { anchor: "review-advanced.md#advanced-pick-one", quote: "**`vorn`** takes the next sentence as an instruction; **`varn`** would only state that Alazun cooks." },
+        { anchor: "stand-in-roles.md#speech-act-verbs", quote: "With yourself as the subject (`zuwen`), three of these verbs make the act as you say them: `varn` and `vaorn` also claim the sentence after them, and `vuorn` claims that it is false." },
+        { anchor: "stand-in-roles.md#speech-act-verbs", quote: "That sentence starts right after the verb and opens with any word a sentence opens with, as after `darl`." },
+        { anchor: "stand-in-roles.md#speech-act-verbs", quote: "The sentence after the verb is the verb's object, the role `darth` fills here, so a second `/d/` word cannot go beside the verb." },
       ],
-      accept: [{ text: "zazozon varn zalazun vehohel.", teach: true }, { text: "zazozon vurn zalazun vehohel.", teach: true }],
-      reject: [],
+      // The verb holds its sentence as a stand-in does (`VStandIn`, mark-context.ts): a sentence follows when a subject
+      // comes right after the verb or a verb comes later in the clause, and it then starts right after the verb. The
+      // second `/d/` is the joins rule's (`enforceOnePerRole`, enforce.ts), which counts the sentence as the verb's `/d/`.
+      accept: [
+        { text: "zazozon varn zalazun vehohel.", teach: true },
+        { text: "zazozon vurn zalazun vehohel.", teach: true },
+        { text: "zazozon varn varal balazun.", teach: true },
+        { text: "zuwen vuorn zalazun vehohel.", teach: true },
+        "zazozon varn hual zalazun vehohel.",
+        "zazozon varn dodozel zalazun vayebel.",
+        "zazozon vorn vehohel.",
+        "zazozon varn vaorn zalazun vehohel.",
+        "zazozon varn vowurol val.",
+        "zazozon vaorn darth.",
+      ],
+      reject: [{ text: "zazozon dodozel varn zalazun vehohel.", rejection: "joinlessRun" }, { text: "zazozon vowurol varn zalazun vehohel.", rejection: "joinlessRun" }],
       differ: [["zazozon varn zalazun vehohel.", "zazozon vurn zalazun vehohel."]],
+    },
+    // The speech-act verb as the stand-in its sentence fills (`vpStandIn`, vp-rules.ts): `markContext` gives the verb the
+    // type `VStandIn` when a sentence follows it, and the clause ends at the verb, as at `darl`
+    // (`sentence.npPackage.Odo`, stand-ins.ts).
+    {
+      id: "sentence.vpStandIn.V",
+      shape: "placement",
+      summary: "speech-act verb with its sentence after it",
+      placement: {
+        scope: "clause",
+        positions: [{ name: "standIn", slot: { letters: ["v"], set: "parser.JOIN_SERIES", endings: ["rn"] }, min: 1, max: 1 }],
+      },
+      reads: { class: "structure", classKey: "slot:dependent", classAnchor: "dependents.md#dependent-clauses" },
+      status: "allowed",
+      cite: [
+        { anchor: "stand-in-roles.md#speech-act-verbs", quote: "On `/v/`, that ending makes a verb that takes the following sentence as its content, so you can make that speech act or report it." },
+        { anchor: "stand-in-roles.md#speech-act-verbs", quote: "That sentence starts right after the verb and opens with any word a sentence opens with, as after `darl`." },
+      ],
+      accept: [{ text: "zazozon varn zalazun vehohel.", teach: true }, { text: "zazozon varn varal balazun.", teach: true }, "zazozon varn hual zalazun vehohel."],
+      reject: [],
+    },
+    // D-100: the sentence after a speech-act verb starts right after the verb, so a plain `/b/` there is refused, and the
+    // person told goes before the verb (`enforceVerbContent`, enforce-structure.ts). The partner states the rule this
+    // is the exception to, a verb's `/b/` right after it. No field says *the verb holds the sentence after it*, so the
+    // rule stays the predicate, and the exception names the ending alone (`zazozon varn balazun.`, with no sentence
+    // after it, keeps its `/b/`).
+    {
+      id: "standInVerbRecipient",
+      shape: "partner",
+      rejection: "standInVerbRecipient",
+      predicate: "enforceVerbContent",
+      slots: [{ letters: ["v"] }],
+      partner: {
+        side: "after",
+        need: "optional",
+        adjacent: true,
+        slot: { letters: ["b"], notBl: true },
+        unlessEnding: ["rn"],
+      },
+      status: "closed",
+      decision: "D-100",
+      advice: "Put the person told before the verb (`zazozon balazun varn zalazun vehohel.`).",
+      message: "the person told goes before a speech-act verb that takes a sentence (`zazozon balazun varn zalazun vehohel.`): the sentence starts right after the verb, so a /b/ word there is not the verb's",
+      cite: [
+        { anchor: "stand-in-roles.md#speech-act-verbs", quote: "The person told is a plain `/b/` word, and it goes before the verb, not after it." },
+        { anchor: "stand-in-roles.md#speech-act-verbs", quote: "The verb ends its sentence as a [stand-in](/dependents#dependent-clauses) does, so the content starts right after the verb, and a `/b/` word cannot go there." },
+      ],
+      accept: [{ text: "zazozon balazun varn zalazun vehohel.", teach: true }, "zazozon varn balazun.", "zazozon varn varal balazun.", "zazozon varn hual balazun varal."],
+      reject: ["zazozon varn balazun zalazun vehohel.", "zazozon varn balazun varal.", "zazozon balazun varn bahelan zalazun vehohel."],
     },
   ],
   prose: {

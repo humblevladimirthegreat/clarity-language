@@ -82,6 +82,12 @@ export const VPlain = wordToken("VPlain", [V]);
 export const VPlainEnd = wordToken("VPlainEnd", [VPlain]);
 /** A verb whose next verb, past its item words, goes on the same verb list (see {@link VPlainEnd}). */
 export const VPlainMore = wordToken("VPlainMore", [VPlain]);
+/**
+ * A named stand-in on `/v/` (`varn`, `vaorn`) with its sentence after it: it ends the main clause as `darl` does, so
+ * that sentence starts right after it, on any word (stand-in-roles.md#speech-act-verbs). Set by `markContext`; any
+ * other `-rn` verb is a plain verb ({@link VPlainEnd}).
+ */
+export const VStandIn = wordToken("VStandIn", [VPlain]);
 /** A `/v/` join word with no verb after it past its item words (see {@link VPlainEnd}). */
 export const JoinVEnd = wordToken("JoinVEnd", [JoinV]);
 /** A `/v/` join word with another verb after it past its item words (see {@link VPlainEnd}). */
@@ -351,6 +357,7 @@ export const allTokens = [
   VPlain,
   VPlainEnd,
   VPlainMore,
+  VStandIn,
   JoinVEnd,
   JoinVMore,
   G,
