@@ -547,8 +547,8 @@ function reportFragments(files: readonly string[]): void {
   const rules = { judged: judgedSets(), cites: citedSets() };
   const judgedPages = new Set(GRAMMAR_FILES.flatMap((file) => file.prose?.judged ?? []));
   const buckets = ["resolved", "ambiguous", "other-set", "no-set"] as const;
-  type Tally = Record<(typeof buckets)[number] | "marked", number>;
-  const tally = (): Tally => ({ resolved: 0, ambiguous: 0, "other-set": 0, "no-set": 0, marked: 0 });
+  type Tally = Record<(typeof buckets)[number] | "tagged", number>;
+  const tally = (): Tally => ({ resolved: 0, ambiguous: 0, "other-set": 0, "no-set": 0, tagged: 0 });
   const totals = { judged: { page: tally(), summary: tally() }, cites: { page: tally(), summary: tally() } };
   const unresolvedByPage = new Map<string, number>();
   const rows = ["page:line\tspan\tsection\tsummary\tjudged bucket\tjudged candidates\tcites bucket\tcites candidates\tany set\tmark"];
@@ -563,9 +563,9 @@ function reportFragments(files: readonly string[]): void {
     pageFragments(text, page, rules.judged).forEach((fragment, i) => {
       const cited = byCites[i]!;
       const where = fragment.summary ? "summary" : "page";
-      totals.judged[where][fragment.mark ? "marked" : fragment.bucket] += 1;
-      totals.cites[where][cited.mark ? "marked" : cited.bucket] += 1;
-      if (!fragment.mark && fragment.bucket !== "resolved") {
+      totals.judged[where][fragment.tag ? "tagged" : fragment.bucket] += 1;
+      totals.cites[where][cited.tag ? "tagged" : cited.bucket] += 1;
+      if (!fragment.tag && fragment.bucket !== "resolved") {
         unresolvedByPage.set(rel, (unresolvedByPage.get(rel) ?? 0) + 1);
         if (fragment.anySet.length === 1) oneFormAnywhere += 1;
         if (!judgedPages.has(page)) onUnjudged += 1;
@@ -581,7 +581,7 @@ function reportFragments(files: readonly string[]): void {
           cited.bucket,
           cited.candidates.join(" "),
           fragment.anySet.join(" "),
-          fragment.mark ?? "",
+          fragment.tag ?? "",
         ].join("\t"),
       );
     });
@@ -595,7 +595,7 @@ function reportFragments(files: readonly string[]): void {
     for (const where of ["page", "summary"] as const) {
       const t = totals[rule][where];
       const sum = Object.values(t).reduce((a, b) => a + b, 0);
-      console.log(`  ${rule} rule, ${where}: ${sum} total, ${[...buckets, "marked" as const].map((b) => `${b} ${t[b]}`).join(", ")}`);
+      console.log(`  ${rule} rule, ${where}: ${sum} total, ${[...buckets, "tagged" as const].map((b) => `${b} ${t[b]}`).join(", ")}`);
     }
   }
   console.log(`  of the unresolved (judged rule): ${onUnjudged} on pages no grammar file judges; ${oneFormAnywhere} spell one form of any set`);

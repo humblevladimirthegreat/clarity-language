@@ -38,6 +38,7 @@ import { verifyRetiedSpans } from "../src/retie/verify.js";
 import { REPO_ROOT, dataPath, grammarFile } from "../src/repo-paths.js";
 import { BACKLOG_ROOT, PLANS_ROOT, REJECTED_DIR } from "./lib/plan-paths.js";
 import { commonEnglish, rebuildGoldens } from "./lib/retie-steps.ts";
+import { retieForms } from "./lib/retie-forms.ts";
 import { fixtureFromMarkdown, fixtureToMarkdown, goldenOf, listFixtures } from "../src/retie/fixtures.js";
 import { applyResumeKeeps, bareResumeDrift, newLintFindings, rootsInUse } from "../src/retie/drift.js";
 
@@ -81,9 +82,17 @@ const cli = defineCli({
     "fixtures (src/spec/fixtures/*.spec.ab), and overlay anchors.\n" +
     "Without --write, a dry run: prints each retie (file:line old → new, and english, morph and anchor lines), each\n" +
     "review, warning and blocking line, a language-name line when 👓 moves (then run rename-language), and a summary;\n" +
-    "writes nothing.",
+    "writes nothing. With --forms MAP, respells closed forms instead, from the map npm run forms -- --map REV wrote:\n" +
+    "whole words by parse, fragments by their {data-form=SET.JOB} tags, an untagged fragment that spells a moved\n" +
+    "member listed for review (docs/meta/procedures/retie.md#closed-forms).",
   flags: {
     map: { type: "string", value: "PATH", path: true, help: `the retie map (default ${RETIE_MAP_RELATIVE_PATH})` },
+    forms: {
+      type: "string",
+      value: "MAP",
+      path: true,
+      help: "the closed-form retie: applies the forms map npm run forms -- --map REV wrote (tmp/state/forms-map.json)",
+    },
     write: {
       type: "boolean",
       help:
@@ -111,13 +120,14 @@ const cli = defineCli({
 
 type CliOptions = {
   mapPath: string;
+  forms: string | undefined;
   write: boolean;
   force: boolean;
 };
 
 function parseArgs(argv: string[]): CliOptions {
   const { flags } = cli.parse(argv);
-  return { mapPath: flags.map ?? join(REPO_ROOT, RETIE_MAP_RELATIVE_PATH), write: flags.write, force: flags.force };
+  return { mapPath: flags.map ?? join(REPO_ROOT, RETIE_MAP_RELATIVE_PATH), forms: flags.forms, write: flags.write, force: flags.force };
 }
 
 function listSource(dir: string): string[] {
@@ -141,8 +151,30 @@ function listSource(dir: string): string[] {
 
 type MapFileState = { appliedAt?: string };
 
+/**
+ * The pages a retie walks, a dated log of past spellings (`<!-- retie: skip -->`) left out: retieing it would rewrite
+ * history, and a tooling note keeps its illustrative Ageben as written.
+ */
+function markdownInputs(): string[] {
+  return [...markdownDirs.filter(existsSync).flatMap((dir) => listMarkdown(dir)), ...topLevelMarkdown.filter(existsSync)].filter((file) => {
+    if (SKIP_DIRS.some((dir) => file.startsWith(`${dir}/`))) return false;
+    if (!RETIE_SKIP_RE.test(readFileSync(file, "utf8"))) return true;
+    console.log(`${relative(REPO_ROOT, file)}  skipped (retie: skip)`);
+    return false;
+  });
+}
+
 async function main(): Promise<void> {
   const options = parseArgs(process.argv.slice(2));
+  if (options.forms !== undefined) {
+    if (!existsSync(options.forms)) throw new Error(`Forms map not found: ${options.forms}\nRun npm run forms -- --map REV first.`);
+    const fixtureFiles = [...listFixtures(fixtureDir), ...listFixtures(specFixtureDir, ".spec.ab")];
+    await retieForms(
+      { mapPath: options.forms, write: options.write, force: options.force },
+      { markdownFiles: [...markdownInputs(), ...fixtureFiles], fixtureFiles, sourceFiles: sourceDirs.flatMap((dir) => listSource(dir)) },
+    );
+    return;
+  }
   if (!existsSync(options.mapPath)) {
     throw new Error(
       `Retie map not found: ${options.mapPath}\nRun npm run convert-word -- --lexicon first, or pass --map.`,
@@ -160,16 +192,7 @@ async function main(): Promise<void> {
   const oldLanguageRoot = closedRootsIn(tables.old.published).glasses;
   const newLanguageRoot = closedRootsIn(tables.current.published).glasses;
   const keep = new Set([`${oldLanguageRoot}n`, namedEnglish(oldLanguageRoot)]);
-  // A dated log of past spellings (`<!-- retie: skip -->`) keeps them: retieing it would rewrite history.
-  // A tooling note keeps its illustrative Ageben as written.
-  const markdownFiles = [...markdownDirs.filter(existsSync).flatMap((dir) => listMarkdown(dir)), ...topLevelMarkdown.filter(existsSync)].filter(
-    (file) => {
-      if (SKIP_DIRS.some((dir) => file.startsWith(`${dir}/`))) return false;
-      if (!RETIE_SKIP_RE.test(readFileSync(file, "utf8"))) return true;
-      console.log(`${relative(REPO_ROOT, file)}  skipped (retie: skip)`);
-      return false;
-    },
-  );
+  const markdownFiles = markdownInputs();
   // Solver and Spec fixtures go through the Markdown passes as pages, each Ageben line a code span.
   const fixtureFiles = [...listFixtures(fixtureDir), ...listFixtures(specFixtureDir, ".spec.ab")];
   const fixtureRaw = new Map(fixtureFiles.map((file) => [file, readFileSync(file, "utf8")]));
@@ -196,8 +219,8 @@ async function main(): Promise<void> {
   if (mapState.appliedAt && !options.force) {
     const why =
       `${relative(REPO_ROOT, options.mapPath)} was already applied at ${mapState.appliedAt}; nothing to retie. ` +
-      "Only a lexicon respelling needs a retie: run convert-word --lexicon for a fresh map. " +
-      "A closed-grammar respelling (digits, closed forms in src/) is edited by hand.";
+      "A lexicon respelling needs a fresh map from convert-word --lexicon; " +
+      "a closed-form respelling is retied with --forms MAP, from npm run forms -- --map REV.";
     if (options.write) throw new Error(`Not written: ${why}`);
     console.log(why);
     return;

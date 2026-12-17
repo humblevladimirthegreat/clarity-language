@@ -1,0 +1,256 @@
+/**
+ * The closed-form retie (`retie-docs --forms MAP`): respells a text from the revision's inventory to the tree's, as the
+ * forms map (map.ts) says. Whole words are respelled by parse with the respeller (respell.ts); a fragment, which parses
+ * as no word, by its tag (fragments.ts): a tagged fragment takes its tag's member's new spelling, one tagged `none` is
+ * never touched, and an untagged one that spells a moved member is left as it is and listed for review.
+ *
+ * What is read as Ageben is what the lexicon retie reads (retie/markdown.ts, retie/source.ts): a code span or fence
+ * line the doc lint classes as a sentence, phrase, word or template, a span after a `<!-- lint: fragment -->` marker,
+ * an agent summary's spans, and a source literal `rewritableClass` admits. Any other span that would change is listed
+ * for review, never rewritten. Emphasised prose, HTML `<code>` bodies and comments in source are not walked.
+ */
+import { classifyAgebenSpan, LINT_MARKER_RE } from "../lint/ageben-docs.js";
+import { fillSelf } from "../learner-name.js";
+import { tryParseWord } from "../parse/try-parse.js";
+import { decodeLiteral, decodeRegexLiteral, encodeValue, isMarkdown, rewritableClass, sourceLiterals, vueLiterals } from "../retie/source.js";
+import { transformMarkdown, type CodeSpanMeta } from "../retie/tokens.js";
+import { fragmentLetters, tagAfter, type MemberRef } from "./fragments.js";
+import { mapInventory, type FormsMap } from "./map.js";
+import { UnspelledWord, wordParts } from "./parts.js";
+import { spellParts, textWords, type Inventory } from "./respell.js";
+
+/** How a line of the dry run weighs: `blocking` stops `--write`, `warning` and `review` are read after it. */
+export type FormsRetieLevel = "blocking" | "warning" | "review";
+
+/** One line of the dry run about a place in a text. */
+export type FormsRetieLine = { level: FormsRetieLevel; index: number; text: string; detail: string };
+
+/** One respelling: `from` at `index` in the text before, written `to`. */
+export type FormsRetieChange = { from: string; to: string; index: number };
+
+/** A respelled text: the new text, each respelling, and each line for the dry run. */
+export type FormsRetieResult = { text: string; changes: FormsRetieChange[]; lines: FormsRetieLine[] };
+
+/** What a retie under one map needs, built once: the respeller's inventory and each moved member by reference. */
+export type FormsRetieContext = {
+  inventory: Inventory;
+  /** Each moved member, `"<set>.<job>"` to its old and new spelling. */
+  moved: ReadonlyMap<MemberRef, { from: string; to: string }>;
+  /** Each removed member, `"<set>.<job>"` to its old spelling. */
+  removed: ReadonlyMap<MemberRef, string>;
+  /** Each old spelling of a moved member, to the members it spelled. */
+  movedBySpelling: ReadonlyMap<string, MemberRef[]>;
+  /** An overlay construction id's sense form (`overlay.owal.h`): `"<sense>.<pos>"` to the new sense form. */
+  overlayIds: ReadonlyMap<string, string>;
+  /** Common English words: a source literal holding one is not Ageben. */
+  english: ReadonlySet<string>;
+};
+
+const REWRITE_CLASSES = new Set(["sentence", "phrase", "word", "template"]);
+const OVERLAY_ID_RE = /^overlay\.([a-z]+)\.([a-z]+)$/;
+
+/** The context for `map`; `english` is the common English list a source literal is checked against. */
+export function formsRetieContext(map: FormsMap, english: ReadonlySet<string>): FormsRetieContext {
+  const moved = new Map<MemberRef, { from: string; to: string }>();
+  const removed = new Map<MemberRef, string>();
+  const movedBySpelling = new Map<string, MemberRef[]>();
+  const overlayIds = new Map<string, string>();
+  for (const change of map.sets) {
+    for (const member of change.moved) {
+      const ref = `${change.set}.${member.job}`;
+      moved.set(ref, { from: member.from, to: member.to });
+      movedBySpelling.set(member.from, [...(movedBySpelling.get(member.from) ?? []), ref]);
+      if (change.set.startsWith("overlay.") && change.madeOf.kind === "senses") {
+        for (const pos of member.roles ?? []) overlayIds.set(`${member.from}.${pos}`, member.to);
+      }
+    }
+    for (const member of change.removed) removed.set(`${change.set}.${member.job}`, member.from);
+  }
+  return { inventory: mapInventory(map), moved, removed, movedBySpelling, overlayIds, english };
+}
+
+/**
+ * The map's own blocking lines, before any text is read: an old spelling the tree's word grammar cannot read (the
+ * respeller parses under the tree's grammar, so it would leave every such word as it is), and a member moved onto the
+ * old spelling of a member the tree removed (text that meant the removed member would read as the moved one).
+ */
+export function mapProblems(map: FormsMap, ctx: FormsRetieContext): string[] {
+  const out: string[] = [];
+  for (const [kind, place] of [["word", ctx.inventory.words], ["sense", ctx.inventory.senses]] as const) {
+    for (const old of place.keys()) {
+      if (tryParseWord(old) === undefined) out.push(`old ${kind} ${old} is no word the tree's word grammar reads; it would be left as written`);
+    }
+  }
+  for (const change of map.sets) {
+    const removed = new Map(change.removed.map((member) => [member.from, member.job]));
+    for (const member of change.moved) {
+      const job = removed.get(member.to);
+      if (job !== undefined) out.push(`${change.set}.${member.job} moves to ${member.to}, which spelled the removed ${change.set}.${job}`);
+    }
+  }
+  return out;
+}
+
+/**
+ * Each word of `text` respelled under the context's inventory, words that parse as no word kept as written; a word
+ * whose parts cannot be placed is kept too, with a review line when `lines` is given.
+ */
+export function respellWords(text: string, ctx: FormsRetieContext, at = 0, changes: FormsRetieChange[] = [], lines?: FormsRetieLine[]): string {
+  let out = "";
+  let from = 0;
+  for (const { word, start } of textWords(text)) {
+    const parsed = tryParseWord(word);
+    if (!parsed) continue;
+    let next: string;
+    try {
+      next = spellParts(wordParts(parsed), parsed, ctx.inventory);
+    } catch (error) {
+      if (!(error instanceof UnspelledWord)) throw error;
+      lines?.push({ level: "review", index: at + start, text: word, detail: `its parts cannot be placed, so it is not respelled: ${error.message}` });
+      continue;
+    }
+    if (next === parsed.raw) continue;
+    changes.push({ from: text.slice(start, start + word.length), to: next, index: at + start });
+    out += text.slice(from, start) + next;
+    from = start + word.length;
+  }
+  return out + text.slice(from);
+}
+
+/** A fragment by its tag: the tag's member's new spelling, `-` kept; a line when its tag or its letters need a person. */
+function respellFragment(page: string, span: string, letters: string, index: number, ctx: FormsRetieContext, changes: FormsRetieChange[], lines: FormsRetieLine[]): string {
+  const tag = tagAfter(page, index + span.length)?.tag;
+  if (tag === undefined) {
+    const refs = ctx.movedBySpelling.get(letters);
+    if (refs) {
+      const moves = refs.map((ref) => `${ref} ${letters} → ${ctx.moved.get(ref)!.to}`).join(", ");
+      lines.push({ level: "review", index, text: span, detail: `untagged fragment spells a moved member (${moves}); left as written, tag it and respell it by hand` });
+    }
+    return span;
+  }
+  if (tag === "none") return span;
+  const removed = ctx.removed.get(tag);
+  if (removed !== undefined) {
+    lines.push({ level: "review", index, text: span, detail: `tagged ${tag}, which the tree removed; left as written` });
+    return span;
+  }
+  const move = ctx.moved.get(tag);
+  if (!move) return span;
+  if (move.from !== letters) {
+    lines.push({ level: "warning", index, text: span, detail: `tagged ${tag}, spelled ${move.from} before the move, but the span spells ${letters}; left as written` });
+    return span;
+  }
+  const next = span.replace(letters, move.to);
+  changes.push({ from: span, to: next, index });
+  return next;
+}
+
+/**
+ * A Markdown page (or a fixture written as one) respelled: each code span and fence line that reads as Ageben by its
+ * words, each fragment by its tag, agent summaries with the page; a span that does not read as Ageben and would change
+ * is listed for review. `wordsSeen` collects every word a respelled span holds before the retie.
+ */
+export function respellMarkdownForms(input: string, ctx: FormsRetieContext, wordsSeen?: Set<string>): FormsRetieResult {
+  const changes: FormsRetieChange[] = [];
+  const lines: FormsRetieLine[] = [];
+
+  const asAgeben = (text: string, index: number): string => {
+    if (wordsSeen) for (const { word } of textWords(text)) wordsSeen.add(word);
+    return respellWords(text, ctx, index, changes, lines);
+  };
+
+  const line = (text: string, index: number): string => {
+    if (!text.trim()) return text;
+    if (REWRITE_CLASSES.has(classifyAgebenSpan(fillSelf(text)))) return asAgeben(text, index);
+    const probe: FormsRetieChange[] = [];
+    respellWords(text, ctx, index, probe);
+    if (probe.length > 0) {
+      lines.push({ level: "review", index, text, detail: `does not read as Ageben; not respelled (${probe.map((c) => `${c.from} → ${c.to}`).join(", ")})` });
+    }
+    return text;
+  };
+
+  const code = (text: string, index: number, meta: CodeSpanMeta): string => {
+    const marker = meta.marker ? LINT_MARKER_RE.exec(meta.marker)?.[1] : undefined;
+    if (marker === "fragment") return asAgeben(text, index);
+    if (meta.kind === "inline") {
+      const letters = fragmentLetters(text);
+      if (letters !== undefined) return respellFragment(input, text, letters, index, ctx, changes, lines);
+      const out = line(text, index);
+      // A bare old spelling that reads as a root (`owal`, a sense form named alone) is no fragment and no word to move.
+      const refs = out === text ? ctx.movedBySpelling.get(text.trim().replace(/^-/, "").replace(/-$/, "")) : undefined;
+      if (refs) lines.push({ level: "review", index, text, detail: `spells the old form of ${refs.join(", ")} alone; left as written, respell it by hand` });
+      return out;
+    }
+    const info = meta.info.split(/\s+/)[0] ?? "";
+    if (info === "markdown" || info === "md") {
+      const inner = respellMarkdownForms(text, ctx, wordsSeen);
+      changes.push(...inner.changes.map((c) => ({ ...c, index: c.index + index })));
+      lines.push(...inner.lines.map((l) => ({ ...l, index: l.index + index })));
+      return inner.text;
+    }
+    let offset = 0;
+    return text
+      .split("\n")
+      .map((one) => {
+        const next = line(one, index + offset);
+        offset += one.length + 1;
+        return next;
+      })
+      .join("\n");
+  };
+
+  const text = transformMarkdown(input, 0, code, (prose) => prose, { summaries: true });
+  return { text, changes, lines };
+}
+
+/**
+ * A source file's literals respelled: a literal `rewritableClass` admits (a sentence, phrase or template with no
+ * English word, or in a test one word with a role letter) by its words, Markdown in a string as a page, and an overlay
+ * construction id (`overlay.owal.h`) whose sense form moved. Row witnesses under `src/grammar/` are literals too.
+ */
+export function respellSourceForms(source: string, fileName: string, ctx: FormsRetieContext): FormsRetieResult {
+  const isTest = /\.test\.[mc]?ts$/.test(fileName);
+  const changes: FormsRetieChange[] = [];
+  const lines: FormsRetieLine[] = [];
+  const literals = fileName.endsWith(".vue") ? vueLiterals(source) : sourceLiterals(source, fileName);
+  let out = source;
+  // From the last literal back, so each one's offset still holds.
+  for (const literal of [...literals].sort((a, b) => b.index - a.index)) {
+    if (!/[a-z]/.test(literal.body)) continue;
+    const decoded = literal.regex ? decodeRegexLiteral(literal.body) : decodeLiteral(literal.body);
+    if (!decoded) continue;
+    const local: FormsRetieChange[] = [];
+    let value = decoded.value;
+    const overlay = OVERLAY_ID_RE.exec(value);
+    const sense = overlay ? ctx.overlayIds.get(`${overlay[1]}.${overlay[2]}`) : undefined;
+    if (overlay && sense !== undefined) {
+      value = `overlay.${sense}.${overlay[2]}`;
+      local.push({ from: decoded.value, to: value, index: 0 });
+    } else if (isMarkdown(value)) {
+      const md = respellMarkdownForms(value, ctx);
+      value = md.text;
+      local.push(...md.changes);
+      lines.push(...md.lines.map((l) => ({ ...l, index: literal.index + (decoded.at[l.index] ?? l.index) })));
+    } else if (rewritableClass(value, isTest, ctx)) {
+      const unspelled: FormsRetieLine[] = [];
+      value = respellWords(value, ctx, 0, local, unspelled);
+      lines.push(...unspelled.map((l) => ({ ...l, index: literal.index + (decoded.at[l.index] ?? l.index) })));
+    } else {
+      const probe: FormsRetieChange[] = [];
+      respellWords(value, ctx, 0, probe);
+      if (probe.length > 0 && REWRITE_CLASSES.has(classifyAgebenSpan(fillSelf(value)))) {
+        lines.push({ level: "review", index: literal.index, text: value, detail: `literal not read as Ageben (one word, or English in it); not respelled (${probe.map((c) => `${c.from} → ${c.to}`).join(", ")})` });
+      }
+    }
+    if (local.length === 0) continue;
+    const body = encodeValue(decoded, value);
+    if (body === null) {
+      lines.push({ level: "review", index: literal.index, text: decoded.value, detail: `its escapes cannot be written back; respell it by hand (${local.map((c) => `${c.from} → ${c.to}`).join(", ")})` });
+      continue;
+    }
+    out = out.slice(0, literal.index) + body + out.slice(literal.index + literal.body.length);
+    changes.push(...local.map((c) => ({ ...c, index: literal.index + (decoded.at[c.index] ?? c.index) })));
+  }
+  return { text: out, changes: changes.sort((a, b) => a.index - b.index), lines: lines.sort((a, b) => a.index - b.index) };
+}

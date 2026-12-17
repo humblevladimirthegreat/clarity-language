@@ -1,7 +1,7 @@
 /**
  * Fragments on the grammar pages: a backtick span that parses as no word, such as an
  * ending (`-n`) or a series vowel (`ua`), so the respeller (respell.ts) cannot tell from its letters which set it is a
- * member of. A fragment resolves by its section's sets; one that does not takes a mark naming its member.
+ * member of. Each fragment carries a tag naming its member, which a closed-form retie respells it by (retie.ts).
  *
  * What counts as a fragment, and why:
  * - **Inline code spans only.** An `ageben` fence holds one sentence per line, which the docs lint parses whole, and a
@@ -27,8 +27,9 @@
  * `dropStart`, so a spelling shared that way is no ambiguity. A section's sets are the sets every grammar file that
  * judges the page (`prose.judged`) names in a `set` or `notSet` field anywhere in its rows.
  *
- * The mark is `<!-- form: <set>.<job> -->` right after the span on the same line, or `<!-- form: none -->` for letters
- * that are no member's spelling (a letter or an onset named in prose).
+ * The tag is an attribute right after the span's closing backticks, `` `-r`{data-form=SET.JOB} ``, or
+ * `{data-form=none}` for a fragment that names no form (a letter taught as a sound, an onset such as `bl-`). The site
+ * renders it as `<code data-form="…">`, so the page reads the same.
  */
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { DATA_FORMS } from "../grammar/data-forms.generated.js";
@@ -42,7 +43,7 @@ import { FORM_TABLES, formsByJob } from "./tables.js";
 /** A member as a `"<set>.<job>"` reference: a set name holds dots, a job none. */
 export type MemberRef = string;
 
-/** Where an unmarked fragment stands: resolved by one member of its section's sets, or not, and why. */
+/** Where a fragment stands, its tag left aside: resolved by one member of its section's sets, or not, and why. */
 export type FragmentBucket = "resolved" | "ambiguous" | "other-set" | "no-set";
 
 /** One fragment on a page. */
@@ -58,17 +59,17 @@ export type Fragment = {
   section: string;
   /** In an agent summary. */
   summary: boolean;
-  /** The mark after the span (`parser.ENDINGS.named`, `none`), if any. */
-  mark?: string;
+  /** The tag after the span (`parser.ENDINGS.named`, `none`), if any. */
+  tag?: string;
   /** The members of the section's sets this spelling names, one per form. */
   candidates: MemberRef[];
   /** Every member of any set this spelling names, one per form. */
   anySet: MemberRef[];
-  /** The bucket with the mark left aside. */
+  /** The bucket with the tag left aside. */
   bucket: FragmentBucket;
 };
 
-/** Why a fragment or a mark fails the check. */
+/** Why a fragment or its tag fails the check. */
 export type FragmentIssue = { index: number; line: number; span: string; detail: string };
 
 /** The sets a page's sections draw on: by page under the judged rule, and by section's anchors under the cites rule. */
@@ -77,8 +78,8 @@ export type SectionSets = (page: string, section: Section, anchors: ReadonlyMap<
 const NATIVE_RE = /^(?:[aeoubdgvzmnhwylrx]|th)+$/;
 /** A root, alone or after a part-of-speech letter: the shape `lintBareRoots` reads. */
 const BARE_ROOT_RE = /^(?:th|[zdbvgwhxy])?([aeou][a-z]+)$/;
-const MARK_RE = /^[ \t]*<!--\s*form:\s*(\S+)\s*-->/;
-const MARK_ANYWHERE_RE = /<!--\s*form:\s*(\S*)\s*-->/g;
+/** A fragment's tag, right after its closing backticks: `{data-form=SET.JOB}`. */
+const TAG_RE = /^\{data-form=([^\s{}]+)\}/;
 const GENERATED_RE = /<!-- generated:[^]*?<!-- \/generated -->/g;
 const SUMMARY_RE = /<!--\s*Agent summary:[^]*?-->/g;
 
@@ -251,12 +252,17 @@ function inlineSpans(text: string): PageSpan[] {
   return out;
 }
 
-/** The mark right after a span whose text ends at `end` (its closing backticks follow). */
-function markAfter(text: string, end: number): { mark: string; at: number } | undefined {
+/** The tag right after a span whose text ends at `end` (its closing backticks follow), and where the tag starts. */
+export function tagAfter(text: string, end: number): { tag: string; at: number } | undefined {
   let close = end;
   while (text[close] === "`") close += 1;
-  const m = MARK_RE.exec(text.slice(close));
-  return m ? { mark: m[1]!, at: close + m[0].indexOf("<!--") } : undefined;
+  const m = TAG_RE.exec(text.slice(close, close + 200));
+  return m ? { tag: m[1]!, at: close } : undefined;
+}
+
+/** A member's spelling in the tree's inventory, by its `"<set>.<job>"` reference; undefined when it names none. */
+export function memberSpelling(ref: MemberRef): string | undefined {
+  return spellingIndex().refs.get(ref);
 }
 
 /** The fragments of one page (`page` is its file name, `joins.md`), under `rule` (the judged rule by default). */
@@ -274,7 +280,7 @@ export function pageFragments(text: string, page: string, rule: SectionSets = ju
     const anySet = membersSpelled(letters);
     const bucket: FragmentBucket =
       candidates.length === 1 ? "resolved" : candidates.length > 1 ? "ambiguous" : byForm.has(letters) ? "other-set" : "no-set";
-    const mark = markAfter(text, span.index + span.text.length)?.mark;
+    const tag = tagAfter(text, span.index + span.text.length)?.tag;
     out.push({
       span: span.text,
       letters,
@@ -282,7 +288,7 @@ export function pageFragments(text: string, page: string, rule: SectionSets = ju
       line: lines(span.index),
       section: section.slug,
       summary: span.summary,
-      ...(mark !== undefined ? { mark } : {}),
+      ...(tag !== undefined ? { tag } : {}),
       candidates,
       anySet,
       bucket,
@@ -291,41 +297,32 @@ export function pageFragments(text: string, page: string, rule: SectionSets = ju
   return out;
 }
 
-/** What is wrong with a mark on a fragment whose letters are `letters`, or undefined. */
-function markProblem(mark: string, letters: string): string | undefined {
-  const { refs, byForm } = spellingIndex();
-  if (mark === "none") return byForm.has(letters) ? `form: none, but ${letters} spells ${byForm.get(letters)!.join(", ")}` : undefined;
-  const form = refs.get(mark);
-  if (form === undefined) return `form: ${mark} names no member of a spelling set`;
-  if (form !== letters) return `form: ${mark} is spelled ${form}, not ${letters}`;
+/** What is wrong with a tag on a fragment whose letters are `letters`, or undefined. */
+function tagProblem(tag: string, letters: string): string | undefined {
+  if (tag === "none") return undefined;
+  const form = memberSpelling(tag);
+  if (form === undefined) return `data-form=${tag} names no member of a spelling set`;
+  if (form !== letters) return `data-form=${tag} is spelled ${form}, not ${letters}`;
   return undefined;
 }
 
 /**
- * The fragment check on one page (`path` ends in its file name): an unmarked fragment that does not resolve by its
- * section's sets, a mark that names no member or one spelled otherwise, and a mark on no fragment.
+ * The fragment check on one page (`path` ends in its file name): a fragment with no tag (its candidates named, its
+ * section's first), a tag that names no member, and a fragment spelled otherwise than its tag's member.
  */
 export function fragmentIssues(text: string, path: string, rule: SectionSets = judgedSets()): FragmentIssue[] {
   const page = path.replaceAll("\\", "/").split("/").at(-1)!;
-  const lines = lineIndex(text);
   const issues: FragmentIssue[] = [];
-  const usedMarks = new Set<number>();
   for (const fragment of pageFragments(text, page, rule)) {
-    const after = markAfter(text, fragment.index + fragment.span.length);
     const at = { index: fragment.index, line: fragment.line, span: fragment.span };
-    if (after) {
-      usedMarks.add(after.at);
-      const problem = markProblem(after.mark, fragment.letters);
+    if (fragment.tag !== undefined) {
+      const problem = tagProblem(fragment.tag, fragment.letters);
       if (problem) issues.push({ ...at, detail: problem });
-    } else if (fragment.bucket !== "resolved") {
-      const which = fragment.bucket === "ambiguous" ? `fits ${fragment.candidates.join(", ")}` : fragment.bucket === "other-set" ? `fits none of its section's sets (${fragment.anySet.join(", ")})` : "spells no member";
-      issues.push({ ...at, detail: `fragment ${fragment.span} does not resolve: ${which}; mark it <!-- form: <set>.<job> -->${fragment.bucket === "no-set" ? " or <!-- form: none -->" : ""}` });
+      continue;
     }
+    const candidates = fragment.candidates.length > 0 ? fragment.candidates : fragment.anySet;
+    const which = candidates.length > 0 ? `candidates ${candidates.map((ref) => `{data-form=${ref}}`).join(", ")}` : "it spells no member: {data-form=none}";
+    issues.push({ ...at, detail: `fragment ${fragment.span} has no tag; ${which}` });
   }
-  const generated = ranges(text, GENERATED_RE);
-  for (const m of text.matchAll(MARK_ANYWHERE_RE)) {
-    if (usedMarks.has(m.index!) || inside(generated, m.index!)) continue;
-    issues.push({ index: m.index!, line: lines(m.index!), span: m[0], detail: "a form mark follows no fragment" });
-  }
-  return issues.sort((a, b) => a.index - b.index);
+  return issues;
 }

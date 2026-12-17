@@ -191,7 +191,7 @@ export function rewriteSourceLiterals(source: string, fileName: string, ctx: Sou
 }
 
 /** Markdown held in a string: its code spans close (a pattern cut mid-span, `` vahahal\.` ``, is plain text). */
-function isMarkdown(value: string): boolean {
+export function isMarkdown(value: string): boolean {
   const ticks = value.match(/`/g)?.length ?? 0;
   return ticks > 0 && ticks % 2 === 0;
 }
@@ -462,7 +462,7 @@ function isHook(word: string): boolean {
   return tryParseWord(word)?.family.kind === "hook";
 }
 
-function isEnglish(word: string, ctx: SourceRetieContext): boolean {
+function isEnglish(word: string, ctx: Pick<SourceRetieContext, "english">): boolean {
   return ctx.english.has(word) || ENGLISH_IN_CODE.has(word);
 }
 
@@ -471,7 +471,7 @@ function isEnglish(word: string, ctx: SourceRetieContext): boolean {
  * English word, or (in a test) one word with a role letter (`zazawan`). Any other one-word
  * literal may be a key or an English label (`"ageben"`, `"one"`), so it is only reported.
  */
-function rewritableClass(body: string, isTest: boolean, ctx: SourceRetieContext): string | undefined {
+export function rewritableClass(body: string, isTest: boolean, ctx: Pick<SourceRetieContext, "english">): string | undefined {
   const cls = classifyAgebenSpan(fillSelf(body));
   if (!REWRITE_CLASSES.has(cls)) return undefined;
   // A lone letter is a role letter (`b_#22,7`, `g+3`), not the English word list's `b`.
