@@ -119,7 +119,7 @@ row restrictor.always | word | allowed
   slot: root always {parser.RESTRICTOR_CONSTRUCTIONS}
   also cites: restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#listed-occasions-open, more-occasions.md#more-occasions, review-intermediate.md#intermediate-what-changes
   accept: zahelan vozuyel hual.
-  teach: zahelan vozuyel hual. ; zahelan vozuyel huam. ; zazozon vowurol herulal hual. ; zazozon vowurol herulal huam. ; zalazun vuvuvul hanurul hual.
+  teach: zahelan vozuyel hual. ; zahelan vozuyel huam. ; zazozon vowurol herulal hual. ; zazozon vowurol herulal huam. ; zalazun vuvuvul hanurul hual. ; zalazun vowurol hanurul huam.
 -->
 
 To say a claim holds at every time, use **`hual`**, the restrictor with the two vowels `u` then `a`. It works like the join `zual` *everything* ([everything](joins.md#everything-ua)): on its own it covers every time, and items before it are the ones left out. (cue: think of `u` as *undo*, then `a` as *add*)

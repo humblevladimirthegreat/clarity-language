@@ -46,6 +46,7 @@ row emotionTail | word | allowed | rejects emotionTail
   slot: stance e horizon ; -n horizon
   also cites: sakes.md#word-shape
   accept: zobewom guwathamel.
+  teach: zobewom guwathamoem.
   reject: zobewom guwathemol.
 -->
 

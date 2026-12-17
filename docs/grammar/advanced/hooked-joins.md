@@ -247,7 +247,7 @@ row hookedJoinUnbound | reach | allowed | rejects hookedJoinUnbound
   reach: antecedent
   also cites: hooked-joins.md#hooked-joins-point-back, hooked-joins.md#hooked-joins-time
   accept: zazozon vehohel el blohahal. zerxual vezuvel.
-  teach: zazozon vehohel el blohahal. zerxual vezuvel.
+  teach: zazozon vehohel el blohahal. zerxual vezuvel. ; zazozon vowurol halam blozulul. zawan vebal hurxal.
   reject: zerxual vezuvel.
 -->
 

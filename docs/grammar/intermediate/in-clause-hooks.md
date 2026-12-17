@@ -52,6 +52,7 @@ row hookJob.clause | word | allowed
   prefer: slot afterFirstPhrase | realizer rangeDetail
   also cites: in-clause-hooks.md#in-clause, ranges.md#number-ranges
   accept: zalazun al zazozon vowurol.
+  teach: zuvayal al zazozon vowurol. ; zragel al zrazal
 -->
 
 Beginner taught four hooks that sit between two phrases in the same role, `A HOOK B`: *including*, *rather*, *instead*, and *except*. These are the **same-role hooks**, and each follows the one [rule for a hook between two phrases](/hooks#closed-open), including what its `-l` and `-m` say about B. Here are all four with both endings.

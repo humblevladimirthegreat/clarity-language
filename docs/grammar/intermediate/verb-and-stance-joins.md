@@ -419,11 +419,13 @@ row joinSeries.o.standalone | word | allowed
   reads: frame:stance | family stance | reach clause | key joinSeries:o:standalone
   prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thol.
+  teach: thor
 row joinSeries.ao.standalone | word | allowed
   slot: th root ao {parser.JOIN_SERIES}
   reads: frame:stance | family stance | reach clause | key joinSeries:ao:standalone
   prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thaol.
+  teach: thaol
 row joinSeries.ua.standalone | word | allowed
   slot: th root ua {parser.JOIN_SERIES}
   reads: frame:stance | family stance | reach clause | key joinSeries:ua:standalone
@@ -435,26 +437,31 @@ row joinSeries.uo.standalone | word | allowed
   reads: frame:stance | family stance | reach clause | key joinSeries:uo:standalone
   prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thuol.
+  teach: thuol
 row joinSeries.e.standalone | word | allowed
   slot: th root e {parser.JOIN_SERIES}
   reads: frame:stance | family stance | reach clause | key joinSeries:e:standalone
   prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thel.
+  teach: thel
 row joinSeries.ae.standalone | word | allowed
   slot: th root ae {parser.JOIN_SERIES}
   reads: frame:stance | family stance | reach clause | key joinSeries:ae:standalone
   prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thael.
+  teach: thael
 row joinSeries.oe.standalone | word | allowed
   slot: th root oe {parser.JOIN_SERIES}
   reads: frame:stance | family stance | reach clause | key joinSeries:oe:standalone
   prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thoel.
+  teach: thoel
 row joinSeries.ue.standalone | word | allowed
   slot: th root ue {parser.JOIN_SERIES}
   reads: frame:stance | family stance | reach clause | key joinSeries:ue:standalone
   prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thuel.
+  teach: thuel
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *Reach: [the whole claim](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Part of the claim](/clause#which-covers-which)*

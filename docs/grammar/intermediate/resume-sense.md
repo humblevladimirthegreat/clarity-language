@@ -147,6 +147,7 @@ row resumeSenseName | predicate | allowed | rejects resumeSenseName
   bind: content pinnedName
   also cites: resume-sense.md#resume-sense
   accept: zazozon vowurol. zazozor vayebel.
+  teach: zazozon vowurol. zazozor dodozerm vayebel.
   reject: zazozon vowurol. zazozorl vayebel.
 -->
 

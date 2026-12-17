@@ -273,7 +273,7 @@ row sakeSlot | word | allowed | rejects sakeSlot
   slot: g|th|w
   also cites: sakes.md#personal-possession
   accept: zewal gawethal.
-  teach: zazozon vezuyol thuwatham.
+  teach: zazozon vezuyol thuwatham. ; zanal wuwatham goyom.
   reject: zuwatham vezuyol.
 row sakeStackedVowel | word | open | rejects sakeStackedVowel
   slot: stance 2 letters

@@ -73,7 +73,7 @@ row number.exp.landmark | word | allowed
   slot: root exp.landmark {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: special-values.md#infinity-zero-and-hyperbole, special-values.md#infinity-zero-and-hyperbole, special-values.md#the-umpteenth-place-toward-the-end-or-the-start
   accept: zogozelx grawal vuzuvem.
-  teach: zogozelx grawal vuzuvem. ; yruwal. ; yrawan. ; yrawal. yrawar.
+  teach: zogozelx grawal vuzuvem. ; yruwal. ; yrawan. ; yrawal. yrawar. ; growal
   reject: zazozon grawayol vayebel.
 row number.reserved.fromEndSpecial | word | open | rejects specialValueMarker
   slot: body(markers ruo, digits 0, special)

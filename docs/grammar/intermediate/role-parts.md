@@ -183,6 +183,7 @@ rows: 1 (src/grammar/roles/core.ts)
 row roleCompoundEventPart | word | allowed
   shape: [word] PoS:z|d|b|g|h w:w reach:ao|ae|oe|ua|ue|uo|a|e|o|u part:v ROOT:root ((x:x ROOT:root))* ending:l|m|n|r|rl|rm|rn plural:x?
   accept: zazozon dowurol vayebel.
+  teach: dowurol
   reject: zwavowurel vezuvel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
@@ -198,22 +199,27 @@ row role.part.g | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event
   accept: dwuguguyol vayebel.
+  teach: dwuguguyol
 row role.part.th | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event
   accept: dwuthowurol vayebel.
+  teach: dwuthowurol
 row role.part.w | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event
   accept: dwuwowurol vayebel.
+  teach: dwuwowurol
 row role.part.y | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event
   accept: dwuyowurol vayebel.
+  teach: dwuyowurol
 row role.part.x | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event
   accept: dwuxowurol vayebel.
+  teach: dwuxowurol
 row pointer.part.h | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event
@@ -228,10 +234,12 @@ row pointer.part.th | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event
   accept: zazozon vowurol. zahelan dwuther vayebel.
+  teach: zazozon vowurol. zahelan dwuther vayebel.
 row pointer.part.w | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event
   accept: zazozon vowurol. zahelan dwuwer vayebel.
+  teach: zazozon vowurol. zahelan dwuwer vayebel.
 row pointer.part.y | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event
@@ -246,13 +254,16 @@ row pointer.part.v | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event
   accept: zazozon vowurol. zahelan dwuver vayebel.
+  teach: zazozon vowurol. zahelan dwuver vayebel.
 row pointerOtherState | word | allowed | rejects pointerOtherState
   slot: pointer a part g
   accept: zazozon dodozel vowurol. zahelan dwuger vayebel.
+  teach: zazozon veruvol. zahelan dwuger vayebel.
   reject: zazozon vowurol. zahelan dwugar vayebel.
 row pointerOtherExtent | word | allowed | rejects pointerOtherExtent
   slot: pointer a part w
   accept: zazozon vowurol. zahelan dwuwer vayebel.
+  teach: zazozon vowurol. zahelan dwuwer vayebel.
   reject: zazozon dodozel vowurol. zahelan dwuwar vayebel.
 row reserved.roleNonPart | word | closed
   shape: [word] PoS:z|d|b|g|h w:w reach:ao|ae|oe|ua|ue|uo|a|e|o|u ((nonPart:m|n|l|r vowel:a|e|o|u{1,2}) | (part:th|z|d|b|h|g|y|w|x|v vowel:a|e|o|u{2,2})) ending:l|m|n|r|rl|rm|rn plural:x?

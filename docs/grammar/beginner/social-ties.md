@@ -46,7 +46,7 @@ row genitiveHost | placement | allowed | rejects genitiveHost
   reads: structure | key hookJob:stray
   also cites: social-ties.md#genitive, social-ties.md#genitive, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies
   accept: zodozel om blazozon veruvol.
-  teach: zodozel om blazozon veruvol.
+  teach: zodozel om blazozon veruvol. ; zodozel om blalazun veruvol. om blazozon.
   reject: zodozel veruvol om blazozon. (genitiveHost)
 -->
 

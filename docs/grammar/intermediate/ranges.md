@@ -44,7 +44,7 @@ row hookJob.span | word | allowed
   prefer: slot afterFirstPhrase | realizer liftRanges
   also cites: ranges.md#ranges, ranges.md#ranges, ranges.md#number-ranges, ranges.md#number-ranges, review-intermediate.md#intermediate-pick-one, ranges.md#ranges, ranges.md#ranges, ranges.md#number-ranges, open-ranges.md#rays
   accept: zazozon oel zahelan vowurol.
-  teach: zazozon oel zahelan vowurol. ; zazozon uel zahelan vowurol. ; zazozon ual zahelan vowurol. ; zazozon al blurahal g_3 oel g_5 vowurol. ; zodozel gragel oel grazal vowurol. ; zazozon oem zahelan vowurol.
+  teach: zazozon oel zahelan vowurol. ; zazozon uel zahelan vowurol. ; zazozon ual zahelan vowurol. ; zazozon al blurahal g_3 oel g_5 vowurol. ; zodozel gragel oel grazal vowurol. ; zazozon oem zahelan vowurol. ; zrazal oem zrawal ; zazozon oel zahelan vehohel.
 row rangeMember | word | allowed | each member of parser.RANGE_MEMBER_CONSTRUCTIONS
   slot: {parser.RANGE_MEMBER_CONSTRUCTIONS} job span
   reads: detail:range | key word:rangeMember
@@ -62,6 +62,7 @@ row hookJob.fromTo | word | allowed
   reads: detail:range | key reading:fromTo
   also cites: ranges.md#ranges
   accept: zazozon vowurol ul blohahal oel blohowel.
+  teach: zazozon ul bl_9 oel bl_17 vowurol.
 -->
 
 When people or things sit on a line with an order (people in a queue, days, chapters, numbers), English *A through B* names a **range**: A, B, and everything between. To say one, put a stacked hook, one with two vowels, between two words in the same role: `A HOOK B`. A range hook is a [hook between two phrases](/hooks#closed-open). It says which ends are in, and whether the members count all at once or one after another.

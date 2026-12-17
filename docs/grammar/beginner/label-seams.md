@@ -220,7 +220,7 @@ row role.scope.a | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: label-seams.md#reach-role
   accept: zwazeduyol veruvol.
-  teach: zwazeduyol veruvol.
+  teach: zwazeduyol veruvol. ; zwazeduyol
 -->
 
 `tha` says you're treating someone as that type across scenes.

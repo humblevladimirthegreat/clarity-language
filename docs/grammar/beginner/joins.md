@@ -130,6 +130,7 @@ row leftFence | placement | allowed | rejects leftFence
   slot: {parser.JOIN_SERIES}
   at: listFirst
   accept: zazozon zal zalazun zal vowurol.
+  teach: zodozel zogozel zal
   reject: zal zazozon zalazun vowurol. (leftFence)
 -->
 
@@ -242,6 +243,7 @@ row sentence.npJoinClose.sharedAfterJoin | placement | allowed
   at: afterListJoin
   reads: link | key shared:ordinary
   accept: zodozel zogozel zal gamahum vowurol.
+  teach: zodozel zogozel zal gamahum vowurol.
 row sentence.unit.gCoord | placement | allowed
   template: [clause] list:g+
   reads: structure | key unit:gCoord
@@ -271,7 +273,7 @@ row joinlessRun | placement | allowed | rejects joinlessRun
   predicate: enforceOnePerRole (kept as code)
   also cites: joins.md#right-close, joins.md#right-close, joins.md#right-close, join-limits.md#constraints, in-clause-hooks.md#hook-resume, clause.md#extra-nouns, dependents.md#dependent-clauses, predication.md#identity
   accept: zazozon zalazun zal vowurol.
-  teach: zazozon zalazun zal vowurol. ; zazozon hadurom zalazun zal vowurol.
+  teach: zazozon zalazun zal vowurol. ; zazozon hadurom zalazun zal vowurol. ; zazozon vowurol veruvol val er. ; zazozon vezuyol balazun darl zodozel veruvol. ; zazozon daral varal balazun. ; zagayul gorel blebayol.
   reject: zazozon zalazun vowurol. (joinlessRun)
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
@@ -365,6 +367,7 @@ row joinSeries.e | word | allowed
   reads: structure | key joinSeries:e
   also cites: joins.md#choice-e
   accept: zazozon dedudal dogudal del vayebel.
+  teach: zedudal zogudal zel
 -->
 
 When you offer a menu, such as *tea or coffee*, write the options and close them with a join in vowel `e`. With closed `-l` (`zel`), the listener picks exactly one of the listed items. English *or* sometimes allows both, and `zel` never does. (cue: think of `e` as *choice*)
@@ -414,6 +417,7 @@ row sentence.vpCoordPart.standaloneJoin | placement | allowed
   template: [list] join:(v {parser.JOIN_SERIES})
   reads: structure | key wordFamily:joinMarker
   accept: zazozon val.
+  teach: zazozon val.
 -->
 
 A join can close a list of one item, or of none, and it still comes last, so a join after one item can say *just X*, and a join on its own can say *nothing* or *nobody*. The number of items before it is called its **arity**. With two or more items, the join reads as an ordinary *and* or *or*. For one item or none, one rule gives the reading from the join's vowel:

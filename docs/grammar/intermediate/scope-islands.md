@@ -81,6 +81,7 @@ row islandClauseNested | predicate | allowed | rejects islandClauseNested
   predicate: islandGroupHasNoIsland (kept as code)
   also cites: scope-islands.md#clause-groups
   accept: zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }.
+  teach: zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }.
   reject: zazozon vowurol xol { zalazun { hogugem dodozel } vayebel xel zahelan vezuvel }.
 row islandEdgeLetter | predicate | allowed | rejects islandEdgeLetter
   predicate: enforceIslandEdges (kept as code)
@@ -208,10 +209,12 @@ row sentence.islandUnit.clauseItem | placement | allowed
 row islandClauseWhole | predicate | allowed | rejects islandClauseWhole
   predicate: islandGroupIsWholeClause (kept as code)
   accept: zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }.
+  teach: zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.
   reject: zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel } zazozon.
 row islandClauseStandIn | predicate | allowed | rejects islandClauseStandIn
   predicate: islandGroupHasNoDependent (kept as code)
   accept: zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }.
+  teach: zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.
   reject: zazozon vowurol xol { zahelan vayebel derl zalazun vowurol xel zahelan veruvol }.
 -->
 

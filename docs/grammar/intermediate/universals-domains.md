@@ -60,13 +60,14 @@ row shared.kind | partner | allowed
   reads: link | key shared:kind
   also cites: set-joins.md#set-joins-with-one-item-or-none
   accept: zual gogozel vezuvel.
-  teach: yol duel gogozel vohurol.
+  teach: yol duel gogozel vohurol. ; zual gogozel vehohel.
 row pluralKindAfterUniversal | partner | allowed | rejects pluralKindAfterUniversal
   slot: g plural
   partner: before {parser.KIND_SERIES} [forbidden, adjacent]
   at: afterListJoin
   also cites: set-joins.md#set-joins-with-one-item-or-none
   accept: zual gogozel vezuvel.
+  teach: zual gogozel vehohel. ; yol duel gogozel vohurol.
   reject: zual gogozelx vezuvel.
 row scope.joinSeries.u.kind | partner | allowed
   slot: root u -l

@@ -79,7 +79,7 @@ row span.mark.~ | word | allowed
   reads: structure | key wordFamily:writingSpan
   also cites: spans.md#exact-approximate-proper, spans.md#exact-approximate-proper, spans.md#loans
   accept: zalazun d~[zazozon vozuyel] varuyol.
-  teach: zalazun d~[zazozon vozuyel] varuyol. ; zahelan d~@[onuren alazun] vozuyel.
+  teach: zalazun d~[zazozon vozuyel] varuyol. ; zahelan d~@[onuren alazun] vozuyel. ; zazozon d~<kimchi> vayebel.
 row span.mark.@ | word | allowed
   reads: structure | key wordFamily:writingSpan
   also cites: spans.md#exact-approximate-proper, spans.md#loans
@@ -371,14 +371,14 @@ row spanSlot.aside | word | allowed | rejects spanSlot
   prefer: slot detailsAfter | realizer asideDetail
   also cites: spans.md#pos, spans.md#asides-th, spans.md#pos
   accept: zazozon vowurol th(zemem gelazem).
-  teach: zazozon vowurol th(zemem gelazem). ; zodozel g(gerulol) vowurol. ; zazozon vowurol h(hugowul).
+  teach: zazozon vowurol th(zemem gelazem). ; zodozel g(gerulol) vowurol. ; zazozon vowurol h(hugowul). ; zodozel vezuvel th(zazozon vezuyol).
   reject: zazozon d(zalazun vezuvel) vayebel.
 row spanSlot.cite | word | allowed | rejects spanSlot
   slot: z|d|b|v|g|h|w|x
   prefer: slot detailsBefore | realizer quoteVerbWord
   also cites: spans.md#pos, spans.md#pos, spans.md#pos, span-nesting.md#nesting
   accept: zazozon d[azozon] vezuyol.
-  teach: yul zalazun v[vezohul]. ; zodozel g<rouge> vowurol. ; zazozon h<allegro> vowurol.
+  teach: yul zalazun v[vezohul]. ; zodozel g<rouge> vowurol. ; zazozon h<allegro> vowurol. ; zazozon d[ zalazun d<README> varuyol ] vezuyol.
   reject: zazozon vezuvel th[odoze].
 row reserved.spanSlot | word | open | rejects spanSlot
   slot: z|d|b|v span ( ; th span [|<

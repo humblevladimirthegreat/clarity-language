@@ -57,7 +57,7 @@ row overlay.aram.h | word | allowed
   solve: fn climateOf | holds(residue(T)) :- on(Id). % trace Id
   also cites: residue-and-former.md#residue, residue-and-former.md#former-climate, residue-and-former.md#former-climate
   accept: zalazun haram vudurul.
-  teach: zalazun haram vudurul. ; zalazun thevum haram vudurul. ; zalazun thugem haram vudurul.
+  teach: zalazun haram vudurul. ; zalazun thevum haram vudurul. ; zalazun thugem haram vudurul. ; zalazun vudurul haram.
   reject: zazozon vowurol uom haram. (zoneKind)
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->

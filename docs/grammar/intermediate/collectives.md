@@ -242,7 +242,7 @@ row shared.collective | partner | allowed
   solve: fn Translator.asOne | heads isa(ls(Id, z), K) over one
   also cites: collectives.md#verbs-v, collectives.md#intermediate-pick-one
   accept: zavonal zuwal zal garolemx.
-  teach: zavonal zuwal zal garolemx.
+  teach: zavonal zuwal zal garolemx. ; zadorol zehorol zal garolemx.
 -->
 
 English *the boxes are heavy* can mean each box or the pile. Put `-x` on the adjective, after its ending, when the property holds of the noun's group as one unit. Without `-x`, the adjective leaves open whether it holds of each member or of the whole pile.
@@ -327,7 +327,7 @@ row link.addressees | predicate | allowed
   predicate: buildHeadTerm (kept as code)
   also cites: collectives.md#addressing-several-people, plurality.md#person-role-x, collectives.md#vocatives-y
   accept: zawanx vehohel.
-  teach: zawanx vehohel. ; yazozon yalazun zawanx vehohel. ; yazozon. zawan vowurol. yalazun. zawanx vehohel.
+  teach: zawanx vehohel. ; yazozon yalazun zawanx vehohel. ; yazozon. zawan vowurol. yalazun. zawanx vehohel. ; zawanx vowurol. ; yawanx.
 -->
 
 English *you* doesn't say whether you are talking to one person or several. Ageben does: one addressee is `awa`, and the listener root plus associative `-x` (`awanx`) names everyone this turn addresses.

@@ -181,7 +181,7 @@ row asOfResumeBound | partner | allowed | rejects asOfResumeBound
   partner: after * [forbidden, adjacent]
   also cites: as-of.md#as-of, as-of.md#stance-as-of
   accept: zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.
-  teach: zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thomam vowurol.
+  teach: zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thomam vowurol. ; zalazun haram henam bl_#22,7 vudurul. xazozon haram henar vowurol.
   reject: zazozon henar bl_#22,7 vowurol. (asOfResumeBound)
 row asOfResumeUnbound | predicate | allowed | rejects asOfResumeUnbound
   bind: asOf unbound

@@ -88,7 +88,7 @@ row abilitySlot | word | allowed | rejects abilitySlot
   slot: v|g
   also cites: can-and-cant.md#can-xa, conversation-length.md#conversation-length
   accept: zazozon vozuyexal.
-  teach: zazozon vozuyexal. ; zazozon gozuyexal.
+  teach: zazozon vozuyexal. ; zazozon gozuyexal. ; yalazuxon.
   reject: zodozexal vowurol.
 -->
 

@@ -166,10 +166,12 @@ row number.percentMarker | word | allowed | rejects percentMarker
 row number.percentGroups | word | allowed | rejects percentGroups
   slot: body(percentGroups 2..)
   accept: zogozelx g+2,300% vehohel.
+  teach: zogozelx g+25% vehohel.
   reject: zogozelx g+2%,300% vehohel.
 row number.percentExponent | word | allowed | rejects percentExponent
   slot: body(percent, exponent) ; body(percentPoints, exponent)
   accept: zogozelx g+2000% vehohel.
+  teach: g+100%
   reject: zogozelx g+2e3% vehohel.
 -->
 

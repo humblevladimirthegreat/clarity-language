@@ -88,11 +88,13 @@ row tagUnbound | reach | allowed | rejects tagUnbound
 row tagSlot | word | allowed | rejects tagSlot
   slot: z|d|b
   accept: zwal vowurol. dwar vayebel.
+  teach: zodozel zwal dugedel dwol vayebel. zogozel dwar vayebel. zwar vowurol.
   reject: zwal vowurol. vwar.
 row tagEnding | word | allowed | rejects tagEnding
   slot: -l|r|m|n
   also cites: tag-pronouns.md#naming-with-a-tag
   accept: zwal vowurol. zwar veruvol.
+  teach: zodozel zwal dugedel dwol vayebel. zogozel dwar vayebel. zwar vowurol.
   reject: zwal vowurol. zwarl veruvol.
 row reserved.tagSlot.yx | word | closed | rejects tagSlot
   slot: y|x

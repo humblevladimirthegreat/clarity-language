@@ -150,37 +150,45 @@ row numeric.body.infinity | word | allowed
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#hyperbole-sense
   accept: zrawaxolamal vayebel.
+  teach: zazozon drawaxolamal vayebel. ; zazozon drawaxazulam vayebel.
 row numeric.body.grain | word | allowed
   slot: body(markers ra, digits 0, tails wu)
   reads: label | key xFamily:numeric
   accept: zrawuxolamal vayebel.
+  teach: zazozon drawuxolamal vayebel.
 row numeric.body.void | word | allowed
   slot: body(markers ru, digits 0, tails wa)
   reads: label | key xFamily:numeric
   accept: zruwaxevemul vayebel.
+  teach: zruwaxevemul
 row numeric.body.quasi | word | allowed
   slot: body(markers ru, digits 0, tails wu)
   reads: label | key xFamily:numeric
   accept: zruwuxahuyayel vayebel.
+  teach: zruwuxahuyayel
 row numeric.body.origin | word | allowed
   slot: body(markers ro, digits 0, tails wu)
   reads: label | key xFamily:numeric
   accept: zrowuxolamal vayebel.
+  teach: zalazun drowuxonom varuyol.
 row numeric.body.telos | word | allowed
   slot: body(markers ro, digits 0, tails wa)
   reads: label | key xFamily:numeric
   accept: zrowaxonom vayebel.
+  teach: zalazun drowaxonom varuyol.
   reject: zrowoxolamal vayebel.
 row numeric.body.poly | word | allowed
   slot: body(markers ra, digits 0, tails none)
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#limit-polarity-stage
   accept: zraxehaham vayebel.
+  teach: zraxehaham
 row numeric.body.de | word | allowed
   slot: body(markers ru, digits 0, tails none)
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#limit-polarity-stage
   accept: zazozon vruxonom.
+  teach: vruxonom
 -->
 
 English names a kind at a limit: its essence, its smallest grain, its absence, its first or final form, many of it, or its undoing (*essence of love*, *multi-faith*). In Ageben the digitless bodies do this, by [the rule](#numeric-derivation): each is a [special value](special-values.md#special-values) or a bare marker, read as the kind at that limit. Before a root, they say what the kind is, not how many there are.
@@ -241,6 +249,7 @@ row numeric.body.quasiN | word | allowed
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#quasi-with-a-number-of-parts
   accept: zruwudoxewum vayebel.
+  teach: zazozon druwudoxabewom vayebel.
 -->
 
 English *quasi-* says something has the shape or role of a kind without counting as the real thing (*quasi-friend*, *quasi-official*). Spell that as `-e-xROOT`, which is `ruwu` and then `x` before the root. The word gives the kind's shape without fully claiming that the thing is that kind.
@@ -313,6 +322,7 @@ row numeric.body.parts | word | allowed
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#null-anti-null-by-pos-0-0, numeric-derivation.md#null-anti-null-by-pos-0-0
   accept: zragexezuyol vayebel.
+  teach: zazozon dramoxaram vayebel. ; zazozon dradoxabewom vayebel.
 -->
 
 English *a pair of…*, *three-part…*, *primary…* can say how many parts the kind has, not how many things the sentence is about. Write a one-digit plus body `+N` before the `x`: spoken, the marker then the digit (`ra` + `ba` for `+1`, spelled as in `zrabaxadowem`). By [the rule](#numeric-derivation), `+N` reads *has N parts*. A minus body `-N` (including `-0`, spoken `ru` + digit) is the **privative**: the kind lacks that N-part structure, or undoes it (*one-sided* instead of *mutual*).
@@ -411,7 +421,7 @@ row numeric.body.privativeLong | word | allowed
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#longer-part-count, numeric-derivation.md#part-count-with-exponent
   accept: zrudodoxezuyol vayebel.
-  teach: zazozon drubadoxezuyol vayebel.
+  teach: zazozon drubadoxezuyol vayebel. ; zruwageyagexobeval
 -->
 
 English can give a kind a part count of any size (*a twelve-part dialogue*, *a 3,000-piece puzzle*). Any free [number](/numbers) can be the body of a [numeric prefix](#numeric-derivation), and for a count the word names the kind with that many parts. A number body before the `x` takes as many digits as a free number does.
@@ -574,6 +584,7 @@ row numeric.body.zeroExponent | word | allowed
   slot: body(markers ra|ru, !plain, digit ..0)
   reads: label | key xFamily:numeric
   accept: zazozon vramowaxodoram.
+  teach: zazozon dramowaxaram vayebel.
   reject: zrumowadoxaram vayebel.
 -->
 
@@ -647,6 +658,7 @@ row numeric.body.rankWiped | word | allowed
   slot: body(markers ro, digits 1, tails wa)
   reads: label | key xFamily:numeric
   accept: zromowaxamahum vayebel.
+  teach: zromowaxamahum
 -->
 
 A rank body can be wiped too, which makes a disqualified kind.
@@ -669,15 +681,18 @@ row numeric.body.rank | word | allowed
   slot: body(markers ro, digits 1, tails none)
   reads: label | key xFamily:numeric
   accept: zazozon drobaxobewom vayebel.
+  teach: zalazun drobaxobewom varuyol.
 row numeric.body.rankLong | word | allowed
   slot: body(markers ro, digits 2.., tails none)
   reads: label | key xFamily:numeric
   accept: zrobadoxobewom vayebel.
+  teach: zrobadoxobewom
 row numeric.body.rankGroups | word | allowed
   slot: body(markers ro, groups)
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#longer-part-count
   accept: zrobathemomomoxobewom vayebel.
+  teach: zalazun drobathemomomoxobewom varuyol. ; zalazun drobathemomomoxobeval vayebel.
 -->
 
 English *first draft*, *secondary adventure*, *third-order problem* can name which rank the kind holds, not which item is Nth in a list. Write a one-digit rank body before the `x`: shorthand **`#NxROOT`**, spoken `ro` + digit, spelled as in `drobaxobewom`.
@@ -779,10 +794,12 @@ row numeric.body.code | word | allowed
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#label-code-sense, numeric-derivation.md#label-code-sense, numeric-derivation.md#label-code-sense
   accept: zrexubewal vayebel.
+  teach: zazozon drebaxubewal vayebel.
 row numeric.body.codeLetters | word | allowed
   slot: body(markers re)
   reads: label | key xFamily:numeric
   accept: zrebawaxazulam vayebel.
+  teach: zrebubadoxurahal
 -->
 
 When English makes a code part of what a thing is (*sample #1*, *room 12* as a kind of room), the digits are a **catalog ID**, not a count or a rank. Put the digit-string marker `_` before the `x`; its digits are the code.
@@ -862,11 +879,13 @@ row numeric.body.hyperbole | word | allowed
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#hyperbole-sense, numeric-derivation.md#hyperbole-sense, numeric-derivation.md#hyperbole-sense
   accept: zrabawaxazulam vayebel.
+  teach: zazozon drabawaxazulam vayebel.
 row numeric.body.hyperboleMinus | word | allowed
   slot: body(markers ru, digits 1.., tails wa|wu)
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#hyperbole-sense
   accept: zrubawaxazulam vayebel.
+  teach: zrubawaxazulam
 -->
 
 To exaggerate a kind for comic effect (*a gazillion-mess*, *an umpteenth climb*), put a mantissa (the digits in front, here a single digit) before a digitless exponent, as in free [hyperbole](special-values.md#hyperbole). Use `1` as the mantissa unless the joke needs another digit.

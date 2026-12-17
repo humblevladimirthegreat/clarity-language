@@ -100,6 +100,7 @@ row shared.ordinary | partner | allowed
   reads: link | key shared:ordinary
   predicate: classifySharedRole (kept as code)
   accept: zodozel zogozel zel garolem.
+  teach: zodozel zogozel zal garolem.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #a-word-for-the-whole-list | rows d80301022d37 | prose b5f2d71ee010 | confirmed by agent 2026-12-17, prose unchanged
@@ -268,6 +269,7 @@ row unpickedJoin | partner | allowed | rejects unpickedJoin
   at: listLast
   predicate: isUnpickedJoinHost (kept as code)
   accept: zazozon zalazun wohevem zoem gamahum.
+  teach: zazozon zalazun wohevem zoem gamahum.
   reject: zazozon zalazun wohevem zal vowurol.
 row respectivePartner | partner | allowed | rejects respectivePartner
   slot: w {overlay.pairing}

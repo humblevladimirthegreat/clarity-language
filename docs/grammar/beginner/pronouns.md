@@ -68,7 +68,7 @@ row resolve.content.unbound | reach | allowed
   prefer: realizer pronounLeaf
   also cites: pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, resume-sense.md#resume-sense
   accept: zodozer vowurol.
-  teach: zodozer vowurol. ; zazozon debahehal vayebel. zalazun debaher vayebel.
+  teach: zodozer vowurol. ; zazozon debahehal vayebel. zalazun debaher vayebel. ; zazozon vowurol. zazozor dodozerm vayebel.
 row resolve.number.bound | reach | allowed
   slot: -r
   reach: antecedent
@@ -466,7 +466,7 @@ row pointer.new | word | allowed
   prefer: realizer pronounLeaf
   also cites: pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, role-parts.md#reach
   accept: zazozon dugedel vayebel. zalazun dwudel vayebel.
-  teach: zazozon dugedel vayebel. zalazun dwudel vayebel. ; zazozon dodozel gerulol vayebel. zalazun dwudel gubulel vayebel. ; zazozon dodozel gerulol vayebel. yel zalazun vayebel dwudel gubulel. ; zodozel vowurol. zwuzel veruvol.
+  teach: zazozon dugedel vayebel. zalazun dwudel vayebel. ; zazozon dodozel gerulol vayebel. zalazun dwudel gubulel vayebel. ; zazozon dodozel gerulol vayebel. yel zalazun vayebel dwudel gubulel. ; zodozel vowurol. zwuzel veruvol. ; zodozel vowurol. zwozel veruvol.
 row reserved.pointerNewUnsaid | word | open | rejects pointerNewUnsaid
   slot: -l pointer u
   note: A new-one pointer copies a kind, and an unsaid filler has none.

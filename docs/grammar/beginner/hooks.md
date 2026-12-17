@@ -290,7 +290,7 @@ row sentence.hookUnit.Hook | placement | allowed
   solve: fn clauseList
   also cites: discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements
   accept: zazozon vowurol xam al zalazun vezuvel.
-  teach: zazozon vowurol xam al zalazun vezuvel. ; zazozon vowurol xam al el zalazun vezuvel. ; xahom al zalazun vezuvel
+  teach: zazozon vowurol xam al zalazun vezuvel. ; zazozon vowurol xam al el zalazun vezuvel. ; xahom al zalazun vezuvel ; al blohahal zazozon vowurol.
 row sentence.hookUnit.SecondHook | placement | allowed
   slot: {closed.discourseHook}
   template: [clause] join:x hook:{closed.discourseHook} secondHook:{closed.discourseHook} body:…*
@@ -325,6 +325,7 @@ row hook.em | word | allowed
   solve: takes edge:hook | no rule of its own | withdraws on(@to)
   also cites: discourse-hooks.md#discourse
   accept: zahelan veruvol. em zazozon vowurol.
+  teach: zalazun vezuvel. em zazozon vowurol.
 row hook.ul | word | allowed
   slot: root ul {closed.discourseHook}
   reach: priorSentence
@@ -342,6 +343,7 @@ row hook.um | word | allowed
   solve: fn excepted
   also cites: discourse-hooks.md#discourse
   accept: zahelan veruvol. um zazozon vowurol.
+  teach: zuvayal vowurol. um zalazun vowurol vul.
 row hook.ur | word | allowed
   slot: root ur {closed.discourseHook}
   reach: priorSentence

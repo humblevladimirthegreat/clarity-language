@@ -208,6 +208,7 @@ row number.exponent | word | allowed
 row number.decimal | word | allowed
   slot: root decimal {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   accept: zogozelx g+1.5 vuzuvem.
+  teach: g+5.2
 row number.reserved.wo | word | closed
   slot: body
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? marker:ra|ru|ro|rua|ruo|rue digits:ba|do|ge|hu|za|vo|re|lu|na|mo|ya|ye|the* exponent:wo rest:…+

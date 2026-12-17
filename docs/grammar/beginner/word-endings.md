@@ -138,6 +138,7 @@ rows: 11 (src/grammar/endings.ts)
 row sentence.document.sentence | placement | allowed
   template: [sentence] sentence:…+
   accept: zazozon vowurol.
+  teach: azozon.
 row sentence.document.Period | placement | allowed
   template: [sentence] sentence:…+
   accept: zazozon vowurol. zalazun vayebel.
@@ -145,6 +146,7 @@ row sentence.document.Period | placement | allowed
 row sentence.document.EOF | placement | allowed
   template: [sentence] sentence:…+
   accept: zazozon vowurol.
+  teach: azozon.
 row sentence.sentence.bodyClause | placement | allowed
   template: [sentence] body:…+
   accept: zazozon vowurol.

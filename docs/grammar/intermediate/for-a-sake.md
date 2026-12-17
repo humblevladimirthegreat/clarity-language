@@ -51,7 +51,7 @@ row sake.ending.o.l | word | allowed
   slot: root ending.o.l {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: for-a-sake.md#which-ending-table
   accept: zuwen vezuyol thawethol.
-  teach: zuwen vezuyol thawethol.
+  teach: zuwen vezuyol thawethol. ; thawethol
 row sake.ending.o.m | word | allowed
   slot: root ending.o.m {parser.SAKE_FEATURE_CONSTRUCTIONS}
   accept: zuwen vezuyol thawethom.
@@ -177,6 +177,7 @@ rows: 1 (src/grammar/sakes/stances.ts)
 row prescriptionSlot | word | allowed | rejects prescriptionSlot
   slot: th
   accept: zahelan vozuyel thobathel blwuzor.
+  teach: zazozon vezuyol thawethem.
   reject: zewal gawethel.
 -->
 

@@ -74,7 +74,7 @@ row barKind | predicate | allowed | rejects barKind
   predicate: isBarStance (kept as code)
   also cites: bars.md#bars, bars.md#bars, bars.md#channel-bars, bars.md#sake-bars
   accept: zazozon thagom zol bral vavurol.
-  teach: zazozon thagom zol bral vavurol. ; zazozon thabem zol guzemel. ; zazozon dodelx hodaxal doel gral vozedal.
+  teach: zazozon thagom zol bral vavurol. ; zazozon thabem zol guzemel. ; zazozon dodelx hodaxal doel gral vozedal. ; zedudal thudatham zoel gral vuzuvem.
   reject: zazozon thomal zol bral vavurol. (barKind)
 row reserved.barKind | predicate | open | rejects barKind
   predicate: isBarStance (kept as code)

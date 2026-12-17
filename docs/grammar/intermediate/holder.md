@@ -255,6 +255,7 @@ form evidential / may | set parser.HOLDER_HOST_KINDS
 row holderSeamSpeaker | word | allowed | rejects holderSeamSpeaker
   slot: th {parser.HOLDER_HOST_KINDS} -l|m|r +x
   accept: zalazun theyomazozonx vudurul.
+  teach: zayan theyomayan thagom vowurol.
   reject: zalazun theyomuwen vudurul.
 row holderHost | word | allowed | rejects holderHost
   slot: th -l|m|r

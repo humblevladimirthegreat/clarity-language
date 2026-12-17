@@ -190,15 +190,16 @@ row number.writingMark.~ | word | allowed
   slot: root writingMark.~ {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: number-markers.md#writing-preferred-shorthand
   accept: zalazun d~+3 vayebel.
-  teach: zahelan dodoralx g~+12 vayebel.
+  teach: zahelan dodoralx g~+12 vayebel. ; g~+3
 row number.writingMark.@ | word | allowed
   slot: root writingMark.@ {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   accept: zazozon d@_7 vayebel.
+  teach: g@#2
 row number.writingMark.= | word | allowed
   slot: root writingMark.= {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: number-markers.md#ending-marks-second-slot-after-pos
   accept: zazozon d_7 vayebel. zalazun d=_7 vayebel.
-  teach: zazozon d_7 vayebel. zalazun d=_7 vayebel.
+  teach: zazozon d_7 vayebel. zalazun d=_7 vayebel. ; g=+
 row numberResumeUnbound | predicate | allowed | rejects numberResumeUnbound
   bind: number unbound
   also cites: number-markers.md#number-endings, number-markers.md#number-endings, number-markers.md#number-endings
@@ -361,6 +362,7 @@ row number.bareMarkerEnding | word | allowed
   shape: [word] (((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl) mark:~|@|=?) | resume:=) marker:+|-|#|_-|+-|#-|_# ending:l|m|n|r|rl|rm|rn plural:x?
   also cites: number-markers.md#body
   accept: zalazun g+ vayebel.
+  teach: g~+
   reject: zalazun g+l vayebel.
 -->
 

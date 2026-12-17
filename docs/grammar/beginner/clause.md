@@ -164,6 +164,7 @@ row sentence.sharedAfterJoin.gPackage | placement | allowed
   prefer: realizer plainWord
   also cites: joins.md#right-close
   accept: zodozel zogozel zal gamahum vowurol.
+  teach: zodozel zogozel zal gamahum vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #adjectives-ɡ | rows fc8941e766ee | prose 1fe4379029d8 | confirmed by agent 2026-12-15, prose unchanged
