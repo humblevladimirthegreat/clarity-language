@@ -18,10 +18,27 @@ export const grammar = {
       cite: [
         { anchor: "how-you-feel.md#feeling-word", quote: "Take a [sake word](sakes.md#word-shape), which already says which need is involved and whether it is met, and add two things to its end: one vowel for the **urge**, what the feeling pulls you to do, and a last `-m`." },
         { anchor: "how-you-feel.md#feeling-word", quote: "The last ending says how long the feeling itself lasts." },
+        // A feeling word beside NOTIONAL on one clause: text order (the `sake` × `notional` pair row, whose text cite
+        // in sakes/core.ts is the first of these sentences), and a `/w/` feeling word sits inside the claim.
+        { anchor: "notional.md#follow-up-endings-notional", quote: "With NOTIONAL first, the feeling is part of the imagined scene, and you don't claim to feel it:" },
+        { anchor: "notional.md#follow-up-endings-notional", quote: "With the feeling word first, the feeling is yours as you speak, and it is about the scene you imagine:" },
+        { anchor: "notional.md#follow-up-endings-notional", quote: "A feeling word on `/w/` before [`goyom`](how-you-feel.md#feeling-about-a-thing) is what the sentence says about its noun, so NOTIONAL covers it wherever it sits" },
       ],
-      accept: [{ text: "thudathumum.", teach: true }, "thawethamam.", "zobewom guwathamam.", "zonal wawethumem goyom blalazun.", "thudathumul.", "thudathumur."],
+      accept: [
+        { text: "thudathumum.", teach: true },
+        "thawethamam.",
+        "zobewom guwathamam.",
+        "zonal wawethumem goyom blalazun.",
+        "thudathumul.",
+        "thudathumur.",
+        { text: "zalazun theyum vudurul thawethumam.", teach: true },
+        { text: "thawethumam zalazun theyum vudurul.", teach: true },
+        { text: "zalazun theyum wawethumam goyom.", teach: true },
+      ],
       reject: [],
-      differ: [["thudathumum.", "thudathum."]],
+      // The feeling word under NOTIONAL and over it read apart; after the verb it still covers a later NOTIONAL.
+      differ: [["thudathumum.", "thudathum."], ["zalazun theyum vudurul thawethumam.", "thawethumam zalazun theyum vudurul."]],
+      same: [["zalazun theyum wawethumam goyom.", "zalazun wawethumam goyom theyum."]],
     },
     // ---- the tail's limits (`enforceWord`, enforce-word.ts, after `sakeStackedVowel` and before `prescriptionSlot`
     // and `sakeEnding`): a tail after the stance vowel `e`, or a tail with the last ending `-n`. The slots hold on any

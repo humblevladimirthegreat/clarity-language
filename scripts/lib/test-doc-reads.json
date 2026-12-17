@@ -5931,7 +5931,7 @@
     "tracked": true
   },
   "src/parse/scope-profiles.test.ts": {
-    "hash": "454e1c0a8ca0",
+    "hash": "9b2be6570ce4",
     "reads": [
       "tsconfig.json"
     ],

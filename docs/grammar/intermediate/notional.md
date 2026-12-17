@@ -16,7 +16,7 @@ Page shape read by code:
 Sections named by data:
 - #as-if: 1 grammar row cite (src/grammar/)
 - #notional-as-if-framing: 2 construction homes, 1 overlay row, 3 interpreter classes, 1 frame key, 4 discourse slot cells, 12 grammar row cites (src/grammar/)
-- #follow-up-endings-notional: 2 overlay rows, 1 pair-table rule, 2 discourse slot cells, 6 grammar row cites (src/grammar/)
+- #follow-up-endings-notional: 2 overlay rows, 2 pair-table rules, 2 discourse slot cells, 10 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- notional.md
 -->
@@ -93,14 +93,14 @@ A legend that people pass on as true is not NOTIONAL. It is REPORTED, the channe
 **Compare with:** likeness and proxy, where the event is real. `zazozon hewem bladozal vowurol.`, *Azozon walks like a duck*, is a real walk; only its manner matches the model ([likeness](/relations#likeness) `hewem`). *As if they walk*, with NOTIONAL, makes no claim that the walk is real. `zazozon hanem blalazun vezuyol.`, *Azozon speaks on behalf of Alazun*, is a real telling, and Azozon is still the teller ([proxy](/relations#proxy) `hanem`).
 
 ### Follow-up endings (NOTIONAL) {#follow-up-endings-notional}
-<!-- Agent summary: ending on NOTIONAL = what the imagining is for, on the settled-to-passing scale (as on MAY and PLAN): `theyul` rehearse a possible scene to prepare for action (`zahelan theyul vozuyel.` = practices singing); `theyum` picture it with no further purpose, the default and the one to use when unsure (`zahelan theyum vozuyel.`); `theyur` try out a *what if* for the moment (`zahelan theyur vozuyel.`, `zazozon theyur varuyol.`). `-n` → an ordinary name. Reasoning from a premise you do not grant: suppose it with `theyur`; the supposition carries, so every later step stays supposed; to keep what you found, state the link with its own channel, which ends the supposition (`zazozon theyur gwozeduyol. xahol zazozon veduyol. zazozon veduyol thanam thohem blarl zazozon gwozeduyol.`). Beside a holder word, in either order, the holder's view covers the scene, so the imagining is the holder's: `zalazun theyomazozon theyum vudurul.` = going by clues, Azozon pictures Alazun leaving; no claim that Alazun left or that Azozon thinks so. As a comparison bar NOTIONAL ranks against the imagined case (*than imagined*); never after `uom`. -->
+<!-- Agent summary: ending on NOTIONAL = what the imagining is for, on the settled-to-passing scale (as on MAY and PLAN): `theyul` rehearse a possible scene to prepare for action (`zahelan theyul vozuyel.` = practices singing); `theyum` picture it with no further purpose, the default and the one to use when unsure (`zahelan theyum vozuyel.`); `theyur` try out a *what if* for the moment (`zahelan theyur vozuyel.`, `zazozon theyur varuyol.`). `-n` → an ordinary name. Reasoning from a premise you do not grant: suppose it with `theyur`; the supposition carries, so every later step stays supposed; to keep what you found, state the link with its own channel, which ends the supposition (`zazozon theyur gwozeduyol. xahol zazozon veduyol. zazozon veduyol thanam thohem blarl zazozon gwozeduyol.`). Beside a holder word, in either order, the holder's view covers the scene, so the imagining is the holder's: `zalazun theyomazozon theyum vudurul.` = going by clues, Azozon pictures Alazun leaving; no claim that Alazun left or that Azozon thinks so. Beside a feeling word on the clause, the earlier covers the later: `zalazun theyum vudurul thawethumam.` = the feeling is part of the imagined scene, not claimed; `thawethumam zalazun theyum vudurul.` = a feeling you have now, about the scene you imagine; a feeling word on `/w/` before `goyom` is covered in either order (`zalazun theyum wawethumam goyom.`). As a comparison bar NOTIONAL ranks against the imagined case (*than imagined*); never after `uom`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #follow-up-endings-notional | rows 75ad22831d9c | prose 48be76e6f55c | confirmed by agent 2026-12-17, prose changed
+stamp: #follow-up-endings-notional | rows 75ad22831d9c | prose 5b948725e7d7 | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/knowing/holder.ts)
 pair holder over notional: holds(view(H, view(S, T))) :- on(Id). % trace Id
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #follow-up-endings-notional | rows b7c47a79fced | prose 48be76e6f55c | confirmed by agent 2026-12-17, prose changed
+stamp: #follow-up-endings-notional | rows b7c47a79fced | prose 5b948725e7d7 | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/residue/core.ts)
 form theyum = NOTIONAL | set overlay.notional
 form theyur = NOTIONAL-suppose | set overlay.notional
@@ -167,6 +167,24 @@ NOTIONAL can sit in a clause that names a [holder](holder.md#naming-a-holder), b
 > "Going by clues, Azozon pictures Alazun leaving."
 
 The sentence doesn't say that Alazun left, or that Azozon thinks so.
+
+A [feeling word](how-you-feel.md#feeling-no-object) on the clause keeps the usual order with NOTIONAL: [the earlier word covers the later](/clause#which-covers-which). With NOTIONAL first, the feeling is part of the imagined scene, and you don't claim to feel it:
+
+> `zalazun theyum vudurul thawethumam.`
+>
+> z-Alazun | th-NOTIONAL | v-departure | th-relatedness-unmet-modifiable-STAYING-LINGERING
+>
+> "Imagine Alazun leaving, and me missing the connection and sitting with that."
+
+With the feeling word first, the feeling is yours as you speak, and it is about the scene you imagine:
+
+> `thawethumam zalazun theyum vudurul.`
+>
+> th-relatedness-unmet-modifiable-STAYING-LINGERING | z-Alazun | th-NOTIONAL | v-departure
+>
+> "Picturing Alazun leaving costs me connection, and I'm sitting with it." (the leaving is imagined; the feeling is real)
+
+A feeling word on `/w/` before [`goyom`](how-you-feel.md#feeling-about-a-thing) is what the sentence says about its noun, so NOTIONAL covers it wherever it sits: `zalazun theyum wawethumam goyom.` and `zalazun wawethumam goyom theyum.` both imagine that Alazun costs you connection.
 
 NOTIONAL can be a comparison [bar](bars.md#bars), the value you rank against. There it ranks against the imagined case: `theyum zol` is *than imagined*. It doesn't follow [`uom`](contrary-to.md#contrary-to-stance) *contrary to*: an imagined scene is not something the event could go against.
 
