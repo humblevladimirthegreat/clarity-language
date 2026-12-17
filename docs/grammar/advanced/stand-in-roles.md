@@ -160,9 +160,9 @@ When the content has already been said, put [`darth`](/stand-in-vowels#stand-in-
 >
 > "Azozon confirms it."
 
-The sentence after the verb is the verb's object, the role `darth` fills here, so a second `/d/` word beside the verb is not a sentence.
+The sentence after the verb is the verb's object, the role `darth` fills here, so a second `/d/` word cannot go beside the verb.
 
-The person told is a plain `/b/` word, and it goes before the verb, not after it. The verb ends its sentence as a [stand-in](/dependents#dependent-clauses) does, so the content starts right after the verb, and a `/b/` word there would not be the verb's.
+The person told is a plain `/b/` word, and it goes before the verb, not after it. The verb ends its sentence as a [stand-in](/dependents#dependent-clauses) does, so the content starts right after the verb, and a `/b/` word cannot go there.
 
 > `zazozon balazun varn zalazun vehohel.`
 >
