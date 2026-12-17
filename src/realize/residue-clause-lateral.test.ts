@@ -27,9 +27,10 @@ describe("realizer: spans among a noun's words, predicates that host a party, li
       // A loan word before its noun on /ɡl/, and an aside on /w/ before its adjective (spans.md#pos).
       "gl<rouge> zodozel vowurol.",
       "zodozel w(zazozon vezuyol) gerulol vowurol.",
-      // The identity overlay's degree word (longer-chains.md), a named lateral's hosted party
-      // (viewpoint.md#a-side-of-a-facing-person) and a rank's party (generations.md).
+      // The identity overlay's degree word (longer-chains.md) and its collective -x (collectives.md#adjectives-g), a named
+      // lateral's hosted party (viewpoint.md#a-side-of-a-facing-person) and a rank's party (generations.md).
       "zagayul welazem gorel blazozon.",
+      "zagayulx gorelx bluvayal.",
       "zanal gewuhothazozon bledalol.",
       "zeyel guvugel growamol blazozon.",
       // A lateral's kind anchor on -l and its resumed house name on -r (viewpoint.md#endings-and-resume).

@@ -228,6 +228,13 @@ describe("sameReadings: the default tables", () => {
       // A cite's words that are no sentence compare by spelling, in order (spans.md#exact-approximate-proper).
       ["zahelan d[ onuren alazun ] vozuyel.", "zahelan d[onuren alazun] vozuyel.", "same"],
       ["zahelan d[onuren alazun] vozuyel.", "zahelan d[alazun onuren] vozuyel.", "different"],
+      // A citation answer reads as the lettered one (fill-ask-jobs.md#short-replies); a citation said alone, or after
+      // an adjective blank, does not.
+      ["yel zar vowurol. azozon.", "yel zar vowurol. zazozon.", "same"],
+      ["yel bar zazozon vezuyol. alazun.", "yel bar zazozon vezuyol. balazun.", "same"],
+      ["yel zar vowurol. azozon.", "yel zar vowurol. bazozon.", "different"],
+      ["azozon.", "zazozon.", "different"],
+      ["yel gar zodozel. azozon.", "yel gar zodozel. zazozon.", "different"],
     ];
     assert.deepEqual(verdicts(rows, tables), rows);
   });
