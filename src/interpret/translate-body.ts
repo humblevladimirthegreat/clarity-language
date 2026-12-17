@@ -1,7 +1,7 @@
 /** The helpers `Translator.body` writes a reading's rules with: denial lists, *or* gates, universals, restrictors, zones, members; each takes the translator as `tr`. */
 import { type ListTerm, claimMemberLists, collective, universalInstance } from "./steps.js";
 import { orList, notOne, pool as poolClaim } from "./translate-conditions.js";
-import { claimTerms, joinOf, isOrList, becauseDenied, plainView, name, over } from "./translate-helpers.js";
+import { claimTerms, deniableTerms, joinOf, isOrList, becauseDenied, plainView, name, over } from "./translate-helpers.js";
 import { excepted } from "./translate-links.js";
 import { thingKind } from "./translate-numeric.js";
 import type { RuleFill } from "./translate-rows.js";
@@ -16,8 +16,9 @@ import type { Claim, Reading, Frame, Term, Detail } from "./types.js";
  * list; or why they have no row.
  */
 export function deniedLists(tr: Translator, claim: Claim, ctx: Ctx, frames: Frames): Denials | Why {
-  // R4c-3 (D7): `ue` (*anything but*) denies each listed item, as `u` does; the outside item adds no rule.
-  const denials = claimTerms(claim, false).filter((t): t is ListTerm => t.kind === "list" && (denies(t, "joinSeries:u") || denies(t, "joinSeries:ue")));
+  // R4c-3 (D7): `ue` (*anything but*) denies each listed item, as `u` does; the outside item adds no rule. Row 75: a `u`
+  // join on a verbless place claim's landmark denies the place claim, as one on a role or a predicate does.
+  const denials = deniableTerms(claim).filter((t): t is ListTerm => t.kind === "list" && (denies(t, "joinSeries:u") || denies(t, "joinSeries:ue")));
   // R4c-4 (D9): two `u` lists in one clause deny every pairing, on a plain claim only.
   const second = denials[1];
   const listedOnly = (t: ListTerm): boolean => denies(t, "joinSeries:u") && !(t.parts.length > 1 && t.parts.at(-1)!.members.length === 0);

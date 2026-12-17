@@ -988,7 +988,15 @@ export class Translator {
     const subst: Subst = new Map(ctx.subst);
     let out = claim;
     for (const [list, item] of pairs) {
-      const enc = list === claim.verb && item.kind === "thing" ? thingKind(this, item) : claim.predicate.includes(list) ? this.kind(item, "g", ctx) : this.term(item, placeOf(claim, list), ctx);
+      // Row 75: a place claim's landmark, written as its place detail writes it.
+      const place = out.details.find((d) => d.hosted === list);
+      const enc = list === claim.verb && item.kind === "thing"
+        ? thingKind(this, item)
+        : claim.predicate.includes(list)
+        ? this.kind(item, "g", ctx)
+        : place
+        ? this.term(item, place.kind, { ...ctx, asserted: false })
+        : this.term(item, placeOf(claim, list), ctx);
       subst.set(list, { text: enc, term: item });
       this.use(list);
       out = replaceTerm(out, list, item);

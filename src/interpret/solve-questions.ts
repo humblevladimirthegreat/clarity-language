@@ -7,7 +7,7 @@ import { Model, negOf, unquote, splitAtom, tooLarge, worlds, consequences } from
 import { type SolveOptions, type SolveSwitch, type Context, type Answer, openReadings, type SolveVerdict, explain } from "./solve.js";
 import { type ListTerm, asMember } from "./steps.js";
 import { contraryToStance } from "./standing.js";
-import { CLIMATES, PHASE_KEYS, detailRange, inRange, ZONE_INTENTIONS, CONDITIONAL, notionalHolder, existenceClaim, joinOf, replaceTerm } from "./translate-helpers.js";
+import { CLIMATES, PHASE_KEYS, detailRange, inRange, ZONE_INTENTIONS, CONDITIONAL, notionalHolder, existenceClaim, joinOf, replaceTerm, deniableTerms } from "./translate-helpers.js";
 import { type Translation, type LeftOut, unwrapText, type Wrap, sayOf } from "./translate-types.js";
 import { translate } from "./translate.js";
 import type { Reading, Claim, Term, Detail } from "./types.js";
@@ -152,16 +152,10 @@ const refused = (why: string, left: LeftOut[]): Answer => ({ verdict: "refused",
  * denial holds, *no* when P does (R3-1 row 2 asks *Alazun didn't leave?*).
  */
 function positive(claim: Claim): { claim: Claim; negated: boolean } {
-  const swap = (from: Term, to: Term) => (t: Term | undefined): Term | undefined => (t === from ? to : t);
-  for (const t of [claim.verb, claim.roles.z, claim.roles.d, claim.roles.b, ...claim.predicate]) {
-    if (t?.kind !== "list" || !t.frames?.some((f) => f.key === "joinSeries:u") || t.members.length !== 1 || t.parts.length !== 1) continue;
-    const s = swap(t, t.members[0]!);
-    const roles: Claim["roles"] = {};
-    for (const r of ["z", "d", "b"] as const) {
-      const x = s(claim.roles[r]);
-      if (x) roles[r] = x;
-    }
-    return { claim: { ...claim, verb: s(claim.verb), roles, predicate: claim.predicate.map((x) => s(x)!) }, negated: true };
+  // Row 75: a verbless place claim's landmark too (*Azozon isn't at the house?*).
+  for (const t of deniableTerms(claim)) {
+    if (t.kind !== "list" || !t.frames?.some((f) => f.key === "joinSeries:u") || t.members.length !== 1 || t.parts.length !== 1) continue;
+    return { claim: replaceTerm(claim, t, t.members[0]!), negated: true };
   }
   return { claim, negated: false };
 }
@@ -303,7 +297,7 @@ function sequenceHits(model: Model, p: Extract<Prepared, { ok: true }>, wrap: Wr
  * `vel vul` and `vem vul`, and two `u` lists (R4c-4), are not read here.
  */
 function deniedList(claim: Claim): { each: boolean; items: Claim[] } | undefined {
-  const lists = [claim.verb, claim.roles.z, claim.roles.d, claim.roles.b, ...claim.predicate].filter((t): t is ListTerm => t?.kind === "list" && !!t.frames?.some((f) => f.key === "joinSeries:u") && t.members.length > 1);
+  const lists = deniableTerms(claim).filter((t): t is ListTerm => t.kind === "list" && !!t.frames?.some((f) => f.key === "joinSeries:u") && t.members.length > 1);
   if (lists.length !== 1) return undefined;
   const list = lists[0]!;
   const inner = list.parts.length > 1 && list.parts.at(-1)!.members.length === 0 ? joinOf(list.parts[0]!.join) : undefined;
