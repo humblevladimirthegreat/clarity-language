@@ -28,6 +28,8 @@ export const grammar = {
         // The reader parses a cite's words from nothing (`quoteReadings`, read-terms.ts), so the `-r` in the last accept
         // witness has no antecedent (read.test.ts); no pair can show it, since a resume never compares as its antecedent.
         { anchor: "quote-contents.md#topic-quotes", quote: "A `-r` inside a cite can't point back to a word outside it, because the quoted words were said before the surrounding sentence existed." },
+        { anchor: "spans.md#writing", quote: "The whole span fills one role: `d[azozon]` = direct object of *said*." },
+        { anchor: "spans.md#writing", quote: "A quoted sentence keeps a role letter on each word inside; in the outer sentence the quote has only the letter before the bracket" },
       ],
       accept: [{ text: "zazozon d[azozon] vezuyol.", teach: true }, "zazozon d<kimchi> vayebel.", { text: "zazozon d[zalazun vezuvel] vezuyol.", teach: true }, "xazozon zalazun d[zazozor vowurol] vezuyol.", { text: "zalazun d[xodozel zalen gamezem] vezuyol.", teach: true }],
       reject: [],
@@ -43,6 +45,9 @@ export const grammar = {
       cite: [
         { anchor: "spans.md#writing", quote: "To quote wording (what someone said, a title, a proverb as words), write the role letter, then square brackets around the quoted words." },
         { anchor: "spans.md#loans", quote: "To use a word from another language, a bit of code, or any spelling that isn’t Ageben, write the role letter, then angle brackets around it." },
+        { anchor: "spans.md#writing", quote: "cite = role letter + `[…]` around quoted wording (what someone said, a title, a proverb as words)." },
+        { anchor: "spans.md#loans", quote: "opaque span = role letter + angle brackets around a word from another language, a bit of code, or any spelling that is not Ageben." },
+        { anchor: "spans.md#loans", quote: "in a sentence the span takes a role letter" },
       ],
       accept: [{ text: "zazozon d[azozon] vezuyol.", teach: true }, { text: "zazozon d<kimchi> vayebel.", teach: true }],
       reject: [],
@@ -58,6 +63,9 @@ export const grammar = {
         { anchor: "spans.md#writing", quote: "To quote wording (what someone said, a title, a proverb as words), write the role letter, then square brackets around the quoted words." },
         { anchor: "spans.md#asides-th", quote: "To add a side comment in parentheses, write a role letter, then **`(`** … **`)`**." },
         { anchor: "spans.md#asides-th", quote: "That’s why you can drop the aside and the sentence means the same." },
+        { anchor: "spans.md#asides-th", quote: "aside = role letter + `(…)`, a side comment" },
+        { anchor: "spans.md#asides-th", quote: "dropping the aside leaves the sentence's meaning the same" },
+        { anchor: "spans.md#asides-th", quote: "Own act word, a statement when none" },
       ],
       solve: {
         fn: "dropAsides",
@@ -73,7 +81,7 @@ export const grammar = {
       noTeaching: {
         "spans.md#writing": "Its spans.md#writing cite is the sentence that introduces a span with the bare cite; an aside is taught later, at spans.md#asides-th, where the witness stands, so #writing can show none.",
       },
-      accept: ["zazozon vezuvel th(odoze).", "zazozon w(zazozon vezuyol) gerulol dodozel vayebel.", { text: "zodozel g(gerulol) vowurol.", teach: true }],
+      accept: ["zazozon vezuvel th(odoze).", "zazozon w(zazozon vezuyol) gerulol dodozel vayebel.", { text: "zodozel g(gerulol) vowurol.", teach: true }, { text: "zazozon vowurol th(yel zalazun vezuvel).", teach: true }],
       reject: [],
     },
     {
@@ -115,6 +123,9 @@ export const grammar = {
         { anchor: "spans.md#exact-approximate-proper", quote: "The two marks are `~` for wording you recall only roughly and `@` for the title of a work." },
         { anchor: "spans.md#exact-approximate-proper", quote: "`~` makes an **approximate** quote, for when you aren’t sure of every word." },
         { anchor: "spans.md#loans", quote: "No mark gives the exact spelling, `~` goes on a word you recall only roughly, and `@` goes on a name or a title:" },
+        { anchor: "spans.md#exact-approximate-proper", quote: "a mark goes after the role letter, right before the opening bracket." },
+        { anchor: "spans.md#exact-approximate-proper", quote: "`~` = approximate quote" },
+        { anchor: "spans.md#loans", quote: "Marks as on a cite: none = exact spelling, `~` = a word recalled only roughly, `@` = a name or title." },
       ],
       noTeaching: {
         "spans.md#writing": "Its spans.md#writing cite is the sentence that introduces the bare cite; the marks are taught in the next section, spans.md#exact-approximate-proper, where the witnesses stand, so #writing can show none.",
@@ -133,6 +144,10 @@ export const grammar = {
         { anchor: "spans.md#writing", quote: "To quote wording (what someone said, a title, a proverb as words), write the role letter, then square brackets around the quoted words." },
         { anchor: "spans.md#exact-approximate-proper", quote: "The two marks are `~` for wording you recall only roughly and `@` for the title of a work." },
         { anchor: "spans.md#loans", quote: "No mark gives the exact spelling, `~` goes on a word you recall only roughly, and `@` goes on a name or a title:" },
+        { anchor: "spans.md#exact-approximate-proper", quote: "a mark goes after the role letter, right before the opening bracket." },
+        { anchor: "spans.md#exact-approximate-proper", quote: "`@` = proper: a work whose title has several words (song, proverb, book)" },
+        { anchor: "spans.md#exact-approximate-proper", quote: "Words inside keep their usual endings." },
+        { anchor: "spans.md#loans", quote: "Marks as on a cite: none = exact spelling, `~` = a word recalled only roughly, `@` = a name or title." },
       ],
       noTeaching: {
         "spans.md#writing": "Its spans.md#writing cite is the sentence that introduces the bare cite; the marks are taught in the next section, spans.md#exact-approximate-proper, where the witnesses stand, so #writing can show none.",
@@ -152,6 +167,8 @@ export const grammar = {
         { anchor: "spans.md#loans", quote: "That span is **opaque**: the inside is taken exactly as spelled and isn’t read as Ageben words." },
         // `lowerNative` (span-scan.ts) lowers every capital outside `<…>` before a word is read, as phonology.md teaches.
         { anchor: "spans.md#loans", quote: "A capital there is read as the same letter in lowercase, as it is everywhere: <code>D&lt;kimchi&gt;</code> is <code>d&lt;kimchi&gt;</code>." },
+        { anchor: "spans.md#loans", quote: "The inside is taken exactly as spelled, never read as Ageben words" },
+        { anchor: "spans.md#loans", quote: "Inside keeps the source's capital letters; Ageben letters outside are written lowercase, and a capital there reads as the same letter in lowercase." },
       ],
       accept: [{ text: "zazozon d<kimchi> vayebel.", teach: true }, { text: "zazozon d@<Sam> vayebel.", teach: true }, "zazozon D<kimchi> vayebel."],
       reject: [],
@@ -177,8 +194,13 @@ export const grammar = {
         { anchor: "spans.md#pos", quote: "So `/th/` is the one letter that takes only an aside." },
         { anchor: "spans.md#asides-th", quote: "An aside comments. It doesn’t call anyone or react, so it never goes under `/y/`, and it fills no role of the verb, so it never goes under `/z/`, `/d/`, `/b/`, or `/v/`." },
         { anchor: "spans.md#pos", quote: "An aside fills no slot: it comments on something, so it takes only the letters of words that describe, `/ɡ/`, `/w/`, `/h/`, and `/th/`." },
+        { anchor: "spans.md#asides-th", quote: "`th(…)` = the whole sentence, anywhere a stance word may sit; `g(…)` = the noun before it; `w(…)` = the next `/ɡ/`, `/h/` or `/th/` word; `h(…)` = the action, anywhere an adverb may sit." },
+        { anchor: "spans.md#asides-th", quote: "Never under `/y/` (an aside does not call or react) or `/z/`, `/d/`, `/b/`, `/v/` (it fills no role of the verb)." },
+        { anchor: "spans.md#asides-th", quote: "one word may still go in an aside" },
+        { anchor: "spans.md#pos", quote: "an aside goes under `/ɡ/`, `/w/`, `/h/`, `/th/`; so `/th/` takes only an aside." },
+        { anchor: "spans.md#pos", quote: "an aside fills no slot, it comments, so it takes only the describing letters." },
       ],
-      accept: [{ text: "zazozon vowurol th(zemem gelazem).", teach: true }, { text: "zodozel g(gerulol) vowurol.", teach: true }, "zazozon w(zazozon vezuyol) gerulol dodozel vayebel.", { text: "zazozon vowurol h(hugowul).", teach: true }, "zazozon h(hugowul) vowurol.", { text: "zodozel vezuvel th(zazozon vezuyol).", teach: true }],
+      accept: [{ text: "zazozon vowurol th(zemem gelazem).", teach: true }, { text: "zodozel g(gerulol) vowurol.", teach: true }, "zazozon w(zazozon vezuyol) gerulol dodozel vayebel.", { text: "zazozon vowurol h(hugowul).", teach: true }, "zazozon h(hugowul) vowurol.", { text: "zodozel vezuvel th(zazozon vezuyol).", teach: true }, "zazozon th(zemem gelazem) vowurol."],
       reject: ["zazozon d(zalazun vezuvel) vayebel.", "z(odoze) vezuvel.", "zazozon b(odoze) dodozel vayebel.", "zazozon v(odoze).", "x(odoze) zazozon vezuvel."],
       // an aside on `/h/` says the same before the verb and after it; the realizer writes it after, as the page does
       same: [["zazozon h(hugowul) vowurol.", "zazozon vowurol h(hugowul)."]],
@@ -197,6 +219,11 @@ export const grammar = {
         { anchor: "spans.md#pos", quote: "A cite or an opaque span fills a slot, the way a word does, so it takes the letter of the slot it fills." },
         { anchor: "spans.md#pos", quote: "So `/th/` is the one letter that takes only an aside." },
         { anchor: "span-nesting.md#nesting", quote: "The same nest works with the opaque span as the subject, <code>d[ z&lt;…&gt; ]</code>, or inside a cite of wording you recall only roughly, <code>d~[ d&lt;…&gt; ]</code>." },
+        { anchor: "spans.md#pos", quote: "a span fills any role a word can, not only the object" },
+        { anchor: "spans.md#pos", quote: "A cite or an opaque span goes under every letter except `/th/`" },
+        { anchor: "spans.md#pos", quote: "a cite or opaque span fills a slot, as a word does, so it takes that slot's letter" },
+        { anchor: "spans.md#pos", quote: "Cite as the verb = the action is saying those words" },
+        { anchor: "spans.md#pos", quote: "Loan word = an opaque span in a verb, adjective, adverb or degree-word slot: the role letter says how the foreign word is used, the inside keeps its own spelling, and it sits where a native word with that letter sits." },
       ],
       accept: [
         "zazozon d[azozon] vezuyol.",
@@ -211,6 +238,7 @@ export const grammar = {
         "zazozon d~[ d<abc> vayebel ] vezuyol.",
         { text: "zazozon h<allegro> vowurol.", teach: true },
         { text: "zazozon d[ zalazun d<README> varuyol ] vezuyol.", teach: true },
+        { text: "zalazun dazozon v<google>.", teach: true },
       ],
       reject: ["zazozon vezuvel th[odoze].", "zazozon vezuvel th<abc>.", "zazozon vezuvel glegol th[odoze]."],
       // a loan adverb says the same before the verb and after it; the realizer writes it before, where a native adverb goes
@@ -292,8 +320,14 @@ export const grammar = {
         { anchor: "spans.md#y-spans", quote: "Only an opaque <code>&lt;…&gt;</code> or a cite `[…]` goes there, and it takes the slot of a call or a reaction in the [opening of a turn](speech-moves.md#turn-edge), before the act word (the word that names a statement, question, or command)." },
         { anchor: "spans.md#asides-th", quote: "An aside comments. It doesn’t call anyone or react, so it never goes under `/y/`, and it fills no role of the verb, so it never goes under `/z/`, `/d/`, `/b/`, or `/v/`." },
         { anchor: "spans-as-words.md#mention", quote: "A mention marker does not go under `/y/`, because a call or a reaction is not about a spelling." },
+        { anchor: "spans.md#y-spans", quote: "a span under `/y/` calls someone by a name of several words or a foreign one, or reacts with a foreign word." },
+        { anchor: "spans.md#y-spans", quote: "Only an opaque span or a cite goes there" },
+        { anchor: "spans.md#y-spans", quote: "`@` decides which" },
+        { anchor: "spans.md#asides-th", quote: "Never under `/y/` (an aside does not call or react) or `/z/`, `/d/`, `/b/`, `/v/` (it fills no role of the verb)." },
       ],
-      accept: [{ text: "y<Wow>.", teach: true }, "y[odoze].", { text: "y@[azozon alazun].", teach: true }],
+      accept: [{ text: "y<Wow>.", teach: true }, "y[odoze].", { text: "y@[azozon alazun].", teach: true }, { text: "y@<Sam>.", teach: true }, "y~@<Sam>.", "y~<Wow>."],
+      // `@` makes a `/y/` span a call (`edge:vocative`); without it the span is a reaction (`edge:interjection`)
+      differ: [["y@<Sam>.", "y<Sam>."]],
       reject: ["y(odoze).", "y(zalazun vezuvel).", "glegol y[odoze].", "glegon y[odoze].", "glegol y<abc>.", "glegol y@<Sam>.", "glegon y@[azozon alazun].", "welazem glegol y[odoze]."],
     },
 
@@ -372,6 +406,28 @@ export const grammar = {
       { anchor: "spans.md#writing", quote: "A word in your sentence applies to the quote as a whole, never to the words inside it, and nothing inside the brackets applies to your sentence.", why: "the quote box's traits (word-reach.md#boxes): the scope stage's quote cells (`QUOTE_ACTS`, `QUOTE_TOPICS`, boundaries.ts) run it; no row field states what a box lets in" },
       { anchor: "spans.md#loans", quote: "Like a cite, it is a closed box: a word in your sentence applies to the span as a whole, never to the spelling inside it.", why: "the inside of an opaque span is no Ageben (`word.family.foreign`), so nothing can reach it; no row field states what a box lets in" },
       { anchor: "spans.md#asides-th", quote: "Only a pronoun or other pointer reaches in: it may point back to the outer sentence or to the sentences before it.", why: "the aside box's traits (word-reach.md#boxes): the holder family's `aside` boundary cell (knowing/holder.ts) blocks the rest; no row field states what a box lets in" },
+    ],
+  },
+  summaries: {
+    judged: ["spans.md"],
+    noise: [
+      { anchor: "spans.md#writing", quote: "Cue: `[…]` like quote marks.", why: "a memory aid for the bracket; it states no rule" },
+      { anchor: "spans.md#exact-approximate-proper", quote: "Meaning only, in your own words → dependent clause (`darl` what they said, `derl` what they asked), no cite.", why: "advice to report the meaning with a dependent clause (dependents.md#dependent-clauses) instead of a cite; no form is ruled out" },
+      { anchor: "spans.md#loans", quote: "Lexicon has a matching root → the ordinary word (`dogozel`), no span.", why: "advice on choosing a root over a loan; no form is ruled out" },
+      { anchor: "spans.md#loans", quote: "Convention: a person or place you talk about → respell the name in Ageben (lexicon, follows the English sound); keep the span when the original spelling matters; the span stays allowed elsewhere, only less usual.", why: "a usage convention (respelling a name); no form is ruled out" },
+      { anchor: "spans.md#asides-th", quote: "*Because* → hinge word + `blarl`; a second name for the same person → identity.", why: "pointers to the sections that teach *because* (dependents.md#hinges) and identity (predication.md#identity); it states no rule" },
+      { anchor: "spans.md#pos", quote: "Table = the eight role letters.", why: "a pointer to the section's table; it states no rule" },
+    ],
+    pending: [
+      { anchor: "spans.md#writing", quote: "A cite is a closed box: a word outside applies to the quote as a whole, never to the words inside, and nothing inside applies outside.", why: "the quote box's traits (word-reach.md#boxes): the scope stage's quote cells (`QUOTE_ACTS`, `QUOTE_TOPICS`, boundaries.ts) run it; no row field states what a box lets in" },
+      { anchor: "spans.md#exact-approximate-proper", quote: "No mark = exact words (`d[zazozon vozuyel]`).", why: "a reading of the bare cite: the solver leaves every turn with a cite (`noRow unit:writingSpan`), so no row reads it" },
+      { anchor: "spans.md#exact-approximate-proper", quote: "One-word name → ordinary `-n` word (`donuren`), not `d@[onuren]`, unless a role letter or an ending is part of the title.", why: "the engine accepts a one-word `@` cite with no role letter or ending in it (`zahelan d@[onuren] vozuyel.` reads `d-NAME.CITE[Onuren]`), so `d@[onuren]` is not ruled out" },
+      { anchor: "spans.md#exact-approximate-proper", quote: "`~@` (`~` first) = the work, its title only roughly recalled.", why: "the engine accepts `@~` too and reads it as `~@` (`zahelan d@~[onuren alazun] vozuyel.` reads `d-NAME.CITE.about`; `zazozon d@~[onuren alazun] vayebel.` is a `span.mark.~` accept witness), so no order of the two marks is ruled out" },
+      { anchor: "spans.md#loans", quote: "Like a cite, a closed box: a word outside applies to the span as a whole, never to the spelling inside.", why: "the inside of an opaque span is no Ageben (`word.family.foreign`), so nothing can reach it; no row field states what a box lets in" },
+      { anchor: "spans.md#y-spans", quote: "Cite when the name or word is Ageben (`y@[azozon alazun].` calls someone named *Azozon Alazun*), opaque when it is foreign.", why: "the engine takes either bracket whatever the words inside: a cite of a foreign word reads as an unread quote (`y[Wow].` reads `y-CITE[\"wow\"]`), and an opaque span of Ageben words as a payload (`y<azozon alazun>.`)" },
+      { anchor: "spans.md#asides-th", quote: "`th(…)` remarks on the whole claim (what goes with it, why you say it: `zazozon vowurol th(zemem gelazem).` = a big surprise); `h(…)` adds a side detail of the action (how, where, when), as an adverb would.", why: "what a `th(…)` or `h(…)` aside comments on: the reader attaches both alike, as an `aside` detail of the clause (`zazozon vowurol th(hugowul).` and `zazozon vowurol h(hugowul).` differ only in the letter), and the solver drops every aside (translation row 65), so no row reads it" },
+      { anchor: "spans.md#asides-th", quote: "`g(…)` adds to a noun the listener already has and does not pick out which one (a plain adjective or another sentence does).", why: "the reader binds the noun as a new member, as with no aside (`zodozel g(gerulol) vowurol.`: `binder slot:newMember`), and the solver drops the aside (translation row 65); no row reads the noun as one the listener already has" },
+      { anchor: "spans.md#asides-th", quote: "`w(…)` narrows the comment to one word: `zodozel w(zazozon vezuyol) gerulol vowurol.` = only the color is what Azozon says.", why: "what a `w(…)` aside comments on: the solver drops every aside (translation row 65), so no row reads which word one is about" },
     ],
   },
 } satisfies GrammarFile;
