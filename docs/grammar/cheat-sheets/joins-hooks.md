@@ -179,15 +179,15 @@ Fused onto a citation, the hook makes a [verb](/hook-compounds#hook-compounds) (
 | `-l` | `-m` | `-r` | Fused `-l` | Prefix `-l` | Prefix `-m` |
 |--------|--------|--------|--------------|---------------|---------------|
 | `al` *in* | `am` *amid* | `ar` *in there* | `owurolal` *enter* | `gaxohahal` *indoor* | `gamxohalal` *mid-ocean* |
-| `ael` *on* | `aem` *over* | `aer` *on it* | `owurolaol` *mount* | `gaexohalal` *seagoing* | `gaemxohalal` *over the ocean* |
-| `el` *at* | `em` *near* | `er` *there* | `owurolol` *attend* | `gexohahal` *at the house* | `gemxohahal` *near the house* |
+| `ael` *on* | `aem` *over* | `aer` *on it* | `owurolael` *mount* | `gaexohalal` *seagoing* | `gaemxohalal` *over the ocean* |
+| `el` *at* | `em` *near* | `er` *there* | `owurolel` *attend* | `gexohahal` *at the house* | `gemxohahal` *near the house* |
 | `oel` *toward* | `oem` *in the direction of* | | `owuroloel` *head for* | `goexohahal` *houseward* | `goemxohahal` *facing the house* |
 | `ul` *from*, [*since*](/hooks#since) | `um` *away from* | `ur` *from there* | `owurolul` *leave* | `guxohahal` *from the house* | `gumxohahal` *away from the house* |
 | `ual` *out of* | `uam` *out from among* | | `owurolual` *exit* | `guaxowulal` *out of the water* | `guamxegayal` *picked from the group* |
-| `uel` *through* | `uem` *by way of* | `uer` *through there* | `owuroluol` *traverse* | `guexohalal` *transoceanic* | `guemxohol` *bridge-routed* |
-| `ol` *for* | `om` [*used by*](/social-ties#genitive) (*B's*) | `or` *for it* | `owurolel` *serve* | `goxohahal` *household* | `gomxegayal` *group-owned* |
-| `aol` *using* | `aom` *by* | `aor` *with it* | `owurolael` *wield* | `gaoxowulal` *water-powered* | `gaomxorahol` *road-borne* |
-| `uol` *against* | `uom` *contrary to* | | `owuroluel` *oppose* | `guoxohalal` *sea-facing* | `guomxawulol` *headwind* |
+| `uel` *through* | `uem` *by way of* | `uer` *through there* | `owuroluel` *traverse* | `guexohalal` *transoceanic* | `guemxohol` *bridge-routed* |
+| `ol` *for* | `om` [*used by*](/social-ties#genitive) (*B's*) | `or` *for it* | `owurolol` *serve* | `goxohahal` *household* | `gomxegayal` *group-owned* |
+| `aol` *using* | `aom` *by* | `aor` *with it* | `owurolaol` *wield* | `gaoxowulal` *water-powered* | `gaomxorahol` *road-borne* |
+| `uol` *against* | `uom` *contrary to* | | `owuroluol` *oppose* | `guoxohalal` *sea-facing* | `guomxawulol` *headwind* |
 
 Stage: one-vowel extra-noun `-l` (`al` `el` `ul` `ol`) Beginner on [hooks](/hooks#extra-noun); two-vowel extra-noun, `om` and [abstract landmarks](/extra-noun-hooks#abstract-landmarks) Beginner on [extra nouns](/extra-noun-hooks#extra-noun-intermediate); fused forms and prefixes Advanced.
 

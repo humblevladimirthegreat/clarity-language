@@ -30,7 +30,7 @@ Inbound links: npm run page-refs -- hook-compounds.md
 A hook can join a dictionary word in two ways. A hook compound fuses an extra-noun hook onto the end of a dictionary form to make one verb, such as *leave* from *walk* + *from*. A hook prefix writes a hook's vowels in front of a stem to make one describing word, such as *water-powered*.
 
 ### Hook compounds (cite + extra-noun hook) {#hook-compounds}
-<!-- Agent summary: hook compound = a five-letter dictionary citation (root + its own `-l` / `-m`) with an extra-noun hook fused on the end, no mid-word `x` → one verb: `owurol` + `ul` → `owurolul` = leave. Every hook in the extra-noun grid fuses; the hook keeps its own ending (`owurolul` leave vs `owurolum` recede). In a clause add a role letter (`vowurolul`); the extra participant is an ordinary object `/d/`, not `/b/` (after a verb `/b/` is still a recipient): `zazozon dezahol vowurolul.` = Azozon leaves a station; the two words still say *walks from a station* (`zazozon vowurol ul blezahol.`). Which to use: two words = the verb is still *walk* and the station is an extra; fuse when the place or thing is what the act is done to → it is the object and the one word is the verb you look up (*leave*, not *walk from*). The fused word always splits as root (five letters) + `-l` / `-m` + hook (`owuro` + `l` + `ul`). An abstract `/d/` keeps the hook's picture (`zazozon dabowum vowuroluol.` = gets through the crisis). Three-letter roots never fuse (*from a book* = `ul blanal`). Same-role *including* / *rather* / *instead* / *except* never fuse. The dictionary lists the citation (`owurolul`). Speech: the left ending starts the hook's syllable (*o-wu-ro-lul*). -->
+<!-- Agent summary: hook compound = a five-letter dictionary citation (root + its own `-l` / `-m`) with an extra-noun hook fused on the end, no mid-word `x` → one verb: `owurol` + `ul` → `owurolul` = leave. Every hook in the extra-noun grid fuses; the hook keeps its own ending (`owurolul` leave vs `owurolum` recede). In a clause add a role letter (`vowurolul`); the extra participant is an ordinary object `/d/`, not `/b/` (after a verb `/b/` is still a recipient): `zazozon dezahol vowurolul.` = Azozon leaves a station; the two words still say *walks from a station* (`zazozon vowurol ul blezahol.`). Which to use: two words = the verb is still *walk* and the station is an extra; fuse when the place or thing is what the act is done to → it is the object and the one word is the verb you look up (*leave*, not *walk from*). The fused word always splits as root (five letters) + `-l` / `-m` + hook (`owuro` + `l` + `ul`). An abstract `/d/` keeps the hook's picture (`zazozon dabowum vowuroluel.` = gets through the crisis). Three-letter roots never fuse (*from a book* = `ul blanal`). Same-role *including* / *rather* / *instead* / *except* never fuse. The dictionary lists the citation (`owurolul`). Speech: the left ending starts the hook's syllable (*o-wu-ro-lul*). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #hook-compounds | rows 2ab9bbeef944 | prose 2e9703bd57f6 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/hooks/joined.ts)
@@ -98,19 +98,19 @@ The table shows each hook fused onto *walk*. Its rows run in the grid's three gr
 | Hook | Free extra-noun | Fused `-l` | Fused `-l`, abstract `/d/` | Fused `-m` | Citation (from *walk*) |
 |------|-----------------|--------------|------------------------------|--------------|------------------------|
 | `al` / `am` | *in* / *amid* | *enter* | *enter a crisis* | *mill amid* | `owurolal` / `owurolam` |
-| `ael` / `aem` | *on* / *over* | *mount* | *take up a policy* | *cover* | `owurolaol` / `owurolaom` |
-| `el` / `em` | *at* / *near* | *attend* | *attend to an issue* | *adjoin* | `owurolol` / `owurolom` |
+| `ael` / `aem` | *on* / *over* | *mount* | *take up a policy* | *cover* | `owurolael` / `owurolaem` |
+| `el` / `em` | *at* / *near* | *attend* | *attend to an issue* | *adjoin* | `owurolel` / `owurolem` |
 | `oel` / `oem` | *toward* / *in the direction of* | *head for* | *head for a habit* | *orient* | `owuroloel` / `owuroloem` |
 | `ul` / `um` | *from* / *away from* | *leave* | *leave a heritage behind* | *recede* | `owurolul` / `owurolum` |
 | `ual` / `uam` | *out of* / *out from among* | *exit* | *get out of debt* | *pick out* | `owurolual` / `owuroluam` |
-| `uel` / `uem` | *through* / *by way of* | *traverse* | *get through a crisis* | *relay* | `owuroluol` / `owuroluom` |
-| `ol` / `om` | *for* / *used by* | *serve* | *serve a policy* | *have in use* | `owurolel` / `owurolem` |
-| `aol` / `aom` | *using* / *by* | *wield* | *wield a tradition* | *channel* | `owurolael` / `owurolaem` |
-| `uol` / `uom` | *against* / *contrary to* | *oppose* | *oppose a policy* | *defy* | `owuroluel` / `owuroluem` |
+| `uel` / `uem` | *through* / *by way of* | *traverse* | *get through a crisis* | *relay* | `owuroluel` / `owuroluem` |
+| `ol` / `om` | *for* / *used by* | *serve* | *serve a policy* | *have in use* | `owurolol` / `owurolom` |
+| `aol` / `aom` | *using* / *by* | *wield* | *wield a tradition* | *channel* | `owurolaol` / `owurolaom` |
+| `uol` / `uom` | *against* / *contrary to* | *oppose* | *oppose a policy* | *defy* | `owuroluol` / `owuroluom` |
 
 The fourth column pairs the `-l` verb with an abstract object. An abstract object keeps the hook's picture, as on the [free hook](/extra-noun-hooks#abstract-landmarks), where the hook keeps the meaning it has with a place and the noun takes its abstract `-m` sense:
 
-> `zazozon dabowum vowuroluol.`
+> `zazozon dabowum vowuroluel.`
 >
 > z-Azozon | d-catastrophe | v-traverse
 >
@@ -118,7 +118,7 @@ The fourth column pairs the `-l` verb with an abstract object. An abstract objec
 
 A concrete object goes in the same `/d/` slot:
 
-> `zalazun dedudal vowurolel.`
+> `zalazun dedudal vowurolol.`
 >
 > z-Alazun | d-tea | v-serve
 >
