@@ -7,6 +7,7 @@
  * its `values.gloss`.
  */
 import type { ClassifyTables } from "../parse/classify.js";
+import { membersByJob, perInventory, type FormInventory } from "../forms/inventory.js";
 import { EXTRA_NOUN } from "../parse/morph-gloss-tables.js";
 import type { MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
@@ -49,20 +50,32 @@ export const SPAN: Record<string, string> = {
   aor: "some.taking-turns",
 };
 
-export const IN_CLAUSE: Record<string, string> = {
-  al: "including",
-  am: "including.open",
-  an: "including.named",
-  ol: "rather",
-  om: "rather.open",
-  on: "rather.named",
-  el: "instead",
-  em: "instead.open",
-  en: "instead.named",
-  ul: "except",
-  um: "except.open",
-  un: "except.named",
+/** Each in-clause hook's label by its job in `parser.HOOK_IN_CLAUSE` (in-clause-hooks.md#in-clause). */
+const IN_CLAUSE: Record<string, string> = {
+  including: "including",
+  includingOpen: "including.open",
+  includingNamed: "including.named",
+  rather: "rather",
+  ratherOpen: "rather.open",
+  ratherNamed: "rather.named",
+  instead: "instead",
+  insteadOpen: "instead.open",
+  insteadNamed: "instead.named",
+  except: "except",
+  exceptOpen: "except.open",
+  exceptNamed: "except.named",
 };
+
+/** Each in-clause hook's label by its spelling in `inventory` (`parser.HOOK_IN_CLAUSE`), for `hookWord`. */
+export const inClauseLabels = perInventory((inventory: FormInventory): Record<string, string> => {
+  const labels: Record<string, string> = {};
+  for (const [job, form] of Object.entries(membersByJob(inventory, "parser.HOOK_IN_CLAUSE"))) {
+    const label = IN_CLAUSE[job];
+    if (label === undefined) throw new Error(`parser.HOOK_IN_CLAUSE job ${job} has no in-clause label`);
+    labels[form] = label;
+  }
+  return labels;
+});
 
 /** Each extra-noun hook's label, the parser's table; `built.ts` reuses it for hook prefixes. */
 export { EXTRA_NOUN };
@@ -96,6 +109,8 @@ export type DetailContext = DetailWriters & {
   landmark: (term: MeaningTerm) => string;
   adverb: (detail: MeaningDetail) => string;
   extraNouns: string[][];
+  /** The tables' inventory, which names an in-clause hook by its job (`inClauseLabels`). */
+  inventory: FormInventory;
 };
 
 /**
@@ -198,10 +213,10 @@ export function landmark(term: MeaningTerm, writers: DetailWriters): string {
  * before the verb (details-relation.ts), an extra-noun hook after it (details-place.ts), and a range or in-clause hook
  * right after the part whose letter its hosted phrase shares (details-range.ts).
  */
-export function placeDetails(details: readonly MeaningDetail[], adverb: (detail: MeaningDetail) => string, writers: DetailWriters): PlacedDetails {
+export function placeDetails(details: readonly MeaningDetail[], adverb: (detail: MeaningDetail) => string, writers: DetailWriters, inventory: FormInventory): PlacedDetails {
   const out: PlacedDetails = { lead: [], before: [], after: [], attached: new Map(), hinges: [], named: new Set() };
   const extraNouns: string[][] = [];
-  const context: DetailContext = { ...writers, landmark: (term) => landmark(term, writers), adverb, extraNouns };
+  const context: DetailContext = { ...writers, landmark: (term) => landmark(term, writers), adverb, extraNouns, inventory };
   // Each detail goes to its kind's entry (details-*.ts); a kind with no entry, or an entry with no rule for its key, is a gap.
   const place = (detail: MeaningDetail): void => {
     const realizer = detailRealizers()[detail.kind];

@@ -21,6 +21,7 @@ import type { Ending } from "./words.js";
 export function listWriters(member: MemberWriter, tables: ClassifyTables, style: ListStyle): ListWriters {
   return {
     member,
+    tables,
     // A vague amount on a scale (vague-amounts.md: `zol gral`, *more*) is a number word; a factor on the scale word
     // (comparative-arity.md#factor) is an `/h/` number right after it. The difference a scale word hosts is the `bl-`
     // word right after it (comparative-arity.md#amount-scale: `zol gral blragel`, *three more*).

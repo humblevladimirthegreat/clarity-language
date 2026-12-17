@@ -148,7 +148,7 @@ export function thingLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, pos: st
     return own === "ln" ? `${named}.instance` : named;
   }
   // A standalone join as a term (`blual`, hooked-joins.md#hooked-joins-endings) is the widest bound its series names.
-  if (term.values["series"]) return joinLeaf({ series: term.values["series"], ...(own ? { ending: own } : {}) }, pos, true);
+  if (term.values["series"]) return joinLeaf({ series: term.values["series"], ...(own ? { ending: own } : {}) }, pos, true, tables);
   ending ??= isEnding(own) ? own : undefined;
   if (!ending) throw new Unrealized("missingValue", "an unnamed thing with no ending in the view");
   return stemLeaf(term, pos, ending, tables);

@@ -276,7 +276,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   // The *when?* blank (`yel har zahelan vowurol`, fill-ask-jobs.md#when) sits in the occasion place as a blank `/h/` word.
   const adverbOrBlank = (detail: MeaningDetail): string =>
     detail.key === "unit:h" && detail.hosted?.kind === "blank" ? blankTerm(detail.hosted, "h", tables) : askedNumber(detail) ? askedHNumberLeaf(detail) : adverb(detail, tables);
-  const placeAll = (some: readonly MeaningDetail[]) => placeDetails(some, adverbOrBlank, writers);
+  const placeAll = (some: readonly MeaningDetail[]) => placeDetails(some, adverbOrBlank, writers, tables.inventory);
   // A restrictor writes its occasions right before it (frames-occasion.ts).
   // A forecast channel writes its grounds clause after its offset (grounds-offset.ts).
   const grounds = offsetGroundsDetails(view);

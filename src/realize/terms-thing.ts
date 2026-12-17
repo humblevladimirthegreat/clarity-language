@@ -67,7 +67,7 @@ function thingRoleWord(term: Extract<MeaningTerm, { kind: "thing" }>, pos: RoleP
  */
 function kindItself(term: Extract<MeaningTerm, { kind: "thing" }>, pos: RolePos, tables: ClassifyTables): string {
   const kind = withPlural(thingLeaf({ ...term, named: false }, "g", undefined, tables), term.values);
-  return unit([`${hookFront(pos, term.values["hook"])}-the-kind`, kind, ...adjectives(term.details, tables)]);
+  return unit([`${hookFront(pos, term.values["hook"], tables)}-the-kind`, kind, ...adjectives(term.details, tables)]);
 }
 
 export const THING_TERMS = termEntry(["thing"], thingRoleWord);
