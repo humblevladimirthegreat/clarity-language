@@ -6,7 +6,8 @@
     "gap-classes-clause-composition"
   ],
   "related": [],
-  "effort": "xhigh",
+  "effort": "high",
+  "model": "fable",
   "size": 2,
   "defer_until": null,
   "areas": [
@@ -16,7 +17,7 @@
 ---
 Moves the spelling merges of equal readings into one pass that the solver, standing and equal all read, as `engine-gap-classes.md#normal-readings` designs it, so an equivalence the pages state holds in every tool once it is written down.
 
-**Why `xhigh`:** a wrong merge hides a real difference from every check, in the solver as in equal readings.
+**Why `fable`:** a wrong merge hides a real difference from every check, in the solver as in equal readings.
 
 **Items** (`docs/backlog/follow-ups.md`):
 

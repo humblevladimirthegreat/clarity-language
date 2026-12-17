@@ -5,7 +5,8 @@
     "grammar-follow-ups-2026-12-16"
   ],
   "related": [],
-  "effort": "xhigh",
+  "effort": "high",
+  "model": "fable",
   "size": 2,
   "defer_until": null,
   "areas": [
@@ -16,7 +17,7 @@
 ---
 Adds the checks that hold the grammar rows and the parser to each other, and gives the parser one test for a `bl-` word token, as `engine-gap-classes.md#row-checks` designs it.
 
-**Why `xhigh`:** each row the new checks fail is settled on its row by `grammar-tables.md#settling`, a ruling the checks cannot judge, and the span change accepts a new form.
+**Why `fable`:** each row the new checks fail is settled on its row by `grammar-tables.md#settling`, a ruling the checks cannot judge, and the span change accepts a new form.
 
 **Items** (`docs/backlog/follow-ups.md`):
 

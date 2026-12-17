@@ -5,7 +5,8 @@
     "gap-classes-question-goals"
   ],
   "related": [],
-  "effort": "xhigh",
+  "effort": "high",
+  "model": "fable",
   "size": 2,
   "defer_until": null,
   "areas": [
@@ -15,7 +16,7 @@
 ---
 Writes a clause's term recursively, so denials and joins between clauses nest whatever their members are, as `engine-gap-classes.md#clause-composition` designs it.
 
-**Why `xhigh`:** it is a solver encoding over every clause join, denial and sequence, and a wrong nesting gives wrong answers that no check reads.
+**Why `fable`:** it is a solver encoding over every clause join, denial and sequence, and a wrong nesting gives wrong answers that no check reads.
 
 **Items** (`docs/backlog/follow-ups.md`):
 

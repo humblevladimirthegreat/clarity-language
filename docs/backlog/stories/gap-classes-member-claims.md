@@ -5,7 +5,8 @@
     "gap-classes-self-answer"
   ],
   "related": [],
-  "effort": "xhigh",
+  "effort": "high",
+  "model": "fable",
   "size": 1,
   "defer_until": null,
   "areas": [
@@ -15,7 +16,7 @@
 ---
 Gives the solver one step that turns a reader detail naming a further member of a role into derived claims, as `engine-gap-classes.md#member-claims` designs it.
 
-**Why `xhigh`:** it is a solver encoding, and a derived claim that is wrong in a corner gives wrong answers that no check reads.
+**Why `fable`:** it is a solver encoding, and a derived claim that is wrong in a corner gives wrong answers that no check reads.
 
 **Items** (`docs/backlog/follow-ups.md`):
 

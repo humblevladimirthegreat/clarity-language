@@ -3,7 +3,8 @@
   "epic": "engine-gap-classes.md",
   "after": [],
   "related": [],
-  "effort": "xhigh",
+  "effort": "high",
+  "model": "fable",
   "size": 2,
   "defer_until": null,
   "areas": [
@@ -13,7 +14,7 @@
 ---
 Builds a short reply's reading by reading the full sentence it stands for, as `engine-gap-classes.md#short-replies` designs it, in place of splicing the question's reading.
 
-**Why `xhigh`:** every short reply's reading changes, and the owner settles, as a review-later decision, which reply kinds keep the splice.
+**Why `fable`:** every short reply's reading changes, and the owner settles, as a review-later decision, which reply kinds keep the splice.
 
 **Items** (`docs/backlog/follow-ups.md`):
 

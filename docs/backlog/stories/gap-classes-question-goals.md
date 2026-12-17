@@ -5,7 +5,8 @@
     "gap-classes-member-claims"
   ],
   "related": [],
-  "effort": "xhigh",
+  "effort": "high",
+  "model": "fable",
   "size": 2,
   "defer_until": null,
   "areas": [
@@ -15,7 +16,7 @@
 ---
 Answers a yes/no question by turning it into a goal with the statement translator, as `engine-gap-classes.md#question-goals` designs it, so each statement row answers its own question and the fixed list of question frames goes.
 
-**Why `xhigh`:** a wrong goal gives a confident wrong *yes* or *no*, and the change replaces the special cases every solver question test relies on.
+**Why `fable`:** a wrong goal gives a confident wrong *yes* or *no*, and the change replaces the special cases every solver question test relies on.
 
 **Items** (`docs/backlog/follow-ups.md`):
 
