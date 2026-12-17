@@ -1,6 +1,6 @@
 # Trait tables: the engine's box, carry and row tables derived from traits
 
-**Status:** READY, 2026-12-07. Drawn from the idea `grammar-simplification.md` and the audits `grammar-simplification/traits-scope.md` (§3b) and `grammar-simplification/metrics.md` (§3–4). Decided 2026-12-07 (user, the recommendation): [cites on derived cells](#decision-cites) (a), each derived box and carry cell keeps its own page cite in a cite map beside the overrides. No open decisions.
+**Status:** READY, 2026-12-07. Drawn from the idea `grammar-simplification.md` and the audits `grammar-simplification/traits-scope.md` (§3b) and `grammar-simplification/metrics.md` (§3–4). Decided 2026-12-07 (user, the recommendation): [cites on derived cells](#decision-cites) (a), each derived box and carry cell keeps its own page cite in a cite map beside the overrides. Decided 2026-12-17 (user): the impact report of the lone story `grammar-rows-impact` learns the derived cells in a story of this epic, [change impact on derived tables](#impact). No open decisions.
 
 
 **Related:** the family profiles in `src/parse/scope-profiles.ts`; the engine tables in [interpreter.md](../../meta/interpreter.md) ([boundaries](../../meta/interpreter.md#boundaries), [discourse slots](../../meta/interpreter.md#discourse-slots)); the row fields in [grammar-tables.md](../../meta/grammar-tables.md) ([what a row holds](../../meta/grammar-tables.md#rows), [positions and scopes](../../meta/grammar-tables.md#positions), [tools](../../meta/grammar-tables.md#tools)); the glossary of trait values, [word-reach.md](../../grammar/intermediate/word-reach.md); code [scope-profiles.ts](../../../src/parse/scope-profiles.ts), [scope-rows.ts](../../../src/parse/scope-rows.ts), [boundaries.ts](../../../src/parse/boundaries.ts), [discourse-slots.ts](../../../src/parse/discourse-slots.ts), [scope.ts](../../../src/parse/scope.ts) (`FrameReach`), [types.ts](../../../src/grammar/types.ts) (`FamilyRow`, `MemberRow`, `Reach`, `SCOPES`), [expand.ts](../../../src/grammar/expand.ts) (`expandRows`), [check.ts](../../../src/grammar/check.ts), [render.ts](../../../src/grammar/render.ts), [page-readers.ts](../../../scripts/page-readers.ts), [frames.ts](../../../src/find/frames.ts). Consumer: the idea `syntax-highlighting.md`.
@@ -27,6 +27,7 @@ The engine already decides frame pairs from a few properties: nine ordered rules
 3. One ordered reach scale: `FrameReach` and `SCOPES` each map onto it, and `ConstructionRow.reach` is renamed so the word *reach* means one thing.
 4. Each repeated row shape of metrics §3 is stated once, as a trait or table that `expandRows` writes out into today's rows.
 5. A new family, box, slot or word kind must state its traits, so its pair rows, box crossings, carry and reserved complement are decided at once and checked.
+6. `npm run grammar-rows -- --impact` names the derived cells a change to rows or traits moves ([change impact](#impact)).
 
 ## Non-goals
 
@@ -91,6 +92,16 @@ Counts are the audits' (2026-12-07); each story recounts with `npx --no-install 
 - **Offset sign.** One trait states the hosted `/b/` amount or offset sign once (D-10's rule), and the 7 uses (`channelOffsetSign`, `.live`, `.plan`, `asOfOffset`, `intentionHost`, `standInHostUndo`) name it.
 - **Shared item.** One rule keyed by series states the shared item after a list join (`partner` before / required / adjacent at `afterListJoin`), expanding to `shared.scale`, `shared.ordinary`, `shared.kind`, `shared.distribute`, `shared.equative`, `shared.collective` and `rankJoinNumberManner`.
 - **Overlays.** The hand-written `overlay.<sense>.<letter>` rows become set rows over a sense's letter set wherever each member's summary, reader, cite and witnesses fit `memberEntries` (extended to hold per-member witnesses if needed); a row whose witnesses cannot move without loss stays by hand.
+
+### Change impact on derived tables {#impact}
+
+The lone story `grammar-rows-impact` adds `npm run grammar-rows -- --impact NAME…`, a report of everything a change to the named rows reaches. Until this epic derives the engine tables, that report can name an engine table only as a file with an entry for a family in view. Once the tables are derived, it can say which cells a change moves.
+
+- **Cells from rows in view.** For each family in view, the report lists each derived cell whose value comes from a trait of a row in view: the profile fields, the box table, the carry table, the word-kind traits and the shared tables. Each cell shows its cite from the cite map, and each override is marked as one, with its cite.
+- **A trait change, tried.** `--impact NAME… --trait KEY=VALUE` derives the tables again with that trait set on the named rows. It prints each cell whose verdict or value moves, each override that would then disagree with the derivation, and each pair row that changes, with the page sentence each moved cell's cite quotes. It writes nothing. A change through traits, such as `simplify-joins-front-joins` makes to the join rows, can then be seen before it is made.
+- **Still written by hand.** The fields this epic leaves written by hand (`wrap`, `composesWith`) stay marked *hand-written* in the report.
+
+Story `trait-tables-impact` builds it, after `grammar-rows-impact` and the four stories that derive the tables.
 
 ### Checks for every story
 
