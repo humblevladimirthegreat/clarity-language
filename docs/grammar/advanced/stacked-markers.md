@@ -203,7 +203,7 @@ The number after the bound is a count or an amount with digits, on `/ɡ/` or on 
 
 A bound with anything else after it has no reading: an adjective, an adverb, a rank, a noun. On `/ɡ/`, `rua` is not used: the bound is the `/w/` word before the figure, not a second `/ɡ/` word after it.
 
-A plain bound is in the units of its figure, so `wruabal grazal` is five, give or take one. The bound also takes `yo` and `yu`, which no other stacked marker does. With `yo` (`%`) the bound is a percent of the figure it grades, so `wruazayol` before a count of 100 is ±5. With `yu` (`%*`) the bound is in percentage points, and the figure after it is in percent or in points itself. Here a share of 40% has a margin of two points:
+A plain bound is in the units of its figure, so `wruabal grazal` is five, give or take one. The bound also takes `yo` and `yu`, which no other stacked marker does. With `yo` (`%`) the bound is a percent of the figure it grades, so `wruazayol` before a count of 100 is ±5. With `yu` (`%*`) the bound is in percentage points, so the figure after it must itself be in percent or in points. Here a share of 40% has a margin of two points:
 
 > `zogozelx wruadoyul g+40% vehohel.`
 >

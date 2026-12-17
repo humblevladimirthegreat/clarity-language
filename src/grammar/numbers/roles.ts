@@ -199,7 +199,7 @@ export const grammar = {
       },
       status: "allowed",
       message: "a bound in percentage points (`w+-2%*`) goes right before a figure in percent or points (`g+40%`); before any other figure, write the bound in the figure's units (`w+-2`) or in percent of it (`w+-2%`)",
-      cite: { anchor: "stacked-markers.md#stacked-markers", quote: "With `yu` (`%*`) the bound is in percentage points, and the figure after it is in percent or in points itself." },
+      cite: { anchor: "stacked-markers.md#stacked-markers", quote: "With `yu` (`%*`) the bound is in percentage points, so the figure after it must itself be in percent or in points." },
       accept: [{ text: "zogozelx wruadoyul g+40% vehohel.", teach: true }, "zogozelx w+-2%* g+40%* vehohel.", "zazozon dogozelx w+-5% g+100 vayebel."],
       reject: ["zazozon dogozelx w+-2%* g+5 vayebel.", "zazozon dogozelx wruadoyul grazal vayebel.", "zazozon bozerom wruadoyul gradol vowurol."],
     },
