@@ -65648,5 +65648,582 @@
       "id": "gap-classes-clause-composition",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T18:22:18.004Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T18:22:17.986Z",
+      "id": "gap-classes-short-replies",
+      "kind": "taken-up"
+    },
+    "seq": 3645,
+    "subject": {
+      "id": "gap-classes-short-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:22:18.927Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-short-replies",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3646,
+    "subject": {
+      "id": "gap-classes-short-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:22:18.947Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-short-replies",
+      "kind": "run-started"
+    },
+    "seq": 3647,
+    "subject": {
+      "id": "gap-classes-short-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:43:02.194Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-short-replies",
+      "kind": "phase-started"
+    },
+    "seq": 3648,
+    "subject": {
+      "id": "gap-classes-short-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:43:21.794Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "1",
+        "units": 0,
+        "usd": 7.44
+      },
+      "finished": "1",
+      "id": "gap-classes-short-replies",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 74
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 73
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 7.44
+      }
+    },
+    "seq": 3649,
+    "subject": {
+      "id": "gap-classes-short-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:47:18.546Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "ceiling": 77
+      },
+      "kind": "settings-set"
+    },
+    "seq": 3650,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T18:47:18.751Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 2,
+      "when": "after-story"
+    },
+    "seq": 3651,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T18:47:20.276Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 2,
+      "when": "clear"
+    },
+    "seq": 3652,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T18:53:19.204Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-doc-residue",
+      "kind": "phase-started"
+    },
+    "seq": 3653,
+    "subject": {
+      "id": "rulings-realizer-doc-residue",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:56:19.364Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "1",
+        "units": 0,
+        "usd": 18.99
+      },
+      "finished": "1",
+      "id": "rulings-realizer-doc-residue",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 74
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 73
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 18.99
+      }
+    },
+    "seq": 3654,
+    "subject": {
+      "id": "rulings-realizer-doc-residue",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:56:24.171Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-doc-residue",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 74
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 74
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 3655,
+    "subject": {
+      "id": "rulings-realizer-doc-residue",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:58:25.423Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-short-replies",
+      "kind": "phase-started"
+    },
+    "seq": 3656,
+    "subject": {
+      "id": "gap-classes-short-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:00:57.591Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "2",
+        "units": 0,
+        "usd": 5.67
+      },
+      "finished": "2",
+      "id": "gap-classes-short-replies",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 75
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 74
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 5.67
+      }
+    },
+    "seq": 3657,
+    "subject": {
+      "id": "gap-classes-short-replies",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:05:37.962Z",
+    "by": "agent",
+    "command": {
+      "accepted": false,
+      "at": "2026-12-17T19:05:37.891Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "forms-retie",
+        "kind": "story"
+      },
+      "text": "Neither (a) nor (c): every fragment is tagged, decision 3 of forms-from-rows.md#open-decisions. Each fragment keeps its spelling and carries a tag naming its set and job; this story's mode respells a fragment by its tag and lists an untagged one as review. The tagger, the hand tags, the page migration and the build check move to story forms-fragment-tags. The Definition of Done is rewritten from D4 on (D1 to D3 unchanged), so redo the work map from it."
+    },
+    "seq": 3658,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:05:54.621Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-retie",
+      "kind": "park-cleared"
+    },
+    "seq": 3659,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:05:56.404Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-retie",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 75
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 75
+        },
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 3660,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:07:49.559Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-fragment-tags",
+        "kind": "story"
+      },
+      "value": 7
+    },
+    "seq": 3661,
+    "subject": {
+      "id": "forms-fragment-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:09:01.779Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "ceiling": 78
+      },
+      "kind": "settings-set"
+    },
+    "seq": 3662,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T19:10:39.607Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-doc-residue",
+      "kind": "phase-started"
+    },
+    "seq": 3663,
+    "subject": {
+      "id": "rulings-realizer-doc-residue",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:10:41.339Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "2",
+        "units": 0,
+        "usd": 4.17
+      },
+      "finished": "2",
+      "id": "rulings-realizer-doc-residue",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 75
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 74
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 4.17
+      }
+    },
+    "seq": 3664,
+    "subject": {
+      "id": "rulings-realizer-doc-residue",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:10:41.439Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-doc-residue",
+      "kind": "finishing"
+    },
+    "seq": 3665,
+    "subject": {
+      "id": "rulings-realizer-doc-residue",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:10:41.467Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T19:10:41.462Z",
+      "id": "rulings-realizer-doc-residue",
+      "kind": "step-begun",
+      "main": "00ebfbdfa82d0b88eac8a646f412712203224071",
+      "step": "retro",
+      "tip": "24e19f4fb978f7d6aaaa18c3e01ae9afad0eeb84"
+    },
+    "seq": 3666,
+    "subject": {
+      "id": "rulings-realizer-doc-residue",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:15:26.921Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-doc-residue",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 75
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 75
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.78
+      }
+    },
+    "seq": 3667,
+    "subject": {
+      "id": "rulings-realizer-doc-residue",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:15:26.946Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T19:15:26.940Z",
+      "id": "rulings-realizer-doc-residue",
+      "kind": "step-begun",
+      "main": "00ebfbdfa82d0b88eac8a646f412712203224071",
+      "step": "rebase",
+      "tip": "338df3c60dbd143f9782a98e3e6fd93f4af32879"
+    },
+    "seq": 3668,
+    "subject": {
+      "id": "rulings-realizer-doc-residue",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:15:27.028Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T19:15:27.021Z",
+      "id": "rulings-realizer-doc-residue",
+      "kind": "step-begun",
+      "main": "00ebfbdfa82d0b88eac8a646f412712203224071",
+      "step": "rebase",
+      "tip": "b2184ba98dd7836f9d5190e4fb3d88b2d123a1a0"
+    },
+    "seq": 3669,
+    "subject": {
+      "id": "rulings-realizer-doc-residue",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:15:30.270Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-doc-residue",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 75
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 75
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 3670,
+    "subject": {
+      "id": "rulings-realizer-doc-residue",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:15:30.304Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T19:15:30.297Z",
+      "id": "rulings-realizer-doc-residue",
+      "kind": "step-begun",
+      "main": "00ebfbdfa82d0b88eac8a646f412712203224071",
+      "step": "merge",
+      "tip": "498f1a87f3a5579f0621796bcd3081324319f32c"
+    },
+    "seq": 3671,
+    "subject": {
+      "id": "rulings-realizer-doc-residue",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:15:30.501Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T19:15:30.491Z",
+      "id": "rulings-realizer-doc-residue",
+      "kind": "step-begun",
+      "main": "03e5eb12cd0303ee36a3399d88ae6f57738af410",
+      "step": "fold",
+      "tip": "498f1a87f3a5579f0621796bcd3081324319f32c"
+    },
+    "seq": 3672,
+    "subject": {
+      "id": "rulings-realizer-doc-residue",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:15:30.859Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T19:15:30.852Z",
+      "id": "rulings-realizer-doc-residue",
+      "kind": "step-begun",
+      "main": "03e5eb12cd0303ee36a3399d88ae6f57738af410",
+      "step": "cleanup",
+      "tip": "498f1a87f3a5579f0621796bcd3081324319f32c"
+    },
+    "seq": 3673,
+    "subject": {
+      "id": "rulings-realizer-doc-residue",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T19:15:31.103Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-doc-residue",
+      "kind": "done"
+    },
+    "seq": 3674,
+    "subject": {
+      "id": "rulings-realizer-doc-residue",
+      "kind": "story"
+    }
   }
 ]
