@@ -3,6 +3,7 @@
 import type { TokenType } from "chevrotain";
 import {
   B,
+  B_ITEM_TOKENS,
   GGlBefore,
   GPlain,
   GShareable,
@@ -71,9 +72,9 @@ export function definePackageRules(p: GrammarParser): void {
 
   p.glPackageCitation = gPackageRule(p, "glPackageCitation", GGlBefore.Citation, "any");
 
-  // The one hosted /b/ slot may hold a join: more /b/ members closed by a /b/ join word.
+  // The one hosted /b/ slot may hold a join: more /b/ members (nouns or written spans) closed by a /b/ join word.
   p.boundJoinTail = p.RULE("boundJoinTail", () => {
-    p.MANY(() => p.CONSUME(B));
+    p.MANY(() => p.or(1, B_ITEM_TOKENS.map((type, i) => ({ ALT: () => p.consume(i + 1, type, { LABEL: "B" }) }))));
     p.CONSUME(JoinB);
   });
 

@@ -80,6 +80,7 @@ import {
   WLeaf,
   type WTarget,
   Z,
+  isBItemToken,
   isLexWordPayload,
   type TokenPayload,
 } from "./tokens.js";
@@ -258,7 +259,7 @@ export const CONTEXT_PASSES: readonly ContextPass[] = [
 function skipHosted(tokens: IToken[], next: number): number {
   if (tokens[next]?.tokenType === HostedBJoined) {
     next += 1;
-    while (tokens[next]?.tokenType === B) next += 1;
+    while (isBItemToken(tokens[next])) next += 1;
     if (tokens[next]?.tokenType === JoinB) next += 1;
   } else if (tokens[next] && tokenIs(tokens[next]!, HostedB)) next += 1;
   if (tokens[next]?.tokenType === Amount) next += 1;
@@ -311,13 +312,7 @@ function gListTypeAt(tokens: IToken[], at: number): TokenType | undefined {
   if (!tokenIs(tokens[at]!, GPlain)) return undefined;
   let next = at;
   while (true) {
-    next += 1;
-    if (tokens[next]?.tokenType === HostedBJoined) {
-      next += 1;
-      while (tokens[next]?.tokenType === B) next += 1;
-      if (tokens[next]?.tokenType === JoinB) next += 1;
-    } else if (tokens[next] && tokenIs(tokens[next]!, HostedB)) next += 1;
-    if (tokens[next]?.tokenType === Amount) next += 1;
+    next = skipHosted(tokens, next + 1);
     const head = skipW(tokens, next);
     if (tokens[head] && tokenIs(tokens[head]!, GPlain)) {
       next = head;
@@ -437,7 +432,7 @@ function glTypeAt(tokens: IToken[], at: number): TokenType | undefined {
     const joined = tokens[next]!.tokenType === HostedBJoined;
     next += 1;
     if (!joined) continue;
-    while (tokens[next]?.tokenType === B) next += 1;
+    while (isBItemToken(tokens[next])) next += 1;
     if (tokens[next]?.tokenType === JoinB) next += 1;
   }
   const head = tokens[next];
@@ -594,12 +589,12 @@ function hostsAhead(hook: IToken, after: IToken[]): boolean {
 
 /**
  * A list that takes the hosted `/b/` before it as its first item (joins.md#right-close): shown by a second `bl-` word
- * right after it, or by `/b/` words and then a `/b/` join.
+ * right after it, or by `/b/` words and then a `/b/` join. A written span is such a word ({@link isBItemToken}).
  */
 function joinClosesAhead(after: IToken[]): boolean {
-  if (after[0]?.tokenType === B && (after[0].payload as LexWord | undefined)?.bl) return true;
+  if (isBItemToken(after[0]) && (after[0]!.payload as LexWord | undefined)?.bl) return true;
   let i = 0;
-  while (after[i]?.tokenType === B) i += 1;
+  while (isBItemToken(after[i])) i += 1;
   return after[i]?.tokenType === JoinB;
 }
 

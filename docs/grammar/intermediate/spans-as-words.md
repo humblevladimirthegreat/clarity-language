@@ -166,7 +166,7 @@ A marker before a topic span works the same way:
 > "Now, about the word “odoze”: it is small."
 
 ### A span is an ordinary noun {#span-noun}
-<!-- Agent summary: a span fills a role like any noun → a role pointer for that role can point back to it: `zalazun d[azozon] vezuyol. zahelan dwuder varuyol.` = Ahelan wrote that (the quote) down. Same for a loan word or any other span. Pointer on `-l` (`dwudel`) = another one of what the span holds: <code>zazozon d&lt;kimchi&gt; vayebel. zalazun dwudel vayebel.</code> = Azozon saw kimchi; Alazun saw some too (different kimchi). An aside gives role pointers nothing to point back to. A tag assigned inside a cite or an aside does not hold outside it; a pointer outside never reaches a word inside one. A pointer reaches the span as a whole, never a word inside (a span is a closed box); an aside fills no role, so it gives role pointers nothing to point back to. A span on `/v/` (`v[vezohul]`) has no resume pronoun. -->
+<!-- Agent summary: a span fills a role like any noun → a role pointer for that role can point back to it: `zalazun d[azozon] vezuyol. zahelan dwuder varuyol.` = Ahelan wrote that (the quote) down. Same for a loan word or any other span. Pointer on `-l` (`dwudel`) = another one of what the span holds: <code>zazozon d&lt;kimchi&gt; vayebel. zalazun dwudel vayebel.</code> = Azozon saw kimchi; Alazun saw some too (different kimchi). An aside gives role pointers nothing to point back to. A tag assigned inside a cite or an aside does not hold outside it; a pointer outside never reaches a word inside one. A pointer reaches the span as a whole, never a word inside (a span is a closed box); an aside fills no role, so it gives role pointers nothing to point back to. A span on `/v/` (`v[vezohul]`) has no resume pronoun. As a noun, a span with `bl` = any item (first, middle or last) of a hosted list after a relation word or of a hook's landmark list: <code>zazozon hewem blodozel bl@&lt;Ann&gt; bal vezuvel.</code> = Azozon sleeps like the dog and Ann; a plain `b` span there is an error, as a plain `/b/` noun is. -->
 
 A span fills a role like any noun, so a [role pointer](/pronouns#role-pointers) for that role can point back to it, as it would to a person. After a cite, `dwuder` is *that quote*: the latest thing done to.
 
@@ -189,6 +189,16 @@ With `-l` in place of `-r`, `dwudel` is [another one](/pronouns#a-new-one) of wh
 A pointer applies to the span as a whole, as any word in your sentence does, because a span is a [closed box](/spans#writing). An aside gives role pointers nothing to point back to, because it isn't in any role of the sentence. A [tag](tag-pronouns.md#naming-with-a-tag), the label you choose for a person or thing, does not hold outside a cite or an aside it was assigned in, and a pointer outside never reaches a word inside one.
 
 A span on `/v/` (`v[vezohul]`) has no resume pronoun.
+
+As a noun, a span can also be any item of a list in `bl-`: the [hosted list](join-relations.md#join-relations) after a relation word, or the landmark list after a [hook](/hooks#extra-noun). Write `bl` before its bracket, since every item of that list takes `bl-`, and put it first, in the middle or last:
+
+> <code>zazozon hewem blodozel bl@&lt;Ann&gt; bal vezuvel.</code>
+>
+> z-Azozon | [h-like | [bl-dog | bl-NAME.OPAQUE["Ann"] | b-and]] | v-sleep
+>
+> "Azozon sleeps like the dog and Ann."
+
+A span with plain `b` there is an error, as a plain `/b/` noun is: <code>bl@&lt;Sam&gt;</code> and <code>b@&lt;Ann&gt;</code> make no list.
 
 ### Spans before the noun (`gl`) {#gl-spans}
 <!-- Agent summary: a span on `/ɡ/` can come before its noun, the way a `gl-` adjective does: write `gl` before the bracket. It describes the next noun, so a noun must follow it. Works for a loan adjective, a cite and a noun aside. Aside before the noun keeps the spot after the noun free for a plain adjective that picks out which one: `gl(gerulol) zodozel gamezem vowurol.` = the small dog (it is red) walks. Not the mention marker: that is a `gl-` word before a span (`glegol z[odoze]`), not `gl` on the span itself. -->

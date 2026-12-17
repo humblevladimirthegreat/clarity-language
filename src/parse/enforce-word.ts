@@ -9,7 +9,7 @@ import { isTopicCompound, linkerEnglish } from "./linkers.js";
 import { rolePronounRoots } from "./resolve.js";
 import { joinHook } from "./series.js";
 import { isUnitWord } from "./stock-units.js";
-import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, B, JoinB } from "./tokens.js";
+import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, isBItemToken, JoinB } from "./tokens.js";
 import type { LexWord, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
 
 /** Slot-rule parts: the participant that sat in that slot (roles.md#role-compounds). */
@@ -228,10 +228,10 @@ function hostsLandmark(word: LexWord): boolean {
   return word.family.kind === "hook" || (word.pos === "w" && word.overlay?.kind === "likeness");
 }
 
-/** `/b/` words from `from`, then a `/b/` join. */
+/** `/b/` words and written spans from `from` ({@link isBItemToken}), then a `/b/` join. */
 function hostedListCloses(tokens: IToken[], from: number): boolean {
   let at = from;
-  while (tokens[at]?.tokenType === B) at += 1;
+  while (isBItemToken(tokens[at])) at += 1;
   return tokens[at]?.tokenType === JoinB;
 }
 

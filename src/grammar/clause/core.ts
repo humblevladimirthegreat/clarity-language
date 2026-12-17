@@ -205,6 +205,7 @@ export const grammar = {
         { anchor: "clause.md#extra-nouns", quote: "Put the relation word in `/ɡ/`, `/h/`, or `/th/`, then put the other noun right after it, with `l` after the `b`." },
         { anchor: "spans.md#pos", quote: "Write `bl` before the bracket, as you write `bl-` on a word, and put the span right after its host." },
         { anchor: "spans.md#pos", quote: "With `@` it is the person or the work with that name, and with no mark it is the foreign word, used as a noun:" },
+        { anchor: "spans-as-words.md#span-noun", quote: "Write `bl` before its bracket, since every item of that list takes `bl-`, and put it first, in the middle or last:" },
       ],
       accept: [
         { text: "zodozel vezuvel hewem blazozon.", teach: true },
@@ -218,6 +219,12 @@ export const grammar = {
         "zazozon gorel bl@<Sam Smith>.",
         "zexual bl@<Sam> vezuvel.",
         { text: "zagayul gorel bl@<Sam>.", teach: true },
+        // A span as any item of a hosted list or a hook's landmark list, as a `bl-` noun is.
+        { text: "zazozon hewem blodozel bl@<Ann> bal vezuvel.", teach: true },
+        "zazozon hewem bl@<Ann> blodozel bal vezuvel.",
+        "zazozon hewem blodozel bl@<Ann> blahelan bal vezuvel.",
+        "zazozon vowurol el bl@<Sam> bl@<Ann> bal.",
+        "zazozon vowurol el blohahal bl@<Ann> bal.",
       ],
       reject: [],
     },
@@ -296,9 +303,17 @@ export const grammar = {
       cite: [
         { anchor: "clause.md#extra-nouns", quote: "Put the relation word in `/ɡ/`, `/h/`, or `/th/`, then put the other noun right after it, with `l` after the `b`." },
         { anchor: "locative-relations.md#locative-relations", quote: "each item takes `bl-`, the join word needs none" },
+        { anchor: "spans-as-words.md#span-noun", quote: "A span with plain `b` there is an error, as a plain `/b/` noun is" },
       ],
       accept: [],
-      reject: ["hazam blodahal bozedel bal", "zazozon hazam blodahal bozedel bal vowurol.", "zazozon hewem blodozel bogozel bal vezuvel."],
+      reject: [
+        "hazam blodahal bozedel bal",
+        "zazozon hazam blodahal bozedel bal vowurol.",
+        "zazozon hewem blodozel bogozel bal vezuvel.",
+        // A plain span in a hosted or landmark list, as a plain noun there is.
+        "zazozon hewem bl@<Sam> b@<Ann> bal vezuvel.",
+        "zazozon vowurol el bl@<Sam> b@<Ann> bal.",
+      ],
     },
     {
       // Lean `l` on any role letter but `/ɡ/` and `/b/`: the word grammar has no word for it.
