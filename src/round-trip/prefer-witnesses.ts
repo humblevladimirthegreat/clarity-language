@@ -9,7 +9,7 @@
 import { MEMBER_JOBS } from "../interpret/read-rows.js";
 import { sameReadings } from "../interpret/equal.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { expandRows } from "../grammar/expand.js";
+import { expandRows, witnessText } from "../grammar/expand.js";
 import type { ConstructionRow, GrammarFile } from "../grammar/types.js";
 import { readTurn, TurnRejected } from "./corpus.js";
 import { tripEntry } from "./round-trip.js";
@@ -69,19 +69,20 @@ export function preferWitnesses(files: readonly GrammarFile[], tables: ClassifyT
       // A row whose construction the realizer leaves as a gap (`prefer.gap`) writes nothing back, so it has no witness.
       if (!fields.length || row.prefer?.gap) continue;
       const base = { file: file.file, row: row.id };
-      const preferred = row.accept.find((text) => {
+      const accept = row.accept.map(witnessText);
+      const preferred = accept.find((text) => {
         const out = written(text);
         return "realized" in out && out.realized === plain(text);
       });
       if (preferred === undefined) {
-        const wrote = row.accept.map((text) => {
+        const wrote = accept.map((text) => {
           const out = written(text);
           return `\`${text}\` → ${"failed" in out ? out.failed : `\`${out.realized}\``}`;
         });
         out.push({ ...base, fields, cases: [], problem: `${row.id}: no accept witness trips to itself${wrote.length ? ` (${wrote.join("; ")})` : " (it has no accept witness)"}` });
         continue;
       }
-      const others = row.accept.filter((text) => plain(text) !== plain(preferred) && sameReadings(text, preferred, tables).verdict === "same");
+      const others = accept.filter((text) => plain(text) !== plain(preferred) && sameReadings(text, preferred, tables).verdict === "same");
       const cases = fields.flatMap((field): PreferCase[] => [
         { ...base, field, kind: "self", text: preferred, expect: preferred },
         ...others.map((text): PreferCase => ({ ...base, field, kind: "toPreferred", text, expect: preferred })),

@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { witnessText } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import type { ConstructionRow, Ending, NumberBody, Partner, Slot } from "../grammar/types.js";
 import { classify } from "./classify.js";
@@ -53,7 +54,7 @@ describe("enforce-rows: the rows' witnesses", () => {
       // A second row on a rejection is its id and a suffix (`channelRankOffset.plan`).
       assert.equal(row?.rejection, id.split(".")[0]);
       const witnesses = [
-        ...row!.accept.map((text) => [text, undefined]),
+        ...row!.accept.map((w) => [witnessText(w), undefined]),
         ...row!.reject.map((reject) => (typeof reject === "string" ? [reject, row!.rejection] : [reject.text, reject.rejection])),
       ];
       assert.deepEqual(
@@ -67,7 +68,7 @@ describe("enforce-rows: the rows' witnesses", () => {
     it(`${id}: the row has a registered predicate, its accept witnesses parse and its reject witnesses raise theirs`, () => {
       rowPredicate(id);
       const row = rows.find((r) => r.id === id)!;
-      const witnesses = [...row.accept.map((text) => [text, undefined]), ...row.reject.flatMap((reject) => (typeof reject === "string" ? [] : [[reject.text, reject.rejection]]))];
+      const witnesses = [...row.accept.map((w) => [witnessText(w), undefined]), ...row.reject.flatMap((reject) => (typeof reject === "string" ? [] : [[reject.text, reject.rejection]]))];
       assert.deepEqual(
         witnesses.map(([text]) => [text, rejectionOf(text!)]),
         witnesses,

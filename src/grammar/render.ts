@@ -1,6 +1,6 @@
 // The generated part of a grammar heading's block (`npm run grammar-rows -- --render --write`): from the rows a
 // heading's anchor is the first cite of, the forms with their English and jobs, each slot template as one string, the
-// partner, the reach, what the family covers, the preferred form, and one accepted and one rejected witness. One line
+// partner, the reach, what the family covers, the preferred form, one accepted witness, the teaching ones, and one rejected witness. One line
 // per fact, for agents. A block is one HTML comment, so the site does not show it; it sits beside the heading's
 // hand-written summary, after it (placeBlocks), on the page the cite names.
 //
@@ -15,7 +15,7 @@
 //   row ID | SHAPE | STATUS[ | rejects REJECTION][ | each member of SET]   then its facts, indented two spaces:
 //     slot: …  partner: …  template: …  shape: …  at: …  not at: …  count: …  reach: …  reads: …  compare: …  prefer: …
 //     same-as: …  predicate: …  solve: … (one per entry)  note: …  decision: …  advice: …  no spelling: …  also cites: …
-//     accept: …  reject: …
+//     accept: …  teach: …  reject: …                  teach: each teaching witness, ` ; ` between (src/grammar/teaching.ts)
 //   family F | seat S | order O | forms KEY/REACH, …  then: covers, composes with, carries, short reply, asks,
 //                                                     boundary (with its cells: `member blocks, grounds passes (link)`)
 //   pair OVER over UNDER: RULES                       a pair exception; a side is `a|b` for an or list, `(seam)` after it
@@ -28,7 +28,8 @@
 // A compare list is `first then second`; a rule with a trace id ends `% trace ID`. A row with no cite sits under its
 // decision's anchor, or in a block of its own (`(no cite)`) when it has only a note.
 import { anchorTags, grammarHeadings } from "../lint/grammar-anchors.js";
-import { citesOf, compareList, rowSite, sideString, solvesOf } from "./expand.js";
+import { citesOf, compareList, rowSite, sideString, solvesOf, witnessText } from "./expand.js";
+import { teachingTexts } from "./teaching.js";
 import { membersOf } from "./sets.generated.js";
 import type {
   ActCondition,
@@ -379,7 +380,8 @@ function rowLines(row: ConstructionRow): string[] {
   fact("advice", row.advice);
   fact("no spelling", row.noSpelling ? "the rule rejects a shape, so the row has no witness" : undefined);
   fact("also cites", citesOf(row.cite).slice(1).map((c) => c.anchor).join(", "));
-  fact("accept", row.accept[0]);
+  fact("accept", row.accept[0] && witnessText(row.accept[0]));
+  fact("teach", teachingTexts(row.accept).join(" ; "));
   fact("reject", row.reject[0] && rejectString(row.reject[0]));
   return out;
 }
@@ -407,7 +409,8 @@ export function wordRuleLines(rule: WordRule): string[] {
   fact("site", rule.site);
   fact("no spelling", rule.noSpelling ? "the rule rejects a shape, so the row has no witness" : undefined);
   fact("cites", [...new Set(citesOf(rule.cite).map((c) => c.anchor))].join(", "));
-  fact("accept", rule.accept[0]);
+  fact("accept", rule.accept[0] && witnessText(rule.accept[0]));
+  fact("teach", teachingTexts(rule.accept).join(" ; "));
   fact("reject", rule.reject[0] && rejectString(rule.reject[0]));
   return out;
 }

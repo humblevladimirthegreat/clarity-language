@@ -337,8 +337,8 @@ export type WordRule = {
   status?: "open" | "closed";
   /** The page sentence or sentences the rule rests on (grammar-tables.md#verdicts). */
   cite?: Cites;
-  /** Witnesses the parser must accept (grammar-tables.md#rows). */
-  accept: string[];
+  /** Witnesses the parser must accept, a teaching one marked (grammar-tables.md#rows). */
+  accept: Accept[];
   /** Witnesses the parser must reject, each with the row's rejection unless it names its own. */
   reject: Reject[];
 } & RejectionStatus;
@@ -604,6 +604,12 @@ export type Preference = {
   gap?: RealizerGap;
 };
 
+/**
+ * An accepted witness: the text alone (a plain witness, a case no learner needs to see), or marked `teach`, a
+ * teaching witness, which must stand as an example in a section its row cites (src/grammar/teaching.ts).
+ */
+export type Accept = string | { text: string; teach: true };
+
 /** A rejected witness: the text, and the rejection id when it is not the row's own. */
 export type Reject = string | { text: string; rejection: RejectionId };
 
@@ -708,8 +714,8 @@ export type ConstructionRow = {
   status: RowStatus;
   /** Required on an `allowed` or `unruled` row; a rejection row's `note` or `decision` may stand in its place. */
   cite?: Cites;
-  /** Witnesses the parser must accept (grammar-tables.md#rows). */
-  accept: string[];
+  /** Witnesses the parser must accept, a teaching one marked (grammar-tables.md#rows). */
+  accept: Accept[];
   /** Witnesses the parser must reject, each with the row's rejection unless it names its own. */
   reject: Reject[];
   /** Pairs that must read the same (`sameReadings`). */

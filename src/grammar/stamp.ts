@@ -13,9 +13,10 @@
 // Pure apart from the hash: scripts/grammar-rows.ts reads the pages, finds a stamp's block in git and writes.
 import { createHash } from "node:crypto";
 
-import { citesOf } from "./expand.js";
+import { citesOf, witnessText } from "./expand.js";
 import { BLOCK_END, BLOCK_START, blockSite, headingLines, stripBlocks, SUMMARY_LINE, type Block } from "./render.js";
 import { stripBadges } from "./trait-badge.js";
+import type { Accept } from "./types.js";
 
 /**
  * Keys whose values are only words about a row, at any depth, which the dump leaves out: cites and their quotes and
@@ -46,14 +47,16 @@ export const WORDS_ONLY: ReadonlySet<string> = new Set([
 ]);
 
 /** The block lines whose fact is only words (`note: …`), which a comparison leaves out (see {@link WORDS_ONLY}). */
-const WORDS_ONLY_FACTS: ReadonlySet<string> = new Set(["note", "decision", "advice", "also cites"]);
+const WORDS_ONLY_FACTS: ReadonlySet<string> = new Set(["note", "decision", "advice", "also cites", "teach"]);
 
-function canon(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(canon);
+function canon(value: unknown, key?: string): unknown {
+  // A teaching witness's mark says what the page shows, not what the engine accepts: the dump reads it as its text.
+  if (key === "accept" && Array.isArray(value)) return value.map((w: Accept) => witnessText(w));
+  if (Array.isArray(value)) return value.map((v) => canon(v));
   if (value === null || typeof value !== "object") return value;
   const out: Record<string, unknown> = {};
   const record = value as Record<string, unknown>;
-  for (const key of Object.keys(record).sort()) if (!WORDS_ONLY.has(key) && record[key] !== undefined) out[key] = canon(record[key]);
+  for (const key of Object.keys(record).sort()) if (!WORDS_ONLY.has(key) && record[key] !== undefined) out[key] = canon(record[key], key);
   return out;
 }
 
