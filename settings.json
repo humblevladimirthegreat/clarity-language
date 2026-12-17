@@ -9,7 +9,7 @@
   "prioritize": null,
   "reload": false,
   "skipRetro": false,
-  "stopAfter": null,
+  "stopAfter": "root-cause-signals",
   "stopAt": null,
   "stories": null,
   "transport": "process"
