@@ -52,12 +52,18 @@
       "by": "phase",
       "decisions": [
         {
+          "answer": {
+            "accepted": false,
+            "at": "2026-12-17T04:33:31.294Z",
+            "text": "Raise phaseCap and run on: phaseCap is now 9, and the clusters left (C6, C7, C8) fit in two or three phases."
+          },
           "confidence": null,
           "n": 1,
           "recommendation": "Read the handoff's clusters left: raise phaseCap when one or two phases finish it, else split the rest into a story.",
           "text": "Story `rulings-knowing-frames` ran 6 phase(s), the runner's `phaseCap`, and its Definition of Done does not hold yet: its handoff `docs/plans/active/rulings-knowing-frames.md` on `run/rulings-knowing-frames` lists what is left. Raise `phaseCap` in the runner's settings (the runner UI) and answer to let it run on, or split the rest into a story of its own."
         }
       ],
+      "lifted": "2026-12-17T04:33:31.294Z",
       "phase": "7"
     },
     "phase": "7",

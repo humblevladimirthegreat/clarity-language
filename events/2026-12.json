@@ -54382,5 +54382,402 @@
       "id": "cheat-sheet-print-breaks",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T04:32:48.514Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T04:32:48.504Z",
+      "id": "hygiene-dead-exports",
+      "kind": "taken-up"
+    },
+    "seq": 3041,
+    "subject": {
+      "id": "hygiene-dead-exports",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:32:51.098Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dead-exports",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3042,
+    "subject": {
+      "id": "hygiene-dead-exports",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:32:51.281Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dead-exports",
+      "kind": "run-started"
+    },
+    "seq": 3043,
+    "subject": {
+      "id": "hygiene-dead-exports",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:33:21.912Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "phaseCap": 9
+      },
+      "kind": "settings-set"
+    },
+    "seq": 3044,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T04:33:31.361Z",
+    "by": "agent",
+    "command": {
+      "accepted": false,
+      "at": "2026-12-17T04:33:31.294Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "rulings-knowing-frames",
+        "kind": "story"
+      },
+      "text": "Raise phaseCap and run on: phaseCap is now 9, and the clusters left (C6, C7, C8) fit in two or three phases."
+    },
+    "seq": 3045,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:33:46.424Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "phaseCap": 10
+      },
+      "kind": "settings-set"
+    },
+    "seq": 3046,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T04:34:31.876Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "phase-started"
+    },
+    "seq": 3047,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:36:53.882Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "1",
+        "units": 0,
+        "usd": 7.11
+      },
+      "finished": "1",
+      "id": "rulings-hooks-and-joins",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 45
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 7.11
+      }
+    },
+    "seq": 3048,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:36:57.775Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 3049,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:38:35.560Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dead-exports",
+      "kind": "phase-started"
+    },
+    "seq": 3050,
+    "subject": {
+      "id": "hygiene-dead-exports",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:38:37.304Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 0.54
+      },
+      "finished": "1",
+      "id": "hygiene-dead-exports",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 0.54
+      }
+    },
+    "seq": 3051,
+    "subject": {
+      "id": "hygiene-dead-exports",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:38:37.416Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dead-exports",
+      "kind": "finishing"
+    },
+    "seq": 3052,
+    "subject": {
+      "id": "hygiene-dead-exports",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:38:37.446Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T04:38:37.440Z",
+      "id": "hygiene-dead-exports",
+      "kind": "step-begun",
+      "main": "78bf512870384eb59dd00623c13777d6d97398c4",
+      "step": "retro",
+      "tip": "7ac795ab2ffb74551188b0d2239f792cdff24719"
+    },
+    "seq": 3053,
+    "subject": {
+      "id": "hygiene-dead-exports",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:40:36.563Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dead-exports",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.44
+      }
+    },
+    "seq": 3054,
+    "subject": {
+      "id": "hygiene-dead-exports",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:40:36.587Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T04:40:36.580Z",
+      "id": "hygiene-dead-exports",
+      "kind": "step-begun",
+      "main": "78bf512870384eb59dd00623c13777d6d97398c4",
+      "step": "rebase",
+      "tip": "f5f12a8ed34b1ac173b94371a99515168c4f07d8"
+    },
+    "seq": 3055,
+    "subject": {
+      "id": "hygiene-dead-exports",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:40:36.675Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T04:40:36.667Z",
+      "id": "hygiene-dead-exports",
+      "kind": "step-begun",
+      "main": "78bf512870384eb59dd00623c13777d6d97398c4",
+      "step": "rebase",
+      "tip": "10c6b5a7e919119f2314f4bfb3467eddfc5df1a6"
+    },
+    "seq": 3056,
+    "subject": {
+      "id": "hygiene-dead-exports",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:40:42.630Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dead-exports",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 46
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 3057,
+    "subject": {
+      "id": "hygiene-dead-exports",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:40:42.661Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T04:40:42.652Z",
+      "id": "hygiene-dead-exports",
+      "kind": "step-begun",
+      "main": "78bf512870384eb59dd00623c13777d6d97398c4",
+      "step": "merge",
+      "tip": "f645d0cd968607d3d915ae29f6b2b44c8b609487"
+    },
+    "seq": 3058,
+    "subject": {
+      "id": "hygiene-dead-exports",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:40:42.778Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T04:40:42.770Z",
+      "id": "hygiene-dead-exports",
+      "kind": "step-begun",
+      "main": "0e9cdc7164d3881c468319cd337412d9f964cd3c",
+      "step": "fold",
+      "tip": "f645d0cd968607d3d915ae29f6b2b44c8b609487"
+    },
+    "seq": 3059,
+    "subject": {
+      "id": "hygiene-dead-exports",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:40:43.085Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T04:40:43.079Z",
+      "id": "hygiene-dead-exports",
+      "kind": "step-begun",
+      "main": "0e9cdc7164d3881c468319cd337412d9f964cd3c",
+      "step": "cleanup",
+      "tip": "f645d0cd968607d3d915ae29f6b2b44c8b609487"
+    },
+    "seq": 3060,
+    "subject": {
+      "id": "hygiene-dead-exports",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:40:43.295Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dead-exports",
+      "kind": "done"
+    },
+    "seq": 3061,
+    "subject": {
+      "id": "hygiene-dead-exports",
+      "kind": "story"
+    }
   }
 ]

@@ -5,7 +5,7 @@
   "forceNext": null,
   "haltOnPark": false,
   "parallel": 2,
-  "phaseCap": null,
+  "phaseCap": 10,
   "prioritize": null,
   "reload": false,
   "skipRetro": false,
