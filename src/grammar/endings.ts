@@ -362,6 +362,22 @@ export const grammar = {
       accept: ["zebahel gazozon vowurol."],
       reject: ["gazozoln", "vazozoln", "hazozoln", "wazozoln", "thazozoln"],
     },
+    {
+      // `-ln` on a join series (`daln`, `zaeln`): the word grammar reads it as a join word with the name ending, so
+      // that this row (`enforceWord`, src/parse/enforce-word.ts, before the name-instance letters) gives it an id.
+      id: "reserved.joinNameInstance",
+      shape: "word",
+      rejection: "joinNameInstance",
+      slotsList: "rejected",
+      slots: [{ letters: ["z", "d", "b", "v", "x", "g", "h", "w", "th", "y"], set: "parser.JOIN_SERIES", endings: ["ln"] }],
+      status: "open",
+      note: "**-ln** names one thing a name applies to, and a join word names no thing: it closes a list or stands for a member of one.",
+      advice: "Put `-ln` on the noun that names the thing (`dazozoln`); a join word ends in `-l`, `-m`, `-n` or `-r` (`dal`).",
+      message: "-ln goes on a noun, one thing a name applies to (`dazozoln`); a join word takes no -ln, it ends in -l, -m, -n or -r (`dal`)",
+      cite: { anchor: "proper-names.md#name-instance--ln", quote: "End the word in `-ln` instead of `-n`, on `/z/`, `/d/`, or `/b/`, or on `/x/` and `/y/` (the last two examples of this section)." },
+      accept: [],
+      reject: ["daln", "zaeln", "haln", "thuoln", "zazozon vowurol daln.", "zazozon waeln guzemel."],
+    },
   ],
   prose: {
     judged: ["word-endings.md", "proper-names.md", "place-name-roots.md"],

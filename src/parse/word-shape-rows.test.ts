@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import type { GrammarFile, SlotTemplate } from "../grammar/types.js";
 import { loadDefaultTables } from "./default-tables.js";
-import { parseWithTables } from "./parse-core.js";
+import { parseWithTables, shapeSentenceFailure } from "./parse-core.js";
 import { SentenceParseError } from "./sentence-shapes.js";
 import { unknownWordsWith } from "./unknown-words.js";
 import { WordParseError } from "./word.js";
@@ -155,13 +155,18 @@ describe("attaching the hit where a word fails", () => {
     assert.deepEqual(shapes("ovemem."), [undefined]);
     assert.deepEqual(shapes("analul."), ["reserved.hookCompound.threeLetterRoot"]);
   });
+  // No form built from slot values fails the sentence grammar with no id (slot-forms.test.ts), so the failure is built here.
   it("a SentenceParseError with no rejection id gains the row of its first shaped word", () => {
-    const bare = thrown(() => withWordShapeRows([], () => parseWithTables("zazozon wan vowurol.", tables)));
-    assert.ok(bare instanceof SentenceParseError);
+    const words = ["zazozon", "wan", "vowurol"];
+    const bare = new SentenceParseError("no parse");
+    withWordShapeRows([], () => shapeSentenceFailure(bare, words));
     assert.equal(bare.shape, undefined);
-    const error = thrown(() => withWordShapeRows(ROWS, () => parseWithTables("zazozon wan vowurol.", tables)));
-    assert.ok(error instanceof SentenceParseError);
-    assert.equal(error.message, bare.message);
+    const error = new SentenceParseError("no parse");
+    withWordShapeRows(ROWS, () => shapeSentenceFailure(error, words));
     assert.equal(error.shape?.id, "fixture.wJoin");
+    const diagnosed = new SentenceParseError("no parse");
+    diagnosed.shape = { id: "fixture.twoHookVowels", status: "open", note: "No reading yet." };
+    withWordShapeRows(ROWS, () => shapeSentenceFailure(diagnosed, words));
+    assert.equal(diagnosed.shape?.id, "fixture.twoHookVowels");
   });
 });

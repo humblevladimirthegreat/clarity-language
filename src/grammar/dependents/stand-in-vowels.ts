@@ -73,11 +73,21 @@ export const grammar = {
     // src/parse/enforce-word.ts): split by status, `/ɡ/` closed (D-32), `/h/` `/w/` `/th/` and `/v/` open. On `/v/`
     // only the named `-rn` has a reading (`word.ending.rn`). Any stand-in ending on `/y/`, and the back and named ones
     // on `/x/`, are closed with the forward `/x/` stand-in (D-82, `reserved.standInRole.yx`): neither letter marks a role.
+    // A named stand-in in `-rn` takes two vowels too (`daorn`), so the `/ɡ/` `/h/` `/w/` `/th/` rows name those as well
+    // (`oe` is `reserved.standInNamed.oe`'s): the parser read them on `/ɡ/` `/h/` `/th/` as the join word with its
+    // ending dropped (`haern` as `h-and/or`), and on `/w/` gave no id.
     {
       id: "standInRole",
       shape: "word",
       rejection: "standInRole",
-      slots: [{ letters: ["g"], set: "parser.STAND_IN_CONSTRUCTIONS", endings: ["rl", "rm", "rth", "rn"] }],
+      slots: [
+        { letters: ["g"], set: "parser.STAND_IN_CONSTRUCTIONS", endings: ["rl", "rm", "rth", "rn"] },
+        { letters: ["g"], set: "parser.JOIN_SERIES", root: "ao", endings: ["rn"] },
+        { letters: ["g"], set: "parser.JOIN_SERIES", root: "ua", endings: ["rn"] },
+        { letters: ["g"], set: "parser.JOIN_SERIES", root: "uo", endings: ["rn"] },
+        { letters: ["g"], set: "parser.JOIN_SERIES", root: "ae", endings: ["rn"] },
+        { letters: ["g"], set: "parser.JOIN_SERIES", root: "ue", endings: ["rn"] },
+      ],
       slotsList: "rejected",
       status: "closed",
       decision: "D-32",
@@ -88,13 +98,20 @@ export const grammar = {
         { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in fills a role in the main sentence, either the subject, the object, or the `bl-` word after a hinge." },
       ],
       accept: [{ text: "zazozon vowurol. zalazun vowurol hewem blarth.", teach: true }],
-      reject: ["garl", "garth", "garm", "garn"],
+      reject: ["garl", "garth", "garm", "garn", "gaern", "zazozon gaorn vowurol."],
     },
     {
       id: "reserved.standInRole.hwth",
       shape: "word",
       rejection: "standInRole",
-      slots: [{ letters: ["h", "w", "th"], set: "parser.STAND_IN_CONSTRUCTIONS", endings: ["rl", "rm", "rth", "rn"] }],
+      slots: [
+        { letters: ["h", "w", "th"], set: "parser.STAND_IN_CONSTRUCTIONS", endings: ["rl", "rm", "rth", "rn"] },
+        { letters: ["h", "w", "th"], set: "parser.JOIN_SERIES", root: "ao", endings: ["rn"] },
+        { letters: ["h", "w", "th"], set: "parser.JOIN_SERIES", root: "ua", endings: ["rn"] },
+        { letters: ["h", "w", "th"], set: "parser.JOIN_SERIES", root: "uo", endings: ["rn"] },
+        { letters: ["h", "w", "th"], set: "parser.JOIN_SERIES", root: "ae", endings: ["rn"] },
+        { letters: ["h", "w", "th"], set: "parser.JOIN_SERIES", root: "ue", endings: ["rn"] },
+      ],
       slotsList: "rejected",
       status: "open",
       note: "Not guessable: a sentence filling an adverb slot could be its manner, its time, or its condition.",
@@ -104,7 +121,7 @@ export const grammar = {
         { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in fills a role in the main sentence, either the subject, the object, or the `bl-` word after a hinge." },
       ],
       accept: [],
-      reject: ["harth", "tharn", "warl", "harl", "thorm", "hurm", "worth", "thern"],
+      reject: ["harth", "tharn", "warl", "harl", "thorm", "hurm", "worth", "thern", "haern", "thuorn", "zazozon waern vowurol.", "zazozon vowurol huarn."],
     },
     {
       id: "reserved.standInRole.v",
@@ -333,12 +350,13 @@ export const grammar = {
 
     // ---- stand-in-roles.md#speech-act-verbs: named stand-ins (`-rn`; classify.ts `isNamedStandIn`) ----
     // The one join series that names no stand-in (`NAMED_STAND_IN_SERIES`, classify.ts; its polar word is `yoel`): before this row the parser read
-    // each spelling as the tie join with its ending dropped (`voern` as `voel`). `/w/`, `/x/` and `/y/` never reach it.
+    // each spelling as the tie join with its ending dropped (`voern` as `voel`), and on `/w/` gave no id. `/x/` and `/y/`
+    // never reach it: `reserved.standInRole.yx` takes them first.
     {
       id: "reserved.standInNamed.oe",
       shape: "word",
       rejection: "standInNamedSeries",
-      slots: [{ letters: ["z", "d", "b", "v", "g", "h", "th"], set: "parser.JOIN_SERIES", root: "oe", endings: ["rn"] }],
+      slots: [{ letters: ["z", "d", "b", "v", "g", "h", "w", "th"], set: "parser.JOIN_SERIES", root: "oe", endings: ["rn"] }],
       slotsList: "rejected",
       status: "open",
       note: "The page teaches five two-vowel words in `-rn`. A sixth would follow the polar word `yoel` (*I won't answer*), but what its next sentence would be, the question passed on or the answer withheld, is not guessable.",
@@ -346,7 +364,7 @@ export const grammar = {
       message: "no word in -rn has the vowels `oe`: the words in -rn name a taught kind of content, with one vowel (`varn`, `dorn`) or two (`vaorn`, `duern`); the tie join ends in -l, -m, -n or -r (`voel`)",
       cite: { anchor: "stand-in-roles.md#speech-act-verbs", quote: "The five verbs with two vowels accept or reject something." },
       accept: [{ text: "zazozon vaorn zalazun vehohel.", teach: true }, "zazozon vayebel vehohel voel."],
-      reject: ["voern", "doern", "zoern", "boern", "goern", "hoern", "thoern", "zazozon vayebel vehohel voern."],
+      reject: ["voern", "doern", "zoern", "boern", "goern", "hoern", "thoern", "zazozon vayebel vehohel voern.", "zazozon woern guzemel."],
     },
     {
       id: "word.reading.standInNamed",
