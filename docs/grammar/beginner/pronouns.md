@@ -29,7 +29,7 @@ Sections named by data:
 - #the-other-one: 1 construction home, 2 grammar row cites (src/grammar/)
 - #whoever-it-was: 1 construction home, 4 grammar row cites (src/grammar/)
 - #a-new-one: 1 construction home, 2 rejections, 8 grammar row cites (src/grammar/)
-- #share: 1 construction home, 2 rejections, 4 grammar row cites (src/grammar/)
+- #share: 1 construction home, 2 rejections, 5 grammar row cites (src/grammar/)
 - #special-pronouns: 3 closed words, 1 grammar row cite (src/grammar/)
 - #generic-pronoun: 1 rejection, 1 closed word, 2 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
@@ -516,12 +516,13 @@ It has no reading with `u`, because an unsaid part has no kind to copy, and none
 ### Share (-m) {#share}
 <!-- Agent summary: pointer + `-m` = a share: the participant's part in the event, not the participant (on a pointer `-m` names a part, not a looser sense of the person); lets you praise or criticize an act without a claim about the person. `zazozon dalazun vabuvul. zahelan dwuzer vayebel.` = Ahelan sees them (Azozon); `zazozon dalazun vabuvul. zahelan dwuzem vayebel.` = sees what they did; `zazozon dalazun vabuvul. zahelan dwudem vayebel.` = sees what happened to Alazun. `zwuzem` the doing, `zwudem` what it was for the one it happened to, `zwubem` what reached the one told. Vowels `e`, `a`, `u` as before (`zwuzam` what the other one did, `zwuzum` what was done, by whoever); `o` has no reading with `-m`; no `-x`: a share is a part, not a set. vs a resumed event noun = the whole event with everyone in it (*that punch*). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #share | rows e37f29d640bb | prose 59038841233b | first stamp by agent 2026-12-12
+stamp: #share | rows 67c5fe6cb913 | prose 59038841233b | confirmed by agent 2026-12-17, prose unchanged
 rows: 3 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.share | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS} -m
-  also cites: pronouns.md#share
+  solve: fn Translator.term
+  also cites: pronouns.md#share, pronouns.md#share
   accept: zazozon dalazun vabuvul. zahelan dwuzem vayebel.
 row reserved.pointerShareSelf | word | open | rejects pointerShareSelf
   slot: -m pointer o

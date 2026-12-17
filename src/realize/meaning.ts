@@ -135,7 +135,7 @@ export type MeaningTerm =
     }
   | ({ kind: "speaker" | "listener" | "we"; values?: Record<string, string> | undefined } & Attached)
   | ({ kind: "blank"; values?: Record<string, string> | undefined } & Attached)
-  | ({ kind: "pronoun"; sort?: "generic" | "topic" | undefined; bind?: AnaphorKind | undefined; antecedent?: MeaningTerm | undefined; values?: Record<string, string> | undefined } & Attached)
+  | ({ kind: "pronoun"; sort?: "generic" | "topic" | undefined; bind?: AnaphorKind | undefined; antecedent?: MeaningTerm | undefined; share?: { of: MeaningTerm } | undefined; values?: Record<string, string> | undefined } & Attached)
   /** A mention's cite has `content`: its words' readings, as a quote's `readings` (spans-as-words.md#mention). */
   | ({ kind: "literal"; payload: string; values?: Record<string, string> | undefined; content?: MeaningReading[] | undefined } & Attached)
   | ({ kind: "number"; stem: NumberStem; values?: Record<string, string> | undefined } & Attached)
@@ -324,6 +324,7 @@ export class Projector {
             sort: term.sort,
             bind: term.bind?.kind,
             antecedent: opt(term.antecedent, (antecedent) => this.term(antecedent)),
+            share: opt(term.share, (share) => ({ of: this.term(share.of) })),
             values: opt(term.values, (values) => ({ ...values })),
             ...attached(term),
           };

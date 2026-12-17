@@ -644,7 +644,7 @@ export type ParserWordFamilyConstructionsMember =
   | "x";
 
 /** The members of the `parser.WORD_PLURAL_CONSTRUCTIONS` set. */
-export type ParserWordPluralConstructionsMember = "b" | "d" | "g" | "v" | "y" | "z";
+export type ParserWordPluralConstructionsMember = "b" | "d" | "g" | "th" | "v" | "x" | "y" | "z";
 
 /** The members of the `parser.WORD_READING_CONSTRUCTIONS` set. */
 export type ParserWordReadingConstructionsMember =
@@ -1088,7 +1088,7 @@ export const GRAMMAR_SETS = {
     members: ["content", "foreign", "hook", "hookCompound", "joinMarker", "number", "say", "tag", "writingSpan", "x"],
   },
   "parser.WORD_PLURAL_CONSTRUCTIONS": {
-    members: ["b", "d", "g", "v", "y", "z"],
+    members: ["b", "d", "g", "th", "v", "x", "y", "z"],
   },
   "parser.WORD_READING_CONSTRUCTIONS": {
     members: [

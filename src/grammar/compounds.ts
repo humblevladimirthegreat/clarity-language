@@ -10,30 +10,31 @@ export const grammar = {
   file: "src/grammar/compounds.ts",
   wordRules: [
     {
-      // The bid of conversation-length.md in a clause body (unassigned-reserved.md § Role compounds): the parser raises
-      // `abilitySlot` (enforce-word.ts, letters v g). No slot field says *x + one
-      // vowel*, so the row names the ending only.
+      // The bid of conversation-length.md in a clause body: the parser raises `abilitySlot` (enforce-word.ts, letters
+      // v g), whose row (intention/ability.ts) cites the section too. The page states the rule, so the row is `allowed`
+      // and its rejection is ruled. No slot field says *x + one vowel*, so the row names the ending only.
       id: "compounds.bidInClause",
       feature: "a conversation-length bid (name + x + vowel + -n) in a clause body",
       rejection: "abilitySlot",
       endings: ["n"],
-      status: "open",
-      note: "A bid is said to someone when arriving or leaving; inside a clause it has no job.",
-      advice: "Say the bid as a turn of its own, your name alone (`alazuxen.`) or a call under `/y/` (`yalazuxon.`), and give the name in the clause plain `-n` (`zalazun dazozon vayebel.`).",
-      cite: { anchor: "conversation-length.md#conversation-length", quote: "A bid goes only on a named citation or a `/y/` call, with `-n`." },
+      cite: [
+        { anchor: "conversation-length.md#conversation-length", quote: "A bid goes only on a named citation or a `/y/` call, with `-n`." },
+        { anchor: "conversation-length.md#conversation-length", quote: "In a clause body, a name with `x`, a vowel, and `-n` is not a word." },
+      ],
       accept: ["alazuxen.", "yalazuxon.", "zalazun dazozon vayebel."],
-      reject: ["zalazun zazozoxon veruvol.", "zalazun dazozoxon vayebel.", "dazozoxan"],
+      reject: ["zalazun dazozoxon vayebel.", "dazozoxan"],
     },
   ],
   constructions: [
     // ---- compounds.md#two-roots-one-word ----
     // Every word with a mid-word `x` (an ordinary compound, a stack, an ability word, a numeric or hook prefix) traces
-    // this family; which `x` family it is, is the word grammar's. No slot field says *a mid-word `x`*.
+    // this family; which `x` family it is, is the word grammar's. No slot field says *a mid-word `x`*. A seam word
+    // written with none (a sake word, a reach vowel, a lateral, a holder, a role compound, a role pointer) traces its
+    // `word.xFamily.*` id alone (`X_SPELLED`, construction-trace.ts), so this row's home is the section that teaches `x`.
     {
       id: "word.family.x",
       shape: "word",
       summary: "mid-word x compound",
-      taughtAt: "sakes.md#met",
       slots: [{}],
       reads: { class: "structure", classKey: "wordFamily:x", classNote: "Read by its `xFamily`" },
       status: "allowed",

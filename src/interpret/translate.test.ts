@@ -159,6 +159,15 @@ describe("translate: encoding", () => {
     assert.doesNotMatch(program("zazozon vowurol thohem blarl zalazun vezuvel.").program, /neg\(c\(/);
   });
 
+  it("row 66: a share is the part, by its event and part letter, and derives nothing about the participant", () => {
+    const t = program("zazozon dalazun vabuvul.", "zahelan dwuzem vayebel.");
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^holds\(ayebe\(z\(ahela\),d\(part\("t:0\.0",z\)\)\)\) :- on\("t:0\.1"\)\.$/m);
+    assert.doesNotMatch(t.program, /^holds\(ayebe\(z\(ahela\),d\(azozo\)\)\)/m, "nothing is said of the person");
+    // The same event's other part is another term.
+    assert.match(program("zazozon dalazun vabuvul.", "zahelan dwudem vayebel.").program, /^holds\(ayebe\(z\(ahela\),d\(part\("t:0\.0",d\)\)\)\) :- /m);
+  });
+
   it("row 64: the sentence after a speech-act verb is its object, as the verb with `darth` writes it", () => {
     const t = program("zazozon varn zalazun vehohel.");
     assert.deepEqual(t.left, []);

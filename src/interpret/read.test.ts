@@ -255,6 +255,23 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     assert.ok(kind?.kind === "thing" && !kind.named);
   });
 
+  it("pronouns.md#share: a share is the participant's part in the event, with no antecedent; a later `-r` pointer reaches the share", () => {
+    const readings = readText("zazozon dalazun vabuvul. zahelan dwuzem vayebel. zalazun dwuder vayebel.", tables);
+    const share = readings[1]!.claim.roles.d;
+    assert.ok(share?.kind === "pronoun" && share.share && !share.antecedent);
+    assert.ok(share.share.of === readings[0]!.claim.roles.z && share.share.event === readings[0]);
+    assert.deepEqual([share.values?.["part"], share.values?.["ending"]], ["z", "m"]);
+    // The person, on `-r`, stays an antecedent.
+    const person = readText("zazozon dalazun vabuvul. zahelan dwuzer vayebel.", tables)[1]!.claim.roles.d;
+    assert.ok(person?.kind === "pronoun" && !person.share && person.antecedent?.kind === "thing" && person.antecedent.root === "azozo");
+    const later = readings[2]!.claim.roles.d;
+    assert.ok(later?.kind === "pronoun" && later.antecedent === share);
+    // An unsaid part's share is of the event's verb (pronouns.md#whoever-it-was).
+    const unsaid = readText("dalazun vabuvul. zwuzum genemum.", tables);
+    const whoever = unsaid[1]!.claim.roles.z;
+    assert.ok(whoever?.kind === "pronoun" && whoever.share?.event === unsaid[0] && !whoever.antecedent);
+  });
+
   it("because-and-iff.md:41: a stacked `thebem` takes the `thahum` frame's condition", () => {
     const hinges = (reading: Reading): Frame[] => reading.frames.filter((f) => f.family === "hinge");
     const [needs, fact] = hinges(readText("zazozon vowurol thebem thahum blarl zalazun vezuvel.", tables)[0]!);
@@ -999,6 +1016,17 @@ describe("reader (B0): *no K* and a range on a counted noun", () => {
 describe("reader: links that point back past a period", () => {
   const linkOf = (reading: Reading, kind: string) => reading.links.find((l) => l.kind === kind);
 
+  it("collectives.md#vocatives-y: a `yawanx` call names no one, so its party is the listener and no *you* resolves to it", () => {
+    const to = (readings: (Reading | undefined)[]) => readings.map((r) => r!.links.filter((l) => l.kind === "addressees").map((l) => l.to));
+    const [named, all, sit] = readText("yazozon. yawanx. zawanx vehohel.", tables);
+    const party = all!.frames.find((f) => f.key === "edge:vocative")?.party;
+    assert.deepEqual([party?.kind, party?.kind === "listener" && party.values?.["plural"]], ["listener", "x"]);
+    // The call's own link and the later *you all* both point at the call that named someone.
+    assert.deepEqual(to([all, sit]), [[named!.id], [named!.id]]);
+    // With no call that names anyone, neither resolves.
+    assert.deepEqual(to(readText("yawanx. zawanx vehohel.", tables)), [[undefined], [undefined]]);
+  });
+
   it("stand-in-vowels.md#stand-in-back: `-rth` stands for the most recent content of its vowel's kind", () => {
     // `durth`: the last *not* / *lest* content is the `durl` dependent, not the sentence before.
     const [first, second] = readText("zazozon vezuyol balazun durl vehohel. zalazun valom durth.", tables);
@@ -1223,6 +1251,39 @@ describe("reader (C13): values the realizer reads", () => {
     const hinge = second!.frames.find((f) => f.family === "hinge");
     assert.ok(hinge?.hosted?.kind === "pronoun");
     assert.deepEqual(hinge.hosted.values, { series: "a", ending: "rth" });
+  });
+});
+
+describe("reader: what `-x` names (plurality.md#associative, collectives.md#verbs-v)", () => {
+  it("plurality.md#associative: `-x` on a first mention of a kind is an indefinite group, and on a name the anchor and associates", () => {
+    const group = (text: string, role: "z" | "d" = "z") => {
+      const term = readText(text, tables)[0]!.claim.roles[role];
+      return term?.kind === "thing" ? [term.values?.["plural"], term.values?.["group"]] : undefined;
+    };
+    assert.deepEqual(group("zogozelx vehohel."), ["x", "indefinite"]);
+    assert.deepEqual(group("zazozon dobevamx vayebel.", "d"), ["x", "indefinite"]);
+    assert.deepEqual(group("zazozonx vowurol."), ["x", undefined]);
+    assert.deepEqual(group("zogozel vehohel."), [undefined, undefined]);
+    // A verb's `-x` is one shared act and names no set.
+    const verb = readText("zazozonx vozuyelx.", tables)[0]!.claim.verb;
+    assert.deepEqual(verb?.kind === "thing" && [verb.values?.["plural"], verb.values?.["group"]], ["x", undefined]);
+  });
+
+  it("collectives.md#verbs-v: a collective verb whose subject names one has unnamed co-agents", () => {
+    const co = (text: string) =>
+      readText(text, tables).map((r) => {
+        const verb = r.claim.verb;
+        return verb?.kind === "thing" || verb?.kind === "pronoun" || verb?.kind === "list" ? (verb.values?.["coAgents"] ?? "-") : "-";
+      });
+    assert.deepEqual(co("zazozon vozuyelx."), ["unnamed"]);
+    assert.deepEqual(co("zuwen vozuyelx."), ["unnamed"]);
+    // A resume of one named, and a verb resumed on `-rx`.
+    assert.deepEqual(co("zazozon vowurol. zazozor vozuyelx."), ["-", "unnamed"]);
+    assert.deepEqual(co("zazozon vozuyelx. zalazun vozuyerx."), ["unnamed", "unnamed"]);
+    // A set shares the act among its own, a kind word may name a group that acts as one unit, and no `-x` is no shared act.
+    for (const text of ["zazozonx vozuyelx.", "zazozon zalazun zal vozuyelx.", "zuvayal vowurolx.", "zazozon vozuyel.", "zazozon vozuyelx. zalazun vozuyer."]) {
+      assert.deepEqual(co(text).at(-1), "-", text);
+    }
   });
 });
 

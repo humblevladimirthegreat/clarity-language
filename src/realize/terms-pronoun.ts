@@ -89,6 +89,9 @@ export function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos
     const known = leafOf(pos, values["root"], house ? "n" : values["sense"] === "m" ? "m" : "l", tables);
     return `${pos}-←${known.slice(pos.length + 1)}${pinMark(values)}`;
   }
+  // A role pointer on **-m** is a share, the part of the one it points to (pronouns.md#share: `dwuzem`, *what the
+  // latest doer did*), glossed as the pointer and `.part`.
+  if (term.share && values["ending"] === "m" && term.bind === "pointer") return `${pointerLeaf(values, pos)}.part`;
   // A stand-in word whose clause the turn writes elsewhere (joins.md: `thahum blarl. zogozer guzemel.`).
   const standIn = term.antecedent ? undefined : standInLeaf(values, pos, tables);
   if (standIn) return standIn;
@@ -110,9 +113,6 @@ export function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos
     if (copied.kind !== "thing" || copied.named) throw noRule(`a new one after a ${copied.kind === "thing" ? "name" : `${copied.kind} term`}`);
     return thingLeaf(copied, pos, ending, tables);
   }
-  // A role pointer on **-m** is a share of the one it points to (pronouns.md#role-pointers: `dwuzem`, *part of the
-  // latest doer*), glossed as the pointer and `.part`.
-  if (values["ending"] === "m" && term.bind === "pointer") return `${pointerLeaf(values, pos)}.part`;
   if (values["ending"] !== "r") throw noRule(`a pronoun on -${values["ending"] ?? "?"}`);
   // A role pointer on -r is written as the pointer, from its part, pointer vowel and reach (pronouns.md#role-pointers,
   // role-parts.md#reach), since a resume of the one it names would lose its reach, and a `u` pointer names the unsaid

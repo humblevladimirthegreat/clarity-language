@@ -24,6 +24,17 @@ describe("match", () => {
     assert.equal(match(generic, claim("z-Azozon | v-departure")), undefined);
   });
 
+  it("pronouns.md#share: a share fits a share of the same part of the same event, and never the participant", () => {
+    const last = (text: string): Claim => readText(text, tables).at(-1)!.claim;
+    const punch = "zazozon dalazun vabuvul.";
+    const share = last(`${punch} zahelan dwuzem vayebel.`);
+    assert.ok(match(share, last(`${punch} zahelan dwuzem vayebel.`)));
+    for (const other of [`${punch} zahelan dwuzer vayebel.`, `${punch} zahelan dazozon vayebel.`, `${punch} zahelan dwudem vayebel.`, `zazozon dalazun vayebel. zahelan dwuzem vayebel.`]) {
+      assert.equal(match(share, last(other)), undefined, other);
+      assert.equal(match(last(other), share), undefined, other);
+    }
+  });
+
   it("spans.md#asides-th: an aside in the query asks nothing, on the claim, on a noun or on a describing word", () => {
     const stated = (text: string): Claim => readText(text, tables)[0]!.claim;
     const plain = stated("zodozel gerulol vowurol.");

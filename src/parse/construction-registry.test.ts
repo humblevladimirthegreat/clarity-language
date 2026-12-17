@@ -99,6 +99,24 @@ describe("construction registry", () => {
     );
   });
 
+  it("traces word.family.x on a word written with a mid-word x, and on no other seam word", () => {
+    const familyIds = (input: string): string[] => ids(input).filter((id) => /^word\.(family\.x$|xFamily\.)/.test(id));
+    const cases: [string, string[]][] = [
+      ["zazozon dodozexohahal vayebel.", ["word.family.x", "word.xFamily.compound"]],
+      ["zazozon vozuyexal.", ["word.family.x", "word.xFamily.ability"]],
+      // A sake word and its role pointer, a reach vowel, a lateral, a holder, a role compound: no `x` at the seam.
+      ["zahelan vozuyel thobathel blwuzor.", ["word.xFamily.pointer", "word.xFamily.sake"]],
+      ["zalazun gonumuthul.", ["word.xFamily.scope"]],
+      ["yol vowurol hewuhothazozon.", ["word.xFamily.lateral"]],
+      ["zalazun theyomazozonx vudurul.", ["word.xFamily.holder"]],
+      ["zwuzeduyol veruvol.", ["word.xFamily.role"]],
+    ];
+    assert.deepEqual(
+      cases.map(([input]) => [input, familyIds(input).sort()]),
+      cases,
+    );
+  });
+
   it("traces a reaction and what describes it under its own ids, never a call's", () => {
     const turnIds = (input: string): string[] => ids(input).filter((id) => /^sentence\.(leftEdge\.(turnWord|reaction)|turnWord\.|reaction\.)/.test(id));
     const cases: [string, string[]][] = [

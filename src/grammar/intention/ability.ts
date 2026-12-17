@@ -101,6 +101,7 @@ export const grammar = {
       cite: [
         { anchor: "can-and-cant.md#can-xa", quote: "The first letter stays `/v/` for an action or `/ɡ/` for a quality, and no separate word for *can* is needed." },
         { anchor: "can-and-cant.md#can-xa", quote: "Only a verb or an adjective takes the ability vowel; a noun, a name, or an `/h/` word does not, apart from the special word in *When there is no single verb*." },
+        { anchor: "conversation-length.md#conversation-length", quote: "A bid goes only on a named citation or a `/y/` call, with `-n`." },
       ],
       accept: ["zazozon vozuyexal.", "zazozon gozuyexal.", "zazozon hodaxol.", "zazozon dogozel wodaxam guzemel vayebel."],
       reject: [
@@ -113,6 +114,7 @@ export const grammar = {
         "zazozon vowurol thowuroxal.",
         "xowuroxal zazozon vowurol.",
         "yowuroxal zazozon vowurol.",
+        "zalazun dazozoxon vayebel.",
       ],
     },
     // ---- the special word `oda` (`overlay.ability`, one member) ----

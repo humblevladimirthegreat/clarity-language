@@ -231,10 +231,6 @@ Source: [label-seams.md](/label-seams#reach-vowels)
 
 Source: [roles.md](/roles), [compounds.md](/compounds)
 
-<!-- generated:unassigned-rows compounds -->
-- **open:** A bid is said to someone when arriving or leaving; inside a clause it has no job. Say the bid as a turn of its own, your name alone (`alazuxen.`) or a call under `/y/` (`yalazuxon.`), and give the name in the clause plain `-n` (`zalazun dazozon vayebel.`). Spellings: `zalazun zazozoxon veruvol.`, `zalazun dazozoxon vayebel.`, `dazozoxan`; parser: `abilitySlot`. Row `compounds.bidInClause`.
-<!-- /generated -->
-
 <!-- generated:unassigned-rows predication -->
 - **open:** A special pronoun is neither an event nor a label. Put the reach on a content word. Spellings: `zuwethun gelazem.`, `zuwethun vowurol.`, `zuwethun`; parser: `labelReachStem`. Row `reserved.labelReachStem`.
 <!-- /generated -->

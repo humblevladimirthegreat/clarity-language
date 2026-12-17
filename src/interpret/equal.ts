@@ -528,7 +528,9 @@ class Canon {
    * (tag-pronouns.md#tag-pairs). An unbound pronoun compares by its values.
    */
   private pronoun(term: Extract<MeaningTerm, { kind: "pronoun" }>): Json {
-    const { bind, antecedent } = term;
+    const { bind } = term;
+    // A share compares by whose part it is and the sentence that one was said in, which is its event (pronouns.md#share).
+    const antecedent = term.antecedent ?? term.share?.of;
     const values = term.values ?? {};
     if (!antecedent) return { kind: "pronoun", sort: term.sort, values: { ...values }, ...this.extras(term) };
     const role = bind === "role";
@@ -546,6 +548,7 @@ class Canon {
       reach: role || (bind === "pointer" && values["reach"] !== "u") ? values["reach"] : undefined,
       tags: isPair(term) ? values["tag"] : undefined,
       refs: [this.referent(antecedent, new Set())],
+      event: term.share ? (this.sentenceOf.get(term.share.of) ?? null) : undefined,
       ...this.extras(term),
     };
   }

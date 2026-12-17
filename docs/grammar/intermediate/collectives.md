@@ -29,12 +29,12 @@ Page shape read by code:
 Sections named by data:
 - #groups-further: 1 grammar row cite (src/grammar/)
 - #associate-set-resolution: 1 grammar row cite (src/grammar/)
-- #verbs-v: 1 construction home, 1 interpreter class, 7 grammar row cites (src/grammar/)
+- #verbs-v: 1 construction home, 7 grammar row cites (src/grammar/)
 - #reciprocal: 4 grammar row cites (src/grammar/)
-- #adjectives-g: 1 construction home, 5 grammar row cites (src/grammar/)
+- #adjectives-g: 1 construction home, 1 interpreter class, 5 grammar row cites (src/grammar/)
 - #addressing-several-people: 1 interpreter class, 9 discourse slot cells, 2 grammar row cites (src/grammar/)
-- #vocatives-y: 1 construction home, 1 rejection, 3 grammar row cites (src/grammar/)
-- #where-x-sits: 3 grammar row cites (src/grammar/)
+- #vocatives-y: 1 construction home, 1 rejection, 4 grammar row cites (src/grammar/)
+- #where-x-sits: 5 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- collectives.md
@@ -111,20 +111,6 @@ form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row join.plural.v | word | allowed
   slot: v {parser.JOIN_SERIES}
   accept: zayan varx.
--->
-<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #verbs-v | rows 8897355ad9b5 | prose 1ef5d2b0cb02 | first stamp by agent 2026-12-12
-rows: 1 (src/grammar/plurality.ts)
-row shared.collective | partner | allowed
-  slot: g
-  partner: before root a {parser.JOIN_SERIES} [required, adjacent]
-  at: afterListJoin
-  reads: link | key shared:collective
-  prefer: slot afterHost
-  predicate: classifySharedRole (kept as code)
-  solve: fn Translator.asOne | heads isa(ls(Id, z), K) over one
-  also cites: collectives.md#adjectives-g, collectives.md#intermediate-pick-one
-  accept: zavonal zuwal zal garolemx.
 -->
 
 English *they walk* doesn't say whether it was one shared outing. Put `-x` on the verb, after its ending, when the event is one shared act (a **collective** act). Without verb `-x`, a group subject leaves open whether they acted together or separately, and that holds with a counted object too (below).
@@ -242,6 +228,20 @@ In the gloss line, *lock-and-key* is the meaning of `ewul`, the `-l` word on thi
 ### Adjectives (`/ɡ/`): collective {#adjectives-g}
 <a id="collective"></a>
 <!-- Agent summary: `-x` on an adjective, after its ending = collective: the property holds of the noun's group as one unit, so a pile can be heavy when no single box is. No `-x` → open whether it holds of each member or of the whole pile (`zavonalx garolem.` vs `zavonalx garolemx.`). After nouns joined into a list with `a`: one plain `/ɡ/` word applies to each member; with `-x` it applies to the list as one unit (`zavonal zuwal zal garolem.` vs `zavonal zuwal zal garolemx.`). `gorelx` likewise: the group as one unit is the one the `bl-` word names (`zalazun zazozon zal gorelx blagayulx.` = Alazun and Azozon together are the guards). `zuvayal gagalam` = the family is vast, group-level size with no `-x`. `-rx` on `/ɡ/` resumes a prior collective adjective. *Red books* = `-x` on the noun, color plain (`zanalx gerulol.`); a character trait = plain `/ɡ/` + `hual`, no `-x` (`zazozon gugowul hual.` = Azozon is always quiet). Who is in the set = `-x` on the noun. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #adjectives-g | rows 8897355ad9b5 | prose 15414cd349ac | first stamp by agent 2026-12-17
+rows: 1 (src/grammar/plurality.ts)
+row shared.collective | partner | allowed
+  slot: g
+  partner: before root a {parser.JOIN_SERIES} [required, adjacent]
+  at: afterListJoin
+  reads: link | key shared:collective
+  prefer: slot afterHost
+  predicate: classifySharedRole (kept as code)
+  solve: fn Translator.asOne | heads isa(ls(Id, z), K) over one
+  also cites: collectives.md#verbs-v, collectives.md#intermediate-pick-one
+  accept: zavonal zuwal zal garolemx.
+-->
 
 English *the boxes are heavy* can mean each box or the pile. Put `-x` on the adjective, after its ending, when the property holds of the noun's group as one unit. Without `-x`, the adjective leaves open whether it holds of each member or of the whole pile.
 
@@ -316,14 +316,14 @@ A character trait is likewise a plain `/ɡ/` word, plus `hual` *always*. Here th
 ### Addressing several people
 <!-- Agent summary: English *you* → one addressee = `awa` (`zawan vehohel.`); listener root + associative `-x` = `awanx`, everyone this turn addresses = everyone the turn's calls named + anyone you were already addressing (`zawanx vehohel.`; `yazozon yalazun zawanx vehohel.`); a later call adds, never replaces (`yazozon. zawan vowurol. yalazun. zawanx vehohel.` = Azozon and Alazun); no call at all → everyone else in the conversation; as for `awa`, anyone's goodbye ends it, an aside keeps the outer addressees, a quote has the quoted person's. Inclusive *shall we* is still `aya`; soft `zayam` hedges whether you really share the act. *You and I* = `aya`; *Azozon and associates* = name + `-x`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #addressing-several-people | rows d1a072287a54 | prose ad27aa84c97e | first stamp by agent 2026-12-12
+stamp: #addressing-several-people | rows 7353ef37083d | prose ad27aa84c97e | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/plurality.ts)
 form awan = you (the listener) | set closed.pronoun
 row link.addressees | predicate | allowed
   slot: root awan {closed.pronoun}
   reads: link | key slot:addressees
   predicate: buildHeadTerm (kept as code)
-  also cites: collectives.md#addressing-several-people, plurality.md#person-role-x
+  also cites: collectives.md#addressing-several-people, plurality.md#person-role-x, collectives.md#vocatives-y
   accept: zawanx vehohel.
 -->
 
@@ -417,9 +417,9 @@ When you have no name to use, **`yawanx`** calls the people you are addressing n
 > "Hey, you all!"
 
 ### Every word that takes `-x` {#where-x-sits}
-<!-- Agent summary: all `-x` hosts; on each, `-x` = the set built on the word (plurality#associative). The word stands for the set: nouns `/z/` `/d/` `/b/` (anchor + associates on a name / resume / role pointer; some of the kind on `-lx` / `-mx`, `zodozelx` = some dogs), vocatives `/y/` (group address), person-role specials (`uwenx` speaker's people, `awanx` address set, an exception), join `-rx` (`zarx vowurol.` = some of them walk). Does not say who is in the group, takes the set as one unit: `/v/`…`-x` = collective event, one shared act; `/ɡ/`…`-x` = collective property, the set as one pile. Inner words of a non-opaque span take `-x` for a group reference inside the span; an opaque span's inside is not read as Ageben words. A count = a number on `/ɡ/` (digitless `gral` = more than one; `gragel` = three); `-x` and a count can combine (`zogozelx gragel`). -->
+<!-- Agent summary: all `-x` hosts; on each, `-x` = the set built on the word (plurality#associative). The word stands for the set: nouns `/z/` `/d/` `/b/` (anchor + associates on a name / resume / role pointer; some of the kind on `-lx` / `-mx`, `zodozelx` = some dogs), a topic word `/x/` (`xazozonx`, the group is the topic) and a holder (the view of a person and their associates), which take it as a noun does, vocatives `/y/` (group address), person-role specials (`uwenx` speaker's people, `awanx` address set, an exception), join `-rx` (`zarx vowurol.` = some of them walk). Does not say who is in the group, takes the set as one unit: `/v/`…`-x` = collective event, one shared act; `/ɡ/`…`-x` = collective property, the set as one pile. Inner words of a non-opaque span take `-x` for a group reference inside the span; an opaque span's inside is not read as Ageben words. A count = a number on `/ɡ/` (digitless `gral` = more than one; `gragel` = three); `-x` and a count can combine (`zogozelx gragel`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #where-x-sits | rows ac15769f36a7 | prose f445c3d559c2 | first stamp by agent 2026-12-12
+stamp: #where-x-sits | rows ac15769f36a7 | prose 04f3a1efa6fc | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/plurality.ts)
 row pluralOnPos | word | allowed | rejects pluralOnPos
   slot: z|d|b|v|g|y
@@ -433,6 +433,8 @@ On each word that takes it, `-x` means the [set built on the word](/plurality#as
 | Word | Use | English |
 |------|-----|---------|
 | nouns `/z/` `/d/` `/b/` | the anchor and associates (name / resume / role pointer); some of the kind (`-lx` / `-mx`) | *Azozon and associates*; *some dogs* |
+| [topic word](topic.md#topic-groups) `/x/` | the group as the topic | *now, about Azozon and associates* |
+| holder, the person whose view a sentence gives | the holder and associates; some people of the kind (`-lx`) | *Azozon and co. think*; *some people think* |
 | vocatives `/y/` | the one you call and associates: group address | *hey, cats*; *hey, Ahelan and associates* |
 | person-role specials | speaker’s people / address set (an [exception](/plurality#person-role-x)) | *I and my people*; *you all* |
 | join `-rx` (`zarx`) | [unnamed group](/joins#unspecified-member-r-phrase) of members | *some ones* / *some of them* |
@@ -440,7 +442,9 @@ On each word that takes it, `-x` means the [set built on the word](/plurality#as
 | `/ɡ/`…`-x` | collective property: the set taken as one unit | the set as one pile |
 | inner words of a non-opaque span | group reference inside the span | `-x` on those inner words |
 
-The first six rows fall into two groups. On the first four, the word stands for the set itself. A noun gives a name and associates, or *some dogs* on a kind word (`zodozelx`), and a call addresses a group the same way (`yogozenx`). The speaker and listener words give the speaker's people (`uwenx`) and everyone you address (`awanx`). A join in `-r` stands for one member you aren't naming, and with `-x` it stands for an unnamed group of members: `zarx vowurol.` is *some of them walk*.
+The first eight rows fall into two groups. On the first six, the word stands for the set itself. A noun gives a name and associates, or *some dogs* on a kind word (`zodozelx`). A topic word and a holder take `-x` as a noun does: `xazozonx` makes Azozon and associates the topic, and a holder with `-x` gives the view of a person and their associates. A call addresses a group the same way (`yogozenx`).
+
+The speaker and listener words give the speaker's people (`uwenx`) and everyone you address (`awanx`). A join in `-r` stands for one member you aren't naming, and with `-x` it stands for an unnamed group of members: `zarx vowurol.` is *some of them walk*.
 
 On a verb or an adjective, `-x` doesn't say who is in the group. It takes the set as one unit: the event is one shared act, or the property holds of the set as one pile.
 

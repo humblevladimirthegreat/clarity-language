@@ -34,6 +34,7 @@ describe("enforce-bind-rows", () => {
     const expired = row("tagBoundExpired", "tagBoundExpired", { kind: "tag", state: "expired" });
     const unbound = row("numberResumeUnbound", "numberResumeUnbound", { kind: "number", state: "unbound" });
     const own = row("pointerOwnSlot", "pointerOwnSlot", { kind: "pointer", state: "ownSlot" });
+    const pinned = row("resumeSenseName", "resumeSenseName", { kind: "content", state: "pinnedName" });
     const anyTopic = row("anyTopic", "tagUnbound", { kind: "topic" });
     // The slots name the pronoun: tagUnbound as its row would state it, and a slot's pointer vowel read from the binding.
     const tagUnbound = row("tagUnbound", "tagUnbound", { kind: "tag", state: "unbound" }, [{ notEndings: ["l"] }]);
@@ -50,6 +51,9 @@ describe("enforce-bind-rows", () => {
       [unbound, bound(zalazun, "content"), undefined],
       [own, bound(zwuzor, "pointer", { part: "z", pointerVowel: "o", ownSlot: true }), "pointerOwnSlot"],
       [own, bound(zwuzor, "pointer", { part: "z", pointerVowel: "o", antecedent: zalazun }), undefined],
+      // A pin that resolve marked as after a name raises; a pin with no such name is the one you both know.
+      [pinned, bound(zalazun, "content", { pinnedName: true }), "resumeSenseName"],
+      [pinned, bound(zalazun, "content"), undefined],
       // A kind with no state is any binding of that kind.
       [anyTopic, bound(zalazun, "topic", { antecedent: zalazun }), "tagUnbound"],
       [tagUnbound, bound(zwar, "tag"), "tagUnbound"],

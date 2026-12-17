@@ -467,6 +467,8 @@ describe("solve: the turn's people and say words over frames (R4a-7 to R4a-12)",
     assert.match(program([["Bea", "yazozon. zawan vowurol. yalazun. zawanx vehohel."]]), /^holds\(ehohe\(z\(you\(alazu,azozo\)\)\)\) :- on\("t:3\.0"\)\.$/m);
     // One person called: *you all* is that person, as a name with `-x` is written as the name.
     assert.match(program([["Bea", "yazozon. zawanx vehohel."]]), /^holds\(ehohe\(z\(azozo\)\)\) :- on\("t:1\.0"\)\.$/m);
+    // collectives.md#vocatives-y: a `yawanx` call names no one, so *you all* after it is still the one called by name.
+    assert.match(program([["Bea", "yazozon. yawanx. zawanx vehohel."]]), /^holds\(ehohe\(z\(azozo\)\)\) :- on\("t:2\.0"\)\.$/m);
     // No call: everyone else in the conversation so far; singular *you* likewise names the other of two speakers.
     assert.match(program([["Bea", "zalazun vowurol."], ["Cy", "zawanx vehohel."]]), /^holds\(ehohe\(z\(sp\("Bea"\)\)\)\) :- on\("t:0\.1"\)\.$/m);
     assert.match(program([["Bea", "zalazun vowurol."], ["Cy", "zawan vehohel."]]), /^holds\(ehohe\(z\(sp\("Bea"\)\)\)\) :- on\("t:0\.1"\)\.$/m);

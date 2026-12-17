@@ -250,6 +250,10 @@ export class Translator {
         // The generic pronoun in a role is written as the name its word is (pronouns.md#generic-pronoun); as a holder it is
         // `generic` (translate-say.ts).
         if (t.sort === "generic") return this.term(thing(t.word), place, ctx);
+        // A share is the participant's part in the event, "not the participant" (pronouns.md#share): a term of its own,
+        // by the event's reading and the part, so two shares of one part are one term and nothing said of the part is
+        // said of the person. With no event in the log it is the pronoun's own constant, below.
+        if (t.share?.event && t.values?.["part"]) return `part(${str(t.share.event.id)},${t.values["part"]})`;
         // R4d-8 (stand-in-vowels.md#stand-in-back): a stand-in pointing back is the linked reading's claim, nested and not
         // claimed again, as the forward stand-in's dependent is written.
         const back = ctx.reading.links.find((l) => l.kind === "standInBack" && l.words.includes(t.word) && l.to);
@@ -567,7 +571,11 @@ export class Translator {
     const why = this.unrowed(reading);
     if (why) return this.leave(reading, why);
     // R4a-8: a call is read through `LogEntry.addressees`, so its frame is used; a reading with only a call claims nothing.
-    this.use(...reading.frames.filter((f) => f.key === "edge:vocative"));
+    const calls = reading.frames.filter((f) => f.key === "edge:vocative");
+    this.use(...calls);
+    // A call on the listener root (`yawanx`, collectives.md#vocatives-y) names no one, so the link that says who its
+    // party is adds no term either: it is read with its call.
+    this.use(...reading.links.filter((l) => calls.some((f) => f.party?.kind === "listener" && l.words.includes(f.party.word))));
     // Row 52: a written statement act word is used; it goes to the notes once the reading is written.
     const acts = reading.frames.filter(statementAct);
     this.use(...acts);

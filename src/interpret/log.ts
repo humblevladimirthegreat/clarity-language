@@ -204,7 +204,8 @@ function reread(log: Log, entries: LogEntry[], lastCount: number, tables: Classi
 /**
  * A turn's own calls: the call frames of its readings, one per call word. A call sits on the left edge of a parsed
  * utterance and frames each of its bodies, and an utterance runs on across host turns until a `/y/` word starts the next,
- * so a call is the turn's own only on the reading of its utterance's first body.
+ * so a call is the turn's own only on the reading of its utterance's first body. A call on the listener root
+ * (`yawanx`, collectives.md#vocatives-y) calls the people already addressed, so it is no call of the turn's own.
  */
 function callsOf(entry: LogEntry, turn: number): Addressee[] {
   const out: Addressee[] = [];
@@ -212,7 +213,7 @@ function callsOf(entry: LogEntry, turn: number): Addressee[] {
   for (const reading of entry.readings) {
     if (reading.source.body !== 0) continue;
     for (const frame of reading.frames) {
-      if (frame.key !== "edge:vocative" || !frame.party || seen.has(frame.words[0]?.at)) continue;
+      if (frame.key !== "edge:vocative" || !frame.party || frame.party.kind === "listener" || seen.has(frame.words[0]?.at)) continue;
       seen.add(frame.words[0]?.at);
       out.push({ kind: "call", party: frame.party, frame, turn });
     }

@@ -25,16 +25,24 @@ function isCstNode(element: CstElement): element is CstNode {
   return "children" in element;
 }
 
+/**
+ * The seam families a learner writes with a mid-word `x`: the words of `word.family.x`, homed on
+ * compounds.md#two-roots-one-word. The others (a role pointer, a sake word, a reach vowel, a lateral, a holder, a role
+ * compound) have no `x` at the seam and are taught before that section or apart from it.
+ */
+const X_SPELLED: ReadonlySet<XFamily["xFamily"]> = new Set<XFamily["xFamily"]>(["compound", "ability", "numeric", "hookPrefix"]);
+
 /** Construction IDs a word carries on its own (`word.*`), independent of its slot. */
 export function wordConstructions(word: LexWord): string[] {
   // A closed overlay is its own construction (its home is the overlay row's anchor).
-  // A role pointer is taught with the pronouns, long before the other mid-word `x` families.
-  const pointer = word.family.kind === "x" && word.family.xFamily === "pointer";
+  // A seam word with no mid-word `x` traces its `word.xFamily.*` id alone, in place of `word.family.x`.
+  const seam = word.family.kind === "x" ? word.family.xFamily : undefined;
+  const spelledX = seam !== undefined && X_SPELLED.has(seam);
   const ids = [
-    pointer ? "word.xFamily.pointer" : `word.family.${word.family.kind}`,
+    seam !== undefined && !spelledX ? `word.xFamily.${seam}` : `word.family.${word.family.kind}`,
     word.overlay ? overlayConstructionId(word.overlay) : `word.reading.${word.reading}`,
   ];
-  if (word.family.kind === "x" && !pointer) ids.push(`word.xFamily.${word.family.xFamily}`);
+  if (spelledX) ids.push(`word.xFamily.${seam}`);
   if (word.ending) ids.push(`word.ending.${word.ending}`);
   if (word.plural && word.pos) ids.push(`word.plural.${word.pos}`);
   if (word.gl) ids.push("word.gl");

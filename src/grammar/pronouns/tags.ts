@@ -71,8 +71,10 @@ export const grammar = {
       cite: [
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag with `-l` right after a phrase in the same role names that phrase." },
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "You assign it the way you assign `-l`, right after a person phrase in the same role (`zeyel`, or a kin or role noun), so `zeyel zwan` is *a person, call her A*." },
+        // A pseudonym on a thing is odd for what the word means, which no lexical class tells apart, so the form parses.
+        { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "On a company, a town, or a dog, `zwan` is odd: `zodozel zwan` treats the dog as someone with a name to keep back." },
       ],
-      accept: ["zodozel zwal vowurol.", "zeyel zwan vowurol.", "zazozon zwal vowurol. zwarx veruvol.", "zodozelx zwal vowurol."],
+      accept: ["zodozel zwal vowurol.", "zeyel zwan vowurol.", "zodozel zwan vowurol.", "zazozon zwal vowurol. zwarx veruvol.", "zodozelx zwal vowurol."],
       reject: [],
     },
     // A tag after an ordinary list's join word names the whole group (`np-rules.ts`, `groupTag`, the `Tagged` end);
@@ -296,8 +298,6 @@ export const grammar = {
       { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A placeholder stands for no one in particular: `zwal` is *suppose A*, a variable.", why: "It gives a meaning; it states no rule on forms." },
       { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "And `zwan` is always the tag and never someone's name, as no root begins with `w`.", why: "The word grammar's shape (word.peggy), which no row of this batch states." },
     ],
-    pending: [
-      { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A pseudonym names people only.", why: "The engine accepts `-n` on a non-person phrase (`zodozel zwan vowurol.`), and no reading class marks a person phrase." },
-    ],
+    pending: [],
   },
 } satisfies GrammarFile;

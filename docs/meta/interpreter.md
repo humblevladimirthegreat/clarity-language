@@ -44,7 +44,7 @@ Every reader switches on a construction's **classification key**. A grammar row 
 3. **Frame order.** The scope stage gives each clause-like unit a scope record of its whole-clause frames; the reader copies the record and itself places only a frame that reaches less than a clause. Each pair is one of four kinds by the [pair table](#pair-table): *commutes* (nothing recorded), *fixed by word shape* or *fixed by a rule* (in `order`, citing the section that fixes it), or *unsettled* (in `unordered`). No reader, consumer or host picks an order for an unsettled pair, since settling one is a grammar decision (`src/interpret/read.test.ts`, `src/interpret/equal.test.ts`).
 4. **Not stated stays empty.** A missing source, holder or closure is absent from the reading, not defaulted. No test pins this rule.
 5. **Pointers, not copies.** Every frame, detail and term keeps its `LexWord`s, so a consumer can show the text, the gloss and the position (`src/interpret/coverage.test.ts`).
-6. **Pronouns keep both ends.** A pronoun term holds the resolver's `AnaphorBind` and, when bound, its antecedent's term; the reader binds none itself (`src/interpret/read.test.ts`, `src/interpret/log.test.ts`).
+6. **Pronouns keep both ends.** A pronoun term holds the resolver's `AnaphorBind` and, when bound, its antecedent's term; the reader binds none itself (`src/interpret/read.test.ts`, `src/interpret/log.test.ts`). A [share](../grammar/beginner/pronouns.md#share) holds no antecedent: it is the participant's part in the event, so its term holds whose part it is and the event's reading (`share`), and nothing that follows an antecedent reaches the person through it. The matcher fits a share only to a share of the same part of the same event (`src/interpret/match.test.ts`).
 7. **Numbers stay stems.** A number word keeps its stem in the reading, with its value beside it in `values` for comparison (`src/interpret/read-values.test.ts`).
 8. **No row is an unknown frame.** A construction with no key in `CLASSES` becomes an `unknown` frame and an `unread` entry (`src/interpret/read-clauses.test.ts`, `src/interpret/sweep.test.ts`).
 9. **A short reply rebuilds the clause before.** A verbless body that the parser reads as a short reply, or a lone verb that fills a verb blank, gets the clause of the sentence before with its own words put in. The earlier reading stays as said: a part the reply changes is copied (`src/interpret/read-reply.test.ts`, `src/interpret/solve-replies.test.ts`).
@@ -105,6 +105,8 @@ The engine's own decisions:
 |------|---------|
 | `addressees` | Who a turn is for: its own calls, else the speaker's last call since a goodbye, else the other of two speakers |
 | turn persons | A turn's `speaker`, `listener` and `we` as opaque ids, from `turnPersons`. `ask` and the solver both take them from it, so both fit the same people |
+
+- A call on the listener root (`yawanx`, [vocatives](../grammar/intermediate/collectives.md#vocatives-y)) names no one. Its party is a listener term, no *you* resolves to it, and it is no call of the turn's own, so the turn keeps the addressees it had (`src/interpret/read.test.ts`, `src/interpret/log.test.ts`).
 
 ## Matching
 

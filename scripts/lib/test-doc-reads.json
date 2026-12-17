@@ -4615,7 +4615,7 @@
     "tracked": true
   },
   "src/interpret/log.test.ts": {
-    "hash": "f544a94b12c5",
+    "hash": "031721f294e7",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4626,7 +4626,7 @@
     "tracked": true
   },
   "src/interpret/match.test.ts": {
-    "hash": "2034a3e535aa",
+    "hash": "d7582ad4350c",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4739,7 +4739,7 @@
     "tracked": true
   },
   "src/interpret/read.test.ts": {
-    "hash": "24fbbe48a6d2",
+    "hash": "970e18ff8d34",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4828,7 +4828,7 @@
     "tracked": true
   },
   "src/interpret/solve-fns.test.ts": {
-    "hash": "1687b78523d4",
+    "hash": "1b816aa940d2",
     "reads": [
       "tsconfig.json"
     ],
@@ -4876,7 +4876,7 @@
     "tracked": true
   },
   "src/interpret/solve.test.ts": {
-    "hash": "9e4f4d5b3c4d",
+    "hash": "5f0c0f7e2454",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5061,7 +5061,7 @@
     "tracked": true
   },
   "src/interpret/translate.test.ts": {
-    "hash": "eb8c8d0fae7c",
+    "hash": "f7c2967310c1",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5594,7 +5594,7 @@
     "tracked": true
   },
   "src/parse/construction-registry.test.ts": {
-    "hash": "ed4f5eb3acbb",
+    "hash": "be197854eeba",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5653,7 +5653,7 @@
     "tracked": true
   },
   "src/parse/enforce-bind-rows.test.ts": {
-    "hash": "be618bcecdd2",
+    "hash": "9cea274e3d90",
     "reads": [
       "tsconfig.json"
     ],
@@ -5838,7 +5838,7 @@
     "tracked": true
   },
   "src/parse/resolve.test.ts": {
-    "hash": "e812224ea562",
+    "hash": "1bc1449a17c8",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6325,7 +6325,7 @@
     "tracked": true
   },
   "src/realize/realize-turn.test.ts": {
-    "hash": "e0d1d0047544",
+    "hash": "43ce241cadf1",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

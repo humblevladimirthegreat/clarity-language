@@ -7,7 +7,8 @@
  *
  * - Verb by root; roles by letter, never by word order; a role the query leaves out matches anything.
  * - Terms by the host's referent when both resolve; otherwise by root, the query's details a subset of the target's. A
- *   pronoun matches through its antecedent. A literal matches by exact payload. A number matches by its value
+ *   pronoun matches through its antecedent; a share (pronouns.md#share) has none, and fits only a share of the same
+ *   part of the same event. A literal matches by exact payload. A number matches by its value
  *   (`value.ts`), so the written and the spoken form of one number match. A speaker or listener term matches only the
  *   same turn's person, when the sites name it ({@link TermSite}).
  * - A blank in the query binds to the target's term in that place.
@@ -301,6 +302,13 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
       return q === undefined || t === undefined || q === t;
     }
     case "pronoun":
+      // A share fits a share of the same part of the same event (pronouns.md#share): the part and the reach as said
+      // (role-parts.md#reach), the event by its claim. It never fits the participant, whose part it is.
+      if (query.share || (target.kind === "pronoun" && target.share)) {
+        if (target.kind !== "pronoun" || !query.share?.event || !target.share?.event) return false;
+        if (query.values?.["part"] !== target.values?.["part"] || query.values?.["reach"] !== target.values?.["reach"]) return false;
+        return claimMatch(query.share.event.claim, target.share.event.claim, state, `${at}/share`);
+      }
       // The generic pronoun fits the generic pronoun (pronouns.md#generic-pronoun); another unbound pronoun has no
       // antecedent to match through.
       return query.sort === "generic" && target.kind === "pronoun" && target.sort === "generic";

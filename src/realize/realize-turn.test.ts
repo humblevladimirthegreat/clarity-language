@@ -18,5 +18,7 @@ describe("realizeTurn", () => {
   it("spells a resume after the turn's earlier lines (resume-sense.md), and a call that resumes a house name after the call it resumes (glosses.md#house-cast)", () => {
     assert.deepEqual(realized("zazozon varowem. zalazun hazozor vemowul."), ["zazozon varowem.", "zalazun hazozor vemowul."]);
     assert.deepEqual(realized("yazozon. yazozor."), ["yazozon.", "yazozor."]);
+    // A call to the people already addressed is the listener root under `/y/` (collectives.md#vocatives-y).
+    assert.deepEqual(realized("yazozon. yawanx."), ["yazozon.", "yawanx."]);
   });
 });
