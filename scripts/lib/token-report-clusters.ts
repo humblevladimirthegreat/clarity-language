@@ -238,8 +238,9 @@ export function gitTextAt(mainRoot: string, sessions: readonly GrowthSession[], 
     try {
       return fs.readFileSync(path.join(mainRoot, file), "utf8");
     } catch (error) {
-      // fallback: optional data, a file since deleted has no text now; any other read error throws
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+      // fallback: optional data, a file since deleted, or a folder a Read named, has no text now; any other read error throws
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code === "ENOENT" || code === "EISDIR") return null;
       throw error;
     }
   };

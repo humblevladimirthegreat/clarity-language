@@ -38,7 +38,7 @@ function datedCommit({ git, write }: SceneSetup, files: Record<string, string>, 
 export const SCENES = defineScenes("token-report-clusters", {
   /**
    * The phase's C1 and C2 commits, on the session's day (the first commit, of the recorder's date, is out of `--since`); C2's blob
-   * of `scripts/b.ts` is deleted from the store, so git cannot read it; `scripts/c.ts` is edited since.
+   * of `scripts/b.ts` is deleted from the store, so git cannot read it; `scripts/c.ts` is edited since; `scripts` is a folder.
    */
   commits: {
     repo: { files: { "scripts/c.ts": "c at start\n" } },
@@ -56,6 +56,7 @@ export const SCENES = defineScenes("token-report-clusters", {
         a: [textAt("scripts/a.ts", PHASE[4]!), textAt("scripts/a.ts", PHASE[4]!)],
         gone: textAt("scripts/gone.ts", PHASE[7]!),
         c: textAt("scripts/c.ts", PHASE[0]!),
+        folder: textAt("scripts", PHASE[0]!),
         b: caught(() => textAt("scripts/b.ts", PHASE[7]!)),
       };
     },

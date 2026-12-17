@@ -124,9 +124,9 @@ describe("cluster growth", () => {
 });
 
 describe("gitTextAt", () => {
-  it("reads a file as it stood at the commit a call made, else as it is now, asking git once per file and commit, and throws on any other git failure", () => {
+  it("reads a file as it stood at the commit a call made, else as it is now (a deleted file or a folder as no text), asking git once per file and commit, and throws on any other git failure", () => {
     const { result: { b, ...rest }, root } = replay(SCENES, "commits");
-    assert.deepEqual(rest, { a: ["a at C1", "a at C1"], gone: null, c: "c now\n" });
+    assert.deepEqual(rest, { a: ["a at C1", "a at C1"], gone: null, c: "c now\n", folder: null });
     assert.match(String(b), new RegExp(`^git show \\w{10}:scripts/b\\.ts in ${root}: fatal: bad object \\w{10}:scripts/b\\.ts$`));
   });
 
