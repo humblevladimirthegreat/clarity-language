@@ -4,6 +4,7 @@
  * join-relations, kind `join_relation`, one job per sense form, shared by `/ɡ/` and `/h/`). The reader gives a hook or a
  * join-relation by its job, the solver reads the job, and the realizer goes back from the job to the row's form or
  * gloss; all three import the generated file, since the reader is bundled for the docs site and may not load a CSV.
+ * Every inventory row has a job, and the rows of other kinds are left out, since no reader reads them by one.
  * Keys are sorted, so the output depends only on the rows.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -38,8 +39,7 @@ export function renderInventoryJobs(closed: readonly ClosedWordRow[], overlays: 
   const hookJob = new Map<string, string>();
   const hookForm = new Map<string, string>();
   for (const row of closed) {
-    if (!row.job) continue;
-    if (row.kind !== "discourse-hook") throw new Error(`inventory jobs: closed word ${row.form} (${row.kind}) has a job, and only discourse hooks are read by one`);
+    if (row.kind !== "discourse-hook" || !row.job) continue;
     claim(hookJob, row.form, row.job, "hook form");
     claim(hookForm, row.job, row.form, "hook job");
   }
@@ -47,8 +47,7 @@ export function renderInventoryJobs(closed: readonly ClosedWordRow[], overlays: 
   const joinSense = new Map<string, string>();
   const joinGloss = new Map<string, Map<string, string>>();
   for (const row of overlays) {
-    if (!row.job) continue;
-    if (row.kind !== "join_relation") throw new Error(`inventory jobs: overlay ${row.senseForm} ${row.pos} (${row.kind}) has a job, and only join-relations are read by one`);
+    if (row.kind !== "join_relation" || !row.job) continue;
     claim(joinJob, row.senseForm, row.job, "join-relation sense form");
     claim(joinSense, row.job, row.senseForm, "join-relation job");
     const glosses = joinGloss.get(row.job) ?? new Map<string, string>();

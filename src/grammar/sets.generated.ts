@@ -49,9 +49,22 @@ export type ClosedLinkerMember =
   | "xugohul"
   | "xugohum"
   | "xugorom";
+/** The job ids the `closed.linker` set's rows carry. */
+export type ClosedLinkerJob =
+  | "but"
+  | "byTheWay"
+  | "however"
+  | "itFollows"
+  | "meanwhile"
+  | "nevertheless"
+  | "next"
+  | "onTheContrary"
+  | "therefore";
 
 /** The members of the `closed.pointBackHook` set. */
 export type ClosedPointBackHookMember = "aer" | "aor" | "uer";
+/** The job ids the `closed.pointBackHook` set's rows carry. */
+export type ClosedPointBackHookJob = "onIt" | "throughThere" | "withIt";
 
 /** The members of the `closed.polar` set. */
 export type ClosedPolarMember =
@@ -74,24 +87,72 @@ export type ClosedPolarMember =
   | "yuol"
   | "yuom"
   | "yuor";
+/** The job ids the `closed.polar` set's rows carry. */
+export type ClosedPolarJob =
+  | "accept"
+  | "acceptForNow"
+  | "acceptReluctantly"
+  | "complicated"
+  | "no"
+  | "noForNow"
+  | "notApplicable"
+  | "notApplicableForNow"
+  | "passForNow"
+  | "ratherNotSay"
+  | "refuse"
+  | "rejectForNow"
+  | "rejectOption"
+  | "rejectOptionSoftly"
+  | "thinkNot"
+  | "thinkSo"
+  | "wonder"
+  | "yes"
+  | "yesForNow";
 
 /** The members of the `closed.pronoun` set. */
 export type ClosedPronounMember = "alen" | "awan" | "awanx" | "ayan" | "ayanx" | "eyen" | "uwen" | "uwenx";
+/** The job ids the `closed.pronoun` set's rows carry. */
+export type ClosedPronounJob =
+  | "allOfUs"
+  | "generic"
+  | "listener"
+  | "meAndMine"
+  | "speaker"
+  | "topic"
+  | "youAll"
+  | "youAndMe";
 
 /** The members of the `closed.stance` set. */
 export type ClosedStanceMember = "yam" | "yar" | "yer" | "yom" | "yor" | "yum" | "yur";
+/** The job ids the `closed.stance` set's rows carry. */
+export type ClosedStanceJob =
+  | "asThingsStand"
+  | "forWhatItsWorth"
+  | "holdOff"
+  | "justChecking"
+  | "please"
+  | "pleaseDont"
+  | "untilToldOtherwise";
 
 /** The members of the `closed.turn` set. */
 export type ClosedTurnMember = "yal" | "yel" | "yol" | "yul";
+/** The job ids the `closed.turn` set's rows carry. */
+export type ClosedTurnJob = "command" | "prohibition" | "question" | "statement";
 
 /** The members of the `overlay.ability` set. */
 export type OverlayAbilityMember = "odam";
+/** The job ids the `overlay.ability` set's rows carry. */
+export type OverlayAbilityJob = "ability";
 
 /** The members of the `overlay.attempt` set. */
 export type OverlayAttemptMember = "owal" | "owam" | "owar";
+/** The job ids the `overlay.attempt` set's rows carry. */
+export type OverlayAttemptJob = "attemptCommitted" | "attemptRealGo" | "attemptTrial";
 
 /** The members of the `overlay.cause` set. */
 export type OverlayCauseMember = "ewom";
+/** The job ids the `overlay.cause` set's rows carry. */
+export type OverlayCauseJob = "cause";
 
 /** The members of the `overlay.clauseHinge` set. */
 export type OverlayClauseHingeMember =
@@ -119,9 +180,37 @@ export type OverlayClauseHingeMember =
   | "unom"
   | "unor"
   | "uvahum";
+/** The job ids the `overlay.clauseHinge` set's rows carry. */
+export type OverlayClauseHingeJob =
+  | "after"
+  | "although"
+  | "asOfBookmark"
+  | "asOfBookmarkResume"
+  | "asOfLedger"
+  | "asOfLedgerResume"
+  | "because"
+  | "becauseFault"
+  | "becauseShare"
+  | "before"
+  | "by"
+  | "if"
+  | "iff"
+  | "iffEnough"
+  | "iffNeeded"
+  | "onlyIf"
+  | "sameRoleAfter"
+  | "sameRoleBefore"
+  | "soResult"
+  | "soThat"
+  | "soThatOnly"
+  | "until"
+  | "while"
+  | "whileOnly";
 
 /** The members of the `overlay.decision` set. */
 export type OverlayDecisionMember = "ogel" | "ogem" | "oger";
+/** The job ids the `overlay.decision` set's rows carry. */
+export type OverlayDecisionJob = "decision" | "decisionIrreversible" | "decisionTemporary";
 
 /** The members of the `overlay.evidential` set. */
 export type OverlayEvidentialMember =
@@ -146,15 +235,44 @@ export type OverlayEvidentialMember =
   | "ugel"
   | "ugem"
   | "uger";
+/** The job ids the `overlay.evidential` set's rows carry. */
+export type OverlayEvidentialJob =
+  | "clues"
+  | "cluesStrong"
+  | "cluesWeak"
+  | "deduced"
+  | "deducedStrong"
+  | "deducedWeak"
+  | "intuition"
+  | "intuitionStrong"
+  | "intuitionWeak"
+  | "live"
+  | "liveStrong"
+  | "liveWeak"
+  | "memory"
+  | "memoryStrong"
+  | "memoryWeak"
+  | "pattern"
+  | "patternStrong"
+  | "patternWeak"
+  | "reported"
+  | "reportedStrong"
+  | "reportedWeak";
 
 /** The members of the `overlay.exchange` set. */
 export type OverlayExchangeMember = "eham";
+/** The job ids the `overlay.exchange` set's rows carry. */
+export type OverlayExchangeJob = "inExchangeFor";
 
 /** The members of the `overlay.formerClimate` set. */
 export type OverlayFormerClimateMember = "elam";
+/** The job ids the `overlay.formerClimate` set's rows carry. */
+export type OverlayFormerClimateJob = "former";
 
 /** The members of the `overlay.identity` set. */
 export type OverlayIdentityMember = "orel";
+/** The job ids the `overlay.identity` set's rows carry. */
+export type OverlayIdentityJob = "identity";
 
 /** The members of the `overlay.joinRelation` set. */
 export type OverlayJoinRelationMember = "aen" | "an" | "aon" | "en" | "oen" | "on" | "uan" | "uen" | "un" | "uon";
@@ -173,30 +291,58 @@ export type OverlayJoinRelationJob =
 
 /** The members of the `overlay.likeness` set. */
 export type OverlayLikenessMember = "ewel" | "ewem";
+/** The job ids the `overlay.likeness` set's rows carry. */
+export type OverlayLikenessJob = "like" | "likeClosed";
 
 /** The members of the `overlay.listVerb` set. */
 export type OverlayListVerbMember = "aen" | "an" | "aon" | "en" | "oen" | "on" | "uan" | "uen" | "un" | "uon";
+/** The job ids the `overlay.listVerb` set's rows carry. */
+export type OverlayListVerbJob =
+  | "bars"
+  | "chooses"
+  | "denies"
+  | "deprioritizes"
+  | "equates"
+  | "excludes"
+  | "includes"
+  | "picks"
+  | "prioritizes"
+  | "startsWith";
 
 /** The members of the `overlay.locative` set. */
 export type OverlayLocativeMember = "avunam" | "edam" | "egalom" | "erahom" | "evam" | "ohom" | "uzurum";
+/** The job ids the `overlay.locative` set's rows carry. */
+export type OverlayLocativeJob = "across" | "along" | "around" | "between" | "beyond" | "opposite" | "past";
 
 /** The members of the `overlay.may` set. */
 export type OverlayMayMember = "omal" | "omam" | "omar";
+/** The job ids the `overlay.may` set's rows carry. */
+export type OverlayMayJob = "may" | "mayFindOut" | "mayWhoKnows";
 
 /** The members of the `overlay.mention` set. */
 export type OverlayMentionMember = "egol" | "egon";
+/** The job ids the `overlay.mention` set's rows carry. */
+export type OverlayMentionJob = "mention" | "nameMention";
 
 /** The members of the `overlay.mirative` set. */
 export type OverlayMirativeMember = "emel" | "emem" | "emer";
+/** The job ids the `overlay.mirative` set's rows carry. */
+export type OverlayMirativeJob = "mirative" | "mirativeFirm" | "mirativeMild";
 
 /** The members of the `overlay.notional` set. */
 export type OverlayNotionalMember = "eyul" | "eyum" | "eyur";
+/** The job ids the `overlay.notional` set's rows carry. */
+export type OverlayNotionalJob = "notional" | "notionalRehearse" | "notionalSuppose";
 
 /** The members of the `overlay.ofRelation` set. */
 export type OverlayOfRelationMember = "adam" | "aham" | "ehugom" | "obom" | "ozowum" | "ulom" | "uvam";
+/** The job ids the `overlay.ofRelation` set's rows carry. */
+export type OverlayOfRelationJob = "about" | "contents" | "depiction" | "material" | "origin" | "partOf" | "pieceOf";
 
 /** The members of the `overlay.pairing` set. */
 export type OverlayPairingMember = "ubam";
+/** The job ids the `overlay.pairing` set's rows carry. */
+export type OverlayPairingJob = "respectively";
 
 /** The members of the `overlay.phasal` set. */
 export type OverlayPhasalMember =
@@ -212,27 +358,64 @@ export type OverlayPhasalMember =
   | "uvul"
   | "uvum"
   | "uvur";
+/** The job ids the `overlay.phasal` set's rows carry. */
+export type OverlayPhasalJob =
+  | "already"
+  | "alreadyForNow"
+  | "alreadyLasting"
+  | "noLonger"
+  | "noLongerForNow"
+  | "noLongerLasting"
+  | "notYet"
+  | "notYetMaybeNever"
+  | "notYetSure"
+  | "still"
+  | "stillForNow"
+  | "stillLasting";
 
 /** The members of the `overlay.plan` set. */
 export type OverlayPlanMember = "agol" | "agom" | "agor";
+/** The job ids the `overlay.plan` set's rows carry. */
+export type OverlayPlanJob = "planAtlas" | "planItinerary" | "planSketch";
 
 /** The members of the `overlay.proxy` set. */
 export type OverlayProxyMember = "anem";
+/** The job ids the `overlay.proxy` set's rows carry. */
+export type OverlayProxyJob = "onBehalfOf";
 
 /** The members of the `overlay.residue` set. */
 export type OverlayResidueMember = "aram";
+/** The job ids the `overlay.residue` set's rows carry. */
+export type OverlayResidueJob = "residue";
 
 /** The members of the `overlay.sake` set. */
 export type OverlaySakeMember = "awem" | "ewam" | "obam" | "odem" | "owem" | "udam" | "unam" | "urom" | "uwam";
+/** The job ids the `overlay.sake` set's rows carry. */
+export type OverlaySakeJob =
+  | "anySake"
+  | "autonomy"
+  | "beneficence"
+  | "competence"
+  | "physical"
+  | "pleasure"
+  | "purpose"
+  | "relatedness"
+  | "understanding";
 
 /** The members of the `overlay.stimulus` set. */
 export type OverlayStimulusMember = "oyom";
+/** The job ids the `overlay.stimulus` set's rows carry. */
+export type OverlayStimulusJob = "stimulus";
 
 /** The members of the `overlay.unpicked` set. */
 export type OverlayUnpickedMember = "ohevem";
+/** The job ids the `overlay.unpicked` set's rows carry. */
+export type OverlayUnpickedJob = "unpicked";
 
 /** The members of the `overlay.want` set. */
 export type OverlayWantMember = "alol" | "alom" | "alor";
+/** The job ids the `overlay.want` set's rows carry. */
+export type OverlayWantJob = "wantLasting" | "wantPassing" | "wantTheseDays";
 
 /** The members of the `parser.BAR_SERIES` set. */
 export type ParserBarSeriesMember = "o" | "oe" | "uo";
@@ -767,32 +950,207 @@ export type SetName =
 
 /** Every job id on an inventory row (`closed.*`, `overlay.*`); a parser set's jobs keep their own union. */
 export type JobId =
+  | "ability"
+  | "about"
+  | "accept"
+  | "acceptForNow"
+  | "acceptReluctantly"
+  | "across"
   | "add"
   | "addOpen"
   | "addToEarlier"
+  | "after"
   | "against"
+  | "allOfUs"
+  | "along"
+  | "already"
+  | "alreadyForNow"
+  | "alreadyLasting"
+  | "although"
+  | "anySake"
   | "anythingBut"
+  | "around"
+  | "asOfBookmark"
+  | "asOfBookmarkResume"
+  | "asOfLedger"
+  | "asOfLedgerResume"
+  | "asThingsStand"
+  | "attemptCommitted"
+  | "attemptRealGo"
+  | "attemptTrial"
+  | "autonomy"
   | "backToMain"
+  | "bars"
+  | "because"
+  | "becauseFault"
+  | "becauseShare"
+  | "before"
+  | "beneficence"
+  | "between"
+  | "beyond"
+  | "but"
+  | "by"
+  | "byTheWay"
+  | "cause"
+  | "chooses"
+  | "clues"
+  | "cluesStrong"
+  | "cluesWeak"
+  | "command"
+  | "competence"
+  | "complicated"
+  | "contents"
+  | "decision"
+  | "decisionIrreversible"
+  | "decisionTemporary"
+  | "deduced"
+  | "deducedStrong"
+  | "deducedWeak"
+  | "denies"
+  | "depiction"
   | "deprioritize"
+  | "deprioritizes"
   | "dropLast"
+  | "equates"
   | "except"
   | "exceptOpen"
+  | "excludes"
+  | "forWhatItsWorth"
+  | "former"
+  | "generic"
   | "goFurther"
   | "goFurtherOpen"
+  | "holdOff"
+  | "however"
+  | "identity"
+  | "if"
+  | "iff"
+  | "iffEnough"
+  | "iffNeeded"
+  | "inExchangeFor"
   | "include"
+  | "includes"
   | "instance"
   | "instanceOpen"
+  | "intuition"
+  | "intuitionStrong"
+  | "intuitionWeak"
+  | "itFollows"
+  | "justChecking"
+  | "like"
+  | "likeClosed"
+  | "listener"
+  | "live"
+  | "liveStrong"
+  | "liveWeak"
+  | "material"
+  | "may"
+  | "mayFindOut"
+  | "mayWhoKnows"
+  | "meAndMine"
+  | "meanwhile"
+  | "memory"
+  | "memoryStrong"
+  | "memoryWeak"
+  | "mention"
+  | "mirative"
+  | "mirativeFirm"
+  | "mirativeMild"
+  | "nameMention"
+  | "nevertheless"
+  | "next"
+  | "no"
+  | "noForNow"
+  | "noLonger"
+  | "noLongerForNow"
+  | "noLongerLasting"
+  | "notApplicable"
+  | "notApplicableForNow"
+  | "notYet"
+  | "notYetMaybeNever"
+  | "notYetSure"
+  | "notional"
+  | "notionalRehearse"
+  | "notionalSuppose"
   | "onAPar"
+  | "onBehalfOf"
+  | "onIt"
+  | "onTheContrary"
+  | "onlyIf"
   | "openTo"
+  | "opposite"
+  | "origin"
+  | "partOf"
+  | "passForNow"
+  | "past"
+  | "pattern"
+  | "patternStrong"
+  | "patternWeak"
+  | "physical"
+  | "picks"
+  | "pieceOf"
+  | "planAtlas"
+  | "planItinerary"
+  | "planSketch"
+  | "please"
+  | "pleaseDont"
+  | "pleasure"
   | "prioritize"
+  | "prioritizes"
+  | "prohibition"
+  | "purpose"
+  | "question"
+  | "ratherNotSay"
+  | "refuse"
+  | "rejectForNow"
+  | "rejectOption"
+  | "rejectOptionSoftly"
+  | "relatedness"
   | "replace"
   | "replaceOpen"
+  | "reported"
+  | "reportedStrong"
+  | "reportedWeak"
+  | "residue"
+  | "respectively"
   | "restate"
   | "reword"
   | "rewordOpen"
+  | "sameRoleAfter"
+  | "sameRoleBefore"
+  | "soResult"
+  | "soThat"
+  | "soThatOnly"
   | "soleFor"
+  | "speaker"
   | "startWith"
-  | "without";
+  | "startsWith"
+  | "statement"
+  | "still"
+  | "stillForNow"
+  | "stillLasting"
+  | "stimulus"
+  | "therefore"
+  | "thinkNot"
+  | "thinkSo"
+  | "throughThere"
+  | "topic"
+  | "understanding"
+  | "unpicked"
+  | "until"
+  | "untilToldOtherwise"
+  | "wantLasting"
+  | "wantPassing"
+  | "wantTheseDays"
+  | "while"
+  | "whileOnly"
+  | "withIt"
+  | "without"
+  | "wonder"
+  | "yes"
+  | "yesForNow"
+  | "youAll"
+  | "youAndMe";
 
 /** Each set's members (and jobs, where it has them), for tools that read them at run time. */
 export const GRAMMAR_SETS = {
@@ -805,57 +1163,88 @@ export const GRAMMAR_SETS = {
   },
   "closed.linker": {
     members: ["xahol", "xahom", "xavedam", "xevewom", "xezel", "xezem", "xugohul", "xugohum", "xugorom"],
+    jobs: [
+      "but", "byTheWay", "however", "itFollows", "meanwhile", "nevertheless", "next", "onTheContrary", "therefore",
+    ],
   },
   "closed.pointBackHook": {
     members: ["aer", "aor", "uer"],
+    jobs: ["onIt", "throughThere", "withIt"],
   },
   "closed.polar": {
     members: [
       "yael", "yaem", "yaer", "yaol", "yaom", "yaor", "yem", "yoel", "yoem", "yoer", "yual", "yuam", "yuar", "yuel",
       "yuem", "yuer", "yuol", "yuom", "yuor",
     ],
+    jobs: [
+      "accept", "acceptForNow", "acceptReluctantly", "complicated", "no", "noForNow", "notApplicable",
+      "notApplicableForNow", "passForNow", "ratherNotSay", "refuse", "rejectForNow", "rejectOption",
+      "rejectOptionSoftly", "thinkNot", "thinkSo", "wonder", "yes", "yesForNow",
+    ],
   },
   "closed.pronoun": {
     members: ["alen", "awan", "awanx", "ayan", "ayanx", "eyen", "uwen", "uwenx"],
+    jobs: ["allOfUs", "generic", "listener", "meAndMine", "speaker", "topic", "youAll", "youAndMe"],
   },
   "closed.stance": {
     members: ["yam", "yar", "yer", "yom", "yor", "yum", "yur"],
+    jobs: [
+      "asThingsStand", "forWhatItsWorth", "holdOff", "justChecking", "please", "pleaseDont", "untilToldOtherwise",
+    ],
   },
   "closed.turn": {
     members: ["yal", "yel", "yol", "yul"],
+    jobs: ["command", "prohibition", "question", "statement"],
   },
   "overlay.ability": {
     members: ["odam"],
+    jobs: ["ability"],
   },
   "overlay.attempt": {
     members: ["owal", "owam", "owar"],
+    jobs: ["attemptCommitted", "attemptRealGo", "attemptTrial"],
   },
   "overlay.cause": {
     members: ["ewom"],
+    jobs: ["cause"],
   },
   "overlay.clauseHinge": {
     members: [
       "abal", "abam", "ahom", "ahul", "ahum", "ahur", "alal", "alam", "arum", "ebel", "ebem", "enam", "enar", "erol",
       "erom", "ewum", "ezem", "ohel", "ohem", "oval", "ovam", "unom", "unor", "uvahum",
     ],
+    jobs: [
+      "after", "although", "asOfBookmark", "asOfBookmarkResume", "asOfLedger", "asOfLedgerResume", "because",
+      "becauseFault", "becauseShare", "before", "by", "if", "iff", "iffEnough", "iffNeeded", "onlyIf", "sameRoleAfter",
+      "sameRoleBefore", "soResult", "soThat", "soThatOnly", "until", "while", "whileOnly",
+    ],
   },
   "overlay.decision": {
     members: ["ogel", "ogem", "oger"],
+    jobs: ["decision", "decisionIrreversible", "decisionTemporary"],
   },
   "overlay.evidential": {
     members: [
       "abel", "abem", "aber", "anal", "anam", "anar", "ebal", "ebam", "ebar", "evul", "evum", "evur", "eyol", "eyom",
       "eyor", "ubol", "ubom", "ubor", "ugel", "ugem", "uger",
     ],
+    jobs: [
+      "clues", "cluesStrong", "cluesWeak", "deduced", "deducedStrong", "deducedWeak", "intuition", "intuitionStrong",
+      "intuitionWeak", "live", "liveStrong", "liveWeak", "memory", "memoryStrong", "memoryWeak", "pattern",
+      "patternStrong", "patternWeak", "reported", "reportedStrong", "reportedWeak",
+    ],
   },
   "overlay.exchange": {
     members: ["eham"],
+    jobs: ["inExchangeFor"],
   },
   "overlay.formerClimate": {
     members: ["elam"],
+    jobs: ["former"],
   },
   "overlay.identity": {
     members: ["orel"],
+    jobs: ["identity"],
   },
   "overlay.joinRelation": {
     members: ["aen", "an", "aon", "en", "oen", "on", "uan", "uen", "un", "uon"],
@@ -866,54 +1255,80 @@ export const GRAMMAR_SETS = {
   },
   "overlay.likeness": {
     members: ["ewel", "ewem"],
+    jobs: ["like", "likeClosed"],
   },
   "overlay.listVerb": {
     members: ["aen", "an", "aon", "en", "oen", "on", "uan", "uen", "un", "uon"],
+    jobs: [
+      "bars", "chooses", "denies", "deprioritizes", "equates", "excludes", "includes", "picks", "prioritizes",
+      "startsWith",
+    ],
   },
   "overlay.locative": {
     members: ["avunam", "edam", "egalom", "erahom", "evam", "ohom", "uzurum"],
+    jobs: ["across", "along", "around", "between", "beyond", "opposite", "past"],
   },
   "overlay.may": {
     members: ["omal", "omam", "omar"],
+    jobs: ["may", "mayFindOut", "mayWhoKnows"],
   },
   "overlay.mention": {
     members: ["egol", "egon"],
+    jobs: ["mention", "nameMention"],
   },
   "overlay.mirative": {
     members: ["emel", "emem", "emer"],
+    jobs: ["mirative", "mirativeFirm", "mirativeMild"],
   },
   "overlay.notional": {
     members: ["eyul", "eyum", "eyur"],
+    jobs: ["notional", "notionalRehearse", "notionalSuppose"],
   },
   "overlay.ofRelation": {
     members: ["adam", "aham", "ehugom", "obom", "ozowum", "ulom", "uvam"],
+    jobs: ["about", "contents", "depiction", "material", "origin", "partOf", "pieceOf"],
   },
   "overlay.pairing": {
     members: ["ubam"],
+    jobs: ["respectively"],
   },
   "overlay.phasal": {
     members: ["avel", "avem", "aver", "awul", "awum", "awur", "elol", "elom", "elor", "uvul", "uvum", "uvur"],
+    jobs: [
+      "already", "alreadyForNow", "alreadyLasting", "noLonger", "noLongerForNow", "noLongerLasting", "notYet",
+      "notYetMaybeNever", "notYetSure", "still", "stillForNow", "stillLasting",
+    ],
   },
   "overlay.plan": {
     members: ["agol", "agom", "agor"],
+    jobs: ["planAtlas", "planItinerary", "planSketch"],
   },
   "overlay.proxy": {
     members: ["anem"],
+    jobs: ["onBehalfOf"],
   },
   "overlay.residue": {
     members: ["aram"],
+    jobs: ["residue"],
   },
   "overlay.sake": {
     members: ["awem", "ewam", "obam", "odem", "owem", "udam", "unam", "urom", "uwam"],
+    jobs: [
+      "anySake", "autonomy", "beneficence", "competence", "physical", "pleasure", "purpose", "relatedness",
+      "understanding",
+    ],
   },
   "overlay.stimulus": {
     members: ["oyom"],
+    jobs: ["stimulus"],
   },
   "overlay.unpicked": {
     members: ["ohevem"],
+    jobs: ["unpicked"],
   },
   "overlay.want": {
     members: ["alol", "alom", "alor"],
+    jobs: ["wantLasting", "wantPassing", "wantTheseDays"],
   },
   "parser.BAR_SERIES": {
     members: ["o", "oe", "uo"],

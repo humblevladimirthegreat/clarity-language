@@ -45,9 +45,9 @@ describe("renderInventoryJobs", () => {
     ]);
   });
 
-  it("refuses a job shared by two forms, and a job on a row no reader reads by one", () => {
+  it("refuses a job shared by two forms, and leaves out the jobs of rows no reader reads by one", () => {
     assert.throws(() => renderInventoryJobs([hook("al", "add"), hook("am", "add")], []), /hook job add has two values/);
-    assert.throws(() => renderInventoryJobs([{ ...hook("xal", "x"), kind: "linker" } as ClosedWordRow], []), /only discourse hooks/);
+    assert.equal(renderInventoryJobs([{ ...hook("xal", "x"), kind: "linker" } as ClosedWordRow], []), renderInventoryJobs([], []));
     assert.throws(() => renderInventoryJobs([], [join_("an", "g", "including", "include"), join_("en", "g", "exclusive-for", "include")]), /join-relation job include has two values/);
   });
 });
