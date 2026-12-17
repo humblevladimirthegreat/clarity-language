@@ -292,6 +292,24 @@ export const grammar = {
       reject: [],
       prefer: { preferSlot: "actWords", realize: "actOrder" },
     },
+    // A statement, command or prohibition word as a whole turn, with no body and no polar word after it (`enforceResult`,
+    // enforce.ts). Only a question word stands alone (`reading.bareQuestion`: `yel.`, `yem.`); a check-back has its polar
+    // word (`yal yaol.`), and a one-citation turn its citation (`yul azozon.`). A pair of act words with no body is not
+    // rejected: the pages name each pair by itself (`yal yel`, more-turn-words.md#stacked-acts), and the docs lint parses
+    // such a mention as a sentence.
+    {
+      id: "actNoBody",
+      shape: "predicate",
+      rejection: "actNoBody",
+      predicate: "enforceResult",
+      status: "open",
+      site: "speech-moves.md#speech-act-statement-question-command",
+      note: "No page says what a statement, command or prohibition word does with no body: nothing is stated, ordered or forbidden. Only the question word alone has a reading (`yel.`, *Huh?*).",
+      advice: "Give the act its body (`yol vowurol.`, `yul vowurol.`), or answer with a polar word (`yaol.`, `yuol.`).",
+      message: "a statement, command or prohibition word needs a body after it (`yol vowurol.`); alone it states, orders or forbids nothing, and only a question word stands alone (`yel.`, *Huh?*)",
+      accept: ["yol vowurol.", "yel.", "zazozon vowurol. yal yaol.", "yul azozon."],
+      reject: ["yal.", "yol.", "yul.", "yam.", "yel zazozon vowurol. yal.", "yom vowurol zayan. yal.", "yalazun yol."],
+    },
     {
       id: "token.force",
       shape: "word",

@@ -80,14 +80,35 @@ export function binderListOf(frame: MeaningFrame, roles: Partial<Record<Role, Me
  * writes it, in a role or as a hook's landmark (`el bar`).
  */
 export function unspecifiedMemberOf(frame: MeaningFrame, roles: Partial<Record<Role, MeaningTerm>>, details: readonly MeaningDetail[] = []): Role | "landmark" | undefined {
-  if (frame.key !== "slot:newMember" || frame.party || frame.content || frame.inner?.length || frame.details?.length) return undefined;
+  if (frame.key !== "slot:newMember" || frame.party || frame.content || frame.details?.length) return undefined;
   if (frame.member !== undefined || frame.holderHost || frame.occasions) return undefined;
   const list = frame.hosted;
   if (list?.kind !== "list" || list.values["ending"] !== "r" || list.members.length) return undefined;
+  // A tone mark on the join word (tone-marks.md#showing-your-tone: `?zar vowurol.`) is the list's own frame too, which
+  // the join word writes; any other inner frame is not the join word's.
+  const own = (inner: MeaningFrame): boolean =>
+    inner.key === "edge:tone" && !inner.hosted && !inner.inner?.length && (list.frames ?? []).some((f) => f.key === inner.key && JSON.stringify(f.values) === JSON.stringify(inner.values));
+  if (!(frame.inner ?? []).every(own)) return undefined;
   const keys = Object.keys(frame.values);
   if (keys.length !== Object.keys(list.values).length || keys.some((k) => frame.values[k] !== list.values[k])) return undefined;
-  if (details.some((d) => d.hosted === list)) return "landmark";
+  // A hook's landmark, on the clause or on a role's noun (`zodozel om blar vowurol.`, *someone's dog walks*), which
+  // the hook writes with the noun.
+  if (details.some((d) => d.hosted === list) || nounDetails(roles).some((d) => d.hosted === list)) return "landmark";
   return ROLES.find((r) => roles[r] === list);
+}
+
+/** The details on each role's noun, and on the nouns those details host, each written with the noun it hangs on. */
+function nounDetails(roles: Partial<Record<Role, MeaningTerm>>): MeaningDetail[] {
+  const out: MeaningDetail[] = [];
+  const walk = (term: MeaningTerm | undefined): void => {
+    if (term?.kind !== "thing") return;
+    for (const detail of term.details) {
+      out.push(detail);
+      walk(detail.hosted);
+    }
+  };
+  for (const role of ROLES) walk(roles[role]);
+  return out;
 }
 
 /** The noun roles in the default order Subject – Direct Object – Verb – Extra noun (clause.md#extra-nouns). */
@@ -151,6 +172,9 @@ function reachesOver(frame: MeaningFrame, slots: FrameSlots): boolean {
   const hosted = frame.hosted;
   if (!/\/m\d+$/.test(view.id)) return false;
   if (join) return !hosted && preferOf("joinSeries.ua").implied === "carried";
+  // A join's new member keeps no list here either, since its list is the earlier member's, which writes it
+  // (joins.md#unspecified-member-r-phrase: `zar vowurol xam zazozon vezuvel.`).
+  if (!hosted && frame.values["series"] !== undefined) return true;
   if (hosted?.kind !== "thing") return false;
   const claim = view.claim;
   const terms: unknown[] = [...Object.values(claim.roles), claim.verb, ...claim.predicate, ...claim.details.map((d) => d.hosted)];

@@ -75,7 +75,8 @@ export const grammar = {
       slots: [{ endings: ["r"] }],
       reads: { class: "link", classKey: "anaphor:content" },
       // The realizer writes a pinned resume with no earlier word of its sense as `←` and the root in the sense it pins,
-      // with the pin marked (`zodozerm` → `z-←loyalty.pinned`; `pronounLeaf`, src/realize/terms-pronoun.ts).
+      // with the pin marked (`zodozerm` → `z-←loyalty.pinned`), and a built word's by its whole word (`zuoxuvuvur` →
+      // `z-←against-x-fight`; `pronounLeaf`, src/realize/terms-pronoun.ts).
       prefer: { realize: "pronounLeaf" },
       status: "allowed",
       cite: [
@@ -86,7 +87,7 @@ export const grammar = {
         { anchor: "pronouns.md#resume-r", quote: "`debaher` is *the bed* and never points at a bedroom, and here nobody has mentioned a bed:" },
         { anchor: "resume-sense.md#resume-sense", quote: "A pinned resume with no earlier word of that sense works the way plain `-r` does when it has no earlier match: it means the one you both already know, so `zodozerm` with no loyalty mentioned earlier is *the loyalty* you both know." },
       ],
-      accept: [{ text: "zodozer vowurol.", teach: true }, { text: "zazozon debahehal vayebel. zalazun debaher vayebel.", teach: true }, "zodozerm vowurol.", "zamananur vowurol.", "zalazun vowurol. zelur vehohel.", { text: "zazozon vowurol. zazozor dodozerm vayebel.", teach: true }],
+      accept: [{ text: "zodozer vowurol.", teach: true }, { text: "zazozon debahehal vayebel. zalazun debaher vayebel.", teach: true }, "zodozerm vowurol.", "zamananur vowurol.", "zalazun vowurol. zelur vehohel.", { text: "zazozon vowurol. zazozor dodozerm vayebel.", teach: true }, "zuoxuvuvur vezuvel."],
       reject: [],
     },
     {

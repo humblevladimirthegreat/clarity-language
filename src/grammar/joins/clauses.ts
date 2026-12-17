@@ -32,8 +32,20 @@ export const grammar = {
         { anchor: "joins.md#new-member-in-a-statement", quote: "In a statement, a noun you mention for the first time, such as *a cat*, says the claim holds of one such thing." },
         { anchor: "joins.md#new-member-in-a-command", quote: "In a command, a noun you mention for the first time, such as *a door*, asks the listener to act on one such thing, whichever one they pick." },
         { anchor: "word-reach.md#reach-sizes", quote: "Three more kinds of word reach from their place to the end of the sentence: an *every* phrase, a noun you mention for the first time, and a bound tag, which is the tag right after a phrase such as *every cat* that names each cat in turn." },
+        { anchor: "joins.md#unspecified-member-r-phrase", quote: "The join then stands for one member of its list that you aren't naming." },
       ],
-      accept: [{ text: "zalazun dogozel vayebel.", teach: true }, { text: "yol vohel dohel.", teach: true }, { text: "zual godozel dogozel vayebel.", teach: true }, { text: "dogozel zual godozel vayebel.", teach: true }],
+      // A join on -r with no items brings one in in a statement under any act (a tone mark on it, a hook's landmark on a
+      // noun, one member of a clause join), which the realizer writes (frames-binder.ts).
+      accept: [
+        { text: "zalazun dogozel vayebel.", teach: true },
+        { text: "yol vohel dohel.", teach: true },
+        { text: "zual godozel dogozel vayebel.", teach: true },
+        { text: "dogozel zual godozel vayebel.", teach: true },
+        { text: "zazozon dar vayebel.", teach: true },
+        "yal ?zar vowurol.",
+        "yal zodozel om blar vowurol.",
+        "zar vowurol xam zazozon vezuvel.",
+      ],
       reject: [],
       differ: [["zual godozel dogozel vayebel.", "dogozel zual godozel vayebel."]],
     },

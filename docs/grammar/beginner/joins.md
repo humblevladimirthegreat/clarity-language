@@ -34,7 +34,7 @@ Sections named by data:
 - #new-member-in-a-statement: 1 grammar row cite (src/grammar/)
 - #new-member-in-a-command: 1 grammar row cite (src/grammar/)
 - #rank-o: 1 construction home, 1 interpreter class, 2 grammar row cites (src/grammar/)
-- #unspecified-member-r-phrase: 1 construction home, 3 rejections, 7 grammar row cites (src/grammar/)
+- #unspecified-member-r-phrase: 1 construction home, 3 rejections, 8 grammar row cites (src/grammar/)
 - #clause-joins: 3 construction homes, 2 rejections, 1 interpreter class, 2 boundary cells, 21 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-ageben-to-english: 2 grammar row cites (src/grammar/)
@@ -569,16 +569,16 @@ With two `u` lists in one clause, you deny every pairing: no item from one list 
 ### Everything (`ua`)
 <!-- Agent summary: *everything* / *everyone* = a standalone join with two vowels in one word, `u` then `a` (`zual`). One item before it, in the same role = *everything but* that item (`zazozon zual`). A kind after it, on `/ɡ/` = every member of that kind (`zual godozel` = every dog). Order: such a phrase, and a phrase that brings in a new member (*a cat*), reaches from where it stands to the end of its sentence, by the same rule as a stance word: with two of them, or one and a stance word, the earlier covers the later, and fronting chooses which. `zual godozel dogozel vayebel.` = each dog may see a different cat; `dogozel zual godozel vayebel.` = one cat that every dog sees. Who did what never changes; with one such phrase the order changes nothing. The reach runs on into the sentence a stand-in in it points to (`zual gogozel vezuvel thahum blarl. zogozer guzemel.` = each cat, because that cat is sleepy). Table: a phrase takes part when it brings in a new member (first-mention noun after `/z/`, `/d/` or `/b/`, with or without a number, compounds too; an and-list of such nouns, as one phrase where the list stands; a join in `-r`; a new noun after a word such as *in* or *for*); not a question blank, the unit in an amount, or the words inside a title. First-mention noun in a statement = the claim holds of one such thing (`zalazun dogozel vayebel.`); a new-one pointer in `-l` brings in a new member the same way (`zazozon dodozel vayebel. zahelan dwudel vayebel.`); in a command = act on one such thing, whichever the listener picks (`yol vohel dohel.`). Command + `zual` and a kind = each one of that kind there when the command is given; one that arrives later isn't covered (`yol vehohel zual gohoyol.`). Cue: `u` ≈ undo, then `a` ≈ add. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #everything-ua | rows e85270838b5b | prose 96a5e9215826 | first stamp by agent 2026-12-12
+stamp: #everything-ua | rows da58ee0a921a | prose 7a3d8a2222bb | confirmed by agent 2026-12-17, prose changed
 rows: 2 (src/grammar/joins/clauses.ts)
 form ua | set parser.JOIN_SERIES
 row slot.newMember | predicate | allowed
   reads: frame:binder | family binder | reach clause | key slot:newMember
   predicate: newMemberHead (kept as code)
   solve: fn Translator.firstMention
-  also cites: joins.md#everything-ua, joins.md#new-member-in-a-statement, joins.md#new-member-in-a-command, word-reach.md#reach-sizes
+  also cites: joins.md#everything-ua, joins.md#new-member-in-a-statement, joins.md#new-member-in-a-command, word-reach.md#reach-sizes, joins.md#unspecified-member-r-phrase
   accept: zalazun dogozel vayebel.
-  teach: zalazun dogozel vayebel. ; yol vohel dohel. ; zual godozel dogozel vayebel. ; dogozel zual godozel vayebel.
+  teach: zalazun dogozel vayebel. ; yol vohel dohel. ; zual godozel dogozel vayebel. ; dogozel zual godozel vayebel. ; zazozon dar vayebel.
 row joinSeries.ua | word | allowed
   slot: root ua {parser.JOIN_SERIES}
   reads: frame:binder | family binder | reach clause | key joinSeries:ua
@@ -589,7 +589,7 @@ row joinSeries.ua | word | allowed
   teach: zual ; zazozon zual ; zual godozel dogozel vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #everything-ua | rows 6d7aa067fd89 | prose 96a5e9215826 | first stamp by agent 2026-12-12
+stamp: #everything-ua | rows 6d7aa067fd89 | prose 7a3d8a2222bb | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/joins/universals.ts)
 family binder | seat body | order text | forms joinSeries:ua/clause, joinSeries:u:kind/clause, slot:newMember/clause, joinSeries:uo/clause
   in a short reply: carried

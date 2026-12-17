@@ -4,14 +4,14 @@
  */
 import { CLOSED, HOUSE_CAST } from "../closed-roots.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { ROLE_PART, ROLE_REACH } from "./built.js";
+import { builtLeaf, ROLE_PART, ROLE_REACH } from "./built.js";
 import { Unrealized } from "./gaps.js";
 import { termEntry } from "./entries.js";
 import type { MeaningTerm } from "./meaning.js";
 import { resumedNumberLabel } from "./numbers.js";
 import { tagLabel } from "./tags.js";
 import { SPECIAL_ROOT } from "./terms-special.js";
-import { type RolePos, unit, withPlural, adjectives, noRule, thingLeaf, leafOf } from "./terms.js";
+import { type RolePos, unit, withPlural, adjectives, noRule, thingLeaf, leafOf, stemLabel } from "./terms.js";
 import type { Ending } from "./words.js";
 import { standInLeaf } from "./terms-stand-in.js";
 
@@ -85,6 +85,13 @@ export function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos
   // house name's by the name (glosses.md#house-cast: `z-←Azozon`), else the root's concrete sense; a pinned one in
   // the sense it pins, with the pin marked (resume-sense.md#resume-sense: `zodozerm` → `z-←loyalty.pinned`).
   if (!term.antecedent && values["ending"] === "r" && values["root"]) {
+    // A built word's by its front and its whole stem (hook-compounds.md#hook-prefixes: `zuoxuvuvur` →
+    // `z-←against-x-fight`), as the reader records them (`built`, `root`).
+    const built = values["built"];
+    if (built) {
+      const stem = stemLabel(values["stemHook"] ? [`${values["root"]}${values["stemHook"]}`] : values["root"].split("x"), values["stemHook"] ? "hookCompound" : built, pos, "l", tables);
+      return `${pos}-←${builtLeaf(values, pos, stem).slice(pos.length + 1)}${pinMark(values)}`;
+    }
     const house = !values["sense"] && HOUSE_CAST.some((name) => CLOSED[name] === values["root"]);
     const known = leafOf(pos, values["root"], house ? "n" : values["sense"] === "m" ? "m" : "l", tables);
     return `${pos}-←${known.slice(pos.length + 1)}${pinMark(values)}`;

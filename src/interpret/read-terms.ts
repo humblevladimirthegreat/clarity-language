@@ -13,7 +13,7 @@ import { isParseRejection } from "../parse/try-parse.js";
 import { isTopicPronoun, isGenericPronoun } from "../parse/resolve.js";
 import type { LexWord, Clause, Hosted, GPackage, NpPackage, GCoord, Unit, HUnit, CoordShared, SharedRecord, NpCoord, VpCoord } from "../parse/types.js";
 import { classOf, rowOf } from "./classes.js";
-import { type Here, link, thing, termValues, unread, frameOf, detailOf, wordDetailOf, wordValues, previousSentence, wordKey, nextSentence, unpick, takesParty, unpickStandIn, unpickOn, holderHostValues, resumedRelation } from "./read-context.js";
+import { type Here, link, thing, termValues, builtValues, stemOf, unread, frameOf, detailOf, wordDetailOf, wordValues, previousSentence, wordKey, nextSentence, unpick, takesParty, unpickStandIn, unpickOn, holderHostValues, resumedRelation } from "./read-context.js";
 import { listFrames, noKindBinder, joinModifiers } from "./read-joins.js";
 import { readParse, readDependent, holderFrame, holderParty, readIsland, readUnit } from "./read.js";
 import type { Term, Reading, Detail, Link, Frame, FragmentPart } from "./types.js";
@@ -53,8 +53,15 @@ export function pronoun(word: LexWord, here: Here): Term {
   // what capacity (roles.md#role-compounds, role-parts.md#reach).
   const role: Record<string, string> =
     bind?.kind === "role" && family.kind === "x" && family.part && family.reachVowel ? { part: family.part, reach: family.reachVowel } : {};
-  // A `-r` that reaches nothing earlier is the one you both already know (pronouns.md#resume-r): its root says which.
-  const known: Record<string, string> = !bound && family.kind === "content" ? { root: family.roots.join("") } : {};
+  // A `-r` that reaches nothing earlier is the one you both already know (pronouns.md#resume-r): its root says which,
+  // and a built word's whole stem, beside how it was built (hook-compounds.md#hook-prefixes: `zuoxuvuvur`).
+  const known: Record<string, string> = bound
+    ? {}
+    : family.kind === "content"
+      ? { root: family.roots.join("") }
+      : bind?.kind === "content" && builtValues(word)["built"]
+        ? { root: stemOf(word) }
+        : {};
   // A tag pronoun's vowels are the tags it names (tag-pronouns.md#naming-with-a-tag; two stacked, #tag-pairs).
   const tag: Record<string, string> = family.kind === "tag" ? { tag: family.vowels.join("") } : {};
   // A stand-in, bound or not, keeps its vowel (`series`) and ending, which say what it stands in for (stand-in-vowels.md);

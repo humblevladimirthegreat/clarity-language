@@ -233,6 +233,13 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
     }
     enforceForcePair(left, tables);
     enforceTurnWordMods(left, tables);
+    // One statement, command or prohibition word with no body and no polar word states, orders or forbids nothing (the
+    // row `actNoBody`); a question word alone asks about what was just said (`reading.bareQuestion`, questions.md#question).
+    // A pair of act words with no body still parses: the pages name each pair that way (`yal yel`, more-turn-words.md).
+    const real = actWord(left);
+    if (real && !left.leadForce && !bodies.length && !left.polars.length && real.family.kind === "joinMarker" && real.family.series !== "e") {
+      throw new ConstructionError("actNoBody", real.raw);
+    }
   }
   const places = { seen: new Set<LexWord>(), shaped: new Set<LexWord>() };
   visitResult(result, structureVisitor(tables, places));

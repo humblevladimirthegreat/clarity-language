@@ -261,7 +261,13 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: str
   const marked = parts.map((part, i) => (read[i] ? unpickedJoin("details" in part ? part.details : undefined, read[i]) : undefined));
   const joins = marked.map((join) => join?.values);
   // A `u` join's denial reaches only its items (joins.md#negation-u): the join's own frame, which its word writes.
-  const other = (term.frames ?? []).filter((frame) => !joins.some((values) => values && ownFrame(frame, values)));
+  // A word-scope tone mark on a list with no items is its join word's, the list's one word, written in front of it
+  // (tone-marks.md#showing-your-tone: `?zar vowurol.`, *someone, maybe, walks*).
+  const wordTone = (frame: MeaningFrame): boolean => frame.key === "edge:tone" && frame.values["scope"] === "word" && !!frame.values["mark"];
+  const lone = parts.length === 1 && !term.members.length && !parts[0]!.members.length;
+  const tones = lone ? (term.frames ?? []).filter(wordTone) : [];
+  if (tones.length > 1) throw noRule("two word tone marks on one join word");
+  const other = (term.frames ?? []).filter((frame) => !joins.some((values) => values && ownFrame(frame, values)) && !tones.includes(frame));
   for (const frame of other) skip(frame.key, noRule(`a list with the frame ${frame.key}`));
   // A fence of several parts closes each with its own join, the SHARED words of each right after it
   // (list-structure.md#fence-nesting); one part takes the list's own shared words.
@@ -313,7 +319,8 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: str
     const shared = sharedDetails.map((detail) => ({ side: sharedSide(detail), word: attempt(detail.key, () => sharedWord(detail, writers), PLACEHOLDER) }));
     const sharedOn = (side: "beforeHost" | "afterHost") => shared.filter((one) => one.side === side).map((one) => one.word);
     // Only a first fence with no items is the standalone join; a later fence closes the ones before it.
-    const join = values["ending"] !== "n" ? joinLeaf(values, pos, style.standalone && i === 0 && !members.length, style.fillAsk) : isKind(part, i) ? `${hookFront(pos, values["hook"])}-the-kind` : joinLeaf({ ...values, ending: "l" }, pos, false);
+    const plainJoin = values["ending"] !== "n" ? joinLeaf(values, pos, style.standalone && i === 0 && !members.length, style.fillAsk) : isKind(part, i) ? `${hookFront(pos, values["hook"])}-the-kind` : joinLeaf({ ...values, ending: "l" }, pos, false);
+    const join = `${tones[0]?.values["mark"] ?? ""}${plainJoin}`;
     const landmark = term.bound && (i === hooked || (hooked < 0 && i === parts.length - 1)) ? attempt(term.bound.key, () => boundLandmark(term.bound!, writers), [PLACEHOLDER]) : [];
     // *Respectively* sits right before the join word of the later list (list-structure.md#respectively).
     const respectively = style.respectively?.has(term) && i === parts.length - 1 ? ["w-respectively"] : [];

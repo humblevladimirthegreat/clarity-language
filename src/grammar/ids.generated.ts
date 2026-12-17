@@ -4,6 +4,7 @@
 /** A rejection id: the id `ConstructionError` carries. */
 export type RejectionId =
   | "abilitySlot"
+  | "actNoBody"
   | "actStackThird"
   | "asOfIntroduceBound"
   | "asOfOffset"
@@ -193,7 +194,7 @@ export type RejectionId =
 
 /** Every rejection id, sorted by code point. */
 export const REJECTION_IDS = [
-  "abilitySlot", "actStackThird", "asOfIntroduceBound", "asOfOffset", "asOfPerHost", "asOfResumeBound",
+  "abilitySlot", "actNoBody", "actStackThird", "asOfIntroduceBound", "asOfOffset", "asOfPerHost", "asOfResumeBound",
   "asOfResumeUnbound", "asideTopic", "barCount", "barKind", "bareRestrictor", "blListItem", "blNoHost", "boundOnG",
   "boundPointsHost", "channelOffsetSign", "channelRankOffset", "checkBackBody", "choiceJoinOpens",
   "citationFragmentOnePhrase", "citationInClause", "citationTurn", "clauseJoinSeries", "clauseSingleItem",

@@ -104,6 +104,11 @@ describe("round trip", () => {
       ["zaxual bluzahal vezuvel el blohahal.", ["zaxual bluzahal vezuvel el blohahal."]],
       ["zazozoln vowurol.", ["zazozoln vowurol."]],
       ["zodozer vowurol.", ["zodozer vowurol."]],
+      ["zuoxuvuvur vezuvel.", ["zuoxuvuvur vezuvel."]],
+      // A join on -r with no items in a statement: tone-marked, as a hook's landmark on a noun, in a clause join.
+      ["?zar vowurol.", ["?zar vowurol."]],
+      ["zodozel om blar vowurol.", ["zodozel om blar vowurol."]],
+      ["zar vowurol xam zazozon vezuvel.", ["zar vowurol xam zazozon vezuvel."]],
       ["zazozonx vowurol.", ["zazozonx vowurol."]],
       ["zawanx vowurol.", ["zawanx vowurol."]],
       ["zazozon vozuyelx", ["zazozon vozuyelx."], "asSentence"],

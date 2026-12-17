@@ -514,6 +514,9 @@ function resumePieces(word: LexWord, tables: ClassifyTables, ctx: MorphGlossCont
   // No antecedent: a role compound keeps its arrow as a plain noun does, so the inverse spells **-r**
   // (`zwuzoguyor` → `z-←episode-agent-construct`; glosses.md § Round trip).
   if (family.kind === "x" && family.xFamily === "role" && !word.overlay) return [`←${xPieces(word, tables)[0]}`];
+  // So does a hook prefix, the one you both know by its whole word (pronouns.md#resume-r, hook-compounds.md#hook-prefixes:
+  // `zuoxuvuvur` → `z-←against-x-fight`), so it never shares a gloss with **-l**.
+  if (family.kind === "x" && family.xFamily === "hookPrefix" && !word.overlay) return [`←${xPieces(word, tables)[0]}`];
   if (family.kind === "content") {
     const house = family.roots.map((root) => houseCast()[root]).find(Boolean);
     if (house) return [`←${house}`];

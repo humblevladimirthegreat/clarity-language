@@ -27,7 +27,7 @@ Sections named by data:
 - #turn-y: 1 rejection, 4 grammar row cites (src/grammar/)
 - #vocative: 5 construction homes, 1 rejection, 2 interpreter classes, 1 frame key, 18 pair-table rules, 7 discourse slot cells, 20 grammar row cites (src/grammar/)
 - #interjections-reactions: 4 construction homes, 1 interpreter class, 1 frame key, 9 grammar row cites (src/grammar/)
-- #speech-act-statement-question-command: 8 construction homes, 4 closed words, 1 interpreter class, 1 frame key, 8 pair-table rules, 12 grammar row cites (src/grammar/)
+- #speech-act-statement-question-command: 8 construction homes, 1 rejection, 4 closed words, 1 interpreter class, 1 frame key, 8 pair-table rules, 12 grammar row cites (src/grammar/)
 - #act-word-order: 3 grammar row cites (src/grammar/)
 - #continue-x: 2 construction homes, 3 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
@@ -245,8 +245,8 @@ That's still one reaction, and it doesn't say that anything is big. To react and
 <a id="speech-act-beginner"></a>
 <!-- Agent summary: speech act = the one thing a turn does: state, ask, command, forbid. Act word = `y` + a vowel + `-l`, immediately before the body: `yal` statement, `yel` question (yes/no and fill-in ask), `yol` command / instruction, `yul` prohibition (don't…): `yol vowurol.` = Walk!, `yul vowurol.` = Don't walk, `yel zodozel vowurol.` = Does a dog walk? A period already marks a statement → `yal` is usually left out: `yal zodozel vowurol.` = `zodozel vowurol.`. A call can come first in the same turn: `yalazun yol vowurol.` = Alazun, walk! -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #speech-act-statement-question-command | rows 661d439540af | prose 9b029b383f23 | confirmed by agent 2026-12-17, prose unchanged
-rows: 6 (src/grammar/speech/turns.ts)
+stamp: #speech-act-statement-question-command | rows edaaf02a0c48 | prose 9b029b383f23 | confirmed by agent 2026-12-17, prose unchanged
+rows: 7 (src/grammar/speech/turns.ts)
 form a / e / o / u | set parser.FORCE_CONSTRUCTIONS
 row sentence.leftEdge.Force | placement | allowed
   template: [sentence] calls:(y -n)* act:act body:…*
@@ -256,6 +256,12 @@ row sentence.leftEdge.Force | placement | allowed
   also cites: speech-moves.md#speech-act-statement-question-command, firm-soft.md#firm-or-soft-act
   accept: yol vowurol.
   teach: yol vowurol. ; yalazun yol vowurol. ; yam zazozon vowurol.
+row actNoBody | predicate | open | rejects actNoBody
+  predicate: enforceResult (kept as code)
+  note: No page says what a statement, command or prohibition word does with no body: nothing is stated, ordered or forbidden. Only the question word alone has a reading (`yel.`, *Huh?*).
+  advice: Give the act its body (`yol vowurol.`, `yul vowurol.`), or answer with a polar word (`yaol.`, `yuol.`).
+  accept: yol vowurol.
+  reject: yal.
 row token.force | word | allowed
   slot: act
   reads: frame:force | key edge:force
