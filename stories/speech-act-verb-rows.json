@@ -13,19 +13,32 @@
         "phase": "2",
         "units": 0,
         "usd": 6.46
+      },
+      {
+        "model": "fable",
+        "phase": "3",
+        "units": 0,
+        "usd": 13.88
+      },
+      {
+        "model": "fable",
+        "phase": "4",
+        "units": 0,
+        "usd": 2.85
       }
     ],
     "finished": [
       "1",
-      "2"
+      "2",
+      "3",
+      "4"
     ],
-    "phase": "3",
     "phases": [
       "1",
       "2",
-      "3"
+      "3",
+      "4"
     ],
-    "rest": false,
     "spent": [
       {
         "after": {
@@ -56,9 +69,68 @@
         "shared": true,
         "step": "phase 2",
         "usd": 6.46
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 56
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 55
+        },
+        "id": "runner-3",
+        "model": "fable",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 13.88
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 56
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 56
+        },
+        "id": "runner-4",
+        "shared": true,
+        "step": "rebase before phase 4",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 57
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 56
+        },
+        "id": "runner-5",
+        "model": "fable",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 2.85
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 57
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 57
+        },
+        "exit": 0,
+        "id": "runner-6",
+        "shared": true,
+        "step": "retro",
+        "usd": 1.51
       }
     ],
-    "status": "running",
+    "status": "done",
     "takenUp": "2026-12-17T06:52:51.157Z"
   },
   "priority": {

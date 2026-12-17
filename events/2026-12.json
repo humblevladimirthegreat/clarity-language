@@ -56883,5 +56883,370 @@
       "id": "rulings-checkpoint-order",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T07:37:32.370Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T07:37:32.366Z",
+      "id": "rulings-pages-and-data",
+      "kind": "taken-up"
+    },
+    "seq": 3168,
+    "subject": {
+      "id": "rulings-pages-and-data",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:37:32.924Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-pages-and-data",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3169,
+    "subject": {
+      "id": "rulings-pages-and-data",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:37:32.940Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-pages-and-data",
+      "kind": "run-started"
+    },
+    "seq": 3170,
+    "subject": {
+      "id": "rulings-pages-and-data",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:55:03.529Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-pages-and-data",
+      "kind": "phase-started"
+    },
+    "seq": 3171,
+    "subject": {
+      "id": "rulings-pages-and-data",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:55:15.622Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "1",
+        "units": 0,
+        "usd": 7.19
+      },
+      "finished": "1",
+      "id": "rulings-pages-and-data",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 56
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 55
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 7.19
+      }
+    },
+    "seq": 3172,
+    "subject": {
+      "id": "rulings-pages-and-data",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:57:44.962Z",
+    "by": "runner",
+    "command": {
+      "id": "speech-act-verb-rows",
+      "kind": "phase-started"
+    },
+    "seq": 3173,
+    "subject": {
+      "id": "speech-act-verb-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:57:57.142Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "3",
+        "units": 0,
+        "usd": 13.88
+      },
+      "finished": "3",
+      "id": "speech-act-verb-rows",
+      "kind": "phase-ended",
+      "next": "4",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 56
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 55
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 13.88
+      }
+    },
+    "seq": 3174,
+    "subject": {
+      "id": "speech-act-verb-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:58:01.288Z",
+    "by": "runner",
+    "command": {
+      "id": "speech-act-verb-rows",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 56
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 56
+        },
+        "shared": true,
+        "step": "rebase before phase 4",
+        "usd": 0
+      }
+    },
+    "seq": 3175,
+    "subject": {
+      "id": "speech-act-verb-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T08:07:34.842Z",
+    "by": "runner",
+    "command": {
+      "id": "speech-act-verb-rows",
+      "kind": "phase-started"
+    },
+    "seq": 3176,
+    "subject": {
+      "id": "speech-act-verb-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T08:07:36.414Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "4",
+        "units": 0,
+        "usd": 2.85
+      },
+      "finished": "4",
+      "id": "speech-act-verb-rows",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 57
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 56
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 2.85
+      }
+    },
+    "seq": 3177,
+    "subject": {
+      "id": "speech-act-verb-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T08:07:36.524Z",
+    "by": "runner",
+    "command": {
+      "id": "speech-act-verb-rows",
+      "kind": "finishing"
+    },
+    "seq": 3178,
+    "subject": {
+      "id": "speech-act-verb-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T08:07:36.556Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T08:07:36.550Z",
+      "id": "speech-act-verb-rows",
+      "kind": "step-begun",
+      "main": "293d8f3b23694e26f3e2ff1aa677e2d0c7b5d850",
+      "step": "retro",
+      "tip": "203d960abda06bb4c9e8b11deb6c9e22403b1ec6"
+    },
+    "seq": 3179,
+    "subject": {
+      "id": "speech-act-verb-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T08:11:16.839Z",
+    "by": "runner",
+    "command": {
+      "id": "speech-act-verb-rows",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 57
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 57
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.51
+      }
+    },
+    "seq": 3180,
+    "subject": {
+      "id": "speech-act-verb-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T08:11:16.864Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T08:11:16.859Z",
+      "id": "speech-act-verb-rows",
+      "kind": "step-begun",
+      "main": "293d8f3b23694e26f3e2ff1aa677e2d0c7b5d850",
+      "step": "rebase",
+      "tip": "a83a5d4fc0ea147153dfbb13d286cf5be14f576e"
+    },
+    "seq": 3181,
+    "subject": {
+      "id": "speech-act-verb-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T08:11:16.931Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T08:11:16.926Z",
+      "id": "speech-act-verb-rows",
+      "kind": "step-begun",
+      "main": "293d8f3b23694e26f3e2ff1aa677e2d0c7b5d850",
+      "step": "merge",
+      "tip": "e501658eebbced651e0cdd031088d5235360b14a"
+    },
+    "seq": 3182,
+    "subject": {
+      "id": "speech-act-verb-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T08:11:17.096Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T08:11:17.089Z",
+      "id": "speech-act-verb-rows",
+      "kind": "step-begun",
+      "main": "447a2b791d599880bfd9a237849c1d69d9b7724e",
+      "step": "fold",
+      "tip": "e501658eebbced651e0cdd031088d5235360b14a"
+    },
+    "seq": 3183,
+    "subject": {
+      "id": "speech-act-verb-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T08:11:17.120Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-pages-and-data",
+      "kind": "phase-started"
+    },
+    "seq": 3184,
+    "subject": {
+      "id": "rulings-pages-and-data",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T08:11:18.788Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T08:11:18.782Z",
+      "id": "speech-act-verb-rows",
+      "kind": "step-begun",
+      "main": "447a2b791d599880bfd9a237849c1d69d9b7724e",
+      "step": "cleanup",
+      "tip": "e501658eebbced651e0cdd031088d5235360b14a"
+    },
+    "seq": 3185,
+    "subject": {
+      "id": "speech-act-verb-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T08:11:19.007Z",
+    "by": "runner",
+    "command": {
+      "id": "speech-act-verb-rows",
+      "kind": "done"
+    },
+    "seq": 3186,
+    "subject": {
+      "id": "speech-act-verb-rows",
+      "kind": "story"
+    }
   }
 ]
