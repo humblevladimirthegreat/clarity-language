@@ -24,7 +24,7 @@ export const grammar = {
           title: "A `bl-` noun as a `/th/` hinge's condition",
           keys: "`overlay:clause_hinge:th` (frame:hinge)",
           anchors: "`because-and-iff.md#choosing-a-hinge`",
-          program: "Rows 5 to 7 and 10 with the noun as its kind K, matched as *there is K* (`zazozon vowurol thahum blerulal.`: `holds(erula)`, `holds(cause(erula, owuro(z(azozo))))`)",
+          program: "Rows 5 to 7 and 10 with the noun as its kind K, matched as *there is K* (`zazozon vowurol thahum blerulal.`: `holds(erula)`, `holds(cause(erula, owuro(z(azozo))))`). A `bl-` name is the named event, as row 59's obstacle: the outcome and `cause(C, O)` with the name as C, and no claim that the name is there (`zazozon vowurol thahum blalazun.`: `holds(cause(alazu, owuro(z(azozo))))`)",
         },
       },
       status: "allowed",

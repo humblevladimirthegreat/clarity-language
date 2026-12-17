@@ -110,6 +110,15 @@ describe("solve: the conditional as a claim term (R4e-1 to R4e-4, R4e-7, R4b-1)"
     assert.match(program, /^head\(px\(v\(3\),erula\),erula\)\.$/m);
     assert.equal((await follows(b(["bc20"]), q("zazozon vowurol."), base)).verdict, "yes");
   });
+
+  it("row 21: a bl- name as the condition is the named event, with no claim that the name is there", async () => {
+    const b = (labels: string[]) => log("because", labels);
+    const t = translate(b(["bc32"]), { lexicon: tables });
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^holds\(cause\(alazu,owuro\(z\(azozo\)\)\)\) :- on\("t:0.0"\)\.$/m);
+    assert.doesNotMatch(t.program, /^holds\(alazu\)/m);
+    assert.equal((await follows(b(["bc32"]), q("zazozon vowurol."), base)).verdict, "yes");
+  });
 });
 
 describe("solve: because with a holder, MAY, a restrictor or or; the /ɡ/ stack (R4b-2 to R4b-8)", () => {
@@ -598,6 +607,17 @@ describe("solve: links that add no term (R4d-1 to R4d-5, R4d decisions O-1, O-4,
     assert.equal(await said(lk("lk40"), "yel zazozon vowurol."), "yes");
     assert.deepEqual(notes(lk("lk40")), ["t:1.0 edge:polar"]);
     assert.equal(await said(lk(ask("yel zalazun vowurol."), "Alazun: yaor."), "yel zalazun vowurol."), "yes");
+  });
+
+  it("R4d-2: a verdict on a check-back answers the claim the check-back asks about (polar-inventory.md#check-backs)", async () => {
+    // The check-back itself has no row, so the fixture cannot hold it.
+    const claim = ask("zalazun vowurol.");
+    const back = "Ahelan: yel yaol.";
+    const t = translate(lk(claim, back, ask("yaol.")), { lexicon: tables });
+    assert.deepEqual(t.left.map((l) => `${l.reading} ${l.reason} ${l.key}`), ["t:1.0 noRow edge:force"]);
+    assert.match(t.program, /^holds\(owuro\(z\(alazu\)\)\) :- on\("t:2\.0"\)\.$/m);
+    assert.equal(await said(lk(claim, back, ask("yaol.")), "yel zalazun vowurol."), "yes");
+    assert.deepEqual((await clashes(lk(claim, back, "Alazun: yuol."), base)).clashes.map((c) => c.readings), [["t:0.0", "t:2.0"]]);
   });
 });
 
