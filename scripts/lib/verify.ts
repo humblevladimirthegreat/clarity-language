@@ -4,7 +4,8 @@
  * numbers, durations and header counts stripped, so a key survives edits elsewhere on the page.
  */
 
-import { dirname } from "node:path";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { TMP_ROOT } from "../../src/tmp-paths.ts";
 
 /** Set on every job `verify` starts, so a paid command (scripts/fresh-reader.ts) can refuse to run under it. */
@@ -66,8 +67,21 @@ export function jobKeysUnder(rawJob: JobResult, root: string): ErrorKey[] {
   const job = { ...rawJob, lines: rawJob.lines.map((line) => maskRoot(line, root)) };
   const keys = job.label === "test" ? testKeys(job.lines) : lintKeys(job.label, job.lines);
   if (keys.length) return [...new Set(keys)];
+  // A failed test job whose own lines name no test: the failing-tests block is in the log scripts/test.mjs writes.
+  const logged = job.label === "test" ? testKeys(testLogLines(root)) : [];
+  if (logged.length) return [...new Set(logged)];
   const last = [...job.lines].reverse().find((l) => l.trim() && !NOISE.some((re) => re.test(l)));
   return [`${job.label} | (failed) | ${last ? digitsToN(last.trim()) : "no output"}`];
+}
+
+/** The lines of `tmp/logs/test-last.log` under `root`, the repo root masked, or none when it is missing. */
+function testLogLines(root: string): string[] {
+  try {
+    return readFileSync(join(root, "tmp", "logs", "test-last.log"), "utf8").split("\n").map((line) => maskRoot(stripAnsi(line), root));
+  } catch (error) { // fallback: optional data: with no log the job's last line keys it
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    return [];
+  }
 }
 
 function testKeys(lines: readonly string[]): ErrorKey[] {

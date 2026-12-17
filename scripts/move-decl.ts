@@ -174,6 +174,34 @@ function dropSelfImports(file: string, text: string, options: ts.CompilerOptions
   return out === text ? text : out.replace(/^\n+/, "");
 }
 
+/**
+ * Drop from TO's `text` each `export { name } from` FROM specifier whose name is moved, since TO declares it
+ * after the move: the whole statement, with its line and one blank line of the pair around it, when no name stays.
+ */
+function dropMovedReExports(file: string, text: string, from: string, moved: Set<string>, options: ts.CompilerOptions): string {
+  const sf = parse(file, text);
+  let out = text;
+  for (const s of [...sf.statements].reverse()) {
+    if (!ts.isExportDeclaration(s) || !s.moduleSpecifier || !ts.isStringLiteral(s.moduleSpecifier) || !s.exportClause || !ts.isNamedExports(s.exportClause)) continue;
+    const hit = ts.resolveModuleName(s.moduleSpecifier.text, file, options, ts.sys).resolvedModule?.resolvedFileName;
+    if (!hit || resolve(hit) !== from) continue;
+    const els = s.exportClause.elements;
+    const stay = els.filter((e) => e.propertyName || !moved.has(e.name.text));
+    if (stay.length === els.length) continue;
+    if (stay.length) {
+      const q = s.moduleSpecifier.getText(sf);
+      out = `${out.slice(0, s.getStart(sf))}export ${s.isTypeOnly ? "type " : ""}{ ${stay.map((e) => e.getText(sf)).join(", ")} } from ${q};${out.slice(s.end)}`;
+      continue;
+    }
+    const start = lineStart(out, s.getStart(sf));
+    const lineEnd = out.indexOf("\n", s.end);
+    let end = lineEnd < 0 ? out.length : lineEnd + 1;
+    if ((start === 0 || out.slice(0, start).endsWith("\n\n")) && out[end] === "\n") end++;
+    out = out.slice(0, start) + out.slice(end);
+  }
+  return out;
+}
+
 /** The relative-specifier ending a file uses most: `.js` or `.ts`; undefined when it has no relative `.js` or `.ts` specifier. */
 function specifierEnding(text: string, file: string): string | undefined {
   let js = 0;
@@ -203,7 +231,8 @@ function quoteOf(file: string, text: string): string | undefined {
 /**
  * Give each relative import or export specifier the refactor wrote the file's ending: added where it has
  * none, swapped where it has the other one (`.ts` for `.js`), and each import or export statement it wrote
- * the file's `quote`. Specifiers already in `before` keep their ending, and statements already in it stay as they are.
+ * the file's `quote`; a `.d.mts` (`.d.ts`) specifier names the `.mjs` (`.js`) beside it when there is one.
+ * Specifiers already in `before` keep their ending, and statements already in it stay as they are.
  */
 function fixSpecifiers(file: string, text: string, ending: string, before: string, quote: string): string {
   const sf = parse(file, text);
@@ -215,6 +244,12 @@ function fixSpecifiers(file: string, text: string, ending: string, before: strin
     if (kept.has(s.getText(sf))) continue;
     const lit = s.moduleSpecifier;
     let spec = lit.text;
+    // The refactor names a `.d.mts` (`.d.ts`) declaration file where the code imports the `.mjs` (`.js`) beside it.
+    const decl = /\.d\.(m?)ts$/.exec(spec);
+    if (decl && spec.startsWith(".") && !had.has(spec)) {
+      const js = `${spec.slice(0, -decl[0].length)}.${decl[1]}js`;
+      if (existsSync(resolve(dirname(file), js))) spec = js;
+    }
     if (spec.startsWith(".") && !had.has(spec) && !spec.endsWith(ending) && !/\.(json|vue|css|[cm][jt]s)$/.test(spec)) {
       spec = `${/\.[jt]s$/.test(spec) ? spec.slice(0, -3) : spec}${ending}`;
     }
@@ -226,23 +261,42 @@ function fixSpecifiers(file: string, text: string, ending: string, before: strin
 
 /**
  * Repoint each `export { … } from` FROM line of `text` that names a moved declaration to TO, split from the
- * names that stay, with `ending` and the line's own quote.
+ * names that stay, with `ending` and the line's own quote. After each `export * from` FROM line, re-export
+ * `starNames` (the moved names FROM exported; `type` for a type-only one) from TO, so the file's exports stay the same.
  */
-function repointReExports(file: string, text: string, from: string, to: string, moved: Set<string>, options: ts.CompilerOptions, ending: string): string {
+function repointReExports(
+  file: string,
+  text: string,
+  from: string,
+  to: string,
+  moved: Set<string>,
+  starNames: { name: string; type: boolean }[],
+  options: ts.CompilerOptions,
+  ending: string,
+): string {
   const sf = parse(file, text);
   let out = text;
+  const rel = `${relative(dirname(file), to).replace(TS_FILE, "")}${ending}`;
+  const toSpec = rel.startsWith(".") ? rel : `./${rel}`;
   for (const s of [...sf.statements].reverse()) {
-    if (!ts.isExportDeclaration(s) || !s.moduleSpecifier || !ts.isStringLiteral(s.moduleSpecifier) || !s.exportClause || !ts.isNamedExports(s.exportClause)) continue;
+    if (!ts.isExportDeclaration(s) || !s.moduleSpecifier || !ts.isStringLiteral(s.moduleSpecifier)) continue;
+    if (s.exportClause && !ts.isNamedExports(s.exportClause)) continue;
     const hit = ts.resolveModuleName(s.moduleSpecifier.text, file, options, ts.sys).resolvedModule?.resolvedFileName;
     if (!hit || resolve(hit) !== from) continue;
+    const q = s.moduleSpecifier.getText(sf)[0]!;
+    if (!s.exportClause) {
+      const values = s.isTypeOnly ? [] : starNames.filter((n) => !n.type).map((n) => n.name);
+      const types = starNames.filter((n) => s.isTypeOnly || n.type).map((n) => n.name);
+      const added = [...(values.length ? [`export { ${values.join(", ")} } from ${q}${toSpec}${q};`] : []), ...(types.length ? [`export type { ${types.join(", ")} } from ${q}${toSpec}${q};`] : [])];
+      if (added.length) out = `${out.slice(0, s.end)}\n${added.join("\n")}${out.slice(s.end)}`;
+      continue;
+    }
     const els = s.exportClause.elements;
     const go = els.filter((e) => moved.has((e.propertyName ?? e.name).text));
     if (!go.length) continue;
     const stay = els.filter((e) => !go.includes(e));
-    const q = s.moduleSpecifier.getText(sf)[0]!;
-    const rel = `${relative(dirname(file), to).replace(TS_FILE, "")}${ending}`;
     const line = (list: ts.ExportSpecifier[], spec: string): string => `export ${s.isTypeOnly ? "type " : ""}{ ${list.map((e) => e.getText(sf)).join(", ")} } from ${q}${spec}${q};`;
-    const lines = [...(stay.length ? [line(stay, s.moduleSpecifier.text)] : []), line(go, rel.startsWith(".") ? rel : `./${rel}`)];
+    const lines = [...(stay.length ? [line(stay, s.moduleSpecifier.text)] : []), line(go, toSpec)];
     out = `${out.slice(0, s.getStart(sf))}${lines.join("\n")}${out.slice(s.end)}`;
   }
   return out;
@@ -695,7 +749,8 @@ export function planMove(opts: MoveOptions): MoveResult {
   const options = project.options;
   const diskText = readFileSync(from, "utf8");
   const toExists = existsSync(to);
-  const toText = toExists ? readFileSync(to, "utf8") : "";
+  const toDisk = toExists ? readFileSync(to, "utf8") : "";
+  let toText = toDisk;
   const sources = projectSourceFiles(root);
   const roots = new Set([...project.fileNames.map((f) => resolve(f)), ...sources.filter((f) => TS_FILE.test(f) && !f.endsWith(".d.ts")).map((f) => resolve(f))]);
   const fileNames = [...roots, ...(roots.has(to) ? [] : [to])];
@@ -715,6 +770,11 @@ export function planMove(opts: MoveOptions): MoveResult {
   const fromSf = parse(from, fromText);
   const { pieces, refused } = findPieces(fromSf, names);
   const moved = new Set(pieces.flatMap((p) => p.names));
+  // TO declares each moved name now: its `export { name } from` FROM specifiers go before the refactor runs.
+  if (toExists && moved.size) {
+    toText = dropMovedReExports(to, toText, from, moved, options);
+    if (toText !== toDisk) set(to, toText);
+  }
   // A file the language service does not see may call a moved method through its class.
   const watched = new Set([...moved, ...(opts.methods ?? []).map((s) => s.split(".")[0]!)]);
   if (toExists) {
@@ -804,16 +864,19 @@ export function planMove(opts: MoveOptions): MoveResult {
   // A file with no relative specifier of its own: a new TO takes its folder's, an existing TO FROM's.
   const fromEnding = specifierEnding(fromText, from) ?? folderEnding(from, root);
   const endingOf = (file: string, text: string): string => {
-    if (file === to) return toExists ? (specifierEnding(toText, to) ?? fromEnding) : (specifierEnding(fromText, from) ?? folderEnding(to, root));
+    if (file === to) return toExists ? (specifierEnding(toDisk, to) ?? fromEnding) : (specifierEnding(fromText, from) ?? folderEnding(to, root));
     return specifierEnding(text, file) ?? folderEnding(file, root);
   };
-  // The refactor leaves `export { … } from` FROM lines alone: repoint the moved names to TO.
+  // The refactor leaves `export { … } from` and `export * from` FROM lines alone: repoint the moved names to TO.
+  const starNames = pieces
+    .filter((p) => hasModifier(p.stmts[0]!, ts.SyntaxKind.ExportKeyword))
+    .flatMap((p) => p.names.map((name) => ({ name, type: ts.isInterfaceDeclaration(p.stmts[0]!) || ts.isTypeAliasDeclaration(p.stmts[0]!) })));
   const fromBase = relFrom.split("/").pop()!.replace(TS_FILE, "");
   for (const file of roots) {
     if (file === from || file === to) continue;
     const text = next.get(file) ?? read(file);
     if (text === undefined || !text.includes(fromBase)) continue;
-    const out = repointReExports(file, text, from, to, moved, options, endingOf(file, read(file) ?? text));
+    const out = repointReExports(file, text, from, to, moved, starNames, options, endingOf(file, read(file) ?? text));
     if (out !== text) next.set(file, out);
   }
   const quoteFor = (file: string, text: string): string => (file === to && !toExists ? quoteOf(from, fromText) : quoteOf(file, text)) ?? '"';
@@ -832,7 +895,7 @@ export function planMove(opts: MoveOptions): MoveResult {
   if (method) restoreAliases(next, from, to, method.aliases);
   const changed = method ? checkMove(from, toExists ? `${diskText}\n${oldTo}` : diskText, [...next].filter(([f]) => f === from || f === to).map(([file, text]) => ({ file, text, keepHeader: file === to && !toExists }))) : [];
   set(from, diskText);
-  if (toExists) set(to, toText);
+  if (toExists) set(to, toDisk);
   const before = new Map([...next.keys()].map((f) => [f, f === to && !toExists ? new Map<string, number>() : diagnosticKeys(service, f)]));
   for (const [file, text] of next) set(file, text);
   for (const [file] of next) {
@@ -841,6 +904,41 @@ export function planMove(opts: MoveOptions): MoveResult {
   }
   if (refused.length) return { ok: false, refused };
   return { ok: true, files: [...next].map(([file, text]) => ({ file, text })), notes: method?.notes ?? [], changed };
+}
+
+/** The lines of `after` that differ from `before` (`""` for a new file), in file order: `-` at its line in `before`, `+` at its line in `after`. */
+export function changedLines(file: string, before: string, after: string): MoveLine[] {
+  const a = before === "" ? [] : before.replace(/\n$/, "").split("\n");
+  const b = after === "" ? [] : after.replace(/\n$/, "").split("\n");
+  let head = 0;
+  while (head < a.length && head < b.length && a[head] === b[head]) head++;
+  let tail = 0;
+  while (tail < a.length - head && tail < b.length - head && a[a.length - 1 - tail] === b[b.length - 1 - tail]) tail++;
+  const n = a.length - head - tail;
+  const m = b.length - head - tail;
+  // common[i * (m + 1) + j]: the longest common run of lines of a[head + i..] and b[head + j..], tail left out.
+  const common = new Uint32Array((n + 1) * (m + 1));
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) {
+      common[i * (m + 1) + j] = a[head + i] === b[head + j] ? common[(i + 1) * (m + 1) + j + 1]! + 1 : Math.max(common[(i + 1) * (m + 1) + j]!, common[i * (m + 1) + j + 1]!);
+    }
+  }
+  const out: MoveLine[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && a[head + i] === b[head + j]) {
+      i++;
+      j++;
+    } else if (j === m || (i < n && common[(i + 1) * (m + 1) + j]! >= common[i * (m + 1) + j + 1]!)) {
+      out.push({ side: "-", file, line: head + i + 1, text: a[head + i]! });
+      i++;
+    } else {
+      out.push({ side: "+", file, line: head + j + 1, text: b[head + j]! });
+      j++;
+    }
+  }
+  return out;
 }
 
 const cli = defineCli({
@@ -863,7 +961,10 @@ const cli = defineCli({
     },
     "dry-run": {
       type: "boolean",
-      help: "write nothing and print the files it would write; with --method, also the lines that differ from FROM\nas `deps --check-move` sees them (the signatures, call sites and `this` lines)",
+      help:
+        "write nothing and print each file it would write, and under it the lines that differ from the file on disk, as\n" +
+        "`+ file:line  text` and `- file:line  text`; with --method, also the lines that differ from FROM as\n" +
+        "`deps --check-move` sees them (the signatures, call sites and `this` lines)",
     },
   },
   args: [
@@ -891,7 +992,11 @@ function main(): void {
   }
   for (const n of result.notes) console.log(`move-decl: ${n}`);
   if (dryRun) {
-    for (const f of result.files) console.log(`would write ${relative(process.cwd(), f.file)}`);
+    for (const f of result.files) {
+      const rel = relative(process.cwd(), f.file);
+      console.log(`would write ${rel}`);
+      for (const d of changedLines(f.file, existsSync(f.file) ? readFileSync(f.file, "utf8") : "", f.text)) console.log(`${d.side} ${rel}:${d.line}  ${d.text.trim()}`);
+    }
     for (const d of result.changed) console.log(`${d.side} ${relative(process.cwd(), d.file)}:${d.line}  ${d.text.trim()}`);
     return;
   }

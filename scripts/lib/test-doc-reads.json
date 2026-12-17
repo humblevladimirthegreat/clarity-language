@@ -315,8 +315,16 @@
     ],
     "tracked": true
   },
+  "scripts/hooks/check-new-skills.test.ts": {
+    "hash": "428672406302",
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/hooks/context-threshold.test.ts": {
-    "hash": "5c6385b5593d",
+    "hash": "c729706a4bfa",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -391,8 +399,9 @@
     "tracked": true
   },
   "scripts/hooks/fable-override.test.ts": {
-    "hash": "4335e23b547e",
+    "hash": "c3243a1dec76",
     "reads": [
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -422,8 +431,9 @@
     "tracked": true
   },
   "scripts/hooks/guard-long-read.test.ts": {
-    "hash": "641951e18dce",
+    "hash": "6ddbe260afdf",
     "reads": [
+      "docs/grammar/advanced/as-of.md",
       "docs/meta/design-decisions.md",
       "docs/meta/procedures/ideas.md",
       "package.json",
@@ -440,7 +450,7 @@
     "tracked": true
   },
   "scripts/hooks/guard-worktree-cd.test.ts": {
-    "hash": "2a209bd2118b",
+    "hash": "878aa3bb7f23",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -632,7 +642,7 @@
     "tracked": true
   },
   "scripts/launch-driver.test.ts": {
-    "hash": "9ccd699ef503",
+    "hash": "9b55178c56cf",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -652,7 +662,7 @@
     "tracked": true
   },
   "scripts/lib/agent-decisions.test.ts": {
-    "hash": "7ecffd8bf272",
+    "hash": "9e8b77063875",
     "reads": [
       "docs/backlog/agent-decisions.tsv",
       "package.json",
@@ -711,7 +721,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-decisions.test.ts": {
-    "hash": "ff93946d8077",
+    "hash": "5ad489d9aded",
     "reads": [
       "docs/meta/procedures/conducting.md",
       "package.json",
@@ -720,7 +730,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-doctor.test.ts": {
-    "hash": "63ca31bfc1ea",
+    "hash": "8ee84a23a3b1",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -826,7 +836,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-store-backup.test.ts": {
-    "hash": "08627e817031",
+    "hash": "6a3a33f96699",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -900,7 +910,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-store-scan.test.ts": {
-    "hash": "47e8346cd6d2",
+    "hash": "448de8cd1ba2",
     "reads": [
       "scripts/",
       "tsconfig.json"
@@ -1010,7 +1020,7 @@
     "tracked": true
   },
   "scripts/lib/build-output.test.ts": {
-    "hash": "ed695e9ed020",
+    "hash": "b41664d3572e",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -1056,7 +1066,7 @@
     "tracked": true
   },
   "scripts/lib/deps.test.ts": {
-    "hash": "c7a17f63c2e5",
+    "hash": "8cff47761261",
     "reads": [
       "tsconfig.json"
     ],
@@ -1221,7 +1231,7 @@
     "tracked": true
   },
   "scripts/lib/launch-requests.test.ts": {
-    "hash": "ddce4c64eb9d",
+    "hash": "f0093df3c4ae",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -1666,7 +1676,7 @@
     "tracked": true
   },
   "scripts/lib/push-main.test.ts": {
-    "hash": "5cd5c1b6a177",
+    "hash": "e22a9f0abbbc",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2115,7 +2125,7 @@
     "tracked": true
   },
   "scripts/lib/run-story-session.test.ts": {
-    "hash": "28f4298a7c0b",
+    "hash": "a7c6875b5626",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2170,7 +2180,7 @@
     "tracked": true
   },
   "scripts/lib/runner-status.test.ts": {
-    "hash": "dffa0b3059c7",
+    "hash": "ad6090f223e3",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2540,7 +2550,7 @@
     "tracked": true
   },
   "scripts/lib/test-shards.test.ts": {
-    "hash": "af33d7bb672a",
+    "hash": "1d62397c1e1c",
     "reads": [
       "tsconfig.json"
     ],
@@ -2765,7 +2775,7 @@
     "tracked": true
   },
   "scripts/lib/verify-snapshot.test.ts": {
-    "hash": "7b8606770dde",
+    "hash": "2082457a7ce2",
     "reads": [
       "package.json",
       "scripts/lib/git-answers/verify-snapshot.json",
@@ -2774,7 +2784,7 @@
     "tracked": true
   },
   "scripts/lib/verify.test.ts": {
-    "hash": "22dabd69bea8",
+    "hash": "dde54f144462",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -2853,7 +2863,7 @@
     "tracked": true
   },
   "scripts/move-decl.test.ts": {
-    "hash": "92991a92db95",
+    "hash": "8fe09a9d53d0",
     "reads": [
       "tsconfig.json"
     ],
@@ -2949,8 +2959,17 @@
     ],
     "tracked": true
   },
+  "scripts/run-queue-driver.test.ts": {
+    "hash": "d48bc9d91682",
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/run-queue-parallel.test.ts": {
-    "hash": "34da0efd19ab",
+    "hash": "b274a24c1674",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -3057,7 +3076,7 @@
     "tracked": true
   },
   "scripts/runner-ui.test.ts": {
-    "hash": "22d547bc286c",
+    "hash": "1bc33976c069",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -6240,7 +6259,7 @@
     "tracked": true
   },
   "src/realize/meaning.test.ts": {
-    "hash": "d9b482df5e2f",
+    "hash": "d5eb9fb2ad24",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

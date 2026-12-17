@@ -18,6 +18,7 @@ import {
   languageService,
   parseGroups,
   projectSourceFiles,
+  readSiteAliases,
   splitReport,
   stronglyConnected,
 } from "./deps.ts";
@@ -179,6 +180,19 @@ describe("--split", () => {
     );
   });
 
+  it("reads no load-time read in a script's entry guard, as the load-order lint does", () => {
+    const entry = [
+      "const CLI = { go: () => 1 };", // 1
+      "function main(): number { return CLI.go(); }", // 2
+      'if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main();', // 3
+      "const K = 1;", // 4
+      "function useK(): number { return K + main(); }", // 5
+    ].join("\n");
+    const report = splitReport("old.ts", entry, parseGroups("cli.ts:1-1,4-5"));
+    assert.deepEqual(report.cycles, [["old.ts", "cli.ts"]]);
+    assert.deepEqual(report.loadReads.filter((r) => r.acrossCycle), []);
+  });
+
   it("reports members moved out of their class and declarations split across files", () => {
     const cls = ["class C {", "  a() { return this.b(); }", "  b() { return 1; }", "}"].join("\n");
     const report = splitReport("c.ts", cls, parseGroups("c-b.ts:3-3"));
@@ -294,6 +308,27 @@ describe("importersOf", () => {
       assert.deepEqual(importerFiles("dir/index.ts"), ["dir/dot.ts", "dir/sub/dotdot.ts", "folder.ts", "index-js.ts"]);
       assert.deepEqual(importerFiles("m.mjs"), ["mjs.ts"]);
       assert.deepEqual(importerFiles("ab.ts"), ["comment.ts", "longer.ts"]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("counts a site .vue file importing the target through a tsconfig path alias, and no file outside the site using the same specifier", () => {
+    const root = mkdtempSync(join(tmpdir(), "deps-importers-"));
+    try {
+      const site = join(root, "docs/grammar/.vitepress");
+      mkdirSync(join(site, "components"), { recursive: true });
+      mkdirSync(join(root, "src"), { recursive: true });
+      writeFileSync(join(root, "src/pitch.ts"), "export const pitchOf = 1;\nexport const other = 2;\n");
+      writeFileSync(join(site, "tsconfig.json"), JSON.stringify({ compilerOptions: { module: "ESNext", moduleResolution: "Bundler", allowImportingTsExtensions: true, paths: { "@pitch": ["../../../src/pitch.ts"] } } }));
+      writeFileSync(join(site, "components/Drill.vue"), "<script setup lang=\"ts\">\nimport { pitchOf } from '@pitch'\nimport { ref } from 'vue'\n</script>\n<template><p>{{ pitchOf }}</p></template>\n");
+      writeFileSync(join(root, "src/outside.ts"), "import { other } from '@pitch';\nexport const x = other;\n");
+      const options: ts.CompilerOptions = { module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, allowImportingTsExtensions: true };
+      const files = projectSourceFiles(root);
+      const aliases = readSiteAliases(root);
+      assert.deepEqual(importersOf(join(root, "src/pitch.ts"), files, options, aliases), [{ file: join(site, "components/Drill.vue"), names: ["pitchOf"], typeOnly: false }]);
+      assert.deepEqual(importersOf(join(root, "src/pitch.ts"), files, options), []);
+      assert.deepEqual([...(directImporterIndex(["docs/grammar/.vitepress/components/Drill.vue"], options, root, aliases).get("src/pitch.ts") ?? [])], ["docs/grammar/.vitepress/components/Drill.vue"]);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

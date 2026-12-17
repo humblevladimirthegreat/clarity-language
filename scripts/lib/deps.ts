@@ -390,7 +390,8 @@ export function splitReport(fileName: string, text: string, parts: Group[]): Spl
   }
   const loadReads: SplitReport["loadReads"] = [];
   const seenRead = new Set<string>();
-  for (const root of refs.filter((r) => r.loadTime && !r.typeOnly)) {
+  // An entry guard is no load-time code (entryGuard), as the load-order lint reads it.
+  for (const root of refs.filter((r) => r.loadTime && !r.typeOnly && !entryGuard(r.from))) {
     const rootFile = fileOf(root.from);
     const visited = new Set<Unit>();
     const walk = (r: Ref, chain: string[]): void => {
@@ -728,27 +729,69 @@ function resolveImport(spec: string, file: string, options: ts.CompilerOptions):
   return /\.[cm]?js$/.test(spec) && existsSync(literal) ? literal : resolved;
 }
 
+/** The site's path aliases (`@vowel-pitch`): the options of the tsconfig in `dir`, which serve the files under `dir`. */
+export type SiteAliases = { dir: string; options: ts.CompilerOptions };
+
+/** The site's path aliases, from `docs/grammar/.vitepress/tsconfig.json` under `root`; none when `root` has no such file. */
+export function readSiteAliases(root = process.cwd()): SiteAliases | undefined {
+  const configPath = join(root, "docs/grammar/.vitepress/tsconfig.json");
+  if (!existsSync(configPath)) return undefined; // fallback: optional data, a small project (a test's) has no site
+  return { dir: dirname(resolve(configPath)), options: readProject(configPath).options };
+}
+
+/** Whether `spec` matches a key of `paths` (`@data/*` matches by its prefix and suffix). */
+function matchesAlias(spec: string, paths: ts.MapLike<string[]>): boolean {
+  return Object.keys(paths).some((key) => {
+    const star = key.indexOf("*");
+    return star < 0 ? spec === key : spec.length >= key.length - 1 && spec.startsWith(key.slice(0, star)) && spec.endsWith(key.slice(star + 1));
+  });
+}
+
+/**
+ * The file an import specifier of `file` names: a relative or absolute specifier as `resolveImport` resolves it,
+ * and a bare one through the site's path aliases when `file` lies under their folder and the specifier matches a
+ * key; any other bare specifier (a package) is none.
+ */
+function resolveSpecifier(spec: string, file: string, options: ts.CompilerOptions, aliases?: SiteAliases): string | undefined {
+  if (spec.startsWith(".") || spec.startsWith("/")) return resolveImport(spec, file, options);
+  if (!aliases?.options.paths || !file.startsWith(`${aliases.dir}/`) || !matchesAlias(spec, aliases.options.paths)) return undefined;
+  return ts.resolveModuleName(spec, file, aliases.options, ts.sys).resolvedModule?.resolvedFileName;
+}
+
+/** The alias specifiers that name `target`: each exact key of the site's `paths` that resolves to it. */
+function aliasesOf(target: string, aliases?: SiteAliases): string[] {
+  if (!aliases?.options.paths) return [];
+  const from = join(aliases.dir, "index.ts");
+  return Object.keys(aliases.options.paths).filter((key) => {
+    if (key.includes("*")) return false;
+    const resolved = ts.resolveModuleName(key, from, aliases.options, ts.sys).resolvedModule?.resolvedFileName;
+    return resolved !== undefined && resolve(resolved) === target;
+  });
+}
+
 /**
  * A pattern every file that imports `target` by a relative specifier matches: a relative specifier that resolves
  * to the target names its stem (with or without an extension), or its folder for an index file, after a `/` and
- * before the closing quote; an index file is also `"."` or `".."`. A specifier written with escapes is the one
+ * before the closing quote; an index file is also `"."` or `".."`; a site alias that resolves to the target is
+ * that alias in quotes. A specifier written with escapes is the one
  * miss, and the repo has none.
  */
-function importerPattern(target: string): RegExp {
+function importerPattern(target: string, aliases: readonly string[] = []): RegExp {
   const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const stem = basename(target).replace(/\.[^.]*$/, "");
   const alts = [`/${escape(stem)}(?:\\.\\w+)?`];
   if (stem === "index") alts.push(`/${escape(basename(dirname(target)))}/?`, `["']\\.\\.?/?`);
-  return new RegExp(`(?:${alts.join("|")})["']`);
+  const pattern = `(?:${alts.join("|")})["']`;
+  return new RegExp(aliases.length ? `${pattern}|["'](?:${aliases.map(escape).join("|")})["']` : pattern);
 }
 
 /**
- * Each file that imports `target`, with the names it imports. Only a file whose text matches `importerPattern`
+ * Each file that imports `target`, with the names it imports. A bare specifier counts only through `aliases`. Only a file whose text matches `importerPattern`
  * is parsed, which skips the parse of nearly every file.
  */
-export function importersOf(target: string, files: string[], options: ts.CompilerOptions): ImportUse[] {
+export function importersOf(target: string, files: string[], options: ts.CompilerOptions, aliases?: SiteAliases): ImportUse[] {
   const want = resolve(target);
-  const pattern = importerPattern(want);
+  const pattern = importerPattern(want, aliasesOf(want, aliases));
   const out: ImportUse[] = [];
   for (const file of files) {
     if (resolve(file) === want) continue;
@@ -765,8 +808,7 @@ export function importersOf(target: string, files: string[], options: ts.Compile
     let typeOnly = true;
     let hit = false;
     for (const imp of importsOf(file, text)) {
-      if (!imp.spec.startsWith(".") && !imp.spec.startsWith("/")) continue;
-      const resolved = resolveImport(imp.spec, resolve(file), options);
+      const resolved = resolveSpecifier(imp.spec, resolve(file), options, aliases);
       if (!resolved || resolve(resolved) !== want) continue;
       hit = true;
       imp.names.forEach((n) => names.add(n));
@@ -779,15 +821,15 @@ export function importersOf(target: string, files: string[], options: ts.Compile
 
 /**
  * The files each of `files` imports directly, inverted: resolved path (relative to `root`) → the
- * files that import it with at least one import that is not type-only. One scan, for many lookups.
+ * files that import it with at least one import that is not type-only. A bare specifier counts only through `aliases`. One scan, for many lookups.
  */
-export function directImporterIndex(files: readonly string[], options: ts.CompilerOptions, root = process.cwd()): Map<string, Set<string>> {
+export function directImporterIndex(files: readonly string[], options: ts.CompilerOptions, root = process.cwd(), aliases?: SiteAliases): Map<string, Set<string>> {
   const index = new Map<string, Set<string>>();
   for (const file of files) {
     const abs = resolve(root, file);
     for (const imp of importsOf(abs, readFileSync(abs, "utf8"))) {
-      if (imp.typeOnly || (!imp.spec.startsWith(".") && !imp.spec.startsWith("/"))) continue;
-      const resolved = resolveImport(imp.spec, abs, options);
+      if (imp.typeOnly) continue;
+      const resolved = resolveSpecifier(imp.spec, abs, options, aliases);
       if (!resolved) continue;
       const target = relative(root, resolved);
       if (!index.has(target)) index.set(target, new Set());
@@ -826,4 +868,14 @@ export function filesOver(n: number, paths: string[] = ["src", "scripts"], root 
     for (const e of entries) if (e.isFile()) consider(join(e.parentPath, e.name));
   }
   return out.sort((a, b) => b.lines - a.lines || a.file.localeCompare(b.file));
+}
+
+/**
+ * A script's entry guard, `if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main()`: its body runs
+ * only when the file is the process's entry, and ESM evaluates an entry after every module of its cycles, so nothing it
+ * reads is still loading. When a test imports the file, the body does not run.
+ */
+export function entryGuard(unit: Unit): boolean {
+  const [s] = unit.nodes;
+  return unit.kind === "statement" && !!s && ts.isIfStatement(s) && /\bimport\.meta\.url\b/.test(s.expression.getText()) && /\bprocess\.argv\b/.test(s.expression.getText());
 }

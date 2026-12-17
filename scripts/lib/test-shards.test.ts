@@ -176,6 +176,22 @@ describe("test shards", () => {
     }
   });
 
+  it("skips a log that is not JSON and tells an empty one (a shard stopped before its end) from a cut one", () => {
+    const dir = mkdtempSync(join(tmpdir(), "test-shards-"));
+    try {
+      writeFileSync(join(dir, "test-times-1.json"), JSON.stringify({ files: { "a.test.ts": 2 } }));
+      writeFileSync(join(dir, "test-times-2.json"), "");
+      writeFileSync(join(dir, "test-times-3.json"), '{"files": {"b.test');
+      const run = readRunTimes(dir);
+      assert.equal(run.logs, 3);
+      assert.deepEqual(run.skipped, ["test-times-2.json", "test-times-3.json"]);
+      assert.deepEqual(run.skippedEmpty, ["test-times-2.json"]);
+      assert.deepEqual([...run.files.keys()], ["a.test.ts"]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("--compare takes each test's median per side, slowest old first, and sets the full run beside the alone time", () => {
     const old: CompareSide = { file: [], tests: new Map() };
     const next: CompareSide = { file: [], tests: new Map() };

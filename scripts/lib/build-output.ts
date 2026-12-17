@@ -188,11 +188,15 @@ export function testFailureLines(output: string, root = process.cwd()): string[]
 
 /**
  * `npm test`'s last line after its failure blocks: how many tests failed in which files, so a `tail` that cuts the
- * first blocks still shows the count. With no failure parsed, the number of failed shards.
+ * first blocks still shows the count. With no failure parsed, the number of failed shards, after a line that reruns
+ * their files (`shardFiles`) when there are any, so the count stays last.
  */
-export function testFailureClose(output: string, failedShards: number, log: string, root = process.cwd()): string {
+export function testFailureClose(output: string, failedShards: number, log: string, root = process.cwd(), shardFiles: readonly string[] = []): string {
   const failures = parseTestFailures(output, root);
-  if (!failures.length) return `${failedShards} shard${failedShards === 1 ? "" : "s"} failed with no test parsed; the shard's last lines are above (full output: ${log})`;
+  if (!failures.length) {
+    const close = `${failedShards} shard${failedShards === 1 ? "" : "s"} failed with no test parsed; the shard's last lines are above (full output: ${log})`;
+    return shardFiles.length ? `rerun: npm test -- ${shardFiles.join(" ")}\n${close}` : close;
+  }
   const files = [...new Set(failures.map((f) => f.testFile))];
   const tests = `${failures.length} failing test${failures.length === 1 ? "" : "s"}`;
   return `${tests} in ${files.join(", ")}; each is listed above (full output: ${log})`;
