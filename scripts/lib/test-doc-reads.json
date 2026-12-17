@@ -4375,7 +4375,7 @@
     "tracked": true
   },
   "src/interpret/coverage.test.ts": {
-    "hash": "352230f6891f",
+    "hash": "3b5775873c98",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

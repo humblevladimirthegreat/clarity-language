@@ -9,7 +9,7 @@
  *   `bound` detail on the join that closes its list) is the same place, not a second one. A term a frame or a
  *   detail hosts (a binder frame's list, a quote frame's quote) and that also fills a role is one place: it counts
  *   nested in the frame that keeps its word, and the role's copy of the same object is skipped. A frame a scope record
- *   copies into a later clause-join member (the act word, an earlier member's binder) is its word's earlier place in
+ *   copies into a later clause-join member (a tone mark, an earlier member's binder) is its word's earlier place in
  *   the sentence, not a second one.
  * - **pointer places**: a link and an `unread` entry. A link marks the word that carries it, and that word usually has
  *   an own place too (a pronoun's term and its `anaphor` link); an `unread` entry may annotate a frame (`unknown`).
@@ -213,8 +213,9 @@ export function placements(readings: Reading[]): { hits: Map<LexWord, Hit>; word
 /**
  * Whether `later` is a frame copied from a scope record into a clause-join member, from the reading of `earlier`: the
  * same frame key, in a member reading, reached from the earlier place's reading only through clause-join members (the
- * reading around the join, or an earlier member). The turn's act word reaches each member, and a binder reaches the
- * members after its own (joins.md#everything-ua).
+ * reading around the join, or an earlier member). A free-standing tone mark at the start of the sentence is copied into
+ * each member, and a binder reaches the members after its own (joins.md#everything-ua). The turn's edge frames (its act
+ * word, its calls) are the sentence's alone and reach a member by nesting (interpreter.md#boundaries), so no member holds one.
  */
 function memberCopy(earlier: Placement, later: Placement): boolean {
   if (!earlier.frame || !later.frame || earlier.place !== later.place) return false;
