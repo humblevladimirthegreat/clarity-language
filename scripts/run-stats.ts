@@ -11,12 +11,17 @@
  * The figures are `scripts/lib/run-stats.ts`'s and the backfill `scripts/lib/run-stats-backfill.ts`'s; this file
  * only reads the logs, the story files and the plans in git, and formats.
  */
-import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.ts";
-import { parseStoryText } from "./lib/backlog.ts";
+import { tmpPath, tmpRel } from "../src/tmp-paths.ts";
+import { loadBacklog, parseStoryText } from "./lib/backlog.ts";
+import { declaredAreas } from "./lib/backlog-areas.ts";
+import { clip } from "./lib/build-output.ts";
+import { checkoutAt } from "./lib/checkouts.ts";
+import { formatConflictRanking, rankConflicts } from "./lib/rebase-conflict-report.ts";
 import { formatPoints } from "./lib/calculated-points.ts";
 import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { parseRunLine, phaseLabel, readRunLines, TRANSPORTS, type RunLine } from "./lib/full-runs-line.ts";
@@ -26,6 +31,12 @@ import { runStats, selectLines, type KindRate, type OwnerFigure, type RunStats, 
 import { agentsByType, conductorUsd, sessionSubagents, unitCosts } from "./lib/session-agents.ts";
 import { readHeavyRuns } from "./lib/token-report-story.ts";
 import { history } from "./lib/usage-window-deltas.ts";
+
+/** Where `--conflicts` writes its full listing. */
+const CONFLICTS_FILE = "run-stats-conflicts.log";
+const CONFLICTS_LOG = tmpRel("logs", CONFLICTS_FILE);
+/** The rows of each ranking `--conflicts` prints. */
+const CONFLICTS_TOP = 10;
 
 /** A date `selectLines` reads: any string `Date.parse` reads, such as 2026-12-01 or an ISO instant. */
 const isDate = (value: string): boolean => Number.isFinite(Date.parse(value));
@@ -52,8 +63,15 @@ const cli = defineCli({
       help: "count the schema 2 fields the older lines can still give (no report)",
     },
     write: { type: "boolean", help: "with --backfill, write them too; full-runs.jsonl's old copy is kept as full-runs.jsonl.bak" },
+    conflicts: {
+      type: "boolean",
+      help:
+        "where costly rebases come from: the run-merger lines with conflicts ranked by their dollars per\n" +
+        "path, story pair and area pair, then the merger lines with none; the top rows on stdout, the full\n" +
+        `listing in ${CONFLICTS_LOG}`,
+    },
   },
-  exits: { 0: ["the figures printed", "the backfill counted (or written)"] },
+  exits: { 0: ["the figures printed", "the backfill counted (or written)", "the conflict rankings printed"] },
 });
 
 const dollars = (n: number | null): string => (n === null ? "none" : `$${n.toFixed(2)}`);
@@ -203,6 +221,25 @@ function runBackfill(root: string, write: boolean): void {
   console.log(`wrote ${file} (the old file is ${file}.bak)`);
 }
 
+/** `--conflicts`: the rankings, each story's areas from `root`'s backlog; the top rows printed, every row in `CONFLICTS_LOG`. */
+function printConflicts(root: string, lines: RunLine[], json: boolean): void {
+  const backlog = loadBacklog(checkoutAt(root), new Date());
+  const byId = new Map(backlog.stories.map((s) => [s.id as string, s]));
+  const ranking = rankConflicts(lines, (id) => {
+    const story = byId.get(id);
+    return story ? declaredAreas(backlog, story) : null;
+  });
+  if (json) {
+    console.log(JSON.stringify(ranking, null, 2));
+    return;
+  }
+  const log = tmpPath("logs", CONFLICTS_FILE);
+  mkdirSync(dirname(log), { recursive: true });
+  writeFileSync(log, `${formatConflictRanking(ranking).join("\n")}\n`);
+  for (const line of formatConflictRanking(ranking, CONFLICTS_TOP)) console.log(clip(line));
+  console.log(`\nfull listing: ${CONFLICTS_LOG}`);
+}
+
 function main(): void {
   const { flags } = cli.parse(process.argv.slice(2));
   const root = flags.root ?? REPO_ROOT;
@@ -218,6 +255,10 @@ function main(): void {
     exclusive: flags.exclusive,
   };
   const lines = selectLines(readRunLines(join(root, "tmp", "state", "full-runs.jsonl")), sel);
+  if (flags.conflicts) {
+    printConflicts(root, lines, flags.json);
+    return;
+  }
   const stats = runStats(lines, history(join(root, "tmp", "state", "rate-limits.jsonl")));
   if (flags.json) console.log(JSON.stringify(stats, null, 2));
   else for (const line of format(stats)) console.log(line);
