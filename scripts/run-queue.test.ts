@@ -107,12 +107,8 @@ describe("run-queue arguments", () => {
     assert.deepEqual(parseArgs(["--stories", "2"]), { mode: "run", resume: false, stories: 2 });
     assert.throws(() => parseArgs(["--stories", "0"]), /--stories wants a whole number/);
     assert.throws(() => parseArgs(["--stories", "1.5"]), /--stories wants a whole number/);
-    assert.deepEqual(parseArgs(["--owner", "fable", "--checker", "opus/medium"]), {
-      mode: "run",
-      resume: false,
-      owner: { model: "fable" },
-      checker: { model: "opus", effort: "medium" },
-    });
+    assert.throws(() => parseArgs(["--owner", "fable"]), /unknown flag --owner/);
+    assert.throws(() => parseArgs(["--checker", "opus/medium"]), /unknown flag --checker/);
   });
 });
 
@@ -426,13 +422,12 @@ describe("run-queue loop", () => {
   it("each phase owner runs at its story's own effort, and a story with none stops before its phase starts", async () => {
     const w = world(["alpha", "beta"]);
     w.usage = [10, 10];
-    w.limits = limitsOf({ ceiling: 98 }, { owner: { model: "sonnet" } });
-    putStory(w.root, storyOf("alpha", { priority: 1, effort: "max" }));
+    putStory(w.root, storyOf("alpha", { priority: 1, effort: "max", model: "sonnet" }));
     const { effort: _none, ...beta } = storyOf("beta", { priority: 2 });
     putStory(w.root, beta);
     await new QueueRun(w.deps, { resume: false }).run();
     const alpha = w.owners.find((o) => o.phase.startsWith("alpha:"))!;
-    assert.deepEqual([alpha.model, alpha.effort], ["sonnet", "max"], "the owner setting gives the model, the story the effort");
+    assert.deepEqual([alpha.model, alpha.effort], ["sonnet", "max"], "the story gives the model and the effort");
     assert.equal(w.owners.some((o) => o.phase.startsWith("beta:")), false, "no owner starts for a story with no effort");
     assert.match(w.story("beta").stop!.reason, /^story beta sets no `effort`, which its phase owners run at: set one of low, medium, high, xhigh, max/);
   });
@@ -441,12 +436,12 @@ describe("run-queue loop", () => {
     const w = world(["alpha"]);
     w.usage = [10];
     w.afterPhase = (n) => {
-      if (n === 1) w.limits = limitsOf({ ceiling: 98 }, { checker: { model: "sonnet", effort: "max" } });
+      if (n === 1) w.limits = limitsOf({ ceiling: 98 }, { fableOverride: true });
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     const retro = w.agents.find((a) => a.role === "retro")!;
-    assert.deepEqual([retro.model, retro.effort], ["sonnet", "medium"]);
-    assert.ok(w.lines.includes("run-queue: settings: owner opus, checker sonnet/max, parallel 1, phaseCap 6, contextThreshold 200000"), w.lines.join("\n"));
+    assert.deepEqual([retro.model, retro.effort], ["fable", "medium"]);
+    assert.ok(w.lines.includes("run-queue: settings: parallel 1, phaseCap 6, contextThreshold 200000, fableOverride on"), w.lines.join("\n"));
   });
 
   it("a signal finishes the running phase, starts no new one, records no stop, and the next plain launch finishes", async () => {
@@ -716,7 +711,7 @@ describe("run-queue loop", () => {
     );
     assert.ok(lines.includes("run-queue: limits: ceiling 98% (default), stories 2 left"));
     // alpha's merge wrote stories 1; the store then holds none, and beta's merge counts off the last read limits.
-    assert.ok(lines.includes("run-queue: the store holds no runner settings; keeping ceiling 98% (default), stories 1 left; owner opus, checker opus/high, parallel 1, phaseCap 6, contextThreshold 200000"), lines.join("\n"));
+    assert.ok(lines.includes("run-queue: the store holds no runner settings; keeping ceiling 98% (default), stories 1 left; parallel 1, phaseCap 6, contextThreshold 200000"), lines.join("\n"));
     assert.equal(w.limits, null);
   });
 

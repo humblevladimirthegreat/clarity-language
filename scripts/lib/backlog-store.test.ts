@@ -707,3 +707,37 @@ describe("the upgrade from version 8 to 9", () => {
     }
   });
 });
+
+describe("the upgrade from version 9 to 10", () => {
+  afterEach(cleanup);
+
+  const AT = "2026-01-02T00:00:00.000Z";
+  const launch = { seq: 1, at: AT, by: "user", subject: { kind: "settings" as const, id: "runner" }, command: { kind: "settings-launch", flags: { stories: 1, owner: { model: "opus" } } } };
+  /** A version 9 store whose settings hold `settings`, with one launch event that set an owner. */
+  const oldStore = (settings: Record<string, unknown>): { file: string; dump: StoreDump } => {
+    const dump: StoreDump = { ...sampleDump(), version: 9, settings, events: [launch] };
+    const file = join(tempDir(), "store.db");
+    createStore(file, laxRules, dump, { version: 9 }).close();
+    return { file, dump };
+  };
+  const dumpOf = (file: string): StoreDump => {
+    const store = openStore(file, laxRules, { version: 10 });
+    try {
+      return store.dump();
+    } finally {
+      store.close();
+    }
+  };
+
+  it("removes the owner and checker rows, keeping every other setting and the events", () => {
+    const { file, dump } = oldStore({ stories: 2, parallel: 2, owner: { model: "sonnet" }, checker: { model: "opus", effort: "max" } });
+    assert.deepEqual(upgradeStore(file, { version: 10 }), { from: 9, to: 10, lines: ["retired settings removed: owner, checker"] });
+    assert.deepEqual(dumpOf(file), { ...dump, version: 10, settings: { stories: 2, parallel: 2 } });
+  });
+
+  it("changes nothing, and says so, with neither row", () => {
+    const { file, dump } = oldStore({ stories: 2 });
+    assert.deepEqual(upgradeStore(file, { version: 10 }).lines, ["no retired settings to remove"]);
+    assert.deepEqual(dumpOf(file), { ...dump, version: 10 });
+  });
+});

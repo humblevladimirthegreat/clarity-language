@@ -54,10 +54,10 @@ function effortCell(effort: string | null): HTMLTableCellElement {
   return cell;
 }
 
-/** A story's model cell: its own `model`, which its phase owners run on, or empty when it sets none, so they run on the runner's `owner` setting; no warning. */
+/** A story's model cell: its own `model`, which its phase owners run on, or empty when it sets none, so they run on opus through `fableOverride`; no warning. */
 function modelCell(model: string | null): HTMLTableCellElement {
   const cell = el("td", "story-col", model ?? "");
-  cell.title = model === null ? "The story sets no model: its phase owners run on the runner's owner setting" : "The story's phase owners run on this model, over the owner setting and fableOverride";
+  cell.title = model === null ? "The story sets no model: its phase owners run on opus, or on fable under the Fable override" : "The story's phase owners run on this model, over the Fable override";
   return cell;
 }
 

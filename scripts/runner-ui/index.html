@@ -37,16 +37,12 @@
               <div class="control-row">
                 <label title="Skip each merge's retro and optimize"><input id="skip-retro" type="checkbox" /> skip retro</label>
                 <label title="How the runner starts each agent: process runs each as its own claude -p process, and session runs each as a subagent of the driver session, which must be open">transport <select id="transport"><option value="process">process</option><option value="session">session</option></select></label>
-                <label title="Run every opus launch on fable instead (an explicit owner or checker setting stays as it is)"><input id="fable-override" type="checkbox" /> Fable override</label>
+                <label title="Run every opus launch on fable instead (a story that names its own model keeps it)"><input id="fable-override" type="checkbox" /> Fable override</label>
                 <label title="When a story parks on a blocking decision, start no new story: the stories under way finish, then the runner exits"><input id="halt-on-park" type="checkbox" /> halt on park</label>
               </div>
               <div class="control-row">
                 <label title="The most phases one story runs; a story whose next phase would pass it parks. Empty for the default">phase cap <input id="phase-cap" class="narrow" type="number" min="1" step="1" placeholder="def" /></label>
                 <label title="The context size, in tokens, at which a phase owner is told to hand off. Empty for the default">context <input id="context-threshold" type="number" min="1" step="1000" placeholder="default" /></label>
-              </div>
-              <div class="control-row">
-                <label title="Each phase owner's model (opus); each runs at its story's own effort. Empty for the default">owner <input id="owner" class="agent" type="text" placeholder="default" spellcheck="false" autocomplete="off" /></label>
-                <label title="The model and effort of the run merger, the auditor and the retro, as MODEL/EFFORT. Empty for the default">checker <input id="checker" class="agent" type="text" placeholder="default" spellcheck="false" autocomplete="off" /></label>
               </div>
             </details>
           </form>

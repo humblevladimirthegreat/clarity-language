@@ -30,9 +30,6 @@ describe("run-queue args", () => {
       [["--ceiling", "101"], /^--ceiling wants a percentage/],
       [["--stories", "0"], /^--stories wants a whole number of stories, at least 1, not "0"$/],
       [["--stories", "1.5"], /^--stories wants a whole number/],
-      [["--owner", "fable/high"], /^--owner wants a MODEL, such as opus; each story's own `effort` sets its phase owners' effort, not "fable\/high"$/],
-      [["--checker", "fable"], /^--checker wants MODEL\/EFFORT, such as opus\/high, not "fable"$/],
-      [["--checker", "opus/high/x"], /^--checker wants MODEL\/EFFORT/],
       [["--stop-at", "25:00"], /^--stop-at wants a local time of day, HH:MM \(24-hour\), not "25:00"$/],
       [["--stop-at", "7h"], /^--stop-at wants a local time of day, HH:MM \(24-hour\), not "7h"$/],
     ];

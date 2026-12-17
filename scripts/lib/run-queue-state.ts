@@ -11,9 +11,6 @@ import type { SpentStep, StoredStep } from "./backlog-schemas.ts";
 import { isEditorNote, type PhaseName, runLogFile, runRecordFile, runStateDir } from "./plan-paths.ts";
 import { type Checkout, checkoutAt } from "./checkouts.ts";
 
-export type AgentSetting = { model: string; effort: string };
-/** The `owner` setting: the phase owner's model only, since each story's own `effort` sets the effort its phase owners run at. */
-export type OwnerSetting = { model: string };
 
 /**
  * One finished phase's cost: its units (0 under a phase owner; an older phase's planned units), its dollars (`usd`,
@@ -60,9 +57,13 @@ export type StepCost = {
   model?: string | undefined;
 };
 
-/** The phase owner and checker when the runner's settings name neither (`run-queue-settings.ts`): Opus owns the phases, merges, audits and writes the retro. */
-export const DEFAULT_OWNER: OwnerSetting = { model: "opus" };
-export const DEFAULT_CHECKER: AgentSetting = { model: "opus", effort: "high" };
+/**
+ * The phase owner's model for a story whose front matter names no `model`, through `fableOverride` (`ownerModel`): its
+ * effort is always the story's own `effort`.
+ */
+export const OWNER_MODEL = "opus";
+/** The model and effort of the agents that go over a run's work (the run merger, the auditor, the retro), the model through `fableOverride` (`checkerAgent`). */
+export const CHECKER: { readonly model: string; readonly effort: string } = { model: "opus", effort: "high" };
 
 /** A run with no ceiling of its own may fill the 7-day window this many points past its use at launch... */
 export const DEFAULT_CEILING_HEADROOM = 20;

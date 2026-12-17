@@ -47,7 +47,7 @@ import { parseStoryFile } from "./lib/backlog-files.ts";
 import { planFile, PLANS_ACTIVE_DIR, STORIES_DIR, storyFile, storyId } from "./lib/plan-paths.js";
 import { endFields, startFields } from "./lib/run-line.js";
 import { DEFAULT_CONTEXT_THRESHOLD, resolveModel } from "./lib/run-queue-settings.js";
-import { DEFAULT_OWNER, EFFORTS, reportOutcome } from "./lib/run-queue-state.js";
+import { EFFORTS, OWNER_MODEL, reportOutcome } from "./lib/run-queue-state.js";
 import { mainCheckoutRoot } from "./lib/token-report-story.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { checkoutAt } from "./lib/checkouts.ts";
@@ -343,11 +343,11 @@ export function launchEffort(given: string | null, name: string, storyText: stri
 
 /**
  * The model the owner runs on, by the runner's rule (`queues.md#the-phase-owner`): `given` (`--model`) when set, else
- * the `model` of the story file's front matter (`storyText`, story `name`'s), each as it is; with neither, the default
- * owner's model through `fableOverride` (`resolveModel`). Throws when the front matter does not read.
+ * the `model` of the story file's front matter (`storyText`, story `name`'s), each as it is; with neither, `OWNER_MODEL`
+ * through `fableOverride` (`resolveModel`). Throws when the front matter does not read.
  */
 export function launchModel(given: string | null, fableOverride: boolean, name: string, storyText: string): string {
-  return given ?? parseStoryFile(storyId(name), storyText, false).file.model ?? resolveModel(DEFAULT_OWNER.model, { fableOverride });
+  return given ?? parseStoryFile(storyId(name), storyText, false).file.model ?? resolveModel(OWNER_MODEL, { fableOverride });
 }
 
 /** The phase line's `owner_model` field: the model the owner was launched on. */

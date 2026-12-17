@@ -39,7 +39,7 @@ describe("run-queue standing epics", () => {
       "the audit before the retro",
     );
     const auditor = w.agents[0]!;
-    assert.deepEqual([auditor.model, auditor.effort, auditor.cwd], ["fable", "medium", w.deps.worktree(id)]);
+    assert.deepEqual([auditor.model, auditor.effort, auditor.cwd], ["opus", "high", w.deps.worktree(id)]);
     assert.match(auditor.prompt, /standing epic `opt\.md`/);
     assert.match(auditor.prompt, /`opt-a`, `opt-b`$/);
     const story = w.story(id);

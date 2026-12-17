@@ -18,7 +18,7 @@ import type { BacklogRecords } from "./backlog-commands.ts";
 import { epicStanding, REFILL_KIND } from "./backlog-standing.ts";
 import { epicStatus } from "./epic-status.ts";
 import { DONE_STORIES_DIR, type EpicFile, epicFile, epicFiles, findEpic, STORIES_DIR, STORY_DIRS, type StoryId, storyId } from "./plan-paths.ts";
-import { parseOwnerSetting } from "./run-queue-settings.ts";
+import { isModelWord } from "./run-queue-settings.ts";
 import { EFFORTS, PLAN_ID } from "./run-queue-state.ts";
 import { AREAS, epicAreasLine } from "./story-areas.ts";
 
@@ -45,10 +45,10 @@ export const storyFileSchema = z.strictObject({
   /** The effort every phase owner of the story runs at (`planning.md#choosing-effort`); required on a story not done, which `validateFiles` checks. */
   effort: z.enum(EFFORTS).exactOptional(),
   /**
-   * The model every phase owner of the story runs on, over the runner's `owner` setting and `fableOverride`
-   * (`backlog.md#frontmatter-fields`): a word `--owner` takes (`parseOwnerSetting`). Left out, the `owner` setting.
+   * The model every phase owner of the story runs on, over `fableOverride` (`backlog.md#frontmatter-fields`): a model
+   * word (`isModelWord`). Left out, `OWNER_MODEL` through `fableOverride`.
    */
-  model: z.string().refine((word) => parseOwnerSetting(word) !== null).exactOptional(),
+  model: z.string().refine(isModelWord).exactOptional(),
   /** The forecast in phases. */
   size: z.number().min(0).nullable().default(null),
   /** An ISO date before which the story is not ready. */

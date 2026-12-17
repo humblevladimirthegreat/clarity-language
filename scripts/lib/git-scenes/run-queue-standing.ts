@@ -178,9 +178,9 @@ const handoffScene = (epic: string) =>
   });
 
 export const SCENES = defineScenes("run-queue-standing", {
-  /** The refill writes opt-a (auto) and opt-b (review); the checker setting names the auditor's model. Gives the story `next` picks first. */
+  /** The refill writes opt-a (auto) and opt-b (review). Gives the story `next` picks first. */
   audited: scene(async (c) => {
-    const w = standingWorld(c, [written("opt-a", "auto"), written("opt-b", "review")], { settings: { checker: { model: "fable", effort: "medium" } } });
+    const w = standingWorld(c, [written("opt-a", "auto"), written("opt-b", "review")]);
     const picked = next(loadBacklog(w.root, new Date())).story?.id;
     return { ...(await ran(w)), picked };
   }),

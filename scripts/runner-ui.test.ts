@@ -197,11 +197,8 @@ describe("runner-ui server", () => {
     const all = { ...asked, parallel: 3, skipRetro: true, transport: "session" as const, fableOverride: true, prioritize: "largest" as const, stopAt: "2026-12-08T18:00:00.000Z", ceiling: 70 };
     assert.deepEqual(storedSettings(root), all, "each key alone keeps the others");
     assert.match(await post({ prioritize: null }), /prioritize priority \(default\)$/);
-    assert.match(await post({ owner: " opus ", phaseCap: 3 }), /set phaseCap and owner: phaseCap 3, owner opus$/);
-    assert.deepEqual([storedSettings(root)!.owner, storedSettings(root)!.phaseCap], [{ model: "opus" }, 3], "the owner's MODEL word is stored as its model");
-    assert.match(await post({ checker: "opus/max" }), /set checker: checker opus\/max$/);
-    await post({ checker: null });
-    assert.match(await post({ owner: "", phaseCap: null }), /phaseCap 6 \(default\), owner \S+ \(default\)$/);
+    assert.match(await post({ phaseCap: 3, contextThreshold: 150000 }), /set phaseCap and contextThreshold: phaseCap 3, contextThreshold 150000$/);
+    assert.match(await post({ phaseCap: null, contextThreshold: null }), /phaseCap 6 \(default\), contextThreshold 200000 \(default\)$/);
     await post({ stories: null, stopAt: null, skipRetro: false, fableOverride: false });
     assert.deepEqual(storedSettings(root), { ...all, prioritize: null, stories: null, stopAt: null, skipRetro: false, fableOverride: false }, "null clears a key");
   });
@@ -222,14 +219,8 @@ describe("runner-ui server", () => {
       const got = await send("POST", "/api/control/settings", JSON.stringify(body));
       assert.deepEqual({ status: got.status, ...JSON.parse(got.text) }, { status: 409, ok: false, message: `the runner's settings: settings-set refused: ${why}` });
     }
-    const agent = await send("POST", "/api/control/settings", JSON.stringify({ checker: "opus", ceiling: 70 }));
-    assert.deepEqual({ status: agent.status, ...JSON.parse(agent.text) }, { status: 409, ok: false, message: "runner-ui: checker must be MODEL/EFFORT, such as opus/high, or empty for the default" });
-    const owner = await send("POST", "/api/control/settings", JSON.stringify({ owner: "opus/high" }));
-    assert.deepEqual(
-      { status: owner.status, ...JSON.parse(owner.text) },
-      { status: 409, ok: false, message: "runner-ui: owner must be a MODEL, such as opus (each story's own effort sets its phase owners'), or empty for the default" },
-      "the owner takes no effort: each story's own sets it",
-    );
+    const retired = await send("POST", "/api/control/settings", JSON.stringify({ owner: "opus" }));
+    assert.equal(retired.status, 200, "a retired key in the body is dropped, and the settings below show it changed nothing");
     assert.deepEqual(storedSettings(root), before);
   });
 
@@ -1169,9 +1160,6 @@ describe("runner-ui page", () => {
     assert.deepEqual(settingsBody("fableOverride", typed("", true)), { fableOverride: true });
     assert.deepEqual(settingsBody("fableOverride", typed("", false)), { fableOverride: false });
     assert.deepEqual(settingsBody("phaseCap", typed("4")), { phaseCap: 4 });
-    assert.deepEqual(settingsBody("owner", typed(" opus ")), { owner: "opus" });
-    assert.deepEqual(settingsBody("checker", typed(" opus/high ")), { checker: "opus/high" });
-    assert.deepEqual(settingsBody("checker", typed("")), { checker: null }, "an emptied agent is the default");
     const now = new Date(2026, 11, 8, 12, 0);
     assert.deepEqual(settingsBody("stopAt", typed("18:00"), now), { stopAt: new Date(2026, 11, 8, 18, 0).toISOString() }, "a time still ahead is today's");
     assert.deepEqual(settingsBody("stopAt", typed("07:30"), now), { stopAt: new Date(2026, 11, 9, 7, 30).toISOString() }, "a time already passed is tomorrow's");
@@ -1194,13 +1182,9 @@ describe("runner-ui page", () => {
       stopAt: typed(""),
       phaseCap: typed(""),
       contextThreshold: typed(""),
-      owner: typed(""),
-      checker: typed(""),
     });
     const editing = refreshedInputs(settings, new Set(["ceiling"] as const));
     assert.deepEqual([...editing.keys()], SETTINGS_FIELDS.filter((f) => f !== "ceiling"), "the input being edited is left alone, the others refresh");
-    assert.deepEqual(refreshedInputs({ ...settings, owner: { model: "opus" } }, new Set(["ceiling"] as const)).get("owner"), typed("opus"), "the owner shows as its MODEL");
-    assert.deepEqual(refreshedInputs({ ...settings, checker: { model: "opus", effort: "high" } }, new Set()).get("checker"), typed("opus/high"), "the checker shows as MODEL/EFFORT");
     assert.deepEqual(refreshedInputs({ ...settings, haltOnPark: true }, new Set()).get("haltOnPark"), { value: "", checked: true }, "the checkbox shows the file's haltOnPark");
     assert.deepEqual(refreshedInputs({ ...settings, prioritize: "largest" }, new Set()).get("prioritize"), typed("largest"), "the select shows the file's prioritize");
     const none = refreshedInputs(null, new Set());

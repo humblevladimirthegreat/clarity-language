@@ -22,8 +22,6 @@ const haltOnParkInput = byId<HTMLInputElement>("halt-on-park");
 const stopAtInput = byId<HTMLInputElement>("stop-at");
 const phaseCapInput = byId<HTMLInputElement>("phase-cap");
 const contextThresholdInput = byId<HTMLInputElement>("context-threshold");
-const ownerInput = byId<HTMLInputElement>("owner");
-const checkerInput = byId<HTMLInputElement>("checker");
 export const startButton = byId<HTMLButtonElement>("start");
 export const resumeButton = byId<HTMLButtonElement>("resume");
 export const reloadButton = byId<HTMLButtonElement>("reload");
@@ -43,8 +41,6 @@ export const settingsInputs: Record<SettingsField, HTMLInputElement | HTMLSelect
   stopAt: stopAtInput,
   phaseCap: phaseCapInput,
   contextThreshold: contextThresholdInput,
-  owner: ownerInput,
-  checker: checkerInput,
 };
 
 /**

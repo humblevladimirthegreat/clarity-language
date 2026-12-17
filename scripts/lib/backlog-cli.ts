@@ -13,7 +13,7 @@ import type { Subject as StoreSubject } from "./backlog-store-for.ts";
 import { epicFile, storyId } from "./plan-paths.ts";
 import { type Area, AREAS, isArea } from "./story-areas.ts";
 import { EFFORTS, type Effort } from "./run-queue-state.ts";
-import { isParallel, parallelWord, parseOwnerSetting, type Parallel } from "./run-queue-settings.ts";
+import { isModelWord, isParallel, parallelWord, type Parallel } from "./run-queue-settings.ts";
 import { md } from "./backlog-views.ts";
 
 /** A story or an epic, as a command names it. */
@@ -167,9 +167,9 @@ export const cli = defineCli({
         model: {
           type: "string",
           value: "MODEL",
-          check: (text) => parseOwnerSetting(text) !== null || "a MODEL `--owner` takes, such as opus: one word with no `/`",
-          help: "sets `model`, the model every phase owner of the story runs on, over the runner's `owner` setting and\n" +
-            "`fableOverride` (`backlog.md#frontmatter-fields`); default none, the `owner` setting",
+          check: (text) => isModelWord(text) || "a MODEL, such as opus: one word with no `/`",
+          help: "sets `model`, the model every phase owner of the story runs on, over `fableOverride`\n" +
+            "(`backlog.md#frontmatter-fields`); default none, opus through `fableOverride`",
         },
         kind: { type: "string", value: "K", help: "a standing epic's story field: a row of the epic's `## Kinds`" },
         audit: {

@@ -239,7 +239,7 @@ export function showLines(backlog: Backlog, id: string): string[] {
   if (s.supersedes?.length) out.push(`  supersedes ${s.supersedes.join(", ")}`);
   if (s.from) out.push(`  from     ${s.from}`);
   if (s.defer_until) out.push(`  deferred until ${s.defer_until}`);
-  out.push(`  owner    effort ${s.effort ?? "none"}, model ${s.model ?? "none (the runner's `owner` setting)"}`);
+  out.push(`  owner    effort ${s.effort ?? "none"}, model ${s.model ?? "none (opus, fable under `fableOverride`)"}`);
   out.push(`  areas    ${areasText(backlog, s)}${!s.global && !s.areas && declaredAreas(backlog, s) ? ` (epic ${s.epic})` : ""}`);
   out.push(r.ready ? "  ready" : `  blocked  ${r.blocks.map((b) => b.text).join("; ")}`);
   const unblocked = unblocks(backlog, s.id);

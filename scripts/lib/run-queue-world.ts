@@ -34,8 +34,6 @@ export function handoffWith(id: string, phase: string): string {
 /** The standing settings a test world's store holds. */
 export function settingsOf(extra: Partial<QueueSettings> = {}): QueueSettings {
   return {
-    owner: { model: "opus" },
-    checker: { model: "opus", effort: "high" },
     parallel: 1,
     fableOverride: false,
     haltOnPark: false,
