@@ -12,7 +12,7 @@
   ]
 }
 ---
-**Effort:** `xhigh`, for D3 to D6: grammar row changes with their parser, page and `unassigned-reserved.md` edits, beside a new solver term that a mistake in would pass every check unseen.
+**Effort:** `xhigh`, for D4 to D6, grammar row changes with their parser, page and `unassigned-reserved.md` edits, and D1, a new solver term in which a mistake would pass every check unseen.
 
 **Design authority:** the grammar pages: [stand-in roles](../../grammar/advanced/stand-in-roles.md#speech-act-verbs) for the speech-act verbs and the `-rn` nouns, [dependent clauses](../../grammar/beginner/dependents.md#dependent-clauses) for a stand-in ending its sentence and the person told before it, [no subject](../../grammar/beginner/no-subject.md) and the [right-close fence](../../grammar/beginner/joins.md#right-close); how a row holds a rule is [grammar-tables.md](../../meta/grammar-tables.md#changing)'s, and how a solver row is added is [solver.md](../../meta/solver.md#adding-a-row)'s.
 
