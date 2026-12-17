@@ -41,7 +41,7 @@ Some parts of a sentence aren't ordinary Ageben words: a quote of what someone s
 <a id="writing-vs-speech"></a>
 <!-- Agent summary: cite = role letter + `[…]` around quoted wording (what someone said, a title, a proverb as words). The whole span fills one role: `d[azozon]` = direct object of *said*. A quoted sentence keeps a role letter on each word inside; in the outer sentence the quote has only the letter before the bracket: `zazozon d[zalazun vezuvel] vezuyol.` = Azozon said "Alazun sleeps." A cite is a closed box: a word outside applies to the quote as a whole, never to the words inside, and nothing inside applies outside. Cue: `[…]` like quote marks. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #writing | rows 0d8bd2835ffc | prose 7d558c189538 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #writing | rows 9c39ee88e444 | prose 7d558c189538 | confirmed by agent 2026-12-17, prose unchanged
 rows: 9 (src/grammar/spans/core.ts)
 family quote | seat body | order text | forms unit:writingSpan/nested
   in a short reply: carried
@@ -82,9 +82,9 @@ row span.mark.~ | word | allowed
   teach: zalazun d~[zazozon vozuyel] varuyol. ; zahelan d~@[onuren alazun] vozuyel. ; zazozon d~<kimchi> vayebel.
 row span.mark.@ | word | allowed
   reads: structure | key wordFamily:writingSpan
-  also cites: spans.md#exact-approximate-proper, spans.md#loans, spans.md#exact-approximate-proper, spans.md#exact-approximate-proper, spans.md#exact-approximate-proper, spans.md#loans
+  also cites: spans.md#exact-approximate-proper, spans.md#loans, spans.md#exact-approximate-proper, spans.md#exact-approximate-proper, spans.md#exact-approximate-proper, spans.md#loans, spans.md#exact-approximate-proper, spans.md#exact-approximate-proper
   accept: zahelan d@[onuren alazun] vozuyel.
-  teach: zahelan d@[onuren alazun] vozuyel. ; zahelan d~@[onuren alazun] vozuyel. ; zazozon d@<Sam> vayebel.
+  teach: zahelan d@[onuren alazun] vozuyel. ; zahelan d~@[onuren alazun] vozuyel. ; zazozon d@<Sam> vayebel. ; zahelan d@[onuren] vozuyel.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *Reach: [what its brackets hold](clause.md#which-covers-which) · Order: [takes no part](clause.md#which-covers-which) · [Part of the claim](clause.md#which-covers-which)*
@@ -114,7 +114,7 @@ A cite is a closed box. A word in your sentence applies to the quote as a whole,
 
 ### Exact, approximate, proper {#exact-approximate-proper}
 <a id="when-required"></a>
-<!-- Agent summary: a mark goes after the role letter, right before the opening bracket. No mark = exact words (`d[zazozon vozuyel]`). `~` = approximate quote: the quoted person's own sentence as near as recalled, a few words perhaps wrong; whole meaning claimed, words only roughly; *I* inside = the person quoted, *you* inside = whoever they spoke to; use it when unsure of every word. Meaning only, in your own words → dependent clause (`darl` what they said, `derl` what they asked), no cite. `@` = proper: a work whose title has several words (song, proverb, book); the span means the work itself, and bare brackets quote the title as words. One-word name → ordinary `-n` word (`donuren`), not `d@[onuren]`, unless a role letter or an ending is part of the title. `~@` (`~` first) = the work, its title only roughly recalled. Words inside keep their usual endings. -->
+<!-- Agent summary: a mark goes after the role letter, right before the opening bracket. No mark = exact words (`d[zazozon vozuyel]`). `~` = approximate quote: the quoted person's own sentence as near as recalled, a few words perhaps wrong; whole meaning claimed, words only roughly; *I* inside = the person quoted, *you* inside = whoever they spoke to; use it when unsure of every word. Meaning only, in your own words → dependent clause (`darl` what they said, `derl` what they asked), no cite. `@` = proper: a work whose title has several words (song, proverb, book); the span means the work itself, and bare brackets quote the title as words. One-word name → usually an ordinary `-n` word (`donuren`); `d@[onuren]` is also correct, only less usual, and needed when a role letter or an ending is part of the title. `~@` (`~` first) = the work, its title only roughly recalled. Words inside keep their usual endings. -->
 
 English shows how closely a quote follows the original with extra words, such as *something like “…”* when you aren’t sure of every word. Ageben uses a mark after the role letter, right before the opening bracket. With no mark, you claim the **exact** words as they were said. The two marks are `~` for wording you recall only roughly and `@` for the title of a work.
 
@@ -163,7 +163,7 @@ When you give only the meaning, in your own words, don’t quote at all. Use a [
 >
 > "Ahelan sang the words “Onuren Alazun.”"
 
-A work or a person with a one-word name needs no span. The name is an ordinary `-n` word, so *Ahelan sang Onuren* is `zahelan donuren vozuyel.`, not `d@[onuren]`. The exception is a title that has a role letter or an ending as part of the title itself. The mark belongs to the brackets, and the words inside keep their usual endings.
+A work or a person with a one-word name usually needs no span: the name is an ordinary `-n` word, so *Ahelan sang Onuren* is usually `zahelan donuren vozuyel.` An `@` span is also correct, only less usual: `zahelan d@[onuren] vozuyel.` You need one when a role letter or an ending is part of the title itself. The mark belongs to the brackets, and the words inside keep their usual endings.
 
 `~` and `@` combine, `~` first. The span still names the work, so use the pair when you remember its title only roughly.
 
@@ -176,13 +176,13 @@ A work or a person with a one-word name needs no span. The name is an ordinary `
 ### Opaque and loan words {#loans}
 <!-- Agent summary: opaque span = role letter + angle brackets around a word from another language, a bit of code, or any spelling that is not Ageben. The inside is taken exactly as spelled, never read as Ageben words; no letter after the closing bracket. Like a cite, a closed box: a word outside applies to the span as a whole, never to the spelling inside. Marks as on a cite: none = exact spelling, `~` = a word recalled only roughly, `@` = a name or title. Inside keeps the source's capital letters; Ageben letters outside are written lowercase, and a capital there reads as the same letter in lowercase. Lexicon has a matching root → the ordinary word (`dogozel`), no span. Outside a sentence: no role letter, only marks + brackets; in a sentence the span takes a role letter. Convention: a person or place you talk about → respell the name in Ageben (lexicon, follows the English sound); keep the span when the original spelling matters; the span stays allowed elsewhere, only less usual. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #loans | rows 37f2ba021728 | prose 0eaf022d3de5 | confirmed by agent 2026-12-16, prose changed
+stamp: #loans | rows 72453f150b5d | prose 31cf2ce12ca3 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/spans/core.ts)
 row word.family.foreign | word | allowed
   reads: label | key wordFamily:foreign
-  also cites: spans.md#loans, spans.md#loans, spans.md#loans
+  also cites: spans.md#loans, spans.md#loans, spans.md#loans, spans.md#y-spans
   accept: zazozon d<kimchi> vayebel.
-  teach: zazozon d<kimchi> vayebel. ; zazozon d@<Sam> vayebel.
+  teach: zazozon d<kimchi> vayebel. ; zazozon d@<Sam> vayebel. ; y<Wow>.
 -->
 
 To use a word from another language, a bit of code, or any spelling that isn’t Ageben, write the role letter, then angle brackets around it. That span is **opaque**: the inside is taken exactly as spelled and isn’t read as Ageben words. Write no letter after the closing `>`. Like a cite, it is a closed box: a word in your sentence applies to the span as a whole, never to the spelling inside it.
