@@ -30,7 +30,7 @@ Sections named by data:
 - #rather-ol: 1 construction home, 1 grammar row cite (src/grammar/)
 - #instead-el: 1 construction home
 - #except-ul: 1 construction home
-- #closed-open: 3 construction homes
+- #closed-open: 3 construction homes, 2 grammar row cites (src/grammar/)
 - #discourse-hooks: 1 construction home, 4 closed words, 2 interpreter classes, 1 discourse slot cell, 14 grammar row cites (src/grammar/)
 - #extra-noun: 1 rejection, 6 grammar row cites (src/grammar/)
 - #since: 1 rejection, 5 grammar row cites (src/grammar/)
@@ -77,6 +77,7 @@ row hookSameRole | partner | open | rejects hookSameRole
   partner: both * [optional, adjacent, skipping w, sides agree in letter] in unitList
   predicate: enforceSameRole (kept as code)
   note: A hook between two phrases of different roles has no reading: *including*, *rather*, *instead* and *except* each add to, restate, replace or take from a phrase in the same role.
+  also cites: hooks.md#closed-open
   accept: zuvayal al zazozon vowurol.
   teach: zuvayal al zazozon vowurol.
   reject: zazozon al gadamul vowurol.

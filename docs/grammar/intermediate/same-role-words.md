@@ -18,7 +18,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #same-role-words: 2 grammar row cites (src/grammar/)
+- #same-role-words: 4 grammar row cites (src/grammar/)
 - #before-and-after: 4 construction homes, 3 rejections, 4 overlay rows, 1 interpreter class, 14 grammar row cites (src/grammar/)
 - #same-role-while: 2 overlay rows, 8 grammar row cites (src/grammar/)
 - #same-role-like: 2 overlay rows, 1 interpreter class, 6 grammar row cites (src/grammar/)
@@ -35,6 +35,15 @@ English *ahead of*, *while*, and *like* can relate two people or two acts that s
 
 ### Same-role words {#same-role-words}
 <!-- Agent summary: same-role word = a relation word with its role letter dropped (`habam` → `abam`), put between two phrases of one role (two subjects, two objects, two verbs): A WORD B. Shares the box of hooks#closed-open: no role letter on the word; B, right after it, keeps A's role letter and is a second member of A's role in the same event; the ending reads as on that box (`-l` B the whole of it, `-m` maybe more; unsure → `-m`). A = the phrase right before the word, in B's role, the box's A rule: a phrase of another role between A and the word is an error (an object goes after B, or before the first verb); B a verb → A is the verb right before the word, not the subject. The part the two share is said once; a hinge (`habam blarl`) relates two whole events instead. Tell from a hook by length: a whole root + ending (four letters or more). Four words, open `-m` / closed `-l`: `abam` / `abal` *before*, *ahead of*; `alam` / `alal` *after*, *behind*; `erom` / `erol` *while*, *at the same time as*; `ewem` / `ewel` *like*. Alone as a one-word reply the word is its root's citation (`abal` = *backpack*). A same-role hook sits in the same place (`zuvayal am zazozon`) but changes who fills the role; a same-role word keeps both members and says how B relates to A. One A rule for both: in a chain `A WORD₁ B WORD₂ C` each later word relates its phrase to the first A, as each later hook does (in-clause-hooks#parallel-chains), never to the B before it; a chain is no line (A to B, B to C). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #same-role-words | rows 32f67b7eac60 | prose bbede021c1a8 | first stamp by agent 2026-12-17
+rows: 1 (src/grammar/relations/same-role.ts)
+row reserved.sameRoleSides | word | closed | rejects sameRoleSides
+  decision: D-66
+  advice: Put a phrase of B's role on each side of the word, A right before it and B right after it; a lone listed word is the root's own citation (`abam.`).
+  accept: zazozon abam zahelan vowurol.
+  reject: zazozon abam vowurol.
+-->
 
 English *Azozon walks ahead of Ahelan* says that two people walk and puts one ahead of the other. For that, Ageben has the **same-role word**: one word between two phrases that play the same role in one sentence (two subjects, two objects, or two verbs). It's a relation word you already know with its role letter dropped, so `habam` *before* becomes `abam`. The part the two phrases share is said once. A [hinge](/dependents#hinges) such as `habam blarl` relates two whole events instead, so the walking would be said twice, once in each sentence.
 
@@ -70,7 +79,7 @@ The two find A the same way, also when you add a second word after B. In a chain
 ### Before and after (`abam` / `alam`) {#before-and-after}
 <!-- Agent summary: `abam` = A comes before B, in time or in a moving line (*before*, *ahead of*); `alam` = A comes after B (*after*, *behind*). B fills the same role (`zazozon abam zahelan vowurol.` = Azozon walks ahead of Ahelan, and Ahelan walks too; `zazozon alam zahelan vowurol.` = behind Ahelan). `-m`: B may not be the only one; `-l`: B is the only one A is ahead of or behind (`zazozon abal zahelan vowurol.`, `zazozon alal zahelan vowurol.`). A chain relates each B to the first A (`zazozon abam zahelan abam zalazun vowurol.` = Azozon walks ahead of Ahelan and ahead of Alazun; nothing on Ahelan and Alazun's order); three in a line → the route join `zazozon zahelan zalazun zaol`. Between two verbs = two acts of the same doer in order, A = the verb right before the word (`zazozon vowurol abam vazuvol.` = walks before swimming; `zazozon vowurol alam vazuvol.` = walks after swimming). Ask for B → the word and the fill-ask blank first; A = the nearest phrase with the blank's role letter after the pair (`yel abam zar zazozon vowurol.` = who does Azozon walk ahead of?). Blank as A → nothing moves (`yel zar abam zazozon vowurol.`). Route join `zazozon zahelan zaol` lists every member in order; ordered range `zazozon aol zahelan` takes in everyone between; `zazozon abam zahelan` relates just the two, B as background. Landmark that stays put → `gazuhothel blohahal` *behind the house*; `alam` = behind someone who is moving too. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #before-and-after | rows 3f7620874430 | prose 358d3427537d | confirmed by agent 2026-12-16, prose unchanged
+stamp: #before-and-after | rows 3f7620874430 | prose 17c89aeee10c | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/hooks/discourse.ts)
 row sameRoleSides | partner | allowed | rejects sameRoleSides
   slot: job discourse
@@ -82,8 +91,8 @@ row sameRoleSides | partner | allowed | rejects sameRoleSides
   reject: abam zahelan zazozon vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #before-and-after | rows 5ad6b0578e81 | prose 358d3427537d | confirmed by agent 2026-12-16, prose unchanged
-rows: 13 (src/grammar/relations/same-role.ts)
+stamp: #before-and-after | rows bc4919c6e2d9 | prose 17c89aeee10c | confirmed by agent 2026-12-17, prose changed
+rows: 12 (src/grammar/relations/same-role.ts)
 form habam / gabam / citeabam = before | set overlay.clauseHinge
 form citeabal = before | set overlay.clauseHinge
 form halam / galam / citealam = after | set overlay.clauseHinge
@@ -106,7 +115,7 @@ row sentence.sameRolePair.Blank | placement | allowed
   teach: yel abam zar zazozon vowurol.
 row token.sameRole | word | allowed
   reads: detail:time | key lexReading:sameRole
-  also cites: same-role-words.md#same-role-words, same-role-words.md#same-role-words
+  also cites: same-role-words.md#same-role-words, same-role-words.md#same-role-words, hooks.md#closed-open, same-role-words.md#same-role-words
   accept: zazozon abam zahelan vowurol.
   teach: zazozon abam zahelan vowurol. ; zazozon vowurol alam vazuvol.
 row overlay.abam.cite | word | allowed
