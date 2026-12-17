@@ -126,12 +126,16 @@ export const grammar = {
         { anchor: "spans.md#exact-approximate-proper", quote: "a mark goes after the role letter, right before the opening bracket." },
         { anchor: "spans.md#exact-approximate-proper", quote: "`~` = approximate quote" },
         { anchor: "spans.md#loans", quote: "Marks as on a cite: none = exact spelling, `~` = a word recalled only roughly, `@` = a name or title." },
+        // `~` and `@` go in either order and read alike (the `same` pair): the reader holds the marks `~` first.
+        { anchor: "spans.md#exact-approximate-proper", quote: "`~` and `@` combine in either order, and `~@` is the usual one." },
+        { anchor: "spans.md#exact-approximate-proper", quote: "`~@` = the work, its title only roughly recalled; the two marks go in either order, `~@` the usual one." },
       ],
       noTeaching: {
         "spans.md#writing": "Its spans.md#writing cite is the sentence that introduces the bare cite; the marks are taught in the next section, spans.md#exact-approximate-proper, where the witnesses stand, so #writing can show none.",
       },
       accept: [{ text: "zalazun d~[zazozon vozuyel] varuyol.", teach: true }, { text: "zahelan d~@[onuren alazun] vozuyel.", teach: true }, "zazozon d@~[onuren alazun] vayebel.", { text: "zazozon d~<kimchi> vayebel.", teach: true }],
       reject: [],
+      same: [["zahelan d~@[onuren alazun] vozuyel.", "zahelan d@~[onuren alazun] vozuyel."]],
     },
     {
       id: "span.mark.@",
@@ -426,7 +430,6 @@ export const grammar = {
     pending: [
       { anchor: "spans.md#writing", quote: "A cite is a closed box: a word outside applies to the quote as a whole, never to the words inside, and nothing inside applies outside.", why: "the quote box's traits (word-reach.md#boxes): the scope stage's quote cells (`QUOTE_ACTS`, `QUOTE_TOPICS`, boundaries.ts) run it; no row field states what a box lets in" },
       { anchor: "spans.md#exact-approximate-proper", quote: "No mark = exact words (`d[zazozon vozuyel]`).", why: "a reading of the bare cite: the solver leaves every turn with a cite (`noRow unit:writingSpan`), so no row reads it" },
-      { anchor: "spans.md#exact-approximate-proper", quote: "`~@` (`~` first) = the work, its title only roughly recalled.", why: "the engine accepts `@~` too and reads it as `~@` (`zahelan d@~[onuren alazun] vozuyel.` reads `d-NAME.CITE.about`; `zazozon d@~[onuren alazun] vayebel.` is a `span.mark.~` accept witness), so no order of the two marks is ruled out" },
       { anchor: "spans.md#loans", quote: "Like a cite, a closed box: a word outside applies to the span as a whole, never to the spelling inside.", why: "the inside of an opaque span is no Ageben (`word.family.foreign`), so nothing can reach it; no row field states what a box lets in" },
       { anchor: "spans.md#asides-th", quote: "`th(…)` remarks on the whole claim (what goes with it, why you say it: `zazozon vowurol th(zemem gelazem).` = a big surprise); `h(…)` adds a side detail of the action (how, where, when), as an adverb would.", why: "what a `th(…)` or `h(…)` aside comments on: the reader attaches both alike, as an `aside` detail of the clause (`zazozon vowurol th(hugowul).` and `zazozon vowurol h(hugowul).` differ only in the letter), and the solver drops every aside (translation row 65), so no row reads it" },
       { anchor: "spans.md#asides-th", quote: "`g(…)` adds to a noun the listener already has and does not pick out which one (a plain adjective or another sentence does).", why: "the reader binds the noun as a new member, as with no aside (`zodozel g(gerulol) vowurol.`: `binder slot:newMember`), and the solver drops the aside (translation row 65); no row reads the noun as one the listener already has" },

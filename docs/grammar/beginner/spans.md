@@ -114,7 +114,7 @@ A cite is a closed box. A word in your sentence applies to the quote as a whole,
 
 ### Exact, approximate, proper {#exact-approximate-proper}
 <a id="when-required"></a>
-<!-- Agent summary: a mark goes after the role letter, right before the opening bracket. No mark = exact words (`d[zazozon vozuyel]`). `~` = approximate quote: the quoted person's own sentence as near as recalled, a few words perhaps wrong; whole meaning claimed, words only roughly; *I* inside = the person quoted, *you* inside = whoever they spoke to; use it when unsure of every word. Meaning only, in your own words → dependent clause (`darl` what they said, `derl` what they asked), no cite. `@` = proper: a work whose title has several words (song, proverb, book); the span means the work itself, and bare brackets quote the title as words. One-word name → usually an ordinary `-n` word (`donuren`); `d@[onuren]` is also correct, only less usual, and needed when a role letter or an ending is part of the title. `~@` (`~` first) = the work, its title only roughly recalled. Words inside keep their usual endings. -->
+<!-- Agent summary: a mark goes after the role letter, right before the opening bracket. No mark = exact words (`d[zazozon vozuyel]`). `~` = approximate quote: the quoted person's own sentence as near as recalled, a few words perhaps wrong; whole meaning claimed, words only roughly; *I* inside = the person quoted, *you* inside = whoever they spoke to; use it when unsure of every word. Meaning only, in your own words → dependent clause (`darl` what they said, `derl` what they asked), no cite. `@` = proper: a work whose title has several words (song, proverb, book); the span means the work itself, and bare brackets quote the title as words. One-word name → usually an ordinary `-n` word (`donuren`); `d@[onuren]` is also correct, only less usual, and needed when a role letter or an ending is part of the title. `~@` = the work, its title only roughly recalled; the two marks go in either order, `~@` the usual one. Words inside keep their usual endings. -->
 
 English shows how closely a quote follows the original with extra words, such as *something like “…”* when you aren’t sure of every word. Ageben uses a mark after the role letter, right before the opening bracket. With no mark, you claim the **exact** words as they were said. The two marks are `~` for wording you recall only roughly and `@` for the title of a work.
 
@@ -165,7 +165,7 @@ When you give only the meaning, in your own words, don’t quote at all. Use a [
 
 A work or a person with a one-word name usually needs no span: the name is an ordinary `-n` word, so *Ahelan sang Onuren* is usually `zahelan donuren vozuyel.` An `@` span is also correct, only less usual: `zahelan d@[onuren] vozuyel.` You need one when a role letter or an ending is part of the title itself. The mark belongs to the brackets, and the words inside keep their usual endings.
 
-`~` and `@` combine, `~` first. The span still names the work, so use the pair when you remember its title only roughly.
+`~` and `@` combine in either order, and `~@` is the usual one. The span still names the work, so use the pair when you remember its title only roughly.
 
 > `zahelan d~@[onuren alazun] vozuyel.`
 >
