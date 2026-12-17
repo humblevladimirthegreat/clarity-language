@@ -15,11 +15,11 @@
 
   "carry:channel": 0,
 
-  "claim": 34,
+  "claim": 30,
 
-  "edge:force": 59,
+  "edge:force": 48,
 
-  "edge:polar": 2,
+  "edge:polar": 0,
 
   "edge:vocative": 0,
 
@@ -87,13 +87,13 @@
 
   "overlay:clause_hinge:*:before": 0,
 
-  "overlay:clause_hinge:th": 18,
+  "overlay:clause_hinge:th": 3,
 
   "overlay:evidential:th": 15,
 
   "overlay:former_climate:h": 0,
 
-  "overlay:likeness:h": 3,
+  "overlay:likeness:h": 0,
 
   "overlay:locative:h": 0,
 
@@ -101,7 +101,7 @@
 
   "overlay:mirative:th": 0,
 
-  "overlay:of_relation:h": 4,
+  "overlay:of_relation:h": 0,
 
   "overlay:phasal:h": 0,
 
@@ -129,7 +129,7 @@
 
   "slot:grounds": 0,
 
-  "slot:listener": 9,
+  "slot:listener": 6,
 
   "slot:newMember": 77,
 

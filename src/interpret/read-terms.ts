@@ -286,6 +286,10 @@ export function buildHeadTerm(word: LexWord, here: Here, clause: Clause): Term {
       unread(here, "unknownWord", "lexReading:unknown", word);
       return thing(word);
   }
+  // A join word on `-r` with no items (`thahum blar`, `hehugom blar`) is the unspecified member, as it is in a role
+  // (joins.md#unspecified-member-r-phrase: "the join stands for one member of its list that you are not naming"): the
+  // list with one unnamed part that `zar` reads as. Only a content word on `-r` resumes.
+  if (family.kind === "joinMarker" && !family.hook && word.ending === "r" && !ctx.anaphors.has(word)) return listTerm([{ members: [], join: word }], here);
   if (ctx.anaphors.has(word) || family.kind === "tag" || (family.kind === "x" && family.xFamily === "pointer") || word.ending === "r") {
     return pronoun(word, here);
   }
