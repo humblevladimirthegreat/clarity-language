@@ -38,12 +38,9 @@ describe("accounting guard: the drops it catches", () => {
       // R4a-11: a say word over an and list uses the list, a rule for each member whatever its answer.
       [["zazozon zalazun zal vowurol hwuval."], []],
       [["zazozon zalazun zal vowurol hwuvul."], []],
-      // Row 62: an *and* group as an item of `xel`, and `xual`, `xuel` or `xar` with clause items, stay left with no row.
+      // Row 62: an *and* group as an item of `xel` stays left with no row.
       [["zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }."], ["noRow clauseJoin"]],
       [["zalazun veruvol xal zahelan vezuvel xel zazozon vowurol."], ["noRow clauseJoin"]],
-      [["zazozon vowurol xual zalazun veruvol."], ["noRow clauseJoin"]],
-      [["zazozon vowurol xuel zalazun veruvol."], ["noRow clauseJoin"]],
-      [["zazozon vowurol xar zalazun veruvol."], ["noRow clauseJoin"]],
       // R4c-1, R4c-2: a tie and a superlative use their SHARED word; a denied tie, an open tie with a factor and a
       // place from the bottom stay left; D22, a place uses it.
       [["zazozon zalazun zoel gamahum."], []],

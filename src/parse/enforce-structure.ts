@@ -674,6 +674,9 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
         case "clauseCoord": {
           const last = node.coord.links.at(-1);
           if (node.coord.first && last && !last.clause) throw new ConstructionError("clauseSingleItem", last.join.raw);
+          // A join with a clause after it joins that clause to the one before: `ua`, `ue` and `-r` join none (the
+          // row `clauseJoinSeries`). One with no clause after it is a clause of its own (`xual.`, `xam xar`).
+          for (const link of node.coord.links) if (link.clause) enforceWordRow("clauseJoinSeries", link.join, tables);
           // Before a join: the last unit of each clause that a clause join follows, when it is a hook (the one kind of
           // word a row places there).
           for (const clause of [node.coord.first, ...node.coord.links.slice(0, -1).map((link) => link.clause)]) {

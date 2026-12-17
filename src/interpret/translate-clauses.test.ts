@@ -224,8 +224,8 @@ describe("translate: a set join between clauses (joins.md#clause-joins)", () => 
     assert.equal(await ask([said], "zazozon vowurol."), "unknown");
   });
 
-  it("`xen`, and an *and* group as an item of `xel`, `xual` and `xar` with clause items, stay left", () => {
-    for (const said of ["zazozon vowurol xen zazozor veruvol.", "zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }.", "zazozon vowurol xual zalazun veruvol.", "zazozon vowurol xar zalazun veruvol."]) {
+  it("`xen`, and an *and* group as an item of `xel`, stay left", () => {
+    for (const said of ["zazozon vowurol xen zazozor veruvol.", "zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }."]) {
       assert.deepEqual(program(said).left.map((l) => l.construction), ["clauseJoin"], said);
     }
   });

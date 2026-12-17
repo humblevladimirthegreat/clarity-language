@@ -148,6 +148,8 @@ You can read every word in the table below in three parts. The first letter says
 
 Those cells say *none* because `-r` goes on a one-vowel join under `/v/` and `/x/` ([endings on a join](/joins#join-endings)). Only a stance join has a two-vowel `-r`, and only as a question word.
 
+The `ua` and `ue` words on `x`, and the `x` words on `-r`, don't go between two clauses: each only stands for a clause of its own ([clause joins](/joins#clause-joins)).
+
 Change the vowel, and the same two verbs are joined another way. A rank join on verb phrases puts the acts in order of priority, so the earlier act is the one preferred:
 
 > `zazozon vowurol veruvol vol.`

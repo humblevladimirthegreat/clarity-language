@@ -183,7 +183,7 @@ const ROWS: Row[] = [
   { invalid: "zazozon thevum blazurom grabal zol guzemel.", rejection: "channelOffsetSign", valid: "zazozon thevum blazurom grubal zol guzemel." },
   { invalid: "zazozon thebam blarl zol guzemel zalazun vozumul.", rejection: "groundsChannel", valid: "zazozon theyom blarl zol guzemel zalazun vozumul." },
  { invalid: "zazozon vowurol veruvol vaor.", rejection: "stackedJoinResume", valid: "zazozon vowurol veruvol var." },
-  { invalid: "zazozon vowurol xuar zalazun veruvol.", rejection: "stackedJoinResume", valid: "zazozon vowurol xur zalazun veruvol." },
+  { invalid: "zazozon vowurol xam xuar.", rejection: "stackedJoinResume", valid: "zazozon vowurol xam xur." },
   { invalid: "zuburol gaor buwedal.", rejection: "stackedJoinResume", valid: "zuburol gar buwedal." },
   { invalid: "yol zodozel zuar.", rejection: "stackedJoinResume", valid: "yel zodozel zur vuzuvem." },
   { invalid: "zazozon vowurol haer.", rejection: "stackedJoinResume", valid: "zazozon vowurol har." },

@@ -213,7 +213,7 @@ export const grammar = {
             title: "A set join between clauses: `xal` / `xam` claim each, `xel` / `xem` / `xael` / `xaem` choose, `xul` / `xum` deny each; a group is one member",
             keys: "`clauseJoin` (a clause list, series `a`, `e`, `ae` or `u`, ending `-l` or `-m`; or a nested list in a sequence)",
             anchors: "`joins.md#clause-joins`, `set-joins.md#and-or-and-denying-a-whole-list`, `scope-islands.md#clause-groups`",
-            program: "`xal` / `xam`: row 1 on each member (`zazozon vowurol xal zalazun veruvol.`: `holds(owuro(z(azozo)))`, `holds(eruvo(z(alazu)))`). `xel`, `xem`, `xael`, `xaem`: row 8 with each clause an item `i(Id, K)` (`zalazun vozumul xel zahelan varal.`: `{ holds(ozumu(z(alazu))) }`, `clash(noneof(Id))`, one held denies the other). `xul` / `xum`: row 2 on each member. A group (a list on the left, or an island) is one member of the list around it; a nested *or* list is keyed `Id/lN`. A `then` step to or from a group names each clause it ends on: every clause of an *and* group, the nearer end of a sequence, and the item of an *or* list that holds (`zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.`: `holds(then(ehohe(z(azozo)),R1)) :- fits(i(Id,1),R1), holds(R1), on(Id).`). Left: an *or* list or a denial over a group, a first mention, a link or a list in an item; `xen`, `xual`, `xuel`, `-r` and the rank joins with clause items; a denial or a `xun` list in a sequence",
+            program: "`xal` / `xam`: row 1 on each member (`zazozon vowurol xal zalazun veruvol.`: `holds(owuro(z(azozo)))`, `holds(eruvo(z(alazu)))`). `xel`, `xem`, `xael`, `xaem`: row 8 with each clause an item `i(Id, K)` (`zalazun vozumul xel zahelan varal.`: `{ holds(ozumu(z(alazu))) }`, `clash(noneof(Id))`, one held denies the other). `xul` / `xum`: row 2 on each member. A group (a list on the left, or an island) is one member of the list around it; a nested *or* list is keyed `Id/lN`. A `then` step to or from a group names each clause it ends on: every clause of an *and* group, the nearer end of a sequence, and the item of an *or* list that holds (`zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.`: `holds(then(ehohe(z(azozo)),R1)) :- fits(i(Id,1),R1), holds(R1), on(Id).`). Left: an *or* list or a denial over a group, a first mention, a link or a list in an item; `xen` and the rank joins with clause items; a denial or a `xun` list in a sequence",
           },
         },
       ],
@@ -284,6 +284,45 @@ export const grammar = {
       ],
       accept: [{ text: "zazozon vowurol xam zalazun veruvol.", teach: true }, { text: "zazozon vowurol xam xar.", teach: true }, "xul zazozon vowurol."],
       reject: ["zazozon vowurol xul.", "zazozon vowurol xal."],
+    },
+    // Reserved (unassigned-reserved.md, Joins): *everything but* / *anything but* (`ua`, `ue`) and a join on `-r` with
+    // a clause after it, between two clauses or opening a sentence. No position names *between two clauses*, so the
+    // sites read the slots: the `clauseCoord` case (enforce-structure.ts) for a join with a clause after it, and the
+    // body's linker (enforce.ts). The same word with no clause after it is `sentence.clauseItem.standIn`.
+    {
+      id: "clauseJoinSeries",
+      shape: "word",
+      rejection: "clauseJoinSeries",
+      slots: [
+        { letters: ["x"], set: "parser.JOIN_SERIES", roots: ["ua", "ue"], endings: ["l", "m"] },
+        { letters: ["x"], set: "parser.JOIN_SERIES", endings: ["r"] },
+      ],
+      slotsList: "rejected",
+      status: "open",
+      note: "No reading is guessable between two clauses: *everything but* and *anything but* leave one item out of a kind, and one clause names no kind the other could be left out of; a join on `-r` stands for a member nobody names, which between clauses is already the clause of its own (`xam xar`).",
+      advice: "For a choice between clauses, use `xel`; for *and something else happened*, `xam xar`.",
+      message: "`xual`, `xuel` and a clause join on -r (`xar`, `xur`) join no clauses: each only stands for a clause of its own (`xual.`, `zazozon vowurol xam xar.`); for a choice between clauses use `xel`",
+      cite: [
+        { anchor: "joins.md#clause-joins", quote: "A join word that ends in `-r`, and `xual`, only stand for a clause this way: they never join two clauses." },
+        { anchor: "joins.md#clause-joins", quote: "Put one between two clauses, or first in a sentence with a clause right after it, and the sentence has no reading." },
+        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "The `ua` and `ue` words on `x`, and the `x` words on `-r`, don't go between two clauses: each only stands for a clause of its own ([clause joins](/joins#clause-joins))." },
+      ],
+      accept: ["xual.", "zazozon vowurol xam xar.", "zazozon vowurol xam xual.", "xual ul zazozon vowurol.", "zazozon vowurol xel zalazun veruvol."],
+      reject: [
+        "zazozon vowurol xual zalazun veruvol.",
+        "zazozon vowurol xuam zalazun veruvol.",
+        "zazozon vowurol xuel zalazun veruvol.",
+        "zazozon vowurol xuem zalazun veruvol.",
+        "zazozon vowurol xar zalazun veruvol.",
+        "zazozon vowurol xer zalazun veruvol.",
+        "zazozon vowurol xor zalazun veruvol.",
+        "zazozon vowurol xur zalazun veruvol.",
+        "zazozon vowurol xual xar.",
+        "zazozon vowurol xal zalazun veruvol xual zahelan vezuvel.",
+        "zazozon vowurol. xual zalazun veruvol.",
+        "zazozon vowurol. xar zalazun veruvol.",
+        "xar zalazun veruvol.",
+      ],
     },
     // ---- clause-sequence.md: Sequence (`-n`, clause only) ----
     // Reserved (unassigned-reserved.md, Joins): `-n` on an `/x/` join only in the series of `parser.SEQUENCE_SERIES`

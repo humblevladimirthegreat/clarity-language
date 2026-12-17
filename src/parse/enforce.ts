@@ -69,7 +69,7 @@ import { visitResult, visitUnit } from "./ast-walk.js";
 import { actWord } from "./series.js";
 import type { AnaphorBind, LexWord, ParseResult, Unit } from "./types.js";
 import type { AsideContext } from "./resolve.js";
-import { enforceAt, enforceMainClause, enforceSidesRow, type Sides } from "./enforce-rows.js";
+import { enforceAt, enforceMainClause, enforceSidesRow, enforceWordRow, type Sides } from "./enforce-rows.js";
 import { failureRow } from "./enforce-failure.js";
 import { enforceErrorBound, enforceWord, enforceUnpicked, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
 import { enforceBindings } from "./enforce-binding.js";
@@ -216,6 +216,9 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
       // The rows at `sentenceStart` (`choiceJoinOpens`: an `e` clause join or `xaen` doesn't open a sentence), on the body's linker
       // with the body's clause units after it.
       if (body.linker) enforceAt("sentenceStart", { word: body.linker, unit: { kind: "linker", word: body.linker }, later: body.clause.units }, tables);
+      // A join that opens a sentence joins it to the one before, so `ua`, `ue` and `-r` don't (the row `clauseJoinSeries`,
+      // whose slots pick out join words only).
+      if (body.linker) enforceWordRow("clauseJoinSeries", body.linker, tables);
       // A turn of one citation opens with a statement word (`yal azozon.`, a reply), a question word (`yel azozon.`, a guess
       // or an echo) or a prohibition word (`yul azozon.`, *not Azozon!*); a command needs an action a bare noun does not
       // name (questions.md#fill-ask).
