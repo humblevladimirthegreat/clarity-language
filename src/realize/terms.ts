@@ -16,7 +16,7 @@ import { abilityLabel, builtLeaf } from "./built.js";
 import { joinLeaf, listGloss, type ListStyle } from "./lists.js";
 import { joinRelationGloss } from "../interpret/read.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
-import { hingeLabel, hingePair, isTimeHinge, timeHingeGloss } from "./details-hinge.js";
+import { hingeLabel, hingePair, isAsOfResume, isTimeHinge, timeHingeGloss } from "./details-hinge.js";
 import { isSakeWord, sakeAdjective, sakeWordAlone, sakeWordGloss, stimulusAdjective } from "./frames-sake.js";
 import { holderLabel, stanceWordGloss } from "./frames-stance.js";
 import { hostlessAbilityGloss, isHostlessAbility } from "./frames-ability.js";
@@ -244,7 +244,7 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
   if (asOf.length > 1 || (asOf.length && (moods.length || restrictors.length))) throw noRule(`a /w/ pair on ${detail.key} with another word before it`);
   const asOfPairs = asOf.map((d) => {
     if (!d.values["gloss"] || d.content || d.frames?.length || d.details?.length) throw noRule(`${d.key} that is not one /w/ pair`);
-    const model = d.hosted && roleTerm(d.hosted, "b", undefined, tables);
+    const model = isAsOfResume(d) ? undefined : d.hosted && roleTerm(d.hosted, "b", undefined, tables);
     return hingePair(hingeLabel(d, "w"), d.key === "slot:likeness" ? model?.replace(/^(\[?)b-/, "$1bl-") : model);
   });
   const degrees = (detail.details ?? []).filter((d) => !asOf.includes(d)).map((d) => {

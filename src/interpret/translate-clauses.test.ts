@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { before, describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { buildLog } from "./log.js";
 import { readText } from "./read.js";
@@ -224,9 +227,64 @@ describe("translate: a set join between clauses (joins.md#clause-joins)", () => 
     assert.equal(await ask([said], "zazozon vowurol."), "unknown");
   });
 
-  it("`xen`, and an *and* group as an item of `xel`, `xual` and `xar` with clause items, stay left", () => {
-    for (const said of ["zazozon vowurol xen zazozor veruvol.", "zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }.", "zazozon vowurol xual zalazun veruvol.", "zazozon vowurol xar zalazun veruvol."]) {
+  it("`xen`, and an *or* group or a `xun` list as an item of `xel`, stay left", () => {
+    for (const said of ["zazozon vowurol xen zazozor veruvol.", "zazozon vowurol xel { zalazun veruvol xael zahelan vezuvel }.", "zazozon vehohel xun zalazun vowurol xel zahelan veruvol."]) {
       assert.deepEqual(program(said).left.map((l) => l.construction), ["clauseJoin"], said);
     }
+  });
+});
+
+describe("translate: a group as an item of an *or* list or a denial (scope-islands.md#clause-groups)", () => {
+  // solve-clauses.txt by label: each list alone, with the plain claims the fixture's header pairs it with.
+  const entries = new Map(
+    readFileSync(join(dirname(fileURLToPath(import.meta.url)), "fixtures", "solve-clauses.txt"), "utf8")
+      .split(/\n\s*\n/)
+      .map((block) => block.split("\n").filter((l) => !l.startsWith("#")))
+      .filter((lines) => lines[0]?.startsWith("@ "))
+      .map((lines) => [lines[0]!.slice(2), lines[1]!] as const),
+  );
+  const cg = (...labels: string[]) => labels.map((l) => entries.get(l) ?? assert.fail(`no fixture entry ${l}`));
+
+  it("an *and* group in braces is the one term `grp(Id, K)`, which row 8's bounds join on", async () => {
+    const t = program(...cg("cg1"));
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^\{ holds\(grp\("t:0\.0",2\)\) \} :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^holds\(eruvo\(z\(alazu\)\)\) :- holds\(grp\("t:0\.0",2\)\), on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^fits\(i\("t:0\.0",2\),grp\("t:0\.0",2\)\)\.$/m);
+    assert.equal(await ask(cg("cg1"), "zalazun veruvol."), "unknown");
+    // The other option denied leaves the group, so each of its clauses holds.
+    assert.equal(await ask(cg("cg1", "cg5"), "zalazun veruvol."), "yes");
+    assert.equal(await ask(cg("cg1", "cg5"), "zahelan vezuvel."), "yes");
+  });
+
+  it("a group on the left holds once each of its clauses holds, and `xel` then denies the other option", async () => {
+    assert.deepEqual(program(...cg("cg2")).left, []);
+    assert.equal(await ask(cg("cg2", "cg6"), "zazozon vowurol."), "no");
+    // One clause of the group denied denies the group, which leaves the other option.
+    assert.equal(await ask([...cg("cg2"), "zalazun veruvol vul."], "zazozon vowurol."), "yes");
+    // The other option held denies the group: one of its clauses held then denies the last.
+    assert.equal(await ask([...cg("cg2"), "zazozon vowurol.", "zalazun veruvol."], "zahelan vezuvel."), "no");
+  });
+
+  it("a sequence as an option holds with its `then` step", async () => {
+    assert.deepEqual(program(...cg("cg3")).left, []);
+    assert.equal(await ask(cg("cg3", "cg7"), "zazozon vehohel xan zalazun vowurol."), "yes");
+    assert.equal(await ask(cg("cg3", "cg7"), "zalazun vowurol xan zazozon vehohel."), "unknown");
+    // Both clauses held do not say their order, so the sequence is not known to hold.
+    assert.equal(await ask([...cg("cg3"), "zazozon vehohel.", "zalazun vowurol."], "zahelan veruvol."), "unknown");
+  });
+
+  it("`xul` denies a group as one item: not each of its clauses, only all of them together", async () => {
+    const t = program(...cg("cg4"));
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^holds\(neg\(grp\("t:0\.0",1\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.equal(await ask(cg("cg4"), "zazozon vowurol."), "no");
+    assert.equal(await ask(cg("cg4"), "zalazun veruvol."), "unknown");
+    assert.equal(await ask(cg("cg4", "cg8"), "zahelan vezuvel."), "no");
+  });
+
+  it("a `then` step to an *or* list with a group as an item stays left", () => {
+    const said = "zazozon vehohel xan { zalazun veruvol xal zahelan vezuvel xel zazozon vowurol }.";
+    assert.deepEqual(program(said).left.map((l) => l.construction), ["clauseJoin"]);
   });
 });

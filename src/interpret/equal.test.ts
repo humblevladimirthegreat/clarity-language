@@ -203,7 +203,7 @@ describe("sameReadings: the default tables", () => {
       ["zazozon zalazun zoel gamahum.", "zalazun zazozon zoel gamahum.", "same"],
       ["zazozon zalazun zol gamahum.", "zalazun zazozon zol gamahum.", "different"],
       // Opening hooks compare in text order, a run after a join in any order (discourse-hooks.md#discourse-placements).
-      ["er al zalazun vowurol.", "al er zalazun vowurol.", "different"],
+      ["zahelan veruvol. er al zalazun vowurol.", "zahelan veruvol. al er zalazun vowurol.", "different"],
       ["zazozon vowurol xam al el zalazun vezuvel.", "zazozon vowurol xam el al zalazun vezuvel.", "same"],
       // `oel`, `uol` and `ual` name the same members in either order, `uel` and `aol` do not (ranges.md#ranges).
       ...["oel", "uol", "ual"].map((hook): Row => [`zazozon ${hook} zahelan vowurol.`, `zahelan ${hook} zazozon vowurol.`, "same"]),

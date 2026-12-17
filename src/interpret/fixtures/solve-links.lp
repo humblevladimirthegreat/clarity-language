@@ -23,51 +23,55 @@
 % t:9.0 = lk23
 % t:10.0 = lk10
 % t:11.0 = lk24
-% t:12.0 = lk11
-% t:13.0 = lk25
-% t:14.0 = lk16
-% t:15.0 = lk26
+% t:12.0 = lk24
+% t:13.0 = lk11
+% t:13.1 = lk25
+% t:14.0 = lk25
+% t:15.0 = lk16
 % t:16.0 = lk26
-% t:17.0 = lk18
-% t:18.0 = lk27
-% t:19.0 = lk40
-% t:19.1 = lk28
-% t:19.2 = lk29
-% t:19.3 = lk29
-% t:19.4 = lk30
-% t:19.5 = lk30
-% t:19.6 = lk31
-% t:19.7 = lk31
-% t:19.8 = lk32
-% t:19.9 = lk32
-% t:19.10 = lk33
-% t:19.11 = lk33
-% t:19.12 = lk37
-% t:20.0 = lk37
-% t:20.1 = lk38
-% t:21.0 = lk38
-% t:21.1 = lk39
-% t:22.0 = lk39
-% t:22.1 = lk42
-% t:22.2 = lk42
-% t:23.0 = lk42
-% t:23.1 = lk43
-% t:24.0 = lk43
-% t:24.1 = lk34
-% t:24.2 = lk35
-% t:24.3 = lk36
-% t:24.4 = lk44
-% t:24.5 = lk45
-% t:24.6 = lk46
-% t:24.7 = lk47
-% t:24.8 = lk48
-% t:24.9 = lk49
-% t:24.10 = lk49
-% t:24.11 = lk50
-% t:24.12 = lk51
-% t:24.13 = lk51
-% t:24.14 = lk41
-% t:24.15 = lk41
+% t:17.0 = lk26
+% t:18.0 = lk18
+% t:19.0 = lk27
+% t:20.0 = lk27
+% t:20.1 = lk40
+% t:21.0 = lk40
+% t:21.1 = lk28
+% t:21.2 = lk29
+% t:21.3 = lk29
+% t:21.4 = lk30
+% t:21.5 = lk30
+% t:21.6 = lk31
+% t:21.7 = lk31
+% t:21.8 = lk32
+% t:21.9 = lk32
+% t:21.10 = lk33
+% t:21.11 = lk33
+% t:21.12 = lk37
+% t:22.0 = lk37
+% t:22.1 = lk38
+% t:23.0 = lk38
+% t:23.1 = lk39
+% t:24.0 = lk39
+% t:24.1 = lk42
+% t:24.2 = lk42
+% t:25.0 = lk42
+% t:25.1 = lk43
+% t:26.0 = lk43
+% t:26.1 = lk34
+% t:26.2 = lk35
+% t:26.3 = lk36
+% t:26.4 = lk44
+% t:26.5 = lk45
+% t:26.6 = lk46
+% t:26.7 = lk47
+% t:26.8 = lk48
+% t:26.9 = lk49
+% t:26.10 = lk49
+% t:26.11 = lk50
+% t:26.12 = lk51
+% t:26.13 = lk51
+% t:26.14 = lk41
+% t:26.15 = lk41
 
 % Generic rules (docs/meta/solver.md).
 clash(P) :- holds(P), holds(neg(P)).
@@ -262,229 +266,245 @@ holds(owuro(z(alazu))) :- on("t:10.0").
 fired("t:10.0",owuro(z(alazu))) :- on("t:10.0").
 % t:11.0
 on("t:11.0").
-holds(owuro(z(azozo))) :- on("t:11.0").
-fired("t:11.0",owuro(z(azozo))) :- on("t:11.0").
+holds(eruvo(z(alazu))) :- on("t:11.0").
+fired("t:11.0",eruvo(z(alazu))) :- on("t:11.0").
 % t:12.0
 on("t:12.0").
-holds(owuro(z(alazu))) :- on("t:12.0").
-fired("t:12.0",owuro(z(alazu))) :- on("t:12.0").
 holds(owuro(z(azozo))) :- on("t:12.0").
 fired("t:12.0",owuro(z(azozo))) :- on("t:12.0").
 % t:13.0
 on("t:13.0").
-holds(ezuve(z(alazu))) :- on("t:13.0").
-fired("t:13.0",ezuve(z(alazu))) :- on("t:13.0").
+holds(owuro(z(alazu))) :- on("t:13.0").
+fired("t:13.0",owuro(z(alazu))) :- on("t:13.0").
+holds(owuro(z(azozo))) :- on("t:13.0").
+fired("t:13.0",owuro(z(azozo))) :- on("t:13.0").
+% t:13.1
+on("t:13.1").
+holds(owuro(z(azozo))) :- on("t:13.1").
+fired("t:13.1",owuro(z(azozo))) :- on("t:13.1").
 % t:14.0
 on("t:14.0").
+holds(ezuve(z(alazu))) :- on("t:14.0").
+fired("t:14.0",ezuve(z(alazu))) :- on("t:14.0").
 % t:15.0
 on("t:15.0").
-holds(isa(nm("t:15.0",z),uvaya)) :- on("t:15.0").
-fired("t:15.0",isa(nm("t:15.0",z),uvaya)) :- on("t:15.0").
-holds(owuro(z(nm("t:15.0",z)))) :- on("t:15.0").
-fired("t:15.0",owuro(z(nm("t:15.0",z)))) :- on("t:15.0").
 % t:16.0
 on("t:16.0").
-holds(owuro(z(alazu))) :- on("t:16.0").
-fired("t:16.0",owuro(z(alazu))) :- on("t:16.0").
+holds(isa(nm("t:16.0",z),uvaya)) :- on("t:16.0").
+fired("t:16.0",isa(nm("t:16.0",z),uvaya)) :- on("t:16.0").
+holds(owuro(z(nm("t:16.0",z)))) :- on("t:16.0").
+fired("t:16.0",owuro(z(nm("t:16.0",z)))) :- on("t:16.0").
 % t:17.0
 on("t:17.0").
+holds(owuro(z(alazu))) :- on("t:17.0").
+fired("t:17.0",owuro(z(alazu))) :- on("t:17.0").
 % t:18.0
 on("t:18.0").
-holds(isa(ahela,odoze)) :- on("t:18.0").
-fired("t:18.0",isa(ahela,odoze)) :- on("t:18.0").
 % t:19.0
 on("t:19.0").
 holds(owuro(z(azozo))) :- on("t:19.0").
 fired("t:19.0",owuro(z(azozo))) :- on("t:19.0").
-holds(isa(ahela,odoze)) :- on("t:19.0").
-fired("t:19.0",isa(ahela,odoze)) :- on("t:19.0").
-% t:19.1
-on("t:19.1").
-never(eba(z(listener(24)),w(dt("lexReading:standIn","blarl",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w)))) :- on("t:19.1").
-fired("t:19.1",never(eba(z(listener(24)),w(dt("lexReading:standIn","blarl",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w))))) :- on("t:19.1").
-% t:19.2
-on("t:19.2").
-holds(ehohe(z(azozo),w(dt("hookJob:extraNoun","el",ohaha,w)))) :- on("t:19.2").
-fired("t:19.2",ehohe(z(azozo),w(dt("hookJob:extraNoun","el",ohaha,w)))) :- on("t:19.2").
-% t:19.3
-on("t:19.3").
-holds(ehohe(z(alazu),w(dt("hookJob:extraNoun","el",ohaha,w)))) :- on("t:19.3").
-fired("t:19.3",ehohe(z(alazu),w(dt("hookJob:extraNoun","el",ohaha,w)))) :- on("t:19.3").
-% t:19.4
-on("t:19.4").
-holds(ehohe(z(azozo),w(dt("hookJob:extraNoun","el",ohaha,w)))) :- on("t:19.4").
-fired("t:19.4",ehohe(z(azozo),w(dt("hookJob:extraNoun","el",ohaha,w)))) :- on("t:19.4").
-% t:19.5
-on("t:19.5").
-holds(neg(ehohe(z(alazu),w(dt("hookJob:extraNoun","el",ohaha,w))))) :- on("t:19.5").
-fired("t:19.5",neg(ehohe(z(alazu),w(dt("hookJob:extraNoun","el",ohaha,w))))) :- on("t:19.5").
-% t:19.6
-on("t:19.6").
-holds(isa(nm("t:19.6",d),ana)) :- on("t:19.6").
-fired("t:19.6",isa(nm("t:19.6",d),ana)) :- on("t:19.6").
-holds(aruyo(z(azozo),d(nm("t:19.6",d)),w(dt("hookJob:extraNoun","aol",abewo,w)))) :- on("t:19.6").
-fired("t:19.6",aruyo(z(azozo),d(nm("t:19.6",d)),w(dt("hookJob:extraNoun","aol",abewo,w)))) :- on("t:19.6").
-% t:19.7
-on("t:19.7").
-holds(aruyo(z(alazu),w(dt("hookJob:extraNoun","aol",abewo,w)))) :- on("t:19.7").
-fired("t:19.7",aruyo(z(alazu),w(dt("hookJob:extraNoun","aol",abewo,w)))) :- on("t:19.7").
-% t:19.8
-on("t:19.8").
-holds(ehohe(z(alazu))) :- on("t:19.8").
-fired("t:19.8",ehohe(z(alazu))) :- on("t:19.8").
-% t:19.9
-on("t:19.9").
-holds(ezuyo(z(azozo),d(cl(ehohe(z(alazu)))))) :- on("t:19.9").
-fired("t:19.9",ezuyo(z(azozo),d(cl(ehohe(z(alazu)))))) :- on("t:19.9").
-% t:19.10
-on("t:19.10").
-holds(ezuyo(z(azozo),d(cl(ehohe)),b(alazu))) :- on("t:19.10").
-fired("t:19.10",ezuyo(z(azozo),d(cl(ehohe)),b(alazu))) :- on("t:19.10").
-% t:19.11
-on("t:19.11").
-holds(alo(z(alazu),d(cl(ehohe)))) :- on("t:19.11").
-fired("t:19.11",alo(z(alazu),d(cl(ehohe)))) :- on("t:19.11").
-% t:19.12
-holds(eruvo(z(alazu))) :- on("t:19.12").
-fired("t:19.12",eruvo(z(alazu))) :- on("t:19.12").
 % t:20.0
 on("t:20.0").
-holds(ezuve(z(alazu))) :- on("t:20.0").
-fired("t:20.0",ezuve(z(alazu))) :- on("t:20.0").
+holds(isa(ahela,odoze)) :- on("t:20.0").
+fired("t:20.0",isa(ahela,odoze)) :- on("t:20.0").
 % t:20.1
+on("t:20.1").
 holds(eruvo(z(alazu))) :- on("t:20.1").
 fired("t:20.1",eruvo(z(alazu))) :- on("t:20.1").
 % t:21.0
 on("t:21.0").
-holds(ezuve(z(alazu))) :- on("t:21.0").
-fired("t:21.0",ezuve(z(alazu))) :- on("t:21.0").
+holds(owuro(z(azozo))) :- on("t:21.0").
+fired("t:21.0",owuro(z(azozo))) :- on("t:21.0").
+holds(eruvo(z(alazu))) :- on("t:21.0").
+fired("t:21.0",eruvo(z(alazu))) :- on("t:21.0").
 % t:21.1
 on("t:21.1").
-holds(isa(nm("t:21.1",z),uvaya)) :- on("t:21.1").
-fired("t:21.1",isa(nm("t:21.1",z),uvaya)) :- on("t:21.1").
-holds(owuro(z(nm("t:21.1",z)))) :- on("t:21.1").
-fired("t:21.1",owuro(z(nm("t:21.1",z)))) :- on("t:21.1").
+never(eba(z(listener(24)),w(dt("lexReading:standIn","blarl",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w)))) :- on("t:21.1").
+fired("t:21.1",never(eba(z(listener(24)),w(dt("lexReading:standIn","blarl",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w))))) :- on("t:21.1").
+% t:21.2
+on("t:21.2").
+holds(ehohe(z(azozo),w(dt("hookJob:extraNoun","el",ohaha,w)))) :- on("t:21.2").
+fired("t:21.2",ehohe(z(azozo),w(dt("hookJob:extraNoun","el",ohaha,w)))) :- on("t:21.2").
+% t:21.3
+on("t:21.3").
+holds(ehohe(z(alazu),w(dt("hookJob:extraNoun","el",ohaha,w)))) :- on("t:21.3").
+fired("t:21.3",ehohe(z(alazu),w(dt("hookJob:extraNoun","el",ohaha,w)))) :- on("t:21.3").
+% t:21.4
+on("t:21.4").
+holds(ehohe(z(azozo),w(dt("hookJob:extraNoun","el",ohaha,w)))) :- on("t:21.4").
+fired("t:21.4",ehohe(z(azozo),w(dt("hookJob:extraNoun","el",ohaha,w)))) :- on("t:21.4").
+% t:21.5
+on("t:21.5").
+holds(neg(ehohe(z(alazu),w(dt("hookJob:extraNoun","el",ohaha,w))))) :- on("t:21.5").
+fired("t:21.5",neg(ehohe(z(alazu),w(dt("hookJob:extraNoun","el",ohaha,w))))) :- on("t:21.5").
+% t:21.6
+on("t:21.6").
+holds(isa(nm("t:21.6",d),ana)) :- on("t:21.6").
+fired("t:21.6",isa(nm("t:21.6",d),ana)) :- on("t:21.6").
+holds(aruyo(z(azozo),d(nm("t:21.6",d)),w(dt("hookJob:extraNoun","aol",abewo,w)))) :- on("t:21.6").
+fired("t:21.6",aruyo(z(azozo),d(nm("t:21.6",d)),w(dt("hookJob:extraNoun","aol",abewo,w)))) :- on("t:21.6").
+% t:21.7
+on("t:21.7").
+holds(aruyo(z(alazu),w(dt("hookJob:extraNoun","aol",abewo,w)))) :- on("t:21.7").
+fired("t:21.7",aruyo(z(alazu),w(dt("hookJob:extraNoun","aol",abewo,w)))) :- on("t:21.7").
+% t:21.8
+on("t:21.8").
+holds(ehohe(z(alazu))) :- on("t:21.8").
+fired("t:21.8",ehohe(z(alazu))) :- on("t:21.8").
+% t:21.9
+on("t:21.9").
+holds(ezuyo(z(azozo),d(cl(ehohe(z(alazu)))))) :- on("t:21.9").
+fired("t:21.9",ezuyo(z(azozo),d(cl(ehohe(z(alazu)))))) :- on("t:21.9").
+% t:21.10
+on("t:21.10").
+holds(ezuyo(z(azozo),d(cl(ehohe)),b(alazu))) :- on("t:21.10").
+fired("t:21.10",ezuyo(z(azozo),d(cl(ehohe)),b(alazu))) :- on("t:21.10").
+% t:21.11
+on("t:21.11").
+holds(alo(z(alazu),d(cl(ehohe)))) :- on("t:21.11").
+fired("t:21.11",alo(z(alazu),d(cl(ehohe)))) :- on("t:21.11").
+% t:21.12
+holds(eruvo(z(alazu))) :- on("t:21.12").
+fired("t:21.12",eruvo(z(alazu))) :- on("t:21.12").
 % t:22.0
 on("t:22.0").
-holds(neg(owuro(z(alazu)))) :- on("t:22.0").
-fired("t:22.0",neg(owuro(z(alazu)))) :- on("t:22.0").
+holds(ezuve(z(alazu))) :- on("t:22.0").
+fired("t:22.0",ezuve(z(alazu))) :- on("t:22.0").
 % t:22.1
-on("t:22.1").
-holds(isa(alazu,ebeze)) :- on("t:22.1").
-fired("t:22.1",isa(alazu,ebeze)) :- on("t:22.1").
-% t:22.2
-on("t:22.2").
-holds(ewobo(z(X))) :- holds(isa(X,ebeze)), X!=alazu, on("t:22.2").
-fired("t:22.2",ewobo(z(X))) :- holds(isa(X,ebeze)), X!=alazu, on("t:22.2").
-used("t:22.2",ewobo(z(X)),isa(X,ebeze)) :- holds(isa(X,ebeze)), X!=alazu, on("t:22.2").
+holds(eruvo(z(alazu))) :- on("t:22.1").
+fired("t:22.1",eruvo(z(alazu))) :- on("t:22.1").
 % t:23.0
 on("t:23.0").
-holds(neg(ewobo(z(alazu)))) :- on("t:23.0").
-fired("t:23.0",neg(ewobo(z(alazu)))) :- on("t:23.0").
+holds(ezuve(z(alazu))) :- on("t:23.0").
+fired("t:23.0",ezuve(z(alazu))) :- on("t:23.0").
 % t:23.1
 on("t:23.1").
-holds(ewobo(z(ls("t:23.1",z)))) :- on("t:23.1").
-fired("t:23.1",ewobo(z(ls("t:23.1",z)))) :- on("t:23.1").
-holds(ewobo(z(X))) :- member(ls("t:23.1",z),X,G), X!=alazu, on("t:23.1").
-fired("t:23.1",ewobo(z(X))) :- member(ls("t:23.1",z),X,G), X!=alazu, on("t:23.1").
+holds(isa(nm("t:23.1",z),uvaya)) :- on("t:23.1").
+fired("t:23.1",isa(nm("t:23.1",z),uvaya)) :- on("t:23.1").
+holds(owuro(z(nm("t:23.1",z)))) :- on("t:23.1").
+fired("t:23.1",owuro(z(nm("t:23.1",z)))) :- on("t:23.1").
 % t:24.0
 on("t:24.0").
-holds(neg(ewobo(z(alazu)))) :- on("t:24.0").
-fired("t:24.0",neg(ewobo(z(alazu)))) :- on("t:24.0").
+holds(neg(owuro(z(alazu)))) :- on("t:24.0").
+fired("t:24.0",neg(owuro(z(alazu)))) :- on("t:24.0").
 % t:24.1
 on("t:24.1").
-holds(isa(nm("t:24.1",d),abeda)) :- on("t:24.1").
-fired("t:24.1",isa(nm("t:24.1",d),abeda)) :- on("t:24.1").
-holds(ugudo(z(azozo),d(nm("t:24.1",d)))) :- on("t:24.1").
-fired("t:24.1",ugudo(z(azozo),d(nm("t:24.1",d)))) :- on("t:24.1").
-holds(ozeda(z(azozo),d(nm("t:24.1",d)))) :- on("t:24.1").
-fired("t:24.1",ozeda(z(azozo),d(nm("t:24.1",d)))) :- on("t:24.1").
+holds(isa(alazu,ebeze)) :- on("t:24.1").
+fired("t:24.1",isa(alazu,ebeze)) :- on("t:24.1").
 % t:24.2
 on("t:24.2").
-holds(owuro(z(azozo))) :- on("t:24.2").
-fired("t:24.2",owuro(z(azozo))) :- on("t:24.2").
-holds(eruvo(z(azozo))) :- on("t:24.2").
-fired("t:24.2",eruvo(z(azozo))) :- on("t:24.2").
-% t:24.3
-on("t:24.3").
-holds(owuro(z(X))) :- member(ls("t:24.3",z),X,1), on("t:24.3").
-fired("t:24.3",owuro(z(X))) :- member(ls("t:24.3",z),X,1), on("t:24.3").
-holds(eruvo(z(X))) :- member(ls("t:24.3",z),X,2), on("t:24.3").
-fired("t:24.3",eruvo(z(X))) :- member(ls("t:24.3",z),X,2), on("t:24.3").
-% t:24.4
-on("t:24.4").
-holds(owuro(z(azozo))) :- on("t:24.4").
-fired("t:24.4",owuro(z(azozo))) :- on("t:24.4").
-holds(eruvo(z(azozo))) :- on("t:24.4").
-fired("t:24.4",eruvo(z(azozo))) :- on("t:24.4").
-% t:24.5
-on("t:24.5").
-holds(isa(nm("t:24.5",d1),abeda)) :- on("t:24.5").
-fired("t:24.5",isa(nm("t:24.5",d1),abeda)) :- on("t:24.5").
-holds(isa(nm("t:24.5",d2),alede)) :- on("t:24.5").
-fired("t:24.5",isa(nm("t:24.5",d2),alede)) :- on("t:24.5").
-holds(ugudo(z(azozo),d(nm("t:24.5",d1)))) :- on("t:24.5").
-fired("t:24.5",ugudo(z(azozo),d(nm("t:24.5",d1)))) :- on("t:24.5").
-holds(ozeda(z(azozo),d(nm("t:24.5",d2)))) :- on("t:24.5").
-fired("t:24.5",ozeda(z(azozo),d(nm("t:24.5",d2)))) :- on("t:24.5").
-% t:24.6
-on("t:24.6").
-holds(owuro(z(azozo))) :- on("t:24.6").
-fired("t:24.6",owuro(z(azozo))) :- on("t:24.6").
-holds(ezuve(z(alazu))) :- on("t:24.6").
-fired("t:24.6",ezuve(z(alazu))) :- on("t:24.6").
-holds(then(owuro(z(azozo)),ezuve(z(alazu)))) :- on("t:24.6").
-fired("t:24.6",then(owuro(z(azozo)),ezuve(z(alazu)))) :- on("t:24.6").
-% t:24.7
-on("t:24.7").
-holds(ezuve(z(alazu))) :- on("t:24.7").
-fired("t:24.7",ezuve(z(alazu))) :- on("t:24.7").
-% t:24.8
-on("t:24.8").
-holds(ewobo(z(ls("t:24.8/m0",z)))) :- on("t:24.8").
-fired("t:24.8",ewobo(z(ls("t:24.8/m0",z)))) :- on("t:24.8").
-holds(ewobo(z(X))) :- member(ls("t:24.8/m0",z),X,G), X!=alazu, on("t:24.8").
-fired("t:24.8",ewobo(z(X))) :- member(ls("t:24.8/m0",z),X,G), X!=alazu, on("t:24.8").
-holds(neg(ewobo(z(alazu)))) :- on("t:24.8").
-fired("t:24.8",neg(ewobo(z(alazu)))) :- on("t:24.8").
-holds(then(ewobo(z(ls("t:24.8/m0",z))),act(ls("t:24.8/m1",v),z(alazu)))) :- on("t:24.8").
-fired("t:24.8",then(ewobo(z(ls("t:24.8/m0",z))),act(ls("t:24.8/m1",v),z(alazu)))) :- on("t:24.8").
-% t:24.9
-holds(owuro(z(azozo))) :- on("t:24.9").
-fired("t:24.9",owuro(z(azozo))) :- on("t:24.9").
-% t:24.10
-on("t:24.10").
-holds(ezuve(z(alazu))) :- on("t:24.10").
-fired("t:24.10",ezuve(z(alazu))) :- on("t:24.10").
-holds(cause(owuro(z(azozo)),ezuve(z(alazu)))) :- on("t:24.10").
-fired("t:24.10",cause(owuro(z(azozo)),ezuve(z(alazu)))) :- on("t:24.10").
-% t:24.11
-on("t:24.11").
-holds(varn(z(azozo),d(cl(ehohe(z(alazu)))))) :- on("t:24.11").
-fired("t:24.11",varn(z(azozo),d(cl(ehohe(z(alazu)))))) :- on("t:24.11").
-% t:24.12
-on("t:24.12").
-holds(ehohe(z(alazu))) :- on("t:24.12").
-fired("t:24.12",ehohe(z(alazu))) :- on("t:24.12").
-% t:24.13
-on("t:24.13").
-holds(vuorn(z(azozo),d(cl(ehohe(z(alazu)))))) :- on("t:24.13").
-fired("t:24.13",vuorn(z(azozo),d(cl(ehohe(z(alazu)))))) :- on("t:24.13").
-% t:24.14
-on("t:24.14").
-holds(view(notional("t:24.14"),owuro(z(azozo)))) :- on("t:24.14").
-fired("t:24.14",view(notional("t:24.14"),owuro(z(azozo)))) :- on("t:24.14").
-% t:24.15
-on("t:24.15").
-holds(view(notional("t:24.14"),ehohe(z(azozo)))) :- on("t:24.15").
-fired("t:24.15",view(notional("t:24.14"),ehohe(z(azozo)))) :- on("t:24.15").
+holds(ewobo(z(X))) :- holds(isa(X,ebeze)), X!=alazu, on("t:24.2").
+fired("t:24.2",ewobo(z(X))) :- holds(isa(X,ebeze)), X!=alazu, on("t:24.2").
+used("t:24.2",ewobo(z(X)),isa(X,ebeze)) :- holds(isa(X,ebeze)), X!=alazu, on("t:24.2").
+% t:25.0
+on("t:25.0").
+holds(neg(ewobo(z(alazu)))) :- on("t:25.0").
+fired("t:25.0",neg(ewobo(z(alazu)))) :- on("t:25.0").
+% t:25.1
+on("t:25.1").
+holds(ewobo(z(ls("t:25.1",z)))) :- on("t:25.1").
+fired("t:25.1",ewobo(z(ls("t:25.1",z)))) :- on("t:25.1").
+holds(ewobo(z(X))) :- member(ls("t:25.1",z),X,G), X!=alazu, on("t:25.1").
+fired("t:25.1",ewobo(z(X))) :- member(ls("t:25.1",z),X,G), X!=alazu, on("t:25.1").
+% t:26.0
+on("t:26.0").
+holds(neg(ewobo(z(alazu)))) :- on("t:26.0").
+fired("t:26.0",neg(ewobo(z(alazu)))) :- on("t:26.0").
+% t:26.1
+on("t:26.1").
+holds(isa(nm("t:26.1",d),abeda)) :- on("t:26.1").
+fired("t:26.1",isa(nm("t:26.1",d),abeda)) :- on("t:26.1").
+holds(ugudo(z(azozo),d(nm("t:26.1",d)))) :- on("t:26.1").
+fired("t:26.1",ugudo(z(azozo),d(nm("t:26.1",d)))) :- on("t:26.1").
+holds(ozeda(z(azozo),d(nm("t:26.1",d)))) :- on("t:26.1").
+fired("t:26.1",ozeda(z(azozo),d(nm("t:26.1",d)))) :- on("t:26.1").
+% t:26.2
+on("t:26.2").
+holds(owuro(z(azozo))) :- on("t:26.2").
+fired("t:26.2",owuro(z(azozo))) :- on("t:26.2").
+holds(eruvo(z(azozo))) :- on("t:26.2").
+fired("t:26.2",eruvo(z(azozo))) :- on("t:26.2").
+% t:26.3
+on("t:26.3").
+holds(owuro(z(X))) :- member(ls("t:26.3",z),X,1), on("t:26.3").
+fired("t:26.3",owuro(z(X))) :- member(ls("t:26.3",z),X,1), on("t:26.3").
+holds(eruvo(z(X))) :- member(ls("t:26.3",z),X,2), on("t:26.3").
+fired("t:26.3",eruvo(z(X))) :- member(ls("t:26.3",z),X,2), on("t:26.3").
+% t:26.4
+on("t:26.4").
+holds(owuro(z(azozo))) :- on("t:26.4").
+fired("t:26.4",owuro(z(azozo))) :- on("t:26.4").
+holds(eruvo(z(azozo))) :- on("t:26.4").
+fired("t:26.4",eruvo(z(azozo))) :- on("t:26.4").
+% t:26.5
+on("t:26.5").
+holds(isa(nm("t:26.5",d1),abeda)) :- on("t:26.5").
+fired("t:26.5",isa(nm("t:26.5",d1),abeda)) :- on("t:26.5").
+holds(isa(nm("t:26.5",d2),alede)) :- on("t:26.5").
+fired("t:26.5",isa(nm("t:26.5",d2),alede)) :- on("t:26.5").
+holds(ugudo(z(azozo),d(nm("t:26.5",d1)))) :- on("t:26.5").
+fired("t:26.5",ugudo(z(azozo),d(nm("t:26.5",d1)))) :- on("t:26.5").
+holds(ozeda(z(azozo),d(nm("t:26.5",d2)))) :- on("t:26.5").
+fired("t:26.5",ozeda(z(azozo),d(nm("t:26.5",d2)))) :- on("t:26.5").
+% t:26.6
+on("t:26.6").
+holds(owuro(z(azozo))) :- on("t:26.6").
+fired("t:26.6",owuro(z(azozo))) :- on("t:26.6").
+holds(ezuve(z(alazu))) :- on("t:26.6").
+fired("t:26.6",ezuve(z(alazu))) :- on("t:26.6").
+holds(then(owuro(z(azozo)),ezuve(z(alazu)))) :- on("t:26.6").
+fired("t:26.6",then(owuro(z(azozo)),ezuve(z(alazu)))) :- on("t:26.6").
+% t:26.7
+on("t:26.7").
+holds(ezuve(z(alazu))) :- on("t:26.7").
+fired("t:26.7",ezuve(z(alazu))) :- on("t:26.7").
+% t:26.8
+on("t:26.8").
+holds(ewobo(z(ls("t:26.8/m0",z)))) :- on("t:26.8").
+fired("t:26.8",ewobo(z(ls("t:26.8/m0",z)))) :- on("t:26.8").
+holds(ewobo(z(X))) :- member(ls("t:26.8/m0",z),X,G), X!=alazu, on("t:26.8").
+fired("t:26.8",ewobo(z(X))) :- member(ls("t:26.8/m0",z),X,G), X!=alazu, on("t:26.8").
+holds(neg(ewobo(z(alazu)))) :- on("t:26.8").
+fired("t:26.8",neg(ewobo(z(alazu)))) :- on("t:26.8").
+holds(then(ewobo(z(ls("t:26.8/m0",z))),act(ls("t:26.8/m1",v),z(alazu)))) :- on("t:26.8").
+fired("t:26.8",then(ewobo(z(ls("t:26.8/m0",z))),act(ls("t:26.8/m1",v),z(alazu)))) :- on("t:26.8").
+% t:26.9
+holds(owuro(z(azozo))) :- on("t:26.9").
+fired("t:26.9",owuro(z(azozo))) :- on("t:26.9").
+% t:26.10
+on("t:26.10").
+holds(ezuve(z(alazu))) :- on("t:26.10").
+fired("t:26.10",ezuve(z(alazu))) :- on("t:26.10").
+holds(cause(owuro(z(azozo)),ezuve(z(alazu)))) :- on("t:26.10").
+fired("t:26.10",cause(owuro(z(azozo)),ezuve(z(alazu)))) :- on("t:26.10").
+% t:26.11
+on("t:26.11").
+holds(varn(z(azozo),d(cl(ehohe(z(alazu)))))) :- on("t:26.11").
+fired("t:26.11",varn(z(azozo),d(cl(ehohe(z(alazu)))))) :- on("t:26.11").
+% t:26.12
+on("t:26.12").
+holds(ehohe(z(alazu))) :- on("t:26.12").
+fired("t:26.12",ehohe(z(alazu))) :- on("t:26.12").
+% t:26.13
+on("t:26.13").
+holds(vuorn(z(azozo),d(cl(ehohe(z(alazu)))))) :- on("t:26.13").
+fired("t:26.13",vuorn(z(azozo),d(cl(ehohe(z(alazu)))))) :- on("t:26.13").
+% t:26.14
+on("t:26.14").
+holds(view(notional("t:26.14"),owuro(z(azozo)))) :- on("t:26.14").
+fired("t:26.14",view(notional("t:26.14"),owuro(z(azozo)))) :- on("t:26.14").
+% t:26.15
+on("t:26.15").
+holds(view(notional("t:26.14"),ehohe(z(azozo)))) :- on("t:26.15").
+fired("t:26.15",view(notional("t:26.14"),ehohe(z(azozo)))) :- on("t:26.15").
 
 % Members, from claimMemberLists().
 member(ls("t:8.0",z),odoze,1).
 member(ls("t:8.0",z),ogoze,2).
-member(ls("t:23.1",z),azozo,1).
-member(ls("t:23.1",z),alazu,2).
-member(ls("t:24.3",z),azozo,1).
-member(ls("t:24.3",z),alazu,2).
-member(ls("t:24.8/m0",z),azozo,1).
-member(ls("t:24.8/m0",z),alazu,2).
+member(ls("t:25.1",z),azozo,1).
+member(ls("t:25.1",z),alazu,2).
+member(ls("t:26.3",z),azozo,1).
+member(ls("t:26.3",z),alazu,2).
+member(ls("t:26.8/m0",z),azozo,1).
+member(ls("t:26.8/m0",z),alazu,2).

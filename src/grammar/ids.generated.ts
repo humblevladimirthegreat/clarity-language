@@ -25,6 +25,7 @@ export type RejectionId =
   | "citationFragmentOnePhrase"
   | "citationInClause"
   | "citationTurn"
+  | "clauseJoinSeries"
   | "clauseSingleItem"
   | "closedSpanBracket"
   | "degreeNumber"
@@ -90,6 +91,7 @@ export type RejectionId =
   | "likenessIntroduceModel"
   | "linkerAlone"
   | "linkerMidSentence"
+  | "linkerNoSentence"
   | "listHookNotLast"
   | "liveWithMemory"
   | "nameInstanceSlot"
@@ -191,32 +193,32 @@ export const REJECTION_IDS = [
   "abilitySlot", "actStackThird", "asOfIntroduceBound", "asOfOffset", "asOfPerHost", "asOfResumeBound",
   "asOfResumeUnbound", "asideTopic", "barCount", "barKind", "bareRestrictor", "blListItem", "blNoHost", "boundOnG",
   "boundPointsHost", "channelOffsetSign", "channelRankOffset", "checkBackBody", "choiceJoinOpens",
-  "citationFragmentOnePhrase", "citationInClause", "citationTurn", "clauseSingleItem", "closedSpanBracket",
-  "degreeNumber", "degreePlaceShape", "dependentStanceOnly", "directiveChannel", "directiveMay", "directiveMirative",
-  "discourseAmountLandmark", "discourseHookCall", "discourseZeroAmount", "emotionTail", "emptyIsland",
-  "feelingNounNoVerb", "genericPlural", "genitiveHost", "glNoNoun", "groundsChannel", "handDepth", "handDepthChannel",
-  "hingeOffsetWarrant", "hingeStack", "holderHost", "holderSeamSpeaker", "holderSeamW", "holderTwice", "hookBeforeJoin",
-  "hookDiscourseStack", "hookPlainLandmark", "hookPrefixSlot", "hookResumeNoun", "hookSameRole", "hookSameRoleStack",
-  "hookStandIn", "hookedJoinClause", "hookedJoinLandmark", "hookedJoinPointBack", "hookedJoinPointBackLandmark",
-  "hookedJoinRestrictor", "hookedJoinSlot", "hookedJoinTime", "hookedJoinUnbound", "intentionHost", "islandBinder",
-  "islandClauseNested", "islandClauseStandIn", "islandClauseWhole", "islandEdgeLetter", "islandOneSlot",
-  "islandPerClause", "islandSlotRole", "islandStrayClose", "islandUnclosed", "joinDetail", "joinPlural", "joinlessRun",
-  "labelReachArrow", "labelReachSlot", "labelReachStem", "landmarkLateralBound", "leftFence", "likenessDegreeClosed",
-  "likenessIntroduceModel", "linkerAlone", "linkerMidSentence", "listHookNotLast", "liveWithMemory", "nameInstanceSlot",
-  "numberPlural", "numberResumeUnbound", "odaSlot", "offsetHost", "percentExponent", "percentMarker",
-  "pluralInterjection", "pluralKindAfterUniversal", "pluralKindReference", "pluralOnPos", "pointerNewSpecial",
-  "pointerNewUnsaid", "pointerOtherExtent", "pointerOtherState", "pointerOwnSlot", "pointerSharePlural",
-  "pointerShareSelf", "pointerSlot", "pointerUnbound", "polarOrder", "predicateAfterVerb", "predicateBeforeNoun",
-  "prescriptionSlot", "rangeEndpointKind", "rankJoinNumberManner", "replyLetterMismatch", "respectivePartner",
-  "resumeSenseName", "retiredChannelRoot", "retiredDeonticRoot", "retiredDespiteHinge", "retiredIntentionRoot",
-  "retiredNotYet", "retiredPurposeHinge", "retiredSomeone", "roleCompoundSlot", "roleCompoundStem", "sakeEnding",
-  "sakeSlot", "sakeStackedVowel", "sameRoleEnding", "sameRoleExtraNoun", "sameRoleSides", "sayHost", "saySpeaker",
-  "sentenceEndMark", "sequenceSeries", "shortReplyNoSentence", "slotlessHost", "spanSlot", "specialValueMarker",
-  "stackedHookResume", "stackedJoinResume", "stackedPointBackBeforeVerb", "stanceJoinNamed", "stanceNumber",
-  "standInClause", "standInHost", "standInHostUndo", "standInRole", "standInVerbRecipient", "tagBoundExpired",
-  "tagBoundRebind", "tagConstantBound", "tagEnding", "tagNegatedEvery", "tagPairAssign", "tagPlural", "tagPronoun",
-  "tagSlot", "tagUnbound", "thousandsGroup", "tieDegree", "toneStack", "toneTarget", "topicOfTopic",
-  "topicOnlyQuestion", "topicUnbound", "turnMidSentence", "turnSeriesCall", "turnWordBare", "turnWordModifier",
-  "unpickedContent", "unpickedEnding", "unpickedHost", "unpickedJoin", "unpickedStandIn", "verbSharedOwn", "wNoHost",
-  "wReplyHostless", "ySpanType", "zoneKind",
+  "citationFragmentOnePhrase", "citationInClause", "citationTurn", "clauseJoinSeries", "clauseSingleItem",
+  "closedSpanBracket", "degreeNumber", "degreePlaceShape", "dependentStanceOnly", "directiveChannel", "directiveMay",
+  "directiveMirative", "discourseAmountLandmark", "discourseHookCall", "discourseZeroAmount", "emotionTail",
+  "emptyIsland", "feelingNounNoVerb", "genericPlural", "genitiveHost", "glNoNoun", "groundsChannel", "handDepth",
+  "handDepthChannel", "hingeOffsetWarrant", "hingeStack", "holderHost", "holderSeamSpeaker", "holderSeamW",
+  "holderTwice", "hookBeforeJoin", "hookDiscourseStack", "hookPlainLandmark", "hookPrefixSlot", "hookResumeNoun",
+  "hookSameRole", "hookSameRoleStack", "hookStandIn", "hookedJoinClause", "hookedJoinLandmark", "hookedJoinPointBack",
+  "hookedJoinPointBackLandmark", "hookedJoinRestrictor", "hookedJoinSlot", "hookedJoinTime", "hookedJoinUnbound",
+  "intentionHost", "islandBinder", "islandClauseNested", "islandClauseStandIn", "islandClauseWhole", "islandEdgeLetter",
+  "islandOneSlot", "islandPerClause", "islandSlotRole", "islandStrayClose", "islandUnclosed", "joinDetail",
+  "joinPlural", "joinlessRun", "labelReachArrow", "labelReachSlot", "labelReachStem", "landmarkLateralBound",
+  "leftFence", "likenessDegreeClosed", "likenessIntroduceModel", "linkerAlone", "linkerMidSentence", "linkerNoSentence",
+  "listHookNotLast", "liveWithMemory", "nameInstanceSlot", "numberPlural", "numberResumeUnbound", "odaSlot",
+  "offsetHost", "percentExponent", "percentMarker", "pluralInterjection", "pluralKindAfterUniversal",
+  "pluralKindReference", "pluralOnPos", "pointerNewSpecial", "pointerNewUnsaid", "pointerOtherExtent",
+  "pointerOtherState", "pointerOwnSlot", "pointerSharePlural", "pointerShareSelf", "pointerSlot", "pointerUnbound",
+  "polarOrder", "predicateAfterVerb", "predicateBeforeNoun", "prescriptionSlot", "rangeEndpointKind",
+  "rankJoinNumberManner", "replyLetterMismatch", "respectivePartner", "resumeSenseName", "retiredChannelRoot",
+  "retiredDeonticRoot", "retiredDespiteHinge", "retiredIntentionRoot", "retiredNotYet", "retiredPurposeHinge",
+  "retiredSomeone", "roleCompoundSlot", "roleCompoundStem", "sakeEnding", "sakeSlot", "sakeStackedVowel",
+  "sameRoleEnding", "sameRoleExtraNoun", "sameRoleSides", "sayHost", "saySpeaker", "sentenceEndMark", "sequenceSeries",
+  "shortReplyNoSentence", "slotlessHost", "spanSlot", "specialValueMarker", "stackedHookResume", "stackedJoinResume",
+  "stackedPointBackBeforeVerb", "stanceJoinNamed", "stanceNumber", "standInClause", "standInHost", "standInHostUndo",
+  "standInRole", "standInVerbRecipient", "tagBoundExpired", "tagBoundRebind", "tagConstantBound", "tagEnding",
+  "tagNegatedEvery", "tagPairAssign", "tagPlural", "tagPronoun", "tagSlot", "tagUnbound", "thousandsGroup", "tieDegree",
+  "toneStack", "toneTarget", "topicOfTopic", "topicOnlyQuestion", "topicUnbound", "turnMidSentence", "turnSeriesCall",
+  "turnWordBare", "turnWordModifier", "unpickedContent", "unpickedEnding", "unpickedHost", "unpickedJoin",
+  "unpickedStandIn", "verbSharedOwn", "wNoHost", "wReplyHostless", "ySpanType", "zoneKind",
 ] as const satisfies readonly RejectionId[];

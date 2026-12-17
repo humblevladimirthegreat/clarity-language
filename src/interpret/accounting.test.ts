@@ -38,12 +38,14 @@ describe("accounting guard: the drops it catches", () => {
       // R4a-11: a say word over an and list uses the list, a rule for each member whatever its answer.
       [["zazozon zalazun zal vowurol hwuval."], []],
       [["zazozon zalazun zal vowurol hwuvul."], []],
-      // Row 62: an *and* group as an item of `xel`, and `xual`, `xuel` or `xar` with clause items, stay left with no row.
-      [["zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }."], ["noRow clauseJoin"]],
-      [["zalazun veruvol xal zahelan vezuvel xel zazozon vowurol."], ["noRow clauseJoin"]],
-      [["zazozon vowurol xual zalazun veruvol."], ["noRow clauseJoin"]],
-      [["zazozon vowurol xuel zalazun veruvol."], ["noRow clauseJoin"]],
-      [["zazozon vowurol xar zalazun veruvol."], ["noRow clauseJoin"]],
+      // Row 62: an *and* group or a sequence as an item of `xel` or `xul` is kept, as `grp(Id, K)`; an *or* group and a
+      // `xun` list there stay left with no row.
+      [["zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }."], []],
+      [["zalazun veruvol xal zahelan vezuvel xel zazozon vowurol."], []],
+      [["zazozon vehohel xan zalazun vowurol xel zahelan veruvol."], []],
+      [["zalazun veruvol xal zahelan vezuvel xul zazozon vowurol."], []],
+      [["zazozon vowurol xel { zalazun veruvol xael zahelan vezuvel }."], ["noRow clauseJoin"]],
+      [["zazozon vehohel xun zalazun vowurol xel zahelan veruvol."], ["noRow clauseJoin"]],
       // R4c-1, R4c-2: a tie and a superlative use their SHARED word; a denied tie, an open tie with a factor and a
       // place from the bottom stay left; D22, a place uses it.
       [["zazozon zalazun zoel gamahum."], []],
@@ -79,8 +81,8 @@ describe("accounting guard: the drops it catches", () => {
       // R4d-2: a verdict on a fill question stays unused.
       [["yel zawan vowurol. xahom zawan veruvol."], ["noRow edge:force", "noRow edge:force"]],
       [["yel zar vowurol.", "yaol."], ["noRow edge:force", "unused edge:polar"]],
-      // B6b: a hook alone is left as a fragment.
-      [["ul ul."], ["fragment edge:hook"]],
+      // B6b: a hook alone after a sentence reads that sentence, so it is used.
+      [["zalazun veruvol.", "ul ul."], []],
     ];
     assert.deepEqual(
       cases.map(([texts]) => left(...texts)),
@@ -92,11 +94,11 @@ describe("accounting guard: the drops it catches", () => {
     assert.doesNotThrow(() => program("zazozon dugavalx grodol oel growal vayebel."));
   });
 
-  it("B6b: a table fragment, or the period form of a hinge condition, with no sentence before is not well formed", () => {
-    const texts = ["herom blarl.", "huxal blarl.", "zarx ar.", "thohem blarl. zalazun vezuyol."];
+  it("B6b: a table fragment, the period form of a hinge condition, or a hook alone, with no sentence before is not well formed", () => {
+    const texts = ["herom blarl.", "huxal blarl.", "zarx ar.", "thohem blarl. zalazun vezuyol.", "ul ul."];
     assert.deepEqual(
       texts.map((text) => logOf([text]).rejected.length),
-      [1, 1, 1, 1],
+      [1, 1, 1, 1, 1],
     );
   });
 

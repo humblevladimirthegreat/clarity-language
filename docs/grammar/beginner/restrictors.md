@@ -177,14 +177,14 @@ With exceptions listed, as in `yol vowurol herulal hual.` (*walk at all times ex
 ### Sometimes / anytime / some other time
 <!-- Agent summary: no occasion named = ending `-r` on the restrictor, some time you aren't naming, as `-r` on a join makes *something*; learn alongside `zar` / `zer` / `zur` (vowels are the join's, stated in the page lead). `har` = *sometimes*: there is some occasion, not *often* (`zalazun veruvol har.`). `her` = *anytime*: any one particular time will do, whichever you pick; not *at all times*, which is `hual` (`zahelan vowurol her.` vs `zahelan vowurol hual.`). `hur` = *some other time*: an occasion outside the times under discussion; bare = other than the times the conversation is about (`zahelan vowurol hur.` as a reply), with occasion words before it = other than the listed ones (`zahelan vowurol herulal hur.`). Bare `hur` says only that some such occasion exists, not that the claim holds at other times in general. Table: `har` / `her` / `hur`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #sometimes-anytime-some-other-time | rows ef5464bc0374 | prose d3aab320671d | confirmed by agent 2026-12-16, prose unchanged
+stamp: #sometimes-anytime-some-other-time | rows 840996803d9e | prose 3dc318d504a8 | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/restrictors/core.ts)
 form sometimes | set parser.RESTRICTOR_CONSTRUCTIONS
 row restrictor.sometimes | word | allowed
   slot: root sometimes {parser.RESTRICTOR_CONSTRUCTIONS}
   also cites: restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time
   accept: zalazun veruvol har.
-  teach: zalazun veruvol har. ; zahelan vowurol her. ; zahelan vowurol hur. ; yuol. zahelan vowurol hur. ; zahelan vowurol herulal hur.
+  teach: zalazun veruvol har. ; zahelan vowurol her. ; zahelan vowurol hur. ; yel zahelan vowurol herulal. yuol. zahelan vowurol hur. ; zahelan vowurol herulal hur.
 -->
 
 To say *sometimes*, *anytime* or *some other time*, you don't name an occasion at all. Put the ending `-r` on the restrictor: `har`, `her`, `hur`. On a join, `-r` makes *something*, one member of the list that you aren't naming ([unspecified member](joins.md#unspecified-member-r-phrase)), and on a restrictor it makes some time that you aren't naming. Learn the three words alongside `zar` *something*, `zer` *anything* and `zur` *something else*.
@@ -220,17 +220,11 @@ Don't read *anytime* as *at all times*. `her` says any one particular time will 
 
 `hur` is about an occasion outside the times already under discussion. On its own, that's a time other than the ones the conversation is about, as in this question and its reply:
 
-> `yel zahelan vowurol herulal.`
+> `yel zahelan vowurol herulal. yuol. zahelan vowurol hur.`
 >
-> y-question | z-Ahelan | v-walk | h-rain
+> y-question | z-Ahelan | v-walk | h-rain . y-no . z-Ahelan | v-walk | h-some-other-time
 >
-> "Does Ahelan walk when it rains?"
-
-> `yuol. zahelan vowurol hur.`
->
-> y-no . z-Ahelan | v-walk | h-some-other-time
->
-> "No. Ahelan walks at some other time."
+> "Does Ahelan walk when it rains?" "No. Ahelan walks at some other time."
 
 Bare `hur` says only that some such other occasion exists. It doesn't say the claim holds at other times in general.
 

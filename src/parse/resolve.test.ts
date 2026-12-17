@@ -573,6 +573,17 @@ describe("resolve — hooked-join point-back (hooked-joins.md#hooked-joins-point
     assert.equal(landmarkOf("zazozon vowurol halam blozulul. zalazun vehohel el blohahal. zawan vebal hurxal."), "blozulul");
     assert.equal(landmarkOf("zazozon vowurol huxal blovulul. zawan vebal hurxal."), "blovulul");
   });
+
+  it("on /h/, takes a free hook's blarl under a time reading, and no noun a free hook takes", () => {
+    for (const hook of ["ul", "el", "al"]) assert.equal(landmarkOf(`zazozon vowurol ${hook} blarl zalazun vezuvel. zahelan hurxal vowurol.`), "blarl");
+    assert.throws(() => parseText("zazozon vowurol ul blohahal. zahelan hurxal vowurol."), /needs a landmark in play/);
+  });
+
+  it("a goodbye takes the landmarks out of play, until a new one is named", () => {
+    assert.throws(() => parseText("azozon. zazozon vehohel el blohahal. azozon. zerxual vezuvel."), /needs a landmark in play/);
+    assert.throws(() => parseText("azozon. zazozon vowurol halam blozulul. azozon. zawan vebal hurxal."), /needs a landmark in play/);
+    assert.equal(landmarkOf("azozon. zazozon vehohel el blohahal. azozon. zalazun vehohel el bluzahal. zerxual vezuvel."), "bluzahal");
+  });
 });
 
 describe("resolve — as-of resume (as-of.md#as-of)", () => {

@@ -497,8 +497,9 @@ export const grammar = {
       reject: ["zerxual blohahal vezuvel."],
     },
     {
-      // A binding rule (enforce-binding.ts, bind kind `landmark`): the landmark in play is the latest one named; on
-      // /h/ a time one. No field holds *in play*.
+      // A binding rule (enforce-binding.ts, bind kind `landmark`): the landmark in play is the latest one named since
+      // the last goodbye; on /h/ a time one, which a free hook's `blarl` is under a time reading (`noteHookLandmarks`,
+      // resolve.ts). No field holds *in play*.
       id: "hookedJoinUnbound",
       shape: "reach",
       rejection: "hookedJoinUnbound",
@@ -506,9 +507,18 @@ export const grammar = {
       slots: [{ seam: "rx" }],
       status: "allowed",
       message: "a hooked join on hook -r needs a landmark in play (on /h/, a time landmark)",
-      cite: { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "A hooked join with `r` needs a landmark that has already been named, and every other hooked join needs its `bl-` word." },
-      accept: [{ text: "zazozon vehohel el blohahal. zerxual vezuvel.", teach: true }, "zazozon vowurol halam blozulul. zawan vebal hurxal."],
-      reject: ["zerxual vezuvel."],
+      cite: [
+        { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "A hooked join with `r` needs a landmark that has already been named, and every other hooked join needs its `bl-` word." },
+        { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "After a goodbye, a hooked join with `r` needs a landmark that has been named since, and until one is named it is not a sentence." },
+        { anchor: "hooked-joins.md#hooked-joins-time", quote: "The `blarl` of a free hook with a time reading is a time landmark too, so after `ul blarl` *since*, `hurxal` is *never since then*." },
+      ],
+      accept: [
+        { text: "zazozon vehohel el blohahal. zerxual vezuvel.", teach: true },
+        "zazozon vowurol halam blozulul. zawan vebal hurxal.",
+        "zazozon vowurol ul blarl zalazun vezuvel. zahelan hurxal vowurol.",
+        "azozon. zazozon vehohel el blohahal. azozon. zalazun vehohel el bluzahal. zerxual vezuvel.",
+      ],
+      reject: ["zerxual vezuvel.", "azozon. zazozon vehohel el blohahal. azozon. zerxual vezuvel.", "zazozon vowurol ul blohahal. zahelan hurxal vowurol."],
     },
     {
       id: "resolve.landmark.bound",

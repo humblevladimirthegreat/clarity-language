@@ -83,9 +83,9 @@ describe("parse — clause.md beginner", () => {
   });
 
   it("parses polar plus body", () => {
-    const result = parseText("yaol zuwen vowurol.");
-    assert.equal(result.utterances[0]!.left.polars[0]?.raw, "yaol");
-    assert.equal(result.utterances[0]!.bodies[0]!.clause.units.length, 2);
+    const turn = parseText("zalazun veruvol. yaol zuwen vowurol.").utterances.at(-1)!;
+    assert.equal(turn.left.polars[0]?.raw, "yaol");
+    assert.equal(turn.bodies[0]!.clause.units.length, 2);
   });
 });
 
@@ -157,6 +157,22 @@ describe("parse — multipart names (proper-names.md#multipart-names)", () => {
     assert.deepEqual(units.map((u) => u.kind), ["np", "vp", "np"]);
   });
 
+  it("spans.md#pos: a span is a bl- word's body, right after its host", () => {
+    const label = (text: string) => {
+      const unit = parseText(text).utterances[0]!.bodies[0]!.clause.units[1];
+      return unit?.kind === "predicate" ? unit.adj.hosted?.bound.raw : unit?.kind;
+    };
+    assert.equal(label("zazozon gorel bl@<Sam>."), "bl@<Sam>");
+    assert.equal(label("zanaxageran gorel bl<loans>."), "bl<loans>");
+    // A span of several words is one word, as it is under a plain role letter.
+    assert.equal(label("zazozon gorel bl@<Sam Smith>."), "bl@<Sam Smith>");
+    assert.equal(label("zazozon gorel bl[zalazun vezuvel]."), "bl[zalazun vezuvel]");
+    const h = parseText("zazozon vowurol. zanaxageran hewem bl<loans>.").utterances[0]!.bodies[1]!.clause.units[1];
+    assert.equal(h?.kind === "h" ? h.unit.hosted?.bound.raw : h?.kind, "bl<loans>");
+    // With no host before it, a span on bl- is rejected as a bl- word is.
+    assert.throws(() => parseText("zazozon vowurol bl@<Sam>."), /needs one there/);
+  });
+
   function onlyPackageAdjs(text: string) {
     const unit = parseText(text).utterances[0]!.bodies[0]!.clause.units[0]!;
     const item = unit.kind === "np" ? unit.coord.parts[0]!.items[0] : undefined;
@@ -181,7 +197,7 @@ describe("parse — describing a call or reaction (more-turn-words.md#describe-t
 
   it("grades a reaction with /w/ right before it, and keeps /w/ + hook a discourse hook", () => {
     assert.deepEqual(left("welazem yemem.").interjectionMods?.[0]?.w?.map((w) => w.raw), ["welazem"]);
-    const hook = left("welazem al zazozon vowurol.");
+    const hook = parseText("zalazun veruvol. welazem al zazozon vowurol.").utterances.at(-1)!.left;
     assert.deepEqual([hook.hook?.raw, hook.hookModifiers?.map((w) => w.raw)], ["al", ["welazem"]]);
   });
 
@@ -726,7 +742,7 @@ describe("parse — spans.md /y/ spans", () => {
   });
 
   it("takes a sentence linker after a written /y/ span", () => {
-    assert.equal(parseText("y@<Sam> xezem zazozon vowurol.").utterances[0]!.bodies[0]!.linker?.raw, "xezem");
+    assert.equal(parseText("zalazun veruvol. y@<Sam> xezem zazozon vowurol.").utterances.at(-1)!.bodies[0]!.linker?.raw, "xezem");
   });
 
   it("puts a written /y/ cite at the left edge too", () => {
@@ -876,7 +892,7 @@ describe("parse — one tree per sentence (syntactic-unambiguity batch 5a)", () 
   const units = (text: string) => parseText(text).utterances[0]!.bodies[0]!.clause.units;
 
   it("reads a fronted hook as glue unless a /b/ word comes right after it", () => {
-    assert.equal(parseText("al zazozon vowurol.").utterances[0]!.left.hook?.raw, "al");
+    assert.equal(parseText("zalazun veruvol. al zazozon vowurol.").utterances.at(-1)!.left.hook?.raw, "al");
     const since = parseText("ul blarl zalazun vezuvel").utterances[0]!;
     assert.equal(since.left.hook, undefined);
     const [hook] = since.bodies[0]!.clause.units;
@@ -884,7 +900,7 @@ describe("parse — one tree per sentence (syntactic-unambiguity batch 5a)", () 
   });
 
   it("reads a hook right after a written act word as the discourse hook", () => {
-    const utterance = parseText("yal al zazozon vowurol.").utterances[0]!;
+    const utterance = parseText("zalazun veruvol. yal al zazozon vowurol.").utterances.at(-1)!;
     assert.equal(utterance.left.hook?.raw, "al");
     assert.notEqual(utterance.bodies[0]!.clause.units[0]!.kind, "hook");
   });
@@ -947,12 +963,35 @@ describe("parse — one tree per sentence (syntactic-unambiguity batch 5b)", () 
   });
 
   it("takes a check-back as a turn with no body", () => {
-    const tag = parseText("yel yaol.").utterances[0]!;
+    const tag = parseText("zalazun veruvol. yel yaol.").utterances.at(-1)!;
     assert.deepEqual(tag.left.polars.map((p) => p.raw), ["yaol"]);
     assert.equal(tag.bodies.length, 0);
   });
 
+  it("rejects a linker, a discourse hook or a polar word with no sentence right before it, in a quote's words too", () => {
+    const rejectionOf = (text: string, options: Parameters<typeof parse>[2] = {}): string | undefined => {
+      try {
+        parse(text, tables, options);
+        return undefined;
+      } catch (error) {
+        if (!(error instanceof SentenceParseError)) throw error;
+        return (error as { rejection?: string }).rejection;
+      }
+    };
+    // A quote's words are a text of their own (`ParseOptions.cite`), so their first sentence has none before it.
+    for (const text of ["yaol.", "xezem zazozon vehohel.", "om zazozon vehohel."]) {
+      assert.equal(rejectionOf(text), "linkerNoSentence", text);
+      assert.equal(rejectionOf(text, { cite: true }), "linkerNoSentence", text);
+      // A line said into a conversation, after a sentence the text does not hold (`ParseOptions.afterSentence`).
+      assert.equal(rejectionOf(text, { afterSentence: true }), undefined, text);
+    }
+    // A phrase (no end mark) is no sentence, so it is not checked, in a quote or out of one.
+    for (const text of ["yaol", "xezem zazozon vehohel"]) assert.equal(rejectionOf(text, { cite: true }), undefined, text);
+    // `afterSentence` stands for one sentence before the text, not for one after a goodbye in it.
+    assert.equal(rejectionOf("azozon. azozon. yaol.", { afterSentence: true }), "linkerNoSentence");
+  });
+
   it("still takes a clearing linker alone", () => {
-    assert.equal(parseText("xevewom.").utterances[0]!.bodies[0]!.linker?.raw, "xevewom");
+    assert.equal(parseText("zalazun veruvol. xevewom.").utterances.at(-1)!.bodies.at(-1)!.linker?.raw, "xevewom");
   });
 });

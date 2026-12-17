@@ -34,7 +34,7 @@ Sections named by data:
 - #new-member-in-a-command: 1 grammar row cite (src/grammar/)
 - #rank-o: 1 construction home, 1 interpreter class, 2 grammar row cites (src/grammar/)
 - #unspecified-member-r-phrase: 1 construction home, 3 rejections, 7 grammar row cites (src/grammar/)
-- #clause-joins: 3 construction homes, 1 rejection, 1 interpreter class, 2 boundary cells, 19 grammar row cites (src/grammar/)
+- #clause-joins: 3 construction homes, 2 rejections, 1 interpreter class, 2 boundary cells, 21 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-ageben-to-english: 2 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
@@ -885,10 +885,10 @@ With two or more items, each join reads as taught above. This table collects the
 
 ### Clause joins (`/x/`) {#clause-joins}
 <a id="clause-join-position"></a>
-<!-- Agent summary: joining whole clauses = a join that starts with `x`, placed between the clauses: first clause, join, second clause (`zazozon vowurol xam zalazun veruvol.`); every other join closes its list on the right. Groups by the right-close grouping rule: repeating the same join word keeps the list flat (`xel` twice = exactly one of the three); a different join word closes everything before it as one group: `zazozon vowurol xel zalazun veruvol xal zahelan vezuvel.` = (Azozon walks or Alazun runs) and Ahelan sleeps; so a group always sits on the left. To put a group last, end the sentence and start the next one with the join, which then takes the whole next sentence (`zazozon vowurol. xal zalazun veruvol xel zahelan vezuvel.`). An `e` join (`xel`) can't start a sentence (a finished, asserted sentence can't become one of the options), so with an `e` join the group moves to the front, which set joins `a` / `e` / `u` allow since they ignore order (`zalazun veruvol xal zahelan vezuvel xel zazozon vowurol.`). After a stand-in (`derl`, `blarl`), every clause joined in the same sentence belongs to the dependent clause; a clause meant for the main sentence starts a new sentence, or, with an `e` join, goes first. Each joined clause is a claim of its own: the act word at the start of the turn is about every clause in it; a stance word is about its own clause alone (`thevemem zazozon vowurol xam zalazun veruvol.` doubts only that Azozon walks). Command = asks for each clause in it, and the join says how: `xam` = the steps in the order said (`yol vehohel xam vowurol.` = sit, then walk); `xel` = one step, the first that can be done, so the most wanted goes first (`yol vehohel xel vowurol.`). A clause join never sits on one clause alone inside a sentence: to deny or single out, put the join on the part you mean (`vowurol vul`, `zazozon zal`). A join word with no clause before it stands for a clause of its own: `xal.` = nothing happened, `xar` = something happened, `xur` = something else happened, `xual` = everything happened; it can also be one item of a clause list (table). Near miss: a sentence linker (*therefore*, *however*) also starts the next sentence but is a content word with its own meaning. -->
+<!-- Agent summary: joining whole clauses = a join that starts with `x`, placed between the clauses: first clause, join, second clause (`zazozon vowurol xam zalazun veruvol.`); every other join closes its list on the right. Groups by the right-close grouping rule: repeating the same join word keeps the list flat (`xel` twice = exactly one of the three); a different join word closes everything before it as one group: `zazozon vowurol xel zalazun veruvol xal zahelan vezuvel.` = (Azozon walks or Alazun runs) and Ahelan sleeps; so a group always sits on the left. To put a group last, end the sentence and start the next one with the join, which then takes the whole next sentence (`zazozon vowurol. xal zalazun veruvol xel zahelan vezuvel.`). An `e` join (`xel`) can't start a sentence (a finished, asserted sentence can't become one of the options), so with an `e` join the group moves to the front, which set joins `a` / `e` / `u` allow since they ignore order (`zalazun veruvol xal zahelan vezuvel xel zazozon vowurol.`). After a stand-in (`derl`, `blarl`), every clause joined in the same sentence belongs to the dependent clause; a clause meant for the main sentence starts a new sentence, or, with an `e` join, goes first. Each joined clause is a claim of its own: the act word at the start of the turn is about every clause in it; a stance word is about its own clause alone (`thevemem zazozon vowurol xam zalazun veruvol.` doubts only that Azozon walks). Command = asks for each clause in it, and the join says how: `xam` = the steps in the order said (`yol vehohel xam vowurol.` = sit, then walk); `xel` = one step, the first that can be done, so the most wanted goes first (`yol vehohel xel vowurol.`). A clause join never sits on one clause alone inside a sentence: to deny or single out, put the join on the part you mean (`vowurol vul`, `zazozon zal`). A join word with no clause before it stands for a clause of its own: `xal.` = nothing happened, `xar` = something happened, `xur` = something else happened, `xual` = everything happened; it can also be one item of a clause list (table). A join word on `-r` (`xar`, `xur`) and `xual` only stand for a clause and never join two: between two clauses, or first in a sentence with a clause right after, = not a sentence. Near miss: a sentence linker (*therefore*, *however*) also starts the next sentence but is a content word with its own meaning. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #clause-joins | rows 1e8fcd47aaa5 | prose 3f2b3c8f37ab | confirmed by agent 2026-12-14, prose unchanged
-rows: 4 (src/grammar/joins/clauses.ts)
+stamp: #clause-joins | rows 42eec2a11170 | prose cb5d3a2dd533 | confirmed by agent 2026-12-17, prose unchanged
+rows: 5 (src/grammar/joins/clauses.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row sentence.clause.midJoin | placement | allowed
   slot: x {parser.JOIN_SERIES}
@@ -921,6 +921,13 @@ row clauseSingleItem | partner | closed | rejects clauseSingleItem
   accept: zazozon vowurol xam zalazun veruvol.
   teach: zazozon vowurol xam zalazun veruvol. ; zazozon vowurol xam xar.
   reject: zazozon vowurol xul.
+row clauseJoinSeries | word | open | rejects clauseJoinSeries
+  slot: x root ua|ue {parser.JOIN_SERIES} -l|m ; x {parser.JOIN_SERIES} -r
+  note: No reading is guessable between two clauses: *everything but* and *anything but* leave one item out of a kind, and one clause names no kind the other could be left out of; a join on `-r` stands for a member nobody names, which between clauses is already the clause of its own (`xam xar`).
+  advice: For a choice between clauses, use `xel`; for *and something else happened*, `xam xar`.
+  also cites: joins.md#clause-joins, verb-and-stance-joins.md#vp-clause-forms
+  accept: xual.
+  reject: zazozon vowurol xual zalazun veruvol.
 -->
 
 To join two whole clauses (*Azozon walks and Alazun runs*), use a join that starts with `x`, and put it between them: first clause, join, second clause. Every other join closes its list on the right, so why not this one? A clause is long, and if the join came only at the end, you'd hold two whole sentences in mind before you learned how they relate.
@@ -984,6 +991,8 @@ A join word with no clause before it stands for a clause of its own: `xal.` *not
 | `zazozon vowurol xam xar.` | *Azozon walks, for one* (and something else happened too) |
 | `zazozon vowurol xel xal.` | *Azozon may walk* (Azozon walks, or nothing happens) |
 | `zazozon vowurol xol xur.` | *mainly, Azozon walks* (that outranks anything else) |
+
+Join words that end in `-r`, and `xual`, only stand for a clause this way: they never join two clauses. Put one between two clauses, or first in a sentence with a clause right after it, and the sentence has no reading.
 
 **Compare with:** a sentence linker (*therefore*, *however*) also starts the next sentence, but it is a content word with its own meaning ([continue](speech-moves.md#continue-x)).
 

@@ -17,7 +17,7 @@ export const grammar = {
         { anchor: "hooks.md#including-am-al", quote: "A hook starts with a vowel" },
         { anchor: "hooks.md#hooks", quote: "Ageben does this with **hooks**: short words with no role letter (no `z` / `v` / `g` / …), only a vowel or two and an ending." },
       ],
-      accept: [{ text: "zuvayal al zazozon vowurol.", teach: true }, "zazozon vowurol oel blohahal.", "al zalazun vowurol."],
+      accept: [{ text: "zuvayal al zazozon vowurol.", teach: true }, "zazozon vowurol oel blohahal.", "zahelan veruvol. al zalazun vowurol."],
       reject: [],
     },
     // Every hook is one token kind; `markContext` retypes it as hosting when a `/b/` word (or, after `uom`, a stance)
@@ -33,7 +33,7 @@ export const grammar = {
         { anchor: "hooks.md#including-am-al", quote: "A hook starts with a vowel" },
         { anchor: "hooks.md#hooks", quote: "You tell them apart by what comes right *after* the hook, and by whether the hook starts the sentence." },
       ],
-      accept: [{ text: "zuvayal al zazozon vowurol.", teach: true }, { text: "zodozel vezuvel al blohahal.", teach: true }, "al zalazun vowurol."],
+      accept: [{ text: "zuvayal al zazozon vowurol.", teach: true }, { text: "zodozel vezuvel al blohahal.", teach: true }, "zahelan veruvol. al zalazun vowurol."],
       reject: [],
     },
     // A hook with a `/b/` word right after it is hosting (`HookHosting`, `hostsAhead` in mark-context.ts): the token
@@ -89,7 +89,11 @@ export const grammar = {
       status: "open",
       note: "A hook between two phrases of different roles has no reading: *including*, *rather*, *instead* and *except* each add to, restate, replace or take from a phrase in the same role.",
       message: "an in-clause hook goes between two phrases in the same clause role (A HOOK B)",
-      cite: { anchor: "hooks.md#including-am-al", quote: "Put a hook between the two phrases, which must play the same role in the clause (both subjects, both objects, both adjectives, …)." },
+      cite: [
+        { anchor: "hooks.md#including-am-al", quote: "Put a hook between the two phrases, which must play the same role in the clause (both subjects, both objects, both adjectives, …)." },
+        // The one A rule of a word between two phrases: a same-role word follows it too (`token.sameRole`, relations/same-role.ts).
+        { anchor: "hooks.md#closed-open", quote: "A is the phrase right before the hook, and it plays the same role as B." },
+      ],
       accept: [{ text: "zuvayal al zazozon vowurol.", teach: true }, "zazozon gadamul ol guzemel.", "zazozon vezuyol buvayal al balazun."],
       reject: ["zazozon al gadamul vowurol.", "zazozon ol vowurol.", "zazozon vowurol ael zalazun."],
     },
@@ -105,7 +109,7 @@ export const grammar = {
       advice: "For *such as*, use `am`.",
       message: "between same-role words only the plain hooks (al el ol ul) and the range hooks (oel uel ual uol aol) have a reading; for such as, use am",
       messageAt: "hooks.md#including-am-al",
-      accept: ["zazozon vehohel ael blehohel.", "ael zalazun vowurol.", "zazozon vehohel aem bledohel."],
+      accept: ["zazozon vehohel ael blehohel.", "zahelan veruvol. ael zalazun vowurol.", "zazozon vehohel aem bledohel."],
       reject: ["zazozon ael zalazun vowurol.", "zazozon aem zalazun vowurol.", "zazozon aen zalazun vowurol."],
     },
     // Reserved (unassigned-reserved.md, Hooks — in-clause): a hook + a `/b/` stand-in right after it. A hook with a
@@ -226,7 +230,7 @@ export const grammar = {
       ],
       reject: [],
       differ: [
-        ["al blohahal zazozon vowurol.", "al zazozon vowurol."],
+        ["zahelan veruvol. al blohahal zazozon vowurol.", "zahelan veruvol. al zazozon vowurol."],
         ["zazozon vowurol al blohahal em bluwen.", "zazozon al blohahal vowurol em bluwen."],
         ["zazozon daral varal ol blalazun.", "zazozon daral varal balazun."],
         ["zazozon vehohel el bledohel.", "zazozon vehohel em bledohel."],

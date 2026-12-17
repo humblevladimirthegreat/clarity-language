@@ -69,8 +69,8 @@ describe("construction registry", () => {
       ["zuan gogozel guzemel.", "reading.kind"],
       ["yel.", "reading.bareQuestion"],
       ["zazozon vowurol. yal yaol.", "reading.checkBack"],
-      ["yuol yuol.", "polar.doubled"],
-      ["yaol yuom.", "polar.pair"],
+      ["zazozon vowurol. yuol yuol.", "polar.doubled"],
+      ["zazozon vowurol. yaol yuom.", "polar.pair"],
       ["zazozon vowurol thomam.", "overlay.omam.th"],
       // A sake or ability word uses the sake / hostless-ability row of its host.
       ["zazozon vowurol thawethem.", "overlay.awem.th"],
@@ -283,8 +283,9 @@ describe("construction registry", () => {
         "zevelal thohem blerulal.",
         "thahum blarl zazozon vehohel.",
         "herom blarl zazozon vowurol.",
-        "ul barl zalazun vezuvel.",
       ].map((input): [string, string] => [input, none]),
+      // A hook that opens a sentence reads the sentence before, so with none it is rejected as one (sentence-linkers.md#past-a-period).
+      ["ul barl zalazun vezuvel.", "linkerNoSentence"],
       // A hinge or hook with its stand-in clause and nothing else is a short reply (*Because Azozon sits.*): after a
       // sentence it parses (the first sentence, with its verb, is not verbless).
       ["zalazun veruvol. thahum blarl zazozon vehohel.", undefined],

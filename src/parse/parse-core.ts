@@ -73,7 +73,7 @@ function parseIn(text: string, tables: ClassifyTables, options: ParseOptions): P
   }
 
   let result = resolve({ utterances }, tables, toned.tones, options.speakers, options.aside, options.cite);
-  enforceResult(result, tables, options.cite);
+  enforceResult(result, tables, options.cite, options.afterSentence);
   // An aside's words, read as the reader reads them: a rejection of theirs is the reader's to report, but a topic
   // word in an aside, at any depth, fails the sentence (quote-contents.md#topic-quotes).
   enforceAsideTopics(result, (inside, aside) => {

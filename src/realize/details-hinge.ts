@@ -3,7 +3,8 @@
  * `halam` *after*, `henam` *as of*) with its time as the `bl-` word right after it. The reader keeps the word's letter
  * as `values.pos`, which says what it applies to: on the claim, `/h/` the clause and `/th/` the stances
  * (as-of.md#stance-as-of), written after the outcome with the other hinges; on a noun, `/ɡ/` that noun, written with
- * its adjectives. A resumed *as-of* word (`henar`) hosts nothing and is written bare.
+ * its adjectives. A resumed *as-of* word (`henar`) hosts the snapshot it takes, which is its meaning and no word of
+ * its own, so it is written bare.
  */
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
@@ -19,10 +20,19 @@ export const isTimeHinge = (detail: MeaningDetail): boolean => detail.key.starts
 /** A hinge's word with its time as the `bl-` word right after it (causation.md#if: "keep the hinge and its `/b/` together"), or the word alone. */
 export const hingePair = (word: string, landmark: string | undefined): string => (landmark === undefined ? word : `[${word} | ${landmark}]`);
 
-/** A hinge word's label on `pos`; a resumed *as-of* word, which hosts no time, with the arrow (as-of.md#as-of: `henar` → `h-←as-of.ledger`). */
-export function hingeLabel(detail: MeaningDetail, pos: string): string {
+/**
+ * A resumed *as-of* word (as-of.md#as-of: `henar`, "the same word with `-r` and no `/b/`"). The time it hosts is the
+ * earlier pair's snapshot, said there, so the word is written with no `bl-` word after it.
+ */
+export function isAsOfResume(detail: MeaningDetail): boolean {
   const { gloss = "", ending } = detail.values;
-  return `${pos}-${!detail.hosted && ending === "r" && gloss.startsWith("as-of.") ? "←" : ""}${gloss}`;
+  return ending === "r" && gloss.startsWith("as-of.");
+}
+
+/** A hinge word's label on `pos`; a resumed *as-of* word with the arrow (as-of.md#as-of: `henar` → `h-←as-of.ledger`). */
+export function hingeLabel(detail: MeaningDetail, pos: string): string {
+  const { gloss = "" } = detail.values;
+  return `${pos}-${isAsOfResume(detail) ? "←" : ""}${gloss}`;
 }
 
 /**
@@ -46,7 +56,7 @@ export function timeHingeGloss(
   if (!detail.hosted && ending !== "r") throw noRule(`${detail.key} with no time`);
   const label = hingeLabel(detail, pos);
   const word = degrees.length ? `[${[...degrees.map((d) => degree!(d)), label].join(" | ")}]` : label;
-  return hingePair(word, detail.hosted && landmark(detail.hosted));
+  return hingePair(word, isAsOfResume(detail) ? undefined : detail.hosted && landmark(detail.hosted));
 }
 
 /**

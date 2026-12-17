@@ -9,7 +9,7 @@ import { ConstructionError, firstWord } from "./enforce.js";
 import { nextUnit } from "./hook-jobs.js";
 import { bodySign } from "./number-body.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun } from "./resolve.js";
-import { isLoneTopic, sentenceBeforeReply, verblessKind, type VerblessContext } from "./verbless.js";
+import { isLoneTopic, readsSentenceBefore, sentenceBeforeReply, sentenceRightBefore, verblessKind, type VerblessContext } from "./verbless.js";
 import { joinHook, RANK_SERIES, RESPECTIVELY_ENDINGS, TIME_JOINS, actWord } from "./series.js";
 import type { Position } from "../grammar/types.js";
 import type { LexWord, Unit, CoordShared, HUnit, Hosted, NpCoord, ParseResult, Clause, LeftEdge, IslandUnit, TurnWordMods } from "./types.js";
@@ -363,9 +363,11 @@ function isBlankUnit(unit: Unit | undefined): boolean {
 }
 
 /**
- * A same-role word relates B, the phrase right after it, to A, the nearest phrase of B's role before it (same-role-words.md):
- * `zazozon abam zahelan vowurol.` B keeps A's letter, and a `/b/` after the word is no extra noun. With no A before it, a
- * blank B (`yel abam zar zazozon vowurol.`) takes A from the nearest phrase of its role after the pair.
+ * A same-role word relates B, the phrase right after it, to A, the phrase right before it, which has B's role letter
+ * (the one A rule of hooks.md#closed-open): `zazozon abam zahelan vowurol.` B keeps A's letter, and a `/b/` after the
+ * word is no extra noun. In a chain the phrase right before a later word is the B before it, of the same role, and the
+ * reader pairs each word with the role's first phrase. With no phrase of its role before it, a blank B (`yel abam zar
+ * zazozon vowurol.`) takes A from the nearest phrase of its role after the pair.
  */
 function enforceSameRoleWord(units: Unit[], at: number, position: Position | undefined, tables: ClassifyTables): void {
   const unit = units[at] as Extract<Unit, { kind: "hook" }>;
@@ -380,8 +382,9 @@ function enforceSameRoleWord(units: Unit[], at: number, position: Position | und
   // An opening hook opens its clause, so no clause word stands before it.
   if (position) enforceAt(position, { word: unit.word, job: unit.job, detail: run }, tables);
   if (!role) throw new ConstructionError("sameRoleSides", run);
-  const before = units.slice(0, at).reverse().find((u) => unitRole(u) === role);
-  const after = isBlankUnit(next) ? units.slice(at + 2).find((u) => unitRole(u) === role) : undefined;
+  const before = unitRole(units[at - 1]) === role;
+  const fronted = isBlankUnit(next) && !units.slice(0, at).some((u) => unitRole(u) === role);
+  const after = fronted && units.slice(at + 2).some((u) => unitRole(u) === role);
   if (!before && !after) throw new ConstructionError("sameRoleSides", run);
 }
 
@@ -674,6 +677,9 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
         case "clauseCoord": {
           const last = node.coord.links.at(-1);
           if (node.coord.first && last && !last.clause) throw new ConstructionError("clauseSingleItem", last.join.raw);
+          // A join with a clause after it joins that clause to the one before: `ua`, `ue` and `-r` join none (the
+          // row `clauseJoinSeries`). One with no clause after it is a clause of its own (`xual.`, `xam xar`).
+          for (const link of node.coord.links) if (link.clause) enforceWordRow("clauseJoinSeries", link.join, tables);
           // Before a join: the last unit of each clause that a clause join follows, when it is a hook (the one kind of
           // word a row places there).
           for (const clause of [node.coord.first, ...node.coord.links.slice(0, -1).map((link) => link.clause)]) {
@@ -891,10 +897,21 @@ function clauseText(clause: Clause): string {
  * takes `vuzuvem` (predication.md#existence). A short reply rebuilds the sentence before it, so with none it says
  * nothing (fill-ask-jobs.md#short-replies). A phrase (no end mark) is no sentence, so it is never checked. A lone topic
  * word announces a topic and asks nothing, so a question word before it is no question (topic.md#topic, D-31).
+ * A sentence linker, a discourse hook at the front of a sentence and a polar word read the sentence right before
+ * theirs, so with none there (a text's first sentence, the sentence after a goodbye) the sentence is not one either
+ * (`linkerNoSentence`, sentence-linkers.md#past-a-period); a quote's words are a text of their own to the reader, so its
+ * first sentence has none. `afterSentence`: the text is said after a sentence it does not hold
+ * (`ParseOptions.afterSentence`), so its first sentence has one.
  */
-export function enforceVerbless(result: ParseResult): void {
+export function enforceVerbless(result: ParseResult, afterSentence = false): void {
   const context = { shared: result.resolve?.shared ?? [], goodbyes: result.resolve?.goodbyes ?? [] };
   result.utterances.forEach((utterance, utteranceIndex) => {
+    // A turn with no body (`yaol.`) is one sentence, and the turn's edge words are its first sentence's.
+    (utterance.bodies.length > 0 ? utterance.bodies : [undefined]).forEach((body, bodyIndex) => {
+      const [reader] = (body ? body.punct : utterance.punct) ? readsSentenceBefore(bodyIndex === 0 ? utterance.left : undefined, body) : [];
+      const said = afterSentence && utteranceIndex === 0 && bodyIndex === 0;
+      if (reader && !said && !sentenceRightBefore(result.utterances, context.goodbyes, utteranceIndex, bodyIndex)) throw new ConstructionError("linkerNoSentence", reader.raw);
+    });
     utterance.bodies.forEach((body, bodyIndex) => {
       if (body.wReply) wReplyHost(result, context, utteranceIndex, bodyIndex, body.wReply);
       const act = actWord(utterance.left);

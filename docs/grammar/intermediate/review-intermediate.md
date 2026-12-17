@@ -449,12 +449,12 @@ z-Alazun | th-NOTIONAL | v-walk
 **Rule:** [Follow-up endings (NOTIONAL)](notional.md#follow-up-endings-notional)
 :::
 
-**10.** *Anyway, Ahelan walks.* `er zahelan vowurol.` or `el zahelan vowurol.`
+**10.** *Alazun sleeps. Anyway, Ahelan walks.* `zalazun vezuvel. er zahelan vowurol.` or `zalazun vezuvel. el zahelan vowurol.`
 
 ::: details Show answer
-`er zahelan vowurol.`
+`zalazun vezuvel. er zahelan vowurol.`
 
-anyway | z-Ahelan | v-walk
+z-Alazun | v-sleep . anyway | z-Ahelan | v-walk
 
 **`er`** goes back to the main line; **`el`** would replace the last claim (*Instead*).
 
@@ -689,12 +689,12 @@ z-Ahelan | v-tell | b-Alazun | d-lest-clause | v-climb
 **Rule:** [Stand-in vowels](stand-in-vowels.md#stand-in)
 :::
 
-**30.** *To put it one way, Alazun cries.* `om zalazun vagamul.` or `ol zalazun vagamul.`
+**30.** *Alazun doesn't sleep. To put it one way, Alazun cries.* `zalazun vezuvel vul. om zalazun vagamul.` or `zalazun vezuvel vul. ol zalazun vagamul.`
 
 ::: details Show answer
-`om zalazun vagamul.`
+`zalazun vezuvel vul. om zalazun vagamul.`
 
-in.other.words.open | z-Alazun | v-cry
+z-Alazun | [v-sleep | v-not] . in.other.words.open | z-Alazun | v-cry
 
 Open **`-m`** offers one of several ways to say it; **`ol`** is *in other words*, the one rewording.
 

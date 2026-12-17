@@ -50,7 +50,8 @@ describe("walkthroughs", () => {
         assert.ok(engine.world.facts.includes(`quest:${quest.id}`), `#${n + 1}`);
         if (n > 0) continue;
         for (const ageben of written([...opening, ...results.flatMap((result) => result.lines)])) {
-          assert.deepEqual(parseWithTables(ageben, tables, { checkAmbiguity: true }).ambiguity, [], ageben);
+          // A line of the game is said into its conversation, after the turn it answers (`ParseOptions.afterSentence`).
+          assert.deepEqual(parseWithTables(ageben, tables, { checkAmbiguity: true, afterSentence: true }).ambiguity, [], ageben);
         }
       }
     });
@@ -61,6 +62,17 @@ describe("the three failures", () => {
   it("a sentence that does not parse", async () => {
     const result = await fresh().turn("qqq zzz.");
     assert.deepEqual([result.outcome, kinds(result)], ["parse", ["player", "confused"]]);
+  });
+
+  it("a turn that opens with yes or a discourse hook reads the turn before it, and with none is not read", async () => {
+    // sentence-linkers.md#past-a-period: the game parses the player's line alone, and the session's log says what stands before it.
+    const first = await fresh().turn("yaol.");
+    assert.deepEqual([first.outcome, kinds(first)], ["parse", ["player", "confused"]]);
+    for (const line of ["yaol.", "al zahelan vezuvel."]) {
+      const engine = fresh();
+      assert.equal((await engine.turn("zahelan vezuvel.")).outcome, "ok");
+      assert.equal((await engine.turn(line)).outcome, "ok", line);
+    }
   });
 
   it("a word whose shape a reservation row states names the row, and links its page", async () => {

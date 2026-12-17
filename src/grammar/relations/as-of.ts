@@ -365,7 +365,9 @@ export const grammar = {
       summary: "an as-of resume binds the snapshot of the latest as-of pair of its letter",
       reach: "antecedent",
       slots: [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "ena", endings: ["r"] }, { letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "uno", endings: ["r"] }],
-      reads: { class: "link", classKey: "anaphor:asOf", classNote: "An as-of resume taking the latest pair's snapshot" },
+      // The reader hosts that snapshot on the resume's detail, as its pronoun term (`resumedSnapshot`, read-terms.ts),
+      // and the realizer writes the resume bare (`isAsOfResume`, details-hinge.ts): the snapshot is said at the pair.
+      reads: { class: "link", classKey: "anaphor:asOf", classNote: "An as-of resume taking the latest pair's snapshot, which its detail hosts" },
       status: "allowed",
       cite: [
         { anchor: "as-of.md#as-of", quote: "A resume takes the latest pair of its letter, `henam` or `hunom`, in any earlier sentence, by either speaker, until a new pair of that letter replaces it or a goodbye ends the conversation." },

@@ -145,7 +145,8 @@ export function writingSpanEnd(text: string, start: number): number | undefined 
   let i = start;
   if (i >= text.length) return undefined;
 
-  const posLen = text.startsWith("th", i) ? 2 : POS.has(text[i]!) ? 1 : 0;
+  // `bl` and `gl` open a span as a role letter does: a span is a `bl-` word's body (spans.md#pos) or a `gl-` adjective.
+  const posLen = text.startsWith("th", i) || /^[bg]l/.test(text.slice(i, i + 2)) ? 2 : POS.has(text[i]!) ? 1 : 0;
   if (posLen > 0 && i + posLen < text.length) {
     i += posLen;
     i = skipMarks(text, i);

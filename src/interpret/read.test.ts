@@ -369,6 +369,13 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     assert.deepEqual(details("zazozon vowurol dadamul alam dohahal."), ["time lexReading:sameRole member d ohaha"]);
     assert.deepEqual(details("yel abam zar zazozon vowurol."), ["time lexReading:sameRole member z blank"]);
     assert.equal(readText("zazozon abam zahelan vowurol.", tables)[0]!.claim.details[0]!.anchor, "same-role-words.md#before-and-after");
+    // A chain: each word's detail is the claim's, so each B is a member of the role its first phrase fills, as in a
+    // chain of hooks (in-clause-hooks.md#parallel-chains). No detail sits on the B before it.
+    const chain = readText("zazozon abam zahelan abam zalazun vowurol.", tables)[0]!;
+    assert.deepEqual(details("zazozon abam zahelan abam zalazun vowurol."), ["time lexReading:sameRole member z ahela", "time lexReading:sameRole member z alazu"]);
+    assert.equal(chain.claim.roles.z?.kind === "thing" && chain.claim.roles.z.root, "azozo");
+    assert.deepEqual(chain.claim.details.map((d) => (d.hosted?.kind === "thing" ? d.hosted.details.length : -1)), [0, 0]);
+    assert.deepEqual(details("zuvayal am zazozon ul zalazun vowurol."), ["hook hookJob:clause undefined z azozo", "hook hookJob:clause undefined z alazu"]);
     // A hook in the same place changes who fills the role, and keeps the hook's row (in-clause-hooks.md#in-clause).
     assert.deepEqual(details("zuvayal am zazozon vowurol."), ["hook hookJob:clause undefined z azozo"]);
   });
@@ -1059,6 +1066,72 @@ describe("reader: links that point back past a period", () => {
     assert.equal(linkOf(readText("zalazun vehohel er.", tables)[0]!, "hookResume")?.to, undefined);
   });
 
+  it("in-clause-hooks.md#hook-resume: a point-back hook sees every landmark a hooked join's point-back sees", () => {
+    // [the sentence `to` names (by index), the word that carries the resumed detail, the landmark it hosts]
+    const resumes = (text: string): unknown[] => {
+      const readings = readText(text, tables);
+      const resume = allReadings(readings).flatMap((r) => linkOf(r, "hookResume") ?? [])[0];
+      const hosted = resume?.resumed?.hosted;
+      return [readings.findIndex((r) => r.id === resume?.to), resume?.resumed?.words[0]?.raw, hosted?.kind === "thing" ? hosted.head.raw : undefined];
+    };
+    // A hooked join's landmark: no extra-noun hook named the house, so the point-back hook's own detail hosts it.
+    assert.deepEqual(resumes("zexual blohahal vezuvel. zalazun vehohel er."), [0, "er", "blohahal"]);
+    // A hosted `bl-` word (here a time hinge's), and the latest landmark whatever named it.
+    assert.deepEqual(resumes("zazozon vowurol halam blozulul. zalazun vehohel er."), [0, "er", "blozulul"]);
+    assert.deepEqual(resumes("zazozon vehohel el blohahal. zexual bluzahal vezuvel. zalazun vehohel er."), [1, "er", "bluzahal"]);
+    // A landmark that is a join word alone (role-parts.md#places-tools-times: `el blar`, *somewhere*) is in play by that word.
+    const [somewhere, too] = readText("zazozon vezuvel el blar. zahelan vezuvel er.", tables);
+    assert.deepEqual([linkOf(too!, "hookResume")?.to, linkOf(too!, "hookResume")?.resumed?.words[0]?.raw], [somewhere!.id, "el"]);
+    // A landmark named earlier in the same sentence, or in a clause of a clause join, is in play.
+    assert.deepEqual(resumes("zazozon vehohel el blohahal xal zalazun vowurol er."), [0, "el", "blohahal"]);
+    assert.deepEqual(resumes("zazozon vowurol xal zalazun vehohel el blohahal. zahelan vehohel er."), [0, "el", "blohahal"]);
+    // A goodbye on the turn cluster: its own sentence still reads the landmark, and the sentence after does not.
+    assert.deepEqual(resumes("alazuxan. zexual blohahal vezuvel. alazuxan zalazun vehohel er."), [1, "er", "blohahal"]);
+    assert.deepEqual(resumes("alazuxan. zexual blohahal vezuvel. alazuxan zalazun vowurol. zalazun vehohel er."), [-1, undefined, undefined]);
+  });
+
+  it("as-of.md#as-of: an as-of resume hosts the snapshot of the pair it resumes", () => {
+    // [the resume's hosted term, its bind, the snapshot its antecedent is]
+    const snapshot = (text: string, at: (r: Reading) => Detail | undefined): unknown[] => {
+      const reading = readText(text, tables).at(-1)!;
+      const hosted = at(reading)?.hosted;
+      const antecedent = hosted?.kind === "pronoun" ? hosted.antecedent : undefined;
+      return [hosted?.kind === "pronoun" && hosted.word.raw, hosted?.kind === "pronoun" && hosted.bind?.kind, antecedent?.kind === "number" ? antecedent.word.raw : antecedent?.kind];
+    };
+    const onClaim = (r: Reading) => r.claim.details[0];
+    assert.deepEqual(snapshot("zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.", onClaim), ["henar", "asOf", "bl_#22,7"]);
+    assert.deepEqual(snapshot("zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thomam vowurol.", onClaim), ["thenar", "asOf", "bl_#22,7"]);
+    // A bookmark's resume takes the latest pair of its letter, a ledger's too, and a sentence without one is skipped.
+    assert.deepEqual(snapshot("zalazun henam bl_#22,7 vudurul. zazozon vowurol. zahelan hunor vehohel.", onClaim), ["hunor", "asOf", "bl_#22,7"]);
+    // On a noun, and on the adjective right after the pair.
+    const noun = (r: Reading) => (r.claim.roles["d"]?.kind === "thing" ? r.claim.roles["d"].details[0] : undefined);
+    assert.deepEqual(snapshot("zazozon dohahal genam bl_#22,7 vayebel. xalazun dohahal genar vayebel.", noun), ["genar", "asOf", "bl_#22,7"]);
+    const adjective = (r: Reading) => (r.claim.predicate[0]?.kind === "thing" ? r.claim.predicate[0].details[0]?.details?.[0] : undefined);
+    assert.deepEqual(snapshot("zazozon zalazun zol wenam b_#22,7 gamahum. xalazun wenar gamahum.", adjective), ["wenar", "asOf", "b_#22,7"]);
+    // A snapshot that is the next clause (`henam blarl`) is resumed as that clause.
+    assert.deepEqual(snapshot("zalazun vudurul henam blarl zalazun vezuyol. zazozon henar vowurol.", onClaim), ["henar", "asOf", "clause"]);
+    // The pair itself hosts its `/b/`, no pronoun.
+    assert.equal(readText("zalazun henam bl_#22,7 vudurul.", tables)[0]!.claim.details[0]?.hosted?.kind, "number");
+  });
+
+  it("spans.md#pos: a span after bl- is the literal its host's detail hosts, read as under any other letter", () => {
+    // [the hosted term's kind, its payload, its marks]
+    const literal = (detail: Detail | undefined): unknown[] => {
+      const hosted = detail?.hosted;
+      return hosted?.kind === "literal" ? [hosted.kind, hosted.payload, hosted.values?.["marks"]] : [hosted?.kind];
+    };
+    const label = (text: string) => {
+      const predicate = readText(text, tables)[0]!.claim.predicate[0];
+      return literal(predicate?.kind === "thing" ? predicate.details[0] : undefined);
+    };
+    assert.deepEqual(label("zazozon gorel bl@<Sam>."), ["literal", "Sam", "@"]);
+    assert.deepEqual(label("zanaxageran gorel bl<loans>."), ["literal", "loans", undefined]);
+    assert.deepEqual(literal(readText("zodozel vezuvel hewem bl<koala>.", tables)[0]!.claim.details[0]), ["literal", "koala", undefined]);
+    // The same term a plain /b/ span is.
+    const plain = readText("zazozon vowurol b@<Sam>.", tables)[0]!.claim.roles["b"];
+    assert.deepEqual(plain?.kind === "literal" && [plain.payload, plain.values?.["marks"]], ["Sam", "@"]);
+  });
+
   it("a point-back inside a quote looks only within the quote", () => {
     const quoted = (text: string, kind: string) =>
       allReadings(readText(text, tables))
@@ -1086,8 +1159,11 @@ describe("reader: links that point back past a period", () => {
     assert.equal(linkOf(back!, "standInBack")?.to, undefined);
     const [, , , resume] = readText("alazuxan. zazozon danal aol blabewol varuyol. alazuxan. zalazun varuyol aor.", tables);
     assert.equal(linkOf(resume!, "hookResume")?.to, undefined);
-    const [, , , after] = readText("alazuxan. zazozon vowurol. alazuxan. el zalazun vezuvel.", tables);
-    assert.equal(linkOf(after!, "discourse")?.to, undefined);
+    // A discourse hook, a sentence linker or a polar word there has no sentence to read, so its sentence is rejected
+    // (sentence-linkers.md#past-a-period).
+    for (const after of ["el zalazun vezuvel.", "xezem zalazun vezuvel.", "yaol."]) {
+      assert.throws(() => readText(`alazuxan. zazozon vowurol. alazuxan. ${after}`, tables), { rejection: "linkerNoSentence" }, after);
+    }
     const [, , , answer] = readText("alazuxan. yel zar vowurol. alazuxan. azozon.", tables);
     assert.equal(linkOf(answer!, "answer"), undefined);
   });
@@ -1295,10 +1371,22 @@ describe("reader (C14): values the realizer reads", () => {
   });
 
   it("topic.md#topic: a topic word's link keeps its noun's root and ending, and a built noun's stem", () => {
-    const valuesOf = (text: string) => readText(text, tables)[0]!.links.find((l) => l.kind === "linker")?.values;
+    const valuesOf = (text: string) => readText(text, tables).at(-1)!.links.find((l) => l.kind === "linker")?.values;
     assert.deepEqual(valuesOf("xazozon zazozon vowurol."), { ending: "n", root: "azozo" });
     assert.deepEqual(valuesOf("xemowur."), { ending: "r", root: "emowu" });
     assert.equal(valuesOf("xwuzeduyol.")?.["built"], "role");
-    assert.equal(valuesOf("xavedam zodozel veruvol.")?.["root"], undefined);
+    assert.equal(valuesOf("zalazun vezuvel. xavedam zodozel veruvol.")?.["root"], undefined);
+  });
+
+  it("sentence-linkers.md#past-a-period: a quote's words are a text of their own, so a linker, a discourse hook or a polar word that opens them leaves the quote unread", () => {
+    for (const words of ["xezem zazozon vehohel.", "al zazozon vehohel.", "yaol."]) {
+      // The sentence around the quote still parses; the rejection is the quote's own, as a short reply's is there.
+      const [outer] = readText(`zalazun d[${words}] varuyol.`, tables);
+      assert.deepEqual(outer!.unread.map((u) => u.reason), ["quoteParse"], words);
+    }
+    // With a sentence before it inside the quote, or with no end mark (a phrase), the quote reads.
+    for (const words of ["zalazun veruvol. xezem zazozon vehohel.", "xezem zazozon vehohel"]) {
+      assert.deepEqual(readText(`zalazun d[${words}] varuyol.`, tables)[0]!.unread, [], words);
+    }
   });
 });

@@ -1,0 +1,38 @@
+# Solver fixture: a group as one item of an *or* list or a denial between clauses, row 62's `grp(Id, K)`
+# (joins.md#clause-joins, scope-islands.md#clause-groups, set-joins.md#and-or-and-denying-a-whole-list).
+# Format: each entry is a label line "@ <id>", then one Ageben line, then "= <English>". Lines starting with # are comments; blank lines separate entries.
+# The golden reads the file as one log; translate-clauses.test.ts asks a question of each list alone, with the plain
+# claims below it: cg1 + cg5, Alazun runs; cg2 + cg6, not Azozon walks; cg3 + cg7, Azozon sits and then Alazun walks;
+# cg4 + cg8, not Ahelan sleeps.
+
+@ cg1
+zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }.
+= Either Azozon walks, or Alazun runs and Ahelan sleeps.
+
+@ cg2
+zalazun veruvol xal zahelan vezuvel xel zazozon vowurol.
+= Either Alazun runs and Ahelan sleeps, or Azozon walks.
+
+@ cg3
+zazozon vehohel xan zalazun vowurol xel zahelan veruvol.
+= Either Azozon sits and then Alazun walks, or Ahelan runs.
+
+@ cg4
+zalazun veruvol xal zahelan vezuvel xul zazozon vowurol.
+= It is not so that Alazun runs and Ahelan sleeps, and Azozon doesn't walk.
+
+@ cg5
+zazozon vowurol vul.
+= Azozon doesn't walk.
+
+@ cg6
+zalazun veruvol. zahelan vezuvel.
+= Alazun runs. Ahelan sleeps.
+
+@ cg7
+zahelan veruvol vul.
+= Ahelan doesn't run.
+
+@ cg8
+zalazun veruvol.
+= Alazun runs.

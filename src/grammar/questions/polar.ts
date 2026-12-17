@@ -31,7 +31,7 @@ export const grammar = {
         { anchor: "questions.md#polar-particle", quote: "A turn can have two polar words, side by side, and no more." },
         { anchor: "polar-inventory.md#polar-pairs", quote: "Two polar words can stand side by side, with nothing between them, as [two act words](more-turn-words.md#stacked-acts) can." },
       ],
-      accept: [{ text: "yaol.", teach: true }, { text: "yaol zazozon vowurol.", teach: true }, { text: "yel zazozon vowurol. yaol zazozon vowurol.", teach: true }, "yalazun yaol zazozon vowurol.", { text: "yaol yuol.", teach: true }, "zazozon vowurol. yel yaol yuol."],
+      accept: [{ text: "zazozon vowurol. yaol.", teach: true }, { text: "yel zazozon vowurol. yaol zazozon vowurol.", teach: true }, { text: "yel zazozon vowurol. yaol zazozon vowurol.", teach: true }, "zahelan veruvol. yalazun yaol zazozon vowurol.", { text: "yel zazozon vowurol. yaol yuol.", teach: true }, "zazozon vowurol. yel yaol yuol."],
       reject: [],
     },
     // ---- the check-back: an act word and a polar word with no body (`addReadingConstructions`, construction-trace.ts).
@@ -57,12 +57,12 @@ export const grammar = {
       status: "allowed",
       cite: [
         // Beginner teaches the check-back with `yel` and `yem`, so the construction is homed there.
-        { anchor: "questions.md#polar-particle", quote: "To ask the listener to confirm instead (*…, right?*), put the question word `yel` before it: `yel yaol.`" },
+        { anchor: "questions.md#polar-particle", quote: "To ask the listener to confirm instead (*…, right?*), put the question word `yel` before it: `yel yaol`." },
         { anchor: "questions.md#polar-particle", quote: "A short question like this after a statement is a **check-back**." },
         { anchor: "polar-inventory.md#check-backs", quote: "Every polar word works as a check-back the same way: finish your sentence with its period, then write `yel` and the polar word as a turn of their own." },
         { anchor: "polar-inventory.md#check-backs", quote: "Any [act word](speech-moves.md#speech-act-beginner) can open a check-back, and it does its usual act to the answer the polar word names." },
         { anchor: "polar-inventory.md#check-backs", quote: "With `yel` or `yem` you ask the listener for that answer, with `yal` you state it yourself, with `yol` you order the listener to give it, and with `yul` you forbid them to give it." },
-        { anchor: "polar-inventory.md#check-backs", quote: "It is stronger than `yaol.` alone, which backs the statement up." },
+        { anchor: "polar-inventory.md#check-backs", quote: "It is stronger than `yaol` alone, which backs the statement up." },
       ],
       accept: [{ text: "zazozon vowurol. yel yaol.", teach: true }, "zazozon vowurol. yem yaol.", { text: "zazozon vowurol. yal yaol.", teach: true }, { text: "yom vowurol zayan. yol yael.", teach: true }, { text: "yom vowurol zayan. yul yuel.", teach: true }, { text: "zazozon vowurol. yel yaol yuol.", teach: true }],
       reject: [],
@@ -88,7 +88,7 @@ export const grammar = {
         { anchor: "questions.md#polar-particle", quote: "Say the same word twice to insist, as English says *no, no*:" },
         { anchor: "polar-inventory.md#polar-pairs", quote: "The same word twice insists, as a [doubled act word](more-turn-words.md#doubled-act) does:" },
       ],
-      accept: [{ text: "yuol yuol.", teach: true }, "yaol yaol zazozon vowurol.", { text: "yom vowurol zawan. yuel yuel.", teach: true }],
+      accept: [{ text: "yel zazozon vowurol. yuol yuol.", teach: true }, "zahelan veruvol. yaol yaol zazozon vowurol.", { text: "yom vowurol zawan. yuel yuel.", teach: true }],
       reject: [],
     },
     {
@@ -101,10 +101,10 @@ export const grammar = {
       cite: [
         { anchor: "questions.md#polar-particle", quote: "The first word is your answer, and the second qualifies it:" },
         { anchor: "polar-inventory.md#polar-pairs", quote: "The first is your answer: it is the word a check-back asks about, and the one a later turn holds you to." },
-        { anchor: "polar-inventory.md#polar-pairs", quote: "Each word takes its own ending, so `yaol yuom.` is a firm *yes* with a soft *but maybe partly not*." },
+        { anchor: "polar-inventory.md#polar-pairs", quote: "Each word takes its own ending, so the answer in `yel zazozon vowurol. yaol yuom.` is a firm *yes* with a soft *but maybe partly not*." },
         { anchor: "polar-inventory.md#check-backs", quote: "A check-back can hold [two polar words](#polar-pairs) as well, and it asks about the first one, as an answer's first word is the answer:" },
       ],
-      accept: [{ text: "yel zazozon vowurol. yaol yuol.", teach: true }, { text: "yel zawan venumul huvum. yuol yual.", teach: true }, { text: "yaol yuom.", teach: true }, { text: "zazozon vowurol. yel yaol yuol.", teach: true }],
+      accept: [{ text: "yel zazozon vowurol. yaol yuol.", teach: true }, { text: "yel zawan venumul huvum. yuol yual.", teach: true }, { text: "yel zazozon vowurol. yaol yuom.", teach: true }, { text: "zazozon vowurol. yel yaol yuol.", teach: true }],
       reject: [],
     },
     {
@@ -146,7 +146,7 @@ export const grammar = {
         { anchor: "questions.md#polar-particle", quote: "That answer is a **polar particle**." },
         { anchor: "questions.md#polar-particle", quote: "Write `y`, then two vowels, then `-l` (firm) or `-m` (softer)." },
       ],
-      accept: [{ text: "yaol.", teach: true }, { text: "yaom.", teach: true }, { text: "yuom.", teach: true }],
+      accept: [{ text: "zazozon vowurol. yaol.", teach: true }, { text: "zazozon vowurol. yaom.", teach: true }, { text: "yel zazozon vowurol. yuom.", teach: true }],
       reject: [],
     },
 
@@ -166,7 +166,7 @@ export const grammar = {
         { anchor: "questions.md#polar-particle", quote: "`yael` does a different job, taking up an option someone offered, as English *sure* does." },
         { anchor: "polar-inventory.md#the-six-polar-words", quote: "Beginner already used *yes* / *true* (`yaol`), *no* / *false* (`yuol`), and *sure* (`yael`)." },
       ],
-      accept: [{ text: "yaol.", teach: true }, { text: "yuol.", teach: true }, { text: "yael.", teach: true }, { text: "yaem.", teach: true }],
+      accept: [{ text: "zazozon vowurol. yaol.", teach: true }, { text: "yol vowurol zawan. yuol.", teach: true }, { text: "yom vowurol zayan. yael.", teach: true }, { text: "yem zayan vowurol. yaem.", teach: true }],
       reject: [],
       differ: [["yel zazozon vowurol. yaol.", "yel zazozon vowurol. yuol."]],
     },
@@ -181,7 +181,7 @@ export const grammar = {
       cite: [
         { anchor: "polar-inventory.md#the-six-polar-words", quote: "Three more polar words reject an option (`yuel`), reject the question itself (`yual`), and decline to answer (`yoel`), so you can turn down an option or a loaded question, or not answer, without saying *no*." },
       ],
-      accept: [{ text: "yuel.", teach: true }, { text: "yual.", teach: true }, { text: "yoel.", teach: true }, { text: "yuar.", teach: true }, { text: "yoem.", teach: true }],
+      accept: [{ text: "yom vowurol zayan. yuel.", teach: true }, { text: "yol vowurol zawan. yual.", teach: true }, { text: "yel zalazun vezuvel. yoel.", teach: true }, { text: "yel zazozon vowurol ul blohahal. yuar.", teach: true }, { text: "yoem", teach: true }, "yel zalazun vezuvel. yoem."],
       reject: [],
     },
 
@@ -206,7 +206,7 @@ export const grammar = {
         { anchor: "polar-inventory.md#answer-command", quote: "No act word follows it, because an answer and then a question are two turns." },
         { anchor: "polar-inventory.md#polar-pairs", quote: "A third would start a new turn." },
       ],
-      accept: ["yaol. yel zazozon vowurol.", "yel zazozon vowurol. yaol zazozon vowurol. yuol.", { text: "yaol yuol.", teach: true }, "yalazun yaol yuol."],
+      accept: ["zahelan veruvol. yaol. yel zazozon vowurol.", "yel zazozon vowurol. yaol zazozon vowurol. yuol.", { text: "yel zazozon vowurol. yaol yuol.", teach: true }, "zahelan veruvol. yalazun yaol yuol."],
       reject: ["yael yal.", "yaol yel zazozon vowurol.", "yaol yuol yaol.", "yael yuel yaol.", "yaol yalazun yuol."],
     },
     {
@@ -244,7 +244,7 @@ export const grammar = {
       cite: [
         { anchor: "polar-inventory.md#check-backs", quote: "Every polar word works as a check-back the same way: finish your sentence with its period, then write `yel` and the polar word as a turn of their own." },
         { anchor: "polar-inventory.md#yes-no-and-not-that", quote: "Every polar word also works as a check-back, a short turn after your sentence that asks the listener for that answer." },
-        { anchor: "questions.md#polar-particle", quote: "To ask the listener to confirm instead (*…, right?*), put the question word `yel` before it: `yel yaol.`" },
+        { anchor: "questions.md#polar-particle", quote: "To ask the listener to confirm instead (*…, right?*), put the question word `yel` before it: `yel yaol`." },
       ],
       accept: [{ text: "zazozon vowurol. yel yaol.", teach: true }, "zazozon vowurol. yem yaol.", "zazozon vowurol. yol yael."],
       reject: ["yol yael zazozon vowurol.", "yel yaol zazozon vowurol.", "zazozon vowurol. yel yael zazozon vowurol."],
@@ -266,7 +266,7 @@ export const grammar = {
       { anchor: "polar-inventory.md#polar-endings", quote: "`yoel`, `yoem` and `yoer` decline to answer without saying *no* and without judging the question.", why: "the reading of the `oe` words; *no* names an answer" },
       { anchor: "polar-inventory.md#answer-command", quote: "The second word only says how the turn sounds.", why: "*only* = merely: the reading of two stacked act words; no form is ruled out" },
       { anchor: "polar-inventory.md#answer-command", quote: "`!!yael` is *Absolutely!* / *Yes, please!*, and `!!yuel` is *Hell no!*", why: "an English gloss" },
-      { anchor: "polar-inventory.md#answer-command", quote: "After `yuol`, as after `yaol`, the body is your own claim: restate the denial (`yuol zalazun vezuvel vul.` *No, Alazun isn't asleep*), or say what holds instead (`yuol zalazun vehohel.` *No, Alazun is sitting*).", why: "the reading of the body after `yuol`; *no* is in a gloss" },
+      { anchor: "polar-inventory.md#answer-command", quote: "After `yuol`, as after `yaol`, the body is your own claim: restate the denial (`yuol zalazun vezuvel vul` *No, Alazun isn't asleep*), or say what holds instead (`yuol zalazun vehohel` *No, Alazun is sitting*).", why: "the reading of the body after `yuol`; *no* is in a gloss" },
       { anchor: "polar-inventory.md#answer-command", quote: "Polar `yuol` / `yuel` answer a *yes* / *no* or an offer.", why: "*no* names an answer; a contrast with `zul` / `vul`" },
       { anchor: "polar-inventory.md#polar-pairs", quote: "It can pull the other way on the same point: `yaol yuol` is *yes, but partly no*, and `yuol yaol` is *no, but partly yes*.", why: "English glosses of two pairs; *no* names an answer" },
       { anchor: "polar-inventory.md#polar-pairs", quote: "Or the second word can answer another point: `yaol yuel` is *true, but no thanks*, and `yuol yual` says the claim is false and the question doesn't fit anyway.", why: "English glosses of two pairs; *no* names an answer" },

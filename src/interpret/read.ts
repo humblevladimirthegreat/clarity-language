@@ -12,10 +12,10 @@ import { parseWithTables } from "../parse/parse-core.js";
 import { crosses, type NestedKind } from "../parse/boundaries.js";
 import { endsAt, eventSentenceReads, perSpeaker, reachesQuote, type SlotId } from "../parse/discourse-slots.js";
 import { hostlessAbilityVerb, titledPhrases } from "../parse/scope.js";
-import { clauseIslandGroup, SKIP, visitUnit } from "../parse/ast-walk.js";
+import { clauseIslandGroup, SKIP, visitClause, visitUnit } from "../parse/ast-walk.js";
 import { covaryingScales } from "../parse/construction-trace.js";
 import { carriedFrames } from "../parse/carry.js";
-import { isGenericPronoun } from "../parse/resolve.js";
+import { isGenericPronoun, landmarkWords } from "../parse/resolve.js";
 import { linkerEnglish } from "../parse/linkers.js";
 import { senseLabel } from "../parse/morph-gloss-labels.js";
 import type {
@@ -40,7 +40,7 @@ import { throughAntecedent } from "./steps.js";
 import { placeTones } from "./tones.js";
 import type { Detail, Frame, Link, Reading, ReadingId, StanceList, Term } from "./types.js";
 import { clauseGroups, clauseListValues, denyThenNot, isThenNot } from "./read-clauses.js";
-import { modifier, asideDetail, hostedTerm, pronoun, discourseTo, pointsBack, headTerm, buildHeadTerm, adjDetail, addDetails, npTerm, vpTerm, gTerm, prevTo, spanTerm, readCovarying, shareEvents } from "./read-terms.js";
+import { modifier, asideDetail, hostedTerm, pronoun, discourseTo, pointsBack, headTerm, buildHeadTerm, adjDetail, resumedSnapshot, addDetails, npTerm, vpTerm, gTerm, prevTo, spanTerm, readCovarying, shareEvents } from "./read-terms.js";
 /** The inventory job lookups the realizer goes back from a job with (src/interpret/inventory-jobs.ts). */
 export { hookJobGloss, joinRelationGloss } from "./inventory-jobs.js";
 
@@ -193,6 +193,8 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
   // A `/h/` resume (`hazuror`, *on that day*) names the earlier thing it resumes (resume-sense.md#resuming-in-a-different-role):
   // its pronoun, with the resolver's antecedent, is the detail's hosted term.
   else if (key === "unit:h" && word.family.kind === "content" && here.ctx.anaphors.has(word)) detail.hosted = pronoun(word, here);
+  // An as-of resume (`henar`, `thenar`) hosts the snapshot it takes.
+  else resumedSnapshot(word, here, detail);
   here.reading.claim.details.push(detail);
 }
 
@@ -526,6 +528,8 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
   here.pendingHook = undefined;
   if (hook && unit.kind === "np") {
     hook.hosted = npTerm(unit.coord, here, clause);
+    // The landmark's head words, as the resolve stage notes them: a point-back hook that resumes one resumes this detail.
+    if (hook.key === "hookJob:extraNoun") for (const head of landmarkWords(unit.coord)) here.ctx.hookHosts.set(head, hook);
     // The role letter of the phrase the hook hosts: a range's two ends share one (ranges.md#ranges).
     hook.values["part"] = unit.coord.level;
     sameRoleMember(hook);
@@ -939,6 +943,8 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
     lists: new Map(),
     pairings: [],
     shares: [],
+    pointBacks: new Map((info?.pointBacks ?? []).map((p) => [p.hook, p.landmark])),
+    hookHosts: new Map(),
   };
   for (const record of info?.shared ?? []) ctx.shared.set(record.join, [...(ctx.shared.get(record.join) ?? []), record]);
   const goodbyeAt = new Set((info?.goodbyes ?? []).map((g) => `${g.utteranceIndex}.${g.bodyIndex}`));
@@ -1008,7 +1014,7 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
   }
   carriedLinks(out, info?.carried ?? []);
   if (info) carryEnds(result, info, firstOf);
-  pointBackLinks(out, info?.speakers, new Set(ctx.sentences.filter((s) => s.goodbye).map((s) => s.id)));
+  pointBackLinks(out, ctx, info?.speakers, new Set(ctx.sentences.filter((s) => s.goodbye).map((s) => s.id)));
   // A tone on a word, a span or an island sits on what it colors (tone-marks.md#showing-your-tone); a rest-of-sentence tone
   // came in with the scope frames.
   if (info?.tones) placeTones(out, allReadings(out), info.tones);
@@ -1066,11 +1072,6 @@ function seriesOf(word: LexWord | undefined): string {
   return word?.family.kind === "joinMarker" ? word.family.series : "a";
 }
 
-/** An extra-noun hook's vowels, without its ending (`aol` → `ao`). */
-function hookVowels(word: LexWord | undefined): string {
-  return word?.family.kind === "hook" ? word.family.form.slice(0, -1) : "";
-}
-
 /**
  * The `to` of each link that points back past a period, once every sentence is read:
  *
@@ -1079,13 +1080,17 @@ function hookVowels(word: LexWord | undefined): string {
  *   question, `o` an instruction, `u` *not* / *lest* content. A content is an earlier sentence, by its act word (none
  *   states), or a dependent a stand-in of that vowel fills in it (`durl …`); the sentence ends after its dependents, so it
  *   is the more recent. With none, the link has no `to`.
- * - A point-back hook (`er`, `aor`) takes the landmark already in play (in-clause-hooks.md#hook-resume): the latest
- *   extra-noun hook in an earlier sentence, and for stacked vowels the latest with the same vowels ("the vowels keep the
- *   extra they named"). `to` is its sentence and `resumed` its detail, whose `hosted` is the landmark.
+ * - A point-back hook (`er`, `aor`) takes the landmark already in play (in-clause-hooks.md#hook-resume), which the
+ *   resolve stage finds in the one store a hooked join's point-back reads too (`ResolveInfo.pointBacks`): the latest
+ *   landmark, whatever named it, and for stacked vowels the latest an extra-noun hook with the same vowels named ("the
+ *   vowels keep the extra they named"). `to` is the sentence that names it and `resumed` the detail whose `hosted`
+ *   is the landmark: the extra-noun hook's, or for a landmark no extra-noun hook named (a hooked join's, a hosted `bl-`
+ *   word) a detail of the point-back hook itself.
  * - Inside a quote, either one looks only within the quote (stand-in-vowels.md#stand-in-back,
  *   in-clause-hooks.md#hook-resume): the quote's own reading resolved it, and the outer sentences leave it as it is.
  * - A goodbye ends the conversation: either one after a goodbye never looks at the goodbye or anything before it, while
- *   one in the goodbye sentence still looks back (`goodbyes`, the sentences `ResolveInfo.goodbyes` names).
+ *   one in the goodbye sentence still looks back (`goodbyes`, the sentences `ResolveInfo.goodbyes` names; for a
+ *   point-back hook the resolve stage's store, emptied by the same slot row).
  * - A greeting claims nothing, so a sentence that only greets is no content for `-rth`, unless it answers a question
  *   (a bare name answering *who* also reads as a greeting) (stand-in-vowels.md#stand-in-back).
  * - Singular *you* (`zawan`) is the one the speaker last called (speech-moves.md#vocative): `to` the latest reading with a
@@ -1101,7 +1106,7 @@ function hookVowels(word: LexWord | undefined): string {
  *   no one: its party is a listener term with a link of its own, which resolves as the word's does in a role, and no
  *   *you* resolves to it.
  */
-function pointBackLinks(sentences: Reading[], speakers: readonly string[] = [], goodbyes: ReadonlySet<ReadingId> = new Set()): void {
+function pointBackLinks(sentences: Reading[], ctx: Ctx, speakers: readonly string[] = [], goodbyes: ReadonlySet<ReadingId> = new Set()): void {
   const byId = new Map(allReadings(sentences).map((r) => [r.id, r]));
   const contents = (sentence: Reading): { vowel: string; id: ReadingId }[] => {
     const act = sentence.frames.find(isActFrame);
@@ -1112,8 +1117,17 @@ function pointBackLinks(sentences: Reading[], speakers: readonly string[] = [], 
     const greetsOnly = sentence.frames.some((f) => f.key === "reading:greeting") && !sentence.links.some((l) => l.kind === "answer");
     return [...(greetsOnly ? [] : [{ vowel: seriesOf(act?.words[0]), id: sentence.id }]), ...dependents];
   };
-  const hooks = (sentence: Reading): Detail[] =>
-    sentence.claim.details.filter((d) => d.key === "hookJob:extraNoun" && d.hosted).reverse();
+  // The sentence each word is in, built when a point-back hook first asks for one.
+  let sentenceOf: Map<LexWord, ReadingId> | undefined;
+  const sentenceIds = (): Map<LexWord, ReadingId> => {
+    if (sentenceOf) return sentenceOf;
+    const ids = new Map<LexWord, ReadingId>();
+    for (const s of sentences) {
+      const note = (w: LexWord): void => void (ids.has(w) || ids.set(w, s.id));
+      visitClause(s.source.clause, { word: note, join: note });
+    }
+    return (sentenceOf = ids);
+  };
   // Whether a slot looks past a speaker change is its discourse slot row (interpreter.md#discourse-slots). Who says each
   // sentence is the parse's `ResolveInfo.speakers`, one per top-level reading; with none, one speaker says them all.
   const speakerById = new Map(sentences.map((s, i) => [s.id, speakers[i] ?? ""]));
@@ -1169,15 +1183,19 @@ function pointBackLinks(sentences: Reading[], speakers: readonly string[] = [], 
     if (found) l.to = found.id;
     else delete l.to;
   };
-  // A point-back hook: the latest extra-noun hook in an earlier sentence, for stacked vowels the latest with the same.
-  const hookResumeLink = (l: Link, sentence: Reading, before: Reading[]): void => {
-    const vowels = hookVowels(l.words[0]);
-    const all = earlierFor("hookResume", sentence, before).flatMap((s) => hooks(s).map((d) => ({ s, d })));
-    const found = (vowels.length > 1 ? all.find(({ d }) => hookVowels(d.words[0]) === vowels) : undefined) ?? all[0];
-    if (found) {
-      l.to = found.s.id;
-      l.resumed = found.d;
-    }
+  // A point-back hook: the landmark the resolve stage found in play. An aside's landmark may be a word outside the
+  // aside, which no sentence here names: the link then has no `to`, and its detail hosts a plain term of that word.
+  const hookResumeLink = (l: Link): void => {
+    const hook = l.words[0];
+    const landmark = hook && ctx.pointBacks.get(hook);
+    if (!hook || !landmark) return;
+    const to = sentenceIds().get(landmark);
+    if (to) l.to = to;
+    const row = rowOf("hookJob:extraNoun");
+    l.resumed = ctx.hookHosts.get(landmark) ?? {
+      ...detailOf("hookJob:extraNoun", hook, row.cls.startsWith("detail:") ? row.cls.slice(7) : "hook"),
+      hosted: ctx.terms.get(landmark) ?? ctx.lists.get(landmark) ?? thing(landmark),
+    };
   };
   sentences.forEach((sentence, i) => {
     const before = sentences.slice(0, i).reverse();
@@ -1192,7 +1210,7 @@ function pointBackLinks(sentences: Reading[], speakers: readonly string[] = [], 
       if (l.kind === "listener" && outside("listener", kinds)) listenerLink(l, reading, sentence, before, talking, others);
       if (l.kind === "addressees" && outside("addressees", kinds)) addresseeLinks(l, reading, sentence, before, others, remade);
       if (l.kind === "standInBack" && outside("standInBack", kinds)) standInBackLink(l, sentence, before);
-      if (l.kind === "hookResume" && outside("hookResume", kinds)) hookResumeLink(l, sentence, before);
+      if (l.kind === "hookResume" && outside("hookResume", kinds)) hookResumeLink(l);
     }
     if (!remade.size) return;
     for (const { reading } of [{ reading: sentence }, ...nestedOf(sentence)]) reading.links = reading.links.flatMap((l) => remade.get(l) ?? [l]);

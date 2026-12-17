@@ -62,17 +62,17 @@ Beginner opened a sentence with `al`, `ol`, `el`, or `ul` to say how it connects
 
 Here is *additionally* with each ending. After `al`, the sentence is a single extra point, and after `am` it is one more point among others:
 
-> `al zazozon vowurol.`
+> `zalazun vezuvel. al zazozon vowurol.`
 >
-> additionally | z-Azozon | v-walk
+> z-Alazun | v-sleep . additionally | z-Azozon | v-walk
 >
-> "Additionally, Azozon walks."
+> "Alazun sleeps. Additionally, Azozon walks."
 
-> `am zazozon vowurol.`
+> `zalazun vezuvel. am zazozon vowurol.`
 >
-> additionally.open | z-Azozon | v-walk
+> z-Alazun | v-sleep . additionally.open | z-Azozon | v-walk
 >
-> "Among other things, Azozon walks."
+> "Alazun sleeps. Among other things, Azozon walks."
 
 The other three vowels take `-m` the same way. `om …` gives one way to reword the last claim, `em …` gives one possible replacement for it, and `um …` gives one exception among others.
 
@@ -86,48 +86,48 @@ With `-r`, a hook at the front points back to an earlier stretch of talk, not ju
 | `ar …` | add to an earlier point, not the last one | *Going back to that, …* | `a` ≈ add |
 | `ur …` | drop the last point | *Never mind that, …* | `u` ≈ undo |
 
-Suppose you were saying that Azozon walks, turned to a side topic, and now want the main line back. `er …` returns to it, and `el …` in the same place would replace the last claim:
+Suppose you were saying that Azozon walks, turned to a side topic (*Alazun sleeps*), and now want the main line back. `er …` returns to it, and `el …` in the same place would replace the last claim:
 
-> `er zazozon vowurol.`
+> `zalazun vezuvel. er zazozon vowurol.`
 >
-> anyway | z-Azozon | v-walk
+> z-Alazun | v-sleep . anyway | z-Azozon | v-walk
 >
-> "Anyway, Azozon walks."
+> "Alazun sleeps. Anyway, Azozon walks."
 
-> `el zazozon vowurol.`
+> `zalazun vezuvel. el zazozon vowurol.`
 >
-> instead | z-Azozon | v-walk
+> z-Alazun | v-sleep . instead | z-Azozon | v-walk
 >
-> "Instead, Azozon walks."
+> "Alazun sleeps. Instead, Azozon walks."
 
 `or …` says an earlier point again. `ar …` adds to an earlier point, where `al …` adds a separate point next to the last one.
 
-> `or zazozon vowurol.`
+> `zalazun vezuvel. or zazozon vowurol.`
 >
-> as.I.said | z-Azozon | v-walk
+> z-Alazun | v-sleep . as.I.said | z-Azozon | v-walk
 >
-> "As I said, Azozon walks."
+> "Alazun sleeps. As I said, Azozon walks."
 
-> `ar zalazun vezuvel.`
+> `zazozon vowurol. ar zalazun vezuvel.`
 >
-> going.back.to.that | z-Alazun | v-sleep
+> z-Azozon | v-walk . going.back.to.that | z-Alazun | v-sleep
 >
-> "Going back to that, Alazun sleeps."
+> "Azozon walks. Going back to that, Alazun sleeps."
 
 `ur …` drops the last point:
 
-> `ur zalazun vezuvel.`
+> `zazozon vowurol. ur zalazun vezuvel.`
 >
-> never.mind.that | z-Alazun | v-sleep
+> z-Azozon | v-walk . never.mind.that | z-Alazun | v-sleep
 >
-> "Never mind that: Alazun sleeps."
+> "Azozon walks. Never mind that: Alazun sleeps."
 
 **Compare with:** `el …` *Instead* replaces the last claim, but `er …` *Anyway* leaves the side topic standing. It also leaves the [topic](topic.md#topic) alone, the one set by an `/x/` word opening a sentence, so after a side topic the full return is `er xazozor …`. To go back to a *person or thing* rather than a line of talk, return to it as the [topic](topic.md#topic-return) (`xazozor`), which also makes it the topic again.
 
 ### Opening a sentence with stacked hooks {#stacked-discourse}
 <!-- Agent summary: two-vowel hook at the front of a sentence, with no `bl-` word right after it: `aol …` = *In fact* / *What's more*, adds a point that goes further than what came before (cue: `ao` ≈ add, ranked upward); `ael …` = *For example*, this sentence is one case of what you just said (cue: `ae` ≈ add one sample). With `-m`: `aem …` adds *among others*, `aom …` adds *in fact, and maybe more*. No other two-vowel hook opens a sentence: *next*, *by the way*, *on the contrary* → a linker. `al …` adds a separate point next to the last one; `ael …` gives an instance of it; `aol …` goes further. Inside a clause, *such as* = `am`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stacked-discourse | rows 491ce0a0909a | prose 68c38cca2cb2 | first stamp by agent 2026-12-12
+stamp: #stacked-discourse | rows b392ce2be2cb | prose 88a59f124efe | confirmed by agent 2026-12-17, prose changed
 rows: 3 (src/grammar/hooks/discourse.ts)
 form oe
 form ua
@@ -138,8 +138,8 @@ form ae
 row hookDiscourseStack | placement | allowed | rejects hookDiscourseStack
   slot: root oe job discourse ; root ua job discourse ; root uo job discourse ; root ue job discourse ; root ao -r job discourse ; root ae -r job discourse
   at: leftEdge, afterJoin, afterLinker
-  accept: aol zalazun vezuvel.
-  teach: aol zalazun vezuvel. ; ael zalazun vowurol. ; aem zalazun vowurol.
+  accept: zazozon vezuvel. aol zalazun vezuvel.
+  teach: zazozon vezuvel. aol zalazun vezuvel. ; zuvayal vowurol. ael zalazun vowurol. ; aem zalazun vowurol
   reject: oel zalazun vezuvel.
 row reserved.discourseStackedR | placement | open | rejects hookDiscourseStack
   slot: root ao -r ; root ae -r ; root oe -r ; root ua -r ; root uo -r
@@ -153,19 +153,19 @@ row reserved.discourseZoneHooks | placement | open | rejects hookDiscourseStack
 
 English *In fact, …* or *What's more, …* adds a point that goes further than what came before. At the front of a sentence, with no `bl-` word right after it, the two-vowel hook **`aol`** does this job. (cue: `ao` ≈ add, ranked upward)
 
-> `aol zalazun vezuvel.`
+> `zazozon vezuvel. aol zalazun vezuvel.`
 >
-> in.fact | z-Alazun | v-sleep
+> z-Azozon | v-sleep . in.fact | z-Alazun | v-sleep
 >
-> "In fact, Alazun sleeps."
+> "Azozon sleeps. In fact, Alazun sleeps."
 
 Plain `al` in the same place adds a separate point next to the last one:
 
-> `al zalazun vezuvel.`
+> `zazozon vezuvel. al zalazun vezuvel.`
 >
-> additionally | z-Alazun | v-sleep
+> z-Azozon | v-sleep . additionally | z-Alazun | v-sleep
 >
-> "Additionally, Alazun sleeps."
+> "Azozon sleeps. Additionally, Alazun sleeps."
 
 Opening with **`ael …`** gives English *For example, …*: this sentence is one case of what you just said. (cue: `ae` ≈ add one sample)
 
@@ -180,7 +180,7 @@ With `-m`, `aem …` adds *among others* and `aom …` adds *in fact, and maybe 
 **Compare with:** inside a clause, *such as* is `am` (*including, and maybe more*).
 
 ### Other places these hooks can sit {#discourse-placements}
-<!-- Agent summary: a discourse hook keeps its spellings and vowel meanings in four placements: `HOOK BODY` before a default-statement body (implied `yal`; the Beginner placement); `HOOK yal BODY` or `yal HOOK BODY` next to a written turn marker, with vocatives and interjections before or after the hook (`yazozon al zalazun vowurol.` = `al yazozon zalazun vowurol`; `yal al …` = `al yal …`); `… JOIN HOOK BODY` on a later clause, right after a clause `/x/` join and before that clause's body (`A xam al B` = A and additionally B); `HOOK LINKER BODY` before an `/x/` linker, applying to the linker and the rest of the sentence together (`al xahom …` = Additionally, therefore …). One connective enough → plain `al …` or plain `xahom …`. A sentence opening can take a run of discourse hooks of any length, each keeping its meaning (`er al zalazun vowurol.` = Anyway, additionally, Alazun walks). So can a later clause, right after the join (`xam al el …`), and the clause after a linker (`xahom al el …`); a hook before the join has no reading. A hook right after a linker is a discourse hook (`xahom al …` = Therefore, additionally …). A hook later in the body, after a turn marker, is an in-clause hook. Packaging a list = prefixed joins (`zal` / `zam` / `val`). -->
+<!-- Agent summary: a discourse hook keeps its spellings and vowel meanings in four placements: `HOOK BODY` before a default-statement body (implied `yal`; the Beginner placement); `HOOK yal BODY` or `yal HOOK BODY` next to a written turn marker, with vocatives and interjections before or after the hook (`yazozon al zalazun vowurol` = `al yazozon zalazun vowurol`; `yal al …` = `al yal …`); `… JOIN HOOK BODY` on a later clause, right after a clause `/x/` join and before that clause's body (`A xam al B` = A and additionally B); `HOOK LINKER BODY` before an `/x/` linker, applying to the linker and the rest of the sentence together (`al xahom …` = Additionally, therefore …). One connective enough → plain `al …` or plain `xahom …`. A sentence opening can take a run of discourse hooks of any length, each keeping its meaning (`er al zalazun vowurol` = Anyway, additionally, Alazun walks). So can a later clause, right after the join (`xam al el …`), and the clause after a linker (`xahom al el …`); a hook before the join has no reading. A hook right after a linker is a discourse hook (`xahom al …` = Therefore, additionally …). A hook later in the body, after a turn marker, is an in-clause hook. Packaging a list = prefixed joins (`zal` / `zam` / `val`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #discourse-placements | rows baa6292a09b7 | prose 517ac393ff9d | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/hooks/discourse.ts)
@@ -205,21 +205,21 @@ Beginner put a discourse hook at the front of a plain statement, which is the se
 
 A call to someone may come before the discourse hook or right after it, with the same meaning. Here the call comes first, and `al yazozon zalazun vowurol` says the same:
 
-> `yazozon al zalazun vowurol.`
+> `zahelan vowurol. yazozon al zalazun vowurol.`
 >
-> y-Azozon | additionally | z-Alazun | v-walk
+> z-Ahelan | v-walk . y-Azozon | additionally | z-Alazun | v-walk
 >
-> "Azozon! Additionally, Alazun walks."
+> "Ahelan walks. Azozon! Additionally, Alazun walks."
 
 A written turn marker such as `yal` may come before or after the hook: `al yal zalazun vowurol` and `yal al zalazun vowurol` are both `al zalazun vowurol` with its `yal` written out. A hook later in the body is an in-clause hook. In `yal zazozon al zalazun vowurol`, the `al` sits between two subjects, so it is *including*: *Azozon walks, and Alazun does too.*
 
 A sentence opening can take a run of discourse hooks, each right after the one before, as many as you need. Each keeps its meaning:
 
-> `er al zalazun vowurol.`
+> `zazozon vezuvel. er al zalazun vowurol.`
 >
-> anyway | additionally | z-Alazun | v-walk
+> z-Azozon | v-sleep . anyway | additionally | z-Alazun | v-walk
 >
-> "Anyway, additionally, Alazun walks."
+> "Azozon sleeps. Anyway, additionally, Alazun walks."
 
 On a later clause in a [clause `/x/` join](/joins#clause-joins), the hook goes right after the join, not before it, and before that clause's body: `A xam al B` is *A and additionally B*, as in `zazozon vowurol xam al zalazun vezuvel` *Azozon walks, and additionally Alazun sleeps.* As at the front, a later clause can take a run of discourse hooks right after the join, each keeping its meaning: `zazozon vowurol xam al el zalazun vezuvel` is *Azozon walks, and additionally, instead, Alazun sleeps.*
 
@@ -247,26 +247,27 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | *Alazun* | `alazun` |
 | *Ahelan* | `ahelan` |
 | *key* | `egewol` |
+| *family* | `uvayal` |
 | *sit* | `vehohel` |
 | *find* | `vumewel` |
 | *write* | `varuyol` |
 
 #### English → Ageben {#intermediate-english-to-ageben}
 
-**1.** *In fact, Alazun finds the key.*
+**1.** *Azozon finds the key. In fact, Alazun finds the key.*
 
 ::: details Show answer
-`aol zalazun degewol vumewel.`
+`zazozon degewol vumewel. aol zalazun degewol vumewel.`
 
-in.fact | z-Alazun | d-key | v-find
+z-Azozon | d-key | v-find . in.fact | z-Alazun | d-key | v-find
 :::
 
-**2.** *Anyway, Ahelan finds the elevator.*
+**2.** *Azozon finds the key. Anyway, Ahelan finds the elevator.*
 
 ::: details Show answer
-`er zahelan dulahol vumewel.`
+`zazozon degewol vumewel. er zahelan dulahol vumewel.`
 
-anyway | z-Ahelan | d-elevator | v-find
+z-Azozon | d-key | v-find . anyway | z-Ahelan | d-elevator | v-find
 :::
 
 **3.** *Azozon writes, and additionally Alazun sits.*
@@ -277,70 +278,70 @@ anyway | z-Ahelan | d-elevator | v-find
 [z-Azozon | v-write | x-and.open | additionally | z-Alazun | v-sit]
 :::
 
-**4.** *Never mind that: Azozon finds the key.*
+**4.** *Alazun sits. Never mind that: Azozon finds the key.*
 
 ::: details Show answer
-`ur zazozon degewol vumewel.`
+`zalazun vehohel. ur zazozon degewol vumewel.`
 
-never.mind.that | z-Azozon | d-key | v-find
+z-Alazun | v-sit . never.mind.that | z-Azozon | d-key | v-find
 :::
 
 #### Ageben → English {#intermediate-ageben-to-english}
 
-**1.** `yazozon al zalazun vehohel.`
+**1.** `zahelan vehohel. yazozon al zalazun vehohel.`
 
 ::: details Show answer
-y-Azozon | additionally | z-Alazun | v-sit
+z-Ahelan | v-sit . y-Azozon | additionally | z-Alazun | v-sit
 
-*Azozon! Additionally, Alazun sits.*
+*Ahelan sits. Azozon! Additionally, Alazun sits.*
 :::
 
-**2.** `ael zahelan vehohel.`
+**2.** `zuvayal vehohel. ael zahelan vehohel.`
 
 ::: details Show answer
-for.example | z-Ahelan | v-sit
+z-family | v-sit . for.example | z-Ahelan | v-sit
 
-*For example, Ahelan sits.*
+*The family sits. For example, Ahelan sits.*
 :::
 
-**3.** `el zalazun varuyol.`
+**3.** `zazozon varuyol. el zalazun varuyol.`
 
 ::: details Show answer
-instead | z-Alazun | v-write
+z-Azozon | v-write . instead | z-Alazun | v-write
 
-*Instead, Alazun writes.*
+*Azozon writes. Instead, Alazun writes.*
 :::
 
 #### Pick one {#intermediate-pick-one}
 
-**1.** *Anyway, Alazun sits.* `er zalazun vehohel.` or `el zalazun vehohel.`
+**1.** *Azozon writes. Anyway, Alazun sits.* `zazozon varuyol. er zalazun vehohel.` or `zazozon varuyol. el zalazun vehohel.`
 
 ::: details Show answer
-`er zalazun vehohel.`
+`zazozon varuyol. er zalazun vehohel.`
 
-anyway | z-Alazun | v-sit
+z-Azozon | v-write . anyway | z-Alazun | v-sit
 
 **`er`** goes back to the main line; **`el`** would replace the last claim (*Instead*).
 :::
 
-**2.** *Among other things, Alazun writes.* `am zalazun varuyol.` or `al zalazun varuyol.`
+**2.** *Azozon sits. Among other things, Alazun writes.* `zazozon vehohel. am zalazun varuyol.` or `zazozon vehohel. al zalazun varuyol.`
 
 ::: details Show answer
-`am zalazun varuyol.`
+`zazozon vehohel. am zalazun varuyol.`
 
-additionally.open | z-Alazun | v-write
+z-Azozon | v-sit . additionally.open | z-Alazun | v-write
 
 Open **-m** adds one of several points; **`al`** is a single extra point (*Additionally*).
 :::
 
 #### Fix it {#intermediate-fix-it}
 
-**1.** *In fact, Alazun sits.* <!-- lint: error -->`al zalazun vehohel.`
+**1.** *Azozon sits. In fact, Alazun sits.* <!-- lint: error -->`zazozon vehohel. al zalazun vehohel.`
 
 ::: details Show answer
-`aol zalazun vehohel.`
+`zazozon vehohel. aol zalazun vehohel.`
 
-in.fact | z-Alazun | v-sit
+z-Azozon | v-sit . in.fact | z-Alazun | v-sit
 
 **`al`** adds a separate point (*Additionally*); **`aol`** goes further (*In fact*).
 :::

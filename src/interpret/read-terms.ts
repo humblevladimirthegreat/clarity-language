@@ -343,6 +343,16 @@ function unitAmounts(details: Detail[]): Detail[] {
   return out;
 }
 
+/**
+ * An as-of resume's snapshot (as-of.md#as-of: a resume takes "the snapshot of the latest pair of their letter"): the
+ * resume word's pronoun, whose antecedent is the snapshot the resolver bound (`asOf`), is the detail's hosted term, as
+ * the pair's own `/b/` is the pair's. The word says no time of its own, so nothing is hosted where the bind names none.
+ */
+export function resumedSnapshot(word: LexWord, here: Here, detail: Detail): void {
+  const bind = here.ctx.anaphors.get(word);
+  if (bind?.kind === "asOf" && bind.antecedent && !detail.hosted) detail.hosted = pronoun(word, here);
+}
+
 /** A `/ɡ/` on a noun or a clause-level adjective: a detail, or a frame nested under the adjective (rule 2). */
 export function adjDetail(pkg: GPackage, here: Here, clause: Clause): Detail {
   const word = pkg.word;
@@ -356,12 +366,15 @@ export function adjDetail(pkg: GPackage, here: Here, clause: Clause): Detail {
   // as the ability vowel in a verb is: the `xFamily:ability` frame (`role.ability`).
   if (word.family.kind === "x" && word.family.xFamily === "role" && word.family.stanceVowel) detail.frames = [...(detail.frames ?? []), frameOf("xFamily:ability", word, here)];
   if (!aside) resumedRelation(word, here, detail.values);
+  // An as-of resume on a noun (`genar`) hosts the snapshot it takes.
+  if (!aside) resumedSnapshot(word, here, detail);
   for (const w of pkg.modifiers) modifier(w, here, detail);
   unpick(detail);
   if (pkg.asOf) {
     // The as-of pair: the `/w/` word and its bound, the time the adjective holds as of (as-of.md#as-of).
     const asOf = detailOf("slot:asOf", pkg.asOf.word, "time");
     if (pkg.asOf.bound) asOf.hosted = headTerm(pkg.asOf.bound, here, clause);
+    else resumedSnapshot(pkg.asOf.word, here, asOf);
     detail.details = [...(detail.details ?? []), asOf];
   }
   if (pkg.likeness) {

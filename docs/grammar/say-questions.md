@@ -42,11 +42,11 @@ A tone mark shows only your tone of voice, and it never changes what a sentence 
 > "Alazun saw a dog?!"
 
 ### *Really?*, *Is that so?* {#really}
-<!-- Agent summary: *Really?* as a reply = `yel yaol.` (*Is that so?*), your own short question asking the speaker to confirm what they just said. Plain = only asks; `yel ?!yaol.` = disbelief. The same words from the speaker after their own claim = a check-back (*…, right?*). Compare `yel.` *Huh?* (say it again), `yaor.` *I see* (takes the news in for now, asks nothing). -->
+<!-- Agent summary: *Really?* as a reply = `yel yaol` (*Is that so?*), your own short question asking the speaker to confirm what they just said. Plain = only asks; `yel ?!yaol` = disbelief. The same words from the speaker after their own claim = a check-back (*…, right?*). Compare `yel.` *Huh?* (say it again), `yaor` *I see* (takes the news in for now, asks nothing). -->
 
 **Needs:** [Polar particle](/questions#polar-particle) · [tone marks](/tone-marks#showing-your-tone) · [Check-backs](/polar-inventory#check-backs)
 
-English *Really?* asks the speaker to confirm what they just said. Reply with a short question of your own, **`yel yaol.`** (*Is that so?*): `yel` asks, and `yaol` (*yes*, *true*) is the answer you're asking them for. Plain, it only asks:
+English *Really?* asks the speaker to confirm what they just said. Reply with a short question of your own, **`yel yaol`** (*Is that so?*): `yel` asks, and `yaol` (*yes*, *true*) is the answer you're asking them for. Plain, it only asks:
 
 > `zazozon vowurol. yel yaol.`
 >
@@ -62,9 +62,9 @@ With the tone mark `?!` (surprised and doubtful) on `yaol`, it shows disbelief:
 >
 > "Azozon walks." "Really?!"
 
-Who says it matters. When the speaker adds `yel yaol.` after their own claim, it's a [check-back](/polar-inventory#check-backs), *Azozon walks, right?*, and then you're the one being asked.
+Who says it matters. When the speaker adds `yel yaol` after their own claim, it's a [check-back](/polar-inventory#check-backs), *Azozon walks, right?*, and then you're the one being asked.
 
-**Compare with:** `yel.` (*Huh?*) asks the speaker to say it again. With `yaor.` (*I see*) you take the news in for now and ask nothing.
+**Compare with:** `yel.` (*Huh?*) asks the speaker to say it again. With `yaor` (*I see*) you take the news in for now and ask nothing.
 
 ### Reported questions {#reported-questions}
 <!-- Agent summary: report a *who* / *what* question inside a claim = the same blank as in the direct question, inside `derl` (*whether*), with no `yel`: direct `yel zar vowurol.` → `zazozon vezuyol derl zar vowurol.` *Azozon asks who walks.* Quote the question as wording = keep `yel` inside a cite: `zazozon d[yel zalazun vowurol] vezuyol.` Ask the listener whether they know such an answer = `yel` at the front, blank still inside `derl`; the blank belongs to `derl`, so the outer question is yes/no: `yel zawan vanam derl zar vowurol.` *Do you know who walks?* -->
@@ -98,11 +98,11 @@ To ask someone else whether they know such an answer (*Do you know who walks?*),
 ## Listening and hedged replies {#listening}
 
 ### *Mm-hm* while someone talks {#continuer}
-<!-- Agent summary: continuer *mm-hm* / *I see* = `yaor.` after each point: `yaol` (*true*) with `-r` (*for now*); takes the point on board for now, without committing to it. Contrast after `zazozon vowurol.`: `yaor.` *Mm-hm* (neither agrees nor disagrees), `yaom.` *Yeah* (agrees with the claim), `yem.` *Hm?* (asks about what was just said, so the speaker stops to explain). -->
+<!-- Agent summary: continuer *mm-hm* / *I see* = `yaor` after each point: `yaol` (*true*) with `-r` (*for now*); takes the point on board for now, without committing to it. Contrast after `zazozon vowurol.`: `yaor` *Mm-hm* (neither agrees nor disagrees), `yaom` *Yeah* (agrees with the claim), `yem.` *Hm?* (asks about what was just said, so the speaker stops to explain). -->
 
 **Needs:** [Three endings](/polar-inventory#polar-endings) · [Polar particle](/questions#polar-particle) · [Ask](/questions#question)
 
-While someone tells you something, English keeps them going with *mm-hm* or *I see*, without agreeing or disagreeing. Reply **`yaor.`** after each point. It's `yaol` (*true*) with the ending `-r`, which on a [polar word](/polar-inventory#polar-endings) marks a stance you hold only for now. So with `yaor` you take the point in for now, without committing to it.
+While someone tells you something, English keeps them going with *mm-hm* or *I see*, without agreeing or disagreeing. Reply **`yaor`** after each point. It's `yaol` (*true*) with the ending `-r`, which on a [polar word](/polar-inventory#polar-endings) marks a stance you hold only for now. So with `yaor` you take the point in for now, without committing to it.
 
 > `zazozon vowurol. yaor.`
 >
@@ -189,17 +189,17 @@ To say the feeling *makes sense*, put your own stance in the main sentence and t
 Your own stance comes first. After `zarl` comes theirs, marked with `theyomawan` as before, and `zezuyol` (*the talk*) is what it's about.
 
 ### *Admittedly*, *granted* before a *but* {#admittedly}
-<!-- Agent summary: concede, then push back = `yaol` (*true*), then `xugohum` (*but*) at the start of the next sentence. `yaol` before a sentence concedes that sentence: `yaol zazozon vowurol. xugohum zalazun vehohel.` `yaol.` alone concedes what was just said: `zazozon vowurol. yaol. xugohum zalazun vehohel.` *Even so* after the concession = *despite that*, `thezem blarth`. `yaom` (*I think so*) agrees only softly. -->
+<!-- Agent summary: concede, then push back = `yaol` (*true*), then `xugohum` (*but*) at the start of the next sentence. `yaol` before a sentence concedes that sentence: `yel zazozon vowurol. yaol zazozon vowurol. xugohum zalazun vehohel.` `yaol` alone, with a period of its own, concedes what was just said: `zazozon vowurol. yaol. xugohum zalazun vehohel.` *Even so* after the concession = *despite that*, `thezem blarth`. `yaom` (*I think so*) agrees only softly. -->
 
 **Needs:** [Polar particle](/questions#polar-particle) · [Linking sentences](/sentence-linkers#sentence-linkers)
 
-English *admittedly*, *granted* and *that's true, but* concede a point before pushing back. Open with **`yaol`** (*true*), then push back with **`xugohum`** (*but*) at the start of the next sentence. Where `yaol` stands says what you concede. Before a sentence, it concedes that sentence:
+English *admittedly*, *granted* and *that's true, but* concede a point before pushing back. Open with **`yaol`** (*true*), then push back with **`xugohum`** (*but*) at the start of the next sentence. Where `yaol` stands says what you concede. Before a sentence, it concedes that sentence, here in reply to a question:
 
-> `yaol zazozon vowurol. xugohum zalazun vehohel.`
+> `yel zazozon vowurol. yaol zazozon vowurol. xugohum zalazun vehohel.`
 >
-> y-yes | z-Azozon | v-walk . x-but | z-Alazun | v-sit
+> y-question | z-Azozon | v-walk . y-yes | z-Azozon | v-walk . x-but | z-Alazun | v-sit
 >
-> "Admittedly, Azozon walks. But Alazun sits."
+> "Does Azozon walk?" "Admittedly, Azozon walks. But Alazun sits."
 
 Alone, with a period of its own, it concedes what was just said:
 
@@ -457,7 +457,7 @@ The two rows with `thalom` (WANT) ask about a wish. Alone in a question, WANT or
 The next four rows are the report and the tellings shown above. The last three are about talk as a whole. `alazuxen.` (*Alazun here. I only have time for one thing.*) is a bid for the time to ask one question. For an *interview*, call the person by name (`yalazun.`), then ask a run of `yel` questions. A conversation has no verb of its own: it is *speech*, `zezuyom`, with the abstract sense for the social practice.
 
 ### Offer, suggest, recommend, invite {#offer-words}
-<!-- Agent summary: *offer* / *suggest* / *propose* / *recommend* / *advise* = put something forward that the other person may take or leave; you choose how firmly. Soft act word (`-m`) leaves the choice open: `yem` + a giving (*would you like…?*: `yem zuwen vewal dedudal bawan.`), `yam` (*for what it's worth*), soft request with *we* = a joint act (`yom vowurol zayan.` *Let's walk.*). Check-back after a suggestion: `yom vowurol zayan. yel yael.` (*…, okay?*) asks them to take it up; `yel yuel.` (*…, or would you rather not?*) offers them the refusal. Prescription `the` on a sake = the act ought to serve it; ending `-l` = the person invited it (`thawethel`), `-m` = unasked (`thawethem`). *Advice* as a noun = the suggestion as a sentence, then point back. *Invite* = `vabodum` (*hospitality*); *welcome* (you may) = `hwuvam`, permission granted. -->
+<!-- Agent summary: *offer* / *suggest* / *propose* / *recommend* / *advise* = put something forward that the other person may take or leave; you choose how firmly. Soft act word (`-m`) leaves the choice open: `yem` + a giving (*would you like…?*: `yem zuwen vewal dedudal bawan.`), `yam` (*for what it's worth*), soft request with *we* = a joint act (`yom vowurol zayan.` *Let's walk.*). Check-back after a suggestion: `yom vowurol zayan. yel yael.` (*…, okay?*) asks them to take it up; `yel yuel` (*…, or would you rather not?*) offers them the refusal. Prescription `the` on a sake = the act ought to serve it; ending `-l` = the person invited it (`thawethel`), `-m` = unasked (`thawethem`). *Advice* as a noun = the suggestion as a sentence, then point back. *Invite* = `vabodum` (*hospitality*); *welcome* (you may) = `hwuvam`, permission granted. -->
 
 **Needs:** [Firm and soft](/firm-soft#firm-or-soft-act) · [Check-backs](/polar-inventory#check-backs) · [Prescription](/ought-for-a-sake#sake-force) · [Permission](/permission-consent#permission) · [Resume](/pronouns#resume-r)
 
@@ -469,7 +469,7 @@ English *offer*, *suggest*, *propose*, *recommend* and *advise* all put somethin
 >
 > "Let's walk." (a suggestion)
 
-A [check-back](/polar-inventory#check-backs) after a suggestion or a request asks whether they take it up. `yel yael.` asks them to take it up, and `yel yuel.` offers them the refusal:
+A [check-back](/polar-inventory#check-backs) after a suggestion or a request asks whether they take it up. `yel yael` asks them to take it up, and `yel yuel` offers them the refusal:
 
 > `yom vowurol zayan. yel yael.`
 >
@@ -503,8 +503,8 @@ When they asked for your advice, the same sentence takes `thawethel`:
 |---------|--------|---------|
 | *offer* (a thing) | `yem` + a giving | soft question: *would you like…?* |
 | *suggest* / *propose* (a joint act) | `yom vowurol zayan.` | soft request with *we* |
-| *…, okay?* / *…, deal?* (after a suggestion) | `yel yael.` | check-back: asks them to take it up |
-| *…, or would you rather not?* | `yel yuel.` | check-back: offers them the refusal |
+| *…, okay?* / *…, deal?* (after a suggestion) | `yel yael` | check-back: asks them to take it up |
+| *…, or would you rather not?* | `yel yuel` | check-back: offers them the refusal |
 | *suggest* (a view) | `yam` | soft statement: *for what it's worth* |
 | *recommend* / *advise* (unasked) | `thawethem` | prescription, unasked |
 | *recommend* (you asked for it) | `thawethel` | prescription, invited |
@@ -529,7 +529,7 @@ An offer of a thing is a soft question about a giving. For example, an offer of 
 > "Shall I give you some tea, I wonder?" (*Would you like some tea?*)
 
 ### Hello, sir, yeah, quote, mention {#reply-words}
-<!-- Agent summary: everyday reply words → forms taught elsewhere; one English word can split across rows, so pick the row by what the word does. *hello* = `SELFn.`, your own name with a period (names you, not the person greeted); *sir* / *madam* = call them by name (`yalazun.`). Yes / no: `-l` firm, `-m` soft (`yaol.` / `yaom.`, `yuol.` / `yuom.`); to an offer, `yael.` (`yom vowurol zayan. yael.` *Sure.*). *Quote*: the exact words = cite (`zazozon d[zalazun vezuyol] vezuyol.`); roughly the words = approximate cite with `~` (`zazozon d~[zalazun vezuyol] vezuyol.`); in your own words = dependent clause with `darl`. *Mention*: a word = `glegol z[odoze]`; in passing = an aside; acknowledge someone = `vowuyal`. -->
+<!-- Agent summary: everyday reply words → forms taught elsewhere; one English word can split across rows, so pick the row by what the word does. *hello* = `SELFn.`, your own name with a period (names you, not the person greeted); *sir* / *madam* = call them by name (`yalazun.`). Yes / no: `-l` firm, `-m` soft (`yaol` / `yaom`, `yuol` / `yuom`); to an offer, `yael` (`yom vowurol zayan. yael.` *Sure.*). *Quote*: the exact words = cite (`zazozon d[zalazun vezuyol] vezuyol.`); roughly the words = approximate cite with `~` (`zazozon d~[zalazun vezuyol] vezuyol.`); in your own words = dependent clause with `darl`. *Mention*: a word = `glegol z[odoze]`; in passing = an aside; acknowledge someone = `vowuyal`. -->
 
 **Needs:** [Greeting](/word-endings#greeting) · [Polar particle](/questions#polar-particle) · [Three endings](/polar-inventory#polar-endings) · [Cite](/spans#writing) · [Dependent clauses](/dependents#dependent-clauses) · [Mention](/spans-as-words#mention) · [Asides](/spans#asides)
 
@@ -539,9 +539,9 @@ These everyday English words each map to a form taught elsewhere: a greeting, a 
 |---------|--------|---------|
 | *hello* / *hi* | `SELFn.` | your own name, said with a period |
 | *sir* / *madam* | `yalazun.` | call them by name |
-| *yeah* / *yep* | `yaom.` / `yaol.` | yes, soft / firm |
-| *nope* / *nah* | `yuol.` / `yuom.` | no, firm / soft |
-| *yeah, sure* | `yael.` | take up the offer |
+| *yeah* / *yep* | `yaom` / `yaol` | yes, soft / firm |
+| *nope* / *nah* | `yuol` / `yuom` | no, firm / soft |
+| *yeah, sure* | `yael` | take up the offer |
 | *quote* (the exact words) | `d[zalazun vezuyol]` | cite |
 | *quote* (roughly the words) | `d~[zalazun vezuyol]` | approximate cite |
 | *paraphrase*, *gist*, *in other words* (what was said, in your own words) | `darl zalazun vowurol` | dependent clause |
@@ -643,26 +643,30 @@ y-question | z-Azozon | d-wh | v-find . y-question | [z-trophy | z-and/or]
 
 #### Ageben → English {#questions-joins-ageben-to-english}
 
-**1.** `yaol.` vs `yael.`
+**1.** `yel zazozon vowurol. yaol.` vs `yom vowurol zayan. yael.`
 
 ::: details Show answer
 
-y-yes . y-sure
+y-question | z-Azozon | v-walk . y-yes
 
-*Yes.* / *True.* (it matches)
+*Does Azozon walk?* *Yes.* / *True.* (it matches)
 
-*Sure.* / *I’ll take that.* (taking up the offer)
+y-request | v-walk | z-interlocutors . y-sure
+
+*Let's walk.* *Sure.* / *I’ll take that.* (taking up the offer)
 :::
 
-**2.** `yuol.` vs `yuel.`
+**2.** `yel zazozon vowurol. yuol.` vs `yom vowurol zayan. yuel.`
 
 ::: details Show answer
 
-y-no . y-refuse-option
+y-question | z-Azozon | v-walk . y-no
 
-*No.* / *False.* (the claim is wrong)
+*Does Azozon walk?* *No.* / *False.* (the claim is wrong)
 
-*Not that.* (turning down this option)
+y-request | v-walk | z-interlocutors . y-refuse-option
+
+*Let's walk.* *Not that.* (turning down this option)
 :::
 
 **3.** `yel zazozon dar vumewel. yel zeboral zual.`

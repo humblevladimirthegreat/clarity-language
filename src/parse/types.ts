@@ -555,6 +555,13 @@ export type ParseOptions = {
    * quoted speaker's own topic, which the cite doesn't show, so it stays unbound. Unset: an unbound one has no reading.
    */
   cite?: boolean;
+  /**
+   * The text is said into a conversation it does not hold, after a sentence of it (a reply the interpreter or the game
+   * spells and checks alone): its first sentence has a sentence right before it, so a sentence linker, a discourse hook
+   * or a polar word may open it (sentence-linkers.md#past-a-period). A short reply still needs the sentence itself, so
+   * it is checked after the line it answers. Unset: the text's first sentence opens a conversation.
+   */
+  afterSentence?: boolean;
 };
 
 /** What `parse()` returns: the sentence trees and, when asked, the discourse layer and the ambiguity and construction reports. */
@@ -575,6 +582,9 @@ export type ParseResult = {
  * to the snapshot of the latest as-of pair of its letter (as-of.md#as-of).
  */
 export type AnaphorKind = "content" | "number" | "role" | "pointer" | "tag" | "topic" | "landmark" | "asOf";
+
+/** A free point-back hook and the landmark it resumes, from the one store a hooked join's point-back reads too. */
+export type PointBack = { hook: LexWord; landmark: LexWord };
 
 /** A word that points back, and what it binds to or why it cannot. */
 export type AnaphorBind = {
@@ -694,6 +704,12 @@ export type ToneRecord = {
 export type ResolveInfo = {
   /** Every word that points back, with what it binds. */
   anaphors: AnaphorBind[];
+  /**
+   * Each free point-back hook (`er`, `aor`) that found a landmark in play, with that landmark's word
+   * (in-clause-hooks.md#hook-resume). One with none in play has no entry: it is the place you both know. Present when
+   * the text has one.
+   */
+  pointBacks?: PointBack[];
   /** The ask of each utterance. */
   asks: AskRecord[];
   /** Present when a reply fills the fill-ask before it. */

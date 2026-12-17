@@ -177,14 +177,14 @@ describe("round trip", () => {
       ["yol yel vabuvul dubogal zawan.", ["yol yel vabuvul zawan dubogal."]],
       ["yalon golowon.", ["yalon golowon."]],
       ["glolamam yalazun.", ["yalazun golamam."]],
-      ["yazozon al zalazun vowurol.", ["yazozon al zalazun vowurol."]],
+      ["zahelan veruvol. yazozon al zalazun vowurol.", ["zahelan veruvol.", "yazozon al zalazun vowurol."]],
       ["yemel gelazem.", ["yemel gelazem."]],
       ["welazem yemem.", ["welazem yemem."]],
       // Realizes polar words after the act words, and fill-ask blanks first in the body.
-      ["yaol.", ["yaol."]],
-      ["yuom.", ["yuom."]],
-      ["yaor zazozon vowurol.", ["yaor zazozon vowurol."]],
-      ["yel yaol.", ["yel yaol."]],
+      ["zahelan veruvol. yaol.", ["zahelan veruvol.", "yaol."]],
+      ["zahelan veruvol. yuom.", ["zahelan veruvol.", "yuom."]],
+      ["zahelan veruvol. yaor zazozon vowurol.", ["zahelan veruvol.", "yaor zazozon vowurol."]],
+      ["zahelan veruvol. yel yaol.", ["zahelan veruvol.", "yel yaol."]],
       // The blank first, the rest in statement order; a blank that completes a word comes with it.
       ["yel dar zazozon vayebel.", ["yel dar zazozon vayebel."]],
       ["yel gar zodozel.", ["yel gar zodozel."]],
@@ -240,6 +240,11 @@ describe("round trip", () => {
       ["zazozon henam bludurul vehohel.", ["zazozon vehohel henam bludurul."]],
       ["zazozon thenam bludurul thomam vehohel.", ["zazozon thomam vehohel thenam bludurul."]],
       ["zaral haram henam bludurul", ["zaral haram henam bludurul"]],
+      // An as-of resume hosts the earlier pair's snapshot and is written bare, on `/h/`, `/th/`, a noun and an adjective.
+      ["zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.", ["zalazun vudurul henam bl_#22,7.", "xazozon vowurol henar."]],
+      ["zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thomam vowurol.", ["zalazun thomam vudurul thenam bl_#22,7.", "xazozon thomam vowurol thenar."]],
+      ["zazozon dohahal genam bl_#22,7 vayebel. xalazun dohahal genar vayebel.", ["zazozon dohahal genam bl_#22,7 vayebel.", "xalazun dohahal genar vayebel."]],
+      ["zazozon zalazun zol wenam b_#22,7 gamahum. xalazun wenar gamahum.", ["zazozon zalazun zol wenam b_#22,7 gamahum.", "xalazun wenar gamahum."]],
       ["zalazun dowurol galam blozulul vayebel.", ["zalazun dowurol galam blozulul vayebel."]],
       // Realizes restrictors after the verb with their occasions before them, first when they cover a frame, and on one adjective.
       ["zazozon vowurol herulal hal.", ["zazozon vowurol herulal hal."]],

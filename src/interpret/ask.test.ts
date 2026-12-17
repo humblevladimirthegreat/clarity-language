@@ -315,9 +315,9 @@ describe("ask: discourse hooks (discourse-hooks.md#discourse)", () => {
   const at = (log: ReturnType<typeof buildLog>, text: string): string[] => ask(readQuestion(log, text, tables)[0]!, log).map((m) => m.reading.id);
 
   it("a reading fits only a question under the same hook, or none on both sides", () => {
-    const hooked = buildLog(written("al zalazun vowurol."), tables);
+    const hooked = buildLog(written("zahelan veruvol. al zalazun vowurol."), tables);
     assert.deepEqual(at(hooked, "yel zalazun vowurol."), []);
-    assert.deepEqual(at(hooked, "yel al zalazun vowurol."), ["t:0.0"]);
+    assert.deepEqual(at(hooked, "yel al zalazun vowurol."), ["t:1.0"]);
     assert.deepEqual(at(hooked, "yel el zalazun vowurol."), []);
     const plain = buildLog(written("zalazun vowurol."), tables);
     assert.deepEqual(at(plain, "yel al zalazun vowurol."), []);
@@ -325,8 +325,8 @@ describe("ask: discourse hooks (discourse-hooks.md#discourse)", () => {
   });
 
   it("a run of hooks compares in text order: `er al` is not `al er`", () => {
-    const run = buildLog(written("er al zalazun vowurol."), tables);
-    assert.deepEqual(at(run, "yel er al zalazun vowurol."), ["t:0.0"]);
+    const run = buildLog(written("zahelan veruvol. er al zalazun vowurol."), tables);
+    assert.deepEqual(at(run, "yel er al zalazun vowurol."), ["t:1.0"]);
     assert.deepEqual(at(run, "yel al er zalazun vowurol."), []);
   });
 
@@ -335,8 +335,8 @@ describe("ask: discourse hooks (discourse-hooks.md#discourse)", () => {
     assert.deepEqual(at(later, "yel zazozon vowurol."), ["t:0.0/m0"]);
     assert.deepEqual(at(later, "yel zalazun vezuvel."), []);
     assert.deepEqual(at(later, "yel al zalazun vezuvel."), ["t:0.0/m1"]);
-    const front = buildLog(written("al zazozon vowurol xam zalazun vezuvel."), tables);
+    const front = buildLog(written("zahelan veruvol. al zazozon vowurol xam zalazun vezuvel."), tables);
     assert.deepEqual(at(front, "yel zazozon vowurol."), []);
-    assert.deepEqual(at(front, "yel al zazozon vowurol."), ["t:0.0/m0"]);
+    assert.deepEqual(at(front, "yel al zazozon vowurol."), ["t:1.0/m0"]);
   });
 });

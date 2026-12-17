@@ -185,14 +185,14 @@ export const DISCOURSE_SLOTS: readonly SlotRow[] = [
   },
   {
     id: "hookResume",
-    what: "the latest landmark on an extra-noun hook (a stacked `-r` hook looks first for the latest with its vowels)",
-    setBy: "an extra-noun hook with a landmark",
-    readBy: { what: "an extra-noun hook on `-r` (`er`, `aor`)", links: ["hookResume hookJob:resume"] },
+    what: "the latest landmark, whatever named it (a stacked `-r` hook looks first for the latest an extra-noun hook with its vowels named; a hooked join on `/h/` takes the latest time landmark)",
+    setBy: "an extra-noun hook with a landmark, a word that hosts a `bl-` word, or a hooked join with its landmark",
+    readBy: { what: "an extra-noun hook on `-r` (`er`, `aor`), and a hooked join with `r` (`zerxual`, `hurxal`)", links: ["hookResume hookJob:resume", "anaphor anaphor:landmark"] },
     endedBy: { newValue: ends(RESUME), statementWord: keeps(RESUME), byTheWay: keeps(RESUME), next: keeps(RESUME), goodbye: goodbyeEndsAfter(RESUME) },
     kept: { verdict: "shared", anchor: RESUME },
     quote: { verdict: "blocks", anchor: RESUME },
     aside: asidePasses(ASIDES),
-    anchors: [RESUME],
+    anchors: [RESUME, "hooked-joins.md#hooked-joins-point-back"],
   },
   {
     id: "asOfResume",

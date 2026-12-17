@@ -98,8 +98,10 @@ describe("word order by speech act (speech-moves.md#act-word-order)", () => {
   });
 
   it("reads a joined verb with its own object or recipient as one verb slot (verb-and-stance-joins.md#vp-clause-forms)", () => {
-    assert.deepEqual(rules("zahelan vowuyal davogel erom vowurol."), []);
-    assert.deepEqual(rules("zalazun vezuyol bahelan abam vowurol."), []);
+    // Two verbs with a same-role word between them: the second stands right after the word (the A rule,
+    // hooks.md#closed-open), so the object comes before the first verb and the recipient after the second.
+    assert.deepEqual(rules("zahelan davogel vowuyal erom vowurol."), []);
+    assert.deepEqual(rules("zalazun vezuyol abam vowurol bahelan."), []);
     assert.deepEqual(rules("zazozon dabedal vugudol daledel vozedal val."), []);
     // A word after the last verb is not that verb's own: it still leaves statement order.
     assert.deepEqual(rules("zahelan vowurol abam vowuyal davogel."), ["statement: verb late"]);
