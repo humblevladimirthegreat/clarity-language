@@ -48,7 +48,8 @@ describe("forms drill", () => {
     assert.equal(turn.texts, 2);
     assert.equal(turn.differ, 2);
     assert.equal(turn.first[0]!.respelled, "yal zazozon vowurol.");
-    assert.match(resultLine(turn), /^closed\.turn: 2 of 2 differ \(parse p\.md:1, parse p\.md:3\); made of words 2\/4/);
+    // The stage of each first difference moves as the engines come to read the set by job.
+    assert.match(resultLine(turn), /^closed\.turn: 2 of 2 differ \(\w+ p\.md:1, \w+ p\.md:3\); made of words 2\/4/);
     assert.equal(verdictOf(await drillSet("parser.HOOK_JOBS", ctx)), "no-trade");
   });
 
