@@ -166,14 +166,14 @@ A feeling word uses the scale twice. The sake word's ending, mid-word, is about 
 ### Whose stake {#feeling-whose-stake}
 <!-- Agent summary: after `a`, `ae`, `ue` (the urges that are not directed, Directed column of how-you-feel#urges, so no landmark) a `bl-` word = whose stake, as on a plain sake word: the need is theirs, the feeling is yours (`thunathulam blazozon.`, `zonal wawethumam goyom blazozon.`). A feeling word takes one `bl-` word; after a directed urge it is the landmark and the sake is yours (`thunathulem blazozon.` = I lost my say, and want to take it up with Azozon). Someone else's stake + an urge that points at someone → two sentences, their stake first on a plain sake word, then your own feeling: `thunathul blazozon.` then `thudathumoem blazozon.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #feeling-whose-stake | rows 4534bc93d635 | prose 0a9d80066f77 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #feeling-whose-stake | rows 20a60e2ad3c8 | prose 0a9d80066f77 | confirmed by agent 2026-12-17, prose unchanged
 rows: 2 (src/grammar/feelings/more.ts)
 form emotion | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row reading.feelingStake | predicate | allowed
   slot: root emotion {parser.SAKE_FEATURE_CONSTRUCTIONS}
   reads: structure | key reading:feelingStake
   predicate: addFeelingHost (kept as code)
-  also cites: feelings.md#emotion-compose, how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark
+  also cites: feelings.md#emotion-compose, how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#urges, how-you-feel.md#urge-landmark
   accept: thunathulam blazozon.
   teach: thunathulam blazozon. ; zonal wawethumam goyom blazozon.
 row reading.feelingLandmark | predicate | allowed
@@ -182,9 +182,10 @@ row reading.feelingLandmark | predicate | allowed
   predicate: addFeelingHost (kept as code)
   solve: takes slot:th | no rule of its own
   solve: takes slot:th, xFamily:holder | no rule of its own
-  also cites: how-you-feel.md#urge-landmark
+  also cites: how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#feeling-about-a-thing
   accept: thunathulem blazozon.
-  teach: thunathulem blazozon. ; thewathumum blalazun.
+  teach: thunathulem blazozon. ; thewathumum blalazun. ; thewathumom blalazun. ; thawethamem blalazun. ; zonal wawethumem goyom blalazun.
+  reject: zonal wawethumem blalazun goyom. (blNoHost)
 -->
 
 English *upset for Azozon* is your feeling about someone else's need. On a plain sake word, a `bl-` word right after it names [whose stake](/for-a-sake#whose-stake) it is: with no `bl-` word the sake is yours, and with one it's that person's. After the three urges that aren't [directed](/how-you-feel#urges), `a`, `ae`, and `ue`, a `bl-` word keeps that reading: the need is theirs, and the feeling is yours. You can then say you are sitting with someone's loss without claiming it as your own.

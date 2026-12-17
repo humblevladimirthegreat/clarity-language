@@ -41,7 +41,7 @@ English *apparently*, *I hear*, *according to Azozon*, *judging by*, and *it wil
 <a id="content-readings"></a>
 <!-- Agent summary: seven channels, each a `/th/` stance word saying how you know; pick one. Direct (taught earlier): `thugem` LIVE, `thevum` MEMORY. Reasoned: `thubom` PATTERN (similar cases), `theyom` CLUES (clues about this case), `thanam` DEDUCED (must hold if the premises hold). Received: `thebam` REPORTED (someone said or wrote it; a document counts). Internal: `thabem` INTUITION (a gut sense). Same claim per channel: `zalazun thubom vezuvel.` / `zalazun theyom vezuvel.` / `zalazun thanam vezuvel.` Only LIVE and MEMORY place the event in time; another time on the other channels → a when-frame (time hinge, clock or date, signed offset on the channel); forecast = channel + later offset. Channel word alone = short reply (`yel zalazun varuyol. thebam.`). Heard it yourself → LIVE (`zalazun thugem vozuyel.`); told about it → REPORTED (`zalazun thebam vozuyel.`); hearing as an act = `/v/` verb. Nothing behind the claim → MAY; can't name the channel → leave the channel word out (knowing.md#when-unsure); a feeling ≠ INTUITION; what a schedule says → PLAN; a tale ≠ a report. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #evidentiality | rows 54b3ea21d91f | prose d867ba3a5bcf | confirmed by agent 2026-12-17, prose changed
+stamp: #evidentiality | rows 4fe9808703e7 | prose d867ba3a5bcf | confirmed by agent 2026-12-17, prose unchanged
 rows: 2 (src/grammar/knowing/channels.ts)
 form thevum = MEMORY | job memory | set overlay.evidential
 form thevul = MEMORY.strong | job memoryStrong | set overlay.evidential
@@ -71,9 +71,9 @@ row overlay.evidential.th | word | allowed | each member of overlay.evidential
   solve: takes overlay:evidential:th, lexReading:number:th, carry:channel | no rule of its own
   solve: fn groundsOf
   solve: takes overlay:evidential:th | no rule of its own
-  also cites: evidentiality.md#evidence-strength, review-intermediate.md#intermediate-pick-one
+  also cites: evidentiality.md#evidence-strength, review-intermediate.md#intermediate-pick-one, knowing.md#live-vs-memory, knowing.md#live-vs-memory
   accept: zazozon th{member} vowurol.
-  teach: zalazun theyol vuvuvul. ; zalazun thebal vudurul. ; zalazun thubom vezuvel.
+  teach: zalazun theyol vuvuvul. ; zalazun thebal vudurul. ; zalazun thubom vezuvel. ; zazozon thugem blugewel vowurol.
 row retiredChannelRoot | word | closed | rejects retiredChannelRoot
   slot: th !-n
   predicate: retiredChannelRoot (kept as code)

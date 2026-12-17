@@ -41,7 +41,7 @@ Some parts of a sentence aren't ordinary Ageben words: a quote of what someone s
 <a id="writing-vs-speech"></a>
 <!-- Agent summary: cite = role letter + `[…]` around quoted wording (what someone said, a title, a proverb as words). The whole span fills one role: `d[azozon]` = direct object of *said*. A quoted sentence keeps a role letter on each word inside; in the outer sentence the quote has only the letter before the bracket: `zazozon d[zalazun vezuvel] vezuyol.` = Azozon said "Alazun sleeps." A cite is a closed box: a word outside applies to the quote as a whole, never to the words inside, and nothing inside applies outside. Cue: `[…]` like quote marks. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #writing | rows d7bead969755 | prose 7d558c189538 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #writing | rows 0d8bd2835ffc | prose 7d558c189538 | confirmed by agent 2026-12-17, prose unchanged
 rows: 9 (src/grammar/spans/core.ts)
 family quote | seat body | order text | forms unit:writingSpan/nested
   in a short reply: carried
@@ -53,20 +53,20 @@ row sentence.npPackage.WritingSpan | placement | allowed
   template: [clause] span:*
   reads: structure | key wordFamily:writingSpan
   prefer: realizer quoteRoleWord
-  also cites: spans.md#writing, quote-contents.md#topic-quotes
+  also cites: spans.md#writing, quote-contents.md#topic-quotes, spans.md#writing, spans.md#writing
   accept: zazozon d[azozon] vezuyol.
   teach: zazozon d[azozon] vezuyol. ; zazozon d[zalazun vezuvel] vezuyol. ; zalazun d[xodozel zalen gamezem] vezuyol.
 row token.writingSpan | word | allowed
   reads: structure | key wordFamily:writingSpan
-  also cites: spans.md#loans
+  also cites: spans.md#loans, spans.md#writing, spans.md#loans, spans.md#loans
   accept: zazozon d[azozon] vezuyol.
   teach: zazozon d[azozon] vezuyol. ; zazozon d<kimchi> vayebel.
 row token.writingSpanSlot | word | allowed
   reads: structure | key wordFamily:writingSpan
   solve: fn dropAsides | takes unit:writingSpan
-  also cites: spans.md#asides-th, spans.md#asides-th
+  also cites: spans.md#asides-th, spans.md#asides-th, spans.md#asides-th, spans.md#asides-th, spans.md#asides-th
   accept: zazozon vezuvel th(odoze).
-  teach: zodozel g(gerulol) vowurol.
+  teach: zodozel g(gerulol) vowurol. ; zazozon vowurol th(yel zalazun vezuvel).
 row word.family.writingSpan | word | allowed
   reads: structure | key wordFamily:writingSpan
   also cites: spans.md#spans
@@ -77,12 +77,12 @@ row word.reading.unknown | word | allowed
   teach: zazozon d[azozon] vezuyol.
 row span.mark.~ | word | allowed
   reads: structure | key wordFamily:writingSpan
-  also cites: spans.md#exact-approximate-proper, spans.md#exact-approximate-proper, spans.md#loans
+  also cites: spans.md#exact-approximate-proper, spans.md#exact-approximate-proper, spans.md#loans, spans.md#exact-approximate-proper, spans.md#exact-approximate-proper, spans.md#loans
   accept: zalazun d~[zazozon vozuyel] varuyol.
   teach: zalazun d~[zazozon vozuyel] varuyol. ; zahelan d~@[onuren alazun] vozuyel. ; zazozon d~<kimchi> vayebel.
 row span.mark.@ | word | allowed
   reads: structure | key wordFamily:writingSpan
-  also cites: spans.md#exact-approximate-proper, spans.md#loans
+  also cites: spans.md#exact-approximate-proper, spans.md#loans, spans.md#exact-approximate-proper, spans.md#exact-approximate-proper, spans.md#exact-approximate-proper, spans.md#loans
   accept: zahelan d@[onuren alazun] vozuyel.
   teach: zahelan d@[onuren alazun] vozuyel. ; zahelan d~@[onuren alazun] vozuyel. ; zazozon d@<Sam> vayebel.
 -->
@@ -180,7 +180,7 @@ stamp: #loans | rows 37f2ba021728 | prose 0eaf022d3de5 | confirmed by agent 2026
 rows: 1 (src/grammar/spans/core.ts)
 row word.family.foreign | word | allowed
   reads: label | key wordFamily:foreign
-  also cites: spans.md#loans
+  also cites: spans.md#loans, spans.md#loans, spans.md#loans
   accept: zazozon d<kimchi> vayebel.
   teach: zazozon d<kimchi> vayebel. ; zazozon d@<Sam> vayebel.
 -->
@@ -218,15 +218,15 @@ When you talk about a person or a place, the usual choice is to respell the name
 ### Calls and reactions (`/y/`) {#y-spans}
 <!-- Agent summary: a span under `/y/` calls someone by a name of several words or a foreign one, or reacts with a foreign word. Only an opaque span or a cite goes there, and it takes a call's or a reaction's slot in the turn's opening (speech-moves#turn-edge), before the act word. `@` decides which, as the ending does on a native `/y/` word (`-n` calls, `-l` / `-m` reacts): with `@` = a call to that person, `~@` for a name you are not sure of; without `@` = a foreign interjection, exact or, with `~`, the gist. Cite when the name or word is Ageben (`y@[azozon alazun].` calls someone named *Azozon Alazun*), opaque when it is foreign. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #y-spans | rows 5cacb185af33 | prose e65dd9d87503 | confirmed by agent 2026-12-16, prose unchanged
+stamp: #y-spans | rows 6de957683b1f | prose e65dd9d87503 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/spans/core.ts)
 row ySpanType | word | open | rejects ySpanType
   slot: y span (
   note: A mention or an aside under `/y/`: a mention talks about a word and an aside comments on the sentence, so neither calls nor reacts.
   advice: Call or react with an opaque span or a cite (`y<Wow>.`, `y[odoze].`).
-  also cites: spans.md#asides-th, spans-as-words.md#mention
+  also cites: spans.md#asides-th, spans-as-words.md#mention, spans.md#y-spans, spans.md#y-spans, spans.md#y-spans, spans.md#asides-th
   accept: y<Wow>.
-  teach: y<Wow>. ; y@[azozon alazun].
+  teach: y<Wow>. ; y@[azozon alazun]. ; y@<Sam>.
   reject: y(odoze).
 -->
 
@@ -364,21 +364,21 @@ A one-word comment needs no aside. Write a plain word with that role letter: `za
 ### A span's role in the sentence {#pos}
 <!-- Agent summary: the letter before the bracket = the role of the whole span in the outer sentence; a span fills any role a word can, not only the object: `z@` + name = that person acts, `b@` + name = that person is told. Table = the eight role letters. A cite or an opaque span goes under every letter except `/th/`; an aside goes under `/ɡ/`, `/w/`, `/h/`, `/th/`; so `/th/` takes only an aside. Reason for the sets: a cite or opaque span fills a slot, as a word does, so it takes that slot's letter; an aside fills no slot, it comments, so it takes only the describing letters. Cite as the verb = the action is saying those words: `yul zalazun v[vezohul].` = don't say "stop", Alazun. Loan word = an opaque span in a verb, adjective, adverb or degree-word slot: the role letter says how the foreign word is used, the inside keeps its own spelling, and it sits where a native word with that letter sits. `bl` + span = an extra noun that completes the host right before it, as a `bl-` word does; the span reads as under any other letter: `bl@` + name after `gorel` = is the one with that name, `bl` + a foreign word after `hewem` = like that thing (the foreign word as a noun). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #pos | rows 0f8d9c9ba5c9 | prose f7f38e999e42 | confirmed by agent 2026-12-17, prose changed
+stamp: #pos | rows da753b51eb7f | prose f7f38e999e42 | confirmed by agent 2026-12-17, prose unchanged
 rows: 5 (src/grammar/spans/core.ts)
 row spanSlot.aside | word | allowed | rejects spanSlot
   slot: th|g|w|h
   prefer: slot detailsAfter | realizer asideDetail
-  also cites: spans.md#pos, spans.md#asides-th, spans.md#pos
+  also cites: spans.md#pos, spans.md#asides-th, spans.md#pos, spans.md#asides-th, spans.md#asides-th, spans.md#asides-th, spans.md#pos, spans.md#pos
   accept: zazozon vowurol th(zemem gelazem).
   teach: zazozon vowurol th(zemem gelazem). ; zodozel g(gerulol) vowurol. ; zazozon vowurol h(hugowul). ; zodozel vezuvel th(zazozon vezuyol).
   reject: zazozon d(zalazun vezuvel) vayebel.
 row spanSlot.cite | word | allowed | rejects spanSlot
   slot: z|d|b|v|g|h|w|x
   prefer: slot detailsBefore | realizer quoteVerbWord
-  also cites: spans.md#pos, spans.md#pos, spans.md#pos, span-nesting.md#nesting
+  also cites: spans.md#pos, spans.md#pos, spans.md#pos, span-nesting.md#nesting, spans.md#pos, spans.md#pos, spans.md#pos, spans.md#pos, spans.md#pos
   accept: zazozon d[azozon] vezuyol.
-  teach: yul zalazun v[vezohul]. ; zodozel g<rouge> vowurol. ; zazozon h<allegro> vowurol. ; zazozon d[ zalazun d<README> varuyol ] vezuyol.
+  teach: yul zalazun v[vezohul]. ; zodozel g<rouge> vowurol. ; zazozon h<allegro> vowurol. ; zazozon d[ zalazun d<README> varuyol ] vezuyol. ; zalazun dazozon v<google>.
   reject: zazozon vezuvel th[odoze].
 row reserved.spanSlot | word | open | rejects spanSlot
   slot: z|d|b|v span ( ; th span [|<

@@ -35,18 +35,19 @@ Use a number word when English would say *how many* of something (*three cats*) 
 ### Counts {#counts}
 <!-- Agent summary: count = one word on `/ɡ/` after the noun: role letter `g` + count marker `ra` + one syllable per digit + `-l` (`gragel` three, `gradomol` twenty). English about how many there are → keep `vuzuvem` (`zogozelx gragel vuzuvem.` = there are three cats); without it the count is what the sentence says about the set (`zogozelx gragel.` = the cats number three). Digits 1–0: `ba` `do` `ge` `hu` `za` `vo` `re` `lu` `na` `mo`. Consonants: `b` `d` `g` (stops, each further back), `h` `z` `v` (breathy, each further forward), `r` `l` `n` `m` (word endings). Vowels repeat `a` `o` `e` `u`. Neighbouring consonants in a group have different vowels → one misheard consonant gives a non-digit. More digits = still one word, left to right; stress on the last digit (other words: first syllable). Alone, outside a sentence: no role letter (`ragel`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #counts | rows bbe70bfcbce8 | prose db0aa16680a8 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #counts | rows f2ce3367dc22 | prose db0aa16680a8 | confirmed by agent 2026-12-17, prose unchanged
 rows: 2 (src/grammar/numbers/core.ts)
 form marker.scalarPos | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row word.family.number | word | allowed
   slot: *
   reads: structure | key wordFamily:number
   solve: fn Translator.finish
-  also cites: numbers.md#counts, numbers.md#ordinals
+  also cites: numbers.md#counts, numbers.md#ordinals, numbers.md#counts, numbers.md#counts, numbers.md#ordinals, digit-strings.md#digit-strings, digit-strings.md#time
   accept: zalazun dragel vayebel.
-  teach: zanal grodol vuzuvem. ; zogozelx gragel vuzuvem.
+  teach: h_15,30 zazozon vowurol. ; zanal grodol vuzuvem. ; zogozelx gragel vuzuvem. ; ragel. ; zazozon d_555,123,4567 vayebel.
 row number.marker.scalarPos | word | allowed
   slot: root marker.scalarPos {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  also cites: numbers.md#counts
   accept: zalazun dragel vayebel.
   teach: zogozelx gragel vuzuvem.
 -->
@@ -128,6 +129,7 @@ rows: 1 (src/grammar/numbers/core.ts)
 form marker.ordinalFwd | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.ordinalFwd | word | allowed
   slot: root marker.ordinalFwd {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  also cites: numbers.md#ordinals
   accept: zanal grodol vuzuvem.
   teach: zanal grodol vuzuvem.
 -->
@@ -168,6 +170,7 @@ rows: 1 (src/grammar/numbers/core.ts)
 form digitless | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.digitless | word | allowed
   slot: root digitless {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  also cites: numbers.md#more-than-one, numbers.md#more-than-one
   accept: zogozelx gral vuzuvem.
   teach: zogozelx gral vuzuvem.
 -->

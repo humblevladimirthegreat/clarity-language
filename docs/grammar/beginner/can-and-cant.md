@@ -39,7 +39,7 @@ Ageben puts English *can* and *can't* inside the verb or adjective: after the ro
 <a id="incapability"></a>
 <!-- Agent summary: can / can't goes inside the verb or adjective: root + `x` + ability vowel + the word's usual ending (`-l` concrete, `-m` abstract, `-n` name, `-r` resume; the ending does not change the kind of can). `/v/` for an action, `/ɡ/` for a quality; no separate word for can. Only a verb or adjective takes it (not a noun, name or `/h/` word, apart from `oda`). Vowels: `xa` can; *can't* = the settled-to-passing scale on the vowel (knowing.md#settled-to-passing), in the order of `huvul` / `huvum` / `huvur`: `xu` can never / impossible (`-l` end); `xe` can't yet (the middle, the one to pick when unsure how lasting, knowing.md#when-unsure); `xo` can't just for now, usually can (`-r` end). Contrast: `zazozon vozuyexal.` (can sing) vs `zazozon vozuyel.` (sings); `zalazun vozuyexol.` (can't right now) vs `zalazun vozuyexel.` (can't yet) vs `zalazun vozuyexul.` (can never). *So can I*: resume the verb and keep `x` + vowel: `zazozon vowuroxal. zalazun vowuroxar.`; a plain resume drops the can. *Can be* a role: role compound on `/ɡ/` + `x` + vowel + ending (`zalazun gwuzaruyoxam.`), `/ɡ/` only; reach `u` this once, `o` as a practice; `veduyoxal` can teach (the act) vs `gwozeduyoxal` can be a teacher (the role). Not a sake word: sake root + `th` + vowel (`tha` met, `thu` unmet) vs verb or adjective root + `x` + vowel. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #ability | rows 77a0354853d4 | prose c2868fe7af6e | confirmed by agent 2026-12-17, prose unchanged
+stamp: #ability | rows 769a88de9310 | prose c2868fe7af6e | confirmed by agent 2026-12-17, prose unchanged
 rows: 5 (src/grammar/intention/ability.ts)
 form ability / role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 form ability | set parser.WORD_READING_CONSTRUCTIONS
@@ -50,9 +50,9 @@ row word.xFamily.ability | word | allowed
   slot: root ability {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reads: frame:ability | family ability | reach word | key xFamily:ability
   prefer: realizer verbWord
-  also cites: can-and-cant.md#can-t-xe-xo-xu, can-and-cant.md#can-xa
+  also cites: can-and-cant.md#can-t-xe-xo-xu, can-and-cant.md#can-xa, can-and-cant.md#ability, can-and-cant.md#ability, can-and-cant.md#ability, can-and-cant.md#ability
   accept: zazozon vozuyexal.
-  teach: zazozon vozuyexal. ; zazozon gozuyexal. ; zalazun vozuyexol. ; zalazun vozuyexel. ; zalazun vozuyexul. ; zazozon vowuroxal. zalazun vowuroxar.
+  teach: zazozon vozuyexal. ; zazozon gozuyexal. ; zalazun vozuyexol. ; zalazun vozuyexel. ; zalazun vozuyexul. ; zazozon vowuroxal. zalazun vowuroxar. ; zalazun vozuyexam.
 row word.reading.ability | word | allowed
   slot: root ability {parser.WORD_READING_CONSTRUCTIONS}
   reads: frame:ability | family ability | reach clause | key lexReading:ability
@@ -62,7 +62,7 @@ row word.reading.ability | word | allowed
 row role.ability | word | allowed
   slot: g root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reads: frame:ability | family ability | reach word | key xFamily:ability
-  also cites: can-and-cant.md#can-be-role-ability
+  also cites: can-and-cant.md#can-be-role-ability, can-and-cant.md#ability
   accept: zalazun gwuzaruyoxam.
   teach: zalazun gwuzaruyoxam. ; zazozon gwozeduyoxul.
   reject: zazozon zwozeduyoxul vowurol.
@@ -86,7 +86,7 @@ stamp: #can-xa | rows b1c0f7626732 | prose 8dc409ed2977 | confirmed by agent 202
 rows: 1 (src/grammar/intention/ability.ts)
 row abilitySlot | word | allowed | rejects abilitySlot
   slot: v|g
-  also cites: can-and-cant.md#can-xa, conversation-length.md#conversation-length
+  also cites: can-and-cant.md#can-xa, conversation-length.md#conversation-length, can-and-cant.md#ability, can-and-cant.md#ability
   accept: zazozon vozuyexal.
   teach: zazozon vozuyexal. ; zazozon gozuyexal. ; yalazuxon.
   reject: zodozexal vowurol.
@@ -207,29 +207,31 @@ Two more, with other people and another verb:
 ### When there is no single verb (`oda`) {#ability-fallback}
 <!-- Agent summary: no single root to carry the can / can't (the activity takes more than one root, a bare can't, or the can covers the whole sentence) → special word `oda` (ABIL) + `x` + ability vowel + ending, as on a verb: on `/h/` when it is about the whole clause (`zazozon hodaxol.` = Azozon can't right now; a multi-root activity and a whole-sentence can't are the same construction, `hodaxol` over the clause: `zazozon hodaxol dodozel vowurol.` = Azozon can't walk the dog right now), or on `/w/` immediately before the adjective it grades (`zazozon dogozel wodaxam guzemel vayebel.` = sees a cat that can be sleepy; without it, `zazozon dogozel guzemel vayebel.` = sees a sleepy cat); or on `/v/` in the verb's place, the same as `/h/` (`zazozon vodaxol.` = `zazozon hodaxol.`). Only these three letters take `oda`. With `-r` it resumes an earlier `oda` word, as `vowuroxar` resumes a verb: the same activity, still not named (`zazozon vodaxol. zalazun vodaxor.` = Azozon can't right now, and neither can Alazun). Contrast: `zazozon vozuyexol.` names the activity (can't sing right now); `hodaxol` names none. Prefer the verb itself whenever one root is enough. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #ability-fallback | rows 846a7b94f3fd | prose 56b34c2a5ac5 | confirmed by agent 2026-12-17, prose changed
+stamp: #ability-fallback | rows 28fd01e0fc37 | prose 56b34c2a5ac5 | confirmed by agent 2026-12-17, prose unchanged
 rows: 6 (src/grammar/intention/ability.ts)
 form hodam / wodam / vodam = ABIL | job ability | set overlay.ability
 row overlay.odam.h | word | allowed
   slot: h root odam {overlay.ability}
   reads: frame:ability | family ability | reach clause | key overlay:ability:h
   solve: fn abilityOf | [term] holds(able(V, T)) :- on(Id). % trace Id [program] holds(able(a, T)) :- holds(T), abl(T). % trace able [program] clash(able(u, T)) :- holds(able(a, T)), holds(able(u, T)). [program] clash(able(u, T)) :- holds(able(o, T)), holds(able(u, T)). [program] clash(able(u, T)) :- holds(able(e, T)), holds(able(u, T)). [program] clash(able(e, T)) :- holds(able(a, T)), holds(able(e, T)), fired(R, able(a, T)), R != able. [quality] holds(able(V, A)) :- holds(able(V, Q)), asact(Q, A). % trace able [quality] holds(able(V, Q)) :- holds(able(V, A)), asact(Q, A). % trace able
-  also cites: can-and-cant.md#ability-fallback, can-and-cant.md#ability-fallback
+  also cites: can-and-cant.md#ability-fallback, can-and-cant.md#ability-fallback, can-and-cant.md#ability-fallback, can-and-cant.md#ability-fallback
   accept: zazozon hodaxol.
   teach: zazozon hodaxol. ; zazozon hodaxol dodozel vowurol.
 row overlay.odam.w | word | allowed
   slot: w root odam {overlay.ability}
   reads: frame:ability | family ability | reach adjective | key overlay:ability:w
+  also cites: can-and-cant.md#ability-fallback
   accept: zazozon dogozel wodaxam guzemel vayebel.
   teach: zazozon dogozel wodaxam guzemel vayebel.
 row overlay.odam.v | word | allowed
   slot: v root odam {overlay.ability}
   reads: frame:ability | family ability | reach clause | key overlay:ability:h
-  also cites: can-and-cant.md#ability-fallback
+  also cites: can-and-cant.md#ability-fallback, can-and-cant.md#ability-fallback, can-and-cant.md#ability-fallback
   accept: zazozon vodaxol.
   teach: zazozon vodaxol. ; zazozon vodaxol. zalazun vodaxor.
 row odaSlot | word | allowed | rejects odaSlot
   slot: h|w|v
+  also cites: can-and-cant.md#ability-fallback
   accept: zazozon hodaxol.
   teach: zazozon hodaxol. ; zazozon dogozel wodaxam guzemel vayebel. ; zazozon vodaxol.
   reject: zodaxol vowurol.
@@ -237,7 +239,7 @@ row token.clauseAdverb | word | allowed
   slot: h
   reads: frame:ability | family ability | reach clause | key overlay:ability:h
   prefer: slot late
-  also cites: can-and-cant.md#intention-adverbs, can-and-cant.md#intention-adverbs
+  also cites: can-and-cant.md#intention-adverbs, can-and-cant.md#intention-adverbs, can-and-cant.md#intention-adverbs, can-and-cant.md#intention-adverbs, can-and-cant.md#intention-adverbs
   accept: zazozon hodaxol.
   teach: zazozon hodaxol. ; hodaxol zazozon.
 row reserved.odaSlot | word | open | rejects odaSlot

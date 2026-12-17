@@ -32,13 +32,15 @@ Inbound links: npm run page-refs -- word-endings.md
 
 # Word endings
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #word-endings | rows 4f68520f1b49 | prose 94f4ad1ae122 | first stamp by agent 2026-12-12
+stamp: #word-endings | rows d67e75fce304 | prose 94f4ad1ae122 | confirmed by agent 2026-12-17, prose unchanged
 rows: 2 (src/grammar/endings.ts)
 row word.family.content | word | allowed
-  slot: *
+  slot: -l|m|n|ln|r|rl|rm|rn
   reads: structure | key wordFamily:content
+  also cites: phonology.md#word-edges, word-endings.md#named-n-beginner, word-endings.md#named-n-beginner, knowing.md#ending-traits
   accept: azozol
   teach: azozol ; azozom ; azozon
+  reject: zazozob vowurol.
 row word.reading.ordinary | word | allowed
   slot: *
   accept: azozol
@@ -59,6 +61,7 @@ rows: 1 (src/grammar/endings.ts)
 row word.ending.l | word | allowed
   slot: -l
   reads: label | key ending:l
+  also cites: word-endings.md#concrete-l, word-endings.md#concrete-l
   accept: azozol
   teach: azozol
 -->
@@ -73,14 +76,14 @@ A root's everyday meaning is **concrete**: a thing or a scene you could point at
 <a id="metaphor-m"></a>
 <!-- Agent summary: `-m` = first mention of the root's abstract sense: an idea you can't point at, grown out of the concrete picture. Many roots have one; the lexicon lists it as the root's published abstract. A root with no published abstract has no `-m` word (`ovemel` *face*, nothing on `-m`). Same root, last letter picks the sense: `azozol` *swan* vs `azozom` *grace*; `anal` *book* vs `anam` *knowledge*. Memory aid: the picture behind the abstract (the glide of a swan; a book holds knowledge). Cue: `m` ≈ meaning. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #abstract-m | rows 0b2a96998eaf | prose 9fd70640ff25 | confirmed by agent 2026-12-15, prose unchanged
+stamp: #abstract-m | rows 79a7627c5866 | prose 9fd70640ff25 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/endings.ts)
 row word.ending.m | word | allowed
   slot: -m
   reads: label | key ending:m
-  also cites: word-endings.md#abstract-m, word-endings.md#abstract-m
+  also cites: word-endings.md#abstract-m, word-endings.md#abstract-m, word-endings.md#abstract-m, word-endings.md#abstract-m, word-endings.md#abstract-m, word-endings.md#abstract-m, predication.md#property-is-adj
   accept: azozom
-  teach: azozom ; anam
+  teach: azozom ; anam ; zazozon gazabanam.
   reject: ovemem
 -->
 
@@ -108,12 +111,13 @@ A root with no published abstract has no `-m` word at all. `oveme`, the face roo
 <a id="named-n-beginner"></a>
 <!-- Agent summary: `-n` = the word is a name for one particular person or place, not an instance of a kind. Citation = root + `-n`: `azozon` *Azozon*; English keeps the name, not the root's meaning. Three endings, one root: `azozol` *swan*, `azozom` *grace*, `azozon` *Azozon*. Content scale = these three endings on a content word: the ending picks the lexicon reading (`-l` concrete, `-m` published abstract, `-n` a name). Most roots can be a name, including the reader's own (name helper or lexicon). Cue: `n` ≈ name. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #named-n-beginner | rows 823ba352b72f | prose a0742e88ee69 | first stamp by agent 2026-12-12
+stamp: #named-n-beginner | rows 73ae3e857ca4 | prose a0742e88ee69 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/endings.ts)
 row word.ending.n | word | allowed
   slot: -n
+  also cites: word-endings.md#named-n-beginner, word-endings.md#named-n-beginner, pronouns.md#special-pronouns
   accept: azozon
-  teach: azozon
+  teach: azozon ; zuwen vowurol.
 -->
 
 A **name** is for one particular person or place, where a word like `azozol` is for a kind of thing. To make a name from a root, end the citation with `-n`. The word is then the name of one person or place. (cue: think of `n` as *name*)
@@ -174,7 +178,7 @@ row reading.greeting | predicate | allowed
   reads: frame:force | reach clause | key reading:greeting
   prefer: realizer isGreeting
   predicate: greetingHead (kept as code)
-  also cites: word-endings.md#greeting, word-endings.md#greeting
+  also cites: word-endings.md#greeting, word-endings.md#greeting, word-endings.md#greeting, word-endings.md#greeting, word-endings.md#greeting, word-endings.md#citation-forms
   accept: azozon.
   teach: azozon.
   reject: zazozon.
@@ -217,6 +221,7 @@ stamp: #citation-forms | rows 372a18eaef9b | prose b72e8d8ca8b0 | first stamp by
 rows: 1 (src/grammar/endings.ts)
 row token.citationFallback | word | allowed
   slot: *
+  also cites: word-endings.md#citation-forms
   accept: azozol
   teach: azozol ; azozom ; azozon.
 -->

@@ -46,9 +46,9 @@ row sentence.hookUnit.ExtraNoun | placement | allowed
   reads: detail:place | key hookJob:extraNoun
   prefer: slot detailsAfter | realizer extraNounDetail
   predicate: hookJob (kept as code)
-  also cites: extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#discourse-hooks
+  also cites: extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#discourse-hooks, hooks.md#discourse-hooks, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#since, extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m, extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m, extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m, extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m, extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m, extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m, extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m, extra-noun-hooks.md#abstract-landmarks, extra-noun-hooks.md#abstract-landmarks, extra-noun-hooks.md#abstract-landmarks, extra-noun-hooks.md#abstract-landmarks, here-there.md#place-indefinites, here-there.md#place-indefinites, here-there.md#deixis, here-there.md#deixis, here-there.md#deixis, here-there.md#deixis, fill-ask-jobs.md#where, fill-ask-jobs.md#how
   accept: zodozel vezuvel al blohahal.
-  teach: zodozel vezuvel al blohahal. ; zazozon vowurol oel blohahal. ; zodozel al blohahal. ; al blohahal zazozon vowurol. ; zazozon vowurol al blohahal em bluwen. ; zazozon al blohahal vowurol em bluwen.
+  teach: zodozel vezuvel al blohahal. ; zazozon vowurol oel blohahal. ; zodozel al blohahal. ; al blohahal zazozon vowurol. ; zazozon vowurol al blohahal em bluwen. ; zazozon al blohahal vowurol em bluwen. ; zazozon vehohel ul blozulul. ; zazozon vehohel ael blehohel. ; zalazun vavobol ual blaram. ; zodozel vezuvel el blar. ; zodozel em bluwen vehohel. ; yel el blar zahelan vowurol. ; yel aol blar zazozon varuyol.
 row hook.oel | word | allowed
   slot: root oel {parser.EXTRA_NOUN_HOOKS} job extraNoun
   accept: zazozon vowurol oel blohahal.

@@ -71,6 +71,7 @@ form thomar = MAY-who-knows | job mayWhoKnows | set overlay.may
 row overlay.omam.th | word | allowed
   slot: th root omam {overlay.may}
   reads: frame:stance | family stance | reach clause | key overlay:may:th
+  also cites: knowing.md#may, knowing.md#may
   accept: zahelan thomam vagamul.
   teach: zalazun thomam dahelan vudurul.
 row directiveMay | predicate | closed | rejects directiveMay
@@ -78,7 +79,7 @@ row directiveMay | predicate | closed | rejects directiveMay
   predicate: enforceDirectiveRemarks (kept as code)
   decision: D-77
   advice: Leave MAY off a command and give the command as it is (`yol vowurol.`).
-  also cites: knowing.md#may
+  also cites: knowing.md#may, knowing.md#may
   accept: yol vowurol.
   teach: yol vowurol.
   reject: yol thomam vowurol.
@@ -117,7 +118,7 @@ MAY goes only on a claim, a sentence that says how things are or could be. A [co
 <a id="settled-to-passing"></a>
 <!-- Agent summary: ending on MAY = follow-up on the guess. `thomal` (`-l`): you will find out; `thomam` (`-m`, the middle and most common): *we'll see*, you'll take the answer if it comes but won't go looking for it; the one to say when unsure (#when-unsure); `thomar` (`-r`): passing thought, not pursuing it. None is better. The order is the settled-to-passing scale (taught here first): `-l` settled (the question will be settled, not a firmer guess), `-m` the middle and most common reading, `-r` passing; later stance endings reuse it, each with its own gloss. Contrast set: `zahelan thomal vagamul.`, `zahelan thomam vagamul.`, `zahelan thomar vagamul.` `-n` → ordinary name. Yes/no question + MAY asks whether it could be so: `yel zazozon vabuvul thomal dalazun.` (might Azozon be punching Alazun? let's find out) vs `yel zazozon vabuvul dalazun.` (is Azozon punching Alazun?); `thomal` on a question = asking in order to find out. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #follow-up-endings-may | rows c53ac3c3d105 | prose 131d5a5cc985 | confirmed by agent 2026-12-17, prose changed
+stamp: #follow-up-endings-may | rows 28e44dd6054e | prose 131d5a5cc985 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/knowing/may.ts)
 form thomam = MAY | job may | set overlay.may
 form thomal = MAY-find-out | job mayFindOut | set overlay.may
@@ -125,7 +126,7 @@ form thomar = MAY-who-knows | job mayWhoKnows | set overlay.may
 row overlay.may.th | word | allowed | each member of overlay.may
   slot: th {overlay.may}
   reads: frame:stance | family stance | reach clause | key overlay:may:th
-  also cites: knowing.md#follow-up-endings-may
+  also cites: knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may
   accept: zahelan th{member} vagamul.
   teach: zahelan thomal vagamul.
 -->
@@ -194,14 +195,14 @@ form wohevem = UNPICKED | job unpicked | set overlay.unpicked
 row overlay.ohevem.w | word | allowed
   slot: w {overlay.unpicked}
   reads: detail:unpicked | key overlay:unpicked:w | attaches to the word
-  also cites: knowing.md#when-unsure
+  also cites: knowing.md#when-unsure, knowing.md#when-unsure
   accept: zahelan wohevem thomam vagamul.
   teach: zahelan wohevem thomam vagamul.
 row unpickedEnding | partner | closed | rejects unpickedEnding
   slot: w {overlay.unpicked}
   partner: after th|h|g|w !-m [forbidden, adjacent]
   decision: D-87
-  also cites: stand-in-vowels.md#stand-in
+  also cites: stand-in-vowels.md#stand-in, knowing.md#when-unsure
   accept: zahelan wohevem thomam vagamul.
   teach: zahelan wohevem thomam vagamul. ; zazozon vezuyol darm gohevem zalazun vehohel.
   reject: zahelan wohevem thomal vagamul.
@@ -209,6 +210,7 @@ row unpickedContent | partner | closed | rejects unpickedContent
   slot: w {overlay.unpicked}
   partner: after reading ordinary [forbidden, adjacent]
   decision: D-86
+  also cites: knowing.md#when-unsure
   accept: zahelan wohevem thomam vagamul.
   teach: zahelan wohevem thomam vagamul.
   reject: zalazun wohevem welazem gonumul.
@@ -291,6 +293,7 @@ form evul / evum / evur | set parser.MEMORY_CHANNELS
 row liveWithMemory | partner | allowed | rejects liveWithMemory
   slot: th {parser.MEMORY_CHANNELS}
   partner: both th {parser.LIVE_CHANNELS} [forbidden, not adjacent] in clause
+  also cites: knowing.md#live-vs-memory
   accept: zazozon thugem vowurol.
   teach: zazozon thugem vowurol. ; zazozon thevum vowurol.
   reject: zazozon thevum thugem vowurol.
