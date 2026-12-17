@@ -352,6 +352,12 @@ Closing *if* gives *if and only if*, because `thohel` still says B is enough. *O
 
 The exception to closing with `-l` is `thahul`, since on the *because* hinge the endings grade how much you claim about the reason. You met it under [fault](/fault#fault) as *because* where the reason broke a rule, and it keeps that reading, so *only because* stays `thebem thahum`. The other hinges (*until*, *by*, *before*, *after*, *so* as a result, *although*, *whereas*, and the *as of* hinges) have no closed form, since none of them has a closed reading that matches something English says.
 
+> `zazozon vudurul thahul blarl zalazun vezuyol.`
+>
+> z-Azozon | v-departure | [th-because.fault | bl-that-clause] | z-Alazun | v-tell
+>
+> "Azozon left because Alazun spoke, and Alazun was wrong to."
+
 ### Practice {#intermediate-practice}
 
 Short drills for Intermediate. Try each item before opening **Show answer**.

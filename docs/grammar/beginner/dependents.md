@@ -670,6 +670,12 @@ z-Alazun | v-see | d-whether-clause | z-Azozon | v-run
 z-Alazun | v-peek | [th-although | bl-guard]
 
 *Despite* takes a noun: put the guard in a `bl-` word right after **`thezem`**. A hinge's stand-in is `blarl`, never plain `barl`, and with `blarl`, `zagayul` becomes a whole sentence of its own.
+
+`zalazun vebumol thezem blarl zagayul veruvol.`
+
+z-Alazun | v-peek | [th-although | bl-that-clause] | z-guard | v-run
+
+*Alazun peeks although a guard runs.*
 :::
 
 **2.** *Azozon tells Alazun that a guard runs.* <!-- lint: error -->`zazozon balazun darl vezuyol zagayul veruvol.`

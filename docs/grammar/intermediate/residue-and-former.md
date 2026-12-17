@@ -178,6 +178,12 @@ FORMER also works as a [comparison bar](bars.md#bars), the value the comparison 
 
 Put RESIDUE and FORMER on `/h/`, anywhere in the sentence. Like an [intention adverb](/can-and-cant#intention-adverbs), each is about the whole clause, so next to another such word, the earlier of the two covers the later ([which word covers which](/clause#which-covers-which)). FORMER before a restrictor such as `hual` follows that rule, so it covers the restrictor (`zazozon helam hual vozuyel`). FORMER after it is the one exception: it is about that pattern, so it covers the restrictor even though it comes after it, as in `zazozon hual vozuyel helam`.
 
+> `zalazun vudurul haram.`
+>
+> z-Alazun | v-departure | h-RESIDUE
+>
+> "Alazun has left and is still gone."
+
 Both are [mood words](/already-still-yet#stage-of-change), so `/w/` is only for the one `/ɡ/` adjective right after it: in *Alazun has left and is still gone*, RESIDUE covers the whole clause, so it's `haram`. Both words always end in `-m`. Unlike *already*, *still* and the other words whose endings run on the [settled-to-passing scale](/knowing#settled-to-passing), they aren't graded. Neither follows the hook `uom` *contrary to* ([contrary to](/contrary-to#channel-zone)): neither is something the event could go against.
 
 ### Practice {#intermediate-practice}
