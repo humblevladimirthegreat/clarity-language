@@ -11,6 +11,7 @@ import { availableParallelism } from "node:os";
 import { dirname, join } from "node:path";
 import { parseJsonl, readJsonl } from "./jsonl.ts";
 import { checkoutMemory } from "./machine-load-checkouts.ts";
+import type { HeavyRunRecord } from "./machine-load-report.ts";
 
 // ── Thresholds ──
 
@@ -324,4 +325,13 @@ export function startSampler(opts: {
   const timer = setInterval(tick, intervalMs);
   timer.unref();
   return () => clearInterval(timer);
+}
+
+/** The heavy-run log's records; a cut-off last line is dropped, and any other line that is not a run throws. A missing file gives none. */
+export function readHeavyRuns(file: string | null): HeavyRunRecord[] {
+  if (file === null || !existsSync(file)) return [];
+  return readJsonl<HeavyRunRecord>(file).map((value, index) => {
+    if (!value || typeof value.asked !== "string" || typeof value.command !== "string") throw new Error(`${file}:${index + 1}: not a heavy run: ${JSON.stringify(value).slice(0, 200)}`);
+    return value;
+  });
 }
