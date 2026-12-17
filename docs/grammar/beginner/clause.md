@@ -471,9 +471,9 @@ row word.bl | partner | allowed
   partner: before g|h|th [required, adjacent]
   reads: structure | key slot:hosted
   predicate: enforceLocks (kept as code)
-  also cites: clause.md#extra-nouns, spans.md#pos, spans.md#pos, spans-as-words.md#span-noun
+  also cites: clause.md#extra-nouns, spans.md#pos, spans.md#pos, spans-as-words.md#span-noun, clause.md#extra-nouns, fill-ask-jobs.md#how, spans.md#pos
   accept: zodozel vezuvel hewem blazozon.
-  teach: zodozel vezuvel hewem blazozon. ; zagayul gorel bl@<Sam>. ; zazozon hewem blodozel bl@<Ann> bal vezuvel.
+  teach: zodozel vezuvel hewem blazozon. ; zagayul gorel bl@<Sam>. ; zazozon hewem blodozel bl@<Ann> bal vezuvel. ; yel hewem blar zazozon vowurol.
 row overlay.ewem.h | word | allowed
   slot: h root ewem {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:h

@@ -277,9 +277,9 @@ row force.a | word | allowed
   reads: frame:force | key edge:force
   prefer: implied when absent: statementAct
   solve: takes edge:force | no rule of its own
-  also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now
+  also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, speech-moves.md#speech-act-statement-question-command, firm-soft.md#firm-or-soft-act, firm-soft.md#firm-or-soft-act, firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, firm-soft.md#act-for-now
   accept: yal zodozel vowurol.
-  teach: yal zodozel vowurol. ; yam zazozon vowurol. ; yar zazozon vowurol.
+  teach: yal zodozel vowurol. ; yam zazozon vowurol. ; yar zazozon vowurol. ; yam zazozon thomam vowurol.
 row force.e | word | allowed
   slot: root e {parser.FORCE_CONSTRUCTIONS}
   reads: frame:force | key edge:force
