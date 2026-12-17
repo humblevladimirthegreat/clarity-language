@@ -23,7 +23,7 @@ Sections named by data:
 - #can-xa: 3 grammar row cites (src/grammar/)
 - #can-be-role-ability: 1 construction home, 1 grammar row cite (src/grammar/)
 - #can-t-xe-xo-xu: 3 grammar row cites (src/grammar/)
-- #ability-fallback: 1 construction home, 1 rejection, 3 overlay rows, 2 interpreter classes, 2 frame keys, 9 grammar row cites (src/grammar/)
+- #ability-fallback: 1 construction home, 1 rejection, 3 overlay rows, 2 interpreter classes, 2 frame keys, 11 grammar row cites (src/grammar/)
 - #intention-adverbs: 2 grammar row cites (src/grammar/)
 - #beginner-ageben-to-english: 1 grammar row cite (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
@@ -205,16 +205,16 @@ Two more, with other people and another verb:
 **Compare with:** a [sake](sakes.md) word puts `th` and a vowel after a sake root: `tha` / `thu` is met / unmet (`thuwathum` *competence unmet*). `x` and a vowel after a verb or adjective root is *can* / *can't*.
 
 ### When there is no single verb (`oda`) {#ability-fallback}
-<!-- Agent summary: no single root to carry the can / can't (the activity takes more than one root, a bare can't, or the can covers the whole sentence) → special word `oda` (ABIL) + `x` + ability vowel + ending, as on a verb: on `/h/` when it is about the whole clause (`zazozon hodaxol.` = Azozon can't right now; a multi-root activity and a whole-sentence can't are the same construction, `hodaxol` over the clause: `zazozon hodaxol dodozel vowurol.` = Azozon can't walk the dog right now), or on `/w/` immediately before the adjective it grades (`zazozon dogozel wodaxam guzemel vayebel.` = sees a cat that can be sleepy; without it, `zazozon dogozel guzemel vayebel.` = sees a sleepy cat); or on `/v/` in the verb's place, the same as `/h/` (`zazozon vodaxol.` = `zazozon hodaxol.`). Only these three letters take `oda`. Contrast: `zazozon vozuyexol.` names the activity (can't sing right now); `hodaxol` names none. Prefer the verb itself whenever one root is enough. -->
+<!-- Agent summary: no single root to carry the can / can't (the activity takes more than one root, a bare can't, or the can covers the whole sentence) → special word `oda` (ABIL) + `x` + ability vowel + ending, as on a verb: on `/h/` when it is about the whole clause (`zazozon hodaxol.` = Azozon can't right now; a multi-root activity and a whole-sentence can't are the same construction, `hodaxol` over the clause: `zazozon hodaxol dodozel vowurol.` = Azozon can't walk the dog right now), or on `/w/` immediately before the adjective it grades (`zazozon dogozel wodaxam guzemel vayebel.` = sees a cat that can be sleepy; without it, `zazozon dogozel guzemel vayebel.` = sees a sleepy cat); or on `/v/` in the verb's place, the same as `/h/` (`zazozon vodaxol.` = `zazozon hodaxol.`). Only these three letters take `oda`. With `-r` it resumes an earlier `oda` word, as `vowuroxar` resumes a verb: the same activity, still not named (`zazozon vodaxol. zalazun vodaxor.` = Azozon can't right now, and neither can Alazun). Contrast: `zazozon vozuyexol.` names the activity (can't sing right now); `hodaxol` names none. Prefer the verb itself whenever one root is enough. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #ability-fallback | rows c6bc2cb372d4 | prose f89dbbe175e4 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #ability-fallback | rows 846a7b94f3fd | prose 56b34c2a5ac5 | confirmed by agent 2026-12-17, prose changed
 rows: 6 (src/grammar/intention/ability.ts)
 form hodam / wodam / vodam = ABIL | job ability | set overlay.ability
 row overlay.odam.h | word | allowed
   slot: h root odam {overlay.ability}
   reads: frame:ability | family ability | reach clause | key overlay:ability:h
   solve: fn abilityOf | [term] holds(able(V, T)) :- on(Id). % trace Id [program] holds(able(a, T)) :- holds(T), abl(T). % trace able [program] clash(able(u, T)) :- holds(able(a, T)), holds(able(u, T)). [program] clash(able(u, T)) :- holds(able(o, T)), holds(able(u, T)). [program] clash(able(u, T)) :- holds(able(e, T)), holds(able(u, T)). [program] clash(able(e, T)) :- holds(able(a, T)), holds(able(e, T)), fired(R, able(a, T)), R != able. [quality] holds(able(V, A)) :- holds(able(V, Q)), asact(Q, A). % trace able [quality] holds(able(V, Q)) :- holds(able(V, A)), asact(Q, A). % trace able
-  also cites: can-and-cant.md#ability-fallback
+  also cites: can-and-cant.md#ability-fallback, can-and-cant.md#ability-fallback
   accept: zazozon hodaxol.
   teach: zazozon hodaxol. ; zazozon hodaxol dodozel vowurol.
 row overlay.odam.w | word | allowed
@@ -225,8 +225,9 @@ row overlay.odam.w | word | allowed
 row overlay.odam.v | word | allowed
   slot: v root odam {overlay.ability}
   reads: frame:ability | family ability | reach clause | key overlay:ability:h
+  also cites: can-and-cant.md#ability-fallback
   accept: zazozon vodaxol.
-  teach: zazozon vodaxol.
+  teach: zazozon vodaxol. ; zazozon vodaxol. zalazun vodaxor.
 row odaSlot | word | allowed | rejects odaSlot
   slot: h|w|v
   accept: zazozon hodaxol.
@@ -293,6 +294,14 @@ On `/v/`, in the verb's place, `oda` says the same as on `/h/`:
 > "Azozon can't right now."
 
 The special word takes only these three letters, `/h/`, `/w/` and `/v/`.
+
+Its ending works as a verb's does. With `-r`, the special word [resumes](pronouns.md#resume-r) an earlier one, as `vowuroxar` resumes a verb: it is the same activity, still not named.
+
+> `zazozon vodaxol. zalazun vodaxor.`
+>
+> z-Azozon | v-ABIL-unable-temporary . z-Alazun | v-←ABIL-unable-temporary
+>
+> "Azozon can't right now, and neither can Alazun."
 
 ### Intention adverbs {#intention-adverbs}
 <!-- Agent summary: intention adverb = an `/h/` word about the whole claim, as a stance is; an ordinary adverb tells how, when or where the action happens (`zazozon hadurom vowurol.` = Azozon walks hastily). `hodaxol` is an intention adverb: Azozon can't, no verb named. It may sit anywhere in the sentence: alone, its place changes nothing (`hodaxol zazozon.` = `zazozon hodaxol.`); next to another word about the whole claim, the earlier of the two covers the later. -->

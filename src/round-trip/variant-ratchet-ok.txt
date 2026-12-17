@@ -219,7 +219,10 @@ because-and-iff.md 68ce3668f5 zazozon vowurol thezem thohem blurl zalazun vezuve
 because-and-iff.md 8d807a68fe zazozon vowurol thoval blurl zalazun vezuvel.
 because-and-iff.md 9409a7c3eb thezem thohem blurl
 because-and-iff.md f6959578a5 zalazun vezuvel. thahum blurth thomam zazozon vowurol.
+can-and-cant.md 0822d277be zazozon vodaxul. zalazun vodaxor.
+can-and-cant.md 0b1d90ee7b zazozon vodaxal. zalazun vodaxor.
 can-and-cant.md 0df8bc922d zahelan vozuyexal.
+can-and-cant.md 12f9f7d6d6 zazozon vodaxel. zalazun vodaxor.
 can-and-cant.md 28cc0bfde7 zalazun gwaezaruyoxam.
 can-and-cant.md 2d072f7a9d zazozon veruvoxol.
 can-and-cant.md 32c5f20fdd zazozon vozuyexel.
@@ -239,15 +242,18 @@ can-and-cant.md 9a6c118048 zahelan vozuyexul.
 can-and-cant.md 9be1984579 zazozon dogozel wodaxem guzemel vayebel.
 can-and-cant.md 9f058c604e zalazun gwuzaruyoxum.
 can-and-cant.md a2ebc2bd98 zazozon vowuroxol. zalazun vowuroxar.
+can-and-cant.md a8566963a4 zazozon vodaxol. zalazun vodaxer.
 can-and-cant.md a936d0083c zalazun gwaozaruyoxam.
 can-and-cant.md a9a01b1086 hodaxul zazozon.
 can-and-cant.md aa0dfe803c zalazun vozuyexal.
 can-and-cant.md ab0c0f6f4b zazozon vowuroxal. zalazun vowuroxor.
 can-and-cant.md af7c2b5333 zazozon gwaezeduyoxul.
 can-and-cant.md b2e34dd352 zalazun gwazaruyoxam.
+can-and-cant.md b3758bfb13 zazozon vodaxol. zalazun vodaxar.
 can-and-cant.md b37d22a4b5 zazozon vodaxel.
 can-and-cant.md b7b6b5c9cc zalazun vozuyexum.
 can-and-cant.md b8e2af2ccd zazozon dogozel wodaxum guzemel vayebel.
+can-and-cant.md b9e473b211 zazozon vodaxol. zalazun vodaxur.
 can-and-cant.md c5a3ee2ef9 zazozon veruvoxel.
 can-and-cant.md c68916ae56 hodaxel zazozon.
 can-and-cant.md cad61abc50 zazozon gwozeduyoxal.

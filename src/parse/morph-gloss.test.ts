@@ -115,6 +115,8 @@ const LINES: [string, string][] = [
   ["dorl", "d-to-clause"],
   ["durl", "d-lest-clause"],
   ["zazozon dogozel wodaxam guzemel vayebel.", "z-Azozon | [d-cat | [w-ABIL-able.abstract | g-sleepy]] | v-see"],
+  ["zazozon hodaxol. zalazun hodaxor.", "z-Azozon | h-ABIL-unable-temporary . z-Alazun | h-←ABIL-unable-temporary"],
+  ["zalazun vodaxor.", "z-Alazun | v-←ABIL-unable-temporary"],
   // a speech verb ends in -rn and reads the same in any place (stand-in-roles.md#speech-act-verbs)
   ["zazozon vaorn zalazun vehohel.", "z-Azozon | v-confirm | z-Alazun | v-sit"],
   ["zazozon vaon darth.", "z-Azozon | v-starts-with | d-that-same-claim"],

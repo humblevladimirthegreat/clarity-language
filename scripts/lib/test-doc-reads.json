@@ -5714,7 +5714,7 @@
     "tracked": true
   },
   "src/parse/morph-gloss.test.ts": {
-    "hash": "100fc03c37e5",
+    "hash": "1b1fb50da034",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

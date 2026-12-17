@@ -533,15 +533,19 @@ function abilityReadingPieces(word: LexWord, family: XFamily, host: string, tabl
   if (word.ending === "r" && antecedent) {
     const antecedentFamily = antecedent.family;
     const antecedentHost = antecedentFamily.kind === "x" && antecedentFamily.xFamily === "ability" ? antecedentFamily.leftRoots[0] : undefined;
+    // The hostless ability root names no sense, resumed or not (`hodaxol. … hodaxor.` → `h-←ABIL-unable-temporary`).
     const resumed =
-      antecedentHost !== undefined
-        ? rootSense(antecedentHost, antecedent.ending, tables, { pos: antecedent.pos })
-        : senseLabel(antecedent, tables, {});
+      antecedentHost === undefined
+        ? senseLabel(antecedent, tables, {})
+        : antecedentHost === tables.hostlessAbilityRoot
+          ? "ABIL"
+          : rootSense(antecedentHost, antecedent.ending, tables, { pos: antecedent.pos });
     return [`←${resumed}-${stance}`];
   }
-  // With no antecedent, a resumed host keeps its arrow, as a plain resume does (`vowuroxar` → `v-←walk-able`);
-  // the hostless ability root's ending is no resume (`hodaxor` → `h-ABIL-unable-temporary`).
-  if (word.ending === "r" && host !== "ABIL") return [`←${host}-${stance}`];
+  // With no antecedent, a resumed host keeps its arrow, as a plain resume does (`vowuroxar` → `v-←walk-able`), and
+  // so does the hostless ability root, which takes the ending as a verb does (can-and-cant.md#ability-fallback:
+  // `hodaxor` → `h-←ABIL-unable-temporary`).
+  if (word.ending === "r") return [`←${host}-${stance}`];
   // The hostless ability root names no sense, so its abstract **-m** is marked (`wodaxam` → `w-ABIL-able.abstract`,
   // can-and-cant.md#ability-fallback; `hodaxal` → `h-ABIL-able`).
   if (host === "ABIL" && word.ending === "m") return [`${host}-${stance}${ABIL_ABSTRACT}`];
