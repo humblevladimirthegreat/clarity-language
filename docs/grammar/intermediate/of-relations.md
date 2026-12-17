@@ -32,13 +32,13 @@ Inbound links: npm run page-refs -- of-relations.md
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #of-relations | rows 0064e8f325ae | prose c093ec8245bc | first stamp by agent 2026-12-12
 rows: 6 (src/grammar/relations/of-and-locative.ts)
-form gobom / hobom = part-of | set overlay.ofRelation
-form gadam / hadam = contents | set overlay.ofRelation
-form gulom / hulom = material | set overlay.ofRelation
-form gaham / haham = origin | set overlay.ofRelation
-form guvam / huvam = depiction | set overlay.ofRelation
-form gehugom = about | set overlay.ofRelation
-form gozowum = piece-of | set overlay.ofRelation
+form gobom / hobom = part-of | job partOf | set overlay.ofRelation
+form gadam / hadam = contents | job contents | set overlay.ofRelation
+form gulom / hulom = material | job material | set overlay.ofRelation
+form gaham / haham = origin | job origin | set overlay.ofRelation
+form guvam / huvam = depiction | job depiction | set overlay.ofRelation
+form gehugom = about | job about | set overlay.ofRelation
+form gozowum = piece-of | job pieceOf | set overlay.ofRelation
 row overlay.ofRelation.g | word | allowed | each member of overlay.ofRelation
   slot: g {overlay.ofRelation}
   reads: detail:relation | key overlay:of_relation:g
@@ -77,7 +77,7 @@ row overlay.uvam.h | word | allowed
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #of-relations | rows 2603ba4ad072 | prose c093ec8245bc | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/topic.ts)
-form hehugom = about | set overlay.ofRelation
+form hehugom = about | job about | set overlay.ofRelation
 row overlay.ehugom.h | word | allowed
   slot: h root ehugom {overlay.ofRelation}
   reads: detail:relation | key overlay:of_relation:h

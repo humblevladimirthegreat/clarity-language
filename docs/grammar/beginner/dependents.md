@@ -203,15 +203,15 @@ row dependentStanceOnly | predicate | open | rejects dependentStanceOnly
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #hinges | rows 8551efe95d89 | prose cfe986702009 | confirmed by agent 2026-12-17, prose changed
 rows: 15 (src/grammar/dependents/hinges.ts)
-form thahum = because | set overlay.clauseHinge
-form thezem = although | set overlay.clauseHinge
-form thovam = so-that | set overlay.clauseHinge
-form hezem = whereas | set overlay.clauseHinge
-form herom / gerom = while | set overlay.clauseHinge
-form harum / garum = until | set overlay.clauseHinge
-form huvahum / guvahum = by | set overlay.clauseHinge
-form habam / gabam = before | set overlay.clauseHinge
-form halam / galam = after | set overlay.clauseHinge
+form thahum = because | job because | set overlay.clauseHinge
+form thezem = although | job although | set overlay.clauseHinge
+form thovam = so-that | job soThat | set overlay.clauseHinge
+form hezem = whereas | job although | set overlay.clauseHinge
+form herom / gerom = while | job while | set overlay.clauseHinge
+form harum / garum = until | job until | set overlay.clauseHinge
+form huvahum / guvahum = by | job by | set overlay.clauseHinge
+form habam / gabam = before | job before | set overlay.clauseHinge
+form halam / galam = after | job after | set overlay.clauseHinge
 form eze
 row overlay.ahum.th | word | allowed
   slot: th root ahum {overlay.clauseHinge}

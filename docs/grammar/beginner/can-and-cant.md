@@ -209,7 +209,7 @@ Two more, with other people and another verb:
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #ability-fallback | rows c6bc2cb372d4 | prose f89dbbe175e4 | confirmed by agent 2026-12-17, prose unchanged
 rows: 6 (src/grammar/intention/ability.ts)
-form hodam / wodam / vodam = ABIL | set overlay.ability
+form hodam / wodam / vodam = ABIL | job ability | set overlay.ability
 row overlay.odam.h | word | allowed
   slot: h root odam {overlay.ability}
   reads: frame:ability | family ability | reach clause | key overlay:ability:h

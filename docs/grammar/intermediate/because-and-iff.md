@@ -46,8 +46,8 @@ English *if*, *only if*, *if and only if*, and *because* each tie an outcome to 
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #choosing-a-hinge | rows 4976de0762bc | prose e44b8abb9378 | confirmed by agent 2026-12-16, prose unchanged
 rows: 3 (src/grammar/causation/because.ts)
-form gahum = because | set overlay.clauseHinge
-form gewum = iff | set overlay.clauseHinge
+form gahum = because | job because | set overlay.clauseHinge
+form gewum = iff | job iff | set overlay.clauseHinge
 row overlay.ahum.g | word | allowed
   slot: g root ahum {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
@@ -209,10 +209,10 @@ With `thohem` after it, you don't claim that Alazun sleeps, and the walk holds e
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #closed-hinges | rows 3edd2ea93311 | prose 5d6a01f5e3b7 | confirmed by agent 2026-12-16, prose unchanged
 rows: 8 (src/grammar/causation/because.ts)
-form thohel / gohel = iff.enough | set overlay.clauseHinge
-form thebel / gebel = iff.needed | set overlay.clauseHinge
-form thoval / goval = so-that.only | set overlay.clauseHinge
-form herol / gerol = while.only | set overlay.clauseHinge
+form thohel / gohel = iff.enough | job iffEnough | set overlay.clauseHinge
+form thebel / gebel = iff.needed | job iffNeeded | set overlay.clauseHinge
+form thoval / goval = so-that.only | job soThatOnly | set overlay.clauseHinge
+form herol / gerol = while.only | job whileOnly | set overlay.clauseHinge
 row overlay.ohel.th | word | allowed
   slot: th root ohel {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th

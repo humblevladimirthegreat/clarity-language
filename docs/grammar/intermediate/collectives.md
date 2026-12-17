@@ -320,7 +320,7 @@ A character trait is likewise a plain `/ɡ/` word, plus `hual` *always*. Here th
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #addressing-several-people | rows 7353ef37083d | prose ad27aa84c97e | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/plurality.ts)
-form awan = you (the listener) | set closed.pronoun
+form awan = you (the listener) | job listener | set closed.pronoun
 row link.addressees | predicate | allowed
   slot: root awan {closed.pronoun}
   reads: link | key slot:addressees

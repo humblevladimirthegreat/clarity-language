@@ -227,7 +227,7 @@ With a name (`-n`) or a resumed noun (`-r`), the listener already knows the thin
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #identity | rows d0ad6ed1f967 | prose a2ca4446ed67 | confirmed by agent 2026-12-16, prose unchanged
 rows: 3 (src/grammar/predication/core.ts)
-form gorel = IDENTITY | set overlay.identity
+form gorel = IDENTITY | job identity | set overlay.identity
 row sentence.unit.predicate | placement | allowed
   template: [clause] subject:z predicate:g
   reads: structure | key unit:predicate

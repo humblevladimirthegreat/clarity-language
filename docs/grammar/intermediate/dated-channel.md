@@ -38,38 +38,38 @@ stamp: #counting-from-now | rows 3ebd5d1bac2d | prose e90ab5c3f1a7 | confirmed b
 rows: 7 (src/grammar/knowing/core.ts)
 form evul / evum / evur | set parser.MEMORY_CHANNELS
 form ugel / ugem / uger | set parser.LIVE_CHANNELS
-form thagor = plan-sketch | set overlay.plan
-form thagom = plan-itinerary | set overlay.plan
-form thagol = plan-atlas | set overlay.plan
-form thomam = MAY | set overlay.may
-form thomal = MAY-find-out | set overlay.may
-form thomar = MAY-who-knows | set overlay.may
-form theyum = NOTIONAL | set overlay.notional
-form theyur = NOTIONAL-suppose | set overlay.notional
-form theyul = NOTIONAL-rehearse | set overlay.notional
-form haram = RESIDUE | set overlay.residue
-form helam = FORMER | set overlay.formerClimate
-form thevum = MEMORY | set overlay.evidential
-form thevul = MEMORY.strong | set overlay.evidential
-form thevur = MEMORY.weak | set overlay.evidential
-form thugem = LIVE | set overlay.evidential
-form thugel = LIVE.strong | set overlay.evidential
-form thuger = LIVE.weak | set overlay.evidential
-form thubom = PATTERN | set overlay.evidential
-form thubol = PATTERN.strong | set overlay.evidential
-form thubor = PATTERN.weak | set overlay.evidential
-form theyom = CLUES | set overlay.evidential
-form theyol = CLUES.strong | set overlay.evidential
-form theyor = CLUES.weak | set overlay.evidential
-form thanam = DEDUCED | set overlay.evidential
-form thanal = DEDUCED.strong | set overlay.evidential
-form thanar = DEDUCED.weak | set overlay.evidential
-form thebam = REPORTED | set overlay.evidential
-form thebal = REPORTED.strong | set overlay.evidential
-form thebar = REPORTED.weak | set overlay.evidential
-form thabem = INTUITION | set overlay.evidential
-form thabel = INTUITION.strong | set overlay.evidential
-form thaber = INTUITION.weak | set overlay.evidential
+form thagor = plan-sketch | job planSketch | set overlay.plan
+form thagom = plan-itinerary | job planItinerary | set overlay.plan
+form thagol = plan-atlas | job planAtlas | set overlay.plan
+form thomam = MAY | job may | set overlay.may
+form thomal = MAY-find-out | job mayFindOut | set overlay.may
+form thomar = MAY-who-knows | job mayWhoKnows | set overlay.may
+form theyum = NOTIONAL | job notional | set overlay.notional
+form theyur = NOTIONAL-suppose | job notionalSuppose | set overlay.notional
+form theyul = NOTIONAL-rehearse | job notionalRehearse | set overlay.notional
+form haram = RESIDUE | job residue | set overlay.residue
+form helam = FORMER | job former | set overlay.formerClimate
+form thevum = MEMORY | job memory | set overlay.evidential
+form thevul = MEMORY.strong | job memoryStrong | set overlay.evidential
+form thevur = MEMORY.weak | job memoryWeak | set overlay.evidential
+form thugem = LIVE | job live | set overlay.evidential
+form thugel = LIVE.strong | job liveStrong | set overlay.evidential
+form thuger = LIVE.weak | job liveWeak | set overlay.evidential
+form thubom = PATTERN | job pattern | set overlay.evidential
+form thubol = PATTERN.strong | job patternStrong | set overlay.evidential
+form thubor = PATTERN.weak | job patternWeak | set overlay.evidential
+form theyom = CLUES | job clues | set overlay.evidential
+form theyol = CLUES.strong | job cluesStrong | set overlay.evidential
+form theyor = CLUES.weak | job cluesWeak | set overlay.evidential
+form thanam = DEDUCED | job deduced | set overlay.evidential
+form thanal = DEDUCED.strong | job deducedStrong | set overlay.evidential
+form thanar = DEDUCED.weak | job deducedWeak | set overlay.evidential
+form thebam = REPORTED | job reported | set overlay.evidential
+form thebal = REPORTED.strong | job reportedStrong | set overlay.evidential
+form thebar = REPORTED.weak | job reportedWeak | set overlay.evidential
+form thabem = INTUITION | job intuition | set overlay.evidential
+form thabel = INTUITION.strong | job intuitionStrong | set overlay.evidential
+form thaber = INTUITION.weak | job intuitionWeak | set overlay.evidential
 form after / before / by / until / while | set parser.ENFORCE_TIME_HINGES
 row channelOffsetSign | partner | closed | rejects channelOffsetSign
   slot: th {parser.MEMORY_CHANNELS}

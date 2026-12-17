@@ -36,9 +36,9 @@ Inbound links: npm run page-refs -- intention.md
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #plan | rows 061fac34651b | prose 872af1fa3a6d | confirmed by agent 2026-12-17, prose unchanged
 rows: 3 (src/grammar/intention/core.ts)
-form thagor = plan-sketch | set overlay.plan
-form thagom = plan-itinerary | set overlay.plan
-form thagol = plan-atlas | set overlay.plan
+form thagor = plan-sketch | job planSketch | set overlay.plan
+form thagom = plan-itinerary | job planItinerary | set overlay.plan
+form thagol = plan-atlas | job planAtlas | set overlay.plan
 form ago
 form oge
 family intention | seat body | order text | forms overlay:plan:th/clause, overlay:decision:th/clause, overlay:attempt:h/clause, overlay:want:th/clause

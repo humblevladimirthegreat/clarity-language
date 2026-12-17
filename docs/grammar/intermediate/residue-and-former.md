@@ -47,7 +47,7 @@ Neither word says when anything happened, so use them alongside a channel or a w
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #residue | rows ae93e61715da | prose e61a3d6f60fc | confirmed by agent 2026-12-17, prose unchanged
 rows: 2 (src/grammar/residue/core.ts)
-form haram = RESIDUE | set overlay.residue
+form haram = RESIDUE | job residue | set overlay.residue
 family residue | seat body | order text | forms overlay:residue:h/clause, overlay:residue:w/adjective, overlay:former_climate:h/clause, overlay:former_climate:w/adjective
   in a short reply: carried
   boundary: outerFrames
@@ -105,7 +105,7 @@ Without `haram`, you make no claim that anything is left over: for all the sente
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #former-climate | rows 311a90bfccc1 | prose 7ccdd23a2ee0 | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/residue/core.ts)
-form helam = FORMER | set overlay.formerClimate
+form helam = FORMER | job former | set overlay.formerClimate
 row overlay.elam.h | word | allowed
   slot: h root elam {overlay.formerClimate}
   reads: frame:residue | family residue | reach clause | key overlay:former_climate:h

@@ -33,7 +33,7 @@ English *makes it happen* can name how a result comes about or the one who makes
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #mechanism | rows 29add6c51d53 | prose e57053e9651b | confirmed by agent 2026-12-16, prose unchanged
 rows: 2 (src/grammar/causation/core.ts)
-form thewom / wewom = CAUSE | set overlay.cause
+form thewom / wewom = CAUSE | job cause | set overlay.cause
 row overlay.ewom.th | word | allowed
   slot: th root ewom {overlay.cause}
   reads: frame:hinge | family hinge | reach clause | key overlay:cause:th

@@ -32,9 +32,9 @@ English *as if*, *imagine*, and *suppose* talk about a scene that is only imagin
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #notional-as-if-framing | rows 04aab49c6d2a | prose f76074f14e3b | confirmed by agent 2026-12-17, prose changed
 rows: 3 (src/grammar/residue/core.ts)
-form theyum = NOTIONAL | set overlay.notional
-form theyur = NOTIONAL-suppose | set overlay.notional
-form theyul = NOTIONAL-rehearse | set overlay.notional
+form theyum = NOTIONAL | job notional | set overlay.notional
+form theyur = NOTIONAL-suppose | job notionalSuppose | set overlay.notional
+form theyul = NOTIONAL-rehearse | job notionalRehearse | set overlay.notional
 family notional | seat body | order text | forms overlay:notional:th/clause, overlay:notional:w/adjective
   covers: view (premises wrapped)
   carries: supposition
@@ -102,9 +102,9 @@ pair holder over notional: holds(view(H, view(S, T))) :- on(Id). % trace Id
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #follow-up-endings-notional | rows b7c47a79fced | prose 5b948725e7d7 | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/residue/core.ts)
-form theyum = NOTIONAL | set overlay.notional
-form theyur = NOTIONAL-suppose | set overlay.notional
-form theyul = NOTIONAL-rehearse | set overlay.notional
+form theyum = NOTIONAL | job notional | set overlay.notional
+form theyur = NOTIONAL-suppose | job notionalSuppose | set overlay.notional
+form theyul = NOTIONAL-rehearse | job notionalRehearse | set overlay.notional
 row overlay.notional.th | word | allowed | each member of overlay.notional
   slot: th {overlay.notional}
   reads: frame:notional | family notional | reach clause | key overlay:notional:th

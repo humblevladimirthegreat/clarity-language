@@ -30,16 +30,16 @@ Inbound links: npm run page-refs -- list-verbs.md
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #list-verbs | rows 7a6f075ce19f | prose 809d4a4ccd02 | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/joins/list-verbs.ts)
-form van = includes | set overlay.listVerb
-form von = prioritizes | set overlay.listVerb
-form vaon = starts-with | set overlay.listVerb
-form vun = denies | set overlay.listVerb
-form vuan = excludes | set overlay.listVerb
-form vuon = deprioritizes | set overlay.listVerb
-form ven = choose | set overlay.listVerb
-form vaen = picks | set overlay.listVerb
-form voen = equates | set overlay.listVerb
-form vuen = bars | set overlay.listVerb
+form van = includes | job includes | set overlay.listVerb
+form von = prioritizes | job prioritizes | set overlay.listVerb
+form vaon = starts-with | job startsWith | set overlay.listVerb
+form vun = denies | job denies | set overlay.listVerb
+form vuan = excludes | job excludes | set overlay.listVerb
+form vuon = deprioritizes | job deprioritizes | set overlay.listVerb
+form ven = choose | job chooses | set overlay.listVerb
+form vaen = picks | job picks | set overlay.listVerb
+form voen = equates | job equates | set overlay.listVerb
+form vuen = bars | job bars | set overlay.listVerb
 row token.listVerb | word | allowed
   slot: v {overlay.listVerb} -n
   reads: structure | key lexReading:listVerb

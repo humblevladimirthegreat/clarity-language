@@ -61,8 +61,8 @@ Use <code>&lt;…&gt;</code> when the inside is foreign, code, or a name you do 
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #mention | rows f2cf9370fc39 | prose e5103894d341 | first stamp by agent 2026-12-12
 rows: 3 (src/grammar/spans/words.ts)
-form gegol = MENTION | set overlay.mention
-form gegon = NAME.MENTION | set overlay.mention
+form gegol = MENTION | job mention | set overlay.mention
+form gegon = NAME.MENTION | job nameMention | set overlay.mention
 row overlay.egol.g | word | allowed
   slot: g root egol {overlay.mention}
   reads: structure | edge lexReading:mention | key overlay:mention:g

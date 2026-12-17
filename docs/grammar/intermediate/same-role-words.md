@@ -93,10 +93,10 @@ row sameRoleSides | partner | allowed | rejects sameRoleSides
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #before-and-after | rows 32152ae9b3cc | prose 17c89aeee10c | confirmed by agent 2026-12-17, prose unchanged
 rows: 12 (src/grammar/relations/same-role.ts)
-form habam / gabam / citeabam = before | set overlay.clauseHinge
-form citeabal = before | set overlay.clauseHinge
-form halam / galam / citealam = after | set overlay.clauseHinge
-form citealal = after | set overlay.clauseHinge
+form habam / gabam / citeabam = before | job before | set overlay.clauseHinge
+form citeabal = before | job sameRoleBefore | set overlay.clauseHinge
+form halam / galam / citealam = after | job after | set overlay.clauseHinge
+form citealal = after | job sameRoleAfter | set overlay.clauseHinge
 row sentence.unit.sameRolePair | placement | allowed
   template: [clause] word:* blank:*
   reads: detail:time | key lexReading:sameRole
@@ -230,9 +230,9 @@ When the blank is A, it already comes first, and nothing moves: `yel zar abam za
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #same-role-while | rows 00867120459a | prose e25633b790c6 | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/relations/same-role.ts)
-form herom / gerom / citeerom = while | set overlay.clauseHinge
-form herol / gerol = while.only | set overlay.clauseHinge
-form citeerol = while | set overlay.clauseHinge
+form herom / gerom / citeerom = while | job while | set overlay.clauseHinge
+form herol / gerol = while.only | job whileOnly | set overlay.clauseHinge
+form citeerol = while | job whileOnly | set overlay.clauseHinge
 row overlay.erom.cite | word | allowed
   slot: root erom {overlay.clauseHinge}
   reads: detail:time
@@ -280,9 +280,9 @@ With `erom`, the walking may not be the only time Azozon talks.
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #same-role-like | rows d435c6e70550 | prose 25959f0aa1ab | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/relations/same-role.ts)
-form hewem / gewem / wewem / citeewem = like | set overlay.likeness
-form hewel / gewel = like.closed | set overlay.likeness
-form citeewel = like | set overlay.likeness
+form hewem / gewem / wewem / citeewem = like | job like | set overlay.likeness
+form hewel / gewel = like.closed | job likeClosed | set overlay.likeness
+form citeewel = like | job likeClosed | set overlay.likeness
 row overlay.ewem.cite | word | allowed
   slot: root ewem {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:cite

@@ -30,8 +30,8 @@ Inbound links: npm run page-refs -- fault.md
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #fault | rows afd88e43386e | prose fc87eeadbe74 | confirmed by agent 2026-12-16, prose changed
 rows: 2 (src/grammar/causation/because.ts)
-form thahul = because.fault | set overlay.clauseHinge
-form thahur = because.share | set overlay.clauseHinge
+form thahul = because.fault | job becauseFault | set overlay.clauseHinge
+form thahur = because.share | job becauseShare | set overlay.clauseHinge
 row overlay.ahul.th | word | allowed
   slot: th root ahul {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th

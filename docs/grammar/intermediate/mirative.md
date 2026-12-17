@@ -27,9 +27,9 @@ Inbound links: npm run page-refs -- mirative.md
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #mirative | rows c99f2b3a2b6a | prose ccdae3285071 | confirmed by agent 2026-12-17, prose unchanged
 rows: 3 (src/grammar/residue/contrary.ts)
-form themem = MIRATIVE | set overlay.mirative
-form themel = MIRATIVE.firm | set overlay.mirative
-form themer = MIRATIVE.mild | set overlay.mirative
+form themem = MIRATIVE | job mirative | set overlay.mirative
+form themel = MIRATIVE.firm | job mirativeFirm | set overlay.mirative
+form themer = MIRATIVE.mild | job mirativeMild | set overlay.mirative
 family mirative | seat body | order text | forms overlay:mirative:th/clause
   composes with: force, stance.channel, attitude, sake
   in a short reply: dropped

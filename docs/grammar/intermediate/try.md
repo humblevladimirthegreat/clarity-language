@@ -40,9 +40,9 @@ English *try to* says that someone attempts an act, and *failing that* says what
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #trying | rows cefe9e9acf4e | prose bdf2e4a586be | confirmed by agent 2026-12-14, prose unchanged
 rows: 1 (src/grammar/intention/core.ts)
-form howal = ATTEMPT-committed | set overlay.attempt
-form howam = ATTEMPT-real-go | set overlay.attempt
-form howar = ATTEMPT-trial | set overlay.attempt
+form howal = ATTEMPT-committed | job attemptCommitted | set overlay.attempt
+form howam = ATTEMPT-real-go | job attemptRealGo | set overlay.attempt
+form howar = ATTEMPT-trial | job attemptTrial | set overlay.attempt
 row overlay.attempt.h | word | allowed | each member of overlay.attempt
   slot: h {overlay.attempt}
   reads: frame:intention | family intention | reach clause | key overlay:attempt:h
