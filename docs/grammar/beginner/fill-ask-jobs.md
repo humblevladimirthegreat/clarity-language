@@ -277,11 +277,11 @@ What carries over from the sentence before? A short reply says that sentence aga
 
 Everything else carries over: the verb, the nouns, the `/h/` words, and a denial with `vul`. Person pointers, words such as *I* and *you*, keep the people they pointed to: after `zuwen vowurol.` (*I walk*), the other person's reply `hal` means *You never walk*. With the earlier act word gone, the reply's own act word applies: in `zahelan vowurol. yel hanurul.`, the reply asks *At night?*
 
-A reply can also be `vul` alone. It says the sentence before again with a denial added: the [`u` join](joins.md#negation-u) in the letter of the word it denies, where a denial said in that sentence would go. After a verb that is `vul`, so the reply answers a yes/no question as English *She doesn't* does.
+A reply can also be `vul` alone. It says the sentence before again with a denial added where that sentence would put one: the [`u` join](joins.md#negation-u) in the letter of the word it denies. For a verb that denial is `vul`, so the reply answers a yes/no question as English *She doesn't* does.
 
-After a claim with no verb, the reply denies what the claim says of its subject. After a `/ɡ/` word or a list of `/ɡ/` words it is `gul`: `zodozer gelazem. vul.` means *The dog is big.* *It isn't.*, as `zodozer gelazem gul.` does. After a [place claim](hooks.md#extra-noun) it is `blul` after the landmark, so `zazozon el blohahal. vul.` means the same as `zazozon el blohahal blul.` *Azozon isn't at the house*.
+After a claim with no verb, the reply denies what the claim says of its subject. After a `/ɡ/` word or a list of `/ɡ/` words the denial is `gul`: `zodozer gelazem. vul.` means *The dog is big.* *It isn't.*, as `zodozer gelazem gul.` does. After a [place claim](hooks.md#extra-noun) it is `blul` after the landmark: `zazozon el blohahal. vul.` means the same as `zazozon el blohahal blul.`, *Azozon isn't at the house*.
 
-If the sentence before already has that denial, the reply's takes its place, so the two never cancel out and the reply agrees: `zahelan vowurol vul. vul.` means *Ahelan doesn't walk.* *She doesn't.*
+If the sentence before already has that denial, the reply's denial takes its place, so the two never cancel out and the reply agrees: `zahelan vowurol vul. vul.` means *Ahelan doesn't walk.* *She doesn't.*
 
 > `yel zahelan vowurol. vul.`
 >

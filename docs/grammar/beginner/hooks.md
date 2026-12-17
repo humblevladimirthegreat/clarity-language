@@ -515,7 +515,7 @@ To say where something is (*a dog is in a house*), write the noun with no verb, 
 >
 > "A dog is in a house."
 
-To deny a place claim, close its landmark with `blul`, the [`u` join](joins.md#negation-u) on a `bl-` word, as `gul` denies a `/ɡ/` word. The denial is plain: the thing isn't at that place, and the sentence says nothing about where it is.
+To deny a place claim, put `blul` right after its landmark. `blul` is the [`u` join](joins.md#negation-u) on a `bl-` word, and it denies the place as `gul` denies a `/ɡ/` word. This is a plain denial: the thing isn't at that place, and the sentence says nothing about where it is.
 
 > `zazozon el blohahal blul.`
 >

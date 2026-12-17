@@ -265,8 +265,8 @@ export const grammar = {
       ],
       status: "allowed",
       cite: [
-        { anchor: "hooks.md#extra-noun", quote: "To deny a place claim, close its landmark with `blul`, the [`u` join](joins.md#negation-u) on a `bl-` word, as `gul` denies a `/ɡ/` word." },
-        { anchor: "hooks.md#extra-noun", quote: "The denial is plain: the thing isn't at that place, and the sentence says nothing about where it is." },
+        { anchor: "hooks.md#extra-noun", quote: "`blul` is the [`u` join](joins.md#negation-u) on a `bl-` word, and it denies the place as `gul` denies a `/ɡ/` word." },
+        { anchor: "hooks.md#extra-noun", quote: "This is a plain denial: the thing isn't at that place, and the sentence says nothing about where it is." },
         { anchor: "hooks.md#extra-noun", quote: "With two landmarks before `blul`, you deny both, as with any `u` join" },
       ],
       accept: [
