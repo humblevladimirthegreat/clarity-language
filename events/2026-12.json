@@ -52756,5 +52756,381 @@
       "id": "rulings-compounds-pronouns",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T02:27:38.062Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T02:27:38.055Z",
+      "id": "rebase-conflict-report",
+      "kind": "taken-up"
+    },
+    "seq": 2960,
+    "subject": {
+      "id": "rebase-conflict-report",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:27:40.496Z",
+    "by": "runner",
+    "command": {
+      "id": "rebase-conflict-report",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 2961,
+    "subject": {
+      "id": "rebase-conflict-report",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:27:40.623Z",
+    "by": "runner",
+    "command": {
+      "id": "rebase-conflict-report",
+      "kind": "run-started"
+    },
+    "seq": 2962,
+    "subject": {
+      "id": "rebase-conflict-report",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:33:45.136Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-knowing-frames",
+      "kind": "phase-started"
+    },
+    "seq": 2963,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:34:09.756Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "ceiling": 70
+      },
+      "kind": "settings-set"
+    },
+    "seq": 2964,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T02:34:10.702Z",
+    "by": "runner",
+    "command": {
+      "id": "rebase-conflict-report",
+      "kind": "phase-started"
+    },
+    "seq": 2965,
+    "subject": {
+      "id": "rebase-conflict-report",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:34:12.903Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.42
+      },
+      "finished": "1",
+      "id": "rebase-conflict-report",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 40
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 39
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.42
+      }
+    },
+    "seq": 2966,
+    "subject": {
+      "id": "rebase-conflict-report",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:34:13.078Z",
+    "by": "runner",
+    "command": {
+      "id": "rebase-conflict-report",
+      "kind": "finishing"
+    },
+    "seq": 2967,
+    "subject": {
+      "id": "rebase-conflict-report",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:34:13.131Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T02:34:13.117Z",
+      "id": "rebase-conflict-report",
+      "kind": "step-begun",
+      "main": "ae77f1c10ed8426df3eb36d420bad76488bf9a5d",
+      "step": "retro",
+      "tip": "a97f0a48b164aed10167368311918a5e5b4ea58e"
+    },
+    "seq": 2968,
+    "subject": {
+      "id": "rebase-conflict-report",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:35:13.851Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "3",
+        "units": 0,
+        "usd": 6.28
+      },
+      "finished": "3",
+      "id": "rulings-knowing-frames",
+      "kind": "phase-ended",
+      "next": "4",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 40
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 39
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 6.28
+      }
+    },
+    "seq": 2969,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:35:47.933Z",
+    "by": "runner",
+    "command": {
+      "id": "rebase-conflict-report",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 40
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 40
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.48
+      }
+    },
+    "seq": 2970,
+    "subject": {
+      "id": "rebase-conflict-report",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:35:47.960Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T02:35:47.954Z",
+      "id": "rebase-conflict-report",
+      "kind": "step-begun",
+      "main": "ae77f1c10ed8426df3eb36d420bad76488bf9a5d",
+      "step": "rebase",
+      "tip": "8f96706894e93c48adeaf033b5734428e36f3123"
+    },
+    "seq": 2971,
+    "subject": {
+      "id": "rebase-conflict-report",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:35:48.044Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T02:35:48.033Z",
+      "id": "rebase-conflict-report",
+      "kind": "step-begun",
+      "main": "ae77f1c10ed8426df3eb36d420bad76488bf9a5d",
+      "step": "rebase",
+      "tip": "2aca831ce2a0c016c0fafa383b181a0af060c4f0"
+    },
+    "seq": 2972,
+    "subject": {
+      "id": "rebase-conflict-report",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:35:51.092Z",
+    "by": "runner",
+    "command": {
+      "id": "rebase-conflict-report",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 40
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 40
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 2973,
+    "subject": {
+      "id": "rebase-conflict-report",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:35:51.121Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T02:35:51.116Z",
+      "id": "rebase-conflict-report",
+      "kind": "step-begun",
+      "main": "ae77f1c10ed8426df3eb36d420bad76488bf9a5d",
+      "step": "merge",
+      "tip": "b2fe0d1562d0eab9d2d660e47e82edb273a6488d"
+    },
+    "seq": 2974,
+    "subject": {
+      "id": "rebase-conflict-report",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:35:51.226Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T02:35:51.221Z",
+      "id": "rebase-conflict-report",
+      "kind": "step-begun",
+      "main": "c884d0dff56a32de9652fe4707c7d596c270f35b",
+      "step": "fold",
+      "tip": "b2fe0d1562d0eab9d2d660e47e82edb273a6488d"
+    },
+    "seq": 2975,
+    "subject": {
+      "id": "rebase-conflict-report",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:35:51.242Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-knowing-frames",
+      "kind": "session-added",
+      "session": "a48edba4371279676"
+    },
+    "seq": 2976,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:35:52.742Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-knowing-frames",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 40
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 40
+        },
+        "shared": true,
+        "step": "rebase before phase 4",
+        "usd": 0.26
+      }
+    },
+    "seq": 2977,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:35:54.184Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T02:35:54.178Z",
+      "id": "rebase-conflict-report",
+      "kind": "step-begun",
+      "main": "c884d0dff56a32de9652fe4707c7d596c270f35b",
+      "step": "cleanup",
+      "tip": "b2fe0d1562d0eab9d2d660e47e82edb273a6488d"
+    },
+    "seq": 2978,
+    "subject": {
+      "id": "rebase-conflict-report",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:35:54.457Z",
+    "by": "runner",
+    "command": {
+      "id": "rebase-conflict-report",
+      "kind": "done"
+    },
+    "seq": 2979,
+    "subject": {
+      "id": "rebase-conflict-report",
+      "kind": "story"
+    }
   }
 ]
