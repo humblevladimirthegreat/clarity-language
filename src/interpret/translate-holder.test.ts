@@ -176,8 +176,11 @@ describe("translate: \`uom\` and its stance beside another word of yours (row 63
     assert.equal(await ask(["zazozon vowurol."], "yel zazozon vowurol uom thagom."), "yes");
     assert.equal(await ask(["zazozon vowurol uom thagom."], "yel zazozon vowurol uom thebam."), "yes");
     assert.equal(await ask(["zazozon vowurol uom thagom."], "yel zalazun vowurol uom thagom."), "unknown");
-    // A say word, hope or a holder after \`uom\` is not on the row, as in \`PASS_THROUGH\` (host.ts).
-    for (const q of ["yel zazozon vowurol uom hwuvul.", "yel zazozon vowurol uom theguyom.", "yel zazozon vowurol uom theyomalazun thagom."]) assert.equal(await ask(["zazozon vowurol."], q), "beyond", q);
+    // A say word, hope or a holder after \`uom\` stays the asker's too: the translator writes the pair to the notes.
+    for (const q of ["yel zazozon vowurol uom hwuvul.", "yel zazozon vowurol uom theguyom.", "yel zazozon vowurol uom theyomalazun thagom."]) {
+      assert.equal(await ask(["zazozon vowurol."], q), "yes", q);
+      assert.equal(await ask(["zalazun vowurol."], q), "unknown", q);
+    }
   });
 
   it("a command or a question turn claims nothing, with the pair as without it (item 14)", () => {

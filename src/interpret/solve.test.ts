@@ -288,9 +288,14 @@ describe("solve: limits", () => {
     assert.match((await clashes(log("clash", ["s1"]), { ...base, maxBytes: 100 })).refused ?? "", /too large/);
   });
 
-  it("a question with a frame that has no row is beyond", async () => {
-    // A *because* hinge on a question has no row (R4e-4 covers only if, only if and iff).
-    assert.equal((await follows(log("hinges", ["h3"]), q("zalazun vehohel thahum blarl zazozon vowurol."), base)).verdict, "beyond");
+  it("a question with a frame that has a statement row is asked inside the term the row writes", async () => {
+    // A *because* hinge on a question asks both claims and the `cause` between them, as its statement claims them.
+    const because = "zalazun vehohel thahum blarl zazozon vowurol.";
+    assert.equal((await follows(log("hinges", ["h3"]), q(because), base)).verdict, "unknown");
+    assert.equal((await follows(log("hinges", [], [because]), q(because), base)).verdict, "yes");
+    // A frame with no statement row is beyond, through the `left` entry the statement gets.
+    const a = await follows(log("hinges", ["h3"]), q("zodozel zual vowurol."), base);
+    assert.deepEqual([a.verdict, a.left.map((l) => l.key)], ["beyond", ["joinSeries:ua"]]);
   });
 
   it("splitAtom keeps strings and nested terms whole", () => {

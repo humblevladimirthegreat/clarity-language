@@ -17,6 +17,11 @@ export type TranslateOptions = {
    * NOTIONAL it asks inside the view its `supposition` link names (notional.md#notional-as-if-framing).
    */
   question?: ReadingId | undefined;
+  /**
+   * The reading a yes/no job asks (solve-questions.ts `prepare`), with an act word or without one: its own terms are
+   * kept in `Translation.asked`, and its `uom` pair stays the asker's, in the notes (contrary-to.md#contrary-to-stance).
+   */
+  asked?: ReadingId | undefined;
 };
 
 /**
@@ -127,6 +132,11 @@ export type Translation = {
   readings: ReadingId[];
   /** Ground claim terms (stated, derived through a list or a universal, and nested) and their claims. */
   terms: Map<string, TermSource>;
+  /**
+   * The terms the asked reading (`TranslateOptions.asked`) pooled, each with its own claim: `terms` keeps the first
+   * reading that wrote a text, so a question's term a statement wrote first has the statement's claim there.
+   */
+  asked: Map<string, TermSource>;
   /** `c(Id)` (a hinge's condition), `o(Id)` (its outcome), `i(Id, K)` (an item of a whole-list denial) and their claims. */
   slots: Map<string, TermSource>;
   /** Readings the program left out, each with why. */
@@ -136,10 +146,11 @@ export type Translation = {
   /** Each wrapped reading's wrap (a holder's view, a say word), so a question with the same wrap is matched inside it. */
   wraps: Map<ReadingId, Wrap>;
   /**
-   * Each reading's witness lines: the facts its first-mention nouns bring (kind, count, details) and a first-mention
-   * holder's kind, never its claim. A question keeps only these on (solver.md#jobs).
+   * Each reading's witness lines, with how many times each is written as one: the facts its first-mention nouns bring
+   * (kind, count, details) and a first-mention holder's kind. A question keeps only these on, and a line the reading
+   * writes more times than that is its claim too, an existence claim (solver.md#jobs).
    */
-  witnesses: Map<ReadingId, Set<string>>;
+  witnesses: Map<ReadingId, Map<string, number>>;
   /** Each holder term and its English possessive (*Azozon's*), for a reply that names whose view clashes. */
   holders: Map<string, string>;
   /** Each reading in the program: its parts and the ones its rows used (all of them, or it would be in `left`). */
