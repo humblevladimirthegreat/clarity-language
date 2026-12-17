@@ -3,7 +3,7 @@
   "checker": null,
   "contextThreshold": null,
   "fableOverride": false,
-  "forceNext": null,
+  "forceNext": "rulings-knowing-frames",
   "haltOnPark": false,
   "owner": null,
   "parallel": 2,

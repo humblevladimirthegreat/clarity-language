@@ -1,12 +1,56 @@
 {
   "created": "2026-12-16T21:49:13.145Z",
   "life": {
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.66
+      }
+    ],
     "finished": [],
+    "park": {
+      "at": "2026-12-17T00:39:51.309Z",
+      "by": "phase",
+      "decisions": [
+        {
+          "answer": {
+            "accepted": true,
+            "at": "2026-12-17T00:42:06.215Z",
+            "text": "(a). It keeps the check as strict (the spec module must still do no work), matches the existing bundled `cli-args.ts` exception, and lets the story reach the soft target; (b) leaves the file far over 800 lines."
+          },
+          "confidence": "medium",
+          "n": 1,
+          "recommendation": "(a). It keeps the check as strict (the spec module must still do no work), matches the existing bundled `cli-args.ts` exception, and lets the story reach the soft target; (b) leaves the file far over 800 lines.",
+          "text": "**Where `backlog`'s spec may live.** Both CLI lints (`lintCliEntries` in `scripts/lib/cli-entry-lint.ts`, `repoSpecs` in `scripts/lib/script-specs.ts`) require the package script's entry file to call `defineCli(` itself, so moving the `cli` spec to `scripts/lib/backlog-cli.ts` fails `lint:cli-entries` and the meta-docs flag check.\n   - (a) Teach `lint:cli-entries` and `repoSpecs` to follow an entry's import of a module that calls `defineCli(` (reading that module whole for work, as a bundled `cli-args.ts` is read), and say so in `code-layout.md#script-arguments`; then move as the story says.\n   - (b) Keep `cli` (the `defineCli` call, about 445 lines) in `scripts/backlog.ts` and move only the types and the parse; `backlog.ts` stays about 1200 lines, with banners.\n   - (c) Turn the story down; add banners to `scripts/backlog.ts` and `scripts/backlog.test.ts` only.\n\n   **Class:** blocking, Weaker checks.\n   **Recommendation (medium):** (a). It keeps the check as strict (the spec module must still do no work), matches the existing bundled `cli-args.ts` exception, and lets the story reach the soft target; (b) leaves the file far over 800 lines."
+        }
+      ],
+      "lifted": "2026-12-17T00:42:06.215Z",
+      "phase": "1"
+    },
     "phase": "1",
     "phases": [
       "1"
     ],
-    "rest": false,
+    "rest": true,
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 34
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 33
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.66
+      }
+    ],
     "status": "running",
     "takenUp": "2026-12-17T00:34:04.118Z"
   },
