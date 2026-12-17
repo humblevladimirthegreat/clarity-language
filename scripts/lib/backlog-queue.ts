@@ -246,8 +246,8 @@ export type PickRead = { pick: StoryPick; stopped: Story[] };
  * carried on nor started. The stories in the cloud or claimed by a session build count as under way for the slot
  * checks, as does every story under way outside the slots but a parked one. A story in
  * the cloud or claimed is never taken up. A new
- * story is passed over with its reason when the slot checks hold it back beside a story under way (`slotBlock`: no story
- * beside a refill story but another refill, no refill story beside any but refills), or when it is global and `parallel` is above 1
+ * story is passed over with its reason when the slot checks hold it back beside a story under way (`slotBlock`: a refill
+ * story and a story of the standing epic it refills never run side by side), or when it is global and `parallel` is above 1
  * (`parallelBlock`); among the rest, a story whose areas are free beside the stories under way comes first
  * (`areaFirst`). A held cloud launch never holds back a story named in its own `by` (`exceptCloudHolders`), so a
  * parked blocker it waits for can still be resumed. Writes nothing.
@@ -332,15 +332,13 @@ export function pickSettings(root: string): { parallel: number; prioritize: Prio
 /**
  * What each of the runner's `parallel` slots holds or would start now: the stories `ctx.busy` first, one slot each
  * (all of them, even past `parallel`), then for each free slot the runner's pick (`pickStory`) with the stories in the
- * slots before it busy, so the slot checks and the area preference count them. No story but another refill is picked
- * beside a refill story picked.
+ * slots before it busy, so the slot checks and the area preference count them.
  */
 export function fillSlots(backlog: Backlog, ctx: PickContext): SlotPick[] {
   const slots: SlotPick[] = ctx.busy.map((story) => ({ kind: "under-way", story }));
   const taken: Story[] = [...ctx.busy];
   while (slots.length < ctx.parallel) {
-    const beside = slots.some(isRefillPick) ? "no story but a refill starts beside a refill" : "no story passes the slot checks";
-    const slot = slotPick(pickStory(backlog, { ...ctx, busy: taken }).pick, taken.length ? beside : "no story is ready");
+    const slot = slotPick(pickStory(backlog, { ...ctx, busy: taken }).pick, taken.length ? "no story passes the slot checks" : "no story is ready");
     slots.push(slot);
     if (slot.kind === "story") taken.push(slot.story);
   }

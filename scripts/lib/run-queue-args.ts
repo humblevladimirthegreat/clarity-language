@@ -102,7 +102,7 @@ export const QUEUE_SPEC = {
       help:
         "how many stories may be under way at once, 1 (the default) to 5: another starts in its own slot when `next`\n" +
         "finds one that shares no epic and no `after` path with any story under way, and no refill story runs beside\n" +
-        "a story but another refill. Each slot gets the whole leaf cap; the slots' writes in the main checkout and their merges go\n" +
+        "a story of the standing epic it refills. Each slot gets the whole leaf cap; the slots' writes in the main checkout and their merges go\n" +
         "one at a time. A stop in one slot stops the runner once the other stories' running steps finish",
     },
     "fable-override": {

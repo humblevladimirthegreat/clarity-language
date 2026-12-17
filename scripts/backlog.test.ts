@@ -524,7 +524,7 @@ describe("backlog: standing epics", () => {
     }
   });
 
-  it("runs a written refill story by its priority, ends --count at it, and starts no story beside it", () => {
+  it("runs a written refill story by its priority, ends --count at it, and starts a story beside it", () => {
     const refill = lone("s-refill-2026-12-05", { priority: 0.5, kind: "refill", standing: "s.md" });
     standingCheckout([refill, lone("l", { priority: 2 })]);
     rmSync(join(root, EPICS_DIR, "e.md"));
@@ -533,7 +533,7 @@ describe("backlog: standing epics", () => {
     assert.deepEqual(cli("next", "--slots", "--parallel", "2", "--count", "3").lines, [
       "parallel 2 (--parallel)",
       "slot 1: s-refill-2026-12-05 (lone, p0.5, areas tooling) next",
-      "slot 2: free: no story but a refill starts beside a refill",
+      "slot 2: l (lone, p2, areas tooling) next, sharing area tooling with s-refill-2026-12-05",
     ]);
   });
 

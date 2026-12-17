@@ -137,29 +137,26 @@ describe("underWayNow", () => {
     assert.equal(calls, 1);
   });
 
-  it("fillSlots: starts no story but another refill beside a refill story it picks", () => {
+  it("fillSlots: starts a story beside a refill story it picks, but not one of the epic it refills", () => {
     const slots = fillSlots(of(ready("r", 1, true), ready("a", 2)), ctx(2));
     assert.deepEqual(
       slots.map((s) => (s.kind === "none" ? s.reason : s.story.id)),
-      ["r", "no story but a refill starts beside a refill"],
+      ["r", "a"],
     );
-    const two = fillSlots(of(ready("r", 1, true), ready("a", 2), ready("q", 3, true)), ctx(3));
+    const own = fillSlots(of(ready("r", 1, true), { ...ready("o", 2), epic: "opt.md" }), ctx(2));
     assert.deepEqual(
-      two.map((s) => (s.kind === "none" ? s.reason : s.story.id)),
-      ["r", "q", "no story but a refill starts beside a refill"],
+      own.map((s) => (s.kind === "none" ? s.reason : s.story.id)),
+      ["r", "no story passes the slot checks"],
     );
   });
 
-  it("fillSlots: passes a refill story over while a story is under way", () => {
+  it("fillSlots: starts a refill story beside a story under way", () => {
     const busy = ready("b", 0.5, false, true);
     const slots = fillSlots(of(busy, ready("r", 1, true), ready("a", 2)), { ...ctx(2), busy: [busy] });
     assert.deepEqual(
       slots.map((s) => (s.kind === "none" ? s.reason : s.story.id)),
-      ["b", "a"],
+      ["b", "r"],
     );
-    const pick = slots[1]!;
-    assert.ok(pick.kind === "story");
-    assert.deepEqual(pick.result!.passedOver.find((i) => i.name === "r")?.stories[0]?.blocks, [{ kind: "waiting", text: "a refill" }]);
   });
 
   it("queueAhead: ends the list at a refill story", () => {
@@ -222,7 +219,7 @@ describe("pickStory", () => {
     assert.equal(picked(b, { ...ctx(), forceNext: "gone" }), "start first", "a story that does not exist");
     assert.equal(picked(b, { ...ctx(1, null, { forced: stopped() }), forceNext: "forced" }), "start first", "a stopped story waits for resume");
     const r = ready("r", 9, true);
-    assert.equal(picked(of(ready("a", 1), r), { ...ctx(), busy: [ready("x", 5)], forceNext: "r" }), "start a", "the slot checks still hold it");
+    assert.equal(picked(of(ready("a", 1), r), { ...ctx(), busy: [{ ...ready("x", 5), epic: "opt.md" }], forceNext: "r" }), "start a", "the slot checks still hold it");
   });
 
   it("forceNextWaits names a forced story's blocks, or none when it is ready", () => {

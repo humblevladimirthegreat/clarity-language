@@ -180,8 +180,8 @@ const CLEARS: Record<BlockKind, string> = {
 /** One story that blocks a claim: its id, its kind, and the refusal's text for it (the reason and the story's state). */
 export type Block = { id: string; kind: BlockKind; text: string };
 
-/** A refill or global story's name in a refusal line. */
-const aloneName = (s: Story): string => (s.kind === REFILL_KIND ? `refill ${s.id}` : `global story ${s.id}`);
+/** A global story's name in a refusal line. */
+const aloneName = (s: Story): string => `global story ${s.id}`;
 
 /**
  * The kind and state of story `other`, which blocks the claim: a live run (in the running runner's lock, a fired cloud
@@ -212,7 +212,7 @@ function blockState(root: Checkout, other: Story, deps: SessionBuildDeps): { kin
 
 /**
  * The stories that block claiming `candidate` (`by`, the slot checks' blockers among `underWay`), each with its kind
- * and text, grouped by kind in `BLOCK_KINDS` order. A refill or global story, on either side, is of kind `alone`.
+ * and text, grouped by kind in `BLOCK_KINDS` order. A global story, on either side, is of kind `alone`.
  */
 export function claimBlocks(root: Checkout, backlog: Backlog, candidate: Story, by: readonly string[], deps: SessionBuildDeps): Block[] {
   const blocks = by.flatMap((id): Block[] => {
@@ -270,7 +270,7 @@ async function worktreeFor(root: Checkout, story: Story, deps: SessionBuildDeps)
 /**
  * `<id> --session [--force "<reason>"]`, and `--again` on a story with no claim (§2): the launch checks
  * (`launchBlock` with `session`), the doctor's stops about the story, the slot checks (refused with `refusalLines`, exit 2,
- * unless `force` passes them all, a refill or global story's included), the run worktree, a refill's take-up, the reading,
+ * unless `force` passes them all, a global story's included), the run worktree, a refill's take-up, the reading,
  * and `session-claimed`. Prints the worktree's path and returns the exit code.
  */
 async function claim(root: Checkout, args: SessionBuildArgs, session: string, deps: SessionBuildDeps): Promise<number> {

@@ -176,23 +176,19 @@ describe("run-queue-slots", () => {
     assert.deepEqual(blockers(b, "b", "d", "a", "c"), { why: "after path to a", by: ["a", "c"] });
   });
 
-  it("holds a refill, and any story while a refill is under way, and names them", () => {
-    const b = checkout([lone("r", { kind: REFILL_KIND }), lone("x"), lone("y"), story("e1"), story("e2")]);
-    assert.equal(block(b, "r", "x"), "a refill");
-    assert.equal(block(b, "x", "r"), "refill r under way");
-    assert.equal(block(b, "x", "y"), null);
-    assert.deepEqual(blockers(b, "x", "y", "r"), { why: "refill r under way", by: ["r"] });
-    assert.deepEqual(blockers(b, "r", "x", "y"), { why: "a refill", by: ["x", "y"] });
-    assert.deepEqual(blockers(b, "e2", "r", "e1"), { why: "same epic as e1", by: ["r", "e1"] });
-  });
-
-  it("lets two refills run beside each other, but not beside another story or a global refill", () => {
-    const b = checkout([lone("r", { kind: REFILL_KIND }), lone("q", { kind: REFILL_KIND }), lone("g", { kind: REFILL_KIND, global: true }), lone("x")]);
+  it("lets a refill run beside any story but one of the standing epic it refills, either way, and beside another refill", () => {
+    const refill = (id: string, spec: StorySpec = {}): Story => lone(id, { kind: REFILL_KIND, standing: "opt.md", ...spec });
+    const b = checkout([refill("r"), refill("q"), refill("u", { standing: "fu.md" }), refill("g", { global: true }), lone("x"), story("o1", { epic: "opt.md" }), story("e1"), story("e2")]);
+    assert.equal(block(b, "r", "x"), null);
+    assert.equal(block(b, "x", "r"), null);
     assert.equal(block(b, "r", "q"), null);
-    assert.equal(block(b, "q", "r"), null);
-    assert.deepEqual(blockers(b, "r", "q", "x"), { why: "a refill", by: ["x"] });
-    assert.deepEqual(blockers(b, "x", "q", "r"), { why: "refill q under way", by: ["q", "r"] });
-    assert.equal(block(b, "r", "g"), "a refill");
+    assert.equal(block(b, "r", "u"), null);
+    assert.equal(block(b, "u", "o1"), null);
+    assert.equal(block(b, "r", "o1"), "refill of opt.md, its story o1 under way");
+    assert.equal(block(b, "o1", "r"), "refill r of its epic under way");
+    assert.deepEqual(blockers(b, "r", "x", "o1", "e1"), { why: "refill of opt.md, its story o1 under way", by: ["o1"] });
+    assert.deepEqual(blockers(b, "e2", "r", "e1"), { why: "same epic as e1", by: ["e1"] });
+    assert.equal(block(b, "r", "g"), "global story g under way");
   });
 
   it("holds a global story beside any other, and any story while a global one is under way", () => {

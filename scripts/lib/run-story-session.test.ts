@@ -75,11 +75,11 @@ describe("run-story --session", () => {
     assert.ok(existsSync(join(wt, "work.txt")));
   });
 
-  /** Stories of each kind under way beside `c`, of epic `e.md`: `a` fired in the cloud, `b` stopped, `d` a held launch, and `r` a refill when `refill`. */
+  /** Stories of each kind under way beside `c`, of epic `e.md`: `a` fired in the cloud, `b` stopped, `d` a held launch, and `r` a refill of `e.md` when `refill`. */
   const blockers = (refill: boolean): void => {
     const stop = { reason: "tests failed\nmore", at: "2026-12-09T12:00:00Z" };
     const list = [inEpic("c"), inEpic("a", { status: "running" }), inEpic("b", { status: "running" }), inEpic("d")];
-    if (refill) list.push(lone("r", { status: "running", kind: REFILL_KIND } as StorySpec));
+    if (refill) list.push(lone("r", { status: "running", kind: REFILL_KIND, standing: "e.md" } as StorySpec));
     put(root, list, { b: { phases: ["1"], phase: "3", stop } });
     seedCloud(root, "a");
     seedCloud(root, "d", { held: { by: ["a"], why: "same epic as a", since: SEED_AT, ceiling: null } });
@@ -94,8 +94,8 @@ describe("run-story --session", () => {
     assert.equal(rows.length, 4, w.lines.join("\n"));
     assert.match(rows[0]!, /^same epic as a: in the cloud, fired .* ago \| \(wait, or build another story\)$/);
     assert.equal(rows[1], 'same epic as b: stopped 2 days ago (tests failed) | (--force "<reason>" if it is idle)');
-    assert.equal(rows[2], 'same epic as d: held cloud launch, waiting on a | (--force "<reason>", or cancel the launch)');
-    assert.equal(rows[3], 'refill r under way | (--force "<reason>" if it may run beside it)');
+    assert.equal(rows[2], 'refill r of its epic under way: idle at phase 1 | (--force "<reason>" if it is idle)');
+    assert.equal(rows[3], 'same epic as d: held cloud launch, waiting on a | (--force "<reason>", or cancel the launch)');
     assert.deepEqual([w.made, claimOf(root, "c")], [[], null]);
   });
 
@@ -103,8 +103,8 @@ describe("run-story --session", () => {
     blockers(true);
     const w = fakes(root);
     assert.equal(await sessionBuild(root, args("c", { force: "the user says b is idle" }), w.deps), 0, w.lines.join("\n"));
-    assert.deepEqual(claimOf(root, "c")!.forced, { by: ["a", "b", "d", "r"], why: "the user says b is idle" });
-    assert.match(w.lines[0]!, /c claimed by force beside a, b, d, r \(the user says b is idle\)/);
+    assert.deepEqual(claimOf(root, "c")!.forced, { by: ["a", "b", "r", "d"], why: "the user says b is idle" });
+    assert.match(w.lines[0]!, /c claimed by force beside a, b, r, d \(the user says b is idle\)/);
   });
 
   it("claims a global story by force beside a story under way, and a story by force beside a global one", async () => {

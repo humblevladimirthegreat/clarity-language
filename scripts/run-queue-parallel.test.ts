@@ -199,7 +199,7 @@ describe("run-queue parallel slots", () => {
     assert.equal(await run, 0);
   });
 
-  it("starts no story beside a refill story under way", async () => {
+  it("starts a story beside a refill story under way, and a refill beside a story", async () => {
     const w = parallelWorld([]);
     const id = REFILL_STORY.id;
     mkdirSync(join(w.root, EPICS_DIR), { recursive: true });
@@ -215,29 +215,11 @@ describe("run-queue parallel slots", () => {
     };
     const release = w.gate(id, "1");
     const run = new QueueRun(w.deps, { resume: false }).run();
-    await until(() => w.lines.some((l) => l.includes(`${id} phase 1 (cap 6) starts`)));
-    assert.ok(w.started.every((s) => s.startsWith(`${id}:`)), "two waits for the refill");
-    // Ends the run once the refill has merged, before two could start.
-    w.limits = limitsOf({ ceiling: 98, stories: 1 }, { parallel: 2 });
+    await until(() => w.started.includes("two:1"));
+    assert.ok(w.started.includes(`${id}:1`), "the refill and two run side by side");
     release();
     assert.equal(await run, 0, w.lines.join("\n"));
-    assert.deepEqual(w.merges, [id]);
-  });
-
-  it("holds a refill story while a story is under way", async () => {
-    const w = parallelWorld(["one"]);
-    mkdirSync(join(w.root, EPICS_DIR), { recursive: true });
-    writeFileSync(join(w.root, EPICS_DIR, "opt.md"), STANDING_EPIC);
-    putStory(w.root, REFILL_STORY);
-    const release = w.gate("one", "1");
-    const run = new QueueRun(w.deps, { resume: false }).run();
-    await until(() => w.lines.some((l) => l.includes(`${REFILL_STORY.id}`) && l.includes("a refill")));
-    assert.ok(w.started.every((s) => s.startsWith("one:")), "the refill waits for one");
-    // Ends the run once one has merged, before the refill could start.
-    w.limits = limitsOf({ ceiling: 98, stories: 1 }, { parallel: 2 });
-    release();
-    assert.equal(await run, 0, w.lines.join("\n"));
-    assert.deepEqual(w.merges, ["one"]);
+    assert.deepEqual([...w.merges].sort(), [id, "two"].sort());
   });
 
   it("passes over a global story while parallel is above 1, and runs it alone once parallel is 1", async () => {
@@ -332,15 +314,13 @@ describe("run-queue parallel slots", () => {
     assert.deepEqual([...w.merges].sort(), ["one", "two"]);
   });
 
-  it("fills a free slot at the next read once a refill a session build claimed beside a story lands, while the story still runs", async () => {
+  it("fills a free slot at the next read once a global story a session build claimed beside a story lands, while the story still runs", async () => {
     const w = parallelWorld(["one"]);
-    mkdirSync(join(w.root, EPICS_DIR), { recursive: true });
-    writeFileSync(join(w.root, EPICS_DIR, "opt.md"), STANDING_EPIC);
-    const refill = { ...REFILL_STORY, status: "running" as const };
+    const refill = { ...loneOf("g", { priority: 2 }), global: true, status: "running" as const };
     const release = w.gate("one", "1");
     const run = new QueueRun(w.deps, { resume: false }).run();
     await until(() => w.started.includes("one:1") && w.ticks.length > 0);
-    // A session build forced beside one claims the refill, and two becomes ready while it is under way.
+    // A session build forced beside one claims global story g, and two becomes ready while it is under way.
     putStory(w.root, refill, { phases: ["1"], phase: "1" });
     seedSessionBuild(w.root, refill.id);
     addLone(w, "two", 3);
@@ -349,9 +329,9 @@ describe("run-queue parallel slots", () => {
       w.tickNow();
       await until(() => w.ticks.length >= i);
     }
-    assert.deepEqual(w.started, ["one:1"], "two waits for the refill");
-    assert.deepEqual(w.lines.slice(lines), [], "no pick logged while the refill is under way");
-    // The session build lands the refill: its claim goes and the story is done.
+    assert.deepEqual(w.started, ["one:1"], "two waits for g");
+    assert.deepEqual(w.lines.slice(lines), [], "no pick logged while g is under way");
+    // The session build lands g: its claim goes and the story is done.
     seedSessionBuild(w.root, refill.id, null);
     putStory(w.root, { ...refill, status: "done" });
     w.tickNow();

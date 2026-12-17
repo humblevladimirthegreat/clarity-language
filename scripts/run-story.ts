@@ -117,7 +117,7 @@ export const cli = defineCli({
         "exit 2 a story the launch checks refuse (no such story, done, in the cloud, claimed already, not ready but for\n" +
         "its priority; neither cloud-safe nor refill is checked), one the doctor has a stop about, and one the slot\n" +
         "checks block beside a story under way, printing each blocking story grouped by kind (a live run, a stopped or\n" +
-        "idle story, a held cloud launch, a refill or global story under way) with its state and the step that clears\n" +
+        "idle story, a held cloud launch, a global story under way) with its state and the step that clears\n" +
         "it. Then make or keep the run worktree on `run/<id>`, sync its packages, do a refill's take-up commit, take a\n" +
         "window reading, write the record's `sessionBuild` part with the session's id (`RUN_STORY_SESSION`, which the\n" +
         "session hook sets; refused when it is unset or names no transcript of this repo), move the story to its phase,\n" +
@@ -150,7 +150,7 @@ export const cli = defineCli({
       type: "string",
       value: "REASON",
       check: (value) => value.trim() !== "" || "the user's reason",
-      help: "with --session or --session --again: claim past every block, a refill or global story's included, recording `forced` with the user's reason (required)",
+      help: "with --session or --session --again: claim past every block, a global story's included, recording `forced` with the user's reason (required)",
     },
     footprint: {
       type: "string",
