@@ -1,16 +1,16 @@
 # Handoff: rulings-hooks-and-joins
 
-**Status:** IN PROGRESS, 2026-12-17, phase 5 done: C1, C1b, C2, C6, C3 and C4 (a span as a `bl-` word's body) are committed; phase 6 starts at C5.
+**Status:** IN PROGRESS, 2026-12-17, phase 6 done: C1, C1b, C2, C6, C3, C4 and C5 (a group as an *or* option or a denied item, `grp(Id, K)`) are committed; phase 7 starts at C7.
 
 Story `rulings-hooks-and-joins.md`, of the audited epic `idea-rulings.md` (`idea-rulings.md#how-a-ruling-lands`, `idea-rulings.md#checks`). Start records: the verify baseline with `--harness` (the `engine-diff` record of the fork from `main`, 905c2998e) and `npm run sweep -- --save`, both taken before the first edit.
 
 ## Work map
 
-Clusters run in this order: C5, C7, C8. C1 (D2, D5), C1b (D6), C2 (D3), C6 (D11), C3 (D4) and C4 (D7, D8, D9) are done. Sizes are `outline --cluster` over the ranges under **Clusters left**; tests, example rewrites and regenerated views come on top.
+Clusters run in this order: C7, C8. C1 (D2, D5), C1b (D6), C2 (D3), C6 (D11), C3 (D4), C4 (D7, D8, D9) and C5 (D10) are done. Sizes are `outline --cluster` over the ranges under **Clusters left**; tests, example rewrites and regenerated views come on top.
 
 | Item | What it asks | Cluster | State |
 |------|--------------|---------|-------|
-| D1 | each ruling on its grammar row, page and engine to match; a ledger line for each ruling that is not autonomous | C1b, C2, C3, C4, C5, C6, C7 | open (the C1, C1b, C2, C6, C3 and C4 rulings landed) |
+| D1 | each ruling on its grammar row, page and engine to match; a ledger line for each ruling that is not autonomous | C1b, C2, C3, C4, C5, C6, C7 | open (the C1, C1b, C2, C6, C3, C4 and C5 rulings landed; C7's is left) |
 | D2 | a free hook's time `blarl` is a time landmark, with a test; `hooked-joins.md#hooked-joins-point-back` names it; ledger line | C1 | holds |
 | D3 | the reader hosts an as-of resume's snapshot, `interpreter.md` sentence, the realizer writes a hosted resume bare; round trip on the `as-of.md` examples; ledger line | C2 | holds |
 | D4 | one A rule in the box on `hooks.md#closed-open`; `same-role-words.md#same-role-words` and its summary follow; the reject witness and the chain reading; *load-bearing* ledger line | C3 | holds |
@@ -19,12 +19,12 @@ Clusters run in this order: C5, C7, C8. C1 (D2, D5), C1b (D6), C2 (D3), C6 (D11)
 | D7 | the idea's three sentences are `accept` witnesses of the row that teaches a span after `bl-`, each parsing with the span as the `bl-` word's body | C4 | holds |
 | D8 | the owning sections teach it with an example each, and say how a mention span and a foreign-name span read after `bl-` | C4 | holds |
 | D9 | the reader places the span body; round trip on the new examples | C4 | holds |
-| D10 | the solver reads a group as an *or* option and as a denial item through `grp(Id, K)`; `sweep -- --diff` drops the three `noRow clauseJoin`; fixture with a question each; ledger line | C5 | open |
+| D10 | the solver reads a group as an *or* option and as a denial item through `grp(Id, K)`; `sweep -- --diff` drops the three `noRow clauseJoin`; fixture with a question each; ledger line | C5 | holds |
 | D11 | `xual`, `xuel` and `-r` joining two clauses are reject witnesses of an `open` reservation row, rendered into `unassigned-reserved.md`; `joins.md#clause-joins` says they join no clauses | C6 | holds |
 | D12 | `yaol.` and `xezem zazozon vehohel.` first in a conversation, and a linker, discourse hook or polar word right after a goodbye and at the start of a quote, are `reject` witnesses of the row citing `sentence-linkers.md#past-a-period`; the parser rejects each | C7 | open |
 | D13 | `sentence-linkers.md#past-a-period` names the rejection, and `word-reach.md#past-the-period` agrees | C7 | open |
 | D14 | each doc example the rejection broke is rewritten or marked as an error | C7 | open |
-| D15 | `npm run sweep -- --diff` shows no move but those of this story's solver rows | C5, C8 | open |
+| D15 | `npm run sweep -- --diff` shows no move but those of this story's solver rows | C8 | open (C5's own move is under **Facts**) |
 | D16 | `npm run engine-diff -- --diff` shows only the differences the rulings name | C8 | open |
 | D17 | `grammar-rows -- --check`, `unassigned-rows -- --check` pass, `grammar-rows -- --rulings` reads the ledger lines | C8 | open |
 | D18 | `npm run round-trip -- --check` passes | C8 | open |
@@ -43,6 +43,7 @@ Clusters run in this order: C5, C7, C8. C1 (D2, D5), C1b (D6), C2 (D3), C6 (D11)
 - D7: phase 5. The accept witnesses `zanaxageran gorel bl<loans>.`, `zazozon vowurol. zanaxageran hewem bl<loans>.` and `zazozon gorel bl@<Sam>.` (and two more) on `word.bl` (`src/grammar/clause/core.ts`), which cites the two new sentences of `spans.md#pos`, and `src/parse/parse.test.ts` (*spans.md#pos: a span is a bl- word's body, right after its host*). The idea's `hewem` sentence has no verb, so alone it is a short reply with no sentence before it (`shortReplyNoSentence`); its witness has a sentence before it.
 - D8: phase 5. The closing paragraph and two examples of `spans.md#pos` (`zagayul gorel bl@<Sam>.`, `zodozel vezuvel hewem bl<koala>.`) and its summary; ledger lines 24 (`band`) and 25 (`meaning`). It is the one owning section that can teach it (see **Decisions settled**).
 - D9: phase 5. `src/interpret/read.test.ts` (*spans.md#pos: a span after bl- is the literal its host's detail hosts …*); the reader needed no change. `round-trip -- --lower`: ok 2412 → 2415 (the two new examples and C3's chain example).
+- D10: phase 6. `groupItem` (`src/interpret/translate-links.ts`), the fixture `src/interpret/fixtures/solve-clauses.txt` (`cg1` to `cg3` the story's three sentences, `cg4` a denial over a group) with its golden, and `src/interpret/translate-clauses.test.ts` (*a group as an item of an *or* list or a denial*), which asks a question of each; `sweep -- --diff`: `noRow clauseJoin` 45 → 41. The ledger line is the story's last, on `sentence.clause.midJoin`.
 
 ## Closed files
 
@@ -55,28 +56,24 @@ Clusters run in this order: C5, C7, C8. C1 (D2, D5), C1b (D6), C2 (D3), C6 (D11)
 - `src/grammar/relations/same-role.ts`, `src/grammar/hooks/core.ts`, `docs/grammar/beginner/hooks.md`, `docs/grammar/intermediate/same-role-words.md`, `src/parse/invalid-forms.test.ts` (C7 adds its own pairs there), `src/lint/word-order.ts`, `src/lint/word-order.test.ts`
 - `src/parse/mark-context.ts`, `src/parse/span-scan.ts`, `src/parse/gloss-tree.ts`, `src/parse/parse.test.ts`, `src/grammar/clause/core.ts`, `docs/grammar/beginner/spans.md`, `docs/grammar/beginner/clause.md` (only its `#extra-nouns` stamp, by the render)
 - `src/parse/enforce.ts`, `docs/grammar/beginner/joins.md`, `docs/grammar/intermediate/verb-and-stance-joins.md`, `src/grammar/ids.generated.ts` (by `npm run grammar-sets -- --write`, after any new rejection id)
+- `src/interpret/translate-links.ts`, `src/interpret/translate.ts`, `src/interpret/translate-clauses.test.ts`, `src/interpret/accounting.test.ts`, `src/grammar/joins/clauses.ts`, `src/interpret/fixtures/solve-clauses.txt`, `src/interpret/fixtures/solve-clauses.lp`
 
 ## Clusters left
 
-By phase 4's and phase 5's measure a cluster costs three to five times its `outline --cluster` size in context (C3: 32k sized, about 95k spent; C4: 17k sized, about 90k spent, the probes and the checks' output on top of the reads), so phase 6 sizes C5 and C7 with that and takes C7 only if both fit.
+By the measure of phases 4 to 6 a cluster costs three to nine times its `outline --cluster` size in context (C3: 32k sized, about 95k spent; C4: 17k sized, about 90k spent; C5: 10k sized, about 95k spent, the probes and the checks' output on top of the reads), so phase 7 takes C7 alone unless much is left after it, and C8 may need a phase of its own.
 
-1. **C5, a group in an *or* list or a denial** (D10, D15, part of D1, which each cluster through C7 settles for its own rulings; ~10k).
-   - `src/interpret/translate-links.ts:290-456` (`clauseLists`, `clauseList`), `src/interpret/translate-helpers.ts:1-50` (`RESERVED`), `src/grammar/joins/clauses.ts:185-220` (the `clauseList` solve entries; row 62's program text ends *Left: an *or* list or a denial over a group, …*, which C5 rewrites), `src/interpret/accounting.test.ts:41-43` and the last test of `src/interpret/translate-clauses.test.ts` (both pin the group cases as `noRow clauseJoin`, which C5 turns into kept readings with a question each), the row's fixture (per `docs/meta/solver.md#adding-a-row`), `docs/meta/solver.md` (the table line)
-   - `src/grammar/agent-rulings.tsv` (one line, *flagged*, *tentative*)
-2. **C7, a linker with no sentence before it** (D12, D13, D14; ~27k, plus the example and test rewrites).
+1. **C7, a linker with no sentence before it** (D12, D13, D14, and the last part of D1, its own ruling; ~27k, plus the example and test rewrites).
    - `src/parse/enforce-structure.ts:870-975` (`enforceVerbless`, where `shortReplyNoSentence` is raised), `src/parse/verbless.ts` (`sentenceBeforeReply`, 46-), `src/grammar/fill-ask.ts:120-165` (`shortReplyNoSentence` and the new row)
    - pages: `docs/grammar/intermediate/sentence-linkers.md:94-172` (`#past-a-period`), `docs/grammar/intermediate/word-reach.md:283-383` (`#past-the-period`), `docs/meta/unassigned-reserved.md`, `docs/meta/design-decisions.md` (D-81, if the rejection takes its reason)
    - breakage: `node scripts/find.mjs --from HEAD --count` with the rejection in the tree, the count recorded here; tests and fixtures under `src` that open a text with a linker, a discourse hook or a polar word (`grep -rlE` first)
    - `src/grammar/agent-rulings.tsv` (one line)
-3. **C8, closing checks** (D15, D16, D17, D18, D19, D20): `npm run sweep -- --diff`, `npm run engine-diff -- --diff`, `npm run grammar-rows -- --check`, `--render --write`, `--rulings`, `--confirm` for each broken stamp, `npm run unassigned-rows -- --check`, `npm run round-trip -- --check`, the style tail (`style-editor`) over the grammar prose the story touched, and the full `verify`.
+2. **C8, closing checks** (D15, D16, D17, D18, D19, D20): `npm run sweep -- --diff`, `npm run engine-diff -- --diff`, `npm run grammar-rows -- --check`, `--render --write`, `--rulings`, `--confirm` for each broken stamp, `npm run unassigned-rows -- --check`, `npm run round-trip -- --check`, the style tail (`style-editor`) over the grammar prose the story touched, and the full `verify`.
 
 ## Open files
 
 - `src/parse/resolve.ts`: C1 and C1b are done and tested. C7 reads `sentenceBeforeReply` there (find it by name: C1b added about 50 lines above it) and may not need an edit.
 - `src/interpret/read.test.ts`: C1b's, C2's, C3's and C4's tests are done.
-- `src/interpret/translate-links.ts`: C1b changed one line of `resumedDetails`; C5 edits `clauseLists` and `clauseList`.
-- `src/grammar/agent-rulings.tsv`: lines 16 to 21, 24 and 25 are this story's; each later cluster appends its own.
-- `src/grammar/joins/clauses.ts`, `src/interpret/accounting.test.ts`, `src/interpret/translate-clauses.test.ts`: C6's edits are done (the row `clauseJoinSeries`, and the three forms taken out of the two tests); C5 edits the `clauseList` solve entries and the group cases.
+- `src/grammar/agent-rulings.tsv`: the nine lines whose plan cell names this story are its own (the ledger line numbers this handoff gives are from before a rebase, so find a line by its plan and target cells); C7 appends its own.
 - `src/parse/enforce-structure.ts`: C6 added three lines to the `clauseCoord` case (about line 653); C3's edit of `enforceSameRoleWord` is done; C7 edits `enforceVerbless`, about 6 lines lower than its range says.
 
 ## Facts
@@ -105,6 +102,9 @@ By phase 4's and phase 5's measure a cluster costs three to five times its `outl
 - **Checks at the end of phase 4.** The full `verify` failed once on `src/lint/word-order.test.ts` (the two forms above), which was fixed; its rerun and `verify -- --changed` passed. `engine-diff -- --diff`, `sweep -- --diff` and `round-trip -- --lower` were not run after C3 (a new chain example on `same-role-words.md#before-and-after`); C8 runs them. The baseline kept the `engine-diff` start record of the fork from `main` (0e9cdc716, after the runner's rebase).
 - **What phase 5 (C4) changed.** `hostedType` (`src/parse/mark-context.ts`) retypes a `WritingSpanB` with `bl` as it does a `B`: after a `/ɡ/`, `/h/`, `/th/` host (`HostedBNoun`, or `HostedBJoined` when a list follows) and after a hooked join (`zexual bl@<Sam> vezuvel.`). `writingSpanEnd` (`src/parse/span-scan.ts`) takes `bl` and `gl` before a span's marks and bracket, so a span of several words after either is one word (`bl@<Sam Smith>`, `bl[zalazun vezuvel]`, `gl<tres bon>`; before, each failed in the word parser, a hook's `el bl@<New York>` too). `LABEL_RE` (`src/parse/gloss-tree.ts`) reads a `bl-` span label, so the gloss of the new examples spells back. The reader and the realizer needed no edit: the host's detail hosts a `literal` term (`payload`, `values.marks`), the same term a plain `/b/` span is, and `realize -- view` round-trips each opaque form. `npm run grammar-check` passed (one tree per input) with the change in the tree. Nothing is newly rejected. Two gaps the story does not need are in `follow-ups.md`: a span as a later item of a hosted or landmark list, and the realizer's rule for a cite after `bl-`.
 - **Checks at the end of phase 5.** The full `verify` passed (0 new). `engine-diff -- --diff` and `sweep -- --diff` were not run after C3 or C4; C8 runs them, and names under D15 and D16 the two new `spans.md#pos` examples and C3's chain example as added. The baseline of this phase was taken with `--harness`.
+- **What phase 6 (C5) changed.** A group as an item of an *or* list or a denial between clauses is the term `grp(Key, K)` (`groupItem`, `src/interpret/translate-links.ts`): `Key` the list's key (`orKey`: the outer reading's quoted id, `Id/lN` for a later list), `K` the item's number. Its slot `i(Key, K)` fits only that term, both ways, through `Translator.groups` (slot → term, written by `fitLines`), so row 8's bounds and its join `fits(i(Id, K), P)` are unchanged; each clause of the group has the slot `i(grp(Key, K), J)`. The rules: the group held claims each clause and each `then` step; every clause held (joined by `fits`), with each step, gives the group; a clause denied denies it; and of a denied *and* group every clause but one held denies the last (a sequence has no such rule, since it can fail by its order). `clauseNode` takes as such an item only an *and* list or a sequence of plain clauses (no first mention, link or list in a clause). Still `noRow clauseJoin`: an *or* group, a denial or a `xun` list as an item, and a `then` step to or from an *or* list with a group as an item (`ends`). `grp` was already in `RESERVED` (a plural holder's `grp(H)`, one argument), so nothing joins it; row 62's title, program and *Left* text on `sentence.clause.midJoin` say all this, and `docs/meta/solver.md` needed no edit (it holds no table line; the rows do).
+- **`sweep -- --diff` after C5** (against the start record of the fork, `kept` 5496): `kept` → 5507, `noRow clauseJoin` 45 → 41, and the moves of earlier phases as recorded above (`fragment lexReading:standIn` 172 → 173, `noRow joinSeries:ua` 135 → 136, `unused anaphor:asOf` 0 → 2, `unused hookJob:resume` 4 → 5, `unused slot:adj` 2 → 0). The four `clauseJoin` texts are the story's three and `zazozon vezuyol xan zalazun vezuyol xel zahelan vezuyol.` (a sequence on the left of `xel`, the third's shape). Of the 11 `kept`, 4 are these, 3 the examples of phases 1 and 2, and 4 the new examples of C3 and C4. No other fixture's golden changed.
+- **Checks at the end of phase 6.** The full `verify` passed (0 new). `engine-diff -- --diff` and `round-trip -- --lower` were not run after C5 (it changes no parse, reader or realizer file); C8 runs them. The baseline of this phase was taken with `--harness`.
 
 ## Decisions settled
 
@@ -119,7 +119,8 @@ By phase 4's and phase 5's measure a cluster costs three to five times its `outl
 - **Where a span after `bl-` is taught** (C4, `band`, high; ledger line 24): at `spans.md#pos` alone, with one example for each span kind. Clause and Predication come before Spans in the reading order, so `clause.md#extra-nouns` and `predication.md#identity` can show no span, and a stage page links no later page for a form.
 - **How the two spans read after `bl-`** (C4, `meaning`, medium; ledger line 25): each as it reads under any other role letter (`bl@<Sam>` the one with that name, `bl<loans>` the foreign word as a noun, a cite its quoted words), so they do not read alike, and `bl-` adds no sense. Settled with it, each autonomous (following the ruling): a hooked join's landmark takes a span as a hook's already did; a span of several words after `bl-` or `gl-` is one word; the witness of the idea's verbless `hewem` sentence has a sentence before it.
 
+- **`grp(Id, K)`** (C5, `rule-covers`, low, *flagged*, *tentative*; the story's last ledger line, on `sentence.clause.midJoin`): as the story rules, a review-later solver row (a predicate of two arguments and its inferences). The tripwire did not fire: row 8's join is unchanged, no other golden moved, and the sweep's one move is `noRow clauseJoin`. Settled with it, each autonomous (following the ruling or Code shape): a denied *and* group with every clause but one held denies the last, which is what *held just when every member holds* says read backwards; a group item is an *and* list or a sequence of plain clauses, and the other shapes stay left (see **Facts**); the fixture is a new file, since row 62 had none and a fixture is read as one log.
+
 Still the owner's, none of them the user's:
 
-- **`grp(Id, K)`** (C5) carries a low-confidence recommendation that doing the work settles, so it is *flagged* and *tentative*. Tripwire: row 8's join has to change, or `sweep -- --diff` shows a move outside the three sentences.
 - The other rulings are the story's, each confirmed or changed in its cluster's commit with its ledger line.
