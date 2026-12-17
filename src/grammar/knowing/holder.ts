@@ -40,6 +40,16 @@ export const grammar = {
             program: "`holds(W(H, T)) :- on(Id).` with the seam word's `via(Id, Channel)`; no `W(T)` of yours and no `holds(T)` (`zazozon thebamazozon thagom vowurol.`: `plan(azozo,owuro(z(azozo)))`). The holder over intention pair is the rule and the seam channel over it data (`src/grammar/holder.ts`). MAY as the seam word, a carried holder, a second intention, any other frame, and a list claim stay left",
           },
         },
+        {
+          fn: "wrapOf",
+          table: {
+            row: 70,
+            title: "A holder's view of an imagined scene",
+            keys: "`overlay:notional:th` (row 45) beside `xFamily:holder` whose seam word is a channel, in either text order, and nothing else; the `carriedFrame` links `carry:holder` and `carry:notional` to one reading",
+            anchors: "`notional.md#follow-up-endings-notional`, `holder.md#what-the-holder-covers`",
+            program: "`holds(view(H, view(notional(Id), T))) :- on(Id).` with the seam word's `via(Id, Channel)`: the holder's view covers the scene, so the imagining is the holder's (`zalazun theyomazozon theyum vudurul.`: `view(azozo,view(notional(\"t:0.0\"),uduru(z(alazu))))`). No `holds(T)`, no `view(H, T)` (the holder does not think it happened) and no `view(notional(Id), T)` of yours, so *did Alazun leave?* and *does Azozon gather that Alazun left?* are *unknown*. The holder over notional pair is the rule and the seam channel over NOTIONAL data (`src/grammar/knowing/holder.ts`). A later bare sentence that carries both from that reading takes the same wrap. MAY as the seam word, any other frame beside the two, and a carried pair on a sentence with a frame stay left",
+          },
+        },
       ],
       status: "allowed",
       cite: [
@@ -366,33 +376,35 @@ export const grammar = {
     { over: "holder", under: "phase", rules: "noRow", cite: { anchor: "holder.md#what-the-holder-covers" } },
     { over: "holder", under: "residue", rules: "noRow", cite: { anchor: "holder.md#what-the-holder-covers" } },
     {
-      // A holder with NOTIONAL in its clause: the solver leaves the whole reading before any pair is looked up
-      // (`frames.notional && frames.holder`, a frame combination with no row).
+      // A holder with NOTIONAL in its clause, in either text order: the holder's view covers the imagined scene, so the
+      // imagining is the holder's. `S` is the supposition's holder, `notional(Id)`, as NOTIONAL alone writes it; neither
+      // the event nor the holder's belief in it holds. The agent's ruling of 2026-12-16 (rulings-knowing-frames item 25).
       over: "holder",
       under: "notional",
-      rules: "noRow",
-      cite: { anchor: "notional.md#follow-up-endings-notional" },
+      rules: [{ head: "holds(view(H, view(S, T)))", body: ["on(Id)"], kind: "holds", trace: "Id" }],
+      cite: { anchor: "notional.md#follow-up-endings-notional", quote: "The holder's view covers the imagined scene, so the imagining is theirs" },
     },
     {
       // The seam word over a frame the holder owns (the scope stage's seam cases): a channel's `via` is data beside the
       // view, which holds the frame under it as the holder's composesWith says; so is it beside another channel, and
-      // beside an intention or a motive word, whose terms the holder's own pairs write.
+      // beside an intention, a motive word or NOTIONAL, whose terms the holder's own pairs write.
       over: { anyOf: ["stance.channel"], seam: true },
-      under: { anyOf: ["polarity", "occasion", "binder", "stance.channel", "intention", "sake"] },
+      under: { anyOf: ["polarity", "occasion", "binder", "stance.channel", "intention", "sake", "notional"] },
       rules: "data",
       cite: { anchor: "holder.md#naming-a-holder", quote: "CLUES says how you know that Azozon thinks so" },
     },
     {
       // The seam word over a frame the holder has no row for: the holder's own pair leaves the reading.
       over: { anyOf: ["stance.channel", "stance.may"], seam: true },
-      under: { anyOf: ["mirative", "ability", "phase", "residue", "notional"] },
+      under: { anyOf: ["mirative", "ability", "phase", "residue"] },
       rules: "noRow",
       cite: { anchor: "holder.md#what-the-holder-covers" },
     },
     {
-      // MAY as the seam word over an intention or a motive word: your guess at the holder's plan or reason has no row.
+      // MAY as the seam word over an intention, a motive word or NOTIONAL: your guess at the holder's plan, reason or
+      // imagining has no row.
       over: { anyOf: ["stance.may"], seam: true },
-      under: { anyOf: ["intention", "sake"] },
+      under: { anyOf: ["intention", "sake", "notional"] },
       rules: "noRow",
       cite: { anchor: "holder.md#what-the-holder-covers" },
     },

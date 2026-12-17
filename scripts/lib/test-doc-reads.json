@@ -4835,7 +4835,7 @@
     "tracked": true
   },
   "src/interpret/solve-fns.test.ts": {
-    "hash": "76c03319f1b1",
+    "hash": "46ccdb072448",
     "reads": [
       "tsconfig.json"
     ],
@@ -5069,6 +5069,17 @@
   },
   "src/interpret/translate-sake.test.ts": {
     "hash": "c932e03c4e24",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/interpret/translate-scene.test.ts": {
+    "hash": "bb469c1edeeb",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

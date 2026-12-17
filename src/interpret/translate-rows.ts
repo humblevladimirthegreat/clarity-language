@@ -95,6 +95,14 @@ export function intentionTerm(w: string, h: string, inner: string): string {
   return fill(HELD_INTENTION, { W: w, H: h, T: inner }, true);
 }
 
+/** A holder's view of an imagined scene, `view(H, view(S, T))` (the holder over notional pair's one rule). */
+const HELD_SCENE = claimed(solveRules(holderPairs.find((p) => sideString(p.over) === "holder" && sideString(p.under) === "notional")?.rules, "holder over notional")[0]!.head);
+
+/** A claim term inside a holder's view of an imagined scene, `s` the supposition's holder (`notional(Id)`). */
+export function sceneTerm(h: string, s: string, inner: string): string {
+  return fill(HELD_SCENE, { H: h, S: s, T: inner }, true);
+}
+
 /** The holder's view as a term wrap for a generic rule, with the holder as the logic variable `h`. */
 export function viewWrap(h: string): (t: string) => string {
   return (t) => fill(VIEW, { H: h, T: t });

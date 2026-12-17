@@ -1,7 +1,7 @@
 /** Translator types and the wrap helpers (docs/meta/solver.md): what `translate` takes and returns. */
 import { match, type TermSite } from "./match.js";
 import { type StepLexicon } from "./steps.js";
-import { fillRule, intentionTerm, rowRules, viewTerm } from "./translate-rows.js";
+import { fillRule, intentionTerm, rowRules, sceneTerm, viewTerm } from "./translate-rows.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 
 /** What a caller may pass `translate` beyond the log: lexicon tables, host switches, the fill job's blanks, the question. */
@@ -58,7 +58,7 @@ export type TermSource = { reading: ReadingId; claim: Claim };
  * intention (rows 56 and 57): `plan(T)`, `want(T)` or `decision(T)` for your own, `plan(H, T)` for a holder's.
  */
 export type Wrap =
-  | { kind: "view"; holder: string; may?: boolean; say?: SayWrap | undefined }
+  | { kind: "view"; holder: string; may?: boolean; say?: SayWrap | undefined; /** Row 70: the imagined scene the holder's view covers, its supposition's holder `notional(Id)`. */ scene?: string }
   | { kind: "intention"; name: string; holder?: string }
   | { kind: "ability"; vowel: string }
   | { kind: "climate"; name: "residue" | "former" }
@@ -85,6 +85,8 @@ const CLIMATE = { residue: rowRules(67)[0]!, former: rowRules(68)[0]! };
 export function wrapText(wrap: Wrap | undefined, inner: string): string {
   if (!wrap) return inner;
   // Holders row 1 and R3-6 (the holder's own MAY, a term inside the view), from the holder's rows.
+  // Row 70: a holder's view of an imagined scene, `view(H, view(notional(Id), T))`, from the holder over notional pair.
+  if (wrap.kind === "view" && wrap.scene && !wrap.may) return sceneTerm(wrap.holder, wrap.scene, wrapText(wrap.say, inner));
   if (wrap.kind === "view") return wrap.may ? viewTerm(wrap.holder, inner, true) : viewTerm(wrap.holder, wrapText(wrap.say, inner));
   // Rows 56 and 57: your intention, `W(T)`, and a holder's, from the holder over intention pair.
   if (wrap.kind === "intention") return wrap.holder ? intentionTerm(wrap.name, wrap.holder, inner) : fillRule(OWN_INTENTION, { values: { W: wrap.name, T: inner } }).head;

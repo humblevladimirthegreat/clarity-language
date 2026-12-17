@@ -109,7 +109,7 @@ export const grammar = {
           title: "NOTIONAL: an imagined scene, never your claim (R4d decision O-6, decision 4)",
           keys: "`overlay:notional:th` (frame:notional); the `carriedFrame` link `carry:notional`",
           anchors: "`notional.md#notional-as-if-framing`",
-          program: "Holders row 1 with one holder per supposition, `notional(Id)`, `Id` the stated NOTIONAL reading's id: `holds(view(notional(Id), T)) :- on(Id).`, never `holds(T)`, the frame and its ending (`theyul`, `theyum`, `theyur`) in `Translation.notes`. A later bare sentence it carries to takes the holder of the reading its `carriedFrame` link points to, the link in the notes (`zazozon theyum vowurol. zazozon vehohel.`: *does Azozon sit?* is unknown). Holders row 4 runs inside each supposition, so its steps follow and clash inside its view (*In the imagined view …*), never with your claims or with another supposition (`zazozon theyum vowurol. zazozon theyum vowurol vul.` has no clash). A question (told by its force frame, which `prepare` passes on as `TranslateOptions.question` before stripping it) under NOTIONAL asks inside the view of the reading its `supposition` link (`link:supposition`) points to, the latest stated NOTIONAL reading in the log, which the reader names as a carried frame's link names its source (`yel zazozon theyum vehohel.` after the pair above is *yes*); with no `supposition` link it keeps its own holder, which nothing holds, and is unknown. MAY, a stance number or a channel of its own beside it stays left; NOTIONAL takes no holder ([holder](../grammar/intermediate/holder.md#naming-a-holder))",
+          program: "Holders row 1 with one holder per supposition, `notional(Id)`, `Id` the stated NOTIONAL reading's id: `holds(view(notional(Id), T)) :- on(Id).`, never `holds(T)`, the frame and its ending (`theyul`, `theyum`, `theyur`) in `Translation.notes`. A later bare sentence it carries to takes the holder of the reading its `carriedFrame` link points to, the link in the notes (`zazozon theyum vowurol. zazozon vehohel.`: *does Azozon sit?* is unknown). Holders row 4 runs inside each supposition, so its steps follow and clash inside its view (*In the imagined view …*), never with your claims or with another supposition (`zazozon theyum vowurol. zazozon theyum vowurol vul.` has no clash). A question (told by its force frame, which `prepare` passes on as `TranslateOptions.question` before stripping it) under NOTIONAL asks inside the view of the reading its `supposition` link (`link:supposition`) points to, the latest stated NOTIONAL reading in the log, which the reader names as a carried frame's link names its source (`yel zazozon theyum vehohel.` after the pair above is *yes*); with no `supposition` link it keeps its own holder, which nothing holds, and is unknown. MAY, a stance number or a channel of its own beside it stays left; NOTIONAL takes no holder seam ([holder](../grammar/intermediate/holder.md#naming-a-holder)), and a holder elsewhere in the clause is row 70",
         },
       },
       status: "allowed",
@@ -208,9 +208,9 @@ export const grammar = {
       // NOTIONAL: a view with no holder, one per supposition (`view(notional(Id), T)`). It is no seam host: the parser
       // takes no holder seam on it (`holderHost`; the reservation row `reserved.holderHostNotional`, knowing/holder.ts),
       // so the scope stage has no *notional (seam) over X* case. `holderSeam` is the anchor of the holder × NOTIONAL
-      // pair, a holder elsewhere in the clause. No `composesWith` and no `textCites`: with a holder, MAY, a stance
-      // number or a channel of its own the solver leaves the reading (translate.ts, R4d O-6), and holder.md's notional
-      // pairs stay `noRow`.
+      // pair, a holder elsewhere in the clause, whose view covers the scene (solver row 70, the pair's rule in
+      // knowing/holder.ts). No `composesWith` and no `textCites`: with MAY, a stance number or a channel of its own the
+      // solver leaves the reading (translate.ts, R4d O-6).
       family: "notional",
       anchor: "notional.md#notional-as-if-framing",
       seat: "body",

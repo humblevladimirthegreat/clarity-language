@@ -32,7 +32,7 @@ import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailR
 import { clauseList, duringOf, duringRules, excepted, linkedListener, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
 import { alsoSays, groundsOf, reportedQuestion, sayData, sayNoLonger, wrapOf, zoneOf } from "./translate-say.js";
 import { readingPair } from "./translate-pairs.js";
-import { noteFrames, settleNoteSlots, takeNoteSlot } from "./translate-holder.js";
+import { noteFrames, only, settleNoteSlots, takeNoteSlot } from "./translate-holder.js";
 import { filledHeads, filledRules, viewClashes, viewWrap, type FillValues, type RuleFill } from "./translate-rows.js";
 import { motiveOf, motiveRow, sakeOf, sakeRow } from "./translate-sake.js";
 import { although, althoughAlone, expectationHolder } from "./translate-although.js";
@@ -1589,7 +1589,7 @@ function frameCombinationWhy(reading: Reading, frames: Frames): Why | undefined 
 
 /**
  * Whether MAY, a seam MAY or a stance number meets a frame no row combines it with (R3-1 rows 4 to 6, R3-6), or
- * NOTIONAL (`notional`, stated or carried) one it has no row beside (`own`, a channel of its own).
+ * NOTIONAL (`notional`, stated or carried) one it has no row beside (`own`, a channel of its own; a holder but row 70's).
  */
 function mayCombinationClash(reading: Reading, frames: Frames, notional: boolean, own: boolean): boolean {
   const pair = (a: Frame, b: Frame) => readingPair(reading, frames, a, b);
@@ -1603,9 +1603,10 @@ function mayCombinationClash(reading: Reading, frames: Frames, notional: boolean
   const seamHinge = !!frames.mayHost && !!frames.hinge && pair(frames.mayHost, frames.hinge).rule === "noRow";
   if (frames.mayHost && (seamHinge || frames.universal || frames.restrictor || frames.likely)) return true;
   if (frames.likely && (frames.hinge || frames.universal || frames.restrictor || frames.holder || frames.say)) return true;
-  // R4d decision O-6: NOTIONAL, stated or carried, is a view with no holder; a holder, MAY, a stance number or a
-  // channel of its own beside it has no row.
-  return notional && !!(frames.holder || frames.may || frames.mayHost || frames.likely || own);
+  // R4d decision O-6: NOTIONAL, stated or carried, is a view with no holder; MAY, a stance number or a channel of its
+  // own beside it has no row. Row 70: a holder whose seam word is a channel covers the scene, on a plain claim only.
+  const heldScene = !!frames.notional && !!frames.holder && !!frames.channel && only(frames, ["holder", "channel", "notional"]) && pair(frames.holder, frames.notional).rule === "rules" && pair(frames.channel, frames.notional).rule === "data";
+  return notional && !!((frames.holder && !heldScene) || frames.may || frames.mayHost || frames.likely || own);
 }
 
 /** How MAY sits over a hinge, *because*, a universal or a restrictor; false when the pair has no row. */
