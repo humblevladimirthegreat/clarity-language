@@ -8,8 +8,8 @@
     "simplify-joins-one-join",
     "simplify-joins-endings-arity"
   ],
-  "effort": "high",
-  "model": "fable",
+  "effort": "xhigh",
+  "model": "opus",
   "size": 6,
   "defer_until": null,
   "areas": [

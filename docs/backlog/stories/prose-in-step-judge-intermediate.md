@@ -5,8 +5,8 @@
     "prose-in-step-judge-beginner"
   ],
   "related": [],
-  "effort": "high",
-  "model": "fable",
+  "effort": "xhigh",
+  "model": "opus",
   "size": 4,
   "defer_until": null
 }

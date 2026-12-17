@@ -6,8 +6,8 @@
     "forms-by-id"
   ],
   "related": [],
-  "effort": "high",
-  "model": "fable",
+  "effort": "xhigh",
+  "model": "opus",
   "size": 2,
   "defer_until": null,
   "areas": [

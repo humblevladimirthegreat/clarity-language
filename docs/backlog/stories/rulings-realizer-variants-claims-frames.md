@@ -11,8 +11,8 @@
     "gap-classes-short-replies"
   ],
   "related": [],
-  "effort": "high",
-  "model": "fable",
+  "effort": "xhigh",
+  "model": "opus",
   "size": 1,
   "defer_until": null,
   "areas": [
@@ -23,7 +23,7 @@
 ---
 Bring the variant corpus's round-trip failures that no cause story takes to an end, under every key. One of the seven stories split from `rulings-realizer` on 2026-12-17; on the same day the variants' failures were given to stories by cause (`idea-rulings.md#realizer-causes`), and the four `rulings-realizer-variants-*` stories, one per set of keys, were merged into this one, since about 10 trips were left for all four. It waits on `rulings-realizer-doc-residue`, on `engine-follow-ups-2026-12-16` and `forms-by-id`, which edit the same `src/realize/` and `src/interpret/` files, and on the cause stories.
 
-**Why `xhigh`:** each failure is ruled as a reader field, an `equal.ts` rule or a gap's reading, and a wrong `equal.ts` rule hides a real difference from every check. It runs on `fable`, as the epic's other `xhigh` stories do.
+**Why `xhigh`:** each failure is ruled as a reader field, an `equal.ts` rule or a gap's reading, and a wrong `equal.ts` rule hides a real difference from every check. It runs on `opus`.
 
 **Design authority:** what each failure's ruling names, on its row: a reader field (with its `interpreter.md` sentence), an `equal.ts` rule with a cited grammar sentence, or a gap's reading. `docs/meta/realizer.md` (*Gaps*, *Variants*, *Canonical choices*), `docs/meta/interpreter.md#equal-readings`, `src/realize/`, `src/round-trip/`.
 

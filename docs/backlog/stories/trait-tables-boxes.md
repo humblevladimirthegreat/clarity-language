@@ -5,8 +5,8 @@
     "trait-tables-reach-scale"
   ],
   "related": [],
-  "effort": "high",
-  "model": "fable",
+  "effort": "xhigh",
+  "model": "opus",
   "size": 3,
   "defer_until": null,
   "cloud": true

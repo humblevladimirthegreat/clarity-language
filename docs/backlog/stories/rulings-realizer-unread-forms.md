@@ -5,8 +5,8 @@
     "rulings-realizer-doc-residue"
   ],
   "related": [],
-  "effort": "high",
-  "model": "fable",
+  "effort": "xhigh",
+  "model": "opus",
   "size": 1,
   "defer_until": null,
   "areas": [

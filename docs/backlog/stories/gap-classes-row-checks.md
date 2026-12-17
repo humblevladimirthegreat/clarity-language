@@ -5,8 +5,8 @@
     "grammar-follow-ups-2026-12-16"
   ],
   "related": [],
-  "effort": "high",
-  "model": "fable",
+  "effort": "xhigh",
+  "model": "opus",
   "size": 2,
   "defer_until": null,
   "areas": [
