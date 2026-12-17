@@ -54,9 +54,17 @@ export function citedExamples(cite: AnchorCites | undefined, sectionsOf: Section
   });
 }
 
-/** The row check's findings on a row's teaching witnesses: each one that stands as an example in no section the row cites, and a `noTeaching` reason on a row that is not `allowed`. */
+/**
+ * The row check's findings on a row's teaching witnesses: each one that stands as an example in no section the row
+ * cites, a `noTeaching` reason on a row that is not `allowed`, and a reason keyed by an anchor no quoted cite of the row names.
+ */
 export function teachingProblems(row: WordRule | ConstructionRow, sectionsOf: SectionsOf): string[] {
-  if ("noTeaching" in row && row.noTeaching !== undefined && row.status !== "allowed") return [`\`noTeaching\` is for an \`allowed\` row, and this row is \`${row.status}\``];
+  if ("noTeaching" in row && row.noTeaching !== undefined) {
+    if (row.status !== "allowed") return [`\`noTeaching\` is for an \`allowed\` row, and this row is \`${row.status}\``];
+    const quoted = new Set(citesOf(row.cite).filter((c) => c.quote !== undefined).map((c) => c.anchor));
+    const stray = Object.keys(row.noTeaching).filter((anchor) => !quoted.has(anchor));
+    if (stray.length) return stray.map((anchor) => `\`noTeaching\` gives a reason for ${anchor}, which no quoted cite of the row names`);
+  }
   const teaching = row.accept.filter(isTeaching).map(witnessText);
   if (!teaching.length) return [];
   const cited = citedExamples(row.cite, sectionsOf);
@@ -80,13 +88,13 @@ export function markableWitnesses(row: WordRule | ConstructionRow, sectionsOf: S
 /** One quoted sentence of an `allowed` row whose section shows none of the row's teaching witnesses. */
 export type TeachingGap = { row: string; anchor: string; page: string; quote: string };
 
-/** Each quoted cite of an `allowed` construction row with no `noTeaching` reason whose section shows no teaching witness of the row (rows expanded, as the check reads them). */
+/** Each quoted cite of an `allowed` construction row, with no `noTeaching` reason for its anchor, whose section shows no teaching witness of the row (rows expanded, as the check reads them). */
 export function teachingGaps(rows: readonly ConstructionRow[], sectionsOf: SectionsOf): TeachingGap[] {
   return rows.flatMap((row) => {
-    if (row.status !== "allowed" || row.noTeaching !== undefined) return [];
+    if (row.status !== "allowed") return [];
     const teaching = row.accept.filter(isTeaching).map(witnessText);
     return citedExamples(row.cite, sectionsOf)
-      .filter((c) => c.quote !== undefined && !teaching.some((text) => standsIn(text, c.examples)))
+      .filter((c) => c.quote !== undefined && row.noTeaching?.[c.anchor] === undefined && !teaching.some((text) => standsIn(text, c.examples)))
       .map((c) => ({ row: row.id, anchor: c.anchor, page: c.anchor.slice(0, c.anchor.indexOf("#")), quote: c.quote! }));
   });
 }

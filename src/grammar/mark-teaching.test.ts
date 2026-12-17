@@ -37,7 +37,7 @@ describe("markTeaching", () => {
 ];
 `;
     const adoptions = new Map([
-      ["one", { witnesses: ["zazozon vowurol.", "zugedal gan.", "zalazun vowurol."], reason: "a rule" }],
+      ["one", { witnesses: ["zazozon vowurol.", "zugedal gan.", "zalazun vowurol."], reasons: new Map([["a.md#x", "a rule"]]) }],
       ["two", { witnesses: ["zodozel vowurol."] }],
       ["none", { witnesses: ["x."] }],
     ]);
@@ -45,10 +45,17 @@ describe("markTeaching", () => {
     assert.equal(
       result.source,
       multi
-        .replace(`    accept: [\n      "zazozon vowurol.",`, `    noTeaching: "a rule",\n    accept: [\n      { text: "zazozon vowurol.", teach: true },`)
+        .replace(`    accept: [\n      "zazozon vowurol.",`, `    noTeaching: {\n      "a.md#x": "a rule",\n    },\n    accept: [\n      { text: "zazozon vowurol.", teach: true },`)
         .replace(`{ text: "zugedal gan.", teach: true },`, `{ text: "zugedal gan.", teach: true },\n      { text: "zalazun vowurol.", teach: true },`)
         .replace(`["zazozon gexohahal."]`, `["zazozon gexohahal.", { text: "zodozel vowurol.", teach: true }]`),
     );
     assert.deepEqual([result.added, result.reasons, result.unfound], [3, 1, ["none"]]);
+  });
+
+  it("adds a reason to a row's noTeaching object under a new anchor, and leaves an anchor it holds", () => {
+    const held = `const rows = [{ id: "one", noTeaching: { "a.md#x": "kept" }, accept: ["zazozon vowurol."] }];\n`;
+    const result = adoptTeaching("fixture.ts", held, new Map([["one", { witnesses: [], reasons: new Map([["a.md#x", "new"], ["b.md#y", "more"]]) }]]));
+    assert.equal(result.source, held.replace(`"a.md#x": "kept" }`, `"a.md#x": "kept", "b.md#y": "more" }`));
+    assert.equal(result.reasons, 1);
   });
 });

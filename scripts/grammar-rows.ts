@@ -143,7 +143,7 @@ const cli = defineCli({
       help:
         "rewrite the grammar files (or those named): for each quoted cite --teaching lists, the first example of more than one\n" +
         "word in its section whose parse uses the row (its id or a member row's) becomes a teaching witness of the row; with\n" +
-        "--from, the lines of a tab-separated file too, `ROW<TAB>EXAMPLE` or `ROW<TAB>noTeaching<TAB>REASON`; renders no page",
+        "--from, the lines of a tab-separated file too, `ROW<TAB>EXAMPLE` or `ROW<TAB>noTeaching<TAB>ANCHOR<TAB>REASON` (ANCHOR a quoted cite's `page.md#id`); renders no page",
     },
     from: { type: "string", value: "TSV", help: "with --adopt-examples: the rows' witnesses and reasons to write, one per line" },
     render: {
@@ -511,17 +511,17 @@ function runTeaching(names: string[]): boolean {
   return true;
 }
 
-/** The `--from` file's lines by row id: `ROW<TAB>EXAMPLE` adds a witness, `ROW<TAB>noTeaching<TAB>REASON` a reason. */
-function adoptionsFrom(path: string): Map<string, { witnesses: string[]; reason?: string }> {
-  const out = new Map<string, { witnesses: string[]; reason?: string }>();
+/** The `--from` file's lines by row id: `ROW<TAB>EXAMPLE` adds a witness, `ROW<TAB>noTeaching<TAB>ANCHOR<TAB>REASON` a reason for one quoted cite. */
+function adoptionsFrom(path: string): Map<string, { witnesses: string[]; reasons: Map<string, string> }> {
+  const out = new Map<string, { witnesses: string[]; reasons: Map<string, string> }>();
   for (const line of readFileSync(path, "utf8").split("\n")) {
     if (!line.trim()) continue;
     const cells = line.split("\t");
-    const entry = out.get(cells[0]!) ?? { witnesses: [] };
+    const entry = out.get(cells[0]!) ?? { witnesses: [], reasons: new Map<string, string>() };
     out.set(cells[0]!, entry);
     if (cells.length === 2) entry.witnesses.push(cells[1]!);
-    else if (cells.length === 3 && cells[1] === "noTeaching") entry.reason = cells[2]!;
-    else throw new ArgError(`--from ${path}: not ROW<TAB>EXAMPLE nor ROW<TAB>noTeaching<TAB>REASON: ${line}`);
+    else if (cells.length === 4 && cells[1] === "noTeaching" && cells[2]!.includes("#")) entry.reasons.set(cells[2]!, cells[3]!);
+    else throw new ArgError(`--from ${path}: not ROW<TAB>EXAMPLE nor ROW<TAB>noTeaching<TAB>ANCHOR<TAB>REASON: ${line}`);
   }
   return out;
 }
@@ -534,7 +534,7 @@ function runAdoptExamples(names: string[], from: string | undefined): boolean {
   const sectionsOf = sectionsReader();
   const tables = loadDefaultTables();
   const constructionsOf = (text: string) => unlessRejected(() => parseWithTables(text.normalize("NFC").trim(), tables, { constructions: true }).constructions ?? []);
-  const given = from ? adoptionsFrom(from) : new Map<string, { witnesses: string[]; reason?: string }>();
+  const given = from ? adoptionsFrom(from) : new Map<string, { witnesses: string[]; reasons: Map<string, string> }>();
   let added = 0;
   let reasons = 0;
   const unfound = new Set(given.keys());
@@ -544,7 +544,7 @@ function runAdoptExamples(names: string[], from: string | undefined): boolean {
       const own = given.get(row.id);
       const found = from ? [] : adoptableExamples(row, expandRows([row]), sectionsOf, constructionsOf);
       const witnesses = [...found, ...(own?.witnesses ?? [])];
-      if (witnesses.length || own?.reason !== undefined) adoptions.set(row.id, { witnesses, ...(own?.reason === undefined ? {} : { reason: own.reason }) });
+      if (witnesses.length || own?.reasons.size) adoptions.set(row.id, { witnesses, ...(own?.reasons.size ? { reasons: own.reasons } : {}) });
     }
     if (!adoptions.size) continue;
     const path = join(REPO_ROOT, file.file);

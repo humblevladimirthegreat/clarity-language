@@ -4217,7 +4217,7 @@
     "tracked": true
   },
   "src/grammar/mark-teaching.test.ts": {
-    "hash": "cf51d3d2a773",
+    "hash": "7b79c0eb828e",
     "reads": [
       "tsconfig.json"
     ],
@@ -4263,7 +4263,7 @@
     "tracked": true
   },
   "src/grammar/teaching.test.ts": {
-    "hash": "be0e7f68d279",
+    "hash": "50aa5e531937",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
