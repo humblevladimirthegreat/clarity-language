@@ -118,10 +118,12 @@ A question goes in as one more reading with its claim switched off. A first-ment
 
 `src/interpret/solve-browser.ts` exports the same jobs, each loading its module on its first call (checked at each release, [what stops a deploy](releases.md#what-stops-a-deploy)). A page that imports them needs `build.target: 'es2022'` (or `'esnext'`) in the site's Vite config, since the `clingo-wasm` worker uses top-level await.
 
+**Self-answer counts.** `npm run sweep` asks `follows` about every doc example the translator takes whole whose reading is a statement (no act word; a verb, a clause list, or a subject with a predicate). After the statement, its own yes/no question (`yel` before it, [questions](../grammar/beginner/questions.md#question)) should answer *yes*; after its denial (`vul` after a one-word verb, [negation](../grammar/beginner/joins.md#negation-u)), *no*. The sweep prints how many statements each check tried (`asserted`, `denied`; an example with no statement to deny, or one the parser reads only in its context, is skipped) and each miss by `<check>:<verdict>` and the reading's first frame key, the verdict `left` where the translator leaves out the turn before the question, and `error` where the parser rejects the question (`src/interpret/self-answer.ts`). `npm run sweep -- --texts KEY` lists the examples behind a key, a check or a `<check>:<verdict>`. A solver change proves itself with `npm run sweep -- --diff`: the misses it fixes fall, and none rises.
+
 The [loop](interpreter.md#the-host) may await a job through a host's verdict: `Host.verdict` may return a promise, and `run` awaits it before the turn's next reading (`src/interpret/run.test.ts`). The loop's default verdict stays synchronous and never calls the solver.
 
 ## CLI
 
 `node scripts/reading.mjs` runs the jobs over a log file; its `--help` lists the commands.
 
-`npm run sweep` is the translation accounting sweep, and `npm run sweep -- --save` writes its counts to `tmp/state/sweep-accounting.json`. A part key's classification row: [classification table](interpreter.md#classification-table).
+`npm run sweep` is the translation accounting sweep, with the [self-answer counts](#jobs), and `npm run sweep -- --save` writes its counts to `tmp/state/sweep-accounting.json`. A part key's classification row: [classification table](interpreter.md#classification-table).
