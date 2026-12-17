@@ -64526,5 +64526,383 @@
       "id": "design-search-frequency",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T17:26:37.123Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T17:26:37.110Z",
+      "id": "variant-ratchet-gate",
+      "kind": "taken-up"
+    },
+    "seq": 3588,
+    "subject": {
+      "id": "variant-ratchet-gate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:26:38.346Z",
+    "by": "runner",
+    "command": {
+      "id": "variant-ratchet-gate",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3589,
+    "subject": {
+      "id": "variant-ratchet-gate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:26:38.369Z",
+    "by": "runner",
+    "command": {
+      "id": "variant-ratchet-gate",
+      "kind": "run-started"
+    },
+    "seq": 3590,
+    "subject": {
+      "id": "variant-ratchet-gate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:31:48.962Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-clause-composition",
+      "kind": "phase-started"
+    },
+    "seq": 3591,
+    "subject": {
+      "id": "gap-classes-clause-composition",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:32:08.573Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "1",
+        "units": 0,
+        "usd": 7.2
+      },
+      "finished": "1",
+      "id": "gap-classes-clause-composition",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 70
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 69
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 7.2
+      }
+    },
+    "seq": 3592,
+    "subject": {
+      "id": "gap-classes-clause-composition",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:32:11.764Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-clause-composition",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 70
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 70
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 3593,
+    "subject": {
+      "id": "gap-classes-clause-composition",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:42:30.280Z",
+    "by": "runner",
+    "command": {
+      "id": "variant-ratchet-gate",
+      "kind": "phase-started"
+    },
+    "seq": 3594,
+    "subject": {
+      "id": "variant-ratchet-gate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:42:35.388Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.88
+      },
+      "finished": "1",
+      "id": "variant-ratchet-gate",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 71
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 70
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.88
+      }
+    },
+    "seq": 3595,
+    "subject": {
+      "id": "variant-ratchet-gate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:42:35.593Z",
+    "by": "runner",
+    "command": {
+      "id": "variant-ratchet-gate",
+      "kind": "finishing"
+    },
+    "seq": 3596,
+    "subject": {
+      "id": "variant-ratchet-gate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:42:35.688Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T17:42:35.681Z",
+      "id": "variant-ratchet-gate",
+      "kind": "step-begun",
+      "main": "0567272adb99bd12a35d99183343a0f3d496728b",
+      "step": "retro",
+      "tip": "c6b49fb0da0b816bfe88e750726838f4b0b89e62"
+    },
+    "seq": 3597,
+    "subject": {
+      "id": "variant-ratchet-gate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:43:32.033Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-gaps",
+      "kind": "phase-started"
+    },
+    "seq": 3598,
+    "subject": {
+      "id": "rulings-realizer-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:43:52.030Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "3",
+        "units": 0,
+        "usd": 7.02
+      },
+      "finished": "3",
+      "id": "rulings-realizer-gaps",
+      "kind": "phase-ended",
+      "next": "4",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 71
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 70
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 7.02
+      }
+    },
+    "seq": 3599,
+    "subject": {
+      "id": "rulings-realizer-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:43:55.179Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-gaps",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 71
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 71
+        },
+        "shared": true,
+        "step": "rebase before phase 4",
+        "usd": 0
+      }
+    },
+    "seq": 3600,
+    "subject": {
+      "id": "rulings-realizer-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:44:50.136Z",
+    "by": "runner",
+    "command": {
+      "id": "variant-ratchet-gate",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 71
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 71
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.7
+      }
+    },
+    "seq": 3601,
+    "subject": {
+      "id": "variant-ratchet-gate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:44:50.175Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T17:44:50.168Z",
+      "id": "variant-ratchet-gate",
+      "kind": "step-begun",
+      "main": "0567272adb99bd12a35d99183343a0f3d496728b",
+      "step": "rebase",
+      "tip": "6cbd7674f90db9abdf20f58cf69b9db37774e9be"
+    },
+    "seq": 3602,
+    "subject": {
+      "id": "variant-ratchet-gate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:44:50.366Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T17:44:50.359Z",
+      "id": "variant-ratchet-gate",
+      "kind": "step-begun",
+      "main": "0567272adb99bd12a35d99183343a0f3d496728b",
+      "step": "merge",
+      "tip": "095285630c1a4c8a26815f0905db5b2d5e4d0e18"
+    },
+    "seq": 3603,
+    "subject": {
+      "id": "variant-ratchet-gate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:44:50.701Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T17:44:50.683Z",
+      "id": "variant-ratchet-gate",
+      "kind": "step-begun",
+      "main": "c6c8bc85e5a0ef8f74d2cb52473ef49e83582e05",
+      "step": "fold",
+      "tip": "095285630c1a4c8a26815f0905db5b2d5e4d0e18"
+    },
+    "seq": 3604,
+    "subject": {
+      "id": "variant-ratchet-gate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:44:51.634Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T17:44:51.626Z",
+      "id": "variant-ratchet-gate",
+      "kind": "step-begun",
+      "main": "c6c8bc85e5a0ef8f74d2cb52473ef49e83582e05",
+      "step": "cleanup",
+      "tip": "095285630c1a4c8a26815f0905db5b2d5e4d0e18"
+    },
+    "seq": 3605,
+    "subject": {
+      "id": "variant-ratchet-gate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:44:52.275Z",
+    "by": "runner",
+    "command": {
+      "id": "variant-ratchet-gate",
+      "kind": "done"
+    },
+    "seq": 3606,
+    "subject": {
+      "id": "variant-ratchet-gate",
+      "kind": "story"
+    }
   }
 ]
