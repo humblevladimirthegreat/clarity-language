@@ -290,18 +290,20 @@ function occasionOf(word: LexWord, here: Here, clause: Clause): Frame | undefine
  * The noun a hook on its left describes (extra-noun-hooks.md: "It goes right after a noun"; "A hook and its `/b/` right
  * after a landmark … describe that landmark"): the term of the last noun the unit before the hook read, if it has one.
  * The hook is that term's detail, as a hook inside a noun phrase is: this gives the term's details. The adjectives
- * after a noun belong to it (social-ties.md#genitive: `zodozel gelazem om buwen`), so a hook after them still describes
- * that noun: the walk skips the adjectives of a noun package.
+ * after a noun belong to it (social-ties.md#genitive: `zodozel gelazem om buwen`), so a genitive after them still
+ * describes that noun: the walk skips the adjectives of a noun package. An extra-noun hook is on its left only right
+ * after a landmark, a `/ɡ/` word's own `bl-` word too, which it describes (`zalazun gorel blazozon el blohahal.`).
  */
-function leftDetails(unit: Unit, here: Here, clause: Clause): Detail[] | undefined {
+function leftDetails(unit: Extract<Unit, { kind: "hook" }>, here: Here, clause: Clause): Detail[] | undefined {
   const before = clause.units[clause.units.indexOf(unit) - 1];
   if (!before) return undefined;
   const words: LexWord[] = [];
   const parents: string[] = [];
+  const genitive = unit.job === "genitive";
   visitUnit(before, {
     word: (w) => words.push(w),
     enter: (node) => {
-      if ((node.kind === "gPackage" || node.kind === "g") && parents.at(-1) === "npPackage") return SKIP;
+      if (genitive && (node.kind === "gPackage" || node.kind === "g") && parents.at(-1) === "npPackage") return SKIP;
       parents.push(node.kind);
     },
     exit: () => void parents.pop(),

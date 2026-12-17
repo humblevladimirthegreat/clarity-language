@@ -10,6 +10,7 @@ import {
 import { allowsImpliedSubject, isNamedNounStandIn, isNamedStandIn, isStandIn } from "./classify.js";
 import { scopeClause, scopeIsland } from "./verb-items.js";
 import { actWord, isScaleStem, RANK_SERIES } from "./series.js";
+import { isLandmark } from "./hook-jobs.js";
 import type {
   BodyClause,
   Clause,
@@ -289,17 +290,34 @@ function isPlainAdjUnit(unit: Unit | undefined): boolean {
 }
 
 /**
+ * Hook and `bl-` landmark pairs from the first unit on, then only `/h/` words: right after a `/ɡ/` word's own `bl-`
+ * word, each pair describes the landmark before it, not the clause (locative-relations.md: "right after another landmark
+ * it describes that landmark"). An `om` pair is a genitive, which describes the noun (social-ties.md#genitive).
+ */
+function landmarkTail(units: readonly Unit[]): boolean {
+  let i = 0;
+  while (units[i]?.kind === "hook" && !isGenitiveForm(units[i]) && isLandmark(units[i + 1])) i += 2;
+  return i > 0 && units.slice(i).every((unit) => unit.kind === "h");
+}
+
+const isGenitiveForm = (unit: Unit | undefined): boolean => unit?.kind === "hook" && unit.word.family.kind === "hook" && unit.word.family.form === "om";
+
+/**
  * A verbless clause of one noun with `/ɡ/` words, then only `/h/` words: the last `/ɡ/` is the clause's predicate (a
  * stacked hinge before it joins it, `predicateAdjs` in ast-walk.ts), as in the bare `zazozon gamahum.`
  * ({@link disambiguateClause}), which splits it off only when nothing follows (predication.md#property-is-adj). A dependent's clause is not disambiguated, so a bare one is marked here too.
+ * When the last `/ɡ/` has its own `bl-` word (`zalazun gorel blazozon.`), hook and landmark pairs after it describe that
+ * word ({@link landmarkTail}), so the `/ɡ/` stays the predicate: `zalazun gorel blazozon el blohahal.` is no place claim.
  */
 function markPredicateAdj(clause: Clause): Clause {
   const [first, ...rest] = clause.units;
-  if (first?.kind !== "np" || !rest.every((unit) => unit.kind === "h")) return clause;
+  if (first?.kind !== "np") return clause;
   const part = first.coord.parts[0];
   if (first.coord.parts.length !== 1 || !part || part.join || part.items.length !== 1) return clause;
   const item = part.items[0]!;
   if (item.kind !== "package" || item.package.adjCoord || item.package.adjs.length === 0) return clause;
+  const ownLandmark = !!item.package.adjs.at(-1)!.hosted?.bound?.bl;
+  if (!rest.every((unit) => unit.kind === "h") && !(ownLandmark && landmarkTail(rest))) return clause;
   // A named citation keeps its `/ɡ/` words (proper-names.md#multipart-names), as in disambiguateClause.
   if (rest.length === 0 && !item.package.head.pos && item.package.head.ending === "n") return clause;
   clause.predicateAdj = item.package.adjs.at(-1)!;

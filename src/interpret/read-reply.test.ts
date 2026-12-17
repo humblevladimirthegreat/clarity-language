@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 
 import { parse } from "../parse/index.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
+import { verblessClaim } from "../parse/verbless.js";
 import { coverage } from "./coverage.js";
 import { readParse } from "./read.js";
 import { replyPredicates, type ReplyPredicate } from "./read-reply.js";
@@ -270,17 +271,22 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
       ["a /ɡ/ word", "zazozon gelazem.", "predicate", "g:ul(gelazem)"],
       ["a /ɡ/ list", "zazozon gelazem gamahum gal.", "predicate", "g:ul(al(gelazem,gamahum))"],
       ["an IDENTITY pair", "zalazun gorel blazozon.", "predicate", "g:ul(gorel)"],
+      ["an IDENTITY pair, a place on its bl- word", "zalazun gorel blazozon el blohahal.", "predicate", "g:ul(gorel)"],
       ["a shared /ɡ/, moved off the members", "zoledel zagedal zal gerulol.", "shared", "g:ul(gerulol)"],
+      ["a shared /ɡ/ before a place: the place", "zoledel zagedal zal gerulol el blohahal.", "place", "el:ul(blohahal) shared:gerulol"],
       ["a place claim, blul on its landmark", "zazozon el blohahal.", "place", "el:ul(blohahal)"],
       ["a place claim with a nested landmark", "zazozon el blohahal al blezahol.", "place", "el:ul(blohahal)"],
       ["a landmark list, denied whole", "zazozon el blohahal blezahol bal.", "place", "el:ul(al(blohahal,blezahol))"],
     ];
+    // The parser's kind of claim (`verblessClaim`) names the predicate the reader finds: a place, or a `/ɡ/` word.
     assert.deepEqual(
       cases.map(([name, claim]) => {
-        const readings = readParse(parse(`${claim} vul.`, tables));
-        return [name, replyPredicates(readings[0]!.claim).map((p) => p.kind), said(last(`${claim} vul.`))];
+        const result = parse(`${claim} vul.`, tables);
+        const readings = readParse(result);
+        const parsed = verblessClaim(result.utterances[0]!.bodies[0]!.clause, result.resolve?.shared ?? []);
+        return [name, parsed, replyPredicates(readings[0]!.claim).map((p) => p.kind), said(last(`${claim} vul.`))];
       }),
-      cases.map(([name, , kind, want]) => [name, [kind], want]),
+      cases.map(([name, , kind, want]) => [name, kind === "place" ? "place" : "g", [kind], want]),
     );
     // The reply reads as the one-sentence denial: `blul` on the landmark, after a landmark list's join too.
     assert.equal(said(last("zazozon el blohahal. vul.")), said(last("zazozon el blohahal blul.")));
