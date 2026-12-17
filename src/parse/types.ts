@@ -265,8 +265,11 @@ export type LexWord = MorphWord & {
 import type { HookJob } from "./hook-jobs.js";
 import type { OpeningPosition } from "./enforce-rows.js";
 
-/** The act a sentence with no act word reads as: `yal`, or `yam` when its last polar word ends in **-m**. */
-export type ImpliedForce = "yal" | "yam";
+/**
+ * The act a sentence with no act word reads as, by its job: the statement turn word (`closed.turn` `statement`), or
+ * the *for what it's worth* stance word (`closed.stance` `forWhatItsWorth`) when its last polar word ends in **-m**.
+ */
+export type ImpliedForce = "statement" | "forWhatItsWorth";
 
 /** The mark that ends a sentence: `.` (`period`), `?` (`qmark`) or `!` (`bang`). */
 export type PunctKind = "period" | "qmark" | "bang";

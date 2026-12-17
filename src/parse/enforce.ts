@@ -252,12 +252,12 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
       if (node.kind === "clause") enforceLeadingPredicate(node.clause.units, tables);
     },
   });
-  enforceSaySpeaker(result);
+  enforceSaySpeaker(result, tables);
   enforceDirectiveRemarks(result);
   for (const word of places.seen) if (!places.shaped.has(word)) throw new ConstructionError("degreePlaceShape", word.raw);
   for (const { bodies } of result.utterances) for (const body of bodies) enforceVerbPredicate(body.clause.units, tables);
   enforceBindings(result.resolve?.anaphors ?? [], tables, cite);
-  enforceVerbless(result, afterSentence);
+  enforceVerbless(result, tables, afterSentence);
   // Last, so a narrower rule names the sentence first.
   visitResult(result, {
     enter(node) {

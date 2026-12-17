@@ -92,7 +92,7 @@ function parseIn(text: string, tables: ClassifyTables, options: ParseOptions): P
   });
   if (constructions) {
     addResolveConstructions(result.resolve, constructions);
-    addReadingConstructions(result, constructions, options.cite);
+    addReadingConstructions(result, tables, constructions, options.cite);
     result = { ...result, constructions: [...constructions].sort() };
   }
   if (!options.checkAmbiguity) return result;

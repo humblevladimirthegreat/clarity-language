@@ -49,7 +49,7 @@ describe("sentence-parser synthetic", () => {
 
   it("starts an implied statement with a bare body after a question; a linker keeps the question (sentence-linkers.md#past-a-period)", () => {
     const bare = parseSentenceTokens(tokens("yel zalazun veruvol. zalazun vozuyel."));
-    assert.equal(bare.utterances[1]!.left.impliedForce, "yal");
+    assert.equal(bare.utterances[1]!.left.impliedForce, "statement");
     assert.equal(parseSentenceTokens(tokens("yel. zazozon vowurol.")).utterances.length, 2);
     const linked = parseSentenceTokens(tokens("yel zalazun veruvol. xahom zalazun vozuyel."));
     assert.equal(linked.utterances[0]!.bodies.length, 2);

@@ -4,7 +4,10 @@ import { describe, it } from "node:test";
 import { bareGlossIndex, glossToAgeben } from "./gloss-inverse.js";
 import { parse } from "./index.js";
 import { loadDefaultTables } from "./default-tables.js";
-import type { ClauseScope } from "./scope.js";
+import { isAskingAct, type ClauseScope } from "./scope.js";
+import { isGenitiveHookWord } from "./hook-jobs.js";
+import { formOfJob, movedFormInventory } from "../forms/inventory.js";
+import type { LexWord } from "./types.js";
 import { addReadingConstructions } from "./construction-trace.js";
 
 const tables = loadDefaultTables();
@@ -270,9 +273,9 @@ describe("scope order (clause.md#which-covers-which)", () => {
     // In a cite's words the cite's close ends the last sentence, so a quoted citation greets (`d[azozon]`).
     assert.deepEqual((parse("azozon", tables, { cite: true }).resolve?.scope ?? []).flatMap((s) => s.frames.map((f) => f.key)), ["reading:greeting"]);
     const out = new Set<string>();
-    addReadingConstructions(parse("azozon", tables), out);
+    addReadingConstructions(parse("azozon", tables), tables, out);
     assert.equal(out.has("reading.greeting"), false);
-    addReadingConstructions(parse("azozon", tables, { cite: true }), out, true);
+    addReadingConstructions(parse("azozon", tables, { cite: true }), tables, out, true);
     assert.equal(out.has("reading.greeting"), true);
   });
 
@@ -290,7 +293,7 @@ describe("scope order (clause.md#which-covers-which)", () => {
   it("the construction trace tags a greeting, not a one-name answer after an act word (questions.md#fill-ask)", () => {
     const tagged = (gloss: string): boolean => {
       const out = new Set<string>();
-      addReadingConstructions(parse(`${glossToAgeben(gloss, tables, index)}.`, tables), out);
+      addReadingConstructions(parse(`${glossToAgeben(gloss, tables, index)}.`, tables), tables, out);
       return out.has("reading.greeting");
     };
     assert.equal(tagged("Azozon"), true);
@@ -310,5 +313,32 @@ describe("scope order (clause.md#which-covers-which)", () => {
     assert.equal(scope!.utteranceIndex, 0);
     assert.deepEqual(scope!.frames.map((f) => f.family), ["call", "force"]);
     assert.deepEqual(scope!.order, []);
+  });
+});
+
+describe("act and hook words are named by job in the given inventory (forms-from-rows.md#by-id)", () => {
+  const inventory = tables.inventory;
+  const word = (raw: string): LexWord => ({ raw, family: { kind: "hook", form: raw } }) as unknown as LexWord;
+  const question = formOfJob(inventory, "closed.turn", "question");
+  const statement = formOfJob(inventory, "closed.turn", "statement");
+  const reword = formOfJob(inventory, "closed.discourseHook", "rewordOpen");
+  const add = formOfJob(inventory, "closed.discourseHook", "add");
+
+  it("the question and *I wonder* words ask, whatever they are spelled", () => {
+    assert.equal(isAskingAct(word(question), inventory), true);
+    assert.equal(isAskingAct(word(formOfJob(inventory, "closed.polar", "wonder")), inventory), true);
+    assert.equal(isAskingAct(word(statement), inventory), false);
+    assert.equal(isAskingAct(undefined, inventory), false);
+    const traded = movedFormInventory(inventory, "closed.turn", new Map([[question, statement], [statement, question]]), "traded");
+    assert.equal(isAskingAct(word(statement), traded), true);
+    assert.equal(isAskingAct(word(question), traded), false);
+  });
+
+  it("the genitive hook is the discourse hook of the job `rewordOpen`", () => {
+    assert.equal(isGenitiveHookWord(word(reword), inventory), true);
+    assert.equal(isGenitiveHookWord(word(add), inventory), false);
+    const traded = movedFormInventory(inventory, "closed.discourseHook", new Map([[reword, add], [add, reword]]), "traded");
+    assert.equal(isGenitiveHookWord(word(add), traded), true);
+    assert.equal(isGenitiveHookWord(word(reword), traded), false);
   });
 });

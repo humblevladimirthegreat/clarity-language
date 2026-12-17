@@ -21,6 +21,7 @@ import { type NextUnit, type OpeningPosition, openingAt, unitPartnerFound } from
 import { topicEffect } from "./linkers.js";
 import { labelOf } from "./morph-gloss-tables.js";
 import { formsOf, memberForm } from "../forms/tables.js";
+import { jobOfFormIn, type FormInventory } from "../forms/inventory.js";
 import { SPAN_ENDPOINT_KIND_FORMS } from "../grammar/forms/span-endpoint-kind.js";
 import { SPAN_VOWELS_FORMS } from "../grammar/forms/span-vowels.js";
 import type { LexWord, ParseResult, Unit } from "./types.js";
@@ -165,6 +166,14 @@ function opensAt(units: Unit[], index: number, position: OpeningPosition | undef
  * side a between-pair; an edge or a clause join on the left glue. `afterTopic`: this clause opens right after a topic
  * word, which is the noun a first hook describes (topic.md#topic).
  */
+/**
+ * Whether a word is the genitive hook (social-ties.md#genitive): the discourse hook word of the job `rewordOpen`, which
+ * before a `bl-` landmark is the noun's owner.
+ */
+export function isGenitiveHookWord(word: LexWord, inventory: FormInventory): boolean {
+  return word.family.kind === "hook" && jobOfFormIn(inventory, "closed.discourseHook", word.family.form) === "rewordOpen";
+}
+
 export function hookJob(units: Unit[], index: number, afterJoin: boolean, afterTopic: boolean): HookJob {
   const unit = units[index];
   if (unit?.kind !== "hook") return "clause";

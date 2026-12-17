@@ -11,7 +11,8 @@ import { enforceRetiredHUnit } from "./enforce-retired.js";
 import { enforceAfterRow, enforceWordRow, type Placed, enforceAt, enforceCount, enforcePlacementRow, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, rowPredicate } from "./enforce-rows.js";
 import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError, firstWord } from "./enforce.js";
-import { nextUnit } from "./hook-jobs.js";
+import { isGenitiveHookWord, nextUnit } from "./hook-jobs.js";
+import type { FormInventory } from "../forms/inventory.js";
 import { bodySign } from "./number-body.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun } from "./resolve.js";
 import { isLoneTopic, readsSentenceBefore, sentenceBeforeReply, sentenceRightBefore, verblessKind, type VerblessContext } from "./verbless.js";
@@ -19,7 +20,7 @@ import { joinHook, RANK_SERIES, RESPECTIVELY_ENDINGS, TIME_JOINS, actWord } from
 import type { Position } from "../grammar/types.js";
 import type { LexWord, Unit, CoordShared, HUnit, Hosted, NpCoord, ParseResult, Clause, LeftEdge, IslandUnit, TurnWordMods } from "./types.js";
 import { doubledVerbSlot } from "./verb-items.js";
-import { hingeSense, restrictorOccasions } from "./scope.js";
+import { hingeSense, isAskingAct, restrictorOccasions } from "./scope.js";
 import { unitWord } from "./slot-match.js";
 
 /**
@@ -290,10 +291,9 @@ export function enforceSayHost(unit: HUnit): void {
  * A bare `v` on **-m** is the speaker saying so, so a statement has no reading for it when the speaker is a participant:
  * the speaker's say over their own act is their part (`hwazem`). Under a question it asks the listener (*May I sit?*).
  */
-export function enforceSaySpeaker(result: ParseResult): void {
+export function enforceSaySpeaker(result: ParseResult, tables: ClassifyTables): void {
   for (const utterance of result.utterances) {
-    const force = actWord(utterance.left)?.raw;
-    if (force === "yel" || force === "yem") continue;
+    if (isAskingAct(actWord(utterance.left), tables.inventory)) continue;
     for (const { clause } of utterance.bodies) {
       if (!clause.units.some(isSpeakerParticipant)) continue;
       for (const unit of clause.units) {
@@ -910,7 +910,7 @@ function clauseText(clause: Clause): string {
  * first sentence has none. `afterSentence`: the text is said after a sentence it does not hold
  * (`ParseOptions.afterSentence`), so its first sentence has one.
  */
-export function enforceVerbless(result: ParseResult, afterSentence = false): void {
+export function enforceVerbless(result: ParseResult, tables: ClassifyTables, afterSentence = false): void {
   const context = { shared: result.resolve?.shared ?? [], goodbyes: result.resolve?.goodbyes ?? [] };
   result.utterances.forEach((utterance, utteranceIndex) => {
     // A turn with no body (`yaol.`) is one sentence, and the turn's edge words are its first sentence's.
@@ -930,8 +930,8 @@ export function enforceVerbless(result: ParseResult, afterSentence = false): voi
       if (feeling && units.some((unit) => unit.kind === "np")) throw new ConstructionError("feelingNounNoVerb", clauseText(body.clause));
       const before = sentenceBeforeReply(result.utterances, context.goodbyes, utteranceIndex, bodyIndex);
       if (!before) throw new ConstructionError("shortReplyNoSentence", clauseText(body.clause));
-      if (isUserReply(body.clause)) {
-        const users = before.bodyIndex === undefined ? [] : rebuiltUsers(result, context, { utteranceIndex: before.utteranceIndex, bodyIndex: before.bodyIndex });
+      if (isUserReply(body.clause, tables.inventory)) {
+        const users = before.bodyIndex === undefined ? [] : rebuiltUsers(result, context, { utteranceIndex: before.utteranceIndex, bodyIndex: before.bodyIndex }, tables.inventory);
         const found = users.length === 0 ? "no om + bl-" : `${users.length} om + bl- pairs`;
         if (users.length !== 1) throw new ConstructionError("genitiveHost", `${clauseText(body.clause)} (${found} in the sentence before)`);
       }
@@ -1009,10 +1009,10 @@ function userHooks(clause: Clause): Set<LexWord> {
  * A reply of `om` + `bl-` alone (fill-ask-jobs.md#whose): its hook has no noun to follow, so `hookJob` gives it the job
  * `extraNoun`.
  */
-function isUserReply(clause: Clause): boolean {
+function isUserReply(clause: Clause, inventory: FormInventory): boolean {
   const [hook, user, ...rest] = clause.units;
   if (rest.length || clause.dependent || hook?.kind !== "hook" || user?.kind !== "np") return false;
-  return hook.job === "extraNoun" && hook.word.family.kind === "hook" && hook.word.family.form === "om";
+  return hook.job === "extraNoun" && isGenitiveHookWord(hook.word, inventory);
 }
 
 /**
@@ -1041,7 +1041,7 @@ function rebuiltGradable(result: ParseResult, context: VerblessContext, before: 
  * chain starts at, less each one on a noun a later reply replaced, plus those a later reply brought. A reply of `om` +
  * `bl-` alone in the chain took the place of the one pair before it, so the count stands.
  */
-function rebuiltUsers(result: ParseResult, context: VerblessContext, before: BodyAt): LexWord[] {
+function rebuiltUsers(result: ParseResult, context: VerblessContext, before: BodyAt, inventory: FormInventory): LexWord[] {
   const chain = replyChain(result, context, before);
   const clauseAt = (at: BodyAt): Clause => result.utterances[at.utteranceIndex]!.bodies[at.bodyIndex]!.clause;
   const usersOf = (clause: Clause, tag: string): Map<string, LexWord[]> => {
@@ -1051,7 +1051,7 @@ function rebuiltUsers(result: ParseResult, context: VerblessContext, before: Bod
   const parts = usersOf(clauseAt(chain[0]!), "0");
   chain.slice(1).forEach((at, i) => {
     const clause = clauseAt(at);
-    if (isUserReply(clause)) return;
+    if (isUserReply(clause, inventory)) return;
     replacedParts(clause).forEach((key) => parts.delete(key));
     for (const [key, words] of usersOf(clause, `${i + 1}`)) parts.set(key, words);
   });

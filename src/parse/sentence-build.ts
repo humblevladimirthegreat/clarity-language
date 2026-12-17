@@ -949,7 +949,7 @@ function buildClause(cst: CstNode): Clause {
 function impliedForceFromPolars(polars: LexWord[]): ImpliedForce | undefined {
   const answer = polars[0];
   if (!answer) return undefined;
-  return answer.ending === "m" ? "yam" : "yal";
+  return answer.ending === "m" ? "forWhatItsWorth" : "statement";
 }
 
 /** One left-edge node with its right-recursive rest ({@link AgebenSentenceParser.leftEdgeForce}) merged in, in order. */
@@ -966,7 +966,7 @@ function flattenEdge(cst: CstNode): CstNode {
 
 function buildLeftEdge(edge: CstNode | undefined): LeftEdge {
   if (!edge) {
-    return { vocatives: [], interjections: [], polars: [], impliedForce: "yal" };
+    return { vocatives: [], interjections: [], polars: [], impliedForce: "statement" };
   }
   const cst = flattenEdge(edge);
 
@@ -987,7 +987,7 @@ function buildLeftEdge(edge: CstNode | undefined): LeftEdge {
   const forceTok = childToken(cst, "Force");
   const force = forceTok ? lexWordFromToken(forceTok) : undefined;
   const leadTok = childToken(cst, "LeadForce");
-  const impliedForce = force ? undefined : impliedForceFromPolars(polars) ?? "yal";
+  const impliedForce = force ? undefined : impliedForceFromPolars(polars) ?? "statement";
   const hookModifiers = childTokens(cst, "W").map(lexWordFromToken);
 
   return {

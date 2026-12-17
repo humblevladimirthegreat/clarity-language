@@ -11,7 +11,8 @@ import { POLAR_GROUP, RESTRICTOR_BLANK_GROUP, RESTRICTOR_GROUP } from "./constru
 import { actWord, isDigitless, isScaleStem } from "./series.js";
 import { stackKind } from "./enforce-act.js";
 import { isGreeting, isKindReference, isScaleShared, SKIP, visitClause, visitResult, vpUnitLists } from "./ast-walk.js";
-import { greetingHead } from "./scope.js";
+import { greetingHead, isAskingAct } from "./scope.js";
+import type { ClassifyTables } from "./classify.js";
 import { numberMarkerIdentity } from "./resolve.js";
 import { sentenceBeforeReply, verblessClaim, verblessKind, type VerblessContext } from "./verbless.js";
 import type { BodyClause, Clause, ClauseCoord, Hosted, LexWord, NumberStem, ParseResult, ResolveInfo } from "./types.js";
@@ -530,17 +531,21 @@ export function covaryingScales(coord: ClauseCoord): [LexWord, LexWord] | undefi
   return first.length === 1 && second.length === 1 ? [first[0]!, second[0]!] : undefined;
 }
 
-/** Collect `reading.*` IDs from utterance and clause shapes and shared scales, and `rangeMember.*` from range hooks on -r. */
-export function addReadingConstructions(result: ParseResult, out: Set<string>, cite = false): void {
+/**
+ * Collect `reading.*` IDs from utterance and clause shapes and shared scales, and `rangeMember.*` from range hooks on -r.
+ * `tables` name the act words.
+ */
+export function addReadingConstructions(result: ParseResult, tables: ClassifyTables, out: Set<string>, cite = false): void {
   const rangeMembers = new Set<string>();
   const otherHookForms = new Set<string>();
   const verbless: VerblessContext = { shared: result.resolve?.shared ?? [], goodbyes: result.resolve?.goodbyes ?? [] };
   result.utterances.forEach((utterance, utteranceIndex) => {
-    const force = actWord(utterance.left)?.raw;
+    const force = actWord(utterance.left);
     // An act word and a polar word with no body are a check-back, the act applied to that answer
-    // (polar-inventory.md#check-backs); `yel` / `yem` with neither a body nor a polar word is a bare question.
+    // (polar-inventory.md#check-backs); the question or *I wonder* word with neither a body nor a polar word is a bare
+    // question.
     if (utterance.bodies.length === 0 && force && utterance.left.polars.length > 0) out.add("reading.checkBack");
-    else if (utterance.bodies.length === 0 && (force === "yel" || force === "yem")) out.add("reading.bareQuestion");
+    else if (utterance.bodies.length === 0 && isAskingAct(force, tables.inventory)) out.add("reading.bareQuestion");
     // Two polar words side by side (questions.md#polar-particle): the same word twice insists, two different ones are
     // the answer and a qualifier. Enforce allows no third.
     const [answer, qualifier] = utterance.left.polars;

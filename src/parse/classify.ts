@@ -58,9 +58,6 @@ function hostlessAbilityRootFromOverlays(overlays: Iterable<OverlayRow>): string
   return null;
 }
 
-/** Closed sake hosts — filled from overlay `kind` at table load. */
-export const SAKE_ROOTS = new Set<string>();
-
 /** Defined restrictor core spellings under `/h/` / `/w/` (not `-n`). */
 const RESTRICTOR_CORE = new Set<string>([
   // starter bare core
@@ -429,16 +426,12 @@ function finishTables(
   const sakeRoots = sakeRootsFromOverlays(overlayList);
   const sakeGloss = sakeGlossFromOverlays(overlayList);
   const hostlessAbilityRoot = hostlessAbilityRootFromOverlays(overlayList);
-  SAKE_ROOTS.clear();
-  for (const root of sakeRoots) {
-    SAKE_ROOTS.add(root);
-  }
   return { overlays, published, compounds, sakeRoots, sakeGloss, hostlessAbilityRoot, inventory };
 }
 
 /**
  * Build the classification tables from the published, overlay and compound CSV texts (an empty compound text gives no
- * compounds) and the spelling inventory, the default one when none is given. Also fills `SAKE_ROOTS`.
+ * compounds) and the spelling inventory, the default one when none is given.
  */
 export function createClassifyTables(
   publishedCsv: string,
