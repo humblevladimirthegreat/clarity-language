@@ -27,7 +27,7 @@ import { type AgentDecision, decisionLines, parseDecisions, reviewGroups, revert
 import { writeRefill } from "./lib/backlog-refill.ts";
 import type { Who } from "./lib/backlog-record.ts";
 import { refineReport } from "./lib/backlog-refine.ts";
-import { epicKinds, type Kind, pruneQuotedItems, REFILL_KIND, staleItems } from "./lib/backlog-standing.ts";
+import { CLUSTER_MIN, epicKinds, followUpClusters, type Kind, pruneQuotedItems, REFILL_KIND, staleItems } from "./lib/backlog-standing.ts";
 import { type BackupOutcome, backupStore, restoreStore, storePath } from "./lib/backlog-store-backup.ts";
 import { stateOf, storeFor } from "./lib/backlog-store-for.ts";
 import { clip } from "./lib/build-output.ts";
@@ -420,6 +420,23 @@ function followUpsStale(root: Checkout, backlog: Backlog, git: GitRun): string[]
   return [...stale.map((s) => `item ${s.n}, ${s.date} (${s.where}): ${s.why}`), `${stale.length} item(s) of ${source} likely stale`];
 }
 
+/**
+ * The `follow-ups.md` epic's clusters (`followUpClusters`): each file with its item count and shared names, then each
+ * item indented, and their count; writes nothing.
+ */
+function followUpsClusters(root: Checkout, backlog: Backlog): string[] {
+  const source = backlog.epics.get(FOLLOW_UPS_EPIC)?.standing?.source;
+  if (source === undefined) return followUpsPrune(root, backlog, false).slice(0, 1);
+  const clusters = followUpClusters(root, source);
+  return [
+    ...clusters.flatMap((c) => [
+      `${c.file}: ${c.items.length} items; shared: ${c.shared.length ? c.shared.map((n) => `\`${n}\``).join(", ") : "none"}`,
+      ...c.items.map((i) => `  ${i}`),
+    ]),
+    `${clusters.length} source file(s) named by ${CLUSTER_MIN} or more items of ${source} and the stories not done`,
+  ];
+}
+
 /** Whether story `id` has a file in the checkout at `root`, open or done. */
 const hasStory = (root: Checkout, id: string): boolean => PLAN_ID.test(id) && existsSync(storyFile(root, id));
 
@@ -733,6 +750,7 @@ function runCommand(args: BacklogArgs, path: string, env: NodeJS.ProcessEnv, git
       case "refine":
         return { lines: refineReport(backlog, join(root, relative(REPO_ROOT, LEDGER_PATH)), git), code: 0 };
       case "follow-ups-prune":
+        if (args.clusters) return { lines: followUpsClusters(root, backlog), code: 0 };
         return { lines: args.stale ? followUpsStale(root, backlog, git) : followUpsPrune(root, backlog, args.write), code: 0 };
     }
   } catch (e) { // fallback: user input that is reported: a bad story id, or a store that cannot be opened or refuses a write, is printed and exits 2

@@ -3,7 +3,7 @@
  * done, that writes its own stories through a **refill**, a research story. This module reads the **Standing:** line and
  * the `## Kinds` table, finds an epic's refill stories and whether a new one may be written (`standing-epics.md#refill`),
  * builds the refill story's id, frontmatter and plan, reads the urgent tag of a **Source:** item (`backlog.md#follow-ups`),
- * and prunes the **Source:** items a story already quotes. `backlog.ts` calls it,
+ * prunes the **Source:** items a story already quotes, and lists the source files many items name. `backlog.ts` calls it,
  * and it calls back only `loadBacklog` there, from inside functions, so the two modules load in
  * either order; no CLI.
  */
@@ -16,6 +16,7 @@ import { stateOf } from "./backlog-store-for.ts";
 import { epicFile, type StoryId } from "./plan-paths.ts";
 import { EFFORTS, type Effort } from "./run-queue-state.ts";
 import type { Checkout } from "./checkouts.ts";
+import { isGeneratedPath } from "./story-areas.ts";
 
 /** The **Standing:** line's story cap, and the epic's **Source:** file. */
 export type Standing = {
@@ -193,8 +194,8 @@ function bullets(lines: string[], from: number, to: number): { start: number; en
 }
 
 /**
- * The item texts quoted in a story body's `**Items**` lists, as {@link itemKey}s: the bullets after each line that starts
- * `**Items**`, up to the next line that is neither a bullet, a bullet's indented continuation nor blank.
+ * The item texts quoted in a story body's `**Items**` lists: the bullets after each line that starts `**Items**`, up to
+ * the next line that is neither a bullet, a bullet's indented continuation nor blank. Compare them as {@link itemKey}s.
  */
 function storyQuotes(body: string): string[] {
   const lines = body.replace(/\r\n/g, "\n").split("\n");
@@ -205,7 +206,7 @@ function storyQuotes(body: string): string[] {
     while (end < lines.length && (/^- /.test(lines[end]!) || /^\s+\S/.test(lines[end]!) || lines[end]!.trim() === "")) end++;
     for (const b of bullets(lines, i + 1, end)) {
       const parts = itemParts(b.text);
-      if (parts) out.push(itemKey(parts.text));
+      if (parts) out.push(parts.text);
     }
     i = end - 1;
   }
@@ -225,7 +226,7 @@ export function pruneQuotedItems(root: Checkout, source: string): ItemsPrune {
   const range = h2Range(lines, "Items");
   if (!range) return { quoted: [], text };
   const quotedBy = new Map<string, string>();
-  for (const story of loadBacklog(root, new Date()).stories) for (const key of storyQuotes(story.body)) if (!quotedBy.has(key)) quotedBy.set(key, story.id);
+  for (const story of loadBacklog(root, new Date()).stories) for (const key of storyQuotes(story.body).map(itemKey)) if (!quotedBy.has(key)) quotedBy.set(key, story.id);
   const quoted: QuotedItem[] = [];
   const drop = new Set<number>();
   for (const b of bullets(lines, ...range)) {
@@ -378,4 +379,88 @@ export function refillId(epic: string, date: string, taken: Iterable<string> = [
   let id = base;
   for (let n = 2; ids.has(id); n++) id = `${base}-${n}`;
   return id;
+}
+
+/** The fewest items naming one source file that make a cluster (`backlog.md#follow-ups-refill`). */
+export const CLUSTER_MIN = 3;
+
+/** An item {@link itemClusters} reads: how a listing names it, and its text. */
+export type ClusterItem = { label: string; text: string };
+
+/** A source file that {@link CLUSTER_MIN} or more items name: the file, the names its items share, and the items' labels in order. */
+export type FollowUpCluster = { file: string; shared: string[]; items: string[] };
+
+/** The trimmed spans in backticks of an item's text. */
+const backticked = (text: string): string[] => [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1]!.trim());
+
+/** Whether a span is a path or a file name, with any `:line` or `#anchor`, rather than a name. */
+const fileSpan = (span: string): boolean => span.includes("/") || /^[\w.@-]+\.(md|ts|tsx|mts|cts|js|mjs|cjs|json|jsonl|csv|tsv)([:#].*)?$/.test(span);
+
+/** Whether a span names a hand-written source file under `src/` or `scripts/`, once its `:line` or `#anchor` is cut off. */
+const sourcePath = (span: string): string | null => {
+  const path = span.replace(/[:#].*$/, "");
+  return /^(src|scripts)(\/[\w.@-]+)+\.(ts|tsx|mts|cts|js|mjs|cjs)$/.test(path) && !isGeneratedPath(path) ? path : null;
+};
+
+/**
+ * The source files under `src/` or `scripts/` that {@link CLUSTER_MIN} or more of `items` name in backticks (a path, a
+ * `:line` cut off), most items first, then by file. Each cluster's shared names are the other spans in backticks (a
+ * function, a table, a row; no path or file name, a trailing `()` cut off) that two or more of its items name, most items
+ * first.
+ */
+export function itemClusters(items: ClusterItem[]): FollowUpCluster[] {
+  const byFile = new Map<string, ClusterItem[]>();
+  for (const item of items)
+    for (const file of new Set(backticked(item.text).flatMap((s) => sourcePath(s) ?? []))) byFile.set(file, [...(byFile.get(file) ?? []), item]);
+  const out: FollowUpCluster[] = [];
+  for (const [file, its] of byFile) {
+    if (its.length < CLUSTER_MIN) continue;
+    const count = new Map<string, number>();
+    for (const item of its)
+      for (const name of new Set(backticked(item.text).filter((s) => !fileSpan(s)).map((s) => s.replace(/\(\)$/, ""))))
+        count.set(name, (count.get(name) ?? 0) + 1);
+    const shared = [...count].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).map(([name]) => name);
+    out.push({ file, shared, items: its.map((i) => i.label) });
+  }
+  return out.sort((a, b) => b.items.length - a.items.length || a.file.localeCompare(b.file));
+}
+
+/**
+ * The items {@link followUpClusters} reads from the text of a **Source:** file and the bodies of the stories not done:
+ * each item under `## Items`, labelled `item <n>, <date> (<where>)`, and each item a story quotes in an `**Items**`
+ * list, labelled `story <id>`. An item a story quotes that is still under `## Items` comes once, as the latter with
+ * `, quoted by <id>` added; so does an item two stories quote.
+ */
+export function clusterItems(sourceText: string, stories: { id: string; body: string }[]): ClusterItem[] {
+  const out: ClusterItem[] = [];
+  const seen = new Map<string, ClusterItem>();
+  sectionItems(sourceText).forEach((item, i) => {
+    const entry = { label: `item ${i + 1}, ${item.date} (${item.where})`, text: item.text };
+    out.push(entry);
+    seen.set(itemKey(item.text), entry);
+  });
+  for (const story of stories)
+    for (const text of storyQuotes(story.body)) {
+      const known = seen.get(itemKey(text));
+      if (known) {
+        if (known.label.startsWith("item ") && !known.label.includes(", quoted by ")) known.label += `, quoted by ${story.id}`;
+        continue;
+      }
+      const entry = { label: `story ${story.id}`, text };
+      out.push(entry);
+      seen.set(itemKey(text), entry);
+    }
+  return out;
+}
+
+/**
+ * The clusters (`backlog.md#follow-ups-refill`) of the items under `## Items` of source file `source` (repo-relative,
+ * under `root`) and the items the stories not done quote in their `**Items**` lists: {@link itemClusters} of
+ * {@link clusterItems}. Writes nothing.
+ */
+export function followUpClusters(root: Checkout, source: string): FollowUpCluster[] {
+  const file = join(root, source);
+  const text = existsSync(file) ? readFileSync(file, "utf8") : "";
+  const open = loadBacklog(root, new Date()).stories.filter((s) => s.status !== "done");
+  return itemClusters(clusterItems(text, open));
 }

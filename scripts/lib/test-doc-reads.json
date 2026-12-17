@@ -109,7 +109,7 @@
     "tracked": true
   },
   "scripts/backlog.test.ts": {
-    "hash": "57075b2e541e",
+    "hash": "4719025eff96",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -825,9 +825,10 @@
     "tracked": true
   },
   "scripts/lib/backlog-standing.test.ts": {
-    "hash": "291097ef4be0",
+    "hash": "83c5184dcdb4",
     "reads": [
       "package.json",
+      "scripts/lib/backlog-clusters-fixture.txt",
       "scripts/lib/backlog-store-version.json",
       "tsconfig.json"
     ],
