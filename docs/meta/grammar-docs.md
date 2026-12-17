@@ -578,7 +578,7 @@ Page shape read on every page or every stage page:
 - H3 headings (stage pages): each H3 heading outside code fences, Practice aside, is listed as a section in the grammar map (`scripts/grammar-map.ts`)
 - cheat-sheet markers (stage pages, where present; counted in each page's block): each marker names a sheet id and sits right before a table whose forms are on that sheet (`scripts/lint-cheat-sheets.ts`)
 - checkpoint front matter (every page, where present; counted in each page's block): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (`scripts/lib/peel-band.ts`, `src/lint/allowlist.ts`)
-- generated tables (stage pages, where present; counted in each page's block): each table between this marker and `<!-- /generated -->` is written from the source the marker names by `npm run cheat-sheet-blocks -- --write`; never edit inside the markers (`scripts/cheat-sheet-blocks.ts`)
+- generated tables (stage pages, where present; counted in each page's block): each table between this marker and its closing `/generated` marker is written from the source the marker names by `npm run cheat-sheet-blocks -- --write`, so it is edited only through that source (`scripts/cheat-sheet-blocks.ts`)
 - movedFrom entries (every page, where present; counted in each page's block): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (`src/lint/moved-from.ts`)
 - table-source markers (stage pages, where present; counted in each page's block): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (`scripts/lint-table-sources.ts`, `src/lint/table-sources.ts`)
 
