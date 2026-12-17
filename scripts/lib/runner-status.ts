@@ -232,15 +232,6 @@ export function storeReads(root: string): StoreReads {
   };
 }
 
-/**
- * The state of each story in the store of `root`, read in one go: the function gives a story's lifecycle by its id,
- * flat and without its status, and `{}` for a story with no record. Throws the store's error, which names the record,
- * when a record does not parse, whether or not anyone asks for that story.
- */
-export function storyStates(root: string): (id: string) => StoryState {
-  return storeReads(root).stateOf;
-}
-
 /** The first park among `found` (`blockers`' order: the story's own before its epic's), or null with none. */
 export function parkViewOf(found: Blocker[]): ParkView | null {
   for (const b of found) if (b.kind === "parked") return { on: b.on, park: b.park };

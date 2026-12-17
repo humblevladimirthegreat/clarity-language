@@ -133,6 +133,3 @@ export const nameBeforeGlossary: Check = (spec) => {
   }
   return findings;
 };
-
-/** The checks on form, in the order of ageben-spec.md#checks. */
-export const formChecks: Check[] = [unparsed, incomplete, nameBeforeGlossary];

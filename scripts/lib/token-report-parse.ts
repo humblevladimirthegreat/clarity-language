@@ -377,16 +377,6 @@ export function callLabel(name: string, input: ToolInput): string {
   return `${name}: ${what}`.replace(/\s+/g, " ").slice(0, 100);
 }
 
-/** The failing step names a check result shows. */
-export function failedSteps(text: string): string[] {
-  const named = /^failed: (.+)$/m.exec(text);
-  if (named) return named[1]!.split(", ").map((s) => s.trim());
-  const steps = [...text.matchAll(/^✗ (?!shard)(.+?) \(\d/gm)].map((m) => m[1]!);
-  if (steps.length) return steps;
-  if (/✖ failing|^Failing tests|ℹ fail [1-9]/m.test(text)) return ["test"];
-  return ["(other)"];
-}
-
 // ── Flags ──
 
 /** A Bash command as the flags compare it: without a leading `cd …&&`, a `timeout N`, a trailing pipe or `2>&1`, and with its spaces collapsed. */
