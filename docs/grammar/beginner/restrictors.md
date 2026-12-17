@@ -220,17 +220,11 @@ Don't read *anytime* as *at all times*. `her` says any one particular time will 
 
 `hur` is about an occasion outside the times already under discussion. On its own, that's a time other than the ones the conversation is about, as in this question and its reply:
 
-> `yel zahelan vowurol herulal.`
+> `yel zahelan vowurol herulal. yuol. zahelan vowurol hur.`
 >
-> y-question | z-Ahelan | v-walk | h-rain
+> y-question | z-Ahelan | v-walk | h-rain . y-no . z-Ahelan | v-walk | h-some-other-time
 >
-> "Does Ahelan walk when it rains?"
-
-> `yuol. zahelan vowurol hur.`
->
-> y-no . z-Ahelan | v-walk | h-some-other-time
->
-> "No. Ahelan walks at some other time."
+> "Does Ahelan walk when it rains?" "No. Ahelan walks at some other time."
 
 Bare `hur` says only that some such other occasion exists. It doesn't say the claim holds at other times in general.
 

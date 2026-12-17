@@ -378,7 +378,7 @@ A blank can also stay where its word sits in a statement, after a known word: `y
 
 ### Polar particle (*yes* / *no* / *sure*) {#polar-particle}
 <a id="answers"></a>
-<!-- Agent summary: polar particle = `y` + two vowels + `-l` (firm) or `-m` (softer). Stands alone as a whole turn, or opens a turn before a sentence body (then no `yal` as well: `yaol zazozon vowurol.`). `yaol` / `yaom` = the claim matches, or *got it*; `yuol` / `yuom` = the claim does not match; `yael` / `yaem` = take up an offered option, *sure*. At most two polar words, side by side, none before an act word: the same word twice insists (`yuol yuol.` *No, no!*); in two different words the first is the answer and the second qualifies it (`yaol yuol.` *Yes, but partly no*). `yaol.` as its own turn after your own statement backs it up. Check-back: `yel yaol.` after a statement = *…, right?*; soft `yem yaol.` = *…, isn't it?* `yul` forbids (*don't*); *not X* inside the clause is the join `zul` / `vul`; neither is a polar word. -->
+<!-- Agent summary: polar particle = `y` + two vowels + `-l` (firm) or `-m` (softer). Stands alone as a whole turn, or opens a turn before a sentence body (then no `yal` as well: `yaol zazozon vowurol.`). `yaol` / `yaom` = the claim matches, or *got it*; `yuol` / `yuom` = the claim does not match; `yael` / `yaem` = take up an offered option, *sure*. At most two polar words, side by side, none before an act word: the same word twice insists (`yuol yuol.` *No, no!*); in two different words the first is the answer and the second qualifies it (`yaol yuol.` *Yes, but partly no*). `yaol` as its own turn after your own statement backs it up (`zazozon vowurol. yaol.`). Check-back: `yel yaol` after a statement = *…, right?*; soft `yem yaol` = *…, isn't it?* `yul` forbids (*don't*); *not X* inside the clause is the join `zul` / `vul`; neither is a polar word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #polar-particle | rows 376b5f67fb11 | prose 36e2985ab263 | confirmed by agent 2026-12-16, prose unchanged
 rows: 7 (src/grammar/questions/polar.ts)
@@ -442,37 +442,43 @@ After a *yes* / *no* question, you often answer with a short word that means *ye
 | **`yuol`** / soft **`yuom`** | the claim does not match | *no* / *false* · *I don’t think so* / *nah* | `u` not + `o` the claim or order (the claim does not line up) |
 | **`yael`** / soft **`yaem`** | take up an offered option | *sure* / *I’ll take that* · *okay* / *sure, I guess* | `a` add + `e` this option |
 
-The two vowels are the part to learn, and the Cue column explains them one at a time. `yaol` and `yuol` are a pair: both say whether the claim matches, and the first vowel says which way. `yael` does a different job, taking up an option someone offered, as English *sure* does. Here are all six, each firm word followed by its soft form:
+The two vowels are the part to learn, and the Cue column explains them one at a time. `yaol` and `yuol` are a pair: both say whether the claim matches, and the first vowel says which way. `yael` does a different job, taking up an option someone offered, as English *sure* does. Here are all six, each firm word followed by its soft form, and each after the question or offer it answers:
 
-> `yaol.`
+> `yel zazozon vowurol. yaol.`
 >
-> "Yes." / "True." / "Got it."
+> y-question | z-Azozon | v-walk . y-yes
+>
+> "Does Azozon walk?" "Yes." (also *true*)
 
-> `yaom.`
+> `yel zazozon vowurol. yaom.`
 >
-> y-yes-soft
+> y-question | z-Azozon | v-walk . y-yes-soft
 >
-> "I think so." / "Yeah."
+> "Does Azozon walk?" "I think so." (also *yeah*)
 
-> `yuol.`
+> `yel zazozon vowurol. yuol.`
 >
-> "No." / "False."
+> y-question | z-Azozon | v-walk . y-no
+>
+> "Does Azozon walk?" "No." (also *false*)
 
-> `yuom.`
+> `yel zazozon vowurol. yuom.`
 >
-> y-no-soft
+> y-question | z-Azozon | v-walk . y-no-soft
 >
-> "I don’t think so." / "Nah."
+> "Does Azozon walk?" "I don’t think so." (also *nah*)
 
-> `yael.`
+> `yem zayan vowurol. yael.`
 >
-> "Sure." / "I’ll take that."
+> y-soft-question | z-interlocutors | v-walk . y-sure
+>
+> "Shall we walk?" "Sure." (also *I’ll take that*)
 
-> `yaem.`
+> `yem zayan vowurol. yaem.`
 >
-> y-sure-soft
+> y-soft-question | z-interlocutors | v-walk . y-sure-soft
 >
-> "Okay." / "Sure, I guess."
+> "Shall we walk?" "Okay." (also *sure, I guess*)
 
 When a sentence body follows *yes*, write `yaol` then the body. You don't also write the statement word `yal`.
 
@@ -500,7 +506,7 @@ Two different polar words give one answer with a catch. The first word is your a
 
 Nothing goes between the two words. Don't put a polar word before an act word either: an answer followed by a question is two turns.
 
-A polar word can also follow your own statement, and what it does there depends on whether `yel` stands in front of it. To back up the statement with *yes*, give `yaol` a turn of its own: finish the statement with a period, then write `yaol.`
+A polar word can also follow your own statement, and what it does there depends on whether `yel` stands in front of it. To back up the statement with *yes*, give `yaol` a turn of its own: finish the statement with a period, then write `yaol` with a period of its own.
 
 > `zazozon vowurol. yaol.`
 >
@@ -508,7 +514,7 @@ A polar word can also follow your own statement, and what it does there depends 
 >
 > "Azozon walks. Yes."
 
-To ask the listener to confirm instead (*…, right?*), put the question word `yel` before it: `yel yaol.` A short question like this after a statement is a **check-back**. Soft `yem yaol.` is *…, isn't it?*
+To ask the listener to confirm instead (*…, right?*), put the question word `yel` before it: `yel yaol`. A short question like this after a statement is a **check-back**. Soft `yem yaol` is *…, isn't it?*
 
 > `zazozon vowurol. yel yaol.`
 >
@@ -558,6 +564,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *see* | `vayebel` |
 | *eraser* | `erewul` |
 | *book* | `anal` |
+| *I* | `uwen` |
 
 #### English → Ageben {#beginner-english-to-ageben}
 
@@ -653,12 +660,12 @@ z-Azozon | v-see | d-whether-clause | z-Alazun | d-key | v-find . y-soft-questio
 *Azozon sees whether Alazun finds the key.* *Alazun, did you say?* (a gentle check on the name just heard)
 :::
 
-**5.** `yaem.`
+**5.** `yem zuwen vumewel dogobal. yaem.`
 
 ::: details Show answer
-y-sure-soft
+y-soft-question | z-speaker | v-find | d-coat . y-sure-soft
 
-*Okay.* / *Sure, I guess.*
+*Shall I find the coat?* *Okay.* (also *sure, I guess*)
 :::
 
 **6.** `yel zar varuyol. yul alazun.`
@@ -681,12 +688,12 @@ y-question | ?z-wh | v-write
 **`zar`** asks *who*; **`zur`** asks *who else*.
 :::
 
-**2.** *No.* (answering *Does Alazun misstate things?*) `yuol.` or `yul.`
+**2.** *Does Alazun misstate things? No.* `yel zalazun venumul. yuol.` or `yel zalazun venumul. yul.`
 
 ::: details Show answer
-`yuol.`
+`yel zalazun venumul. yuol.`
 
-y-no
+y-question | z-Alazun | v-misstate . y-no
 
 **`yuol`** says the claim does not match; **`yul`** forbids, *don't*.
 :::
@@ -700,7 +707,7 @@ y-no
 
 z-Azozon | d-coat | v-find . y-question | y-yes
 
-The statement stays a statement; the check-back **`yel yaol.`** is its own short question after it.
+The statement stays a statement; the check-back **`yel yaol`** is its own short question after it.
 :::
 ## See also
 

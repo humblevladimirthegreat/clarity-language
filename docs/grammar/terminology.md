@@ -258,7 +258,7 @@ A channel on a clause with a universal fence or restrictor: how you know the gen
 
 ### Check-back
 
-`yel` plus a [polar particle](#polar-particle) as its own turn after a sentence: asks the listener for that answer (`yel yaol.` *…, right?*, `yel yael.` *…, okay?*, `yel yuol.` *…, or am I wrong?*).
+`yel` plus a [polar particle](#polar-particle) as its own turn after a sentence: asks the listener for that answer (`yel yaol` *…, right?*, `yel yael` *…, okay?*, `yel yuol` *…, or am I wrong?*).
 
 [Yes, no, and not that](/polar-inventory#check-backs)
 
