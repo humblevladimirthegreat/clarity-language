@@ -1,6 +1,6 @@
 # Forms from rows: every closed spelling stated once, so a spelling move is a data edit
 
-**Status:** READY, 2026-12-17. User decisions 2026-12-17: (1) the engine is changed so that a move of a closed spelling can be tried with no hand-written code change, and the grammar pages may be migrated for it; (2) rules that are still code (order, hosting, reach) stay out, since a structural move is built by a model in the epic `design-search.md`. User decision (2026-12-17), forms-from-rows.md, decision 1: Both, staged. (a) is built in this epic as story forms-word-grammar, and the design search waits only on that. (b) follows as the epic's last story, forms-word-shapes, which the design search does not wait on: it first classifies each structural rule by whether a shape row can state it and reports, and it proves the generated grammar with a differential test against the hand-written parser beside a zero engine-diff. User decision (2026-12-17), forms-from-rows.md, decision 2: (a). Pages stay readable in source for editors and agents, and the build still fails a fragment the tool could not respell, so nothing goes stale unseen. (b) is the safest against staleness but makes every page that names an ending harder to write and to review. (c) leaves a hand pass after every move, which is what this epic removes.
+**Status:** REFINING, 2026-12-17. User decisions 2026-12-17: (1) the engine is changed so that a move of a closed spelling can be tried with no hand-written code change, and the grammar pages may be migrated for it; (2) rules that are still code (order, hosting, reach) stay out, since a structural move is built by a model in the epic `design-search.md`. User decision (2026-12-17), forms-from-rows.md, decision 1: Both, staged. (a) is built in this epic as story forms-word-grammar, and the design search waits only on that. (b) follows as the epic's last story, forms-word-shapes, which the design search does not wait on: it first classifies each structural rule by whether a shape row can state it and reports, and it proves the generated grammar with a differential test against the hand-written parser beside a zero engine-diff. User decision (2026-12-17), forms-from-rows.md, decision 2: (a). Pages stay readable in source for editors and agents, and the build still fails a fragment the tool could not respell, so nothing goes stale unseen. (b) is the safest against staleness but makes every page that names an ending harder to write and to review. (c) leaves a hand pass after every move, which is what this epic removes.
 
 **Related:** [grammar tables](../../meta/grammar-tables.md) ([rows](../../meta/grammar-tables.md#rows), [tools](../../meta/grammar-tables.md#tools)), [retie](../../meta/procedures/retie.md), [retie-safe writing](../../meta/grammar-docs.md#retie-safe-writing), [rewriting examples after a grammar change](../../meta/procedures/read-ageben.md#rewrite-examples), [realizer](../../meta/realizer.md), [code layout](../../meta/code-layout.md); data `data/closed-words.csv`, `data/lexicon-overlays.csv`, `data/sound-names.csv`; code `src/parse/word.peggy`, `src/parse/classify.ts`, `src/parse/default-tables.ts`, `src/parse/slot-match.ts`, `src/parse/construction-sets.ts`, `src/closed-roots.ts`, `src/grammar/sets.generated.ts`, `scripts/grammar-sets.ts`, `scripts/engine-diff.ts`, `scripts/spell-docs.ts`; the epics `design-search.md`, `trait-tables.md` and `prose-in-step.md`; the idea `grammar-tables-leftovers.md`.
 
@@ -129,11 +129,15 @@ Everything that moves a spelling rests on one function: given a text and two inv
 
 A backtick span on a grammar page that is a whole word, phrase or sentence is respelled by parse. A **fragment** is a span that parses as no word, such as an ending or a series vowel named in prose, and the respeller cannot tell which set it belongs to from its letters.
 
-- **Resolved by its section.** Each teaching section is judged by a family's files, and those files name the sets their rows use. A fragment that is a member of exactly one of those sets is respelled as that member.
-- **Marked when two fit.** A fragment that is a member of two of its section's sets, or of none, is reported, and takes a mark naming its set and job. The build then fails an unmarked fragment that does not resolve.
-- **Measured first.** The story counts the fragment spans on the grammar pages, and how many resolve unmarked, before any page is touched.
+**Measured 2026-12-17** by story `forms-retie` (`npx --no-install tsx scripts/lint-ageben-docs.ts --fragments`): 9,056 fragment spans on the grammar pages, 6,450 in prose and 2,606 in agent summaries. 633 are a member of exactly one of the sets their section's rows use. 5,446 spell exactly one form of any set. 1,644 spell no set member (`bl-` 538, `the` 89). 2,568 sit on pages no family file judges (`phonotactics`, `terminology`, `letter-names` the most).
 
-A mark is an HTML comment after the span that names its set and job (decision 2).
+Every fragment carries a tag (decision 3):
+
+- **The tag.** The span keeps its spelling and takes an attribute naming its set and job: `` `-r`{data-form=SET.JOB} ``. The site renders `<code data-form="…">-r</code>`, so the learner sees what they see today, and an editor or agent reading the source still reads `-r`. A fragment that names no form (a letter taught as a sound, a cluster such as `bl-`) is tagged `none`. A fragment in an agent summary takes the same tag.
+- **The retie respells by tag.** A tagged fragment is respelled as its tag's member under the map, and one tagged `none` is never touched. Nothing is worked out from the section at retie time, so a section that later gains a set changes no fragment.
+- **The build checks each tag.** It fails a fragment with no tag, a tag that names no member of the inventory, and a fragment whose letters differ from its tag's member's spelling. The last catches a page left stale after an inventory edit, and a tag that names the wrong member when the two are spelled differently.
+- **A tool writes the tags.** `npm run forms -- --tag-fragments` tags each fragment its section decides: its section's one set when that set holds it, else the one form of any set it spells. A fragment that spells two forms and none of its section's, and every fragment on a page no family file judges, is tagged by someone reading its sentence. Writers write a plain `` `-r` ``, and the build's message for an untagged fragment names the command and the candidate tags.
+- **What a tag cannot catch.** A tag that names the wrong one of two members spelled alike today passes every check until the two move apart. A hand tag is where that can happen.
 
 ## What this gives the design search
 
@@ -141,7 +145,7 @@ A move that only changes spellings is then an inventory, a value in memory. The 
 
 ## What lands where
 
-[Grammar tables](../../meta/grammar-tables.md) gains a section on inventories, form tables and the drill. [Retie](../../meta/procedures/retie.md) gains the closed-form mode. [Retie-safe writing](../../meta/grammar-docs.md#retie-safe-writing) gains the fragment rule. `AGENTS.md` gains a row for the form tables and the `forms` command.
+[Grammar tables](../../meta/grammar-tables.md) gains a section on inventories, form tables and the drill. [Retie](../../meta/procedures/retie.md) gains the closed-form mode. [Retie-safe writing](../../meta/grammar-docs.md#retie-safe-writing) gains the fragment rule and the tag. `AGENTS.md` gains a row for the form tables and the `forms` command.
 
 ## Stories
 
@@ -153,7 +157,8 @@ In priority order. Each cites its section above.
 | `forms-inventories` | [Inventories](#inventories): a job on every member of both data files, the 52 sets sorted, the form tables, `grammar-sets` reading them |
 | `forms-by-id` | [Naming a form by its id](#by-id): the lookups, each literal replaced, the lint, [an inventory given to the engines](#injectable); the drill passes for the data-file sets |
 | `forms-word-grammar` | [The word grammar](#word-grammar): the generated blocks, the literal check, generation in memory; the drill passes for every set |
-| `forms-retie` | [Respelling closed forms everywhere](#retie) and [fragments](#fragments): the map, the `retie-docs` mode, the count, the page migration; areas `language`, `tooling` |
+| `forms-retie` | [Respelling closed forms everywhere](#retie): the map, the `retie-docs` mode, the fragment count, fragments respelled by their tags; areas `language`, `tooling` |
+| `forms-fragment-tags` | [Fragments](#fragments): the tag read by every tool, the tagger, the page migration, the build check; areas `language`, `tooling` |
 | `forms-word-shapes` | [Word shapes from rows](#word-shapes): the classification, the shape rows, the generator, the differential test |
 
 ## Open decisions
@@ -178,3 +183,11 @@ In priority order. Each cites its section above.
    **Settled by:** the story's count of fragments that do not resolve unmarked; a count in the thousands would favour (b).
 
    **User decision (2026-12-17):** (a). Pages stay readable in source for editors and agents, and the build still fails a fragment the tool could not respell, so nothing goes stale unseen. (b) is the safest against staleness but makes every page that names an ending harder to write and to review. (c) leaves a hand pass after every move, which is what this epic removes.
+
+3. **How a fragment is tied to its form, after the count.** Story `forms-retie` counted 9,056 fragments, of which 633 resolve by their section's sets ([fragments](#fragments)). Under decision 2's answer, most of the rest would be worked out again from letters and section at every retie, or take a hand mark, and decision 2's *Settled by* said a count in the thousands favours its (b). This decision replaces decision 2's answer.
+   - (a) Every fragment keeps its spelling and carries a tag naming its set and job, an attribute on the span (`` `-r`{data-form=SET.JOB} ``). A tool writes the tags, the retie respells by tag, and the build fails a missing tag or a spelling that differs from its tag's.
+   - (b) Decision 2's (b): every fragment is a reference to its set and job, and the site renders the spelling.
+   - (c) Decision 2's (a), widened as story `forms-retie` proposed: a fragment resolves by its section's sets or by the one form of any set it spells, and only the rest take a comment mark.
+
+   **Class:** blocking, Process.
+   **Recommendation (medium):** (a). The source stays readable, as decision 2 wanted. Each fragment's set is recorded once, not worked out at every retie, and the build compares each spelling with its tag, which catches a stale page that (b) hides in the source. It costs a tag on every fragment, which a tool writes for most of them.
