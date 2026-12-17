@@ -265,8 +265,8 @@ describe("slot-match: the reading, a say word's answer, the overlay and holder k
 
 describe("slot-match: a number body's group count, and a numeric prefix's body", () => {
   it("bounds how many digit groups a body has", () => {
-    assert.equal(slotMatches({ body: { groupCount: { max: 0 } } }, lex("wrer")), true);
-    assert.equal(slotMatches({ body: { groupCount: { min: 1 } } }, lex("wrer")), false);
+    assert.equal(slotMatches({ body: { groupCount: { max: 0 } } }, lex("wrar")), true);
+    assert.equal(slotMatches({ body: { groupCount: { min: 1 } } }, lex("wrar")), false);
     assert.equal(slotMatches({ body: { groupCount: { min: 1 } } }, lex("bl_90x")), true);
     assert.equal(slotMatches({ body: { groupCount: { max: 0 } } }, lex("bl_90x")), false);
   });

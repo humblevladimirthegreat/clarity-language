@@ -218,7 +218,7 @@ export const grammar = {
         scope: "word",
         positions: [
           { name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 },
-          { name: "NUM", body: { markers: ["ra", "ru", "ro", "re", "rue", "ruo"], digits: { min: 0 }, tails: ["mowa", "mowu", "bawa", "bawu", "wa", "wu"], decimal: true, percent: true, groups: true }, min: 1, max: 1 },
+          { name: "NUM", body: { markers: ["ra", "ru", "ro", "re", "rue", "ruo"], digits: { min: 0 }, tails: ["mowa", "mowu", "bawa", "bawu", "wa", "wu"] }, min: 1, max: 1 },
           { name: "seam", spell: ["x", "mx"], min: 1, max: 1 },
           { repeat: { group: [{ name: "ROOT", root: true, min: 1, max: 1 }, { name: "x", spell: ["x"], min: 1, max: 1 }] }, min: 0 },
           { name: "ROOT", root: true, min: 1, max: 1 },
@@ -422,7 +422,7 @@ export const grammar = {
       // A code's fields are of any length (digit-strings.md#code-fields), unlike a count's groups; a code may hold a decimal point.
       id: "numeric.body.code",
       shape: "word",
-      slots: [{ body: { markers: ["re"], digits: { min: 0 }, decimal: true, groups: true } }],
+      slots: [{ body: { markers: ["re"], digits: { min: 0 } } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: [
@@ -440,7 +440,7 @@ export const grammar = {
     {
       id: "numeric.body.hyperbole",
       shape: "word",
-      slots: [{ body: { markers: ["ra", "ro"], digits: { min: 1 }, tails: ["wa", "wu"], decimal: true } }],
+      slots: [{ body: { markers: ["ra", "ro"], digits: { min: 1 }, tails: ["wa", "wu"] } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: [
@@ -624,7 +624,7 @@ export const grammar = {
     {
       id: "numeric.body.hyperboleMinus",
       shape: "word",
-      slots: [{ body: { markers: ["ru"], digits: { min: 1 }, tails: ["wa", "wu"], decimal: true } }],
+      slots: [{ body: { markers: ["ru"], digits: { min: 1 }, tails: ["wa", "wu"] } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: [
@@ -664,7 +664,7 @@ export const grammar = {
       // decimal, groups, or the exponent spelling `-3e3`, which NumberBody has no field for). Never the free fraction.
       id: "numeric.body.privativeLong",
       shape: "word",
-      slots: [{ body: { markers: ["ru"], digits: { min: 2 }, decimal: true, groups: true } }],
+      slots: [{ body: { markers: ["ru"], digits: { min: 2 } } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: [
@@ -837,10 +837,12 @@ export const grammar = {
       ],
     },
     {
+      // Any digitless tail on a kind's `ruo` body, with digits before it (`#-12e`) or not. The numeric-prefix site
+      // (enforce-word.ts) runs this row on a prefix's body alone: a free `g#-12e` is hyperbole and parses.
       id: "numeric.reserved.rankFromEndSpecial",
       shape: "word",
       rejection: "specialValueMarker",
-      slots: [{ body: { markers: ["ruo"], tails: ["wa", "wu"] } }],
+      slots: [{ body: { markers: ["ruo"], tails: ["mowa", "mowu", "bawa", "bawu", "wa", "wu"] } }],
       slotsList: "rejected",
       status: "open",
       note: "The prefix rule gives no reading yet: a free special value on `#-` (`gruowal`) has none, so a kind in front of a root takes none from it",
@@ -850,7 +852,7 @@ export const grammar = {
     {
       id: "numeric.reserved.minusSize",
       shape: "word",
-      slots: [{ body: { markers: ["ru"], tails: ["wa"], percent: true } }],
+      slots: [{ body: { markers: ["ru"], groupCount: { max: 0 }, exponent: { sign: "+" } } }, { body: { markers: ["ru"], percent: true } }],
       status: "open",
       note: "The prefix rule gives no reading yet: a free negative band or percent (`g-e3`, `g-1%`) has none in front of a root, since the privative and a negative size or portion compete",
       noWord: true,
@@ -872,7 +874,7 @@ export const grammar = {
     {
       id: "numeric.reserved.rankDecimalPercent",
       shape: "word",
-      slots: [{ body: { markers: ["ro", "ruo"], decimal: true, percent: true } }],
+      slots: [{ body: { markers: ["ro", "ruo"], decimal: true } }, { body: { markers: ["ro", "ruo"], percent: true } }],
       status: "open",
       note: "No job: no page teaches a rank with a decimal or a percent (`#1.1`, `#1%`, `#-1.1`), free or before a kind",
       noWord: true,

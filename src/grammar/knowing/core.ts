@@ -90,12 +90,13 @@ export const grammar = {
     // ---- offsets from now (dated-channel.md#counting-from-now, #now) ----
     {
       // MEMORY takes no `+` offset: the offset is the hosted `/b/`, or the amount after a `/b/` that is no number
-      // (`amount`); a zero body is unsigned (`sign`). Its site, `enforceChannelSign` (src/parse/enforce-structure.ts), runs this row.
+      // (`amount`); a zero body is unsigned (`sign`). The offset is a number word (`family`): a noun with a signed numeric
+      // prefix is a noun. Its site, `enforceChannelSign` (src/parse/enforce-structure.ts), runs this row.
       id: "channelOffsetSign",
       shape: "partner",
       rejection: "channelOffsetSign",
       slots: [{ letters: ["th"], set: "parser.MEMORY_CHANNELS" }],
-      partner: { side: "after", need: "forbidden", adjacent: true, slot: { body: { sign: ["+"] } }, amount: { body: { sign: ["+"] } } },
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { family: ["number"], body: { sign: ["+"] } }, amount: { family: ["number"], body: { sign: ["+"] } } },
       status: "closed",
       decision: "D-10",
       message: "an offset may not go against its word's own time (MEMORY past, LIVE now, PLAN later), and zero has no sign",
@@ -113,6 +114,7 @@ export const grammar = {
         "zazozon thevum blazurom gramol vowurol.",
         "zazozon thevum bl_#22,7 vowurol.",
         "zazozon thevum blrul gragel vowurol.",
+        "zazozon vowurol uom thevum blrabaxezuyol.",
       ],
       reject: ["zazozon thevum blugorum gragel vowurol."],
     },
@@ -122,7 +124,7 @@ export const grammar = {
       shape: "partner",
       rejection: "channelOffsetSign",
       slots: [{ letters: ["th"], set: "parser.LIVE_CHANNELS" }],
-      partner: { side: "after", need: "forbidden", adjacent: true, slot: { body: { sign: ["+", "-"] } }, amount: { body: { sign: ["+", "-"] } } },
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { family: ["number"], body: { sign: ["+", "-"] } }, amount: { family: ["number"], body: { sign: ["+", "-"] } } },
       status: "closed",
       decision: "D-10",
       cite: [
@@ -138,7 +140,7 @@ export const grammar = {
       shape: "partner",
       rejection: "channelOffsetSign",
       slots: [{ letters: ["th"], set: "overlay.plan" }],
-      partner: { side: "after", need: "forbidden", adjacent: true, slot: { body: { sign: ["-"] } }, amount: { body: { sign: ["-"] } } },
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { family: ["number"], body: { sign: ["-"] } }, amount: { family: ["number"], body: { sign: ["-"] } } },
       status: "closed",
       decision: "D-10",
       cite: {
@@ -150,11 +152,12 @@ export const grammar = {
     },
     {
       // A rank number (`#`, `#-`) in the `/b/` right after a channel. Two rows, one per host set: a slot names one set.
+      // The number is a number word (`family`): a noun with a rank prefix is a noun, the channel's source.
       id: "channelRankOffset",
       shape: "partner",
       rejection: "channelRankOffset",
       slots: [{ letters: ["th"], set: "overlay.evidential" }],
-      partner: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["b"], body: { markers: ["ro", "ruo"] } } },
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["b"], family: ["number"], body: { markers: ["ro", "ruo"] } } },
       status: "open",
       note: "After a channel the number is the offset, a signed time measure; a rank counts no time from now.",
       advice: "Use a signed time measure (`blugorum grugel`); a label (`blrel`, `bl_#22,7`) or a measure stays, and so does any number after an as-of word (`henam blrogel`).",
@@ -165,6 +168,7 @@ export const grammar = {
         "zazozon thebam bl_#22,7 vowurol.",
         "zazozon thevum blugorum grugel vowurol.",
         "zazozon henam blrogel vowurol.",
+        "zazozon thebam blrogexezuyol vowurol.",
       ],
       reject: [
         "zazozon thebam blrol vowurol.",
@@ -178,7 +182,7 @@ export const grammar = {
       shape: "partner",
       rejection: "channelRankOffset",
       slots: [{ letters: ["th"], set: "overlay.plan" }],
-      partner: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["b"], body: { markers: ["ro", "ruo"] } } },
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["b"], family: ["number"], body: { markers: ["ro", "ruo"] } } },
       status: "open",
       note: "After PLAN the number is the offset, a signed time measure; a rank counts no time from now.",
       advice: "Use a signed time measure (`blazurom grabal`); a label (`bl_#22,7`) stays.",

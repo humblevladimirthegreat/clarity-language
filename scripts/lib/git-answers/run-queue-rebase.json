@@ -9,13 +9,13 @@
           ".gitignore": "wt/\n",
           "a.ts": "a\n",
           "docs/a b.md": "doc\n",
-          "scripts/lib/backlog-store-version.json": "{ \"version\": 9 }\n",
+          "scripts/lib/backlog-store-version.json": "{ \"version\": 10 }\n",
           "scripts/x.ts": "x\n",
           "wt/alpha/.git": "gitdir: <root>/.git/worktrees/alpha\n",
           "wt/alpha/.gitignore": "wt/\n",
           "wt/alpha/a.ts": "a\n",
           "wt/alpha/docs/a b.md": "doc\n",
-          "wt/alpha/scripts/lib/backlog-store-version.json": "{ \"version\": 9 }\n",
+          "wt/alpha/scripts/lib/backlog-store-version.json": "{ \"version\": 10 }\n",
           "wt/alpha/scripts/x.ts": "x\n"
         }
       },
@@ -31,7 +31,7 @@
           "ok": false,
           "out": "fatal: Not a valid object name main",
           "reason": "other",
-          "tree": "9bbef61e160bbfb6"
+          "tree": "cd2ea34766935232"
         }
       ]
     },
@@ -42,7 +42,7 @@
           ".gitignore": "wt/\n",
           "a.ts": "a\n",
           "docs/a b.md": "doc\n",
-          "scripts/lib/backlog-store-version.json": "{ \"version\": 9 }\n",
+          "scripts/lib/backlog-store-version.json": "{ \"version\": 10 }\n",
           "scripts/x.ts": "x\n"
         }
       },
@@ -57,7 +57,7 @@
           ],
           "ok": true,
           "out": "af82fdb7be5606aa595e4eec0e967b67634d6d95",
-          "tree": "dbc7ac78be58b0d3"
+          "tree": "a6885f46999a5266"
         },
         {
           "runner": "gitRaw",
@@ -72,7 +72,7 @@
           "ok": false,
           "out": "fatal: bad object af82fdb7be5606aa595e4eec0e967b67634d6d95",
           "reason": "other",
-          "tree": "dbc7ac78be58b0d3"
+          "tree": "a6885f46999a5266"
         }
       ]
     },
@@ -83,13 +83,13 @@
           ".gitignore": "wt/\n",
           "a.ts": "a on main, by hand\n",
           "docs/a b.md": "doc on main\n",
-          "scripts/lib/backlog-store-version.json": "{ \"version\": 9 }\n",
+          "scripts/lib/backlog-store-version.json": "{ \"version\": 10 }\n",
           "scripts/x.ts": "x on main\n",
           "wt/alpha/.git": "gitdir: <root>/.git/worktrees/alpha\n",
           "wt/alpha/.gitignore": "wt/\n",
           "wt/alpha/a.ts": "a by hand\n",
           "wt/alpha/docs/a b.md": "doc\n",
-          "wt/alpha/scripts/lib/backlog-store-version.json": "{ \"version\": 9 }\n",
+          "wt/alpha/scripts/lib/backlog-store-version.json": "{ \"version\": 10 }\n",
           "wt/alpha/scripts/x.ts": "x\n"
         }
       },
@@ -103,8 +103,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "e645047c3001150384c77d2adbbd49ded0e243b8",
-          "tree": "61094b6d2cf321ca"
+          "out": "004aba3feb1fe55d2c1176d1da46e94e865c173d",
+          "tree": "386874e9ccef4ecf"
         },
         {
           "runner": "gitRaw",
@@ -113,12 +113,12 @@
             "diff",
             "--name-only",
             "-z",
-            "e645047c3001150384c77d2adbbd49ded0e243b8",
+            "004aba3feb1fe55d2c1176d1da46e94e865c173d",
             "main"
           ],
           "ok": true,
           "out": "a.ts\u0000docs/a b.md\u0000scripts/x.ts\u0000",
-          "tree": "61094b6d2cf321ca"
+          "tree": "386874e9ccef4ecf"
         },
         {
           "runner": "git",
@@ -130,7 +130,7 @@
           "ok": false,
           "out": "error: cannot rebase: You have unstaged changes.\nerror: Please commit or stash them.",
           "reason": "dirty",
-          "tree": "61094b6d2cf321ca"
+          "tree": "386874e9ccef4ecf"
         },
         {
           "runner": "git",
@@ -142,7 +142,7 @@
           "ok": false,
           "out": "fatal: no rebase in progress",
           "reason": "other",
-          "tree": "61094b6d2cf321ca"
+          "tree": "386874e9ccef4ecf"
         }
       ]
     },
@@ -153,7 +153,7 @@
           ".gitignore": "wt/\n",
           "a.ts": "a on main, by hand\n",
           "docs/a b.md": "doc on main\n",
-          "scripts/lib/backlog-store-version.json": "{ \"version\": 9 }\n",
+          "scripts/lib/backlog-store-version.json": "{ \"version\": 10 }\n",
           "scripts/x.ts": "x on main\n"
         }
       },
@@ -167,8 +167,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "e645047c3001150384c77d2adbbd49ded0e243b8",
-          "tree": "d978e77cecf92c69"
+          "out": "004aba3feb1fe55d2c1176d1da46e94e865c173d",
+          "tree": "dad09e1b419062f0"
         },
         {
           "runner": "gitRaw",
@@ -177,12 +177,12 @@
             "diff",
             "--name-only",
             "-z",
-            "e645047c3001150384c77d2adbbd49ded0e243b8",
+            "004aba3feb1fe55d2c1176d1da46e94e865c173d",
             "main"
           ],
           "ok": true,
           "out": "a.ts\u0000docs/a b.md\u0000scripts/x.ts\u0000",
-          "tree": "d978e77cecf92c69"
+          "tree": "dad09e1b419062f0"
         },
         {
           "runner": "git",
@@ -192,9 +192,9 @@
             "main"
           ],
           "ok": false,
-          "out": "Rebasing (1/1)\rerror: could not apply 10f2b6c... branch\nhint: Resolve all conflicts manually, mark them as resolved with\nhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\nhint: You can instead skip this commit: run \"git rebase --skip\".\nhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\".\nhint: Disable this message with \"git config set advice.mergeConflict false\"\nCould not apply 10f2b6c... # branch",
+          "out": "Rebasing (1/1)\rerror: could not apply 1d28334... branch\nhint: Resolve all conflicts manually, mark them as resolved with\nhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\nhint: You can instead skip this commit: run \"git rebase --skip\".\nhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\".\nhint: Disable this message with \"git config set advice.mergeConflict false\"\nCould not apply 1d28334... # branch",
           "reason": "conflict",
-          "tree": "d978e77cecf92c69"
+          "tree": "dad09e1b419062f0"
         },
         {
           "runner": "gitRaw",
@@ -207,7 +207,7 @@
           ],
           "ok": true,
           "out": "a.ts\u0000",
-          "tree": "d978e77cecf92c69"
+          "tree": "dad09e1b419062f0"
         },
         {
           "runner": "gitRaw",
@@ -216,12 +216,12 @@
             "diff",
             "--name-only",
             "-z",
-            "e645047c3001150384c77d2adbbd49ded0e243b8",
+            "004aba3feb1fe55d2c1176d1da46e94e865c173d",
             "run/alpha"
           ],
           "ok": true,
           "out": "a.ts\u0000",
-          "tree": "d978e77cecf92c69"
+          "tree": "dad09e1b419062f0"
         },
         {
           "runner": "gitRaw",
@@ -232,13 +232,13 @@
             "-z",
             "--name-only",
             "--format=%x01%s",
-            "e645047c3001150384c77d2adbbd49ded0e243b8..main",
+            "004aba3feb1fe55d2c1176d1da46e94e865c173d..main",
             "--",
             "a.ts"
           ],
           "ok": true,
           "out": "\u0001a hand edit\u0000\na.ts\u0000\u0001beta: main moves\u0000\na.ts\u0000",
-          "tree": "d978e77cecf92c69"
+          "tree": "dad09e1b419062f0"
         },
         {
           "runner": "git",
@@ -249,7 +249,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "d978e77cecf92c69"
+          "tree": "dad09e1b419062f0"
         },
         {
           "runner": "git",
@@ -260,8 +260,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "e645047c3001150384c77d2adbbd49ded0e243b8",
-          "tree": "d978e77cecf92c69"
+          "out": "004aba3feb1fe55d2c1176d1da46e94e865c173d",
+          "tree": "dad09e1b419062f0"
         },
         {
           "runner": "gitRaw",
@@ -270,12 +270,12 @@
             "diff",
             "--name-only",
             "-z",
-            "e645047c3001150384c77d2adbbd49ded0e243b8",
+            "004aba3feb1fe55d2c1176d1da46e94e865c173d",
             "main"
           ],
           "ok": true,
           "out": "a.ts\u0000docs/a b.md\u0000scripts/x.ts\u0000",
-          "tree": "d978e77cecf92c69"
+          "tree": "dad09e1b419062f0"
         },
         {
           "runner": "git",
@@ -285,9 +285,9 @@
             "main"
           ],
           "ok": false,
-          "out": "Rebasing (1/1)\rerror: could not apply 10f2b6c... branch\nhint: Resolve all conflicts manually, mark them as resolved with\nhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\nhint: You can instead skip this commit: run \"git rebase --skip\".\nhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\".\nhint: Disable this message with \"git config set advice.mergeConflict false\"\nCould not apply 10f2b6c... # branch",
+          "out": "Rebasing (1/1)\rerror: could not apply 1d28334... branch\nhint: Resolve all conflicts manually, mark them as resolved with\nhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\nhint: You can instead skip this commit: run \"git rebase --skip\".\nhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\".\nhint: Disable this message with \"git config set advice.mergeConflict false\"\nCould not apply 1d28334... # branch",
           "reason": "conflict",
-          "tree": "d978e77cecf92c69"
+          "tree": "dad09e1b419062f0"
         },
         {
           "runner": "gitRaw",
@@ -300,7 +300,7 @@
           ],
           "ok": true,
           "out": "a.ts\u0000",
-          "tree": "d978e77cecf92c69"
+          "tree": "dad09e1b419062f0"
         },
         {
           "runner": "gitRaw",
@@ -309,12 +309,12 @@
             "diff",
             "--name-only",
             "-z",
-            "e645047c3001150384c77d2adbbd49ded0e243b8",
+            "004aba3feb1fe55d2c1176d1da46e94e865c173d",
             "run/alpha"
           ],
           "ok": true,
           "out": "a.ts\u0000",
-          "tree": "d978e77cecf92c69"
+          "tree": "dad09e1b419062f0"
         },
         {
           "runner": "gitRaw",
@@ -325,13 +325,13 @@
             "-z",
             "--name-only",
             "--format=%x01%s",
-            "e645047c3001150384c77d2adbbd49ded0e243b8..main",
+            "004aba3feb1fe55d2c1176d1da46e94e865c173d..main",
             "--",
             "a.ts"
           ],
           "ok": true,
           "out": "\u0001a hand edit\u0000\na.ts\u0000\u0001beta: main moves\u0000\na.ts\u0000",
-          "tree": "d978e77cecf92c69"
+          "tree": "dad09e1b419062f0"
         },
         {
           "runner": "git",
@@ -342,7 +342,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "d978e77cecf92c69"
+          "tree": "dad09e1b419062f0"
         },
         {
           "runner": "git",
@@ -353,8 +353,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "e645047c3001150384c77d2adbbd49ded0e243b8",
-          "tree": "d978e77cecf92c69"
+          "out": "004aba3feb1fe55d2c1176d1da46e94e865c173d",
+          "tree": "dad09e1b419062f0"
         },
         {
           "runner": "gitRaw",
@@ -363,12 +363,12 @@
             "diff",
             "--name-only",
             "-z",
-            "e645047c3001150384c77d2adbbd49ded0e243b8",
+            "004aba3feb1fe55d2c1176d1da46e94e865c173d",
             "main"
           ],
           "ok": true,
           "out": "a.ts\u0000docs/a b.md\u0000scripts/x.ts\u0000",
-          "tree": "d978e77cecf92c69"
+          "tree": "dad09e1b419062f0"
         },
         {
           "runner": "git",
@@ -378,9 +378,9 @@
             "main"
           ],
           "ok": false,
-          "out": "Rebasing (1/1)\rerror: could not apply 10f2b6c... branch\nhint: Resolve all conflicts manually, mark them as resolved with\nhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\nhint: You can instead skip this commit: run \"git rebase --skip\".\nhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\".\nhint: Disable this message with \"git config set advice.mergeConflict false\"\nCould not apply 10f2b6c... # branch",
+          "out": "Rebasing (1/1)\rerror: could not apply 1d28334... branch\nhint: Resolve all conflicts manually, mark them as resolved with\nhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\nhint: You can instead skip this commit: run \"git rebase --skip\".\nhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\".\nhint: Disable this message with \"git config set advice.mergeConflict false\"\nCould not apply 1d28334... # branch",
           "reason": "conflict",
-          "tree": "d978e77cecf92c69"
+          "tree": "dad09e1b419062f0"
         },
         {
           "runner": "gitRaw",
@@ -393,7 +393,7 @@
           ],
           "ok": true,
           "out": "a.ts\u0000",
-          "tree": "d978e77cecf92c69"
+          "tree": "dad09e1b419062f0"
         },
         {
           "runner": "gitRaw",
@@ -402,12 +402,12 @@
             "diff",
             "--name-only",
             "-z",
-            "e645047c3001150384c77d2adbbd49ded0e243b8",
+            "004aba3feb1fe55d2c1176d1da46e94e865c173d",
             "run/alpha"
           ],
           "ok": true,
           "out": "a.ts\u0000",
-          "tree": "d978e77cecf92c69"
+          "tree": "dad09e1b419062f0"
         },
         {
           "runner": "gitRaw",
@@ -418,13 +418,13 @@
             "-z",
             "--name-only",
             "--format=%x01%s",
-            "e645047c3001150384c77d2adbbd49ded0e243b8..main",
+            "004aba3feb1fe55d2c1176d1da46e94e865c173d..main",
             "--",
             "a.ts"
           ],
           "ok": true,
           "out": "\u0001a hand edit\u0000\na.ts\u0000\u0001beta: main moves\u0000\na.ts\u0000",
-          "tree": "d978e77cecf92c69"
+          "tree": "dad09e1b419062f0"
         },
         {
           "runner": "git",
@@ -435,7 +435,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "d978e77cecf92c69"
+          "tree": "dad09e1b419062f0"
         }
       ]
     }

@@ -37,6 +37,10 @@ Every reader switches on a construction's **classification key**. A grammar row 
 
 `npm run class-row -- KEY` prints the grammar row a key comes from.
 
+### Construction ids
+
+Not every key has a construction id. A frame key that the scope stage gives from the word or the phrase itself, where no construction of the parser names the frame, has none, and neither has a link key that the reader gives from a resolve record. The readers switch on such a key as on any other. `npm run class-row -- --ids slot` lists each key of a type with its ids, a key with none included.
+
 ## Reader rules
 
 1. **One reading per clause.** A body clause gives one reading, and a clause join gives one per member, held by a list term. A dependent, a hinge's clause, an island and a quote give nested readings in `content` (`src/interpret/read-clauses.test.ts`).

@@ -406,13 +406,19 @@ export const grammar = {
     },
     // `enforceOffsets` (enforce-structure.ts, `/h/` units only, not `/th/`) and, for a noun's `/ɡ/` pair and the `/w/`
     // pair, `structureVisitor`'s `gPackage` case: `offsetSign` on the hosted `/b/` (a signed time measure or a sign word
-    // such as `blrul`).
+    // such as `blrul`). The offset is a number word (`family`): a noun with a signed numeric prefix is a noun.
     {
       id: "asOfOffset",
       shape: "partner",
       rejection: "asOfOffset",
       slots: [{ letters: ["h", "g", "w"], roots: ["ena", "uno"], endings: ["m", "r"] }],
-      partner: { side: "after", need: "forbidden", adjacent: true, slot: { body: { sign: ["+", "-"] } }, amount: { body: { sign: ["+", "-"] } } },
+      partner: {
+        side: "after",
+        need: "forbidden",
+        adjacent: true,
+        slot: { family: ["number"], body: { sign: ["+", "-"] } },
+        amount: { family: ["number"], body: { sign: ["+", "-"] } },
+      },
       status: "allowed",
       message: "a signed offset in as-of /b/ goes only on stance as-of (/th/); an event, noun or adjective past needs a channel",
       cite: [
@@ -427,6 +433,7 @@ export const grammar = {
         "zalazun henam blazurom vudurul.",
         "zalazun dohahal genam bl_#22,7 vudurul.",
         "zalazun dohahal genam blazurom vudurul.",
+        "zalazun dohahal genam blrabaxezuyol vudurul.",
       ],
       reject: [
         { text: "zalazun henam blazurom grugel vudurul.", rejection: "asOfOffset" },

@@ -133,7 +133,7 @@
             "write-tree"
           ],
           "ok": true,
-          "out": "4b6a61240f76fe254ca5fabc459600c2ad51d863",
+          "out": "235b32a45ff3955176e758d5a7b7591bb678f637",
           "tree": "285d191c004e31d9"
         },
         {
@@ -141,14 +141,14 @@
           "cwd": "<tmp>/run-branch-a-XXXXXX",
           "args": [
             "commit-tree",
-            "4b6a61240f76fe254ca5fabc459600c2ad51d863",
+            "235b32a45ff3955176e758d5a7b7591bb678f637",
             "-p",
             "b0ef525bdbc47c4a3e609183e20e3181507db8de",
             "-m",
             "a: the record at the launch"
           ],
           "ok": true,
-          "out": "feb3ee3d7e0c60de53beebb79a32319d7081282e",
+          "out": "dca00d534d1c03aa4de5a1c79147fb8dc22aa938",
           "tree": "285d191c004e31d9"
         },
         {
@@ -157,7 +157,7 @@
           "args": [
             "push",
             "origin",
-            "feb3ee3d7e0c60de53beebb79a32319d7081282e:refs/heads/run/a"
+            "dca00d534d1c03aa4de5a1c79147fb8dc22aa938:refs/heads/run/a"
           ],
           "ok": true,
           "out": "",
@@ -185,7 +185,7 @@
             "run/a"
           ],
           "ok": true,
-          "out": "feb3ee3d7e0c60de53beebb79a32319d7081282e",
+          "out": "dca00d534d1c03aa4de5a1c79147fb8dc22aa938",
           "tree": "285d191c004e31d9"
         }
       ]

@@ -156,7 +156,7 @@ export const grammar = {
         { anchor: "more-occasions.md#occasions-vs-a-dependent-when", quote: "A restrictor closes a list of occasion words and isn't a hinge, so no sentence can follow it as its occasion." },
       ],
       accept: ["zazozon vowurol thahum blarl zalazun veruvol.", "zodozel vezuvel hewem blarl zalazun vowurol."],
-      reject: ["zazozon vowurol thahum darl zalazun veruvol.", "zodozel vezuvel hewem darl zalazun vowurol.", "zalazun vebumol thezem barl zagayul.", "zazozon vowurol thohem burl zalazun veruvol.", "zazozon vowurol hal blarl zalazun veruvol."],
+      reject: ["zazozon vowurol thahum darl zalazun veruvol.", "zodozel vezuvel hewem darl zalazun vowurol.", "zalazun vebumol thezem barl zagayul.", "zazozon vowurol thohem burl zalazun veruvol.", "zazozon vowurol thovam durl zalazun vezuvel.", "zazozon vowurol hal blarl zalazun veruvol."],
     },
 
     // ---- reservation rows ----

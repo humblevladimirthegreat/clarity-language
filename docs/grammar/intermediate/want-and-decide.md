@@ -270,7 +270,7 @@ The decision keeps its ending after `uom`, and the event can be your own act:
 ### Someone else's want or decision {#whose-intention}
 <!-- Agent summary: bare WANT / DECISION = the speaker's (`zazozon thalom vowurol.` = I want Azozon to walk); neither takes a `/b/` for whose it is. Someone else's want or decision = their view → a holder (their name joined onto a channel or MAY; a channel says how you know) before the stance: `zazozon thebamazozon thalom vowurol.` (I hear Azozon wants to walk), `zazozon theyomazozon thogem vowurol.` (I gather Azozon has decided to walk). Someone else's *hopes* = holder + WANT: `zalazun theyomazozon thalom vowurol.` *Against their wishes* = `uom`, then the holder word, then the stance: `zalazun vezuvel uom theyomazozon thalom.` Question: bare WANT / PLAN / DECISION asks about the listener's mind, no holder (`yel zawan vowurol thalom.`); a holder in a question asks how the listener can tell what that person has in mind (`yel zazozon vowurol theyomazozon thalom.`); a rhetorical question is the speaker's claim, so its stance stays the speaker's. *We*: the stance alone is still the speaker's, the group as subject (`zayan thalom vowurol.` = I want us to walk); to claim the listener shares it → the interlocutors as holder (`zayan theyomayan thalom vowurol.`); exclusive *we* → `uwenx` as subject (`zuwenx thalom vowurol.`), the others' wants → them as holder (`theyomazozonx`); the speaker is never a holder. Near miss: requirement `zazozon vowurol hwuvom blalazun.` (Alazun requires Azozon to walk) = a demand on Azozon, who owes the walk, vs `zazozon thogem vowurol.` (I've decided that Azozon walks) = the speaker chose how things go, nothing asked of Azozon. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #whose-intention | rows 81c25ab27ef7 | prose 061b425ab446 | confirmed by agent 2026-12-15, prose unchanged
+stamp: #whose-intention | rows c17efef6b647 | prose 061b425ab446 | confirmed by agent 2026-12-17, prose unchanged
 rows: 2 (src/grammar/intention/core.ts)
 form thalol = WANT-lasting | set overlay.want
 form thalom = WANT-these-days | set overlay.want
@@ -283,7 +283,7 @@ form thogem = DECISION | set overlay.decision
 form thoger = DECISION-temporary | set overlay.decision
 row intentionHost | partner | closed | rejects intentionHost
   slot: th {overlay.want} ; th {overlay.plan} ; th {overlay.decision}
-  partner: after * [forbidden, adjacent, except th {overlay.want} + body or amount body, except th {overlay.plan} + body or amount body]
+  partner: after * [forbidden, adjacent, except th {overlay.want} + family number or amount family number, except th {overlay.plan} + family number or amount family number]
   decision: D-46
   advice: Someone else's want, plan or decision goes through a holder (`zazozon theyomazozon thogem vowurol.`).
   also cites: want-and-decide.md#decision-revisability, stance-bars.md#who-sets-the-bar, stance-bars.md#who-sets-the-bar

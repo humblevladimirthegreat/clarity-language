@@ -28,7 +28,7 @@ Page shape read by code:
 Sections named by data:
 - #contrary-to-stance: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 9 pair-table rules, 22 grammar row cites (src/grammar/)
 - #contrary-to-say: 5 grammar row cites (src/grammar/)
-- #channel-zone: 2 grammar row cites (src/grammar/)
+- #channel-zone: 5 grammar row cites (src/grammar/)
 - #contrary-to-holder: 1 construction home, 5 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- contrary-to.md
@@ -41,7 +41,7 @@ English *contrary to the plan*, *against the rules*, and *contrary to what I was
 ### Contrary to a stance (`uom`) {#contrary-to-stance}
 <!-- Agent summary: hook `uom` *contrary to* right before a `/th/` stance word or an intention adverb → `uom` + that word = one unit, about just that word: it says what the event goes against and no longer applies to the claim: `zazozon vowurol thagom.` = I plan for Azozon to walk (no claim that the walk happens); `zazozon vowurol uom thagom.` = Azozon walks, contrary to my plan. The stance keeps its endings (`thagor` / `thagom` / `thagol`); a plan after `uom` is your own. On a command, request or prohibition = a reluctant or defiant order: `yol vowurol uom thagom.` In a question, `uom` + its stance stay yours and outside what is asked: `yel zazozon vowurol uom thagom.` Only the stance right after `uom` is what the event goes against; a stance or plan anywhere else in the clause still applies to the claim on its own, and neither it nor the `uom` pair covers the other: `zazozon vowurol uom thagom thomam.` = may be walking, contrary to my plan. Before a fence (`uom thagom zual godozel vowurol.`) the pair still goes with each member. The word after `uom` must say something the event can go against: a plan, a say word, a channel, or hope, the one speaker attitude there: `zazozon vowurol uom theguyom.` = Azozon walks, against my hopes (the outcome was still open); no other attitude (`tholezem`) follows `uom`. Not a sake word → an unmet sake word on the clause: `zazozon vowurol thudathum blalazun.` ≠ *despite the rain* = `uom` or `thezem` + a noun in `/b/` (`zazozon vowurol uom blerulal.`); ≠ *although* + sentence = `thezem blarl` + that sentence (goes against an event; a stance word alone cannot fill the sentence after `blarl`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #contrary-to-stance | rows 386c4d78c443 | prose e5d0937534e7 | confirmed by agent 2026-12-14, prose changed
+stamp: #contrary-to-stance | rows 90cd9f078a3a | prose 4c65841739a5 | confirmed by agent 2026-12-17, prose changed
 rows: 9 (src/grammar/residue/contrary.ts)
 family contrary | seat body | order text | forms hookJob:zone/clause
   composes with: stance.may
@@ -54,7 +54,7 @@ row sentence.hookUnit.zone | placement | allowed
   prefer: slot zones | realizer zoneGloss
   predicate: isZoneStance (kept as code)
   solve: fn zoneOf
-  also cites: contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#contrary-to-say, contrary-to.md#contrary-to-say
+  also cites: contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#contrary-to-say, contrary-to.md#contrary-to-say
   accept: zazozon vowurol uom thagom.
   reject: zazozon vowurol uom thomam. (zoneKind)
 pair contrary over force: no solver row
@@ -179,7 +179,7 @@ Two cases look as if they need a yes after `uom`, and neither does. A yes that w
 > "I sleep, although I promised to walk."
 
 ### Channels after `uom` {#channel-zone}
-<!-- Agent summary: a channel after `uom` → the pair names what the event goes against (what that source led you to expect), and the channel then says nothing about how you know the claim: `zazozon vowurol thebam.` = Azozon walks, so they say; `zazozon vowurol uom thebam.` = Azozon walks, contrary to what I was told; `zazozon vowurol uom thabem.` = against my gut. After `uom`: LIVE `thugem` = contrary to appearances; MEMORY `thevum` = contrary to what I remember; PATTERN `thubom` = contrary to habit, unusually (`zazozon vowurol uom thubom.`); CLUES `theyom` = contrary to my calculations; DEDUCED `thanam` = contrary to what follows, against what I deduced; REPORTED `thebam` = contrary to what I was told, contrary to legend; INTUITION `thabem` = against my gut. *Off schedule* goes against a plan: `uom thagom`. MAY does not follow `uom`: not something the event could go against. -->
+<!-- Agent summary: a channel after `uom` → the pair names what the event goes against (what that source led you to expect), and the channel then says nothing about how you know the claim: `zazozon vowurol thebam.` = Azozon walks, so they say; `zazozon vowurol uom thebam.` = Azozon walks, contrary to what I was told; `zazozon vowurol uom thabem.` = against my gut. After `uom`: LIVE `thugem` = contrary to appearances; MEMORY `thevum` = contrary to what I remember; PATTERN `thubom` = contrary to habit, unusually (`zazozon vowurol uom thubom.`); CLUES `theyom` = contrary to my calculations; DEDUCED `thanam` = contrary to what follows, against what I deduced; REPORTED `thebam` = contrary to what I was told, contrary to legend; INTUITION `thabem` = against my gut. A channel that takes grounds keeps them after `uom`: `blarl` right after CLUES `theyom`, PATTERN `thubom` or DEDUCED `thanam` + the next sentence = the fact the expectation rested on (`zazozon vowurol uom theyom blarl zalazun vezuvel.` = Azozon walks, contrary to what I worked out from the fact that Alazun sleeps); no other stance after `uom` takes `blarl`. *Off schedule* goes against a plan: `uom thagom`. MAY does not follow `uom`: not something the event could go against. -->
 
 English *contrary to what I was told* and *against my gut* say the event went against what a source led you to expect. Put the channel after the hook `uom` (*contrary to*), the same way as a plan ([contrary to a stance](#contrary-to-stance)) or a ban ([say words after `uom`](#contrary-to-say)). The pair names what the event goes against, and the channel then says nothing about how you know the claim.
 
@@ -219,6 +219,8 @@ The table gives the channels with what the event goes against after `uom`. You a
 | INTUITION `thabem` | your gut expectation | *against my gut* |
 
 The PATTERN row is how you say *unusually*: `zazozon vowurol uom thubom.` is *Azozon walks, contrary to habit*.
+
+The three channels that take grounds, CLUES `theyom`, PATTERN `thubom` and DEDUCED `thanam`, keep them after `uom`. Put `blarl` right after the channel, and the next sentence is the fact your expectation rested on, as in an [evidence clause](/evidentiality#evidence-clause): `zazozon vowurol uom theyom blarl zalazun vezuvel.` is *Azozon walks, contrary to what I worked out from the fact that Alazun sleeps*. No other stance after `uom` takes `blarl`.
 
 *Off schedule* goes against a plan: `uom thagom` ([contrary to a stance](#contrary-to-stance)). MAY does not follow `uom`: it is not something the event could go against.
 

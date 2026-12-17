@@ -131,12 +131,13 @@ export const grammar = {
     {
       // `th#N` in the body's main clause (never a clause-join member or a dependent sentence) with MEMORY: the
       // partner reads the `mainClause` scope, which `enforceMainClause` (enforce-rows.ts) runs per clause body
-      // (enforce.ts). Two rows, one per set: a slot names one set.
+      // (enforce.ts). Two rows, one per set: a slot names one set. The count is a number word (`family`): a stance
+      // word with a rank prefix (`throgexezuyol`) counts no hands.
       id: "handDepthChannel",
       shape: "partner",
       rejection: "handDepthChannel",
       slots: [{ letters: ["th"], set: "parser.MEMORY_CHANNELS" }],
-      partner: { side: "both", need: "forbidden", adjacent: false, scope: "mainClause", slot: { letters: ["th"], body: { markers: ["ro"] } } },
+      partner: { side: "both", need: "forbidden", adjacent: false, scope: "mainClause", slot: { letters: ["th"], family: ["number"], body: { markers: ["ro"] } } },
       status: "closed",
       decision: "D-41",
       advice: "A first-hand channel needs no count: drop `th#N` (`zazozon thevum vowurol.`).",
@@ -145,7 +146,7 @@ export const grammar = {
         anchor: "evidentiality.md#hand-depth",
         quote: "First-hand has no number, because that is a channel: `th#N` with LIVE or MEMORY (`thugem`, `thevum`) is not used.",
       },
-      accept: ["zazozon thevum vowurol.", "zazozon thebam throdol vowurol."],
+      accept: ["zazozon thevum vowurol.", "zazozon thebam throdol vowurol.", "zazozon thevum throgexezuyol vowurol."],
       reject: ["zazozon thevum throdol vowurol.", "zazozon thevur throgel vowurol."],
     },
     {
@@ -153,7 +154,7 @@ export const grammar = {
       shape: "partner",
       rejection: "handDepthChannel",
       slots: [{ letters: ["th"], set: "parser.LIVE_CHANNELS" }],
-      partner: { side: "both", need: "forbidden", adjacent: false, scope: "mainClause", slot: { letters: ["th"], body: { markers: ["ro"] } } },
+      partner: { side: "both", need: "forbidden", adjacent: false, scope: "mainClause", slot: { letters: ["th"], family: ["number"], body: { markers: ["ro"] } } },
       status: "closed",
       decision: "D-41",
       advice: "A first-hand channel needs no count: drop `th#N` (`zazozon thugem vowurol.`).",

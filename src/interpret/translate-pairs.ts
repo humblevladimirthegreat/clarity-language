@@ -10,7 +10,7 @@ import { grammar as say } from "../grammar/knowing/say.js";
 import { grammar as contrary } from "../grammar/residue/contrary.js";
 import { grammar as residue } from "../grammar/residue/core.js";
 import { grammar as phase } from "../grammar/residue/phase.js";
-import type { FamilyRow, FrameRef, FrameRefRow, GrammarFile, PairException, PairSide } from "../grammar/types.js";
+import type { FamilyRow, FrameRef, FrameRefRow, GrammarFile, PairException, PairSide, SolverRule } from "../grammar/types.js";
 import type { Frames } from "./translate-types.js";
 import { over } from "./translate-helpers.js";
 import type { Frame, Reading } from "./types.js";
@@ -98,6 +98,30 @@ export function readingPair(reading: Reading, frames: Frames, a: Frame, b: Frame
   if (over(reading, a, b)) return { over: a, rule: pairRule(pairFrame(frames, a), pairFrame(frames, b)) };
   if (over(reading, b, a)) return { over: b, rule: pairRule(pairFrame(frames, b), pairFrame(frames, a)) };
   return { over: a, rule: "noRow" };
+}
+
+/** The say term as a pair text spells it, around the term it is said of: say row 4's fields by their names. */
+const SAY_TERM = /say\(Who, Part, Reach, Answer, Ending, (\w+)\)/g;
+
+/**
+ * R4a-9: the rules of a hinge over a say word, from the pair's own texts (hinge.ts); undefined when the pair has none.
+ * Each text states the say term once, on the outcome's slot: around `Out` in its head, or around the variable its
+ * body fits to `o(Id)`. The rules come back with that term bare, in the shape of rows 5 to 7 less the conditional
+ * term, so the caller signs and swaps the slot as it does there and its wrap writes the say term on it; a text with
+ * the say term anywhere else throws.
+ */
+export function sayOutcomeRules(hinge: PairFrame, say: PairFrame): SolverRule[] | undefined {
+  const rules = pairException(hinge, say, "outcome")?.rules;
+  if (!Array.isArray(rules)) return undefined;
+  return rules.map((rule) => {
+    const said: string[] = [];
+    const bare = (text: string): string => text.replace(SAY_TERM, (_, inner: string) => (said.push(inner), inner));
+    const out = { ...rule, head: bare(rule.head), body: rule.body.map(bare) };
+    const fitted = rule.body.map((l) => /^fits\((\w+), o\(Id\)\)$|^fits\(o\(Id\), (\w+)\)$/.exec(l)).find((m) => m);
+    const slot = /\bOut\b/.test(rule.head) ? "Out" : (fitted?.[1] ?? fitted?.[2]);
+    if (said.length !== 1 || said[0] !== slot) throw new Error(`translate-pairs: a hinge over a say word states the say term once, on the outcome's slot: ${rule.head} :- ${rule.body.join(", ")}`);
+    return out;
+  });
 }
 
 /**

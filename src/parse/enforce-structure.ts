@@ -7,6 +7,7 @@ import { enforceAfterRow, enforceWordRow, type Placed, enforceAt, enforceCount, 
 import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError } from "./enforce.js";
 import { nextUnit } from "./hook-jobs.js";
+import { bodySign } from "./number-body.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun } from "./resolve.js";
 import { isLoneTopic, sentenceBeforeReply, verblessKind, type VerblessContext } from "./verbless.js";
 import { joinHook, RANK_SERIES, RESPECTIVELY_ENDINGS, TIME_JOINS, actWord } from "./series.js";
@@ -141,7 +142,8 @@ export function enforceHostedStandIn(units: Unit[], index: number, unit: HUnit, 
   // `/h/` hooked join bounds (`huxal blarl`, hooked-joins.md#hooked-joins-clause).
   if (!hosted.grounds && (host.overlay?.kind === "likeness" || joinHook(host)) && bound.pos === "b" && s === "a") return;
   if (hosted.grounds || !isHinge(host)) throw new ConstructionError("standInHost", `${host.raw} ${bound.raw}`);
-  // A `u` stand-in only on `/b/`, after the so-that or the if hinge (row `standInHostUndo`); any other is `blarl`.
+  // `blurl` only after the so-that or the if hinge (row `standInHostUndo`); a hinge's stand-in is otherwise `blarl`,
+  // and one on another letter or with another vowel (`thovam durl`, `thahum burl`) is no hinge's stand-in at all.
   enforceAfterRow("standInHostUndo", { word: host, after: bound }, tables);
   if (!bound.bl || (s !== "u" && s !== "a")) throw new ConstructionError("standInHost", `${host.raw} ${bound.raw}`);
 }
@@ -161,15 +163,13 @@ export function enforceHingeStack(lead: { word: LexWord; hosted?: unknown } | un
   if (stack !== "only-if because" && stack !== "although if") throw new ConstructionError("hingeStack", `${lead.word.raw} ${hinge.word.raw}`);
 }
 
-/** `+` / `-` of a signed offset in a hosted `/b/` (digitless `brul`, or a measure amount); zero has no sign. */
+/**
+ * `+` / `-` of a signed offset in a hosted `/b/` (digitless `brul`, or a measure amount); zero has no sign (`bodySign`).
+ * The offset is a number word: a noun with a numeric prefix (`blrubaxezuyol`) is a noun, and no offset.
+ */
 export function offsetSign(bound: LexWord | undefined, amount?: LexWord): "+" | "-" | undefined {
   const number = [bound, amount].find((w) => w?.family.kind === "number");
-  if (!number || number.family.kind !== "number") return undefined;
-  const { marker, groups } = number.family.stem;
-  if (groups.length > 0 && groups.every((g) => /^(0+|(ma)+)$/.test(g.mantissa ?? "") && !g.exponentDigits)) return undefined;
-  if (marker === "+" || marker === "ra") return "+";
-  if (marker === "-" || marker === "ru") return "-";
-  return undefined;
+  return number?.family.kind === "number" ? bodySign(number.family.stem) : undefined;
 }
 
 /** The `/h/` time hinges by gloss sense, for the offset warrant (dated-channel.md#counting-from-now); `scope.ts` and `resolve.ts` keep lists of their own. */
@@ -312,13 +312,14 @@ function enforceIntentionHost(unit: HUnit, tables: ClassifyTables): void {
 
 /**
  * `uom` + a stance: the stance must say something the event can go against (the predicate of the row
- * `sentence.hookUnit.zone`), and holds no stand-in (contrary-to.md#contrary-to-stance).
+ * `sentence.hookUnit.zone`). It hosts a stand-in by the unit list's rule ({@link enforceHostedStandIn}): a grounds
+ * channel takes `blarl`, and no other stance after `uom` hosts one (contrary-to.md#channel-zone).
  */
 function enforceZone(hook: LexWord, zone: HUnit, tables: ClassifyTables): void {
   if (!rowPredicate("sentence.hookUnit.zone")(zone.word, tables)) throw new ConstructionError("zoneKind", `${hook.raw} ${zone.word.raw}`);
   enforceChannelSign(zone.word, zone.hosted, tables);
   const stand = zone.hosted && (zone.hosted.grounds ?? zone.hosted.bound);
-  if (stand && isStandIn(stand)) throw new ConstructionError("standInHost", `${zone.word.raw} ${stand.raw}`);
+  if (stand && isStandIn(stand)) enforceHostedStandIn([], 0, zone, tables);
 }
 
 /** A unit's words, in order. */

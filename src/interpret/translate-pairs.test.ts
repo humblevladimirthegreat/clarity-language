@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pairRule, type PairFrame } from "./translate-pairs.js";
+import { pairRule, sayOutcomeRules, type PairFrame } from "./translate-pairs.js";
+import { rowRules } from "./translate-rows.js";
 
 const ref = (r: string, seam = false): PairFrame => ({ ref: r as PairFrame["ref"], seam });
 
@@ -46,4 +47,16 @@ test("the pairs among the holder, MAY, the say words and the hinges, and the res
     cases.map((c) => `${name(c)}: ${pairRule(c[0], c[1])}`),
     cases.map((c) => `${name(c)}: ${c[2]}`),
   );
+});
+
+test("a hinge over a say word: the pair's texts are rows 5 to 7's rules less the conditional term, the say term taken off the outcome's slot", () => {
+  const rows: [string, number][] = [["hinge.if", 5], ["hinge.only-if", 6], ["hinge.iff", 7]];
+  for (const [hinge, row] of rows) {
+    // The row's rules that have a premise, each without its first literal, the conditional term.
+    const plain = rowRules(row).filter((r) => r.body.length > 1).map((r) => ({ ...r, body: r.body.slice(1) }));
+    assert.deepEqual(sayOutcomeRules(ref(hinge), ref("say")), plain, hinge);
+  }
+  // *because* over a say word has no row, and a pair with no exception has no rules.
+  assert.equal(sayOutcomeRules(ref("hinge.because"), ref("say")), undefined);
+  assert.equal(sayOutcomeRules(ref("hinge.although"), ref("say")), undefined);
 });

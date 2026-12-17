@@ -76,8 +76,7 @@ export type RejectionStatus = {
   /**
    * The shape of the word the row rejects, as a `word` template (scope `word`; its slots name `letters` only). A word
    * that fails the word grammar, or passes it and misses the lexicon, is matched against it, and a match reports the
-   * row. Nothing else reads it. In its `body` parts, `decimal`, `percent` and `percentPoints` read as had, as in a
-   * rejection row's slot.
+   * row. Nothing else reads it.
    */
   wordShape?: SlotTemplate;
   /**
@@ -173,7 +172,7 @@ export type Slot = {
    * `zerxual`, `mx` in `zemxual`, `lx` in `zexual`, where the `-l` hook's `l` drops before the `x`).
    */
   seam?: string;
-  /** A number body inside the word (a numeric prefix's body before its `x`). */
+  /** The number body the word carries: a number word's own, or a numeric prefix's body before its `x`. */
   body?: NumberBody;
   /** The kind of word, where no letter or set says it ({@link WORD_KINDS}): `{ kind: "hook", endings: ["n"] }` is the `-n` hooks. */
   kind?: WordKind;
@@ -263,8 +262,9 @@ export type BindCondition = { kind: AnaphorKind; state?: BindState };
 
 /**
  * A spoken number body as a slot picks it out (numeric-derivation.md): its marker syllables (`ra`, `ru`, `ro`,
- * `re`), how many digit syllables follow, and the digitless tails it may end in. Every field given must hold, and
- * each fails on a word that is no number, so `body: {}` is any number.
+ * `re`), how many digit syllables follow, and the digitless tails it may end in. Every field given must hold of the
+ * body, wherever a row states one: a slot, a `wordShape` or a template's position. Each fails on a word that carries
+ * no number body, so `body: {}` is any number or numeric prefix (`bodyStem`, src/parse/number-body.ts).
  */
 export type NumberBody = {
   /** The marker syllables, spelled (`ra` for `+`, `ru` for `-`, `ro` for `#`, `re` for `_`). */
@@ -284,18 +284,15 @@ export type NumberBody = {
   plain?: boolean;
   /** The body is (`true`) or is not (`false`) a special value: no digit group, and a digitless tail (special-values.md). */
   special?: boolean;
-  /**
-   * Decimal, percent or digit groups (two or more). A numeric-prefix template reads them as allowed; in a rejection
-   * row's slot and in a `wordShape` the parser reads them as had (enforce-rows.ts).
-   */
+  /** The body has a decimal point (`ye`) in one of its groups. A body that may have one or not leaves the field out. */
   decimal?: true;
-  /** A percent (`yo`), read as `decimal` is. */
+  /** The body has a percent (`yo`). */
   percent?: true;
-  /** Percentage points (`yu`, written `%*`), apart from percent (`yo`). */
+  /** The body has percentage points (`yu`, written `%*`), apart from percent (`yo`). */
   percentPoints?: true;
-  /** Two or more digit groups, read as `decimal` is. */
+  /** The body has two or more digit groups. */
   groups?: true;
-  /** How many digit groups the body has, `min` to `max` (`max: 0` is none, as in the blank `wrer`). */
+  /** How many digit groups the body has, `min` to `max` (`max: 0` is none, as in the blank `wrar`). */
   groupCount?: { min?: number; max?: number };
   /**
    * The body is signed with one of these and is not zero (`+` is `ra`, `-` is `ru`; a body whose every group's

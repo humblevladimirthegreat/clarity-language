@@ -42,13 +42,16 @@ export const grammar = {
   ],
   pairExceptions: [
     {
-      // R4a-9: no conditional term; the say term is the outcome, the condition stays your own claim.
+      // R4a-9: no conditional term; the say term is the outcome, the condition stays your own claim. The three say
+      // pairs spell the say term's fields by name (`Who`, `Part`, `Reach`, `Answer`, `Ending`), so `P` is the program's
+      // variable, as in rows 5 to 7. The solver writes these rules (`sayOutcomeRules`, translate-pairs.ts): the say term
+      // is on the outcome's slot, its denial outside it.
       over: "hinge.if",
       under: "say",
       in: "outcome",
       rules: [
-        { head: "holds(say(W, P, R, A, E, Out))", body: ["fits(c(Id), C)", "holds(C)", "on(Id)"], kind: "holds" },
-        { head: "holds(neg(Cond))", body: ["fits(S, o(Id))", "holds(neg(say(W, P, R, A, E, S)))", "on(Id)"], kind: "holds" },
+        { head: "holds(say(Who, Part, Reach, Answer, Ending, Out))", body: ["fits(c(Id), P)", "holds(P)", "on(Id)"], kind: "holds" },
+        { head: "holds(neg(Cond))", body: ["fits(P, o(Id))", "holds(neg(say(Who, Part, Reach, Answer, Ending, P)))", "on(Id)"], kind: "holds" },
       ],
       cite: { anchor: "solver.md#holders-and-say-words", quote: "rows 5 to 7 with the say term as the outcome and no conditional term" },
     },
@@ -77,8 +80,8 @@ export const grammar = {
       under: "say",
       in: "outcome",
       rules: [
-        { head: "holds(neg(say(W, P, R, A, E, Out)))", body: ["fits(C, c(Id))", "holds(neg(C))", "on(Id)"], kind: "holds" },
-        { head: "holds(Cond)", body: ["fits(o(Id), S)", "holds(say(W, P, R, A, E, S))", "on(Id)"], kind: "holds" },
+        { head: "holds(neg(say(Who, Part, Reach, Answer, Ending, Out)))", body: ["fits(P, c(Id))", "holds(neg(P))", "on(Id)"], kind: "holds" },
+        { head: "holds(Cond)", body: ["fits(o(Id), P)", "holds(say(Who, Part, Reach, Answer, Ending, P))", "on(Id)"], kind: "holds" },
       ],
       cite: { anchor: "solver.md#holders-and-say-words", quote: "rows 5 to 7 with the say term as the outcome and no conditional term" },
     },
@@ -88,10 +91,10 @@ export const grammar = {
       under: "say",
       in: "outcome",
       rules: [
-        { head: "holds(say(W, P, R, A, E, Out))", body: ["fits(c(Id), C)", "holds(C)", "on(Id)"], kind: "holds" },
-        { head: "holds(neg(Cond))", body: ["fits(S, o(Id))", "holds(neg(say(W, P, R, A, E, S)))", "on(Id)"], kind: "holds" },
-        { head: "holds(neg(say(W, P, R, A, E, Out)))", body: ["fits(C, c(Id))", "holds(neg(C))", "on(Id)"], kind: "holds" },
-        { head: "holds(Cond)", body: ["fits(o(Id), S)", "holds(say(W, P, R, A, E, S))", "on(Id)"], kind: "holds" },
+        { head: "holds(say(Who, Part, Reach, Answer, Ending, Out))", body: ["fits(c(Id), P)", "holds(P)", "on(Id)"], kind: "holds" },
+        { head: "holds(neg(Cond))", body: ["fits(P, o(Id))", "holds(neg(say(Who, Part, Reach, Answer, Ending, P)))", "on(Id)"], kind: "holds" },
+        { head: "holds(neg(say(Who, Part, Reach, Answer, Ending, Out)))", body: ["fits(P, c(Id))", "holds(neg(P))", "on(Id)"], kind: "holds" },
+        { head: "holds(Cond)", body: ["fits(o(Id), P)", "holds(say(Who, Part, Reach, Answer, Ending, P))", "on(Id)"], kind: "holds" },
       ],
       cite: { anchor: "solver.md#holders-and-say-words", quote: "rows 5 to 7 with the say term as the outcome and no conditional term" },
     },

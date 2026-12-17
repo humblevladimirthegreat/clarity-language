@@ -62,3 +62,27 @@ it("bodyMatches reads NumberBody.exponent and .digit", () => {
     rows.map((row) => row[2]),
   );
 });
+
+it("bodyMatches reads groups, decimal, percent and percentPoints as had, on a number and on a numeric prefix's body", () => {
+  const rows: [NumberBody, string, boolean][] = [
+    [{ decimal: true }, "grabayebal", true], // +1.1
+    [{ decimal: true }, "grabal", false],
+    [{ percent: true }, "grageyol", true], // +3%
+    [{ percent: true }, "grageyul", false], // +3%*: points are no percent
+    [{ percentPoints: true }, "grageyul", true],
+    [{ groups: true }, "gragethemomomol", true], // +3,000
+    [{ groups: true }, "gragel", false],
+    // A slot that names none of the four takes a body with any of them.
+    [{ markers: ["ra"] }, "grabayebal", true],
+    // A numeric prefix's body before its `x`, as its free twin's.
+    [{ decimal: true }, "zrabayebaxezuyol", true],
+    [{ decimal: true }, "zragexezuyol", false],
+    [{ groups: true }, "zragethemomomoxezuyol", true],
+    [{ percent: true }, "zrageyoxezuyol", true],
+    [{ markers: ["ruo"], tails: ["bawa"] }, "zruobawaxobewom", true],
+  ];
+  assert.deepEqual(
+    rows.map(([body, word]) => bodyMatches(body, parseWord(word) as LexWord)),
+    rows.map((row) => row[2]),
+  );
+});

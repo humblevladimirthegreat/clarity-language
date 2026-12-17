@@ -11,6 +11,8 @@ export const grammar = {
     // event goes against and no longer applies to the claim. What may follow `uom` stays code (`isZoneStance`,
     // classify.ts: an evidential, PLAN, DECISION or WANT overlay, a say word with answer `u` or `o`, hope `theguyom`
     // (`isZoneHope`)), enforced by `enforceZone` (enforce-structure.ts) with the rejection `zoneKind`, whose row is in-clause.ts.
+    // The stance hosts a stand-in by the unit list's rule (`enforceHostedStandIn`, the row `standInHost`): a grounds
+    // channel takes `blarl`, which the reader gives the channel as its hosted clause; the solver has no row for it yet.
     {
       id: "sentence.hookUnit.zone",
       shape: "placement",
@@ -35,7 +37,7 @@ export const grammar = {
           title: "Contrary to a stance: `uom` and the stance the event goes against",
           keys: "`hookJob:zone` (frame:contrary) with one channel, PLAN, WANT, DECISION, hope or say word inside, or a holder on a channel or an intention",
           anchors: "`contrary-to.md#contrary-to-stance`",
-          program: "`holds(against(T, Z)) :- on(Id).` beside the claim `holds(T)`, `Z` the zone's term: `plan(W)`, `want(W)` or `decision(W)` by the key (`ZONE_INTENTIONS`), `hope(W)` for `theguyom` (`zazozon vowurol uom theguyom.`: `against(owuro(z(azozo)),hope(sp(\"a\")))`), `channel(C, W)` for a channel, `say(..)` for a say word; `W` the speaker, or the holder's term. A holder with no channel or intention after it, and a second stance inside, stay left",
+          program: "`holds(against(T, Z)) :- on(Id).` beside the claim `holds(T)`, `Z` the zone's term: `plan(W)`, `want(W)` or `decision(W)` by the key (`ZONE_INTENTIONS`), `hope(W)` for `theguyom` (`zazozon vowurol uom theguyom.`: `against(owuro(z(azozo)),hope(sp(\"a\")))`), `channel(C, W)` for a channel, `say(..)` for a say word; `W` the speaker, or the holder's term. A holder with no channel or intention after it, a second stance inside, and a channel with grounds after `blarl` (`uom theyom blarl …`) stay left",
         },
       },
       status: "allowed",
@@ -52,6 +54,9 @@ export const grammar = {
         { anchor: "contrary-to.md#contrary-to-stance", quote: "Hope says the outcome was still open when you hoped, so the walk is the outcome you hoped would not happen." },
         { anchor: "contrary-to.md#channel-zone", quote: "The pair names what the event goes against, and the channel then says nothing about how you know the claim." },
         { anchor: "contrary-to.md#channel-zone", quote: "MAY does not follow `uom`: it is not something the event could go against." },
+        { anchor: "contrary-to.md#channel-zone", quote: "The three channels that take grounds, CLUES `theyom`, PATTERN `thubom` and DEDUCED `thanam`, keep them after `uom`." },
+        { anchor: "contrary-to.md#channel-zone", quote: "Put `blarl` right after the channel, and the next sentence is the fact your expectation rested on" },
+        { anchor: "contrary-to.md#channel-zone", quote: "No other stance after `uom` takes `blarl`." },
         { anchor: "contrary-to.md#contrary-to-say", quote: "Put `uom` right before the say word for that rule or refusal." },
         {
           anchor: "contrary-to.md#contrary-to-say",
@@ -70,6 +75,9 @@ export const grammar = {
         "zazozon vowurol uom thubom.",
         "zazozon vowurol uom hwuvul.",
         "zazozon vowurol uom theguyom.",
+        "zazozon vowurol uom theyom blarl zalazun vezuvel.",
+        "zazozon vowurol uom thubom blarl zalazun vezuvel.",
+        "zazozon vowurol uom thanam blarl zalazun vezuvel.",
       ],
       reject: [
         { text: "zazozon vowurol uom thomam.", rejection: "zoneKind" },
@@ -78,6 +86,10 @@ export const grammar = {
         { text: "zazozon vowurol uom hwuvam.", rejection: "zoneKind" },
         { text: "zazozon vowurol uom hwudam.", rejection: "zoneKind" },
         { text: "zazozon vowurol uom hwuzal.", rejection: "zoneKind" },
+        { text: "zazozon vowurol uom thebam blarl zalazun vezuvel.", rejection: "standInHost" },
+        { text: "zazozon vowurol uom thagom blarl zalazun vezuvel.", rejection: "standInHost" },
+        { text: "zazozon vowurol uom hwuvul blarl zalazun vezuvel.", rejection: "standInHost" },
+        { text: "zazozon vowurol uom theyom blurl zalazun vezuvel.", rejection: "standInHost" },
       ],
       differ: [["zazozon vowurol thagom.", "zazozon vowurol uom thagom."]],
     },

@@ -81,7 +81,7 @@ export const grammar = {
       // A digitless exponent with no digit group (bands `e3` and hyperbole `1e` included) on `#-`; the free-number site
       // (enforce-word.ts) runs this row. The slot names no letter, so it also picks out
       // the `/x/` words of the row below, with the same rejection. The kind twin is
-      // `numeric.reserved.rankFromEndSpecial` (numeric-prefixes.ts, enforcePrefixSpecialValueMarker).
+      // `numeric.reserved.rankFromEndSpecial` (numeric-prefixes.ts), which the numeric-prefix site runs.
       id: "number.reserved.fromEndSpecial",
       shape: "word",
       rejection: "specialValueMarker",

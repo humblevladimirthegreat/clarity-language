@@ -5043,7 +5043,7 @@
     "tracked": true
   },
   "src/interpret/translate-pairs.test.ts": {
-    "hash": "8c2799153fac",
+    "hash": "0a3a6eb8b2a9",
     "reads": [
       "tsconfig.json"
     ],
@@ -5689,7 +5689,7 @@
     "tracked": true
   },
   "src/parse/enforce-rows.test.ts": {
-    "hash": "0a50120bee4b",
+    "hash": "4e57b6cacbc1",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5752,7 +5752,7 @@
     "tracked": true
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "66cc404fa153",
+    "hash": "a79e81159ccf",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5809,7 +5809,7 @@
     "tracked": true
   },
   "src/parse/number-body.test.ts": {
-    "hash": "f1848d669e79",
+    "hash": "afa6a68be915",
     "reads": [
       "tsconfig.json"
     ],
@@ -5892,7 +5892,7 @@
     "tracked": true
   },
   "src/parse/slot-match.test.ts": {
-    "hash": "10fe5fbba450",
+    "hash": "4a682fe0fbcb",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
