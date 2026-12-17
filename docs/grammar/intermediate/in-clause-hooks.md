@@ -144,13 +144,13 @@ Two hooks with the same vowel chain the same way. In the last row, each *except*
 ### Detail on the hook (`/w/`) {#hook-w}
 <!-- Agent summary: detail on the hook itself → a `/w/` word right before the hook (a `/w/` word describes the word right after it); a restrictor works there too; the hook's right-hand piece follows as usual. Same-role hook: the detail describes the *except* / *including* / *rather* / *instead* (`zuvayal wuzugom ul zazozon`, `zuvayal wal ul zazozon`); an `/h/` word in the clause still describes the verb (`zuvayal ul zazozon huzugom vuguyol.` = cooks hesitantly). Between two people, plain `al` adds the second in the first's role (`zalazun al zazozon vowurol.` = Alazun walks, and Azozon does too); `wemem al` = *even*: adds B and says B is the one nobody expected (`zalazun wemem al zazozon vowurol.`). Extra-noun hook: `/w/` before the hook, its `bl-` landmark still right after it (`zodozel vezuvel wal al blohahal.`); a `/ɡ/` word after the landmark still describes the landmark. Discourse hook takes `/w/` the same way (`welazem al zazozon vowurol`); `bl-` right after the hook → still an extra-noun hook. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hook-w | rows 94a127f19c39 | prose f1922602da67 | first stamp by agent 2026-12-12
+stamp: #hook-w | rows 41fa305acb2a | prose f1922602da67 | confirmed by agent 2026-12-17, prose unchanged
 rows: 2 (src/grammar/hooks/in-clause.ts)
 row sentence.leftEdge.W | placement | allowed
   slot: w
   template: [sentence] detail:w+ hook:{closed.discourseHook} body:…*
-  accept: welazem al zazozon vowurol.
-  teach: welazem al zazozon vowurol.
+  accept: welazem al zazozon vowurol
+  teach: welazem al zazozon vowurol
 row sentence.hookUnit.W | placement | allowed
   slot: w
   template: [clause] detail:w+ hook:hook body:…*

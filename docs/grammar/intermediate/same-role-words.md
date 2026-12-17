@@ -79,7 +79,7 @@ The two find A the same way, also when you add a second word after B. In a chain
 ### Before and after (`abam` / `alam`) {#before-and-after}
 <!-- Agent summary: `abam` = A comes before B, in time or in a moving line (*before*, *ahead of*); `alam` = A comes after B (*after*, *behind*). B fills the same role (`zazozon abam zahelan vowurol.` = Azozon walks ahead of Ahelan, and Ahelan walks too; `zazozon alam zahelan vowurol.` = behind Ahelan). `-m`: B may not be the only one; `-l`: B is the only one A is ahead of or behind (`zazozon abal zahelan vowurol.`, `zazozon alal zahelan vowurol.`). A chain relates each B to the first A (`zazozon abam zahelan abam zalazun vowurol.` = Azozon walks ahead of Ahelan and ahead of Alazun; nothing on Ahelan and Alazun's order); three in a line → the route join `zazozon zahelan zalazun zaol`. Between two verbs = two acts of the same doer in order, A = the verb right before the word (`zazozon vowurol abam vazuvol.` = walks before swimming; `zazozon vowurol alam vazuvol.` = walks after swimming). Ask for B → the word and the fill-ask blank first; A = the nearest phrase with the blank's role letter after the pair (`yel abam zar zazozon vowurol.` = who does Azozon walk ahead of?). Blank as A → nothing moves (`yel zar abam zazozon vowurol.`). Route join `zazozon zahelan zaol` lists every member in order; ordered range `zazozon aol zahelan` takes in everyone between; `zazozon abam zahelan` relates just the two, B as background. Landmark that stays put → `gazuhothel blohahal` *behind the house*; `alam` = behind someone who is moving too. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #before-and-after | rows 3f7620874430 | prose 17c89aeee10c | confirmed by agent 2026-12-17, prose changed
+stamp: #before-and-after | rows 48c1679edd68 | prose 17c89aeee10c | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/hooks/discourse.ts)
 row sameRoleSides | partner | allowed | rejects sameRoleSides
   slot: job discourse
@@ -91,7 +91,7 @@ row sameRoleSides | partner | allowed | rejects sameRoleSides
   reject: abam zahelan zazozon vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #before-and-after | rows bc4919c6e2d9 | prose 17c89aeee10c | confirmed by agent 2026-12-17, prose changed
+stamp: #before-and-after | rows bc4919c6e2d9 | prose 17c89aeee10c | confirmed by agent 2026-12-17, prose unchanged
 rows: 12 (src/grammar/relations/same-role.ts)
 form habam / gabam / citeabam = before | set overlay.clauseHinge
 form citeabal = before | set overlay.clauseHinge

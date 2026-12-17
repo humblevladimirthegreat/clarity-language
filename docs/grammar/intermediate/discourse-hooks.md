@@ -127,7 +127,7 @@ Suppose you were saying that Azozon walks, turned to a side topic (*Alazun sleep
 ### Opening a sentence with stacked hooks {#stacked-discourse}
 <!-- Agent summary: two-vowel hook at the front of a sentence, with no `bl-` word right after it: `aol …` = *In fact* / *What's more*, adds a point that goes further than what came before (cue: `ao` ≈ add, ranked upward); `ael …` = *For example*, this sentence is one case of what you just said (cue: `ae` ≈ add one sample). With `-m`: `aem …` adds *among others*, `aom …` adds *in fact, and maybe more*. No other two-vowel hook opens a sentence: *next*, *by the way*, *on the contrary* → a linker. `al …` adds a separate point next to the last one; `ael …` gives an instance of it; `aol …` goes further. Inside a clause, *such as* = `am`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stacked-discourse | rows 491ce0a0909a | prose 68c38cca2cb2 | first stamp by agent 2026-12-12
+stamp: #stacked-discourse | rows b392ce2be2cb | prose 88a59f124efe | confirmed by agent 2026-12-17, prose changed
 rows: 3 (src/grammar/hooks/discourse.ts)
 form oe
 form ua
@@ -138,8 +138,8 @@ form ae
 row hookDiscourseStack | placement | allowed | rejects hookDiscourseStack
   slot: root oe job discourse ; root ua job discourse ; root uo job discourse ; root ue job discourse ; root ao -r job discourse ; root ae -r job discourse
   at: leftEdge, afterJoin, afterLinker
-  accept: aol zalazun vezuvel.
-  teach: aol zalazun vezuvel. ; ael zalazun vowurol. ; aem zalazun vowurol.
+  accept: zazozon vezuvel. aol zalazun vezuvel.
+  teach: zazozon vezuvel. aol zalazun vezuvel. ; zuvayal vowurol. ael zalazun vowurol. ; aem zalazun vowurol
   reject: oel zalazun vezuvel.
 row reserved.discourseStackedR | placement | open | rejects hookDiscourseStack
   slot: root ao -r ; root ae -r ; root oe -r ; root ua -r ; root uo -r
