@@ -1,18 +1,18 @@
 # Handoff: rulings-realizer-doc-residue
 
-**Status:** IN PROGRESS, 2026-12-17, phase 1 done (C1 to C8 and C10 landed; C9 and the closing checks are left).
+**Status:** IN PROGRESS, 2026-12-17, phase 2 done: C9 landed and the closing checks ran; the Definition of Done holds once the phase's full verify passes.
 
 Story `rulings-realizer-doc-residue.md`, of epic `idea-rulings.md` (**Decisions:** audited).
 
 **Counts.**
 
-| | start (`badf7a656`) | end of phase 1 |
-|---|---|---|
-| `npm run round-trip`: `ok` of 2454 | 2434 | 2451 |
-| `gap:noRule` / `gap:noSpell` / `skipped:unread` | 13 / 3 / 4 | 3 / 0 / 0 |
-| `--all-gaps`: gaps on trips | 195 on 194 (178 the tool's own, see C1) | 3 on 3 |
-| ratchet keys above 0 | 17 keys, 26 failed-trip counts | `overlay:clause_hinge:th` 3 |
-| variants: `ok` | 6727 | 6788 |
+| | start (`badf7a656`) | end of phase 1 | end of phase 2, the story's end |
+|---|---|---|---|
+| `npm run round-trip`: `ok` of 2454 | 2434 | 2451 | 2454 |
+| `gap:noRule` / `gap:noSpell` / `skipped:unread` | 13 / 3 / 4 | 3 / 0 / 0 | 0 / 0 / 0 |
+| `--all-gaps`: gaps on trips | 195 on 194 (178 the tool's own, see C1) | 3 on 3 | 0 |
+| ratchet keys above 0 | 17 keys, 26 failed-trip counts | `overlay:clause_hinge:th` 3 | none |
+| variants: `ok` | 6727 | 6788 | 6810 |
 
 ## Work map
 
