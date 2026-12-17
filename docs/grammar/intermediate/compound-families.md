@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 16
+  path: 87
   status: exists
   setting: a front porch
   introduces: >-

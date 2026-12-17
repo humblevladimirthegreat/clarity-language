@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 8
+  path: 9
   status: exists
   setting: a picnic
   introduces: >-

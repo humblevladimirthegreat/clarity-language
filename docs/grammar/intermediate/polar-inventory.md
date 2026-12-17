@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 12
+  path: 50
   status: exists
   setting: a detective interview
   introduces: >-

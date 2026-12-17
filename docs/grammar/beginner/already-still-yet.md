@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 16
+  path: 25
   status: exists
   setting: a train platform
   introduces: >-

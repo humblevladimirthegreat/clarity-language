@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 7
+  path: 54
   status: exists
   setting: a dance class
   introduces: >-

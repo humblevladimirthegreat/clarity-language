@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 16
+  path: 12
   status: exists
   setting: a depot yard
   introduces: "**`gl-`** adjective before the noun"

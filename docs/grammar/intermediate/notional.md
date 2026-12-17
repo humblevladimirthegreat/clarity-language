@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 17
+  path: 98
   status: exists
   setting: an acting class
   introduces: "**NOTIONAL** **`eyu`** + play follow-up endings"

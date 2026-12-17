@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 17
+  path: 71
   status: exists
   setting: a board meeting
   introduces: "**ATTEMPT** **`owa`** commitment; fallback **`xen`**"

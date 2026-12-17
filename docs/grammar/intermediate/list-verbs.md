@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 17
+  path: 64
   status: exists
   setting: a roster desk
   introduces: List verbs `van` / `ven` / …

@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 11
+  path: 61
   status: exists
   setting: a garden party
   introduces: >-

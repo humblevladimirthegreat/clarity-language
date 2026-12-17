@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 16
+  path: 40
   status: exists
   setting: a walk home
   introduces: >-

@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 15
+  path: 17
   status: exists
   setting: a greenhouse
   introduces: >-

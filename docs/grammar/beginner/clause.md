@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 5
+  path: 3
   status: exists
   setting: a bank
   introduces: PoS letters; SVO; `/ɡ/` after noun; `/w/`; `/h/`; hosted `/ɡ

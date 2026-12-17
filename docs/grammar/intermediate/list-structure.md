@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 11
+  path: 59
   status: exists
   setting: a sweet shop
   introduces: >-

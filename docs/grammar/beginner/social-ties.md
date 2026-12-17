@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 16
+  path: 33
   status: exists
   setting: a neighborhood stoop
   introduces: Whose (`om`); social ties (`gamayam`, `gegobom`, `gabolem`)

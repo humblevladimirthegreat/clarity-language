@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 16
+  path: 79
   status: exists
   setting: a witness stand
   introduces: "**Holder** seam (someone else's view)"

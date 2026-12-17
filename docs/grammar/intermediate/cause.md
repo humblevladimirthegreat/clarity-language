@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 15
+  path: 67
   status: exists
   setting: a water mill
   introduces: >-

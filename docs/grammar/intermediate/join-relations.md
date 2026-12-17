@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 17
+  path: 65
   status: exists
   setting: a team bench
   introduces: Join-relations `gan` / `han` / … (unary `/b/`)

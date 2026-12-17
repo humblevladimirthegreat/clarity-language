@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 11
+  path: 62
   status: exists
   setting: a catalog counter
   introduces: >-

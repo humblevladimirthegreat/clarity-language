@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 16
+  path: 96
   status: exists
   setting: a night desk
   introduces: Dated channel; signed offset; now and today

@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 15
+  path: 28
   status: exists
   setting: a racetrack
   introduces: >-

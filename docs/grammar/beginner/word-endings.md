@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 4
+  path: 2
   status: exists
   setting: a classroom
   introduces: >-

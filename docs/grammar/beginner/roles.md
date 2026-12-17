@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 16
+  path: 31
   status: exists
   setting: a construction site
   introduces: >-

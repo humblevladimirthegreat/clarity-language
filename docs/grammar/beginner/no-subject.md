@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 5
+  path: 4
   status: exists
   setting: a staff room
   introduces: >-

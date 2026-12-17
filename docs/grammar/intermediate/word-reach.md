@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 17
+  path: 100
   status: exists
   setting: a ski slope
   introduces: >-

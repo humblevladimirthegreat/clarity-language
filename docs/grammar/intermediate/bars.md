@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 16
+  path: 92
   status: exists
   setting: a candle shop
   introduces: >-

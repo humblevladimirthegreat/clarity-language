@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 16
+  path: 35
   status: exists
   setting: a chess club
   introduces: PLAN **`thago`**; map-resolution endings

@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 16
+  path: 11
   status: exists
   setting: a café patio
   introduces: >-

@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 3
+  path: 1
   status: skip
   notes: not translation
 movedFrom:

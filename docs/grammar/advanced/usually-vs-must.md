@@ -1,7 +1,7 @@
 ---
 band: advanced
 checkpoint:
-  path: 16
+  path: 104
   status: exists
   setting: a lecture hall
   introduces: Channel on a generalization; fence vs warrant

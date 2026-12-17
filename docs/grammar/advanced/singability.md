@@ -1,7 +1,7 @@
 ---
 band: advanced
 checkpoint:
-  path: 3
+  path: 111
   status: skip
   notes: "Not translation: voicing, pitch and speech edges, like `phonology.md`"
 movedFrom:

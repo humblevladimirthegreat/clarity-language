@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 17
+  path: 63
   status: exists
   setting: a baton pass
   introduces: >-

@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 3
+  path: 41
   status: skip
   notes: "Not translation: word shape, like `phonology.md`"
 movedFrom:

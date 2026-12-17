@@ -1,7 +1,7 @@
 ---
 band: advanced
 checkpoint:
-  path: 15
+  path: 109
   status: exists
   setting: a family reunion
   introduces: >-

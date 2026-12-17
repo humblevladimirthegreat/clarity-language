@@ -1,7 +1,7 @@
 ---
 band: advanced
 checkpoint:
-  path: 16
+  path: 113
   status: skip
   notes: "Tail-suffix words are dictionary entries: nothing to build or choose"
 movedFrom:

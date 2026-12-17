@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 9
+  path: 55
   status: exists
   setting: a book club
   introduces: >-

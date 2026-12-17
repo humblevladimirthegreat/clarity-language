@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 16
+  path: 23
   status: exists
   setting: a camera shop
   introduces: >-

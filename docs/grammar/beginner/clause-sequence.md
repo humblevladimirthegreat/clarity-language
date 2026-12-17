@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 16
+  path: 15
   status: exists
   setting: a stairwell
   introduces: Clause sequence **`xan`** / **`xen`** / **`xun`**

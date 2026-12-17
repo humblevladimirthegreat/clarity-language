@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 16
+  path: 34
   status: exists
   setting: a costume shop
   introduces: Label reach seams (`tha` / `the` / `tho` / `thu` and stacks)

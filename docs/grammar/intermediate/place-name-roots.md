@@ -1,7 +1,7 @@
 ---
 band: intermediate
 checkpoint:
-  path: 4
+  path: 44
   status: exists
   setting: a stamp album
   introduces: Place-name roots (cluster vs seven-letter `n`+vowel)

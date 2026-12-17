@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 16
+  path: 20
   status: exists
   setting: a yoga studio
   introduces: >-

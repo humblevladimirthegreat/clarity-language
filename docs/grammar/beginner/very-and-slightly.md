@@ -1,7 +1,7 @@
 ---
 band: beginner
 checkpoint:
-  path: 15
+  path: 27
   status: exists
   setting: a wine tasting
   introduces: >-
