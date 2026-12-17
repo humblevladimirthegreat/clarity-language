@@ -1,5 +1,5 @@
 {
-  "anaphor:content": 8,
+  "anaphor:content": 2,
 
   "anaphor:landmark": 0,
 
@@ -15,9 +15,9 @@
 
   "carry:channel": 0,
 
-  "claim": 30,
+  "claim": 21,
 
-  "edge:force": 43,
+  "edge:force": 18,
 
   "edge:polar": 0,
 
@@ -25,7 +25,7 @@
 
   "hookJob:clause": 12,
 
-  "hookJob:extraNoun": 35,
+  "hookJob:extraNoun": 34,
 
   "hookJob:genitive": 0,
 
@@ -73,7 +73,7 @@
 
   "lexReading:sake": 0,
 
-  "lexReading:standIn": 4,
+  "lexReading:standIn": 2,
 
   "lexReading:standInBack": 0,
 
@@ -87,9 +87,9 @@
 
   "overlay:clause_hinge:*:before": 0,
 
-  "overlay:clause_hinge:th": 3,
+  "overlay:clause_hinge:th": 2,
 
-  "overlay:evidential:th": 15,
+  "overlay:evidential:th": 13,
 
   "overlay:former_climate:h": 0,
 
@@ -129,9 +129,9 @@
 
   "slot:grounds": 0,
 
-  "slot:listener": 6,
+  "slot:listener": 1,
 
-  "slot:newMember": 78,
+  "slot:newMember": 63,
 
   "slot:tag": 0,
 
@@ -139,7 +139,7 @@
 
   "unit:h": 12,
 
-  "unit:linker": 4,
+  "unit:linker": 3,
 
   "unit:writingSpan": 0,
 
