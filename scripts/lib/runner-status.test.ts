@@ -157,7 +157,7 @@ describe("runner-status", () => {
 
     it("names the signal an overloaded sample tripped, and the units running and their memory from a sample that scanned the checkouts", () => {
       const s = cases().overloaded.result;
-      assert.deepEqual([s.load?.overloaded, s.load?.units, s.load?.advice.line], [["swap-in"], { running: 2, kb: 3 * GB }, "lower: 1 memory signal at 1 story in 24h"]);
+      assert.deepEqual([s.load?.overloaded, s.load?.units, s.load?.advice.line], [["swap-in"], { running: 2, kb: 3 * GB }, "hold: no time measured at 1 story in 24h, needs 2h 00m"]);
       assert.match(runnerLine(s).split("\n")[1]!, /^load at \d\d:\d\d: .+; overloaded: swap-in$/);
     });
 
