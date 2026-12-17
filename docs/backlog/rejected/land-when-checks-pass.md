@@ -1,8 +1,8 @@
 # Land when the close's checks pass
 
-**Status:** IDEA, 2026-12-16. Written by the follow-ups refill `follow-ups-refill-2026-12-16` from a retro's tip on `rulings-roles-intention`, which the retro marked needs-user.
+**Status:** REJECTED, 2026-12-16 (user). Reason: the waste came from one story's wording, not a rule. `rulings-roles-intention.md` is the only story with a `**Phases:**` line, and its phase 1 is the only one of 422 phase reports to hand off with nothing but the landing left. No runner code reads a phase plan (`size` only feeds forecasts), so an owner whose Done items hold already lands. `planning.md#phases` now says a phase plan is a forecast. Skipping the full verify in a landing-only phase was weighed too and dropped, since such phases are that rare. Written by the follow-ups refill `follow-ups-refill-2026-12-16` from a retro's tip on `rulings-roles-intention`.
 
-**Related:** [planning.md#phases](../../../meta/procedures/planning.md#phases), [conducting.md#a-plan-that-lands](../../../meta/procedures/conducting.md#a-plan-that-lands)
+**Related:** [planning.md#phases](../../meta/procedures/planning.md#phases), [conducting.md#a-plan-that-lands](../../meta/procedures/conducting.md#a-plan-that-lands)
 
 ## Problem
 
