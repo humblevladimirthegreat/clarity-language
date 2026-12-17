@@ -7,7 +7,6 @@
   "size": 3,
   "defer_until": null,
   "areas": [
-    "language",
     "tooling"
   ]
 }
