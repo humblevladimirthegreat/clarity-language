@@ -42,6 +42,8 @@ Ordinary roots and [dictionary compounds](/compounds#dictionary-compounds) are n
 
 Every join and hook, with its English: [Joins and hooks cheat sheet](joins-hooks.md).
 
+<PageBreak />
+
 ## Pronouns and sentence linkers {#closed-words}
 
 The pronouns are shown without a role letter: add the one for their role (`zuwen` *I* as subject). The sentence linkers are shown whole.
