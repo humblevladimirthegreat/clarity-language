@@ -24,7 +24,7 @@ Page shape read by code:
 Sections named by data:
 - #measure-phrases: 1 construction home, 1 rejection, 3 grammar row cites (src/grammar/)
 - #stock-units: 1 grammar row cite (src/grammar/)
-- #percent-and-percentage-points: 1 construction home, 2 rejections, 3 grammar row cites (src/grammar/)
+- #percent-and-percentage-points: 1 construction home, 3 rejections, 4 grammar row cites (src/grammar/)
 - #fractions: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- measures-and-percent.md
 -->
