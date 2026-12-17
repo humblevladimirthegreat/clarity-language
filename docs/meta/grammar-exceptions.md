@@ -59,7 +59,7 @@ Scope order: a word that does not follow text order (the earlier word covers the
 | [residue-and-former.md#former-climate](../grammar/intermediate/residue-and-former.md#former-climate) | `residue.former` | occasion covers it, wherever each sits |
 | [speech-moves.md#vocative](../grammar/beginner/speech-moves.md#vocative) | `call` | commutes with every frame |
 
-### Frame pairs (43)
+### Frame pairs (37)
 
 Frame pairs: two frames that do not compose by their wraps.
 
@@ -68,12 +68,6 @@ Frame pairs: two frames that do not compose by their wraps.
 | [causation.md#if](../grammar/beginner/causation.md#if) | `pair` | hinge.if over stance.may (in the condition): 3 rules of its own |
 | [contrary-to.md#contrary-to-say](../grammar/intermediate/contrary-to.md#contrary-to-say) | `pair` | say over contrary: data-driven |
 | [contrary-to.md#contrary-to-stance](../grammar/intermediate/contrary-to.md#contrary-to-stance) | `pair` | attitude over sake: data-driven |
-| [contrary-to.md#contrary-to-stance](../grammar/intermediate/contrary-to.md#contrary-to-stance) | `pair` | contrary over attitude: no solver row yet |
-| [contrary-to.md#contrary-to-stance](../grammar/intermediate/contrary-to.md#contrary-to-stance) | `pair` | contrary over force: no solver row yet |
-| [contrary-to.md#contrary-to-stance](../grammar/intermediate/contrary-to.md#contrary-to-stance) | `pair` | contrary over intention: no solver row yet |
-| [contrary-to.md#contrary-to-stance](../grammar/intermediate/contrary-to.md#contrary-to-stance) | `pair` | contrary over mirative: no solver row yet |
-| [contrary-to.md#contrary-to-stance](../grammar/intermediate/contrary-to.md#contrary-to-stance) | `pair` | contrary over sake: no solver row yet |
-| [contrary-to.md#contrary-to-stance](../grammar/intermediate/contrary-to.md#contrary-to-stance) | `pair` | contrary over stance.channel: no solver row yet |
 | [holder.md#holder-plans-and-motives](../grammar/intermediate/holder.md#holder-plans-and-motives) | `pair` | holder over intention: 1 rule of its own |
 | [holder.md#naming-a-holder](../grammar/intermediate/holder.md#naming-a-holder) | `pair` | holder over stance.channel (seam): data-driven |
 | [holder.md#naming-a-holder](../grammar/intermediate/holder.md#naming-a-holder) | `pair` | stance.channel (seam) over polarity\|occasion\|binder\|stance.channel\|intention\|sake\|notional: data-driven |
