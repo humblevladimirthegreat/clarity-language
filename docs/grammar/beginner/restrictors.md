@@ -368,6 +368,12 @@ With no occasion before it, `ham` is the open form of *never*:
 
 The table's second row is the same choice for [always](#always-hual): closed `hual`, with or without exceptions, and open `huam`, which leaves room for exceptions you haven't listed.
 
+> `zalazun vowurol hanurul huam.`
+>
+> z-Alazun | v-walk | h-night | h-always-except.open
+>
+> "As a rule Alazun walks, except at night." (night is one exception, and there may be others)
+
 Listed occasions make a command a standing order too, as `hual` does. The listener does it each time one of its occasions comes, so here they walk each time it starts to rain:
 
 > `yol vowurol herulal hal.`

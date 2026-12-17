@@ -163,6 +163,12 @@ To remember the vowels, think of how much of the sake is in. With `a` the payoff
 
 On `the`, use `-l` for an invitation, `-m` for unasked advice, and `-r` for a tryout. If none of the three applies, drop `the`. On `tha`, `thu` and `tho`, say `-m`, the open ending, when you can't tell which ending fits ([when unsure](/knowing#when-unsure)).
 
+> `zalazun vazuvol thobathem blwuzor.`
+>
+> z-Alazun | v-swim | [th-physical-ought-unasked | bl-←episode-agent.self]
+>
+> "Alazun ought to swim; it would do their body good." (unasked advice)
+
 ### Where the sake word goes {#attachment-sites}
 <!-- Agent summary: Where a sake word attaches, by its role letter. `/ɡ/` after a noun of yours: `tha` praise (serves the sake), `thu` criticism (detracts from it), `tho` the noun's purpose; `gl-` + sake word = the same adjective before the noun (`glawethal zewal`). `/w/` sake word immediately before `goyom` = the same stances on a noun that is not yours: `zewal gawethal.` (my gift) vs `zewal wawethal goyom.` (the gift); before another adjective = the stance on that one property, `zedudal wodetham gohamul` (pleasantly hot). `/th/` on the clause: `tha` the event serves the sake, `thu` the event detracts from it, `the` prescription, `tho` motive. A `/w/` word before a sake word on `/ɡ/` is not the sake: it grades that adjective (`zewal welazem gawethal`, very relatedness-serving). `the` on `/th/` only (it is about an act; a noun is not an act); what a noun is for → `tho`. Several sakes → several `/ɡ/` or `/th/` words, one sake each: `zuwen vezuyol thuwathal thawethom.` The noun or verb described keeps its own ending (concrete or abstract). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
@@ -211,6 +217,12 @@ Before any other adjective, the `/w/` sake word is about that one property: `zed
 The last row of the table is a different case. A `/w/` word before a sake word on `/ɡ/` grades that adjective, as the [degree word](/clause#adjective-detail-w) `welazem` *very* does in `zewal welazem gawethal`. A `/w/` sake word immediately before `goyom` is the sake itself.
 
 Prescription `the` goes on `/th/` only: it is about an act, and a noun is not an act. For what a noun is *for*, use `tho`.
+
+> `zazozon vezuyol thawethem.`
+>
+> z-Azozon | v-tell | th-relatedness-ought-unasked
+>
+> "Azozon ought to talk; it would help me feel connected." (unasked advice)
 
 For several sakes, write several `/ɡ/` or `/th/` words (`guwathal gawethal`), one sake each. The noun or verb the sake word describes keeps its own ending, which says whether it is concrete or abstract.
 

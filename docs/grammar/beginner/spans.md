@@ -201,6 +201,12 @@ The marks are the same as on a cite. No mark gives the exact spelling, `~` goes 
 >
 > "Azozon saw Sam." (a foreign name)
 
+> <code>zazozon d~&lt;kimchi&gt; vayebel.</code>
+>
+> z-Azozon | d-OPAQUE.about["kimchi"] | v-see
+>
+> "Azozon saw kimchi." (a foreign word, its spelling recalled only roughly)
+
 Inside <code>&lt;&gt;</code>, keep the source’s capital letters when its writing system has them (<code>d&lt;NaCl&gt;</code>, <code>d@&lt;iPhone&gt;</code>). Write the Ageben letters outside the brackets in [lowercase](phonology.md). A capital there is read as the same letter in lowercase, as it is everywhere: <code>D&lt;kimchi&gt;</code> is <code>d&lt;kimchi&gt;</code>.
 
 When the lexicon already has a matching root, write the ordinary word, not a span: *Azozon saw a cat* is `zazozon dogozel vayebel.`, with no span around an English *cat*.
@@ -423,6 +429,12 @@ The table goes through the eight [role letters](clause.md#role-letters) you know
 You can learn the table by bracket kind. A cite or an opaque span goes under every letter except `/th/`. An aside goes under the four describing letters, `/ɡ/`, `/w/`, `/h/`, and `/th/`. So `/th/` is the one letter that takes only an aside.
 
 The two sets follow from what each span does. A cite or an opaque span fills a slot, the way a word does, so it takes the letter of the slot it fills. An aside fills no slot: it comments on something, so it takes only the letters of words that describe, `/ɡ/`, `/w/`, `/h/`, and `/th/`.
+
+> `zodozel vezuvel th(zazozon vezuyol).`
+>
+> z-dog | v-sleep | th-ASIDE[z-Azozon | v-tell]
+>
+> "The dog sleeps (so Azozon says)."
 
 A cite can be the verb too, when the action is saying certain words. This prohibition tells Alazun not to say the word *stop*:
 
