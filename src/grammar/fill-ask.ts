@@ -20,6 +20,8 @@ export const grammar = {
         { anchor: "joins.md#right-close", quote: "because the join is the only word that says how the items combine" },
         { anchor: "fill-ask-jobs.md#what-kind", quote: "To ask what something is like (*What color is it?*, *What kind of dog?*), make the blank an adjective: **`gar`**." },
         { anchor: "fill-ask-jobs.md#what-kind", quote: "So `yel gur zodozel.` is *What else is the dog like?*" },
+        { anchor: "fill-ask-jobs.md#what-kind", quote: "*what kind?* / *what is it like?* = the blank on an adjective, `gar` (`yel gar zodozel.`)." },
+        { anchor: "fill-ask-jobs.md#what-kind", quote: "`gur` = what else is it like; `ger` = like anything in particular." },
       ],
       noTeaching: {
         "joins.md#right-close": "joins.md#right-close states only why a join is needed; this /ɡ/ blank is taught at fill-ask-jobs.md#what-kind, where its teaching witnesses stand.",
@@ -65,6 +67,18 @@ export const grammar = {
         { anchor: "fill-ask-jobs.md#short-replies", quote: "A reply of `om` and a `bl-` word alone is never added." },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "`om` needs a noun on its left and the reply has none, so the reply takes the place of the `om` and `bl-` word in the sentence before." },
         { anchor: "fill-ask-jobs.md#whose", quote: "Answer with the hook and the user, keeping the `bl-` word:" },
+        { anchor: "fill-ask-jobs.md#where", quote: "Reply = the hook and the landmark, keeping the `bl-` word (`yel el blar zahelan vowurol. el blohahal.`)." },
+        { anchor: "fill-ask-jobs.md#whose", quote: "Reply = the hook and the user, keeping the `bl-` word (`yel zodozel om blar vowurol. om blazozon.`)." },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "short reply = a sentence with no verb that is not a claim without a verb (such as a subject with a `/ɡ/` word)." },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "It reaches back to the sentence right before it, whoever said it, and adds its words to that sentence." },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "A sentence with no clause (polar word, call, interjection) is skipped; a reply never reaches past a goodbye or a quote; a reply after a reply adds to the same sentence as the first reply left it." },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "Three jobs: fill a blank (keeps the blank's letter, which is right after any blank: a `/b/` noun after `bar`, an `/h/` word after `har`, `yel zar vowurol. zazozon.`; after a blank that asks for a noun, such as `zar` or `bar`, one noun may be a citation instead; an `/h/` word after `bar` answers nothing); answer a yes/no question with `vul`, how often (`har`) or how sure (`thomam`); add to a statement or correct it." },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "Owner rule: the reply says the sentence before again without that speaker's own words (the act word and the `/th/` stance words), then puts its words in by letter." },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "Carried over: the verb, the nouns, the `/h/` words, a `vul` denial, and person pointers with the people they pointed to." },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "The reply's own act word applies." },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "A lone `vul` = the sentence before with the `u` join of the denied word's letter added where a one-sentence denial goes: `vul` on its verb; after a claim without a verb, `gul` on its `/ɡ/` word or `/ɡ/` list (`zodozer gelazem. vul.` = `zodozer gelazem gul.`), `blul` on a place claim's landmark (`zazozon el blohahal. vul.` = `zazozon el blohahal blul.`, hooks#extra-noun); it takes the place of a denial already there, so the reply agrees." },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "A reply of `om` + `bl-` alone is not added: `om` needs a noun on its left, so the reply takes the place of the one `om` + `bl-` in the sentence before (it fills the blank of *whose?*, or corrects the user: `zodozel om blalazun veruvol. om blazozon.`)" },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "A denial carried from the question stays inside the reply: `yel zahelan vowurol vul. har.` = *sometimes she doesn't*; to say she sometimes does, `yuol` + the whole sentence." },
       ],
       accept: [
         { text: "yel zahelan vowurol. har.", teach: true },
@@ -90,6 +104,10 @@ export const grammar = {
         { text: "zazozon el blohahal. vul.", teach: true },
         "zalazun d[zazozon vozuyel] varuyol. hal.",
         { text: "yel zahelan vudurul theyomazozon. zalazun.", teach: true },
+        { text: "yel el blar zahelan vowurol. el blohahal.", teach: true },
+        { text: "zahelan vowurol. yel hanurul.", teach: true },
+        { text: "yel zahelan vowurol vul. har.", teach: true },
+        { text: "yel zahelan vowurol vul. yuol. zahelan vowurol har.", teach: true },
       ],
       reject: [],
       same: [
@@ -101,6 +119,8 @@ export const grammar = {
         ["zodozel veruvol. zodozel om blazozon. om blalazun.", "zodozel veruvol. zodozel om blazozon. zodozel om blalazun veruvol."],
         // An added word is ordered as the full sentence orders it: `hal` is not over the quote's frame.
         ["zalazun d[zazozon vozuyel] varuyol. hal.", "zalazun d[zazozon vozuyel] varuyol. hal zalazun d[zazozon vozuyel] varuyol."],
+        // A denial carried from the question stays inside the reply: `har` is *sometimes she doesn't*.
+        ["yel zahelan vowurol vul. har.", "yel zahelan vowurol vul. har zahelan vowurol vul."],
       ],
       // A reply inside a quote does not reach the sentence before the quote: the quoted `hal.` is not *Azozon never walks*
       // (a short reply at the start of a quote has no sentence before it, so the quote's words stay unread).
@@ -120,9 +140,18 @@ export const grammar = {
       cite: [
         { anchor: "fill-ask-jobs.md#short-replies", quote: "A reply that fills a blank keeps the blank's letter." },
         { anchor: "fill-ask-jobs.md#beginner-fix-it", quote: "*Never.* <!-- lint: error -->`yel war guzemel zazozon. hal.`" },
+        { anchor: "fill-ask-jobs.md#when", quote: "Reply = the `/h/` word alone: a time (`hanurul`) or an occasion word (`hal` never, `hual` always, `huam` usually, `har` sometimes)." },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "fill a blank (keeps the blank's letter, which is right after any blank: a `/b/` noun after `bar`, an `/h/` word after `har`, `yel zar vowurol. zazozon.`; after a blank that asks for a noun, such as `zar` or `bar`, one noun may be a citation instead; an `/h/` word after `bar` answers nothing)" },
       ],
-      accept: [{ text: "yel bar zahelan vowurol. bazozon.", teach: true }, { text: "yel war guzemel zazozon. wal.", teach: true }, { text: "yel zar vowurol. zazozon.", teach: true }, { text: "yel zodozel gelazem. thomam.", teach: true }],
-      reject: ["yel bar zahelan vowurol. zazozon.", "yel war guzemel zazozon. hanurul.", "yel war guzemel zazozon. hal."],
+      accept: [
+        { text: "yel bar zahelan vowurol. bazozon.", teach: true },
+        { text: "yel war guzemel zazozon. wal.", teach: true },
+        { text: "yel zar vowurol. zazozon.", teach: true },
+        { text: "yel zodozel gelazem. thomam.", teach: true },
+        "yel har zahelan vowurol. hanurul.",
+        "yel har zahelan vowurol. hal.",
+      ],
+      reject: ["yel bar zahelan vowurol. zazozon.", "yel war guzemel zazozon. hanurul.", "yel war guzemel zazozon. hal.", "yel har zahelan vowurol. gelazem.", "yel bar zahelan vowurol. hanurul."],
     },
     // One gradable word in the sentence before, or none to reach (`wReplyHost`, enforce-structure.ts): no field counts
     // over the sentence before (run-state R4, Fields).
@@ -139,6 +168,7 @@ export const grammar = {
         { anchor: "fill-ask-jobs.md#short-replies", quote: "With no blank and no claim, the reply describes the one `/ɡ/`, `/h/` or `/th/` word in the sentence before." },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "If that sentence has none, or two or more, it isn't clear which word you mean, so write the word after the `/w/` word: `welazem gelazem` *very big*." },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "A `/w/` reply with no sentence before it is not well formed either." },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "A `/w/` reply describes one word of the sentence before: the adjective after `war`, the `/ɡ/` word of a claim, otherwise the one `/ɡ/`, `/h/` or `/th/` word (none, or two or more → write the word after the `/w/` word, `welazem gelazem`); with no sentence before it, not well formed." },
       ],
       accept: [{ text: "yel war guzemel zazozon. wal.", teach: true }, { text: "yel zodozel gelazem. welazem.", teach: true }, { text: "zodozer welazem gelazem. wamezem.", teach: true }],
       reject: ["welazem.", "yel zazozon vowurol. welazem.", "yel zazozon guzemel gelazem vowurol. wal."],
@@ -173,6 +203,7 @@ export const grammar = {
         },
         // An IDENTITY pair whose second label is a `/d/` word is no claim, so it is a short reply with no sentence.
         { anchor: "predication.md#identity", quote: "Keep the `bl-` on the second label: with `z` or `d` in its place, the word is a second subject or an object and not a label, and what you wrote is not a sentence." },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "With nothing before it, it has nothing to join: to start a conversation, use a verb, or a subject with a `/ɡ/` word." },
       ],
       accept: [{ text: "yel zahelan vowurol. har.", teach: true }, { text: "zodozel gelazem.", teach: true }, "zazozon vowurol. azozon. hanurul."],
       reject: ["hanurul.", "zevelal thohem blerulal.", "wal guzemel.", "zazozon vowurol. azozon. azozon. hanurul.", "zazozon balazun darl vezuyol zagayul veruvol.", "zalazun gorel dazozon."],
@@ -233,6 +264,23 @@ export const grammar = {
     pending: [
       { anchor: "fill-ask-jobs.md#short-replies", quote: "A word for something the sentence has only once replaces it:", why: "the replace-or-add rule is the reader's rebuild (`read-reply.ts`) and the parser's `rebuiltGradable`; no field states it" },
       { anchor: "fill-ask-jobs.md#short-replies", quote: "Every other word is added, and covers the whole sentence as if it were said first in it:", why: "the replace-or-add rule is the reader's rebuild (`read-reply.ts`); no field states it" },
+    ],
+  },
+  summaries: {
+    judged: ["fill-ask-jobs.md"],
+    noise: [
+      { anchor: "fill-ask-jobs.md#what-kind", quote: "`hewem blar` (*like what?*) is the likeness blank: it asks for a model to resemble, not a property.", why: "a compare-with gloss of what `hewem blar` asks, set against `gar`; the form is taught and backed at fill-ask-jobs.md#how" },
+      { anchor: "fill-ask-jobs.md#where", quote: "A place never goes on `/h/`: `har` is *when?*", why: "says why *where* is not asked with `har`: an `/h/` word reads as an occasion whatever its root, so no spelling is ruled out" },
+      { anchor: "fill-ask-jobs.md#whose", quote: "(`yel zodozel om blar vowurol.`).", why: "an example split off its sentence at the `?` of *where?*; it states no rule of its own" },
+      { anchor: "fill-ask-jobs.md#whose", quote: "`om` says the `bl-` noun uses the thing, so the question asks who uses it.", why: "glosses what `om` means and so what the question asks; no form rule" },
+      { anchor: "fill-ask-jobs.md#how", quote: "*how?* = the shape of *where?*: a word that says how the answer relates to the event + a blank.", why: "an overview of the shape; its two forms, `hewem blar` and `aol blar`, are the next sentences' and backed there" },
+      { anchor: "fill-ask-jobs.md#how", quote: "(`yel hewem blar zazozon vowurol.`).", why: "an example split off its sentence at the `?` of *like what?*; it states no rule of its own" },
+      { anchor: "fill-ask-jobs.md#why", quote: "*What for?* asks about an aim.", why: "glosses what *what for?* asks; the form `thovam blar` is in the sentence before" },
+      { anchor: "fill-ask-jobs.md#why", quote: "People can report only their own aims, so make the listener the subject (`yel thovam blar zawan vowurol.`).", why: "advice on what to ask, from the meaning of `thovam`; the parser checks no subject" },
+    ],
+    pending: [
+      { anchor: "fill-ask-jobs.md#short-replies", quote: "A reply word replaces what the sentence holds once (restrictor, `/ɡ/` word, blank, noun in a filled role, the degree word on the word a `/w/` reply describes: `zodozer welazem gelazem. wamezem.` = The dog is very big.", why: "the replace-or-add rule is the reader's rebuild (`read-reply.ts`) and the parser's `rebuiltGradable`; no field states it" },
+      { anchor: "fill-ask-jobs.md#short-replies", quote: "No, slightly.), which is how to correct; every other word is added and covers the whole sentence.", why: "the replace-or-add rule is the reader's rebuild (`read-reply.ts`); no field states it" },
     ],
   },
 } satisfies GrammarFile;
