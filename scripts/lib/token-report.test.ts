@@ -312,6 +312,16 @@ describe("token-report refuses a bad window", () => {
     assert.deepEqual([flags["top"], flags["gaps"], flags["show"]], ["15", "0.5", "main:ab:3-4"]);
   });
 
+  it("refuses --around with a flag of another view, and --minutes without --around", async () => {
+    for (const [args, wanted] of [
+      [["--around", "2026-12-13T17:44:55Z", "--since", "2026-12-13", "--calls"], "--around prints only its own view: give it without --since, --calls"],
+      [["--minutes", "5"], "--minutes needs --around <time>"],
+    ] as const) {
+      const out = await run(...args);
+      assert.deepEqual([out.status, out.stderr], [2, `token-report: ${wanted} (see --help)\n`], args.join(" "));
+    }
+  });
+
   it("refuses --meta-reads --agent with no --since, since it would read every date of every folder", async () => {
     const out = await run("--meta-reads", "--agent", "main");
     assert.equal(out.status, 2, out.stderr);

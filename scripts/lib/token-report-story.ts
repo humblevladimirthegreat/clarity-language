@@ -60,7 +60,7 @@ export type StoryRun = {
 };
 
 /** One row of the main checkout's `tmp/state/heavy-runs.jsonl`: a heavy check that took the machine's lock. */
-export type HeavyRun = { checkout: string; command: string; asked: string; waitedMs: number; ranMs: number; exit: number; slotsHeld: number; slots: number };
+export type HeavyRun = { checkout: string; command: string; asked: string; waitedMs: number; ranMs: number; exit: number; slotsHeld: number; slots: number; availableMb?: number };
 
 /** A transcript's model (its first API call's), its last timestamp, and its dollars (null when a model has no price). */
 export type Priced = { model: string; lastAt: string; usd: number | null };

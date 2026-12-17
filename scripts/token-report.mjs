@@ -203,6 +203,25 @@ export const cli = defineCli({
         "report's Outcome and Inefficient line; and, in an epic, its done stories that skipped their retro.\n" +
         "It aims at 15-25k tokens",
     },
+    around: {
+      type: "string",
+      value: "TIME",
+      help:
+        "only this view: what ran on the machine around TIME (an ISO time such as 2026-12-13T12:44:55Z; one with\n" +
+        "no zone is local), such as a crash, as one time-ordered list: every Bash call of every transcript in\n" +
+        "this repo's folders under ~/.claude/projects (main sessions and subagents) that overlaps the window,\n" +
+        "with its call number, background task id and when it ended, or that it never did; the heavy lock's runs\n" +
+        "(tmp/state/heavy-runs.jsonl), each checkout's memory guard reports (tmp/logs/mem-guard.log), and the\n" +
+        "runner's machine-load samples (tmp/state/machine-load.jsonl). Only --minutes, --dir and --skip combine\n" +
+        "with it",
+      check: (value) => (value !== "" && isDate(value)) || "a time such as 2026-12-13T12:44:55Z",
+    },
+    minutes: {
+      type: "string",
+      value: "N",
+      help: "with --around: the minutes each side of TIME (default 10)",
+      check: (value) => (Number.isFinite(Number(value)) && Number(value) > 0) || "a number of minutes, such as 5",
+    },
     "meta-reads": {
       type: "boolean",
       help:
@@ -225,6 +244,7 @@ export const cli = defineCli({
       "a bad argument (one line on stderr says which)",
       "--retro without --story; --story with --dir or --session; --meta-reads with --retro, --show or --calls",
       "--meta-reads --agent reading every folder with no --since; --show main:… with no --session or --story",
+      "--around with a flag other than --minutes, --dir and --skip; --minutes without --around",
     ],
   },
 });
@@ -257,9 +277,16 @@ function options(flags) {
     story: flags.story,
     retro: flags.retro,
     metaReads: flags["meta-reads"],
+    around: flags.around,
+    minutes: flags.minutes === undefined ? 10 : Number(flags.minutes),
     dir: flags.dir ?? path.join(os.homedir(), ".claude", "projects", root.replace(/[^A-Za-z0-9]/g, "-")),
     explicitDir,
   };
+  if (flags.minutes !== undefined && !opts.around) throw new Refusal("--minutes needs --around <time>");
+  if (opts.around) {
+    const others = ["since", "until", "agent", "session", "calls", "top", "gaps", "show", "story", "retro", "meta-reads"].filter((f) => flags[f] !== undefined && flags[f] !== false);
+    if (others.length) throw new Refusal(`--around prints only its own view: give it without ${others.map((f) => `--${f}`).join(", ")}`);
+  }
   if (opts.retro && !opts.story) throw new Refusal("--retro needs --story <id>");
   if (opts.story && (explicitDir || opts.session)) {
     throw new Refusal("--story finds its own transcripts: give it without --dir and --session");
@@ -306,6 +333,15 @@ export async function tokenReport(argv, io = {}) {
   const { checkoutRoot, hookFireLogs, mainCheckoutRoot, phaseLines, readHeavyRuns, repoProjectDirs, resolveStory, sessionGapLines, sessionRoles, stepLines, storyAnalyses, storyReadings, windowTranscripts, worktreeRoots } = await import("./lib/token-report-story.ts");
 
   // ---------- report ----------
+
+  // --around prints only its own view, from every folder of the repo (or the one --dir names) and every checkout's logs.
+  if (opts.around) {
+    const { aroundReport } = await import("./lib/token-report-around.ts");
+    const mainRoot = mainCheckoutRoot(cwd, git);
+    const dirs = opts.explicitDir ? [opts.dir] : repoProjectDirs(mainRoot, projects);
+    for (const line of aroundReport({ at: new Date(opts.around), minutes: opts.minutes, mainRoot, roots: worktreeRoots(mainRoot, git), dirs, heavyRuns: readHeavyRuns(mainRoot), skip: opts.skip === undefined ? [] : [opts.skip] })) out(line);
+    return 0;
+  }
 
   // --session without --dir reads every folder of the repo (the main checkout's, and each run or unit worktree's, where
   // a phase owner's transcript lies); otherwise, or when none is found, the one folder --dir names.
