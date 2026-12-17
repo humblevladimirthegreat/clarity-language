@@ -21,11 +21,11 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #which-noun: 2 grammar row cites (src/grammar/)
-- #dependent-clauses: 7 construction homes, 1 rejection, 3 interpreter classes, 2 boundary cells, 23 grammar row cites (src/grammar/)
-- #hinges: 2 rejections, 9 overlay rows, 6 interpreter classes, 1 frame key, 13 pair-table rules, 24 grammar row cites (src/grammar/)
-- #time-hinges: 6 grammar row cites (src/grammar/)
-- #so-that: 1 rejection, 3 grammar row cites (src/grammar/)
+- #which-noun: 6 grammar row cites (src/grammar/)
+- #dependent-clauses: 7 construction homes, 1 rejection, 3 interpreter classes, 2 boundary cells, 33 grammar row cites (src/grammar/)
+- #hinges: 2 rejections, 9 overlay rows, 6 interpreter classes, 1 frame key, 13 pair-table rules, 36 grammar row cites (src/grammar/)
+- #time-hinges: 12 grammar row cites (src/grammar/)
+- #so-that: 1 rejection, 8 grammar row cites (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- dependents.md

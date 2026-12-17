@@ -18,9 +18,10 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #comparatives: 1 grammar row cite (src/grammar/)
-- #superlatives-zol-one-name: 2 grammar row cites (src/grammar/)
-- #equatives-oe-shared-scale: 2 construction homes, 1 rejection, 4 grammar row cites (src/grammar/)
+- #comparatives: 5 grammar row cites (src/grammar/)
+- #superlatives-zol-one-name: 5 grammar row cites (src/grammar/)
+- #degree-much-slightly: 2 grammar row cites (src/grammar/)
+- #equatives-oe-shared-scale: 2 construction homes, 1 rejection, 11 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- comparatives.md
 -->
 
