@@ -67271,5 +67271,231 @@
       "id": "prose-in-step-witness-examples",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T20:25:49.045Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T20:25:49.028Z",
+      "id": "prose-in-step-judge-beginner",
+      "kind": "taken-up"
+    },
+    "seq": 3728,
+    "subject": {
+      "id": "prose-in-step-judge-beginner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:25:53.663Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-judge-beginner",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3729,
+    "subject": {
+      "id": "prose-in-step-judge-beginner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:25:53.693Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-judge-beginner",
+      "kind": "run-started"
+    },
+    "seq": 3730,
+    "subject": {
+      "id": "prose-in-step-judge-beginner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:26:18.202Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-retie",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.09
+      }
+    },
+    "seq": 3731,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:26:18.258Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T20:26:18.247Z",
+      "id": "forms-retie",
+      "kind": "step-begun",
+      "main": "b8a5f0e35b2324124097dd486dd5d5b88ac34ef9",
+      "step": "rebase",
+      "tip": "272ca02638330c936120293ff66054c3ada3818c"
+    },
+    "seq": 3732,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:26:18.441Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T20:26:18.434Z",
+      "id": "forms-retie",
+      "kind": "step-begun",
+      "main": "b8a5f0e35b2324124097dd486dd5d5b88ac34ef9",
+      "step": "rebase",
+      "tip": "49d5a608094826b36e64d177f6fb912f2047bb6b"
+    },
+    "seq": 3733,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:26:20.728Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T20:26:20.720Z",
+      "id": "forms-retie",
+      "kind": "step-begun",
+      "main": "b8a5f0e35b2324124097dd486dd5d5b88ac34ef9",
+      "step": "verify",
+      "tip": "ab959c6d0cccdfa6603ee3d7d8c11854f5dbf2a2"
+    },
+    "seq": 3734,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:28:28.776Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-retie",
+      "kind": "session-added",
+      "session": "ae13e9ea22e1ebdb9"
+    },
+    "seq": 3735,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:30:58.225Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-retie",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 78
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0.34
+      }
+    },
+    "seq": 3736,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:30:58.271Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T20:30:58.259Z",
+      "id": "forms-retie",
+      "kind": "step-begun",
+      "main": "b8a5f0e35b2324124097dd486dd5d5b88ac34ef9",
+      "step": "merge",
+      "tip": "fd1feabe49ac35f56b7255a66dd617eccf4d28e6"
+    },
+    "seq": 3737,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:30:58.512Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T20:30:58.500Z",
+      "id": "forms-retie",
+      "kind": "step-begun",
+      "main": "443e2c898f9beab3639cf2b0a9468b2ec1b28f3f",
+      "step": "fold",
+      "tip": "fd1feabe49ac35f56b7255a66dd617eccf4d28e6"
+    },
+    "seq": 3738,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:30:59.033Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T20:30:59.022Z",
+      "id": "forms-retie",
+      "kind": "step-begun",
+      "main": "443e2c898f9beab3639cf2b0a9468b2ec1b28f3f",
+      "step": "cleanup",
+      "tip": "fd1feabe49ac35f56b7255a66dd617eccf4d28e6"
+    },
+    "seq": 3739,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T20:30:59.509Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-retie",
+      "kind": "done"
+    },
+    "seq": 3740,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
   }
 ]
