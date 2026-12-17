@@ -11,6 +11,6 @@
   "skipRetro": false,
   "stopAfter": "root-cause-signals",
   "stopAt": null,
-  "stories": null,
+  "stories": 2,
   "transport": "process"
 }

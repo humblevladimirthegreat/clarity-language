@@ -60596,5 +60596,310 @@
       "id": "gap-classes-self-answer",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T14:08:38.974Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T14:08:38.956Z",
+      "id": "root-cause-signals",
+      "kind": "taken-up"
+    },
+    "seq": 3370,
+    "subject": {
+      "id": "root-cause-signals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:08:43.939Z",
+    "by": "runner",
+    "command": {
+      "id": "root-cause-signals",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3371,
+    "subject": {
+      "id": "root-cause-signals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:08:44.010Z",
+    "by": "runner",
+    "command": {
+      "id": "root-cause-signals",
+      "kind": "run-started"
+    },
+    "seq": 3372,
+    "subject": {
+      "id": "root-cause-signals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:14:56.512Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-places",
+      "kind": "phase-started",
+      "session": "0220a8aa-c046-4543-8b99-f6689844e3f0"
+    },
+    "seq": 3373,
+    "subject": {
+      "id": "rulings-realizer-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:14:58.172Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "3",
+        "units": 0,
+        "usd": 5.76
+      },
+      "finished": "3",
+      "id": "rulings-realizer-places",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 64
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 63
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 5.76
+      }
+    },
+    "seq": 3374,
+    "subject": {
+      "id": "rulings-realizer-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:14:58.305Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-places",
+      "kind": "finishing"
+    },
+    "seq": 3375,
+    "subject": {
+      "id": "rulings-realizer-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:14:58.337Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T14:14:58.331Z",
+      "id": "rulings-realizer-places",
+      "kind": "step-begun",
+      "main": "aeeddaafa767973b386192f7baaeb43b3de37386",
+      "step": "retro",
+      "tip": "f7c2bc3302dafc9de464fdd8a4c6b385b922126b"
+    },
+    "seq": 3376,
+    "subject": {
+      "id": "rulings-realizer-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:16:32.681Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 2,
+      "when": "after-story"
+    },
+    "seq": 3377,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T14:17:21.788Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-places",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 64
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 64
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.74
+      }
+    },
+    "seq": 3378,
+    "subject": {
+      "id": "rulings-realizer-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:17:21.814Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T14:17:21.807Z",
+      "id": "rulings-realizer-places",
+      "kind": "step-begun",
+      "main": "aeeddaafa767973b386192f7baaeb43b3de37386",
+      "step": "rebase",
+      "tip": "08fb524845fb1189567e2af392ae9765b3bcd596"
+    },
+    "seq": 3379,
+    "subject": {
+      "id": "rulings-realizer-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:17:21.889Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T14:17:21.884Z",
+      "id": "rulings-realizer-places",
+      "kind": "step-begun",
+      "main": "aeeddaafa767973b386192f7baaeb43b3de37386",
+      "step": "rebase",
+      "tip": "80c50de671c6fe7051c9c29dec50e94ce9391be1"
+    },
+    "seq": 3380,
+    "subject": {
+      "id": "rulings-realizer-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:17:23.485Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T14:17:23.479Z",
+      "id": "rulings-realizer-places",
+      "kind": "step-begun",
+      "main": "aeeddaafa767973b386192f7baaeb43b3de37386",
+      "step": "verify",
+      "tip": "fa16f9ba411d013aa65a89e145c478f9c7e61675"
+    },
+    "seq": 3381,
+    "subject": {
+      "id": "rulings-realizer-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:18:44.355Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-places",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 64
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 64
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 3382,
+    "subject": {
+      "id": "rulings-realizer-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:18:44.435Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T14:18:44.425Z",
+      "id": "rulings-realizer-places",
+      "kind": "step-begun",
+      "main": "aeeddaafa767973b386192f7baaeb43b3de37386",
+      "step": "merge",
+      "tip": "fa16f9ba411d013aa65a89e145c478f9c7e61675"
+    },
+    "seq": 3383,
+    "subject": {
+      "id": "rulings-realizer-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:18:44.803Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T14:18:44.784Z",
+      "id": "rulings-realizer-places",
+      "kind": "step-begun",
+      "main": "3ed4291056b0090d3a0c35cbb9bbbe93c2beacb7",
+      "step": "fold",
+      "tip": "fa16f9ba411d013aa65a89e145c478f9c7e61675"
+    },
+    "seq": 3384,
+    "subject": {
+      "id": "rulings-realizer-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:18:45.565Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T14:18:45.554Z",
+      "id": "rulings-realizer-places",
+      "kind": "step-begun",
+      "main": "3ed4291056b0090d3a0c35cbb9bbbe93c2beacb7",
+      "step": "cleanup",
+      "tip": "fa16f9ba411d013aa65a89e145c478f9c7e61675"
+    },
+    "seq": 3385,
+    "subject": {
+      "id": "rulings-realizer-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:18:46.117Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-places",
+      "kind": "done"
+    },
+    "seq": 3386,
+    "subject": {
+      "id": "rulings-realizer-places",
+      "kind": "story"
+    }
   }
 ]
