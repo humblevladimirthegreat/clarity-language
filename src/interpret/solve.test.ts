@@ -875,6 +875,35 @@ describe("solve: faithfulness (the 2026-11-19 triage, fixture solve-faithful)", 
     assert.deepEqual(await ask(["zazozon vowurol.", "zazozon veruvol."], neither), ["no", "t:0.0 t:0.1"]);
   });
 
+  it("a set join between clauses answers its own question (joins.md#clause-joins, row 62)", async () => {
+    const said = (...texts: string[]) => logOf(texts.map((text, at) => ({ speaker: "a", at, text })), tables);
+    const both = "zalazun veruvol xal zahelan vezuvel.";
+    for (const job of [follows, couldBe]) {
+      const a = await job(said(both), q(`yel ${both}`), base);
+      assert.deepEqual([a.verdict, a.because], ["yes", ["t:0.0"]]);
+    }
+    // One member alone leaves the other open.
+    assert.equal((await follows(said("zalazun veruvol."), q(`yel ${both}`), base)).verdict, "unknown");
+  });
+
+  it("a question the log clashes with is answered no: a whole-list denial and the list it denies (rows 4 and 11)", async () => {
+    const said = (...texts: string[]) => logOf(texts.map((text, at) => ({ speaker: "a", at, text })), tables);
+    const ask = async (texts: string[], asked: string, job = follows) => {
+      const a = await job(said(...texts), q(asked), base);
+      return [a.verdict, a.because.join(" ")];
+    };
+    const notBoth = "zazozon zalazun zal zul vowurol.";
+    // The list as a statement gives each member's claim (row 11), and the two together are the denial's clash.
+    for (const job of [follows, couldBe]) assert.deepEqual(await ask([notBoth], "zazozon zalazun zal vowurol.", job), ["no", "t:0.0"]);
+    // One member alone does not clash; with the other stated, it does, and both readings are behind the answer.
+    assert.deepEqual(await ask([notBoth], "zazozon vowurol."), ["unknown", ""]);
+    assert.deepEqual(await ask([notBoth, "zazozon vowurol."], "zalazun vowurol."), ["no", "t:0.0 t:0.1"]);
+    // Inside a holder's view the question clashes with nothing the speaker says.
+    assert.deepEqual(await ask([notBoth, "zazozon vowurol."], "zalazun theyomazozon vowurol."), ["unknown", ""]);
+    // Where every world of the log clashes already, a stated claim and the fence against it are both.
+    assert.deepEqual(await ask(["zodozel vuzuvem.", "zul godozel vuzuvem."], "yel zodozel vuzuvem."), ["both", "t:0.0 t:0.1"]);
+  });
+
   it("SHARED /ɡ/ after a join: a detail of each first-mention member; isa of each named member with no verb", async () => {
     const t = translate(turns(["a", "f7"]), { lexicon: tables });
     assert.deepEqual(t.left, []);

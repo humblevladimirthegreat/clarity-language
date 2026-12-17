@@ -90,7 +90,8 @@ describe("translate: the ability row (row 61, can-and-cant.md#ability, #ability-
     assert.equal(await ask(["zazozon vozuyexal."], "zazozon gozuyexal."), "yes");
     assert.equal(await ask(["zazozon vozuyexal."], "zazozon wodaxal gozuyel."), "yes");
     assert.equal(await ask(["zazozon gayebexul."], "zazozon vayebexul."), "yes");
-    assert.equal(await ask(["zazozon gayebexul."], "zazozon vayebexal."), "unknown");
+    // Row 61: *can* clashes with the stated *can never*.
+    assert.equal(await ask(["zazozon gayebexul."], "zazozon vayebexal."), "no");
     // It claims neither the quality nor the act, and a stated act gives it as it gives the verb form.
     assert.equal(await ask(["zazozon gozuyexal."], "zazozon gozuyel."), "unknown");
     assert.equal(await ask(["zazozon gozuyexal."], "zazozon vozuyel."), "unknown");
@@ -107,7 +108,7 @@ describe("translate: the ability row (row 61, can-and-cant.md#ability, #ability-
       assert.equal(await ask([stated], question), "yes", `${stated} ${question}`);
     }
     assert.equal(await ask(["zazozon wodaxal gozuyel."], "zazozon gozuyel."), "unknown");
-    assert.equal(await ask(["zazozon gozuyexul."], "zazozon wodaxal gozuyel."), "unknown");
+    assert.equal(await ask(["zazozon gozuyexul."], "zazozon wodaxal gozuyel."), "no");
     assert.equal(await ask(["zazozon gozuyexal."], "zazozon wodaxal gayebel."), "unknown");
     // A program with no quality has no `asact` rule.
     assert.doesNotMatch(tr("zalazun vozuyexol.").program, /asact/);
@@ -141,7 +142,7 @@ describe("translate: the ability row (row 61, can-and-cant.md#ability, #ability-
       ["zazozon vozuyel.", "unknown"],
       ["zazozon gayebexul.", "yes"],
       ["zazozon vayebexul.", "yes"],
-      ["zazozon vayebexal.", "unknown"],
+      ["zazozon vayebexal.", "no"],
       ["zalazun gozuyexal.", "yes"],
     ] as const) {
       assert.equal(await ask(log, `yel ${question}`), verdict, question);

@@ -2,8 +2,8 @@
 // and the `follows` and `couldBe` jobs.
 import type { Log } from "./log.js";
 import { type TermSite, match } from "./match.js";
-import { Model, negOf, unquote, splitAtom, tooLarge, worlds, consequences } from "./solve-clingo.js";
-import { type SolveOptions, type SolveSwitch, type Context, type Answer, openReadings, type SolveVerdict, explain } from "./solve.js";
+import { Model, negOf, unquote, splitAtom, tooLarge, worlds, consequences, call } from "./solve-clingo.js";
+import { type SolveOptions, type SolveSwitch, type Context, type Answer, openReadings, type SolveVerdict, explain, clashPremises } from "./solve.js";
 import { detailRange, inRange, notionalHolder, existenceClaim, replaceTerm, deniableTerms } from "./translate-helpers.js";
 import { type Translation, type LeftOut, type TermSource, unwrapText, type Wrap, sayOf } from "./translate-types.js";
 import { translate } from "./translate.js";
@@ -410,20 +410,47 @@ function covering(model: Model, p: Ready, items: readonly TermSource[]): string[
   return out;
 }
 
-/** Row 9 (predication.md#existence): a *no K* fence clashes with an existence question's witness, so it answers *no*. */
-function fenced(model: Model, p: Ready): string[] {
-  if (!p.self?.size || (p.qid && p.translation.wraps.get(p.qid))) return [];
-  return model.clash.filter((c) => {
-    const id = /^none\(("(?:[^"\\]|\\.)*")\)$/.exec(c)?.[1];
-    return !!id && (model.used.get(`${unquote(id)}|${c}`) ?? []).some((premise) => p.self!.has(premise));
-  });
+const NONE: GoalHits = { held: false, yes: [], by: [], no: [], switches: [] };
+
+/**
+ * *No* by a clash with the goal (solver.md#jobs): the question as a statement, every line of it on, cannot hold with the
+ * log. `free` says the log with the question's witness has a clash-free world: then the goal is ruled out when the log
+ * with the question on has none (R3-4). When the witness alone leaves no such world, a clash of every world that rests
+ * on the question rules it out; a wrapped question's witness is outside its wrap, so that one is never asked.
+ * - Row 9 (predication.md#existence): a *no K* fence clashes with an existence question's witness.
+ * - Row 4 (set-joins.md#and-or-and-denying-a-whole-list): a whole-list denial clashes with the list it denies.
+ * The answer's model and the premises of each clash the question is behind, or why Clingo gave none.
+ */
+async function ruledOut(p: Ready, free: boolean): Promise<Grounds | { why: string } | undefined> {
+  const on = p.translation.program;
+  if (!p.qid) return undefined;
+  if (free) {
+    const r = await call(`${on}\n:- clash(P).`, 1, []);
+    if (!r.ok) return { why: r.why };
+    if (!r.unsat) return undefined;
+  } else if (p.translation.wraps.get(p.qid)) return undefined;
+  // The clashes the question is behind: true in every world, else (each world with its own) in some.
+  for (const mode of free ? (["cautious", "brave"] as const) : (["cautious"] as const)) {
+    const run = await consequences(on, mode);
+    if (!run.ok) return { why: run.why };
+    const model = new Model(run.atoms);
+    const start = model.clash.flatMap((c) => {
+      const premises = clashPremises(model, c);
+      return explain(model, premises, { ...p.ctx, question: undefined }).because.includes(p.qid!) ? premises : [];
+    });
+    if (start.length) return { model, start };
+  }
+  return undefined;
 }
 
-function answer(verdict: SolveVerdict, model: Model, h: GoalHits, start: readonly string[], p: Ready): Answer {
-  const why = explain(model, start, p.ctx);
-  const switches = (["widen", "defaults", "closedWorld"] as const).filter((s) => why.switches.includes(s) || h.switches.includes(s));
+type Grounds = { model: Model; start: readonly string[] };
+
+/** The answer, with the readings behind each of its grounds: conclusions of a model, walked back by {@link explain}. */
+function answer(verdict: SolveVerdict, h: GoalHits, p: Ready, ...grounds: Grounds[]): Answer {
+  const whys = grounds.map((g) => explain(g.model, g.start, p.ctx));
+  const switches = (["widen", "defaults", "closedWorld"] as const).filter((s) => whys.some((w) => w.switches.includes(s)) || h.switches.includes(s));
   // A reading that states a rule of the goal itself is behind a *yes* too.
-  const ids = new Set([...why.because, ...(verdict === "no" ? [] : h.by)]);
+  const ids = new Set([...whys.flatMap((w) => w.because), ...(verdict === "no" ? [] : h.by)]);
   const order = p.translation.readings;
   return { verdict, because: [...ids].sort((x, y) => order.indexOf(x) - order.indexOf(y)), switches, left: p.translation.left };
 }
@@ -441,8 +468,8 @@ function fillQuestion(question: Reading | Claim): Answer | undefined {
 
 /**
  * Does the question follow from the log? *yes* when every part of its goal holds in every world (cautious
- * consequences; the clash-free worlds when there are any, R3-4), *no* when a part is ruled out there, *unknown*
- * otherwise.
+ * consequences; the clash-free worlds when there are any, R3-4), *no* when a part is ruled out there or the goal
+ * clashes with the log ({@link ruledOut}), *unknown* otherwise.
  */
 export async function follows(log: Pick<Log, "readings">, question: Reading | Claim, options: SolveOptions = {}): Promise<Answer> {
   const fill = fillQuestion(question);
@@ -461,16 +488,22 @@ export async function follows(log: Pick<Log, "readings">, question: Reading | Cl
   if (!run.ok) return refused(run.why, p.translation.left);
   const model = new Model(run.atoms);
   const h = hits(model, p);
-  const no = [...h.no, ...fenced(model, p)];
-  if (h.held && no.length) return answer("both", model, h, [...h.yes, ...no], p);
-  if (h.held) return answer("yes", model, h, h.yes, p);
-  if (no.length) return answer("no", model, h, no, p);
+  if (h.held && h.no.length) return answer("both", h, p, { model, start: [...h.yes, ...h.no] });
+  if (h.no.length) return answer("no", h, p, { model, start: h.no });
+  // A goal every clash-free world holds clashes with none of them; where every world clashes, it may hold and clash.
+  const free = program !== p.program;
+  if (h.held && free) return answer("yes", h, p, { model, start: h.yes });
+  const out = await ruledOut(p, free);
+  if (out && "why" in out) return refused(out.why, p.translation.left);
+  if (h.held) return out ? answer("both", h, p, { model, start: h.yes }, out) : answer("yes", h, p, { model, start: h.yes });
+  if (out) return answer("no", NONE, p, out);
   return { verdict: "unknown", because: [], switches: [], left: p.translation.left };
 }
 
 /**
  * Could the question be so? *yes* when its goal holds in some world (brave consequences; the clash-free worlds when
- * there are any, R3-4), *no* when a part of it is ruled out in every world, *unknown* otherwise.
+ * there are any, R3-4), *no* when a part of it is ruled out in every world or the goal clashes with the log
+ * ({@link ruledOut}), *unknown* otherwise.
  */
 export async function couldBe(log: Pick<Log, "readings">, question: Reading | Claim, options: SolveOptions = {}): Promise<Answer> {
   const fill = fillQuestion(question);
@@ -487,13 +520,15 @@ export async function couldBe(log: Pick<Log, "readings">, question: Reading | Cl
   const b = hits(some, p);
   if (b.held) {
     // In some world: only what is in every world is *no*, so a brave denial alone does not settle it.
-    return answer("yes", some, b, b.yes, p);
+    return answer("yes", b, p, { model: some, start: b.yes });
   }
   const cautious = await consequences(program, "cautious");
   if (!cautious.ok) return refused(cautious.why, p.translation.left);
   const every = new Model(cautious.atoms);
   const c = hits(every, p);
-  const no = [...c.no, ...fenced(every, p)];
-  if (no.length) return answer("no", every, c, no, p);
+  if (c.no.length) return answer("no", c, p, { model: every, start: c.no });
+  const out = await ruledOut(p, program !== p.program);
+  if (out && "why" in out) return refused(out.why, p.translation.left);
+  if (out) return answer("no", NONE, p, out);
   return { verdict: "unknown", because: [], switches: [], left: p.translation.left };
 }

@@ -109,9 +109,6 @@ export function explain(model: Model, start: readonly string[], ctx: Context): {
     if (!by.length) {
       const inner = negOf(c);
       if (ctx.options.closedWorld && inner && model.candidate.has(inner) && !model.holds.has(inner)) switches.add("closedWorld");
-      // Row 4: a whole-list denial that answers a question ({@link covering}) names its reading.
-      const own = /^notall\(("(?:[^"\\]|\\.)*")\)$/.exec(c)?.[1];
-      if (own) ids.add(unquote(own));
     }
     for (const id of by) {
       if (id === "widen") switches.add("widen");
@@ -136,7 +133,7 @@ function sayMet(model: Model, args: readonly string[], w: (t: string) => string)
 }
 
 /** The conclusions a `clash` atom rests on. */
-function clashPremises(model: Model, atom: string): string[] {
+export function clashPremises(model: Model, atom: string): string[] {
   const { name, args } = splitAtom(atom);
   // R2-2: inside one holder's view, the view and its denial (or a view the denied term fits).
   if (name === "view" && args.length === 2) {
