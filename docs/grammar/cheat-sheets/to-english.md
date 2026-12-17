@@ -100,7 +100,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 
 ## `/ɡ/` words {#g-words-2}
 
-<!-- generated: overlays pos=g skip=22 -->
+<!-- generated: overlays pos=g skip=22 take=22 -->
 | Ageben | English | Taught in | Stage |
 |--------|---------|-----------|-------|
 | `gerahom` | locative along (following the long side of one landmark) | [Past, along, opposite, beyond](/locative-relations#path-and-far-side) | I |
@@ -133,6 +133,13 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `guvahum` | BY clause hinge (deadline: done at or before the endpoint) | [Time hinges on a noun](/more-hinges#time-hinge-on-noun) | I |
 | `guvam` | of-relation depiction (what an image or model shows) | [Of relations (part of, cup of, made of, from)](/of-relations#of-relations) | I |
 | `guzurum` | locative beyond (on the far side of one landmark from the speaker) | [Past, along, opposite, beyond](/locative-relations#path-and-far-side) | I |
+<!-- /generated -->
+
+<PageBreak />
+
+## `/ɡ/` words {#g-words-3}
+
+<!-- generated: overlays pos=g skip=44 -->
 <!-- /generated -->
 
 <PageBreak />
