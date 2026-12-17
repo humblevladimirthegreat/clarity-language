@@ -8,7 +8,7 @@ import { resolve } from "node:path";
 import type { StoryState } from "./backlog.ts";
 import type { BacklogRecords, Command } from "./backlog-commands.ts";
 import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
-import { type Store, StoreRecordError, type StoredSubject } from "./backlog-store.ts";
+import { type Store, STORE_VERSION, StoreRecordError, type StoredSubject, storePath, storeVersion } from "./backlog-store.ts";
 import type { EpicFile, StoryId } from "./plan-paths.ts";
 import { openClone } from "./backlog-store-clone.ts";
 import { type GitRun, gitInput } from "./git-run.ts";
@@ -58,6 +58,17 @@ export function storeFor(root: string, opts: { readOnly?: boolean; git?: GitRun 
   const store = defaultProvider(key, opts.readOnly ?? false, opts.git);
   kept.set(key, { store, built: true });
   return store;
+}
+
+/**
+ * One line naming an upgrade the clone's store waits for, as after a merge that raised its version and before the
+ * runner's reload: the store's version, this code's, and that a read-only reader sees an upgraded copy. Null when the
+ * store is at this code's version or newer (a newer one is refused when it opens).
+ */
+export function pendingUpgradeLine(root: string): string | null {
+  const stored = storeVersion(storePath(resolve(root)));
+  if (stored >= STORE_VERSION) return null;
+  return `the backlog store is at version ${stored} and this code is at version ${STORE_VERSION}: this status reads an upgraded copy; the runner upgrades the store at its next reload, and \`npm run backlog -- migrate --write\` does with no runner`;
 }
 
 /** Makes `store` the store of `root` for this process, in place of any it had. The caller closes `store`. */

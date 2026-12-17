@@ -151,7 +151,8 @@ export const cli = defineCli({
         `VERIFY_LINT_JOBS at once (default ${LINT_JOBS_AT_ONCE}; ${LINT_JOBS_IN_A_WAVE} while unit worktrees of this run exist, below), after the\n` +
         "spoiler-blank padding alone; then, alone, one-shard `npm test` on the changed test files, each changed source's sibling test, the test files that import a changed source directly, the test files\n" +
         "that list a changed file's folder (scripts/lib/folder-tests.ts), the browser-entries test on any `src/` code\n" +
-        "change, and the tests recorded as reading a changed doc (scripts/lib/changed-scope.ts, scripts/lib/doc-reads.ts;\n" +
+        "change, and the tests recorded as reading a changed file, a doc or not, such as a data file, the store's version file\n" +
+        "or a scene folder (scripts/lib/changed-scope.ts, scripts/lib/doc-reads.ts; package.json and tsconfig.json select none;\n" +
         "a test with no current record runs for any doc change, and `npm run test-doc-reads -- --write FILE…` records it).\n" +
         "While unit worktrees of this run exist (scripts/lib/wave-active.ts) the\n" +
         `doc-reading tests and the importing tests of a hub source (more than ${HUB_IMPORTERS}) are left to the phase's \`npm test\` and\n` +
@@ -350,13 +351,13 @@ function pathsSince(rev: string, run: GitRun = gitRaw): string[] {
   return diff.out.split("\0").filter(Boolean);
 }
 
-/** The tests that read any of the changed docs, from the recorded map; `unrecorded` collects the ones run for want of a current record. */
-function docTestsFor(unrecorded: string[]): (docs: readonly string[]) => string[] {
-  return (docs) => {
-    if (docs.length === 0) return [];
+/** The tests that read any of the changed paths, from the recorded map; `unrecorded` collects the ones run for want of a current record. */
+function docTestsFor(unrecorded: string[]): (paths: readonly string[]) => string[] {
+  return (paths) => {
+    if (paths.length === 0) return [];
     const map = existsSync(DOC_READS) ? (JSON.parse(readFileSync(DOC_READS, "utf8")) as DocReads) : {};
     const files = globSync(TEST_PATTERNS, { cwd: REPO_ROOT }).sort();
-    const found = docTests(map, files, (test) => sourceHash(readFileSync(join(REPO_ROOT, test), "utf8")), docs);
+    const found = docTests(map, files, (test) => sourceHash(readFileSync(join(REPO_ROOT, test), "utf8")), paths);
     unrecorded.push(...found.unrecorded);
     return found.tests;
   };

@@ -307,11 +307,12 @@ describe("changedScope: docs and code", () => {
     assert.deepEqual(scopedJobs(scope).at(-1)!.args.slice(-1), [reader]);
   });
 
-  it("a code change runs tsc and asks for no doc readers", () => {
+  it("a code change runs tsc and the tests that recorded reading a changed file, the version file's readers here", () => {
+    const version = "scripts/lib/backlog-store-version.json";
+    const reader = "scripts/lib/backlog-store-backup.test.ts";
     let asked: readonly string[] = ["unset"];
-    const scope = changedScope(["src/a.ts"], tree("src/a.ts"), undefined, (docs) => ((asked = docs), []));
-    assert.equal(scope.code, true);
-    assert.deepEqual(asked, []);
+    const scope = changedScope([version, "src/a.ts"], tree(version, "src/a.ts", reader), undefined, (paths) => ((asked = paths), [reader]));
+    assert.deepEqual([scope.code, asked, scope.tests], [true, ["scripts/lib/backlog-store-version.json", "src/a.ts"], [reader]]);
     assert.ok(scopedJobs(scope).some((j) => j.label === "tsc"));
   });
 

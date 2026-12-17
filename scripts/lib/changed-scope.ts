@@ -9,8 +9,8 @@
  * the test files that import a changed source directly (not only through another file, and not
  * type-only), the test files that list the folder of a changed file other than a test or Markdown
  * (scripts/lib/folder-tests.ts), the browser-entries test on any `src/` code change, the round-trip ratchet test on a
- * code change to the reader, the realizer or the round trip, and the tests recorded as reading a changed doc
- * (scripts/lib/doc-reads.ts). A change to checkpoint material
+ * code change to the reader, the realizer or the round trip, and the tests recorded as reading a changed file, a doc
+ * or not (scripts/lib/doc-reads.ts). A change to checkpoint material
  * (a page with a Practice section or `checkpoint` front matter, a deleted grammar page, the recipe-track
  * settings table, or a `core` column)
  * runs `lint ageben` over the whole corpus instead, since the allowlist, core-vocabulary, drill
@@ -137,10 +137,10 @@ export const ROUND_TRIP_RATCHET_TEST = "src/round-trip/round-trip-ratchet.test.t
 const ROUND_TRIP_FOLDERS = ["src/interpret/", "src/realize/", "src/round-trip/"];
 
 /**
- * Changed grammar pages, the test files that cover the changed code and read the changed docs, and
+ * Changed grammar pages, the test files that cover the changed code and read the changed files, and
  * whether the change touches checkpoint material; `exists` sees the working tree, `hasCheckpoint` says
- * whether a page holds a Practice section or `checkpoint` front matter (its allowlist row), `docTestsFor` gives the tests that read any of the
- * changed docs (a deleted doc counts: its readers must still pass without it), and `importerTests`
+ * whether a page holds a Practice section or `checkpoint` front matter (its allowlist row), `docTestsFor` gives the tests whose
+ * recorded reads cover any changed path, a doc or not (a deleted one counts: its readers must still pass without it), and `importerTests`
  * gives the test files that import a changed source directly. Transitive importers are left to the
  * phase's `npm test` before its full verify: for a row file they reach most of `src/parse`.
  * `folderTests` gives the test files that list a folder, or with `recursive` only those whose listing
@@ -151,7 +151,7 @@ export function changedScope(
   paths: readonly string[],
   exists: (rel: string) => boolean,
   hasCheckpoint: (rel: string) => boolean = () => false,
-  docTestsFor: (docs: readonly string[]) => readonly string[] = () => [],
+  docTestsFor: (paths: readonly string[]) => readonly string[] = () => [],
   importerTests: (source: string) => readonly string[] = () => [],
   folderTests: (dir: string, recursive: boolean) => readonly string[] = () => [],
 ): ChangedScope {
@@ -190,7 +190,7 @@ export function changedScope(
     }
   }
   const changedDocs = [...docs].sort();
-  for (const test of docTestsFor(changedDocs)) if (exists(test)) tests.add(test);
+  for (const test of docTestsFor([...paths].sort())) if (exists(test)) tests.add(test);
   const projects = TSC_PROJECTS.filter((dir) => paths.some((p) => p.startsWith(`${dir}/`)));
   return { pages: [...pages].sort(), tests: [...tests].sort(), corpus, code, docs: changedDocs, projects };
 }
