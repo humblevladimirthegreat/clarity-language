@@ -19,7 +19,7 @@ export const grammar = {
         { anchor: "digitless-exponents.md#exponents", quote: "With an exponent only and no mantissa, say `wa` / `wu` and the exponent digits, with no `ya`." },
         { anchor: "generations.md#generation-counting", quote: "With no mantissa there's no `ya` either." },
       ],
-      accept: ["zogozelx g+5e3,860 vuzuvem.", "zogozelx grawabadoyadorel vuzuvem."],
+      accept: ["zogozelx g+5e3,860 vuzuvem.", "zogozelx grawabadoyadorel vuzuvem.", { text: "zeyel g#3e2 vowurol.", teach: true }, { text: "zogozelx g+4e6 vuzuvem.", teach: true }],
       // `ya` with no mantissa after it: the word grammar gives no word.
       reject: ["zazozon grawageyal vayebel.", "zalazun growamoyal vowurol."],
     },
@@ -31,7 +31,7 @@ export const grammar = {
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "decimal" }],
       status: "allowed",
       cite: { anchor: "digitless-exponents.md#exponents", quote: "`ye`: for a decimal point, say `ye` after the digit(s) left of the point; digits after `ye` are the fractional part." },
-      accept: ["zogozelx g+1.5 vuzuvem.", "zogozelx grabayezal vuzuvem."],
+      accept: ["zogozelx g+1.5 vuzuvem.", "zogozelx grabayezal vuzuvem.", { text: "g+5.2", teach: true }],
       reject: [],
     },
     {

@@ -118,7 +118,7 @@ export const grammar = {
       reads: { class: "link", classKey: "carry:holder", classNote: "A later bare statement keeps an earlier holder: a link `to` the reading that set it (see [links](#links))" },
       status: "allowed",
       cite: { anchor: "holder.md#naming-a-holder", quote: "After a holder, your bare claims go on giving that person's view, until a new frame, so you can tell a stretch of the story as they see it." },
-      accept: ["zalazun theyomazozon vudurul. zalazun vehohel.", "zalazun thomamazozon vudurul. zalazun vehohel."],
+      accept: ["zalazun theyomazozon vudurul. zalazun vehohel.", "zalazun thomamazozon vudurul. zalazun vehohel.", { text: "zalazun theyomazozon vudurul. zalazun vezuvel.", teach: true }],
       reject: [],
     },
     {
@@ -145,7 +145,7 @@ export const grammar = {
       status: "allowed",
       message: "the speaker is never a holder: your own view needs no seam (D-68); for exclusive *we*, make the group the subject (`zuwenx thalom`), and name others as holder (`theyomazozonx`)",
       cite: { anchor: "holder.md#what-the-holder-covers", quote: "You are never the holder, because your own view needs no seam." },
-      accept: ["zalazun theyomazozonx vudurul.", "zalazun theyomawan vudurul."],
+      accept: ["zalazun theyomazozonx vudurul.", "zalazun theyomawan vudurul.", { text: "zayan theyomayan thagom vowurol.", teach: true }],
       reject: ["zalazun theyomuwen vudurul."],
     },
     {

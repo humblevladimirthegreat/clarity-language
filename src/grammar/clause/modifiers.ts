@@ -93,7 +93,10 @@ export const grammar = {
         { anchor: "clause.md#adjective-detail-w", quote: "put a word marked with `/w/` immediately before the adjective." },
         { anchor: "clause.md#adverbs-h", quote: "A `/w/` word goes before an adverb as it does before an adjective, so `welazem hadurom` is *very hastily*." },
       ],
-      accept: ["zodozel welazem hadurom vowurol."],
+      noTeaching: {
+        "clause.md#adjective-detail-w": "clause.md#adjective-detail-w states the /w/ rule for adjectives; adverbs come in the next section, clause.md#adverbs-h, so no example here can put a /w/ word before an adverb.",
+      },
+      accept: ["zodozel welazem hadurom vowurol.", { text: "welazem hadurom", teach: true }],
       reject: [],
       differ: [["zodozel welazem hadurom vowurol.", "zodozel hadurom vowurol."]],
     },
@@ -222,6 +225,9 @@ export const grammar = {
         { anchor: "speech-moves.md#vocative", quote: "The call can be the whole turn or come before a clause." },
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "That noun can also be a [call](speech-moves.md#vocative), the word you address someone with:" },
       ],
+      noTeaching: {
+        "speech-moves.md#vocative": "speech-moves.md#vocative states where a call goes before gl- adjectives are taught; a gl- adjective before a call is taught at left-bound-adjectives.md#left-bound-adjectives, which shows its witness.",
+      },
       accept: [{ text: "glonumul yalazun.", teach: true }, "glonumul yalazun. zazozon vowurol.", "glonumul glelazem yalon."],
       reject: [],
     },
@@ -295,6 +301,9 @@ export const grammar = {
         { anchor: "longer-chains.md#complex-chaining", quote: "A plain adjective after the pair describes the extra noun, the one on `bl-`." },
         { anchor: "longer-chains.md#complex-chaining", quote: "In this phrase the second `gorel` is about Azozon, and the guard has only the first one:" },
       ],
+      noTeaching: {
+        "clause.md#adjectives-ɡ": "clause.md cites only the general /ɡ/ placement; an adjective on the bl- noun after a /ɡ/ host needs a hosted bl- word, taught at longer-chains.md#complex-chaining, so no example at clause.md#adjectives-ɡ can show it.",
+      },
       accept: [{ text: "zagayul gorel blazozon guzemel", teach: true }, { text: "zagayul gorel blazozon gorel blebayol", teach: true }],
       reject: [],
       differ: [["zagayul gorel blazozon guzemel", "zagayul guzemel gorel blazozon"]],
@@ -320,6 +329,9 @@ export const grammar = {
         { anchor: "clause.md#adjectives-ɡ", quote: "Mark it with `/ɡ/` and put it right after the noun it describes" },
         { anchor: "longer-chains.md#complex-chaining", quote: "The same holds after an `/h/` or `/th/` host: an adjective after its `/b/` describes that extra noun." },
       ],
+      noTeaching: {
+        "clause.md#adjectives-ɡ": "clause.md cites only the general /ɡ/ placement; an adjective on the bl- noun after an /h/ host needs a hosted bl- word, taught at longer-chains.md#complex-chaining, so no example at clause.md#adjectives-ɡ can show it.",
+      },
       accept: [{ text: "zazozon vezuvel hewem blodozel gadamul.", teach: true }, { text: "zazozon vowurol thezem blozulul gelazem.", teach: true }],
       reject: [],
     },

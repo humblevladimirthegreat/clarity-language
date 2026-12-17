@@ -714,6 +714,12 @@ export type ConstructionRow = {
   status: RowStatus;
   /** Required on an `allowed` or `unruled` row; a rejection row's `note` or `decision` may stand in its place. */
   cite?: Cites;
+  /**
+   * Why an `allowed` row shows no teaching witness in a section it quotes, keyed by that quoted cite's anchor
+   * (`page.md#id`): the row states a rule with no sentence of its own to show, or the section comes before the forms a
+   * sentence of the row needs (grammar-tables.md#teaching-witnesses). The teaching report and its gate skip that cite.
+   */
+  noTeaching?: Readonly<Record<string, string>>;
   /** Witnesses the parser must accept, a teaching one marked (grammar-tables.md#rows). */
   accept: Accept[];
   /** Witnesses the parser must reject, each with the row's rejection unless it names its own. */

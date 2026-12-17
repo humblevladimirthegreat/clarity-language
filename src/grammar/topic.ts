@@ -31,6 +31,10 @@ export const grammar = {
         { anchor: "topic.md#topic-return", quote: "For kinds, only the return reaches the earlier thing." },
         { anchor: "topic.md#topic-question", quote: "Only `/x/` sets the topic:" },
       ],
+      noTeaching: {
+        "topic.md#topic": "topic.md#topic and #topic-question state what sets the topic; the topic pronoun this row binds is taught in #topic-pronoun, whose examples are the row's witnesses, and #topic comes before it.",
+        "topic.md#topic-question": "topic.md#topic and #topic-question state what sets the topic; the topic pronoun this row binds is taught in #topic-pronoun, whose examples are the row's witnesses, and #topic comes before it.",
+      },
       accept: [
         { text: "xazozon zalen dalazun vayebel. zalazur vezuyol balen. zalen veruvol.", teach: true },
         { text: "xodozel zazozon dalen vayebel. zalen veruvol. zazozor vehohel.", teach: true },
@@ -41,6 +45,7 @@ export const grammar = {
         "xazozon zodozel om zalen vowurol.",
         "xazozon zalenx vowurol.",
         "xazozonx zalen vowurol.",
+        { text: "zazozon dodozel vayebel. xodozer zalen veruvol.", teach: true },
       ],
       reject: [],
       differ: [
@@ -72,6 +77,9 @@ export const grammar = {
         { anchor: "topic.md#topic-return", quote: "A return makes no claim by itself, but it does set the topic, so leaving it out changes who `zalen` is, or leaves `zalen` with no topic, which is not a sentence." },
         { anchor: "topic.md#topic-return", quote: "In the next run no topic is set before the return, so without `xazozor` the `zalen` would have none:" },
       ],
+      noTeaching: {
+        "topic.md#topic": "topic.md#topic states when no topic is set, before the topic pronoun is taught (#topic-pronoun), so no sentence there can show the pronoun this row checks; its witnesses stand in #topic-pronoun and #topic-return.",
+      },
       accept: [
         { text: "xazozon zalen vowurol.", teach: true },
         { text: "zazozon vowurol. zalazun veruvol. xazozor zalen vehohel.", teach: true },
@@ -127,7 +135,7 @@ export const grammar = {
         { anchor: "topic.md#topic-dependents", quote: "In the next run *as for* sets the scene for the clause Azozon reports." },
         { anchor: "topic.md#topic-question", quote: "With an act of saying, `hehugom` tells what the saying is about, so here it reads *about* rather than *as for*." },
       ],
-      accept: [{ text: "xazozon zalen vezuyol darl hehugom blalazun zodozel veruvol. zalen vehohel.", teach: true }, { text: "zazozon vezuyol. yel hehugom blar.", teach: true }],
+      accept: [{ text: "xazozon zalen vezuyol darl hehugom blalazun zodozel veruvol. zalen vehohel.", teach: true }, { text: "zazozon vezuyol. yel hehugom blar.", teach: true }, { text: "zazozon vezuyol hehugom blalazun bahelan.", teach: true }],
       reject: [],
     },
   ],

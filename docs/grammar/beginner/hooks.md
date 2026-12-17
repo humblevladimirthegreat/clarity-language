@@ -253,7 +253,7 @@ So do `em` and `om`. For example, `dedudal em dogudal` is coffee, and maybe some
 ### Glue this sentence to prior talk {#discourse-hooks}
 <!-- Agent summary: a hook at the front of a sentence = glue: it says how the sentence connects to what was said before. What was already said = A, the whole new sentence = B; the vowels keep their meanings. `al …` = *Additionally* (another claim you stand behind), `ol …` = *In other words* (the last claim another way), `el …` = *Instead* / *Actually* (this claim replaces the last one; also corrects what someone expected), `ul …` = *Except* (takes out only the people or things it names, in the same role as in the claim before; the rest of that claim stands: in `zuvayal vowurol. ul zalazun vowurol vul.` the second sentence takes out Alazun alone). Glue only when the next word is not a `bl-` word; with a `bl-` word right after it, even `blarl`, the hook is an extra-noun hook; a plain `/b/` word after it is the recipient, as anywhere in a sentence. *However* / *therefore* = continue linkers, not hooks. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #discourse-hooks | rows 1eacd348fe0f | prose 9c09d53df1e8 | confirmed by agent 2026-12-17, prose changed
+stamp: #discourse-hooks | rows a4fc064c2c46 | prose 8c753f797cd4 | confirmed by agent 2026-12-17, prose changed
 rows: 9 (src/grammar/hooks/discourse.ts)
 form al = additionally | job add | set closed.discourseHook
 form ol = in other words | job reword | set closed.discourseHook
@@ -290,7 +290,7 @@ row sentence.hookUnit.Hook | placement | allowed
   solve: fn clauseList
   also cites: discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements
   accept: zazozon vowurol xam al zalazun vezuvel.
-  teach: zazozon vowurol xam al zalazun vezuvel. ; zazozon vowurol xam al el zalazun vezuvel. ; xahom al zalazun vezuvel
+  teach: zazozon vowurol xam al zalazun vezuvel. ; zazozon vowurol xam al el zalazun vezuvel. ; xahom al zalazun vezuvel ; al blohahal zazozon vowurol.
 row sentence.hookUnit.SecondHook | placement | allowed
   slot: {closed.discourseHook}
   template: [clause] join:x hook:{closed.discourseHook} secondHook:{closed.discourseHook} body:…*
@@ -307,6 +307,7 @@ row hook | word | allowed | each member of closed.discourseHook
   solve: takes edge:hook | no rule of its own
   also cites: discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse
   accept: zahelan veruvol. {member} zalazun vowurol.
+  teach: zazozon vezuvel. aol zalazun vezuvel. ; zalazun vezuvel. al zazozon vowurol. ; zalazun vowurol. al zazozon vowurol.
 row hook.el | word | allowed
   slot: root el {closed.discourseHook}
   reach: priorSentence
@@ -315,7 +316,7 @@ row hook.el | word | allowed
   solve: takes edge:hook | no rule of its own | withdraws on(@to)
   also cites: discourse-hooks.md#discourse
   accept: zalazun vezuvel. el zazozon vowurol.
-  teach: zalazun vezuvel. el zazozon vowurol.
+  teach: zalazun vezuvel. el zazozon vowurol. ; zazozon vowurol. el zalazun vezuvel.
 row hook.em | word | allowed
   slot: root em {closed.discourseHook}
   reach: priorSentence
@@ -324,6 +325,7 @@ row hook.em | word | allowed
   solve: takes edge:hook | no rule of its own | withdraws on(@to)
   also cites: discourse-hooks.md#discourse
   accept: zahelan veruvol. em zazozon vowurol.
+  teach: zalazun vezuvel. em zazozon vowurol.
 row hook.ul | word | allowed
   slot: root ul {closed.discourseHook}
   reach: priorSentence
@@ -332,6 +334,7 @@ row hook.ul | word | allowed
   solve: fn excepted
   also cites: discourse-hooks.md#discourse
   accept: zahelan veruvol. ul zazozon vowurol.
+  teach: zuvayal vowurol. ul zalazun vowurol vul.
 row hook.um | word | allowed
   slot: root um {closed.discourseHook}
   reach: priorSentence
@@ -340,6 +343,7 @@ row hook.um | word | allowed
   solve: fn excepted
   also cites: discourse-hooks.md#discourse
   accept: zahelan veruvol. um zazozon vowurol.
+  teach: zuvayal vowurol. um zalazun vowurol vul.
 row hook.ur | word | allowed
   slot: root ur {closed.discourseHook}
   reach: priorSentence
@@ -351,7 +355,7 @@ row hook.ur | word | allowed
   teach: zazozon vowurol. ur zalazun vezuvel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #discourse-hooks | rows 940daf4a85d6 | prose 9c09d53df1e8 | confirmed by agent 2026-12-17, prose changed
+stamp: #discourse-hooks | rows 940daf4a85d6 | prose 8c753f797cd4 | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/hooks/core.ts)
 row token.hookHosting | partner | allowed
   slot: hook
@@ -404,6 +408,12 @@ After `al` you stand behind both claims. After `el` the new claim replaces the o
 `ul …` makes an exception to the claim before it. It takes out only the people or things it names, in the same role as in that claim, and the rest of the claim still stands. In `zuvayal vowurol. ul zalazun vowurol vul.`, the second sentence takes out Alazun alone. Everyone else in the family still walks, so the two sentences never contradict each other.
 
 A hook at the front is glue only when the next word is not a `bl-` word. With a `bl-` word right after it, even the stand-in `blarl`, it is an extra-noun hook instead. A plain `/b/` word after the glue is the recipient, as anywhere else in a sentence.
+
+> `al blohahal zazozon vowurol.`
+>
+> [in | bl-house] | z-Azozon | v-walk
+>
+> "In a house, Azozon walks."
 
 **Compare with:** *however* and *therefore* aren't hooks. They use the [continue](speech-moves.md#continue-x) linkers, which add a sentence to the statement, question, or command you've already started. A hook at the front only adds, rephrases, replaces, or takes out.
 

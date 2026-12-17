@@ -61,7 +61,7 @@ You need a second sentence only when the description is a clause. A later lesson
 ### Dependent clauses {#dependent-clauses}
 <!-- Agent summary: a whole sentence fills one role in another = dependent clause; a stand-in holds its place in the main sentence. `darl` (`d` + `a` + `-rl`) = *that …* as direct object; `derl` (vowel `e`) = *whether …*, a yes or no left open; English *if* is `derl` when *whether* fits in its place with the same meaning. Stand-in ends its sentence because the sentence it stands for comes right after it (the next full sentence is its content); the words before it go in any order, and the person told is plain `/b/` before it. Inner sentence: no `/y/`; where English drops who does its verb (*wants to walk*), write the name again as its `/z/`; with no `/z/` word it says nothing about who does it, like any sentence (no-subject.md#no-subject). Outer sentence stays a statement → period, also after `derl`. Main sentence's act word and `/th/` stance words are about the main claim only (`thevemem zazozon vezuyol balazun darl …` = you doubt the telling). Near misses: *the dog that runs* = a description of the dog (#which-noun), never `darl` on a noun; *because …* = hinge + stand-in. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows 48331f50aa04 | prose d869cb9687ca | confirmed by agent 2026-12-17, prose unchanged
+stamp: #dependent-clauses | rows 6c13c8c4d31a | prose d869cb9687ca | confirmed by agent 2026-12-17, prose unchanged
 rows: 8 (src/grammar/dependents/stand-ins.ts)
 form a / e | set parser.STAND_IN_CONSTRUCTIONS
 row token.standIn | word | allowed
@@ -95,7 +95,7 @@ row standIn.e | word | allowed
   reads: link | key lexReading:standIn
   also cites: dependents.md#dependent-clauses, dependents.md#beginner-pick-one
   accept: zazozon vayebel derl zalazun vowurol.
-  teach: zazozon vayebel derl zalazun vowurol.
+  teach: zazozon vayebel derl zalazun vowurol. ; zalazun vayebel derl zazozon veruvol.
 row sentence.npPackage.Odo | placement | allowed
   template: [clause] standIn:-rl|rm|rn
   reads: structure | key slot:dependent
@@ -114,6 +114,7 @@ row standInHost | predicate | allowed | rejects standInHost
   predicate: enforceHostedStandIn (kept as code)
   also cites: dependents.md#hinges, dependents.md#hinges, dependents.md#beginner-fix-it, more-occasions.md#occasions-vs-a-dependent-when
   accept: zazozon vowurol thahum blarl zalazun veruvol.
+  teach: zazozon vozuyel thahum blarl zalazun vowurol. ; zalazun vebumol thezem blarl zagayul veruvol. ; zahelan vozuyel thohem blarl zazozon vowurol.
   reject: zazozon vowurol thahum darl zalazun veruvol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
@@ -134,7 +135,7 @@ row standIn.u | word | allowed
   teach: zazozon vezuyol balazun durl vehohel. ; zuwen vowurol thovam blurl zuwen vehohel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows e1e41004ff9a | prose d869cb9687ca | confirmed by agent 2026-12-17, prose unchanged
+stamp: #dependent-clauses | rows 192c6290a562 | prose d869cb9687ca | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/fill-ask.ts)
 form e | set parser.STAND_IN_CONSTRUCTIONS
 row standIn.e.blank | word | allowed
@@ -143,7 +144,7 @@ row standIn.e.blank | word | allowed
   solve: fn reportedQuestion
   also cites: fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent
   accept: zazozon vanam derl zar vowurol.
-  teach: zazozon vanam derl zar vowurol. ; yel zawan vanam derl zar vowurol. ; yel zar vanam derl zar vowurol.
+  teach: zazozon vanam derl zar vowurol. ; yel zawan vanam derl zar vowurol. ; yel zar vanam derl zar vowurol. ; zazozon vayebel derl zalazun vowurol.
 -->
 
 Sometimes a whole sentence fills one role in another sentence. In *Azozon tells Alazun **that the dog runs***, the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**. In the main sentence, a **stand-in** holds its place: here **`darl`**, the direct-object letter `d`, then `a`, then `-rl`. A stand-in ends its sentence because the sentence it stands for comes right after it: the main sentence stops after `darl`, and the next full sentence is the content that `darl` stands for.
@@ -189,7 +190,7 @@ The inner sentence only fills a role. The main sentence's act word (the word tha
 ### Because, although (hinges) {#hinges}
 <!-- Agent summary: *because*, *although*, time links = a pair kept together: hinge word (names the link, ends `-m`: abstract sense of its root) + stand-in `blarl`; pair last in the main sentence for the same reason as `darl` (the sentence `blarl` stands for comes right after it; cites #dependent-clauses). `blarl` = the hinge's hosted `bl-` extra noun (hinge = relation word; a clause completes it). Hinge letter: `/th/` = speaker's stance (`thahum` because = why the claim holds; `thovam` so that = speaker's aim; `thezem` although = speaker's expectation that the obstacle would normally have stopped the event); `/h/` = describes the event (`herom` while, `harum` until, `huvahum` by the time, `habam` before, `halam` after). Hinge orders at the place of the sentence it links → pair counts as last → an earlier whole-claim word covers it (`thevemem … thahum blarl …` = the doubt covers the *because*). *Despite* + noun = `thezem` + `bl-` noun in place of `blarl` (`thezem blalazun`); obstacle taken as fact, no second word. *Whereas* = `hezem blarl`: two facts side by side, no expectation, always with a sentence. Sentence after `blarl` needs a noun or a verb; a stance word alone does not fill it; give it a claim with a verb (`zalazun vehohel thahum blarl thevemem zazozon vowurol.`). *since* as *because* = `thahum blarl`; the time sense comes later with the hooks (no link). *However* / *therefore* start a new sentence after a finished claim ≠ *although*. Root's ordinary word unchanged (`zezel` = a zebra). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hinges | rows c255481b897b | prose cfe986702009 | confirmed by agent 2026-12-17, prose changed
+stamp: #hinges | rows c255481b897b | prose cfe986702009 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/dependents/stand-ins.ts)
 row dependentStanceOnly | predicate | open | rejects dependentStanceOnly
   slot: b -rl|rm ; th|h
@@ -201,7 +202,7 @@ row dependentStanceOnly | predicate | open | rejects dependentStanceOnly
   reject: zazozon vowurol thezem blarl hwavul.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hinges | rows 8551efe95d89 | prose cfe986702009 | confirmed by agent 2026-12-17, prose changed
+stamp: #hinges | rows a3f89ffe462f | prose cfe986702009 | confirmed by agent 2026-12-17, prose unchanged
 rows: 15 (src/grammar/dependents/hinges.ts)
 form thahum = because | job because | set overlay.clauseHinge
 form thezem = although | job although | set overlay.clauseHinge
@@ -219,7 +220,7 @@ row overlay.ahum.th | word | allowed
   solve: fn nounCondition
   also cites: dependents.md#hinges, because-and-iff.md#choosing-a-hinge
   accept: zazozon vozuyel thahum blarl zalazun vowurol.
-  teach: zazozon vozuyel thahum blarl zalazun vowurol. ; thevemem zazozon vozuyel thahum blarl zalazun vowurol. ; zalazun vehohel thahum blarl thevemem zazozon vowurol.
+  teach: zazozon vozuyel thahum blarl zalazun vowurol. ; thevemem zazozon vozuyel thahum blarl zalazun vowurol. ; zalazun vehohel thahum blarl thevemem zazozon vowurol. ; zazozon vowurol thahum blarl zalazun vezuvel.
 row overlay.ezem.th | word | allowed
   slot: th root ezem {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
@@ -232,7 +233,7 @@ row overlay.ovam.th | word | allowed
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
   also cites: dependents.md#so-that
   accept: zuwen vowurol thovam blarl zalazun vehohel.
-  teach: zuwen vowurol thovam blarl zalazun vehohel. ; zuwen vowurol thovam blarl zuwen vehohel. ; zazozon vowurol thovam blarl zalazun vehohel.
+  teach: zuwen vowurol thovam blarl zalazun vehohel. ; zuwen vowurol thovam blarl zuwen vehohel. ; zazozon vowurol thovam blarl zalazun vehohel. ; thovam blarl
 row overlay.ezem.h | word | allowed
   slot: h root ezem {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:h
@@ -250,25 +251,25 @@ row overlay.arum.h | word | allowed
   reads: detail:time | key overlay:clause_hinge:*:until
   also cites: dependents.md#time-hinges
   accept: zazozon vowurol harum blozulul.
-  teach: zazozon vowurol harum blozulul.
+  teach: zazozon vowurol harum blozulul. ; harum blarl
 row overlay.uvahum.h | word | allowed
   slot: h root uvahum {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:by
   also cites: dependents.md#time-hinges
   accept: zazozon vowurol huvahum blozulul.
-  teach: zazozon vowurol huvahum blozulul.
+  teach: zazozon vowurol huvahum blozulul. ; huvahum blarl
 row overlay.abam.h | word | allowed
   slot: h root abam {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:before
   also cites: dependents.md#time-hinges
   accept: zazozon vehohel habam blozulul.
-  teach: zazozon vehohel habam blozulul.
+  teach: zazozon vehohel habam blozulul. ; habam blarl
 row overlay.alam.h | word | allowed
   slot: h root alam {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:after
   also cites: dependents.md#time-hinges
   accept: zazozon vehohel halam blozulul.
-  teach: zazozon vehohel halam blozulul. ; zazozon vowurol halam blarl zalazun vehohel. ; zazozon vowurol wadurom halam blarl zalazun vehohel.
+  teach: zazozon vehohel halam blozulul. ; zazozon vowurol halam blarl zalazun vehohel. ; zazozon vowurol wadurom halam blarl zalazun vehohel. ; halam blarl
 row overlay.erom.g | word | allowed
   slot: g root erom {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:while
@@ -670,6 +671,12 @@ z-Alazun | v-see | d-whether-clause | z-Azozon | v-run
 z-Alazun | v-peek | [th-although | bl-guard]
 
 *Despite* takes a noun: put the guard in a `bl-` word right after **`thezem`**. A hinge's stand-in is `blarl`, never plain `barl`, and with `blarl`, `zagayul` becomes a whole sentence of its own.
+
+`zalazun vebumol thezem blarl zagayul veruvol.`
+
+z-Alazun | v-peek | [th-although | bl-that-clause] | z-guard | v-run
+
+*Alazun peeks although a guard runs.*
 :::
 
 **2.** *Azozon tells Alazun that a guard runs.* <!-- lint: error -->`zazozon balazun darl vezuyol zagayul veruvol.`

@@ -98,7 +98,7 @@ export const grammar = {
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "After an ordinary list's join word, a tag names the whole group: `zodozel zogozel zam zwal` is *a dog and a cat, call them A*." },
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag that brings in someone new goes first when it's listed with something else, because after an item it would name that item: `zwal zodozel zam` is *A and a dog*." },
       ],
-      accept: ["zodozel zogozel zam zwal vowurol.", "zwal zodozel zam vowurol.", "zodozel zwal zogozel zwol zam vowurol."],
+      accept: ["zodozel zogozel zam zwal vowurol.", "zwal zodozel zam vowurol.", "zodozel zwal zogozel zwol zam vowurol.", { text: "zodozel zogozel zam zwal", teach: true }],
       reject: [],
     },
     // A recall binds to the latest assignment of its tag (resolve.ts, `ctx.tags`); a bare `-n` recalls as `-r` does.
@@ -155,7 +155,7 @@ export const grammar = {
       status: "allowed",
       message: "a tag pronoun fills /z/, /d/, or /b/; to call someone or return to them as the topic, use their name",
       cite: { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "Tags fill `/z/`, `/d/`, and `/b/` only." },
-      accept: ["zwal vowurol. dwar vayebel.", "zwal vowurol. bwul."],
+      accept: ["zwal vowurol. dwar vayebel.", "zwal vowurol. bwul.", { text: "zodozel zwal dugedel dwol vayebel. zogozel dwar vayebel. zwar vowurol.", teach: true }],
       reject: ["zwal vowurol. vwar.", "zwal vowurol. glwar.", "ywar vowurol."],
     },
     // The endings a tag takes. The word grammar gives a tag no other ending than these and the stand-in endings
@@ -172,7 +172,7 @@ export const grammar = {
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "Write the role letter, `w`, a tag vowel, and an ending." },
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "The ending says what you're doing with the tag." },
       ],
-      accept: ["zwal vowurol. zwar veruvol.", "zwal vowurol. zwam veruvol.", "zeyel zwan vowurol. zwanx veruvol."],
+      accept: ["zwal vowurol. zwar veruvol.", "zwal vowurol. zwam veruvol.", "zeyel zwan vowurol. zwanx veruvol.", { text: "zodozel zwal dugedel dwol vayebel. zogozel dwar vayebel. zwar vowurol.", teach: true }],
       reject: ["zwal vowurol. zwarl veruvol.", "zwal vowurol. zwarn veruvol."],
     },
     // ---- reservations: the tag word ----

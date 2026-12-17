@@ -75,7 +75,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "unit:vp", classAnchor: "clause.md#who-acts-and-the-action" },
       status: "allowed",
       cite: { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "An adverb follows the same rule, and here English word order can mislead you." },
-      accept: ["zazozon vowurol hadurom veruvol val."],
+      accept: ["zazozon vowurol hadurom veruvol val.", { text: "vowurol hadurom veruvol val", teach: true }],
       reject: [],
     },
     {
@@ -364,7 +364,7 @@ export const grammar = {
       prefer: { preferSlot: "stanceList", realize: "standaloneJoinFrame" },
       status: "allowed",
       cite: { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "As a statement `thor` says *for one main reason, not named*, and under `yel` it asks for that reason." },
-      accept: ["zazozon vowurol thol.", "zazozon vowurol thom.", "zazozon vowurol thor."],
+      accept: ["zazozon vowurol thol.", "zazozon vowurol thom.", "zazozon vowurol thor.", { text: "thor", teach: true }],
       reject: [],
     },
     {
@@ -375,7 +375,7 @@ export const grammar = {
       prefer: { preferSlot: "stanceList", realize: "standaloneJoinFrame" },
       status: "allowed",
       cite: { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "A different vowel says a different thing about how to take the same claim:" },
-      accept: ["zazozon vowurol thaol.", "zazozon vowurol thaom."],
+      accept: ["zazozon vowurol thaol.", "zazozon vowurol thaom.", { text: "thaol", teach: true }],
       reject: [],
     },
     {
@@ -397,7 +397,7 @@ export const grammar = {
       prefer: { preferSlot: "stanceList", realize: "standaloneJoinFrame" },
       status: "allowed",
       cite: { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "A different vowel says a different thing about how to take the same claim:" },
-      accept: ["zazozon vowurol thuol.", "zazozon vowurol thuom."],
+      accept: ["zazozon vowurol thuol.", "zazozon vowurol thuom.", { text: "thuol", teach: true }],
       reject: [],
     },
     {
@@ -408,7 +408,7 @@ export const grammar = {
       prefer: { preferSlot: "stanceList", realize: "standaloneJoinFrame" },
       status: "allowed",
       cite: { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "A different vowel says a different thing about how to take the same claim:" },
-      accept: ["zazozon vowurol thel.", "zazozon vowurol them.", "zazozon vowurol ther."],
+      accept: ["zazozon vowurol thel.", "zazozon vowurol them.", "zazozon vowurol ther.", { text: "thel", teach: true }],
       reject: [],
     },
     {
@@ -419,7 +419,7 @@ export const grammar = {
       prefer: { preferSlot: "stanceList", realize: "standaloneJoinFrame" },
       status: "allowed",
       cite: { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "A different vowel says a different thing about how to take the same claim:" },
-      accept: ["zazozon vowurol thael.", "zazozon vowurol thaem."],
+      accept: ["zazozon vowurol thael.", "zazozon vowurol thaem.", { text: "thael", teach: true }],
       reject: [],
     },
     {
@@ -430,7 +430,7 @@ export const grammar = {
       prefer: { preferSlot: "stanceList", realize: "standaloneJoinFrame" },
       status: "allowed",
       cite: { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "A different vowel says a different thing about how to take the same claim:" },
-      accept: ["zazozon vowurol thoel.", "zazozon vowurol thoem."],
+      accept: ["zazozon vowurol thoel.", "zazozon vowurol thoem.", { text: "thoel", teach: true }],
       reject: [],
     },
     {
@@ -441,7 +441,7 @@ export const grammar = {
       prefer: { preferSlot: "stanceList", realize: "standaloneJoinFrame" },
       status: "allowed",
       cite: { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "A different vowel says a different thing about how to take the same claim:" },
-      accept: ["zazozon vowurol thuel.", "zazozon vowurol thuem."],
+      accept: ["zazozon vowurol thuel.", "zazozon vowurol thuem.", { text: "thuel", teach: true }],
       reject: [],
     },
   ],

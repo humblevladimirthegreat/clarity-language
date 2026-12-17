@@ -26,7 +26,7 @@ export const grammar = {
         { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "The first five rows are the other channels: PATTERN, CLUES, DEDUCED, REPORTED and INTUITION." },
         { anchor: "review-advanced.md#advanced-pick-one", quote: "On `/w/` right before the adjective, MEMORY covers only *sleepy*; **`thevum`** on `/th/` covers the whole sentence: *I remember sleepy Azozon sleeping*." },
       ],
-      accept: ["zazozon dahobal w{member} gerulol vayebel."],
+      accept: ["zazozon dahobal w{member} gerulol vayebel.", { text: "zazozon wevum guzemel vezuvel.", teach: true }, { text: "zazozon dahobal wevum gerulol vayebel.", teach: true }],
       reject: [],
       // each member against every other, against the same word on `/th/`, and against the plain claim
       differ: [
@@ -78,7 +78,7 @@ export const grammar = {
         { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "As on `/th/`, MAY's ending on `/w/` says your follow-up on the guess" },
         { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "To leave even that follow-up unsaid, put the unpicked marker `wohevem` right before `womam`:" },
       ],
-      accept: ["zazozon dahobal w{member} gerulol vayebel."],
+      accept: ["zazozon dahobal w{member} gerulol vayebel.", { text: "zazozon dahobal wohevem womam gerulol vayebel.", teach: true }],
       // only `womam` takes the unpicked marker (`unpickedEnding`, knowing/core.ts)
       reject: [{ text: "zazozon dahobal wohevem womal gerulol vayebel.", rejection: "unpickedEnding" }],
       differ: [
@@ -97,7 +97,7 @@ export const grammar = {
       reads: { class: "frame:notional", family: "notional", classKey: "overlay:notional:w", reach: "adjective" },
       status: "allowed",
       cite: { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "Then comes FORMER, then MAY on its three endings, then NOTIONAL on its three endings." },
-      accept: ["zazozon dahobal w{member} gerulol vayebel."],
+      accept: ["zazozon dahobal w{member} gerulol vayebel.", { text: "zazozon dahobal weyum gerulol vayebel.", teach: true }],
       reject: [],
       differ: [
         ["zazozon dahobal w{member} gerulol vayebel.", "zazozon dahobal w{other} gerulol vayebel."],

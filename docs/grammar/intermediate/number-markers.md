@@ -115,12 +115,13 @@ As an extra noun it takes `b`. The Beginner clock times after the hooks `ul` *fr
 ### Count, rank, or label: the marker vowel {#marker-vowel-referential-identity}
 <!-- Agent summary: marker vowel V = the kind of number. `a` (`+`) positive scalar, a count or measure amount (`gragel`); `u` (`-`) negative scalar (`drugel` −3); `o` (`#`) ordinal, rank from the start (`grogel`); `e` (`_`) digit-string, a label read digit by digit (`g_3`, spoken `gregel`). Contrast: `dodoralx gragel` three trophies / `dodoral grogel` the third trophy / `dodoral g_3` trophy 3. One marker per word → one kind of number. Digitless: `gral` more than one, `zrul` some negative amount, `grol` some rank, `drel` some code. Sign: on a scalar V is the sign, one sign for the whole word, multi-group words too; ordinal `o` = direction from the start; a label is unsigned. Cues: `a` ≈ add, `u` ≈ undo, `o` ≈ rank, `e` ≈ choice (one string). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #marker-vowel-referential-identity | rows acf8c44b7396 | prose f0058a3702eb | first stamp by agent 2026-12-12
+stamp: #marker-vowel-referential-identity | rows 8e2203ebd104 | prose f0058a3702eb | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/numbers/markers.ts)
 form marker.scalarNeg | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.scalarNeg | word | allowed
   slot: root marker.scalarNeg {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   accept: zalazun drugel vayebel.
+  teach: zahelan drugel vayebel.
 -->
 
 English uses different words for a count (*three*), a rank (*third*), and a code you read digit by digit (*room 12*). In Ageben you make that choice with the vowel of the number marker, the marker vowel V. You know three of them from Beginner: `ra` for a count (*how many*), `ro` for a rank (*which place from the start*), and `re` for a code. The fourth is `ru`, a negative amount: on an amount, the vowel also gives the sign of the whole number.
@@ -182,22 +183,23 @@ On an amount the marker vowel is the sign, and one sign covers the whole word, h
 ### Number endings {#number-endings}
 <!-- Agent summary: a number word takes the four ending letters with the four traits (knowing#ending-traits), each with one use on a number. Pinned `-l`: exact, newly stated: the default, written with no mark (`gragel`, `g+3`). Open `-m`: approximate / not literal, *about N* (`gragem`, `g~+3`); unsure whether a figure is exact → `-m` (`-l` claims the exact number, `-m` only that it is near). Designated `-n`: a title or official label (`grodon`, `g@#2`). Displaced `-r`: resume of a number, code, or rank already stated (`grager`, `g=+3`): needs at least one digit, and the same marker and the same digits as the number repeated (`zalazun dragel vayebel. zazozon drager vayebel.`; `zazozon d_7 vayebel. zalazun d=_7 vayebel.`; after `gragel`, `grager` points back and `grahur` does not); with no earlier number to match, a number in `-r` is not a word. Digitless `-r` (`grar`) ≠ resume: like a standalone join `-r`, *some number* in a statement, *which number?* in a question (`zalazun drar vayebel.`). Speech keeps the ending letter; shorthand shows it as a mark right after the role letter, the same marks as on spans. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #number-endings | rows 1da3dd32ee3a | prose 5412647dbf56 | confirmed by agent 2026-12-16, prose changed
+stamp: #number-endings | rows 498e5184c3e5 | prose 5412647dbf56 | confirmed by agent 2026-12-17, prose unchanged
 rows: 4 (src/grammar/numbers/markers.ts)
 form writingMark.~ / writingMark.@ / writingMark.= | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.writingMark.~ | word | allowed
   slot: root writingMark.~ {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: number-markers.md#writing-preferred-shorthand
   accept: zalazun d~+3 vayebel.
-  teach: zahelan dodoralx g~+12 vayebel.
+  teach: zahelan dodoralx g~+12 vayebel. ; g~+3
 row number.writingMark.@ | word | allowed
   slot: root writingMark.@ {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   accept: zazozon d@_7 vayebel.
+  teach: g@#2
 row number.writingMark.= | word | allowed
   slot: root writingMark.= {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: number-markers.md#ending-marks-second-slot-after-pos
   accept: zazozon d_7 vayebel. zalazun d=_7 vayebel.
-  teach: zazozon d_7 vayebel. zalazun d=_7 vayebel.
+  teach: zazozon d_7 vayebel. zalazun d=_7 vayebel. ; g=+
 row numberResumeUnbound | predicate | allowed | rejects numberResumeUnbound
   bind: number unbound
   also cites: number-markers.md#number-endings, number-markers.md#number-endings, number-markers.md#number-endings
@@ -353,13 +355,14 @@ A [citation](/word-endings#citation-forms), the word written with no first lette
 
 #### Body
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #body | rows 4e4ad2a533a5 | prose a33d5cdec6f2 | first stamp by agent 2026-12-16
+stamp: #body | rows eb2adfc72048 | prose a33d5cdec6f2 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/numbers/markers.ts)
 row number.bareMarkerEnding | word | allowed
   slot: body
   shape: [word] (((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl) mark:~|@|=?) | resume:=) marker:+|-|#|_-|+-|#-|_# ending:l|m|n|r|rl|rm|rn plural:x?
   also cites: number-markers.md#body
   accept: zalazun g+ vayebel.
+  teach: g~+
   reject: zalazun g+l vayebel.
 -->
 

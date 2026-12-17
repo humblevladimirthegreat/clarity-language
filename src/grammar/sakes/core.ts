@@ -54,7 +54,7 @@ export const grammar = {
         { anchor: "sakes.md#word-shape", quote: "The same word goes in two places." },
         { anchor: "sakes.md#personal-possession", quote: "Put the same met or unmet word you would use on `/ɡ/` on `/w/` immediately before `goyom`, as extra detail on it." },
       ],
-      accept: ["zewal gawethal.", { text: "zazozon vezuyol thuwatham.", teach: true }, "zewal wawethal goyom."],
+      accept: ["zewal gawethal.", { text: "zazozon vezuyol thuwatham.", teach: true }, "zewal wawethal goyom.", { text: "zanal wuwatham goyom.", teach: true }],
       reject: ["zuwatham vezuyol.", "zazozon vezuyol duwatham.", "zazozon vezuyol buwatham.", "zazozon vuwatham.", "zazozon vezuyol huwatham.", "xuwatham zazozon vezuyol.", "yawetham zazozon vowurol.", "zazozon vezuyol blawethal."],
     },
     // A stance of two vowels after `th`. The slot holds on any x family; the site runs it on a sake word only.
@@ -103,6 +103,9 @@ export const grammar = {
         { anchor: "sakes.md#word-shape", quote: "Every sake word has the same four parts: a sake root, mid-word `th`, a stance vowel, and an ending." },
         { anchor: "sakes.md#sake-inventory", quote: "Nine roots are the sakes you can name, and no other root takes the sake form." },
       ],
+      noTeaching: {
+        "sakes.md#sake-inventory": "Its sakes.md#sake-inventory cite lists the nine roots; the sake form is taught from sakes.md#met on, so the inventory can show no sake word.",
+      },
       accept: [{ text: "zazozon vezuyol thuwatham.", teach: true }, "zewal gawethal.", "zewal wawethal goyom."],
       reject: [],
       // Another root takes no sake form: on `/ɡ/` it is a label reach word.
@@ -134,7 +137,10 @@ export const grammar = {
         { anchor: "sakes.md#sake-inventory", quote: "The root means the sake in the English column only when it has mid-word `th` and a stance vowel after it (the vowel for *serves* or *detracts from*, taught below)." },
         { anchor: "sakes.md#personal-possession", quote: "A sake word on `/ɡ/` also says the noun is yours, with no separate word for *my*, which keeps thanks and costs short for the things you already call *my X*." },
       ],
-      accept: [{ text: "zazozon vezuyol thuwatham.", teach: true }, { text: "zuwen vudurol thunatham thodethar.", teach: true }, "zazozon thuwatham vezuyol.", "zazozon theguyom vowurol thudathum blalazun."],
+      noTeaching: {
+        "sakes.md#sake-inventory": "Its sakes.md#sake-inventory cite lists the nine roots; the sake form is taught from sakes.md#met on, so the inventory can show no sake word.",
+      },
+      accept: [{ text: "zazozon vezuyol thuwatham.", teach: true }, { text: "zuwen vudurol thunatham thodethar.", teach: true }, "zazozon thuwatham vezuyol.", "zazozon theguyom vowurol thudathum blalazun.", { text: "zanal guwatham.", teach: true }],
       reject: [],
       // Without the stance vowel the root keeps its everyday sense.
       differ: [["zazozon vezuyol thuwatham.", "zazozon vezuyol thuwam."]],

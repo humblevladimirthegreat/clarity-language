@@ -245,7 +245,7 @@ That's still one reaction, and it doesn't say that anything is big. To react and
 <a id="speech-act-beginner"></a>
 <!-- Agent summary: speech act = the one thing a turn does: state, ask, command, forbid. Act word = `y` + a vowel + `-l`, immediately before the body: `yal` statement, `yel` question (yes/no and fill-in ask), `yol` command / instruction, `yul` prohibition (don't…): `yol vowurol.` = Walk!, `yul vowurol.` = Don't walk, `yel zodozel vowurol.` = Does a dog walk? A period already marks a statement → `yal` is usually left out: `yal zodozel vowurol.` = `zodozel vowurol.`. A call can come first in the same turn: `yalazun yol vowurol.` = Alazun, walk! -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #speech-act-statement-question-command | rows 74d36bfae152 | prose 9b029b383f23 | confirmed by agent 2026-12-17, prose changed
+stamp: #speech-act-statement-question-command | rows 661d439540af | prose 9b029b383f23 | confirmed by agent 2026-12-17, prose unchanged
 rows: 6 (src/grammar/speech/turns.ts)
 form a / e / o / u | set parser.FORCE_CONSTRUCTIONS
 row sentence.leftEdge.Force | placement | allowed
@@ -275,7 +275,7 @@ row force.e | word | allowed
   reads: frame:force | key edge:force
   also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now
   accept: yel zodozel vowurol.
-  teach: yel zodozel vowurol.
+  teach: yel zodozel vowurol. ; yer zazozon vowurol. ; yem zalazun vowurol.
 row force.o | word | allowed
   slot: root o {parser.FORCE_CONSTRUCTIONS}
   reads: frame:force | key edge:force
@@ -290,7 +290,7 @@ row force.u | word | allowed
   teach: yul vowurol. ; yum vowurol. ; yur vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #speech-act-statement-question-command | rows 0657acd70376 | prose 9b029b383f23 | confirmed by agent 2026-12-17, prose changed
+stamp: #speech-act-statement-question-command | rows 0657acd70376 | prose 9b029b383f23 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/speech/frames.ts)
 family force | seat edge | order text | forms edge:force/clause, ask:yesNo/clause, ask:fillAsk/clause, ask:rhetorical/clause, reading:bareQuestion/clause, reading:greeting/clause, lexReading:greeting/clause
   in a short reply: dropped

@@ -35,7 +35,7 @@ English *A through B*, *up to but not including B*, *strictly between*, *outside
 ### Ranges (`oel` / `uel` / `ual` / `uol` / `aol`) {#ranges}
 <!-- Agent summary: range = two same-role words on one ordered line with a stacked hook between them, `A HOOK B`, running from A to B in the order said; a range hook is a hook between two phrases (hooks#closed-open, linked, not restated). `oel` = A, B and everything between (`zazozon oel zahelan vowurol.`); `uel` = the end said second left out (`zahelan uel zazozon` leaves out Azozon); with `oel`, `uol`, `ual` either order names the same members, and only `uel` and `aol` depend on which end comes first; `uol` = both ends out; `ual` = only what lies outside, the ends left out with the stretch (everything `oel` does not keep); `aol` = A through B one after another, in the order said (`oel` = a set, all at once). Memory aid, the stack rule of the join series (joins#join-series): `oel` for + at, `aol` in + for combine; `u`-first stacks invert (`uel` not stopping at B, `ual` not in the stretch); `uol` = the one cell to learn by heart, the reading left over. Endings keep their trait (knowing#ending-traits): open `-m` soft ends (`oem`; the ends stay in, as with `oel`, only roughly placed: the when-unsure choice for where a range stops), `-n` names the range as a whole as a title (`zazozon oen zahelan vowurol.` = Azozon-Through-Ahelan walks), `-r` = one member not named (`uor`, `uer`), the set case of hook `-r` (in-clause-hooks#hook-resume); the one exception: on `aol`, `-r` = whoever's turn it is now (`aor`). Under a question `-r` on `oel` asks which one, on `aol` whose turn; the range is the fill-ask blank and goes first (`yel zazozon oer zahelan varuyol.`). A range `-r` has a word on each side (they give the set); with nothing on the right the hook is the point-back hook. Ends share any role (`bazozon oel bahelan`); a hook that passes the landmark test (hooks#landmark-test, linked) is an extra-noun hook (`zazozon vowurol uel blohahal.` = walks through the house). A word right after B describes B alone; `/w/` right before the hook describes the range (`zazozon wemem oel zahelan vowurol.`). *Through* in a range = `oel`. `zal` join = the two ends only; `zaol` join = an order that names every member. A hook and a `/b/` right after a landmark describe the landmark (`al blohahal oel blobewol`); *from X to Y* is its corollary: after an `ul` extra on the clause, `oel` + `/b/` right after its landmark describes it, so `ul` X `oel` Y reads as one extra, from X on to Y (`zazozon ul bl_9 oel bl_17 vowurol`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #ranges | rows 4435bce5b059 | prose 568e384a5352 | confirmed by agent 2026-12-15, prose changed
+stamp: #ranges | rows 1925f008313a | prose ff0243b0cc86 | confirmed by agent 2026-12-17, prose unchanged
 rows: 4 (src/grammar/hooks/in-clause.ts)
 form aor / oer / uar / uer / uor | set parser.RANGE_MEMBER_CONSTRUCTIONS
 row hookJob.span | word | allowed
@@ -44,11 +44,12 @@ row hookJob.span | word | allowed
   prefer: slot afterFirstPhrase | realizer liftRanges
   also cites: ranges.md#ranges, ranges.md#ranges, ranges.md#number-ranges, ranges.md#number-ranges, review-intermediate.md#intermediate-pick-one, ranges.md#ranges, ranges.md#ranges, ranges.md#number-ranges, open-ranges.md#rays
   accept: zazozon oel zahelan vowurol.
-  teach: zazozon oel zahelan vowurol. ; zazozon uel zahelan vowurol. ; zazozon ual zahelan vowurol. ; zazozon al blurahal g_3 oel g_5 vowurol. ; zodozel gragel oel grazal vowurol. ; zazozon oem zahelan vowurol.
+  teach: zazozon oel zahelan vowurol. ; zazozon uel zahelan vowurol. ; zazozon ual zahelan vowurol. ; zazozon al blurahal g_3 oel g_5 vowurol. ; zodozel gragel oel grazal vowurol. ; zazozon oem zahelan vowurol. ; zrazal oem zrawal ; zazozon oel zahelan vehohel.
 row rangeMember | word | allowed | each member of parser.RANGE_MEMBER_CONSTRUCTIONS
   slot: {parser.RANGE_MEMBER_CONSTRUCTIONS} job span
   reads: detail:range | key word:rangeMember
   accept: zazozon {member} zahelan vezuvel.
+  teach: zazozon uor zahelan vezuvel.
 row stackedHookResume | partner | open | rejects stackedHookResume
   slot: hook vowels oe|ua|uo -r
   partner: both * [required, adjacent, skipping w before only, sides agree in letter]
@@ -61,6 +62,7 @@ row hookJob.fromTo | word | allowed
   reads: detail:range | key reading:fromTo
   also cites: ranges.md#ranges
   accept: zazozon vowurol ul blohahal oel blohowel.
+  teach: zazozon ul bl_9 oel bl_17 vowurol.
 -->
 
 When people or things sit on a line with an order (people in a queue, days, chapters, numbers), English *A through B* names a **range**: A, B, and everything between. To say one, put a stacked hook, one with two vowels, between two words in the same role: `A HOOK B`. A range hook is a [hook between two phrases](/hooks#closed-open). It says which ends are in, and whether the members count all at once or one after another.

@@ -131,6 +131,7 @@ export const grammar = {
         "zazozon thobatham zol bral vavurol.",
         "zazozon hwuvam zol bral vavurol.",
         { text: "zazozon dodelx hodaxal doel gral vozedal.", teach: true },
+        { text: "zedudal thudatham zoel gral vuzuvem.", teach: true },
       ],
       reject: [
         { text: "zazozon thomal zol bral vavurol.", rejection: "barKind" },

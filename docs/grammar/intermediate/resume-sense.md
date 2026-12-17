@@ -141,12 +141,13 @@ With the same subject, give the resumed verb a new object:
 ### Referring back to one sense of a root {#resume-sense}
 <!-- Agent summary: a root with two senses (concrete on `-l`, abstract on `-m`: `odozel` dog, `odozem` loyalty) has one whole stem for both → plain `-r` = the most recent word with that stem, whichever sense it had. Pin when both senses are in the conversation: `-rl` = the concrete sense, `-rm` = the abstract sense (this `m` = the content scale's abstract reading, against the open trait of knowing.md#ending-traits); role letter, whole stem and most-recent-match as for any resume (`zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozerl vayebel.` = Azozon sees the dog; plain `dodozer` there = the loyalty). A resume counts as the most recent word: after `dodozerl`, plain `dodozer` = the dog. Reach = plain `-r`'s: the whole conversation, either speaker, until a goodbye; a quote starts over. Pinning is optional: plain `-r` when one sense has come up, or when the latest one is the one meant. Pinned resume with no earlier word of that sense → the one you both know (`zodozerm` = the loyalty you both know). Only a content word or a compound takes `-rl` / `-rm`; a name has no sense to pin: after a name (`zazozon`), a pin with no earlier word of its sense is not a sentence (`zazozorl`, `zazozorm`; plain `zazozor` resumes the name). ≠ stand-in (`darl`): a vowel and no root. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #resume-sense | rows c89c13770311 | prose 9c66a6d2d5ef | confirmed by agent 2026-12-17, prose unchanged
+stamp: #resume-sense | rows befc5faca06f | prose e67d5079191d | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/pronouns/resume.ts)
 row resumeSenseName | predicate | allowed | rejects resumeSenseName
   bind: content pinnedName
   also cites: resume-sense.md#resume-sense
   accept: zazozon vowurol. zazozor vayebel.
+  teach: zazozon vowurol. zazozor dodozerm vayebel.
   reject: zazozon vowurol. zazozorl vayebel.
 -->
 
@@ -161,6 +162,12 @@ Many roots have two senses, a concrete one on `-l` and an abstract one on `-m`: 
 In the third sentence, plain `dodozer` would be the loyalty, because `dodozem` is the most recent word with that stem. The fourth sentence needs its pin for the same reason: by then the most recent word with that stem is `dodozerl`, the dog. A pinned resume looks back as far as plain `-r` does: over the whole conversation, whoever said the word, until a goodbye, and a quote starts over inside its own words.
 
 Pinning is optional. Write plain `-r` when only one sense has come up, or when the latest one is the one you mean. A pinned resume with no earlier word of that sense works the way plain `-r` does when it has no earlier match: it means the one you both already know, so `zodozerm` with no loyalty mentioned earlier is *the loyalty* you both know. Only a content word or a compound takes `-rl` / `-rm`; a name has no sense to pin. So after a name, a pin with no earlier word of its sense is not a sentence: for Azozon, write plain `zazozor`, not `zazozorl` or `zazozorm`.
+
+> `zazozon vowurol. zazozor dodozerm vayebel.`
+>
+> z-Azozon | v-walk . z-←Azozon | d-←loyalty.pinned | v-see
+>
+> "Azozon walks. Azozon sees the loyalty."
 
 **Compare with:** a [stand-in](stand-in-vowels.md#stand-in) such as `darl` ends in the same letters, but it's a different word: it has a vowel and no root, and it holds a place for the sentence that follows it.
 

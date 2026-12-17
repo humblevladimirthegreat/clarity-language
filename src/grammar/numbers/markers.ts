@@ -19,7 +19,7 @@ export const grammar = {
         anchor: "number-markers.md#marker-vowel-referential-identity",
         quote: "The fourth is `ru`, a negative amount: on an amount, the vowel also gives the sign of the whole number.",
       },
-      accept: ["zalazun drugel vayebel.", "zalazun d-3 vayebel."],
+      accept: ["zalazun drugel vayebel.", "zalazun d-3 vayebel.", { text: "zahelan drugel vayebel.", teach: true }],
       reject: [],
     },
     {
@@ -68,7 +68,7 @@ export const grammar = {
           quote: "Both writings name the same word, so the choice changes only how the page looks, never what you say aloud.",
         },
       ],
-      accept: ["zalazun d~+3 vayebel.", { text: "zahelan dodoralx g~+12 vayebel.", teach: true }],
+      accept: ["zalazun d~+3 vayebel.", { text: "zahelan dodoralx g~+12 vayebel.", teach: true }, { text: "g~+3", teach: true }],
       reject: [],
       same: [["zalazun d~+3 vayebel.", "zalazun dragem vayebel."]],
     },
@@ -80,7 +80,7 @@ export const grammar = {
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "writingMark.@" }],
       status: "allowed",
       cite: { anchor: "number-markers.md#number-endings", quote: "Shorthand writing shows the ending as a mark right after the role letter (the same marks as on [spans](/spans))." },
-      accept: ["zazozon d@_7 vayebel.", "zalazun d@+3 vayebel."],
+      accept: ["zazozon d@_7 vayebel.", "zalazun d@+3 vayebel.", { text: "g@#2", teach: true }],
       reject: [],
     },
     {
@@ -97,7 +97,7 @@ export const grammar = {
           quote: "In the `=` row, a word with a digit is a resume (`g=+3` *that three again*), and a word with none is the digitless `-r` blank (`g=+` *some amount*).",
         },
       ],
-      accept: [{ text: "zazozon d_7 vayebel. zalazun d=_7 vayebel.", teach: true }],
+      accept: [{ text: "zazozon d_7 vayebel. zalazun d=_7 vayebel.", teach: true }, { text: "g=+", teach: true }],
       reject: [],
     },
     // A number `-r` with digits and no earlier number of the same marker and the same body (`numberBodyKey`, resolve.ts):
@@ -153,6 +153,9 @@ export const grammar = {
         anchor: "number-markers.md#ending-marks-second-slot-after-pos",
         quote: "A hedged named number (both `@` and `~`) is written with `@` only, as on spans.",
       },
+      noTeaching: {
+        "number-markers.md#ending-marks-second-slot-after-pos": "It only forbids writing `@` and `~` together: a hedged named number is written as the plain `@` form, so no sentence shows the hedge apart from it.",
+      },
       accept: ["zalazun d@+3 vayebel."],
       reject: ["zalazun d@~+3 vayebel.", "zalazun d~@+3 vayebel."],
     },
@@ -178,6 +181,9 @@ export const grammar = {
       status: "allowed",
       noWord: true,
       cite: { anchor: "number-markers.md#ending-marks-second-slot-after-pos", quote: "`=` is never combined with another mark." },
+      noTeaching: {
+        "number-markers.md#ending-marks-second-slot-after-pos": "It only forbids `=` beside another mark; the lone `=` it allows is the written resume that number.writingMark.= shows.",
+      },
       accept: ["zazozon d_7 vayebel. zalazun d=_7 vayebel."],
       reject: ["zazozon d_7 vayebel. zalazun d=~_7 vayebel.", "zazozon d_7 vayebel. zalazun d=@_7 vayebel.", "zazozon d_7 vayebel. zalazun d@=_7 vayebel."],
     },
@@ -201,6 +207,10 @@ export const grammar = {
         { anchor: "number-markers.md#marker-not-written-as-r-v", quote: "A `_` label never takes a sign ([Sign](#sign))." },
         { anchor: "number-markers.md#sign", quote: "Labels are unsigned." },
       ],
+      noTeaching: {
+        "number-markers.md#marker-not-written-as-r-v": "It only forbids a sign on a `_` label, which gives no word; an unsigned label is any `_` form the page shows, so no sentence of its own shows the rule.",
+        "number-markers.md#sign": "It only forbids a sign on a `_` label, which gives no word; an unsigned label is any `_` form the page shows, so no sentence of its own shows the rule.",
+      },
       accept: ["zazozon debebul g_3 vozedal."],
       reject: ["zazozon debebul g_+3 vozedal.", "zazozon debebul g-_3 vozedal."],
     },
@@ -229,7 +239,7 @@ export const grammar = {
         { anchor: "number-markers.md#body", quote: "A word with no digits stops at the marker symbol." },
         { anchor: "number-markers.md#body", quote: "It takes no ending letter after the symbol: the mark alone shows its ending, as in `g~+`." },
       ],
-      accept: ["zalazun g+ vayebel.", "zalazun g~+ vayebel."],
+      accept: ["zalazun g+ vayebel.", "zalazun g~+ vayebel.", { text: "g~+", teach: true }],
       reject: ["zalazun g+l vayebel.", "zalazun g+m vayebel.", "zalazun g#r vayebel."],
     },
     {

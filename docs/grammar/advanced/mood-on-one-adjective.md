@@ -31,7 +31,7 @@ Inbound links: npm run page-refs -- mood-on-one-adjective.md
 <a id="mood-on-adjective"></a>
 <!-- Agent summary: mood words (how you know something or how it stands: the `/th/` words MAY and the channels, NOTIONAL, the `/h/` words RESIDUE and FORMER) cover the whole sentence; when one applies to a single `/ɡ/` adjective only, the same word goes on `/w/` right before that adjective and covers that adjective, not the rest of the sentence (the rule of already-still-yet#stage-of-change; reach clause → operand, word-reach#reach-sizes); this page holds the full member list. `zazozon thevum dahobal gerulol vayebel.` = I remember Azozon seeing a red hat vs `zazozon dahobal wevum gerulol vayebel.` = sees a hat that I remember as red; `zazozon dahobal wugem gerulol vayebel.` = that I can see is red; `zazozon waram gadamul vowurol.` = walks, still tired. Likewise `wubom`, `weyom`, `wanam`, `webam`, `wabem`, FORMER `welam`, MAY `womam` / `womal` / `womar`, NOTIONAL `weyum` / `weyur` / `weyul`. MAY's ending on `/w/` = the follow-up on the guess, `womam` when unsure; follow-up unsaid → `wohevem` right before `womam` (`zazozon dahobal wohevem womam gerulol vayebel.`). Only words about how you know or how things stand move to `/w/`: those, CAUSE, the *already* / *still* words, *can* with `oda`. A plan, decision, try or want stays on its own letter (`/th/`, or `/h/` for a try): on `/w/` the same spelling is the ordinary word of its root (`wagom` *as planned*, `wogem` *decidedly*, `wowam` *tentatively*, `walom` *wishfully*). MIRATIVE stays on `/th/` too, for the same reason: on `/w/`, `wemem` is the ordinary word *surprisingly*, a degree word: `zazozon wemem gadamul vowurol.` = walks, tired to an unexpected degree. The fact reading (*tired, which I didn't expect*) has no one-adjective form → `themem` on the clause, or a sentence of its own. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #mood-on-one-adjective | rows 9968c7f31198 | prose 2ead2f167c6b | first stamp by agent 2026-12-12
+stamp: #mood-on-one-adjective | rows def415c7fe84 | prose e2a5401e0ef6 | confirmed by agent 2026-12-17, prose changed
 rows: 5 (src/grammar/knowing/moods.ts)
 form wevum = MEMORY | job memory | set overlay.evidential
 form wevul = MEMORY.strong | job memoryStrong | set overlay.evidential
@@ -67,6 +67,7 @@ row overlay.evidential.w | word | allowed | each member of overlay.evidential
   reads: frame:stance | family stance | reach adjective | key overlay:evidential:w
   also cites: mood-on-one-adjective.md#mood-on-one-adjective, review-advanced.md#advanced-pick-one
   accept: zazozon dahobal w{member} gerulol vayebel.
+  teach: zazozon wevum guzemel vezuvel. ; zazozon dahobal wevum gerulol vayebel.
 row overlay.aram.w | word | allowed
   slot: w root aram {overlay.residue}
   reads: frame:residue | family residue | reach adjective | key overlay:residue:w
@@ -82,11 +83,13 @@ row overlay.may.w | word | allowed | each member of overlay.may
   reads: frame:stance | family stance | reach adjective | key overlay:may:w
   also cites: mood-on-one-adjective.md#mood-on-one-adjective
   accept: zazozon dahobal w{member} gerulol vayebel.
+  teach: zazozon dahobal wohevem womam gerulol vayebel.
   reject: zazozon dahobal wohevem womal gerulol vayebel. (unpickedEnding)
 row overlay.notional.w | word | allowed | each member of overlay.notional
   slot: w {overlay.notional}
   reads: frame:notional | family notional | reach adjective | key overlay:notional:w
   accept: zazozon dahobal w{member} gerulol vayebel.
+  teach: zazozon dahobal weyum gerulol vayebel.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *Reach: [the word it attaches to](/clause#which-covers-which) · Order: [takes no part](/clause#which-covers-which)*

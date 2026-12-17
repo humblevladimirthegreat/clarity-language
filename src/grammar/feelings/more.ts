@@ -56,6 +56,10 @@ export const grammar = {
         { anchor: "how-you-feel.md#urge-landmark", quote: "`a` has no landmark, because staying in a feeling points at no one." },
         { anchor: "how-you-feel.md#urge-landmark", quote: "After `a`, which has no landmark, a `bl-` word keeps that plain reading: it names whose stake the feeling is about." },
       ],
+      noTeaching: {
+        "how-you-feel.md#urge-landmark": "The feelings.md#emotion-compose and how-you-feel.md#urge-landmark sentences say an urge takes no landmark, which needs no bl- word; a bl- word after it naming whose stake is taught later, at feelings.md#feeling-whose-stake, so those sections can show none.",
+        "feelings.md#emotion-compose": "The feelings.md#emotion-compose and how-you-feel.md#urge-landmark sentences say an urge takes no landmark, which needs no bl- word; a bl- word after it naming whose stake is taught later, at feelings.md#feeling-whose-stake, so those sections can show none.",
+      },
       accept: [{ text: "thunathulam blazozon.", teach: true }, { text: "zonal wawethumam goyom blazozon.", teach: true }],
       reject: [],
       differ: [["thunathulam blazozon.", "thunathulem blazozon."]],

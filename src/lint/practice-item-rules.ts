@@ -11,14 +11,24 @@ import type { LexWord } from "../parse/types.js";
 import { sameReadings, sameText } from "../interpret/equal.js";
 import { assertNever } from "../assert.js";
 import { isParseRejection } from "../parse/try-parse.js";
+import { ConstructionError } from "../parse/enforce.js";
+import { WordParseError } from "../parse/word.js";
+import { SentenceParseError } from "../parse/sentence-shapes.js";
 import { ERROR_MARKER, practiceItems, type PracticeItem, type SpoilerLine } from "./practice-items.js";
 
 export type PracticeItemFinding = { index: number; detail: string };
 
+/**
+ * Whether a rejection is taught on the page or an earlier one in reading order (translation-exercises.md#item-types):
+ * `id` is the rejection id (or the reservation row a failed word's shape matches), `anchor` the section its entry
+ * names. With none given, a Fix it form's rejection is not checked.
+ */
+export type RejectionTaught = (id: string, anchor: string | undefined) => boolean;
+
 export function lintPracticeItems(
   markdown: string,
   tables: ClassifyTables,
-  options: { review?: boolean; page?: string } = {},
+  options: { review?: boolean; page?: string; rejectionTaught?: RejectionTaught } = {},
 ): PracticeItemFinding[] {
   const { items, findings } = practiceItems(markdown, options);
   const out: PracticeItemFinding[] = [...findings];
@@ -33,7 +43,7 @@ export function lintPracticeItems(
         lintPickOne(item, tables, push);
         break;
       case "fix":
-        lintFixIt(item, tables, push);
+        lintFixIt(item, tables, push, options.rejectionTaught);
         break;
       case "changes":
         lintWhatChanges(item, tables, push);
@@ -98,7 +108,7 @@ function lintPickOne(item: PracticeItem, tables: ClassifyTables, push: Push): vo
 }
 
 /** English meaning and the wrong form; answer: the corrected form, its morph, one line naming the error. */
-function lintFixIt(item: PracticeItem, tables: ClassifyTables, push: Push): void {
+function lintFixIt(item: PracticeItem, tables: ClassifyTables, push: Push, taught?: RejectionTaught): void {
   if (!item.promptEnglish) push("prompt needs the English meaning");
   if (item.promptSpans.length !== 1) return push(`prompt needs one Ageben sentence, found ${item.promptSpans.length}`);
   const wrong = item.promptSpans[0]!;
@@ -117,8 +127,30 @@ function lintFixIt(item: PracticeItem, tables: ClassifyTables, push: Push): void
     // The error is the wrong form's, unless the corrected sentence itself does not read.
     const own = sameText(answer.text, tables);
     if (own.error) push(`corrected sentence does not read (${own.error})`, answer.index);
+    else if (taught) lintRejectionTaught(wrong.text, wrong.index, tables, taught, push);
   } else if (compare.verdict === "unsettled") push(unsettledMessage(compare.pairs), wrong.index);
   else if (compare.verdict === "same") push("the wrong form has the same reading as the correction, so nothing is wrong", wrong.index);
+}
+
+/** A rejected Fix it form fails when no row teaches its rejection on this page or an earlier one. */
+function lintRejectionTaught(text: string, index: number, tables: ClassifyTables, taught: RejectionTaught, push: Push): void {
+  const rejection = rejectionOf(text, tables);
+  if (!rejection) return push("the wrong form's rejection names no row, so no page teaches it; choose an error the grammar names", index);
+  if (!taught(rejection.id, rejection.anchor))
+    push(`the wrong form raises \`${rejection.id}\` (${rejection.anchor ?? "no anchor"}), which no row teaches on this page or an earlier one; choose an error taught by now`, index);
+}
+
+/** The rejection a form raises: its rejection id and the anchor its entry names, or the reservation row a failed word's shape matches; undefined when it parses, or when the rejection names no row. */
+function rejectionOf(text: string, tables: ClassifyTables): { id: string; anchor: string | undefined } | undefined {
+  try {
+    parseWithTables(text.normalize("NFC").trim(), tables);
+    return undefined;
+  } catch (error) {
+    if (!isParseRejection(error)) throw error;
+    if (error instanceof ConstructionError) return { id: error.rejection, anchor: error.anchor };
+    if ((error instanceof WordParseError || error instanceof SentenceParseError) && error.shape) return { id: error.shape.id, anchor: error.shape.site };
+    return undefined;
+  }
 }
 
 /** Two forms that differ in one morph; answer: a morph line for each, then the difference in plain English. */

@@ -122,7 +122,7 @@ export const grammar = {
       placement: { scope: "sentence", positions: [{ name: "sentence", rest: true, min: 1 }] },
       status: "allowed",
       cite: { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
-      accept: ["zazozon vowurol.", "zazozon vowurol. zalazun vayebel."],
+      accept: ["zazozon vowurol.", "zazozon vowurol. zalazun vayebel.", { text: "azozon.", teach: true }],
       reject: [],
     },
     {
@@ -146,7 +146,7 @@ export const grammar = {
       placement: { scope: "sentence", positions: [{ name: "sentence", rest: true, min: 1 }] },
       status: "allowed",
       cite: { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
-      accept: ["zazozon vowurol.", "zazozon vowurol"],
+      accept: ["zazozon vowurol.", "zazozon vowurol", { text: "azozon.", teach: true }],
       reject: [],
     },
     {
@@ -157,6 +157,9 @@ export const grammar = {
       placement: { scope: "sentence", positions: [{ name: "body", rest: true, min: 1 }] },
       status: "allowed",
       cite: { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
+      noTeaching: {
+        "word-endings.md#greeting": "part of the text's skeleton homed on the greeting; a greeting is a fragment with no clause, and a clause is first shown at clause.md#who-acts-and-the-action.",
+      },
       accept: ["zazozon vowurol."],
       reject: [],
     },
@@ -186,6 +189,9 @@ export const grammar = {
       placement: { scope: "clause", positions: [{ name: "clause", rest: true, min: 1 }] },
       status: "allowed",
       cite: { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
+      noTeaching: {
+        "word-endings.md#greeting": "part of the text's skeleton homed on the greeting; a greeting is a fragment with no clause, and a clause is first shown at clause.md#who-acts-and-the-action.",
+      },
       accept: ["zazozon vowurol."],
       reject: [],
     },
@@ -198,6 +204,9 @@ export const grammar = {
       placement: { scope: "clause", positions: [{ name: "item", rest: true, min: 1 }] },
       status: "allowed",
       cite: { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
+      noTeaching: {
+        "word-endings.md#greeting": "part of the text's skeleton homed on the greeting; a greeting is a fragment with no clause, and a clause is first shown at clause.md#who-acts-and-the-action.",
+      },
       accept: ["zazozon vowurol."],
       reject: [],
     },
@@ -209,6 +218,9 @@ export const grammar = {
       placement: { scope: "clause", positions: [{ name: "unit", rest: true, min: 1 }] },
       status: "allowed",
       cite: { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
+      noTeaching: {
+        "word-endings.md#greeting": "part of the text's skeleton homed on the greeting; a greeting is a fragment with no clause, and a clause is first shown at clause.md#who-acts-and-the-action.",
+      },
       accept: ["zazozon vowurol.", "zalazun dazozoln vayebel."],
       reject: [],
     },
@@ -223,6 +235,9 @@ export const grammar = {
       prefer: { preferSlot: "before" },
       status: "allowed",
       cite: { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
+      noTeaching: {
+        "word-endings.md#greeting": "part of the text's skeleton homed on the greeting; a greeting is a fragment with no subject, and a subject is first shown at clause.md#who-acts-and-the-action.",
+      },
       accept: ["zazozon vowurol.", "zazozon zalazun zal vowurol."],
       reject: [],
     },
@@ -248,6 +263,9 @@ export const grammar = {
         { anchor: "word-endings.md#word-endings", quote: "Outside a sentence (a list, a heading, a dictionary line) you write root + ending, with no first letter for the word’s role in a sentence." },
         { anchor: "word-endings.md#citation-forms", quote: "A citation has no first letter, and in a sentence you add one for the word’s role." },
       ],
+      noTeaching: {
+        "proper-names.md#name-instance--ln": "Every sentence of the section gives its name a role letter; a name standing alone with none is a cited word, not a sentence a learner says here.",
+      },
       accept: [{ text: "azozon.", teach: true }, { text: "azozon", teach: true }, "alon golowon."],
       reject: [],
     },
@@ -285,7 +303,7 @@ export const grammar = {
         { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
         { anchor: "conversation-length.md#conversation-length", quote: "A name with this vowel is a **bid**: your offer of how much time you have." },
       ],
-      accept: [{ text: "azozon.", teach: true }, "alahexon."],
+      accept: [{ text: "azozon.", teach: true }, "alahexon.", { text: "aloxon golowon.", teach: true }],
       reject: [],
     },
     // ---- word-endings.md#citation-forms ----

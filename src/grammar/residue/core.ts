@@ -33,7 +33,7 @@ export const grammar = {
         // The `uom` zone takes no residue word: `zoneKind` (the contrary-to page's row) rejects it.
         { anchor: "residue-and-former.md#former-climate", quote: "Neither follows the hook `uom`" },
       ],
-      accept: [{ text: "zalazun haram vudurul.", teach: true }, { text: "zalazun thevum haram vudurul.", teach: true }, { text: "zalazun thugem haram vudurul.", teach: true }, "zalazun vudurul haram."],
+      accept: [{ text: "zalazun haram vudurul.", teach: true }, { text: "zalazun thevum haram vudurul.", teach: true }, { text: "zalazun thugem haram vudurul.", teach: true }, { text: "zalazun vudurul haram.", teach: true }],
       reject: [{ text: "zazozon vowurol uom haram.", rejection: "zoneKind" }],
       same: [["zalazun haram vudurul.", "zalazun vudurul haram."]],
       differ: [
@@ -124,7 +124,7 @@ export const grammar = {
         { anchor: "notional.md#follow-up-endings-notional", quote: "an imagined scene is not something the event could go against" },
         { anchor: "review-intermediate.md#intermediate-pick-one", quote: "**`-m`** pictures the walking with no further purpose; **`theyul`** would be a rehearsal, to prepare for walking." },
       ],
-      accept: ["zahelan th{member} vozuyel."],
+      accept: ["zahelan th{member} vozuyel.", { text: "zalazun theyum vowurol.", teach: true }, { text: "zazozon theyum vowurol.", teach: true }, { text: "zahelan theyul vozuyel.", teach: true }],
       reject: [{ text: "zazozon vowurol uom th{member}.", rejection: "zoneKind" }],
       // each member against every other, and against the plain claim
       differ: [

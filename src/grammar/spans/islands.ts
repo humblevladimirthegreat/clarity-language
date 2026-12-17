@@ -42,6 +42,7 @@ export const grammar = {
         "{ hogugem zazozon zalazun zam } vowurol.",
         { text: "zazozon { hogugem balazun } vezuyol.", teach: true },
         "zazozon { balazun hogugem } vezuyol.",
+        { text: "zazozon { hogugem dedal } vayebel.", teach: true },
       ],
       reject: [],
       prefer: { preferSlot: "detailsBefore", realize: "islandGloss" },
@@ -145,7 +146,10 @@ export const grammar = {
         { anchor: "tone-marks.md#showing-your-tone", quote: "It never changes the speech act, because the act word sets that, and the sentence still ends in a period." },
         { anchor: "scope-islands.md#scope-islands", quote: "A [tone mark](tone-marks.md#showing-your-tone) written right before the opening brace applies to the whole island (`!{ hogugem zodozel gerulol }`)." },
       ],
-      accept: ["zazozon !{ hogugem zodozel gerulol } vayebel."],
+      noTeaching: {
+        "tone-marks.md#showing-your-tone": "tone-marks.md#showing-your-tone states what every tone mark leaves alone, before scope islands are taught; a mark on an island is taught at scope-islands.md#scope-islands, which shows its witness.",
+      },
+      accept: ["zazozon !{ hogugem zodozel gerulol } vayebel.", { text: "!{ hogugem zodozel gerulol }", teach: true }],
       reject: [],
     },
 
@@ -237,7 +241,7 @@ export const grammar = {
       cite: [
         { anchor: "scope-islands.md#clause-groups", quote: "The braces hold whole clauses, so nothing of a clause sits outside them: the island is one item of the outer join." },
       ],
-      accept: ["zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }."],
+      accept: ["zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }.", { text: "zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.", teach: true }],
       reject: [
         "zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel } zazozon.",
         "zazozon { zalazun veruvol xel zahelan vezuvel } vayebel.",
@@ -255,7 +259,7 @@ export const grammar = {
       cite: [
         { anchor: "scope-islands.md#clause-groups", quote: "A stand-in's dependent runs to the end of the sentence, so it never sits in braces." },
       ],
-      accept: ["zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }."],
+      accept: ["zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }.", { text: "zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.", teach: true }],
       reject: ["zazozon vowurol xol { zahelan vayebel derl zalazun vowurol xel zahelan veruvol }."],
     },
     {
@@ -269,7 +273,10 @@ export const grammar = {
         { anchor: "scope-islands.md#scope-islands", quote: "A clause has at most one island, and islands do not nest." },
         { anchor: "scope-islands.md#clause-groups", quote: "It is still the clause's one island, so none of the clauses inside holds braces of its own." },
       ],
-      accept: ["zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }."],
+      noTeaching: {
+        "scope-islands.md#scope-islands": "At scope-islands.md#scope-islands the sentence states the general one-island rule, which islandPerClause witnesses there; an island of clauses is taught only at #clause-groups, where this row's witness stands.",
+      },
+      accept: ["zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }.", { text: "zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }.", teach: true }],
       reject: ["zazozon vowurol xol { zalazun { hogugem dodozel } vayebel xel zahelan vezuvel }."],
     },
 

@@ -137,7 +137,7 @@ export const grammar = {
       status: "allowed",
       message: "before a join word the unpicked marker `wohevem` goes only on the tie `zoem` or a hooked join on -m (`zexam`), whose ending picks from a set; an and-list's or rank join's ending is never left open",
       cite: { anchor: "list-structure.md#respectively", quote: "except the unpicked marker `wohevem`, on the tie `zoem` or a hooked join on `-m`" },
-      accept: ["zazozon zalazun wohevem zoem gamahum."],
+      accept: [{ text: "zazozon zalazun wohevem zoem gamahum.", teach: true }],
       reject: [
         "zazozon zalazun wohevem zal vowurol.",
         { text: "zazozon zalazun wohevem zuem vowurol.", rejection: "unpickedJoin" },
@@ -329,7 +329,7 @@ export const grammar = {
       reads: { class: "link", classKey: "shared:ordinary" },
       status: "allowed",
       cite: { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "When an adjective or extra noun is meant for the whole list (*both challenging*, *Azozon's dog and cat*), write it immediately after the join word." },
-      accept: ["zodozel zogozel zel garolem."],
+      accept: ["zodozel zogozel zel garolem.", { text: "zodozel zogozel zal garolem.", teach: true }],
       reject: [],
     },
 

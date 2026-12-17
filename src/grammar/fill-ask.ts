@@ -21,6 +21,9 @@ export const grammar = {
         { anchor: "fill-ask-jobs.md#what-kind", quote: "To ask what something is like (*What color is it?*, *What kind of dog?*), make the blank an adjective: **`gar`**." },
         { anchor: "fill-ask-jobs.md#what-kind", quote: "So `yel gur zodozel.` is *What else is the dog like?*" },
       ],
+      noTeaching: {
+        "joins.md#right-close": "joins.md#right-close states only why a join is needed; this /ɡ/ blank is taught at fill-ask-jobs.md#what-kind, where its teaching witnesses stand.",
+      },
       accept: [{ text: "yel gar zodozel.", teach: true }, { text: "yel gur zodozel.", teach: true }, { text: "yel ger zodozel.", teach: true }, "zalazun gorel blazozon gul."],
       reject: [],
     },
@@ -86,6 +89,7 @@ export const grammar = {
         { text: "zodozer gelazem. vul.", teach: true },
         { text: "zazozon el blohahal. vul.", teach: true },
         "zalazun d[zazozon vozuyel] varuyol. hal.",
+        { text: "yel zahelan vudurul theyomazozon. zalazun.", teach: true },
       ],
       reject: [],
       same: [
@@ -209,7 +213,7 @@ export const grammar = {
         { anchor: "fill-ask-roles.md#blank-in-dependent", quote: "`derl` (*whether*) is itself question-like, so its blank belongs to it, and the outer `yel` is yes/no." },
         { anchor: "fill-ask-roles.md#blank-in-dependent", quote: "the whole sentence is a statement, with no `yel` at its start." },
       ],
-      accept: [{ text: "zazozon vanam derl zar vowurol.", teach: true }, { text: "yel zawan vanam derl zar vowurol.", teach: true }, { text: "yel zar vanam derl zar vowurol.", teach: true }],
+      accept: [{ text: "zazozon vanam derl zar vowurol.", teach: true }, { text: "yel zawan vanam derl zar vowurol.", teach: true }, { text: "yel zar vanam derl zar vowurol.", teach: true }, { text: "zazozon vayebel derl zalazun vowurol.", teach: true }],
       reject: [],
       differ: [["yel zawan vanam derl zar vowurol.", "yel zawan vanam darl zar vowurol."]],
     },

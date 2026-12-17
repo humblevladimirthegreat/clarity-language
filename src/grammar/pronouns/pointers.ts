@@ -189,7 +189,7 @@ export const grammar = {
         { text: "zazozon dodozel gerulol vayebel. yel zalazun vayebel dwudel gubulel.", teach: true },
         { text: "zodozel vowurol. zwuzel veruvol.", teach: true },
         "zodozel vowurol. zodozel veruvol.",
-        "zodozel vowurol. zwozel veruvol.",
+        { text: "zodozel vowurol. zwozel veruvol.", teach: true },
       ],
       reject: [],
       // The reach vowel of a new one changes nothing, whichever it is: the pointer copies only the noun.

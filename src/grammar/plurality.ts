@@ -72,7 +72,10 @@ export const grammar = {
         { anchor: "collectives.md#verbs-v", quote: "So a plain `-r` resume after a collective verb resumes the action only, and leaves open whether the new subject sang together or separately:" },
         { anchor: "collectives.md#intermediate-fix-it", quote: "**-x** on the noun says who is in the group; on the verb it only says Ahelan sang jointly." },
       ],
-      accept: [{ text: "zazozonx vozuyelx.", teach: true }, { text: "zazozon vozuyelx.", teach: true }, { text: "zuvayal vowurolx.", teach: true }],
+      noTeaching: {
+        "plurality.md#associative": "plurality.md#associative states the base rule every -x row shares (no -x means one); -x on a verb is taught later at collectives.md#verbs-v, which shows its witnesses.",
+      },
+      accept: [{ text: "zazozonx vozuyelx.", teach: true }, { text: "zazozon vozuyelx.", teach: true }, { text: "zuvayal vowurolx.", teach: true }, { text: "zahelan vozuyelx.", teach: true }],
       reject: [],
       differ: [
         ["zazozon vozuyelx. zalazun vozuyer.", "zazozon vozuyelx. zalazun vozuyerx."],
@@ -92,6 +95,9 @@ export const grammar = {
         { anchor: "collectives.md#adjectives-g", quote: "Put `-x` on the adjective, after its ending, when the property holds of the noun's group as one unit." },
         { anchor: "collectives.md#adjectives-g", quote: "With `-x`, a pile can be heavy when no single box is." },
       ],
+      noTeaching: {
+        "plurality.md#associative": "plurality.md#associative states the base rule every -x row shares (no -x means one); -x on an adjective is taught later at collectives.md#adjectives-g, which shows its witness.",
+      },
       accept: [{ text: "zavonalx garolemx.", teach: true }],
       reject: [],
       differ: [["zavonalx garolem.", "zavonalx garolemx."]],
@@ -109,6 +115,9 @@ export const grammar = {
         { anchor: "collectives.md#vocatives-y", quote: "To call a group at the start of a turn, put `-x` on the call word (the vocative, `/y/`) after its ending, the same way you mark associates on a noun." },
         { anchor: "collectives.md#vocatives-y", quote: "When you have no name to use, **`yawanx`** calls the people you are addressing now:" },
       ],
+      noTeaching: {
+        "plurality.md#associative": "plurality.md#associative states the base rule every -x row shares (no -x means one); -x on a call is taught later at collectives.md#vocatives-y, which shows its witnesses.",
+      },
       accept: [{ text: "yazozonx.", teach: true }, { text: "yogozenx.", teach: true }, { text: "yawanx.", teach: true }, { text: "yazozon. yazozorx.", teach: true }],
       reject: [],
     },
@@ -125,6 +134,10 @@ export const grammar = {
         { anchor: "topic.md#topic-groups", quote: "`-x` on the topic word makes the [group](/plurality#associative) the topic (`xazozonx`, `xodozelx`), and `xazozorx` returns to the group." },
         { anchor: "collectives.md#where-x-sits", quote: "A topic word and a holder take `-x` as a noun does: `xazozonx` makes Azozon and associates the topic, and a holder with `-x` gives the view of a person and their associates." },
       ],
+      noTeaching: {
+        "plurality.md#associative": "plurality.md#associative states the base rule every -x row shares (no -x means one); -x on a topic word is taught later at topic.md#topic-groups, which shows its witness.",
+        "collectives.md#where-x-sits": "plurality.md#associative states the base rule every -x row shares (no -x means one); -x on a topic word is taught later at topic.md#topic-groups, which shows its witness.",
+      },
       accept: ["xazozonx zazozon vowurol.", { text: "xodozelx zazozon dalen vayebel.", teach: true }, "xazozonx zalen vowurol. xazozorx zalen vehohel."],
       reject: [],
     },
@@ -141,6 +154,10 @@ export const grammar = {
         { anchor: "holder.md#naming-a-holder", quote: "The holder word ends the way a noun for that person would:" },
         { anchor: "collectives.md#where-x-sits", quote: "A topic word and a holder take `-x` as a noun does: `xazozonx` makes Azozon and associates the topic, and a holder with `-x` gives the view of a person and their associates." },
       ],
+      noTeaching: {
+        "plurality.md#associative": "plurality.md#associative states the base rule every -x row shares (no -x means one); -x on a holder is taught later at holder.md#naming-a-holder, which shows its witnesses.",
+        "collectives.md#where-x-sits": "plurality.md#associative states the base rule every -x row shares (no -x means one); -x on a holder is taught later at holder.md#naming-a-holder, which shows its witnesses.",
+      },
       accept: [{ text: "zalazun theyomazozonx vudurul.", teach: true }, { text: "zalazun theyomeyelx vudurul.", teach: true }],
       reject: [],
     },
@@ -178,7 +195,10 @@ export const grammar = {
         { anchor: "collectives.md#verbs-v", quote: "Noun `-x` says who is in the group, and verb `-x` says they did it as one act." },
         { anchor: "collectives.md#intermediate-pick-one", quote: "A plain adjective after an *and*-list applies to each member; **-x** would make them heavy only together." },
       ],
-      accept: [{ text: "zavonal zuwal zal garolemx.", teach: true }],
+      noTeaching: {
+        "collectives.md#verbs-v": "collectives.md#verbs-v states the noun and verb -x contrast before the row's form, -x on an adjective after a list, is taught in #adjectives-g, which shows its witness.",
+      },
+      accept: [{ text: "zavonal zuwal zal garolemx.", teach: true }, { text: "zadorol zehorol zal garolemx.", teach: true }],
       reject: [],
       differ: [["zavonal zuwal zal garolem.", "zavonal zuwal zal garolemx."]],
     },
@@ -204,7 +224,7 @@ export const grammar = {
         { anchor: "plurality.md#person-role-x", quote: "English *you and yours* looks like a case for `awanx`, but `awanx` means only the address set, the people you're talking to." },
         { anchor: "collectives.md#vocatives-y", quote: "When you have no name to use, **`yawanx`** calls the people you are addressing now:" },
       ],
-      accept: [{ text: "zawanx vehohel.", teach: true }, { text: "yazozon yalazun zawanx vehohel.", teach: true }, { text: "yazozon. zawan vowurol. yalazun. zawanx vehohel.", teach: true }, "yazozon. yawanx. zawanx vehohel."],
+      accept: [{ text: "zawanx vehohel.", teach: true }, { text: "yazozon yalazun zawanx vehohel.", teach: true }, { text: "yazozon. zawan vowurol. yalazun. zawanx vehohel.", teach: true }, "yazozon. yawanx. zawanx vehohel.", { text: "zawanx vowurol.", teach: true }, { text: "yawanx.", teach: true }],
       reject: [],
     },
 

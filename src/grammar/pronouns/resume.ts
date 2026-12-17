@@ -86,7 +86,7 @@ export const grammar = {
         { anchor: "pronouns.md#resume-r", quote: "`debaher` is *the bed* and never points at a bedroom, and here nobody has mentioned a bed:" },
         { anchor: "resume-sense.md#resume-sense", quote: "A pinned resume with no earlier word of that sense works the way plain `-r` does when it has no earlier match: it means the one you both already know, so `zodozerm` with no loyalty mentioned earlier is *the loyalty* you both know." },
       ],
-      accept: [{ text: "zodozer vowurol.", teach: true }, { text: "zazozon debahehal vayebel. zalazun debaher vayebel.", teach: true }, "zodozerm vowurol.", "zamananur vowurol.", "zalazun vowurol. zelur vehohel."],
+      accept: [{ text: "zodozer vowurol.", teach: true }, { text: "zazozon debahehal vayebel. zalazun debaher vayebel.", teach: true }, "zodozerm vowurol.", "zamananur vowurol.", "zalazun vowurol. zelur vehohel.", { text: "zazozon vowurol. zazozor dodozerm vayebel.", teach: true }],
       reject: [],
     },
     {
@@ -103,6 +103,9 @@ export const grammar = {
         { anchor: "pronouns.md#resume-r", quote: "A word built this way is a resume, and it means the most recent word with that same stem." },
         { anchor: "number-markers.md#number-endings", quote: "`-r` is a resume: it points back to a number, code, or rank you already stated." },
       ],
+      noTeaching: {
+        "pronouns.md#resume-r": "The class row of a number resume: pronouns.md#resume-r states the resume rule every -r shares, before numbers are taught; a number resume is taught at number-markers.md#number-endings, which shows its witnesses.",
+      },
       accept: [{ text: "zalazun dragel vayebel. zazozon drager vayebel.", teach: true }, { text: "zazozon d_7 vayebel. zalazun d=_7 vayebel.", teach: true }],
       reject: [],
     },
@@ -120,6 +123,9 @@ export const grammar = {
         { anchor: "pronouns.md#resume-r", quote: "A word built this way is a resume, and it means the most recent word with that same stem." },
         { anchor: "roles.md#roles", quote: "With the ending `-r`, you mean the participant of a particular earlier event (*the one teaching*)." },
       ],
+      noTeaching: {
+        "pronouns.md#resume-r": "The class row of a role resume: pronouns.md#resume-r states the resume rule every -r shares, before role compounds are taught; a role resume is taught at roles.md#role-compounds, whose sections show its witnesses.",
+      },
       accept: [{ text: "zazozon vehohel. zwuzehoher vowurol.", teach: true }, { text: "zalazun voguyol. zazozon dwudoguyor vayebel.", teach: true }],
       reject: [],
     },
@@ -140,7 +146,7 @@ export const grammar = {
         { anchor: "resume-sense.md#resume-sense", quote: "Only a content word or a compound takes `-rl` / `-rm`; a name has no sense to pin." },
         { anchor: "resume-sense.md#resume-sense", quote: "So after a name, a pin with no earlier word of its sense is not a sentence: for Azozon, write plain `zazozor`, not `zazozorl` or `zazozorm`." },
       ],
-      accept: ["zazozon vowurol. zazozor vayebel.", "zazozon dodozel vayebel. zodozen vowurol. zodozerl vehohel.", "zodozerm vayebel."],
+      accept: ["zazozon vowurol. zazozor vayebel.", "zazozon dodozel vayebel. zodozen vowurol. zodozerl vehohel.", "zodozerm vayebel.", { text: "zazozon vowurol. zazozor dodozerm vayebel.", teach: true }],
       reject: ["zazozon vowurol. zazozorl vayebel.", "zazozon vowurol. zazozorm vayebel.", "zodozen vowurol. zodozerl vayebel."],
     },
     {

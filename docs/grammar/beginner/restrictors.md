@@ -47,7 +47,7 @@ A restrictor is built like a [join](joins.md) word, with the adverb letter `h` i
 ### Only when / never (`hal`)
 <!-- Agent summary: *only when X* = occasion words (times or cases, each on `/h/` and made from a lexicon root, not a grammar word), then the restrictor `hal` last, as a join closes its list: `zazozon vowurol herulal hal.` Closed `-l` = the listed occasions are all the times the claim holds. No occasion → empty closed list → *never*: `zalazun vowurol hal.` The list = the whole run of `/h/` words made from a lexicon root right before the restrictor; with no restrictor after them, `/h/` words are manner adverbs (`zazozon vowurol hadurom halozum.` = quickly and quietly). Near misses: *only Azozon* limits who, not when → single-item join (`zazozon zal vowurol.`); *the guard who sits* picks out a person and is not a restrictor. Cue: `a` ≈ add. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #only-when-never-hal | rows b14f971a6643 | prose 95a0a9310930 | confirmed by agent 2026-12-16, prose changed
+stamp: #only-when-never-hal | rows 3ef7161fbcb3 | prose 95a0a9310930 | confirmed by agent 2026-12-17, prose unchanged
 rows: 3 (src/grammar/restrictors/core.ts)
 form onlyWhen | set parser.RESTRICTOR_CONSTRUCTIONS
 family occasion | seat body | order text | forms lexReading:restrictor/clause, lexReading:restrictor:w/adjective
@@ -65,7 +65,7 @@ row restrictor.onlyWhen | word | allowed
   slot: root onlyWhen {parser.RESTRICTOR_CONSTRUCTIONS}
   also cites: restrictors.md#only-when-never-hal, restrictors.md#on-the-following-adjective-w, restrictors.md#listed-occasions-open, restrictors.md#listed-occasions-open, review.md#beginner-pick-one
   accept: zazozon vowurol herulal hal.
-  teach: zazozon vowurol herulal hal. ; zalazun vowurol hal. ; zalazun vowurol ham. ; zazozon vezuvel herulal hanurul hal. ; zazozon vezuvel herulal hanurul ham. ; zazozon wal guzemel. ; zazozon werulal wal guzemel.
+  teach: zazozon vowurol herulal hal. ; zalazun vowurol hal. ; zalazun vowurol ham. ; zazozon vezuvel herulal hanurul hal. ; zazozon vezuvel herulal hanurul ham. ; zazozon wal guzemel. ; zazozon werulal wal guzemel. ; zahelan vazuvol hanurul hal.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *Reach: [the whole claim](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Part of the claim](clause.md#which-covers-which)*
@@ -112,14 +112,14 @@ English *only* has another use that isn't about time. *Only Azozon walks* limits
 ### Always (`hual`)
 <!-- Agent summary: *always* = bare `hual` (vowels `u` then `a`, as in `zual` *everything*): the claim holds at every time (`zahelan vozuyel hual.`). Occasion words before it = the exceptions, *always except when…* (`zazozon vowurol herulal hual.`; the same words with `hal` = *only when it rains*); the excepted times are left out, not denied (walking in the rain is neither claimed nor denied). Listed exception + `huam` = one exception among possibly others (`zazozon vowurol herulal huam.` = as a rule walks, except when it rains). Open `huam` leaves room for unlisted exceptions = *always, as far as I know* ≈ *usually* / *as a rule* (`zahelan vozuyel huam.`). Bare `hual` covers the time of any plain sentence, so it cannot be true together with the plain denial; with listed exceptions or `huam` it can. `hual` before MAY = possible on every occasion (`hual zazozon vowurol thomam.`): cannot be true with `zazozon vowurol hal.`, can with `zazozon vowurol vul.` Cue: `u` ≈ undo, then `a` ≈ add. Command + `hual` (bare or with exceptions) = standing order: stays in force, done again after each turn (`yol vowurol hual.`); a later *don't* of the same act ends it (`yul vowurol.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #always-hual | rows dfeab659d76e | prose af8fa36e4b6b | first stamp by agent 2026-12-12
+stamp: #always-hual | rows 63ec0427e2f0 | prose 92dde308684d | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/restrictors/core.ts)
 form always | set parser.RESTRICTOR_CONSTRUCTIONS
 row restrictor.always | word | allowed
   slot: root always {parser.RESTRICTOR_CONSTRUCTIONS}
   also cites: restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#listed-occasions-open, more-occasions.md#more-occasions, review-intermediate.md#intermediate-what-changes
   accept: zahelan vozuyel hual.
-  teach: zahelan vozuyel hual. ; zahelan vozuyel huam. ; zazozon vowurol herulal hual. ; zazozon vowurol herulal huam.
+  teach: zahelan vozuyel hual. ; zahelan vozuyel huam. ; zazozon vowurol herulal hual. ; zazozon vowurol herulal huam. ; zalazun vuvuvul hanurul hual. ; zalazun vowurol hanurul huam.
 -->
 
 To say a claim holds at every time, use **`hual`**, the restrictor with the two vowels `u` then `a`. It works like the join `zual` *everything* ([everything](joins.md#everything-ua)): on its own it covers every time, and items before it are the ones left out. (cue: think of `u` as *undo*, then `a` as *add*)
@@ -367,6 +367,12 @@ With no occasion before it, `ham` is the open form of *never*:
 > "Alazun never walks, as far as I know."
 
 The table's second row is the same choice for [always](#always-hual): closed `hual`, with or without exceptions, and open `huam`, which leaves room for exceptions you haven't listed.
+
+> `zalazun vowurol hanurul huam.`
+>
+> z-Alazun | v-walk | h-night | h-always-except.open
+>
+> "As a rule Alazun walks, except at night." (night is one exception, and there may be others)
 
 Listed occasions make a command a standing order too, as `hual` does. The listener does it each time one of its occasions comes, so here they walk each time it starts to rain:
 

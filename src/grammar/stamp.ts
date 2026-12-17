@@ -44,6 +44,7 @@ export const WORDS_ONLY: ReadonlySet<string> = new Set([
   "classAnchor",
   "why",
   "title",
+  "noTeaching",
 ]);
 
 /** The block lines whose fact is only words (`note: …`), which a comparison leaves out (see {@link WORDS_ONLY}). */

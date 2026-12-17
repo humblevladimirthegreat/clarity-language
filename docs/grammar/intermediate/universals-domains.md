@@ -50,7 +50,7 @@ A generic pronoun says *one* or *people* as a rule. A word after the join can na
 <a id="every-k"></a>
 <!-- Agent summary: *every K* = `zual` + the kind right after it on `/ɡ/` (`zual gogozel` = every cat); an item before the join is the leftover, *everything but X* (`zogozel zual`); the same `ua` join does both. Standalone `zual` = *everything* / *everyone*. `zuam` + kind = open, *every K, as far as I know* ≈ *K in general*; `zuan` + kind = the kind itself. The kind word after the `ua` join takes no `-x`. Plain verb = one by one (`zual gogozel vehohel.` = each cat sits); all together = collective `-x` on the verb (`zual gogozel vehohelx.`). The phrase covers the Ks the situation is about; an extra-noun hook after the kind is a clause extra that places the act and leaves the Ks that count unchanged (`zual gogozel el blohahal vehohel.`). *No K* = `zul` + kind (`zul gogozel vehohel.`); with `vuzuvem` = *there is no K* (`zul godozel vuzuvem.`). Near miss: `zodozel zul`, dog before the join = *not a dog*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #universals-domains-generics | rows e8a33480ab92 | prose 2e42ffad60cf | first stamp by agent 2026-12-12
+stamp: #universals-domains-generics | rows 0a65f85539e3 | prose 2e42ffad60cf | confirmed by agent 2026-12-17, prose unchanged
 rows: 3 (src/grammar/joins/universals.ts)
 form u
 row shared.kind | partner | allowed
@@ -60,13 +60,14 @@ row shared.kind | partner | allowed
   reads: link | key shared:kind
   also cites: set-joins.md#set-joins-with-one-item-or-none
   accept: zual gogozel vezuvel.
-  teach: yol duel gogozel vohurol.
+  teach: yol duel gogozel vohurol. ; zual gogozel vehohel.
 row pluralKindAfterUniversal | partner | allowed | rejects pluralKindAfterUniversal
   slot: g plural
   partner: before {parser.KIND_SERIES} [forbidden, adjacent]
   at: afterListJoin
   also cites: set-joins.md#set-joins-with-one-item-or-none
   accept: zual gogozel vezuvel.
+  teach: zual gogozel vehohel. ; yol duel gogozel vohurol.
   reject: zual gogozelx vezuvel.
 row scope.joinSeries.u.kind | partner | allowed
   slot: root u -l

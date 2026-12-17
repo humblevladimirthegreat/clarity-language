@@ -198,6 +198,7 @@ export const grammar = {
         "zahelan veruvol. xahom er zalazun vezuvel.",
         "zazozon vowurol xam al el ol zalazun vezuvel.",
         "zahelan veruvol. xahom al el ol zalazun vezuvel.",
+        { text: "al blohahal zazozon vowurol.", teach: true },
       ],
       reject: [],
       differ: [["zahelan veruvol. al xahom zalazun vezuvel.", "zahelan veruvol. xahom al zalazun vezuvel."]],
@@ -224,6 +225,9 @@ export const grammar = {
         { anchor: "hooks.md#discourse-hooks", quote: "the vowels keep their meanings: add, say another way, replace, take out" },
         { anchor: "discourse-hooks.md#discourse-placements", quote: "a later clause can take a run of discourse hooks right after the join, each keeping its meaning" },
       ],
+      noTeaching: {
+        "hooks.md#discourse-hooks": "hooks.md#discourse-hooks teaches one glue hook at the front of a sentence; a run of two hooks after a clause join comes in discourse-hooks.md#discourse-placements, which shows it",
+      },
       accept: [{ text: "zazozon vowurol xam al el zalazun vezuvel.", teach: true }, "zazozon vowurol xam el al zalazun vezuvel."],
       reject: [],
       same: [["zazozon vowurol xam al el zalazun vezuvel.", "zazozon vowurol xam el al zalazun vezuvel."]],
@@ -251,6 +255,9 @@ export const grammar = {
         { anchor: "discourse-hooks.md#discourse-placements", quote: "not before it" },
         { anchor: "hooks.md#including", quote: "a hook that ends its clause, with no B on its right, is not a sentence" },
       ],
+      noTeaching: {
+        "hooks.md#including": "it only forbids a hook with nothing on its right; hooks.md#including shows the hook with B after it (`zuvayal al zazozon vowurol.`), which token.hook witnesses there",
+      },
       accept: [{ text: "zazozon vowurol xam al zalazun vezuvel.", teach: true }, "zazozon vowurol aor xam zalazun vezuvel.", "zazozon vowurol al blazozon xam zalazun vezuvel.", "zazozon vowurol bazozon ar."],
       reject: ["zazozon vowurol al xam zalazun vezuvel.", "zazozon vowurol el xal zalazun vezuvel.", "zazozon vowurol xam zalazun vezuvel am xam zazozon vowurol.", "zazozon vowurol bazozon al.", "zazozon vowurol al."],
     },
@@ -417,7 +424,7 @@ export const grammar = {
         { anchor: "discourse-hooks.md#discourse", quote: "`or …` says an earlier point again." },
         { anchor: "discourse-hooks.md#discourse", quote: "`er …` returns to it" },
       ],
-      accept: ["zahelan veruvol. {member} zalazun vowurol.", "zazozon vowurol xam {member} zalazun vezuvel."],
+      accept: ["zahelan veruvol. {member} zalazun vowurol.", "zazozon vowurol xam {member} zalazun vezuvel.", { text: "zazozon vezuvel. aol zalazun vezuvel.", teach: true }, { text: "zalazun vezuvel. al zazozon vowurol.", teach: true }, { text: "zalazun vowurol. al zazozon vowurol.", teach: true }],
       reject: [],
       differ: [["zahelan veruvol. {member} zalazun vowurol.", "zahelan veruvol. {other} zalazun vowurol."]],
     },
@@ -448,7 +455,7 @@ export const grammar = {
         { anchor: "hooks.md#discourse-hooks", quote: "After `el` the new claim replaces the old one, so use the same `el …` for *actually* when you correct what someone expected." },
         { anchor: "discourse-hooks.md#discourse", quote: "`er …` returns to it, and `el …` in the same place would replace the last claim" },
       ],
-      accept: [{ text: "zalazun vezuvel. el zazozon vowurol.", teach: true }, "zazozon vowurol xam el zalazun vezuvel."],
+      accept: [{ text: "zalazun vezuvel. el zazozon vowurol.", teach: true }, "zazozon vowurol xam el zalazun vezuvel.", { text: "zazozon vowurol. el zalazun vezuvel.", teach: true }],
       reject: [],
     },
     {
@@ -466,7 +473,10 @@ export const grammar = {
         { anchor: "hooks.md#discourse-hooks", quote: "What was already said plays A's role and the whole new sentence is B" },
         { anchor: "discourse-hooks.md#discourse", quote: "`om …` gives one way to reword the last claim, `em …` gives one possible replacement for it, and `um …` gives one exception among others." },
       ],
-      accept: ["zahelan veruvol. em zazozon vowurol.", "zazozon vowurol xam em zalazun vezuvel."],
+      noTeaching: {
+        "hooks.md#discourse-hooks": "hooks.md#discourse-hooks teaches only the four `-l` glue hooks; the `-m` glue hooks come in discourse-hooks.md#discourse, which shows `em`",
+      },
+      accept: ["zahelan veruvol. em zazozon vowurol.", "zazozon vowurol xam em zalazun vezuvel.", { text: "zalazun vezuvel. em zazozon vowurol.", teach: true }],
       reject: [],
     },
     {
@@ -494,7 +504,7 @@ export const grammar = {
         { anchor: "hooks.md#discourse-hooks", quote: "`ul …` makes an exception to the claim before it." },
         { anchor: "discourse-hooks.md#discourse", quote: "`ul`: *Except, …*" },
       ],
-      accept: ["zahelan veruvol. ul zazozon vowurol.", "zazozon vowurol xam ul zalazun vezuvel."],
+      accept: ["zahelan veruvol. ul zazozon vowurol.", "zazozon vowurol xam ul zalazun vezuvel.", { text: "zuvayal vowurol. ul zalazun vowurol vul.", teach: true }],
       reject: [],
     },
     {
@@ -512,7 +522,10 @@ export const grammar = {
         { anchor: "hooks.md#discourse-hooks", quote: "What was already said plays A's role and the whole new sentence is B" },
         { anchor: "discourse-hooks.md#discourse", quote: "`om …` gives one way to reword the last claim, `em …` gives one possible replacement for it, and `um …` gives one exception among others." },
       ],
-      accept: ["zahelan veruvol. um zazozon vowurol.", "zazozon vowurol xam um zalazun vezuvel."],
+      noTeaching: {
+        "hooks.md#discourse-hooks": "hooks.md#discourse-hooks teaches only the four `-l` glue hooks; the `-m` glue hooks come in discourse-hooks.md#discourse, which shows `um`",
+      },
+      accept: ["zahelan veruvol. um zazozon vowurol.", "zazozon vowurol xam um zalazun vezuvel.", { text: "zuvayal vowurol. um zalazun vowurol vul.", teach: true }],
       reject: [],
     },
     {
@@ -530,6 +543,9 @@ export const grammar = {
         { anchor: "hooks.md#discourse-hooks", quote: "What was already said plays A's role and the whole new sentence is B" },
         { anchor: "discourse-hooks.md#discourse", quote: "`ur …` drops the last point" },
       ],
+      noTeaching: {
+        "hooks.md#discourse-hooks": "hooks.md#discourse-hooks is before the hook `-r` is taught (in-clause-hooks.md#hook-resume); discourse-hooks.md#discourse shows `ur` glue",
+      },
       accept: [{ text: "zazozon vowurol. ur zalazun vezuvel.", teach: true }, "zazozon vowurol xam ur zalazun vezuvel."],
       reject: [],
     },

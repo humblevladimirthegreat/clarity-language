@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { lintPracticeItems } from "./practice-item-rules.js";
+import { taughtBy } from "../grammar/taught-rejections.js";
+import { ConstructionError } from "../parse/enforce.js";
+import { parseWithTables } from "../parse/parse-core.js";
 import { houseTables, PRACTICE } from "./practice-fixtures.js";
 
 const tables = houseTables();
@@ -75,6 +78,16 @@ describe("lintPracticeItems", () => {
     assert.deepEqual(lint(PRACTICE.replace("<!-- lint: error -->`zazozon dalazun vayebel.`", "<!-- lint: error -->`zalazun dazozon.`")), []);
   });
 
+  it("fails a rejected Fix it form whose rejection is taught only on a later page", () => {
+    const md = PRACTICE.replace("<!-- lint: error -->`zazozon dalazun vayebel.`", "<!-- lint: error -->`zalazun dazozon.`");
+    const rejection = rejectionIdOf("zalazun dazozon.");
+    assert.ok(rejection, "the fixture's wrong form raises a rejection id");
+    const order = ["fixture.md", "later.md"];
+    const taughtOn = (page: string) => taughtBy(new Map([[rejection, new Set([page])]]), order, "fixture.md");
+    assert.match(lintPracticeItems(md, tables, { rejectionTaught: (id) => taughtOn("later.md")(id, undefined) }).map((f) => f.detail).join("\n"), /Fix it 1: the wrong form raises `[^`]+`.*no row teaches on this page or an earlier one/);
+    assert.deepEqual(lintPracticeItems(md, tables, { rejectionTaught: (id) => taughtOn("fixture.md")(id, undefined) }), []);
+  });
+
   it("throws a crash in the parser instead of reporting the form as not parsing", () => {
     for (const heading of ["#### Fix it", "#### What changes"])
       assert.throws(() => lintPracticeItems(onlySection(heading), broken), /broken tables/, heading);
@@ -85,3 +98,14 @@ describe("lintPracticeItems", () => {
     assert.match(lint(PRACTICE.replace("z-Alazun | v-sit\n\n", "")).join("\n"), /needs a morph line for each sentence/);
   });
 });
+
+/** The rejection id a form raises, or undefined. */
+function rejectionIdOf(text: string): string | undefined {
+  try {
+    parseWithTables(text, tables);
+  } catch (error) {
+    if (error instanceof ConstructionError) return error.rejection;
+    throw error;
+  }
+  return undefined;
+}

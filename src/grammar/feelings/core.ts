@@ -56,7 +56,10 @@ export const grammar = {
         { anchor: "feelings.md#emotion-compose", quote: "Prescription `the` is advice, not a feeling, so it takes no urge." },
         { anchor: "sakes.md#word-shape", quote: "The ending is `-l`, `-m`, or `-r`, on the one scale of how long the effect lasts, and never `-n`." },
       ],
-      accept: ["zobewom guwathamel.", "zobewom guwathamer.", "thudathumum."],
+      noTeaching: {
+        "sakes.md#word-shape": "Its sakes.md#word-shape cite states the sake ending; the emotion tail is taught later, at how-you-feel.md#feeling-word, so that section can show no feeling word.",
+      },
+      accept: ["zobewom guwathamel.", "zobewom guwathamer.", "thudathumum.", { text: "zobewom guwathamoem.", teach: true }],
       reject: ["zobewom guwathemol.", "zobewom guwathamon.", "thudathemem.", "thudathumun.", "thudathumen."],
     },
     // ---- reservation: a second `bl-` word after a feeling word (`enforceLocks`, enforce-word.ts: a `bl-` word with

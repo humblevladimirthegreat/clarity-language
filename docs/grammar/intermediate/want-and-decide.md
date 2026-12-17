@@ -45,7 +45,7 @@ English *I want to*, *I've decided to*, and *Alazun wants to* say what someone w
 <a id="desire"></a>
 <!-- Agent summary: WANT = `thalo` + ending as a `/th/` stance word before the ordinary verb: the speaker wants the act; no claim that the act happens. `zazozon vowurol.` (Azozon walks) vs `zazozon thalom vowurol.` (I want Azozon to walk); own act: `zuwen thalom vowurol.` (I want to walk). With nothing else marked the want is the speaker's; someone else's want is their view → a holder says whose it is and how you know it. Wanting a person or thing → name the act that would get it, the person or thing in `/d/`: `zuwen thalom dazozon vayebel.` Ending = how long the wanting lasts, the settled-to-passing scale read as duration: `thalol` (`-l`) a want that keeps coming back; `thalom` (`-m`) the middle, *these days*, holds through this stretch of life, the form when unsure (knowing.md#when-unsure); `thalor` (`-r`) a want that will pass, a whim; `-n` → ordinary proper name. Contrast set: `zalazun thalol vozuyel.`, `zalazun thalom vozuyel.`, `zalazun thalor vozuyel.` WANT + PLAN stack, WANT first: `zuwen thalol thagom vowurol.` *Against my wishes* = WANT after the hook `uom`, and then the event is claimed: `zazozon vowurol uom thalom.`; someone else's wishes → a holder between `uom` and WANT. Near misses: `zazozon theguyom vowurol.` (hopefully) = hope about whether a claim turns out true, `thalom` = wanting the act itself; a motive says which sake the act serves, not that it is wanted; SEEKING among a feeling's stacked urges = turning toward someone for comfort, not a plain want. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #want | rows 351ea612d160 | prose 3f561f557642 | confirmed by agent 2026-12-14, prose unchanged
+stamp: #want | rows 6058d772e641 | prose 3f561f557642 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/intention/core.ts)
 form thalol = WANT-lasting | job wantLasting | set overlay.want
 form thalom = WANT-these-days | job wantTheseDays | set overlay.want
@@ -56,6 +56,7 @@ row overlay.want.th | word | allowed | each member of overlay.want
   prefer: slot late
   also cites: review-intermediate.md#intermediate-pick-one
   accept: zuwen th{member} vowurol.
+  teach: zazozon thalol vowurol. ; zazozon thalom vowurol.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *Reach: [the whole claim](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Part of the claim](/clause#which-covers-which) · Doubling: [with another of its kind, the earlier covers the later](/clause#which-covers-which)*
@@ -159,7 +160,7 @@ For someone else's wishes, a [holder](holder.md#naming-a-holder) goes between `u
 <a id="decision-mood"></a>
 <!-- Agent summary: DECISION = `thoge` + ending as a `/th/` stance word before the ordinary verb: the speaker has made a choice; the speaker's when nothing else is marked; no claim that the act happens. `zuwen thogem vozuyel.` = I've decided to sing. As a plain noun or verb the root keeps its own meaning (`zogel` a checkmark, `vogel` to check / tick). DECISION ≠ PLAN: PLAN (`zuwen thagom vozuyel.`) = how fully planned, about a later act; DECISION = how readily the choice may change, carries no time (fits before the act and during it), takes no `/b/`, not even a time offset; act still ahead → add PLAN. ≠ a say word on yourself: `zuwen vowurol hwuzal.` (a promise others can hold you to) vs `zuwen thogel vowurol.` (a choice only you can see). Ending = how final the decision is, not how long the act lasts; the two ends of the settled-to-passing scale, as changeability on an unmet sake: `thogel` (`-l`) irreversible, *for good*; `thoger` (`-r`) temporary, *for now*; `thogem` (`-m`) leaves how final unstated, the form when unsure whether it is final (knowing.md#when-unsure); from the speaker it suggests the decision can still change (else `thogel`), an implicature like *no backups yet* on the speaker's own PLAN, not a claim; `-n` → ordinary name. Contrast: `zuwen thogel vozuyel.` vs `zuwen thoger vozuyel.` Stacked, the earlier covers the later (clause#which-covers-which); the usual order is WANT, PLAN, DECISION: `zuwen thagom thogel vowurol.`, `zuwen thalol thagom thogel vowurol.`; turned around, they still read in the order said: `zuwen thogel thagom vowurol.` = I've firmly decided to plan to walk, `zuwen thagom thalom vowurol.` = I plan to want to walk; PLAN and DECISION endings both run `-l` most settled → `-r` most passing: `zuwen thagor thoger vowurol.` *Against my decision* = DECISION after the hook `uom`: `zazozon vowurol uom thogem.`, `zuwen vowurol uom thogel.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #decision-revisability | rows f934ca8c89fc | prose 3e7c356042bb | confirmed by agent 2026-12-14, prose changed
+stamp: #decision-revisability | rows 7c71cd30642c | prose 6a88d41b6035 | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/intention/core.ts)
 form thogel = DECISION-irreversible | job decisionIrreversible | set overlay.decision
 form thogem = DECISION | job decision | set overlay.decision
@@ -170,6 +171,7 @@ row overlay.decision.th | word | allowed | each member of overlay.decision
   prefer: slot late
   also cites: review-intermediate.md#intermediate-what-changes
   accept: zuwen th{member} vowurol.
+  teach: zuwen thogel varal. ; zuwen thogem vozuyel.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *Reach: [the whole claim](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Part of the claim](/clause#which-covers-which) · Doubling: [with another of its kind, the earlier covers the later](/clause#which-covers-which)*

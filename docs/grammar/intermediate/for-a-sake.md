@@ -39,7 +39,7 @@ English *for the sake of …* says what an act is for. Ageben says it with one s
 <a id="sake-preference"></a>
 <!-- Agent summary: Motive (*doing it for a sake*: why the act is happening, a description and not a *should*) = a `/th/` word on the clause: sake root + mid-word `th` + `o` + ending: `zuwen vezuyol thawethom.` (I talk to feel connected). Ending = time horizon, the one *how long the effect lasts* scale of met and unmet, a gloss of the ending traits (knowing#ending-traits): `…thol` pinned, lasting (serves the sake over time), `…thom` open, *for a while* (a stretch: this week, this project; the one to say when unsure, knowing#when-unsure), `…thor` displaced, immediate (right away): `zuwen vezuyol thawethol.` vs `zuwen vezuyol thawethor.` Neither end is better. Usual reason → add `hual` after the motive word. The reason is yours: on someone else's act the word names what the act serves for you, `zazozon vezuyol thawethom.` ≈ Azozon talks, and to me it is about feeling connected; no form says a reason belongs to whoever is acting. vs prescription `the`: `zazozon vezuyol thawethem.` = the act ought to serve the sake, not that it is happening. On `/ɡ/` after a noun, `tho` = your noun's purpose: `zewal gawethom.` (my gift is for relatedness). Other jobs of English *for*: an event you aim at → so that (`thovam`), not a sake; the other side of a swap → exchange (`heham`); acting for someone → proxy (`hanem`); a reason held to keep a cost off → a *so that … not* dependent. The situation prompts the reason → because hinge, the situation as `/b/`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #motive-tho-time-horizon | rows fbcbe84525ce | prose dc3ddeae08e7 | confirmed by agent 2026-12-14, prose changed
+stamp: #motive-tho-time-horizon | rows 5b258523c57b | prose dc3ddeae08e7 | confirmed by agent 2026-12-17, prose unchanged
 rows: 4 (src/grammar/sakes/stances.ts)
 form stance.o / ending.o.l / ending.o.m / ending.o.r | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.stance.o | word | allowed
@@ -51,7 +51,7 @@ row sake.ending.o.l | word | allowed
   slot: root ending.o.l {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: for-a-sake.md#which-ending-table
   accept: zuwen vezuyol thawethol.
-  teach: zuwen vezuyol thawethol.
+  teach: zuwen vezuyol thawethol. ; thawethol
 row sake.ending.o.m | word | allowed
   slot: root ending.o.m {parser.SAKE_FEATURE_CONSTRUCTIONS}
   accept: zuwen vezuyol thawethom.
@@ -163,14 +163,21 @@ To remember the vowels, think of how much of the sake is in. With `a` the payoff
 
 On `the`, use `-l` for an invitation, `-m` for unasked advice, and `-r` for a tryout. If none of the three applies, drop `the`. On `tha`, `thu` and `tho`, say `-m`, the open ending, when you can't tell which ending fits ([when unsure](/knowing#when-unsure)).
 
+> `zalazun vazuvol thobathem blwuzor.`
+>
+> z-Alazun | v-swim | [th-physical-ought-unasked | bl-←episode-agent.self]
+>
+> "Alazun ought to swim; it would do their body good." (unasked advice)
+
 ### Where the sake word goes {#attachment-sites}
 <!-- Agent summary: Where a sake word attaches, by its role letter. `/ɡ/` after a noun of yours: `tha` praise (serves the sake), `thu` criticism (detracts from it), `tho` the noun's purpose; `gl-` + sake word = the same adjective before the noun (`glawethal zewal`). `/w/` sake word immediately before `goyom` = the same stances on a noun that is not yours: `zewal gawethal.` (my gift) vs `zewal wawethal goyom.` (the gift); before another adjective = the stance on that one property, `zedudal wodetham gohamul` (pleasantly hot). `/th/` on the clause: `tha` the event serves the sake, `thu` the event detracts from it, `the` prescription, `tho` motive. A `/w/` word before a sake word on `/ɡ/` is not the sake: it grades that adjective (`zewal welazem gawethal`, very relatedness-serving). `the` on `/th/` only (it is about an act; a noun is not an act); what a noun is for → `tho`. Several sakes → several `/ɡ/` or `/th/` words, one sake each: `zuwen vezuyol thuwathal thawethom.` The noun or verb described keeps its own ending (concrete or abstract). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #attachment-sites | rows a0ad0102ac9a | prose 49871c364b21 | first stamp by agent 2026-12-12
+stamp: #attachment-sites | rows aa05c1a36613 | prose a33183c65334 | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/sakes/stances.ts)
 row prescriptionSlot | word | allowed | rejects prescriptionSlot
   slot: th
   accept: zahelan vozuyel thobathel blwuzor.
+  teach: zazozon vezuyol thawethem.
   reject: zewal gawethel.
 -->
 
@@ -211,6 +218,12 @@ Before any other adjective, the `/w/` sake word is about that one property: `zed
 The last row of the table is a different case. A `/w/` word before a sake word on `/ɡ/` grades that adjective, as the [degree word](/clause#adjective-detail-w) `welazem` *very* does in `zewal welazem gawethal`. A `/w/` sake word immediately before `goyom` is the sake itself.
 
 Prescription `the` goes on `/th/` only: it is about an act, and a noun is not an act. For what a noun is *for*, use `tho`.
+
+> `zazozon vezuyol thawethem.`
+>
+> z-Azozon | v-tell | th-relatedness-ought-unasked
+>
+> "Azozon ought to talk; it would help me feel connected." (unasked advice)
 
 For several sakes, write several `/ɡ/` or `/th/` words (`guwathal gawethal`), one sake each. The noun or verb the sake word describes keeps its own ending, which says whether it is concrete or abstract.
 

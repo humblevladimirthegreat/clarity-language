@@ -27,6 +27,9 @@ export const grammar = {
         { anchor: "joins.md#right-close", quote: "because the join is the only word that says how the items combine" },
         { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "The marker goes only before `zoem`." },
       ],
+      noTeaching: {
+        "joins.md#right-close": "joins.md#right-close states only why a join is needed; the /w/ word before a join is taught at comparatives.md#equatives-oe-shared-scale, where its teaching witness stands.",
+      },
       accept: [{ text: "zazozon zalazun wohevem zoem gamahum.", teach: true }],
       reject: [
         { text: "zazozon zalazun wohevem zoel gamahum.", rejection: "unpickedEnding" },

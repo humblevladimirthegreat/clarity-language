@@ -155,6 +155,9 @@ export const grammar = {
         // A person before `gegunum` + its `bl-` word is a meaning the parser cannot see (grammar-tables.md#settling, rule 2).
         { anchor: "social-ties.md#genitive", quote: "`gegunum` after a person is odd in the same way: `zazozon gegunum blalazun vowurol.` says that Alazun owns Azozon, and people are not owned." },
       ],
+      noTeaching: {
+        "clause.md#extra-nouns": "clause.md#extra-nouns names /ɡ/ as a host letter, but no /ɡ/ relation word is taught by then (gewem comes at relations.md#likeness), so no example here can show a bl- word after a /ɡ/ host.",
+      },
       accept: [{ text: "zalazun gorel blazozon.", teach: true }, { text: "zazozon gorel blebayol.", teach: true }, "zalazun gorem blazozon.", { text: "zazozon gegunum blalazun vowurol.", teach: true }],
       reject: [],
     },
@@ -175,7 +178,7 @@ export const grammar = {
           quote: "With no `bl-` word after it, `gorem` points back the way `gorel` does: *basically the same one already mentioned*.",
         },
       ],
-      accept: ["zalazun danal gorem varuyol.", "zalazun gorem."],
+      accept: ["zalazun danal gorem varuyol.", "zalazun gorem.", { text: "zahelan danal gorem varuyol.", teach: true }],
       reject: [],
     },
 

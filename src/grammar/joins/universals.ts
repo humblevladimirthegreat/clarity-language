@@ -19,7 +19,7 @@ export const grammar = {
         { anchor: "universals-domains.md#universals-domains-generics", quote: "For English *every cat*, write the *everything* join `zual` and put the kind right after it, as an adjective on `/ɡ/`." },
         { anchor: "set-joins.md#set-joins-with-one-item-or-none", quote: "Put a kind right after `zuel` on `/ɡ/`, as after `zual`, and `zuel gogozel` is *any cat (goes)*: a free choice over the kind, where every cat is an acceptable pick." },
       ],
-      accept: ["zual gogozel vezuvel.", "zuam gogozel guzemel.", "zuel gogozel vezuvel.", { text: "yol duel gogozel vohurol.", teach: true }],
+      accept: ["zual gogozel vezuvel.", "zuam gogozel guzemel.", "zuel gogozel vezuvel.", { text: "yol duel gogozel vohurol.", teach: true }, { text: "zual gogozel vehohel.", teach: true }],
       reject: [],
     },
     // The shared `/ɡ/` word after a join in parser.KIND_SERIES takes no plural `-x` (`enforceShared`,
@@ -38,7 +38,7 @@ export const grammar = {
         { anchor: "universals-domains.md#universals-domains-generics", quote: "The kind word after the `ua` join takes no `-x`, because *every cat* already covers every member." },
         { anchor: "set-joins.md#set-joins-with-one-item-or-none", quote: "The kind word takes no `-x`, because *any cat* offers the cats one pick at a time, so the kind stays singular." },
       ],
-      accept: ["zual gogozel vezuvel.", "zul gogozelx vezuvel.", "zuol gogozelx vezuvel."],
+      accept: ["zual gogozel vezuvel.", "zul gogozelx vezuvel.", "zuol gogozelx vezuvel.", { text: "zual gogozel vehohel.", teach: true }, { text: "yol duel gogozel vohurol.", teach: true }],
       reject: ["zual gogozelx vezuvel.", "zuam gogozelx vezuvel.", "zuan gogozelx gedozem.", "zuel gogozelx vezuvel.", "yol duel gogozelx vohurol."],
     },
     // *No K*: closed `zul` with no items + a shared `/ɡ/` kind binds as *every K* does; its denial rides in the binder
@@ -117,6 +117,9 @@ export const grammar = {
         { anchor: "universals-domains.md#bound-tags", quote: "`zual gogozel zwal` is *every cat, each one A*, and a `zwar` after it is the cat named on that turn." },
         { anchor: "universals-domains.md#bound-tags", quote: "Tags follow [scope by order](/joins#everything-ua), the rule that a phrase like *every dog* reaches from where it stands to the end of its sentence." },
       ],
+      noTeaching: {
+        "tag-pronouns.md#naming-with-a-tag": "tag-pronouns.md#naming-with-a-tag only points ahead to a tag after a zual / zuam / zul fence; that bound tag is taught at universals-domains.md#bound-tags, which shows its witnesses.",
+      },
       accept: [{ text: "zual gogozel zwal vezuvel thohem blarl zwar guzemel.", teach: true }, { text: "zual gogozel zwal dual gogozel dwol vayebel.", teach: true }, "zuam gogozel zwal vezuvel."],
       reject: [],
     },

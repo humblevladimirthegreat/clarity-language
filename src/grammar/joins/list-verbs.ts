@@ -57,7 +57,7 @@ export const grammar = {
         { anchor: "list-verbs.md#list-verbs", quote: "After `ven` the peanuts are the only pick." },
         { anchor: "list-verbs.md#list-verbs", quote: "These ten are ten different acts, so there is no fallback among them: pick by what was done." },
       ],
-      accept: ["zazozon duwedal v{member}."],
+      accept: ["zazozon duwedal v{member}.", { text: "zazozon daledel van.", teach: true }],
       reject: [],
       // each member against every other
       differ: [["zazozon duwedal v{member}.", "zazozon duwedal v{other}."]],

@@ -30,42 +30,47 @@ Hooks already give you *in*, *from*, and *toward*; the other places on this page
 ### Between, across, around {#locative-relations}
 <!-- Agent summary: *in* / *on* / *at* / *from* / *toward* / *through* / *out of* = extra-noun hooks (hook + landmark in a `bl-` word). From and to = one hook per landmark, source before goal (`zazozon ul blezahol vowurol oel bledavol.`; with goal hook `el`, `zazozon ul blohahal vowurol el blezahol.` = to a station; with `al`, `zalazun ual blohahal veruvol al bledavol.` = into a train). The hook keeps its place meaning and the verb says whether anything moves: after a verb of motion `el` = the point reached, `al` = the place it ends up inside, `oel` = only the heading. Hook on a noun = *the guard in a bank*, no *who*-clause (`zagayul al blabahal vehohel.`). *Between*, *across*, *around* = relation root + landmark in a `bl-` word right after it, the shape of `hewem` + `bl-`; `/h/` form on the verb, `/ɡ/` form on a noun. The `/h/` form goes anywhere an adverb may, its landmark right after it; usual place = right before the verb (`zalazun hedam bledavol blezahol bal vehohel.` = `zalazun vehohel hedam bledavol blezahol bal.`). One host rule (clause#role-letters, linked): both take their landmark in a `bl-` word right after them; a relation root names what it describes by its role letter (`hedam` the act, `gedam` the noun), a hook by its position (on a noun, after the verb, right after another landmark). `hedam` / `gedam` between: both landmarks as one join, each item in `bl-`, join word bare or `bl-` (`zalazun vehohel hedam bledavol blezahol bal.`, `zazozon gedam bledavol blezahol bal vehohel.`); not the hook `uol`, which is a range with both ends out between two same-role phrases and *against* before a `bl-` word. Everything in `bl-` after the relation word = one landmark; a join or plural fills it whole, no relation word per landmark; a join with no items before it takes `bl-` itself (`hewem blar`, `hewem blal`). `hohom` / `gohom` across: edge to far edge (street, river) vs hook `uel` through the inside (crowd, tunnel): `zazozon vowurol hohom blezahol.` vs `zazozon vowurol uel blezahol.`. `hevam` / `gevam` around: on all sides of one landmark (`zogozelx vehohel hevam bledavol.`) vs `em` near = only close (`zogozelx vehohel em bledavol.`). Plain nouns: `zedal` sandwich, `zohol` bridge, `zeval` carousel. Plain `/b/` = the recipient, never a landmark: hooks#landmark-test, linked, not restated. Cues: same roots as `edal` *sandwich*, `ohol` *bridge*, `eval` *carousel*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #locative-relations | rows 94a23fb2d379 | prose 8a64a6410708 | first stamp by agent 2026-12-12
+stamp: #locative-relations | rows 3cdbfdc1a3a0 | prose 8c13704a9f83 | confirmed by agent 2026-12-17, prose unchanged
 rows: 4 (src/grammar/joins/relations.ts)
 row sentence.hUnitRule.boundJoinTail | placement | allowed
   slot: h|th
   template: [list] host:h|th first:b members:b* join:(b {parser.JOIN_SERIES})
   at: hosted
   accept: zazozon han blalazun blahelan bal vowurol.
+  teach: zalazun vehohel hedam bledavol blezahol bal.
   reject: zazozon han blalazun blahelan vowurol. (blNoHost)
 row sentence.gPackage.boundJoinTail | placement | allowed
   slot: g
   template: [list] host:g first:b members:b* join:(b {parser.JOIN_SERIES})
   at: hosted
   accept: zugedal gan bluwedal blugedam bal.
+  teach: zazozon gedam bledavol blezahol bal vehohel.
   reject: zugedal gan bluwedal blugedam. (blNoHost)
 row sentence.boundJoinTail.B | placement | allowed
   template: [list] members:b*
   at: hosted
   accept: zugedal gan bluwedal blugedam bal.
+  teach: zalazun vehohel hedam bledavol blezahol bal.
   reject: zazozon han blalazun bahelan bal vowurol. (blListItem)
 row sentence.boundJoinTail.JoinB | placement | allowed
   template: [list] join:(b {parser.JOIN_SERIES})
   at: hosted
   accept: zugedal gan bluwedal bal.
+  teach: zalazun vehohel hedam bledavol blezahol bal.
   reject: zugedal gan bluwedal blugedam. (blNoHost)
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #locative-relations | rows 842a2c4bfdeb | prose 8a64a6410708 | first stamp by agent 2026-12-12
+stamp: #locative-relations | rows 31c7d59235ec | prose 8c13704a9f83 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/joins/lists.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row slot.boundJoin | word | allowed
   slot: b {parser.JOIN_SERIES}
   reads: structure | key slot:boundJoin
   accept: zazozon vowurol hewem blal.
+  teach: hewem blal
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #locative-relations | rows 311befb2ae20 | prose 8a64a6410708 | first stamp by agent 2026-12-12
+stamp: #locative-relations | rows 311befb2ae20 | prose 8c13704a9f83 | confirmed by agent 2026-12-17, prose unchanged
 rows: 2 (src/grammar/relations/of-and-locative.ts)
 form hedam / gedam = between | job between | set overlay.locative
 form hohom / gohom = across | job across | set overlay.locative

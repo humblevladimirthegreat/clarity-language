@@ -41,7 +41,7 @@ Some parts of a sentence aren't ordinary Ageben words: a quote of what someone s
 <a id="writing-vs-speech"></a>
 <!-- Agent summary: cite = role letter + `[…]` around quoted wording (what someone said, a title, a proverb as words). The whole span fills one role: `d[azozon]` = direct object of *said*. A quoted sentence keeps a role letter on each word inside; in the outer sentence the quote has only the letter before the bracket: `zazozon d[zalazun vezuvel] vezuyol.` = Azozon said "Alazun sleeps." A cite is a closed box: a word outside applies to the quote as a whole, never to the words inside, and nothing inside applies outside. Cue: `[…]` like quote marks. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #writing | rows 7a6ebb576e2a | prose 7d558c189538 | confirmed by agent 2026-12-16, prose unchanged
+stamp: #writing | rows d7bead969755 | prose 7d558c189538 | confirmed by agent 2026-12-17, prose unchanged
 rows: 9 (src/grammar/spans/core.ts)
 family quote | seat body | order text | forms unit:writingSpan/nested
   in a short reply: carried
@@ -55,7 +55,7 @@ row sentence.npPackage.WritingSpan | placement | allowed
   prefer: realizer quoteRoleWord
   also cites: spans.md#writing, quote-contents.md#topic-quotes
   accept: zazozon d[azozon] vezuyol.
-  teach: zazozon d[azozon] vezuyol. ; zazozon d[zalazun vezuvel] vezuyol.
+  teach: zazozon d[azozon] vezuyol. ; zazozon d[zalazun vezuvel] vezuyol. ; zalazun d[xodozel zalen gamezem] vezuyol.
 row token.writingSpan | word | allowed
   reads: structure | key wordFamily:writingSpan
   also cites: spans.md#loans
@@ -79,7 +79,7 @@ row span.mark.~ | word | allowed
   reads: structure | key wordFamily:writingSpan
   also cites: spans.md#exact-approximate-proper, spans.md#exact-approximate-proper, spans.md#loans
   accept: zalazun d~[zazozon vozuyel] varuyol.
-  teach: zalazun d~[zazozon vozuyel] varuyol. ; zahelan d~@[onuren alazun] vozuyel.
+  teach: zalazun d~[zazozon vozuyel] varuyol. ; zahelan d~@[onuren alazun] vozuyel. ; zazozon d~<kimchi> vayebel.
 row span.mark.@ | word | allowed
   reads: structure | key wordFamily:writingSpan
   also cites: spans.md#exact-approximate-proper, spans.md#loans
@@ -200,6 +200,12 @@ The marks are the same as on a cite. No mark gives the exact spelling, `~` goes 
 > z-Azozon | d-NAME.OPAQUE["Sam"] | v-see
 >
 > "Azozon saw Sam." (a foreign name)
+
+> <code>zazozon d~&lt;kimchi&gt; vayebel.</code>
+>
+> z-Azozon | d-OPAQUE.about["kimchi"] | v-see
+>
+> "Azozon saw kimchi." (a foreign word, its spelling recalled only roughly)
 
 Inside <code>&lt;&gt;</code>, keep the source’s capital letters when its writing system has them (<code>d&lt;NaCl&gt;</code>, <code>d@&lt;iPhone&gt;</code>). Write the Ageben letters outside the brackets in [lowercase](phonology.md). A capital there is read as the same letter in lowercase, as it is everywhere: <code>D&lt;kimchi&gt;</code> is <code>d&lt;kimchi&gt;</code>.
 
@@ -358,21 +364,21 @@ A one-word comment needs no aside. Write a plain word with that role letter: `za
 ### A span's role in the sentence {#pos}
 <!-- Agent summary: the letter before the bracket = the role of the whole span in the outer sentence; a span fills any role a word can, not only the object: `z@` + name = that person acts, `b@` + name = that person is told. Table = the eight role letters. A cite or an opaque span goes under every letter except `/th/`; an aside goes under `/ɡ/`, `/w/`, `/h/`, `/th/`; so `/th/` takes only an aside. Reason for the sets: a cite or opaque span fills a slot, as a word does, so it takes that slot's letter; an aside fills no slot, it comments, so it takes only the describing letters. Cite as the verb = the action is saying those words: `yul zalazun v[vezohul].` = don't say "stop", Alazun. Loan word = an opaque span in a verb, adjective, adverb or degree-word slot: the role letter says how the foreign word is used, the inside keeps its own spelling, and it sits where a native word with that letter sits. `bl` + span = an extra noun that completes the host right before it, as a `bl-` word does; the span reads as under any other letter: `bl@` + name after `gorel` = is the one with that name, `bl` + a foreign word after `hewem` = like that thing (the foreign word as a noun). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #pos | rows f754a8c36c29 | prose 1981b4641097 | confirmed by agent 2026-12-17, prose changed
+stamp: #pos | rows 0f8d9c9ba5c9 | prose f7f38e999e42 | confirmed by agent 2026-12-17, prose changed
 rows: 5 (src/grammar/spans/core.ts)
 row spanSlot.aside | word | allowed | rejects spanSlot
   slot: th|g|w|h
   prefer: slot detailsAfter | realizer asideDetail
   also cites: spans.md#pos, spans.md#asides-th, spans.md#pos
   accept: zazozon vowurol th(zemem gelazem).
-  teach: zazozon vowurol th(zemem gelazem). ; zodozel g(gerulol) vowurol. ; zazozon vowurol h(hugowul).
+  teach: zazozon vowurol th(zemem gelazem). ; zodozel g(gerulol) vowurol. ; zazozon vowurol h(hugowul). ; zodozel vezuvel th(zazozon vezuyol).
   reject: zazozon d(zalazun vezuvel) vayebel.
 row spanSlot.cite | word | allowed | rejects spanSlot
   slot: z|d|b|v|g|h|w|x
   prefer: slot detailsBefore | realizer quoteVerbWord
   also cites: spans.md#pos, spans.md#pos, spans.md#pos, span-nesting.md#nesting
   accept: zazozon d[azozon] vezuyol.
-  teach: yul zalazun v[vezohul]. ; zodozel g<rouge> vowurol. ; zazozon h<allegro> vowurol.
+  teach: yul zalazun v[vezohul]. ; zodozel g<rouge> vowurol. ; zazozon h<allegro> vowurol. ; zazozon d[ zalazun d<README> varuyol ] vezuyol.
   reject: zazozon vezuvel th[odoze].
 row reserved.spanSlot | word | open | rejects spanSlot
   slot: z|d|b|v span ( ; th span [|<
@@ -423,6 +429,12 @@ The table goes through the eight [role letters](clause.md#role-letters) you know
 You can learn the table by bracket kind. A cite or an opaque span goes under every letter except `/th/`. An aside goes under the four describing letters, `/ɡ/`, `/w/`, `/h/`, and `/th/`. So `/th/` is the one letter that takes only an aside.
 
 The two sets follow from what each span does. A cite or an opaque span fills a slot, the way a word does, so it takes the letter of the slot it fills. An aside fills no slot: it comments on something, so it takes only the letters of words that describe, `/ɡ/`, `/w/`, `/h/`, and `/th/`.
+
+> `zodozel vezuvel th(zazozon vezuyol).`
+>
+> z-dog | v-sleep | th-ASIDE[z-Azozon | v-tell]
+>
+> "The dog sleeps (so Azozon says)."
 
 A cite can be the verb too, when the action is saying certain words. This prohibition tells Alazun not to say the word *stop*:
 

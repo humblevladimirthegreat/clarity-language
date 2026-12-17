@@ -133,11 +133,12 @@ Most roots can be a name this way, and one of them can be yours. Pick a root her
 ### Greeting {#greeting}
 <!-- Agent summary: greeting / simple goodbye = the speaker's own named citation + period, no first letter: `SELFn.`. Said on arriving = hello; on leaving = goodbye. It names the speaker, not the person greeted: `azozon.` = Azozon saying hello, not hello to Azozon. Same form to a stranger or a group (`SELFn.` to a group = *hi, all*). No period (list, heading) → plain citation, not a greeting or goodbye. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #greeting | rows eb7ad7f1a714 | prose 973c1d815dbd | first stamp by agent 2026-12-12
+stamp: #greeting | rows 2a54179d885b | prose 973c1d815dbd | confirmed by agent 2026-12-17, prose unchanged
 rows: 11 (src/grammar/endings.ts)
 row sentence.document.sentence | placement | allowed
   template: [sentence] sentence:…+
   accept: zazozon vowurol.
+  teach: azozon.
 row sentence.document.Period | placement | allowed
   template: [sentence] sentence:…+
   accept: zazozon vowurol. zalazun vayebel.
@@ -145,6 +146,7 @@ row sentence.document.Period | placement | allowed
 row sentence.document.EOF | placement | allowed
   template: [sentence] sentence:…+
   accept: zazozon vowurol.
+  teach: azozon.
 row sentence.sentence.bodyClause | placement | allowed
   template: [sentence] body:…+
   accept: zazozon vowurol.
@@ -181,7 +183,7 @@ row word.reading.greeting | word | allowed
   reads: frame:force | key lexReading:greeting
   also cites: conversation-length.md#conversation-length
   accept: azozon.
-  teach: azozon.
+  teach: azozon. ; aloxon golowon.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *Reach: the whole sentence · Order: the earlier covers the later · Makes the sentence a statement, a question or another act · Yours in any view*

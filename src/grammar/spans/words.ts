@@ -104,6 +104,9 @@ export const grammar = {
         { anchor: "topic.md#topic", quote: "A topic is set by an `/x/` word at the start of a sentence: `/x/`, then the thing the talk is about, then its ending." },
         { anchor: "spans-as-words.md#mention", quote: "A marker before a topic span works the same way:" },
       ],
+      noTeaching: {
+        "topic.md#topic": "The row is the mention marker before a topic span, taught at spans-as-words.md#mention, which shows its witness; topic.md#topic only states where the /x/ word goes, before that marker is taught.",
+      },
       accept: [{ text: "glegol x[odoze] zalen gamezem.", teach: true }, "glegon x[odoze] zalen gamezem.", "glegol x[odoze]."],
       reject: [],
       // The marker is written with the topic span, in the place of the sentence's one `/x/` word (src/realize/link-topic-marker.ts).

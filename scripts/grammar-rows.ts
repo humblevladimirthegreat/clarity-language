@@ -19,9 +19,11 @@ import { badStampLines, blockWithStamp, pageBlocksOf, stampBlocks, stampReport, 
 import { grammarFilePath, grammarLiteralFiles, lintGrammarLiterals } from "../src/lint/grammar-literals.js";
 import { acceptedWith, formTriggers, grammarAbsolutes, hasVerdict, judgedPages, proseVerdicts, rowCites, verdictProblems, type AbsoluteFinding } from "../src/lint/grammar-absolutes.js";
 import { summaryVerdicts } from "../src/lint/summary-verdicts.js";
-import { expandFiles } from "../src/grammar/expand.js";
-import { markTeaching } from "../src/grammar/mark-teaching.js";
-import { markableWitnesses, teachingGaps, type SectionsOf } from "../src/grammar/teaching.js";
+import { expandFiles, expandRows } from "../src/grammar/expand.js";
+import { parseWithTables } from "../src/parse/parse-core.js";
+import { unlessRejected } from "../src/parse/try-parse.js";
+import { adoptTeaching, markTeaching, type Adoption } from "../src/grammar/mark-teaching.js";
+import { adoptableExamples, markableWitnesses, teachingGaps, type SectionsOf } from "../src/grammar/teaching.js";
 import { pageSections } from "../src/lint/learning-order.js";
 import { auditOrder, parseRulings, RULING_RULES, RULINGS_FILE, rulingLine, rulingTargets, type RulingMark } from "../src/grammar/rulings.js";
 import type { GrammarFile } from "../src/grammar/types.js";
@@ -122,9 +124,9 @@ const cli = defineCli({
       value: "PAGE|BAND",
       gathers: true,
       help:
-        "a report, never a failure: each quoted cite of an `allowed` construction row whose section shows none of the row's\n" +
-        "teaching witnesses (src/grammar/teaching.ts), per page, then a total and a count per band; names as --summaries\n" +
-        "takes them, and with none every stage page",
+        "each quoted cite of an `allowed` construction row whose section shows none of the row's teaching witnesses and\n" +
+        "that has no `noTeaching` reason (src/grammar/teaching.ts), per page, then a total and a count per band; names as\n" +
+        "--summaries takes them, and with none every stage page. A report of what --check fails, which fails the build",
     },
     "mark-teaching": {
       type: "string",
@@ -134,6 +136,16 @@ const cli = defineCli({
         "rewrite the grammar files (or those named, as --lint names them): each plain accept witness that already stands as\n" +
         "an example in a section its row cites becomes a teaching witness, `{ text: \"…\", teach: true }`; renders no page",
     },
+    "adopt-examples": {
+      type: "string",
+      value: "FILE",
+      gathers: true,
+      help:
+        "rewrite the grammar files (or those named): for each quoted cite --teaching lists, the first example of more than one\n" +
+        "word in its section whose parse uses the row (its id or a member row's) becomes a teaching witness of the row; with\n" +
+        "--from, the lines of a tab-separated file too, `ROW<TAB>EXAMPLE` or `ROW<TAB>noTeaching<TAB>ANCHOR<TAB>REASON` (ANCHOR a quoted cite's `page.md#id`); renders no page",
+    },
+    from: { type: "string", value: "TSV", help: "with --adopt-examples: the rows' witnesses and reasons to write, one per line" },
     render: {
       type: "string",
       value: "PAGE|FILE",
@@ -180,6 +192,8 @@ export type Args = {
   formTriggers?: string[];
   teaching?: string[];
   markTeaching?: string[];
+  adoptExamples?: string[];
+  from?: string;
   rulings?: true;
   confirm?: string[];
   bareConfirms?: true;
@@ -194,13 +208,16 @@ export function parseArgs(argv: string[]): Args {
   if (flags["form-triggers"]) args.formTriggers = flags["form-triggers"];
   if (flags.teaching) args.teaching = flags.teaching;
   if (flags["mark-teaching"]) args.markTeaching = flags["mark-teaching"];
+  if (flags["adopt-examples"]) args.adoptExamples = flags["adopt-examples"];
+  if (flags.from !== undefined) args.from = flags.from;
+  if (args.from && !args.adoptExamples) throw new ArgError("--from goes with --adopt-examples");
   if (flags["bare-confirms"]) args.bareConfirms = true;
   if (flags.page !== undefined) args.page = flags.page;
   if (flags.write) args.write = true;
   if (flags.statuses) args.statuses = true;
   if (flags.rulings) args.rulings = true;
   if (args.write && !args.render) throw new ArgError("--write goes with --render");
-  const modes = [args.check, args.page, args.lint, args.render, args.statuses, args.prose, args.summaries, args.formTriggers, args.teaching, args.markTeaching, args.rulings, args.confirm, args.bareConfirms];
+  const modes = [args.check, args.page, args.lint, args.render, args.statuses, args.prose, args.summaries, args.formTriggers, args.teaching, args.markTeaching, args.adoptExamples, args.rulings, args.confirm, args.bareConfirms];
   if (modes.every((m) => m === undefined)) args.check = [];
   return args;
 }
@@ -257,7 +274,7 @@ function runCheck(names: string[]): boolean {
     for (const path of [grammarFile(page), join(REPO_ROOT, "docs/meta", page)]) if (existsSync(path)) return readFileSync(path, "utf8");
     return undefined;
   };
-  const { rows, findings } = checkGrammarFiles(files, { tables, readPage });
+  const { rows, findings } = checkGrammarFiles(files, { tables, readPage, teachingPage: (page) => existsSync(grammarFile(page)) });
   const byKind = new Map<string, number>();
   for (const f of findings) byKind.set(f.kind, (byKind.get(f.kind) ?? 0) + 1);
   const counts = [...byKind].map(([k, n]) => `${n} ${k}`).join(", ");
@@ -473,7 +490,7 @@ function sectionsReader(): SectionsOf {
   };
 }
 
-/** `--teaching`: the quoted cites of `allowed` rows whose section shows no teaching witness, on the pages named (or every stage page), per page, then counted per band. A report: it never fails. */
+/** `--teaching`: the quoted cites of `allowed` rows whose section shows no teaching witness, on the pages named (or every stage page), per page, then counted per band. It fails on any, as --check does. */
 function runTeaching(names: string[]): boolean {
   const pages = names.length ? pagesNamed(names) : stagePages().map((p) => p.page);
   const gaps = teachingGaps(expandFiles(GRAMMAR_FILES).flatMap((f) => f.constructions ?? []), sectionsReader());
@@ -489,9 +506,58 @@ function runTeaching(names: string[]): boolean {
   }
   printList("quoted cites of allowed rows whose section shows no teaching witness:", lines);
   const total = [...bands.values()].reduce((n, b) => n + b.gaps, 0);
-  console.log(`grammar-rows --teaching: ${total} quoted cite(s) with no teaching witness on ${pages.length} page(s) (a report, never a failure)`);
+  console.log(`grammar-rows --teaching: ${total} quoted cite(s) with no teaching witness on ${pages.length} page(s)`);
   for (const [band, t] of bands) console.log(`grammar-rows --teaching ${band}: ${t.gaps} on ${t.pages} page(s)`);
-  return true;
+  return total === 0;
+}
+
+/** The `--from` file's lines by row id: `ROW<TAB>EXAMPLE` adds a witness, `ROW<TAB>noTeaching<TAB>ANCHOR<TAB>REASON` a reason for one quoted cite. */
+function adoptionsFrom(path: string): Map<string, { witnesses: string[]; reasons: Map<string, string> }> {
+  const out = new Map<string, { witnesses: string[]; reasons: Map<string, string> }>();
+  for (const line of readFileSync(path, "utf8").split("\n")) {
+    if (!line.trim()) continue;
+    const cells = line.split("\t");
+    const entry = out.get(cells[0]!) ?? { witnesses: [], reasons: new Map<string, string>() };
+    out.set(cells[0]!, entry);
+    if (cells.length === 2) entry.witnesses.push(cells[1]!);
+    else if (cells.length === 4 && cells[1] === "noTeaching" && cells[2]!.includes("#")) entry.reasons.set(cells[2]!, cells[3]!);
+    else throw new ArgError(`--from ${path}: not ROW<TAB>EXAMPLE nor ROW<TAB>noTeaching<TAB>ANCHOR<TAB>REASON: ${line}`);
+  }
+  return out;
+}
+
+/** `--adopt-examples`: each grammar file (or those named) rewritten with the section examples that use a row made its teaching witnesses (`adoptableExamples`), and the `--from` lines. */
+function runAdoptExamples(names: string[], from: string | undefined): boolean {
+  const paths = new Set(names.map(grammarFilePath));
+  const unknown = [...paths].filter((p) => !GRAMMAR_FILES.some((f) => f.file === p));
+  if (unknown.length) throw new ArgError(`not a file in src/grammar/index.ts: ${unknown.join(", ")}`);
+  const sectionsOf = sectionsReader();
+  const tables = loadDefaultTables();
+  const constructionsOf = (text: string) => unlessRejected(() => parseWithTables(text.normalize("NFC").trim(), tables, { constructions: true }).constructions ?? []);
+  const given = from ? adoptionsFrom(from) : new Map<string, { witnesses: string[]; reasons: Map<string, string> }>();
+  let added = 0;
+  let reasons = 0;
+  const unfound = new Set(given.keys());
+  for (const file of GRAMMAR_FILES.filter((f) => !paths.size || paths.has(f.file))) {
+    const adoptions = new Map<string, Adoption>();
+    for (const row of file.constructions ?? []) {
+      const own = given.get(row.id);
+      const found = from ? [] : adoptableExamples(row, expandRows([row]), sectionsOf, constructionsOf);
+      const witnesses = [...found, ...(own?.witnesses ?? [])];
+      if (witnesses.length || own?.reasons.size) adoptions.set(row.id, { witnesses, ...(own?.reasons.size ? { reasons: own.reasons } : {}) });
+    }
+    if (!adoptions.size) continue;
+    const path = join(REPO_ROOT, file.file);
+    const result = adoptTeaching(file.file, readFileSync(path, "utf8"), adoptions);
+    for (const id of adoptions.keys()) if (!result.unfound.includes(id)) unfound.delete(id);
+    if (!result.added && !result.reasons) continue;
+    writeFileSync(path, result.source);
+    added += result.added;
+    reasons += result.reasons;
+  }
+  console.log(`grammar-rows --adopt-examples: ${added} teaching witness(es) and ${reasons} reason(s) written`);
+  printList("rows of --from with no row literal in the files read:", [...unfound]);
+  return unfound.size === 0;
 }
 
 /** `--mark-teaching`: each grammar file (or those named) rewritten with its rows' plain witnesses that a cited section already shows marked as teaching (`markableWitnesses`). */
@@ -836,6 +902,7 @@ export function run(argv: string[]): void {
   if (args.bareConfirms) ok = runBareConfirms() && ok;
   if (args.render) ok = runRender(args.render, args.write === true) && ok;
   if (args.markTeaching) ok = runMarkTeaching(args.markTeaching) && ok;
+  if (args.adoptExamples) ok = runAdoptExamples(args.adoptExamples, args.from) && ok;
   process.exitCode = ok ? 0 : 1;
 }
 

@@ -49,7 +49,7 @@ In the other six roles, what the number means comes from two things together: th
 ### A number as the action {#number-as-verb-by-marker}
 <!-- Agent summary: number on `/v/` = the verb; marker decides the action: `ra` add N / increase by N (`vradol`), `ru` remove N / decrease by N (`vrudol`), `ro` take or assign rank N from the start (`vrogel`), `re` enter / dial the digit string (`v_12`). Object = what is changed or ranked; with `re` the object (if any) is the channel or device. No object: grow by N (when what grows is clear from context), shrink by N, place Nth. Set a quantity to a value → ordinary verb + number as object or adverb; multiply / divide → ordinary verb + `h+N` / `h-N`. Endings: `-m` about that amount / code / rank, `-r` resume (needs a digit); digitless `vrar` / `vrer` = blank. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #number-as-verb-by-marker | rows 408752beeb0f | prose 4d5294edaaa5 | first stamp by agent 2026-12-12
+stamp: #number-as-verb-by-marker | rows 249fca83bae9 | prose 4d5294edaaa5 | confirmed by agent 2026-12-17, prose unchanged
 rows: 2 (src/grammar/numbers/roles.ts)
 form pos.v | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row word.reading.number | word | allowed
@@ -58,7 +58,7 @@ row word.reading.number | word | allowed
   prefer: slot detailsBefore | realizer prefersNumberShorthand
   also cites: numbers.md#counts
   accept: zalazun dodoram vradol.
-  teach: zalazun dodoram vradol.
+  teach: zalazun dodoram vradol. ; zogozelx gragel vuzuvem.
 row number.pos.v | word | allowed
   slot: root pos.v {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: number-roles.md#number-as-verb-by-marker, number-roles.md#number-as-verb-by-marker

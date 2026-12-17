@@ -32,6 +32,9 @@ export const grammar = {
           quote: "For a price (*for five grams*), put the same measure phrase in a `bl-` word after the [exchange](/relations#exchange) word `heham`, whose `bl-` word names what is given in return.",
         },
       ],
+      noTeaching: {
+        "clause.md#extra-nouns": "clause.md cites only what a host is; a signed amount on a hosted bl- word needs measure phrases, taught at measures-and-percent.md#measure-phrases.",
+      },
       accept: [{ text: "zazozon danal heham bluberem grazal veham.", teach: true }, "zazozon thevum blugorum grugel vowurol bahelan."],
       reject: [],
     },
@@ -99,7 +102,7 @@ export const grammar = {
       status: "allowed",
       message: "a number word has at most one `yo` or `yu` group (`g+2,300%`)",
       cite: { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "The word has at most one `yo` or `yu` group" },
-      accept: ["zogozelx g+2,300% vehohel.", "zogozelx g+25% vehohel."],
+      accept: ["zogozelx g+2,300% vehohel.", { text: "zogozelx g+25% vehohel.", teach: true }],
       reject: ["zogozelx g+2%,300% vehohel.", "zogozelx g+2%*,300% vehohel.", "zogozelx g+2%,003% vehohel."],
     },
     // An exponent with digits in a word that has `yo` or `yu`, on its own group or on another (`g+2e3,5%`). The slots
@@ -113,7 +116,7 @@ export const grammar = {
       status: "allowed",
       message: "a number with `yo` or `yu` takes no exponent (`wa`, `wu`); say the digits you mean (`g+2000%`)",
       cite: { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "you leave the exponent syllables `wa` and `wu` off it" },
-      accept: ["zogozelx g+2000% vehohel.", "zogozelx g+2e3 vehohel."],
+      accept: ["zogozelx g+2000% vehohel.", "zogozelx g+2e3 vehohel.", { text: "g+100%", teach: true }],
       reject: [
         "zogozelx g+2e3% vehohel.",
         "zogozelx grawageyadoyol vehohel.",
