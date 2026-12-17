@@ -1,4 +1,4 @@
-/** The git scenes of `meta-docs-pages.ts` (`git-scene.ts`): the pages the meta-docs lint scans, of those git tracks. */
+/** The git scenes of `meta-docs-pages.ts` (`git-scene.ts`): the pages the meta-docs lint scans, tracked or not. */
 import { rmSync } from "node:fs";
 import { join } from "node:path";
 
@@ -7,7 +7,7 @@ import { loadMetaPages, metaPageFiles } from "../meta-docs-pages.ts";
 
 export const SCENES = defineScenes("meta-docs-pages", {
   /**
-   * A page in each of the four places; a record file, a page git tracks that the tree no longer holds, and files
+   * A page in each of the four places, one of them untracked; a record file, a page git tracks that the tree no longer holds, and files
    * outside the four places (a deeper folder, another extension, the root's README): the files, then each page's text.
    */
   pages: {
@@ -25,7 +25,10 @@ export const SCENES = defineScenes("meta-docs-pages", {
         "README.md": "# Readme\n",
       },
     },
-    setup: ({ root }) => rmSync(join(root, "docs/meta/gone.md")),
+    setup: ({ root, write }) => {
+      rmSync(join(root, "docs/meta/gone.md"));
+      write({ "docs/meta/procedures/new.md": "# New\n" });
+    },
     run: ({ root, gitRaw }) => ({ files: metaPageFiles(root, gitRaw), pages: loadMetaPages(root, gitRaw) }),
   },
   /** A folder that is no repo: git's refusal, in the thrown error. */

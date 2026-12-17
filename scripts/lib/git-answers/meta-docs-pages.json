@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "e55f43d93e5ec049",
+  "sceneHash": "bf34e1922453205c",
   "scenes": {
     "pages": {
       "tree": {
@@ -12,6 +12,7 @@
           "docs/meta/meta-docs.md": "# Meta docs\n\n## Record files\n",
           "docs/meta/optimization-ledger.md": "# Ledger\n",
           "docs/meta/procedures/backlog.md": "# Backlog\n",
+          "docs/meta/procedures/new.md": "# New\n",
           "docs/meta/procedures/x/y.md": "# Deeper still\n",
           "docs/meta/x/y.md": "# Deeper\n",
           "README.md": "# Readme\n"
@@ -24,6 +25,9 @@
           "args": [
             "ls-files",
             "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "--",
             "AGENTS.md",
             ":(glob).claude/agents/*.md",
@@ -31,8 +35,8 @@
             ":(glob)docs/meta/procedures/*.md"
           ],
           "ok": true,
-          "out": ".claude/agents/worker.md\u0000AGENTS.md\u0000docs/meta/gone.md\u0000docs/meta/meta-docs.md\u0000docs/meta/optimization-ledger.md\u0000docs/meta/procedures/backlog.md\u0000",
-          "tree": "e25d2bd5d1e020a1"
+          "out": "docs/meta/procedures/new.md\u0000.claude/agents/worker.md\u0000AGENTS.md\u0000docs/meta/gone.md\u0000docs/meta/meta-docs.md\u0000docs/meta/optimization-ledger.md\u0000docs/meta/procedures/backlog.md\u0000",
+          "tree": "6f393633d7edf648"
         },
         {
           "runner": "gitRaw",
@@ -40,6 +44,9 @@
           "args": [
             "ls-files",
             "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "--",
             "AGENTS.md",
             ":(glob).claude/agents/*.md",
@@ -47,8 +54,8 @@
             ":(glob)docs/meta/procedures/*.md"
           ],
           "ok": true,
-          "out": ".claude/agents/worker.md\u0000AGENTS.md\u0000docs/meta/gone.md\u0000docs/meta/meta-docs.md\u0000docs/meta/optimization-ledger.md\u0000docs/meta/procedures/backlog.md\u0000",
-          "tree": "e25d2bd5d1e020a1"
+          "out": "docs/meta/procedures/new.md\u0000.claude/agents/worker.md\u0000AGENTS.md\u0000docs/meta/gone.md\u0000docs/meta/meta-docs.md\u0000docs/meta/optimization-ledger.md\u0000docs/meta/procedures/backlog.md\u0000",
+          "tree": "6f393633d7edf648"
         }
       ]
     },
@@ -64,6 +71,9 @@
           "args": [
             "ls-files",
             "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "--",
             "AGENTS.md",
             ":(glob).claude/agents/*.md",

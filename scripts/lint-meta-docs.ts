@@ -42,7 +42,7 @@ import {
 } from "./lib/meta-docs-shape.ts";
 import {
   loadTaskSizeRecords,
-  loadTrackedFiles,
+  loadCheckoutFiles,
   procedureCalls,
   recordTaskSizes,
   tagShape,
@@ -103,7 +103,7 @@ const scriptNames = once(loadScriptNames);
 const sizeRecords = once(loadSizeRecords);
 const agentCaps = once(loadAgentCaps);
 const taskSizeRecords = once(loadTaskSizeRecords);
-const trackedFiles = once(loadTrackedFiles);
+const trackedFiles = once(loadCheckoutFiles);
 const epics = once(loadEpics);
 const citeScan = once((root, git) => scanCodeCites(citeInputs(root, git).sources, citeInputs(root, git).targets));
 const sizesOf = (ctx: LintContext): SizeRecords => ctx.sizes ?? sizeRecords(ctx.root);

@@ -30,9 +30,12 @@ export function loadTaskSizeRecords(root: string): TaskSizeRecords {
   return { pages: raw.pages ?? {} };
 }
 
-/** Every file git tracks in the checkout at `root`, repo-relative with forward slashes: what an `edits` glob must match. */
-export function loadTrackedFiles(root: string, run: GitRun = gitRaw): string[] {
-  const listed = run(root, "ls-files", "-z");
+/**
+ * Every file in the checkout at `root`, tracked or untracked but not ignored, repo-relative with forward slashes: what an
+ * `edits` glob must match.
+ */
+export function loadCheckoutFiles(root: string, run: GitRun = gitRaw): string[] {
+  const listed = run(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard");
   if (!listed.ok) throw new Error(`git ls-files failed in ${root} (${listed.reason}): ${listed.out}`);
   return listed.out.split("\0").filter(Boolean);
 }

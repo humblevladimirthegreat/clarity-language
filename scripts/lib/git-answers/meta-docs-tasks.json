@@ -1,13 +1,15 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "2a6e6fcd8e1e4c2b",
+  "sceneHash": "9d7df76ad4285e32",
   "scenes": {
     "tracked": {
       "tree": {
         "dotGit": "folder",
         "files": {
+          ".gitignore": "*.log\n",
           "AGENTS.md": "agents\n",
           "dir/b c.ts": "b\n",
+          "ignored.log": "ignored\n",
           "untracked.md": "not added\n"
         }
       },
@@ -17,11 +19,14 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
-            "-z"
+            "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard"
           ],
           "ok": true,
-          "out": "AGENTS.md\u0000dir/b c.ts\u0000",
-          "tree": "48a15c613bbfaa57"
+          "out": "untracked.md\u0000.gitignore\u0000AGENTS.md\u0000dir/b c.ts\u0000",
+          "tree": "a324aa4b0c06ad7f"
         }
       ]
     },
@@ -36,7 +41,10 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
-            "-z"
+            "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard"
           ],
           "ok": false,
           "out": "fatal: not a git repository (or any of the parent directories): .git",

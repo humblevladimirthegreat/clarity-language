@@ -290,8 +290,8 @@ describe("the task records file", () => {
     assert.deepEqual(Object.keys(records.pages), Object.keys(records.pages).sort());
     for (const record of Object.values(records.pages)) assert.ok(Object.hasOwn(record, CORE_KEY));
   });
-  it("lists the tracked files from the repo root, with forward slashes, and throws git's refusal outside a repo", () => {
-    assert.deepEqual(replay(SCENES, "tracked").result, ["AGENTS.md", "dir/b c.ts"]);
+  it("lists the files from the repo root, untracked ones included and ignored ones left out, with forward slashes, and throws git's refusal outside a repo", () => {
+    assert.deepEqual(replay(SCENES, "tracked").result, ["untracked.md", ".gitignore", "AGENTS.md", "dir/b c.ts"]);
     const { result, root } = replay(SCENES, "noRepo");
     assert.equal(result, `git ls-files failed in ${root} (other): fatal: not a git repository (or any of the parent directories): .git`);
   });

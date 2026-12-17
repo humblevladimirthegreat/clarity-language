@@ -3,7 +3,7 @@
  * page that exists and an id or heading it has. Two more rules read the same sources: `cite-number`, a cite that points
  * into its section by a number (`step 3`), and `cite-backlog`, a comment that names a plan or a story.
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 
 import ts from "typescript";
@@ -391,12 +391,14 @@ export function backlogNamesOf(tracked: readonly string[]): Set<string> {
   return names;
 }
 
-/** The rule's inputs from the tracked files of the checkout at `root`. */
+/** The rule's inputs from the files of the checkout at `root`, tracked or untracked but not ignored. */
 export function loadCodeCites(root: string, run: GitRun = gitRaw): { sources: MetaPage[]; targets: CodeCiteTargets } {
   const lsFiles = (...args: string[]): string[] => {
-    const listed = run(root, "ls-files", ...args);
+    const listed = run(root, "ls-files", "--cached", "--others", "--exclude-standard", ...args);
     if (!listed.ok) throw new Error(`git ls-files failed in ${root} (${listed.reason}): ${listed.out}`);
-    return listed.out.split("\n").filter(Boolean);
+    // Untracked files are listed too, so a scoped verify checks a new file before its first commit; a tracked file the
+    // working tree has deleted is dropped.
+    return listed.out.split("\n").filter(Boolean).filter((file) => existsSync(join(root, file)));
   };
   const tracked = lsFiles("src", "scripts", "docs");
   const allMd = lsFiles("--", "*.md");

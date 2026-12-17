@@ -26,9 +26,12 @@ export function isMetaPage(file: string): boolean {
   return PAGE_SHAPES.some((shape) => shape.test(file)) && !RECORD_FILES.includes(file);
 }
 
-/** The scanned pages that git tracks and the working tree holds, repo-relative with forward slashes, sorted. */
+/**
+ * The scanned pages the working tree holds, tracked or untracked but not ignored, repo-relative with forward slashes,
+ * sorted: a new page is checked before its first commit.
+ */
 export function metaPageFiles(root: string, run: GitRun = gitRaw): string[] {
-  const listed = run(root, "ls-files", "-z", "--", ...PAGE_SPECS);
+  const listed = run(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", ...PAGE_SPECS);
   if (!listed.ok) throw new Error(`git ls-files failed in ${root} (${listed.reason}): ${listed.out}`);
   return listed.out
     .split("\0")

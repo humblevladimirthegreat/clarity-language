@@ -1,14 +1,14 @@
-/** The git scenes of `meta-docs-tasks.ts` (`git-scene.ts`): the files git tracks, which an `edits` glob must match. */
+/** The git scenes of `meta-docs-tasks.ts` (`git-scene.ts`): the checkout's files, which an `edits` glob must match. */
 import { caught, defineScenes } from "../git-scene.ts";
-import { loadTrackedFiles } from "../meta-docs-tasks.ts";
+import { loadCheckoutFiles } from "../meta-docs-tasks.ts";
 
 export const SCENES = defineScenes("meta-docs-tasks", {
-  /** Two tracked files, one in a folder with a space in its name, and an untracked one. */
+  /** Two tracked files, one in a folder with a space in its name, an untracked one, and one `.gitignore` leaves out. */
   tracked: {
-    repo: { files: { "AGENTS.md": "agents\n", "dir/b c.ts": "b\n" } },
-    setup: ({ write }) => write({ "untracked.md": "not added\n" }),
-    run: ({ root, gitRaw }) => loadTrackedFiles(root, gitRaw),
+    repo: { files: { ".gitignore": "*.log\n", "AGENTS.md": "agents\n", "dir/b c.ts": "b\n" } },
+    setup: ({ write }) => write({ "untracked.md": "not added\n", "ignored.log": "ignored\n" }),
+    run: ({ root, gitRaw }) => loadCheckoutFiles(root, gitRaw),
   },
   /** A folder that is no repo: git's refusal, in the thrown error. */
-  noRepo: { repo: null, run: ({ root, gitRaw }) => caught(() => loadTrackedFiles(root, gitRaw)) },
+  noRepo: { repo: null, run: ({ root, gitRaw }) => caught(() => loadCheckoutFiles(root, gitRaw)) },
 });

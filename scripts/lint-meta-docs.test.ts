@@ -70,8 +70,8 @@ describe("the scanned pages", () => {
     assert.equal(new Set(RECORD_FILES).size, 8);
     for (const file of RECORD_FILES) assert.ok(existsSync(join(REPO_ROOT, file)), file);
   });
-  it("keeps of git's listing the pages the tree holds, less the record files, sorted, each with its text", () => {
-    const files = [".claude/agents/worker.md", "AGENTS.md", "docs/meta/meta-docs.md", "docs/meta/procedures/backlog.md"];
+  it("keeps of git's listing the pages the tree holds, untracked ones included, less the record files, sorted, each with its text", () => {
+    const files = [".claude/agents/worker.md", "AGENTS.md", "docs/meta/meta-docs.md", "docs/meta/procedures/backlog.md", "docs/meta/procedures/new.md"];
     const { result } = replay(PAGE_SCENES, "pages");
     assert.deepEqual(result.files, files);
     assert.deepEqual(
@@ -93,13 +93,16 @@ describe("the scanned pages", () => {
   });
 });
 
-describe("the tracked files the rules read", () => {
-  it("splits the code-cite inputs into meta pages, their site namesakes, sources and backlog names", () => {
+describe("the files the rules read", () => {
+  it("splits the code-cite inputs into meta pages, their site namesakes, sources and backlog names, untracked files included and deleted ones left out", () => {
     assert.deepEqual(replay(CITE_SCENES, "inputs").result, {
       pages: ["docs/meta/meta-docs.md", "docs/meta/procedures/backlog.md"],
       namesakes: ["docs/guide/backlog.md"],
-      sources: [["scripts/lint-meta-docs.ts", "export const RULES = [];\n"]],
-      backlogNames: ["only-a-story.md"],
+      sources: [
+        ["scripts/new.ts", "export {};\n"],
+        ["scripts/lint-meta-docs.ts", "export const RULES = [];\n"],
+      ],
+      backlogNames: ["new-story.md", "only-a-story.md"],
     });
   });
 });

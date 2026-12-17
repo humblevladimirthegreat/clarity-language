@@ -16,6 +16,9 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "src",
             "scripts",
             "docs"
@@ -29,6 +32,9 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "--",
             "*.md"
           ],
@@ -41,7 +47,10 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
-            "-z"
+            "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard"
           ],
           "ok": true,
           "out": "package.json\u0000scripts/a.ts\u0000",
