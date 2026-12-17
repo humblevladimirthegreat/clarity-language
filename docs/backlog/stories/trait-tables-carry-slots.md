@@ -2,7 +2,8 @@
 {
   "epic": "trait-tables.md",
   "after": [
-    "trait-tables-boxes"
+    "trait-tables-boxes",
+    "gap-classes-carry-consumers"
   ],
   "related": [],
   "effort": "high",
@@ -11,7 +12,7 @@
   "cloud": true
 }
 ---
-Carry slots from carry classes (`trait-tables.md#carry-slots`): a class per slot, one function for the end, `kept`, `quote` and `aside` cells, cited overrides for the rest, the written table kept as the test's fixture; `carries` and `inShortReply` on the family rows derived from `layer` and `carry`, with today's three short-reply exceptions as cited overrides. Keeps each derived cell's page cite in a cite map beside the overrides, per the epic's decision on cites (decision 1 of `trait-tables.md#open-decisions`, (a)). Edits `src/parse/discourse-slots.ts` and its test, `src/parse/scope-rows.ts`, `src/grammar/types.ts`, `src/grammar/check.ts`, the family rows under `src/grammar/` that state `carries` or `inShortReply`, `scripts/page-readers.ts` if the cell list's shape changes, and `docs/meta/interpreter.md` (*Discourse slots*).
+Carry slots from carry classes (`trait-tables.md#carry-slots`): a class per slot, one function for the end, `kept`, `quote` and `aside` cells, cited overrides for the rest, the written table kept as the test's fixture, and the parser's slot-end function (built over the written table by `gap-classes-carry-consumers`) moved onto the derived table; `carries` and `inShortReply` on the family rows derived from `layer` and `carry`, with today's three short-reply exceptions as cited overrides. Keeps each derived cell's page cite in a cite map beside the overrides, per the epic's decision on cites (decision 1 of `trait-tables.md#open-decisions`, (a)). Edits `src/parse/discourse-slots.ts` and its test, `src/parse/scope-rows.ts`, `src/grammar/types.ts`, `src/grammar/check.ts`, the family rows under `src/grammar/` that state `carries` or `inShortReply`, `scripts/page-readers.ts` if the cell list's shape changes, and `docs/meta/interpreter.md` (*Discourse slots*).
 
 ## Definition of Done
 
@@ -26,3 +27,4 @@ Carry slots from carry classes (`trait-tables.md#carry-slots`): a class per slot
 - The derived-equals-written slot test passes.
 - `npm run verify -- --changed` passes.
 - `npm run build` is clean.
+- The parser's slot-end function that `gap-classes-carry-consumers` built (`engine-gap-classes.md#carry-consumers`) reads the derived table, not the written fixture, and the parser's tests pass unchanged.

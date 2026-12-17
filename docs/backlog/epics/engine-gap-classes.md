@@ -4,7 +4,7 @@
 
 **Related:** [solver.md](../../meta/solver.md) ([adding a row](../../meta/solver.md#adding-a-row), [worlds](../../meta/solver.md#may-and-or-worlds)), [interpreter.md](../../meta/interpreter.md) ([equal readings](../../meta/interpreter.md#equal-readings), [discourse slots](../../meta/interpreter.md#discourse-slots)), [realizer.md](../../meta/realizer.md) ([variants](../../meta/realizer.md#variants)), [grammar-tables.md](../../meta/grammar-tables.md); code [solve-questions.ts](../../../src/interpret/solve-questions.ts), [translate.ts](../../../src/interpret/translate.ts), [equal.ts](../../../src/interpret/equal.ts), [standing.ts](../../../src/interpret/standing.ts), [read-reply.ts](../../../src/interpret/read-reply.ts), [accounting-walk.ts](../../../src/interpret/accounting-walk.ts), [resolve.ts](../../../src/parse/resolve.ts), [mark-context.ts](../../../src/parse/mark-context.ts), [src/realize/](../../../src/realize/), [variants.ts](../../../src/round-trip/variants.ts), [check.test.ts](../../../src/grammar/check.test.ts).
 
-**Depends on:** none as a whole epic. Each story's `after` names the open stories that edit its files first: `grammar-follow-ups-2026-12-16`, `trait-tables-carry-slots` and `rulings-realizer-variants-claims-frames`.
+**Depends on:** none as a whole epic. Each story's `after` names the open stories that edit its files first: `grammar-follow-ups-2026-12-16` and `rulings-realizer-variants-claims-frames`.
 
 **Design authority:** One form is newly accepted: a span (`bl@<…>`, `bl[…]`) as a later item of a hosted list or of a hook's landmark list, where a plain `bl-` noun already stands ([row checks](#row-checks)). No form is newly rejected; a rejection that carries no id today gains one. A reading changes only where an engine differs from what a cited grammar section already says. The solver's answers, standing, short replies and the realizer's coverage are brought into line with the pages, and no page's reading changes. A grammar page changes only to show an example the realizer can now write (`contrary-to.md#channel-zone`).
 
@@ -118,7 +118,7 @@ The solver (`Translator.namedAdjectives`, `Translator.detail`, `src/interpret/tr
 
 ### Carry from the rows {#carry-consumers}
 
-**Today.** The rows state what carries past a period and where it stops: the family rows' `carries`, and the discourse slots of `src/parse/discourse-slots.ts`, which `trait-tables-carry-slots` derives from carry classes. Two consumers decide this apart from the rows:
+**Today.** The rows state what carries past a period and where it stops: the family rows' `carries`, and the written discourse slot table of `src/parse/discourse-slots.ts`. This design builds over that written table; `trait-tables-carry-slots`, after it, derives the table from carry classes and moves the slot-end function onto the derived one. Two consumers decide this apart from the rows:
 - the parser's `enterMove` (`resolve.ts`, line 431) clears `asOf` at the goodbye sentence (line 449), though the `asOfResume` slot's goodbye cell says the goodbye sentence still reads it;
 - the solver's `carriedChannelOf` (`src/interpret/translate-steps.ts`) takes a carried channel only on a sentence with no frame.
 

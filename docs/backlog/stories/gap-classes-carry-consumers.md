@@ -1,9 +1,7 @@
 ---
 {
   "epic": "engine-gap-classes.md",
-  "after": [
-    "trait-tables-carry-slots"
-  ],
+  "after": [],
   "related": [],
   "effort": "high",
   "size": 1,
@@ -13,7 +11,7 @@
   ]
 }
 ---
-Drives the parser's and the solver's carry past a period from the carry rows, as `engine-gap-classes.md#carry-consumers` designs it.
+Drives the parser's and the solver's carry past a period from the carry rows, as `engine-gap-classes.md#carry-consumers` designs it. It reads today's written slot table; `trait-tables-carry-slots` later derives that table from carry classes and moves this story's function onto it.
 
 **Items** (`docs/backlog/follow-ups.md`):
 
