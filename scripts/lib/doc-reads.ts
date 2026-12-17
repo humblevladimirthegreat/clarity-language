@@ -1,6 +1,6 @@
 /**
  * Which tests read which files: the map `npm run test-doc-reads -- --write` records, the lookup
- * `npm run verify -- --changed` uses to run, for a changed Markdown file, the tests that read it, and
+ * `npm run verify -- --changed` uses to run, for a changed file, the tests that read it, and
  * the reads part of the result cache's key (scripts/lib/test-cache.ts).
  *
  * The map (scripts/lib/test-doc-reads.json) gives each test file the hash of its source when it was
@@ -8,7 +8,9 @@
  * (`tracked: true`; an older entry has only the docs), less the modules its own imports reach. A path
  * ending in `/` is a directory the test listed, and stands for every file under it; `./` is the root.
  * A test with no entry, or whose source has changed since, counts as reading every doc: it runs for
- * any doc change until it is recorded again.
+ * any doc change until it is recorded again. For a changed file that is not a doc, a test runs when its
+ * entry, current or not, covers the file: a stale entry's reads are still the best guess, and running
+ * every unrecorded test for every code change would make a scoped check a full one.
  */
 import { createHash } from "node:crypto";
 
@@ -39,23 +41,31 @@ export function isTrackedDoc(path: string): boolean {
   return path.startsWith("docs/") && !path.startsWith("docs/grammar/.vitepress/") && path.endsWith(".md");
 }
 
+/**
+ * Files nearly every test reads (the compiler's and npm's settings): a change to one selects no test here, since it
+ * would select them all; the result cache of a full `npm test` keys every test on them (`SHARED_INPUTS`).
+ */
+export const READ_BY_ALL: ReadonlySet<string> = new Set(["package.json", "tsconfig.json"]);
+
 export type DocTests = { tests: string[]; unrecorded: string[] };
 
 /**
- * The tests to run for the changed docs: each recorded test that read one of them, and each test
- * with no current entry (`unrecorded`, also in `tests`). `hashOf` gives a test file's current source
- * hash; no changed doc selects nothing.
+ * The tests to run for the changed files: each test whose recorded reads cover one of them (a changed doc only
+ * through a current entry), and, when a doc changed, each test with no current entry (`unrecorded`, also in
+ * `tests`). `hashOf` gives a test file's current source hash, asked only when a doc changed. A path in
+ * {@link READ_BY_ALL} selects nothing.
  */
-export function docTests(map: DocReads, testFiles: readonly string[], hashOf: (test: string) => string, changedDocs: readonly string[]): DocTests {
+export function docTests(map: DocReads, testFiles: readonly string[], hashOf: (test: string) => string, changed: readonly string[]): DocTests {
+  const docs = changed.filter(isTrackedDoc);
+  const others = changed.filter((path) => !isTrackedDoc(path) && !READ_BY_ALL.has(path));
   const tests: string[] = [];
   const unrecorded: string[] = [];
-  if (changedDocs.length === 0) return { tests, unrecorded };
   for (const test of testFiles) {
     const entry = map[test];
-    if (!entry || entry.hash !== hashOf(test)) {
+    if (docs.length && (!entry || entry.hash !== hashOf(test))) {
       unrecorded.push(test);
       tests.push(test);
-    } else if (changedDocs.some((doc) => readsCover(entry.reads, doc))) tests.push(test);
+    } else if (entry && (docs.some((doc) => readsCover(entry.reads, doc)) || (entry.tracked && others.some((path) => readsCover(entry.reads, path))))) tests.push(test);
   }
   return { tests: tests.sort(), unrecorded: unrecorded.sort() };
 }

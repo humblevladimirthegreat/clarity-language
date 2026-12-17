@@ -49,7 +49,23 @@ describe("docTests", () => {
     assert.deepEqual(docTests(map, files, hashOf, ["docs/meta/interpreter.md"]).tests, ["b.test.ts", "new.test.ts", "stale.test.ts"]);
   });
 
-  it("selects nothing when no doc changed", () => {
+  it("selects nothing when nothing changed", () => {
     assert.deepEqual(docTests(map, files, hashOf, []), { tests: [], unrecorded: [] });
+  });
+
+  it("selects, for a changed file that is no doc, each tracked entry that read it, a stale one too, and no unrecorded test", () => {
+    const tracked: DocReads = {
+      "store.test.ts": { hash, reads: ["scripts/lib/backlog-store-version.json", "tsconfig.json"], tracked: true },
+      "scenes.test.ts": { hash: "old", reads: ["scripts/lib/git-scenes/"], tracked: true },
+      "docs-only.test.ts": { hash, reads: ["scripts/lib/backlog-store-version.json"] },
+    };
+    const all = [...Object.keys(tracked), "new.test.ts"];
+    const asked: string[] = [];
+    const hashing = (test: string) => (asked.push(test), hash);
+    assert.deepEqual(docTests(tracked, all, hashing, ["scripts/lib/backlog-store-version.json", "scripts/lib/git-scenes/a.ts"]), {
+      tests: ["scenes.test.ts", "store.test.ts"],
+      unrecorded: [],
+    });
+    assert.deepEqual([asked, docTests(tracked, all, hashing, ["tsconfig.json", "package.json"]).tests], [[], []], "no hash read for code alone; a file every test reads selects none");
   });
 });

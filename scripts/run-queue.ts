@@ -101,7 +101,7 @@ import type { StoryRecord, Who } from "./lib/backlog-record.ts";
 import { limitsLine, NO_RUN_KEYS, NO_STANDING, runKeys, standingKeys, standingLine, standingOf, storyStanding, type LaunchFlags, type StoryStanding, type QueueSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
 import { launchApplied, type SettingsCommand } from "./lib/runner-settings-commands.ts";
 import { pendingReload, reloadLine, sendSettings, type SettingsSent, settingsStatusLines, settingsWriter, storedSettings } from "./lib/runner-settings-store.ts";
-import { forgetStore } from "./lib/backlog-store-for.ts";
+import { forgetStore, pendingUpgradeLine, storeFor } from "./lib/backlog-store-for.ts";
 import { nextTimeOfDay, startHold } from "./lib/runner-stops.ts";
 import { Mutex, exceptCloudHolders, forceNextOf, forceNextTaken, heldReason, parallelBlock, slotBlock, clearFiredStop, stopHold, stopsEnd, workersLine } from "./lib/run-queue-slots.ts";
 import { cloudHeldBy } from "./lib/run-story-cloud.ts";
@@ -1170,6 +1170,10 @@ async function main(): Promise<void> {
   const name = "the runner";
   const reloaded = process.env[QUEUE_RELOAD_ENV] === "1";
   if (args.mode === "status") {
+    // Status only reads: a store older than this code, as after a merge that raised its version, reads from an upgraded copy.
+    storeFor(REPO_ROOT, { readOnly: true });
+    const pending = pendingUpgradeLine(REPO_ROOT);
+    if (pending) console.log(`run-queue: ${pending}`);
     const backlog = loadBacklog(checkoutAt(REPO_ROOT), new Date());
     for (const line of statusLines(backlog)) console.log(line);
     for (const line of settingsStatusLines(REPO_ROOT)) console.log(line);

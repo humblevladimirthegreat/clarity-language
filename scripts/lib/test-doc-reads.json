@@ -1033,7 +1033,7 @@
     "tracked": true
   },
   "scripts/lib/changed-scope.test.ts": {
-    "hash": "f0a0a29aeb9c",
+    "hash": "15807e9fd121",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -1071,7 +1071,7 @@
     "tracked": true
   },
   "scripts/lib/doc-reads.test.ts": {
-    "hash": "c29c828ecf7f",
+    "hash": "556a722d8640",
     "reads": [
       "tsconfig.json"
     ],
