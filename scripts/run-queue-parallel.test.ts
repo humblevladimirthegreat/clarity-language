@@ -187,14 +187,14 @@ describe("run-queue parallel slots", () => {
     assert.equal(w.merges.at(-1), "two");
   });
 
-  it("falls back to the plain pick when every ready story shares an area, and logs the area it shares", async () => {
+  it("falls back to the story sharing the fewest areas when every ready story shares one, and logs the areas it shares", async () => {
     const w = parallelWorld([]);
     putStory(w.root, loneOf("one", { priority: 1, areas: ["workflow"] }));
     putStory(w.root, loneOf("two", { priority: 2, areas: ["workflow"] }));
     const release = w.gate("one", "1");
     const run = new QueueRun(w.deps, { resume: false }).run();
     await until(() => w.started.some((s) => s.startsWith("two:")));
-    assert.ok(w.lines.includes("run-queue: no ready story has its areas free; taking two, which shares area workflow with one under way"), w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: no ready story has its areas free; taking two, which shares the fewest: area workflow with one under way"), w.lines.join("\n"));
     release();
     assert.equal(await run, 0);
   });

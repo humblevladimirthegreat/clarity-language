@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { type Backlog, type EpicInfo, type Story, type StoryState, type StoryStatus, STORY_STATUSES } from "./backlog.ts";
-import { allUnderWay, areaFirst, fillSlots, firstToEnd, forceNextWaits, forecast, type NextCase, pickStory, queueAhead, underWayNow, whenEachEnds } from "./backlog-queue.ts";
+import { allUnderWay, areaFirst, fillSlots, firstToEnd, forceNextWaits, forecast, type NextCase, pickStory, queueAhead, sharedAreasText, underWayNow, whenEachEnds } from "./backlog-queue.ts";
 import { type Backlog as B, explainNext, next } from "./backlog.ts";
 import type { Park } from "./backlog-schemas.ts";
 import type { BlockedState } from "./run-queue-slots.ts";
@@ -105,9 +105,22 @@ describe("underWayNow", () => {
     const pick = slots[1]!;
     assert.ok(pick.kind === "story");
     assert.equal(pick.story.id, "a");
-    assert.deepEqual(pick.fallback?.shares, { area: "language", with: "w" });
+    assert.deepEqual(pick.fallback?.shares, [{ area: "language", with: "w" }]);
     assert.equal(pick.fallback?.firstPass.story, null);
     assert.match(explainNext(pick.fallback!.firstPass), /b {31} blocked area workflow: w under way/);
+  });
+
+  it("fillSlots: with every ready story sharing an area, prefers the one sharing the fewest, then priority order", () => {
+    const busy: Story = { ...ready("w", 1, false, true), areas: ["language", "engine"] };
+    const both: Story = { ...ready("a", 2), areas: ["language", "engine"] };
+    const one: Story = { ...ready("b", 3), areas: ["language"] };
+    const oneLater: Story = { ...ready("c", 4), areas: ["engine", "tooling"] };
+    const pick = fillSlots(of(busy, both, one, oneLater), { ...ctx(2), busy: [busy] })[1]!;
+    assert.ok(pick.kind === "story");
+    assert.equal(pick.story.id, "b");
+    assert.deepEqual(pick.fallback?.shares, [{ area: "language", with: "w" }]);
+    assert.match(explainNext(pick.fallback!.firstPass), /a {31} blocked area language: w under way; area engine: w under way/);
+    assert.equal(sharedAreasText([{ area: "language", with: "w" }, { area: "engine", with: "w" }, { area: "tooling", with: "v" }]), "areas language, engine with w; tooling with v");
   });
 
   it("areaFirst: a story under way with no areas shares none, a global one shares every area, and one pass runs with none under way", () => {
@@ -118,7 +131,7 @@ describe("underWayNow", () => {
     const b1 = of(old, a);
     assert.deepEqual(areaFirst(b1, [old], () => null, pick(b1)).fallback, undefined);
     const b2 = of(global, a);
-    assert.deepEqual(areaFirst(b2, [global], () => null, pick(b2)).fallback?.shares, { area: "engine", with: "g" });
+    assert.deepEqual(areaFirst(b2, [global], () => null, pick(b2)).fallback?.shares, [{ area: "engine", with: "g" }]);
     let calls = 0;
     areaFirst(b1, [], () => null, (ex) => (calls++, next(b1, { exclude: ex })));
     assert.equal(calls, 1);
@@ -265,7 +278,7 @@ describe("whenEachEnds", () => {
     assert.deepEqual(shown(all), ["w: a", "v: a"]);
     const fell = all[1]!;
     assert.ok(fell.kind === "ends" && fell.pick.kind === "story");
-    assert.deepEqual(fell.pick.fallback?.shares, { area: "workflow", with: "w" });
+    assert.deepEqual(fell.pick.fallback?.shares, [{ area: "workflow", with: "w" }]);
   });
 
   it("picks a story `after` one under way only in the case where that one ends, and names it skipped in the others", () => {

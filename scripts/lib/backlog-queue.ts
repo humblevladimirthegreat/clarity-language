@@ -10,7 +10,7 @@
 import { assertNever } from "../../src/assert.ts";
 import { type Backlog, cloudReadiness, type NextResult, readiness, type Story, type StoryState, type StoryStatus, unblocks } from "./backlog.ts";
 import { slotAreas } from "./backlog-areas.ts";
-import type { Area } from "./story-areas.ts";
+import { type Area, AREAS } from "./story-areas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import type { GitRun } from "./git-run.ts";
 import { DEFAULT_PARALLEL, type Prioritize } from "./run-queue-settings.ts";
@@ -20,7 +20,7 @@ import { epicFile } from "./plan-paths.ts";
 import { cloudHeldBy, cloudIds } from "./run-story-cloud.ts";
 import { claimIds, elsewhere } from "./run-story-claim.ts";
 
-/** The area a fallback pick shares with a story under way, and that story's id (`areaFirst`). */
+/** An area a fallback pick shares with a story under way, and that story's id (`areaFirst`). */
 export type SharedArea = { area: Area; with: string };
 
 /**
@@ -28,14 +28,14 @@ export type SharedArea = { area: Area; with: string };
  * (`pickStory`), with the `rankedNext` result it came from (for `--explain`), null for a story taken up again or
  * carried on (`carried`: one under way outside the slots, such as a held story whose hold clears). A pick the area
  * preference fell back to (`areaFirst`) also has the first pass's result, which passed every ready story over, and
- * the area it shares.
+ * the areas it shares.
  */
 export type QueuePick =
   | { kind: "under-way"; story: Story }
   | { kind: "story"; story: Story; result: RankedNext | null; fallback?: AreaFallback; carried?: true };
 
-/** The first pass of an area preference that found nothing, and the area the pick it fell back to shares (`areaFirst`). */
-export type AreaFallback = { firstPass: RankedNext; shares: SharedArea };
+/** The first pass of an area preference that found nothing, and the areas the pick it fell back to shares (`areaFirst`). */
+export type AreaFallback = { firstPass: RankedNext; shares: SharedArea[] };
 
 /** Whether `pick` is a refill story `next` picked (`standing-epics.md#refill`). */
 export const isRefillPick = (pick: SlotPick): boolean => pick.kind === "story" && pick.story.kind === REFILL_KIND;
@@ -70,46 +70,55 @@ function asMerged(backlog: Backlog, done: ReadonlySet<string>): Backlog {
 type HoldReason = (s: Story) => string | null;
 
 /**
- * The area preference (`queues.md#slots`): the reason, `area <name>: <id> under way`, a story's areas (`slotAreas`)
- * keep it from the first pass beside the stories `underWay`, naming the first area it shares in `AREAS` order and the
- * first story under way that holds it; null when it shares none. A story under way with no areas holds none.
+ * The area preference (`queues.md#slots`): each area of a story's (`slotAreas`, in its order) that a story `underWay`
+ * holds, with the first story under way that holds it; empty when it shares none. A story under way with no areas
+ * holds none.
  */
-export function areaBlock(backlog: Backlog, underWay: readonly Story[]): (s: Story) => SharedArea | null {
+export function areaBlock(backlog: Backlog, underWay: readonly Story[]): (s: Story) => SharedArea[] {
   const held = new Map<Area, string>();
   for (const u of underWay) for (const area of slotAreas(backlog, u)) if (!held.has(area)) held.set(area, u.id);
-  return (s) => {
-    for (const area of slotAreas(backlog, s)) if (held.has(area)) return { area, with: held.get(area)! };
-    return null;
-  };
+  return (s) => slotAreas(backlog, s).flatMap((area) => (held.has(area) ? [{ area, with: held.get(area)! }] : []));
 }
 
-/** The `next --explain` reason of an area the first pass held a story back for. */
-export const areaReason = (shared: SharedArea): string => `area ${shared.area}: ${shared.with} under way`;
+/** The `next --explain` reason of the areas a pass held a story back for: `area <name>: <id> under way`, one per area. */
+export const areaReason = (shared: readonly SharedArea[]): string => shared.map((s) => `area ${s.area}: ${s.with} under way`).join("; ");
+
+/** The areas a fallback pick shares, as the runner's log and `next` name them: `area language with w`, or `areas language, engine with w`. */
+export function sharedAreasText(shared: readonly SharedArea[]): string {
+  const byHolder = new Map<string, Area[]>();
+  for (const s of shared) byHolder.set(s.with, [...(byHolder.get(s.with) ?? []), s.area]);
+  const parts = [...byHolder].map(([holder, areas]) => `${areas.join(", ")} with ${holder}`);
+  return `${shared.length === 1 ? "area" : "areas"} ${parts.join("; ")}`;
+}
 
 /**
  * One slot's pick with the area preference (`queues.md#slots`), for the runner's `pickNext` and for `fillSlots` alike:
  * `pick` with `exclude` plus each story whose areas share one with a story `underWay` (`areaBlock`), then, when that
- * finds none, `pick` with `exclude` alone. Priority order holds within each pass, and a slot is never left empty
- * because of areas. A fallback pick carries the first pass's result and the area it shares. With nothing under way,
- * one pass.
+ * finds none, again allowing one shared area, then two, and so on, the last pass with `exclude` alone, so the story
+ * that shares the fewest areas starts. Priority order holds within each pass, and a slot is never left empty because
+ * of areas. A fallback pick carries the first pass's result and the areas it shares. With nothing under way, one pass.
  */
 export function areaFirst<R extends NextResult>(
   backlog: Backlog,
   underWay: readonly Story[],
   exclude: HoldReason,
   pick: (exclude: HoldReason) => R,
-): { result: R; fallback?: { firstPass: R; shares: SharedArea } } {
+): { result: R; fallback?: { firstPass: R; shares: SharedArea[] } } {
   if (!underWay.length) return { result: pick(exclude) };
   const shares = areaBlock(backlog, underWay);
-  const reason = (s: Story): string | null => {
-    const shared = shares(s);
-    return shared ? areaReason(shared) : null;
-  };
-  const firstPass = pick((s) => exclude(s) ?? reason(s));
+  // The pass that lets a story share at most `most` areas; past the most any story can share, `exclude` alone.
+  const pass = (most: number): R =>
+    pick((s) => {
+      const shared = shares(s);
+      return exclude(s) ?? (shared.length > most ? areaReason(shared) : null);
+    });
+  const firstPass = pass(0);
   if (firstPass.story) return { result: firstPass };
-  const result = pick(exclude);
-  const shared = result.story ? shares(result.story) : null;
-  return shared ? { result, fallback: { firstPass, shares: shared } } : { result };
+  let result = firstPass;
+  for (let most = 1; most < AREAS.length && !result.story; most++) result = pass(most);
+  if (!result.story) result = pick(exclude);
+  const shared = result.story ? shares(result.story) : [];
+  return shared.length ? { result, fallback: { firstPass, shares: shared } } : { result };
 }
 
 /** The stories under way, as the runner's pick counts them (`queues.md#slots`); `underWayNow` builds it. */

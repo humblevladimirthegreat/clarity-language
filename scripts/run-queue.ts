@@ -62,7 +62,7 @@ import { assertNever } from "../src/assert.ts";
 import { migrateToStore } from "./lib/backlog-migration-views.ts";
 import { prepareStore } from "./lib/backlog-store-startup.ts";
 import { runDoctor } from "./lib/run-queue-doctor.ts";
-import { pickStory, type PickRead } from "./lib/backlog-queue.ts";
+import { pickStory, type PickRead, sharedAreasText } from "./lib/backlog-queue.ts";
 import { checkoutAt, mainCheckout, type MainCheckout, type RunCheckout } from "./lib/checkouts.ts";
 import { explainNext, loadBacklog, next, readiness, type Backlog, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
 import { type PhaseName, runLogFile } from "./lib/plan-paths.ts";
@@ -712,7 +712,7 @@ export class QueueRun {
     // With none ready and no slot busy, `noneReady` logs the whole explanation, the passed-over items included.
     const fallback = pick.kind === "start" ? pick.fallback : undefined;
     if (pick.kind === "start" || busy.length) for (const line of passedOverLines(fallback?.firstPass ?? pick.result, new Set(busy.map((s) => s.id)))) this.deps.log(`run-queue: ${line}`);
-    if (pick.kind === "start" && fallback) this.deps.log(`run-queue: no ready story has its areas free; taking ${pick.story.id}, which shares area ${fallback.shares.area} with ${fallback.shares.with} under way`);
+    if (pick.kind === "start" && fallback) this.deps.log(`run-queue: no ready story has its areas free; taking ${pick.story.id}, which shares the fewest: ${sharedAreasText(fallback.shares)} under way`);
     if (pick.result.why) this.deps.log(`run-queue: ${pick.result.why}`);
     return pick.kind === "start" ? pick.story.id : null;
   }
