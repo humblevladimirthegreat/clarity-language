@@ -21,7 +21,7 @@ Page shape read by code:
 Sections named by data:
 - #proper-names-and-titled-phrases: 1 grammar row cite (src/grammar/)
 - #proper-name--n: 1 grammar row cite (src/grammar/)
-- #name-instance--ln: 1 construction home, 1 rejection, 2 interpreter classes, 7 grammar row cites (src/grammar/)
+- #name-instance--ln: 1 construction home, 2 rejections, 2 interpreter classes, 8 grammar row cites (src/grammar/)
 - #titled-phrases-hook-join-span: 1 grammar row cite (src/grammar/)
 - #multipart-names: 3 grammar row cites (src/grammar/)
 - #intermediate-practice: 18 sound-name rows
