@@ -1,0 +1,192 @@
+/**
+ * The forms drill's sets (docs/meta/grammar-tables.md#forms-drill): what each set's members are made of, measured from
+ * the parse of the corpus words; the members a row holds back from a trade; and the traded inventory, in which each
+ * member takes the next member's spelling.
+ */
+import { GRAMMAR_FILES } from "../grammar/index.js";
+import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
+import type { GrammarFile } from "../grammar/types.js";
+import type { OverlayRow } from "../lexicon-search.js";
+import { tryParseWord } from "../parse/try-parse.js";
+import { OPAQUE_SLOTS, wordParts, type PartSlot } from "./parts.js";
+import { textWords, type Inventory, type TradeSlot } from "./respell.js";
+
+/** The spellings the corpus words hold, by where they sit: whole words, role letter plus sense form, each slot's values. */
+export type PartIndex = {
+  /** Each whole word. */
+  words: Set<string>;
+  /** Each sense form (the word less its role letter and `gl-` / `bl-` `l`) with the role letters it comes after. */
+  senses: Map<string, Set<string>>;
+  /** Each slot's part values. */
+  slots: Map<TradeSlot, Set<string>>;
+};
+
+/** The index of every word of `texts` that parses; a word that does not parse is a fragment, and holds no member. */
+export function partIndex(texts: Iterable<string>): PartIndex {
+  const index: PartIndex = { words: new Set(), senses: new Map(), slots: new Map() };
+  const seen = new Set<string>();
+  for (const text of texts) {
+    for (const { word: raw } of textWords(text)) {
+      if (seen.has(raw)) continue;
+      seen.add(raw);
+      const word = tryParseWord(raw);
+      if (!word) continue;
+      index.words.add(word.raw);
+      const parts = wordParts(word);
+      const prefixLength = parts.findIndex((part) => part.slot !== "pos" && part.slot !== "bound");
+      if (prefixLength > 0) {
+        const pos = parts.filter((part) => part.slot === "pos").map((part) => part.letters).join("");
+        const prefix = parts.slice(0, prefixLength).map((part) => part.letters).join("");
+        const sense = word.raw.slice(prefix.length);
+        index.senses.set(sense, (index.senses.get(sense) ?? new Set()).add(pos));
+      }
+      for (const part of parts) {
+        if (OPAQUE_SLOTS.has(part.slot)) continue;
+        const slot = part.slot as TradeSlot;
+        index.slots.set(slot, (index.slots.get(slot) ?? new Set()).add(part.value));
+      }
+    }
+  }
+  return index;
+}
+
+/**
+ * What a set's members are made of, as the corpus parses them: whole words, sense forms (a stem after a role letter),
+ * the values of one slot, or nothing a word spells (`none`: construction ids, kinds, English). `covered` are the
+ * members found so; `sharedWith` names each other set with a member spelled in the same place.
+ */
+export type MadeOf = {
+  set: string;
+  kind: "words" | "senses" | "slot" | "none";
+  slot?: TradeSlot;
+  members: readonly string[];
+  covered: readonly string[];
+  sharedWith: readonly string[];
+};
+
+/** The slots in the order a tie between them is settled, the order of the word's parts. */
+const SLOT_ORDER: readonly PartSlot[] = [
+  "pos", "bound", "root", "seam", "series", "hook", "stance", "reach", "part", "pointer", "horizon", "locus", "answer",
+  "tag", "marker", "leftEnding", "ending", "resumeSense", "plural", "endingMark",
+];
+
+/**
+ * A set's made-of before sharing: the place that holds the most members; on a tie whole words before senses before
+ * slots, except that an overlay set puts senses first.
+ */
+function measureOne(set: string, members: readonly string[], index: PartIndex): Omit<MadeOf, "sharedWith"> {
+  const places: { kind: MadeOf["kind"]; slot?: TradeSlot; covered: string[] }[] = [
+    { kind: "words", covered: members.filter((m) => index.words.has(m)) },
+    { kind: "senses", covered: members.filter((m) => index.senses.has(m)) },
+    ...SLOT_ORDER.map((slot) => ({
+      kind: "slot" as const,
+      slot: slot as TradeSlot,
+      covered: members.filter((m) => index.slots.get(slot as TradeSlot)?.has(m)),
+    })),
+  ];
+  // An overlay set's inventory rule is the sense rule, so on a tie its senses come first.
+  if (set.startsWith("overlay.")) places.unshift(places.splice(1, 1)[0]!);
+  let best = places[0]!;
+  for (const place of places) if (place.covered.length > best.covered.length) best = place;
+  if (best.covered.length === 0) return { set, kind: "none", members, covered: [] };
+  return { set, kind: best.kind, ...(best.slot ? { slot: best.slot } : {}), members, covered: best.covered };
+}
+
+/** Every set's made-of, measured on `index`; two sets share when a member is spelled in the same place in both. */
+export function measureSets(index: PartIndex, sets: Readonly<Record<string, { members: readonly string[] }>> = GRAMMAR_SETS): MadeOf[] {
+  const measured = Object.entries(sets).map(([set, { members }]) => measureOne(set, members, index));
+  const placeOf = (m: Omit<MadeOf, "sharedWith">): string => `${m.kind}:${m.slot ?? ""}`;
+  return measured.map((one) => ({
+    ...one,
+    sharedWith: one.kind === "none"
+      ? []
+      : measured
+        .filter((other) => other.set !== one.set && placeOf(other) === placeOf(one) && other.covered.some((m) => one.covered.includes(m)))
+        .map((other) => other.set),
+  }));
+}
+
+/** A member a row holds back from its set's trade, since the row gives its spelling a second job. */
+export type HeldBack = { set: string; member: string; row: string; why: string };
+
+/** The set a set row (`eachMember`) stands for one row per member of: its first set-naming slot's. */
+function eachMemberSet(row: { slots?: readonly { set?: string }[] }): string | undefined {
+  return row.slots?.find((slot) => slot.set)?.set;
+}
+
+/**
+ * The members held back: on a set row (`eachMember`), each member whose `reads.toByMember` gives it a discourse slot to
+ * point at that the set's other members do not (the resume hooks `ar`, `er`, `or`, which also point at the sentence
+ * before), named with the row's file and id.
+ */
+export function heldBackMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): HeldBack[] {
+  const out: HeldBack[] = [];
+  for (const file of files) {
+    for (const row of file.constructions ?? []) {
+      if (!row.eachMember) continue;
+      const set = eachMemberSet(row);
+      const byMember = row.reads?.toByMember;
+      if (!set || !byMember) continue;
+      for (const [member, to] of Object.entries(byMember)) {
+        if (to === undefined || to === row.reads?.to) continue;
+        out.push({ set, member, row: `${file.file}#${row.id}`, why: `reads.toByMember: also points at ${to}` });
+      }
+    }
+  }
+  return out;
+}
+
+/** `overlay.joinRelation` → `join_relation`, the overlay file's `kind`. */
+export function overlayKindOf(set: string): string {
+  return set.slice("overlay.".length).replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
+}
+
+/** The members a set trades: those its made-of covers, less those held back, in the set's order. */
+export function tradedMembers(madeOf: MadeOf, held: readonly HeldBack[]): string[] {
+  const out = new Set(held.filter((h) => h.set === madeOf.set).map((h) => h.member));
+  return madeOf.covered.filter((m) => !out.has(m));
+}
+
+/** Each traded member to the next one's spelling, the last to the first's; empty below two members. */
+export function cycleOf(members: readonly string[]): Map<string, string> {
+  if (members.length < 2) return new Map();
+  return new Map(members.map((m, i) => [m, members[(i + 1) % members.length]!]));
+}
+
+/**
+ * The traded inventory of a set: its traded members cycled (`cycleOf`) in the place its made-of measured. A sense
+ * set's keys are each role letter plus sense form: an overlay set's from its rows in `overlays`, any other's from the
+ * role letters the corpus puts before the sense. Undefined below two traded members, or for a set no word spells.
+ */
+export function tradedInventory(
+  madeOf: MadeOf,
+  held: readonly HeldBack[],
+  index: PartIndex,
+  overlays: readonly OverlayRow[],
+): Inventory | undefined {
+  const cycle = cycleOf(tradedMembers(madeOf, held));
+  if (cycle.size === 0 || madeOf.kind === "none") return undefined;
+  const base = { name: `${madeOf.set} traded`, words: new Map<string, string>(), senses: new Map<string, string>(), slots: {} };
+  if (madeOf.kind === "words") return { ...base, words: cycle };
+  if (madeOf.kind === "slot") return { ...base, slots: { [madeOf.slot!]: cycle } };
+  const senses = new Map<string, string>();
+  if (madeOf.set.startsWith("overlay.")) {
+    const kind = overlayKindOf(madeOf.set);
+    for (const row of overlays) {
+      const next = cycle.get(row.senseForm);
+      if (row.kind === kind && row.pos !== "cite" && next !== undefined) senses.set(row.pos + row.senseForm, next);
+    }
+  } else {
+    for (const [sense, next] of cycle) for (const pos of index.senses.get(sense) ?? []) senses.set(pos + sense, next);
+  }
+  return { ...base, senses };
+}
+
+/** The overlay rows with an overlay set's traded senses moved: each row of its kind takes its sense form's next one. */
+export function tradedOverlays(set: string, cycle: ReadonlyMap<string, string>, overlays: readonly OverlayRow[]): OverlayRow[] {
+  const kind = overlayKindOf(set);
+  return overlays.map((row) => {
+    const next = row.kind === kind ? cycle.get(row.senseForm) : undefined;
+    return next === undefined ? row : { ...row, senseForm: next };
+  });
+}

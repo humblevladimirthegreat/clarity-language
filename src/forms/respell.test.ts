@@ -46,9 +46,9 @@ const PARTS: [string, string][] = [
   ["z~+3", "pos:z endingMark:~ marker:+ digits:3"],
 ];
 
-const SERIES_UE: Inventory = { name: "series ua:ue", words: new Map(), slots: { series: new Map([["ua", "ue"]]) } };
-const HOOK_OM: Inventory = { name: "hook el:om", words: new Map(), slots: { hook: new Map([["el", "om"]]) } };
-const SENSE_ABAM: Inventory = { name: "abal:abam", words: new Map([["abal", "abam"]]), slots: {} };
+const SERIES_UE: Inventory = { name: "series ua:ue", words: new Map(), senses: new Map(), slots: { series: new Map([["ua", "ue"]]) } };
+const HOOK_OM: Inventory = { name: "hook el:om", words: new Map(), senses: new Map(), slots: { hook: new Map([["el", "om"]]) } };
+const SENSE_ABAM: Inventory = { name: "abal:abam", words: new Map(), senses: new Map([["habal", "abam"]]), slots: {} };
 
 describe("wordParts", () => {
   for (const [raw, parts] of PARTS) {

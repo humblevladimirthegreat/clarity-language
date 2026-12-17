@@ -13,24 +13,26 @@ import { OPAQUE_SLOTS, wordParts, type PartSlot, type WordPart } from "./parts.j
 export type TradeSlot = Exclude<PartSlot, "digits" | "span" | "foreign">;
 
 /**
- * An inventory: how it spells each member. `words` is the word-level rule, checked first: a whole word (`uwen`,
- * `yal`), or a sense form, the word less its role letter (`abal` in `habal`), to the spelling this inventory gives it.
- * `slots` is the per-slot rule, checked after: for one slot, a part's value (`ua` in the `series` slot) to the value
- * this inventory gives it. A spelling either map leaves out stays as it is, so empty maps are the default inventory.
+ * An inventory: how it spells each member. `words` is the whole-word rule, checked first: a whole word (`uwen`, `yal`)
+ * to the spelling this inventory gives it. `senses` is the sense rule, checked next: a word's role letter and sense
+ * form, less a `gl-` / `bl-` word's `l` (`habal`), to the sense form this inventory gives it (`abam`), the role letter
+ * kept. `slots` is the per-slot rule, checked last: for one slot, a part's value (`ua` in the `series` slot) to the
+ * value this inventory gives it. A spelling the maps leave out stays as it is, so empty maps are the default inventory.
  */
 export type Inventory = {
   readonly name: string;
   readonly words: ReadonlyMap<string, string>;
+  readonly senses: ReadonlyMap<string, string>;
   readonly slots: Readonly<Partial<Record<TradeSlot, ReadonlyMap<string, string>>>>;
 };
 
 /** The default inventory: every spelling is its own. */
-export const DEFAULT_INVENTORY: Inventory = Object.freeze({ name: "default", words: new Map(), slots: Object.freeze({}) });
+export const DEFAULT_INVENTORY: Inventory = Object.freeze({ name: "default", words: new Map(), senses: new Map(), slots: Object.freeze({}) });
 
 /** Whether `inventory` gives every spelling itself, as the default inventory does. */
 export function isDefaultInventory(inventory: Inventory): boolean {
   const same = (map: ReadonlyMap<string, string>) => [...map].every(([from, to]) => from === to);
-  return same(inventory.words) && Object.values(inventory.slots).every((map) => same(map));
+  return same(inventory.words) && same(inventory.senses) && Object.values(inventory.slots).every((map) => same(map));
 }
 
 /** The parser reads the default inventory only (a later story runs it on a given one), so `from` must be it. */
@@ -49,8 +51,8 @@ function spellPart(part: WordPart, to: Inventory): string {
 }
 
 /**
- * The word spelled under `to` from its parts: the word-level rule first (the whole word, or the word less its role
- * letter and `gl-` / `bl-` `l`), else each part by the per-slot rule.
+ * The word spelled under `to` from its parts: the whole-word rule first, then the sense rule (the role letter and the
+ * word less its role letter and `gl-` / `bl-` `l`), else each part by the per-slot rule.
  */
 export function spellParts(parts: readonly WordPart[], word: MorphWord, to: Inventory): string {
   const whole = to.words.get(word.raw);
@@ -58,7 +60,8 @@ export function spellParts(parts: readonly WordPart[], word: MorphWord, to: Inve
   const prefixLength = parts.findIndex((part) => part.slot !== "pos" && part.slot !== "bound");
   if (prefixLength > 0) {
     const prefix = parts.slice(0, prefixLength).map((part) => part.letters).join("");
-    const sense = to.words.get(word.raw.slice(prefix.length));
+    const pos = parts.filter((part) => part.slot === "pos").map((part) => part.letters).join("");
+    const sense = to.senses.get(pos + word.raw.slice(prefix.length));
     if (sense !== undefined) return prefix + sense;
   }
   return parts.map((part) => spellPart(part, to)).join("");

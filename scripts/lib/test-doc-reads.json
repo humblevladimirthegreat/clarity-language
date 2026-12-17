@@ -3901,8 +3901,19 @@
     ],
     "tracked": true
   },
+  "src/forms/drill.test.ts": {
+    "hash": "84d10da61b66",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/forms/respell.test.ts": {
-    "hash": "ab852e4e87d2",
+    "hash": "6b6b7360426e",
     "reads": [
       "docs/grammar/",
       "package.json",
