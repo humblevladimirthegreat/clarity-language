@@ -45,12 +45,12 @@ A pronoun stands in for a noun. English *he*, *she*, *it*, and *they* point back
 <a id="resume-r-beginner"></a>
 <!-- Agent summary: resume = role letter (role in the new sentence) + antecedent's whole stem + `-r`; means the most recent word with that stem (`zazozon vowurol. zazozor vehohel.`); `-r` = the content is not in this word, it was said earlier. Common noun: `-l` again = a new one (`zodozel vowurol. zodozel vehohel.` = a second dog), `-r` = the same one, English *the* (`zodozel vowurol. zodozer vehohel.`); no separate article. Role letter may differ from the antecedent's (`dodozel`, then `zodozer`). *The guard who sits* (which one, by a clause) → the clause as its own sentence, then resume the noun with `-r` in its role there (`zagayul vehohel. zazozon vezuyol bagayur.` = Azozon talks to the guard who sits); `-l` again = a second guard, so the pair says nothing about which one; no *who / that / which* word. Two-root word resumes with its whole stem: `debahehar` the bedroom; `debaher` = the bed, never a bedroom. No earlier match → the one you both know (`zodozer vowurol.`; a name too, even one the lexicon doesn't list), so `-r` can open a conversation. Reaches back across topic changes to the last goodbye (`word-endings.md#greeting`), never past it; quoted words neither reach out nor are reached. One line: key = the stem, selector = the latest word with it, window = the conversation since the last goodbye, fallback = the one you both know. Cue: `r` ≈ resume. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #resume-r | rows baa80a8254c5 | prose 1d2278ca0adb | confirmed by agent 2026-12-17, prose unchanged
+stamp: #resume-r | rows 09b15d9508dc | prose 1d2278ca0adb | confirmed by agent 2026-12-17, prose unchanged
 rows: 5 (src/grammar/pronouns/resume.ts)
 row word.ending.r | word | allowed
   slot: -r
   reads: link | key ending:r
-  also cites: pronouns.md#resume-r
+  also cites: pronouns.md#resume-r, pronouns.md#resume-r
   accept: zazozon vowurol. zazozor vehohel.
   teach: zazozon vowurol. zazozor vehohel. ; zodozel vowurol. zodozer vehohel. ; zodozer vowurol.
 row resolve.content.bound | reach | allowed
@@ -58,15 +58,15 @@ row resolve.content.bound | reach | allowed
   reach: antecedent
   reads: link | key anaphor:content
   prefer: realizer pronounLeaf
-  also cites: pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role
+  also cites: pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r
   accept: zazozon vowurol. zazozor vehohel.
-  teach: zazozon vowurol. zazozor vehohel. ; zodozel vowurol. zodozer vehohel. ; zazozon dodozel vayebel. zodozer veruvol. ; zazozon debahehal vayebel. zalazun debahehar vayebel. ; zazozon welazem gugowul. zalazun welazer gerulol. ; zazozon welazem gelazem. zalazun welazer gugowul. ; zalazun vowurol thohem blerulal. zazozon vowurol thoher. ; zazozon vehohel. zalazun vazozor.
+  teach: zazozon vowurol. zazozor vehohel. ; zodozel vowurol. zodozer vehohel. ; zazozon dodozel vayebel. zodozer veruvol. ; zazozon debahehal vayebel. zalazun debahehar vayebel. ; zazozon welazem gugowul. zalazun welazer gerulol. ; zazozon welazem gelazem. zalazun welazer gugowul. ; zalazun vowurol thohem blerulal. zazozon vowurol thoher. ; zazozon vehohel. zalazun vazozor. ; zagayul vehohel. zazozon vezuyol bagayur.
 row resolve.content.unbound | reach | allowed
   slot: -r
   reach: none
   reads: link | key anaphor:content
   prefer: realizer pronounLeaf
-  also cites: pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, resume-sense.md#resume-sense
+  also cites: pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, resume-sense.md#resume-sense, pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r
   accept: zodozer vowurol.
   teach: zodozer vowurol. ; zazozon debahehal vayebel. zalazun debaher vayebel. ; zazozon vowurol. zazozor dodozerm vayebel.
 row resolve.number.bound | reach | allowed
@@ -91,7 +91,7 @@ row resolve.role.unbound | reach | allowed
   slot: -r
   reach: none
   reads: link | key anaphor:role
-  also cites: roles.md#this-instance-r, roles.md#the-extra-b-party-b, roles.md#beginner-english-to-ageben
+  also cites: roles.md#this-instance-r, roles.md#the-extra-b-party-b, roles.md#beginner-english-to-ageben, roles.md#this-instance-r, roles.md#the-extra-b-party-b
   accept: zwuzeduyor vezuvel.
   teach: zwuzeduyor vezuvel. ; zwuzoguyor vezuvel. ; zwubezuyor veruvol.
 -->
@@ -175,20 +175,20 @@ A resume looks back through the whole conversation, across any change of topic, 
 ### Role pointers {#role-pointers}
 <!-- Agent summary: role pointer = role letter (role in this sentence) + `wu` + part consonant (role letter the person had in the earlier event: `z` doer, `d` the one it happens to, `b` the one told) + pointer vowel + `-r`; the word ends there. Shorter than a resume. Resume = the usual form; role pointer = a run of sentences about the same people, and *the other one* (`a`). Vowel `e` = the latest sentence with someone in that part: `zwuzer`, `zwuder`, `zwuber`. Part consonant finds the person, role letter says their role now: `zazozon dalazun vayebel. zwuzer veruvol.` = Azozon runs; `zazozon dalazun vayebel. zwuder veruvol.` = Alazun runs; `zazozon dalazun vayebel. zahelan dwuder vayebel.` = Ahelan sees Alazun. A sentence with nobody in that part does not count (`verulal.` has no doer). Looks back across turns, paragraphs, other speakers and topic changes; only a goodbye stops it, and quoted words neither reach out nor are reached. One line: key = the part consonant, selector = the vowel's sentence, window = the conversation since the last goodbye, fallback = none (not a sentence). Only sentences count, not event nouns. Takes associative `-x` like a name. No earlier sentence with someone in that part → not a sentence. Only `/z/`, `/d/`, `/b/` hold a participant, so no pointer on `/ɡ/`, `/h/`, `/w/`, `/th/` (*does so*, *such* = whole-stem `-r`). Vowel cues: `e` pick the one (the latest), `a` add another (the other one), `o` own (this sentence), `u` not said (unsaid); `-r` = who it is isn't in this word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #role-pointers | rows 6127234b892e | prose 8397db945052 | first stamp by agent 2026-12-12
+stamp: #role-pointers | rows a3b0c7aa08f8 | prose 8397db945052 | confirmed by agent 2026-12-17, prose unchanged
 rows: 11 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.pointer | word | allowed
   template: [word] PoS:z|d|b scope:wu part:z|d|b|h|g|th|w|y|x|v vowel:e|a|o|u ending:r|l|m plural:x?
   reads: link | key xFamily:pointer
-  also cites: pronouns.md#role-pointers, pronouns.md#role-pointers
+  also cites: pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers
   accept: zazozon vowurol. zwuzer vehohel.
   teach: zazozon vowurol. zwuzer vehohel.
 row resolve.pointer.bound | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reads: link | key anaphor:pointer
   prefer: realizer pronounLeaf
-  also cites: pronouns.md#role-pointers
+  also cites: pronouns.md#role-pointers, pronouns.md#role-pointers
   accept: zazozon dalazun vayebel. zwuder veruvol.
   teach: zazozon dalazun vayebel. zwuder veruvol. ; zazozon dalazun vayebel. zahelan dwuder vayebel.
 row pointer.scope.u | word | allowed
@@ -212,7 +212,7 @@ row pointer.part.b | word | allowed
   teach: zazozon vezuyol balazun. zwuber veruvol.
 row pointer.vowel.e | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: pronouns.md#role-pointers
+  also cites: pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers
   accept: zazozon vowurol. verulal. zwuzer vehohel.
   teach: zazozon vowurol. verulal. zwuzer vehohel.
 row pointerSlot | word | allowed | rejects pointerSlot
@@ -223,7 +223,7 @@ row pointerSlot | word | allowed | rejects pointerSlot
 row pointerUnbound | predicate | allowed | rejects pointerUnbound
   reach: antecedent
   bind: pointer unbound
-  also cites: pronouns.md#role-pointers, pronouns.md#role-pointers
+  also cites: pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers
   accept: zazozon vowurol. zwuzer vehohel.
   teach: zazozon vowurol. zwuzer vehohel.
   reject: zwuzer vehohel.
@@ -231,6 +231,7 @@ row reserved.pointerSlot | word | open | rejects pointerSlot
   slot: v|g|w|th
   note: No participant in these slots; *does so* and *such* are whole-stem **-r**.
   advice: For *does so* or *such*, resume the whole stem with **-r**.
+  also cites: pronouns.md#role-pointers
   reject: zazozon vowurol. vwuzer.
 row reserved.pointerSlot.turn | word | closed | rejects pointerSlot
   slot: y|x
@@ -321,11 +322,13 @@ rows: 2 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.vowel.o | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: pronouns.md#themself, pronouns.md#themself
   accept: zazozon dwuzor vayebel.
   teach: zazozon dwuzor vayebel. ; zalazun vowurol. zazozon dwuzor vayebel. ; zazozon vezuyol bwuzor.
 row pointerOwnSlot | predicate | allowed | rejects pointerOwnSlot
   reach: antecedent
   bind: pointer ownSlot
+  also cites: pronouns.md#themself
   accept: zazozon dwuzor vayebel.
   teach: zazozon dwuzor vayebel.
   reject: zwuzor dazozon vayebel.
@@ -366,12 +369,12 @@ A pointer never points at its own role: `zwuzor` as the subject would be the sub
 ### The other one (`a`) {#the-other-one}
 <!-- Agent summary: pointer vowel `a` = skip whoever had that part last, pick the nearest earlier sentence with someone else in that part (*the other one*). It skips a person, however many sentences in a row they have: after `zazozon vowurol. zalazun veruvol. zalazun vehohel.`, `zwuzar` = Azozon, `zwuzer` = Alazun. All three part consonants: `zwuzar`, `zwudar`, `zwubar` (`zazozon dalazun vayebel. zazozon dahelan vayebel. zwudar veruvol.` = Alazun runs). Cue: `a` = add another (the other one). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #the-other-one | rows 3885b162aa7b | prose 60088ee13420 | first stamp by agent 2026-12-12
+stamp: #the-other-one | rows def7e8e16d27 | prose 60088ee13420 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.vowel.a | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: pronouns.md#the-other-one
+  also cites: pronouns.md#the-other-one, pronouns.md#the-other-one, pronouns.md#the-other-one, pronouns.md#the-other-one
   accept: zazozon vowurol. zalazun veruvol. zalazun vehohel. zwuzar vezuvel.
   teach: zazozon vowurol. zalazun veruvol. zalazun vehohel. zwuzar vezuvel. ; zazozon dalazun vayebel. zazozon dahelan vayebel. zwudar veruvol.
 -->
@@ -403,12 +406,12 @@ English *the other one* skips the person you just mentioned. Pointer vowel `a` d
 ### Whoever it was (`u`) {#whoever-it-was}
 <!-- Agent summary: pointer vowel `u` = the latest sentence that left that part unsaid; points at whoever filled it, without saying who (*whoever did it*): `dugedel vayebel. zwuzur veruvol.` The `e` rule turned around: `e` skips a sentence with nobody in that part, `u` looks for it (after `zazozon vowurol. dugedel vayebel.`, `zwuzer` = Azozon, `zwuzur` = whoever saw the cookie). Does not ask whether the verb could have that part: after *it rains*, `zwuzur` = whatever made it rain. Once used, `zwuzur` fills the subject like any noun, so a later `zwuzer` reaches it. Same three part consonants: `zwudur` = whatever it happened to. Cue: `u` = not said (unsaid). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #whoever-it-was | rows 05a5c50c83c4 | prose 9d9dec835e85 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #whoever-it-was | rows dd387f9b7c8e | prose 9d9dec835e85 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.vowel.u | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: pronouns.md#whoever-it-was
+  also cites: pronouns.md#whoever-it-was, pronouns.md#whoever-it-was, pronouns.md#whoever-it-was, pronouns.md#whoever-it-was, pronouns.md#whoever-it-was
   accept: dugedel vayebel. zwuzur veruvol.
   teach: dugedel vayebel. zwuzur veruvol. ; zazozon vowurol. dugedel vayebel. zwuzur veruvol. ; zazozon vayebel. zwudur veruvol.
 -->
@@ -464,13 +467,14 @@ form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.new | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS} -l
   prefer: realizer pronounLeaf
-  also cites: pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, role-parts.md#reach
+  also cites: pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, role-parts.md#reach, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one
   accept: zazozon dugedel vayebel. zalazun dwudel vayebel.
-  teach: zazozon dugedel vayebel. zalazun dwudel vayebel. ; zazozon dodozel gerulol vayebel. zalazun dwudel gubulel vayebel. ; zazozon dodozel gerulol vayebel. yel zalazun vayebel dwudel gubulel. ; zodozel vowurol. zwuzel veruvol. ; zodozel vowurol. zwozel veruvol.
+  teach: zazozon dugedel vayebel. zalazun dwudel vayebel. ; zazozon dodozel gerulol vayebel. zalazun dwudel gubulel vayebel. ; zazozon dodozel gerulol vayebel. yel zalazun vayebel dwudel gubulel. ; zodozel vowurol. zwuzel veruvol. ; zodozel vowurol. zwozel veruvol. ; zazozon dodozel gerulol vayebel. zalazun dwudel gerulol vayebel.
 row reserved.pointerNewUnsaid | word | open | rejects pointerNewUnsaid
   slot: -l pointer u
   note: A new-one pointer copies a kind, and an unsaid filler has none.
   advice: Write the noun out (`dugedel`).
+  also cites: pronouns.md#a-new-one
   reject: dugedel vayebel. zwuzul veruvol.
 row reserved.pointerNewSpecial | word | open | rejects pointerNewSpecial
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS} -l
@@ -478,6 +482,7 @@ row reserved.pointerNewSpecial | word | open | rejects pointerNewSpecial
   predicate: enforcePointer (kept as code)
   note: A new-one pointer copies a kind, and a conversation role or the generic pronoun has none.
   advice: Write the noun out (`dugedel`).
+  also cites: pronouns.md#a-new-one
   reject: zuwen vowurol. zwuzel veruvol.
 -->
 
@@ -536,24 +541,26 @@ It has no reading with `u`, because an unsaid part has no kind to copy, and none
 ### Share (-m) {#share}
 <!-- Agent summary: pointer + `-m` = a share: the participant's part in the event, not the participant (on a pointer `-m` names a part, not a looser sense of the person); lets you praise or criticize an act without a claim about the person. `zazozon dalazun vabuvul. zahelan dwuzer vayebel.` = Ahelan sees them (Azozon); `zazozon dalazun vabuvul. zahelan dwuzem vayebel.` = sees what they did; `zazozon dalazun vabuvul. zahelan dwudem vayebel.` = sees what happened to Alazun. `zwuzem` the doing, `zwudem` what it was for the one it happened to, `zwubem` what reached the one told. Vowels `e`, `a`, `u` as before (`zwuzam` what the other one did, `zwuzum` what was done, by whoever); `o` has no reading with `-m`; no `-x`: a share is a part, not a set. vs a resumed event noun = the whole event with everyone in it (*that punch*). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #share | rows 67c5fe6cb913 | prose 59038841233b | confirmed by agent 2026-12-17, prose unchanged
+stamp: #share | rows ced1d4a442b7 | prose 59038841233b | confirmed by agent 2026-12-17, prose unchanged
 rows: 3 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.share | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS} -m
   solve: fn Translator.term
-  also cites: pronouns.md#share, pronouns.md#share
+  also cites: pronouns.md#share, pronouns.md#share, pronouns.md#share, pronouns.md#share, pronouns.md#share, pronouns.md#share
   accept: zazozon dalazun vabuvul. zahelan dwuzem vayebel.
   teach: zazozon dalazun vabuvul. zahelan dwuzem vayebel. ; zazozon dalazun vabuvul. zahelan dwudem vayebel.
 row reserved.pointerShareSelf | word | open | rejects pointerShareSelf
   slot: -m pointer o
   note: A share is a part of an event, so it cannot be the very event it describes.
   advice: Use pointer vowel `e`, `a` or `u` (`zwuzem`).
+  also cites: pronouns.md#share
   reject: zazozon dalazun vabuvul. zahelan dwuzom vayebel.
 row reserved.pointerSharePlural | word | open | rejects pointerSharePlural
   slot: -m plural
   note: A share is a part, not a set.
   advice: For the group, use **-r** (`zwuzerx`).
+  also cites: pronouns.md#share
   accept: zazozon dalazun vabuvul. zwuzerx vehohel.
   reject: zazozon dalazun vabuvul. zahelan dwuzemx vayebel.
 -->
@@ -642,6 +649,7 @@ rows: 1 (src/grammar/pronouns/resume.ts)
 form eye
 row genericPlural | word | allowed | rejects genericPlural
   slot: z|d|b root eye -n plural ; -n plural +x right eye
+  also cites: pronouns.md#generic-pronoun, pronouns.md#generic-pronoun
   accept: zeyen vezuvel.
   teach: zeyen vezuvel.
   reject: zeyenx vezuvel.
