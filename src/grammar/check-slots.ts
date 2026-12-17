@@ -128,7 +128,8 @@ function bodySlots(value: unknown, out: Slot[] = []): Slot[] {
   if (Array.isArray(value)) for (const item of value) bodySlots(item, out);
   else if (value && typeof value === "object") {
     const body = (value as { body?: unknown }).body;
-    if (body && typeof body === "object" && !Array.isArray(body)) out.push(value as Slot);
+    // A template position with a `body` of its own (`{ name: "NUM", body }`) is a part of a word in a `word` scope, not a slot.
+    if (body && typeof body === "object" && !Array.isArray(body) && !("name" in value)) out.push(value as Slot);
     for (const [key, field] of Object.entries(value)) if (!NO_SLOTS.has(key)) bodySlots(field, out);
   }
   return out;
