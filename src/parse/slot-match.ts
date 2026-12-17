@@ -129,9 +129,11 @@ const rootIsMember = (slot: Slot): boolean => slot.set !== undefined && slot.roo
 
 /**
  * The seam a hooked join carries, by its hook's ending: `rx` in `zerxual`, `mx` in `zemxual`, and `lx` in `zexual`,
- * where the `-l` hook's `l` is not spelled. `x` stays the holder seam.
+ * where the `-l` hook's `l` is not spelled; and a numeric prefix's approximate seam, `mx` in `zragemxezuyel`
+ * (numeric-derivation.md). `x` stays the holder seam.
  */
 function joinSeam(word: LexWord): string | undefined {
+  if (word.family.kind === "x" && word.family.xFamily === "numeric" && word.family.approx) return "mx";
   const hook = word.family.kind === "joinMarker" ? word.family.hook : undefined;
   if (!hook) return undefined;
   const end = hook.slice(-1);

@@ -35,6 +35,12 @@ describe("slot-match: slotMatches", () => {
     assert.equal(slotMatches({ seam: "lx" }, join("xual", "x", undefined, "ua", "l")), false);
   });
 
+  it("reads a numeric prefix's approximate seam as mx, and its exact seam as none", () => {
+    const numeric = (approx: boolean) => ({ raw: "zragemxezuyel", pos: "z", ending: "l", family: { kind: "x", xFamily: "numeric", approx } }) as never;
+    assert.equal(slotMatches({ seam: "mx" }, numeric(true)), true);
+    assert.equal(slotMatches({ seam: "mx" }, numeric(false)), false);
+  });
+
   it("keeps x the holder seam: a hooked join on an -l hook is no holder, and a holder no lx", () => {
     const holder = { raw: "theyomazozon", pos: "th", ending: "n", family: { kind: "x", xFamily: "holder" } } as never;
     assert.equal(slotMatches({ seam: "x" }, holder), true);

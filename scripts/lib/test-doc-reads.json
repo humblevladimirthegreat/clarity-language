@@ -5868,7 +5868,7 @@
     "tracked": true
   },
   "src/parse/slot-match.test.ts": {
-    "hash": "d45c9791c14b",
+    "hash": "34040148620a",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
