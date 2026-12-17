@@ -180,7 +180,9 @@ export const grammar = {
     {
       id: "sentence.hookUnit.ExtraNoun",
       shape: "placement",
-      slots: [{ set: "parser.EXTRA_NOUN_HOOKS", job: ["extraNoun"] }],
+      // The set holds the `-l` and `-m` hooks; a titling `-n` hook (`aon`, `proper-names.md#titled-phrases`) is the
+      // same hook on the name ending, with the same job.
+      slots: [{ set: "parser.EXTRA_NOUN_HOOKS", job: ["extraNoun"] }, { kind: "hook", job: ["extraNoun"], endings: ["n"] }],
       placement: {
         scope: "clause",
         positions: [

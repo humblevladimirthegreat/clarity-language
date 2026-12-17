@@ -301,7 +301,7 @@ export const grammar = {
         // A person on the left is a meaning the parser cannot see (grammar-tables.md#settling, rule 2): the form reads as after a thing.
         { anchor: "social-ties.md#genitive", quote: "After a person, `om` says what it says after a thing: `zazozon om blalazun vowurol.` is *Azozon, who is in Alazun's use, walks.*" },
       ],
-      accept: [{ text: "zodozel om blazozon veruvol.", teach: true }, { text: "zodozel gelazem om bluwen vezuvel.", teach: true }, { text: "zodozel gelazem om bluwen.", teach: true }, "zodozel om blazozor zal vowurol.", { text: "zazozon om blalazun vowurol.", teach: true }],
+      accept: [{ text: "zodozel om blazozon veruvol.", teach: true }, { text: "zodozel gelazem om bluwen vezuvel.", teach: true }, { text: "zodozel gelazem om bluwen.", teach: true }, "zodozel zogozel zal om blahelan vowurol.", { text: "zazozon om blalazun vowurol.", teach: true }],
       reject: [],
     },
     // With no host the job is `stray` (bare `om` + `/b/` alone is `extraNoun`), and `enforceUnitList`
