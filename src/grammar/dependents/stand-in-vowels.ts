@@ -149,6 +149,23 @@ export const grammar = {
       accept: [{ text: "zazozon vowurol xal zalazun vehohel.", teach: true }],
       reject: ["xarl", "xorl", "xerl", "xurl", "xarm", "xorm", "xerm", "xurm"],
     },
+    // `-rl` / `-rm` on a join series that is no stand-in vowel (`STAND_IN_SERIES`, classify.ts): before this row the
+    // parser read each spelling as the join word with its ending dropped (`daerl` as `dael`), and the glosser wrote it
+    // as `that-clause`, though no sentence could follow it. `/v/` and `/y/` are the rows above's, on every series.
+    {
+      id: "reserved.standInSeries",
+      shape: "word",
+      rejection: "standInSeries",
+      slots: [{ letters: ["z", "d", "b", "g", "h", "w", "th", "x"], set: "parser.JOIN_SERIES", notSet: "parser.STAND_IN_CONSTRUCTIONS", endings: ["rl", "rm"] }],
+      slotsList: "rejected",
+      status: "open",
+      note: "Two vowels name a kind of content only on `-rn` (`daorn` *a confirmation*). With `-rl` or `-rm` the word could stand in for content of that kind, or be the join word with a stand-in's ending; neither is guessable.",
+      advice: "For *that …*, use a stand-in with one vowel (`darl`, `blarl`); to name the kind of content, a word in `-rn` (`daorn`); to close a list, the join word on its own ending (`dael`).",
+      message: "a stand-in in -rl or -rm has one vowel, a / o / e / u, the kind of content the next sentence is (`darl`, `blorm`); two vowels name a kind of content only in -rn (`daorn`), and a join word ends in -l, -m, -n or -r (`dael`)",
+      cite: { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in's vowel says which of these kinds the next sentence is, with the same four vowels as the [act words](/speech-moves#speech-act-beginner) `yal`, `yol`, `yel` and `yul`: `a` a statement, `o` an instruction, `e` a question, `u` something to avoid." },
+      accept: [{ text: "zazozon vezuyol balazun dorl vehohel.", teach: true }, "zazozon vehohel hewem blarl zalazun vayebel.", "zazozon vayebel dalazun dedudal dael."],
+      reject: ["blaerl", "blaorl", "blaerm", "bluerl", "bluarl", "daerl", "zoerm", "gaerl", "haorl", "waerl", "thuorl", "xaerl", "zazozon vehohel hewem blaerl.", "zazozon vayebel dalazun dedudal daerl.", "verulal theyol blaerl zugalal gagulel."],
+    },
     // `blurl` / `blurm` after a hinge: only after the so-that hinge (`ovam`, `oval`) or the if hinge (`ohem`). Its site
     // (`enforceHostedStandIn`, src/parse/enforce-structure.ts) runs this row on a hinge, and then throws `standInHost`
     // for a stand-in that is no `bl-` word, so a `u` stand-in on another letter (`thovam durl`, `thahum burl`) is that row's.
