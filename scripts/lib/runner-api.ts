@@ -167,7 +167,8 @@ export const cloudStateSchema = z.enum(["running", "stopped", "held"]).nullable(
 export type CloudState = z.infer<typeof cloudStateSchema>;
 
 /**
- * One open story of the backlog: `park` the park on the story itself (its epic's is on the epic's item); `cloudSafe`
+ * One open story of the backlog: `park` the park on the story itself (its epic's is on the epic's item); `decisions` the
+ * open decisions of its file's own **Open decisions** when it has no park of its own, else empty; `cloudSafe`
  * whether the cloud launch may take it, `cloudReady` whether it is ready but for its priority or its epic's;
  * `cloudBlock` the slot check's reason a
  * cloud launch would hold on now, or null when it would fire at once.
@@ -183,6 +184,7 @@ export const backlogStorySchema = z.object({
   rest: z.boolean(),
   stop: stopSchema.nullable(),
   park: parkSchema.nullable(),
+  decisions: z.array(decisionSchema),
   ready: z.boolean(),
   blocks: z.array(z.object({ kind: z.enum(BLOCK_KINDS), text: z.string(), on: z.string().optional() })),
   spent: spentSchema,

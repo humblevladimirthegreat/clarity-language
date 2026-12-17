@@ -260,6 +260,7 @@ describe("run-queue status", () => {
       stop: null,
       settled: false,
       park: null,
+      decisions: [],
       ready: true,
       blocks: [],
       spent: { usd: 3.25, unpriced: 1 },
@@ -304,6 +305,23 @@ describe("run-queue status", () => {
     assert.deepEqual(backlogView(load(), noLedger()).next, []);
     parkIn({ id: "a" }, LIFTED);
     assert.deepEqual(backlogView(load(), noLedger()).next, [{ ends: null, id: "a", back: true }], "a lifted park is next to be continued");
+  });
+
+  it("carries the open decisions of a story's own file when it has no park of its own, numbered as the file numbers them, and none under a park", () => {
+    checkout();
+    const decisions = "\n## Open decisions\n\n1. **Which form.**\n   - (a) short\n   - (b) long\n\n   **Class:** blocking, Language goals.\n   **Recommendation (high):** (a).\n   **User decision (2026-12-01):** (a).\n\n2. **Keep the name.**\n   - (a) yes\n   - (b) no\n\n   **Class:** blocking, Language goals.\n   **Recommendation (medium):** (b).\n";
+    put(story("d", { body: `The part.\n\n## Definition of Done\n\n- The part is done.\n${decisions}` }));
+    const view = () => new Map(backlogView(load(), noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s] as const)));
+    const d = view().get("d")!;
+    assert.deepEqual(
+      d.decisions.map((x) => [x.n, x.recommendation, x.confidence, x.answer]),
+      [[2, "(b).", "medium", undefined]],
+      "only the open one, as decision 2",
+    );
+    assert.ok(d.blocks.some((b) => b.text === "user decision open"));
+    assert.deepEqual(view().get("a")!.decisions, [], "a story with no Open decisions has none");
+    parkIn({ id: "d" }, TWO);
+    assert.deepEqual(view().get("d")!.decisions, [], "its park holds the decisions");
   });
 
   it("marks a story whose front matter sets `reload`, or whose record sets `skipRetro` (in the view and on its `--status` line), and no other", () => {

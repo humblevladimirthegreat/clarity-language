@@ -1,6 +1,7 @@
 /**
  * The runner UI page's parks: a parked story's or epic's decisions, each with its answer box and buttons, on its card,
- * its backlog row or its epic's head; and what keeps a redraw from wiping what is being typed.
+ * its backlog row or its epic's head; a story's open decisions in its own file, with no park, on its backlog row; and
+ * what keeps a redraw from wiping what is being typed.
  */
 import type { Decision, Park } from "../lib/runner-api.ts";
 import { lastBacklog, renderBacklog } from "./backlog-panel.ts";
@@ -90,26 +91,47 @@ function decisionItem(target: string, d: Decision): HTMLLIElement {
 }
 
 /**
- * `target`'s park (a story's id or an epic's file name): who raised it and when, **Accept all** while a decision is
- * open (behind `confirm()`, and disabled, titled with why, while an open one has no recommendation), then each decision
- * (`decisionItem`). Each answer posts `decide`, which commits the file on `main` and records the answer.
+ * **Accept all** for `target` while `decisions` has an open one (behind `confirm()`, and disabled, titled with why, while
+ * an open one has no recommendation), or null with none open.
+ */
+function acceptAll(target: string, decisions: readonly Decision[]): HTMLButtonElement | null {
+  const open = decisions.filter((d) => d.answer === undefined);
+  if (open.length === 0) return null;
+  const bare = open.find((d) => d.recommendation === null);
+  const all = decideButton(
+    "Accept all",
+    bare ? `Decision ${bare.n} has no recommendation: answer it first` : `Answer every open decision of ${target} with its recommendation, in one commit on main`,
+    () => ({ target, all: true }),
+    () => {},
+    `Accept the recommendation of each open decision of ${target} (${open.map((d) => d.n).join(", ")})?`,
+  );
+  all.disabled = bare !== undefined;
+  return all;
+}
+
+/** A panel of `target`'s `decisions` under `head`, with **Accept all** on the head (`acceptAll`) and each decision (`decisionItem`). */
+function decisionsPanel(target: string, head: HTMLElement, decisions: readonly Decision[]): HTMLElement {
+  const all = acceptAll(target, decisions);
+  if (all) head.append(" ", all);
+  const list = el("ol", "decisions", ...decisions.map((d) => decisionItem(target, d)));
+  return el("div", "park", head, list);
+}
+
+/**
+ * `target`'s park (a story's id or an epic's file name): who raised it and when, then its decisions (`decisionsPanel`).
+ * Each answer posts `decide`, which commits the file on `main` and records the answer.
  */
 export function parkPanel(target: string, park: Park): HTMLElement {
   const raised = park.by === "phase" ? `phase${park.phase === undefined ? "" : ` ${park.phase}`}` : "the planner";
   const head = el("div", "park-head", el("span", "warn", `parked by ${raised}`), el("span", "muted", ` at ${clock(park.at)}`));
-  const open = park.decisions.filter((d) => d.answer === undefined);
-  if (open.length > 0) {
-    const bare = open.find((d) => d.recommendation === null);
-    const all = decideButton(
-      "Accept all",
-      bare ? `Decision ${bare.n} has no recommendation: answer it first` : `Answer every open decision of ${target} with its recommendation, in one commit on main`,
-      () => ({ target, all: true }),
-      () => {},
-      `Accept the recommendation of each open decision of ${target} (${open.map((d) => d.n).join(", ")})?`,
-    );
-    all.disabled = bare !== undefined;
-    head.append(" ", all);
-  }
-  const list = el("ol", "decisions", ...park.decisions.map((d) => decisionItem(target, d)));
-  return el("div", "park", head, list);
+  return decisionsPanel(target, head, park.decisions);
+}
+
+/**
+ * The open decisions of story `target`'s own **Open decisions**, with no park: the same answer box and buttons as a
+ * park's (`decisionsPanel`). Each answer posts `decide`, which writes it into the story file and commits it on `main`.
+ */
+export function fileDecisionsPanel(target: string, decisions: readonly Decision[]): HTMLElement {
+  const head = el("div", "park-head", el("span", "warn", "decision open"), el("span", "muted", " in its file"));
+  return decisionsPanel(target, head, decisions);
 }
