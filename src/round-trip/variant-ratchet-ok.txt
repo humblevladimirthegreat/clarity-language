@@ -307,8 +307,10 @@ clause-sequence.md 86dbea8281 zazozon vowurol xuon zazozor veruvol.
 clause-sequence.md 8dcf937957 yol vehohel xun vowurol.
 clause-sequence.md 90151498ea zazozon vehohel xoem zalazun vowurol.
 clause-sequence.md 95e62cd1bc zazozon vowurol xan zazozor veruvol.
+clause-sequence.md ac2178bb9a yal vehohel xan vowurol.
 clause-sequence.md b25529f6ed yel vehohel xen vowurol.
 clause-sequence.md c724c241ad yol vehohel xaen vowurol.
+clause-sequence.md df01f4e512 yal vehohel xen vowurol.
 clause-sequence.md e0e54eded9 zazozon vehohel xuon zazozor vowurol.
 clause-sequence.md ec43a9de9b zazozon vehohel xum zalazun vowurol.
 clause-sequence.md f18c028e15 yul vehohel xan vowurol.
@@ -2640,6 +2642,7 @@ joins.md 888cdaae7a zedudal zogudal zom
 joins.md 88e72f303d zogudal zedudal zal
 joins.md 893155eaf1 yol vehohel zaol gohoyol.
 joins.md 89d1aa78d0 zazozon vowurol xel zalazun veruvol xaol zahelan vezuvel.
+joins.md 8a7fb92d8e yal vehohel xam vowurol.
 joins.md 8b5f18e48b zazozon vor.
 joins.md 8b6f9c2473 zazozon vowurol xael zalazun veruvol xel zahelan vezuvel.
 joins.md 8ca8d2bb79 zal
@@ -2729,6 +2732,7 @@ joins.md e2ba0f53cf yal vehohel zazozon zalazun zal.
 joins.md e4651f469c zazozon vowurol xaem zalazun veruvol.
 joins.md e5f6f235b1 zazozon zel
 joins.md e6eb4fc7a6 zol godozel
+joins.md e88ead55ab yal vehohel xel vowurol.
 joins.md e91941776d zol gogozel vezuvel thahum blarl. zogozer guzemel.
 joins.md e99327f7e3 zedudal zogudal zoel
 joins.md e997ab0cb5 zazozon zaol
@@ -6788,6 +6792,7 @@ why-allowed.md efbb255184 zezuyol thomam wuwathuraer goyom
 why-allowed.md fbf30d8ab7 hwovam blalazun
 why-allowed.md ffd85ba6bf zezuyol thomam wuwathurer goyom
 word-reach.md 011eb6ebf5 yel zazozon vowurol xaom zalazun veruvol.
+word-reach.md 135ec33def yal zazozon vowurol xam zalazun veruvol.
 word-reach.md 1a36292c83 yel zazozon vowurol xaem zalazun veruvol.
 word-reach.md 3035f03b44 yal zazozon thugem vowurol.
 word-reach.md 43b2de1cff zazozon vezuyol balazun derl zodozel thevemem veruvol.
