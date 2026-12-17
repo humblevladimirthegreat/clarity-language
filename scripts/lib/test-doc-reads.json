@@ -4177,7 +4177,7 @@
     "tracked": true
   },
   "src/game/engine.test.ts": {
-    "hash": "a50465a671b5",
+    "hash": "f6353f6c255a",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4466,7 +4466,7 @@
     "tracked": true
   },
   "src/interpret/accounting.test.ts": {
-    "hash": "c5512d86cf0c",
+    "hash": "5d5e24ece27c",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4764,7 +4764,7 @@
     "tracked": true
   },
   "src/interpret/read.test.ts": {
-    "hash": "f0822bd12192",
+    "hash": "dd2656371579",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4786,7 +4786,7 @@
     "tracked": true
   },
   "src/interpret/run.test.ts": {
-    "hash": "985b5de664e6",
+    "hash": "2e936d2bace5",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5027,12 +5027,13 @@
     "tracked": true
   },
   "src/interpret/translate-clauses.test.ts": {
-    "hash": "43787ead3565",
+    "hash": "583b0939a997",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
+      "src/interpret/fixtures/solve-clauses.txt",
       "tsconfig.json"
     ],
     "tracked": true
@@ -5664,7 +5665,7 @@
     "tracked": true
   },
   "src/parse/construction-registry.test.ts": {
-    "hash": "be197854eeba",
+    "hash": "74ea59727caa",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5815,7 +5816,7 @@
     "tracked": true
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "7adef698fcd6",
+    "hash": "52c2cf5af861",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5897,7 +5898,7 @@
     "tracked": true
   },
   "src/parse/parse.test.ts": {
-    "hash": "9afdc4fc8d68",
+    "hash": "046c3e3524d0",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
