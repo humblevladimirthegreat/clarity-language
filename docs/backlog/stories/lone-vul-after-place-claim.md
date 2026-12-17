@@ -63,6 +63,8 @@ The story rejects nothing. `node scripts/find.mjs --word 'raw=blu[lm]' --count` 
    **Class:** review later, Meanings.
    **Recommendation (medium):** (a). A lone `vul` after a verb or a `/ɡ/` claim is a plain denial, and the reply after a place claim should read the same way; `joins.md` glosses `zazozon zul vowurol.` as *Azozon isn't one who walks*, with no claim that someone else walks, and `blur` already gives (b) its own form.
 
+   **User decision (2026-12-17):** (a) Plain denial: `zazozon el blohahal blul.` *Azozon isn't at the house*, with nothing said about where Azozon is. *Somewhere other than the house* stays `blur` (`zazozon el blohahal blur.`, which parses today). The lone `vul` reply reads the same.
+
 ## Definition of Done
 
 - `hooks.md#extra-noun` teaches denying a place claim with `blul` on its landmark: prose, the agent summary, one example with its gloss, and a `#### Fix it` or `#### Pick one` item; a row holds the form with `zazozon el blohahal blul.` and `zazozon el blohahal al blezahol blul.` among its accepts.
