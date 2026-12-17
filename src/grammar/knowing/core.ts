@@ -87,6 +87,24 @@ export const grammar = {
       reject: ["zalazun wohevem welazem gonumul.", "zalazun wohevem gonumum."],
     },
 
+    // ---- LIVE with MEMORY (knowing.md#live-vs-memory) ----
+    {
+      // LIVE and MEMORY in one clause, in either order and at any strength: the partner reads the `clause` scope, the
+      // clause's own `/h/` unit words (`clauseScopeWords`, src/parse/enforce-structure.ts), so a clause-join member
+      // and a dependent sentence are each read by themselves. A holder's seam word (`thevumazozon`) is the holder's
+      // channel and no overlay word, so the row does not read it: their memory beside your LIVE is two people's grounds.
+      id: "liveWithMemory",
+      shape: "partner",
+      rejection: "liveWithMemory",
+      slots: [{ letters: ["th"], set: "parser.MEMORY_CHANNELS" }],
+      partner: { side: "both", need: "forbidden", adjacent: false, scope: "clause", slot: { letters: ["th"], set: "parser.LIVE_CHANNELS" } },
+      status: "allowed",
+      message: "LIVE and MEMORY do not go on one claim: LIVE says the scene is in your senses as you speak, MEMORY that you remember sensing it",
+      cite: { anchor: "knowing.md#live-vs-memory", quote: "Don't put both on one claim." },
+      accept: ["zazozon thugem vowurol.", "zazozon thevum vowurol.", "zazozon thevum vowurol xam zalazun thugem vehohel."],
+      reject: ["zazozon thevum thugem vowurol.", "zazozon thugem thevum vowurol.", "zazozon thevul thuger vowurol."],
+    },
+
     // ---- offsets from now (dated-channel.md#counting-from-now, #now) ----
     {
       // MEMORY takes no `+` offset: the offset is the hosted `/b/`, or the amount after a `/b/` that is no number
@@ -149,6 +167,52 @@ export const grammar = {
       },
       accept: ["zuwen thagom blazurom grabal vudurul.", "zuwen thagom blazurom gramol vudurul.", "zuwen thagom bl_#22,7 vudurul."],
       reject: ["zuwen thagom blazurom grubal vudurul.", "zuwen thagom blazurom grugel vudurul."],
+    },
+    {
+      // MAY, NOTIONAL, RESIDUE and FORMER name no channel, so none takes an offset from now, zero included: the hosted
+      // `/b/` is a `+` / `-` number (digitless `blral`, `blrul`), or a noun with such an amount after it. A date
+      // (`bl_#22,7`) and an unsigned measure are no offset. Its sites, the `hUnit` case of `structureVisitor` and
+      // `enforceBars` (src/parse/enforce-structure.ts), run this row on every clause's `/h/` units and on a bar.
+      id: "offsetHost",
+      shape: "partner",
+      rejection: "offsetHost",
+      slots: [
+        { letters: ["th"], set: "overlay.may" },
+        { letters: ["th"], set: "overlay.notional" },
+        { letters: ["h"], set: "overlay.residue" },
+        { letters: ["h"], set: "overlay.formerClimate" },
+      ],
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { body: { markers: ["ra", "ru"] } }, amount: { body: { markers: ["ra", "ru"] } } },
+      status: "closed",
+      decision: "D-10",
+      advice: "Put the offset on a channel word, and keep the other word beside it (`zazozon thomam thebam blugorum grugel vowurol.`); a forecast takes a channel too (`verulal thabem blral.`).",
+      message: "an offset from now (`blugorum grugel`, `blral`) goes right after a channel word or PLAN, so a dated claim says how you know it; MAY, NOTIONAL, RESIDUE and FORMER take no offset",
+      cite: [
+        { anchor: "dated-channel.md#counting-from-now", quote: "do not locate time, so they take no offset" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "There is no bare *ago* word, so a dated claim always says how you know it." },
+        { anchor: "dated-channel.md#counting-from-now", quote: "names no channel, so it takes no offset either" },
+        { anchor: "dated-channel.md#dated-channel-sitting", quote: "so a dated claim always says how you know it" },
+        { anchor: "evidentiality.md#forecast", quote: "Because a forecast needs a channel, it always says what it rests on; for a hunch, that channel is INTUITION." },
+        { anchor: "evidentiality.md#evidentiality", quote: "A claim that something will happen is a **forecast**: a channel plus a later offset, so a forecast always says how you know." },
+      ],
+      accept: [
+        "zazozon thomam thebam blugorum grugel vowurol.",
+        "verulal thabem blral.",
+        "zazozon thomam bl_#22,7 vowurol.",
+        "zazozon haram vowurol.",
+        "zazozon helam zol guzemel.",
+      ],
+      reject: [
+        "zazozon haram blugorum grugel vowurol.",
+        "zazozon helam blugorum grugel vowurol.",
+        "zazozon thomam blugorum grugel vowurol.",
+        "zazozon theyum blugorum grugel vowurol.",
+        "verulal thomam blral.",
+        "verulal theyum blral.",
+        "zazozon thomam blugorum gramol vowurol.",
+        "zazozon haram blrul vowurol.",
+        "zazozon helam blazurom grubal zol guzemel.",
+      ],
     },
     {
       // A rank number (`#`, `#-`) in the `/b/` right after a channel. Two rows, one per host set: a slot names one set.
@@ -256,6 +320,9 @@ export const grammar = {
           ],
         },
       ],
+      // A frame key's anchor is this row's, the section where a learner first meets the key's frame (`FamilyRow.forms`,
+      // ../types.ts): LIVE and MEMORY teach the evidential on knowing.md, so `overlay:evidential:th` is anchored there
+      // while its set row (`overlay.evidential.th`, channels.ts) sits on evidentiality.md, where the other channels are.
       forms: [
         { key: "overlay:evidential:th", reach: "clause", anchor: "knowing.md#live-vs-memory", note: "On your own claim, row 1 with the frame in `notes` (D8); a stance number beside it goes to the notes too. A date (a `re` label: `bl_#22,7`, digitless `blrel`) hosted on a channel word stays the channel's hosted number and also gives the claim the detail `h_#22,7` gives (`adverb`, `lexReading:number`, the label's values, no words of its own), so the event carries the same absolute time either way; no sign rule applies (`dated-channel.md#counting-from-now`)" },
         { key: "overlay:evidential:w", reach: "adjective", anchor: "mood-on-one-adjective.md#mood-on-one-adjective", note: "adjective reach" },
@@ -304,10 +371,6 @@ export const grammar = {
       { anchor: "dated-channel.md#now", quote: "Ageben has no short *now* word: give the channel an offset of zero", why: "a note on the lexicon and advice; the zero offset is backed by `channelOffsetSign`" },
       { anchor: "dated-channel.md#now", quote: "LIVE `thugem` already means *now in view*, so `zazozon thugem vowurol.` is *Azozon is walking, I can see it* with no offset.", why: "a reading claim; a missing offset rules no form out" },
     ],
-    pending: [
-      { anchor: "dated-channel.md#dated-channel-sitting", quote: "so a dated claim always says how you know it", why: "the engine accepts an offset on MAY, NOTIONAL, RESIDUE and FORMER, none a channel (`zazozon thomam blugorum grugel vowurol.`); difference D2 in kn1.md" },
-      { anchor: "dated-channel.md#counting-from-now", quote: "There is no bare *ago* word, so a dated claim always says how you know it.", why: "the engine accepts an offset on MAY, NOTIONAL, RESIDUE and FORMER, none a channel (`zazozon theyum blugorum grugel vowurol.`); difference D2 in kn1.md" },
-      { anchor: "dated-channel.md#counting-from-now", quote: "do not locate time, so they take no offset", why: "the engine accepts it (`zazozon haram blugorum grugel vowurol.`, `zazozon helam blugorum grugel vowurol.`); difference D2 in kn1.md" },
-    ],
+    pending: [],
   },
 } satisfies GrammarFile;

@@ -181,7 +181,7 @@ const ROWS: Row[] = [
   { invalid: "zanal thalom theyomalazun zuol garolem.", rejection: "barCount", valid: "zanal theyomalazun thalom zuol garolem." },
   { invalid: "zazozon theyomalazun thubom zol guzemel.", rejection: "barCount", valid: "zazozon thubom zol guzemel theyomalazun." },
   { invalid: "zazozon thevum blazurom grabal zol guzemel.", rejection: "channelOffsetSign", valid: "zazozon thevum blazurom grubal zol guzemel." },
-  { invalid: "zazozon thebam blarl zol guzemel zalazun vozumul.", rejection: "standInHost", valid: "zazozon theyom blarl zol guzemel zalazun vozumul." },
+  { invalid: "zazozon thebam blarl zol guzemel zalazun vozumul.", rejection: "groundsChannel", valid: "zazozon theyom blarl zol guzemel zalazun vozumul." },
  { invalid: "zazozon vowurol veruvol vaor.", rejection: "stackedJoinResume", valid: "zazozon vowurol veruvol var." },
   { invalid: "zazozon vowurol xuar zalazun veruvol.", rejection: "stackedJoinResume", valid: "zazozon vowurol xur zalazun veruvol." },
   { invalid: "zuburol gaor buwedal.", rejection: "stackedJoinResume", valid: "zuburol gar buwedal." },
@@ -263,11 +263,11 @@ const ROWS: Row[] = [
     valid: "zazozon vowurol thezem thohem blarl zalazun vezuvel.",
   },
   { invalid: "yol yael zazozon vowurol.", rejection: "checkBackBody", valid: "zazozon vowurol. yel yaol." },
-  { invalid: "zazozon vowurol thugem blarl zalazun vezuvel.", rejection: "standInHost", valid: "zazozon vowurol theyom blarl zalazun vezuvel." },
-  { invalid: "zazozon vowurol thebam blarl zalazun vezuvel.", rejection: "standInHost", valid: "zazozon vowurol thubom blarl zalazun vezuvel." },
+  { invalid: "zazozon vowurol thugem blarl zalazun vezuvel.", rejection: "groundsChannel", valid: "zazozon vowurol theyom blarl zalazun vezuvel." },
+  { invalid: "zazozon vowurol thebam blarl zalazun vezuvel.", rejection: "groundsChannel", valid: "zazozon vowurol thubom blarl zalazun vezuvel." },
   { invalid: "zazozon vowurol theyom blurl zalazun vezuvel.", rejection: "standInHost", valid: "zazozon vowurol theyol blarl zalazun vezuvel." },
   { invalid: "zazozon vowurol thahum theyom blarl zalazun vezuvel.", rejection: "hingeStack", valid: "zazozon vowurol theyom thahum blarl zalazun vezuvel." },
-  { invalid: "zazozon vowurol thevum blrul blarl zalazun vezuvel.", rejection: "standInHost", valid: "zazozon vowurol thubol blral blarl zalazun vezuvel." },
+  { invalid: "zazozon vowurol thevum blrul blarl zalazun vezuvel.", rejection: "groundsChannel", valid: "zazozon vowurol thubol blral blarl zalazun vezuvel." },
   {
     invalid: "zazozon vowurol thahum thezem blarl zalazun vezuvel.",
     rejection: "hingeStack",
@@ -449,7 +449,7 @@ const ROWS: Row[] = [
   { invalid: "yol yel vowurol theyom.", rejection: "directiveChannel", valid: "yel yol vowurol theyom." },
   { invalid: "zazozon vowurol uom thomam.", rejection: "zoneKind", valid: "zazozon vowurol uom thagom." },
   // After `uom` only a grounds channel takes `blarl`, as in the unit list (contrary-to.md#channel-zone).
-  { invalid: "zazozon vowurol uom thebam blarl zalazun vezuvel.", rejection: "standInHost", valid: "zazozon vowurol uom thubom blarl zalazun vezuvel." },
+  { invalid: "zazozon vowurol uom thebam blarl zalazun vezuvel.", rejection: "groundsChannel", valid: "zazozon vowurol uom thubom blarl zalazun vezuvel." },
   // An in-clause hook pairs two phrases in the same clause role (hooks.md#including-am-al).
   { invalid: "zazozon al vowurol.", rejection: "hookSameRole", valid: "zuvayal al zazozon vowurol." },
   { invalid: "zazozon vowurol al heguyom.", rejection: "hookSameRole", valid: "zazozon vowurol uom theguyom." },

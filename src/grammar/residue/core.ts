@@ -1,6 +1,6 @@
 // The rows of residue-and-former.md and notional.md, with the residue and notional family rows: what the engines do today (filled in P2 of grammar-tables-knowing-frames).
-// The solver has no row for RESIDUE or FORMER (`zalazun haram vudurul.` is left `noRow overlay:residue:h`), so their
-// rows carry no `solve`; NOTIONAL is a view with no holder (`view(notional(Id), T)`, translate-say.ts `wrapOf`).
+// RESIDUE and FORMER are solver rows 67 to 69 (translate-climate.ts): `residue(T)` beside the event, `former(T)` with no
+// claim for now, and FORMER as a bar; NOTIONAL is a view with no holder (`view(notional(Id), T)`, translate-say.ts `wrapOf`).
 import type { GrammarFile } from "../types.js";
 
 export const grammar = {
@@ -12,6 +12,19 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["h"], set: "overlay.residue", root: "aram" }],
       reads: { class: "frame:residue", family: "residue", classKey: "overlay:residue:h", reach: "clause" },
+      // Row 67 writes `residue(T)` beside row 1's `holds(T)`: the event is claimed, and the word adds that its outcome is
+      // still in effect (the agent's ruling of 2026-12-16, rulings-knowing-frames item 11).
+      solve: {
+        fn: "climateOf",
+        rules: [{ head: "holds(residue(T))", body: ["on(Id)"], kind: "holds", trace: "Id" }],
+        table: {
+          row: 67,
+          title: "RESIDUE: the event, and its outcome still in effect",
+          keys: "`overlay:residue:h` (frame:residue) as the reading's only frame, or under a channel of your own (row 30)",
+          anchors: "`residue-and-former.md#residue`",
+          program: "Row 1's `holds(T) :- on(Id).`, the event, and `holds(residue(T)) :- on(Id).` beside it (`zalazun haram vudurul.`: `uduru(z(alazu))` and `residue(uduru(z(alazu)))`). A question without the word is answered by the event (*did Alazun leave?* is *yes*); a question with it is asked inside `residue(..)`, so the plain claim `zalazun vudurul.` leaves it *unknown*, as the page says of the sentence without `haram`. A channel of your own that covers the word (`zalazun thevum haram vudurul.`) goes to the notes as row 30's does. Any other frame beside it, a channel it covers, grounds after `blarl`, a carried holder or supposition, an ability vowel and a list claim stay left",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "residue-and-former.md#residue", quote: "RESIDUE, written `haram`, says that part: the outcome of an event is still in effect now" },
@@ -34,6 +47,32 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["h"], set: "overlay.formerClimate", root: "elam" }],
       reads: { class: "frame:residue", family: "residue", classKey: "overlay:former_climate:h", reach: "clause" },
+      // Rows 68 and 69: `former(T)` with no `holds(T)`, and the bar `more(S, A, former(A))` (the agent's ruling of
+      // 2026-12-16, rulings-knowing-frames item 13).
+      solve: [
+        {
+          fn: "climateOf",
+          rules: [{ head: "holds(former(T))", body: ["on(Id)"], kind: "holds", trace: "Id" }],
+          table: {
+            row: 68,
+            title: "FORMER: a pattern that held, with no claim for now",
+            keys: "`overlay:former_climate:h` (frame:residue) as the reading's only frame, over bare `hual` (`lexReading:restrictor`), or under a channel of your own (row 30)",
+            anchors: "`residue-and-former.md#former-climate`",
+            program: "`holds(former(T)) :- on(Id).` and no `holds(T)`: the word claims nothing for now (`zazozon vozuyel helam.`: `former(ozuye(z(azozo)))`; *does Azozon sing?* is *unknown*). Over bare `hual`, in either text order, row 15 runs inside the wrap as it does inside a holder's view: `holds(former(T))` and the marker `always(former(T))`, so *does Azozon always sing?* is *unknown* and no `never(T)` clashes with it. A question with the word is asked inside `former(..)`. A channel of your own that covers the word goes to the notes as row 30's does. Any other restrictor, a listed occasion, any other frame beside it, a channel it covers, a carried holder or supposition, an ability vowel and a list claim stay left",
+          },
+        },
+        {
+          fn: "Translator.ranked",
+          heads: [{ term: "more(S, A, former(A))", over: "one" }],
+          table: {
+            row: 69,
+            title: "FORMER as a comparison bar: *than it used to be*",
+            keys: "a `slot:bar` frame with the gloss FORMER on the second member of a verbless `joinSeries:o` list of one name, with a shared scale word",
+            anchors: "`residue-and-former.md#former-climate`, `bars.md#bars`",
+            program: "`holds(more(S, A, former(A))) :- on(Id).`: row 17's rank with the bar as the name's own former level (`zazozon helam zol guzemel.`: `more(S, azozo, former(azozo))`), data that is answered only when asked as said. Any other bar, a bar with a verb, in a tie or after two names, and a holder or a `/b/` on the bar stay left (`slot:bar`)",
+          },
+        },
+      ],
       status: "allowed",
       cite: [
         { anchor: "residue-and-former.md#former-climate", quote: "FORMER is `helam`. It says a usual pattern held, and that you aren't claiming it holds now" },
@@ -70,7 +109,7 @@ export const grammar = {
           title: "NOTIONAL: an imagined scene, never your claim (R4d decision O-6, decision 4)",
           keys: "`overlay:notional:th` (frame:notional); the `carriedFrame` link `carry:notional`",
           anchors: "`notional.md#notional-as-if-framing`",
-          program: "Holders row 1 with one holder per supposition, `notional(Id)`, `Id` the stated NOTIONAL reading's id: `holds(view(notional(Id), T)) :- on(Id).`, never `holds(T)`, the frame and its ending (`theyul`, `theyum`, `theyur`) in `Translation.notes`. A later bare sentence it carries to takes the holder of the reading its `carriedFrame` link points to, the link in the notes (`zazozon theyum vowurol. zazozon vehohel.`: *does Azozon sit?* is unknown). Holders row 4 runs inside each supposition, so its steps follow and clash inside its view (*In the imagined view …*), never with your claims or with another supposition (`zazozon theyum vowurol. zazozon theyum vowurol vul.` has no clash). A question (told by its force frame, which `prepare` passes on as `TranslateOptions.question` before stripping it) under NOTIONAL asks inside the view of the reading its `supposition` link (`link:supposition`) points to, the latest stated NOTIONAL reading in the log, which the reader names as a carried frame's link names its source (`yel zazozon theyum vehohel.` after the pair above is *yes*); with no `supposition` link it keeps its own holder, which nothing holds, and is unknown. MAY, a stance number or a channel of its own beside it stays left; NOTIONAL takes no holder ([holder](../grammar/intermediate/holder.md#naming-a-holder))",
+          program: "Holders row 1 with one holder per supposition, `notional(Id)`, `Id` the stated NOTIONAL reading's id: `holds(view(notional(Id), T)) :- on(Id).`, never `holds(T)`, the frame and its ending (`theyul`, `theyum`, `theyur`) in `Translation.notes`. A later bare sentence it carries to takes the holder of the reading its `carriedFrame` link points to, the link in the notes (`zazozon theyum vowurol. zazozon vehohel.`: *does Azozon sit?* is unknown). Holders row 4 runs inside each supposition, so its steps follow and clash inside its view (*In the imagined view …*), never with your claims or with another supposition (`zazozon theyum vowurol. zazozon theyum vowurol vul.` has no clash). A question (told by its force frame, which `prepare` passes on as `TranslateOptions.question` before stripping it) under NOTIONAL asks inside the view of the reading its `supposition` link (`link:supposition`) points to, the latest stated NOTIONAL reading in the log, which the reader names as a carried frame's link names its source (`yel zazozon theyum vehohel.` after the pair above is *yes*); with no `supposition` link it keeps its own holder, which nothing holds, and is unknown. MAY, a stance number or a channel of its own beside it stays left; NOTIONAL takes no holder seam ([holder](../grammar/intermediate/holder.md#naming-a-holder)), and a holder elsewhere in the clause is row 70",
         },
       },
       status: "allowed",
@@ -166,17 +205,18 @@ export const grammar = {
       inShortReply: "carried",
     },
     {
-      // NOTIONAL: a view with no holder, one per supposition (`view(notional(Id), T)`). It hosts the holder seam in the
-      // scope stage (`seamHost`, `holderSeam`), though the parser takes no seam on it (`holderHost`). No `composesWith`
-      // and no `textCites`: with a holder, MAY, a stance number or a channel of its own the solver leaves the reading
-      // (translate.ts, R4d O-6), and holder.md's notional pairs stay `noRow`.
+      // NOTIONAL: a view with no holder, one per supposition (`view(notional(Id), T)`). It is no seam host: the parser
+      // takes no holder seam on it (`holderHost`; the reservation row `reserved.holderHostNotional`, knowing/holder.ts),
+      // so the scope stage has no *notional (seam) over X* case. `holderSeam` is the anchor of the holder × NOTIONAL
+      // pair, a holder elsewhere in the clause, whose view covers the scene (solver row 70, the pair's rule in
+      // knowing/holder.ts). No `composesWith` and no `textCites`: with MAY, a stance number or a channel of its own the
+      // solver leaves the reading (translate.ts, R4d O-6).
       family: "notional",
       anchor: "notional.md#notional-as-if-framing",
       seat: "body",
       order: "text",
       traits: { reach: "clause", order: "text", layer: "ground", owner: "view", carry: "frame" },
       holderSeam: { anchor: "notional.md#follow-up-endings-notional" },
-      seamHost: true,
       forms: [
         { key: "overlay:notional:th", reach: "clause", anchor: "notional.md#notional-as-if-framing" },
         // A `/w/` word is no `/th/` word, so a short reply keeps it.

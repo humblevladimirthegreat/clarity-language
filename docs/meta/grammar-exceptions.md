@@ -59,7 +59,7 @@ Scope order: a word that does not follow text order (the earlier word covers the
 | [residue-and-former.md#former-climate](../grammar/intermediate/residue-and-former.md#former-climate) | `residue.former` | occasion covers it, wherever each sits |
 | [speech-moves.md#vocative](../grammar/beginner/speech-moves.md#vocative) | `call` | commutes with every frame |
 
-### Frame pairs (47)
+### Frame pairs (37)
 
 Frame pairs: two frames that do not compose by their wraps.
 
@@ -67,16 +67,10 @@ Frame pairs: two frames that do not compose by their wraps.
 |-------|-----|-----------|
 | [causation.md#if](../grammar/beginner/causation.md#if) | `pair` | hinge.if over stance.may (in the condition): 3 rules of its own |
 | [contrary-to.md#contrary-to-say](../grammar/intermediate/contrary-to.md#contrary-to-say) | `pair` | say over contrary: data-driven |
-| [contrary-to.md#contrary-to-stance](../grammar/intermediate/contrary-to.md#contrary-to-stance) | `pair` | attitude over sake: no solver row yet |
-| [contrary-to.md#contrary-to-stance](../grammar/intermediate/contrary-to.md#contrary-to-stance) | `pair` | contrary over attitude: no solver row yet |
-| [contrary-to.md#contrary-to-stance](../grammar/intermediate/contrary-to.md#contrary-to-stance) | `pair` | contrary over force: no solver row yet |
-| [contrary-to.md#contrary-to-stance](../grammar/intermediate/contrary-to.md#contrary-to-stance) | `pair` | contrary over intention: no solver row yet |
-| [contrary-to.md#contrary-to-stance](../grammar/intermediate/contrary-to.md#contrary-to-stance) | `pair` | contrary over mirative: no solver row yet |
-| [contrary-to.md#contrary-to-stance](../grammar/intermediate/contrary-to.md#contrary-to-stance) | `pair` | contrary over sake: no solver row yet |
-| [contrary-to.md#contrary-to-stance](../grammar/intermediate/contrary-to.md#contrary-to-stance) | `pair` | contrary over stance.channel: no solver row yet |
+| [contrary-to.md#contrary-to-stance](../grammar/intermediate/contrary-to.md#contrary-to-stance) | `pair` | attitude over sake: data-driven |
 | [holder.md#holder-plans-and-motives](../grammar/intermediate/holder.md#holder-plans-and-motives) | `pair` | holder over intention: 1 rule of its own |
 | [holder.md#naming-a-holder](../grammar/intermediate/holder.md#naming-a-holder) | `pair` | holder over stance.channel (seam): data-driven |
-| [holder.md#naming-a-holder](../grammar/intermediate/holder.md#naming-a-holder) | `pair` | stance.channel (seam) over polarity\|occasion\|binder\|stance.channel\|intention\|sake: data-driven |
+| [holder.md#naming-a-holder](../grammar/intermediate/holder.md#naming-a-holder) | `pair` | stance.channel (seam) over polarity\|occasion\|binder\|stance.channel\|intention\|sake\|notional: data-driven |
 | [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `pair` | holder over ability: no solver row yet |
 | [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `pair` | holder over contrary: no solver row yet |
 | [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `pair` | holder over hinge.although: 1 rule of its own |
@@ -86,15 +80,11 @@ Frame pairs: two frames that do not compose by their wraps.
 | [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `pair` | holder over sake: 2 rules of its own |
 | [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `pair` | holder over stance.may (seam): 2 rules of its own |
 | [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `pair` | holder over stance.may: 1 rule of its own |
-| [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `pair` | notional (seam) over mirative\|sake\|contrary\|say\|intention\|ability\|phase\|residue\|occasion\|binder: no solver row yet |
-| [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `pair` | stance.channel\|stance.may (seam) over mirative\|ability\|phase\|residue\|notional: no solver row yet |
+| [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `pair` | stance.channel\|stance.may (seam) over mirative\|ability\|phase\|residue: no solver row yet |
 | [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `pair` | stance.may (seam) over hinge: no solver row yet |
-| [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `pair` | stance.may (seam) over intention\|sake: no solver row yet |
+| [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `pair` | stance.may (seam) over intention\|sake\|notional: no solver row yet |
 | [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `pair` | stance.may (seam) over stance.channel: no solver row yet |
-| [mirative.md#mirative](../grammar/intermediate/mirative.md#mirative) | `pair` | mirative over attitude: no solver row yet |
-| [mirative.md#mirative](../grammar/intermediate/mirative.md#mirative) | `pair` | mirative over force: no solver row yet |
-| [mirative.md#mirative](../grammar/intermediate/mirative.md#mirative) | `pair` | mirative over sake: no solver row yet |
-| [notional.md#follow-up-endings-notional](../grammar/intermediate/notional.md#follow-up-endings-notional) | `pair` | holder over notional: no solver row yet |
+| [notional.md#follow-up-endings-notional](../grammar/intermediate/notional.md#follow-up-endings-notional) | `pair` | holder over notional: 1 rule of its own |
 | [solver.md#because-fault-and-contrary-to](solver.md#because-fault-and-contrary-to) | `pair` | hinge.because over stance.may (in the condition): 4 rules of its own |
 | [solver.md#because-fault-and-contrary-to](solver.md#because-fault-and-contrary-to) | `pair` | hinge.only-if over hinge.because: 6 rules of its own |
 | [solver.md#because-fault-and-contrary-to](solver.md#because-fault-and-contrary-to) | `pair` | stance.may over hinge.because: 5 rules of its own |

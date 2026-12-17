@@ -15,11 +15,17 @@ export const RESERVED = new Set([
   "z", "d", "b", "g", "w", "dt", "v", "pct", "pts", "rk", "rke", "cd", "inf", "ninf", "rng", "count", "detail", "within",
   "less", "same", "always", "never", "notall", "none", "more", "c", "o", "i", "act", "lit", "pro", "cl", "quote", "speaker",
   "listener", "blank", "not", "view", "say", "via", "to", "grp", "sp", "rules", "unsaid", "interlocutors", "generic", "against",
-  "requires", "may", "maybe", "some", "noneof", "notone", "likely", "bans", "cause", "fault", "share", "plan", "channel",
+  "requires", "asact", "may", "maybe", "some", "noneof", "notone", "likely", "bans", "cause", "fault", "share", "plan", "channel",
   "if", "onlyif", "iff", "we", "every", "because", "want", "decision", "hope", "grounds", "place", "notional", "while",
   "sake", "then", "px", "ap", "although", "kind", "k", "stops", "nolonger", "withdrawn", "lifted", "live", "stated", "cand",
-  "beats", "beaten", "ban", "ask", "later", "able", "abl", "unnamed", "part",
+  "beats", "beaten", "ban", "ask", "later", "able", "abl", "unnamed", "part", "residue", "former", "already", "still", "notyet",
 ]);
+
+/** Rows 67 and 68: the RESIDUE and FORMER words on `/h/`, by key, each with the name of its term. */
+export const CLIMATES: Readonly<Record<string, "residue" | "former">> = { "overlay:residue:h": "residue", "overlay:former_climate:h": "former" };
+
+/** Row 72: the phase words' clause keys, `/h/` (*already*, *still*, *no longer*) and `/th/` (*not yet*). */
+export const PHASE_KEYS: ReadonlySet<string> = new Set(["overlay:phasal:h", "overlay:phasal:th"]);
 
 /**
  * Decision 4 (solver-followups N1, notional.md#notional-as-if-framing): one holder per supposition, the stated
@@ -283,7 +289,10 @@ export function ownChannel(reading: Reading): { channel: Frame; frames: Set<Fram
   const channels = reading.frames.filter((f) => f.key === "overlay:evidential:th" && !f.holderHost);
   const channel = channels[0];
   if (channels.length !== 1 || !channel || channel.inner?.length) return undefined;
-  const rest = reading.frames.filter((f) => f !== channel && f.key !== "slot:newMember" && f.key !== "edge:vocative" && !statementAct(f));
+  // Rows 67 and 68: RESIDUE or FORMER beside the channel is its own row's (translate-climate.ts), never the channel's.
+  // Row 71: so is MIRATIVE (translate-holder.ts). Row 63: so is the `uom` pair, whose own channel is inside it.
+  // Row 72: so is a phase word (translate-phase.ts).
+  const rest = reading.frames.filter((f) => f !== channel && f.key !== "slot:newMember" && f.key !== "edge:vocative" && !statementAct(f) && !CLIMATES[f.key] && !PHASE_KEYS.has(f.key) && f.key !== "overlay:mirative:th" && f.key !== "hookJob:zone");
   if (!rest.every((f) => f.key === "lexReading:number:th" && !f.inner?.length)) return undefined;
   return { channel, frames: new Set([channel, ...rest]) };
 }

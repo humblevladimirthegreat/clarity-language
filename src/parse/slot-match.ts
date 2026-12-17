@@ -65,8 +65,10 @@ const SET_PARTS: Partial<Record<SetName, (word: LexWord) => string | undefined>>
   "overlay.evidential": overlayForm,
   "overlay.formerClimate": overlayForm,
   "overlay.likeness": overlayForm,
+  "overlay.may": overlayForm,
   "overlay.notional": overlayForm,
   "overlay.plan": overlayForm,
+  "overlay.residue": overlayForm,
   "overlay.unpicked": overlayForm,
   "overlay.want": overlayForm,
   // The first-hand channels are evidential overlays: their members are sense forms (`evum` in `thevum`).

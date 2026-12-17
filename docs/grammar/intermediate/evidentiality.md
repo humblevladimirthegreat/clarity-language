@@ -24,7 +24,7 @@ Sections named by data:
 - #evidence-strength: 14 overlay rows, 3 grammar row cites (src/grammar/)
 - #hand-depth: 2 rejections, 5 grammar row cites (src/grammar/)
 - #forecast: 6 grammar row cites (src/grammar/)
-- #evidence-clause: 1 interpreter class, 4 pair-table rules, 11 grammar row cites (src/grammar/)
+- #evidence-clause: 1 rejection, 1 interpreter class, 4 pair-table rules, 13 grammar row cites (src/grammar/)
 - #carry-forward: 1 construction home, 1 rejection, 1 interpreter class, 3 pair-table rules, 14 boundary cells, 13 discourse slot cells, 18 grammar row cites (src/grammar/)
 - #deduction: 7 grammar row cites (src/grammar/)
 - #intermediate-ageben-to-english: 1 grammar row cite (src/grammar/)
@@ -467,8 +467,8 @@ On a [feeling](how-you-feel.md#feeling-word) (a sake word with an urge and a dur
 ### Evidence clause (`blarl`) {#evidence-clause}
 <!-- Agent summary: grounds = the fact that tells you a claim holds (*judging by*, *going by*, *given that*). The three reasoned channels take grounds: `theyom` CLUES, `thubom` PATTERN, `thanam` DEDUCED, each with `blarl` as its `/b/`; the main sentence stops after `blarl` and the next sentence is the grounds: `zalazun vabuvul theyom blarl zazozon vozumul.` Grounds ≠ cause: `thahum blarl` = what made it happen (`zazozon vozumul thahum blarl zalazun vabuvul.`); condition = `thohem blarl` / `thebem blarl` / `thewum blarl`. Channel ending grades the grounds (`verulal theyol blarl zugalal gagulel.`); the claim must hold if the grounds do → DEDUCED. Forecast: keep the offset, `blarl` after it (`verulal thubol blral blarl zugalal gagulel.`): the pattern is what you go by, the grounds what you see now. Grounds are asserted; unsure → a channel inside the grounds clause (`zalazun vabuvul theyom blarl zazozon thugem vozumul.`). A channel backs the whole claim and is never under an attitude, surprise, sake on the clause (a sake word, or a feeling word for someone's sake), cause or condition: it backs the claim, is not part of it, so `zalazun vezuyol thebam thawetham.` = `zalazun vezuyol thawetham thebam.`; it covers the clause after a hinge's `blarl` too (`zalazun thebam vudurul thahum blarl zazozon vowurol.` = the leaving, the walking and the link are all hearsay); after *if* it backs the *if* as a whole; a channel inside that clause is about that part alone (`zalazun thebam vudurul thahum blarl zazozon thugem vowurol.`). MAY is part of the claim and keeps text order. Inferred and caused: `theyom thahum blarl` (usual), or a hinge with `blarth` first (`thahum blarth zalazun vabuvul theyom.`), same meaning. A `bl-` noun after any channel = its source; no other channel takes `blarl`; no grounds → MAY. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #evidence-clause | rows 26b2d70e34ab | prose 790f7fd6e5a9 | first stamp by agent 2026-12-12
-rows: 1 (src/grammar/knowing/channels.ts)
+stamp: #evidence-clause | rows 0e42bd45be7e | prose 790f7fd6e5a9 | confirmed by agent 2026-12-17, prose unchanged
+rows: 2 (src/grammar/knowing/channels.ts)
 form thevum = MEMORY | set overlay.evidential
 form thevul = MEMORY.strong | set overlay.evidential
 form thevur = MEMORY.weak | set overlay.evidential
@@ -496,6 +496,12 @@ row stance.channel.grounds | predicate | allowed
   prefer: slot grounds | realizer offsetGroundsOf
   predicate: hostedTerm (kept as code)
   also cites: evidentiality.md#evidence-clause, evidentiality.md#evidence-clause
+  accept: zalazun vabuvul theyom blarl zazozon vozumul.
+  reject: zalazun vabuvul thebam blarl zazozon vozumul.
+row groundsChannel | predicate | allowed | rejects groundsChannel
+  slot: th {overlay.evidential} ; b standIn
+  predicate: enforceHostedStandIn (kept as code)
+  also cites: evidentiality.md#evidence-clause
   accept: zalazun vabuvul theyom blarl zazozon vozumul.
   reject: zalazun vabuvul thebam blarl zazozon vozumul.
 -->

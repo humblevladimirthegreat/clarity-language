@@ -28,15 +28,17 @@ import { compareValues, detailNumber, wordStem, wordValue, type NumberValue } fr
 
 import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Frames, type LeftOut, type Literal, type MayOver, type Note, type Part, type Subst, type Talk, type TermSource, type TranslateOptions, type Translation, type Why, type Wrap } from "./translate-types.js";
 import { dropAsides } from "./translate-aside.js";
-import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, hingeDenied, holderId, inRange, isEmptyClaim, isOrList, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, plainView, raws, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, valueTerm, type Range } from "./translate-helpers.js";
+import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, CLIMATES, PHASE_KEYS, existenceClaim, fragment, hingeDenied, holderId, inRange, isEmptyClaim, isOrList, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, plainView, raws, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, valueTerm, type Range } from "./translate-helpers.js";
 import { clauseList, duringOf, duringRules, excepted, linkedListener, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
 import { alsoSays, groundsOf, reportedQuestion, sayData, sayNoLonger, wrapOf, zoneOf } from "./translate-say.js";
 import { readingPair } from "./translate-pairs.js";
-import { noteFrames, settleNoteSlots, takeNoteSlot } from "./translate-holder.js";
+import { noteFrames, only, settleNoteSlots, takeNoteSlot } from "./translate-holder.js";
 import { filledHeads, filledRules, viewClashes, viewWrap, type FillValues, type RuleFill } from "./translate-rows.js";
 import { motiveOf, motiveRow, sakeOf, sakeRow } from "./translate-sake.js";
 import { although, althoughAlone, expectationHolder } from "./translate-although.js";
-import { ABILITY_TITLE, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAct, predicateAbility, unnamedAct } from "./translate-ability.js";
+import { ABILITY_TITLE, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAct, noteQuality, predicateAbility, qualityAsVerb, unnamedAct } from "./translate-ability.js";
+import { climateOf, formerBarOf } from "./translate-climate.js";
+import { detailPhase, lapsed, phaseOf, stageOf } from "./translate-phase.js";
 import { detailKind, prefixHeads, thingKind } from "./translate-numeric.js";
 import {
   because,
@@ -323,6 +325,8 @@ export class Translator {
     if (ctx.asserted !== true && !view) return;
     for (const d of t.details) {
       if (d.key !== "slot:adj" || d.hosted || d.details?.length || d.values["role"] || d.words.length !== 1) continue;
+      // Row 72: an adjective that is not yet or no longer so (`welom`, `wuvum`) is no property of the name.
+      if (lapsed(detailPhase(d))) continue;
       // The verbless claim's predicate carries its own adjective detail (`zazozon gadamul.`), so the pooled one does too.
       const adj = { ...thing(d.words[0]!), details: [d] };
       if (adj.kind !== "thing") continue;
@@ -341,7 +345,9 @@ export class Translator {
     const plain = number ? this.value(number) : (detailKind(this, detail) ?? str(raws(detail.words)));
     // Row 61: `oda` on `/w/` grades the adjective, `able(V, Adj)`.
     const able = detailAbility(detail);
-    const words = able ? wrapText({ kind: "ability", vowel: able.values["stanceVowel"]! }, plain) : plain;
+    // Row 72: a phase word on `/w/` grades it the same way, `still(Adj)`.
+    const stage = detailPhase(detail);
+    const words = able ? wrapText({ kind: "ability", vowel: able.values["stanceVowel"]! }, plain) : stage ? wrapText({ kind: "phase", name: stage }, plain) : plain;
     const hosted = detail.hosted ? this.term(detail.hosted, `${detail.kind}`, { ...ctx, asserted: false }) : undefined;
     const nested = detail.details?.length ? `w(${detail.details.map((d) => this.detail(d, ctx)).join(",")})` : undefined;
     const rest = hosted || nested ? `,${hosted ?? "none"},${nested ?? "w"}` : "";
@@ -476,9 +482,12 @@ export class Translator {
     const terms = claimTerms(reading.claim);
     for (const t of terms) {
       // R4c-3 (D7): `ue` with a verb denies each listed item, as `u` does.
-      // Row 61: the ability vowel in the verb, and `oda` on `/w/` before an adjective.
-      for (const f of termFrames(t)) if (!(t.kind === "list" && (f.key === "joinSeries:u" || (f.key === "joinSeries:ue" && reading.claim.verb))) && !abilityTermFrame(reading, t, f)) return { construction: f.construction, key: f.key, reason: "noRow" };
-      for (const d of termDetails(t)) if ((d.frames?.length && !detailAbility(d)) || (d.content?.length && d !== verbContent(reading.claim))) return { construction: d.construction, key: d.key, reason: "noRow" };
+      // Row 61: the ability vowel in the verb, and `oda` on `/w/` before an adjective. Row 69: FORMER as the bar.
+      // Row 72: a phase word on `/w/` before an adjective of a role's noun; on a predicate's it would cover the claim.
+    // Row 61 again: the ability on a verbless claim's one predicate word, built into it or `oda` on `/w/` before it.
+    const able = predicateAbility(reading.claim);
+      for (const f of termFrames(t)) if (!(t.kind === "list" && (f.key === "joinSeries:u" || (f.key === "joinSeries:ue" && reading.claim.verb))) && !abilityTermFrame(reading, t, f) && f !== formerBarOf(reading.claim)) return { construction: f.construction, key: f.key, reason: "noRow" };
+      for (const d of termDetails(t)) if ((d.frames?.length && !detailAbility(d) && !(able && d.frames[0] === able) && !(t.kind === "thing" && !reading.claim.predicate.includes(t) && detailPhase(d))) || (d.content?.length && d !== verbContent(reading.claim))) return { construction: d.construction, key: d.key, reason: "noRow" };
     }
     for (const d of reading.claim.details) if (d.frames?.length || d.content?.length) return { construction: d.construction, key: d.key, reason: "noRow" };
     return undefined;
@@ -487,13 +496,14 @@ export class Translator {
   readingFrames(reading: Reading, skip?: ReadonlySet<Frame>, withNotes = false): Frames {
     const out: Frames = { standalone: [] };
     const holder = reading.frames.some((f) => f.key === "xFamily:holder");
+    const say = reading.frames.some((f) => f.key === "wordFamily:say");
     const denied = mayDenied(reading);
     for (const f of reading.frames) {
       // Row 52: a written statement act word (`yal`, `yam`, `yar`) is skipped as a call is.
       if (f.key === "slot:newMember" || f.key === "edge:vocative" || statementAct(f) || skip?.has(f)) continue;
       // R3-1 row 3: MAY denied (`thomam thul`) is a plain claim; the frame goes to the notes.
       if (f === denied) continue;
-      // Rows 53 to 55: a frame the row writes to the notes (translate-holder.ts).
+      // Rows 53 to 55 and 71: a frame the row writes to the notes (translate-holder.ts).
       if (takeNoteSlot(out, f, holder)) continue;
       // R2-1 row 1: a holder on a channel; R3-1 row 4: a holder on MAY.
       if (f.key === "xFamily:holder" && !out.holder) out.holder = f;
@@ -513,6 +523,11 @@ export class Translator {
       else if (f.key === "overlay:notional:th" && !out.notional) out.notional = f;
       // Row 61: `oda` on `/h/` (can-and-cant.md#ability-fallback).
       else if (f.key === "overlay:ability:h" && !out.ability) out.ability = f;
+      // Rows 67 and 68: RESIDUE and FORMER on `/h/` (residue-and-former.md#residue, #former-climate).
+      else if (CLIMATES[f.key] && !out.climate) out.climate = f;
+      // Row 72: a phase word on `/h/` or `/th/` (already-still-yet.md#stage-of-change); beside a say word it stays
+      // `other`, which row 6 reads (*no longer* over a say word).
+      else if (PHASE_KEYS.has(f.key) && !say && !out.phase) out.phase = f;
       else
       if (HINGE_KEYS.has(f.key) && CONDITIONAL[f.values["gloss"] ?? ""] && !out.hinge) out.hinge = f;
       else if ((f.key === "joinSeries:ua" || f.key === "joinSeries:u:kind") && !out.universal) out.universal = f;
@@ -648,14 +663,23 @@ export class Translator {
    * reading's other frames.
    */
   heldWrap(reading: Reading, frames: Frames, ctx: Ctx): Wrap | Why | undefined {
-    const wrapped = abilityOf(this, reading, frames) ?? wrapOf(this, reading, frames, ctx);
+    const wrapped = climateOf(this, reading, frames) ?? phaseOf(this, reading, frames) ?? abilityOf(this, reading, frames) ?? wrapOf(this, reading, frames, ctx);
     if (wrapped && "reason" in wrapped) return wrapped;
     const also = alsoSays(this, reading, frames, ctx, wrapped);
     if (also && "reason" in also) return also;
     if (!wrapped) return wrapped;
+    // Row 67: RESIDUE claims the event as row 1 does, with `residue(T)` beside it (`headRules`), so the claim keeps no wrap.
+    if (wrapped.kind === "climate" && wrapped.name === "residue") return wrapped;
+    // Row 72: *already* and *still* claim the event the same way, with the stage beside it; *not yet* denies it
+    // (row 2's `neg(T)`), with `notyet(T)` beside the denial. Only *no longer* wraps the claim, as FORMER does.
+    if (wrapped.kind === "phase" && wrapped.name !== "nolonger") {
+      if (wrapped.name === "notyet") ctx.deny = true;
+      return wrapped;
+    }
     const combination = { construction: "frameCombination", reason: "noRow" };
-    // R4b-2: *because* runs inside a holder's own view, never under a say word.
-    if (frames.zone || (frames.because && (wrapped.kind !== "view" || wrapped.say))) return combination;
+    // R4b-2: *because* runs inside a holder's own view, never under a say word. Row 63: the `uom` pair stands beside
+    // your own intention, and under no other wrap.
+    if ((frames.zone && !(wrapped.kind === "intention" && !wrapped.holder)) || (frames.because && (wrapped.kind !== "view" || wrapped.say))) return combination;
     // R3-6: the holder covers its own MAY. R4b-27 (D6): so does a carried holder (holder.md#naming-a-holder), on a
     // plain claim only, as the holder's own MAY is.
     const carriedMay = !!frames.may && !frames.holder && wrapped.kind === "view" && !wrapped.say;
@@ -668,11 +692,11 @@ export class Translator {
     // adjective on a named thing goes into the view. Under a say word alone neither is asserted.
     // Row 59: a holder right before `thezem` takes only the hinge's expectation, so the clause stays your claim.
     ctx.asserted = ctx.asserted === true && wrapped.kind === "view" ? (expectationHolder(frames) ? true : "held") : false;
-    // R4a-1: a restrictor runs inside a holder's view; a say word keeps no restrictor.
+    // R4a-1: a restrictor runs inside a holder's view; a say word keeps no restrictor. Row 68: bare `hual` runs inside FORMER.
     // R4a-9: a hinge over a say word; R4a-10, R4a-11: a universal with a plain say word, either order.
     const hingeOverSay = !!frames.hinge && wrapped.kind === "say" && !!frames.say && readingPair(reading, frames, frames.hinge, frames.say).rule === "rules" && !frames.universal;
     const sayUniversal = !!frames.universal && wrapped.kind === "say" && !frames.hinge;
-    if ((frames.restrictor && wrapped.kind !== "view") || frames.likely || (frames.say && (frames.restrictor || (frames.hinge && !hingeOverSay) || (frames.universal && !sayUniversal)))) return combination;
+    if ((frames.restrictor && wrapped.kind !== "view" && wrapped.kind !== "climate") || frames.likely || (frames.say && (frames.restrictor || (frames.hinge && !hingeOverSay) || (frames.universal && !sayUniversal)))) return combination;
     return wrapped;
   }
 
@@ -731,7 +755,12 @@ export class Translator {
     this.accounting.set(reading.id, { parts, used: this.used });
     if (wrapped) this.wraps.set(reading.id, wrapped);
     // Row 61: the act an ability names joins the `abl(T)` domain.
-    if (wrapped?.kind === "ability") noteAct(this, this.claim(reading.claim, ctx));
+    if (wrapped?.kind === "ability") {
+      // A quality's ability and its verb form's are one (`asact(Q, A)`): `zazozon gozuyexal.` and `zazozon vozuyexal.`.
+      const verbForm = qualityAsVerb(reading.claim);
+      if (verbForm) noteQuality(this, this.claim(reading.claim, ctx), this.claim(verbForm, ctx));
+      else noteAct(this, this.claim(reading.claim, ctx));
+    }
     const may = frames.may ?? frames.mayHost;
     r.acts.forEach((frame) => this.notes.push({ reading: reading.id, frame }));
     if (may) this.notes.push({ reading: reading.id, frame: may });
@@ -998,6 +1027,11 @@ export class Translator {
         const read = headRule(h, frames, body, shape, wrap);
         this.fromRow(ctx, read.row, read.how);
       }
+      // Row 67: RESIDUE claims the event (row 1, above) and that its outcome is still in effect.
+      if (frames.climate && !ctx.wrap) this.fromRow(ctx, 67, { values: { T: h.text }, lead: body });
+      // Row 72: *already*, *still* and *not yet* write their stage beside the claim or its denial.
+      const stage = frames.phase && !ctx.wrap ? stageOf(frames.phase) : undefined;
+      if (stage) this.fromRow(ctx, 72, { when: stage, values: { T: h.text }, lead: body });
       if (zone) this.headAgainst(reading, ctx, h, zone, body);
       if (list) this.templates.push({ ctx, list, claim: h.claim, sign: ban ? -1 : h.sign });
       else if (!h.unasked) poolClaim(this, reading, h.text, h.claim, ban ? -1 : h.sign);
@@ -1012,11 +1046,12 @@ export class Translator {
 
   /**
    * R2-1 row 9, R2-11: the act is still your claim, marked against its zone; a say-word zone claims its say word.
-   * R4b-9: beside MAY the mark needs the act; R4b-12: on a universal, each member's.
+   * R4b-9: beside MAY the mark needs the act, and so it does beside your intention, which claims no act; R4b-12: on a
+   * universal, each member's.
    */
   headAgainst(reading: Reading, ctx: Ctx, h: Head, zone: Zone, body: Literal[]): void {
     const plain = { ...ctx, choice: false };
-    this.rule(plain, `against(${lit(h)},${zone.term})`, ctx.choice ? [{ atom: `holds(${lit(h)})`, premise: lit(h) }] : body);
+    this.rule(plain, `against(${lit(h)},${zone.term})`, ctx.choice || ctx.wrap?.kind === "intention" ? [{ atom: `holds(${lit(h)})`, premise: lit(h) }] : body);
     if (zone.say) this.rule(plain, wrapText(zone.say, lit(h)), []);
     if (zone.say?.answer === "u") poolClaim(this, reading, h.text, h.claim, -1);
   }
@@ -1077,6 +1112,8 @@ export class Translator {
     const names = (i: number): string => (named[i] ??= this.kind(z.members[i]!, `z${i + 1}`, ctx));
     if (!claim.verb && series === "o" && n === 2 && scale.values["role"] === "scale") {
       this.use(z, scale);
+      // Row 69: FORMER as the bar ranks the one name against how it used to be.
+      if (formerBarOf(claim)) return { heads: [{ text: rowHead(69, 0, { S: this.detail(scale, ctx), A: names(0) }), claim }] };
       return { heads: [{ text: rowHead(17, 0, { S: this.detail(scale, ctx), A: names(0), B: names(1) }), claim }] };
     }
     if (!bareFrames(frames, ctx) || (claim.verb && (scale.kind !== "adverb" || collective(claim)))) return undefined;
@@ -1533,7 +1570,7 @@ export class Translator {
 
 /** R4c-8: the channel a bare sentence is carried to, which makes it row 1 too. */
 function carriedChannelOf(reading: Reading): Link | undefined {
-  return reading.frames.every((f) => f.key === "slot:newMember" || f.key === "edge:vocative" || statementAct(f)) && !reading.links.some((l) => l.kind === "carriedFrame" && l.key === "carry:holder") ? reading.links.find((l) => l.kind === "carriedFrame" && l.key === "carry:channel") : undefined;
+  return reading.frames.every((f) => f.key === "slot:newMember" || f.key === "edge:vocative" || statementAct(f) || !!CLIMATES[f.key] || PHASE_KEYS.has(f.key) || f.key === "overlay:mirative:th" || f.key === "hookJob:zone") && !reading.links.some((l) => l.kind === "carriedFrame" && l.key === "carry:holder") ? reading.links.find((l) => l.kind === "carriedFrame" && l.key === "carry:channel") : undefined;
 }
 
 /**
@@ -1580,7 +1617,7 @@ function frameCombinationWhy(reading: Reading, frames: Frames): Why | undefined 
 
 /**
  * Whether MAY, a seam MAY or a stance number meets a frame no row combines it with (R3-1 rows 4 to 6, R3-6), or
- * NOTIONAL (`notional`, stated or carried) one it has no row beside (`own`, a channel of its own).
+ * NOTIONAL (`notional`, stated or carried) one it has no row beside (`own`, a channel of its own; a holder but row 70's).
  */
 function mayCombinationClash(reading: Reading, frames: Frames, notional: boolean, own: boolean): boolean {
   const pair = (a: Frame, b: Frame) => readingPair(reading, frames, a, b);
@@ -1594,9 +1631,10 @@ function mayCombinationClash(reading: Reading, frames: Frames, notional: boolean
   const seamHinge = !!frames.mayHost && !!frames.hinge && pair(frames.mayHost, frames.hinge).rule === "noRow";
   if (frames.mayHost && (seamHinge || frames.universal || frames.restrictor || frames.likely)) return true;
   if (frames.likely && (frames.hinge || frames.universal || frames.restrictor || frames.holder || frames.say)) return true;
-  // R4d decision O-6: NOTIONAL, stated or carried, is a view with no holder; a holder, MAY, a stance number or a
-  // channel of its own beside it has no row.
-  return notional && !!(frames.holder || frames.may || frames.mayHost || frames.likely || own);
+  // R4d decision O-6: NOTIONAL, stated or carried, is a view with no holder; MAY, a stance number or a channel of its
+  // own beside it has no row. Row 70: a holder whose seam word is a channel covers the scene, on a plain claim only.
+  const heldScene = !!frames.notional && !!frames.holder && !!frames.channel && only(frames, ["holder", "channel", "notional"]) && pair(frames.holder, frames.notional).rule === "rules" && pair(frames.channel, frames.notional).rule === "data";
+  return notional && !!((frames.holder && !heldScene) || frames.may || frames.mayHost || frames.likely || own);
 }
 
 /** How MAY sits over a hinge, *because*, a universal or a restrictor; false when the pair has no row. */

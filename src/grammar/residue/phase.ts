@@ -27,8 +27,9 @@ export const grammar = {
         { id: "no-longer.for-now", anchor: "already-still-yet.md#stage-of-change" },
         { id: "no-longer", anchor: "already-still-yet.md#stage-of-change" },
       ],
-      // No wrap and no composesWith: the solver has no row for the phase frame (`noRow overlay:phasal:h`) but *no
-      // longer* over a say word (below), and the holder's and the seam's pairs over it are `noRow` in holder.ts.
+      // No wrap and no composesWith: solver row 72 (`overlay.avem.h`) reads the phase word alone on its claim, and
+      // beside another frame it has no row but *no longer* over a say word (below); the holder's and the seam's
+      // pairs over it are `noRow` in holder.ts.
     },
   ],
   pairExceptions: [
@@ -73,12 +74,34 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["h"], set: "overlay.phasal", root: "avem" }],
       reads: { class: "frame:phase", family: "phase", classKey: "overlay:phasal:h", reach: "clause" },
+      // Row 72 serves every phase word: the nine `/h/` rows, the three `/th/` rows and the word on `/w/`
+      // (`overlay.phasal.w`), whose adjective detail takes the stage's term.
+      solve: {
+        fn: "phaseOf",
+        rules: [
+          { head: "holds(already(T))", body: ["on(Id)"], kind: "holds", trace: "Id", when: "already" },
+          { head: "holds(still(T))", body: ["on(Id)"], kind: "holds", trace: "Id", when: "still" },
+          { head: "holds(nolonger(T))", body: ["on(Id)"], kind: "holds", trace: "Id", when: "nolonger" },
+          { head: "holds(notyet(T))", body: ["on(Id)"], kind: "holds", trace: "Id", when: "notyet" },
+        ],
+        table: {
+          row: 72,
+          title: "The phase frame: already, still, no longer, not yet",
+          keys: "`overlay:phasal:h`, `overlay:phasal:th` (frame:phase) as the reading's only frame, or under a channel of your own (row 30); `overlay:phasal:w` on an adjective detail",
+          anchors: "`already-still-yet.md#stage-of-change`",
+          program: "*Already* and *still*: row 1's `holds(T) :- on(Id).`, the claim, and `holds(already(T)) :- on(Id).` or `holds(still(T)) :- on(Id).` beside it (`zazozon havem vowurol.`: `owuro(z(azozo))` and `already(owuro(z(azozo)))`), so *does Azozon walk?* is *yes*. *No longer*: `holds(nolonger(T)) :- on(Id).` and no `holds(T)`, as row 68's `former(T)` (`zazozon huvum vowurol.`: *does Azozon walk?* is *unknown*): the state held and has stopped, so it denies no earlier claim of it. *Not yet*: the change has not come, so the claim is denied, row 2's `holds(neg(T)) :- on(Id).`, with `holds(notyet(T)) :- on(Id).` beside it (`zazozon thelom vowurol.`: *does Azozon walk?* is *no*), and it clashes with a claim of the event. A question with one of the words is asked inside its stage's term, so *is Azozon still walking?* is *unknown* after `zazozon havem vowurol.`, and after the plain claim. The ending (`havel`, `haver`, `thelor`) grades how settled the stage is and is no part of the term. On `/w/` before an adjective of a role's noun the stage grades the adjective's detail, `still(Adj)` (`zazozon dogozel wawum guzemel vayebel.`: `dt(\"slot:adj\",still(\"guzemel\"))`), and `match()` keeps an adjective that is not yet or no longer so from answering a question about the plain adjective, and a plain adjective from answering one about a stage. A channel of your own that covers the word, stated or carried, goes to the notes as row 30's does. A say word under *no longer* is row 6's. Any other frame beside the word (MAY, a holder, a restrictor as in *has ever*), a carried holder or supposition, an ability vowel, a list claim, and the `/w/` word before a verbless claim's predicate adjective stay left",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "already-still-yet.md#stage-of-change", quote: "Three are `/h/` words, because a change that has come, a state that goes on, and a state that has stopped can all be watched." },
         { anchor: "already-still-yet.md#stage-of-change", quote: "`-m` could change back" },
+        // *Already* over a restrictor, by text order: with `har` it is *has ever*, and with `hal` *has never so far*
+        // (the plain *has never* is `hal` alone).
+        { anchor: "already-still-yet.md#ever-never", quote: "For *has ever*, use *already* `havem` with *sometimes* `har`" },
+        { anchor: "already-still-yet.md#ever-never", quote: "`havem` with `hal` also works, and adds *so far*" },
       ],
-      accept: ["zazozon havem vowurol.", "zalazun havem vudurul."],
+      accept: ["zazozon havem vowurol.", "zalazun havem vudurul.", "zazozon havem vazuvol har.", "zazozon havem vazuvol hal."],
       reject: [],
       differ: [["zazozon havem vowurol.", "zazozon haver vowurol."], ["zazozon havem vowurol.", "zazozon hawum vowurol."], ["zazozon havem vowurol.", "zazozon huvum vowurol."]],
     },
@@ -259,14 +282,13 @@ export const grammar = {
     noise: [
       { anchor: "already-still-yet.md#already-still-not-yet-no-longer", quote: "You say how far a change has come by now with four words, for *already*, *still*, *not yet*, and *no longer*.", why: "names the four words; no form is ruled out" },
       { anchor: "already-still-yet.md#stage-of-change", quote: "English *already*, *still*, *not yet*, and *no longer* don't place an event in time", why: "a reading claim about English; no form is ruled out" },
+      { anchor: "already-still-yet.md#already-still-not-yet-no-longer", quote: "For *has ever*, you pair *already* with *sometimes*; for *has never*, *never* alone is enough.", why: "advice on the plain form: `havem` with `hal` is allowed too (`overlay.avem.h` accepts `zazozon havem vazuvol hal.`); no form is ruled out" },
       { anchor: "already-still-yet.md#ever-never", quote: "English *has ever* and *has never* are about whether something happened at least once, at no particular time.", why: "a reading claim about English; no form is ruled out" },
+      { anchor: "already-still-yet.md#ever-never", quote: "For *has never*, `hal` (*never*) alone is the plain form.", why: "advice on the plain form: `havem` with `hal` is allowed too (`overlay.avem.h` accepts `zazozon havem vazuvol hal.`); no form is ruled out" },
       { anchor: "already-still-yet.md#ever-never", quote: "**Compare with:** [`huvul`](#stage-of-change) *never again*.", why: "a pointer to the `huvul` row; no form is ruled out" },
       { anchor: "already-still-yet.md#ever-never", quote: "`zazozon huvul vowurol.` says Azozon walked until a change and won't again; `zazozon vowurol hal.` (*never*) says there's no time Azozon walks, before or after.", why: "two readings compared; no form is ruled out" },
       { anchor: "already-still-yet.md#beginner-english-to-ageben", quote: "z-Azozon | h-no-longer | v-walk | [at | bl-school]", why: "a practice answer's gloss line; *no longer* is a gloss" },
     ],
-    pending: [
-      { anchor: "already-still-yet.md#already-still-not-yet-no-longer", quote: "For *has ever*, you pair *already* with *sometimes*; for *has never*, you use *never* alone.", why: "the parser accepts `havem` with `hal` (`zazozon havem vazuvol hal.`); not ruled whether the sentence is advice or a ban" },
-      { anchor: "already-still-yet.md#ever-never", quote: "For *has never*, use `hal` (*never*) alone, with no `havem`.", why: "the parser accepts `havem` with `hal` (`zazozon havem vazuvol hal.`); not ruled whether the sentence is advice or a ban" },
-    ],
+    pending: [],
   },
 } satisfies GrammarFile;

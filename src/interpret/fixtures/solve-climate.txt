@@ -1,0 +1,30 @@
+# Solver fixture: RESIDUE and FORMER, the two words for how an event stands now (rows 67 to 69; residue-and-former.md#residue, #former-climate).
+# Format: each entry is a label line "@ <id>", then one Ageben sentence, then "= <English>". Lines starting with # are comments; blank lines separate entries.
+# RESIDUE claims the event and `residue(T)` beside it: after cl1 or cl6, ? yel zalazun vudurul. -> yes, and ? yel zalazun haram vudurul. -> yes (unknown after plain `zalazun vudurul.`).
+# FORMER is `former(T)` and claims nothing for now: after cl2, cl3 or cl5, ? yel zazozon vozuyel. -> unknown, and ? yel zazozon vozuyel helam. -> yes.
+# FORMER as a bar is `more(S, A, former(A))`: after cl4, ? yel zazozon helam zol guzemel. -> yes, and ? yel zazozon zol guzemel. -> unknown.
+# The channel sentence is last: a channel carries to the bare sentences after it, and a carried channel beside `hual` has no row.
+
+@ cl1
+zalazun haram vudurul.
+= Alazun has left and is still gone.
+
+@ cl2
+zazozon hual vozuyel helam.
+= Azozon always used to sing.
+
+@ cl3
+zazozon vozuyel helam.
+= Azozon used to sing.
+
+@ cl4
+zazozon helam zol guzemel.
+= Azozon is sleepier than they used to be.
+
+@ cl5
+zazozon helam hual vozuyel.
+= Azozon always used to sing.
+
+@ cl6
+zalazun thevum haram vudurul.
+= I remember Alazun leaving, and Alazun is still gone.

@@ -54,7 +54,7 @@ export const grammar = {
           title: "Your intention: PLAN, WANT or DECISION",
           keys: "`overlay:plan:th`, `overlay:want:th`, `overlay:decision:th` (frame:intention) as the reading's only frame",
           anchors: "`intention.md#plan`, `want-and-decide.md#want`",
-          program: "`holds(W(T)) :- on(Id).` and no `holds(T)`: the intention claims no act. `W` is `plan`, `want` or `decision` by the key (`ZONE_INTENTIONS`; `zazozon thagom vowurol.`: `plan(owuro(z(azozo)))`), and the word goes to `Translation.notes`. A question with one is asked inside its wrap (`prepare` in `solve.ts`); with a force word (`yel zawan vowurol thagom.`) it asks the listener's, and stays left. The slot is `translate-holder.ts`'s, the wrap `wrapOf`'s. Attempt, a second intention, any other frame beside it, a carried holder, and a list claim stay left",
+          program: "`holds(W(T)) :- on(Id).` and no `holds(T)`: the intention claims no act. `W` is `plan`, `want` or `decision` by the key (`ZONE_INTENTIONS`; `zazozon thagom vowurol.`: `plan(owuro(z(azozo)))`), and the word goes to `Translation.notes`. A question with one is asked inside its wrap (`prepare` in `solve.ts`); with a force word (`yel zawan vowurol thagom.`) it asks the listener's, and stays left. The slot is `translate-holder.ts`'s, the wrap `wrapOf`'s. Beside `uom` and its stance (row 63, `zazozon vowurol uom thebam thagom.`) the intention is written the same way, and the mark against the stance needs the act. Attempt, a second intention, any other frame beside it, a carried holder, and a list claim stay left",
         },
       },
       status: "allowed",

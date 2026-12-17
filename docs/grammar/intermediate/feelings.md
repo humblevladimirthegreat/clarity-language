@@ -165,7 +165,7 @@ A feeling word uses the scale twice. The sake word's ending, mid-word, is about 
 ### Whose stake {#feeling-whose-stake}
 <!-- Agent summary: after `a`, `ae`, `ue` (the urges that are not directed, Directed column of how-you-feel#urges, so no landmark) a `bl-` word = whose stake, as on a plain sake word: the need is theirs, the feeling is yours (`thunathulam blazozon.`, `zonal wawethumam goyom blazozon.`). A feeling word takes one `bl-` word; after a directed urge it is the landmark and the sake is yours (`thunathulem blazozon.` = I lost my say, and want to take it up with Azozon). Someone else's stake + an urge that points at someone → two sentences, their stake first on a plain sake word, then your own feeling: `thunathul blazozon.` then `thudathumoem blazozon.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #feeling-whose-stake | rows 017da3dcfa7c | prose 0a9d80066f77 | confirmed by agent 2026-12-14, prose changed
+stamp: #feeling-whose-stake | rows 4534bc93d635 | prose 0a9d80066f77 | confirmed by agent 2026-12-17, prose unchanged
 rows: 2 (src/grammar/feelings/more.ts)
 form emotion | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row reading.feelingStake | predicate | allowed

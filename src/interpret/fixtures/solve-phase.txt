@@ -1,0 +1,35 @@
+# Solver fixture: the phase frame, the four words for how far a change has come (row 72; already-still-yet.md#stage-of-change).
+# Format: each entry is a label line "@ <id>", then one Ageben sentence, then "= <English>". Lines starting with # are comments; blank lines separate entries.
+# *Already* and *still* claim the event, with `already(T)` or `still(T)` beside it: after ph1, ? yel zazozon vowurol. -> yes, and ? yel zazozon hawum vowurol. -> unknown; after ph2, ? yel zazozon vozuyel. -> yes.
+# *Not yet* denies the event, with `notyet(T)` beside the denial: after ph3, ? yel zalazun vudurul. -> no, and ? yel zalazun thelom vudurul. -> yes.
+# *No longer* is `nolonger(T)` and claims nothing for now: after ph4, ? yel zazozon vowurol el blohahal. -> unknown, and ? yel zazozon huvum vowurol el blohahal. -> yes.
+# On `/w/` the stage grades one adjective: after ph5, ? yel zazozon dogozel guzemel vayebel. -> yes; after ph6 alone it is unknown, and ? yel zazozon dogozel wuvum guzemel vayebel. -> yes.
+# The channel sentence is last: a channel carries to the bare sentences after it.
+
+@ ph1
+zazozon havem vowurol.
+= Azozon has already walked.
+
+@ ph2
+zazozon hawum vozuyel.
+= Azozon is still singing.
+
+@ ph3
+zalazun thelom vudurul.
+= Alazun hasn't left yet.
+
+@ ph4
+zazozon huvum vowurol el blohahal.
+= Azozon doesn't walk at the house anymore.
+
+@ ph5
+zazozon dogozel wawum guzemel vayebel.
+= Azozon sees a cat that is still sleepy.
+
+@ ph6
+zazozon dogozel wuvum guzemel vayebel.
+= Azozon sees a cat that is no longer sleepy.
+
+@ ph7
+zalazun thugem hawum vehohel.
+= I see that Alazun is still sitting.

@@ -3,6 +3,7 @@ import { namedEnglish } from "../closed-roots.js";
 import { isZoneHope } from "../parse/classify.js";
 import { throughAntecedent } from "./steps.js";
 import type { Frame, Reading } from "./types.js";
+import { only } from "./translate-holder.js";
 import { wrapText, type Ctx, type Frames, type SayWrap, type Why, type Wrap } from "./translate-types.js";
 import { CONDITIONAL, ZONE_INTENTIONS, accountReading, holderId, isNotionalHolder, notionalHolder, claimTerms, isEmptyClaim, isOrList, name, over, str, termFrames } from "./translate-helpers.js";
 import { condition, nounCondition } from "./translate-conditions.js";
@@ -126,23 +127,37 @@ export function wrapOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ct
   // same holder, so row 4 runs inside each supposition and two suppositions never clash with each other. A question
   // (`options.question`, from its force frame) under NOTIONAL asks inside the view its `supposition` link names (the
   // reader's, readQuestion); with no link, its own holder, which nothing holds.
+  //
+  // Row 70 (notional.md#follow-up-endings-notional, the pair holder over NOTIONAL): a holder beside NOTIONAL covers the
+  // scene, `view(H, view(notional(Id), T))`, the supposition found the same way and the holder below, as any holder is.
+  // A later bare sentence carries both from the one reading that set them.
   const carriedNotional = frames.notional || frames.holder ? undefined : reading.links.find((l) => l.kind === "carriedFrame" && l.key === "carry:notional");
+  let scene: string | undefined;
   if (frames.notional || carriedNotional) {
+    // The supposition a written reading's wrap holds: a scene with no holder, or the scene under a holder's view.
+    const sceneOf = (w: Wrap | undefined): string | undefined => (w?.kind !== "view" ? undefined : (w.scene ?? (isNotionalHolder(w.holder) ? w.holder : undefined)));
     let supposition = notionalHolder(ctx.id);
+    let heldScene = !!frames.holder;
     const asked = frames.notional && tr.options.question === reading.id;
     const suppositionLink = asked ? reading.links.find((l) => l.kind === "supposition") : undefined;
-    const supposed = suppositionLink?.to ? tr.wraps.get(suppositionLink.to) : undefined;
+    const supposed = sceneOf(suppositionLink?.to ? tr.wraps.get(suppositionLink.to) : undefined);
     if (carriedNotional) {
       const from = carriedNotional.to ? tr.wraps.get(carriedNotional.to) : undefined;
-      if (from?.kind !== "view" || !isNotionalHolder(from.holder)) return { construction: carriedNotional.key, key: carriedNotional.key, reason: "noRow" };
-      supposition = from.holder;
-    } else if (supposed?.kind === "view" && isNotionalHolder(supposed.holder)) {
-      supposition = supposed.holder;
+      const carriedScene = sceneOf(from);
+      const bad = { construction: carriedNotional.key, key: carriedNotional.key, reason: "noRow" };
+      if (!carriedScene) return bad;
+      supposition = carriedScene;
+      heldScene = from?.kind === "view" && !!from.scene;
+      const sameHolder = reading.links.some((l) => l.kind === "carriedFrame" && l.key === "carry:holder" && l.to === carriedNotional.to);
+      if (heldScene && !(sameHolder && only(frames, []))) return bad;
+    } else if (supposed) {
+      supposition = supposed;
       tr.use(suppositionLink);
     }
     tr.use(frames.notional, carriedNotional);
     tr.holders.set(supposition, "the imagined");
-    return { kind: "view", holder: supposition, ...(inner?.kind === "say" ? { say: inner } : {}) };
+    if (!heldScene) return { kind: "view", holder: supposition, ...(inner?.kind === "say" ? { say: inner } : {}) };
+    scene = supposition;
   }
   // Rows 56 and 57: an intention wraps the claim, `W(T)` yours or `W(H, T)` the holder's (intention.md#plan,
   // holder.md#holder-plans-and-motives); none over a list claim, nor yours in a question, which asks the listener's.
@@ -176,7 +191,7 @@ export function wrapOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ct
     tr.use(channel);
   }
   if (wish) return inner ? intentionLeft! : { kind: "intention", name: wish, holder };
-  return { kind: "view", holder, ...(inner?.kind === "say" ? { say: inner } : {}) };
+  return { kind: "view", holder, ...(inner?.kind === "say" ? { say: inner } : {}), ...(scene ? { scene } : {}) };
 }
 
 /**

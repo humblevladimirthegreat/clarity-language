@@ -426,3 +426,18 @@ export class Projector {
     return sense ? { sense } : { spelling: root };
   }
 }
+
+/**
+ * A verbless claim's one predicate, a plain quality word with *can* as its own detail's one frame, as the verb it
+ * compares as: the word with the vowel built in on `/v/`. A role word has no verb form (`gwuzaruyoxam`, `/ɡ/` only).
+ */
+export function qualityCan(predicate: readonly MeaningTerm[]): MeaningTerm | undefined {
+  const [term] = predicate;
+  if (predicate.length !== 1 || term?.kind !== "thing" || term.named || term.values["built"] || term.frames?.length || term.details.length !== 1) return undefined;
+  const [detail] = term.details;
+  const able = detail!.frames?.length === 1 && detail!.frames[0]!.family === "ability" ? detail!.frames[0]! : undefined;
+  const plain = (detail!.key === "slot:adj" || detail!.key === "xFamily:ability") && !detail!.hosted && !detail!.details?.length && !detail!.content?.length;
+  if (!able || !plain || !able.values["stanceVowel"] || able.hosted || able.inner?.length || able.content?.length) return undefined;
+  const values = { ending: term.values["ending"]!, pos: "v", stanceVowel: able.values["stanceVowel"] };
+  return { ...term, details: [], frames: [{ family: "ability", key: "xFamily:ability", values }] };
+}

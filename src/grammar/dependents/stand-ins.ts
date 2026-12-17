@@ -139,7 +139,8 @@ export const grammar = {
     // `hewem` or an `/h/` hooked join (`enforceHostedStandIn`, and `enforceZone` for a stand-in after `uom` + stance,
     // src/parse/enforce-structure.ts). A stand-in right after a clause hinge is read as hosted whatever its letter
     // (`hostedType`, src/parse/mark-context.ts), so a plain `/b/` one (`thezem barl`) fails here too. The host kinds are
-    // no parser set, so the rule stays the predicate (run-state R5, Fields).
+    // no parser set, so the rule stays the predicate (run-state R5, Fields). A stand-in after a channel that takes no
+    // grounds is the row `groundsChannel` (../knowing/channels.ts), with evidentiality.md's message.
     {
       id: "standInHost",
       shape: "predicate",
@@ -147,7 +148,7 @@ export const grammar = {
       predicate: "enforceHostedStandIn",
       slots: [{ letters: ["h", "th"] }, { endings: ["rl", "rm"] }],
       status: "allowed",
-      message: "a hosted stand-in is `blarl` after a listed hinge, a clues / pattern channel, like (`hewem`), or an /h/ hooked join",
+      message: "a hosted stand-in is `blarl` after a listed hinge, a reasoned channel (CLUES, PATTERN or DEDUCED), like (`hewem`), or an /h/ hooked join",
       cite: [
         { anchor: "dependents.md#dependent-clauses", quote: "*Because Alazun walks* gives a reason and fills no role, so its stand-in needs a hinge word in front of it (next section)." },
         { anchor: "dependents.md#hinges", quote: "The pair goes last in the main sentence for the same reason [`darl` does](#dependent-clauses): the sentence `blarl` stands for comes right after it." },

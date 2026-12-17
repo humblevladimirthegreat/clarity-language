@@ -246,7 +246,7 @@ One noun can take both a `tha` word and a `thu` word. The pair can go either way
 <a id="sake-stake"></a>
 <!-- Agent summary: Sake word = sake root + mid-word `th` + stance vowel + ending. Stance vowel: `a` serves (met), `u` detracts from (unmet); memory aid: how much of the sake is in (`a` the payoff, `u` none). The stance is one vowel: two vowels in a row after `th` make no sake word. Ending `-l`, `-m` or `-r` on the one *how long the effect lasts* scale, never `-n`. Slot: on `/ɡ/` it describes a noun you keep; on `/th/` it says how the event itself stands toward the sake: `zazozon vezuyol thuwatham.` (the talking serves my competence) vs `zazozon vezuyol thuwathum.` (detracts from it). On `/ɡ/` after `zazozon` it would describe Azozon. Any sake root works on `/th/`, and two `/th/` sake words can stand together: `zuwen vudurol thunatham thodethar.` Without mid-word `th` the root keeps its everyday sense: `gunal` ballot-like, `hodel` adverb from strawberry. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #word-shape | rows f58ad1c99b0a | prose 6ac2e4a05abd | confirmed by agent 2026-12-16, prose changed
+stamp: #word-shape | rows ced043333730 | prose 6ac2e4a05abd | confirmed by agent 2026-12-17, prose unchanged
 rows: 10 (src/grammar/sakes/core.ts)
 form sake | set parser.WORD_XFAMILY_CONSTRUCTIONS
 form thunam = autonomy | set overlay.sake

@@ -1,7 +1,7 @@
 /** Translator types and the wrap helpers (docs/meta/solver.md): what `translate` takes and returns. */
 import { match, type TermSite } from "./match.js";
 import { type StepLexicon } from "./steps.js";
-import { fillRule, intentionTerm, rowRules, viewTerm } from "./translate-rows.js";
+import { fillRule, intentionTerm, rowRules, sceneTerm, viewTerm } from "./translate-rows.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 
 /** What a caller may pass `translate` beyond the log: lexicon tables, host switches, the fill job's blanks, the question. */
@@ -58,10 +58,15 @@ export type TermSource = { reading: ReadingId; claim: Claim };
  * intention (rows 56 and 57): `plan(T)`, `want(T)` or `decision(T)` for your own, `plan(H, T)` for a holder's.
  */
 export type Wrap =
-  | { kind: "view"; holder: string; may?: boolean; say?: SayWrap | undefined }
+  | { kind: "view"; holder: string; may?: boolean; say?: SayWrap | undefined; /** Row 70: the imagined scene the holder's view covers, its supposition's holder `notional(Id)`. */ scene?: string }
   | { kind: "intention"; name: string; holder?: string }
   | { kind: "ability"; vowel: string }
+  | { kind: "climate"; name: "residue" | "former" }
+  | { kind: "phase"; name: PhaseName }
   | SayWrap;
+
+/** Row 72: the stage a phase word names (already-still-yet.md#stage-of-change), as its term is written. */
+export type PhaseName = "already" | "still" | "nolonger" | "notyet";
 
 /** A say word's wrap. */
 export type SayWrap = { kind: "say"; who: string; part: string; reach: string; answer: string; ending: string; to?: string | undefined };
@@ -77,15 +82,27 @@ const OWN_INTENTION = rowRules(56)[0]!;
 /** Row 61's term rule, an ability over the claim: `holds(able(V, T)) :- on(Id).` */
 const ABILITY = rowRules(61, "term")[0]!;
 
+/** Rows 67 and 68's rules, RESIDUE's and FORMER's term over the claim: `holds(residue(T)) :- on(Id).`, `holds(former(T)) :- on(Id).` */
+const CLIMATE = { residue: rowRules(67)[0]!, former: rowRules(68)[0]! };
+
+/** Row 72's rules, a stage's term over the claim: `holds(already(T)) :- on(Id).` and the like, one per stage. */
+const PHASE: Record<PhaseName, ReturnType<typeof rowRules>[number]> = { already: rowRules(72, "already")[0]!, still: rowRules(72, "still")[0]!, nolonger: rowRules(72, "nolonger")[0]!, notyet: rowRules(72, "notyet")[0]! };
+
 /** A claim term inside its wrap, as the program writes it. */
 export function wrapText(wrap: Wrap | undefined, inner: string): string {
   if (!wrap) return inner;
   // Holders row 1 and R3-6 (the holder's own MAY, a term inside the view), from the holder's rows.
+  // Row 70: a holder's view of an imagined scene, `view(H, view(notional(Id), T))`, from the holder over notional pair.
+  if (wrap.kind === "view" && wrap.scene && !wrap.may) return sceneTerm(wrap.holder, wrap.scene, wrapText(wrap.say, inner));
   if (wrap.kind === "view") return wrap.may ? viewTerm(wrap.holder, inner, true) : viewTerm(wrap.holder, wrapText(wrap.say, inner));
   // Rows 56 and 57: your intention, `W(T)`, and a holder's, from the holder over intention pair.
   if (wrap.kind === "intention") return wrap.holder ? intentionTerm(wrap.name, wrap.holder, inner) : fillRule(OWN_INTENTION, { values: { W: wrap.name, T: inner } }).head;
   // Row 61: an ability, `able(V, T)`.
   if (wrap.kind === "ability") return fillRule(ABILITY, { values: { V: wrap.vowel, T: inner } }).head;
+  // Rows 67 and 68: RESIDUE, `residue(T)`, and FORMER, `former(T)`.
+  if (wrap.kind === "climate") return fillRule(CLIMATE[wrap.name], { values: { T: inner } }).head;
+  // Row 72: a stage of change, `already(T)`, `still(T)`, `nolonger(T)` or `notyet(T)`.
+  if (wrap.kind === "phase") return fillRule(PHASE[wrap.name], { values: { T: inner } }).head;
   return `say(${wrap.who},${wrap.part},${wrap.reach},${wrap.answer},${wrap.ending},${inner}${wrap.to ? `,${wrap.to}` : ""})`;
 }
 
@@ -150,4 +167,4 @@ export type EveryHinge = { reading: Reading; condSite: Reading; ctx: Ctx; cond: 
 export type Why = { construction: string; key?: string | undefined; reason: string };
 /** Where MAY sits against a hinge: over it (a gate), under it (the outcome), or right before *because* (only the link). */
 export type MayOver = "gate" | "outcome" | "link";
-export type Frames = { hinge?: Frame; universal?: Frame; restrictor?: Frame; holder?: Frame; channel?: Frame; say?: Frame; says?: Frame[]; may?: Frame; mayHost?: Frame; likely?: Frame; because?: Frame; although?: Frame; zone?: Frame; notional?: Frame; heldChannel?: Frame; attitude?: Frame; intention?: Frame; motive?: Frame; ability?: Frame; standalone: Frame[]; other?: Frame | undefined };
+export type Frames = { hinge?: Frame; universal?: Frame; restrictor?: Frame; holder?: Frame; channel?: Frame; say?: Frame; says?: Frame[]; may?: Frame; mayHost?: Frame; likely?: Frame; because?: Frame; although?: Frame; zone?: Frame; notional?: Frame; heldChannel?: Frame; attitude?: Frame; mirative?: Frame; intention?: Frame; motive?: Frame; ability?: Frame; climate?: Frame; phase?: Frame; standalone: Frame[]; other?: Frame | undefined };

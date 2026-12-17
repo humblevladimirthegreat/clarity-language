@@ -15,7 +15,7 @@ A reject witness must fail with its row's rejection (`src/grammar/check.test.ts`
 
 The registry of construction and rejection ids is derived from the rows (`src/grammar/registry.ts`). A summary, a message or a reader note is output text (`ConstructionError`'s message, the reading prompt), so it moves between rows character for character. A rejection id the parser raises before any row carries it takes its entry from the file's `unruledMessages` until a ruling gives it a row.
 
-The reader's classification keys live on the rows: a construction row names the key its reading gives in `reads.classKey`, else the key its id maps to in `idKey`, and a frame key is a form of its family row (`forms`). A key no row states fails, and so do two different notes for one key (`src/grammar/check.test.ts`).
+The reader's classification keys live on the rows: a construction row names the key its reading gives in `reads.classKey`, else the key its id maps to in `idKey`, and a frame key is a form of its family row (`forms`). A frame key's anchor is that form's, the section where a learner first meets the frame, and a construction row's cite, which says where that row sits, never moves it. A key no row states fails, and so do two different notes for one key (`src/grammar/check.test.ts`).
 
 - **Trait:** one of a family's scope traits, stated in its row's `traits` (`src/grammar/traits.ts`): the glossary's [seven traits](../grammar/beginner/clause.md#which-covers-which), each value taught in [how far a word reaches](../grammar/intermediate/word-reach.md); a member row states only the keys where it differs from its family.
 

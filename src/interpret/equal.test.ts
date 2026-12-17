@@ -173,6 +173,14 @@ describe("sameReadings: the default tables", () => {
       ["zalazun gwuzaruyoxam.", "zalazun wodaxam gwuzaruyom.", "same"],
       ["zazozon dogozel guzemexam vayebel.", "zazozon dogozel wodaxam guzemem vayebel.", "same"],
       ["zalazun gwuzaruyoxam.", "zalazun gwuzaruyoxom.", "different"],
+      // The same word as a quality (can-and-cant.md#can-xa): *is able to sing* is *can sing*; the plain words stay apart.
+      ["zazozon gozuyexal.", "zazozon vozuyexal.", "same"],
+      ["zazozon wodaxal gozuyel.", "zazozon vozuyexal.", "same"],
+      ["zazozon gayebexul.", "zazozon vayebexul.", "same"],
+      ["zazozon gozuyexal.", "zazozon vozuyexol.", "different"],
+      ["zazozon gozuyexal.", "zazozon gozuyel.", "different"],
+      ["zazozon gozuyel.", "zazozon vozuyel.", "different"],
+      ["zazozon gwozeduyoxal.", "zazozon veduyoxal.", "different"],
       ["zazozon dogozel guzemexam vayebel.", "zazozon dogozel gozuyexam vayebel.", "different"],
       // The closed *if* and *only if* hinges make the same claim as thewum (because-and-iff.md#closed-hinges), on /th/
       // and on a noun's /ɡ/ word; a closed time hinge keeps its own reading.

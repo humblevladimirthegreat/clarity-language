@@ -204,6 +204,6 @@ The idea's question 1, how the row encodes a `/ɡ/` ability, with its recommenda
 
 ## Open decisions
 
-1. Story `rulings-knowing-frames` ran 6 phase(s), the runner's `phaseCap`, and its Definition of Done does not hold yet: its handoff `docs/plans/active/rulings-knowing-frames.md` on `run/rulings-knowing-frames` lists what is left. Raise `phaseCap` in the runner's settings (the runner UI) and answer to let it run on, or split the rest into a story of its own.
+1. **Phase cap reached.** Story `rulings-knowing-frames` ran 6 phase(s), the runner's `phaseCap`, and its Definition of Done does not hold yet: its handoff `docs/plans/active/rulings-knowing-frames.md` on `run/rulings-knowing-frames` lists what is left. Raise `phaseCap` in the runner's settings (the runner UI) and answer to let it run on, or split the rest into a story of its own.
 
    **User decision (2026-12-17):** Raise phaseCap and run on: phaseCap is now 9, and the clusters left (C6, C7, C8) fit in two or three phases.

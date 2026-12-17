@@ -9,7 +9,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { pairRow } from "../parse/scope.js";
 import type { LexWord } from "../parse/types.js";
 import { isParseRejection } from "../parse/try-parse.js";
-import { isNounFirstMention, project, type MeaningDetail, type MeaningFrame, type MeaningLink, type MeaningReading, type MeaningStanceList, type MeaningTerm } from "../realize/meaning.js";
+import { isNounFirstMention, project, qualityCan, type MeaningDetail, type MeaningFrame, type MeaningLink, type MeaningReading, type MeaningStanceList, type MeaningTerm } from "../realize/meaning.js";
 import { readText } from "./read.js";
 import type { Reading } from "./types.js";
 
@@ -290,15 +290,18 @@ class Canon {
       if (term) roles[letter] = range ? { rangeEnds: multiset([this.term(term), this.term(range.hosted!)]) } : this.term(term);
     }
     const folded = new Set(ends.values());
+    // "As a quality, the same word goes on `/ɡ/`" (can-and-cant.md#can-xa): a verbless claim's one quality with *can* on
+    // it (`zazozon gozuyexal.`, `zazozon wodaxal gozuyel.`) compares as the verb with the vowel (`zazozon vozuyexal.`).
+    const can = claim.verb ? undefined : qualityCan(claim.predicate);
     return {
       frames: multiset(frames),
       order: multiset(order),
       unordered: multiset(unordered),
       stanceLists: view.stanceLists ? multiset(view.stanceLists.map((s) => this.stanceList(s))) : undefined,
       claim: {
-        verb: claim.verb ? this.term(claim.verb) : undefined,
+        verb: can ? this.term(can) : claim.verb ? this.term(claim.verb) : undefined,
         roles,
-        predicate: multiset(claim.predicate.map((t) => this.term(t))),
+        predicate: multiset(can ? [] : claim.predicate.map((t) => this.term(t))),
         details: this.details(claim.details.map((d) => (folded.has(d) ? unhosted(d) : d))),
         clauses: claim.clauses ? this.term(claim.clauses) : undefined,
       },

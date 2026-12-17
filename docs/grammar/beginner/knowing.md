@@ -44,7 +44,7 @@ Sections named by data:
 - #may: 1 rejection, 1 overlay row, 1 interpreter class, 1 frame key, 6 grammar row cites (src/grammar/)
 - #follow-up-endings-may: 2 overlay rows, 4 grammar row cites (src/grammar/)
 - #when-unsure: 3 rejections, 1 overlay row, 1 interpreter class, 9 grammar row cites (src/grammar/)
-- #live-vs-memory: 2 overlay rows, 1 interpreter class, 1 frame key, 4 grammar row cites (src/grammar/)
+- #live-vs-memory: 1 rejection, 2 overlay rows, 1 interpreter class, 1 frame key, 5 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- knowing.md
 -->
 
@@ -278,6 +278,16 @@ The traits are separate from the [content scale](word-endings.md#named-n-beginne
 <a id="live"></a>
 <a id="reconstructive-catch"></a>
 <!-- Agent summary: evidential = `/th/` stance word naming the channel a claim reached you through. `thugem` LIVE: in your senses as you speak, any sense (sight, sound, touch, an ache) → present; `thevum` MEMORY: you remember sensing it → past. Verbs have no past or future form, so the channel places the event in time: `zazozon thugem vowurol.` = is walking, I see it; `zazozon thevum vowurol.` = walked, I remember. Nothing behind the claim → MAY (`thomam`). Never both on one claim. Seeing as an act = verb `vayebel` (`zazozon thevum dunobal vayebel.` = Azozon saw a boot, as I remember); *I witnessed it* → MEMORY. Screen or recording: `thugem` while you watch, `thevum` after, device as `bl-` partner (`thugem blugewel` / `thevum blugewel`). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #live-vs-memory | rows 927c46b866e5 | prose 6257b92c9da5 | first stamp by agent 2026-12-17
+rows: 1 (src/grammar/knowing/core.ts)
+form evul / evum / evur | set parser.MEMORY_CHANNELS
+row liveWithMemory | partner | allowed | rejects liveWithMemory
+  slot: th {parser.MEMORY_CHANNELS}
+  partner: both th {parser.LIVE_CHANNELS} [forbidden, not adjacent] in clause
+  accept: zazozon thugem vowurol.
+  reject: zazozon thevum thugem vowurol.
+-->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *Reach: [the whole claim](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Backs or frames the claim](clause.md#which-covers-which) · Carry: your later statements, until you write out the statement word · Doubling: [with another of its kind, the earlier covers the later](clause.md#which-covers-which)*
 <!-- /trait-badge -->

@@ -1,5 +1,6 @@
 % t:0.0 = at1
 % t:0.1 = at2
+% t:0.2 = at3
 
 % Generic rules (docs/meta/solver.md).
 clash(P) :- holds(P), holds(neg(P)).
@@ -95,3 +96,9 @@ fired("t:0.0",owuro(z(azozo))) :- on("t:0.0").
 on("t:0.1").
 holds(owuro(z(azozo))) :- on("t:0.1").
 fired("t:0.1",owuro(z(azozo))) :- on("t:0.1").
+% t:0.2
+on("t:0.2").
+holds(owuro(z(azozo))) :- on("t:0.2").
+fired("t:0.2",owuro(z(azozo))) :- on("t:0.2").
+holds(sake(owuro(z(azozo)),alazu,uda,u,m)) :- on("t:0.2").
+fired("t:0.2",sake(owuro(z(azozo)),alazu,uda,u,m)) :- on("t:0.2").

@@ -1,0 +1,16 @@
+# Solver fixture: a holder's view of an imagined scene (row 70; notional.md#follow-up-endings-notional, holder.md#what-the-holder-covers).
+# Format: each entry is a label line "@ <id>", then one Ageben sentence, then "= <English>". Lines starting with # are comments; blank lines separate entries.
+# The holder's view covers the scene, `view(H, view(notional(Id), T))`, in either text order: after sc1, ? yel zalazun vudurul. -> unknown, and ? yel zalazun theyomazozon vudurul. -> unknown.
+# sc2 carries the holder and the scene from sc1; sc3 sets its own scene.
+
+@ sc1
+zalazun theyomazozon theyum vudurul.
+= Going by clues, Azozon pictures Alazun leaving.
+
+@ sc2
+zahelan vowurol.
+= (Still in the scene Azozon pictures) Ahelan walks.
+
+@ sc3
+zalazun theyum theyomazozon vudurul.
+= Going by clues, Azozon pictures Alazun leaving.
