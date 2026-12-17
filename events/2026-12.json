@@ -55934,5 +55934,419 @@
       "id": "prose-in-step-teaching-witnesses",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T06:13:54.298Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T06:13:54.293Z",
+      "id": "plus-minus-bound-on-w",
+      "kind": "taken-up"
+    },
+    "seq": 3120,
+    "subject": {
+      "id": "plus-minus-bound-on-w",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:13:54.819Z",
+    "by": "runner",
+    "command": {
+      "id": "plus-minus-bound-on-w",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3121,
+    "subject": {
+      "id": "plus-minus-bound-on-w",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:13:54.833Z",
+    "by": "runner",
+    "command": {
+      "id": "plus-minus-bound-on-w",
+      "kind": "run-started"
+    },
+    "seq": 3122,
+    "subject": {
+      "id": "plus-minus-bound-on-w",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:27:10.512Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "phase-started"
+    },
+    "seq": 3123,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:27:22.527Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "7",
+        "units": 0,
+        "usd": 9.07
+      },
+      "finished": "7",
+      "id": "rulings-hooks-and-joins",
+      "kind": "phase-ended",
+      "next": "8",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 52
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 50
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 7",
+        "usd": 9.07
+      }
+    },
+    "seq": 3124,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:30:09.710Z",
+    "by": "runner",
+    "command": {
+      "id": "plus-minus-bound-on-w",
+      "kind": "phase-started"
+    },
+    "seq": 3125,
+    "subject": {
+      "id": "plus-minus-bound-on-w",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:30:24.236Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "1",
+        "units": 0,
+        "usd": 8.16
+      },
+      "finished": "1",
+      "id": "plus-minus-bound-on-w",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 52
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 51
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 8.16
+      }
+    },
+    "seq": 3126,
+    "subject": {
+      "id": "plus-minus-bound-on-w",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:30:30.009Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "session-added",
+      "session": "a5da4650b4d4b1b26"
+    },
+    "seq": 3127,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:30:31.683Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 52
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 52
+        },
+        "shared": true,
+        "step": "rebase before phase 8",
+        "usd": 0.83
+      }
+    },
+    "seq": 3128,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:49:02.119Z",
+    "by": "runner",
+    "command": {
+      "id": "plus-minus-bound-on-w",
+      "kind": "phase-started"
+    },
+    "seq": 3129,
+    "subject": {
+      "id": "plus-minus-bound-on-w",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:49:04.197Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "2",
+        "units": 0,
+        "usd": 2.86
+      },
+      "finished": "2",
+      "id": "plus-minus-bound-on-w",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 52
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 52
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 2.86
+      }
+    },
+    "seq": 3130,
+    "subject": {
+      "id": "plus-minus-bound-on-w",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:49:04.380Z",
+    "by": "runner",
+    "command": {
+      "id": "plus-minus-bound-on-w",
+      "kind": "finishing"
+    },
+    "seq": 3131,
+    "subject": {
+      "id": "plus-minus-bound-on-w",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:49:04.437Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T06:49:04.428Z",
+      "id": "plus-minus-bound-on-w",
+      "kind": "step-begun",
+      "main": "a1191305c47be949b1fecc8b02aa251dc1e32db2",
+      "step": "retro",
+      "tip": "f2e028882071c952606a9c3813f11342efb5d4d2"
+    },
+    "seq": 3132,
+    "subject": {
+      "id": "plus-minus-bound-on-w",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:50:54.014Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "phase-started"
+    },
+    "seq": 3133,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:51:08.585Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "8",
+        "units": 0,
+        "usd": 10.55
+      },
+      "finished": "8",
+      "id": "rulings-hooks-and-joins",
+      "kind": "phase-ended",
+      "next": "9",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 53
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 52
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 8",
+        "usd": 10.55
+      }
+    },
+    "seq": 3134,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:52:46.041Z",
+    "by": "runner",
+    "command": {
+      "id": "plus-minus-bound-on-w",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 53
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 52
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.22
+      }
+    },
+    "seq": 3135,
+    "subject": {
+      "id": "plus-minus-bound-on-w",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:52:46.068Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T06:52:46.061Z",
+      "id": "plus-minus-bound-on-w",
+      "kind": "step-begun",
+      "main": "a1191305c47be949b1fecc8b02aa251dc1e32db2",
+      "step": "rebase",
+      "tip": "6bad5a0795de87320ce0fea3edba94f36e04991f"
+    },
+    "seq": 3136,
+    "subject": {
+      "id": "plus-minus-bound-on-w",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:52:46.137Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T06:52:46.133Z",
+      "id": "plus-minus-bound-on-w",
+      "kind": "step-begun",
+      "main": "a1191305c47be949b1fecc8b02aa251dc1e32db2",
+      "step": "merge",
+      "tip": "1684f5c50d865b39c7af1528bee3734cecfdc493"
+    },
+    "seq": 3137,
+    "subject": {
+      "id": "plus-minus-bound-on-w",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:52:46.291Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T06:52:46.286Z",
+      "id": "plus-minus-bound-on-w",
+      "kind": "step-begun",
+      "main": "5c9dba05fdd1b5f64cebcde65ce8b53c8df47da9",
+      "step": "fold",
+      "tip": "1684f5c50d865b39c7af1528bee3734cecfdc493"
+    },
+    "seq": 3138,
+    "subject": {
+      "id": "plus-minus-bound-on-w",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:52:46.603Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T06:52:46.598Z",
+      "id": "plus-minus-bound-on-w",
+      "kind": "step-begun",
+      "main": "5c9dba05fdd1b5f64cebcde65ce8b53c8df47da9",
+      "step": "cleanup",
+      "tip": "1684f5c50d865b39c7af1528bee3734cecfdc493"
+    },
+    "seq": 3139,
+    "subject": {
+      "id": "plus-minus-bound-on-w",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:52:46.826Z",
+    "by": "runner",
+    "command": {
+      "id": "plus-minus-bound-on-w",
+      "kind": "done"
+    },
+    "seq": 3140,
+    "subject": {
+      "id": "plus-minus-bound-on-w",
+      "kind": "story"
+    }
   }
 ]
