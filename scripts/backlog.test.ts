@@ -5,7 +5,8 @@ import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 import type { MainCheckout } from "./lib/checkouts.ts";
 
-import { parseArgs, run } from "./backlog.ts";
+import { run } from "./backlog.ts";
+import { parseArgs } from "./lib/backlog-cli.ts";
 import type { Story, StoryState } from "./lib/backlog.ts";
 import { CLOUD_OWNED, SESSION_OWNED } from "./lib/backlog-commands.ts";
 import { parseStoryFile, type StoryFile, storyFileText } from "./lib/backlog-files.ts";
@@ -52,6 +53,8 @@ function cleanup(): void {
     rmSync(root, { recursive: true, force: true });
   }
 }
+
+// ── The command line ──
 
 describe("backlog: parseArgs", () => {
   it("reads each command's flags and arguments", () => {
@@ -170,6 +173,8 @@ describe("backlog: parseArgs", () => {
     }
   });
 });
+
+// ── Reading the backlog: doctor, next, ready, show, graph ──
 
 describe("backlog: doctor", () => {
   it("prints nothing and exits 0 on a clean backlog, a note with its fix and exits 0, and exits 1 when a line stops the runner", () => {
@@ -386,6 +391,8 @@ describe("backlog: graph", () => {
   });
 });
 
+// ── New stories and standing epics ──
+
 describe("backlog: new", () => {
   afterEach(cleanup);
 
@@ -597,6 +604,8 @@ describe("backlog: standing epics", () => {
   });
 });
 
+// ── Turning down, closing and pruning ──
+
 describe("backlog: turn-down", () => {
   afterEach(cleanup);
 
@@ -783,6 +792,8 @@ describe("backlog: follow-ups-prune", () => {
   });
 });
 
+// ── The store's records: migrate, priority, resume, forget, skip-retro ──
+
 describe("backlog: migrate", () => {
   it("moves the epics into the one folder in a commit of their own, then the files into a store with `--write`, in one commit, the four views reading the same", () => {
     const { result: r, root: at } = replay(SCENES, "migrateWrite");
@@ -959,6 +970,8 @@ describe("backlog: skip-retro", () => {
   });
 });
 
+// ── Decisions: decide and review ──
+
 describe("backlog: decide", () => {
   it("refuses `--by user` in a Claude Code session, and a target with no park; commits the answer, records it, and adds nothing when run again", () => {
     const r = replay(SCENES, "decide").result;
@@ -1040,6 +1053,8 @@ describe("backlog: review", () => {
   });
 });
 
+// ── The store's log, backup and restore ──
+
 describe("backlog: state-log", () => {
   afterEach(cleanup);
 
@@ -1110,6 +1125,8 @@ describe("backlog: backup and restore", () => {
     assert.deepEqual(r.backupCalls, [asked[0], "ls-files -z -- :(glob)docs/backlog/**/*.state.json", ...asked.slice(1)], "and writes no snapshot");
   });
 });
+
+// ── Done and removed stories ──
 
 describe("backlog: done", () => {
   afterEach(cleanup);

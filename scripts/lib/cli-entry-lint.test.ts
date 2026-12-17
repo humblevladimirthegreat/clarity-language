@@ -55,4 +55,18 @@ describe("lintCliEntries", () => {
       { script: "tool", file: "src/tool/cli-args.ts", line: 2, message: "does work in the spec that answers --help: loadDefaults()" },
     ]);
   });
+
+  it("follows an entry's named import of a spec module, reading the module whole and the entry to its parse", () => {
+    const files = {
+      "scripts/split.ts": `import { cli as spec } from "./lib/split-cli.ts";\nfunction main() { spec.parse(process.argv.slice(2)); }\nmain();`,
+      "scripts/lib/split-cli.ts": `export const cli = ${SPEC};\nexport const ROWS = loadRows();`,
+      "scripts/stuck.ts": `import { cli } from "./lib/split-cli.ts";\nexport function run(argv) { return cli.parse(argv); }`,
+    };
+    const findings = lintCliEntries({ split: "tsx scripts/split.ts", stuck: "tsx scripts/stuck.ts" }, (path) => files[path as keyof typeof files]);
+    assert.deepEqual(findings.map(({ script, file, line, message }) => `${script} ${file}:${line} ${message}`), [
+      "split scripts/lib/split-cli.ts:2 does work in the spec that answers --help: loadRows()",
+      "stuck scripts/lib/split-cli.ts:2 does work in the spec that answers --help: loadRows()",
+      "stuck scripts/stuck.ts:1 reaches no parse of its imported defineCli from its top level",
+    ]);
+  });
 });

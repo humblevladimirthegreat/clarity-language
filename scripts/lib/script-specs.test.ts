@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { commandLine, readHelpRun, scriptEntries, sourceClosure, specFlags } from "./script-specs.ts";
+import { commandLine, readHelpRun, scriptEntries, sourceClosure, specFlags, specImports, usesDefineCli } from "./script-specs.ts";
 
 const SCRIPTS = { verify: "tsx scripts/verify.ts --quiet", parse: "node scripts/parse.mjs" };
 
@@ -19,6 +19,8 @@ const FILES: Record<string, string> = {
   "scripts/find.mjs": `await runBundled("find", ["worker.ts"]);`,
   "src/find/cli.ts": ``,
   "src/find/worker.ts": ``,
+  "scripts/backlog.ts": `import { type Key, cli as spec, other } from "./lib/backlog-cli.ts";\nimport { defineCli } from "../src/define-cli.mjs";`,
+  "scripts/lib/backlog-cli.ts": `export const cli = defineCli({});\nexport const other = 1;`,
 };
 const read = (path: string): string | undefined => FILES[path];
 
@@ -37,6 +39,15 @@ describe("the sources a command runs", () => {
       "src/parse/cli-args.ts",
       "src/parse/cli.ts",
     ]);
+  });
+});
+
+describe("specImports", () => {
+  it("finds the defineCli results an entry imports by name from a spec module, under the names it binds", () => {
+    assert.deepEqual(specImports("scripts/backlog.ts", read), [{ file: "scripts/lib/backlog-cli.ts", names: ["spec"] }]);
+    assert.equal(usesDefineCli("scripts/backlog.ts", read), true);
+    assert.equal(usesDefineCli("scripts/verify.ts", read), false);
+    assert.equal(usesDefineCli("src/parse/cli.ts", read), false);
   });
 });
 
