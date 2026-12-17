@@ -138,11 +138,6 @@ row overlay.alal.cite | word | allowed
   reads: detail:time
   accept: zazozon alal zahelan vowurol.
   teach: zazozon alal zahelan vowurol.
-row reserved.sameRoleSides | word | closed | rejects sameRoleSides
-  decision: D-66
-  advice: Put a phrase of B's role on each side of the word; a lone listed word is the root's own citation (`abam.`).
-  accept: zazozon abam zahelan vowurol.
-  reject: zazozon abam vowurol.
 row reserved.sameRoleExtraNoun | placement | closed | rejects sameRoleExtraNoun
   slot: hook reading sameRole job extraNoun|genitive|stray
   decision: D-66
