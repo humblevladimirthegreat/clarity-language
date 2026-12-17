@@ -41,7 +41,7 @@ Some parts of a sentence aren't ordinary Ageben words: a quote of what someone s
 <a id="writing-vs-speech"></a>
 <!-- Agent summary: cite = role letter + `[…]` around quoted wording (what someone said, a title, a proverb as words). The whole span fills one role: `d[azozon]` = direct object of *said*. A quoted sentence keeps a role letter on each word inside; in the outer sentence the quote has only the letter before the bracket: `zazozon d[zalazun vezuvel] vezuyol.` = Azozon said "Alazun sleeps." A cite is a closed box: a word outside applies to the quote as a whole, never to the words inside, and nothing inside applies outside. Cue: `[…]` like quote marks. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #writing | rows 9c39ee88e444 | prose 7d558c189538 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #writing | rows b58b333d6e40 | prose 7d558c189538 | confirmed by agent 2026-12-17, prose unchanged
 rows: 9 (src/grammar/spans/core.ts)
 family quote | seat body | order text | forms unit:writingSpan/nested
   in a short reply: carried
@@ -77,7 +77,7 @@ row word.reading.unknown | word | allowed
   teach: zazozon d[azozon] vezuyol.
 row span.mark.~ | word | allowed
   reads: structure | key wordFamily:writingSpan
-  also cites: spans.md#exact-approximate-proper, spans.md#exact-approximate-proper, spans.md#loans, spans.md#exact-approximate-proper, spans.md#exact-approximate-proper, spans.md#loans
+  also cites: spans.md#exact-approximate-proper, spans.md#exact-approximate-proper, spans.md#loans, spans.md#exact-approximate-proper, spans.md#exact-approximate-proper, spans.md#loans, spans.md#exact-approximate-proper, spans.md#exact-approximate-proper, spans.md#exact-approximate-proper, spans.md#exact-approximate-proper
   accept: zalazun d~[zazozon vozuyel] varuyol.
   teach: zalazun d~[zazozon vozuyel] varuyol. ; zahelan d~@[onuren alazun] vozuyel. ; zazozon d~<kimchi> vayebel.
 row span.mark.@ | word | allowed
