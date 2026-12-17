@@ -87,7 +87,7 @@ import {
   type SavedRecords,
   type TreeState,
 } from "./lib/engine-diff-record.js";
-import { parseOne, realizeOne, solveValue, startShards, type Parsed, type RealizeItem, type Shards } from "./lib/engine-diff-shard.js";
+import { parseOne, realizeItemOf, realizeOne, solveValue, startShards, type Parsed, type RealizeItem, type Shards } from "./lib/engine-diff-shard.js";
 import { git, gitRaw, type GitRun } from "./lib/git-run.js";
 import { ENGINE_DIFF_STORE, fileSharedRecord, readSharedRecord, treeInputsKey } from "./lib/shared-store.js";
 import { heavyLockPath, holdHarnessLock, holdHeavyLock, recordHarnessRun, waitHarnessRun } from "./lib/heavy-lock.mjs";
@@ -288,7 +288,7 @@ async function runWith(kinds: readonly RecordKind[], examples: string[], shards:
   });
   await timed("realize", async () => {
     const texts = realizeTexts(tables);
-    const items: RealizeItem[] = texts.map((t) => ({ meanings: t.meanings, phrase: isPhrase(t.ageben) }));
+    const items: RealizeItem[] = texts.map((t) => realizeItemOf(t.meanings, isPhrase(t.ageben)));
     const values = shards ? await shards.realize(items) : items.map((item) => realizeOne(item, tables));
     texts.forEach((t, i) => put("realize", t.ageben, values[i]!));
   });

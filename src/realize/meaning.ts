@@ -212,6 +212,11 @@ export function carriedParts(view: MeaningReading): ReadonlySet<object> | undefi
   return CARRIED.get(view);
 }
 
+/** Gives a copy of a reply's view, made out of the process that projected it, the carried parts `project` gave the view. */
+export function markCarried(view: MeaningReading, parts: ReadonlySet<object>): void {
+  CARRIED.set(view, parts);
+}
+
 /** A claim's role, verb and predicate terms. */
 export function claimTerms(view: MeaningReading): MeaningTerm[] {
   const claim = view.claim;

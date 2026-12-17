@@ -29,7 +29,11 @@ import {
   toSaved,
   type EngineRecords,
 } from "./lib/engine-diff-record.js";
+import { realizeItemOf, realizeOne } from "./lib/engine-diff-shard.js";
 import { flockFlags } from "./lib/heavy-lock-fake.ts";
+import { loadDefaultTables } from "../src/parse/default-tables.js";
+import { project } from "../src/realize/meaning.js";
+import { readTurn } from "../src/round-trip/corpus.js";
 import { harnessRunLine } from "./lib/heavy-lock.mjs";
 
 const records = (kind: "parse" | "read", entries: Record<string, string>): EngineRecords => ({ [kind]: new Map(Object.entries(entries)) });
@@ -119,6 +123,15 @@ describe("engine-diff records", () => {
     assert.deepEqual(dealShares(items, 3), [["a", "d", "g"], ["b", "e"], ["c", "f"]]);
     for (const n of [3, 10]) assert.deepEqual(mergeShares(dealShares(items, n)), items);
     assert.deepEqual(mergeShares(dealShares([], 4)), []);
+  });
+
+  it("realizes a short reply sent to a shard as it realizes the reply in the parent", () => {
+    // A shard gets a structured clone, which keeps no part `project` set beside a view: the item carries them.
+    const tables = loadDefaultTables();
+    const item = realizeItemOf(project(readTurn("yel zar vowurol. yam azozon.", tables), tables), false);
+    const here = realizeOne(item, tables);
+    assert.match(here, /yam azozon\./);
+    assert.equal(realizeOne(structuredClone(item), tables), here);
   });
 
   it("reads --jobs and refuses anything but a positive whole number", () => {

@@ -287,8 +287,11 @@
     "tracked": true
   },
   "scripts/engine-diff.test.ts": {
-    "hash": "a54b5744a051",
+    "hash": "4d011328b06f",
     "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
       "package.json",
       "scripts/lib/git-answers/engine-diff.json",
       "tsconfig.json"

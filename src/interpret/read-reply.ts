@@ -1,8 +1,18 @@
 /**
  * Short replies (fill-ask-jobs.md#short-replies): a verbless body that reaches back to the sentence before. The reader
  * rebuilds that sentence's clause and puts the reply's words in it, so the reply's reading says the whole clause.
- * This file is the splice of the earlier reading, for the replies `replyReader` (reply-clause.ts) does not read as
- * their full sentence.
+ * `replyReader` (reply-clause.ts) reads most replies as their full sentence. This file is the splice of the earlier
+ * reading, for the replies whose words the tree has no place for:
+ *
+ * - a lone `vul` after a claim with no verb, which denies its predicate with a word the reply never said (`gul`, `blul`);
+ * - a `/w/` reply that grades a `/th/` word (a clause has no place for `/w/` before `/th/`), or whose host holds no `/w/`
+ *   words in the tree, such as a verb;
+ * - a citation after a range blank, a hook word that no phrase stands in place of;
+ * - a reply whose word put first in the clause would be the occasion of the earlier sentence's restrictor, or the
+ *   other way round (restrictors.md#only-when-never-hal);
+ * - a reply with a dependent of its own after a clause that has one;
+ * - a reply after one the splice rebuilt, since no tree holds what that one says. A reply of `om` + `bl-` alone there
+ *   stays as it was read.
  *
  * - Which sentence (D2): the parser's window, `sentenceBeforeReply`; a reply before it already holds the clause it rebuilt,
  *   so a chain keeps building on the same clause.
@@ -24,9 +34,6 @@
  *   applies to the member that holds that word; with no single host (D-80) the reply stays as it was read.
  * - A citation tied to a `zar`, `dar` or `bar` blank (questions.md#fill-ask), or to a range blank whose ends are nouns
  *   (ranges.md#ranges), fills that blank's role and carries the rest.
- * - A reply of `om` + `bl-` alone (fill-ask-jobs.md#whose) has no noun for its hook to follow, so it goes to the one
- *   `om` + `bl-` the sentence before holds, wherever that sits: it fills its blank, or takes the place of its user.
- *   With none, or two or more (`genitiveHost`), the reply stays as it was read.
  * - A hook's blank (`el blar`, fill-ask-jobs.md#where) goes with its hook when a reply fills it: the reply's own hook
  *   and `bl-` word stand in its place.
  *
@@ -122,34 +129,24 @@ function nestedOf(reading: Reading): Reading[] {
 /** Fields that point into another place (or into the parse) rather than hold a part: never walked when copying a path. */
 export const POINTERS = new Set(["source", "antecedent", "links", "order", "unordered", "stanceLists", "bind", "partners", "list", "tagged", "resumed", "shared", "occasions", "values", "unread"]);
 
-/** What `swap` puts in a part's place to drop it from the list that holds it. */
-const GONE = Symbol("gone");
-
-/** A frame after a swap: what was put in its place, its copy, or itself; none when it was dropped. */
-function after(frame: Frame, puts: ReadonlyMap<object, unknown>, done: ReadonlyMap<object, unknown>): Frame | undefined {
-  const now = puts.has(frame) ? puts.get(frame) : (done.get(frame) ?? frame);
-  return now === GONE ? undefined : (now as Frame);
+/** A frame after a swap: what was put in its place, its copy, or itself. */
+function after(frame: Frame, puts: ReadonlyMap<object, unknown>, done: ReadonlyMap<object, unknown>): Frame {
+  return (puts.has(frame) ? puts.get(frame) : (done.get(frame) ?? frame)) as Frame;
 }
 
-/** Order pairs after a swap: each pair names the frames as they are now, and a pair that lost a frame goes. */
-function reorder(order: readonly FrameOrder[], unordered: readonly [Frame, Frame][], now: (frame: Frame) => Frame | undefined): Pick<Parts, "order" | "unordered"> {
+/** Order pairs after a swap: each pair names the frames as they are now. */
+function reorder(order: readonly FrameOrder[], unordered: readonly [Frame, Frame][], now: (frame: Frame) => Frame): Pick<Parts, "order" | "unordered"> {
   return {
-    order: order.flatMap((o) => {
-      const [over, under] = [now(o.over), now(o.under)];
-      return over && under ? [{ ...o, over, under }] : [];
-    }),
-    unordered: unordered.flatMap(([a, b]) => {
-      const [x, y] = [now(a), now(b)];
-      return x && y ? [[x, y] as [Frame, Frame]] : [];
-    }),
+    order: order.map((o) => ({ ...o, over: now(o.over), under: now(o.under) })),
+    unordered: unordered.map(([a, b]): [Frame, Frame] => [now(a), now(b)]),
   };
 }
 
 /**
  * `value` with each part `puts` names swapped for what it names, along the path that reaches it; every branch off
- * that path stays the same object. A part put as `GONE` leaves the list that holds it. `done` maps each part walked to
- * what it became, so a part reached twice (a noun's term, from its role and from its binder frame) is copied once, and a
- * reading copied on the way keeps its order pairs on its frames as they are now.
+ * that path stays the same object. `done` maps each part walked to what it became, so a part reached twice (a noun's
+ * term, from its role and from its binder frame) is copied once, and a reading copied on the way keeps its order pairs
+ * on its frames as they are now.
  */
 function swap<T>(value: T, puts: ReadonlyMap<object, unknown>, done = new Map<object, unknown>()): T {
   if (value === null || typeof value !== "object") return value;
@@ -161,7 +158,7 @@ function swap<T>(value: T, puts: ReadonlyMap<object, unknown>, done = new Map<ob
   let result: unknown = value;
   if (Array.isArray(value)) {
     const items = value.map((item) => swap(item, puts, done));
-    if (items.some((item, i) => item !== value[i])) result = items.filter((item) => item !== GONE);
+    if (items.some((item, i) => item !== value[i])) result = items;
   } else {
     let out: Record<string, unknown> | undefined;
     for (const [key, child] of Object.entries(value)) {
@@ -554,40 +551,6 @@ export function userReply(reply: Reading): Detail | undefined {
   return only.key === "hookJob:extraNoun" && only.hosted && hook?.family.kind === "hook" && hook.family.form === "om" ? only : undefined;
 }
 
-/** Each part of `value` that passes `test`, along its parts and its nested readings (never through a pointer field). */
-function partsWhere<T extends object>(value: unknown, test: (part: object) => part is T, out: T[] = [], seen = new Set<object>()): T[] {
-  if (value === null || typeof value !== "object" || seen.has(value)) return out;
-  seen.add(value);
-  if (typeof (value as { raw?: unknown }).raw === "string") return out;
-  if (test(value)) out.push(value);
-  if (Array.isArray(value)) value.forEach((item) => partsWhere(item, test, out, seen));
-  else for (const [key, child] of Object.entries(value)) if (!POINTERS.has(key)) partsWhere(child, test, out, seen);
-  return out;
-}
-
-/** An `om` + `bl-` on a noun (social-ties.md#genitive). */
-const isUser = (part: object): part is Detail => (part as Detail).key === "hookJob:genitive" && "words" in part;
-
-/**
- * Put a reply of `om` + `bl-` alone (`user`) where the sentence before holds its one `om` + `bl-` (`slot`), as said
- * after that noun (fill-ask-jobs.md#whose): the reply says the whole sentence again, its user in the blank's place or
- * the earlier user's. What else hosts the user it replaces (that noun's binder) goes with it.
- */
-function placeUser(reply: Reading, base: Reading, edge: Set<LexWord>, blanks: readonly LexWord[], user: Detail, slot: Detail): void {
-  recordPeople(reply, base);
-  const said: Reading = { ...reply, claim: { ...reply.claim, details: [] } };
-  const parts = merge(own(base, (frame) => carries(frame, edge)), own(said), blanks);
-  const filled: Detail = { ...user, kind: slot.kind, construction: slot.construction, key: slot.key, anchor: slot.anchor, values: slot.values };
-  const puts = new Map<object, unknown>([[slot, filled]]);
-  const old = slot.hosted;
-  const hostsOld = (part: object): part is Frame => part !== slot && old !== undefined && (part as Frame).hosted === old;
-  for (const host of partsWhere([parts.frames, parts.claim], hostsOld)) puts.set(host, GONE);
-  const done = new Map<object, unknown>();
-  reply.frames = swap(parts.frames, puts, done);
-  reply.claim = swap(parts.claim, puts, done);
-  Object.assign(reply, reorder(parts.order, parts.unordered, (frame) => after(frame, puts, done)));
-}
-
 /**
  * The letter a citation answer's one blank fills: a noun blank's own, `/z/`, `/d/` or `/b/` (questions.md#fill-ask), or
  * a range blank's ends' role (ranges.md#ranges), which its span detail keeps in `values.part`.
@@ -670,14 +633,10 @@ export function rebuildReplies(result: ParseResult, readings: readonly Reading[]
         rebuild(reply, base, edgeWords(result.utterances[before.utteranceIndex]!.left), cited.blanks);
         return;
       }
+      // A reply of `om` + `bl-` alone goes to the one `om` + `bl-` of the clause it rebuilds (`replyReader`); one the
+      // rebuild leaves (none or two or more before it, `genitiveHost`, or after a reply the splice rebuilt) stays as it was read.
+      if (kind === "shortReply" && userReply(reply)) return;
       const blanks = answer?.blanks ?? [];
-      const user = kind === "shortReply" ? userReply(reply) : undefined;
-      if (user) {
-        // With no single `om` + `bl-` before it (`genitiveHost`), the reply stays as it was read; the reader never picks one.
-        const slots = partsWhere([base.frames, base.claim], isUser);
-        if (slots.length === 1) placeUser(reply, base, edgeWords(result.utterances[before.utteranceIndex]!.left), blanks, user, slots[0]!);
-        return;
-      }
       const host = body.wReply && hostOf(result, context, ui, bi, body.wReply);
       // D-80: a `/w/` reply with no single host stays as it was read; the reader never picks one.
       if (body.wReply && !host) return;
