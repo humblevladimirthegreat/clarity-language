@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { GRAMMAR_SETS, membersOf } from "../src/grammar/sets.generated.ts";
-import { camelKind, collectRejectionIds, collectSets, IDS_OUTPUT, inventorySet, kindSets, OUTPUT, renderIds, renderSets, syncSets, typeBase } from "./grammar-sets.ts";
+import { camelKind, collectRejectionIds, collectSets, DATA_FORMS_OUTPUT, dataForms, dataRows, IDS_OUTPUT, inventorySet, jobErrors, kindSets, OUTPUT, renderDataForms, renderIds, renderSets, syncSets, tableSet, typeBase } from "./grammar-sets.ts";
 
 describe("grammar-sets", () => {
   it("names sets by source and camelCased kind, and type bases in PascalCase", () => {
@@ -98,9 +98,31 @@ describe("grammar-sets", () => {
     }
   });
 
-  it("the generated file is current (fix: npm run grammar-sets -- --write)", () => {
-    const sets = collectSets();
+  it("the generated files are current, and every set and table passes (fix: npm run grammar-sets -- --write)", async () => {
+    const data = dataForms(dataRows());
+    assert.equal(readFileSync(join(import.meta.dirname, "..", DATA_FORMS_OUTPUT), "utf8"), renderDataForms(data));
+    const { sets, errors } = await collectSets(data);
+    assert.deepEqual(errors, []);
     assert.equal(readFileSync(join(import.meta.dirname, "..", OUTPUT), "utf8"), renderSets(sets));
+  });
+
+  it("fails a member with no job or two, a job on two members, and a job that contains its spelling", () => {
+    assert.deepEqual(jobErrors("closed.x", [{ member: "al", job: "addToEarlier" }, { member: "ar", job: "addToEarlier" }, { member: "ol" }, { member: "al", job: "other" }, { member: "uer", job: "uerSide" }]), [
+      "closed.x: job addToEarlier is on al and ar",
+      "closed.x: ol has no job",
+      "closed.x: al has two jobs, addToEarlier and other",
+      "closed.x: job uerSide contains its spelling uer",
+    ]);
+    assert.deepEqual(jobErrors("overlay.x", [{ member: "an", job: "include" }, { member: "an", job: "include" }]), []);
+  });
+
+  it("reads a form table's members through other sets, and fails one that differs from its parser export", () => {
+    const data = { "closed.turn": { command: "yol" } };
+    const table = { name: "parser.T", members: [{ job: "command", same: "closed.turn.command" }, { job: "subject", same: "form.roleLetter.subject" }] } as const;
+    const ok = tableSet({ ...table, members: [...table.members] }, data, ["yol", "z"]);
+    assert.deepEqual(ok, { set: { name: "parser.T", members: ["yol", "z"], jobs: ["command", "subject"] }, errors: [] });
+    assert.deepEqual(tableSet({ ...table, members: [...table.members] }, data, new Set(["z", "yol"])).errors, ["parser.T: the table gives yol z, the parser export z yol"]);
+    assert.deepEqual(tableSet({ ...table, members: [...table.members] }, data, undefined).errors, ["parser.T: no parser export T in the sets probe"]);
   });
 
   it("renders the rejection ids as a sorted union and list, and never with none", () => {

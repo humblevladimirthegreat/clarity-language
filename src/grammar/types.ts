@@ -1032,3 +1032,17 @@ export type ArityCell = {
   /** Where the cell is first taught: B on joins.md, I on set-joins.md or rank-joins.md. */
   stage: "B" | "I";
 };
+
+/**
+ * A member of a form table: its job (an English id in camelCase, unique in its table, never the spelling), and either
+ * its spelling (`form`, this table spells it) or the member of another set that spells it (`same`, `"<set>.<job>"`:
+ * `"closed.turn.command"`, `"parser.JOIN_SERIES.and"`). With `drop` (`"<set>.<job>"`, a part's member) the member is
+ * that spelling less the part's, cut off its end. `src/forms/tables.ts` resolves members to spellings.
+ */
+export type FormMember = { job: string; form: string } | { job: string; same: string; drop?: string };
+
+/**
+ * A form table under `src/grammar/forms/`: an inventory of spellings, each written once. A table named `parser.*` is
+ * the set of that name (the parser export reads it); one named `form.*` is a part other tables name, which no row names.
+ */
+export type FormTable = { name: `parser.${string}` | `form.${string}`; members: FormMember[] };

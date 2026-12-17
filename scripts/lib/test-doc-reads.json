@@ -307,7 +307,7 @@
     "tracked": true
   },
   "scripts/grammar-sets.test.ts": {
-    "hash": "2db7eb890425",
+    "hash": "cd8fe14b876b",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-overlays.csv",
@@ -633,7 +633,7 @@
     "tracked": true
   },
   "scripts/inventory-jobs.test.ts": {
-    "hash": "84ad1c22509b",
+    "hash": "f9442187a38d",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-overlays.csv",
@@ -3711,6 +3711,13 @@
     "reads": [
       "docs/grammar/",
       "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/forms/tables.test.ts": {
+    "hash": "638e209f2e2e",
+    "reads": [
       "tsconfig.json"
     ],
     "tracked": true

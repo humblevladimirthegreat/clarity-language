@@ -96,6 +96,18 @@ Each generated row block on a grammar page carries one **stamp** line, right aft
 
 A position is a site in the parse tree where a rule runs, shared by the parser and the hook-job pass (`POSITIONS`, `src/grammar/types.ts`), and not a realizer slot. A live row with a field the parser cannot read fails every parse with an error naming the row (`src/parse/enforce-rows.test.ts`).
 
+## Inventories and form tables
+<a id="inventories"></a>
+
+An inventory is a set of closed spellings that a row may name (`Slot.set` and the like). Every inventory has one written source, and each member has a **job**: an English id in camelCase, unique in its set, none of whose camelCase words is the member's spelling (`addToEarlier` for `ar`). The reader, the solver and the realizer name a member by its job, so a respelling changes the source and nothing that reads it.
+
+- **The data files.** `data/closed-words.csv` gives the `closed.<kind>` sets, and `data/lexicon-overlays.csv` the `overlay.<kind>` sets, whose members are sense forms; the `job` column gives each row's job, one job per sense form within its kind.
+- **Form tables.** Every other set of spellings is a form table under `src/grammar/forms/`, one file per table, holding literals only (`FormTable`, `src/grammar/types.ts`), and the parser export of the same name reads it. A member gives its spelling (`form`) or names the member of another set that spells it (`same: "<set>.<job>"`, a table or a data set), less a part's spelling cut off its end (`drop`), so a spelling two sets share is written once. A table named `parser.<EXPORT>` is the set of that name; one named `form.<part>` (the role letters, the digit syllables) is a part other tables and checks name, and no row names it.
+- **Resolving.** `src/forms/tables.ts` lists the tables (`FORM_TABLES`) and turns members into spellings (`formsOf`, `formsByJob`, `formOf`), reading a data set's spellings from `src/grammar/data-forms.generated.ts`. The site bundles the parser, so neither uses a Node API.
+- **Not inventories.** A `parser.*` set whose members are construction ids, kinds, English names or token names has no form table, and `grammar-sets` reads the parser export itself.
+
+`npm run grammar-sets` fails a member of a spelling set with no job, a job on two members or one that holds its spelling, and a `parser.*` table whose spellings, in order, are not its parser export's.
+
 ## Tools
 <a id="tools"></a>
 
@@ -104,7 +116,7 @@ A position is a site in the parse tree where a rule runs, shared by the parser a
 - `npm run grammar-rows -- --teaching [PAGE|BAND…]`: reports each `allowed` construction row with a quoted cite whose section shows none of its teaching witnesses, per page, with a total and a count per band. It is a report and fails nothing.
 - `npm run unassigned-rows`: the generated entries of the unassigned page.
 - `npm run grammar-exceptions`: the generated list of [grammar exceptions](grammar-exceptions.md), each exception a row states to its own rule.
-- `npm run grammar-sets`: writes the set and id inventories (`src/grammar/sets.generated.ts`, `src/grammar/ids.generated.ts`) and fails when they are stale.
+- `npm run grammar-sets`: writes the data spellings by job (`src/grammar/data-forms.generated.ts`), then the set and id inventories (`src/grammar/sets.generated.ts`, `src/grammar/ids.generated.ts`), and fails when one is stale or a set breaks the [inventory](#inventories) rules.
 - `npm run class-row`: prints a classification key's row.
 - `npm run solve-rows`: prints the translation table from the rows.
 - `npm run engine-diff`: records what the parser, reader, solver and realizer give for the doc examples and the round-trip corpora, and compares a later run.
