@@ -2047,9 +2047,11 @@ speech-moves.md d954ddd6ff zodozel vowurol. xahom zogozel veruvol.
 speech-moves.md fee193ddbf yel zodozel vowurol.
 stacked-markers.md 0aa54c30fa zazozon al blurahal gruebal vehohel.
 stacked-markers.md 163dd5373a zazozon hruodol vowurol.
+stacked-markers.md 2a6513016c zogozelx wruadoyul g+40% vehohel.
 stacked-markers.md 4ea6b682ad zanal grodol vuzuvem.
+stacked-markers.md 63d1489c8b zazozon bozerom wruabal gradol vowurol.
 stacked-markers.md 7a0fbd08b4 zanal gruodol vuzuvem.
-stacked-markers.md 8ec37551a8 zazozon dogozelx grazal gruabal vayebel.
+stacked-markers.md 9e0dd14a34 zazozon dogozelx wruabal grazal vayebel.
 stacked-markers.md fab6f53878 zazozon al blurahal grebal vehohel.
 stance-bars.md 0b67e5a252 zuam gwuzunuvem thubom bleyelx gadamum zol hemebom vuzubal.
 stance-bars.md 0b7fcdbb6e zazozon thubom blwozeluyolx zol gozuyel.
