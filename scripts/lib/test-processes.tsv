@@ -29,7 +29,7 @@ scripts/lib/agent-bundle.test.ts	3
 scripts/lib/backlog-store-procs.test.ts	2
 scripts/lib/git-record.test.ts	12
 scripts/lib/git-run.test.ts	9
-scripts/lib/heavy-lock.test.ts	72
+scripts/lib/heavy-lock.test.ts	50
 scripts/lib/mem-guard.test.ts	2
 scripts/lib/meta-docs-commands.test.ts	3
 scripts/lib/reload-command.test.ts	1
