@@ -116,3 +116,9 @@ Breakage: no query key marks a conversation's first sentence, so the count is ta
 - `npm run round-trip -- --check` passes.
 - `npm run build` is clean, with each section whose stamp a ruling broke confirmed.
 - `npm run verify -- --changed` passes.
+
+## Open decisions
+
+1. Story `rulings-hooks-and-joins` ran 10 phase(s), the runner's `phaseCap`, and its Definition of Done does not hold yet: its handoff `docs/plans/active/rulings-hooks-and-joins.md` on `run/rulings-hooks-and-joins` lists what is left. Raise `phaseCap` in the runner's settings (the runner UI) and answer to let it run on, or split the rest into a story of its own.
+
+   **User decision (2026-12-17):** phaseCap raised; let it run on. One cluster (C8b: style tail, closing checks, landing) is left.
