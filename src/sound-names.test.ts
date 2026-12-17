@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
+import { formsOf } from "./forms/tables.ts";
+import { DIGIT_FORMS } from "./grammar/forms/digit.ts";
 import { pageSections } from "./lint/learning-order.ts";
 import { grammarFile } from "./repo-paths.ts";
 import { loadSoundNames, type SoundNameGroup } from "./sound-names.ts";
@@ -45,6 +47,13 @@ describe("sound-names.csv against the page tables", () => {
       syllables.map((s, i) => [s, digits[i]]),
       "digits group differs from the Digit / Syllable table in numbers.md",
     );
+  });
+
+  it("spells each digit as the digit form table does (src/grammar/forms/digit.ts)", () => {
+    const syllables = formsOf(DIGIT_FORMS);
+    const rows = inGroup("digits");
+    assert.equal(rows.length, syllables.length, "one digits row per digit syllable");
+    for (const r of rows) assert.equal(r.form, syllables[Number(r.reading)], `digit ${r.reading}`);
   });
 
   it("matches the letter table in letter-names.md, letter for letter", () => {
