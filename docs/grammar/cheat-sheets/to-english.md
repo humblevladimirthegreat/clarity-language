@@ -92,13 +92,13 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `gebem` | ONLY-IF clause hinge (necessary condition) | [Only if, and if and only if](/causation#only-if) | B |
 | `gedam` | locative between (two landmarks) | [Between, across, around](/locative-relations#locative-relations) | I |
 | `gegalom` | locative past (comes near one landmark and goes on) | [Past, along, opposite, beyond](/locative-relations#path-and-far-side) | I |
-| `gegol` | mention marker (the span is a word or phrase as spelling) | [Mention](/spans-as-words#mention) | I |
-| `gegon` | name-string mention marker (the span is a name as spelling) | [Mention](/spans-as-words#mention) | I |
 | `geham` | exchange in-exchange-for (consideration / countervalue) | [Exchange (for)](/relations#exchange) | B |
 | `gehugom` | of-relation about (subject matter: what a work or act concerns) | [Of relations (part of, cup of, made of, from)](/of-relations#of-relations) | I |
 | `gen` | join-relation exclusive for (sole pick adjective) | [Join-relations](/join-relations#join-relations) | I |
 | `genam` | AS-OF clause hinge (asserted whose-now / dated ledger) | [As-of (whose now)](/as-of#as-of) | A |
 | `genar` | AS-OF clause hinge (asserted whose-now / dated ledger) resume | [As-of (whose now)](/as-of#as-of) | A |
+| `gerahom` | locative along (following the long side of one landmark) | [Past, along, opposite, beyond](/locative-relations#path-and-far-side) | I |
+| `gerol` | WHILE clause hinge closed (during B and at no other time: only while) | [Closed hinges](/because-and-iff#closed-hinges) | I |
 <!-- /generated -->
 
 <PageBreak />
@@ -108,14 +108,14 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 <!-- generated: overlays pos=g skip=22 take=22 -->
 | Ageben | English | Taught in | Stage |
 |--------|---------|-----------|-------|
-| `gerahom` | locative along (following the long side of one landmark) | [Past, along, opposite, beyond](/locative-relations#path-and-far-side) | I |
-| `gerol` | WHILE clause hinge closed (during B and at no other time: only while) | [Closed hinges](/because-and-iff#closed-hinges) | I |
 | `gerom` | WHILE clause hinge (concurrent) | [Time hinges on a noun](/more-hinges#time-hinge-on-noun) | I |
 | `gevam` | locative around (figure on all sides of one landmark) | [Between, across, around](/locative-relations#locative-relations) | I |
 | `gewel` | likeness like closed (type resemblance; like B's and no one else's) | [Like the model and nothing else (hewel / gewel)](/relations#like-nothing-else) | B |
 | `gewem` | likeness like (type resemblance) | [Likeness (like)](/relations#likeness) | B |
 | `gewum` | IFF clause hinge (biconditional) | [Choosing the hinge](/because-and-iff#choosing-a-hinge) | I |
 | `gezem` | ALTHOUGH clause hinge (concession; NP despite) | [Time hinges on a noun](/more-hinges#time-hinge-on-noun) | I |
+| `glegol` | mention marker (the span is a word or phrase as spelling) | [Mention](/spans-as-words#mention) | I |
+| `glegon` | name-string mention marker (the span is a name as spelling) | [Mention](/spans-as-words#mention) | I |
 | `gobom` | of-relation part-of (constitutive piece) | [Of relations (part of, cup of, made of, from)](/of-relations#of-relations) | I |
 | `goen` | join-relation on a par with (adjective) | [Join-relations](/join-relations#join-relations) | I |
 | `gohel` | IF clause hinge closed (B is enough and B is the only route: if and only if) | [Closed hinges](/because-and-iff#closed-hinges) | I |

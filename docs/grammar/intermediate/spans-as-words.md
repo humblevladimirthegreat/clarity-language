@@ -93,10 +93,10 @@ To talk about a word or phrase itself, as a spelling (*the word “odoze” is s
 The marker is the *letters* root `ego` as a `gl-` adjective, on `-l` (`glegol`) or `-n` (`glegon`). (cue: same root as `egol` *letters*: a word is its letters)
 
 <!-- generated: overlays kind=mention columns=Ageben|English -->
-| Ageben | Reading |
+| Ageben | English |
 |--------|---------|
-| **`glegol`** | the word or phrase as spelling |
-| **`glegon`** | the name-string: a name as spelling |
+| `glegol` | mention marker (the span is a word or phrase as spelling) |
+| `glegon` | name-string mention marker (the span is a name as spelling) |
 <!-- /generated -->
 
 Use `glegol` for an ordinary word or phrase. The span after it is a [cite](/spans#writing) `[…]` when the spelling is Ageben, and an [opaque](/spans#loans) <code>&lt;…&gt;</code> when it is not. Either way, the marker plus the span fills a role like any noun. The first sentence below is about a dog, and the second is about the word:
