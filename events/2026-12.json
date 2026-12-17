@@ -51785,5 +51785,506 @@
       "id": "prose-in-step-summary-verdicts",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T01:22:14.619Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T01:22:14.615Z",
+      "id": "prose-in-step-table-checks",
+      "kind": "taken-up"
+    },
+    "seq": 2911,
+    "subject": {
+      "id": "prose-in-step-table-checks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:22:15.191Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-table-checks",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 2912,
+    "subject": {
+      "id": "prose-in-step-table-checks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:22:15.278Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-table-checks",
+      "kind": "run-started"
+    },
+    "seq": 2913,
+    "subject": {
+      "id": "prose-in-step-table-checks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:32:01.053Z",
+    "by": "user",
+    "command": {
+      "id": "rulings-knowing-frames",
+      "kind": "hold-lifted"
+    },
+    "seq": 2914,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:36:20.185Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "phase-started"
+    },
+    "seq": 2915,
+    "subject": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:36:33.379Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-table-checks",
+      "kind": "phase-started"
+    },
+    "seq": 2916,
+    "subject": {
+      "id": "prose-in-step-table-checks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:36:43.589Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 7.84
+      },
+      "finished": "1",
+      "id": "prose-in-step-table-checks",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 36
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 36
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 7.84
+      }
+    },
+    "seq": 2917,
+    "subject": {
+      "id": "prose-in-step-table-checks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:38:06.512Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "3",
+        "units": 0,
+        "usd": 7.57
+      },
+      "finished": "3",
+      "id": "rulings-compounds-pronouns",
+      "kind": "phase-ended",
+      "next": "4",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 36
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 35
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 7.57
+      }
+    },
+    "seq": 2918,
+    "subject": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:38:10.010Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 36
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 36
+        },
+        "shared": true,
+        "step": "rebase before phase 4",
+        "usd": 0
+      }
+    },
+    "seq": 2919,
+    "subject": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:49:20.979Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-reload",
+      "on": true,
+      "reason": "manual"
+    },
+    "seq": 2920,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T01:51:43.530Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-table-checks",
+      "kind": "phase-started"
+    },
+    "seq": 2921,
+    "subject": {
+      "id": "prose-in-step-table-checks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:51:45.211Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 1.56
+      },
+      "finished": "2",
+      "id": "prose-in-step-table-checks",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 37
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 36
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 1.56
+      }
+    },
+    "seq": 2922,
+    "subject": {
+      "id": "prose-in-step-table-checks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:51:46.113Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-table-checks",
+      "kind": "finishing"
+    },
+    "seq": 2923,
+    "subject": {
+      "id": "prose-in-step-table-checks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:51:46.168Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T01:51:46.156Z",
+      "id": "prose-in-step-table-checks",
+      "kind": "step-begun",
+      "main": "1120706124c3cd000aa2141e1a1ba7c146852754",
+      "step": "retro",
+      "tip": "24d99bf2382d03a08cf9ad55dc9e12516d3cdb96"
+    },
+    "seq": 2924,
+    "subject": {
+      "id": "prose-in-step-table-checks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:55:46.041Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-table-checks",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 37
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 37
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.43
+      }
+    },
+    "seq": 2925,
+    "subject": {
+      "id": "prose-in-step-table-checks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:55:46.066Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T01:55:46.061Z",
+      "id": "prose-in-step-table-checks",
+      "kind": "step-begun",
+      "main": "1120706124c3cd000aa2141e1a1ba7c146852754",
+      "step": "rebase",
+      "tip": "b8a93bbb15a9040f66ad8deb12474566802a9760"
+    },
+    "seq": 2926,
+    "subject": {
+      "id": "prose-in-step-table-checks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:55:46.178Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T01:55:46.167Z",
+      "id": "prose-in-step-table-checks",
+      "kind": "step-begun",
+      "main": "1120706124c3cd000aa2141e1a1ba7c146852754",
+      "step": "rebase",
+      "tip": "3fd0defcdb9eab979c28b6711067453117ed4997"
+    },
+    "seq": 2927,
+    "subject": {
+      "id": "prose-in-step-table-checks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:55:47.800Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T01:55:47.793Z",
+      "id": "prose-in-step-table-checks",
+      "kind": "step-begun",
+      "main": "1120706124c3cd000aa2141e1a1ba7c146852754",
+      "step": "verify",
+      "tip": "bc38a3aa8088c7546816e0ccae1d4eb35cf8490c"
+    },
+    "seq": 2928,
+    "subject": {
+      "id": "prose-in-step-table-checks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:55:56.844Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "phase-started"
+    },
+    "seq": 2929,
+    "subject": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:56:09.460Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "4",
+        "units": 0,
+        "usd": 9.77
+      },
+      "finished": "4",
+      "id": "rulings-compounds-pronouns",
+      "kind": "phase-ended",
+      "next": "5",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 37
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 36
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 9.77
+      }
+    },
+    "seq": 2930,
+    "subject": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:57:36.099Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-table-checks",
+      "kind": "session-added",
+      "session": "a9e0433f1644787af"
+    },
+    "seq": 2931,
+    "subject": {
+      "id": "prose-in-step-table-checks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:58:11.598Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-table-checks",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 37
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0.34
+      }
+    },
+    "seq": 2932,
+    "subject": {
+      "id": "prose-in-step-table-checks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:58:11.641Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T01:58:11.634Z",
+      "id": "prose-in-step-table-checks",
+      "kind": "step-begun",
+      "main": "1120706124c3cd000aa2141e1a1ba7c146852754",
+      "step": "merge",
+      "tip": "ac3fe81b546ae28f04393470055a8f2a4562ed1b"
+    },
+    "seq": 2933,
+    "subject": {
+      "id": "prose-in-step-table-checks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:58:11.909Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T01:58:11.901Z",
+      "id": "prose-in-step-table-checks",
+      "kind": "step-begun",
+      "main": "270186d2ed17319b9394eecd3158d14ba90338c1",
+      "step": "fold",
+      "tip": "ac3fe81b546ae28f04393470055a8f2a4562ed1b"
+    },
+    "seq": 2934,
+    "subject": {
+      "id": "prose-in-step-table-checks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:58:12.437Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T01:58:12.428Z",
+      "id": "prose-in-step-table-checks",
+      "kind": "step-begun",
+      "main": "270186d2ed17319b9394eecd3158d14ba90338c1",
+      "step": "cleanup",
+      "tip": "ac3fe81b546ae28f04393470055a8f2a4562ed1b"
+    },
+    "seq": 2935,
+    "subject": {
+      "id": "prose-in-step-table-checks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:58:12.798Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-in-step-table-checks",
+      "kind": "done"
+    },
+    "seq": 2936,
+    "subject": {
+      "id": "prose-in-step-table-checks",
+      "kind": "story"
+    }
   }
 ]

@@ -12,17 +12,6 @@
     "finished": [
       "1"
     ],
-    "held": {
-      "at": "2026-12-17",
-      "by": "rulings-compounds-pronouns",
-      "paths": [
-        "docs/meta/solver.md",
-        "src/**/*.generated.ts",
-        "src/grammar/sets.generated.ts",
-        "src/interpret/translate.ts"
-      ],
-      "why": "footprint"
-    },
     "phase": "2",
     "phases": [
       "1",
