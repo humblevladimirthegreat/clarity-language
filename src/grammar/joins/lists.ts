@@ -119,7 +119,7 @@ export const grammar = {
             title: "Whole-list denial (*not both*)",
             keys: "`joinSeries:u` over a closed list as its one item",
             anchors: "`set-joins.md#and-or-and-denying-a-whole-list`",
-            program: "`clash(notall(Id)) :- fits(i(Id, 1), P1), holds(P1), fits(i(Id, 2), P2), holds(P2), on(Id).`",
+            program: "`clash(notall(Id)) :- fits(i(Id, 1), P1), holds(P1), fits(i(Id, 2), P2), holds(P2), on(Id).` Between clauses *not both* is a term and no clash: a denied *and* group is row 62's `holds(neg(grp(Id, K)))`, and every clause of the group but one held denies the last (`zalazun veruvol xal zahelan vezuvel xul zazozon vowurol.` with `zalazun veruvol.` said: `neg(ezuve(z(ahela)))`)",
           },
         },
         { takes: ["joinSeries:u:standalone"], rules: [], noRule: true,
