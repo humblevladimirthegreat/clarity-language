@@ -1,7 +1,65 @@
 {
   "created": "2026-12-17T13:24:06.211Z",
   "life": {
-    "status": "todo"
+    "costs": [
+      {
+        "model": "fable",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.2
+      },
+      {
+        "model": "fable",
+        "phase": "2",
+        "units": 0,
+        "usd": 9.5
+      }
+    ],
+    "finished": [
+      "1",
+      "2"
+    ],
+    "phase": "3",
+    "phases": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rest": false,
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "id": "runner-1",
+        "model": "fable",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.2
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 67
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "id": "runner-2",
+        "model": "fable",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 9.5
+      }
+    ],
+    "status": "running",
+    "takenUp": "2026-12-17T15:43:25.547Z"
   },
   "priority": {
     "at": "2026-12-17T13:24:06.211Z",

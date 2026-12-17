@@ -2,7 +2,7 @@
   "ceiling": 74,
   "contextThreshold": null,
   "fableOverride": false,
-  "forceNext": null,
+  "forceNext": "rulings-realizer-gaps",
   "haltOnPark": false,
   "parallel": 2,
   "phaseCap": 8,

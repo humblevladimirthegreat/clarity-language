@@ -62793,5 +62793,579 @@
       "id": "gap-classes-member-claims",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T15:43:24.508Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-17T15:43:24.494Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 84,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 3496,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T15:43:25.558Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T15:43:25.547Z",
+      "id": "gap-classes-question-goals",
+      "kind": "taken-up"
+    },
+    "seq": 3497,
+    "subject": {
+      "id": "gap-classes-question-goals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T15:43:25.692Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T15:43:25.683Z",
+      "id": "forms-inventories",
+      "kind": "taken-up"
+    },
+    "seq": 3498,
+    "subject": {
+      "id": "forms-inventories",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T15:43:28.093Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-question-goals",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3499,
+    "subject": {
+      "id": "gap-classes-question-goals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T15:43:28.119Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-inventories",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3500,
+    "subject": {
+      "id": "forms-inventories",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T15:43:28.131Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-question-goals",
+      "kind": "run-started"
+    },
+    "seq": 3501,
+    "subject": {
+      "id": "gap-classes-question-goals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T15:43:28.146Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-inventories",
+      "kind": "run-started"
+    },
+    "seq": 3502,
+    "subject": {
+      "id": "forms-inventories",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T15:44:16.834Z",
+    "by": "ui",
+    "command": {
+      "id": "rulings-realizer-gaps",
+      "key": "forceNext",
+      "kind": "settings-mark",
+      "on": true
+    },
+    "seq": 3503,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T15:53:29.992Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-inventories",
+      "kind": "phase-started"
+    },
+    "seq": 3504,
+    "subject": {
+      "id": "forms-inventories",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T15:53:52.469Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.16
+      },
+      "finished": "1",
+      "id": "forms-inventories",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.16
+      }
+    },
+    "seq": 3505,
+    "subject": {
+      "id": "forms-inventories",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T15:54:38.594Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-question-goals",
+      "kind": "phase-started"
+    },
+    "seq": 3506,
+    "subject": {
+      "id": "gap-classes-question-goals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T15:54:57.732Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.2
+      },
+      "finished": "1",
+      "id": "gap-classes-question-goals",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.2
+      }
+    },
+    "seq": 3507,
+    "subject": {
+      "id": "gap-classes-question-goals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:09:18.854Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-inventories",
+      "kind": "phase-started"
+    },
+    "seq": 3508,
+    "subject": {
+      "id": "forms-inventories",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:09:35.057Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 3.02
+      },
+      "finished": "2",
+      "id": "forms-inventories",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 67
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 3.02
+      }
+    },
+    "seq": 3509,
+    "subject": {
+      "id": "forms-inventories",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:18:46.256Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-question-goals",
+      "kind": "phase-started"
+    },
+    "seq": 3510,
+    "subject": {
+      "id": "gap-classes-question-goals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:20:16.833Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "2",
+        "units": 0,
+        "usd": 9.5
+      },
+      "finished": "2",
+      "id": "gap-classes-question-goals",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 67
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 66
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 9.5
+      }
+    },
+    "seq": 3511,
+    "subject": {
+      "id": "gap-classes-question-goals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:32:04.961Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-inventories",
+      "kind": "phase-started"
+    },
+    "seq": 3512,
+    "subject": {
+      "id": "forms-inventories",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:32:07.195Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 5.1
+      },
+      "finished": "3",
+      "id": "forms-inventories",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 67
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 67
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 5.1
+      }
+    },
+    "seq": 3513,
+    "subject": {
+      "id": "forms-inventories",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:32:07.308Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-inventories",
+      "kind": "finishing"
+    },
+    "seq": 3514,
+    "subject": {
+      "id": "forms-inventories",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:32:07.341Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T16:32:07.335Z",
+      "id": "forms-inventories",
+      "kind": "step-begun",
+      "main": "6a37b2d966d30332b2bc4a62bfd1e385770c69ab",
+      "step": "retro",
+      "tip": "ab0bd2de8e443e182e01f4b7a82e425ccbaae006"
+    },
+    "seq": 3515,
+    "subject": {
+      "id": "forms-inventories",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:34:58.731Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-reload",
+      "on": true,
+      "reason": "manual"
+    },
+    "seq": 3516,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T16:36:39.535Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-inventories",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 68
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 67
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.75
+      }
+    },
+    "seq": 3517,
+    "subject": {
+      "id": "forms-inventories",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:36:39.645Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T16:36:39.628Z",
+      "id": "forms-inventories",
+      "kind": "step-begun",
+      "main": "eb9bace93d3614ae88da1bfe77d7729060bdd48e",
+      "step": "rebase",
+      "tip": "689d95e21046db5486ce1ab6a35bf86b6a610e97"
+    },
+    "seq": 3518,
+    "subject": {
+      "id": "forms-inventories",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:36:40.025Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T16:36:40.008Z",
+      "id": "forms-inventories",
+      "kind": "step-begun",
+      "main": "eb9bace93d3614ae88da1bfe77d7729060bdd48e",
+      "step": "rebase",
+      "tip": "1fd83e29cc919e5c38ec94cb6c814b03b94f0b84"
+    },
+    "seq": 3519,
+    "subject": {
+      "id": "forms-inventories",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:36:43.001Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T16:36:42.962Z",
+      "id": "forms-inventories",
+      "kind": "step-begun",
+      "main": "eb9bace93d3614ae88da1bfe77d7729060bdd48e",
+      "step": "verify",
+      "tip": "326e9b872adbadb872bb3de7af4eee4e2621826a"
+    },
+    "seq": 3520,
+    "subject": {
+      "id": "forms-inventories",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:38:24.647Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-inventories",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 68
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 68
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 3521,
+    "subject": {
+      "id": "forms-inventories",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:38:24.684Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T16:38:24.675Z",
+      "id": "forms-inventories",
+      "kind": "step-begun",
+      "main": "eb9bace93d3614ae88da1bfe77d7729060bdd48e",
+      "step": "merge",
+      "tip": "326e9b872adbadb872bb3de7af4eee4e2621826a"
+    },
+    "seq": 3522,
+    "subject": {
+      "id": "forms-inventories",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:38:24.905Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T16:38:24.897Z",
+      "id": "forms-inventories",
+      "kind": "step-begun",
+      "main": "809a4e0713cc0ca9afc7e5d47808a51b832e7741",
+      "step": "fold",
+      "tip": "326e9b872adbadb872bb3de7af4eee4e2621826a"
+    },
+    "seq": 3523,
+    "subject": {
+      "id": "forms-inventories",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:38:25.485Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T16:38:25.478Z",
+      "id": "forms-inventories",
+      "kind": "step-begun",
+      "main": "809a4e0713cc0ca9afc7e5d47808a51b832e7741",
+      "step": "cleanup",
+      "tip": "326e9b872adbadb872bb3de7af4eee4e2621826a"
+    },
+    "seq": 3524,
+    "subject": {
+      "id": "forms-inventories",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:38:25.788Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-inventories",
+      "kind": "done"
+    },
+    "seq": 3525,
+    "subject": {
+      "id": "forms-inventories",
+      "kind": "story"
+    }
   }
 ]
