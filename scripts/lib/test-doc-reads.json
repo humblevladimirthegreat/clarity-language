@@ -4278,6 +4278,17 @@
     ],
     "tracked": true
   },
+  "src/grammar/slot-forms.test.ts": {
+    "hash": "d0eea173238e",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/grammar/stamp.test.ts": {
     "hash": "99bcebdad401",
     "reads": [
@@ -5879,7 +5890,7 @@
     "tracked": true
   },
   "src/parse/word-shape-rows.test.ts": {
-    "hash": "c7f66c40c7ad",
+    "hash": "6396e8749edf",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
