@@ -911,7 +911,7 @@ function edgeDetails(left: LeftEdge, here: Here, clause: Clause): void {
  * does; with none before it the link has no `to`. A feeling word alone is about nothing you can point to
  * (how-you-feel.md#feeling-no-object), so it takes none.
  */
-function sakeActLink(reading: Reading, here: Here): void {
+export function sakeActLink(reading: Reading, here: Here): void {
   const { claim } = reading;
   if (claim.verb || claim.predicate.length || Object.keys(claim.roles).length || claim.details.length || claim.clauses) return;
   for (const f of reading.frames) {

@@ -5,6 +5,7 @@
 // their code directly (the parser's word, side and unit predicates through their tables in enforce-rows.ts), and the
 // table only holds the names to it.
 import { buildHeadTerm, hostedTerm } from "./read-terms.js";
+import { sakeActLink } from "./read.js";
 import { turnWord } from "../parse/ast-walk.js";
 import { isBarStance, isHolderSeamW, isNonHostSeam, isZoneStance, markMentions } from "../parse/classify.js";
 import { addFeelingHost, covaryingScales } from "../parse/construction-trace.js";
@@ -68,6 +69,7 @@ export const PREDICATE_FNS: Readonly<Record<string, PredicateEntry>> = {
   stackKind: { fn: stackKind, stays: "classifier", why: "two act words: the first stack row whose act condition holds, else a plain stack" },
 
   // ---- readers ----
+  sakeActLink: { fn: sakeActLink, stays: "reader", why: "a lone sake word claims nothing, so it links to the reading before it, the act that met or hurt the sake, as a polar word's link does (`prevTo`)" },
   buildHeadTerm: { fn: buildHeadTerm, stays: "reader", why: "links singular *you* to the speaker's last call, and `awanx` to everyone the turn addresses" },
   addFeelingHost: { fn: addFeelingHost, stays: "reader", why: "whose stake a `bl-` after a feeling word is, by the urge's landmark (`family.locus`)" },
   covaryingScales: { fn: covaryingScales, stays: "reader", why: "two clauses on `xoel` / `xuol`, each with exactly one digitless number, read as amounts that rise together" },
