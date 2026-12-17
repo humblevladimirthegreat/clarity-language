@@ -1,6 +1,8 @@
 # design-search-frequency: handoff
 
-**Status:** IN PROGRESS, 2026-12-17, phase 1 (preflight).
+**Status:** IN PROGRESS, 2026-12-17, phase 1 (landing).
+
+**The full run** (D10): `npm run job-frequency`, model `claude-sonnet-5-5`, 206 keys, 5 passes, 30 calls; the guard's printed estimate $1.21 (cap $100), spent $3.02. A 3-key fixture run before it: estimated $0.04, spent $0.06.
 
 ## Work map
 
