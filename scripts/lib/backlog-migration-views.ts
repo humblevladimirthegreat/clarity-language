@@ -4,7 +4,7 @@
  */
 import { join, relative } from "node:path";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
-import { nextLines, queueLines } from "../backlog.ts";
+import { nextLines, queueLines } from "./backlog-views.ts";
 import { LEDGER_PATH } from "../optimization-ledger.ts";
 import { type MigrateWriteOptions, type MigrateOutcome, migrateWrite } from "./backlog-migrate.ts";
 import { refineReport } from "./backlog-refine.ts";
