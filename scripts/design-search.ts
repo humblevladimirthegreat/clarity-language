@@ -5,7 +5,8 @@
 import { pathToFileURL } from "node:url";
 
 import { defineCli } from "../src/define-cli.mjs";
-import { applyCandidate, designCost, FREQUENCY_NOTE, RANKED_TERMS, readCandidate, REPORTED_TERMS, treeDesign, verdictOf, type Cost, type Terms } from "./lib/design-search/cost.js";
+import { applyCandidate, designCost, frequencyNote, RANKED_TERMS, readCandidate, REPORTED_TERMS, treeDesign, verdictOf, type Cost, type Terms } from "./lib/design-search/cost.js";
+import { treeRates } from "./lib/design-search/frequency.js";
 
 const cli = defineCli({
   summary: "The design search: the cost terms of the grammar, in their order, for the whole language and each family, or a candidate before and after.",
@@ -50,17 +51,20 @@ function run(argv: string[]): void {
   const { flags } = cli.read(argv);
   if (!flags.cost) cli.refuse("give a mode: --cost");
   const base = treeDesign();
-  const now = designCost(base);
+  const table = treeRates();
+  const note = frequencyNote(table, base.sets.keys());
+  const byBand = `estimated by band: ${table.byBand.length ? table.byBand.join(", ") : "none"}`;
+  const now = designCost(base, table);
   const families = flags.family.length ? now.families.filter((f) => flags.family.includes(f.name)) : now.families;
   const missing = flags.family.filter((f: string) => !now.families.some((c) => c.name === f));
   if (missing.length) cli.refuse(`no family ${missing.join(", ")}`);
   const candidate = flags.candidate ? readCandidate(flags.candidate) : undefined;
-  const next = candidate ? designCost(applyCandidate(base, candidate)) : undefined;
+  const next = candidate ? designCost(applyCandidate(base, candidate), table) : undefined;
   if (flags.json) {
-    console.log(JSON.stringify({ note: FREQUENCY_NOTE, whole: now.whole, families, candidate: candidate && next ? { name: candidate.name, after: next.whole, verdict: verdictOf(now.whole.terms, next.whole.terms) } : undefined }, null, 2));
+    console.log(JSON.stringify({ note, byBand: table.byBand, whole: now.whole, families, candidate: candidate && next ? { name: candidate.name, after: next.whole, verdict: verdictOf(now.whole.terms, next.whole.terms) } : undefined }, null, 2));
     return;
   }
-  const lines = [FREQUENCY_NOTE, ""];
+  const lines = [note, byBand, ""];
   if (candidate && next) lines.push(...candidateLines(candidate.name, now.whole.terms, next.whole.terms));
   else {
     if (!flags.family.length) lines.push(...costLines(now.whole), "");

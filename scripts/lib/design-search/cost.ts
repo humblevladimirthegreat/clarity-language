@@ -1,8 +1,8 @@
 /**
  * The cost of a design (docs/meta/design-search.md#cost): its terms, compared in a fixed order and never summed. A design is the
  * grammar rows and the inventories' spellings by set and job; a candidate is a respelling of members by job and a row
- * change, counted by the same function as its base. Frequency is not read yet, so the speaker cost counts each member's
- * form once.
+ * change, counted by the same function as its base. The speaker and listener cost weigh each member by its rate
+ * (frequency.ts), and a move is robust only when it stays an improvement at every estimate's `low` and `high`.
  */
 import { readFileSync } from "node:fs";
 
@@ -16,6 +16,7 @@ import type { ConstructionRow, GrammarFile, Slot } from "../../../src/grammar/ty
 import { loadParadigmBlocks } from "../../../src/english-helper/load.js";
 import { grammarExceptions } from "../../grammar-exceptions.js";
 import { familyRuleCounts } from "./count-rows.js";
+import { keylessMembers, memberKeys, memberRate, treeRates, FREQUENCY_FILE, type Estimate, type RateTable } from "./frequency.js";
 
 /** The terms a design is ranked by, in the order they are compared: the learner's three, then the speaker's. */
 export const RANKED_TERMS = ["exceptions", "rules", "inventory", "speaker"] as const;
@@ -25,8 +26,14 @@ export const REPORTED_TERMS = ["listener", "singability"] as const;
 export type ReportedTerm = (typeof REPORTED_TERMS)[number];
 export type Terms = Record<RankedTerm | ReportedTerm, number>;
 
-/** The first line of every cost report, until the frequency file lands. */
-export const FREQUENCY_NOTE = "Speaker and listener cost count each form once: no frequency file yet (story design-search-frequency).";
+/** The first line of every cost report: what the speaker and listener cost are weighed by. */
+export function frequencyNote(table: RateTable, sets: Iterable<string>): string {
+  const keyed = table.rates.size - table.byBand.length;
+  return `Speaker and listener cost weigh each form by its job's rate in ${FREQUENCY_FILE}: ${keyed} keys estimated, ${table.byBand.length} estimated by band, ${keylessMembers(sets)} forms with no key at the median (${table.fallback}).`;
+}
+
+/** Two decimals, so a sum of rates compares equal when it is. */
+const round = (n: number): number => Math.round(n * 100) / 100;
 
 /** The grammar files and each inventory set's spellings by job. */
 export type Design = { files: readonly GrammarFile[]; sets: ReadonlyMap<string, ReadonlyMap<string, string>> };
@@ -172,23 +179,24 @@ function traitDiffs(file: GrammarFile): number {
 const ZERO_PARTS: Parts = { listed: 0, traitDiffs: 0, unpredicted: 0, rows: 0, wordRules: 0, predicates: 0, closedWords: 0, pairings: 0 };
 
 /** The inventory, speaker, listener and singability counts of some sets. */
-function setTerms(design: Design, sets: Iterable<string>, taught: ReadonlySet<string>): Pick<Parts, "closedWords" | "pairings"> & Pick<Terms, "speaker" | "listener" | "singability"> {
+function setTerms(design: Design, sets: Iterable<string>, taught: ReadonlySet<string>, table: RateTable): Pick<Parts, "closedWords" | "pairings"> & Pick<Terms, "speaker" | "listener" | "singability"> {
   const out = { closedWords: 0, pairings: 0, speaker: 0, listener: 0, singability: 0 };
+  const keys = memberKeys();
   for (const set of sets) {
-    const forms = [...(design.sets.get(set)?.values() ?? [])];
-    for (const form of forms) {
+    const members = [...(design.sets.get(set) ?? [])].map(([job, form]) => ({ form, rate: memberRate(table, keys.get(set)?.get(job)) }));
+    for (const { form, rate } of members) {
       if (set.startsWith("closed.")) out.closedWords++;
       else if (!taught.has(form)) out.pairings++;
-      out.speaker += syllables(form);
+      out.speaker += syllables(form) * rate;
       out.singability += clusters(form);
     }
-    for (let i = 0; i < forms.length; i++) for (let j = i + 1; j < forms.length; j++) if (oneApart(forms[i]!, forms[j]!)) out.listener++;
+    for (let i = 0; i < members.length; i++) for (let j = i + 1; j < members.length; j++) if (oneApart(members[i]!.form, members[j]!.form)) out.listener += members[i]!.rate + members[j]!.rate;
   }
-  return out;
+  return { ...out, speaker: round(out.speaker), listener: round(out.listener) };
 }
 
-/** The cost of a design, for the whole language and for each family (`familyOf`), families sorted by name. */
-export function designCost(design: Design): { whole: Cost; families: Cost[] } {
+/** The cost of a design, for the whole language and for each family (`familyOf`), families sorted by name, its speaker and listener cost weighed by `table`. */
+export function designCost(design: Design, table: RateTable = treeRates()): { whole: Cost; families: Cost[] } {
   const taught = letterSheetForms();
   const famOf = (path: string) => familyOf({ file: path } as GrammarFile);
   const parts = new Map<string, Parts>();
@@ -214,7 +222,7 @@ export function designCost(design: Design): { whole: Cost; families: Cost[] } {
   const ruleCounts = familyRuleCounts(design.files);
   for (const [fam, r] of ruleCounts) Object.assign(partOf(fam), { rows: r.rows, wordRules: r.wordRules, predicates: r.predicates.size });
   const cost = (name: string, p: Parts, sets: Iterable<string>, isSearchable: boolean): Cost => {
-    const s = setTerms(design, sets, taught);
+    const s = setTerms(design, sets, taught, table);
     const unpredicted = isSearchable ? p.traitDiffs + p.unpredicted : 0;
     const all = { ...p, closedWords: s.closedWords, pairings: s.pairings };
     const terms: Terms = { exceptions: p.listed + unpredicted, rules: p.rows + p.wordRules + p.predicates, inventory: s.closedWords + s.pairings, speaker: s.speaker, listener: s.listener, singability: s.singability };
@@ -240,4 +248,25 @@ export function verdictOf(before: Terms, after: Terms): Verdict {
   if (by < 0) return { verdict: "improvement", term: first, by };
   const lowered = RANKED_TERMS.slice(RANKED_TERMS.indexOf(first) + 1).find((t) => after[t] < before[t]);
   return lowered ? { verdict: "trade", term: lowered, by: after[lowered] - before[lowered] } : { verdict: "worse", term: first, by };
+}
+
+export type Robustness = { robust: boolean; verdicts: Record<Estimate, Verdict> };
+
+/**
+ * Whether a move stays an improvement with every estimate it reads at its median, at its `low` and again at its `high`
+ * (docs/meta/design-search.md#frequency). `score` gives the terms before and after the move under one rate table.
+ */
+export function robustness(score: (table: RateTable) => { before: Terms; after: Terms }, tables: Record<Estimate, RateTable>): Robustness {
+  const verdicts = {} as Record<Estimate, Verdict>;
+  for (const which of ["rate", "low", "high"] as const) {
+    const { before, after } = score(tables[which]);
+    verdicts[which] = verdictOf(before, after);
+  }
+  return { robust: Object.values(verdicts).every((v) => v.verdict === "improvement"), verdicts };
+}
+
+/** A candidate's robustness against its base, each scored whole under the tree's median, lowest and highest rates. */
+export function candidateRobustness(base: Design, after: Design): Robustness {
+  const tables = { rate: treeRates("rate"), low: treeRates("low"), high: treeRates("high") };
+  return robustness((t) => ({ before: designCost(base, t).whole.terms, after: designCost(after, t).whole.terms }), tables);
 }

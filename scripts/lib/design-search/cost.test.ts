@@ -5,6 +5,7 @@ import { describe, it } from "node:test";
 
 import { REPO_ROOT } from "../../../src/repo-paths.js";
 import { applyCandidate, clusters, designCost, oneApart, RANKED_TERMS, REPORTED_TERMS, syllables, treeDesign, verdictOf, type Terms } from "./cost.js";
+import { memberKeys, memberRate, treeRates } from "./frequency.js";
 
 const base = treeDesign();
 const cost = designCost(base);
@@ -37,13 +38,14 @@ describe("design-search cost", () => {
     assert.equal(compounds.terms.exceptions, compounds.parts.listed);
   });
 
-  it("respells a traded member and drops a removed row", () => {
+  it("respells a traded member, weighs its syllables by its rate, and drops a removed row", () => {
     const [set, byJob] = [...base.sets].find(([name]) => name.startsWith("closed."))!;
     const [job, form] = [...byJob][0]!;
     const row = base.files.flatMap((f) => f.constructions ?? []).find((r) => r.status === "allowed" && !r.eachMember)!;
     const after = applyCandidate(base, { name: "probe", trade: { [set]: { [job]: `${form}aa` } }, rows: { remove: [row.id] } });
     const next = designCost(after).whole;
-    assert.equal(next.terms.speaker, cost.whole.terms.speaker + 2);
+    const rate = memberRate(treeRates(), memberKeys().get(set)!.get(job));
+    assert.ok(Math.abs(next.terms.speaker - (cost.whole.terms.speaker + 2 * rate)) < 0.01);
     assert.equal(next.parts.rows, cost.whole.parts.rows - 1);
     assert.throws(() => applyCandidate(base, { name: "bad", trade: { "closed.none": {} } }), /no inventory set/);
     assert.throws(() => applyCandidate(base, { name: "bad", rows: { remove: ["no.such.row"] } }), /no written row/);
