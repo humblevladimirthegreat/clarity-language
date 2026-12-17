@@ -30,7 +30,12 @@ Translation row 64 writes a speech-act verb's sentence (`varn`, `vern`, `vorn`, 
    - `zazozon dodozel vaorn darth.` is rejected under [right-close](../../../grammar/beginner/joins.md#right-close), as is `zazozon dodozel vayebel dalazun.`
 
    So `zazozon dodozel varn zalazun vehohel.` holds two `/d/` in one clause, and the parser accepting it is a gap. The fix: a parser rejection naming right-close, a sentence on `stand-in-roles.md` (the sentence after the verb is its object), and the `unassigned-reserved.md` entry for a newly rejected spelling. The other option, a reading for the extra `/d/` (*about X*), is new design that nothing asks for. **Recommendation:** reject. Confidence: high.
-4. **Where does a `/b/` go on an `-rn` verb?** (Found while probing.) [Speech moves](../../../grammar/beginner/speech-moves.md) keeps `/b/` right after the verb, but `zazozon varn balazun zalazun vehohel.` is rejected: the sentence starts right after the verb, so `balazun` ends up in the outer clause and `zalazun` is a second `/z/`. `zazozon balazun varn zalazun vehohel.` reads. Options: (a) the page states that `/b/` goes before an `-rn` verb, as a stated exception; (b) the parser lets one `/b/` sit between the verb and its sentence. **Recommendation:** (b), since *state to Alazun that …* in the default order is the form a learner reaches for. Confidence: low; it is a grammar ruling.
+4. **Where does a `/b/` go on an `-rn` verb?** (Found while probing.) [Speech moves](../../../grammar/beginner/speech-moves.md) keeps `/b/` right after the verb, but `zazozon varn balazun zalazun vehohel.` is rejected: the sentence starts right after the verb, so `balazun` ends up in the outer clause and `zalazun` is a second `/z/`. `zazozon balazun varn zalazun vehohel.` reads. Options: (a) the page states that `/b/` goes before an `-rn` verb, as a stated exception; (b) the parser lets one `/b/` sit between the verb and its sentence.
+   - **The cost of (b) is an ambiguity.** After `darl`, the stand-in marks where the sentence starts (`vezuyol balazun darl …` and `vezuyol darl balazun …` differ). An `-rn` verb is both the verb and that mark, so a `/b/` right after it could belong to either clause. `zazozon varn balazun varal.` could be *Azozon states to Alazun that someone pays* or *Azozon states that Alazun is paid*. (b) needs a tie-break: a `/b/` right after an `-rn` verb is the verb's.
+   - **That tie-break costs little.** It only takes away a sentence that opens with its own `/b/`, which never happens in default order (`varal balazun.`, *Alazun is paid*). The meaning keeps a default-order form, `zazozon varn varal balazun.` (a). Instead, it puts the cost on the common case: nine verbs would take their recipient before them, against the default order taught in Beginner.
+   - **A second gap:** the parser starts the sentence after an `-rn` verb only when its first word is a `/z/`. `zazozon varn varal balazun.` is rejected, while `darl balazun varal` reads, so *Azozon states that Alazun is paid* has no form at all after an `-rn` verb. (b) needs that fixed in the same change.
+
+   **Recommendation:** (b) with the tie-break, plus the parser fix for a sentence with no `/z/`. Confidence: medium; it is a grammar ruling.
 
 **Not yet:** the `-rl` stand-ins also drop their vowel (`darl` = `derl` = `dorl`; only `derl` marks blanks used, in `reportedQuestion`). Changing `cl(S)` for them moves existing goldens, so it is blocking and a separate idea.
 
@@ -49,5 +54,7 @@ Probes of 2026-12-16 (`reading.mjs probe`, `--terms` on the verb):
 | `zazozon dodozel vaorn darth.` | rejected, `joins.md#right-close` |
 | `zazozon varn balazun zalazun vehohel.` | rejected, `joins.md#right-close` |
 | `zazozon balazun varn zalazun vehohel.` | parses, `b balazun` on the verb |
+| `zazozon varn balazun varal.` / `zazozon varn varal balazun.` | both rejected, `joins.md#right-close` |
+| `zazozon vayebel darl balazun varal.` | parses, `b balazun` in the dependent |
 
 The stand-in link of a `-rn` noun carries `{series, ending: "rn", gloss}` (`daorn`: `series: "ao"`). No doc example has an `-rn` verb with no `/z/`, with its own `/d/`, or with a `/b/` (`node scripts/find.mjs --word 'role=v,ending=rn'`, 63 examples).
