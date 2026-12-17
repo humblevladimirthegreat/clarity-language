@@ -51,9 +51,12 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 |--------|---------|-----------|-------|
 | `alen` | *the topic* | [The topic pronoun](/topic#topic-pronoun) | I |
 | `awan` | *you* (the listener) | [Special pronouns](/pronouns#special-pronouns) | B |
+| `awanx` | *you all* | [Person-role -x](/plurality#person-role-x) | B |
 | `ayan` | *we* (you and I) | [Special pronouns](/pronouns#special-pronouns) | B |
+| `ayanx` | *we all*, *us and our people* (you included) | [Person-role -x](/plurality#person-role-x) | B |
 | `eyen` | *one*, generic *you*, *people* | [Generic pronoun](/pronouns#generic-pronoun) | B |
 | `uwen` | *I* (the speaker) | [Special pronouns](/pronouns#special-pronouns) | B |
+| `uwenx` | *I and my people* (not you) | [Person-role -x](/plurality#person-role-x) | B |
 | `xahol` | *it follows that* | [Sentence linkers](/sentence-linkers#sentence-linkers) | I |
 | `xahom` | *therefore* | [Sentence linkers](/sentence-linkers#sentence-linkers) | I |
 | `xavedam` | *by the way* | [Sentence linkers](/sentence-linkers#sentence-linkers) | I |
