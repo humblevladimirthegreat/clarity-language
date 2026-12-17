@@ -992,7 +992,7 @@ A join word with no clause before it stands for a clause of its own: `xal.` *not
 | `zazozon vowurol xel xal.` | *Azozon may walk* (Azozon walks, or nothing happens) |
 | `zazozon vowurol xol xur.` | *mainly, Azozon walks* (that outranks anything else) |
 
-A join word that ends in `-r`, and `xual`, only stand for a clause this way: they never join two clauses. Put one between two clauses, or first in a sentence with a clause right after it, and the sentence has no reading.
+Join words that end in `-r`, and `xual`, only stand for a clause this way: they never join two clauses. Put one between two clauses, or first in a sentence with a clause right after it, and the sentence has no reading.
 
 **Compare with:** a sentence linker (*therefore*, *however*) also starts the next sentence, but it is a content word with its own meaning ([continue](speech-moves.md#continue-x)).
 

@@ -286,7 +286,7 @@ Each vowel keeps the meaning it has before a `bl-` word: `al` *in*, `el` *at*, `
 
 In a sentence with no verb, the predicate stands for the verb: the hook comes after the piece English would put after *is*. A verb after a hook with `-r` is still a second verb of the clause, so it still needs its join: *Azozon walks and runs there* is `zazozon vowurol veruvol val er.`
 
-Which landmark is in play follows one rule: it's the latest landmark of the hook's kind. For the hooks on this page, every landmark is of their kind, whatever named it and whoever said it. A landmark is the `bl-` word after an extra-noun hook, or any other `bl-` word that [completes the word before it](/clause#extra-nouns). So the vowel of the hook with `-r` can differ from the vowel that named the landmark. Here the house is named with `al` and pointed back to with `ur`:
+Which landmark is in play follows one rule: it's the latest landmark of the hook's kind. A landmark is the `bl-` word after an extra-noun hook, or any other `bl-` word that [completes the word before it](/clause#extra-nouns). For the hooks on this page, every landmark is of their kind, whatever named it and whoever said it. So the vowel of the hook with `-r` can differ from the vowel that named the landmark. Here the house is named with `al` and pointed back to with `ur`:
 
 > `zodozel vezuvel al blohahal. zodozer veruvol ur.`
 >

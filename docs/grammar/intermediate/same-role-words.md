@@ -72,7 +72,7 @@ A same-role word said on its own, as a one-word reply, is its root's citation: `
 
 **Related form:** the [same-role hooks](/hooks#including) sit in the same place, between two phrases of one role (`zuvayal am zazozon` *the family, including Azozon*). A hook changes who fills the role. A same-role word keeps both members and says how B relates to A: earlier, later, at the same time, or alike.
 
-The two find A the same way, also when you add a second word after B. In a chain `A WORD₁ B WORD₂ C`, each later word still relates its phrase to A, as each later hook does in a chain of hooks ([parallel chains](/in-clause-hooks#parallel-chains)). So a chain says two things about one A. It doesn't make a line in which A relates to B, and B to C.
+The two find A the same way, even when you add a second word after B. In a chain `A WORD₁ B WORD₂ C`, each later word still relates its phrase to A, as each later hook does in a chain of hooks ([parallel chains](/in-clause-hooks#parallel-chains)). So a chain says two things about one A. It doesn't make a line in which A relates to B, and B to C.
 
 <!-- Examples of the four words start in the next section: the learning-order check homes each word in its own section, so none can appear here first. -->
 

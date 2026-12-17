@@ -158,7 +158,7 @@ Four kinds of word read the sentence right before them, whoever said it: each ta
 
 A written statement word before a linker doesn't change which sentence the linker reads. *By the way* is itself a linker, so it reads the sentence before as the others do.
 
-A [goodbye](/word-endings#greeting) ends the conversation, so the sentence after a goodbye has no sentence before it to read. `yaol` before a goodbye still reads the sentence before it, so the reply in the example below agrees and leaves at once. Inside a [quote](/spans#writing), the sentence before is one of the quoted sentences, and the first sentence in a quote has none. With no sentence right before, as at the start of a conversation, after a goodbye, or at the start of a quote, these words have nothing to read, so a sentence that opens with one of them there is not a sentence, and neither is a short reply. A conversation can't open with *yes* or with *however*.
+A [goodbye](/word-endings#greeting) ends the conversation, so the sentence after a goodbye has no sentence before it to read. `yaol` before a goodbye still reads the sentence before it, so the reply in the example below agrees and leaves at once. Inside a [quote](/spans#writing), the sentence before is one of the quoted sentences, and the first sentence in a quote has none. With no sentence right before, as at the start of a conversation, after a goodbye, or at the start of a quote, these words have nothing to read, so a linker, a discourse hook, or a polar word can't open a sentence there, and a short reply there is not a sentence. A conversation can't open with *yes* or with *however*.
 
 > `zalazun veruvol. yaol. SELFn.`
 >
