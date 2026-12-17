@@ -450,6 +450,12 @@ A body of a thousand or more is said in groups, with `the` where English writes 
 >
 > "Alazun sees a 3,000-piece puzzle."
 
+> `zalazun drobathemomomoxobeval vayebel.`
+>
+> z-Alazun | d-#-1,000-x-puzzle | v-see
+>
+> "Alazun sees a thousandth puzzle."
+
 A minus body stays the [privative](#scalar-digit-morphs-n-n) with a longer count: the kind lacks a structure of that many parts. Its count is written as a plus body's count is, with several digits, a decimal point or groups. So `-12` is `ru` `ba` `do`:
 
 > `zazozon drubadoxezuyol vayebel.`
@@ -709,6 +715,12 @@ The body reads as a free [rank](/numbers#ordinals) does, first, second, third, w
 - `#0xROOT`, zeroth-order, the rung before ranking starts: `zromoxaborom` is *a zeroth-order calculation*.
 
 A rank past the ninth takes more digits, said one after another as in a free rank, and has the same *Nth-order* sense: `zrobadoxobewom`, with `#12`, is *a twelfth draft*.
+
+> `zalazun drobathemomomoxobewom varuyol.`
+>
+> z-Alazun | d-#-1,000-x-draft | v-write
+>
+> "Alazun writes a thousandth draft."
 
 **Not the same job as:** `+1` / `+2` (singleton / dual), which say how many parts. `#0` is a zeroth rung, and `#0e` is rank annihilated / disqualified.
 
