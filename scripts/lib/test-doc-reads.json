@@ -5567,7 +5567,7 @@
     "tracked": true
   },
   "src/parse/enforce-rows.test.ts": {
-    "hash": "2abad3718b41",
+    "hash": "56751e261850",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5630,7 +5630,7 @@
     "tracked": true
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "189cd7010965",
+    "hash": "ede901b191bf",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5687,7 +5687,7 @@
     "tracked": true
   },
   "src/parse/number-body.test.ts": {
-    "hash": "afa6a68be915",
+    "hash": "e2b3208e43ef",
     "reads": [
       "tsconfig.json"
     ],
