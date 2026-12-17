@@ -275,23 +275,32 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
 }
 
 /**
- * A viewpoint lateral (viewpoint.md#a-side-of-a-facing-person): its direction root's label, `th`, then its anchor, a name on
- * the word's ending (`hewuhothazozon`, `h-west-th-Azozon`), or a landmark, `e` and the ending, with the landmark as the
- * `bl-` word right after it (`honuhothel blohel`, `[h-north-th-landmark | bl-door]`).
+ * A viewpoint lateral (viewpoint.md#a-side-of-a-facing-person): its direction root's label, `th`, then its anchor, or a
+ * landmark, `e` and the ending, with the landmark as the `bl-` word right after it (`honuhothel blohel`,
+ * `[h-north-th-landmark | bl-door]`). The word's ending is the anchor's (viewpoint.md#endings-and-resume): a name on
+ * **-n** (`hewuhothazozon`, `h-west-th-Azozon`), a kind on **-l** or a sense on **-m**, as its noun is
+ * (`hewuhothodozel`, `h-west-th-dog`), and a resume on **-r** `←` and its root's label, a house name's by the name
+ * (glosses.md#house-cast: `hewuhothazozor`, `h-west-th-←Azozon`), as an unbound resume's is (terms-pronoun.ts).
  */
 function lateralWord(detail: MeaningDetail, pos: string, root: string, tables: ClassifyTables): string {
   const { ending, anchor, landmark, reach, built: _, root: __, ...rest } = detail.values;
-  if (!isEnding(ending) || Object.keys(rest).length || detail.content || detail.frames?.length || detail.details?.length) throw noRule(`${detail.key}: a lateral with more than its anchor`);
+  if (!(isEnding(ending) || ending === "r") || Object.keys(rest).length || detail.content || detail.frames?.length || detail.details?.length) throw noRule(`${detail.key}: a lateral with more than its anchor`);
   const direction = leafOf(pos, root, "l", tables).slice(pos.length + 1);
   if (landmark === "true") {
-    if (reach !== "e" || anchor !== undefined || !detail.hosted) throw noRule(`${detail.key}: a lateral's landmark not on e`);
+    if (reach !== "e" || anchor !== undefined || !detail.hosted || ending === "r") throw noRule(`${detail.key}: a lateral's landmark not on e`);
     return unit([`${pos}-${direction}-th-landmark`, landmarkOf(detail.hosted, tables)]);
   }
-  if (!anchor || reach !== undefined || ending !== "n") throw noRule(`${detail.key}: a lateral's anchor that is not a name`);
-  const name = leaf("z", anchor, "n", tables)?.slice(2) ?? `${anchor.charAt(0).toUpperCase()}${anchor.slice(1)}n`;
-  // A named anchor's hosted party (viewpoint.md: `gewuhothazozon blohahal`, `[g-west-th-Azozon | bl-house]`) is the
-  // `bl-` word right after it.
-  const word = `${pos}-${direction}-th-${name}`;
+  if (!anchor || reach !== undefined) throw noRule(`${detail.key}: a lateral's anchor with a reach`);
+  const house = HOUSE_CAST.some((name) => CLOSED[name] === anchor);
+  const label =
+    ending === "n"
+      ? (leaf("z", anchor, "n", tables)?.slice(2) ?? `${anchor.charAt(0).toUpperCase()}${anchor.slice(1)}n`)
+      : ending === "r"
+        ? `←${leafOf("z", anchor, house ? "n" : "l", tables).slice(2)}`
+        : leafOf("z", anchor, ending, tables).slice(2);
+  // An anchor's hosted party (viewpoint.md: `gewuhothazozon blohahal`, `[g-west-th-Azozon | bl-house]`) is the `bl-`
+  // word right after it.
+  const word = `${pos}-${direction}-th-${label}`;
   return detail.hosted ? unit([word, landmarkOf(detail.hosted, tables)]) : word;
 }
 

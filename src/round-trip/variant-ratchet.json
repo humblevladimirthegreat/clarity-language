@@ -15,15 +15,15 @@
 
   "carry:channel": 0,
 
-  "claim": 34,
+  "claim": 30,
 
-  "edge:force": 70,
+  "edge:force": 48,
 
-  "edge:polar": 2,
+  "edge:polar": 0,
 
   "edge:vocative": 0,
 
-  "hookJob:clause": 18,
+  "hookJob:clause": 12,
 
   "hookJob:extraNoun": 34,
 
@@ -31,7 +31,7 @@
 
   "hookJob:resume": 2,
 
-  "hookJob:span": 42,
+  "hookJob:span": 11,
 
   "hookJob:zone": 0,
 
@@ -65,21 +65,21 @@
 
   "joinSeries:uo": 0,
 
-  "lexReading:number": 6,
+  "lexReading:number": 1,
 
-  "lexReading:number:th": 29,
+  "lexReading:number:th": 24,
 
-  "lexReading:restrictor": 8,
+  "lexReading:restrictor": 0,
 
   "lexReading:sake": 0,
 
-  "lexReading:standIn": 10,
+  "lexReading:standIn": 4,
 
   "lexReading:standInBack": 0,
 
   "overlay:cause:th": 0,
 
-  "overlay:clause_hinge:*:after": 2,
+  "overlay:clause_hinge:*:after": 0,
 
   "overlay:clause_hinge:*:as-of.bookmark": 0,
 
@@ -87,13 +87,13 @@
 
   "overlay:clause_hinge:*:before": 0,
 
-  "overlay:clause_hinge:th": 18,
+  "overlay:clause_hinge:th": 3,
 
-  "overlay:evidential:th": 20,
+  "overlay:evidential:th": 15,
 
   "overlay:former_climate:h": 0,
 
-  "overlay:likeness:h": 3,
+  "overlay:likeness:h": 0,
 
   "overlay:locative:h": 0,
 
@@ -101,7 +101,7 @@
 
   "overlay:mirative:th": 0,
 
-  "overlay:of_relation:h": 4,
+  "overlay:of_relation:h": 0,
 
   "overlay:phasal:h": 0,
 
@@ -129,17 +129,17 @@
 
   "slot:grounds": 0,
 
-  "slot:listener": 18,
+  "slot:listener": 6,
 
-  "slot:newMember": 82,
+  "slot:newMember": 77,
 
   "slot:tag": 0,
 
   "slot:th": 0,
 
-  "unit:h": 13,
+  "unit:h": 12,
 
-  "unit:linker": 10,
+  "unit:linker": 4,
 
   "unit:writingSpan": 0,
 

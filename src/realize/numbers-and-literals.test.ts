@@ -11,7 +11,8 @@ import { describe, it } from "node:test";
 
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { readTurn } from "../round-trip/corpus.js";
-import { project } from "./meaning.js";
+import { project, type MeaningDetail } from "./meaning.js";
+import { askedHNumberLeaf, hNumberLeaf } from "./numbers.js";
 import { realize } from "./realize.js";
 
 const tables = loadDefaultTables();
@@ -52,10 +53,18 @@ const CASES: readonly (readonly [string, string?])[] = [
   ["yal zalazun v[vezohul].", "zalazun v[vezohul]."],
   // An unnamed amount on -r in a statement.
   ["yal dogozelx grar zazozon vayebel.", "zazozon dogozelx grar vayebel."],
+  // A digitless number on -r on `/h/` and `/th/`: some amount in a statement, the blank in a fill-ask (evidentiality.md#hand-depth).
+  ["zodozel hrar veruvol."],
+  ["zalazun thebam thror vudurul."],
+  ["yel zalazun thebam thror vudurul.", "yel zalazun vudurul thebam thror."],
 ];
 
 describe("numbers and literal spans", () => {
   it("writes each sentence as it reads", () => {
     for (const [text, want = text] of CASES) assert.deepEqual(realized(text), [want], text);
+  });
+  it("writes a digitless /h/ number on -r as the blank when asked, else as some amount", () => {
+    const detail: MeaningDetail = { kind: "adverb", key: "lexReading:number", values: { number: "+", marker: "+", ending: "r" } };
+    assert.deepEqual([askedHNumberLeaf(detail), hNumberLeaf(detail)], ["h-how-many", "h-some-amount"]);
   });
 });

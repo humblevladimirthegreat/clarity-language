@@ -9,7 +9,7 @@
  */
 import type { MeaningFrame } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
-import { ENDING_SUFFIX, numOfBody } from "./numbers.js";
+import { ENDING_SUFFIX, numberOnRLeaf, numOfBody } from "./numbers.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -61,14 +61,17 @@ export const isStanceNumber = (frame: MeaningFrame): boolean => frame.key === "l
 
 /**
  * A number on `/th/`: `th-` and its stance label on its ending's suffix (`th-virtually`, `th-virtually.about`). One
- * with anything on it, or with no number in the view, is a gap.
+ * with anything on it, or with no number in the view, is a gap. A digitless one on **-r** is the blank when `asked`, in
+ * a fill-ask question (evidentiality.md#hand-depth: `yel zalazun thebam thror vudurul`, *how many hands?*), else the
+ * unnamed value, as on any other letter (digitless-exponents.md#how-many).
  */
-export function numberStanceGloss(frame: MeaningFrame): string {
+export function numberStanceGloss(frame: MeaningFrame, asked = false): string {
   if (frame.party || frame.content || frame.hosted || frame.inner?.length || frame.details?.length || frame.holderHost) {
     throw noRule("a stance number with a word on it");
   }
   if (frame.values["number"] === undefined) throw new Unrealized("missingValue", "a stance number with no number in the view");
   const ending = frame.values["ending"];
+  if (ending === "r" && !numOfBody(frame.values["number"]).groups.length) return numberOnRLeaf(frame.values["number"], "th", asked);
   const suffix = ENDING_SUFFIX[ending ?? ""];
   if (suffix === undefined) throw noRule(`a stance number on -${ending ?? "?"}`);
   return `th-${stanceLabel(frame.values["number"])}${suffix}`;

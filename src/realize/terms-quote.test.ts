@@ -22,14 +22,18 @@ describe("citeGloss", () => {
   });
 });
 
-describe("realizer: a cite with a tone mark", () => {
-  it("keeps the quoted speaker's tone mark inside the brackets (tone-marks.md)", () => {
-    const tables = loadDefaultTables();
-    const text = "zazozon d[?azozon] vezuyol.";
-    const out = project(readTurn(text, tables), tables).map((view) => {
+describe("realizer: a cite read back", () => {
+  const tables = loadDefaultTables();
+  const written = (text: string): string[] =>
+    project(readTurn(text, tables), tables).map((view) => {
       const r = realize(view, tables);
       return "ageben" in r ? r.ageben : r.gap.detail;
     });
-    assert.deepEqual(out, [text]);
+  it("keeps the quoted speaker's tone mark inside the brackets (tone-marks.md)", () => {
+    assert.deepEqual(written("zazozon d[?azozon] vezuyol."), ["zazozon d[?azozon] vezuyol."]);
+  });
+  it("writes words that are no sentence as written: names, a bare root, an aside among them (span-nesting.md#nesting)", () => {
+    const texts = ["zahelan d[onuren alazun] vozuyel.", "zalazun d[odoze] varuyol.", "zazozon d[azozon th(hugowul |] vezuyol."];
+    assert.deepEqual(texts.flatMap(written), texts);
   });
 });

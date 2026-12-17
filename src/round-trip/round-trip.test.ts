@@ -13,15 +13,15 @@ import { sameReadings } from "../interpret/equal.js";
 import { project } from "../realize/meaning.js";
 import { isPhrase, readTurn, TurnRejected } from "./corpus.js";
 import { formatKeys } from "./ratchet-files.js";
-import { checkRatchet, differenceIndex, firstDifference, lineId, lowerRatchet, okLine, ratchetOf, realizeViews, tripEntry, tripId, type Ratchet } from "./round-trip.js";
+import { checkRatchet, differenceIndex, firstDifference, gapsInTurn, lineId, lowerRatchet, okLine, ratchetOf, realizeViews, tripEntry, tripId, type Ratchet } from "./round-trip.js";
 
 const tables = loadDefaultTables();
 
 describe("round trip", () => {
   it("files a reading the realizer has no rule for as a noRule gap under its first key", () => {
-    // A number on -r (digitless-exponents.md), which has no rule, filed under the reading's first frame, its act word.
-    const out = project(readTurn("yel hrar zodozel veruvol", tables), tables).map((view) => realize(view, tables));
-    assert.deepEqual(out, [{ gap: { kind: "noRule", key: "edge:force", detail: "edge:force: a number on -r" } }]);
+    // A lateral's landmark on -r (viewpoint.md), which has no rule, filed under the reading's first frame, its act word.
+    const out = project(readTurn("yel zalazun honuhother blohel vehohel", tables), tables).map((view) => realize(view, tables));
+    assert.deepEqual(out, [{ gap: { kind: "noRule", key: "edge:force", detail: "edge:force: unit:h: a lateral's landmark not on e" } }]);
   });
 
   it("spells a gloss, and files one that does not spell as a gap", () => {
@@ -340,9 +340,12 @@ describe("round trip", () => {
 
   it("collects every gap of a reading in --all-gaps mode: each failed part, a knock-on as nested, a word that does not spell", () => {
     const gapsOf = (text: string) => project(readTurn(text, tables), tables).flatMap((view) => allGaps(view, tables));
-    // A clause term and its stand-in link with no rule: two gaps, where the default stops at the first.
-    assert.deepEqual(gapsOf("zawan vebal huxal blarl zayan vavobol al blohahal."), [
-      { kind: "noRule", key: "term:clause", detail: "term:clause: a clause term with a binder, a verb, a frame or a link", nested: false },
+    // A restrictor with no rule and the stand-in link of the clause it hosts (a view changed for the test: a value the
+    // restrictor has no rule for): two gaps, where the default stops at the first.
+    const [bounded] = project(readTurn("zawan vebal huxal blarl zayan vavobol al blohahal.", tables), tables);
+    bounded!.frames[0]!.values["extra"] = "x";
+    assert.deepEqual(allGaps(bounded!, tables), [
+      { kind: "noRule", key: "lexReading:restrictor", detail: "lexReading:restrictor: a restrictor with its own parts", nested: false },
       { kind: "noRule", key: "lexReading:standIn", detail: "lexReading:standIn: a standIn link", nested: false },
     ]);
     // A loan verb given a second frame with no rule (a view changed for the test: no doc example has a knock-on now): its
@@ -358,15 +361,19 @@ describe("round trip", () => {
     ]);
     // A word that does not spell alone (the join hook `al` of a new member): a noSpell gap with that word's gloss as its detail.
     assert.deepEqual(gapsOf("zuvayal al zazozon"), [{ kind: "noSpell", key: "slot:newMember", detail: "including", nested: false }]);
+    // The same text is a phrase (no end mark): a turn's gaps spell its last reading as one, as the default trip does, so it has none.
+    const phrase = project(readTurn("zuvayal al zazozon", tables), tables);
+    assert.deepEqual(gapsInTurn(phrase, tables, true), []);
+    assert.deepEqual(gapsInTurn(phrase, tables, false), gapsOf("zuvayal al zazozon"));
   });
 
   it("counts a failed trip in the ratchet under the keys of every reading, not only the one that failed", () => {
-    const text = "dazozon vayebel. yel hrar zodozel veruvol";
+    const text = "dazozon vayebel. yel zalazun honuhother blohel vehohel";
     const readings = readTurn(text, tables);
     const trip = tripEntry({ ageben: text, source: "test", readings, meanings: project(readings, tables) }, tables);
     assert.equal(trip.verdict, "gap:noRule");
     assert.equal(trip.key, "edge:force", "the display key is the first gap's");
-    assert.deepEqual(ratchetOf([trip]).keys, { claim: 1, "edge:force": 1, "lexReading:number": 1, "slot:newMember": 1 });
+    assert.deepEqual(ratchetOf([trip]).keys, { claim: 1, "edge:force": 1, "unit:h": 1 });
   });
 
   it("finds the first differing path of two canonical forms", () => {

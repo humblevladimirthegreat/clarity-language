@@ -155,7 +155,11 @@ export type MeaningTerm =
       sharedDetails?: MeaningDetail[] | undefined;
     }
   | { kind: "clause"; reading: MeaningReading }
-  | { kind: "quote"; readings: MeaningReading[]; frames?: MeaningFrame[] };
+  /** A cite whose words are no sentence has a `fragment`: each word's spelling, an identity, or an aside's readings. */
+  | { kind: "quote"; readings: MeaningReading[]; fragment?: MeaningFragmentPart[]; frames?: MeaningFrame[] };
+
+/** A word of a cite whose words are no sentence (interpret/types.ts `FragmentPart`): its spelling, or an aside with its letter. */
+export type MeaningFragmentPart = { spelling: string } | { aside: string; readings: MeaningReading[] };
 
 /** A link from the reading to something outside its claim (an anaphor, an answer, a tag, a discourse hook …): its kind, key and what it names. */
 export type MeaningLink = {
@@ -359,7 +363,12 @@ export class Projector {
         case "clause":
           return { kind: "clause", reading: this.reading(term.reading) };
         case "quote":
-          return { kind: "quote", readings: term.readings.map((reading) => this.reading(reading)), ...(term.frames !== undefined && { frames: this.frames(term.frames) }) };
+          return {
+            kind: "quote",
+            readings: term.readings.map((reading) => this.reading(reading)),
+            ...(term.fragment !== undefined && { fragment: term.fragment.map((part) => ("spelling" in part ? { spelling: part.spelling } : { aside: part.aside, readings: part.readings.map((reading) => this.reading(reading)) })) }),
+            ...(term.frames !== undefined && { frames: this.frames(term.frames) }),
+          };
       }
     });
   }

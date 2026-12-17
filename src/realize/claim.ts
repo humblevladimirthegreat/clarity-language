@@ -23,6 +23,7 @@ import { standInWords, type StandInWords } from "./body-stand-in.js";
 import { liftRanges } from "./terms-range.js";
 import { isBareStandIn } from "./terms-stand-in.js";
 import { blankTerm } from "./terms-blank.js";
+import { askedHNumberLeaf } from "./numbers.js";
 import { joinedBody } from "./clause-join.js";
 import { tableOf, type PieceEntry, type Sourced } from "./entries.js";
 import { LINK_ENTRIES, PIECE_ENTRIES } from "./tables.generated.js";
@@ -267,11 +268,14 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   // A blank that completes another word comes first together with that word (questions.md#fill-ask: `el bar`, `abam zar`),
   // as an asked adverb does (`yel thar zazozon vowurol`), and an adverb whose degree word is the blank
   // (digitless-exponents.md#how-big: `yel wrar hadurom zodozel veruvol`).
+  // In a fill-ask question a number adverb on -r is the blank *how many times?* (digitless-exponents.md#how-big:
+  // `yel hrar zodozel veruvol`), which the view keeps as a plain number under the force frame's `ask`.
+  const askedNumber = (detail: MeaningDetail): boolean => !!style.fillAsk && detail.key === "lexReading:number" && !detail.hosted && detail.values["ending"] === "r";
   const hostsBlank = (detail: MeaningDetail): boolean =>
-    detail.hosted?.kind === "blank" || detail.values["ask"] === "fillAsk" || !!detail.details?.some((degree) => degree.hosted?.kind === "blank");
+    detail.hosted?.kind === "blank" || detail.values["ask"] === "fillAsk" || askedNumber(detail) || !!detail.details?.some((degree) => degree.hosted?.kind === "blank");
   // The *when?* blank (`yel har zahelan vowurol`, fill-ask-jobs.md#when) sits in the occasion place as a blank `/h/` word.
   const adverbOrBlank = (detail: MeaningDetail): string =>
-    detail.key === "unit:h" && detail.hosted?.kind === "blank" ? blankTerm(detail.hosted, "h", tables) : adverb(detail, tables);
+    detail.key === "unit:h" && detail.hosted?.kind === "blank" ? blankTerm(detail.hosted, "h", tables) : askedNumber(detail) ? askedHNumberLeaf(detail) : adverb(detail, tables);
   const placeAll = (some: readonly MeaningDetail[]) => placeDetails(some, adverbOrBlank, writers);
   // A restrictor writes its occasions right before it (frames-occasion.ts).
   // A forecast channel writes its grounds clause after its offset (grounds-offset.ts).
@@ -463,9 +467,12 @@ export function claimGloss(view: MeaningReading, tables: ClassifyTables, style: 
   // A join on -r in a fill-ask question is the member asked for (fill-ask-roles.md#fill-ask-vowels-and-how-many-items-you-list).
   if (view.frames.some((frame) => frame.key === "edge:force" && frame.values["ask"] === "fillAsk")) style = { ...style, fillAsk: true };
   const said = linkWords(view, tables, style);
-  clauseFrames(slots);
-  // The stand-in words, made before the stance words so a channel's grounds (evidentiality.md#evidence-clause) is one.
+  // The stand-in words, made before the clause frames so a hooked restrictor's clause landmark
+  // (hooked-joins.md#hooked-joins-clause) is one, and before the stance words so a channel's grounds
+  // (evidentiality.md#evidence-clause) is one.
   const standIns = standInWords(view, (reading) => claimGloss(reading, tables, said.style));
+  slots.standInLandmark = (term) => standIns.clause(term, "bl");
+  clauseFrames(slots);
   const late = placeStanceWords(slots, view.claim.clauses ? undefined : (term) => standIns.clause(term, "bl"));
   // A clause join is its members with its join words between them, after the opening words (joins.md#clause-joins).
   const joined = view.claim.clauses && attempt("claim", () => joinedBody(view, slots, late, said.resumes, (reading) => claimGloss(reading, tables)), [PLACEHOLDER]);

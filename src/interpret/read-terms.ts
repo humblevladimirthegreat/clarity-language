@@ -1,17 +1,22 @@
 /** Term readers: the terms a role phrase, pronoun, span, list, `/ɡ/` or verb phrase builds, with their details and links (docs/meta/interpreter.md#reader-rules). */
 
 import { invariant } from "../assert.js";
-import { CLOSED } from "../closed-roots.js";
+import type { IToken } from "chevrotain";
+import { CLOSED, withLexiconClosedRoots } from "../closed-roots.js";
+import type { ClassifyTables } from "../parse/classify.js";
 import { predicateAdjs, isKindReference, isNoKindFence } from "../parse/ast-walk.js";
 import { tryParseWithTables } from "../parse/parse-core.js";
-import { spanInside } from "../parse/span-scan.js";
+import { scanChunks, spanInside } from "../parse/span-scan.js";
+import { isLexWordPayload, type TokenPayload } from "../parse/tokens.js";
+import { tokenizeUtterance } from "../parse/tokenize.js";
+import { isParseRejection } from "../parse/try-parse.js";
 import { isTopicPronoun, isGenericPronoun } from "../parse/resolve.js";
 import type { LexWord, Clause, Hosted, GPackage, NpPackage, GCoord, Unit, HUnit, CoordShared, SharedRecord, NpCoord, VpCoord } from "../parse/types.js";
 import { classOf, rowOf } from "./classes.js";
 import { type Here, link, thing, termValues, unread, frameOf, detailOf, wordDetailOf, wordValues, previousSentence, wordKey, nextSentence, unpick, takesParty, unpickStandIn, unpickOn, holderHostValues, resumedRelation } from "./read-context.js";
 import { listFrames, noKindBinder, joinModifiers } from "./read-joins.js";
 import { readParse, readDependent, holderFrame, holderParty, readIsland, readUnit } from "./read.js";
-import type { Term, Reading, Detail, Link, Frame } from "./types.js";
+import type { Term, Reading, Detail, Link, Frame, FragmentPart } from "./types.js";
 import { detailNumber } from "./value.js";
 import { isUnitWord } from "../parse/stock-units.js";
 
@@ -116,8 +121,11 @@ function spanText(payload: string): string {
   return spanInside(payload).text;
 }
 
-/** A span's words read as their own text; `quiet` leaves a span that does not parse unlogged (a mention's spelling). */
-function quoteReadings(word: LexWord, here: Here, quiet = false): Reading[] {
+/**
+ * A span's words read as their own text; `quiet` leaves a span that does not parse unlogged (a mention's spelling). A
+ * cite's words that are no sentence go in `fragment` when it is given, so the cite is read, not unread.
+ */
+function quoteReadings(word: LexWord, here: Here, quiet = false, fragment?: FragmentPart[]): Reading[] {
   const family = word.family;
   if (family.kind !== "writingSpan") return [];
   const tables = here.ctx.options.tables;
@@ -133,7 +141,9 @@ function quoteReadings(word: LexWord, here: Here, quiet = false): Reading[] {
   const passing = aside ? here.ctx.result.resolve?.asides?.get(word) : undefined;
   const sub = tryParseWithTables(text, tables, aside ? (passing ? { aside: passing } : {}) : { cite: true });
   if (!sub) {
-    if (!quiet) unread(here, "quoteParse", "unit:writingSpan", word);
+    const parts = fragment && !aside ? fragmentParts(text, word, here, tables) : undefined;
+    if (parts) fragment!.push(...parts);
+    else if (!quiet) unread(here, "quoteParse", "unit:writingSpan", word);
     return [];
   }
   const { outerTerm: _, ...options } = here.ctx.options;
@@ -141,6 +151,43 @@ function quoteReadings(word: LexWord, here: Here, quiet = false): Reading[] {
   // An aside's readings sit at `/a<at>`, a cite's at `/q<at>`: the step names the boundary (nestedKinds).
   const step = aside ? "a" : "q";
   return readParse(sub, { ...options, ...(aside ? { outerTerm } : {}), text: `${here.reading.id}/${step}${word.at ?? 0}` });
+}
+
+/**
+ * A cite's words that are no sentence (spans.md#writing: `d[onuren alazun]`, "Ahelan sang the words “Onuren Alazun.”"),
+ * in written order: words that fill no slot, so no sentence holds them (each a bare word with no role letter, a name or
+ * a citation form, kept by its spelling), and an aside among them read as its own text, inside the cite's box
+ * (span-nesting.md#nesting: `d[ th(hugowul) azozon ]`). Words that are no Ageben (`d[odoze]`) are all spellings, as
+ * written. `undefined` for any other words the parser rejects (a role letter, a turn word or an end mark makes them a
+ * sentence, as `d[xezem zazozon vehohel.]` is, sentence-linkers.md#past-a-period) and for an aside that does not parse,
+ * so the cite stays unread.
+ */
+function fragmentParts(text: string, cite: LexWord, here: Here, tables: ClassifyTables): FragmentPart[] | undefined {
+  let tokens: IToken[];
+  try {
+    tokens = withLexiconClosedRoots(tables.published, () => tokenizeUtterance(text, tables));
+    // fallback: user input that is reported: words that are no Ageben are kept as written, as the morph gloss quotes them.
+  } catch (error) {
+    if (!isParseRejection(error)) throw error;
+    return scanChunks(text).map((chunk) => ({ spelling: chunk.text }));
+  }
+  const words = tokens.flatMap((token) => (isLexWordPayload(token.payload as TokenPayload) ? [token.payload as LexWord] : []));
+  if (words.length !== tokens.length) return undefined;
+  const parts: FragmentPart[] = [];
+  for (const word of words) {
+    const family = word.family;
+    const aside = family.kind === "writingSpan" && family.bracket === "(" && word.pos;
+    if (!aside) {
+      if (word.pos || word.gl || word.bl) return undefined;
+      parts.push({ spelling: word.raw });
+      continue;
+    }
+    const sub = tryParseWithTables(spanText(family.payload), tables, {});
+    if (!sub) return undefined;
+    const { outerTerm: _, ...options } = here.ctx.options;
+    parts.push({ aside, readings: readParse(sub, { ...options, text: `${here.reading.id}/q${cite.at ?? 0}/a${word.at ?? 0}` }) });
+  }
+  return parts;
 }
 
 /** A span: `<…>` a literal, `[…]` a cite (a quote frame with its own readings), `(…)` an aside (a nested comment). */
@@ -158,8 +205,9 @@ export function spanTerm(word: LexWord, here: Here): Term {
   }
   // The frame keeps the word (rule 5) and hosts the quote term, so the term nests in it: one place for the word
   // wherever else the term sits (a role).
-  const readings = quoteReadings(word, here);
-  const term: Term = { kind: "quote", word, readings };
+  const fragment: FragmentPart[] = [];
+  const readings = quoteReadings(word, here, false, fragment);
+  const term: Term = { kind: "quote", word, readings, ...(fragment.length ? { fragment } : {}) };
   here.reading.frames.push({ ...frameOf("unit:writingSpan", word, here), content: readings, hosted: term });
   return term;
 }
@@ -238,6 +286,10 @@ export function buildHeadTerm(word: LexWord, here: Here, clause: Clause): Term {
       unread(here, "unknownWord", "lexReading:unknown", word);
       return thing(word);
   }
+  // A join word on `-r` with no items (`thahum blar`, `hehugom blar`) is the unspecified member, as it is in a role
+  // (joins.md#unspecified-member-r-phrase: "the join stands for one member of its list that you are not naming"): the
+  // list with one unnamed part that `zar` reads as. Only a content word on `-r` resumes.
+  if (family.kind === "joinMarker" && !family.hook && word.ending === "r" && !ctx.anaphors.has(word)) return listTerm([{ members: [], join: word }], here);
   if (ctx.anaphors.has(word) || family.kind === "tag" || (family.kind === "x" && family.xFamily === "pointer") || word.ending === "r") {
     return pronoun(word, here);
   }

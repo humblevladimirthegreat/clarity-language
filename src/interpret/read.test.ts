@@ -729,6 +729,17 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
     }
   });
 
+  it("a join word on -r hosted by a hinge or a relation is the unspecified member `zar` reads as, and resumes nothing (joins.md#unspecified-member-r-phrase)", () => {
+    const shape = (term: Term | undefined): unknown => (term?.kind === "list" ? [term.members.length, term.parts.length, term.values] : term?.kind);
+    const role = shape(readText("zar vowurol.", tables)[0]!.claim.roles.z);
+    assert.deepEqual(role, [0, 1, { series: "a", ending: "r" }]);
+    for (const text of ["thahum blar", "zazozon vowurol thahum blar."]) assert.deepEqual(shape(readText(text, tables)[0]!.frames[0]?.hosted), role, text);
+    assert.deepEqual(shape(readText("zazozon vowurol hehugom blar.", tables)[0]!.claim.details[0]?.hosted), role);
+    // Another series keeps its own vowel; a content word on -r is still a resume.
+    assert.deepEqual(shape(readText("zazozon vowurol thahum bler.", tables)[0]!.frames[0]?.hosted), [0, 1, { series: "e", ending: "r" }]);
+    assert.equal(shape(readText("zodozel vowurol. zazozon vowurol thahum blodozer.", tables)[1]!.frames.find((f) => f.family === "hinge")?.hosted), "pronoun");
+  });
+
   it("a measure phrase brings in no new member; a counted noun does (measures-and-percent.md#units)", () => {
     const [measure] = placedAll("z-cost | [b-percentage-point | g-two] | v-rise");
     assert.deepEqual(measure!.frames.map((f) => `${f.key} ${f.words[0]?.pos}`), ["slot:newMember z"]);

@@ -40,7 +40,17 @@ describe("reader: a quote's sub-parse", () => {
   const text = "zazozon v[vezohul].";
 
   it("a rejection is read as an unparsed quote", () => {
-    assert.ok(readText("zazozon v[qqq].", tables).some((r) => r.unread.some((u) => u.reason === "quoteParse")));
+    assert.ok(readText("zazozon d[azozon th(qqq)] vezuyol.", tables).some((r) => r.unread.some((u) => u.reason === "quoteParse")));
+  });
+
+  it("a cite whose words are no sentence keeps them in order, an aside among them read (span-nesting.md#nesting)", () => {
+    const [reading] = readText("zazozon d[ th(hugowul) azozon ] vezuyol.", tables);
+    const cite = reading!.claim.roles["d"];
+    assert.ok(cite?.kind === "quote" && reading!.unread.length === 0);
+    assert.deepEqual(
+      cite.fragment?.map((part) => ("spelling" in part ? part.spelling : `${part.aside}(${part.readings.length})`)),
+      ["th(1)", "azozon"],
+    );
   });
 
   it("a bug in the sub-parse throws instead of reading as an unparsed quote", () => {

@@ -28,6 +28,11 @@ describe("likenessDetail", () => {
     likenessDetail(detail("overlay:likeness:h", { gloss: "like" }, undefined, [{ kind: "degree", key: "slot:w", values: {} }]), placed, context());
     assert.deepEqual(placed.before, ["[w-very | h-like]"]);
   });
+  it("writes a likeness whose model is an event last, with the hinges", () => {
+    const placed = out();
+    likenessDetail(detail("overlay:likeness:h", { gloss: "like" }, { kind: "clause" } as MeaningTerm), placed, context());
+    assert.deepEqual([placed.before, placed.hinges], [[], ["[h-like | bl-x]"]]);
+  });
   it("has no rule for another key", () => {
     assert.equal(likenessDetail(detail("overlay:likeness:g", { gloss: "like" }, HOSTED), out(), context()), false);
   });

@@ -19,6 +19,10 @@ describe("numberStanceGloss", () => {
     ];
     assert.deepEqual(cases.map(([values]) => numberStanceGloss(frame(values))), cases.map(([, out]) => out));
   });
+  it("writes a digitless number on -r as the blank when asked, else as the unnamed value", () => {
+    const onR = frame({ ending: "r", number: "#", marker: "#" });
+    assert.deepEqual([numberStanceGloss(onR, true), numberStanceGloss(onR)], ["th-which-place", "th-some-place"]);
+  });
   it("has no rule for a zero hand", () => {
     assert.throws(() => numberStanceGloss(frame({ ending: "l", number: "#0" })), /a stance number #0/);
   });

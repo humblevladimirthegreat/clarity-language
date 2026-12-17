@@ -153,6 +153,14 @@ export function numberBlankLeaf(number: string | undefined, pos: string): string
   return onR(numOfBody(number), pos, true);
 }
 
+/**
+ * A digitless number on **-r** under `pos` that the meaning view keeps as a plain number: the blank when `asked` (in a
+ * fill-ask question every digitless **-r** number is a blank, digitless-exponents.md#how-many), else *some amount*.
+ */
+export function numberOnRLeaf(number: string | undefined, pos: string, asked: boolean): string {
+  return onR(numOfBody(number), pos, asked);
+}
+
 /** A number as the action (special-values.md: `vrawal`, *goes to infinity*): its label under `v` on its ending. */
 export function numberVerbLeaf(number: string | undefined, ending: string | undefined): string {
   return leafOf(numOfBody(number), "v", ending, true);
@@ -461,13 +469,27 @@ export function sharedNumberLeaf(detail: MeaningDetail): string {
 
 /**
  * A factor on a shared scale word (comparative-arity.md#factor: `zoel gelazem hradol`, *twice as big as*): an `amount`
- * detail of the scale word, written as an `/h/` number right after it.
+ * detail of the scale word, written as an `/h/` number right after it. A digitless one on **-r** is *some amount*.
  */
 export function hNumberLeaf(detail: MeaningDetail): string {
+  return hNumber(detail, false);
+}
+
+/**
+ * An `/h/` number in a fill-ask question, where a digitless one on **-r** is the blank *how many times?*
+ * (digitless-exponents.md#how-big: `yel hrar zodozel veruvol`).
+ */
+export function askedHNumberLeaf(detail: MeaningDetail): string {
+  return hNumber(detail, true);
+}
+
+/** An `/h/` number, a digitless one on **-r** the blank when `asked` ({@link hNumberLeaf}). */
+function hNumber(detail: MeaningDetail, asked: boolean): string {
   const degrees = numberDegrees(detail);
-  if (degrees.length) return withDegrees(detail, degrees, hNumberLeaf);
+  if (degrees.length) return withDegrees(detail, degrees, (bare) => hNumber(bare, asked));
   if (detail.content || detail.hosted || detail.details?.length || detail.frames?.length) throw noRule("an /h/ number with a detail, frame or hosted word");
   if (detail.values["gloss"]) throw noRule("an /h/ number with a reading of its own");
+  if (detail.values["ending"] === "r") return plural(numberOnRLeaf(detail.values["number"], "h", asked), detail.values);
   // The inverse marker divides (comparative-arity.md#factor: `hrudol`, *half as*); `label` writes it so on `/h/`.
   return plural(leafOf(numOfBody(detail.values["number"]), "h", detail.values["ending"]), detail.values);
 }

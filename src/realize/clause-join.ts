@@ -5,7 +5,8 @@
  * the clauses in the order they happened (`x-and-then`). The act words at the start of the turn are about every clause,
  * so they stand before the bracket (`y-command | [v-sit | x-and-then | v-walk]`).
  */
-import type { MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
+import type { MeaningClaim, MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
+import { hookWord, hostedOf, IN_CLAUSE, type DetailWriters } from "./details.js";
 import type { FrameSlots } from "./frames.js";
 import { joinLeaf } from "./lists.js";
 import { Unrealized } from "./gaps.js";
@@ -52,9 +53,42 @@ export function clauseJoinLeaf(values: Record<string, string>): string {
  */
 function checkOuter(view: MeaningReading, slots: FrameSlots, late: readonly string[], resumes: readonly string[]): void {
   const claim = view.claim;
-  if (claim.verb || Object.keys(claim.roles).length || claim.predicate.length || claim.details.length) throw noRule("a clause join with words of the outer claim");
+  const words = claim.verb || Object.keys(claim.roles).length || claim.predicate.length || claim.details.length;
+  if (words && !standInHook(claim)) throw noRule("a clause join with words of the outer claim");
   const placed = late.length + slots.says.length + slots.zones.length + slots.hinges.length + slots.stanceList.length + slots.restrictors.length + slots.early.length + resumes.length;
   if (placed) throw noRule("a clause join with a frame of the whole join");
+}
+
+/** The claim's in-clause hook (`hookJob:clause`) when the claim joins no clauses: a join word that stands for a clause of its own. */
+function standInHook(claim: MeaningClaim): MeaningDetail | undefined {
+  const clauses = claim.clauses;
+  if (clauses?.kind !== "list" || clauses.members.length) return undefined;
+  return claim.details.find((detail) => detail.kind === "hook" && detail.key === "hookJob:clause");
+}
+
+/**
+ * The hook after a join word that stands for a clause of its own, and the clause on its right (hooks.md#except: "The
+ * left side is then **`xual`** *everything*, a join with the `x` that joins whole clauses, and the right side is a
+ * clause": `xual ul zazozon vowurol.`). The hook's hosted phrase opens that clause in the hook's part, so the rest of
+ * the claim fills no role of its own; the act words stand before the join word, and the links are the turn's.
+ */
+function hookedClause(view: MeaningReading, hook: MeaningDetail, write: (reading: MeaningReading) => string): string[] {
+  const { clauses: _, ...claim } = view.claim;
+  const part = hook.values["part"];
+  if (part !== "z" && part !== "d" && part !== "b") throw noRule(`a hook after a clause of its own, on the part ${part ?? "?"}`);
+  if (Object.keys(claim.roles).length) throw noRule("a hook after a clause of its own, with a role before its hosted phrase");
+  const writers: DetailWriters = {
+    phrase: () => {
+      throw noRule("a hosted phrase in a hook word");
+    },
+    degree: (detail) => {
+      throw noRule(`${detail.key} on a hook after a clause of its own`);
+    },
+    endingOf: () => undefined,
+  };
+  const word = hookWord(hook, IN_CLAUSE, writers);
+  const details = claim.details.filter((detail) => detail !== hook);
+  return [word, write({ ...view, frames: [], links: [], claim: { ...claim, roles: { [part]: hostedOf(hook) }, details } })];
 }
 
 /**
@@ -99,5 +133,7 @@ function copies(frame: MeaningFrame, own: MeaningFrame): boolean {
 export function joinedBody(view: MeaningReading, slots: FrameSlots, late: readonly string[], resumes: readonly string[], write: (reading: MeaningReading) => string): string[] {
   checkOuter(view, slots, late, resumes);
   const member = (reading: MeaningReading): string => write({ ...reading, frames: reading.frames.filter((frame) => !view.frames.some((own) => copies(frame, own))) });
-  return [clauseJoinGloss(view.claim.clauses!, member)];
+  const joined = clauseJoinGloss(view.claim.clauses!, member);
+  const hook = standInHook(view.claim);
+  return hook ? [joined, ...hookedClause(view, hook, write)] : [joined];
 }

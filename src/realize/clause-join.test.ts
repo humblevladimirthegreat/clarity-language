@@ -6,7 +6,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import type { MeaningReading, MeaningTerm } from "./meaning.js";
-import { clauseJoinGloss, clauseJoinLeaf } from "./clause-join.js";
+import { clauseJoinGloss, clauseJoinLeaf, joinedBody } from "./clause-join.js";
+import type { FrameSlots } from "./frames.js";
 import { Unrealized } from "./gaps.js";
 
 const clause = (id: string): MeaningTerm => ({
@@ -51,5 +52,17 @@ describe("clauseJoinGloss", () => {
   it("has no rule for a member that is not a clause", () => {
     const thing: MeaningTerm = { kind: "thing", stem: [], named: false, values: {}, details: [] };
     assert.throws(() => clauseJoinGloss(join([clause("A"), thing], "a", "l"), write), Unrealized);
+  });
+});
+
+describe("joinedBody", () => {
+  it("writes a hook after a clause of its own, its hosted phrase opening the clause on its right (hooks.md#except)", () => {
+    const azozon: MeaningTerm = { kind: "thing", stem: [], named: true, name: "azozo", values: { ending: "n" }, details: [] };
+    const hook = { kind: "hook", key: "hookJob:clause", values: { series: "u", ending: "l", part: "z" }, hosted: azozon };
+    const claim = { verb: azozon, roles: {}, predicate: [], details: [hook], clauses: join([], "ua", "l") };
+    const view = { id: "t", frames: [], order: [], unordered: [], claim, links: [] } as MeaningReading;
+    const slots = { says: [], zones: [], hinges: [], stanceList: [], restrictors: [], early: [] } as unknown as FrameSlots;
+    const roles = (reading: MeaningReading): string => `${Object.keys(reading.claim.roles).join()} | ${reading.claim.details.length} details`;
+    assert.deepEqual(joinedBody(view, slots, [], [], roles), ["x-everything", "except", "z | 0 details"]);
   });
 });

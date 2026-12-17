@@ -47,12 +47,14 @@ function isOwnHinge(frame: NonNullable<MeaningDetail["frames"]>[number], detail:
 /**
  * The `likeness` detail realizer (details.ts): `h-like` and its landmark, where its row (`overlay.ewel.h`) places it,
  * before the verb (relations.md#likeness). The same-role word `ewem` is written between its two phrases, as an
- * in-clause hook is (same-role-words.md#same-role-like).
+ * in-clause hook is (same-role-words.md#same-role-like). A likeness whose model is an event (`hewem blarl`) goes after
+ * the outcome with the hinges instead: relations.md#likeness, "Keep the pair last, as with *because*."
  */
 export function likenessDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
   if (isSameRole(detail)) return rangeDetail(detail, out, context);
   if (detail.key !== "overlay:likeness:h") return false;
-  detailsAt(out, "overlay.ewel.h").push(relationWord(detail, "h", context));
+  const word = relationWord(detail, "h", context);
+  (detail.hosted?.kind === "clause" ? out.hinges : detailsAt(out, "overlay.ewel.h")).push(word);
   return true;
 }
 
