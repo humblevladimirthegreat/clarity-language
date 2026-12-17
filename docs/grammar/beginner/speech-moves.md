@@ -78,7 +78,7 @@ row sentence.turnWord.glAdj | placement | allowed
 stamp: #vocative | rows 9c6f33c230a3 | prose d93c52b66139 | confirmed by agent 2026-12-16, prose unchanged
 rows: 6 (src/grammar/speech/turns.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
-form awan = you (the listener) | set closed.pronoun
+form awan = you (the listener) | job listener | set closed.pronoun
 row sentence.leftEdge.turnWord | placement | allowed
   template: [sentence] turnWord:y
   at: turn

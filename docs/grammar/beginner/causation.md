@@ -49,7 +49,7 @@ pair hinge.if over stance.may: holds(if(may(c(Id)), o(Id))) :- on(Id). holds(may
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #if | rows f0ce2e681e02 | prose cabba9343d70 | confirmed by agent 2026-12-16, prose unchanged
 rows: 2 (src/grammar/causation/core.ts)
-form thohem / gohem = if | set overlay.clauseHinge
+form thohem / gohem = if | job if | set overlay.clauseHinge
 row overlay.ohem.th | word | allowed
   slot: th root ohem {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
@@ -157,8 +157,8 @@ To check which one you mean, put *whether* in place of *if*, the test from [depe
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #only-if | rows 05caef02776c | prose a8958e1fa884 | first stamp by agent 2026-12-12
 rows: 3 (src/grammar/causation/core.ts)
-form thebem / gebem = only-if | set overlay.clauseHinge
-form thewum = iff | set overlay.clauseHinge
+form thebem / gebem = only-if | job onlyIf | set overlay.clauseHinge
+form thewum = iff | job iff | set overlay.clauseHinge
 row overlay.ebem.th | word | allowed
   slot: th root ebem {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th

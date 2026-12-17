@@ -47,9 +47,9 @@ English *I want to*, *I've decided to*, and *Alazun wants to* say what someone w
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #want | rows 351ea612d160 | prose 3f561f557642 | confirmed by agent 2026-12-14, prose unchanged
 rows: 1 (src/grammar/intention/core.ts)
-form thalol = WANT-lasting | set overlay.want
-form thalom = WANT-these-days | set overlay.want
-form thalor = WANT-passing | set overlay.want
+form thalol = WANT-lasting | job wantLasting | set overlay.want
+form thalom = WANT-these-days | job wantTheseDays | set overlay.want
+form thalor = WANT-passing | job wantPassing | set overlay.want
 row overlay.want.th | word | allowed | each member of overlay.want
   slot: th {overlay.want}
   reads: frame:intention | family intention | reach clause | key overlay:want:th
@@ -161,9 +161,9 @@ For someone else's wishes, a [holder](holder.md#naming-a-holder) goes between `u
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #decision-revisability | rows f934ca8c89fc | prose 3e7c356042bb | confirmed by agent 2026-12-14, prose changed
 rows: 1 (src/grammar/intention/core.ts)
-form thogel = DECISION-irreversible | set overlay.decision
-form thogem = DECISION | set overlay.decision
-form thoger = DECISION-temporary | set overlay.decision
+form thogel = DECISION-irreversible | job decisionIrreversible | set overlay.decision
+form thogem = DECISION | job decision | set overlay.decision
+form thoger = DECISION-temporary | job decisionTemporary | set overlay.decision
 row overlay.decision.th | word | allowed | each member of overlay.decision
   slot: th {overlay.decision}
   reads: frame:intention | family intention | reach clause | key overlay:decision:th
@@ -272,15 +272,15 @@ The decision keeps its ending after `uom`, and the event can be your own act:
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #whose-intention | rows c17efef6b647 | prose 061b425ab446 | confirmed by agent 2026-12-17, prose unchanged
 rows: 2 (src/grammar/intention/core.ts)
-form thalol = WANT-lasting | set overlay.want
-form thalom = WANT-these-days | set overlay.want
-form thalor = WANT-passing | set overlay.want
-form thagor = plan-sketch | set overlay.plan
-form thagom = plan-itinerary | set overlay.plan
-form thagol = plan-atlas | set overlay.plan
-form thogel = DECISION-irreversible | set overlay.decision
-form thogem = DECISION | set overlay.decision
-form thoger = DECISION-temporary | set overlay.decision
+form thalol = WANT-lasting | job wantLasting | set overlay.want
+form thalom = WANT-these-days | job wantTheseDays | set overlay.want
+form thalor = WANT-passing | job wantPassing | set overlay.want
+form thagor = plan-sketch | job planSketch | set overlay.plan
+form thagom = plan-itinerary | job planItinerary | set overlay.plan
+form thagol = plan-atlas | job planAtlas | set overlay.plan
+form thogel = DECISION-irreversible | job decisionIrreversible | set overlay.decision
+form thogem = DECISION | job decision | set overlay.decision
+form thoger = DECISION-temporary | job decisionTemporary | set overlay.decision
 row intentionHost | partner | closed | rejects intentionHost
   slot: th {overlay.want} ; th {overlay.plan} ; th {overlay.decision}
   partner: after * [forbidden, adjacent, except th {overlay.want} + family number or amount family number, except th {overlay.plan} + family number or amount family number]

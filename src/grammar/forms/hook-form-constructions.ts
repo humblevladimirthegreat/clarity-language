@@ -1,0 +1,35 @@
+// The hook forms: the members of the `hook.*` ids (hooks.md#hooks).
+import type { FormTable } from "../types.js";
+
+export const HOOK_FORM_CONSTRUCTIONS_FORMS = {
+  name: "parser.HOOK_FORM_CONSTRUCTIONS",
+  members: [
+    { job: "inThere", same: "parser.HOOK_EXTRA_NOUN.inThere" },
+    { job: "there", same: "parser.HOOK_EXTRA_NOUN.there" },
+    { job: "forThat", same: "parser.HOOK_EXTRA_NOUN.forThat" },
+    { job: "fromThere", same: "parser.HOOK_EXTRA_NOUN.fromThere" },
+    { job: "withIt", same: "parser.HOOK_EXTRA_NOUN.withIt" },
+    { job: "onIt", same: "parser.HOOK_EXTRA_NOUN.onIt" },
+    { job: "throughThere", same: "parser.HOOK_EXTRA_NOUN.throughThere" },
+    { job: "in", same: "parser.HOOK_EXTRA_NOUN.in" },
+    { job: "amid", same: "parser.HOOK_EXTRA_NOUN.amid" },
+    { job: "at", same: "parser.HOOK_EXTRA_NOUN.at" },
+    { job: "near", same: "parser.HOOK_EXTRA_NOUN.near" },
+    { job: "for", same: "parser.HOOK_EXTRA_NOUN.for" },
+    { job: "usedBy", same: "parser.HOOK_EXTRA_NOUN.usedBy" },
+    { job: "from", same: "parser.HOOK_EXTRA_NOUN.from" },
+    { job: "awayFrom", same: "parser.HOOK_EXTRA_NOUN.awayFrom" },
+    { job: "using", same: "parser.HOOK_EXTRA_NOUN.using" },
+    { job: "by", same: "parser.HOOK_EXTRA_NOUN.by" },
+    { job: "on", same: "parser.HOOK_EXTRA_NOUN.on" },
+    { job: "over", same: "parser.HOOK_EXTRA_NOUN.over" },
+    { job: "toward", same: "parser.HOOK_EXTRA_NOUN.toward" },
+    { job: "inTheDirectionOf", same: "parser.HOOK_EXTRA_NOUN.inTheDirectionOf" },
+    { job: "outOf", same: "parser.HOOK_EXTRA_NOUN.outOf" },
+    { job: "outFromAmong", same: "parser.HOOK_EXTRA_NOUN.outFromAmong" },
+    { job: "against", same: "parser.HOOK_EXTRA_NOUN.against" },
+    { job: "contraryTo", same: "parser.HOOK_EXTRA_NOUN.contraryTo" },
+    { job: "through", same: "parser.HOOK_EXTRA_NOUN.through" },
+    { job: "byWayOf", same: "parser.HOOK_EXTRA_NOUN.byWayOf" },
+  ],
+} satisfies FormTable;

@@ -257,15 +257,15 @@ One noun can take both a `tha` word and a `thu` word. The pair can go either way
 stamp: #word-shape | rows c652b2bb37a2 | prose 6ac2e4a05abd | confirmed by agent 2026-12-17, prose unchanged
 rows: 10 (src/grammar/sakes/core.ts)
 form sake | set parser.WORD_XFAMILY_CONSTRUCTIONS
-form thunam = autonomy | set overlay.sake
-form thuwam = competence | set overlay.sake
-form thurom = purpose | set overlay.sake
-form thawem = relatedness | set overlay.sake
-form thewam = beneficence | set overlay.sake
-form thodem = pleasure | set overlay.sake
-form thobam = physical | set overlay.sake
-form thowem = understanding | set overlay.sake
-form thudam = sake | set overlay.sake
+form thunam = autonomy | job autonomy | set overlay.sake
+form thuwam = competence | job competence | set overlay.sake
+form thurom = purpose | job purpose | set overlay.sake
+form thawem = relatedness | job relatedness | set overlay.sake
+form thewam = beneficence | job beneficence | set overlay.sake
+form thodem = pleasure | job pleasure | set overlay.sake
+form thobam = physical | job physical | set overlay.sake
+form thowem = understanding | job understanding | set overlay.sake
+form thudam = sake | job anySake | set overlay.sake
 family sake | seat body | order text | forms lexReading:sake/clause, lexReading:sake:g/noun, xFamily:sake/clause, overlay:sake:th/clause, overlay:sake:w/adjective, overlay:stimulus:g/noun
   in a short reply: carried
   boundary: outerFrames
@@ -379,16 +379,16 @@ Without mid-word `th`, the root keeps its everyday sense: `gunal` is *ballot-lik
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #personal-possession | rows 4ef608c15999 | prose ea40361c40a7 | confirmed by agent 2026-12-14, prose changed
 rows: 2 (src/grammar/sakes/core.ts)
-form wunam = autonomy | set overlay.sake
-form wuwam = competence | set overlay.sake
-form wurom = purpose | set overlay.sake
-form wawem = relatedness | set overlay.sake
-form wewam = beneficence | set overlay.sake
-form wodem = pleasure | set overlay.sake
-form wobam = physical | set overlay.sake
-form wowem = understanding | set overlay.sake
-form wudam = sake | set overlay.sake
-form goyom = stimulus | set overlay.stimulus
+form wunam = autonomy | job autonomy | set overlay.sake
+form wuwam = competence | job competence | set overlay.sake
+form wurom = purpose | job purpose | set overlay.sake
+form wawem = relatedness | job relatedness | set overlay.sake
+form wewam = beneficence | job beneficence | set overlay.sake
+form wodem = pleasure | job pleasure | set overlay.sake
+form wobam = physical | job physical | set overlay.sake
+form wowem = understanding | job understanding | set overlay.sake
+form wudam = sake | job anySake | set overlay.sake
+form goyom = stimulus | job stimulus | set overlay.stimulus
 row overlay.sake.w | word | allowed | each member of overlay.sake
   slot: w {overlay.sake}
   reads: frame:sake | family sake | reach adjective | key overlay:sake:w

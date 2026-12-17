@@ -65,9 +65,9 @@ English *I think* can be a guess, a memory, or a conclusion from clues, and the 
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #may | rows ea78a99157a7 | prose 6c777e0adfc1 | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/knowing/may.ts)
-form thomam = MAY | set overlay.may
-form thomal = MAY-find-out | set overlay.may
-form thomar = MAY-who-knows | set overlay.may
+form thomam = MAY | job may | set overlay.may
+form thomal = MAY-find-out | job mayFindOut | set overlay.may
+form thomar = MAY-who-knows | job mayWhoKnows | set overlay.may
 row overlay.omam.th | word | allowed
   slot: th root omam {overlay.may}
   reads: frame:stance | family stance | reach clause | key overlay:may:th
@@ -119,9 +119,9 @@ MAY goes only on a claim, a sentence that says how things are or could be. A [co
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #follow-up-endings-may | rows 2fbc742d84b9 | prose f8b7c46e2401 | confirmed by agent 2026-12-14, prose changed
 rows: 1 (src/grammar/knowing/may.ts)
-form thomam = MAY | set overlay.may
-form thomal = MAY-find-out | set overlay.may
-form thomar = MAY-who-knows | set overlay.may
+form thomam = MAY | job may | set overlay.may
+form thomal = MAY-find-out | job mayFindOut | set overlay.may
+form thomar = MAY-who-knows | job mayWhoKnows | set overlay.may
 row overlay.may.th | word | allowed | each member of overlay.may
   slot: th {overlay.may}
   reads: frame:stance | family stance | reach clause | key overlay:may:th
@@ -189,7 +189,7 @@ With MAY, it asks whether it could be so. With `thomal`, it also says you're ask
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #when-unsure | rows 045518b4e21c | prose bff93d8eb7e6 | confirmed by agent 2026-12-16, prose unchanged
 rows: 3 (src/grammar/knowing/core.ts)
-form wohevem = UNPICKED | set overlay.unpicked
+form wohevem = UNPICKED | job unpicked | set overlay.unpicked
 row overlay.ohevem.w | word | allowed
   slot: w {overlay.unpicked}
   reads: detail:unpicked | key overlay:unpicked:w | attaches to the word

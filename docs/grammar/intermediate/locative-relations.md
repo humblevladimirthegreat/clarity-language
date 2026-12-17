@@ -67,13 +67,13 @@ row slot.boundJoin | word | allowed
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #locative-relations | rows 311befb2ae20 | prose 8a64a6410708 | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/relations/of-and-locative.ts)
-form hedam / gedam = between | set overlay.locative
-form hohom / gohom = across | set overlay.locative
-form hevam / gevam = around | set overlay.locative
-form hegalom / gegalom = past | set overlay.locative
-form herahom / gerahom = along | set overlay.locative
-form havunam / gavunam = opposite | set overlay.locative
-form huzurum / guzurum = beyond | set overlay.locative
+form hedam / gedam = between | job between | set overlay.locative
+form hohom / gohom = across | job across | set overlay.locative
+form hevam / gevam = around | job around | set overlay.locative
+form hegalom / gegalom = past | job past | set overlay.locative
+form herahom / gerahom = along | job along | set overlay.locative
+form havunam / gavunam = opposite | job opposite | set overlay.locative
+form huzurum / guzurum = beyond | job beyond | set overlay.locative
 row overlay.locative.h | word | allowed | each member of overlay.locative
   slot: h {overlay.locative}
   reads: detail:place | key overlay:locative:h

@@ -39,7 +39,7 @@ In Beginner a hinge word tied a dependent clause to the whole main sentence. Thi
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #result-hinge | rows b62a35b8b6f5 | prose cab8c92ba175 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/dependents/hinges.ts)
-form hahom = so-result | set overlay.clauseHinge
+form hahom = so-result | job soResult | set overlay.clauseHinge
 row overlay.ahom.h | word | allowed
   slot: h root ahom {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:h
@@ -114,8 +114,8 @@ The two differ in more than length. With `hahom` the result is part of one claim
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #time-hinge-on-noun | rows 8f9bbfe34197 | prose 1c5ccdd70bb5 | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/dependents/hinges.ts)
-form gezem = although | set overlay.clauseHinge
-form govam = so-that | set overlay.clauseHinge
+form gezem = although | job although | set overlay.clauseHinge
+form govam = so-that | job soThat | set overlay.clauseHinge
 row overlay.ezem.g | word | allowed
   slot: g root ezem {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g

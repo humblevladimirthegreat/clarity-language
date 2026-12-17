@@ -33,35 +33,35 @@ Inbound links: npm run page-refs -- mood-on-one-adjective.md
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #mood-on-one-adjective | rows 9968c7f31198 | prose 2ead2f167c6b | first stamp by agent 2026-12-12
 rows: 5 (src/grammar/knowing/moods.ts)
-form wevum = MEMORY | set overlay.evidential
-form wevul = MEMORY.strong | set overlay.evidential
-form wevur = MEMORY.weak | set overlay.evidential
-form wugem = LIVE | set overlay.evidential
-form wugel = LIVE.strong | set overlay.evidential
-form wuger = LIVE.weak | set overlay.evidential
-form wubom = PATTERN | set overlay.evidential
-form wubol = PATTERN.strong | set overlay.evidential
-form wubor = PATTERN.weak | set overlay.evidential
-form weyom = CLUES | set overlay.evidential
-form weyol = CLUES.strong | set overlay.evidential
-form weyor = CLUES.weak | set overlay.evidential
-form wanam = DEDUCED | set overlay.evidential
-form wanal = DEDUCED.strong | set overlay.evidential
-form wanar = DEDUCED.weak | set overlay.evidential
-form webam = REPORTED | set overlay.evidential
-form webal = REPORTED.strong | set overlay.evidential
-form webar = REPORTED.weak | set overlay.evidential
-form wabem = INTUITION | set overlay.evidential
-form wabel = INTUITION.strong | set overlay.evidential
-form waber = INTUITION.weak | set overlay.evidential
-form waram = RESIDUE | set overlay.residue
-form welam = FORMER | set overlay.formerClimate
-form womam = MAY | set overlay.may
-form womal = MAY-find-out | set overlay.may
-form womar = MAY-who-knows | set overlay.may
-form weyum = NOTIONAL | set overlay.notional
-form weyur = NOTIONAL-suppose | set overlay.notional
-form weyul = NOTIONAL-rehearse | set overlay.notional
+form wevum = MEMORY | job memory | set overlay.evidential
+form wevul = MEMORY.strong | job memoryStrong | set overlay.evidential
+form wevur = MEMORY.weak | job memoryWeak | set overlay.evidential
+form wugem = LIVE | job live | set overlay.evidential
+form wugel = LIVE.strong | job liveStrong | set overlay.evidential
+form wuger = LIVE.weak | job liveWeak | set overlay.evidential
+form wubom = PATTERN | job pattern | set overlay.evidential
+form wubol = PATTERN.strong | job patternStrong | set overlay.evidential
+form wubor = PATTERN.weak | job patternWeak | set overlay.evidential
+form weyom = CLUES | job clues | set overlay.evidential
+form weyol = CLUES.strong | job cluesStrong | set overlay.evidential
+form weyor = CLUES.weak | job cluesWeak | set overlay.evidential
+form wanam = DEDUCED | job deduced | set overlay.evidential
+form wanal = DEDUCED.strong | job deducedStrong | set overlay.evidential
+form wanar = DEDUCED.weak | job deducedWeak | set overlay.evidential
+form webam = REPORTED | job reported | set overlay.evidential
+form webal = REPORTED.strong | job reportedStrong | set overlay.evidential
+form webar = REPORTED.weak | job reportedWeak | set overlay.evidential
+form wabem = INTUITION | job intuition | set overlay.evidential
+form wabel = INTUITION.strong | job intuitionStrong | set overlay.evidential
+form waber = INTUITION.weak | job intuitionWeak | set overlay.evidential
+form waram = RESIDUE | job residue | set overlay.residue
+form welam = FORMER | job former | set overlay.formerClimate
+form womam = MAY | job may | set overlay.may
+form womal = MAY-find-out | job mayFindOut | set overlay.may
+form womar = MAY-who-knows | job mayWhoKnows | set overlay.may
+form weyum = NOTIONAL | job notional | set overlay.notional
+form weyur = NOTIONAL-suppose | job notionalSuppose | set overlay.notional
+form weyul = NOTIONAL-rehearse | job notionalRehearse | set overlay.notional
 row overlay.evidential.w | word | allowed | each member of overlay.evidential
   slot: w {overlay.evidential}
   reads: frame:stance | family stance | reach adjective | key overlay:evidential:w

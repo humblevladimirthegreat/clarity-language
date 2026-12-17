@@ -4,21 +4,29 @@
  * where one is taught. Every other `/x/` content word sets the topic (topic.md#topic): **-l** / **-m** / **-n**
  * introduce it and **-r** returns to it, so none of those is listed.
  */
-import { CLOSED } from "../closed-roots.js";
+import { formsOf, memberForm } from "../forms/tables.js";
+import { CLEARING_LINKERS_FORMS } from "../grammar/forms/clearing-linkers.js";
+import { LINKER_ENGLISH_FORMS } from "../grammar/forms/linker-english.js";
+import { labelOf } from "./morph-gloss-tables.js";
 import type { LexWord } from "./types.js";
 
-/** The published sentence linkers, root + ending to their English tag (sentence-linkers.md#sentence-linkers). */
-export const LINKER_ENGLISH: Record<string, string> = {
-  [`${CLOSED.east}m`]: "therefore",
-  [`${CLOSED.east}l`]: "it-follows",
-  [`${CLOSED.zebra}m`]: "however",
-  [`${CLOSED.zebra}l`]: "nevertheless",
-  [`${CLOSED.clock}m`]: "meanwhile",
-  [`${CLOSED.film}m`]: "next",
-  [`${CLOSED.construction}m`]: "but",
-  [`${CLOSED.construction}l`]: "on-the-contrary",
-  [`${CLOSED.fries}m`]: "by-the-way",
+/** Each linker's English tag by its job in `LINKER_ENGLISH_FORMS`. */
+const LINKER_TAG: Record<string, string> = {
+  therefore: "therefore",
+  itFollows: "it-follows",
+  however: "however",
+  nevertheless: "nevertheless",
+  meanwhile: "meanwhile",
+  next: "next",
+  but: "but",
+  onTheContrary: "on-the-contrary",
+  byTheWay: "by-the-way",
 };
+
+/** The published sentence linkers, root + ending to their English tag (sentence-linkers.md#sentence-linkers). */
+export const LINKER_ENGLISH: Record<string, string> = Object.fromEntries(
+  LINKER_ENGLISH_FORMS.members.map((member) => [memberForm(member), labelOf(LINKER_TAG, member.job, "linker")]),
+);
 
 /** An `x` compound (role compound, ordinary compound, numeric prefix) used as a topic word. */
 export function isTopicCompound(word: LexWord): boolean {
@@ -34,7 +42,7 @@ export function linkerEnglish(word: LexWord): string | undefined {
 }
 
 /** The two published linkers that clear the topic (*next*, *by the way*): each opens a new frame (topic.md#topic). */
-export const CLEARING_LINKERS: ReadonlySet<string> = new Set([`${CLOSED.film}m`, `${CLOSED.fries}m`]);
+export const CLEARING_LINKERS: ReadonlySet<string> = new Set(formsOf(CLEARING_LINKERS_FORMS));
 
 /** A sequence join a sentence may open with, read as *next* (`xan`, `xun`; sentence-linkers.md#continue-x). */
 export function isSequenceLinker(word: LexWord): boolean {

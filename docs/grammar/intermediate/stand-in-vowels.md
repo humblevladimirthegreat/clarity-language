@@ -33,33 +33,33 @@ stamp: #stand-in | rows 56216a9335ac | prose 2f12b3474a29 | confirmed by agent 2
 rows: 6 (src/grammar/dependents/stand-in-vowels.ts)
 form a / e / o / u | set parser.STAND_IN_CONSTRUCTIONS
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
-form thohem / gohem = if | set overlay.clauseHinge
-form thohel / gohel = iff.enough | set overlay.clauseHinge
-form thewum / gewum = iff | set overlay.clauseHinge
-form thahum / gahum = because | set overlay.clauseHinge
-form thahul = because.fault | set overlay.clauseHinge
-form thahur = because.share | set overlay.clauseHinge
-form thebem / gebem = only-if | set overlay.clauseHinge
-form thebel / gebel = iff.needed | set overlay.clauseHinge
-form hezem = whereas | set overlay.clauseHinge
-form thezem / gezem = although | set overlay.clauseHinge
-form herom / gerom / citeerom = while | set overlay.clauseHinge
-form herol / gerol = while.only | set overlay.clauseHinge
-form harum / garum = until | set overlay.clauseHinge
-form huvahum / guvahum = by | set overlay.clauseHinge
-form habam / gabam / citeabam = before | set overlay.clauseHinge
-form halam / galam / citealam = after | set overlay.clauseHinge
-form thovam / govam = so-that | set overlay.clauseHinge
-form thoval / goval = so-that.only | set overlay.clauseHinge
-form hahom = so-result | set overlay.clauseHinge
-form henam / genam / wenam / thenam = as-of.ledger | set overlay.clauseHinge
-form henar / genar / wenar / thenar = as-of.ledger | set overlay.clauseHinge
-form hunom / gunom / wunom / thunom = as-of.bookmark | set overlay.clauseHinge
-form hunor / gunor / wunor / thunor = as-of.bookmark | set overlay.clauseHinge
-form citeabal = before | set overlay.clauseHinge
-form citealal = after | set overlay.clauseHinge
-form citeerol = while | set overlay.clauseHinge
-form gohevem / wohevem = UNPICKED | set overlay.unpicked
+form thohem / gohem = if | job if | set overlay.clauseHinge
+form thohel / gohel = iff.enough | job iffEnough | set overlay.clauseHinge
+form thewum / gewum = iff | job iff | set overlay.clauseHinge
+form thahum / gahum = because | job because | set overlay.clauseHinge
+form thahul = because.fault | job becauseFault | set overlay.clauseHinge
+form thahur = because.share | job becauseShare | set overlay.clauseHinge
+form thebem / gebem = only-if | job onlyIf | set overlay.clauseHinge
+form thebel / gebel = iff.needed | job iffNeeded | set overlay.clauseHinge
+form hezem = whereas | job although | set overlay.clauseHinge
+form thezem / gezem = although | job although | set overlay.clauseHinge
+form herom / gerom / citeerom = while | job while | set overlay.clauseHinge
+form herol / gerol = while.only | job whileOnly | set overlay.clauseHinge
+form harum / garum = until | job until | set overlay.clauseHinge
+form huvahum / guvahum = by | job by | set overlay.clauseHinge
+form habam / gabam / citeabam = before | job before | set overlay.clauseHinge
+form halam / galam / citealam = after | job after | set overlay.clauseHinge
+form thovam / govam = so-that | job soThat | set overlay.clauseHinge
+form thoval / goval = so-that.only | job soThatOnly | set overlay.clauseHinge
+form hahom = so-result | job soResult | set overlay.clauseHinge
+form henam / genam / wenam / thenam = as-of.ledger | job asOfLedger | set overlay.clauseHinge
+form henar / genar / wenar / thenar = as-of.ledger | job asOfLedgerResume | set overlay.clauseHinge
+form hunom / gunom / wunom / thunom = as-of.bookmark | job asOfBookmark | set overlay.clauseHinge
+form hunor / gunor / wunor / thunor = as-of.bookmark | job asOfBookmarkResume | set overlay.clauseHinge
+form citeabal = before | job sameRoleBefore | set overlay.clauseHinge
+form citealal = after | job sameRoleAfter | set overlay.clauseHinge
+form citeerol = while | job whileOnly | set overlay.clauseHinge
+form gohevem / wohevem = UNPICKED | job unpicked | set overlay.unpicked
 row word.ending.rm | word | allowed
   slot: z|d|b {parser.STAND_IN_CONSTRUCTIONS} -rm
   reads: link | key ending:rm

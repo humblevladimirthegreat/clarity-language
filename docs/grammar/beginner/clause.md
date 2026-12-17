@@ -439,7 +439,7 @@ Doubling is what two words of the same kind do:
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #extra-nouns | rows 4d0c89f5bb1f | prose 0045ac2eafed | confirmed by agent 2026-12-17, prose unchanged
 rows: 8 (src/grammar/clause/core.ts)
-form hewem = like | set overlay.likeness
+form hewem = like | job like | set overlay.likeness
 row sentence.unit.bCoord | placement | allowed
   template: [clause] extra:(b !bl)+
   reads: structure | key unit:np
@@ -519,7 +519,7 @@ row sentence.hUnitRule.G | placement | allowed
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #extra-nouns | rows 7360731abbe1 | prose 0045ac2eafed | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/relations/core.ts)
-form hewel = like.closed | set overlay.likeness
+form hewel = like.closed | job likeClosed | set overlay.likeness
 row overlay.ewel.h | word | allowed
   slot: h root ewel {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:h

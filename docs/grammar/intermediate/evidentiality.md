@@ -43,27 +43,27 @@ English *apparently*, *I hear*, *according to Azozon*, *judging by*, and *it wil
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #evidentiality | rows a83da1502cac | prose 5f68a18632d5 | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/knowing/channels.ts)
-form thevum = MEMORY | set overlay.evidential
-form thevul = MEMORY.strong | set overlay.evidential
-form thevur = MEMORY.weak | set overlay.evidential
-form thugem = LIVE | set overlay.evidential
-form thugel = LIVE.strong | set overlay.evidential
-form thuger = LIVE.weak | set overlay.evidential
-form thubom = PATTERN | set overlay.evidential
-form thubol = PATTERN.strong | set overlay.evidential
-form thubor = PATTERN.weak | set overlay.evidential
-form theyom = CLUES | set overlay.evidential
-form theyol = CLUES.strong | set overlay.evidential
-form theyor = CLUES.weak | set overlay.evidential
-form thanam = DEDUCED | set overlay.evidential
-form thanal = DEDUCED.strong | set overlay.evidential
-form thanar = DEDUCED.weak | set overlay.evidential
-form thebam = REPORTED | set overlay.evidential
-form thebal = REPORTED.strong | set overlay.evidential
-form thebar = REPORTED.weak | set overlay.evidential
-form thabem = INTUITION | set overlay.evidential
-form thabel = INTUITION.strong | set overlay.evidential
-form thaber = INTUITION.weak | set overlay.evidential
+form thevum = MEMORY | job memory | set overlay.evidential
+form thevul = MEMORY.strong | job memoryStrong | set overlay.evidential
+form thevur = MEMORY.weak | job memoryWeak | set overlay.evidential
+form thugem = LIVE | job live | set overlay.evidential
+form thugel = LIVE.strong | job liveStrong | set overlay.evidential
+form thuger = LIVE.weak | job liveWeak | set overlay.evidential
+form thubom = PATTERN | job pattern | set overlay.evidential
+form thubol = PATTERN.strong | job patternStrong | set overlay.evidential
+form thubor = PATTERN.weak | job patternWeak | set overlay.evidential
+form theyom = CLUES | job clues | set overlay.evidential
+form theyol = CLUES.strong | job cluesStrong | set overlay.evidential
+form theyor = CLUES.weak | job cluesWeak | set overlay.evidential
+form thanam = DEDUCED | job deduced | set overlay.evidential
+form thanal = DEDUCED.strong | job deducedStrong | set overlay.evidential
+form thanar = DEDUCED.weak | job deducedWeak | set overlay.evidential
+form thebam = REPORTED | job reported | set overlay.evidential
+form thebal = REPORTED.strong | job reportedStrong | set overlay.evidential
+form thebar = REPORTED.weak | job reportedWeak | set overlay.evidential
+form thabem = INTUITION | job intuition | set overlay.evidential
+form thabel = INTUITION.strong | job intuitionStrong | set overlay.evidential
+form thaber = INTUITION.weak | job intuitionWeak | set overlay.evidential
 row overlay.evidential.th | word | allowed | each member of overlay.evidential
   slot: th {overlay.evidential}
   reads: frame:stance | family stance | reach clause | key overlay:evidential:th
@@ -469,27 +469,27 @@ On a [feeling](how-you-feel.md#feeling-word) (a sake word with an urge and a dur
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #evidence-clause | rows 0e42bd45be7e | prose 790f7fd6e5a9 | confirmed by agent 2026-12-17, prose unchanged
 rows: 2 (src/grammar/knowing/channels.ts)
-form thevum = MEMORY | set overlay.evidential
-form thevul = MEMORY.strong | set overlay.evidential
-form thevur = MEMORY.weak | set overlay.evidential
-form thugem = LIVE | set overlay.evidential
-form thugel = LIVE.strong | set overlay.evidential
-form thuger = LIVE.weak | set overlay.evidential
-form thubom = PATTERN | set overlay.evidential
-form thubol = PATTERN.strong | set overlay.evidential
-form thubor = PATTERN.weak | set overlay.evidential
-form theyom = CLUES | set overlay.evidential
-form theyol = CLUES.strong | set overlay.evidential
-form theyor = CLUES.weak | set overlay.evidential
-form thanam = DEDUCED | set overlay.evidential
-form thanal = DEDUCED.strong | set overlay.evidential
-form thanar = DEDUCED.weak | set overlay.evidential
-form thebam = REPORTED | set overlay.evidential
-form thebal = REPORTED.strong | set overlay.evidential
-form thebar = REPORTED.weak | set overlay.evidential
-form thabem = INTUITION | set overlay.evidential
-form thabel = INTUITION.strong | set overlay.evidential
-form thaber = INTUITION.weak | set overlay.evidential
+form thevum = MEMORY | job memory | set overlay.evidential
+form thevul = MEMORY.strong | job memoryStrong | set overlay.evidential
+form thevur = MEMORY.weak | job memoryWeak | set overlay.evidential
+form thugem = LIVE | job live | set overlay.evidential
+form thugel = LIVE.strong | job liveStrong | set overlay.evidential
+form thuger = LIVE.weak | job liveWeak | set overlay.evidential
+form thubom = PATTERN | job pattern | set overlay.evidential
+form thubol = PATTERN.strong | job patternStrong | set overlay.evidential
+form thubor = PATTERN.weak | job patternWeak | set overlay.evidential
+form theyom = CLUES | job clues | set overlay.evidential
+form theyol = CLUES.strong | job cluesStrong | set overlay.evidential
+form theyor = CLUES.weak | job cluesWeak | set overlay.evidential
+form thanam = DEDUCED | job deduced | set overlay.evidential
+form thanal = DEDUCED.strong | job deducedStrong | set overlay.evidential
+form thanar = DEDUCED.weak | job deducedWeak | set overlay.evidential
+form thebam = REPORTED | job reported | set overlay.evidential
+form thebal = REPORTED.strong | job reportedStrong | set overlay.evidential
+form thebar = REPORTED.weak | job reportedWeak | set overlay.evidential
+form thabem = INTUITION | job intuition | set overlay.evidential
+form thabel = INTUITION.strong | job intuitionStrong | set overlay.evidential
+form thaber = INTUITION.weak | job intuitionWeak | set overlay.evidential
 row stance.channel.grounds | predicate | allowed
   slot: th {overlay.evidential} ; b standIn
   reads: link | key slot:grounds
@@ -601,27 +601,27 @@ To say both that you inferred it and that it was caused, use a channel and a cau
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #carry-forward | rows e23801faffd1 | prose 0f56ba33c0d2 | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/knowing/channels.ts)
-form thevum = MEMORY | set overlay.evidential
-form thevul = MEMORY.strong | set overlay.evidential
-form thevur = MEMORY.weak | set overlay.evidential
-form thugem = LIVE | set overlay.evidential
-form thugel = LIVE.strong | set overlay.evidential
-form thuger = LIVE.weak | set overlay.evidential
-form thubom = PATTERN | set overlay.evidential
-form thubol = PATTERN.strong | set overlay.evidential
-form thubor = PATTERN.weak | set overlay.evidential
-form theyom = CLUES | set overlay.evidential
-form theyol = CLUES.strong | set overlay.evidential
-form theyor = CLUES.weak | set overlay.evidential
-form thanam = DEDUCED | set overlay.evidential
-form thanal = DEDUCED.strong | set overlay.evidential
-form thanar = DEDUCED.weak | set overlay.evidential
-form thebam = REPORTED | set overlay.evidential
-form thebal = REPORTED.strong | set overlay.evidential
-form thebar = REPORTED.weak | set overlay.evidential
-form thabem = INTUITION | set overlay.evidential
-form thabel = INTUITION.strong | set overlay.evidential
-form thaber = INTUITION.weak | set overlay.evidential
+form thevum = MEMORY | job memory | set overlay.evidential
+form thevul = MEMORY.strong | job memoryStrong | set overlay.evidential
+form thevur = MEMORY.weak | job memoryWeak | set overlay.evidential
+form thugem = LIVE | job live | set overlay.evidential
+form thugel = LIVE.strong | job liveStrong | set overlay.evidential
+form thuger = LIVE.weak | job liveWeak | set overlay.evidential
+form thubom = PATTERN | job pattern | set overlay.evidential
+form thubol = PATTERN.strong | job patternStrong | set overlay.evidential
+form thubor = PATTERN.weak | job patternWeak | set overlay.evidential
+form theyom = CLUES | job clues | set overlay.evidential
+form theyol = CLUES.strong | job cluesStrong | set overlay.evidential
+form theyor = CLUES.weak | job cluesWeak | set overlay.evidential
+form thanam = DEDUCED | job deduced | set overlay.evidential
+form thanal = DEDUCED.strong | job deducedStrong | set overlay.evidential
+form thanar = DEDUCED.weak | job deducedWeak | set overlay.evidential
+form thebam = REPORTED | job reported | set overlay.evidential
+form thebal = REPORTED.strong | job reportedStrong | set overlay.evidential
+form thebar = REPORTED.weak | job reportedWeak | set overlay.evidential
+form thabem = INTUITION | job intuition | set overlay.evidential
+form thabel = INTUITION.strong | job intuitionStrong | set overlay.evidential
+form thaber = INTUITION.weak | job intuitionWeak | set overlay.evidential
 row resolve.carry.channel | reach | allowed
   slot: th {overlay.evidential}
   reach: priorSentence

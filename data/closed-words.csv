@@ -1,51 +1,51 @@
 form,english,kind,anchor,cue,job
-uwen,*I* (the speaker),pronoun,pronouns.md#special-pronouns,🎤: the live voice of the person talking,
-awan,*you* (the listener),pronoun,pronouns.md#special-pronouns,🎧: the one receiving the sound,
-ayan,*we* (you and I),pronoun,pronouns.md#special-pronouns,🤝: sharing the floor together,
-uwenx,*I and my people* (not you),pronoun,plurality.md#person-role-x,"the speaker plus that person's people, without the listener",
-awanx,*you all*,pronoun,plurality.md#person-role-x,"everyone you're talking to right now, and not the speaker",
-ayanx,"*we all*, *us and our people* (you included)",pronoun,plurality.md#person-role-x,the people the two of you share,
-eyen,"*one*, generic *you*, *people*",pronoun,pronouns.md#generic-pronoun,🧑: a person in general,
-alen,*the topic*,pronoun,topic.md#topic-pronoun,⭐ from *star*: the star of the talk,
-xahom,*therefore*,linker,sentence-linkers.md#sentence-linkers,"➡️: the sun’s path, so the talk moves on",
-xahol,*it follows that*,linker,sentence-linkers.md#sentence-linkers,"➡️: the sun’s path, so the talk moves on",
-xezem,*however*,linker,sentence-linkers.md#sentence-linkers,"🦓: two stripes, still one animal",
-xezel,"*nevertheless*, *even so*",linker,sentence-linkers.md#sentence-linkers,"🦓: two stripes, still one animal",
-xugorom,*meanwhile*,linker,sentence-linkers.md#sentence-linkers,🕰️: time passing beside the last claim,
-xevewom,*next*,linker,sentence-linkers.md#sentence-linkers,🎞️: the following frame,
-xugohum,*but*,linker,sentence-linkers.md#sentence-linkers,🚧: the expected path is blocked,
-xugohul,*on the contrary*,linker,sentence-linkers.md#sentence-linkers,🚧: the expected path is blocked,
-xavedam,*by the way*,linker,sentence-linkers.md#sentence-linkers,"🍟: a side dish, not the main course",
-yem,"*I wonder*, gentle question",polar,questions.md#question,wondering rather than pressing,
-yaol,"*yes*, *true*",polar,questions.md#polar-particle,`a` add + `o` the claim or order (the claim lines up),
-yaom,"*I think so*, *yeah*",polar,questions.md#polar-particle,`a` add + `o` the claim or order (the claim lines up),
-yuol,"*no*, *false*",polar,questions.md#polar-particle,`u` not + `o` the claim or order (the claim does not line up),
-yuom,"*I don't think so*, *nah*",polar,questions.md#polar-particle,`u` not + `o` the claim or order (the claim does not line up),
-yael,"*sure*, *I'll take that*",polar,questions.md#polar-particle,`a` add + `e` this option,
-yaem,"*okay*, *sure, I guess*",polar,questions.md#polar-particle,`a` add + `e` this option,
-yuel,*not that* (reject this option),polar,polar-inventory.md#the-six-polar-words,`u` not + `e` this option,
-yual,*the question doesn't apply*,polar,polar-inventory.md#the-six-polar-words,`u` not + `a` the question's own premise,
-yoel,*I won't answer*,polar,polar-inventory.md#the-six-polar-words,`o` pass + `e` this option (decline to answer),
-yaor,"*true, for now*",polar,polar-inventory.md#polar-endings,`a` add + `o` the claim or order (judged in line),
-yuor,"*not so, for now*",polar,polar-inventory.md#polar-endings,`u` not + `o` the claim or order (judged out of line),
-yaer,"*fine, for now*, *let's try it*",polar,polar-inventory.md#polar-endings,`a` add + `e` this option,
-yuem,*nah* (reject this option softly),polar,polar-inventory.md#polar-endings,`u` not + `e` this option,
-yuer,"*not that, for now*, *not right now*",polar,polar-inventory.md#polar-endings,`u` not + `e` this option,
-yuam,*it's more complicated than that*,polar,polar-inventory.md#polar-endings,`u` not + `a` the question's own premise,
-yuar,"*it doesn't apply, for now*",polar,polar-inventory.md#polar-endings,`u` not + `a` the question's own premise,
-yoem,*I'd rather not say*,polar,polar-inventory.md#polar-endings,`o` pass + `e` this option (decline to answer),
-yoer,"*pass, for now*",polar,polar-inventory.md#polar-endings,`o` pass + `e` this option (decline to answer),
-yam,*for what it's worth* (soft statement),stance,firm-soft.md#firm-or-soft-act,"`a` add + `-m`: hold, but leave it open",
-yom,*please* (request),stance,firm-soft.md#firm-or-soft-act,"`o` rank + `-m`: ask, don’t command",
-yum,"*please don't*, *I'd rather you not*",stance,firm-soft.md#firm-or-soft-act,`u` undo + `-m`: prefer they don’t,
-yar,"*as things stand*, *for now, I take it that*",stance,firm-soft.md#act-for-now,`a` add + `-r`: a claim held for now,
-yer,"*just checking*, *for now, is it*",stance,firm-soft.md#act-for-now,`e` choice + `-r`: an ask for now,
-yor,*for now* (command until told otherwise),stance,firm-soft.md#act-for-now,`o` rank + `-r`: an instruction you expect to revisit,
-yur,"*hold off*, *don't yet*",stance,firm-soft.md#act-for-now,"`u` undo + `-r`: take the action back, for now",
-yal,*statement* (act word; usually left out),turn,speech-moves.md#speech-act-statement-question-command,`a` ≈ add (hold the claim),
-yel,*question* (yes/no or fill-in ask),turn,speech-moves.md#speech-act-statement-question-command,`e` ≈ choice (collapse to an answer),
-yol,*command* (do this),turn,speech-moves.md#speech-act-statement-question-command,`o` ≈ rank (this is what to do),
-yul,*don't…* (prohibition),turn,speech-moves.md#speech-act-statement-question-command,`u` ≈ not (take the act away),
+uwen,*I* (the speaker),pronoun,pronouns.md#special-pronouns,🎤: the live voice of the person talking,speaker
+awan,*you* (the listener),pronoun,pronouns.md#special-pronouns,🎧: the one receiving the sound,listener
+ayan,*we* (you and I),pronoun,pronouns.md#special-pronouns,🤝: sharing the floor together,youAndMe
+uwenx,*I and my people* (not you),pronoun,plurality.md#person-role-x,"the speaker plus that person's people, without the listener",meAndMine
+awanx,*you all*,pronoun,plurality.md#person-role-x,"everyone you're talking to right now, and not the speaker",youAll
+ayanx,"*we all*, *us and our people* (you included)",pronoun,plurality.md#person-role-x,the people the two of you share,allOfUs
+eyen,"*one*, generic *you*, *people*",pronoun,pronouns.md#generic-pronoun,🧑: a person in general,generic
+alen,*the topic*,pronoun,topic.md#topic-pronoun,⭐ from *star*: the star of the talk,topic
+xahom,*therefore*,linker,sentence-linkers.md#sentence-linkers,"➡️: the sun’s path, so the talk moves on",therefore
+xahol,*it follows that*,linker,sentence-linkers.md#sentence-linkers,"➡️: the sun’s path, so the talk moves on",itFollows
+xezem,*however*,linker,sentence-linkers.md#sentence-linkers,"🦓: two stripes, still one animal",however
+xezel,"*nevertheless*, *even so*",linker,sentence-linkers.md#sentence-linkers,"🦓: two stripes, still one animal",nevertheless
+xugorom,*meanwhile*,linker,sentence-linkers.md#sentence-linkers,🕰️: time passing beside the last claim,meanwhile
+xevewom,*next*,linker,sentence-linkers.md#sentence-linkers,🎞️: the following frame,next
+xugohum,*but*,linker,sentence-linkers.md#sentence-linkers,🚧: the expected path is blocked,but
+xugohul,*on the contrary*,linker,sentence-linkers.md#sentence-linkers,🚧: the expected path is blocked,onTheContrary
+xavedam,*by the way*,linker,sentence-linkers.md#sentence-linkers,"🍟: a side dish, not the main course",byTheWay
+yem,"*I wonder*, gentle question",polar,questions.md#question,wondering rather than pressing,wonder
+yaol,"*yes*, *true*",polar,questions.md#polar-particle,`a` add + `o` the claim or order (the claim lines up),yes
+yaom,"*I think so*, *yeah*",polar,questions.md#polar-particle,`a` add + `o` the claim or order (the claim lines up),thinkSo
+yuol,"*no*, *false*",polar,questions.md#polar-particle,`u` not + `o` the claim or order (the claim does not line up),no
+yuom,"*I don't think so*, *nah*",polar,questions.md#polar-particle,`u` not + `o` the claim or order (the claim does not line up),thinkNot
+yael,"*sure*, *I'll take that*",polar,questions.md#polar-particle,`a` add + `e` this option,accept
+yaem,"*okay*, *sure, I guess*",polar,questions.md#polar-particle,`a` add + `e` this option,acceptReluctantly
+yuel,*not that* (reject this option),polar,polar-inventory.md#the-six-polar-words,`u` not + `e` this option,rejectOption
+yual,*the question doesn't apply*,polar,polar-inventory.md#the-six-polar-words,`u` not + `a` the question's own premise,notApplicable
+yoel,*I won't answer*,polar,polar-inventory.md#the-six-polar-words,`o` pass + `e` this option (decline to answer),refuse
+yaor,"*true, for now*",polar,polar-inventory.md#polar-endings,`a` add + `o` the claim or order (judged in line),yesForNow
+yuor,"*not so, for now*",polar,polar-inventory.md#polar-endings,`u` not + `o` the claim or order (judged out of line),noForNow
+yaer,"*fine, for now*, *let's try it*",polar,polar-inventory.md#polar-endings,`a` add + `e` this option,acceptForNow
+yuem,*nah* (reject this option softly),polar,polar-inventory.md#polar-endings,`u` not + `e` this option,rejectOptionSoftly
+yuer,"*not that, for now*, *not right now*",polar,polar-inventory.md#polar-endings,`u` not + `e` this option,rejectForNow
+yuam,*it's more complicated than that*,polar,polar-inventory.md#polar-endings,`u` not + `a` the question's own premise,complicated
+yuar,"*it doesn't apply, for now*",polar,polar-inventory.md#polar-endings,`u` not + `a` the question's own premise,notApplicableForNow
+yoem,*I'd rather not say*,polar,polar-inventory.md#polar-endings,`o` pass + `e` this option (decline to answer),ratherNotSay
+yoer,"*pass, for now*",polar,polar-inventory.md#polar-endings,`o` pass + `e` this option (decline to answer),passForNow
+yam,*for what it's worth* (soft statement),stance,firm-soft.md#firm-or-soft-act,"`a` add + `-m`: hold, but leave it open",forWhatItsWorth
+yom,*please* (request),stance,firm-soft.md#firm-or-soft-act,"`o` rank + `-m`: ask, don’t command",please
+yum,"*please don't*, *I'd rather you not*",stance,firm-soft.md#firm-or-soft-act,`u` undo + `-m`: prefer they don’t,pleaseDont
+yar,"*as things stand*, *for now, I take it that*",stance,firm-soft.md#act-for-now,`a` add + `-r`: a claim held for now,asThingsStand
+yer,"*just checking*, *for now, is it*",stance,firm-soft.md#act-for-now,`e` choice + `-r`: an ask for now,justChecking
+yor,*for now* (command until told otherwise),stance,firm-soft.md#act-for-now,`o` rank + `-r`: an instruction you expect to revisit,untilToldOtherwise
+yur,"*hold off*, *don't yet*",stance,firm-soft.md#act-for-now,"`u` undo + `-r`: take the action back, for now",holdOff
+yal,*statement* (act word; usually left out),turn,speech-moves.md#speech-act-statement-question-command,`a` ≈ add (hold the claim),statement
+yel,*question* (yes/no or fill-in ask),turn,speech-moves.md#speech-act-statement-question-command,`e` ≈ choice (collapse to an answer),question
+yol,*command* (do this),turn,speech-moves.md#speech-act-statement-question-command,`o` ≈ rank (this is what to do),command
+yul,*don't…* (prohibition),turn,speech-moves.md#speech-act-statement-question-command,`u` ≈ not (take the act away),prohibition
 al,*additionally*,discourse-hook,hooks.md#discourse-hooks,`a` ≈ add,add
 ol,*in other words*,discourse-hook,hooks.md#discourse-hooks,`o` ≈ still A,reword
 el,"*instead*, *actually*",discourse-hook,hooks.md#discourse-hooks,`e` ≈ replaced,replace
@@ -62,6 +62,6 @@ aol,"*in fact*, *what's more*",discourse-hook,discourse-hooks.md#stacked-discour
 aom,"*in fact, and maybe more*",discourse-hook,discourse-hooks.md#stacked-discourse,"`ao` ≈ add, ranked upward",goFurtherOpen
 ael,*for example*,discourse-hook,discourse-hooks.md#stacked-discourse,`ae` ≈ add one sample,instance
 aem,"*for example, among others*",discourse-hook,discourse-hooks.md#stacked-discourse,`ae` ≈ add one sample,instanceOpen
-aer,*on it*,point-back-hook,in-clause-hooks.md#hook-resume,the face already named,
-aor,*with it*,point-back-hook,in-clause-hooks.md#hook-resume,the means already named,
-uer,*through there*,point-back-hook,in-clause-hooks.md#hook-resume,the path already named,
+aer,*on it*,point-back-hook,in-clause-hooks.md#hook-resume,the face already named,onIt
+aor,*with it*,point-back-hook,in-clause-hooks.md#hook-resume,the means already named,withIt
+uer,*through there*,point-back-hook,in-clause-hooks.md#hook-resume,the path already named,throughThere

@@ -1,5 +1,10 @@
 /** Structure checks on the parsed tree: units in a clause, joins and lists, hosted words, offsets, channels and islands. */
 import { CLOSED } from "../closed-roots.js";
+import { formsOf } from "../forms/tables.js";
+import { DIRECTIVE_ACTS_FORMS } from "../grammar/forms/directive-acts.js";
+import { LIVE_CHANNELS_FORMS } from "../grammar/forms/live-channels.js";
+import { MEMORY_CHANNELS_FORMS } from "../grammar/forms/memory-channels.js";
+import { REPORTED_CHANNELS_FORMS } from "../grammar/forms/reported-channels.js";
 import { joinParts, isKindReference, isSharedGPackage, isSharedHUnit, isScaleShared, visitUnit, type Visitor, vpUnitLists, type AstNode, visitClause, islandClauseGroup } from "./ast-walk.js";
 import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance } from "./classify.js";
 import { enforceRetiredHUnit } from "./enforce-retired.js";
@@ -191,11 +196,11 @@ function isPlan(word: LexWord): boolean {
 }
 
 /** The `overlay.evidential` forms of each channel, as their glosses' base splits them; the checks below still read the gloss base. */
-export const MEMORY_CHANNELS: ReadonlySet<string> = new Set(["evum", "evul", "evur"]);
+export const MEMORY_CHANNELS: ReadonlySet<string> = new Set(formsOf(MEMORY_CHANNELS_FORMS));
 /** The `overlay.evidential` forms of the live channel (see {@link MEMORY_CHANNELS}). */
-export const LIVE_CHANNELS: ReadonlySet<string> = new Set(["ugem", "ugel", "uger"]);
+export const LIVE_CHANNELS: ReadonlySet<string> = new Set(formsOf(LIVE_CHANNELS_FORMS));
 /** The `overlay.evidential` forms of the reported channel (see {@link MEMORY_CHANNELS}). */
-export const REPORTED_CHANNELS: ReadonlySet<string> = new Set(["ebam", "ebal", "ebar"]);
+export const REPORTED_CHANNELS: ReadonlySet<string> = new Set(formsOf(REPORTED_CHANNELS_FORMS));
 
 /** A word and what it hosts, as a partner row reads them: the `/b/` after it and the amount after that. */
 function hostedPlaced(word: LexWord, hosted: HUnit["hosted"]): Placed {
@@ -780,7 +785,7 @@ function enforceTagCount(tag: LexWord, at: string): void {
 }
 
 /** A command, request or prohibition act word (`yol`, `yom`, `yor`, `yul`, `yum`, `yur`), not an answer word such as `yuol`. */
-export const DIRECTIVE_ACTS: ReadonlySet<string> = new Set(["yol", "yom", "yor", "yul", "yum", "yur"]);
+export const DIRECTIVE_ACTS: ReadonlySet<string> = new Set(formsOf(DIRECTIVE_ACTS_FORMS));
 
 /**
  * A command, request or prohibition is not a claim or news, so on its own clause MIRATIVE (mirative.md#mirative), MAY

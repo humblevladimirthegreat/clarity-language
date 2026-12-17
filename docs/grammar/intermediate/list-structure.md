@@ -231,8 +231,8 @@ After nouns, any other `/h/` is an ordinary adverb on the verb, as `hahunom` is 
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #respectively | rows c8205a098126 | prose aae5dda91fdf | first stamp by agent 2026-12-12
 rows: 6 (src/grammar/joins/structure.ts)
-form wubam = respectively | set overlay.pairing
-form wohevem = UNPICKED | set overlay.unpicked
+form wubam = respectively | job respectively | set overlay.pairing
+form wohevem = UNPICKED | job unpicked | set overlay.unpicked
 row overlay.ubam.w | word | allowed
   slot: w root ubam {overlay.pairing}
   reads: link | key overlay:pairing:w

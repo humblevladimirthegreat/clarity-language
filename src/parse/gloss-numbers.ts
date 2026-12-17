@@ -1,9 +1,11 @@
 /** Number words and mid-word `x` compounds spelled from their glosses ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
+import { formsOf } from "../forms/tables.js";
+import { DIGIT_FORMS } from "../grammar/forms/digit.js";
 import type { GlossIndex } from "./gloss-inverse.js";
 import { cardinalEnglish } from "./morph-gloss-tables.js";
 
 /** Digit → its spoken syllable (numbers.md#counts). */
-export const DIGIT_SYLLABLE = ["mo", "ba", "do", "ge", "hu", "za", "vo", "re", "lu", "na"];
+export const DIGIT_SYLLABLE = formsOf(DIGIT_FORMS);
 
 /** Marker symbol → its spoken vowel after `r` (number-markers.md#writing-preferred-shorthand). */
 export const MARKER_VOWEL: Record<string, string> = { "+": "a", "-": "u", "#": "o" };

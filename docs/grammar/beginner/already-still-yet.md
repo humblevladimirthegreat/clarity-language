@@ -37,18 +37,18 @@ You say how far a change has come by now with four words, for *already*, *still*
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #stage-of-change | rows f19640434c0f | prose d13218a2f920 | confirmed by agent 2026-12-17, prose unchanged
 rows: 15 (src/grammar/residue/phase.ts)
-form havel / wavel = already.lasting | set overlay.phasal
-form havem / wavem = already | set overlay.phasal
-form haver / waver = already.for-now | set overlay.phasal
-form hawul / wawul = still.lasting | set overlay.phasal
-form hawum / wawum = still | set overlay.phasal
-form hawur / wawur = still.for-now | set overlay.phasal
-form huvul / wuvul = no-longer.lasting | set overlay.phasal
-form huvum / wuvum = no-longer | set overlay.phasal
-form huvur / wuvur = no-longer.for-now | set overlay.phasal
-form thelol / welol = not-yet.sure | set overlay.phasal
-form thelom / welom = not-yet | set overlay.phasal
-form thelor / welor = not-yet.maybe-never | set overlay.phasal
+form havel / wavel = already.lasting | job alreadyLasting | set overlay.phasal
+form havem / wavem = already | job already | set overlay.phasal
+form haver / waver = already.for-now | job alreadyForNow | set overlay.phasal
+form hawul / wawul = still.lasting | job stillLasting | set overlay.phasal
+form hawum / wawum = still | job still | set overlay.phasal
+form hawur / wawur = still.for-now | job stillForNow | set overlay.phasal
+form huvul / wuvul = no-longer.lasting | job noLongerLasting | set overlay.phasal
+form huvum / wuvum = no-longer | job noLonger | set overlay.phasal
+form huvur / wuvur = no-longer.for-now | job noLongerForNow | set overlay.phasal
+form thelol / welol = not-yet.sure | job notYetSure | set overlay.phasal
+form thelom / welom = not-yet | job notYet | set overlay.phasal
+form thelor / welor = not-yet.maybe-never | job notYetMaybeNever | set overlay.phasal
 form elo
 family phase | seat body | order text | forms overlay:phasal:h/clause, overlay:phasal:w/adjective, overlay:phasal:th/clause
   in a short reply: carried

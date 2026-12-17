@@ -3,36 +3,18 @@
  * hook into one event word. The hook spellings, the event each derives, and splitting a word into its parts.
  */
 
+import { formsOf } from "../forms/tables.js";
+import { EXTRA_NOUN_HOOKS_FORMS } from "../grammar/forms/extra-noun-hooks.js";
+import type { ParserExtraNounHooksMember } from "../grammar/sets.generated.js";
 import { isAgebenRootShape } from "../root-shape.js";
 
 import type { MorphWord } from "./types.js";
 
-/** Extra-noun hook spellings (stacked vowels before simplex). */
-export const EXTRA_NOUN_HOOKS = [
-  "ael",
-  "aem",
-  "aol",
-  "aom",
-  "oel",
-  "oem",
-  "ual",
-  "uam",
-  "uel",
-  "uem",
-  "uol",
-  "uom",
-  "al",
-  "am",
-  "el",
-  "em",
-  "ol",
-  "om",
-  "ul",
-  "um",
-] as const;
-
 /** One extra-noun hook spelling from `EXTRA_NOUN_HOOKS`. */
-export type ExtraNounHook = (typeof EXTRA_NOUN_HOOKS)[number];
+export type ExtraNounHook = ParserExtraNounHooksMember;
+
+/** Extra-noun hook spellings (stacked vowels before simplex), from their form table. */
+export const EXTRA_NOUN_HOOKS = formsOf(EXTRA_NOUN_HOOKS_FORMS) as readonly ExtraNounHook[];
 
 const HOOK_SET = new Set<string>(EXTRA_NOUN_HOOKS);
 

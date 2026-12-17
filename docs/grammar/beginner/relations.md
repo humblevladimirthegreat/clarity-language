@@ -47,8 +47,8 @@ You already write *like Azozon* as a hosted pair (`hewem blazozon`): a relation 
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #likeness | rows 358e44075768 | prose 19db00373877 | first stamp by agent 2026-12-12
 rows: 8 (src/grammar/relations/core.ts)
-form gewem / wewem = like | set overlay.likeness
-form gewel = like.closed | set overlay.likeness
+form gewem / wewem = like | job like | set overlay.likeness
+form gewel = like.closed | job likeClosed | set overlay.likeness
 row overlay.ewem.g | word | allowed
   slot: g root ewem {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:g
@@ -277,7 +277,7 @@ On `/w/`, `wewel` is not a word. A dog as big as a duck is as big as everything 
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #exchange | rows 4feb0e01ac22 | prose 0064d987381c | confirmed by agent 2026-12-16, prose unchanged
 rows: 2 (src/grammar/relations/core.ts)
-form heham / geham = in-exchange-for | set overlay.exchange
+form heham / geham = in-exchange-for | job inExchangeFor | set overlay.exchange
 row overlay.eham.h | word | allowed
   slot: h root eham {overlay.exchange}
   reads: detail:relation | key overlay:exchange:h
@@ -331,7 +331,7 @@ On a noun, the same root is **`geham`** (`danal geham blohowel` *a book for a ha
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #proxy | rows 80b67886d091 | prose d74743ddde0e | confirmed by agent 2026-12-16, prose unchanged
 rows: 2 (src/grammar/relations/core.ts)
-form hanem / ganem = on-behalf-of | set overlay.proxy
+form hanem / ganem = on-behalf-of | job onBehalfOf | set overlay.proxy
 row overlay.anem.h | word | allowed
   slot: h root anem {overlay.proxy}
   reads: detail:relation | key overlay:proxy:h

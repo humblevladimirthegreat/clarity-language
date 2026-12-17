@@ -307,7 +307,7 @@
     "tracked": true
   },
   "scripts/grammar-sets.test.ts": {
-    "hash": "2db7eb890425",
+    "hash": "cd8fe14b876b",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-overlays.csv",
@@ -633,7 +633,7 @@
     "tracked": true
   },
   "scripts/inventory-jobs.test.ts": {
-    "hash": "84ad1c22509b",
+    "hash": "f9442187a38d",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-overlays.csv",
@@ -3715,6 +3715,13 @@
     ],
     "tracked": true
   },
+  "src/forms/tables.test.ts": {
+    "hash": "dcadee00acc4",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/fs-required.test.ts": {
     "hash": "baa147c57524",
     "reads": [
@@ -6668,7 +6675,7 @@
     "tracked": true
   },
   "src/sound-names.test.ts": {
-    "hash": "f24f187c5119",
+    "hash": "9081639d0614",
     "reads": [
       "data/sound-names.csv",
       "docs/grammar/beginner/numbers.md",

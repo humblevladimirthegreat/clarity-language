@@ -35,29 +35,29 @@ English *as of Friday* and *I was sure then* measure a sentence from a moment ot
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #as-of | rows 6e933daddfb6 | prose eded26cf5945 | confirmed by agent 2026-12-17, prose changed
 rows: 25 (src/grammar/relations/as-of.ts)
-form henam / genam / wenam / thenam = as-of.ledger | set overlay.clauseHinge
-form henar / genar / wenar / thenar = as-of.ledger | set overlay.clauseHinge
-form hunom / gunom / wunom / thunom = as-of.bookmark | set overlay.clauseHinge
-form hunor / gunor / wunor / thunor = as-of.bookmark | set overlay.clauseHinge
-form thohem = if | set overlay.clauseHinge
-form thohel = iff.enough | set overlay.clauseHinge
-form thewum = iff | set overlay.clauseHinge
-form thahum = because | set overlay.clauseHinge
-form thahul = because.fault | set overlay.clauseHinge
-form thahur = because.share | set overlay.clauseHinge
-form thebem = only-if | set overlay.clauseHinge
-form thebel = iff.needed | set overlay.clauseHinge
-form hezem = whereas | set overlay.clauseHinge
-form thezem = although | set overlay.clauseHinge
-form herom = while | set overlay.clauseHinge
-form herol = while.only | set overlay.clauseHinge
-form harum = until | set overlay.clauseHinge
-form huvahum = by | set overlay.clauseHinge
-form habam = before | set overlay.clauseHinge
-form halam = after | set overlay.clauseHinge
-form thovam = so-that | set overlay.clauseHinge
-form thoval = so-that.only | set overlay.clauseHinge
-form hahom = so-result | set overlay.clauseHinge
+form henam / genam / wenam / thenam = as-of.ledger | job asOfLedger | set overlay.clauseHinge
+form henar / genar / wenar / thenar = as-of.ledger | job asOfLedgerResume | set overlay.clauseHinge
+form hunom / gunom / wunom / thunom = as-of.bookmark | job asOfBookmark | set overlay.clauseHinge
+form hunor / gunor / wunor / thunor = as-of.bookmark | job asOfBookmarkResume | set overlay.clauseHinge
+form thohem = if | job if | set overlay.clauseHinge
+form thohel = iff.enough | job iffEnough | set overlay.clauseHinge
+form thewum = iff | job iff | set overlay.clauseHinge
+form thahum = because | job because | set overlay.clauseHinge
+form thahul = because.fault | job becauseFault | set overlay.clauseHinge
+form thahur = because.share | job becauseShare | set overlay.clauseHinge
+form thebem = only-if | job onlyIf | set overlay.clauseHinge
+form thebel = iff.needed | job iffNeeded | set overlay.clauseHinge
+form hezem = whereas | job although | set overlay.clauseHinge
+form thezem = although | job although | set overlay.clauseHinge
+form herom = while | job while | set overlay.clauseHinge
+form herol = while.only | job whileOnly | set overlay.clauseHinge
+form harum = until | job until | set overlay.clauseHinge
+form huvahum = by | job by | set overlay.clauseHinge
+form habam = before | job before | set overlay.clauseHinge
+form halam = after | job after | set overlay.clauseHinge
+form thovam = so-that | job soThat | set overlay.clauseHinge
+form thoval = so-that.only | job soThatOnly | set overlay.clauseHinge
+form hahom = so-result | job soResult | set overlay.clauseHinge
 row sentence.asOfWPair.W | placement | allowed
   template: [clause] asOf:(w {overlay.clauseHinge}) snapshot:b?
   reads: detail:time | key slot:asOf
