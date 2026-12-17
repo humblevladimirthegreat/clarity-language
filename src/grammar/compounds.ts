@@ -28,12 +28,13 @@ export const grammar = {
   constructions: [
     // ---- compounds.md#two-roots-one-word ----
     // Every word with a mid-word `x` (an ordinary compound, a stack, an ability word, a numeric or hook prefix) traces
-    // this family; which `x` family it is, is the word grammar's. No slot field says *a mid-word `x`*.
+    // this family; which `x` family it is, is the word grammar's. No slot field says *a mid-word `x`*. A seam word
+    // written with none (a sake word, a reach vowel, a lateral, a holder, a role compound, a role pointer) traces its
+    // `word.xFamily.*` id alone (`X_SPELLED`, construction-trace.ts), so this row's home is the section that teaches `x`.
     {
       id: "word.family.x",
       shape: "word",
       summary: "mid-word x compound",
-      taughtAt: "sakes.md#met",
       slots: [{}],
       reads: { class: "structure", classKey: "wordFamily:x", classNote: "Read by its `xFamily`" },
       status: "allowed",

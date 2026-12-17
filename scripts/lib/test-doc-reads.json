@@ -5594,7 +5594,7 @@
     "tracked": true
   },
   "src/parse/construction-registry.test.ts": {
-    "hash": "ed4f5eb3acbb",
+    "hash": "be197854eeba",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
