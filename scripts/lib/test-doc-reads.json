@@ -3719,10 +3719,33 @@
     ],
     "tracked": true
   },
+  "src/forms/fragments.test.ts": {
+    "hash": "9cb89c274766",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/forms/map.test.ts": {
+    "hash": "09624a2c044d",
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/forms/respell.test.ts": {
     "hash": "6b6b7360426e",
     "reads": [
       "docs/grammar/",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/forms/retie.test.ts": {
+    "hash": "ff5c4866bb90",
+    "reads": [
       "package.json",
       "tsconfig.json"
     ],
