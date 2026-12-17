@@ -5786,7 +5786,7 @@
     "tracked": true
   },
   "src/parse/gloss-inverse.test.ts": {
-    "hash": "2679bfae4857",
+    "hash": "ae468818e9c4",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

@@ -35,7 +35,6 @@ const CONTEXTS: MorphGlossContext[] = [
   { hookJob: "span" },
   { restrictorListed: true },
   { fillAsk: true },
-  { dependentVerb: true },
   { standaloneJoin: true },
   { kindReference: true },
 ];

@@ -135,6 +135,12 @@ describe("glossToAgeben", () => {
     assert.throws(() => glossToAgeben("z-dog | v-not-a-real-sense", tables, index));
   });
 
+  // A speech-act gloss is its `-rn` verb's alone: the list verb `vaon` and the join `vaol` are no confirming.
+  it("indexes a speech-act verb's gloss under its -rn word only", () => {
+    assert.deepEqual([...(bare.forms.get("v-confirm") ?? [])], ["vaorn"]);
+    assert.deepEqual([...(bare.forms.get("v-state") ?? [])], ["varn"]);
+  });
+
   it("rejects a stray bracket instead of looping (a role letter on a bracket)", () => {
     assert.throws(() => glossToAgeben("y-command | d-[red | dog] | v-construct", tables, index), /unbalanced bracket/);
   });

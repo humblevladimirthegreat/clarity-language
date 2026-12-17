@@ -302,6 +302,22 @@ export const grammar = {
     },
 
     // ---- stand-in-roles.md#speech-act-verbs: named stand-ins (`-rn`; classify.ts `isNamedStandIn`) ----
+    // The one join series that names no stand-in (`NAMED_STAND_IN_SERIES`, classify.ts; its polar word is `yoel`): before this row the parser read
+    // each spelling as the tie join with its ending dropped (`voern` as `voel`). `/w/`, `/x/` and `/y/` never reach it.
+    {
+      id: "reserved.standInNamed.oe",
+      shape: "word",
+      rejection: "standInNamedSeries",
+      slots: [{ letters: ["z", "d", "b", "v", "g", "h", "th"], set: "parser.JOIN_SERIES", root: "oe", endings: ["rn"] }],
+      slotsList: "rejected",
+      status: "open",
+      note: "The page teaches five two-vowel words in `-rn`. A sixth would follow the polar word `yoel` (*I won't answer*), but what its next sentence would be, the question passed on or the answer withheld, is not guessable.",
+      advice: "For a speech act, use a taught word in `-rn` (`vaorn`, `vuern`); for a tie, the join word on its own ending (`voel`).",
+      message: "no word in -rn has the vowels `oe`: the words in -rn name a taught kind of content, with one vowel (`varn`, `dorn`) or two (`vaorn`, `duern`); the tie join ends in -l, -m, -n or -r (`voel`)",
+      cite: { anchor: "stand-in-roles.md#speech-act-verbs", quote: "The five verbs with two vowels accept or reject something." },
+      accept: [{ text: "zazozon vaorn zalazun vehohel.", teach: true }, "zazozon vayebel vehohel voel."],
+      reject: ["voern", "doern", "zoern", "boern", "goern", "hoern", "thoern", "zazozon vayebel vehohel voern."],
+    },
     {
       id: "word.reading.standInNamed",
       shape: "word",

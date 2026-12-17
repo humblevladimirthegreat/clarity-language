@@ -255,11 +255,13 @@ function enforceNameInstance(word: LexWord): void {
  * `reserved.standInRole.hwth`), and `/v/` takes only the named `-rn` (`reserved.standInRole.v`); `/x/` marks no role, so it takes no `-rl` / `-rm` stand-in (row `standInClause`,
  * stand-in-vowels.md#stand-in), and no `-rth` or `-rn` one, as `/y/` takes no stand-in ending at all (row
  * `reserved.standInRole.yx`, stand-in-vowels.md#stand-in-back). A hooked `/x/` join is no stand-in, which the rows' slots do not say.
+ * The vowels `oe` name no content type, so no letter takes them with `-rn` (`reserved.standInNamed.oe`).
  */
 function enforceStandIn(word: LexWord, tables: ClassifyTables): void {
   enforceWordRow("standInRole", word, tables);
   enforceWordRow("reserved.standInRole.hwth", word, tables);
   enforceWordRow("reserved.standInRole.v", word, tables);
+  enforceWordRow("reserved.standInNamed.oe", word, tables);
   if (word.family.kind === "joinMarker" && word.family.hook) return;
   enforceWordRow("standInClause", word, tables);
   enforceWordRow("reserved.standInRole.yx", word, tables);
