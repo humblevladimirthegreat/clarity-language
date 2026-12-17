@@ -53132,5 +53132,930 @@
       "id": "rebase-conflict-report",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T02:35:58.938Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T02:35:58.929Z",
+      "id": "rulings-close-tables-refactor",
+      "kind": "taken-up"
+    },
+    "seq": 2980,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:35:59.477Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 2981,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:35:59.503Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "run-started"
+    },
+    "seq": 2982,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:46:56.872Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "speech-act-verb-rows",
+        "kind": "story"
+      },
+      "value": 6
+    },
+    "seq": 2983,
+    "subject": {
+      "id": "speech-act-verb-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:51:35.693Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "phase-started"
+    },
+    "seq": 2984,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:51:44.490Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "1",
+        "units": 0,
+        "usd": 7
+      },
+      "finished": "1",
+      "id": "rulings-close-tables-refactor",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 41
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 40
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 7
+      }
+    },
+    "seq": 2985,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:51:47.711Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 41
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 41
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 2986,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:55:11.388Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "lone-vul-after-place-claim",
+        "kind": "story"
+      },
+      "value": 6.5
+    },
+    "seq": 2987,
+    "subject": {
+      "id": "lone-vul-after-place-claim",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:59:55.988Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-knowing-frames",
+      "kind": "phase-started"
+    },
+    "seq": 2988,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T03:00:05.049Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "4",
+        "units": 0,
+        "usd": 11.59
+      },
+      "finished": "4",
+      "id": "rulings-knowing-frames",
+      "kind": "phase-ended",
+      "next": "5",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 41
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 40
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 11.59
+      }
+    },
+    "seq": 2989,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T03:00:08.242Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-knowing-frames",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 41
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 41
+        },
+        "shared": true,
+        "step": "rebase before phase 5",
+        "usd": 0
+      }
+    },
+    "seq": 2990,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T03:07:16.924Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "phase-started"
+    },
+    "seq": 2991,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T03:07:29.395Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "2",
+        "units": 0,
+        "usd": 6.91
+      },
+      "finished": "2",
+      "id": "rulings-close-tables-refactor",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 42
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 41
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 6.91
+      }
+    },
+    "seq": 2992,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T03:07:32.768Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 42
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 42
+        },
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 2993,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T03:17:24.410Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-knowing-frames",
+      "kind": "phase-started"
+    },
+    "seq": 2994,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T03:17:33.545Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "5",
+        "units": 0,
+        "usd": 8.31
+      },
+      "finished": "5",
+      "id": "rulings-knowing-frames",
+      "kind": "phase-ended",
+      "next": "6",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 43
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 41
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 5",
+        "usd": 8.31
+      }
+    },
+    "seq": 2995,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T03:17:37.043Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-knowing-frames",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 43
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 43
+        },
+        "shared": true,
+        "step": "rebase before phase 6",
+        "usd": 0
+      }
+    },
+    "seq": 2996,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T03:26:57.449Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "phase-started"
+    },
+    "seq": 2997,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T03:34:30.915Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-knowing-frames",
+      "kind": "phase-started"
+    },
+    "seq": 2998,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T03:37:06.148Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "3",
+        "units": 0,
+        "usd": 6.97
+      },
+      "finished": "3",
+      "id": "rulings-close-tables-refactor",
+      "kind": "phase-ended",
+      "next": "4",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 43
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 42
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 6.97
+      }
+    },
+    "seq": 2999,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T03:37:06.159Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 44
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 43
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 3 fix",
+        "usd": 2.66
+      }
+    },
+    "seq": 3000,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T03:37:09.904Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 44
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 44
+        },
+        "shared": true,
+        "step": "rebase before phase 4",
+        "usd": 0
+      }
+    },
+    "seq": 3001,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T03:42:28.901Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "6",
+        "units": 0,
+        "usd": 8.92
+      },
+      "finished": "6",
+      "id": "rulings-knowing-frames",
+      "kind": "phase-ended",
+      "next": "7",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 43
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 43
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 6",
+        "usd": 8.92
+      }
+    },
+    "seq": 3002,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T03:42:28.924Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-knowing-frames",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 44
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 44
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 6 fix",
+        "usd": 1.67
+      }
+    },
+    "seq": 3003,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T03:42:29.063Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-17T03:42:29.026Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": null,
+            "n": 1,
+            "recommendation": "Read the handoff's clusters left: raise phaseCap when one or two phases finish it, else split the rest into a story.",
+            "text": "Story `rulings-knowing-frames` ran 6 phase(s), the runner's `phaseCap`, and its Definition of Done does not hold yet: its handoff `docs/plans/active/rulings-knowing-frames.md` on `run/rulings-knowing-frames` lists what is left. Raise `phaseCap` in the runner's settings (the runner UI) and answer to let it run on, or split the rest into a story of its own."
+          }
+        ],
+        "phase": "7"
+      },
+      "subject": {
+        "id": "rulings-knowing-frames",
+        "kind": "story"
+      }
+    },
+    "seq": 3004,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T03:52:53.806Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "phase-started"
+    },
+    "seq": 3005,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T03:53:06.650Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "4",
+        "units": 0,
+        "usd": 8.62
+      },
+      "finished": "4",
+      "id": "rulings-close-tables-refactor",
+      "kind": "phase-ended",
+      "next": "5",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 44
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 44
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 8.62
+      }
+    },
+    "seq": 3006,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T03:53:09.965Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 44
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 44
+        },
+        "step": "rebase before phase 5",
+        "usd": 0
+      }
+    },
+    "seq": 3007,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:05:55.995Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "phase-started"
+    },
+    "seq": 3008,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:06:07.480Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "5",
+        "units": 0,
+        "usd": 6.84
+      },
+      "finished": "5",
+      "id": "rulings-close-tables-refactor",
+      "kind": "phase-ended",
+      "next": "6",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 45
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 44
+        },
+        "model": "fable",
+        "step": "phase 5",
+        "usd": 6.84
+      }
+    },
+    "seq": 3009,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:12:44.645Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "phase-started"
+    },
+    "seq": 3010,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:12:46.256Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "6",
+        "units": 0,
+        "usd": 3.42
+      },
+      "finished": "6",
+      "id": "rulings-close-tables-refactor",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 45
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 45
+        },
+        "model": "fable",
+        "step": "phase 6",
+        "usd": 3.42
+      }
+    },
+    "seq": 3011,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:12:46.364Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "finishing"
+    },
+    "seq": 3012,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:12:46.395Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T04:12:46.390Z",
+      "id": "rulings-close-tables-refactor",
+      "kind": "step-begun",
+      "main": "e7ab616c04b052210846d1b71da90dc9828c3f82",
+      "step": "retro",
+      "tip": "7b5ea42f98edf619ed138be370d5c8f6c414de3f"
+    },
+    "seq": 3013,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:18:33.520Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 45
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 45
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 2.12
+      }
+    },
+    "seq": 3014,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:18:33.545Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T04:18:33.541Z",
+      "id": "rulings-close-tables-refactor",
+      "kind": "step-begun",
+      "main": "e7ab616c04b052210846d1b71da90dc9828c3f82",
+      "step": "optimize",
+      "tip": "88b6295bcbbbf0d699fdda18a49fa807fd899e4f"
+    },
+    "seq": 3015,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:20:17.625Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 45
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 45
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 3016,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:20:17.649Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T04:20:17.643Z",
+      "id": "rulings-close-tables-refactor",
+      "kind": "step-begun",
+      "main": "e7ab616c04b052210846d1b71da90dc9828c3f82",
+      "step": "rebase",
+      "tip": "0f12a62db02aadf79de7fe254318000f9afbfd7d"
+    },
+    "seq": 3017,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:20:17.754Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T04:20:17.748Z",
+      "id": "rulings-close-tables-refactor",
+      "kind": "step-begun",
+      "main": "e7ab616c04b052210846d1b71da90dc9828c3f82",
+      "step": "merge",
+      "tip": "f05d8cc0ae8ed7f2d7c1c34ce7bc983a048a6b76"
+    },
+    "seq": 3018,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:20:17.970Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T04:20:17.966Z",
+      "id": "rulings-close-tables-refactor",
+      "kind": "step-begun",
+      "main": "905c2998e921084805929d2690fd17463ba54341",
+      "step": "fold",
+      "tip": "f05d8cc0ae8ed7f2d7c1c34ce7bc983a048a6b76"
+    },
+    "seq": 3019,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:20:18.324Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T04:20:18.319Z",
+      "id": "rulings-close-tables-refactor",
+      "kind": "step-begun",
+      "main": "905c2998e921084805929d2690fd17463ba54341",
+      "step": "cleanup",
+      "tip": "f05d8cc0ae8ed7f2d7c1c34ce7bc983a048a6b76"
+    },
+    "seq": 3020,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T04:20:18.664Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "done"
+    },
+    "seq": 3021,
+    "subject": {
+      "id": "rulings-close-tables-refactor",
+      "kind": "story"
+    }
   }
 ]

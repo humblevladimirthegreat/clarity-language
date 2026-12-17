@@ -1,7 +1,249 @@
 {
   "created": "2026-12-15T13:19:31.524Z",
   "life": {
-    "status": "todo"
+    "costs": [
+      {
+        "model": "fable",
+        "phase": "1",
+        "units": 0,
+        "usd": 7
+      },
+      {
+        "model": "fable",
+        "phase": "2",
+        "units": 0,
+        "usd": 6.91
+      },
+      {
+        "model": "fable",
+        "phase": "3",
+        "units": 0,
+        "usd": 6.97
+      },
+      {
+        "model": "fable",
+        "phase": "4",
+        "units": 0,
+        "usd": 8.62
+      },
+      {
+        "model": "fable",
+        "phase": "5",
+        "units": 0,
+        "usd": 6.84
+      },
+      {
+        "model": "fable",
+        "phase": "6",
+        "units": 0,
+        "usd": 3.42
+      }
+    ],
+    "finished": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "phases": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 41
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 40
+        },
+        "id": "runner-1",
+        "model": "fable",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 7
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 41
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 41
+        },
+        "id": "runner-2",
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 42
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 41
+        },
+        "id": "runner-3",
+        "model": "fable",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 6.91
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 42
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 42
+        },
+        "id": "runner-4",
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 43
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 42
+        },
+        "id": "runner-5",
+        "model": "fable",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 6.97
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 44
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 43
+        },
+        "id": "runner-6",
+        "model": "fable",
+        "shared": true,
+        "step": "phase 3 fix",
+        "usd": 2.66
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 44
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 44
+        },
+        "id": "runner-7",
+        "shared": true,
+        "step": "rebase before phase 4",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 44
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 44
+        },
+        "id": "runner-8",
+        "model": "fable",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 8.62
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 44
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 44
+        },
+        "id": "runner-9",
+        "step": "rebase before phase 5",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 45
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 44
+        },
+        "id": "runner-10",
+        "model": "fable",
+        "step": "phase 5",
+        "usd": 6.84
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 45
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 45
+        },
+        "id": "runner-11",
+        "model": "fable",
+        "step": "phase 6",
+        "usd": 3.42
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 45
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 45
+        },
+        "exit": 0,
+        "id": "runner-12",
+        "step": "retro",
+        "usd": 2.12
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 45
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 45
+        },
+        "id": "runner-13",
+        "step": "optimize",
+        "usd": 0
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-17T02:35:58.929Z"
   },
   "priority": {
     "at": "2026-12-15T13:19:31.524Z",

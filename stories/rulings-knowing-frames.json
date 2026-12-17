@@ -19,19 +19,56 @@
         "phase": "3",
         "units": 0,
         "usd": 6.28
+      },
+      {
+        "model": "fable",
+        "phase": "4",
+        "units": 0,
+        "usd": 11.59
+      },
+      {
+        "model": "fable",
+        "phase": "5",
+        "units": 0,
+        "usd": 8.31
+      },
+      {
+        "model": "fable",
+        "phase": "6",
+        "units": 0,
+        "usd": 8.92
       }
     ],
     "finished": [
       "1",
       "2",
-      "3"
+      "3",
+      "4",
+      "5",
+      "6"
     ],
-    "phase": "4",
+    "park": {
+      "at": "2026-12-17T03:42:29.026Z",
+      "by": "phase",
+      "decisions": [
+        {
+          "confidence": null,
+          "n": 1,
+          "recommendation": "Read the handoff's clusters left: raise phaseCap when one or two phases finish it, else split the rest into a story.",
+          "text": "Story `rulings-knowing-frames` ran 6 phase(s), the runner's `phaseCap`, and its Definition of Done does not hold yet: its handoff `docs/plans/active/rulings-knowing-frames.md` on `run/rulings-knowing-frames` lists what is left. Raise `phaseCap` in the runner's settings (the runner UI) and answer to let it run on, or split the rest into a story of its own."
+        }
+      ],
+      "phase": "7"
+    },
+    "phase": "7",
     "phases": [
       "1",
       "2",
       "3",
-      "4"
+      "4",
+      "5",
+      "6",
+      "7"
     ],
     "rest": false,
     "sessions": [
@@ -124,6 +161,94 @@
         "shared": true,
         "step": "rebase before phase 4",
         "usd": 0.26
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 41
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 40
+        },
+        "id": "runner-7",
+        "model": "fable",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 11.59
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 41
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 41
+        },
+        "id": "runner-8",
+        "shared": true,
+        "step": "rebase before phase 5",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 43
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 41
+        },
+        "id": "runner-9",
+        "model": "fable",
+        "shared": true,
+        "step": "phase 5",
+        "usd": 8.31
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 43
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 43
+        },
+        "id": "runner-10",
+        "shared": true,
+        "step": "rebase before phase 6",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 43
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 43
+        },
+        "id": "runner-11",
+        "model": "fable",
+        "shared": true,
+        "step": "phase 6",
+        "usd": 8.92
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 44
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 44
+        },
+        "id": "runner-12",
+        "model": "fable",
+        "shared": true,
+        "step": "phase 6 fix",
+        "usd": 1.67
       }
     ],
     "status": "running",
