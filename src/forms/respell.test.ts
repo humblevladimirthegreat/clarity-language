@@ -1,0 +1,111 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { tryParseWord } from "../parse/try-parse.js";
+import type { MorphWord } from "../parse/types.js";
+import { parseWord } from "../parse/word.js";
+import { formsCorpus, formsSource } from "./corpus.js";
+import { UnspelledWord, wordParts } from "./parts.js";
+import { DEFAULT_INVENTORY, respellText, respellWord, textWords, type Inventory } from "./respell.js";
+
+/** A word's parts as `slot:letters`, a hook written short with its value in brackets. */
+function shown(raw: string): string {
+  return wordParts(parseWord(raw))
+    .map((part) => `${part.slot}:${part.letters}${part.value === part.letters ? "" : `(${part.value})`}`)
+    .join(" ");
+}
+
+// One word of each family the word grammar builds, and its located parts.
+const PARTS: [string, string][] = [
+  ["zodozel", "pos:z root:odoze ending:l"],
+  ["zual", "pos:z series:ua ending:l"],
+  ["zexual", "pos:z hook:e(el) seam:x series:ua ending:l"],
+  ["zemxuam", "pos:z hook:em seam:x series:ua ending:m"],
+  ["yal", "pos:y series:a ending:l"],
+  ["barl", "pos:b series:a ending:rl"],
+  ["uwen", "root:uwe ending:n"],
+  ["habal", "pos:h root:aba ending:l"],
+  ["ael", "hook:ael"],
+  ["hwuvam", "pos:h seam:w reach:u part:v answer:a ending:m"],
+  ["zwal", "pos:z seam:w tag:a ending:l"],
+  ["zwuzer", "pos:z seam:w reach:u part:z pointer:e ending:r"],
+  ["gwezuduyexal", "pos:g seam:w reach:e part:z root:uduye seam:x stance:a ending:l"],
+  ["hodaxol", "pos:h root:oda seam:x stance:o ending:l"],
+  ["thuwatham", "pos:th root:uwa seam:th stance:a ending:m"],
+  ["zragemxezuyel", "pos:z marker:ra digits:ge seam:mx root:ezuye ending:l"],
+  ["guoxowurolul", "pos:g hook:uo(uol) seam:x root:owurolu ending:l"],
+  ["zuexavuvuthol", "pos:z hook:ue(uel) seam:x root:avuvu seam:th reach:o ending:l"],
+  ["awalalul", "root:awalalu ending:l"],
+  ["glawal", "pos:g bound:l root:awa ending:l"],
+  ["blawahal", "pos:b bound:l root:awaha ending:l"],
+  ["d[azozon]", "pos:d span:[azozon]"],
+  ["@<Sam>", "endingMark:@ span:<Sam>"],
+  ["z<Sam>l", "pos:z foreign:<Sam> ending:l"],
+  ["ragel", "marker:ra digits:ge ending:l"],
+  ["z+3", "pos:z marker:+ digits:3"],
+  ["z~+3", "pos:z endingMark:~ marker:+ digits:3"],
+];
+
+const SERIES_UE: Inventory = { name: "series ua:ue", words: new Map(), slots: { series: new Map([["ua", "ue"]]) } };
+const HOOK_OM: Inventory = { name: "hook el:om", words: new Map(), slots: { hook: new Map([["el", "om"]]) } };
+const SENSE_ABAM: Inventory = { name: "abal:abam", words: new Map([["abal", "abam"]]), slots: {} };
+
+describe("wordParts", () => {
+  for (const [raw, parts] of PARTS) {
+    it(`lays out ${raw}`, () => assert.equal(shown(raw), parts));
+  }
+
+  it("throws on a field it cannot place, and on letters no field explains", () => {
+    const misplaced: MorphWord = { raw: "zual", pos: "z", ending: "l", family: { kind: "joinMarker", series: "ue" } };
+    assert.throws(() => wordParts(misplaced), (error) => error instanceof UnspelledWord && error.word === "zual");
+    const leftover: MorphWord = { raw: "zualx", pos: "z", ending: "l", family: { kind: "joinMarker", series: "ua" } };
+    assert.throws(() => wordParts(leftover), UnspelledWord);
+  });
+});
+
+describe("respell", () => {
+  it("trades a slot's value", () => {
+    assert.equal(respellWord("zual", DEFAULT_INVENTORY, SERIES_UE), "zuel");
+    assert.equal(respellWord("zexual", DEFAULT_INVENTORY, SERIES_UE), "zexuel");
+    assert.equal(respellWord("zexual", DEFAULT_INVENTORY, HOOK_OM), "zomxual");
+  });
+
+  it("trades a sense form at word level", () => {
+    assert.equal(respellWord("habal", DEFAULT_INVENTORY, SENSE_ABAM), "habam");
+  });
+
+  it("keeps what lies between words, and a word that does not parse", () => {
+    assert.equal(respellText("{ zual } habal. -l d[zual]", DEFAULT_INVENTORY, SERIES_UE), "{ zuel } habal. -l d[zual]");
+  });
+
+  it("parses under the default inventory only", () => {
+    assert.throws(() => respellWord("zual", SERIES_UE, DEFAULT_INVENTORY), /only the default inventory/);
+  });
+
+  // forms-from-rows.md#respeller: every word of the doc examples and the row witnesses spells back as written.
+  it("spells every corpus word back under the default inventory", () => {
+    const words = new Map<string, { source: string; reject: boolean }>();
+    for (const item of formsCorpus()) {
+      for (const { word } of textWords(item.text)) {
+        const seen = words.get(word);
+        if (!seen || (seen.reject && item.kind !== "reject")) words.set(word, { source: formsSource(item), reject: item.kind === "reject" });
+      }
+    }
+    const failures: string[] = [];
+    for (const [word, { source, reject }] of words) {
+      if (!tryParseWord(word)) {
+        // A reject witness may hold a word the word grammar refuses: it is no word, so there is nothing to spell.
+        if (!reject) failures.push(`${word} (${source}): does not parse`);
+        continue;
+      }
+      try {
+        const back = respellWord(word, DEFAULT_INVENTORY, DEFAULT_INVENTORY);
+        if (back !== word) failures.push(`${word} (${source}): spells back as ${back}`);
+      } catch (error) {
+        if (!(error instanceof UnspelledWord)) throw error;
+        failures.push(`${word} (${source}): ${error.reason}`);
+      }
+    }
+    assert.deepEqual(failures, [], `${failures.length} of ${words.size} words do not spell back:\n${failures.join("\n")}`);
+  });
+});
