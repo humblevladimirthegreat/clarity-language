@@ -29,17 +29,19 @@ describe("realizer: binder frames", () => {
       // An everything join's shared hook after the join, its landmark on its new member's ending (of-relations.md).
       "zual ul blanaham vowurol.",
       "zual ul blazozon vowurol.",
+      // A one-vowel join's -r list with items brings in a new member, as an and-list does (joins.md#everything-ua).
+      "zazozon dur vayebel.",
     ];
     for (const text of texts) assert.deepEqual(realized(text), [text], text);
   });
 
   it("leaves a gap when no word writes the noun: a new member's, and an everything join's landmark, on a root outside the lexicon", () => {
     assert.deepEqual(
-      ["zanalohahan danel om blegayaxeyel vayebel hwovom blalazun.", "zual gegayaxeyel dageram om blegayaxeyel bur vayebel hwovul."].map(realized),
+      ["zanalohahan danel om blegayaxeyel vayebel hwovom blalazun.", "zual gegayaxeyel dageram om blegayaxeyel bul vayebel hwovul."].map(realized),
       [
         ["slot:newMember: frame slot:newMember"],
         [
-          "[z-everything | g-group-x-person] | [d-credit | [used-by | [bl-group-x-person | b-something-else]]] | v-see | h-role-event-FORBID-rule: no Ageben form glosses as bl-group-x-person",
+          "[z-everything | g-group-x-person] | [d-credit | [used-by | [bl-group-x-person | b-not]]] | v-see | h-role-event-FORBID-rule: no Ageben form glosses as bl-group-x-person",
         ],
       ],
     );

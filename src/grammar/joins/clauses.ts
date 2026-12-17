@@ -47,6 +47,7 @@ export const grammar = {
         { text: "zual godozel dogozel vayebel.", teach: true },
         { text: "dogozel zual godozel vayebel.", teach: true },
         { text: "zazozon dar vayebel.", teach: true },
+        { text: "zazozon dur vayebel.", teach: true },
         "yal ?zar vowurol.",
         "yal zodozel om blar vowurol.",
         "zar vowurol xam zazozon vezuvel.",

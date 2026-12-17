@@ -20,9 +20,10 @@ export function newMemberOf(frame: MeaningFrame, roles: Partial<Record<Role, Mea
   const role = ROLES.find((r) => roles[r] === frame.hosted);
   const term = role && roles[role]!;
   // A new one (pronouns.md#a-new-one) brings in a new member, as the noun it copies does; so does an and-list of
-  // such nouns, as one phrase where the list stands (joins.md#everything-ua).
+  // such nouns, as one phrase where the list stands, and a one-vowel join's `-r` list with items (`dur`,
+  // joins.md#everything-ua).
   const newOne = term?.kind === "pronoun" && term.values?.["ending"] === "l";
-  const andList = term?.kind === "list" && term.values["series"] === "a";
+  const andList = term?.kind === "list" && memberList(term);
   return term && (term.kind === "thing" || newOne || andList) ? role : undefined;
 }
 
@@ -32,8 +33,14 @@ export function hostedNewMember(frame: MeaningFrame, details: readonly MeaningDe
   if (frame.member !== undefined || frame.holderHost || frame.occasions) return undefined;
   const hosted = frame.hosted;
   // An and-list (`el bal`, *at no place*, here-there.md) brings one in as a landmark, as it does in a role (`newMemberOf`).
-  const andList = hosted?.kind === "list" && hosted.values["series"] === "a";
+  const andList = hosted?.kind === "list" && memberList(hosted);
   return (hosted?.kind === "thing" || andList) && details.some((d) => d.hosted === hosted) ? hosted : undefined;
+}
+
+/** A list that brings in a new member (joins.md#everything-ua): an `a`-series list, or a one-vowel join's `-r` list. */
+function memberList(list: Extract<MeaningTerm, { kind: "list" }>): boolean {
+  const series = list.values["series"];
+  return series === "a" || (list.values["ending"] === "r" && typeof series === "string" && series.length === 1);
 }
 
 /**
