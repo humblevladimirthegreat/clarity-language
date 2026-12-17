@@ -8,7 +8,7 @@ export type Node =
   | { t: "tone"; tone: string };
 
 const LABEL_RE =
-  /^((?:th|gl|[zdbvgwhxy])-)?((?:NAME\.)?(?:CITE|ASIDE|OPAQUE|SCOPE|NAME)(?:\.[a-z]+)*)\[/;
+  /^((?:th|gl|bl|[zdbvgwhxy])-)?((?:NAME\.)?(?:CITE|ASIDE|OPAQUE|SCOPE|NAME)(?:\.[a-z]+)*)\[/;
 
 /** A one-pass reader over a morph gloss line: `seq(false)` returns the line's top-level nodes, and a malformed bracket throws. */
 export class GlossReader {

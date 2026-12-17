@@ -1114,6 +1114,24 @@ describe("reader: links that point back past a period", () => {
     assert.equal(readText("zalazun henam bl_#22,7 vudurul.", tables)[0]!.claim.details[0]?.hosted?.kind, "number");
   });
 
+  it("spans.md#pos: a span after bl- is the literal its host's detail hosts, read as under any other letter", () => {
+    // [the hosted term's kind, its payload, its marks]
+    const literal = (detail: Detail | undefined): unknown[] => {
+      const hosted = detail?.hosted;
+      return hosted?.kind === "literal" ? [hosted.kind, hosted.payload, hosted.values?.["marks"]] : [hosted?.kind];
+    };
+    const label = (text: string) => {
+      const predicate = readText(text, tables)[0]!.claim.predicate[0];
+      return literal(predicate?.kind === "thing" ? predicate.details[0] : undefined);
+    };
+    assert.deepEqual(label("zazozon gorel bl@<Sam>."), ["literal", "Sam", "@"]);
+    assert.deepEqual(label("zanaxageran gorel bl<loans>."), ["literal", "loans", undefined]);
+    assert.deepEqual(literal(readText("zodozel vezuvel hewem bl<koala>.", tables)[0]!.claim.details[0]), ["literal", "koala", undefined]);
+    // The same term a plain /b/ span is.
+    const plain = readText("zazozon vowurol b@<Sam>.", tables)[0]!.claim.roles["b"];
+    assert.deepEqual(plain?.kind === "literal" && [plain.payload, plain.values?.["marks"]], ["Sam", "@"]);
+  });
+
   it("a point-back inside a quote looks only within the quote", () => {
     const quoted = (text: string, kind: string) =>
       allReadings(readText(text, tables))

@@ -356,7 +356,7 @@ A one-word comment needs no aside. Write a plain word with that role letter: `za
 **Compare with:** a second name for the same person uses [identity](predication.md#identity) (`gorel` with a `bl-` word), which says two labels are one individual. To pick out *which* noun (*the guard who sits*), use a plain adjective or [another sentence](pronouns.md#resume-r), not a noun aside.
 
 ### A span's role in the sentence {#pos}
-<!-- Agent summary: the letter before the bracket = the role of the whole span in the outer sentence; a span fills any role a word can, not only the object: `z@` + name = that person acts, `b@` + name = that person is told. Table = the eight role letters. A cite or an opaque span goes under every letter except `/th/`; an aside goes under `/ɡ/`, `/w/`, `/h/`, `/th/`; so `/th/` takes only an aside. Reason for the sets: a cite or opaque span fills a slot, as a word does, so it takes that slot's letter; an aside fills no slot, it comments, so it takes only the describing letters. Cite as the verb = the action is saying those words: `yul zalazun v[vezohul].` = don't say "stop", Alazun. Loan word = an opaque span in a verb, adjective, adverb or degree-word slot: the role letter says how the foreign word is used, the inside keeps its own spelling, and it sits where a native word with that letter sits. -->
+<!-- Agent summary: the letter before the bracket = the role of the whole span in the outer sentence; a span fills any role a word can, not only the object: `z@` + name = that person acts, `b@` + name = that person is told. Table = the eight role letters. A cite or an opaque span goes under every letter except `/th/`; an aside goes under `/ɡ/`, `/w/`, `/h/`, `/th/`; so `/th/` takes only an aside. Reason for the sets: a cite or opaque span fills a slot, as a word does, so it takes that slot's letter; an aside fills no slot, it comments, so it takes only the describing letters. Cite as the verb = the action is saying those words: `yul zalazun v[vezohul].` = don't say "stop", Alazun. Loan word = an opaque span in a verb, adjective, adverb or degree-word slot: the role letter says how the foreign word is used, the inside keeps its own spelling, and it sits where a native word with that letter sits. `bl` + span = an extra noun that completes the host right before it, as a `bl-` word does; the span reads as under any other letter: `bl@` + name after `gorel` = is the one with that name, `bl` + a foreign word after `hewem` = like that thing (the foreign word as a noun). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #pos | rows bbe50c332def | prose 06904f3cd0be | first stamp by agent 2026-12-12
 rows: 5 (src/grammar/spans/core.ts)
@@ -453,6 +453,20 @@ A loan word sits where a native word with its letter sits. So <code>w&lt;molto&g
 > z-Azozon | h-OPAQUE["allegro"] | v-walk
 >
 > "Azozon walks allegro." (a borrowed word)
+
+A span can also be the [extra noun](clause.md#extra-nouns) that completes the word before it. Write `bl` before the bracket, as you write `bl-` on a word, and put the span right after its host. The span reads as it does under any other letter. With `@` it is the person or the work with that name, and with no mark it is the foreign word, used as a noun:
+
+> <code>zagayul gorel bl@&lt;Sam&gt;.</code>
+>
+> z-guard | [g-IDENTITY | bl-NAME.OPAQUE["Sam"]]
+>
+> "The guard is Sam." (a foreign name)
+
+> <code>zodozel vezuvel hewem bl&lt;koala&gt;.</code>
+>
+> z-dog | v-sleep | [h-like | bl-OPAQUE["koala"]]
+>
+> "The dog sleeps like a koala." (a foreign word)
 
 ### Practice {#beginner-practice}
 

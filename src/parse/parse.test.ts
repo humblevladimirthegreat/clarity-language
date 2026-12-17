@@ -157,6 +157,22 @@ describe("parse — multipart names (proper-names.md#multipart-names)", () => {
     assert.deepEqual(units.map((u) => u.kind), ["np", "vp", "np"]);
   });
 
+  it("spans.md#pos: a span is a bl- word's body, right after its host", () => {
+    const label = (text: string) => {
+      const unit = parseText(text).utterances[0]!.bodies[0]!.clause.units[1];
+      return unit?.kind === "predicate" ? unit.adj.hosted?.bound.raw : unit?.kind;
+    };
+    assert.equal(label("zazozon gorel bl@<Sam>."), "bl@<Sam>");
+    assert.equal(label("zanaxageran gorel bl<loans>."), "bl<loans>");
+    // A span of several words is one word, as it is under a plain role letter.
+    assert.equal(label("zazozon gorel bl@<Sam Smith>."), "bl@<Sam Smith>");
+    assert.equal(label("zazozon gorel bl[zalazun vezuvel]."), "bl[zalazun vezuvel]");
+    const h = parseText("zazozon vowurol. zanaxageran hewem bl<loans>.").utterances[0]!.bodies[1]!.clause.units[1];
+    assert.equal(h?.kind === "h" ? h.unit.hosted?.bound.raw : h?.kind, "bl<loans>");
+    // With no host before it, a span on bl- is rejected as a bl- word is.
+    assert.throws(() => parseText("zazozon vowurol bl@<Sam>."), /needs one there/);
+  });
+
   function onlyPackageAdjs(text: string) {
     const unit = parseText(text).utterances[0]!.bodies[0]!.clause.units[0]!;
     const item = unit.kind === "np" ? unit.coord.parts[0]!.items[0] : undefined;

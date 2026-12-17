@@ -189,6 +189,8 @@ export const grammar = {
     // hooked join (`zexual blohahal`), a reach-seam word (`venumuthel blalazun`), a hook (`al blohahal`) and the
     // likeness `/w/` word (`wewem blohahal`) host one too, which one partner slot beside `/ɡ/` `/h/` `/th/` cannot name,
     // and the hosted list's later `bl-` items, closed by a `/b/` join, need a list scope no partner has (run-state R4, Fields). Its rejection `blNoHost` is open (the reservation rows below).
+    // The `bl-` word may be a span (`hostedType`, mark-context.ts): it reads as the span does under any other letter,
+    // a `@` one as the one with that name and an unmarked one as the foreign word (spans.md#pos).
     {
       id: "word.bl",
       shape: "partner",
@@ -201,8 +203,21 @@ export const grammar = {
       cite: [
         { anchor: "clause.md#extra-nouns", quote: "A `bl-` word needs its host right before it." },
         { anchor: "clause.md#extra-nouns", quote: "Put the relation word in `/ɡ/`, `/h/`, or `/th/`, then put the other noun right after it, with `l` after the `b`." },
+        { anchor: "spans.md#pos", quote: "Write `bl` before the bracket, as you write `bl-` on a word, and put the span right after its host." },
+        { anchor: "spans.md#pos", quote: "With `@` it is the person or the work with that name, and with no mark it is the foreign word, used as a noun:" },
       ],
-      accept: [{ text: "zodozel vezuvel hewem blazozon.", teach: true }, "zodozel gelazem blazozon vowurol.", "zazozon thezem blozulul vowurol.", "zazozon hewem blodozel blogozel bal vezuvel."],
+      accept: [
+        { text: "zodozel vezuvel hewem blazozon.", teach: true },
+        "zodozel gelazem blazozon vowurol.",
+        "zazozon thezem blozulul vowurol.",
+        "zazozon hewem blodozel blogozel bal vezuvel.",
+        // A span as the `bl-` word's body; the `hewem` one is a short reply, so it has a sentence before it.
+        "zanaxageran gorel bl<loans>.",
+        "zazozon vowurol. zanaxageran hewem bl<loans>.",
+        "zazozon gorel bl@<Sam>.",
+        "zazozon gorel bl@<Sam Smith>.",
+        "zexual bl@<Sam> vezuvel.",
+      ],
       reject: [],
     },
     // `hewem` *like*, the `/h/` form of the likeness overlay (`lexicon-overlays.csv`, kind `likeness`).

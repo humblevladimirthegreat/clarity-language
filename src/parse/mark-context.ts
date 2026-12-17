@@ -526,11 +526,12 @@ function hostedType(token: IToken, before: IToken[], after: IToken[]): TokenType
   if (tokenIs(token, B) && isRankNounJoin(host) && scaleNumberAhead(token)) return BScale;
   const locked = !!(token.payload as LexWord | undefined)?.bl;
   // A hooked join's landmark: one `bl-` word, never a list (hooked-joins.md#hooked-joins). An `/h/` one hosts as any `/h/` word.
-  if (locked && tokenIs(token, B, JoinB) && isHookedNounJoin(host)) {
+  // The `bl-` word is a noun, a join blank or a span (spans.md#pos: `gorel bl@<Sam>`), here and after a host below.
+  if (locked && tokenIs(token, B, JoinB, WritingSpanB) && isHookedNounJoin(host)) {
     return (token.payload as LexWord | undefined)?.family.kind === "number" ? HostedBNumber : HostedBNoun;
   }
   // A `bl-` join blank (`hewom blar`, `thebam blar`) completes its host like a `bl-` noun.
-  if (locked && tokenIs(token, B, JoinB) && (tokenIs(host, H, G, Amount, Factor, HScale, HZone) || isScopeThoVerb(host))) {
+  if (locked && tokenIs(token, B, JoinB, WritingSpanB) && (tokenIs(host, H, G, Amount, Factor, HScale, HZone) || isScopeThoVerb(host))) {
     if (!isScopeThoVerb(host) && joinClosesAhead(after)) return HostedBJoined;
     return (token.payload as LexWord | undefined)?.family.kind === "number" ? HostedBNumber : HostedBNoun;
   }
