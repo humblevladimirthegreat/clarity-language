@@ -1,8 +1,8 @@
 diff --git a/docs/grammar/intermediate/sentence-linkers.md b/docs/grammar/intermediate/sentence-linkers.md
-index 6984ff011..11193aa8d 100644
+index 7f458b72a..a7f7d3828 100644
 --- a/docs/grammar/intermediate/sentence-linkers.md
 +++ b/docs/grammar/intermediate/sentence-linkers.md
-@@ -92,7 +92,7 @@ The `e` joins `xel`, `xem`, `xer` and `xen` can't start a sentence. The sentence
+@@ -93,7 +93,7 @@ The `e` joins `xel`, `xem`, `xer` and `xen` can't start a sentence. The sentence
  A [discourse hook](/hooks#discourse-hooks), the hook at the front of a sentence that says how the sentence connects to what was said before, isn't an `/x/` word. It has no first letter, and it uses the hook endings. Hook `-n` titles a [proper-name phrase](/proper-names#titled-phrases).
  
  ### What carries past a period {#past-a-period}
@@ -11,7 +11,7 @@ index 6984ff011..11193aa8d 100644
  
  When you say several sentences in a row, the listener needs to hear where each one ends, and whether the next is still the same statement, question, or command. In writing, a **period** closes the sentence body, whatever the speech act. In speech you leave a **rest** there: one silent beat.
  
-@@ -146,7 +146,7 @@ Four kinds of word read the sentence right before them, whoever said it: each ta
+@@ -147,7 +147,7 @@ Four kinds of word read the sentence right before them, whoever said it: each ta
  
  A written statement word before a linker doesn't change which sentence the linker reads. *By the way* is itself a linker, so it reads the sentence before as the others do.
  
@@ -46,18 +46,9 @@ index 90b50aab6..98df02b57 100644
  Your frame is the channel, the holder, or NOTIONAL that you put on a claim and that your later statements keep. It applies only to statements. A question neither takes it nor ends it, so it applies again to your next statement:
  
 diff --git a/src/grammar/dependents/linkers.ts b/src/grammar/dependents/linkers.ts
-index 45d9403b9..570dae19a 100644
+index c1b2665fd..9479411e0 100644
 --- a/src/grammar/dependents/linkers.ts
 +++ b/src/grammar/dependents/linkers.ts
-@@ -26,7 +26,7 @@ export const grammar = {
-       accept: [
-         "zalazun veruvol. xezem zazozon vowurol.",
-         "zalazun veruvol. al xezem zazozon vowurol.",
--        "yel xavedam zawan vebal.",
-+        "zalazun veruvol. yel xavedam zawan vebal.",
-         "xazozon. xezem zalazun veruvol.",
-       ],
-       reject: [
 @@ -57,6 +57,56 @@ export const grammar = {
        accept: ["zalazun veruvol. xevewom.", "zalazun veruvol. xavedam.", "zalazun veruvol. xezem zazozon vowurol."],
        reject: ["zalazun veruvol. xezem.", "zalazun veruvol. xrodol."],
@@ -116,7 +107,7 @@ index 45d9403b9..570dae19a 100644
      // root (`xugorol` = `x-clock`), so the reservation is of a reading, with no spelling (as `reserved.roleHookedPart`,
      // roles/core.ts).
 diff --git a/src/grammar/fill-ask.ts b/src/grammar/fill-ask.ts
-index 058d44d40..f695bf0fc 100644
+index b2d0817cc..a3f7aff39 100644
 --- a/src/grammar/fill-ask.ts
 +++ b/src/grammar/fill-ask.ts
 @@ -138,11 +138,11 @@ export const grammar = {
