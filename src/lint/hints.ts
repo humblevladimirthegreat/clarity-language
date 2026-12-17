@@ -16,7 +16,7 @@ export const LINT_HINTS = {
   lookAlike:
     "Keep roots apart only in the middle vowel out of nearby checkpoints. A swapped word must still fit each item: reread them, and rewrite any that the new word makes false or odd (docs/meta/translation-exercises.md#look-alikes).",
   checkpointInventory:
-    "Give every sitting `checkpoint` front matter (its allowlist row) with its status and setting, and keep settings unique; a **generate** page needs its checkpoint written (docs/meta/procedures/drill-generation.md#allowlist).",
+    "Give every sitting `checkpoint` front matter (its allowlist row) with its status and setting, and keep settings unique; write each `path` from the reading order with `npm run allowlist -- --write`; a **generate** page needs its checkpoint written (docs/meta/procedures/drill-generation.md#allowlist).",
   levelReview:
     "One item per stage checkpoint, each ending with a **Rule:** link to its section (docs/meta/translation-exercises.md#level-reviews).",
   learningOrder:

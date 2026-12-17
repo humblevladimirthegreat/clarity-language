@@ -86,6 +86,33 @@ export function loadAllowlist(grammarDir: string = GRAMMAR_DIR): AllowlistRow[] 
   return allowlistRows(pages).sort((a, b) => a.file.localeCompare(b.file));
 }
 
+/**
+ * Each sitting's `checkpoint.path` (docs/meta/learning-levels.md#cross-doc-path): its place, from 1, among
+ * `sittings`, the stage pages of all three bands in reading order with no orientation page and no level review.
+ */
+export function sittingPaths(sittings: readonly string[]): Map<string, number> {
+  return new Map(sittings.map((page, i) => [page, i + 1]));
+}
+
+/**
+ * `markdown` with its `checkpoint.path` set to `path`, a new key going first in the entry; unchanged when the
+ * page has no `checkpoint` or already has that path. `npm run allowlist -- --write` writes every sitting's.
+ */
+export function withCheckpointPath(markdown: string, path: number): string {
+  const cp = readFrontMatter(markdown)[checkpointFrontMatter.id!];
+  if (!cp || typeof cp !== "object" || String((cp as Record<string, unknown>)["path"]) === String(path)) return markdown;
+  // A line edit, not a YAML round trip, so the entry's folded notes keep their wrapping.
+  const lines = markdown.split("\n");
+  const end = lines.indexOf("---", 1);
+  const start = lines.indexOf(`${checkpointFrontMatter.id!}:`);
+  if (lines[0] !== "---" || start < 1 || start > end) throw new Error("`checkpoint` front matter is not a block map");
+  let at = start + 1;
+  while (at < end && lines[at]!.startsWith("  ") && !lines[at]!.startsWith("  path:")) at++;
+  if (at < end && lines[at]!.startsWith("  path:")) lines[at] = `  path: ${path}`;
+  else lines.splice(start + 1, 0, `  path: ${path}`);
+  return lines.join("\n");
+}
+
 const NONE = "—";
 const cell = (value: string) => value || NONE;
 const statusCell = (status: string) => (status === "skip" ? status : `**${status}**`);

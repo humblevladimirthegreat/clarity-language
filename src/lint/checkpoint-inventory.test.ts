@@ -17,20 +17,20 @@ const recipeTable = `## Settings
 | \`say-x.md\` | \`#x-practice\` | a harbor | \`b.md\` |
 `;
 
-const row = (file: string, band: AllowlistRow["band"], status: string, setting = "", notes = ""): AllowlistRow => ({
+const row = (file: string, band: AllowlistRow["band"], status: string, setting = "", notes = "", path = ""): AllowlistRow => ({
   file,
   band,
   status,
   setting,
   introduces: "",
-  path: "",
+  path,
   notes,
 });
 const rows: AllowlistRow[] = [
   row("purpose.md", "beginner", "skip", "", "orientation"),
-  row("a.md", "beginner", "exists", "a bank"),
-  row("b.md", "intermediate", "exists", "a harbor"),
-  row("c.md", "advanced", "skip", "", "no translation"),
+  row("a.md", "beginner", "exists", "a bank", "", "1"),
+  row("b.md", "intermediate", "exists", "a harbor", "", "2"),
+  row("c.md", "advanced", "skip", "", "no translation", "3"),
 ];
 const withRow = (file: string, change: Partial<AllowlistRow>) => rows.map((r) => (r.file === file ? { ...r, ...change } : r));
 
@@ -64,6 +64,14 @@ describe("practiceSettings / recipeBlocks", () => {
 describe("lintCheckpointInventory", () => {
   it("passes a consistent inventory", () => {
     assert.deepEqual(details({ rows, recipeTable, pages, recipes }), []);
+  });
+
+  it("flags a path that is not the sitting's reading-order position", () => {
+    const out = details({ rows: withRow("b.md", { path: "7" }).map((r) => (r.file === "c.md" ? { ...r, path: "" } : r)), recipeTable, pages, recipes });
+    assert.deepEqual(out, [
+      "`b.md` `path` 7 is not its reading-order position 2: run `npm run allowlist -- --write`",
+      "`c.md` `path` (none) is not its reading-order position 3: run `npm run allowlist -- --write`",
+    ]);
   });
 
   it("flags a sitting with no row and a row for no sitting", () => {

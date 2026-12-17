@@ -3,7 +3,8 @@
  * `checkpoint` front matter (its allowlist row, read by `./allowlist.ts`) says whether it has a checkpoint.
  *
  * - Every sitting has an allowlist row, and every page with one is a sitting or an orientation page (always
- *   **skip**).
+ *   **skip**). A sitting's `path` is its reading-order position (`sittingPaths`; docs/meta/learning-levels.md#cross-doc-path),
+ *   which `npm run allowlist -- --write` writes.
  * - **exists**: the page has exactly one `### Practice`, with a **Setting:** line equal to the
  *   row's `setting`. **skip**: no Practice, no `setting`, and a reason in `notes`.
  *   **generate**: the checkpoint is still to write, so it fails.
@@ -11,7 +12,7 @@
  *   count). Each recipe-track practice block (`say-*.md`) has a row in the recipe table; it may
  *   share a setting only with the stage page its **From** cell names.
  */
-import type { AllowlistRow } from "./allowlist.js";
+import { sittingPaths, type AllowlistRow } from "./allowlist.js";
 import type { Band } from "./learning-order.js";
 import { grammarHeadings } from "./grammar-anchors.js";
 import { practiceRanges } from "./practice-sections.js";
@@ -137,6 +138,7 @@ export function lintCheckpointInventory(input: {
   const meta = (line: number, detail: string) => findings.push({ file: META, line, detail });
   const pages = new Map(input.pages.map((p) => [p.page, p]));
   const rowsByFile = new Map(input.rows.map((row) => [row.file, row]));
+  const paths = sittingPaths(input.pages.map((p) => p.page));
 
   for (const p of input.pages) {
     if (!rowsByFile.has(p.page)) {
@@ -157,6 +159,10 @@ export function lintCheckpointInventory(input: {
     if (!page) {
       at(`\`${file}\` is not a sidebar sitting: drop its \`checkpoint\`, or move it to the page that now holds this checkpoint`);
       continue;
+    }
+    const path = paths.get(file)!;
+    if (row.path !== String(path)) {
+      at(`\`${file}\` \`path\` ${row.path || "(none)"} is not its reading-order position ${path}: run \`npm run allowlist -- --write\``);
     }
     const practices = page.settings.length;
     if (row.status === "exists") {
