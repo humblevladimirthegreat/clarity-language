@@ -340,8 +340,9 @@ export const grammar = {
       reject: [{ text: "zazozon ovam vowurol.", rejection: "citationInClause" }],
     },
     {
-      // `hezem` + a `bl-` noun that is no stand-in or number, with no grounds stand-in after an offset. Its site's code,
-      // `RETIRED.retiredDespiteHinge` (run by enforceRetiredHUnit in enforce-retired.ts), still runs it.
+      // `hezem` + a `bl-` noun that is no stand-in and no number word (a noun with a numeric prefix is a noun). Its site's
+      // code, `RETIRED.retiredDespiteHinge` (run by enforceRetiredHUnit in enforce-retired.ts), still runs it: the partner
+      // kind `standIn` is the forward stand-ins only, where the code also lets a back or a named one pass (`hezem blarth`).
       id: "retiredDespiteHinge",
       shape: "partner",
       rejection: "retiredDespiteHinge",
@@ -351,10 +352,9 @@ export const grammar = {
         need: "forbidden",
         adjacent: true,
         slot: {},
-        grounds: false,
         except: [
           { host: { letters: ["h"], root: "eze", endings: ["m"] }, partner: { kind: "standIn" } },
-          { host: { letters: ["h"], root: "eze", endings: ["m"] }, partner: { body: {} } },
+          { host: { letters: ["h"], root: "eze", endings: ["m"] }, partner: { family: ["number"] } },
         ],
       },
       status: "closed",
@@ -363,7 +363,7 @@ export const grammar = {
       message: "`hezem` (whereas) takes no `bl-` noun: despite weighs a thing against an expectation, which is in a mind, so it is `thezem` + a `bl-` noun",
       cite: { anchor: "dependents.md#hinges", quote: "It describes the events themselves, so it's the same root on `/h/`: **`hezem blarl`**, always with a sentence after it." },
       accept: ["zazozon vowurol hezem blarl zalazun veruvol.", "zazozon vowurol thezem blalazun.", "zazozon vowurol hezel blalazun."],
-      reject: ["zazozon vowurol hezem blalazun.", "zazozon vowurol hezem blozulul."],
+      reject: ["zazozon vowurol hezem blalazun.", "zazozon vowurol hezem blozulul.", "zazozon vowurol hezem blrubaxezuyol."],
     },
   ],
   prose: {

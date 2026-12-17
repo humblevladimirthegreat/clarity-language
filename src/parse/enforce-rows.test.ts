@@ -870,19 +870,21 @@ describe("enforce-rows: a hosted partner's amount and grounds (Partner.amount, P
   const forbidden = { side: "after", need: "forbidden", adjacent: true } as const;
 
   it("channelOffsetSign as its row would state it: the offset is the /b/ when it is a number, else the amount after it", () => {
-    const signed = { body: { sign: ["+" as const] } };
+    const signed = { family: ["number" as const], body: { sign: ["+" as const] } };
     const row = after("channelOffsetSign", "channelOffsetSign", [{ letters: ["th"], set: "parser.MEMORY_CHANNELS" }], { ...forbidden, slot: signed, amount: signed });
     const thevum = word("thevum");
     assert.equal(raised(() => readAfterRow(row, { word: thevum, after: word("blugorum"), amount: word("gragel") }, tables)), "channelOffsetSign");
     assert.equal(raised(() => readAfterRow(row, { word: thevum, after: word("blugorum"), amount: word("grugel") }, tables)), undefined);
     assert.equal(raised(() => readAfterRow(row, { word: thevum, after: word("brul"), amount: word("gragel") }, tables)), undefined);
     assert.equal(raised(() => readAfterRow(row, { word: thevum, after: word("blugorum") }, tables)), undefined);
+    // A noun with a signed numeric prefix is a noun, and no offset: the slot's `family` names the number word.
+    assert.equal(raised(() => readAfterRow(row, { word: thevum, after: word("blrabaxezuyol") }, tables)), undefined);
     const { amount: _amount, ...noAmount } = row.partner!;
     assert.equal(raised(() => readAfterRow({ ...row, partner: noAmount },{ word: thevum, after: word("blugorum"), amount: word("gragel") }, tables)), undefined);
   });
 
   it("intentionHost as its row would state it: an except pair's amount, a number after a /b/ that is none", () => {
-    const offset = { partner: { body: {} }, amount: { body: {} } };
+    const offset = { partner: { family: ["number" as const] }, amount: { family: ["number" as const] } };
     const row = after("intentionHost", "intentionHost", [{ letters: ["th"], set: "overlay.plan" }, { letters: ["th"], set: "overlay.decision" }], {
       ...forbidden,
       slot: {},
@@ -890,10 +892,12 @@ describe("enforce-rows: a hosted partner's amount and grounds (Partner.amount, P
     });
     assert.equal(raised(() => readAfterRow(row, { word: word("thagom"), after: word("blugorum"), amount: word("grugel") }, tables)), undefined);
     assert.equal(raised(() => readAfterRow(row, { word: word("thagom"), after: word("blugorum") }, tables)), "intentionHost");
+    assert.equal(raised(() => readAfterRow(row, { word: word("thagom"), after: word("blral") }, tables)), undefined);
+    assert.equal(raised(() => readAfterRow(row, { word: word("thagom"), after: word("blrubaxezuyol") }, tables)), "intentionHost");
     assert.equal(raised(() => readAfterRow(row, { word: word("thogem"), after: word("blugorum"), amount: word("grugel") }, tables)), "intentionHost");
   });
 
-  it("retiredDespiteHinge's grounds clause as its row would state it: a /b/ after an offset is no partner", () => {
+  it("a partner's grounds clause, which no row states today: a /b/ after an offset is no partner", () => {
     const row = after("retiredDespiteHinge", "retiredDespiteHinge", [{ letters: ["h"], root: "eze" }], { ...forbidden, slot: {}, grounds: false });
     const hezem = word("hezem");
     assert.equal(raised(() => readAfterRow(row, { word: hezem, after: word("blalazun") }, tables)), "retiredDespiteHinge");

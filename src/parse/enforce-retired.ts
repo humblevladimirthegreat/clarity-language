@@ -25,13 +25,14 @@ type Retired = { decision: string; hUnit: (unit: HUnit) => boolean };
  */
 export const RETIRED: Record<RetiredId, Retired> = {
   // WHEREAS hosts no noun: *despite* weighs a thing against an expectation, and an expectation is in a mind, so it is
-  // `thezem` + a `bl-` noun only (dependents.md#hinges). `hezem` takes a stand-in.
+  // `thezem` + a `bl-` noun only (dependents.md#hinges). `hezem` takes a stand-in, forward, back or named, or a number
+  // word; a noun with a numeric prefix is a noun. No stand-in follows an offset here (`blNoHost` rejects it first).
   retiredDespiteHinge: {
     decision: "D-76",
     hUnit: (unit) => {
       const bound = unit.hosted?.bound;
       if (unit.word.pos !== "h" || unit.word.overlay?.gloss !== "whereas" || !bound) return false;
-      return !(unit.hosted?.grounds || standInKind(bound) || bound.family.kind === "number");
+      return !(standInKind(bound) || bound.family.kind === "number");
     },
   },
 };

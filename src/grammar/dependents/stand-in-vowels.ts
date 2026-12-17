@@ -149,8 +149,9 @@ export const grammar = {
       accept: ["zazozon vowurol xal zalazun vehohel."],
       reject: ["xarl", "xorl", "xerl", "xurl", "xarm", "xorm", "xerm", "xurm"],
     },
-    // A `u` stand-in after a hinge: only `blurl` / `blurm`, and only after the so-that hinge (`ovam`, `oval`) or the if
-    // hinge (`ohem`), on any letter. Its site (`enforceHostedStandIn`, src/parse/enforce-structure.ts) runs this row.
+    // `blurl` / `blurm` after a hinge: only after the so-that hinge (`ovam`, `oval`) or the if hinge (`ohem`). Its site
+    // (`enforceHostedStandIn`, src/parse/enforce-structure.ts) runs this row on a hinge, and then throws `standInHost`
+    // for a stand-in that is no `bl-` word, so a `u` stand-in on another letter (`thovam durl`, `thahum burl`) is that row's.
     {
       id: "standInHostUndo",
       shape: "partner",
@@ -160,14 +161,14 @@ export const grammar = {
         side: "after",
         need: "forbidden",
         adjacent: true,
-        slot: { kind: "standIn", root: "u" },
+        slot: { letters: ["b"], bl: true, kind: "standIn", root: "u" },
         except: [
-          { host: { set: "overlay.clauseHinge", root: "ova", endings: ["m", "l"] }, partner: { letters: ["b"], kind: "standIn", root: "u" } },
-          { host: { set: "overlay.clauseHinge", root: "ohe", endings: ["m"] }, partner: { letters: ["b"], kind: "standIn", root: "u" } },
+          { host: { set: "overlay.clauseHinge", root: "ova", endings: ["m", "l"] }, partner: { letters: ["b"], bl: true, kind: "standIn", root: "u" } },
+          { host: { set: "overlay.clauseHinge", root: "ohe", endings: ["m"] }, partner: { letters: ["b"], bl: true, kind: "standIn", root: "u" } },
         ],
       },
       status: "allowed",
-      message: "burl follows only the so-that hinge thovam or the if hinge thohem",
+      message: "`blurl` follows only the so-that hinge `thovam` or the if hinge `thohem`",
       cite: [
         { anchor: "stand-in-vowels.md#stand-in", quote: "There are two exceptions, both with **`blurl`**: `thovam blurl` (*so that … not*) and `thohem blurl` (*unless*)." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "English *unless* is *if … not*: keep the *if* hinge `thohem` and use `blurl` after it in the same way." },
@@ -184,8 +185,9 @@ export const grammar = {
       reject: [
         "zazozon vowurol thahum blurl zalazun vezuvel.",
         "zazozon vowurol thahum blurm zalazun vezuvel.",
-        "zazozon vowurol thovam durl zalazun vezuvel.",
         "zazozon vowurol thohel blurl zalazun vezuvel.",
+        { text: "zazozon vowurol thovam durl zalazun vezuvel.", rejection: "standInHost" },
+        { text: "zazozon vowurol thahum burl zalazun vezuvel.", rejection: "standInHost" },
       ],
     },
     // ---- the unpicked marker on a stand-in (`enforceUnpicked`, src/parse/enforce-word.ts) ----

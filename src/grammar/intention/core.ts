@@ -128,7 +128,8 @@ export const grammar = {
     // ---- reservation (§ Role-letter structure) ----
     {
       // WANT, PLAN or DECISION hosting a `/b/`, but a number offset on WANT or PLAN: the hosted `/b/`, or the amount after
-      // a `/b/` that is no number. Its site, `enforceIntentionHost` (enforce-structure.ts, every `hUnit`), runs this row.
+      // a `/b/` that is no number. The offset is a number word (`family`): a noun with a numeric prefix is a noun.
+      // Its site, `enforceIntentionHost` (enforce-structure.ts, every `hUnit`), runs this row.
       id: "intentionHost",
       shape: "partner",
       rejection: "intentionHost",
@@ -143,8 +144,8 @@ export const grammar = {
         adjacent: true,
         slot: {},
         except: [
-          { host: { letters: ["th"], set: "overlay.want" }, partner: { body: {} }, amount: { body: {} } },
-          { host: { letters: ["th"], set: "overlay.plan" }, partner: { body: {} }, amount: { body: {} } },
+          { host: { letters: ["th"], set: "overlay.want" }, partner: { family: ["number"] }, amount: { family: ["number"] } },
+          { host: { letters: ["th"], set: "overlay.plan" }, partner: { family: ["number"] }, amount: { family: ["number"] } },
         ],
       },
       status: "closed",
@@ -172,6 +173,7 @@ export const grammar = {
         { text: "zazozon thogem blugorum grugel vowurol.", rejection: "intentionHost" },
         { text: "zanal thalom blalazun zuol garolem.", rejection: "intentionHost" },
         { text: "zanal thagom blalazun zuol garolem.", rejection: "intentionHost" },
+        { text: "zanal thalom blrubaxezuyol zuol garolem.", rejection: "intentionHost" },
       ],
     },
     {
