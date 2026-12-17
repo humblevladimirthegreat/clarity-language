@@ -12,6 +12,7 @@ import { passFiles } from "../find/pass.js";
 import { collectFileSpans } from "../find/walk.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { tmpPath, tmpRel } from "../tmp-paths.js";
+import type { WholeExample } from "./self-answer.js";
 import { translate } from "./translate.js";
 import type { Frame, Reading, Term } from "./types.js";
 
@@ -51,6 +52,8 @@ export type Walk = {
   unnamed: string[];
   /** Every reading left out, by example. */
   left: WalkLeft[];
+  /** The examples of one reading the translator took whole, which the self-answer check of `npm run sweep` asks about (`self-answer.ts`). */
+  whole: WholeExample[];
 };
 
 /** Each grammar example under `docs/grammar` that has readings, with its file: the walk `npm run sweep` and `npm run scope-report` share. */
@@ -78,7 +81,7 @@ export function writeSnapshot(name: string, data: unknown): string {
 
 /** Walk the grammar examples under `docs/grammar` through `translate()`. */
 export function walkAccounting(tables: ClassifyTables): Walk {
-  const walk: Walk = { kept: 0, silent: [], threw: [], unnamed: [], left: [] };
+  const walk: Walk = { kept: 0, silent: [], threw: [], unnamed: [], left: [], whole: [] };
   forEachExample(tables, (file, example) => {
     let t: ReturnType<typeof translate>;
     try {
@@ -109,6 +112,8 @@ export function walkAccounting(tables: ClassifyTables): Walk {
       walk.left.push({ file, text: example.text, reading: l.reading, reason: l.reason, key, unused: l.unused ?? [] });
       if (l.reason === "unused" && !l.unused?.length) walk.unnamed.push(`${file}: ${example.text}: unused names its parts`);
     }
+    const only = example.readings.length === 1 ? example.readings[0] : undefined;
+    if (only && !t.left.length && t.readings.includes(only.id)) walk.whole.push({ file, text: example.text, reading: only });
   });
   return walk;
 }

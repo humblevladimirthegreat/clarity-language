@@ -4,6 +4,7 @@
  * (scripts/round-trip.ts), on the shared table, diff and `--texts` helpers. Pure; the scripts do the I/O.
  */
 import type { Walk } from "../../src/interpret/accounting-walk.js";
+import type { SelfAnswer } from "../../src/interpret/self-answer.js";
 
 /** Where `sweep --save` writes its counts, under a checkout's root. */
 export const SWEEP_SAVE_REL = "tmp/state/sweep-accounting.json";
@@ -18,8 +19,19 @@ export function sweepSaveFile(root: string, exists: (path: string) => boolean, o
   return { path: `${owner}/${SWEEP_SAVE_REL}`, parent: true };
 }
 
-/** Three tables of counts: `left` by `"<reason> <key>"`, `unused` by the key of each unused part, `threw` by message. */
-export type SweepCounts = { kept: number; left: Record<string, number>; unused: Record<string, number>; threw: Record<string, number> };
+/**
+ * The tables of counts: `left` by `"<reason> <key>"`, `unused` by the key of each unused part, `threw` by message;
+ * `tried` by self-answer check (`asserted`, `denied`), and `self` the self-answer misses by `"<check>:<verdict> <key>"`
+ * (src/interpret/self-answer.ts). A save from before the self-answer counts has no `tried` or `self`.
+ */
+export type SweepCounts = {
+  kept: number;
+  left: Record<string, number>;
+  unused: Record<string, number>;
+  threw: Record<string, number>;
+  tried?: Record<string, number>;
+  self?: Record<string, number>;
+};
 
 /** Count one more under `key`. */
 export const bump = (table: Record<string, number>, key: string): void => {
@@ -32,13 +44,22 @@ export function partKey(text: string): string {
   return m?.[2] ?? m?.[1] ?? text;
 }
 
-export function countWalk(walk: Pick<Walk, "kept" | "left" | "threw">): SweepCounts {
+/** A self-answer miss's table key: `"<check>:<verdict> <key>"`. */
+export const selfKey = (miss: SelfAnswer["misses"][number]): string => `${miss.check}:${miss.verdict} ${miss.key}`;
+
+/** The walk's counts, and the self-answer check's when it ran. */
+export function countWalk(walk: Pick<Walk, "kept" | "left" | "threw">, selfAnswer?: SelfAnswer): SweepCounts {
   const counts: SweepCounts = { kept: walk.kept, left: {}, unused: {}, threw: {} };
   for (const l of walk.left) {
     bump(counts.left, `${l.reason} ${l.key}`);
     for (const text of l.unused) bump(counts.unused, partKey(text));
   }
   for (const t of walk.threw) bump(counts.threw, t.message);
+  if (selfAnswer) {
+    counts.tried = { ...selfAnswer.tried };
+    counts.self = {};
+    for (const miss of selfAnswer.misses) bump(counts.self, selfKey(miss));
+  }
   return counts;
 }
 
@@ -60,7 +81,7 @@ export function diffTable(table: string, before: Record<string, number> | undefi
 export function diffCounts(before: SweepCounts, after: SweepCounts): Change[] {
   const out: Change[] = [];
   if (before.kept !== after.kept) out.push({ table: "kept", key: "readings kept", before: before.kept, after: after.kept });
-  for (const table of ["left", "unused", "threw"] as const) out.push(...diffTable(table, before[table], after[table]));
+  for (const table of ["left", "unused", "threw", "tried", "self"] as const) out.push(...diffTable(table, before[table], after[table]));
   return out;
 }
 
@@ -97,6 +118,11 @@ export function formatCounts(counts: SweepCounts): string[] {
   const threw = byCount(counts.threw);
   lines.push("", `translate() threw: ${total(threw)}`);
   for (const [message, n] of threw) lines.push(`  ${String(n).padStart(5)}  ${message}`);
+  if (counts.tried) {
+    const tried = Object.entries(counts.tried).map(([check, n]) => `${check} ${n}`).join(", ");
+    lines.push("", `self-answer, tried: ${tried}; missed: ${total(byCount(counts.self ?? {}))}`);
+    lines.push(...formatGrouped(counts.self ?? {}, (group) => `self-answer, ${group}`));
+  }
   return lines;
 }
 
@@ -128,6 +154,22 @@ export function textsFor(left: readonly Walk["left"][number][], keys: readonly s
   }
   return collectTexts(hits);
 }
+
+/**
+ * The self-answer misses behind each key (`--texts`): a key matches a miss's check (`asserted`), its check and verdict
+ * (`asserted:unknown`), or its reading's key or a type that heads it. Each row's key is the miss's table key.
+ */
+export function selfTexts(misses: SelfAnswer["misses"], keys: readonly string[]): KeyText[] {
+  const hits: { key: string; text: string; file: string }[] = [];
+  for (const miss of misses) {
+    if (keys.some((k) => k === miss.check || k === `${miss.check}:${miss.verdict}` || names(k, miss.key))) hits.push({ key: selfKey(miss), text: miss.text, file: miss.file });
+  }
+  return collectTexts(hits);
+}
+
+/** True when a `--texts` key could name a self-answer miss of an example whose reading has key `key`. */
+export const selfKeyNamed = (keys: readonly string[], key: string): boolean =>
+  keys.some((k) => names(k, key) || /^(asserted|denied)(:|$)/.test(k));
 
 /**
  * Hits of example texts under keys, counted: one row per key and text, with the first hit's file; grouped by key, then

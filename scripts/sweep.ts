@@ -1,8 +1,8 @@
 /**
  * The translation accounting sweep: walks every grammar example through `translate()` (the walk
  * `src/interpret/accounting.test.ts` runs, from `src/interpret/accounting-walk.ts`) and prints the readings left out by
- * reason and frame key, the unused parts by part key, and the examples where `translate()` threw. It is not the reader
- * coverage sweep (`src/interpret/sweep.test.ts`).
+ * reason and frame key, the unused parts by part key, the examples where `translate()` threw, and the self-answer
+ * misses (`src/interpret/self-answer.ts`). It is not the reader coverage sweep (`src/interpret/sweep.test.ts`).
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -11,7 +11,7 @@ import { dirname } from "node:path";
 import { defineCli } from "../src/define-cli.mjs";
 import { TMP_ROOT, tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { harnessLockPath, hasFlock, holdHarnessLock, recordHarnessRun, unitOwner, waitHarnessRun } from "./lib/heavy-lock.mjs";
-import { countWalk, diffCounts, formatCounts, formatDiff, formatTexts, sweepSaveFile, textsFor, type SweepCounts } from "./lib/sweep.ts";
+import { countWalk, diffCounts, formatCounts, formatDiff, formatTexts, selfKeyNamed, selfTexts, sweepSaveFile, textsFor, type SweepCounts } from "./lib/sweep.ts";
 
 const SAVE = "sweep-accounting.json";
 const ROOT = dirname(TMP_ROOT);
@@ -21,8 +21,11 @@ const RUN_FILE = process.env["SWEEP_RUN_PATH"] || tmpPath("state", "sweep-run.js
 const cli = defineCli({
   summary:
     "The translation accounting sweep: walks every grammar example through `translate()` and prints the readings left\n" +
-    "out by reason and frame key, the unused parts by part key, and the examples where `translate()` threw. It is not\n" +
-    "the reader coverage sweep (`src/interpret/sweep.test.ts`). With no flag it prints the counts.",
+    "out by reason and frame key, the unused parts by part key, and the examples where `translate()` threw. Then the\n" +
+    "self-answer counts: of the examples taken whole, each statement followed by its own yes/no question should answer\n" +
+    "yes, and its denial (`vul` after the verb) followed by the question no; it prints how many each check tried and\n" +
+    "each miss by `<check>:<verdict>` and the reading's first frame key (src/interpret/self-answer.ts). It is not the\n" +
+    "reader coverage sweep (`src/interpret/sweep.test.ts`). With no flag it prints the counts.",
   flags: {
     save: { type: "boolean", help: "write the counts to tmp/state/sweep-accounting.json" },
     diff: {
@@ -40,7 +43,8 @@ const cli = defineCli({
       help:
         "instead of counts, the example texts behind each key (one or more, and no other flag): a left reason\n" +
         "(`fragment`), a frame or part key (`lexReading:standIn`), or a type that heads keys (`edge`); each text with its\n" +
-        "count and file",
+        "count and file. A key also lists the self-answer misses under it, and a check (`asserted`, `denied`) or a check\n" +
+        "and verdict (`asserted:unknown`) lists those misses",
     },
     wait: {
       type: "boolean",
@@ -60,11 +64,19 @@ if (flags.wait) {
 }
 // Loaded after --wait, which needs neither: the interpreter and the parser take seconds to load.
 const { walkAccounting, writeSnapshot } = await import("../src/interpret/accounting-walk.js");
+const { checkSelfAnswer, selfAnswerKey } = await import("../src/interpret/self-answer.js");
 const { loadDefaultTables } = await import("../src/parse/default-tables.js");
+const tables = loadDefaultTables();
 if (flags.texts) {
   if (given.length > 1) cli.refuse("--texts takes one or more keys and no other flag");
   const textKeys = flags.texts;
-  console.log(formatTexts(textsFor(walkAccounting(loadDefaultTables()).left, textKeys), textKeys).join("\n"));
+  const walk = walkAccounting(tables);
+  // Only the examples a key could name go through the solver, so a left key's texts come at the walk's cost.
+  const self = selfTexts((await checkSelfAnswer(walk.whole.filter((w) => selfKeyNamed(textKeys, selfAnswerKey(w.reading))), tables)).misses, textKeys);
+  const left = textsFor(walk.left, textKeys);
+  const lines = left.length || !self.length ? formatTexts(left, textKeys, { counted: "left", none: "left reading or self-answer miss" }) : [];
+  if (self.length) lines.push(...formatTexts(self, textKeys, { counted: "missed", none: "self-answer miss" }));
+  console.log(lines.join("\n"));
   process.exit(0);
 }
 const { save, diff } = flags;
@@ -98,7 +110,8 @@ if (diff) {
   await holdHarnessLock(ROOT, "sweep");
   recordHarnessRun(RUN_FILE);
 }
-const counts = countWalk(walkAccounting(loadDefaultTables()));
+const walk = walkAccounting(tables);
+const counts = countWalk(walk, await checkSelfAnswer(walk.whole, tables));
 if (before) {
   console.log(formatDiff(diffCounts(before, counts)).join("\n"));
 } else {
