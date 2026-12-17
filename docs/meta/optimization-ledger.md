@@ -49,9 +49,9 @@ Notified is none until the first notice.
 ### heavy-slot-wait
 
 - **Cause:** stories run at once share the one heavy slot, so a phase's baseline, `engine-diff` save and full verify wait for other stories' builds, and the workers start after them; `tips-from_who-knows-what.md` (9.9 minutes) and `tips-from_word-shape-leftovers.md` (17.6 minutes) measured the same cause
-- **Estimate:** about 12.2 critical-path minutes per run, 7 retros, 85.7 critical-path minutes in total (ending-grades-principle 10.2, who-knows-what 9.9, word-shape-leftovers 17.6, bounded-evaluator 19.0, mind-map-view 14.4, vowel-series-principle 8.3, scope-traits-glossary 6.3)
+- **Estimate:** about 11.5 critical-path minutes per run, 8 retros, 92.0 critical-path minutes in total (ending-grades-principle 10.2, who-knows-what 9.9, word-shape-leftovers 17.6, bounded-evaluator 19.0, mind-map-view 14.4, vowel-series-principle 8.3, scope-traits-glossary 6.3, rulings-close-tables-refactor 6.3)
 - **Fix size:** small to medium, `scripts/unit-worktree.ts`, `scripts/verify.ts`, `scripts/engine-diff.ts` and the conductor's and worker's agent files: `unit-worktree add` stops waiting for the phase's start baseline, and a unit reads its parent's baseline at its first check. A second slot gated on free memory does not fit: one heavy run takes about 8 to 10 GB at its peak (`tmp/state/machine-load.jsonl`), and two at once ran the 31 GB machine out of memory on 2026-12-07
-- **Source:** `tips-from_ending-grades-principle.md`, `tips-from_who-knows-what.md`, `tips-from_word-shape-leftovers.md`, `tips-from_bounded-evaluator.md`, `tips-from_mind-map-view.md`, `tips-from_vowel-series-principle.md`, `tips-from_scope-traits-glossary.md`
+- **Source:** `tips-from_ending-grades-principle.md`, `tips-from_who-knows-what.md`, `tips-from_word-shape-leftovers.md`, `tips-from_bounded-evaluator.md`, `tips-from_mind-map-view.md`, `tips-from_vowel-series-principle.md`, `tips-from_scope-traits-glossary.md`, `tips-from_rulings-close-tables-refactor.md`
 - **Notified:** 2026-12-07, 85.7 critical-path minutes
 - **Status:** done
 
@@ -169,6 +169,15 @@ Notified is none until the first notice.
 - **Estimate:** about 60k weighted tokens per run that settles two or more rejections, 1 retro, about 60k weighted tokens in total
 - **Fix size:** small, a flag on an existing script that writes a D-row at its numeric place given its id and cells, or a sentence in `conducting.md#settling-a-decision` on where a D-row goes
 - **Source:** `tips-from_rulings-numbers-special-values.md`
+- **Notified:** none
+- **Status:** open
+
+### worktree-agents-md-reloaded
+
+- **Cause:** phase owners run as subagents of the driver session, whose cwd is the main checkout, so their first Read or Edit under the run worktree adds that worktree's `AGENTS.md` as nested memory, about 7k to 13k tokens of the same text the system prompt already holds, carried to the phase's end; `tips-from_rulings-compounds-pronouns.md` measured it at about 180k weighted (high confidence on the cause, low on which fix works)
+- **Estimate:** about 180k to 250k weighted tokens per run the driver launches owners for, 2 retros, about 430k weighted tokens in total (rulings-compounds-pronouns 180k, rulings-close-tables-refactor 250k)
+- **Fix size:** small, a `claudeMdExcludes` pattern for `.claude/worktrees/*/AGENTS.md` in `.claude/settings.json`, once a `claude -p` owner started inside a worktree is shown to keep its own copy; or launching the driver's owners with the run worktree as their cwd (`scripts/lib/launch-requests.ts`), the runner's machinery; either is for the user
+- **Source:** `tips-from_rulings-compounds-pronouns.md`, `tips-from_rulings-close-tables-refactor.md`
 - **Notified:** none
 - **Status:** open
 
