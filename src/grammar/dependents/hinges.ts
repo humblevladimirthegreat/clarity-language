@@ -32,6 +32,7 @@ export const grammar = {
         { anchor: "dependents.md#hinges", quote: "The pair goes last in the main sentence for the same reason [`darl` does](#dependent-clauses): the sentence `blarl` stands for comes right after it." },
         { anchor: "dependents.md#hinges", quote: "A hinge takes its place in the order from the sentence it links, and that sentence comes right after `blarl`, so the pair counts as last and any other word about the whole claim comes before it." },
         { anchor: "because-and-iff.md#choosing-a-hinge", quote: "A name right after the hinge is a named event or place (a storm, a city), so `thahum blalazun` never means the person Alazun." },
+        { anchor: "fill-ask-jobs.md#why", quote: "*why?* = a condition word + the blank `blar`; the word says the kind of reason: `thahum blar` because of what, `thovam blar` what for (an aim), `thohem blar` under what condition / in what case." },
       ],
       accept: [
         { text: "zazozon vozuyel thahum blarl zalazun vowurol.", teach: true },
@@ -83,6 +84,8 @@ export const grammar = {
       cite: [
         { anchor: "dependents.md#hinges", quote: "*so that* is your own aim for the event" },
         { anchor: "dependents.md#so-that", quote: "Use the hinge `thovam` with `blarl`, the same pair shape as *because*, and put the outcome in the sentence after `blarl`." },
+        { anchor: "fill-ask-jobs.md#why", quote: "In a statement the aim `thovam` names is the speaker's, even when someone else does the act (dependents.md#so-that); in a question it is the listener's." },
+        { anchor: "fill-ask-jobs.md#why", quote: "With another subject the aim is still the listener's: `yel thovam blar zazozon vowurol.` asks what the listener wants from Azozon's walk, not what Azozon walks for." },
       ],
       accept: [{ text: "zuwen vowurol thovam blarl zalazun vehohel.", teach: true }, { text: "zuwen vowurol thovam blarl zuwen vehohel.", teach: true }, { text: "zazozon vowurol thovam blarl zalazun vehohel.", teach: true }, { text: "thovam blarl", teach: true }],
       reject: [],

@@ -204,6 +204,7 @@ export const grammar = {
         // An IDENTITY pair whose second label is a `/d/` word is no claim, so it is a short reply with no sentence.
         { anchor: "predication.md#identity", quote: "Keep the `bl-` on the second label: with `z` or `d` in its place, the word is a second subject or an object and not a label, and what you wrote is not a sentence." },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "With nothing before it, it has nothing to join: to start a conversation, use a verb, or a subject with a `/ɡ/` word." },
+        { anchor: "predication.md#identity", quote: "a second label on `z` or `d` is not a sentence" },
       ],
       accept: [{ text: "yel zahelan vowurol. har.", teach: true }, { text: "zodozel gelazem.", teach: true }, "zazozon vowurol. azozon. hanurul."],
       reject: ["hanurul.", "zevelal thohem blerulal.", "wal guzemel.", "zazozon vowurol. azozon. azozon. hanurul.", "zazozon balazun darl vezuyol zagayul veruvol.", "zalazun gorel dazozon."],
@@ -243,6 +244,8 @@ export const grammar = {
         { anchor: "fill-ask-roles.md#blank-in-dependent", quote: "In Ageben the blank stays in the inner clause both times (it never moves to the front of the outer sentence), and the stand-in's vowel says which question it belongs to." },
         { anchor: "fill-ask-roles.md#blank-in-dependent", quote: "`derl` (*whether*) is itself question-like, so its blank belongs to it, and the outer `yel` is yes/no." },
         { anchor: "fill-ask-roles.md#blank-in-dependent", quote: "the whole sentence is a statement, with no `yel` at its start." },
+        { anchor: "questions.md#embedded-whether", quote: "*whether* inside a statement = the stand-in `derl` as the object, with the inner question right after it (`zazozon vayebel derl zalazun vowurol.`)." },
+        { anchor: "questions.md#embedded-whether", quote: "The whole sentence is a statement: no `yel` at its start." },
       ],
       accept: [{ text: "zazozon vanam derl zar vowurol.", teach: true }, { text: "yel zawan vanam derl zar vowurol.", teach: true }, { text: "yel zar vanam derl zar vowurol.", teach: true }, { text: "zazozon vayebel derl zalazun vowurol.", teach: true }],
       reject: [],

@@ -40,6 +40,7 @@ export const grammar = {
         { anchor: "predication.md#classification", quote: "With a quality after it, the quality is the predicate" },
         { anchor: "predication.md#existence", quote: "noun + `/ɡ/` word is that one claim whatever the noun's ending" },
         { anchor: "predication.md#identity", quote: "A kind word on `/ɡ/` is kind / role instead" },
+        { anchor: "numbers.md#counts", quote: "without it the count is what the sentence says about the set (`zogozelx gragel.` = the cats number three)" },
       ],
       accept: [{ text: "zazozon gebayol.", teach: true }, { text: "zazozon gamahum.", teach: true }, { text: "zazozon godozel.", teach: true }, { text: "zodozel gonumul gelazem.", teach: true }, { text: "zazozon godozel gelazem.", teach: true }, { text: "zodozel gelazem.", teach: true }, { text: "zodozer gelazem.", teach: true }],
       reject: [],
@@ -166,6 +167,10 @@ export const grammar = {
         { anchor: "predication.md#identity", quote: "A `bl-` word goes right after the word it completes, so keep it next to `gorel`." },
         // A person before `gegunum` + its `bl-` word is a meaning the parser cannot see (grammar-tables.md#settling, rule 2).
         { anchor: "social-ties.md#genitive", quote: "`gegunum` after a person is odd in the same way: `zazozon gegunum blalazun vowurol.` says that Alazun owns Azozon, and people are not owned." },
+        { anchor: "social-ties.md#genitive", quote: "Legal ownership → `gegunum` + B in a `bl-` word (`zodozel gegunum blazozon veruvol.`)" },
+        { anchor: "social-ties.md#social-relations", quote: "Tie root on `/ɡ/` with `-m` (abstract sense) + the other person in a `bl-` word right after it, the same pair as `gewem` + its model; `/b/` = the person the tie points to, the one English puts before *'s* (`zalazun gamayam blazozon.` = Alazun is Azozon's friend)." },
+        { anchor: "social-ties.md#social-relations", quote: "On a noun in a longer sentence: `zazozon dalazun gegobom blazozon vayebel.` Swap the names → the tie runs the other way (`zalazun gegobom blazozon.` vs `zazozon gegobom blalazun.`)." },
+        { anchor: "social-ties.md#social-relations", quote: "any root whose abstract sense is a tie (`gawem` *bound to*)" },
       ],
       noTeaching: {
         "clause.md#extra-nouns": "clause.md#extra-nouns names /ɡ/ as a host letter, but no /ɡ/ relation word is taught by then (gewem comes at relations.md#likeness), so no example here can show a bl- word after a /ɡ/ host.",

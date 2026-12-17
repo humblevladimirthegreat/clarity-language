@@ -37,6 +37,7 @@ export const grammar = {
         { anchor: "joins.md#everything-ua", quote: "`zual godozel dogozel vayebel.` = each dog may see a different cat; `dogozel zual godozel vayebel.` = one cat that every dog sees." },
         { anchor: "joins.md#everything-ua", quote: "a phrase takes part when it brings in a new member" },
         { anchor: "joins.md#everything-ua", quote: "First-mention noun in a statement = the claim holds of one such thing" },
+        { anchor: "clause.md#which-covers-which", quote: "A noun introducing someone or something new (*a dog* on first mention) takes part too: `zodozel thevemem vowurol.` = there is a dog that I doubt is walking; so put stance words before such a noun." },
       ],
       // A join on -r with no items brings one in in a statement under any act (a tone mark on it, a hook's landmark on a
       // noun, one member of a clause join), which the realizer writes (frames-binder.ts).

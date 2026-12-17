@@ -78,6 +78,7 @@ export const grammar = {
         { anchor: "speech-moves.md#turn-edge", quote: "A `/y/` word after the body starts the next turn (#turn-y)." },
         { anchor: "speech-moves.md#continue-x", quote: "an `/x/` word continues the speech move already started instead of starting a new one → the new sentence keeps that move's speech act and takes no act word, not even `yal`." },
         { anchor: "speech-moves.md#continue-x", quote: "Contrast `/y/`: starts a new speech move with its own act: `zodozel vowurol. yel zogozel veruvol.` = A dog walks." },
+        { anchor: "clause-sequence.md#clause-sequence", quote: "an act word on `/y/` goes before the first clause only" },
       ],
       noTeaching: {
         "speech-moves.md#turn-y": "The row only forbids a /y/ word after a turn's body; speech-moves.md#turn-y states it before any /y/ word is taught, and the turn words' own rows show the order it keeps.",
@@ -314,6 +315,7 @@ export const grammar = {
         { anchor: "firm-soft.md#firm-or-soft-act", quote: "Act word = `y` + act vowel + ending; the ending says how firmly you hold the act." },
         { anchor: "firm-soft.md#firm-or-soft-act", quote: "Each soft word takes its vowel's default word order (speech-moves.md#act-word-order): `yem zalazun vowurol.` verb second, `yom vowurol.` verb first." },
         { anchor: "firm-soft.md#act-for-now", quote: "Each `-r` word takes its vowel's default word order: `yar` / `yur` verb late, `yer` verb second, `yor` verb first." },
+        { anchor: "questions.md#question", quote: "the default order puts the verb second, right after the subject" },
       ],
       accept: [
         { text: "yol vowurol.", teach: true },

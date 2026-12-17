@@ -108,6 +108,7 @@ export const grammar = {
         { anchor: "sakes.md#sake-inventory", quote: "Nine sake roots, a closed set; no other root takes the sake form" },
         { anchor: "sakes.md#met", quote: "The root picks the sake: `zohahal gobatham.` (physical)." },
         { anchor: "sakes.md#word-shape", quote: "Sake word = sake root + mid-word `th` + stance vowel + ending." },
+        { anchor: "can-and-cant.md#ability", quote: "Not a sake word: sake root + `th` + vowel (`tha` met, `thu` unmet) vs verb or adjective root + `x` + vowel." },
       ],
       noTeaching: {
         "sakes.md#sake-inventory": "Its sakes.md#sake-inventory cite lists the nine roots; the sake form is taught from sakes.md#met on, so the inventory can show no sake word.",
@@ -149,6 +150,7 @@ export const grammar = {
         { anchor: "sakes.md#word-shape", quote: "On `/ɡ/` after `zazozon` it would describe Azozon." },
         { anchor: "sakes.md#word-shape", quote: "Without mid-word `th` the root keeps its everyday sense" },
         { anchor: "sakes.md#personal-possession", quote: "A sake word on `/ɡ/` also says the noun is yours (no separate word for *my*)" },
+        { anchor: "social-ties.md#genitive", quote: "A sake word on `/ɡ/` also marks the noun as yours (`zanal guwatham.`)." },
       ],
       noTeaching: {
         "sakes.md#sake-inventory": "Its sakes.md#sake-inventory cite lists the nine roots; the sake form is taught from sakes.md#met on, so the inventory can show no sake word.",

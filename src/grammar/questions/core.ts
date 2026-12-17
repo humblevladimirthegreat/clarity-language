@@ -166,6 +166,7 @@ export const grammar = {
         { anchor: "questions.md#fill-ask", quote: "One-noun reply to a blank that asks for a noun (`zar`, `dar`, `bar`) = citation: no role letter." },
         { anchor: "questions.md#fill-ask", quote: "Only the sentence right after the question fills the blank, whoever says it; not a sentence after a goodbye, a reply opening with a sentence linker, or a name inside a quote." },
         { anchor: "questions.md#fill-ask", quote: "a `var` blank takes the verb alone" },
+        { anchor: "fill-ask-jobs.md#what-kind", quote: "Reply = the adjective alone, keeping its letter; only a one-noun answer to a blank that asks for a noun may drop its letter." },
       ],
       accept: ["yel zar vowurol. azozon.", { text: "yel zar vowurol. yal azozon.", teach: true }, "yel zar dar vayebel. zazozon dodozel.", { text: "yel zar vowurol. yul azozon.", teach: true }, { text: "yel bar zazozon vezuyol. alazun.", teach: true }, { text: "yel gar zodozel. gelazem.", teach: true }, { text: "yel var zazozon. vowurol.", teach: true }],
       reject: [],
@@ -294,6 +295,7 @@ export const grammar = {
       message: "a word with no role letter fills no slot, so it is never part of a clause; it stands only as a sentence of its own (`azozon.`)",
       cite: [
         { anchor: "questions.md#fill-ask", quote: "A full-sentence answer uses ordinary role letters." },
+        { anchor: "word-endings.md#citation-forms", quote: "In a sentence, a first letter for the word's role is added." },
       ],
       accept: [{ text: "azozon.", teach: true }, "alon golowon.", { text: "yal azozon.", teach: true }, { text: "yel azozon.", teach: true }, { text: "yul azozon.", teach: true }, { text: "yalazun azozon.", teach: true }],
       reject: ["zazozon vowurol azozol."],

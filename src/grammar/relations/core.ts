@@ -384,6 +384,8 @@ export const grammar = {
         { anchor: "fill-ask-jobs.md#short-replies", quote: "The sentence before must have `om` with a `bl-` word exactly once." },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "If it has none, or two or more, the reply has no place to go and is not a sentence." },
         { anchor: "social-ties.md#genitive", quote: "`om` needs a noun on its left and belongs to the nearest noun before it (after that noun's `/ɡ/` words); after a verb or sentence-first → not a sentence." },
+        { anchor: "fill-ask-jobs.md#whose", quote: "*whose?* = the hook `om` (*used by*) after the thing + the blank `blar`, the same shape as *where?*" },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "with none, or two or more, it is not a sentence, so say the noun again (`zodozel veruvol. zodozel om blazozon.`)." },
       ],
       accept: [{ text: "zodozel om blazozon veruvol.", teach: true }, { text: "zodozel om blalazun veruvol. om blazozon.", teach: true }],
       reject: [

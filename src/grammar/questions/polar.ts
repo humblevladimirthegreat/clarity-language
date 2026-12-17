@@ -172,6 +172,7 @@ export const grammar = {
         { anchor: "questions.md#polar-particle", quote: "`yael` does a different job, taking up an option someone offered, as English *sure* does." },
         { anchor: "polar-inventory.md#the-six-polar-words", quote: "Beginner already used *yes* / *true* (`yaol`), *no* / *false* (`yuol`), and *sure* (`yael`)." },
         { anchor: "questions.md#polar-particle", quote: "`yaol` / `yaom` = the claim matches, or *got it*; `yuol` / `yuom` = the claim does not match; `yael` / `yaem` = take up an offered option, *sure*." },
+        { anchor: "firm-soft.md#firm-or-soft-act", quote: "`yael` takes up a request or offer, after `yom` or `yem` (`yom vowurol zayan. yael.`)." },
       ],
       accept: [{ text: "zazozon vowurol. yaol.", teach: true }, { text: "yol vowurol zawan. yuol.", teach: true }, { text: "yom vowurol zayan. yael.", teach: true }, { text: "yem zayan vowurol. yaem.", teach: true }],
       reject: [],

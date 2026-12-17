@@ -89,6 +89,7 @@ export const grammar = {
         { anchor: "discourse-hooks.md#discourse-placements", quote: "A sentence opening can take a run of discourse hooks, each right after the one before, as many as you need." },
         { anchor: "discourse-hooks.md#discourse-placements", quote: "a discourse hook applies to the linker and the rest of the sentence together" },
         { anchor: "hooks.md#discourse-hooks", quote: "a hook at the front of a sentence = glue" },
+        { anchor: "firm-soft.md#firm-or-soft-act", quote: "A hook (`al` / `am` / …) adds a slot to the turn's opening (speech-moves#turn-edge), right before the act word (`zazozon vowurol. al yom vowurol zayan.`), or before a body that defaults to a statement (`zalazun vowurol. al zazozon vowurol.`)." },
       ],
       accept: [
         { text: "al zalazun vowurol", teach: true },

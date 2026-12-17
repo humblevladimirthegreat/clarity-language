@@ -606,7 +606,7 @@ export const grammar = {
       placement: { scope: "list", positions: [{ name: "join", slot: { letters: ["b"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
       reads: { class: "structure", classKey: "wordFamily:joinMarker", classAnchor: "joins.md#right-close" },
       status: "allowed",
-      cite: { anchor: "joins.md#standalone-phrase", quote: "as an extra noun, `bal` is *nobody*" },
+      cite: [{ anchor: "joins.md#standalone-phrase", quote: "as an extra noun, `bal` is *nobody*" }, { anchor: "fill-ask-jobs.md#where", quote: "Blank vowel: `el blur` where else, `el bler` anywhere." }],
       accept: [{ text: "zazozon vezuyol bal.", teach: true }],
       reject: [],
     },
@@ -703,6 +703,8 @@ export const grammar = {
         { anchor: "joins.md#right-close", quote: "A second same-role noun with a noun or verb of another role between = not a sentence; an `/h/` or `/th/` word between two nouns doesn't end the list" },
         { anchor: "joins.md#right-close", quote: "A new subject with its own verb starts a new clause, after a period or an `x` join." },
         { anchor: "joins.md#right-close", quote: "role-filling `/z/` `/d/` `/b/` `/v/` (one per clause, join required; a second same-role noun or verb = a list has started)" },
+        { anchor: "intention.md#plan", quote: "*Plan to* is PLAN on `/th/`, never a second verb (`vagol` before the verb is wrong)" },
+        { anchor: "predication.md#identity", quote: "a second label on `z` or `d` is not a sentence" },
       ],
       accept: [
         { text: "zazozon zalazun zal vowurol.", teach: true },

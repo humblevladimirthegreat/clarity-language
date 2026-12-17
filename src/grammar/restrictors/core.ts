@@ -79,6 +79,8 @@ export const grammar = {
         { anchor: "restrictors.md#only-when-never-hal", quote: "In Ageben you name each of those times with an **occasion** word, a time or case word on the adverb letter `h`, and then end the list with the restrictor **`hal`**." },
         { anchor: "restrictors.md#restrictors", quote: "On the letter `w`, right before an adjective, a restrictor limits that adjective instead of the whole clause." },
         { anchor: "restrictors.md#on-the-following-adjective-w", quote: "To limit one adjective instead, as in *never sleepy* or *sometimes sleepy*, use the same vowels and endings on the letter `w`, and put the word right before the adjective." },
+        { anchor: "fill-ask-jobs.md#when", quote: "To ask when one adjective holds: `war` right before that adjective (`yel war guzemel zahelan.`)." },
+        { anchor: "label-seams.md#reach-vowels", quote: "When the claim counts: a restrictor on `/w/` immediately before the `/ɡ/` word" },
       ],
       accept: [{ text: "zazozon vowurol herulal hal.", teach: true }, { text: "zahelan vozuyel hual.", teach: true }, { text: "zalazun veruvol har.", teach: true }, { text: "zazozon wal guzemel.", teach: true }, { text: "zazozon werulal wal guzemel.", teach: true }],
       reject: [],
@@ -156,6 +158,8 @@ export const grammar = {
         { anchor: "restrictors.md#sometimes-anytime-some-other-time", quote: "`her` says any one particular time will do, whichever you pick, and the claim about every time is `hual`:" },
         { anchor: "restrictors.md#sometimes-anytime-some-other-time", quote: "`hur` is about an occasion outside the times already under discussion." },
         { anchor: "restrictors.md#sometimes-anytime-some-other-time", quote: "With occasion words before it, `hur` means a time other than the listed ones, so you can also name the occasion yourself:" },
+        { anchor: "fill-ask-jobs.md#when", quote: "*when?* / *in what case?* = the blank `har` on `/h/`, the role that names an occasion (`yel har zahelan vowurol.`)." },
+        { anchor: "fill-ask-jobs.md#when", quote: "Bare `har` / `war` = *sometimes* in a statement, *when?* / *in what case?* under a question." },
       ],
       accept: [
         { text: "zalazun veruvol har.", teach: true },

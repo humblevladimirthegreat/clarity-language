@@ -52,6 +52,7 @@ export const grammar = {
         { anchor: "hooks.md#extra-noun", quote: "So an extra-noun hook's landmark is always a `bl-` word." },
         { anchor: "hooks.md#discourse-hooks", quote: "with a `bl-` word right after it, even `blarl`, the hook is an extra-noun hook" },
         { anchor: "hooks.md#extra-noun", quote: "*Where?* = `blar` after the hook (`el blar`, `ul blar`)." },
+        { anchor: "fill-ask-jobs.md#where", quote: "*where?* = an extra-noun hook (a short word like *at*, *in*, *from* that brings in a `bl-` noun) + the blank `blar` after it; the hook says which *where*: `el blar` where at, `al blar` in what, `ul blar` where from, `ol blar` for whom." },
       ],
       accept: [{ text: "zodozel vezuvel al blohahal.", teach: true }, { text: "al blohahal zazozon vowurol.", teach: true }, "zazozon vowurol ul blarl zalazun vezuvel.", "zazozon vowurol el blar.", "zazozon vowurol ul blar."],
       reject: [],
@@ -255,6 +256,8 @@ export const grammar = {
         { anchor: "here-there.md#deixis", quote: "`em bluwen` near the speaker = *here* / *this*; `em blawan` near the listener = *there* / *that* (by you); `em blayan` near both = *here* (with us); `um blayan` away from both = *over there*." },
         { anchor: "here-there.md#deixis", quote: "`el` in place of `em` = the exact spot" },
         { anchor: "here-there.md#deixis", quote: "*Come* / *go* = plain `vavobol` + path hook + landmark: `oel` toward (*come*), `ul` from (*go away*)" },
+        { anchor: "fill-ask-jobs.md#where", quote: "A bare `bar` is not *where?*" },
+        { anchor: "fill-ask-jobs.md#how", quote: "Means (*with what?*) = the *using* hook + the blank, `aol blar` (`yel aol blar zazozon varuyol.`)." },
       ],
       accept: [
         { text: "zodozel vezuvel al blohahal.", teach: true },
