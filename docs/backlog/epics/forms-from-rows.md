@@ -1,0 +1,163 @@
+# Forms from rows: every closed spelling stated once, so a spelling move is a data edit
+
+**Status:** REFINING, 2026-12-17. User decisions 2026-12-17: (1) the engine is changed so that a move of a closed spelling can be tried with no hand-written code change, and the grammar pages may be migrated for it; (2) rules that are still code (order, hosting, reach) stay out, since a structural move is built by a model in the epic `design-search.md`.
+
+**Related:** [grammar tables](../../meta/grammar-tables.md) ([rows](../../meta/grammar-tables.md#rows), [tools](../../meta/grammar-tables.md#tools)), [retie](../../meta/procedures/retie.md), [retie-safe writing](../../meta/grammar-docs.md#retie-safe-writing), [rewriting examples after a grammar change](../../meta/procedures/read-ageben.md#rewrite-examples), [realizer](../../meta/realizer.md), [code layout](../../meta/code-layout.md); data `data/closed-words.csv`, `data/lexicon-overlays.csv`, `data/sound-names.csv`; code `src/parse/word.peggy`, `src/parse/classify.ts`, `src/parse/default-tables.ts`, `src/parse/slot-match.ts`, `src/parse/construction-sets.ts`, `src/closed-roots.ts`, `src/grammar/sets.generated.ts`, `scripts/grammar-sets.ts`, `scripts/engine-diff.ts`, `scripts/spell-docs.ts`; the epics `design-search.md`, `trait-tables.md` and `prose-in-step.md`; the idea `grammar-tables-leftovers.md`.
+
+**Order:** before the epic `design-search.md`, which reads the inventories and calls the respeller.
+
+**Areas:** `engine`
+
+**Design authority:** none. No spelling, reading, rejection or message changes. Every generated file equals what is written today, and `npm run engine-diff -- --diff` gives zero differences after each story.
+
+## Problem
+
+A closed form is any spelling that is not a lexicon root: a pronoun, a linker, an overlay sense, a join vowel, an ending, a role letter, a digit syllable. To try a different spelling for one, an editor changes it in several places by hand, and the parser only follows when the last of them is found. Measured 2026-12-17:
+
+1. **Three kinds of place hold the spellings.** The row sets (`src/grammar/sets.generated.ts`) are built from three sources: 33 sets from the two data files (`closed.<kind>` from the 60 rows of `data/closed-words.csv`, `overlay.<kind>` from the 251 rows of `data/lexicon-overlays.csv`), and 52 `parser.<NAME>` sets, each an export of hand-written parser code spread over about a dozen files. The word grammar, `src/parse/word.peggy` (1,062 lines, 81 rules), holds its own copy of the letters, endings, series and codas, and its own digit table.
+2. **Engine code spells forms as strings.** 151 string literals in 41 engine files spell a form of the two data files (88 in `src/parse/`, 37 in `src/interpret/`), 45 of the 169 forms. A set such as `MEMORY_CHANNELS` in `src/parse/enforce-structure.ts` lists three spellings that the overlay file also holds. The series and letters of the `parser.*` sets are not in that count, and are spelled the same way.
+3. **Most forms have no id.** Code can name a form without spelling it only through a `job`. 16 of the 60 closed words and 20 of the 251 overlay rows have one.
+4. **No tool respells a closed form.** `retie-docs` takes lexicon respellings only: *a respelling of closed grammar in `src/` makes no map* ([before the retie](../../meta/procedures/retie.md#before)). Examples are rewritten construction by construction with `find.mjs`, and row witnesses, tests and prose by hand.
+5. **The engines read the default inventory at import.** `createClassifyTables` takes the lexicon files as text, so the tables can be built from another inventory. Module-level sets built from literals cannot.
+
+So a tool cannot ask *what if these two forms traded places?* without a branch, a hand edit of engine code and a rebuild. The epic `design-search.md` asks that question thousands of times.
+
+## Goals
+
+1. Each closed spelling is written as the source in one inventory, and every other copy is generated from it or rewritten by one tool.
+2. Engine code names a closed form by its set and job, never by its spelling, and a lint keeps it so.
+3. The engines run on an inventory given to them, so two inventories can be compared in one process.
+4. A drill proves it: with the members of a set traded among themselves and every example respelled to match, each example reads as before.
+5. A closed-form respelling of rows, pages, data and tests is one command, as a lexicon retie is.
+
+## Non-goals
+
+- **Any change to the language.** Nothing here respells a form. The drill trades forms in memory only.
+- **Lexicon roots.** They already have one source and a retie.
+- **Rules held as code.** The 58 functions that rows name, 42 of them waiting on a field, stay as the idea `grammar-tables-leftovers.md` has them. A candidate that changes one is a structural move.
+- **Moving the data files.** `data/closed-words.csv` and `data/lexicon-overlays.csv` stay where they are and stay the source for their forms.
+- **Tables on grammar pages.** A table that lists an inventory is generated or checked by the stories of the epic `prose-in-step.md`.
+
+## Inventories
+<a id="inventories"></a>
+
+An **inventory** is the one place a set's spellings are written. After this epic there are two kinds, and nothing else is a source.
+
+| Kind | Holds | Where |
+|------|-------|-------|
+| **Data file** | closed words and overlay senses | `data/closed-words.csv`, `data/lexicon-overlays.csv`, as today |
+| **Form table** | every other closed spelling: role letters, endings, plural and seam letters, join and stand-in series, codas, hook forms and prefixes, number markers, digit syllables | literal files under `src/grammar/forms/`, one per set |
+
+- **A form table** holds literals only, as a grammar file does, and the same lint checks it. Each member is a spelling and a job.
+- **Sorting the 52.** A `parser.*` set whose members are spellings becomes a form table, and its export in the parser reads the table. A set whose members are construction ids or kinds is no inventory and is left alone. The story lists each set with its verdict.
+- **Every member has a job,** unique within its set: the `job` column is filled on every row of both data files, and a form table states one for each member. A job is an English id in camelCase and never contains the spelling. `npm run grammar-sets` fails a member with none.
+- **What a member is made of.** Some sets hold whole words, some stems, some single letters, and a whole word may be built from a stem of one set and an ending of another. The drill story measures this per set and never assumes it. A set whose members share a part with another set states the part, so the spelling is still written once.
+- **`data/sound-names.csv`** stays the flashcards' file. Its digit syllables are checked against the digit form table, as they are checked against the page tables today.
+
+The site bundles the parser, so the forms module and the form tables use no Node API ([code layout](../../meta/code-layout.md)).
+
+## Naming a form by its id
+<a id="by-id"></a>
+
+Engine code asks for a form's job, or for the form of a job, and holds no spelling.
+
+- **One module** gives the lookups, on top of `membersOf` in `src/grammar/sets.generated.ts`: the form of a set's job, the job of a set's form, and a set's members by job. Each throws on a miss ([fail loudly](../../meta/code-layout.md#fail-loudly)).
+- **Each literal goes.** A set of spellings in code becomes a list of jobs, and a comparison with a spelling becomes a comparison of jobs. Closed roots are already named by emoji in `src/closed-roots.ts`; that stays.
+- **The lint.** The build fails on a string literal in engine code that equals a member of a spelling set, outside the inventories, generated files and tests. A line that must spell one (an IPA table, a message that quotes a form) carries `// form: <reason>`. A one- or two-letter member also matches ordinary strings, so the lint story measures the false matches and sets the shortest length it checks; below that, the [drill](#drill) is the check.
+
+### An inventory given to the engines
+<a id="injectable"></a>
+
+The parser, the reader, the solver and the realizer each run on the inventory they are given, and on the default when given none. No module computes a value from the default inventory when it is imported. A test runs two inventories in one process, one after the other and interleaved, and requires each to give what it gives alone; the solver's calls are asynchronous, so the test interleaves those too.
+
+## The word grammar
+<a id="word-grammar"></a>
+
+`src/parse/word.peggy` has two kinds of rule. An **inventory rule** lists spellings (`Pos`, `Ending`, `JoinSeries`, `StandInCoda`, `Onset`, the digit table in its preamble). A **structural rule** says how parts combine (`prefixedWord`, `RoleCompound`, `hookedJoin`).
+
+- **Inventory rules are generated** from the form tables, between markers in the file, by a mode of `npm run grammar-sets`; the build fails when a block is stale. Alternatives are written longest first, which is the order the hand-written rules keep today.
+- **Structural rules stay hand-written,** and name no spelling: the build fails on a letter literal in `word.peggy` outside a generated block, unless its line carries the `form:` mark.
+- **In memory.** For an inventory other than the default, the word parser is generated in the process from the same template, with no file written.
+- **The proof** is the record of `npm run engine-diff`: zero differences against the hand-written grammar, and `src/parse/word.test.ts` unchanged and passing.
+
+Whether the structural rules should be generated too is [open decision 1](#open-decisions).
+
+## The respeller
+<a id="respeller"></a>
+
+Everything that moves a spelling rests on one function: given a text and two inventories, it writes the text as the second inventory spells it.
+
+- **By parse, not by string.** It parses each word under the first inventory, which gives every part its set and job, and spells the word under the second. A two-letter form that is a hook in one place and a series in another is never confused, because the parse says which it is.
+- **Word by word.** It needs each word's analysis and nothing of the sentence's meaning, so a gap in the realizer does not stop it.
+- **It must be total.** A test spells every word of the doc examples and the row witnesses under the default inventory and requires the same letters back. A word it cannot spell fails by name; `npm run spell-docs` already lists doc glosses that do not spell, and starts the list.
+- **What it leaves** is a span that parses as no word: a bare ending, a series vowel, a letter named in prose. Those are [fragments](#fragments).
+
+## The drill
+<a id="drill"></a>
+
+`npm run forms -- --drill [SET…]` is the measure of the whole epic, and it is built first, as a report.
+
+1. For one set, it builds an inventory in which each member takes the next member's spelling. No spelling is new, so nothing can collide; only the meanings have moved.
+2. It respells every row witness and every doc example that uses the set.
+3. It runs the engines on the respelled text under the traded inventory, and on the original under the default.
+4. The set is **row-driven** when every reading, solver result and realization is equal across the two, and every reject witness is still rejected with the same rejection.
+
+- **The report** gives one line per set: row-driven, or the count of sentences that differ with the first three. A sentence differs when some code still reads the old spelling, so the report is the work list for [naming a form by its id](#by-id) and [the word grammar](#word-grammar).
+- **The first run** is committed in the story's handoff as the baseline: how many of the sets are row-driven before anything is changed.
+- **When the epic is done,** every spelling set is row-driven. `npm test` then runs the drill on a sample of sets within the [test cost budget](../../meta/testing.md), and the full drill stays a command.
+- **A trade the rows forbid.** Where a member's own row says its spelling carries a second job (an ending that also marks who is resumed), trading it changes a reading by rule. The drill trades only among members that differ in the one job, and the report names each member it held back and the row that says why.
+
+## Respelling closed forms everywhere
+<a id="retie"></a>
+
+`retie-docs` gains a closed-form mode. `npm run forms -- --map REV` writes the map between the inventories of `REV` and of the tree, and `npm run retie-docs -- --forms MAP` applies it with the [respeller](#respeller) to everything a lexicon retie walks: row witnesses, grammar pages, data files that spell a form, and tests. Its dry run, its `blocking`, `warning` and `review` lines and its skip markers work as they do for a lexicon retie, and the procedure page's line that closed grammar makes no map is replaced by this mode's limits.
+
+### Fragments
+<a id="fragments"></a>
+
+A backtick span on a grammar page that is a whole word, phrase or sentence is respelled by parse. A **fragment** is a span that parses as no word, such as an ending or a series vowel named in prose, and the respeller cannot tell which set it belongs to from its letters.
+
+- **Resolved by its section.** Each teaching section is judged by a family's files, and those files name the sets their rows use. A fragment that is a member of exactly one of those sets is respelled as that member.
+- **Marked when two fit.** A fragment that is a member of two of its section's sets, or of none, is reported, and takes a mark naming its set and job. The build then fails an unmarked fragment that does not resolve.
+- **Measured first.** The story counts the fragment spans on the grammar pages, and how many resolve unmarked, before any page is touched.
+
+How a fragment is tied to its form is [open decision 2](#open-decisions).
+
+## What this gives the design search
+
+A move that only changes spellings is then an inventory, a value in memory. The epic `design-search.md` builds and judges such a candidate in one process, with no worktree, no worker agent and no paid step, and a change that lands is one inventory edit and one `retie-docs -- --forms` run.
+
+## What lands where
+
+[Grammar tables](../../meta/grammar-tables.md) gains a section on inventories, form tables and the drill. [Retie](../../meta/procedures/retie.md) gains the closed-form mode. [Retie-safe writing](../../meta/grammar-docs.md#retie-safe-writing) gains the fragment rule. `AGENTS.md` gains a row for the form tables and the `forms` command.
+
+## Stories
+
+In priority order. Each cites its section above.
+
+| Story | Builds |
+|-------|--------|
+| `forms-drill` | [The respeller](#respeller) and its totality test, [the drill](#drill) as a report, `npm run forms`, the baseline |
+| `forms-inventories` | [Inventories](#inventories): a job on every member of both data files, the 52 sets sorted, the form tables, `grammar-sets` reading them |
+| `forms-by-id` | [Naming a form by its id](#by-id): the lookups, each literal replaced, the lint, [an inventory given to the engines](#injectable); the drill passes for the data-file sets |
+| `forms-word-grammar` | [The word grammar](#word-grammar): the generated blocks, the literal check, generation in memory; the drill passes for every set |
+| `forms-retie` | [Respelling closed forms everywhere](#retie) and [fragments](#fragments): the map, the `retie-docs` mode, the count, the page migration; areas `language`, `tooling` |
+
+## Open decisions
+
+1. **How much of the word grammar is generated.** The epic `design-search.md` searches moves that trade or fill spellings within the shapes the word grammar already has. A move that needs a new shape of word is structural, and a model builds it. So the question is whether generating the structural rules too is worth its risk.
+   - (a) Only the inventory rules are generated, between markers, and the structural rules stay hand-written with no spelling in them.
+   - (b) The whole word grammar is generated from the rows, so a new word shape is a row change as well.
+
+   **Class:** blocking, Scope.
+   **Recommendation (medium):** (a). It covers every move the solver searches, and its proof is a zero `engine-diff`. Under (b) the rows would need fields for how parts combine, the generator would have to reproduce 81 rules and their actions exactly, and a wrong word grammar corrupts every reading; the gain is that a model no longer hand-edits the grammar for a new shape, which is rare. (b) can follow as its own epic once (a) has shown which rules are left.
+   **Settled by:** the count, after story `forms-word-grammar`, of structural rules a design-search suggestion has asked to change.
+
+2. **How a fragment on a page is tied to its form.** A fragment is a backtick span that parses as no word, such as a bare ending. The learner sees the same page under every option; they differ in what an editor writes and in what can go stale.
+   - (a) A fragment resolves by its section's sets, and only one that does not resolve takes a mark: an HTML comment after it naming its set and job, as a `<!-- gloss: … -->` line follows its Ageben.
+   - (b) Every fragment is written as a reference to its set and job, and the site renders the spelling. No fragment can go stale, and no fragment is readable in the page's source.
+   - (c) Fragments stay plain, and the closed-form retie lists each one for a hand pass.
+
+   **Class:** blocking, Process.
+   **Recommendation (medium):** (a). Pages stay readable in source for editors and agents, and the build still fails a fragment the tool could not respell, so nothing goes stale unseen. (b) is the safest against staleness but makes every page that names an ending harder to write and to review. (c) leaves a hand pass after every move, which is what this epic removes.
+   **Settled by:** the story's count of fragments that do not resolve unmarked; a count in the thousands would favour (b).

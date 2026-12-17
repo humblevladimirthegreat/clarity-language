@@ -1,8 +1,10 @@
 # Design search: a helper that proposes language features and better slots for the ones we have
 
-**Status:** READY, 2026-12-17. User decisions 2026-12-17: (1) the helper is a pipeline with a solver in the middle and the real parser as its oracle, not one solver that holds the whole grammar; (2) live assignments are in play, so it may propose swapping or evicting a feature that sits in a poor slot, and the work of a migration counts as no cost; (3) learner cost is the main consideration, exceptions above all, and speaker cost comes second; listener cost and singability are reported; (4) frequency comes from a model's estimates, since there is no corpus yet; (5) solver-searched moves are spelling, cell and exponent moves, and a structural move is proposed by a model and only verified; (6) the lexicon's roots are out of scope; (7) the pinned list of [what never moves](#pins); (8) a rejected alternative turned down for the language's aims is tagged and left out of the backtest; (9) it mines gaps but invents no psychological feature; (10) a suggestion becomes an idea file with a draft row change, on request, and nothing queues a language change; (11) paid model use is for finalists only, behind a flag; (12) the solver is Clingo, and no new solver library is added; (13) the helper audits the grammar as it stands and recommends changes with no particular change in view, and that audit is its main mode.
+**Status:** READY, 2026-12-17. User decisions 2026-12-17: (1) the helper is a pipeline with a solver in the middle and the real parser as its oracle, not one solver that holds the whole grammar; (2) live assignments are in play, so it may propose swapping or evicting a feature that sits in a poor slot, and the work of a migration counts as no cost; (3) learner cost is the main consideration, exceptions above all, and speaker cost comes second; listener cost and singability are reported; (4) frequency comes from a model's estimates, since there is no corpus yet; (5) solver-searched moves are spelling, cell and exponent moves, and a structural move is proposed by a model and only verified; (6) the lexicon's roots are out of scope; (7) the pinned list of [what never moves](#pins); (8) a rejected alternative turned down for the language's aims is tagged and left out of the backtest; (9) it mines gaps but invents no psychological feature; (10) a suggestion becomes an idea file with a draft row change, on request, and nothing queues a language change; (11) paid model use is for finalists only, behind a flag; (12) the solver is Clingo, and no new solver library is added; (13) the helper audits the grammar as it stands and recommends changes with no particular change in view, and that audit is its main mode; (14) the epic `forms-from-rows.md` lands first, so a move that only changes spellings is built and judged in one process and is unpaid.
 
 **Related:** [grammar tables](../../meta/grammar-tables.md) ([rows](../../meta/grammar-tables.md#rows), [functions that stay](../../meta/grammar-tables.md#functions-that-stay), [tools](../../meta/grammar-tables.md#tools), [changing a family with rows](../../meta/grammar-tables.md#changing)), [unassigned and reserved forms](../../meta/unassigned-reserved.md), [grammar exceptions](../../meta/grammar-exceptions.md), [design decisions](../../meta/design-decisions.md), [feature criteria](../../meta/feature-criteria.md), [solver](../../meta/solver.md), [realizer](../../meta/realizer.md), [retie](../../meta/procedures/retie.md), [fresh-reader test](../../meta/procedures/fresh-reader.md), [English helper](../../meta/procedures/english-helper.md), [ideas](../../meta/procedures/ideas.md), [phonotactics](../../grammar/intermediate/phonotactics.md), [singability](../../grammar/advanced/singability.md), the letter cheat sheets ([vowels](../../grammar/cheat-sheets/vowels.md), [consonants](../../grammar/cheat-sheets/consonants.md)); code `src/grammar/` (`types.ts`, `index.ts`, `expand.ts`), `src/interpret/solve-clingo.ts`, `scripts/engine-diff.ts`, `scripts/unassigned-rows.ts`, `scripts/grammar-exceptions.ts`; the row counter `count-rows.ts` and the audit `metrics.md` in the idea folder `grammar-simplification/`; the epic `trait-tables.md`.
+
+**Depends on:** `forms-from-rows.md`.
 
 **Areas:** `tooling`
 
@@ -51,7 +53,7 @@ One script, `npm run design-search`, with a mode per stage. Each mode's output i
 | `--gaps` | lists jobs said badly or not at all ([gaps](#gaps)) | no |
 | `--feature FILE` | returns the ways to implement a named feature ([feature mode](#feature)) | no |
 | `--backtest` | holds the metric to past decisions ([backtest](#backtest)) | no |
-| `--build N` | builds the top N candidates and runs the [oracle](#oracle) on each | yes |
+| `--build N` | builds the top N candidates and runs the [oracle](#oracle) on each | only for a [structural move](#structural) |
 | `--dossier ID` | writes a built candidate up as an idea file ([dossier](#dossier)) | yes |
 
 The frequency estimates are a paid run of their own ([frequency](#frequency)). Every paid step runs only when asked, as the [English helper eval](../../meta/procedures/english-helper-eval.md) does, and never in the build or `npm test`.
@@ -115,7 +117,7 @@ Terms 1 to 3 are the learner's cost and term 4 the speaker's.
 
 The counter starts from `count-rows.ts`, moved out of the idea folder with `git mv` into the script's library. `--cost` prints the terms for the whole language and per family. Given a candidate, it prints each term before and after.
 
-A paradigm's **dimensions** are what make "predicts" countable: which exponent marks which value. They come from the set rows and the traits where those state them. A family whose dimensions no row states is listed by `--cost` as *not searchable*, and its cells count under terms 2 and 3 only. The form-space story adds the dimensions for such a family as a literal table beside the rows, and each addition is checked against the family's accept witnesses.
+A paradigm's **dimensions** are what make "predicts" countable: which exponent marks which value. They come from the inventories of the epic `forms-from-rows.md` (each member's set and job), and from the set rows and the traits where those state them. A family whose dimensions no row states is listed by `--cost` as *not searchable*, and its cells count under terms 2 and 3 only. The form-space story adds the dimensions for such a family as a literal table beside the rows, and each addition is checked against the family's accept witnesses.
 
 ## Frequency
 <a id="frequency"></a>
@@ -140,7 +142,7 @@ A procedure page owns the run, its cost and when to rerun it.
 ## The form space
 <a id="form-space"></a>
 
-The search reads a generated model of the closed forms, never the parser's code. `--facts` writes it as Clingo facts, family by family.
+The search reads a generated model of the closed forms, never the parser's code: the inventories of the epic `forms-from-rows.md`, the reservation rows, and the base parser's verdict on each spelling. `--facts` writes it as Clingo facts, family by family.
 
 - **A cell** is one spelling in one position: its letter, its vowels, its ending, and where it sits.
 - **A cell's state** is one of: *live* (an `allowed` row, with its key, band and frequency), *open* (an `open` reservation row), *closed* (a `closed` reservation row, with its decision), *taken* (a root, a compound, or any spelling the base parser accepts), or *free* (the base parser rejects it and no row names it).
@@ -165,10 +167,10 @@ The pins are data, in one file the script reads, so adding or lifting one is a o
 ## The oracle
 <a id="oracle"></a>
 
-The oracle judges one candidate. A **candidate** is a branch in a unit worktree, with a **remap**: a table of old spelling to new spelling, empty when nothing live moves.
+The oracle judges one candidate. A **candidate** is an inventory: the closed spellings as the move would leave them (the epic `forms-from-rows.md`). A structural candidate is a branch in a unit worktree as well, since it changes code.
 
-1. **Before any build,** it checks each new spelling against the base: the parser rejects it in the position it would take, `npm run unassigned-rows -- --taken` names no *closed* row for it, and it is no root or compound. This step needs no worktree, so the search calls it on every candidate.
-2. **On a built candidate,** `npm run engine-diff` gains a `--remap FILE` flag. It rewrites each recorded sentence by the remap, runs the engines on the branch, and compares each sentence with its own record.
+1. **Before any build,** it checks each new spelling against the base: the parser rejects it in the position it would take, `npm run unassigned-rows -- --taken` names no *closed* row for it, and it is no root or compound. The search calls this step on every candidate.
+2. **Built,** each recorded sentence of `npm run engine-diff` is respelled from the base inventory to the candidate's with the respeller of `forms-from-rows.md#respeller`, the engines run on it under the candidate's inventory, and each sentence is compared with its own record. `engine-diff` gains a `--forms FILE` flag for this.
 
 | Verdict | Means |
 |---------|-------|
@@ -184,12 +186,10 @@ A candidate passes with no *changed*, *lost* or *gained* line it did not declare
 ### Who builds a candidate
 <a id="building"></a>
 
-Measured 2026-12-17: 13 of the 93 source files under `src/parse/` import from `src/grammar/`, so most row changes also need an engine change before the parser follows them ([changing a family with rows](../../meta/grammar-tables.md#changing), step 1). The oracle story measures this per family: a family is **row-driven** when changing a row's spelling alone changes what the parser accepts.
+- **A searched move** (a fill, a cell swap, an exponent swap, an eviction) only changes spellings. Its candidate is an inventory in memory, and the script builds and judges it in one process, with no worktree and no model. The search loop calls this as often as it needs.
+- **A structural move** changes code. A `worker` agent builds it in a unit worktree from the proposal, and the oracle runs there. This is the only paid part of `--build`.
 
-- **A row-driven candidate** is built by the script: it writes the row change and applies the remap with the [retie](../../meta/procedures/retie.md) tooling.
-- **Any other candidate** is built by a `worker` agent in the unit worktree, from the move and its remap. This is the paid part of `--build`.
-
-Either way the oracle judges the result, and the search never trusts a build it did not check. Each family the epic `trait-tables.md` makes read from its rows becomes row-driven with no change here.
+Either way the oracle judges the result, and the search never trusts a build it did not check. Until every set passes the drill of `forms-from-rows.md#drill`, a searched move on a set that is not yet row-driven is reported as *not buildable*, with the set's name.
 
 ## Moves
 <a id="moves"></a>
@@ -258,7 +258,7 @@ Each route carries its cost terms. The report ends with the [feature criteria](.
 - the oracle's counts, and the sweep's coverage;
 - the number of doc examples it respells and the exact `find.mjs` command that rewrites them;
 - each design decision it touches, and each pin or *closed* cell near it;
-- the draft: the candidate's branch name and its row change;
+- the draft: the candidate's inventory change and row change, and its branch name when it is structural;
 - **the simulated learner.** A model drafts the paragraph and two examples the [easy to use](../../meta/feature-criteria.md#easy-to-use) criterion asks for, and the [fresh-reader test](../../meta/procedures/fresh-reader.md) runs on that draft in the candidate's worktree. The dossier gives the share of the candidate's witnesses the fresh reader predicted, and the draft itself;
 - the feature criteria, unanswered.
 
@@ -274,7 +274,7 @@ In priority order. Each cites its section above.
 
 | Story | Builds |
 |-------|--------|
-| `design-search-oracle` | [The oracle](#oracle): `engine-diff --remap`, the check before a build, the sweep and its budget, the per-family measure of [row-driven](#building) |
+| `design-search-oracle` | [The oracle](#oracle): `engine-diff --forms`, the check before a build, the sweep and its budget, a searched move built [in one process](#building) |
 | `design-search-cost` | [Cost](#cost): the counter moved and extended, the terms, `--cost` for the language, a family and a candidate; speaker cost unweighted until frequency lands |
 | `design-search-frequency` | [Frequency](#frequency): the data file, the paid run and its procedure, the band prior, robustness |
 | `design-search-form-space` | [The form space](#form-space): the facts, the pins file, dimensions for families that state none, and `--holes` |
@@ -282,7 +282,7 @@ In priority order. Each cites its section above.
 | `design-search-moves` | [Moves](#moves): the Clingo program, the loop with the oracle, the moves of one family printed |
 | `design-search-audit` | [The audit](#audit): the five passes, [removing an exception](#audit-exceptions), the one ranking, the saved run, [gaps](#gaps), and [structural moves](#structural) |
 | `design-search-feature` | [Feature mode](#feature) |
-| `design-search-dossier` | [Who builds a candidate](#building) for `--build`, the simulated learner, and the [dossier](#dossier) |
+| `design-search-dossier` | `--build` for a [structural move](#building), the simulated learner, and the [dossier](#dossier) |
 
 ## Open decisions
 
