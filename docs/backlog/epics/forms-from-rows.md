@@ -4,7 +4,7 @@
 
 **Related:** [grammar tables](../../meta/grammar-tables.md) ([rows](../../meta/grammar-tables.md#rows), [tools](../../meta/grammar-tables.md#tools)), [retie](../../meta/procedures/retie.md), [retie-safe writing](../../meta/grammar-docs.md#retie-safe-writing), [rewriting examples after a grammar change](../../meta/procedures/read-ageben.md#rewrite-examples), [realizer](../../meta/realizer.md), [code layout](../../meta/code-layout.md); data `data/closed-words.csv`, `data/lexicon-overlays.csv`, `data/sound-names.csv`; code `src/parse/word.peggy`, `src/parse/classify.ts`, `src/parse/default-tables.ts`, `src/parse/slot-match.ts`, `src/parse/construction-sets.ts`, `src/closed-roots.ts`, `src/grammar/sets.generated.ts`, `scripts/grammar-sets.ts`, `scripts/engine-diff.ts`, `scripts/spell-docs.ts`; the epics `design-search.md`, `trait-tables.md` and `prose-in-step.md`; the idea `grammar-tables-leftovers.md`.
 
-**Order:** before the epic `design-search.md`, which reads the inventories and calls the respeller.
+**Order:** the epic `design-search.md` reads the inventories and calls the respeller, so its stories wait on story `forms-word-grammar`; none waits on story `forms-word-shapes`.
 
 **Areas:** `engine`
 
@@ -34,7 +34,7 @@ So a tool cannot ask *what if these two forms traded places?* without a branch, 
 
 - **Any change to the language.** Nothing here respells a form. The drill trades forms in memory only.
 - **Lexicon roots.** They already have one source and a retie.
-- **Rules held as code.** The 58 functions that rows name, 42 of them waiting on a field, stay as the idea `grammar-tables-leftovers.md` has them. A candidate that changes one is a structural move.
+- **Sentence rules held as code.** The 58 functions that rows name, 42 of them waiting on a field, stay as the idea `grammar-tables-leftovers.md` has them. A candidate that changes one is a structural move.
 - **Moving the data files.** `data/closed-words.csv` and `data/lexicon-overlays.csv` stay where they are and stay the source for their forms.
 - **Tables on grammar pages.** A table that lists an inventory is generated or checked by the stories of the epic `prose-in-step.md`.
 
@@ -80,7 +80,19 @@ The parser, the reader, the solver and the realizer each run on the inventory th
 - **In memory.** For an inventory other than the default, the word parser is generated in the process from the same template, with no file written.
 - **The proof** is the record of `npm run engine-diff`: zero differences against the hand-written grammar, and `src/parse/word.test.ts` unchanged and passing.
 
-Whether the structural rules should be generated too is [open decision 1](#open-decisions).
+Generating the inventory rules is the first of two stages (decision 1).
+
+### Word shapes from rows
+<a id="word-shapes"></a>
+
+The second stage generates the structural rules too, so that a new shape of word is a row change. It is the epic's last story, and nothing in the epic `design-search.md` waits on it.
+
+- **Classify first.** Before any generator is written, the story sorts each structural rule of `word.peggy` into one of three: a **shape row** can state it (a sequence of parts, each a set or a letter class, with the analysis field each part fills); it needs a **priority**, because it wins over another shape only by coming first; or it must stay a **named function**, because a predicate or an action computes what no field holds. Measured 2026-12-17 by a rough count: about 228 actions, 13 code predicates and about 30 lookaheads. The classification is the story's first phase report, with the count in each class.
+- **A shape row** is a literal in a grammar file, as every row is. It states the parts in order, what each part contributes to the word's analysis, and its priority where it has one. The `wordShape` templates of the reservation rows, which a second matcher lays over raw letters today (`src/parse/word-shape.ts`), are stated in the same terms, so a word's shape has one description.
+- **A named function** is held as the [functions that stay](../../meta/grammar-tables.md#functions-that-stay) are: a key with its reason, named by the row that needs it.
+- **Order is stated, never implied.** Where two shape rows can match one string, each states its priority, and the check fails two overlapping shapes that state none.
+- **The proof is two checks.** `npm run engine-diff -- --diff` gives zero differences. And a differential test runs the hand-written parser and the generated one side by side, over every string of the word alphabet up to a length the story sets by its run time and over a sample of longer strings drawn from the shapes themselves, and requires the same analysis or the same rejection for each. The hand-written grammar is kept in the tree for that test until the story lands, and is deleted in its last commit.
+- **Stopping short is allowed.** A rule the classification puts with the named functions stays hand-written in a template the generator fills around. The story lands when every rule is generated or named with its reason, not when none is left.
 
 ## The respeller
 <a id="respeller"></a>
@@ -121,7 +133,7 @@ A backtick span on a grammar page that is a whole word, phrase or sentence is re
 - **Marked when two fit.** A fragment that is a member of two of its section's sets, or of none, is reported, and takes a mark naming its set and job. The build then fails an unmarked fragment that does not resolve.
 - **Measured first.** The story counts the fragment spans on the grammar pages, and how many resolve unmarked, before any page is touched.
 
-How a fragment is tied to its form is [open decision 2](#open-decisions).
+A mark is an HTML comment after the span that names its set and job (decision 2).
 
 ## What this gives the design search
 
@@ -142,6 +154,7 @@ In priority order. Each cites its section above.
 | `forms-by-id` | [Naming a form by its id](#by-id): the lookups, each literal replaced, the lint, [an inventory given to the engines](#injectable); the drill passes for the data-file sets |
 | `forms-word-grammar` | [The word grammar](#word-grammar): the generated blocks, the literal check, generation in memory; the drill passes for every set |
 | `forms-retie` | [Respelling closed forms everywhere](#retie) and [fragments](#fragments): the map, the `retie-docs` mode, the count, the page migration; areas `language`, `tooling` |
+| `forms-word-shapes` | [Word shapes from rows](#word-shapes): the classification, the shape rows, the generator, the differential test |
 
 ## Open decisions
 
