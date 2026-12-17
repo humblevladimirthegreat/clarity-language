@@ -510,8 +510,10 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
     const people = new Map<Term, ReadingId>();
     for (const term of personTerms([reading.frames, reading.claim])) people.set(term, ("word" in term && saidIn.get(term.word)) || reply.id);
     if (people.size) reading.people = people;
+    // A turn's edge words are its first sentence's: a later sentence of the turn carries their frames, and says its body.
+    const said = bi === 0 ? own : wordsUnder(body);
     const claimed = [reading.claim.verb, ...Object.values(reading.claim.roles), ...reading.claim.predicate].flatMap((term) => (!term ? [] : term.kind === "list" ? [term, ...term.members] : [term]));
-    const parts = [...reading.frames, ...(reading.stanceLists ?? []), ...reading.claim.details, ...claimed].filter((part) => allCarried(part, own));
+    const parts = [...reading.frames, ...(reading.stanceLists ?? []), ...reading.claim.details, ...claimed].filter((part) => allCarried(part, said));
     CARRIED.set(reading, { from: base.id, parts: new Set<object>(parts) });
     rebuilt.set(reply.id, root);
     byId.set(reply.id, reading);
