@@ -1,8 +1,8 @@
 # What the process-counting preload costs a full test run
 
-**Status:** IDEA (2026-12-16). Written by follow-ups refill `follow-ups-refill-2026-12-16` from a follow-up of `lean-tests-process-counts` (session build, 2026-12-15): a measurement whose open finding may lead to a decision on the preload, so not a follow-up.
+**Status:** REJECTED, 2026-12-16 (user). Reason: the 11 s gap rests on two runs against two at load 9 to 10 beside the runner's builds, noise larger than the gap; what the preload adds that its own timer misses is small, since a bare `node -e 0` with it loaded in `NODE_OPTIONS` took about 4 to 7 ms more a process, under 1 s with its own 0.3 s over a full run's 85 processes. Written by follow-ups refill `follow-ups-refill-2026-12-16` from a follow-up of `lean-tests-process-counts`. The rest of this file is as the idea stood.
 
-**Related:** [testing.md, processes](../../../meta/testing.md#test-cost); code `scripts/test.mjs` (`processEnv`, `recordProcesses`), `scripts/lib/test-processes.ts`, `scripts/lib/test-processes-preload.cjs`.
+**Related:** [testing.md, processes](../../meta/testing.md#test-cost); code `scripts/test.mjs` (`processEnv`, `recordProcesses`), `scripts/lib/test-processes.ts`, `scripts/lib/test-processes-preload.cjs`.
 
 ## Problem
 
