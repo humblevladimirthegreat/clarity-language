@@ -405,6 +405,8 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `wuvur` | NO-LONGER phasal (the state has stopped); -r paused: expected to resume | [How far a change has come](/already-still-yet#stage-of-change) | B |
 <!-- /generated -->
 
+<PageBreak />
+
 ## Same-role words {#same-role-words}
 
 A [same-role word](/same-role-words#same-role-words) has no role letter and sits between two phrases of one role. Alone, the same spelling is its root's citation.
