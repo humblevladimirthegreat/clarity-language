@@ -45,6 +45,11 @@ describe("solve: what a named thing's words claim", () => {
     // An identity with one landmark and a denied identity with another do not clash.
     assert.deepEqual((await clashes(said("zalazun gorel blazozon.", "zalazun gorel blalazun gul."), base)).clashes, []);
   });
+
+  it("a lone vul after a place claim denies its landmark, as blul does (fill-ask-jobs.md#short-replies)", async () => {
+    assert.equal(await verdict(["zazozon el blohahal.", "vul."], "zazozon el blohahal blul."), "yes");
+    assert.equal(await verdict(["yel zazozon el blohahal.", "vul."], "zazozon el blohahal blul."), "yes");
+  });
 });
 
 describe("solve: always except, and verdicts on a negative question", () => {

@@ -32,7 +32,7 @@ export const grammar = {
       id: "reading.shortReply",
       shape: "predicate",
       summary: "a verbless body that is not a claim: a short reply that reaches back to the sentence before",
-      reader: "A sentence with no `v-` verb that is not a claim (a subject plus a `g-` predicate, an IDENTITY pair, or a place hook with its `b-`), whatever its nouns' endings, is a short reply: it rebuilds the clause of the sentence right before it (skipping a call, a polar word or an interjection) and its words fill the blank, replace the one word of their kind, or are added. `y-question | h-when | z-X | v-walk . h-never` = *When does X walk? Never.* It never says that something exists: that takes `v-exist`. A lone feeling or sake word, a name said alone, and a command with no command before it stand on their own; any other short reply with no sentence before it is not well formed. A lone `v-no` is a short reply too: it says the sentence before again with its verb denied, or, after a claim with no verb, with its `g-` word denied.",
+      reader: "A sentence with no `v-` verb that is not a claim (a subject plus a `g-` predicate, an IDENTITY pair, or a place hook with its `b-`), whatever its nouns' endings, is a short reply: it rebuilds the clause of the sentence right before it (skipping a call, a polar word or an interjection) and its words fill the blank, replace the one word of their kind, or are added. `y-question | h-when | z-X | v-walk . h-never` = *When does X walk? Never.* It never says that something exists: that takes `v-exist`. A lone feeling or sake word, a name said alone, and a command with no command before it stand on their own; any other short reply with no sentence before it is not well formed. A lone `v-no` is a short reply too: it says the sentence before again with the `u` join in the letter of the word it denies added where a denial said in that sentence would go: `v-no` on its verb; after a claim with no verb, `g-no` on its `g-` word or list, or `bl-no` after a place claim's landmark (`z-X | at | bl-house . v-no` = `z-X | at | bl-house | bl-no`); a denial already there is the one it replaces.",
       predicate: "verblessKind",
       reads: { class: "structure", classKey: "reading:shortReply", classNote: "A verbless body that is not a claim: it reaches back to the sentence before" },
       // The realizer writes a short reply as the parts it said, the parts it carries from the sentence before left out;
@@ -51,9 +51,12 @@ export const grammar = {
         { anchor: "fill-ask-jobs.md#short-replies", quote: "In the next example the statement has no `/b/` noun, so `balazun` is added." },
         { anchor: "word-reach.md#past-the-period", quote: "A short reply is a piece of a sentence with no verb, such as *sometimes*, and it adds its words to the sentence before ([short replies](/fill-ask-jobs#short-replies))." },
         { anchor: "word-reach.md#past-the-period", quote: "For a short reply, a sentence with no clause in it, such as a lone *no*, is skipped." },
-        { anchor: "fill-ask-jobs.md#short-replies", quote: "It says the sentence before again with its verb denied, so it answers a yes/no question as English *She doesn't* does." },
-        { anchor: "fill-ask-jobs.md#short-replies", quote: "If that sentence already denies its verb, the reply's `vul` takes the place of that denial, so the two never cancel out and the reply agrees:" },
-        { anchor: "fill-ask-jobs.md#short-replies", quote: "After a claim with no verb, such as a subject with a `/ɡ/` word, a lone `vul` denies the `/ɡ/` word:" },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "It says the sentence before again with a denial added: the [`u` join](joins.md#negation-u) in the letter of the word it denies, where a denial said in that sentence would go." },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "After a verb that is `vul`, so the reply answers a yes/no question as English *She doesn't* does." },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "If the sentence before already has that denial, the reply's takes its place, so the two never cancel out and the reply agrees:" },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "After a claim with no verb, the reply denies what the claim says of its subject." },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "After a `/ɡ/` word or a list of `/ɡ/` words it is `gul`:" },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "After a [place claim](hooks.md#extra-noun) it is `blul` after the landmark, so `zazozon el blohahal. vul.` means the same as `zazozon el blohahal blul.` *Azozon isn't at the house*." },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "A goodbye ends the conversation, and a quote is someone else's words, so a reply never reaches past either." },
       ],
       accept: [
@@ -72,12 +75,14 @@ export const grammar = {
         { text: "yel zahelan vowurol. vul.", teach: true },
         { text: "zahelan vowurol vul. vul.", teach: true },
         { text: "zodozer gelazem. vul.", teach: true },
+        { text: "zazozon el blohahal. vul.", teach: true },
         "zalazun d[zazozon vozuyel] varuyol. hal.",
       ],
       reject: [],
       same: [
         ["zahelan vowurol. vul.", "zahelan vowurol. zahelan vowurol vul."],
         ["zazozon gamahum. vul.", "zazozon gamahum. zazozon gamahum gul."],
+        ["zazozon el blohahal. vul.", "zazozon el blohahal. zazozon el blohahal blul."],
       ],
       // A reply inside a quote does not reach the sentence before the quote: the quoted `hal.` is not *Azozon never walks*
       // (a short reply at the start of a quote has no sentence before it, so the quote's words stay unread).

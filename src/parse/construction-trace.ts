@@ -559,12 +559,12 @@ export function addReadingConstructions(result: ParseResult, out: Set<string>, c
         if (fills) out.add("reading.blankAnswer");
         else if (sentenceBeforeReply(result.utterances, verbless.goodbyes, utteranceIndex, bodyIndex)) out.add("reading.shortReply");
       } else if (body.punct && isLoneDenial(body)) {
-        // A lone `vul` denies the sentence before: its verb (or that of a short reply rebuilt with one), or the `/ɡ/` word
-        // a claim with no verb says of its subject (fill-ask-jobs.md#short-replies).
+        // A lone `vul` denies the sentence before: its verb (or that of a short reply rebuilt with one), or the one
+        // predicate a claim with no verb says, a `/ɡ/` word or a place's landmark (fill-ask-jobs.md#short-replies).
         const before = sentenceBeforeReply(result.utterances, verbless.goodbyes, utteranceIndex, bodyIndex);
         const kind = before && verblessKind(result.utterances, verbless, before.utteranceIndex, before.bodyIndex ?? 0);
-        const saysG = before && kind === "claim" && verblessClaim(result.utterances[before.utteranceIndex]!.bodies[before.bodyIndex ?? 0]!.clause, verbless.shared) === "g";
-        if (before && (kind === undefined || kind === "shortReply" || saysG)) out.add("reading.shortReply");
+        const claims = before && kind === "claim" && !!verblessClaim(result.utterances[before.utteranceIndex]!.bodies[before.bodyIndex ?? 0]!.clause, verbless.shared);
+        if (before && (kind === undefined || kind === "shortReply" || claims)) out.add("reading.shortReply");
       }
     });
   });
