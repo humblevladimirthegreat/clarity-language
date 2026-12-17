@@ -287,8 +287,11 @@
     "tracked": true
   },
   "scripts/engine-diff.test.ts": {
-    "hash": "a54b5744a051",
+    "hash": "4d011328b06f",
     "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
       "package.json",
       "scripts/lib/git-answers/engine-diff.json",
       "tsconfig.json"
@@ -3874,7 +3877,7 @@
     "tracked": true
   },
   "src/game/compose.test.ts": {
-    "hash": "644aa72ef5e8",
+    "hash": "6f314cbc1e25",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4375,7 +4378,7 @@
     "tracked": true
   },
   "src/interpret/coverage.test.ts": {
-    "hash": "352230f6891f",
+    "hash": "3b5775873c98",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4566,7 +4569,7 @@
     "tracked": true
   },
   "src/interpret/read-reply.test.ts": {
-    "hash": "1a9f8aa33c0b",
+    "hash": "5e5d60b43a6a",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5472,7 +5475,7 @@
     "tracked": true
   },
   "src/parse/boundaries.test.ts": {
-    "hash": "d79f72ea9404",
+    "hash": "6c899baa664a",
     "reads": [
       "tsconfig.json"
     ],

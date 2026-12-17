@@ -636,7 +636,8 @@ function collectClause(
   const reaching = [...inherited, ...own];
   out.push(scopeOf(clause, utteranceIndex, reaching, tables, blanks));
   for (const unit of clause.units) {
-    // One reading per member of a clause join (reader rule 1); the turn's edge frames reach each member.
+    // One reading per member of a clause join (reader rule 1). The turn's edge frames stay on the sentence and reach each
+    // member by nesting (joins.md#clause-joins: the act word is about every clause in the turn).
     if (unit.kind === "clauseCoord") {
       // A binder reaches to the end of its sentence (joins.md#everything-ua): an earlier member's binder frames reach
       // each later member too.
@@ -698,12 +699,12 @@ function copied(reaching: readonly ScopeFrame[], kind: NestedKind): ScopeFrame[]
 
 // ── Tone marks over the rest of the sentence ────────────────────────────────
 
-function isWord(value: object): value is LexWord {
+export function isWord(value: object): value is LexWord {
   return typeof (value as LexWord).raw === "string" && "family" in value && "reading" in value;
 }
 
 /** Every word under `value`, less what sits under the objects in `skip`. */
-function wordsUnder(value: unknown, skip: ReadonlySet<object> = new Set(), out = new Set<LexWord>(), seen = new Set<object>()): Set<LexWord> {
+export function wordsUnder(value: unknown, skip: ReadonlySet<object> = new Set(), out = new Set<LexWord>(), seen = new Set<object>()): Set<LexWord> {
   if (value === null || typeof value !== "object" || seen.has(value) || skip.has(value)) return out;
   seen.add(value);
   if (isWord(value)) {

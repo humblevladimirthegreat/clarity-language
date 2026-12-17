@@ -370,8 +370,8 @@ function clauseLists(node: ClauseNode): ListTerm[] {
  * braces) is one member of the list around it: an *and* list and a sequence take any group, and an *or* list and a
  * denial take a group of any job, over plain or denied clauses and further groups, as the one term `grp(Key, K)`
  * ({@link groupItem}). Only when the outer reading has nothing but the list, and each
- * member has a row and no frame but a first mention's; a written statement act word (row 52), on the outer reading and
- * its copy on each member, is used and goes to the notes. A first mention is `nm(Id, Place)` on its member's id, so
+ * member has a row and no frame but a first mention's; a written statement act word (row 52) is the outer reading's
+ * alone (no member holds a copy), and it is used and goes to the notes. A first mention is `nm(Id, Place)` on its member's id, so
  * two members' first mentions stay apart, and a later member's resume binds the earlier member's constant. Row 51: a
  * later member's discourse hooks each do their job, as at the front; a withdrawing hook (`el`, `em`, `ur`) leaves
  * out the member before it, its rules and its `then` steps, and an excepting hook (`ul`, `um`) skips its named members

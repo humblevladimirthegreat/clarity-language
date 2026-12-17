@@ -25,8 +25,10 @@ describe("boundary table", () => {
 
   it("keeps today's behavior where the code consults it", () => {
     const consulted: [NestedKind, BoundaryColumn, BoundaryVia, boolean][] = [
-      // Scope records: a clause-join member holds the turn's edge frames and the rest-of-sentence tones; a dependent neither.
-      ["member", "outerFrames", "copy", true],
+      // Scope records: a clause-join member holds the rest-of-sentence tones, and the turn's edge frames stay on the sentence
+      // (its act frame is the sentence's, joins.md#clause-joins); a dependent holds neither.
+      ["member", "outerFrames", "copy", false],
+      ["member", "outerFrames", "nesting", true],
       ["member", "tone", "copy", true],
       ["standInDependent", "outerFrames", "copy", false],
       ["standInDependent", "tone", "copy", false],

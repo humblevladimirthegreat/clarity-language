@@ -7,6 +7,7 @@
 import type { ClassifyTables } from "../parse/classify.js";
 import type { AnaphorKind, NumberStem, SharedRole } from "../parse/types.js";
 import type { Detail, Frame, FrameFamily, Link, LinkKind, PairKind, Reading, ReadingId, StanceList, Term } from "../interpret/types.js";
+import { carriedOf } from "../interpret/reply-clause.js";
 
 /** The field types the view names, so a realizer file needs no import from the parser's types. */
 export type { AnaphorKind, FrameFamily, LinkKind, NumberStem, PairKind, ReadingId, SharedRole };
@@ -193,7 +194,27 @@ export function project(readings: readonly Reading[], tables: ClassifyTables): M
     const theirs = new Set(claimTerms(before));
     if (claimTerms(view).some((term) => theirs.has(term))) view.replyTo = before;
   });
+  // A reply the reader read as its full sentence shares no object with the sentence before: the reader names what it carries.
+  readings.forEach((reading, index) => {
+    const carried = carriedOf(reading);
+    const before = carried && views.find((view) => view.id === carried.from);
+    if (!carried || !before) return;
+    views[index]!.replyTo = before;
+    CARRIED.set(views[index]!, new Set([...carried.parts].flatMap((part) => projector.projected(part) ?? [])));
+  });
   return views;
+}
+
+const CARRIED = new WeakMap<MeaningReading, ReadonlySet<object>>();
+
+/** The parts of a reply's view that the sentence before said, when the reader read the reply as its full sentence (`carriedOf`). */
+export function carriedParts(view: MeaningReading): ReadonlySet<object> | undefined {
+  return CARRIED.get(view);
+}
+
+/** Gives a copy of a reply's view, made out of the process that projected it, the carried parts `project` gave the view. */
+export function markCarried(view: MeaningReading, parts: ReadonlySet<object>): void {
+  CARRIED.set(view, parts);
 }
 
 /** A claim's role, verb and predicate terms. */
@@ -219,6 +240,11 @@ export class Projector {
   private memo = new Map<object, object>();
 
   constructor(private tables: ClassifyTables) {}
+
+  /** What a part of a reading projected to, if it was projected. */
+  projected(source: object): object | undefined {
+    return this.memo.get(source);
+  }
 
   private once<S extends object, T extends object>(source: S, fill: (out: T) => T): T {
     const seen = this.memo.get(source);

@@ -15,7 +15,7 @@ import { loadDefaultTables } from "../../src/parse/default-tables.js";
 import type { ClassifyTables } from "../../src/parse/classify.js";
 import type { ParseResult } from "../../src/parse/types.js";
 import { morphGlossLine } from "../../src/parse/morph-gloss.js";
-import type { MeaningReading } from "../../src/realize/meaning.js";
+import { carriedParts, markCarried, type MeaningReading } from "../../src/realize/meaning.js";
 import type { Realized } from "../../src/realize/realize.js";
 import { realizeViews } from "../../src/round-trip/round-trip.js";
 import { dealShares, mergeShares, parseValue, realizeValue, textValue } from "./engine-diff-record.js";
@@ -51,14 +51,26 @@ export async function solveValue(probe: ProbeCase, tables: ClassifyTables): Prom
   return textValue({ text: formatProbe(result, 0).slice(1).join("\n") });
 }
 
-/** A round-trip text to realize: its projected readings, and whether it is a phrase (`isPhrase`). */
-export type RealizeItem = { meanings: MeaningReading[]; phrase: boolean };
+/**
+ * A round-trip text to realize: its projected readings, whether it is a phrase (`isPhrase`), and for each reading the
+ * parts a short reply carries (`carriedParts`), which `project` keeps beside the view and a child's copy would lose.
+ */
+export type RealizeItem = { meanings: MeaningReading[]; phrase: boolean; carried: (object[] | undefined)[] };
+
+/** A text's realize item: its readings with the carried parts of each, so the item realizes the same in a child. */
+export function realizeItemOf(meanings: MeaningReading[], phrase: boolean): RealizeItem {
+  return { meanings, phrase, carried: meanings.map((view) => opt(carriedParts(view), (parts) => [...parts])) };
+}
+
+const opt = <T, U>(value: T | undefined, fn: (value: T) => U): U | undefined => (value === undefined ? undefined : fn(value));
 
 /**
  * A text's readings realized in order, by the round trip's own loop (`realizeViews`, src/round-trip/round-trip.ts):
- * the joined glosses and spellings, or the first gap.
+ * the joined glosses and spellings, or the first gap. A child's copy of a reply's view gets its carried parts back
+ * first; the copy keeps them the same objects as the view's own, since one message carries both.
  */
 function realizeItem(item: RealizeItem, tables: ClassifyTables): Realized {
+  item.meanings.forEach((view, index) => opt(item.carried[index], (parts) => markCarried(view, new Set(parts))));
   return realizeViews(item.meanings, tables, item.phrase);
 }
 

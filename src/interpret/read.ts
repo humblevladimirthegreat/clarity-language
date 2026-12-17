@@ -34,6 +34,7 @@ import type {
 import { assertNever, invariant } from "../assert.js";
 import { classOf, rowOf } from "./classes.js";
 import { rebuildReplies } from "./read-reply.js";
+import { replyReader } from "./reply-clause.js";
 import { overTermDenials } from "./read-joins.js";
 import { constructionFor, copyScope, detailOf, frameOf, framedMember, holderHostValues, hostOnHead, link, memberFrame, nestedKinds, placeFrame, resumedRelation, takesParty, termValues, thing, unpick, unread, wordKey, wordValues, type Ctx, type Here, type ReadOptions } from "./read-context.js";
 import { throughAntecedent } from "./steps.js";
@@ -963,14 +964,22 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
 
   const out: Reading[] = [];
   const firstOf = new Map<number, Reading>();
+  const replies = replyReader(result, ctx, readClause);
+  /** The replies read as their full sentence. */
+  const full = new Set<ReadingId>();
   result.utterances.forEach((utterance, ui) => {
     const bodies = utterance.bodies.length ? utterance.bodies : [undefined];
     bodies.forEach((body, bi) => {
       const id = `${text}:${ui}.${bi}`;
-      const reading = body ? readClause(body.clause, ui, bi, id, ctx) : emptyReading(id, ui, bi, { units: [] });
+      const marks = { pairings: ctx.pairings.length, shares: ctx.shares.length };
+      const said = body ? readClause(body.clause, ui, bi, id, ctx) : emptyReading(id, ui, bi, { units: [] });
+      // A short reply says the sentence before with its words put in: its reading is that full sentence's (fill-ask-jobs.md#short-replies).
+      const whole = body ? replies(ui, bi, said, marks) : undefined;
+      if (whole) full.add(id);
+      const reading = whole ?? said;
       const here: Here = { ctx, reading, utterance: ui, body: bi };
       if (!body) copyScope(reading, ctx.bodiless.get(ui), ctx.options.tables);
-      if (body?.wReply) readWReply(body.wReply, here);
+      if (body?.wReply && !whole) readWReply(body.wReply, here);
       edgeDetails(utterance.left, here, reading.source.clause);
       if (bi === 0) edgeLinks(utterance.left, here);
       if (body?.linker) reading.links.push(linkerLink(body.linker, here));
@@ -984,8 +993,8 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
       out.push(reading);
     });
   });
-  // A short reply says the clause of the sentence before, rebuilt with its words (fill-ask-jobs.md#short-replies).
-  rebuildReplies(result, out, text);
+  // The replies not read as their full sentence: the splice of the sentence before (read-reply.ts).
+  rebuildReplies(result, out, text, full);
 
   // A *respectively* link's other end: the partner lists the resolve stage names (list-structure.md#respectively).
   const records = new Map((info?.pairings ?? []).map((record) => [record.marker, record]));

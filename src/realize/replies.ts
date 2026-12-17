@@ -3,7 +3,7 @@
  * sentence before it (fill-ask-jobs.md#short-replies, questions.md#fill-ask) is written as the parts it said, which the
  * reader carries back in again when it reads the reply after the sentence before.
  */
-import { claimTerms, type MeaningFrame, type MeaningReading, type MeaningTerm } from "./meaning.js";
+import { carriedParts, claimTerms, type MeaningFrame, type MeaningReading, type MeaningTerm } from "./meaning.js";
 import { preferOf } from "./rows.js";
 
 /** Whether a reply leaves out the parts it carries from the sentence before: its row's `implied` is `carried`. */
@@ -27,7 +27,7 @@ export function saidPart(view: MeaningReading): MeaningReading {
   const terms = claimTerms(before);
   // A carried list's members count as carried too: a reply's `vul` on a joined verb or a denied predicate holds them.
   const members = terms.flatMap((term) => (term.kind === "list" ? term.members : []));
-  const carried = new Set<object>([...terms, ...members, ...before.claim.details, ...before.frames, ...(before.stanceLists ?? [])]);
+  const carried = carriedParts(view) ?? new Set<object>([...terms, ...members, ...before.claim.details, ...before.frames, ...(before.stanceLists ?? [])]);
   const own = <T extends object>(part: T): boolean => !carried.has(part);
   const said = (term: MeaningTerm): MeaningTerm => joinOnly(term, carried);
   const claim = view.claim;

@@ -45,11 +45,12 @@ describe("coverage: every word lands in exactly one place", () => {
     );
   });
 
-  it("a frame copied into a later clause-join member is its word's earlier place: the act word, a binder", () => {
+  it("a binder copied into a later clause-join member is its word's earlier place, and the act word stays on the sentence", () => {
     const result = parse("yel zual gwozeduyol veduyol xam zazozon gwozeduyol xan zalazun vudurul.", tables);
     const readings = readParse(result, { tables });
     const keys = (id: string): string[] => allReadings(readings).find((r) => r.id === id)!.frames.map((f) => f.key);
-    assert.deepEqual(keys("t:0.0/m2"), ["edge:force", "joinSeries:ua"], "the act word and the first member's binder reach the last member");
+    assert.deepEqual(keys("t:0.0"), ["edge:force"], "the act word is the sentence's (joins.md#clause-joins)");
+    assert.deepEqual(keys("t:0.0/m2"), ["joinSeries:ua"], "the first member's binder reaches the last member, and no member holds the act word");
     const cover = coverage(result, readings);
     assert.deepEqual(raws(cover.missing), []);
     assert.deepEqual(raws(cover.doubled), []);

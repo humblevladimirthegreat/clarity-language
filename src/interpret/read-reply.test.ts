@@ -172,7 +172,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     const rows: [string, string, string[]][] = [
       ["it fills the blank of *whose?*", "yel zodozel om blar vowurol. om blazozon.", ["[zodozel]", "zodozel hookJob:genitive om blazozon"]],
       ["it corrects the user", "zodozel om blalazun veruvol. om blazozon.", ["[zodozel]", "zodozel hookJob:genitive om blazozon"]],
-      ["the user it replaces takes its binder with it", "zodozel om blogozel veruvol. om blohahal.", ["[blohahal]", "[zodozel]", "zodozel hookJob:genitive om blohahal"]],
+      ["the user it replaces takes its binder with it", "zodozel om blogozel veruvol. om blohahal.", ["[zodozel]", "[blohahal]", "zodozel hookJob:genitive om blohahal"]],
       ["a second reply replaces the first", "yel zodozel om blar vowurol. om blazozon. om blalazun.", ["[zodozel]", "zodozel hookJob:genitive om blalazun"]],
       ["a later reply keeps the user", "yel zodozel om blar vowurol. om blazozon. hadurom.", ["[zodozel]", "zodozel hookJob:genitive om blazozon", "claim unit:h"]],
     ];
@@ -205,16 +205,33 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     );
   });
 
-  it("fill-ask-jobs.md#short-replies: a person pointer is the earlier sentence's own term", () => {
+  it("fill-ask-jobs.md#short-replies: a person pointer keeps the people of the sentence that said it", () => {
     const readings = readParse(parse("zuwen vowurol. hal.", tables));
-    assert.deepEqual([readings[1]!.claim.roles.z === readings[0]!.claim.roles.z, readings[1]!.claim.roles.z?.kind], [true, "speaker"]);
+    const z = readings[1]!.claim.roles.z;
+    assert.deepEqual([z?.kind, z && readings[1]!.people?.get(z)], ["speaker", readings[0]!.id]);
   });
 
-  it("fill-ask-jobs.md#short-replies: an added frame covers the carried ones", () => {
+  it("fill-ask-jobs.md#short-replies: a filler stands where its blank stood, with its hook and inside a clause join", () => {
+    // A hook's blank goes with its hook: the reply holds one place, its own.
+    const place = last("yel el blar zahelan vowurol. el blagayul.");
+    assert.deepEqual(place.claim.details.map((d) => [d.key, d.hosted?.kind]), [["hookJob:extraNoun", "thing"]]);
+    // A blank in a clause-join member: the join stays, the filler is in that member, and no member holds the question's act.
+    const members = (text: string): Reading[] => {
+      const clauses = last(text).claim.clauses;
+      return clauses?.kind === "list" ? clauses.members.flatMap((m) => (m.kind === "clause" ? [m.reading] : [])) : [];
+    };
+    for (const text of ["yel zar vowurol xal zogozel vehohel. zazozon.", "zodozel om blalazun vowurol xal zogozel vehohel. om blazozon."]) {
+      assert.deepEqual([members(text).length, members(text).flatMap((m) => m.frames.filter((f) => f.key === "edge:force")).length], [2, 0], text);
+    }
+    const z = members("yel zar vowurol xal zogozel vehohel. zazozon.")[0]!.claim.roles.z;
+    assert.equal(z?.kind === "thing" ? z.head.raw : z?.kind, "zazozon");
+  });
+
+  it("fill-ask-jobs.md#short-replies: an added frame covers the carried ones, as a word said first in the clause does", () => {
     const reading = last("yel zodozel gelazem. thomam.");
     assert.deepEqual(
       reading.order.map((o) => [o.over.words[0]?.raw, o.under.words[0]?.raw, o.anchors[0]]),
-      [["thomam", "zodozel", "fill-ask-jobs.md#short-replies"]],
+      [["thomam", "zodozel", "clause.md#which-covers-which"]],
     );
   });
 
@@ -232,7 +249,6 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     const readings = readParse(parse("yel zahelan vowurol vul. har.", tables));
     const reading = readings[1]!;
     const verb = reading.claim.verb;
-    assert.equal(verb, readings[0]!.claim.verb);
     assert.equal(verb?.kind === "list" ? verb.join?.raw : undefined, "vul");
     // `har` is the reply's one frame, so it covers the whole claim, the denied verb with it: *sometimes (she doesn't)*.
     assert.deepEqual(reading.frames.map((f) => f.words[0]?.raw), ["har"]);
@@ -254,7 +270,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     assert.equal(denied("zazozon vowurol vul. vul."), "vul(vowurol) z:zazozon");
     const twice = readParse(parse("zazozon vowurol vul. vul.", tables));
     const [said, reply] = [twice[0]!.claim.verb, twice[1]!.claim.verb];
-    assert.ok(said?.kind === "list" && reply?.kind === "list" && reply.join !== said.join && reply.members[0] === said.members[0]);
+    assert.ok(said?.kind === "list" && reply?.kind === "list" && reply.join !== said.join && reply.members.length === 1 && said.members.length === 1);
     assert.deepEqual(reply.frames?.map((f) => f.words.map((w) => w.raw)), [["vul"]]);
   });
 

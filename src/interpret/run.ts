@@ -179,7 +179,7 @@ export const ROLES: readonly RoleLetter[] = ["z", "d", "b"];
  * checks run on each member; a `xun` member's denied act runs as a prohibition, so only its own denial composes. A
  * standing form or a *no longer* runs only on the whole command (`top`), never on one member of a join.
  */
-function commandBeyond<E>(reading: Reading, force: Force, host: Host<E>, top = true): BeyondPart[] {
+function commandBeyond<E>(reading: Reading, force: Force, host: Host<E>, top = true, sentence: Reading = reading): BeyondPart[] {
   const out: BeyondPart[] = [];
   const frames = commandFrames(reading);
   const denied = thenNotVerb(reading) !== undefined;
@@ -199,9 +199,10 @@ function commandBeyond<E>(reading: Reading, force: Force, host: Host<E>, top = t
     const word = clauses.kind === "list" ? clauses.join?.raw : undefined;
     if (!joined) return [...out, { kind: "clauses", reading: reading.id, name: word ? `clause join ${word}` : "clause join" }];
     for (const member of joinReadings(joined)) {
-      const f = forceOf(member);
-      if (f === "command" || f === "prohibition") out.push(...commandBeyond(member, f, host, false));
-      else out.push({ kind: "force", reading: member.id, name: forceFrame(member)?.key ?? "none", ...(forceFrame(member) ? { frame: forceFrame(member)! } : {}) });
+      // The act word is the sentence's and reaches each member by nesting (interpreter.md#boundaries): a member holds no force of its own.
+      const own = forceFrame(member);
+      if (own) out.push({ kind: "force", reading: member.id, name: own.key, frame: own });
+      else out.push(...commandBeyond(member, force, host, false, sentence));
     }
     return out;
   }
@@ -210,7 +211,7 @@ function commandBeyond<E>(reading: Reading, force: Force, host: Host<E>, top = t
   if (root === undefined) out.push({ kind: "verb", reading: reading.id, name: verb?.kind ?? "none" });
   else if (!host.handler?.(root)) out.push({ kind: "handler", reading: reading.id, name: root });
   if (verb?.kind === "thing" && verb.values?.["plural"] === "x") {
-    for (const each of eachRoles(reading).filter((e) => !e.every)) out.push({ kind: "verb", reading: reading.id, name: `${verb.head.raw}: -x with the and-list in ${each.place ? "place" : each.role}` });
+    for (const each of eachRoles(reading, sentence).filter((e) => !e.every)) out.push({ kind: "verb", reading: reading.id, name: `${verb.head.raw}: -x with the and-list in ${each.place ? "place" : each.role}` });
   }
   if (!host.refer && ROLES.some((role) => reading.claim.roles[role])) out.push({ kind: "refer", reading: reading.id, name: "refer" });
   return out;

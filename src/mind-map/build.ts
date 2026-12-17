@@ -8,6 +8,7 @@ import { assertNever } from "../assert.js";
 import { FAMILY_TERMS } from "../interpret/inspect-notes.js";
 import { frameLabel } from "../interpret/labels.js";
 import { readingTree } from "../interpret/match.js";
+import { carriedOf } from "../interpret/reply-clause.js";
 import type { Detail, Frame, Reading, Term } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { morphGlossFor } from "../parse/morph-gloss.js";
@@ -223,6 +224,11 @@ class Builder {
   /** A reading into the sink: its clause node, or for a clause join its members under a bracket. Returns the nodes drawn. */
   reading(sink: Sink, reading: Reading, at: number, role?: string): MapNode[] {
     if (this.readingNode.has(reading)) return [];
+    // What a short reply carries is drawn under the sentence that said it, once (fill-ask-jobs.md#short-replies).
+    for (const part of carriedOf(reading)?.parts ?? []) {
+      this.drawnTerms.add(part as Term);
+      this.drawnDetails.add(part as Detail);
+    }
     const claim = reading.claim;
     if (claim.clauses?.kind === "list" && !claim.verb && !claim.predicate.length) {
       this.readingNode.set(reading, sink.node);

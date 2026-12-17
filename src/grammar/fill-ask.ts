@@ -95,6 +95,8 @@ export const grammar = {
         // The reply's user stands where the one before it stood, and a hook's blank goes with its hook.
         ["zodozel om blalazun veruvol. om blazozon.", "zodozel om blalazun veruvol. zodozel om blazozon veruvol."],
         ["zodozel veruvol. zodozel om blazozon. om blalazun.", "zodozel veruvol. zodozel om blazozon. zodozel om blalazun veruvol."],
+        // An added word is ordered as the full sentence orders it: `hal` is not over the quote's frame.
+        ["zalazun d[zazozon vozuyel] varuyol. hal.", "zalazun d[zazozon vozuyel] varuyol. hal zalazun d[zazozon vozuyel] varuyol."],
       ],
       // A reply inside a quote does not reach the sentence before the quote: the quoted `hal.` is not *Azozon never walks*
       // (a short reply at the start of a quote has no sentence before it, so the quote's words stay unread).

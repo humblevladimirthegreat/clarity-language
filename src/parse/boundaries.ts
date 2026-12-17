@@ -72,7 +72,7 @@ export const BOUNDARIES: readonly BoundaryRow[] = [
     kind: "member",
     what: "a clause-join member",
     cells: {
-      outerFrames: passes("copy", CLAUSE_JOINS),
+      outerFrames: passes("nesting", CLAUSE_JOINS),
       holder: blocks(CLAUSE_JOINS),
       carryStart: blocks(CARRY),
       carryEnd: blocks(CARRY),
