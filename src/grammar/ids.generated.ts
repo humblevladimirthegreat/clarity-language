@@ -29,6 +29,7 @@ export type RejectionId =
   | "clauseJoinSeries"
   | "clauseSingleItem"
   | "closedSpanBracket"
+  | "dateFields"
   | "degreeNumber"
   | "degreePlaceShape"
   | "dependentStanceOnly"
@@ -200,10 +201,10 @@ export const REJECTION_IDS = [
   "asOfResumeUnbound", "asideTopic", "barCount", "barKind", "bareRestrictor", "blListItem", "blNoHost", "boundOnG",
   "boundPointsHost", "channelOffsetSign", "channelRankOffset", "checkBackBody", "choiceJoinOpens",
   "citationFragmentOnePhrase", "citationInClause", "citationTurn", "clauseJoinSeries", "clauseSingleItem",
-  "closedSpanBracket", "degreeNumber", "degreePlaceShape", "dependentStanceOnly", "directiveChannel", "directiveMay",
-  "directiveMirative", "discourseAmountLandmark", "discourseHookCall", "discourseZeroAmount", "emotionTail",
-  "emptyIsland", "feelingNounNoVerb", "genericPlural", "genitiveHost", "glNoNoun", "groundsChannel", "handDepth",
-  "handDepthChannel", "hingeOffsetWarrant", "hingeStack", "holderHost", "holderSeamSpeaker", "holderSeamW",
+  "closedSpanBracket", "dateFields", "degreeNumber", "degreePlaceShape", "dependentStanceOnly", "directiveChannel",
+  "directiveMay", "directiveMirative", "discourseAmountLandmark", "discourseHookCall", "discourseZeroAmount",
+  "emotionTail", "emptyIsland", "feelingNounNoVerb", "genericPlural", "genitiveHost", "glNoNoun", "groundsChannel",
+  "handDepth", "handDepthChannel", "hingeOffsetWarrant", "hingeStack", "holderHost", "holderSeamSpeaker", "holderSeamW",
   "holderTwice", "hookBeforeJoin", "hookDiscourseStack", "hookPlainLandmark", "hookPrefixSlot", "hookResumeNoun",
   "hookSameRole", "hookSameRoleStack", "hookStandIn", "hookedJoinClause", "hookedJoinLandmark", "hookedJoinPointBack",
   "hookedJoinPointBackLandmark", "hookedJoinRestrictor", "hookedJoinSlot", "hookedJoinTime", "hookedJoinUnbound",
