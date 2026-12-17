@@ -47,7 +47,7 @@ describe("pageTables", () => {
 });
 
 describe("checkTable", () => {
-  it("passes forms the source holds, and skips English and templates", () => {
+  it("passes forms the source holds, and skips English and placeholders", () => {
     assert.deepEqual(findings(page("<!-- table-source: closed.turn -->", ["| `yel` / `yol` | *ask* `ROOT…` |", "| `yel …` | *x* |"])), []);
   });
 
@@ -66,6 +66,19 @@ describe("checkTable", () => {
   it("matches an overlay member with its PoS letter, in the named column", () => {
     const md = page("<!-- table-source: overlay.may column=Ageben complete -->", ["| *may* | `thomal` |", "| *might* | **`thomam`** |"], "| English | Ageben |");
     assert.deepEqual(findings(md), []);
+  });
+
+  it("matches a `g` overlay member as a left-bound adjective", () => {
+    const local = sourceIndex({}, [{ kind: "overlay", form: "egol", anchor: "spans-as-words.md#mention", pos: "g" }]);
+    const md = page("<!-- table-source: overlay@spans-as-words.md#mention complete -->", ["| **`glegol`** | x |"]);
+    assert.deepEqual(pageTables(md).tables.flatMap((t) => checkTable(t, local)), []);
+  });
+
+  it("checks a phrase's or a template's first word", () => {
+    assert.deepEqual(findings(page("<!-- table-source: closed.turn complete -->", ["| `yal blarl` / `yel …` | x |", "| `yol` / `yul` | x |"])), []);
+    assert.deepEqual(findings(page("<!-- table-source: closed.turn -->", ["| `yem blarl` | x |", "| `ROOT…` | x |"])), [
+      "`yem` is in no source of the table (closed.turn)",
+    ]);
   });
 
   it("fails an unknown source, a missing column and a bad marker", () => {

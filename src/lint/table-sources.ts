@@ -6,7 +6,9 @@
  *
  * A source is a set `npm run grammar-sets` names (`closed.polar`, `overlay.evidential`, `parser.JOIN_SERIES`), or
  * `closed@PAGE#ID` / `overlay@PAGE#ID`: the rows of data/closed-words.csv or data/lexicon-overlays.csv whose anchor is
- * `PAGE#ID`. An overlay member also matches with its PoS letter in front (`thugem` for `ugem`), as pages write it.
+ * `PAGE#ID`. An overlay member also matches with its PoS letter in front (`thugem` for `ugem`), as pages write it, and
+ * a `g` member also as a left-bound adjective (`glegol` for `egol`). A phrase or template in the column checks its first
+ * word (`thahum` of `thahum blarl`, `al` of `al …`).
  *
  * Every other table is unmarked, and each page's count of unmarked tables is held to a record that may shrink but
  * never grow (`src/lint/table-sources-record.json`, written by `npm run lint:table-sources -- --record`).
@@ -59,13 +61,21 @@ export type SourceIndex = {
   members(name: string): Map<string, string[]> | undefined;
 };
 
+/** The prefixes a PoS letter is written with in front of an overlay member: `g` also as the left-bound `gl`. */
+const posSpellings = (pos: string): string[] => (pos === "g" ? ["g", "gl"] : [pos]);
+
 /**
  * Builds the source index from the grammar sets (name to members) and the rows of the two data files. An overlay
- * member matches as written and with each PoS letter its rows carry.
+ * member matches as written and with each PoS letter its rows carry; a `g` member also with the left-bound `gl`.
  */
 export function sourceIndex(sets: Readonly<Record<string, { members: readonly string[] }>>, rows: readonly SourceRow[]): SourceIndex {
   const posOf = new Map<string, Set<string>>();
-  for (const row of rows) if (row.kind === "overlay" && row.pos) posOf.set(row.form, (posOf.get(row.form) ?? new Set()).add(row.pos));
+  for (const row of rows) {
+    if (row.kind !== "overlay" || !row.pos) continue;
+    const prefixes = posOf.get(row.form) ?? new Set();
+    for (const prefix of posSpellings(row.pos)) prefixes.add(prefix);
+    posOf.set(row.form, prefixes);
+  }
   const withForms = (kind: string, members: Iterable<string>): Map<string, string[]> =>
     new Map([...members].map((m) => [m, kind === "overlay" ? [m, ...[...(posOf.get(m) ?? [])].map((p) => p + m)] : [m]]));
   return {
@@ -135,9 +145,18 @@ export function columnIndex(table: Table, column: string | number | undefined): 
   return index >= 0 ? index : `the table has no column headed \`${column}\``;
 }
 
-/** The single-word Ageben forms in one column of a table (code spans; templates, phrases and English skipped). */
+/** The form a code span names: a word itself, a phrase's or template's first word; none for English or a sentence. */
+function spanForm(span: string): string | undefined {
+  const kind = classifyAgebenSpan(span);
+  if (kind === "word") return span.trim();
+  if (kind !== "phrase" && kind !== "template") return undefined;
+  const first = span.trim().split(/\s+/)[0]!;
+  return classifyAgebenSpan(first) === "word" ? first : undefined;
+}
+
+/** The Ageben forms in one column of a table: each code span's word, or a phrase's or template's first word. */
 export function columnForms(table: Table, index: number): string[] {
-  return table.rows.flatMap((row) => spans(cells(row.text)[index] ?? "").filter((s) => classifyAgebenSpan(s) === "word").map((s) => s.trim()));
+  return table.rows.flatMap((row) => spans(cells(row.text)[index] ?? "").flatMap((s) => spanForm(s) ?? []));
 }
 
 /** The findings of one marked table: forms no source holds, and on a complete table the members the column lacks. */

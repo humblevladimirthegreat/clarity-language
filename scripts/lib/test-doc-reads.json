@@ -5411,7 +5411,7 @@
     "tracked": true
   },
   "src/lint/table-sources.test.ts": {
-    "hash": "b2fe672eba49",
+    "hash": "39b3412325c0",
     "reads": [
       "tsconfig.json"
     ],
