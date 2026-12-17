@@ -1,8 +1,8 @@
 # Handoff: rulings-knowing-frames
 
-**Status:** IN PROGRESS, 2026-12-16, phase 1 done: the preflight and two decisions settled from research; no cluster started and no file edited but this one. Phase 2 starts at C1.
+**Status:** IN PROGRESS, 2026-12-16, phase 2 done: C1 (channels and offsets) is committed and its seven items hold. Phase 3 starts at C2.
 
-Story: `rulings-knowing-frames.md`, of the audited epic `idea-rulings.md` (`idea-rulings.md#how-a-ruling-lands`, `idea-rulings.md#checks`). The start baseline ran with `--harness` on `8b69c104d`: `tmp/state/engine-diff.json` and `tmp/state/sweep-accounting.json` are the story's start records.
+Story: `rulings-knowing-frames.md`, of the audited epic `idea-rulings.md` (`idea-rulings.md#how-a-ruling-lands`, `idea-rulings.md#checks`). Each phase's start baseline runs with `--harness`; the engine-diff record is of the branch's fork from `main` (`6e3a6daf` in phase 2): `tmp/state/engine-diff.json` and `tmp/state/sweep-accounting.json` are the story's start records.
 
 ## Work map
 
@@ -11,14 +11,14 @@ Each Definition of Done bullet, in the story's order.
 | Id | Item | Cluster | State |
 |----|------|---------|-------|
 | D1 | each ruling on its row, page and engine; each ruling that is not autonomous a line of `src/grammar/agent-rulings.tsv` | every cluster | open |
-| D2 | LIVE with MEMORY: reject witnesses of an evidential count row (item 1) | C1 | open |
-| D3 | one rule for a frame key's anchor, on the family rows (item 2) | C1 | open |
-| D4 | `knowing.md#may`, D-77 and `parser.DIRECTIVE_ACTS` name the same acts (item 3) | C1 | open |
-| D5 | an offset on RESIDUE or FORMER rejected (item 8) | C1 | open |
-| D6 | an offset on MAY or NOTIONAL rejected (item 9) | C1 | open |
+| D2 | LIVE with MEMORY: reject witnesses of an evidential count row (item 1) | C1 | holds |
+| D3 | one rule for a frame key's anchor, on the family rows (item 2) | C1 | holds |
+| D4 | `knowing.md#may`, D-77 and `parser.DIRECTIVE_ACTS` name the same acts (item 3) | C1 | holds |
+| D5 | an offset on RESIDUE or FORMER rejected (item 8) | C1 | holds |
+| D6 | an offset on MAY or NOTIONAL rejected (item 9) | C1 | holds |
 | D7 | LIVE takes a zero offset: accept witness and page (item 10) | none | holds |
-| D8 | a forecast on MAY or NOTIONAL rejected (item 4) | C1 | open |
-| D9 | the `blarl` error names three channels and cites `evidentiality.md#evidence-clause` (item 5) | C1 | open |
+| D8 | a forecast on MAY or NOTIONAL rejected (item 4) | C1 | holds |
+| D9 | the `blarl` error names three channels and cites `evidentiality.md#evidence-clause` (item 5) | C1 | holds |
 | D10 | `zalazun theyumazozon vudurul.` the reject witness of an `open` reservation row (item 6) | none | holds |
 | D11 | NOTIONAL no seam host; the ten seam pair rows gone (items 6, 7) | C2 | open |
 | D12 | `notional.md#follow-up-endings-notional` and the `holder×notional` row state the reading (item 25) | C3 | open |
@@ -52,23 +52,24 @@ Each Definition of Done bullet, in the story's order.
 - D25: the tree at the story's start. `src/parse/scope-profiles.ts` has `{ fromRows: "say" }`, and the `say` family row's `orderCite` (`permission-consent.md#say-words`) fills the profile's `orderAnchor` (`src/parse/scope-rows.ts`).
 - D26: the tree at the story's start. `reserved.sayPlural` (`src/grammar/knowing/say.ts`), status `open`, reject witnesses `zazozon vowurol hwuvamx.` and `zazozon vowurol hwudamx.`, rendered in `docs/meta/unassigned-reserved.md`. No `design-decisions.md` entry closes it, so it stays `open`.
 
+- D2: phase 2. `liveWithMemory` (`src/grammar/knowing/core.ts`), a partner row over the `clause` scope that cites `knowing.md#live-vs-memory`, has both sentences as reject witnesses, and the parser raises it (`npm test -- src/parse/enforce-rows.test.ts src/grammar/check.test.ts`). It is a partner row, not a count: a count over a clause has no parser site, and a count of one first-hand channel would also reject MEMORY twice, which the page does not rule out.
+- D3: phase 2. The rule is on `FamilyRow.forms` (`src/grammar/types.ts`), in `docs/meta/grammar-tables.md#rows` and in a comment on the `stance` family row: a frame key's anchor is its family row's form anchor, the section where a learner first meets the frame, and a construction row's cite never moves it. `overlay:evidential:th` keeps `knowing.md#live-vs-memory`.
+- D4: phase 2. D-77 lists `yur` (`docs/meta/design-decisions.md`); `parser.DIRECTIVE_ACTS` and the three rejections are unchanged, and `knowing.md#may` names no act word.
+- D5, D6, D8: phase 2. `offsetHost` (`src/grammar/knowing/core.ts`), `closed` under D-10, first cite `dated-channel.md#counting-from-now`, further cites `dated-channel.md#dated-channel-sitting`, `evidentiality.md#forecast` and `evidentiality.md#evidentiality`; items 8, 9 and 4's six sentences are among its reject witnesses, and it is rendered in `docs/meta/unassigned-reserved.md`.
+- D9: phase 2. `standInHost`'s message names *a reasoned channel (CLUES, PATTERN or DEDUCED)*, and a stand-in after a channel that takes no grounds raises the new `groundsChannel` (`src/grammar/knowing/channels.ts`), whose message names the three and whose anchor is `evidentiality.md#evidence-clause`.
+
 ## Closed files
 
-None yet.
+Phase 2 (C1). No later phase reopens one.
+
+- `src/grammar/knowing/core.ts`, `src/grammar/knowing/channels.ts`, `src/grammar/knowing/may.ts` (read, unchanged), `src/grammar/dependents/stand-ins.ts`, `src/grammar/types.ts`
+- `src/parse/slot-match.ts`, `src/parse/enforce-rows.test.ts`, `src/parse/invalid-forms.test.ts`
+- `docs/grammar/beginner/knowing.md`, `docs/grammar/intermediate/dated-channel.md`, `docs/grammar/intermediate/evidentiality.md`, `docs/meta/grammar-tables.md`
 
 ## Clusters left
 
-In order. Sizes are `npm run -s outline -- --cluster` figures.
+In order, C2 first. Sizes are `npm run -s outline -- --cluster` figures. C1 is done.
 
-1. **C1, channels and offsets** (items 1 to 5 and 8 to 10; D2, D3, D4, D5, D6, D8, D9; about 71k). In the story's order: items 1 to 3, then 8 and 9, then 4, then 5.
-   - `src/grammar/knowing/channels.ts` (the evidential family row at 13, `directiveChannel` at 220, the two forecast `pending` verdicts at 286)
-   - `src/grammar/knowing/may.ts` (`directiveMay` at 48)
-   - `src/grammar/knowing/core.ts` (`channelOffsetSign` rows at 94 to 190, the three offset `pending` verdicts at 303)
-   - `src/grammar/dependents/stand-ins.ts` (the `blarl` message)
-   - `src/parse/enforce-structure.ts` (`DIRECTIVE_ACTS` at 752, `enforceChannelSign`), `src/parse/scope-rows.ts` (frame key anchors), `src/grammar/sets.generated.ts` (generated, `npm run grammar-sets`)
-   - `docs/grammar/beginner/knowing.md`, `docs/grammar/intermediate/dated-channel.md`, `docs/grammar/intermediate/evidentiality.md`
-   - `docs/meta/design-decisions.md` (D-77 at line 74, D-10 at line 26), `docs/meta/unassigned-reserved.md` (generated)
-   - `src/grammar/agent-rulings.tsv`
 2. **C2, the seam and two form rules** (items 6, 7, 12, 26; D11, D15, D23; about 53k).
    - `src/grammar/knowing/holder.ts` (the NOTIONAL seam pair row at 414 to 424)
    - `src/grammar/residue/core.ts` (`seamHost` at 179 and its comment at 169; the `former` row at 140)
@@ -99,11 +100,19 @@ In order. Sizes are `npm run -s outline -- --cluster` figures.
 
 ## Open files
 
-None yet. Four row files are edited by two clusters each, at separate rows: `src/grammar/knowing/holder.ts` (C2, C3), `src/grammar/residue/core.ts` (C2, C3), `src/grammar/residue/phase.ts` (C2, C6) and `src/grammar/residue/contrary.ts` (C4, C5). The first cluster to edit one lists it here with the later cluster's rows.
+- `src/parse/enforce-structure.ts`: C1's edits are complete (`enforceOffsetHost`, called from `enforceBars` and the `hUnit` case of `structureVisitor`; the `groundsChannel` throw in `enforceHostedStandIn`). C2 edits it only if item 12's site (`helam` right before `hual`) is there.
+- `docs/meta/design-decisions.md`, `src/grammar/agent-rulings.tsv` (append only), and the generated `docs/meta/unassigned-reserved.md` and `src/grammar/ids.generated.ts`: later clusters add to them. C1 found nothing to change in `src/parse/scope-rows.ts` or `src/grammar/sets.generated.ts`.
+
+Four row files are edited by two clusters each, at separate rows: `src/grammar/knowing/holder.ts` (C2, C3), `src/grammar/residue/core.ts` (C2, C3), `src/grammar/residue/phase.ts` (C2, C6) and `src/grammar/residue/contrary.ts` (C4, C5). The first cluster to edit one lists it here with the later cluster's rows.
 
 ## Facts
 
-- **Parser state at the start** (one `parse.mjs --check-lexicon` batch): items 1, 8, 9, 4, 12 and 26's sentences all parse; item 3's `yur thomam vowurol.` is rejected (`directiveMay`); item 5's error reads as the story quotes it; items 6 and 29's sentences are rejected.
+- **C1's rows.** `liveWithMemory` (`allowed`, partner, `scope: "clause"`, MEMORY forbids LIVE; a holder's seam word is no overlay word and is not read). `offsetHost` (`closed`, D-10; slots `overlay.may`, `overlay.notional`, `overlay.residue`, `overlay.formerClimate`; partner after, forbidden, `body: { markers: ["ra", "ru"] }` on the `/b/` or its amount, so zero and digitless `blral` / `blrul` count; a date and an unsigned measure pass). `groundsChannel` (`allowed`, predicate `enforceHostedStandIn`). So FORMER and NOTIONAL as a bar take no offset either (`zazozon helam blazurom grubal zol guzemel.` is rejected), and a fixture of C3 or C6 must not date RESIDUE, FORMER, MAY or NOTIONAL.
+- **Adding a rejection row, as C1 did it.** Add the row; `npm run grammar-sets -- --write` writes the new id into `src/grammar/ids.generated.ts`; a set a slot names for the first time needs an entry in `SET_PART` (`src/parse/slot-match.ts`; `overlay.may` and `overlay.residue` are there now); a partner row run on the word after its host is listed in `AFTER_ROWS` (`src/parse/enforce-rows.test.ts`); `src/parse/invalid-forms.test.ts` pins a rejection id per invalid form. A file's `prose.pending` stays as `pending: []` when its last entry goes. A cite's quote cannot span link markup (`[MAY](/knowing#may) names` is quoted from *names*). Then `npm run grammar-rows -- --check FILE`, `npm run grammar-rows -- --render --write`, `npm run unassigned-rows -- --write`, `npm run grammar-rows -- --confirm PAGE#ID` for each stamp the render names, `npm run page-readers -- --write`, and `npm run test-doc-reads -- --write FILE` for an edited test.
+- **A page-wins row's status.** A rule a page states and no design decision holds is an `allowed` row with a `rejection`, a cite and reject witnesses (as `asOfOffset` is), which is no reservation row and is not rendered in `unassigned-reserved.md`; one a D-entry already covers is `closed` with that `decision`.
+- **`npm run engine-diff -- --diff` after C1:** 2084 differences, all in the `sub` job: 1494 `standInHost` to `groundsChannel`, 382 accept to `offsetHost`, 24 accept to `liveWithMemory`, and 184 added variants of the new witnesses. The parse, read, solve and realize jobs show none, so no doc example broke (the four `say-reasons.md` sentences of item 4 still parse).
+- **Left outside the story.** The parser still takes a signed measure in the `/b/` of other words that are no channel (`zazozon themem blugorum grugel vowurol.`, and the same on a phase word, an attitude, a sake word, a say word and `thahum`), which *a dated claim always says how you know it* also rules out; the story names only the four words. The owner that lands the story writes it up as an idea.
+- **Parser state** (one `parse.mjs --check-lexicon` batch at the start; C1 has since made items 1, 8, 9 and 4's sentences rejections): items 12 and 26's sentences parse; item 3's `yur thomam vowurol.` is rejected (`directiveMay`); item 5's error reads as the story quotes it; items 6 and 29's sentences are rejected.
 - **`parser.DIRECTIVE_ACTS`** is `new Set(["yol", "yom", "yor", "yul", "yum", "yur"])` at `src/parse/enforce-structure.ts:752`; D-77 lists five acts, without `yur`.
 - **A count** is a row field (`count?: Count`, `src/grammar/types.ts:677`); no row has `shape: "count"`. `handDepthChannel` (`src/grammar/knowing/channels.ts:135`) is a `partner` row with `need: "forbidden"`, `adjacent: false`, `scope: "mainClause"`, the nearest existing form of *this word forbids that one in the clause*.
 - **Pair rows.** `PAIR_ROWS` (`src/parse/scope.ts`) is computed from the profiles; a pair exception with `rules: "noRow"` in a grammar file is what the solver's `pair(a, b).rule === "noRow"` reads (`src/interpret/translate.ts:1584` to 1600). The ten NOTIONAL seam pairs are one exception in `holder.ts` (414 to 424), *inert at run time* by its own comment.
@@ -119,7 +128,15 @@ Two, each from one `researcher` at preflight, as the audited-epic rules for low 
 - **`yur` is a directive act (item 3; C1 carries it out).** Ruling `meaning`, now high confidence: the page that teaches `yur` calls it a prohibition for now, the `-r` grade of `yul` as `yor` is of `yol`, so D-77's reason (*an order is not a claim*) covers it. D-77's list gains `yur`, which extends the entry within its own reason; `knowing.md#may` names no act word and needs no change beyond a stamp confirm if the row's cite moves; `parser.DIRECTIVE_ACTS` and the three rejections stay. The option not taken, MAY on `yur` with a reading, would hedge a *don't yet*, the softened order D-77 rules out. The story expected low confidence and a *flagged* line; at high confidence the ledger line carries no flag, and its note says the research raised it.
 - **A holder's view covers the imagined scene (item 25; C3 carries it out).** Ruling `meaning`, *flagged* as the story directs, since no page sentence names the pair and the reading rests on the general rules (the holder covers its clause wherever it sits; a `view`-owned word is the holder's). `zalazun theyomazozon theyum vudurul.` is *by clues, Azozon imagines Alazun leaving*: the solver term is `holds(view(H, view(notional(Id), T)))` with row 57's `via(Id, Channel)`, the nesting the holder rows already use for MAY, a say word and *although*, so it adds no predicate. Word order does not change it. `notional.md#follow-up-endings-notional` gains the sentence, and the `holder×notional` pair row states it. The options not taken: the scene over the holder (a text-order word covering a covering one), and no nesting (which would claim Azozon believes it). Tripwire: another fixture's golden `.lp` or a job's answer moves, or NOTIONAL's carry and the holder's carry disagree on a later sentence; then the row is reverted and the pair stays `noRow` with the decision open.
 
-The decisions the story still leaves open, each with its class under the audited-epic rules; none is the user's:
+Settled and carried out in phase 2 (C1), each a line of `src/grammar/agent-rulings.tsv` in C1's commit:
+
+- **LIVE with MEMORY (item 1).** `page-wins`, high; the row is a partner row, which is code shape.
+- **A frame key's anchor (item 2).** `precedent`, medium, *load-bearing*: the family row's form anchor. Of the 61 keys a construction row reads, 59 already had a row cited at the form's anchor, and a key read by several rows (the hinges have five anchors) has no one row cite to take, so only the family row can state it for every family.
+- **`yur` (item 3).** Carried out as settled above: `meaning`, high, no flag.
+- **Offsets and forecasts (items 8, 9, 4).** `page-wins`, high, one row, `offsetHost`. Zero counts as an offset, since the page gives *now* as an offset of zero on a channel. `dated-channel.md` gains a sentence on MAY; NOTIONAL comes later in the reading order, so that page does not name it.
+- **The `blarl` message (item 5).** `page-wins`, high: a new rejection id for a channel host, since one id has one anchor and the page asked for is `evidentiality.md`. Four rows of `src/parse/invalid-forms.test.ts` moved from `standInHost` to `groundsChannel`, the id the ruling gives those forms; each is still rejected under a named id.
+
+The decisions the story still leaves open, each with its class under the audited-epic rules; none is the user's (items 1 to 5 and 8 to 10 are done):
 
 1. **LIVE and MEMORY on one claim (item 1).** Ruling `page-wins`: the row's form (a `count`, or a `partner` row as `handDepthChannel` is) is *code shape*, autonomous; the ruling is a ledger line.
 2. **A frame key's anchor (item 2).** Ruling `precedent`, *load-bearing*: the family row's form anchor or the construction row's cite. The story gives no recommendation; the owner of C1 reads the family rows' forms and settles it there.
