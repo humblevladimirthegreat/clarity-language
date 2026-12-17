@@ -34,3 +34,5 @@ One reach scale (`trait-tables.md#reach-scale`): the scale's const and type besi
 
    **Class:** autonomous, Pages and tools in line.
    **Recommendation (high):** (a). `conducting.md` already has the owner run a generated block's `--write` once its inputs change, and the runner does not regenerate blocks.
+
+   **User decision (2026-12-17):** (a). `conducting.md` already has the owner run a generated block's `--write` once its inputs change, and the runner does not regenerate blocks.
