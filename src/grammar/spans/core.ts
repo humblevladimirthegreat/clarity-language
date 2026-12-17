@@ -283,20 +283,22 @@ export const grammar = {
       reject: ["y(odoze).", "y(zalazun vezuvel).", "glegol y[odoze].", "glegon y[odoze].", "glegol y<abc>.", "glegol y@<Sam>.", "glegon y@[azozon alazun].", "welazem glegol y[odoze]."],
     },
 
-    // ---- the close-all `|` (`enforceSpanClosers`, enforce.ts: on the text, before any word exists) ----
+    // ---- a closing bracket with no span to close: after a close-all `|`, or with none open (`enforceSpanClosers`,
+    // enforce.ts: on the text, before any word exists) ----
     {
       id: "closedSpanBracket",
       shape: "predicate",
       rejection: "closedSpanBracket",
       predicate: "enforceSpanClosers",
       status: "allowed",
-      message: "a close-all `|` closes every span still open, whatever its brackets, so a closing bracket after it has no span left to close (`d[ azozon th(hugowul |]`)",
+      message: "a closing bracket needs an open span to close: none is open here, or a close-all `|` before it has closed every span still open, whatever its brackets (`d[ azozon th(hugowul |]`)",
       cite: [
         { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", quote: "**`|`** closes every span still open around it at once, so you don't have to write one closing bracket for each." },
         { anchor: "span-nesting.md#closing-and-nesting-spans", quote: "Two marks written just inside a span's closing bracket change how it closes: one keeps faulty wording as said, and one closes every open span at once." },
+        { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", quote: "A closing bracket normally ends one span, with its wording complete." },
       ],
       accept: ["zazozon d[azozon th(hugowul |] vezuyol.", { text: "zazozon d[abezum#|] vezuyol.", teach: true }, "zazozon d[azozon th(hugowul)] vezuyol."],
-      reject: ["zazozon d[azozon th(hugowul |]) vezuyol."],
+      reject: ["zazozon d[azozon th(hugowul |]) vezuyol.", "d[ azozon ] ]", "zazozon d[azozon] ] vezuyol.", "zazozon d[azozon] ) vezuyol.", "zazozon ] vezuyol."],
     },
   ],
   families: [
