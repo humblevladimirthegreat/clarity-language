@@ -40,7 +40,9 @@ describe("parallelAdvice", () => {
   it("gives each verdict by its rule at the current parallel", () => {
     const cases: [string, LoadSample[], HeavyRunRecord[], number, string][] = [
       ["calm with room", samples(12, 2), [], 2, "raise: 2h 00m at 2 stories, 0% overloaded, available memory p10 20.0 GB"],
-      ["any memory signal", samples(12, 2, { overloaded: 1, overload: ["swap-in", "load"] }), [], 2, "lower: 1 memory signal at 2 stories in 24h"],
+      ["any memory signal", samples(12, 2, { overloaded: 1, overload: ["memory", "load"] }), [], 2, "lower: 1 memory signal at 2 stories in 24h"],
+      ["swap-in short of memory", samples(12, 2, { overloaded: 1, overload: ["swap-in"], availableGb: 6 }), [], 2, "lower: 1 memory signal at 2 stories in 24h"],
+      ["swap-in with memory to spare", samples(12, 2, { overloaded: 1, overload: ["swap-in"] }), [], 2, "raise: 2h 00m at 2 stories, 8% overloaded, available memory p10 20.0 GB"],
       ["a heavy run gave up", samples(12, 2), [run(600_000, 69)], 2, "lower: 1 heavy run gave up for want of memory in 24h"],
       ["too little time", samples(11, 2), [], 2, "hold: only 1h 50m at 2 stories in 24h, needs 2h 00m"],
       ["no time at this parallel", samples(12, 1), [], 2, "hold: no time measured at 2 stories in 24h, needs 2h 00m"],

@@ -20,8 +20,14 @@ export const ADVICE_MIN_AVAILABLE_KB = 8 * 1024 * 1024;
 /** The highest `parallel` the settings take (`parallelRefusal`). */
 export const PARALLEL_MAX = 5;
 
-/** The overload signals that mean memory ran short: any of them at the current `parallel` advises lowering it. */
-const MEMORY_SIGNALS: ReadonlySet<string> = new Set(["oom", "memory", "swap-in"]);
+/** The overload signals that mean memory ran short: either at the current `parallel` advises lowering it. */
+const MEMORY_SIGNALS: ReadonlySet<string> = new Set(["oom", "memory"]);
+
+/**
+ * Share of total memory under which a `swap-in` sample counts as a memory signal too. Above it, a burst of pages read
+ * back from swap is idle pages woken while memory is plentiful, not a machine short of it.
+ */
+export const SWAP_IN_MAX_AVAILABLE_SHARE = 0.2;
 
 /** The exit of a heavy run that gave up waiting for memory, and of one stopped at its time cap (scripts/lib/heavy-lock.mjs). */
 const LOW_MEMORY_EXIT = 69;
@@ -79,7 +85,7 @@ export type ParallelAdvice = {
 
 /**
  * The advice for `parallel` from the samples and heavy runs of the `ADVICE_WINDOW_MS` before `now`. Lower on any
- * memory signal or OOM kill at the current `parallel`, or a heavy run that gave up for want of memory; raise when the
+ * memory signal (`memoryShort`) or OOM kill at the current `parallel`, or a heavy run that gave up for want of memory; raise when the
  * current `parallel` has at least `ADVICE_MIN_SECONDS` of samples, under `ADVICE_MAX_OVERLOAD_SHARE` of them
  * overloaded, and a 10th-percentile available memory of at least `ADVICE_MIN_AVAILABLE_KB`; otherwise hold.
  */
@@ -140,13 +146,21 @@ function storiesRows(samples: readonly LoadSample[]): StoriesRow[] {
       stories,
       seconds,
       overShare: seconds === 0 ? 0 : over / seconds,
-      memorySamples: group.filter((s) => (s.overload ?? []).some((name) => MEMORY_SIGNALS.has(name))).length,
+      memorySamples: group.filter(memoryShort).length,
       loadSamples: group.filter((s) => (s.overload ?? []).includes("load")).length,
       oomKills: group.reduce((sum, s) => sum + (s.oomKill ?? 0), 0),
       availableP10Kb: available.length ? percentile(available, 0.1) : null,
       availableMinKb: available[0] ?? null,
     };
   });
+}
+
+/** Whether a sample tripped `oom` or `memory`, or `swap-in` with under `SWAP_IN_MAX_AVAILABLE_SHARE` of memory available. */
+function memoryShort(s: LoadSample): boolean {
+  const signals = s.overload ?? [];
+  if (signals.some((name) => MEMORY_SIGNALS.has(name))) return true;
+  if (!signals.includes("swap-in")) return false;
+  return s.memTotalKb !== undefined && s.memAvailableKb !== undefined && s.memAvailableKb < SWAP_IN_MAX_AVAILABLE_SHARE * s.memTotalKb;
 }
 
 /** The heavy runs' waits, failures and slots. */
