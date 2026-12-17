@@ -652,6 +652,12 @@ export type ConstructionRow = {
    */
   slotsList?: "allowed" | "rejected";
   /**
+   * On a word row whose form also stands as a numeric prefix (number + `x` + root, numeric-derivation.md): the id of the
+   * row of `src/grammar/numeric-prefixes.ts` that rules the prefix. The row check holds the two rows' slots to the same
+   * number bodies (check-slots.ts), so a change to one body is made on both.
+   */
+  prefixTwin?: string;
+  /**
    * The row stands for one row per member of the set its first set-naming slot names (`expandRows`, expand.ts): the
    * member row has the id `<id>.<member>`, the member as the slot's `root`, the member's job for `reads.job:
    * "fromMember"`, and each witness with `{member}` replaced by the member. A row written out under a member row's id

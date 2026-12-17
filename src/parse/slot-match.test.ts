@@ -259,7 +259,25 @@ describe("slot-match: the reading, a say word's answer, the overlay and holder k
   it("reads notSet as set's twin: a published linker is in parser.LINKER_ENGLISH, a topic word is not", () => {
     assert.equal(slotMatches({ letters: ["x"], notSet: "parser.LINKER_ENGLISH" }, lex("xahom")), false);
     assert.equal(slotMatches({ letters: ["x"], notSet: "parser.LINKER_ENGLISH" }, lex("xazozon")), true);
-    assert.throws(() => checkSlot("testRow", { notSet: "parser.HOLDER_HOST_KINDS" }), /notSet/);
+    assert.throws(() => checkSlot("testRow", { notSet: "parser.NUMBER_FEATURE_CONSTRUCTIONS" }), /notSet/);
+  });
+
+  it("reads a closed pronoun by its root, ending and plural, a holder's host kind with the tables, and a sake by its host's row", () => {
+    assert.equal(slotMatches({ set: "closed.pronoun" }, lex("zawanx")), true);
+    assert.equal(slotMatches({ set: "closed.pronoun", root: "awan" }, lex("zawanx")), false);
+    assert.equal(slotMatches({ set: "closed.pronoun", root: "awanx" }, lex("zawanx")), true);
+    assert.equal(slotMatches({ set: "parser.HOLDER_HOST_KINDS" }, lex("thabelazawan"), undefined, undefined, tables), true);
+    assert.throws(() => slotMatches({ set: "parser.HOLDER_HOST_KINDS" }, lex("thabelazawan")), /HOLDER_HOST_KINDS/);
+    assert.equal(slotMatches({ set: "overlay.sake", root: "obam" }, lex("thobatham")), true);
+    assert.equal(slotMatches({ set: "overlay.sake", root: "unam" }, lex("thobatham")), false);
+  });
+
+  it("reads a set member as a root by the set's part, as a set row's member row means it", () => {
+    // `thevum`'s root is `evu`, its sense form `evum`: the member root is the sense form.
+    assert.equal(slotMatches({ letters: ["th"], set: "overlay.evidential", root: "evum" }, lex("thevum")), true);
+    assert.equal(slotMatches({ letters: ["th"], set: "overlay.evidential", root: "evul" }, lex("thevum")), false);
+    // A root that is no member reads as before.
+    assert.equal(slotMatches({ letters: ["th"], root: "evu" }, lex("thevum")), true);
   });
 });
 
