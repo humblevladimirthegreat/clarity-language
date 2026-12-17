@@ -23,7 +23,7 @@ export const WORD_READING_CONSTRUCTIONS = [
 export const WORD_ENDING_CONSTRUCTIONS = ["l", "m", "n", "ln", "r", "rl", "rm", "rn", "rth"] as const;
 
 /** The PoS letters that take the plural: the members of the `word.plural.*` construction ids. */
-export const WORD_PLURAL_CONSTRUCTIONS = ["z", "d", "b", "y", "v", "g"] as const;
+export const WORD_PLURAL_CONSTRUCTIONS = ["z", "d", "b", "y", "v", "g", "x", "th"] as const;
 
 /**
  * The number features taught in separate lessons (marker, exponent class, groups, writing mark, PoS): the `number.*` ids.

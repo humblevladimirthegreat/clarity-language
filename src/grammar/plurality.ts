@@ -4,7 +4,8 @@ import type { GrammarFile } from "./types.js";
 
 // The associative `-x` on a word, by its letter (`word.plural.${pos}`, construction-trace.ts). No slot field says *the
 // word carries `-x`* (the parser reads `word.plural`), so each row's slot names the letter only (run-state R5, Fields).
-// Every row reads `word:plural`, whose hand anchor is plurality.md#associative: each cites it first.
+// Every row reads `word:plural`, whose hand anchor is plurality.md#associative: each cites it first. On `/x/` only a
+// topic word takes `-x`, and on `/th/` only a holder: `enforceWord` rejects any other (`pluralOnPos`, below).
 
 export const grammar = {
   file: "src/grammar/plurality.ts",
@@ -98,10 +99,42 @@ export const grammar = {
       accept: ["yazozonx.", "yogozenx.", "yawanx.", "yazozon. yazozorx."],
       reject: [],
     },
+    {
+      id: "word.plural.x",
+      shape: "word",
+      summary: "-x on a topic word",
+      taughtAt: "topic.md#topic-groups",
+      slots: [{ letters: ["x"] }],
+      reads: { class: "label", classKey: "word:plural" },
+      status: "allowed",
+      cite: [
+        { anchor: "plurality.md#associative", quote: "Without `-x`, a word means one person or thing." },
+        { anchor: "topic.md#topic-groups", quote: "`-x` on the topic word makes the [group](/plurality#associative) the topic (`xazozonx`, `xodozelx`), and `xazozorx` returns to the group." },
+        { anchor: "collectives.md#where-x-sits", quote: "A topic word and a holder take `-x` as a noun does: `xazozonx` makes Azozon and associates the topic, and a holder with `-x` gives the view of a person and their associates." },
+      ],
+      accept: ["xazozonx zazozon vowurol.", "xodozelx zazozon dalen vayebel.", "xazozonx zalen vowurol. xazozorx zalen vehohel."],
+      reject: [],
+    },
+    {
+      id: "word.plural.th",
+      shape: "word",
+      summary: "-x on a holder",
+      taughtAt: "holder.md#naming-a-holder",
+      slots: [{ letters: ["th"] }],
+      reads: { class: "label", classKey: "word:plural" },
+      status: "allowed",
+      cite: [
+        { anchor: "plurality.md#associative", quote: "Without `-x`, a word means one person or thing." },
+        { anchor: "holder.md#naming-a-holder", quote: "The holder word ends the way a noun for that person would:" },
+        { anchor: "collectives.md#where-x-sits", quote: "A topic word and a holder take `-x` as a noun does: `xazozonx` makes Azozon and associates the topic, and a holder with `-x` gives the view of a person and their associates." },
+      ],
+      accept: ["zalazun theyomazozonx vudurul.", "zalazun theyomeyelx vudurul."],
+      reject: [],
+    },
 
     // ---- SHARED `/ɡ/` with `-x` after an `a` join: the list as one unit (`classifySharedRole`, resolve.ts) ----
-    // The class's hand anchor is collectives.md#verbs-v, while the rule is taught under #adjectives-g (run-state R5,
-    // Differences). No slot field says *plural `-x`*, so the predicate names the code.
+    // The row sits on collectives.md#adjectives-g, the section that teaches it, so the class's anchor is that section.
+    // No slot field says *plural `-x`*, so the predicate names the code.
     {
       id: "shared.collective",
       shape: "partner",
@@ -128,8 +161,8 @@ export const grammar = {
       },
       status: "allowed",
       cite: [
-        { anchor: "collectives.md#verbs-v", quote: "Noun `-x` says who is in the group, and verb `-x` says they did it as one act." },
         { anchor: "collectives.md#adjectives-g", quote: "With `-x`, it applies to the list as one unit: `zavonal zuwal zal garolemx.` is *the file-box and the tool are heavy together*." },
+        { anchor: "collectives.md#verbs-v", quote: "Noun `-x` says who is in the group, and verb `-x` says they did it as one act." },
         { anchor: "collectives.md#intermediate-pick-one", quote: "A plain adjective after an *and*-list applies to each member; **-x** would make them heavy only together." },
       ],
       accept: ["zavonal zuwal zal garolemx."],

@@ -20,7 +20,7 @@ Page shape read by code:
 - movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #whose-view: 1 grammar row cite (src/grammar/)
-- #naming-a-holder: 2 construction homes, 2 rejections, 2 interpreter classes, 1 frame key, 1 discourse slot cell, 16 grammar row cites (src/grammar/)
+- #naming-a-holder: 3 construction homes, 2 rejections, 2 interpreter classes, 1 frame key, 1 discourse slot cell, 17 grammar row cites (src/grammar/)
 - #holder-plans-and-motives: 1 grammar row cite (src/grammar/)
 - #what-the-holder-covers: 2 rejections, 40 pair-table rules, 4 boundary cells, 39 grammar row cites (src/grammar/)
 - #intermediate-ageben-to-english: 2 grammar row cites (src/grammar/)
