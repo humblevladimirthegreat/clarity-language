@@ -25,15 +25,21 @@
         "phase": "4",
         "units": 0,
         "usd": 9.77
+      },
+      {
+        "model": "fable",
+        "phase": "5",
+        "units": 0,
+        "usd": 6.62
       }
     ],
     "finished": [
       "1",
       "2",
       "3",
-      "4"
+      "4",
+      "5"
     ],
-    "phase": "5",
     "phases": [
       "1",
       "2",
@@ -41,7 +47,6 @@
       "4",
       "5"
     ],
-    "rest": false,
     "spent": [
       {
         "after": {
@@ -144,9 +149,81 @@
         "shared": true,
         "step": "phase 4",
         "usd": 9.77
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "id": "runner-8",
+        "shared": true,
+        "step": "rebase before phase 5",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 39
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "id": "runner-9",
+        "model": "fable",
+        "shared": true,
+        "step": "phase 5",
+        "usd": 6.62
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 39
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 39
+        },
+        "exit": 0,
+        "id": "runner-10",
+        "shared": true,
+        "step": "retro",
+        "usd": 1.87
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 39
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 39
+        },
+        "id": "runner-11",
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 39
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 39
+        },
+        "id": "runner-12",
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
       }
     ],
-    "status": "running",
+    "status": "done",
     "takenUp": "2026-12-17T00:39:04.180Z"
   },
   "priority": {

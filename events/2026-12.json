@@ -52286,5 +52286,475 @@
       "id": "prose-in-step-table-checks",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T01:58:20.115Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-17T01:58:20.104Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 48,
+      "standings": {
+        "grammar-exceptions-audit": "open"
+      },
+      "stopAt": null
+    },
+    "seq": 2937,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T01:58:26.731Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "shared": true,
+        "step": "rebase before phase 5",
+        "usd": 0
+      }
+    },
+    "seq": 2938,
+    "subject": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T01:58:28.315Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-knowing-frames",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 2939,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:18:54.814Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-knowing-frames",
+      "kind": "phase-started"
+    },
+    "seq": 2940,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:19:20.475Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "rebase-conflict-report",
+        "kind": "story"
+      },
+      "value": 0
+    },
+    "seq": 2941,
+    "subject": {
+      "id": "rebase-conflict-report",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:19:40.782Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "rebase-conflict-report",
+        "kind": "story"
+      },
+      "value": 6
+    },
+    "seq": 2942,
+    "subject": {
+      "id": "rebase-conflict-report",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:20:04.855Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "phase-started"
+    },
+    "seq": 2943,
+    "subject": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:20:06.664Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "5",
+        "units": 0,
+        "usd": 6.62
+      },
+      "finished": "5",
+      "id": "rulings-compounds-pronouns",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 39
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 5",
+        "usd": 6.62
+      }
+    },
+    "seq": 2944,
+    "subject": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:20:06.810Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "finishing"
+    },
+    "seq": 2945,
+    "subject": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:20:06.849Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T02:20:06.840Z",
+      "id": "rulings-compounds-pronouns",
+      "kind": "step-begun",
+      "main": "66d8e3cb50d2a4e0a1fa7383724e5a8ae08bd9b8",
+      "step": "retro",
+      "tip": "f76d903d19d0cea58441bff0ccf52ea02e7972aa"
+    },
+    "seq": 2946,
+    "subject": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:20:14.786Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "2",
+        "units": 0,
+        "usd": 9.19
+      },
+      "finished": "2",
+      "id": "rulings-knowing-frames",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 39
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 38
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 9.19
+      }
+    },
+    "seq": 2947,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:20:17.978Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-knowing-frames",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 39
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 39
+        },
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 2948,
+    "subject": {
+      "id": "rulings-knowing-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:25:42.786Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 39
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 39
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.87
+      }
+    },
+    "seq": 2949,
+    "subject": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:25:42.811Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T02:25:42.803Z",
+      "id": "rulings-compounds-pronouns",
+      "kind": "step-begun",
+      "main": "5e7b4bdb9d253e002608962dcdf8bbaef663aeac",
+      "step": "rebase",
+      "tip": "e1482e8ac4b9daa3d8e79db06a34a62ceb8aaa98"
+    },
+    "seq": 2950,
+    "subject": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:25:42.889Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T02:25:42.881Z",
+      "id": "rulings-compounds-pronouns",
+      "kind": "step-begun",
+      "main": "5e7b4bdb9d253e002608962dcdf8bbaef663aeac",
+      "step": "rebase",
+      "tip": "75235f1ef67bc1db92fd9ca0e42f124d5bdf7b66"
+    },
+    "seq": 2951,
+    "subject": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:25:44.670Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T02:25:44.665Z",
+      "id": "rulings-compounds-pronouns",
+      "kind": "step-begun",
+      "main": "5e7b4bdb9d253e002608962dcdf8bbaef663aeac",
+      "step": "verify",
+      "tip": "0af031a12cb5337fe6eb171c5a841c49e1f92686"
+    },
+    "seq": 2952,
+    "subject": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:26:53.609Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "plus-minus-bound-on-w",
+        "kind": "story"
+      },
+      "value": 5.5
+    },
+    "seq": 2953,
+    "subject": {
+      "id": "plus-minus-bound-on-w",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:27:22.977Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 39
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 39
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 2954,
+    "subject": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:27:27.195Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 39
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 39
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 2955,
+    "subject": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:27:27.258Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T02:27:27.242Z",
+      "id": "rulings-compounds-pronouns",
+      "kind": "step-begun",
+      "main": "222fbc3688b9a19c8e55d683bd0650d99f3f36c5",
+      "step": "merge",
+      "tip": "7acd565a91ae2c1df6eddad5c24bfd7ef4456f6a"
+    },
+    "seq": 2956,
+    "subject": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:27:27.672Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T02:27:27.660Z",
+      "id": "rulings-compounds-pronouns",
+      "kind": "step-begun",
+      "main": "4295099d070f48d559bb1c95314e025042411657",
+      "step": "fold",
+      "tip": "7acd565a91ae2c1df6eddad5c24bfd7ef4456f6a"
+    },
+    "seq": 2957,
+    "subject": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:27:28.167Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T02:27:28.158Z",
+      "id": "rulings-compounds-pronouns",
+      "kind": "step-begun",
+      "main": "4295099d070f48d559bb1c95314e025042411657",
+      "step": "cleanup",
+      "tip": "7acd565a91ae2c1df6eddad5c24bfd7ef4456f6a"
+    },
+    "seq": 2958,
+    "subject": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T02:27:28.655Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "done"
+    },
+    "seq": 2959,
+    "subject": {
+      "id": "rulings-compounds-pronouns",
+      "kind": "story"
+    }
   }
 ]

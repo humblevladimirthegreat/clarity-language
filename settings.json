@@ -9,7 +9,7 @@
   "parallel": 2,
   "phaseCap": null,
   "prioritize": null,
-  "reload": true,
+  "reload": false,
   "skipRetro": false,
   "stopAfter": "grammar-exceptions-audit",
   "stopAt": null,
