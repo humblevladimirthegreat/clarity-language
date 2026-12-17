@@ -7,7 +7,8 @@ import { pooled } from "./translate-links.js";
 import { thingKind } from "./translate-numeric.js";
 import { conditionRule, pairFrame, sayOutcomeRules } from "./translate-pairs.js";
 import { wrapOf } from "./translate-say.js";
-import { readingParts, type Translator } from "./translate.js";
+import { type Translator } from "./translate.js";
+import { readingParts } from "./translate-steps.js";
 import { fillRule, rowRules, type RowRule, type RuleFill } from "./translate-rows.js";
 
 /**

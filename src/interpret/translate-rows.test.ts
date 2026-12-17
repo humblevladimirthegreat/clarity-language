@@ -93,7 +93,7 @@ describe("translate-rows", () => {
     assert.throws(() => fillRule({ head: "holds(T)", body: [], kind: "clash" }), /not of kind clash/);
   });
 
-  it("writes row 10's open rule as Translator.open does: the caller's body for the isa premise, the exception wrapped", () => {
+  it("writes row 10's open rule as open (translate-body.ts) does: the caller's body for the isa premise, the exception wrapped", () => {
     const rule: SolverRule = { head: "{ holds(T[X]) }", body: ["holds(isa(X, K))", "not holds(neg(T[X]))", "on(Id)"], kind: "choice" };
     const lead = [{ atom: "holds(view(azozo,isa(X,odoze)))", premise: "view(azozo,isa(X,odoze))" }, { atom: "X!=m1" }];
     assert.deepEqual(fillRule(rule, { values: { "T[X]": "uduru(z(X))" }, lead, leadFor: ["holds(isa(X, K))"], wrap: view }), {
