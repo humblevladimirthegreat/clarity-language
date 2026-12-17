@@ -1,6 +1,6 @@
 # Handoff: rulings-compounds-pronouns
 
-**Status:** IN PROGRESS, 2026-12-17, after phase 3 (C2 and C4 done: items 7, 8, 9, 11, 14; C3, item 1 and C6 left).
+**Status:** IN PROGRESS, 2026-12-17, after phase 4 (C3 done: items 10, 12, 13; item 1 and C6 left).
 
 Story `rulings-compounds-pronouns.md`, epic `grammar-rulings.md#compounds-pronouns`, decision 10 of `grammar-rulings.md#open-decisions`. Each phase's start baseline runs with `--harness`, so the `engine-diff` start record is of the branch's fork from `main`.
 
@@ -18,16 +18,16 @@ Items are the epic section's numbers; `D` ids follow the story's Definition of D
 | D6 | item 7 (rule 1): `zazozorl`, `zazozorm` reject witnesses | C4 | holds |
 | D7 | item 8 (rule 2): `zodozel zwan vowurol.` an accept witness, the page says why it is odd | C4 | holds |
 | D8 | item 9 (rule 6): `word.plural.x`, `word.plural.th` rows with keys | C2 | holds |
-| D9 | item 10 (rule 6): `zogozelx` reads as the indefinite group | C3 | open |
+| D9 | item 10 (rule 6): `zogozelx` reads as the indefinite group | C3 | holds |
 | D10 | item 11 (Text): `shared:collective` anchored on `collectives.md#adjectives-g` first | C2 | holds |
-| D11 | item 12 (rule 6): a collective act's unnamed co-agents in its reading | C3 | open |
-| D12 | item 13 (rule 6): `yawanx. zawanx vehohel.` reads as the page teaches | C3 | open |
+| D11 | item 12 (rule 6): a collective act's unnamed co-agents in its reading | C3 | holds |
+| D12 | item 13 (rule 6): `yawanx. zawanx vehohel.` reads as the page teaches | C3 | holds |
 | D13 | item 14 (Page): the table of `#where-x-sits` lists the holder and the topic word | C2 | holds |
 | D14 | decision 10: a share binds the part, never the person | C1 | holds |
-| D15 | `grammar-rows --check` on the three row paths, `unassigned-rows --write` no diff | each cluster, C6 | open (0 findings and no diff after C2 and C4) |
+| D15 | `grammar-rows --check` on the three row paths, `unassigned-rows --write` no diff | each cluster, C6 | open (0 findings and no diff after C3) |
 | D16 | each changed section's stamp confirmed | each cluster, C6 | open (confirmed so far: see *Facts*) |
-| D17 | `find.mjs --from REV` lists no broken doc example | C4, C6 | open (0 after C4; C6 runs it once more) |
-| D18 | `engine-diff --diff` shows only the items' changes | each cluster, C6 | open (after C4: the five share sentences only) |
+| D17 | `find.mjs --from REV` lists no broken doc example | C4, C6 | open (0 after C4; C3 rejected no form; C6 runs it once more) |
+| D18 | `engine-diff --diff` shows only the items' changes | each cluster, C6 | open (after C3: 85 differences, all `read: output changed`; see *Facts*) |
 | D19 | the phase report names each item's rule; item 5 confirmed unchanged | C6 | open (item 5 confirmed at preflight) |
 | D20 | `npm run verify -- --changed` passes | C6 | open |
 | D21 | `npm run build` is clean | C6 | open |
@@ -39,6 +39,7 @@ Items are the epic section's numbers; `D` ids follow the story's Definition of D
 - D14: phase 2, commit *C1: decide the share's part term (agent, high)*; `src/interpret/read.test.ts`, `src/interpret/match.test.ts` and `src/interpret/translate.test.ts` each hold a `pronouns.md#share` test.
 - D8, D10, D13: phase 3, commit *C2: rows for -x on a topic word and a holder; shared:collective sits on #adjectives-g*; `grammar-rows --check src/grammar/plurality.ts` gave 0 findings, `npm run -s class-row -- shared:collective` prints the anchor `collectives.md#adjectives-g`, and `src/parse/construction-sets.test.ts` holds both new ids to the registry.
 - D6, D7: phase 3, commit *C4: a pin never resumes a name; a pseudonym on a thing is odd, not ruled out*; `grammar-rows --check src/grammar/pronouns/resume.ts src/grammar/pronouns/tags.ts` gave 0 findings, `src/parse/resolve.test.ts` and `src/parse/enforce-bind-rows.test.ts` hold the pinned-name tests, and `node scripts/find.mjs --from` the C2 commit `--count` gave 0.
+- D9, D11, D12: phase 4, commit *C3: the reader names the indefinite group, a collective act's unnamed co-agents, and the yawanx call's party*; `grammar-rows --check src/grammar/plurality.ts` gave 0 findings, and `src/interpret/read.test.ts` (*what `-x` names*, and the `collectives.md#vocatives-y` test), `src/interpret/log.test.ts`, `src/interpret/solve.test.ts` and `src/realize/realize-turn.test.ts` hold the readings. `docs/meta/interpreter.md#the-log` states the `yawanx` call.
 
 ## Closed files
 
@@ -72,26 +73,35 @@ Items are the epic section's numbers; `D` ids follow the story's Definition of D
 - `docs/grammar/intermediate/tag-pronouns.md`
 - `docs/grammar/intermediate/holder.md`
 - `docs/grammar/intermediate/topic.md`
+- `src/grammar/plurality.ts`
+- `src/interpret/read-context.ts`
+- `src/interpret/read-terms.ts`
+- `src/interpret/read.ts`
+- `src/interpret/read.test.ts`
+- `src/interpret/types.ts`
+- `src/interpret/log.ts`
+- `src/interpret/log.test.ts`
+- `src/interpret/solve.test.ts`
+- `src/interpret/solve-fns.test.ts`
+- `src/interpret/translate.test.ts`
+- `src/realize/acts.ts`
+- `src/realize/realize-turn.test.ts`
+- `docs/meta/interpreter.md`
+- `docs/grammar/beginner/plurality.md`
 
 ## Clusters left
 
-In order. Sizes are `outline --cluster` (× 2.5). C2 and C4 together, each sized about 20k, filled phase 3 from 60k to 177k, so C3 is a phase of its own, and the close may need the phase after it.
+In order. C3, sized about 30k, filled phase 4 from 60k to 200k (its reads of the two pages and the reader slices), so size the close with room.
 
-1. **C3, the plurality readings (items 10, 12, 13), ~30k.** `src/grammar/plurality.ts` (the two `prose.pending` entries, lines 273-274, become rows' `reads`; `link.addressees` and `word.plural.y` witnesses), `src/interpret/read-context.ts:190-200,555-570` (term values), `src/interpret/read-terms.ts` (`thing` terms, about lines 190-210), `src/interpret/read.ts:1045-1150` (calls and addressees), `src/interpret/log.ts:375-420`, `src/interpret/steps.ts:50-60` (`collective`), their tests, `docs/grammar/intermediate/collectives.md:105-210,316-418`, `docs/grammar/beginner/plurality.md:31-180`, `docs/meta/interpreter.md`. Settles D9, D11, D12.
-2. **C5, the rest: item 1, ~5k.** `src/grammar/compounds.ts` (`taughtAt` of `word.family.x`), and whatever decision 6 below names. Settle decision 6 first: it may be the user's. Settles D2.
-3. **C6, the close.** `npm run grammar-rows -- --check` on `src/grammar/compounds.ts`, each file of `src/grammar/pronouns/` (the tool takes files, not the folder), `src/grammar/plurality.ts`; `npm run unassigned-rows -- --write`; `--confirm` for each section whose stamp fails; `node scripts/find.mjs --from REV --count`; `npm run engine-diff -- --diff`; `npm run round-trip -- --lower`; the style tail over the grammar prose the story changed (`collectives.md#where-x-sits`, `resume-sense.md#resume-sense`, `tag-pronouns.md#naming-with-a-tag`, and C3's sections); `npm run build`; the full `verify`. Settles D15, D16, D17, D18, D19, D20, D21.
+1. **C5, the rest: item 1, ~5k.** `src/grammar/compounds.ts` (`taughtAt` of `word.family.x`), and whatever decision 6 below names. Settle decision 6 first: it may be the user's. Settles D2.
+2. **C6, the close.** `npm run grammar-rows -- --check` on `src/grammar/compounds.ts`, each file of `src/grammar/pronouns/` (the tool takes files, not the folder), `src/grammar/plurality.ts`; `npm run unassigned-rows -- --write`; `--confirm` for each section whose stamp fails; `node scripts/find.mjs --from REV --count`; `npm run engine-diff -- --diff`; `npm run round-trip -- --check`; the style tail over the grammar prose the story changed (`collectives.md#where-x-sits`, `resume-sense.md#resume-sense`, `tag-pronouns.md#naming-with-a-tag`; C3 changed no prose); `npm run build`; the full `verify`. Settles D15, D16, D17, D18, D19, D20, D21.
 
 ## Open files
 
 - `src/grammar/compounds.ts`: item 1 only, the `taughtAt: "sakes.md#met"` line of `word.family.x` (line 36). Its other edits are done.
-- `src/grammar/plurality.ts`: C2's rows are done (`word.plural.x`, `word.plural.th`, the cite order of `shared.collective`). C3 edits the `prose.pending` entries (lines 273-274) and the rows whose `reads` they become (`word.plural.z` line 15, `word.plural.v` line 51, `word.plural.y` line 87, `link.addressees` line 174).
-- `docs/grammar/intermediate/collectives.md`: `#where-x-sits` (item 14) and the block of `#adjectives-g` are done; C3 edits `#verbs-v`, `#addressing-several-people` and `#vocatives-y`.
-- `docs/grammar/beginner/plurality.md`: only its generated block changed in C2; C3 edits `#associative`.
-- `docs/meta/unassigned-reserved.md`: generated; a later cluster's reservation row rewrites it through `npm run unassigned-rows -- --write`.
-- `src/grammar/ids.generated.ts`: generated; `npm run grammar-sets -- --write` rewrites it when a rejection id is added.
-- `docs/meta/interpreter.md`: C1's sentence on the share is in reader rule 6 (line 47) and is done; C3 edits its own sections.
-- `src/interpret/read-terms.ts`, `src/interpret/read.ts`, `src/interpret/read-context.ts`, `src/interpret/types.ts`: C1's edits (the share) are done; C3 edits the plural values and the calls.
-- `src/interpret/read.test.ts`, `src/interpret/translate.test.ts`, `src/interpret/solve-fns.test.ts`: C1's tests are done; C3 adds its own, and a new translation table row raises `TABLE_ROWS` in `src/interpret/solve-fns.test.ts`.
+- `docs/grammar/intermediate/collectives.md`: every edit is done; only C6's style tail may reword `#where-x-sits` (keep the sentence the two rows quote, under *Facts*).
+- `docs/meta/unassigned-reserved.md`: generated; `npm run unassigned-rows -- --write` rewrites it if a reservation row changes.
+- `src/grammar/ids.generated.ts`: generated; `npm run grammar-sets -- --write` rewrites it if a rejection id is added.
 - `scripts/lib/test-doc-reads.json`: generated; `npm run test-doc-reads -- --write FILE…` records each test a cluster adds or edits.
 - `docs/backlog/agent-decisions.tsv`: a later review-later decision appends its line.
 
@@ -101,10 +111,18 @@ In order. Sizes are `outline --cluster` (× 2.5). C2 and C4 together, each sized
 
 - Item 1: `word.family.x` has `taughtAt: "sakes.md#met"` and its one cite on `compounds.md#two-roots-one-word`.
 - Item 5: `yalazuxon.` reads `frame call edge:vocative "yalazuxon" party yalazuxon (named)`, and `alazuxen.` reads `frame force reading:greeting "alazuxen" hosted alazuxen (named)`. Unchanged; confirmed.
-- Item 10: `zogozelx vowurol.` reads `frame binder slot:newMember "zogozelx" hosted zogozelx`, `claim verb vowurol | z zogozelx`; a term's values hold `plural: "x"` and its `ending` (`read-context.ts:197,568`), and nothing names the indefinite group apart from an anchor's.
-- Item 12: `collective(claim)` (`src/interpret/steps.ts:56`) reads the verb's `plural`; no field names the co-agents.
-- Item 13: `yawanx. zawanx vehohel.` reads `frame call edge:vocative "yawanx" party yawanx (named)` at `t:0.0` and `link addressees slot:addressees "zawanx" -> t:0.0` at `t:1.0`. `docs/meta/interpreter.md` holds no sentence with `awanx` today; `src/interpret/read.ts:1092` (before C1's one added line above it) says a `yawanx` call adds no one.
-- The solver reads no noun or verb `-x` today: after `zogozel vehohel.` it answers `? zogozelx vehohel.` *yes*, and after `zazozon vozuyel.` it answers `? zazozon vozuyelx.` *yes*.
+
+**From phase 4's C3 (items 10, 12, 13):**
+
+- Item 10: a term on `-lx` / `-mx` that is no verb, adjective or number word keeps `values.group: "indefinite"` beside `plural: "x"` (`termValues`, `src/interpret/read-context.ts`); the print is `z zogozelx (indefinite group)`.
+- Item 12: a verb term with `plural: "x"` whose `z` role names one (a name, the speaker, one listener, a plain resume of one) keeps `values.coAgents: "unnamed"` (`coAgents`, `src/interpret/read.ts`); the print is `verb vozuyelx (with unnamed others)`. A set subject and a kind word (`zuvayal vowurolx.`) get none.
+- Item 13: a call on the listener root has a listener term for its party and a link of its own (`callTerm`, `copyScope`); `yazozon. yawanx. zawanx vehohel.` prints `frame call edge:vocative "yawanx" party listener yawanx` and both `addressees` links `-> t:0.0`. `callsOf` (`src/interpret/log.ts`) skips such a call, and `callGloss` (`src/realize/acts.ts`) writes it `y-listener-x`.
+- The rows: the key `word:plural` has one note, on `word.plural.z`, naming both values; `word.plural.z` and `word.plural.v` cite the two sentences that were `pending`; `link.addressees` cites the `yawanx` sentence of `collectives.md#vocatives-y`. `prose.pending` of `plurality.ts` is `[]`.
+- `npm run engine-diff -- --diff` after C3: 85 differences, all `read: output changed`, none in parse, solve or realize. They are C1's five share sentences, and sentences that hold an `-lx` / `-mx` noun or a resume of one, a collective verb whose subject names one, or `yawanx`.
+- `npm run round-trip -- --check` after C3: *ok 2410 → 2410*, the ratchet holds and nothing is to lower.
+- Stamps confirmed in phase 4: `plurality.md#associative`, `collectives.md#addressing-several-people`. `unassigned-rows --write` left no diff.
+- The solver reads neither value: after `zazozon vozuyel.` it still answers `? zazozon vozuyelx.` *yes*, and after `zogozel vehohel.` it answers `? zogozelx vehohel.` *yes*. The story asks for the reading only; how the solver encodes a group is a design question, so the owner that lands the story writes it up as an idea (`ideas.md`) or names it in its report.
+- Phase 4's full `verify` passed after C3.
 
 **From phase 1's C5:**
 
@@ -144,7 +162,9 @@ In order. Sizes are `outline --cluster` (× 2.5). C2 and C4 together, each sized
 - **What a pseudonym on a thing means (item 8, decision 3).** Autonomous, *Pages and tools in line*: the page says why the form is odd (it treats the thing as someone with a name to keep back) and gives it no new reading; `zwal` stays the form to use.
 - **Where the holder goes in the table (item 14).** Autonomous, *Writing*: the holder is a row in words, with no form and no link, since `holder.md` is taught after `collectives.md`.
 
-The decisions the story leaves open, each with its class; 5 is the owner's:
+- **The reader fields of items 10, 12 and 13 (decision 5).** Autonomous, *Following the grammar*: each is a value on the term the word already has, so equal readings and the realizer's view carry it with no new field. The indefinite group is `group: "indefinite"`, set by the word's ending and letter as the page states it. The co-agents are `coAgents: "unnamed"` on the verb, only where the subject names one: the page's own row is *named person*, a set shares the act among its own, and no lexical class tells a group kind (*the family walks as one unit*) from any other kind word, so a kind subject states nothing (reader rule 4). The `yawanx` call's party is the listener term, resolved by the link the word has in a role, since the page says it calls the people already addressed.
+- **Closed files reopened in phase 4.** `src/interpret/cli.ts`, so the print shows the two values and `engine-diff` sees them; `src/interpret/translate.ts`, one line, so the solver reads the `yawanx` call's link with its call and leaves nothing unused.
 
-5. **The reader fields of items 10, 12 and 13.** Which value names the indefinite group, the co-agents and the `yawanx` call's party. Autonomous, *Following the grammar*.
+The decision the story leaves open:
+
 6. **Where `word.family.x` is homed (item 1).** The home is what the learning-order lint reads as the section where a learner first meets the id, and a sake word's mid-word `th` traces `word.family.x` before `compounds.md`. Options seen: (a) home it on `compounds.md#two-roots-one-word` and have the lint order a word by its `word.xFamily.*` id where it has one; (b) keep `sakes.md#met`, with a comment on why, and the Done item as written does not hold; (c) stop the trace giving `word.family.x` to a value compound. Not yet classed: the next owner reads how the lint picks an id's home (`scripts/lint-ageben-docs.ts`, `src/lint/`) and which ids a sake word traces. A lint change is blocking by *Weaker checks* unless it only makes the lint more exact; (b) is blocking by *Scope*; (c) changes the trace of every sake word and shows in `engine-diff`. Park on it unless the recommendation is high.
