@@ -5118,6 +5118,17 @@
     ],
     "tracked": true
   },
+  "src/interpret/translate-speech-acts.test.ts": {
+    "hash": "750659519e57",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/interpret/translate.test.ts": {
     "hash": "f7c2967310c1",
     "reads": [

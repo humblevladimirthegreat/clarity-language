@@ -39,6 +39,7 @@ import { although, expectationHolder } from "./translate-although.js";
 import { ABILITY_TITLE, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAct, noteQuality, predicateAbility, qualityAsVerb, unnamedAct } from "./translate-ability.js";
 import { climateOf, formerBarOf } from "./translate-climate.js";
 import { detailPhase, lapsed, phaseOf, stageOf } from "./translate-phase.js";
+import { ownActOf, ownActRow } from "./translate-speech-acts.js";
 import { detailKind, prefixHeads, thingKind } from "./translate-numeric.js";
 import {
   because,
@@ -715,6 +716,8 @@ export class Translator {
     // The `while` row (dependents.md#time-hinges): the claim without the hinge, the content's, and `while(E1, E2)`.
     const during = duringOf(this, reading, !grounds && !own && !r.wrapped && bareFrames(frames, ctx) && !ctx.choice);
     if (during && "reason" in during) return this.leave(reading, during);
+    // Row 74 (stand-in-roles.md#speech-act-verbs): your own statement, confirmation or denial also claims its sentence.
+    const ownAct = ownActOf(this, reading, !grounds && !motive && !own && !r.wrapped && !during && bareFrames(frames, ctx) && !ctx.choice);
     const details = reading.claim.details;
     if (during) reading.claim.details = details.filter((d) => d !== during.detail);
     let done: true | Why;
@@ -728,6 +731,7 @@ export class Translator {
     }
     if (done !== true) return this.leave(reading, done);
     if (motive) motiveRow(this, reading, motive, ctx);
+    if (ownAct) ownActRow(this, ownAct, ctx);
     if (grounds) {
       this.rule(ctx, grounds.text, []);
       this.rule(ctx, `grounds(${grounds.text},${this.claim(reading.claim, ctx)})`, []);

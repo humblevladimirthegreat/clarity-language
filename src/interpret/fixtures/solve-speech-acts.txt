@@ -1,0 +1,30 @@
+# Solver fixture: the speaker's own speech act (row 74; stand-in-roles.md#speech-act-verbs).
+# Format: each entry is a label line "@ <id>", then one Ageben sentence, then "= <English>". Lines starting with # are comments; blank lines separate entries.
+# Your own statement and confirmation claim the sentence after the verb, beside the verb's term (row 64): after sa1, ? yel zalazun vehohel. -> yes; after sa2, ? yel zazozon vowurol. -> yes.
+# Your own denial claims the sentence's denial: after sa3, ? yel zalazun veruvol. -> no, and `zalazun veruvol.` after it clashes.
+# A reported act claims nothing of its sentence, with another /z/ (sa4) or with none (sa5): ? yel zalazun vezuvel. -> unknown, ? yel zazozon vozuyel. -> unknown.
+# The other six verbs claim nothing either, your own too (sa6, an instruction): ? yel zalazun vudurul. -> unknown.
+
+@ sa1
+zuwen varn zalazun vehohel.
+= I state that Alazun sits.
+
+@ sa2
+zuwen vaorn zazozon vowurol.
+= I confirm that Azozon walks.
+
+@ sa3
+zuwen vuorn zalazun veruvol.
+= I deny that Alazun runs.
+
+@ sa4
+zazozon vaorn zalazun vezuvel.
+= Azozon confirms that Alazun sleeps.
+
+@ sa5
+varn zazozon vozuyel.
+= It is stated that Azozon sings.
+
+@ sa6
+zuwen vorn zalazun vudurul.
+= I instruct that Alazun leave.

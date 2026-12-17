@@ -335,16 +335,32 @@ export const grammar = {
       summary: "-rn named stand-in",
       slots: [{ letters: ["z", "d", "b", "v"], set: "parser.JOIN_SERIES", endings: ["rn"] }],
       reads: { class: "link", classKey: "ending:rn" },
-      solve: {
-        fn: "Translator.claim",
-        table: {
-          row: 64,
-          title: "A speech-act verb holds the sentence after it",
-          keys: "`slot:dependent` (structure) on a `/v/` word in `-rn` (`varn`, `vorn`, `vaorn`)",
-          anchors: "`stand-in-roles.md#speech-act-verbs`",
-          program: "The reader nests the sentence after the verb on the verb's term. The translator writes it as the claim's `/d/`, a nested clause `cl(T)` that is not asserted, as a stand-in's dependent and the verb with `darth` are written, and the verb's atom is its spelling (`zazozon varn zalazun vehohel.`: `varn(z(azozo), d(cl(ehohe(z(alazu)))))`). `match()` fits the content as it fits the sentence after `darl`, so the verb with another sentence does not fit. A clause that also names a `/d/` of its own has no row",
+      solve: [
+        {
+          fn: "Translator.claim",
+          table: {
+            row: 64,
+            title: "A speech-act verb holds the sentence after it",
+            keys: "`slot:dependent` (structure) on a `/v/` word in `-rn` (`varn`, `vorn`, `vaorn`)",
+            anchors: "`stand-in-roles.md#speech-act-verbs`",
+            program: "The reader nests the sentence after the verb on the verb's term. The translator writes it as the claim's `/d/`, a nested clause `cl(T)` that is not asserted, as a stand-in's dependent and the verb with `darth` are written, and the verb's atom is its spelling (`zazozon varn zalazun vehohel.`: `varn(z(azozo), d(cl(ehohe(z(alazu)))))`). `match()` fits the content as it fits the sentence after `darl`, so the verb with another sentence does not fit. A clause that also names a `/d/` of its own has no row",
+          },
         },
-      },
+        {
+          fn: "ownActOf",
+          rules: [
+            { head: "holds(T)", body: ["on(Id)"], kind: "holds", trace: "Id", when: "claim" },
+            { head: "holds(neg(T))", body: ["on(Id)"], kind: "holds", trace: "Id", when: "deny" },
+          ],
+          table: {
+            row: 74,
+            title: "The speaker's own statement, confirmation or denial claims its sentence",
+            keys: "`slot:dependent` (structure) on `varn`, `vaorn` or `vuorn`, in a plain statement whose `/z/` is the speaker (`zuwen`)",
+            anchors: "`stand-in-roles.md#speech-act-verbs`",
+            program: "Beside row 64's verb term, the act itself: `varn` and `vaorn` claim the sentence after the verb, row 1's `holds(T) :- on(Id).` (`zuwen varn zalazun vehohel.`: `varn(z(sp(\"a\")), d(cl(ehohe(z(alazu)))))` and `ehohe(z(alazu))`, so *does Alazun sit?* is *yes*), and `vuorn` claims its denial, row 2's `holds(neg(T)) :- on(Id).` (`zuwen vuorn zalazun vehohel.`: *does Alazun sit?* is *no*), so the two turns clash, and a denial clashes with a plain claim of the sentence. `T` is written as the verb's content is, a first mention in it as its kind. The other six verbs claim nothing of their sentence, and no verb does with another `/z/` (`zazozon vaorn zalazun vehohel.`) or with none (`varn zalazun vehohel.`): a reported act is no claim of yours. A question, a denied verb, a frame, wrap, channel, motive or MAY on the clause, a `/z/` of several speakers, and a sentence after the verb with a frame, a denial or a list of its own stay row 64's alone",
+          },
+        },
+      ],
       status: "allowed",
       cite: [
         { anchor: "stand-in-roles.md#speech-act-verbs", quote: "On `/v/`, that ending makes a verb that takes the following sentence as its content, so you can make that speech act or report it." },
