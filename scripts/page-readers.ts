@@ -167,6 +167,7 @@ const WHOLE_SITE = [
   "scripts/free-english-review.ts",
   "scripts/hooks/procedure-at-edit.mjs",
   "scripts/lib/changed-scope.ts",
+  "scripts/lib/design-search/count-rows.ts",
   "scripts/lib/fresh-reader.ts",
   "scripts/lib/git-line-stats.ts",
   "scripts/lib/grammar-git.ts",

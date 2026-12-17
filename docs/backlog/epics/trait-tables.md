@@ -39,7 +39,7 @@ The engine already decides frame pairs from a few properties: nine ordered rules
 
 ## Design
 
-Counts are the audits' (2026-12-07); each story recounts with `npx --no-install tsx docs/backlog/ideas/grammar-simplification/count-rows.ts` (or the engine tables' own tests) at its start, since the cluster epics change rows first. Every item is **no reading change**, and each story saves an `engine-diff` record before its first edit.
+Counts are the audits' (2026-12-07); each story recounts with `npx --no-install tsx scripts/lib/design-search/count-rows.ts` (or the engine tables' own tests) at its start, since the cluster epics change rows first. Every item is **no reading change**, and each story saves an `engine-diff` record before its first edit.
 
 ### One reach scale {#reach-scale}
 
