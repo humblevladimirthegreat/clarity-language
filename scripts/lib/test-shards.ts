@@ -54,25 +54,32 @@ export const NO_LOADS: LoadSeconds = { parser: 0, other: 0 };
  */
 export type ShardTimes = { log: string; files: number; seconds: number; wall: number; load: number | null; own: boolean; parser: boolean; rssMb: number | null };
 
-/** The times of the last full run: seconds per test file, per test as `<file> :: <name>`, each shard's, and the logs that were not JSON. */
-export type RunTimes = { logs: number; files: Map<string, number>; tests: Map<string, number>; shards: ShardTimes[]; skipped: string[] };
+/**
+ * The times of the last full run: seconds per test file, per test as `<file> :: <name>`, each shard's, the logs that were
+ * not JSON (`skipped`), and of those the ones that were empty (`skippedEmpty`).
+ */
+export type RunTimes = { logs: number; files: Map<string, number>; tests: Map<string, number>; shards: ShardTimes[]; skipped: string[]; skippedEmpty: string[] };
 
 /**
  * The seconds scripts/lib/test-times-reporter.mjs left in `dir`'s `test-times-*.json`, one log per shard of the last full
- * run, merged. A log a second writer cut is not JSON: it is named in `skipped`, and its shard's files have no time.
+ * run, merged. A log that is not JSON is named in `skipped`, and its shard's files have no time: an empty one (also in
+ * `skippedEmpty`) is a shard stopped before its run ended, since node opens the log when the shard starts and the reporter
+ * writes its one line at the end; any other was cut by a second writer.
  * `pattern` reads other logs, such as the `named-times-*.json` of `npm test -- --times FILE`.
  */
 export function readRunTimes(dir: string, pattern = "test-times-*.json"): RunTimes {
-  const out: RunTimes = { logs: 0, files: new Map(), tests: new Map(), shards: [], skipped: [] };
+  const out: RunTimes = { logs: 0, files: new Map(), tests: new Map(), shards: [], skipped: [], skippedEmpty: [] };
   for (const log of globSync(pattern, { cwd: dir }).sort()) {
     out.logs++;
     let times: { files?: unknown; tests?: Record<string, number>; shard?: { wall: number; load: number | null; own: boolean; parser?: boolean; rssMb?: number | null } } & Record<string, unknown>;
+    const text = readFileSync(join(dir, log), "utf8");
     try {
-      times = JSON.parse(readFileSync(join(dir, log), "utf8"));
+      times = JSON.parse(text);
     } catch (error) {
       if (!(error instanceof SyntaxError)) throw error;
-      // fallback: reported: a log a second writer cut is named in `skipped`
+      // fallback: reported: a log of a shard stopped before its end (empty) or cut by a second writer is named in `skipped`
       out.skipped.push(log);
+      if (text === "") out.skippedEmpty.push(log);
       continue;
     }
     // A log from before the reporter recorded single tests is the files object itself.

@@ -17,7 +17,7 @@ import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { keysWithAssertions, metaDocsRerunLine, rerunLine, testAssertions, testFilesByName } from "./lib/build-output.ts";
 import { changedScope, LINT_JOBS, partialJobs, porcelainPaths, regeneratedBlockKeys, scopedJobs, testJob, type ChangedScope, type ScopedJob } from "./lib/changed-scope.ts";
-import { directImporterIndex, readProject } from "./lib/deps.ts";
+import { directImporterIndex, readProject, readSiteAliases } from "./lib/deps.ts";
 import { docTests, sourceHash, type DocReads } from "./lib/doc-reads.ts";
 import { folderTestIndex, type FolderTestIndex } from "./lib/folder-tests.ts";
 import { gitRaw, type GitRun } from "./lib/git-run.ts";
@@ -370,7 +370,7 @@ function docTestsFor(unrecorded: string[]): (docs: readonly string[]) => string[
 function importerTestsOf(wave: boolean, hubs: string[]): (source: string) => string[] {
   let index: Map<string, Set<string>> | undefined;
   return (source) => {
-    index ??= directImporterIndex(globSync(TEST_PATTERNS, { cwd: REPO_ROOT }), readProject(join(REPO_ROOT, "tsconfig.json")).options, REPO_ROOT);
+    index ??= directImporterIndex(globSync(TEST_PATTERNS, { cwd: REPO_ROOT }), readProject(join(REPO_ROOT, "tsconfig.json")).options, REPO_ROOT, readSiteAliases(REPO_ROOT));
     const tests = [...(index.get(source) ?? [])];
     if (wave && tests.length > HUB_IMPORTERS) return (hubs.push(source), []);
     return tests;
@@ -727,7 +727,7 @@ async function main(options: VerifyOptions): Promise<void> {
     ...(missedNote ? [missedNote] : []),
   ];
   const corpus = changed?.scope.corpus ? ", whole-corpus lint ageben" : "";
-  const stale = changed?.unrecorded.length ? ` (${changed.unrecorded.length} with no current doc-reads record: npm run test-doc-reads)` : "";
+  const stale = changed?.unrecorded.length ? ` (${changed.unrecorded.length} test files in the checkout, not only this change, with no current doc-reads record: npm run -s test-doc-reads lists them)` : "";
   const waiting = changed?.wave && changed.scope.docs.length ? ", doc-reading tests left to the full verify (unit worktrees exist)" : "";
   const hubs = changed?.hubs.length ? `, importing tests of ${changed.hubs.join(" ")} left to the phase's npm test (more than ${HUB_IMPORTERS} each)` : "";
   const scoped = changed ? [`${changed.scope.pages.length} pages, ${changed.scope.tests.length} test files${stale}${corpus}${waiting}${hubs}`] : [];

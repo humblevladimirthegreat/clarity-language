@@ -120,6 +120,10 @@ describe("test failures", () => {
   it("closes the failure blocks with the count and the files, or the failed shards when none parsed", () => {
     assert.equal(testFailureClose(TEST_OUT, 1, "tmp/logs/test-last.log", ROOT), "2 failing tests in scripts/lib/demo.test.ts; each is listed above (full output: tmp/logs/test-last.log)");
     assert.equal(testFailureClose("ℹ fail 1\n", 2, "tmp/logs/test-last.log", ROOT), "2 shards failed with no test parsed; the shard's last lines are above (full output: tmp/logs/test-last.log)");
+    assert.equal(
+      testFailureClose("ℹ fail 1\n", 1, "tmp/logs/test-last.log", ROOT, ["src/a.test.ts", "src/b.test.ts"]),
+      "rerun: npm test -- src/a.test.ts src/b.test.ts\n1 shard failed with no test parsed; the shard's last lines are above (full output: tmp/logs/test-last.log)",
+    );
   });
 
   it("reruns the file that declares the test, not a helper that asserted", () => {

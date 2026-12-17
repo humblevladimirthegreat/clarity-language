@@ -321,7 +321,7 @@ if (failed.length && !verbose && !raw) {
   const out = failed.map((r) => r.out).join("\n");
   for (const line of testFailureLines(out, root)) console.log(line);
   // Last, so a `tail` that cuts the first failure blocks still shows how many there are.
-  console.log(testFailureClose(out, failed.length, LOG, root));
+  console.log(testFailureClose(out, failed.length, LOG, root, results.flatMap((r, i) => (r.code !== 0 ? plan[i].files : []))));
 }
 if (opts.times) for (const line of slowestTestLines(readRunTimes(tmpPath("logs"), "named-times-*.json").tests)) console.log(line);
 // The test cost budget is a hygiene finding (npm run hygiene); with --budgets or TEST_BUDGETS=1, a passing full run

@@ -252,7 +252,10 @@ function main(): void {
     if (flags.dir === undefined) for (const line of mainCheckoutTimes()) console.error(line);
     process.exit(1);
   }
-  for (const log of run.skipped) console.error(`skipped ${join(shownDir, log)}: not JSON (a second writer cut it); its shard's files keep their rows`);
+  for (const log of run.skipped) {
+    const why = run.skippedEmpty.includes(log) ? "empty, its shard did not finish (the run was stopped before it ended)" : "not JSON (a second writer cut it)";
+    console.error(`skipped ${join(shownDir, log)}: ${why}; its shard's files keep their rows`);
+  }
   const { files: measured, tests } = run;
   if (flags.tests !== undefined) {
     const count = Number(args.count ?? flags.tests);

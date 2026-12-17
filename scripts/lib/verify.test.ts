@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { baselineLine, buildCrashed, jobsNotRun, cleanTreeLine, compare, jobKeys, jobKeysUnder, keyLocations, maskRoot, onGenerateRow, splitFailedJobs, splitJobs } from "./verify.ts";
@@ -221,6 +224,27 @@ describe("checkout-free keys", () => {
   it("keys the same crash trace alike under two roots", () => {
     assert.deepEqual(keysUnder("/home/a/repo"), keysUnder("/work/tmp/worktrees/u2"));
     assert.ok(!keysUnder("/home/a/repo").join("\n").includes("/home/a/repo"));
+  });
+
+  it("keys a failed test job that names no test from the failing-tests block of test-last.log, else from its last line", () => {
+    const root = mkdtempSync(join(tmpdir(), "verify-keys-"));
+    try {
+      const shardEnd = [
+        "✔ numeric.body.codeLetters (2ms)",
+        "rerun: npm test -- src/a.test.ts src/b.test.ts",
+        "1 shard failed with no test parsed; the shard's last lines are above (full output: tmp/logs/test-last.log)",
+      ];
+      const job = { label: "test", ok: false, lines: shardEnd };
+      const last = "test | (failed) | N shard failed with no test parsed; the shard's last lines are above (full output: tmp/logs/test-last.log)";
+      assert.deepEqual(jobKeysUnder(job, root), [last], "no log: the summary line, not the rerun line");
+      mkdirSync(join(root, "tmp", "logs"), { recursive: true });
+      writeFileSync(join(root, "tmp", "logs", "test-last.log"), ["✔ passes (1ms)", "✖ failing tests:", "", `test at ${root}/src/realize/meaning.test.ts:334:3`, "✖ realizes a meaning (4ms)"].join("\n"));
+      assert.deepEqual(jobKeysUnder(job, root), ["test | realizes a meaning"]);
+      writeFileSync(join(root, "tmp", "logs", "test-last.log"), "✔ passes (1ms)\n");
+      assert.deepEqual(jobKeysUnder(job, root), [last], "a log with no failure: the summary line");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it("masks the root and its file:// form", () => {
