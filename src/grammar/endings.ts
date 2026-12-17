@@ -344,7 +344,6 @@ export const grammar = {
         { text: "xazozoln zalazun dazozor vayebel.", teach: true },
         { text: "zazozoln vuzuvem.", teach: true },
         { text: "yazozoln.", teach: true },
-        "azozoln.",
       ],
       reject: [],
     },
