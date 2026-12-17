@@ -17,6 +17,24 @@ export const ADVICE_MAX_OVERLOAD_SHARE = 0.1;
 /** Available memory, 10th percentile at the current `parallel`, below which the advice holds rather than raises. */
 export const ADVICE_MIN_AVAILABLE_KB = 8 * 1024 * 1024;
 
+/**
+ * Time a heavy run held a slot at the current `parallel` past which the memory floor reads those samples alone: the
+ * floor's worst case is a build beside the stories, and the heavy slot caps that build's own memory.
+ */
+export const ADVICE_MIN_HELD_SECONDS = 30 * 60;
+
+/**
+ * Share of the heavy slots' time, scaled to one more story (`busy × (parallel + 1) / parallel`), at or above which the
+ * advice holds rather than raises: past it the slot queue's waits grow faster than the stories it adds.
+ */
+export const ADVICE_MAX_SLOT_BUSY = 0.75;
+
+/** 90th-percentile wait for a heavy slot at the current `parallel` at or above which the advice holds rather than raises. */
+export const ADVICE_MAX_WAIT_P90_MS = 60_000;
+
+/** Heavy runs at the current `parallel` below which their waits are too few to hold the advice. */
+export const ADVICE_MIN_WAIT_RUNS = 10;
+
 /** The highest `parallel` the settings take (`parallelRefusal`). */
 export const PARALLEL_MAX = 5;
 
@@ -48,6 +66,18 @@ export type StoriesRow = {
   /** Available memory in kB, each line's lowest since the last (`lowestAvailable`): 10th percentile and lowest; null with no sample that has it. */
   availableP10Kb: number | null;
   availableMinKb: number | null;
+  /** Seconds of the samples taken while a heavy run held a slot, and their overloaded share. */
+  heldSeconds: number;
+  heldOverShare: number;
+  /** Share of the heavy slots' time held: each sample's slots held (at most `slots`) over `slots`, weighed by its time. */
+  slotBusy: number;
+  /** Available memory while a heavy run held a slot (10th percentile and median) and while none did (median); null with no such sample. */
+  heldAvailableP10Kb: number | null;
+  heldAvailableP50Kb: number | null;
+  freeAvailableP50Kb: number | null;
+  /** 90th percentile of the waits of the heavy runs that asked at this number of stories, and their count. */
+  waitP90Ms: number;
+  waitRuns: number;
 };
 
 /** The heavy runs that asked for a slot in the window. */
@@ -92,13 +122,17 @@ export type ParallelAdvice = {
  * on when a mark is set (`readAdviceMark`). The heavy runs count only those at the latest run's `HEAVY_SLOTS`. Lower on any
  * memory signal (`memoryShort`) or OOM kill at the current `parallel`, or a heavy run that gave up for want of memory; raise when the
  * current `parallel` has at least `ADVICE_MIN_SECONDS` of samples, under `ADVICE_MAX_OVERLOAD_SHARE` of them
- * overloaded, and a 10th-percentile available memory of at least `ADVICE_MIN_AVAILABLE_KB`; otherwise hold.
+ * overloaded, a 10th-percentile available memory of at least `ADVICE_MIN_AVAILABLE_KB` (read from the samples taken
+ * while a heavy run held a slot once they cover `ADVICE_MIN_HELD_SECONDS`), heavy slots that one more story would keep
+ * busy under `ADVICE_MAX_SLOT_BUSY` of the time, and a heavy wait p90 under `ADVICE_MAX_WAIT_P90_MS`; otherwise hold.
  */
 export function parallelAdvice(samples: readonly LoadSample[], runs: readonly HeavyRunRecord[], parallel: number, now: Date, since: Date | null = null): ParallelAdvice {
   const from = since === null ? now.getTime() - ADVICE_WINDOW_MS : since.getTime();
   const window = since === null ? "in 24h" : "since the mark";
-  const rows = storiesRows(samples.filter((s) => Date.parse(s.t) >= from));
-  const heavy = heavyStats(runs.filter((r) => Date.parse(r.asked) >= from));
+  const kept = samples.filter((s) => Date.parse(s.t) >= from);
+  const keptRuns = runs.filter((r) => Date.parse(r.asked) >= from);
+  const heavy = heavyStats(keptRuns);
+  const rows = storiesRows(kept, latestSlotRuns(keptRuns), heavy.slots ?? 1);
   const current = rows.find((r) => r.stories === parallel) ?? null;
   const verdict = verdictOf(current, heavy, parallel, window);
   const oom = rows.reduce((sum, r) => sum + r.oomKills, 0);
@@ -131,38 +165,106 @@ function verdictOf(current: StoriesRow | null, heavy: HeavyStats, parallel: numb
     return { verdict: "hold", reason: `${had} ${at} ${window}, needs ${duration(ADVICE_MIN_SECONDS * 1000)}` };
   }
   const summary = `${duration(current.seconds * 1000)} ${at}, ${percent(current.overShare)} overloaded`;
-  if (current.overShare >= ADVICE_MAX_OVERLOAD_SHARE) return { verdict: "hold", reason: `${summary}${current.loadSamples ? " (load)" : ""}, at or above ${percent(ADVICE_MAX_OVERLOAD_SHARE)}` };
-  if (current.availableP10Kb === null || current.availableP10Kb < ADVICE_MIN_AVAILABLE_KB) {
-    const p10 = current.availableP10Kb === null ? "not measured" : gb(current.availableP10Kb);
-    return { verdict: "hold", reason: `${summary}, but available memory p10 ${p10}, under ${gb(ADVICE_MIN_AVAILABLE_KB)}` };
+  if (current.overShare >= ADVICE_MAX_OVERLOAD_SHARE) return { verdict: "hold", reason: `${summary}${overloadDetail(current)}, at or above ${percent(ADVICE_MAX_OVERLOAD_SHARE)}` };
+  const held = current.heldSeconds >= ADVICE_MIN_HELD_SECONDS;
+  const floorKb = held ? current.heldAvailableP10Kb : current.availableP10Kb;
+  const memory = `available memory p10${held ? " during heavy runs" : ""}`;
+  if (floorKb === null || floorKb < ADVICE_MIN_AVAILABLE_KB) {
+    return { verdict: "hold", reason: `${summary}, but ${memory} ${floorKb === null ? "not measured" : gb(floorKb)}, under ${gb(ADVICE_MIN_AVAILABLE_KB)}` };
   }
   if (parallel >= PARALLEL_MAX) return { verdict: "hold", reason: `${summary}; ${PARALLEL_MAX} is the most parallel takes` };
-  return { verdict: "raise", reason: `${summary}, available memory p10 ${gb(current.availableP10Kb)}` };
+  const busyNext = (current.slotBusy * (parallel + 1)) / parallel;
+  const queue = [
+    busyNext >= ADVICE_MAX_SLOT_BUSY ? `heavy slots busy ${percent(current.slotBusy)}, about ${percent(busyNext)} at ${parallel + 1} (limit ${percent(ADVICE_MAX_SLOT_BUSY)})` : "",
+    current.waitRuns >= ADVICE_MIN_WAIT_RUNS && current.waitP90Ms >= ADVICE_MAX_WAIT_P90_MS ? `heavy wait p90 ${duration(current.waitP90Ms)} (limit ${duration(ADVICE_MAX_WAIT_P90_MS)})` : "",
+  ].filter(Boolean);
+  if (queue.length) return { verdict: "hold", reason: `${summary}, but ${queue.join(", ")}${moreSlotsText(current, heavy.slots ?? 1)}` };
+  return { verdict: "raise", reason: `${summary}, ${memory} ${gb(floorKb)}, heavy slots busy ${percent(current.slotBusy)}` };
 }
 
-/** One row per number of stories under way, fewest first; each sample weighs its `intervalS`. */
-function storiesRows(samples: readonly LoadSample[]): StoriesRow[] {
+/** The overload split by whether a heavy run held a slot, ` (load; 15% during heavy runs, 2% otherwise)`, when samples of both kinds exist. */
+function overloadDetail(row: StoriesRow): string {
+  const load = row.loadSamples ? "load" : "";
+  const freeSeconds = row.seconds - row.heldSeconds;
+  const split = row.heldSeconds > 0 && freeSeconds > 0 ? `${percent(row.heldOverShare)} during heavy runs, ${percent((row.overShare * row.seconds - row.heldOverShare * row.heldSeconds) / freeSeconds)} otherwise` : "";
+  const parts = [load, split].filter(Boolean);
+  return parts.length ? ` (${parts.join("; ")})` : "";
+}
+
+/**
+ * Whether one more heavy slot would fit, from the memory a heavy run takes (the median available with no slot held,
+ * less the median with one held) and the 10th percentile with one held: `; 2 heavy slots would leave about 1.3 GB,
+ * under 8.0 GB`. Empty without samples of both kinds.
+ */
+function moreSlotsText(row: StoriesRow, slots: number): string {
+  if (row.heldAvailableP10Kb === null || row.heldAvailableP50Kb === null || row.freeAvailableP50Kb === null) return "";
+  const left = row.heldAvailableP10Kb - Math.max(0, row.freeAvailableP50Kb - row.heldAvailableP50Kb);
+  const fits = left >= ADVICE_MIN_AVAILABLE_KB;
+  return `; ${slots + 1} heavy slots would leave about ${gb(Math.max(0, left))}, ${fits ? "so raise HEAVY_SLOTS instead" : `under ${gb(ADVICE_MIN_AVAILABLE_KB)}`}`;
+}
+
+/** The runs at the latest run's `HEAVY_SLOTS`, as `heavyStats` counts them. */
+function latestSlotRuns(all: readonly HeavyRunRecord[]): HeavyRunRecord[] {
+  const latest = [...all].sort((a, b) => Date.parse(a.asked) - Date.parse(b.asked)).at(-1);
+  return all.filter((r) => r.slots === latest?.slots);
+}
+
+/**
+ * One row per number of stories under way, fewest first; each sample weighs its `intervalS`. A heavy run counts at the
+ * number of stories of the first sample at or after it asked; `slots` is the `HEAVY_SLOTS` the slot share is out of.
+ */
+function storiesRows(samples: readonly LoadSample[], runs: readonly HeavyRunRecord[], slots: number): StoriesRow[] {
   const groups = new Map<number, LoadSample[]>();
-  for (const s of samples) {
-    const n = Array.isArray(s.stories) ? s.stories.length : 0;
-    groups.set(n, [...(groups.get(n) ?? []), s]);
+  for (const s of samples) groups.set(storyCount(s), [...(groups.get(storyCount(s)) ?? []), s]);
+  const sorted = [...samples].sort((a, b) => Date.parse(a.t) - Date.parse(b.t));
+  const waits = new Map<number, number[]>();
+  for (const r of runs) {
+    const at = sorted.find((s) => Date.parse(s.t) >= Date.parse(r.asked));
+    if (at !== undefined) waits.set(storyCount(at), [...(waits.get(storyCount(at)) ?? []), r.waitedMs]);
   }
   return [...groups.keys()].sort((a, b) => a - b).map((stories) => {
     const group = groups.get(stories)!;
-    const seconds = group.reduce((sum, s) => sum + weight(s), 0);
-    const over = group.filter((s) => s.overload?.length).reduce((sum, s) => sum + weight(s), 0);
-    const available = group.map(lowestAvailable).filter((kb): kb is number => kb !== undefined).sort((a, b) => a - b);
+    const held = group.filter((s) => (s.slotsHeld ?? 0) > 0);
+    const seconds = secondsOf(group);
+    const heldSeconds = secondsOf(held);
+    const available = sortedAvailable(group);
+    const heldAvailable = sortedAvailable(held);
+    const freeAvailable = sortedAvailable(group.filter((s) => (s.slotsHeld ?? 0) === 0));
+    const runWaits = (waits.get(stories) ?? []).sort((a, b) => a - b);
     return {
       stories,
       seconds,
-      overShare: seconds === 0 ? 0 : over / seconds,
+      overShare: seconds === 0 ? 0 : secondsOf(group.filter((s) => s.overload?.length)) / seconds,
       memorySamples: group.filter(memoryShort).length,
       loadSamples: group.filter((s) => (s.overload ?? []).includes("load")).length,
       oomKills: group.reduce((sum, s) => sum + (s.oomKill ?? 0), 0),
       availableP10Kb: available.length ? percentile(available, 0.1) : null,
       availableMinKb: available[0] ?? null,
+      heldSeconds,
+      heldOverShare: heldSeconds === 0 ? 0 : secondsOf(held.filter((s) => s.overload?.length)) / heldSeconds,
+      slotBusy: seconds === 0 ? 0 : group.reduce((sum, s) => sum + weight(s) * Math.min(s.slotsHeld ?? 0, slots), 0) / (seconds * slots),
+      heldAvailableP10Kb: heldAvailable.length ? percentile(heldAvailable, 0.1) : null,
+      heldAvailableP50Kb: heldAvailable.length ? percentile(heldAvailable, 0.5) : null,
+      freeAvailableP50Kb: freeAvailable.length ? percentile(freeAvailable, 0.5) : null,
+      waitP90Ms: runWaits.length ? percentile(runWaits, 0.9) : 0,
+      waitRuns: runWaits.length,
     };
   });
+}
+
+/** The number of stories under way at a sample. */
+function storyCount(s: LoadSample): number {
+  return Array.isArray(s.stories) ? s.stories.length : 0;
+}
+
+/** The seconds the samples stand for. */
+function secondsOf(samples: readonly LoadSample[]): number {
+  return samples.reduce((sum, s) => sum + weight(s), 0);
+}
+
+/** The samples' lowest available memory (`lowestAvailable`), in kB, ascending, leaving out those without it. */
+function sortedAvailable(samples: readonly LoadSample[]): number[] {
+  return samples.map(lowestAvailable).filter((kb): kb is number => kb !== undefined).sort((a, b) => a - b);
 }
 
 /** Whether a sample tripped `oom` or `memory`, or `swap-in` with under `SWAP_IN_MAX_AVAILABLE_SHARE` of memory available. */
@@ -181,8 +283,7 @@ function lowestAvailable(s: LoadSample): number | undefined {
 
 /** The heavy runs' waits and failures, of the runs at the latest run's `HEAVY_SLOTS` alone. */
 function heavyStats(all: readonly HeavyRunRecord[]): HeavyStats {
-  const latest = [...all].sort((a, b) => Date.parse(a.asked) - Date.parse(b.asked)).at(-1);
-  const runs = all.filter((r) => r.slots === latest?.slots);
+  const runs = latestSlotRuns(all);
   const waits = runs.map((r) => r.waitedMs).sort((a, b) => a - b);
   return {
     runs: runs.length,
@@ -190,7 +291,7 @@ function heavyStats(all: readonly HeavyRunRecord[]): HeavyStats {
     longWaits: waits.filter((ms) => ms > 60_000).length,
     gaveUp: runs.filter((r) => r.exit === LOW_MEMORY_EXIT).length,
     timedOut: runs.filter((r) => r.exit === TIMED_OUT_EXIT).length,
-    slots: latest?.slots ?? null,
+    slots: runs[0]?.slots ?? null,
     otherSlots: all.length - runs.length,
   };
 }

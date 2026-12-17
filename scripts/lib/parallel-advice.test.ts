@@ -9,18 +9,19 @@ const NOW = new Date("2026-12-02T12:00:00.000Z");
 
 /**
  * `count` samples ten minutes apart, each standing for ten minutes, the last at `NOW`, with `stories` under way, 20 GB
- * available and the signals of `overload` on the first `overloaded` of them.
+ * available and the signals of `overload` on the first `overloaded` of them; the first `held` hold a heavy slot, with
+ * `heldGb` available.
  */
-function samples(count: number, stories: number, opts: { overloaded?: number; overload?: string[]; availableGb?: number; minGb?: number; endMin?: number } = {}): LoadSample[] {
+function samples(count: number, stories: number, opts: { overloaded?: number; overload?: string[]; availableGb?: number; minGb?: number; endMin?: number; held?: number; heldGb?: number } = {}): LoadSample[] {
   const end = NOW.getTime() - (opts.endMin ?? 0) * 60_000;
   return Array.from({ length: count }, (_, i) => ({
     t: new Date(end - (count - 1 - i) * 600_000).toISOString(),
     intervalS: 600,
     memTotalKb: 31 * GB,
-    memAvailableKb: (opts.availableGb ?? 20) * GB,
+    memAvailableKb: (i < (opts.held ?? 0) ? (opts.heldGb ?? opts.availableGb ?? 20) : (opts.availableGb ?? 20)) * GB,
     ...(opts.minGb !== undefined && { memAvailableMinKb: opts.minGb * GB }),
     stories: Array.from({ length: stories }, (_, n) => `s${n}`),
-    slotsHeld: 0,
+    slotsHeld: i < (opts.held ?? 0) ? 1 : 0,
     overload: i < (opts.overloaded ?? 0) ? (opts.overload ?? ["load"]) : [],
   }));
 }
@@ -40,14 +41,22 @@ const run = (waitedMs: number, exit = 0, slots = 2): HeavyRunRecord => ({
 describe("parallelAdvice", () => {
   it("gives each verdict by its rule at the current parallel", () => {
     const cases: [string, LoadSample[], HeavyRunRecord[], number, string][] = [
-      ["calm with room", samples(12, 2), [], 2, "raise: 2h 00m at 2 stories, 0% overloaded, available memory p10 20.0 GB"],
+      ["calm with room", samples(12, 2), [], 2, "raise: 2h 00m at 2 stories, 0% overloaded, available memory p10 20.0 GB, heavy slots busy 0%"],
       ["any memory signal", samples(12, 2, { overloaded: 1, overload: ["memory", "load"] }), [], 2, "lower: 1 memory signal at 2 stories in 24h"],
       ["swap-in short of memory", samples(12, 2, { overloaded: 1, overload: ["swap-in"], availableGb: 6 }), [], 2, "lower: 1 memory signal at 2 stories in 24h"],
-      ["swap-in with memory to spare", samples(12, 2, { overloaded: 1, overload: ["swap-in"] }), [], 2, "raise: 2h 00m at 2 stories, 8% overloaded, available memory p10 20.0 GB"],
+      ["swap-in with memory to spare", samples(12, 2, { overloaded: 1, overload: ["swap-in"] }), [], 2, "raise: 2h 00m at 2 stories, 8% overloaded, available memory p10 20.0 GB, heavy slots busy 0%"],
       ["a heavy run gave up", samples(12, 2), [run(600_000, 69)], 2, "lower: 1 heavy run gave up for want of memory in 24h"],
       ["too little time", samples(11, 2), [], 2, "hold: only 1h 50m at 2 stories in 24h, needs 2h 00m"],
       ["no time at this parallel", samples(12, 1), [], 2, "hold: no time measured at 2 stories in 24h, needs 2h 00m"],
       ["overloaded a tenth", samples(20, 2, { overloaded: 2 }), [], 2, "hold: 3h 20m at 2 stories, 10% overloaded (load), at or above 10%"],
+      ["overloaded during heavy runs", samples(20, 2, { overloaded: 2, held: 4 }), [], 2, "hold: 3h 20m at 2 stories, 10% overloaded (load; 50% during heavy runs, 0% otherwise), at or above 10%"],
+      ["short of memory during heavy runs", samples(12, 2, { held: 4, heldGb: 6 }), [], 2, "hold: 2h 00m at 2 stories, 0% overloaded, but available memory p10 during heavy runs 6.0 GB, under 8.0 GB"],
+      ["heavy slot busy, a second would not fit", samples(12, 2, { held: 8, heldGb: 12 }), [], 2, "hold: 2h 00m at 2 stories, 0% overloaded, but heavy slots busy 67%, about 100% at 3 (limit 75%); 2 heavy slots would leave about 4.0 GB, under 8.0 GB"],
+      ["heavy slot busy, a second would fit", samples(12, 2, { held: 8 }), [], 2, "hold: 2h 00m at 2 stories, 0% overloaded, but heavy slots busy 67%, about 100% at 3 (limit 75%); 2 heavy slots would leave about 20.0 GB, so raise HEAVY_SLOTS instead"],
+      ["heavy slot calm enough", samples(12, 2, { held: 4 }), [], 2, "raise: 2h 00m at 2 stories, 0% overloaded, available memory p10 during heavy runs 20.0 GB, heavy slots busy 33%"],
+      ["long heavy waits", samples(12, 2), Array.from({ length: 10 }, () => run(90_000, 0, 1)), 2, "hold: 2h 00m at 2 stories, 0% overloaded, but heavy wait p90 1m 30s (limit 1m 00s)"],
+      ["too few heavy waits to judge", samples(12, 2), Array.from({ length: 9 }, () => run(90_000, 0, 1)), 2, "raise: 2h 00m at 2 stories, 0% overloaded, available memory p10 20.0 GB, heavy slots busy 0%"],
+      ["long heavy waits at another number of stories", [...samples(6, 1, { endMin: 120 }), ...samples(12, 2)], Array.from({ length: 10 }, () => ({ ...run(90_000, 0, 1), asked: new Date(NOW.getTime() - 165 * 60_000).toISOString() })), 2, "raise: 2h 00m at 2 stories, 0% overloaded, available memory p10 20.0 GB, heavy slots busy 0%"],
       ["short of memory", samples(12, 2, { availableGb: 6 }), [], 2, "hold: 2h 00m at 2 stories, 0% overloaded, but available memory p10 6.0 GB, under 8.0 GB"],
       ["short of memory between lines", samples(12, 2, { minGb: 7 }), [], 2, "hold: 2h 00m at 2 stories, 0% overloaded, but available memory p10 7.0 GB, under 8.0 GB"],
       ["at the most", samples(12, 5), [], 5, "hold: 2h 00m at 5 stories, 0% overloaded; 5 is the most parallel takes"],
