@@ -1,8 +1,8 @@
 # Handoff: rulings-knowing-frames
 
-**Status:** IN PROGRESS, 2026-12-16, phase 4 done: C1 (channels and offsets), C2 (the seam, `havem` with `hal`) and C3 (solver rows 67 to 70: RESIDUE, FORMER, FORMER as a bar, a holder's view of an imagined scene) are committed, and item 12 is not carried out, by a decision the owner accepted. Phase 5 starts at C4.
+**Status:** IN PROGRESS, 2026-12-16, phase 5 done: C1 (channels and offsets), C2 (the seam, `havem` with `hal`), C3 (solver rows 67 to 70) and C4 (solver row 71, MIRATIVE; an attitude beside a motive word) are committed, and item 12 is not carried out, by a decision the owner accepted. Phase 6 starts at C5.
 
-Story: `rulings-knowing-frames.md`, of the audited epic `idea-rulings.md` (`idea-rulings.md#how-a-ruling-lands`, `idea-rulings.md#checks`). Each phase's start baseline runs with `--harness`; the engine-diff record is of the branch's fork from `main` (`ae77f1c1` in phase 4): `tmp/state/engine-diff.json` and `tmp/state/sweep-accounting.json` are the story's start records.
+Story: `rulings-knowing-frames.md`, of the audited epic `idea-rulings.md` (`idea-rulings.md#how-a-ruling-lands`, `idea-rulings.md#checks`). Each phase's start baseline runs with `--harness`; the engine-diff record is of the branch's fork from `main` (`80ebecaf` in phase 5): `tmp/state/engine-diff.json` and `tmp/state/sweep-accounting.json` are the story's start records.
 
 ## Work map
 
@@ -26,8 +26,8 @@ Each Definition of Done bullet, in the story's order.
 | D14 | the solver reads RESIDUE (item 11) | C3 | holds |
 | D15 | `zazozon helam hual vozuyel.` rejected (item 12) | none | not carried out: decision `rulings-knowing-frames-1` (the form stays accepted) |
 | D16 | the solver reads FORMER, on the clause and on a bar (item 13) | C3 | holds |
-| D17 | the MIRATIVE solver row (items 20 to 23) | C4 | open |
-| D18 | the attitude and sake pair read (item 24) | C4 | open |
+| D17 | the MIRATIVE solver row (items 20 to 23) | C4 | holds, but for the sweep line of item 23's question turn (**Facts**, *A question or command turn*) |
+| D18 | the attitude and sake pair read (item 24) | C4 | holds |
 | D19 | `uom` on a command and in a question read (item 14) | C5 | open |
 | D20 | `uom` beside a channel, an intention word, an attitude, a sake word, MIRATIVE read (items 15 to 19) | C5 | open |
 | D21 | fixtures ask a question of each sentence of items 14 to 19 | C5 | open |
@@ -66,6 +66,9 @@ Each Definition of Done bullet, in the story's order.
 - D14: phase 4. Solver row 67; `npm run sweep -- --diff` shows `noRow overlay:residue:h` 36 -> 8 and `noRow overlay:evidential:th` 110 -> 103; `src/interpret/fixtures/solve-climate.txt` holds both sentences of item 11 (`cl1`, `cl6`), and `src/interpret/translate-climate.test.ts` asks a question of each.
 - D16: phase 4. Solver rows 68 and 69; `npm run sweep -- --diff` shows `noRow overlay:former_climate:h` 18 -> 3 and `noRow slot:bar` 152 -> 149; the fixture holds item 13's three sentences (`cl2`, `cl3`, `cl4`) and `zazozon helam hual vozuyel.` (`cl5`), and the test asks a question of each.
 
+- D17: phase 5. Solver row 71 (`overlay.mirative.th`, `src/grammar/residue/contrary.ts`) writes MIRATIVE to the notes and leaves the claim the row it takes without the word. `npm run sweep -- --diff` shows `noRow overlay:mirative:th` 18 -> 2 (the two left have a holder) and `noRow overlay:evidential:th` 103 -> 100; the sentences of items 21 and 22 are no doc examples, so the sweep never listed them. `src/interpret/fixtures/solve-mirative.txt` holds the sentences of items 20 to 22, its header states a question of each and item 23's question, and `src/interpret/translate-holder.test.ts` asks them. Item 23's question is asked as its plain claim (*yes* after `zazozon vowurol.`, where it was *beyond*); its sweep line `noRow edge:force` is every question turn's and stays (**Facts**).
+- D18: phase 5. `zazozon theguyom vowurol thudathum blalazun.` is the claim, row 58's `sake` term and the attitude in the notes; it is `at3` of `src/interpret/fixtures/solve-attitude.txt`, an accept witness of `word.reading.sake`, and `translate-holder.test.ts` asks `zazozon vowurol.` of it. The sentence is no doc example, so the sweep never listed it.
+
 ## Closed files
 
 Phases 2 and 3 (C1, C2). No later phase reopens one.
@@ -84,17 +87,20 @@ Phase 4 (C3):
 - `src/grammar/residue/core.ts`, `src/grammar/knowing/holder.ts` (its pairs of a holder over `mirative`, `contrary`, `ability`, `phase` and `residue` stay `noRow`; a cluster that reads one of them turns that pair into a rule there)
 - `docs/grammar/intermediate/residue-and-former.md` (generated blocks only), `docs/grammar/intermediate/notional.md` (C8's style tail reads its new paragraph in `#follow-up-endings-notional`)
 
+Phase 5 (C4):
+
+- `src/interpret/fixtures/solve-mirative.txt`, `src/interpret/fixtures/solve-attitude.txt` and their golden `.lp` files
+- `src/interpret/translate-pairs.ts` (`besidePair`)
+- `docs/grammar/intermediate/mirative.md`, `docs/grammar/intermediate/feelings.md`, `docs/grammar/beginner/sakes.md` (generated blocks only, their stamps confirmed)
+
 ## Clusters left
 
-In order, C4 first. Sizes are `npm run -s outline -- --cluster` figures. C1, C2 and C3 are done. Line numbers in `src/interpret/translate.ts` moved by about 15 in phase 4: find a function by its name (`npm run -s outline -- src/interpret/translate.ts`).
+In order, C5 first. Sizes are `npm run -s outline -- --cluster` figures. C1 to C4 are done. Line numbers in `src/interpret/translate.ts` moved by about 15 in phase 4: find a function by its name (`npm run -s outline -- src/interpret/translate.ts`).
 
-4. **C4, solver: MIRATIVE, and an attitude beside a sake word** (items 20 to 24; D17, D18).
-   - `src/interpret/translate.ts`, `src/interpret/translate-holder.ts`, `src/interpret/translate-sake.ts`
-   - `src/grammar/residue/contrary.ts` (the `noRow` pair rows at 232 to 265, `overlay.mirative.th` at 113)
-   - `src/interpret/fixtures/`, `docs/grammar/intermediate/mirative.md`, `src/grammar/agent-rulings.tsv`
 5. **C5, solver: `uom` beside each other frame** (items 14 to 19; D19, D20, D21, D22). After C4, since item 19 pairs with the MIRATIVE row.
-   - `src/interpret/translate.ts`, `src/interpret/translate-pairs.ts`
-   - `src/grammar/residue/contrary.ts` (the `noRow` pair rows at 191 to 228), `src/grammar/intention/core.ts` (the pair row at 206, read only unless item 14 moves it)
+   - `src/interpret/translate.ts`, `src/interpret/translate-holder.ts` (the note slots' `fits`), `src/interpret/translate-sake.ts` (`motiveOf`), `src/interpret/solve-questions.ts` (`wrapping`), `src/interpret/translate-holder.test.ts`, `src/interpret/translate-pairs.test.ts`
+   - `src/grammar/residue/contrary.ts` (the six `noRow` pair rows of `contrary`, the first six of `pairExceptions`), `src/grammar/intention/core.ts` (the pair row at 206, read only unless item 14 moves it)
+   - Item 14 first: its premise needs a decision (**Facts**, *A question or command turn*).
    - `src/interpret/fixtures/`, `docs/grammar/intermediate/contrary-to.md`, `src/grammar/agent-rulings.tsv`
 6. **C6, solver: the phase frame** (item 27; D24).
    - `src/interpret/translate.ts`, `src/grammar/residue/phase.ts` (the family row at 30 to 50; C2 left `prose.pending` empty), `src/interpret/fixtures/`, `src/grammar/agent-rulings.tsv`
@@ -108,7 +114,8 @@ In order, C4 first. Sizes are `npm run -s outline -- --cluster` figures. C1, C2 
 
 Files every solver row adds to, at separate places; none is left partway:
 
-- `src/interpret/translate.ts` (`readingFrames`, `unrowed`, `heldWrap`, `headRules`, `mayCombinationClash`), `src/interpret/translate-types.ts` (`Wrap`, `Frames`, `wrapText`), `src/interpret/translate-helpers.ts` (`RESERVED`, `ownChannel`), `src/interpret/solve-questions.ts` (`wrapping` in `prepare`), `src/interpret/solve-fns.ts` (`SOLVE_FNS`), `src/interpret/solve-fns.test.ts` (`TABLE_ROWS`, now 70, and its test's title)
+- `src/interpret/translate.ts` (`readingFrames`, `unrowed`, `heldWrap`, `headRules`, `mayCombinationClash`, `carriedChannelOf`), `src/interpret/translate-types.ts` (`Wrap`, `Frames`, `wrapText`), `src/interpret/translate-helpers.ts` (`RESERVED`), `src/interpret/solve-questions.ts` (`wrapping` in `prepare`), `src/interpret/solve-fns.ts` (`SOLVE_FNS`), `src/interpret/solve-fns.test.ts` (`TABLE_ROWS`, now 71, and its test's title)
+- `src/interpret/translate-holder.ts` (`NOTE_ROWS`, one entry per note slot), `src/interpret/translate-holder.test.ts` (one `describe` per note row), `src/interpret/translate-sake.ts` (`motiveOf`'s `only` list), `src/interpret/translate-pairs.test.ts` (one line per pair), and the `program` text of rows 54 (`src/grammar/feelings/more.ts`) and 58 (`src/grammar/sakes/core.ts`), which names what each row stands beside
 - `src/grammar/agent-rulings.tsv` (append only), `docs/meta/design-decisions.md`, `scripts/lib/test-doc-reads.json` (written by `npm run test-doc-reads -- --write FILE`), and the generated `docs/meta/unassigned-reserved.md`, `docs/meta/grammar-exceptions.md` and `src/grammar/ids.generated.ts`. A cluster that changes a pair exception runs `npm run grammar-exceptions -- --write`, which the scoped verify does not check and the full verify does.
 - `src/grammar/residue/phase.ts` (C2 edited `overlay.avem.h` and `prose`; C6's row is the family row) and `src/grammar/residue/contrary.ts` (C4, C5, at separate rows).
 
@@ -130,7 +137,12 @@ Files every solver row adds to, at separate places; none is left partway:
 - **`parser.DIRECTIVE_ACTS`** is `new Set(["yol", "yom", "yor", "yul", "yum", "yur"])` at `src/parse/enforce-structure.ts:752`; D-77 lists five acts, without `yur`.
 - **A count** is a row field (`count?: Count`, `src/grammar/types.ts:677`); no row has `shape: "count"`. `handDepthChannel` (`src/grammar/knowing/channels.ts:135`) is a `partner` row with `need: "forbidden"`, `adjacent: false`, `scope: "mainClause"`, the nearest existing form of *this word forbids that one in the clause*.
 - **Pair rows.** `PAIR_ROWS` (`src/parse/scope.ts`) is computed from the profiles; a pair exception with `rules: "noRow"` in a grammar file is what the solver's `pair(a, b).rule === "noRow"` reads (`src/interpret/translate.ts:1584` to 1600). The ten NOTIONAL seam pairs are one exception in `holder.ts` (414 to 424), *inert at run time* by its own comment.
-- **The translation table** has 70 rows (`npm run -s solve-rows`); the next free number is 71. Rows this story's solver work sits beside: 30 and 53 (a channel), 45 (NOTIONAL, `fn wrapOf`), 54 and 55 (an attitude, `slot:th`), 56 and 57 (intention, `fn wrapOf`), 58 (a motive word, `fn motiveRow`), 61 (ability, `fn abilityOf`), 63 (`uom`, `fn zoneOf`).
+- **The translation table** has 71 rows (`npm run -s solve-rows`); the next free number is 72. Rows this story's solver work sits beside: 30 and 53 (a channel), 45 (NOTIONAL, `fn wrapOf`), 54 and 55 (an attitude, `slot:th`), 56 and 57 (intention, `fn wrapOf`), 58 (a motive word, `fn motiveRow`), 61 (ability, `fn abilityOf`), 63 (`uom`, `fn zoneOf`).
+- **C4's rows.** Row 71 (`overlay.mirative.th`, `takes` with `noRule: true`, as row 54): `Frames.mirative` is a note slot (`NOTE_ROWS` in `translate-holder.ts`), which fits when `only(frames, ["mirative", "attitude", "motive"])`, the rows give it a pair with each of those beside it (`besideRemarks`, through `besidePair(frames, a, b)` of `translate-pairs.ts`: the pair rule in either order, since two remarks have no scope order and `readingPair` gives `noRow` for them), and no frame carries to the reading but a channel. The attitude slot with no holder fits the same way, with no carried frame at all. `ownChannel` and `carriedChannelOf` pass MIRATIVE by, so beside your own channel, stated or carried, the reading is row 30 with both frames in the notes. `motiveOf` allows `["motive", "attitude", "mirative"]` with no holder. The `mirative` family row has `composesWith: ["force", "stance.channel", "attitude", "sake"]` and no wrap; the `attitude` over `sake` pair exception is `rules: "data"` (neither family row is in `translate-pairs.ts`'s `FILES`, so `composesWith` on them is not read). A question keeps MIRATIVE (`wrapping` in `prepare` names its key) and asks its plain claim.
+- **Left by C4 on purpose**, each `noRow overlay:mirative:th`: MIRATIVE with a holder, stated or carried (the surprise is the holder's; the pair stays `noRow` in `holder.ts`), beside MAY, a hinge, a restrictor, RESIDUE or FORMER, NOTIONAL, an intention, or a second MIRATIVE; and `noRow overlay:evidential:th` for an attitude or a motive word beside your own channel (`zazozon thugem themem vowurol thudathum.`); `noRow slot:th` for an attitude with a carried channel. C5's item 19 adds `zone` to the MIRATIVE slot's `only` list, and items 17 and 18 to the attitude's and `motiveOf`'s.
+- **A question or command turn** in a log is always `left noRow edge:force`, with or without any other word (`yel vowurol zazozon.` alone is; 666 doc examples are): no row reads such a turn as a claim, since a question is asked and never claimed. So the sweep line the story quotes for item 23 (`yel themem vowurol zazozon.`) and for item 14 (`yol vowurol uom thagom.`, `yel zazozon vowurol uom thagom.`) is not MIRATIVE's or `uom`'s and no row of this story removes it. What the frame did block was asking: `? yel themem vowurol zazozon.` was *beyond* (`left q:1.0 noRow overlay:mirative:th`) and is now asked as its plain claim, which `npm run engine-diff -- --diff` shows as a changed solve output. For item 14, C5 probes `? yel zazozon vowurol uom thagom.` the same way (the page: `uom` and its stance stay yours, outside what is asked). The command half has no claim to read and no question to ask: its owner settles what *read* means there before it builds (a decision, since D19's sweep clause cannot hold as written).
+- **A question that carries a motive word or an attitude** is *beyond* (`lexReading:sake`, `slot:th`; `wrapping` names neither), as before this story. A fixture asks the claim of such a sentence (`zazozon vowurol.`), not the sentence itself.
+- **The diffs after C4** (phase 5; the engine-diff record is of fork `80ebecaf`). `npm run sweep -- --diff`: `kept 5374 -> 5448`, `noRow overlay:evidential:th 110 -> 100`, `noRow overlay:mirative:th 18 -> 2`, and C3's lines unchanged (`former_climate:h 18 -> 3`, `residue:h 36 -> 8`, `slot:bar 152 -> 149`, `phasal:h 35 -> 36`). `npm run engine-diff -- --diff`: 2243 differences; `sub` as after C3 (1494 rejection changed, 406 accept to reject, 309 added, 1 removed); `solve`: 24 outputs changed, C3's 18 and six MIRATIVE sentences (`yel themem vowurol zazozon.` among them); `parse`, `read`, `solve` and `realize` otherwise only *added* lines. `npm run round-trip -- --check` has not run since C3's rows.
 - **Fixtures** are `src/interpret/fixtures/solve-<name>.txt` with a golden `.lp` each.
 - **`yur` on the pages** (the researcher's report, `tmp/scratch/rkf-research-yur.md` in this worktree, untracked; its lines not read by the owner): `firm-soft.md:135` and 145 to 157 teach it against `yul` (*`yul vowurol.` forbids outright; `yur vowurol.` forbids for now*), `firm-soft.md:170` glosses it *hold off: don't, for now*, `cheat-sheets/talking.md:39` puts `yul`, `yum`, `yur` in one prohibition row, and `more-turn-words.md:321` calls `yul yur` *a firm prohibition*. `knowing.md:111` (*A command, request, or prohibition …*) names no act word, so it covers `yur` as it stands; D-77's list at `design-decisions.md:74` is the one text that lacks it. The parser already treats `yur` as `yul` and `yum`: it rejects `themem` and `thugem` on it and accepts `thebam`.
 
@@ -141,6 +153,12 @@ Settled and carried out in phase 4 (C3), each a line of `src/grammar/agent-rulin
 - **RESIDUE (item 11).** `rule-covers`, medium; target `overlay.aram.h`, solver row 67. The page says the word adds that the outcome is still in effect and that the sentence without it claims nothing left over, so the event is claimed as row 1 writes it and `residue(T)` stands beside it. It adds the predicate `residue` and no inference. The option not taken, `residue(T)` alone with a rule that gives the event, would add an inference for the same answers.
 - **FORMER, and FORMER on a bar (item 13).** `rule-covers`, medium; target `overlay.elam.h`, solver rows 68 and 69. The page says the word makes no claim for now, so `former(T)` holds and `holds(T)` does not. Over `hual` the marker is `always(former(T))`, the form a holder's view gives row 15 (`always(view(H, T))`), not `former(always(T))`: the precedent's shape, which no `never(T)` clashes with. The bar is `more(S, A, former(A))`, row 17's rank against the name's own former level. It adds the predicate `former` and no inference. The tripwire of the solver rows did not fire: no other golden moved.
 - **A holder beside NOTIONAL (item 25).** Carried out as settled below: `meaning`, medium, *flagged*; target `notional.md#follow-up-endings-notional`, solver row 70. The tripwire did not fire: no other golden moved, and the holder's carry and NOTIONAL's carry name the same reading, which a later bare sentence takes both from.
+
+Settled and carried out in phase 5 (C4):
+
+- **MIRATIVE is a note (items 20 to 23).** Autonomous (*Following the grammar*; the row repeats row 54's pattern and adds no predicate or inference, so it has no ledger line). The page says the word marks the news as unexpected and the claim is still made (`standing.ts` calls it transparent), that a channel beside it says how you know, that it does not end a carried channel, and that in a question the surprise stays yours and the question asks only about the claim. So row 71 leaves the claim to the row it takes without the word and puts the frame in `Translation.notes`. The tripwire did not fire: the only golden that moved is `solve-attitude.lp`, by the entry added to it.
+- **An attitude beside your own motive word (item 24).** `rule-covers`, high; a ledger line (target `word.reading.sake`). `feelings.md#speaker-attitude` says an attitude is a remark on the whole claim and does not change what is claimed, so the claim and row 58's term stand and the attitude goes to the notes; no page sentence was added.
+- **Item 23's sweep line.** Autonomous (*Following the grammar*): the line is every question turn's (**Facts**), so the item is carried out where the frame mattered, in asking, and D17 is reported as holding but for that clause. The owner that lands the story names it.
 
 Two, each from one `researcher` at preflight, as the audited-epic rules for low confidence say. Both are carried out (item 3 in C1, item 25 in C3).
 
@@ -170,7 +188,7 @@ The decisions the story still leaves open, each with its class under the audited
 5. **The ten seam pairs (item 7).** Done in C2.
 6. **A holder beside NOTIONAL (item 25).** Done in C3.
 7. **`havem` with `hal` (item 26).** Done in C2.
-8. **The solver rows (items 14 to 24, 27; items 11 and 13 are done in C3).** Each row that adds a predicate or an inference is a ledger line, its target the row's table number; a row that repeats an existing row's pattern is autonomous. Tripwire: another fixture's golden `.lp` or a job's answer moves.
+8. **The solver rows (items 14 to 19, 27; items 11 and 13 are done in C3, 20 to 24 in C4).** Each row that adds a predicate or an inference is a ledger line, its target the row's table number; a row that repeats an existing row's pattern is autonomous. Tripwire: another fixture's golden `.lp` or a job's answer moves.
 9. **The `/ɡ/` ability quality.** Settling rule 7, the story's recommendation (a), medium; a ledger line.
 
 ## Decisions for the user
