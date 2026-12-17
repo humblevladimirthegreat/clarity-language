@@ -42,6 +42,15 @@ type Shape = { structure: string; roots: string[] };
 function shapeOf(value: unknown): Shape {
   const roots: string[] = [];
   const structure = JSON.stringify(value, function (this: Record<string, unknown>, key, v: unknown) {
+    // A listed hook compound's stem moves as one root when the map moves it (its hook, not its left root), so
+    // the stem is compared as a root, spelled without its last letter as the map spells it, and its hook is spelling.
+    if (typeof this["leftRoot"] === "string" && typeof this["stem"] === "string" && typeof this["hook"] === "string") {
+      if (key === "hook") return undefined;
+      if (key === "stem") {
+        roots.push((v as string).slice(0, -1));
+        return 1;
+      }
+    }
     if (SPELLING_KEYS.has(key)) return undefined;
     if (ROOT_KEYS.has(key) && (Array.isArray(v) || typeof v === "string")) {
       const list = typeof v === "string" ? [v] : (v as string[]);

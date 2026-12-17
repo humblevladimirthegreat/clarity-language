@@ -1282,7 +1282,7 @@ A [feeling with no object](/how-you-feel#feeling-no-object) can take a channel a
 > "I sense something coming that may cost me competence, and for a moment I want out."
 
 ### Feeling then {#emotion-feeling-time}
-<!-- Agent summary: To date the feeling itself, not the stimulus: stance as-of `thenam` + the time or event in `/b/`, after the stimulus. No pair → the feeling is now (`zezuyol wawethumel goyom.`). `zezuyol wawethumel goyom thenam blezuyol.` = felt then, no claim about now. Add a remembering channel for *I remember feeling it*: `zezuyol wawethumel goyom thevum thenam blezuyol.` -->
+<!-- Agent summary: To date the feeling itself, not the stimulus: stance as-of `thenam` + the time or event in `/b/`, after the stimulus. No pair → the feeling is now (`zezuyol wawethumel goyom.`). `zezuyol wawethumel goyom thenam blezuyol.` = felt then, no claim about now. Add a remembering channel for *I remember feeling it*: `zezuyol wawethumel goyom thevum thenam blezuyol.` A feeling you would have (*I'd be sad if Alazun left*) → `thunom` (a now you don't claim) in place of `thenam`; its `/b/` can be `blarl` + a sentence: `thawethumam thunom blarl zalazun vudurul.` -->
 
 **Needs:** [A feeling about a thing](/how-you-feel#feeling-about-a-thing) · [How long the feeling lasts](/feelings#feeling-duration) · [stance as-of](/as-of#stance-as-of) · [evidentiality](/evidentiality#evidentiality)
 
@@ -1301,6 +1301,16 @@ The dated sentence makes no claim about how you feel now, so you can say *it hur
 > z-speech | [w-relatedness-unmet-modifiable-AIMED-SETTLED | g-stimulus] | th-MEMORY | [th-as-of.ledger | bl-speech]
 >
 > "I remember resenting the dialogue at the time."
+
+For a feeling you *would* have, as in *I'd be sad if Alazun left*, change `thenam` to **`thunom`**, the stance as-of word for a now you aren't claiming. Its `/b/` can be `blarl` with a sentence after it, which says what is true at that now:
+
+> `thawethumam thunom blarl zalazun vudurul.`
+>
+> th-relatedness-unmet-modifiable-STAYING-LINGERING | [th-as-of.bookmark | bl-that-clause] | z-Alazun | v-departure
+>
+> "If Alazun left, I'd miss the connection, and I'd sit with it." (nothing is said about whether Alazun leaves, or about how you feel now)
+
+**Compare with:** [a stimulus you only imagine](#emotion-stimulus-time), where the feeling is real and you have it now.
 
 ### Cause is not target {#emotion-blame}
 <!-- Agent summary: The urge (with its `bl-` word) says where the feeling pulls, not who caused it; target and cause may differ. Cause → the because hinge after the feeling: `zezuyol wawethumem goyom blazozon thahum blerulal.` (aimed at Azozon, caused by the rain). `thahum` blames no one (`zonal wawethumel goyom blalazun thahum blarl zalazun vezuyol.`); fault `thahul` only when meant (`zonal wawethumel goyom blalazun thomam thahul blarl zalazun vezuyol.` = maybe Alazun was wrong to speak). After the hinge put an act, not the person. -->

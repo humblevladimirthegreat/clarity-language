@@ -4735,7 +4735,7 @@
     "tracked": true
   },
   "src/interpret/read-reply.test.ts": {
-    "hash": "8c1fc8862907",
+    "hash": "1a9f8aa33c0b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4764,7 +4764,7 @@
     "tracked": true
   },
   "src/interpret/read.test.ts": {
-    "hash": "dd2656371579",
+    "hash": "5bee8cc9589f",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5786,7 +5786,7 @@
     "tracked": true
   },
   "src/parse/gloss-inverse.test.ts": {
-    "hash": "2679bfae4857",
+    "hash": "ae468818e9c4",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5827,7 +5827,7 @@
     "tracked": true
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "52c2cf5af861",
+    "hash": "189cd7010965",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5931,7 +5931,7 @@
     "tracked": true
   },
   "src/parse/scope-profiles.test.ts": {
-    "hash": "454e1c0a8ca0",
+    "hash": "9b2be6570ce4",
     "reads": [
       "tsconfig.json"
     ],
@@ -6744,7 +6744,7 @@
     "tracked": true
   },
   "src/retie/retie-tokens.test.ts": {
-    "hash": "a1375008d334",
+    "hash": "6f0e1857389a",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6821,7 +6821,7 @@
     "tracked": true
   },
   "src/round-trip/round-trip.test.ts": {
-    "hash": "e448f09131d8",
+    "hash": "49dc0b2d370b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

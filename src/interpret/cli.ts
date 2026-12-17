@@ -135,7 +135,7 @@ function formatClaim(c: Claim): string[] {
 
 function formatLink(l: Link): string {
   const covarying = l.kind === "covarying" ? ` ${l.values?.["direction"]} scales:${l.values?.["scales"]}` : "";
-  return `link ${l.kind} ${l.key}${l.values?.["job"] ? ` job:${l.values["job"]}` : ""}${covarying} "${words(l.words)}"${l.to ? ` -> ${l.to}` : ""}${l.partners?.length ? ` with ${l.partners.map(formatTerm).join(", ")}` : ""}`;
+  return `link ${l.kind} ${l.key}${l.values?.["job"] ? ` job:${l.values["job"]}` : ""}${covarying} "${words(l.words)}"${l.to ? ` -> ${l.to}` : ""}${l.partners?.length ? ` with ${l.partners.map(formatTerm).join(", ")}` : ""}${l.frames?.length ? ` (${l.frames.map(formatFrame).join("; ")})` : ""}`;
 }
 
 /** Compact text for readings, nested readings (frame contents, details, terms) printed indented after their parent. */

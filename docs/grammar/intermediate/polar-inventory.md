@@ -24,7 +24,7 @@ Sections named by data:
 - #yes-no-and-not-that: 2 grammar row cites (src/grammar/)
 - #the-six-polar-words: 1 construction home, 3 closed words, 5 grammar row cites (src/grammar/)
 - #polar-endings: 9 closed words, 3 grammar row cites (src/grammar/)
-- #answer-command: 7 grammar row cites (src/grammar/)
+- #answer-command: 8 grammar row cites (src/grammar/)
 - #polar-pairs: 7 grammar row cites (src/grammar/)
 - #check-backs: 1 rejection, 6 grammar row cites (src/grammar/)
 - #confirming-a-negative: 1 grammar row cite (src/grammar/)

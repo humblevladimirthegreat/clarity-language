@@ -96,15 +96,14 @@ export class ConstructionError extends SentenceParseError {
 }
 
 /**
- * A close-all `|` closes every span still open, so a closing bracket that stands alone after one has no span to
- * close (span-nesting.md#close-forms-complete-editorial-close-all). Runs on the text, before its words are read.
+ * A closing bracket closes one open span, and a close-all `|` every span still open, so a closing bracket that opens
+ * a word has no span to close: none was open (`d[ azozon ] ]`), or a close-all before it closed them all
+ * (span-nesting.md#close-forms-complete-editorial-close-all). A span's own closer ends its word and never opens one.
+ * Runs on the text, before its words are read.
  */
 export function enforceSpanClosers(text: string): void {
-  let closedAll = false;
   for (const segment of segmentUtterance(text)) {
-    if (segment.kind !== "word") continue;
-    if (closedAll && /^[\])]/.test(segment.text)) throw new ConstructionError("closedSpanBracket", `"${segment.text}"`);
-    if (/\|[\])]$/.test(segment.text)) closedAll = true;
+    if (segment.kind === "word" && /^[\])>]/.test(segment.text)) throw new ConstructionError("closedSpanBracket", `"${segment.text}"`);
   }
 }
 

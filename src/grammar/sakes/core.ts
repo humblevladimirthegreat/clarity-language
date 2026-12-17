@@ -13,7 +13,11 @@ export const grammar = {
       traits: { reach: "clause", order: "text", layer: "remark", owner: "view", doubling: "free" },
       // `force × sake` is derived from this remark (`derive`, scope-profiles.ts: `escape:force`), not a pair exception.
       remark: { anchor: "for-a-sake.md#whose-stake", quote: "A sake word on the clause, with or without a `bl-` word, is your own remark on what the act serves" },
-      textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["intention", "ability", "occasion"] }],
+      textCites: [
+        { cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["intention", "ability", "occasion"] },
+        // A feeling word beside NOTIONAL: notional.md states the pair in each order.
+        { cites: [{ anchor: "notional.md#follow-up-endings-notional", quote: "A [feeling word](how-you-feel.md#feeling-no-object) on the clause and NOTIONAL follow the usual rule for order: [the earlier word covers the later](/clause#which-covers-which)." }], with: ["notional"] },
+      ],
       members: [
         { id: "feeling", traits: { owner: "speaker" }, feeling: true, escapes: ["carried"], anchor: "how-you-feel.md#feeling-word" },
         // #whose-stake teaches the sake word on the clause and on `/w/` as well as on `/ɡ/`: its badge shares the

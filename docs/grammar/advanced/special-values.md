@@ -517,7 +517,7 @@ With `ru`, `yrumowal` is *Residue stands!* In shorthand, the exclamations are th
 - `y+0e` *Annihilate!* or *Wipe it!*, and `y-0e` *Residue stands!* or *Won’t totally wipe!*
 - `y+0e-` *Sterilize!* or *Null the seed!*, and `y-0e-` *A trace remains!*, spelled `yrumowul`: the cry at a micro-residue
 
-**`yrawamol`**, with `mo` after `wa`, is the ones-band cheer, an ordinary bare OoM.
+**`yrawamol`**, with `mo` after `wa`, is the cheer for the ones decade band (1–9), an ordinary size.
 
 #### Ordinal rank annihilated (`#0e`)
 <a id="rank-annihilated"></a>

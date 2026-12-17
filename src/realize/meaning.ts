@@ -175,6 +175,8 @@ export type MeaningLink = {
   resumed?: MeaningDetail | undefined;
   /** standIn: the `/ɡ/` unpicked marker beside the stand-in, its ending then in `values.unpicked` (stand-in-vowels.md#stand-in). */
   details?: MeaningDetail[] | undefined;
+  /** The tone marks on the link's word (tone-marks.md#showing-your-tone). */
+  frames?: MeaningFrame[] | undefined;
 };
 
 /** Every reading of a text, projected. One `Projector` per call, so an object met twice projects to one object. */
@@ -378,6 +380,7 @@ export class Projector {
       tagged: opt(link.tagged, (term) => this.term(term)),
       resumed: opt(link.resumed, (detail) => this.detail(detail)),
       details: opt(link.details, (details) => this.details(details)),
+      frames: opt(link.frames, (frames) => this.frames(frames)),
     }));
   }
 

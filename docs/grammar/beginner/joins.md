@@ -175,7 +175,7 @@ In a command, a list in one role asks for the act once for each member, in the o
 <a id="join-series-ending-shared"></a>
 <!-- Agent summary: the join is required whenever one role holds more than one word: two same-role nouns, or two verbs, even with other words between the two, close with one (`zazozon zalazun zal vowurol.`, never the two names alone), because only the join says how the items combine. Grouping rule (every join): a join takes every item back to the last fence; a fence an earlier same-role join closed counts as one item; so a group always sits on the left; a flat list has one join, at its end (`zazozon dodozel dogozel dal vayebel.`: `dal` stops at `zazozon`, another role). Same for `/d/` objects (`dal`) and `/b/` recipients (`bal`). A second same-role noun with a noun or verb of another role between = not a sentence; an `/h/` or `/th/` word between two nouns doesn't end the list (`zazozon hadurom zalazun zal vowurol.` = Azozon and Alazun walk hastily). Exception: a clause join (`x`) goes between its clauses. A new subject with its own verb starts a new clause, after a period or an `x` join. Letter traits: role-filling `/z/` `/d/` `/b/` `/v/` (one per clause, join required; a second same-role noun or verb = a list has started) vs stacking `/ɡ/` `/h/` `/th/` (a row needs no join, so only the join shows a list; the row must be adjacent, any other word ends it). A single denied word is a list of one, with its join right after it. Head side: an item's own words go after a noun, so an adjective between two nouns stays on the earlier (`zodozel gerulol zogozel zal`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #right-close | rows 02775d619106 | prose 645951e431cd | confirmed by agent 2026-12-16, prose unchanged
+stamp: #right-close | rows 02775d619106 | prose 645951e431cd | confirmed by agent 2026-12-17, prose unchanged
 rows: 15 (src/grammar/joins/lists.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row word.reading.join | word | allowed
@@ -261,7 +261,7 @@ row joinlessRun | placement | allowed | rejects joinlessRun
   reject: zazozon zalazun vowurol. (joinlessRun)
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #right-close | rows ad68497b4ad8 | prose 645951e431cd | confirmed by agent 2026-12-16, prose unchanged
+stamp: #right-close | rows ad68497b4ad8 | prose 645951e431cd | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/speech/turns.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row word.family.joinMarker | word | allowed
@@ -272,7 +272,7 @@ row word.family.joinMarker | word | allowed
   teach: zazozon zalazun zal vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #right-close | rows 3eba63ac5917 | prose 645951e431cd | confirmed by agent 2026-12-16, prose unchanged
+stamp: #right-close | rows 3eba63ac5917 | prose 645951e431cd | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/fill-ask.ts)
 row sentence.gCoordPart.standaloneJoin | placement | allowed
   template: [list] join:(g {parser.JOIN_SERIES})
@@ -282,7 +282,7 @@ row sentence.gCoordPart.standaloneJoin | placement | allowed
   teach: yel gar zodozel. ; yel gur zodozel. ; yel ger zodozel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #right-close | rows c9bce1925a83 | prose 645951e431cd | confirmed by agent 2026-12-16, prose unchanged
+stamp: #right-close | rows c9bce1925a83 | prose 645951e431cd | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/comparatives/core.ts)
 row sentence.npJoinClose.W | partner | allowed
   slot: w

@@ -7,11 +7,12 @@
 import { readFileSync, statSync } from "node:fs";
 
 /**
- * What a cluster's work adds to the tokens of the files it reads. Phase 5 of `phase-owners` read files of about 65k
- * tokens and grew its owner's context by 154k (2.4×). Recalibrate from more phases as they run: `token-report`'s
- * *Cluster growth* section prints the mean ratio beside this factor.
+ * What a cluster's work adds to the tokens of the files it reads. The rulings stories from 2026-12-15 to
+ * `rulings-pages-and-data` measured a span-weighted mean of about 3.26 over 36 spans (OPT-064's **Runs:** in
+ * `docs/meta/optimization-ledger.md`), 30% over the earlier 2.5. Recalibrate from more phases as they run:
+ * `token-report`'s *Cluster growth* section prints the mean ratio beside this factor.
  */
-export const CLUSTER_FACTOR = 2.5;
+export const CLUSTER_FACTOR = 3.25;
 
 /** The token estimate every size figure uses: a quarter of the character count. */
 export const tokensOf = (s: string): number => Math.round(s.length / 4);

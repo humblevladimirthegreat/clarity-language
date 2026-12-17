@@ -58,9 +58,18 @@ export const grammar = {
         { anchor: "fill-ask-jobs.md#short-replies", quote: "After a `/ɡ/` word or a list of `/ɡ/` words the denial is `gul`:" },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "After a [place claim](hooks.md#extra-noun) it is `blul` after the landmark: `zazozon el blohahal. vul.` means the same as `zazozon el blohahal blul.`, *Azozon isn't at the house*." },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "A goodbye ends the conversation, and a quote is someone else's words, so a reply never reaches past either." },
+        // A reply of `om` + `bl-` alone goes to the one `om` + `bl-` before it; with none, or several, it is `genitiveHost`'s (relations/core.ts).
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "A reply of `om` and a `bl-` word alone is never added." },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "`om` needs a noun on its left and the reply has none, so the reply takes the place of the `om` and `bl-` word in the sentence before." },
+        { anchor: "fill-ask-jobs.md#whose", quote: "Answer with the hook and the user, keeping the `bl-` word:" },
       ],
       accept: [
         { text: "yel zahelan vowurol. har.", teach: true },
+        { text: "zodozel om blalazun veruvol. om blazozon.", teach: true },
+        { text: "yel zodozel om blar vowurol. om blazozon.", teach: true },
+        { text: "zodozel veruvol. zodozel om blazozon.", teach: true },
+        "yel zodozel om blar vowurol. om blazozon. om blalazun.",
+        "yel el blar zazozon vowurol. el blohahal.",
         { text: "yel zahelan vowurol. yuol. hur.", teach: true },
         { text: "yel zodozel gelazem. thomam.", teach: true },
         { text: "zazozon vowurol. hadurom.", teach: true },
@@ -83,6 +92,9 @@ export const grammar = {
         ["zahelan vowurol. vul.", "zahelan vowurol. zahelan vowurol vul."],
         ["zazozon gamahum. vul.", "zazozon gamahum. zazozon gamahum gul."],
         ["zazozon el blohahal. vul.", "zazozon el blohahal. zazozon el blohahal blul."],
+        // The reply's user stands where the one before it stood, and a hook's blank goes with its hook.
+        ["zodozel om blalazun veruvol. om blazozon.", "zodozel om blalazun veruvol. zodozel om blazozon veruvol."],
+        ["zodozel veruvol. zodozel om blazozon. om blalazun.", "zodozel veruvol. zodozel om blazozon. zodozel om blalazun veruvol."],
       ],
       // A reply inside a quote does not reach the sentence before the quote: the quoted `hal.` is not *Azozon never walks*
       // (a short reply at the start of a quote has no sentence before it, so the quote's words stay unread).

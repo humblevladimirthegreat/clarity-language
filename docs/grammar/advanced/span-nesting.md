@@ -16,7 +16,7 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #closing-and-nesting-spans: 1 grammar row cite (src/grammar/)
-- #close-forms-complete-editorial-close-all: 1 rejection, 2 grammar row cites (src/grammar/)
+- #close-forms-complete-editorial-close-all: 1 rejection, 3 grammar row cites (src/grammar/)
 - #nesting: 1 grammar row cite (src/grammar/)
 - #advanced-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #advanced-what-changes: 1 grammar row cite (src/grammar/)
@@ -30,11 +30,11 @@ Two marks written just inside a span's closing bracket change how it closes: one
 ### Editorial close and close-all {#close-forms-complete-editorial-close-all}
 <!-- Agent summary: a closing bracket normally ends one span, wording complete (`d[…]`). Two written marks go just inside the closing bracket. `#` = editorial: the wording is kept as written but is cut off, trails off or is faulty (`zazozon d[abezum#] vezuyol.` = Azozon said "flaw…"). `|` = closes every span still open around it at once, no closing bracket for each (`d[…|]`). Both: `#` first, then `|` (`d[…#|]`). An editorial span still counts as quoted: a role pointer can reach it as it reaches any cite. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #close-forms-complete-editorial-close-all | rows 1e45db17177f | prose e933e79f202e | first stamp by agent 2026-12-12
+stamp: #close-forms-complete-editorial-close-all | rows 3709dcc925b9 | prose e933e79f202e | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/spans/core.ts)
 row closedSpanBracket | predicate | allowed | rejects closedSpanBracket
   predicate: enforceSpanClosers (kept as code)
-  also cites: span-nesting.md#closing-and-nesting-spans
+  also cites: span-nesting.md#closing-and-nesting-spans, span-nesting.md#close-forms-complete-editorial-close-all
   accept: zazozon d[azozon th(hugowul |] vezuyol.
   teach: zazozon d[abezum#|] vezuyol.
   reject: zazozon d[azozon th(hugowul |]) vezuyol.

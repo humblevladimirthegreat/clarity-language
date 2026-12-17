@@ -32,7 +32,7 @@ English *'s* covers both a thing someone keeps or uses (*Azozon's dog*) and a pe
 ### Whose (`om`) {#genitive}
 <!-- Agent summary: thing + `om` + the user in a `bl-` word (B) = *B's thing*: B uses it or has access to it; says nothing about who owns it (`zodozel om blazozon veruvol.`). `om` = the one hook whose `-m` isn't a looser `-l` (extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m, linked): its own job and its own host rules. *my* / *your* = `om bluwen` / `om blawan`. The thing's `/ɡ/` word goes between the noun and `om` (`zodozel gelazem om blazozon vezuvel.`); a `/ɡ/` word after the `/b/` describes B (`zodozel om blazozon gelazem vezuvel.`). No verb, same order = a property of a noun the listener can pick out (`zodozel gelazem om bluwen.` = my dog is big); *is here* keeps `vuzuvem`. Things B uses: places B lives or sits, tools, rides, ideas, B's turn, time or occasion (`zuburol om blazozon vuzuvem.`). Legal ownership → `gegunum` + B in a `bl-` word (`zodozel gegunum blazozon veruvol.`); something B made → role compound (`zalazun voguyol. zazozon dwudoguyor vayebel.`). `om` needs a noun on its left and belongs to the nearest noun before it (after that noun's `/ɡ/` words); after a verb or sentence-first → not a sentence. B's act → its own sentence. A person on the left parses but is odd: `om` = that person is in B's use, `gegunum` = B owns them (`zazozon om blalazun vowurol.`, `zazozon gegunum blalazun vowurol.`), so *Azozon's friend* takes neither. Never a feeling or trait (trait = `/ɡ/` word on B). *for B* = `ol` + `/b/`, on the act (`zazozon dogobal vuruyel ol blalazun.` vs `zazozon dogobal om blalazun vuruyel.`). A sake word on `/ɡ/` also marks the noun as yours (`zanal guwatham.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #genitive | rows 4a059fa8664d | prose a232d68b68fe | confirmed by agent 2026-12-16, prose changed
+stamp: #genitive | rows e2a4e5e64ea1 | prose a232d68b68fe | confirmed by agent 2026-12-17, prose unchanged
 rows: 2 (src/grammar/relations/core.ts)
 row hookJob.genitive | word | allowed
   slot: hook job genitive
@@ -44,7 +44,7 @@ row hookJob.genitive | word | allowed
 row genitiveHost | placement | allowed | rejects genitiveHost
   slot: hook job stray
   reads: structure | key hookJob:stray
-  also cites: social-ties.md#genitive, social-ties.md#genitive
+  also cites: social-ties.md#genitive, social-ties.md#genitive, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies
   accept: zodozel om blazozon veruvol.
   teach: zodozel om blazozon veruvol.
   reject: zodozel veruvol om blazozon. (genitiveHost)

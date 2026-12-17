@@ -252,6 +252,7 @@ describe("rewriteMarkdown", () => {
       ["template around placeholders", "`zazawan VERB.`", map, "`zululon VERB.`"],
       ["HTML code body", "see <code>zazawan d&lt;sushi&gt;</code> here", map, "see <code>zululon d&lt;sushi&gt;</code> here"],
       ["fused hook compound host", "`zazawan dazadol vawalalul.`", mapOf(["awala", "obobo"]), "`zazawan dazadol vobobolul.`"],
+      ["hook compound whose hook the map moves", "`zazawan dazadol vawalalaol.`", mapOf(["awalalao", "awalalae"], ["awalalae", "awalalao"]), "`zazawan dazadol vawalalael.`"],
       ["markdown fence as a page", "```markdown\n> `zazawan vawalal.`\n```\n", map, "```markdown\n> `zululon vawalal.`\n```\n"],
       ["emphasised Ageben sentence in prose", "> 🔊 *zazawan vawalal.*", map, "> 🔊 *zululon vawalal.*"],
       ["overlay spelling through its root", "`thalodom`", mapOf(["alodo", "ibibi"]), "`thibibim`"],

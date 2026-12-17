@@ -3,8 +3,8 @@
  * order of clause.md, the statement act left out, and a first-mention noun's new-member frame written by its noun.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { isNounFirstMention, qualityCan, type MeaningDetail, type MeaningReading, type MeaningTerm } from "./meaning.js";
-import { adverb, landmarkOf, plainWord, predicateTerm, restrictorOnHook, roleTerm, toneMark, verbTerm } from "./terms.js";
+import { isNounFirstMention, qualityCan, type MeaningDetail, type MeaningLink, type MeaningReading, type MeaningTerm } from "./meaning.js";
+import { adverb, landmarkOf, marked, ownFrames, plainWord, predicateTerm, restrictorOnHook, roleTerm, toneMark, verbTerm } from "./terms.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
 import { placeDetails, type DetailWriters } from "./details.js";
 import type { ListStyle } from "./lists.js";
@@ -150,6 +150,31 @@ function linkRealizers(): Readonly<Partial<Record<LinkKind, LinkRealizer>>> {
   return (linkTable ??= tableOf(LINK_ENTRIES));
 }
 
+/**
+ * One link by its kind's realizer, a tone mark on its word written in front of that word (tone-marks.md#showing-your-tone:
+ * `!!y-sure`). False when the kind has no rule; a toned link that writes no one word is a gap.
+ */
+function writeLink(link: MeaningLink, words: Parameters<LinkRealizer>[1], tables: ClassifyTables): boolean {
+  const realize = linkRealizers()[link.kind];
+  if (!realize) return false;
+  if (!link.frames?.length) return realize(link, words, tables);
+  const lists = Object.values(words);
+  const before = lists.map((list) => list.length);
+  if (!realize(link, words, tables)) return false;
+  attempt(
+    link.key,
+    () => {
+      if (ownFrames(link.frames).length) throw noRule(`a ${link.kind} link with a frame that is no tone mark`);
+      const grown = lists.filter((list, at) => list.length !== before[at]);
+      const list = grown[0];
+      if (grown.length !== 1 || !list || list.length !== before[lists.indexOf(list)]! + 1) throw noRule(`a tone mark on a ${link.kind} link that writes no one word`);
+      list[list.length - 1] = marked(link.frames, list[list.length - 1]!);
+    },
+    undefined,
+  );
+  return true;
+}
+
 /** Opening and closing words from the links: discourse and point-back hooks, polar words, tags and *respectively*. */
 function linkWords(view: MeaningReading, tables: ClassifyTables, style: ListStyle): LinkWords {
   // Each link kind's entry (link-*.ts) writes its words into these, or writes none when reading the realized sentence
@@ -163,7 +188,7 @@ function linkWords(view: MeaningReading, tables: ClassifyTables, style: ListStyl
   const { tags, rest } = assignedTags(view.links);
   if (tags.size) style = { ...style, tags };
   const words = { front, resumes, polar, linkers, topics };
-  const links = rest.filter((link) => !linkRealizers()[link.kind]?.(link, words, tables));
+  const links = rest.filter((link) => !writeLink(link, words, tables));
   for (const link of links) skip(link.key, noRule(`a ${link.kind} link`));
   const pairing = view.links.find((link) => link.kind === "pairing")?.key ?? "claim";
   const respectively = attempt(pairing, () => respectivelyLists(view), new Set<MeaningTerm>());

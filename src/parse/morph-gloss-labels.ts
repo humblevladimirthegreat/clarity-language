@@ -191,7 +191,9 @@ function fenceJoinLabel(
     if (series === "e") return `whether-clause${open}`;
     if (series === "o") return `to-clause${open}`;
     if (series === "u") return `lest-clause${open}`;
-    return `that-clause${open}`;
+    if (series === "a") return `that-clause${open}`;
+    // Two vowels are no stand-in vowel (`reserved.standInSeries`), so no such word opens a clause.
+    throw new GlossLabelError(`no stand-in gloss label for "${series}-${ending}"`);
   }
 
   if (ending === "r") {

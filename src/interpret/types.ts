@@ -317,6 +317,11 @@ export type Link = {
    * verbShared on `h`: the shared adverb, the same object as its claim detail.
    */
   details?: Detail[];
+  /**
+   * The tone marks on the word that carries the link, where that word has no term, detail or frame of its own (a polar
+   * word, a linker, an opening hook; tone-marks.md#showing-your-tone). Absent when there are none.
+   */
+  frames?: Frame[];
   /** The reading it points to, where the tree or the resolve stage names one. */
   to?: ReadingId;
   /** anaphor: the resolve stage's bind. */

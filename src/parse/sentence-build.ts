@@ -80,21 +80,16 @@ function splitAtStandIn(units: Unit[], index: number, orodo: LexWord): Clause {
   return { units: units.slice(0, index + 1), dependent: rest.length > 0 ? { orodo, clause: splitResolved(rest) } : undefined };
 }
 
-function verbalDependentIn(unit: Unit): { word: LexWord; coord: VpCoord; stacked: boolean } | undefined {
+/**
+ * The speech-act verb (`varn`, `vaorn`) that ends a verb phrase, as the last item of its last part. A part's join word
+ * is never one: a word is lexed as a join only under the `join` reading (tokens.ts), which no named stand-in takes
+ * (`isFenceJoin`, classify.ts).
+ */
+function verbalDependentIn(unit: Unit): { word: LexWord; coord: VpCoord } | undefined {
   if (unit.kind !== "vp" || unit.coord.parts.length === 0) return undefined;
   const lastPart = unit.coord.parts.at(-1)!;
   const lastItem = lastPart.items.at(-1);
-  if (!lastPart.join && lastItem?.pos === "v" && isNamedStandIn(lastItem)) {
-    return { word: lastItem, coord: unit.coord, stacked: false };
-  }
-  const join = lastPart.join;
-  if (
-    lastPart.items.length === 0 &&
-    join?.pos === "v" &&
-    isNamedStandIn(join)
-  ) {
-    return { word: join, coord: unit.coord, stacked: true };
-  }
+  if (!lastPart.join && lastItem?.pos === "v" && isNamedStandIn(lastItem)) return { word: lastItem, coord: unit.coord };
   return undefined;
 }
 
@@ -330,14 +325,8 @@ function splitUnits(resolved: Unit[]): Clause {
     const next = resolved[i + 1];
     if (!host || !(host.word.reading === "standIn" || startsContent(host.word, next))) continue;
     const dependentWord = { ...host.word, reading: "standIn" as const };
-    if (host.stacked) {
-      const lastPart = host.coord.parts.at(-1)!;
-      lastPart.items.push(dependentWord);
-      delete lastPart.join;
-    } else {
-      const lastPart = host.coord.parts.at(-1)!;
-      lastPart.items[lastPart.items.length - 1] = dependentWord;
-    }
+    const lastPart = host.coord.parts.at(-1)!;
+    lastPart.items[lastPart.items.length - 1] = dependentWord;
     return splitAtStandIn(resolved, i, dependentWord);
   }
 

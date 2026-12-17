@@ -792,6 +792,20 @@ describe("reader: tone marks (tone-marks.md#showing-your-tone)", () => {
     assert.ok(!readings[0]!.frames.some((f) => f.key === "edge:tone"), "not a whole-clause frame");
   });
 
+  it("polar-inventory.md:241: a mark on a polar word, a linker or an opening hook sits on that word's link, and nothing is left unread", () => {
+    const rows: [string, string, string][] = [
+      ["y-request | v-walk | z-listener . !!y-sure", "polar", "!!"],
+      ["z-Azozon | v-walk . y-question | ?!y-yes", "polar", "?!"],
+      ["z-Azozon | v-walk . !x-therefore | z-Alazun | v-walk", "linker", "!"],
+      ["z-Azozon | v-walk . !instead | z-Alazun | v-walk", "discourse", "!"],
+    ];
+    for (const [gloss, kind, mark] of rows) {
+      const reading = toned(gloss).readings.at(-1)!;
+      const link = reading.links.find((l) => l.kind === kind)!;
+      assert.deepEqual([tone(link.frames).values["mark"], tone(link.frames).values["scope"], reading.unread, reading.frames.filter((f) => f.key === "edge:tone")], [mark, "word", [], []], gloss);
+    }
+  });
+
   it("tone-marks.md:122: a mark on a span sits on the span's term", () => {
     const { readings } = toned("z-Azozon | ?d-CITE[Azozon] | v-tell");
     const quote = readings[0]!.claim.roles.d!;

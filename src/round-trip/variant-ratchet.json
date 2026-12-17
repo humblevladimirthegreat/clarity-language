@@ -87,7 +87,7 @@
 
   "overlay:clause_hinge:th": 18,
 
-  "overlay:evidential:th": 22,
+  "overlay:evidential:th": 20,
 
   "overlay:former_climate:h": 0,
 
@@ -125,11 +125,11 @@
 
   "slot:dependent": 0,
 
-  "slot:grounds": 1,
+  "slot:grounds": 0,
 
   "slot:listener": 18,
 
-  "slot:newMember": 84,
+  "slot:newMember": 82,
 
   "slot:tag": 0,
 

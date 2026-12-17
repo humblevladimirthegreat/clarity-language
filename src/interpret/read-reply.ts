@@ -22,6 +22,11 @@
  *   applies to the member that holds that word; with no single host (D-80) the reply stays as it was read.
  * - A citation tied to a `zar`, `dar` or `bar` blank (questions.md#fill-ask), or to a range blank whose ends are nouns
  *   (ranges.md#ranges), fills that blank's role and carries the rest.
+ * - A reply of `om` + `bl-` alone (fill-ask-jobs.md#whose) has no noun for its hook to follow, so it goes to the one
+ *   `om` + `bl-` the sentence before holds, wherever that sits: it fills its blank, or takes the place of its user.
+ *   With none, or two or more (`genitiveHost`), the reply stays as it was read.
+ * - A hook's blank (`el blar`, fill-ask-jobs.md#where) goes with its hook when a reply fills it: the reply's own hook
+ *   and `bl-` word stand in its place.
  *
  * Carried terms and details are the earlier reading's own objects (pointers, never copies); a nested reading the reply
  * fills is copied along the path to it, so the earlier sentence's reading stays as it was said.
@@ -76,7 +81,10 @@ function lastMain(reading: Reading, host?: LexWord): Reading[] {
   return next?.kind === "clause" ? [reading, ...lastMain(next.reading, host)] : [reading];
 }
 
-/** The reading under `top` whose own frames or claim hold `word`, through dependents, islands and clause-join members. */
+/**
+ * The reading under `top` whose own frames or claim hold `word`, through dependents, islands and clause-join members. A
+ * hook's detail holds its landmark too, so a hook's blank (`el blar`) is found where its hook is.
+ */
 function holderOf(top: Reading, word: LexWord): Reading | undefined {
   const seen = new Set<object>();
   const inTerm = (term: Term | undefined): boolean => term !== undefined && "word" in term && term.word === word;
@@ -84,7 +92,7 @@ function holderOf(top: Reading, word: LexWord): Reading | undefined {
     if (seen.has(reading)) return undefined;
     seen.add(reading);
     const { claim } = reading;
-    if (reading.frames.some((f) => f.words.includes(word)) || claim.details.some((d) => d.words.includes(word))) return reading;
+    if (reading.frames.some((f) => f.words.includes(word)) || claim.details.some((d) => d.words.includes(word) || inTerm(d.hosted))) return reading;
     if (inTerm(claim.verb) || Object.values(claim.roles).some(inTerm) || claim.predicate.some(inTerm)) return reading;
     for (const nested of nestedOf(reading)) {
       const found = visit(nested);
@@ -112,23 +120,60 @@ function nestedOf(reading: Reading): Reading[] {
 /** Fields that point into another place (or into the parse) rather than hold a part: never walked when copying a path. */
 const POINTERS = new Set(["source", "antecedent", "links", "order", "unordered", "stanceLists", "bind", "partners", "list", "tagged", "resumed", "shared", "occasions", "values", "unread"]);
 
-/** `value` with `from` swapped for `to` along the path that reaches it; every branch off that path stays the same object. */
-function swap<T>(value: T, from: object, to: object, seen = new Set<object>()): T {
-  if (value === (from as unknown)) return to as T;
-  if (value === null || typeof value !== "object" || seen.has(value)) return value;
-  seen.add(value);
+/** What `swap` puts in a part's place to drop it from the list that holds it. */
+const GONE = Symbol("gone");
+
+/** A frame after a swap: what was put in its place, its copy, or itself; none when it was dropped. */
+function after(frame: Frame, puts: ReadonlyMap<object, unknown>, done: ReadonlyMap<object, unknown>): Frame | undefined {
+  const now = puts.has(frame) ? puts.get(frame) : (done.get(frame) ?? frame);
+  return now === GONE ? undefined : (now as Frame);
+}
+
+/** Order pairs after a swap: each pair names the frames as they are now, and a pair that lost a frame goes. */
+function reorder(order: readonly FrameOrder[], unordered: readonly [Frame, Frame][], now: (frame: Frame) => Frame | undefined): Pick<Parts, "order" | "unordered"> {
+  return {
+    order: order.flatMap((o) => {
+      const [over, under] = [now(o.over), now(o.under)];
+      return over && under ? [{ ...o, over, under }] : [];
+    }),
+    unordered: unordered.flatMap(([a, b]) => {
+      const [x, y] = [now(a), now(b)];
+      return x && y ? [[x, y] as [Frame, Frame]] : [];
+    }),
+  };
+}
+
+/**
+ * `value` with each part `puts` names swapped for what it names, along the path that reaches it; every branch off
+ * that path stays the same object. A part put as `GONE` leaves the list that holds it. `done` maps each part walked to
+ * what it became, so a part reached twice (a noun's term, from its role and from its binder frame) is copied once, and a
+ * reading copied on the way keeps its order pairs on its frames as they are now.
+ */
+function swap<T>(value: T, puts: ReadonlyMap<object, unknown>, done = new Map<object, unknown>()): T {
+  if (value === null || typeof value !== "object") return value;
+  if (puts.has(value)) return puts.get(value) as T;
+  if (done.has(value)) return done.get(value) as T;
+  // A path that comes back to a part it is still walking keeps that part.
+  done.set(value, value);
   if (typeof (value as { raw?: unknown }).raw === "string") return value;
+  let result: unknown = value;
   if (Array.isArray(value)) {
-    const items = value.map((item) => swap(item, from, to, seen));
-    return (items.some((item, i) => item !== value[i]) ? items : value) as T;
+    const items = value.map((item) => swap(item, puts, done));
+    if (items.some((item, i) => item !== value[i])) result = items.filter((item) => item !== GONE);
+  } else {
+    let out: Record<string, unknown> | undefined;
+    for (const [key, child] of Object.entries(value)) {
+      if (POINTERS.has(key)) continue;
+      const next = swap(child, puts, done);
+      if (next !== child) (out ??= { ...(value as Record<string, unknown>) })[key] = next;
+    }
+    if (out && Array.isArray(out["order"]) && Array.isArray(out["unordered"])) {
+      Object.assign(out, reorder(out["order"] as FrameOrder[], out["unordered"] as [Frame, Frame][], (frame) => after(frame, puts, done)));
+    }
+    if (out) result = out;
   }
-  let out: Record<string, unknown> | undefined;
-  for (const [key, child] of Object.entries(value)) {
-    if (POINTERS.has(key)) continue;
-    const next = swap(child, from, to, seen);
-    if (next !== child) (out ??= { ...(value as Record<string, unknown>) })[key] = next;
-  }
-  return (out ?? value) as T;
+  done.set(value, result);
+  return result as T;
 }
 
 /** The reply's words of one letter group: those that fill a blank (`fills`), or the rest. */
@@ -172,6 +217,8 @@ function merge(base: Parts, reply: Parts, blanks: readonly LexWord[]): Parts {
     claim.predicate = reply.claim.predicate;
   }
   const blank = (words: readonly LexWord[]): boolean => words.some((word) => blanks.includes(word));
+  // A hook's blank is its landmark (`el blar`, fill-ask-jobs.md#where): the hook's detail goes with it.
+  const hostsBlank = (detail: Detail): boolean => detail.hosted?.kind === "blank" && blanks.includes(detail.hosted.word);
   const restricts = reply.frames.some(isRestrictor);
   // As a reply's restrictor replaces a carried one, a reply's own ability word takes the carried one's place (fill-ask-jobs.md#short-replies).
   const ables = new Set(reply.frames.filter((frame) => frame.family === "ability").map((frame) => frame.key));
@@ -185,7 +232,7 @@ function merge(base: Parts, reply: Parts, blanks: readonly LexWord[]): Parts {
     }
   }
   const carried = base.frames.filter((frame) => !gone.has(frame));
-  claim.details = [...reply.claim.details, ...base.claim.details.filter((d) => !goneDetails.has(d) && !blank(d.words))];
+  claim.details = [...reply.claim.details, ...base.claim.details.filter((d) => !goneDetails.has(d) && !blank(d.words) && !hostsBlank(d))];
   const kept = new Set(carried);
   const covers: FrameOrder[] = reply.frames.flatMap((over) => carried.map((under) => ({ over, under, kind: "rule" as const, anchors: [ANCHOR] })));
   return {
@@ -248,7 +295,8 @@ function rebuild(reply: Reading, base: Reading, edge: Set<LexWord>, blanks: read
     const filled = merge(own(holder), partsOf(reply, fills), blanks);
     const inner: Reading = { ...holder, ...filled };
     const top = own(base, carry);
-    parts = merge({ ...top, frames: swap(top.frames, holder, inner), claim: swap(top.claim, holder, inner) }, partsOf(reply, (l) => !fills(l)), []);
+    const puts = new Map<object, unknown>([[holder, inner]]);
+    parts = merge({ ...top, frames: swap(top.frames, puts), claim: swap(top.claim, puts) }, partsOf(reply, (l) => !fills(l)), []);
   } else if (holder) {
     parts = merge(own(base, carry), own(reply), blanks);
   } else {
@@ -377,8 +425,8 @@ function denyPredicate(reply: Reading, vul: ListTerm, found: ReplyPredicate): vo
         return;
       }
       const list = swapShared(found.list, found.detail, denied);
-      reply.frames = swap(reply.frames, found.list, list);
-      reply.claim = swap(claim, found.list, list);
+      reply.frames = swap(reply.frames, new Map([[found.list, list]]));
+      reply.claim = swap(claim, new Map([[found.list, list]]));
       return;
     }
     case "shared": {
@@ -386,8 +434,8 @@ function denyPredicate(reply: Reading, vul: ListTerm, found: ReplyPredicate): vo
       const list = { ...swapShared(found.list, found.detail), shared: found.list.shared.filter((r) => !("word" in r.shared && r.shared.word === word)) };
       const term = thing(word);
       const predicate: Term = term.kind === "thing" ? { ...term, details: [found.detail] } : term;
-      reply.frames = swap(reply.frames, found.list, list);
-      reply.claim = { ...swap(claim, found.list, list), predicate: [deny(vul, predicate)] };
+      reply.frames = swap(reply.frames, new Map([[found.list, list]]));
+      reply.claim = { ...swap(claim, new Map([[found.list, list]])), predicate: [deny(vul, predicate)] };
       return;
     }
     default:
@@ -459,8 +507,9 @@ function placeW(reply: Reading, host: WReplyHost, w: WParts, blanks: readonly Le
   delete graded.details;
   if (frames.length) graded.frames = frames;
   if (details.length) graded.details = details;
-  reply.frames = swap(reply.frames, target, graded);
-  reply.claim = swap(reply.claim, target, graded);
+  const puts = new Map<object, unknown>([[target, graded]]);
+  reply.frames = swap(reply.frames, puts);
+  reply.claim = swap(reply.claim, puts);
 }
 
 /**
@@ -492,6 +541,49 @@ function thFrame(readings: readonly Reading[], host: WReplyHost | undefined): Fr
     if (frame) return frame;
   }
   return undefined;
+}
+
+/** A reply of `om` + `bl-` alone (fill-ask-jobs.md#whose): its one detail, which the parser reads with no noun to follow. */
+function userReply(reply: Reading): Detail | undefined {
+  const { claim } = reply;
+  const [only, ...rest] = claim.details;
+  if (!only || rest.length || claim.verb || claim.predicate.length || Object.keys(claim.roles).length) return undefined;
+  const hook = only.words[0];
+  return only.key === "hookJob:extraNoun" && only.hosted && hook?.family.kind === "hook" && hook.family.form === "om" ? only : undefined;
+}
+
+/** Each part of `value` that passes `test`, along its parts and its nested readings (never through a pointer field). */
+function partsWhere<T extends object>(value: unknown, test: (part: object) => part is T, out: T[] = [], seen = new Set<object>()): T[] {
+  if (value === null || typeof value !== "object" || seen.has(value)) return out;
+  seen.add(value);
+  if (typeof (value as { raw?: unknown }).raw === "string") return out;
+  if (test(value)) out.push(value);
+  if (Array.isArray(value)) value.forEach((item) => partsWhere(item, test, out, seen));
+  else for (const [key, child] of Object.entries(value)) if (!POINTERS.has(key)) partsWhere(child, test, out, seen);
+  return out;
+}
+
+/** An `om` + `bl-` on a noun (social-ties.md#genitive). */
+const isUser = (part: object): part is Detail => (part as Detail).key === "hookJob:genitive" && "words" in part;
+
+/**
+ * Put a reply of `om` + `bl-` alone (`user`) where the sentence before holds its one `om` + `bl-` (`slot`), as said
+ * after that noun (fill-ask-jobs.md#whose): the reply says the whole sentence again, its user in the blank's place or
+ * the earlier user's. What else hosts the user it replaces (that noun's binder) goes with it.
+ */
+function placeUser(reply: Reading, base: Reading, edge: Set<LexWord>, blanks: readonly LexWord[], user: Detail, slot: Detail): void {
+  recordPeople(reply, base);
+  const said: Reading = { ...reply, claim: { ...reply.claim, details: [] } };
+  const parts = merge(own(base, (frame) => carries(frame, edge)), own(said), blanks);
+  const filled: Detail = { ...user, kind: slot.kind, construction: slot.construction, key: slot.key, anchor: slot.anchor, values: slot.values };
+  const puts = new Map<object, unknown>([[slot, filled]]);
+  const old = slot.hosted;
+  const hostsOld = (part: object): part is Frame => part !== slot && old !== undefined && (part as Frame).hosted === old;
+  for (const host of partsWhere([parts.frames, parts.claim], hostsOld)) puts.set(host, GONE);
+  const done = new Map<object, unknown>();
+  reply.frames = swap(parts.frames, puts, done);
+  reply.claim = swap(parts.claim, puts, done);
+  Object.assign(reply, reorder(parts.order, parts.unordered, (frame) => after(frame, puts, done)));
 }
 
 /**
@@ -576,6 +668,13 @@ export function rebuildReplies(result: ParseResult, readings: readonly Reading[]
         return;
       }
       const blanks = answer?.blanks ?? [];
+      const user = kind === "shortReply" ? userReply(reply) : undefined;
+      if (user) {
+        // With no single `om` + `bl-` before it (`genitiveHost`), the reply stays as it was read; the reader never picks one.
+        const slots = partsWhere([base.frames, base.claim], isUser);
+        if (slots.length === 1) placeUser(reply, base, edgeWords(result.utterances[before.utteranceIndex]!.left), blanks, user, slots[0]!);
+        return;
+      }
       const host = body.wReply && hostOf(result, context, ui, bi, body.wReply);
       // D-80: a `/w/` reply with no single host stays as it was read; the reader never picks one.
       if (body.wReply && !host) return;

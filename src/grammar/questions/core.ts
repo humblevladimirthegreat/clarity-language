@@ -169,7 +169,8 @@ export const grammar = {
       accept: [{ text: "yel ? zazozon vowurol.", teach: true }, { text: "yel ?zar vowurol.", teach: true }],
       reject: [],
     },
-    // A mark attached to a word colors that word (`enforceTones`, enforce-word.ts).
+    // A mark attached to a word colors that word (`enforceTones`, enforce-word.ts). On a word whose reading is a link (a
+    // polar word, a linker, an opening hook) the reader puts it on that link (`placeTones`, src/interpret/tones.ts).
     {
       id: "tone.scope.word",
       shape: "word",
@@ -178,8 +179,9 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "questions.md#question-tone", quote: "Here it comes before the words it applies to, and the sentence still ends in a period." },
+        { anchor: "polar-inventory.md#answer-command", quote: "For a stronger stance, keep the word and put the [tone mark](tone-marks.md#showing-your-tone) `!!` in front of it." },
       ],
-      accept: [{ text: "yel ?zar vowurol.", teach: true }, "yel ?zazozon vowurol."],
+      accept: [{ text: "yel ?zar vowurol.", teach: true }, "yel ?zazozon vowurol.", { text: "yom vowurol zawan. !!yael.", teach: true }, { text: "yom vowurol zawan. !!yuel.", teach: true }, "zazozon vowurol. yel ?!yaol."],
       reject: [],
     },
     // A free-standing mark colors the rest of the sentence (`enforceTones`, enforce-word.ts).

@@ -16,7 +16,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #stand-in: 3 construction homes, 3 rejections, 1 overlay row, 2 interpreter classes, 25 grammar row cites (src/grammar/)
+- #stand-in: 3 construction homes, 4 rejections, 1 overlay row, 2 interpreter classes, 26 grammar row cites (src/grammar/)
 - #stand-in-back: 6 construction homes, 1 rejection, 2 interpreter classes, 12 pair-table rules, 8 discourse slot cells, 14 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- stand-in-vowels.md
 -->
@@ -29,9 +29,10 @@ This page adds to what a stand-in word says. In the first section its vowel says
 <a id="clause-member"></a>
 <!-- Agent summary: a stand-in's vowel = the kind of content the next sentence is, same four vowels as the act words: `a` statement (`darl` *that …*), `o` instruction (`dorl` *to …*), `e` question (`derl` *whether …*), `u` something to avoid (`durl` *that not / lest …*). Ending = how much the next sentence covers, read by the ending traits (knowing.md#ending-traits): pinned `-rl` the whole content, open `-rm` only the gist or not the only thing: `darm`, `dorm`, `derm`, `durm`; unsure whether it is the whole content → `-rm` (knowing.md#when-unsure). A stand-in does not itself state, ask or command → the outer sentence stays a statement; it is not a join and never takes `/x/`: a stand-in fills a role (subject, object, or `bl-` after a hinge) and `/x/` marks no role, so `xarl` (and any `/x/` stand-in) has no reading (clause *and* = `xal` / `xan`; `zazozon vowurol xal zalazun vehohel.`). No `-x` on a stand-in (`darlx`): what a sentence says is not a group. One control rule: an instruction stand-in's dropped subject is the one told → the inner `/z/` may be left out, and the missing subject is the outer `/b/`, never the listener, never the outer `/z/` (`zazozon vezuyol balazun dorl vehohel.`). A stand-in is an instruction to the one told only when all three hold: it is `dorl` / `dorm`, or `durl` / `durm` telling someone *not to*; it fills the outer `/d/`; the outer sentence has one plain `/b/` (the person told). In every other case (after `darl` / `derl`, after any hinge, with no plain `/b/`) an inner sentence with no `/z/` says nothing about who does it, like any sentence (no-subject.md#no-subject): `zazozon vowurol thahum blarl dalazun vayebel.` = *because Alazun is seen*, `zazozon valom dorl vehohel.` = wishes for sitting, whoever sits. To say who, write the inner `/z/` (`zazozon valom dorl zazozon vehohel.` *wishes to sit*), also when the doer is someone other than the person told (resume `-r` if the name would repeat). After a hinge: `blarl` (`blarm` for gist) for *because* / *if* / *although* / *so that*; two exceptions, both `blurl`: `thovam blurl` = *so that … not*, `thohem blurl` = *unless* (the next sentence is the condition that must not hold). The sentence after a stand-in runs to the end of the written sentence → a clause join inside it stays in the dependent; to join a clause to the main sentence, end the sentence and start the next one with the join; an `e` join can't start a sentence, so a set join reaches the main sentence by going first (`zahelan veruvol xel zazozon vayebel derl zalazun vowurol.`). Near misses: *Don't sit!* as the whole move = `yul`, not `durl`; exact words = a span; *tells that Alazun sits* `darl` ≠ *tells Alazun to sit* `dorl` ≠ *so that Azozon sits* `thovam blarl`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stand-in | rows ef48432e0fe9 | prose 2f12b3474a29 | confirmed by agent 2026-12-17, prose changed
-rows: 5 (src/grammar/dependents/stand-in-vowels.ts)
+stamp: #stand-in | rows 56216a9335ac | prose 2f12b3474a29 | confirmed by agent 2026-12-17, prose unchanged
+rows: 6 (src/grammar/dependents/stand-in-vowels.ts)
 form a / e / o / u | set parser.STAND_IN_CONSTRUCTIONS
+form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 form thohem / gohem = if | set overlay.clauseHinge
 form thohel / gohel = iff.enough | set overlay.clauseHinge
 form thewum / gewum = iff | set overlay.clauseHinge
@@ -73,6 +74,13 @@ row standInClause | word | closed | rejects standInClause
   accept: zazozon vowurol xal zalazun vehohel.
   teach: zazozon vowurol xal zalazun vehohel.
   reject: xarl
+row reserved.standInSeries | word | open | rejects standInSeries
+  slot: z|d|b|g|h|w|th|x {parser.JOIN_SERIES} !{parser.STAND_IN_CONSTRUCTIONS} -rl|rm
+  note: Two vowels name a kind of content only on `-rn` (`daorn` *a confirmation*). With `-rl` or `-rm` the word could stand in for content of that kind, or be the join word with a stand-in's ending; neither is guessable.
+  advice: For *that …*, use a stand-in with one vowel (`darl`, `blarl`); to name the kind of content, a word in `-rn` (`daorn`); to close a list, the join word on its own ending (`dael`).
+  accept: zazozon vezuyol balazun dorl vehohel.
+  teach: zazozon vezuyol balazun dorl vehohel.
+  reject: blaerl
 row standInHostUndo | partner | allowed | rejects standInHostUndo
   slot: {overlay.clauseHinge}
   partner: after b standIn root u bl [forbidden, adjacent, except root ova {overlay.clauseHinge} -m|l + b standIn root u bl, except root ohe {overlay.clauseHinge} -m + b standIn root u bl]

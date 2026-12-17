@@ -896,7 +896,9 @@ function clauseText(clause: Clause): string {
  * Nouns with a feeling word and no verb are no claim and no short reply (fill-ask-jobs.md#short-replies): existence
  * takes `vuzuvem` (predication.md#existence). A short reply rebuilds the sentence before it, so with none it says
  * nothing (fill-ask-jobs.md#short-replies). A phrase (no end mark) is no sentence, so it is never checked. A lone topic
- * word announces a topic and asks nothing, so a question word before it is no question (topic.md#topic, D-31).
+ * word announces a topic and asks nothing, so a question word before it is no question (topic.md#topic, D-31). A reply of
+ * `om` + `bl-` alone has no noun for its hook to follow, so it needs the one `om` + `bl-` of the sentence before
+ * (fill-ask-jobs.md#whose).
  * A sentence linker, a discourse hook at the front of a sentence and a polar word read the sentence right before
  * theirs, so with none there (a text's first sentence, the sentence after a goodbye) the sentence is not one either
  * (`linkerNoSentence`, sentence-linkers.md#past-a-period); a quote's words are a text of their own to the reader, so its
@@ -921,7 +923,13 @@ export function enforceVerbless(result: ParseResult, afterSentence = false): voi
       const { units } = body.clause;
       const feeling = units.some((unit) => unit.kind === "h" && unit.unit.word.pos === "th" && unit.unit.word.family.kind === "x" && unit.unit.word.family.xFamily === "sake");
       if (feeling && units.some((unit) => unit.kind === "np")) throw new ConstructionError("feelingNounNoVerb", clauseText(body.clause));
-      if (!sentenceBeforeReply(result.utterances, context.goodbyes, utteranceIndex, bodyIndex)) throw new ConstructionError("shortReplyNoSentence", clauseText(body.clause));
+      const before = sentenceBeforeReply(result.utterances, context.goodbyes, utteranceIndex, bodyIndex);
+      if (!before) throw new ConstructionError("shortReplyNoSentence", clauseText(body.clause));
+      if (isUserReply(body.clause)) {
+        const users = before.bodyIndex === undefined ? [] : rebuiltUsers(result, context, { utteranceIndex: before.utteranceIndex, bodyIndex: before.bodyIndex });
+        const found = users.length === 0 ? "no om + bl-" : `${users.length} om + bl- pairs`;
+        if (users.length !== 1) throw new ConstructionError("genitiveHost", `${clauseText(body.clause)} (${found} in the sentence before)`);
+      }
     });
   });
 }
@@ -935,19 +943,25 @@ function isGradable(word: LexWord): boolean {
 /** What a reply of `/w/` words alone grades (D6): the blank it answers, the predicate of a verbless claim, or one word. */
 export type WReplyHost = { kind: "blank" } | { kind: "predicate" } | { kind: "word"; word: LexWord };
 
+/** What `clauseParts` keeps of a clause: the words to keep, and whether a hook and its landmark are of the part before them. */
+type PartWords = { keep: (word: LexWord) => boolean; onHost?: boolean };
+
 /**
- * A clause's gradable words by the part each fills, as a reply rebuilds it (D5): a role (`role:z`), the predicate, the
- * verb, or a part only this clause has (`<tag>:<i>`), which a later reply adds to and never replaces. In a clause join,
- * a reply with no blank applies to the last main clause (D8), so the last member's parts, through nested joins, are keyed
- * as a plain clause's and a later reply replaces in them; each earlier member is a part of its own, still a candidate.
+ * A clause's words that `kind` keeps, by the part each fills, as a reply rebuilds it (D5): a role (`role:z`), the
+ * predicate, the verb, or a part only this clause has (`<tag>:<i>`), which a later reply adds to and never replaces. In
+ * a clause join, a reply with no blank applies to the last main clause (D8), so the last member's parts, through nested
+ * joins, are keyed as a plain clause's and a later reply replaces in them; each earlier member is a part of its own,
+ * still a candidate. With `onHost`, a hook and its landmark are of the part before them, as `om` + `bl-` describes the
+ * noun it follows: a reply that replaces that noun replaces them too.
  */
-function gradableParts(clause: Clause, tag: string): Map<string, LexWord[]> {
+function clauseParts(clause: Clause, tag: string, kind: PartWords): Map<string, LexWord[]> {
   const parts = new Map<string, LexWord[]>();
   const put = (part: string, words: readonly LexWord[]) => parts.set(part, [...(parts.get(part) ?? []), ...words]);
   const predicate = clause.predicateAdj?.word;
   const add = (key: string) => (word: LexWord) => {
-    if (isGradable(word)) put(word === predicate ? "predicate" : key, [word]);
+    if (kind.keep(word)) put(word === predicate ? "predicate" : key, [word]);
   };
+  let host: string | undefined;
   clause.units.forEach((unit, i) => {
     if (unit.kind === "clauseCoord") {
       const members = [unit.coord.first, ...unit.coord.links.map((link) => link.clause)];
@@ -955,14 +969,45 @@ function gradableParts(clause: Clause, tag: string): Map<string, LexWord[]> {
       members.forEach((member, j) => {
         if (member && member !== last) visitClause(member, { word: add(`${tag}:${i}:${j}`) });
       });
-      if (last) for (const [key, words] of gradableParts(last, `${tag}:${i}:last`)) put(key, words);
+      if (last) for (const [key, words] of clauseParts(last, `${tag}:${i}:last`, kind)) put(key, words);
       return;
     }
-    const key = unit.kind === "predicate" || unit.kind === "gCoord" ? "predicate" : unit.kind === "np" ? `role:${unit.coord.level}` : unit.kind === "vp" ? "verb" : `${tag}:${i}`;
-    visitUnit(unit, { word: add(key) });
+    const own = unit.kind === "predicate" || unit.kind === "gCoord" ? "predicate" : unit.kind === "np" ? `role:${unit.coord.level}` : unit.kind === "vp" ? "verb" : `${tag}:${i}`;
+    const hooked = kind.onHost && host !== undefined && (unit.kind === "hook" || clause.units[i - 1]?.kind === "hook");
+    if (!hooked) host = own;
+    visitUnit(unit, { word: add(hooked ? host! : own) });
   });
   if (clause.dependent) visitClause(clause.dependent.clause, { word: add(`${tag}:dependent`) });
   return parts;
+}
+
+/** A clause's gradable words by the part each fills (`clauseParts`). */
+const GRADABLE: PartWords = { keep: isGradable };
+
+/** A clause's `om` hooks with a noun to follow (job `genitive`, social-ties.md#genitive), through its islands, verb lists, members and dependent. */
+function userHooks(clause: Clause): Set<LexWord> {
+  const hooks = new Set<LexWord>();
+  const take = (units: readonly Unit[]): void => {
+    for (const unit of units) if (unit.kind === "hook" && unit.job === "genitive") hooks.add(unit.word);
+  };
+  visitClause(clause, {
+    enter(node) {
+      if (node.kind === "clause") take(node.clause.units);
+      else if (node.kind === "island") take(node.island.units);
+      else if (node.kind === "vp") vpUnitLists(node.coord).forEach(take);
+    },
+  });
+  return hooks;
+}
+
+/**
+ * A reply of `om` + `bl-` alone (fill-ask-jobs.md#whose): its hook has no noun to follow, so `hookJob` gives it the job
+ * `extraNoun`.
+ */
+function isUserReply(clause: Clause): boolean {
+  const [hook, user, ...rest] = clause.units;
+  if (rest.length || clause.dependent || hook?.kind !== "hook" || user?.kind !== "np") return false;
+  return hook.job === "extraNoun" && hook.word.family.kind === "hook" && hook.word.family.form === "om";
 }
 
 /**
@@ -972,7 +1017,57 @@ function gradableParts(clause: Clause, tag: string): Map<string, LexWord[]> {
  * of the clause (a `/ɡ/` predicate the predicate, a noun its role, a verb the verb) and its other words are added. Whether
  * that clause is a verbless claim is its first sentence's reading, unless a reply put a verb in it.
  */
-function rebuiltGradable(result: ParseResult, context: VerblessContext, before: { utteranceIndex: number; bodyIndex: number }): { gradable: LexWord[]; claim: boolean } {
+function rebuiltGradable(result: ParseResult, context: VerblessContext, before: BodyAt): { gradable: LexWord[]; claim: boolean } {
+  const chain = replyChain(result, context, before);
+  const clauseAt = (at: BodyAt): Clause => result.utterances[at.utteranceIndex]!.bodies[at.bodyIndex]!.clause;
+  const parts = clauseParts(clauseAt(chain[0]!), "0", GRADABLE);
+  let claim = verblessKind(result.utterances, context, chain[0]!.utteranceIndex, chain[0]!.bodyIndex) === "claim";
+  chain.slice(1).forEach((at, i) => {
+    const clause = clauseAt(at);
+    if (clause.units.some((unit) => unit.kind === "vp")) claim = false;
+    replacedParts(clause).forEach((key) => parts.delete(key));
+    for (const [key, words] of clauseParts(clause, `${i + 1}`, GRADABLE)) parts.set(key, words);
+  });
+  return { gradable: [...parts.values()].flat(), claim };
+}
+
+/**
+ * The `om` + `bl-` pairs of the clause a reply reaches back to (`replyChain`), by their hooks: those of the sentence the
+ * chain starts at, less each one on a noun a later reply replaced, plus those a later reply brought. A reply of `om` +
+ * `bl-` alone in the chain took the place of the one pair before it, so the count stands.
+ */
+function rebuiltUsers(result: ParseResult, context: VerblessContext, before: BodyAt): LexWord[] {
+  const chain = replyChain(result, context, before);
+  const clauseAt = (at: BodyAt): Clause => result.utterances[at.utteranceIndex]!.bodies[at.bodyIndex]!.clause;
+  const usersOf = (clause: Clause, tag: string): Map<string, LexWord[]> => {
+    const hooks = userHooks(clause);
+    return clauseParts(clause, tag, { keep: (word) => hooks.has(word), onHost: true });
+  };
+  const parts = usersOf(clauseAt(chain[0]!), "0");
+  chain.slice(1).forEach((at, i) => {
+    const clause = clauseAt(at);
+    if (isUserReply(clause)) return;
+    replacedParts(clause).forEach((key) => parts.delete(key));
+    for (const [key, words] of usersOf(clause, `${i + 1}`)) parts.set(key, words);
+  });
+  return [...parts.values()].flat();
+}
+
+/** A sentence by its utterance and its body. */
+type BodyAt = { utteranceIndex: number; bodyIndex: number };
+
+/** The parts of the clause before that a reply's words replace (D5): a `/ɡ/` predicate the predicate, a noun its role, a verb the verb. */
+function replacedParts(clause: Clause): string[] {
+  const replaced = clause.units.flatMap((unit) => (unit.kind === "predicate" || unit.kind === "gCoord" ? ["predicate"] : unit.kind === "np" ? [`role:${unit.coord.level}`] : unit.kind === "vp" ? ["verb"] : []));
+  if (clause.predicateAdj) replaced.push("predicate");
+  return replaced;
+}
+
+/**
+ * The sentences a reply's clause is rebuilt from (D2), first to last: the sentence before, and, while that is itself a
+ * short reply or a blank answer, the sentence it reaches back to.
+ */
+function replyChain(result: ParseResult, context: VerblessContext, before: BodyAt): BodyAt[] {
   const chain = [before];
   for (;;) {
     const { utteranceIndex: ui, bodyIndex: bi } = chain[0]!;
@@ -983,18 +1078,7 @@ function rebuiltGradable(result: ParseResult, context: VerblessContext, before: 
     if (!earlier || earlier.bodyIndex === undefined) break;
     chain.unshift({ utteranceIndex: earlier.utteranceIndex, bodyIndex: earlier.bodyIndex });
   }
-  const clauseAt = (at: { utteranceIndex: number; bodyIndex: number }): Clause => result.utterances[at.utteranceIndex]!.bodies[at.bodyIndex]!.clause;
-  const parts = gradableParts(clauseAt(chain[0]!), "0");
-  let claim = verblessKind(result.utterances, context, chain[0]!.utteranceIndex, chain[0]!.bodyIndex) === "claim";
-  chain.slice(1).forEach((at, i) => {
-    const clause = clauseAt(at);
-    if (clause.units.some((unit) => unit.kind === "vp")) claim = false;
-    const replaced = clause.units.flatMap((unit) => (unit.kind === "predicate" || unit.kind === "gCoord" ? ["predicate"] : unit.kind === "np" ? [`role:${unit.coord.level}`] : unit.kind === "vp" ? ["verb"] : []));
-    if (clause.predicateAdj) replaced.push("predicate");
-    replaced.forEach((key) => parts.delete(key));
-    for (const [key, words] of gradableParts(clause, `${i + 1}`)) parts.set(key, words);
-  });
-  return { gradable: [...parts.values()].flat(), claim };
+  return chain;
 }
 
 /**

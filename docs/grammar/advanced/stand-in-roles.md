@@ -19,7 +19,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #speech-act-verbs: 3 construction homes, 1 rejection, 2 interpreter classes, 13 grammar row cites (src/grammar/)
+- #speech-act-verbs: 3 construction homes, 2 rejections, 2 interpreter classes, 14 grammar row cites (src/grammar/)
 - #advanced-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- stand-in-roles.md
 -->
@@ -31,9 +31,16 @@ English verbs such as *confirm* and *deny* name a speech act. Ageben builds them
 ### Verbs that name a speech act {#speech-act-verbs}
 <!-- Agent summary: speech-act verb (*state*, *confirm*, *deny*, *agree*) = stand-in with the ending `-rn` on `/v/`; the following sentence is its content, so you make that speech act or report it. One vowel = the kind of content, as on a stand-in: `varn` state, `vern` question, `vorn` command, `vurn` prohibit. Two vowels accept or reject: `vaorn` confirm / `vuorn` deny a statement, `vaern` agree to / `vuern` decline a proposed action, `vuarn` dispute the premise behind a question or claim. Two-vowel verbs = the vowel pairs of the polar words `yaol` / `yuol` / `yael` / `yuel` / `yual`: each verb names the act of giving that answer. Subject `zuwen` → `varn` / `vaorn` also claim the sentence and `vuorn` claims it is false (`zuwen vuorn zalazun vehohel.` = I deny that Alazun sits, so a later `zalazun vehohel.` from you clashes); another subject, or none (`varn zalazun vehohel.` = it is stated that Alazun sits) → a reported act, nothing claimed about the sentence; the other six verbs claim nothing about it. The sentence starts right after the verb and opens with any word a sentence opens with, with or without a `/z/` (`zazozon varn varal balazun.` = Azozon states that Alazun is paid). That sentence is the verb's `/d/` → a second `/d/` beside the verb is rejected. The person told = a plain `/b/` before the verb (`zazozon balazun varn zalazun vehohel.` = Azozon states to Alazun that Alazun sits); a `/b/` right after the verb with a sentence following is rejected. Content already said → `darth` after the verb (`zazozon vaorn darth.` = Azozon confirms it). One fixed form per content type, no locked / open pair. Another role letter (`/z/` subject, `/d/` object, `/b/` recipient) → the following sentence fills that role: one vowel `darn` a statement, `dern` a question, `dorn` a command, `durn` a prohibition (`zazozon vayebel darn zahelan vehohel.` = Azozon sees the statement that Ahelan sits); two vowels `daorn` a confirmation, `duorn` a denial, `daern` an agreement, `duern` a refusal, `duarn` a disputed premise (`zazozon vayebel daorn zahelan vehohel.` = Azozon sees the confirmation that Ahelan sits). The following sentence has its own subject when the content type requires one, as after `darl` / `derl`. Near miss: speaking verb + `darl` = the speaking is the event and the content is its object (`zazozon vezuyol balazun darl zalazun vehohel.`); the fixed word = the act (confirming, denying) is the event. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #speech-act-verbs | rows a551314abce7 | prose 7891d2be805b | confirmed by agent 2026-12-17, prose changed
-rows: 4 (src/grammar/dependents/stand-in-vowels.ts)
-form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
+stamp: #speech-act-verbs | rows 3a459b0af13a | prose 7891d2be805b | confirmed by agent 2026-12-17, prose unchanged
+rows: 5 (src/grammar/dependents/stand-in-vowels.ts)
+form oe / a / ae / ao / e / o / u / ua / ue / uo | set parser.JOIN_SERIES
+row reserved.standInNamed.oe | word | open | rejects standInNamedSeries
+  slot: z|d|b|v|g|h|th root oe {parser.JOIN_SERIES} -rn
+  note: The page teaches five two-vowel words in `-rn`. A sixth would follow the polar word `yoel` (*I won't answer*), but what its next sentence would be, the question passed on or the answer withheld, is not guessable.
+  advice: For a speech act, use a taught word in `-rn` (`vaorn`, `vuern`); for a tie, the join word on its own ending (`voel`).
+  accept: zazozon vaorn zalazun vehohel.
+  teach: zazozon vaorn zalazun vehohel.
+  reject: voern
 row word.reading.standInNamed | word | allowed
   slot: z|d|b|v {parser.JOIN_SERIES} -rn
   reads: link | key lexReading:standInNamed
