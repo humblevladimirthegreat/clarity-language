@@ -42,31 +42,32 @@ form scope | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.scope | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reads: label | key xFamily:scope
-  also cites: label-seams.md#reach-vowels, label-seams.md#reach-vowels
+  also cites: label-seams.md#reach-vowels, label-seams.md#reach-vowels, label-seams.md#reach-vowels, label-seams.md#reach-vowels, label-seams.md#reach-vowels
   accept: zalazun gonumuthul.
   teach: zalazun gonumuthul. ; zazozon venumuthul. ; zazozon hadurothul vowurol. ; zodozethul vowurol.
 row scope.vowel.a | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: label-seams.md#reach-type, label-seams.md#reach-type
+  also cites: label-seams.md#reach-type, label-seams.md#reach-type, label-seams.md#reach-vowels, label-seams.md#reach-vowels
   accept: zalazun gonumuthal.
   teach: zalazun gonumuthal. ; zalazun ganomuthal. ; zazozon venumuthal.
 row scope.vowel.e | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: label-seams.md#reach-relative, label-seams.md#reach-relative, label-seams.md#reach-relative
+  also cites: label-seams.md#reach-relative, label-seams.md#reach-relative, label-seams.md#reach-relative, label-seams.md#reach-vowels, label-seams.md#reach-vowels
   accept: zazozon gulayethem blalazun.
   teach: zazozon gulayethem blalazun. ; zazozon gulayethem. ; zazozon venumuthel blalazun.
 row scope.vowel.o | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: label-seams.md#reach-occupation, label-seams.md#reach-occupation
+  also cites: label-seams.md#reach-occupation, label-seams.md#reach-occupation, label-seams.md#reach-vowels
   accept: zazozon venumuthol.
   teach: zazozon venumuthol.
 row scope.vowel.u | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: label-seams.md#reach-occasion
+  also cites: label-seams.md#reach-occasion, label-seams.md#reach-vowels, label-seams.md#reach-vowels
   accept: zalazun gonumuthul.
   teach: zalazun gonumuthul. ; zazozon venumuthul. ; zazozon venumuthul balazun.
 row labelReachSlot | word | allowed | rejects labelReachSlot
   slot: g|z|d|b|v|h
+  also cites: label-seams.md#reach-vowels
   accept: zalazun gonumuthul.
   teach: zalazun gonumuthul. ; zodozethul vowurol. ; zazozon venumuthul. ; zazozon hadurothul vowurol.
   reject: zalazun vowurol wowurothul.
@@ -249,7 +250,7 @@ row reserved.labelReachStem | word | open | rejects labelReachStem
   slot: -n left uwe|awa|aya
   note: A special pronoun is neither an event nor a label.
   advice: Put the reach on a content word.
-  also cites: label-seams.md#reach-vowels, label-seams.md#reach-vowels
+  also cites: label-seams.md#reach-vowels, label-seams.md#reach-vowels, label-seams.md#reach-vowels
   accept: zuwethul vowurol.
   reject: zuwethun gelazem.
 -->
@@ -274,28 +275,32 @@ rows: 12 (src/grammar/predication/reach.ts)
 form scope / role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row scope.vowel.ae | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: label-seams.md#reach-stacks, label-seams.md#reach-stacks
+  also cites: label-seams.md#reach-stacks, label-seams.md#reach-stacks, label-seams.md#reach-stacks
   accept: zalazun gonumuthael.
   teach: zalazun gonumuthael. ; zalazun gonumuthael blerulal.
 row scope.vowel.ao | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: label-seams.md#reach-stacks
   accept: zazozon venumuthaol.
   teach: zazozon venumuthaol.
 row scope.vowel.oe | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: label-seams.md#reach-stacks
   accept: zalazun venumuthoel.
   teach: zalazun venumuthoel.
 row scope.vowel.ua | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: label-seams.md#reach-stacks, label-seams.md#reach-stacks
   accept: zazozon venumuthual.
   teach: zazozon venumuthual.
 row scope.vowel.ue | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: label-seams.md#reach-stacks
+  also cites: label-seams.md#reach-stacks, label-seams.md#reach-stacks
   accept: zazozon gonumuthuel blalazun.
   teach: zazozon gonumuthuel blalazun.
 row scope.vowel.uo | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: label-seams.md#reach-stacks
   accept: zuwen vezuyothuol bawan.
   teach: zuwen vezuyothuol bawan.
 row role.scope.ae | word | allowed
@@ -308,6 +313,7 @@ row role.scope.ao | word | allowed
   teach: zuwen gwaozeduyol.
 row role.scope.oe | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: label-seams.md#reach-stacks
   accept: zalazun gwoezeduyol.
   teach: zalazun gwoezeduyol.
 row role.scope.ua | word | allowed

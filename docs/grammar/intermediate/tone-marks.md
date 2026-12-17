@@ -110,6 +110,7 @@ row tone.scope.span | word | allowed
   teach: zazozon ?d[azozon] vezuyol.
 row sentenceEndMark | predicate | allowed | rejects sentenceEndMark
   predicate: enforceTokens (kept as code)
+  also cites: questions.md#question, questions.md#question-tone
   accept: zazozon vowurol.
   teach: zazozon vowurol. ; ! zazozon vowurol.
   reject: zazozon vowurol!

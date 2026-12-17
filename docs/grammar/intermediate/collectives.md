@@ -325,7 +325,7 @@ row link.addressees | predicate | allowed
   slot: root awanx {closed.pronoun}
   reads: link | key slot:addressees
   predicate: buildHeadTerm (kept as code)
-  also cites: collectives.md#addressing-several-people, plurality.md#person-role-x, collectives.md#vocatives-y
+  also cites: collectives.md#addressing-several-people, plurality.md#person-role-x, collectives.md#vocatives-y, plurality.md#person-role-x, plurality.md#person-role-x
   accept: zawanx vehohel.
   teach: zawanx vehohel. ; yazozon yalazun zawanx vehohel. ; yazozon. zawan vowurol. yalazun. zawanx vehohel. ; zawanx vowurol. ; yawanx.
 -->

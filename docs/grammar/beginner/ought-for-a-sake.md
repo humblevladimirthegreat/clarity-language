@@ -31,7 +31,7 @@ rows: 5 (src/grammar/sakes/stances.ts)
 form stance.e / ending.e.l / ending.e.m / ending.e.r | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.stance.e | word | allowed
   slot: root stance.e {parser.SAKE_FEATURE_CONSTRUCTIONS}
-  also cites: ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake
+  also cites: ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake
   accept: zahelan vozuyel thobathel blwuzor.
   teach: zahelan vozuyel thobathel blwuzor. ; zazozon vezuyol thawethem.
 row sake.ending.e.l | word | allowed
@@ -41,7 +41,7 @@ row sake.ending.e.l | word | allowed
   teach: zahelan vozuyel thobathel blwuzor. ; thawethel
 row sake.ending.e.m | word | allowed
   slot: root ending.e.m {parser.SAKE_FEATURE_CONSTRUCTIONS}
-  also cites: for-a-sake.md#which-ending-table
+  also cites: for-a-sake.md#which-ending-table, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake
   accept: zahelan vozuyel thobathem blwuzor.
   teach: zahelan vozuyel thobathem blwuzor. ; zazozon vezuyol thawethem. ; zalazun vazuvol thobathem blwuzor.
 row sake.ending.e.r | word | allowed
