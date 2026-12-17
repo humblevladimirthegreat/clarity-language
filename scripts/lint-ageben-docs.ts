@@ -120,7 +120,6 @@ import type { ClassifyTables } from "../src/parse/classify.js";
 import { closureCode, PageCache, treeKey } from "./lib/page-cache.js";
 import { defineCli } from "../src/define-cli.mjs";
 import { citedSets, fragmentLetters, judgedSets, pageFragments } from "../src/forms/fragments.js";
-import { GRAMMAR_FILES } from "../src/grammar/index.js";
 
 /**
  * Static registry plus one `overlay.*` entry per closed overlay row. The
