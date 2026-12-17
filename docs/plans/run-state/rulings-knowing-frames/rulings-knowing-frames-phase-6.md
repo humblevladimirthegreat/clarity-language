@@ -1,0 +1,7 @@
+HANDOFF
+
+Phase 6 did C5 (items 14 to 19; D19 to D22); C6, C7 and C8 are left, and the handoff stands as phase 6 wrote it. The session after the gate fixed only its failing `npm test`.
+
+- Incidents: the gate's 19 failures (`backlog-store-backup`, `git-answers`, `push-main`, `run-story-watch` tests) were not the phase's: the branch's base holds `ab48f2e6a` (store version 10, two scene files edited) without the re-recording `main` got later in `51dada92f`. Fixed in `ad9f3e963` with `npm run record-git -- backlog-store-backup push-main run-queue-fable run-queue-standing run-story-watch`; the five files under `scripts/lib/git-answers/` are byte for byte `main`'s, so the next rebase should drop the commit. They are outside the story's footprint and in no handoff list; the handoff is unchanged and passes `handoff-check`. From the phase's first session: item 14's command half had nothing to build (settled autonomous, in the handoff's **Decisions settled**); two new lines of `src/grammar/agent-rulings.tsv`, no blocking decision; the first start baseline lacked `--harness` and was run again; `conducting hand-off` was not loaded.
+- Checks: `verify --since main: PASS, 0 new, 0 resolved, 0 baseline still open, 24 not checked (job skipped)`; `npm test --` the four failing files: 33/33 passed. No full `npm test` was run here; the gate runs it.
+- Inefficient: a first `record-git -- --all --check` whose output was cut by `head`, made moot by the recording itself; in the first session, the baseline run twice and two files read whole.
