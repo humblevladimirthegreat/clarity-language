@@ -1,0 +1,14 @@
+- phonology.md#vowels: no field states the alphabet; the word grammar rejects `i` (`zazizon`) with no row and no rejection id.
+- phonology.md#consonants: no field states the alphabet; the word grammar rejects `p`, `s` (`zapozon`, `zasozon`) with no row and no rejection id.
+- phonology.md#consonants: no field states the alphabet; the word grammar rejects a lone `t` (`zatozon`) with no row and no rejection id.
+- phonology.md#word-edges: no consonant closes a syllable inside an ordinary word, a root-shape rule no field states; the word grammar reads `zabzozon`, and only the lexicon refuses it.
+- root-tails.md#root-tails: a root ends in a two-letter tail, a root's shape no field states.
+- root-tails.md#root-tails: a country name has no tail (`azabanan`), a place-name root's shape no field states.
+- root-tails.md#root-tails: a five-letter root has a middle vowel and a three-letter root none, a root's shape no field states.
+- root-tails.md#root-tails: country and territory names have no tail, a place-name root's shape no field states.
+- compounds.md#two-roots-one-word: only a noun inside a role compound's stem takes `x`, before the event; no field states the role compound's shape, and `zwuzowuroxodozel` parses with its last root read as the event.
+- compounds.md#words-you-look-up-not-build: a dictionary word is a lexicon row (`tables.compounds`), which no field states.
+- compounds.md#words-you-look-up-not-build: a dictionary word's left root keeps its ending as the join (`oheleboral`), a lexicon entry's shape no field states.
+- compounds.md#words-you-look-up-not-build: a dictionary word's last letter is its ending, a lexicon entry's shape no field states.
+- compounds.md#words-you-look-up-not-build: a few entries end in a bare tail with no join letter (`zebahehal`), a lexicon entry's shape no field states.
+- compounds.md#words-you-look-up-not-build: dictionary words are looked up, never built; only the lexicon's rows are dictionary words (`zodozehal` is not in it), and no field states it.

@@ -1,0 +1,2 @@
+fill-ask-jobs.md#short-replies: "A reply word replaces what the sentence holds once (…)": the replace-or-add rule is the reader's rebuild (`read-reply.ts`) and the parser's `rebuiltGradable`; no field states it (mirrors the prose pending entry)
+fill-ask-jobs.md#short-replies: "No, slightly.), which is how to correct; every other word is added and covers the whole sentence.": the add rule is the reader's rebuild (`read-reply.ts`); no field states it (mirrors the prose pending entry; the summary splitter cuts this sentence at the `.` inside its English gloss)

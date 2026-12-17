@@ -1,0 +1,9 @@
+- spans.md#writing: "a cite is a closed box" (summary): the scope stage's quote cells run it; no row field states what a box lets in
+- spans.md#exact-approximate-proper: "No mark = exact words": the solver leaves every turn with a cite (`noRow unit:writingSpan`), so no row reads the exact-words claim
+- spans.md#exact-approximate-proper: "not `d@[onuren]`" for a one-word name: the engine accepts `zahelan d@[onuren] vozuyel.` (`d-NAME.CITE[Onuren]`)
+- spans.md#exact-approximate-proper: "`~@` (`~` first)": the engine accepts `@~` too and reads it as `~@` (`zahelan d@~[onuren alazun] vozuyel.`, already a `span.mark.~` accept witness)
+- spans.md#loans: "like a cite, a closed box" (opaque span): nothing can reach an opaque inside; no row field states what a box lets in
+- spans.md#y-spans: "cite when Ageben, opaque when foreign": the engine takes either bracket whatever the words inside (`y[Wow].` reads `y-CITE["wow"]`, `y<azozon alazun>.` reads as a payload)
+- spans.md#asides-th: what `th(…)` and `h(…)` comment on (the claim, the action): the reader attaches both alike as an `aside` detail of the clause, and the solver drops every aside (translation row 65)
+- spans.md#asides-th: `g(…)` adds to a noun the listener already has: the reader binds the noun as a new member (`binder slot:newMember`), as with no aside
+- spans.md#asides-th: `w(…)` narrows the comment to one word: the solver drops every aside (row 65), so no row reads which word it is about

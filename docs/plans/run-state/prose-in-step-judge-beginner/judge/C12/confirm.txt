@@ -1,0 +1,6 @@
+can-and-cant.md#ability
+can-and-cant.md#ability-fallback
+how-you-feel.md#feeling-word
+feelings.md#feeling-whose-stake
+joins.md#right-close
+sakes.md#word-shape

@@ -1,0 +1,3 @@
+word-endings.md#word-endings
+compounds.md#two-roots-one-word
+clause.md#adjectives-ɡ

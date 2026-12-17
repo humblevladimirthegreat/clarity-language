@@ -1,0 +1,2 @@
+- numbers.md#counts: "Digits 1–0: `ba` `do` … `mo`": the digit syllables are the form table `form.digit`, which no row names, and the word grammar spells them itself; no row field states which syllable is which digit.
+- digit-strings.md#time: "year = one digit group": the engine accepts a year split into groups, `h_#22,7,2,026 zazozon vowurol.` parsing as a four-field date.

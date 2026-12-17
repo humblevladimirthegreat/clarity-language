@@ -1,0 +1,4 @@
+# Hand edits outside C7's files
+
+- `src/grammar/clause/modifiers.ts`, row `sentence.npPackage.gPackage`: add the teaching witness `{ text: "zodozel gerulol zogozel zal", teach: true }` to `accept` (the inline example of joins.md#right-close; it parses with `sentence.npPackage.gPackage`, the adjective on the earlier noun). Needed by the c13 cite under `joins.md#right-close`.
+- `src/grammar/speech/turns.ts`, row `turnMidSentence`: add `{ text: "yol vehohel xan vowurol.", teach: true }` to `accept` (the example of clause-sequence.md#clause-sequence) and `{ text: "yol vehohel xan yol vowurol.", rejection: "turnMidSentence" }` to `reject` (checked: rejected with `turnMidSentence`). Needed by the c13 cite under `clause-sequence.md#clause-sequence` (settling rule 4: the rejection keeps its row's id). Then the clauses.ts prose pending on `clause-sequence.md#clause-sequence` ("An act word, the `/y/` word ...") can become a cite on `turnMidSentence` too.

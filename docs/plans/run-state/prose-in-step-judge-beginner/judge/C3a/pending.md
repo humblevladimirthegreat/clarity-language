@@ -1,0 +1,2 @@
+- speech-moves.md#vocative: the summary says a call may sit before or after a stance word with the same meaning; the parser rejects a call after one (`thomam yalazun zawan vowurol.`, turnMidSentence), and only the `call` family's `order: commutes` states the scope half, which no construction row's witness checks.
+- speech-moves.md#vocative: *you* with no call at all and two people talking is the other one; the log does this (the `call` family form's note, decision D16), but no field states a default addressee.
