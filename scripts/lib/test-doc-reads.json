@@ -292,7 +292,7 @@
     "tracked": true
   },
   "scripts/grammar-rows.test.ts": {
-    "hash": "05a261559cb2",
+    "hash": "5882824b685a",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-overlays.csv",
@@ -4382,6 +4382,13 @@
     ],
     "tracked": true
   },
+  "src/grammar/mark-teaching.test.ts": {
+    "hash": "4e035c5a3cb3",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/grammar/registry.test.ts": {
     "hash": "a57ec055e296",
     "reads": [
@@ -6713,7 +6720,7 @@
     "tracked": true
   },
   "src/retie/retie-tokens.test.ts": {
-    "hash": "f907fbefe02e",
+    "hash": "a1375008d334",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
