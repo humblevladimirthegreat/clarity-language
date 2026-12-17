@@ -19,23 +19,32 @@
         "phase": "3",
         "units": 0,
         "usd": 6
+      },
+      {
+        "model": "fable",
+        "phase": "4",
+        "units": 0,
+        "usd": 10.5
       }
     ],
     "finished": [
       "1",
       "2",
-      "3"
+      "3",
+      "4"
     ],
-    "phase": "4",
+    "phase": "5",
     "phases": [
       "1",
       "2",
       "3",
-      "4"
+      "4",
+      "5"
     ],
     "rest": false,
     "sessions": [
-      "a807450fe4f4cc55f"
+      "a807450fe4f4cc55f",
+      "a8add802bf9d92d87"
     ],
     "spent": [
       {
@@ -139,6 +148,35 @@
         "shared": true,
         "step": "rebase before phase 4",
         "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 59
+        },
+        "id": "runner-8",
+        "model": "fable",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 10.5
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 60
+        },
+        "id": "runner-9",
+        "shared": true,
+        "step": "rebase before phase 5",
+        "usd": 0.47
       }
     ],
     "status": "running",
