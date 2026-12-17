@@ -171,15 +171,15 @@ row sentence.sharedAfterJoin.gPackage | placement | allowed
   teach: zodozel zogozel zal gamahum vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #adjectives-ɡ | rows 849f3e9c2593 | prose 1fe4379029d8 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #adjectives-ɡ | rows 2d6cbb8c95b5 | prose 1fe4379029d8 | confirmed by agent 2026-12-17, prose unchanged
 rows: 4 (src/grammar/clause/modifiers.ts)
 row sentence.npPackage.gPackage | placement | allowed
   template: [clause] noun:z|d|b adjectives:g+
   reads: detail:adjective | key slot:adj
   prefer: slot afterHost | realizer beforeNounAdjectives
-  also cites: clause.md#adjectives-ɡ, clause.md#adjectives-ɡ, clause.md#adjectives-ɡ, left-bound-adjectives.md#left-bound-adjectives, compounds.md#one-thing-or-two, predication.md#property-is-adj, predication.md#in-progress, joins.md#right-close
+  also cites: clause.md#adjectives-ɡ, clause.md#adjectives-ɡ, clause.md#adjectives-ɡ, left-bound-adjectives.md#left-bound-adjectives, compounds.md#one-thing-or-two, predication.md#property-is-adj, predication.md#in-progress, joins.md#right-close, dependents.md#which-noun
   accept: zodozel gonumul vowurol.
-  teach: zodozel gonumul vowurol. ; zodozel dogozel gonumul vayebel. ; glonumul zodozel vowurol. ; zodozel gobulol ; zazozon gamahum dodozel vayebel. ; zazozon dodozel gowurol vayebel. ; zodozel gerulol zogozel zal
+  teach: zodozel gonumul vowurol. ; zodozel dogozel gonumul vayebel. ; glonumul zodozel vowurol. ; zodozel gobulol ; zazozon gamahum dodozel vayebel. ; zazozon dodozel gowurol vayebel. ; zodozel gerulol zogozel zal ; zazozon vezuyol bagayul gonumul.
 row sentence.gPackage.G | placement | allowed
   template: [clause] adjective:g
   reads: detail:adjective | key slot:adj
@@ -239,15 +239,15 @@ A noun can have several adjectives after it, and each one describes that noun. H
 ### Extra detail on an adjective (`/w/`) {#adjective-detail-w}
 <!-- Agent summary: `/w/` = detail on the word right after it, such as how strongly an adjective holds: `zodozel welazem gonumul` = a very angry dog; `welazem` describes `gonumul` only, not the dog. Goes immediately before its word; before a noun or a verb a `/w/` word is rejected (`welazem` after `gonumul` would land before the verb). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #adjective-detail-w | rows 2684bf73d815 | prose 40341314b7f5 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #adjective-detail-w | rows 6fdd637dab8f | prose 40341314b7f5 | confirmed by agent 2026-12-17, prose unchanged
 rows: 3 (src/grammar/clause/modifiers.ts)
 row sentence.gPackage.W | placement | allowed
   template: [clause] degree:w+ adjective:g
   reads: detail:degree | key slot:w
   prefer: realizer plainWord
-  also cites: clause.md#adjective-detail-w, clause.md#adjective-detail-w, very-and-slightly.md#grading-a-quality, very-and-slightly.md#grading-a-quality
+  also cites: clause.md#adjective-detail-w, clause.md#adjective-detail-w, very-and-slightly.md#grading-a-quality, very-and-slightly.md#grading-a-quality, restrictors.md#on-the-following-adjective-w, comparatives.md#degree-much-slightly
   accept: zodozel welazem gonumul vowurol.
-  teach: zodozel welazem gonumul vowurol. ; zodozel wamezem gonumul vowurol. ; zodozel welazem gonumul hadurom vowurol.
+  teach: zodozel welazem gonumul vowurol. ; zodozel wamezem gonumul vowurol. ; zodozel welazem gonumul hadurom vowurol. ; zazozon welazem guzemel. ; zazozon zalazun zol wohalal gamahum.
 row sentence.hUnitRule.W | placement | allowed
   template: [clause] degree:w+ adverb:h|th
   reads: detail:degree | key slot:w
@@ -278,15 +278,15 @@ Keep the `/w/` word in front. After `gonumul`, `welazem` would stand right befor
 ### Adverbs (`/h/`) {#adverbs-h}
 <!-- Agent summary: adverb (how, when or where the action happens) = `/h/`, anywhere in the sentence; moving it changes nothing (`zodozel hadurom vowurol.` = `zodozel vowurol hadurom.`). Several may sit together (`hadurom halozum` = hastily and quietly). Same root in `/ɡ/` describes the noun instead (`zodozel gadurom` = a hasty dog). A `/w/` word goes right before an `/h/` word too (`welazem hadurom` = very hastily). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #adverbs-h | rows d91309373398 | prose bb14af30aea6 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #adverbs-h | rows ddaaf1cdf0d7 | prose bb14af30aea6 | confirmed by agent 2026-12-17, prose unchanged
 rows: 3 (src/grammar/clause/modifiers.ts)
 row sentence.unit.hCoord | placement | allowed
   template: [clause] adverbs:h|th+
   reads: detail:adverb | key unit:h
   prefer: slot detailsBefore
-  also cites: clause.md#adverbs-h, clause.md#adverbs-h, clause.md#adverbs-h, clause.md#stance-th, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which
+  also cites: clause.md#adverbs-h, clause.md#adverbs-h, clause.md#adverbs-h, clause.md#stance-th, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, restrictors.md#again
   accept: zodozel hadurom vowurol.
-  teach: zodozel hadurom vowurol. ; zodozel vowurol hadurom. ; thevemem zodozel vowurol. ; thewemum thevemem zodozel vowurol. ; thevemem thewemum zodozel vowurol. ; zazozon thevemem vowurol. ; thevemem zazozon vowurol.
+  teach: zodozel hadurom vowurol. ; zodozel vowurol hadurom. ; thevemem zodozel vowurol. ; thewemum thevemem zodozel vowurol. ; thevemem thewemum zodozel vowurol. ; zazozon thevemem vowurol. ; thevemem zazozon vowurol. ; zodozel herugom veruvol.
 row sentence.hCoordPart.hUnitRule | placement | allowed
   template: [clause] adverb:h|th
   reads: detail:adverb | key unit:h

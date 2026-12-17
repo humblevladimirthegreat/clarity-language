@@ -42,12 +42,12 @@ To start a new speech move (one statement, question, command, or other act), use
 ### Turn (`/y/`): start a new speech move {#turn-y}
 <!-- Agent summary: turn = one speech move (statement, question, command, other act; also talk only to yourself). A `/y/` word starts a new turn → `/y/` words sit at the turn's start, before the body (subject, object, verb, rest of the clause). A `/y/` word after a finished body never belongs to that body: it starts the next turn. A period closes the body; spoken, a period = a rest, one silent beat. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #turn-y | rows 70fcf5bb65de | prose adffa38d6f34 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #turn-y | rows a89123cd3abe | prose adffa38d6f34 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/speech/turns.ts)
 row turnMidSentence | predicate | allowed | rejects turnMidSentence
   slot: y
   on failure: at Force|Polar|Vocative|Interjection after !Force|Polar|Vocative|Interjection
-  also cites: speech-moves.md#turn-y, speech-moves.md#turn-y, speech-moves.md#turn-y, speech-moves.md#turn-y, speech-moves.md#turn-edge, speech-moves.md#continue-x, speech-moves.md#continue-x, clause-sequence.md#clause-sequence
+  also cites: speech-moves.md#turn-y, speech-moves.md#turn-y, speech-moves.md#turn-y, speech-moves.md#turn-y, speech-moves.md#turn-edge, speech-moves.md#continue-x, speech-moves.md#continue-x, clause-sequence.md#clause-sequence, dependents.md#dependent-clauses
   accept: yel zodozel vowurol.
   teach: zodozel vowurol. yel zogozel veruvol. ; yol vehohel xan vowurol.
   reject: zodozel yel vowurol.

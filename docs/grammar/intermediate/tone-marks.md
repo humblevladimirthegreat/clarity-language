@@ -51,7 +51,7 @@ In speech your voice shows how you feel; in writing, a mark in front of a word o
 ### Showing your tone with a mark {#showing-your-tone}
 <!-- Agent summary: tone mark = `!` strong feeling, `?` rising voice, open and not settled (unsure on a claim; in a question, how asking sounds), `%` joking, `&` contrast, `;` warm. Voice only: never changes the speech act (`yel` asks; `?` only raises the voice), and the sentence still ends in a period. Never required; adds nothing when the words already say the tone. Written before what it applies to. Attached to a word → that word, any word, act words too (`?zazozon vowurol.`); attached to a span → the whole span, by the same reach as a word: the span is one box, so a mark before its bracket covers the box (before the bracket = your tone; inside = the quoted speaker's: `zazozon d[?azozon] vezuyol.`); free-standing + space → the words after it, up to the period or the next free-standing mark (`? zazozon vowurol.`). An attached mark overrides the sentence's or span's mark for that word (`! zazozon ?vowurol.`); to mix tones on one word, stack them there. Stack = marks with no space, any order (`?!` = `!?`), each at most twice: doubled → stronger, two marks → mixed; `!!!` and marks separated by a space are rejected. `&` = the only way to single out a word. Speech: no added syllables; `?` raises the whole word's pitch and its vowel pitches keep their order; `!` louder, `;` soft, `&` stressed and slowed, `%` voice quality. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #showing-your-tone | rows 04b39251c3cc | prose a6cf8d35fd78 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #showing-your-tone | rows 97ea75007efa | prose a6cf8d35fd78 | confirmed by agent 2026-12-17, prose unchanged
 rows: 16 (src/grammar/speech/tone.ts)
 row tone.mark.strong | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
@@ -110,9 +110,9 @@ row tone.scope.span | word | allowed
   teach: zazozon ?d[azozon] vezuyol.
 row sentenceEndMark | predicate | allowed | rejects sentenceEndMark
   predicate: enforceTokens (kept as code)
-  also cites: questions.md#question, questions.md#question-tone
+  also cites: questions.md#question, questions.md#question-tone, dependents.md#dependent-clauses
   accept: zazozon vowurol.
-  teach: zazozon vowurol. ; ! zazozon vowurol.
+  teach: zazozon vowurol. ; ! zazozon vowurol. ; zazozon vayebel derl zalazun vowurol.
   reject: zazozon vowurol!
 row toneTarget | predicate | allowed | rejects toneTarget
   prefer: slot beforeHost
