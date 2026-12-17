@@ -354,16 +354,21 @@ export type TripGaps = { source: string; ageben: string; gaps: FoundGap[] };
 export function allTripGaps(tables: ClassifyTables, entries: readonly CorpusEntry[] = corpus(tables).entries): TripGaps[] {
   return entries
     .filter((entry) => !allReadings(entry.readings).some((r) => r.unread.length))
-    .map((entry) => ({ source: entry.source, ageben: entry.ageben, gaps: gapsInTurn(entry.meanings, tables) }));
+    .map((entry) => ({ source: entry.source, ageben: entry.ageben, gaps: gapsInTurn(entry.meanings, tables, isPhrase(entry.ageben)) }));
 }
 
-/** A turn's gaps, each reading with the lines realized before it as context, until one does not realize. */
-function gapsInTurn(views: MeaningReading[], tables: ClassifyTables): FoundGap[] {
+/**
+ * A turn's gaps, each reading with the lines realized before it as context, until one does not realize. As in
+ * `realizeViews`, the last reading of a phrase (`isPhrase`) is spelled with no end mark, so a phrase the default trip
+ * judges `ok` has no gap here.
+ */
+export function gapsInTurn(views: readonly MeaningReading[], tables: ClassifyTables, phrase: boolean): FoundGap[] {
   const context: Line[] = [];
   let whole = true;
-  return views.flatMap((view) => {
-    const gaps = allGaps(view, tables, { context: whole ? [...context] : [] });
-    const out = whole && !gaps.length ? realize(view, tables, { context: [...context] }) : undefined;
+  return views.flatMap((view, index) => {
+    const last = phrase && index === views.length - 1;
+    const gaps = allGaps(view, tables, { phrase: last, context: whole ? [...context] : [] });
+    const out = whole && !gaps.length ? realize(view, tables, { phrase: last, context: [...context] }) : undefined;
     if (out && !("gap" in out)) context.push(out);
     else whole = false;
     return gaps;

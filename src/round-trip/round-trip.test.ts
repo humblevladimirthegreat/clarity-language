@@ -13,7 +13,7 @@ import { sameReadings } from "../interpret/equal.js";
 import { project } from "../realize/meaning.js";
 import { isPhrase, readTurn, TurnRejected } from "./corpus.js";
 import { formatKeys } from "./ratchet-files.js";
-import { checkRatchet, differenceIndex, firstDifference, lineId, lowerRatchet, okLine, ratchetOf, realizeViews, tripEntry, tripId, type Ratchet } from "./round-trip.js";
+import { checkRatchet, differenceIndex, firstDifference, gapsInTurn, lineId, lowerRatchet, okLine, ratchetOf, realizeViews, tripEntry, tripId, type Ratchet } from "./round-trip.js";
 
 const tables = loadDefaultTables();
 
@@ -358,6 +358,10 @@ describe("round trip", () => {
     ]);
     // A word that does not spell alone (the join hook `al` of a new member): a noSpell gap with that word's gloss as its detail.
     assert.deepEqual(gapsOf("zuvayal al zazozon"), [{ kind: "noSpell", key: "slot:newMember", detail: "including", nested: false }]);
+    // The same text is a phrase (no end mark): a turn's gaps spell its last reading as one, as the default trip does, so it has none.
+    const phrase = project(readTurn("zuvayal al zazozon", tables), tables);
+    assert.deepEqual(gapsInTurn(phrase, tables, true), []);
+    assert.deepEqual(gapsInTurn(phrase, tables, false), gapsOf("zuvayal al zazozon"));
   });
 
   it("counts a failed trip in the ratchet under the keys of every reading, not only the one that failed", () => {
