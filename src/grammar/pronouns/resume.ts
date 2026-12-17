@@ -154,6 +154,29 @@ export const grammar = {
       accept: [{ text: "zazozon vehohel. zwuzehoher vowurol.", teach: true }, { text: "zalazun voguyol. zazozon dwudoguyor vayebel.", teach: true }],
       reject: [],
     },
+    // ---- *I* links to the reading that says its words (`buildHeadTerm`, read-terms.ts; `pointBackLinks`, read.ts) ----
+    // No field names *`uwe` on `-n` in any role*, as for `link.listener` (speech/turns.ts).
+    {
+      id: "link.speaker",
+      shape: "predicate",
+      slots: [{ set: "closed.pronoun", root: "uwen" }],
+      predicate: "buildHeadTerm",
+      reads: {
+        class: "link",
+        classKey: "slot:speaker",
+        classAnchor: "pronouns.md#special-pronouns",
+        classNote: "*I* (`zuwen`, `uwe` on `-n` in any role), whoever says the words it is in: inside a cite span to the reading that tells the quote, whose teller is the speaker there; anywhere else, after `darl` too, no `to`, the turn's speaker",
+      },
+      status: "allowed",
+      cite: [
+        { anchor: "here-there.md#deixis", quote: "Reported speech: after `darl`, the speaker is whoever says the whole sentence" },
+      ],
+      // A cite span's words are no words of the outer parse, which the slot check reads, so the cite form is a `differ`
+      // witness only.
+      accept: [{ text: "zalazun vezuyol darl zodozel vehohel em bluwen.", teach: true }, "zuwen vowurol."],
+      reject: [],
+      differ: [["zalazun vezuyol darl zodozel vehohel em bluwen.", "zalazun d[zodozel vehohel em bluwen] vezuyol."]],
+    },
     // ---- pronouns.md#generic-pronoun ----
     // `eye` + `-n` with `-x`, as a noun or a holder's right root (`isGenericPronoun`, src/parse/resolve.ts), in
     // `enforceWord` (src/parse/enforce-word.ts). A holder has one right root, so `rightRoots` is that root.

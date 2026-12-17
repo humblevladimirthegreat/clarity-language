@@ -279,7 +279,12 @@ export function buildHeadTerm(word: LexWord, here: Here, clause: Clause): Term {
   if (family.kind === "foreign") return { kind: "literal", word, payload: family.payload };
   if (family.kind === "writingSpan") return spanTerm(word, here);
   if (family.kind === "content" && word.ending === "n" && family.roots.length === 1) {
-    if (family.roots[0] === CLOSED.microphone) return { kind: "speaker", word, values: termValues(word) };
+    if (family.roots[0] === CLOSED.microphone) {
+      // *I* is whoever says the words it is in (here-there.md#deixis): the link finds that reading once every
+      // sentence is read (pointBackLinks).
+      here.reading.links.push(link("speaker", "slot:speaker", [word]));
+      return { kind: "speaker", word, values: termValues(word) };
+    }
     if (family.roots[0] === CLOSED.headphones) {
       // Singular *you* is the one the speaker last called (speech-moves.md#vocative), plural `zawanx` everyone the
       // speaker's calls named (collectives.md#addressing-several-people): the links find those calls once every sentence

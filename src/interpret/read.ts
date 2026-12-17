@@ -905,6 +905,21 @@ function edgeDetails(left: LeftEdge, here: Here, clause: Clause): void {
   }
 }
 
+/**
+ * A lone sake word (thanks-and-sorry.md#saying-thanks, #saying-sorry): a plain sake word in a sentence with no claim of
+ * its own is about the act before it, which met or hurt that sake, so it links to the sentence before, as a polar word
+ * does; with none before it the link has no `to`. A feeling word alone is about nothing you can point to
+ * (how-you-feel.md#feeling-no-object), so it takes none.
+ */
+function sakeActLink(reading: Reading, here: Here): void {
+  const { claim } = reading;
+  if (claim.verb || claim.predicate.length || Object.keys(claim.roles).length || claim.details.length || claim.clauses) return;
+  for (const f of reading.frames) {
+    const word = f.words[0];
+    if (f.key === "lexReading:sake" && !f.values["horizon"] && word) reading.links.push(link("sakeAct", "link:sakeAct", [word], prevTo(here)));
+  }
+}
+
 function edgeLinks(left: LeftEdge, here: Here): void {
   for (const word of left.polars) here.reading.links.push(link("polar", "edge:polar", [word], prevTo(here)));
   // One link per opening hook, in text order; each covers the next (discourse-hooks.md#discourse-placements).
@@ -989,6 +1004,7 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
       // A sentence-initial `xun` says what `xevewom` and a `vul` clause say (sentence-linkers.md#continue-x).
       if (isThenNot(body?.linker)) denyThenNot(reading, body.linker, here, true);
       if (body?.topicMarker) reading.links.push(topicLink(body.topicMarker));
+      sakeActLink(reading, here);
       if (!firstOf.has(ui)) firstOf.set(ui, reading);
       out.push(reading);
     });
@@ -1120,6 +1136,9 @@ function seriesOf(word: LexWord | undefined): string {
  * - A call on the listener root (`yawanx`, collectives.md#vocatives-y) calls the people already addressed and names
  *   no one: its party is a listener term with a link of its own, which resolves as the word's does in a role, and no
  *   *you* resolves to it.
+ * - *I* (`zuwen`, `bluwen`) is whoever says the words it is in (here-there.md#deixis): inside a cite span `to` the
+ *   reading that tells the innermost quote, whose teller it is ("the quoted person"); anywhere else, after `darl` too,
+ *   no `to`: the turn's speaker ("whoever says the whole sentence").
  */
 function pointBackLinks(sentences: Reading[], ctx: Ctx, speakers: readonly string[] = [], goodbyes: ReadonlySet<ReadingId> = new Set()): void {
   const byId = new Map(allReadings(sentences).map((r) => [r.id, r]));
@@ -1191,8 +1210,16 @@ function pointBackLinks(sentences: Reading[], ctx: Ctx, speakers: readonly strin
     const base = { kind: l.kind, key: l.key, anchor: l.anchor, words: l.words };
     remade.set(l, named.length ? named.map(({ s, frame }) => ({ ...base, to: s.id, frame })) : [others.length ? { ...base, speakers: others } : base]);
   };
+  // *I* in a quote: the reading that holds the innermost quote it is in; anywhere else no `to`, the turn's speaker.
+  const speakerLink = (l: Link, reading: Reading): void => {
+    const steps = reading.id.split("/");
+    let quote = -1;
+    steps.forEach((step, at) => void (at > 0 && step.startsWith("q") && (quote = at)));
+    if (quote > 0) l.to = steps.slice(0, quote).join("/");
+    else delete l.to;
+  };
   // A stand-in on `-rth`: the most recent content of its vowel's kind.
-  const standInBackLink = (l: Link, sentence: Reading, before: Reading[]): void => {
+  const standInBackLink =(l: Link, sentence: Reading, before: Reading[]): void => {
     const vowel = seriesOf(l.words[0]);
     const found = earlierFor("standInBack", sentence, before).flatMap(contents).find((c) => c.vowel === vowel);
     if (found) l.to = found.id;
@@ -1223,6 +1250,7 @@ function pointBackLinks(sentences: Reading[], ctx: Ctx, speakers: readonly strin
     const remade = new Map<Link, Link[]>();
     for (const { l, kinds, reading } of links) {
       if (l.kind === "listener" && outside("listener", kinds)) listenerLink(l, reading, sentence, before, talking, others);
+      if (l.kind === "speaker") speakerLink(l, reading);
       if (l.kind === "addressees" && outside("addressees", kinds)) addresseeLinks(l, reading, sentence, before, others, remade);
       if (l.kind === "standInBack" && outside("standInBack", kinds)) standInBackLink(l, sentence, before);
       if (l.kind === "hookResume" && outside("hookResume", kinds)) hookResumeLink(l);

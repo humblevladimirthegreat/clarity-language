@@ -137,7 +137,7 @@ export const grammar = {
           title: "A motive word on a clause, alone or under a holder",
           keys: "`lexReading:sake` on `/th/` (frame:sake), stance vowel `o`, `a` or `u`",
           anchors: "`for-a-sake.md#sake-preference`, `for-a-sake.md#whose-stake`, `holder.md#holder-plans-and-motives`",
-          program: "Alone: row 1 and `holds(sake(T, Who, S, V, E)) :- on(Id).`, `T` the claim's term, the root, stance vowel and ending as row 48 writes them, `Who` the `bl-` party after the sake word, else the turn's speaker (`zazozon vezuyol thawethom.`: `sake(ezuyo(z(azozo)),sp(\"a\"),awe,\"o\",m)`). Under a holder's plain view, stated with a seam channel or carried: *Holders* row 1 and `holds(view(H, sake(T, Who, S, V, E))) :- on(Id).`, `Who` the party, else `H`, never `holds(T)`; the seam channel stays `via` data. Your attitude (row 54) or MIRATIVE (row 71) beside your own motive word goes to the notes, and `uom` and its stance beside it mark the claim as row 63 does (`zazozon vowurol uom thagom thudathum blalazun.`). Prescription (`the`, row 77 alone), `hual` after the motive word, a sake word in a list or with details, MAY or a hinge beside it, MAY as the seam word, a say word, your own channel, a list claim, and a motive word with no claim (`thawethum blawan.`) stay left",
+          program: "Alone: row 1 and `holds(sake(T, Who, S, V, E)) :- on(Id).`, `T` the claim's term, the root, stance vowel and ending as row 48 writes them, `Who` the `bl-` party after the sake word, else the turn's speaker (`zazozon vezuyol thawethom.`: `sake(ezuyo(z(azozo)),sp(\"a\"),awe,\"o\",m)`). Under a holder's plain view, stated with a seam channel or carried: *Holders* row 1 and `holds(view(H, sake(T, Who, S, V, E))) :- on(Id).`, `Who` the party, else `H`, never `holds(T)`; the seam channel stays `via` data. Your attitude (row 54) or MIRATIVE (row 71) beside your own motive word goes to the notes, and `uom` and its stance beside it mark the claim as row 63 does (`zazozon vowurol uom thagom thudathum blalazun.`). Prescription (`the`, row 77 alone), `hual` after the motive word, a sake word in a list or with details, MAY or a hinge beside it, MAY as the seam word, a say word, your own channel, and a list claim stay left. A lone met or unmet word with no claim (thanks `thawetham.`, sorry `thawethum blawan.`, thanks-and-sorry.md): `holds(sake(T, Who, S, V, E)) :- on(Id).`, `T` the plain term of the sentence its `link:sakeAct` link points to, `Who` as above; with no sentence before, it claims nothing and goes to the notes, and after a sentence with no plain term it stays left",
         },
       },
       status: "allowed",
@@ -159,6 +159,31 @@ export const grammar = {
       reject: [],
       // Without the stance vowel the root keeps its everyday sense.
       differ: [["zazozon vezuyol thuwatham.", "zazozon vezuyol thuwam."]],
+    },
+    // ---- a lone sake word: the act before it, and whose stake (`sakeActLink`, read.ts; `takesParty`, read-context.ts) ----
+    // No slot field holds a sentence with no claim, nor the `bl-` word after the sake word, as for `reading.feelingStake`
+    // (feelings/more.ts).
+    {
+      id: "link.sakeAct",
+      shape: "predicate",
+      slots: [{ letters: ["th"], reading: ["sake"] }],
+      predicate: "sakeActLink",
+      reads: {
+        class: "link",
+        classKey: "link:sakeAct",
+        classNote: "A plain sake word alone, with no claim (thanks `thawetham.`, sorry `thawethum blawan.`), to the sentence before it, the act that met or hurt the sake; with none before it, no `to`. A `bl-` word right after the sake word is whose stake it is (the sake frame's `party`), else the speaker's",
+      },
+      status: "allowed",
+      cite: [
+        { anchor: "thanks-and-sorry.md#saying-thanks", quote: "Thanks = a lone `/th/` sake word with stance vowel `a` (a met word): a whole sentence saying your sake is met, said to the one who acted." },
+        { anchor: "thanks-and-sorry.md#saying-sorry", quote: "Sorry = a `/th/` sake word with stance vowel `u` (an unmet word) + a `bl-` word right after it naming whose sake was hurt; the person you're talking to = `blawan`: `thawethum blawan.` No `bl-` word → your own sake unmet: `thawethum.` (that hurt my sense of connection)." },
+        { anchor: "thanks-and-sorry.md#saying-sorry", quote: "The `bl-` word can name anyone: `thawethum blalazun.` = a harm to Alazun, even told to someone else." },
+        { anchor: "thanks-and-sorry.md#saying-sorry", quote: "Met word + `bl-` person ≠ thanks: `thawetham blalazun.` = the act met Alazun's sake (*Alazun appreciated it*)." },
+      ],
+      accept: [{ text: "thawetham.", teach: true }, { text: "thawethum.", teach: true }, { text: "thawethum blawan.", teach: true }, { text: "thawethum blalazun.", teach: true }, { text: "thawetham blalazun.", teach: true }],
+      reject: [],
+      // The `bl-` word says whose stake it is.
+      differ: [["thawethum.", "thawethum blawan."], ["thawetham.", "thawetham blalazun."]],
     },
     // ---- the stance vowel and the ending (`SAKE_FEATURE_CONSTRUCTIONS`): written one by one, since a set row would
     // also write the `e` and `o` stances (the stances file's) and `emotion` (how-you-feel.md) ----

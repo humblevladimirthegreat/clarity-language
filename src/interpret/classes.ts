@@ -144,6 +144,8 @@ const OTHER_TABLE: Record<string, FromRows> = {
   "slot:boundJoin": FROM_ROWS,
   "slot:tag": FROM_ROWS,
   "slot:listener": FROM_ROWS,
+  "slot:speaker": FROM_ROWS,
+  "link:sakeAct": FROM_ROWS,
   "slot:addressees": FROM_ROWS,
   "slot:dependent": FROM_ROWS,
   "edge:polar": FROM_ROWS,

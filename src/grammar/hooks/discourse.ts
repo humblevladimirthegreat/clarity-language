@@ -629,8 +629,6 @@ export const grammar = {
       { anchor: "here-there.md#deixis", quote: "Prefer a name as the landmark when known (`em blazozon`); speaker / listener when the conversation role matters or there is no name. vs `el blar` *somewhere*: which place is left unsaid.", why: "advice on choosing a landmark, and a gloss of `el blar`; both forms parse" },
       { anchor: "here-there.md#deixis", quote: "Near miss: *that dog* already mentioned = resume `-r` (`zodozer vezuvel.`), no place phrase (`zodozel em blawan vezuvel.` = the dog by you).", why: "a pointer to resume `-r`, which pronouns.md teaches; no form is ruled out" },
     ],
-    pending: [
-      { anchor: "here-there.md#deixis", quote: "Reported speech: after `darl`, the speaker is whoever says the whole sentence", why: "the reader gives `bluwen` the same bare *speaker* landmark after `darl` and inside a cite span, linked to no one in either; no field states that a cite span's speaker is the quoted person" },
-    ],
+    pending: [],
   },
 } satisfies GrammarFile;

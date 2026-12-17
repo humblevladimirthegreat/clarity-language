@@ -290,6 +290,11 @@ export type LinkKind =
   | "pairing"
   | "answer"
   | "polar"
+  /**
+   * A plain sake word alone, with no claim (thanks-and-sorry.md#saying-thanks, #saying-sorry), to the sentence before
+   * it, the act whose sake it says was met or hurt; with no sentence before it, no `to`.
+   */
+  | "sakeAct"
   | "tag"
   | "topic"
   /** A hinge's condition or a channel's grounds in the next sentence (`blarl`, `barl`). */
@@ -300,6 +305,11 @@ export type LinkKind =
   | "supposition"
   /** Singular *you* (`zawan`) to the call that settles who it is: the speaker's latest call, the `listener` discourse slot. */
   | "listener"
+  /**
+   * *I* (`zuwen`, `bluwen`), whoever says the words it is in (here-there.md#deixis): inside a cite span to the reading
+   * that tells the quote, whose teller the quoted person is; anywhere else, after `darl` too, no `to`: the turn's speaker.
+   */
+  | "speaker"
   /** Plural *you* (`zawanx`) to one call that names someone it covers, the `addressees` discourse slot; one link per call. */
   | "addressees";
 

@@ -20,7 +20,7 @@ import { besidePair, readingPair } from "./translate-pairs.js";
 import type { Ctx, Frames, Why } from "./translate-types.js";
 import { type Translator } from "./translate.js";
 import { readingParts } from "./translate-steps.js";
-import type { Detail, Frame, Reading, Term } from "./types.js";
+import type { Detail, Frame, Link, Reading, Term } from "./types.js";
 
 export type SakeClaim = { thing: Term; detail: Detail; frame: Frame };
 
@@ -102,6 +102,49 @@ export function prescriptionRow(tr: Translator, reading: Reading, f: Frame): voi
 
 /** Row 58's stance vowels: met, unmet and preference (`e`, prescription, is row 77's). */
 const MOTIVE_VOWELS: ReadonlySet<string> = new Set(["o", "a", "u"]);
+
+/** A lone sake word row 58 takes: its sake frame and its link to the sentence before. */
+export type LoneSake = { frame: Frame; link: Link };
+
+/**
+ * Row 58's lone sake word (thanks-and-sorry.md#saying-thanks, #saying-sorry): a reading with no claim whose one frame
+ * is a met or unmet sake word on `/th/` with no values, content or details beyond its own (calls beside it), whose
+ * `sakeAct` link points to the sentence before; its other links only the `bl-` party's. Undefined for any other.
+ */
+export function loneSakeOf(reading: Reading): LoneSake | undefined {
+  if (reading.unread.length || reading.stanceLists?.length || !isEmptyClaim(reading.claim)) return undefined;
+  const sakes = reading.frames.filter((f) => f.key !== "edge:vocative");
+  const frame = sakes.length === 1 ? sakes[0] : undefined;
+  if (!frame || frame.key !== "lexReading:sake" || !frame.values["root"] || !frame.values["ending"] || !["a", "u"].includes(frame.values["stanceVowel"] ?? "")) return undefined;
+  if (!Object.keys(frame.values).every((k) => SAKE_VALUES.has(k)) || frame.content?.length || frame.hosted || frame.inner?.length || frame.details?.length) return undefined;
+  const link = reading.links.find((l) => l.kind === "sakeAct" && l.words[0] === frame.words[0]);
+  const party = frame.party && "word" in frame.party ? frame.party.word : undefined;
+  if (!link || reading.links.some((l) => l !== link && !(party && l.words.includes(party)))) return undefined;
+  return { frame, link };
+}
+
+/**
+ * Row 58's rules for a lone sake word: `holds(sake(T, Who, Sake, Stance, Ending)) :- on(Id).`, `T` the sentence
+ * before's plain term (as *therefore*'s `cause` takes it), `Who` the `bl-` party after the sake word, else the turn's
+ * speaker, and no pool, as row 58 pools none. With no sentence before (the link has no `to`), the word claims nothing,
+ * as a polar word with no reading before it: the frame goes to the notes. A sentence before with no plain term leaves it.
+ */
+export function loneSakeRow(tr: Translator, reading: Reading, s: LoneSake): void {
+  const id = str(reading.id);
+  const out: string[] = [];
+  const ctx: Ctx = { reading, id, subst: new Map(), asserted: true, out };
+  const act = s.link.to ? tr.plainTerms.get(s.link.to) : undefined;
+  if (s.link.to && !act) return tr.leave(reading, { construction: s.frame.construction, key: s.frame.key, reason: "noRow" });
+  const { root, stanceVowel, ending } = s.frame.values;
+  // The party is read either way, so the links that say who it is are used.
+  const who = s.frame.party ? tr.term(s.frame.party, "b", ctx) : tr.speaker(reading);
+  if (act) tr.rule(ctx, `sake(${act},${who},${name(root!)},${name(stanceVowel!)},${name(ending!)})`, []);
+  else tr.notes.push({ reading: reading.id, frame: s.frame });
+  tr.use(s.link, ...reading.frames);
+  if (!accountReading(tr, reading, readingParts(reading))) return;
+  tr.readings.push(reading.id);
+  tr.lines.push(`% ${reading.id}`, `on(${id}).`, ...out);
+}
 
 /**
  * Row 58 (for-a-sake.md#sake-preference, #whose-stake, holder.md#holder-plans-and-motives): a motive word, a sake word
