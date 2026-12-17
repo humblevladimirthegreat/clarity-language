@@ -72,7 +72,7 @@ export const grammar = {
         { anchor: "collectives.md#verbs-v", quote: "So a plain `-r` resume after a collective verb resumes the action only, and leaves open whether the new subject sang together or separately:" },
         { anchor: "collectives.md#intermediate-fix-it", quote: "**-x** on the noun says who is in the group; on the verb it only says Ahelan sang jointly." },
       ],
-      accept: [{ text: "zazozonx vozuyelx.", teach: true }, { text: "zazozon vozuyelx.", teach: true }, { text: "zuvayal vowurolx.", teach: true }],
+      accept: [{ text: "zazozonx vozuyelx.", teach: true }, { text: "zazozon vozuyelx.", teach: true }, { text: "zuvayal vowurolx.", teach: true }, { text: "zahelan vozuyelx.", teach: true }],
       reject: [],
       differ: [
         ["zazozon vozuyelx. zalazun vozuyer.", "zazozon vozuyelx. zalazun vozuyerx."],

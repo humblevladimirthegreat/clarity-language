@@ -229,7 +229,7 @@ export const grammar = {
         { anchor: "same-role-words.md#same-role-like", quote: "[`hewel`](/relations#like-nothing-else) has the same `-l` and also shuts out every model but B." },
         { anchor: "same-role-words.md#same-role-like", quote: "Ahelan is only what the walk is compared to, so the sentence doesn't say Ahelan walks:" },
       ],
-      accept: [{ text: "zazozon hewel bladozal vowurol.", teach: true }, "zazozon zalazun zal hewel vowurol."],
+      accept: [{ text: "zazozon hewel bladozal vowurol.", teach: true }, "zazozon zalazun zal hewel vowurol.", { text: "zazozon hewel blahelan vowurol.", teach: true }],
       reject: [],
     },
     {

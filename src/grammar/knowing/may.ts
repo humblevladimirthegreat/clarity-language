@@ -21,7 +21,7 @@ export const grammar = {
         { anchor: "knowing.md#follow-up-endings-may", quote: "There are three follow-ups, on `-l`, `-m` and `-r`." },
         { anchor: "knowing.md#follow-up-endings-may", quote: "MAY goes on a yes/no question too, a sentence that starts with `yel`." },
       ],
-      accept: ["zahelan th{member} vagamul.", "yel zazozon vabuvul th{member} dalazun."],
+      accept: ["zahelan th{member} vagamul.", "yel zazozon vabuvul th{member} dalazun.", { text: "zahelan thomal vagamul.", teach: true }],
       reject: [],
       // each member against every other
       differ: [["zahelan th{member} vagamul.", "zahelan th{other} vagamul."]],

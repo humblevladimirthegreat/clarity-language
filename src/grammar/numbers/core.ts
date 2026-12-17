@@ -33,7 +33,7 @@ export const grammar = {
         { anchor: "numbers.md#counts", quote: "Any count, however long, is a single word:" },
         { anchor: "numbers.md#ordinals", quote: "When `r` comes right after the role letter, the word is a number: no other word has a consonant there." },
       ],
-      accept: ["zalazun dragel vayebel.", "h_15,30 zazozon vowurol."],
+      accept: ["zalazun dragel vayebel.", "h_15,30 zazozon vowurol.", { text: "zanal grodol vuzuvem.", teach: true }, { text: "zogozelx gragel vuzuvem.", teach: true }],
       reject: [],
     },
     // The `number.*` ids are trace marks of `numberFeatures` (construction-trace.ts): no rejection, and the parser runs
@@ -47,7 +47,7 @@ export const grammar = {
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.scalarPos" }],
       status: "allowed",
       cite: { anchor: "numbers.md#counts", quote: "To say how many of a thing there are, put a number word after the noun, in the same place as other adjectives (`/ɡ/`)." },
-      accept: ["zalazun dragel vayebel.", "hragel zazozon vowurol."],
+      accept: ["zalazun dragel vayebel.", "hragel zazozon vowurol.", { text: "zogozelx gragel vuzuvem.", teach: true }],
       reject: [],
     },
     {

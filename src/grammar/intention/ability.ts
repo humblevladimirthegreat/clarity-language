@@ -69,7 +69,7 @@ export const grammar = {
         { anchor: "can-and-cant.md#ability", quote: "That vowel is the **ability vowel**." },
         { anchor: "can-and-cant.md#ability-fallback", quote: "With no single root to put `x` into, write the special word **`oda`** with the same `x`, vowel, and ending as a verb: on `/h/` when it is about the whole clause, or on `/w/` immediately before the adjective it grades." },
       ],
-      accept: [{ text: "zazozon hodaxol.", teach: true }, { text: "zazozon vozuyexol.", teach: true }, { text: "zazozon dogozel wodaxam guzemel vayebel.", teach: true }],
+      accept: [{ text: "zazozon hodaxol.", teach: true }, { text: "zazozon vozuyexol.", teach: true }, { text: "zazozon dogozel wodaxam guzemel vayebel.", teach: true }, { text: "zazozon vozuyexal.", teach: true }],
       reject: [],
     },
     // A role compound takes ability only on `/ɡ/`: the word grammar gives no word on another letter (no rejection id).

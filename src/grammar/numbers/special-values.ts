@@ -72,7 +72,7 @@ export const grammar = {
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "exp.shortfall" }],
       status: "allowed",
       cite: { anchor: "special-values.md#special-referential", quote: "`gruwul` is the last of the six: the negative marker `ru` plus the digitless negative exponent `wu`, with no mantissa." },
-      accept: ["zazozon gruwul vayebel."],
+      accept: ["zazozon gruwul vayebel.", { text: "zazozon thevum blruwul vowurol.", teach: true }],
       reject: [],
     },
 

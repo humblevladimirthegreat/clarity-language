@@ -19,7 +19,7 @@ export const grammar = {
         { anchor: "digitless-exponents.md#exponents", quote: "With an exponent only and no mantissa, say `wa` / `wu` and the exponent digits, with no `ya`." },
         { anchor: "generations.md#generation-counting", quote: "With no mantissa there's no `ya` either." },
       ],
-      accept: ["zogozelx g+5e3,860 vuzuvem.", "zogozelx grawabadoyadorel vuzuvem."],
+      accept: ["zogozelx g+5e3,860 vuzuvem.", "zogozelx grawabadoyadorel vuzuvem.", { text: "zeyel g#3e2 vowurol.", teach: true }, { text: "zogozelx g+4e6 vuzuvem.", teach: true }],
       // `ya` with no mantissa after it: the word grammar gives no word.
       reject: ["zazozon grawageyal vayebel.", "zalazun growamoyal vowurol."],
     },

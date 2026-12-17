@@ -22,7 +22,7 @@ export const grammar = {
         { anchor: "roles.md#role-compounds", quote: "It is never one piece of another compound." },
         { anchor: "roles.md#the-extra-b-party-b", quote: "With `-l`, `-m`, or `-n`, the word is *any* such participant: someone who does it, something it acts on or makes, someone told." },
       ],
-      accept: [{ text: "zwuzeduyol veruvol.", teach: true }, { text: "zazozon dwuzeduyol vayebel.", teach: true }, "zwuzonumul vezuvel.", "zalazun dwozebebun vayebel."],
+      accept: [{ text: "zwuzeduyol veruvol.", teach: true }, { text: "zazozon dwuzeduyol vayebel.", teach: true }, "zwuzonumul vezuvel.", "zalazun dwozebebun vayebel.", { text: "zazozon vezuyol. zwubezuyor veruvol.", teach: true }],
       reject: ["zodozwuzeduyol vezuvel."],
     },
 
@@ -77,7 +77,7 @@ export const grammar = {
         { anchor: "roles.md#one-time-or-a-practice", quote: "With `u`, the word never claims a practice, so one fight is enough for the first sentence below." },
         { anchor: "roles.md#saying-someone-does-it", quote: "With `u`, the word says only that they do it, with no claim about how often." },
       ],
-      accept: [{ text: "zwuzuvuvul vezuvel.", teach: true }, { text: "zazozon gwuzeduyol.", teach: true }],
+      accept: [{ text: "zwuzuvuvul vezuvel.", teach: true }, { text: "zazozon gwuzeduyol.", teach: true }, { text: "zwuzeduyol veruvol.", teach: true }],
       reject: [],
     },
     {
@@ -122,7 +122,7 @@ export const grammar = {
         { anchor: "roles.md#the-extra-b-party-b", quote: "`-r` points back to the latest verb, event noun, or relation with that whole stem (including a stem already inside a role compound) and names *this instance*; with nothing earlier to match, it names the participant of an event the listener already knows." },
         { anchor: "roles.md#beginner-english-to-ageben", quote: "With no earlier building in the conversation, **`-r`** points at the building you both already know." },
       ],
-      accept: [{ text: "zwuzeduyor vezuvel.", teach: true }, { text: "zwuzoguyor vezuvel.", teach: true }],
+      accept: [{ text: "zwuzeduyor vezuvel.", teach: true }, { text: "zwuzoguyor vezuvel.", teach: true }, { text: "zwubezuyor veruvol.", teach: true }],
       reject: [],
     },
 

@@ -86,6 +86,7 @@ export const grammar = {
         { text: "zodozer gelazem. vul.", teach: true },
         { text: "zazozon el blohahal. vul.", teach: true },
         "zalazun d[zazozon vozuyel] varuyol. hal.",
+        { text: "yel zahelan vudurul theyomazozon. zalazun.", teach: true },
       ],
       reject: [],
       same: [

@@ -254,7 +254,7 @@ export const grammar = {
         { anchor: "already-still-yet.md#stage-of-change", quote: "The other three words, *already*, *not yet*, and *no longer*, work the same way." },
         { anchor: "already-still-yet.md#stage-of-change", quote: "On its own role letter a mood word covers the whole clause; on `/w/` right before one `/ɡ/` adjective, it covers only that adjective." },
       ],
-      accept: ["zazozon dogozel w{member} guzemel vayebel."],
+      accept: ["zazozon dogozel w{member} guzemel vayebel.", { text: "zazozon dogozel wawum guzemel vayebel.", teach: true }],
       reject: [],
       // each member against every other
       differ: [["zazozon dogozel w{member} guzemel vayebel.", "zazozon dogozel w{other} guzemel vayebel."]],

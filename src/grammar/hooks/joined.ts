@@ -411,7 +411,7 @@ export const grammar = {
         { anchor: "hooked-joins.md#hooked-joins-endings", quote: "The hook's ending and the join's ending are separate choices, written in separate places" },
         { anchor: "hooked-joins.md#hooked-joins-clause", quote: "You can tell the two apart by what follows `x`, which is a root in a prefix and only vowels and an ending in a hooked join." },
       ],
-      accept: [{ text: "zexual blohahal vezuvel.", teach: true }, "zemxual blohahal vezuvel.", "zuoxual bluwen vezuvel.", { text: "zaxual bluzahal vezuvel el blohahal.", teach: true }],
+      accept: [{ text: "zexual blohahal vezuvel.", teach: true }, "zemxual blohahal vezuvel.", "zuoxual bluwen vezuvel.", { text: "zaxual bluzahal vezuvel el blohahal.", teach: true }, { text: "zawan vebal huxal blarl zayan vavobol al blohahal.", teach: true }, { text: "doxar bluwen vuzuvem.", teach: true }, { text: "zexar bledohel vehohel.", teach: true }],
       reject: [],
       differ: [["zexual blohahal vezuvel.", "zemxual blohahal vezuvel."]],
     },

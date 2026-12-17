@@ -93,7 +93,7 @@ export const grammar = {
         { anchor: "clause.md#adjective-detail-w", quote: "put a word marked with `/w/` immediately before the adjective." },
         { anchor: "clause.md#adverbs-h", quote: "A `/w/` word goes before an adverb as it does before an adjective, so `welazem hadurom` is *very hastily*." },
       ],
-      accept: ["zodozel welazem hadurom vowurol."],
+      accept: ["zodozel welazem hadurom vowurol.", { text: "welazem hadurom", teach: true }],
       reject: [],
       differ: [["zodozel welazem hadurom vowurol.", "zodozel hadurom vowurol."]],
     },

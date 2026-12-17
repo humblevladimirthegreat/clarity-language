@@ -285,7 +285,7 @@ export const grammar = {
         { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
         { anchor: "conversation-length.md#conversation-length", quote: "A name with this vowel is a **bid**: your offer of how much time you have." },
       ],
-      accept: [{ text: "azozon.", teach: true }, "alahexon."],
+      accept: [{ text: "azozon.", teach: true }, "alahexon.", { text: "aloxon golowon.", teach: true }],
       reject: [],
     },
     // ---- word-endings.md#citation-forms ----

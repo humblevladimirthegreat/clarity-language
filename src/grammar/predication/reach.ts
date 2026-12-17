@@ -198,7 +198,7 @@ export const grammar = {
         { anchor: "label-seams.md#reach-relative", quote: "On a [role compound](roles.md#one-time-or-a-practice) the same vowel goes after `w`: `gwezeduyol blalazun` is *is a teacher to Alazun*." },
         { anchor: "label-seams.md#reach-role", quote: "A [role compound](roles.md#role-compounds) takes the same four vowels, written right after `w`." },
       ],
-      accept: ["zazozon gwezeduyol blalazun."],
+      accept: ["zazozon gwezeduyol blalazun.", { text: "gwezeduyol blalazun", teach: true }],
       reject: [],
     },
     {

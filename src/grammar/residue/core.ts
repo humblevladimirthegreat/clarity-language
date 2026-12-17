@@ -124,7 +124,7 @@ export const grammar = {
         { anchor: "notional.md#follow-up-endings-notional", quote: "an imagined scene is not something the event could go against" },
         { anchor: "review-intermediate.md#intermediate-pick-one", quote: "**`-m`** pictures the walking with no further purpose; **`theyul`** would be a rehearsal, to prepare for walking." },
       ],
-      accept: ["zahelan th{member} vozuyel."],
+      accept: ["zahelan th{member} vozuyel.", { text: "zalazun theyum vowurol.", teach: true }, { text: "zazozon theyum vowurol.", teach: true }, { text: "zahelan theyul vozuyel.", teach: true }],
       reject: [{ text: "zazozon vowurol uom th{member}.", rejection: "zoneKind" }],
       // each member against every other, and against the plain claim
       differ: [

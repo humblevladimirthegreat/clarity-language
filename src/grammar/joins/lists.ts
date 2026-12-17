@@ -26,7 +26,7 @@ export const grammar = {
         { anchor: "joins.md#joins", quote: "The join's vowel says how the items combine" },
         { anchor: "joins.md#joins", quote: "The join starts with the same role letter as the items" },
       ],
-      accept: ["zazozon zalazun z{member}l vowurol."],
+      accept: ["zazozon zalazun z{member}l vowurol.", { text: "zodozel zogozel zal", teach: true }],
       reject: [],
       // each member against every other
       differ: [["zazozon zalazun z{member}l vowurol.", "zazozon zalazun z{other}l vowurol."]],
@@ -192,7 +192,7 @@ export const grammar = {
         { anchor: "joins.md#joins", quote: "The join starts with the same role letter as the items (`z` for subjects, `v` for verbs, `x` for whole clauses)." },
         { anchor: "joins.md#and-lists-a", quote: "Its first letter matches theirs, so two `/z/` nouns close with a `z` join and two `/v/` verbs with a `v` join." },
       ],
-      accept: ["zodozel zogozel zal vowurol.", "zazozon vowurol veruvol vam.", "zazozon gamahum gul."],
+      accept: ["zodozel zogozel zal vowurol.", "zazozon vowurol veruvol vam.", "zazozon gamahum gul.", { text: "zodozel zogozel zal", teach: true }],
       reject: [],
     },
     {
@@ -207,7 +207,7 @@ export const grammar = {
         { anchor: "joins.md#right-close", quote: "because the join is the only word that says how the items combine" },
         { anchor: "joins.md#joins", quote: "That last word is how you know the list has ended." },
       ],
-      accept: ["zodozel zogozel zal vowurol.", "zazozon vowurol veruvol vam."],
+      accept: ["zodozel zogozel zal vowurol.", "zazozon vowurol veruvol vam.", { text: "zodozel zogozel zal", teach: true }, { text: "zazozon dodozel dogozel dal vayebel.", teach: true }],
       reject: [],
     },
 
@@ -231,7 +231,7 @@ export const grammar = {
       },
       status: "allowed",
       cite: { anchor: "joins.md#and-lists-a", quote: "English puts *and* between the items, but here the join comes once, after the last one." },
-      accept: ["zodozel zogozel zal vowurol.", "zazozon zal zalazun zal vowurol."],
+      accept: ["zodozel zogozel zal vowurol.", "zazozon zal zalazun zal vowurol.", { text: "zodozel zogozel zal", teach: true }],
       reject: [],
     },
     {
@@ -276,7 +276,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "unit:np", classAnchor: "clause.md#who-acts-and-the-action" },
       status: "allowed",
       cite: { anchor: "joins.md#and-lists-a", quote: "To say *and*, write every item" },
-      accept: ["zodozel zogozel zal vowurol."],
+      accept: ["zodozel zogozel zal vowurol.", { text: "zodozel zogozel zal", teach: true }],
       reject: [],
     },
     {
@@ -310,7 +310,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "wordFamily:joinMarker", classAnchor: "joins.md#right-close" },
       status: "allowed",
       cite: { anchor: "joins.md#and-lists-a", quote: "English puts *and* between the items, but here the join comes once, after the last one." },
-      accept: ["zodozel zogozel zal vowurol.", "zazozon zalazun zam vowurol."],
+      accept: ["zodozel zogozel zal vowurol.", "zazozon zalazun zam vowurol.", { text: "zodozel zogozel zal", teach: true }],
       reject: [{ text: "zal zazozon zalazun vowurol.", rejection: "leftFence" }],
     },
     {
@@ -345,7 +345,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "wordFamily:joinMarker", classAnchor: "joins.md#right-close" },
       status: "allowed",
       cite: { anchor: "joins.md#and-lists-a", quote: "two `/z/` nouns close with a `z` join" },
-      accept: ["zodozel zogozel zal vowurol."],
+      accept: ["zodozel zogozel zal vowurol.", { text: "zodozel zogozel zal", teach: true }],
       reject: [],
     },
     {
@@ -424,7 +424,7 @@ export const grammar = {
       },
       status: "allowed",
       cite: { anchor: "joins.md#and-lists-a", quote: "Names and verbs list the same way" },
-      accept: ["zazozon vowurol veruvol vam.", "zazozon vowurol vul."],
+      accept: ["zazozon vowurol veruvol vam.", "zazozon vowurol vul.", { text: "vowurol veruvol vam.", teach: true }],
       reject: [],
     },
     {
@@ -436,7 +436,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "wordFamily:joinMarker", classAnchor: "joins.md#right-close" },
       status: "allowed",
       cite: { anchor: "joins.md#and-lists-a", quote: "two `/v/` verbs with a `v` join" },
-      accept: ["zazozon vowurol veruvol vam."],
+      accept: ["zazozon vowurol veruvol vam.", { text: "vowurol veruvol vam.", teach: true }],
       reject: [],
     },
     {
@@ -447,7 +447,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "wordFamily:joinMarker", classAnchor: "joins.md#right-close" },
       status: "allowed",
       cite: { anchor: "joins.md#and-lists-a", quote: "two `/v/` verbs with a `v` join" },
-      accept: ["zazozon vowurol veruvol vam.", "zazozon vowurol vul."],
+      accept: ["zazozon vowurol veruvol vam.", "zazozon vowurol vul.", { text: "vowurol veruvol vam.", teach: true }],
       reject: [],
     },
 
@@ -467,7 +467,7 @@ export const grammar = {
         { anchor: "joins.md#right-close", quote: "A row of them needs no join, because each one describes on its own ([adjectives](clause.md#adjectives-ɡ)), so with them only the join shows a list." },
         { anchor: "joins.md#negation-u", quote: "`gamahum gul`" },
       ],
-      accept: ["zazozon gamahum gul.", "zazozon gamahum gezamel gal."],
+      accept: ["zazozon gamahum gul.", "zazozon gamahum gezamel gal.", { text: "gamahum gul", teach: true }],
       reject: [],
     },
     {
@@ -488,7 +488,7 @@ export const grammar = {
         { anchor: "joins.md#right-close", quote: "A row of them needs no join, because each one describes on its own ([adjectives](clause.md#adjectives-ɡ)), so with them only the join shows a list." },
         { anchor: "joins.md#negation-u", quote: "`gamahum gul`" },
       ],
-      accept: ["zazozon gamahum gul.", "zazozon gamahum gezamel gal."],
+      accept: ["zazozon gamahum gul.", "zazozon gamahum gezamel gal.", { text: "gamahum gul", teach: true }],
       reject: [],
     },
     {
@@ -503,7 +503,7 @@ export const grammar = {
         { anchor: "joins.md#right-close", quote: "A row of them needs no join, because each one describes on its own ([adjectives](clause.md#adjectives-ɡ)), so with them only the join shows a list." },
         { anchor: "joins.md#negation-u", quote: "`gamahum gul`" },
       ],
-      accept: ["zazozon gamahum gul.", "zazozon gamahum gezamel gal."],
+      accept: ["zazozon gamahum gul.", "zazozon gamahum gezamel gal.", { text: "gamahum gul", teach: true }],
       reject: [],
     },
     {
@@ -527,7 +527,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "wordFamily:joinMarker", classAnchor: "joins.md#right-close" },
       status: "allowed",
       cite: { anchor: "joins.md#negation-u", quote: "`gamahum gul`" },
-      accept: ["zazozon gamahum gul.", "zazozon gamahum gezamel gal."],
+      accept: ["zazozon gamahum gul.", "zazozon gamahum gezamel gal.", { text: "gamahum gul", teach: true }],
       reject: [],
     },
 

@@ -139,6 +139,7 @@ export const grammar = {
         "zazozon han blalazun blahelan bal vowurol.",
         "zazozon hewem blalazun blahelan bal vozuyel.",
         "zazozon thahum blalazun blahelan bal vowurol.",
+        { text: "zalazun vehohel hedam bledavol blezahol bal.", teach: true },
       ],
       reject: [
         { text: "zazozon han blalazun blahelan vowurol.", rejection: "blNoHost" },
@@ -164,7 +165,7 @@ export const grammar = {
       },
       status: "allowed",
       cite: { anchor: "locative-relations.md#locative-relations", quote: "Everything in `bl-` after the relation word counts as one landmark" },
-      accept: ["zugedal gan bluwedal blugedam bal.", "zodozel gewem blalazun blahelan bal."],
+      accept: ["zugedal gan bluwedal blugedam bal.", "zodozel gewem blalazun blahelan bal.", { text: "zazozon gedam bledavol blezahol bal vehohel.", teach: true }],
       reject: [
         { text: "zugedal gan bluwedal blugedam.", rejection: "blNoHost" },
         { text: "zugedal gan bluwedal blugedam bal blumudel.", rejection: "blNoHost" },
@@ -180,7 +181,7 @@ export const grammar = {
       placement: { scope: "list", positions: [{ name: "members", slot: { letters: ["b"] }, min: 0 }] },
       status: "allowed",
       cite: { anchor: "locative-relations.md#locative-relations", quote: "each item takes `bl-`" },
-      accept: ["zugedal gan bluwedal blugedam bal.", "zugedal gan bluwedal blugedam blumudel bal."],
+      accept: ["zugedal gan bluwedal blugedam bal.", "zugedal gan bluwedal blugedam blumudel bal.", { text: "zalazun vehohel hedam bledavol blezahol bal.", teach: true }],
       reject: [{ text: "zazozon han blalazun bahelan bal vowurol.", rejection: "blListItem" }],
     },
     {
@@ -193,7 +194,7 @@ export const grammar = {
       placement: { scope: "list", positions: [{ name: "join", slot: { letters: ["b"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
       status: "allowed",
       cite: { anchor: "locative-relations.md#locative-relations", quote: "the join word needs none (`bl-` on it is also correct)" },
-      accept: ["zugedal gan bluwedal bal.", "zugedal gan bluwedal blugedam bam.", "zazozon han blalazun blahelan bar vowurol."],
+      accept: ["zugedal gan bluwedal bal.", "zugedal gan bluwedal blugedam bam.", "zazozon han blalazun blahelan bar vowurol.", { text: "zalazun vehohel hedam bledavol blezahol bal.", teach: true }],
       reject: [
         { text: "zugedal gan bluwedal blugedam.", rejection: "blNoHost" },
         { text: "zugedal gan bluwedal blugedam bal blumudel.", rejection: "blNoHost" },
@@ -212,7 +213,7 @@ export const grammar = {
       reads: { class: "detail:relation", edge: "lexReading:joinRelation", job: "fromMember", classKey: "overlay:join_relation:g", attaches: "noun", named: false },
       status: "allowed",
       cite: { anchor: "join-relations.md#join-relations", quote: "The ten vowels are the ones the list verbs have, and each gives one adjective and one adverb" },
-      accept: ["zugedal g{member} bluwedal."],
+      accept: ["zugedal g{member} bluwedal.", { text: "zugedal gan bluwedal", teach: true }],
       reject: [],
       // each member against every other
       differ: [["zugedal g{member} bluwedal.", "zugedal g{other} bluwedal."]],
@@ -226,7 +227,7 @@ export const grammar = {
       reads: { class: "detail:relation", edge: "lexReading:joinRelation", job: "fromMember", classKey: "overlay:join_relation:h", attaches: "clause", named: false },
       status: "allowed",
       cite: { anchor: "join-relations.md#join-relations", quote: "The ten vowels are the ones the list verbs have, and each gives one adjective and one adverb" },
-      accept: ["zazozon h{member} blalazun vowurol."],
+      accept: ["zazozon h{member} blalazun vowurol.", { text: "zazozon han blalazun vowurol.", teach: true }],
       reject: [],
       // each member against every other
       differ: [["zazozon h{member} blalazun vowurol.", "zazozon h{other} blalazun vowurol."]],

@@ -39,7 +39,7 @@ export const grammar = {
       reads: { class: "detail:time", classKey: "slot:asOf" },
       status: "allowed",
       cite: { anchor: "as-of.md#as-of", quote: "To move it, write an *as-of* word and put the moment, called the **snapshot**, in `/b/` immediately after it." },
-      accept: ["zalazun wenam b_#22,7 gamahum vudurul.", "zalazun wunom b_#22,7 gamahum vudurul."],
+      accept: ["zalazun wenam b_#22,7 gamahum vudurul.", "zalazun wunom b_#22,7 gamahum vudurul.", { text: "zazozon zalazun zol wenam b_#22,7 gamahum.", teach: true }],
       reject: [],
     },
     {
@@ -60,7 +60,7 @@ export const grammar = {
         { anchor: "as-of.md#as-of", quote: "On an adjective, the pair comes first and the adjective follows it." },
         { anchor: "as-of.md#as-of", quote: "In the next two sentences the snapshot covers only *challenging*:" },
       ],
-      accept: ["zalazun wenam b_#22,7 gamahum vudurul."],
+      accept: ["zalazun wenam b_#22,7 gamahum vudurul.", { text: "zazozon zalazun zol wenam b_#22,7 gamahum.", teach: true }],
       reject: [],
       differ: [["zalazun wenam b_#22,7 gamahum vudurul.", "zalazun gamahum vudurul."]],
     },
@@ -97,7 +97,7 @@ export const grammar = {
         { anchor: "as-of.md#as-of", quote: "Use **`henam`** when you claim that moment as real, a dated entry in the record." },
         { anchor: "as-of.md#as-of", quote: "The role letter says what the snapshot applies to: `/h/` the whole clause, `/ɡ/` one noun (`genam`, *as of* said of the noun before it), and `/w/` the `/ɡ/` adjective immediately after the pair (`wenam b_#22,7 gamahum`)." },
       ],
-      accept: ["zalazun dohahal genam bl_#22,7 vudurul."],
+      accept: ["zalazun dohahal genam bl_#22,7 vudurul.", { text: "zazozon dohahal genam bl_#22,7 vayebel.", teach: true }],
       reject: [],
     },
     {
@@ -111,7 +111,7 @@ export const grammar = {
         { anchor: "as-of.md#as-of", quote: "Use **`henam`** when you claim that moment as real, a dated entry in the record." },
         { anchor: "as-of.md#as-of", quote: "The role letter says what the snapshot applies to: `/h/` the whole clause, `/ɡ/` one noun (`genam`, *as of* said of the noun before it), and `/w/` the `/ɡ/` adjective immediately after the pair (`wenam b_#22,7 gamahum`)." },
       ],
-      accept: ["zalazun wenam b_#22,7 gamahum vudurul."],
+      accept: ["zalazun wenam b_#22,7 gamahum vudurul.", { text: "zazozon zalazun zol wenam b_#22,7 gamahum.", teach: true }],
       reject: [],
     },
     {
@@ -137,7 +137,7 @@ export const grammar = {
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
       status: "allowed",
       cite: { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a later clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
-      accept: ["zalazun henam bl_#22,7 vudurul. xazozon henar vowurol."],
+      accept: ["zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.", { text: "zalazun haram henam bl_#22,7 vudurul. xazozon haram henar vowurol.", teach: true }],
       reject: [],
     },
     {
@@ -203,7 +203,7 @@ export const grammar = {
         { anchor: "as-of.md#as-of", quote: "Use **`hunom`** when the moment is only a placeholder you are not claiming." },
         { anchor: "as-of.md#as-of", quote: "The role letter says what the snapshot applies to: `/h/` the whole clause, `/ɡ/` one noun (`genam`, *as of* said of the noun before it), and `/w/` the `/ɡ/` adjective immediately after the pair (`wenam b_#22,7 gamahum`)." },
       ],
-      accept: ["zalazun dohahal gunom bl_#22,7 vudurul."],
+      accept: ["zalazun dohahal gunom bl_#22,7 vudurul.", { text: "zazozon dohahal gunom bl_#23,7 vayebel.", teach: true }],
       reject: [],
     },
     {
@@ -216,7 +216,7 @@ export const grammar = {
         { anchor: "as-of.md#as-of", quote: "Use **`hunom`** when the moment is only a placeholder you are not claiming." },
         { anchor: "as-of.md#as-of", quote: "The role letter says what the snapshot applies to: `/h/` the whole clause, `/ɡ/` one noun (`genam`, *as of* said of the noun before it), and `/w/` the `/ɡ/` adjective immediately after the pair (`wenam b_#22,7 gamahum`)." },
       ],
-      accept: ["zalazun wunom b_#22,7 gamahum vudurul."],
+      accept: ["zalazun wunom b_#22,7 gamahum vudurul.", { text: "zazozon zalazun zol wunom b_#23,7 gamahum.", teach: true }],
       reject: [],
     },
     {
@@ -239,7 +239,7 @@ export const grammar = {
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
       status: "allowed",
       cite: { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a later clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
-      accept: ["zalazun hunom bl_#22,7 vudurul. xazozon hunor vowurol."],
+      accept: ["zalazun hunom bl_#22,7 vudurul. xazozon hunor vowurol.", { text: "zalazun thubom blral hunom bl_#23,7 vowurol. xazozon thubom blral hunor vehohel.", teach: true }],
       reject: [],
     },
     {
@@ -265,7 +265,7 @@ export const grammar = {
         { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a later clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
         { anchor: "as-of.md#as-of", quote: "In a later clause, `genar` / `gunor` on a noun and `wenar` / `wunor` before an adjective take the snapshot of the latest pair of their letter: the same word with `-r` and no `/b/`." },
       ],
-      accept: ["zalazun dohahal wunom b_#22,7 gamahum vayebel. xazozon dohahal wunor gamahum vayebel."],
+      accept: ["zalazun dohahal wunom b_#22,7 gamahum vayebel. xazozon dohahal wunor gamahum vayebel.", { text: "zazozon zalazun zol wunom b_#23,7 gamahum. xalazun wunor gamahum.", teach: true }],
       reject: [],
     },
     {
@@ -373,7 +373,7 @@ export const grammar = {
         { anchor: "as-of.md#as-of", quote: "A resume takes the latest pair of its letter, `henam` or `hunom`, in any earlier sentence, by either speaker, until a new pair of that letter replaces it or a goodbye ends the conversation." },
         { anchor: "as-of.md#as-of", quote: "It goes on every clause it covers, so a clause without one is measured from speech-now." },
       ],
-      accept: ["zalazun henam bl_#22,7 vudurul. xazozon henar vowurol."],
+      accept: ["zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.", { text: "zalazun haram henam bl_#22,7 vudurul. xazozon haram henar vowurol.", teach: true }],
       reject: [],
     },
     // `enforceUnitList` (enforce-structure.ts) counts the as-of words per letter over a clause's unit list: at most one

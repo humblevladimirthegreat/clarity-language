@@ -68,6 +68,9 @@ export const grammar = {
         "zalazun thebam bleyel blar vudurul.",
         "thubol blral verulal.",
         "verulal thubol blral.",
+        { text: "zalazun theyol vuvuvul.", teach: true },
+        { text: "zalazun thebal vudurul.", teach: true },
+        { text: "zalazun thubom vezuvel.", teach: true },
       ],
       reject: [],
       // each member against every other

@@ -175,7 +175,7 @@ export const grammar = {
           quote: "With no `bl-` word after it, `gorem` points back the way `gorel` does: *basically the same one already mentioned*.",
         },
       ],
-      accept: ["zalazun danal gorem varuyol.", "zalazun gorem."],
+      accept: ["zalazun danal gorem varuyol.", "zalazun gorem.", { text: "zahelan danal gorem varuyol.", teach: true }],
       reject: [],
     },
 

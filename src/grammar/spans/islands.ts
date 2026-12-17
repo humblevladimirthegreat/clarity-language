@@ -42,6 +42,7 @@ export const grammar = {
         "{ hogugem zazozon zalazun zam } vowurol.",
         { text: "zazozon { hogugem balazun } vezuyol.", teach: true },
         "zazozon { balazun hogugem } vezuyol.",
+        { text: "zazozon { hogugem dedal } vayebel.", teach: true },
       ],
       reject: [],
       prefer: { preferSlot: "detailsBefore", realize: "islandGloss" },
@@ -145,7 +146,7 @@ export const grammar = {
         { anchor: "tone-marks.md#showing-your-tone", quote: "It never changes the speech act, because the act word sets that, and the sentence still ends in a period." },
         { anchor: "scope-islands.md#scope-islands", quote: "A [tone mark](tone-marks.md#showing-your-tone) written right before the opening brace applies to the whole island (`!{ hogugem zodozel gerulol }`)." },
       ],
-      accept: ["zazozon !{ hogugem zodozel gerulol } vayebel."],
+      accept: ["zazozon !{ hogugem zodozel gerulol } vayebel.", { text: "!{ hogugem zodozel gerulol }", teach: true }],
       reject: [],
     },
 

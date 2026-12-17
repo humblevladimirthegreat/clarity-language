@@ -417,7 +417,7 @@ export const grammar = {
         { anchor: "discourse-hooks.md#discourse", quote: "`or …` says an earlier point again." },
         { anchor: "discourse-hooks.md#discourse", quote: "`er …` returns to it" },
       ],
-      accept: ["zahelan veruvol. {member} zalazun vowurol.", "zazozon vowurol xam {member} zalazun vezuvel."],
+      accept: ["zahelan veruvol. {member} zalazun vowurol.", "zazozon vowurol xam {member} zalazun vezuvel.", { text: "zazozon vezuvel. aol zalazun vezuvel.", teach: true }, { text: "zalazun vezuvel. al zazozon vowurol.", teach: true }, { text: "zalazun vowurol. al zazozon vowurol.", teach: true }],
       reject: [],
       differ: [["zahelan veruvol. {member} zalazun vowurol.", "zahelan veruvol. {other} zalazun vowurol."]],
     },
@@ -448,7 +448,7 @@ export const grammar = {
         { anchor: "hooks.md#discourse-hooks", quote: "After `el` the new claim replaces the old one, so use the same `el …` for *actually* when you correct what someone expected." },
         { anchor: "discourse-hooks.md#discourse", quote: "`er …` returns to it, and `el …` in the same place would replace the last claim" },
       ],
-      accept: [{ text: "zalazun vezuvel. el zazozon vowurol.", teach: true }, "zazozon vowurol xam el zalazun vezuvel."],
+      accept: [{ text: "zalazun vezuvel. el zazozon vowurol.", teach: true }, "zazozon vowurol xam el zalazun vezuvel.", { text: "zazozon vowurol. el zalazun vezuvel.", teach: true }],
       reject: [],
     },
     {
@@ -494,7 +494,7 @@ export const grammar = {
         { anchor: "hooks.md#discourse-hooks", quote: "`ul …` makes an exception to the claim before it." },
         { anchor: "discourse-hooks.md#discourse", quote: "`ul`: *Except, …*" },
       ],
-      accept: ["zahelan veruvol. ul zazozon vowurol.", "zazozon vowurol xam ul zalazun vezuvel."],
+      accept: ["zahelan veruvol. ul zazozon vowurol.", "zazozon vowurol xam ul zalazun vezuvel.", { text: "zuvayal vowurol. ul zalazun vowurol vul.", teach: true }],
       reject: [],
     },
     {

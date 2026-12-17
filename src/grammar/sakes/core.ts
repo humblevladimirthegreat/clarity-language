@@ -134,7 +134,7 @@ export const grammar = {
         { anchor: "sakes.md#sake-inventory", quote: "The root means the sake in the English column only when it has mid-word `th` and a stance vowel after it (the vowel for *serves* or *detracts from*, taught below)." },
         { anchor: "sakes.md#personal-possession", quote: "A sake word on `/ɡ/` also says the noun is yours, with no separate word for *my*, which keeps thanks and costs short for the things you already call *my X*." },
       ],
-      accept: [{ text: "zazozon vezuyol thuwatham.", teach: true }, { text: "zuwen vudurol thunatham thodethar.", teach: true }, "zazozon thuwatham vezuyol.", "zazozon theguyom vowurol thudathum blalazun."],
+      accept: [{ text: "zazozon vezuyol thuwatham.", teach: true }, { text: "zuwen vudurol thunatham thodethar.", teach: true }, "zazozon thuwatham vezuyol.", "zazozon theguyom vowurol thudathum blalazun.", { text: "zanal guwatham.", teach: true }],
       reject: [],
       // Without the stance vowel the root keeps its everyday sense.
       differ: [["zazozon vezuyol thuwatham.", "zazozon vezuyol thuwam."]],

@@ -308,7 +308,7 @@ export const grammar = {
         { anchor: "stand-in-vowels.md#stand-in-back", quote: "To point back instead, end the stand-in in `-rth`." },
         { anchor: "stand-in-vowels.md#stand-in-back", quote: "The vowel still says what kind of content it is, and the word stands for the most recent content of that kind:" },
       ],
-      accept: ["zazozon vezuyol balazun d{member}rl zalazun vehohel. zalazun valom d{member}rth."],
+      accept: ["zazozon vezuyol balazun d{member}rl zalazun vehohel. zalazun valom d{member}rth.", { text: "zalazun vehohel. zazozon vezuyol darth.", teach: true }],
       reject: [],
       differ: [
         [
@@ -416,6 +416,7 @@ export const grammar = {
         "zazozon varn vaorn zalazun vehohel.",
         "zazozon varn vowurol val.",
         "zazozon vaorn darth.",
+        { text: "zazozon vorn zalazun vuguyol.", teach: true },
       ],
       reject: [{ text: "zazozon dodozel varn zalazun vehohel.", rejection: "joinlessRun" }, { text: "zazozon vowurol varn zalazun vehohel.", rejection: "joinlessRun" }],
       differ: [["zazozon varn zalazun vehohel.", "zazozon vurn zalazun vehohel."]],

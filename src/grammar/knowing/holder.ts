@@ -118,7 +118,7 @@ export const grammar = {
       reads: { class: "link", classKey: "carry:holder", classNote: "A later bare statement keeps an earlier holder: a link `to` the reading that set it (see [links](#links))" },
       status: "allowed",
       cite: { anchor: "holder.md#naming-a-holder", quote: "After a holder, your bare claims go on giving that person's view, until a new frame, so you can tell a stretch of the story as they see it." },
-      accept: ["zalazun theyomazozon vudurul. zalazun vehohel.", "zalazun thomamazozon vudurul. zalazun vehohel."],
+      accept: ["zalazun theyomazozon vudurul. zalazun vehohel.", "zalazun thomamazozon vudurul. zalazun vehohel.", { text: "zalazun theyomazozon vudurul. zalazun vezuvel.", teach: true }],
       reject: [],
     },
     {

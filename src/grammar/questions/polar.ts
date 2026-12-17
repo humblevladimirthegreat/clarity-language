@@ -31,7 +31,7 @@ export const grammar = {
         { anchor: "questions.md#polar-particle", quote: "A turn can have two polar words, side by side, and no more." },
         { anchor: "polar-inventory.md#polar-pairs", quote: "Two polar words can stand side by side, with nothing between them, as [two act words](more-turn-words.md#stacked-acts) can." },
       ],
-      accept: [{ text: "zazozon vowurol. yaol.", teach: true }, { text: "yel zazozon vowurol. yaol zazozon vowurol.", teach: true }, { text: "yel zazozon vowurol. yaol zazozon vowurol.", teach: true }, "zahelan veruvol. yalazun yaol zazozon vowurol.", { text: "yel zazozon vowurol. yaol yuol.", teach: true }, "zazozon vowurol. yel yaol yuol."],
+      accept: [{ text: "zazozon vowurol. yaol.", teach: true }, { text: "yel zazozon vowurol. yaol zazozon vowurol.", teach: true }, { text: "yel zazozon vowurol. yaol zazozon vowurol.", teach: true }, "zahelan veruvol. yalazun yaol zazozon vowurol.", { text: "yel zazozon vowurol. yaol yuol.", teach: true }, "zazozon vowurol. yel yaol yuol.", { text: "yom vowurol zawan. yuel yuel.", teach: true }],
       reject: [],
     },
     // ---- the check-back: an act word and a polar word with no body (`addReadingConstructions`, construction-trace.ts).

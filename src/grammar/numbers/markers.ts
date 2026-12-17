@@ -19,7 +19,7 @@ export const grammar = {
         anchor: "number-markers.md#marker-vowel-referential-identity",
         quote: "The fourth is `ru`, a negative amount: on an amount, the vowel also gives the sign of the whole number.",
       },
-      accept: ["zalazun drugel vayebel.", "zalazun d-3 vayebel."],
+      accept: ["zalazun drugel vayebel.", "zalazun d-3 vayebel.", { text: "zahelan drugel vayebel.", teach: true }],
       reject: [],
     },
     {

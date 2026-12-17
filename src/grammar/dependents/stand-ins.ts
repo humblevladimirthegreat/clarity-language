@@ -84,7 +84,7 @@ export const grammar = {
         { anchor: "dependents.md#dependent-clauses", quote: "For English *whether*, change the stand-in's vowel to `e`: **`derl`**." },
         { anchor: "dependents.md#beginner-pick-one", quote: "*Whether* leaves a yes-or-no open, so the stand-in takes **`e`**; `darl` would be *sees that Azozon runs*." },
       ],
-      accept: [{ text: "zazozon vayebel derl zalazun vowurol.", teach: true }],
+      accept: [{ text: "zazozon vayebel derl zalazun vowurol.", teach: true }, { text: "zalazun vayebel derl zazozon veruvol.", teach: true }],
       reject: [],
       differ: [["zazozon vayebel darl zalazun vowurol.", "zazozon vayebel derl zalazun vowurol."]],
     },

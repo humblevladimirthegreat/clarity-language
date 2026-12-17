@@ -217,6 +217,7 @@ export const grammar = {
         "zazozon gorel bl@<Sam>.",
         "zazozon gorel bl@<Sam Smith>.",
         "zexual bl@<Sam> vezuvel.",
+        { text: "zagayul gorel bl@<Sam>.", teach: true },
       ],
       reject: [],
     },

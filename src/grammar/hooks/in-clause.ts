@@ -259,7 +259,7 @@ export const grammar = {
       reads: { class: "detail:range", classKey: "word:rangeMember" },
       status: "allowed",
       cite: { anchor: "ranges.md#ranges", quote: "`-r` stands in for one member you are not naming" },
-      accept: ["zazozon {member} zahelan vezuvel."],
+      accept: ["zazozon {member} zahelan vezuvel.", { text: "zazozon uor zahelan vezuvel.", teach: true }],
       reject: [],
     },
     // A stacked hook on `-r` needs a word on each side with the same letter (`/w/` passed over before the hook only),

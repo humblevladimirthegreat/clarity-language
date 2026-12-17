@@ -29,7 +29,7 @@ export const grammar = {
         // witness has no antecedent (read.test.ts); no pair can show it, since a resume never compares as its antecedent.
         { anchor: "quote-contents.md#topic-quotes", quote: "A `-r` inside a cite can't point back to a word outside it, because the quoted words were said before the surrounding sentence existed." },
       ],
-      accept: [{ text: "zazozon d[azozon] vezuyol.", teach: true }, "zazozon d<kimchi> vayebel.", { text: "zazozon d[zalazun vezuvel] vezuyol.", teach: true }, "xazozon zalazun d[zazozor vowurol] vezuyol."],
+      accept: [{ text: "zazozon d[azozon] vezuyol.", teach: true }, "zazozon d<kimchi> vayebel.", { text: "zazozon d[zalazun vezuvel] vezuyol.", teach: true }, "xazozon zalazun d[zazozor vowurol] vezuyol.", { text: "zalazun d[xodozel zalen gamezem] vezuyol.", teach: true }],
       reject: [],
       prefer: { realize: "quoteRoleWord" },
     },

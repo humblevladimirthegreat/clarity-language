@@ -75,7 +75,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "unit:vp", classAnchor: "clause.md#who-acts-and-the-action" },
       status: "allowed",
       cite: { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "An adverb follows the same rule, and here English word order can mislead you." },
-      accept: ["zazozon vowurol hadurom veruvol val."],
+      accept: ["zazozon vowurol hadurom veruvol val.", { text: "vowurol hadurom veruvol val", teach: true }],
       reject: [],
     },
     {

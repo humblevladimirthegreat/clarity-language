@@ -85,7 +85,7 @@ export const grammar = {
         { anchor: "comparative-arity.md#amount-scale", quote: "A count needs no unit noun: the unit is the thing counted." },
         { anchor: "comparative-arity.md#amount-scale", quote: "`gral` names the scale only after a rank join." },
       ],
-      accept: [{ text: "zogozelx zodozelx zol gral vuzuvem.", teach: true }, { text: "zogozelx zodozelx zol gral blragel vuzuvem.", teach: true }],
+      accept: [{ text: "zogozelx zodozelx zol gral vuzuvem.", teach: true }, { text: "zogozelx zodozelx zol gral blragel vuzuvem.", teach: true }, { text: "zogozelx thubom zol gral vuzuvem.", teach: true }],
       reject: [],
       differ: [["zogozelx zodozelx zal gral vuzuvem.", "zogozelx zodozelx zol gral vuzuvem."]],
     },

@@ -159,7 +159,7 @@ export const grammar = {
           quote: "MIRATIVE can't be a comparison [bar](bars.md#bars), the value you rank against, because it gives no expected value to rank against.",
         },
       ],
-      accept: ["zalazun th{member} vudurul.", "zalazun thugem th{member} vowurol.", "yel th{member} vowurol zazozon.", "zazozon theguyom th{member} vowurol.", "zazozon th{member} vowurol thudathum blalazun."],
+      accept: ["zalazun th{member} vudurul.", "zalazun thugem th{member} vowurol.", "yel th{member} vowurol zazozon.", "zazozon theguyom th{member} vowurol.", "zazozon th{member} vowurol thudathum blalazun.", { text: "zalazun themem vudurul.", teach: true }],
       // not a bar: `isBarStance` (classify.ts), enforced in enforce-structure.ts
       reject: [{ text: "zazozon th{member} zol bral vavurol.", rejection: "barKind" }],
       // each ending against every other
