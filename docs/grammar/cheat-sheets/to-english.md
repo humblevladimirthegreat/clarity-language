@@ -125,6 +125,15 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `gozowum` | of-relation piece-of (a portion cut from a whole) | [Of relations (part of, cup of, made of, from)](/of-relations#of-relations) | I |
 | `guan` | join-relation without or excluding (adjective) | [Join-relations](/join-relations#join-relations) | I |
 | `guen` | join-relation open to anything but (adjective) | [Join-relations](/join-relations#join-relations) | I |
+<!-- /generated -->
+
+<PageBreak />
+
+## `/ɡ/` words {#g-words-3}
+
+<!-- generated: overlays pos=g skip=44 -->
+| Ageben | English | Taught in | Stage |
+|--------|---------|-----------|-------|
 | `gulom` | of-relation material (constitution) | [Of relations (part of, cup of, made of, from)](/of-relations#of-relations) | I |
 | `gun` | join-relation against or anti- (adjective) | [Join-relations](/join-relations#join-relations) | I |
 | `gunom` | AS-OF clause hinge (unasserted whose-now / placeholder now) | [As-of (whose now)](/as-of#as-of) | A |
@@ -133,13 +142,6 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `guvahum` | BY clause hinge (deadline: done at or before the endpoint) | [Time hinges on a noun](/more-hinges#time-hinge-on-noun) | I |
 | `guvam` | of-relation depiction (what an image or model shows) | [Of relations (part of, cup of, made of, from)](/of-relations#of-relations) | I |
 | `guzurum` | locative beyond (on the far side of one landmark from the speaker) | [Past, along, opposite, beyond](/locative-relations#path-and-far-side) | I |
-<!-- /generated -->
-
-<PageBreak />
-
-## `/ɡ/` words {#g-words-3}
-
-<!-- generated: overlays pos=g skip=44 -->
 <!-- /generated -->
 
 <PageBreak />
