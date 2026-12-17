@@ -109,8 +109,18 @@ A position is a site in the parse tree where a rule runs, shared by the parser a
 - `npm run solve-rows`: prints the translation table from the rows.
 - `npm run engine-diff`: records what the parser, reader, solver and realizer give for the doc examples and the round-trip corpora, and compares a later run.
 - `npm run -s rejection-of`: prints, for each sentence, the value `engine-diff` records, with the matching reservation row's id after a failed word.
+- `npm run forms -- --drill [SET…]`: the [forms drill](#forms-drill), one line per set; `--help` states its modes.
 
 The build's `grammar rows` job runs the rulings, check, render and prose jobs, its `unassigned rows` job the unassigned check, and its `grammar exceptions` job the exceptions check, so a judged page's sentence or summary sentence with no verdict and a block whose stamp no longer matches its rows fail the build.
+
+### The forms drill
+<a id="forms-drill"></a>
+
+`npm run forms -- --drill [SET…]` measures, for each set of `src/grammar/sets.generated.ts`, whether its spellings come from the rows alone. It builds an inventory in which each member takes the next member's spelling, respells every doc example and row witness that uses the set (`src/forms/respell.ts`, which parses each word and spells its parts), and runs the parser, the reader, the realizer and the solver on the respelled text under the traded inventory and on the original under the default. A set is **row-driven** when every value is the same up to the respelling, and every reject witness is still rejected with the same rejection; otherwise its line gives how many texts differ, with the first three and the engine that differs first. Only an overlay set's trade reaches the engines today, through the overlay rows the classify tables are built from; every other set is respelled under engines that still read the default spellings.
+
+- **What a set is made of** is measured from the parse of every corpus word, not assumed: whole words, sense forms after a role letter, or the values of one slot of the parse (`series`, `ending`, `pos`, …), whichever holds the most members; a set no word spells (construction ids, kinds, English) has no trade. The line names each other set with a member spelled in the same place.
+- **Held back.** A member whose own set row gives its spelling a second job (`reads.toByMember`: the resume hooks also point at the sentence before) is left out of the trade, and the line names it and the row.
+- **The baseline.** `--drill --save` writes every set's result to `src/forms/drill-baseline.json`, and `--drill --compare` prints each set whose result moved since. The full report, with each first difference's texts, is `tmp/logs/forms-drill.log`.
 
 ## Changing a family with rows
 <a id="changing"></a>

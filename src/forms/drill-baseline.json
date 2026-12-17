@@ -1,0 +1,603 @@
+{
+  "sets": {
+    "closed.discourseHook": {
+      "verdict": "differs",
+      "texts": 384,
+      "differ": 347,
+      "madeOf": "words 16/16, shared with parser.EXTRA_NOUN_HOOKS, parser.HOOK_EXTRA_NOUN, parser.HOOK_FORM_CONSTRUCTIONS and 4 more",
+      "held": [
+        "ar",
+        "or",
+        "er"
+      ]
+    },
+    "closed.linker": {
+      "verdict": "differs",
+      "texts": 62,
+      "differ": 45,
+      "madeOf": "words 8/9",
+      "held": []
+    },
+    "closed.polar": {
+      "verdict": "differs",
+      "texts": 143,
+      "differ": 127,
+      "madeOf": "words 18/19",
+      "held": []
+    },
+    "closed.pronoun": {
+      "verdict": "differs",
+      "texts": 354,
+      "differ": 339,
+      "madeOf": "senses 5/5",
+      "held": []
+    },
+    "closed.stance": {
+      "verdict": "differs",
+      "texts": 57,
+      "differ": 53,
+      "madeOf": "words 7/7, shared with parser.DIRECTIVE_ACTS",
+      "held": []
+    },
+    "closed.turn": {
+      "verdict": "differs",
+      "texts": 430,
+      "differ": 396,
+      "madeOf": "words 4/4, shared with parser.DIRECTIVE_ACTS",
+      "held": []
+    },
+    "overlay.ability": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "none (no word spells a member)",
+      "held": []
+    },
+    "overlay.attempt": {
+      "verdict": "row-driven",
+      "texts": 15,
+      "differ": 0,
+      "madeOf": "senses 3/3",
+      "held": []
+    },
+    "overlay.cause": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "senses 1/1",
+      "held": []
+    },
+    "overlay.clauseHinge": {
+      "verdict": "differs",
+      "texts": 421,
+      "differ": 138,
+      "madeOf": "senses 22/24, shared with parser.LINKER_ENGLISH",
+      "held": []
+    },
+    "overlay.decision": {
+      "verdict": "row-driven",
+      "texts": 22,
+      "differ": 0,
+      "madeOf": "senses 3/3",
+      "held": []
+    },
+    "overlay.evidential": {
+      "verdict": "differs",
+      "texts": 369,
+      "differ": 32,
+      "madeOf": "senses 21/21, shared with parser.LIVE_CHANNELS, parser.MEMORY_CHANNELS, parser.REPORTED_CHANNELS",
+      "held": []
+    },
+    "overlay.exchange": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "senses 1/1",
+      "held": []
+    },
+    "overlay.formerClimate": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "senses 1/1",
+      "held": []
+    },
+    "overlay.identity": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "senses 1/1",
+      "held": []
+    },
+    "overlay.joinRelation": {
+      "verdict": "differs",
+      "texts": 80,
+      "differ": 70,
+      "madeOf": "senses 10/10, shared with overlay.listVerb",
+      "held": []
+    },
+    "overlay.likeness": {
+      "verdict": "differs",
+      "texts": 84,
+      "differ": 18,
+      "madeOf": "senses 2/2",
+      "held": []
+    },
+    "overlay.listVerb": {
+      "verdict": "differs",
+      "texts": 24,
+      "differ": 23,
+      "madeOf": "senses 10/10, shared with overlay.joinRelation",
+      "held": []
+    },
+    "overlay.locative": {
+      "verdict": "row-driven",
+      "texts": 116,
+      "differ": 0,
+      "madeOf": "senses 7/7",
+      "held": []
+    },
+    "overlay.may": {
+      "verdict": "differs",
+      "texts": 111,
+      "differ": 10,
+      "madeOf": "senses 3/3",
+      "held": []
+    },
+    "overlay.mention": {
+      "verdict": "row-driven",
+      "texts": 24,
+      "differ": 0,
+      "madeOf": "senses 2/2",
+      "held": []
+    },
+    "overlay.mirative": {
+      "verdict": "row-driven",
+      "texts": 34,
+      "differ": 0,
+      "madeOf": "senses 3/3",
+      "held": []
+    },
+    "overlay.notional": {
+      "verdict": "differs",
+      "texts": 34,
+      "differ": 1,
+      "madeOf": "senses 3/3",
+      "held": []
+    },
+    "overlay.ofRelation": {
+      "verdict": "row-driven",
+      "texts": 90,
+      "differ": 0,
+      "madeOf": "senses 7/7",
+      "held": []
+    },
+    "overlay.pairing": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "senses 1/1",
+      "held": []
+    },
+    "overlay.phasal": {
+      "verdict": "differs",
+      "texts": 65,
+      "differ": 3,
+      "madeOf": "senses 12/12",
+      "held": []
+    },
+    "overlay.plan": {
+      "verdict": "differs",
+      "texts": 86,
+      "differ": 19,
+      "madeOf": "senses 3/3",
+      "held": []
+    },
+    "overlay.proxy": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "senses 1/1",
+      "held": []
+    },
+    "overlay.residue": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "senses 1/1",
+      "held": []
+    },
+    "overlay.sake": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "senses 1/9",
+      "held": []
+    },
+    "overlay.stimulus": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "senses 1/1",
+      "held": []
+    },
+    "overlay.unpicked": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "senses 1/1",
+      "held": []
+    },
+    "overlay.want": {
+      "verdict": "differs",
+      "texts": 29,
+      "differ": 5,
+      "madeOf": "senses 3/3",
+      "held": []
+    },
+    "parser.BAR_SERIES": {
+      "verdict": "differs",
+      "texts": 561,
+      "differ": 475,
+      "madeOf": "slot series 3/3, shared with parser.BINDER_SERIES, parser.FORCE_CONSTRUCTIONS, parser.JOIN_SERIES and 6 more",
+      "held": []
+    },
+    "parser.BINDER_SERIES": {
+      "verdict": "differs",
+      "texts": 332,
+      "differ": 305,
+      "madeOf": "slot series 2/2, shared with parser.BAR_SERIES, parser.JOIN_JOB_STANDALONE, parser.JOIN_SERIES and 6 more",
+      "held": []
+    },
+    "parser.CLEARING_LINKERS": {
+      "verdict": "differs",
+      "texts": 13,
+      "differ": 10,
+      "madeOf": "senses 2/2, shared with parser.LINKER_ENGLISH",
+      "held": []
+    },
+    "parser.CLOSED_ENTRIES": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "none (no word spells a member)",
+      "held": []
+    },
+    "parser.DIRECTIVE_ACTS": {
+      "verdict": "differs",
+      "texts": 160,
+      "differ": 139,
+      "madeOf": "words 6/6, shared with closed.stance, closed.turn",
+      "held": []
+    },
+    "parser.ENDINGS": {
+      "verdict": "differs",
+      "texts": 6144,
+      "differ": 5281,
+      "madeOf": "slot ending 3/3, shared with parser.WORD_ENDING_CONSTRUCTIONS",
+      "held": []
+    },
+    "parser.ENFORCE_TIME_HINGES": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "none (no word spells a member)",
+      "held": []
+    },
+    "parser.EXTRA_NOUN_HOOKS": {
+      "verdict": "differs",
+      "texts": 513,
+      "differ": 462,
+      "madeOf": "words 20/20, shared with closed.discourseHook, parser.HOOK_EXTRA_NOUN, parser.HOOK_FORM_CONSTRUCTIONS and 3 more",
+      "held": []
+    },
+    "parser.FORCE_CONSTRUCTIONS": {
+      "verdict": "differs",
+      "texts": 1773,
+      "differ": 1537,
+      "madeOf": "slot series 4/5, shared with parser.BAR_SERIES, parser.JOIN_JOB_STANDALONE, parser.JOIN_SERIES and 5 more",
+      "held": []
+    },
+    "parser.GRADED_STANCE_KINDS": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "none (no word spells a member)",
+      "held": []
+    },
+    "parser.HOLDER_HOST_KINDS": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "none (no word spells a member)",
+      "held": []
+    },
+    "parser.HOOK_EXTRA_NOUN": {
+      "verdict": "differs",
+      "texts": 598,
+      "differ": 538,
+      "madeOf": "words 37/37, shared with closed.discourseHook, parser.EXTRA_NOUN_HOOKS, parser.HOOK_FORM_CONSTRUCTIONS and 5 more",
+      "held": []
+    },
+    "parser.HOOK_FORM_CONSTRUCTIONS": {
+      "verdict": "differs",
+      "texts": 563,
+      "differ": 511,
+      "madeOf": "words 27/27, shared with closed.discourseHook, parser.EXTRA_NOUN_HOOKS, parser.HOOK_EXTRA_NOUN and 5 more",
+      "held": []
+    },
+    "parser.HOOK_IN_CLAUSE": {
+      "verdict": "differs",
+      "texts": 357,
+      "differ": 324,
+      "madeOf": "words 12/12, shared with closed.discourseHook, parser.EXTRA_NOUN_HOOKS, parser.HOOK_EXTRA_NOUN and 3 more",
+      "held": []
+    },
+    "parser.HOOK_JOBS": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "none (no word spells a member)",
+      "held": []
+    },
+    "parser.JOIN_BY_POS": {
+      "verdict": "differs",
+      "texts": 6087,
+      "differ": 5711,
+      "madeOf": "slot pos 9/9, shared with parser.STACKED_JOIN_R_POS, parser.WORD_FAMILY_CONSTRUCTIONS, parser.WORD_PLURAL_CONSTRUCTIONS",
+      "held": []
+    },
+    "parser.JOIN_JOB_STANDALONE": {
+      "verdict": "differs",
+      "texts": 1683,
+      "differ": 1489,
+      "madeOf": "slot series 5/5, shared with parser.BINDER_SERIES, parser.FORCE_CONSTRUCTIONS, parser.JOIN_SERIES and 6 more",
+      "held": []
+    },
+    "parser.JOIN_PLURAL_CONSTRUCTIONS": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "none (no word spells a member)",
+      "held": []
+    },
+    "parser.JOIN_SERIES": {
+      "verdict": "differs",
+      "texts": 2235,
+      "differ": 1995,
+      "madeOf": "slot series 10/10, shared with parser.BAR_SERIES, parser.BINDER_SERIES, parser.FORCE_CONSTRUCTIONS and 9 more",
+      "held": []
+    },
+    "parser.JOIN_SERIES_CONSTRUCTIONS": {
+      "verdict": "differs",
+      "texts": 2235,
+      "differ": 1995,
+      "madeOf": "slot series 10/10, shared with parser.BAR_SERIES, parser.BINDER_SERIES, parser.FORCE_CONSTRUCTIONS and 9 more",
+      "held": []
+    },
+    "parser.KIND_SERIES": {
+      "verdict": "differs",
+      "texts": 273,
+      "differ": 236,
+      "madeOf": "slot series 2/2, shared with parser.BINDER_SERIES, parser.JOIN_JOB_STANDALONE, parser.JOIN_SERIES and 3 more",
+      "held": []
+    },
+    "parser.LINKER_ENGLISH": {
+      "verdict": "differs",
+      "texts": 102,
+      "differ": 85,
+      "madeOf": "senses 9/9, shared with overlay.clauseHinge, parser.CLEARING_LINKERS",
+      "held": []
+    },
+    "parser.LIVE_CHANNELS": {
+      "verdict": "differs",
+      "texts": 44,
+      "differ": 33,
+      "madeOf": "senses 3/3, shared with overlay.evidential",
+      "held": []
+    },
+    "parser.MEMORY_CHANNELS": {
+      "verdict": "differs",
+      "texts": 57,
+      "differ": 47,
+      "madeOf": "senses 3/3, shared with overlay.evidential",
+      "held": []
+    },
+    "parser.NESTED_KINDS": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "none (no word spells a member)",
+      "held": []
+    },
+    "parser.NUMBER_FEATURE_CONSTRUCTIONS": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "none (no word spells a member)",
+      "held": []
+    },
+    "parser.PAIRING_JOINS": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "none (no word spells a member)",
+      "held": []
+    },
+    "parser.POINT_BACK_HOOKS": {
+      "verdict": "differs",
+      "texts": 78,
+      "differ": 68,
+      "madeOf": "words 7/7, shared with closed.discourseHook, parser.HOOK_EXTRA_NOUN, parser.HOOK_FORM_CONSTRUCTIONS and 3 more",
+      "held": []
+    },
+    "parser.POLAR_CONSTRUCTIONS": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "none (no word spells a member)",
+      "held": []
+    },
+    "parser.RANGE_MEMBER_CONSTRUCTIONS": {
+      "verdict": "differs",
+      "texts": 36,
+      "differ": 30,
+      "madeOf": "words 5/5, shared with parser.HOOK_EXTRA_NOUN, parser.HOOK_FORM_CONSTRUCTIONS, parser.POINT_BACK_HOOKS",
+      "held": []
+    },
+    "parser.RANK_SERIES": {
+      "verdict": "differs",
+      "texts": 652,
+      "differ": 554,
+      "madeOf": "slot series 4/4, shared with parser.BAR_SERIES, parser.BINDER_SERIES, parser.FORCE_CONSTRUCTIONS and 7 more",
+      "held": []
+    },
+    "parser.READ_TIME_HINGES": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "none (no word spells a member)",
+      "held": []
+    },
+    "parser.REPORTED_CHANNELS": {
+      "verdict": "differs",
+      "texts": 139,
+      "differ": 128,
+      "madeOf": "senses 3/3, shared with overlay.evidential",
+      "held": []
+    },
+    "parser.RESOLVE_TIME_HINGES": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "none (no word spells a member)",
+      "held": []
+    },
+    "parser.RESPECTIVELY_ENDINGS": {
+      "verdict": "differs",
+      "texts": 95,
+      "differ": 87,
+      "madeOf": "slot horizon 2/2",
+      "held": []
+    },
+    "parser.RESTRICTOR_CONSTRUCTIONS": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "none (no word spells a member)",
+      "held": []
+    },
+    "parser.SAKE_FEATURE_CONSTRUCTIONS": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "none (no word spells a member)",
+      "held": []
+    },
+    "parser.SCALE_SERIES": {
+      "verdict": "differs",
+      "texts": 568,
+      "differ": 473,
+      "madeOf": "slot series 3/3, shared with parser.BAR_SERIES, parser.BINDER_SERIES, parser.FORCE_CONSTRUCTIONS and 7 more",
+      "held": []
+    },
+    "parser.SCOPE_TIME_HINGES": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "none (no word spells a member)",
+      "held": []
+    },
+    "parser.SEQUENCE_SERIES": {
+      "verdict": "differs",
+      "texts": 1579,
+      "differ": 1450,
+      "madeOf": "slot series 5/5, shared with parser.BAR_SERIES, parser.BINDER_SERIES, parser.FORCE_CONSTRUCTIONS and 8 more",
+      "held": []
+    },
+    "parser.SPAN_ENDPOINT_KIND": {
+      "verdict": "differs",
+      "texts": 890,
+      "differ": 799,
+      "madeOf": "slot marker 12/13",
+      "held": []
+    },
+    "parser.SPAN_VOWELS": {
+      "verdict": "differs",
+      "texts": 548,
+      "differ": 476,
+      "madeOf": "slot series 5/5, shared with parser.BAR_SERIES, parser.BINDER_SERIES, parser.JOIN_JOB_STANDALONE and 7 more",
+      "held": []
+    },
+    "parser.STACKED_JOIN_R_POS": {
+      "verdict": "differs",
+      "texts": 6037,
+      "differ": 5642,
+      "madeOf": "slot pos 7/7, shared with parser.JOIN_BY_POS, parser.WORD_FAMILY_CONSTRUCTIONS, parser.WORD_PLURAL_CONSTRUCTIONS",
+      "held": []
+    },
+    "parser.STACKED_R_EXEMPT_VOWELS": {
+      "verdict": "differs",
+      "texts": 208,
+      "differ": 157,
+      "madeOf": "slot series 3/3, shared with parser.JOIN_JOB_STANDALONE, parser.JOIN_SERIES, parser.JOIN_SERIES_CONSTRUCTIONS and 5 more",
+      "held": []
+    },
+    "parser.STAND_IN_CONSTRUCTIONS": {
+      "verdict": "differs",
+      "texts": 1773,
+      "differ": 1537,
+      "madeOf": "slot series 4/4, shared with parser.BAR_SERIES, parser.FORCE_CONSTRUCTIONS, parser.JOIN_JOB_STANDALONE and 5 more",
+      "held": []
+    },
+    "parser.TIME_HOOKS": {
+      "verdict": "differs",
+      "texts": 338,
+      "differ": 308,
+      "madeOf": "words 11/11, shared with closed.discourseHook, parser.EXTRA_NOUN_HOOKS, parser.HOOK_EXTRA_NOUN and 4 more",
+      "held": []
+    },
+    "parser.TIME_JOINS": {
+      "verdict": "differs",
+      "texts": 196,
+      "differ": 172,
+      "madeOf": "words 8/8, shared with closed.discourseHook, parser.EXTRA_NOUN_HOOKS, parser.HOOK_EXTRA_NOUN and 4 more",
+      "held": []
+    },
+    "parser.WORD_ENDING_CONSTRUCTIONS": {
+      "verdict": "differs",
+      "texts": 6224,
+      "differ": 5927,
+      "madeOf": "slot ending 9/9, shared with parser.ENDINGS",
+      "held": []
+    },
+    "parser.WORD_FAMILY_CONSTRUCTIONS": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "slot pos 1/10, shared with parser.JOIN_BY_POS, parser.STACKED_JOIN_R_POS, parser.WORD_PLURAL_CONSTRUCTIONS",
+      "held": []
+    },
+    "parser.WORD_PLURAL_CONSTRUCTIONS": {
+      "verdict": "differs",
+      "texts": 6167,
+      "differ": 5811,
+      "madeOf": "slot pos 8/8, shared with parser.JOIN_BY_POS, parser.STACKED_JOIN_R_POS, parser.WORD_FAMILY_CONSTRUCTIONS",
+      "held": []
+    },
+    "parser.WORD_READING_CONSTRUCTIONS": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "none (no word spells a member)",
+      "held": []
+    },
+    "parser.WORD_XFAMILY_CONSTRUCTIONS": {
+      "verdict": "no-trade",
+      "texts": 0,
+      "differ": 0,
+      "madeOf": "none (no word spells a member)",
+      "held": []
+    }
+  }
+}
