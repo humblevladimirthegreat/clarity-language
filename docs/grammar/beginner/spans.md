@@ -28,7 +28,7 @@ Sections named by data:
 - #loans: 1 construction home, 1 interpreter class, 10 grammar row cites (src/grammar/)
 - #y-spans: 1 rejection, 1 grammar row cite (src/grammar/)
 - #asides-th: 1 construction home, 1 interpreter class, 7 boundary cells, 11 discourse slot cells, 8 grammar row cites (src/grammar/)
-- #pos: 1 rejection, 9 grammar row cites (src/grammar/)
+- #pos: 1 rejection, 11 grammar row cites (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- spans.md
 -->
