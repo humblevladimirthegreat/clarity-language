@@ -273,12 +273,12 @@ A stand-in takes no `-x` either: it stands for what a sentence says, which is no
 ### Pointing back (`-rth`) {#stand-in-back}
 <!-- Agent summary: `-rth` on a stand-in points back at content already said: nothing follows it, and the content is not said again (`zalazun vehohel. zazozon vezuyol darth.` = Alazun sits. Azozon says so). `-rl` / `-rm` hold a place for the next sentence instead. The vowel says the kind, and the word stands for the most recent content of that kind: `darth` the last statement (*so* / *that*), `derth` the last question, `dorth` the last instruction, `durth` the last *not* / *lest* content (*I hope not*). The content can be anything a sentence says: a verbless sentence, a denied event, several sentences chained with `/x/`. Resume `-r` picks up one word ≠ `-rth` picks up what was said. Inside a quote: only within the quoted words, never what was said before the quote. Otherwise over everything said, by either speaker; a written `yal` or a *by the way* in between does not clear what was said before it. After a goodbye: never the goodbye or anything said before it; in the goodbye sentence itself it still points back. A greeting claims nothing → a hello is skipped; a bare name that answers a question is content. Nothing of its kind before it → the content you both already know, as resume `-r` with no earlier word (`zazozon vezuyol darth.` as a first sentence). One line: key = the vowel's kind of content, selector = the latest, window = the conversation since the last goodbye (a quote its own), fallback = the content you both know. Other role letters: `blarth` after a hinge (*because of that*) or after `hewem` (*like that*), `zarth` as the subject; a stand-in fills a participant's place → only the letters that hold one, `/z/` `/d/` `/b/`, same reason as a pointer (pronouns.md#role-pointers); a verb holds none → `/v/` takes no `-rl` / `-rm` / `-rth` (`varl`, `varm`, `varth` are not words); `/y/` and `/x/` words fill no role → no stand-in ending on them either (`yarl`, `yarth`, `xarth` are not words). *Such* = whole-stem `-r`; *then* / *so* = a hinge + `blarth`. Order: `-rl` / `-rm` stand-in ends its sentence because its content follows (dependents.md#dependent-clauses); `-rth` sits anywhere since its content came before → a `blarth` pair may come first. A hinge orders where it is written; with `blarl` it comes last (its sentence follows) → an earlier whole-claim word covers it (`thagom zazozon vowurol thahum blarl zalazun vezuyol.` = the reason is part of the plan); with `blarth` it may sit at either end: first, it covers the words after it (`zalazun vezuyol. thahum blarth thagom zazozon vowurol.` = the reason is for the plan); last, an earlier whole-claim word covers it (`zalazun vezuyol. thagom zazozon vowurol thahum blarth.` = the reason is part of the plan). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stand-in-back | rows 040898a03240 | prose 92840fc0a86a | confirmed by agent 2026-12-17, prose unchanged
+stamp: #stand-in-back | rows 66b4c3bac696 | prose 92840fc0a86a | confirmed by agent 2026-12-17, prose unchanged
 rows: 7 (src/grammar/dependents/stand-in-vowels.ts)
 form a / e / o / u | set parser.STAND_IN_CONSTRUCTIONS
-form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
+form ao / ua / uo / ae / ue / a / e / o / oe / u | set parser.JOIN_SERIES
 row standInRole | word | closed | rejects standInRole
-  slot: g {parser.STAND_IN_CONSTRUCTIONS} -rl|rm|rth|rn
+  slot: g {parser.STAND_IN_CONSTRUCTIONS} -rl|rm|rth|rn ; g root ao {parser.JOIN_SERIES} -rn ; g root ua {parser.JOIN_SERIES} -rn ; g root uo {parser.JOIN_SERIES} -rn ; g root ae {parser.JOIN_SERIES} -rn ; g root ue {parser.JOIN_SERIES} -rn
   decision: D-32
   advice: For *such*, use whole-stem `-r`; for *like that*, `hewem blarth`.
   also cites: stand-in-vowels.md#stand-in
@@ -286,7 +286,7 @@ row standInRole | word | closed | rejects standInRole
   teach: zazozon vowurol. zalazun vowurol hewem blarth.
   reject: garl
 row reserved.standInRole.hwth | word | open | rejects standInRole
-  slot: h|w|th {parser.STAND_IN_CONSTRUCTIONS} -rl|rm|rth|rn
+  slot: h|w|th {parser.STAND_IN_CONSTRUCTIONS} -rl|rm|rth|rn ; h|w|th root ao {parser.JOIN_SERIES} -rn ; h|w|th root ua {parser.JOIN_SERIES} -rn ; h|w|th root uo {parser.JOIN_SERIES} -rn ; h|w|th root ae {parser.JOIN_SERIES} -rn ; h|w|th root ue {parser.JOIN_SERIES} -rn
   note: Not guessable: a sentence filling an adverb slot could be its manner, its time, or its condition.
   advice: For *such*, use whole-stem `-r`; for *like that*, `hewem blarth`.
   also cites: stand-in-vowels.md#stand-in
