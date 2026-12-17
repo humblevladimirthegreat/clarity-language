@@ -419,12 +419,18 @@ export type OverlayWantJob = "wantLasting" | "wantPassing" | "wantTheseDays";
 
 /** The members of the `parser.BAR_SERIES` set. */
 export type ParserBarSeriesMember = "o" | "oe" | "uo";
+/** The job ids the `parser.BAR_SERIES` set's rows carry. */
+export type ParserBarSeriesJob = "equalRank" | "rankLess" | "rankMore";
 
 /** The members of the `parser.BINDER_SERIES` set. */
 export type ParserBinderSeriesMember = "ua" | "uo";
+/** The job ids the `parser.BINDER_SERIES` set's rows carry. */
+export type ParserBinderSeriesJob = "everythingBut" | "rankLess";
 
 /** The members of the `parser.CLEARING_LINKERS` set. */
 export type ParserClearingLinkersMember = "avedam" | "evewom";
+/** The job ids the `parser.CLEARING_LINKERS` set's rows carry. */
+export type ParserClearingLinkersJob = "byTheWay" | "next";
 
 /** The members of the `parser.CLOSED_ENTRIES` set. */
 export type ParserClosedEntriesMember =
@@ -476,9 +482,19 @@ export type ParserClosedEntriesMember =
 
 /** The members of the `parser.DIRECTIVE_ACTS` set. */
 export type ParserDirectiveActsMember = "yol" | "yom" | "yor" | "yul" | "yum" | "yur";
+/** The job ids the `parser.DIRECTIVE_ACTS` set's rows carry. */
+export type ParserDirectiveActsJob =
+  | "command"
+  | "holdOff"
+  | "please"
+  | "pleaseDont"
+  | "prohibition"
+  | "untilToldOtherwise";
 
 /** The members of the `parser.ENDINGS` set. */
 export type ParserEndingsMember = "l" | "m" | "n";
+/** The job ids the `parser.ENDINGS` set's rows carry. */
+export type ParserEndingsJob = "abstract" | "concrete" | "named";
 
 /** The members of the `parser.ENFORCE_TIME_HINGES` set. */
 export type ParserEnforceTimeHingesMember = "after" | "before" | "by" | "until" | "while";
@@ -505,6 +521,28 @@ export type ParserExtraNounHooksMember =
   | "um"
   | "uol"
   | "uom";
+/** The job ids the `parser.EXTRA_NOUN_HOOKS` set's rows carry. */
+export type ParserExtraNounHooksJob =
+  | "against"
+  | "amid"
+  | "at"
+  | "awayFrom"
+  | "by"
+  | "byWayOf"
+  | "contraryTo"
+  | "for"
+  | "from"
+  | "in"
+  | "inTheDirectionOf"
+  | "near"
+  | "on"
+  | "outFromAmong"
+  | "outOf"
+  | "over"
+  | "through"
+  | "toward"
+  | "usedBy"
+  | "using";
 
 /** The members of the `parser.FORCE_CONSTRUCTIONS` set. */
 export type ParserForceConstructionsMember = "a" | "e" | "o" | "soft" | "u";
@@ -562,6 +600,45 @@ export type ParserHookExtraNounMember =
   | "uom"
   | "uon"
   | "ur";
+/** The job ids the `parser.HOOK_EXTRA_NOUN` set's rows carry. */
+export type ParserHookExtraNounJob =
+  | "against"
+  | "againstNamed"
+  | "amid"
+  | "at"
+  | "atNamed"
+  | "awayFrom"
+  | "by"
+  | "byWayOf"
+  | "contraryTo"
+  | "for"
+  | "forNamed"
+  | "forThat"
+  | "from"
+  | "fromNamed"
+  | "fromThere"
+  | "in"
+  | "inNamed"
+  | "inTheDirectionOf"
+  | "inThere"
+  | "near"
+  | "on"
+  | "onIt"
+  | "onNamed"
+  | "outFromAmong"
+  | "outOf"
+  | "outOfNamed"
+  | "over"
+  | "there"
+  | "through"
+  | "throughNamed"
+  | "throughThere"
+  | "toward"
+  | "towardNamed"
+  | "usedBy"
+  | "using"
+  | "usingNamed"
+  | "withIt";
 
 /** The members of the `parser.HOOK_FORM_CONSTRUCTIONS` set. */
 export type ParserHookFormConstructionsMember =
@@ -592,6 +669,35 @@ export type ParserHookFormConstructionsMember =
   | "uol"
   | "uom"
   | "ur";
+/** The job ids the `parser.HOOK_FORM_CONSTRUCTIONS` set's rows carry. */
+export type ParserHookFormConstructionsJob =
+  | "against"
+  | "amid"
+  | "at"
+  | "awayFrom"
+  | "by"
+  | "byWayOf"
+  | "contraryTo"
+  | "for"
+  | "forThat"
+  | "from"
+  | "fromThere"
+  | "in"
+  | "inTheDirectionOf"
+  | "inThere"
+  | "near"
+  | "on"
+  | "onIt"
+  | "outFromAmong"
+  | "outOf"
+  | "over"
+  | "there"
+  | "through"
+  | "throughThere"
+  | "toward"
+  | "usedBy"
+  | "using"
+  | "withIt";
 
 /** The members of the `parser.HOOK_IN_CLAUSE` set. */
 export type ParserHookInClauseMember =
@@ -607,6 +713,20 @@ export type ParserHookInClauseMember =
   | "ul"
   | "um"
   | "un";
+/** The job ids the `parser.HOOK_IN_CLAUSE` set's rows carry. */
+export type ParserHookInClauseJob =
+  | "except"
+  | "exceptNamed"
+  | "exceptOpen"
+  | "including"
+  | "includingNamed"
+  | "includingOpen"
+  | "instead"
+  | "insteadNamed"
+  | "insteadOpen"
+  | "rather"
+  | "ratherNamed"
+  | "ratherOpen";
 
 /** The members of the `parser.HOOK_JOBS` set. */
 export type ParserHookJobsMember =
@@ -622,9 +742,22 @@ export type ParserHookJobsMember =
 
 /** The members of the `parser.JOIN_BY_POS` set. */
 export type ParserJoinByPosMember = "b" | "d" | "g" | "h" | "th" | "v" | "w" | "x" | "z";
+/** The job ids the `parser.JOIN_BY_POS` set's rows carry. */
+export type ParserJoinByPosJob =
+  | "adjective"
+  | "adverb"
+  | "extraNoun"
+  | "joiner"
+  | "nextDescriber"
+  | "object"
+  | "stance"
+  | "subject"
+  | "verb";
 
 /** The members of the `parser.JOIN_JOB_STANDALONE` set. */
 export type ParserJoinJobStandaloneMember = "a" | "e" | "u" | "ua" | "ue";
+/** The job ids the `parser.JOIN_JOB_STANDALONE` set's rows carry. */
+export type ParserJoinJobStandaloneJob = "anythingGoes" | "everything" | "no" | "noOptions" | "none";
 
 /** The members of the `parser.JOIN_PLURAL_CONSTRUCTIONS` set. */
 export type ParserJoinPluralConstructionsMember = "plural";
@@ -646,9 +779,23 @@ export type ParserJoinSeriesJob =
 
 /** The members of the `parser.JOIN_SERIES_CONSTRUCTIONS` set. */
 export type ParserJoinSeriesConstructionsMember = "a" | "ae" | "ao" | "e" | "o" | "oe" | "u" | "ua" | "ue" | "uo";
+/** The job ids the `parser.JOIN_SERIES_CONSTRUCTIONS` set's rows carry. */
+export type ParserJoinSeriesConstructionsJob =
+  | "and"
+  | "andOr"
+  | "anythingBut"
+  | "equalRank"
+  | "everythingBut"
+  | "inOrder"
+  | "not"
+  | "orExactlyOne"
+  | "rankLess"
+  | "rankMore";
 
 /** The members of the `parser.KIND_SERIES` set. */
 export type ParserKindSeriesMember = "ua" | "ue";
+/** The job ids the `parser.KIND_SERIES` set's rows carry. */
+export type ParserKindSeriesJob = "anythingBut" | "everythingBut";
 
 /** The members of the `parser.LINKER_ENGLISH` set. */
 export type ParserLinkerEnglishMember =
@@ -661,12 +808,27 @@ export type ParserLinkerEnglishMember =
   | "ugohul"
   | "ugohum"
   | "ugorom";
+/** The job ids the `parser.LINKER_ENGLISH` set's rows carry. */
+export type ParserLinkerEnglishJob =
+  | "but"
+  | "byTheWay"
+  | "however"
+  | "itFollows"
+  | "meanwhile"
+  | "nevertheless"
+  | "next"
+  | "onTheContrary"
+  | "therefore";
 
 /** The members of the `parser.LIVE_CHANNELS` set. */
 export type ParserLiveChannelsMember = "ugel" | "ugem" | "uger";
+/** The job ids the `parser.LIVE_CHANNELS` set's rows carry. */
+export type ParserLiveChannelsJob = "live" | "liveStrong" | "liveWeak";
 
 /** The members of the `parser.MEMORY_CHANNELS` set. */
 export type ParserMemoryChannelsMember = "evul" | "evum" | "evur";
+/** The job ids the `parser.MEMORY_CHANNELS` set's rows carry. */
+export type ParserMemoryChannelsJob = "memory" | "memoryStrong" | "memoryWeak";
 
 /** The members of the `parser.NESTED_KINDS` set. */
 export type ParserNestedKindsMember =
@@ -713,15 +875,33 @@ export type ParserPairingJoinsMember = "JoinB" | "JoinD" | "JoinG" | "JoinV" | "
 
 /** The members of the `parser.POINT_BACK_HOOKS` set. */
 export type ParserPointBackHooksMember = "aer" | "aor" | "ar" | "er" | "or" | "uer" | "ur";
+/** The job ids the `parser.POINT_BACK_HOOKS` set's rows carry. */
+export type ParserPointBackHooksJob =
+  | "forThat"
+  | "fromThere"
+  | "inThere"
+  | "onIt"
+  | "there"
+  | "throughThere"
+  | "withIt";
 
 /** The members of the `parser.POLAR_CONSTRUCTIONS` set. */
 export type ParserPolarConstructionsMember = "fuller" | "starter";
 
 /** The members of the `parser.RANGE_MEMBER_CONSTRUCTIONS` set. */
 export type ParserRangeMemberConstructionsMember = "aor" | "oer" | "uar" | "uer" | "uor";
+/** The job ids the `parser.RANGE_MEMBER_CONSTRUCTIONS` set's rows carry. */
+export type ParserRangeMemberConstructionsJob =
+  | "againstThere"
+  | "outOfThere"
+  | "throughThere"
+  | "towardThere"
+  | "withIt";
 
 /** The members of the `parser.RANK_SERIES` set. */
 export type ParserRankSeriesMember = "ao" | "o" | "oe" | "uo";
+/** The job ids the `parser.RANK_SERIES` set's rows carry. */
+export type ParserRankSeriesJob = "equalRank" | "inOrder" | "rankLess" | "rankMore";
 
 /** The members of the `parser.READ_TIME_HINGES` set. */
 export type ParserReadTimeHingesMember =
@@ -733,12 +913,16 @@ export type ParserReadTimeHingesMember =
 
 /** The members of the `parser.REPORTED_CHANNELS` set. */
 export type ParserReportedChannelsMember = "ebal" | "ebam" | "ebar";
+/** The job ids the `parser.REPORTED_CHANNELS` set's rows carry. */
+export type ParserReportedChannelsJob = "reported" | "reportedStrong" | "reportedWeak";
 
 /** The members of the `parser.RESOLVE_TIME_HINGES` set. */
 export type ParserResolveTimeHingesMember = "after" | "before" | "by" | "until" | "while";
 
 /** The members of the `parser.RESPECTIVELY_ENDINGS` set. */
 export type ParserRespectivelyEndingsMember = "l" | "m";
+/** The job ids the `parser.RESPECTIVELY_ENDINGS` set's rows carry. */
+export type ParserRespectivelyEndingsJob = "abstract" | "concrete";
 
 /** The members of the `parser.RESTRICTOR_CONSTRUCTIONS` set. */
 export type ParserRestrictorConstructionsMember = "always" | "onlyWhen" | "ranked" | "set" | "sometimes";
@@ -765,6 +949,8 @@ export type ParserSakeFeatureConstructionsMember =
 
 /** The members of the `parser.SCALE_SERIES` set. */
 export type ParserScaleSeriesMember = "ao" | "o" | "uo";
+/** The job ids the `parser.SCALE_SERIES` set's rows carry. */
+export type ParserScaleSeriesJob = "inOrder" | "rankLess" | "rankMore";
 
 /** The members of the `parser.SCOPE_TIME_HINGES` set. */
 export type ParserScopeTimeHingesMember =
@@ -778,6 +964,8 @@ export type ParserScopeTimeHingesMember =
 
 /** The members of the `parser.SEQUENCE_SERIES` set. */
 export type ParserSequenceSeriesMember = "a" | "ae" | "e" | "u" | "uo";
+/** The job ids the `parser.SEQUENCE_SERIES` set's rows carry. */
+export type ParserSequenceSeriesJob = "and" | "andOr" | "not" | "orExactlyOne" | "rankLess";
 
 /** The members of the `parser.SPAN_ENDPOINT_KIND` set. */
 export type ParserSpanEndpointKindMember =
@@ -794,27 +982,84 @@ export type ParserSpanEndpointKindMember =
   | "ru"
   | "rue"
   | "ruo";
+/** The job ids the `parser.SPAN_ENDPOINT_KIND` set's rows carry. */
+export type ParserSpanEndpointKindJob =
+  | "label"
+  | "labelRankSpoken"
+  | "labelSpoken"
+  | "minus"
+  | "minusSpoken"
+  | "negativeLabel"
+  | "negativeLabelSpoken"
+  | "plus"
+  | "plusSpoken"
+  | "rank"
+  | "rankFromEnd"
+  | "rankFromEndSpoken"
+  | "rankSpoken";
 
 /** The members of the `parser.SPAN_VOWELS` set. */
 export type ParserSpanVowelsMember = "ao" | "oe" | "ua" | "ue" | "uo";
+/** The job ids the `parser.SPAN_VOWELS` set's rows carry. */
+export type ParserSpanVowelsJob = "bothEndsIn" | "bothEndsOut" | "inOrder" | "outsideOnly" | "secondEndOut";
 
 /** The members of the `parser.STACKED_JOIN_R_POS` set. */
 export type ParserStackedJoinRPosMember = "b" | "d" | "g" | "h" | "v" | "x" | "z";
+/** The job ids the `parser.STACKED_JOIN_R_POS` set's rows carry. */
+export type ParserStackedJoinRPosJob = "adjective" | "adverb" | "extraNoun" | "joiner" | "object" | "subject" | "verb";
 
 /** The members of the `parser.STACKED_R_EXEMPT_VOWELS` set. */
 export type ParserStackedRExemptVowelsMember = "ae" | "ao" | "ue";
+/** The job ids the `parser.STACKED_R_EXEMPT_VOWELS` set's rows carry. */
+export type ParserStackedRExemptVowelsJob = "andOr" | "anythingBut" | "inOrder";
 
 /** The members of the `parser.STAND_IN_CONSTRUCTIONS` set. */
 export type ParserStandInConstructionsMember = "a" | "e" | "o" | "u";
+/** The job ids the `parser.STAND_IN_CONSTRUCTIONS` set's rows carry. */
+export type ParserStandInConstructionsJob = "lest" | "that" | "to" | "whether";
 
 /** The members of the `parser.TIME_HOOKS` set. */
 export type ParserTimeHooksMember = "al" | "am" | "ar" | "el" | "em" | "er" | "oel" | "oem" | "uel" | "ul" | "ur";
+/** The job ids the `parser.TIME_HOOKS` set's rows carry. */
+export type ParserTimeHooksJob =
+  | "amid"
+  | "at"
+  | "from"
+  | "fromThere"
+  | "in"
+  | "inTheDirectionOf"
+  | "inThere"
+  | "near"
+  | "there"
+  | "through"
+  | "toward";
 
 /** The members of the `parser.TIME_JOINS` set. */
 export type ParserTimeJoinsMember = "al" | "am" | "ar" | "er" | "or" | "ual" | "uam" | "ur";
+/** The job ids the `parser.TIME_JOINS` set's rows carry. */
+export type ParserTimeJoinsJob =
+  | "always"
+  | "anytime"
+  | "never"
+  | "neverAsFarAsKnown"
+  | "preferredTime"
+  | "someOtherTime"
+  | "sometimes"
+  | "usually";
 
 /** The members of the `parser.WORD_ENDING_CONSTRUCTIONS` set. */
 export type ParserWordEndingConstructionsMember = "l" | "ln" | "m" | "n" | "r" | "rl" | "rm" | "rn" | "rth";
+/** The job ids the `parser.WORD_ENDING_CONSTRUCTIONS` set's rows carry. */
+export type ParserWordEndingConstructionsJob =
+  | "abstract"
+  | "concrete"
+  | "nameInstance"
+  | "named"
+  | "resume"
+  | "standInBack"
+  | "standInLocked"
+  | "standInNamed"
+  | "standInOpen";
 
 /** The members of the `parser.WORD_FAMILY_CONSTRUCTIONS` set. */
 export type ParserWordFamilyConstructionsMember =
@@ -831,6 +1076,16 @@ export type ParserWordFamilyConstructionsMember =
 
 /** The members of the `parser.WORD_PLURAL_CONSTRUCTIONS` set. */
 export type ParserWordPluralConstructionsMember = "b" | "d" | "g" | "th" | "v" | "x" | "y" | "z";
+/** The job ids the `parser.WORD_PLURAL_CONSTRUCTIONS` set's rows carry. */
+export type ParserWordPluralConstructionsJob =
+  | "act"
+  | "adjective"
+  | "extraNoun"
+  | "joiner"
+  | "object"
+  | "stance"
+  | "subject"
+  | "verb";
 
 /** The members of the `parser.WORD_READING_CONSTRUCTIONS` set. */
 export type ParserWordReadingConstructionsMember =
@@ -1332,12 +1587,15 @@ export const GRAMMAR_SETS = {
   },
   "parser.BAR_SERIES": {
     members: ["o", "oe", "uo"],
+    jobs: ["equalRank", "rankLess", "rankMore"],
   },
   "parser.BINDER_SERIES": {
     members: ["ua", "uo"],
+    jobs: ["everythingBut", "rankLess"],
   },
   "parser.CLEARING_LINKERS": {
     members: ["avedam", "evewom"],
+    jobs: ["byTheWay", "next"],
   },
   "parser.CLOSED_ENTRIES": {
     members: [
@@ -1350,9 +1608,11 @@ export const GRAMMAR_SETS = {
   },
   "parser.DIRECTIVE_ACTS": {
     members: ["yol", "yom", "yor", "yul", "yum", "yur"],
+    jobs: ["command", "holdOff", "please", "pleaseDont", "prohibition", "untilToldOtherwise"],
   },
   "parser.ENDINGS": {
     members: ["l", "m", "n"],
+    jobs: ["abstract", "concrete", "named"],
   },
   "parser.ENFORCE_TIME_HINGES": {
     members: ["after", "before", "by", "until", "while"],
@@ -1361,6 +1621,10 @@ export const GRAMMAR_SETS = {
     members: [
       "ael", "aem", "al", "am", "aol", "aom", "el", "em", "oel", "oem", "ol", "om", "ual", "uam", "uel", "uem", "ul",
       "um", "uol", "uom",
+    ],
+    jobs: [
+      "against", "amid", "at", "awayFrom", "by", "byWayOf", "contraryTo", "for", "from", "in", "inTheDirectionOf",
+      "near", "on", "outFromAmong", "outOf", "over", "through", "toward", "usedBy", "using",
     ],
   },
   "parser.FORCE_CONSTRUCTIONS": {
@@ -1378,24 +1642,41 @@ export const GRAMMAR_SETS = {
       "oem", "oen", "ol", "om", "on", "or", "ual", "uam", "uan", "uel", "uem", "uen", "uer", "ul", "um", "un", "uol",
       "uom", "uon", "ur",
     ],
+    jobs: [
+      "against", "againstNamed", "amid", "at", "atNamed", "awayFrom", "by", "byWayOf", "contraryTo", "for", "forNamed",
+      "forThat", "from", "fromNamed", "fromThere", "in", "inNamed", "inTheDirectionOf", "inThere", "near", "on", "onIt",
+      "onNamed", "outFromAmong", "outOf", "outOfNamed", "over", "there", "through", "throughNamed", "throughThere",
+      "toward", "towardNamed", "usedBy", "using", "usingNamed", "withIt",
+    ],
   },
   "parser.HOOK_FORM_CONSTRUCTIONS": {
     members: [
       "ael", "aem", "aer", "al", "am", "aol", "aom", "aor", "ar", "el", "em", "er", "oel", "oem", "ol", "om", "or",
       "ual", "uam", "uel", "uem", "uer", "ul", "um", "uol", "uom", "ur",
     ],
+    jobs: [
+      "against", "amid", "at", "awayFrom", "by", "byWayOf", "contraryTo", "for", "forThat", "from", "fromThere", "in",
+      "inTheDirectionOf", "inThere", "near", "on", "onIt", "outFromAmong", "outOf", "over", "there", "through",
+      "throughThere", "toward", "usedBy", "using", "withIt",
+    ],
   },
   "parser.HOOK_IN_CLAUSE": {
     members: ["al", "am", "an", "el", "em", "en", "ol", "om", "on", "ul", "um", "un"],
+    jobs: [
+      "except", "exceptNamed", "exceptOpen", "including", "includingNamed", "includingOpen", "instead", "insteadNamed",
+      "insteadOpen", "rather", "ratherNamed", "ratherOpen",
+    ],
   },
   "parser.HOOK_JOBS": {
     members: ["clause", "discourse", "extraNoun", "genitive", "plainLandmark", "resume", "span", "stray", "zone"],
   },
   "parser.JOIN_BY_POS": {
     members: ["b", "d", "g", "h", "th", "v", "w", "x", "z"],
+    jobs: ["adjective", "adverb", "extraNoun", "joiner", "nextDescriber", "object", "stance", "subject", "verb"],
   },
   "parser.JOIN_JOB_STANDALONE": {
     members: ["a", "e", "u", "ua", "ue"],
+    jobs: ["anythingGoes", "everything", "no", "noOptions", "none"],
   },
   "parser.JOIN_PLURAL_CONSTRUCTIONS": {
     members: ["plural"],
@@ -1409,18 +1690,28 @@ export const GRAMMAR_SETS = {
   },
   "parser.JOIN_SERIES_CONSTRUCTIONS": {
     members: ["a", "ae", "ao", "e", "o", "oe", "u", "ua", "ue", "uo"],
+    jobs: [
+      "and", "andOr", "anythingBut", "equalRank", "everythingBut", "inOrder", "not", "orExactlyOne", "rankLess",
+      "rankMore",
+    ],
   },
   "parser.KIND_SERIES": {
     members: ["ua", "ue"],
+    jobs: ["anythingBut", "everythingBut"],
   },
   "parser.LINKER_ENGLISH": {
     members: ["ahol", "ahom", "avedam", "evewom", "ezel", "ezem", "ugohul", "ugohum", "ugorom"],
+    jobs: [
+      "but", "byTheWay", "however", "itFollows", "meanwhile", "nevertheless", "next", "onTheContrary", "therefore",
+    ],
   },
   "parser.LIVE_CHANNELS": {
     members: ["ugel", "ugem", "uger"],
+    jobs: ["live", "liveStrong", "liveWeak"],
   },
   "parser.MEMORY_CHANNELS": {
     members: ["evul", "evum", "evur"],
+    jobs: ["memory", "memoryStrong", "memoryWeak"],
   },
   "parser.NESTED_KINDS": {
     members: ["aside", "grounds", "island", "member", "quote", "slotDependent", "standInDependent"],
@@ -1438,15 +1729,18 @@ export const GRAMMAR_SETS = {
   },
   "parser.POINT_BACK_HOOKS": {
     members: ["aer", "aor", "ar", "er", "or", "uer", "ur"],
+    jobs: ["forThat", "fromThere", "inThere", "onIt", "there", "throughThere", "withIt"],
   },
   "parser.POLAR_CONSTRUCTIONS": {
     members: ["fuller", "starter"],
   },
   "parser.RANGE_MEMBER_CONSTRUCTIONS": {
     members: ["aor", "oer", "uar", "uer", "uor"],
+    jobs: ["againstThere", "outOfThere", "throughThere", "towardThere", "withIt"],
   },
   "parser.RANK_SERIES": {
     members: ["ao", "o", "oe", "uo"],
+    jobs: ["equalRank", "inOrder", "rankLess", "rankMore"],
   },
   "parser.READ_TIME_HINGES": {
     members: [
@@ -1456,12 +1750,14 @@ export const GRAMMAR_SETS = {
   },
   "parser.REPORTED_CHANNELS": {
     members: ["ebal", "ebam", "ebar"],
+    jobs: ["reported", "reportedStrong", "reportedWeak"],
   },
   "parser.RESOLVE_TIME_HINGES": {
     members: ["after", "before", "by", "until", "while"],
   },
   "parser.RESPECTIVELY_ENDINGS": {
     members: ["l", "m"],
+    jobs: ["abstract", "concrete"],
   },
   "parser.RESTRICTOR_CONSTRUCTIONS": {
     members: ["always", "onlyWhen", "ranked", "set", "sometimes"],
@@ -1475,42 +1771,63 @@ export const GRAMMAR_SETS = {
   },
   "parser.SCALE_SERIES": {
     members: ["ao", "o", "uo"],
+    jobs: ["inOrder", "rankLess", "rankMore"],
   },
   "parser.SCOPE_TIME_HINGES": {
     members: ["after", "as-of.bookmark", "as-of.ledger", "before", "by", "until", "while"],
   },
   "parser.SEQUENCE_SERIES": {
     members: ["a", "ae", "e", "u", "uo"],
+    jobs: ["and", "andOr", "not", "orExactlyOne", "rankLess"],
   },
   "parser.SPAN_ENDPOINT_KIND": {
     members: ["#", "#-", "+", "-", "_", "_-", "ra", "re", "ro", "roe", "ru", "rue", "ruo"],
+    jobs: [
+      "label", "labelRankSpoken", "labelSpoken", "minus", "minusSpoken", "negativeLabel", "negativeLabelSpoken", "plus",
+      "plusSpoken", "rank", "rankFromEnd", "rankFromEndSpoken", "rankSpoken",
+    ],
   },
   "parser.SPAN_VOWELS": {
     members: ["ao", "oe", "ua", "ue", "uo"],
+    jobs: ["bothEndsIn", "bothEndsOut", "inOrder", "outsideOnly", "secondEndOut"],
   },
   "parser.STACKED_JOIN_R_POS": {
     members: ["b", "d", "g", "h", "v", "x", "z"],
+    jobs: ["adjective", "adverb", "extraNoun", "joiner", "object", "subject", "verb"],
   },
   "parser.STACKED_R_EXEMPT_VOWELS": {
     members: ["ae", "ao", "ue"],
+    jobs: ["andOr", "anythingBut", "inOrder"],
   },
   "parser.STAND_IN_CONSTRUCTIONS": {
     members: ["a", "e", "o", "u"],
+    jobs: ["lest", "that", "to", "whether"],
   },
   "parser.TIME_HOOKS": {
     members: ["al", "am", "ar", "el", "em", "er", "oel", "oem", "uel", "ul", "ur"],
+    jobs: [
+      "amid", "at", "from", "fromThere", "in", "inTheDirectionOf", "inThere", "near", "there", "through", "toward",
+    ],
   },
   "parser.TIME_JOINS": {
     members: ["al", "am", "ar", "er", "or", "ual", "uam", "ur"],
+    jobs: [
+      "always", "anytime", "never", "neverAsFarAsKnown", "preferredTime", "someOtherTime", "sometimes", "usually",
+    ],
   },
   "parser.WORD_ENDING_CONSTRUCTIONS": {
     members: ["l", "ln", "m", "n", "r", "rl", "rm", "rn", "rth"],
+    jobs: [
+      "abstract", "concrete", "nameInstance", "named", "resume", "standInBack", "standInLocked", "standInNamed",
+      "standInOpen",
+    ],
   },
   "parser.WORD_FAMILY_CONSTRUCTIONS": {
     members: ["content", "foreign", "hook", "hookCompound", "joinMarker", "number", "say", "tag", "writingSpan", "x"],
   },
   "parser.WORD_PLURAL_CONSTRUCTIONS": {
     members: ["b", "d", "g", "th", "v", "x", "y", "z"],
+    jobs: ["act", "adjective", "extraNoun", "joiner", "object", "stance", "subject", "verb"],
   },
   "parser.WORD_READING_CONSTRUCTIONS": {
     members: [
