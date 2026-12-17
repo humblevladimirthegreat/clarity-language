@@ -2,7 +2,8 @@
 {
   "epic": "prose-in-step.md",
   "after": [
-    "prose-in-step-table-checks"
+    "prose-in-step-table-checks",
+    "rulings-pages-and-data"
   ],
   "related": [],
   "effort": "high",

@@ -140,14 +140,14 @@ In priority order. Each cites its section above.
 | Story | Builds |
 |-------|--------|
 | `prose-in-step-section-stamp` | [The section stamp](#stamp) |
-| `prose-in-step-teaching-witnesses` | [Teaching witnesses](#teaching-witnesses): the mark, the check, the bulk marking, the report of rows with none |
-| `prose-in-step-witness-examples` | [Teaching witnesses](#teaching-witnesses): the rule as a gate, the missing examples, Fix it prompts |
 | `prose-in-step-summary-verdicts` | [Verdicts on agent summary sentences](#summary-verdicts): the machinery and both reports |
+| `prose-in-step-table-checks` | [Tables](#tables): the survey, the markers, the checked tier |
+| `prose-in-step-teaching-witnesses` | [Teaching witnesses](#teaching-witnesses): the mark, the check, the bulk marking, the report of rows with none |
+| `prose-in-step-table-generate` | [Tables](#tables): the generated tier and mixed tables |
+| `prose-in-step-witness-examples` | [Teaching witnesses](#teaching-witnesses): the rule as a gate, the missing examples, Fix it prompts |
 | `prose-in-step-judge-beginner` | The Beginner summaries judged |
 | `prose-in-step-judge-intermediate` | The Intermediate summaries judged |
 | `prose-in-step-judge-advanced` | The Advanced summaries judged |
-| `prose-in-step-table-checks` | [Tables](#tables): the survey, the markers, the checked tier |
-| `prose-in-step-table-generate` | [Tables](#tables): the generated tier and mixed tables |
 | `prose-in-step-fresh-reader` | [The fresh-reader test](#fresh-reader) |
 
 ## Open decisions

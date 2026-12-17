@@ -2,7 +2,15 @@
 {
   "epic": "prose-in-step.md",
   "after": [
-    "prose-in-step-teaching-witnesses"
+    "prose-in-step-teaching-witnesses",
+    "rulings-sakes-restrictors",
+    "rulings-compounds-pronouns",
+    "rulings-close-tables-refactor",
+    "rulings-knowing-frames",
+    "rulings-hooks-and-joins",
+    "rulings-pages-and-data",
+    "rulings-checkpoint-order",
+    "rulings-realizer"
   ],
   "related": [],
   "effort": "high",

@@ -2,7 +2,8 @@
 {
   "epic": "prose-in-step.md",
   "after": [
-    "prose-in-step-section-stamp"
+    "prose-in-step-section-stamp",
+    "prose-in-step-summary-verdicts"
   ],
   "related": [],
   "effort": "high",
