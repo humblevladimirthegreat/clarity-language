@@ -1,27 +1,27 @@
 # Handoff: prose-in-step-judge-beginner
 
-**Status:** IN PROGRESS, 2026-12-17, phase 1 done (C0); phase 2 starts the leaves.
+**Status:** IN PROGRESS, 2026-12-17, phase 2 done (16 leaves judged and merged); phase 3 runs the last four leaves, then C13 to C16.
 
-The story judges every agent summary sentence on the 41 Beginner stage pages (975 sentences on 2026-12-17: 3 backed, 972 with none), as `prose-in-step.md#summary-verdicts` designs it. Phase 1 built the bulk verdict writer (C0). Left: one leaf per group of pages whose rows live in their own grammar files (C1 to C12), then the cites the leaves need on rows outside their files (C13), the generated blocks and stamp confirms (C14), the differences a rule of settling covers (C15), and the closing checks (C16).
+The story judges every agent summary sentence on the 41 Beginner stage pages (975 sentences), as `prose-in-step.md#summary-verdicts` designs it. Phase 1 built the writer (C0). Phase 2 split C3 to C11 into leaves by grammar family and judged 870 sentences on 37 pages in 16 leaves, each committed and merged. Left: four leaves (105 sentences), then the cites across clusters (C13), stamps and generated blocks (C14), settled differences (C15), and the closing checks (C16).
 
 ## Work map
 
 | Item | Done item | Clusters | State |
 |------|-----------|----------|-------|
-| D1 | Every Beginner page on a judged list for summaries | C1 to C12 | open |
-| D2 | `grammar-rows` reports no Beginner summary sentence without a verdict | C1 to C13 | open |
-| D3 | Each noise entry gives its clause, each pending entry what differs | C1 to C12 | open |
-| D4 | A rule the engine follows and a field can hold is backed by a row with witnesses | C1 to C13 | open |
-| D5 | A sentence its section's prose does not teach is cut; `lint:agent-summaries` passes | C1 to C12 | open |
+| D1 | Every Beginner page on a judged list for summaries | C4a, C4b, C9b, C10b | open: 37 of 41 pages judged |
+| D2 | `grammar-rows` reports no Beginner summary sentence without a verdict | C4a, C4b, C9b, C10b, C13 | open |
+| D3 | Each noise entry gives its clause, each pending entry what differs | C4a, C4b, C9b, C10b | open |
+| D4 | A rule the engine follows and a field can hold is backed by a row with witnesses | C4a, C4b, C9b, C10b, C13 | open |
+| D5 | A sentence its section's prose does not teach is cut; `lint:agent-summaries` passes | C4a, C4b, C9b, C10b | open |
 | D6 | Each section whose rows changed has its stamp confirmed | C14 | open |
 | D7 | The phase report gives the band's counts, the pending entries added and the rule of each settled difference | C16 | open |
 | D8 | `engine-diff --diff` shows only the settled differences | C15, C16 | open |
-| D9 | `verify --changed` passes | every cluster | open |
+| D9 | `verify --changed` passes | C13, C14, C16 | open |
 | D10 | `npm run build` is clean | C16 | open |
 
 ## Done items that hold
 
-None yet.
+None yet: D1 to D5 hold on the 37 pages phase 2 judged, with the c13 lines applied in each leaf's worktree.
 
 ## Closed files
 
@@ -34,46 +34,36 @@ None yet.
 
 ## Clusters left
 
-In order. C1 to C12 share no file with each other and go to leaves; each owns the summaries of its pages (cuts only) and every file of its grammar families. A cite a leaf needs on a row outside its files goes to C13 as a TSV line, and a difference that needs an engine change to C15.
+In order. C4a, C4b, C9b and C10b share no file and run as one wave of leaves, on the brief `docs/plans/run-state/prose-in-step-judge-beginner/judge-brief.md` (its own paths name phase 2's `tmp/scratch/`: tell each leaf to write its hand-back to `<wt>/tmp/scratch/judge/` and read the brief from the run-state path). Prompt shape as phase 2's: worktree, pages in order with the judging file, the files it may edit, other families' cites to `c13.tsv`, final message under 120 words; `worker`, `opus`, effort `xhigh`.
 
-- **C1:** decide first how a sentence on how a form sounds or sings is judged (decision 3 below), then `phonology.md` (27), `word-endings.md` (25), `root-tails.md` (11), `compounds.md` (19). Files: the four pages, `src/grammar/endings.ts`, `src/grammar/compounds.ts`. D1, D2, D3, D4, D5, D9.
-- **C2:** `clause.md` (44), `no-subject.md` (4), `left-bound-adjectives.md` (10), `very-and-slightly.md` (11). Files: the four pages, `src/grammar/clause/core.ts`, `src/grammar/clause/modifiers.ts`. D1, D2, D3, D4, D5, D9.
-- **C3:** `speech-moves.md` (34), `firm-soft.md` (19), `questions.md` (36). Files: the three pages, `src/grammar/speech/` (`frames.ts`, `more-turns.ts`, `tone.ts`, `turns.ts`), `src/grammar/questions/` (`core.ts`, `polar.ts`). D1, D2, D3, D4, D5, D9.
-- **C4:** `dependents.md` (31), `causation.md` (16), `fault.md` (11). Files: the three pages, `src/grammar/dependents/` (`hinges.ts`, `linkers.ts`, `stand-in-vowels.ts`, `stand-ins.ts`), `src/grammar/causation/` (`because.ts`, `core.ts`), `src/grammar/hinge.ts`. D1, D2, D3, D4, D5, D9.
-- **C5:** `pronouns.md` (58), `plurality.md` (16), `roles.md` (39). Files: the three pages, `src/grammar/pronouns/` (`pointers.ts`, `resume.ts`, `tags.ts`), `src/grammar/plurality.ts`, `src/grammar/roles/` (`core.ts`, `parts.ts`). D1, D2, D3, D4, D5, D9.
-- **C6:** `predication.md` (22), `label-seams.md` (15), `knowing.md` (38), `already-still-yet.md` (13). Files: the four pages, `src/grammar/predication/` (`core.ts`, `reach.ts`), `src/grammar/knowing/` (`channels.ts`, `core.ts`, `holder.ts`, `may.ts`, `moods.ts`, `say.ts`), `src/grammar/residue/` (`contrary.ts`, `core.ts`, `phase.ts`). D1, D2, D3, D4, D5, D9.
-- **C7:** `joins.md` (65), `clause-sequence.md` (7). Files: the two pages, `src/grammar/joins/` (`arity.ts`, `clauses.ts`, `list-verbs.ts`, `lists.ts`, `relations.ts`, `structure.ts`, `universals.ts`, `verbs.ts`). D1, D2, D3, D4, D5, D9.
-- **C8:** `spans.md` (42), `sakes.md` (33), `ought-for-a-sake.md` (6). Files: the three pages, `src/grammar/spans/` (`core.ts`, `islands.ts`, `words.ts`), `src/grammar/sakes/` (`bars.ts`, `core.ts`, `stances.ts`). D1, D2, D3, D4, D5, D9.
-- **C9:** `hooks.md` (47), `extra-noun-hooks.md` (18), `here-there.md` (10), `restrictors.md` (31). Files: the four pages, `src/grammar/hooks/` (`core.ts`, `discourse.ts`, `in-clause.ts`, `joined.ts`), `src/grammar/restrictors/` (`core.ts`, `occasions.ts`). D1, D2, D3, D4, D5, D9.
-- **C10:** `numbers.md` (15), `digit-strings.md` (19), `comparatives.md` (16). Files: the three pages, `src/grammar/numbers/` (`core.ts`, `exponents.ts`, `markers.ts`, `measures.ts`, `roles.ts`, `special-values.ts`), `src/grammar/comparatives/` (`arity.ts`, `core.ts`). D1, D2, D3, D4, D5, D9.
-- **C11:** `relations.md` (33), `social-ties.md` (20), `fill-ask-jobs.md` (41). Files: the three pages, `src/grammar/relations/` (`as-of.ts`, `core.ts`, `of-and-locative.ts`, `same-role.ts`), `src/grammar/fill-ask.ts`. D1, D2, D3, D4, D5, D9.
-- **C12:** `intention.md` (10), `can-and-cant.md` (16), `thanks-and-sorry.md` (8), `how-you-feel.md` (39). Files: the four pages, `src/grammar/intention/` (`ability.ts`, `core.ts`), `src/grammar/feelings/` (`core.ts`, `more.ts`). D1, D2, D3, D4, D5, D9.
-- **C13, cites across clusters.** The leaves' TSV lines for rows outside their files, written with `--add-verdicts`. Files: whichever grammar files those rows sit in. D2, D4.
-- **C14, blocks and stamps.** `npm run grammar-rows -- --render --write` (the merge's generator), then `--confirm PAGE#ID` on each section the leaves list as having changed rows. Files: the Beginner pages' generated blocks. D6.
-- **C15, settled differences.** Each difference a leaf reports that a rule of settling a difference (`grammar-tables.md#settling`) covers: the row, the page and the engine in one commit each, and its pending entry removed. Files: as each needs. D4, D8.
-- **C16, closing.** `npm run engine-diff -- --diff`, the full `verify`, `npm run build`, the band's counts for the report. D7, D8, D9, D10.
+- **C4a:** `docs/grammar/beginner/dependents.md` (31), judged by `src/grammar/dependents/stand-ins.ts`. Files: the page, `src/grammar/dependents/` `hinges.ts`, `linkers.ts`, `stand-in-vowels.ts`, `stand-ins.ts`. `src/grammar/hinge.ts` (3 cites to it) is C4b's. D1, D2, D3, D4, D5.
+- **C4b:** `docs/grammar/beginner/causation.md` (16), judged by `src/grammar/causation/core.ts`; `docs/grammar/beginner/fault.md` (11), judged by `src/grammar/causation/because.ts`. Files: the two pages, `src/grammar/causation/because.ts`, `src/grammar/causation/core.ts`, `src/grammar/hinge.ts`. D1, D2, D3, D4, D5.
+- **C9b:** `docs/grammar/beginner/restrictors.md` (31), judged by `src/grammar/restrictors/core.ts`. Files: the page, `src/grammar/restrictors/core.ts`, `src/grammar/restrictors/occasions.ts`. D1, D2, D3, D4, D5.
+- **C10b:** `docs/grammar/beginner/comparatives.md` (16), judged by `src/grammar/comparatives/core.ts`. Files: the page, `src/grammar/comparatives/arity.ts`, `src/grammar/comparatives/core.ts`. D1, D2, D3, D4, D5.
+- **C13, across clusters.** After the merge: every `judge/<ID>/c13.tsv` under the run-state folder, run with `npm run grammar-rows -- --add-verdicts --from FILE` naming no files, then the edits in each `judge/<ID>/c13-hand.md` (mostly teaching witnesses; skip any item that says to wrap a `cite` in an array, which the writer now does). Files: the grammar files those lines name. D2, D4, D9.
+- **C14, stamps and blocks.** `npm run grammar-rows -- --confirm PAGE#ID` for every line of every `judge/<ID>/confirm.txt` (sections whose rows changed or whose summary was cut; add those C13 changed), then the merge generators each committed alone: `grammar-sets --write`, `grammar-rows --render --write`, `unassigned-rows --write`, `page-readers --write`, `cheat-sheet-blocks --write`, `realizer-tables --write`. Files: the Beginner pages' generated blocks, `docs/meta/unassigned-reserved.md`. D6, D9.
+- **C15, settled differences.** Each `judge/<ID>/differences.md` (C3a, C5b, C7, C8a, C8b, C9a, C10a, C11a, C12, and the new leaves'): settle the ones a rule of `grammar-tables.md#settling` covers, the row, the page and the engine in one commit each, removing the pending entry; one that needs a decision goes to the user. Files: as each needs. D4, D8.
+- **C16, closing.** `npm run engine-diff -- --diff`, the full `verify`, `npm run build`, and the band's counts from `npm run grammar-rows -- --summaries beginner` for the report, with the pending list from each `judge/<ID>/pending.md`. D7, D8, D9, D10.
 
 ## Open files
 
-None.
+None partway. Every leaf's grammar files and pages are committed; their stale row blocks, read-by blocks and stamps are C14's, and the sentences waiting on a `c13.tsv` line are C13's.
 
 ## Facts
 
-- The pages in reading order, by unit: phonology, word-endings, clause, no-subject, speech-moves, dependents, root-tails; pronouns, plurality, predication, knowing, left-bound-adjectives; joins, questions, clause-sequence; spans, causation, sakes, fault, ought-for-a-sake; hooks, restrictors, extra-noun-hooks, here-there, already-still-yet; numbers, very-and-slightly, comparatives, digit-strings; relations, roles, compounds, social-ties, label-seams; intention, can-and-cant; firm-soft, fill-ask-jobs, thanks-and-sorry, how-you-feel. `review.md` has no summary sentence.
-- A page's summary entries go in the file whose `prose.judged` lists it (`summaries: { judged, noise, pending }`, type `JudgedVerdicts`, `src/grammar/types.ts`); `phonology.md` has no prose judge and goes to `src/grammar/endings.ts` (decision 1).
-- A cite backs a summary sentence when its quote lies in the sentence (`quotes`, `src/lint/grammar-absolutes.ts`: either text holding the other, after whitespace, `*` and `_` are removed), its anchor is the sentence's section, its row has a witness or a rejection, and the engine rejects each of the row's reject witnesses. The cite check reads the summary as part of its section (`src/grammar/check.ts`). Cites are words only, so adding one changes no stamp; a new witness does.
-- The start record for `engine-diff --diff` was saved by the phase-1 baseline (`verify --baseline --reuse --snapshot --harness`).
-
-- **The writer.** `npm run grammar-rows -- --add-verdicts [FILE…] --from TSV`, one line each: `cite<TAB>ROW<TAB>ANCHOR<TAB>QUOTE`, `judge<TAB>PAGE[<TAB>FILE]`, `noise<TAB>ANCHOR<TAB>QUOTE<TAB>WHY`, `pending<TAB>ANCHOR<TAB>QUOTE<TAB>WHY`. It skips what a file already holds, so a rerun of a grown TSV is safe. With files named (a leaf names its own), a line routed to another file fails before any write, and a cite whose row no named file holds is listed as unfound (exit 1) while the rest is written: such lines go to the leaf's C13 TSV. A cite goes on the literal row id; a member of a set row (`<id>.<member>`) has none, so its cite goes on the set row. Entries need the page judged first, by a judge line in the same TSV. `--summaries PAGE` then reports each sentence's verdict; the list is in `tmp/logs/grammar-rows-summaries.txt`.
-- **What a leaf hands back,** for the owner to act on after the merge: its C13 TSV (cites on rows outside its files), each section whose rows gained or lost a witness (C14 confirms it), each difference a settling rule covers with the rule and the forms (C15; meanwhile a `pending` entry), each pending entry it added, and its counts backed, noise, pending and cut. A leaf changes no engine code and runs no `--write` or `--confirm`.
-- **Context.** The procedure sections the hooks print cost phase 1 about 60k tokens before any edit; phase 2 should keep its own reads to the leaf briefs, the reports and the merge. The leaf cap is 8, so C1 to C12 run in two waves, the larger clusters first (C5, C7, C9, C11, C3, C6, C8, C2, then C1, C12, C4, C10).
-- `npm run engine-diff -- --diff` was not run in phase 1: C0 changes no engine input.
+- **Phase 2's state at its end:** the full `verify` fails with 302 new errors in four jobs, all from work C13 and C14 finish: `grammar rows` (stale stamps and blocks, sentences waiting on c13 lines), `page readers` (stale read-by blocks on the judged pages), `unassigned rows` and the test `src/grammar/render-reserved.test.ts` (both because `hookPlainLandmark` gained a cite under `hooks.md#extra-noun`; `unassigned-rows --write` clears them).
+- **Hand-back files:** `docs/plans/run-state/prose-in-step-judge-beginner/judge/<ID>/` holds each phase-2 leaf's `c13.tsv`, `c13-hand.md`, `confirm.txt`, `pending.md` and `differences.md`, where it wrote one.
+- **The writer** (`npm run grammar-rows -- --add-verdicts [FILE…] --from TSV`): lines `cite<TAB>ROW<TAB>ANCHOR<TAB>QUOTE`, `judge<TAB>PAGE[<TAB>FILE]`, `noise<TAB>ANCHOR<TAB>QUOTE<TAB>WHY`, `pending<TAB>ANCHOR<TAB>QUOTE<TAB>WHY`. Since phase 2 it wraps a `cite` written as one object in an array and gives a row with no `cite` one, so no cite is converted by hand.
+- **A new cite on an `allowed` construction row** under an anchor none of its quoted cites names needs a teaching witness of the row in that section, or a `noTeaching` reason keyed by the anchor (`grammar-tables.md#teaching-witnesses`); most `c13-hand.md` items are these.
+- **Counts by leaf** (backed, noise, pending, cut): C1 24, 44, 14, 0; C2 53, 15, 0, 2; C3a 46, 6, 2, 0; C3b 34, 2, 0, 0; C5a 42, 15, 1, 0; C5b 49, 5, 1, 1; C6a 38, 10, 2, 1; C6b 15, 22, 1, 1; C7 49, 20, 3, 0; C8a 27, 6, 9, 0; C8b 28, 9, 1, 1; C9a 50, 24, 1, 1; C10a 21, 11, 2, 0; C11a 38, 13, 2, 1; C11b 31, 8, 2, 0; C12 42, 24, 7, 0. Backed counts include the c13 lines. Recount in C16.
+- **Differences the leaves found**, by settling rule: C3a rule 8; C5b rule 6 (a pointer `-x` over a joined list as one group); C7 rule 5 (`gal` after an adjective row and the bare row read differently); C8a three under rule 1 (`d@[onuren]`, `@~`, which bracket for which words) and four under rule 6; C8b rule 6 (whose stake a prescription serves); C9a rule 6 (`bluwen` after `darl` and inside `d[…]`); C10a rule 1 (`h_#22,7,2,026` read as a four-field date); C11a rule 2, and rule 6, which needs a decision first (no lexicon field marks tie roots); C12 rule 6 (whose stake a lone sake word is about).
+- **Another candidate for C15:** C7 found that only `a` joins on `-r` (`dar`, `zarx`) bring in a new member, `der`, `dor` and `dur` not, though the `joins.md#everything-ua` table says any join on `-r` does.
+- **Leaves cost** 140k to 230k tokens and 11 to 23 minutes each; the leaf cap is 8.
+- The start record for `engine-diff --diff` is the phase-1 baseline's (`--harness`); no phase has changed an engine input yet.
 
 ## Decisions settled
 
-1. **Which file judges `phonology.md`'s summaries.** No file's `prose.judged` lists it and no row cites it. `src/grammar/endings.ts`, which judges the next page, `word-endings.md`, lists it in `summaries.judged`. Class: autonomous (code shape).
-2. **A bulk writer rather than hand edits.** About 975 verdicts land as cites and entries in some 50 grammar files, and the Intermediate and Advanced judging stories need the same writer, so it is a `grammar-rows` flag with a test, not a one-off script. Class: autonomous (code shape).
-
-Open for phase 2, to settle at C1 before the first leaf starts:
-
-3. **A sentence on how a form sounds or sings.** The parser reads written forms, so no row can back a rule of pronunciation, stress or singing (most of `phonology.md`'s summary). Noise (*a rule of sound; the parser reads written forms and none is ruled out*) keeps the pending list to differences someone can settle; pending reads the epic's *no field can state the rule* literally. Recommendation (medium): noise, except where a written form follows from the rule (a letter the parser rejects, a word shape), which a row backs. Class: review later, since every later judging story builds on it.
+1. **Which file judges `phonology.md`'s summaries.** `src/grammar/endings.ts`, which judges the next page. Class: autonomous (code shape).
+2. **A bulk writer rather than hand edits.** A `grammar-rows` flag with a test, since the Intermediate and Advanced stories need it too. Class: autonomous (code shape).
+3. **A sentence on how a form sounds or sings.** Noise, with the clause *a rule of sound: the parser reads written forms, so no written form is ruled out*; where the rule also fixes a written form, a row backs that part, or it is pending. Class: review later (ledger line `prose-in-step-judge-beginner-1`, its own commit).
+4. **Leaves by grammar family.** C3 to C11 were split into narrower leaves (C3a, C3b, C5a, C5b, C6a, C6b, C8a, C8b, C9a, C9b, C10a, C10b, C11a, C11b; C4 into C4a, C4b), each owning one family's files, since the cluster sizes passed 100k and the cites per file showed the families separate. Class: autonomous (code shape).
