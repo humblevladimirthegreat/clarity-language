@@ -290,9 +290,10 @@ function risesOf(diff: RatchetDiff, accept: readonly string[] = []): string[] {
  * current), each listed trip that is no longer `ok`, each rise `--lower` would name (with the key's `accepted` note, if
  * it still applies), and what `--lower` would record: each key that fell, and the ok list's new and gone lines;
  * `failed` when there is a rise or a lost trip; `risen`, each key that rose or is new, whose trips the script saves to
- * its log.
+ * its log. When it fails, what `--lower` would record goes in `more`, for the log only: a failed build job's every line is
+ * a `verify` key (`lintKeys`, scripts/lib/verify.ts), so the printed lines are the ok count, each rise and each lost trip.
  */
-export function checkRatchet(stored: StoredRatchet, now: Ratchet): { lines: string[]; failed: boolean; risen: string[] } {
+export function checkRatchet(stored: StoredRatchet, now: Ratchet): { lines: string[]; more: string[]; failed: boolean; risen: string[] } {
   const diff = compareRatchet(stored, now);
   const notes = liveNotes(stored.accepted, stored.keys);
   const note = (key: string): string => (notes[key] ? `  (accepted: ${notes[key]})` : "");
@@ -303,11 +304,20 @@ export function checkRatchet(stored: StoredRatchet, now: Ratchet): { lines: stri
     ...(diff.rose.length || diff.added.length ? ["rose or new:"] : []),
     ...diff.rose.map((r) => `  ${r.key} ${r.was} → ${r.now}${note(r.key)}`),
     ...diff.added.map((a) => `  ${a.key} new (${a.now})`),
+  ];
+  const lower = [
     ...(diff.fell.length || gained.length || gone.length ? ["fell (npm run round-trip -- --lower records them):"] : []),
     ...diff.fell.map((f) => `  ${f.key} ${f.was} → ${f.now}`),
     ...(gained.length || gone.length ? [`  ok list: ${gained.length} new, ${gone.length} gone`] : []),
   ];
-  return { lines, failed: risesOf(diff).length > 0, risen: [...diff.rose, ...diff.added].map((r) => r.key) };
+  const failed = risesOf(diff).length > 0;
+  const risen = [...diff.rose, ...diff.added].map((r) => r.key);
+  return failed ? { lines, more: lower, failed, risen } : { lines: [...lines, ...lower], more: [], failed, risen };
+}
+
+/** `--check`'s last line, after a blank one: where its log is, and whether the ratchet rose. */
+export function checkEnd(rose: boolean, file: string): string {
+  return rose ? `The ratchet rose: the trips behind each rise are in ${file}.` : `The ratchet holds. Output saved to ${file}`;
 }
 
 /** A trip the realizer failed: not `ok`, and not skipped before the realizer ran. */

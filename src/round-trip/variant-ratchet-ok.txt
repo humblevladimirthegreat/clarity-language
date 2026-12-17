@@ -3402,10 +3402,8 @@ numeric-derivation.md 28f576052b zazozon dezuyolx gruogel vayebel.
 numeric-derivation.md 29ae4ae7b7 zahelan growuxahuyayel.
 numeric-derivation.md 2f92332568 zazozon druebadoxezuyol vayebel.
 numeric-derivation.md 31a98bf3de zazozon dromowaxaram vayebel.
-numeric-derivation.md 32aa3cc33b zalazun druewageyagexobeval vayebel.
 numeric-derivation.md 35c6eb6c7e zazozon drugemxezuyol vayebel.
 numeric-derivation.md 36b713a430 zazozon druwuxolamal vayebel.
-numeric-derivation.md 384de80bff zazozon druebawaxazulam vayebel.
 numeric-derivation.md 39f2d9c00b zalazun druwuxonom varuyol.
 numeric-derivation.md 3af9e40299 zazozon druobadoxezuyol vayebel.
 numeric-derivation.md 3dfc5aa5b7 zazozon druobadoxurahal vayebel.
@@ -3413,13 +3411,9 @@ numeric-derivation.md 40738f1e52 zazozon druobaxurahal vayebel.
 numeric-derivation.md 43699f987e zrewaxolamal vuzuvem.
 numeric-derivation.md 44c9e9c09b zazozon drobawaxazulam vayebel.
 numeric-derivation.md 482c00d5dd zazozon drogexezuyol vayebel.
-numeric-derivation.md 4b51dabc6e zazozon druemowaxaram vayebel.
-numeric-derivation.md 4c9860838a zazozon druewaxazulam vayebel.
-numeric-derivation.md 527ac62307 zazozon druewudoxabewom vayebel.
 numeric-derivation.md 597b8389ef zazozon drubaxubewal vayebel.
 numeric-derivation.md 5ab9b82922 zazozon drobadoxurahal vayebel.
 numeric-derivation.md 5b26050d17 zazozon drodoxabewom vayebel.
-numeric-derivation.md 6215ebb228 zazozon druewuxolamal vayebel.
 numeric-derivation.md 67e9a28b60 zazozon dezuyolx gruegel vayebel.
 numeric-derivation.md 6c541ee045 zalazun dobewom gruebal varuyol.
 numeric-derivation.md 6da293908f zazozon drewaxolamal vayebel.
@@ -3452,12 +3446,10 @@ numeric-derivation.md b05b1489b6 zalazun druwaxonom varuyol.
 numeric-derivation.md b14d6daa86 zazozon drabadoxurahal vayebel.
 numeric-derivation.md b223ecebc4 zalazun druogethemomomoxobeval vayebel.
 numeric-derivation.md b38ce482b7 zazozon dregemxezuyol vayebel.
-numeric-derivation.md b6afb06c98 zalazun druewaxonom varuyol.
 numeric-derivation.md b72b335360 zazozon dredoxabewom vayebel.
 numeric-derivation.md c3d0094b8a zazozon druodoxabewom vayebel.
 numeric-derivation.md c86a5578b2 zazozon durahal grebal vayebel.
 numeric-derivation.md cbc6e190c1 zazozon druemomxaram vayebel.
-numeric-derivation.md cc4f70cdee zazozon druewaxolamal vayebel.
 numeric-derivation.md cc824e755b zazozon drebawaxazulam vayebel.
 numeric-derivation.md cfab43a913 zazozon druegexezuyol vayebel.
 numeric-derivation.md d00fb8a65c zazozon drubadoxurahal vayebel.
@@ -3468,8 +3460,6 @@ numeric-derivation.md d62e0337ba zazozon drugexezuyol vayebel.
 numeric-derivation.md d7c6d9e1d9 zazozon druogexezuyol vayebel.
 numeric-derivation.md d841906b46 zalazun drugethemomomoxobeval vayebel.
 numeric-derivation.md d8d51cd7c2 zazozon drowaxolamal vayebel.
-numeric-derivation.md dab8385481 zahelan gruewuxahuyayel.
-numeric-derivation.md de93e86d7a zazozon druewagexadowem vebal.
 numeric-derivation.md dec8e348bd zazozon druwaxazulam vayebel.
 numeric-derivation.md e0428f0605 zalazun dobewom grebal varuyol.
 numeric-derivation.md e05e9fb950 zalazun drebaxobewom varuyol.
@@ -3480,14 +3470,12 @@ numeric-derivation.md e90dee6858 zazozon drobadoxezuyol vayebel.
 numeric-derivation.md ea8e26ae1d zazozon durahal grobal vayebel.
 numeric-derivation.md ee438850b6 zazozon drobaxubewal vayebel.
 numeric-derivation.md effdab21a3 zalazun dregethemomomoxobeval vayebel.
-numeric-derivation.md f31ca1d6ce zruewaxolamal vuzuvem.
 numeric-derivation.md f3f81384d6 zazozon dregexezuyol vayebel.
 numeric-derivation.md f7aa11867d zazozon druebadoxurahal vayebel.
 numeric-derivation.md f7be29b6b2 zazozon dezuyolx gregel vayebel.
 numeric-derivation.md f886045803 zazozon drumomxaram vayebel.
 numeric-derivation.md f912892c57 zalazun drawuxonom varuyol.
 numeric-derivation.md fa84931719 zalazun drubaxobewom varuyol.
-numeric-derivation.md fc16650894 zalazun druewuxonom varuyol.
 numeric-derivation.md fc5f7dac72 zahelan grawuxahuyayel.
 numeric-derivation.md fdf848ba5b zazozon dremomxaram vayebel.
 numeric-derivation.md fe1f3c1cf6 zalazun druwageyagexobeval vayebel.

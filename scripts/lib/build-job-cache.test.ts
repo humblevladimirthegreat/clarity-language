@@ -7,7 +7,7 @@ import { after, beforeEach, describe, it } from "node:test";
 import { sourceHash } from "./doc-reads.ts";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
 import { BUILD_JOBS, commandLine, splitParts, type BuildJob } from "./build-jobs.ts";
-import { planJobs, READS_FILE, recordedReason, saveResults, type JobRecord, type JobRecords } from "./build-job-cache.ts";
+import { planJobs, READS_FILE, recordedReason, savePartResults, saveResults, type JobRecord, type JobRecords } from "./build-job-cache.ts";
 import { blobHash } from "./test-cache.ts";
 import type { GitRun } from "./git-run.ts";
 
@@ -89,6 +89,16 @@ describe("the build job cache", () => {
 
   it("skips every job on a second build with no change", () => {
     assert.deepEqual(build(), []);
+    assert.deepEqual(build(), ["lint words", "publish"]);
+  });
+
+  it("saves a part's outcome and keeps the other jobs' stored keys (verify --since)", () => {
+    build();
+    write("src/words.ts", "export const words = 3;\n");
+    const plan = planJobs(root, true, [LINT], fakeGit);
+    if ("error" in plan) throw new Error(plan.error);
+    assert.deepEqual([...plan.skip], []);
+    savePartResults(root, plan, new Map([[LINT.label, "passed"]]));
     assert.deepEqual(build(), ["lint words", "publish"]);
   });
 
