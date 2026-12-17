@@ -19,13 +19,13 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #roles: 1 grammar row cite (src/grammar/)
-- #role-compounds: 5 construction homes, 2 rejections, 1 interpreter class, 5 grammar row cites (src/grammar/)
-- #one-time-or-a-practice: 1 construction home, 5 grammar row cites (src/grammar/)
-- #this-instance-r: 1 construction home, 2 grammar row cites (src/grammar/)
-- #the-undergoer-d: 1 construction home, 1 grammar row cite (src/grammar/)
-- #the-extra-b-party-b: 1 construction home, 8 grammar row cites (src/grammar/)
-- #the-event-itself: 2 grammar row cites (src/grammar/)
-- #saying-someone-does-it: 6 grammar row cites (src/grammar/)
+- #role-compounds: 5 construction homes, 2 rejections, 1 interpreter class, 12 grammar row cites (src/grammar/)
+- #one-time-or-a-practice: 1 construction home, 11 grammar row cites (src/grammar/)
+- #this-instance-r: 1 construction home, 6 grammar row cites (src/grammar/)
+- #the-undergoer-d: 1 construction home, 5 grammar row cites (src/grammar/)
+- #the-extra-b-party-b: 1 construction home, 20 grammar row cites (src/grammar/)
+- #the-event-itself: 5 grammar row cites (src/grammar/)
+- #saying-someone-does-it: 13 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- roles.md
 -->
