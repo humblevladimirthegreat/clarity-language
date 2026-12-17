@@ -1,6 +1,8 @@
 # gap-classes-row-checks: handoff
 
-**Status:** IN PROGRESS, 2026-12-17, phase 1 (preflight).
+**Status:** IN PROGRESS, 2026-12-17, phase 1 ended after the preflight (the map's reads and probes reached the context threshold); phase 2 starts at C1.
+
+**Order for phase 2.** C3, C4 and C5 share no file with C1, C2 or C6, and the D1 probe fails no row in their files once decision 2 holds, so they can go to leaves first, all three at once, before the owner opens C1; their reports then cost the owner little context.
 
 Story `gap-classes-row-checks.md`, epic `engine-gap-classes.md#row-checks`.
 
@@ -28,7 +30,7 @@ None yet.
 
 ## Clusters left
 
-1. **C1, the row checks (owner).** `src/grammar/check.ts`, `src/grammar/check.test.ts`, `src/parse/slot-match.ts`, `src/parse/slot-match.test.ts`, `src/grammar/types.ts`. Settles the check halves of D1, D2, D3. The checks are written and tested on fixtures, and run by a probe (`tmp/scratch/d1-probe.ts` holds the first draft); `checkGrammarFiles` calls them only in C6, once every row passes, so the build stays green between.
+1. **C1, the row checks (owner).** `src/grammar/check.ts`, `src/grammar/check.test.ts`, `src/parse/slot-match.ts`, `src/parse/slot-match.test.ts`, `src/grammar/types.ts`. Settles the check halves of D1, D2, D3. The checks are written and tested on fixtures, and run by a probe (the untracked `tmp/scratch/d1-probe.ts` held the first draft: every allowed expanded row with slots, each accept witness parsed with `parseWithTables`, its words gathered with `visitResult`'s `word` and `join` handlers and its clause units from `enter`, a hook's job from its unit, then `slotMatches` / `unitMatches`); `checkGrammarFiles` calls them only in C6, once every row passes, so the build stays green between.
 2. **C2, the number rows.** `src/grammar/numeric-prefixes.ts`, `src/grammar/numbers/special-values.ts`, `src/grammar/numbers/core.ts`, `src/grammar/numbers/roles.ts`, `src/grammar/numbers/measures.ts`, `src/grammar/numbers/markers.ts`, `src/grammar/numbers/exponents.ts`, `src/grammar/knowing/channels.ts`, `src/grammar/comparatives/arity.ts`. Settles the number rows of D1 (the seven `numeric.body.*`, `numeric.approx`, the percent rows, `numberPlural`, `number.errorBoundPoints`), D2's pairs, D3's rows.
 3. **C3, `/w/` ids and the slot-forms test (leaf).** `src/grammar/joins/verbs.ts`, `src/grammar/joins/relations.ts`, `src/parse/enforce-failure.ts` or the site that raises the ids, a new `src/grammar/slot-forms.test.ts`. Settles D4.
 4. **C4, two vowels with `-rth` (leaf).** `src/parse/word.peggy`, `src/grammar/dependents/stand-in-vowels.ts`, the word-parser tests. Settles D5.
