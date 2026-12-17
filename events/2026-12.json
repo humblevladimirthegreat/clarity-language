@@ -50422,5 +50422,217 @@
       "id": "backlog-views-split",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T00:34:04.123Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T00:34:04.118Z",
+      "id": "backlog-cli-split",
+      "kind": "taken-up"
+    },
+    "seq": 2838,
+    "subject": {
+      "id": "backlog-cli-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:34:07.565Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-cli-split",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 2839,
+    "subject": {
+      "id": "backlog-cli-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:34:07.586Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-cli-split",
+      "kind": "run-started"
+    },
+    "seq": 2840,
+    "subject": {
+      "id": "backlog-cli-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:38:22.795Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 34
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 33
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.75
+      }
+    },
+    "seq": 2841,
+    "subject": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:38:22.831Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T00:38:22.824Z",
+      "id": "rulings-sakes-restrictors",
+      "kind": "step-begun",
+      "main": "5ffbe2860f55334c71e785f7557767394ca26fe6",
+      "step": "rebase",
+      "tip": "f2c50765f76e6452e4fcc7461589586164b164f6"
+    },
+    "seq": 2842,
+    "subject": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:38:22.933Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T00:38:22.926Z",
+      "id": "rulings-sakes-restrictors",
+      "kind": "step-begun",
+      "main": "5ffbe2860f55334c71e785f7557767394ca26fe6",
+      "step": "rebase",
+      "tip": "0b62b4bbd81e8e23443b205f973b6ee1f3d065ea"
+    },
+    "seq": 2843,
+    "subject": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:38:24.672Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T00:38:24.666Z",
+      "id": "rulings-sakes-restrictors",
+      "kind": "step-begun",
+      "main": "5ffbe2860f55334c71e785f7557767394ca26fe6",
+      "step": "verify",
+      "tip": "f421f34b5e58f0b002cc7f4e3b02270d9ade43bf"
+    },
+    "seq": 2844,
+    "subject": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:38:56.226Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 34
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 34
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 2845,
+    "subject": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:38:56.261Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T00:38:56.256Z",
+      "id": "rulings-sakes-restrictors",
+      "kind": "step-begun",
+      "main": "5ffbe2860f55334c71e785f7557767394ca26fe6",
+      "step": "merge",
+      "tip": "f421f34b5e58f0b002cc7f4e3b02270d9ade43bf"
+    },
+    "seq": 2846,
+    "subject": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:38:56.441Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T00:38:56.435Z",
+      "id": "rulings-sakes-restrictors",
+      "kind": "step-begun",
+      "main": "3852b17e9bf255241484dadb69346766a7333c63",
+      "step": "fold",
+      "tip": "f421f34b5e58f0b002cc7f4e3b02270d9ade43bf"
+    },
+    "seq": 2847,
+    "subject": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:38:56.779Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T00:38:56.772Z",
+      "id": "rulings-sakes-restrictors",
+      "kind": "step-begun",
+      "main": "3852b17e9bf255241484dadb69346766a7333c63",
+      "step": "cleanup",
+      "tip": "f421f34b5e58f0b002cc7f4e3b02270d9ade43bf"
+    },
+    "seq": 2848,
+    "subject": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:38:57.026Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "done"
+    },
+    "seq": 2849,
+    "subject": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "story"
+    }
   }
 ]
