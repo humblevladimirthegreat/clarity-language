@@ -50062,5 +50062,365 @@
       "id": "standing-epic-notes-fixes",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T00:28:08.901Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "prose-in-step-judge-advanced",
+        "kind": "story"
+      },
+      "value": 9
+    },
+    "seq": 2818,
+    "subject": {
+      "id": "prose-in-step-judge-advanced",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:28:12.787Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T00:28:12.760Z",
+      "id": "backlog-views-split",
+      "kind": "taken-up"
+    },
+    "seq": 2819,
+    "subject": {
+      "id": "backlog-views-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:28:14.473Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-views-split",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 2820,
+    "subject": {
+      "id": "backlog-views-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:28:14.615Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-views-split",
+      "kind": "run-started"
+    },
+    "seq": 2821,
+    "subject": {
+      "id": "backlog-views-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:32:42.924Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "phase-started"
+    },
+    "seq": 2822,
+    "subject": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:32:45.390Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "4",
+        "units": 0,
+        "usd": 2.09
+      },
+      "finished": "4",
+      "id": "rulings-sakes-restrictors",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 33
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 33
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 2.09
+      }
+    },
+    "seq": 2823,
+    "subject": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:32:46.122Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "finishing"
+    },
+    "seq": 2824,
+    "subject": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:32:46.191Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T00:32:46.183Z",
+      "id": "rulings-sakes-restrictors",
+      "kind": "step-begun",
+      "main": "058d3a90c977d31e0593b1fddc302a4ebbe17963",
+      "step": "retro",
+      "tip": "7227889ca75f9da41c95db10e303327c15bc4d7d"
+    },
+    "seq": 2825,
+    "subject": {
+      "id": "rulings-sakes-restrictors",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:33:53.050Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-views-split",
+      "kind": "phase-started"
+    },
+    "seq": 2826,
+    "subject": {
+      "id": "backlog-views-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:33:54.739Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 0.56
+      },
+      "finished": "1",
+      "id": "backlog-views-split",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 33
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 33
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 0.56
+      }
+    },
+    "seq": 2827,
+    "subject": {
+      "id": "backlog-views-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:33:54.869Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-views-split",
+      "kind": "finishing"
+    },
+    "seq": 2828,
+    "subject": {
+      "id": "backlog-views-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:33:54.906Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T00:33:54.899Z",
+      "id": "backlog-views-split",
+      "kind": "step-begun",
+      "main": "058d3a90c977d31e0593b1fddc302a4ebbe17963",
+      "step": "retro",
+      "tip": "d7a4ef7e9504ad2fe95e8e0f35c6387a212c161a"
+    },
+    "seq": 2829,
+    "subject": {
+      "id": "backlog-views-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:33:54.917Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-views-split",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 2830,
+    "subject": {
+      "id": "backlog-views-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:33:54.939Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T00:33:54.933Z",
+      "id": "backlog-views-split",
+      "kind": "step-begun",
+      "main": "058d3a90c977d31e0593b1fddc302a4ebbe17963",
+      "step": "rebase",
+      "tip": "d7a4ef7e9504ad2fe95e8e0f35c6387a212c161a"
+    },
+    "seq": 2831,
+    "subject": {
+      "id": "backlog-views-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:33:55.044Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T00:33:55.032Z",
+      "id": "backlog-views-split",
+      "kind": "step-begun",
+      "main": "058d3a90c977d31e0593b1fddc302a4ebbe17963",
+      "step": "rebase",
+      "tip": "52e596c139fcdbfbe4d90644be74215e5f76ed3f"
+    },
+    "seq": 2832,
+    "subject": {
+      "id": "backlog-views-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:33:58.684Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-views-split",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 33
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 33
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 2833,
+    "subject": {
+      "id": "backlog-views-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:33:58.718Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T00:33:58.713Z",
+      "id": "backlog-views-split",
+      "kind": "step-begun",
+      "main": "058d3a90c977d31e0593b1fddc302a4ebbe17963",
+      "step": "merge",
+      "tip": "01b3753f98bb839554953e4ee5dc3945655b3aeb"
+    },
+    "seq": 2834,
+    "subject": {
+      "id": "backlog-views-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:33:58.838Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T00:33:58.833Z",
+      "id": "backlog-views-split",
+      "kind": "step-begun",
+      "main": "5ffbe2860f55334c71e785f7557767394ca26fe6",
+      "step": "fold",
+      "tip": "01b3753f98bb839554953e4ee5dc3945655b3aeb"
+    },
+    "seq": 2835,
+    "subject": {
+      "id": "backlog-views-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:33:59.195Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T00:33:59.189Z",
+      "id": "backlog-views-split",
+      "kind": "step-begun",
+      "main": "5ffbe2860f55334c71e785f7557767394ca26fe6",
+      "step": "cleanup",
+      "tip": "01b3753f98bb839554953e4ee5dc3945655b3aeb"
+    },
+    "seq": 2836,
+    "subject": {
+      "id": "backlog-views-split",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T00:33:59.547Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-views-split",
+      "kind": "done"
+    },
+    "seq": 2837,
+    "subject": {
+      "id": "backlog-views-split",
+      "kind": "story"
+    }
   }
 ]
