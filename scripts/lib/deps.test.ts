@@ -180,6 +180,19 @@ describe("--split", () => {
     );
   });
 
+  it("reads no load-time read in a script's entry guard, as the load-order lint does", () => {
+    const entry = [
+      "const CLI = { go: () => 1 };", // 1
+      "function main(): number { return CLI.go(); }", // 2
+      'if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main();', // 3
+      "const K = 1;", // 4
+      "function useK(): number { return K + main(); }", // 5
+    ].join("\n");
+    const report = splitReport("old.ts", entry, parseGroups("cli.ts:1-1,4-5"));
+    assert.deepEqual(report.cycles, [["old.ts", "cli.ts"]]);
+    assert.deepEqual(report.loadReads.filter((r) => r.acrossCycle), []);
+  });
+
   it("reports members moved out of their class and declarations split across files", () => {
     const cls = ["class C {", "  a() { return this.b(); }", "  b() { return 1; }", "}"].join("\n");
     const report = splitReport("c.ts", cls, parseGroups("c-b.ts:3-3"));

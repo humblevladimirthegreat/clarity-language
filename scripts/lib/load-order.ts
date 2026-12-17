@@ -5,7 +5,7 @@
  */
 import ts from "typescript";
 
-import { analyzeSources, inTypePosition, stronglyConnected, type Ref, type Unit } from "./deps.ts";
+import { analyzeSources, entryGuard, inTypePosition, stronglyConnected, type Ref, type Unit } from "./deps.ts";
 
 /** One load-time read across a cycle: while `file` loads, code at `root` reads `name`, declared in `target`. */
 export type LoadRead = {
@@ -82,16 +82,6 @@ export function valueImports(sf: ts.SourceFile, checker: ts.TypeChecker): ts.Sou
     visit(sf);
   }
   return [...new Set(targets)];
-}
-
-/**
- * A script's entry guard, `if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main()`: its body runs
- * only when the file is the process's entry, and ESM evaluates an entry after every module of its cycles, so nothing it
- * reads is still loading. When a test imports the file, the body does not run.
- */
-function entryGuard(unit: Unit): boolean {
-  const [s] = unit.nodes;
-  return unit.kind === "statement" && !!s && ts.isIfStatement(s) && /\bimport\.meta\.url\b/.test(s.expression.getText()) && /\bprocess\.argv\b/.test(s.expression.getText());
 }
 
 /** A unit whose body runs when it is called: a function, a method, or a `const` that holds only arrow or function expressions. */

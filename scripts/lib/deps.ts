@@ -390,7 +390,8 @@ export function splitReport(fileName: string, text: string, parts: Group[]): Spl
   }
   const loadReads: SplitReport["loadReads"] = [];
   const seenRead = new Set<string>();
-  for (const root of refs.filter((r) => r.loadTime && !r.typeOnly)) {
+  // An entry guard is no load-time code (entryGuard), as the load-order lint reads it.
+  for (const root of refs.filter((r) => r.loadTime && !r.typeOnly && !entryGuard(r.from))) {
     const rootFile = fileOf(root.from);
     const visited = new Set<Unit>();
     const walk = (r: Ref, chain: string[]): void => {
@@ -867,4 +868,14 @@ export function filesOver(n: number, paths: string[] = ["src", "scripts"], root 
     for (const e of entries) if (e.isFile()) consider(join(e.parentPath, e.name));
   }
   return out.sort((a, b) => b.lines - a.lines || a.file.localeCompare(b.file));
+}
+
+/**
+ * A script's entry guard, `if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main()`: its body runs
+ * only when the file is the process's entry, and ESM evaluates an entry after every module of its cycles, so nothing it
+ * reads is still loading. When a test imports the file, the body does not run.
+ */
+export function entryGuard(unit: Unit): boolean {
+  const [s] = unit.nodes;
+  return unit.kind === "statement" && !!s && ts.isIfStatement(s) && /\bimport\.meta\.url\b/.test(s.expression.getText()) && /\bprocess\.argv\b/.test(s.expression.getText());
 }
