@@ -115,12 +115,13 @@ As an extra noun it takes `b`. The Beginner clock times after the hooks `ul` *fr
 ### Count, rank, or label: the marker vowel {#marker-vowel-referential-identity}
 <!-- Agent summary: marker vowel V = the kind of number. `a` (`+`) positive scalar, a count or measure amount (`gragel`); `u` (`-`) negative scalar (`drugel` −3); `o` (`#`) ordinal, rank from the start (`grogel`); `e` (`_`) digit-string, a label read digit by digit (`g_3`, spoken `gregel`). Contrast: `dodoralx gragel` three trophies / `dodoral grogel` the third trophy / `dodoral g_3` trophy 3. One marker per word → one kind of number. Digitless: `gral` more than one, `zrul` some negative amount, `grol` some rank, `drel` some code. Sign: on a scalar V is the sign, one sign for the whole word, multi-group words too; ordinal `o` = direction from the start; a label is unsigned. Cues: `a` ≈ add, `u` ≈ undo, `o` ≈ rank, `e` ≈ choice (one string). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #marker-vowel-referential-identity | rows acf8c44b7396 | prose f0058a3702eb | first stamp by agent 2026-12-12
+stamp: #marker-vowel-referential-identity | rows 8e2203ebd104 | prose f0058a3702eb | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/numbers/markers.ts)
 form marker.scalarNeg | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.scalarNeg | word | allowed
   slot: root marker.scalarNeg {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   accept: zalazun drugel vayebel.
+  teach: zahelan drugel vayebel.
 -->
 
 English uses different words for a count (*three*), a rank (*third*), and a code you read digit by digit (*room 12*). In Ageben you make that choice with the vowel of the number marker, the marker vowel V. You know three of them from Beginner: `ra` for a count (*how many*), `ro` for a rank (*which place from the start*), and `re` for a code. The fourth is `ru`, a negative amount: on an amount, the vowel also gives the sign of the whole number.

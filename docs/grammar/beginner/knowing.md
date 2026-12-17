@@ -117,7 +117,7 @@ MAY goes only on a claim, a sentence that says how things are or could be. A [co
 <a id="settled-to-passing"></a>
 <!-- Agent summary: ending on MAY = follow-up on the guess. `thomal` (`-l`): you will find out; `thomam` (`-m`, the middle and most common): *we'll see*, you'll take the answer if it comes but won't go looking for it; the one to say when unsure (#when-unsure); `thomar` (`-r`): passing thought, not pursuing it. None is better. The order is the settled-to-passing scale (taught here first): `-l` settled (the question will be settled, not a firmer guess), `-m` the middle and most common reading, `-r` passing; later stance endings reuse it, each with its own gloss. Contrast set: `zahelan thomal vagamul.`, `zahelan thomam vagamul.`, `zahelan thomar vagamul.` `-n` → ordinary name. Yes/no question + MAY asks whether it could be so: `yel zazozon vabuvul thomal dalazun.` (might Azozon be punching Alazun? let's find out) vs `yel zazozon vabuvul dalazun.` (is Azozon punching Alazun?); `thomal` on a question = asking in order to find out. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #follow-up-endings-may | rows 2fbc742d84b9 | prose f8b7c46e2401 | confirmed by agent 2026-12-14, prose changed
+stamp: #follow-up-endings-may | rows c53ac3c3d105 | prose 131d5a5cc985 | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/knowing/may.ts)
 form thomam = MAY | job may | set overlay.may
 form thomal = MAY-find-out | job mayFindOut | set overlay.may
@@ -127,6 +127,7 @@ row overlay.may.th | word | allowed | each member of overlay.may
   reads: frame:stance | family stance | reach clause | key overlay:may:th
   also cites: knowing.md#follow-up-endings-may
   accept: zahelan th{member} vagamul.
+  teach: zahelan thomal vagamul.
 -->
 
 After a guess, English often adds what you mean to do about it: *I'll find out*, or *who knows*. In Ageben the ending on MAY says this, so the guess and your follow-up are one word. There are three follow-ups, on `-l`, `-m` and `-r`. With `-n`, the word is an ordinary name.

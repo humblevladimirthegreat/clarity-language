@@ -234,7 +234,7 @@ A noun can have several adjectives after it, and each one describes that noun. H
 ### Extra detail on an adjective (`/w/`) {#adjective-detail-w}
 <!-- Agent summary: `/w/` = detail on the word right after it, such as how strongly an adjective holds: `zodozel welazem gonumul` = a very angry dog; `welazem` describes `gonumul` only, not the dog. Goes immediately before its word; before a noun or a verb a `/w/` word is rejected (`welazem` after `gonumul` would land before the verb). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #adjective-detail-w | rows 45cd9976942f | prose 40341314b7f5 | confirmed by agent 2026-12-15, prose unchanged
+stamp: #adjective-detail-w | rows 6301f8d1f576 | prose 40341314b7f5 | confirmed by agent 2026-12-17, prose unchanged
 rows: 3 (src/grammar/clause/modifiers.ts)
 row sentence.gPackage.W | placement | allowed
   template: [clause] degree:w+ adjective:g
@@ -248,6 +248,7 @@ row sentence.hUnitRule.W | placement | allowed
   reads: detail:degree | key slot:w
   also cites: clause.md#adverbs-h
   accept: zodozel welazem hadurom vowurol.
+  teach: welazem hadurom
 row wNoHost | predicate | open | rejects wNoHost
   slot: w
   on failure: at WBeforeOther
@@ -437,7 +438,7 @@ Doubling is what two words of the same kind do:
 ### Extra nouns (`/b/`) {#extra-nouns}
 <!-- Agent summary: extra noun beyond subject and object = `/b/`; the letter after `b` sets its job. Plain `b` = who receives what the verb passes on (who is paid, who is told); the thing given or said stays `/d/` (`zazozon daral varal balazun.` = Azozon pays Alazun money); at most one receiver per verb, usually right after the verb (S – D – V – B). `bl` = the second person or thing of a relation word (its host) in `/ɡ/`, `/h/` or `/th/`, right after the host: `hewem blazozon` = like Azozon; `/w/` goes before the host (`welazem hewem blazozon`). `/h/` host → the relation describes the action (`zodozel vezuvel hewem blazozon.` = a dog sleeps like Azozon). A `bl-` word not right after its host is not a sentence; plain `b` may stand next to any word (`hadurom balazun` = still the one paid). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows 4d0c89f5bb1f | prose 0045ac2eafed | confirmed by agent 2026-12-17, prose unchanged
+stamp: #extra-nouns | rows 98be90c23364 | prose 0045ac2eafed | confirmed by agent 2026-12-17, prose unchanged
 rows: 8 (src/grammar/clause/core.ts)
 form hewem = like | job like | set overlay.likeness
 row sentence.unit.bCoord | placement | allowed
@@ -466,7 +467,7 @@ row word.bl | partner | allowed
   predicate: enforceLocks (kept as code)
   also cites: clause.md#extra-nouns, spans.md#pos, spans.md#pos
   accept: zodozel vezuvel hewem blazozon.
-  teach: zodozel vezuvel hewem blazozon.
+  teach: zodozel vezuvel hewem blazozon. ; zagayul gorel bl@<Sam>.
 row overlay.ewem.h | word | allowed
   slot: h root ewem {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:h
@@ -517,7 +518,7 @@ row sentence.hUnitRule.G | placement | allowed
   teach: zazozon danal heham bluberem grazal veham.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows 7360731abbe1 | prose 0045ac2eafed | confirmed by agent 2026-12-17, prose unchanged
+stamp: #extra-nouns | rows e75a94ebf4e8 | prose 0045ac2eafed | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/relations/core.ts)
 form hewel = like.closed | job likeClosed | set overlay.likeness
 row overlay.ewel.h | word | allowed
@@ -526,7 +527,7 @@ row overlay.ewel.h | word | allowed
   prefer: slot detailsBefore | realizer likenessDetail
   also cites: relations.md#like-nothing-else, relations.md#like-nothing-else, same-role-words.md#same-role-like, same-role-words.md#same-role-like
   accept: zazozon hewel bladozal vowurol.
-  teach: zazozon hewel bladozal vowurol.
+  teach: zazozon hewel bladozal vowurol. ; zazozon hewel blahelan vowurol.
 -->
 
 Some sentences name a person or thing beyond the subject and direct object: who receives what is given, or whom something is like. Mark that **extra noun** with `/b/`, and the letter after the `b` says which of the two it is.

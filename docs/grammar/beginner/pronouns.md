@@ -45,7 +45,7 @@ A pronoun stands in for a noun. English *he*, *she*, *it*, and *they* point back
 <a id="resume-r-beginner"></a>
 <!-- Agent summary: resume = role letter (role in the new sentence) + antecedent's whole stem + `-r`; means the most recent word with that stem (`zazozon vowurol. zazozor vehohel.`); `-r` = the content is not in this word, it was said earlier. Common noun: `-l` again = a new one (`zodozel vowurol. zodozel vehohel.` = a second dog), `-r` = the same one, English *the* (`zodozel vowurol. zodozer vehohel.`); no separate article. Role letter may differ from the antecedent's (`dodozel`, then `zodozer`). *The guard who sits* (which one, by a clause) → the clause as its own sentence, then resume the noun with `-r` in its role there (`zagayul vehohel. zazozon vezuyol bagayur.` = Azozon talks to the guard who sits); `-l` again = a second guard, so the pair says nothing about which one; no *who / that / which* word. Two-root word resumes with its whole stem: `debahehar` the bedroom; `debaher` = the bed, never a bedroom. No earlier match → the one you both know (`zodozer vowurol.`; a name too, even one the lexicon doesn't list), so `-r` can open a conversation. Reaches back across topic changes to the last goodbye (`word-endings.md#greeting`), never past it; quoted words neither reach out nor are reached. One line: key = the stem, selector = the latest word with it, window = the conversation since the last goodbye, fallback = the one you both know. Cue: `r` ≈ resume. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #resume-r | rows 6eb1f8778d87 | prose 1d2278ca0adb | confirmed by agent 2026-12-15, prose changed
+stamp: #resume-r | rows 6eb1f8778d87 | prose 1d2278ca0adb | confirmed by agent 2026-12-17, prose unchanged
 rows: 5 (src/grammar/pronouns/resume.ts)
 row word.ending.r | word | allowed
   slot: -r
@@ -85,7 +85,7 @@ row resolve.role.bound | reach | allowed
   teach: zazozon vehohel. zwuzehoher vowurol. ; zalazun voguyol. zazozon dwudoguyor vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #resume-r | rows 721097d95cfc | prose 1d2278ca0adb | confirmed by agent 2026-12-15, prose changed
+stamp: #resume-r | rows 244bfb4249c1 | prose 1d2278ca0adb | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/roles/core.ts)
 row resolve.role.unbound | reach | allowed
   slot: -r
@@ -93,7 +93,7 @@ row resolve.role.unbound | reach | allowed
   reads: link | key anaphor:role
   also cites: roles.md#this-instance-r, roles.md#the-extra-b-party-b, roles.md#beginner-english-to-ageben
   accept: zwuzeduyor vezuvel.
-  teach: zwuzeduyor vezuvel. ; zwuzoguyor vezuvel.
+  teach: zwuzeduyor vezuvel. ; zwuzoguyor vezuvel. ; zwubezuyor veruvol.
 -->
 
 Once you've named a person or thing, the next sentence can point back to them instead of naming them fresh. The word you point back to is the **antecedent**. Write the role letter for the role the new word has, then the antecedent's **whole stem** (everything between its role letter and its ending), then `-r`. A word built this way is a resume, and it means the most recent word with that same stem. (cue: think of `r` as *resume*: you pick the earlier word up again)

@@ -168,13 +168,14 @@ On `/h/`, a restrictor limits the whole sentence instead of the label:
 
 #### This pair (`the`) {#reach-relative}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #reach-relative | rows ec8b49b2fb3e | prose ecaf0062d72a | first stamp by agent 2026-12-12
+stamp: #reach-relative | rows 9fdeb9ca3e17 | prose ecaf0062d72a | confirmed by agent 2026-12-17, prose unchanged
 rows: 2 (src/grammar/predication/reach.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.scope.e | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: label-seams.md#reach-role
   accept: zazozon gwezeduyol blalazun.
+  teach: gwezeduyol blalazun
 row sentence.vpCoordPart.B | placement | allowed
   slot: b
   at: hosted

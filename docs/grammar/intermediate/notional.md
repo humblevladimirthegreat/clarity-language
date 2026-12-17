@@ -95,12 +95,12 @@ A legend that people pass on as true is not NOTIONAL. It is REPORTED, the channe
 ### Follow-up endings (NOTIONAL) {#follow-up-endings-notional}
 <!-- Agent summary: ending on NOTIONAL = what the imagining is for, on the settled-to-passing scale (as on MAY and PLAN): `theyul` rehearse a possible scene to prepare for action (`zahelan theyul vozuyel.` = practices singing); `theyum` picture it with no further purpose, the default and the one to use when unsure (`zahelan theyum vozuyel.`); `theyur` try out a *what if* for the moment (`zahelan theyur vozuyel.`, `zazozon theyur varuyol.`). `-n` → an ordinary name. Reasoning from a premise you do not grant: suppose it with `theyur`; the supposition carries, so every later step stays supposed; to keep what you found, state the link with its own channel, which ends the supposition (`zazozon theyur gwozeduyol. xahol zazozon veduyol. zazozon veduyol thanam thohem blarl zazozon gwozeduyol.`). Beside a holder word, in either order, the holder's view covers the scene, so the imagining is the holder's: `zalazun theyomazozon theyum vudurul.` = going by clues, Azozon pictures Alazun leaving; no claim that Alazun left or that Azozon thinks so. Beside a feeling word on the clause, the earlier covers the later: `zalazun theyum vudurul thawethumam.` = the feeling is part of the imagined scene, not claimed; `thawethumam zalazun theyum vudurul.` = a feeling you have now, about the scene you imagine; a feeling word on `/w/` before `goyom` is covered in either order (`zalazun theyum wawethumam goyom.`). As a comparison bar NOTIONAL ranks against the imagined case (*than imagined*); never after `uom`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #follow-up-endings-notional | rows 75ad22831d9c | prose 5b948725e7d7 | confirmed by agent 2026-12-17, prose changed
+stamp: #follow-up-endings-notional | rows 75ad22831d9c | prose a842b9018e66 | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/knowing/holder.ts)
 pair holder over notional: holds(view(H, view(S, T))) :- on(Id). % trace Id
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #follow-up-endings-notional | rows b7c47a79fced | prose 5b948725e7d7 | confirmed by agent 2026-12-17, prose changed
+stamp: #follow-up-endings-notional | rows bbd1cafca1ed | prose a842b9018e66 | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/residue/core.ts)
 form theyum = NOTIONAL | job notional | set overlay.notional
 form theyur = NOTIONAL-suppose | job notionalSuppose | set overlay.notional
@@ -112,6 +112,7 @@ row overlay.notional.th | word | allowed | each member of overlay.notional
   solve: fn wrapOf
   also cites: notional.md#follow-up-endings-notional, notional.md#notional-as-if-framing, notional.md#follow-up-endings-notional, review-intermediate.md#intermediate-pick-one
   accept: zahelan th{member} vozuyel.
+  teach: zalazun theyum vowurol. ; zazozon theyum vowurol. ; zahelan theyul vozuyel.
   reject: zazozon vowurol uom th{member}. (zoneKind)
 -->
 

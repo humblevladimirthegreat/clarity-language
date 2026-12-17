@@ -253,7 +253,7 @@ So do `em` and `om`. For example, `dedudal em dogudal` is coffee, and maybe some
 ### Glue this sentence to prior talk {#discourse-hooks}
 <!-- Agent summary: a hook at the front of a sentence = glue: it says how the sentence connects to what was said before. What was already said = A, the whole new sentence = B; the vowels keep their meanings. `al …` = *Additionally* (another claim you stand behind), `ol …` = *In other words* (the last claim another way), `el …` = *Instead* / *Actually* (this claim replaces the last one; also corrects what someone expected), `ul …` = *Except* (takes out only the people or things it names, in the same role as in the claim before; the rest of that claim stands: in `zuvayal vowurol. ul zalazun vowurol vul.` the second sentence takes out Alazun alone). Glue only when the next word is not a `bl-` word; with a `bl-` word right after it, even `blarl`, the hook is an extra-noun hook; a plain `/b/` word after it is the recipient, as anywhere in a sentence. *However* / *therefore* = continue linkers, not hooks. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #discourse-hooks | rows 1eacd348fe0f | prose 9c09d53df1e8 | confirmed by agent 2026-12-17, prose changed
+stamp: #discourse-hooks | rows 616eb750c953 | prose 9c09d53df1e8 | confirmed by agent 2026-12-17, prose unchanged
 rows: 9 (src/grammar/hooks/discourse.ts)
 form al = additionally | job add | set closed.discourseHook
 form ol = in other words | job reword | set closed.discourseHook
@@ -307,6 +307,7 @@ row hook | word | allowed | each member of closed.discourseHook
   solve: takes edge:hook | no rule of its own
   also cites: discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse
   accept: zahelan veruvol. {member} zalazun vowurol.
+  teach: zazozon vezuvel. aol zalazun vezuvel. ; zalazun vezuvel. al zazozon vowurol. ; zalazun vowurol. al zazozon vowurol.
 row hook.el | word | allowed
   slot: root el {closed.discourseHook}
   reach: priorSentence
@@ -315,7 +316,7 @@ row hook.el | word | allowed
   solve: takes edge:hook | no rule of its own | withdraws on(@to)
   also cites: discourse-hooks.md#discourse
   accept: zalazun vezuvel. el zazozon vowurol.
-  teach: zalazun vezuvel. el zazozon vowurol.
+  teach: zalazun vezuvel. el zazozon vowurol. ; zazozon vowurol. el zalazun vezuvel.
 row hook.em | word | allowed
   slot: root em {closed.discourseHook}
   reach: priorSentence
@@ -332,6 +333,7 @@ row hook.ul | word | allowed
   solve: fn excepted
   also cites: discourse-hooks.md#discourse
   accept: zahelan veruvol. ul zazozon vowurol.
+  teach: zuvayal vowurol. ul zalazun vowurol vul.
 row hook.um | word | allowed
   slot: root um {closed.discourseHook}
   reach: priorSentence
@@ -351,7 +353,7 @@ row hook.ur | word | allowed
   teach: zazozon vowurol. ur zalazun vezuvel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #discourse-hooks | rows 940daf4a85d6 | prose 9c09d53df1e8 | confirmed by agent 2026-12-17, prose changed
+stamp: #discourse-hooks | rows 940daf4a85d6 | prose 9c09d53df1e8 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/hooks/core.ts)
 row token.hookHosting | partner | allowed
   slot: hook

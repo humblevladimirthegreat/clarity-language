@@ -53,7 +53,7 @@ The join vowels and endings from [joins](/joins) also join verbs (`/v/`), whole 
 <a id="ending-senses-clause-joins"></a>
 <!-- Agent summary: a join word for verbs starts `v` and closes its list on the right (`zazozon vowurol veruvol val.`); one for whole clauses starts `x` and goes between the clauses (`zazozon vowurol xan zalazun veruvol.`); `th` joins stance words. Vowel and ending keep their phrase-list meanings: `val` listed acts only, `vam` and possibly more, `var` an act not named; `vol` rank = earlier act preferred (would rather walk than run); `vaol` = steps in order, the first item is the start; `vel` exactly one; `vul` neither. A two-vowel join takes no `-r` under `/v/` or `/x/`; a two-vowel `-r` exists only on a stance join, in a question. Items: an item = a verb + its words and ends at its verb; a word before a verb belongs to that verb (a verb's head side is before it, joins#right-close); an `/h/`, `/d/` or `/b/` word, or a hook with its `/b/`, between two joined verbs → the verb after it (`zazozon vowurol dahelan vayebel val.` = walks, and sees Ahelan; `vowurol hadurom veruvol val` = hastily is on run). The first item starts at the subject, or at the start of the clause with no subject. SHARED (every verb takes it; the words that could go with one verb, list-structure#a-word-for-the-whole-list) = after the join (`/d/` object, recipient `/b/`, `/h/` adverb: `zazozon vugudol vozedal val dabedal.`; the join counts as the verb, so a recipient right after it is in its usual place) or before the subject (scene-setting words; a shared object when the verbs should come last: `dabedal zazozon vugudol vozedal val.`). A verb with its own object takes no shared object, and one with its own recipient no shared recipient; put the second object in its own verb's item (`dabedal vugudol daledel vozedal val`). A `/th/` stance word and an intention adverb are never item words; a `bl-` word right after an `/h/`, `/ɡ/` or `/th/` word still completes that word. No subject + shared object: the statement starts with its verbs (`vugudol vozedal val dabedal`) = the default order of a command → name the subject when the act could be misheard. `/x/`: nothing SHARED after it, each clause carries its own words; all clauses share one speech act, any `/y/` word before the first clause only; `xaol` = steps whose order is part of the message, standalone `xaol` = any order; `xan` = what happened next; `xuon` = the later clause happened first; standalone `xal` = nothing happened, `xam.` = nothing happened, as far as I know. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #vp-clause-forms | rows 49956ab60a81 | prose 25ab1a024953 | first stamp by agent 2026-12-12
+stamp: #vp-clause-forms | rows a68e6ad292d3 | prose 66e9358bf999 | confirmed by agent 2026-12-17, prose changed
 rows: 10 (src/grammar/joins/verbs.ts)
 row sentence.vpCoordPart.vpItemUnit | placement | allowed
   template: [list] items:d|b|h+ verb:v
@@ -77,6 +77,7 @@ row sentence.vpItemUnit.hCoord | placement | allowed
   template: [list] items:h+
   reads: structure | key unit:vp
   accept: zazozon vowurol hadurom veruvol val.
+  teach: vowurol hadurom veruvol val
 row sentence.vpItemUnit.hookUnit | placement | allowed
   template: [list] hook:hook noun:b
   reads: structure | key unit:vp

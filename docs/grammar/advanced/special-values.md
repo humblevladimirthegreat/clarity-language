@@ -125,12 +125,13 @@ A few cells mean more than the value and the role together predict, such as `hra
 
 #### Referential (`/ɡ/` `/z/` `/d/` `/b/`) {#special-referential}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #special-referential | rows 5d2ed1ce8764 | prose 2299390097af | first stamp by agent 2026-12-12
+stamp: #special-referential | rows 5655642a36c5 | prose 2299390097af | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/numbers/special-values.ts)
 form exp.shortfall | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.shortfall | word | allowed
   slot: root exp.shortfall {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   accept: zazozon gruwul vayebel.
+  teach: zazozon thevum blruwul vowurol.
 -->
 
 <!-- cheat-sheet: numbers -->

@@ -387,7 +387,7 @@ A blank can also stay where its word sits in a statement, after a known word: `y
 <a id="answers"></a>
 <!-- Agent summary: polar particle = `y` + two vowels + `-l` (firm) or `-m` (softer). Stands alone as a whole turn, or opens a turn before a sentence body (then no `yal` as well: `yaol zazozon vowurol`). `yaol` / `yaom` = the claim matches, or *got it*; `yuol` / `yuom` = the claim does not match; `yael` / `yaem` = take up an offered option, *sure*. At most two polar words, side by side, none before an act word: the same word twice insists (`yuol yuol` *No, no!*); in two different words the first is the answer and the second qualifies it (`yaol yuol` *Yes, but partly no*). `yaol` as its own turn after your own statement backs it up (`zazozon vowurol. yaol.`). Check-back: `yel yaol` after a statement = *…, right?*; soft `yem yaol` = *…, isn't it?* `yul` forbids (*don't*); *not X* inside the clause is the join `zul` / `vul`; neither is a polar word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #polar-particle | rows f91acf08bd66 | prose ffab2c97a6ff | confirmed by agent 2026-12-17, prose changed
+stamp: #polar-particle | rows fd9868022312 | prose cc3172b6fd29 | confirmed by agent 2026-12-17, prose changed
 rows: 7 (src/grammar/questions/polar.ts)
 form fuller / starter | set parser.POLAR_CONSTRUCTIONS
 row sentence.leftEdge.Polar | placement | allowed
@@ -397,7 +397,7 @@ row sentence.leftEdge.Polar | placement | allowed
   prefer: slot polar
   also cites: questions.md#polar-particle, questions.md#polar-particle, questions.md#polar-particle, polar-inventory.md#polar-pairs
   accept: zazozon vowurol. yaol.
-  teach: zazozon vowurol. yaol. ; yel zazozon vowurol. yaol zazozon vowurol. ; yel zazozon vowurol. yaol zazozon vowurol. ; yel zazozon vowurol. yaol yuol.
+  teach: zazozon vowurol. yaol. ; yel zazozon vowurol. yaol zazozon vowurol. ; yel zazozon vowurol. yaol zazozon vowurol. ; yel zazozon vowurol. yaol yuol. ; yom vowurol zawan. yuel yuel.
 row reading.checkBack | placement | allowed
   template: [sentence] calls:(y -n)* act:act{1,2} polar:{parser.POLAR_CONSTRUCTIONS}{1,2} body:…{0,0}
   at: turn

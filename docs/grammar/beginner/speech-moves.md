@@ -275,7 +275,7 @@ row force.e | word | allowed
   reads: frame:force | key edge:force
   also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now
   accept: yel zodozel vowurol.
-  teach: yel zodozel vowurol.
+  teach: yel zodozel vowurol. ; yer zazozon vowurol. ; yem zalazun vowurol.
 row force.o | word | allowed
   slot: root o {parser.FORCE_CONSTRUCTIONS}
   reads: frame:force | key edge:force
