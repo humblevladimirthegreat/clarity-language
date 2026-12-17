@@ -439,7 +439,7 @@ Doubling is what two words of the same kind do:
 ### Extra nouns (`/b/`) {#extra-nouns}
 <!-- Agent summary: extra noun beyond subject and object = `/b/`; the letter after `b` sets its job. Plain `b` = who receives what the verb passes on (who is paid, who is told); the thing given or said stays `/d/` (`zazozon daral varal balazun.` = Azozon pays Alazun money); at most one receiver per verb, usually right after the verb (S – D – V – B). `bl` = the second person or thing of a relation word (its host) in `/ɡ/`, `/h/` or `/th/`, right after the host: `hewem blazozon` = like Azozon; `/w/` goes before the host (`welazem hewem blazozon`). `/h/` host → the relation describes the action (`zodozel vezuvel hewem blazozon.` = a dog sleeps like Azozon). A `bl-` word not right after its host is not a sentence; plain `b` may stand next to any word (`hadurom balazun` = still the one paid). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows 98be90c23364 | prose 0045ac2eafed | confirmed by agent 2026-12-17, prose unchanged
+stamp: #extra-nouns | rows e54e64e11490 | prose 0045ac2eafed | confirmed by agent 2026-12-17, prose unchanged
 rows: 8 (src/grammar/clause/core.ts)
 form hewem = like | job like | set overlay.likeness
 row sentence.unit.bCoord | placement | allowed
@@ -466,9 +466,9 @@ row word.bl | partner | allowed
   partner: before g|h|th [required, adjacent]
   reads: structure | key slot:hosted
   predicate: enforceLocks (kept as code)
-  also cites: clause.md#extra-nouns, spans.md#pos, spans.md#pos
+  also cites: clause.md#extra-nouns, spans.md#pos, spans.md#pos, spans-as-words.md#span-noun
   accept: zodozel vezuvel hewem blazozon.
-  teach: zodozel vezuvel hewem blazozon. ; zagayul gorel bl@<Sam>.
+  teach: zodozel vezuvel hewem blazozon. ; zagayul gorel bl@<Sam>. ; zazozon hewem blodozel bl@<Ann> bal vezuvel.
 row overlay.ewem.h | word | allowed
   slot: h root ewem {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:h
@@ -494,7 +494,7 @@ row blListItem | word | open | rejects blListItem
   predicate: enforceLocks (kept as code)
   note: Every item of the hosted slot takes `bl-`.
   advice: Write each item with `bl-` (`hazam blodahal blozedel bal`).
-  also cites: locative-relations.md#locative-relations
+  also cites: locative-relations.md#locative-relations, spans-as-words.md#span-noun
   reject: hazam blodahal bozedel bal
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)

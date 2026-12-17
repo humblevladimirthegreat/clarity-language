@@ -743,7 +743,7 @@ This `o` is the same `o` that ends a root, as its [tail](/root-tails#root-tails)
 ### Unspecified member (`-r`) {#unspecified-member-r-phrase}
 <!-- Agent summary: *something* / *someone* / *one of these* without saying which = ending `-r` on a join: the join stands for one member of its list that you are not naming (`zar`; `zeyel zar` = some person; `zedudal zogudal zar` = one of tea and coffee; as the verb, `zazozon var.` = does something). The vowel keeps its meaning: `zar` *something*, `zer` *anything* (any one option of a menu), `zor` *whatever ranks highest*, `zur` *something else* (`zazozon dar vayebel.` vs `zazozon dur vayebel.`). `-r` goes only on a one-vowel join (`a` / `o` / `e` / `u`), not on a two-vowel join such as `ua`. More than one (*some of them*, *some people*) = `-x` after the `-r` (`zarx`); on a `/z/` `/d/` `/b/` join, `-x` goes after `-r` only. Near misses: on a content word, `-r` resumes the last match (`zeyer` = that person, already mentioned); standalone `-rl` / `-rm` (`darl`, `barl`) is a stand-in for the next sentence, not a join and not *something*. Table of join vowels. *Endings on a join* box (#join-endings), the ending traits on a join: pinned `-l` = the claim exact and the list complete; open `-m` = exactness or completeness dropped, *(and possibly more)*, the one to say when unsure (`zom` mainly X; standalone `zam` nothing, as far as I know); displaced `-r` = one unnamed member, one-vowel joins only, `-rx` a group; designated `-n` = the join as one fixed unit; exception: plain `zem` *optional*. Readings with one item or none: a generated table of the Beginner cells (standalone rows: `-m` adds *as far as I know* to the `-l` reading). The same vowels and endings work under `/d/`, `/b/`, `/v/`, `/ɡ/` and `/x/`; match the join's first letter to the items. Closed `gal` after an adjective row (`zodozel gonumul gelazem gal vowurol.` = the angry and big dog walks) = the same claim as the bare row, the qualities taken as one list; `gam` adds *(and possibly more)*; the join adds only the fence that marks where the list ends. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #unspecified-member-r-phrase | rows d2f088da7bf4 | prose 2fc035d54c0f | confirmed by agent 2026-12-16, prose unchanged
+stamp: #unspecified-member-r-phrase | rows d2f088da7bf4 | prose 431d87aaa7ee | confirmed by agent 2026-12-17, prose changed
 rows: 3 (src/grammar/joins/clauses.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row join.plural | word | allowed
@@ -768,11 +768,11 @@ row retiredSomeone | word | closed | rejects retiredSomeone
   reject: zumen vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #unspecified-member-r-phrase | rows 670e9ac590e7 | prose 2fc035d54c0f | confirmed by agent 2026-12-16, prose unchanged
+stamp: #unspecified-member-r-phrase | rows b9f1427323da | prose 431d87aaa7ee | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/joins/verbs.ts)
 form ao / ua / uo / ae / oe / ue | set parser.JOIN_SERIES
 row stackedJoinResume | word | open | rejects stackedJoinResume
-  slot: z|d|b|v|x|g|h root ao {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h root ua {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h root uo {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h root ae {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h root oe {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h root ue {parser.JOIN_SERIES} -r
+  slot: z|d|b|v|x|g|h|w root ao {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root ua {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root uo {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root ae {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root oe {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root ue {parser.JOIN_SERIES} -r
   note: No statement wants a stacked blank, and no question has asked for one on these joins; on `/th/` the stacked `-r` words are fill-asks only.
   advice: For a blank, use a one-vowel `-r` join (`var`, `zur`); a two-vowel `-r` stance join is a question word (`yel thaer zazozon vowurol.`).
   also cites: verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#standalone-stance-joins, verb-and-stance-joins.md#standalone-stance-joins, more-occasions.md#unspecified-member-r
