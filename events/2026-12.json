@@ -63367,5 +63367,404 @@
       "id": "forms-inventories",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T16:39:25.171Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-question-goals",
+      "kind": "phase-started"
+    },
+    "seq": 3526,
+    "subject": {
+      "id": "gap-classes-question-goals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:39:40.986Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "3",
+        "units": 0,
+        "usd": 7.41
+      },
+      "finished": "3",
+      "id": "gap-classes-question-goals",
+      "kind": "phase-ended",
+      "next": "4",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 68
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 67
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 7.41
+      }
+    },
+    "seq": 3527,
+    "subject": {
+      "id": "gap-classes-question-goals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:39:42.161Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-17T16:39:42.144Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 84,
+      "standings": {
+        "rulings-realizer-gaps": "open"
+      },
+      "stopAt": null
+    },
+    "seq": 3528,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T16:39:42.907Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-gaps",
+      "key": "forceNext",
+      "kind": "settings-mark",
+      "on": false
+    },
+    "seq": 3529,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T16:39:42.932Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T16:39:42.927Z",
+      "id": "rulings-realizer-gaps",
+      "kind": "taken-up"
+    },
+    "seq": 3530,
+    "subject": {
+      "id": "rulings-realizer-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:39:51.348Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-question-goals",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 68
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 68
+        },
+        "shared": true,
+        "step": "rebase before phase 4",
+        "usd": 0
+      }
+    },
+    "seq": 3531,
+    "subject": {
+      "id": "gap-classes-question-goals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:39:51.360Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-gaps",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3532,
+    "subject": {
+      "id": "rulings-realizer-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:39:52.872Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-gaps",
+      "kind": "run-started"
+    },
+    "seq": 3533,
+    "subject": {
+      "id": "rulings-realizer-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:40:04.701Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "parallel": 3
+      },
+      "kind": "settings-set"
+    },
+    "seq": 3534,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T16:40:16.381Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T16:40:16.370Z",
+      "id": "design-search-cost",
+      "kind": "taken-up"
+    },
+    "seq": 3535,
+    "subject": {
+      "id": "design-search-cost",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:40:16.354Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-cost",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3536,
+    "subject": {
+      "id": "design-search-cost",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:40:16.371Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-cost",
+      "kind": "run-started"
+    },
+    "seq": 3537,
+    "subject": {
+      "id": "design-search-cost",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:55:47.722Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-cost",
+      "kind": "phase-started"
+    },
+    "seq": 3538,
+    "subject": {
+      "id": "design-search-cost",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:55:49.496Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.17
+      },
+      "finished": "1",
+      "id": "design-search-cost",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 68
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 68
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.17
+      }
+    },
+    "seq": 3539,
+    "subject": {
+      "id": "design-search-cost",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:55:49.639Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-cost",
+      "kind": "finishing"
+    },
+    "seq": 3540,
+    "subject": {
+      "id": "design-search-cost",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:55:49.672Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T16:55:49.663Z",
+      "id": "design-search-cost",
+      "kind": "step-begun",
+      "main": "809a4e0713cc0ca9afc7e5d47808a51b832e7741",
+      "step": "retro",
+      "tip": "b4a80f8688c3ba2f62dded7ba369eb7260165a6f"
+    },
+    "seq": 3541,
+    "subject": {
+      "id": "design-search-cost",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:58:36.296Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-cost",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 69
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 68
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.9
+      }
+    },
+    "seq": 3542,
+    "subject": {
+      "id": "design-search-cost",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:58:36.506Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T16:58:36.470Z",
+      "id": "design-search-cost",
+      "kind": "step-begun",
+      "main": "809a4e0713cc0ca9afc7e5d47808a51b832e7741",
+      "step": "rebase",
+      "tip": "4ef398a5e3f1377eebf4a4c17151ed81faecd604"
+    },
+    "seq": 3543,
+    "subject": {
+      "id": "design-search-cost",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:58:36.960Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T16:58:36.936Z",
+      "id": "design-search-cost",
+      "kind": "step-begun",
+      "main": "809a4e0713cc0ca9afc7e5d47808a51b832e7741",
+      "step": "merge",
+      "tip": "2fc89739035c5fbcb262707d3dba1751f70ca143"
+    },
+    "seq": 3544,
+    "subject": {
+      "id": "design-search-cost",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:58:41.054Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T16:58:41.003Z",
+      "id": "design-search-cost",
+      "kind": "step-begun",
+      "main": "58febceb469b038943fa9e806cdb286a48ca26cb",
+      "step": "fold",
+      "tip": "2fc89739035c5fbcb262707d3dba1751f70ca143"
+    },
+    "seq": 3545,
+    "subject": {
+      "id": "design-search-cost",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:58:43.134Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T16:58:43.097Z",
+      "id": "design-search-cost",
+      "kind": "step-begun",
+      "main": "58febceb469b038943fa9e806cdb286a48ca26cb",
+      "step": "cleanup",
+      "tip": "2fc89739035c5fbcb262707d3dba1751f70ca143"
+    },
+    "seq": 3546,
+    "subject": {
+      "id": "design-search-cost",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T16:58:44.111Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-cost",
+      "kind": "done"
+    },
+    "seq": 3547,
+    "subject": {
+      "id": "design-search-cost",
+      "kind": "story"
+    }
   }
 ]
