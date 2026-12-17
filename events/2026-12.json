@@ -60901,5 +60901,285 @@
       "id": "rulings-realizer-places",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T14:18:52.460Z",
+    "by": "runner",
+    "command": {
+      "kind": "settings-merge-counted"
+    },
+    "seq": 3387,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T14:21:22.926Z",
+    "by": "runner",
+    "command": {
+      "id": "root-cause-signals",
+      "kind": "phase-started",
+      "session": "2092f6a5-c48e-461a-8be3-093527da94dc"
+    },
+    "seq": 3388,
+    "subject": {
+      "id": "root-cause-signals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:21:24.912Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.76
+      },
+      "finished": "1",
+      "id": "root-cause-signals",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 64
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 64
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.76
+      }
+    },
+    "seq": 3389,
+    "subject": {
+      "id": "root-cause-signals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:21:25.129Z",
+    "by": "runner",
+    "command": {
+      "id": "root-cause-signals",
+      "kind": "finishing"
+    },
+    "seq": 3390,
+    "subject": {
+      "id": "root-cause-signals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:21:25.174Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T14:21:25.164Z",
+      "id": "root-cause-signals",
+      "kind": "step-begun",
+      "main": "3ed4291056b0090d3a0c35cbb9bbbe93c2beacb7",
+      "step": "retro",
+      "tip": "5702b9b490126a0a12e8358f008e521c7ac52230"
+    },
+    "seq": 3391,
+    "subject": {
+      "id": "root-cause-signals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:21:25.202Z",
+    "by": "runner",
+    "command": {
+      "id": "root-cause-signals",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 3392,
+    "subject": {
+      "id": "root-cause-signals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:21:25.238Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T14:21:25.226Z",
+      "id": "root-cause-signals",
+      "kind": "step-begun",
+      "main": "3ed4291056b0090d3a0c35cbb9bbbe93c2beacb7",
+      "step": "rebase",
+      "tip": "5702b9b490126a0a12e8358f008e521c7ac52230"
+    },
+    "seq": 3393,
+    "subject": {
+      "id": "root-cause-signals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:21:25.346Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T14:21:25.334Z",
+      "id": "root-cause-signals",
+      "kind": "step-begun",
+      "main": "3ed4291056b0090d3a0c35cbb9bbbe93c2beacb7",
+      "step": "rebase",
+      "tip": "3ddf0eefac578278d148f07ad2153c68f06c83d7"
+    },
+    "seq": 3394,
+    "subject": {
+      "id": "root-cause-signals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:21:27.379Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T14:21:27.370Z",
+      "id": "root-cause-signals",
+      "kind": "step-begun",
+      "main": "3ed4291056b0090d3a0c35cbb9bbbe93c2beacb7",
+      "step": "verify",
+      "tip": "e58b07c2c5e6c095954c516f37dd301d216c8f01"
+    },
+    "seq": 3395,
+    "subject": {
+      "id": "root-cause-signals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:22:34.049Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "transport": "session"
+      },
+      "kind": "settings-set"
+    },
+    "seq": 3396,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T14:22:37.079Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "transport": "process"
+      },
+      "kind": "settings-set"
+    },
+    "seq": 3397,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-17T14:23:06.194Z",
+    "by": "runner",
+    "command": {
+      "id": "root-cause-signals",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 64
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 64
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 3398,
+    "subject": {
+      "id": "root-cause-signals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:23:06.239Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T14:23:06.231Z",
+      "id": "root-cause-signals",
+      "kind": "step-begun",
+      "main": "3ed4291056b0090d3a0c35cbb9bbbe93c2beacb7",
+      "step": "merge",
+      "tip": "e58b07c2c5e6c095954c516f37dd301d216c8f01"
+    },
+    "seq": 3399,
+    "subject": {
+      "id": "root-cause-signals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:23:06.516Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T14:23:06.502Z",
+      "id": "root-cause-signals",
+      "kind": "step-begun",
+      "main": "4d484f386b2968cb4d2e485221c3c5283d6afa31",
+      "step": "fold",
+      "tip": "e58b07c2c5e6c095954c516f37dd301d216c8f01"
+    },
+    "seq": 3400,
+    "subject": {
+      "id": "root-cause-signals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:23:07.104Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T14:23:07.079Z",
+      "id": "root-cause-signals",
+      "kind": "step-begun",
+      "main": "4d484f386b2968cb4d2e485221c3c5283d6afa31",
+      "step": "cleanup",
+      "tip": "e58b07c2c5e6c095954c516f37dd301d216c8f01"
+    },
+    "seq": 3401,
+    "subject": {
+      "id": "root-cause-signals",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T14:23:07.473Z",
+    "by": "runner",
+    "command": {
+      "id": "root-cause-signals",
+      "kind": "done"
+    },
+    "seq": 3402,
+    "subject": {
+      "id": "root-cause-signals",
+      "kind": "story"
+    }
   }
 ]
