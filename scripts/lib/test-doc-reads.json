@@ -3719,6 +3719,21 @@
     ],
     "tracked": true
   },
+  "src/forms/fragments.test.ts": {
+    "hash": "87062d9423ad",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/forms/map.test.ts": {
+    "hash": "09624a2c044d",
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/forms/respell.test.ts": {
     "hash": "6b6b7360426e",
     "reads": [
