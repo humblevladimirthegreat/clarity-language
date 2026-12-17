@@ -86,7 +86,7 @@ describe("conduct arguments", () => {
       story: "x",
       phase: "2",
       description: "x phase 2",
-      prompt: `${launchNote(cwd, id)}${buildPrompt(args, id, started)}`,
+      prompt: `${launchNote(cwd, id)}${buildPrompt(args, id, started, [], paths.report)}`,
       cwd,
       addDirs: ["/r/tmp/worktrees"],
       model: "fable",
@@ -100,6 +100,7 @@ describe("conduct arguments", () => {
       headStart: "abc123",
       start: started.toISOString(),
     });
+    assert.match(phaseRequest(args, { id, cwd, units: "/r/tmp/worktrees", started, issues: [], ...paths, headStart: null }).prompt, /write your report to `\/r\/\.claude\/worktrees\/x\/tmp\/state\/full-runs\/x-phase-2\.md`/);
   });
 
   it("builds the staging path and the claude flags, with the phase-owner agent", () => {

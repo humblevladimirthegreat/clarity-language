@@ -216,11 +216,13 @@ export function handoffRel(name: string): string {
  * The prompt the phase owner starts from: its story, its handoff (phase 1, fresh, maps the story and writes it before
  * its first edit; a later phase starts from it), a rest's note, a fix's issues, its session id, and its report's path.
  * `issues` are the handoff check's issues now (with `--fix-handoff`), or the runner's gate's (with `--fix-gate`).
+ * `reportPath` is where the launcher looks for the report: a session launch passes its absolute path, since the driver
+ * session's own checkout is not the run worktree the launcher checks.
  */
-export function buildPrompt(args: ConductArgs, session: string, started: Date = new Date(), issues: string[] = []): string {
+export function buildPrompt(args: ConductArgs, session: string, started: Date = new Date(), issues: string[] = [], reportPath: string = reportRel(args.name, args.phase)): string {
   const story = `${STORIES_DIR}/${args.name}.md`;
   const handoff = handoffRel(args.name);
-  const report = `Your session id is \`${session}\`; write your report to \`${reportRel(args.name, args.phase)}\`, its first line \`DONE\`, \`HANDOFF\` or \`PARKED\`. You started at ${started.toISOString()}.`;
+  const report = `Your session id is \`${session}\`; write your report to \`${reportPath}\`, its first line \`DONE\`, \`HANDOFF\` or \`PARKED\`. You started at ${started.toISOString()}.`;
   if (args.fixHandoff) {
     const check = `npm run -s handoff-check -- ${handoff} ${story}`;
     return `You are the phase owner of phase ${args.phase} of story \`${story}\`. The phase's handoff \`${handoff}\` fails the handoff check (\`${check}\`): ${issues.length ? issues.join("; ") : "rerun the check to see why"}. Fix the handoff alone, from the phase's commits and the story, so the check passes, commit it, and report \`HANDOFF\`. ${report}`;
@@ -306,7 +308,7 @@ export function phaseRequest(args: LaunchArgs, o: { id: string; cwd: string; uni
     story: args.name,
     phase: args.phase,
     description: `${args.name} phase ${args.phase}`,
-    prompt: `${launchNote(o.cwd, o.id)}${buildPrompt(args, o.id, o.started, o.issues)}`,
+    prompt: `${launchNote(o.cwd, o.id)}${buildPrompt(args, o.id, o.started, o.issues, o.report)}`,
     cwd: o.cwd,
     addDirs: [o.units],
     model: args.model,
