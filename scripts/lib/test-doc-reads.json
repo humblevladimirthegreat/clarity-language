@@ -6284,7 +6284,7 @@
     "tracked": true
   },
   "src/realize/residue.test.ts": {
-    "hash": "55f86cfe1603",
+    "hash": "8812cc17e599",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
