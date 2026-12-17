@@ -1004,9 +1004,17 @@ export type ParserSpanVowelsMember = "ao" | "oe" | "ua" | "ue" | "uo";
 export type ParserSpanVowelsJob = "bothEndsIn" | "bothEndsOut" | "inOrder" | "outsideOnly" | "secondEndOut";
 
 /** The members of the `parser.STACKED_JOIN_R_POS` set. */
-export type ParserStackedJoinRPosMember = "b" | "d" | "g" | "h" | "v" | "x" | "z";
+export type ParserStackedJoinRPosMember = "b" | "d" | "g" | "h" | "v" | "w" | "x" | "z";
 /** The job ids the `parser.STACKED_JOIN_R_POS` set's rows carry. */
-export type ParserStackedJoinRPosJob = "adjective" | "adverb" | "extraNoun" | "joiner" | "object" | "subject" | "verb";
+export type ParserStackedJoinRPosJob =
+  | "adjective"
+  | "adverb"
+  | "extraNoun"
+  | "joiner"
+  | "nextDescriber"
+  | "object"
+  | "subject"
+  | "verb";
 
 /** The members of the `parser.STACKED_R_EXEMPT_VOWELS` set. */
 export type ParserStackedRExemptVowelsMember = "ae" | "ao" | "ue";
@@ -1792,8 +1800,8 @@ export const GRAMMAR_SETS = {
     jobs: ["bothEndsIn", "bothEndsOut", "inOrder", "outsideOnly", "secondEndOut"],
   },
   "parser.STACKED_JOIN_R_POS": {
-    members: ["b", "d", "g", "h", "v", "x", "z"],
-    jobs: ["adjective", "adverb", "extraNoun", "joiner", "object", "subject", "verb"],
+    members: ["b", "d", "g", "h", "v", "w", "x", "z"],
+    jobs: ["adjective", "adverb", "extraNoun", "joiner", "nextDescriber", "object", "subject", "verb"],
   },
   "parser.STACKED_R_EXEMPT_VOWELS": {
     members: ["ae", "ao", "ue"],
