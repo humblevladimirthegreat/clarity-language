@@ -25,7 +25,7 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #turn-y: 1 rejection, 8 grammar row cites (src/grammar/)
-- #vocative: 5 construction homes, 1 rejection, 2 interpreter classes, 1 frame key, 18 pair-table rules, 7 discourse slot cells, 30 grammar row cites (src/grammar/)
+- #vocative: 5 construction homes, 1 rejection, 2 interpreter classes, 1 frame key, 18 pair-table rules, 7 discourse slot cells, 32 grammar row cites (src/grammar/)
 - #interjections-reactions: 4 construction homes, 1 interpreter class, 1 frame key, 13 grammar row cites (src/grammar/)
 - #speech-act-statement-question-command: 8 construction homes, 1 rejection, 4 closed words, 1 interpreter class, 1 frame key, 8 pair-table rules, 16 grammar row cites (src/grammar/)
 - #turn-edge: 3 grammar row cites (src/grammar/)
