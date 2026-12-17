@@ -4207,6 +4207,13 @@
     ],
     "tracked": true
   },
+  "src/grammar/add-verdicts.test.ts": {
+    "hash": "c1070b9278d8",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/grammar/check-slots.test.ts": {
     "hash": "b9e13f697963",
     "reads": [
@@ -4434,7 +4441,7 @@
     "tracked": true
   },
   "src/interpret/equal.test.ts": {
-    "hash": "f578bfa95b1b",
+    "hash": "ed2fd53a5a3c",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4643,7 +4650,7 @@
     "tracked": true
   },
   "src/interpret/read.test.ts": {
-    "hash": "befefec923f7",
+    "hash": "f7cc29c5d858",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4732,7 +4739,7 @@
     "tracked": true
   },
   "src/interpret/solve-fns.test.ts": {
-    "hash": "49b409fc70d3",
+    "hash": "5c87692d3ad1",
     "reads": [
       "tsconfig.json"
     ],
@@ -4999,7 +5006,7 @@
     "tracked": true
   },
   "src/interpret/translate-sake.test.ts": {
-    "hash": "c932e03c4e24",
+    "hash": "4b4d2e73a7ee",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
