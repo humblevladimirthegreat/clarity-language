@@ -1,0 +1,59 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { parseOverlayCsv } from "../lexicon-search.js";
+import { readData } from "../repo-paths.js";
+import { cycleOf, heldBackMembers, measureSets, partIndex, tradedInventory } from "./drill-sets.js";
+import { compareLines, drillContext, drillSet, resultLine, verdictOf } from "./drill.js";
+
+describe("forms drill sets", () => {
+  it("holds back the resume hooks, whose row gives them a second job", () => {
+    const held = heldBackMembers().filter((h) => h.set === "closed.discourseHook");
+    assert.deepEqual(held.map((h) => h.member).sort(), ["ar", "er", "or"]);
+    assert.ok(held.every((h) => h.row === "src/grammar/hooks/discourse.ts#hook"));
+  });
+
+  it("measures what a set's members are made of from the parse", () => {
+    const sets = {
+      "closed.turn": { members: ["yal", "yel", "yol", "yul"] },
+      "parser.ENDINGS": { members: ["l", "m", "n"] },
+      "overlay.want": { members: ["alol", "alom", "alor"] },
+      "parser.HOOK_JOBS": { members: ["clause", "discourse"] },
+    };
+    const made = new Map(measureSets(partIndex(["yel zazozon vowurol.", "yal zanal walom zazozon vowurol."]), sets).map((m) => [m.set, m]));
+    assert.deepEqual([made.get("closed.turn")!.kind, made.get("closed.turn")!.covered], ["words", ["yal", "yel"]]);
+    assert.deepEqual([made.get("parser.ENDINGS")!.kind, made.get("parser.ENDINGS")!.slot], ["slot", "ending"]);
+    assert.deepEqual([made.get("overlay.want")!.kind, made.get("overlay.want")!.covered], ["senses", ["alom"]]);
+    assert.equal(made.get("parser.HOOK_JOBS")!.kind, "none");
+  });
+
+  it("trades each member for the next, an overlay set's senses keyed by role letter", () => {
+    assert.deepEqual([...cycleOf(["a", "b", "c"])], [["a", "b"], ["b", "c"], ["c", "a"]]);
+    assert.equal(cycleOf(["a"]).size, 0);
+    const madeOf = { set: "overlay.want", kind: "senses" as const, members: ["alol", "alom", "alor"], covered: ["alol", "alom", "alor"], sharedWith: [] };
+    const inventory = tradedInventory(madeOf, [], partIndex([]), parseOverlayCsv(readData("lexicon-overlays.csv")))!;
+    assert.equal(inventory.senses.get("thalol"), "alom");
+    assert.equal(inventory.senses.get("thalor"), "alol");
+  });
+});
+
+describe("forms drill", () => {
+  it("counts the texts that use a set and those whose values differ", async () => {
+    const ctx = drillContext([
+      { kind: "doc", text: "yel zazozon vowurol.", page: "p.md", line: 1 },
+      { kind: "doc", text: "zazozon vowurol.", page: "p.md", line: 2 },
+      { kind: "doc", text: "yal zazozon vowurol.", page: "p.md", line: 3 },
+    ]);
+    const turn = await drillSet("closed.turn", ctx);
+    assert.equal(turn.texts, 2);
+    assert.equal(turn.differ, 2);
+    assert.equal(turn.first[0]!.respelled, "yal zazozon vowurol.");
+    assert.match(resultLine(turn), /^closed\.turn: 2 of 2 differ \(parse p\.md:1, parse p\.md:3\); made of words 2\/4/);
+    assert.equal(verdictOf(await drillSet("parser.HOOK_JOBS", ctx)), "no-trade");
+  });
+
+  it("names each set whose saved result moved", () => {
+    const set = { verdict: "differs" as const, texts: 4, differ: 2, madeOf: "words 4/4", held: [] };
+    assert.deepEqual(compareLines({ a: set, b: set }, { a: set, b: { ...set, verdict: "row-driven", differ: 0 } }), ["b: differs 2/4 → row-driven 0/4"]);
+  });
+});

@@ -1,0 +1,271 @@
+/**
+ * The forms drill (docs/meta/grammar-tables.md#forms-drill): for one set, each member takes the next member's
+ * spelling; every corpus text that uses the set is respelled, the engines run on it under the traded inventory and on
+ * the original under the default, and the set is row-driven when every value is the same up to the respelling.
+ */
+import { assertNever } from "../assert.js";
+import type { GrammarFile } from "../grammar/types.js";
+import { formatReadings } from "../interpret/cli.js";
+import { formatProbe, runProbeCase, type ProbeCase } from "../interpret/probe.js";
+import { readText } from "../interpret/read.js";
+import { parseCompoundCsv } from "../lexicon-compounds.js";
+import { parseOverlayCsv, parsePublishedCsv, type OverlayRow } from "../lexicon-search.js";
+import { createClassifyTablesFromRows, type ClassifyTables } from "../parse/classify.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
+import { ConstructionError } from "../parse/enforce.js";
+import { morphGlossLine } from "../parse/morph-gloss.js";
+import { parseWithTables } from "../parse/parse-core.js";
+import { project } from "../realize/meaning.js";
+import { readData } from "../repo-paths.js";
+import { isPhrase, readTurn } from "../round-trip/corpus.js";
+import { realizeViews } from "../round-trip/round-trip.js";
+import { formsSource, type FormsText } from "./corpus.js";
+import {
+  cycleOf,
+  heldBackMembers,
+  measureSets,
+  partIndex,
+  tradedInventory,
+  tradedMembers,
+  tradedOverlays,
+  type HeldBack,
+  type MadeOf,
+  type PartIndex,
+} from "./drill-sets.js";
+import { DEFAULT_INVENTORY, respellText, textWords, type Inventory } from "./respell.js";
+
+/** The engines the drill compares, in the order it runs them; a text differs at the first that differs. */
+export const DRILL_STAGES = ["parse", "read", "realize", "solve"] as const;
+export type DrillStage = (typeof DRILL_STAGES)[number];
+
+/** A text whose values differ, with the first engine that differs. */
+export type DrillDiff = { source: string; text: string; respelled: string; stage: DrillStage };
+
+/**
+ * One set's drill: its made-of, its held-back members, and either `noTrade` (fewer than two members to trade, or none
+ * a word spells), or the count of texts that use the set (`texts`) and of those that differ, with the first three.
+ */
+export type SetResult = {
+  set: string;
+  madeOf: MadeOf;
+  held: HeldBack[];
+  traded: string[];
+  noTrade: boolean;
+  texts: number;
+  differ: number;
+  first: DrillDiff[];
+};
+
+/** The engines' value for one text, one per stage, computed when first asked. */
+type Values = Partial<Record<DrillStage, string>>;
+
+/** A rejection's id, or its class when it carries none. */
+function rejectionOf(error: unknown): string {
+  if (error instanceof ConstructionError) return error.rejection;
+  return error instanceof Error ? error.name || "Error" : "error";
+}
+
+/** The first line of a throw, the value an engine's crash records. */
+function thrown(error: unknown): string {
+  return `error ${(error instanceof Error ? error.message : String(error)).split("\n")[0]}`;
+}
+
+/** A stage's value of `text` under `tables`: what `npm run engine-diff` records for it, before its hash. */
+async function stageValue(stage: DrillStage, text: string, tables: ClassifyTables): Promise<string> {
+  switch (stage) {
+    case "parse": {
+      let result;
+      try {
+        result = parseWithTables(text, tables);
+      } catch (error) { // fallback: reported: a rejection, or any throw's class, is the parse value the drill compares
+        return `reject ${rejectionOf(error)}`;
+      }
+      try {
+        return `accept ${morphGlossLine(text, tables, { strict: true, parsed: result })}`;
+      } catch (error) { // fallback: reported: a gloss throw is the value the drill compares
+        return `gloss error ${rejectionOf(error)}`;
+      }
+    }
+    case "read":
+      try {
+        return formatReadings(readText(text, tables)).join("\n");
+      } catch (error) { // fallback: reported: a reader throw is the value the drill compares
+        return thrown(error);
+      }
+    case "realize":
+      try {
+        const out = realizeViews(project(readTurn(text, tables), tables), tables, isPhrase(text));
+        return "gap" in out ? `gap ${out.gap.kind} ${out.gap.key}` : `realized ${out.ageben} = ${out.gloss}`;
+      } catch (error) { // fallback: reported: a realizer throw is the value the drill compares
+        return thrown(error);
+      }
+    case "solve": {
+      const probe: ProbeCase = { label: "", line: 1, turns: [{ speaker: "speaker", at: 0, text, line: 1 }], questions: [] };
+      try {
+        return formatProbe(await runProbeCase(probe, tables, {}), 0).slice(1).join("\n");
+      } catch (error) { // fallback: reported: a solver throw is the value the drill compares
+        return thrown(error);
+      }
+    }
+    default:
+      return assertNever(stage);
+  }
+}
+
+/** Each word of `text` that the trade respells, to its respelling. */
+function wordTrade(text: string, to: Inventory): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const { word } of textWords(text)) {
+    const next = respellText(word, DEFAULT_INVENTORY, to);
+    if (next !== word) out.set(word, next);
+  }
+  return out;
+}
+
+/**
+ * A default value as the traded inventory would give it: each run of letters that is a word the trade respells (the
+ * text's own words, and the realized spelling's) written as the trade spells it.
+ */
+function forward(value: string, trade: ReadonlyMap<string, string>, to: Inventory): string {
+  const realized = /^realized (.*) = /.exec(value);
+  const words = realized ? new Map([...trade, ...wordTrade(realized[1]!, to)]) : trade;
+  return value.replace(/[a-z]+/g, (run) => words.get(run) ?? run);
+}
+
+/** What one drill run shares across sets: the default tables, the corpus, its index, its default values. */
+export type DrillContext = {
+  tables: ClassifyTables;
+  corpus: readonly FormsText[];
+  index: PartIndex;
+  madeOf: Map<string, MadeOf>;
+  held: HeldBack[];
+  overlays: OverlayRow[];
+  published: ReturnType<typeof parsePublishedCsv>;
+  compounds: ReturnType<typeof parseCompoundCsv>;
+  defaults: Map<string, Values>;
+};
+
+/** The drill's context over `corpus`, with the made-of of every set measured on it. */
+export function drillContext(corpus: readonly FormsText[], files?: readonly GrammarFile[]): DrillContext {
+  const index = partIndex(corpus.map((item) => item.text));
+  return {
+    tables: loadDefaultTables(),
+    corpus,
+    index,
+    madeOf: new Map(measureSets(index).map((m) => [m.set, m])),
+    held: heldBackMembers(files),
+    overlays: parseOverlayCsv(readData("lexicon-overlays.csv")),
+    published: parsePublishedCsv(readData("lexicon-published.csv")),
+    compounds: parseCompoundCsv(readData("lexicon-compounds.csv")),
+    defaults: new Map(),
+  };
+}
+
+/**
+ * The tables the engines run the respelled text under: for an overlay set, built from the overlay rows with its senses
+ * traded; for any other set the default tables, since no other engine input takes an inventory yet.
+ */
+function tradedTables(set: string, cycle: ReadonlyMap<string, string>, ctx: DrillContext): ClassifyTables {
+  if (!set.startsWith("overlay.")) return ctx.tables;
+  return createClassifyTablesFromRows(ctx.published, tradedOverlays(set, cycle, ctx.overlays), ctx.compounds);
+}
+
+/** The first stage at which the respelled text's values differ from the original's carried forward, or undefined. */
+async function firstDifference(
+  item: FormsText,
+  respelled: string,
+  to: Inventory,
+  tables: ClassifyTables,
+  ctx: DrillContext,
+): Promise<DrillStage | undefined> {
+  const defaults = ctx.defaults.get(item.text) ?? {};
+  ctx.defaults.set(item.text, defaults);
+  const trade = wordTrade(item.text, to);
+  for (const stage of DRILL_STAGES) {
+    const before = (defaults[stage] ??= await stageValue(stage, item.text, ctx.tables));
+    const after = await stageValue(stage, respelled, tables);
+    if (forward(before, trade, to) !== after) return stage;
+    if (stage === "parse" && (item.kind === "reject" || before.startsWith("reject "))) return undefined;
+  }
+  return undefined;
+}
+
+/** One set's drill over the context's corpus. */
+export async function drillSet(set: string, ctx: DrillContext): Promise<SetResult> {
+  const madeOf = ctx.madeOf.get(set);
+  if (!madeOf) throw new Error(`forms drill: no grammar set ${set}`);
+  const held = ctx.held.filter((h) => h.set === set);
+  const traded = tradedMembers(madeOf, held);
+  const inventory = tradedInventory(madeOf, held, ctx.index, ctx.overlays);
+  const result: SetResult = { set, madeOf, held, traded, noTrade: !inventory, texts: 0, differ: 0, first: [] };
+  if (!inventory) return result;
+  const tables = tradedTables(set, cycleOf(traded), ctx);
+  for (const item of ctx.corpus) {
+    const respelled = respellText(item.text, DEFAULT_INVENTORY, inventory);
+    if (respelled === item.text) continue;
+    result.texts += 1;
+    const stage = await firstDifference(item, respelled, inventory, tables, ctx);
+    if (!stage) continue;
+    result.differ += 1;
+    if (result.first.length < 3) result.first.push({ source: formsSource(item), text: item.text, respelled, stage });
+  }
+  return result;
+}
+
+/** A made-of in a few words: `words 5/5`, `slot ending 3/3, shared with parser.WORD_ENDING_CONSTRUCTIONS`. */
+export function madeOfText(m: MadeOf): string {
+  if (m.kind === "none") return "none (no word spells a member)";
+  const place = m.kind === "slot" ? `slot ${m.slot}` : m.kind;
+  const shared = m.sharedWith.length
+    ? `, shared with ${m.sharedWith.slice(0, 3).join(", ")}${m.sharedWith.length > 3 ? ` and ${m.sharedWith.length - 3} more` : ""}`
+    : "";
+  return `${place} ${m.covered.length}/${m.members.length}${shared}`;
+}
+
+/** A set's verdict in one word: `row-driven`, `differs`, `no-trade` (under two members to trade) or `unused`. */
+export function verdictOf(r: SetResult): "row-driven" | "differs" | "no-trade" | "unused" {
+  if (r.noTrade) return "no-trade";
+  if (r.texts === 0) return "unused";
+  return r.differ === 0 ? "row-driven" : "differs";
+}
+
+/**
+ * The report's one line for a set: its verdict (`row-driven`, or how many of the texts that use it differ, with the
+ * first three by the engine that differs and their source), the members held back with the row that says why, and
+ * what its members are made of.
+ */
+export function resultLine(r: SetResult): string {
+  const verdict = verdictOf(r);
+  const first = r.first.map((d) => `${d.stage} ${d.source}`).join(", ");
+  const head = verdict === "differs" ? `${r.differ} of ${r.texts} differ (${first})` : verdict === "row-driven" ? `row-driven (${r.texts} texts)` : verdict;
+  const held = r.held.length ? `; held back ${r.held.map((h) => h.member).join(", ")} (${[...new Set(r.held.map((h) => h.row))].join(", ")})` : "";
+  return `${r.set}: ${head}${held}; made of ${madeOfText(r.madeOf)}`;
+}
+
+/** The report's full entry for a set: its line, then each held-back member with why, and each first difference's texts. */
+export function resultLines(r: SetResult): string[] {
+  const lines = [resultLine(r)];
+  for (const h of r.held) lines.push(`  held back ${h.member}: ${h.row} (${h.why})`);
+  for (const d of r.first) lines.push(`  ${d.stage} ${d.source}: ${d.text} → ${d.respelled}`);
+  return lines;
+}
+
+/** A set's saved result, which a later run compares with: the verdict, the counts, and what its members are made of. */
+export type SavedSet = { verdict: ReturnType<typeof verdictOf>; texts: number; differ: number; madeOf: string; held: string[] };
+
+/** A result as the baseline file keeps it. */
+export function savedSet(r: SetResult): SavedSet {
+  return { verdict: verdictOf(r), texts: r.texts, differ: r.differ, madeOf: madeOfText(r.madeOf), held: r.held.map((h) => h.member) };
+}
+
+/** The lines that say how `now` differs from the saved `was`, set by set; empty when nothing moved. */
+export function compareLines(was: Readonly<Record<string, SavedSet>>, now: Readonly<Record<string, SavedSet>>): string[] {
+  const out: string[] = [];
+  for (const set of [...new Set([...Object.keys(was), ...Object.keys(now)])].sort()) {
+    const a = was[set];
+    const b = now[set];
+    const show = (x: SavedSet | undefined): string => (x ? `${x.verdict} ${x.differ}/${x.texts}` : "absent");
+    if (JSON.stringify(a) !== JSON.stringify(b)) out.push(`${set}: ${show(a)} → ${show(b)}${a && b && a.madeOf !== b.madeOf ? ` (made of ${a.madeOf} → ${b.madeOf})` : ""}`);
+  }
+  return out;
+}
