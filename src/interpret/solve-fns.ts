@@ -15,7 +15,7 @@ import { abilityOf } from "./translate-ability.js";
 import { climateOf } from "./translate-climate.js";
 import { memberClaimsOf } from "./translate-members.js";
 import { phaseOf } from "./translate-phase.js";
-import { ownActOf } from "./translate-speech-acts.js";
+import { ownActOf, sentenceTerm } from "./translate-speech-acts.js";
 import { groundsOf, reportedQuestion, wrapOf, zoneOf } from "./translate-say.js";
 
 /** Any function, whatever it takes. */
@@ -60,6 +60,7 @@ export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   reportedQuestion,
   resumedDetails,
   sakeRow,
+  sentenceTerm,
   talkRules,
   wrapOf,
   zoneOf,

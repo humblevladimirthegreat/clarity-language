@@ -14,16 +14,25 @@ import { detailNumber, wordValue } from "./value.js";
 
 export const framesBesideAsk = (reading: Reading): Reading["frames"] => reading.frames.filter((f) => f.family !== "force" && !questionMay(reading, f));
 
+/** `t` with the question's act word stripped from each clause in it, a list on the left's clauses included. */
+function askedTerm(t: Term): Term {
+  if (t.kind === "clause") return t.reading.frames.some((f) => f.family === "force") ? { ...t, reading: { ...t.reading, frames: t.reading.frames.filter((f) => f.family !== "force") } } : t;
+  if (t.kind !== "list") return t;
+  const members = t.members.map(askedTerm);
+  return members.some((m, k) => m !== t.members[k]) ? { ...t, members } : t;
+}
+
 /**
  * The reader copies a question's act word onto each member of its clause list (`yel zazozon vehohel xan zazozor
- * vowurol.`); the copies are stripped as the outer reading's is, so the question asks the members and the `xan` steps as
- * the bare sequence does (row 50).
+ * vowurol.`), and onto each clause of a list on the left that is one member (`yel zazozon vehohel xun zalazun vowurol
+ * xel zahelan veruvol.`); the copies are stripped as the outer reading's is, so the question asks the members and the
+ * `xan` steps as the bare list does (rows 50 and 62).
  */
 function askedClaim(claim: Claim): Claim {
   const list = claim.clauses;
-  if (list?.kind !== "list" || !list.members.some((m) => m.kind === "clause" && m.reading.frames.some((f) => f.family === "force"))) return claim;
-  const members = list.members.map((m) => (m.kind === "clause" ? { ...m, reading: { ...m.reading, frames: m.reading.frames.filter((f) => f.family !== "force") } } : m));
-  return { ...claim, clauses: { ...list, members } };
+  if (list?.kind !== "list") return claim;
+  const clauses = askedTerm(list);
+  return clauses === list ? claim : { ...claim, clauses: clauses as typeof list };
 }
 
 /**

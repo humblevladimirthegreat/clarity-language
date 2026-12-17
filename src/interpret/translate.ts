@@ -40,7 +40,7 @@ import { ABILITY_TITLE, abilityOf, abilitySection, abilityTermFrame, detailAbili
 import { climateOf, formerBarOf } from "./translate-climate.js";
 import { likenessPairs, memberClaimRows, memberClaimsOf } from "./translate-members.js";
 import { detailPhase, lapsed, phaseOf, stageOf } from "./translate-phase.js";
-import { ownActOf, ownActRow } from "./translate-speech-acts.js";
+import { NoRow, ownActOf, ownActRow, saidTerm, sentenceTerm, standaloneJoin } from "./translate-speech-acts.js";
 import { detailKind, prefixHeads, thingKind } from "./translate-numeric.js";
 import {
   because,
@@ -281,11 +281,12 @@ export class Translator {
       case "literal":
         return `lit(${str(t.payload)})`;
       case "clause": {
-        // A content clause is one term; the stand-in that names it is written with it.
+        // A content clause is one term; the stand-in that names it is written with it. Row 64: the term is the
+        // sentence's own, with its denial and the joins between its clauses (`sentenceTerm`).
         if (!this.visited.includes(t.reading)) this.visited.push(t.reading);
         for (const l of ctx.reading.links) if (l.kind === "standIn" && l.to === t.reading.id) this.use(l);
         reportedQuestion(this, t.reading, ctx);
-        const content = `cl(${this.claim(t.reading.claim, { ...ctx, reading: t.reading, asserted: false })})`;
+        const content = `cl(${saidTerm(sentenceTerm(this, t.reading, ctx))})`;
         // An `-rn` noun names the kind of speech act its sentence is (`darn` a statement, `daorn` a confirmation,
         // `duorn` a denial: stand-in-roles.md#speech-act-verbs): the clause term in `sa(V, …)`, `V` its series vowels.
         return t.named ? `sa(${t.named},${content})` : content;
@@ -547,7 +548,7 @@ export class Translator {
       else if ((f.key === "joinSeries:ua" || f.key === "joinSeries:u:kind") && !out.universal) out.universal = f;
       else if (f.key === "lexReading:restrictor" && !out.restrictor) out.restrictor = f;
       // R1-9: a standalone `/th/` join leaves the claim untouched (verb-and-stance-joins.md#standalone-stance-joins).
-      else if (/^joinSeries:[a-z]+:standalone$/.test(f.key)) out.standalone.push(f);
+      else if (standaloneJoin(f)) out.standalone.push(f);
       // Row 58: a motive word on `/th/`, which only `reading()` reads (translate-sake.ts).
       else if (withNotes && f.key === "lexReading:sake" && f.values["pos"] === "th" && !out.motive) out.motive = f;
       else out.other ??= f;
@@ -589,6 +590,18 @@ export class Translator {
     this.bound = new Set();
     // R4c-9: a fill question's blanks are the fill job's, which matches them against the solved atoms.
     this.use(...(this.options.blanks ?? []));
+    // Row 64: a sentence that is a term and has no row (`NoRow`) leaves the reading, whatever row was writing it;
+    // each row files its lines last, so nothing of the reading is written.
+    try {
+      this.rowed(reading);
+    } catch (e) {
+      if (!(e instanceof NoRow)) throw e;
+      this.leave(reading, e.why);
+    }
+  }
+
+  /** The reading by the row that reads it: a noun hinge, a sake, a clause list, a reading of talk alone, or a claim. */
+  rowed(reading: Reading): void {
     const g = nounHinge(reading);
     if (g) return sayNounHinge(this, reading, g);
     const sake = sakeOf(reading);
@@ -786,6 +799,8 @@ export class Translator {
     if (may) this.notes.push({ reading: reading.id, frame: may });
     if (denied) this.notes.push({ reading: reading.id, frame: reading.stanceLists![0]!.inner?.[0] ?? denied });
     frames.standalone.forEach((frame) => this.notes.push({ reading: reading.id, frame }));
+    // Row 64: a standalone stance join on a sentence that is a term is a note on that sentence.
+    for (const v of this.visited) if (v !== reading) v.frames.filter((f) => standaloneJoin(f) && this.used.has(f)).forEach((frame) => this.notes.push({ reading: v.id, frame }));
     noteFrames(frames).forEach((frame) => this.notes.push({ reading: reading.id, frame }));
     r.askers.forEach((frame) => this.notes.push({ reading: reading.id, frame }));
     if (own) own.frames.forEach((frame) => this.notes.push({ reading: reading.id, frame }));

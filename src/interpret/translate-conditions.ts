@@ -437,19 +437,23 @@ export function orList(tr: Translator, reading: Reading, claim: Claim, list: Lis
 /**
  * R3-1 row 8: each item a choice, with the list's bounds (a list {@link orRow} accepts), inside the reading's wrap.
  * `key` names the list in `some(..)` and `noneof(..)`: the reading's id, or its own for a nested clause list (row 62).
+ * An item with `sign` below 0 is a denied clause (row 62): its choice is its denial, and it is held when denied. `under`
+ * is what the list is said under, a group's own term (row 62): the choices and the bounds hold only with it.
  */
-export function orBounds(tr: Translator, list: ListTerm, items: { text: string; slot: string }[], ctx: Ctx, key: string = ctx.id): void {
+export function orBounds(tr: Translator, list: ListTerm, items: { text: string; slot: string; sign?: number }[], ctx: Ctx, key: string = ctx.id, under: Literal[] = []): void {
   const { series, ending } = list.values;
   const w = (t: string): string => tr.w(ctx, t);
   const atLeast = ending === "l" || series === "ae";
   const atMost = series === "e";
-  for (const it of items) tr.rule({ ...ctx, choice: true }, w(it.text), []);
+  const said = (it: { text: string; sign?: number }): string => w((it.sign ?? 1) < 0 ? `neg(${it.text})` : it.text);
+  const unsaid = (it: { text: string; sign?: number }): string => w((it.sign ?? 1) < 0 ? it.text : `neg(${it.text})`);
+  for (const it of items) tr.rule({ ...ctx, choice: true }, said(it), under);
   if (atLeast) {
     items.forEach((_, k) => tr.rule(ctx, `some(${key})`, held(items, k, w), "some"));
-    tr.rule(ctx, w(`noneof(${key})`), [{ atom: `not some(${key})` }], "clash");
-    if (items.length > 1) items.forEach((it, k) => tr.rule(ctx, w(it.text), items.flatMap((_, j) => (j === k ? [] : denied(items, j, w)))));
+    tr.rule(ctx, w(`noneof(${key})`), [...under, { atom: `not some(${key})` }], "clash");
+    if (items.length > 1) items.forEach((it, k) => tr.rule(ctx, said(it), [...under, ...items.flatMap((_, j) => (j === k ? [] : denied(items, j, w)))]));
   }
-  if (atMost) items.forEach((_, k) => items.forEach((jt, j) => j !== k && tr.rule(ctx, w(`neg(${jt.text})`), held(items, k, w))));
+  if (atMost) items.forEach((_, k) => items.forEach((jt, j) => j !== k && tr.rule(ctx, unsaid(jt), [...under, ...held(items, k, w)])));
 }
 
 /**

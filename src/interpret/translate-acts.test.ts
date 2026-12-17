@@ -63,6 +63,18 @@ describe("solve: a sequence question with its act word written out (row 50)", ()
     assert.equal(await ask(said, "yel zazozon dodozel vayebel xan zalazun dabedal vayebel."), "yes");
   });
 
+  it("`yel` is stripped from each clause of a list on the left that is one member (row 62)", async () => {
+    // The reader copies the act word onto a left list's clauses, and onto none of an island's.
+    const xun = "zazozon vehohel xun zalazun vowurol xel zahelan veruvol.";
+    assert.equal(await ask([xun], `yel ${xun}`), "yes");
+    assert.equal(await ask([xun], "yel { zazozon vehohel xun zalazun vowurol } xel zahelan veruvol."), "yes");
+    const seq = "zazozon vehohel xan zalazun vowurol xel zahelan veruvol.";
+    assert.equal(await ask([seq], `yel ${seq}`), "yes");
+    assert.equal(await ask([seq], "yel zalazun vowurol xan zazozon vehohel xel zahelan veruvol."), "unknown");
+    // A denied group on the left: the group's two clauses held say no.
+    assert.equal(await ask(["zalazun veruvol.", "zahelan vezuvel."], "yel zalazun veruvol xal zahelan vezuvel xul zazozon vowurol."), "no");
+  });
+
   it("the `?` form stays left: a tone frame with no row", async () => {
     const asked = readText("? zazozon vehohel xan zazozor vowurol.", tables)[0]!;
     const a = await follows(logOf("zazozon vehohel xan zazozor vowurol."), asked, { lexicon: tables });

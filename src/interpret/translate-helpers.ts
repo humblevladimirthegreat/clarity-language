@@ -145,9 +145,13 @@ export function orRow(list: ListTerm): boolean {
   return (series === "e" || series === "ae") && (ending === "l" || ending === "m");
 }
 
-/** Item k held: a claim that says at least the item (row 4's join). */
-export function held(items: readonly { slot: string }[], k: number, w: (t: string) => string = (t) => t): Literal[] {
-  return [{ atom: `fits(${items[k]!.slot},P${k + 1})` }, { atom: `holds(${w(`P${k + 1}`)})`, premise: w(`P${k + 1}`) }];
+/**
+ * Item k held: a claim that says at least the item (row 4's join); of a denied item (`sign` below 0), its denial.
+ * `n` numbers the rule's variable, the item's own place when it is not given.
+ */
+export function held(items: readonly { slot: string; sign?: number }[], k: number, w: (t: string) => string = (t) => t, n = k): Literal[] {
+  if ((items[k]!.sign ?? 1) < 0) return denied([{ slot: items[k]!.slot }], 0, w, n);
+  return [{ atom: `fits(${items[k]!.slot},P${n + 1})` }, { atom: `holds(${w(`P${n + 1}`)})`, premise: w(`P${n + 1}`) }];
 }
 
 /** R4a-2: a holder's own view, with no MAY and no say word inside it, where the holder's rules run as stated. */
@@ -155,9 +159,13 @@ export function plainView(wrap: Wrap): boolean {
   return wrap.kind === "view" && !wrap.may && !wrap.say;
 }
 
-/** Item j denied: a denial the item says at least (row 6's join). */
-export function denied(items: readonly { slot: string }[], j: number, w: (t: string) => string = (t) => t): Literal[] {
-  return [{ atom: `fits(N${j + 1},${items[j]!.slot})` }, { atom: `holds(${w(`neg(N${j + 1})`)})`, premise: w(`neg(N${j + 1})`) }];
+/**
+ * Item j denied: a denial the item says at least (row 6's join); of a denied item (`sign` below 0), a claim that says
+ * it. `n` is as in {@link held}.
+ */
+export function denied(items: readonly { slot: string; sign?: number }[], j: number, w: (t: string) => string = (t) => t, n = j): Literal[] {
+  if ((items[j]!.sign ?? 1) < 0) return held([{ slot: items[j]!.slot }], 0, w, n);
+  return [{ atom: `fits(N${n + 1},${items[j]!.slot})` }, { atom: `holds(${w(`neg(N${n + 1})`)})`, premise: w(`neg(N${n + 1})`) }];
 }
 
 /**
