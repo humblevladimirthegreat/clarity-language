@@ -695,7 +695,7 @@ y-question | ?z-wh | v-write
 **`zar`** asks *who*; **`zur`** asks *who else*.
 :::
 
-**2.** *Does Alazun misstate things? No.* `yel zalazun venumul. yuol.` or `yel zalazun venumul. yul.`
+**2.** *Does Alazun misstate things? No.* `yel zalazun venumul. yuol.` or `yel zalazun venumul. yul venumul.`
 
 ::: details Show answer
 `yel zalazun venumul. yuol.`
