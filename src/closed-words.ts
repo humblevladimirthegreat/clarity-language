@@ -13,7 +13,7 @@ export const CLOSED_WORD_HEADERS = ["form", "english", "kind", "anchor", "cue"] 
 /** Optional last column: the job id the reader gives the word (discourse hooks). */
 export const CLOSED_WORD_JOB_HEADER = "job";
 
-export const CLOSED_WORD_KINDS = ["pronoun", "linker", "polar", "stance", "turn", "discourse-hook"] as const;
+export const CLOSED_WORD_KINDS = ["pronoun", "linker", "polar", "stance", "turn", "discourse-hook", "point-back-hook"] as const;
 export type ClosedWordKind = (typeof CLOSED_WORD_KINDS)[number];
 
 export const CLOSED_WORDS_FILE = "closed-words.csv";

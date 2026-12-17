@@ -379,11 +379,6 @@ export type Partner = {
    * offset is the first number of the two, as `offsetSign` reads it; a `/b/` with no amount after it is read alone.
    */
   amount?: Slot;
-  /**
-   * The hosted word is (`true`) or is not (`false`) the stand-in after an offset (`Hosted.grounds`: `barl` in
-   * `theyom blugorum gragel barl`); a partner the test fails is not found.
-   */
-  grounds?: boolean;
 };
 
 /** What a rule depends on beyond the word and its neighbor. */
@@ -743,7 +738,6 @@ export const PLACEHOLDERS = [
   "Out",
   "K",
   "H",
-  "Say",
   "Z",
   "T@to",
   "@to",

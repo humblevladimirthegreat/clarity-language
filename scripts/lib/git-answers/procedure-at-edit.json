@@ -103,6 +103,9 @@
           "args": [
             "ls-files",
             "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "--",
             "AGENTS.md",
             ":(glob).claude/agents/*.md",
@@ -130,6 +133,9 @@
           "args": [
             "ls-files",
             "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "--",
             "AGENTS.md",
             ":(glob).claude/agents/*.md",
@@ -157,6 +163,9 @@
           "args": [
             "ls-files",
             "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "--",
             "AGENTS.md",
             ":(glob).claude/agents/*.md",
@@ -184,6 +193,9 @@
           "args": [
             "ls-files",
             "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "--",
             "AGENTS.md",
             ":(glob).claude/agents/*.md",
@@ -303,6 +315,9 @@
           "args": [
             "ls-files",
             "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "--",
             "AGENTS.md",
             ":(glob).claude/agents/*.md",
@@ -330,6 +345,9 @@
           "args": [
             "ls-files",
             "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "--",
             "AGENTS.md",
             ":(glob).claude/agents/*.md",
@@ -357,6 +375,9 @@
           "args": [
             "ls-files",
             "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "--",
             "AGENTS.md",
             ":(glob).claude/agents/*.md",
@@ -384,6 +405,9 @@
           "args": [
             "ls-files",
             "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "--",
             "AGENTS.md",
             ":(glob).claude/agents/*.md",
@@ -411,6 +435,9 @@
           "args": [
             "ls-files",
             "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "--",
             "AGENTS.md",
             ":(glob).claude/agents/*.md",
@@ -438,6 +465,9 @@
           "args": [
             "ls-files",
             "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "--",
             "AGENTS.md",
             ":(glob).claude/agents/*.md",
@@ -465,6 +495,9 @@
           "args": [
             "ls-files",
             "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "--",
             "AGENTS.md",
             ":(glob).claude/agents/*.md",
@@ -492,6 +525,9 @@
           "args": [
             "ls-files",
             "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "--",
             "AGENTS.md",
             ":(glob).claude/agents/*.md",
@@ -519,6 +555,9 @@
           "args": [
             "ls-files",
             "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "--",
             "AGENTS.md",
             ":(glob).claude/agents/*.md",
@@ -546,6 +585,9 @@
           "args": [
             "ls-files",
             "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "--",
             "AGENTS.md",
             ":(glob).claude/agents/*.md",
@@ -573,6 +615,9 @@
           "args": [
             "ls-files",
             "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "--",
             "AGENTS.md",
             ":(glob).claude/agents/*.md",
@@ -600,6 +645,9 @@
           "args": [
             "ls-files",
             "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "--",
             "AGENTS.md",
             ":(glob).claude/agents/*.md",
@@ -627,6 +675,9 @@
           "args": [
             "ls-files",
             "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "--",
             "AGENTS.md",
             ":(glob).claude/agents/*.md",
@@ -654,6 +705,9 @@
           "args": [
             "ls-files",
             "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "--",
             "AGENTS.md",
             ":(glob).claude/agents/*.md",
@@ -681,6 +735,9 @@
           "args": [
             "ls-files",
             "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "--",
             "AGENTS.md",
             ":(glob).claude/agents/*.md",
@@ -708,6 +765,9 @@
           "args": [
             "ls-files",
             "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
             "--",
             "AGENTS.md",
             ":(glob).claude/agents/*.md",

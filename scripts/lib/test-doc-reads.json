@@ -2649,7 +2649,7 @@
     "tracked": true
   },
   "scripts/move-decl.test.ts": {
-    "hash": "8fe09a9d53d0",
+    "hash": "e91da041091b",
     "reads": [
       "tsconfig.json"
     ],
@@ -2891,7 +2891,7 @@
     "tracked": true
   },
   "scripts/verify.test.ts": {
-    "hash": "1d1e7a5a0326",
+    "hash": "cb60a882d062",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -3042,10 +3042,12 @@
       "data/closed-words.csv",
       "docs/grammar/beginner/firm-soft.md",
       "docs/grammar/beginner/hooks.md",
+      "docs/grammar/beginner/plurality.md",
       "docs/grammar/beginner/pronouns.md",
       "docs/grammar/beginner/questions.md",
       "docs/grammar/beginner/speech-moves.md",
       "docs/grammar/intermediate/discourse-hooks.md",
+      "docs/grammar/intermediate/in-clause-hooks.md",
       "docs/grammar/intermediate/polar-inventory.md",
       "docs/grammar/intermediate/sentence-linkers.md",
       "docs/grammar/intermediate/topic.md",
@@ -3546,7 +3548,7 @@
     "tracked": true
   },
   "src/flashcards.test.ts": {
-    "hash": "7290c50173db",
+    "hash": "5d8e850374c4",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -4152,7 +4154,7 @@
     "tracked": true
   },
   "src/grammar/check.test.ts": {
-    "hash": "bc4602f9c73d",
+    "hash": "f8dea0c45ec3",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4209,7 +4211,7 @@
     "tracked": true
   },
   "src/grammar/render.test.ts": {
-    "hash": "6c2e8999afeb",
+    "hash": "7030052d1636",
     "reads": [
       "tsconfig.json"
     ],
@@ -5565,7 +5567,7 @@
     "tracked": true
   },
   "src/parse/enforce-rows.test.ts": {
-    "hash": "5dea9c881277",
+    "hash": "2abad3718b41",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

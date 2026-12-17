@@ -252,6 +252,14 @@ describe("move-decl", () => {
     assert.match(out["src/b.ts"]!, /^export type Shape = \{ a: number \};$/m);
   });
 
+  it("turns TO's aliased export-from FROM of a moved name into a local export, after the names that stay", () => {
+    const B = lines('import { x } from "./x.js";', "", 'export { moved as m, stays } from "./a.js";', "", "export const k = x;");
+    const out = move(project({ "src/a.ts": A, "src/x.ts": X, "src/b.ts": B }), "src/a.ts", "moved", "src/b.ts");
+    assert.ok(!Array.isArray(out), String(out));
+    assert.match(out["src/b.ts"]!, /^export \{ stays \} from "\.\/a\.js";\nexport \{ moved as m \};$/m);
+    assert.match(out["src/b.ts"]!, /^export function moved\(\): string \{$/m);
+  });
+
   it("writes each file's own quotes, and a src/ file with no relative import gets .js specifiers", () => {
     const S = lines("export const k = 1;", "", "export function f(): number {", "  return k;", "}");
     const single = lines("import { f } from './m.js';", "", "export const n = f();");

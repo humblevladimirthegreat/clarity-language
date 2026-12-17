@@ -2,6 +2,9 @@ form,english,kind,anchor,cue,job
 uwen,*I* (the speaker),pronoun,pronouns.md#special-pronouns,🎤: the live voice of the person talking,
 awan,*you* (the listener),pronoun,pronouns.md#special-pronouns,🎧: the one receiving the sound,
 ayan,*we* (you and I),pronoun,pronouns.md#special-pronouns,🤝: sharing the floor together,
+uwenx,*I and my people* (not you),pronoun,plurality.md#person-role-x,"the speaker plus that person's people, without the listener",
+awanx,*you all*,pronoun,plurality.md#person-role-x,"everyone you're talking to right now, and not the speaker",
+ayanx,"*we all*, *us and our people* (you included)",pronoun,plurality.md#person-role-x,the people the two of you share,
 eyen,"*one*, generic *you*, *people*",pronoun,pronouns.md#generic-pronoun,🧑: a person in general,
 alen,*the topic*,pronoun,topic.md#topic-pronoun,⭐ from *star*: the star of the talk,
 xahom,*therefore*,linker,sentence-linkers.md#sentence-linkers,"➡️: the sun’s path, so the talk moves on",
@@ -59,3 +62,6 @@ aol,"*in fact*, *what's more*",discourse-hook,discourse-hooks.md#stacked-discour
 aom,"*in fact, and maybe more*",discourse-hook,discourse-hooks.md#stacked-discourse,"`ao` ≈ add, ranked upward",goFurtherOpen
 ael,*for example*,discourse-hook,discourse-hooks.md#stacked-discourse,`ae` ≈ add one sample,instance
 aem,"*for example, among others*",discourse-hook,discourse-hooks.md#stacked-discourse,`ae` ≈ add one sample,instanceOpen
+aer,*on it*,point-back-hook,in-clause-hooks.md#hook-resume,the face already named,
+aor,*with it*,point-back-hook,in-clause-hooks.md#hook-resume,the means already named,
+uer,*through there*,point-back-hook,in-clause-hooks.md#hook-resume,the path already named,

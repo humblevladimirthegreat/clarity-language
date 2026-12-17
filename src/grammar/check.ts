@@ -524,11 +524,9 @@ function checkPartner(p: Partner, what: string, inList: InList, field: (message:
       if (pair.amount) checkSlot(pair.amount, `${what} except amount`, inList, field);
     }
   }
-  // The amount after a hosted `/b/` and the stand-in after an offset are read on the word after the host only.
-  for (const name of ["amount", "grounds"] as const) {
-    if (p[name] !== undefined && (!own || p.side !== "after" || !p.adjacent || p.need === "optional" || p.scope !== undefined)) {
-      field(`${what} ${name} goes on a row's adjacent partner after the word, required or forbidden, with no scope`);
-    }
+  // The amount after a hosted `/b/` is read on the word after the host only.
+  if (p.amount !== undefined && (!own || p.side !== "after" || !p.adjacent || p.need === "optional" || p.scope !== undefined)) {
+    field(`${what} amount goes on a row's adjacent partner after the word, required or forbidden, with no scope`);
   }
   if (p.amount) checkSlot(p.amount, `${what} amount`, inList, field);
 }

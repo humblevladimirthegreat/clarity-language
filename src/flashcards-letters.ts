@@ -153,6 +153,8 @@ const JOIN_VOWELS: Readonly<Record<string, string>> = { a: "*and* (grows)", o: "
 /** Discourse hooks at the front of a sentence (hooks.md#discourse-hooks, discourse-hooks.md): the vowel, then the ending. */
 const HOOK_VOWELS: Readonly<Record<string, string>> = { a: "add", o: "still A (say it another way)", e: "replaced", u: "undo (take out)", ao: "add, ranked upward", ae: "add one sample" };
 const HOOK_ENDINGS: Readonly<Record<string, string>> = { l: "one point", m: "one of several you could say there", r: "points back to an earlier stretch of talk" };
+/** An extra-noun hook's vowels, as before a `bl-` word, which a point-back hook keeps (in-clause-hooks.md#hook-resume). */
+const POINT_BACK_VOWELS: Readonly<Record<string, string>> = { a: "in", e: "at", u: "from", o: "for", ae: "on", ao: "using", ue: "through" };
 /** Mid-word letter + stance vowel after a host (vowels cheat sheet; sakes.md#word-shape, can-and-cant.md#ability). */
 const STANCE_SERIES: Readonly<Record<string, { name: string; vowels: Readonly<Record<string, string>> }>> = {
   sake: { name: "sake stance", vowels: { a: "met / serves", o: "motive", e: "prescription", u: "unmet / detracts" } },
@@ -167,7 +169,8 @@ function onScale(kind: string): boolean {
 }
 
 /** What a word is, for its ending: a closed word, or an overlay word of one kind. */
-export type WordContext = { overlayKind?: string };
+/** `pointBack`: the word is a point-back hook, whose vowels are an extra-noun hook's, not a discourse hook's. */
+export type WordContext = { overlayKind?: string; pointBack?: true };
 
 /** The ending's line, or none when no rule covers it. */
 function endingLine(ending: string, pos: string | undefined, host: Pick<PublishedRow, "abstract"> | undefined, context: WordContext): LetterLine | undefined {
@@ -229,6 +232,10 @@ export function wordLetters(word: string, published: ReadonlyMap<string, Publish
   else if (family.kind === "joinMarker") lines.push(...seriesLines(family.series, pos));
   else if (family.kind === "hook" && !pos && parsed.ending && HOOK_ENDINGS[parsed.ending]) {
     const vowels = family.form.slice(0, -parsed.ending.length);
+    if (context.pointBack && parsed.ending === "r") {
+      lines.push({ letters: vowels, text: `hook: ${vowelGloss(POINT_BACK_VOWELS, vowels, "point-back hook")}` }, { letters: "r", text: "points back to the landmark already named" });
+      return lines;
+    }
     lines.push({ letters: vowels, text: `hook: ${vowelGloss(HOOK_VOWELS, vowels, "hook")}` }, { letters: parsed.ending, text: HOOK_ENDINGS[parsed.ending]! });
     return lines;
   }
@@ -241,6 +248,8 @@ export function wordLetters(word: string, published: ReadonlyMap<string, Publish
   }
   const ending = parsed.ending && !stanceEnding ? endingLine(parsed.ending, pos, host, context) : undefined;
   if (ending) lines.push(ending);
+  // `-x` after the ending (plurality.md#associative).
+  if (parsed.plural) lines.push({ letters: "x", text: "the set built on the word" });
   return lines;
 }
 

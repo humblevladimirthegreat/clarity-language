@@ -197,9 +197,9 @@ export const LIVE_CHANNELS: ReadonlySet<string> = new Set(["ugem", "ugel", "uger
 /** The `overlay.evidential` forms of the reported channel (see {@link MEMORY_CHANNELS}). */
 export const REPORTED_CHANNELS: ReadonlySet<string> = new Set(["ebam", "ebal", "ebar"]);
 
-/** A word and what it hosts, as a partner row reads them: the `/b/` after it, the amount after that, and the grounds stand-in. */
+/** A word and what it hosts, as a partner row reads them: the `/b/` after it and the amount after that. */
 function hostedPlaced(word: LexWord, hosted: HUnit["hosted"]): Placed {
-  return { word, after: hosted?.bound, amount: hosted?.amount, grounds: hosted?.grounds };
+  return { word, after: hosted?.bound, amount: hosted?.amount };
 }
 
 /** An offset's error text: the word, its `/b/` and the amount after it. */

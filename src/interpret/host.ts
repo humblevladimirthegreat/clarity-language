@@ -13,6 +13,7 @@ import type { Log } from "./log.js";
 import type { MatchOptions, Switch, TermSite } from "./match.js";
 import type { Match } from "./ask.js";
 import type { Claim, Detail, Frame, Reading, ReadingId, Term } from "./types.js";
+import { contraryToStance } from "./standing.js";
 import { detailNumber } from "./value.js";
 
 /** What a term refers to in the host's world: one entity, several (ask *which one?*), or none. */
@@ -211,12 +212,6 @@ function loneNewMember(frame: Frame, all: readonly Frame[]): boolean {
   const noun = frame.hosted;
   if (!noun || noun.kind !== "thing" || noun.details.some(isNumber)) return false;
   return all.every((f) => f === frame || f.family !== "binder");
-}
-
-/** Contrary to a stance: what follows `uom` is a stance word or an intention adverb only (no say word, no holder). */
-function contraryToStance(frame: Frame): boolean {
-  const inner = frame.inner ?? [];
-  return inner.length > 0 && inner.every((f) => f.family === "stance" || f.family === "intention");
 }
 
 export const PASS_THROUGH: readonly PassThroughRow[] = [
