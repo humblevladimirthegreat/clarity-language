@@ -61,6 +61,7 @@ export type Wrap =
   | { kind: "view"; holder: string; may?: boolean; say?: SayWrap | undefined }
   | { kind: "intention"; name: string; holder?: string }
   | { kind: "ability"; vowel: string }
+  | { kind: "climate"; name: "residue" | "former" }
   | SayWrap;
 
 /** A say word's wrap. */
@@ -77,6 +78,9 @@ const OWN_INTENTION = rowRules(56)[0]!;
 /** Row 61's term rule, an ability over the claim: `holds(able(V, T)) :- on(Id).` */
 const ABILITY = rowRules(61, "term")[0]!;
 
+/** Rows 67 and 68's rules, RESIDUE's and FORMER's term over the claim: `holds(residue(T)) :- on(Id).`, `holds(former(T)) :- on(Id).` */
+const CLIMATE = { residue: rowRules(67)[0]!, former: rowRules(68)[0]! };
+
 /** A claim term inside its wrap, as the program writes it. */
 export function wrapText(wrap: Wrap | undefined, inner: string): string {
   if (!wrap) return inner;
@@ -86,6 +90,8 @@ export function wrapText(wrap: Wrap | undefined, inner: string): string {
   if (wrap.kind === "intention") return wrap.holder ? intentionTerm(wrap.name, wrap.holder, inner) : fillRule(OWN_INTENTION, { values: { W: wrap.name, T: inner } }).head;
   // Row 61: an ability, `able(V, T)`.
   if (wrap.kind === "ability") return fillRule(ABILITY, { values: { V: wrap.vowel, T: inner } }).head;
+  // Rows 67 and 68: RESIDUE, `residue(T)`, and FORMER, `former(T)`.
+  if (wrap.kind === "climate") return fillRule(CLIMATE[wrap.name], { values: { T: inner } }).head;
   return `say(${wrap.who},${wrap.part},${wrap.reach},${wrap.answer},${wrap.ending},${inner}${wrap.to ? `,${wrap.to}` : ""})`;
 }
 
@@ -150,4 +156,4 @@ export type EveryHinge = { reading: Reading; condSite: Reading; ctx: Ctx; cond: 
 export type Why = { construction: string; key?: string | undefined; reason: string };
 /** Where MAY sits against a hinge: over it (a gate), under it (the outcome), or right before *because* (only the link). */
 export type MayOver = "gate" | "outcome" | "link";
-export type Frames = { hinge?: Frame; universal?: Frame; restrictor?: Frame; holder?: Frame; channel?: Frame; say?: Frame; says?: Frame[]; may?: Frame; mayHost?: Frame; likely?: Frame; because?: Frame; although?: Frame; zone?: Frame; notional?: Frame; heldChannel?: Frame; attitude?: Frame; intention?: Frame; motive?: Frame; ability?: Frame; standalone: Frame[]; other?: Frame | undefined };
+export type Frames = { hinge?: Frame; universal?: Frame; restrictor?: Frame; holder?: Frame; channel?: Frame; say?: Frame; says?: Frame[]; may?: Frame; mayHost?: Frame; likely?: Frame; because?: Frame; although?: Frame; zone?: Frame; notional?: Frame; heldChannel?: Frame; attitude?: Frame; intention?: Frame; motive?: Frame; ability?: Frame; climate?: Frame; standalone: Frame[]; other?: Frame | undefined };

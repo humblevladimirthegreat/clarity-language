@@ -6,7 +6,7 @@ import { isThenNot } from "./read-clauses.js";
 import { Model, negOf, unquote, splitAtom, tooLarge, worlds, consequences } from "./solve-clingo.js";
 import { type SolveOptions, type SolveSwitch, type Context, type Answer, openReadings, type SolveVerdict, explain } from "./solve.js";
 import { type ListTerm, asMember } from "./steps.js";
-import { detailRange, inRange, ZONE_INTENTIONS, CONDITIONAL, notionalHolder, existenceClaim, joinOf, replaceTerm } from "./translate-helpers.js";
+import { CLIMATES, detailRange, inRange, ZONE_INTENTIONS, CONDITIONAL, notionalHolder, existenceClaim, joinOf, replaceTerm } from "./translate-helpers.js";
 import { type Translation, type LeftOut, unwrapText, type Wrap, sayOf } from "./translate-types.js";
 import { translate } from "./translate.js";
 import type { Reading, Claim, Term, Detail } from "./types.js";
@@ -89,9 +89,9 @@ export function prepare(log: Pick<Log, "readings">, question: Reading | Claim | 
     const holder = frames.some((f) => f.key === "xFamily:holder");
     // Decision 4 (notional.md#notional-as-if-framing): so is NOTIONAL, asked inside the view its `supposition` link names.
     // Rows 56 and 57: so is an intention, asked inside its wrap (the translator leaves a question's own with a force word).
-    // Row 61: so is an ability on `/h/`.
+    // Row 61: so is an ability on `/h/`. Rows 67 and 68: so is RESIDUE or FORMER.
     const wrapping = (f: Reading["frames"][number]): boolean =>
-      f.key === "xFamily:holder" || f.key === "wordFamily:say" || f.key === "overlay:notional:th" || !!f.holderHost || (holder && f.key === "overlay:may:th") || !!ZONE_INTENTIONS[f.key] || f.key === "overlay:ability:h";
+      f.key === "xFamily:holder" || f.key === "wordFamily:say" || f.key === "overlay:notional:th" || !!f.holderHost || (holder && f.key === "overlay:may:th") || !!ZONE_INTENTIONS[f.key] || f.key === "overlay:ability:h" || !!CLIMATES[f.key];
     // R4e-4: a condition hinge on a question asks whether the conditional holds; the translator gives its term.
     const conditional = (f: Reading["frames"][number]): boolean => (f.key === "overlay:clause_hinge:th" || f.key === "overlay:clause_hinge:g") && !!CONDITIONAL[f.values["gloss"] ?? ""];
     const beyond = frames.find((f) => f.key !== "slot:newMember" && !wrapping(f) && !conditional(f));

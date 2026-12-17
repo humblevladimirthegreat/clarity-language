@@ -12,6 +12,7 @@ import { dropAsides } from "./translate-aside.js";
 import { prefixedKind } from "./translate-numeric.js";
 import { motiveRow, sakeRow } from "./translate-sake.js";
 import { abilityOf } from "./translate-ability.js";
+import { climateOf } from "./translate-climate.js";
 import { groundsOf, reportedQuestion, wrapOf, zoneOf } from "./translate-say.js";
 
 /** Any function, whatever it takes. */
@@ -38,6 +39,7 @@ export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   abilityOf,
   although,
   clauseList,
+  climateOf,
   dropAsides,
   duringRules,
   excepted,

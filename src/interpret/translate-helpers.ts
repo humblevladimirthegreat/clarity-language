@@ -18,8 +18,11 @@ export const RESERVED = new Set([
   "requires", "may", "maybe", "some", "noneof", "notone", "likely", "bans", "cause", "fault", "share", "plan", "channel",
   "if", "onlyif", "iff", "we", "every", "because", "want", "decision", "hope", "grounds", "place", "notional", "while",
   "sake", "then", "px", "ap", "although", "kind", "k", "stops", "nolonger", "withdrawn", "lifted", "live", "stated", "cand",
-  "beats", "beaten", "ban", "ask", "later", "able", "abl", "unnamed", "part",
+  "beats", "beaten", "ban", "ask", "later", "able", "abl", "unnamed", "part", "residue", "former",
 ]);
+
+/** Rows 67 and 68: the RESIDUE and FORMER words on `/h/`, by key, each with the name of its term. */
+export const CLIMATES: Readonly<Record<string, "residue" | "former">> = { "overlay:residue:h": "residue", "overlay:former_climate:h": "former" };
 
 /**
  * Decision 4 (solver-followups N1, notional.md#notional-as-if-framing): one holder per supposition, the stated
@@ -283,7 +286,8 @@ export function ownChannel(reading: Reading): { channel: Frame; frames: Set<Fram
   const channels = reading.frames.filter((f) => f.key === "overlay:evidential:th" && !f.holderHost);
   const channel = channels[0];
   if (channels.length !== 1 || !channel || channel.inner?.length) return undefined;
-  const rest = reading.frames.filter((f) => f !== channel && f.key !== "slot:newMember" && f.key !== "edge:vocative" && !statementAct(f));
+  // Rows 67 and 68: RESIDUE or FORMER beside the channel is its own row's (translate-climate.ts), never the channel's.
+  const rest = reading.frames.filter((f) => f !== channel && f.key !== "slot:newMember" && f.key !== "edge:vocative" && !statementAct(f) && !CLIMATES[f.key]);
   if (!rest.every((f) => f.key === "lexReading:number:th" && !f.inner?.length)) return undefined;
   return { channel, frames: new Set([channel, ...rest]) };
 }
