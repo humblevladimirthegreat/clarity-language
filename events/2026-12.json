@@ -56348,5 +56348,540 @@
       "id": "plus-minus-bound-on-w",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T06:52:51.162Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T06:52:51.157Z",
+      "id": "speech-act-verb-rows",
+      "kind": "taken-up"
+    },
+    "seq": 3141,
+    "subject": {
+      "id": "speech-act-verb-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:52:51.695Z",
+    "by": "runner",
+    "command": {
+      "id": "speech-act-verb-rows",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3142,
+    "subject": {
+      "id": "speech-act-verb-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T06:52:51.709Z",
+    "by": "runner",
+    "command": {
+      "id": "speech-act-verb-rows",
+      "kind": "run-started"
+    },
+    "seq": 3143,
+    "subject": {
+      "id": "speech-act-verb-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:05:53.095Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "phase-started"
+    },
+    "seq": 3144,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:06:22.667Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "9",
+        "units": 0,
+        "usd": 8.89
+      },
+      "finished": "9",
+      "id": "rulings-hooks-and-joins",
+      "kind": "phase-ended",
+      "next": "10",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 53
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 9",
+        "usd": 8.89
+      }
+    },
+    "seq": 3145,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:07:43.706Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "session-added",
+      "session": "a1b73397ad296adbb"
+    },
+    "seq": 3146,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:07:45.499Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 54
+        },
+        "shared": true,
+        "step": "rebase before phase 10",
+        "usd": 0.36
+      }
+    },
+    "seq": 3147,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:10:22.067Z",
+    "by": "runner",
+    "command": {
+      "id": "speech-act-verb-rows",
+      "kind": "phase-started"
+    },
+    "seq": 3148,
+    "subject": {
+      "id": "speech-act-verb-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:11:50.065Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "1",
+        "units": 0,
+        "usd": 7.01
+      },
+      "finished": "1",
+      "id": "speech-act-verb-rows",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 53
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 7.01
+      }
+    },
+    "seq": 3149,
+    "subject": {
+      "id": "speech-act-verb-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:23:56.276Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "phase-started"
+    },
+    "seq": 3150,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:24:10.240Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "10",
+        "units": 0,
+        "usd": 7.04
+      },
+      "finished": "10",
+      "id": "rulings-hooks-and-joins",
+      "kind": "phase-ended",
+      "next": "11",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 54
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 10",
+        "usd": 7.04
+      }
+    },
+    "seq": 3151,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:24:10.368Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-17T07:24:10.331Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": null,
+            "n": 1,
+            "recommendation": "Read the handoff's clusters left: raise phaseCap when one or two phases finish it, else split the rest into a story.",
+            "text": "Story `rulings-hooks-and-joins` ran 10 phase(s), the runner's `phaseCap`, and its Definition of Done does not hold yet: its handoff `docs/plans/active/rulings-hooks-and-joins.md` on `run/rulings-hooks-and-joins` lists what is left. Raise `phaseCap` in the runner's settings (the runner UI) and answer to let it run on, or split the rest into a story of its own."
+          }
+        ],
+        "phase": "11"
+      },
+      "subject": {
+        "id": "rulings-hooks-and-joins",
+        "kind": "story"
+      }
+    },
+    "seq": 3152,
+    "subject": {
+      "id": "rulings-hooks-and-joins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:24:11.811Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T07:24:11.807Z",
+      "id": "rulings-checkpoint-order",
+      "kind": "taken-up"
+    },
+    "seq": 3153,
+    "subject": {
+      "id": "rulings-checkpoint-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:24:12.398Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-checkpoint-order",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3154,
+    "subject": {
+      "id": "rulings-checkpoint-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:24:12.512Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-checkpoint-order",
+      "kind": "run-started"
+    },
+    "seq": 3155,
+    "subject": {
+      "id": "rulings-checkpoint-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:25:20.143Z",
+    "by": "runner",
+    "command": {
+      "id": "speech-act-verb-rows",
+      "kind": "phase-started"
+    },
+    "seq": 3156,
+    "subject": {
+      "id": "speech-act-verb-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:25:34.503Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "2",
+        "units": 0,
+        "usd": 6.46
+      },
+      "finished": "2",
+      "id": "speech-act-verb-rows",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 55
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 54
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 6.46
+      }
+    },
+    "seq": 3157,
+    "subject": {
+      "id": "speech-act-verb-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:35:28.664Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-checkpoint-order",
+      "kind": "phase-started"
+    },
+    "seq": 3158,
+    "subject": {
+      "id": "rulings-checkpoint-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:35:30.325Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.4
+      },
+      "finished": "1",
+      "id": "rulings-checkpoint-order",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 55
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 54
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.4
+      }
+    },
+    "seq": 3159,
+    "subject": {
+      "id": "rulings-checkpoint-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:35:30.459Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-checkpoint-order",
+      "kind": "finishing"
+    },
+    "seq": 3160,
+    "subject": {
+      "id": "rulings-checkpoint-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:35:30.491Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T07:35:30.486Z",
+      "id": "rulings-checkpoint-order",
+      "kind": "step-begun",
+      "main": "5c9dba05fdd1b5f64cebcde65ce8b53c8df47da9",
+      "step": "retro",
+      "tip": "79a9d38860bc8cef89e0c1d37f7488f49b91c10c"
+    },
+    "seq": 3161,
+    "subject": {
+      "id": "rulings-checkpoint-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:37:24.069Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-checkpoint-order",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 55
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 55
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.7
+      }
+    },
+    "seq": 3162,
+    "subject": {
+      "id": "rulings-checkpoint-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:37:24.096Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T07:37:24.091Z",
+      "id": "rulings-checkpoint-order",
+      "kind": "step-begun",
+      "main": "5c9dba05fdd1b5f64cebcde65ce8b53c8df47da9",
+      "step": "rebase",
+      "tip": "7ed9dc5e4e9feacc5ed8a078a55af8f192d8351a"
+    },
+    "seq": 3163,
+    "subject": {
+      "id": "rulings-checkpoint-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:37:24.180Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T07:37:24.175Z",
+      "id": "rulings-checkpoint-order",
+      "kind": "step-begun",
+      "main": "5c9dba05fdd1b5f64cebcde65ce8b53c8df47da9",
+      "step": "merge",
+      "tip": "5abfc107c54bf41625d608aece72cb95f7e14969"
+    },
+    "seq": 3164,
+    "subject": {
+      "id": "rulings-checkpoint-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:37:27.148Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T07:37:27.143Z",
+      "id": "rulings-checkpoint-order",
+      "kind": "step-begun",
+      "main": "293d8f3b23694e26f3e2ff1aa677e2d0c7b5d850",
+      "step": "fold",
+      "tip": "5abfc107c54bf41625d608aece72cb95f7e14969"
+    },
+    "seq": 3165,
+    "subject": {
+      "id": "rulings-checkpoint-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:37:27.455Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T07:37:27.450Z",
+      "id": "rulings-checkpoint-order",
+      "kind": "step-begun",
+      "main": "293d8f3b23694e26f3e2ff1aa677e2d0c7b5d850",
+      "step": "cleanup",
+      "tip": "5abfc107c54bf41625d608aece72cb95f7e14969"
+    },
+    "seq": 3166,
+    "subject": {
+      "id": "rulings-checkpoint-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T07:37:27.718Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-checkpoint-order",
+      "kind": "done"
+    },
+    "seq": 3167,
+    "subject": {
+      "id": "rulings-checkpoint-order",
+      "kind": "story"
+    }
   }
 ]

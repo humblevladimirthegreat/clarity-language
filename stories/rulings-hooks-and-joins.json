@@ -49,6 +49,18 @@
         "phase": "8",
         "units": 0,
         "usd": 10.55
+      },
+      {
+        "model": "fable",
+        "phase": "9",
+        "units": 0,
+        "usd": 8.89
+      },
+      {
+        "model": "fable",
+        "phase": "10",
+        "units": 0,
+        "usd": 7.04
       }
     ],
     "finished": [
@@ -59,9 +71,24 @@
       "5",
       "6",
       "7",
-      "8"
+      "8",
+      "9",
+      "10"
     ],
-    "phase": "9",
+    "park": {
+      "at": "2026-12-17T07:24:10.331Z",
+      "by": "phase",
+      "decisions": [
+        {
+          "confidence": null,
+          "n": 1,
+          "recommendation": "Read the handoff's clusters left: raise phaseCap when one or two phases finish it, else split the rest into a story.",
+          "text": "Story `rulings-hooks-and-joins` ran 10 phase(s), the runner's `phaseCap`, and its Definition of Done does not hold yet: its handoff `docs/plans/active/rulings-hooks-and-joins.md` on `run/rulings-hooks-and-joins` lists what is left. Raise `phaseCap` in the runner's settings (the runner UI) and answer to let it run on, or split the rest into a story of its own."
+        }
+      ],
+      "phase": "11"
+    },
+    "phase": "11",
     "phases": [
       "1",
       "2",
@@ -71,12 +98,15 @@
       "6",
       "7",
       "8",
-      "9"
+      "9",
+      "10",
+      "11"
     ],
     "rest": false,
     "sessions": [
       "af77c91a3739486fe",
-      "a5da4650b4d4b1b26"
+      "a5da4650b4d4b1b26",
+      "a1b73397ad296adbb"
     ],
     "spent": [
       {
@@ -269,6 +299,50 @@
         "shared": true,
         "step": "phase 8",
         "usd": 10.55
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 53
+        },
+        "id": "runner-14",
+        "model": "fable",
+        "shared": true,
+        "step": "phase 9",
+        "usd": 8.89
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 54
+        },
+        "id": "runner-15",
+        "shared": true,
+        "step": "rebase before phase 10",
+        "usd": 0.36
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 54
+        },
+        "id": "runner-16",
+        "model": "fable",
+        "shared": true,
+        "step": "phase 10",
+        "usd": 7.04
       }
     ],
     "status": "running",
