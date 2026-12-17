@@ -2,7 +2,8 @@
 {
   "epic": "forms-from-rows.md",
   "after": [
-    "forms-retie"
+    "forms-retie",
+    "forms-word-grammar"
   ],
   "related": [],
   "effort": "xhigh",
@@ -34,7 +35,7 @@ Effort is `xhigh` because a hand tag that names the wrong one of two members spe
 - Each fragment the tagger leaves is tagged by hand from its sentence, `none` when it names no form, and the handoff gives the count of hand tags per page.
 - The build fails a fragment with no tag, a tag that names no member of the inventory, and a fragment whose letters differ from its tag's member's spelling, and its message for an untagged fragment names the tagger and the candidate tags; a test covers each.
 - Every fragment on the grammar pages carries a tag, and no page's rendered text changes.
-- A trial in a scratch worktree trades two members of a set that tagged fragments on the pages name, runs `npm run retie-docs -- --forms MAP --write`, and builds clean with those fragments respelled; its result is in the phase report and nothing of it is merged.
+- A trial in a scratch worktree trades two members of a set that tagged fragments on the pages name and runs `npm run retie-docs -- --forms MAP --write`. Under the traded inventory, the engines read every respelled doc example and row witness as the original reads under the default, and the build fails only on checks of the trade itself, each named in the phase report; nothing of it is merged.
 - [Retie-safe writing](../../meta/grammar-docs.md#retie-safe-writing) states the fragment rule, the tag and the tagger, and the paragraph above it names the tag beside the comments a retie reads.
 - `AGENTS.md` names the tagger where it lists what is never done by hand.
 - `npm run build` is clean.

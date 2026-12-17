@@ -47,7 +47,7 @@ Prove the mode on a trial the story then discards: trade two members of one set 
 
    **User decision (2026-12-17):** Neither (a) nor (c): every fragment is tagged, decision 3 of forms-from-rows.md#open-decisions. Each fragment keeps its spelling and carries a tag naming its set and job; this story's mode respells a fragment by its tag and lists an untagged one as review. The tagger, the hand tags, the page migration and the build check move to story forms-fragment-tags. The Definition of Done is rewritten from D4 on (D1 to D3 unchanged), so redo the work map from it.
 
-1. **The trial cannot build clean.** Every set whose trade reaches the engines is an overlay set. An overlay's sense form starts with its host root and ends in a graded ending, so any trade of two members either breaks the hosted-overlay check or swaps endings that the grammar grades. Three trials respelled everything correctly and failed only on those checks.
+2. **The trial cannot build clean.** Every set whose trade reaches the engines is an overlay set. An overlay's sense form starts with its host root and ends in a graded ending, so any trade of two members either breaks the hosted-overlay check or swaps endings that the grammar grades. Three trials respelled everything correctly and failed only on those checks.
    - (a) Close D6 on the trials as run. The mode's output broke nothing, and retie.md now states the failures as the trade's own.
    - (b) Move D6 to after story `forms-word-grammar`, when a trade of a non-overlay set reaches the engines, and land the rest now.
    - (c) Run a fourth trial with the hand edits the trade needs (grades, flashcard order, learning-order rewrites) until the build passes.
