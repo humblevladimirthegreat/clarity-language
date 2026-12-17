@@ -1,0 +1,228 @@
+diff --git a/docs/grammar/intermediate/sentence-linkers.md b/docs/grammar/intermediate/sentence-linkers.md
+index 6984ff011..11193aa8d 100644
+--- a/docs/grammar/intermediate/sentence-linkers.md
++++ b/docs/grammar/intermediate/sentence-linkers.md
+@@ -92,7 +92,7 @@ The `e` joins `xel`, `xem`, `xer` and `xen` can't start a sentence. The sentence
+ A [discourse hook](/hooks#discourse-hooks), the hook at the front of a sentence that says how the sentence connects to what was said before, isn't an `/x/` word. It has no first letter, and it uses the hook endings. Hook `-n` titles a [proper-name phrase](/proper-names#titled-phrases).
+ 
+ ### What carries past a period {#past-a-period}
+-<!-- Agent summary: period `.` closes the sentence body whatever the speech act; spoken = a rest, one silent beat. The act word sets question / command, not the punctuation; `?` and `!` = tone marks, before the words they apply to. After a rest: new `/y/` turn word (yes / no, call, act word) → new act; bare body (or hook + body) → a statement whatever came before, implied `yal` (`yam` only if a written `yam` said so); sentence linker → keeps the prior act (`yel zodozel vowurol. zogozel veruvol.` = question, then statement; `yel zodozel vowurol. xezem zogozel veruvol.` = both asked). No rest (clause join, stand-in) → the same sentence goes on, same act, period after the whole stretch. Call, yes / no, interjection closed by a period = a whole move, reaches only its own turn: in `yalazun. zazozon veruvol.` the statement is not said to Alazun because of the call (vs one turn: `yalazun zazozon veruvol.`); `zawan` in the next sentence = the one called, until the next call or a goodbye. Sentence linker, discourse hook, polar word, short reply read the sentence right before them, whoever said it (`zalazun veruvol. xezem zazozon vehohel.`, `zalazun veruvol. yaol.`); a written statement word before a linker changes nothing; *by the way* is itself a linker and reads it too. After a goodbye: no sentence before to read; `yaol` before a goodbye still reads the one before it (`zalazun veruvol. yaol. SELFn.` = agrees and leaves). In a quote: the sentence before = a quoted sentence; the first quoted sentence has none. No sentence right before (start of a conversation, after a goodbye, start of a quote) → nothing to read; a short reply there = not a sentence. `-l` / `-m` on an act word or yes / no = how firmly you stand behind it (closed / soft, open); firm implies `yal`, soft implies `yam`. -->
++<!-- Agent summary: period `.` closes the sentence body whatever the speech act; spoken = a rest, one silent beat. The act word sets question / command, not the punctuation; `?` and `!` = tone marks, before the words they apply to. After a rest: new `/y/` turn word (yes / no, call, act word) → new act; bare body (or hook + body) → a statement whatever came before, implied `yal` (`yam` only if a written `yam` said so); sentence linker → keeps the prior act (`yel zodozel vowurol. zogozel veruvol.` = question, then statement; `yel zodozel vowurol. xezem zogozel veruvol.` = both asked). No rest (clause join, stand-in) → the same sentence goes on, same act, period after the whole stretch. Call, yes / no, interjection closed by a period = a whole move, reaches only its own turn: in `yalazun. zazozon veruvol.` the statement is not said to Alazun because of the call (vs one turn: `yalazun zazozon veruvol.`); `zawan` in the next sentence = the one called, until the next call or a goodbye. Sentence linker, discourse hook, polar word, short reply read the sentence right before them, whoever said it (`zalazun veruvol. xezem zazozon vehohel.`, `zalazun veruvol. yaol.`); a written statement word before a linker changes nothing; *by the way* is itself a linker and reads it too. After a goodbye: no sentence before to read; `yaol` before a goodbye still reads the one before it (`zalazun veruvol. yaol. SELFn.` = agrees and leaves). In a quote: the sentence before = a quoted sentence; the first quoted sentence has none. No sentence right before (start of a conversation, after a goodbye, start of a quote) → nothing to read, so a sentence that opens with a linker, a discourse hook or a polar word there = not a sentence, as a short reply there is not: a conversation can't open with *yes* or *however*. `-l` / `-m` on an act word or yes / no = how firmly you stand behind it (closed / soft, open); firm implies `yal`, soft implies `yam`. -->
+ 
+ When you say several sentences in a row, the listener needs to hear where each one ends, and whether the next is still the same statement, question, or command. In writing, a **period** closes the sentence body, whatever the speech act. In speech you leave a **rest** there: one silent beat.
+ 
+@@ -146,7 +146,7 @@ Four kinds of word read the sentence right before them, whoever said it: each ta
+ 
+ A written statement word before a linker doesn't change which sentence the linker reads. *By the way* is itself a linker, so it reads the sentence before as the others do.
+ 
+-A [goodbye](/word-endings#greeting) ends the conversation, so the sentence after a goodbye has no sentence before it to read. `yaol` before a goodbye still reads the sentence before it, so `yaol. SELFn.` agrees and leaves at once. Inside a [quote](/spans#writing), the sentence before is one of the quoted sentences, and the first sentence in a quote has none. With no sentence right before, as at the start of a conversation, after a goodbye, or at the start of a quote, these words have nothing to read, and a short reply there is not a sentence.
++A [goodbye](/word-endings#greeting) ends the conversation, so the sentence after a goodbye has no sentence before it to read. `yaol` before a goodbye still reads the sentence before it, so `yaol. SELFn.` agrees and leaves at once. Inside a [quote](/spans#writing), the sentence before is one of the quoted sentences, and the first sentence in a quote has none. With no sentence right before, as at the start of a conversation, after a goodbye, or at the start of a quote, these words have nothing to read, so a sentence that opens with one of them there is not a sentence, and neither is a short reply. A conversation can't open with *yes* or with *however*.
+ 
+ > `zalazun veruvol. yaol. SELFn.`
+ >
+diff --git a/docs/grammar/intermediate/word-reach.md b/docs/grammar/intermediate/word-reach.md
+index 90b50aab6..98df02b57 100644
+--- a/docs/grammar/intermediate/word-reach.md
++++ b/docs/grammar/intermediate/word-reach.md
+@@ -281,7 +281,7 @@ A channel in a question isn't about your own grounds: it asks about the listener
+ > "Can you see Azozon walking?"
+ 
+ ### Carry: what lasts past a period {#past-the-period}
+-<!-- Agent summary: most words stop at the period: an *every* phrase and a bound tag end with their sentence (they still reach into the sentences a stand-in in that stretch points to); a call closed by a period reaches only its own turn (`yalazun. zazozon veruvol.`). A word reads an earlier sentence = what it says depends on that sentence. Carry = who reads a thing in later sentences and what ends it; four values. **frame**: the speaker's later statements with no channel of their own read it, never someone else's; a question neither takes nor ends it (`zalazun thebam vudurul. yel zalazun veruvol. zalazun vozuyel.` = the singing is hearsay too): a channel, a holder, or NOTIONAL (a supposition: either speaker can ask inside it with NOTIONAL on the question); ends with a new frame or *by the way* (`xavedam`). **thread**: either speaker reads it, until the talk moves on: the topic (a topic pronoun; ends with a new topic or a return, *next*, *by the way*, a sentence that starts with `xan`), a question's blank (the sentence right after; ends with any other sentence or a reply that opens with *by the way*). **pointer**: either speaker reads it, until something newer of its kind: the latest content of each kind (a stand-in on `-rth`), the latest landmark (a hook on `-r`), the latest word with each stem (a resume: `zazozon vowurol. zazozor vehohel.`), the latest sentence with someone in each part (a role pointer: `zazozon dalazun vayebel. zwuder veruvol.`), who each tag names (a tag on `-r`, until the tag is given again: `zodozel zwal vowurol. zwar vehohel.`), the sentence before (a sentence linker, a discourse hook, a polar word or a short reply; ends with the next sentence: `yel zahelan vowurol. har.`; a short reply skips a sentence with no clause: `yel zahelan vowurol. yuol. hur.`). **address**: set by calls: who *you* is (`zawan` in a turn with no call; ends with the next call: `yalazun. zawan vowurol.` = *you* is Alazun), who *you all* is (`zawanx`; a later call adds to it, so it lasts until a goodbye). Shared rules, once: a goodbye ends all four (the goodbye sentence itself still reads the sentence before, `-rth` and a hook on `-r`: `alazuxan. yel zazozon vowurol. yaol alazuxun.`); a quote begins with nothing carried in; a written statement word (`yal`, `yam`, `yar`) ends a *frame* and nothing else (`zalazun thebam vudurul. yal zalazun vezuvel.` = the sleeping no longer rests on the report), and a reply that opens with one still fills the blank (`yel zar vowurol. yam azozon.`). Binding table: every word that points back (resume, pinned resume, role pointer, tag, bound tag, topic pronoun, `-rth`, hook `-r`, the sentence-before readers) = a lookup with a key (what it searches for), a selector (which match), a window (how far back, what ends it) and a fallback (no match); one fallback rule: a key the shared world can hold (a stem's referent, a claim, a place) → the one you both know (`zodozer vowurol.` can open a conversation); a key only the talk sets (a part, a tag, the topic) needs an earlier mention, else not a sentence; no sentence before → a linker or polar word reads nothing, a short reply is not a sentence; a quote opens its own windows, nothing carried in or out. -->
++<!-- Agent summary: most words stop at the period: an *every* phrase and a bound tag end with their sentence (they still reach into the sentences a stand-in in that stretch points to); a call closed by a period reaches only its own turn (`yalazun. zazozon veruvol.`). A word reads an earlier sentence = what it says depends on that sentence. Carry = who reads a thing in later sentences and what ends it; four values. **frame**: the speaker's later statements with no channel of their own read it, never someone else's; a question neither takes nor ends it (`zalazun thebam vudurul. yel zalazun veruvol. zalazun vozuyel.` = the singing is hearsay too): a channel, a holder, or NOTIONAL (a supposition: either speaker can ask inside it with NOTIONAL on the question); ends with a new frame or *by the way* (`xavedam`). **thread**: either speaker reads it, until the talk moves on: the topic (a topic pronoun; ends with a new topic or a return, *next*, *by the way*, a sentence that starts with `xan`), a question's blank (the sentence right after; ends with any other sentence or a reply that opens with *by the way*). **pointer**: either speaker reads it, until something newer of its kind: the latest content of each kind (a stand-in on `-rth`), the latest landmark (a hook on `-r`), the latest word with each stem (a resume: `zazozon vowurol. zazozor vehohel.`), the latest sentence with someone in each part (a role pointer: `zazozon dalazun vayebel. zwuder veruvol.`), who each tag names (a tag on `-r`, until the tag is given again: `zodozel zwal vowurol. zwar vehohel.`), the sentence before (a sentence linker, a discourse hook, a polar word or a short reply; ends with the next sentence: `yel zahelan vowurol. har.`; a short reply skips a sentence with no clause: `yel zahelan vowurol. yuol. hur.`). **address**: set by calls: who *you* is (`zawan` in a turn with no call; ends with the next call: `yalazun. zawan vowurol.` = *you* is Alazun), who *you all* is (`zawanx`; a later call adds to it, so it lasts until a goodbye). Shared rules, once: a goodbye ends all four (the goodbye sentence itself still reads the sentence before, `-rth` and a hook on `-r`: `alazuxan. yel zazozon vowurol. yaol alazuxun.`); a quote begins with nothing carried in; a written statement word (`yal`, `yam`, `yar`) ends a *frame* and nothing else (`zalazun thebam vudurul. yal zalazun vezuvel.` = the sleeping no longer rests on the report), and a reply that opens with one still fills the blank (`yel zar vowurol. yam azozon.`). Binding table: every word that points back (resume, pinned resume, role pointer, tag, bound tag, topic pronoun, `-rth`, hook `-r`, the sentence-before readers) = a lookup with a key (what it searches for), a selector (which match), a window (how far back, what ends it) and a fallback (no match); one fallback rule: a key the shared world can hold (a stem's referent, a claim, a place) → the one you both know (`zodozer vowurol.` can open a conversation); a key only the talk sets (a part, a tag, the topic) needs an earlier mention, else not a sentence; no sentence before → a sentence that opens with a linker, a discourse hook or a polar word is not a sentence, and neither is a short reply; a quote opens its own windows, nothing carried in or out. -->
+ 
+ Most words stop at the period. An *every* phrase and a bound tag end with their sentence, though they reach on into the sentences a stand-in in that stretch points to. A call closed by a period reaches only its own turn, so in `yalazun. zazozon veruvol.` the call doesn't make the statement one that's said to Alazun ([what carries past a period](sentence-linkers.md#past-a-period)). A few things do carry on, each until a set event ends it. Knowing those events tells you when a later sentence still depends on an earlier one.
+ 
+@@ -324,9 +324,9 @@ A word that points back looks something up, and four things say how. Its **key**
+ | [The topic pronoun](topic.md#topic-pronoun): `zalen` | The topic | The current topic | The topic stretch, until the talk moves on | None: not a sentence |
+ | [A stand-in on `-rth`](stand-in-vowels.md#stand-in-back): `darth` | Content of its vowel's kind | The latest content of that kind | The conversation, until a goodbye | The claim you both know |
+ | [A hook on `-r`](in-clause-hooks.md#hook-resume): `er` | A landmark | The latest landmark; with stacked vowels, the latest with those vowels | The conversation, until a goodbye | The place you both know |
+-| [A linker, a discourse hook, a polar word, a short reply](sentence-linkers.md#past-a-period): `xezem`, `yaol`, `har` | The sentence before | The sentence right before; a short reply skips one with no clause | The sentence right before | None: nothing to read; a short reply is not a sentence |
++| [A linker, a discourse hook, a polar word, a short reply](sentence-linkers.md#past-a-period): `xezem`, `yaol`, `har` | The sentence before | The sentence right before; a short reply skips one with no clause | The sentence right before | None: not a sentence |
+ 
+-One rule gives the fallback, by what the word searches for. A key the shared world can hold, such as a stem's referent, a claim, or a place, falls back to the one you both know, so `zodozer vowurol.` can open a conversation. A key the talk alone sets, such as a part in an earlier sentence, a tag, or the topic, needs an earlier mention; without one, the words don't make a sentence. The sentence before has no fallback either: with none there, a linker or a polar word has nothing to read, and a short reply is not a sentence. A quote opens its own windows, so nothing outside it is carried in, and nothing in it is carried out.
++One rule gives the fallback, by what the word searches for. A key the shared world can hold, such as a stem's referent, a claim, or a place, falls back to the one you both know, so `zodozer vowurol.` can open a conversation. A key the talk alone sets, such as a part in an earlier sentence, a tag, or the topic, needs an earlier mention; without one, the words don't make a sentence. The sentence before has no fallback either: with none there, a sentence that opens with a linker, a discourse hook, or a polar word is not a sentence, and neither is a short reply. A quote opens its own windows, so nothing outside it is carried in, and nothing in it is carried out.
+ 
+ Your frame is the channel, the holder, or NOTIONAL that you put on a claim and that your later statements keep. It applies only to statements. A question neither takes it nor ends it, so it applies again to your next statement:
+ 
+diff --git a/src/grammar/dependents/linkers.ts b/src/grammar/dependents/linkers.ts
+index 45d9403b9..570dae19a 100644
+--- a/src/grammar/dependents/linkers.ts
++++ b/src/grammar/dependents/linkers.ts
+@@ -26,7 +26,7 @@ export const grammar = {
+       accept: [
+         "zalazun veruvol. xezem zazozon vowurol.",
+         "zalazun veruvol. al xezem zazozon vowurol.",
+-        "yel xavedam zawan vebal.",
++        "zalazun veruvol. yel xavedam zawan vebal.",
+         "xazozon. xezem zalazun veruvol.",
+       ],
+       reject: [
+@@ -57,6 +57,56 @@ export const grammar = {
+       accept: ["zalazun veruvol. xevewom.", "zalazun veruvol. xavedam.", "zalazun veruvol. xezem zazozon vowurol."],
+       reject: ["zalazun veruvol. xezem.", "zalazun veruvol. xrodol."],
+     },
++    // A sentence linker, a discourse hook at the front of a sentence or a polar word with no sentence right before it
++    // (`enforceVerbless`, enforce-structure.ts, after `readsSentenceBefore` and `sentenceRightBefore`, verbless.ts): no
++    // position names the sentence before (run-state R4, Fields). A topic word on `/x/` reads no sentence, so it opens a
++    // conversation. A quote's words are a text of their own, which the reader parses (`ParseOptions.cite`): its first
++    // sentence is rejected there and the sentence around the quote still parses, as with a short reply in a quote
++    // (`reading.shortReply`'s `differ` pair, fill-ask.ts), so the witnesses for a quote are its words.
++    {
++      id: "linkerNoSentence",
++      shape: "predicate",
++      rejection: "linkerNoSentence",
++      predicate: "enforceVerbless",
++      status: "closed",
++      decision: "D-81",
++      advice: "Say the sentence it reads first (`zalazun veruvol. yaol.`), or leave the word out.",
++      message: "a sentence linker, a discourse hook at the front of a sentence, or a polar word reads the sentence right before it, and none stands there (a conversation's or a quote's first sentence, or the sentence after a goodbye): say that sentence first, or leave the word out",
++      cite: [
++        {
++          anchor: "sentence-linkers.md#past-a-period",
++          quote: "With no sentence right before, as at the start of a conversation, after a goodbye, or at the start of a quote, these words have nothing to read, so a sentence that opens with one of them there is not a sentence, and neither is a short reply.",
++        },
++        { anchor: "sentence-linkers.md#past-a-period", quote: "A conversation can't open with *yes* or with *however*." },
++        { anchor: "sentence-linkers.md#past-a-period", quote: "Inside a [quote](/spans#writing), the sentence before is one of the quoted sentences, and the first sentence in a quote has none." },
++        { anchor: "sentence-linkers.md#past-a-period", quote: "`yaol` before a goodbye still reads the sentence before it" },
++        {
++          anchor: "word-reach.md#past-the-period",
++          quote: "The sentence before has no fallback either: with none there, a sentence that opens with a linker, a discourse hook, or a polar word is not a sentence, and neither is a short reply.",
++        },
++      ],
++      accept: [
++        "zalazun veruvol. yaol.",
++        "zalazun veruvol. xezem zazozon vehohel.",
++        "zalazun veruvol. om zazozon vehohel.",
++        "zalazun veruvol. yuol. xezem zazozon vehohel.",
++        "alazuxan. yel zazozon vowurol. yaol alazuxun.",
++        "azozon. zalazun veruvol. azozon. zazozon vehohel. yaol.",
++        "xodozel zodozer vowurol.",
++      ],
++      reject: [
++        "yaol.",
++        "yuol zazozon vowurol.",
++        "xezem zazozon vehohel.",
++        "om zazozon vehohel.",
++        "er al zazozon vehohel.",
++        "yel xavedam zawan vebal.",
++        "xan zazozon vowurol.",
++        "azozon. zalazun veruvol. azozon. yaol.",
++        "azozon. zalazun veruvol. azozon. xezem zazozon vehohel.",
++        "azozon. zalazun veruvol. azozon. al zazozon vehohel.",
++      ],
++    },
+     // Firm `-l` on the three linkers that claim no link. Each spelling parses, as the topic word `-l` makes of any other
+     // root (`xugorol` = `x-clock`), so the reservation is of a reading, with no spelling (as `reserved.roleHookedPart`,
+     // roles/core.ts).
+diff --git a/src/grammar/fill-ask.ts b/src/grammar/fill-ask.ts
+index 058d44d40..f695bf0fc 100644
+--- a/src/grammar/fill-ask.ts
++++ b/src/grammar/fill-ask.ts
+@@ -138,11 +138,11 @@ export const grammar = {
+         { anchor: "fill-ask-jobs.md#short-replies", quote: "A goodbye ends the conversation, and a quote is someone else's words, so a reply never reaches past either." },
+         {
+           anchor: "sentence-linkers.md#past-a-period",
+-          quote: "With no sentence right before, as at the start of a conversation, after a goodbye, or at the start of a quote, these words have nothing to read, and a short reply there is not a sentence.",
++          quote: "With no sentence right before, as at the start of a conversation, after a goodbye, or at the start of a quote, these words have nothing to read, so a sentence that opens with one of them there is not a sentence, and neither is a short reply.",
+         },
+         {
+           anchor: "word-reach.md#past-the-period",
+-          quote: "The sentence before has no fallback either: with none there, a linker or a polar word has nothing to read, and a short reply is not a sentence.",
++          quote: "The sentence before has no fallback either: with none there, a sentence that opens with a linker, a discourse hook, or a polar word is not a sentence, and neither is a short reply.",
+         },
+         {
+           anchor: "dependents.md#dependent-clauses",
+diff --git a/src/parse/enforce-structure.ts b/src/parse/enforce-structure.ts
+index 3ba2e661f..78bb63d6d 100644
+--- a/src/parse/enforce-structure.ts
++++ b/src/parse/enforce-structure.ts
+@@ -9,7 +9,7 @@ import { ConstructionError } from "./enforce.js";
+ import { nextUnit } from "./hook-jobs.js";
+ import { bodySign } from "./number-body.js";
+ import { rolePronounRoots, isTopicPronoun, isGenericPronoun } from "./resolve.js";
+-import { isLoneTopic, sentenceBeforeReply, verblessKind, type VerblessContext } from "./verbless.js";
++import { isLoneTopic, readsSentenceBefore, sentenceBeforeReply, sentenceRightBefore, verblessKind, type VerblessContext } from "./verbless.js";
+ import { joinHook, RANK_SERIES, RESPECTIVELY_ENDINGS, TIME_JOINS, actWord } from "./series.js";
+ import type { Position } from "../grammar/types.js";
+ import type { LexWord, Unit, CoordShared, HUnit, Hosted, NpCoord, ParseResult, Clause, LeftEdge, IslandUnit, TurnWordMods } from "./types.js";
+@@ -885,10 +885,19 @@ function clauseText(clause: Clause): string {
+  * takes `vuzuvem` (predication.md#existence). A short reply rebuilds the sentence before it, so with none it says
+  * nothing (fill-ask-jobs.md#short-replies). A phrase (no end mark) is no sentence, so it is never checked. A lone topic
+  * word announces a topic and asks nothing, so a question word before it is no question (topic.md#topic, D-31).
++ * A sentence linker, a discourse hook at the front of a sentence and a polar word read the sentence right before
++ * theirs, so with none there (a text's first sentence, the sentence after a goodbye) the sentence is not one either
++ * (`linkerNoSentence`, sentence-linkers.md#past-a-period); a quote's words are a text of their own to the reader, so its
++ * first sentence has none.
+  */
+ export function enforceVerbless(result: ParseResult): void {
+   const context = { shared: result.resolve?.shared ?? [], goodbyes: result.resolve?.goodbyes ?? [] };
+   result.utterances.forEach((utterance, utteranceIndex) => {
++    // A turn with no body (`yaol.`) is one sentence, and the turn's edge words are its first sentence's.
++    (utterance.bodies.length > 0 ? utterance.bodies : [undefined]).forEach((body, bodyIndex) => {
++      const [reader] = (body ? body.punct : utterance.punct) ? readsSentenceBefore(bodyIndex === 0 ? utterance.left : undefined, body) : [];
++      if (reader && !sentenceRightBefore(result.utterances, context.goodbyes, utteranceIndex, bodyIndex)) throw new ConstructionError("linkerNoSentence", reader.raw);
++    });
+     utterance.bodies.forEach((body, bodyIndex) => {
+       if (body.wReply) wReplyHost(result, context, utteranceIndex, bodyIndex, body.wReply);
+       const act = actWord(utterance.left);
+diff --git a/src/parse/verbless.ts b/src/parse/verbless.ts
+index b0d2619f4..4a20d1682 100644
+--- a/src/parse/verbless.ts
++++ b/src/parse/verbless.ts
+@@ -3,9 +3,9 @@
+ import { isGreeting, isNoKindFence } from "./ast-walk.js";
+ import { isClauseAdverb } from "./classify.js";
+ import { endsAt } from "./discourse-slots.js";
+-import { isTopicCompound, isTopicSpan } from "./linkers.js";
++import { isTopicCompound, isTopicSpan, linkerEnglish } from "./linkers.js";
+ import { actWord } from "./series.js";
+-import type { Unit, SharedRecord, Utterance, Clause, NpCoord, BodyClause, LexWord } from "./types.js";
++import type { Unit, SharedRecord, Utterance, Clause, NpCoord, BodyClause, LexWord, LeftEdge } from "./types.js";
+ 
+ /** A clause or island with a verb anywhere in its own units, its islands, or its clause list's members. */
+ function hasVerb(units: Unit[]): boolean {
+@@ -53,12 +53,42 @@ export function sentenceBeforeReply(
+   const at = sentences.findIndex((s) => s.utteranceIndex === utteranceIndex && s.bodyIndex === bodyIndex);
+   for (let i = at - 1; i >= 0; i--) {
+     const s = sentences[i]!;
+-    if (goodbyes.some((g) => g.utteranceIndex === s.utteranceIndex && g.bodyIndex === (s.bodyIndex ?? 0)) && endsAt("sentenceBefore", "goodbye")) return undefined;
++    if (endsWindow(goodbyes, s)) return undefined;
+     if (hasClause(utterances, s)) return s;
+   }
+   return undefined;
+ }
+ 
++/** A goodbye sentence, after which nothing reads the sentence before (the `sentenceBefore` row's goodbye cell). */
++function endsWindow(goodbyes: VerblessContext["goodbyes"], s: SentenceAt): boolean {
++  return goodbyes.some((g) => g.utteranceIndex === s.utteranceIndex && g.bodyIndex === (s.bodyIndex ?? 0)) && endsAt("sentenceBefore", "goodbye");
++}
++
++/**
++ * The sentence right before this one (the `sentenceBefore` row), which a sentence linker, a discourse hook or a polar word
++ * reads, whoever said it and whatever it is (sentence-linkers.md#past-a-period): none for a text's first sentence (a
++ * conversation's, or a quote's, whose words are parsed as a text of their own) and for the sentence after a goodbye.
++ */
++export function sentenceRightBefore(utterances: readonly Utterance[], goodbyes: VerblessContext["goodbyes"], utteranceIndex: number, bodyIndex?: number): SentenceAt | undefined {
++  const sentences = sentencesOf(utterances);
++  const at = sentences.findIndex((s) => s.utteranceIndex === utteranceIndex && (s.bodyIndex ?? 0) === (bodyIndex ?? 0));
++  const before = at > 0 ? sentences[at - 1]! : undefined;
++  return before && !endsWindow(goodbyes, before) ? before : undefined;
++}
++
++/**
++ * The words of a sentence that read the sentence right before it, in text order: its polar words and the discourse hooks
++ * at its front (the turn's edge, so its first sentence's), and its sentence linker: a published linker
++ * (sentence-linkers.md#sentence-linkers) or a join word that opens the sentence (sentence-linkers.md#continue-x). A topic
++ * word on `/x/` sets or returns to a topic (topic.md#topic) and a number on `/x/` numbers a point
++ * (number-roles.md), so neither is one of them.
++ */
++export function readsSentenceBefore(left: LeftEdge | undefined, body: BodyClause | undefined): LexWord[] {
++  const edge = left ? [...left.polars, left.hook, ...(left.moreHooks ?? [])] : [];
++  const linker = body?.linker && (linkerEnglish(body.linker) !== undefined || body.linker.family.kind === "joinMarker") ? body.linker : undefined;
++  return [...edge, linker].filter((word): word is LexWord => word !== undefined).sort((a, b) => (a.at ?? 0) - (b.at ?? 0));
++}
++
+ /** `xal.`, `xam.`: a clause join with no clause in it (verb-and-stance-joins.md). */
+ function isEmptyClauseJoin(clause: Clause): boolean {
+   const [only, ...rest] = clause.units;
