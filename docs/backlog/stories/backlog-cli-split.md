@@ -46,3 +46,15 @@ Measured for `optimization-refill-2026-12-16` (`S1.md`, `backlog-cli-split`), be
 - `npm run -s hygiene -- --check soft-target` lists no file of this story.
 - `npm test` passes.
 - `npm run verify -- --changed` passes.
+
+## Open decisions
+
+1. **Where `backlog`'s spec may live.** Both CLI lints (`lintCliEntries` in `scripts/lib/cli-entry-lint.ts`, `repoSpecs` in `scripts/lib/script-specs.ts`) require the package script's entry file to call `defineCli(` itself, so moving the `cli` spec to `scripts/lib/backlog-cli.ts` fails `lint:cli-entries` and the meta-docs flag check.
+   - (a) Teach `lint:cli-entries` and `repoSpecs` to follow an entry's import of a module that calls `defineCli(` (reading that module whole for work, as a bundled `cli-args.ts` is read), and say so in `code-layout.md#script-arguments`; then move as the story says.
+   - (b) Keep `cli` (the `defineCli` call, about 445 lines) in `scripts/backlog.ts` and move only the types and the parse; `backlog.ts` stays about 1200 lines, with banners.
+   - (c) Turn the story down; add banners to `scripts/backlog.ts` and `scripts/backlog.test.ts` only.
+
+   **Class:** blocking, Weaker checks.
+   **Recommendation (medium):** (a). It keeps the check as strict (the spec module must still do no work), matches the existing bundled `cli-args.ts` exception, and lets the story reach the soft target; (b) leaves the file far over 800 lines.
+
+   **User decision (2026-12-17):** (a). It keeps the check as strict (the spec module must still do no work), matches the existing bundled `cli-args.ts` exception, and lets the story reach the soft target; (b) leaves the file far over 800 lines.
