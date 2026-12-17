@@ -214,6 +214,9 @@ function unreadOf(reading: Reading): Json | undefined {
 /** A tag pair (`zwaor`, tag-pronouns.md#tag-pairs): its `tag` value stacks two tag vowels. */
 const isPair = (term: Extract<MeaningTerm, { kind: "pronoun" }>): boolean => (term.values?.["tag"]?.length ?? 0) > 1;
 
+/** A role pointer that names a part of what it is bound to, not the bound term itself (the reader's `names` `part`). */
+const namesPart = (term: Extract<MeaningTerm, { kind: "pronoun" }>): boolean => term.bind === "pointer" && term.values?.["names"] === "part";
+
 /** A sentence-opening discourse hook's link (`edge:hook`); a run after a join or linker (`hookJob:discourse`) is not one. */
 const isOpeningHook = (link: MeaningLink): boolean => link.kind === "discourse" && link.key === "edge:hook";
 
@@ -529,8 +532,11 @@ class Canon {
    * is *the latest doer*, and `zwozer` is *the latest doer, in their practiced role*"): `zwuzer` names the doer itself,
    * as a resume does, so `zwozer` and `zwuzer` differ. It does not keep its pointer vowel, which only says where to
    * look: `zwuzer` and `zwuzur` that reach one referent are equal (pronouns.md#whoever-it-was: "Once used, `zwuzur`
-   * fills the subject like any noun, so a later `zwuzer` reaches it"). A tag pair keeps its two tags
-   * (tag-pronouns.md#tag-pairs). An unbound pronoun compares by its values.
+   * fills the subject like any noun, so a later `zwuzer` reaches it"). A pointer that names a part of what it is bound
+   * to (the reader's `names` `part`) keeps that part: on `-r` in its referent (`referent`), so a later pointer that
+   * reaches it names the same one, and on `-l` and `-m` beside its ending. A new one on `-l` drops its reach, since
+   * it "copies only the noun" (role-parts.md#reach: "so on `-l` the reach vowel changes nothing"). A tag pair keeps its two
+   * tags (tag-pronouns.md#tag-pairs). An unbound pronoun compares by its values.
    */
   private pronoun(term: Extract<MeaningTerm, { kind: "pronoun" }>): Json {
     const { bind } = term;
@@ -539,7 +545,8 @@ class Canon {
     const values = term.values ?? {};
     if (!antecedent) return { kind: "pronoun", sort: term.sort, values: { ...values }, ...this.extras(term) };
     const role = bind === "role";
-    if (values["ending"] === "l" && !role) {
+    const part = namesPart(term);
+    if (values["ending"] === "l" && !role && !part) {
       const written = this.term(antecedent);
       return isObj(written) ? { ...written, ...this.extras(term) } : written;
     }
@@ -549,20 +556,26 @@ class Canon {
       sense: values["sense"],
       plural: values["plural"],
       role: role ? "role" : undefined,
-      part: role || values["ending"] === "m" ? values["part"] : undefined,
+      part: role || values["ending"] === "m" || (part && values["ending"] !== "r") ? values["part"] : undefined,
       reach: role || (bind === "pointer" && values["reach"] !== "u") ? values["reach"] : undefined,
       tags: isPair(term) ? values["tag"] : undefined,
-      refs: [this.referent(antecedent, new Set())],
+      refs: [this.referent(part && values["ending"] === "r" ? term : antecedent, new Set())],
       event: term.share ? (this.sentenceOf.get(term.share.of) ?? null) : undefined,
       ...this.extras(term),
     };
   }
 
-  /** The one a term names: through a chain of `-r` pronouns to the first mention, with the sentence it was met in. */
+  /**
+   * The one a term names: through a chain of `-r` pronouns to the first mention, with the sentence it was met in. A
+   * pointer that names a part of what it is bound to adds that part, so the unsaid doer of an event, the one it
+   * happened to and the event are three referents: "`zwudur` is *whatever it happened to*, when no sentence said what"
+   * (pronouns.md#whoever-it-was), and "`dwuher` is the event's own manner" (role-parts.md#content-of-the-event).
+   */
   private referent(term: MeaningTerm, seen: Set<MeaningTerm>): Json {
     if (term.kind === "pronoun" && term.values?.["ending"] === "r" && term.antecedent && !isPair(term) && !seen.has(term)) {
       seen.add(term);
-      return this.referent(term.antecedent, seen);
+      const named = this.referent(term.antecedent, seen);
+      return namesPart(term) && isObj(named) ? { ...named, part: [term.values["part"], named["part"]].filter(Boolean).join(" of ") } : named;
     }
     return { sentence: this.sentenceOf.get(term) ?? null, term: this.term(term) };
   }

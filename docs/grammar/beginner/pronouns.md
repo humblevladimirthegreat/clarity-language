@@ -403,7 +403,7 @@ English *the other one* skips the person you just mentioned. Pointer vowel `a` d
 ### Whoever it was (`u`) {#whoever-it-was}
 <!-- Agent summary: pointer vowel `u` = the latest sentence that left that part unsaid; points at whoever filled it, without saying who (*whoever did it*): `dugedel vayebel. zwuzur veruvol.` The `e` rule turned around: `e` skips a sentence with nobody in that part, `u` looks for it (after `zazozon vowurol. dugedel vayebel.`, `zwuzer` = Azozon, `zwuzur` = whoever saw the cookie). Does not ask whether the verb could have that part: after *it rains*, `zwuzur` = whatever made it rain. Once used, `zwuzur` fills the subject like any noun, so a later `zwuzer` reaches it. Same three part consonants: `zwudur` = whatever it happened to. Cue: `u` = not said (unsaid). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #whoever-it-was | rows 6084251726d4 | prose 9d9dec835e85 | first stamp by agent 2026-12-12
+stamp: #whoever-it-was | rows 05a5c50c83c4 | prose 9d9dec835e85 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.vowel.u | word | allowed
@@ -458,13 +458,13 @@ Once used, `zwuzur` fills the subject like any noun, so a later `zwuzer` reaches
 ### A new one (-l) {#a-new-one}
 <!-- Agent summary: pointer + `-l` (the first-mention ending) = a new one of the kind the pointer reaches, English *one*; pointer + `-r` = the same one. `zazozon dugedel vayebel. zalazun dwudel vayebel.` = Alazun sees one too (a different cookie); `zazozon dugedel vayebel. zalazun dwuder vayebel.` = Alazun sees it (the same cookie). `-l` copies only the noun, never its describing words: a `/ɡ/` word after the pointer gives a new property (`gubulel` after `dwudel`: a black one) or repeats the old one (`gerulol` after `dwudel`: a red one). Same meaning in a yes/no question. Vowels `e`, `a`, `o` and every part consonant (`zodozel vowurol. zwuzel veruvol.` = another one runs); no reading with `u`, none after a special pronoun. After a name: a new thing that name applies to; after a joined list: a new group of the same make-up. Common noun: writing it out (`dugedel`) says the same as `dwudel`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #a-new-one | rows 9810d2ec563d | prose 6e9ccc62c6c3 | first stamp by agent 2026-12-12
+stamp: #a-new-one | rows cd4752a6cd6b | prose 6e9ccc62c6c3 | confirmed by agent 2026-12-17, prose unchanged
 rows: 3 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.new | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS} -l
   prefer: realizer pronounLeaf
-  also cites: pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one
+  also cites: pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, role-parts.md#reach
   accept: zazozon dugedel vayebel. zalazun dwudel vayebel.
   teach: zazozon dugedel vayebel. zalazun dwudel vayebel. ; zazozon dodozel gerulol vayebel. zalazun dwudel gubulel vayebel. ; zazozon dodozel gerulol vayebel. yel zalazun vayebel dwudel gubulel. ; zodozel vowurol. zwuzel veruvol.
 row reserved.pointerNewUnsaid | word | open | rejects pointerNewUnsaid

@@ -382,6 +382,9 @@ export function enforceWord(word: LexWord, tables: ClassifyTables, afterHook = f
   // Nor from `rue`, the label below zero, which takes no exponent at all, with digits or not: a label has no magnitude
   // (D-61, special-values.md#special-values).
   if (word.family.kind === "number") enforceWordRow("number.reserved.negativeLabelSpecial", word, tables);
+  // Nor does a date, `roe`, take a digitless exponent, with digits before it or not: the special values come from
+  // three markers, and a date has no end to name (special-values.md#special-values).
+  if (word.family.kind === "number") enforceWordRow("number.reserved.dateSpecial", word, tables);
   // Under `/x/` a wiped amount numbers no point (D-96, special-values.md#ordinal-rank-annihilated-0e); the struck point is `xromowal`.
   if (word.family.kind === "number") enforceWordRow("number.reserved.discourseZeroAmount", word, tables);
   // Nor does an unbounded or hair-over amount (D-97, special-values.md#special-number-as-discourse); `xruwul` stays.

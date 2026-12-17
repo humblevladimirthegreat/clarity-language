@@ -161,8 +161,17 @@ export const grammar = {
       cite: [
         { anchor: "can-and-cant.md#ability-fallback", quote: "With no single root to put `x` into, write the special word **`oda`** with the same `x`, vowel, and ending as a verb: on `/h/` when it is about the whole clause, or on `/w/` immediately before the adjective it grades." },
         { anchor: "can-and-cant.md#ability-fallback", quote: "Put the rest of the clause around `hodaxol`, and the *can't* covers the whole sentence, so an activity that takes more than one root (*walk the dog*) is said this way too:" },
+        // A ruling of story rulings-realizer-gaps (agent-rulings.tsv): `-r` on the hostless root is the resume it is on a
+        // verb, and the gloss marks it (`h-←ABIL-unable-temporary`, `abilityReadingPieces`).
+        { anchor: "can-and-cant.md#ability-fallback", quote: "With `-r`, the special word [resumes](pronouns.md#resume-r) an earlier one, as `vowuroxar` resumes a verb: it is the same activity, still not named." },
       ],
-      accept: [{ text: "zazozon hodaxol.", teach: true }, { text: "zazozon hodaxol dodozel vowurol.", teach: true }, "hodaxol zazozon."],
+      accept: [
+        { text: "zazozon hodaxol.", teach: true },
+        { text: "zazozon hodaxol dodozel vowurol.", teach: true },
+        "hodaxol zazozon.",
+        "zazozon hodaxol. zalazun hodaxor.",
+      ],
+      differ: [["zazozon hodaxol. zalazun hodaxor.", "zazozon hodaxol. zalazun hodaxol."]],
       reject: [],
     },
     {
@@ -185,10 +194,16 @@ export const grammar = {
       slots: [{ letters: ["v"], set: "overlay.ability", root: "odam" }],
       reads: { class: "frame:ability", family: "ability", classKey: "overlay:ability:h", reach: "clause" },
       status: "allowed",
-      cite: { anchor: "can-and-cant.md#ability-fallback", quote: "On `/v/`, in the verb's place, `oda` says the same as on `/h/`:" },
-      accept: [{ text: "zazozon vodaxol.", teach: true }],
+      cite: [
+        { anchor: "can-and-cant.md#ability-fallback", quote: "On `/v/`, in the verb's place, `oda` says the same as on `/h/`:" },
+        { anchor: "can-and-cant.md#ability-fallback", quote: "With `-r`, the special word [resumes](pronouns.md#resume-r) an earlier one, as `vowuroxar` resumes a verb: it is the same activity, still not named." },
+      ],
+      accept: [{ text: "zazozon vodaxol.", teach: true }, { text: "zazozon vodaxol. zalazun vodaxor.", teach: true }],
       reject: [],
-      same: [["zazozon vodaxol.", "zazozon hodaxol."]],
+      same: [
+        ["zazozon vodaxol.", "zazozon hodaxol."],
+        ["zazozon vodaxol. zalazun vodaxor.", "zazozon hodaxol. zalazun hodaxor."],
+      ],
       differ: [["zazozon vodaxol.", "zazozon vozuyexol."]],
     },
     // Which letters take `oda` (`enforceWord`, enforce-word.ts): the three above. A bid's shape (`odaxon.`, `yodaxon.`)

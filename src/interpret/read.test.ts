@@ -272,6 +272,19 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     assert.ok(whoever?.kind === "pronoun" && whoever.share?.event === unsaid[0] && !whoever.antecedent);
   });
 
+  it("pronouns.md#whoever-it-was: a pointer whose part no word fills names that part of its event (`names` `part`)", () => {
+    const names = (text: string): string | undefined => {
+      const term = readText(text, tables)[1]!.claim.roles.z;
+      return term?.kind === "pronoun" ? term.values?.["names"] : undefined;
+    };
+    assert.equal(names("dugedel vayebel. zwuzur veruvol."), "part");
+    // role-parts.md#content-of-the-event: the event's own manner, and a participant's state.
+    assert.equal(names("zazozon vowurol. zwuher venemul."), "part");
+    assert.equal(names("zazozon veruvol. zwuger venemul."), "part");
+    // A pointer to a participant a word names is that participant.
+    assert.equal(names("zazozon vowurol. zwuzer vehohel."), undefined);
+  });
+
   it("because-and-iff.md:41: a stacked `thebem` takes the `thahum` frame's condition", () => {
     const hinges = (reading: Reading): Frame[] => reading.frames.filter((f) => f.family === "hinge");
     const [needs, fact] = hinges(readText("zazozon vowurol thebem thahum blarl zalazun vezuvel.", tables)[0]!);

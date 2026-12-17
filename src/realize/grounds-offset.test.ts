@@ -29,6 +29,12 @@ describe("realizer: a forecast channel with grounds, and a date on a channel", (
       "zazozon thebam bl_#22,7 vowurol.",
       "zazozon thebam bl_ vowurol.",
       "zazozon thebam h_#22,7 vowurol.",
+      // On PLAN and on a holder's seam word the same, and two dated words each write their own date.
+      "zuwen thagom bl_#22,7 vudurul.",
+      "zuwen thagom h_#22,7 vudurul.",
+      "zazozon thebamalazun bl_#22,7 vowurol.",
+      "zazozon thebam bl_#22,7 thagom bl_#23,7 vowurol.",
+      "zazozon thebam bl_#22,7 thagom bl_#22,7 vowurol.",
       // A forecast channel's date and its grounds both (dated-channel.md#counting-from-now).
       "verulal thubol bl_ blarl zugalal gagulel.",
     ];

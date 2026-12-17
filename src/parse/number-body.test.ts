@@ -80,6 +80,11 @@ it("bodyMatches reads groups, decimal, percent and percentPoints as had, on a nu
     [{ percentGroups: { max: 0 } }, "grageyol", false],
     // A slot that names none of the four takes a body with any of them.
     [{ markers: ["ra"] }, "grabayebal", true],
+    // A date is a label: `re` picks it out with every label, `roe` it alone.
+    [{ markers: ["roe"] }, "groedodol", true], // _#22
+    [{ markers: ["re"] }, "groedodol", true],
+    [{ markers: ["roe"] }, "gredodol", false], // _22
+    [{ markers: ["roe"], special: true }, "groewal", true],
     // A numeric prefix's body before its `x`, as its free twin's.
     [{ decimal: true }, "zrabayebaxezuyol", true],
     [{ decimal: true }, "zragexezuyol", false],

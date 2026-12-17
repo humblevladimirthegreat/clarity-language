@@ -131,6 +131,7 @@ export const grammar = {
         { text: "zazozon thevum blugorum grugel vowurol.", teach: true },
         { text: "zazozon thevum blazurom gramol vowurol.", teach: true },
         "zazozon thevum bl_#22,7 vowurol.",
+        "zazozon thevumalazun bl_#22,7 vowurol.",
         "zazozon thevum blrul gragel vowurol.",
         "zazozon vowurol uom thevum blrabaxezuyol.",
       ],
@@ -148,8 +149,14 @@ export const grammar = {
       cite: [
         { anchor: "dated-channel.md#counting-from-now", quote: "The time of LIVE `thugem` is now, so an offset of either sign goes against it, and only zero fits." },
         { anchor: "dated-channel.md#now", quote: "On LIVE it only repeats *now*, so `zazozon thugem blugorum gramol vowurol.` says no more than `zazozon thugem vowurol.`" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "After LIVE `thugem` the date is today's, since the scene is in view now" },
       ],
-      accept: [{ text: "zazozon thugem vowurol.", teach: true }, "zazozon thugem bl_#22,7 vowurol.", "zazozon thugem blazurom gramol vowurol.", { text: "zazozon thugem blugorum gramol vowurol.", teach: true }],
+      accept: [
+        { text: "zazozon thugem vowurol.", teach: true },
+        { text: "zazozon thugem bl_#22,7 vowurol.", teach: true },
+        "zazozon thugem blazurom gramol vowurol.",
+        { text: "zazozon thugem blugorum gramol vowurol.", teach: true },
+      ],
       reject: ["zazozon thugem blugorum grugel vowurol.", "zazozon thugem blazurom grabal vowurol."],
     },
     {
@@ -161,11 +168,14 @@ export const grammar = {
       partner: { side: "after", need: "forbidden", adjacent: true, slot: { family: ["number"], body: { sign: ["-"] } }, amount: { family: ["number"], body: { sign: ["-"] } } },
       status: "closed",
       decision: "D-10",
-      cite: {
-        anchor: "dated-channel.md#counting-from-now",
-        quote: "`thevum` takes only a minus offset, and `thagom` takes only a plus offset:",
-      },
-      accept: [{ text: "zuwen thagom blazurom grabal vudurul.", teach: true }, "zuwen thagom blazurom gramol vudurul.", "zuwen thagom bl_#22,7 vudurul."],
+      cite: [
+        {
+          anchor: "dated-channel.md#counting-from-now",
+          quote: "`thevum` takes only a minus offset, and `thagom` takes only a plus offset:",
+        },
+        { anchor: "dated-channel.md#counting-from-now", quote: "A date goes after any channel word, even after PLAN `thagom`, where it dates the planned act" },
+      ],
+      accept: [{ text: "zuwen thagom blazurom grabal vudurul.", teach: true }, "zuwen thagom blazurom gramol vudurul.", { text: "zuwen thagom bl_#22,7 vudurul.", teach: true }],
       reject: ["zuwen thagom blazurom grubal vudurul.", "zuwen thagom blazurom grugel vudurul."],
     },
     {
@@ -226,13 +236,20 @@ export const grammar = {
       note: "After a channel the number is the offset, a signed time measure; a rank counts no time from now.",
       advice: "Use a signed time measure (`blugorum grugel`); a label (`blrel`, `bl_#22,7`) or a measure stays, and so does any number after an as-of word (`henam blrogel`).",
       message: "a number in /b/ right after a channel word is the offset, a signed time measure (`blugorum grugel`); a rank number there (`blrol`, `blrogel`, `blruol`) has no reading",
-      cite: { anchor: "dated-channel.md#counting-from-now", quote: "Only a time measure is an offset." },
+      cite: [
+        { anchor: "dated-channel.md#counting-from-now", quote: "Only a time measure is an offset." },
+        { anchor: "dated-channel.md#counting-from-now", quote: "so a noun with a rank after it is a source too, and not an offset" },
+      ],
       accept: [
         "zazozon thebam blrel vowurol.",
         { text: "zazozon thebam bl_#22,7 vowurol.", teach: true },
         { text: "zazozon thevum blugorum grugel vowurol.", teach: true },
         "zazozon henam blrogel vowurol.",
         "zazozon thebam blrogexezuyol vowurol.",
+        // The rank after a noun: the noun is the channel's source (*the third hour*), on a one-way channel too.
+        "zazozon thebam blugorum grogel vowurol.",
+        "zazozon thevum blugorum grogel vowurol.",
+        "zazozon thebam vowurol herom blolerom grobal.",
       ],
       reject: [
         "zazozon thebam blrol vowurol.",

@@ -177,7 +177,7 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
       if (party) frame.party = party;
     }
     sayParty(frame, word);
-    channelDate(frame, here);
+    channelDate(seamHost ?? frame, here);
     return;
   }
   if (row.cls === "link") {
@@ -228,15 +228,19 @@ export function holderParty(word: LexWord, here: Here): Term | undefined {
 }
 
 const DATED_CHANNEL = "dated-channel.md#counting-from-now";
+/** PLAN's frame key, the one stance outside the channels that takes an offset (design-decisions D-10). */
+const PLAN_KEY = "overlay:plan:th";
 
 /**
  * A date hosted on a channel word dates the event (dated-channel.md#counting-from-now: "`bl_#22,7` dates the event on
  * 22 July, as `h_#22,7` does, and the channel still says how you know it"): the claim gets the detail `h_#22,7` gives,
  * with the label's values and no word of its own, and the channel keeps the label as its hosted term, where the word sits.
+ * So it is on every channel word, a holder's seam word among them (its host channel holds the label), and on PLAN,
+ * where the date is the planned act's ("A date goes after any channel word, even after PLAN `thagom`").
  */
 function channelDate(frame: Frame, here: Here): void {
   const label = frame.hosted;
-  if (frame.member !== "channel" || label?.kind !== "number" || label.stem.marker !== "_") return;
+  if ((frame.member !== "channel" && frame.key !== PLAN_KEY) || label?.kind !== "number" || label.stem.marker !== "_") return;
   const values = { ...(label.values ?? {}) };
   here.reading.claim.details.push({ kind: "adverb", construction: "word.reading.number", key: "lexReading:number", anchor: DATED_CHANNEL, words: [], values });
 }

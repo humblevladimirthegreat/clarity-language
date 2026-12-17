@@ -119,6 +119,8 @@ export const grammar = {
       ],
       accept: [{ text: "zazozon vowurol hadurom. zahelan dwuher vayebel.", teach: true }],
       reject: [],
+      // With no manner word the pointer names the event's own manner (the reader's `names` `part`), which is not the event.
+      differ: [["zazozon vowurol. zahelan dwuher vayebel.", "zazozon vowurol. zahelan dwuver vayebel."]],
     },
     {
       id: "pointer.part.g",
@@ -133,6 +135,8 @@ export const grammar = {
       ],
       accept: [{ text: "zazozon dalazun vabuvul. zahelan dwuger vayebel.", teach: true }, { text: "zazozon veruvol. zahelan dwuger vayebel.", teach: true }],
       reject: [],
+      // The state is not the participant it is the state of.
+      differ: [["zazozon veruvol. zahelan dwuger vayebel.", "zazozon veruvol. zahelan dwuzer vayebel."]],
     },
     {
       id: "pointer.part.th",
@@ -147,6 +151,7 @@ export const grammar = {
       ],
       accept: ["zazozon vowurol. zahelan dwuther vayebel."],
       reject: [],
+      differ: [["zazozon vowurol. zahelan dwuther vayebel.", "zazozon vowurol. zahelan dwuher vayebel."]],
     },
     {
       id: "pointer.part.w",
@@ -161,6 +166,7 @@ export const grammar = {
       ],
       accept: ["zazozon vowurol. zahelan dwuwer vayebel."],
       reject: [],
+      differ: [["zazozon vowurol. zahelan dwuwer vayebel.", "zazozon vowurol. zahelan dwuher vayebel."]],
     },
     {
       id: "pointer.part.y",
@@ -175,6 +181,8 @@ export const grammar = {
       ],
       accept: ["yel zazozon vowurol. zahelan dwuyer vayebel.", "yel zazozon vowurol. zahelan dwuyem vayebel.", { text: "zazozon vowurol. zahelan dwuyer vayebel.", teach: true }],
       reject: [],
+      // The turn is not the event it says.
+      differ: [["zazozon vowurol. zahelan dwuyer vayebel.", "zazozon vowurol. zahelan dwuver vayebel."]],
     },
     {
       id: "pointer.part.x",
@@ -203,6 +211,8 @@ export const grammar = {
       ],
       accept: ["zazozon vowurol. zahelan dwuver vayebel."],
       reject: [],
+      // The event pointer names the event itself, as the event noun resumed does.
+      same: [["zazozon vowurol. zahelan dwuver vayebel.", "zazozon vowurol. zahelan dowuror vayebel."]],
     },
 
     // ---- the `a` pointer on `g` and `w` (`enforcePointer`, enforce-binding.ts, chooses the binding and runs these rows) ----

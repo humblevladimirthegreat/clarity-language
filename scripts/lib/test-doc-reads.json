@@ -4386,7 +4386,7 @@
     "tracked": true
   },
   "src/interpret/equal.test.ts": {
-    "hash": "ef43f6eff9aa",
+    "hash": "68c775df6e9d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4584,7 +4584,7 @@
     "tracked": true
   },
   "src/interpret/read-values.test.ts": {
-    "hash": "2fc2d22cb820",
+    "hash": "9d7e21f5512b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4595,7 +4595,7 @@
     "tracked": true
   },
   "src/interpret/read.test.ts": {
-    "hash": "5bee8cc9589f",
+    "hash": "6f7586b2579b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5669,7 +5669,7 @@
     "tracked": true
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "ede901b191bf",
+    "hash": "4bd151ced796",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5714,7 +5714,7 @@
     "tracked": true
   },
   "src/parse/morph-gloss.test.ts": {
-    "hash": "100fc03c37e5",
+    "hash": "1b1fb50da034",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5726,7 +5726,7 @@
     "tracked": true
   },
   "src/parse/number-body.test.ts": {
-    "hash": "e2b3208e43ef",
+    "hash": "c923a4df4d42",
     "reads": [
       "tsconfig.json"
     ],
@@ -5762,7 +5762,7 @@
     "tracked": true
   },
   "src/parse/resolve.test.ts": {
-    "hash": "7b20e70966b0",
+    "hash": "d19da79d3b13",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6137,7 +6137,7 @@
     "tracked": true
   },
   "src/realize/grounds-offset.test.ts": {
-    "hash": "e184a2f2a535",
+    "hash": "d199015f46fe",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6433,7 +6433,7 @@
     "tracked": true
   },
   "src/realize/terms-pronoun.test.ts": {
-    "hash": "03711e62c1ae",
+    "hash": "dda4b7a3fef5",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

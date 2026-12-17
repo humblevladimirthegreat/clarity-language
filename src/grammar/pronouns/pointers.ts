@@ -157,6 +157,13 @@ export const grammar = {
       ],
       accept: [{ text: "dugedel vayebel. zwuzur veruvol.", teach: true }, { text: "zazozon vowurol. dugedel vayebel. zwuzur veruvol.", teach: true }, { text: "zazozon vayebel. zwudur veruvol.", teach: true }],
       reject: [],
+      // An unsaid part is its own referent (the reader's `names` `part`): not another part of the event, not the event,
+      // and the one a later pointer reaches once the unsaid pointer has filled a role.
+      same: [["dugedel vayebel. zwuzur veruvol. zwuzer vehohel.", "dugedel vayebel. zwuzur veruvol. zwuzur vehohel."]],
+      differ: [
+        ["vayebel. zwuzur veruvol.", "vayebel. zwudur veruvol."],
+        ["dugedel vayebel. zwuzur veruvol.", "dugedel vayebel. zayeber veruvol."],
+      ],
     },
     // ---- the endings: a new one (`-l`) and a share (`-m`) ----
     {
@@ -174,6 +181,7 @@ export const grammar = {
         { anchor: "pronouns.md#a-new-one", quote: "After a red dog, the pointer means only *a dog*, and a `/ɡ/` word after it gives the new property:" },
         { anchor: "pronouns.md#a-new-one", quote: "In a yes/no question, a pointer works like any other noun and keeps the same meaning:" },
         { anchor: "pronouns.md#a-new-one", quote: "`-l` takes pointer vowels `e`, `a` and `o`, and every part consonant." },
+        { anchor: "role-parts.md#reach", quote: "A pointer with `-l` is [a new one](/pronouns#a-new-one), which had no part in the earlier event, so on `-l` the reach vowel changes nothing: `zwozel` says the same as `zwuzel`, *another one*." },
       ],
       accept: [
         { text: "zazozon dugedel vayebel. zalazun dwudel vayebel.", teach: true },
@@ -181,8 +189,15 @@ export const grammar = {
         { text: "zazozon dodozel gerulol vayebel. yel zalazun vayebel dwudel gubulel.", teach: true },
         { text: "zodozel vowurol. zwuzel veruvol.", teach: true },
         "zodozel vowurol. zodozel veruvol.",
+        "zodozel vowurol. zwozel veruvol.",
       ],
       reject: [],
+      // The reach vowel of a new one changes nothing, whichever it is: the pointer copies only the noun.
+      same: [
+        ["zodozel vowurol. zwozel veruvol.", "zodozel vowurol. zwuzel veruvol."],
+        ["zazozon dugedel vayebel. zahelan dwodel vayebel.", "zazozon dugedel vayebel. zahelan dwudel vayebel."],
+        ["zodozel vowurol. zwazel veruvol.", "zodozel vowurol. zwuzel veruvol."],
+      ],
     },
     {
       id: "pointer.share",

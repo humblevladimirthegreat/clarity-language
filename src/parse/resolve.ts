@@ -631,6 +631,9 @@ function fillerWord(filler: Filler): LexWord {
 
 function pinPointer(ctx: Ctx, bind: AnaphorBind, pronoun: LexWord, part: RolePart, filler: Filler | undefined, host: LexWord): void {
   bind.antecedent = filler ? fillerWord(filler) : host;
+  // With no filler the pointer is bound to the predicate and names its part of that event; a `g` pointer names the
+  // state of the participant it is bound to; `v` names the event itself (role-parts.md#content-of-the-event).
+  if (part === "g" || (!filler && part !== "v")) bind.namesPart = true;
   if (pronoun.ending !== "r") ctx.referents.set(pronoun, `${pronoun.ending}:${pronoun.at ?? -1}`);
   else ctx.referents.set(pronoun, filler ? fillerKey(ctx, filler) : `${part}@${host.at ?? -1}`);
 }

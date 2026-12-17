@@ -128,7 +128,8 @@ function exponentMatches(want: NonNullable<NumberBody["exponent"]>, stem: Number
 export function bodyMatches(body: NumberBody, word: LexWord): boolean {
   const stem = bodyStem(word);
   if (!stem) return false;
-  if (body.markers && !body.markers.includes(bodyMarker(word) ?? "")) return false;
+  // A date is a label with the calendar ordinal, so `re` picks it out as it does any label, and `roe` it alone.
+  if (body.markers && !body.markers.includes(bodyMarker(word) ?? "") && !(stem.calendarOrdinal && body.markers.includes("roe"))) return false;
   if (body.digits) {
     const count = bodyDigits(stem);
     if (count < body.digits.min || (body.digits.max !== undefined && count > body.digits.max)) return false;

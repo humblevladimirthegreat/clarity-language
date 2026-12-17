@@ -165,6 +165,18 @@ describe("resolve — role pointers (pronouns.md#role-pointers)", () => {
     assert.throws(() => parseText("zazozon vowurol. zwuzur vehohel."), /earlier predicate/);
   });
 
+  it("namesPart: a pointer with no word in its part, or a state pointer, names a part of what it binds", () => {
+    const named = (text: string, raw: string): true | undefined => resolveOf(text).anaphors.find((a) => a.pronoun.raw === raw)?.namesPart;
+    // An unsaid participant, the event's own manner, and the state of the participant a `g` pointer binds.
+    assert.equal(named("dugedel vayebel. zwuzur veruvol.", "zwuzur"), true);
+    assert.equal(named("zazozon vowurol. dwuher vayebel.", "dwuher"), true);
+    assert.equal(named("zazozon vowurol. dwuger vayebel.", "dwuger"), true);
+    // A filler is the one the pointer names, and `v` names the event itself.
+    assert.equal(named("zazozon vowurol. zwuzer vehohel.", "zwuzer"), undefined);
+    assert.equal(named("zazozon vowurol hadurom. dwuher vayebel.", "dwuher"), undefined);
+    assert.equal(named("zazozon vowurol. dwuver vayebel.", "dwuver"), undefined);
+  });
+
   it("rejects a share with o or -x, a new one with u or on a special pronoun", () => {
     assert.throws(() => parseText("zazozon dalazun vabuvul. zwuzom genemum."), /never takes the self vowel/);
     assert.throws(() => parseText("zazozon dalazun vabuvul. zwuzemx genemum."), /takes no -x/);

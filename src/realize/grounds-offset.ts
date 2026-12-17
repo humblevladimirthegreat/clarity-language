@@ -6,11 +6,11 @@
  *
  * A date on a channel (dated-channel.md#counting-from-now: "`bl_#22,7` dates the event on 22 July, as `h_#22,7` does")
  * is the same kind of claim detail: the reader gives the claim the detail `h_#22,7` gives and keeps the label as the
- * channel's hosted term, so the channel writes the label and the claim leaves the detail out.
+ * channel's hosted term, so the channel writes the label and the claim leaves the detail out. PLAN takes the date the
+ * same way, and so does a holder's seam word, whose host channel holds the label.
  */
 import type { MeaningDetail, MeaningFrame, MeaningReading } from "./meaning.js";
 import type { ClauseTerm } from "./frames-hinge.js";
-import { Unrealized } from "./gaps.js";
 
 /** The claim's dependent detail that is a channel's grounds clause, with its one reading as the stand-in's clause. */
 function groundsDetail(view: MeaningReading): { detail: MeaningDetail; term: ClauseTerm; frame: string } | undefined {
@@ -36,12 +36,18 @@ function groundsClaimDetail(view: MeaningReading): MeaningDetail | undefined {
   return grounds && view.frames.some((frame) => frame.hosted && frame.hosted.kind !== "clause" && JSON.stringify(frame) === grounds.frame) ? grounds.detail : undefined;
 }
 
-/** The claim's date detail a channel writes as its hosted label (`thebam bl_#22,7`), or undefined. */
-function channelDateDetail(view: MeaningReading): MeaningDetail | undefined {
-  const labels = view.frames.flatMap((frame) => (frame.member === "channel" && frame.hosted?.kind === "number" && frame.hosted.stem.marker === "_" ? [JSON.stringify(frame.hosted.values ?? {})] : []));
-  if (!labels.length) return undefined;
-  if (labels.length > 1) throw new Unrealized("noRule", "a date on more than one channel");
-  return view.claim.details.find((detail) => detail.kind === "adverb" && detail.key === "lexReading:number" && !detail.hosted && !detail.details?.length && JSON.stringify(detail.values) === labels[0]);
+/**
+ * The claim's date details that channels and PLAN write as their hosted labels (`thebam bl_#22,7`, `thagom bl_#22,7`):
+ * one detail for each label, so two dated words (`thebam bl_#22,7 thagom bl_#23,7`) each write their own.
+ */
+function channelDateDetails(view: MeaningReading): MeaningDetail[] {
+  const dated = (frame: MeaningFrame): boolean => frame.member === "channel" || frame.key === "overlay:plan:th";
+  const labels = view.frames.flatMap((frame) => (dated(frame) && frame.hosted?.kind === "number" && frame.hosted.stem.marker === "_" ? [JSON.stringify(frame.hosted.values ?? {})] : []));
+  const dates = view.claim.details.filter((detail) => detail.kind === "adverb" && detail.key === "lexReading:number" && !detail.hosted && !detail.details?.length);
+  return labels.flatMap((label) => {
+    const at = dates.findIndex((detail) => JSON.stringify(detail.values) === label);
+    return at < 0 ? [] : dates.splice(at, 1);
+  });
 }
 
 /**
@@ -49,5 +55,6 @@ function channelDateDetail(view: MeaningReading): MeaningDetail | undefined {
  * can carry both (`verulal thubol blrel blarl zugalal gagulel.`, a label then the grounds' stand-in word).
  */
 export function offsetGroundsDetails(view: MeaningReading): MeaningDetail[] {
-  return [groundsClaimDetail(view), channelDateDetail(view)].filter((detail): detail is MeaningDetail => detail !== undefined);
+  const grounds = groundsClaimDetail(view);
+  return [...(grounds ? [grounds] : []), ...channelDateDetails(view)];
 }
