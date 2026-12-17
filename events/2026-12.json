@@ -64904,5 +64904,537 @@
       "id": "variant-ratchet-gate",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-17T17:44:58.082Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T17:44:58.058Z",
+      "id": "forms-retie",
+      "kind": "taken-up"
+    },
+    "seq": 3607,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:44:59.308Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-retie",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 3608,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:44:59.333Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-retie",
+      "kind": "run-started"
+    },
+    "seq": 3609,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:51:57.342Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-clause-composition",
+      "kind": "phase-started"
+    },
+    "seq": 3610,
+    "subject": {
+      "id": "gap-classes-clause-composition",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:52:17.008Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "2",
+        "units": 0,
+        "usd": 7.97
+      },
+      "finished": "2",
+      "id": "gap-classes-clause-composition",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 72
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 70
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 7.97
+      }
+    },
+    "seq": 3611,
+    "subject": {
+      "id": "gap-classes-clause-composition",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T17:52:20.200Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-clause-composition",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 72
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 72
+        },
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 3612,
+    "subject": {
+      "id": "gap-classes-clause-composition",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:00:39.941Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-gaps",
+      "kind": "phase-started"
+    },
+    "seq": 3613,
+    "subject": {
+      "id": "rulings-realizer-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:01:01.301Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "4",
+        "units": 0,
+        "usd": 7.81
+      },
+      "finished": "4",
+      "id": "rulings-realizer-gaps",
+      "kind": "phase-ended",
+      "next": "5",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 72
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 71
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 7.81
+      }
+    },
+    "seq": 3614,
+    "subject": {
+      "id": "rulings-realizer-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:01:04.644Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-gaps",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 72
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 72
+        },
+        "shared": true,
+        "step": "rebase before phase 5",
+        "usd": 0
+      }
+    },
+    "seq": 3615,
+    "subject": {
+      "id": "rulings-realizer-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:07:36.062Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-retie",
+      "kind": "phase-started"
+    },
+    "seq": 3616,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:07:37.693Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 6.9
+      },
+      "id": "forms-retie",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 72
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 71
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 6.9
+      }
+    },
+    "seq": 3617,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:07:37.747Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-17T18:07:37.699Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(c). Pages stay readable in source, as decision 2 wanted, and the build still fails an unmarked fragment that names a form ambiguously. Hand marks drop to the cases where the set is truly in doubt. (b) is safer against staleness but changes how every page that names an ending is written.",
+            "text": "**How many fragments take a mark.** There are 9,056 fragment spans on the grammar pages (6,450 in prose, 2,606 in agent summaries). Only 633 resolve by their section's sets, so about 8,400 would take a hand mark. Decision 2 of `forms-from-rows.md` chose (a) before the count was taken. Its *Settled by* line said a count in the thousands would favour (b). Of the 8,423 unresolved, 5,446 spell exactly one form of any set, and 1,644 spell no set member at all (`bl-` 538, `gl-`, `the`).\n   - (a) Keep decision 2 (a) as written: widen a section's sets (rows' `endings` and `letters` fields), resolve a fragment that spells one form of any set when its section's sets hold none, and mark every other fragment, `<!-- form: none -->` included. That is about 3,000 marks.\n   - (b) Switch to decision 2 (b): every fragment becomes a reference to its set and job, and the site renders the spelling. A script writes the references from the resolution, and a person handles only the fragments it cannot resolve.\n   - (c) As (a), but a fragment that spells no set member takes no mark, since no forms retie can move it. That is about 1,300 marks, and the retie's dry run lists each fragment resolved by the any-set fallback as `review`.\n\n   **Class:** blocking, Process.\n   **Recommendation (medium):** (c). Pages stay readable in source, as decision 2 wanted, and the build still fails an unmarked fragment that names a form ambiguously. Hand marks drop to the cases where the set is truly in doubt. (b) is safer against staleness but changes how every page that names an ending is written."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "forms-retie",
+        "kind": "story"
+      }
+    },
+    "seq": 3618,
+    "subject": {
+      "id": "forms-retie",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:11:48.690Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-gaps",
+      "kind": "phase-started"
+    },
+    "seq": 3619,
+    "subject": {
+      "id": "rulings-realizer-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:11:50.238Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "5",
+        "units": 0,
+        "usd": 2.67
+      },
+      "finished": "5",
+      "id": "rulings-realizer-gaps",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 72
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 72
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 5",
+        "usd": 2.67
+      }
+    },
+    "seq": 3620,
+    "subject": {
+      "id": "rulings-realizer-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:11:50.333Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-gaps",
+      "kind": "finishing"
+    },
+    "seq": 3621,
+    "subject": {
+      "id": "rulings-realizer-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:11:50.360Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T18:11:50.355Z",
+      "id": "rulings-realizer-gaps",
+      "kind": "step-begun",
+      "main": "c6c8bc85e5a0ef8f74d2cb52473ef49e83582e05",
+      "step": "retro",
+      "tip": "f69208ddf6fb0d8536ed02de5626f723d0685fd7"
+    },
+    "seq": 3622,
+    "subject": {
+      "id": "rulings-realizer-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:14:36.487Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-clause-composition",
+      "kind": "phase-started"
+    },
+    "seq": 3623,
+    "subject": {
+      "id": "gap-classes-clause-composition",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:14:38.381Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "fable",
+        "phase": "3",
+        "units": 0,
+        "usd": 6.02
+      },
+      "finished": "3",
+      "id": "gap-classes-clause-composition",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 72
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 72
+        },
+        "model": "fable",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 6.02
+      }
+    },
+    "seq": 3624,
+    "subject": {
+      "id": "gap-classes-clause-composition",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:14:38.499Z",
+    "by": "runner",
+    "command": {
+      "id": "gap-classes-clause-composition",
+      "kind": "finishing"
+    },
+    "seq": 3625,
+    "subject": {
+      "id": "gap-classes-clause-composition",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:14:38.536Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T18:14:38.528Z",
+      "id": "gap-classes-clause-composition",
+      "kind": "step-begun",
+      "main": "c6c8bc85e5a0ef8f74d2cb52473ef49e83582e05",
+      "step": "retro",
+      "tip": "44cd2e85669deb930dc26b3ae5e7d17124568ca3"
+    },
+    "seq": 3626,
+    "subject": {
+      "id": "gap-classes-clause-composition",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:17:28.383Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-gaps",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 73
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 72
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.99
+      }
+    },
+    "seq": 3627,
+    "subject": {
+      "id": "rulings-realizer-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:17:28.405Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T18:17:28.400Z",
+      "id": "rulings-realizer-gaps",
+      "kind": "step-begun",
+      "main": "c6c8bc85e5a0ef8f74d2cb52473ef49e83582e05",
+      "step": "rebase",
+      "tip": "71063e78afb38f670551de056f6898978455f1fe"
+    },
+    "seq": 3628,
+    "subject": {
+      "id": "rulings-realizer-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:17:28.477Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T18:17:28.472Z",
+      "id": "rulings-realizer-gaps",
+      "kind": "step-begun",
+      "main": "c6c8bc85e5a0ef8f74d2cb52473ef49e83582e05",
+      "step": "merge",
+      "tip": "eabc032d9f6ea4d18488454122b75f59140373b0"
+    },
+    "seq": 3629,
+    "subject": {
+      "id": "rulings-realizer-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:17:28.636Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T18:17:28.626Z",
+      "id": "rulings-realizer-gaps",
+      "kind": "step-begun",
+      "main": "badf7a656fbb5e21d324b5aa3bca2358154465b6",
+      "step": "fold",
+      "tip": "eabc032d9f6ea4d18488454122b75f59140373b0"
+    },
+    "seq": 3630,
+    "subject": {
+      "id": "rulings-realizer-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:17:28.966Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-17T18:17:28.959Z",
+      "id": "rulings-realizer-gaps",
+      "kind": "step-begun",
+      "main": "badf7a656fbb5e21d324b5aa3bca2358154465b6",
+      "step": "cleanup",
+      "tip": "eabc032d9f6ea4d18488454122b75f59140373b0"
+    },
+    "seq": 3631,
+    "subject": {
+      "id": "rulings-realizer-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-17T18:17:29.196Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-realizer-gaps",
+      "kind": "done"
+    },
+    "seq": 3632,
+    "subject": {
+      "id": "rulings-realizer-gaps",
+      "kind": "story"
+    }
   }
 ]

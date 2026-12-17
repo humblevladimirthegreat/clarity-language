@@ -1,7 +1,52 @@
 {
   "created": "2026-12-17T11:57:05.411Z",
   "life": {
-    "status": "todo"
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 6.9
+      }
+    ],
+    "finished": [],
+    "park": {
+      "at": "2026-12-17T18:07:37.699Z",
+      "by": "phase",
+      "decisions": [
+        {
+          "confidence": "medium",
+          "n": 1,
+          "recommendation": "(c). Pages stay readable in source, as decision 2 wanted, and the build still fails an unmarked fragment that names a form ambiguously. Hand marks drop to the cases where the set is truly in doubt. (b) is safer against staleness but changes how every page that names an ending is written.",
+          "text": "**How many fragments take a mark.** There are 9,056 fragment spans on the grammar pages (6,450 in prose, 2,606 in agent summaries). Only 633 resolve by their section's sets, so about 8,400 would take a hand mark. Decision 2 of `forms-from-rows.md` chose (a) before the count was taken. Its *Settled by* line said a count in the thousands would favour (b). Of the 8,423 unresolved, 5,446 spell exactly one form of any set, and 1,644 spell no set member at all (`bl-` 538, `gl-`, `the`).\n   - (a) Keep decision 2 (a) as written: widen a section's sets (rows' `endings` and `letters` fields), resolve a fragment that spells one form of any set when its section's sets hold none, and mark every other fragment, `<!-- form: none -->` included. That is about 3,000 marks.\n   - (b) Switch to decision 2 (b): every fragment becomes a reference to its set and job, and the site renders the spelling. A script writes the references from the resolution, and a person handles only the fragments it cannot resolve.\n   - (c) As (a), but a fragment that spells no set member takes no mark, since no forms retie can move it. That is about 1,300 marks, and the retie's dry run lists each fragment resolved by the any-set fallback as `review`.\n\n   **Class:** blocking, Process.\n   **Recommendation (medium):** (c). Pages stay readable in source, as decision 2 wanted, and the build still fails an unmarked fragment that names a form ambiguously. Hand marks drop to the cases where the set is truly in doubt. (b) is safer against staleness but changes how every page that names an ending is written."
+        }
+      ],
+      "phase": "1"
+    },
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 72
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 71
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 6.9
+      }
+    ],
+    "status": "running",
+    "takenUp": "2026-12-17T17:44:58.058Z"
   },
   "priority": {
     "at": "2026-12-17T11:57:05.411Z",
