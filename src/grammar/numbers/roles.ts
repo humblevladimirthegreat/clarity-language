@@ -156,36 +156,42 @@ export const grammar = {
     // ---- the reservations of unassigned-reserved.md § Numbers — free forms: number markers on `/w/`, `/th/`, and stacks ----
     {
       // `degreeNumber` (enforceDegreeNumber, enforce-word.ts, its count half): a `/w/` number passes as a rank (its
-      // checks are the row `number.reserved.degreeRank`), the blank (`-r`, no digit or code group, no tail: `wrer`,
-      // not the label `wrewar`), or *barely* / *almost* (`+` or `-`, no group, the tail `e-` alone).
+      // checks are the row `number.reserved.degreeRank`, and its blank is `wror`), the how-much blank `wrar` (`ra`,
+      // `-r`, no digit or code group, no tail), or *barely* / *almost* (`+` or `-`, no group, the tail `e-` alone).
+      // Every other number on `/w/` fails here, a blank on another marker (`wrer`, `wrur`, `wruer`, `wruor`) and a
+      // labelled one (`wrewar`) included.
       id: "number.reserved.degreeCount",
       shape: "word",
       rejection: "degreeNumber",
       slotsList: "allowed",
       slots: [
-        { letters: ["w"], body: { markers: ["ro", "ruo"] } },
-        { letters: ["w"], endings: ["r"], body: { groupCount: { max: 0 }, tails: [] } },
+        { letters: ["w"], body: { markers: ["ro"] } },
+        { letters: ["w"], endings: ["r"], body: { markers: ["ra"], groupCount: { max: 0 }, tails: [] } },
         { letters: ["w"], body: { markers: ["ra", "ru"], groupCount: { max: 0 }, digits: { min: 0, max: 0 }, tails: ["wu"] } },
       ],
       status: "open",
-      note: "Before an adjective a count could be a ratio (*twice as big*) or a difference (*bigger by two*), so no reading is guessable.",
-      advice: "A factor is `hradol` / `hrudol` on `/h/`, after the adjective of an equative.",
-      message: "a number on /w/ is the how-much blank, barely / almost, or an ordinal place on a scale (wrodol); a factor goes on /h/",
+      note: "Before an adjective a count could be a ratio (*twice as big*) or a difference (*bigger by two*), so no reading is guessable; a blank on another marker, or a labelled degree, asks for nothing a learner would reach for.",
+      advice: "A factor is `hradol` / `hrudol` on `/h/`, after the adjective of an equative; *how much?* is `wrar`, and *which place?* is `wror` after `zol` or `zuol`.",
+      message: "a number on /w/ is the how-much blank (wrar), barely / almost, or an ordinal place on a scale (wrodol, or its blank wror); a factor goes on /h/",
       cite: [
         {
           anchor: "number-roles.md#number-as-degree",
           quote: "Only the ordinal marker gives a new reading: **`w#N`** (N from 2) is the place on that scale, in superlative shape.",
         },
         { anchor: "number-roles.md#number-as-degree", quote: "A count or a fraction on `/w/` (`w+3`) is not used." },
+        { anchor: "number-roles.md#number-as-degree", quote: "With no digits, `/w/` has two blanks: `wrar` *how much?*, and `wror` *which place?* in the same shape as `w#N`." },
+        { anchor: "number-roles.md#number-as-degree", quote: "No other blank is used on `/w/` (`wrer`, `wrur`)." },
       ],
       accept: [
-        "zazozon zol wrodol gelazem.", "zazozon zol wrar gelazem.", "zazozon zol wrer gelazem.", "zazozon zol wrawul gelazem.",
-        "zazozon zol w=_- gelazem.",
+        "zazozon zol wrodol gelazem.", "zazozon zol wrar gelazem.", "yel zodozel zol wror gelazem.", "zazozon zol wrawul gelazem.",
+        "zazozon zol wruwul gelazem.",
       ],
       reject: [
         "zazozon zol wragel gelazem.", "zazozon zol wrugel gelazem.", "zazozon zol wregel gelazem.", "zazozon zol w+3 gelazem.",
         "zanal wragel gelazem vuzuvem.", "zazozon zol wruel gelazem.", "zazozon zol wruawal gelazem.",
-        "zazozon zol wrewar gelazem.", "zazozon zol w+3e-l gelazem.",
+        "zazozon zol wrewar gelazem.", "zazozon zol w+3e-l gelazem.", "zazozon zol wrer gelazem.", "zazozon zol wrur gelazem.",
+        "zazozon zol wruer gelazem.", "zazozon zol wrual gelazem.", "zazozon zol wrewamor gelazem.", "zazozon zol w=_- gelazem.",
+        "yel zodozel zol wruor gelazem.",
       ],
     },
     {
