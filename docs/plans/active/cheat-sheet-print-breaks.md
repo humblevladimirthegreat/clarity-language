@@ -19,8 +19,8 @@ None yet.
 
 ## Clusters left
 
-1. C1: `docs/grammar/cheat-sheets/to-english.md` (split the `pos=g skip=22` overlays block into `skip=22 take=22` and a new `#g-words-3` slice with `skip=44`, then `npm run cheat-sheet-blocks -- --write`). Settles D2, D3.
-2. C2: `docs/grammar/cheat-sheets/linking-clauses.md` (move or add `<PageBreak />` markers so slices 1, 5 and 7 fit). Settles D1.
+1. C1: `docs/grammar/cheat-sheets/to-english.md` (split the `pos=g skip=22` overlays block into `skip=22 take=22` and a new `#g-words-3` slice with `skip=44`, then `npm run cheat-sheet-blocks -- --write`). Settles D2, D3, D4.
+2. C2: `docs/grammar/cheat-sheets/linking-clauses.md` (move or add `<PageBreak />` markers so slices 1, 5 and 7 fit). Settles D1, D4.
 
 ## Open files
 
