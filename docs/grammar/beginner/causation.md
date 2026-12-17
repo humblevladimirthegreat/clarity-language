@@ -22,7 +22,7 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #causation: 1 grammar row cite (src/grammar/)
-- #if: 2 overlay rows, 2 interpreter classes, 2 frame keys, 1 pair-table rule, 25 grammar row cites (src/grammar/)
+- #if: 2 overlay rows, 2 interpreter classes, 2 frame keys, 1 pair-table rule, 27 grammar row cites (src/grammar/)
 - #only-if: 3 overlay rows, 1 pair-table rule, 19 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 5 grammar row cites (src/grammar/)
 - #beginner-ageben-to-english: 6 grammar row cites (src/grammar/)
