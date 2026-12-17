@@ -34,11 +34,15 @@ export type Reply = { shape: ReplyShape; english: string; ageben?: string; gloss
 /** A spelled line, parsed: `ok` when it reads as one tree; otherwise why not, with the parse when it read several ways. */
 export type LineCheck = { ok: true; result: ParseResult } | { ok: false; why: string; result?: ParseResult };
 
-/** Parse a spelled line (with its constructions) and check that it reads as one tree. */
+/**
+ * Parse a spelled line (with its constructions) and check that it reads as one tree. A line the interpreter or the game
+ * shows is said into a conversation, after the turn it answers, so *yes* or a sentence linker may open it
+ * (`ParseOptions.afterSentence`).
+ */
 export function checkLine(ageben: string, tables: ClassifyTables): LineCheck {
   let result: ParseResult;
   try {
-    result = parseWithTables(ageben, tables, { constructions: true, checkAmbiguity: true });
+    result = parseWithTables(ageben, tables, { constructions: true, checkAmbiguity: true, afterSentence: true });
   } catch (error) {
     if (!isParseRejection(error)) throw error;
     return { ok: false, why: `does not parse (${(error as Error).message.split("\n")[0]})` };

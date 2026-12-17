@@ -1159,8 +1159,11 @@ describe("reader: links that point back past a period", () => {
     assert.equal(linkOf(back!, "standInBack")?.to, undefined);
     const [, , , resume] = readText("alazuxan. zazozon danal aol blabewol varuyol. alazuxan. zalazun varuyol aor.", tables);
     assert.equal(linkOf(resume!, "hookResume")?.to, undefined);
-    const [, , , after] = readText("alazuxan. zazozon vowurol. alazuxan. el zalazun vezuvel.", tables);
-    assert.equal(linkOf(after!, "discourse")?.to, undefined);
+    // A discourse hook, a sentence linker or a polar word there has no sentence to read, so its sentence is rejected
+    // (sentence-linkers.md#past-a-period).
+    for (const after of ["el zalazun vezuvel.", "xezem zalazun vezuvel.", "yaol."]) {
+      assert.throws(() => readText(`alazuxan. zazozon vowurol. alazuxan. ${after}`, tables), { rejection: "linkerNoSentence" }, after);
+    }
     const [, , , answer] = readText("alazuxan. yel zar vowurol. alazuxan. azozon.", tables);
     assert.equal(linkOf(answer!, "answer"), undefined);
   });
@@ -1368,10 +1371,22 @@ describe("reader (C14): values the realizer reads", () => {
   });
 
   it("topic.md#topic: a topic word's link keeps its noun's root and ending, and a built noun's stem", () => {
-    const valuesOf = (text: string) => readText(text, tables)[0]!.links.find((l) => l.kind === "linker")?.values;
+    const valuesOf = (text: string) => readText(text, tables).at(-1)!.links.find((l) => l.kind === "linker")?.values;
     assert.deepEqual(valuesOf("xazozon zazozon vowurol."), { ending: "n", root: "azozo" });
     assert.deepEqual(valuesOf("xemowur."), { ending: "r", root: "emowu" });
     assert.equal(valuesOf("xwuzeduyol.")?.["built"], "role");
-    assert.equal(valuesOf("xavedam zodozel veruvol.")?.["root"], undefined);
+    assert.equal(valuesOf("zalazun vezuvel. xavedam zodozel veruvol.")?.["root"], undefined);
+  });
+
+  it("sentence-linkers.md#past-a-period: a quote's words are a text of their own, so a linker, a discourse hook or a polar word that opens them leaves the quote unread", () => {
+    for (const words of ["xezem zazozon vehohel.", "al zazozon vehohel.", "yaol."]) {
+      // The sentence around the quote still parses; the rejection is the quote's own, as a short reply's is there.
+      const [outer] = readText(`zalazun d[${words}] varuyol.`, tables);
+      assert.deepEqual(outer!.unread.map((u) => u.reason), ["quoteParse"], words);
+    }
+    // With a sentence before it inside the quote, or with no end mark (a phrase), the quote reads.
+    for (const words of ["zalazun veruvol. xezem zazozon vehohel.", "xezem zazozon vehohel"]) {
+      assert.deepEqual(readText(`zalazun d[${words}] varuyol.`, tables)[0]!.unread, [], words);
+    }
   });
 });

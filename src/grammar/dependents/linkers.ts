@@ -26,7 +26,7 @@ export const grammar = {
       accept: [
         "zalazun veruvol. xezem zazozon vowurol.",
         "zalazun veruvol. al xezem zazozon vowurol.",
-        { text: "yel xavedam zawan vebal.", teach: true },
+        { text: "zalazun veruvol. yel xavedam zawan vebal.", teach: true },
         { text: "xazozon. xezem zalazun veruvol.", teach: true },
       ],
       reject: [
@@ -56,6 +56,56 @@ export const grammar = {
       ],
       accept: ["zalazun veruvol. xevewom.", "zalazun veruvol. xavedam.", "zalazun veruvol. xezem zazozon vowurol."],
       reject: ["zalazun veruvol. xezem.", "zalazun veruvol. xrodol."],
+    },
+    // A sentence linker, a discourse hook at the front of a sentence or a polar word with no sentence right before it
+    // (`enforceVerbless`, enforce-structure.ts, after `readsSentenceBefore` and `sentenceRightBefore`, verbless.ts): no
+    // position names the sentence before (run-state R4, Fields). A topic word on `/x/` reads no sentence, so it opens a
+    // conversation. A quote's words are a text of their own, which the reader parses (`ParseOptions.cite`): its first
+    // sentence is rejected there and the sentence around the quote still parses, as with a short reply in a quote
+    // (`reading.shortReply`'s `differ` pair, fill-ask.ts), so the witnesses for a quote are its words.
+    {
+      id: "linkerNoSentence",
+      shape: "predicate",
+      rejection: "linkerNoSentence",
+      predicate: "enforceVerbless",
+      status: "closed",
+      decision: "D-81",
+      advice: "Say the sentence it reads first (`zalazun veruvol. yaol.`), or leave the word out.",
+      message: "a sentence linker, a discourse hook at the front of a sentence, or a polar word reads the sentence right before it, and none stands there (a conversation's or a quote's first sentence, or the sentence after a goodbye): say that sentence first, or leave the word out",
+      cite: [
+        {
+          anchor: "sentence-linkers.md#past-a-period",
+          quote: "With no sentence right before, as at the start of a conversation, after a goodbye, or at the start of a quote, these words have nothing to read, so a sentence that opens with one of them there is not a sentence, and neither is a short reply.",
+        },
+        { anchor: "sentence-linkers.md#past-a-period", quote: "A conversation can't open with *yes* or with *however*." },
+        { anchor: "sentence-linkers.md#past-a-period", quote: "Inside a [quote](/spans#writing), the sentence before is one of the quoted sentences, and the first sentence in a quote has none." },
+        { anchor: "sentence-linkers.md#past-a-period", quote: "`yaol` before a goodbye still reads the sentence before it" },
+        {
+          anchor: "word-reach.md#past-the-period",
+          quote: "The sentence before has no fallback either: with none there, a sentence that opens with a linker, a discourse hook, or a polar word is not a sentence, and neither is a short reply.",
+        },
+      ],
+      accept: [
+        "zalazun veruvol. yaol.",
+        "zalazun veruvol. xezem zazozon vehohel.",
+        "zalazun veruvol. om zazozon vehohel.",
+        "zalazun veruvol. yuol. xezem zazozon vehohel.",
+        "alazuxan. yel zazozon vowurol. yaol alazuxun.",
+        "azozon. zalazun veruvol. azozon. zazozon vehohel. yaol.",
+        "xodozel zodozer vowurol.",
+      ],
+      reject: [
+        "yaol.",
+        "yuol zazozon vowurol.",
+        "xezem zazozon vehohel.",
+        "om zazozon vehohel.",
+        "er al zazozon vehohel.",
+        "yel xavedam zawan vebal.",
+        "xan zazozon vowurol.",
+        "azozon. zalazun veruvol. azozon. yaol.",
+        "azozon. zalazun veruvol. azozon. xezem zazozon vehohel.",
+        "azozon. zalazun veruvol. azozon. al zazozon vehohel.",
+      ],
     },
     // Firm `-l` on the three linkers that claim no link. Each spelling parses, as the topic word `-l` makes of any other
     // root (`xugorol` = `x-clock`), so the reservation is of a reading, with no spelling (as `reserved.roleHookedPart`,
@@ -106,7 +156,7 @@ export const grammar = {
       { anchor: "sentence-linkers.md#past-a-period", quote: "A clause join is a different case, because there's no period and no rest before it.", why: "a reading (a clause join keeps its sentence's act); no form is ruled out" },
       { anchor: "sentence-linkers.md#past-a-period", quote: "A call, a *yes* or *no*, or an interjection that you close with a period is a whole move, and it reaches only its own turn.", why: "a reading (how far a closed call or reply reaches); no form is ruled out" },
       { anchor: "sentence-linkers.md#past-a-period", quote: "That's so when the call opens the same turn, with no period after it.", why: "a reading (a call in the same turn); no form is ruled out" },
-      { anchor: "sentence-linkers.md#past-a-period", quote: "A *yes* or *no* and an interjection stop at the period in the same way: in `yaol. zazozon veruvol.` (*Yes.", why: "a reading (a closed *yes* does not reach the claim after it); no form is ruled out" },
+      { anchor: "sentence-linkers.md#past-a-period", quote: "A *yes* or *no* and an interjection stop at the period in the same way: in `yel zalazun vezuvel. yaol. zazozon veruvol.` (*Is Alazun sleeping?", why: "a reading (a closed *yes* does not reach the claim after it); no form is ruled out" },
       { anchor: "sentence-linkers.md#past-a-period", quote: "They are a sentence linker (the next section), a [discourse hook](/hooks#discourse-hooks) at the front of a sentence, a [polar word](/questions#polar-particle) such as `yaol` *yes*, and a [short reply](/fill-ask-jobs#short-replies), the answer with no verb that adds its words to the sentence before.", why: "a list of the words that read the sentence before; no form is ruled out" },
       { anchor: "sentence-linkers.md#past-a-period", quote: "A [goodbye](/word-endings#greeting) ends the conversation, so the sentence after a goodbye has no sentence before it to read.", why: "a reading (a goodbye ends the conversation); no form is ruled out" },
       { anchor: "sentence-linkers.md#past-a-period", quote: "*Soft* is the `-m` form of an act word or of *yes* / *no*.", why: "a definition of *soft*, whose forms firm-soft.md's rows state" },

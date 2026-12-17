@@ -138,11 +138,11 @@ export const grammar = {
         { anchor: "fill-ask-jobs.md#short-replies", quote: "A goodbye ends the conversation, and a quote is someone else's words, so a reply never reaches past either." },
         {
           anchor: "sentence-linkers.md#past-a-period",
-          quote: "With no sentence right before, as at the start of a conversation, after a goodbye, or at the start of a quote, these words have nothing to read, and a short reply there is not a sentence.",
+          quote: "With no sentence right before, as at the start of a conversation, after a goodbye, or at the start of a quote, these words have nothing to read, so a sentence that opens with one of them there is not a sentence, and neither is a short reply.",
         },
         {
           anchor: "word-reach.md#past-the-period",
-          quote: "The sentence before has no fallback either: with none there, a linker or a polar word has nothing to read, and a short reply is not a sentence.",
+          quote: "The sentence before has no fallback either: with none there, a sentence that opens with a linker, a discourse hook, or a polar word is not a sentence, and neither is a short reply.",
         },
         {
           anchor: "dependents.md#dependent-clauses",

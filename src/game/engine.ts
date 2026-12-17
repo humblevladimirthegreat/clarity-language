@@ -70,7 +70,9 @@ type Attempt =
 
 function attempt(text: string, tables: ClassifyTables): Attempt {
   try {
-    const result = parseWithTables(text, tables, { constructions: true });
+    // The player's line is said into the session's conversation, which this parse does not hold: whether a sentence
+    // stands before a *yes*, a discourse hook or a linker is the session's log to say (`ParseOptions.afterSentence`).
+    const result = parseWithTables(text, tables, { constructions: true, afterSentence: true });
     return { ok: true, result, unknown: unknownWordsIn(result) };
   } catch (error) {
     // fallback: the player's line is refused, and the refusal is reported to them as an error card
@@ -166,7 +168,7 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
   /** A near miss counts only if it parses one way, every noun resolves in the scene, and its grammar is unlocked. */
   function viable(ctx: Ctx, ageben: string): { spoken: Spoken; result: ParseResult } | undefined {
     // fallback: a near miss the parser refuses is not offered
-    const result = tryParseWithTables(ageben, tables, { constructions: true, checkAmbiguity: true });
+    const result = tryParseWithTables(ageben, tables, { constructions: true, checkAmbiguity: true, afterSentence: true });
     if (!result) return undefined;
     if (result.ambiguity?.length || unknownWordsIn(result).length) return undefined;
     const readings = readingsOf(ctx, ageben);
@@ -265,7 +267,7 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
   function speakReply(ctx: Ctx, speaker: EntityId, reply: Reply): void {
     if (!reply.ageben || !reply.gloss) return;
     // The interpreter spelled and checked the line, so a refusal here is a bug and throws.
-    const result = parseWithTables(reply.ageben, tables, { constructions: true });
+    const result = parseWithTables(reply.ageben, tables, { constructions: true, afterSentence: true });
     const spoken: Spoken = { ageben: reply.ageben, gloss: reply.gloss, english: reply.english, constructions: result.constructions ?? [], roots: lineRoots(result) };
     ctx.lines.push({ kind: "speech", speaker, spoken, gate: gate(data.gate, engine.progress, spoken.constructions, spoken.roots) });
   }

@@ -9,7 +9,7 @@ import { ConstructionError, firstWord } from "./enforce.js";
 import { nextUnit } from "./hook-jobs.js";
 import { bodySign } from "./number-body.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun } from "./resolve.js";
-import { isLoneTopic, sentenceBeforeReply, verblessKind, type VerblessContext } from "./verbless.js";
+import { isLoneTopic, readsSentenceBefore, sentenceBeforeReply, sentenceRightBefore, verblessKind, type VerblessContext } from "./verbless.js";
 import { joinHook, RANK_SERIES, RESPECTIVELY_ENDINGS, TIME_JOINS, actWord } from "./series.js";
 import type { Position } from "../grammar/types.js";
 import type { LexWord, Unit, CoordShared, HUnit, Hosted, NpCoord, ParseResult, Clause, LeftEdge, IslandUnit, TurnWordMods } from "./types.js";
@@ -897,10 +897,21 @@ function clauseText(clause: Clause): string {
  * takes `vuzuvem` (predication.md#existence). A short reply rebuilds the sentence before it, so with none it says
  * nothing (fill-ask-jobs.md#short-replies). A phrase (no end mark) is no sentence, so it is never checked. A lone topic
  * word announces a topic and asks nothing, so a question word before it is no question (topic.md#topic, D-31).
+ * A sentence linker, a discourse hook at the front of a sentence and a polar word read the sentence right before
+ * theirs, so with none there (a text's first sentence, the sentence after a goodbye) the sentence is not one either
+ * (`linkerNoSentence`, sentence-linkers.md#past-a-period); a quote's words are a text of their own to the reader, so its
+ * first sentence has none. `afterSentence`: the text is said after a sentence it does not hold
+ * (`ParseOptions.afterSentence`), so its first sentence has one.
  */
-export function enforceVerbless(result: ParseResult): void {
+export function enforceVerbless(result: ParseResult, afterSentence = false): void {
   const context = { shared: result.resolve?.shared ?? [], goodbyes: result.resolve?.goodbyes ?? [] };
   result.utterances.forEach((utterance, utteranceIndex) => {
+    // A turn with no body (`yaol.`) is one sentence, and the turn's edge words are its first sentence's.
+    (utterance.bodies.length > 0 ? utterance.bodies : [undefined]).forEach((body, bodyIndex) => {
+      const [reader] = (body ? body.punct : utterance.punct) ? readsSentenceBefore(bodyIndex === 0 ? utterance.left : undefined, body) : [];
+      const said = afterSentence && utteranceIndex === 0 && bodyIndex === 0;
+      if (reader && !said && !sentenceRightBefore(result.utterances, context.goodbyes, utteranceIndex, bodyIndex)) throw new ConstructionError("linkerNoSentence", reader.raw);
+    });
     utterance.bodies.forEach((body, bodyIndex) => {
       if (body.wReply) wReplyHost(result, context, utteranceIndex, bodyIndex, body.wReply);
       const act = actWord(utterance.left);

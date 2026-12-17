@@ -189,7 +189,7 @@ To say the feeling *makes sense*, put your own stance in the main sentence and t
 Your own stance comes first. After `zarl` comes theirs, marked with `theyomawan` as before, and `zezuyol` (*the talk*) is what it's about.
 
 ### *Admittedly*, *granted* before a *but* {#admittedly}
-<!-- Agent summary: concede, then push back = `yaol` (*true*), then `xugohum` (*but*) at the start of the next sentence. `yaol` before a sentence concedes that sentence: `yel zazozon vowurol. yaol zazozon vowurol. xugohum zalazun vehohel.` `yaol.` alone concedes what was just said: `zazozon vowurol. yaol. xugohum zalazun vehohel.` *Even so* after the concession = *despite that*, `thezem blarth`. `yaom` (*I think so*) agrees only softly. -->
+<!-- Agent summary: concede, then push back = `yaol` (*true*), then `xugohum` (*but*) at the start of the next sentence. `yaol` before a sentence concedes that sentence: `yel zazozon vowurol. yaol zazozon vowurol. xugohum zalazun vehohel.` `yaol` alone, with a period of its own, concedes what was just said: `zazozon vowurol. yaol. xugohum zalazun vehohel.` *Even so* after the concession = *despite that*, `thezem blarth`. `yaom` (*I think so*) agrees only softly. -->
 
 **Needs:** [Polar particle](/questions#polar-particle) · [Linking sentences](/sentence-linkers#sentence-linkers)
 

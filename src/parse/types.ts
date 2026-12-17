@@ -555,6 +555,13 @@ export type ParseOptions = {
    * quoted speaker's own topic, which the cite doesn't show, so it stays unbound. Unset: an unbound one has no reading.
    */
   cite?: boolean;
+  /**
+   * The text is said into a conversation it does not hold, after a sentence of it (a reply the interpreter or the game
+   * spells and checks alone): its first sentence has a sentence right before it, so a sentence linker, a discourse hook
+   * or a polar word may open it (sentence-linkers.md#past-a-period). A short reply still needs the sentence itself, so
+   * it is checked after the line it answers. Unset: the text's first sentence opens a conversation.
+   */
+  afterSentence?: boolean;
 };
 
 /** What `parse()` returns: the sentence trees and, when asked, the discourse layer and the ambiguity and construction reports. */

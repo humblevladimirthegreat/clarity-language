@@ -3,9 +3,9 @@
 import { isGreeting, isNoKindFence } from "./ast-walk.js";
 import { isClauseAdverb } from "./classify.js";
 import { endsAt } from "./discourse-slots.js";
-import { isTopicCompound, isTopicSpan } from "./linkers.js";
+import { isTopicCompound, isTopicSpan, linkerEnglish } from "./linkers.js";
 import { actWord } from "./series.js";
-import type { Unit, SharedRecord, Utterance, Clause, NpCoord, BodyClause, LexWord } from "./types.js";
+import type { Unit, SharedRecord, Utterance, Clause, NpCoord, BodyClause, LexWord, LeftEdge } from "./types.js";
 
 /** A clause or island with a verb anywhere in its own units, its islands, or its clause list's members. */
 function hasVerb(units: Unit[]): boolean {
@@ -53,10 +53,40 @@ export function sentenceBeforeReply(
   const at = sentences.findIndex((s) => s.utteranceIndex === utteranceIndex && s.bodyIndex === bodyIndex);
   for (let i = at - 1; i >= 0; i--) {
     const s = sentences[i]!;
-    if (goodbyes.some((g) => g.utteranceIndex === s.utteranceIndex && g.bodyIndex === (s.bodyIndex ?? 0)) && endsAt("sentenceBefore", "goodbye")) return undefined;
+    if (endsWindow(goodbyes, s)) return undefined;
     if (hasClause(utterances, s)) return s;
   }
   return undefined;
+}
+
+/** A goodbye sentence, after which nothing reads the sentence before (the `sentenceBefore` row's goodbye cell). */
+function endsWindow(goodbyes: VerblessContext["goodbyes"], s: SentenceAt): boolean {
+  return goodbyes.some((g) => g.utteranceIndex === s.utteranceIndex && g.bodyIndex === (s.bodyIndex ?? 0)) && endsAt("sentenceBefore", "goodbye");
+}
+
+/**
+ * The sentence right before this one (the `sentenceBefore` row), which a sentence linker, a discourse hook or a polar word
+ * reads, whoever said it and whatever it is (sentence-linkers.md#past-a-period): none for a text's first sentence (a
+ * conversation's, or a quote's, whose words are parsed as a text of their own) and for the sentence after a goodbye.
+ */
+export function sentenceRightBefore(utterances: readonly Utterance[], goodbyes: VerblessContext["goodbyes"], utteranceIndex: number, bodyIndex?: number): SentenceAt | undefined {
+  const sentences = sentencesOf(utterances);
+  const at = sentences.findIndex((s) => s.utteranceIndex === utteranceIndex && (s.bodyIndex ?? 0) === (bodyIndex ?? 0));
+  const before = at > 0 ? sentences[at - 1]! : undefined;
+  return before && !endsWindow(goodbyes, before) ? before : undefined;
+}
+
+/**
+ * The words of a sentence that read the sentence right before it, in text order: its polar words and the discourse hooks
+ * at its front (the turn's edge, so its first sentence's), and its sentence linker: a published linker
+ * (sentence-linkers.md#sentence-linkers) or a join word that opens the sentence (sentence-linkers.md#continue-x). A topic
+ * word on `/x/` sets or returns to a topic (topic.md#topic) and a number on `/x/` numbers a point
+ * (number-roles.md), so neither is one of them.
+ */
+export function readsSentenceBefore(left: LeftEdge | undefined, body: BodyClause | undefined): LexWord[] {
+  const edge = left ? [...left.polars, left.hook, ...(left.moreHooks ?? [])] : [];
+  const linker = body?.linker && (linkerEnglish(body.linker) !== undefined || body.linker.family.kind === "joinMarker") ? body.linker : undefined;
+  return [...edge, linker].filter((word): word is LexWord => word !== undefined).sort((a, b) => (a.at ?? 0) - (b.at ?? 0));
 }
 
 /** `xal.`, `xam.`: a clause join with no clause in it (verb-and-stance-joins.md). */

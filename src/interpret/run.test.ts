@@ -118,7 +118,8 @@ describe("run: statements", () => {
       ["y-yes", undefined, "polar"],
       ["y-sleepy", "attitude", undefined],
     ] as const) {
-      const joined = (await say(toy(), `${word} | ${PAID}`))[0]!;
+      // *yes* reads the sentence right before it, so each is said after one.
+      const joined = (await say(toy(), PAID, `${word} | ${PAID}`))[1]!;
       assert.equal(joined.readings.length, 1, word);
       const one = joined.readings[0]!.reading;
       assert.ok(frame ? one.frames.some((f) => f.family === frame) : one.links.some((l) => l.kind === link), word);
@@ -129,11 +130,14 @@ describe("run: statements", () => {
     for (const gloss of ["y-yes", "y-no-soft"]) {
       const t = toy();
       const session = createSession(t.host, tables);
+      // With no sentence before it, *yes* or *no* is not a sentence.
+      assert.equal((await run(spell(gloss), session)).outcome, "parse");
+      await run(spell(PAID), session);
       const r = await run(spell(gloss), session);
       assert.equal(r.outcome, "ok", r.error ?? "");
       assert.deepEqual(r.readings.map((x) => x.force), ["statement"]);
-      assert.equal(session.log.entries.length, 1);
-      assert.equal(t.told.length, 1);
+      assert.equal(session.log.entries.length, 2);
+      assert.equal(t.told.length, 2);
     }
   });
 
@@ -609,6 +613,8 @@ describe("run: the loop probe (every frame family, turn boundaries)", () => {
         const label = `${what}, then ${after}`;
         const t = toy();
         const session = createSession(t.host, tables);
+        // *yes* and *no* read the sentence right before them, so the turn comes after one.
+        await run(spell(PAID), session);
         const r = await run(`${spell(move)}. ${spell(rest)}.`, session);
         assert.equal(r.outcome, "ok", `${label}: ${r.error ?? ""}`);
         assert.deepEqual(r.readings.map((x) => x.force), [force, "statement"], label);
@@ -616,8 +622,8 @@ describe("run: the loop probe (every frame family, turn boundaries)", () => {
         if (move === "y-yes" || move === "y-no") assert.ok(lone!.links.some((l) => l.kind === "polar"), label);
         assert.ok(!next!.frames.some((f) => f.family === "call" || f.family === "attitude"), label);
         assert.deepEqual(next!.links.map((l) => l.kind), link ? [link] : [], label);
-        assert.equal(session.log.entries.length, 1, label);
-        assert.equal(t.told.length, 2, label);
+        assert.equal(session.log.entries.length, 2, label);
+        assert.equal(t.told.length, 3, label);
         assert.equal(t.calls.length, 0, label);
       }
     }

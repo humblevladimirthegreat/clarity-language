@@ -81,8 +81,8 @@ describe("accounting guard: the drops it catches", () => {
       // R4d-2: a verdict on a fill question stays unused.
       [["yel zawan vowurol. xahom zawan veruvol."], ["noRow edge:force", "noRow edge:force"]],
       [["yel zar vowurol.", "yaol."], ["noRow edge:force", "unused edge:polar"]],
-      // B6b: a hook alone is left as a fragment.
-      [["ul ul."], ["fragment edge:hook"]],
+      // B6b: a hook alone after a sentence reads that sentence, so it is used.
+      [["zalazun veruvol.", "ul ul."], []],
     ];
     assert.deepEqual(
       cases.map(([texts]) => left(...texts)),
@@ -94,11 +94,11 @@ describe("accounting guard: the drops it catches", () => {
     assert.doesNotThrow(() => program("zazozon dugavalx grodol oel growal vayebel."));
   });
 
-  it("B6b: a table fragment, or the period form of a hinge condition, with no sentence before is not well formed", () => {
-    const texts = ["herom blarl.", "huxal blarl.", "zarx ar.", "thohem blarl. zalazun vezuyol."];
+  it("B6b: a table fragment, the period form of a hinge condition, or a hook alone, with no sentence before is not well formed", () => {
+    const texts = ["herom blarl.", "huxal blarl.", "zarx ar.", "thohem blarl. zalazun vezuyol.", "ul ul."];
     assert.deepEqual(
       texts.map((text) => logOf([text]).rejected.length),
-      [1, 1, 1, 1],
+      [1, 1, 1, 1, 1],
     );
   });
 
