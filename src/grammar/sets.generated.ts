@@ -50,6 +50,9 @@ export type ClosedLinkerMember =
   | "xugohum"
   | "xugorom";
 
+/** The members of the `closed.pointBackHook` set. */
+export type ClosedPointBackHookMember = "aer" | "aor" | "uer";
+
 /** The members of the `closed.polar` set. */
 export type ClosedPolarMember =
   | "yael"
@@ -73,7 +76,7 @@ export type ClosedPolarMember =
   | "yuor";
 
 /** The members of the `closed.pronoun` set. */
-export type ClosedPronounMember = "alen" | "awan" | "ayan" | "eyen" | "uwen";
+export type ClosedPronounMember = "alen" | "awan" | "awanx" | "ayan" | "ayanx" | "eyen" | "uwen" | "uwenx";
 
 /** The members of the `closed.stance` set. */
 export type ClosedStanceMember = "yam" | "yar" | "yer" | "yom" | "yor" | "yum" | "yur";
@@ -677,6 +680,7 @@ export type ParserWordXfamilyConstructionsMember =
 export type SetName =
   | "closed.discourseHook"
   | "closed.linker"
+  | "closed.pointBackHook"
   | "closed.polar"
   | "closed.pronoun"
   | "closed.stance"
@@ -802,6 +806,9 @@ export const GRAMMAR_SETS = {
   "closed.linker": {
     members: ["xahol", "xahom", "xavedam", "xevewom", "xezel", "xezem", "xugohul", "xugohum", "xugorom"],
   },
+  "closed.pointBackHook": {
+    members: ["aer", "aor", "uer"],
+  },
   "closed.polar": {
     members: [
       "yael", "yaem", "yaer", "yaol", "yaom", "yaor", "yem", "yoel", "yoem", "yoer", "yual", "yuam", "yuar", "yuel",
@@ -809,7 +816,7 @@ export const GRAMMAR_SETS = {
     ],
   },
   "closed.pronoun": {
-    members: ["alen", "awan", "ayan", "eyen", "uwen"],
+    members: ["alen", "awan", "awanx", "ayan", "ayanx", "eyen", "uwen", "uwenx"],
   },
   "closed.stance": {
     members: ["yam", "yar", "yer", "yom", "yor", "yum", "yur"],
