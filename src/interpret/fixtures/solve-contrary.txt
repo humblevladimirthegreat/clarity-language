@@ -1,0 +1,27 @@
+# Solver fixture: `uom` and its stance beside another word of yours (row 63; contrary-to.md#contrary-to-stance).
+# Format: each entry is a label line "@ <id>", then one Ageben sentence, then "= <English>". Lines starting with # are comments; blank lines separate entries.
+# Each claim is marked against the stance after `uom`, and the other word is read as it is without the pair.
+# co1 has an attitude beside it (row 54), co2 your own motive word (row 58) and co3 MIRATIVE (row 71): after each, ? yel zazozon vowurol. -> yes, ? yel zalazun vudurul. -> yes, ? yel zahelan vowurol. -> yes.
+# co4 has your own intention beside it (row 56), which claims no act: ? yel zalazun vowurol. -> unknown, ? zalazun thagom vowurol. -> yes.
+# In a question the pair stays the asker's, so it asks only about the claim: ? yel zazozon vowurol uom thagom. -> yes, ? yel zalazun vowurol uom thagom. -> unknown.
+# co5 has your own channel beside it (row 30): ? yel zahelan vudurul. -> yes. It is last, since a channel carries to the bare sentences after it.
+
+@ co1
+zazozon theguyom vowurol uom thagom.
+= Hopefully Azozon is walking, contrary to my plan.
+
+@ co2
+zalazun vudurul uom thagom thudathum blazozon.
+= Alazun left, contrary to my plan, and it harms Azozon's interests.
+
+@ co3
+zahelan vowurol uom thagom themem.
+= It turns out Ahelan is walking, contrary to my plan.
+
+@ co4
+zalazun vowurol uom thebam thagom.
+= I plan for Alazun to walk, contrary to what I was told.
+
+@ co5
+zahelan vudurul uom thagom thebam.
+= Ahelan left, contrary to my plan, so they say.

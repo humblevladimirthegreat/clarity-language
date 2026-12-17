@@ -16,7 +16,7 @@
 import { pool } from "./translate-conditions.js";
 import { accountReading, claimTerms, isEmptyClaim, name, plainView, str, termFrames } from "./translate-helpers.js";
 import { only } from "./translate-holder.js";
-import { readingPair } from "./translate-pairs.js";
+import { besidePair, readingPair } from "./translate-pairs.js";
 import type { Ctx, Frames, Why } from "./translate-types.js";
 import { readingParts, type Translator } from "./translate.js";
 import type { Detail, Frame, Reading, Term } from "./types.js";
@@ -76,7 +76,9 @@ export function motiveOf(reading: Reading, frames: Frames, ctx: Ctx, ownChannel:
   if (!f) return undefined;
   const bad: Why = { construction: f.construction, key: f.key, reason: "noRow" };
   // Rows 54 and 71: your attitude or MIRATIVE beside your own motive word goes to the notes (translate-holder.ts).
-  if (ownChannel || !only(frames, frames.holder ? ["motive", "holder", "channel"] : ["motive", "attitude", "mirative"]) || (ctx.wrap && !plainView(ctx.wrap))) return bad;
+  // Row 63: the `uom` pair beside it marks the claim, as it does alone.
+  if (ownChannel || !only(frames, frames.holder ? ["motive", "holder", "channel"] : ["motive", "attitude", "mirative", "zone"]) || (ctx.wrap && !plainView(ctx.wrap))) return bad;
+  if (frames.zone && besidePair(frames, f, frames.zone) === "noRow") return bad;
   if (frames.holder) {
     const held = readingPair(reading, frames, frames.holder, f);
     if (!frames.channel || held.over !== frames.holder || held.rule !== "rules" || readingPair(reading, frames, frames.channel, f).rule !== "data") return bad;

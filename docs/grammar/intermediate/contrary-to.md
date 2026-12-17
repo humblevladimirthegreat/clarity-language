@@ -26,7 +26,7 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #contrary-to-stance: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 9 pair-table rules, 20 grammar row cites (src/grammar/)
+- #contrary-to-stance: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 9 pair-table rules, 15 grammar row cites (src/grammar/)
 - #contrary-to-say: 5 grammar row cites (src/grammar/)
 - #channel-zone: 5 grammar row cites (src/grammar/)
 - #contrary-to-holder: 1 construction home, 5 grammar row cites (src/grammar/)
@@ -44,7 +44,7 @@ English *contrary to the plan*, *against the rules*, and *contrary to what I was
 stamp: #contrary-to-stance | rows 90cd9f078a3a | prose 4c65841739a5 | confirmed by agent 2026-12-17, prose changed
 rows: 9 (src/grammar/residue/contrary.ts)
 family contrary | seat body | order text | forms hookJob:zone/clause
-  composes with: stance.may
+  composes with: stance.may, force, stance.channel, intention, attitude, sake, mirative
   in a short reply: carried
   boundary: outerFrames
 row sentence.hookUnit.zone | placement | allowed
@@ -57,12 +57,6 @@ row sentence.hookUnit.zone | placement | allowed
   also cites: contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#contrary-to-say, contrary-to.md#contrary-to-say
   accept: zazozon vowurol uom thagom.
   reject: zazozon vowurol uom thomam. (zoneKind)
-pair contrary over force: no solver row
-pair contrary over stance.channel: no solver row
-pair contrary over intention: no solver row
-pair contrary over attitude: no solver row
-pair contrary over sake: no solver row
-pair contrary over mirative: no solver row
 pair attitude over sake: data-driven
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
@@ -114,6 +108,8 @@ Only the stance right after `uom` is what the event goes against. A stance anywh
 > z-Azozon | v-walk | [contrary-to | th-plan-itinerary] | th-MAY
 >
 > "Azozon may be walking, contrary to my plan."
+
+Any other comment of yours on the whole claim works the same way beside the pair, such as a channel, a [speaker attitude](/feelings#speaker-attitude), or a sake word on the clause: it still says what it says about the claim, and the event still goes against the stance after `uom`. So `zazozon theguyom vowurol uom thagom.` is *hopefully Azozon is walking, contrary to my plan*.
 
 `uom` and its stance may also come before a fence, as in `uom thagom zual godozel vowurol.`, and they still go with each member, just as they do after the fence.
 

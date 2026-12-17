@@ -659,8 +659,9 @@ export class Translator {
     // Row 67: RESIDUE claims the event as row 1 does, with `residue(T)` beside it (`headRules`), so the claim keeps no wrap.
     if (wrapped.kind === "climate" && wrapped.name === "residue") return wrapped;
     const combination = { construction: "frameCombination", reason: "noRow" };
-    // R4b-2: *because* runs inside a holder's own view, never under a say word.
-    if (frames.zone || (frames.because && (wrapped.kind !== "view" || wrapped.say))) return combination;
+    // R4b-2: *because* runs inside a holder's own view, never under a say word. Row 63: the `uom` pair stands beside
+    // your own intention, and under no other wrap.
+    if ((frames.zone && !(wrapped.kind === "intention" && !wrapped.holder)) || (frames.because && (wrapped.kind !== "view" || wrapped.say))) return combination;
     // R3-6: the holder covers its own MAY. R4b-27 (D6): so does a carried holder (holder.md#naming-a-holder), on a
     // plain claim only, as the holder's own MAY is.
     const carriedMay = !!frames.may && !frames.holder && wrapped.kind === "view" && !wrapped.say;
@@ -1019,11 +1020,12 @@ export class Translator {
 
   /**
    * R2-1 row 9, R2-11: the act is still your claim, marked against its zone; a say-word zone claims its say word.
-   * R4b-9: beside MAY the mark needs the act; R4b-12: on a universal, each member's.
+   * R4b-9: beside MAY the mark needs the act, and so it does beside your intention, which claims no act; R4b-12: on a
+   * universal, each member's.
    */
   headAgainst(reading: Reading, ctx: Ctx, h: Head, zone: Zone, body: Literal[]): void {
     const plain = { ...ctx, choice: false };
-    this.rule(plain, `against(${lit(h)},${zone.term})`, ctx.choice ? [{ atom: `holds(${lit(h)})`, premise: lit(h) }] : body);
+    this.rule(plain, `against(${lit(h)},${zone.term})`, ctx.choice || ctx.wrap?.kind === "intention" ? [{ atom: `holds(${lit(h)})`, premise: lit(h) }] : body);
     if (zone.say) this.rule(plain, wrapText(zone.say, lit(h)), []);
     if (zone.say?.answer === "u") poolClaim(this, reading, h.text, h.claim, -1);
   }
@@ -1542,7 +1544,7 @@ export class Translator {
 
 /** R4c-8: the channel a bare sentence is carried to, which makes it row 1 too. */
 function carriedChannelOf(reading: Reading): Link | undefined {
-  return reading.frames.every((f) => f.key === "slot:newMember" || f.key === "edge:vocative" || statementAct(f) || !!CLIMATES[f.key] || f.key === "overlay:mirative:th") && !reading.links.some((l) => l.kind === "carriedFrame" && l.key === "carry:holder") ? reading.links.find((l) => l.kind === "carriedFrame" && l.key === "carry:channel") : undefined;
+  return reading.frames.every((f) => f.key === "slot:newMember" || f.key === "edge:vocative" || statementAct(f) || !!CLIMATES[f.key] || f.key === "overlay:mirative:th" || f.key === "hookJob:zone") && !reading.links.some((l) => l.kind === "carriedFrame" && l.key === "carry:holder") ? reading.links.find((l) => l.kind === "carriedFrame" && l.key === "carry:channel") : undefined;
 }
 
 /**

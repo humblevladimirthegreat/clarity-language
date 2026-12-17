@@ -119,7 +119,8 @@ const afterSource = (frame: Frame, reading: Reading): boolean =>
 /** The reasoned channels, which take grounds after `blarl`: CLUES, PATTERN, DEDUCED (evidentiality.md#evidence-clause). */
 const reasoned = (frame: Frame): boolean => ["CLUES", "PATTERN", "DEDUCED"].includes(glossBase(frame));
 
-const contraryToStance = (frame: Frame): boolean => {
+/** Contrary to a stance: what follows `uom` is a stance word or an intention adverb only (no say word, no holder). */
+export const contraryToStance = (frame: Frame): boolean => {
   const inner = frame.inner ?? [];
   return inner.length > 0 && inner.every((f) => f.family === "stance" || f.family === "intention");
 };

@@ -1,7 +1,8 @@
 // The rows of contrary-to.md and mirative.md: what the engines do today (filled in P2 of grammar-tables-knowing-frames).
 // The scope stage fills the `contrary` and `mirative` profiles and frame keys from these rows (scope-profiles.ts,
 // scope.ts), its commute with a stance or intention elsewhere from the row's `operand`; the solver's pair guards read
-// this file (translate-pairs.ts), and its zone check stays code (translate.ts `zoneOk`).
+// this file (translate-pairs.ts), and its zone check stays code (translate.ts `zoneOk`). Which words of yours the `uom`
+// pair stands beside is the `contrary` family row's `composesWith` (translate-holder.ts, translate-sake.ts).
 import type { GrammarFile } from "../types.js";
 
 export const grammar = {
@@ -37,7 +38,8 @@ export const grammar = {
           title: "Contrary to a stance: `uom` and the stance the event goes against",
           keys: "`hookJob:zone` (frame:contrary) with one channel, PLAN, WANT, DECISION, hope or say word inside, or a holder on a channel or an intention",
           anchors: "`contrary-to.md#contrary-to-stance`",
-          program: "`holds(against(T, Z)) :- on(Id).` beside the claim `holds(T)`, `Z` the zone's term: `plan(W)`, `want(W)` or `decision(W)` by the key (`ZONE_INTENTIONS`), `hope(W)` for `theguyom` (`zazozon vowurol uom theguyom.`: `against(owuro(z(azozo)),hope(sp(\"a\")))`), `channel(C, W)` for a channel, `say(..)` for a say word; `W` the speaker, or the holder's term. A holder with no channel or intention after it, a second stance inside, and a channel with grounds after `blarl` (`uom theyom blarl …`) stay left",
+          program:
+            "`holds(against(T, Z)) :- on(Id).` beside the claim `holds(T)`, `Z` the zone's term: `plan(W)`, `want(W)` or `decision(W)` by the key (`ZONE_INTENTIONS`), `hope(W)` for `theguyom` (`zazozon vowurol uom theguyom.`: `against(owuro(z(azozo)),hope(sp(\"a\")))`), `channel(C, W)` for a channel, `say(..)` for a say word; `W` the speaker, or the holder's term. A holder with no channel or intention after it, a second stance inside, and a channel with grounds after `blarl` (`uom theyom blarl …`) stay left. **Beside another word of yours** the pair is written the same way and the word is read as it is without the pair: your own channel, stated or carried, goes to the notes (row 30, `zazozon vowurol uom thagom thebam.`), as do an attitude (row 54, `zazozon theguyom vowurol uom thagom.`) and MIRATIVE (row 71, `zazozon vowurol uom thagom themem.`), and your own motive word adds row 58's term (`zazozon vowurol uom thagom thudathum blalazun.`). Beside your own intention (row 56, `zazozon vowurol uom thebam thagom.`) no act is claimed, so the mark needs the act, as it does beside MAY: `holds(plan(T))` and `holds(against(T, Z)) :- holds(T), on(Id).` A question with `uom` and a channel or an intention after it asks only about the claim (`yel zazozon vowurol uom thagom.`), since the pair stays the asker's; with a say word, hope or a holder after `uom` the question is beyond. A command with it (`yol vowurol uom thagom.`) claims nothing, as any command, so the solver writes nothing for it: the host passes the pair through (`PASS_THROUGH`, `host.ts`)",
         },
       },
       status: "allowed",
@@ -49,6 +51,7 @@ export const grammar = {
           anchor: "contrary-to.md#contrary-to-stance",
           quote: "A stance anywhere else in the clause, MAY or a plan alike, still applies to the claim on its own, so neither it nor the `uom` pair covers the other, whichever comes first",
         },
+        { anchor: "contrary-to.md#contrary-to-stance", quote: "it still says what it says about the claim, and the event still goes against the stance after `uom`." },
         { anchor: "contrary-to.md#contrary-to-stance", quote: "The word after `uom` has to say something the event can go against, such as a plan." },
         { anchor: "contrary-to.md#contrary-to-stance", quote: "Hope is the one attitude that follows `uom`: *luckily* (`tholezem`) can't follow it." },
         { anchor: "contrary-to.md#contrary-to-stance", quote: "Hope says the outcome was still open when you hoped, so the walk is the outcome you hoped would not happen." },
@@ -69,6 +72,11 @@ export const grammar = {
         "yol vowurol uom thagom.",
         "yel zazozon vowurol uom thagom.",
         "zazozon vowurol uom thagom thomam.",
+        "zazozon vowurol uom thagom thebam.",
+        "zazozon vowurol uom thebam thagom.",
+        "zazozon theguyom vowurol uom thagom.",
+        "zazozon vowurol uom thagom thudathum blalazun.",
+        "zazozon vowurol uom thagom themem.",
         "uom thagom zual godozel vowurol.",
         "zazozon vowurol uom thebam.",
         "zazozon vowurol uom thabem.",
@@ -138,7 +146,7 @@ export const grammar = {
           keys: "`overlay:mirative:th` (frame:mirative)",
           anchors: "`mirative.md#mirative`",
           program:
-            "The row the claim takes without the word, with MIRATIVE in `Translation.notes`: row 1 alone (`zalazun themem vudurul.`), row 30 beside your own channel, stated or carried (`zalazun thugem themel vowurol.`), row 54 beside an attitude (`zazozon theguyom themem vowurol.`), row 58 beside your own motive word (`zazozon themem vowurol thudathum blalazun.`). A question with it asks only about the claim (`yel themem vowurol zazozon.`), since the surprise stays the asker's. With a holder, stated or carried, the surprise is the holder's, which has no row; beside any other frame it stays left",
+            "The row the claim takes without the word, with MIRATIVE in `Translation.notes`: row 1 alone (`zalazun themem vudurul.`), row 30 beside your own channel, stated or carried (`zalazun thugem themel vowurol.`), row 54 beside an attitude (`zazozon theguyom themem vowurol.`), row 58 beside your own motive word (`zazozon themem vowurol thudathum blalazun.`), row 63 beside `uom` and its stance (`zazozon vowurol uom thagom themem.`). A question with it asks only about the claim (`yel themem vowurol zazozon.`), since the surprise stays the asker's. With a holder, stated or carried, the surprise is the holder's, which has no row; beside any other frame it stays left",
         },
       },
       status: "allowed",
@@ -196,8 +204,11 @@ export const grammar = {
       inShortReply: "carried",
       // MAY elsewhere in the clause still applies to the claim: `holds(may(E))` beside `against(E, plan(..))` (`zoneOk`,
       // translate.ts, one of MAY, a hinge, a universal or a restrictor). The scope stage's commute with the whole `stance`
-      // family is the row's `operand`.
-      composesWith: ["stance.may"],
+      // family is the row's `operand`. Solver row 63 also stands beside your own channel, your own intention, an
+      // attitude, your own motive word and MIRATIVE, each read as it is without the pair. With an act word: a question
+      // asks only about the claim (`prepare`, solve-questions.ts), and a command, which claims nothing, is the host's
+      // (`PASS_THROUGH`, host.ts), as every command is; the solver has no row for a question or command turn itself.
+      composesWith: ["stance.may", "force", "stance.channel", "intention", "attitude", "sake", "mirative"],
     },
     {
       family: "mirative",
@@ -216,53 +227,10 @@ export const grammar = {
       composesWith: ["force", "stance.channel", "attitude", "sake"],
     },
   ],
-  // The pairs the solver leaves (decision 4 of the plan): each is `noRow` as found, and the missing solver row is logged
-  // in rs2.md. The scope stage derives their order from the families' `remark` (escape each other, or escape the act
-  // word), which does not name a pair for coverage, so these rows do.
+  // The scope stage derives the order of two remarks from the families' `remark` (escape each other, or escape the act
+  // word), which does not name a pair for coverage; the families' `composesWith` names the pairs the solver reads, and
+  // this row the one pair that is neither family's.
   pairExceptions: [
-    {
-      // A command or a question with `uom`: `left noRow edge:force`.
-      over: "contrary",
-      under: "force",
-      rules: "noRow",
-      cite: { anchor: "contrary-to.md#contrary-to-stance" },
-    },
-    {
-      // A channel elsewhere in a zone clause: `left noRow overlay:evidential:th`.
-      over: "contrary",
-      under: "stance.channel",
-      rules: "noRow",
-      cite: { anchor: "contrary-to.md#contrary-to-stance" },
-    },
-    {
-      // PLAN, WANT or DECISION elsewhere in a zone clause: `left noRow overlay:plan:th` (the intention slot fits alone,
-      // translate-holder.ts). The scope commute is the family row's `operand`.
-      over: "contrary",
-      under: "intention",
-      rules: "noRow",
-      cite: { anchor: "contrary-to.md#contrary-to-stance" },
-    },
-    {
-      // A speaker attitude beside `uom`: `left noRow slot:th` (the attitude slot fits alone, translate-holder.ts).
-      over: "contrary",
-      under: "attitude",
-      rules: "noRow",
-      cite: [{ anchor: "contrary-to.md#contrary-to-stance" }, { anchor: "mirative.md#mirative" }],
-    },
-    {
-      // A sake word beside `uom`: `left noRow lexReading:sake`.
-      over: "contrary",
-      under: "sake",
-      rules: "noRow",
-      cite: [{ anchor: "contrary-to.md#contrary-to-stance" }, { anchor: "mirative.md#mirative" }],
-    },
-    {
-      // MIRATIVE has no solver row: `left noRow overlay:mirative:th`.
-      over: "contrary",
-      under: "mirative",
-      rules: "noRow",
-      cite: [{ anchor: "contrary-to.md#contrary-to-stance" }, { anchor: "mirative.md#mirative" }],
-    },
     {
       // Anchored on both pages, though neither family is this file's: in `zazozon theguyom vowurol thudathum blalazun.`
       // the attitude is data beside the claim and its motive term, in `Translation.notes` as row 54 writes it, and the
