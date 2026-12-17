@@ -470,6 +470,9 @@ const ROWS: Row[] = [
   // The sentence after a speech verb or a stand-in is a clause of its own, and so is a hook's noun the hook's.
   { invalid: "zazozon vowurol zalazun vehohel zahelan veruvol.", rejection: "joinlessRun", valid: "zazozon vaorn zalazun vehohel." },
   { invalid: "zazozon vayebel dodozel zahelan vehohel.", rejection: "joinlessRun", valid: "zazozon vayebel darn zahelan vehohel." },
+  // The sentence after a speech-act verb is its `/d/`, and the person told goes before the verb (stand-in-roles.md#speech-act-verbs).
+  { invalid: "zazozon dodozel varn zalazun vehohel.", rejection: "joinlessRun", valid: "zazozon varn zalazun vehohel." },
+  { invalid: "zazozon varn balazun zalazun vehohel.", rejection: "standInVerbRecipient", valid: "zazozon balazun varn zalazun vehohel." },
   { invalid: "zazozon vezuyol balazun dodozel bahelan.", rejection: "joinlessRun", valid: "zazozon ol blalazun vezuyol ol blahelan." },
   // Inside a dependent clause and a clause-join member too.
   { invalid: "zazozon vozuyel thahum blarl zalazun vowurol zahelan vehohel.", rejection: "joinlessRun", valid: "zazozon vozuyel thahum blarl zalazun vowurol." },

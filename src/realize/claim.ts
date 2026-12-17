@@ -312,7 +312,13 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   }
   const after = [...bare.flatMap(piece), ...placed.filter((_, i) => roles[i] === "b").flatMap(piece)];
   // A verb that takes the following sentence as its content (stand-in-roles.md#speech-act-verbs) keeps it for after the body.
-  const verbWords = (term: MeaningTerm): string => standIns.verb(term, tables) ?? verbTerm(term, tables, style);
+  let holdsSentence = false;
+  const verbWords = (term: MeaningTerm): string => {
+    const kept = standIns.trailing.length;
+    const words = standIns.verb(term, tables);
+    holdsSentence ||= standIns.trailing.length > kept;
+    return words ?? verbTerm(term, tables, style);
+  };
   const withShared = (words: string): string => {
     if (shared === undefined && !sharedAdverbs.size) return words;
     if ((shared !== undefined && !claim.roles[shared]) || !words.endsWith("]")) throw noRule(`a verbShared link on a /${shared ?? "h"}/ part the verb list does not take`);
@@ -344,10 +350,12 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   const core: Partial<Record<BodyPosition, readonly string[]>> = { askedFirst, lead, blankPredicate, standInClause: standIns.trailing };
   // The roles before the verb (the subject's and object's rows name one position: they are one group), the verb, the
   // predicate and the roles after it go where their rows place them.
-  placeAt(core, BODY_POSITIONS, ["sentence.unit.zCoord", "sentence.unit.dCoord"], before);
+  // The person told goes before a speech-act verb that holds its sentence: the sentence starts right after the verb
+  // (stand-in-roles.md#speech-act-verbs; the row `standInVerbRecipient`).
+  placeAt(core, BODY_POSITIONS, ["sentence.unit.zCoord", "sentence.unit.dCoord"], holdsSentence ? [...before, ...after] : before);
   placeAt(core, BODY_POSITIONS, ["sentence.unit.vpCoord"], verb);
   placeAt(core, BODY_POSITIONS, ["sentence.unit.predicate"], predicate);
-  placeAt(core, BODY_POSITIONS, ["sentence.unit.bCoord"], after);
+  placeAt(core, BODY_POSITIONS, ["sentence.unit.bCoord"], holdsSentence ? [] : after);
   const context: BodyContext = { slots, said, early, framedEarly, late, hinges, says, details: front.length ? { ...details, before: [] } : details, front, asked, writers, carrying, restMarks, withAttached, order };
   const fill = (position: BodyPosition): readonly string[] => {
     const filled = core[position] ?? bodyPieceTable()[position]?.(context);

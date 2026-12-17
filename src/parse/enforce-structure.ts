@@ -5,7 +5,7 @@ import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarS
 import { enforceRetiredHUnit } from "./enforce-retired.js";
 import { enforceAfterRow, enforceWordRow, type Placed, enforceAt, enforceCount, enforcePlacementRow, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, rowPredicate } from "./enforce-rows.js";
 import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
-import { ConstructionError } from "./enforce.js";
+import { ConstructionError, firstWord } from "./enforce.js";
 import { nextUnit } from "./hook-jobs.js";
 import { bodySign } from "./number-body.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun } from "./resolve.js";
@@ -410,6 +410,17 @@ export function enforceDependentContent(clause: Clause): void {
   throw new ConstructionError("dependentStanceOnly", `${dependent.orodo.raw} ${words}`);
 }
 
+/**
+ * The sentence after a speech-act verb starts right after the verb, where a plain `/b/` would read as the verb's
+ * own: the person told goes before the verb, as before any stand-in (stand-in-roles.md#speech-act-verbs; D-100).
+ */
+export function enforceVerbContent(clause: Clause): void {
+  const dependent = clause.dependent;
+  if (dependent?.orodo.pos !== "v") return;
+  const first = dependent.clause.units[0];
+  if (first?.kind === "np" && first.coord.level === "b") throw new ConstructionError("standInVerbRecipient", `${dependent.orodo.raw} ${firstWord(first)}`);
+}
+
 function sameRoleNps(prev: Unit | undefined, next: Unit | undefined): boolean {
   return prev?.kind === "np" && next?.kind === "np" && prev.coord.level === next.coord.level;
 }
@@ -607,6 +618,7 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
           enforceUnitsRow("islandClauseWhole", "clause", node.clause.units);
           enforceUnitList(node.clause.units, tables);
           enforceDependentContent(node.clause);
+          enforceVerbContent(node.clause);
           enforceKindSingular(node.clause);
           enforceScope("clause", clauseScopeWords(node.clause), tables);
           // At the end of a clause: its last unit, when it is a hook (a clause a join follows meets `beforeJoin` first).

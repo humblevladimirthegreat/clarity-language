@@ -175,8 +175,10 @@ describe("translate: encoding", () => {
     assert.doesNotMatch(t.program, /^holds\(ehohe\(/m, "the content is not claimed");
     assert.match(program("zalazun vehohel.", "zazozon varn darth.").program, /^holds\(varn\(z\(azozo\),d\(cl\(ehohe\(z\(alazu\)\)\)\)\)\) :- on\("t:0\.1"\)\.$/m);
     assert.match(program("zazozon balazun vorn zahelan vehohel.").program, /^holds\(vorn\(z\(azozo\),d\(cl\(ehohe\(z\(ahela\)\)\)\),b\(alazu\)\)\) :- /m);
-    // A `/d/` of its own beside the content has no row.
-    assert.deepEqual(program("zazozon dodozel varn zalazun vehohel.").left.map((l) => `${l.reason} ${l.key}`), ["noRow slot:dependent"]);
+    // The sentence starts right after the verb, with or without a `/z/`.
+    const paid = program("zazozon varn varal balazun.");
+    assert.deepEqual(paid.left, []);
+    assert.match(paid.program, /^holds\(varn\(z\(azozo\),d\(cl\(ara\(b\(alazu\)\)\)\)\)\) :- on\("t:0\.0"\)\.$/m);
   });
 
   it("R1-2: no K with a verb denies the head; with no verb the kind itself clashes", () => {

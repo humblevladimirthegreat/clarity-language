@@ -45,8 +45,13 @@ import {
   JoinH,
   JoinTh,
   JoinV,
+  JoinX,
   JoinZ,
   Linker,
+  Period,
+  Polar,
+  Force,
+  IslandEdge,
   Odo,
   OdoB,
   OdoD,
@@ -57,8 +62,10 @@ import {
   ItemHook,
   SameRolePair,
   V,
+  VPlain,
   VPlainEnd,
   VPlainMore,
+  VStandIn,
   JoinVEnd,
   JoinVMore,
   Vocative,
@@ -230,6 +237,15 @@ export const CONTEXT_PASSES: readonly ContextPass[] = [
   { name: "itemHook", run: eachToken((tokens, i) => (isItemHookAt(tokens, i) ? ItemHook : undefined)) },
   // Before `verbEnd`: a verb after a stand-in starts the next sentence, so it joins no verb list of the main clause.
   { name: "namedStandIn", run: eachToken(namedStandInTypeAt) },
+  {
+    // Left to right: a verb after a speech-act verb's stand-in starts the next sentence, so it sees that verb as retyped.
+    name: "verbStandIn",
+    run: (tokens) => {
+      const out: IToken[] = [];
+      for (const [i, token] of tokens.entries()) out.push(retype(token, verbStandInTypeAt(token, out, tokens.slice(i + 1))));
+      return out;
+    },
+  },
   { name: "verbEnd", run: eachToken(verbTypeAt) },
   { name: "hRun", run: eachToken(hListTypeAt) },
   { name: "gRun", run: eachToken(gListTypeAt) },
@@ -368,6 +384,34 @@ function namedStandInTypeAt(tokens: IToken[], at: number): TokenType | undefined
   return list ? undefined : NP_HEAD[level].standIn;
 }
 
+/** The words that end the clause a word stands in: nothing past one of them is that clause's. */
+const CLAUSE_END = [Period, JoinX, IslandEdge, Force, Polar, Vocative, Interjection, Linker];
+
+/**
+ * A named stand-in on `/v/` (`varn`, `vaorn`) with a sentence after it: that sentence is its content, so the verb
+ * takes the stand-in type and ends the main clause as `darl` does, and the sentence starts right after it, on any word
+ * (stand-in-roles.md#speech-act-verbs). A sentence follows when a subject comes right after the verb, or a verb comes
+ * later in the clause. On a verb list the word is one of the list's verbs: a verb or a `/v/` join stands before it, or
+ * a `/v/` join closes the verbs from it on. With no sentence after it, the words after it are its own
+ * (`zazozon vaorn darth.`).
+ */
+function verbStandInTypeAt(token: IToken, before: IToken[], after: IToken[]): TokenType | undefined {
+  const word = token.payload as LexWord | undefined;
+  if (token.tokenType !== VPlain || word?.reading !== "standInNamed" || isVerbListAt(before)) return undefined;
+  // The verbs from this one on, each past its item words, then the join that would close them as a list.
+  let next = 0;
+  for (;;) {
+    while (after[next] && tokenIs(after[next]!, ...VP_ITEM_MATERIAL)) next += 1;
+    if (!after[next] || !tokenIs(after[next]!, V)) break;
+    next += 1;
+  }
+  if (after[next] && tokenIs(after[next]!, JoinV)) return undefined;
+  const end = after.findIndex((other) => tokenIs(other, ...CLAUSE_END));
+  const clause = end < 0 ? after : after.slice(0, end);
+  const subject = skipNpPackage(clause, 0, "z") !== undefined;
+  return subject || clause.some((other) => tokenIs(other, V)) ? VStandIn : undefined;
+}
+
 /** The word a `gl-` adjective leans on, by token type ({@link GGlBefore}). */
 const GL_TARGET_HEADS: [GlTarget, TokenType[]][] = [
   ["Z", [Z, OdoZ, WritingSpanZ]],
@@ -501,7 +545,8 @@ function hostedType(token: IToken, before: IToken[], after: IToken[]): TokenType
 /**
  * The words a verb list's item may hold before its verb (verb-and-stance-joins.md#vp-clause-forms): its `/d/`, `/b/` and
  * `/h/` phrases and lists, with what describes them. A shared adverb after a `/v/` join is crossed too. A stand-in is
- * not: it ends the main clause, so a verb after it starts the next sentence (dependents.md#dependent-clauses).
+ * not: it ends the main clause, so a verb after it starts the next sentence (dependents.md#dependent-clauses), and
+ * neither is a speech-act verb that holds its sentence ({@link VStandIn}).
  */
 const VP_ITEM_MATERIAL = [
   D, B, WritingSpanD, WritingSpanB, TagD, TagB, JoinD, JoinB, ItemHook, HookHosting, Bar, HScale, BScale, Factor,
@@ -517,13 +562,13 @@ export function isVerbListAt(before: IToken[]): boolean {
   while (before[i] && tokenIs(before[i]!, ...VP_ITEM_MATERIAL)) i -= 1;
   // A verb blank in a same-role pair (`abam var`) is a unit of its own, not a list's join.
   if (before[i - 1]?.tokenType === SameRolePair) return false;
-  return !!before[i] && tokenIs(before[i]!, V, JoinV);
+  return !!before[i] && before[i]!.tokenType !== VStandIn && tokenIs(before[i]!, V, JoinV);
 }
 
 /** A verb or `/v/` join with another verb after it, past only item material, is `…More` ({@link VPlainMore}). */
 function verbTypeAt(tokens: IToken[], at: number): TokenType | undefined {
   const token = tokens[at]!;
-  if (!tokenIs(token, V, JoinV)) return undefined;
+  if (!tokenIs(token, V, JoinV) || token.tokenType === VStandIn) return undefined;
   let next = at + 1;
   while (tokens[next] && tokenIs(tokens[next]!, ...VP_ITEM_MATERIAL)) next += 1;
   const more = !!tokens[next] && tokenIs(tokens[next]!, V);

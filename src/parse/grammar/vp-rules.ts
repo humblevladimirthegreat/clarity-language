@@ -5,6 +5,7 @@ import {
   HostedB,
   VPlainEnd,
   VPlainMore,
+  VStandIn,
   JoinVEnd,
   JoinVMore,
   WBefore,
@@ -57,6 +58,14 @@ export function defineVpRules(p: GrammarParser): void {
     p.OPTION(() => {
       p.CONSUME(HostedB, { LABEL: "B" });
     });
+  });
+
+  /**
+   * A speech-act verb with its sentence after it ({@link VStandIn}): a verb phrase of one verb, which ends the main
+   * clause, so the unit chain starts again after it (stand-in-roles.md#speech-act-verbs).
+   */
+  p.vpStandIn = p.RULE("vpStandIn", () => {
+    p.CONSUME(VStandIn, { LABEL: "V" });
   });
 
   /**

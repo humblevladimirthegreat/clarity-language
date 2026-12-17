@@ -247,7 +247,7 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
   // Last, so a narrower rule names the sentence first.
   visitResult(result, {
     enter(node) {
-      if (node.kind === "clause") enforceOnePerRole(node.clause.units);
+      if (node.kind === "clause") enforceOnePerRole(node.clause.units, node.clause.dependent?.orodo);
       if (node.kind === "island") enforceOnePerRole(node.island.units);
       if (node.kind === "vp") for (const part of node.coord.parts) for (const item of part.itemUnits ?? []) enforceOnePerRole(item.units);
     },
@@ -262,21 +262,25 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
  * refuses one with other words between the two: a list with no join, or a new clause with no period or `/x/` join. A
  * phrase right after a hook belongs to its hook, so it is not counted (`zazozon ol balazun vezuyol ol bahelan.`), unless
  * the hook takes none: after a point-back `-r` or a discourse hook it is the clause's own (`zazozon vowurol er veruvol.`).
+ * `standIn` is the word the clause's dependent hangs on: the sentence after a speech-act verb is that verb's `/d/`, so
+ * a `/d/` phrase beside the verb is a second one (stand-in-roles.md#speech-act-verbs).
  */
-export function enforceOnePerRole(units: Unit[]): void {
+export function enforceOnePerRole(units: Unit[], standIn?: LexWord): void {
   const filled = new Map<string, Unit>();
+  const holder = standIn?.pos === "v" ? standIn : undefined;
   units.forEach((unit, i) => {
     const slot = unit.kind === "np" ? unit.coord.level : unit.kind === "vp" ? "v" : undefined;
     const before = units[i - 1];
     if (!slot || (before?.kind === "hook" && before.job !== "resume" && before.job !== "discourse")) return;
     const first = filled.get(slot);
     if (first) throw new ConstructionError("joinlessRun", `${firstWord(first)} … ${firstWord(unit)}`);
+    if (slot === "d" && holder) throw new ConstructionError("joinlessRun", `${firstWord(unit)} … ${holder.raw}`);
     filled.set(slot, unit);
   });
 }
 
 /** The first word of a unit, as written. */
-function firstWord(unit: Unit): string {
+export function firstWord(unit: Unit): string {
   let first: LexWord | undefined;
   const see = (word: LexWord): void => {
     if (first === undefined || (word.at ?? Infinity) < (first.at ?? Infinity)) first = word;

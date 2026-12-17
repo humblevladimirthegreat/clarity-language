@@ -101,7 +101,11 @@ function hasSubjectStart(unit: Unit | undefined): boolean {
   return unit?.kind === "np" && unit.coord.level === "z";
 }
 
-/** A sentence starts at `next`, the unit after a named stand-in `word`: at its subject, or at its verb when the content type needs none. */
+/**
+ * A sentence starts at `next`, the unit after a named stand-in noun `word`: at its subject, or at its verb when the
+ * content type needs none. A speech-act verb's sentence starts right after the verb, on any unit (`markContext`
+ * settles that one follows, and the build marks the verb a stand-in).
+ */
 function startsContent(word: LexWord, next: Unit | undefined): boolean {
   return hasSubjectStart(next) || (next?.kind === "vp" && allowsImpliedSubject(word));
 }
@@ -306,7 +310,7 @@ function splitUnits(resolved: Unit[]): Clause {
   for (let i = 0; i < resolved.length - 1; i++) {
     const host = verbalDependentIn(resolved[i]!);
     const next = resolved[i + 1];
-    if (!host || !startsContent(host.word, next)) continue;
+    if (!host || !(host.word.reading === "standIn" || startsContent(host.word, next))) continue;
     const dependentWord = { ...host.word, reading: "standIn" as const };
     if (host.stacked) {
       const lastPart = host.coord.parts.at(-1)!;
@@ -619,7 +623,8 @@ function buildVpCoord(cst: CstNode): VpCoord {
         const verb = verbs.filter((v) => v.startOffset < b.startOffset).at(-1)!;
         return { verb: lexWordFromToken(verb), hosted: { bound: lexWordFromToken(b) } };
       });
-      const items = verbs.map(lexWordFromToken);
+      // A speech-act verb whose sentence follows is its stand-in (`vpStandIn`), which `splitUnits` splits the clause at.
+      const items = verbs.map(lexWordFromToken).map((verb) => (part.name === "vpStandIn" ? { ...verb, reading: "standIn" as const } : verb));
       const itemUnits = groupItemUnits(vpItemNodes(part), verbs, items);
       const built = {
         items,
