@@ -381,6 +381,9 @@ export function refillId(epic: string, date: string, taken: Iterable<string> = [
   return id;
 }
 
+/** The standing epic of small fixes, whose **Source:** file `follow-ups-prune` prunes and `--clusters` reads. */
+export const FOLLOW_UPS_EPIC = epicFile("follow-ups.md");
+
 /** The fewest items naming one source file that make a cluster (`backlog.md#follow-ups-refill`). */
 export const CLUSTER_MIN = 3;
 

@@ -27,7 +27,7 @@ import { type AgentDecision, decisionLines, parseDecisions, reviewGroups, revert
 import { writeRefill } from "./lib/backlog-refill.ts";
 import type { Who } from "./lib/backlog-record.ts";
 import { refineReport } from "./lib/backlog-refine.ts";
-import { CLUSTER_MIN, epicKinds, followUpClusters, type Kind, pruneQuotedItems, REFILL_KIND, staleItems } from "./lib/backlog-standing.ts";
+import { CLUSTER_MIN, epicKinds, FOLLOW_UPS_EPIC, followUpClusters, type Kind, pruneQuotedItems, REFILL_KIND, staleItems } from "./lib/backlog-standing.ts";
 import { type BackupOutcome, backupStore, restoreStore, storePath } from "./lib/backlog-store-backup.ts";
 import { stateOf, storeFor } from "./lib/backlog-store-for.ts";
 import { clip } from "./lib/build-output.ts";
@@ -49,8 +49,6 @@ import { migrateToStore } from "./lib/backlog-migration-views.ts";
 import { md, p, queueLines, nextLines, urgentLines, readyLines, showJson, showLines, graphLines } from "./lib/backlog-views.ts";
 import { type BacklogArgs, backlogArgs, cli, type Key, parseArgs, type Subject } from "./lib/backlog-cli.ts";
 
-/** The standing epic of small fixes, whose **Source:** file `follow-ups-prune` prunes. */
-const FOLLOW_UPS_EPIC = epicFile("follow-ups.md");
 
 /**
  * A standing epic's story names a kind of its `## Kinds` table, and is labelled `auto` only for a kind whose tier is

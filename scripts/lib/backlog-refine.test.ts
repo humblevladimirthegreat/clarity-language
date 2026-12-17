@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 
 import { loadBacklog, type Story } from "./backlog.ts";
 import { type StoryFile, writeStoryFile } from "./backlog-files.ts";
-import { standingLines } from "./backlog-refine.ts";
+import { ROOT_CAUSE_DIR, sharedCauseLines, standingLines } from "./backlog-refine.ts";
 import { refillFileFront } from "./backlog-standing.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
@@ -175,5 +175,27 @@ describe("backlog-refine: urgent follow-ups", () => {
       "  urgent 2026-12-14: a check fails on main",
     ]);
     assert.deepEqual(lines([], [refill("s-urgent-refill-2026-12-15", "urgent")]), ["s.md (p9): 0 ready, 0 awaiting review; no open refill; open urgent refill s-urgent-refill-2026-12-15; no refill yet"]);
+  });
+});
+
+describe("backlog-refine: shared causes", () => {
+  it("lists each root-cause idea no epic names, whatever its age, and each cluster of the follow-up items", () => {
+    const root = tempCheckout("backlog-refine-");
+    try {
+      const source = "docs/backlog/follow-ups.md";
+      mkdirSync(join(root, EPICS_DIR), { recursive: true });
+      mkdirSync(join(root, ROOT_CAUSE_DIR), { recursive: true });
+      writeFileSync(join(root, EPICS_DIR, "follow-ups.md"), `# Follow-ups\n\n**Status:** READY\n**Standing:** stories 5\n**Source:** \`${source}\`\n`);
+      writeFileSync(join(root, EPICS_DIR, "reply-splices.md"), "# Reply splices\n\n**Status:** READY\n\nFrom the idea `splices.md`.\n");
+      for (const name of ["labels.md", "splices.md"]) writeFileSync(join(root, ROOT_CAUSE_DIR, name), "# An idea\n\n**Status:** IDEA\n");
+      const item = (n: number) => `- 2026-12-1${n} (user): extend \`spliceReply\` in \`src/interpret/read-reply.ts\` for frame ${n}`;
+      writeFileSync(join(root, source), `# Follow-ups\n\n## Items\n\n${[1, 2, 3].map(item).join("\n")}\n`);
+      seedRoot(root, [], {}, { "follow-ups.md": 9 });
+      const backlog = loadBacklog(root, new Date());
+      assert.deepEqual(sharedCauseLines(backlog), ["idea root-cause/labels.md", "cluster src/interpret/read-reply.ts: 3 items, sharing `spliceReply`"]);
+    } finally {
+      forgetStore(root);
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
