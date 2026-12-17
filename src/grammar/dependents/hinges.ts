@@ -33,6 +33,9 @@ export const grammar = {
         { anchor: "dependents.md#hinges", quote: "A hinge takes its place in the order from the sentence it links, and that sentence comes right after `blarl`, so the pair counts as last and any other word about the whole claim comes before it." },
         { anchor: "because-and-iff.md#choosing-a-hinge", quote: "A name right after the hinge is a named event or place (a storm, a city), so `thahum blalazun` never means the person Alazun." },
         { anchor: "fill-ask-jobs.md#why", quote: "*why?* = a condition word + the blank `blar`; the word says the kind of reason: `thahum blar` because of what, `thovam blar` what for (an aim), `thohem blar` under what condition / in what case." },
+        { anchor: "dependents.md#hinges", quote: "pair last in the main sentence for the same reason as `darl`" },
+        { anchor: "dependents.md#hinges", quote: "Hinge letter: `/th/` = speaker's stance" },
+        { anchor: "dependents.md#hinges", quote: "Hinge orders at the place of the sentence it links → pair counts as last → an earlier whole-claim word covers it" },
       ],
       accept: [
         { text: "zazozon vozuyel thahum blarl zalazun vowurol.", teach: true },
@@ -69,6 +72,7 @@ export const grammar = {
       cite: [
         { anchor: "dependents.md#hinges", quote: "Use the same `thezem` hinge and put that noun in a `bl-` word where `blarl` would go." },
         { anchor: "dependents.md#hinges", quote: "As with *although*, the obstacle is taken as fact, and you add no second word for it." },
+        { anchor: "dependents.md#hinges", quote: "*Despite* + noun = `thezem` + `bl-` noun in place of `blarl` (`thezem blalazun`); obstacle taken as fact, no second word." },
       ],
       accept: [{ text: "zazozon vozuyel thezem blarl zalazun vowurol.", teach: true }, { text: "zazozon vowurol thezem blalazun.", teach: true }, "zazozon vowurol thezem blozulul."],
       reject: [],
@@ -87,6 +91,10 @@ export const grammar = {
         { anchor: "dependents.md#so-that", quote: "Use the hinge `thovam` with `blarl`, the same pair shape as *because*, and put the outcome in the sentence after `blarl`." },
         { anchor: "fill-ask-jobs.md#why", quote: "In a statement the aim `thovam` names is the speaker's, even when someone else does the act (dependents.md#so-that); in a question it is the listener's." },
         { anchor: "fill-ask-jobs.md#why", quote: "With another subject the aim is still the listener's: `yel thovam blar zazozon vowurol.` asks what the listener wants from Azozon's walk, not what Azozon walks for." },
+        { anchor: "dependents.md#so-that", quote: "*so that* = hinge `thovam` + `blarl`, same pair shape as *because*; the outcome goes in the sentence after `blarl`." },
+        { anchor: "dependents.md#so-that", quote: "Unlike `thahum`, it does not claim the outcome happened." },
+        { anchor: "dependents.md#so-that", quote: "*In order to*: English drops who does the inner verb; the inner `/z/` still names them" },
+        { anchor: "dependents.md#so-that", quote: "`/th/` stance → the aim is the speaker's: with another subject it is the speaker's aim for their act" },
       ],
       accept: [{ text: "zuwen vowurol thovam blarl zalazun vehohel.", teach: true }, { text: "zuwen vowurol thovam blarl zuwen vehohel.", teach: true }, { text: "zazozon vowurol thovam blarl zalazun vehohel.", teach: true }, { text: "thovam blarl", teach: true }, { text: "yel thovam blar zawan vowurol.", teach: true }, { text: "yel thovam blar zazozon vowurol.", teach: true }],
       reject: [],
@@ -99,7 +107,7 @@ export const grammar = {
       slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "ezem" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:h", reach: "clause" },
       status: "allowed",
-      cite: { anchor: "dependents.md#hinges", quote: "*whereas* sets two facts side by side and expects nothing either way." },
+      cite: [{ anchor: "dependents.md#hinges", quote: "*whereas* sets two facts side by side and expects nothing either way." }, { anchor: "dependents.md#hinges", quote: "*Whereas* = `hezem blarl`: two facts side by side, no expectation" }],
       accept: [{ text: "zalazun vehohel hezem blarl zagayul veruvol.", teach: true }, "zazozon vowurol hezem blarl zalazun veruvol."],
       reject: [],
     },
@@ -126,6 +134,8 @@ export const grammar = {
       cite: [
         { anchor: "dependents.md#hinges", quote: "*While*, *until*, *by the time*, *before*, and *after* describe the event itself, so they're adverbs on `/h/`." },
         { anchor: "dependents.md#time-hinges", quote: "The time hinges take a noun the same way as *despite*" },
+        { anchor: "dependents.md#hinges", quote: "`/h/` = describes the event (`herom` while, `harum` until, `huvahum` by the time, `habam` before, `halam` after)" },
+        { anchor: "dependents.md#time-hinges", quote: "time hinges take a noun like *despite*: event or period in a `bl-` word right after `herom` during, `habam` before, `halam` after, `harum` until, `huvahum` by (`halam blozulul` = after the thunderstorm) → no second sentence needed." },
       ],
       accept: [{ text: "zazozon vozuyel herom blarl zalazun vowurol.", teach: true }, { text: "zazozon vowurol herom blozulul.", teach: true }],
       reject: [],
@@ -140,6 +150,7 @@ export const grammar = {
       cite: [
         { anchor: "dependents.md#hinges", quote: "*While*, *until*, *by the time*, *before*, and *after* describe the event itself, so they're adverbs on `/h/`." },
         { anchor: "dependents.md#time-hinges", quote: "`harum` *until* says this event lasts up to the endpoint." },
+        { anchor: "dependents.md#time-hinges", quote: "`harum` = the event lasts up to the endpoint" },
       ],
       accept: [{ text: "zazozon vowurol harum blozulul.", teach: true }, "zazozon vowurol harum blarl zalazun vehohel.", { text: "harum blarl", teach: true }],
       reject: [],
@@ -154,6 +165,7 @@ export const grammar = {
       cite: [
         { anchor: "dependents.md#hinges", quote: "*While*, *until*, *by the time*, *before*, and *after* describe the event itself, so they're adverbs on `/h/`." },
         { anchor: "dependents.md#time-hinges", quote: "`huvahum` *by* says this event is done at the endpoint or sooner." },
+        { anchor: "dependents.md#time-hinges", quote: "`huvahum` = the event is done at the endpoint or sooner." },
       ],
       accept: [{ text: "zazozon vowurol huvahum blozulul.", teach: true }, "zazozon vowurol huvahum blarl zalazun vehohel.", { text: "huvahum blarl", teach: true }],
       reject: [],
@@ -182,6 +194,7 @@ export const grammar = {
       cite: [
         { anchor: "dependents.md#hinges", quote: "*While*, *until*, *by the time*, *before*, and *after* describe the event itself, so they're adverbs on `/h/`." },
         { anchor: "dependents.md#time-hinges", quote: "For *as soon as* / *once*, keep `halam` *after* and put the haste word **`wadurom`** in front of it." },
+        { anchor: "dependents.md#time-hinges", quote: "*As soon as* / *once* = `wadurom` (haste, `/w/`) in front of `halam`: `wadurom halam blarl`, the gap as short as it can be." },
       ],
       accept: [
         { text: "zazozon vehohel halam blozulul.", teach: true },
@@ -382,7 +395,7 @@ export const grammar = {
       decision: "D-76",
       advice: "*Despite* + a noun is `thezem` + a `bl-` noun (`zazozon vowurol thezem blalazun.`); `hezem blarl` is *whereas*.",
       message: "`hezem` (whereas) takes no `bl-` noun: despite weighs a thing against an expectation, which is in a mind, so it is `thezem` + a `bl-` noun",
-      cite: { anchor: "dependents.md#hinges", quote: "It describes the events themselves, so it's the same root on `/h/`: **`hezem blarl`**, always with a sentence after it." },
+      cite: [{ anchor: "dependents.md#hinges", quote: "It describes the events themselves, so it's the same root on `/h/`: **`hezem blarl`**, always with a sentence after it." }, { anchor: "dependents.md#hinges", quote: "*Whereas* = `hezem blarl`: two facts side by side, no expectation, always with a sentence." }],
       accept: ["zazozon vowurol hezem blarl zalazun veruvol.", { text: "zazozon vowurol thezem blalazun.", teach: true }, "zazozon vowurol hezel blalazun."],
       reject: ["zazozon vowurol hezem blalazun.", "zazozon vowurol hezem blozulul.", "zazozon vowurol hezem blrubaxezuyol."],
     },
