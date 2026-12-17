@@ -119,8 +119,9 @@
     "tracked": true
   },
   "scripts/cheat-sheet-blocks.test.ts": {
-    "hash": "514f6030cbe0",
+    "hash": "ecb17137c108",
     "reads": [
+      "data/lexicon-overlays.csv",
       "docs/grammar/.vitepress/lib/reading-order.json",
       "docs/grammar/.vitepress/lib/reading-order.ts",
       "docs/grammar/advanced/usually-vs-must.md",
@@ -136,9 +137,11 @@
       "docs/grammar/intermediate/more-turn-words.md",
       "docs/grammar/intermediate/notional.md",
       "docs/grammar/intermediate/residue-and-former.md",
+      "docs/grammar/intermediate/spans-as-words.md",
       "docs/grammar/intermediate/want-and-decide.md",
       "package.json",
       "scripts/cheat-sheet-blocks.ts",
+      "scripts/lib/generated-tables.ts",
       "src/assert.ts",
       "src/closed-roots.ts",
       "src/closed-words.ts",
@@ -230,6 +233,7 @@
       "src/lint/bands.ts",
       "src/lint/grammar-anchors.ts",
       "src/lint/learning-order.ts",
+      "src/page-contracts.ts",
       "src/parse/boundaries.ts",
       "src/parse/classify.ts",
       "src/parse/discourse-slots.ts",
@@ -1121,6 +1125,13 @@
   },
   "scripts/lib/full-runs-line.test.ts": {
     "hash": "4e576120f5ca",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/generated-tables.test.ts": {
+    "hash": "179a88cb4bc5",
     "reads": [
       "tsconfig.json"
     ],

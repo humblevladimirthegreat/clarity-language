@@ -20,8 +20,8 @@ movedFrom:
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- generated tables (1): each table between this marker and its closing `/generated` marker is written from the source the marker names by `npm run cheat-sheet-blocks -- --write`, so it is edited only through that source (scripts/cheat-sheet-blocks.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
-- table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #spans-as-words: 1 grammar row cite (src/grammar/)
 - #written-only: 1 grammar row cite (src/grammar/)
@@ -92,11 +92,12 @@ To talk about a word or phrase itself, as a spelling (*the word “odoze” is s
 
 The marker is the *letters* root `ego` as a `gl-` adjective, on `-l` (`glegol`) or `-n` (`glegon`). (cue: same root as `egol` *letters*: a word is its letters)
 
-<!-- table-source: overlay@spans-as-words.md#mention column=Ageben complete -->
-| Ageben | Reading |
+<!-- generated: overlays kind=mention columns=Ageben|English -->
+| Ageben | English |
 |--------|---------|
-| **`glegol`** | the word or phrase as spelling |
-| **`glegon`** | the name-string: a name as spelling |
+| `glegol` | mention marker (the span is a word or phrase as spelling) |
+| `glegon` | name-string mention marker (the span is a name as spelling) |
+<!-- /generated -->
 
 Use `glegol` for an ordinary word or phrase. The span after it is a [cite](/spans#writing) `[…]` when the spelling is Ageben, and an [opaque](/spans#loans) <code>&lt;…&gt;</code> when it is not. Either way, the marker plus the span fills a role like any noun. The first sentence below is about a dog, and the second is about the word:
 

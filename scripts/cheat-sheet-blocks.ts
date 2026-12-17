@@ -29,6 +29,12 @@
 //   (src/grammar/joins/arity.ts). `series=` and `items=` pick a page's slice, `stage=B` the
 //   Beginner cells without their SHARED readings, and `layout=grid` puts both counts on one row.
 //
+// Two parameters work on any source's table:
+// - `columns=` keeps the source's columns it names by header, in its order (`columns=Ageben|English`).
+// - `hand=` names hand-written columns, after the source's, whose cells are kept by the row's form: a mixed
+//   table. A form that left the source fails as an orphan cell, and the block is left as it is; a form with
+//   no hand cell fails until one is written (scripts/lib/generated-tables.ts).
+//
 // Blocks sit on the cheat sheets and on the stage pages (beginner/, intermediate/, advanced/).
 //
 // Every row links to the section that teaches it, with that section's stage.
@@ -48,10 +54,13 @@ import type { FrameFamily } from "../src/parse/scope.js";
 import { JOIN_ARITY } from "../src/grammar/joins/arity.js";
 import type { ArityCell } from "../src/grammar/types.js";
 import { grammarFile, readData, REPO_ROOT } from "../src/repo-paths.js";
+import { generatedTable } from "../src/page-contracts.js";
+import { cell, keepHandColumns, parseTable, pickColumns, renderTable } from "./lib/generated-tables.js";
 
 const grammarDir = join(REPO_ROOT, "docs", "grammar");
 
-export const BLOCK_RE = /(<!--\s*generated:\s*([\w-]+)((?:\s+[\w-]+=\S+)*)\s*-->\n)([\s\S]*?)(<!--\s*\/generated\s*-->)/g;
+/** A whole block: its opening marker (source, parameters), its body and its closing marker. */
+const BLOCK_RE = new RegExp(`(${generatedTable.pattern!.source}\\n)([\\s\\S]*?)(<!--\\s*\\/generated\\s*-->)`, "g");
 
 const STAGE: Record<Band, string> = { beginner: "B", intermediate: "I", advanced: "A" };
 
@@ -107,13 +116,10 @@ function latestStage(anchors: readonly string[]): string {
 
 // ---------------------------------------------------------------- sources
 
-const cell = (s: string) => s.replace(/\|/g, "\\|");
+const table = (header: string[], rows: string[][]): string => renderTable({ header, rows });
 
-function table(header: string[], rows: string[][]): string {
-  const line = (r: string[]) => `| ${r.join(" | ")} |`;
-  const rule = `|${header.map((h) => "-".repeat(h.length + 2)).join("|")}|`;
-  return [line(header), rule, ...rows.map(line)].join("\n") + "\n";
-}
+/** An overlay row as written: a mention marker is a left-bound `gl-` word (`markMentions`, spans-as-words.md#mention). */
+const overlayForm = (o: OverlayRow) => (o.kind === "mention" ? `gl${o.senseForm}` : overlaySpelling(o));
 
 const overlays = () => parseOverlayCsv(readData("lexicon-overlays.csv"));
 
@@ -132,7 +138,7 @@ function overlayRows(params: Params): string {
   const kind = params["kind"];
   const sorted = overlays()
     .filter((o) => (!pos || pos.includes(o.pos)) && (kind ? kind.includes(o.kind) : o.kind !== "sake"))
-    .map((o) => ({ form: overlaySpelling(o), o }))
+    .map((o) => ({ form: overlayForm(o), o }))
     .sort((a, b) => a.form.localeCompare(b.form));
   const rows = sliceRows(sorted, params);
   return table(
@@ -471,9 +477,15 @@ const cli = defineCli({
   },
 });
 
+/** The source's table with `columns=` applied: the block's generated part, before any `hand=` column. */
+function sourceTable(source: string, params: Params): string {
+  const made = SOURCES[source]!(params);
+  return params["columns"] ? renderTable(pickColumns(parseTable(made), params["columns"])) : made;
+}
+
 /** `--print SOURCE [key=value …]`: one source's table on stdout; nothing is written. */
 function printSource(source: string, paramText: string): void {
-  process.stdout.write(SOURCES[source]!(parseParams(paramText)));
+  process.stdout.write(sourceTable(source, parseParams(paramText)));
 }
 
 function refreshSheets(write: boolean): void {
@@ -488,14 +500,24 @@ function refreshSheets(write: boolean): void {
     const next = markdown.replace(BLOCK_RE, (whole, open: string, source: string, paramText: string, body: string, close: string, index: number) => {
       blocks++;
       const where = `${file}:${lineNumberAt(markdown, index)}`;
-      const make = SOURCES[source];
-      if (!make) {
+      if (!Object.hasOwn(SOURCES, source)) {
         problems.push(`${where}: unknown generated source \`${source}\` (known: ${Object.keys(SOURCES).join(", ")})`);
         return whole;
       }
+      const params = parseParams(paramText);
       let fresh: string;
       try {
-        fresh = make(parseParams(paramText));
+        fresh = sourceTable(source, params);
+        const hand = params["hand"];
+        if (hand) {
+          const merged = keepHandColumns(parseTable(fresh), body, hand);
+          if (merged.orphans.length) {
+            for (const o of merged.orphans) problems.push(`${where}: orphan cell: ${o} left the source; move or drop its hand-written text, then write again`);
+            return whole;
+          }
+          for (const e of merged.empty) problems.push(`${where}: ${e}; write it inside the block`);
+          fresh = renderTable(merged.table);
+        }
         // fallback: a block whose data throws is reported as a problem, which fails the run (exit code 1)
       } catch (e) {
         problems.push(`${where}: ${(e as Error).message}`);
