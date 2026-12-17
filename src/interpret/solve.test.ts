@@ -298,6 +298,17 @@ describe("solve: limits", () => {
     assert.deepEqual([a.verdict, a.left.map((l) => l.key)], ["beyond", ["joinSeries:ua"]]);
   });
 
+  it("a rule of the goal is held behind MAY's gate only in the worlds where the gate holds", async () => {
+    // MAY over a universal gates its rule on `maybe(Id)`: the plain question could be so, and does not follow.
+    const every = "zual gogozel vezuvel.";
+    const may = log("hinges", [], [`thomam ${every}`]);
+    assert.deepEqual([(await follows(may, q(every), base)).verdict, (await couldBe(may, q(every), base)).verdict], ["unknown", "yes"]);
+    // The question's own MAY runs without it, as `couldBe`; another kind's rule is not the same rule.
+    const own = await follows(may, q(`yel thomam ${every}`), base);
+    assert.deepEqual([own.verdict, own.because, own.switches], ["yes", ["t:0.0"], ["couldBe"]]);
+    assert.equal((await couldBe(may, q("zual godozel vezuvel."), base)).verdict, "unknown");
+  });
+
   it("splitAtom keeps strings and nested terms whole", () => {
     assert.deepEqual(splitAtom('used("t:0.0",f(a,"b,c"),isa(X,k))'), { name: "used", args: ['"t:0.0"', 'f(a,"b,c")', "isa(X,k)"] });
   });

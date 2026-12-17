@@ -365,14 +365,22 @@ const bodyOf = (rule: string): string[] => {
  *   its own.
  * - Row 57's channel, `via(Qid, Channel)`, is data on the reading: the question asks inside the holder's view, whatever
  *   the channel.
- * - Any other rule is held by a reading that is on and states the same rule, the same line but for the reading's id.
+ * - Any other rule is held by a reading that is on and states the same rule, the same line but for the reading's id. A
+ *   reading under MAY (knowing.md#may) states its rule behind its gate, `maybe(Id)`: it holds the rule in the worlds
+ *   where the gate does, so a question with its own MAY, which runs without it, is answered by `couldBe`.
  */
 function ruleHits(model: Model, p: Ready, rule: string, at: { goal: Goal; wrap: Wrap | undefined; lines: ReadonlySet<string> }): Hits[] {
   if (NOT_ALL.test(rule)) return [notAllHits(model, p, at.wrap)];
   if (rule.startsWith(`via(${JSON.stringify(p.qid)},`)) return [];
   if (bodyOf(rule).some((b) => b.startsWith("holds(") && at.goal.atoms.includes(b.slice("holds(".length, -1)))) return [];
   const qid = JSON.stringify(p.qid);
-  const by = p.translation.readings.filter((id) => id !== p.qid && model.atoms.has(`on(${JSON.stringify(id)})`) && at.lines.has(rule.replaceAll(qid, JSON.stringify(id))));
+  const states = (id: string): boolean => {
+    const name = JSON.stringify(id);
+    const line = rule.replaceAll(qid, name);
+    const end = `on(${name}).`;
+    return at.lines.has(line) || (model.atoms.has(`maybe(${name})`) && line.endsWith(end) && at.lines.has(`${line.slice(0, -end.length)}maybe(${name}), ${end}`));
+  };
+  const by = p.translation.readings.filter((id) => id !== p.qid && model.atoms.has(`on(${JSON.stringify(id)})`) && states(id));
   return [{ yes: [], by, no: [], switches: [] }];
 }
 
