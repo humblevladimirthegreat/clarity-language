@@ -281,21 +281,12 @@ describe("backlog: next, ready, show", () => {
     ]);
   });
 
-  it("bugs O and P: passes over a story under way in the cloud in --slots and --count, as plain next does, and counts it for the slot checks; puts a story held at todo off its slot, as the runner does; counts no held cloud story against the story it waits for", () => {
+  it("bugs O and P: passes over a story under way in the cloud in --slots and --count, as plain next does, and counts it for the slot checks; counts no held cloud story against the story it waits for", () => {
     checkout([story("a"), story("g", { epic: "f.md" }), lone("c", { priority: 5 })]);
     seedCloud(root, "a");
     assert.deepEqual(cli("next").lines, ["g (f.md, p1)"]);
     assert.deepEqual(cli("next", "--slots", "--parallel", "2").lines.slice(1), ["slot 1: g (f.md, p1, areas tooling) next, sharing area tooling with a", "slot 2: c (lone, p5, areas tooling) next, sharing area tooling with g"]);
     assert.deepEqual(cli("next", "--count", "3").lines, ["1. g (f.md, p1)", "2. c (lone, p5)", "then no story is ready"]);
-    cleanup();
-    checkout([lone("x", { status: "running" }), story("b"), story("h"), lone("c", { priority: 5 })], { h: { held: { by: "x", paths: ["src/a.ts"], why: "footprint", at: "2026-12-07" } } });
-    assert.deepEqual(cli("next", "--slots", "--parallel", "2").lines.slice(1), ["slot 1: x (lone, p1, areas tooling) under way", "slot 2: c (lone, p5, areas tooling) next, sharing area tooling with x", "off slot: h (e.md, p1) held for x"]);
-    assert.deepEqual(cli("next", "--count", "1").lines, [
-      "under way: x (lone, p1)",
-      "under way: h (e.md, p1), held off a slot for x",
-      "assuming x ends first (the one story in a slot); after it, every story under way counts as merged",
-      "1. b (e.md, p1)",
-    ]);
     cleanup();
     checkout([story("a"), story("b"), lone("c", { priority: 5 })]);
     seedCloud(root, "a");

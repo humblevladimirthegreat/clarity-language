@@ -124,7 +124,7 @@ function runningKey(status: RunnerStatus | null): string | null {
 function statusOf(api: StatusBody): RunnerStatus {
   const slot = ({ park, ...rest }: StatusSlot): RunnerSlot => ({ ...rest, park: park?.park ?? null, parkOn: park?.on ?? null });
   const withStory = <T extends { story: StatusSlot | null }>(entry: T): T & { story: RunnerSlot | null } => ({ ...entry, story: entry.story && slot(entry.story) });
-  return { ...api, stories: api.stories.map(slot), held: api.held.map(slot), idle: api.idle.map(slot), cloud: api.cloud.map(withStory), sessionBuilds: api.sessionBuilds.map(withStory) };
+  return { ...api, stories: api.stories.map(slot), idle: api.idle.map(slot), cloud: api.cloud.map(withStory), sessionBuilds: api.sessionBuilds.map(withStory) };
 }
 
 /**

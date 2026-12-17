@@ -8,7 +8,7 @@ import type { Park } from "./backlog-schemas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
 import { EPICS_DIR, phaseName, storyId } from "./plan-paths.ts";
-import { blockedBy, type BlockedState, carried, exceptCloudHolders, footprint, generatedBlocksOnly, globMatch, HUB_PATHS, mergeSafePatterns, Mutex, overlapPaths, parallelBlock, rankBlock, rankedNext, slotBlock, slotBlockers, touchesHub, underWayOutside, waitingStories, withoutGeneratedBlocks, withoutMergeSafe, workersLine } from "./run-queue-slots.ts";
+import { blockedBy, carried, exceptCloudHolders, footprint, globMatch, HUB_PATHS, mergeSafePatterns, Mutex, overlapPaths, parallelBlock, rankBlock, rankedNext, slotBlock, slotBlockers, touchesHub, withoutMergeSafe, workersLine } from "./run-queue-slots.ts";
 import { writeStoryFileOf } from "./run-queue-world.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { MainCheckout } from "./checkouts.ts";
@@ -97,33 +97,6 @@ describe("run-queue-slots", () => {
     assert.deepEqual(overlapPaths(["docs/grammar/cheat-sheets/vowels.md"], ["docs/grammar/cheat-sheets/numbers.md"]), []);
     assert.deepEqual(overlapPaths(["src/realize/"], ["src/grammar/ids.generated.ts"]), ["src/**/*.generated.ts"]);
     assert.deepEqual(overlapPaths(["src/grammar/ids.generated.ts"], ["src/realize/"]), ["src/**/*.generated.ts"]);
-  });
-
-  it("tells a page or a cheat sheet changed only inside its generated blocks", () => {
-    const page = (readBy: string, rows: string, prose: string): string =>
-      [
-        "# Page",
-        "<!-- read-by (generated: npm run page-readers -- --write; do not edit)",
-        readBy,
-        "-->",
-        prose,
-        "<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)",
-        rows,
-        "-->",
-        "End.",
-      ].join("\n");
-    const base = page("Inbound links: x", "rows: 1", "Prose.");
-    assert.ok(generatedBlocksOnly(base, page("Inbound links: y", "rows: 2", "Prose.")));
-    assert.ok(!generatedBlocksOnly(base, page("Inbound links: y", "rows: 1", "Prose, edited.")));
-    assert.ok(!generatedBlocksOnly(base, base));
-    assert.ok(!generatedBlocksOnly(null, base));
-    assert.ok(!generatedBlocksOnly(base, null));
-    assert.equal(withoutGeneratedBlocks("<!-- lint off -->\ntext\n-->"), "<!-- lint off -->\ntext\n-->");
-    const sheet = (row: string, prose: string): string =>
-      ["# Sheet", prose, "<!-- generated: overlays pos=th -->", "| Ageben | English |", row, "<!-- /generated -->", "End."].join("\n");
-    const sheetBase = sheet("| `a` | one |", "Prose.");
-    assert.ok(generatedBlocksOnly(sheetBase, sheet("| `a` | one, two |", "Prose.")));
-    assert.ok(!generatedBlocksOnly(sheetBase, sheet("| `a` | one |", "Prose.").replace("overlays pos=th", "overlays pos=h")));
   });
 
   it("reads the merge-safe paths from .gitattributes, the repo's own merge drivers' included", () => {
@@ -326,54 +299,14 @@ describe("run-queue-slots", () => {
     );
   });
 
-  it("waitingStories: a held story waits while the story it is held for is in a slot or under way off one, and not when it is parked, or finishing and held by drift", () => {
-    const backlog = checkout([
-      lone("one", { status: "running" }),
-      lone("two", { status: "planned" }),
-      lone("three", { status: "planned" }),
-      lone("four", { status: "planned" }),
-      lone("five", { status: "planned" }),
-      lone("parked", { status: "running" }),
-      lone("six", { status: "planned" }),
-      lone("fin-drift", { status: "finishing" }),
-      lone("fin-foot", { status: "finishing" }),
-    ]);
-    const held = (by: string): StoryState => ({ held: { by, paths: ["scripts/a.ts"], why: "footprint", at: "2026-12-07" } });
-    const states: Record<string, BlockedState> = {
-      two: held("one"),
-      three: held("two"),
-      four: held("gone"),
-      five: { ...held("one"), stop: { reason: "x", at: "2026-12-07T00:00:00Z" } },
-      parked: { park: phasePark(false) },
-      six: held("parked"),
-    };
-    const waiting = waitingStories(backlog, new Set(["one"]), (s) => states[s.id] ?? {});
-    assert.deepEqual([...waiting].sort(), [["three", "two"], ["two", "one"]], "a missing, stopped or parked story keeps none waiting, nor does a stop of its own");
-    assert.deepEqual([...waitingStories(backlog, new Set(), (s) => states[s.id] ?? {})].sort(), [["three", "two"], ["two", "one"]], "one under way off a slot still keeps two waiting");
-    const mutual: Record<string, BlockedState> = { ...states, one: held("two") };
-    assert.deepEqual([...waitingStories(backlog, new Set(), (s) => mutual[s.id] ?? {})], [["three", "two"]], "two stories held for each other do not wait");
-    const finishing: Record<string, StoryState> = { "fin-drift": { held: { by: "one", paths: ["scripts/a.ts"], why: "drift", at: "2026-12-07" } }, "fin-foot": held("one") };
-    assert.deepEqual([...waitingStories(backlog, new Set(["one"]), (s) => finishing[s.id] ?? {})], [["fin-foot", "one"]], "a finishing story held by drift does not wait, one held otherwise does");
-    const parks: Record<string, BlockedState> = { one: { park: phasePark(false) }, two: held("one"), three: { ...held("four"), park: phasePark(false) }, four: { park: phasePark(true) } };
-    assert.deepEqual([...waitingStories(backlog, new Set(), (s) => parks[s.id] ?? {})], [], "a parked story is not under way, and a parked held story does not wait");
-    const lifted: Record<string, BlockedState> = { ...parks, one: { park: phasePark(true) } };
-    assert.deepEqual([...waitingStories(backlog, new Set(), (s) => lifted[s.id] ?? {})], [["two", "one"]], "a lifted park is under way again");
-  });
-
-  it("blockedBy, underWayOutside, and carried: a park on the record is told apart from a stop", () => {
+  it("blockedBy and carried: a park on the record is told apart from a stop", () => {
     const stop = { reason: "a failed verify", at: "2026-12-07T00:00:00Z" };
     const open = phasePark(false);
     const lifted = phasePark(true);
-    assert.deepEqual(blockedBy("running", { stop, park: open }), { parked: true, stop, held: undefined }, "a park and a stop both show");
-    assert.deepEqual(blockedBy("running", { park: lifted }), { parked: false, stop: undefined, held: undefined }, "a lifted park parks nothing");
+    assert.deepEqual(blockedBy("running", { stop, park: open }), { parked: true, stop }, "a park and a stop both show");
+    assert.deepEqual(blockedBy("running", { park: lifted }), { parked: false, stop: undefined }, "a lifted park parks nothing");
     assert.equal(blockedBy("todo", { stop }).parked, false, "a stop alone parks nothing");
-    assert.deepEqual(blockedBy("done", { stop, park: open }), { parked: false, stop: undefined, held: undefined }, "a done story has no blockers");
-    const running = lone("r", { status: "running" });
-    assert.equal(underWayOutside(running, {}, "h"), true);
-    assert.equal(underWayOutside(running, { park: open }, "h"), false);
-    assert.equal(underWayOutside(running, { park: lifted }, "h"), true);
-    assert.equal(underWayOutside(lone("t", { status: "todo" }), { stop }, "h"), true);
-    assert.equal(underWayOutside(lone("t", { status: "todo" }), { stop, park: open }, "h"), false);
+    assert.deepEqual(blockedBy("done", { stop, park: open }), { parked: false, stop: undefined }, "a done story has no blockers");
     assert.equal(carried("running", undefined, open), false);
     assert.equal(carried("running", stop, open), false, "a parked story with a stop is not carried");
     assert.equal(carried("running", undefined, lifted), true);

@@ -23,7 +23,7 @@ export type CloudCard = CloudView & { story: RunnerSlot | null };
 export type SessionBuildCard = SessionBuildView & { story: RunnerSlot | null };
 
 /** The runner's status as the page reads it, its slots, and the stories of its cloud records and claims, `RunnerSlot`s. */
-export type RunnerStatus = Omit<StatusBody, "stories" | "held" | "idle" | "cloud" | "sessionBuilds"> & { stories: RunnerSlot[]; held: RunnerSlot[]; idle: RunnerSlot[]; cloud: CloudCard[]; sessionBuilds: SessionBuildCard[] };
+export type RunnerStatus = Omit<StatusBody, "stories" | "idle" | "cloud" | "sessionBuilds"> & { stories: RunnerSlot[]; idle: RunnerSlot[]; cloud: CloudCard[]; sessionBuilds: SessionBuildCard[] };
 
 // ---- The server ----
 

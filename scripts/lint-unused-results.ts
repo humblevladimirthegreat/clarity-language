@@ -7,7 +7,7 @@
 // is neither awaited, `void`-ed, handled by `.catch(handler)` or `.then(onFulfilled, onRejected)`, nor assigned
 // (node's test runner `it` / `describe` pass), as in the stock no-floating-promises, which needs a type-aware ESLint run.
 // A run-queue rule sits beside it, matched by the declaration the checker resolves, never by name alone: a call of the `QueueRun` methods `stop`,
-// `halt` or `yieldSlot`, or of `blocked` (scripts/lib/run-queue-park.ts), must be returned (`return tr.stop(...)`,
+// `halt` or `giveUpSlot`, or of `blocked` (scripts/lib/run-queue-park.ts), must be returned (`return tr.stop(...)`,
 // `return await ...`, or an arrow's body), since each ends the step and the code after it must not seem to run.
 // The return rule passes over test files, which drive a stop on its own.
 import { relative, resolve, sep } from "node:path";
@@ -87,7 +87,7 @@ export const QUEUE_RUN_MODULE = "scripts/run-queue.ts";
 export const PHASES_MODULE = "scripts/lib/run-queue-phases.ts";
 export const PARK_MODULE = "scripts/lib/run-queue-park.ts";
 /** The `QueueRun` methods and the functions whose call ends the step, so it must be returned. */
-const ENDING_METHODS = new Set(["stop", "halt", "yieldSlot"]);
+const ENDING_METHODS = new Set(["stop", "halt", "giveUpSlot"]);
 const ENDING_FUNCTIONS = new Set(["blocked"]);
 
 /** The run-queue callee `call` resolves to: a `QueueRun` method, or a top-level function of the phases or park module. */

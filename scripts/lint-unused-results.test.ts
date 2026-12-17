@@ -188,8 +188,8 @@ export async function f(): Promise<number> {
   async halt(id: string, next: string): Promise<never> {
     throw new Error(id + next);
   }
-  async yieldSlot(id: string, by: string, next: string): Promise<never> {
-    throw new Error(id + by + next);
+  async giveUpSlot(id: string, line: string): Promise<never> {
+    throw new Error(id + line);
   }
   async save(id: string): Promise<void> {
     await Promise.resolve(id);
@@ -222,24 +222,24 @@ export async function blocked(tr: QueueRun, id: string): Promise<never> {
   if (!ok) await tr.stop("a", "failed");
   if (!ok) return tr.stop("a", "failed");
   if (ok) return await tr.halt("a", "P2");
-  return ok ? tr.yieldSlot("a", "b", "P2") : tr.stop("a", "no");
+  return ok ? tr.giveUpSlot("a", "gave up") : tr.stop("a", "no");
 }
 export const g = (tr: QueueRun) => tr.stop("a", "failed");
 `;
       assert.deepEqual(flow(body), ["scripts/flow.ts:5: a call of QueueRun.stop ends the step and is not returned; write `return tr.stop(...)`"]);
     });
 
-    it("finds a stop, halt or yieldSlot neither awaited nor returned, and `await blocked(...)` not returned", () => {
+    it("finds a stop, halt or giveUpSlot neither awaited nor returned, and `await blocked(...)` not returned", () => {
       const body = `export async function f(tr: QueueRun): Promise<void> {
   void tr.halt("a", "P2");
-  const held = tr.yieldSlot("a", "b", "P2");
+  const held = tr.giveUpSlot("a", "gave up");
   await held;
   await blocked(tr, "a");
 }
 `;
       assert.deepEqual(
         flow(body).map((l) => l.replace(/ ends the step.*/, "")),
-        ["scripts/flow.ts:5: a call of QueueRun.halt", "scripts/flow.ts:6: a call of QueueRun.yieldSlot", "scripts/flow.ts:8: a call of blocked"],
+        ["scripts/flow.ts:5: a call of QueueRun.halt", "scripts/flow.ts:6: a call of QueueRun.giveUpSlot", "scripts/flow.ts:8: a call of blocked"],
       );
     });
 

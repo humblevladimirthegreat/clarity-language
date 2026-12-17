@@ -1,6 +1,6 @@
 // The rules of the runner's slots (`queues.md#slots`): which story may start in a free slot while
-// others are under way (`slotBlock`), and whether two stories' footprints, or two run branches' changed files, overlap
-// (`overlapPaths`, with the hub list and the merge-safe paths); and the lock that keeps the slots' writes in the main checkout one at a time
+// others are under way (`slotBlock`), and whether two lists of paths overlap (`overlapPaths`, with the hub list and the
+// merge-safe paths), as a session build's footprint warning reads them; and the lock that keeps the slots' writes in the main checkout one at a time
 // (`Mutex`). Functions over a loaded backlog and handoff text, no CLI; only `rankedNext` runs git, through the `GitRun` it is given. Last, the start check of `stopAt`
 // and `stopAfter` (`stopHold`, `stopsEnd`), which reads and writes the settings through the run's `deps`.
 import { assertNever } from "../../src/assert.ts";
@@ -24,9 +24,8 @@ import { mergeAttributes, REPO_DRIVERS } from "../merge-drivers/attributes.ts";
 /**
  * The hub list (`queues.md#footprints`): paths a tool rewrites across
  * the repo, so two runs that both touch one conflict even when their plans name different files. `docs/grammar/` as a
- * whole is not one, nor is its `cheat-sheets/` folder: two runs overlap there only on a shared page, a run that
- * rewrites across it (a retie, a mover) lists the folder in its work map, and a page's generated blocks,
- * a cheat sheet's included, do not count (`generatedBlocksOnly`).
+ * whole is not one, nor is its `cheat-sheets/` folder: two runs overlap there only on a shared page, and a run that
+ * rewrites across it (a retie, a mover) lists the folder in its work map.
  */
 export const HUB_PATHS: readonly string[] = [
   "src/**/*.generated.ts",
@@ -36,38 +35,10 @@ export const HUB_PATHS: readonly string[] = [
   "package-lock.json",
 ];
 
-// ── Generated blocks ──
-
-/**
- * A tool-written block in a grammar page. A `read-by` or `grammar-rows` block: its opening line names the tool and
- * ends `do not edit)`, and a line of its own `-->` closes it. A cheat sheet's `cheat-sheet-blocks` block: a line
- * `<!-- generated: SOURCE -->` opens it and a line `<!-- /generated -->` closes it. A rebase takes `main`'s side and
- * reruns the tool.
- */
-const GENERATED_BLOCK =
-  /^<!-- [a-z-]+ \(generated: [^\n]*do not edit\)\n[\s\S]*?^-->$|^<!-- generated: [^\n]*-->\n[\s\S]*?^<!-- \/generated -->$/gm;
-
-/** Whether the changed file `path` is a grammar page, which may carry generated blocks. */
-export const isGrammarPage = (path: string): boolean => path.startsWith("docs/grammar/") && path.endsWith(".md");
-
-/** `text` with each generated block's body removed, its opening line kept, so two texts compare by their hand-written lines. */
-export function withoutGeneratedBlocks(text: string): string {
-  return text.replace(GENERATED_BLOCK, (block) => block.slice(0, block.indexOf("\n")));
-}
-
-/**
- * Whether a grammar page changed only inside its generated blocks between texts `before` and `after`, so the
- * drift check leaves it out (`queues.md#drift`). A page added or deleted (either side `null`) is a real change.
- */
-export function generatedBlocksOnly(before: string | null, after: string | null): boolean {
-  if (before === null || after === null) return false;
-  return before !== after && withoutGeneratedBlocks(before) === withoutGeneratedBlocks(after);
-}
-
 // ── Merge-safe paths ──
 
 /**
- * Files besides the `merge=union` ones that two runs may both change without a hold (`queues.md#merge-safe-paths`):
+ * Files besides the `merge=union` ones that two runs may both change without an overlap (`queues.md#merge-safe-paths`):
  * `AGENTS.md`, hand-written, whose rows each run adds or edits, git merging rows that are not adjacent and the run
  * merger keeping both sides of adjacent ones; and `scripts/lib/test-doc-reads.json`, a record a tool writes, of which
  * the run merger takes `main`'s side and then rewrites the branch's own entries (`conducting.md#rebasing-onto-main`).
@@ -162,9 +133,9 @@ export function footprint(handoffText: string): string[] {
 
 /**
  * Where two lists of paths overlap: each entry of `a` that covers an entry of `b` or is covered by one (a shared
- * folder included), and each hub both lists touch; sorted and deduplicated, empty for no overlap. The lists are two
- * footprints (the footprint check) or two run branches' changed files (the drift check). A file that a pattern in
- * `safe` (`mergeSafePatterns`) matches counts in neither list.
+ * folder included), and each hub both lists touch; sorted and deduplicated, empty for no overlap. The lists are the
+ * paths a session build plans to change and another story's footprint. A file that a pattern in `safe`
+ * (`mergeSafePatterns`) matches counts in neither list.
  */
 export function overlapPaths(a: readonly string[], b: readonly string[], safe: readonly string[] = []): string[] {
   a = withoutMergeSafe(a, safe);
@@ -328,76 +299,24 @@ export function exceptCloudHolders(underWay: readonly Story[], cloudHeld: Readon
   return underWay.filter((s) => !cloudHeld.get(s.id)?.includes(candidate.id));
 }
 
-// ── Held stories ──
+// ── Blocked stories ──
 
 /** A story's lifecycle fields but its status, as a record's `life` holds them: `StoryState` and the park beside the stop. */
 export type BlockedState = StoryState & { park?: Park | undefined };
 
-/** What keeps a story from moving, as the slots read it: whether it is parked, its stop and its hold. */
-export type Blocked = { parked: boolean; stop: StoryState["stop"]; held: StoryState["held"] };
+/** What keeps a story from moving, as the slots read it: whether it is parked, and its stop. */
+export type Blocked = { parked: boolean; stop: StoryState["stop"] };
 
 /**
  * What blocks a story at `status` with lifecycle `state`, read through `blockers` from its own record (its epic's park
- * left out). `parked` is an open park on the story, `stop` is its stop and `held` its hold: three separate fields, so a
- * parked story may be stopped or held too. A lifted park parks nothing.
+ * left out). `parked` is an open park on the story and `stop` is its stop: two separate fields, so a parked story may
+ * be stopped too. A lifted park parks nothing.
  */
 export function blockedBy(status: StoryStatus, state: BlockedState): Blocked {
   const life = { status, ...state } as Life;
   const found = blockers({ life, priority: null, skipRetro: false, created: null, staged: {} }, null);
   const stop = found.flatMap((b) => (b.kind === "stopped" ? [b.stop] : []))[0];
-  const held = found.flatMap((b) => (b.kind === "held" ? [b.held] : []))[0];
-  return { parked: found.some((b) => b.kind === "parked"), stop, held };
-}
-
-/**
- * Whether story `by`, which `holder` is held for, keeps `holder` waiting while `by` is not in a slot: it is open, past
- * `todo` or stopped, and not parked, so the runner carries it on before `holder` (`queues.md#footprints`). A story held
- * for `holder` in turn does not: two stories held for each other (records written before `hold`
- * refused loops) would wait forever.
- */
-export function underWayOutside(by: Story | undefined, state: BlockedState, holder: string): boolean {
-  if (!by || by.status === "done") return false;
-  const { parked, stop, held } = blockedBy(by.status, state);
-  if (parked || (by.status === "todo" && !stop)) return false;
-  return held?.by !== holder;
-}
-
-/**
- * Whether a story at `status`, held `why`, waits on its hold: any hold before its phases are done; once they are
- * (`finishing`), not a drift hold, which its merge lifts when taken up (`queues.md#drift`); a done story never.
- */
-function holdWaits(status: StoryStatus, why: NonNullable<StoryState["held"]>["why"]): boolean {
-  switch (status) {
-    case "todo":
-    case "planned":
-    case "running":
-      return true;
-    case "finishing":
-      return why !== "drift";
-    case "done":
-      return false;
-    default:
-      return assertNever(status, "story status");
-  }
-}
-
-/**
- * The held stories that wait, each mapped to the story it waits for: an open story not in a slot (`inSlot`), with no
- * stop and no open park (`blockedBy`), whose state holds `held` for a story in a slot or one `underWayOutside` says is under way. A held story that
- * waits takes no slot, and the runner takes it up again once the story it is held for merges.
- */
-export function waitingStories(backlog: Backlog, inSlot: ReadonlySet<string>, stateOf: (s: Story) => BlockedState): Map<string, string> {
-  const open = new Map<string, Story>(backlog.stories.filter((s) => s.status !== "done").map((s) => [s.id, s]));
-  const out = new Map<string, string>();
-  for (const s of open.values()) {
-    if (inSlot.has(s.id)) continue;
-    const { parked, stop, held } = blockedBy(s.status, stateOf(s));
-    if (!held || stop || parked || held.by === s.id || !holdWaits(s.status, held.why)) continue;
-    const by = held.by;
-    const other = open.get(by);
-    if (inSlot.has(by) ? other !== undefined && blockedBy(other.status, stateOf(other)).held?.by !== s.id : underWayOutside(other, other ? stateOf(other) : {}, s.id)) out.set(s.id, by);
-  }
-  return out;
+  return { parked: found.some((b) => b.kind === "parked"), stop };
 }
 
 /**

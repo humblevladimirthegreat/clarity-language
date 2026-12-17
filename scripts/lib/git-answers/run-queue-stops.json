@@ -216,17 +216,6 @@
           "runner": "git",
           "cwd": "<root>",
           "args": [
-            "show",
-            "HEAD:scripts/lib/backlog-store-version.json"
-          ],
-          "ok": true,
-          "out": "{ \"version\": 9 }",
-          "tree": "22289092150db9ae"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
             "rev-parse",
             "--verify",
             "--quiet",
@@ -276,6 +265,17 @@
           ],
           "ok": true,
           "out": "docs/backlog/stories/opt-a.md\u0000",
+          "tree": "22289092150db9ae"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "HEAD:scripts/lib/backlog-store-version.json"
+          ],
+          "ok": true,
+          "out": "{ \"version\": 9 }",
           "tree": "22289092150db9ae"
         },
         {

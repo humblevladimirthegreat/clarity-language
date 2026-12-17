@@ -12,11 +12,11 @@ import { readOwnChanges, undeclaredAreaLines } from "./backlog-areas.ts";
 import { npmCiLog, syncCheckout } from "./node-modules-sync.ts";
 import { DONE_STORIES_DIR, epicFile, findEpic, type PhaseName, phaseName, planFile, PLANS_ACTIVE_DIR, runBranch, runStateDir, STORIES_DIR } from "./plan-paths.ts";
 import { type BranchChange, commitChanges } from "./run-queue-branch-files.ts";
-import { planText, queueRunSession, awaitHold, hold, holdOnFootprint, mergeSafe, phasesLeft, yieldOverParallel } from "./run-queue-planning.ts";
+import { liftHold, planText, queueRunSession, phasesLeft, yieldOverParallel } from "./run-queue-planning.ts";
 import { z } from "zod";
 
 import { assertNever } from "../../src/assert.ts";
-import { heldOf, narrow, storyOf, type Running, type StoryRun } from "./run-queue-life.ts";
+import { narrow, storyOf, type Running, type StoryRun } from "./run-queue-life.ts";
 import { JOURNAL_STEPS, type JournalStep, phaseStep, rebaseStep, type SpentStep } from "./backlog-schemas.ts";
 import { awaitClean } from "./run-queue-dirty.ts";
 import { changedFiles, resultPath, statusEntries } from "./run-queue-procs.ts";
@@ -29,7 +29,6 @@ import { blocked } from "./run-queue-park.ts";
 import { retroGate } from "./retro-gate.ts";
 import { optimizeLogPath, unusable, withMergeLock } from "./runner-lock.ts";
 import { pushMain } from "./push-main.ts";
-import { generatedBlocksOnly, isGrammarPage, overlapPaths } from "./run-queue-slots.ts";
 import { reloadCheck } from "./run-queue-reload.ts";
 import { handoffIssues } from "./handoff-check.ts";
 import { closedFileErrors, TEST_LOG, testIssue, VERIFY_LOG, verifyIssue } from "./phase-gate.ts";
@@ -67,8 +66,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     if (!rest) await tr.checkStop(id, `phase ${phase}`, true);
     // A lowered `parallel` takes effect here: a slot over it gives its story up, to go on once a slot frees.
     if (!rest) await yieldOverParallel(tr, id, `phase ${phase}`);
-    // A story a hold holds waits here for the merge of the story it is held for; the rebase below then takes it in.
-    if (!rest) await awaitHold(tr, id, `phase ${phase}`);
+    if (!rest) liftHold(tr, id);
     // Under the session transport every launch goes through the driver session: with none there, the runner stops
     // before the phase's rebase, which may launch the run merger, and its owner (queues.md#the-driver-session).
     if (sessionTransport(tr).transport) {
@@ -169,8 +167,6 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     // `DONE` keeps the phase as the story's last; a handoff (an older conductor's `PARTIAL` too) moves it to the next.
     record({ finished: phase, next: done ? null : phaseName(phaseNumber(phase) + 1) });
     tr.deps.log(`run-queue: ${id} phase ${phase} ${outcome}`);
-    driftCheck(tr, id);
-    if (!done) holdOnFootprint(tr, id);
     const left = done ? 0 : phasesLeft(tr.get(id));
     tr.deps.log(`run-queue: ${remainingLine(tr.after(id).map((r) => ({ phases: r.life.status === "todo" ? undefined : r.life.phases })), id, left, storiesLimitNote(tr, id))}`);
     // A handoff the last phase left in the tree is removed here, so the loop's top finds the story done and merges.
@@ -258,95 +254,6 @@ async function capPark(tr: QueueRun, id: string, phase: PhaseName, cap: number):
 }
 
 /**
- * The drift check (`queues.md#drift`), after a phase while another story is under way, in a slot or held off one:
- * the files this story's run branch changed since `main`, compared as footprints are with each other story's. A new
- * overlap holds one story of the pair, which gives up its slot at its next phase boundary (`awaitHold`) until the other
- * merges: the one still with phases to run when the other's are done (`phasesDone`), else the one first taken up later.
- * Two stories whose phases are both done hold neither: the merge lock merges them one at a time. A story already held
- * for a third one stays held for it: its next phase, once that one merges, runs the check again.
- */
-function driftCheck(tr: QueueRun, id: string): void {
-  const slot = tr.busy.find((s) => s.id === id);
-  if (!slot) return;
-  const changed = (of: string): string[] => {
-    try {
-      return handChanged(tr, of, changedFiles(tr.deps.root, `main...${runBranch(of)}`, tr.deps.gitRaw));
-      // fallback: the drift check only warns; an unread diff is logged and finds no overlap
-    } catch (e) {
-      tr.deps.log(`run-queue: ${id} drift check: ${(e as Error).message}`);
-      return [];
-    }
-  };
-  const mine = { id, seq: slot.seq };
-  const mineDone = phasesDone(tr.get(id));
-  if (mineDone) liftDriftHold(tr, id);
-  let own: string[] | null = null;
-  for (const other of tr.underWay()) {
-    if (other.story.id === id) continue;
-    const otherDone = phasesDone(other.story);
-    if (mineDone && otherDone) continue;
-    own ??= changed(id);
-    const paths = overlapPaths(own, changed(other.story.id), mergeSafe(tr));
-    const theirs = { id: other.story.id, seq: other.seq };
-    const [first, later] = mineDone !== otherDone ? (mineDone ? [mine, theirs] : [theirs, mine]) : theirs.seq < mine.seq ? [theirs, mine] : [mine, theirs];
-    // Read from the store, not from `other`: a hold this check wrote on an earlier pass of the loop is on it.
-    const held = heldOf(tr.get(later.id).life);
-    if (held && held.by !== first.id) continue;
-    const known = held ? held.paths : [];
-    if (!paths.some((p) => !known.includes(p))) continue;
-    if (!hold(tr, later.id, first.id, [...new Set([...known, ...paths])].sort(), "drift")) continue;
-    tr.deps.log(`run-queue: drift: ${id} and ${other.story.id} both change ${paths.join(", ")}; ${later.id} waits for ${first.id}`);
-  }
-}
-
-/**
- * `files`, changed on `run/<id>` since `main`, without each grammar page whose change is only inside its generated
- * blocks (`generatedBlocksOnly`): a rebase takes `main`'s side of those and reruns their tool, so they never hold.
- */
-function handChanged(tr: QueueRun, id: string, files: string[]): string[] {
-  const pages = files.filter(isGrammarPage);
-  if (pages.length === 0) return files;
-  const base = tr.deps.git(tr.deps.root, "merge-base", "main", runBranch(id));
-  if (!base.ok || !base.out) return files;
-  const show = (rev: string, f: string): string | null => {
-    const r = tr.deps.git(tr.deps.root, "show", `${rev}:${f}`);
-    return r.ok ? r.out : null;
-  };
-  return files.filter((f) => !pages.includes(f) || !generatedBlocksOnly(show(base.out, f), show(runBranch(id), f)));
-}
-
-/**
- * Whether story `s` has run all its phases: it is `finishing`, or `running` with its current phase's `DONE` recorded.
- * Such a story only merges, so the drift check never holds it.
- */
-function phasesDone(s: StoryRun): boolean {
-  const status = s.life.status;
-  switch (status) {
-    case "todo":
-    case "planned":
-      return false;
-    case "running":
-      return s.life.finished.includes(s.life.phase);
-    case "finishing":
-    case "done":
-      return true;
-    default:
-      return assertNever(status, "story status");
-  }
-}
-
-/**
- * Lifts a drift hold from `story`, whose phases are done: a drift hold recorded while its last phase ran would keep it
- * from merging, though merging first costs the other story only a rebase, with the run merger on a conflict.
- */
-function liftDriftHold(tr: QueueRun, id: string): void {
-  const held = heldOf(tr.get(id).life);
-  if (held?.why !== "drift") return;
-  tr.apply({ kind: "hold-lifted", id });
-  tr.deps.log(`run-queue: ${id} no longer held for ${held.by}: its phases are done, so it does not wait to merge`);
-}
-
-/**
  * Lands the handoff (or an older story's plan) of story `id` that its last phase `phase` left in the run worktree, as
  * a phase that reports `DONE` deletes it (docs/meta/procedures/runs.md#after-each-phase): `git rm` of the file and its
  * run-state folder, if it has one, in one commit. A *landed* clause goes on the epic's Status line in the same commit.
@@ -422,15 +329,13 @@ function storiesLimitNote(tr: QueueRun, id: string): string {
 }
 
 /**
- * The steps of a merge before its rebase, in the run worktree: the wait for a drift hold, a refill's audit, the
- * retro and the optimize. Each step the story's journal is past (`past`) is skipped, and the retro gate (`retro`) may
+ * The steps of a merge before its rebase, in the run worktree: a refill's audit, the retro and the optimize. Each step the story's journal is past (`past`) is skipped, and the retro gate (`retro`) may
  * skip the retro and the optimize, recording the skip in `spent`, so a resume and the landing skip them too. Once they
  * end, the journal names the rebase, so neither a stop before the merge nor the landing runs them again.
  */
 export async function mergePrep(tr: QueueRun, id: string): Promise<void> {
   const cwd = tr.deps.worktree(id);
-  liftDriftHold(tr, id);
-  await awaitHold(tr, id, "the merge");
+  liftHold(tr, id);
   // The audit, the retro and the optimize run in the run worktree, so the merge below carries their commits to main.
   if (tr.get(id).spec.kind === REFILL_KIND) await audit(tr, id, cwd);
   await optimize(tr, id, cwd, await retro(tr, id, cwd));

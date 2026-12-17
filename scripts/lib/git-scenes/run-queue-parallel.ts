@@ -1,16 +1,14 @@
 /**
  * The git scenes of the runner's parallel slots (`QueueRun`, `run-queue.ts`; `run-queue-parallel.test.ts`)
- * (`git-scene.ts`): a world of two slots on a clone holding lone stories one, two and three, whose merges move main
- * under the story still running (a footprint hold, then a rebase), change the runner's code (a reload skipped, or a
- * flagged one waiting for the other slot), or whose run branches both change one file (the drift check's holds), or
- * one grammar page only inside its generated blocks on one side.
+ * (`git-scene.ts`): a world of two slots on a clone holding lone stories one, two and three, whose maps and run
+ * branches overlap (no hold, then a rebase), or whose merges change the runner's code (a reload skipped, or a flagged
+ * one waiting for the other slot).
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 import { QueueRun } from "../../run-queue.ts";
 import type { Story } from "../backlog.ts";
-import { seedState } from "../backlog-store-seed.ts";
 import { STORE_VERSION } from "../backlog-store.ts";
 import { mainCheckout } from "../checkouts.ts";
 import { defineScenes, type Ignore, type SceneContext, type SceneSetup } from "../git-scene.ts";
@@ -81,8 +79,7 @@ function handoffMapping(id: string, phase: string, paths: string[]): string {
 
 /**
  * Gives each story of `paths` a work map naming its paths: its phase owner writes the handoff with the map as its
- * phase begins, as preflight maps the story first, and again as it hands off. A later slot's footprint check then
- * finds the map in the run worktree of a story whose phase still runs.
+ * phase begins, as preflight maps the story first, and again as it hands off.
  */
 export function mapPaths(w: World, paths: Record<string, string[]>): void {
   w.handoffHook = (id, phase) => (paths[id] ? handoffMapping(id, phase, paths[id]) : null);
@@ -124,26 +121,24 @@ function runnerChange(w: World): () => void {
   return w.gate("two", "1");
 }
 
-/** The grammar page of `generatedOnly`, and its text with read-by block `readBy` and prose `prose`. */
-export const PAGE = "docs/grammar/beginner/joins.md";
-const pageText = (readBy: string, prose: string): string => ["# Joins", "<!-- read-by (generated: npm run page-readers -- --write; do not edit)", readBy, "-->", prose].join("\n");
-
 /** The runner's git calls, each `<checkout> <args>`: `main` for the main checkout, else its path under the root. */
 export const gitLines = (w: World): string[] => w.git.map(({ cwd, args }) => `${cwd === w.root ? "main" : cwd.slice(w.root.length + 1)} ${args.join(" ")}`);
 
 export const SCENES = defineScenes("run-queue-parallel", {
   /**
-   * One and two map their own paths, one's first phase gated: two's first phase hands off and the footprint check holds
-   * it for one before its second; one merges, main moves under two, and two rebases onto it. Gives what held two.
+   * One and two map overlapping paths (a shared file and the lexicon hub), and both run branches change `SHARED`;
+   * one's first phase is gated. Two goes on with its second phase while one's first runs, merges, and one rebases onto
+   * it. Gives two's hold, if any, and whether one had merged when two's second phase started.
    */
-  footprint: scene(TWO, async (w): Promise<Ran & { held: { held: unknown; status: string; started: string[] } }> => {
-    mapPaths(w, { one: ["scripts/a.ts", "scripts/shared.ts", "data/lexicon-published.csv"], two: ["scripts/shared.ts", "data/lexicon-compounds.csv"] });
-    const release = w.gate("one", "1");
+  overlap: scene(TWO, async (w): Promise<Ran & { held: unknown; oneMerged: boolean }> => {
+    mapPaths(w, { one: ["scripts/a.ts", SHARED, "data/lexicon-published.csv"], two: [SHARED, "data/lexicon-compounds.csv"] });
+    bothShare(w);
+    const releaseOne = w.gate("one", "1");
     const run = new QueueRun(w.deps, { resume: false }).run();
-    await until(() => w.story("two").held !== undefined);
-    const held = { held: w.story("two").held, status: w.story("two").status, started: [...w.started] };
-    release();
-    return { w, exit: await run, held };
+    await until(() => w.started.includes("two:2"));
+    const before = { held: w.story("two").held, oneMerged: w.merges.includes("one") };
+    releaseOne();
+    return { w, exit: await run, ...before };
   }),
   /** One's merge changes the runner's code with no reload flag, while two's gated phase runs; three runs and merges too. */
   reloadSkip: scene(THREE, async (w): Promise<Ran & { waits: boolean; twoPhases: string[] }> => {
@@ -165,89 +160,5 @@ export const SCENES = defineScenes("run-queue-parallel", {
     const waits = await pending(run);
     releaseTwo();
     return { w, exit: await run, waits };
-  }),
-  /** Both run branches change `SHARED`; two's first phase ends while one's runs, and two waits for one. */
-  drift: scene(TWO, async (w): Promise<Ran & { held: unknown; waits: boolean; twoNext: boolean }> => {
-    bothShare(w);
-    const releaseOne = w.gate("one", "1");
-    const releaseTwo = w.gate("two", "1");
-    const run = new QueueRun(w.deps, { resume: false }).run();
-    await until(() => w.started.includes("one:1") && w.started.includes("two:1"));
-    releaseTwo();
-    await until(() => w.story("two").held !== undefined);
-    const held = w.story("two").held;
-    const waits = await pending(run);
-    const twoNext = w.started.includes("two:2");
-    releaseOne();
-    return { w, exit: await run, held, waits, twoNext };
-  }),
-  /**
-   * Both run branches change `PAGE`, one only inside its read-by block and two in its prose too; two's first phase
-   * ends while one's runs, and goes on to its second.
-   */
-  generatedOnly: scene(
-    TWO,
-    async (w): Promise<Ran & { held: unknown }> => {
-      changesAtStart(w, { one: { [PAGE]: pageText("new", "Prose.") }, two: { [PAGE]: pageText("new", "Prose, edited.") } });
-      const releaseOne = w.gate("one", "1");
-      const releaseTwo = w.gate("two", "1");
-      const run = new QueueRun(w.deps, { resume: false }).run();
-      await until(() => w.started.includes("one:1") && w.started.includes("two:1"));
-      releaseTwo();
-      await until(() => w.started.includes("two:2"));
-      const held = w.story("two").held;
-      releaseOne();
-      return { w, exit: await run, held };
-    },
-    { [PAGE]: pageText("old", "Prose.") },
-  ),
-  /** As `drift`, with two taken up before one, as a reload finds them: one waits for two. */
-  driftTakenUp: scene(TWO, async (w): Promise<Ran & { held: unknown }> => {
-    seedState(w.root, "two", { takenUp: "2026-12-04T00:00:00.000Z" });
-    seedState(w.root, "one", { takenUp: "2026-12-04T00:00:01.000Z" });
-    bothShare(w);
-    const releaseOne = w.gate("one", "1");
-    const releaseTwo = w.gate("two", "1");
-    const run = new QueueRun(w.deps, { resume: false }).run();
-    await until(() => w.started.includes("one:1") && w.started.includes("two:1"));
-    releaseTwo();
-    await until(() => w.story("one").held !== undefined);
-    const held = w.story("one").held;
-    releaseOne();
-    return { w, exit: await run, held };
-  }),
-  /** Both run branches change `SHARED`; two's one phase is done while one's first runs, so one waits for two. */
-  driftDone: scene(TWO, async (w): Promise<Ran> => {
-    w.outcomesBy = { two: ["DONE"] };
-    bothShare(w);
-    const releaseOne = w.gate("one", "1");
-    const releaseTwo = w.gate("two", "1");
-    const run = new QueueRun(w.deps, { resume: false }).run();
-    await until(() => w.started.includes("one:1") && w.started.includes("two:1"));
-    releaseTwo();
-    await until(() => w.merges.includes("two"));
-    releaseOne();
-    return { w, exit: await run };
-  }),
-  /**
-   * Both run branches change `SHARED`; one's first phase ends while two's one phase runs, so two is held; once two's
-   * phase is done the hold lifts and two merges while one's second phase runs.
-   */
-  driftLifted: scene(TWO, async (w): Promise<Ran & { heldBy: string | undefined; oneMerged: boolean }> => {
-    w.outcomesBy = { two: ["DONE"] };
-    bothShare(w);
-    const releaseOne = w.gate("one", "1");
-    const releaseOneP2 = w.gate("one", "2");
-    const releaseTwo = w.gate("two", "1");
-    const run = new QueueRun(w.deps, { resume: false }).run();
-    await until(() => w.started.includes("one:1") && w.started.includes("two:1"));
-    releaseOne();
-    await until(() => w.story("two").held !== undefined);
-    const heldBy = w.story("two").held?.by;
-    releaseTwo();
-    await until(() => w.merges.includes("two"));
-    const oneMerged = w.merges.includes("one");
-    releaseOneP2();
-    return { w, exit: await run, heldBy, oneMerged };
   }),
 });

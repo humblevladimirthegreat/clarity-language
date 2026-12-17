@@ -139,7 +139,7 @@ function explainLines(pick: SlotPick): string[] {
 
 /**
  * The stories under way at `root`, as the runner counts them (`underWayNow`): the running runner's lock first, then
- * each story it would carry on, the held ones that wait off a slot, the ones in the cloud, and the ones claimed by a session build;
+ * each story it would carry on, the ones in the cloud, and the ones claimed by a session build;
  * `all` lists every one.
  */
 function underWayAt(backlog: Backlog): UnderWay & { all: Story[] } {
@@ -158,9 +158,6 @@ export function queueLines(backlog: Backlog, args: { explain: boolean; count: nu
   const out: string[] = [];
   const now = underWayAt(backlog);
   const ctx = pickContext(backlog);
-  // A held story that waits for another to merge takes no slot; it still counts as under way.
-  const waiting = new Map(now.waiting.map((w) => [w.story.id, w.by]));
-  const heldOff = now.waiting.map((w) => w.story);
   let taken = now.all;
   if (args.slots) {
     let parallel: number = args.parallel ?? ctx.parallel;
@@ -176,10 +173,9 @@ export function queueLines(backlog: Backlog, args: { explain: boolean; count: nu
       out.push(`slot ${i + 1}: ${what}`);
       if (args.explain) out.push(...explainLines(slot));
     });
-    for (const story of heldOff) out.push(`off slot: ${pickText({ kind: "under-way", story })} held for ${waiting.get(story.id)}`);
-    taken = [...slots.flatMap((s) => (s.kind === "under-way" || s.kind === "story" ? [s.story] : [])), ...heldOff, ...now.cloud];
+    taken = [...slots.flatMap((s) => (s.kind === "under-way" || s.kind === "story" ? [s.story] : [])), ...now.cloud];
     if (slots.some(isRefillPick)) return out;
-  } else for (const story of [...now.inSlot, ...now.stopped, ...heldOff]) out.push(`under way: ${pickText({ kind: "under-way", story })}${waiting.has(story.id) ? `, held off a slot for ${waiting.get(story.id)}` : ""}`);
+  } else for (const story of [...now.inSlot, ...now.stopped]) out.push(`under way: ${pickText({ kind: "under-way", story })}`);
   if (args.count === null) return out;
   let ahead: QueuePick[];
   if (args.slots) ahead = queueAhead(backlog, args.count, taken, ctx).picks;
