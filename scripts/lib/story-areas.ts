@@ -17,7 +17,7 @@ export const isArea = (name: string): name is Area => (AREAS as readonly string[
  * The paths no area owns: the backlog and plan folders (and the older `docs/proposals/` folder that merged runs still
  * touched), `MERGE_SAFE_PATHS` (`run-queue-slots.ts`), the `merge=union` files of `.gitattributes`, and the hub paths
  * that are not grammar (`HUB_PATHS`: the package files and the optimization ledger, which every optimize writes), which
- * footprints handle. The test keeps this list in step with `MERGE_SAFE_PATHS` and `.gitattributes`.
+ * the rebase between phases takes in. The test keeps this list in step with `MERGE_SAFE_PATHS` and `.gitattributes`.
  */
 export const NO_AREA_PATTERNS: readonly string[] = [
   "docs/backlog/",

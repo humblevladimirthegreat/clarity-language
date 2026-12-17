@@ -30,7 +30,7 @@ export type LandingStep = (typeof LANDING_STEPS)[number];
 
 /**
  * A launch that waits on the slot checks: the stories it waits for (`by`), the check's reason (`why`), since when (an
- * ISO time), and the ceiling the later fire uses. Not a life's `held`, a story waiting on another's footprint.
+ * ISO time), and the ceiling the later fire uses. Not a life's `held`, which only an older runner wrote.
  */
 export const cloudHeldSchema = z.strictObject({ by: z.array(z.string()), why: z.string(), since: z.string(), ceiling: z.number().nullable() });
 export type CloudHeld = z.infer<typeof cloudHeldSchema>;

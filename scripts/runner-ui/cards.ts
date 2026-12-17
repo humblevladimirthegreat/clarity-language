@@ -141,10 +141,10 @@ export function buildInSessionButton(story: BacklogStoryView, live: boolean): HT
 
 /**
  * The stories drawn as the runner's cards (`storyCard`), each with its park's decisions: those in its slots while it
- * runs, those held off a slot, and the idle ones.
+ * runs, and the idle ones.
  */
 export function runnerCarded(status: RunnerStatus | null): RunnerSlot[] {
-  return [...(status?.running ? status.stories : []), ...(status?.held ?? []), ...(status?.idle ?? [])];
+  return [...(status?.running ? status.stories : []), ...(status?.idle ?? [])];
 }
 
 /** The id of every story with a card: the runner's (`runnerCarded`), then each in the cloud and each claimed by a session build. */
@@ -154,8 +154,7 @@ function cardedIds(status: RunnerStatus | null): Set<string> {
 
 /**
  * One card per slot while the runner runs: the slot's story, its stage, its epic, phase, stop and hold, and last its
- * **Live log** fold (`liveLogFor`); a slot that `parallel` allows and no story fills shows as free. After them, one card per held story that waits off a slot,
- * labelled `off slot`. Then, whether or not the runner runs, the card of each story it starts next (`nextCards`), and
+ * **Live log** fold (`liveLogFor`); a slot that `parallel` allows and no story fills shows as free. Then, whether or not the runner runs, the card of each story it starts next (`nextCards`), and
  * last one card per idle story, labelled `no slot`.
  */
 export function slotCards(status: RunnerStatus): HTMLElement {
@@ -179,7 +178,6 @@ export function slotCards(status: RunnerStatus): HTMLElement {
     card.append(liveLogFor(slot.id));
     box.append(card);
   }
-  for (const held of status.held ?? []) box.append(storyCard(held, el("span", "slot-label", "off slot"), false, true));
   box.append(...next, ...idle);
   return box;
 }

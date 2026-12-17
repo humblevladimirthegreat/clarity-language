@@ -83,7 +83,7 @@ export function cloudOf(root: Checkout, id: string): Cloud | null {
 
 /**
  * Whether `cloud` is held and has not stopped: the launch waits on the slot checks and its watcher will fire it. This
- * is the launch's hold, not the lifecycle's `held` (a story waiting on another's footprints).
+ * is the launch's hold, not the lifecycle's `held` (a hold only an older runner wrote).
  */
 export function isHeld(cloud: Pick<Cloud, "held" | "stop">): boolean {
   return cloud.held !== undefined && cloud.stop === undefined;

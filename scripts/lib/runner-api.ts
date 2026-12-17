@@ -93,7 +93,7 @@ export const sessionBuildViewSchema = z.object({
 export type SessionBuildView = z.infer<typeof sessionBuildViewSchema>;
 
 /**
- * A story in one of the runner's slots (or held off one, or idle): `status` is its story file's status, null when no
+ * A story in one of the runner's slots (or idle): `status` is its story file's status, null when no
  * story file names the id; `done` is how many of its Done items its handoff
  * lists as holding, of how many, null with no handoff; `park` is the park it waits on, its own or its epic's (`on`),
  * null with none; `reload`, `global` and `skipRetro` its front matter's marks, `areas` its own or its epic's; `since` when it entered its current
@@ -125,8 +125,7 @@ export const doctorLineSchema = z.object({ check: z.string(), subject: z.string(
 export type DoctorLine = z.infer<typeof doctorLineSchema>;
 
 /**
- * `/api/status`: the runner's status (scripts/lib/runner-status.ts) and the doctor's lines. `held` holds each held
- * story that waits off a slot for another to merge, `idle` each story set down between steps with no stop recorded;
+ * `/api/status`: the runner's status (scripts/lib/runner-status.ts) and the doctor's lines. `idle` holds each story set down between steps with no stop recorded;
  * `lockError` is why the runner lock is not usable, null when it is or there is none; `load` the last load sample
  * (`units` the unit worktrees with a process running and their memory in kB, null on an older sample); `usage` the
  * newest usage reading on disk, null with none; `staleCode` the stale-code note while the runner runs; `stopAfterFired`
@@ -141,7 +140,6 @@ export const statusBodySchema = z.object({
   pid: z.number().nullable(),
   started: z.string().nullable(),
   stories: z.array(statusSlotSchema),
-  held: z.array(statusSlotSchema),
   idle: z.array(statusSlotSchema),
   settings: z.record(z.string(), z.unknown()).nullable(),
   reload: z.object({ by: z.string(), reason: z.string(), at: z.string() }).nullable(),

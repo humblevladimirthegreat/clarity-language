@@ -69,8 +69,8 @@ const lockOf = (root: Checkout): string[] => (isRunning(root).running ? (readLoc
 
 /**
  * The stories under way beside `candidate`, in backlog order, as the runner counts them (`underWayNow` in
- * backlog-queue.ts): the running runner's (its lock's), each other story it would carry on when it starts again, each
- * held story that waits off a slot (at `todo` or past it), every story not done that is in the cloud, held
+ * backlog-queue.ts): the running runner's (its lock's), each other story it would carry on when it starts again,
+ * every story not done that is in the cloud, held
  * launches included, and every one claimed by a session build; less each story whose held launch waits for
  * `candidate` (`exceptCloudHolders`), and less `candidate` itself. So a launch's hold lifts exactly when the runner
  * would let the story start (docs/meta/procedures/cloud-runs.md#a-held-launch). A session's claim's slot checks

@@ -15,7 +15,7 @@ import { worktreePath } from "./run-queue-procs.ts";
 import { handoffProgress, type DoneProgress } from "./handoff-progress.ts";
 import { phaseCapOf, type RunnerSettings } from "./run-queue-settings.ts";
 import { pendingReload, type PendingReload, storedSettings } from "./runner-settings-store.ts";
-import { waitingStories, workersLine } from "./run-queue-slots.ts";
+import { workersLine } from "./run-queue-slots.ts";
 import { stopNotes } from "./runner-stops.ts";
 import { unitCap } from "./unit-cap.ts";
 import { logStamp } from "./run-queue-args.ts";
@@ -37,7 +37,7 @@ import { type GitInputRun, type GitRun, gitInput } from "./git-run.ts";
 /** A story's stop, as its state holds it: why a step failed. */
 export type StoryStop = { reason: string };
 
-/** A story held off a slot, as its state holds it: the story under way it overlaps (`by`) and the paths they share. */
+/** A hold on a story's record, written by an older runner: the story it waited for (`by`) and the paths they shared. */
 export type StoryHeld = { by: string; paths: string[] };
 
 /** A park a story waits on, as the store holds it: on the story itself or on its epic. */
@@ -79,7 +79,6 @@ export type RunnerSlot = {
 /**
  * The runner's status. `pid`, `started`, `stories` and `merged` come from the lock, and only while the runner is
  * running (null and empty otherwise). `stories` holds the stories under way, one per slot, in the lock's order.
- * `held` holds each held story that waits off a slot for another to merge (`waitingStories`), while the runner runs.
  * `settings` is the runner's settings in the backlog's store, null while it holds none; `reload` is the reload they
  * ask for, with who asked and why (`pendingReload`), null when none is pending. `lockError` is why the runner lock is not usable (its file and zod's issue paths, as
  * `readLockChecked` gives it), null when there is no lock or it reads; an unusable lock shows as not running. `stops` holds each open story whose state has a stop; `canResume` is true when there is one.
@@ -105,7 +104,6 @@ export type RunnerStatus = {
   pid: number | null;
   started: string | null;
   stories: RunnerSlot[];
-  held: RunnerSlot[];
   idle: RunnerSlot[];
   settings: RunnerSettings | null;
   reload: PendingReload | null;
@@ -323,16 +321,7 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
     const held = state.held ? { by: state.held.by, paths: [...state.held.paths] } : null;
     return slotOf(spec, id, { step: lock?.steps?.[id] ?? null, stop: stopOf(state), held, park: parkFor(id, spec?.epic ?? null), since: sinceOf(id, lock?.stepAt?.[id]) });
   });
-  // A held story that waits gives up its slot, so it is not in the lock: its record says what it waits for.
   const inSlot = new Set(lock?.stories ?? []);
-  const waiting = running ? waitingStories(backlog, inSlot, (s) => stateOf(s.id)) : new Map<string, string>();
-  const heldOff: RunnerSlot[] = backlog.stories
-    .filter((s) => waiting.has(s.id))
-    .map((spec) => {
-      const state = stateOf(spec.id);
-      const held = { by: state.held!.by, paths: [...state.held!.paths] };
-      return slotOf(spec, spec.id, { step: null, stop: null, held, park: parkFor(spec.id, spec.epic ?? null), since: sinceOf(spec.id) });
-    });
   const stops: RunnerStatus["stops"] = [];
   const parked: RunnerStatus["parked"] = [];
   for (const s of backlog.stories) {
@@ -355,7 +344,7 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
   const cloud = cloudViews(root).map((view) => ({ ...view, story: storyOf(view.id) }));
   const sessionBuilds = claimViews(root, opts.git ? { git: opts.git, ...opts.claims } : opts.claims).map((view) => ({ ...view, story: storyOf(view.id) }));
   // A story in the cloud or claimed by a session build is taken elsewhere, so it is not idle.
-  const taken = new Set([...inSlot, ...heldOff.map((s) => s.id), ...cloud.map((c) => c.id), ...sessionBuilds.map((c) => c.id)]);
+  const taken = new Set([...inSlot, ...cloud.map((c) => c.id), ...sessionBuilds.map((c) => c.id)]);
   const idle: RunnerSlot[] = backlog.stories
     .filter((s) => underWay(s.status) && !taken.has(s.id))
     .flatMap((spec) => {
@@ -373,7 +362,6 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
     pid: running ? pid : null,
     started: lock?.started ?? null,
     stories,
-    held: heldOff,
     idle,
     settings: read,
     reload: pendingReload(root),
@@ -437,7 +425,7 @@ function cap(env: NodeJS.ProcessEnv): number {
 /**
  * The runner's line in `--status`: whether it runs, its pid and start, `, at <id> (<stage>)` for each slot's story
  * (`storyStage`: `P2`, `retro`, `stopped at P2`; with `, parked (<by>)` on a parked one and `, held for <by>: <paths>`
- * on a held one), `, <id> held off a slot for <by>: <paths>` for each held story that waits, `, idle with no slot: <id>
+ * on a held one), `, idle with no slot: <id>
  * (<stage>)` for the idle stories (`goes on at retro`), `, parked: <id> (<by>)` for the parked stories and epics
  * (`RunnerStatus.parked`), the stories merged in this run, and, when `parallel` is above 1, the workers
  * line. No line shows the file's status beside the stage. When the lock is not usable, `runner lock: unusable: <why>`
@@ -510,8 +498,7 @@ function lockLine(status: RunnerStatus): string {
   if (!status.running) return `not running${idleText(status)}${parkedText(status)}${workers}`;
   const since = status.started ? ` since ${logStamp(new Date(status.started))}` : "";
   const at = status.stories.map((s) => `, at ${s.id} (${slotWord(s, false, true)})${slotPark(s)}${s.held ? `, held for ${s.held.by}: ${s.held.paths.join(", ")}` : ""}`).join("");
-  const off = status.held.map((s) => `, ${s.id} held off a slot for ${s.held!.by}: ${s.held!.paths.join(", ")}${slotPark(s)}`).join("");
-  return `running, pid ${status.pid}${since}${at}${off}${idleText(status)}${parkedText(status)}, ${status.merged.length} ${status.merged.length === 1 ? "story" : "stories"} merged in this run${workers}`;
+  return `running, pid ${status.pid}${since}${at}${idleText(status)}${parkedText(status)}, ${status.merged.length} ${status.merged.length === 1 ? "story" : "stories"} merged in this run${workers}`;
 }
 
 // ── Logs ──

@@ -85,23 +85,21 @@ describe("run-story launch checks", () => {
     assert.deepEqual(result, { block: null, code: 0, fires: ["x"], local: result.local, pushedOn: result.local });
   });
 
-  it("bug P: counts the stories the runner counts as under way: one held off its slot, at todo or past it, and one --resume carries", () => {
+  it("bug P: counts the stories the runner counts as under way: one past todo, and one --resume carries", () => {
     for (const name of ["f.md", "g.md", "h.md"]) writeFileSync(join(root, EPICS_DIR, name), `# ${name}\n\n**Status:** READY\n\n## Problem\n`);
-    const held = { held: { by: "x", paths: ["src/a.ts"], why: "footprint" as const, at: "2026-12-07" } };
     // Each candidate `c<n>` shares its epic with one story under way, `x` (a lone story the runner carries on) apart.
     const plan = { phases: ["P1", "P2"], phase: "P2" };
-    const states: Record<string, StoryState> = { h1: held, h2: { ...plan, ...held }, s3: { stop: { reason: "window", at: "2026-12-05" } }, s4: { ...plan, stop: { reason: "a dirty worktree", at: "2026-12-05" } } };
-    const under = [lone("x", { status: "running" }), inEpic("h1"), inEpic("h2", { epic: "f.md", status: "running" }), inEpic("s3", { epic: "g.md" }), inEpic("s4", { epic: "h.md", status: "running" })];
-    put(root, known, [...under, inEpic("c1"), inEpic("c2", { epic: "f.md" }), inEpic("c3", { epic: "g.md" }), inEpic("c4", { epic: "h.md" })], states);
+    const states: Record<string, StoryState> = { h2: plan, s3: { stop: { reason: "window", at: "2026-12-05" } }, s4: { ...plan, stop: { reason: "a dirty worktree", at: "2026-12-05" } } };
+    const under = [lone("x", { status: "running" }), inEpic("h2", { epic: "f.md", status: "running" }), inEpic("s3", { epic: "g.md" }), inEpic("s4", { epic: "h.md", status: "running" })];
+    put(root, known, [...under, inEpic("c2", { epic: "f.md" }), inEpic("c3", { epic: "g.md" }), inEpic("c4", { epic: "h.md" })], states);
     const backlog = loadBacklog(root, new Date());
     const holdOf = (id: string) => {
       const block = launchBlock(root, backlog, id);
       return block !== null && "hold" in block ? block.hold.by : block;
     };
-    assert.deepEqual(holdOf("c2"), ["h2"], "held past todo");
+    assert.deepEqual(holdOf("c2"), ["h2"], "past todo");
     assert.deepEqual(holdOf("c3"), ["s3"], "stopped at todo");
     assert.deepEqual(holdOf("c4"), ["s4"], "stopped past todo");
-    assert.deepEqual(holdOf("c1"), ["h1"], "held at todo with no stop");
   });
 
   it("bug O: logs a failed spawn of the watcher to its log, without an unhandled error", () => {

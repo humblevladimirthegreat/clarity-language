@@ -25,7 +25,7 @@ import { type PhaseName, runBranch } from "./plan-paths.ts";
  * - `skipped`: the story turned out not ready to plan; no stop or park is recorded, and `next` checks its readiness
  *   again at the next pick.
  */
-type SlotEndKind = "stop" | "story-stop" | "parked" | "reload" | "no-stories-left" | "requested" | "halted" | "held" | "skipped";
+type SlotEndKind = "stop" | "story-stop" | "parked" | "reload" | "no-stories-left" | "requested" | "halted" | "yielded" | "skipped";
 
 /**
  * How far a recorded stop reaches (docs/meta/procedures/queues.md#stops): `story` ends only its own slot, and the
@@ -177,7 +177,7 @@ export class CloudMode implements RunMode {
         case "parked":
         case "requested":
         case "halted":
-        case "held":
+        case "yielded":
         case "skipped":
           exit = 3;
           break;

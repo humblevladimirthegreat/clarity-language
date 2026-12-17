@@ -185,32 +185,6 @@
           "tree": "64e89dec67505f9d"
         },
         {
-          "runner": "gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "main...run/one"
-          ],
-          "ok": true,
-          "out": "scripts/lib/backlog-store-version.json\u0000work/one-1.md\u0000",
-          "tree": "64e89dec67505f9d"
-        },
-        {
-          "runner": "gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "main...run/two"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "64e89dec67505f9d"
-        },
-        {
           "runner": "git",
           "cwd": "<root>",
           "args": [
@@ -1957,32 +1931,6 @@
             "status",
             "--porcelain=v1",
             "-z"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "64e89dec67505f9d"
-        },
-        {
-          "runner": "gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "main...run/one"
-          ],
-          "ok": true,
-          "out": "scripts/lib/backlog-store-version.json\u0000work/one-1.md\u0000",
-          "tree": "64e89dec67505f9d"
-        },
-        {
-          "runner": "gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "main...run/two"
           ],
           "ok": true,
           "out": "",

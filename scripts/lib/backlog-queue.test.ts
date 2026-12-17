@@ -55,7 +55,7 @@ const ctx = (parallel = 1, prioritize: Prioritize | null = null, states: Record<
 describe("underWayNow", () => {
   it("carries on with each status past todo, never a todo story with no stop and never a done one", () => {
     const u = underWayNow(backlog(), [], stateFrom({}), new Set());
-    assert.deepEqual([ids(u.inSlot), u.waiting, u.cloud], [["s-finishing", "s-planned", "s-running"], [], []]);
+    assert.deepEqual([ids(u.inSlot), u.cloud], [["s-finishing", "s-planned", "s-running"], []]);
   });
 
   it("keeps a stopped story of each open status out of a slot, in `stopped`, which `allUnderWay` counts", () => {
@@ -84,18 +84,6 @@ describe("underWayNow", () => {
     const all = STORY_STATUSES.map((s) => `s-${s}`);
     const claimed = underWayNow(backlog(), [], stateFrom(every(stopped())), new Set(), new Set(all));
     assert.deepEqual([ids(claimed.sessionBuilds), ids(claimed.inSlot), claimed.stopped, claimed.cloud, ids(allUnderWay(claimed))], [["s-finishing", "s-planned", "s-running", "s-todo"], [], [], [], ["s-finishing", "s-planned", "s-running", "s-todo"]]);
-  });
-
-  it("holds a story of each open status off a slot while it waits for one in the lock, and never a done one", () => {
-    const b = backlog();
-    b.stories.push(story("s-holder", "running"));
-    const held: StoryState = { held: { by: "s-holder", paths: ["scripts/a.ts"], why: "footprint", at: "2026-12-06T11:00:00Z" } };
-    const u = underWayNow(b, ["s-holder"], stateFrom(every(held)), new Set());
-    assert.deepEqual(
-      u.waiting.map((w) => [w.story.id, w.by]).sort(),
-      [["s-finishing", "s-holder"], ["s-planned", "s-holder"], ["s-running", "s-holder"], ["s-todo", "s-holder"]],
-    );
-    assert.deepEqual(ids(u.inSlot), ["s-holder"]);
   });
 
   it("fillSlots: prefers a ready story whose areas are free over a higher-priority one sharing an area with a story under way", () => {
@@ -177,10 +165,10 @@ describe("pickStory", () => {
     return pick.kind === "none" ? "none" : `${pick.kind} ${pick.story.id}`;
   };
 
-  it("carries on a story under way outside the slots before it starts one, one with no hold first", () => {
+  it("carries on a story under way outside the slots before it starts one, by priority, a hold an older runner recorded counting for nothing", () => {
     const held: StoryState = { held: { by: "x", paths: ["a.ts"], why: "footprint", at: "2026-12-06T11:00:00Z" } };
     const b = of(ready("a", 1), ready("h", 2, false, true), ready("r", 3, false, true));
-    assert.equal(picked(b, ctx(1, null, { h: held })), "carry r");
+    assert.equal(picked(b, ctx(1, null, { h: held })), "carry h");
     assert.equal(picked(b, ctx()), "carry h");
   });
 
