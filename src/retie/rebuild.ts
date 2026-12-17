@@ -108,7 +108,8 @@ export function rewriteParsedWord(
 
 /**
  * Fused extra-noun hook compound (`awalalul` = `awala` + **-l** + hook `ul`):
- * only the host root moves. `undefined` when the word is not one.
+ * the host root moves, or the whole stem when the map moves it (a listed hook compound whose hook changed,
+ * mapped without its last letter as a root is: `owurolao` → `owurolae`). `undefined` when the word is not one.
  */
 function rewriteHookCompound(word: MorphWord, map: ReadonlyMap<string, string>): string | null | undefined {
   const parts = hookCompoundFromMorph(word);
@@ -119,12 +120,17 @@ function rewriteHookCompound(word: MorphWord, map: ReadonlyMap<string, string>):
   if (whole && map.has(whole)) {
     return undefined; // the whole stem is a mapped root, not a hook compound
   }
+  const prefix = posPrefix(word);
+  const rest = word.raw.slice(prefix.length);
+  const stem = parts.stem.slice(0, -1);
+  const moved = map.get(stem);
+  if (moved && rest.startsWith(stem)) {
+    return `${prefix}${moved}${rest.slice(stem.length)}`;
+  }
   const next = map.get(parts.leftRoot);
   if (!next) {
     return null;
   }
-  const prefix = posPrefix(word);
-  const rest = word.raw.slice(prefix.length);
   if (!rest.startsWith(parts.leftRoot)) {
     return null;
   }
