@@ -45,6 +45,33 @@ index 90b50aab6..98df02b57 100644
  
  Your frame is the channel, the holder, or NOTIONAL that you put on a claim and that your later statements keep. It applies only to statements. A question neither takes it nor ends it, so it applies again to your next statement:
  
+diff --git a/src/game/engine.test.ts b/src/game/engine.test.ts
+index c6ef3d443..9a4aeeb13 100644
+--- a/src/game/engine.test.ts
++++ b/src/game/engine.test.ts
+@@ -50,7 +50,8 @@ describe("walkthroughs", () => {
+         assert.ok(engine.world.facts.includes(`quest:${quest.id}`), `#${n + 1}`);
+         if (n > 0) continue;
+         for (const ageben of written([...opening, ...results.flatMap((result) => result.lines)])) {
+-          assert.deepEqual(parseWithTables(ageben, tables, { checkAmbiguity: true }).ambiguity, [], ageben);
++          // A line of the game is said into its conversation, after the turn it answers (`ParseOptions.afterSentence`).
++          assert.deepEqual(parseWithTables(ageben, tables, { checkAmbiguity: true, afterSentence: true }).ambiguity, [], ageben);
+         }
+       }
+     });
+diff --git a/src/game/engine.ts b/src/game/engine.ts
+index 55c3c4509..9409c9f28 100644
+--- a/src/game/engine.ts
++++ b/src/game/engine.ts
+@@ -265,7 +265,7 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options:
+   function speakReply(ctx: Ctx, speaker: EntityId, reply: Reply): void {
+     if (!reply.ageben || !reply.gloss) return;
+     // The interpreter spelled and checked the line, so a refusal here is a bug and throws.
+-    const result = parseWithTables(reply.ageben, tables, { constructions: true });
++    const result = parseWithTables(reply.ageben, tables, { constructions: true, afterSentence: true });
+     const spoken: Spoken = { ageben: reply.ageben, gloss: reply.gloss, english: reply.english, constructions: result.constructions ?? [], roots: lineRoots(result) };
+     ctx.lines.push({ kind: "speech", speaker, spoken, gate: gate(data.gate, engine.progress, spoken.constructions, spoken.roots) });
+   }
 diff --git a/src/grammar/dependents/linkers.ts b/src/grammar/dependents/linkers.ts
 index c1b2665fd..9479411e0 100644
 --- a/src/grammar/dependents/linkers.ts
@@ -124,8 +151,192 @@ index b2d0817cc..a3f7aff39 100644
          },
          {
            anchor: "dependents.md#dependent-clauses",
+diff --git a/src/grammar/render-reserved.ts b/src/grammar/render-reserved.ts
+index 80e49dc06..108e55aa9 100644
+--- a/src/grammar/render-reserved.ts
++++ b/src/grammar/render-reserved.ts
+@@ -127,6 +127,7 @@ export const PLACEMENT: Readonly<Record<string, string>> = {
+   "questions|polar-inventory.md#check-backs": "Turn words (`/y/`)",
+   "questions|topic.md#topic": "Turn words (`/y/`)",
+   "fill-ask|fill-ask-jobs.md#short-replies": "Role-letter structure",
++  "dependents|sentence-linkers.md#past-a-period": "Role-letter structure",
+   "spans|spans.md#pos": "Spans",
+   "spans|spans.md#y-spans": "Turn words (`/y/`)",
+   "spans|scope-islands.md#scope-islands": "Role-letter structure",
+diff --git a/src/interpret/accounting.test.ts b/src/interpret/accounting.test.ts
+index c1290627d..8cb9e4dfa 100644
+--- a/src/interpret/accounting.test.ts
++++ b/src/interpret/accounting.test.ts
+@@ -81,8 +81,8 @@ describe("accounting guard: the drops it catches", () => {
+       // R4d-2: a verdict on a fill question stays unused.
+       [["yel zawan vowurol. xahom zawan veruvol."], ["noRow edge:force", "noRow edge:force"]],
+       [["yel zar vowurol.", "yaol."], ["noRow edge:force", "unused edge:polar"]],
+-      // B6b: a hook alone is left as a fragment.
+-      [["ul ul."], ["fragment edge:hook"]],
++      // B6b: a hook alone after a sentence reads that sentence, so it is used.
++      [["zalazun veruvol.", "ul ul."], []],
+     ];
+     assert.deepEqual(
+       cases.map(([texts]) => left(...texts)),
+@@ -94,11 +94,11 @@ describe("accounting guard: the drops it catches", () => {
+     assert.doesNotThrow(() => program("zazozon dugavalx grodol oel growal vayebel."));
+   });
+ 
+-  it("B6b: a table fragment, or the period form of a hinge condition, with no sentence before is not well formed", () => {
+-    const texts = ["herom blarl.", "huxal blarl.", "zarx ar.", "thohem blarl. zalazun vezuyol."];
++  it("B6b: a table fragment, the period form of a hinge condition, or a hook alone, with no sentence before is not well formed", () => {
++    const texts = ["herom blarl.", "huxal blarl.", "zarx ar.", "thohem blarl. zalazun vezuyol.", "ul ul."];
+     assert.deepEqual(
+       texts.map((text) => logOf([text]).rejected.length),
+-      [1, 1, 1, 1],
++      [1, 1, 1, 1, 1],
+     );
+   });
+ 
+diff --git a/src/interpret/read.test.ts b/src/interpret/read.test.ts
+index 09c2ed8bf..7a0fddd9f 100644
+--- a/src/interpret/read.test.ts
++++ b/src/interpret/read.test.ts
+@@ -1159,8 +1159,11 @@ describe("reader: links that point back past a period", () => {
+     assert.equal(linkOf(back!, "standInBack")?.to, undefined);
+     const [, , , resume] = readText("alazuxan. zazozon danal aol blabewol varuyol. alazuxan. zalazun varuyol aor.", tables);
+     assert.equal(linkOf(resume!, "hookResume")?.to, undefined);
+-    const [, , , after] = readText("alazuxan. zazozon vowurol. alazuxan. el zalazun vezuvel.", tables);
+-    assert.equal(linkOf(after!, "discourse")?.to, undefined);
++    // A discourse hook, a sentence linker or a polar word there has no sentence to read, so its sentence is rejected
++    // (sentence-linkers.md#past-a-period).
++    for (const after of ["el zalazun vezuvel.", "xezem zalazun vezuvel.", "yaol."]) {
++      assert.throws(() => readText(`alazuxan. zazozon vowurol. alazuxan. ${after}`, tables), { rejection: "linkerNoSentence" }, after);
++    }
+     const [, , , answer] = readText("alazuxan. yel zar vowurol. alazuxan. azozon.", tables);
+     assert.equal(linkOf(answer!, "answer"), undefined);
+   });
+@@ -1368,10 +1371,22 @@ describe("reader (C14): values the realizer reads", () => {
+   });
+ 
+   it("topic.md#topic: a topic word's link keeps its noun's root and ending, and a built noun's stem", () => {
+-    const valuesOf = (text: string) => readText(text, tables)[0]!.links.find((l) => l.kind === "linker")?.values;
++    const valuesOf = (text: string) => readText(text, tables).at(-1)!.links.find((l) => l.kind === "linker")?.values;
+     assert.deepEqual(valuesOf("xazozon zazozon vowurol."), { ending: "n", root: "azozo" });
+     assert.deepEqual(valuesOf("xemowur."), { ending: "r", root: "emowu" });
+     assert.equal(valuesOf("xwuzeduyol.")?.["built"], "role");
+-    assert.equal(valuesOf("xavedam zodozel veruvol.")?.["root"], undefined);
++    assert.equal(valuesOf("zalazun vezuvel. xavedam zodozel veruvol.")?.["root"], undefined);
++  });
++
++  it("sentence-linkers.md#past-a-period: a quote's words are a text of their own, so a linker, a discourse hook or a polar word that opens them leaves the quote unread", () => {
++    for (const words of ["xezem zazozon vehohel.", "al zazozon vehohel.", "yaol."]) {
++      // The sentence around the quote still parses; the rejection is the quote's own, as a short reply's is there.
++      const [outer] = readText(`zalazun d[${words}] varuyol.`, tables);
++      assert.deepEqual(outer!.unread.map((u) => u.reason), ["quoteParse"], words);
++    }
++    // With a sentence before it inside the quote, or with no end mark (a phrase), the quote reads.
++    for (const words of ["zalazun veruvol. xezem zazozon vehohel.", "xezem zazozon vehohel"]) {
++      assert.deepEqual(readText(`zalazun d[${words}] varuyol.`, tables)[0]!.unread, [], words);
++    }
+   });
+ });
+diff --git a/src/interpret/reply.ts b/src/interpret/reply.ts
+index e33934cc9..65f2aa476 100644
+--- a/src/interpret/reply.ts
++++ b/src/interpret/reply.ts
+@@ -34,11 +34,15 @@ export type Reply = { shape: ReplyShape; english: string; ageben?: string; gloss
+ /** A spelled line, parsed: `ok` when it reads as one tree; otherwise why not, with the parse when it read several ways. */
+ export type LineCheck = { ok: true; result: ParseResult } | { ok: false; why: string; result?: ParseResult };
+ 
+-/** Parse a spelled line (with its constructions) and check that it reads as one tree. */
++/**
++ * Parse a spelled line (with its constructions) and check that it reads as one tree. A line the interpreter or the game
++ * shows is said into a conversation, after the turn it answers, so *yes* or a sentence linker may open it
++ * (`ParseOptions.afterSentence`).
++ */
+ export function checkLine(ageben: string, tables: ClassifyTables): LineCheck {
+   let result: ParseResult;
+   try {
+-    result = parseWithTables(ageben, tables, { constructions: true, checkAmbiguity: true });
++    result = parseWithTables(ageben, tables, { constructions: true, checkAmbiguity: true, afterSentence: true });
+   } catch (error) {
+     if (!isParseRejection(error)) throw error;
+     return { ok: false, why: `does not parse (${(error as Error).message.split("\n")[0]})` };
+diff --git a/src/interpret/run.test.ts b/src/interpret/run.test.ts
+index 3bc35614b..efa2790fa 100644
+--- a/src/interpret/run.test.ts
++++ b/src/interpret/run.test.ts
+@@ -118,7 +118,8 @@ describe("run: statements", () => {
+       ["y-yes", undefined, "polar"],
+       ["y-sleepy", "attitude", undefined],
+     ] as const) {
+-      const joined = (await say(toy(), `${word} | ${PAID}`))[0]!;
++      // *yes* reads the sentence right before it, so each is said after one.
++      const joined = (await say(toy(), PAID, `${word} | ${PAID}`))[1]!;
+       assert.equal(joined.readings.length, 1, word);
+       const one = joined.readings[0]!.reading;
+       assert.ok(frame ? one.frames.some((f) => f.family === frame) : one.links.some((l) => l.kind === link), word);
+@@ -129,11 +130,14 @@ describe("run: statements", () => {
+     for (const gloss of ["y-yes", "y-no-soft"]) {
+       const t = toy();
+       const session = createSession(t.host, tables);
++      // With no sentence before it, *yes* or *no* is not a sentence.
++      assert.equal((await run(spell(gloss), session)).outcome, "parse");
++      await run(spell(PAID), session);
+       const r = await run(spell(gloss), session);
+       assert.equal(r.outcome, "ok", r.error ?? "");
+       assert.deepEqual(r.readings.map((x) => x.force), ["statement"]);
+-      assert.equal(session.log.entries.length, 1);
+-      assert.equal(t.told.length, 1);
++      assert.equal(session.log.entries.length, 2);
++      assert.equal(t.told.length, 2);
+     }
+   });
+ 
+@@ -609,6 +613,8 @@ describe("run: the loop probe (every frame family, turn boundaries)", () => {
+         const label = `${what}, then ${after}`;
+         const t = toy();
+         const session = createSession(t.host, tables);
++        // *yes* and *no* read the sentence right before them, so the turn comes after one.
++        await run(spell(PAID), session);
+         const r = await run(`${spell(move)}. ${spell(rest)}.`, session);
+         assert.equal(r.outcome, "ok", `${label}: ${r.error ?? ""}`);
+         assert.deepEqual(r.readings.map((x) => x.force), [force, "statement"], label);
+@@ -616,8 +622,8 @@ describe("run: the loop probe (every frame family, turn boundaries)", () => {
+         if (move === "y-yes" || move === "y-no") assert.ok(lone!.links.some((l) => l.kind === "polar"), label);
+         assert.ok(!next!.frames.some((f) => f.family === "call" || f.family === "attitude"), label);
+         assert.deepEqual(next!.links.map((l) => l.kind), link ? [link] : [], label);
+-        assert.equal(session.log.entries.length, 1, label);
+-        assert.equal(t.told.length, 2, label);
++        assert.equal(session.log.entries.length, 2, label);
++        assert.equal(t.told.length, 3, label);
+         assert.equal(t.calls.length, 0, label);
+       }
+     }
+diff --git a/src/parse/construction-registry.test.ts b/src/parse/construction-registry.test.ts
+index db9c00afc..54ab4b764 100644
+--- a/src/parse/construction-registry.test.ts
++++ b/src/parse/construction-registry.test.ts
+@@ -69,8 +69,8 @@ describe("construction registry", () => {
+       ["zuan gogozel guzemel.", "reading.kind"],
+       ["yel.", "reading.bareQuestion"],
+       ["zazozon vowurol. yal yaol.", "reading.checkBack"],
+-      ["yuol yuol.", "polar.doubled"],
+-      ["yaol yuom.", "polar.pair"],
++      ["zazozon vowurol. yuol yuol.", "polar.doubled"],
++      ["zazozon vowurol. yaol yuom.", "polar.pair"],
+       ["zazozon vowurol thomam.", "overlay.omam.th"],
+       // A sake or ability word uses the sake / hostless-ability row of its host.
+       ["zazozon vowurol thawethem.", "overlay.awem.th"],
+@@ -283,8 +283,9 @@ describe("construction registry", () => {
+         "zevelal thohem blerulal.",
+         "thahum blarl zazozon vehohel.",
+         "herom blarl zazozon vowurol.",
+-        "ul barl zalazun vezuvel.",
+       ].map((input): [string, string] => [input, none]),
++      // A hook that opens a sentence reads the sentence before, so with none it is rejected as one (sentence-linkers.md#past-a-period).
++      ["ul barl zalazun vezuvel.", "linkerNoSentence"],
+       // A hinge or hook with its stand-in clause and nothing else is a short reply (*Because Azozon sits.*): after a
+       // sentence it parses (the first sentence, with its verb, is not verbless).
+       ["zalazun veruvol. thahum blarl zazozon vehohel.", undefined],
 diff --git a/src/parse/enforce-structure.ts b/src/parse/enforce-structure.ts
-index 3ba2e661f..78bb63d6d 100644
+index 3ba2e661f..84241d349 100644
 --- a/src/parse/enforce-structure.ts
 +++ b/src/parse/enforce-structure.ts
 @@ -9,7 +9,7 @@ import { ConstructionError } from "./enforce.js";
@@ -137,26 +348,241 @@ index 3ba2e661f..78bb63d6d 100644
  import { joinHook, RANK_SERIES, RESPECTIVELY_ENDINGS, TIME_JOINS, actWord } from "./series.js";
  import type { Position } from "../grammar/types.js";
  import type { LexWord, Unit, CoordShared, HUnit, Hosted, NpCoord, ParseResult, Clause, LeftEdge, IslandUnit, TurnWordMods } from "./types.js";
-@@ -885,10 +885,19 @@ function clauseText(clause: Clause): string {
+@@ -885,10 +885,21 @@ function clauseText(clause: Clause): string {
   * takes `vuzuvem` (predication.md#existence). A short reply rebuilds the sentence before it, so with none it says
   * nothing (fill-ask-jobs.md#short-replies). A phrase (no end mark) is no sentence, so it is never checked. A lone topic
   * word announces a topic and asks nothing, so a question word before it is no question (topic.md#topic, D-31).
 + * A sentence linker, a discourse hook at the front of a sentence and a polar word read the sentence right before
 + * theirs, so with none there (a text's first sentence, the sentence after a goodbye) the sentence is not one either
 + * (`linkerNoSentence`, sentence-linkers.md#past-a-period); a quote's words are a text of their own to the reader, so its
-+ * first sentence has none.
++ * first sentence has none. `afterSentence`: the text is said after a sentence it does not hold
++ * (`ParseOptions.afterSentence`), so its first sentence has one.
   */
- export function enforceVerbless(result: ParseResult): void {
+-export function enforceVerbless(result: ParseResult): void {
++export function enforceVerbless(result: ParseResult, afterSentence = false): void {
    const context = { shared: result.resolve?.shared ?? [], goodbyes: result.resolve?.goodbyes ?? [] };
    result.utterances.forEach((utterance, utteranceIndex) => {
 +    // A turn with no body (`yaol.`) is one sentence, and the turn's edge words are its first sentence's.
 +    (utterance.bodies.length > 0 ? utterance.bodies : [undefined]).forEach((body, bodyIndex) => {
 +      const [reader] = (body ? body.punct : utterance.punct) ? readsSentenceBefore(bodyIndex === 0 ? utterance.left : undefined, body) : [];
-+      if (reader && !sentenceRightBefore(result.utterances, context.goodbyes, utteranceIndex, bodyIndex)) throw new ConstructionError("linkerNoSentence", reader.raw);
++      const said = afterSentence && utteranceIndex === 0 && bodyIndex === 0;
++      if (reader && !said && !sentenceRightBefore(result.utterances, context.goodbyes, utteranceIndex, bodyIndex)) throw new ConstructionError("linkerNoSentence", reader.raw);
 +    });
      utterance.bodies.forEach((body, bodyIndex) => {
        if (body.wReply) wReplyHost(result, context, utteranceIndex, bodyIndex, body.wReply);
        const act = actWord(utterance.left);
+diff --git a/src/parse/enforce.ts b/src/parse/enforce.ts
+index 48924ca8e..6e1314465 100644
+--- a/src/parse/enforce.ts
++++ b/src/parse/enforce.ts
+@@ -202,8 +202,11 @@ export function enforceAsideTopics(result: ParseResult, parseInside: (text: stri
+ }
+ 
+ /** Clause- and discourse-level checks on a parsed and resolved result. */
+-/** `cite`: the text is a cite's words, whose topic pronoun may stay unbound (`ParseOptions.cite`). */
+-export function enforceResult(result: ParseResult, tables: ClassifyTables, cite = false): void {
++/**
++ * `cite`: the text is a cite's words, whose topic pronoun may stay unbound (`ParseOptions.cite`). `afterSentence`: a
++ * sentence stands right before the text (`ParseOptions.afterSentence`).
++ */
++export function enforceResult(result: ParseResult, tables: ClassifyTables, cite = false, afterSentence = false): void {
+   for (const { left, bodies } of result.utterances) {
+     // A command, request or prohibition may name a time without a channel (dated-channel.md#counting-from-now).
+     const directive = DIRECTIVE_ACTS.has(actWord(left)?.raw ?? "");
+@@ -245,7 +248,7 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite
+   for (const word of places.seen) if (!places.shaped.has(word)) throw new ConstructionError("degreePlaceShape", word.raw);
+   for (const { bodies } of result.utterances) for (const body of bodies) enforceVerbPredicate(body.clause.units, tables);
+   enforceBindings(result.resolve?.anaphors ?? [], tables, cite);
+-  enforceVerbless(result);
++  enforceVerbless(result, afterSentence);
+   // Last, so a narrower rule names the sentence first.
+   visitResult(result, {
+     enter(node) {
+diff --git a/src/parse/invalid-forms.test.ts b/src/parse/invalid-forms.test.ts
+index d0f9785d0..ecbd48139 100644
+--- a/src/parse/invalid-forms.test.ts
++++ b/src/parse/invalid-forms.test.ts
+@@ -30,9 +30,9 @@ const ROWS: Row[] = [
+   { invalid: "zazozon globulol.", rejection: "glNoNoun", valid: "globulol zazozon" },
+   { invalid: "zazozon dedavol globulol vayebel.", rejection: "glNoNoun", valid: "zazozon globulol dedavol vayebel." },
+   { invalid: "yul yul yul vowurol.", rejection: "actStackThird", valid: "yul yul vowurol." },
+-  { invalid: "yel al yol vowurol.", rejection: "turnMidSentence", valid: "al yol yel vowurol." },
++  { invalid: "zahelan veruvol. yel al yol vowurol.", rejection: "turnMidSentence", valid: "zahelan veruvol. al yol yel vowurol." },
+   { invalid: "yan vowurol.", rejection: "turnSeriesCall", valid: "yal vowurol." },
+-  { invalid: "yaen.", rejection: "turnSeriesCall", valid: "yaol." },
++  { invalid: "zahelan veruvol. yaen.", rejection: "turnSeriesCall", valid: "zahelan veruvol. yaol." },
+   { invalid: "zazozon vowurol om bluwen.", rejection: "genitiveHost", valid: "zazozon vowurol bazozor om bluwen." },
+   { invalid: "zazozon vowurol thohem om bluwen.", rejection: "genitiveHost", valid: "zodozel om bluwen vowurol." },
+   { invalid: "om bluwen vowurol.", rejection: "genitiveHost", valid: "zazozon vowurol." },
+@@ -51,7 +51,7 @@ const ROWS: Row[] = [
+     rejection: "toneTarget",
+     valid: "zazozon !{ hogugem zodozel gerulol } vayebel.",
+   },
+-  { invalid: "zazozon xezem vowurol.", rejection: "linkerMidSentence", valid: "xezem zazozon vowurol." },
++  { invalid: "zahelan veruvol. zazozon xezem vowurol.", rejection: "linkerMidSentence", valid: "zahelan veruvol. xezem zazozon vowurol." },
+   // Topic words (topic.md#topic) sit where linkers do: at the start of a sentence, never after a join or a stand-in.
+   { invalid: "zazozon xalazun zalen vowurol.", rejection: "linkerMidSentence", valid: "xalazun zazozon vowurol." },
+   { invalid: "zazozon vezuyol darl xalazun zalen vowurol.", rejection: "linkerMidSentence", valid: "xalazun zazozon vezuyol darl zalen vowurol." },
+@@ -129,7 +129,7 @@ const ROWS: Row[] = [
+   { invalid: "zuvayal ael zazozon.", rejection: "hookSameRoleStack", valid: "zuvayal am zazozon" },
+   { invalid: "zragel oel zrodol.", rejection: "rangeEndpointKind", valid: "zragel oel zrazal" },
+   { invalid: "zrodol oel zrawal.", rejection: "rangeEndpointKind", valid: "zrodol oel zrowal" },
+-  { invalid: "uel zalazun veruvol.", rejection: "hookDiscourseStack", valid: "xugohul zalazun veruvol." },
++  { invalid: "zahelan veruvol. uel zalazun veruvol.", rejection: "hookDiscourseStack", valid: "zahelan veruvol. xugohul zalazun veruvol." },
+   { invalid: "zuvayal ar zazozon.", rejection: "hookResumeNoun", valid: "zuvayal al zazozon" },
+   // A non-range stacked hook with -r points back only after the verb (in-clause-hooks.md#hook-resume); a range hook with -r stands for one value (open-ranges.md#named-ranges).
+   { invalid: "zazozon aer grazal vayebel.", rejection: "stackedPointBackBeforeVerb", valid: "zazozon grazal vayebel aer." },
+@@ -217,12 +217,12 @@ const ROWS: Row[] = [
+   { invalid: "zalazun zuwethan.", rejection: "labelReachStem", valid: "zuwethul vowurol." },
+   { invalid: "zalazun zazozoxon vowurol.", rejection: "abilitySlot", valid: "azozoxen." },
+   { invalid: "zodozexal vowurol.", rejection: "abilitySlot", valid: "zalazun vowuroxal." },
+-  { invalid: "yael yal.", rejection: "polarOrder", valid: "yaol." },
++  { invalid: "zahelan veruvol. yael yal.", rejection: "polarOrder", valid: "zahelan veruvol. yaol." },
+   { invalid: "yel xazozon.", rejection: "topicOnlyQuestion", valid: "yel xazozon zalen vowurol." },
+   { invalid: "yel yal xazozon.", rejection: "topicOnlyQuestion", valid: "yal yel xazozon." },
+-  { invalid: "yael yol zar vowurol.", rejection: "polarOrder", valid: "yaol. yel zar vowurol." },
+-  { invalid: "yael yuel yaol.", rejection: "polarOrder", valid: "yael yuel." },
+-  { invalid: "yaol yalazun yuol.", rejection: "polarOrder", valid: "yalazun yaol yuol." },
++  { invalid: "zahelan veruvol. yael yol zar vowurol.", rejection: "polarOrder", valid: "zahelan veruvol. yaol. yel zar vowurol." },
++  { invalid: "zahelan veruvol. yael yuel yaol.", rejection: "polarOrder", valid: "zahelan veruvol. yael yuel." },
++  { invalid: "zahelan veruvol. yaol yalazun yuol.", rejection: "polarOrder", valid: "zahelan veruvol. yalazun yaol yuol." },
+   { invalid: "zazozon d(zalazun vowurol) vezuyol.", rejection: "spanSlot", valid: "zazozon vezuyol th(zalazun vowurol)." },
+   { invalid: "zazozon vowurol th[sic].", rejection: "spanSlot", valid: "zalazun v<google> dazozon." },
+   { invalid: "zazozon b(hugowul) vezuyol.", rejection: "spanSlot", valid: "zazozon vezuyol h(hugowul)." },
+@@ -300,6 +300,11 @@ const ROWS: Row[] = [
+   { invalid: "zazozon ewer zahelan vowurol.", rejection: "sameRoleEnding", valid: "zazozon ewem zahelan vowurol." },
+   { invalid: "zalazun thudathumum.", rejection: "feelingNounNoVerb", valid: "zalazun vuzuvem thudathumum." },
+   { invalid: "bazozon.", rejection: "shortReplyNoSentence", valid: "zazozon vowurol. bazozon." },
++  // A polar word, a sentence linker or a discourse hook reads the sentence right before its own (sentence-linkers.md#past-a-period).
++  { invalid: "yaol.", rejection: "linkerNoSentence", valid: "zalazun veruvol. yaol." },
++  { invalid: "xezem zazozon vehohel.", rejection: "linkerNoSentence", valid: "zalazun veruvol. xezem zazozon vehohel." },
++  { invalid: "al zazozon vehohel.", rejection: "linkerNoSentence", valid: "zalazun veruvol. al zazozon vehohel." },
++  { invalid: "azozon. zalazun veruvol. azozon. yaol.", rejection: "linkerNoSentence", valid: "azozon. zalazun veruvol. yaol." },
+   { invalid: "zevelal thohem blerulal.", rejection: "shortReplyNoSentence", valid: "zevelal gohem blerulal." },
+   { invalid: "yel zazozon vowurol bar. zalazun.", rejection: "replyLetterMismatch", valid: "yel zazozon vowurol bar. balazun." },
+   { invalid: "yel war guzemel zazozon. hanurul.", rejection: "replyLetterMismatch", valid: "yel var zazozon. vowurol." },
+diff --git a/src/parse/parse-core.ts b/src/parse/parse-core.ts
+index 37849d65c..4473a024b 100644
+--- a/src/parse/parse-core.ts
++++ b/src/parse/parse-core.ts
+@@ -73,7 +73,7 @@ function parseIn(text: string, tables: ClassifyTables, options: ParseOptions): P
+   }
+ 
+   let result = resolve({ utterances }, tables, toned.tones, options.speakers, options.aside, options.cite);
+-  enforceResult(result, tables, options.cite);
++  enforceResult(result, tables, options.cite, options.afterSentence);
+   // An aside's words, read as the reader reads them: a rejection of theirs is the reader's to report, but a topic
+   // word in an aside, at any depth, fails the sentence (quote-contents.md#topic-quotes).
+   enforceAsideTopics(result, (inside, aside) => {
+diff --git a/src/parse/parse.test.ts b/src/parse/parse.test.ts
+index 42e1abd80..24989f9aa 100644
+--- a/src/parse/parse.test.ts
++++ b/src/parse/parse.test.ts
+@@ -83,9 +83,9 @@ describe("parse — clause.md beginner", () => {
+   });
+ 
+   it("parses polar plus body", () => {
+-    const result = parseText("yaol zuwen vowurol.");
+-    assert.equal(result.utterances[0]!.left.polars[0]?.raw, "yaol");
+-    assert.equal(result.utterances[0]!.bodies[0]!.clause.units.length, 2);
++    const turn = parseText("zalazun veruvol. yaol zuwen vowurol.").utterances.at(-1)!;
++    assert.equal(turn.left.polars[0]?.raw, "yaol");
++    assert.equal(turn.bodies[0]!.clause.units.length, 2);
+   });
+ });
+ 
+@@ -197,7 +197,7 @@ describe("parse — describing a call or reaction (more-turn-words.md#describe-t
+ 
+   it("grades a reaction with /w/ right before it, and keeps /w/ + hook a discourse hook", () => {
+     assert.deepEqual(left("welazem yemem.").interjectionMods?.[0]?.w?.map((w) => w.raw), ["welazem"]);
+-    const hook = left("welazem al zazozon vowurol.");
++    const hook = parseText("zalazun veruvol. welazem al zazozon vowurol.").utterances.at(-1)!.left;
+     assert.deepEqual([hook.hook?.raw, hook.hookModifiers?.map((w) => w.raw)], ["al", ["welazem"]]);
+   });
+ 
+@@ -688,7 +688,7 @@ describe("parse — spans.md /y/ spans", () => {
+   });
+ 
+   it("takes a sentence linker after a written /y/ span", () => {
+-    assert.equal(parseText("y@<Sam> xezem zazozon vowurol.").utterances[0]!.bodies[0]!.linker?.raw, "xezem");
++    assert.equal(parseText("zalazun veruvol. y@<Sam> xezem zazozon vowurol.").utterances.at(-1)!.bodies[0]!.linker?.raw, "xezem");
+   });
+ 
+   it("puts a written /y/ cite at the left edge too", () => {
+@@ -838,7 +838,7 @@ describe("parse — one tree per sentence (syntactic-unambiguity batch 5a)", ()
+   const units = (text: string) => parseText(text).utterances[0]!.bodies[0]!.clause.units;
+ 
+   it("reads a fronted hook as glue unless a /b/ word comes right after it", () => {
+-    assert.equal(parseText("al zazozon vowurol.").utterances[0]!.left.hook?.raw, "al");
++    assert.equal(parseText("zalazun veruvol. al zazozon vowurol.").utterances.at(-1)!.left.hook?.raw, "al");
+     const since = parseText("ul blarl zalazun vezuvel").utterances[0]!;
+     assert.equal(since.left.hook, undefined);
+     const [hook] = since.bodies[0]!.clause.units;
+@@ -846,7 +846,7 @@ describe("parse — one tree per sentence (syntactic-unambiguity batch 5a)", ()
+   });
+ 
+   it("reads a hook right after a written act word as the discourse hook", () => {
+-    const utterance = parseText("yal al zazozon vowurol.").utterances[0]!;
++    const utterance = parseText("zalazun veruvol. yal al zazozon vowurol.").utterances.at(-1)!;
+     assert.equal(utterance.left.hook?.raw, "al");
+     assert.notEqual(utterance.bodies[0]!.clause.units[0]!.kind, "hook");
+   });
+@@ -909,12 +909,35 @@ describe("parse — one tree per sentence (syntactic-unambiguity batch 5b)", ()
+   });
+ 
+   it("takes a check-back as a turn with no body", () => {
+-    const tag = parseText("yel yaol.").utterances[0]!;
++    const tag = parseText("zalazun veruvol. yel yaol.").utterances.at(-1)!;
+     assert.deepEqual(tag.left.polars.map((p) => p.raw), ["yaol"]);
+     assert.equal(tag.bodies.length, 0);
+   });
+ 
++  it("rejects a linker, a discourse hook or a polar word with no sentence right before it, in a quote's words too", () => {
++    const rejectionOf = (text: string, options: Parameters<typeof parse>[2] = {}): string | undefined => {
++      try {
++        parse(text, tables, options);
++        return undefined;
++      } catch (error) {
++        if (!(error instanceof SentenceParseError)) throw error;
++        return (error as { rejection?: string }).rejection;
++      }
++    };
++    // A quote's words are a text of their own (`ParseOptions.cite`), so their first sentence has none before it.
++    for (const text of ["yaol.", "xezem zazozon vehohel.", "om zazozon vehohel."]) {
++      assert.equal(rejectionOf(text), "linkerNoSentence", text);
++      assert.equal(rejectionOf(text, { cite: true }), "linkerNoSentence", text);
++      // A line said into a conversation, after a sentence the text does not hold (`ParseOptions.afterSentence`).
++      assert.equal(rejectionOf(text, { afterSentence: true }), undefined, text);
++    }
++    // A phrase (no end mark) is no sentence, so it is not checked, in a quote or out of one.
++    for (const text of ["yaol", "xezem zazozon vehohel"]) assert.equal(rejectionOf(text, { cite: true }), undefined, text);
++    // `afterSentence` stands for one sentence before the text, not for one after a goodbye in it.
++    assert.equal(rejectionOf("azozon. azozon. yaol.", { afterSentence: true }), "linkerNoSentence");
++  });
++
+   it("still takes a clearing linker alone", () => {
+-    assert.equal(parseText("xevewom.").utterances[0]!.bodies[0]!.linker?.raw, "xevewom");
++    assert.equal(parseText("zalazun veruvol. xevewom.").utterances.at(-1)!.bodies.at(-1)!.linker?.raw, "xevewom");
+   });
+ });
+diff --git a/src/parse/types.ts b/src/parse/types.ts
+index 7c884ae84..539565d8b 100644
+--- a/src/parse/types.ts
++++ b/src/parse/types.ts
+@@ -555,6 +555,13 @@ export type ParseOptions = {
+    * quoted speaker's own topic, which the cite doesn't show, so it stays unbound. Unset: an unbound one has no reading.
+    */
+   cite?: boolean;
++  /**
++   * The text is said into a conversation it does not hold, after a sentence of it (a reply the interpreter or the game
++   * spells and checks alone): its first sentence has a sentence right before it, so a sentence linker, a discourse hook
++   * or a polar word may open it (sentence-linkers.md#past-a-period). A short reply still needs the sentence itself, so
++   * it is checked after the line it answers. Unset: the text's first sentence opens a conversation.
++   */
++  afterSentence?: boolean;
+ };
+ 
+ /** What `parse()` returns: the sentence trees and, when asked, the discourse layer and the ambiguity and construction reports. */
 diff --git a/src/parse/verbless.ts b/src/parse/verbless.ts
 index b0d2619f4..4a20d1682 100644
 --- a/src/parse/verbless.ts
