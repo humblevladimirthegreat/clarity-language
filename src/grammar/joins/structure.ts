@@ -248,7 +248,7 @@ export const grammar = {
             title: "Likeness among the members (R4c-6)",
             keys: "`shared:distribute` with `overlay:likeness:g`",
             anchors: "`relations.md` (likeness)",
-            program: "Named members with no verb and a SHARED likeness with no `bl-` word (`zazozon zalazun zal gewem.`): for each ordered pair A ≠ B the term of `A gewem blB.`, `holds(T[A][B]) :- on(Id).`; no member rule",
+            program: "Named members with no verb and a SHARED likeness with no `bl-` word (`zazozon zalazun zal gewem.`): for each ordered pair A ≠ B the term of `A gewem blB.`, `holds(T[A][B]) :- on(Id).`; no member rule. The verbless case of row 76, which derives the same terms from a claim with a verb",
           },
         },
       ],

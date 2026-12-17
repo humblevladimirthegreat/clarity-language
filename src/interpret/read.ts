@@ -443,7 +443,7 @@ function sharedHookList(word: LexWord, here: Here): Extract<Term, { kind: "list"
 }
 
 /** The hosted relations on `/h/` (relations.md): likeness, exchange and proxy. */
-const H_RELATION_KEYS: ReadonlySet<string> = new Set(["overlay:likeness:h", "overlay:exchange:h", "overlay:proxy:h"]);
+export const H_RELATION_KEYS: ReadonlySet<string> = new Set(["overlay:likeness:h", "overlay:exchange:h", "overlay:proxy:h"]);
 
 /**
  * A hosted relation on `/h/` with no `bl-` word, in a clause whose subject is a joined list (relations.md#likeness):

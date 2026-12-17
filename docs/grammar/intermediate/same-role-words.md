@@ -91,7 +91,7 @@ row sameRoleSides | partner | allowed | rejects sameRoleSides
   reject: abam zahelan zazozon vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #before-and-after | rows bc4919c6e2d9 | prose 17c89aeee10c | confirmed by agent 2026-12-17, prose unchanged
+stamp: #before-and-after | rows 32152ae9b3cc | prose 17c89aeee10c | confirmed by agent 2026-12-17, prose unchanged
 rows: 12 (src/grammar/relations/same-role.ts)
 form habam / gabam / citeabam = before | set overlay.clauseHinge
 form citeabal = before | set overlay.clauseHinge
@@ -115,6 +115,7 @@ row sentence.sameRolePair.Blank | placement | allowed
   teach: yel abam zar zazozon vowurol.
 row token.sameRole | word | allowed
   reads: detail:time | key lexReading:sameRole
+  solve: fn memberClaimsOf | holds(M) :- holds(T), on(Id).
   also cites: same-role-words.md#same-role-words, same-role-words.md#same-role-words, hooks.md#closed-open, same-role-words.md#same-role-words
   accept: zazozon abam zahelan vowurol.
   teach: zazozon abam zahelan vowurol. ; zazozon vowurol alam vazuvol.

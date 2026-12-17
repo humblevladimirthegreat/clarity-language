@@ -13,6 +13,7 @@ import { prefixedKind } from "./translate-numeric.js";
 import { motiveRow, sakeRow } from "./translate-sake.js";
 import { abilityOf } from "./translate-ability.js";
 import { climateOf } from "./translate-climate.js";
+import { memberClaimsOf } from "./translate-members.js";
 import { phaseOf } from "./translate-phase.js";
 import { ownActOf } from "./translate-speech-acts.js";
 import { groundsOf, reportedQuestion, wrapOf, zoneOf } from "./translate-say.js";
@@ -49,6 +50,7 @@ export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   groundsOf,
   hinge,
   hits,
+  memberClaimsOf,
   motiveRow,
   phaseOf,
   nounCondition,

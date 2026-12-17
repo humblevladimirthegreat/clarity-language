@@ -62,6 +62,17 @@ export const grammar = {
         classKey: "lexReading:sameRole",
         classNote: "`A CITE B`: before, after, while between two phrases of one role. The detail hosts B, a second member of A's role in the same event: `values.role` `member`, the role's letter in `values.part` (`v` for two verbs). A is the phrase that fills that role, the one right before the word; in a chain each word's detail is the claim's, so each B relates to the chain's first phrase, as each hook of a hook chain does",
       },
+      solve: {
+        fn: "memberClaimsOf",
+        rules: [{ head: "holds(M)", body: ["holds(T)", "on(Id)"], kind: "holds" }],
+        table: {
+          row: 76,
+          title: "Member claims: a same-role word's B, and each pair of members under a relation with no model",
+          keys: "`lexReading:sameRole`, `overlay:likeness:cite` (role `member`); `overlay:likeness:h`, `overlay:exchange:h`, `overlay:proxy:h`, and `shared:distribute` with `overlay:likeness:g` (role `distribute`)",
+          anchors: "`same-role-words.md#same-role-words`, `relations.md#likeness`",
+          program: "A derived claim M holds wherever the claim's own term T does, so it is never read from a denied T and under MAY it holds in the worlds that hold T. A same-role word's B (`zazozon abam zahelan vowurol.`, `zazozon vowurol abam vazuvol.`): M is the clause with B in the role `values.part` names, or as its verb, without the same-role details (`zahelan vowurol.`, `zazozon vazuvol.`); in a chain each B has its own M. B is written as a hosted phrase is, its name or its kind, never a first mention. A hosted relation on `/h/` with no `bl-` word after a joined subject of names (`zazozon zalazun zal hewem vowurol.`): for each ordered pair A ≠ B, M is the clause with A as its subject and B as the word's model (`zazozon hewem blalazun vowurol.`). A SHARED `/ɡ/` likeness there (`zazozon zalazun zal gewem vowurol.`): M is row 28's term of `A gewem blB.`. Not written under a denial, a universal, a holder's view or a say word, for a rank list or a verb join, for same-role words on two roles, or for a B that is a list or a clause",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "same-role-words.md#before-and-after", quote: "B fills the same role, so in a line of walkers both walk." },
