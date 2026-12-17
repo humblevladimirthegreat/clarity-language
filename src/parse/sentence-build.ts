@@ -54,7 +54,7 @@ function hostedStandIn(hosted: Hosted): LexWord | undefined {
   return isStandIn(stand) ? stand : undefined;
 }
 
-/** The forward stand-in a unit holds (a noun's head, or an `/h/` host's or a bar's hosted `/b/`): the slot the next sentence fills. */
+/** The forward stand-in a unit holds (a noun's head, or the hosted `/b/` of an `/h/` host, a bar or the stance after `uom`): the slot the next sentence fills. */
 function standInIn(unit: Unit): LexWord | undefined {
   if (unit.kind === "np") {
     const head = npPackages(unit.coord).find((pkg) => isStandIn(pkg.head))?.head;
@@ -65,6 +65,7 @@ function standInIn(unit: Unit): LexWord | undefined {
     return undefined;
   }
   if (unit.kind === "h" && unit.unit.hosted) return hostedStandIn(unit.unit.hosted);
+  if (unit.kind === "hook" && unit.zone?.hosted) return hostedStandIn(unit.zone.hosted);
   return undefined;
 }
 

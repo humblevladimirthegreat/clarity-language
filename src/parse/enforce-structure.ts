@@ -312,13 +312,14 @@ function enforceIntentionHost(unit: HUnit, tables: ClassifyTables): void {
 
 /**
  * `uom` + a stance: the stance must say something the event can go against (the predicate of the row
- * `sentence.hookUnit.zone`), and holds no stand-in (contrary-to.md#contrary-to-stance).
+ * `sentence.hookUnit.zone`). It hosts a stand-in by the unit list's rule ({@link enforceHostedStandIn}): a grounds
+ * channel takes `blarl`, and no other stance after `uom` hosts one (contrary-to.md#channel-zone).
  */
 function enforceZone(hook: LexWord, zone: HUnit, tables: ClassifyTables): void {
   if (!rowPredicate("sentence.hookUnit.zone")(zone.word, tables)) throw new ConstructionError("zoneKind", `${hook.raw} ${zone.word.raw}`);
   enforceChannelSign(zone.word, zone.hosted, tables);
   const stand = zone.hosted && (zone.hosted.grounds ?? zone.hosted.bound);
-  if (stand && isStandIn(stand)) throw new ConstructionError("standInHost", `${zone.word.raw} ${stand.raw}`);
+  if (stand && isStandIn(stand)) enforceHostedStandIn([], 0, zone, tables);
 }
 
 /** A unit's words, in order. */

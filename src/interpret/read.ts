@@ -350,15 +350,25 @@ function readHook(unit: Extract<Unit, { kind: "hook" }>, here: Here, clause: Cla
       const inner: Frame[] = [];
       if (unit.zone) {
         const zone = unit.zone.word;
+        // The stance's own frame: the stance word's, or the channel a holder seam word sits on (the holder's, where no table names that channel).
+        let stance: Frame;
         // A holder on the stance names whose plan or view the event goes against (contrary-to.md#contrary-to-holder).
-        if (zone.family.kind === "x" && zone.family.xFamily === "holder") inner.push(holderFrame(zone, here));
-        else {
-          const said = frameOf(wordKey(zone, unit.zone.closes), zone, here);
+        if (zone.family.kind === "x" && zone.family.xFamily === "holder") {
+          const holder = holderFrame(zone, here);
+          inner.push(holder);
+          stance = holder.inner?.find((f) => f.holderHost) ?? holder;
+        } else {
+          stance = frameOf(wordKey(zone, unit.zone.closes), zone, here);
           // Hope (`theguyom`, contrary-to.md#contrary-to-stance) is a stance word on an ordinary root: it keeps its root, as `fromScope` writes one.
-          if (said.key === "slot:th" && zone.family.kind === "content") said.values["root"] = zone.family.roots.join("");
-          sayParty(said, zone);
-          inner.push(said);
+          if (stance.key === "slot:th" && zone.family.kind === "content") stance.values["root"] = zone.family.roots.join("");
+          sayParty(stance, zone);
+          inner.push(stance);
         }
+        // A grounds channel's `blarl` opens its sentence as it does in the unit list (`readH`'s frame branch;
+        // contrary-to.md#channel-zone). Any other hosted word of the stance (a source, a say word's party) is not read here.
+        const stand = unit.zone.hosted && (unit.zone.hosted.grounds ?? unit.zone.hosted.bound);
+        const grounds = stand?.reading === "standIn" ? hostedTerm(unit.zone.hosted, here, clause, stance) : undefined;
+        if (grounds) stance.hosted = grounds;
       }
       if (unit.heldIntention) inner.push(frameOf(wordKey(unit.heldIntention), unit.heldIntention, here));
       if (inner.length) frame.inner = inner;

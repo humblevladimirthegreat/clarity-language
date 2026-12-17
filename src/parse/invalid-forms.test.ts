@@ -448,7 +448,8 @@ const ROWS: Row[] = [
   { invalid: "yum vowurol thanam.", rejection: "directiveChannel", valid: "yum vowurol thebar." },
   { invalid: "yol yel vowurol theyom.", rejection: "directiveChannel", valid: "yel yol vowurol theyom." },
   { invalid: "zazozon vowurol uom thomam.", rejection: "zoneKind", valid: "zazozon vowurol uom thagom." },
-  { invalid: "zazozon vowurol uom thubom blarl zalazun vezuvel.", rejection: "standInHost", valid: "zazozon vowurol thubom blarl zalazun vezuvel." },
+  // After `uom` only a grounds channel takes `blarl`, as in the unit list (contrary-to.md#channel-zone).
+  { invalid: "zazozon vowurol uom thebam blarl zalazun vezuvel.", rejection: "standInHost", valid: "zazozon vowurol uom thubom blarl zalazun vezuvel." },
   // An in-clause hook pairs two phrases in the same clause role (hooks.md#including-am-al).
   { invalid: "zazozon al vowurol.", rejection: "hookSameRole", valid: "zuvayal al zazozon vowurol." },
   { invalid: "zazozon vowurol al heguyom.", rejection: "hookSameRole", valid: "zazozon vowurol uom theguyom." },

@@ -233,7 +233,8 @@ export function alsoSays(tr: Translator, reading: Reading, frames: Frames, ctx: 
  * Answer, Ending[, to(X)])` with the say word's wrap. A plan with no holder is the turn speaker's. R4b decision 3: a
  * want or a decision is `want(H)` / `decision(H)`, as a plan. R4a-6, R4b-10, R4b-11 (contrary-to.md#contrary-to-holder,
  * #channel-zone): a holder after `uom` names `H` (Holders row 3), on its channel alone `channel(Gloss, H)`; a channel
- * with no holder is the turn speaker's. The holder's own channel before an intention is used with no term.
+ * with no holder is the turn speaker's. The holder's own channel before an intention is used with no term. A zone
+ * channel's grounds (`uom theyom blarl …`, the channel's hosted term) have no row.
  */
 export function zoneOf(tr: Translator, reading: Reading, frame: Frame, ctx: Ctx): { term: string; say?: Extract<Wrap, { kind: "say" }> } | Why {
   const bad = { construction: frame.construction, key: frame.key, reason: "noRow" };
@@ -248,6 +249,7 @@ export function zoneOf(tr: Translator, reading: Reading, frame: Frame, ctx: Ctx)
   const channel = f ? (f.key === "overlay:evidential:th" && !f.holderHost ? f : undefined) : host;
   const gloss = intention ? undefined : channel?.values["gloss"];
   if (holder && (!host || !(intention || (!f && gloss)))) return bad;
+  if (channel?.hosted) return bad;
   if (intention || gloss) {
     const who = holder ? holderOf(tr, holder, { ...ctx, choice: false }) : tr.speaker(reading);
     if (!who) return bad;
