@@ -78,7 +78,7 @@ export function planCalls(briefs: readonly KeyBrief[], seed: number, passes = PA
 const OUTPUT_PER_KEY = 20;
 const OUTPUT_FRAME = 200;
 /** Input tokens a `claude -p` call carries besides the prompt. */
-const CALL_OVERHEAD = 1500;
+const CALL_OVERHEAD = 2500;
 
 /** The estimated dollars of some calls: four characters a token, at the model's rates. */
 export function estimateCost(model: string, calls: readonly KeyBrief[][]): number {
@@ -106,7 +106,7 @@ export function readRates(reply: CallResult, asked: readonly KeyBrief[]): Map<st
 }
 
 /** Runs the calls `concurrency` at a time, and returns each key's estimates and the dollars spent. */
-export async function runCalls(calls: readonly KeyBrief[][], call: (c: KeyBrief[]) => Promise<{ rates: Map<string, number>; cost: number }>, concurrency = 4): Promise<{ estimates: Map<string, number[]>; spent: number }> {
+export async function runCalls(calls: readonly KeyBrief[][], call: (c: KeyBrief[]) => Promise<{ rates: Map<string, number>; cost: number }>, concurrency = 6): Promise<{ estimates: Map<string, number[]>; spent: number }> {
   const estimates = new Map<string, number[]>();
   let spent = 0;
   let next = 0;
