@@ -79,6 +79,17 @@ For *anywhere*, where any one place will do, use `el bler`, the place form of `d
 
 ### Here and there, this and that {#deixis}
 <!-- Agent summary: *here* / *there* / *this* / *that* = place hook + a conversation person in `/b/`; the one phrase is both the place word and the pointing word, wherever it stands (`zodozel vehohel em bluwen.` = `zodozel em bluwen vehohel.`). `em bluwen` near the speaker = *here* / *this*; `em blawan` near the listener = *there* / *that* (by you); `em blayan` near both = *here* (with us); `um blayan` away from both = *over there*. `el` in place of `em` = the exact spot (`zanal em bluwen.` vs `zanal el bluwen.`). Prefer a name as the landmark when known (`em blazozon`); speaker / listener when the conversation role matters or there is no name. vs `el blar` *somewhere*: which place is left unsaid. *Come* / *go* = plain `vavobol` + path hook + landmark: `oel` toward (*come*), `ul` from (*go away*): `zazozon vavobol oel bluwen.`, `zalazun vavobol oel blawan.`, `zazozon vavobol ul bluwen.` `vavobol` says no manner (`vowurol` / `veruvol` only when the manner matters). With an object, `vavobol` moves something else (`zazozon dehohel vavobol.`); the mover goes along → `velobal` *carry*: *bring* = `zazozon dubogal velobal oel bluwen.`, *take* = `zazozon dubogal velobal ul bluwen.` Reported speech: after `darl`, the speaker is whoever says the whole sentence (`zalazun vezuyol darl zodozel vehohel em bluwen.` = near the reporter); inside a cite span, the quoted person (`zalazun d[zodozel vehohel em bluwen] vezuyol.` = near Alazun). Near miss: *that dog* already mentioned = resume `-r` (`zodozer vezuvel.`), no place phrase (`zodozel em blawan vezuvel.` = the dog by you). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #deixis | rows 5b57bc957a3a | prose 60e86f9658a4 | first stamp by agent 2026-12-17
+rows: 1 (src/grammar/pronouns/resume.ts)
+form uwen = I (the speaker) | job speaker | set closed.pronoun
+row link.speaker | predicate | allowed
+  slot: root uwen {closed.pronoun}
+  reads: link | key slot:speaker
+  predicate: buildHeadTerm (kept as code)
+  accept: zalazun vezuyol darl zodozel vehohel em bluwen.
+  teach: zalazun vezuyol darl zodozel vehohel em bluwen.
+-->
 
 English *here*, *there*, *this*, and *that* point at things by their distance from the speaker. In Ageben you point from a person in the conversation instead: put a place hook before the [speaker, listener, or interlocutors](pronouns.md#special-pronouns) in `/b/`. Those are the words for the person speaking (`uwen`), the person listening (`awan`), and the two together (`ayan`), so the landmark is always someone in the conversation.
 

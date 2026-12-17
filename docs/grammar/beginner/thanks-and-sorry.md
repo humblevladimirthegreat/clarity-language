@@ -30,6 +30,17 @@ You thank and apologize in Ageben by saying whose sake was served or harmed. For
 
 ### Saying thanks {#saying-thanks}
 <!-- Agent summary: No set phrase for *thank you*. Thanks = a lone `/th/` sake word with stance vowel `a` (a met word): a whole sentence saying your sake is met, said to the one who acted. Pick the sake actually served: `thawetham.` (relatedness) vs `thuwatham.` (competence). Endings = the met sake word's own, how long the effect lasts (sakes#time-horizon-endings-on-met): `…thal` the help lasts, `…tham` *for a while* (the most common; the open ending when unsure, knowing#when-unsure), `…thar` landed right when needed; neither end is better: `thuwathal.` vs `thuwathar.` Name who you thank with a call before it: `yalazun thawetham.` -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #saying-thanks | rows 8380e4401ae9 | prose 71d8015a50c6 | first stamp by agent 2026-12-17
+rows: 1 (src/grammar/sakes/core.ts)
+row link.sakeAct | predicate | allowed
+  slot: th reading sake
+  reads: link | key link:sakeAct
+  predicate: sakeActLink (kept as code)
+  also cites: thanks-and-sorry.md#saying-sorry, thanks-and-sorry.md#saying-sorry, thanks-and-sorry.md#saying-sorry
+  accept: thawetham.
+  teach: thawetham. ; thawethum. ; thawethum blawan. ; thawethum blalazun. ; thawetham blalazun.
+-->
 
 Ageben has no set phrase like *thank you*. To thank someone, you tell them that a sake of yours is met. The word is one you know: a [sake word on `/th/`](sakes.md#word-shape) with the stance vowel `a`, the word that says an event serves your sake. Alone, it's a whole sentence about you, and saying it to the one who acted is the thanks. (cue: thanks = *my sake is met*)
 
