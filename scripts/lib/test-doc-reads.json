@@ -5669,7 +5669,7 @@
     "tracked": true
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "ede901b191bf",
+    "hash": "4bd151ced796",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5726,7 +5726,7 @@
     "tracked": true
   },
   "src/parse/number-body.test.ts": {
-    "hash": "e2b3208e43ef",
+    "hash": "c923a4df4d42",
     "reads": [
       "tsconfig.json"
     ],

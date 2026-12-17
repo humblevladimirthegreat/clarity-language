@@ -153,6 +153,8 @@ const ROWS: Row[] = [
   { invalid: "xruewal zazozon vayebel.", rejection: "specialValueMarker", valid: "xrowal zazozon vayebel." },
   { invalid: "zazozon g_-3e vayebel.", rejection: "specialValueMarker", valid: "zazozon g_-3 vayebel." },
   { invalid: "zazozon g_-5e3 vayebel.", rejection: "specialValueMarker", valid: "zazozon g_-5 vayebel." },
+  { invalid: "zazozon groewal vayebel.", rejection: "specialValueMarker", valid: "zazozon growal vayebel." },
+  { invalid: "zazozon vayebel h_#22,7e.", rejection: "specialValueMarker", valid: "zazozon vayebel h_#22,7." },
   { invalid: "zruewaxobewom vayebel.", rejection: "specialValueMarker", valid: "zruebaxobewom vayebel." },
   { invalid: "zruowaxobewom vayebel.", rejection: "specialValueMarker", valid: "zruobaxobewom vayebel." },
   { invalid: "zruobawaxobewom vayebel.", rejection: "specialValueMarker", valid: "zruobaxobewom vayebel." },

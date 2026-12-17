@@ -267,7 +267,10 @@ export type BindCondition = { kind: AnaphorKind; state?: BindState };
  * no number body, so `body: {}` is any number or numeric prefix (`bodyStem`, src/parse/number-body.ts).
  */
 export type NumberBody = {
-  /** The marker syllables, spelled (`ra` for `+`, `ru` for `-`, `ro` for `#`, `re` for `_`). */
+  /**
+   * The marker syllables, spelled (`ra` for `+`, `ru` for `-`, `ro` for `#`, `re` for `_`). `roe` picks out a date
+   * (`_#`) alone, and `re` a date with every other label.
+   */
   markers?: string[];
   /**
    * How many digit syllables: `min` to `max` (omit `max` for no bound). The groups' digits, the point not counted,

@@ -90,7 +90,7 @@ export const grammar = {
       status: "open",
       note: "Counting from the end flips which landmark the form points at, so no reading is guessable.",
       advice: "Count from the end with digits (`g#-3e3`), or use the special value on `ra`, `ru` or `ro` (`growal`).",
-      message: "a special value (no digits, then `wa` or `wu`) takes the marker `ra`, `ru` or `ro` (`grawal`, `gruwul`, `growal`); with `ruo` (`gruowal`, `g#-e`, `gruowamol`, `vruomowal`, `gruobawal`) or `rue` (`gruewal`, `g_-e`) it has no reading, and `rue` takes no exponent after digits either (`g_-3e`, `g_-5e3`)",
+      message: "a special value (no digits, then `wa` or `wu`) takes the marker `ra`, `ru` or `ro` (`grawal`, `gruwul`, `growal`); with `ruo` (`gruowal`, `g#-e`, `gruowamol`, `vruomowal`, `gruobawal`) or `rue` (`gruewal`, `g_-e`) it has no reading, and `rue` takes no exponent after digits either (`g_-3e`, `g_-5e3`); nor does a date, `roe`, take a digitless exponent, with digits before it or not (`groewal`, `g_#e`, `h_#22,7e`)",
       cite: { anchor: "special-values.md#special-values", quote: "With nothing before the empty exponent, the number names a special value: plus or minus infinity, last place, the start place, or an amount a hair over or under." },
       accept: ["zazozon g#-3e3 vayebel.", "zazozon gruowamoyabal vayebel.", "zazozon gruol vayebel.", "zazozon gruor vayebel."],
       reject: [
@@ -119,6 +119,36 @@ export const grammar = {
       cite: { anchor: "special-values.md#special-number-as-discourse", quote: "End-relative discourse points use `x#-N`" },
       accept: ["xrowal zazozon vayebel.", "xruobal zazozon vayebel."],
       reject: ["xruowal zazozon vayebel.", "x#-e zazozon vayebel."],
+    },
+    {
+      // A digitless exponent on a date, on any role letter: with no digit group (`_#e`, `_#e-`, `_#0e`, `_#1e`, `_#e3`)
+      // or after the date's digits (`_#22,7e`). The page names three markers for the special values, and a date has
+      // no end to name and no amount to exaggerate. The kind twin is `numeric.body.calendarMarker`
+      // (numeric-prefixes.ts), which reserves every `roe` body before a kind.
+      id: "number.reserved.dateSpecial",
+      shape: "word",
+      rejection: "specialValueMarker",
+      slotsList: "rejected",
+      slots: [{ body: { markers: ["roe"], special: true } }, { body: { markers: ["roe"], tails: ["wa", "wu"] } }],
+      status: "open",
+      note: "A date names a day by its fields, so it has no far or near end and no amount to exaggerate, and no reading is guessable.",
+      advice: "Write the date with its digits alone (`h_#22,7`), or the special value on `ra`, `ru` or `ro` (`growal`).",
+      cite: { anchor: "special-values.md#special-values", quote: "A date, `roe`, takes no digitless exponent, so `groewal` is not a word either." },
+      accept: ["h_#22,7 zazozon vowurol.", "zazozon growal vayebel."],
+      reject: [
+        "zazozon groewal vayebel.",
+        "zazozon groewul vayebel.",
+        "zazozon g_#e vayebel.",
+        "zazozon g~_#e- vayebel.",
+        "zazozon g_#0e vayebel.",
+        "zazozon g_#1e vayebel.",
+        "zazozon g_#e3 vayebel.",
+        "zazozon vayebel h_#22,7e.",
+        "zazozon g_#3e- vayebel.",
+        "x_#e zazozon vayebel.",
+        "y_#e.",
+        "zazozon thebam bl_#e vowurol.",
+      ],
     },
     {
       // D-61, widened to the label below zero: any exponent on `_-`, on any role letter. The slots are a digitless
