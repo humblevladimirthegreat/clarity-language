@@ -337,7 +337,7 @@ export function placeStanceWords(slots: FrameSlots, clause?: ClauseWriter): stri
   const { view, tables, holders } = slots;
   const late: string[] = [];
   const framedNouns = new Set(slots.framed.keys());
-  const verbFirst = actOrder(slots.acts) !== "statement";
+  const verbFirst = actOrder(slots.acts, tables) !== "statement";
   // In a fill-ask question every digitless -r number is a blank (digitless-exponents.md#how-many), as the force frame says.
   const asked = view.frames.some((frame) => frame.key === "edge:force" && frame.values["ask"] === "fillAsk");
   for (const index of stanceOrder(view, slots.stances)) {

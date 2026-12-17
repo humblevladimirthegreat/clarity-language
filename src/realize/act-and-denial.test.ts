@@ -5,9 +5,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { formOfJob, movedFormInventory } from "../forms/inventory.js";
+import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { readTurn } from "../round-trip/corpus.js";
-import { project } from "./meaning.js";
+import { actOrder, isStatementAct } from "./acts.js";
+import { project, type MeaningFrame } from "./meaning.js";
 import { realizeTurn } from "./realize-turn.js";
 
 const tables = loadDefaultTables();
@@ -27,6 +30,31 @@ describe("acts.ts: a written yal that ends a carried frame", () => {
       ["yal zalazun vezuvel.", ["zalazun vezuvel."]],
     ];
     for (const [text, out] of cases) assert.deepEqual(realized(text), out, text);
+  });
+});
+
+describe("acts.ts: an act word's body order and the statement act, by the act word's job", () => {
+  /** The default tables with two of `closed.turn`'s jobs trading spellings. */
+  const traded = (a: string, b: string): ClassifyTables => {
+    const [x, y] = [formOfJob(tables.inventory, "closed.turn", a), formOfJob(tables.inventory, "closed.turn", b)];
+    return { ...tables, inventory: movedFormInventory(tables.inventory, "closed.turn", new Map([[x, y], [y, x]]), `${a} and ${b} traded`) };
+  };
+  /** The act frame the reader records for a written `/y/` word: its series and ending. */
+  const act = (series: string, ending: string): MeaningFrame => ({ family: "force", key: "edge:force", values: { series, ending } });
+
+  it("reads the order off the job the tables' inventory gives the written word", () => {
+    assert.equal(actOrder([act("o", "l")], tables), "command");
+    assert.equal(actOrder([act("e", "l")], tables), "question");
+    const swapped = traded("question", "command");
+    assert.equal(actOrder([act("o", "l")], swapped), "question");
+    assert.equal(actOrder([act("e", "l")], swapped), "command");
+  });
+
+  it("tells the statement act by its job, under a traded inventory too", () => {
+    assert.ok(isStatementAct(act("a", "l"), tables));
+    const swapped = traded("statement", "prohibition");
+    assert.ok(!isStatementAct(act("a", "l"), swapped));
+    assert.ok(isStatementAct(act("u", "l"), swapped));
   });
 });
 

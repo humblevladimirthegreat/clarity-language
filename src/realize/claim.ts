@@ -363,7 +363,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   const verb = claim.verb ? withAttached("v", carrying(claim.verb, withShared(verbWords(claim.verb)))) : [];
   // Each act's default order (speech-moves.md#act-word-order): a question puts its verb second, a command first, and
   // the receiver stays right after the verb; a statement or prohibition keeps the verb late.
-  const actOrdered = verb.length ? actOrder(acts.filter((act) => acts.length > 1 || !isStatementAct(act))) : "statement";
+  const actOrdered = verb.length ? actOrder(acts.filter((act) => acts.length > 1 || !isStatementAct(act, tables)), tables) : "statement";
   // A fill-ask puts its blank first and the rest in statement order (questions.md#fill-ask), whichever role it asks
   // for (`yel bar zazozon vezuyol`), and with a noun it is joined to (`yel dodozel dar zazozon vayebel`: the list's
   // join on -r is the blank, lists.ts); several blanks all come first (questions.md#fill-all), in role order.

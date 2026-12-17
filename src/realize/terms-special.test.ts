@@ -6,12 +6,15 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 // The entry file loads first, before its consumer, so a load-time read across the cycle fails here.
-import { SPECIAL_TERMS } from "./terms-special.js";
+import { pronounWordLeaf, SPECIAL_TERMS } from "./terms-special.js";
+import { formOfJob, movedFormInventory } from "../forms/inventory.js";
+import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
 import { realize } from "./realize.js";
 import { termRealizers, type TermRealizer } from "./terms.js";
+import { wordLeaf } from "./words.js";
 
 const tables = loadDefaultTables();
 
@@ -49,5 +52,13 @@ describe("realizer: the discourse special term entry", () => {
       assert.equal(out.join(" "), text, text);
       assert.ok(SPECIAL_TERMS.keys.some((kind) => kinds.has(kind)), text);
     }
+  });
+
+  it("glosses a pronoun as its job's word in the tables' inventory", () => {
+    assert.equal(pronounWordLeaf("z", "speaker", tables), "z-speaker");
+    assert.equal(pronounWordLeaf("y", "listener", tables), "y-listener");
+    const [speaker, listener] = [formOfJob(tables.inventory, "closed.pronoun", "speaker"), formOfJob(tables.inventory, "closed.pronoun", "listener")];
+    const traded: ClassifyTables = { ...tables, inventory: movedFormInventory(tables.inventory, "closed.pronoun", new Map([[speaker, listener], [listener, speaker]]), "speaker and listener traded") };
+    assert.equal(pronounWordLeaf("z", "speaker", traded), wordLeaf(`z${listener}`, traded));
   });
 });

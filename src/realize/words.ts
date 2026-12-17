@@ -5,7 +5,7 @@
  * `MeaningRoot`); a detail's root as its spelling in `values.root`.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { fillAskGloss, indexRootForms, restrictorGloss, type GlossIndex } from "../parse/gloss-inverse.js";
+import { fillAskGloss, indexRootForms, restrictorGloss, seamGloss, type GlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningRoot } from "./meaning.js";
 
 /** The word endings a plain content word takes: first mention concrete, abstract, and named (word-endings.md). */
@@ -47,6 +47,20 @@ export function rootOf(root: MeaningRoot, tables: ClassifyTables): string | unde
  */
 export function leaf(pos: string, root: string, ending: Ending, tables: ClassifyTables): string | undefined {
   return formsOf(root, tables).get(`${pos}${root}${ending}`);
+}
+
+const wordLeaves = new WeakMap<ClassifyTables, Map<string, string | undefined>>();
+
+/**
+ * The leaf gloss of one whole word (`zuwen` → `z-speaker`), as the gloss index glosses it; undefined when it glosses as
+ * none. For a closed word whose spelling the tables' inventory gives whole (a special pronoun), where `leaf` takes a
+ * root and an ending.
+ */
+export function wordLeaf(surface: string, tables: ClassifyTables): string | undefined {
+  let leaves = wordLeaves.get(tables);
+  if (!leaves) wordLeaves.set(tables, (leaves = new Map()));
+  if (!leaves.has(surface)) leaves.set(surface, seamGloss(surface, tables));
+  return leaves.get(surface);
 }
 
 /**

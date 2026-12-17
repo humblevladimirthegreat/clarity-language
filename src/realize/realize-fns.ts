@@ -81,7 +81,7 @@ export const REALIZE_FNS: Readonly<Record<string, RealizeEntry>> = {
   zoneGloss: { fn: zoneGloss, reason: "label", why: "a contrary-to zone with its stance words in order, a held one on its holder's seam" },
 
   // ---- conditions: whether or which ----
-  actOrder: { fn: actOrder, reason: "condition", why: "the body order the first act word sets, by its series: `e` a question, `o` a command, else a statement" },
+  actOrder: { fn: actOrder, reason: "condition", why: "the body order the first act word sets, by its job: an asking word a question, a directing word a command, else a statement" },
   beforeNounAdjectives: { fn: beforeNounAdjectives, reason: "condition", why: "which plain adjectives go before the noun as `gl-`: those of a term that is the whole of a verbless body with nothing else after its noun, where a `/ɡ/` word ending the body would be the predicate" },
   beforeNounRelations: { fn: beforeNounRelations, reason: "condition", why: "which hosting relation words go before the noun as `gl-`: all but the last, and the last when a `/ɡ/` word follows" },
   bodyPieces: { fn: bodyPieces, reason: "condition", why: "a verb list with no `verbShared` link keeps an object read before the subject there, a test over the claim's links" },

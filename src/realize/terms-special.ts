@@ -1,20 +1,31 @@
 /**
  * The discourse specials as role terms (speech-roles: `speaker`, `listener`, `we`): the `TERM_REALIZERS` entry for
- * their kinds, and their roots.
+ * their kinds, and their pronoun words.
  */
-import { CLOSED } from "../closed-roots.js";
+import { formOfJob } from "../forms/inventory.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { termEntry } from "./entries.js";
+import { Unrealized } from "./gaps.js";
 import type { MeaningTerm } from "./meaning.js";
-import { type RolePos, unit, withPlural, leafOf, adjectives, cited } from "./terms.js";
-import type { Ending } from "./words.js";
+import { type RolePos, unit, withPlural, adjectives, cited } from "./terms.js";
+import { wordLeaf, type Ending } from "./words.js";
 
-/** The discourse specials by term kind (speech-roles: the microphone, headphones and handshake roots on **-n**). */
-export const SPECIAL_ROOT = { speaker: CLOSED.microphone, listener: CLOSED.headphones, we: CLOSED.handshake } as const;
+/** The discourse specials by term kind, as their `closed.pronoun` jobs (pronouns.md#special-pronouns). */
+export const SPECIAL_JOB = { speaker: "speaker", listener: "listener", we: "youAndMe" } as const;
 
-/** A discourse special (`speaker`, `listener`, `we`): its root on **-n**, then its adjectives; a citation is bare (`uwen.`, `speaker`). */
+/**
+ * A closed pronoun's leaf under `pos` (`z`, `speaker` → `z-speaker`): its job's word in the tables' inventory under the
+ * letter, as the gloss index glosses it.
+ */
+export function pronounWordLeaf(pos: string, job: string, tables: ClassifyTables): string {
+  const out = wordLeaf(`${pos}${formOfJob(tables.inventory, "closed.pronoun", job)}`, tables);
+  if (!out) throw new Unrealized("noSpell", `no ${pos} form of the ${job} pronoun`);
+  return out;
+}
+
+/** A discourse special (`speaker`, `listener`, `we`): its pronoun word, then its adjectives; a citation is bare (`uwen.`, `speaker`). */
 function specialRoleWord(term: Extract<MeaningTerm, { kind: "speaker" | "listener" | "we" }>, pos: RolePos, _ending: Ending | undefined, tables: ClassifyTables): string {
-  return unit([cited(withPlural(leafOf(pos, SPECIAL_ROOT[term.kind], "n", tables), term.values), term.values), ...adjectives(term.details, tables)]);
+  return unit([cited(withPlural(pronounWordLeaf(pos, SPECIAL_JOB[term.kind], tables), term.values), term.values), ...adjectives(term.details, tables)]);
 }
 
 export const SPECIAL_TERMS = termEntry(["speaker", "listener", "we"], specialRoleWord);
