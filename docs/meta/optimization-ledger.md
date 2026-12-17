@@ -3606,3 +3606,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `report /gate.{0,60}(from|on) .main/i`
 - **Status:** deferred: a later retro finds a gate or fix session spent on test failures that `main` has too
 - **Runs:**
+
+### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
+
+- **Tier:** unattended
+- **Applied:** 2026-12-17, `9cfde030c`, `tips-from_rulings-pages-and-data.md` #2
+- **Cause:** `CLUSTER_FACTOR` (2.5) sat 30% under the span-weighted mean ratio of about 3.26 over 36 spans in the rulings runs from 2026-12-15 (OPT-064's watch proposes the mean past a 20% gap); in `rulings-pages-and-data` C6 grew P4's context by 210k (4.4×) where its size said about 120k, carrying about 60k weighted tokens past the threshold (medium confidence)
+- **Change:** `scripts/lib/cluster-size.ts` (`CLUSTER_FACTOR` 2.5 to 3.25, and its doc comment's evidence)
+- **Expected:** about 60k weighted tokens per run with a cluster near the split size, from owners sizing such a cluster as too big to start late in a phase
+- **Watch:** the *Cluster growth* section's mean ratio beside 3.25, and phase owners whose context passes the threshold inside a cluster `outline --cluster` sized as fitting
+- **Harm:** owners who hand off or split clusters that would have fit, so a run takes more phases or leaves than before, or a mean ratio well under 3.25 in most runs
+- **Probe:** `phase-owner: bash /outline -- --cluster/`
+- **Status:** trial
+- **Runs:**
