@@ -23,6 +23,7 @@ import { expandFiles, expandRows } from "../src/grammar/expand.js";
 import { parseWithTables } from "../src/parse/parse-core.js";
 import { unlessRejected } from "../src/parse/try-parse.js";
 import { adoptTeaching, markTeaching, type Adoption } from "../src/grammar/mark-teaching.js";
+import { addVerdicts, type NewCite } from "../src/grammar/add-verdicts.js";
 import { adoptableExamples, markableWitnesses, teachingGaps, type SectionsOf } from "../src/grammar/teaching.js";
 import { pageSections } from "../src/lint/learning-order.js";
 import { auditOrder, parseRulings, RULING_RULES, RULINGS_FILE, rulingLine, rulingTargets, type RulingMark } from "../src/grammar/rulings.js";
@@ -145,7 +146,17 @@ const cli = defineCli({
         "word in its section whose parse uses the row (its id or a member row's) becomes a teaching witness of the row; with\n" +
         "--from, the lines of a tab-separated file too, `ROW<TAB>EXAMPLE` or `ROW<TAB>noTeaching<TAB>ANCHOR<TAB>REASON` (ANCHOR a quoted cite's `page.md#id`); renders no page",
     },
-    from: { type: "string", value: "TSV", help: "with --adopt-examples: the rows' witnesses and reasons to write, one per line" },
+    "add-verdicts": {
+      type: "string",
+      value: "FILE",
+      gathers: true,
+      help:
+        "rewrite the grammar files (or only those named, a line for another file failing) with the verdicts of --from, one per\n" +
+        "line (src/grammar/add-verdicts.ts): `cite<TAB>ROW<TAB>ANCHOR<TAB>QUOTE` appends a cite to the row; `judge<TAB>PAGE[<TAB>FILE]`\n" +
+        "adds the page to `summaries.judged` of FILE, else of the file whose `prose.judged` lists it; `noise<TAB>ANCHOR<TAB>QUOTE<TAB>WHY`\n" +
+        "and `pending<TAB>ANCHOR<TAB>QUOTE<TAB>WHY` append a summary entry to the file that judges the anchor's page; renders no page",
+    },
+    from: { type: "string", value: "TSV", help: "with --adopt-examples or --add-verdicts: the lines to write, one per line" },
     render: {
       type: "string",
       value: "PAGE|FILE",
@@ -193,6 +204,7 @@ export type Args = {
   teaching?: string[];
   markTeaching?: string[];
   adoptExamples?: string[];
+  addVerdicts?: string[];
   from?: string;
   rulings?: true;
   confirm?: string[];
@@ -209,15 +221,17 @@ export function parseArgs(argv: string[]): Args {
   if (flags.teaching) args.teaching = flags.teaching;
   if (flags["mark-teaching"]) args.markTeaching = flags["mark-teaching"];
   if (flags["adopt-examples"]) args.adoptExamples = flags["adopt-examples"];
+  if (flags["add-verdicts"]) args.addVerdicts = flags["add-verdicts"];
   if (flags.from !== undefined) args.from = flags.from;
-  if (args.from && !args.adoptExamples) throw new ArgError("--from goes with --adopt-examples");
+  if (args.from && !args.adoptExamples && !args.addVerdicts) throw new ArgError("--from goes with --adopt-examples or --add-verdicts");
+  if (args.addVerdicts && !args.from) throw new ArgError("--add-verdicts needs --from TSV");
   if (flags["bare-confirms"]) args.bareConfirms = true;
   if (flags.page !== undefined) args.page = flags.page;
   if (flags.write) args.write = true;
   if (flags.statuses) args.statuses = true;
   if (flags.rulings) args.rulings = true;
   if (args.write && !args.render) throw new ArgError("--write goes with --render");
-  const modes = [args.check, args.page, args.lint, args.render, args.statuses, args.prose, args.summaries, args.formTriggers, args.teaching, args.markTeaching, args.adoptExamples, args.rulings, args.confirm, args.bareConfirms];
+  const modes = [args.check, args.page, args.lint, args.render, args.statuses, args.prose, args.summaries, args.formTriggers, args.teaching, args.markTeaching, args.adoptExamples, args.addVerdicts, args.rulings, args.confirm, args.bareConfirms];
   if (modes.every((m) => m === undefined)) args.check = [];
   return args;
 }
@@ -558,6 +572,71 @@ function runAdoptExamples(names: string[], from: string | undefined): boolean {
   console.log(`grammar-rows --adopt-examples: ${added} teaching witness(es) and ${reasons} reason(s) written`);
   printList("rows of --from with no row literal in the files read:", [...unfound]);
   return unfound.size === 0;
+}
+
+/**
+ * `--add-verdicts`: the `--from` lines written into the grammar files (or only those named; a line routed to another
+ * fails). A cite goes to the file that holds its row; a judged page to the file named on its line, else to the one
+ * whose `prose.judged` lists it; a noise or pending entry to the file whose `summaries.judged` lists its page, now or
+ * by a judge line of the same TSV.
+ */
+function runAddVerdicts(names: string[], from: string): boolean {
+  const paths = new Set(names.map(grammarFilePath));
+  const unknown = [...paths].filter((p) => !GRAMMAR_FILES.some((f) => f.file === p));
+  if (unknown.length) throw new ArgError(`not a file in src/grammar/index.ts: ${unknown.join(", ")}`);
+  const inScope = (file: string) => !paths.size || paths.has(file);
+  const cites = new Map<string, NewCite[]>();
+  const perFile = new Map<string, { judged: string[]; noise: { anchor: string; quote: string; why: string }[]; pending: { anchor: string; quote: string; why: string }[] }>();
+  const fileOf = (file: string) => perFile.get(file) ?? perFile.set(file, { judged: [], noise: [], pending: [] }).get(file)!;
+  const judgeOf = new Map<string, string>();
+  for (const f of GRAMMAR_FILES) for (const page of f.summaries?.judged ?? []) judgeOf.set(page, f.file);
+  const lines = readFileSync(from, "utf8").split("\n").filter((l) => l.trim());
+  const bad = (line: string, why: string) => new ArgError(`--from ${from}: ${why}: ${line}`);
+  const route = (line: string, file: string) => {
+    if (!inScope(file)) throw bad(line, `goes to ${file}, not among the named files`);
+    return fileOf(file);
+  };
+  for (const line of lines) {
+    const [kind, ...cells] = line.split("\t");
+    if (kind === "judge" && (cells.length === 1 || cells.length === 2)) {
+      const file = cells[1] ? grammarFilePath(cells[1]) : GRAMMAR_FILES.find((f) => f.prose?.judged.includes(cells[0]!))?.file;
+      if (!file || !GRAMMAR_FILES.some((f) => f.file === file)) throw bad(line, "no file judges the page's prose, and the line names no grammar file");
+      route(line, file).judged.push(cells[0]!);
+      judgeOf.set(cells[0]!, file);
+    }
+  }
+  for (const line of lines) {
+    const [kind, ...cells] = line.split("\t");
+    if (kind === "judge") continue;
+    if (kind === "cite" && cells.length === 3 && cells[1]!.includes("#")) {
+      const list = cites.get(cells[0]!) ?? cites.set(cells[0]!, []).get(cells[0]!)!;
+      list.push({ anchor: cells[1]!, quote: cells[2]! });
+    } else if ((kind === "noise" || kind === "pending") && cells.length === 3 && cells[0]!.includes("#")) {
+      const file = judgeOf.get(splitAnchor(cells[0]!).page);
+      if (!file) throw bad(line, "no file judges the summaries of the anchor's page: add a judge line");
+      route(line, file)[kind].push({ anchor: cells[0]!, quote: cells[1]!, why: cells[2]! });
+    } else throw bad(line, "not cite<TAB>ROW<TAB>ANCHOR<TAB>QUOTE, judge<TAB>PAGE[<TAB>FILE], nor noise|pending<TAB>ANCHOR<TAB>QUOTE<TAB>WHY");
+  }
+  const holders = new Map<string, string[]>();
+  let citesAdded = 0;
+  let entries = 0;
+  const written: { path: string; source: string }[] = [];
+  for (const file of GRAMMAR_FILES.filter((f) => inScope(f.file))) {
+    const own = perFile.get(file.file) ?? { judged: [], noise: [], pending: [] };
+    const path = join(REPO_ROOT, file.file);
+    const result = addVerdicts(file.file, readFileSync(path, "utf8"), { cites, ...own });
+    for (const id of cites.keys()) if (!result.unfound.includes(id)) holders.set(id, [...(holders.get(id) ?? []), file.file]);
+    citesAdded += result.cites;
+    entries += result.entries;
+    if (result.cites || result.entries) written.push({ path, source: result.source });
+  }
+  const twice = [...holders].filter(([, files]) => files.length > 1).map(([id, files]) => `${id}: ${files.join(", ")}`);
+  if (twice.length) throw new ArgError(`rows held by more than one file, nothing written: ${twice.join("; ")}`);
+  for (const w of written) writeFileSync(w.path, w.source);
+  console.log(`grammar-rows --add-verdicts: ${citesAdded} cite(s) and ${entries} judged page(s) and summary entries written in ${written.length} file(s)`);
+  const unfound = [...cites.keys()].filter((id) => !holders.has(id));
+  printList("rows of --from with no row literal in the files read:", unfound);
+  return unfound.length === 0;
 }
 
 /** `--mark-teaching`: each grammar file (or those named) rewritten with its rows' plain witnesses that a cited section already shows marked as teaching (`markableWitnesses`). */
@@ -903,6 +982,7 @@ export function run(argv: string[]): void {
   if (args.render) ok = runRender(args.render, args.write === true) && ok;
   if (args.markTeaching) ok = runMarkTeaching(args.markTeaching) && ok;
   if (args.adoptExamples) ok = runAdoptExamples(args.adoptExamples, args.from) && ok;
+  if (args.addVerdicts) ok = runAddVerdicts(args.addVerdicts, args.from!) && ok;
   process.exitCode = ok ? 0 : 1;
 }
 
