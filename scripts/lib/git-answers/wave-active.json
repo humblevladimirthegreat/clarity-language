@@ -26,7 +26,7 @@
       "calls": [
         {
           "runner": "clean.git",
-          "cwd": "<root><tmp>/worktrees/run-a.U1",
+          "cwd": "<root>/tmp/worktrees/run-a.U1",
           "args": [
             "rev-parse",
             "--absolute-git-dir"
@@ -70,7 +70,7 @@
         },
         {
           "runner": "clean.git",
-          "cwd": "<root><tmp>/worktrees/run-b.U1",
+          "cwd": "<root>/tmp/worktrees/run-b.U1",
           "args": [
             "rev-parse",
             "--absolute-git-dir"
@@ -121,7 +121,7 @@
             "--porcelain"
           ],
           "ok": true,
-          "out": "worktree <root>\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/main\n\nworktree <root>/review\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\ndetached\n\nworktree <root>/run-a\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/a\n\nworktree <root>/run-b\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/b\n\nworktree <root>/run-c\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/c\n\nworktree <root><tmp>/worktrees/run-a.U1\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/unit/run-a.U1\n\nworktree <root><tmp>/worktrees/run-b.U1\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/unit/run-b.U1\n\nworktree <root><tmp>/worktrees/run-c.baseline\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\ndetached",
+          "out": "worktree <root>\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/main\n\nworktree <root>/review\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\ndetached\n\nworktree <root>/run-a\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/a\n\nworktree <root>/run-b\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/b\n\nworktree <root>/run-c\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/c\n\nworktree <root>/tmp/worktrees/run-a.U1\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/unit/run-a.U1\n\nworktree <root>/tmp/worktrees/run-b.U1\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/unit/run-b.U1\n\nworktree <root>/tmp/worktrees/run-c.baseline\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\ndetached",
           "tree": "0dcf96bbff023b1d"
         },
         {
@@ -133,7 +133,7 @@
             "--porcelain"
           ],
           "ok": true,
-          "out": "worktree <root>\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/main\n\nworktree <root>/review\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\ndetached\n\nworktree <root>/run-a\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/a\n\nworktree <root>/run-b\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/b\n\nworktree <root>/run-c\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/c\n\nworktree <root><tmp>/worktrees/run-a.U1\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/unit/run-a.U1\n\nworktree <root><tmp>/worktrees/run-b.U1\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/unit/run-b.U1\n\nworktree <root><tmp>/worktrees/run-c.baseline\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\ndetached",
+          "out": "worktree <root>\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/main\n\nworktree <root>/review\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\ndetached\n\nworktree <root>/run-a\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/a\n\nworktree <root>/run-b\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/b\n\nworktree <root>/run-c\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/c\n\nworktree <root>/tmp/worktrees/run-a.U1\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/unit/run-a.U1\n\nworktree <root>/tmp/worktrees/run-b.U1\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/unit/run-b.U1\n\nworktree <root>/tmp/worktrees/run-c.baseline\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\ndetached",
           "tree": "0dcf96bbff023b1d"
         },
         {
@@ -160,7 +160,7 @@
         },
         {
           "runner": "clean.git",
-          "cwd": "<root><tmp>/worktrees/run-a.U1",
+          "cwd": "<root>/tmp/worktrees/run-a.U1",
           "args": [
             "rev-parse",
             "--absolute-git-dir"
@@ -171,19 +171,19 @@
         },
         {
           "runner": "clean.git",
-          "cwd": "<root><tmp>/worktrees/run-a.U1",
+          "cwd": "<root>/tmp/worktrees/run-a.U1",
           "args": [
             "worktree",
             "list",
             "--porcelain"
           ],
           "ok": true,
-          "out": "worktree <root>\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/main\n\nworktree <root>/review\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\ndetached\n\nworktree <root>/run-a\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/a\n\nworktree <root>/run-b\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/b\n\nworktree <root>/run-c\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/c\n\nworktree <root><tmp>/worktrees/run-a.U1\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/unit/run-a.U1\n\nworktree <root><tmp>/worktrees/run-b.U1\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/unit/run-b.U1\n\nworktree <root><tmp>/worktrees/run-c.baseline\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\ndetached",
+          "out": "worktree <root>\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/main\n\nworktree <root>/review\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\ndetached\n\nworktree <root>/run-a\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/a\n\nworktree <root>/run-b\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/b\n\nworktree <root>/run-c\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/c\n\nworktree <root>/tmp/worktrees/run-a.U1\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/unit/run-a.U1\n\nworktree <root>/tmp/worktrees/run-b.U1\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/unit/run-b.U1\n\nworktree <root>/tmp/worktrees/run-c.baseline\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\ndetached",
           "tree": "0dcf96bbff023b1d"
         },
         {
           "runner": "clean.git",
-          "cwd": "<root><tmp>/worktrees/run-a.U1",
+          "cwd": "<root>/tmp/worktrees/run-a.U1",
           "args": [
             "rev-parse",
             "--absolute-git-dir"
@@ -194,7 +194,7 @@
         },
         {
           "runner": "clean.git",
-          "cwd": "<root><tmp>/worktrees/run-a.U1",
+          "cwd": "<root>/tmp/worktrees/run-a.U1",
           "args": [
             "rev-parse",
             "--absolute-git-dir"
@@ -212,7 +212,7 @@
             "--porcelain"
           ],
           "ok": true,
-          "out": "worktree <root>\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/main\n\nworktree <root>/review\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\ndetached\n\nworktree <root>/run-a\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/a\n\nworktree <root>/run-b\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/b\n\nworktree <root>/run-c\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/c\n\nworktree <root><tmp>/worktrees/run-a.U1\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/unit/run-a.U1\n\nworktree <root><tmp>/worktrees/run-b.U1\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/unit/run-b.U1\n\nworktree <root><tmp>/worktrees/run-c.baseline\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\ndetached",
+          "out": "worktree <root>\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/main\n\nworktree <root>/review\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\ndetached\n\nworktree <root>/run-a\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/a\n\nworktree <root>/run-b\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/b\n\nworktree <root>/run-c\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/c\n\nworktree <root>/tmp/worktrees/run-a.U1\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/unit/run-a.U1\n\nworktree <root>/tmp/worktrees/run-b.U1\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/unit/run-b.U1\n\nworktree <root>/tmp/worktrees/run-c.baseline\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\ndetached",
           "tree": "0dcf96bbff023b1d"
         },
         {
@@ -239,7 +239,7 @@
         },
         {
           "runner": "clean.git",
-          "cwd": "<root><tmp>/worktrees/run-a.U1",
+          "cwd": "<root>/tmp/worktrees/run-a.U1",
           "args": [
             "rev-parse",
             "--absolute-git-dir"
@@ -250,7 +250,7 @@
         },
         {
           "runner": "clean.git",
-          "cwd": "<root><tmp>/worktrees/run-b.U1",
+          "cwd": "<root>/tmp/worktrees/run-b.U1",
           "args": [
             "rev-parse",
             "--absolute-git-dir"
@@ -268,7 +268,7 @@
             "--porcelain"
           ],
           "ok": true,
-          "out": "worktree <root>\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/main\n\nworktree <root>/review\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\ndetached\n\nworktree <root>/run-a\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/a\n\nworktree <root>/run-b\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/b\n\nworktree <root>/run-c\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/c\n\nworktree <root><tmp>/worktrees/run-a.U1\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/unit/run-a.U1\n\nworktree <root><tmp>/worktrees/run-b.U1\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/unit/run-b.U1\n\nworktree <root><tmp>/worktrees/run-c.baseline\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\ndetached",
+          "out": "worktree <root>\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/main\n\nworktree <root>/review\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\ndetached\n\nworktree <root>/run-a\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/a\n\nworktree <root>/run-b\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/b\n\nworktree <root>/run-c\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/c\n\nworktree <root>/tmp/worktrees/run-a.U1\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/unit/run-a.U1\n\nworktree <root>/tmp/worktrees/run-b.U1\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/unit/run-b.U1\n\nworktree <root>/tmp/worktrees/run-c.baseline\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\ndetached",
           "tree": "0dcf96bbff023b1d"
         },
         {
@@ -295,7 +295,7 @@
         },
         {
           "runner": "clean.git",
-          "cwd": "<root><tmp>/worktrees/run-a.U1",
+          "cwd": "<root>/tmp/worktrees/run-a.U1",
           "args": [
             "rev-parse",
             "--absolute-git-dir"
@@ -306,7 +306,7 @@
         },
         {
           "runner": "clean.git",
-          "cwd": "<root><tmp>/worktrees/run-b.U1",
+          "cwd": "<root>/tmp/worktrees/run-b.U1",
           "args": [
             "rev-parse",
             "--absolute-git-dir"
@@ -324,7 +324,7 @@
             "--porcelain"
           ],
           "ok": true,
-          "out": "worktree <root>\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/main\n\nworktree <root>/review\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\ndetached\n\nworktree <root>/run-a\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/a\n\nworktree <root>/run-b\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/b\n\nworktree <root>/run-c\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/c\n\nworktree <root><tmp>/worktrees/run-a.U1\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/unit/run-a.U1\n\nworktree <root><tmp>/worktrees/run-b.U1\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/unit/run-b.U1\n\nworktree <root><tmp>/worktrees/run-c.baseline\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\ndetached",
+          "out": "worktree <root>\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/main\n\nworktree <root>/review\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\ndetached\n\nworktree <root>/run-a\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/a\n\nworktree <root>/run-b\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/b\n\nworktree <root>/run-c\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/c\n\nworktree <root>/tmp/worktrees/run-a.U1\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/unit/run-a.U1\n\nworktree <root>/tmp/worktrees/run-b.U1\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/unit/run-b.U1\n\nworktree <root>/tmp/worktrees/run-c.baseline\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\ndetached",
           "tree": "0dcf96bbff023b1d"
         },
         {
@@ -351,7 +351,7 @@
         },
         {
           "runner": "clean.git",
-          "cwd": "<root><tmp>/worktrees/run-a.U1",
+          "cwd": "<root>/tmp/worktrees/run-a.U1",
           "args": [
             "rev-parse",
             "--absolute-git-dir"
@@ -362,7 +362,7 @@
         },
         {
           "runner": "clean.git",
-          "cwd": "<root><tmp>/worktrees/run-b.U1",
+          "cwd": "<root>/tmp/worktrees/run-b.U1",
           "args": [
             "rev-parse",
             "--absolute-git-dir"
@@ -380,7 +380,7 @@
             "--porcelain"
           ],
           "ok": true,
-          "out": "worktree <root>\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/main\n\nworktree <root>/review\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\ndetached\n\nworktree <root>/run-a\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/a\n\nworktree <root>/run-b\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/b\n\nworktree <root>/run-c\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/c\n\nworktree <root><tmp>/worktrees/run-a.U1\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/unit/run-a.U1\n\nworktree <root><tmp>/worktrees/run-b.U1\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/unit/run-b.U1\n\nworktree <root><tmp>/worktrees/run-c.baseline\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\ndetached",
+          "out": "worktree <root>\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/main\n\nworktree <root>/review\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\ndetached\n\nworktree <root>/run-a\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/a\n\nworktree <root>/run-b\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/b\n\nworktree <root>/run-c\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/run/c\n\nworktree <root>/tmp/worktrees/run-a.U1\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/unit/run-a.U1\n\nworktree <root>/tmp/worktrees/run-b.U1\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\nbranch refs/heads/unit/run-b.U1\n\nworktree <root>/tmp/worktrees/run-c.baseline\nHEAD 859bc2d6b43ad6436c0e0432f420c0f84f986063\ndetached",
           "tree": "0dcf96bbff023b1d"
         },
         {
@@ -407,7 +407,7 @@
         },
         {
           "runner": "clean.git",
-          "cwd": "<root><tmp>/worktrees/run-a.U1",
+          "cwd": "<root>/tmp/worktrees/run-a.U1",
           "args": [
             "rev-parse",
             "--absolute-git-dir"
@@ -418,7 +418,7 @@
         },
         {
           "runner": "clean.git",
-          "cwd": "<root><tmp>/worktrees/run-b.U1",
+          "cwd": "<root>/tmp/worktrees/run-b.U1",
           "args": [
             "rev-parse",
             "--absolute-git-dir"

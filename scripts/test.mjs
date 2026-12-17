@@ -22,6 +22,8 @@
 // TEST_SLOT_HELD=1, so nothing a test starts asks for a second slot.
 // A full run skips each test file whose inputs are unchanged since it last passed, and carries its times over
 // (scripts/lib/test-cache.ts, docs/meta/testing.md#result-cache); --no-cache runs every file.
+// Each run makes its own temp folder and points TMPDIR at it for everything it starts, then removes it on exit, so a
+// test's temp folders never pile up in the machine's (scripts/lib/test-tmpdir.ts).
 import { spawn } from "node:child_process";
 import { globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -39,6 +41,7 @@ import { testCostReport, timeAlone } from "./lib/test-cost.ts";
 import { PRELOAD, summarizeLog } from "./lib/test-processes.ts";
 import { fullRunRefusal } from "./lib/wave-active.ts";
 import { sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
+import { makeRunTmp, removeRunTmp, sweepRunTmps } from "./lib/test-tmpdir.ts";
 
 
 const cli = defineCli({
@@ -132,6 +135,11 @@ if (!named.length) await holdHeavyLock(root);
 else await holdTestSlot(root);
 
 sweepScratch();
+// After the slot: a run that waits holds no folder. Before any shard: each inherits TMPDIR.
+sweepRunTmps();
+const runTmp = makeRunTmp();
+process.env.TMPDIR = runTmp;
+process.on("exit", () => removeRunTmp(runTmp));
 
 let files;
 try {

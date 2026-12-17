@@ -57,10 +57,10 @@
             "remove",
             "--force",
             "--force",
-            "<root><tmp>/worktrees/unit.baseline"
+            "<root>/tmp/worktrees/unit.baseline"
           ],
           "ok": false,
-          "out": "fatal: '<root><tmp>/worktrees/unit.baseline' is not a working tree",
+          "out": "fatal: '<root>/tmp/worktrees/unit.baseline' is not a working tree",
           "reason": "other",
           "tree": "092de6fdadd553db"
         },
@@ -95,7 +95,7 @@
             "add",
             "--quiet",
             "--detach",
-            "<root><tmp>/worktrees/unit.baseline",
+            "<root>/tmp/worktrees/unit.baseline",
             "8e2ec7d75de7dde83d62a7158d9cf9282e569b0d"
           ],
           "ok": true,
@@ -116,7 +116,7 @@
         },
         {
           "runner": "clean.git",
-          "cwd": "<root><tmp>/worktrees/unit.baseline",
+          "cwd": "<root>/tmp/worktrees/unit.baseline",
           "args": [
             "rev-parse",
             "HEAD"
@@ -145,7 +145,7 @@
             "remove",
             "--force",
             "--force",
-            "<root><tmp>/worktrees/unit.baseline"
+            "<root>/tmp/worktrees/unit.baseline"
           ],
           "ok": true,
           "out": "",
@@ -194,10 +194,10 @@
             "remove",
             "--force",
             "--force",
-            "<root><tmp>/worktrees/unit.baseline"
+            "<root>/tmp/worktrees/unit.baseline"
           ],
           "ok": false,
-          "out": "fatal: '<root><tmp>/worktrees/unit.baseline' is not a working tree",
+          "out": "fatal: '<root>/tmp/worktrees/unit.baseline' is not a working tree",
           "reason": "other",
           "tree": "092de6fdadd553db"
         },
@@ -232,7 +232,7 @@
             "add",
             "--quiet",
             "--detach",
-            "<root><tmp>/worktrees/unit.baseline",
+            "<root>/tmp/worktrees/unit.baseline",
             "nosuch"
           ],
           "ok": false,
@@ -798,10 +798,10 @@
             "remove",
             "--force",
             "--force",
-            "<root><tmp>/worktrees/unit.baseline"
+            "<root>/tmp/worktrees/unit.baseline"
           ],
           "ok": false,
-          "out": "fatal: '<root><tmp>/worktrees/unit.baseline' is not a working tree",
+          "out": "fatal: '<root>/tmp/worktrees/unit.baseline' is not a working tree",
           "reason": "other",
           "tree": "e6f47898911bddca"
         },
@@ -836,7 +836,7 @@
             "add",
             "--quiet",
             "--detach",
-            "<root><tmp>/worktrees/unit.baseline",
+            "<root>/tmp/worktrees/unit.baseline",
             "fa26d91824994c0b667aa4b220b5ff5b049319b2"
           ],
           "ok": true,
@@ -863,7 +863,7 @@
             "remove",
             "--force",
             "--force",
-            "<root><tmp>/worktrees/unit.baseline"
+            "<root>/tmp/worktrees/unit.baseline"
           ],
           "ok": true,
           "out": "",
@@ -925,10 +925,10 @@
             "remove",
             "--force",
             "--force",
-            "<root><tmp>/worktrees/unit.baseline"
+            "<root>/tmp/worktrees/unit.baseline"
           ],
           "ok": false,
-          "out": "fatal: '<root><tmp>/worktrees/unit.baseline' is not a working tree",
+          "out": "fatal: '<root>/tmp/worktrees/unit.baseline' is not a working tree",
           "reason": "other",
           "tree": "0c7d9e2bf3bbfa38"
         },
@@ -963,7 +963,7 @@
             "add",
             "--quiet",
             "--detach",
-            "<root><tmp>/worktrees/unit.baseline",
+            "<root>/tmp/worktrees/unit.baseline",
             "8e2ec7d75de7dde83d62a7158d9cf9282e569b0d"
           ],
           "ok": true,
@@ -990,7 +990,7 @@
             "remove",
             "--force",
             "--force",
-            "<root><tmp>/worktrees/unit.baseline"
+            "<root>/tmp/worktrees/unit.baseline"
           ],
           "ok": true,
           "out": "",
@@ -1063,10 +1063,10 @@
             "remove",
             "--force",
             "--force",
-            "<root><tmp>/worktrees/unit.baseline"
+            "<root>/tmp/worktrees/unit.baseline"
           ],
           "ok": false,
-          "out": "fatal: '<root><tmp>/worktrees/unit.baseline' is not a working tree",
+          "out": "fatal: '<root>/tmp/worktrees/unit.baseline' is not a working tree",
           "reason": "other",
           "tree": "0c7d9e2bf3bbfa38"
         },
@@ -1101,7 +1101,7 @@
             "add",
             "--quiet",
             "--detach",
-            "<root><tmp>/worktrees/unit.baseline",
+            "<root>/tmp/worktrees/unit.baseline",
             "fa26d91824994c0b667aa4b220b5ff5b049319b2"
           ],
           "ok": true,
@@ -1128,7 +1128,7 @@
             "remove",
             "--force",
             "--force",
-            "<root><tmp>/worktrees/unit.baseline"
+            "<root>/tmp/worktrees/unit.baseline"
           ],
           "ok": true,
           "out": "",
@@ -1190,10 +1190,10 @@
             "remove",
             "--force",
             "--force",
-            "<root><tmp>/worktrees/unit.baseline"
+            "<root>/tmp/worktrees/unit.baseline"
           ],
           "ok": false,
-          "out": "fatal: '<root><tmp>/worktrees/unit.baseline' is not a working tree",
+          "out": "fatal: '<root>/tmp/worktrees/unit.baseline' is not a working tree",
           "reason": "other",
           "tree": "0c7d9e2bf3bbfa38"
         },
@@ -1228,7 +1228,7 @@
             "add",
             "--quiet",
             "--detach",
-            "<root><tmp>/worktrees/unit.baseline",
+            "<root>/tmp/worktrees/unit.baseline",
             "fa26d91824994c0b667aa4b220b5ff5b049319b2"
           ],
           "ok": true,
@@ -1255,7 +1255,7 @@
             "remove",
             "--force",
             "--force",
-            "<root><tmp>/worktrees/unit.baseline"
+            "<root>/tmp/worktrees/unit.baseline"
           ],
           "ok": true,
           "out": "",
@@ -1317,10 +1317,10 @@
             "remove",
             "--force",
             "--force",
-            "<root><tmp>/worktrees/unit.baseline"
+            "<root>/tmp/worktrees/unit.baseline"
           ],
           "ok": false,
-          "out": "fatal: '<root><tmp>/worktrees/unit.baseline' is not a working tree",
+          "out": "fatal: '<root>/tmp/worktrees/unit.baseline' is not a working tree",
           "reason": "other",
           "tree": "0c7d9e2bf3bbfa38"
         },
@@ -1355,7 +1355,7 @@
             "add",
             "--quiet",
             "--detach",
-            "<root><tmp>/worktrees/unit.baseline",
+            "<root>/tmp/worktrees/unit.baseline",
             "fa26d91824994c0b667aa4b220b5ff5b049319b2"
           ],
           "ok": true,
@@ -1382,7 +1382,7 @@
             "remove",
             "--force",
             "--force",
-            "<root><tmp>/worktrees/unit.baseline"
+            "<root>/tmp/worktrees/unit.baseline"
           ],
           "ok": true,
           "out": "",
@@ -1444,10 +1444,10 @@
             "remove",
             "--force",
             "--force",
-            "<root><tmp>/worktrees/unit.baseline"
+            "<root>/tmp/worktrees/unit.baseline"
           ],
           "ok": false,
-          "out": "fatal: '<root><tmp>/worktrees/unit.baseline' is not a working tree",
+          "out": "fatal: '<root>/tmp/worktrees/unit.baseline' is not a working tree",
           "reason": "other",
           "tree": "0c7d9e2bf3bbfa38"
         },
@@ -1482,7 +1482,7 @@
             "add",
             "--quiet",
             "--detach",
-            "<root><tmp>/worktrees/unit.baseline",
+            "<root>/tmp/worktrees/unit.baseline",
             "fa26d91824994c0b667aa4b220b5ff5b049319b2"
           ],
           "ok": true,
@@ -1509,7 +1509,7 @@
             "remove",
             "--force",
             "--force",
-            "<root><tmp>/worktrees/unit.baseline"
+            "<root>/tmp/worktrees/unit.baseline"
           ],
           "ok": true,
           "out": "",
@@ -1582,10 +1582,10 @@
             "remove",
             "--force",
             "--force",
-            "<root><tmp>/worktrees/unit.baseline"
+            "<root>/tmp/worktrees/unit.baseline"
           ],
           "ok": false,
-          "out": "fatal: '<root><tmp>/worktrees/unit.baseline' is not a working tree",
+          "out": "fatal: '<root>/tmp/worktrees/unit.baseline' is not a working tree",
           "reason": "other",
           "tree": "0c7d9e2bf3bbfa38"
         },
@@ -1620,7 +1620,7 @@
             "add",
             "--quiet",
             "--detach",
-            "<root><tmp>/worktrees/unit.baseline",
+            "<root>/tmp/worktrees/unit.baseline",
             "8e2ec7d75de7dde83d62a7158d9cf9282e569b0d"
           ],
           "ok": true,
@@ -1647,7 +1647,7 @@
             "remove",
             "--force",
             "--force",
-            "<root><tmp>/worktrees/unit.baseline"
+            "<root>/tmp/worktrees/unit.baseline"
           ],
           "ok": true,
           "out": "",
@@ -1684,7 +1684,7 @@
             "add",
             "--quiet",
             "--detach",
-            "<root><tmp>/worktrees/unit.baseline",
+            "<root>/tmp/worktrees/unit.baseline",
             "fa26d91824994c0b667aa4b220b5ff5b049319b2"
           ],
           "ok": true,
@@ -1711,7 +1711,7 @@
             "remove",
             "--force",
             "--force",
-            "<root><tmp>/worktrees/unit.baseline"
+            "<root>/tmp/worktrees/unit.baseline"
           ],
           "ok": true,
           "out": "",
@@ -1773,10 +1773,10 @@
             "remove",
             "--force",
             "--force",
-            "<root><tmp>/worktrees/unit.baseline"
+            "<root>/tmp/worktrees/unit.baseline"
           ],
           "ok": false,
-          "out": "fatal: '<root><tmp>/worktrees/unit.baseline' is not a working tree",
+          "out": "fatal: '<root>/tmp/worktrees/unit.baseline' is not a working tree",
           "reason": "other",
           "tree": "0c7d9e2bf3bbfa38"
         },
@@ -1811,7 +1811,7 @@
             "add",
             "--quiet",
             "--detach",
-            "<root><tmp>/worktrees/unit.baseline",
+            "<root>/tmp/worktrees/unit.baseline",
             "fa26d91824994c0b667aa4b220b5ff5b049319b2"
           ],
           "ok": true,
@@ -1828,7 +1828,7 @@
           ],
           "ok": true,
           "out": "<root>/.git\n",
-          "tree": "758981a4c25edb8c"
+          "tree": "9399410e14d09a63"
         },
         {
           "runner": "clean.gitRaw",
@@ -1838,11 +1838,11 @@
             "remove",
             "--force",
             "--force",
-            "<root><tmp>/worktrees/unit.baseline"
+            "<root>/tmp/worktrees/unit.baseline"
           ],
           "ok": true,
           "out": "",
-          "tree": "758981a4c25edb8c"
+          "tree": "9399410e14d09a63"
         },
         {
           "runner": "clean.gitRaw",
@@ -1853,7 +1853,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "758981a4c25edb8c"
+          "tree": "9399410e14d09a63"
         }
       ]
     }
